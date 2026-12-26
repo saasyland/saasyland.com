@@ -10,12 +10,12 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { NEWSLETTER_TABS } from "~/src/data/newsletter"
 
-import { LinkButton } from "~/src/presentation/components/shadcn/button"
+import { LinkButton } from "~/src/presentation/components/shadcn/button/link-button"
 import { Tabs, TabsContent } from "~/src/presentation/components/shadcn/tabs"
 
 import { AdminNewsletterPending } from "~/src/presentation/components/custom/admin/newsletter/admin-newsletter-pending"
-import { PageHeader } from "~/src/presentation/components/custom/page-header"
-import { PageHeaderTabs } from "~/src/presentation/components/custom/page-header-tabs"
+import { PageHeader } from "~/src/presentation/components/custom/page/page-header"
+import { PageHeaderTabs } from "~/src/presentation/components/custom/page/page-header-tabs"
 
 import { ROUTES } from "~/src/routes"
 

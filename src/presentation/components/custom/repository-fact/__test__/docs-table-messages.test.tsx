@@ -11,7 +11,7 @@ import { IntlProvider } from "use-intl"
 import { expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { DOCS_DIRECTORY } from "~/src/integrations/fumadocs/fumadocs.indexes"
+import { DOCS_DIRECTORY } from "~/src/integrations/fumadocs/fumadocs.constants"
 import { getTestNamespace } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { ROOT_NAMESPACES } from "~/src/integrations/use-intl/i18n.messages"
@@ -69,7 +69,7 @@ const tablesOf = (file: string): TableName[] => {
 const docsPath = ({ file, locale }: { readonly file: string; readonly locale: SupportedLocale }): string => {
   const page = file.replace(`.${locale}.mdx`, "").replace(INDEX_PAGE, "")
 
-  return page.length > 0 ? `${ROUTES.DOCS.INDEX}/${page}` : ROUTES.DOCS.INDEX
+  return page === "" ? ROUTES.DOCS.INDEX : `${ROUTES.DOCS.INDEX}/${page}`
 }
 
 const router = getRouter()

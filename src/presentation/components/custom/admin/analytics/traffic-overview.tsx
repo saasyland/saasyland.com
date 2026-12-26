@@ -4,9 +4,9 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
+import { trafficQuery } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.traffic"
 
-import { trafficQuery } from "~/src/lib/analytics"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 
 import { Card } from "~/src/presentation/components/shadcn/card"
 

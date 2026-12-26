@@ -9,7 +9,7 @@ import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader } from "~/src/pre
 
 import { AdminSidebarGroup } from "~/src/presentation/components/custom/admin/admin-sidebar-group"
 import { UserWidget } from "~/src/presentation/components/custom/admin/user-widget"
-import { Wordmark } from "~/src/presentation/components/custom/wordmark"
+import { Wordmark } from "~/src/presentation/components/custom/navigation/wordmark"
 
 import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"

@@ -6,9 +6,6 @@ import { DrizzleQueryError } from "drizzle-orm/errors"
 import { inspect } from "node:util"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { type PolarProduct, polarCustomer, polarOrder, signedPolarWebhook } from "~/src/platform/testing/lib/polar"
-import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
-
 import {
   browserHeaders,
   nextClientAddress,
@@ -24,6 +21,9 @@ import type { handlePolarEvent } from "~/src/integrations/polar/polar.webhooks"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
+
+import { type PolarProduct, polarCustomer, polarOrder, signedPolarWebhook } from "~/src/lib/testing/lib/polar"
+import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
 
 import { ROUTES } from "~/src/routes"
 

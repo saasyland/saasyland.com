@@ -15,8 +15,8 @@ import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
 
 import { CourseCard } from "~/src/presentation/components/custom/courses/course-card"
 import { FeaturedCourseCard } from "~/src/presentation/components/custom/courses/featured-course-card"
+import { StructuredData } from "~/src/presentation/components/custom/document/structured-data"
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
-import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 const route = getRouteApi("/_site/_marketing/courses/")
 

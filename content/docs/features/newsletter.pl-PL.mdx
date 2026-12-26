@@ -13,7 +13,7 @@ Odwiedzający zapisują się do dziennika prac w stopce i potwierdzają adres e-
 
 - `listNewsletterSubscribersPageQuery` wywołuje `listNewsletterSubscribers` (`src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers.ts`). Stronicowanie, sortowanie, wyszukiwanie po adresie e-mail i filtry działają na serwerze, a sprawdza je `newsletterSubscriberZodSchemas.listNewsletterSubscribers`.
 - Każdy wiersz pokazuje adres, status (czeka na potwierdzenie, potwierdzony lub wypisany), datę zapisu, datę potwierdzenia i język, w którym przychodzą e-maile. Miejsce zapisu (stopka, blog lub panel klienta) czeka w menu Kolumny. Filtry obejmują statusy, języki, miejsce zapisu oraz dni zapisu i potwierdzenia.
-- Eksport zapisuje do pliku CSV wiersze znalezione przez wyszukiwanie i filtry albo zaznaczone wiersze. Komórka, która zaczyna się od `=`, `+`, `-`, `@`, tabulatora lub powrotu karetki, dostaje na początku apostrof (`csvOf` w `src/lib/csv.ts`), więc arkusz kalkulacyjny pokaże adres taki jak `=cmd@example.com` jako tekst, zamiast wykonać go jako formułę.
+- Eksport zapisuje do pliku CSV wiersze znalezione przez wyszukiwanie i filtry albo zaznaczone wiersze. Komórka, która zaczyna się od `=`, `+`, `-`, `@`, tabulatora lub powrotu karetki, dostaje na początku apostrof (`csvOf` w `src/integrations/tanstack-table/table.csv.ts`), więc arkusz kalkulacyjny pokaże adres taki jak `=cmd@example.com` jako tekst, zamiast wykonać go jako formułę.
 
 ## Pisanie numeru [#writing-an-issue]
 

@@ -3,11 +3,6 @@ import { BASE_ERROR_CODES } from "better-auth"
 import { eq } from "drizzle-orm"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
-import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import {
   browserHeaders,
   emailLink,
@@ -23,6 +18,11 @@ import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { ACCOUNT_EMAIL_PURPOSE } from "~/src/modules/account/account.constants"
 import { session } from "~/src/modules/session/session.schema"
 import { user } from "~/src/modules/user/user.schema"
+
+import { present } from "~/src/lib/testing/lib/present"
+import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
+import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import { BREACHED_PASSWORD } from "~/e2e/data/accounts"
 import { ROUTES } from "~/src/routes"

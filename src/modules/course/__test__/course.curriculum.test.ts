@@ -1,14 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import {
-  CURRICULUM_ROW,
-  DROP_POSITION,
-  canDropInCurriculum,
-  curriculumOrder,
-  curriculumOrdersMatch,
-  curriculumRows,
-  moveInCurriculum,
-} from "~/src/modules/course/course.curriculum"
+import { CURRICULUM_ROW, DROP_POSITION } from "~/src/modules/course/course.constants"
+import { canDropInCurriculum, curriculumOrder, curriculumRows, moveInCurriculum } from "~/src/modules/course/course.curriculum"
 import type { Course } from "~/src/modules/course/course.types"
 import { LESSON_ACCESS, LESSON_FORMAT, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 
@@ -61,11 +54,7 @@ const CHAPTERS = [
 const ROWS = curriculumRows(CHAPTERS)
 
 const orderOf = (chapters: readonly Course["editorChapter"][]) =>
-  chapters.map(({ id, lessons, position }) => [
-    id,
-    position,
-    lessons.map((entry) => `${entry.id}:${entry.chapterId}:${String(entry.position)}`),
-  ])
+  chapters.map(({ id, lessons, position }) => [id, position, lessons.map((entry) => `${entry.id}:${entry.chapterId}:${entry.position}`)])
 
 describe("curriculum rows", () => {
   it("lists every chapter followed by its lessons", () => {
@@ -84,11 +73,6 @@ describe("curriculum rows", () => {
     ])
   })
 
-  it("tells whether two curricula keep the same order", () => {
-    expect(curriculumOrdersMatch({ first: CHAPTERS, second: structuredClone(CHAPTERS) })).toBe(true)
-    expect(curriculumOrdersMatch({ first: CHAPTERS, second: CHAPTERS.toReversed() })).toBe(false)
-  })
-
   it("numbers the lessons from one within each chapter, whatever their stored positions", () => {
     const rows = curriculumRows([
       chapter({ id: "one", lessonIds: [], position: 1 }),
@@ -98,7 +82,7 @@ describe("curriculum rows", () => {
       },
     ])
 
-    expect(rows.filter((row) => row.kind === CURRICULUM_ROW.LESSON).map(({ id, number }) => `${id}:${String(number)}`)).toStrictEqual([
+    expect(rows.filter((row) => row.kind === CURRICULUM_ROW.LESSON).map(({ id, number }) => `${id}:${number}`)).toStrictEqual([
       "d:1",
       "e:2",
     ])

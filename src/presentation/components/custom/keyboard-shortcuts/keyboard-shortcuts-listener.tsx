@@ -2,7 +2,7 @@ import { type JSX, useState } from "react"
 
 import { useKeyboardShortcut } from "~/src/hooks/use-keyboard-shortcut"
 
-import { isHelpKey } from "~/src/lib/keyboard-shortcuts"
+import { isHelpKey } from "~/src/lib/navigation/keyboard-shortcuts"
 
 import { KeyboardShortcutsDialog } from "~/src/presentation/components/custom/keyboard-shortcuts/keyboard-shortcuts-dialog"
 

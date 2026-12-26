@@ -17,7 +17,7 @@ import type { License } from "~/src/modules/license/license.types"
 import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 
-import { attemptExpected } from "~/src/lib/result"
+import { attemptExpected } from "~/src/lib/errors/result"
 
 export const deactivateLicense = createServerFn({ method: "POST" })
   .middleware([authorized(), withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "deactivate-license" })])
@@ -26,7 +26,7 @@ export const deactivateLicense = createServerFn({ method: "POST" })
     const [row] = await db.select({ key: license.key }).from(license).where(eq(license.userId, context.auth.user.id)).limit(1)
 
     const key = row?.key ?? ""
-    if (key.length === 0) {
+    if (key === "") {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

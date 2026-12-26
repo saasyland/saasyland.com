@@ -1,9 +1,10 @@
 import { type ComponentProps, type FocusEvent, type JSX, useState } from "react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import { HighlightContext, type HighlightElement } from "~/src/hooks/use-highlight"
 
-import { cn } from "~/src/lib/cn"
-import { focusLeft } from "~/src/lib/focus"
+import { focusLeft } from "~/src/lib/browser/focus"
 
 interface HighlightGroupProps extends Pick<ComponentProps<"div">, "children" | "className"> {
   readonly element?: HighlightElement
@@ -24,7 +25,7 @@ export const HighlightGroup = ({ children, className, element = "div", name }: H
     }
   }
 
-  const state = { element, lit: hovered.length > 0 ? hovered : focused, name, setFocused, setHovered }
+  const state = { element, lit: hovered === "" ? focused : hovered, name, setFocused, setHovered }
 
   if (element === "div") {
     return (

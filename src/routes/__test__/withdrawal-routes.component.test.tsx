@@ -3,15 +3,15 @@ import { createTranslator } from "use-intl"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-import { renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { Route as WithdrawalRoute } from "~/src/routes/_site._marketing.withdrawal"
 
 import { REFUND_TERMS } from "~/src/data/refunds"
+
+import { present } from "~/src/lib/testing/lib/present"
+import { renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import pageMessages from "~/messages/en-US/pages.withdrawal.json"
 import { ROUTES } from "~/src/routes"

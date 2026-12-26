@@ -5,7 +5,7 @@ import { useTranslations } from "use-intl/react"
 
 import { useStackNames } from "~/src/hooks/use-stack-names"
 
-import { cliGeneratedAnswers } from "~/src/lib/cli"
+import { cliGeneratedAnswers } from "~/src/lib/cli/cli"
 
 const TODAY: readonly (readonly [string, ...string[]])[] = [
   [CHOICE.ARCHITECTURE],

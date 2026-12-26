@@ -2,14 +2,14 @@ import { env } from "cloudflare:workers"
 
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { runElementHandler } from "~/src/platform/testing/lib/run-element-handler"
-import type { VendorDouble } from "~/src/platform/testing/lib/vendor-double"
-
 import { rewriteStarCount } from "~/src/integrations/github/github.rewrite"
 
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 
 import { STAR_COUNT_SLOT, STAR_COUNT_STAMP } from "~/src/data/repository-stars"
+
+import { runElementHandler } from "~/src/lib/testing/lib/run-element-handler"
+import type { VendorDouble } from "~/src/lib/testing/lib/vendor-double"
 
 type Handlers = HTMLRewriterElementContentHandlers
 

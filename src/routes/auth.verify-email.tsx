@@ -8,9 +8,9 @@ import { authSearchSchema } from "~/src/integrations/better-auth/auth.zod"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { readUnverifiedJwtPayload } from "~/src/lib/jwt"
-import { searchFlag, searchText } from "~/src/lib/search-params"
-import { pageHead } from "~/src/lib/seo"
+import { readUnverifiedJwtPayload } from "~/src/lib/crypto/jwt"
+import { searchFlag, searchText } from "~/src/lib/http/search-params"
+import { pageHead } from "~/src/lib/seo/seo"
 
 import { VerifyEmailForm } from "~/src/presentation/components/custom/auth/verify-email-form"
 import { VerifyEmailHeading } from "~/src/presentation/components/custom/auth/verify-email-heading"
@@ -45,13 +45,13 @@ export const Route = createFileRoute("/auth/verify-email")({
     }
 
     const { token = "" } = search
-    if (token.length > 0) {
+    if (token !== "") {
       const email = readUnverifiedJwtPayload({ token, schema: tokenPayloadSchema })?.email
-      const { publicHref: callbackURL } = buildLocation({
+      const verified = buildLocation({
         search: { email, redirect: search.redirect, verified: true },
         to: ROUTES.AUTH.VERIFY_EMAIL,
       })
-      const query = new URLSearchParams({ callbackURL, token })
+      const query = new URLSearchParams({ callbackURL: verified.publicHref, token })
       throw redirect({ href: `${ROUTES.API.AUTH.VERIFY_EMAIL}?${query}`, reloadDocument: true, replace: true })
     }
 

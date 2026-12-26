@@ -53,15 +53,15 @@ Te strony znajdują się w layoucie `_site`, który renderuje nagłówek witryny
 
 `/*` to każdy adres, do którego nie pasuje żadna inna trasa: `_site._marketing.$.tsx` rzuca `notFound()`, więc serwer odpowiada kodem 404 i stroną nieznalezionego adresu, renderowaną przy każdym żądaniu (zobacz [Strona nie znaleziona](/docs/features/landing-page#not-found-page)).
 
-`/blog/rss.xml` nie ma pliku trasy: `src/platform/build/generate-seo-files.ts` zapisuje kanał każdego języka po buildzie (zobacz [Kanał RSS](/docs/features/blog#feed)).
+`/blog/rss.xml` nie ma pliku trasy: `src/lib/build/generate-seo-files.ts` zapisuje kanał każdego języka po buildzie (zobacz [Kanał RSS](/docs/features/blog#feed)).
 
 `/.well-known/security.txt` również nie ma pliku trasy: ten sam skrypt zapisuje go na podstawie `src/modules/_core/constants/security-txt.ts` (zobacz [Polityka bezpieczeństwa](/docs/project/security-policy#report)).
 
-`/sitemap-pages.xml` również nie ma pliku trasy: zapisuje go ten sam skrypt. Na `/sitemap.xml`, czyli indeks, który wskazuje tę mapę witryny i `/sitemap-courses.xml`, odpowiada handler żądań w `src/platform/worker/request-handlers.ts`, podając dzień ostatniej zmiany każdej mapy witryny (zobacz [Indeks map witryny](/docs/features/seo#sitemap-index)).
+`/sitemap-pages.xml` również nie ma pliku trasy: zapisuje go ten sam skrypt. Na `/sitemap.xml`, czyli indeks, który wskazuje tę mapę witryny i `/sitemap-courses.xml`, odpowiada trasa serwerowa `sitemap[.]xml.ts`, podając dzień ostatniej zmiany każdej mapy witryny (zobacz [Indeks map witryny](/docs/features/seo#sitemap-index)).
 
 ## Kursy
 
-Layout `/courses` (`_site._marketing.courses.tsx`) znajduje się, tak jak blog, w layoutach `_site` i `_marketing` i nie ma guarda: poziom dostępu każdej lekcji sprawdza serwer (zobacz [Kursy](/docs/features/courses)). Te strony czytają D1 przy każdym żądaniu i nie są prerenderowane. `/sitemap-courses.xml` nie ma pliku trasy: odpowiada na nie z D1 handler żądań w `src/platform/worker/request-handlers.ts` (zobacz [Mapa witryny kursów](/docs/features/seo#course-sitemap)).
+Layout `/courses` (`_site._marketing.courses.tsx`) znajduje się, tak jak blog, w layoutach `_site` i `_marketing` i nie ma guarda: poziom dostępu każdej lekcji sprawdza serwer (zobacz [Kursy](/docs/features/courses)). Te strony czytają D1 przy każdym żądaniu i nie są prerenderowane. Trasa serwerowa `sitemap-courses[.]xml.ts` odpowiada na `/sitemap-courses.xml` z D1 (zobacz [Mapa witryny kursów](/docs/features/seo#course-sitemap)).
 
 | Ścieżka                      | Stała              | Plik trasy                                                           |
 | ---------------------------- | ------------------ | -------------------------------------------------------------------- |
@@ -145,12 +145,13 @@ Layout `/admin` (`admin.tsx`) używa `requireAdmin`, a każda strona panelu, kt�
 
 ## Media
 
-`/media/<expiry>.<signature>/<videoId>/<file>` serwuje podpisane pliki wideo. Ta ścieżka nie ma stałej w `ROUTES` ani pliku trasy: jej wpis w `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`) przekazuje ją do `serveMedia` przed middleware języka, więc nigdy nie jest lokalizowana. Zobacz [Cloudflare R2](/docs/integrations/cloudflare-r2).
+`/media/<expiry>.<signature>/<videoId>/<file>` serwuje podpisane pliki wideo. Ta ścieżka nie ma stałej w `ROUTES`: odpowiada na nią trasa serwerowa `media.$.ts` przez `serveMedia`, a adres pod `/media/` nigdy nie jest lokalizowany. Zobacz [Cloudflare R2](/docs/integrations/cloudflare-r2).
 
-`/media/covers/<courseId>/<file>` serwuje publiczne okładki kursów przez `serveCover`, a `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>` podpisane materiały lekcji przez `serveAttachment`. Każdy prefiks to osobny wpis w `REQUEST_HANDLERS`, przed wpisem `/media/` filmów, więc one też nigdy nie są lokalizowane. Zobacz [Okładki kursów](/docs/features/courses#course-covers). `serveBusinessLogo` (`src/modules/business-profile/business-profile.delivery.ts`) obsługuje logo firmy pod `/media/logos/` i stoi na liście pierwszy.
+Trzy kolejne trasy serwerowe odpowiadają na adresy poniżej niego: `media.covers.$.ts` na publiczne okładki kursów pod `/media/covers/<courseId>/<file>` przez `serveCover` ([Okładki kursów](/docs/features/courses#course-covers)), `media.downloads.$.ts` na podpisane materiały lekcji pod `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>` przez `serveAttachment`, a `media.logos.$.ts` na logo firmy pod `/media/logos/<file>` przez `serveBusinessLogo` (`src/modules/business-profile/business-profile.delivery.ts`). `bundles.$.ts` odpowiada na paczki szablonów CLI pod `/bundles/` przez `serveBundle` ([API licencji CLI](/docs/features/cli-licence-api#template-bundles)).
 
 <RepositoryFact name="cliBundleUrlPath" /> w ten sam sposób serwuje podpisane paczki szablonów CLI, przez `serveBundle`, a swój prefiks
-bierze z `BUNDLE_PATH_PREFIX` w `src/platform/static-files.ts`. Zobacz [API licencji CLI](/docs/features/cli-licence-api#template-bundles).
+bierze z `BUNDLE_PATH_PREFIX` w `src/modules/_core/constants/static-files.ts`. Zobacz [API licencji
+CLI](/docs/features/cli-licence-api#template-bundles).
 
 ## Powiązane strony
 

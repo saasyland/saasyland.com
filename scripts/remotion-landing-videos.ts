@@ -7,20 +7,6 @@ import sharp from "sharp"
 import { createFormatter } from "use-intl"
 import * as zod from "zod"
 
-import {
-  FAILURE_EXIT_CODE,
-  PACKAGE_EXECUTABLE,
-  SUCCESS_EXIT_CODE,
-  SYSTEM_EXECUTABLE,
-  packageExecutable,
-  runCommand,
-  scriptArguments,
-  systemExecutable,
-} from "~/src/platform/executables"
-import { listBrowserTests } from "~/src/platform/flow-inventory"
-import { collectRepositoryFacts } from "~/src/platform/repository-facts-collector"
-import { loadLocaleMessages } from "~/src/platform/translations/i18n-messages"
-
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
@@ -40,13 +26,28 @@ import {
 } from "~/src/data/landing-videos"
 import { AUTH_COST_PER_USER } from "~/src/data/marketing"
 
+import { collectRepositoryFacts } from "~/src/lib/build/repository-facts-collector"
+import { listBrowserTests } from "~/src/lib/checks/flow-inventory"
+import {
+  FAILURE_EXIT_CODE,
+  PACKAGE_EXECUTABLE,
+  SUCCESS_EXIT_CODE,
+  SYSTEM_EXECUTABLE,
+  packageExecutable,
+  runCommand,
+  scriptArguments,
+  systemExecutable,
+} from "~/src/lib/programs/executables"
+import { loadLocaleMessages } from "~/src/lib/translations/i18n-messages"
+
+import { APP_SLUG } from "~/src/presentation/branding"
 import viteConfig from "~/vite.config"
 
 const REMOTION = "remotion"
 
 const remotion = (): string => packageExecutable({ name: PACKAGE_EXECUTABLE.REMOTION, root: resolve(REMOTION) })
 const BUNDLE_DIRECTORY = "bundle"
-const WORK_PREFIX = "saasyland-landing-videos-"
+const WORK_PREFIX = `${APP_SLUG}-landing-videos-`
 const FULL_POSTER_QUALITY = "90"
 const RESPONSIVE_POSTER_QUALITY = "82"
 const CHAPTERS_SHOWN = 2
@@ -162,7 +163,7 @@ const writePosters = ({ destination, id, still }: RenderFiles): void => {
   })
 
   for (const width of LANDING_VIDEO_POSTER_WIDTHS[id]) {
-    const resized = join(destination, `${id}-${String(width)}.webp`)
+    const resized = join(destination, `${id}-${width}.webp`)
     run({
       args: ["-quiet", "-q", RESPONSIVE_POSTER_QUALITY, "-m", "6", "-sharp_yuv", "-resize", String(width), "0", still, "-o", resized],
       command: systemExecutable({ name: SYSTEM_EXECUTABLE.CWEBP }),
@@ -181,7 +182,7 @@ const renderFallbacks = async ({
   const video = join(work, `${id}.mp4`)
 
   run({
-    args: ["render", bundle, id, video, "--codec=h264", `--crf=${String(PLAYED_ON_REQUEST.crf)}`, "--muted", ...concurrency, ...options],
+    args: ["render", bundle, id, video, "--codec=h264", `--crf=${PLAYED_ON_REQUEST.crf}`, "--muted", ...concurrency, ...options],
     command: remotion(),
     cwd: REMOTION,
   })
@@ -192,7 +193,7 @@ const renderFallbacks = async ({
   await sharp(still)
     .resize({ width })
     .avif(AVIF)
-    .toFile(join(destination, `${id}-${String(width)}.avif`))
+    .toFile(join(destination, `${id}-${width}.avif`))
 }
 
 const renderComposition = async (job: RenderJob): Promise<void> => {
@@ -202,11 +203,11 @@ const renderComposition = async (job: RenderJob): Promise<void> => {
   const video = join(work, `${id}.webm`)
 
   run({
-    args: ["render", bundle, id, video, "--codec=vp9", `--crf=${String(crf)}`, "--muted", ...concurrency, ...options],
+    args: ["render", bundle, id, video, "--codec=vp9", `--crf=${crf}`, "--muted", ...concurrency, ...options],
     command: remotion(),
     cwd: REMOTION,
   })
-  run({ args: ["still", bundle, id, files.still, `--frame=${String(posterFrame)}`, ...options], command: remotion(), cwd: REMOTION })
+  run({ args: ["still", bundle, id, files.still, `--frame=${posterFrame}`, ...options], command: remotion(), cwd: REMOTION })
 
   mkdirSync(files.destination, { recursive: true })
   copyFileSync(video, join(files.destination, `${id}.webm`))
@@ -220,11 +221,11 @@ const renderComposition = async (job: RenderJob): Promise<void> => {
 }
 
 const integerFlag = ({ name, value }: { readonly name: string; readonly value: string }): string[] => {
-  if (value.length === 0) {
+  if (value === "") {
     return []
   }
 
-  return [`--${name}=${String(zod.coerce.number().int().parse(value))}`]
+  return [`--${name}=${zod.coerce.number().int().parse(value)}`]
 }
 
 const render = async (args: readonly string[]): Promise<void> => {
@@ -233,7 +234,7 @@ const render = async (args: readonly string[]): Promise<void> => {
     args,
     options: { concurrency: { type: "string" }, locale: { multiple: true, type: "string" }, port: { type: "string" } },
   })
-  const ids = zod.array(compositionSchema).parse(positionals.length > 0 ? positionals : Object.keys(LANDING_VIDEO_SIZES))
+  const ids = zod.array(compositionSchema).parse(positionals.length === 0 ? Object.keys(LANDING_VIDEO_SIZES) : positionals)
   const locales = zod.array(localeField).parse(values.locale ?? I18N.SUPPORTED_LOCALES)
   const port = integerFlag({ name: "port", value: values.port ?? "" })
   const concurrency = integerFlag({ name: "concurrency", value: values.concurrency ?? "" })

@@ -17,7 +17,7 @@ metaTitle: "データベース：D1、マイグレーション、シード"
 | `production`  | リモートの <RepositoryFact name="databaseProduction" />                          | `saasyland.com` と `:production` のスクリプト      | 顧客                                       |
 | `test`        | `.cloudflare/test-state` 内のローカルの <RepositoryFact name="databaseTest" />   | Playwright、隔離されたプレビュー、`db:reset:test`  | `db:seed:test` が投入します                |
 
-`bun run dev` がリモートのデータベースを読み書きすることはありません。`cloudflare.config.ts` の `development` モードのバインディングは、リモートのリソースに届きうる `dev` オプションをどれも持たず、Cloudflare Vite プラグインは `remoteBindings: false` で動作します（`vite.config.ts`）。さらに、`development` または `test` のバインディングがこのオプションを持つか、`preview` または `production` とデータベース、名前空間、バケットを共有すると、`src/platform/__test__/cloudflare-config.test.ts` が失敗します。ほかのバインディングも同じ理由でローカルです。
+`bun run dev` がリモートのデータベースを読み書きすることはありません。`cloudflare.config.ts` の `development` モードのバインディングは、リモートのリソースに届きうる `dev` オプションをどれも持たず、Cloudflare Vite プラグインは `remoteBindings: false` で動作します（`vite.config.ts`）。さらに、`development` または `test` のバインディングがこのオプションを持つか、`preview` または `production` とデータベース、名前空間、バケットを共有すると、`src/integrations/cloudflare-workers/__test__/workers.config.test.ts` が失敗します。ほかのバインディングも同じ理由でローカルです。
 
 - `CACHE`（KV）が保持するのは、Worker が元のデータから書き直せるエントリーだけです。GitHub のスター数、GitHub App のトークン、そして Polar の価格スナップショットです。ローカルの名前空間は空の状態で始まり、`/cdn-cgi/local/scheduled` へのリクエストで定期タスクが実行されると、スター数と、Polar のサンドボックスから読み取った価格スナップショットが入ります（[Cloudflare KV](/docs/integrations/cloudflare-kv)）。
 - `MEDIA` と `BUNDLES`（R2）は、ローカルのバケット `saasyland-local` と `saasyland-bundles-local` です。そのファイル（動画、レッスンの資料、テンプレートバンドル）を指す行は D1 にあるため、ローカルのデータベースにリモートのバケットを組み合わせると、存在しない行に対してプレビューのファイルが見えてしまい、プレビューのバケットには孤立したファイルが残ります。
@@ -59,7 +59,7 @@ SQLite は `text(<length>)` のような列の型に含まれる長さを強制�
 
 ## Drizzle Studio
 
-`bun run db:studio:local` は `scripts/studio-local.ts` を実行します。Miniflare はローカルのデータベースを `.cloudflare/state/v3/d1/miniflare-D1DatabaseObject/` 内の 1 つの SQLite ファイルとして保持し、そのファイル名は `cloudflare.config.ts` のデータベース ID のハッシュから決まります。スクリプトは Miniflare と同じ方法でその名前を求め、ファイルがまだ存在しない場合はヒントを示して失敗し、`src/integrations/drizzle-orm/drizzle.config.ts` でそのファイルを対象に Drizzle Studio を開きます。この設定は、スクリプトが `LOCAL_DATABASE_FILE` でファイルを指定すると、`@libsql/client` を通じてそのファイルを読み込みます。Studio と開発サーバーは同時に実行できます。`bun run dev` の実行中は、<RepositoryFact name="devServerOrigin" /> の `/cdn-cgi/local/explorer` にある Local Explorer でも、ローカルの D1 のテーブル、KV のエントリー、R2 のオブジェクトを確認できます。
+`bun run db:studio:local` は `scripts/studio-local.ts` を実行します。Miniflare はローカルのデータベースを `.cloudflare/state/v3/d1/miniflare-D1DatabaseObject/` 内の 1 つの SQLite ファイルとして保持し、そのファイル名は `cloudflare.config.ts` のデータベース ID のハッシュから決まります。スクリプトは Miniflare と同じ方法でその名前を求め、ファイルがまだ存在しない場合はヒントを示して失敗し、`src/integrations/drizzle-orm/drizzle.config.ts` でそのファイルを対象に Drizzle Studio を開きます。この設定は、スクリプトが `LOCAL_DATABASE_FILE_VARIABLE` でファイルを指定すると、`@libsql/client` を通じてそのファイルを読み込みます。Studio と開発サーバーは同時に実行できます。`bun run dev` の実行中は、<RepositoryFact name="devServerOrigin" /> の `/cdn-cgi/local/explorer` にある Local Explorer でも、ローカルの D1 のテーブル、KV のエントリー、R2 のオブジェクトを確認できます。
 
 Wrangler が `.wrangler/state` に置いていたローカルデータは、1 つのコマンド `bun run db:move-local-state` で移せます。フォルダーを `.cloudflare/state` に移し、データベースファイルの名前を `cloudflare.config.ts` の ID に合わせて変えます。
 
@@ -72,7 +72,7 @@ bun run db:seed:local
 bun run dev
 ```
 
-どちらのコマンドも、先にまだ適用されていないマイグレーションをローカルのデータベースに適用します。空のデータベースにするには、シードの前に `bun run db:reset:local` を実行します。`db:reset:local` の前に開発サーバーを停止してください。`db:seed:local`（`scripts/seed-local.ts`）は、`cloudflare.config.ts` をもとに開発サーバーのローカルの状態の上で Miniflare を動かす `src/platform/local-platform.ts` で、`development` モードの D1、KV、R2 のバインディングを起動し、次のものを書き込みます。いつでも再実行でき、変更するのは差分だけです。
+どちらのコマンドも、先にまだ適用されていないマイグレーションをローカルのデータベースに適用します。空のデータベースにするには、シードの前に `bun run db:reset:local` を実行します。`db:reset:local` の前に開発サーバーを停止してください。`db:seed:local`（`scripts/seed-local.ts`）は、`cloudflare.config.ts` をもとに開発サーバーのローカルの状態の上で Miniflare を動かす `src/lib/local/local-platform.ts` で、`development` モードの D1、KV、R2 のバインディングを起動し、次のものを書き込みます。いつでも再実行でき、変更するのは差分だけです。
 
 - メールアドレスを確認済みの管理者 <RepositoryFact name="localAdminEmail" />。パスワードは `.env.development` の `LOCAL_ADMIN_PASSWORD`、設定されていない場合は <RepositoryFact name="localAdminPassword" /> で、サインアップのルールを満たす必要があります。実行するたびにパスワードが設定し直されます。自分のマシンにだけ存在するパスワードを使い、本番のパスワードは決して使わないでください。シードが書き込むのはローカルのデータベースだけです。
 - `content/courses/saasy-land-courses.json` のカリキュラム。管理画面の **インポート** と同じコードである、`src/modules/course/course.transfer.ts` の `planCourseImport` と `applyCourseImport` でインポートします。レッスンにはまだ動画がないため、[収録中](/docs/features/courses#being-recorded)として表示されます。
@@ -80,7 +80,7 @@ bun run dev
 - テストのシード（`e2e/data/license.seed.ts`）にあるライセンス、`licensed@example.test`、`learner@example.test`、`machines@example.test` のライセンスの元になった支払い済みの注文、ライセンスのない注文、CLI のテンプレートバンドル。これにより、管理画面のダッシュボード、顧客ワークスペース、ライセンスのページに実際と同じ形のデータが入ります。それらの顧客アカウントのパスワードは <RepositoryFact name="testPassword" /> です。
 - `e2e/data/demo.ts` のデモ用のユーザー。人の名前と予約済みドメイン `example.com` のアドレスを持ち、ここ数週間のさまざまな日に登録していて、一部はまだメールアドレスを確認していません。その一部のレッスンの進捗と、複数の言語でのニュースレターの購読も書き込むので、ユーザー、コース、ニュースレターのページが運用中のサイトのように見えます。ここではパスワード、注文、ライセンスを持ちません。注文は Polar のモックにしか存在しないため、それらは後述のとおりテスト用 Worker が書き込みます。
 
-これらはそれぞれ `scripts/seed-local.ts` の `LOCAL_SEEDS` の 1 要素で、各機能のファイルに書かれています。管理者は `src/platform/seed-local-admin.ts`、カリキュラムとカバー画像は `src/platform/seed-local-courses.ts`、ライセンスは `e2e/data/license.seed.ts`、デモ用のユーザーは `e2e/data/demo.seed.ts` の `DEMO_LOCAL_SEED` で、`auth.demo.seed.ts`、`courses.demo.seed.ts`、`newsletter.demo.seed.ts` が書き込みます。機能を外してビルドしたサイトにはその要素がなく、残りだけを書き込みます。
+これらはそれぞれ `scripts/seed-local.ts` の `LOCAL_SEEDS` の 1 要素で、各機能のファイルに書かれています。管理者は `src/lib/local/seed-local-admin.ts`、カリキュラムとカバー画像は `src/lib/local/seed-local-courses.ts`、ライセンスは `e2e/data/license.seed.ts`、デモ用のユーザーは `e2e/data/demo.seed.ts` の `DEMO_LOCAL_SEED` で、`auth.demo.seed.ts`、`courses.demo.seed.ts`、`newsletter.demo.seed.ts` が書き込みます。機能を外してビルドしたサイトにはその要素がなく、残りだけを書き込みます。
 
 同じファイルの `DEMO_README_SEED` は、次のものを加えます。2 要素認証を使うデモ用の管理者と、デモ用の受講者 1 人のサインイン（どちらもテストアカウントのパスワード <RepositoryFact name="testPassword" />）、そして `license.demo.seed.ts` の注文とライセンスです。注文は米ドル、ユーロ、ポンドで、1 件は返金済み、2 件はアカウントのない購入者のもので、それぞれ Polar のモックにも注文として存在します。これを書き込むのは `test` ビルドの Worker だけで、`/__test/demo`（`e2e/data/demo.worker.ts`）がすべての日付を Worker 自身の時計で決めます。デモデータは運用中のサイトの画像のためのもので、どのテストも読みません。
 
@@ -99,7 +99,7 @@ vp exec cf auth login
 bun run courses:sync:preview
 ```
 
-`scripts/sync-courses.ts` は、`admin:grant:*` と同じく `cf d1 raw` と共通の `src/platform/d1-execute.ts` を通して D1 にアクセスします。`src/platform/d1-execute.ts` は、モードのデータベース ID と文を `--batch` で `cf` に渡し、1 回分が `BATCH_MAX_BYTES` を超えないように分けて送ります。本番には `SELECT` 文だけを送り、プレビューには同じ `cf d1 raw --batch` で書き込みます。次のものを、ID とタイムスタンプを含めて行単位でコピーします。
+`scripts/sync-courses.ts` は、`admin:grant:*` と同じく `cf d1 raw` と共通の `src/integrations/cloudflare-d1/d1.database.ts` を通して D1 にアクセスします。`src/integrations/cloudflare-d1/d1.database.ts` は、モードのデータベース ID と文を `--batch` で `cf` に渡し、1 回分が、Linux がプログラムの 1 つの引数として受け付ける上限の `D1_BATCH_MAX_BYTES` を超えないように分けて送ります。本番には `SELECT` 文だけを送り、プレビューには同じ `cf d1 raw --batch` で書き込みます。次のものを、ID とタイムスタンプを含めて行単位でコピーします。
 
 - 公開済みのすべてのコースと、その章、レッスン、レッスンのリンク添付ファイル。プレビューにすでにある行は ID で更新されるので、2 回目の実行では本番で変わっていないものは何も変わりません。
 
@@ -139,7 +139,7 @@ bun run orders:backfill-amounts:production --apply
 
 プレビューと本番で動くエンドポイント、変数、シードに、`admin` ロールを付与するものはありません。プレビューと本番では、最初の管理者を `bun run admin:grant:preview <email>` または `bun run admin:grant:production <email>` で作成します。これが唯一の方法で、手順は[最初の管理者を作成する](/docs/getting-started/deploy-preview#create-the-first-admin)にあります。
 
-`scripts/grant-admin.ts` は `cf d1 raw` でアカウントを読み取って表示し、アカウントのないアドレス、メールアドレスが確認されていないアカウント、利用停止中のアカウントを拒否します。続いて、その 1 行の `role` を `admin` に設定し、アカウントをもう一度読み取って表示します。すでに管理者のアカウントはそのままにします。
+`scripts/grant-admin.ts` は `cf d1 raw` でアカウントを読み取って表示し、アカウントのないアドレス、メールアドレスが確認されていないアカウント、利用停止中のアカウントを拒否します。続いて、その 1 行の `role` を `admin` に設定し、アカウントをもう一度読み取って表示します。すでに管理者のアカウントは、ロールがそのまま残ります。
 
 これが安全な理由は 3 つあります。
 

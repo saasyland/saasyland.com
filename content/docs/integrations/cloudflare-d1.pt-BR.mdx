@@ -7,16 +7,16 @@ metaTitle: "Banco de dados Cloudflare D1 com Drizzle ORM"
 
 O Cloudflare D1 (SQLite) é o banco de dados da aplicação, vinculado como `DB`. `src/integrations/drizzle-orm/` o conecta ao Drizzle:
 
-| Arquivo                  | Finalidade                                                                                                                                                                                     |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `drizzle.database.ts`    | `db` exclusivo do servidor, criado com `drizzle(env.DB, { schema })`                                                                                                                           |
-| `drizzle.schemas.ts`     | Reexporta o schema de cada tabela e suas relações                                                                                                                                              |
-| `drizzle.config.ts`      | drizzle-kit: dialeto SQLite, migrações com prefixo de timestamp em `migrations/` e driver `d1-http`, ou o arquivo local do D1 que `LOCAL_DATABASE_FILE` indica, para `bun run db:studio:local` |
-| `drizzle.errors.ts`      | `saveUnique`, que transforma um erro de restrição única em `AppError(ERROR_CODES.CONFLICT)` e relança qualquer outro erro                                                                      |
-| `drizzle.columns.ts`     | `timestamps()`, as colunas `createdAt` e `updatedAt` que toda tabela com timestamps inclui no seu esquema                                                                                      |
-| `drizzle.time-series.ts` | `bucketOf`, que agrupa uma coluna de timestamp por dia ou por mês para uma série temporal                                                                                                      |
-| `drizzle.search.ts`      | As condições de busca e de filtro das tabelas administrativas, como `anyContains`, `oneOf` e `withinDates`                                                                                     |
-| `drizzle.aggregates.ts`  | `countWhere`, que conta as linhas que atendem a uma condição                                                                                                                                   |
+| Arquivo                  | Finalidade                                                                                                                                                                                                            |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `drizzle.database.ts`    | `db` exclusivo do servidor, criado com `drizzle(env.DB, { schema })`                                                                                                                                                  |
+| `drizzle.schemas.ts`     | Reexporta o schema de cada tabela e suas relações                                                                                                                                                                     |
+| `drizzle.config.ts`      | drizzle-kit: dialeto SQLite, migrações com prefixo de timestamp em `migrations/` e driver `d1-http`, ou o arquivo local do D1 que a variável de `LOCAL_DATABASE_FILE_VARIABLE` indica, para `bun run db:studio:local` |
+| `drizzle.errors.ts`      | `saveUnique`, que transforma um erro de restrição única em `AppError(ERROR_CODES.CONFLICT)` e relança qualquer outro erro                                                                                             |
+| `drizzle.columns.ts`     | `timestamps()`, as colunas `createdAt` e `updatedAt` que toda tabela com timestamps inclui no seu esquema                                                                                                             |
+| `drizzle.time-series.ts` | `bucketOf`, que agrupa uma coluna de timestamp por dia ou por mês para uma série temporal                                                                                                                             |
+| `drizzle.search.ts`      | As condições de busca e de filtro das tabelas administrativas, como `anyContains`, `oneOf` e `withinDates`                                                                                                            |
+| `drizzle.aggregates.ts`  | `countWhere`, que conta as linhas que atendem a uma condição                                                                                                                                                          |
 
 ## Tabelas
 
@@ -34,7 +34,7 @@ O D1 não tem transações interativas. Mantenha uma operação atômica com uma
         .select()
         .from(category)
         .where(filter)
-        .orderBy(...data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id])), desc(category.createdAt), desc(category.id))
+        .orderBy(...sortedBy({ columns: sortColumns, sorting: data.sorting }), desc(category.createdAt), desc(category.id))
         .limit(data.pageSize)
         .offset(data.pageIndex * data.pageSize),
       db.select({ total: count() }).from(category).where(filter),

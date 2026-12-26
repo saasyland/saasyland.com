@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { NewsletterPending } from "~/src/presentation/components/custom/newsletter/newsletter-pending"
 import {
   expectMarketingSkeleton,
   renderMarketingPending,
   stubMarketingObservers,
-} from "~/src/presentation/components/custom/__test__/fixtures/marketing-pending"
-import { NewsletterPending } from "~/src/presentation/components/custom/newsletter/newsletter-pending"
+} from "~/src/presentation/components/custom/page/__test__/fixtures/marketing-pending"
 
 import { ROUTES } from "~/src/routes"
 

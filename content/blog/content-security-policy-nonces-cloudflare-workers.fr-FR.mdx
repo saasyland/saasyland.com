@@ -195,7 +195,7 @@ export const CONTENT_SECURITY_POLICY = {
 
 Chaque réponse HTML reçoit `documentPolicy({ frameSources, nonce })`, construite à partir de ces valeurs et de l’origine de la page de paiement de Polar pour le serveur Polar qu’utilise le déploiement :
 
-```ts title="src/lib/content-security-policy.ts"
+```ts title="src/integrations/cloudflare-workers/workers.content-security-policy.ts"
 export const documentPolicy = ({ frameSources, nonce }: { readonly frameSources: readonly string[]; readonly nonce: string }): string =>
   [
     `script-src 'nonce-${nonce}' ${CONTENT_SECURITY_POLICY.SCRIPT_FALLBACKS}`,
@@ -225,7 +225,7 @@ Les navigateurs protègent la valeur une fois que la page l’a reçue. MDN expl
 
 Le nonce de saasyland.com se compose de <RepositoryFact name="nonceHexCharacters" /> caractères hexadécimaux issus de `crypto.getRandomValues`, soit <RepositoryFact name="nonceBytes" /> octets aléatoires, <RepositoryFact name="nonceBits" /> bits, créés pour chaque réponse HTML :
 
-```ts title="src/lib/content-security-policy.ts"
+```ts title="src/integrations/cloudflare-workers/workers.content-security-policy.ts"
 export const createNonce = (): string => randomHex(NONCE_LENGTH)
 ```
 
@@ -241,35 +241,26 @@ Deux règles valent pour tous. **Trouvez chaque script que vous rendez vous-mêm
 
 ### Exemple concret : TanStack Start sur un Worker
 
-`src/server.ts` est le point d’entrée du Worker et transmet chaque requête de page à `src/platform/app-response.ts`. Pour une page que rend TanStack Start, ce module crée le nonce et le transmet au handler de Start comme contexte de requête ; pour une page prérendue trouvée dans le stockage des ressources statiques, il fait autre chose, expliqué dans la section suivante :
+`src/server.ts` est le point d’entrée du Worker et transmet chaque requête de page à `src/integrations/cloudflare-workers/workers.app-response.ts`. Pour une page que rend TanStack Start, ce module crée le nonce et le transmet au handler de Start comme contexte de requête ; pour une page prérendue trouvée dans le stockage des ressources statiques, il fait autre chose, expliqué dans la section suivante :
 
-```ts title="src/platform/app-response.ts"
-const render = async (request: Request): Promise<AppResponse> => {
-  if (!shouldIgnorePath(new URL(request.url).pathname)) {
-    const asset = await env.ASSETS.fetch(prerenderedDocument(request))
-    if (isHtmlDocument(asset) && !isReadRequest(request)) {
-      return { response: Response.redirect(request.url, HTTP_STATUS.SEE_OTHER) }
-    }
-
-    if (isHtmlDocument(asset)) {
-      const nonce = createNonce()
-
-      return {
-        policy: documentPolicy({ frameSources: [polarCheckoutOrigin(env.POLAR_SERVER)], nonce }),
-        response: withNonce({ nonce, page: asset }),
-      }
-    }
+```ts title="src/integrations/cloudflare-workers/workers.app-response.ts"
+const render = async (request: Request): Promise<Response> => {
+  const page = await findPrerenderedPage(request)
+  if (isHtmlDocument(page) && !isReadRequest(request)) {
+    return emptyResponse({ headers: { Location: request.url }, status: HTTP_STATUS.SEE_OTHER })
   }
 
-  const { default: handler } = await import("@tanstack/react-start/server-entry")
   const nonce = createNonce()
-  const response = await handler.fetch(request, { context: { nonce } })
-
+  const rendered = isHtmlDocument(page) ? withNonce({ nonce, page }) : await startHandler(request, { context: { nonce } })
+  const response = new Response(rendered.body, rendered)
   if (import.meta.env.DEV) {
-    return { response }
+    return response
   }
 
-  return { policy: documentPolicy({ frameSources: [polarCheckoutOrigin(env.POLAR_SERVER)], nonce }), response }
+  const policy = documentPolicy({ frameSources: [polarCheckoutOrigin(env.POLAR_SERVER)], nonce })
+  response.headers.set(SECURITY_HEADER.CONTENT_SECURITY_POLICY, policy)
+
+  return response
 }
 ```
 
@@ -289,7 +280,7 @@ declare module "@tanstack/react-router" {
 }
 ```
 
-`getRouter`, dans `src/router.tsx`, transmet au routeur le contexte Start de la requête comme option `ssr`, avec `getGlobalStartContext() ?? {}` : sur le serveur, ce contexte contient le nonce, et dans le navigateur, le routeur trouve la valeur dans la balise meta. Le seul script du document que le routeur ne rend pas est le script du thème dans `root-document.tsx`, qui reçoit les mêmes props `ssr`, nonce compris : la page n’affiche donc jamais brièvement le mauvais thème, et n’enfreint jamais la politique pour l’éviter. `router.test.tsx` vérifie que le routeur prend le nonce de la requête qu’il rend, et aucun en dehors d’une requête.
+`getRouter`, dans `src/router.tsx`, transmet au routeur, dans son option `ssr`, le nonce du contexte Start de la requête, que renvoie `getGlobalStartContext()`. Dans le navigateur, il n’y a pas de contexte Start, et le routeur trouve la valeur dans la balise meta. Le seul script du document que le routeur ne rend pas est le script du thème dans `root-document.tsx`, qui reçoit les mêmes props `ssr`, nonce compris : la page n’affiche donc jamais brièvement le mauvais thème, et n’enfreint jamais la politique pour l’éviter. `router.test.tsx` vérifie que le routeur prend le nonce de la requête qu’il rend, et aucun en dehors d’une requête.
 
 ## Pages statiques et prérendues
 
@@ -303,7 +294,7 @@ Le prérendu est bon pour la vitesse et mauvais pour les nonces : un fichier st
 
 La plupart des pages publiques de saasyland.com, la page d’accueil, la documentation, le blog et les pages légales, sont prérendues au moment du build et servies depuis le binding `ASSETS`. Le Worker utilise l’option 2 : la première branche de `render` ci-dessus donne un nouveau nonce à une réponse HTML prérendue et fait passer son corps en flux par `withNonce`, un `HTMLRewriter` :
 
-```ts title="src/lib/content-security-policy.rewrite.ts"
+```ts title="src/integrations/cloudflare-workers/workers.content-security-policy.rewrite.ts"
 export const withNonce = ({ nonce, page }: { readonly nonce: string; readonly page: Response }): Response => {
   const nonceElement = {
     element: (element: { setAttribute: (name: string, value: string) => unknown }): void => {
@@ -367,9 +358,9 @@ Si votre HTML doit être mis en cache sur un CDN, les options viables sont des h
 
 ### Exemple concret : private, sans validateurs
 
-`src/lib/response-headers.ts` rend chaque réponse HTML privée et retire les validateurs qu’un fichier statique conserverait sinon :
+`src/integrations/cloudflare-workers/workers.response-headers.ts` rend chaque réponse HTML privée et retire les validateurs qu’un fichier statique conserverait sinon :
 
-```ts title="src/lib/response-headers.ts"
+```ts title="src/integrations/cloudflare-workers/workers.response-headers.ts"
 export const setDocumentHeaders = ({ headers, locale }: { readonly headers: Headers; readonly locale: SupportedLocale }): void => {
   const fonts = fontPreloads(locale).map(
     (font) => `<${font.href}>; rel=preload; as=font; type="${font.type}"; crossorigin=${font.crossOrigin}`,
@@ -403,7 +394,7 @@ C’est avec les scripts tiers que se joue le succès d’une politique stricte.
 
 **La page de paiement de Polar n’a besoin que d’une directive, pour son cadre.** L’espace client appelle la fonction serveur `startCheckout`, qui crée une session de paiement avec l’API de Polar et désigne l’origine de la page comme son `embed_origin`, et le bouton d’achat ouvre le formulaire de paiement par-dessus la page avec le paquet `@polar-sh/checkout` de Polar, que la page n’importe que lorsqu’un acheteur appuie dessus :
 
-```ts title="src/lib/checkout-overlay.ts"
+```ts title="src/integrations/polar/polar.checkout-overlay.ts"
 const showOverlay = async ({ onClose, onPaid, onUnavailable, title, url }: CheckoutOverlay): Promise<void> => {
   const { PolarEmbedCheckout } = await import("@polar-sh/checkout/embed")
   const opening = PolarEmbedCheckout.create(url, { theme: siteTheme() })
@@ -413,7 +404,7 @@ Le paquet fait partie du bundle : `'strict-dynamic'` fait donc confiance au chu
 
 **Le pixel d’affiliation se chargera grâce à `'strict-dynamic'`.** Une fois le programme d’affiliation ouvert, React rendra le pixel d’Affonso après l’hydratation lors d’une visite avec un paramètre de recommandation ; d’ici là, il ne rend rien :
 
-```tsx title="src/presentation/components/custom/affiliate-pixel.tsx"
+```tsx title="src/presentation/components/custom/affiliates/affiliate-pixel.tsx"
 return <script async data-affonso={data.data} data-cookie_duration={AFFILIATE_TERMS.COOKIE_DAYS} src={AFFONSO.PIXEL_URL} />
 ```
 
@@ -513,7 +504,7 @@ for (const path of [ROUTES.HOME, ROUTES.AUTH.SIGN_IN]) {
 }
 ```
 
-Le premier script doit s’exécuter, et le second doit être bloqué et signalé comme une violation de `script-src`, sur une page prérendue comme sur une page rendue. Chaque pull request et chaque passage dans la file de fusion exécutent la suite dans Chromium et dans WebKit, un push sur `main` l’exécute de nouveau dans WebKit, et une exécution planifiée chaque semaine lance les deux. Les tests unitaires de `server.test.ts` et `content-security-policy.test.ts` couvrent les chaînes de la politique, un nonce neuf par réponse et chaque branche de la réécriture.
+Le premier script doit s’exécuter, et le second doit être bloqué et signalé comme une violation de `script-src`, sur une page prérendue comme sur une page rendue. Chaque pull request et chaque passage dans la file de fusion exécutent la suite dans Chromium et dans WebKit, un push sur `main` l’exécute de nouveau dans WebKit, et une exécution planifiée chaque semaine lance les deux. Les tests unitaires de `server.test.ts` et `workers.content-security-policy.test.ts` couvrent les chaînes de la politique, un nonce neuf par réponse et chaque branche de la réécriture.
 
 ## Les erreurs qui désactivent discrètement une politique
 

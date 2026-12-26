@@ -1,11 +1,6 @@
 import { getRequest } from "@tanstack/react-start/server"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
-import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import {
   browserHeaders,
   browserRequest,
@@ -21,6 +16,11 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { MILLISECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
+
+import { present } from "~/src/lib/testing/lib/present"
+import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
+import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import { ROUTES } from "~/src/routes"
 
@@ -166,7 +166,7 @@ describe("signing in before verifying", () => {
     const [signUpEmail, signInEmail] = deliveries
     const token = /token=(?<token>[\w.-]+)/u.exec(present(signUpEmail?.html))?.groups?.["token"]
 
-    expect(signInEmail?.html).toContain(`token=${String(token)}`)
+    expect(signInEmail?.html).toContain(`token=${token}`)
     expect(signInEmail?.idempotencyKey).not.toBe(signUpEmail?.idempotencyKey)
   })
 

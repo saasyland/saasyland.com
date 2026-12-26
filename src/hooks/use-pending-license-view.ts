@@ -2,13 +2,12 @@ import { useQueryClient } from "@tanstack/react-query"
 import { useLocation } from "@tanstack/react-router"
 
 import { LICENSE_STATUS } from "~/src/modules/license/license.constants"
+import { hasIssuedKey } from "~/src/modules/license/license.summary"
 import { hasReachedTier, isLicenseTier } from "~/src/modules/license/license.upgrades"
 import { licenseSearchSchema } from "~/src/modules/license/license.zod"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 
 import { TIER_SUPPORT_PERKS } from "~/src/data/license"
-
-import { hasIssuedKey } from "~/src/lib/license-summary"
 
 export const usePendingLicenseView = () => {
   const queryClient = useQueryClient()
@@ -17,7 +16,7 @@ export const usePendingLicenseView = () => {
 
   const license = queryClient.getQueryData(currentLicenseQuery.queryKey)?.license
   const hasActiveLicense = license?.status === LICENSE_STATUS.ACTIVE
-  const isAwaitingPayment = checkoutId.length > 0
+  const isAwaitingPayment = checkoutId !== ""
   const isBuying = !isAwaitingPayment && !hasActiveLicense
   const isManaging = !isAwaitingPayment && hasActiveLicense
 

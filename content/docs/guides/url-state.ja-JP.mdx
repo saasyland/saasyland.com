@@ -9,7 +9,7 @@ metaDescription: "タブ、ビュー、ワンタイムトークンをバリデ�
 
 ## パラメーターを宣言する
 
-`validateSearch` には zod のオブジェクトを渡すため、ルートの検索パラメーターの型付けと検証を 1 か所で行えます。フィールドは `src/lib/search-params.ts` の `searchText()` と `searchFlag()` は、値がない、空、または不正な場合に `undefined` になるため、存在しない値が URL に現れることはありません。`searchChoice({ choices, fallback })` は選択肢のいずれかにフォールバックします。`searchParam(schema)` は同じ規則を任意の zod スキーマに適用します。ニュースレターのルートは、モジュール自身のトークンのスキーマで `token` を読み取ります。不正な値でエラーページになることはありません。`src/integrations/better-auth/auth.zod.ts` の例です。
+`validateSearch` には zod のオブジェクトを渡すため、ルートの検索パラメーターの型付けと検証を 1 か所で行えます。フィールドは `src/lib/http/search-params.ts` の `searchText()` と `searchFlag()` は、値がない、空、または不正な場合に `undefined` になるため、存在しない値が URL に現れることはありません。`searchChoice({ choices, fallback })` は選択肢のいずれかにフォールバックします。`searchParam(schema)` は同じ規則を任意の zod スキーマに適用します。ニュースレターのルートは、モジュール自身のトークンのスキーマで `token` を読み取ります。不正な値でエラーページになることはありません。`src/integrations/better-auth/auth.zod.ts` の例です。
 
 ```tsx title="src/integrations/better-auth/auth.zod.ts"
 export const settingsSearchSchema = zod.object({
@@ -18,7 +18,7 @@ export const settingsSearchSchema = zod.object({
 })
 ```
 
-`src/routes/app.settings.tsx` はこのスキーマを `validateSearch` に渡します。その検索ミドルウェアは、`src/lib/search-params.ts` の `onlyDeclaredSearch(settingsSearchSchema)` でスキーマが宣言していないパラメーターをすべて取り除き、続いて `stripSearchParams({ tab: SETTINGS_TAB.PROFILE })` で URL からデフォルトのセクションを取り除くため、`/app/settings` が **プロフィール** セクションの正規アドレスのまま保たれます。
+`src/routes/app.settings.tsx` はこのスキーマを `validateSearch` に渡します。その検索ミドルウェアは、`src/lib/http/search-params.ts` の `onlyDeclaredSearch(settingsSearchSchema)` でスキーマが宣言していないパラメーターをすべて取り除き、続いて `stripSearchParams({ tab: SETTINGS_TAB.PROFILE })` で URL からデフォルトのセクションを取り除くため、`/app/settings` が **プロフィール** セクションの正規アドレスのまま保たれます。
 
 ## 読み取る
 

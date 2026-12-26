@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
-import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import {
   browserHeaders,
   createTestAccount,
@@ -15,6 +11,10 @@ import {
 import { DEFAULT_ROLE_CODE } from "~/src/integrations/better-auth/auth.access"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
+
+import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
+import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import { ROUTES } from "~/src/routes"
 

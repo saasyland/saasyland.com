@@ -8,19 +8,19 @@ import { getLicense } from "~/src/modules/license/use-cases/get-license"
 
 export const getCurrentLicenseKey = createServerFn({ method: "GET" })
   .middleware([authorized()])
-  .handler(async ({ context: { auth } }) => {
+  .handler(async ({ context: { auth } }): Promise<{ readonly isPending: boolean; readonly key?: string }> => {
     if (auth.user.emailVerified) {
       const license = await getLicense(auth.user.id)
 
-      return { key: license?.key }
+      return license?.key ? { isPending: false, key: license.key } : { isPending: Boolean(license) }
     }
 
-    return { key: undefined }
+    return { isPending: false }
   })
 
 export const currentLicenseKeyQuery = queryOptions({ queryFn: () => getCurrentLicenseKey(), queryKey: LICENSE_QUERY_KEYS.KEY })
 
 export const licenseKeySetupQuery = queryOptions({
   ...currentLicenseKeyQuery,
-  refetchInterval: ({ state }) => (state.data?.key === null ? LICENSE_POLL_MS.KEY : false),
+  refetchInterval: ({ state }) => (state.data?.isPending === true ? LICENSE_POLL_MS.KEY : false),
 })

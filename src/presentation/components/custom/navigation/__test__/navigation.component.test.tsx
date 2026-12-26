@@ -5,10 +5,6 @@ import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-libra
 import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { getHeaderHref } from "~/src/platform/testing/lib/navigation"
-import { present } from "~/src/platform/testing/lib/present"
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import {
   createAuthSessionFixture,
   createMissingAuthSessionResult,
@@ -23,6 +19,10 @@ import type { getCurrentSession } from "~/src/modules/session/use-cases/get-curr
 
 import { HEADER_NAVIGATION } from "~/src/data/navigation"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+
+import { getHeaderHref } from "~/src/lib/testing/lib/navigation"
+import { present } from "~/src/lib/testing/lib/present"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import { Navigation } from "~/src/presentation/components/custom/navigation/navigation"
 

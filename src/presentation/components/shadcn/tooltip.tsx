@@ -1,4 +1,4 @@
-import { Children, type ReactElement, type ReactNode, isValidElement } from "react"
+import { Children, type ComponentProps, type ReactElement, type ReactNode, isValidElement } from "react"
 
 import type { DOMAttributes } from "@react-types/shared"
 import {
@@ -10,7 +10,7 @@ import {
   TooltipTrigger as TooltipTriggerPrimitive,
 } from "react-aria-components"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 const TOOLTIP_OFFSET = 4
 
@@ -34,10 +34,7 @@ const Tooltip = ({
   crossOffset = 0,
   children,
   ...props
-}: Omit<TooltipPrimitiveProps, "children" | "className"> & {
-  className?: string
-  children?: ReactNode
-}) => (
+}: Omit<TooltipPrimitiveProps, "children" | "className"> & Pick<ComponentProps<"div">, "children" | "className">) => (
   <TooltipPrimitive
     data-slot="tooltip-content"
     placement={placement}

@@ -1,9 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { executeQuery } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -32,6 +29,9 @@ import { order } from "~/src/modules/order/order.schema"
 import type { Order } from "~/src/modules/order/order.types"
 import { getOrdersPageQuery } from "~/src/modules/order/use-cases/get-orders"
 import { user } from "~/src/modules/user/user.schema"
+
+import { executeQuery } from "~/src/lib/testing/lib/query"
+import { signInAs } from "~/src/lib/testing/lib/session"
 
 const NOW = new Date("2026-11-20T15:00:00.000Z")
 
@@ -151,7 +151,7 @@ describe("get-orders", () => {
   })
 
   it("filters by every country, every status and as many products as the grid allows at once", async () => {
-    const unsold = Array.from({ length: MAX_FILTER_VALUES - 1 }, (_, index) => `prod_unsold_${String(index)}`)
+    const unsold = Array.from({ length: MAX_FILTER_VALUES - 1 }, (_, index) => `prod_unsold_${index}`)
 
     await expect(
       idsOf({ filters: { country: [...COUNTRY_CODES], product: [CORE_PRODUCT_ID, ...unsold], status: [...ORDER_STATUSES] } }),

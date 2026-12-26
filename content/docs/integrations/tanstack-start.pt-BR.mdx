@@ -25,7 +25,7 @@ As operações são funções `createServerFn` nativas exportadas pelos casos de
 
 ## Pré-renderização
 
-O plugin do TanStack Start em `vite.config.ts` habilita a pré-renderização com rastreamento de links, e `shouldPrerender` (`src/lib/prerender.ts`) filtra os caminhos rastreados. `build:preview`, `build:production` e `build:test` pré-renderizam as páginas públicas (landing page, páginas legais, blog e documentação) em todos os locales. O filtro ignora <RepositoryFact name="requestRenderedRoutes" /> (`REQUEST_RENDERED_ROUTES`), com ou sem prefixo de locale, bem como links que contêm `?` ou `#` e caminhos com extensão de arquivo. As páginas ignoradas são renderizadas no Worker a cada requisição.
+O plugin do TanStack Start em `vite.config.ts` habilita a pré-renderização com rastreamento de links, e `shouldPrerender` (`src/integrations/cloudflare-workers/workers.prerender.ts`) filtra os caminhos rastreados. `build:preview`, `build:production` e `build:test` pré-renderizam as páginas públicas (landing page, páginas legais, blog e documentação) em todos os locales. O filtro ignora <RepositoryFact name="requestRenderedRoutes" /> (`REQUEST_RENDERED_ROUTES`), com ou sem prefixo de locale, bem como links que contêm `?` ou `#` e caminhos com extensão de arquivo. As páginas ignoradas são renderizadas no Worker a cada requisição.
 
 ## Guias relacionados
 

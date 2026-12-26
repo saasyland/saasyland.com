@@ -8,9 +8,9 @@ import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it, onTestFinished, vi } from "vite-plus/test"
 
-import { TestProviders, createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
+import { TestProviders, createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import { adminMessages, adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"

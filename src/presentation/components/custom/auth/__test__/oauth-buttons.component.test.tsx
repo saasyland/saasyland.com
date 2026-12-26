@@ -6,9 +6,6 @@ import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-import { createTestRequestUrl } from "~/src/platform/testing/lib/test-request"
-
 import type { authClient } from "~/src/integrations/better-auth/auth.client"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -16,6 +13,9 @@ import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/mes
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { OAUTH_PROVIDERS } from "~/src/data/auth"
+
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { createTestRequestUrl } from "~/src/lib/testing/lib/test-request"
 
 import { OAuthButtons } from "~/src/presentation/components/custom/auth/oauth-buttons"
 

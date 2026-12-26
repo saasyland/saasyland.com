@@ -3,13 +3,14 @@ import { screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
-import { presetLabel } from "~/src/platform/testing/lib/time-range-labels"
-
-import { DATA_GRID_FILTER, DATA_GRID_TYPING_DELAY_MS, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_FILTER, DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.constants"
+import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import { nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
+
+import { controlTimers, passTime } from "~/src/lib/testing/lib/clock"
+import { presetLabel } from "~/src/lib/testing/lib/time-range-labels"
 
 import {
   type Person,

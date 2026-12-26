@@ -20,11 +20,11 @@ export const getProductSales = createServerFn({ method: "GET" })
 
     return {
       products: [...Map.groupBy(rows, ({ productId }) => productId)].flatMap(([productId, currencies]) => {
-        if (productId === null) {
-          return []
+        if (productId) {
+          return [{ productId, revenue: revenueByCurrency(currencies), sales: currencies.reduce((total, { sales }) => total + sales, 0) }]
         }
 
-        return [{ productId, revenue: revenueByCurrency(currencies), sales: currencies.reduce((total, { sales }) => total + sales, 0) }]
+        return []
       }),
     }
   })

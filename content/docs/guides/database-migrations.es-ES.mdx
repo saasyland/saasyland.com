@@ -17,6 +17,19 @@ bun run db:generate
 3. Revisa el archivo generado y haz commit junto con el cambio de esquema. Una migración que crea una tabla `__new_<table>` reconstruye la tabla `<table>`: drizzle-kit crea una nueva, copia en ella todas las filas y elimina la antigua, así que comprueba que la reconstrucción sea el cambio que pretendías. Una persona revisa cada archivo de `src/integrations/drizzle-orm/migrations/`, porque la CI lo aplica a la base de datos de producción en cuanto se fusiona el pull request, y no se puede deshacer.
 4. Aplícalo a la base de datos con la que trabajas. `bun run dev` lo aplica a la base de datos local de desarrollo al arrancar; `deploy:preview`, `deploy:production` y la CI lo aplican a la base de datos de la vista previa o de producción antes de desplegar. [Base de datos](/docs/tooling/database) recoge los comandos que aplican y listan las migraciones de cada base de datos.
 
+## Código anterior [#older-code]
+
+Una migración funciona con el código anterior y con el posterior. El despliegue aplica una migración mientras el Worker anterior sigue respondiendo a los visitantes, y volver a una versión anterior deja el esquema nuevo en su sitio. Una tabla o una columna nuevas son seguras, porque el código anterior nunca las lee. Una eliminada o renombrada rompe cada solicitud que todavía la usa.
+
+`bun run check:migrations`, incluido en `bun run check`, aplica todas las migraciones a una base de datos vacía y falla cuando una nueva quita una columna que el esquema aún tenía antes de ella. Una reconstrucción que conserva todas las columnas la supera.
+
+Elimina una columna en dos versiones:
+
+1. En la primera versión, quita la columna del código y del esquema, y ejecuta `bun run db:generate`. Sustituye el `DROP` que escribió drizzle-kit por `SELECT 1;`, para que la base de datos conserve la columna. Las filas nuevas ya no la rellenan, así que debe aceptar filas sin valor.
+2. En una versión posterior, cuando ninguna versión en ejecución lea la columna, ejecuta `bun run db:generate --custom --name=drop-<column>` y escribe el `DROP` en el archivo vacío que crea.
+
+Renombra una columna del mismo modo: añade la nueva y copia los valores en la primera versión, y elimina la antigua en una versión posterior.
+
 ## Convenciones del esquema
 
 - Las fechas son `integer(..., { mode: "timestamp_ms" })` con el valor por defecto `(unixepoch() * 1000)`. Las tablas obtienen `createdAt` y `updatedAt` con `...timestamps()` de `src/integrations/drizzle-orm/drizzle.columns.ts`.

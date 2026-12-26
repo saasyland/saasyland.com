@@ -20,11 +20,12 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 
-import { ADDRESS_TAGS } from "~/src/presentation/components/custom/address-tags"
-import { AUTH_FIELD_CLASSES } from "~/src/presentation/components/custom/auth/auth-styles"
+import { ADDRESS_TAGS } from "~/src/presentation/components/custom/auth/address-tags"
 import { ResendLinkButton } from "~/src/presentation/components/custom/auth/resend-link-button"
 import { ResendLinkStatus } from "~/src/presentation/components/custom/auth/resend-link-status"
-import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
+import { ValidationFieldError } from "~/src/presentation/components/custom/feedback/validation-field-error"
+
+import { AUTH_FIELD_CLASSES } from "~/src/presentation/styles/classes/auth"
 
 import { ROUTES } from "~/src/routes"
 
@@ -109,7 +110,7 @@ export const ForgotPasswordForm = (): JSX.Element => {
           type="submit"
         >
           {resetLink.isPending && <Loader2 aria-hidden className="size-4 animate-spin" strokeWidth={1.5} />}
-          {t(resetLink.isPending ? "form.submitting" : "form.submit")}
+          {resetLink.isPending ? t("form.submitting") : t("form.submit")}
         </Button>
       </form>
     )

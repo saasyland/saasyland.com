@@ -3,7 +3,7 @@ import type { ComponentProps, JSX } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import { ROUTES } from "~/src/routes"
 

@@ -10,7 +10,7 @@ import type { FormLocale } from "~/src/hooks/use-form-locale"
 
 import { CourseFieldError } from "~/src/presentation/components/custom/admin/courses/course-field-error"
 import { LocalizedTextAreaField } from "~/src/presentation/components/custom/admin/localized-text-area-field"
-import { RichText } from "~/src/presentation/components/custom/rich-text"
+import { RichText } from "~/src/presentation/components/custom/courses/rich-text"
 
 const DESCRIPTION_HINT = { example: `${RICH_TEXT_CODE_MARK}bun run dev${RICH_TEXT_CODE_MARK}`, mark: RICH_TEXT_CODE_MARK }
 
@@ -39,7 +39,7 @@ export const LessonDescriptionField = ({ field, languages }: LessonDescriptionFi
       >
         <CourseFieldError field={field} fieldId={id} />
       </LocalizedTextAreaField>
-      {text.trim().length > 0 && (
+      {text.trim() !== "" && (
         <section
           aria-label={t("descriptionPreview")}
           className="rounded-lg border border-dashed border-border p-3 text-sm text-muted-foreground"

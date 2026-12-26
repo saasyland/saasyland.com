@@ -4,9 +4,9 @@ import { Link } from "@tanstack/react-router"
 import { ArrowLeft, ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { useLessonPage } from "~/src/hooks/use-lesson-page"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { cn } from "~/src/lib/cn"
+import { useLessonPage } from "~/src/hooks/use-lesson-page"
 
 interface LessonNeighbourLinkProps {
   readonly direction: "next" | "previous"

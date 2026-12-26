@@ -1,9 +1,6 @@
 import type { models } from "@polar-sh/sdk/2026-10"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { polarDiscount } from "~/src/platform/testing/lib/polar"
-import { present } from "~/src/platform/testing/lib/present"
-
 import {
   NOW,
   ORGANIZATION_ID,
@@ -21,7 +18,9 @@ import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { LICENSE_TEST_REGIONAL_BANDS } from "~/src/modules/license/__test__/fixtures/polar-product"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
-import { omit } from "~/src/lib/omit"
+import { omit } from "~/src/lib/collections/omit"
+import { polarDiscount } from "~/src/lib/testing/lib/polar"
+import { present } from "~/src/lib/testing/lib/present"
 
 beforeEach(() => {
   fetchMock.mockReset()

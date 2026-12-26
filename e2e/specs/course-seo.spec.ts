@@ -7,7 +7,7 @@ import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ROBOTS } from "~/src/modules/_core/constants/seo"
 import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
 
-import { localizedUrl } from "~/src/lib/seo"
+import { localizedUrl } from "~/src/lib/seo/seo"
 
 import { TEST_COURSE, TEST_LESSONS, TEST_PREVIEW_LESSON, testLessonPath } from "~/e2e/data/courses"
 import { breadcrumbTrails, englishUrl, nodesOf, structuredDataNodes } from "~/e2e/fixtures/structured-data"

@@ -10,11 +10,10 @@ import { chapter } from "~/src/modules/chapter/chapter.schema"
 import type { Course } from "~/src/modules/course/course.types"
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
 import { lessonProgress } from "~/src/modules/lesson-progress/lesson-progress.schema"
-import { type Viewer, hasLessonAccess } from "~/src/modules/lesson/lesson.access"
+import { type Viewer, hasLessonAccess, mustConfirmEmail } from "~/src/modules/lesson/lesson.access"
 import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 import { isBeingRecorded, playableVideo } from "~/src/modules/lesson/lesson.playable"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-import { isSignedIn } from "~/src/modules/lesson/lesson.viewer"
 import { video } from "~/src/modules/video/video.schema"
 
 const readChapters = (courseId: string) =>
@@ -52,13 +51,10 @@ const readProgress = ({ courseId, userId }: { readonly courseId: string; readonl
     .innerJoin(lesson, eq(lesson.id, lessonProgress.lessonId))
     .where(and(eq(lessonProgress.userId, userId), eq(lesson.courseId, courseId)))
 
-const toProgressEntry = (entry: Awaited<ReturnType<typeof readProgress>>[number]) =>
-  [entry.lessonId, { completed: entry.completedAt !== null, positionMs: entry.positionMs }] as const
-
 interface OutlineRequest {
   readonly course: Course["select"]
   readonly locale: SupportedLocale
-  readonly viewer: Viewer
+  readonly viewer: Viewer | undefined
 }
 
 export const readCourseOutline = async ({ course, locale, viewer }: OutlineRequest) => {
@@ -66,16 +62,16 @@ export const readCourseOutline = async ({ course, locale, viewer }: OutlineReque
     readChapters(course.id),
     readLessons(course.id),
     readMaterials(course.id),
-    isSignedIn(viewer) ? readProgress({ courseId: course.id, userId: viewer.userId }) : [],
+    viewer ? readProgress({ courseId: course.id, userId: viewer.userId }) : [],
   ])
 
-  const progressByLesson = new Map(progress.map((entry) => toProgressEntry(entry)))
+  const progressByLesson = new Map(progress.map((entry) => [entry.lessonId, entry]))
   const lessonsByChapter = Map.groupBy(
     lessons.map((entry) => ({
       access: entry.access,
       captioned: (entry.captionLocales?.length ?? 0) > 0,
       chapterId: entry.chapterId,
-      completed: progressByLesson.get(entry.id)?.completed ?? false,
+      completed: Boolean(progressByLesson.get(entry.id)?.completedAt),
       durationMs: entry.durationMs,
       format: entry.format,
       id: entry.id,
@@ -109,6 +105,6 @@ export const readCourseOutline = async ({ course, locale, viewer }: OutlineReque
       summary: localize({ locale, text: course.summary }),
       title: localize({ locale, text: course.title }),
     },
-    viewer: { mustConfirmEmail: viewer.mustConfirmEmail, signedIn: isSignedIn(viewer) },
+    viewer: { mustConfirmEmail: mustConfirmEmail(viewer), signedIn: Boolean(viewer) },
   }
 }

@@ -1,6 +1,6 @@
 import { TEMPLATE_LAYER } from "@saasyland/stack/cli"
 
-import { totalOf } from "~/src/lib/total"
+import { totalOf } from "~/src/lib/collections/total"
 
 export const HEAD_START_LAYER = {
   AUTH: TEMPLATE_LAYER.AUTH_BETTER_AUTH,

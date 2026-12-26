@@ -130,13 +130,10 @@ export const resolveLocale = (
   const url = new URL(request.url)
   const { pathname } = url
 
-  if (!isReadRequest(request) || shouldIgnorePath(pathname)) {
-    return {}
-  }
-
+  const isPage = isReadRequest(request) && isPagePath(pathname)
   const canonical = canonicalizePathname(pathname)
 
-  if (canonical !== pathname) {
+  if (isPage && canonical !== pathname) {
     url.pathname = canonical
 
     return { redirect: Response.redirect(url.href, HTTP_STATUS.PERMANENT_REDIRECT) }
@@ -145,7 +142,7 @@ export const resolveLocale = (
   const urlLocale = localeOfPath(pathname)
   const cookieLocale = parseLocaleCookie(request.headers.get("cookie")) ?? I18N.DEFAULT_LOCALE
 
-  if (isDocumentRequest(request) && urlLocale !== cookieLocale) {
+  if (isPage && isDocumentRequest(request) && urlLocale !== cookieLocale) {
     return { setCookie: { name: I18N.COOKIE_NAME, value: urlLocale } }
   }
 
@@ -188,22 +185,18 @@ export const Route = createFileRoute("/admin/courses/")({
 
 ```tsx title="src/providers/translations-provider.tsx"
 export const TranslationsProvider = ({ children }: PropsWithChildren): JSX.Element => {
-  const namespaces = useMatches({
-    select: (matches) => [...new Set([...ROOT_NAMESPACES, ...matches.flatMap((match) => match.staticData.namespaces ?? [])])],
-    structuralSharing: true,
-  })
-
-  const messages = useNamespaceMessages(namespaces)
+  const messages = usePageMessages()
+  const timeZone = usePageTimeZone()
 
   return (
-    <IntlProvider formats={I18N.FORMATS} locale={getCurrentLocale()} messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
+    <IntlProvider formats={I18N.FORMATS} locale={getCurrentLocale()} messages={messages} timeZone={timeZone}>
       {children}
     </IntlProvider>
   )
 }
 ```
 
-プロバイダーが呼び出すフックは、メッセージをキャッシュから読みます。一部のページだけがメッセージを必要とするコンポーネントは、同じフックを自分で呼び出すため、ほかのページがそのメッセージを読み込むことはありません。
+`usePageMessages` は、次のフックを使ってメッセージをキャッシュから読みます。一部のページだけがメッセージを必要とするコンポーネントは、そのフックを自分で呼び出すため、ほかのページがそのメッセージを読み込むことはありません。
 
 ```ts title="src/hooks/use-namespace-messages.ts"
 export const useNamespaceMessages = (namespaces: readonly string[]) => {
@@ -224,7 +217,7 @@ export const useNamespaceMessages = (namespaces: readonly string[]) => {
 
 数値、通貨、日付をロケールごとにフォーマットする難しい部分は `Intl` がこなしてくれます。`Intl` にできないのはタイムゾーンを選ぶことで、サーバーレンダリングするアプリがつまずくのはそこです。サーバーは自分のタイムゾーンで日付をフォーマットし、ブラウザーはユーザーのタイムゾーンでもう一度フォーマットするので、テキストが食い違い、React がハイドレーションの不一致を報告します。
 
-解決策は、タイムゾーンを明示的に選んで i18n のプロバイダーに渡し、サーバーとブラウザーが同じタイムゾーンでフォーマットするようにすることです。saasyland.com は各アカウントにタイムゾーンを保存しています。root のプロバイダーは UTC でフォーマットするため、プリレンダリングされた公開ページはどの訪問者にも同じ内容になります。ログイン後の画面では 2 つ目の `IntlProvider` をネストし、ルートガードが描画前に読み込むセッションから取ったアカウントのタイムゾーンを渡します。どちらも名前付きのフォーマットを使います。
+解決策は、タイムゾーンを明示的に選んで i18n のプロバイダーに渡し、サーバーとブラウザーが同じタイムゾーンでフォーマットするようにすることです。saasyland.com は各アカウントにタイムゾーンを保存しています。ログイン後の画面のルートガードは、描画前にセッションを読み込んでそのタイムゾーンをルートのコンテキストに入れ、`usePageTimeZone` がプロバイダーにそのタイムゾーンを渡します。タイムゾーンのないページでは UTC です。そのため、プリレンダリングされた公開ページはどの訪問者にも同じ内容になり、1 つのプロバイダーがアプリ全体を受け持ちます。名前付きのフォーマットを使います。
 
 ```ts title="src/integrations/use-intl/i18n.config.ts"
 const FORMATS = {

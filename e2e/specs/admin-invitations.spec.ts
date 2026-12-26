@@ -76,7 +76,7 @@ const openLink = async ({
   const context = await browser.newContext({ extraHTTPHeaders: clientHeaders() })
   await context.addInitScript(recordRenderedLocations, RENDERED_LOCATION_KEY)
   const page = await context.newPage()
-  if (github.length > 0) {
+  if (github !== "") {
     await approveGitHub({ identity: { email: github, id: githubId(), name: INVITEE_NAME }, page })
   }
 

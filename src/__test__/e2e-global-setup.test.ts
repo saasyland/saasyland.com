@@ -7,7 +7,7 @@ import { join } from "node:path"
 import { describe, expect, it, onTestFinished } from "vite-plus/test"
 import * as zod from "zod"
 
-import { LOCAL_SERVER } from "~/src/platform/local-server"
+import { LOCAL_SERVER } from "~/src/modules/_core/constants/local-server"
 
 import { foreignListeners } from "~/e2e/global-setup"
 

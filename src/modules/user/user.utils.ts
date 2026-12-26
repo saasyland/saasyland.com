@@ -1,7 +1,5 @@
-import { USER_STATUS, type USER_STATUSES } from "~/src/modules/user/user.constants"
+import { INITIALS_LENGTH, USER_STATUS, type USER_STATUSES } from "~/src/modules/user/user.constants"
 import type { User } from "~/src/modules/user/user.types"
-
-const INITIALS_LENGTH = 2
 
 export type UserStatus = (typeof USER_STATUSES)[number]
 
@@ -21,9 +19,9 @@ export const getUserInitials = (name: string): string => {
   const [first = "?", second = ""] = name
     .trim()
     .split(/\s+/u)
-    .filter((part) => part.length > 0)
+    .filter((part) => part !== "")
 
-  const initials = second.length > 0 ? `${first.charAt(0)}${second.charAt(0)}` : first.slice(0, INITIALS_LENGTH)
+  const initials = second === "" ? first.slice(0, INITIALS_LENGTH) : `${first.charAt(0)}${second.charAt(0)}`
 
   return initials.toUpperCase()
 }

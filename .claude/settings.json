@@ -68,7 +68,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bun \"$CLAUDE_PROJECT_DIR/src/platform/agent-hooks/format-edited-file.ts\" /dev/stdin",
+            "command": "bun \"$CLAUDE_PROJECT_DIR/src/lib/agent-hooks/format-edited-file.ts\" /dev/stdin",
             "timeout": 120
           }
         ]
@@ -79,7 +79,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bun \"$CLAUDE_PROJECT_DIR/src/platform/agent-hooks/output-free-test-port.ts\""
+            "command": "bun \"$CLAUDE_PROJECT_DIR/src/lib/agent-hooks/output-free-test-port.ts\""
           }
         ]
       }

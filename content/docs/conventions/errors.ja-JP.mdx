@@ -5,9 +5,9 @@ metaTitle: "エラーと結果：失敗を扱う唯一の方法"
 metaDescription: "失敗の扱い方は 1 つです。型に内容が現れる Result、エントリーポイントごとの 1 つのバウンダリー、1 つのログ形式、コードごとの翻訳済みメッセージ。"
 ---
 
-失敗しうるコードは、そのことを型で示します。`src/lib/result.ts` の `attempt`、`attemptAsync`、`attemptExpected` はコードを実行し、`Result` を返します。`{ ok: true, value }` か、`{ ok: false, error, reason }` です。コンパイラーは、コードが `ok` を確認した後でなければ `value` を使わせないため、どの呼び出し元も失敗を見落とせません。近くで誰も対処できない失敗は、そもそも捕捉しません。そのエントリーポイントの 1 つのバウンダリーまで上がります。
+失敗しうるコードは、そのことを型で示します。`src/lib/errors/result.ts` の `attempt`、`attemptAsync`、`attemptExpected` はコードを実行し、`Result` を返します。`{ ok: true, value }` か、`{ ok: false, error, reason }` です。コンパイラーは、コードが `ok` を確認した後でなければ `value` を使わせないため、どの呼び出し元も失敗を見落とせません。近くで誰も対処できない失敗は、そもそも捕捉しません。そのエントリーポイントの 1 つのバウンダリーまで上がります。
 
-JavaScript では、スローされたエラーを受け取る方法が `try` しかありません。そのため、`src/lib/result.ts` には `try` 文が 2 つあり、ほかのコードには必要ありません。`code-style/errors-as-results` は `try`、promise の `.catch()`、`.then()` の第 2 引数、誰も読まない結果をエラーにし、`code-style/no-switch` は `switch` をエラーにします。どちらのルールも、テストとスクリプトを含むリポジトリ全体で有効です。Zod の `.catch()` はスキーマにデフォルト値を与えるものなので、エラーになりません。
+JavaScript では、スローされたエラーを受け取る方法が `try` しかありません。そのため、`src/lib/errors/result.ts` には `try` 文が 2 つあり、ほかのコードには必要ありません。`code-style/errors-as-results` は `try`、promise の `.catch()`、`.then()` の第 2 引数、誰も読まない結果をエラーにし、`code-style/no-switch` は `switch` をエラーにします。どちらのルールも、テストとスクリプトを含むリポジトリ全体で有効です。Zod の `.catch()` はスキーマにデフォルト値を与えるものなので、エラーになりません。
 
 ## どれを使うか [#which-one]
 
@@ -26,7 +26,7 @@ JavaScript では、スローされたエラーを受け取る方法が `try` �
 
 `decodeUri` は、ほかのすべての箇所が倣う形を示しています。実行し、`ok` を確認し、答えを返します。成功の場合を先に書き、失敗の場合はその後に書きます。
 
-```ts title="src/lib/decode-uri.ts"
+```ts title="src/lib/encoding/decode-uri.ts"
 export const decodeUri = (text: string): string => {
   const decoded = attempt(() => decodeURIComponent(text))
 
@@ -40,8 +40,8 @@ export const decodeUri = (text: string): string => {
 
 `attemptExpected` は、コードが対処できる失敗を、それぞれ `reason` を付けて受け取り、それ以外のエラーはそのままスローします。投稿の保存にはそうした失敗が 1 つあります。ほかの誰かが先に動かしたブランチを、GitHub は移動させません。
 
-```ts title="src/lib/post-editor.ts"
-  const placeBranch = current === undefined ? createBranch : moveBranch
+```ts title="src/lib/blog/post-editor.ts"
+  const placeBranch = typeof current === "string" ? moveBranch : createBranch
 
   const placed = await attemptExpected({
     expected: [{ matches: isRefused, reason: POST_SAVE.CONFLICT }],
@@ -78,15 +78,15 @@ export const signUpBuyer = async (origin: string): Promise<Buyer> => {
 
 どのエントリーポイントにも、誰も想定しなかったエラーを受け取る場所が 1 つあります。サーバーではエラーをログに記録し、詳細を伏せて応答します。ブラウザーでは、訪問者が次にできることを表示します。
 
-| エントリーポイント                  | バウンダリー                                                                                  |
-| ----------------------------------- | --------------------------------------------------------------------------------------------- |
-| サーバー関数                        | `src/lib/with-request.ts` の `withRequest`。`authorized` と `withRateLimit` もこれを実行する  |
-| Better Auth と CLI のライセンス API | `auth.handler.ts` と `license.api.ts`。それぞれのクライアントが読める形式で応答する           |
-| Worker へのそのほかのリクエスト     | `src/server.ts` の `fetch` ハンドラー                                                         |
-| スケジュールタスク                  | `src/server.ts` の `scheduled` ハンドラー。同じスケジュールのほかのタスクはそのまま実行される |
-| ブラウザーのページ                  | ルーターのエラーコンポーネント `DefaultError` と、各セクションのエラーバウンダリー            |
+| エントリーポイント                  | バウンダリー                                                                                            |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| サーバー関数                        | `src/lib/http/with-request.ts` の `withRequest`。`authorized` と `withRateLimit` もこれを実行する       |
+| Better Auth と CLI のライセンス API | `auth.handler.ts` と `license.api.ts`。それぞれのクライアントが読める形式で応答する                     |
+| Worker へのそのほかのリクエスト     | `src/integrations/cloudflare-workers/workers.app-response.ts` の `appResponse`                          |
+| スケジュールタスク                  | `workers.scheduled-tasks.ts` の `runScheduledTasks`。同じスケジュールのほかのタスクはそのまま実行される |
+| ブラウザーのページ                  | ルーターのエラーコンポーネント `DefaultError` と、各セクションのエラーバウンダリー                      |
 
-```ts title="src/lib/with-request.ts"
+```ts title="src/lib/http/with-request.ts"
 export const withRequest = createMiddleware({ type: "function" }).server(async ({ next }) => {
   const result = await attemptAsync(() => next({ context: { requestHeaders: getRequest().headers } }))
 
@@ -102,9 +102,9 @@ export const withRequest = createMiddleware({ type: "function" }).server(async (
 
 ## ログは 1 回、1 つの形式で [#logging]
 
-アプリのログはすべて `src/lib/logger.ts` の `logger` を通り、それ以外の場所でのコンソールの使用は lint ルール `no-console` が禁止します。`logger.warn` と `logger.info` はイベントとその詳細を書き出し、`logger.error` はすべての失敗を同じ形で書き出します。`<area>.<what>.failed` という名前のイベント、レコードを特定する値、そして原因とスタックを含むエラーです。イベントの一覧は `src/modules/_core/constants/log-events.ts` の `LOG_EVENT` の 1 つだけで、領域ごとにまとめてあり、`logger` はそれ以外の名前を受け付けません。Workers Logs ではイベント名で検索します。失敗したクエリにバインドされた値は、個人データを含む可能性があるため出力しません。ログを記録するのは失敗に応答するコードだけなので、各失敗は 1 回だけ記録されます。
+アプリのログはすべて `src/lib/errors/logger.ts` の `logger` を通り、それ以外の場所でのコンソールの使用は lint ルール `no-console` が禁止します。`logger.warn` と `logger.info` はイベントとその詳細を書き出し、`logger.error` はすべての失敗を同じ形で書き出します。`<area>.<what>.failed` という名前のイベント、レコードを特定する値、そして原因とスタックを含むエラーです。イベントの一覧は `src/modules/_core/constants/log-events.ts` の `LOG_EVENT` の 1 つだけで、領域ごとにまとめてあり、`logger` はそれ以外の名前を受け付けません。Workers Logs ではイベント名で検索します。失敗したクエリにバインドされた値は、個人データを含む可能性があるため出力しません。ログを記録するのは失敗に応答するコードだけなので、各失敗は 1 回だけ記録されます。
 
-```ts title="src/lib/analytics.ts"
+```ts title="src/integrations/cloudflare-analytics-engine/analytics-engine.traffic.ts"
   .handler(async ({ data }): Promise<Traffic> => {
     const credentials = analyticsCredentials()
     if (!credentials) {
@@ -129,7 +129,7 @@ export const withRequest = createMiddleware({ type: "function" }).server(async (
 
 - ログと、スローするエラーのメッセージは開発者向けです。そのため英語で書き、翻訳も表示もしません。
 - ブラウザーに届くのはコードだけです。`src/hooks/use-error-message.ts` の `useErrorMessage()` が、`errors.codes` または `auth.errors` からコードを訪問者の言語に変換します。新しいコードには、すべてのロケールのメッセージが必要です。
-- フォーム、ボタン、そのほかのミューテーションは、`toast.error(errorMessage(error))` でそれを表示します。`error.message` を表示するコンポーネントはありません。コピーするボタンは `src/lib/copy-text.ts` の `copyText` を呼び出し、この関数が成功か失敗を表示します。
+- フォーム、ボタン、そのほかのミューテーションは、`toast.error(errorMessage(error))` でそれを表示します。`error.message` を表示するコンポーネントはありません。コピーするボタンは `src/lib/browser/copy-text.ts` の `copyText` を呼び出し、この関数が成功か失敗を表示します。
 - `Result` は元のエラーを保持するため、サーバー関数はこれを返しません。拒否は `AppError` で、ページは前述のとおりに表示します。複数の状態を持つ応答は、その状態を `outcome` という 1 つのフィールドに定数で示します。プロバイダーが返せないかもしれないものには `READ_OUTCOME`、保存した投稿には `POST_SAVE` を使います。ページはそのフィールドを比較し、一部の応答にしかないプロパティを調べることはありません。
 
 ## オブジェクトで分岐する [#choices]

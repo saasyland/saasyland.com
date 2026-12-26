@@ -8,8 +8,6 @@ import { createTranslator } from "use-intl"
 import { IntlProvider } from "use-intl/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-
 import { AriaProvider } from "~/src/providers/aria-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -37,6 +35,8 @@ import { invitationQuery } from "~/src/modules/invitation/use-cases/get-invitati
 import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { Route as InviteRoute } from "~/src/routes/auth.invite"
+
+import { present } from "~/src/lib/testing/lib/present"
 
 import authOauthMessages from "~/messages/en-US/auth.oauth.json"
 import authValidationMessages from "~/messages/en-US/auth.validations.json"

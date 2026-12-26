@@ -3,13 +3,14 @@ import { useMemo } from "react"
 import { createColumnHelper } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
-import { DATA_GRID_ALIGN, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import type { TrafficPage } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.traffic"
+import { DATA_GRID_ALIGN, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
+import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
-import type { TrafficPage } from "~/src/lib/analytics"
-
-import { ANALYTICS_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/analytics/analytics-column-sizes"
 import { AnalyticsCountCell } from "~/src/presentation/components/custom/admin/analytics/analytics-count-cell"
+
+import { ANALYTICS_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/analytics"
 
 export const PAGE_GRID_ID = "analytics-pages"
 

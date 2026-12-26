@@ -1,8 +1,6 @@
 import { existsSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
-import { createTestRouter } from "~/src/platform/testing/lib/render"
-
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
@@ -21,6 +19,8 @@ import {
   USER_TABS,
 } from "~/src/data/navigation"
 import type { SiteEntry } from "~/src/data/navigation.constants"
+
+import { createTestRouter } from "~/src/lib/testing/lib/render"
 
 import { ROUTES } from "~/src/routes"
 import { routeTree } from "~/src/routeTree.gen"

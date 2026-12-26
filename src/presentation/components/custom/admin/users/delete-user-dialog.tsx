@@ -11,7 +11,7 @@ import type { User } from "~/src/modules/user/user.types"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { ConfirmDialog } from "~/src/presentation/components/custom/confirm-dialog"
+import { ConfirmDialog } from "~/src/presentation/components/custom/feedback/confirm-dialog"
 
 import { ROUTES } from "~/src/routes"
 

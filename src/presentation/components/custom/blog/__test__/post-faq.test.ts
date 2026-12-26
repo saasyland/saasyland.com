@@ -9,8 +9,8 @@ import * as zod from "zod"
 import { CLI_INIT_COMMAND } from "~/src/data/cli"
 import { FEATURE_STATUS, type FeatureStatus } from "~/src/data/navigation.constants"
 
-import { formatPostRichText, formatPostText } from "~/src/lib/post-text"
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { formatPostRichText, formatPostText } from "~/src/lib/blog/post-text"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 const BLOG_DIR = "content/blog"
 const POST_EXTENSION = ".mdx"

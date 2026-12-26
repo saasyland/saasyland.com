@@ -5,8 +5,8 @@ import { useRouter } from "@tanstack/react-router"
 
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 
-import { logger } from "~/src/lib/logger"
-import { claimReload, isStaleBuildError, whenPageStays } from "~/src/lib/stale-build"
+import { claimReload, isStaleBuildError, whenPageStays } from "~/src/lib/browser/stale-build"
+import { logger } from "~/src/lib/errors/logger"
 
 export const useStaleBuildReload = (error: unknown): boolean => {
   const router = useRouter()

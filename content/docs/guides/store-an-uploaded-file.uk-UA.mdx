@@ -62,25 +62,28 @@ const fileField = zod
 
 ## 5. Віддавайте його
 
-Додайте префікс шляху до `src/platform/static-files.ts`, який Worker читає під час кожного старту, і елемент до `REQUEST_HANDLERS`, перед тим, який обробляє всі інші шляхи `/media/`:
+Додайте префікс шляху до `src/modules/_core/constants/static-files.ts` і [серверний маршрут](https://tanstack.com/start/latest/docs/framework/react/guide/server-routes), названий за шляхом. Під `/media/` йому не потрібні ні локаль, ні запис у якомусь списку, а роутер віддає йому перевагу перед маршрутом усіх інших шляхів `/media/`, бо він конкретніший:
 
-```ts title="src/platform/worker/request-handlers.ts"
-  {
-    fetch: (request) =>
-      import("~/src/modules/lesson-attachment/lesson-attachment.delivery").then(({ serveAttachment }) => serveAttachment(request)),
+```ts title="src/routes/media.downloads.$.ts"
+import { createFileRoute } from "@tanstack/react-router"
 
-    pathPrefix: `${LESSON_ATTACHMENT_PATH_PREFIX}/`,
-  },
+import { serveAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.delivery"
+
+import { methodNotAllowed } from "~/src/lib/http/http"
+
+export const Route = createFileRoute("/media/downloads/$")({
+  server: { handlers: { ANY: methodNotAllowed, GET: serveAttachment } },
+})
 ```
 
-Відповідь обробника залежить від того, кому можна бачити файл:
+`methodNotAllowed` відповідає на кожен метод, крім `GET` і `HEAD`. Те, як відповідає `GET`, залежить від того, кому можна бачити файл:
 
-- **Усім.** Зображення на публічній сторінці проходить через `serveStoredImage` (`src/lib/media-delivery.ts`), як у `serveCover`. Браузери й edge можуть зберігати його назавжди, бо нове зображення має нову адресу.
-- **Декому.** Серверна функція, яка перевіряє доступ, підписує шлях з обмеженим строком дії, а обробник перевіряє підпис, перш ніж читати бакет, як у `serveAttachment` ([Підписана доставка](/docs/integrations/cloudflare-r2#signed-delivery)).
+- **Усім.** Зображення на публічній сторінці проходить через `serveStoredImage` (`src/integrations/cloudflare-r2/r2.delivery.ts`), як у `serveCover`. Браузери й edge можуть зберігати його назавжди, бо нове зображення має нову адресу.
+- **Декому.** Серверна функція, яка перевіряє доступ, підписує шлях з обмеженим строком дії, а функція, яка віддає файл, перевіряє підпис, перш ніж читати бакет, як у `serveAttachment` ([Підписана доставка](/docs/integrations/cloudflare-r2#signed-delivery)).
 
 ## 6. Видаліть файл разом із рядком
 
-Спершу видаліть рядок, а потім передайте його ключ у `deleteObjectsOfDeletedRows` (`src/integrations/cloudflare/r2.utils.ts`), як це робить `removeAttachmentObjects`. Якщо видалити файл не вдалося, функція записує це в журнал як `r2.delete.failed` і не завершує запит помилкою, бо рядка вже немає.
+Спершу видаліть рядок, а потім передайте його ключ у `deleteObjectsOfDeletedRows` (`src/integrations/cloudflare-r2/r2.utils.ts`), як це робить `removeAttachmentObjects`. Якщо видалити файл не вдалося, функція записує це в журнал як `r2.delete.failed` і не завершує запит помилкою, бо рядка вже немає.
 
 Рядок може зникнути й тому, що зникає його батьківський рядок. Тому `deleteLesson`, `deleteChapter` і `deleteCourses` читають ключі через `attachmentObjectKeys`, перш ніж щось видаляти.
 

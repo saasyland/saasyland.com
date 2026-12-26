@@ -12,7 +12,7 @@ import { user } from "~/src/modules/user/user.schema"
 import type { User } from "~/src/modules/user/user.types"
 import { userZodSchemas } from "~/src/modules/user/user.zod"
 
-import { totalOf } from "~/src/lib/total"
+import { totalOf } from "~/src/lib/collections/total"
 
 const signupsIn = (points: readonly TimePoint[]): number => totalOf({ rows: points, value: ({ value }) => value })
 

@@ -1,10 +1,10 @@
 import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
-import { type SQL, and, asc, count, desc, sql } from "drizzle-orm"
+import { type SQL, and, count, desc, or, sql } from "drizzle-orm"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { anyContains, containsText, flagIs, oneOf, withinDates } from "~/src/integrations/drizzle-orm/drizzle.search"
+import { anyContains, flagIs, oneOf, sortedBy, withinDates } from "~/src/integrations/drizzle-orm/drizzle.search"
 
 import { holdsLicenseKey } from "~/src/modules/license/license.search"
 import { USER_QUERY_KEYS, USER_STATUS } from "~/src/modules/user/user.constants"
@@ -16,42 +16,27 @@ const statusOf = sql<string>`case when ${user.banned} then ${USER_STATUS.BANNED}
 
 const PERSON = [user.name, user.email]
 
-const SEARCH_MATCHES: readonly ((text: string) => SQL)[] = [
-  (text) => containsText({ column: user.name, text }),
-  (text) => containsText({ column: user.email, text }),
-  holdsLicenseKey,
-]
-
-const searchMatching = (search: string): SQL[] => {
-  if (search.length === 0) {
+const personOrLicenseContains = (text: string) => {
+  if (text === "") {
     return []
   }
 
-  return [
-    sql`(${sql.join(
-      SEARCH_MATCHES.map((match) => match(search)),
-      sql` or `,
-    )})`,
-  ]
+  const matches = [...anyContains({ columns: PERSON, text }), holdsLicenseKey(text)]
+
+  return [or(...matches)]
 }
 
-const matching = ({
-  filters: { createdAt, emailVerified, role, status, timezone, twoFactorEnabled, updatedAt, user: person },
-  search,
-}: {
-  readonly filters: User["userFilters"]
-  readonly search: string
-}): SQL | undefined =>
+const matching = ({ filters, search }: { readonly filters: User["userFilters"]; readonly search: string }): SQL | undefined =>
   and(
-    ...searchMatching(search),
-    ...anyContains({ columns: PERSON, text: person }),
-    ...oneOf({ column: user.role, values: role }),
-    ...oneOf({ column: statusOf, values: status }),
-    ...flagIs({ column: user.emailVerified, flag: emailVerified }),
-    ...flagIs({ column: user.twoFactorEnabled, flag: twoFactorEnabled }),
-    ...oneOf({ column: user.timezone, values: timezone }),
-    ...withinDates({ expression: user.createdAt, range: createdAt }),
-    ...withinDates({ expression: user.updatedAt, range: updatedAt }),
+    ...personOrLicenseContains(search),
+    ...anyContains({ columns: PERSON, text: filters.user }),
+    ...oneOf({ column: user.role, values: filters.role }),
+    ...oneOf({ column: statusOf, values: filters.status }),
+    ...flagIs({ column: user.emailVerified, flag: filters.emailVerified }),
+    ...flagIs({ column: user.twoFactorEnabled, flag: filters.twoFactorEnabled }),
+    ...oneOf({ column: user.timezone, values: filters.timezone }),
+    ...withinDates({ expression: user.createdAt, range: filters.createdAt }),
+    ...withinDates({ expression: user.updatedAt, range: filters.updatedAt }),
   )
 
 const sortColumns = {
@@ -75,7 +60,7 @@ export const getUsers = createServerFn({ method: "GET" })
         .select()
         .from(user)
         .where(where)
-        .orderBy(...data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id])), desc(user.createdAt), desc(user.id))
+        .orderBy(...sortedBy({ columns: sortColumns, sorting: data.sorting }), desc(user.createdAt), desc(user.id))
         .limit(data.pageSize)
         .offset(data.pageIndex * data.pageSize),
       db
@@ -96,6 +81,6 @@ export const getUsers = createServerFn({ method: "GET" })
 
 export const getUsersPageQuery = (input: User["getUsers"] = {}) =>
   queryOptions<Awaited<ReturnType<typeof getUsers>>>({
-    queryFn: () => getUsers({ data: input }),
+    queryFn: ({ signal }) => getUsers({ data: input, signal }),
     queryKey: [...USER_QUERY_KEYS.LIST, userZodSchemas.getUsers.parse(input)],
   })

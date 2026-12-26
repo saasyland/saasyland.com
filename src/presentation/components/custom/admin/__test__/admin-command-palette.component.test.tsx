@@ -2,9 +2,6 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import type userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
-import { present } from "~/src/platform/testing/lib/present"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -17,6 +14,9 @@ import { searchLessonsQuery } from "~/src/modules/lesson/use-cases/search-lesson
 import { searchOrdersQuery } from "~/src/modules/order/use-cases/search-orders"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { searchUsersQuery } from "~/src/modules/user/use-cases/search-users"
+
+import { controlTimers, passTime } from "~/src/lib/testing/lib/clock"
+import { present } from "~/src/lib/testing/lib/present"
 
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminCommandPalette } from "~/src/presentation/components/custom/admin/admin-command-palette"

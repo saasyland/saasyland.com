@@ -4,15 +4,15 @@ import { QueryClient } from "@tanstack/react-query"
 import { cleanup } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vite-plus/test"
 
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-import { busyMarkup } from "~/src/platform/testing/lib/skeleton"
-
 import { POLAR_ORDER_STATUS, POLAR_RECURRING_INTERVAL, POLAR_SUBSCRIPTION_STATUS } from "~/src/integrations/polar/polar.constants"
 
 import type { Order } from "~/src/modules/order/order.types"
 import { currentOrdersQuery } from "~/src/modules/order/use-cases/get-current-orders"
 import type { Subscription } from "~/src/modules/subscription/subscription.types"
 import { currentSubscriptionsQuery } from "~/src/modules/subscription/use-cases/get-current-subscriptions"
+
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { busyMarkup } from "~/src/lib/testing/lib/skeleton"
 
 import { AppPending } from "~/src/presentation/components/custom/app/app-pending"
 import { AppBillingPending } from "~/src/presentation/components/custom/billing/app-billing-pending"

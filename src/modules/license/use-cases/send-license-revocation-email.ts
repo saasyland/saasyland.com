@@ -10,13 +10,15 @@ import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 import { sendEmail } from "~/src/integrations/resend/resend.utils"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
-import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { fromMinorUnits } from "~/src/modules/_core/utils/currency"
-import { LICENSE_EMAIL_PURPOSE, LICENSE_STATUS, type RevokedLicenseStatus } from "~/src/modules/license/license.constants"
-import { localizedTierName, orderCurrencySchema } from "~/src/modules/license/license.utils"
+import { currencyCodeField } from "~/src/modules/_core/utils/zod-fields"
+import { LICENSE_STATUS, REVOCATION_NOTICE_PURPOSES, type RevokedLicenseStatus } from "~/src/modules/license/license.constants"
+import { localizedTierName } from "~/src/modules/license/license.utils"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import { orderLocale } from "~/src/modules/order/order.utils"
+
+import { localizedUrl } from "~/src/lib/seo/seo"
 
 import type licenseRevocationMessages from "~/messages/en-US/emails.license-revocation-email.json"
 import {
@@ -26,24 +28,16 @@ import {
 } from "~/src/presentation/emails/license-revocation-email"
 import { ROUTES } from "~/src/routes"
 
-const NOTICE_PURPOSES = {
-  [LICENSE_STATUS.REFUNDED]: LICENSE_EMAIL_PURPOSE.REFUND_NOTICE,
-  [LICENSE_STATUS.REVOKED]: LICENSE_EMAIL_PURPOSE.REVOCATION_NOTICE,
-} as const satisfies Record<RevokedLicenseStatus, string>
-
 interface LicenseRevocation {
   readonly polarOrderId: string
   readonly recipient: Readonly<{ email: string; id: string }>
   readonly status: RevokedLicenseStatus
 }
 
-const absoluteUrl = ({ locale, pathname }: { readonly locale: SupportedLocale; readonly pathname: string }): string =>
-  new URL(localizePathname({ locale, pathname }), getRequest().url).toString()
-
 export const revocationLinks = (locale: SupportedLocale): LicenseRevocationLinks => ({
-  account: absoluteUrl({ locale, pathname: ROUTES.APP.LICENSE }),
-  licence: absoluteUrl({ locale, pathname: ROUTES.LICENCE }),
-  refunds: absoluteUrl({ locale, pathname: ROUTES.REFUNDS }),
+  account: localizedUrl({ baseUrl: getRequest().url, locale, pathname: ROUTES.APP.LICENSE }),
+  licence: localizedUrl({ baseUrl: getRequest().url, locale, pathname: ROUTES.LICENCE }),
+  refunds: localizedUrl({ baseUrl: getRequest().url, locale, pathname: ROUTES.REFUNDS }),
 })
 
 export const sendLicenseRevocationEmail = async ({ polarOrderId, recipient, status }: LicenseRevocation): Promise<void> => {
@@ -60,14 +54,14 @@ export const sendLicenseRevocationEmail = async ({ polarOrderId, recipient, stat
   }
 
   const locale = orderLocale(order.metadata)
-  const currency = orderCurrencySchema.parse(order.currency)
+  const currency = currencyCodeField.parse(order.currency)
   const [messages, tierName] = await Promise.all([
     loadNamespace<typeof licenseRevocationMessages>({ locale, namespace: LICENSE_REVOCATION_EMAIL_NAMESPACE }),
     localizedTierName({ locale, tier: current.tier }),
   ])
 
   await sendEmail({
-    idempotency: { purpose: NOTICE_PURPOSES[status], token: polarOrderId },
+    idempotency: { purpose: REVOCATION_NOTICE_PURPOSES[status], token: polarOrderId },
     react: createElement(LicenseRevocationEmail, {
       links: revocationLinks(locale),
       locale,

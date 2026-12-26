@@ -5,13 +5,12 @@ import { basename, dirname, relative } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { collectModuleTables } from "~/src/platform/repository-facts-collector"
-import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
-
 import { APP_STATEMENTS } from "~/src/integrations/better-auth/auth.access"
 import * as SCHEMAS from "~/src/integrations/drizzle-orm/drizzle.schemas"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { collectModuleTables } from "~/src/lib/build/repository-facts-collector"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
 
 const STANDARD_FILES = ["constants", "schema", "types", "utils", "zod"]
 const LISTED_FILE = /^- `(?<path>[\w-]+\/[\w.-]+\.ts)`/gmu

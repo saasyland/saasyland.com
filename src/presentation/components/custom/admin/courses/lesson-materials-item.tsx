@@ -22,8 +22,8 @@ import { DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/comp
 import { AttachmentTitleDialog } from "~/src/presentation/components/custom/admin/courses/attachment-title-dialog"
 import { DragHandle } from "~/src/presentation/components/custom/admin/courses/drag-handle"
 import { LinkAttachmentDialog } from "~/src/presentation/components/custom/admin/courses/link-attachment-dialog"
-import { ConfirmDialog } from "~/src/presentation/components/custom/confirm-dialog"
 import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu"
+import { ConfirmDialog } from "~/src/presentation/components/custom/feedback/confirm-dialog"
 
 const ATTACHMENT_DIALOG = {
   DELETE: "delete",

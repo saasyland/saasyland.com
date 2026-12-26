@@ -161,7 +161,7 @@ Chaque outil de couverture permet à un commentaire de retirer du code du rappor
 
 Notre dépôt interdit les commentaires, sauf une seule ligne qui renvoie à l’endroit où se trouve la justification, et la vérification des commentaires signalait déjà tout `oxlint-disable`, `eslint-disable` ou toute directive `@ts-`, même terminés par un lien. En écrivant cet article, nous avons essayé le contournement évident, et il a fonctionné : `// v8 ignore next https://vitest.dev/guide/coverage` ne compte que trois mots et un lien, si bien qu’il a franchi à la fois la règle de lint et `bun run check:comments`, et Vitest lui a obéi. Dans un fichier de sonde, le `if` qui le suivait a disparu du rapport, alors qu’une valeur de repli `??` sans directive, plus bas dans le même fichier, était toujours signalée comme une branche non couverte. Aucun agent n’avait encore emprunté cette voie. La pull request qui publie cet article la ferme : le motif qui reconnaît les directives trouve désormais les directives de couverture n’importe où dans un commentaire.
 
-```ts title="src/platform/lint/code-style-plugin.ts"
+```ts title="src/lib/lint/code-style-plugin.ts"
 const DIRECTIVE =
   /(?:^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable))|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
 ```
@@ -222,8 +222,8 @@ Désormais, une seule garde de type dit quand une mise à niveau existe, les app
 ```ts title="src/modules/license/license.upgrades.ts"
 export const canUpgrade = (license: License["select"] | undefined, tier: LicenseTier): license is UpgradableLicense =>
   license?.status === LICENSE_STATUS.ACTIVE &&
-  license.polarOrderId !== null &&
-  license.polarLicenseKeyId !== null &&
+  Boolean(license.polarOrderId) &&
+  Boolean(license.polarLicenseKeyId) &&
   isUpgrade({ from: license.tier, to: tier })
 ```
 
@@ -253,7 +253,7 @@ Un stub remplace quelque chose de réel par quelque chose qui répond comme le t
 
 Ce qui a remplacé les stubs permissifs, c’est une doublure pour chaque fournisseur, qui vérifie ce que vérifie le fournisseur. Chaque test Vitest remplace `fetch` par un routeur vers ces doublures. La doublure de Resend valide chaque requête avec un schéma strict typé d’après le propre modèle de requête du SDK, refuse une clé d’idempotence hors de 1 à 256 caractères et répond 409 quand une clé est réutilisée pour un autre e-mail, comme le fait Resend. La doublure de Polar refuse un produit ou une remise que l’organisation n’a pas. Un hôte qu’aucune doublure ne sert échoue comme un réseau hors ligne. Et une requête que le fournisseur refuserait fait échouer le test, même quand le code testé a avalé l’erreur, comme le fait un e-mail envoyé en arrière-plan :
 
-```ts title="src/platform/testing/setup.ts"
+```ts title="src/lib/testing/setup.ts"
 afterEach(() => {
   destroyAnnouncer()
 

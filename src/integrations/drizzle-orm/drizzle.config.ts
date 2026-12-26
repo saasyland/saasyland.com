@@ -1,13 +1,7 @@
 import { type Config, defineConfig } from "drizzle-kit"
 import * as zod from "zod"
 
-export const LOCAL_DATABASE_FILE_VARIABLE = "LOCAL_DATABASE_FILE"
-
-export const D1_HTTP_VARIABLES = {
-  ACCOUNT_ID: "CLOUDFLARE_ACCOUNT_ID",
-  DATABASE_ID: "CLOUDFLARE_DATABASE_ID",
-  TOKEN: "CLOUDFLARE_ACCESS_TOKEN",
-} as const
+import { D1_HTTP_VARIABLES, LOCAL_DATABASE_FILE_VARIABLE } from "~/src/integrations/drizzle-orm/drizzle.constants"
 
 export const DRIZZLE_PROJECT = {
   dialect: "sqlite",

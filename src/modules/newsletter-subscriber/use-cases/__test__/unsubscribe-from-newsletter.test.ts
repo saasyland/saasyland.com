@@ -1,14 +1,14 @@
 import { asc } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeMutation } from "~/src/platform/testing/lib/query"
-
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { NEWSLETTER_STATUS, NEWSLETTER_TOKEN_LENGTH } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
 import { unsubscribeFromNewsletterMutation } from "~/src/modules/newsletter-subscriber/use-cases/unsubscribe-from-newsletter"
+
+import { executeMutation } from "~/src/lib/testing/lib/query"
 
 const NOW = new Date("2026-11-13T12:00:00Z")
 const TOKEN = "b".repeat(NEWSLETTER_TOKEN_LENGTH)

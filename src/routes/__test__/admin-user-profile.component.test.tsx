@@ -6,8 +6,6 @@ import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -27,6 +25,8 @@ import { USER_MUTATION_KEYS, USER_QUERY_KEYS } from "~/src/modules/user/user.con
 import type { User } from "~/src/modules/user/user.types"
 
 import { Route as ProfileRoute } from "~/src/routes/admin.users.$userId"
+
+import { present } from "~/src/lib/testing/lib/present"
 
 import { adminUser } from "~/src/presentation/components/custom/admin/__test__/auth.fixtures"
 import { adminMessages, adminQueryClient } from "~/src/presentation/components/custom/admin/__test__/fixtures"

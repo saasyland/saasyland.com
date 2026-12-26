@@ -6,33 +6,29 @@ import process from "node:process"
 import sharp from "sharp"
 import * as zod from "zod"
 
-import { bucketName } from "~/src/platform/cloudflare-config"
-import { D1_ENVIRONMENTS, executeD1, inline, sqlBuilder } from "~/src/platform/d1-execute"
-import { FAILURE_EXIT_CODE, scriptArguments } from "~/src/platform/executables"
-import { downloadObject, listObjects, uploadObject } from "~/src/platform/r2-objects"
+import { d1Database } from "~/src/integrations/cloudflare-d1/d1.database"
+import { downloadObject, listObjects, uploadObject } from "~/src/integrations/cloudflare-r2/r2.objects"
+import { bucketName } from "~/src/integrations/cloudflare-workers/workers.config"
 
-import { COURSE_COVER_FORMATS, COURSE_COVER_QUALITY, COURSE_COVER_WIDTHS, coverVariantKey } from "~/src/modules/course/course.cover"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { COURSE_COVER_QUALITY, COURSE_COVER_WIDTHS } from "~/src/modules/course/course.constants"
+import { COURSE_COVER_FORMATS, coverVariantKey } from "~/src/modules/course/course.cover"
 import { course } from "~/src/modules/course/course.schema"
 import { MEDIA_BINDING } from "~/src/modules/video/video.constants"
 
-import { formatOfFile } from "~/src/lib/file-format"
-import { attemptAsync } from "~/src/lib/result"
+import { attemptAsync } from "~/src/lib/errors/result"
+import { formatOfFile } from "~/src/lib/files/file-format"
+import { APPLY_ARGUMENT, FAILURE_EXIT_CODE, parsedArguments } from "~/src/lib/programs/executables"
 
-const APPLY_FLAG = "--apply"
+import { APP_SLUG } from "~/src/presentation/branding"
+
 const PERCENT = 100
-const USAGE = `Usage: bun run covers:backfill:<local|preview|production> [${APPLY_FLAG}]`
 
-const environmentSchema = zod.enum(D1_ENVIRONMENTS)
-const argumentsSchema = zod.union([zod.tuple([environmentSchema]), zod.tuple([environmentSchema, zod.literal(APPLY_FLAG)])])
-const coverSchema = zod.object({ cover: zod.string() })
+const [environment, apply] = parsedArguments({
+  schema: zod.tuple([zod.enum(ENVIRONMENT), zod.literal(APPLY_ARGUMENT).optional()]),
+  usage: `covers:backfill:<local|preview|production> [${APPLY_ARGUMENT}]`,
+})
 
-const parsedArguments = argumentsSchema.safeParse(scriptArguments())
-if (!parsedArguments.success) {
-  throw new Error(USAGE)
-}
-
-const [environment, flag] = parsedArguments.data
-const apply = flag === APPLY_FLAG
 const bucket = bucketName({ binding: MEDIA_BINDING, mode: environment })
 const quality = Math.round(COURSE_COVER_QUALITY * PERCENT)
 
@@ -42,10 +38,13 @@ interface CoverCopy {
 }
 
 const storedCovers = async (): Promise<string[]> => {
-  const query = sqlBuilder.select({ cover: course.cover }).from(course).where(isNotNull(course.cover)).orderBy(asc(course.id)).toSQL()
-  const results = await executeD1({ environment, statements: [inline(query)] })
+  const courses = await d1Database(environment)
+    .select({ cover: course.cover })
+    .from(course)
+    .where(isNotNull(course.cover))
+    .orderBy(asc(course.id))
 
-  return results.flat().map((row) => coverSchema.parse(row).cover)
+  return courses.flatMap(({ cover }) => cover ?? [])
 }
 
 const missingCopies = async (cover: string): Promise<CoverCopy[]> => {
@@ -68,7 +67,7 @@ const writeCopies = async ({
   readonly cover: string
   readonly type: string
 }): Promise<void> => {
-  await using directory = await mkdtempDisposable(join(tmpdir(), "saasyland-covers-"))
+  await using directory = await mkdtempDisposable(join(tmpdir(), `${APP_SLUG}-covers-`))
 
   const source = join(directory.path, posix.basename(cover))
   await downloadObject({ bucket, environment, file: source, key: cover })
@@ -77,7 +76,7 @@ const writeCopies = async ({
     const file = join(directory.path, posix.basename(key))
     await sharp(source).resize({ width }).toFormat(format, { quality }).toFile(file)
     await uploadObject({ bucket, environment, file, key, type })
-    process.stdout.write(`Wrote ${key}, ${String(width)} px wide\n`)
+    process.stdout.write(`Wrote ${key}, ${width} px wide\n`)
   })
 }
 
@@ -94,14 +93,14 @@ const copyCover = async (cover: string): Promise<number> => {
     return 0
   }
 
-  if (apply) {
+  if (apply === APPLY_ARGUMENT) {
     await writeCopies({ copies, cover, type: format.contentType })
 
     return copies.length
   }
 
   for (const { key, width } of copies) {
-    process.stdout.write(`Would write ${key}, ${String(width)} px wide\n`)
+    process.stdout.write(`Would write ${key}, ${width} px wide\n`)
   }
 
   return copies.length
@@ -122,23 +121,21 @@ const backfillCover = async (cover: string): Promise<number> => {
 
 const backfill = async (): Promise<void> => {
   process.stdout.write(
-    `Looking for the ${COURSE_COVER_WIDTHS.join(", ")} px objects of every course cover in the ${bucket} bucket (${environment}); a missing copy is made from the full size at quality ${String(quality)}\n`,
+    `Looking for the ${COURSE_COVER_WIDTHS.join(", ")} px objects of every course cover in the ${bucket} bucket (${environment}); a missing copy is made from the full size at quality ${quality}\n`,
   )
 
   const covers = await storedCovers()
   const written = await Array.fromAsync(covers, (cover) => backfillCover(cover))
   const copies = written.reduce((total, count) => total + count, 0)
 
-  if (apply) {
-    process.stdout.write(
-      `Wrote ${String(copies)} copies of ${String(covers.length)} covers. Every object that was already stored is left as it was.\n`,
-    )
+  if (apply === APPLY_ARGUMENT) {
+    process.stdout.write(`Wrote ${copies} copies of ${covers.length} covers. Every object that was already stored is left as it was.\n`)
 
     return
   }
 
   process.stdout.write(
-    `Dry run: ${String(copies)} copies of ${String(covers.length)} covers would be written. Run it again with ${APPLY_FLAG} to write them.\n`,
+    `Dry run: ${copies} copies of ${covers.length} covers would be written. Run it again with ${APPLY_ARGUMENT} to write them.\n`,
   )
 }
 

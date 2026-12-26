@@ -13,7 +13,7 @@ Dodaj ścieżkę do `ROUTES.ADMIN` w `src/routes.ts`, w jej miejscu w porządku 
     ANALYTICS: "/admin/analytics",
 ```
 
-Jeśli strona należy do funkcji, którą projekt może pominąć, dodaj plik trasy, jej komponenty, komunikaty, testy i dane e2e do `files` tej funkcji w `src/platform/features/features.ts`, a ścieżkę, np. `ROUTES.ADMIN.ANALYTICS`, do jej `names`, aby `bun run check:features` usuwało je razem z funkcją, tak jak każdą pozycję, która wskazuje tę ścieżkę.
+Jeśli strona należy do funkcji, którą projekt może pominąć, dodaj plik trasy, jej komponenty, komunikaty, testy i dane e2e do `files` tej funkcji w `src/lib/features/features.ts`, a ścieżkę, np. `ROUTES.ADMIN.ANALYTICS`, do jej `names`, aby `bun run check:features` usuwało je razem z funkcją, tak jak każdą pozycję, która wskazuje tę ścieżkę.
 
 ## 2. Utwórz plik trasy
 
@@ -126,4 +126,4 @@ Umieść każdy widżet, okno dialogowe, formularz i zestaw kolumn tabeli w osob
 
 - Guard layoutu kontroluje dostęp do strony. Każda funkcja serwerowa wywoływana przez stronę nadal wymaga `authorized(permission)`; zobacz [Role i uprawnienia](/docs/guides/roles-and-permissions).
 - `/admin` jest wyłączone z prerenderingu.
-- Dodaj testy tras funkcji w `src/routes/__test__/admin-<feature>-routes.component.test.tsx` i `admin-<feature>-loaders.test.ts`, testy widżetów w `src/presentation/components/custom/admin/__test__/` i stronę w `e2e/data/<feature>.pages.ts`. Wpisz każdy przepływ, który dodaje strona, do `e2e/data/<feature>.flows.ts` razem z testem, który go wykonuje, co sprawdza `bun run check:flows`, a następnie uruchom `bun run check:i18n`, `bun run test:coverage` i `bun run check:features`.
+- Dodaj testy tras funkcji w `src/routes/__test__/admin-<feature>-routes.component.test.tsx` i `admin-<feature>-loaders.test.ts`, testy widżetów w `src/presentation/components/custom/admin/<feature>/__test__/` i stronę w `e2e/data/<feature>.pages.ts`. Wpisz każdy przepływ, który dodaje strona, do `e2e/data/<feature>.flows.ts` razem z testem, który go wykonuje, co sprawdza `bun run check:flows`, a następnie uruchom `bun run check:i18n`, `bun run test:coverage` i `bun run check:features`.

@@ -5,9 +5,8 @@ import { useFormatter, useTranslations } from "use-intl/react"
 
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { lastOpenedCourse } from "~/src/modules/course/course.continue-learning"
 import { currentCoursesQuery } from "~/src/modules/course/use-cases/get-current-courses"
-
-import { lastOpenedCourse } from "~/src/lib/continue-learning"
 
 import { Progress, ProgressLabel } from "~/src/presentation/components/shadcn/progress"
 

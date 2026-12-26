@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { createTestRouter } from "~/src/platform/testing/lib/render"
-
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { ROBOTS } from "~/src/modules/_core/constants/seo"
 
-import { documentRobots } from "~/src/lib/seo"
+import { documentRobots } from "~/src/lib/seo/seo"
+import { createTestRouter } from "~/src/lib/testing/lib/render"
 
 import { ROUTES, isRequestRenderedRoute } from "~/src/routes"
 import { routeTree } from "~/src/routeTree.gen"

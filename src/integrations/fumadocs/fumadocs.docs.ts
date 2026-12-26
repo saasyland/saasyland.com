@@ -1,8 +1,22 @@
 import { isNotFound, notFound } from "@tanstack/react-router"
 import { loadDocsPages } from "virtual:content-indexes"
 
-import { CHANGELOG_DATE_FORMAT } from "~/src/integrations/fumadocs/fumadocs.constants"
+import {
+  changelogDateName,
+  changelogMonthOf,
+  changelogPageCount,
+  changelogPageOf,
+  changelogPagePath,
+  startsChangelogMonth,
+} from "~/src/integrations/fumadocs/fumadocs.changelog-page"
+import {
+  CHANGELOG_DATE_FORMAT,
+  CHANGELOG_NAMESPACE,
+  CHANGELOG_PAGE_NUMBER,
+  CHANGELOG_TOC_DEPTH,
+} from "~/src/integrations/fumadocs/fumadocs.constants"
 import type { DocsPage } from "~/src/integrations/fumadocs/fumadocs.indexes"
+import { docsMarkdownPath } from "~/src/integrations/fumadocs/fumadocs.markdown-path"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { loadPageMetadata } from "~/src/integrations/use-intl/i18n.messages"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
@@ -21,23 +35,17 @@ import {
 
 import { CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
 
-import {
-  changelogDateName,
-  changelogMonthOf,
-  changelogPageCount,
-  changelogPageOf,
-  changelogPagePath,
-  startsChangelogMonth,
-} from "~/src/lib/changelog-page"
-import { docsMarkdownPath } from "~/src/lib/docs-markdown-path"
-import { notFoundHead } from "~/src/lib/not-found"
-import { type PageHead, type RouteHeadContext, breadcrumbList, buildPageHead, localizedUrl } from "~/src/lib/seo"
+import { notFoundHead } from "~/src/lib/seo/not-found"
+import { type PageHead, type RouteHeadContext, breadcrumbList, buildPageHead, localizedUrl } from "~/src/lib/seo/seo"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 export const loadDocsPage = async (splat = ""): Promise<DocsPage> => {
-  const [{ preloadDocsContent }, pages] = await Promise.all([import("~/src/lib/docs-content"), loadDocsPages(getCurrentLocale())])
+  const [{ preloadDocsContent }, pages] = await Promise.all([
+    import("~/src/integrations/fumadocs/fumadocs.docs-content"),
+    loadDocsPages(getCurrentLocale()),
+  ])
   const page = new Map(Object.entries(pages)).get(splat)
 
   if (page) {
@@ -50,10 +58,6 @@ export const loadDocsPage = async (splat = ""): Promise<DocsPage> => {
 }
 
 export const CHANGELOG_SPLAT = ROUTES.DOCS.PROJECT.CHANGELOG.INDEX.slice(`${ROUTES.DOCS.INDEX}/`.length)
-
-const CHANGELOG_NAMESPACE = "pages.changelog"
-const PAGE_NUMBER = /^[1-9]\d*$/u
-const CHANGELOG_TOC_DEPTH = { DAY: 3, MONTH: 2 } as const
 
 export interface ChangelogTocItem {
   readonly depth: number
@@ -115,14 +119,14 @@ export const loadChangelogPage = async (pageParam: string): Promise<ChangelogPag
   const locale = getCurrentLocale()
   const [{ CHANGELOG_DAYS }, { preloadChangelogContent }, docsPages] = await Promise.all([
     import("virtual:changelog-pages"),
-    import("~/src/lib/changelog-content"),
+    import("~/src/integrations/fumadocs/fumadocs.changelog-content"),
     loadDocsPages(locale),
   ])
   const page = Number(pageParam)
   const pages = changelogPageCount(CHANGELOG_DAYS[locale].length)
   const changelog = new Map(Object.entries(docsPages)).get(CHANGELOG_SPLAT)
 
-  if (!PAGE_NUMBER.test(pageParam) || page <= CHANGELOG_FIRST_PAGE || page > pages || !changelog) {
+  if (!CHANGELOG_PAGE_NUMBER.test(pageParam) || page <= CHANGELOG_FIRST_PAGE || page > pages || !changelog) {
     throw notFound()
   }
 
@@ -190,7 +194,7 @@ export const docsStructuredData = ({
         "@id": `${url}#article`,
         "@type": "TechArticle",
         author: ORGANIZATION_REFERENCE,
-        ...(modified.length > 0 && { dateModified: modified }),
+        ...(modified !== "" && { dateModified: modified }),
         description,
         headline: title,
         inLanguage: locale,

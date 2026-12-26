@@ -6,18 +6,18 @@ import { useDocsContent } from "~/src/hooks/use-docs-content"
 
 import { DocsArticle } from "~/src/presentation/components/custom/docs/docs-article"
 import { DocsPageSource } from "~/src/presentation/components/custom/docs/docs-page-source"
-import { mdxComponents } from "~/src/presentation/components/custom/mdx"
+import { mdxComponents } from "~/src/presentation/components/custom/mdx/mdx-components"
 
 interface DocsContentProps extends Partial<Pick<ComponentProps<typeof DocsArticle>, "toc" | "tocTitle">> {
   readonly page: Pick<DocsPage, "description" | "modified" | "path" | "title">
 }
 
 export const DocsContent = ({ page, ...contents }: DocsContentProps): JSX.Element => {
-  const { body: Mdx, toc } = useDocsContent(page.path)
+  const content = useDocsContent(page.path)
 
   return (
-    <DocsArticle description={page.description} footer={<DocsPageSource page={page} />} title={page.title} toc={toc} {...contents}>
-      <Mdx components={mdxComponents} />
+    <DocsArticle description={page.description} footer={<DocsPageSource page={page} />} title={page.title} toc={content.toc} {...contents}>
+      <content.body components={mdxComponents} />
     </DocsArticle>
   )
 }

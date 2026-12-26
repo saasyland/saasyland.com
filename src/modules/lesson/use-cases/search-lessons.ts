@@ -37,11 +37,11 @@ export const searchLessons = createServerFn({ method: "GET" })
     }))
   })
 
-export const searchLessonsQuery = (input: Lesson["searchLessons"]) =>
+export const searchLessonsQuery = ({ locale, text }: Lesson["searchLessons"]) =>
   queryOptions({
-    enabled: lessonZodSchemas.searchLessons.safeParse(input).success,
+    enabled: lessonZodSchemas.searchLessons.safeParse({ locale, text }).success,
     placeholderData: keepPreviousData,
-    queryFn: () => searchLessons({ data: input }),
-    queryKey: [...LESSON_QUERY_KEYS.SEARCH, input.locale, input.text],
+    queryFn: ({ signal }) => searchLessons({ data: { locale, text }, signal }),
+    queryKey: [...LESSON_QUERY_KEYS.SEARCH, locale, text],
     staleTime: SEARCH_STALE_MS,
   })

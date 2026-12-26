@@ -13,7 +13,7 @@ Access is controlled by:
 
 The lessons are the only gated content.
 
-To gate something else by purchase, read the licence on the server with `getLicense(userId)` from `src/modules/license/use-cases/get-license.ts` and check `status` and `tier`, as the licence's course access grant in `COURSE_ACCESS_GRANTS` (`src/modules/lesson/lesson.access.ts`) does.
+To gate something else by purchase, read the licence on the server with `getLicense(userId)` from `src/modules/license/use-cases/get-license.ts` and check `status` and `tier`, as `holdsCourseLicense` (`src/modules/license/use-cases/holds-course-license.ts`) does for the courses.
 
 ## Related pages
 

@@ -8,8 +8,8 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { usePostEditorForm } from "~/src/hooks/use-post-editor-form"
 
-import { postUrl } from "~/src/lib/blog-link"
-import type { EditablePost } from "~/src/lib/post-publish"
+import { postUrl } from "~/src/lib/blog/blog-link"
+import type { EditablePost } from "~/src/lib/blog/post-publish"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
@@ -18,8 +18,9 @@ import { PostDetails } from "~/src/presentation/components/custom/admin/blog/pos
 import { PostPublishButton } from "~/src/presentation/components/custom/admin/blog/post-publish-button"
 import { PostPublishStatus } from "~/src/presentation/components/custom/admin/blog/post-publish-status"
 import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
-import { PageHeader } from "~/src/presentation/components/custom/page-header"
-import { ADMIN_PAGE_CLASS } from "~/src/presentation/components/custom/workspace-styles"
+import { PageHeader } from "~/src/presentation/components/custom/page/page-header"
+
+import { ADMIN_PAGE_CLASS } from "~/src/presentation/styles/classes/page"
 
 import { ROUTES } from "~/src/routes"
 
@@ -61,7 +62,7 @@ export const PostEditor = ({ post, today }: PostEditorProps): JSX.Element => {
         }
         back={{ label: t("back"), link: linkOptions({ to: ROUTES.ADMIN.BLOG }) }}
         description={postUrl(slug)}
-        title={title.trim().length > 0 ? title : t("newTitle")}
+        title={title.trim() === "" ? t("newTitle") : title}
       />
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <PostContent form={form} languages={languages} published={published} />

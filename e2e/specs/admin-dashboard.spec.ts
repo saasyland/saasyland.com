@@ -2,9 +2,6 @@ import type { Locator, Page, Response } from "@playwright/test"
 import { getTableName } from "drizzle-orm"
 import { setTimeout as delay } from "node:timers/promises"
 
-import { FAILED_TABLE_HEADER, FAILING_TABLE_HEADER } from "~/src/platform/testing/failing-tables"
-import { rangeLabel } from "~/src/platform/testing/lib/time-range-labels"
-
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
@@ -17,6 +14,9 @@ import {
   type LicenseTier,
 } from "~/src/modules/license/license.constants"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
+
+import { FAILED_TABLE_HEADER, FAILING_TABLE_HEADER } from "~/src/lib/testing/failing-tables"
+import { rangeLabel } from "~/src/lib/testing/lib/time-range-labels"
 
 import { TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { TEST_LICENSES, TEST_MACHINES_LICENSE, TEST_TIER_LICENSES } from "~/e2e/data/licenses"

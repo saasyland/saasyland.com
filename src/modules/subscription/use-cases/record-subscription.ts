@@ -1,14 +1,14 @@
 import "@tanstack/react-start/server-only"
 
 import type { models } from "@polar-sh/sdk/2026-10"
-import { lte } from "drizzle-orm"
+import { type SQL, lte, sql } from "drizzle-orm"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polarCustomerAccount } from "~/src/integrations/polar/polar.customers"
 
 import { subscription } from "~/src/modules/subscription/subscription.schema"
 
-const timeOf = (time: string | null): Date | null => (time === null ? time : new Date(time))
+const timeOf = (time: string | null): Date | SQL => (time ? new Date(time) : sql`null`)
 
 export const recordSubscription = async (polarSubscription: models.Subscription): Promise<void> => {
   const copy = {

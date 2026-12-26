@@ -12,14 +12,14 @@ import { course } from "~/src/modules/course/course.schema"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { lessonProgress } from "~/src/modules/lesson-progress/lesson-progress.schema"
-import { hasLessonAccess } from "~/src/modules/lesson/lesson.access"
+import { hasLessonAccess, mustConfirmEmail } from "~/src/modules/lesson/lesson.access"
 import { LESSON_ACCESS, LESSON_FORMAT, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 import { playableVideo } from "~/src/modules/lesson/lesson.playable"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-import { isSignedIn, resolveViewer } from "~/src/modules/lesson/lesson.viewer"
+import { resolveViewer } from "~/src/modules/lesson/lesson.viewer"
 import { video } from "~/src/modules/video/video.schema"
 
-import { withRequest } from "~/src/lib/with-request"
+import { withRequest } from "~/src/lib/http/with-request"
 
 const readCompleted = (userId: string) =>
   db
@@ -84,16 +84,16 @@ export const getCatalogue = createServerFn({ method: "GET" })
     return {
       courses,
       viewer: {
-        mustConfirmEmail: viewer.mustConfirmEmail,
-        signedIn: isSignedIn(viewer),
+        mustConfirmEmail: mustConfirmEmail(viewer),
+        signedIn: Boolean(viewer),
         unlocked: hasLessonAccess({ access: LESSON_ACCESS.PAID, viewer }),
       },
     }
   })
 
-export const catalogueQuery = (input: Course["getCatalogue"]) =>
+export const catalogueQuery = ({ locale }: Course["getCatalogue"]) =>
   queryOptions({
-    queryFn: () => getCatalogue({ data: input }),
-    queryKey: [...COURSE_QUERY_KEYS.CATALOGUE, input.locale],
+    queryFn: () => getCatalogue({ data: { locale } }),
+    queryKey: [...COURSE_QUERY_KEYS.CATALOGUE, locale],
     staleTime: COURSE_STALE_MS,
   })

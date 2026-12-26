@@ -12,7 +12,7 @@ import { invitationQuery } from "~/src/modules/invitation/use-cases/get-invitati
 import { expectLocalizedAdminPage, loadAsAdmin } from "~/src/routes/__test__/fixtures/admin-router"
 import { Route as InviteRoute } from "~/src/routes/auth.invite"
 
-import { sha256Hex } from "~/src/lib/hex"
+import { sha256Hex } from "~/src/lib/crypto/hex"
 
 import { ROUTES } from "~/src/routes"
 

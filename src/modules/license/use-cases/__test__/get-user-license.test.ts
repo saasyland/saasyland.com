@@ -1,8 +1,6 @@
 import { QueryClient } from "@tanstack/react-query"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeQuery } from "~/src/platform/testing/lib/query"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -16,6 +14,8 @@ import { userLicenseQuery } from "~/src/modules/license/use-cases/get-user-licen
 import { user } from "~/src/modules/user/user.schema"
 
 import { REFUND_TERMS } from "~/src/data/refunds"
+
+import { executeQuery } from "~/src/lib/testing/lib/query"
 
 const ADMIN_USER_ID = "01900000-0000-7000-8000-000000000011"
 const BUYER_ID = "01900000-0000-7000-8000-000000000012"

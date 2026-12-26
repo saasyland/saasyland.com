@@ -1,16 +1,15 @@
 import { afterEach, expect, it, vi } from "vite-plus/test"
 
-import { polarLicenseKeyOf } from "~/src/platform/testing/mocks/polar"
-
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { STUDIO, activate, buy, expectServiceUnavailable, summary } from "~/src/modules/license/__test__/fixtures/license-api"
 import { LICENSE_ACTIVATION_LOCK, LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { countRequest } from "~/src/modules/rate-limit/rate-limit.limiter"
 import { lockCounter } from "~/src/modules/rate-limit/rate-limit.lock"
 
-import { wait } from "~/src/lib/duration"
+import { polarLicenseKeyOf } from "~/src/lib/testing/mocks/polar"
+import { wait } from "~/src/lib/time/duration"
 
-vi.mock(import("~/src/lib/duration"), async (importOriginal) => ({
+vi.mock(import("~/src/lib/time/duration"), async (importOriginal) => ({
   ...(await importOriginal()),
   wait: vi.fn<() => Promise<void>>(() => Promise.resolve()),
 }))

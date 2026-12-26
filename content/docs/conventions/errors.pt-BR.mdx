@@ -4,9 +4,9 @@ description: "Uma só forma de tratar toda falha: o código que pode falhar reto
 metaDescription: "Uma só forma de tratar toda falha: um Result cujo tipo a nomeia, um boundary por ponto de entrada, um formato de log e uma mensagem traduzida por código."
 ---
 
-O código que pode falhar diz isso no próprio tipo. `attempt`, `attemptAsync` e `attemptExpected`, de `src/lib/result.ts`, executam esse código e retornam um `Result`: `{ ok: true, value }` ou `{ ok: false, error, reason }`. O compilador só libera `value` depois que o código verifica `ok`, então nenhum chamador consegue esquecer a falha. Uma falha sobre a qual ninguém por perto pode agir não é capturada: ela sobe até o único boundary do seu ponto de entrada.
+O código que pode falhar diz isso no próprio tipo. `attempt`, `attemptAsync` e `attemptExpected`, de `src/lib/errors/result.ts`, executam esse código e retornam um `Result`: `{ ok: true, value }` ou `{ ok: false, error, reason }`. O compilador só libera `value` depois que o código verifica `ok`, então nenhum chamador consegue esquecer a falha. Uma falha sobre a qual ninguém por perto pode agir não é capturada: ela sobe até o único boundary do seu ponto de entrada.
 
-O JavaScript não tem outra forma de receber um erro lançado além de `try`, por isso `src/lib/result.ts` tem duas instruções `try`, e nenhum outro código precisa delas. `code-style/errors-as-results` reprova um `try`, o `.catch()` de uma promise, um segundo argumento de `.then()` e um resultado que ninguém lê, e `code-style/no-switch` reprova um `switch`. As duas regras valem no repositório inteiro, inclusive nos testes e nos scripts. O `.catch()` do Zod passa, porque dá um valor padrão a um schema.
+O JavaScript não tem outra forma de receber um erro lançado além de `try`, por isso `src/lib/errors/result.ts` tem duas instruções `try`, e nenhum outro código precisa delas. `code-style/errors-as-results` reprova um `try`, o `.catch()` de uma promise, um segundo argumento de `.then()` e um resultado que ninguém lê, e `code-style/no-switch` reprova um `switch`. As duas regras valem no repositório inteiro, inclusive nos testes e nos scripts. O `.catch()` do Zod passa, porque dá um valor padrão a um schema.
 
 ## Qual usar [#which-one]
 
@@ -25,7 +25,7 @@ O JavaScript não tem outra forma de receber um erro lançado além de `try`, po
 
 `decodeUri` mostra o formato que todos os outros lugares copiam: executar, verificar `ok`, responder. O sucesso vem primeiro e a falha depois dele.
 
-```ts title="src/lib/decode-uri.ts"
+```ts title="src/lib/encoding/decode-uri.ts"
 export const decodeUri = (text: string): string => {
   const decoded = attempt(() => decodeURIComponent(text))
 
@@ -39,8 +39,8 @@ A função passada a `attempt` contém apenas o que pode falhar. O que vem depoi
 
 `attemptExpected` recebe as falhas para as quais o código tem resposta, cada uma com um `reason`, e lança todos os outros erros sem alterá-los. Salvar um post tem uma: o GitHub se recusa a mover uma branch que outra pessoa já moveu.
 
-```ts title="src/lib/post-editor.ts"
-  const placeBranch = current === undefined ? createBranch : moveBranch
+```ts title="src/lib/blog/post-editor.ts"
+  const placeBranch = typeof current === "string" ? moveBranch : createBranch
 
   const placed = await attemptExpected({
     expected: [{ matches: isRefused, reason: POST_SAVE.CONFLICT }],
@@ -77,15 +77,15 @@ O que não consegue se fechar sozinho vai para uma `DisposableStack`, ou uma `As
 
 Cada ponto de entrada tem um lugar que recebe o que ninguém esperava. No servidor, ele registra o erro e responde sem os detalhes. No navegador, mostra o que o visitante pode fazer em seguida:
 
-| Ponto de entrada                       | Boundary                                                                                              |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Uma função de servidor                 | `withRequest` em `src/lib/with-request.ts`, que `authorized` e `withRateLimit` também executam        |
-| Better Auth e a API de licenças da CLI | `auth.handler.ts` e `license.api.ts`, que respondem no formato que os clientes deles leem             |
-| Qualquer outra requisição ao Worker    | O handler `fetch` em `src/server.ts`                                                                  |
-| Uma tarefa agendada                    | O handler `scheduled` em `src/server.ts`; as outras tarefas do agendamento continuam sendo executadas |
-| Uma página no navegador                | O componente de erro do router, `DefaultError`, e os error boundaries das seções                      |
+| Ponto de entrada                       | Boundary                                                                                                         |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Uma função de servidor                 | `withRequest` em `src/lib/http/with-request.ts`, que `authorized` e `withRateLimit` também executam              |
+| Better Auth e a API de licenças da CLI | `auth.handler.ts` e `license.api.ts`, que respondem no formato que os clientes deles leem                        |
+| Qualquer outra requisição ao Worker    | `appResponse` em `src/integrations/cloudflare-workers/workers.app-response.ts`                                   |
+| Uma tarefa agendada                    | `runScheduledTasks` em `workers.scheduled-tasks.ts`; as outras tarefas do agendamento continuam sendo executadas |
+| Uma página no navegador                | O componente de erro do router, `DefaultError`, e os error boundaries das seções                                 |
 
-```ts title="src/lib/with-request.ts"
+```ts title="src/lib/http/with-request.ts"
 export const withRequest = createMiddleware({ type: "function" }).server(async ({ next }) => {
   const result = await attemptAsync(() => next({ context: { requestHeaders: getRequest().headers } }))
 
@@ -101,9 +101,9 @@ Portanto, um erro ainda é lançado onde é assim que uma biblioteca fica sabend
 
 ## Registrar uma vez, em um só formato [#logging]
 
-Todas as entradas de log do app passam por `logger`, de `src/lib/logger.ts`, e a regra de lint `no-console` proíbe o console no restante do código. `logger.warn` e `logger.info` gravam um evento com seus detalhes, e `logger.error` grava todas as falhas da mesma forma: um evento chamado `<area>.<what>.failed`, os valores que localizam o registro e o erro com sua causa e seu stack. `LOG_EVENT`, em `src/modules/_core/constants/log-events.ts`, é a única lista dos eventos, agrupada por área, e `logger` não aceita nenhum outro nome. Procure o evento no Workers Logs. Os valores vinculados a uma consulta que falhou ficam de fora, porque podem conter dados pessoais. Só o código que responde a uma falha a registra, então cada uma é registrada uma única vez.
+Todas as entradas de log do app passam por `logger`, de `src/lib/errors/logger.ts`, e a regra de lint `no-console` proíbe o console no restante do código. `logger.warn` e `logger.info` gravam um evento com seus detalhes, e `logger.error` grava todas as falhas da mesma forma: um evento chamado `<area>.<what>.failed`, os valores que localizam o registro e o erro com sua causa e seu stack. `LOG_EVENT`, em `src/modules/_core/constants/log-events.ts`, é a única lista dos eventos, agrupada por área, e `logger` não aceita nenhum outro nome. Procure o evento no Workers Logs. Os valores vinculados a uma consulta que falhou ficam de fora, porque podem conter dados pessoais. Só o código que responde a uma falha a registra, então cada uma é registrada uma única vez.
 
-```ts title="src/lib/analytics.ts"
+```ts title="src/integrations/cloudflare-analytics-engine/analytics-engine.traffic.ts"
   .handler(async ({ data }): Promise<Traffic> => {
     const credentials = analyticsCredentials()
     if (!credentials) {
@@ -128,7 +128,7 @@ Todas as entradas de log do app passam por `logger`, de `src/lib/logger.ts`, e a
 
 - Os logs e as mensagens dos erros lançados são para desenvolvedores, por isso são em inglês e nunca são traduzidos nem exibidos.
 - Só um código chega ao navegador. `useErrorMessage()`, de `src/hooks/use-error-message.ts`, o transforma no idioma do visitante, a partir de `errors.codes` ou `auth.errors`. Um código novo precisa da sua mensagem em todos os idiomas.
-- Um formulário, um botão ou qualquer outra mutation o mostra com `toast.error(errorMessage(error))`. Nenhum componente mostra `error.message`. Um botão que copia chama `copyText`, de `src/lib/copy-text.ts`, que mostra o sucesso ou a falha.
+- Um formulário, um botão ou qualquer outra mutation o mostra com `toast.error(errorMessage(error))`. Nenhum componente mostra `error.message`. Um botão que copia chama `copyText`, de `src/lib/browser/copy-text.ts`, que mostra o sucesso ou a falha.
 - Um `Result` guarda o erro original, por isso nenhuma função de servidor retorna um. Uma recusa é um `AppError`, que a página mostra como descrito acima. Uma resposta com vários estados indica o seu estado em um único campo, `outcome`, com uma constante: `READ_OUTCOME` para o que um provedor pode não entregar, `POST_SAVE` para um post salvo. A página compara esse campo e nunca procura uma propriedade que só algumas respostas têm.
 
 ## Escolher com um objeto [#choices]

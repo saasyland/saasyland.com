@@ -2,8 +2,8 @@ import type { JSX } from "react"
 
 import { NEWSLETTER_TABS } from "~/src/data/newsletter"
 
-import { PageHeaderPending } from "~/src/presentation/components/custom/page-header-pending"
-import { PagePending } from "~/src/presentation/components/custom/page-pending"
+import { PageHeaderPending } from "~/src/presentation/components/custom/page/page-header-pending"
+import { PagePending } from "~/src/presentation/components/custom/page/page-pending"
 
 export const AdminNewsletterPending = (): JSX.Element => (
   <div className="flex min-h-0 w-full flex-1 flex-col">

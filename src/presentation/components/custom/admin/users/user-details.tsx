@@ -27,11 +27,11 @@ export const UserDetails = (): JSX.Element => {
 
   const values: Record<UserDetail, ReactNode> = {
     createdAt: t("dates.dateTime", { value: user.createdAt }),
-    emailVerified: t(`pages.admin.users.table.booleans.${user.emailVerified ? "yes" : "no"}`),
+    emailVerified: user.emailVerified ? t("pages.admin.users.table.booleans.yes") : t("pages.admin.users.table.booleans.no"),
     role: isRole(user.role) ? t(`pages.admin.users.filters.role.options.${user.role}`) : user.role,
     status: <UserStatusBadge status={getUserStatus(user)} />,
     timezone: user.timezone,
-    twoFactorEnabled: t(`pages.admin.users.table.booleans.${user.twoFactorEnabled ? "yes" : "no"}`),
+    twoFactorEnabled: user.twoFactorEnabled ? t("pages.admin.users.table.booleans.yes") : t("pages.admin.users.table.booleans.no"),
     updatedAt: t("dates.dateTime", { value: user.updatedAt }),
   }
 

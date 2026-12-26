@@ -1,10 +1,10 @@
 import { assert, expect, it } from "vite-plus/test"
 
+import { createNonce } from "~/src/integrations/cloudflare-workers/workers.content-security-policy"
+
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { Route as ApiRoute } from "~/src/routes/api/index"
-
-import { createNonce } from "~/src/lib/content-security-policy"
 
 it("reports the Worker runtime through the API root", async () => {
   const handlers = ApiRoute.options.server?.handlers

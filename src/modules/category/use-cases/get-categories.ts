@@ -1,10 +1,10 @@
 import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
-import { type SQL, and, asc, count, desc } from "drizzle-orm"
+import { type SQL, and, count, desc } from "drizzle-orm"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { anyContains, equalTo, oneOf, withinDates } from "~/src/integrations/drizzle-orm/drizzle.search"
+import { anyContains, equalTo, oneOf, sortedBy, withinDates } from "~/src/integrations/drizzle-orm/drizzle.search"
 
 import { CATEGORY_QUERY_KEYS } from "~/src/modules/category/category.constants"
 import { category } from "~/src/modules/category/category.schema"
@@ -40,7 +40,7 @@ export const getCategories = createServerFn({ method: "GET" })
         .select()
         .from(category)
         .where(filter)
-        .orderBy(...data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id])), desc(category.createdAt), desc(category.id))
+        .orderBy(...sortedBy({ columns: sortColumns, sorting: data.sorting }), desc(category.createdAt), desc(category.id))
         .limit(data.pageSize)
         .offset(data.pageIndex * data.pageSize),
       db.select({ total: count() }).from(category).where(filter),
@@ -51,7 +51,7 @@ export const getCategories = createServerFn({ method: "GET" })
 
 export const getCategoriesPageQuery = (input: Category["getCategories"] = {}) =>
   queryOptions({
-    queryFn: () => getCategories({ data: input }),
+    queryFn: ({ signal }) => getCategories({ data: input, signal }),
     queryKey: [...CATEGORY_QUERY_KEYS.LIST, categoryZodSchemas.getCategories.parse(input)],
   })
 

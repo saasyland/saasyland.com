@@ -2,23 +2,17 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
 import {
+  COMBINING_MARKS,
+  HYPHENS_BEFORE_DOT,
+  LEADING_SEPARATORS,
   LESSON_ATTACHMENT_FILE_NAME_MAX_LENGTH,
   LESSON_ATTACHMENT_FORMATS,
   LESSON_ATTACHMENT_KEY_PREFIX,
+  UNSAFE_CHARACTERS,
+  UPLOAD_FIELDS,
 } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 
-import { fileExtension, formatOfFile } from "~/src/lib/file-format"
-
-const UNSAFE_CHARACTERS = /[^\w.-]+/gu
-const COMBINING_MARKS = /\p{M}/gu
-const LEADING_SEPARATORS = /^[.-]+/u
-const HYPHENS_BEFORE_DOT = /(?<!-)-+(?=\.)/gu
-
-export const UPLOAD_FIELDS = {
-  FILE: "file",
-  LESSON_ID: "lessonId",
-  TITLE: "title",
-} as const
+import { fileExtension, formatOfFile } from "~/src/lib/files/file-format"
 
 export const attachmentContentType = (fileName: string): string | undefined =>
   formatOfFile({ formats: LESSON_ATTACHMENT_FORMATS, name: fileName })?.contentType
@@ -64,11 +58,5 @@ export const uploadFormData = ({ file, lessonId, title }: UploadValues): FormDat
 export const uploadEntries = ({ form, locales }: { readonly form: FormData; readonly locales: readonly SupportedLocale[] }) => ({
   file: form.get(UPLOAD_FIELDS.FILE),
   lessonId: form.get(UPLOAD_FIELDS.LESSON_ID),
-  title: Object.fromEntries(
-    locales.flatMap((locale) => {
-      const text = form.get(`${UPLOAD_FIELDS.TITLE}.${locale}`)
-
-      return text === null ? [] : [[locale, text]]
-    }),
-  ),
+  title: Object.fromEntries(locales.flatMap((locale) => form.getAll(`${UPLOAD_FIELDS.TITLE}.${locale}`).map((text) => [locale, text]))),
 })

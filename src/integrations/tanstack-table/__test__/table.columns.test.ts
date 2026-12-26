@@ -2,10 +2,6 @@ import { createColumnHelper } from "@tanstack/react-table"
 import { describe, expect, it } from "vite-plus/test"
 
 import {
-  ACTIONS_COLUMN_ID,
-  NO_FIXED_COLUMNS,
-  REORDER_COLUMN_ID,
-  SELECT_COLUMN_ID,
   columnIdOf,
   defaultPinning,
   defaultVisibility,
@@ -14,7 +10,14 @@ import {
   narrowGridVisibility,
   withFixedColumnsPinned,
 } from "~/src/integrations/tanstack-table/table.columns"
-import { DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import {
+  ACTIONS_COLUMN_ID,
+  DATA_GRID_PIN,
+  NO_FIXED_COLUMNS,
+  REORDER_COLUMN_ID,
+  SELECT_COLUMN_ID,
+} from "~/src/integrations/tanstack-table/table.constants"
+import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 
 interface Person {
   readonly address: { readonly city: string }

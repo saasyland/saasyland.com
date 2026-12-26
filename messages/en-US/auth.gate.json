@@ -1,7 +1,6 @@
 {
   "headline": "Get back to the part only you can build.",
   "assurances": {
-    "coverage": "{coverageThreshold, number}% code coverage, enforced in CI",
     "ownership": "Yours outright, no vendor lock-in",
     "pricing": "{authCost} per MAU, forever"
   },

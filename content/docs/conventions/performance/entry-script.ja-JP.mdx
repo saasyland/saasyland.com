@@ -61,7 +61,7 @@ const { MESSAGE_LOADERS } = await import("~/src/integrations/use-intl/i18n.loade
 | `/app`         | 430.4 KiB | 409.7 KiB |
 | `/admin`       | 452.8 KiB | 432.2 KiB |
 
-メッセージは `loadNamespace` 経由でのみ読み込み、root ルートがインポートするモジュールに `messages/` を対象とする `import.meta.glob` を追加してはいけません。`src/platform/build/verify-build.ts` はブラウザーのエントリースクリプトの静的インポートをたどり、ページ名前空間のローダーが含まれているとビルドを失敗させます。
+メッセージは `loadNamespace` 経由でのみ読み込み、root ルートがインポートするモジュールに `messages/` を対象とする `import.meta.glob` を追加してはいけません。`src/lib/build/verify-build.ts` はブラウザーのエントリースクリプトの静的インポートをたどり、ページ名前空間のローダーが含まれているとビルドを失敗させます。
 
 ## メッセージはコンパイル済みで届く [#messages-arrive-compiled]
 
@@ -71,9 +71,9 @@ const { MESSAGE_LOADERS } = await import("~/src/integrations/use-intl/i18n.loade
 
 ## リポジトリの表はドキュメントと一緒に読み込む [#repository-tables-load-with-the-docs]
 
-ランディングページがその数値を表示するため、`REPOSITORY_FACTS`（`src/modules/_core/constants/repository-facts.ts`）はすべてのページのエントリースクリプトに含まれます。`repositoryFacts` プラグインは以前、これらの数値と、ドキュメントが `<RepositoryTable>` で表示するすべての表（CLI ライセンス API のエンドポイント、シードで作るアカウント、ユーザーフローなど）を、1 つのモジュール `virtual:repository-facts` として提供していました。Rolldown はモジュールを丸ごと 1 つの chunk に入れるため、どのページも表まで読み込んでいました。現在、数値と表は `src/platform/build/generate-repository-facts.ts` が書き出す 2 つのモジュール `.source/repository-facts/facts.ts` と `.source/repository-facts/tables.ts` に分かれ、表をインポートするのはドキュメントの MDX コンポーネントである `repository-fact.tsx` と `repository-table.tsx` だけです。ブラウザーのエントリースクリプトの静的インポートが表に届くと、`src/platform/build/verify-build.ts` がビルドを失敗させます。これでエントリースクリプトは gzip で 26.0 KiB 小さくなりましたが、当時のヘッダーはページがアイドルになるとドキュメントのコードを先読みしていたため（[ヘッダーのページはクリックの前に読み込む](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click)を参照）、Lighthouse では `/` に違いが出ませんでした。
+ランディングページがその数値を表示するため、`REPOSITORY_FACTS`（`src/modules/_core/constants/repository-facts.ts`）はすべてのページのエントリースクリプトに含まれます。`repositoryFacts` プラグインは以前、これらの数値と、ドキュメントが `<RepositoryTable>` で表示するすべての表（CLI ライセンス API のエンドポイント、シードで作るアカウント、ユーザーフローなど）を、1 つのモジュール `virtual:repository-facts` として提供していました。Rolldown はモジュールを丸ごと 1 つの chunk に入れるため、どのページも表まで読み込んでいました。現在、数値と表は `src/lib/build/generate-repository-facts.ts` が書き出す 2 つのモジュール `.source/repository-facts/facts.ts` と `.source/repository-facts/tables.ts` に分かれ、表をインポートするのはドキュメントの MDX コンポーネントである `repository-fact.tsx` と `repository-table.tsx` だけです。ブラウザーのエントリースクリプトの静的インポートが表に届くと、`src/lib/build/verify-build.ts` がビルドを失敗させます。これでエントリースクリプトは gzip で 26.0 KiB 小さくなりましたが、当時のヘッダーはページがアイドルになるとドキュメントのコードを先読みしていたため（[ヘッダーのページはクリックの前に読み込む](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click)を参照）、Lighthouse では `/` に違いが出ませんでした。
 
-コストの正体はこの先読みでした。`repository-fact.tsx` は、用語集のチェックが読み手に任せるポーランド語の用語を `src/platform/translations/glossary-terms.ts` の `POLISH_GLOSSARY` から表示していました。このモジュールは読み込み時に両方の用語集のすべての用語のパターンをコンパイルし、それぞれで推奨用語をすべて検索します。ヘッダーがドキュメントを先読みするたびにどのページもこの処理を実行し、Lighthouse のモバイルのスロットリングでは、ページの読み込み直後に約 2 秒のタスクが 1 つ発生していました。現在は `src/platform/build/generate-repository-facts.ts` がビルドの開始前に用語集の表とこれらの用語を組み立てるため、`glossary-terms.ts` を読み込むブラウザーはありません。
+コストの正体はこの先読みでした。`repository-fact.tsx` は、用語集のチェックが読み手に任せるポーランド語の用語を `src/lib/translations/glossary-terms.ts` の `POLISH_GLOSSARY` から表示していました。このモジュールは読み込み時に両方の用語集のすべての用語のパターンをコンパイルし、それぞれで推奨用語をすべて検索します。ヘッダーがドキュメントを先読みするたびにどのページもこの処理を実行し、Lighthouse のモバイルのスロットリングでは、ページの読み込み直後に約 2 秒のタスクが 1 つ発生していました。現在は `src/lib/build/generate-repository-facts.ts` がビルドの開始前に用語集の表とこれらの用語を組み立てるため、`glossary-terms.ts` を読み込むブラウザーはありません。
 
 以下は、`bun run build:test` の出力から求めたエントリースクリプトと静的インポート、および同じビルドを圧縮付きの HTTP/2 プロキシ越しに `/` で測った Lighthouse のモバイルプリセット（CPU を 4 倍に減速、低速 4G をシミュレート）の値で、交互に実行した 5 回の中央値です。
 
@@ -94,7 +94,7 @@ const { MESSAGE_LOADERS } = await import("~/src/integrations/use-intl/i18n.loade
 - **SVG スプライト。** HTML に埋め込まれた 122 個のアイコンは 52 KB を占めますが、繰り返しが多いため Brotli では 1.8 KB にすぎません。スプライトにしても節約できるのは最大でその分で、リクエストが 1 つ増えます。
 - **HTML 内のメッセージを減らす。** TanStack Start はクエリキャッシュを 94 KB（Brotli で 14.3 KB）のスクリプトでブラウザーに渡します。中身はページのロケールだけで、ハイドレーションに必要な、ルートルートとランディングページが読み込む名前空間です。ランディングページはルートの名前空間をすべて描画するわけではありませんが、どのコンポーネントもどのページでも自分の名前空間を読むため（[翻訳とコンテンツ](/docs/conventions/translations)を参照）、読み込みを減らすとこの規約が変わります。
 
-ドキュメントの中では、ドイツ語とポーランド語の用語集の表とユーザーフローの一覧が、2 つのスタイルガイド、テストカバレッジのページ、ロードマップでしか表示されないのに、ドキュメントの全ページとヘッダーのアイドル時のプリロードがダウンロードする MDX コンポーネントと一緒に届いていました。今は `.source/repository-facts/glossary.ts` と `.source/repository-facts/flows.ts` になり、`repository-table.tsx` はページがその表を指定したときに `import()` で読み込み、`use()` で読み取ります。サーバーレンダリングはそれを待ち、ハイドレーションは届くまでサーバーの HTML を保ちます。クライアントのアセットがどちらかを静的にインポートすると、`src/platform/build/verify-build.ts` がビルドを失敗させます。`bun run build:test` のビルドでの結果：
+ドキュメントの中では、ドイツ語とポーランド語の用語集の表とユーザーフローの一覧が、2 つのスタイルガイド、テストカバレッジのページ、ロードマップでしか表示されないのに、ドキュメントの全ページとヘッダーのアイドル時のプリロードがダウンロードする MDX コンポーネントと一緒に届いていました。今は `.source/repository-facts/glossary.ts` と `.source/repository-facts/flows.ts` になり、`repository-table.tsx` はページがその表を指定したときに `import()` で読み込み、`use()` で読み取ります。サーバーレンダリングはそれを待ち、ハイドレーションは届くまでサーバーの HTML を保ちます。クライアントのアセットがどちらかを静的にインポートすると、`src/lib/build/verify-build.ts` がビルドを失敗させます。`bun run build:test` のビルドでの結果：
 
 | スクリプト（Brotli 圧縮後）                                  | 変更前   | 変更後   |
 | ------------------------------------------------------------ | -------- | -------- |
@@ -106,7 +106,7 @@ const { MESSAGE_LOADERS } = await import("~/src/integrations/use-intl/i18n.loade
 
 ブラウザーは、ページのハイドレーションより前に、エントリースクリプトとそれが import するすべてのモジュールを 1 つのタスクで評価します。Lighthouse はデスクトップで、これをすべての公開ページで最も長いタスクとして数えていました。2026 年 12 月 7 日の PageSpeed Insights では、ブログ記事の Total Blocking Time 270 ms のうち 210 ms がこのタスクでした。Chromium で CPU を 7 倍に遅くしてプロファイルすると、このタスクの 5 分の 1 はページで最初の `Intl` オブジェクトでした。どのスクリプトが作るにせよ、最初の 1 つはブラウザーの ICU データを読み込み、どのオブジェクトでも速いノート PC で約 4.5 ms かかります。エントリースクリプトの 4 つのモジュールが、読み込み中にそれを作っていました。
 
-- `src/lib/seo.ts` は、`snippetColumns` がタイトルの文字数を数えるための `Intl.Segmenter` を作っていました。いまは `snippetColumns` が呼ばれたときに作り、そのコストは約 5 µs です。
+- `src/lib/seo/seo.ts` は、`snippetColumns` がタイトルの文字数を数えるための `Intl.Segmenter` を作っていました。いまは `snippetColumns` が呼ばれたときに作り、そのコストは約 5 µs です。
 - `src/integrations/use-intl/i18n.paths.ts` は、Worker だけが呼ぶ `canonicalizePathname` のために、すべてのロケールの言語を `Intl.Locale` で並べていました。いまは `canonicalizePathname` がロケールを探しながらその言語を読みます。
 - React Aria の `useDefaultLocale` は、モジュールの読み込み中にブラウザーのロケールを読んでいました。`patches/react-aria@3.54.0.patch` は、コンポーネントが初めて求めたときにそれを読みます（[依存関係](/docs/conventions/dependencies#when-the-bug-is-upstream)）。
 - `react-aria` と `react-stately` は `@internationalized/number` `^3.6.9` に依存し、lockfile はそれぞれに `@internationalized/number` 3.6.9 のコピーをまだインストールしていました。その `NumberFormatter` は読み込み時にドイツ語の `Intl.NumberFormat` を試していました。サイトがすでに依存している `@internationalized/number` 3.6.10 はもう試さず、lockfile はいまそれだけをインストールします。
@@ -131,7 +131,7 @@ const { MESSAGE_LOADERS } = await import("~/src/integrations/use-intl/i18n.loade
 
 - スケルトンはそのページを描画するので、必要になるのはページが必要になったときだけです。ナビゲーションはページのチャンクを読み込み、`defaultPendingMs` が過ぎてもローダーが実行中であれば、ルーターはそのチャンクにあるスケルトンを表示します。それまでは `NavigationProgress` がナビゲーションの開始を示します（[遅いナビゲーションはすぐに進行状況を表示する](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-progress-at-once)）。
 - スケルトン専用のチャンクを作ると、リクエストが 1 つ増えます。ルーターはページをハイドレーションする前に、マッチした各ルートのすべての要素（スケルトンを含む）を読み込むため、スケルトンを持つレイアウトとページのたびに、最初の読み込みにスクリプトが 1 つ加わります。さらに、ナビゲーションはスケルトンを表示する前にそれを読み込む必要があります。ヘッドレス Chromium で 400 ms の遅延と 200 KiB/s を加えると、スケルトンを専用のチャンクに置いた場合、`/` から `/blog` へのクライアント側のナビゲーションでブログが表示されるまで 1,390 ms ではなく 2,290 ms かかりました。
-- レイアウトのスケルトンは、`PagePending`（`custom/page-pending.tsx`）で下にあるページのスケルトンを描画します。`PagePending` はそれを `Suspense` 境界の中でレンダリングします。レイアウトのスケルトンが表示される時点では、ページのチャンクがまだ読み込み中のことがあり、境界がそのチャンクの到着までレイアウトのスケルトンを画面に保ちます。`marketing-pending.component.test.tsx` はページのチャンクを保留にし、レイアウトのスケルトンがそれと一緒に消えるとテストを失敗させます。チャンクがまだ届いていないページへ移動すると、届くまで現在のページが画面に残ります。TanStack Router は分割された `pendingComponent` をそのチャンクの読み込み前に表示していたため、ページのスケルトンのサスペンドがレイアウトのルートまで届き、レイアウトのスケルトンがヘッダー、サイドバー、開いているコマンドパレットを置き換えていました。`router-core` のパッチは、`.lazy.tsx` のルートのモジュールをすでに待つのと同じように、ルーターにこのチャンクを待たせます（[依存関係](/docs/conventions/dependencies)）。`workspace-navigation.spec.ts` はスクリプトを保留にし、ヘッダーが画面から消えるとテストを失敗させます。
+- レイアウトのスケルトンは、`PagePending`（`custom/page/page-pending.tsx`）で下にあるページのスケルトンを描画します。`PagePending` はそれを `Suspense` 境界の中でレンダリングします。レイアウトのスケルトンが表示される時点では、ページのチャンクがまだ読み込み中のことがあり、境界がそのチャンクの到着までレイアウトのスケルトンを画面に保ちます。`marketing-pending.component.test.tsx` はページのチャンクを保留にし、レイアウトのスケルトンがそれと一緒に消えるとテストを失敗させます。チャンクがまだ届いていないページへ移動すると、届くまで現在のページが画面に残ります。TanStack Router は分割された `pendingComponent` をそのチャンクの読み込み前に表示していたため、ページのスケルトンのサスペンドがレイアウトのルートまで届き、レイアウトのスケルトンがヘッダー、サイドバー、開いているコマンドパレットを置き換えていました。`router-core` のパッチは、`.lazy.tsx` のルートのモジュールをすでに待つのと同じように、ルーターにこのチャンクを待たせます（[依存関係](/docs/conventions/dependencies)）。`workspace-navigation.spec.ts` はスクリプトを保留にし、ヘッダーが画面から消えるとテストを失敗させます。
 
 `bun run build:test` の出力と、モバイルプリセットの Lighthouse 13（CPU を 12 倍に減速）による、各ビルドの `vp preview` での計測です。ページごとに 5 回を交互に実行した中央値を示します。
 
@@ -169,10 +169,10 @@ const { MESSAGE_LOADERS } = await import("~/src/integrations/use-intl/i18n.loade
 それでもスケルトンは、セクションと共有していたリストや定数を通じてページのコードに到達しており、エントリースクリプトに含まれる一部のルートの `head` も同じでした。そのため、どのページも読み込みイベントの前に 180 個のスクリプトを読み込んでいました。リスト、定数、スケルトンにそれぞれ専用のファイルを与えることで、これらのインポートを一つずつ断ち切りました。
 
 - `USER_PROFILE_SECTIONS` はユーザーのプロフィールの各カードをそのスケルトンと組にしていたため、どのページも、React Aria のオーバーレイとメニューを含むライセンスカードの端末のダイアログと、注文と撤回の意思表示のカードを読み込んでいました。このリストは現在 `user-profile-sections-pending.tsx` にあります（[ユーザー（管理）](/docs/features/users-admin)）。
-- ライセンスページのスケルトンは、`highlight/highlight-glow.tsx` を通じて Motion をインポートする `pricing.tsx` から `FEATURED_TIER` と `PRICING_TRUST_ITEMS` を、チェックアウトボタンをインポートする各セクションのファイルから、アップグレード、プランで利用できるコース、登録時の注文概要のスケルトンを取り込んでいました。定数は現在 `src/data/license.ts` に、`UpgradeOfferPending` は `app/upgrade-offer-pending.tsx` に、`SignUpOrderSummaryPending` は `app/sign-up-order-summary-pending.tsx` に、`CourseUnlocksPending` は `app/course-unlocks-pending.tsx` に、登録ページの導入文は `src/lib/sign-up-intro.ts` にあります。
+- ライセンスページのスケルトンは、`highlight/highlight-glow.tsx` を通じて Motion をインポートする `pricing.tsx` から `FEATURED_TIER` と `PRICING_TRUST_ITEMS` を、チェックアウトボタンをインポートする各セクションのファイルから、アップグレード、プランで利用できるコース、登録時の注文概要のスケルトンを取り込んでいました。定数は現在 `src/data/license.ts` に、`UpgradeOfferPending` は `app/upgrade-offer-pending.tsx` に、`SignUpOrderSummaryPending` は `app/sign-up-order-summary-pending.tsx` に、`CourseUnlocksPending` は `app/course-unlocks-pending.tsx` に、登録ページの導入文は `src/lib/account/sign-up-intro.ts` にあります。
 - `USER_TABS` と `NEWSLETTER_TABS` は、React Aria の `Tabs` でそれらを描画するコンポーネントの隣で宣言されていたため、タブの数を数えるスケルトンがタブそのものも読み込んでいました。現在は `src/data/navigation.ts` と `src/data/newsletter.ts` にあります。
 - ドキュメントのページは `head` を `fumadocs.docs.ts` から受け取りますが、このファイルは先頭で `virtual:changelog-pages` から変更履歴の日付をインポートしていました。現在は `loadChangelog` と `loadChangelogPage` が変更履歴のページを読み込むときにそれらをインポートし、`fumadocs.docs.test.ts` は `fumadocs.docs.ts` がそれより前にインポートするとテストを失敗させます。
-- ブログのアーカイブの `head` は、記事の整形も行う `fumadocs.blog.ts` からページの並びを受け取っていました。`blogArchivePageCount`、`blogArchivePage`、`blogArchivePath`、`blogArchiveSequence` は現在 `src/lib/blog-archive.ts` にあります。
+- ブログのアーカイブの `head` は、記事の整形も行う `fumadocs.blog.ts` からページの並びを受け取っていました。`blogArchivePageCount`、`blogArchivePage`、`blogArchivePath`、`blogArchiveSequence` は現在 `src/lib/blog/blog-archive.ts` にあります。
 
 そのときエントリースクリプトに残ったものは、そこで必要でした。`router.tsx` が設定し、すべての `validateSearch` が使う Zod。注文とユーザーの検索スキーマがフィルターの検証に使う国とタイムゾーンのカタログ。`src/data/license.ts` とライセンスのスケルトンのプランの行が `src/data/cli.ts` と `REPOSITORY_FACTS` を通じて到達する `@saasyland/stack`。`beforeLoad` が権限の確認に使う `auth.access.ts`。そして、ダッシュボードのスケルトンが `permission` を読み、ローダーが `prefetch` を実行する `DASHBOARD_STATS` で、このリストは統計のすべてのクエリを含みます。`pending-imports.test.ts` は、上に挙げたほかのパッケージとコントロールにも対象を広げました。`bun run build:test` の出力から、静的インポートを含むエントリースクリプトと、各ページが読み込むすべてのスクリプトの gzip 圧縮後のサイズです。
 

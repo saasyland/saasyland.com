@@ -1,6 +1,6 @@
 import { use } from "react"
 
-import { loadOnce } from "~/src/lib/load-once"
+import { loadOnce } from "~/src/lib/docs/load-once"
 
 type Load<TValue> = () => Promise<TValue>
 

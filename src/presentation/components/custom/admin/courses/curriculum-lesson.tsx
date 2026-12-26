@@ -25,7 +25,7 @@ import { CurriculumDeleteDialog } from "~/src/presentation/components/custom/adm
 import { CurriculumLessonDetails } from "~/src/presentation/components/custom/admin/courses/curriculum-lesson-details"
 import { CurriculumLessonVideoBadge } from "~/src/presentation/components/custom/admin/courses/curriculum-lesson-video-badge"
 import { DragHandle } from "~/src/presentation/components/custom/admin/courses/drag-handle"
-import { LESSON_ACCESS_BADGES } from "~/src/presentation/components/custom/courses/course-styles"
+import { LessonAccessBadge } from "~/src/presentation/components/custom/courses/lesson-access-badge"
 import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu"
 
 const LESSON_STATUS_BADGES: Record<Lesson["select"]["status"], BadgeVariant> = {
@@ -77,7 +77,7 @@ export const CurriculumLesson = ({ lesson, number }: CurriculumLessonProps): JSX
       <div className="col-start-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <CurriculumLessonVideoBadge lesson={lesson} />
-          <Badge variant={LESSON_ACCESS_BADGES[lesson.access]}>{t(`lesson.accessLevels.${lesson.access}`, { holders })}</Badge>
+          <LessonAccessBadge access={lesson.access}>{t(`lesson.accessLevels.${lesson.access}`, { holders })}</LessonAccessBadge>
           <Badge variant={LESSON_STATUS_BADGES[lesson.status]}>{t(`lesson.statuses.${lesson.status}`)}</Badge>
         </div>
         <div className="ml-auto flex items-center">

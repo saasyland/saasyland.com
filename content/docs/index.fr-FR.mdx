@@ -40,6 +40,6 @@ Le blog compare SaaSy Land aux autres kits de démarrage SaaS et examine chaque 
 
 ## Modifier la documentation
 
-Les pages se trouvent dans `content/docs` sous la forme `<slug>.<locale>.mdx`, un fichier pour chaque langue, et chaque dossier liste ses pages dans `meta.<locale>.json`. Toutes les langues listent les mêmes slugs et conservent des blocs de code identiques octet pour octet ; `bun run check:content` le vérifie au moyen de `src/platform/checks/check-content.ts`. Le plugin Vite de Fumadocs les compile quand le serveur de développement ou un build demande une page ; rien n’est généré à l’avance.
+Les pages se trouvent dans `content/docs` sous la forme `<slug>.<locale>.mdx`, un fichier pour chaque langue, et chaque dossier liste ses pages dans `meta.<locale>.json`. Toutes les langues listent les mêmes slugs et conservent des blocs de code identiques octet pour octet ; `bun run check:content` le vérifie au moyen de `src/lib/checks/check-content.ts`. Le plugin Vite de Fumadocs les compile quand le serveur de développement ou un build demande une page ; rien n’est généré à l’avance.
 
 [Fumadocs](/docs/integrations/fumadocs) liste les composants qu’une page peut utiliser, dont `<RepositoryFact>`, qui affiche une valeur tirée du code au lieu de la saisir à la main. Les liens internes comme `/docs/testing/unit-tests` reçoivent automatiquement le préfixe de langue du lecteur.

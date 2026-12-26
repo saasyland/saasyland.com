@@ -4,7 +4,7 @@ import { type KeyboardShortcut, MODIFIER_KEY } from "~/src/data/navigation.const
 
 import { Kbd, KbdGroup } from "~/src/presentation/components/shadcn/kbd"
 
-import { ModifierKey } from "~/src/presentation/components/custom/modifier-key"
+import { ModifierKey } from "~/src/presentation/components/custom/keyboard-shortcuts/modifier-key"
 
 export const ShortcutKeys = ({ keys }: Pick<KeyboardShortcut, "keys">): JSX.Element => (
   <KbdGroup>

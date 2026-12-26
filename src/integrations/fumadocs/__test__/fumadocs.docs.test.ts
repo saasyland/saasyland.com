@@ -4,8 +4,7 @@ import { CHANGELOG_DAYS } from "virtual:changelog-pages"
 import { afterEach, assert, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { present } from "~/src/platform/testing/lib/present"
-
+import { changelogPagePath } from "~/src/integrations/fumadocs/fumadocs.changelog-page"
 import { docsHead, docsStructuredData, loadChangelog, loadChangelogPage, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
 import type { DocsPage, DocsPages } from "~/src/integrations/fumadocs/fumadocs.indexes"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -15,8 +14,8 @@ import { ORGANIZATION, ORGANIZATION_ID, ROBOTS, WEBSITE_ID } from "~/src/modules
 
 import { CHANGELOG_DAYS_PER_PAGE, CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
 
-import { changelogPagePath } from "~/src/lib/changelog-page"
-import { buildTitle } from "~/src/lib/seo"
+import { buildTitle } from "~/src/lib/seo/seo"
+import { present } from "~/src/lib/testing/lib/present"
 
 import notFoundMessages from "~/messages/en-US/errors.not-found.json"
 import changelogMessages from "~/messages/en-US/pages.changelog.json"
@@ -61,8 +60,8 @@ const { loadDocsPages, preload } = vi.hoisted(() => {
 })
 
 vi.mock(import("virtual:content-indexes"), () => ({ loadDocsPages }))
-vi.mock(import("~/src/lib/docs-content"), () => ({ preloadDocsContent: preload }))
-vi.mock(import("~/src/lib/changelog-content"), () => ({ preloadChangelogContent: preload }))
+vi.mock(import("~/src/integrations/fumadocs/fumadocs.docs-content"), () => ({ preloadDocsContent: preload }))
+vi.mock(import("~/src/integrations/fumadocs/fumadocs.changelog-content"), () => ({ preloadChangelogContent: preload }))
 
 afterEach(() => {
   vi.clearAllMocks()
@@ -115,7 +114,7 @@ const LAST_PAGE = 3
 
 describe("changelog page loader", () => {
   it("titles an older page of the changelog by its number, gives it the changelog's section and trail, and preloads its days", async () => {
-    const title = `Changelog, page ${String(SECOND_PAGE)}`
+    const title = `Changelog, page ${SECOND_PAGE}`
     const description = formattedText({
       message: changelogMessages.metadata.description,
       values: { appName: APP_NAME, page: SECOND_PAGE, pages: LAST_PAGE },
@@ -135,12 +134,12 @@ describe("changelog page loader", () => {
       metaDescription: description,
       metaTitle: title,
       modified: "2026-12-01T10:00:00.000Z",
-      path: `en-US/${String(SECOND_PAGE)}.mdx`,
+      path: `en-US/${SECOND_PAGE}.mdx`,
       pathname: changelogPagePath(SECOND_PAGE),
       section: "Project",
       title,
     })
-    expect(preload).toHaveBeenCalledExactlyOnceWith(`en-US/${String(SECOND_PAGE)}.mdx`)
+    expect(preload).toHaveBeenCalledExactlyOnceWith(`en-US/${SECOND_PAGE}.mdx`)
   })
 
   it("lists every day of the changelog by month, newest first, linking the days of this page by their anchor and every other day on the page that holds it", async () => {
@@ -183,7 +182,7 @@ describe("changelog page loader", () => {
     expect(head.meta).not.toContainEqual(expect.objectContaining({ name: "robots" }))
     expect(JSON.stringify(head)).toContain(`"href":"${APP_URL}/pl-PL${changelogPagePath(LAST_PAGE)}"`)
     expect(JSON.stringify(head)).toContain('"hrefLang":"de-DE"')
-    expect(preload).toHaveBeenCalledWith(`pl-PL/${String(LAST_PAGE)}.mdx`)
+    expect(preload).toHaveBeenCalledWith(`pl-PL/${LAST_PAGE}.mdx`)
   })
 
   it("imports the changelog's days only when an older page of the changelog loads, so the docs pages that share this module go without them", async () => {

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import { DATA_GRID_ACTIONS_SIZE } from "~/src/modules/_core/constants/data-grid"
 import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
+
+import { renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import { DataGridPending } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 
@@ -27,7 +27,7 @@ describe("data grid skeleton", () => {
     const { container } = renderWithRouter({ ui: <DataGridPending columns={COLUMNS} hasActions isSelectable /> })
 
     expect([...container.querySelectorAll("col")].map((col) => col.style.width)).toStrictEqual(["", "200px", "120px", ""])
-    expect(container.querySelector("col:last-child")).toHaveClass(`w-${String(DATA_GRID_ACTIONS_SIZE / SPACING_PX)}`)
+    expect(container.querySelector("col:last-child")).toHaveClass(`w-${DATA_GRID_ACTIONS_SIZE / SPACING_PX}`)
     expect(container.querySelectorAll("tbody tr:first-child td")).toHaveLength(COLUMNS.length + 2)
   })
 })

@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { Rows3, Rows4 } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { DATA_GRID_DENSITIES, DATA_GRID_DENSITY } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_DENSITIES, DATA_GRID_DENSITY } from "~/src/integrations/tanstack-table/table.constants"
 
 import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
 

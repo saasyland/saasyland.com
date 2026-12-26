@@ -1,8 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { signInAs, signOut } from "~/src/platform/testing/lib/session"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -15,6 +12,9 @@ import {
 } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
 import { setNewsletterSubscriptionMutation } from "~/src/modules/newsletter-subscriber/use-cases/set-newsletter-subscription"
+
+import { executeMutation } from "~/src/lib/testing/lib/query"
+import { signInAs, signOut } from "~/src/lib/testing/lib/session"
 
 const SESSION = createAuthSessionFixture()
 const NOW = new Date("2026-11-13T12:00:00Z")

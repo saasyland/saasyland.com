@@ -160,7 +160,7 @@ Todas las herramientas de cobertura permiten que un comentario saque código del
 
 Nuestro repositorio prohíbe los comentarios, salvo una sola línea que enlaza al lugar donde está el motivo, y la comprobación de comentarios ya señalaba cualquier directiva `oxlint-disable`, `eslint-disable` o `@ts-` aunque terminara en un enlace. Mientras escribíamos este artículo probamos la vía evidente para rodearla, y funcionó: `// v8 ignore next https://vitest.dev/guide/coverage` son tres palabras y un enlace, así que pasaba tanto la regla de lint como `bun run check:comments`, y Vitest lo obedecía. En un archivo de sondeo, el `if` que venía después desapareció del informe, mientras que un valor de reserva con `??` sin comentario, más abajo en el mismo archivo, seguía apareciendo como rama sin cubrir. Ningún agente había usado todavía esa vía. La pull request que publica este artículo la cierra: el patrón que reconoce las directivas encuentra ahora las indicaciones de cobertura en cualquier parte de un comentario.
 
-```ts title="src/platform/lint/code-style-plugin.ts"
+```ts title="src/lib/lint/code-style-plugin.ts"
 const DIRECTIVE =
   /(?:^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable))|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
 ```
@@ -221,8 +221,8 @@ Ahora una guarda de tipo dice cuándo existe una mejora, los llamadores deciden 
 ```ts title="src/modules/license/license.upgrades.ts"
 export const canUpgrade = (license: License["select"] | undefined, tier: LicenseTier): license is UpgradableLicense =>
   license?.status === LICENSE_STATUS.ACTIVE &&
-  license.polarOrderId !== null &&
-  license.polarLicenseKeyId !== null &&
+  Boolean(license.polarOrderId) &&
+  Boolean(license.polarLicenseKeyId) &&
   isUpgrade({ from: license.tier, to: tier })
 ```
 
@@ -252,7 +252,7 @@ Un stub sustituye algo real por algo que responde como necesita la prueba. En la
 
 Lo que sustituyó a los stubs permisivos es un doble para cada proveedor que comprueba lo mismo que comprueba el proveedor. Cada prueba de Vitest sustituye `fetch` por un enrutador hacia esos dobles. El doble de Resend valida cada petición frente a un esquema estricto tipado a partir del propio modelo de petición del SDK, rechaza una clave de idempotencia de fuera del rango de 1 a 256 caracteres y responde 409 cuando se reutiliza una clave para otro correo, como hace Resend. El doble de Polar rechaza un producto o un descuento que la organización no tiene. Un host al que no sirve ningún doble falla como una red sin conexión. Y una petición que el proveedor rechazaría hace fallar la prueba, incluso cuando el código bajo prueba se tragó el error, como hace un correo en segundo plano:
 
-```ts title="src/platform/testing/setup.ts"
+```ts title="src/lib/testing/setup.ts"
 afterEach(() => {
   destroyAnnouncer()
 

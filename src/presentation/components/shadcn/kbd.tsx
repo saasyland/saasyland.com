@@ -2,7 +2,7 @@ import type { ComponentProps } from "react"
 
 import { Keyboard as KbdPrimitive } from "react-aria-components"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 const Kbd = ({ className, ...props }: ComponentProps<"kbd">) => (
   <KbdPrimitive

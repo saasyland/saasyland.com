@@ -8,8 +8,6 @@ import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vite-plus/test"
 
-import { startPageLeaving } from "~/src/platform/__test__/fixtures/page-leaving"
-
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { deLocalizeUrl, localizeUrl } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -25,9 +23,10 @@ import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/n
 import { Route as ConfirmRoute } from "~/src/routes/_site._marketing.newsletter.confirm"
 import { Route as UnsubscribeRoute } from "~/src/routes/_site._marketing.newsletter.unsubscribe"
 
-import { MISSING_CHUNK } from "~/src/lib/__test__/fixtures/stale-build"
+import { startPageLeaving } from "~/src/lib/browser/__test__/fixtures/page-leaving"
+import { MISSING_CHUNK } from "~/src/lib/browser/__test__/fixtures/stale-build"
 
-import { DefaultError } from "~/src/presentation/components/custom/default-error"
+import { DefaultError } from "~/src/presentation/components/custom/page/default-error"
 
 import commonMessages from "~/messages/pl-PL/common.json"
 import spinnerMessages from "~/messages/pl-PL/components.shadcn.spinner.json"

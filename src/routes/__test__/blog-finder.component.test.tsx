@@ -2,14 +2,14 @@ import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { fill } from "~/src/platform/testing/lib/fill"
-
 import { nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { postSummary } from "~/src/routes/__test__/fixtures/blog-notes"
 import { prepareBlogTestEnvironment, renderBlog, section } from "~/src/routes/__test__/fixtures/blog-router"
 
 import { BLOG_ARCHIVE, BLOG_FINDER_TOPICS, BLOG_SORT, BLOG_TAG, BLOG_TAGS } from "~/src/data/blog"
+
+import { fill } from "~/src/lib/testing/lib/fill"
 
 import pagesBlogMessages from "~/messages/en-US/pages.blog.json"
 import { ROUTES } from "~/src/routes"
@@ -58,7 +58,7 @@ const POSTS = [
 const TOPIC_COUNT = 7
 
 const MANY_TOPICS = Array.from({ length: TOPIC_COUNT }, (_, index) =>
-  postSummary({ fields: { tags: BLOG_TAGS.slice(0, TOPIC_COUNT - index) }, slug: `topic-${String(index)}` }),
+  postSummary({ fields: { tags: BLOG_TAGS.slice(0, TOPIC_COUNT - index) }, slug: `topic-${index}` }),
 )
 
 const finder = () => within(screen.getByRole("complementary", { name: archive.finder }))
@@ -126,8 +126,8 @@ describe("the post finder beside the blog", () => {
     const topics = within(finder().getByRole("radiogroup", { name: archive.topics })).getAllByRole("radio")
 
     expect(topics.map((radio) => radio.textContent)).toStrictEqual([
-      `${archive.allTopics}${String(TOPIC_COUNT)}`,
-      ...BLOG_TAGS.slice(0, BLOG_FINDER_TOPICS - 1).map((tag, index) => `${tags[tag]}${String(TOPIC_COUNT - index)}`),
+      `${archive.allTopics}${TOPIC_COUNT}`,
+      ...BLOG_TAGS.slice(0, BLOG_FINDER_TOPICS - 1).map((tag, index) => `${tags[tag]}${TOPIC_COUNT - index}`),
       `${tags[chosen]}1`,
     ])
     expect(finder().getByRole("radio", { name: nameMatching(`${tags[chosen]}, 1 post`) })).toBeChecked()
@@ -139,7 +139,7 @@ describe("the post finder beside the blog", () => {
 
     expect(within(finder().getByRole("radiogroup", { name: archive.topics })).getAllByRole("radio")).toHaveLength(BLOG_FINDER_TOPICS + 1)
 
-    const showAll = nameMatching(`Show all ${String(TOPIC_COUNT)} topics`)
+    const showAll = nameMatching(`Show all ${TOPIC_COUNT} topics`)
     await user.click(finder().getByRole("button", { name: showAll }))
 
     const popover = within(await screen.findByRole("dialog", { name: archive.topics }))
@@ -286,7 +286,7 @@ describe("the filters sheet on small screens", () => {
 
     expect(sheet.getByRole("button", { name: archive.clearAll })).toBeDisabled()
 
-    const showAll = nameMatching(`Show ${String(POSTS.length)} posts`)
+    const showAll = nameMatching(`Show ${POSTS.length} posts`)
 
     expect(sheet.getByRole("button", { name: showAll })).toBeVisible()
   })

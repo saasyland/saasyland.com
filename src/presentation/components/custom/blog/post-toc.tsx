@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { TableOfContents } from "~/src/presentation/components/custom/table-of-contents"
+import { TableOfContents } from "~/src/presentation/components/custom/navigation/table-of-contents"
 
 const route = getRouteApi("/_site/_marketing/blog/$")
 

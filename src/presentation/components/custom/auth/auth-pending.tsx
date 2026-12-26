@@ -2,10 +2,10 @@ import type { JSX } from "react"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { PagePending } from "~/src/presentation/components/custom/page-pending"
-import { Wordmark } from "~/src/presentation/components/custom/wordmark"
+import { Wordmark } from "~/src/presentation/components/custom/navigation/wordmark"
+import { PagePending } from "~/src/presentation/components/custom/page/page-pending"
 
-export const AUTH_ASSURANCES = ["coverage", "pricing", "ownership"] as const
+const AUTH_ASSURANCES = ["coverage", "pricing", "ownership"] as const
 
 export const AuthPending = (): JSX.Element => (
   <div className="dark grid min-h-svh grid-cols-[minmax(0,var(--form-width))] grid-rows-[auto_1fr] justify-center bg-background px-(--gutter) text-foreground [--form-width:--spacing(105)] [--gutter:--spacing(6)] md:[--gutter:--spacing(10)] lg:grid-cols-2 lg:px-0">

@@ -67,7 +67,6 @@
         "title": "This lesson comes with {offer}",
         "body": "{offer} unlocks every lesson in every course here, and your progress is saved as you watch.",
         "cta": "Get {offer}",
-        "price": "{offer} · {price} one-time",
         "signIn": "Already have {offer}? <link>Sign in</link>"
       },
       "confirm": {

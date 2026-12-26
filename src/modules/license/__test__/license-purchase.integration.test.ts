@@ -5,21 +5,6 @@ import { getRequest } from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { signedPolarWebhook } from "~/src/platform/testing/lib/polar"
-import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
-import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
-import {
-  activatePolarLicenseKey,
-  createPolarOrder,
-  grantPolarLicenseKey,
-  payPolarCheckout,
-  polarLicenseKeyOf,
-  refundPolarOrder,
-  revokePolarLicenseKey,
-} from "~/src/platform/testing/mocks/polar"
-import { polarCheckouts } from "~/src/platform/testing/mocks/polar-checkouts"
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
 import {
   browserHeaders,
@@ -49,8 +34,9 @@ import {
   LICENSE_STATUS,
   LICENSE_TIER,
   LICENSE_WEBHOOK_EVENTS,
+  PPP_COOKIE,
+  PPP_DECLINED,
 } from "~/src/modules/license/license.constants"
-import { PPP_COOKIE, PPP_DECLINED } from "~/src/modules/license/license.pricing"
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
 import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 import { deactivateLicenseMutation } from "~/src/modules/license/use-cases/deactivate-license"
@@ -60,6 +46,21 @@ import { ORDER_CHECKOUT_METADATA } from "~/src/modules/order/order.constants"
 import { user } from "~/src/modules/user/user.schema"
 
 import { CLI_INIT_COMMAND } from "~/src/data/cli"
+
+import { signedPolarWebhook } from "~/src/lib/testing/lib/polar"
+import { executeMutation, executeQuery } from "~/src/lib/testing/lib/query"
+import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
+import {
+  activatePolarLicenseKey,
+  createPolarOrder,
+  grantPolarLicenseKey,
+  payPolarCheckout,
+  polarLicenseKeyOf,
+  refundPolarOrder,
+  revokePolarLicenseKey,
+} from "~/src/lib/testing/mocks/polar"
+import { polarCheckouts } from "~/src/lib/testing/mocks/polar-checkouts"
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -271,7 +272,7 @@ describe("Polar webhooks", () => {
 
     await expect(deliver({ data: order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })).resolves.toBe(HTTP_STATUS.OK)
     await expect(currentLicense(buyer)).resolves.toMatchObject({
-      key: null,
+      isPending: true,
       polarOrderId: order.id,
       status: LICENSE_STATUS.ACTIVE,
       tier: LICENSE_TIER.COMPLETE,
@@ -404,8 +405,10 @@ describe("a buyer who has not confirmed their email", () => {
     const grant = grantPolarLicenseKey({ order })
     await deliver({ data: grant, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated })
 
-    await expect(currentLicense(buyer)).resolves.toMatchObject({
-      key: undefined,
+    const unconfirmed = await currentLicense(buyer)
+
+    expect(unconfirmed).not.toHaveProperty("key")
+    expect(unconfirmed).toMatchObject({
       polarLicenseKeyId: polarLicenseKeyOf(grant).id,
       status: LICENSE_STATUS.ACTIVE,
     })

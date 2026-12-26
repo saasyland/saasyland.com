@@ -1,12 +1,12 @@
 import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
-import { and, asc, count, desc, eq, sql } from "drizzle-orm"
+import { and, count, desc, eq, sql } from "drizzle-orm"
 import { alias } from "drizzle-orm/sqlite-core"
 import * as zod from "zod"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { anyContains, oneOf, withinDates } from "~/src/integrations/drizzle-orm/drizzle.search"
+import { anyContains, oneOf, sortedBy, withinDates } from "~/src/integrations/drizzle-orm/drizzle.search"
 
 import { AUDIT_LOG_QUERY_KEYS } from "~/src/modules/audit-log/audit-log.constants"
 import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
@@ -57,7 +57,7 @@ export const getAuditLog = createServerFn({ method: "GET" })
         .leftJoin(actor, eq(actor.id, auditLog.actorId))
         .leftJoin(target, eq(target.id, auditLog.targetId))
         .where(where)
-        .orderBy(...data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id])), desc(auditLog.createdAt), desc(auditLog.id))
+        .orderBy(...sortedBy({ columns: sortColumns, sorting: data.sorting }), desc(auditLog.createdAt), desc(auditLog.id))
         .limit(data.pageSize)
         .offset(data.pageIndex * data.pageSize),
       db
@@ -104,6 +104,6 @@ export const getAuditLog = createServerFn({ method: "GET" })
 
 export const getAuditLogPageQuery = (input: AuditLog["getAuditLog"] = {}) =>
   queryOptions<Awaited<ReturnType<typeof getAuditLog>>>({
-    queryFn: () => getAuditLog({ data: input }),
+    queryFn: ({ signal }) => getAuditLog({ data: input, signal }),
     queryKey: [...AUDIT_LOG_QUERY_KEYS.LIST, auditLogZodSchemas.getAuditLog.parse(input)],
   })

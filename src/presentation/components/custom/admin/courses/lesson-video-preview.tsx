@@ -8,7 +8,7 @@ import { videoPlaybackQuery } from "~/src/modules/video/use-cases/get-video-play
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { VideoPlayer } from "~/src/presentation/components/custom/video-player"
+import { VideoPlayer } from "~/src/presentation/components/custom/courses/video-player"
 
 const PLAYER_SIZES = "(min-width: 80rem) 26rem, calc(100vw - 4rem)"
 

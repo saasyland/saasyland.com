@@ -15,16 +15,16 @@ import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 
 import { BLOG_ARCHIVE, BLOG_SORT, BLOG_SORTS, BLOG_TAGS } from "~/src/data/blog"
 
-import { blogArchivePage, blogArchivePageCount, blogArchiveSequence } from "~/src/lib/blog-archive"
-import { buildBlogStructuredData } from "~/src/lib/blog-seo"
-import { blogFeedPath } from "~/src/lib/feed"
-import { searchChoice, searchParam, searchText } from "~/src/lib/search-params"
-import { buildPageHead } from "~/src/lib/seo"
+import { blogArchivePage, blogArchivePageCount, blogArchiveSequence } from "~/src/lib/blog/blog-archive"
+import { buildBlogStructuredData } from "~/src/lib/blog/blog-seo"
+import { searchChoice, searchParam, searchText } from "~/src/lib/http/search-params"
+import { blogFeedPath } from "~/src/lib/seo/feed"
+import { buildPageHead } from "~/src/lib/seo/seo"
 
 import { BlogIndexPending } from "~/src/presentation/components/custom/blog/blog-index-pending"
 import { BlogIndexPosts } from "~/src/presentation/components/custom/blog/blog-index-posts"
-import { ContentPage } from "~/src/presentation/components/custom/content-page"
-import { StructuredData } from "~/src/presentation/components/custom/structured-data"
+import { StructuredData } from "~/src/presentation/components/custom/document/structured-data"
+import { ContentPage } from "~/src/presentation/components/custom/page/content-page"
 
 import type blogMessages from "~/messages/en-US/pages.blog.json"
 import { ROUTES } from "~/src/routes"
@@ -80,6 +80,7 @@ export const Route = createFileRoute("/_site/_marketing/blog/")({
     sort: searchChoice({ choices: BLOG_SORTS, fallback: SEARCH_DEFAULTS.sort }),
     tag: searchParam(TOPIC),
   }),
+  search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },
   component: BlogIndexPage,
 
   loader: async ({ context }) => {
@@ -127,6 +128,5 @@ export const Route = createFileRoute("/_site/_marketing/blog/")({
   },
 
   pendingComponent: BlogIndexPending,
-  search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },
   staticData: { namespaces: [NAMESPACE] },
 })

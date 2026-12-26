@@ -3,8 +3,10 @@ import { type DragEvent, type JSX, useState } from "react"
 import type { Header } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { columnLabel, isDataColumn, pinningOf, reorderColumn } from "~/src/integrations/tanstack-table/table.columns"
-import { DATA_GRID_ALIGN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_ALIGN } from "~/src/integrations/tanstack-table/table.constants"
+import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
 
 import { DATA_GRID_PINNED_CELL } from "~/src/modules/_core/constants/data-grid"
@@ -12,8 +14,7 @@ import { DROP_EFFECT } from "~/src/modules/_core/constants/drag-and-drop"
 
 import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
 
-import { cn } from "~/src/lib/cn"
-import { acceptMove } from "~/src/lib/drag-and-drop"
+import { acceptMove } from "~/src/lib/browser/drag-and-drop"
 
 import { TableHead } from "~/src/presentation/components/shadcn/table"
 

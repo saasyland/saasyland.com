@@ -1,11 +1,11 @@
 import { getRequest } from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { createTestRequestUrl } from "~/src/platform/testing/lib/test-request"
-
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+
+import { createTestRequestUrl } from "~/src/lib/testing/lib/test-request"
 
 describe("request locale and messages", () => {
   it("resolves locale and its messages", async () => {

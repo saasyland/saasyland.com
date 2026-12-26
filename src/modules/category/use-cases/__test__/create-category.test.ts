@@ -1,8 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { signInAs, signOut } from "~/src/platform/testing/lib/session"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -10,6 +7,9 @@ import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { CATEGORY_ICON, CATEGORY_KIND, CATEGORY_VISIBILITY } from "~/src/modules/category/category.constants"
 import { category } from "~/src/modules/category/category.schema"
 import { createCategoryMutation } from "~/src/modules/category/use-cases/create-category"
+
+import { executeMutation } from "~/src/lib/testing/lib/query"
+import { signInAs, signOut } from "~/src/lib/testing/lib/session"
 
 const VARIABLES = { kind: CATEGORY_KIND.COLLECTION, name: "SaaS plans" }
 

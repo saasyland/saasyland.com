@@ -1,9 +1,9 @@
 import { getTableConfig } from "drizzle-orm/sqlite-core"
 import { describe, expect, it } from "vite-plus/test"
 
-import { foreignKeysOf } from "~/src/platform/testing/lib/database-schema"
-
 import { order } from "~/src/modules/order/order.schema"
+
+import { foreignKeysOf } from "~/src/lib/testing/lib/database-schema"
 
 const { columns, indexes } = getTableConfig(order)
 

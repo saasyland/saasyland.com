@@ -4,8 +4,8 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { BLOG_AUTHOR, BLOG_TAG, COMPARISON_GROUP } from "~/src/data/blog"
 
-import type { ComparedPost } from "~/src/lib/compared-posts"
-import type { LandingNotes } from "~/src/lib/landing-notes"
+import type { ComparedPost } from "~/src/lib/blog/compared-posts"
+import type { LandingNotes } from "~/src/lib/landing/landing-notes"
 
 export const postSummary = ({
   fields = {},

@@ -21,7 +21,7 @@ interface RestoreLicenseInput {
 type KeyedLicense = License["select"] & { readonly polarLicenseKeyId: string }
 
 const isRestorable = (current: License["select"] | undefined): current is KeyedLicense =>
-  typeof current?.polarLicenseKeyId === "string" && current.status !== LICENSE_STATUS.REFUNDED
+  Boolean(current?.polarLicenseKeyId) && current?.status !== LICENSE_STATUS.REFUNDED
 
 const forgetRevokedOrder = (polarOrderId: string) =>
   db.delete(revokedLicenseOrder).where(eq(revokedLicenseOrder.polarOrderId, polarOrderId))

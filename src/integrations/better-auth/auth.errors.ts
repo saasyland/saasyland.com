@@ -119,5 +119,7 @@ export const authErrorKey = (error: unknown): AuthErrorMessageKey => {
   return errorKeyOf(code ?? errorFieldsOf(body).code) ?? statusErrorKey([status, statusCode])
 }
 
+export const isAuthErrorKey = (key?: string): key is AuthErrorMessageKey => Object.values<string | undefined>(AUTH_ERRORS).includes(key)
+
 export const authErrorKeyFromSearch = (error: string | undefined): AuthErrorMessageKey | undefined =>
   searchErrorKeySchema.safeParse(error).data

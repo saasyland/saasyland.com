@@ -45,7 +45,7 @@ Dieselbe Datei exportiert die Optionen, die Aufrufer verwenden: `<name>Mutation`
 
 ## Middleware
 
-`authorized` und `withRateLimit` stammen aus `src/integrations/better-auth/auth.middleware.ts`, `withRequest` aus `src/lib/with-request.ts`, damit auch Code außerhalb des Auth-Features es ausführt, etwa die Sternzahl von GitHub. `RATE_LIMITS` stammt aus `src/modules/rate-limit/rate-limit.constants.ts`.
+`authorized` und `withRateLimit` stammen aus `src/integrations/better-auth/auth.middleware.ts`, `withRequest` aus `src/lib/http/with-request.ts`, damit auch Code außerhalb des Auth-Features es ausführt, etwa die Sternzahl von GitHub. `RATE_LIMITS` stammt aus `src/modules/rate-limit/rate-limit.constants.ts`.
 
 | Middleware                                          | Verwenden für                                                                    | Ergänzt in `context`        |
 | --------------------------------------------------- | -------------------------------------------------------------------------------- | --------------------------- |
@@ -128,7 +128,7 @@ Servercode wirft `AppError` mit einem Code aus `ERROR_CODES` in `src/modules/_co
 
 - Module, die nie in den Browser gelangen dürfen, beginnen mit `import "@tanstack/react-start/server-only"`: der D1-Client, der Better-Auth-Server, der Resend-Client und der Rate-Limiter. Server-Funktionen dürfen sie importieren, weil ihre Handler aus dem Client-Bundle entfernt werden.
 - `createServerOnlyFn`, `createClientOnlyFn` und `createIsomorphicFn` kennzeichnen Hilfsfunktionen, die nur auf einer Seite laufen oder auf jeder Seite unterschiedlich (`getRequestSession`, die Better-Auth-Client-Aufrufe im Anmeldeformular, `getCurrentLocale`).
-- Secrets stammen aus `env` in `cloudflare:workers` und werden nur von Servercode gelesen: von Server-only-Modulen, Handlern von Server-Funktionen und Hilfsfunktionen, die nur diese importieren. `src/platform/build/verify-build.ts` lässt den Build fehlschlagen, wenn ein Client-Asset `cloudflare:workers` importiert.
+- Secrets stammen aus `env` in `cloudflare:workers` und werden nur von Servercode gelesen: von Server-only-Modulen, Handlern von Server-Funktionen und Hilfsfunktionen, die nur diese importieren. `src/lib/build/verify-build.ts` lässt den Build fehlschlagen, wenn ein Client-Asset `cloudflare:workers` importiert.
 
 ## Wo Serverfunktionen liegen
 
@@ -136,7 +136,7 @@ Servercode wirft `AppError` mit einem Code aus `ERROR_CODES` in `src/modules/_co
 | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | Liest oder schreibt eine Tabelle                           | `src/modules/<table>/use-cases/<verb>-<noun>.ts`                                                   |
 | Wird nur von einer Route genutzt und besitzt keine Tabelle | Diese Routendatei                                                                                  |
-| Liest Inhalte, gemeinsam genutzt                           | `src/lib/<topic>.ts`, wie `getBlogPosts` in `src/lib/blog-posts.ts`                                |
+| Liest Inhalte, gemeinsam genutzt                           | `src/lib/<topic>/<name>.ts`, wie `getBlogPosts` in `src/lib/blog/blog-posts.ts`                    |
 | Ruft die API eines Anbieters auf                           | `src/integrations/<vendor>/`, wie `getStarCount` in `src/integrations/github/github.star-query.ts` |
 | Nur auf dem Server, nie vom Browser aufgerufen             | Eine einfache `async`-Funktion in einer als `server-only` markierten Datei                         |
 

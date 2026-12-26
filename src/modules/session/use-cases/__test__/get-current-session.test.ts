@@ -1,16 +1,15 @@
 import { getRequest } from "@tanstack/react-start/server"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeQuery } from "~/src/platform/testing/lib/query"
-import { signOut } from "~/src/platform/testing/lib/session"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { getCurrentSessionQuery, recheckSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-import { omit } from "~/src/lib/omit"
+import { omit } from "~/src/lib/collections/omit"
+import { executeQuery } from "~/src/lib/testing/lib/query"
+import { signOut } from "~/src/lib/testing/lib/session"
 
 afterEach(() => vi.restoreAllMocks())
 

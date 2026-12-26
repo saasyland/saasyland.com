@@ -4,7 +4,7 @@ import { useTranslations } from "use-intl/react"
 
 import { FOCUS_STRATEGY } from "~/src/integrations/react-aria/react-aria.constants"
 import { columnLabel } from "~/src/integrations/tanstack-table/table.columns"
-import { DATA_GRID_FILTER } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_FILTER } from "~/src/integrations/tanstack-table/table.constants"
 import { type DataGridFilterColumn, type DataGridOptionsFilter, valuesOf } from "~/src/integrations/tanstack-table/table.filters"
 import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
 

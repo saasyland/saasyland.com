@@ -1,8 +1,6 @@
 import { afterEach, expect, it, vi } from "vite-plus/test"
 
-import { readWorker } from "~/src/platform/cloudflare-config"
-import { setPolarProductPrice } from "~/src/platform/testing/mocks/polar"
-
+import { readWorker } from "~/src/integrations/cloudflare-workers/workers.config"
 import { readPriceSnapshot } from "~/src/integrations/polar/polar.price-snapshot"
 import { refreshPriceSnapshot } from "~/src/integrations/polar/polar.prices"
 
@@ -10,6 +8,8 @@ import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { REFRESH_SCHEDULE } from "~/src/modules/_core/constants/schedule"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
+
+import { setPolarProductPrice } from "~/src/lib/testing/mocks/polar"
 
 import worker from "~/src/server"
 
@@ -60,12 +60,20 @@ it("refreshes the Polar price snapshot on the schedule that cloudflare.config.ts
   await expect(storedAmount()).resolves.toBe(RAISED_CORE_AMOUNT)
 })
 
-it("logs a scheduled task that fails, with its schedule, instead of failing the whole invocation", async () => {
+it("runs every task of a schedule when one fails, logs that one with its schedule, and reports the run as failed", async () => {
   const failure = new Error("GitHub is unavailable")
   starCountRefresh.mockRejectedValueOnce(failure)
+  setPolarProductPrice({ amount: RAISED_CORE_AMOUNT, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] })
   const logged = vi.spyOn(console, "error").mockReturnValue()
 
-  await expect(worker.scheduled(scheduledEvent(REFRESH_SCHEDULE))).resolves.toBeUndefined()
+  await expect(worker.scheduled(scheduledEvent(REFRESH_SCHEDULE))).rejects.toStrictEqual(
+    new AggregateError([failure], "1 of 2 scheduled tasks failed"),
+  )
 
+  const snapshot = await readPriceSnapshot()
+
+  expect(snapshot?.products).toContainEqual(
+    expect.objectContaining({ amount: RAISED_CORE_AMOUNT, id: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] }),
+  )
   expect(logged).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ cron: REFRESH_SCHEDULE }), failure)
 })

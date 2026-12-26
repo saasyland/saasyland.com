@@ -17,17 +17,17 @@ export const ChangelogLinks = ({ commit = "", pullRequest = "", release = "" }: 
 
   return (
     <>
-      {pullRequest.length > 0 && (
+      {pullRequest !== "" && (
         <a aria-label={t("pullRequest", { number: pullRequest })} href={`${APP_GITHUB_URL}/pull/${pullRequest}`}>
           {`#${pullRequest}`}
         </a>
       )}
-      {commit.length > 0 && (
+      {commit !== "" && (
         <a aria-label={t("commit", { commit: commit.slice(0, SHORT_COMMIT_LENGTH) })} href={`${APP_GITHUB_URL}/commit/${commit}`}>
           {commit.slice(0, SHORT_COMMIT_LENGTH)}
         </a>
       )}
-      {release.length > 0 && (
+      {release !== "" && (
         <>
           {" "}
           <a aria-label={t("release", { tag: release })} href={`${APP_GITHUB_URL}/releases/tag/${release}`}>

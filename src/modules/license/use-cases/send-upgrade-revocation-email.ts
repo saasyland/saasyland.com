@@ -10,25 +10,21 @@ import { sendEmail } from "~/src/integrations/resend/resend.utils"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 
 import { fromMinorUnits } from "~/src/modules/_core/utils/currency"
+import { currencyCodeField } from "~/src/modules/_core/utils/zod-fields"
 import {
   LICENSE_ACTIVATION_LIMITS,
-  LICENSE_EMAIL_PURPOSE,
   LICENSE_STATUS,
   LICENSE_UPGRADE_NOTICE,
   type RevokedLicenseStatus,
+  UPGRADE_NOTICE_PURPOSES,
 } from "~/src/modules/license/license.constants"
-import { type LicenseUpgrade, localizedTierName, orderCurrencySchema } from "~/src/modules/license/license.utils"
+import { type LicenseUpgrade, localizedTierName } from "~/src/modules/license/license.utils"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import { revocationLinks } from "~/src/modules/license/use-cases/send-license-revocation-email"
 import { orderLocale } from "~/src/modules/order/order.utils"
 
 import type licenseRevocationMessages from "~/messages/en-US/emails.license-revocation-email.json"
 import { LICENSE_REVOCATION_EMAIL_NAMESPACE, LicenseRevocationEmail } from "~/src/presentation/emails/license-revocation-email"
-
-const UPGRADE_NOTICE_PURPOSES = {
-  [LICENSE_STATUS.REFUNDED]: LICENSE_EMAIL_PURPOSE.UPGRADE_REFUND_NOTICE,
-  [LICENSE_STATUS.REVOKED]: LICENSE_EMAIL_PURPOSE.UPGRADE_REVOCATION_NOTICE,
-} as const satisfies Record<RevokedLicenseStatus, string>
 
 type EndedUpgradeOrder = Pick<
   models.Order,
@@ -57,7 +53,7 @@ export const sendUpgradeRevocationEmail = async ({
 
   const notice = LICENSE_UPGRADE_NOTICE[status]
   const locale = orderLocale(order.metadata)
-  const currency = orderCurrencySchema.parse(order.currency)
+  const currency = currencyCodeField.parse(order.currency)
   const [messages, tierName, keptTierName] = await Promise.all([
     loadNamespace<typeof licenseRevocationMessages>({ locale, namespace: LICENSE_REVOCATION_EMAIL_NAMESPACE }),
     localizedTierName({ locale, tier }),

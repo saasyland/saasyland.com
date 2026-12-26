@@ -21,8 +21,9 @@ import {
 } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import { cn } from "~/src/lib/cn"
-import { textValueOf } from "~/src/lib/text-value"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
+import { textValueOf } from "~/src/lib/react/text-value"
 
 import { Dialog, DialogDescription, DialogHeader, DialogTitle } from "~/src/presentation/components/shadcn/dialog"
 import { InputGroup, InputGroupAddon } from "~/src/presentation/components/shadcn/input-group"

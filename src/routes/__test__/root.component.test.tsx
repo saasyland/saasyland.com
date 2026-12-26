@@ -4,14 +4,14 @@ import { getRequest } from "@tanstack/react-start/server"
 import { act, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
-import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
-
 import { TranslationsProvider } from "~/src/providers/translations-provider"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { ROBOTS } from "~/src/modules/_core/constants/seo"
 
 import { Route as RootRoute } from "~/src/routes/__root"
+
+import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
 
 import sonnerMessages from "~/messages/pl-PL/components.shadcn.sonner.json"
 import { ROUTES } from "~/src/routes"

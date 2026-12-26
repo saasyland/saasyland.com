@@ -1,7 +1,7 @@
 import { globSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
-const COMPONENT_FILES = globSync("src/**/*.tsx", { exclude: ["src/**/__test__/**", "src/platform/testing/**"] })
+const COMPONENT_FILES = globSync("src/**/*.tsx", { exclude: ["src/**/__test__/**", "src/lib/testing/**"] })
 const FORM_ELEMENT = /<form(?=[\s>])(?:=>|[^>])*>/gu
 const POST_METHOD = 'method="post"'
 

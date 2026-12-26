@@ -1,6 +1,6 @@
 import type { ComponentProps, JSX } from "react"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 const Table = ({ className, ...props }: ComponentProps<"table">): JSX.Element => (
   <table data-slot="table" className={cn("w-full caption-bottom text-spec", className)} {...props} />

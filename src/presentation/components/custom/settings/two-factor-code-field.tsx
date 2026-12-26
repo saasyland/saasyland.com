@@ -10,7 +10,7 @@ import { createOtpSlotIndices } from "~/src/modules/two-factor/two-factor.utils"
 import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "~/src/presentation/components/shadcn/input-otp"
 
-import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
+import { ValidationFieldError } from "~/src/presentation/components/custom/feedback/validation-field-error"
 
 interface TwoFactorCodeFieldProps extends Pick<ComponentProps<typeof InputOTP>, "autoFocus"> {
   readonly field: StringField & { readonly state: { readonly value: string } }

@@ -1,7 +1,16 @@
-import { execFileSync } from "node:child_process"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { packageManagerExecutable } from "~/src/platform/executables"
+import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.boot"
+import { POLAR_ORDER_STATUS, POLAR_RECURRING_INTERVAL, POLAR_SUBSCRIPTION_STATUS } from "~/src/integrations/polar/polar.constants"
+import { readPriceSnapshot } from "~/src/integrations/polar/polar.price-snapshot"
+import { POLAR_EVENT_HANDLERS, type PolarEventHandler, handlePolarEvent } from "~/src/integrations/polar/polar.webhooks"
+
+import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
+import { ORDER_WEBHOOK_EVENTS } from "~/src/modules/order/order.constants"
+import type { recordOrder } from "~/src/modules/order/use-cases/record-order"
+import { SUBSCRIPTION_WEBHOOK_EVENTS } from "~/src/modules/subscription/subscription.constants"
+import type { recordSubscription } from "~/src/modules/subscription/use-cases/record-subscription"
+
 import {
   POLAR_API_VERSION,
   type PolarProduct,
@@ -10,21 +19,8 @@ import {
   polarOrder,
   polarProduct,
   polarSubscription,
-} from "~/src/platform/testing/lib/polar"
-import { seedPolarCatalogue, setPolarProductPrice } from "~/src/platform/testing/mocks/polar"
-
-import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.boot"
-import { POLAR_ORDER_STATUS, POLAR_RECURRING_INTERVAL, POLAR_SUBSCRIPTION_STATUS } from "~/src/integrations/polar/polar.constants"
-import { readPriceSnapshot } from "~/src/integrations/polar/polar.price-snapshot"
-import { POLAR_EVENTS, POLAR_EVENT_HANDLERS, type PolarEventHandler, handlePolarEvent } from "~/src/integrations/polar/polar.webhooks"
-
-import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
-import { ORDER_WEBHOOK_EVENTS } from "~/src/modules/order/order.constants"
-import type { recordOrder } from "~/src/modules/order/use-cases/record-order"
-import { SUBSCRIPTION_WEBHOOK_EVENTS } from "~/src/modules/subscription/subscription.constants"
-import type { recordSubscription } from "~/src/modules/subscription/use-cases/record-subscription"
-
-import { codeUnitOrder } from "~/src/lib/sort-order"
+} from "~/src/lib/testing/lib/polar"
+import { seedPolarCatalogue, setPolarProductPrice } from "~/src/lib/testing/mocks/polar"
 
 const recorders = vi.hoisted(() => ({
   recordOrder: vi.fn<typeof recordOrder>(),
@@ -66,12 +62,6 @@ beforeEach(() => {
 })
 
 describe("Polar event dispatch", () => {
-  it("subscribes to every event a handler lists, each once and in order", () => {
-    expect(POLAR_EVENTS).toStrictEqual(POLAR_EVENTS.toSorted(codeUnitOrder))
-    expect(new Set(POLAR_EVENTS).size).toBe(POLAR_EVENTS.length)
-    expect(new Set(POLAR_EVENTS)).toStrictEqual(new Set(POLAR_EVENT_HANDLERS.flatMap(({ events }) => events)))
-  })
-
   it("hands an event only to the handlers that list it", async () => {
     await handlePolarEvent({ ...SENT, data: SUBSCRIPTION, type: POLAR_WEBHOOK_EVENT.SUBSCRIPTION_UPDATED })
 
@@ -91,14 +81,6 @@ describe("Polar event dispatch", () => {
     await expect(handlePolarEvent({ ...SENT, data: ORDER, type: POLAR_WEBHOOK_EVENT.ORDER_UPDATED })).rejects.toStrictEqual(
       new AggregateError([mirror], `1 of 1 handlers failed on ${POLAR_WEBHOOK_EVENT.ORDER_UPDATED}`),
     )
-  })
-
-  it("loads in Bun outside the Worker, where polar:verify reads the events", () => {
-    const script = `const { POLAR_EVENTS } = await import("~/src/integrations/polar/polar.webhooks"); process.stdout.write(JSON.stringify(POLAR_EVENTS))`
-
-    const printed = execFileSync(packageManagerExecutable(), ["--eval", script], { encoding: "utf8" })
-
-    expect(JSON.parse(printed)).toStrictEqual(POLAR_EVENTS)
   })
 })
 

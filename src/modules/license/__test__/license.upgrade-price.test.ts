@@ -3,10 +3,6 @@ import { getRequest } from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
-import { createPolarOrder, revokePolarScope } from "~/src/platform/testing/mocks/polar"
-import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
-
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR_MINIMUM_PRICE_AMOUNT, POLAR_ORDER_STATUS, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
 
@@ -23,6 +19,10 @@ import { orderRow } from "~/src/modules/order/__test__/fixtures/order"
 import { order } from "~/src/modules/order/order.schema"
 import type { Order } from "~/src/modules/order/order.types"
 import { user } from "~/src/modules/user/user.schema"
+
+import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
+import { createPolarOrder, revokePolarScope } from "~/src/lib/testing/mocks/polar"
+import { takeProviderRefusals } from "~/src/lib/testing/mocks/providers"
 
 const INCLUDED_VAT_RATE = 0.23
 const REGIONAL_COUNTRY = "IN"

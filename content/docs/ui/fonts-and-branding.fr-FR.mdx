@@ -28,7 +28,7 @@ export const LOCALE_FONTS: Record<SupportedLocale, readonly string[]> = {
 }
 ```
 
-`fontPreloads`, dans `src/lib/font-preloads.ts`, en fait des préchargements. La route racine les ajoute sous forme de balises `link` après la feuille de style `globals.css`, et le Worker (`src/server.ts`) envoie les mêmes polices dans un en-tête de préchargement `Link` sur chaque réponse HTML, que Cloudflare rejoue sous forme d’Early Hints. Les noms des fichiers de police sont des empreintes de leur contenu : si vous remplacez une police, mettez à jour `fonts.css` et `constants/fonts.ts`.
+`fontPreloads`, dans `src/lib/seo/font-preloads.ts`, en fait des préchargements. La route racine les ajoute sous forme de balises `link` après la feuille de style `globals.css`, et le Worker (`src/server.ts`) envoie les mêmes polices dans un en-tête de préchargement `Link` sur chaque réponse HTML, que Cloudflare rejoue sous forme d’Early Hints. Les noms des fichiers de police sont des empreintes de leur contenu : si vous remplacez une police, mettez à jour `fonts.css` et `constants/fonts.ts`.
 
 ## Constantes de marque
 
@@ -61,7 +61,7 @@ Elles alimentent le nom de l’application dans Better Auth et l’émetteur 2FA
 
 ## Logo et médias
 
-- `Wordmark` (`src/presentation/components/custom/wordmark.tsx`) affiche le logo, `APP_LOGO_PATH`, en SVG intégré à côté de `APP_NAME`. Les cartes de partage dessinent le même tracé avec les mêmes polices ; voir [Référencement et aperçus sociaux](/docs/features/seo). `HomeLink` (`home-link.tsx`) en fait le lien vers l’accueil dans les en-têtes de la page d’accueil, du blog et des cours ; voir [Page d’accueil](/docs/features/landing-page).
+- `Wordmark` (`src/presentation/components/custom/navigation/wordmark.tsx`) affiche le logo, `APP_LOGO_PATH`, en SVG intégré à côté de `APP_NAME`. Les cartes de partage dessinent le même tracé avec les mêmes polices ; voir [Référencement et aperçus sociaux](/docs/features/seo). `HomeLink` (`home-link.tsx`) en fait le lien vers l’accueil dans les en-têtes de la page d’accueil, du blog et des cours ; voir [Page d’accueil](/docs/features/landing-page).
 - Le build dessine le favicon, l’icône iOS et les icônes du manifeste d’application web à partir de `APP_LOGO_PATH` (voir [Icônes et manifeste d’application web](/docs/features/seo#icons-and-the-web-app-manifest)) ; les images du blog se trouvent dans `public/images/blog`.
 - Les vidéos de la page d’accueil se trouvent dans `src/presentation/assets/motion/<locale>` sous forme de fichiers WebM avec des affiches WebP. Une affiche doit conserver les dimensions de sa vidéo. La visite des pages de cours, lue à la demande avec des commandes, a aussi une version MP4 de secours et des affiches AVIF.
 

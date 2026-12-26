@@ -2,9 +2,9 @@ import type { ComponentProps } from "react"
 
 import { TextArea as TextareaPrimitive, composeRenderProps } from "react-aria-components"
 
-import { useValueTypedBeforeHydration } from "~/src/hooks/use-value-typed-before-hydration"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { cn } from "~/src/lib/cn"
+import { useValueTypedBeforeHydration } from "~/src/hooks/use-value-typed-before-hydration"
 
 const Textarea = ({ className, ref, ...props }: Readonly<ComponentProps<typeof TextareaPrimitive>>) => {
   const textareaRef = useValueTypedBeforeHydration(ref)

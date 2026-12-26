@@ -27,7 +27,7 @@ export const seedDemoPeople: DemoSeed = async (now) => {
     }),
   )
 
-  return `Demo people created over the last ${String(DEMO_ADMIN.daysAgo)} days: ${String(Object.keys(DEMO_PEOPLE).length)}`
+  return `Demo people created over the last ${DEMO_ADMIN.daysAgo} days: ${Object.keys(DEMO_PEOPLE).length}`
 }
 
 export const seedDemoAccounts: DemoSeed = async () => {

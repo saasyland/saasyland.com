@@ -8,15 +8,14 @@ import { RootProvider } from "fumadocs-ui/provider/tanstack"
 import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
-import { stubIdleObservers } from "~/src/platform/testing/lib/idle-observers"
-import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
-import { createTestRouter } from "~/src/platform/testing/lib/render"
-
+import { preloadChangelogContent } from "~/src/integrations/fumadocs/fumadocs.changelog-content"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { DOCS_CONTENT_ID } from "~/src/modules/_core/constants/element-ids"
 
-import { preloadChangelogContent } from "~/src/lib/changelog-content"
+import { stubIdleObservers } from "~/src/lib/testing/lib/idle-observers"
+import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
+import { createTestRouter } from "~/src/lib/testing/lib/render"
 
 import { ChangelogPageContent } from "~/src/presentation/components/custom/changelog/changelog-page-content"
 

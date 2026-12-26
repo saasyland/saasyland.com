@@ -1,7 +1,7 @@
 import { useLocation } from "@tanstack/react-router"
 import * as zod from "zod"
 
-import { searchText } from "~/src/lib/search-params"
+import { searchText } from "~/src/lib/http/search-params"
 
 const prefilledEmailSchema = zod.object({ email: searchText() })
 

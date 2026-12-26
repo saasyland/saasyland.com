@@ -1,8 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeQuery } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -18,6 +15,9 @@ import {
 import { order } from "~/src/modules/order/order.schema"
 import { searchOrdersQuery } from "~/src/modules/order/use-cases/search-orders"
 import { user } from "~/src/modules/user/user.schema"
+
+import { executeQuery } from "~/src/lib/testing/lib/query"
+import { signInAs } from "~/src/lib/testing/lib/session"
 
 import { ROUTES } from "~/src/routes"
 

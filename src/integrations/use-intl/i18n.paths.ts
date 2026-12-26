@@ -1,15 +1,14 @@
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import {
+  CALLBACK_URL_PARAM,
+  HREF_PATHNAME_REGEX,
+  LOCALE_SEGMENT_REGEX,
+  PAGE_PATH_REGEX,
+  TRAILING_SLASHES_REGEX,
+  X_DEFAULT_HREFLANG,
+} from "~/src/integrations/use-intl/i18n.constants"
 
 import { ROUTES } from "~/src/routes"
-
-const IGNORED_PATHS_REGEX = /^\/(?:api|_serverFn|media)(?:\/|$)/u
-const LOCALE_SEGMENT_REGEX = /^\/(?<locale>[a-zA-Z-]+)(?:\/|$)/u
-const HREF_PATHNAME_REGEX = /^[^?#]*/u
-const TRAILING_SLASHES_REGEX = /(?<=^\/|[^/])\/+$/u
-
-const CALLBACK_URL_PARAM = "callbackURL"
-
-export const X_DEFAULT_HREFLANG = "x-default"
 
 const SUPPORTED_LOCALE_SET = new Set<string>(I18N.SUPPORTED_LOCALES)
 
@@ -17,7 +16,7 @@ const PREFIXED_LOCALES = I18N.SUPPORTED_LOCALES.filter((locale) => locale !== I1
 
 export const isSupportedLocale = (locale: string): locale is SupportedLocale => SUPPORTED_LOCALE_SET.has(locale)
 
-export const shouldIgnorePath = (pathname: string): boolean => IGNORED_PATHS_REGEX.test(pathname)
+export const isPagePath = (pathname: string): boolean => PAGE_PATH_REGEX.test(pathname)
 
 const localeSegment = (pathname: string): string => LOCALE_SEGMENT_REGEX.exec(pathname)?.groups?.["locale"] ?? ""
 
@@ -47,21 +46,18 @@ export const deLocalizePathname = (pathname: string): string => {
 }
 
 export const localizePathname = ({ locale, pathname }: { locale: SupportedLocale; pathname: string }): string => {
-  if (!pathname.startsWith("/") || pathname.startsWith("//") || shouldIgnorePath(pathname)) {
-    return pathname
-  }
-
   const basePath = deLocalizePathname(pathname)
+  const isPage = isPagePath(pathname) && !pathname.startsWith("//")
 
-  if (locale === I18N.DEFAULT_LOCALE) {
+  if (isPage && locale === I18N.DEFAULT_LOCALE) {
     return basePath
   }
 
-  if (basePath === "/") {
-    return `/${locale}`
+  if (isPage) {
+    return basePath === "/" ? `/${locale}` : `/${locale}${basePath}`
   }
 
-  return `/${locale}${basePath}`
+  return pathname
 }
 
 export const localizeHref = ({ href, locale }: { href: string; locale: SupportedLocale }): string =>
@@ -73,9 +69,7 @@ export const canonicalizePathname = (requested: string): string => {
   const locale = I18N.SUPPORTED_LOCALES.find((supported) => segment === supported || segment === new Intl.Locale(supported).language) ?? ""
 
   if (isSupportedLocale(locale)) {
-    const rest = withoutLocaleSegment(pathname)
-
-    return shouldIgnorePath(rest) ? rest : localizePathname({ locale, pathname: rest })
+    return localizePathname({ locale, pathname: withoutLocaleSegment(pathname) })
   }
 
   return pathname

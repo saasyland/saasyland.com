@@ -112,7 +112,7 @@ Quando o pull request é aberto, o autor substitui "Not started" na issue pelos 
 
 ## As verificações [#checks]
 
-- **Um pull request** precisa passar na verificação `Pull request template`, de `.github/workflows/pull-request-template.yml`. Ela falha e cita cada seção que está faltando ou vazia, na descrição ou na issue que o pull request fecha. Ela roda de novo quando a descrição é salva, então uma correção não precisa de um commit novo. Depois de corrigir a issue, rode de novo à mão a verificação que falhou. O GitHub pega o workflow e o `src/platform/ci/verify-pull-request-template.ts` da `main`, então um pull request não consegue mudar o próprio juiz.
+- **Um pull request** precisa passar na verificação `Pull request template`, de `.github/workflows/pull-request-template.yml`. Ela falha e cita cada seção que está faltando ou vazia, na descrição ou na issue que o pull request fecha. Ela roda de novo quando a descrição é salva, então uma correção não precisa de um commit novo. Depois de corrigir a issue, rode de novo à mão a verificação que falhou. O GitHub pega o workflow e o `src/lib/ci/verify-pull-request-template.ts` da `main`, então um pull request não consegue mudar o próprio juiz.
 - **Uma issue** não pode ser recusada pelo GitHub, por isso o `.github/workflows/issue-template.yml` lê cada issue nova ou editada. Ele adiciona o rótulo `incomplete` e um comentário que diz o que está faltando, inclusive um pai ausente, e remove os dois quando a issue está completa. Ele ignora uma issue com o rótulo `needs-triage` e o [relatório de atualizações](/docs/testing/ci) que a própria CI escreve.
 
 O GitHub não inicia nenhum workflow quando só o pai de uma issue muda. Nesse caso, inicie a verificação à mão ou salve a descrição:

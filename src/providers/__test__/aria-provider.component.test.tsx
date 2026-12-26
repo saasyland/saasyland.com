@@ -8,11 +8,11 @@ import userEvent from "@testing-library/user-event"
 import { Link } from "react-aria-components"
 import { expect, it, vi } from "vite-plus/test"
 
-import { createTestRouter } from "~/src/platform/testing/lib/render"
-
 import { AriaProvider } from "~/src/providers/aria-provider"
 
 import { SETTINGS_TAB } from "~/src/data/auth"
+
+import { createTestRouter } from "~/src/lib/testing/lib/render"
 
 import { Calendar } from "~/src/presentation/components/shadcn/calendar"
 

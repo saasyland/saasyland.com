@@ -2,16 +2,16 @@ import { getRequest } from "@tanstack/react-start/server"
 import { ADMIN_ERROR_CODES } from "better-auth/client/plugins"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
-import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import { promoteToAdmin, signIn, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { ACCOUNT_EMAIL_PURPOSE } from "~/src/modules/account/account.constants"
+
+import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
+import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import { ROUTES } from "~/src/routes"
 

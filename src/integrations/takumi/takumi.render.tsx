@@ -5,22 +5,19 @@ import { fromJsx } from "@takumi-rs/helpers/jsx"
 import sharp from "sharp"
 
 import { compileStylesheet } from "~/src/integrations/tailwindcss/tailwindcss.compile"
+import { TAILWIND_STYLESHEET } from "~/src/integrations/tailwindcss/tailwindcss.constants"
+import { RGBA_PIXELS } from "~/src/integrations/takumi/takumi.constants"
 import { SOCIAL_CARD_FONT_VARIABLES, loadFontFaces } from "~/src/integrations/takumi/takumi.fonts"
+import { icoFile } from "~/src/integrations/takumi/takumi.site-icons"
 import { cardStylesheet, classNamesOf } from "~/src/integrations/takumi/takumi.utils"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { SITE_ICONS, SOCIAL_IMAGE } from "~/src/modules/_core/constants/seo"
 
-import { icoFile } from "~/src/lib/site-icons"
-
 import { LogoCard } from "~/src/presentation/components/custom/social-cards/logo-card"
 import { MarkCard } from "~/src/presentation/components/custom/social-cards/mark-card"
 import { PageCard } from "~/src/presentation/components/custom/social-cards/page-card"
 import { SiteCard } from "~/src/presentation/components/custom/social-cards/site-card"
-
-const STYLESHEET = "src/presentation/styles/globals.css"
-
-const RGBA_PIXELS = { CHANNELS: 4, FORMAT: "raw" } as const
 
 interface PageCardInput {
   readonly lang: SupportedLocale
@@ -30,7 +27,7 @@ interface PageCardInput {
 
 export const createSocialCardRenderer = async () => {
   const renderer = new Renderer()
-  const [stylesheet, fonts] = await Promise.all([compileStylesheet(STYLESHEET), loadFontFaces()])
+  const [stylesheet, fonts] = await Promise.all([compileStylesheet(TAILWIND_STYLESHEET), loadFontFaces()])
 
   const render = async ({
     card,

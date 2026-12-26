@@ -6,6 +6,7 @@ import { PlusCircle } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
+import { dataGridPageSize } from "~/src/integrations/tanstack-table/table.preferences"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -16,10 +17,9 @@ import { moveCourseMutation } from "~/src/modules/course/use-cases/move-course"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { dataGridPageSize } from "~/src/lib/data-grid-preferences"
-import { pageHead } from "~/src/lib/seo"
+import { pageHead } from "~/src/lib/seo/seo"
 
-import { LinkButton } from "~/src/presentation/components/shadcn/button"
+import { LinkButton } from "~/src/presentation/components/shadcn/button/link-button"
 
 import { AdminCoursesPending } from "~/src/presentation/components/custom/admin/courses/admin-courses-pending"
 import { CourseActions } from "~/src/presentation/components/custom/admin/courses/course-actions"
@@ -28,8 +28,9 @@ import { DeleteCoursesButton } from "~/src/presentation/components/custom/admin/
 import { ExportCoursesButton } from "~/src/presentation/components/custom/admin/courses/export-courses-button"
 import { ImportCoursesDialog } from "~/src/presentation/components/custom/admin/courses/import-courses-dialog"
 import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
-import { PageHeader } from "~/src/presentation/components/custom/page-header"
-import { ADMIN_PAGE_CLASS } from "~/src/presentation/components/custom/workspace-styles"
+import { PageHeader } from "~/src/presentation/components/custom/page/page-header"
+
+import { ADMIN_PAGE_CLASS } from "~/src/presentation/styles/classes/page"
 
 import { ROUTES } from "~/src/routes"
 

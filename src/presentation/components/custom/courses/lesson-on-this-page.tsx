@@ -14,7 +14,7 @@ export const LessonOnThisPage = (): JSX.Element | undefined => {
   const { lesson } = useLessonPage()
 
   const entries = [
-    { id: LESSON_SECTION_IDS.DESCRIPTION, isShown: lesson.description.length > 0, label: t("about") },
+    { id: LESSON_SECTION_IDS.DESCRIPTION, isShown: lesson.description !== "", label: t("about") },
     { id: LESSON_SECTION_IDS.KEY_MOMENTS, isShown: lesson.keyMoments.length > 0, label: t("keyMoments") },
     { id: LESSON_SECTION_IDS.MATERIALS, isShown: lesson.attachments.length > 0, label: t("materials.title") },
   ].filter(({ isShown }) => isShown)

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { changedPages, indexNowKeyLocation, readSitemapPages, submitToIndexNow } from "~/src/integrations/indexnow/indexnow"
+import { changedPages, readSitemapPages, submitToIndexNow } from "~/src/integrations/indexnow/indexnow"
 import { INDEXNOW_ENDPOINT, INDEXNOW_KEY, INDEXNOW_KEY_FILE, INDEXNOW_MAX_URLS } from "~/src/integrations/indexnow/indexnow.constants"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
@@ -11,6 +11,7 @@ const ORIGIN = "https://example.com"
 
 const submissionSchema = zod.object({ host: zod.string(), key: zod.string(), keyLocation: zod.string(), urlList: zod.array(zod.string()) })
 const HOST = "example.com"
+const KEY_LOCATION = `${ORIGIN}/${INDEXNOW_KEY_FILE}`
 
 const SITEMAP_INDEX = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -57,7 +58,7 @@ describe("readSitemapPages", () => {
 
     vi.stubGlobal("fetch", fetcher)
 
-    await expect(readSitemapPages(ORIGIN)).rejects.toThrow(`${ORIGIN}/sitemap-pages.xml answered ${String(HTTP_STATUS.NOT_FOUND)}`)
+    await expect(readSitemapPages(ORIGIN)).rejects.toThrow(`${ORIGIN}/sitemap-pages.xml answered ${HTTP_STATUS.NOT_FOUND}`)
   })
 })
 
@@ -80,7 +81,7 @@ const keyServed = ({ key, status = HTTP_STATUS.OK }: { readonly key: string; rea
       return Promise.resolve(new Response("", { status }))
     }
 
-    expect(url).toBe(indexNowKeyLocation(HOST))
+    expect(url).toBe(KEY_LOCATION)
 
     return Promise.resolve(new Response(`${key}\n`))
   })
@@ -88,20 +89,18 @@ const keyServed = ({ key, status = HTTP_STATUS.OK }: { readonly key: string; rea
 describe("submitToIndexNow", () => {
   it("posts the pages in batches the protocol accepts, with the key and its location", async () => {
     const fetcher = keyServed({ key: INDEXNOW_KEY, status: HTTP_STATUS.ACCEPTED })
-    const urls = Array.from({ length: INDEXNOW_MAX_URLS + 1 }, (_, page) => `${ORIGIN}/${String(page)}`)
+    const urls = Array.from({ length: INDEXNOW_MAX_URLS + 1 }, (_, page) => `${ORIGIN}/${page}`)
 
     vi.stubGlobal("fetch", fetcher)
 
-    await expect(submitToIndexNow({ host: HOST, urls })).resolves.toBe(
-      `Submitted ${String(urls.length)} changed pages of ${HOST} to IndexNow.`,
-    )
+    await submitToIndexNow({ host: HOST, urls })
 
     const posts = fetcher.mock.calls.filter(([, init]) => Boolean(init))
 
     expect(posts.map(([url]) => url)).toStrictEqual([INDEXNOW_ENDPOINT, INDEXNOW_ENDPOINT])
     expect(posts.map(([, init]) => submissionSchema.parse(JSON.parse(zod.string().parse(init?.body))))).toStrictEqual([
-      { host: HOST, key: INDEXNOW_KEY, keyLocation: indexNowKeyLocation(HOST), urlList: urls.slice(0, INDEXNOW_MAX_URLS) },
-      { host: HOST, key: INDEXNOW_KEY, keyLocation: indexNowKeyLocation(HOST), urlList: urls.slice(INDEXNOW_MAX_URLS) },
+      { host: HOST, key: INDEXNOW_KEY, keyLocation: KEY_LOCATION, urlList: urls.slice(0, INDEXNOW_MAX_URLS) },
+      { host: HOST, key: INDEXNOW_KEY, keyLocation: KEY_LOCATION, urlList: urls.slice(INDEXNOW_MAX_URLS) },
     ])
   })
 
@@ -120,7 +119,7 @@ describe("submitToIndexNow", () => {
     vi.stubGlobal("fetch", fetcher)
 
     await expect(submitToIndexNow({ host: HOST, urls: [`${ORIGIN}/`] })).rejects.toThrow(
-      `IndexNow refused 1 URLs: ${String(HTTP_STATUS.TOO_MANY_REQUESTS)}`,
+      `IndexNow refused 1 URLs: ${HTTP_STATUS.TOO_MANY_REQUESTS}`,
     )
   })
 

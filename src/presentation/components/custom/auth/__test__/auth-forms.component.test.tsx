@@ -9,10 +9,6 @@ import type { ExternalToast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { fill } from "~/src/platform/testing/lib/fill"
-import { present } from "~/src/platform/testing/lib/present"
-import { createTestRouter, renderWithRouter as render } from "~/src/platform/testing/lib/render"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import type { authClient, signIn } from "~/src/integrations/better-auth/auth.client"
 import { AUTH_PROVIDER, LAST_LOGIN_METHOD_COOKIE, LOGIN_METHOD, PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constants"
@@ -28,6 +24,10 @@ import { VERIFICATION_MUTATION_KEYS } from "~/src/modules/verification/verificat
 import { Route as ResetPasswordRoute } from "~/src/routes/auth.reset-password"
 
 import { OAUTH_PROVIDERS } from "~/src/data/auth"
+
+import { fill } from "~/src/lib/testing/lib/fill"
+import { present } from "~/src/lib/testing/lib/present"
+import { createTestRouter, renderWithRouter as render } from "~/src/lib/testing/lib/render"
 
 import { OAuthButtons } from "~/src/presentation/components/custom/auth/oauth-buttons"
 import { SignInForm } from "~/src/presentation/components/custom/auth/sign-in-form"

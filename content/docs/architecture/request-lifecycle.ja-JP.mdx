@@ -5,19 +5,19 @@ description: "ページのリクエストとサーバー関数の呼び出しが
 
 ## ページのリクエスト
 
-1. **振り分け。** Cloudflare は Worker が動く前に静的ファイルを配信するため、`src/server.ts` に届くのは静的ファイルのないリクエストと、`cloudflare.config.ts` の `runWorkerFirst` が先に Worker へ送る、`.html` で終わるアドレスだけです。`REQUEST_HANDLERS`（`src/platform/worker/request-handlers.ts`）のエントリーが受け持つパス、たとえば `/media/` 以下のアップロードやサイトマップは、そのエントリーのハンドラーに渡し、そこでは `GET` と `HEAD` 以外のメソッドに `405` で応答します。`/_build/` と `/fonts/` 以下のパスは `serveImmutableFile` が扱い、存在しないファイルにはどのキャッシュにも残らない `404` で応答します。移動したアドレス（`src/data/moved-pages.ts` の `MOVED_PAGES`）には、どの言語でも後継ページへの `301` で応答します。[検索エンジンとソーシャルプレビュー](/docs/features/seo) を参照してください。それ以外のリクエストは `src/platform/app-response.ts` の `appResponse` に渡ります。
-2. **ロケール、次にプリレンダリング済みのページ。** `/api`、`/_serverFn`、`/media`（`shouldIgnorePath`）以外への `GET` と `HEAD` のリクエストでは、`resolveLocale` が言語コードのみのプレフィックス、デフォルトロケールのプレフィックス、末尾のスラッシュ（`/pl/docs`、`/en-US/docs`、`/docs/`）を `308` で正規の形式（`/pl-PL/docs`、`/docs`）にリダイレクトし、ドキュメントリクエストの URL のロケールがロケールクッキーと異なる場合は、レスポンスでクッキーを更新します。続いて `appResponse` がページのプリレンダリング済み `index.html` を `ASSETS` バインディングに問い合わせ、見つかったものを `withNonce` を通してストリーミングします。これにより、このレスポンス用に作成された nonce がページのスクリプトに付きます。見つからなかった場合にのみ、TanStack Start のハンドラーを動的 `import()` で読み込みます。プリレンダリングされたページへのそれ以外のメソッドのリクエスト、たとえばページのハイドレーション前に送信されたフォームには、同じページへの `303 See Other` を返します。
+1. **振り分け。** Cloudflare は Worker が動く前に静的ファイルを配信するため、`src/server.ts` に届くのは静的ファイルのないリクエストと、`cloudflare.config.ts` の `runWorkerFirst` が先に Worker へ送る、`.html` で終わるアドレスだけです。すべてのリクエストは `src/integrations/cloudflare-workers/workers.app-response.ts` の `appResponse` に渡します。そこでは、`/_build/` と `/fonts/` 以下のパスは `serveImmutableFile` が扱い、存在しないファイルにはどのキャッシュにも残らない `404` で応答します。移動したアドレス（`src/data/moved-pages.ts` の `MOVED_PAGES`）には、どの言語でも後継ページへの `301` で応答します。[検索エンジンとソーシャルプレビュー](/docs/features/seo) を参照してください。
+2. **ロケール、次にプリレンダリング済みのページ。** ページへの `GET` と `HEAD` のリクエスト（`isPagePath`。`/api`、`/_serverFn`、`/media`、`/bundles`、サイトマップは除きます）では、`resolveLocale` が言語コードのみのプレフィックス、デフォルトロケールのプレフィックス、末尾のスラッシュ（`/pl/docs`、`/en-US/docs`、`/docs/`）を `308` で正規の形式（`/pl-PL/docs`、`/docs`）にリダイレクトし、ドキュメントリクエストの URL のロケールがロケールクッキーと異なる場合は、レスポンスでクッキーを更新します。続いて `appResponse` がページのプリレンダリング済み `index.html` を `ASSETS` バインディングに問い合わせます。ただし、ビルドも参照する `src/integrations/cloudflare-workers/workers.prerender.ts` の `shouldPrerender` が、`/admin` や `/pl-PL/app` のようにリクエストごとにレンダリングするページだと判断した場合は問い合わせません。見つかったものは `withNonce` を通してストリーミングします。これにより、このレスポンス用に作成された nonce がページのスクリプトに付きます。見つからなかった場合にのみ、TanStack Start のハンドラーを呼び出します。プリレンダリングされたページへのそれ以外のメソッドのリクエスト、たとえばページのハイドレーション前に送信されたフォームには、同じページへの `303 See Other` を返します。
 3. **ルーティング。** `getRouter` が新しいルーターと `QueryClient` を作成します。ルーターの `rewrite` がロケールプレフィックスを取り除くため、`/pl-PL/docs` は `/docs` のルートにマッチします。
 4. **root の `beforeLoad`。** root の翻訳名前空間（`common`、`components.*`、`errors*`、および機能の `navigation.*` と `dashboard.*` のラベル）をプリロードします。
 5. **ガード。** `requireAdmin` などのレイアウトの `beforeLoad` 関数がセッションクエリを読み込み、アクセスが許可されていない場合はリダイレクトします。
 6. **ローダー**は並列に実行されます。各ローダーは、名前空間、ページのメタデータ、クエリを、そのリクエストの `QueryClient` にプリロードします。
 7. **レンダリング。** root シェルが `<html lang dir>` を描画し、body を `TranslationsProvider` でラップします。クエリキャッシュは HTML にシリアライズされるため、ブラウザが同じデータを再取得することはありません。
-8. **レスポンスヘッダー。** HTML レスポンスに対して、Worker はロケールのフォント用の `Link` プリロードヘッダーを追加し、必要に応じてロケールクッキーを設定します。さらに、Polar の価格スナップショットから現在の各プランの価格をページに書き込み、`cf-ipcountry` の国が割引の対象となる場合は地域別価格も書き込みます。そして、リクエストにセッションクッキーがある場合は `<html>` に `data-session` を設定します。ページの書き換えは `src/platform/worker/document-rewrites.ts` の `DOCUMENT_REWRITES` の順に実行されます。ティアの価格、GitHub のスター数、`data-session`、ページビューの順で、ページビューはレスポンスを送ったあとに数えます。その後、Worker が返すすべてのレスポンスにセキュリティヘッダー（`src/modules/_core/constants/api.ts` の `SECURITY_HEADERS`、および HTTPS では `HTTPS_SECURITY_HEADERS`）が付き、すでに設定されている値は置き換えられます。HTML レスポンスには、代わりに `documentPolicy` が Content Security Policy として付き、`src/server.ts` がそのレスポンス用に作成した nonce が使われます。さらに、HTML レスポンスには <RepositoryFact name="cacheControlRevalidate" />（リクエストにセッションクッキーがある場合は <RepositoryFact name="cacheControlPrivate" />）と `Vary: Cookie` が付き、`ETag` も `Last-Modified` も持たないため、ブラウザーがそのレスポンスを別のレスポンスの nonce とともに再利用することはありません。
+8. **レスポンスヘッダー。** HTML レスポンスに対して、Worker はロケールのフォント用の `Link` プリロードヘッダーを追加し、必要に応じてロケールクッキーを設定します。さらに、Polar の価格スナップショットから現在の各プランの価格をページに書き込み、`cf-ipcountry` の国が割引の対象となる場合は地域別価格も書き込みます。そして、リクエストにセッションクッキーがある場合は `<html>` に `data-session` を設定します。ページの書き換えは `src/integrations/cloudflare-workers/workers.document-rewrites.ts` の `DOCUMENT_REWRITES` の順に実行されます。ティアの価格、GitHub のスター数、`data-session` の順です。これと並んで `PAGE_VIEW_TASKS` がページビューを数えます。その後、Worker が返すすべてのレスポンスにセキュリティヘッダー（`src/modules/_core/constants/api.ts` の `SECURITY_HEADERS`、および HTTPS では `HTTPS_SECURITY_HEADERS`）が付き、すでに設定されている値は置き換えられます。HTML レスポンスには、代わりに `documentPolicy` が Content Security Policy として付き、`workers.app-response.ts` がそのレスポンス用に作成した nonce が使われます。さらに、HTML レスポンスには <RepositoryFact name="cacheControlRevalidate" />（リクエストにセッションクッキーがある場合は <RepositoryFact name="cacheControlPrivate" />）と `Vary: Cookie` が付き、`ETag` も `Last-Modified` も持たないため、ブラウザーがそのレスポンスを別のレスポンスの nonce とともに再利用することはありません。
 9. **ハイドレーション。** ブラウザは、シリアライズされたキャッシュを使ってハイドレートします。以降のナビゲーションでは、ガードとローダーがブラウザで実行され、データはサーバー関数を通じて取得されます。
 
 ## サーバー関数の呼び出し
 
-1. ブラウザがサーバー関数を呼び出します。この呼び出しは、ビルド時に `/_serverFn/…` への RPC リクエストに置き換えられています。Worker はこのパスではロケール処理をスキップします。URL にロケールのプレフィックスがないため、`getCurrentLocale()` はサーバーで `en-US` を返します。ロケールを必要とするサーバー関数は、ロケールを入力として受け取ります。どのミドルウェアよりも先に、`src/start.ts` のリクエストミドルウェア（`createCsrfMiddleware`）が、ブラウザーが `Sec-Fetch-Site`、なければ `Origin` か `Referer` でそのリクエストを同じオリジンからのものと示さない限り `403` を返します。同じファイルの 2 つ目のリクエストミドルウェアが、応答に <RepositoryFact name="cacheControlPrivate" /> を設定します。
+1. ブラウザがサーバー関数を呼び出します。この呼び出しは、ビルド時に `/_serverFn/…` への RPC リクエストに置き換えられています。Worker はこのパスではロケール処理をスキップします。URL にロケールのプレフィックスがないため、`getCurrentLocale()` はサーバーで `en-US` を返します。ロケールを必要とするサーバー関数は、ロケールを入力として受け取ります。ほかのどのミドルウェアよりも先に、`src/start.ts` の最初のリクエストミドルウェアである `refuseOtherOrigins`（`createCsrfMiddleware`）が、ブラウザーが `Sec-Fetch-Site`、なければ `Origin` か `Referer` でそのリクエストを同じオリジンからのものと示さない限り `403` を返します。2 つ目の `keepResponsesPrivate` が、レスポンスに <RepositoryFact name="cacheControlPrivate" /> を設定します。
 2. ミドルウェアが宣言された順に実行されます。`withRequest` はリクエストヘッダーを取得してエラーを正規化し、`withRateLimit` は D1 で試行回数をカウントし、`authorized` はセッションを読み込んで権限をチェックします。
 3. バリデーターが、モジュールの Zod スキーマで入力をパースします。
 4. ハンドラーが D1 にクエリを発行するかプロバイダーを呼び出し、プレーンなデータを返します。
@@ -25,24 +25,35 @@ description: "ページのリクエストとサーバー関数の呼び出しが
 
 ```text
 GET /pl-PL/admin/users/all
-  src/server.ts        REQUEST_HANDLERS, immutable files, MOVED_PAGES
-  app-response.ts      resolveLocale, ASSETS lookup, TanStack Start handler
-  router rewrite       /admin/users/all
-  __root beforeLoad    root namespaces
-  /admin beforeLoad    requireAdmin
-  loaders              metadata, namespaces, queries
-  SSR                  HTML with serialized query cache
-  app-response.ts      Link header, locale cookie, DOCUMENT_REWRITES
-  src/server.ts        security headers
+  src/server.ts            appResponse
+  workers.app-response.ts  immutable files, MOVED_PAGES, resolveLocale, TanStack Start handler
+  router rewrite           /admin/users/all
+  __root beforeLoad        root namespaces
+  /admin beforeLoad        requireAdmin
+  loaders                  metadata, namespaces, queries
+  SSR                      HTML with serialized query cache
+  workers.app-response.ts  Link header, locale cookie, DOCUMENT_REWRITES; failedResponse when a step above threw
+  src/server.ts            security headers
 
 POST /_serverFn/…
-  src/start.ts         same-origin check, Cache-Control
+  src/start.ts             same-origin check, Cache-Control
   withRequest → withRateLimit → authorized → validator → handler → data or AppError
 ```
 
 ## メディアのリクエスト
 
-`src/server.ts` は、ほかの何よりも先にパスを確認します。いずれかの機能のリクエストハンドラーが受け持つパスはそのハンドラーに渡され、ロケールの処理、`ASSETS` の参照、TanStack Start をスキップします。各ハンドラーは 1 つのプレフィックスを受け持ってモジュールを動的 `import()` で読み込み、Worker はパスが最初に一致したプレフィックスのハンドラーを使います。`/media/logos/` には `serveBusinessLogo`（`src/modules/business-profile/business-profile.delivery.ts`）、`/media/covers/` には `serveCover`（`src/modules/course/course.delivery.ts`）、`/media/downloads/` には `serveAttachment`（`src/modules/lesson-attachment/lesson-attachment.delivery.ts`）、それ以外の `/media/` には `serveMedia`（`src/modules/video/video.delivery.ts`）が応答します。事業者のロゴとカバー画像には署名がなく、それぞれのハンドラーが Workers のキャッシュまたは R2 から応答します。`serveAttachment` はダウンロードの署名を確認し、R2 から読み出します。`serveMedia` はパスに含まれる署名と有効期限を確認してから、Workers のキャッシュまたは R2 から応答します。`Range` リクエストにも対応します。`course.delivery.ts` の `serveCourseSitemap` は `/sitemap-courses.xml` に応答し、D1 からコースのサイトマップを書き出します（[コースのサイトマップ](/docs/features/seo#course-sitemap)を参照）。`serveSitemapIndex`（`src/lib/sitemap-index.ts`）は `/sitemap.xml` のサイトマップインデックスに応答します。ライセンスの機能も同じように `/bundles/` を受け持ち、そのハンドラーが `serveBundle`（`src/modules/license/license.delivery.ts`）を読み込みます。`serveBundle` は署名と有効期限を確認し、CLI のテンプレートバンドルを R2 からストリーミングします。レスポンスには、ほかのすべてのレスポンスと同じセキュリティヘッダーが付きます。[Cloudflare R2](/docs/integrations/cloudflare-r2) を参照してください。
+Worker が R2 から読み取るファイルや D1 から書き出すファイルには、サーバールートがあります。`src/routes` の `media.$.ts`、`media.covers.$.ts`、`media.downloads.$.ts`、`media.logos.$.ts`、`bundles.$.ts`、`sitemap[.]xml.ts`、`sitemap-courses[.]xml.ts` です。これらのアドレスはどれもページではないため、そのリクエストはロケール処理と `ASSETS` の参照をスキップし、ルーターが最も具体的なパスのルートを選びます（[Worker とビルドが実行するもの](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)）。
+
+`serveBusinessLogo`（`src/modules/business-profile/business-profile.delivery.ts`）と `serveCover`（`src/modules/course/course.delivery.ts`）は、署名のないアドレスに Workers のキャッシュまたは R2 から応答します。`serveMedia`（`src/modules/video/video.delivery.ts`）はパス内の署名と有効期限を確認してから、`Range` リクエストも含め、Workers のキャッシュまたは R2 から応答します。`serveAttachment`（`src/modules/lesson-attachment/lesson-attachment.delivery.ts`）と `serveBundle`（`src/modules/license/license.delivery.ts`）も署名と有効期限を確認し、R2 からファイルをストリーミングします。`course.delivery.ts` の `serveCourseSitemap` は D1 からコースのサイトマップを書き出し（[コースのサイトマップ](/docs/features/seo#course-sitemap)を参照）、`serveSitemapIndex`（`src/lib/seo/sitemap-index.ts`）はサイトマップインデックスを書き出します。レスポンスには、ほかのすべてと同じセキュリティヘッダーが付きます。[Cloudflare R2](/docs/integrations/cloudflare-r2) を参照してください。
+
+## リクエストが失敗したとき [#when-a-request-fails]
+
+アプリは自身のエラーに自分で応答します。ページはレイアウト内にエラーコンポーネントをレンダリングし、サーバー関数はエラーコードを返します（[エラーと結果](/docs/conventions/errors)）。アプリが起動する前や書き換えの中で起きた失敗には、それを表示するページがないため、`appResponse` は代わりに `src/integrations/cloudflare-workers/workers.failed-response.ts` の `failedResponse` を返します。失敗は `worker.fetch.failed` として一度だけログに記録し、何を返すかは相手によって変わります。
+
+- **ページを開いた人**（`isDocumentRequest` と `isPagePath`）には、ステータス 500 の小さな HTML ページと、そのアドレスを読み込み直すリンクを、アドレスの言語で返します。テキストは各ロケールの `errors.global` です。このページはスクリプトもスタイルシートも `ASSETS` も、アプリの何も必要としないため、それらと一緒に失敗することはありません。
+- **それ以外のすべて**、たとえばサーバー関数、API ルート、画像には、ステータス 500 と JSON の `{ "error": "INTERNAL_ERROR" }` を返します。
+
+`src/server.ts` は両者を区別しません。ページが成功したか失敗したかに関係なく、`withSecurityHeaders` に 1 つのレスポンスを渡します。
 
 ## 関連ページ
 

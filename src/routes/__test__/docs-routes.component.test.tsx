@@ -8,11 +8,7 @@ import { IntlProvider } from "use-intl"
 import { CHANGELOG_DAYS } from "virtual:changelog-pages"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
-import { stubIdleObservers } from "~/src/platform/testing/lib/idle-observers"
-import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
-import { present } from "~/src/platform/testing/lib/present"
-import { selectTriggerNamed } from "~/src/platform/testing/lib/select-trigger-name"
-
+import { changelogPageOf, changelogPagePath } from "~/src/integrations/fumadocs/fumadocs.changelog-page"
 import { loadChangelog, loadChangelogPage, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -30,7 +26,10 @@ import { Route as ChangelogPageRoute } from "~/src/routes/_site.docs.project.cha
 
 import { CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
 
-import { changelogPageOf, changelogPagePath } from "~/src/lib/changelog-page"
+import { stubIdleObservers } from "~/src/lib/testing/lib/idle-observers"
+import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
+import { present } from "~/src/lib/testing/lib/present"
+import { selectTriggerNamed } from "~/src/lib/testing/lib/select-trigger-name"
 
 import { DocsContent } from "~/src/presentation/components/custom/docs/docs-content"
 

@@ -44,7 +44,7 @@ Ten sam plik eksportuje opcje, których używają wywołujący: `<name>Mutation`
 
 ## Middleware
 
-`authorized` i `withRateLimit` pochodzą z `src/integrations/better-auth/auth.middleware.ts`, a `withRequest` z `src/lib/with-request.ts`, dzięki czemu uruchamia go także kod spoza funkcji uwierzytelniania, na przykład liczba gwiazdek na GitHubie. `RATE_LIMITS` pochodzi z `src/modules/rate-limit/rate-limit.constants.ts`.
+`authorized` i `withRateLimit` pochodzą z `src/integrations/better-auth/auth.middleware.ts`, a `withRequest` z `src/lib/http/with-request.ts`, dzięki czemu uruchamia go także kod spoza funkcji uwierzytelniania, na przykład liczba gwiazdek na GitHubie. `RATE_LIMITS` pochodzi z `src/modules/rate-limit/rate-limit.constants.ts`.
 
 | Middleware                                          | Do czego służy                                                                | Dodaje do `context`       |
 | --------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------- |
@@ -127,7 +127,7 @@ Kod serwerowy rzuca `AppError` z kodem z `ERROR_CODES` w `src/modules/_core/cons
 
 - Moduły, które nigdy nie mogą trafić do przeglądarki, zaczynają się od `import "@tanstack/react-start/server-only"`: klient D1, serwer Better Auth, klient Resend i mechanizm ograniczania liczby żądań. Funkcje serwerowe mogą je importować, bo ich handlery są usuwane z bundla klienta.
 - `createServerOnlyFn`, `createClientOnlyFn` i `createIsomorphicFn` oznaczają funkcje pomocnicze działające tylko po jednej stronie albo inaczej po każdej ze stron (`getRequestSession`, wywołania klienta Better Auth w formularzu logowania, `getCurrentLocale`).
-- Sekrety pochodzą z `env` w `cloudflare:workers` i odczytuje je wyłącznie kod serwerowy: moduły wyłącznie serwerowe, handlery funkcji serwerowych i funkcje pomocnicze importowane tylko przez nie. `src/platform/build/verify-build.ts` przerywa build, gdy plik wysyłany do przeglądarki importuje `cloudflare:workers`.
+- Sekrety pochodzą z `env` w `cloudflare:workers` i odczytuje je wyłącznie kod serwerowy: moduły wyłącznie serwerowe, handlery funkcji serwerowych i funkcje pomocnicze importowane tylko przez nie. `src/lib/build/verify-build.ts` przerywa build, gdy plik wysyłany do przeglądarki importuje `cloudflare:workers`.
 
 ## Gdzie znajdują się funkcje serwerowe
 
@@ -135,7 +135,7 @@ Kod serwerowy rzuca `AppError` z kodem z `ERROR_CODES` w `src/modules/_core/cons
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | Czyta lub zapisuje tabelę                                     | `src/modules/<table>/use-cases/<verb>-<noun>.ts`                                                  |
 | Używana tylko przez jedną trasę i nie obsługuje żadnej tabeli | W pliku tej trasy                                                                                 |
-| Czyta treści i jest używana w kilku miejscach                 | `src/lib/<topic>.ts`, jak `getBlogPosts` w `src/lib/blog-posts.ts`                                |
+| Czyta treści i jest używana w kilku miejscach                 | `src/lib/<topic>/<name>.ts`, jak `getBlogPosts` w `src/lib/blog/blog-posts.ts`                    |
 | Wywołuje API dostawcy                                         | `src/integrations/<vendor>/`, jak `getStarCount` w `src/integrations/github/github.star-query.ts` |
 | Tylko serwerowa, nigdy niewywoływana z przeglądarki           | Zwykła funkcja `async` w pliku oznaczonym `server-only`                                           |
 

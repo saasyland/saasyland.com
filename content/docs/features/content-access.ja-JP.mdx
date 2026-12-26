@@ -13,7 +13,7 @@ metaTitle: "コンテンツアクセス：ガード、権限、レッスン"
 
 制限されているコンテンツはレッスンだけです。
 
-ほかのものを購入者だけに公開するには、`COURSE_ACCESS_GRANTS`（`src/modules/lesson/lesson.access.ts`）にあるライセンスのコースアクセスの付与と同じように、サーバー側で `src/modules/license/use-cases/get-license.ts` の `getLicense(userId)` を使ってライセンスを読み取り、`status` と `tier` を確認します。
+ほかのものを購入者だけに公開するには、コース向けの `holdsCourseLicense`（`src/modules/license/use-cases/holds-course-license.ts`）と同じように、サーバー側で `src/modules/license/use-cases/get-license.ts` の `getLicense(userId)` を使ってライセンスを読み取り、`status` と `tier` を確認します。
 
 ## 関連ページ
 

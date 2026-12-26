@@ -3,7 +3,8 @@ import { useMemo } from "react"
 import { createColumnHelper } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
-import { DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
+import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
 import { AUDIT_LOG_ACTIONS, AUDIT_LOG_ACTION_TARGETS, AUDIT_LOG_TARGET } from "~/src/modules/audit-log/audit-log.constants"
@@ -11,15 +12,16 @@ import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
 
 import { useAuditLogDetails } from "~/src/hooks/use-audit-log-details"
 
-import { accountText } from "~/src/lib/account-text"
+import { accountText } from "~/src/lib/admin/account-text"
 
 import { AuditLogAccount } from "~/src/presentation/components/custom/admin/users/audit-log-account"
 import { AuditLogActionBadge } from "~/src/presentation/components/custom/admin/users/audit-log-action-badge"
 import { AuditLogDetailsCell } from "~/src/presentation/components/custom/admin/users/audit-log-details-cell"
 import { AuditLogItem } from "~/src/presentation/components/custom/admin/users/audit-log-item"
 import { AuditLogTimeCell } from "~/src/presentation/components/custom/admin/users/audit-log-time-cell"
-import { AUDIT_LOG_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/users/users-column-sizes"
 import { DataGridCountryCell } from "~/src/presentation/components/custom/data-grid/data-grid-country-cell"
+
+import { AUDIT_LOG_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/users"
 
 type AuditLogRow = AuditLog["listRow"]
 

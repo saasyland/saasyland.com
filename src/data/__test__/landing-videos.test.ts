@@ -7,7 +7,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { LANDING_VIDEO_DIRECTORY, LANDING_VIDEO_POSTER_WIDTHS, LANDING_VIDEO_SIZES, type LandingVideoId } from "~/src/data/landing-videos"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 const RESPONSIVE_POSTER_PATTERN = /-(?<width>\d+)\.(?:avif|webp)$/u
 const PLAYED_ON_REQUEST: LandingVideoId = "course-tour"
@@ -27,7 +27,7 @@ const filesOf = (id: LandingVideoId): string[] => {
 
   return [
     ...formats.map((format) => `${id}.${format}`),
-    ...posters.flatMap((format) => LANDING_VIDEO_POSTER_WIDTHS[id].map((width) => `${id}-${String(width)}.${format}`)),
+    ...posters.flatMap((format) => LANDING_VIDEO_POSTER_WIDTHS[id].map((width) => `${id}-${width}.${format}`)),
   ]
 }
 

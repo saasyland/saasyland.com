@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react"
+import type { ComponentProps } from "react"
 
 import {
   Dialog as AlertDialogPrimitive,
@@ -10,7 +10,7 @@ import {
   Modal as ModalPrimitive,
 } from "react-aria-components"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
@@ -22,10 +22,7 @@ const AlertDialogOverlay = ({
   className,
   children,
   ...props
-}: Omit<ModalOverlayPrimitiveProps, "className" | "children"> & {
-  className?: string
-  children: ReactNode
-}) => (
+}: Omit<ModalOverlayPrimitiveProps, "className" | "children"> & Pick<ComponentProps<"div">, "className" | "children">) => (
   <ModalOverlayPrimitive
     data-slot="alert-dialog-overlay"
     className={cn(
@@ -44,10 +41,9 @@ const AlertDialog = ({
   children,
   ...props
 }: Omit<ModalOverlayPrimitiveProps, "className" | "children"> &
+  Pick<ComponentProps<"div">, "className" | "children"> &
   Pick<ComponentProps<typeof ModalPrimitive>, "isDismissable"> & {
-    className?: string
     size?: "default" | "sm"
-    children: ReactNode
   }) => (
   <AlertDialogOverlay {...props}>
     <ModalPrimitive

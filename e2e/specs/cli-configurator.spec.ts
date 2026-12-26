@@ -59,7 +59,7 @@ const optionBoxes = (page: Page): Promise<string[]> =>
       options.map((option) => {
         const { height, width, x, y } = option.getBoundingClientRect()
 
-        return `${option.textContent} ${String(x)},${String(y + window.scrollY)} ${String(width)}x${String(height)}`
+        return `${option.textContent} ${x},${y + window.scrollY} ${width}x${height}`
       }),
     )
 
@@ -328,7 +328,7 @@ for (const colorScheme of COLOR_SCHEMES) {
 }
 
 for (const phone of PHONES) {
-  test.describe(`the configurator on a ${String(phone.width)} px phone`, () => {
+  test.describe(`the configurator on a ${phone.width} px phone`, () => {
     test.use({ viewport: phone })
 
     test("lays the UI library options out on one row, and the frameworks of each library on one row", async ({ landingPage, page }) => {

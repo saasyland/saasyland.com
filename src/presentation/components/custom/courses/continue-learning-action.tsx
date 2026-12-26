@@ -4,7 +4,7 @@ import { useTranslations } from "use-intl/react"
 
 import type { Course } from "~/src/modules/course/course.types"
 
-import { LinkButton } from "~/src/presentation/components/shadcn/button"
+import { LinkButton } from "~/src/presentation/components/shadcn/button/link-button"
 
 interface ContinueLearningActionProps {
   readonly course: Pick<Course["currentCourse"], "next" | "slug">

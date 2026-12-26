@@ -1,12 +1,12 @@
 import { API_ERROR } from "@saasyland/stack/api"
 import { afterEach, assert, expect, it, vi } from "vite-plus/test"
 
-import { POLAR_API, activatePolarLicenseKey, polarLicenseKeyOf } from "~/src/platform/testing/mocks/polar"
-import { fetchFromProviders } from "~/src/platform/testing/mocks/providers"
-
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { LAPTOP, LAPTOP_ACTIVATION, STUDIO, activate, buy, summary } from "~/src/modules/license/__test__/fixtures/license-api"
 import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIER } from "~/src/modules/license/license.constants"
+
+import { POLAR_API, activatePolarLicenseKey, polarLicenseKeyOf } from "~/src/lib/testing/mocks/polar"
+import { fetchFromProviders } from "~/src/lib/testing/mocks/providers"
 
 const LICENSE_KEY_READ = new URLPattern({ pathname: POLAR_API.LICENSE_KEY })
 const TWO_REQUESTS = 2
@@ -63,7 +63,7 @@ it("gives the last slot to one of two machines that ask at once and answers the 
   const buyer = await buy()
   const limit = LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE]
   for (let slot = 1; slot < limit; slot++) {
-    activatePolarLicenseKey({ grant: buyer.grant, label: `Portal machine ${String(slot)}` })
+    activatePolarLicenseKey({ grant: buyer.grant, label: `Portal machine ${slot}` })
   }
 
   holdKeyReadsUntil(TWO_REQUESTS)

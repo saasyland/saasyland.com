@@ -19,13 +19,13 @@ import type { License } from "~/src/modules/license/license.types"
 import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 import { user } from "~/src/modules/user/user.schema"
 
-import { logger } from "~/src/lib/logger"
-import { attemptAsync } from "~/src/lib/result"
+import { logger } from "~/src/lib/errors/logger"
+import { attemptAsync } from "~/src/lib/errors/result"
 
 const platformSchema = API_ENDPOINT.ACTIVATE.request.shape.body.pick({ platform: true })
 
-const readMachines = async (polarLicenseKeyId: string | null) => {
-  if (polarLicenseKeyId === null || polarLicenseKeyId.length === 0) {
+const readMachines = async (polarLicenseKeyId: string) => {
+  if (polarLicenseKeyId === "") {
     return { outcome: READ_OUTCOME.NONE }
   }
 
@@ -62,7 +62,7 @@ export const getUserActivations = createServerFn({ method: "GET" })
       .where(inArray(license.userId, userIds))
 
     const machines = await Promise.all(
-      rows.map(async ({ polarLicenseKeyId, userId }) => Object.assign(await readMachines(polarLicenseKeyId), { userId })),
+      rows.map(async ({ polarLicenseKeyId, userId }) => Object.assign(await readMachines(polarLicenseKeyId ?? ""), { userId })),
     )
 
     return { machines }

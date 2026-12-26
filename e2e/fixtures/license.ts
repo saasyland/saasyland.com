@@ -2,12 +2,12 @@ import type { APIRequestContext, Page } from "@playwright/test"
 import type { models } from "@polar-sh/sdk/2026-10"
 import * as zod from "zod"
 
-import { polarCustomer, polarOrder, signedPolarWebhook } from "~/src/platform/testing/lib/polar"
-
 import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 
 import { licensePolarProduct } from "~/src/modules/license/__test__/fixtures/polar-product"
 import { LICENSE_CHECKOUT_FIELD, LICENSE_WEBHOOK_EVENTS, type LicenseTier } from "~/src/modules/license/license.constants"
+
+import { polarCustomer, polarOrder, signedPolarWebhook } from "~/src/lib/testing/lib/polar"
 
 import { TEST_POLAR, TEST_PRODUCT_IDS } from "~/e2e/data/polar-settings"
 import { waitForHydration } from "~/e2e/fixtures/hydration"

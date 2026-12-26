@@ -1,6 +1,6 @@
 import { Label as LabelPrimitive, type LabelProps } from "react-aria-components"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 const Label = ({ className, ...props }: Readonly<LabelProps>) => (
   <LabelPrimitive

@@ -1,24 +1,8 @@
-import { deepEqual } from "@tanstack/react-router"
 import type { DropTarget } from "react-aria-components"
 
 import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
+import { CURRICULUM_ROW, DROP_POSITION } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
-
-export const CURRICULUM_ROW = {
-  CHAPTER: "chapter",
-  LESSON: "lesson",
-} as const
-
-export const CURRICULUM_DRAG_TYPES = {
-  [CURRICULUM_ROW.CHAPTER]: "application/x-saasyland-chapter",
-  [CURRICULUM_ROW.LESSON]: "application/x-saasyland-lesson",
-} as const
-
-export const DROP_POSITION = {
-  AFTER: "after",
-  BEFORE: "before",
-  ON: "on",
-} as const
 
 type RowKind = (typeof CURRICULUM_ROW)[keyof typeof CURRICULUM_ROW]
 
@@ -36,8 +20,6 @@ export interface CurriculumDrop {
   readonly dropPosition: DropPosition
   readonly id: string
 }
-
-const NOT_FOUND = -1
 
 export const curriculumRows = (chapters: readonly Chapter[]): CurriculumRow[] =>
   chapters.flatMap((chapter): CurriculumRow[] => [
@@ -77,11 +59,7 @@ export const canDropInCurriculum = ({
   return gap === rows.length || rows[gap]?.kind === CURRICULUM_ROW.CHAPTER
 }
 
-type ChapterRow = Extract<CurriculumRow, { kind: typeof CURRICULUM_ROW.CHAPTER }>
-
 type LessonRow = Extract<CurriculumRow, { kind: typeof CURRICULUM_ROW.LESSON }>
-
-const isChapterRow = (row: CurriculumRow): row is ChapterRow => row.kind === CURRICULUM_ROW.CHAPTER
 
 const isLessonRow = (row: CurriculumRow): row is LessonRow => row.kind === CURRICULUM_ROW.LESSON
 
@@ -95,46 +73,30 @@ const lessonAt = ({
   readonly lesson: Lesson
 }): Lesson => ({ ...lesson, chapterId, position: index + FIRST_POSITION })
 
-const chapterAt = ({
-  chapter,
-  index,
-  lessons,
-}: {
-  readonly chapter: Chapter
-  readonly index: number
-  readonly lessons: readonly Lesson[]
-}): Chapter => ({
+const chapterAt = ({ chapter, index }: { readonly chapter: Chapter; readonly index: number }): Chapter => ({
   ...chapter,
-  lessons: lessons.map((lesson, lessonIndex) => lessonAt({ chapterId: chapter.id, index: lessonIndex, lesson })),
+  lessons: chapter.lessons.map((lesson, lessonIndex) => lessonAt({ chapterId: chapter.id, index: lessonIndex, lesson })),
   position: index + FIRST_POSITION,
 })
 
 const regroup = (rows: readonly CurriculumRow[]): Chapter[] => {
-  const starts = rows.flatMap((row, index) => (isChapterRow(row) ? [{ chapter: row.chapter, start: index + 1 }] : []))
+  const chapters: Chapter[] = []
+  let lessons: Lesson[] = []
 
-  return starts.map(({ chapter, start }, index) => {
-    const end = rows.findIndex((row, rowIndex) => rowIndex >= start && isChapterRow(row))
-    const lessons = rows
-      .slice(start, end === NOT_FOUND ? rows.length : end)
-      .filter((row) => isLessonRow(row))
-      .map(({ lesson }) => lesson)
-
-    return chapterAt({ chapter, index, lessons })
-  })
-}
-
-const blockOf = ({ id, rows }: { readonly id: string; readonly rows: readonly CurriculumRow[] }): CurriculumRow[] => {
-  const start = rows.findIndex((row) => row.id === id)
-
-  const moved = rows[start]
-  if (moved?.kind === CURRICULUM_ROW.CHAPTER) {
-    const next = rows.findIndex((row, index) => index > start && isChapterRow(row))
-
-    return rows.slice(start, next === NOT_FOUND ? rows.length : next)
+  for (const row of rows) {
+    if (row.kind === CURRICULUM_ROW.CHAPTER) {
+      lessons = []
+      chapters.push({ ...row.chapter, lessons })
+    } else {
+      lessons.push(row.lesson)
+    }
   }
 
-  return rows.slice(start, start + 1)
+  return chapters.map((chapter, index) => chapterAt({ chapter, index }))
 }
+
+const blockOf = ({ id, rows }: { readonly id: string; readonly rows: readonly CurriculumRow[] }): CurriculumRow[] =>
+  rows.filter((row) => row.id === id || (isLessonRow(row) && row.lesson.chapterId === id))
 
 export const moveInCurriculum = ({
   chapters,
@@ -157,11 +119,3 @@ export const moveInCurriculum = ({
 
 export const curriculumOrder = (chapters: readonly Chapter[]) =>
   chapters.map((chapter) => ({ chapterId: chapter.id, lessonIds: chapter.lessons.map((lesson) => lesson.id) }))
-
-export const curriculumOrdersMatch = ({
-  first,
-  second,
-}: {
-  readonly first: readonly Chapter[]
-  readonly second: readonly Chapter[]
-}): boolean => deepEqual(curriculumOrder(first), curriculumOrder(second))

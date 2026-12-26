@@ -6,9 +6,10 @@ import { useTranslations } from "use-intl/react"
 
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-import { copyText } from "~/src/lib/copy-text"
+import { copyText } from "~/src/lib/browser/copy-text"
 
-import { AnchorButton, Button } from "~/src/presentation/components/shadcn/button"
+import { Button } from "~/src/presentation/components/shadcn/button"
+import { AnchorButton } from "~/src/presentation/components/shadcn/button/anchor-button"
 
 import { APP_NAME, APP_SLUG } from "~/src/presentation/branding"
 

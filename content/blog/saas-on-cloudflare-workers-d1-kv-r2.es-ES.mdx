@@ -163,14 +163,14 @@ Las reglas que hay detrás: lo que decide el acceso se guarda en un sitio consis
 
 saasyland.com sigue la tabla con estos bindings, declarados en `cloudflare.config.ts`:
 
-| Binding     | Producto                    | Qué guarda                                                                                                                                                            | Dónde está en el código                                                                                                  |
-| ----------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `ASSETS`    | Assets estáticos de Workers | Las páginas prerenderizadas, los scripts, los estilos, las fuentes y las imágenes del build                                                                           | `src/server.ts`                                                                                                          |
-| `DB`        | D1                          | Usuarios, sesiones, licencias, copias de los pedidos de Polar, cursos, vídeos y contadores de los límites de frecuencia                                               | `src/integrations/drizzle-orm/` y `src/modules/`                                                                         |
-| `CACHE`     | KV                          | Tres entradas que puede volver a obtener: los precios y descuentos regionales de Polar, el token de instalación de la GitHub App y el recuento de estrellas de GitHub | `src/integrations/polar/polar.price-snapshot.ts`, `src/integrations/github/` y `src/integrations/github/github.stars.ts` |
-| `MEDIA`     | R2                          | Los vídeos y las portadas de los cursos y los materiales de las lecciones                                                                                             | `src/modules/video/`, `src/modules/course/`, `src/modules/lesson-attachment/`                                            |
-| `BUNDLES`   | R2                          | El bundle de plantillas de cada versión de la CLI                                                                                                                     | `src/modules/license/`                                                                                                   |
-| `ANALYTICS` | Workers Analytics Engine    | Páginas vistas y checkouts iniciados, contados sin cookies                                                                                                            | `src/lib/page-view-counter.ts` y `src/lib/checkout-counter.ts`                                                           |
+| Binding     | Producto                    | Qué guarda                                                                                                                                                            | Dónde está en el código                                                                                                                                      |
+| ----------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ASSETS`    | Assets estáticos de Workers | Las páginas prerenderizadas, los scripts, los estilos, las fuentes y las imágenes del build                                                                           | `src/server.ts`                                                                                                                                              |
+| `DB`        | D1                          | Usuarios, sesiones, licencias, copias de los pedidos de Polar, cursos, vídeos y contadores de los límites de frecuencia                                               | `src/integrations/drizzle-orm/` y `src/modules/`                                                                                                             |
+| `CACHE`     | KV                          | Tres entradas que puede volver a obtener: los precios y descuentos regionales de Polar, el token de instalación de la GitHub App y el recuento de estrellas de GitHub | `src/integrations/polar/polar.price-snapshot.ts`, `src/integrations/github/` y `src/integrations/github/github.stars.ts`                                     |
+| `MEDIA`     | R2                          | Los vídeos y las portadas de los cursos y los materiales de las lecciones                                                                                             | `src/modules/video/`, `src/modules/course/`, `src/modules/lesson-attachment/`                                                                                |
+| `BUNDLES`   | R2                          | El bundle de plantillas de cada versión de la CLI                                                                                                                     | `src/modules/license/`                                                                                                                                       |
+| `ANALYTICS` | Workers Analytics Engine    | Páginas vistas y checkouts iniciados, contados sin cookies                                                                                                            | `src/integrations/cloudflare-analytics-engine/analytics-engine.page-views.ts` y `src/integrations/cloudflare-analytics-engine/analytics-engine.checkouts.ts` |
 
 Todavía no hay ningún Durable Object: los contadores de los límites de frecuencia se guardan en D1, como muestra la sección de límites de frecuencia, y las páginas vistas van a Analytics Engine.
 
@@ -193,7 +193,7 @@ El archivo de configuración de un Worker es el mapa de todo tu sistema, y merec
 
 ### Ejemplo práctico: cuatro modos y dos comprobaciones
 
-`cloudflare.config.ts` devuelve un Worker por cada modo de compilación, con los mismos bindings: `production`, `preview`, `development`, que vincula para `bun run dev` una base de datos D1, un espacio de nombres de KV y unos buckets locales propios, y `test`, que mantiene una base de datos D1, un espacio de nombres de KV y unos buckets locales en `.cloudflare/test-state` para la suite del navegador. Cada modo declara los secretos que necesita con `bindings.secret()`. En cada ejecución de las pruebas, `src/platform/__test__/cloudflare-config.test.ts` falla cuando a un modo le falta un binding, cuando preview o producción deja un recurso sin nombre o cuando producción comparte con preview su base de datos, su espacio de nombres o un bucket, y antes de un despliegue `scripts/prepare-deploy-secrets.ts` falla cuando un secreto declarado falta, está vacío o es un marcador de posición, y nombra la clave sin imprimir su valor.
+`cloudflare.config.ts` devuelve un Worker por cada modo de compilación, con los mismos bindings: `production`, `preview`, `development`, que vincula para `bun run dev` una base de datos D1, un espacio de nombres de KV y unos buckets locales propios, y `test`, que mantiene una base de datos D1, un espacio de nombres de KV y unos buckets locales en `.cloudflare/test-state` para la suite del navegador. Cada modo declara los secretos que necesita con `bindings.secret()`. En cada ejecución de las pruebas, `src/integrations/cloudflare-workers/__test__/workers.config.test.ts` falla cuando a un modo le falta un binding, cuando preview o producción deja un recurso sin nombre o cuando producción comparte con preview su base de datos, su espacio de nombres o un bucket, y antes de un despliegue `scripts/prepare-deploy-secrets.ts` falla cuando un secreto declarado falta, está vacío o es un marcador de posición, y nombra la clave sin imprimir su valor.
 
 La segunda comprobación nació de un error real, registrado en [#223](https://github.com/saasyland/saasyland.com/pull/223). El archivo de secretos de producción todavía contenía `[UPDATE]` como ID de cliente OAuth de Google, el despliegue lo subió porque entonces la comprobación solo rechazaba los valores vacíos, y el inicio de sesión con Google falló con `invalid_client`. La corrección llegó en dos capas: una comprobación en vivo después de cada despliegue local, que empieza un inicio de sesión con cada proveedor y valida la URL a la que se dirige, y el rechazo de los valores de marcador de posición antes incluso de que empiece el build. Cada capa lo habría detectado por sí sola; juntas lo detectan dos veces.
 
@@ -221,15 +221,17 @@ Con `htmlHandling` en `none`, el almacén de assets sirve un archivo solo bajo s
 
 Después, `src/server.ts` gestiona una petición en este orden:
 
-1. El handler de peticiones de una funcionalidad se queda con las rutas que reclama, como `/media/` para la funcionalidad de cursos y `/bundles/` para la de licencias.
-2. Una ruta de idioma no canónica se redirige.
-3. Una petición `GET` o `HEAD` se busca en `ASSETS`, que contiene todas las páginas prerenderizadas; solo lo que no se encuentra ahí llega a TanStack Start.
+1. La dirección de una página que se ha movido, o que escribe su idioma de forma no canónica, se redirige.
+2. Una ruta que puede estar prerenderizada se busca en `ASSETS`. Una página que la aplicación siempre renderiza, como el panel, se salta esa pregunta.
+3. Todo lo demás llega a TanStack Start: las páginas que renderiza, las funciones de servidor y las rutas de servidor, que envían los vídeos desde `/media/` y los bundles de plantillas desde `/bundles/`.
 4. Cada respuesta HTML, prerenderizada o renderizada, recibe un nonce propio para su Content Security Policy y se envía como `private, no-cache`; todas las respuestas reciben las cabeceras de seguridad.
-5. El handler de documentos de la funcionalidad de licencias, `rewriteTierPrices`, escribe en la página los precios que Polar cobra hoy a partir de una instantánea en KV, y el precio regional cuando el país del visitante cumple los requisitos.
-6. El handler de documentos de la funcionalidad de autenticación, `markSession`, marca la página con `data-session` cuando la petición lleva la cookie de sesión, para que la cabecera muestre el enlace a la cuenta desde el primer renderizado.
-7. Un último paso sobre el documento cuenta la página vista en Analytics Engine mediante `waitUntil`, para que la respuesta no tenga que esperarlo.
+5. `rewriteTierPrices` escribe en la página los precios que Polar cobra hoy a partir de una instantánea en KV, y el precio regional cuando el país del visitante cumple los requisitos.
+6. `markSession` marca la página con `data-session` cuando la petición lleva la cookie de sesión, para que la cabecera muestre el enlace a la cuenta desde el primer renderizado.
+7. `countPageView` cuenta la página vista en Analytics Engine, cuyo `writeDataPoint` devuelve el control al instante, así que la respuesta no tiene que esperarlo.
 
-Los pasos 4 a 7 son el motivo: una página estática no puede llevar un nonce nuevo, ni saber los precios de hoy o el país del visitante, ni si ha iniciado sesión, ni contar una visita sin un script en el navegador. [Content Security Policy con nonces en Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) explica en detalle la parte del nonce. Los archivos que se saltan el Worker reciben las mismas cabeceras de seguridad de `_headers`, que `src/platform/build/generate-seo-files.ts` escribe durante el build a partir de las constantes que lee el Worker. El precio es una petición facturada por cada página vista y por cada archivo que sirve el propio Worker, como un vídeo, una descarga o la portada de un curso, algo que la sección de costes traduce a cifras.
+Una petición de página que falla en cualquier punto del camino recibe una pequeña página HTML con estado 500, en el idioma de su dirección, que no necesita ni el almacén de assets ni la aplicación; cualquier otra petición recibe el mismo estado como JSON.
+
+Los pasos 4 a 7 son el motivo: una página estática no puede llevar un nonce nuevo, ni saber los precios de hoy o el país del visitante, ni si ha iniciado sesión, ni contar una visita sin un script en el navegador. [Content Security Policy con nonces en Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) explica en detalle la parte del nonce. Los archivos que se saltan el Worker reciben las mismas cabeceras de seguridad de `_headers`, que `src/lib/build/generate-seo-files.ts` escribe durante el build a partir de las constantes que lee el Worker. El precio es una petición facturada por cada página vista y por cada archivo que sirve el propio Worker, como un vídeo, una descarga o la portada de un curso, algo que la sección de costes traduce a cifras.
 
 ## Aligera el arranque en frío
 
@@ -238,7 +240,7 @@ Un Worker se ejecuta en un isolate, que según Cloudflare «puede arrancar unas 
 Las reglas que se derivan de ello:
 
 1. **Trata como un presupuesto el código que tu entrada importa de forma estática.** Todo lo que importa el archivo de entrada, y todo lo que importan esos archivos, se evalúa antes de la primera petición. Limítalo a constantes y helpers pequeños.
-2. **Importa el código pesado donde lo necesita una petición.** Un SDK de pagos, un cliente de base de datos o una biblioteca de correo cargados con `await import()` dentro de un handler no cuestan nada en las peticiones que nunca los llaman.
+2. **Mide antes de importar dentro de una función.** `await import()` en un handler saca código del arranque, pero la petición que lo necesita espera entonces por él. Compara peticiones en frío completas, no solo el tamaño del arranque.
 3. **Vigila lo que carga primero tu framework.** Un router que importa todos los módulos de ruta, o una ruta de búsqueda que importa todo tu contenido, pone ese código en cada petición en frío.
 4. **Saca el contenido del script.** Las páginas que son iguales para todos se pueden prerenderizar como assets estáticos, y los datos que solo cambian durante el build se pueden escribir como archivos estáticos y leer en el navegador.
 5. **Mide la subida y el arranque.** La página de límites de Cloudflare recomienda `wrangler deploy --outdir bundled/ --dry-run` para ver el `Total Upload` sin comprimir, menciona `wrangler check startup` para obtener un perfil de CPU del ámbito global y dice que Wrangler informa de `startup_time_ms` al desplegar.
@@ -246,55 +248,16 @@ Las reglas que se derivan de ello:
 
 ### Ejemplo práctico: un presupuesto de arranque en el build
 
-`src/server.ts` y los módulos que importa de forma estática solo contienen constantes y helpers pequeños, y cargan el resto cuando una petición lo necesita, como los handlers de peticiones de `/media/` y `/bundles/`:
+`src/server.ts` importa al principio del archivo todo lo que ejecuta, incluidos el handler de TanStack Start y el SDK de Polar de las tareas programadas. Una versión anterior los cargaba con `await import()` cuando una petición los necesitaba. Entonces cronometramos 26 arranques en frío de cada versión en el runtime de Cloudflare: con 46.913 bytes en el arranque la página de inicio tardó 321 ms, y con 1.524.523 bytes 329 ms, mientras que una página que renderiza la aplicación tardó 415 y 409 ms. La diferencia es ruido, así que las importaciones normales se quedaron. La base de datos y el cliente de correo quedan fuera, y el build lo impone. `src/lib/build/verify-build.ts` sigue las importaciones estáticas de la entrada del Worker desplegado y falla cuando llegan a Drizzle o a Resend, o cuando suman más que su límite:
 
-```ts title="src/platform/worker/request-handlers.ts"
-export const REQUEST_HANDLERS: readonly RequestHandler[] = [
-  {
-    fetch: (request) =>
-      import("~/src/modules/business-profile/business-profile.delivery").then(({ serveBusinessLogo }) => serveBusinessLogo(request)),
-
-    pathPrefix: `${BUSINESS_LOGO_PATH_PREFIX}/`,
-  },
-  {
-    fetch: (request) => import("~/src/modules/course/course.delivery").then(({ serveCover }) => serveCover(request)),
-    pathPrefix: `${COURSE_COVER_PATH_PREFIX}/`,
-  },
-  {
-    fetch: (request) => import("~/src/modules/course/course.delivery").then(({ serveCourseSitemap }) => serveCourseSitemap(request)),
-    pathPrefix: ROUTES.SITEMAPS.COURSES,
-  },
-  {
-    fetch: (request) => import("~/src/lib/sitemap-index").then(({ serveSitemapIndex }) => serveSitemapIndex(request)),
-    pathPrefix: ROUTES.SITEMAPS.INDEX,
-  },
-  {
-    fetch: (request) =>
-      import("~/src/modules/lesson-attachment/lesson-attachment.delivery").then(({ serveAttachment }) => serveAttachment(request)),
-
-    pathPrefix: `${LESSON_ATTACHMENT_PATH_PREFIX}/`,
-  },
-  {
-    fetch: (request) => import("~/src/modules/video/video.delivery").then(({ serveMedia }) => serveMedia(request)),
-    pathPrefix: `${MEDIA_PATH_PREFIX}/`,
-  },
-  {
-    fetch: (request) => import("~/src/modules/license/license.delivery").then(({ serveBundle }) => serveBundle(request)),
-    pathPrefix: `${BUNDLE_PATH_PREFIX}/`,
-  },
-]
-```
-
-El propio handler de TanStack Start se importa del mismo modo, así que una página prerenderizada nunca carga el renderizador del servidor. El build impone el presupuesto. `src/platform/build/verify-build.ts` sigue las importaciones estáticas de la entrada del Worker desplegado y falla cuando llegan al SDK de Polar, a Drizzle o a Resend, o cuando suman más que su límite:
-
-```ts title="src/platform/build/verify-build.ts"
-const BOOT_CLOSURE_MAX_BYTES = 51_200
-const HEAVY_PACKAGE_MODULE = /^\/\/ node_modules\/(?:\.bun\/[^/\n]+\/node_modules\/)?(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
+```ts title="src/lib/build/verify-build.ts"
+export const BOOT_CLOSURE_MAX_BYTES = 1_600_000
+const HEAVY_PACKAGE_MODULE = /^\/\/ node_modules\/(?:\.bun\/[^/\n]+\/node_modules\/)?(?<name>drizzle-orm|resend)\//gmu
 ```
 
 La comprobación existe por un error. Una sola importación estática del nombre de una cabecera desde un módulo que también importaba el cliente de Polar llegó a meter unos 1,4 MB del SDK en cada arranque en frío, y el primer byte de la página de inicio tardaba hasta 1,4 segundos, como recoge la [convención de rendimiento](/docs/conventions/performance) desde [#122](https://github.com/saasyland/saasyland.com/pull/122), fusionada el 13 de noviembre de 2026. Los nombres de las cabeceras están ahora en un archivo que no importa nada pesado.
 
-Desde [#600](https://github.com/saasyland/saasyland.com/pull/600), fusionada el 10 de diciembre de 2026, `src/platform/build/verify-build.ts` hace fallar también el build cuando el Worker desplegado tiene más de <RepositoryFact name="workerMaxFiles" /> archivos o más de <RepositoryFact name="workerMaxMebibytes" /> MiB de código. Ese límite protege la memoria, no el tiempo de arranque: un isolate nuevo carga el código fuente de todos los módulos del Worker, los ejecute o no.
+Desde [#600](https://github.com/saasyland/saasyland.com/pull/600), fusionada el 10 de diciembre de 2026, `src/lib/build/verify-build.ts` hace fallar también el build cuando el Worker desplegado tiene más de <RepositoryFact name="workerMaxFiles" /> archivos o más de <RepositoryFact name="workerMaxMebibytes" /> MiB de código. Ese límite protege la memoria, no el tiempo de arranque: un isolate nuevo carga el código fuente de todos los módulos del Worker, los ejecute o no.
 
 ### Ejemplo práctico: dos pull requests que redujeron a la mitad lo que se carga en frío
 
@@ -452,7 +415,7 @@ En Workers, un despliegue es atómico para el código pero no para los datos: el
 En saasyland.com, los esquemas están en los módulos de las tablas. `bun run db:generate` convierte un cambio de esquema en un archivo SQL con prefijo de marca de tiempo en `src/integrations/drizzle-orm/migrations/`, que va en el mismo commit que el cambio, y Vitest aplica todas las migraciones a una base de datos SQLite en memoria antes de ejecutar las pruebas de integración. `cf d1 migrations apply` las aplica a D1 y registra cada archivo aplicado en la tabla `d1_migrations`, así que un despliegue solo ejecuta las nuevas. `bun run db:migrate:production` ejecuta `scripts/d1-migrations.ts`, que le pasa el ID de la base de datos que `cloudflare.config.ts` asigna al modo:
 
 ```ts title="scripts/d1-migrations.ts"
-export const migrationsArguments = ({ command, mode }: { readonly command: string; readonly mode: string }): string[] => [
+export const migrationsArguments = ({ command, mode }: { readonly command: string; readonly mode: Environment }): string[] => [
   "exec",
   "cf",
   "d1",
@@ -461,7 +424,7 @@ export const migrationsArguments = ({ command, mode }: { readonly command: strin
   databaseId(mode),
   "--dir",
   DRIZZLE_PROJECT.out,
-  ...localStateArguments(mode),
+  ...LOCAL_STATE_ARGUMENTS[mode],
 ]
 ```
 
@@ -499,14 +462,14 @@ El espacio de nombres `CACHE` de saasyland.com contiene tres entradas, y cada un
 Quien lee valida la entrada con Zod y nunca la obtiene por su cuenta: una entrada que falta o está mal formada no da ningún número, y la página conserva su marcador hasta la siguiente actualización. El handler `scheduled` del Worker llama a `refreshStarCount` según el horario, y una actualización que falla deja el último número en su sitio:
 
 ```ts title="src/integrations/github/github.stars.ts"
-const storeStarCount = (count: number): Promise<void> => env.CACHE.put(CACHE_KEY, JSON.stringify({ count }))
+const storeStarCount = (count: number): Promise<void> => env.CACHE.put(GITHUB_STARS_CACHE_KEY, JSON.stringify({ count }))
 
 export const refreshStarCount = async (): Promise<void> => {
   await storeStarCount(await fetchStarCount())
 }
 
 export const readStarCount = async (): Promise<number | undefined> =>
-  cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data?.count
+  cachedStarCountSchema.safeParse(await env.CACHE.get(GITHUB_STARS_CACHE_KEY, "json")).data?.count
 ```
 
 Las sesiones, los límites de frecuencia, las licencias y todo lo demás que decide el acceso están en D1.
@@ -552,7 +515,7 @@ Cuando un visitante abre una lección, `getLessonPlayback` la carga desde D1, co
 ```ts title="src/modules/video/video.playback.ts"
 export const createPlayback = async ({ now, secret, video }: PlaybackGrant) => {
   const expires = signedExpiry({ now, ttlSeconds: PLAYBACK_TTL_SECONDS })
-  const signature = await signHmac({ info: SIGNING_INFO, message: signedMessage({ expires, videoId: video.id }), secret })
+  const signature = await signHmac({ info: PLAYBACK_SIGNING_INFO, message: signedMessage({ expires, videoId: video.id }), secret })
   const base = `${MEDIA_PATH_PREFIX}/${expires}.${signature}/${video.id}`
 
   return {

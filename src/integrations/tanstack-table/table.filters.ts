@@ -21,8 +21,6 @@ export interface DataGridFilterableColumn<TData extends DataGridRow> {
   readonly filter: DataGridFilter
 }
 
-const LAST_MOMENT_OF_DAY_MS = 1
-
 const textValue = zod.string()
 
 const optionValues = zod.array(zod.string())
@@ -71,7 +69,7 @@ export const dayRange = ({
   readonly timeZone: string
 }): DataGridDateRange => ({
   from: toCalendarDate(start).toDate(timeZone).getTime(),
-  to: toCalendarDate(end).add({ days: 1 }).toDate(timeZone).getTime() - LAST_MOMENT_OF_DAY_MS,
+  to: toCalendarDate(end).add({ days: 1 }).toDate(timeZone).getTime() - 1,
 })
 
 const isBound = (value: number | undefined): value is number => Number.isFinite(value)

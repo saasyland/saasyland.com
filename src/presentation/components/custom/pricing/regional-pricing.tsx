@@ -4,10 +4,11 @@ import { Check } from "lucide-react"
 import { CheckboxButton, CheckboxField } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import { useRegionalPricingDeclined } from "~/src/hooks/use-regional-pricing"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { cn } from "~/src/lib/cn"
-import { chooseRegionalPricing } from "~/src/lib/regional-pricing"
+import { chooseRegionalPricing } from "~/src/modules/license/license.regional-pricing"
+
+import { useRegionalPricingDeclined } from "~/src/hooks/use-regional-pricing"
 
 import { RegionName } from "~/src/presentation/components/custom/pricing/region-name"
 import { RegionalCopy } from "~/src/presentation/components/custom/pricing/regional-copy"

@@ -67,7 +67,6 @@
         "title": "このレッスンは{offer}に含まれます",
         "body": "{offer}では、ここにあるすべてのコースのすべてのレッスンを視聴できます。進捗は視聴中に保存されます。",
         "cta": "{offer}を購入",
-        "price": "{offer} · {price}（買い切り）",
         "signIn": "{offer}をお持ちですか？<link>ログイン</link>"
       },
       "confirm": {

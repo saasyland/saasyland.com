@@ -11,8 +11,8 @@ import {
   LESSON_ATTACHMENT_MAX_BYTES,
   LESSON_ATTACHMENT_MAX_MEGABYTES,
   LESSON_ATTACHMENT_UPLOADS_PER_MINUTE,
+  UPLOAD_FIELDS,
 } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
-import { UPLOAD_FIELDS } from "~/src/modules/lesson-attachment/lesson-attachment.files"
 import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 
 import { TEST_CUSTOMER } from "~/e2e/data/accounts"
@@ -409,13 +409,13 @@ test.describe("course editing", () => {
   }) => {
     const lesson = lessonToBuild(LESSON)
     const course = await courses.build({ chapters: [{ lessons: [lesson], title: CHAPTER }], title: "Materials in a hurry" })
-    const titles = Array.from({ length: LESSON_ATTACHMENT_UPLOADS_PER_MINUTE - 1 }, (_, index) => `Workbook ${String(index + 1)}`)
+    const titles = Array.from({ length: LESSON_ATTACHMENT_UPLOADS_PER_MINUTE - 1 }, (_, index) => `Workbook ${index + 1}`)
     await uploadThroughTheApi({ lesson, origin, page, titles })
     await openLessonEditor({ appPage, course, lesson, page })
     const materials = page.getByRole("grid", { name: "Materials" }).getByRole("row")
     await expect(materials).toHaveCount(titles.length)
 
-    const last = await submitMaterial({ file: TEST_WORKBOOK.file, page, title: `Workbook ${String(LESSON_ATTACHMENT_UPLOADS_PER_MINUTE)}` })
+    const last = await submitMaterial({ file: TEST_WORKBOOK.file, page, title: `Workbook ${LESSON_ATTACHMENT_UPLOADS_PER_MINUTE}` })
     await expect(last).toBeHidden()
     await expect(materials).toHaveCount(LESSON_ATTACHMENT_UPLOADS_PER_MINUTE)
 

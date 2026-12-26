@@ -4,8 +4,6 @@ import { type Plugin, build, createServer } from "vite-plus"
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { type GitRepository, createGitRepository } from "~/src/platform/testing/lib/git-repository"
-
 import { changelogPages } from "~/src/integrations/fumadocs/fumadocs.changelog.vite"
 import { CHANGELOG_DIRECTORY } from "~/src/integrations/fumadocs/fumadocs.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -13,6 +11,8 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 
 import { CHANGELOG_DAYS_PER_PAGE } from "~/src/data/changelog"
+
+import { type GitRepository, createGitRepository } from "~/src/lib/testing/lib/git-repository"
 
 const MODULE = "virtual:changelog-pages"
 const RESOLVED = `\0${MODULE}`
@@ -37,9 +37,9 @@ const addDay = ({ day, repository }: { readonly day: number; readonly repository
 
   repository.writeFile({
     file: `${CHANGELOG_DIRECTORY}/${pullRequest}.${I18N.DEFAULT_LOCALE}.mdx`,
-    source: `- Change of day ${String(day)}.\n`,
+    source: `- Change of day ${day}.\n`,
   })
-  repository.commit({ committedAt: dayOf(day), subject: `📚 docs: day ${String(day)} (#${pullRequest})` })
+  repository.commit({ committedAt: dayOf(day), subject: `📚 docs: day ${day} (#${pullRequest})` })
 }
 
 const repositoryWithDays = (count: number): GitRepository => {
@@ -149,7 +149,7 @@ describe("the changelog page", () => {
     const [page] = pages
 
     expect(pages).toHaveLength(1)
-    expect(page).toContain(`- Change of day 0. <ChangelogLinks pullRequest="${String(FIRST_PULL_REQUEST)}" />`)
+    expect(page).toContain(`- Change of day 0. <ChangelogLinks pullRequest="${FIRST_PULL_REQUEST}" />`)
     expect(page).not.toContain("<ChangelogEntries")
   })
 })
@@ -162,21 +162,16 @@ describe("the dev server", () => {
     const root = realpathSync(repository.path)
 
     await expect(pluginContainer.load(RESOLVED)).resolves.toContain(dateOf(0))
-    expect(pluginContainer.watchFiles).toContain(
-      join(root, CHANGELOG_DIRECTORY, `${String(FIRST_PULL_REQUEST)}.${I18N.DEFAULT_LOCALE}.mdx`),
-    )
+    expect(pluginContainer.watchFiles).toContain(join(root, CHANGELOG_DIRECTORY, `${FIRST_PULL_REQUEST}.${I18N.DEFAULT_LOCALE}.mdx`))
 
     addDay({ day: 1, repository })
     await server.pluginContainer.watchChange(join(root, "README.md"), { event: "update" })
 
     await expect(pluginContainer.load(RESOLVED)).resolves.not.toContain(dateOf(1))
 
-    await server.pluginContainer.watchChange(
-      join(root, CHANGELOG_DIRECTORY, `${String(FIRST_PULL_REQUEST + 1)}.${I18N.DEFAULT_LOCALE}.mdx`),
-      {
-        event: "create",
-      },
-    )
+    await server.pluginContainer.watchChange(join(root, CHANGELOG_DIRECTORY, `${FIRST_PULL_REQUEST + 1}.${I18N.DEFAULT_LOCALE}.mdx`), {
+      event: "create",
+    })
 
     await expect(pluginContainer.load(RESOLVED)).resolves.toContain(dateOf(1))
   })

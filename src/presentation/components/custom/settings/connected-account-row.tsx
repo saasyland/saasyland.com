@@ -11,7 +11,8 @@ import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/present
 
 import { ProviderIcon } from "~/src/presentation/components/custom/auth/provider-icon"
 import { ConnectedAccountActions } from "~/src/presentation/components/custom/settings/connected-account-actions"
-import { SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
+
+import { SETTINGS_ROW_CLASS } from "~/src/presentation/styles/classes/settings"
 
 interface ConnectedAccountRowProps {
   readonly provider: (typeof OAUTH_PROVIDERS)[number]

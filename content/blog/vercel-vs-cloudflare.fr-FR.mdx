@@ -716,11 +716,7 @@ Un isolat dispose de 128 Mo de mémoire, et le Worker doit démarrer en une seco
 
 ### Déboguer la production
 
-Les traces d’appels d’un code bundlé sont difficiles à lire sans source maps, et les source maps alourdissent l’envoi. saasyland.com les a désactivées après que le plugin Vite de Cloudflare a commencé à les envoyer par défaut : avec environ 3 300 modules, les maps doublaient l’envoi, et l’API de Cloudflare le rejetait avec « multipart: message too large », comme le consigne le [commit 704bbef](https://github.com/saasyland/saasyland.com/commit/704bbef94). Le build n’en génère aucune pour le Worker :
-
-```ts title="vite.config.ts"
-  environments: { ssr: { build: { sourcemap: false } } },
-```
+Les traces d’appels d’un code bundlé sont difficiles à lire sans source maps, et les source maps alourdissent l’envoi. saasyland.com les a désactivées après que le plugin Vite de Cloudflare a commencé à les envoyer par défaut : avec environ 3 300 modules, les maps doublaient l’envoi, et l’API de Cloudflare le rejetait avec « multipart: message too large », comme le consigne le [commit 704bbef](https://github.com/saasyland/saasyland.com/commit/704bbef94). Le build n’en génère aucune pour le Worker, dont l’environnement dans `vite.config.ts` définit `sourcemap: false`.
 
 Les journaux sont conservés 7 jours sur Paid, les Version URLs ne peuvent pas être suivies avec tail, et une exécution locale dans `workerd` ne reproduit pas la façon dont les isolats sont créés, partagés et évincés en périphérie.
 

@@ -15,8 +15,8 @@ import {
 } from "~/src/modules/license/license.constants"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 
-import { logger } from "~/src/lib/logger"
-import { attemptAsync } from "~/src/lib/result"
+import { logger } from "~/src/lib/errors/logger"
+import { attemptAsync } from "~/src/lib/errors/result"
 
 type CurrentLicenseActivations =
   | {
@@ -34,7 +34,7 @@ export const getCurrentLicenseActivations = createServerFn({ method: "GET" })
   .middleware([authorized()])
   .handler(async ({ context }): Promise<CurrentLicenseActivations> => {
     const license = await getLicense(context.auth.user.id)
-    if (typeof license?.polarLicenseKeyId !== "string" || license.polarLicenseKeyId.length === 0) {
+    if (!license?.polarLicenseKeyId) {
       return { activations: [], limitActivations: 0, outcome: READ_OUTCOME.READY }
     }
 

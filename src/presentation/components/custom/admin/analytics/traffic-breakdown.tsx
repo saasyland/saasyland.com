@@ -4,11 +4,11 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import { trafficQuery } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.traffic"
+
 import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 
 import { TRAFFIC_BREAKDOWN, TRAFFIC_BREAKDOWNS } from "~/src/data/admin-analytics"
-
-import { trafficQuery } from "~/src/lib/analytics"
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/src/presentation/components/shadcn/tabs"
 

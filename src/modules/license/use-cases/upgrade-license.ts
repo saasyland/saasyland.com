@@ -20,7 +20,7 @@ interface UpgradeLicenseInput extends LicenseUpgrade {
 export const upgradeLicense = async ({ origin, polarOrderId, tier, userId }: UpgradeLicenseInput): Promise<boolean> => {
   const current = await getLicense(userId)
 
-  if (current?.status === LICENSE_STATUS.ACTIVE && current.polarOrderId === origin.order && current.polarLicenseKeyId !== null) {
+  if (current?.status === LICENSE_STATUS.ACTIVE && current.polarOrderId === origin.order && current.polarLicenseKeyId) {
     const belowTier = inArray(license.tier, lowerTiers(tier))
     const orderStands = notExists(revokedOrder(polarOrderId))
 

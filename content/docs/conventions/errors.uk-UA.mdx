@@ -4,9 +4,9 @@ description: "Один спосіб обробляти кожен збій: ко
 metaDescription: "Один спосіб обробляти кожен збій: Result із типом збою, межа помилок на точку входу, один формат логів і повідомлення для кожного коду."
 ---
 
-Код, який може зазнати збою, говорить про це у своєму типі. `attempt`, `attemptAsync` і `attemptExpected` з `src/lib/result.ts` виконують його й повертають `Result`: `{ ok: true, value }` або `{ ok: false, error, reason }`. Компілятор віддає `value` лише після того, як код перевірив `ok`, тож жоден викликач не може забути про збій. Збій, на який поблизу ніхто не може зреагувати, взагалі не перехоплюють: він доходить до єдиної межі помилок своєї точки входу.
+Код, який може зазнати збою, говорить про це у своєму типі. `attempt`, `attemptAsync` і `attemptExpected` з `src/lib/errors/result.ts` виконують його й повертають `Result`: `{ ok: true, value }` або `{ ok: false, error, reason }`. Компілятор віддає `value` лише після того, як код перевірив `ok`, тож жоден викликач не може забути про збій. Збій, на який поблизу ніхто не може зреагувати, взагалі не перехоплюють: він доходить до єдиної межі помилок своєї точки входу.
 
-У JavaScript немає іншого способу отримати кинуту помилку, крім `try`, тому `src/lib/result.ts` містить дві інструкції `try`, а іншому коду вони не потрібні. `code-style/errors-as-results` відхиляє `try`, `.catch()` промісу, другий аргумент `.then()` і результат, якого ніхто не читає, а `code-style/no-switch` відхиляє `switch`. Обидва правила діють у всьому репозиторії, зокрема в тестах і скриптах. `.catch()` із Zod проходить, бо задає схемі значення за замовчуванням.
+У JavaScript немає іншого способу отримати кинуту помилку, крім `try`, тому `src/lib/errors/result.ts` містить дві інструкції `try`, а іншому коду вони не потрібні. `code-style/errors-as-results` відхиляє `try`, `.catch()` промісу, другий аргумент `.then()` і результат, якого ніхто не читає, а `code-style/no-switch` відхиляє `switch`. Обидва правила діють у всьому репозиторії, зокрема в тестах і скриптах. `.catch()` із Zod проходить, бо задає схемі значення за замовчуванням.
 
 ## Що використовувати [#which-one]
 
@@ -25,7 +25,7 @@ metaDescription: "Один спосіб обробляти кожен збій: 
 
 `decodeUri` показує форму, яку повторює кожне інше місце: виконати, перевірити `ok`, відповісти. Спершу йде успіх, а після нього збій.
 
-```ts title="src/lib/decode-uri.ts"
+```ts title="src/lib/encoding/decode-uri.ts"
 export const decodeUri = (text: string): string => {
   const decoded = attempt(() => decodeURIComponent(text))
 
@@ -39,8 +39,8 @@ export const decodeUri = (text: string): string => {
 
 `attemptExpected` приймає збої, на які код має відповідь, кожен із `reason`, а будь-яку іншу помилку кидає далі без змін. У збереження допису є один такий: GitHub відмовляється переміщати гілку, яку вже перемістив хтось інший.
 
-```ts title="src/lib/post-editor.ts"
-  const placeBranch = current === undefined ? createBranch : moveBranch
+```ts title="src/lib/blog/post-editor.ts"
+  const placeBranch = typeof current === "string" ? moveBranch : createBranch
 
   const placed = await attemptExpected({
     expected: [{ matches: isRefused, reason: POST_SAVE.CONFLICT }],
@@ -77,15 +77,15 @@ export const signUpBuyer = async (origin: string): Promise<Buyer> => {
 
 Кожна точка входу має одне місце, яке приймає те, чого ніхто не очікував. На сервері воно записує помилку в лог і відповідає без її подробиць. У браузері показує, що відвідувач може зробити далі:
 
-| Точка входу                        | Межа помилок                                                                                   |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Серверна функція                   | `withRequest` у `src/lib/with-request.ts`, який виконують також `authorized` і `withRateLimit` |
-| Better Auth та ліцензійний API CLI | `auth.handler.ts` і `license.api.ts`, які відповідають у форматі, який читають їхні клієнти    |
-| Будь-який інший запит до Worker    | Обробник `fetch` у `src/server.ts`                                                             |
-| Заплановане завдання               | Обробник `scheduled` у `src/server.ts`; інші завдання розкладу все одно виконуються            |
-| Сторінка в браузері                | Компонент помилки маршрутизатора, `DefaultError`, і межі помилок розділів                      |
+| Точка входу                        | Межа помилок                                                                                        |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Серверна функція                   | `withRequest` у `src/lib/http/with-request.ts`, який виконують також `authorized` і `withRateLimit` |
+| Better Auth та ліцензійний API CLI | `auth.handler.ts` і `license.api.ts`, які відповідають у форматі, який читають їхні клієнти         |
+| Будь-який інший запит до Worker    | `appResponse` у `src/integrations/cloudflare-workers/workers.app-response.ts`                       |
+| Заплановане завдання               | `runScheduledTasks` у `workers.scheduled-tasks.ts`; інші завдання розкладу все одно виконуються     |
+| Сторінка в браузері                | Компонент помилки маршрутизатора, `DefaultError`, і межі помилок розділів                           |
 
-```ts title="src/lib/with-request.ts"
+```ts title="src/lib/http/with-request.ts"
 export const withRequest = createMiddleware({ type: "function" }).server(async ({ next }) => {
   const result = await attemptAsync(() => next({ context: { requestHeaders: getRequest().headers } }))
 
@@ -101,9 +101,9 @@ export const withRequest = createMiddleware({ type: "function" }).server(async (
 
 ## Записуйте в лог один раз і в одному форматі [#logging]
 
-Кожен запис у лог застосунку проходить через `logger` з `src/lib/logger.ts`, а правило лінтера `no-console` забороняє консоль усюди деінде. `logger.warn` і `logger.info` записують подію з її подробицями, а `logger.error` записує кожен збій однаково: подію з назвою `<area>.<what>.failed`, значення, за якими можна знайти запис, і помилку з її причиною та стеком. `LOG_EVENT` у `src/modules/_core/constants/log-events.ts` — єдиний список подій, згрупований за областями, і жодної іншої назви `logger` не приймає. Шукайте подію в Workers Logs. Значення, прив’язані до невдалого запиту, не записуються, бо можуть містити персональні дані. Записує збій лише той код, який на нього відповідає, тож кожен потрапляє в лог один раз.
+Кожен запис у лог застосунку проходить через `logger` з `src/lib/errors/logger.ts`, а правило лінтера `no-console` забороняє консоль усюди деінде. `logger.warn` і `logger.info` записують подію з її подробицями, а `logger.error` записує кожен збій однаково: подію з назвою `<area>.<what>.failed`, значення, за якими можна знайти запис, і помилку з її причиною та стеком. `LOG_EVENT` у `src/modules/_core/constants/log-events.ts` — єдиний список подій, згрупований за областями, і жодної іншої назви `logger` не приймає. Шукайте подію в Workers Logs. Значення, прив’язані до невдалого запиту, не записуються, бо можуть містити персональні дані. Записує збій лише той код, який на нього відповідає, тож кожен потрапляє в лог один раз.
 
-```ts title="src/lib/analytics.ts"
+```ts title="src/integrations/cloudflare-analytics-engine/analytics-engine.traffic.ts"
   .handler(async ({ data }): Promise<Traffic> => {
     const credentials = analyticsCredentials()
     if (!credentials) {
@@ -128,7 +128,7 @@ export const withRequest = createMiddleware({ type: "function" }).server(async (
 
 - Логи й повідомлення кинутих помилок призначені для розробників, тому вони англійською, і їх ніколи не перекладають і не показують.
 - До браузера доходить лише код. `useErrorMessage()` з `src/hooks/use-error-message.ts` перетворює його на текст мовою відвідувача з `errors.codes` або `auth.errors`. Новому коду потрібне повідомлення в кожній локалі.
-- Форма, кнопка чи будь-яка інша мутація показує його через `toast.error(errorMessage(error))`. Жоден компонент не показує `error.message`. Кнопка, яка копіює, викликає `copyText` з `src/lib/copy-text.ts`, а той показує, вдалося це чи ні.
+- Форма, кнопка чи будь-яка інша мутація показує його через `toast.error(errorMessage(error))`. Жоден компонент не показує `error.message`. Кнопка, яка копіює, викликає `copyText` з `src/lib/browser/copy-text.ts`, а той показує, вдалося це чи ні.
 - `Result` містить початкову помилку, тому жодна серверна функція його не повертає. Відмова — це `AppError`, який сторінка показує так, як описано вище. Відповідь, що має кілька станів, називає свій стан в одному полі, `outcome`, за допомогою константи: `READ_OUTCOME` для того, що провайдер може не надати, `POST_SAVE` для збереженого допису. Сторінка порівнює це поле й ніколи не шукає властивість, яку мають лише деякі відповіді.
 
 ## Обирайте за допомогою об’єкта [#choices]

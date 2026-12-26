@@ -12,7 +12,7 @@ import { COURSE_STATUS } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 import { coursePath } from "~/src/modules/course/course.utils"
 
-import { copyText } from "~/src/lib/copy-text"
+import { copyText } from "~/src/lib/browser/copy-text"
 
 import { DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/components/shadcn/dropdown-menu"
 

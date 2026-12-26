@@ -80,7 +80,7 @@ const summary = ({
 const test = base.extend<{ cliMachine: CliMachine }>({
   cliMachine: async ({ origin }, runWith, { parallelIndex }) => {
     const license = TEST_CLI_LICENSES[parallelIndex]
-    assert.ok(license, `e2e/data/licenses.ts seeds no CLI licence for parallel worker ${String(parallelIndex)}`)
+    assert.ok(license, `e2e/data/licenses.ts seeds no CLI licence for parallel worker ${parallelIndex}`)
     const machine = await deriveMachineId(ACTIVATION_KIND.MACHINE, [crypto.randomUUID()])
     const connection = { credentials: { key: license.key, machine }, origin }
 

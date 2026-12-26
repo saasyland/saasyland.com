@@ -16,19 +16,20 @@ import { LESSON_PLAYBACK_STALE_MS, LESSON_QUERY_KEYS, LESSON_STATUS } from "~/sr
 import { playableVideo } from "~/src/modules/lesson/lesson.playable"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
-import { recordPaidLessonOpened, resolveStoredViewer } from "~/src/modules/lesson/lesson.viewer"
+import { resolveStoredViewer } from "~/src/modules/lesson/lesson.viewer"
 import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
+import { recordLessonOpened } from "~/src/modules/license/use-cases/record-lesson-opened"
 import { createPlayback } from "~/src/modules/video/video.playback"
 import { video } from "~/src/modules/video/video.schema"
 
-import { withRequest } from "~/src/lib/with-request"
+import { withRequest } from "~/src/lib/http/with-request"
 
 export const getLessonPlayback = createServerFn({ method: "GET" })
   .middleware([withRequest])
   .validator((input: Lesson["getLessonPlayback"]) => lessonZodSchemas.getLessonPlayback.parse(input))
   .handler(async ({ data: { courseSlug, lessonSlug } }) => {
     const rows = await db
-      .select({ access: lesson.access, captionLocales: video.captionLocales, id: video.id, lessonId: lesson.id })
+      .select({ captionLocales: video.captionLocales, id: video.id, lesson: { access: lesson.access, id: lesson.id } })
       .from(lesson)
       .innerJoin(course, eq(course.id, lesson.courseId))
       .innerJoin(video, playableVideo)
@@ -44,18 +45,21 @@ export const getLessonPlayback = createServerFn({ method: "GET" })
     const row = foundRow(rows)
 
     const viewer = await resolveStoredViewer()
-    if (hasLessonAccess({ access: row.access, viewer })) {
-      await recordPaidLessonOpened({ lesson: { access: row.access, id: row.lessonId }, viewer })
+    if (hasLessonAccess({ access: row.lesson.access, viewer })) {
+      const [playback] = await Promise.all([
+        createPlayback({ now: Date.now(), secret: env.AUTH_SECRET, video: row }),
+        recordLessonOpened({ lesson: row.lesson, viewer }),
+      ])
 
-      return createPlayback({ now: Date.now(), secret: env.AUTH_SECRET, video: row })
+      return playback
     }
 
-    throw new AppError(viewer.userId === undefined ? ERROR_CODES.UNAUTHORIZED : ERROR_CODES.FORBIDDEN)
+    throw new AppError(viewer ? ERROR_CODES.FORBIDDEN : ERROR_CODES.UNAUTHORIZED)
   })
 
-export const lessonPlaybackQuery = (input: Lesson["getLessonPlayback"]) =>
+export const lessonPlaybackQuery = ({ courseSlug, lessonSlug }: Lesson["getLessonPlayback"]) =>
   queryOptions({
-    queryFn: () => getLessonPlayback({ data: input }),
-    queryKey: [...LESSON_QUERY_KEYS.PLAYBACK, input.courseSlug, input.lessonSlug],
+    queryFn: () => getLessonPlayback({ data: { courseSlug, lessonSlug } }),
+    queryKey: [...LESSON_QUERY_KEYS.PLAYBACK, courseSlug, lessonSlug],
     staleTime: LESSON_PLAYBACK_STALE_MS,
   })

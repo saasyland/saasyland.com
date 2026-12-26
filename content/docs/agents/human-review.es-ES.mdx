@@ -29,7 +29,7 @@ El agente solo cambia una de estas rutas cuando la tarea lo necesita. Nombra cad
 
 ## La comprobación de la etiqueta [#the-label-check]
 
-`.github/workflows/human-review.yml` ejecuta el job `Human review label` en una pull request cuando se abre, se reabre o se marca como lista para revisión, cuando le llegan commits nuevos y cuando se añade o se quita una etiqueta. El workflow se ejecuta en `pull_request_target`, así que GitHub lo toma de la rama por defecto. Hace checkout de la rama por defecto, enumera los archivos que cambia la pull request, los renombrados con sus dos nombres, y ejecuta sobre la lista el `src/platform/ci/verify-human-review.ts` de esa rama. La lista, el script y el workflow que juzgan una pull request vienen todos de `main`, y no se ejecuta ningún código de la pull request.
+`.github/workflows/human-review.yml` ejecuta el job `Human review label` en una pull request cuando se abre, se reabre o se marca como lista para revisión, cuando le llegan commits nuevos y cuando se añade o se quita una etiqueta. El workflow se ejecuta en `pull_request_target`, así que GitHub lo toma de la rama por defecto. Hace checkout de la rama por defecto, enumera los archivos que cambia la pull request, los renombrados con sus dos nombres, y ejecuta sobre la lista el `src/lib/ci/verify-human-review.ts` de esa rama. La lista, el script y el workflow que juzgan una pull request vienen todos de `main`, y no se ejecuta ningún código de la pull request.
 
 - Una pull request que no cambia ninguna ruta bajo revisión humana pasa.
 - Una que cambia una de esas rutas falla, y el mensaje enumera las rutas, hasta que una persona que ha leído el cambio añade la etiqueta `human-review-approved`. Añadirla vuelve a ejecutar la comprobación, y pasa. `AGENTS.md` dice a cada agente que nunca añada la etiqueta.
@@ -55,7 +55,7 @@ El ruleset que protege `main` exige esta comprobación, así que una pull reques
 
 ## Hooks [#hooks]
 
-Tras cada archivo que Claude Code edita o escribe, `src/platform/agent-hooks/format-edited-file.ts` ejecuta `vp fmt` sobre él, y también `vp lint --fix` si es un archivo JavaScript o TypeScript. Un archivo fuera del repositorio queda intacto. Cuando el linter aún informa de un problema, el hook devuelve su salida al agente, que lo corrige antes de seguir. Cuando empieza una sesión, `src/platform/agent-hooks/output-free-test-port.ts` nombra un puerto libre para las pruebas en el navegador ([Configurar tu agente](/docs/agents/set-up#worktree-and-port)).
+Tras cada archivo que Claude Code edita o escribe, `src/lib/agent-hooks/format-edited-file.ts` ejecuta `vp fmt` sobre él, y también `vp lint --fix` si es un archivo JavaScript o TypeScript. Un archivo fuera del repositorio queda intacto. Cuando el linter aún informa de un problema, el hook devuelve su salida al agente, que lo corrige antes de seguir. Cuando empieza una sesión, `src/lib/agent-hooks/output-free-test-port.ts` nombra un puerto libre para las pruebas en el navegador ([Configurar tu agente](/docs/agents/set-up#worktree-and-port)).
 
 ## Qué hace una fusión por sí sola [#what-a-merge-does-by-itself]
 

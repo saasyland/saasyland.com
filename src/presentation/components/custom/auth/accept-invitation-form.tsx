@@ -23,10 +23,11 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 
-import { AUTH_FIELD_CLASSES } from "~/src/presentation/components/custom/auth/auth-styles"
 import { PasswordInput } from "~/src/presentation/components/custom/auth/password-input"
 import { PasswordRequirements } from "~/src/presentation/components/custom/auth/password-requirements"
-import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
+import { ValidationFieldError } from "~/src/presentation/components/custom/feedback/validation-field-error"
+
+import { AUTH_FIELD_CLASSES } from "~/src/presentation/styles/classes/auth"
 
 import { APP_NAME } from "~/src/presentation/branding"
 
@@ -168,7 +169,7 @@ export const AcceptInvitationForm = ({ email }: { readonly email: string }): JSX
 
       <Button className={AUTH_FIELD_CLASSES.SUBMIT} isPending={accept.isPending} type="submit">
         {accept.isPending && <Loader2 aria-hidden className="size-4 animate-spin" strokeWidth={1.5} />}
-        {t(accept.isPending ? "pages.auth.invite.form.submitting" : "pages.auth.invite.form.submit")}
+        {accept.isPending ? t("pages.auth.invite.form.submitting") : t("pages.auth.invite.form.submit")}
       </Button>
     </form>
   )

@@ -14,17 +14,16 @@ import { WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/modules/_core/constants/e
 import { NAVIGATION_PENDING_MIN_MS, NAVIGATION_PENDING_MS, NAVIGATION_PRELOAD_DELAY_MS } from "~/src/modules/_core/constants/navigation"
 import { markSessionOnDocument } from "~/src/modules/session/session.document"
 
-import { restoreLostPointerDowns } from "~/src/lib/lost-pointer-down"
-import { moveFocusAfterNavigation } from "~/src/lib/navigation-focus"
-import { listenForStaleBuilds } from "~/src/lib/stale-build"
+import { moveFocusAfterNavigation } from "~/src/lib/navigation/navigation-focus"
 
-import { DefaultError } from "~/src/presentation/components/custom/default-error"
-import { DefaultNotFound } from "~/src/presentation/components/custom/default-not-found"
+import { DefaultError } from "~/src/presentation/components/custom/page/default-error"
+import { DefaultNotFound } from "~/src/presentation/components/custom/page/default-not-found"
 
 import { routeTree } from "~/src/routeTree.gen"
 
 export interface RouterContext {
   readonly queryClient: QueryClient
+  readonly timeZone?: string
 }
 
 interface QueryError {
@@ -94,12 +93,7 @@ export const getRouter = () => {
   })
 
   setupRouterSsrQueryIntegration({ queryClient, router })
-
-  if (!router.isServer) {
-    listenForStaleBuilds()
-    restoreLostPointerDowns()
-    moveFocusAfterNavigation(router)
-  }
+  moveFocusAfterNavigation(router)
 
   return router
 }

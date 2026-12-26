@@ -3,6 +3,7 @@ import { getRequest } from "@tanstack/react-start/server"
 import { getIP, isAPIError } from "better-auth/api"
 
 import { type Permission, hasPermission } from "~/src/integrations/better-auth/auth.access"
+import { UNKNOWN_CLIENT } from "~/src/integrations/better-auth/auth.constants"
 import { authErrorKey } from "~/src/integrations/better-auth/auth.errors"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { getRequestSession, getStoredRequestSession } from "~/src/integrations/better-auth/auth.session"
@@ -15,10 +16,8 @@ import { SECURITY_OUTCOME } from "~/src/modules/audit-log/audit-log.constants"
 import { logSecurityEvent } from "~/src/modules/audit-log/audit-log.security"
 import { withinRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 
-import { attemptAsync } from "~/src/lib/result"
-import { withRequest } from "~/src/lib/with-request"
-
-const UNKNOWN_CLIENT = "unknown"
+import { attemptAsync } from "~/src/lib/errors/result"
+import { withRequest } from "~/src/lib/http/with-request"
 
 export const clientAddress = createServerOnlyFn((headers: Headers): string => getIP(headers, auth.options) ?? UNKNOWN_CLIENT)
 
@@ -45,13 +44,13 @@ const permissionRefusal = ({
 const withAuthErrors = createMiddleware({ type: "function" })
   .middleware([withRequest])
   .server(async ({ next }) => {
-    const answered = await attemptAsync(() => next())
+    const result = await attemptAsync(() => next())
 
-    if (answered.ok) {
-      return answered.value
+    if (result.ok) {
+      return result.value
     }
 
-    throw isAPIError(answered.error) ? new AppError(ERROR_CODES.AUTH_API_ERROR, authErrorKey(answered.error)) : answered.error
+    throw isAPIError(result.error) ? new AppError(ERROR_CODES.AUTH_API_ERROR, authErrorKey(result.error)) : result.error
   })
 
 export const authorized = (permission?: Permission) =>

@@ -2,10 +2,6 @@ import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { insertEach } from "~/src/platform/testing/lib/d1"
-import { executeQuery } from "~/src/platform/testing/lib/query"
-import { signInAs, signOut } from "~/src/platform/testing/lib/session"
-
 import { ROLE_CODES, ROLE_VALUES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -17,6 +13,10 @@ import { TIMEZONE_CODES, USER_STATUS, USER_STATUSES } from "~/src/modules/user/u
 import { user } from "~/src/modules/user/user.schema"
 import type { User } from "~/src/modules/user/user.types"
 import { getUserStatus } from "~/src/modules/user/user.utils"
+
+import { insertEach } from "~/src/lib/testing/lib/d1"
+import { executeQuery } from "~/src/lib/testing/lib/query"
+import { signInAs, signOut } from "~/src/lib/testing/lib/session"
 
 const idsOf = async (input: User["getUsers"]): Promise<string[]> => {
   const { rows } = await executeQuery(getUsersPageQuery(input))

@@ -3,6 +3,8 @@ import process from "node:process"
 import { setTimeout as sleep } from "node:timers/promises"
 import * as zod from "zod"
 
+import { PLAYWRIGHT_DISTRIBUTION, PLAYWRIGHT_IMAGE, playwrightImage } from "~/src/lib/dependencies/playwright-image"
+import { attemptAsync } from "~/src/lib/errors/result"
 import {
   FAILURE_EXIT_CODE,
   PACKAGE_EXECUTABLE,
@@ -10,12 +12,10 @@ import {
   SYSTEM_EXECUTABLE,
   packageExecutable,
   runCommand,
+  runProgramAsync,
   scriptArguments,
   systemExecutable,
-} from "~/src/platform/executables"
-import { PLAYWRIGHT_DISTRIBUTION, PLAYWRIGHT_IMAGE, playwrightImage } from "~/src/platform/toolchain/playwright-image"
-
-import { attemptAsync } from "~/src/lib/result"
+} from "~/src/lib/programs/executables"
 
 import { VISUAL_BROWSER_VARIABLE, VISUAL_PROJECT } from "~/e2e/data/visual"
 import { PLAYWRIGHT_CONFIG_DIRECTORY, SERVER_URL } from "~/e2e/playwright.config"
@@ -40,7 +40,7 @@ const docker = (args: readonly string[]): string => {
     return stdout.trim()
   }
 
-  throw new Error(`docker ${args.join(" ")} exited with ${String(status)}`)
+  throw new Error(`docker ${args.join(" ")} exited with ${status}`)
 }
 
 const startBrowser = (version: string): string => {
@@ -59,7 +59,7 @@ const startBrowser = (version: string): string => {
       "--platform",
       PLAYWRIGHT_IMAGE.PLATFORM,
       "--publish",
-      `127.0.0.1::${String(VISUAL_BROWSER.PORT)}`,
+      `127.0.0.1::${VISUAL_BROWSER.PORT}`,
       "--user",
       VISUAL_BROWSER.USER,
       "--workdir",
@@ -85,7 +85,7 @@ const waitUntilListening = async ({ container, deadline }: { readonly container:
   }
 
   if (Date.now() > deadline) {
-    throw new Error(`The browser server in ${container} did not start within ${String(START_TIMEOUT_MS)} ms`)
+    throw new Error(`The browser server in ${container} did not start within ${START_TIMEOUT_MS} ms`)
   }
 
   await sleep(POLL_INTERVAL_MS)
@@ -93,8 +93,8 @@ const waitUntilListening = async ({ container, deadline }: { readonly container:
 }
 
 const refuseRunningServer = async (): Promise<void> => {
-  const answer = await attemptAsync(() => fetch(SERVER_URL))
-  if (answer.ok) {
+  const result = await attemptAsync(() => fetch(SERVER_URL))
+  if (result.ok) {
     throw new Error(
       `A server already answers at ${SERVER_URL}. The visual tests compare the seeded test data, so stop that server and run them again: Playwright then resets the database, builds and starts its own.`,
     )
@@ -112,7 +112,7 @@ const runVisualTests = async (): Promise<number> => {
   })
 
   await waitUntilListening({ container, deadline: Date.now() + START_TIMEOUT_MS })
-  const [published] = docker(["port", container, `${String(VISUAL_BROWSER.PORT)}/tcp`]).split("\n")
+  const [published] = docker(["port", container, `${VISUAL_BROWSER.PORT}/tcp`]).split("\n")
   const address = addressSchema.parse(published)
   const env = { ...process.env, [VISUAL_BROWSER_VARIABLE]: `ws://${address}/` }
 
@@ -123,7 +123,7 @@ const runVisualTests = async (): Promise<number> => {
   }).status
 }
 
-if (import.meta.main) {
+const main = async (): Promise<void> => {
   process.on("SIGINT", () => {
     process.exitCode = INTERRUPTED_EXIT_CODE
   })
@@ -136,3 +136,5 @@ if (import.meta.main) {
     process.exitCode = FAILURE_EXIT_CODE
   }
 }
+
+await runProgramAsync({ main, meta: import.meta })

@@ -127,8 +127,8 @@ export const getCurrentCourses = createServerFn({ method: "GET" })
     }
   })
 
-export const currentCoursesQuery = (input: Course["getCurrentCourses"]) =>
+export const currentCoursesQuery = ({ locale }: Course["getCurrentCourses"]) =>
   queryOptions({
-    queryFn: () => getCurrentCourses({ data: input }),
-    queryKey: [...COURSE_QUERY_KEYS.CURRENT, input.locale],
+    queryFn: () => getCurrentCourses({ data: { locale } }),
+    queryKey: [...COURSE_QUERY_KEYS.CURRENT, locale],
   })

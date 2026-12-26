@@ -2,8 +2,9 @@ import type { JSX } from "react"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { DASHBOARD_STAT_TILE_CLASS } from "~/src/presentation/components/custom/admin/dashboard/dashboard-styles"
 import { StatFiguresPending } from "~/src/presentation/components/custom/admin/dashboard/stat-figures-pending"
+
+import { DASHBOARD_STAT_TILE_CLASS } from "~/src/presentation/styles/classes/dashboard"
 
 export const StatTilePending = (): JSX.Element => (
   <div className={DASHBOARD_STAT_TILE_CLASS}>

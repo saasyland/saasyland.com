@@ -14,11 +14,12 @@ import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
 import { useRole } from "~/src/hooks/use-role"
 
 import { CourseProgressPending } from "~/src/presentation/components/custom/admin/courses/course-progress-pending"
-import { DASHBOARD_PANELS_CLASS } from "~/src/presentation/components/custom/admin/dashboard/dashboard-styles"
 import { NewestUsersPending } from "~/src/presentation/components/custom/admin/dashboard/newest-users-pending"
 import { RecentActivityPending } from "~/src/presentation/components/custom/admin/dashboard/recent-activity-pending"
 import { LicenseCountsPending } from "~/src/presentation/components/custom/admin/license/license-counts-pending"
 import { UnlicensedOrdersPending } from "~/src/presentation/components/custom/admin/license/unlicensed-orders-pending"
+
+import { DASHBOARD_PANELS_CLASS } from "~/src/presentation/styles/classes/dashboard"
 
 interface DashboardPanel {
   readonly key: string

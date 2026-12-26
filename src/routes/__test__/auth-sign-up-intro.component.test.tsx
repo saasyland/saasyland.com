@@ -4,8 +4,6 @@ import { getRequest } from "@tanstack/react-start/server"
 import { act, render, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
-
 import { TranslationsProvider } from "~/src/providers/translations-provider"
 
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
@@ -14,6 +12,8 @@ import type { getCurrentSession } from "~/src/modules/session/use-cases/get-curr
 import { Route as RootRoute } from "~/src/routes/__root"
 import { Route as AuthRoute } from "~/src/routes/auth"
 import { Route as SignUpRoute } from "~/src/routes/auth.sign-up"
+
+import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
 
 import pricingMessages from "~/messages/en-US/components.custom.pricing.json"
 import pagesAuthSignUpMessages from "~/messages/en-US/pages.auth.sign-up.json"

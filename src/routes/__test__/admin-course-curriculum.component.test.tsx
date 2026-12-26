@@ -2,8 +2,6 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react"
 import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { fill } from "~/src/platform/testing/lib/fill"
-
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { CHAPTER_MUTATION_KEYS } from "~/src/modules/chapter/chapter.constants"
 import type { createChapterMutation } from "~/src/modules/chapter/use-cases/create-chapter"
@@ -22,6 +20,8 @@ import {
   lessonRow,
   renderAdminCourses,
 } from "~/src/routes/__test__/fixtures/admin-course-router"
+
+import { fill } from "~/src/lib/testing/lib/fill"
 
 import validations from "~/messages/en-US/course.validations.json"
 import errors from "~/messages/en-US/errors.json"

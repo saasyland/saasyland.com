@@ -6,9 +6,6 @@ import { type Messages, createTranslator } from "use-intl"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { FLOWS } from "~/src/platform/flow-inventory"
-import { present } from "~/src/platform/testing/lib/present"
-
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
@@ -18,6 +15,9 @@ import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
 
 import { TIER_FEATURES } from "~/src/data/license"
 import { COURSE_PLATFORM_VALUES } from "~/src/data/marketing"
+
+import { FLOWS } from "~/src/lib/checks/flow-inventory"
+import { present } from "~/src/lib/testing/lib/present"
 
 import { tableRows } from "~/src/presentation/components/custom/repository-fact/__test__/fixtures/repository-table"
 import { RepositoryTable } from "~/src/presentation/components/custom/repository-fact/repository-table"

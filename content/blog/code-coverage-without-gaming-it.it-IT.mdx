@@ -158,7 +158,7 @@ Ogni strumento di copertura permette a un commento di togliere codice dal report
 
 Il nostro repository vieta i commenti, tranne una sola riga con il link al punto in cui si trova la motivazione, e il controllo dei commenti segnalava già qualsiasi direttiva `oxlint-disable`, `eslint-disable` o `@ts-` anche quando termina con un link. Scrivendo questo articolo abbiamo provato la scappatoia più ovvia, e ha funzionato: `// v8 ignore next https://vitest.dev/guide/coverage` sono tre parole e un link, quindi ha superato sia la regola di lint sia `bun run check:comments`, e Vitest gli ha obbedito. In un file di prova, l’`if` che lo seguiva è sparito dal report, mentre un ripiego `??` senza direttiva, più in basso nello stesso file, risultava ancora come ramo scoperto. Nessun agente aveva ancora preso questa strada. La pull request che pubblica questo articolo la chiude: il pattern che riconosce le direttive ora trova le direttive di copertura in qualsiasi punto di un commento.
 
-```ts title="src/platform/lint/code-style-plugin.ts"
+```ts title="src/lib/lint/code-style-plugin.ts"
 const DIRECTIVE =
   /(?:^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable))|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
 ```
@@ -219,8 +219,8 @@ Ora un unico type guard dice quando un upgrade esiste, i chiamanti decidono una 
 ```ts title="src/modules/license/license.upgrades.ts"
 export const canUpgrade = (license: License["select"] | undefined, tier: LicenseTier): license is UpgradableLicense =>
   license?.status === LICENSE_STATUS.ACTIVE &&
-  license.polarOrderId !== null &&
-  license.polarLicenseKeyId !== null &&
+  Boolean(license.polarOrderId) &&
+  Boolean(license.polarLicenseKeyId) &&
   isUpgrade({ from: license.tier, to: tier })
 ```
 
@@ -250,7 +250,7 @@ Uno stub sostituisce qualcosa di reale con qualcosa che risponde come serve al t
 
 Al posto degli stub permissivi ora c’è, per ogni provider, un test double che controlla ciò che controlla il provider. Ogni test Vitest sostituisce `fetch` con un router verso questi double. Il double di Resend valida ogni richiesta con uno schema rigoroso tipizzato a partire dal modello di richiesta dello stesso SDK, rifiuta una chiave di idempotenza fuori dall’intervallo da 1 a 256 caratteri, e risponde 409 quando una chiave viene riusata per un’email diversa, come fa Resend. Il double di Polar rifiuta un prodotto o uno sconto che l’organizzazione non ha. Un host che nessun double serve fallisce come una rete offline. E una richiesta che il provider rifiuterebbe fa fallire il test, anche quando il codice sotto test ha ingoiato l’errore, come succede con un’email in background:
 
-```ts title="src/platform/testing/setup.ts"
+```ts title="src/lib/testing/setup.ts"
 afterEach(() => {
   destroyAnnouncer()
 

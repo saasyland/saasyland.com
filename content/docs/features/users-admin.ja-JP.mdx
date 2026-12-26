@@ -46,7 +46,7 @@ const UsersAllPage = (): JSX.Element => {
 ```
 
 - `getUsersPageQuery` はサーバー関数 `getUsers`（`src/modules/user/use-cases/get-users.ts`、権限 `user: ["list"]`）を呼び出します。`userZodSchemas.getUsers` がグリッドのリクエストを検証し、ページ送り、並べ替え、検索、すべての絞り込みはサーバー側で行います。
-- 検索は名前とメールアドレスを対象にします。絞り込みは、ユーザーをテキストで、ロールとステータスを複数選択で、メール確認と 2FA をはい・いいえで、タイムゾーンを複数選択で、作成日時と更新日時を日の範囲で指定します。 ライセンス機能があると、`get-users.ts` の `SEARCH_MATCHES` にあるその要素 `holdsLicenseKey` により、検索はライセンスキー全体にも一致するため、貼り付けたキーからそれを持つアカウントがわかります（[ライセンス](/docs/features/licences#licence-tools-in-the-admin)）。
+- 検索は名前とメールアドレスを対象にします。絞り込みは、ユーザーをテキストで、ロールとステータスを複数選択で、メール確認と 2FA をはい・いいえで、タイムゾーンを複数選択で、作成日時と更新日時を日の範囲で指定します。 ライセンス機能があると、`get-users.ts` の検索のうちこの機能が受け持つ部分 `holdsLicenseKey` により、検索はライセンスキー全体にも一致するため、貼り付けたキーからそれを持つアカウントがわかります（[ライセンス](/docs/features/licences#licence-tools-in-the-admin)）。
 - ステータスは列ではありません。`getUserStatus`（`user.utils.ts`）が `banned` と `emailVerified` から `banned`、`pending`、`active` を導き、サーバーは同じ SQL の `case` 式で並べ替えと絞り込みを行います。`UserStatusBadge`（`user-status-badge.tsx`）がテーブルとプロフィールでステータスを表示します。
 - `useUserColumns` は `src/presentation/components/custom/admin/users/user-columns.tsx` にあり、各ユーザーの名前はそのユーザーのプロフィールへリンクし、ユーザー列は左端に固定されます。最初に表示されるのはユーザー、ロール、ステータス、メール確認、作成日時で、2FA、タイムゾーン、更新日時は「列」メニューから表示できます。作成日時と更新日時は `common.dateTime` メッセージを使い、閲覧者自身のタイムゾーンで略称付きで表示されるため、どちらの列も 1 つのタイムゾーンで表示され、並べ替えられます。
 - 各行の末尾には、グリッドの `rowActions` として `UserActions` が右端に固定されて表示されます。これは ⋯ ボタン（`RowMenu`）1 つで、そのメニューからユーザーの編集、ロールの変更、パスワードのリセット、代理ログインができ、区切り線の後に利用停止と削除が続きます。CSV はユーザーを `name <email>` の形式で書き出し、ロール、ステータス、はい・いいえはテーブルの表示どおりに書き出します。

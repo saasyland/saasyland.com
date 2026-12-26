@@ -10,7 +10,7 @@ import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 
 import { Route as PostEditorRoute } from "~/src/routes/admin.blog.$slug"
 
-import { type PostEditorData, postEditorQuery, publishStatusQuery } from "~/src/lib/post-editor"
+import { type PostEditorData, postEditorQuery, publishStatusQuery } from "~/src/lib/blog/post-editor"
 
 import { adminMessages, adminQueryClient } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 

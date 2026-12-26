@@ -1,8 +1,6 @@
 import { globSync, readFileSync } from "node:fs"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeQuery } from "~/src/platform/testing/lib/query"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { getRequestSession } from "~/src/integrations/better-auth/auth.session"
@@ -11,12 +9,13 @@ import { refreshStarCount } from "~/src/integrations/github/github.stars"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
 
-import { comparedPostsQuery } from "~/src/lib/compared-posts"
-import { landingNotesQuery } from "~/src/lib/landing-notes"
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { comparedPostsQuery } from "~/src/lib/blog/compared-posts"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { landingNotesQuery } from "~/src/lib/landing/landing-notes"
+import { executeQuery } from "~/src/lib/testing/lib/query"
 
 const SOURCES = "src/**/*.{ts,tsx}"
-const UNSCANNED_SOURCES = /\/__test__\/|^src\/platform\/testing\//u
+const UNSCANNED_SOURCES = /\/__test__\/|^src\/lib\/testing\//u
 const PUBLIC_QUERY = "meta: { public: true"
 
 const PUBLIC_QUERIES: Readonly<Record<string, () => Promise<unknown>>> = {
@@ -25,8 +24,8 @@ const PUBLIC_QUERIES: Readonly<Record<string, () => Promise<unknown>>> = {
   "src/integrations/use-intl/i18n.messages.ts": () =>
     executeQuery(messagesQueryOptions({ locale: I18N.DEFAULT_LOCALE, namespace: "common" })),
 
-  "src/lib/compared-posts.ts": () => executeQuery(comparedPostsQuery(I18N.DEFAULT_LOCALE)),
-  "src/lib/landing-notes.ts": () => executeQuery(landingNotesQuery(I18N.DEFAULT_LOCALE)),
+  "src/lib/blog/compared-posts.ts": () => executeQuery(comparedPostsQuery(I18N.DEFAULT_LOCALE)),
+  "src/lib/landing/landing-notes.ts": () => executeQuery(landingNotesQuery(I18N.DEFAULT_LOCALE)),
 }
 
 vi.mock(import("virtual:content-indexes"), () => ({ loadBlogIndex: () => Promise.resolve([]) }))

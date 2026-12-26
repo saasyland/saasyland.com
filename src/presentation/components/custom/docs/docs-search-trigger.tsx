@@ -7,7 +7,7 @@ import { Search } from "lucide-react"
 import { Button } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 export const DocsSearchTrigger = ({ className, size = "icon-sm" }: Pick<SearchTriggerProps, "className" | "size">): JSX.Element => {
   const { open, setOpenSearch } = useSearchContext()

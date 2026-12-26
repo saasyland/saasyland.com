@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { foreignKeysOf, relationsOf } from "~/src/platform/testing/lib/database-schema"
-
 import { twoFactor, twoFactorRelations } from "~/src/modules/two-factor/two-factor.schema"
 import { user } from "~/src/modules/user/user.schema"
+
+import { foreignKeysOf, relationsOf } from "~/src/lib/testing/lib/database-schema"
 
 describe("two-factor schema", () => {
   it("belongs to its user and goes with it", () => {

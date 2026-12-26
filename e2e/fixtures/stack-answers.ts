@@ -45,7 +45,7 @@ const completions = function* completions({
     const extras = STACK_EXTRAS.filter(({ id }) => id === wanted.extra).filter((extra) => isOptionAvailable(extra, selection))
     const answers = stackZodSchemas.answers.safeParse({ ...selection, [CHOICE_GROUP.EXTRAS]: extras.map(({ id }) => id) })
 
-    if (answers.success && extras.length === Number((wanted.extra ?? "").length > 0)) {
+    if (answers.success && extras.length === Number((wanted.extra ?? "") !== "")) {
       yield answers.data
     }
 

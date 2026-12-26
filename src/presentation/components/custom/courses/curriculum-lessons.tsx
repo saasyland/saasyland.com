@@ -2,16 +2,17 @@ import type { JSX } from "react"
 
 import { Link } from "@tanstack/react-router"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import type { Course } from "~/src/modules/course/course.types"
 import { courseLessons } from "~/src/modules/course/course.utils"
 
-import { cn } from "~/src/lib/cn"
-
-import { CURRICULUM_CLASSES } from "~/src/presentation/components/custom/courses/course-styles"
 import { CurriculumLessonIcon } from "~/src/presentation/components/custom/courses/curriculum-lesson-icon"
 import { CurriculumLessonLock } from "~/src/presentation/components/custom/courses/curriculum-lesson-lock"
 import { LessonMeta } from "~/src/presentation/components/custom/courses/lesson-meta"
 import { LessonNumber } from "~/src/presentation/components/custom/courses/lesson-number"
+
+import { CURRICULUM_CLASSES } from "~/src/presentation/styles/classes/courses"
 
 interface CurriculumLessonsProps {
   readonly compact: boolean

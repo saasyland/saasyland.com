@@ -9,8 +9,8 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { CONFIRMATION_STATUS } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { newsletterSubscriberZodSchemas } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.zod"
 
-import { searchChoice, searchParam } from "~/src/lib/search-params"
-import { pageHead } from "~/src/lib/seo"
+import { searchChoice, searchParam } from "~/src/lib/http/search-params"
+import { pageHead } from "~/src/lib/seo/seo"
 
 import { NewsletterConfirmError } from "~/src/presentation/components/custom/newsletter/newsletter-confirm-error"
 import { NewsletterConfirmPrompt } from "~/src/presentation/components/custom/newsletter/newsletter-confirm-prompt"
@@ -22,7 +22,7 @@ import { ROUTES } from "~/src/routes"
 const NewsletterConfirmPage = (): JSX.Element => {
   const { status, token = "" } = Route.useSearch()
 
-  if (token.length > 0) {
+  if (token !== "") {
     return <NewsletterConfirmPrompt />
   }
 

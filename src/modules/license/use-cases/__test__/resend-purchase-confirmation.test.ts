@@ -2,10 +2,6 @@ import { env } from "cloudflare:workers"
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { createPolarOrder } from "~/src/platform/testing/mocks/polar"
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -19,6 +15,10 @@ import { license } from "~/src/modules/license/license.schema"
 import { resendPurchaseConfirmationMutation } from "~/src/modules/license/use-cases/resend-purchase-confirmation"
 import { sendPurchaseConfirmationEmail } from "~/src/modules/license/use-cases/send-purchase-confirmation-email"
 import { user } from "~/src/modules/user/user.schema"
+
+import { executeMutation } from "~/src/lib/testing/lib/query"
+import { createPolarOrder } from "~/src/lib/testing/mocks/polar"
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 const ADMIN_ID = "01900000-0000-7000-8000-0000000000c1"
 const HOLDER_ID = "01900000-0000-7000-8000-0000000000c2"

@@ -1,8 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeQuery } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -11,6 +8,9 @@ import { SEARCH_HITS_LIMIT } from "~/src/modules/_core/constants/search"
 import { searchUsersQuery } from "~/src/modules/user/use-cases/search-users"
 import { user } from "~/src/modules/user/user.schema"
 
+import { executeQuery } from "~/src/lib/testing/lib/query"
+import { signInAs } from "~/src/lib/testing/lib/session"
+
 import { ROUTES } from "~/src/routes"
 
 const ADMIN_ID = "01900000-0000-7000-8000-000000000061"
@@ -18,9 +18,9 @@ const ADA = { email: "ada.lovelace@example.test", id: "01900000-0000-7000-8000-0
 const GRACE = { email: "grace@navy.example.test", id: "01900000-0000-7000-8000-000000000063", name: "Grace Hopper" }
 const MANY = Array.from({ length: SEARCH_HITS_LIMIT + 2 }, (_, index) => ({
   createdAt: new Date(Date.UTC(2026, 0, index + 1)),
-  email: `member${String(index)}@crowd.example.test`,
+  email: `member${index}@crowd.example.test`,
   id: `01900000-0000-7000-8000-0000000001${String(index).padStart(2, "0")}`,
-  name: `Member ${String(index)}`,
+  name: `Member ${index}`,
 }))
 
 beforeEach(async () => {

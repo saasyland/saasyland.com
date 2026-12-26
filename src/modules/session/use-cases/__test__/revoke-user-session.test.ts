@@ -1,9 +1,6 @@
 import { getRequest } from "@tanstack/react-start/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -14,6 +11,9 @@ import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import { session } from "~/src/modules/session/session.schema"
 import { revokeUserSessionMutation } from "~/src/modules/session/use-cases/revoke-user-session"
 import { user } from "~/src/modules/user/user.schema"
+
+import { executeMutation } from "~/src/lib/testing/lib/query"
+import { signInAs } from "~/src/lib/testing/lib/session"
 
 const ADMIN_USER_ID = "01900000-0000-7000-8000-000000000001"
 const TARGET_USER_ID = "01900000-0000-7000-8000-000000000002"

@@ -2,7 +2,7 @@ import * as zod from "zod"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { localizedUrl } from "~/src/lib/seo"
+import { localizedUrl } from "~/src/lib/seo/seo"
 
 import { APP_URL } from "~/src/presentation/branding"
 

@@ -8,13 +8,11 @@ import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import type { CountryCode } from "~/src/modules/_core/constants/country"
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { requestCountry } from "~/src/modules/_core/utils/country"
-import { SECURITY_OUTCOME, SIGN_IN_METHOD } from "~/src/modules/audit-log/audit-log.constants"
+import { SECURITY_LOG_PLUGIN_ID, SECURITY_OUTCOME, SIGN_IN_METHOD } from "~/src/modules/audit-log/audit-log.constants"
 
-import { logger } from "~/src/lib/logger"
+import { logger } from "~/src/lib/errors/logger"
 
 import { ROUTES } from "~/src/routes"
-
-const PLUGIN_ID = "security-log"
 
 type SecurityEvent = (typeof LOG_EVENT.SECURITY)[keyof typeof LOG_EVENT.SECURITY]
 type SecurityOutcome = (typeof SECURITY_OUTCOME)[keyof typeof SECURITY_OUTCOME]
@@ -143,4 +141,4 @@ const adminAction = {
   matcher: ({ path }: HookEndpointContext): boolean => ADMIN_WRITE_PATHS.has(path),
 }
 
-export const securityLogPlugin = () => ({ hooks: { after: [signIn, adminAction] }, id: PLUGIN_ID }) satisfies BetterAuthPlugin
+export const securityLogPlugin = () => ({ hooks: { after: [signIn, adminAction] }, id: SECURITY_LOG_PLUGIN_ID }) satisfies BetterAuthPlugin

@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
-import { blogPostsQuery } from "~/src/lib/blog-posts"
+import { blogPostsQuery } from "~/src/lib/blog/blog-posts"
 
 import { BlogPostActions } from "~/src/presentation/components/custom/admin/blog/blog-post-actions"
 import { BLOG_POST_GRID_ID, useBlogPostColumns } from "~/src/presentation/components/custom/admin/blog/blog-post-columns"

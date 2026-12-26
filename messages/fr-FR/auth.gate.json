@@ -1,7 +1,6 @@
 {
   "headline": "Revenez à la partie que vous seul pouvez construire.",
   "assurances": {
-    "coverage": "Couverture de code de {coverageThreshold, number} %, imposée par la CI",
     "ownership": "Entièrement à vous, sans dépendance à un fournisseur",
     "pricing": "{authCost} par utilisateur actif mensuel, pour toujours"
   },

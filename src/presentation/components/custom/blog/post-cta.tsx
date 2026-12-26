@@ -8,7 +8,7 @@ import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts
 import { CLI_GENERATION_VALUES } from "~/src/data/cli"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
-import { CtaLink } from "~/src/presentation/components/custom/cta-link"
+import { CtaLink } from "~/src/presentation/components/custom/navigation/cta-link"
 
 import { ROUTES } from "~/src/routes"
 

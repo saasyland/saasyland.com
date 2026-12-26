@@ -16,7 +16,7 @@ import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 import { Switch } from "~/src/presentation/components/shadcn/switch"
 
-import { SETTINGS_ACTIONS_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
+import { SETTINGS_ACTIONS_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/styles/classes/settings"
 
 export const NewsletterCard = (): JSX.Element => {
   const t = useTranslations("components.custom.newsletter-card")

@@ -9,18 +9,19 @@ import { createTranslator } from "use-intl"
 import { sendEmail } from "~/src/integrations/resend/resend.utils"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
-import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { fromMinorUnits } from "~/src/modules/_core/utils/currency"
-import { holdsCourseAccess } from "~/src/modules/lesson/lesson.access"
-import { LICENSE_EMAIL_PURPOSE, type LicenseTier } from "~/src/modules/license/license.constants"
+import { currencyCodeField } from "~/src/modules/_core/utils/zod-fields"
+import { COURSES_STEP_NAMESPACE, LICENSE_EMAIL_PURPOSE, LICENSE_NAMESPACE, type LicenseTier } from "~/src/modules/license/license.constants"
 import { refundDeadline } from "~/src/modules/license/license.refunds"
-import { localizedTierName, orderCurrencySchema } from "~/src/modules/license/license.utils"
+import { localizedTierName } from "~/src/modules/license/license.utils"
+import { holdsCourseLicense } from "~/src/modules/license/use-cases/holds-course-license"
 import { orderLocale } from "~/src/modules/order/order.utils"
 
 import { TIER_SUPPORT, TIER_SUPPORT_PERKS } from "~/src/data/license"
 
-import { mailtoUrl } from "~/src/lib/mailto"
+import { mailtoUrl } from "~/src/lib/browser/mailto"
+import { localizedUrl } from "~/src/lib/seo/seo"
 
 import type purchaseConfirmationMessages from "~/messages/en-US/emails.purchase-confirmation-email.json"
 import type licenseMessages from "~/messages/en-US/pages.license.json"
@@ -34,9 +35,6 @@ import {
 } from "~/src/presentation/emails/purchase-confirmation-email"
 import { ROUTES } from "~/src/routes"
 
-const COURSES_STEP_NAMESPACE = "purchase-email.courses"
-const LICENSE_NAMESPACE = "pages.license"
-
 interface PurchaseConfirmation {
   readonly delivery?: string
   readonly order: Pick<models.Order, "created_at" | "currency" | "id" | "invoice_number" | "metadata" | "total_amount">
@@ -45,16 +43,13 @@ interface PurchaseConfirmation {
   readonly withdrawalConsent: boolean
 }
 
-const absoluteUrl = ({ locale, pathname }: { readonly locale: SupportedLocale; readonly pathname: string }): string =>
-  new URL(localizePathname({ locale, pathname }), getRequest().url).toString()
-
 const confirmationLinks = (locale: SupportedLocale): PurchaseConfirmationLinks => ({
-  account: absoluteUrl({ locale, pathname: ROUTES.APP.LICENSE }),
-  docs: absoluteUrl({ locale, pathname: ROUTES.DOCS.CLI }),
-  licence: absoluteUrl({ locale, pathname: ROUTES.LICENCE }),
-  refunds: absoluteUrl({ locale, pathname: ROUTES.REFUNDS }),
-  terms: absoluteUrl({ locale, pathname: ROUTES.TERMS }),
-  withdrawal: absoluteUrl({ locale, pathname: ROUTES.WITHDRAWAL }),
+  account: localizedUrl({ baseUrl: getRequest().url, locale, pathname: ROUTES.APP.LICENSE }),
+  docs: localizedUrl({ baseUrl: getRequest().url, locale, pathname: ROUTES.DOCS.CLI }),
+  licence: localizedUrl({ baseUrl: getRequest().url, locale, pathname: ROUTES.LICENCE }),
+  refunds: localizedUrl({ baseUrl: getRequest().url, locale, pathname: ROUTES.REFUNDS }),
+  terms: localizedUrl({ baseUrl: getRequest().url, locale, pathname: ROUTES.TERMS }),
+  withdrawal: localizedUrl({ baseUrl: getRequest().url, locale, pathname: ROUTES.WITHDRAWAL }),
 })
 
 const nextSteps = async ({
@@ -64,11 +59,11 @@ const nextSteps = async ({
   readonly locale: SupportedLocale
   readonly userId: string
 }): Promise<PurchaseConfirmationStep[]> => {
-  if (await holdsCourseAccess(userId)) {
+  if (await holdsCourseLicense(userId)) {
     const messages = await loadNamespace<typeof coursesStepMessages>({ locale, namespace: COURSES_STEP_NAMESPACE })
     const t = createTranslator({ locale, messages: { "purchase-email": { courses: messages } }, namespace: COURSES_STEP_NAMESPACE })
 
-    return [{ link: t("link"), text: t("text"), url: absoluteUrl({ locale, pathname: ROUTES.COURSES }) }]
+    return [{ link: t("link"), text: t("text"), url: localizedUrl({ baseUrl: getRequest().url, locale, pathname: ROUTES.COURSES }) }]
   }
 
   return []
@@ -112,7 +107,7 @@ export const sendPurchaseConfirmationEmail = async ({
   withdrawalConsent,
 }: Readonly<PurchaseConfirmation>): Promise<void> => {
   const locale = orderLocale(order.metadata)
-  const currency = orderCurrencySchema.parse(order.currency)
+  const currency = currencyCodeField.parse(order.currency)
   const orderedAt = new Date(order.created_at)
   const [messages, tierName, courseSteps] = await Promise.all([
     loadNamespace<typeof purchaseConfirmationMessages>({ locale, namespace: PURCHASE_CONFIRMATION_EMAIL_NAMESPACE }),

@@ -3,7 +3,7 @@ import type { ComponentProps, JSX } from "react"
 import { localizeHref } from "~/src/integrations/use-intl/i18n.paths"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { followAttributes } from "~/src/lib/seo"
+import { followAttributes } from "~/src/lib/seo/seo"
 
 const INTERNAL_PREFIX = "/"
 

@@ -1,6 +1,6 @@
 import type { ComponentProps, JSX } from "react"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 export const LocaleMenuTrigger = ({ className, ...props }: Readonly<ComponentProps<"button">>): JSX.Element => (
   <button

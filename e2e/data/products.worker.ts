@@ -1,4 +1,4 @@
-import { seedPolarCatalogue } from "~/src/platform/testing/mocks/polar"
+import { seedPolarCatalogue } from "~/src/lib/testing/mocks/polar"
 
 import { TEST_CATALOGUE, TEST_CATALOGUE_LICENSE_KEYS } from "~/e2e/data/products"
 import { TEST_WORKER_KIND, type TestWorkerEntry } from "~/e2e/data/worker"

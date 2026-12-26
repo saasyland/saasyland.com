@@ -90,7 +90,7 @@ const messagesOf = (value: unknown): string[] => {
     return [value]
   }
 
-  if (typeof value === "object" && value !== null) {
+  if (value instanceof Object) {
     return Object.values(value).flatMap((child) => messagesOf(child))
   }
 
@@ -146,7 +146,7 @@ const placeOnWholePixel = (region: Locator): Promise<number> =>
   region.evaluate((element) => {
     const pageTop = (): number => element.getBoundingClientRect().top + window.scrollY
     const fraction = pageTop() - Math.floor(pageTop())
-    element.style.marginTop = `${String(Number.parseFloat(getComputedStyle(element).marginTop) - fraction)}px`
+    element.style.marginTop = `${Number.parseFloat(getComputedStyle(element).marginTop) - fraction}px`
 
     return pageTop()
   })
@@ -164,7 +164,7 @@ export const expectRegion = async ({
 }): Promise<void> => {
   await expect(region).toBeVisible()
   const top = await placeOnWholePixel(region)
-  expect(Number.isInteger(top), `${name} starts at ${String(top)} px, and its margin cannot move it onto a whole pixel`).toBe(true)
+  expect(Number.isInteger(top), `${name} starts at ${top} px, and its margin cannot move it onto a whole pixel`).toBe(true)
 
   const clip = await region.boundingBox()
   assert.ok(clip, `${name} has no box on the page`)

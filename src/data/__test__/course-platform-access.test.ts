@@ -12,7 +12,7 @@ import { TIER_SUPPORT_VALUES } from "~/src/data/license"
 import { COURSE_PLATFORM_VALUES } from "~/src/data/marketing"
 import { FEATURE_STATUS, type FeatureStatus } from "~/src/data/navigation.constants"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 const ACCESS_ARGUMENTS = ["angularprojectsAccess", "reactprojectsAccess"]
 const MESSAGE_KEY = "message"

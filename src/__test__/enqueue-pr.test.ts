@@ -3,15 +3,15 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { parse } from "yaml"
 import * as zod from "zod"
 
-import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
-import { captureProgramOutput, withScriptArguments } from "~/src/platform/testing/lib/program-output"
-import { type ScriptedAnswer, type ScriptedExecutable, createScriptedExecutable } from "~/src/platform/testing/lib/scripted-executable"
-
 import { GITHUB_CHECK_CONCLUSION } from "~/src/integrations/github/github.constants"
+
+import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/programs/executables"
+import { captureProgramOutput, withScriptArguments } from "~/src/lib/testing/lib/program-output"
+import { type ScriptedAnswer, type ScriptedExecutable, createScriptedExecutable } from "~/src/lib/testing/lib/scripted-executable"
 
 import { WHOLE_JOURNEY, enqueuePr, squashTitle } from "~/scripts/enqueue-pr"
 
-vi.mock(import("~/src/platform/executables"), async (importOriginal) => {
+vi.mock(import("~/src/lib/programs/executables"), async (importOriginal) => {
   const actual = await importOriginal()
 
   return { ...actual, systemExecutable: vi.fn<typeof actual.systemExecutable>(actual.systemExecutable) }
@@ -44,7 +44,7 @@ interface Run {
   readonly name?: string
 }
 
-const runUrl = (day: string): string => `https://github.com/saasyland/saasyland.com/actions/runs/${String(Date.parse(day))}`
+const runUrl = (day: string): string => `https://github.com/saasyland/saasyland.com/actions/runs/${Date.parse(day)}`
 
 const runsAnswer = (runs: readonly Run[]): string =>
   JSON.stringify({

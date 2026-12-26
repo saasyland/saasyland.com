@@ -10,9 +10,9 @@ export const LicenseMachineCount = ({
   const t = useTranslations("pages.admin.users.license.activations")
   const used = machines.activations.length
 
-  if (machines.limit === null) {
-    return t("unlimited", { used })
+  if (typeof machines.limit === "number") {
+    return t("count", { limit: machines.limit, used })
   }
 
-  return t("count", { limit: machines.limit, used })
+  return t("unlimited", { used })
 }

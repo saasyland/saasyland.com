@@ -6,9 +6,9 @@ import { type AnyRoute, type AnyRouter, useRouter } from "@tanstack/react-router
 import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { preloadAfterInteraction } from "~/src/lib/interaction-preload"
-import { attemptAsync } from "~/src/lib/result"
-import { type Workspace, isWorkspacePage } from "~/src/lib/workspace-routes"
+import { type Workspace, isWorkspacePage } from "~/src/lib/account/workspace-routes"
+import { preloadAfterInteraction } from "~/src/lib/browser/interaction-preload"
+import { attemptAsync } from "~/src/lib/errors/result"
 
 export const useWorkspacePreload = (workspace: Workspace): void => {
   const router: AnyRouter = useRouter()

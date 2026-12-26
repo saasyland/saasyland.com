@@ -21,7 +21,7 @@ import { getCurrentSession } from "~/src/modules/session/use-cases/get-current-s
 import { getUser } from "~/src/modules/user/use-cases/get-user"
 import { getUsers } from "~/src/modules/user/use-cases/get-users"
 
-import { withRequest } from "~/src/lib/with-request"
+import { withRequest } from "~/src/lib/http/with-request"
 
 beforeEach(() => {
   vi.mocked(getRequest).mockImplementation(() => new Request("http://localhost/app"))

@@ -4,13 +4,13 @@ import { getRequest } from "@tanstack/react-start/server"
 import { createHash } from "node:crypto"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { sendResetPasswordEmail } from "~/src/modules/verification/use-cases/send-reset-password-email"
 import { VERIFICATION_EMAIL_PURPOSE } from "~/src/modules/verification/verification.constants"
+
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import deMessages from "~/messages/de-DE/emails.reset-password-email.json"
 import enMessages from "~/messages/en-US/emails.reset-password-email.json"

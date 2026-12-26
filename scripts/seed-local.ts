@@ -1,9 +1,9 @@
 import { plugin } from "bun"
 import process from "node:process"
 
-import { localPlatform } from "~/src/platform/local-platform"
-
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+
+import { localPlatform } from "~/src/lib/local/local-platform"
 
 await using platform = await localPlatform({ mode: ENVIRONMENT.DEVELOPMENT })
 

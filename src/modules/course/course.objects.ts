@@ -5,7 +5,7 @@ import { env } from "cloudflare:workers"
 import { coverObjectKeys } from "~/src/modules/course/course.cover"
 
 export const removeCoverObjects = async (cover: string | null): Promise<void> => {
-  if (cover !== null) {
+  if (cover) {
     await env.MEDIA.delete(coverObjectKeys(cover))
   }
 }

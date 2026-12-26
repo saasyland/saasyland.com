@@ -2,14 +2,14 @@ import { env } from "cloudflare:workers"
 
 import { beforeEach, expect, it, vi } from "vite-plus/test"
 
-import { createPolarOrder, grantPolarLicenseKey, polarLicenseKeyOf } from "~/src/platform/testing/mocks/polar"
-
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { LICENSE_ACTIVATION_LIMITS, LICENSE_STATUS, LICENSE_TIER, type LicenseStatus } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import { matchActivationLimit } from "~/src/modules/license/use-cases/match-activation-limit"
 import { user } from "~/src/modules/user/user.schema"
+
+import { createPolarOrder, grantPolarLicenseKey, polarLicenseKeyOf } from "~/src/lib/testing/mocks/polar"
 
 const USER_ID = "limit-owner"
 

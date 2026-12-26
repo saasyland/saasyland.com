@@ -26,7 +26,7 @@ Copy this list into your reply and tick each item as it passes.
   - a secret or environment variable: `references/env-variables.md`;
   - any user-facing string: `references/translations.md`.
 - [ ] Copy the example each reference names instead of starting from nothing, and keep every rule of `AGENTS.md`: no comments but a one-line link, no `as` casts or disables, named constants, Zod at the boundaries.
-- [ ] An optional feature names its files, paths and permissions in `src/platform/features/features.ts`; when `bun run check:features` cannot prune a reference, move the code instead of adding an exception.
+- [ ] An optional feature names its files, paths and permissions in `src/lib/features/features.ts`; when `bun run check:features` cannot prune a reference, move the code instead of adding an exception.
 - [ ] Write the tests with the code: unit and component tests that assert behaviour with `toStrictEqual` and the code's own constants, keeping coverage at 100% by deleting unreachable branches rather than reaching them with stubs.
 - [ ] Register every flow the feature adds or changes in `e2e/data/<feature>.flows.ts` with the Playwright test that performs it, or the reason it has none yet; write the test with the `test-flow` skill.
 - [ ] Put every string in all nine locales, and update the README, the docs pages in every locale and the site copy the feature changes, with the `write-content` skill. A change to what the landing page or the features page shows records the README media again with `bun run readme:media`.

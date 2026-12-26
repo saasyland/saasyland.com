@@ -29,8 +29,6 @@ export const attachLicenseKey = async ({ polarLicenseKeyId, polarOrderId, userId
         .update(license)
         .set({ key, polarLicenseKeyId })
         .where(and(eq(license.userId, userId), eq(license.polarOrderId, polarOrderId), eq(license.status, LICENSE_STATUS.ACTIVE)))
-
-      return
     }
 
     return
@@ -42,7 +40,7 @@ export const attachLicenseKey = async ({ polarLicenseKeyId, polarOrderId, userId
 
   const order = await polar.orders.get(polarOrderId)
 
-  if (licenseTierForProduct(order.product_id) === undefined) {
+  if (!licenseTierForProduct(order.product_id)) {
     return
   }
 

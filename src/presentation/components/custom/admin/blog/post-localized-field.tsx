@@ -4,7 +4,7 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import type { PostEditorForm } from "~/src/hooks/use-post-editor-form"
 
-import type { PostText } from "~/src/lib/post-form"
+import type { PostText } from "~/src/lib/blog/post-form"
 
 import { PostFieldError } from "~/src/presentation/components/custom/admin/blog/post-field-error"
 import { LocalizedTextAreaField } from "~/src/presentation/components/custom/admin/localized-text-area-field"

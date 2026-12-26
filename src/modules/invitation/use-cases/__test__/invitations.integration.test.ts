@@ -2,11 +2,6 @@ import { getRequest } from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
-import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import {
   AUTH_TEST_PASSWORD,
   browserHeaders,
@@ -35,6 +30,11 @@ import { resendInvitationMutation } from "~/src/modules/invitation/use-cases/res
 import { revokeInvitationMutation } from "~/src/modules/invitation/use-cases/revoke-invitation"
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { user } from "~/src/modules/user/user.schema"
+
+import { present } from "~/src/lib/testing/lib/present"
+import { executeMutation, executeQuery } from "~/src/lib/testing/lib/query"
+import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import { ROUTES } from "~/src/routes"
 

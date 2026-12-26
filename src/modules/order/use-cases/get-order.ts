@@ -53,7 +53,7 @@ export const getOrder = createServerFn({ method: "GET" })
           billingCountry: billingCountryOf(billingCountry),
           discount: orderDiscountOf({ currency, discountAmount, discountCode, discountId, discountName }),
           refunded: moneyOf({ code: currency, minorUnits: refundedAmount }),
-          termsCopied: discountAmount !== null,
+          termsCopied: typeof discountAmount === "number",
           total: moneyOf({ code: currency, minorUnits: totalAmount }),
         },
         polarUrl: polarOrderUrl(orderId),

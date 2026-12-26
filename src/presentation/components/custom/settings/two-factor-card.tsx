@@ -14,8 +14,9 @@ import { Alert, AlertDescription } from "~/src/presentation/components/shadcn/al
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
-import { SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
 import { TwoFactorActions } from "~/src/presentation/components/custom/settings/two-factor-actions"
+
+import { SETTINGS_ROW_CLASS } from "~/src/presentation/styles/classes/settings"
 
 export const TwoFactorCard = (): JSX.Element => {
   const t = useTranslations("auth.security.twoFactor")

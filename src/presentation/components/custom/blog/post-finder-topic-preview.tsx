@@ -9,14 +9,15 @@ import { useBlogView } from "~/src/hooks/use-blog-view"
 
 import { BLOG_FINDER_TOPICS } from "~/src/data/blog"
 
-import { countBlogTags } from "~/src/lib/blog-archive"
+import { countBlogTags } from "~/src/lib/blog/blog-archive"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Popover, PopoverTrigger } from "~/src/presentation/components/shadcn/popover"
 
 import { PostFinderLabel } from "~/src/presentation/components/custom/blog/post-finder-label"
-import { POST_FINDER_CLASSES } from "~/src/presentation/components/custom/blog/post-finder-styles"
 import { PostFinderTopicGroup } from "~/src/presentation/components/custom/blog/post-finder-topic-group"
+
+import { POST_FINDER_CLASSES } from "~/src/presentation/styles/classes/blog"
 
 export const PostFinderTopicPreview = (): JSX.Element => {
   const t = useTranslations("pages.blog.archive")

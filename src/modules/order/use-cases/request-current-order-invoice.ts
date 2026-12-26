@@ -11,7 +11,7 @@ import { ownedOrderInvoice } from "~/src/modules/order/order.invoice"
 import type { Order } from "~/src/modules/order/order.types"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 
-import { attemptExpected } from "~/src/lib/result"
+import { attemptExpected } from "~/src/lib/errors/result"
 
 const generateInvoice = async (orderId: string) => {
   const requested = await attemptExpected({

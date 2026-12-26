@@ -10,14 +10,13 @@ import type { cancelVideoUploadMutation } from "~/src/modules/video-upload/use-c
 import type { completeVideoUploadMutation } from "~/src/modules/video-upload/use-cases/complete-video-upload"
 import type { startVideoUploadMutation } from "~/src/modules/video-upload/use-cases/start-video-upload"
 import type { uploadVideoPartMutation } from "~/src/modules/video-upload/use-cases/upload-video-part"
-import { VIDEO_UPLOAD_MUTATION_KEYS, VIDEO_UPLOAD_RETRY_DELAY_MS } from "~/src/modules/video-upload/video-upload.constants"
-import { PART_FIELDS } from "~/src/modules/video-upload/video-upload.files"
+import { PART_FIELDS, VIDEO_UPLOAD_MUTATION_KEYS, VIDEO_UPLOAD_RETRY_DELAY_MS } from "~/src/modules/video-upload/video-upload.constants"
 
 import { LOCAL_UPLOAD_PHASE, uploadLessonVideo, useVideoUpload } from "~/src/hooks/use-video-upload"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
-import { COURSE_EDITOR_EVENT, holdCourseEditorChange } from "~/src/presentation/components/custom/admin/__test__/courses.fixtures"
+import { COURSE_EDITOR_EVENT, holdCourseEditorChange } from "~/src/presentation/components/custom/admin/courses/__test__/courses.fixtures"
 
 const server = vi.hoisted(() => ({
   cancel: vi.fn<NonNullable<typeof cancelVideoUploadMutation.mutationFn>>(),

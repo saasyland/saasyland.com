@@ -12,8 +12,8 @@ import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { ROBOTS } from "~/src/modules/_core/constants/seo"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
-import { buildTitle } from "~/src/lib/seo"
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { buildTitle } from "~/src/lib/seo/seo"
 
 import { TEST_ADMIN, TEST_CUSTOMER, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { TEST_BUNDLE } from "~/e2e/data/licenses"

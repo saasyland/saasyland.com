@@ -1,0 +1,20 @@
+diff --git a/dist/integrations/tanstack-start.mjs b/dist/integrations/tanstack-start.mjs
+index 981461fa0b2de7d3f3fc8102b24bc3ded3108d59..7a205ed7e72d0b2b37135f48e672e332a19084d1 100644
+--- a/dist/integrations/tanstack-start.mjs
++++ b/dist/integrations/tanstack-start.mjs
+@@ -2,6 +2,7 @@ import { parseSetCookieHeader, toCookieOptions } from "../cookies/cookie-utils.m
+ import { PACKAGE_VERSION } from "../version.mjs";
+ import { warnIfCookiePluginNotLast } from "./cookie-plugin-guard.mjs";
+ import { createAuthMiddleware } from "@better-auth/core/api";
++import { setCookie } from "@tanstack/react-start/server";
+ // src/integrations/tanstack-start.ts
+ /**
+ * TanStack Start cookie plugin for React.
+@@ -40,7 +41,6 @@ const tanstackStartCookies = () => {
+ 					const setCookies = returned?.get("set-cookie");
+ 					if (!setCookies) return;
+ 					const parsed = parseSetCookieHeader(setCookies);
+-					const { setCookie } = await import("@tanstack/react-start/server");
+ 					parsed.forEach((value, key) => {
+ 						if (!key) return;
+ 						try {

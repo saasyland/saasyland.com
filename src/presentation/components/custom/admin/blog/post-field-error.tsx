@@ -2,7 +2,7 @@ import type { ComponentProps, JSX } from "react"
 
 import { type FieldErrors, fieldErrorMessage, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
 
-import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
+import { ValidationFieldError } from "~/src/presentation/components/custom/feedback/validation-field-error"
 
 interface PostFieldErrorProps extends Readonly<Pick<ComponentProps<typeof ValidationFieldError>, "id">> {
   readonly field: FieldErrors

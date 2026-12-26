@@ -6,16 +6,16 @@ import { MailWarning } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { refreshUserData } from "~/src/integrations/better-auth/auth.session"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import { useEmailConfirmed } from "~/src/hooks/use-email-confirmed"
 import { useEmailVerification } from "~/src/hooks/use-email-verification"
 
-import { cn } from "~/src/lib/cn"
-
-import { ADDRESS_TAGS } from "~/src/presentation/components/custom/address-tags"
-import { LOCKED_LESSON_LINK_CLASS } from "~/src/presentation/components/custom/courses/course-styles"
+import { ADDRESS_TAGS } from "~/src/presentation/components/custom/auth/address-tags"
 import { LockedLessonPanel } from "~/src/presentation/components/custom/courses/locked-lesson-panel"
 import { LockedLessonResend } from "~/src/presentation/components/custom/courses/locked-lesson-resend"
+
+import { LOCKED_LESSON_LINK_CLASS } from "~/src/presentation/styles/classes/courses"
 
 import { ROUTES } from "~/src/routes"
 
@@ -25,7 +25,7 @@ export const LockedLessonConfirm = (): JSX.Element => {
   const redirect = useLocation({ select: (location) => location.publicHref })
 
   const { unconfirmedEmail = "" } = useEmailVerification()
-  const hasEmail = unconfirmedEmail.length > 0
+  const hasEmail = unconfirmedEmail !== ""
 
   useEmailConfirmed({
     isUnconfirmed: true,
@@ -38,7 +38,7 @@ export const LockedLessonConfirm = (): JSX.Element => {
   return (
     <LockedLessonPanel
       body={hasEmail ? t.rich("body", { ...ADDRESS_TAGS, email: unconfirmedEmail }) : t("bodyWithoutEmail")}
-      icon={MailWarning}
+      icon={<MailWarning className="size-4" strokeWidth={2.25} />}
       title={t("title")}
     >
       {hasEmail && <LockedLessonResend email={unconfirmedEmail} />}

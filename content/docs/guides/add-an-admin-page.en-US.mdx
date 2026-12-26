@@ -13,7 +13,7 @@ Add the path to `ROUTES.ADMIN` in `src/routes.ts`, in its alphabetical place:
     ANALYTICS: "/admin/analytics",
 ```
 
-When the page belongs to a feature that a project can leave out, add the route file, its components, messages, tests and e2e data to that feature's `files` in `src/platform/features/features.ts`, and the path, such as `ROUTES.ADMIN.ANALYTICS`, to its `names`, so that `bun run check:features` removes them, and every entry that names the path, together with the feature.
+When the page belongs to a feature that a project can leave out, add the route file, its components, messages, tests and e2e data to that feature's `files` in `src/lib/features/features.ts`, and the path, such as `ROUTES.ADMIN.ANALYTICS`, to its `names`, so that `bun run check:features` removes them, and every entry that names the path, together with the feature.
 
 ## 2. Create the route file
 
@@ -126,4 +126,4 @@ Put each widget, dialog, form and table column set in its own file under `src/pr
 
 - The layout guard covers page access. Every server function the page calls still needs `authorized(permission)`; see [Roles and permissions](/docs/guides/roles-and-permissions).
 - `/admin` is excluded from prerendering.
-- Add the feature's route tests in `src/routes/__test__/admin-<feature>-routes.component.test.tsx` and `admin-<feature>-loaders.test.ts`, widget tests in `src/presentation/components/custom/admin/__test__/` and the page to `e2e/data/<feature>.pages.ts`. List each flow the page adds in `e2e/data/<feature>.flows.ts` with the test that performs it, which `bun run check:flows` checks, then run `bun run check:i18n`, `bun run test:coverage` and `bun run check:features`.
+- Add the feature's route tests in `src/routes/__test__/admin-<feature>-routes.component.test.tsx` and `admin-<feature>-loaders.test.ts`, widget tests in `src/presentation/components/custom/admin/<feature>/__test__/` and the page to `e2e/data/<feature>.pages.ts`. List each flow the page adds in `e2e/data/<feature>.flows.ts` with the test that performs it, which `bun run check:flows` checks, then run `bun run check:i18n`, `bun run test:coverage` and `bun run check:features`.

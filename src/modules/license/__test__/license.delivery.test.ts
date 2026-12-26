@@ -4,16 +4,16 @@ import { API_LIMIT } from "@saasyland/stack/api"
 import { gzipSync } from "node:zlib"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { BUNDLE_PATH_PREFIX } from "~/src/platform/static-files"
-import { changedSignature } from "~/src/platform/testing/lib/changed-signature"
-import { present } from "~/src/platform/testing/lib/present"
-
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { BUNDLE_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { signedClaimSchema } from "~/src/modules/license/__test__/fixtures/signed-claim"
 import { SIGNED_BUNDLE_PATH, bundleObjectKey, signBundle } from "~/src/modules/license/license.bundles"
 import { BUNDLE_ARCHIVE_EXTENSION, BUNDLE_CONTENT_TYPE } from "~/src/modules/license/license.constants"
 import { serveBundle } from "~/src/modules/license/license.delivery"
+
+import { changedSignature } from "~/src/lib/testing/lib/changed-signature"
+import { present } from "~/src/lib/testing/lib/present"
 
 const HOST = "saasyland.test"
 const VERSION = "0.1.0"
@@ -28,7 +28,7 @@ const signedUrl = async (version = VERSION): Promise<string> => {
 }
 
 const download = async ({ init, version = VERSION }: { readonly init?: RequestInit; readonly version?: string } = {}): Promise<Response> =>
-  serveBundle(new Request(await signedUrl(version), init))
+  serveBundle({ request: new Request(await signedUrl(version), init) })
 
 beforeEach(async () => {
   vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
@@ -70,9 +70,9 @@ describe("serveBundle", () => {
     const expiresAt = NOW.getTime() + API_LIMIT.BUNDLE_URL_TTL_SECONDS * MILLISECONDS_PER_SECOND
 
     vi.setSystemTime(expiresAt - 1)
-    const lastMoment = await serveBundle(new Request(url))
+    const lastMoment = await serveBundle({ request: new Request(url) })
     vi.setSystemTime(expiresAt)
-    const expired = await serveBundle(new Request(url))
+    const expired = await serveBundle({ request: new Request(url) })
 
     expect(lastMoment.status).toBe(HTTP_STATUS.OK)
     expect(expired.status).toBe(HTTP_STATUS.FORBIDDEN)
@@ -88,7 +88,7 @@ describe("serveBundle", () => {
       [
         `${BUNDLE_PATH_PREFIX}/${expiry}.${changed}/${bundleObjectKey(VERSION)}`,
         `${BUNDLE_PATH_PREFIX}/${expiry}.${signature}/${bundleObjectKey(OTHER_VERSION)}`,
-      ].map((pathname) => serveBundle(new Request(new URL(pathname, url)))),
+      ].map((pathname) => serveBundle({ request: new Request(new URL(pathname, url)) })),
     )
 
     expect(responses.map(({ status }) => status)).toStrictEqual([HTTP_STATUS.FORBIDDEN, HTTP_STATUS.FORBIDDEN])
@@ -99,7 +99,7 @@ describe("serveBundle", () => {
     ["a version that is not a release", `${BUNDLE_PATH_PREFIX}/mabc12.${"0".repeat(64)}/latest${BUNDLE_ARCHIVE_EXTENSION}`],
     ["another file", `${BUNDLE_PATH_PREFIX}/mabc12.${"0".repeat(64)}/${VERSION}.zip`],
   ])("answers a path with %s with 404", async (_case, pathname) => {
-    const response = await serveBundle(new Request(new URL(pathname, `https://${HOST}`)))
+    const response = await serveBundle({ request: new Request(new URL(pathname, `https://${HOST}`)) })
 
     expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)
   })

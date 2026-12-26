@@ -6,8 +6,6 @@ import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl"
 import { vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-
 import { AriaProvider } from "~/src/providers/aria-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -28,6 +26,8 @@ import { Route as AdminCoursesRoute } from "~/src/routes/admin.courses"
 import { Route as CourseEditorRoute } from "~/src/routes/admin.courses.$courseId"
 import { Route as CourseCreateRoute } from "~/src/routes/admin.courses.create"
 import { Route as CourseListRoute } from "~/src/routes/admin.courses.index"
+
+import { present } from "~/src/lib/testing/lib/present"
 
 import locales from "~/messages/en-US/locales.json"
 import labels from "~/messages/en-US/pages.admin.courses.json"

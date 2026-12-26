@@ -5,7 +5,7 @@ import { usePendingBilling } from "~/src/hooks/use-pending-billing"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { BillingHistoryPending } from "~/src/presentation/components/custom/billing/billing-history-pending"
-import { PageHeaderPending } from "~/src/presentation/components/custom/page-header-pending"
+import { PageHeaderPending } from "~/src/presentation/components/custom/page/page-header-pending"
 
 export const AppBillingPending = (): JSX.Element => {
   const { hasHistory } = usePendingBilling()

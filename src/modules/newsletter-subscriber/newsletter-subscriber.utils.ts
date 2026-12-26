@@ -4,8 +4,8 @@ import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { MILLISECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
 import { CONFIRMATION_WINDOW_IN_HOURS, NEWSLETTER_TOKEN_LENGTH } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 
-import { randomHex } from "~/src/lib/hex"
-import { trustedRequestOrigin } from "~/src/lib/request-origin"
+import { randomHex } from "~/src/lib/crypto/hex"
+import { trustedRequestOrigin } from "~/src/lib/http/request-origin"
 
 import { ROUTES } from "~/src/routes"
 

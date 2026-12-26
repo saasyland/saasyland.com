@@ -28,7 +28,7 @@ O agente muda um desses caminhos só quando a tarefa precisa. Ele cita cada um, 
 
 ## A verificação do rótulo [#the-label-check]
 
-O `.github/workflows/human-review.yml` roda o job `Human review label` em um pull request quando ele é aberto, reaberto ou marcado como pronto para revisão, quando chegam commits novos e quando um rótulo é adicionado ou removido. O workflow roda em `pull_request_target`, então o GitHub o pega da branch padrão. Ele faz checkout da branch padrão, lista os arquivos que o pull request muda, os renomeados com os dois nomes, e roda o `src/platform/ci/verify-human-review.ts` dessa branch sobre a lista. A lista, o script e o workflow que julgam um pull request vêm todos da `main`, e nenhum código do pull request roda.
+O `.github/workflows/human-review.yml` roda o job `Human review label` em um pull request quando ele é aberto, reaberto ou marcado como pronto para revisão, quando chegam commits novos e quando um rótulo é adicionado ou removido. O workflow roda em `pull_request_target`, então o GitHub o pega da branch padrão. Ele faz checkout da branch padrão, lista os arquivos que o pull request muda, os renomeados com os dois nomes, e roda o `src/lib/ci/verify-human-review.ts` dessa branch sobre a lista. A lista, o script e o workflow que julgam um pull request vêm todos da `main`, e nenhum código do pull request roda.
 
 - Um pull request que não muda nenhum caminho sob revisão humana passa.
 - Um que muda um desses caminhos falha, e a mensagem lista os caminhos, até que uma pessoa que leu a mudança adicione o rótulo `human-review-approved`. Adicioná-lo roda a verificação de novo, e ela passa. O `AGENTS.md` diz a todo agente que nunca adicione o rótulo.
@@ -54,7 +54,7 @@ O `src/__test__/agent-settings.test.ts` verifica parte desta lista: que as confi
 
 ## Hooks [#hooks]
 
-Depois de cada arquivo que o Claude Code edita ou grava, `src/platform/agent-hooks/format-edited-file.ts` roda `vp fmt` nele, e também `vp lint --fix` em um arquivo JavaScript ou TypeScript. Um arquivo fora do repositório fica como está. Quando o linter ainda aponta um problema, o hook devolve a saída ao agente, que o corrige antes de continuar. Quando uma sessão começa, `src/platform/agent-hooks/output-free-test-port.ts` indica uma porta livre para os testes de navegador ([Configurar seu agente](/docs/agents/set-up#worktree-and-port)).
+Depois de cada arquivo que o Claude Code edita ou grava, `src/lib/agent-hooks/format-edited-file.ts` roda `vp fmt` nele, e também `vp lint --fix` em um arquivo JavaScript ou TypeScript. Um arquivo fora do repositório fica como está. Quando o linter ainda aponta um problema, o hook devolve a saída ao agente, que o corrige antes de continuar. Quando uma sessão começa, `src/lib/agent-hooks/output-free-test-port.ts` indica uma porta livre para os testes de navegador ([Configurar seu agente](/docs/agents/set-up#worktree-and-port)).
 
 ## O que um merge faz sozinho [#what-a-merge-does-by-itself]
 

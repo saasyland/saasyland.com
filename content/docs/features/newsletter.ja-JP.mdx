@@ -13,7 +13,7 @@ metaDescription: "管理画面の購読者一覧と CSV エクスポート、プ
 
 - `listNewsletterSubscribersPageQuery` は `listNewsletterSubscribers`（`src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers.ts`）を呼び出します。ページ送り、並べ替え、メールアドレスでの検索、フィルターはサーバーで実行され、`newsletterSubscriberZodSchemas.listNewsletterSubscribers` で検証されます。
 - 各行には、アドレス、ステータス（確認待ち、確認済み、配信停止）、登録日、確認日、メールに使う言語が表示されます。登録元（フッター、ブログ、アプリ）は「列」メニューから表示できます。フィルターは、ステータス、言語、登録元、登録日と確認日です。
-- エクスポートは、検索とフィルターに一致する行、またはチェックした行を CSV に書き出します。`=`、`+`、`-`、`@`、タブ、復帰文字で始まるセルには先頭にアポストロフィが付く（`src/lib/csv.ts` の `csvOf`）ため、表計算ソフトは `=cmd@example.com` のようなアドレスを数式として実行せず、テキストとして表示します。
+- エクスポートは、検索とフィルターに一致する行、またはチェックした行を CSV に書き出します。`=`、`+`、`-`、`@`、タブ、復帰文字で始まるセルには先頭にアポストロフィが付く（`src/integrations/tanstack-table/table.csv.ts` の `csvOf`）ため、表計算ソフトは `=cmd@example.com` のようなアドレスを数式として実行せず、テキストとして表示します。
 
 ## 号の作成 [#writing-an-issue]
 

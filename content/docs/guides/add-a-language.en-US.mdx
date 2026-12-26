@@ -22,9 +22,9 @@ The name is a language and a region, such as `de-DE`, and it is also the first p
 
 `bun run check:types` fails in every file that has to say something about each locale:
 
-- `TITLE_SEPARATORS` in `src/lib/seo.ts`: what stands between a page's title and the name of the site
+- `TITLE_SEPARATORS` in `src/lib/seo/seo.ts`: what stands between a page's title and the name of the site
 - `LOCALE_FONTS` in `src/modules/_core/constants/fonts.ts`: the font files that the language's letters need, which a page loads first
-- `src/platform/translations/`: the form of address, the punctuation that ends a heading, the no-break spaces and the words around a package's version, which the checks then hold every text to
+- `src/lib/translations/`: the form of address, the punctuation that ends a heading, the no-break spaces and the words around a package's version, which the checks then hold every text to
 - `src/presentation/components/custom/locale/locale-suggestion.tsx`: the messages and the classes of the bar that offers a visitor their own language
 
 Then run `bun run generate:repository-facts`, which writes the list of languages that the docs print.

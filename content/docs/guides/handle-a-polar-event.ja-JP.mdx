@@ -45,14 +45,13 @@ export const SUBSCRIPTION_WEBHOOK_EVENTS = [POLAR_WEBHOOK_EVENT.SUBSCRIPTION_CRE
 
     handle: async (event) => {
       if (isOneOf(SUBSCRIPTION_WEBHOOK_EVENTS, event)) {
-        const { recordSubscription } = await import("~/src/modules/subscription/use-cases/record-subscription")
         await recordSubscription(event.data)
       }
     },
   },
 ```
 
-`isOneOf` は、イベントがどのレコードを運ぶかを TypeScript に伝えます。ユースケースは `handle` の中でインポートします。`polar:verify` はこのファイルを Worker の外で読み、そこではユースケースを読み込めないからです。
+`isOneOf` は、イベントがどのレコードを運ぶかを TypeScript に伝えます。次に、手順 1 の定数を `src/integrations/polar/polar.verify.ts` の `POLAR_EVENTS` に追加します。`polar:verify` はこれを Polar と比較します。2 つのリストが一致しないと、テストが失敗します。
 
 同じイベントを複数の要素が列挙してもかまいません。それらは同時に実行され、1 つが失敗しても残りは最後まで実行されます。その後 Polar はすべての要素に向けてイベントを再送するので、この点からも、どの要素も 2 回実行されて安全でなければなりません。
 

@@ -5,14 +5,14 @@ import { QueryClient } from "@tanstack/react-query"
 import { act, cleanup, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { TestProviders, createTestRouter } from "~/src/platform/testing/lib/render"
-
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { STEP_SCROLL, TRAVEL_SCROLL } from "~/src/modules/_core/constants/motion"
 
 import { useHashScroll } from "~/src/hooks/use-hash-scroll"
+
+import { TestProviders, createTestRouter } from "~/src/lib/testing/lib/render"
 
 import { ROUTES } from "~/src/routes"
 

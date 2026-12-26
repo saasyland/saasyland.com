@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader } from "~/src/presentation/components/sha
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { CourseFormPending } from "~/src/presentation/components/custom/admin/courses/course-form-pending"
-import { PageHeaderPending } from "~/src/presentation/components/custom/page-header-pending"
+import { PageHeaderPending } from "~/src/presentation/components/custom/page/page-header-pending"
 
 const LESSON_SIDE_CARDS = ["video", "materials"] as const
 

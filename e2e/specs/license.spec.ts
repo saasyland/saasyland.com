@@ -365,7 +365,7 @@ test.describe("a licence holder", () => {
     })
     assert.ok(keptActivation.success && freedActivation.success)
     await appPage.open(ROUTES.APP.LICENSE)
-    await expect(page.getByText(`2 of ${String(limit)}`, { exact: true })).toBeVisible()
+    await expect(page.getByText(`2 of ${limit}`, { exact: true })).toBeVisible()
 
     const machine = page.getByRole("row").filter({ has: page.getByText(FREED_MACHINE, { exact: true }) })
     await waitForHydration(machine)
@@ -373,7 +373,7 @@ test.describe("a licence holder", () => {
     await page.getByRole("alertdialog", { name: "Free this slot?" }).getByRole("button", { name: "Free the slot" }).click()
 
     await expect(page.getByText("Slot freed.")).toBeVisible()
-    await expect(page.getByText(`1 of ${String(limit)}`, { exact: true })).toBeVisible()
+    await expect(page.getByText(`1 of ${limit}`, { exact: true })).toBeVisible()
     await expect(page.getByText(FREED_MACHINE, { exact: true })).toHaveCount(0)
     expect(
       await sendToApi({
@@ -412,7 +412,7 @@ test("a licence holder keeps the licence page, with the tier, the key and the ma
   await showLicenseKey(page)
   await expect(page.getByText(key, { exact: true })).toBeVisible()
   const machines = page.getByRole("status").filter({ hasText: "Polar could not be reached" })
-  await expect(machines).toContainText(`limit of ${String(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE])}`)
+  await expect(machines).toContainText(`limit of ${LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE]}`)
   await expect(page.getByText("No machines have used this key yet.")).toHaveCount(0)
 })
 
@@ -444,7 +444,7 @@ test("a licence holder replaces a leaked key on the licence page: the old key is
     .locator("code")
     .filter({ hasText: new RegExp(`^${prefix}`, "u") })
     .textContent()
-  assert.ok(newKey !== null && newKey !== key)
+  assert.ok(typeof newKey === "string" && newKey !== key)
 
   expect(
     await sendToApi({
@@ -466,9 +466,7 @@ test("a licence holder replaces a leaked key on the licence page: the old key is
 const offer = (page: Page) => page.getByRole("region", { name: "Get your licence" })
 
 const price = ({ amount, page }: { readonly amount: number; readonly page: Page }) =>
-  offer(page)
-    .getByText(`$${String(amount)}`, { exact: true })
-    .filter({ visible: true })
+  offer(page).getByText(`$${amount}`, { exact: true }).filter({ visible: true })
 
 const openOffer = async ({
   appPage,
@@ -506,7 +504,7 @@ test.describe("the licence offer", () => {
       await openOffer({ appPage, authPage, page })
 
       for (const tier of LICENSE_TIERS) {
-        const regional = `$${String(testRegionalPrice({ country: REGIONAL_COUNTRY, price: LICENSE_TEST_PRICES[tier] }))}`
+        const regional = `$${testRegionalPrice({ country: REGIONAL_COUNTRY, price: LICENSE_TEST_PRICES[tier] })}`
         await expect.poll(() => offer(page).ariaSnapshot()).toContain(`- paragraph: ${regional} one-time Regional pricing`)
       }
 

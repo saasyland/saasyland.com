@@ -3,19 +3,18 @@ import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
-import { fill } from "~/src/platform/testing/lib/fill"
-import { present } from "~/src/platform/testing/lib/present"
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
-
-import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.constants"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { Route as BlogRoute } from "~/src/routes/admin.blog.index"
 
-import { type BlogPostRow, blogPostsQuery } from "~/src/lib/blog-posts"
-import { downloadFile } from "~/src/lib/download"
+import { type BlogPostRow, blogPostsQuery } from "~/src/lib/blog/blog-posts"
+import { downloadFile } from "~/src/lib/files/download"
+import { controlTimers, passTime } from "~/src/lib/testing/lib/clock"
+import { fill } from "~/src/lib/testing/lib/fill"
+import { present } from "~/src/lib/testing/lib/present"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { busyMarkup, markupOf } from "~/src/lib/testing/lib/skeleton"
 
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
@@ -27,7 +26,7 @@ import locales from "~/messages/en-US/locales.json"
 import labels from "~/messages/en-US/pages.admin.blog.json"
 import { routeTree } from "~/src/routeTree.gen"
 
-vi.mock(import("~/src/lib/download"), { spy: true })
+vi.mock(import("~/src/lib/files/download"), { spy: true })
 
 const { headers } = labels.table
 

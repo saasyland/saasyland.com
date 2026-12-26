@@ -143,7 +143,7 @@ export const CONTENT_SECURITY_POLICY = {
 
 すべての HTML レスポンスには、これらの値と、デプロイが使う Polar サーバーに対応する Polar の決済画面のオリジンから組み立てた `documentPolicy({ frameSources, nonce })` が付きます。
 
-```ts title="src/lib/content-security-policy.ts"
+```ts title="src/integrations/cloudflare-workers/workers.content-security-policy.ts"
 export const documentPolicy = ({ frameSources, nonce }: { readonly frameSources: readonly string[]; readonly nonce: string }): string =>
   [
     `script-src 'nonce-${nonce}' ${CONTENT_SECURITY_POLICY.SCRIPT_FALLBACKS}`,
@@ -173,7 +173,7 @@ nonce の強さは、その作り方で決まります。ルールは次のと�
 
 saasyland.com の nonce は、HTML レスポンスごとに `crypto.getRandomValues` から作る <RepositoryFact name="nonceHexCharacters" /> 文字の 16 進数で、<RepositoryFact name="nonceBytes" /> バイト、つまり <RepositoryFact name="nonceBits" /> ビットのランダムな値です。
 
-```ts title="src/lib/content-security-policy.ts"
+```ts title="src/integrations/cloudflare-workers/workers.content-security-policy.ts"
 export const createNonce = (): string => randomHex(NONCE_LENGTH)
 ```
 
@@ -189,35 +189,26 @@ nonce を生成するのは、簡単なほうの作業です。ハイドレー�
 
 ### 実例：Worker 上の TanStack Start
 
-`src/server.ts` は Worker のエントリーで、ページへのリクエストをすべて `src/platform/app-response.ts` に渡します。TanStack Start がレンダリングするページでは、このモジュールが nonce を作り、リクエストコンテキストとして Start のハンドラーに渡します。アセットストアで見つかったプリレンダリング済みのページでは別のことを行います。これは次のセクションで説明します。
+`src/server.ts` は Worker のエントリーで、ページへのリクエストをすべて `src/integrations/cloudflare-workers/workers.app-response.ts` に渡します。TanStack Start がレンダリングするページでは、このモジュールが nonce を作り、リクエストコンテキストとして Start のハンドラーに渡します。アセットストアで見つかったプリレンダリング済みのページでは別のことを行います。これは次のセクションで説明します。
 
-```ts title="src/platform/app-response.ts"
-const render = async (request: Request): Promise<AppResponse> => {
-  if (!shouldIgnorePath(new URL(request.url).pathname)) {
-    const asset = await env.ASSETS.fetch(prerenderedDocument(request))
-    if (isHtmlDocument(asset) && !isReadRequest(request)) {
-      return { response: Response.redirect(request.url, HTTP_STATUS.SEE_OTHER) }
-    }
-
-    if (isHtmlDocument(asset)) {
-      const nonce = createNonce()
-
-      return {
-        policy: documentPolicy({ frameSources: [polarCheckoutOrigin(env.POLAR_SERVER)], nonce }),
-        response: withNonce({ nonce, page: asset }),
-      }
-    }
+```ts title="src/integrations/cloudflare-workers/workers.app-response.ts"
+const render = async (request: Request): Promise<Response> => {
+  const page = await findPrerenderedPage(request)
+  if (isHtmlDocument(page) && !isReadRequest(request)) {
+    return emptyResponse({ headers: { Location: request.url }, status: HTTP_STATUS.SEE_OTHER })
   }
 
-  const { default: handler } = await import("@tanstack/react-start/server-entry")
   const nonce = createNonce()
-  const response = await handler.fetch(request, { context: { nonce } })
-
+  const rendered = isHtmlDocument(page) ? withNonce({ nonce, page }) : await startHandler(request, { context: { nonce } })
+  const response = new Response(rendered.body, rendered)
   if (import.meta.env.DEV) {
-    return { response }
+    return response
   }
 
-  return { policy: documentPolicy({ frameSources: [polarCheckoutOrigin(env.POLAR_SERVER)], nonce }), response }
+  const policy = documentPolicy({ frameSources: [polarCheckoutOrigin(env.POLAR_SERVER)], nonce })
+  response.headers.set(SECURITY_HEADER.CONTENT_SECURITY_POLICY, policy)
+
+  return response
 }
 ```
 
@@ -237,7 +228,7 @@ declare module "@tanstack/react-router" {
 }
 ```
 
-`src/router.tsx` の `getRouter` は、`getGlobalStartContext() ?? {}` によって、リクエストの Start のコンテキストを `ssr` オプションとしてルーターに渡します。サーバーではこのコンテキストが nonce を持っており、ブラウザーではルーターが meta タグから値を見つけます。ドキュメントの中でルーターがレンダリングしない唯一のスクリプトは `root-document.tsx` のテーマスクリプトで、これも nonce を含む同じ `ssr` の props を受け取ります。そのため、ページが一瞬誤ったテーマで表示されることはなく、それを避けるためにポリシーを破ることもありません。`router.test.tsx` は、ルーターがレンダリングするリクエストの nonce を受け取ること、そしてリクエストの外では nonce を受け取らないことを確認します。
+`src/router.tsx` の `getRouter` は、`getGlobalStartContext()` が返すリクエストの Start のコンテキストの nonce を、`ssr` オプションでルーターに渡します。ブラウザーには Start のコンテキストがなく、ルーターは meta タグから値を見つけます。ドキュメントの中でルーターがレンダリングしない唯一のスクリプトは `root-document.tsx` のテーマスクリプトで、これも nonce を含む同じ `ssr` の props を受け取ります。そのため、ページが一瞬誤ったテーマで表示されることはなく、それを避けるためにポリシーを破ることもありません。`router.test.tsx` は、ルーターがレンダリングするリクエストの nonce を受け取ること、そしてリクエストの外では nonce を受け取らないことを確認します。
 
 ## 静的なページとプリレンダリング済みのページ
 
@@ -251,7 +242,7 @@ declare module "@tanstack/react-router" {
 
 saasyland.com の公開ページの大部分、つまりランディングページ、ドキュメント、ブログ、法務ページは、ビルド時にプリレンダリングされ、`ASSETS` バインディングから配信されます。Worker は選択肢 2 を使っています。上の `render` の最初の分岐が、プリレンダリング済みの HTML レスポンスに新しい nonce を与え、その本文を `HTMLRewriter` である `withNonce` に通してストリーミングします。
 
-```ts title="src/lib/content-security-policy.rewrite.ts"
+```ts title="src/integrations/cloudflare-workers/workers.content-security-policy.rewrite.ts"
 export const withNonce = ({ nonce, page }: { readonly nonce: string; readonly page: Response }): Response => {
   const nonceElement = {
     element: (element: { setAttribute: (name: string, value: string) => unknown }): void => {
@@ -315,9 +306,9 @@ HTML を CDN でキャッシュしなければならない場合、現実的な�
 
 ### 実例：private で、検証子なし
 
-`src/lib/response-headers.ts` はすべての HTML レスポンスを private にし、静的ファイルなら残るはずの検証子を取り除きます。
+`src/integrations/cloudflare-workers/workers.response-headers.ts` はすべての HTML レスポンスを private にし、静的ファイルなら残るはずの検証子を取り除きます。
 
-```ts title="src/lib/response-headers.ts"
+```ts title="src/integrations/cloudflare-workers/workers.response-headers.ts"
 export const setDocumentHeaders = ({ headers, locale }: { readonly headers: Headers; readonly locale: SupportedLocale }): void => {
   const fonts = fontPreloads(locale).map(
     (font) => `<${font.href}>; rel=preload; as=font; type="${font.type}"; crossorigin=${font.crossOrigin}`,
@@ -351,7 +342,7 @@ export const setDocumentHeaders = ({ headers, locale }: { readonly headers: Head
 
 **Polar の決済画面に必要なのは、そのフレームのための 1 つのディレクティブです。** ワークスペースが `startCheckout` サーバー関数を呼び出し、この関数が Polar の API で決済セッションを作成して、ページのオリジンをその `embed_origin` に指定します。購入ボタンは Polar の `@polar-sh/checkout` パッケージで決済画面をページの上に開きます。ページがこのパッケージをインポートするのは、購入者がボタンを押したときだけです。
 
-```ts title="src/lib/checkout-overlay.ts"
+```ts title="src/integrations/polar/polar.checkout-overlay.ts"
 const showOverlay = async ({ onClose, onPaid, onUnavailable, title, url }: CheckoutOverlay): Promise<void> => {
   const { PolarEmbedCheckout } = await import("@polar-sh/checkout/embed")
   const opening = PolarEmbedCheckout.create(url, { theme: siteTheme() })
@@ -361,7 +352,7 @@ const showOverlay = async ({ onClose, onPaid, onUnavailable, title, url }: Check
 
 **アフィリエイトのピクセルは `'strict-dynamic'` を通じて読み込まれる予定です。** アフィリエイトプログラムが始まると、紹介パラメーター付きの訪問では、React がハイドレーションの後に Affonso のピクセルをレンダリングします。それまでは何もレンダリングしません。
 
-```tsx title="src/presentation/components/custom/affiliate-pixel.tsx"
+```tsx title="src/presentation/components/custom/affiliates/affiliate-pixel.tsx"
 return <script async data-affonso={data.data} data-cookie_duration={AFFILIATE_TERMS.COOKIE_DAYS} src={AFFONSO.PIXEL_URL} />
 ```
 
@@ -461,7 +452,7 @@ for (const path of [ROUTES.HOME, ROUTES.AUTH.SIGN_IN]) {
 }
 ```
 
-プリレンダリング済みのページでもレンダリングされるページでも、1 つ目のスクリプトは実行され、2 つ目はブロックされて `script-src` の違反として報告されなければなりません。すべてのプルリクエストとマージキューのすべての実行で、このスイートを Chromium と WebKit で実行し、`main` へのプッシュで WebKit でもう一度実行し、週ごとのスケジュールで両方を実行します。`server.test.ts` と `content-security-policy.test.ts` のユニットテストは、ポリシーの文字列、レスポンスごとの新しい nonce、リライターのすべての分岐をカバーしています。
+プリレンダリング済みのページでもレンダリングされるページでも、1 つ目のスクリプトは実行され、2 つ目はブロックされて `script-src` の違反として報告されなければなりません。すべてのプルリクエストとマージキューのすべての実行で、このスイートを Chromium と WebKit で実行し、`main` へのプッシュで WebKit でもう一度実行し、週ごとのスケジュールで両方を実行します。`server.test.ts` と `workers.content-security-policy.test.ts` のユニットテストは、ポリシーの文字列、レスポンスごとの新しい nonce、リライターのすべての分岐をカバーしています。
 
 ## ポリシーを知らないうちに無効にしてしまうミス
 

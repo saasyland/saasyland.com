@@ -8,7 +8,7 @@ import { getCoursesPageQuery } from "~/src/modules/course/use-cases/get-courses"
 
 import { Route as CoursesRoute } from "~/src/routes/admin.courses.index"
 
-import { downloadFile } from "~/src/lib/download"
+import { downloadFile } from "~/src/lib/files/download"
 
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { clearStoredLayouts } from "~/src/presentation/components/custom/data-grid/__test__/fixtures/data-grid"
@@ -16,7 +16,7 @@ import { clearStoredLayouts } from "~/src/presentation/components/custom/data-gr
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
 import coursesMessages from "~/messages/en-US/pages.admin.courses.json"
 
-vi.mock(import("~/src/lib/download"), { spy: true })
+vi.mock(import("~/src/lib/files/download"), { spy: true })
 
 const UPDATED_AT = new Date("2026-11-20T09:30:00.000Z")
 

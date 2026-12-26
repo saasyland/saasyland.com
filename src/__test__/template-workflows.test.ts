@@ -4,6 +4,8 @@ import { describe, expect, it } from "vite-plus/test"
 import { parse } from "yaml"
 import * as zod from "zod"
 
+import { GITHUB_MAIN_BRANCH } from "~/src/integrations/github/github.constants"
+
 import {
   FAILURE_EXIT_CODE,
   SUCCESS_EXIT_CODE,
@@ -11,11 +13,9 @@ import {
   SYSTEM_EXECUTABLE,
   runCommand,
   systemExecutable,
-} from "~/src/platform/executables"
-import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
-import { type ScriptedAnswer, createScriptedExecutable } from "~/src/platform/testing/lib/scripted-executable"
-
-import { GITHUB_MAIN_BRANCH } from "~/src/integrations/github/github.constants"
+} from "~/src/lib/programs/executables"
+import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
+import { type ScriptedAnswer, createScriptedExecutable } from "~/src/lib/testing/lib/scripted-executable"
 
 const PULL_REQUEST_WORKFLOW = ".github/workflows/pull-request-template.yml"
 const ISSUE_WORKFLOW = ".github/workflows/issue-template.yml"
@@ -144,7 +144,7 @@ describe("the Pull request template workflow", () => {
   })
 
   it("gives the program the number of the pull request, and none of its text", () => {
-    const verify = steps.find(({ run }) => run === "bun src/platform/ci/verify-pull-request-template.ts")
+    const verify = steps.find(({ run }) => run === "bun src/lib/ci/verify-pull-request-template.ts")
 
     expect(verify?.env).toStrictEqual({ GH_TOKEN: TOKEN, PULL_REQUEST: `\${{ github.event.pull_request.number }}` })
   })
@@ -172,7 +172,7 @@ describe("the Issue template workflow", () => {
   })
 
   it("gives the program the number of the issue, and none of its text", () => {
-    const report = jobs.template.steps.find(({ run }) => run === "bun src/platform/ci/report-issue-template.ts")
+    const report = jobs.template.steps.find(({ run }) => run === "bun src/lib/ci/report-issue-template.ts")
 
     expect(report?.env).toStrictEqual({
       ACTION: `\${{ github.event.action }}`,

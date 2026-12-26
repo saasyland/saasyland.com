@@ -5,7 +5,7 @@ import type { TOCProps } from "fumadocs-ui/layouts/docs/page/slots/toc"
 import { Text } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { TableOfContents } from "~/src/presentation/components/custom/table-of-contents"
+import { TableOfContents } from "~/src/presentation/components/custom/navigation/table-of-contents"
 
 export const DocsToc = ({ header }: TOCProps): JSX.Element => {
   const items = useTOCItems()

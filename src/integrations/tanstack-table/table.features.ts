@@ -24,6 +24,13 @@ import {
 } from "@tanstack/react-table"
 import type * as zod from "zod"
 
+import type {
+  DATA_GRID_ALIGN,
+  DATA_GRID_DENSITIES,
+  DATA_GRID_FILTER,
+  DATA_GRID_PIN,
+} from "~/src/integrations/tanstack-table/table.constants"
+
 import type { dateRangeField, numberRangeField } from "~/src/modules/_core/utils/zod-fields"
 
 export type DataGridNumberRange = zod.infer<typeof numberRangeField>
@@ -76,24 +83,6 @@ export const dataGridFeatures = tableFeatures({
 
 export type DataGridFeatures = typeof dataGridFeatures
 
-export const DATA_GRID_FILTER = {
-  DATE_RANGE: "dateRange",
-  MULTI_SELECT: "multiSelect",
-  NUMBER_RANGE: "numberRange",
-  SELECT: "select",
-  TEXT: "text",
-} as const
-
-type DataGridFilterKind = (typeof DATA_GRID_FILTER)[keyof typeof DATA_GRID_FILTER]
-
-export const DATA_GRID_FILTER_FNS = {
-  [DATA_GRID_FILTER.DATE_RANGE]: "dateInRange",
-  [DATA_GRID_FILTER.MULTI_SELECT]: "arrHas",
-  [DATA_GRID_FILTER.NUMBER_RANGE]: "numberInRange",
-  [DATA_GRID_FILTER.SELECT]: "equalsString",
-  [DATA_GRID_FILTER.TEXT]: "includesString",
-} as const satisfies Record<DataGridFilterKind, keyof typeof dataGridFeatures.filterFns>
-
 interface DataGridOption {
   readonly label: string
   readonly value: string
@@ -106,26 +95,8 @@ export type DataGridFilter =
   | { readonly kind: typeof DATA_GRID_FILTER.SELECT; readonly options: readonly DataGridOption[] }
   | { readonly kind: typeof DATA_GRID_FILTER.TEXT }
 
-export const DATA_GRID_TYPING_DELAY_MS = 300
-
-export const DATA_GRID_DENSITY = {
-  COMFORTABLE: "comfortable",
-  COMPACT: "compact",
-} as const
-
-export const DATA_GRID_DENSITIES = [DATA_GRID_DENSITY.COMFORTABLE, DATA_GRID_DENSITY.COMPACT] as const
-
 export type DataGridDensity = (typeof DATA_GRID_DENSITIES)[number]
 
-export const DATA_GRID_PIN = {
-  END: "end",
-  START: "start",
-} as const
-
 export type DataGridPin = (typeof DATA_GRID_PIN)[keyof typeof DATA_GRID_PIN]
-
-export const DATA_GRID_ALIGN = {
-  END: "end",
-} as const
 
 export type DataGridAlign = (typeof DATA_GRID_ALIGN)[keyof typeof DATA_GRID_ALIGN]

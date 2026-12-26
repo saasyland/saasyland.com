@@ -1,13 +1,13 @@
 import { act, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 
 import { TWO_FACTOR_INTENT } from "~/src/modules/two-factor/two-factor.constants"
 
 import { SETTINGS_TAB } from "~/src/data/auth"
+
+import { present } from "~/src/lib/testing/lib/present"
 
 import { StaffTwoFactorSetup } from "~/src/presentation/components/custom/auth/staff-two-factor-setup"
 import { STAFF_TWO_FACTOR_NEEDS } from "~/src/presentation/components/custom/auth/two-factor-setup-pending"

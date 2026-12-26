@@ -13,7 +13,7 @@ I visitatori si iscrivono al diario di sviluppo dal footer e confermano il propr
 
 - `listNewsletterSubscribersPageQuery` chiama `listNewsletterSubscribers` (`src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers.ts`). Paginazione, ordinamento, ricerca per email e filtri vengono eseguiti sul server, convalidati da `newsletterSubscriberZodSchemas.listNewsletterSubscribers`.
 - Ogni riga mostra l’indirizzo, lo stato (in attesa di conferma, confermato o disiscritto), quando l’indirizzo si è iscritto, quando ha confermato e la lingua in cui sono scritte le sue email. La provenienza dell’iscrizione (il footer, il blog o l’app) è una colonna che si mostra dal menu Colonne. I filtri sono gli stati, le lingue, la provenienza dell’iscrizione e i giorni di iscrizione e di conferma.
-- L’esportazione scrive in un CSV le righe trovate dalla ricerca e dai filtri, oppure quelle selezionate. Una cella che inizia con `=`, `+`, `-`, `@`, una tabulazione o un ritorno a capo riceve un apostrofo iniziale (`csvOf` in `src/lib/csv.ts`), così un foglio di calcolo mostra un indirizzo come `=cmd@example.com` come testo invece di eseguirlo come formula.
+- L’esportazione scrive in un CSV le righe trovate dalla ricerca e dai filtri, oppure quelle selezionate. Una cella che inizia con `=`, `+`, `-`, `@`, una tabulazione o un ritorno a capo riceve un apostrofo iniziale (`csvOf` in `src/integrations/tanstack-table/table.csv.ts`), così un foglio di calcolo mostra un indirizzo come `=cmd@example.com` come testo invece di eseguirlo come formula.
 
 ## Scrivere un numero [#writing-an-issue]
 

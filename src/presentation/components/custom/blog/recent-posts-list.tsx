@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { Link, getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { blogPostLink } from "~/src/lib/blog-link"
+import { blogPostLink } from "~/src/lib/blog/blog-link"
 
 import { PostDate } from "~/src/presentation/components/custom/blog/post-date"
 import { PostFacts } from "~/src/presentation/components/custom/blog/post-facts"

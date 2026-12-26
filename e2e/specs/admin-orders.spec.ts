@@ -1,11 +1,11 @@
 import type { Locator, Page } from "@playwright/test"
 import { readFile } from "node:fs/promises"
 
-import { presetLabel } from "~/src/platform/testing/lib/time-range-labels"
-
 import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 
 import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
+
+import { presetLabel } from "~/src/lib/testing/lib/time-range-labels"
 
 import {
   TEST_BUYER_ORDERS,

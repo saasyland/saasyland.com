@@ -1,12 +1,14 @@
 import type { models, webhooks } from "@polar-sh/sdk/2026-10"
 
-import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.boot"
+import { PRICE_WEBHOOK_EVENTS } from "~/src/integrations/polar/polar.constants"
+import { refreshPriceSnapshot } from "~/src/integrations/polar/polar.prices"
 
 import { LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
+import { licenseWebhookHandlers } from "~/src/modules/license/license.webhooks"
 import { ORDER_WEBHOOK_EVENTS } from "~/src/modules/order/order.constants"
+import { recordOrder } from "~/src/modules/order/use-cases/record-order"
 import { SUBSCRIPTION_WEBHOOK_EVENTS } from "~/src/modules/subscription/subscription.constants"
-
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { recordSubscription } from "~/src/modules/subscription/use-cases/record-subscription"
 
 export interface PolarEventHandler {
   readonly events: readonly models.WebhookEventType[]
@@ -26,7 +28,6 @@ export const POLAR_EVENT_HANDLERS = [
 
     handle: async (event) => {
       if (isOneOf(ORDER_WEBHOOK_EVENTS, event)) {
-        const { recordOrder } = await import("~/src/modules/order/use-cases/record-order")
         await recordOrder(event.data)
       }
     },
@@ -36,7 +37,6 @@ export const POLAR_EVENT_HANDLERS = [
 
     handle: async (event) => {
       if (isOneOf(SUBSCRIPTION_WEBHOOK_EVENTS, event)) {
-        const { recordSubscription } = await import("~/src/modules/subscription/use-cases/record-subscription")
         await recordSubscription(event.data)
       }
     },
@@ -45,8 +45,6 @@ export const POLAR_EVENT_HANDLERS = [
     events: Object.values(LICENSE_WEBHOOK_EVENTS),
 
     handle: async (event) => {
-      const { licenseWebhookHandlers } = await import("~/src/modules/license/license.webhooks")
-
       if (event.type === LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated) {
         await licenseWebhookHandlers.onBenefitGrantCreated(event)
       }
@@ -73,32 +71,25 @@ export const POLAR_EVENT_HANDLERS = [
     },
   },
   {
-    events: [
-      POLAR_WEBHOOK_EVENT.DISCOUNT_CREATED,
-      POLAR_WEBHOOK_EVENT.DISCOUNT_DELETED,
-      POLAR_WEBHOOK_EVENT.DISCOUNT_UPDATED,
-      POLAR_WEBHOOK_EVENT.PRODUCT_CREATED,
-      POLAR_WEBHOOK_EVENT.PRODUCT_UPDATED,
-    ],
+    events: PRICE_WEBHOOK_EVENTS,
 
     handle: async () => {
-      const { refreshPriceSnapshot } = await import("~/src/integrations/polar/polar.prices")
       await refreshPriceSnapshot()
     },
   },
 ] as const satisfies readonly PolarEventHandler[]
 
-export const POLAR_EVENTS = [...new Set<models.WebhookEventType>(POLAR_EVENT_HANDLERS.flatMap(({ events }) => events))].toSorted(
-  codeUnitOrder,
-)
-
 export const handlePolarEvent = async (event: webhooks.WebhookPayload): Promise<void> => {
   const results = await Promise.allSettled(
     POLAR_EVENT_HANDLERS.filter(({ events }: PolarEventHandler) => events.includes(event.type)).map(({ handle }) => handle(event)),
   )
-  const failures = results.flatMap((result): unknown[] => (result.status === "rejected" ? [result.reason] : []))
+  const failures = results.filter((result) => result.status === "rejected")
+  const [failure] = failures
 
-  if (failures.length > 0) {
-    throw new AggregateError(failures, `${String(failures.length)} of ${String(results.length)} handlers failed on ${event.type}`)
+  if (failure) {
+    throw new AggregateError(
+      failures.map(({ reason }): unknown => reason),
+      `${failures.length} of ${results.length} handlers failed on ${event.type}`,
+    )
   }
 }

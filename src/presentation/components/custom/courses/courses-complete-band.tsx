@@ -6,12 +6,11 @@ import { useTranslations } from "use-intl/react"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { catalogueQuery } from "~/src/modules/course/use-cases/get-catalogue"
-import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
 
 import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
 
+import { CourseLicenseLink } from "~/src/presentation/components/custom/courses/course-license-link"
 import { SignInInstead } from "~/src/presentation/components/custom/courses/sign-in-instead"
-import { UnlockLink } from "~/src/presentation/components/custom/courses/unlock-link"
 
 export const CoursesCompleteBand = (): JSX.Element | undefined => {
   const t = useTranslations("pages.courses.course.unlock")
@@ -32,9 +31,9 @@ export const CoursesCompleteBand = (): JSX.Element | undefined => {
       </div>
       <div className="flex shrink-0 flex-col items-start gap-4 md:items-stretch">
         <div className="flex flex-col gap-3 [&>a]:w-full">
-          <UnlockLink access={LESSON_ACCESS.PAID} signedIn={viewer.signedIn} />
+          <CourseLicenseLink signedIn={viewer.signedIn} />
         </div>
-        {!viewer.signedIn && <SignInInstead access={LESSON_ACCESS.PAID} className="md:text-center" />}
+        {!viewer.signedIn && <SignInInstead className="md:text-center" />}
       </div>
     </aside>
   )

@@ -2,18 +2,18 @@ import { env } from "cloudflare:workers"
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { createEdgeCache } from "~/src/platform/testing/mocks/cache"
-import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
-
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { serveBusinessLogo } from "~/src/modules/business-profile/business-profile.delivery"
+
+import { createEdgeCache } from "~/src/lib/testing/mocks/cache"
+import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
 
 const ORIGIN = "https://saasyland.test"
 const LOGO = "logos/0195a2b4-6c8d-7e9f-8a0b-00000000b0b0.png"
 const BYTES = "PNG-logo"
 
 const request = ({ init, key }: { readonly init?: RequestInit; readonly key: string }): Promise<Response> =>
-  serveBusinessLogo(new Request(`${ORIGIN}/media/${key}`, init))
+  serveBusinessLogo({ request: new Request(`${ORIGIN}/media/${key}`, init) })
 
 let edge = createEdgeCache()
 

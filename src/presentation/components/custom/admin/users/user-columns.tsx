@@ -4,7 +4,8 @@ import { createColumnHelper } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
 import { ROLE_VALUES, isRole } from "~/src/integrations/better-auth/auth.access"
-import { DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
+import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
 import { FLAG_FILTERS } from "~/src/modules/_core/constants/pagination"
@@ -12,14 +13,15 @@ import { TIMEZONE_CODES, USER_STATUSES } from "~/src/modules/user/user.constants
 import type { User } from "~/src/modules/user/user.types"
 import { getUserStatus } from "~/src/modules/user/user.utils"
 
-import { accountText } from "~/src/lib/account-text"
+import { accountText } from "~/src/lib/admin/account-text"
 
 import { UserBooleanCell } from "~/src/presentation/components/custom/admin/users/user-boolean-cell"
 import { UserCell } from "~/src/presentation/components/custom/admin/users/user-cell"
 import { UserRoleCell } from "~/src/presentation/components/custom/admin/users/user-role-cell"
 import { UserStatusBadge } from "~/src/presentation/components/custom/admin/users/user-status-badge"
-import { USER_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/users/users-column-sizes"
 import { DataGridDateTimeCell } from "~/src/presentation/components/custom/data-grid/data-grid-date-time-cell"
+
+import { USER_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/users"
 
 type AdminUser = User["select"]
 
@@ -31,7 +33,7 @@ export const useUserColumns = (): DataGridColumn<AdminUser>[] => {
   const t = useTranslations()
 
   return useMemo(() => {
-    const flag = (value: boolean): string => t(value ? "pages.admin.users.table.booleans.yes" : "pages.admin.users.table.booleans.no")
+    const flag = (value: boolean): string => (value ? t("pages.admin.users.table.booleans.yes") : t("pages.admin.users.table.booleans.no"))
     const flagOptions = FLAG_FILTERS.map((value) => ({ label: t(`pages.admin.users.table.booleans.${value}`), value }))
 
     return columnHelper.columns([

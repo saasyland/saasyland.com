@@ -24,7 +24,7 @@ export const getActiveLicenseHolder = async (userId: string): Promise<LicenseHol
     .where(eq(license.userId, userId))
     .limit(1)
 
-  if (holder?.license.status === LICENSE_STATUS.ACTIVE && holder.license.polarOrderId !== null) {
+  if (holder?.license.status === LICENSE_STATUS.ACTIVE && holder.license.polarOrderId) {
     return { license: { ...holder.license, polarOrderId: holder.license.polarOrderId }, recipient: { email: holder.email, id: holder.id } }
   }
 

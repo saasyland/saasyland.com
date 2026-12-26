@@ -4,10 +4,6 @@ import { toast } from "sonner"
 import { createTranslator } from "use-intl"
 import { assert, describe, expect, it, onTestFinished, vi } from "vite-plus/test"
 
-import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
-import { getHeaderHref } from "~/src/platform/testing/lib/navigation"
-import { present } from "~/src/platform/testing/lib/present"
-
 import { formattedText, getNavigationLabel, matchedText, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
@@ -31,7 +27,10 @@ import { BLOG_AUTHOR, BLOG_AUTHORS, BLOG_COVER, BLOG_TAG } from "~/src/data/blog
 import { CLI_GENERATION_VALUES } from "~/src/data/cli"
 import { HEADER_NAVIGATION } from "~/src/data/navigation"
 
-import { authorPhotoSrcSet } from "~/src/lib/author-photo"
+import { authorPhotoSrcSet } from "~/src/lib/blog/author-photo"
+import { controlTimers, passTime } from "~/src/lib/testing/lib/clock"
+import { getHeaderHref } from "~/src/lib/testing/lib/navigation"
+import { present } from "~/src/lib/testing/lib/present"
 
 import pagesBlogMessages from "~/messages/en-US/pages.blog.json"
 import plNavigationMessages from "~/messages/pl-PL/components.custom.navigation.json"

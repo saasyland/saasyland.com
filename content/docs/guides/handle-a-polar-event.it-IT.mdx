@@ -45,14 +45,13 @@ Il lavoro va in un caso d’uso di quel modulo, che riceve il record di Polar, c
 
     handle: async (event) => {
       if (isOneOf(SUBSCRIPTION_WEBHOOK_EVENTS, event)) {
-        const { recordSubscription } = await import("~/src/modules/subscription/use-cases/record-subscription")
         await recordSubscription(event.data)
       }
     },
   },
 ```
 
-`isOneOf` dice a TypeScript quale record porta l’evento. Importa il caso d’uso dentro `handle`: `polar:verify` legge questo file fuori dal Worker, dove il caso d’uso non può essere caricato.
+`isOneOf` dice a TypeScript quale record porta l’evento. Poi aggiungi la costante del passo 1 a `POLAR_EVENTS` in `src/integrations/polar/polar.verify.ts`, che `polar:verify` confronta con Polar. Un test fallisce quando le due liste differiscono.
 
 Più elementi possono elencare lo stesso evento. Vengono eseguiti contemporaneamente e, quando uno fallisce, gli altri terminano comunque. Polar ripete poi l’evento per tutti, e questo è l’altro motivo per cui ciascuno deve poter essere eseguito due volte senza effetti indesiderati.
 

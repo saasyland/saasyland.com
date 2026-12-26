@@ -1,7 +1,5 @@
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { executeMutation } from "~/src/platform/testing/lib/query"
-
 import {
   createAuthSessionFixture,
   createMissingAuthSessionResult,
@@ -11,6 +9,8 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { stopImpersonatingUserMutation } from "~/src/modules/user/use-cases/stop-impersonating-user"
+
+import { executeMutation } from "~/src/lib/testing/lib/query"
 
 const HEADERS = new Headers()
 const ADMIN_USER_ID = "01900000-0000-7000-8000-000000000001"

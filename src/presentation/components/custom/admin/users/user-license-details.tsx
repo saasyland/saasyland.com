@@ -49,18 +49,16 @@ export const UserLicenseDetails = ({ license }: { readonly license: LicenseView 
   }
 
   const firstLesson = (): ReactNode => {
-    if (license.lessonOpenedAt === null || license.openedLessonId === null) {
-      return firstTime(license.lessonOpenedAt)
+    if (license.lessonOpenedAt && license.openedLessonId) {
+      return (
+        <span className="flex flex-col items-end gap-0.5">
+          <span>{dateTime(license.lessonOpenedAt)}</span>
+          <OpenedLessonName lessonId={license.openedLessonId} />
+        </span>
+      )
     }
 
-    const lessonId = license.openedLessonId
-
-    return (
-      <span className="flex flex-col items-end gap-0.5">
-        <span>{dateTime(license.lessonOpenedAt)}</span>
-        <OpenedLessonName lessonId={lessonId} />
-      </span>
-    )
+    return firstTime(license.lessonOpenedAt)
   }
 
   const values: Record<UserLicenseDetail, ReactNode> = {

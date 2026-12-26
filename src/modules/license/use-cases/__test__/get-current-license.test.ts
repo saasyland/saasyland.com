@@ -1,7 +1,5 @@
 import { afterEach, expect, it, vi } from "vite-plus/test"
 
-import { executeQuery } from "~/src/platform/testing/lib/query"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -12,7 +10,8 @@ import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current
 import { currentLicenseKeyQuery } from "~/src/modules/license/use-cases/get-current-license-key"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 
-import { omit } from "~/src/lib/omit"
+import { omit } from "~/src/lib/collections/omit"
+import { executeQuery } from "~/src/lib/testing/lib/query"
 
 vi.mock(import("~/src/modules/license/use-cases/get-license"), { spy: true })
 
@@ -52,22 +51,31 @@ it("gives the key to a customer whose email is confirmed", async () => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
   vi.mocked(getLicense).mockReset().mockResolvedValue(ownedLicense)
 
-  await expect(executeQuery(currentLicenseKeyQuery)).resolves.toStrictEqual({ key: ownedLicense.key })
+  await expect(executeQuery(currentLicenseKeyQuery)).resolves.toStrictEqual({ isPending: false, key: ownedLicense.key })
 })
 
 it("withholds the key, without reading the licence, until the customer confirms their email", async () => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue({ ...session, user: { ...session.user, emailVerified: false } })
   const get = vi.mocked(getLicense).mockReset().mockResolvedValue(ownedLicense)
 
-  await expect(executeQuery(currentLicenseKeyQuery)).resolves.toStrictEqual({ key: undefined })
+  await expect(executeQuery(currentLicenseKeyQuery)).resolves.toStrictEqual({ isPending: false })
   expect(get).not.toHaveBeenCalled()
+})
+
+it("says that the key is pending until Polar issues the one of a new licence", async () => {
+  vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
+  vi.mocked(getLicense)
+    .mockReset()
+    .mockResolvedValue({ ...ownedLicense, key: null })
+
+  await expect(executeQuery(currentLicenseKeyQuery)).resolves.toStrictEqual({ isPending: true })
 })
 
 it("has no key for a confirmed customer without a licence", async () => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
   vi.mocked(getLicense).mockReset().mockResolvedValue(undefined)
 
-  await expect(executeQuery(currentLicenseKeyQuery)).resolves.toStrictEqual({ key: undefined })
+  await expect(executeQuery(currentLicenseKeyQuery)).resolves.toStrictEqual({ isPending: false })
 })
 
 it("returns a defined empty result for an account without a license", async () => {

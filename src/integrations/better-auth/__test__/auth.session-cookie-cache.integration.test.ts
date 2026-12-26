@@ -1,10 +1,6 @@
 import { eq } from "drizzle-orm"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-import { executeQuery } from "~/src/platform/testing/lib/query"
-import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
-
 import {
   browserHeaders,
   browserRequest,
@@ -32,6 +28,10 @@ import { banUser } from "~/src/modules/user/use-cases/ban-user"
 import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
 import { updatePreferences } from "~/src/modules/user/use-cases/update-preferences"
 import { user } from "~/src/modules/user/user.schema"
+
+import { present } from "~/src/lib/testing/lib/present"
+import { executeQuery } from "~/src/lib/testing/lib/query"
+import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
 
 import { ROUTES } from "~/src/routes"
 
@@ -102,7 +102,7 @@ describe("session cookie cache", () => {
     await expect(getRequestSession(expired)).resolves.toBeNull()
   })
 
-  it(`reads session storage again once the cookie is ${String(SESSION_COOKIE_CACHE_SECONDS)} seconds old, so a revoked session ends then`, async () => {
+  it(`reads session storage again once the cookie is ${SESSION_COOKIE_CACHE_SECONDS} seconds old, so a revoked session ends then`, async () => {
     const { headers } = await signUpWithCookieCache()
     await db.delete(session)
     vi.useFakeTimers({ now: Date.now() + (SESSION_COOKIE_CACHE_SECONDS + 1) * MILLISECONDS_PER_SECOND, toFake: ["Date"] })

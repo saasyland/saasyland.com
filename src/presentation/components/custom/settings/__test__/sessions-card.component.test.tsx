@@ -3,8 +3,6 @@ import { toast } from "sonner"
 import { createTranslator } from "use-intl"
 import { assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import type { AuthActiveSession } from "~/src/integrations/better-auth/auth.types"
 import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -14,6 +12,8 @@ import { SESSION_MUTATION_KEYS, SESSION_QUERY_KEYS } from "~/src/modules/session
 import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
 import type { revokeOtherSessionsMutation } from "~/src/modules/session/use-cases/revoke-other-sessions"
 import type { revokeSessionMutation } from "~/src/modules/session/use-cases/revoke-session"
+
+import { present } from "~/src/lib/testing/lib/present"
 
 import { SETTINGS_DATE, type SettingsRenderOptions, renderSettings } from "~/src/presentation/components/custom/settings/__test__/fixtures"
 import { SessionsCard } from "~/src/presentation/components/custom/settings/sessions-card"

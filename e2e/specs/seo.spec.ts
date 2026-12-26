@@ -4,11 +4,9 @@ import { join } from "node:path"
 import { createTranslator } from "use-intl"
 import * as zod from "zod"
 
-import { CLIENT_DIR } from "~/src/platform/build-output"
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
-
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-import { X_DEFAULT_HREFLANG, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import { X_DEFAULT_HREFLANG } from "~/src/integrations/use-intl/i18n.constants"
+import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { CONTENT_TYPE, COUNTRY_HEADER, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
@@ -38,11 +36,13 @@ import { CONSULTING_HOURLY_RATE } from "~/src/data/marketing"
 import { MOVED_PAGES } from "~/src/data/moved-pages"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
-import { readPageHead } from "~/src/lib/page-head"
-import { toScriptJson } from "~/src/lib/script-json"
-import { isNoindexRoute, toOpenGraphLocale } from "~/src/lib/seo"
-import { isIndexable, listedPages } from "~/src/lib/sitemap"
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { CLIENT_DIR } from "~/src/lib/build/build-output"
+import { readPageHead } from "~/src/lib/build/page-head"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { toScriptJson } from "~/src/lib/encoding/script-json"
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/programs/executables"
+import { isNoindexRoute, toOpenGraphLocale } from "~/src/lib/seo/seo"
+import { isIndexable, listedPages } from "~/src/lib/seo/sitemap"
 
 import { BLOG_POST } from "~/e2e/data/content"
 import { collapse, readerText } from "~/e2e/fixtures/reader-text"
@@ -495,7 +495,7 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
   const featureAnswers = globSync(`messages/${locale}/pages.landing.faq.*.json`).flatMap((file) => {
     const { items } = featureFaqSchema.parse(JSON.parse(readFileSync(file, "utf8")))
 
-    return Object.values(items).filter(({ answer = "" }) => answer.length > 0)
+    return Object.values(items).filter(({ answer = "" }) => answer !== "")
   })
   const { consulting } = consultingCopySchema.parse(readCopy({ locale, namespace: "pages.landing.pricing.license" }))
   const price = (amount: number): string => new Intl.NumberFormat(locale, CURRENCY_FORMAT).format(amount)

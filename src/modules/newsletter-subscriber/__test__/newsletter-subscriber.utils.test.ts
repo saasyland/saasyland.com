@@ -1,11 +1,10 @@
 import { getRequest } from "@tanstack/react-start/server"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { SITE_ORIGINS } from "~/src/platform/hosts"
-import { LOCAL_SERVER_ORIGIN } from "~/src/platform/local-server"
-
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { SITE_ORIGINS } from "~/src/modules/_core/constants/api"
+import { LOCAL_SERVER_ORIGIN } from "~/src/modules/_core/constants/local-server"
 import { MILLISECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
 import { CONFIRMATION_WINDOW_IN_HOURS, NEWSLETTER_TOKEN_LENGTH } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import {

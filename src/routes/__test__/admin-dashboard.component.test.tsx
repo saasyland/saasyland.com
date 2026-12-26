@@ -13,10 +13,6 @@ import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeAll, describe, expect, it, vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-import { reportElementSize } from "~/src/platform/testing/lib/resize-observer"
-import { rangeLabel } from "~/src/platform/testing/lib/time-range-labels"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -32,6 +28,10 @@ import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-curr
 import { userSignupsQuery } from "~/src/modules/user/use-cases/get-user-signups"
 
 import { Route as DashboardRoute } from "~/src/routes/admin.index"
+
+import { present } from "~/src/lib/testing/lib/present"
+import { reportElementSize } from "~/src/lib/testing/lib/resize-observer"
+import { rangeLabel } from "~/src/lib/testing/lib/time-range-labels"
 
 import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixture-date"
 import { adminMessages, adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"

@@ -3,11 +3,6 @@ import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { fill } from "~/src/platform/testing/lib/fill"
-import { present } from "~/src/platform/testing/lib/present"
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
-
 import { formattedText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
@@ -34,12 +29,19 @@ import { Route as SubscribersRoute } from "~/src/routes/admin.newsletter.index"
 import { Route as IssuesRoute } from "~/src/routes/admin.newsletter.issues"
 import { Route as ComposeRoute } from "~/src/routes/admin.newsletter_.compose"
 
-import { downloadFile } from "~/src/lib/download"
+import { downloadFile } from "~/src/lib/files/download"
+import { fill } from "~/src/lib/testing/lib/fill"
+import { present } from "~/src/lib/testing/lib/present"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { busyMarkup, markupOf } from "~/src/lib/testing/lib/skeleton"
 
 import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixture-date"
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
-import { newsletterIssueRow, newsletterSubscriberRow } from "~/src/presentation/components/custom/admin/__test__/newsletter.fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
+import {
+  newsletterIssueRow,
+  newsletterSubscriberRow,
+} from "~/src/presentation/components/custom/admin/newsletter/__test__/newsletter.fixtures"
 import { AdminNewsletterComposePending } from "~/src/presentation/components/custom/admin/newsletter/admin-newsletter-compose-pending"
 import { AdminNewsletterIssuesPending } from "~/src/presentation/components/custom/admin/newsletter/admin-newsletter-issues-pending"
 import { AdminNewsletterPending } from "~/src/presentation/components/custom/admin/newsletter/admin-newsletter-pending"
@@ -63,7 +65,7 @@ vi.mock(import("@tanstack/react-router"), async (importOriginal) => {
   return { ...(await importOriginal()), Outlet: memo(() => null) }
 })
 
-vi.mock(import("~/src/lib/download"), { spy: true })
+vi.mock(import("~/src/lib/files/download"), { spy: true })
 
 const mutations = vi.hoisted(() => ({
   createNewsletterIssue: vi.fn<NonNullable<typeof createNewsletterIssueMutation.mutationFn>>(),
@@ -435,6 +437,24 @@ describe("writing an issue", () => {
     })
     expect(created?.issueId).toMatch(/^[\da-f]{8}-[\da-f]{4}-7/u)
     expect(mutations.sendNewsletterIssue).toHaveBeenCalledWith({ issueId: created?.issueId }, expect.anything())
+  })
+
+  it("sends an issue that is still saving when the page closes", async () => {
+    const { unmount, user } = renderCompose(2)
+    const saving = Promise.withResolvers<{ issueId: string }>()
+    mutations.createNewsletterIssue.mockReturnValueOnce(saving.promise)
+
+    await writeEnglishIssue(user)
+    await user.click(await openConfirmation(user))
+    await waitFor(() => {
+      expect(mutations.createNewsletterIssue).toHaveBeenCalledOnce()
+    })
+    unmount()
+    saving.resolve({ issueId: "issue-two" })
+
+    await waitFor(() => {
+      expect(mutations.sendNewsletterIssue).toHaveBeenCalledWith({ issueId: "issue-two" }, expect.anything())
+    })
   })
 
   it("keeps the page when the issue is still being sent elsewhere, and explains a failed save", async () => {

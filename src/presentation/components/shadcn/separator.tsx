@@ -2,7 +2,7 @@ import type { ComponentProps } from "react"
 
 import { Separator as SeparatorPrimitive } from "react-aria-components"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 const Separator = ({ className, orientation = "horizontal", ...props }: ComponentProps<typeof SeparatorPrimitive>) => (
   <SeparatorPrimitive

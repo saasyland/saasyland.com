@@ -52,7 +52,7 @@ Zapytania eksportują opcje zapytania, których klucz zawiera sparsowane dane we
 ```ts title="src/modules/category/use-cases/get-categories.ts"
 export const getCategoriesPageQuery = (input: Category["getCategories"] = {}) =>
   queryOptions({
-    queryFn: () => getCategories({ data: input }),
+    queryFn: ({ signal }) => getCategories({ data: input, signal }),
     queryKey: [...CATEGORY_QUERY_KEYS.LIST, categoryZodSchemas.getCategories.parse(input)],
   })
 
@@ -109,4 +109,4 @@ export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDia
 
 ## Przetestuj go
 
-Dodaj `use-cases/__test__/<operation>.test.ts` albo dopisz przypadki do zbiorczego testu przypadków użycia modułu, jeśli go ma ([Pliki i nazewnictwo](/docs/conventions/files-and-naming)). `executeMutation` i `executeQuery` z `~/src/platform/testing/lib/query` uruchamiają opcje przez prawdziwy `QueryClient`, a konfiguracja testów przepuszcza funkcję serwerową przez jej prawdziwe middleware i walidator. Pokryj testami ścieżkę sukcesu, każdy rzucany kod i sprawdzenie uprawnień. Zobacz [Pisanie testów](/docs/testing/writing-tests).
+Dodaj `use-cases/__test__/<operation>.test.ts` albo dopisz przypadki do zbiorczego testu przypadków użycia modułu, jeśli go ma ([Pliki i nazewnictwo](/docs/conventions/files-and-naming)). `executeMutation` i `executeQuery` z `~/src/lib/testing/lib/query` uruchamiają opcje przez prawdziwy `QueryClient`, a konfiguracja testów przepuszcza funkcję serwerową przez jej prawdziwe middleware i walidator. Pokryj testami ścieżkę sukcesu, każdy rzucany kod i sprawdzenie uprawnień. Zobacz [Pisanie testów](/docs/testing/writing-tests).

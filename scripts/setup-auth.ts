@@ -4,20 +4,18 @@ import { readFile, writeFile } from "node:fs/promises"
 import process from "node:process"
 import * as zod from "zod"
 
-import { OWNER_ONLY, setVariable } from "~/src/platform/environment-file"
-import { scriptArguments } from "~/src/platform/executables"
-import { SITE_ORIGINS } from "~/src/platform/hosts"
-import { LOCAL_SERVER } from "~/src/platform/local-server"
-
 import { AUTH_PROVIDER, GOOGLE_CLIENTS_URL } from "~/src/integrations/better-auth/auth.constants"
+import { oauthCallbackPath } from "~/src/integrations/better-auth/auth.oauth"
 import { gitHubAppForm, readGitHubAppCredentials } from "~/src/integrations/better-auth/auth.oauth.github"
 import { readGoogleClient } from "~/src/integrations/better-auth/auth.oauth.google"
 
-import { CONTENT_TYPE, ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { CONTENT_TYPE, ENVIRONMENT, SITE_ORIGINS } from "~/src/modules/_core/constants/api"
+import { LOCAL_SERVER } from "~/src/modules/_core/constants/local-server"
 
 import { OAUTH_CLIENTS, type OAuthCredentials } from "~/src/data/auth"
 
-import { oauthCallbackPath } from "~/src/lib/auth"
+import { OWNER_ONLY, setVariable } from "~/src/lib/deploy/environment-file"
+import { scriptArguments } from "~/src/lib/programs/executables"
 
 import { APP_NAME } from "~/src/presentation/branding"
 
@@ -58,7 +56,7 @@ const saveCredentials = async ({ clientId, clientSecret }: OAuthCredentials): Pr
 const registerGitHubApp = async (): Promise<OAuthCredentials> => {
   const state = crypto.randomUUID()
   const registrationSchema = zod.object({ code: zod.string().nonempty(), state: zod.literal(state) })
-  const { promise: code, resolve } = Promise.withResolvers<string>()
+  const code = Promise.withResolvers<string>()
 
   const server = serve({
     fetch: (request): Response => {
@@ -66,7 +64,7 @@ const registerGitHubApp = async (): Promise<OAuthCredentials> => {
       const registration = registrationSchema.safeParse(Object.fromEntries(searchParams))
 
       if (registration.success) {
-        resolve(registration.data.code)
+        code.resolve(registration.data.code)
 
         return new Response("You can close this page and return to the terminal.")
       }
@@ -82,7 +80,7 @@ const registerGitHubApp = async (): Promise<OAuthCredentials> => {
   })
 
   process.stdout.write(`Open ${server.url.href} and register the app on GitHub.\n`)
-  const registeredCode = await code
+  const registeredCode = await code.promise
   await server.stop()
 
   return readGitHubAppCredentials(registeredCode)

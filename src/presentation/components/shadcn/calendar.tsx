@@ -20,7 +20,7 @@ import {
 } from "react-aria-components"
 import type { CalendarHeadingProps } from "react-aria/useCalendar"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import { Button, buttonVariants } from "~/src/presentation/components/shadcn/button"
 import { CalendarPickerSelect } from "~/src/presentation/components/shadcn/calendar/calendar-picker-select"

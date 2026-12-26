@@ -3,12 +3,13 @@ import type { JSX } from "react"
 import { Link, getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import { buttonVariants } from "~/src/presentation/components/shadcn/button"
 
 import { AuthError } from "~/src/presentation/components/custom/auth/auth-error"
-import { AUTH_FIELD_CLASSES } from "~/src/presentation/components/custom/auth/auth-styles"
+
+import { AUTH_FIELD_CLASSES } from "~/src/presentation/styles/classes/auth"
 
 import { ROUTES } from "~/src/routes"
 

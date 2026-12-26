@@ -9,7 +9,8 @@ import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
 import { EmailChange } from "~/src/presentation/components/custom/settings/email-change"
-import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
+
+import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/styles/classes/settings"
 
 export const EmailCard = (): JSX.Element => {
   const t = useTranslations("auth.security.email")

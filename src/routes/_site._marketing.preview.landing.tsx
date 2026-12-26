@@ -16,10 +16,10 @@ import { useLandingPreviewDraft } from "~/src/hooks/use-landing-preview-draft"
 
 import { LANDING_NAMESPACES } from "~/src/data/landing"
 
-import { preloadLandingSections } from "~/src/lib/landing-sections"
+import { preloadLandingSections } from "~/src/lib/landing/landing-sections"
 
-import { HomePending } from "~/src/presentation/components/custom/home-pending"
-import { LandingSections } from "~/src/presentation/components/custom/landing-page/sections/landing-sections"
+import { HomePending } from "~/src/presentation/components/custom/landing-page/home-pending"
+import { LandingSections } from "~/src/presentation/components/custom/landing-page/landing-sections"
 
 const LandingPreviewPage = (): JSX.Element => {
   const locale = getCurrentLocale()
@@ -29,14 +29,13 @@ const LandingPreviewPage = (): JSX.Element => {
     queries: LANDING_NAMESPACES.map((namespace) => messagesQueryOptions({ locale, namespace })),
   })
 
-  const { messages: draftMessages, ...draft } = useLandingPreviewDraft()
-
-  const previewMessages = overlayMessages({ base: messages, entries: [...landingMessages, ...draftMessages] })
+  const draft = useLandingPreviewDraft()
+  const previewMessages = overlayMessages({ base: messages, entries: [landingMessages, draft.messages].flat() })
 
   return (
     <IntlProvider formats={I18N.FORMATS} locale={locale} messages={previewMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
       <MotionProvider>
-        <LandingSections {...draft} />
+        <LandingSections sections={draft.sections} />
       </MotionProvider>
     </IntlProvider>
   )

@@ -3,9 +3,6 @@ import { env } from "cloudflare:workers"
 import { inArray } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { insertEach } from "~/src/platform/testing/lib/d1"
-import { executeQuery } from "~/src/platform/testing/lib/query"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -21,6 +18,9 @@ import { unlicensedOrdersQuery } from "~/src/modules/license/use-cases/get-unlic
 import { orderRow } from "~/src/modules/order/__test__/fixtures/order"
 import { order } from "~/src/modules/order/order.schema"
 import { user } from "~/src/modules/user/user.schema"
+
+import { insertEach } from "~/src/lib/testing/lib/d1"
+import { executeQuery } from "~/src/lib/testing/lib/query"
 
 const ADMIN_ID = "01900000-0000-7000-8000-000000000021"
 const BUYER_ID = "01900000-0000-7000-8000-000000000022"

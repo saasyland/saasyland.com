@@ -5,19 +5,14 @@ import { ShieldCheck } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { hasPermission } from "~/src/integrations/better-auth/auth.access"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import { APP_NAVIGATION } from "~/src/data/navigation"
 
-import { cn } from "~/src/lib/cn"
+import { isUnderPath } from "~/src/lib/navigation/under-path"
 
-import {
-  SidebarGroup,
-  SidebarMenu,
-  SidebarMenuBadge,
-  SidebarMenuItem,
-  SidebarMenuLink,
-  useSidebar,
-} from "~/src/presentation/components/shadcn/sidebar"
+import { SidebarGroup, SidebarMenu, SidebarMenuBadge, SidebarMenuItem, useSidebar } from "~/src/presentation/components/shadcn/sidebar"
+import { SidebarMenuLink } from "~/src/presentation/components/shadcn/sidebar/sidebar-menu-link"
 
 import { CourseProgressBadge } from "~/src/presentation/components/custom/courses/course-progress-badge"
 
@@ -40,7 +35,7 @@ export const AppSidebarNavigation = (): JSX.Element => {
       <SidebarGroup className="p-0">
         <SidebarMenu className="gap-1">
           {APP_NAVIGATION.map((item) => {
-            const isActive = pathname === item.to || (item.to !== ROUTES.APP.INDEX && pathname.startsWith(`${item.to}/`))
+            const isActive = item.to === ROUTES.APP.INDEX ? pathname === item.to : isUnderPath({ parent: item.to, path: pathname })
 
             return (
               <SidebarMenuItem key={item.to}>

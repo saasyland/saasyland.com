@@ -139,10 +139,10 @@ const ENCODER_STATUSES = new Set<string>([VIDEO_UPLOAD_STATUS.QUEUED, VIDEO_UPLO
 const awaitsEncoder = (editor: Awaited<ReturnType<typeof getCourseEditor>> | undefined): boolean =>
   editor?.chapters.some(({ lessons }) => lessons.some(({ upload }) => (upload ? ENCODER_STATUSES.has(upload.status) : false))) ?? false
 
-export const courseEditorQuery = (input: Course["getCourseEditor"]) =>
+export const courseEditorQuery = ({ courseId }: Course["getCourseEditor"]) =>
   queryOptions({
-    queryFn: () => getCourseEditor({ data: input }),
-    queryKey: [...COURSE_QUERY_KEYS.EDITOR, input.courseId],
+    queryFn: () => getCourseEditor({ data: { courseId } }),
+    queryKey: [...COURSE_QUERY_KEYS.EDITOR, courseId],
     refetchInterval: (query) => (awaitsEncoder(query.state.data) ? VIDEO_UPLOAD_POLL_MS : false),
     staleTime: COURSE_STALE_MS,
   })

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 const RAW_HTML_PROP = "dangerouslySetInnerHTML"
 const SOURCE_FILES = globSync("{src,e2e}/**/*.{ts,tsx}", { exclude: ["e2e/**/__screenshots__/**"] })
@@ -15,7 +15,7 @@ const ALLOWED_FILES: Readonly<Record<string, Readonly<Record<string, string>>>> 
   [RAW_HTML_PROP]: {
     "e2e/fixtures/hydration.ts": "reads the prop to tell the nodes React wrote as raw HTML from nodes that never hydrated",
     "src/__test__/raw-html.test.ts": "names the prop it looks for",
-    "src/presentation/components/custom/structured-data.tsx":
+    "src/presentation/components/custom/document/structured-data.tsx":
       "serializes every JSON-LD script with toScriptJson, which escapes what could end it",
   },
 }

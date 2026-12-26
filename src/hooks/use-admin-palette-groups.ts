@@ -17,9 +17,9 @@ import { useRole } from "~/src/hooks/use-role"
 
 import { ADMIN_COMMAND_ACTIONS, ADMIN_NAVIGATION } from "~/src/data/navigation"
 
-import { paletteText } from "~/src/lib/command-palette"
-import { type RecentCommand, recentCommandsFrom, storedRecentCommands } from "~/src/lib/recent-commands"
-import { subscribeToWebStorage } from "~/src/lib/web-storage"
+import { subscribeToWebStorage } from "~/src/lib/browser/web-storage"
+import { paletteText } from "~/src/lib/navigation/command-palette"
+import { type RecentCommand, recentCommandsFrom, storedRecentCommands } from "~/src/lib/navigation/recent-commands"
 
 const PAGE_ITEMS = ADMIN_NAVIGATION.flatMap(({ items, key }) => items.map((item) => ({ group: key, item })))
 
@@ -33,7 +33,7 @@ export const useAdminPaletteGroups = ({ query, text }: AdminPaletteSearch): Admi
   const role = useRole()
 
   const { contains } = useFilter({ sensitivity: "base" })
-  const { groups: records, isSearching } = useCommandSearches({ query, text })
+  const searches = useCommandSearches({ query, text })
 
   const recent = recentCommandsFrom(stored).flatMap((command) => {
     const source = sourceOf(command)
@@ -60,11 +60,11 @@ export const useAdminPaletteGroups = ({ query, text }: AdminPaletteSearch): Admi
   const found = (items: readonly AdminPaletteItem[]): readonly AdminPaletteItem[] =>
     items.filter((item) => contains(paletteText(item), query))
   const groups = [
-    { heading: t("components.custom.command-palette.groups.recent"), id: "recent", items: query.length === 0 ? found(recent) : [] },
+    { heading: t("components.custom.command-palette.groups.recent"), id: "recent", items: query === "" ? found(recent) : [] },
     { heading: t("components.custom.command-palette.groups.actions"), id: "actions", items: found(actions) },
     { heading: t("components.custom.command-palette.groups.pages"), id: "pages", items: found(pages) },
-    ...records,
+    ...searches.groups,
   ]
 
-  return { groups: groups.filter(({ items }) => items.length > 0), isSearching }
+  return { groups: groups.filter(({ items }) => items.length > 0), isSearching: searches.isSearching }
 }

@@ -8,13 +8,13 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { REFUND_TERMS } from "~/src/data/refunds"
 
-import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo"
+import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo/seo"
 
 import { Card, CardContent, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
-import { ContentPage } from "~/src/presentation/components/custom/content-page"
+import { StructuredData } from "~/src/presentation/components/custom/document/structured-data"
 import { LegalLink } from "~/src/presentation/components/custom/legal/legal-link"
-import { StructuredData } from "~/src/presentation/components/custom/structured-data"
+import { ContentPage } from "~/src/presentation/components/custom/page/content-page"
 import { WithdrawalForm } from "~/src/presentation/components/custom/withdrawal/withdrawal-form"
 import { WithdrawalPending } from "~/src/presentation/components/custom/withdrawal/withdrawal-pending"
 

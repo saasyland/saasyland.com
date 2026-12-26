@@ -113,6 +113,6 @@ Die Bestätigungs-E-Mail bekommt bei jedem Versand einen eigenen Schlüssel aus 
 2. `messages/<locale>/emails.<name>.json` in jeder Locale hinzufügen.
 3. Den Zweck im Objekt `<MODULE>_EMAIL_PURPOSE` in `<module>.constants.ts` des versendenden Moduls benennen, das `email-purposes.test.ts` mit den Zwecken aller anderen Module abgleicht, und die E-Mail aus dem Use-Case versenden, dem die Aktion gehört, mit `idempotency: { purpose, token }` und dem auslösenden Token oder der ID des auslösenden Datensatzes.
 4. Kann ein Besucher die E-Mail ohne Konto auslösen, vor dem Versand `withinRecipientRateLimit` (`src/modules/rate-limit/rate-limit.limiter.ts`) aufrufen, wie es `sendVerifyEmail` oben tut, und über dem Limit nichts versenden.
-5. Die Vorlage in `src/presentation/emails/__test__/` testen und den Use-Case gegen das Test-Double von Resend: Was er versendet hat, mit `getSentEmails(address)` aus `~/src/platform/testing/mocks/resend` lesen.
+5. Die Vorlage in `src/presentation/emails/__test__/` testen und den Use-Case gegen das Test-Double von Resend: Was er versendet hat, mit `getSentEmails(address)` aus `~/src/lib/testing/mocks/resend` lesen.
 
 Resend-Zugangsdaten: `RESEND_API_KEY` und `RESEND_EMAIL_FROM`. Tests kontaktieren Resend nie.

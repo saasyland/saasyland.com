@@ -47,7 +47,7 @@ const open = async ({ appPage, page, path }: { readonly appPage: BasePage; reado
 }
 
 for (const window of SPLIT_WINDOWS) {
-  test.describe(`auth layout at ${String(window.width)}×${String(window.height)}`, () => {
+  test.describe(`auth layout at ${window.width}×${window.height}`, () => {
     test.use({ viewport: window })
 
     test("lines the headline up under the wordmark and starts every form on the headline's line", async ({ appPage, page }) => {
@@ -79,7 +79,7 @@ for (const window of SPLIT_WINDOWS) {
 }
 
 for (const window of STACKED_WINDOWS) {
-  test.describe(`auth layout at ${String(window.width)}×${String(window.height)}`, () => {
+  test.describe(`auth layout at ${window.width}×${window.height}`, () => {
     test.use({ viewport: window })
 
     test("puts the wordmark, the back link and the form in one column", async ({ appPage, page }) => {

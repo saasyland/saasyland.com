@@ -3,8 +3,6 @@ import { waitUntil } from "cloudflare:workers"
 import { eq } from "drizzle-orm"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { appHostsForMode } from "~/src/platform/hosts"
-
 import {
   AUTH_COOKIES,
   AUTH_PROVIDER,
@@ -13,6 +11,7 @@ import {
   SESSION_COOKIE_CACHE_SECONDS,
 } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
+import { appHostsForMode } from "~/src/integrations/cloudflare-workers/workers.hosts"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ENVIRONMENT, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"

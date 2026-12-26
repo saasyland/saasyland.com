@@ -3,10 +3,6 @@ import { env } from "cloudflare:workers"
 import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -30,6 +26,10 @@ import {
 } from "~/src/modules/video-upload/video-upload.constants"
 import { partFormData, videoUploadObjectKey } from "~/src/modules/video-upload/video-upload.files"
 import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
+
+import { present } from "~/src/lib/testing/lib/present"
+import { executeMutation } from "~/src/lib/testing/lib/query"
+import { signInAs } from "~/src/lib/testing/lib/session"
 
 const MISSING_ID = "01960000-0000-7000-8000-00000000dead"
 const LAST_MODIFIED = 1_763_856_000_000

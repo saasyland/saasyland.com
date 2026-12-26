@@ -2,7 +2,7 @@ import type { JSX, PropsWithChildren } from "react"
 
 import { Link } from "@tanstack/react-router"
 
-import { followAttributes } from "~/src/lib/seo"
+import { followAttributes } from "~/src/lib/seo/seo"
 
 import type { ROUTES } from "~/src/routes"
 

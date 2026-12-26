@@ -1,14 +1,14 @@
 import { API_LIMIT } from "@saasyland/stack/api"
 import { describe, expect, it } from "vite-plus/test"
 
-import { BUNDLE_PATH_PREFIX } from "~/src/platform/static-files"
-import { changedSignature } from "~/src/platform/testing/lib/changed-signature"
-
+import { BUNDLE_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { signedClaimSchema } from "~/src/modules/license/__test__/fixtures/signed-claim"
 import { SIGNED_BUNDLE_PATH, bundleObjectKey, signBundle, verifyBundle } from "~/src/modules/license/license.bundles"
 import { BUNDLE_ARCHIVE_EXTENSION } from "~/src/modules/license/license.constants"
 import { createPlayback } from "~/src/modules/video/video.playback"
+
+import { changedSignature } from "~/src/lib/testing/lib/changed-signature"
 
 const SECRET = "a-test-secret-that-is-long-enough"
 const HOST = "saasyland.test"

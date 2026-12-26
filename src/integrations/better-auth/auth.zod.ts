@@ -3,6 +3,7 @@ import * as zod from "zod"
 import {
   EMAIL_MAX_LENGTH,
   IMAGE_URL_MAX_LENGTH,
+  INTERNAL_PATH_PATTERN,
   NAME_MAX_LENGTH,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
@@ -12,9 +13,7 @@ import { MIN_FIELD_LENGTH } from "~/src/modules/_core/constants/zod-fields"
 
 import { OAUTH_CLIENTS, SETTINGS_TAB, SETTINGS_TABS } from "~/src/data/auth"
 
-import { searchChoice, searchParam, searchText } from "~/src/lib/search-params"
-
-const INTERNAL_PATH_PATTERN = /^\/(?![/\\])[^\p{Cc}\\]*$/u
+import { searchChoice, searchParam, searchText } from "~/src/lib/http/search-params"
 
 export const callbackPathSchema = zod.string().regex(INTERNAL_PATH_PATTERN)
 

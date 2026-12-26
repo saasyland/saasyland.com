@@ -1,0 +1,42 @@
+import { hashPassword } from "better-auth/crypto"
+import { and, eq } from "drizzle-orm"
+import process from "node:process"
+import { v7 } from "uuid"
+
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
+import { strictPasswordSchema } from "~/src/integrations/better-auth/auth.zod"
+import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
+
+import { account } from "~/src/modules/account/account.schema"
+import { LOCAL_ADMIN } from "~/src/modules/user/user.constants"
+import { user } from "~/src/modules/user/user.schema"
+
+import { APP_NAME } from "~/src/presentation/branding"
+
+export const seedLocalAdmin = async (): Promise<string> => {
+  const password = strictPasswordSchema.parse(process.env[LOCAL_ADMIN.PASSWORD_VARIABLE] ?? LOCAL_ADMIN.DEFAULT_PASSWORD)
+  const admin = await db
+    .insert(user)
+    .values({ email: LOCAL_ADMIN.EMAIL, emailVerified: true, id: v7(), name: APP_NAME, role: ROLE_CODES.ADMIN })
+    .onConflictDoUpdate({ set: { emailVerified: true, role: ROLE_CODES.ADMIN }, target: user.email })
+    .returning({ id: user.id })
+    .get()
+
+  const credential = and(eq(account.userId, admin.id), eq(account.providerId, AUTH_PROVIDER.CREDENTIAL))
+  await db.batch([
+    db.delete(account).where(credential),
+    db.insert(account).values({
+      accountId: admin.id,
+      id: v7(),
+      password: await hashPassword(password),
+      providerId: AUTH_PROVIDER.CREDENTIAL,
+      userId: admin.id,
+    }),
+  ])
+
+  const isChosen = LOCAL_ADMIN.PASSWORD_VARIABLE in process.env
+  const source = isChosen ? LOCAL_ADMIN.PASSWORD_VARIABLE : `the default password ${LOCAL_ADMIN.DEFAULT_PASSWORD}`
+
+  return `Admin: ${LOCAL_ADMIN.EMAIL}, signs in with ${source}`
+}

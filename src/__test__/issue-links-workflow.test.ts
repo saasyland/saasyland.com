@@ -8,7 +8,7 @@ import { GITHUB_MAIN_BRANCH } from "~/src/integrations/github/github.constants"
 const WORKFLOW_FILE = ".github/workflows/issue-links.yml"
 const CHECK_NAME = "Issue links"
 const CHECKOUT_ACTION = "actions/checkout@"
-const VERIFY_COMMAND = "bun src/platform/ci/verify-issue-links.ts"
+const VERIFY_COMMAND = "bun src/lib/ci/verify-issue-links.ts"
 const READ = "read"
 
 const stepSchema = zod.looseObject({

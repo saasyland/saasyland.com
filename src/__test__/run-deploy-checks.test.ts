@@ -2,9 +2,9 @@ import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { present } from "~/src/platform/testing/lib/present"
-
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+
+import { present } from "~/src/lib/testing/lib/present"
 
 import { deployChecks } from "~/scripts/run-deploy-checks"
 

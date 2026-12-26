@@ -6,7 +6,7 @@ metaTitle: "パフォーマンス：アニメーションと隠れた UI"
 
 ## スクロールで表示する
 
-`Reveal`（`src/presentation/components/custom/landing-page/components/reveal.tsx`）は、ランディングページのセクションがビューポートに入るとフェードインさせます。すべてのインスタンスで 1 つの `IntersectionObserver` を共有し、オブザーバーの最初のコールバックで要素がファーストビューより下から始まるかを判断し、React の状態も再レンダリングも使わずに `data-reveal` 属性を直接書き込みます。遅れて始まるセクションは、その遅延を `[--rise-delay:100ms]` のようなクラスで持ち、`globals.css` の `animate-rise` アニメーションがそれを読み取ります。表示状態を React の状態に保持していたバージョンでは、すべてのセクションが再レンダリングされてページのレイアウトが 2 回行われたため、Total Blocking Time が 2 倍になりました。状態に戻してはいけません。また、比較せずに置き換えてもいけません。
+`Reveal`（`src/presentation/components/custom/landing-page/reveal.tsx`）は、ランディングページのセクションがビューポートに入るとフェードインさせます。すべてのインスタンスで 1 つの `IntersectionObserver` を共有し、オブザーバーの最初のコールバックで要素がファーストビューより下から始まるかを判断し、React の状態も再レンダリングも使わずに `data-reveal` 属性を直接書き込みます。遅れて始まるセクションは、その遅延を `[--rise-delay:100ms]` のようなクラスで持ち、`globals.css` の `animate-rise` アニメーションがそれを読み取ります。表示状態を React の状態に保持していたバージョンでは、すべてのセクションが再レンダリングされてページのレイアウトが 2 回行われたため、Total Blocking Time が 2 倍になりました。状態に戻してはいけません。また、比較せずに置き換えてもいけません。
 
 ほかに 2 つの最適化を計測し、不採用にしました。ランディングページのセクションに `content-visibility: auto` を指定する方法は、ページ下部のセクションへのページ内リンクを壊しました。ニュースレターのフォームを遅延読み込みする方法は、直接描画する場合と同じか、より悪いスコアでした。
 
@@ -20,7 +20,7 @@ metaTitle: "パフォーマンス：アニメーションと隠れた UI"
 
 `navigation.spec.ts` はスマートフォン用メニューを開き、始まったトランジションを `getAnimations()` から読み取って、`opacity` と `translate` だけであること、動きを減らす設定では何もないことを確認します。ページの読み込み中や、ページを開くときに動くアニメーションにも同じ確認を用意します。
 
-`src/platform/lint/performance-plugin.ts` の `performance/transition-names-property` と `performance/starting-end-value` は、`src` のクラスリストで `transition-[…]` が `transform` を挙げているのにそれを設定する `transform-[…]` ユーティリティがない場合と、translate、scale、rotate の `starting:` の値に終わりの値がない場合に、`bun run check` を失敗させます。最初のルールは 19 個のクラスリストを見つけました。shadcn のボタン、CTA、料金セクションのリンクの押下フィードバック `active:translate-y-px` は `transform` を挙げるトランジションの下にあったため、押すとボタンはなめらかに動かず 1 フレームで 1 ピクセル動いていました。また、FAQ とコースのカリキュラムのプラス記号は `transition-[opacity,transform]` の下で `scale-y-0` によって畳まれていました。現在はそれぞれ `translate` と `scale` を挙げています。
+`src/lib/lint/performance-plugin.ts` の `performance/transition-names-property` と `performance/starting-end-value` は、`src` のクラスリストで `transition-[…]` が `transform` を挙げているのにそれを設定する `transform-[…]` ユーティリティがない場合と、translate、scale、rotate の `starting:` の値に終わりの値がない場合に、`bun run check` を失敗させます。最初のルールは 19 個のクラスリストを見つけました。shadcn のボタン、CTA、料金セクションのリンクの押下フィードバック `active:translate-y-px` は `transform` を挙げるトランジションの下にあったため、押すとボタンはなめらかに動かず 1 フレームで 1 ピクセル動いていました。また、FAQ とコースのカリキュラムのプラス記号は `transition-[opacity,transform]` の下で `scale-y-0` によって畳まれていました。現在はそれぞれ `translate` と `scale` を挙げています。
 
 ## 後から届く内容は大きさを保つ
 

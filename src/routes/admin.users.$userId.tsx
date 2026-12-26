@@ -10,7 +10,7 @@ import { listUserSessionsQuery } from "~/src/modules/session/use-cases/list-user
 import { getUserQuery } from "~/src/modules/user/use-cases/get-user"
 import { getUserInitials } from "~/src/modules/user/user.utils"
 
-import { recordHead } from "~/src/lib/not-found"
+import { recordHead } from "~/src/lib/seo/not-found"
 
 import { Avatar, AvatarFallback, AvatarImage } from "~/src/presentation/components/shadcn/avatar"
 
@@ -36,7 +36,7 @@ const UserProfilePage = (): JSX.Element => {
       <div className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-4">
           <Avatar className="size-12 shrink-0 border border-border">
-            {user.image !== null && <AvatarImage alt={user.name} src={user.image} />}
+            {user.image && <AvatarImage alt={user.name} src={user.image} />}
             <AvatarFallback className="bg-muted text-sm font-semibold text-foreground">{getUserInitials(user.name)}</AvatarFallback>
           </Avatar>
           <div className="min-w-0">

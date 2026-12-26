@@ -3,11 +3,10 @@ import { type JSX, type ReactNode, useId } from "react"
 import { useTranslations } from "use-intl/react"
 
 import { LICENSE_ACTIVATION_LIMITS, type LicenseTier } from "~/src/modules/license/license.constants"
+import { tierFeatureStatuses, tierFeaturesWith } from "~/src/modules/license/license.features"
 
 import { FEATURE_STATUS } from "~/src/data/navigation.constants"
 import { TIER_FEATURE_VALUES } from "~/src/data/tier-feature-values"
-
-import { tierFeatureStatuses, tierFeaturesWith } from "~/src/lib/tier-features"
 
 import { TierFeature } from "~/src/presentation/components/custom/pricing/tier-feature"
 

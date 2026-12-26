@@ -25,7 +25,7 @@ metaDescription: "このアプリでの TanStack Start。ファイルルート�
 
 ## プリレンダリング
 
-`vite.config.ts` の TanStack Start プラグインはリンクのクロールを伴うプリレンダリングを有効にし、`shouldPrerender`（`src/lib/prerender.ts`）がクロールしたパスを絞り込みます。`build:preview`、`build:production`、`build:test` は、公開ページ（ランディング、法的ページ、ブログ、ドキュメント）をすべてのロケールでプリレンダリングします。フィルターは、ロケールプレフィックスの有無にかかわらず <RepositoryFact name="requestRenderedRoutes" />（`REQUEST_RENDERED_ROUTES`）を除外し、`?` や `#` を含むリンクと、ファイル拡張子の付いたパスも除外します。除外されたページは、リクエストごとに Worker 上でレンダリングされます。
+`vite.config.ts` の TanStack Start プラグインはリンクのクロールを伴うプリレンダリングを有効にし、`shouldPrerender`（`src/integrations/cloudflare-workers/workers.prerender.ts`）がクロールしたパスを絞り込みます。`build:preview`、`build:production`、`build:test` は、公開ページ（ランディング、法的ページ、ブログ、ドキュメント）をすべてのロケールでプリレンダリングします。フィルターは、ロケールプレフィックスの有無にかかわらず <RepositoryFact name="requestRenderedRoutes" />（`REQUEST_RENDERED_ROUTES`）を除外し、`?` や `#` を含むリンクと、ファイル拡張子の付いたパスも除外します。除外されたページは、リクエストごとに Worker 上でレンダリングされます。
 
 ## 関連ガイド
 

@@ -2,7 +2,7 @@ import type { ComponentProps, JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 export const RecordingNow = ({ className, ...props }: Omit<ComponentProps<"span">, "children">): JSX.Element => {
   const t = useTranslations("components.custom.course-facts")

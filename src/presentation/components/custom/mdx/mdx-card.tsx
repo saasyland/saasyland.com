@@ -6,7 +6,7 @@ import { localizeHref } from "~/src/integrations/use-intl/i18n.paths"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 export const MdxCard = ({ href = "", ...props }: ComponentProps<typeof Card>): JSX.Element => {
-  if (href.length === 0) {
+  if (href === "") {
     return <Card {...props} />
   }
 

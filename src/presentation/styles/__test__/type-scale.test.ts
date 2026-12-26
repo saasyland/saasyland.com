@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
+import { present } from "~/src/lib/testing/lib/present"
 
 const GLOBALS = readFileSync("src/presentation/styles/globals.css", "utf8")
 

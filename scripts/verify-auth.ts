@@ -2,11 +2,10 @@ import { readFile } from "node:fs/promises"
 import process from "node:process"
 import { parseEnv } from "node:util"
 
-import { scriptArguments } from "~/src/platform/executables"
-
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
-import { verifyAuth } from "~/src/lib/auth"
+import { verifyAuth } from "~/src/lib/deploy/oauth-checks"
+import { scriptArguments } from "~/src/lib/programs/executables"
 
 const [environment] = scriptArguments()
 

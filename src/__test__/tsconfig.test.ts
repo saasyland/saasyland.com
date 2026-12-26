@@ -4,7 +4,7 @@ import { posix } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/programs/executables"
 
 const TYPESCRIPT_FILES = ["*.cts", "*.mts", "*.ts", "*.tsx"]
 const REMOTION = "remotion"
@@ -25,7 +25,7 @@ const FILES = spawnSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), ["ls-
   encoding: "utf8",
 })
   .stdout.split("\0")
-  .filter((file) => file.length > 0)
+  .filter((file) => file !== "")
 
 const isUnder = ({ file, pattern }: { readonly file: string; readonly pattern: string }): boolean => {
   const glob = posix.normalize(pattern)
@@ -49,7 +49,7 @@ const isBrowserTest = (file: string): boolean =>
 describe("the type check", () => {
   it("reads the TypeScript files that Git tracks, the browser suite and the scripts among them", () => {
     expect(FILES).toStrictEqual(
-      expect.arrayContaining(["e2e/global-setup.ts", "src/platform/checks/check-features.ts", "vite.config.ts", "remotion/src/index.ts"]),
+      expect.arrayContaining(["e2e/global-setup.ts", "src/lib/checks/check-features.ts", "vite.config.ts", "remotion/src/index.ts"]),
     )
   })
 

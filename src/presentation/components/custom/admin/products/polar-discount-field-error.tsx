@@ -12,7 +12,7 @@ import { type FieldErrors, fieldErrorMessage, isFieldInvalid } from "~/src/integ
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 
-import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
+import { ValidationFieldError } from "~/src/presentation/components/custom/feedback/validation-field-error"
 
 interface PolarDiscountFieldErrorProps {
   readonly field: FieldErrors

@@ -5,7 +5,7 @@ import { useTranslations } from "use-intl/react"
 
 import type { UnsubscribeStatus } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 
-import { ContentPage } from "~/src/presentation/components/custom/content-page"
+import { ContentPage } from "~/src/presentation/components/custom/page/content-page"
 
 import { ROUTES } from "~/src/routes"
 

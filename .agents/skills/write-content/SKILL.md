@@ -15,7 +15,7 @@ The task's explicit instructions take precedence over this skill; it is a checkl
 
 Copy this list into your reply and tick each item as it passes.
 
-- [ ] Write the English first, then every other locale as native copy, not a calque: the form of address each locale uses, and the terms of `src/platform/translations/german-glossary.ts` and `src/platform/translations/polish-glossary.ts`.
+- [ ] Write the English first, then every other locale as native copy, not a calque: the form of address each locale uses, and the terms of `src/lib/translations/german-glossary.ts` and `src/lib/translations/polish-glossary.ts`.
 - [ ] Put every user-facing string in `messages/<locale>/<namespace>.json` for all nine locales, with ICU arguments for every value the code defines.
 - [ ] Never type a number or a setting the code defines: print it with `<RepositoryFact>` or `<RepositoryTable>` in docs, and with a value from `REPOSITORY_FACTS` or `src/data` in messages.
 - [ ] A docs page exists in all nine locales with its `meta.<locale>.json` entry, quotes real files in code blocks titled with their path, and links pages by their canonical `/docs/` path. A moved page gets a 301 in `MOVED_PAGES` (`src/data/moved-pages.ts`), and an entry that pointed to it is retargeted, so no redirect chains.

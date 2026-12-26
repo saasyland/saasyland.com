@@ -4,7 +4,7 @@ import { TEXT_SEPARATOR } from "~/src/modules/_core/constants/text"
 import type { Course } from "~/src/modules/course/course.types"
 import { LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
 
-import { formatClock } from "~/src/lib/duration"
+import { formatClock } from "~/src/lib/time/duration"
 
 export const CurriculumLessonDetails = ({ lesson }: { readonly lesson: Course["editorLesson"] }): JSX.Element => {
   const { format, slug, video } = lesson

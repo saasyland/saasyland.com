@@ -2,9 +2,8 @@ import type { BrowserContext } from "@playwright/test"
 import { createFormatter, createTranslator } from "use-intl"
 import * as zod from "zod"
 
-import { textValues } from "~/src/platform/cloudflare-config"
-
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
+import { textValues } from "~/src/integrations/cloudflare-workers/workers.config"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
@@ -45,7 +44,7 @@ const isAffonso = (url: URL): boolean => url.hostname === AFFONSO_HOST || url.ho
 
 test("loads Affonso's script only on a visit through an affiliate link while the programme is open", async ({ appPage, context, page }) => {
   const { AFFONSO_PROGRAM_ID: programId } = testVariablesSchema.parse(textValues(ENVIRONMENT.TEST))
-  const pixel = page.locator(`script[data-affonso="${programId}"][data-cookie_duration="${String(AFFILIATE_TERMS.COOKIE_DAYS)}"]`)
+  const pixel = page.locator(`script[data-affonso="${programId}"][data-cookie_duration="${AFFILIATE_TERMS.COOKIE_DAYS}"]`)
   const affonsoRequests: string[] = []
   await page.route(isAffonso, async (route) => {
     affonsoRequests.push(route.request().url())

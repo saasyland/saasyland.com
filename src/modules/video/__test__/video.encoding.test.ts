@@ -2,8 +2,8 @@ import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
 import { MILLISECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
+import { POSTER_VARIANTS } from "~/src/modules/video/video.constants"
 import {
-  POSTER_VARIANTS,
   type SourceVideo,
   encodeArguments,
   parseProbe,
@@ -68,12 +68,8 @@ describe("planRenditions", () => {
   })
 
   it("skips a step that would be almost the same size as the source", () => {
-    expect(planRenditions(TALL_SCREEN).map(({ name, width }) => `${name}:${String(width)}`)).toStrictEqual([
-      "1000p:1600",
-      "720p:1152",
-      "360p:576",
-    ])
-    expect(planRenditions(TINY).map(({ name, width }) => `${name}:${String(width)}`)).toStrictEqual(["182p:322"])
+    expect(planRenditions(TALL_SCREEN).map(({ name, width }) => `${name}:${width}`)).toStrictEqual(["1000p:1600", "720p:1152", "360p:576"])
+    expect(planRenditions(TINY).map(({ name, width }) => `${name}:${width}`)).toStrictEqual(["182p:322"])
   })
 
   it("caps the bitrate by pixel count and buffers twice the cap", () => {

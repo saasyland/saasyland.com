@@ -52,7 +52,7 @@ const COURSE_BLOCK_VIEWPORTS = [
   { maxEmptyLines: 3, name: "phone", viewport: PHONE_VIEWPORT },
 ] as const
 
-const answerNoCourses = async (request: Route): Promise<void> => {
+const respondWithNoCourses = async (request: Route): Promise<void> => {
   const response = await request.fetch()
 
   const body = await response.text()
@@ -81,7 +81,7 @@ const COURSE_BLOCK_OUTCOMES = [
   {
     filled: (showcase: Locator) => showcase.getByText(NO_COURSES),
     name: "no course is published",
-    settle: answerNoCourses,
+    settle: respondWithNoCourses,
   },
 ] as const
 
@@ -137,7 +137,7 @@ test.describe("landing page", () => {
       `/courses/${TEST_COURSE.slug}`,
     )
     const tile = showcase.getByRole("listitem").filter({ has: page.getByRole("link", { exact: true, name: TEST_COURSE.title["en-US"] }) })
-    await expect(tile.getByText(`3 of ${String(TEST_LESSONS.length)} lessons ready`)).toBeVisible()
+    await expect(tile.getByText(`3 of ${TEST_LESSONS.length} lessons ready`)).toBeVisible()
     await expect(tile.getByRole("link", { name: `${TEST_PREVIEW_LESSON.title["en-US"]} Free preview` })).toBeVisible()
     await expect(tile.getByRole("link", { name: `${TEST_ACCOUNT_LESSON.title["en-US"]} Locked: free with an account` })).toContainText(
       "Free with an account",
@@ -212,7 +212,7 @@ test.describe("landing page", () => {
 
       const tile = showcase.getByRole("listitem").filter({ has: page.getByRole("link", { exact: true, name: TEST_COURSE.title["en-US"] }) })
       const layout = await badgeLayout(tile)
-      const label = `${String(viewport.width)}px`
+      const label = `${viewport.width}px`
       expect(layout.badges, label).toBeGreaterThan(0)
       expect(layout.inkOffset, label).toBeLessThanOrEqual(BADGE_INK_TOLERANCE_PX)
       expect(layout.metaDrift, label).toBeLessThanOrEqual(META_ROW_TOLERANCE_PX)
@@ -246,7 +246,7 @@ test.describe("landing page", () => {
               .map((title) => title.textContent),
           SUBPIXEL_ROUNDING_PX,
         )
-      expect(cut, `${String(viewport.width)}px`).toStrictEqual([])
+      expect(cut, `${viewport.width}px`).toStrictEqual([])
     }
   })
 
@@ -279,7 +279,7 @@ test.describe("landing page", () => {
             })
             .map((element) => element.textContent),
         )
-      expect(hidden, `${String(viewport.width)}px`).toStrictEqual([])
+      expect(hidden, `${viewport.width}px`).toStrictEqual([])
     }
   })
 
@@ -353,7 +353,7 @@ test.describe("landing page", () => {
           ],
           SUBPIXEL_ROUNDING_PX,
         )
-        const label = `${String(viewport.width)}px`
+        const label = `${viewport.width}px`
         expect(cut, label).toStrictEqual([])
 
         const layout = await badgeLayout(showcase)
@@ -451,7 +451,7 @@ test.describe("the course block", () => {
   })
 
   for (const viewport of PHONE_TILE_VIEWPORTS) {
-    const width = `${String(viewport.width)} px`
+    const width = `${viewport.width} px`
 
     test(`gives every course the height of the placeholder tile on a ${width} phone`, async ({ landingPage, page }) => {
       await page.setViewportSize(viewport)
@@ -491,7 +491,7 @@ test.describe("the course block", () => {
   }
 
   for (const { shownLessons, viewport } of SHOWCASE_TILE_VIEWPORTS) {
-    const width = `${String(viewport.width)} px`
+    const width = `${viewport.width} px`
 
     test(`counts every lesson of the seeded course that a ${width} window leaves out of its tile`, async ({ landingPage, page }) => {
       await page.setViewportSize(viewport)
@@ -534,14 +534,11 @@ test.describe("the course block", () => {
       })
     }
 
-    test(`says in at most ${String(maxEmptyLines)} lines of text on a ${name} that no course is published`, async ({
-      landingPage,
-      page,
-    }) => {
+    test(`says in at most ${maxEmptyLines} lines of text on a ${name} that no course is published`, async ({ landingPage, page }) => {
       await page.setViewportSize(viewport)
       await landingPage.goto()
       const showcase = landingPage.courseShowcase()
-      await page.route(SERVER_FUNCTIONS, answerNoCourses)
+      await page.route(SERVER_FUNCTIONS, respondWithNoCourses)
 
       await showcase.scrollIntoViewIfNeeded()
       await expect(showcase.getByText(NO_COURSES)).toBeVisible()

@@ -81,7 +81,7 @@ test.describe("the verify page", () => {
       await resend.click()
       await expect(status).toHaveText(`If ${email} belongs to an account, a new link is on its way.`)
       await expect(resend).toBeDisabled()
-      await expect(resend).toContainText(`${String(RESEND_COOLDOWN_SECONDS / 60)}:00`)
+      await expect(resend).toContainText(`${RESEND_COOLDOWN_SECONDS / 60}:00`)
       await expectVerificationEmail({ expectedCount: sent, recipient: email, request })
       await page.clock.fastForward(PAST_THE_COOLDOWN_MS)
       await expect(resend).toBeEnabled()
@@ -90,14 +90,14 @@ test.describe("the verify page", () => {
     await nextSecond()
     await resend.click()
     await expect(status).toHaveText(`If ${email} belongs to an account, a new link is on its way.`)
-    await expect(resend).toContainText(`${String(RESEND_COOLDOWN_SECONDS / 60)}:00`)
+    await expect(resend).toContainText(`${RESEND_COOLDOWN_SECONDS / 60}:00`)
     await page.clock.fastForward(PAST_THE_COOLDOWN_MS)
     await expect(resend).toBeEnabled()
 
     await resend.click()
 
     await expect(status).toContainText(
-      `You've asked for ${String(RATE_LIMITS.RECIPIENT_EMAILS.max)} links to this address in the last hour, so we won't send another yet.`,
+      `You've asked for ${RATE_LIMITS.RECIPIENT_EMAILS.max} links to this address in the last hour, so we won't send another yet.`,
     )
     await expect(resend).toBeDisabled()
     await expectVerificationEmail({ expectedCount: RATE_LIMITS.RECIPIENT_EMAILS.max, recipient: email, request })

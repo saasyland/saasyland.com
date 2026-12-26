@@ -3,7 +3,7 @@ import type { ComponentProps, JSX } from "react"
 import { type VariantProps, cva } from "class-variance-authority"
 import { Text } from "react-email"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 const emailTextVariants = cva("", {
   defaultVariants: {

@@ -27,7 +27,7 @@ export const impersonateUser = createServerFn({ method: "POST" })
 
 `ImpersonationBanner`（`src/presentation/components/custom/app/impersonation-banner.tsx`）は `/app` レイアウトのヘッダーの上に表示されます。`getCurrentSessionQuery` を読み取り、セッションに `impersonatedBy` がある場合にだけ描画されます。内容は `components.custom.impersonation-banner.json` でラベルを付けたリージョンで、代理ログインしている相手のユーザーとそのメールアドレスを示し、**代理ログインを終了** ボタンを備えます。ボタンは `stopImpersonatingUser` を呼び出し、代理ログインのセッションを削除して `admin_session` Cookie から管理者のセッションを復元します。その後、バナーはユーザーのデータをキャッシュから削除し、`/admin/users` でそのユーザーのプロフィールを開きます。
 
-どちらのミューテーションも、まず `settleQueries`（`src/lib/settle-queries.ts`）を待ってから、サーバーを呼び出します。`settleQueries` は、取得中のクエリがなくなった時点で解決します。まだ処理中の読み取りは、離れようとしているセッションの Cookie を送っています。それが `stopImpersonatingUser` による代理ログインのセッションの削除後にサーバーへ届くと、Better Auth はセッション Cookie を失効させる応答を返し、その応答が停止の応答より後に届くと、復元された管理者の Cookie が消えて管理者はログアウトされます。代理ログイン中の顧客がメールアドレスを確認していない間に繰り返されるメール確認のチェックが、こうした読み取りにあたります。
+どちらのミューテーションも、まず `settleQueries`（`src/integrations/tanstack-query/query.settle.ts`）を待ってから、サーバーを呼び出します。`settleQueries` は、取得中のクエリがなくなった時点で解決します。まだ処理中の読み取りは、離れようとしているセッションの Cookie を送っています。それが `stopImpersonatingUser` による代理ログインのセッションの削除後にサーバーへ届くと、Better Auth はセッション Cookie を失効させる応答を返し、その応答が停止の応答より後に届くと、復元された管理者の Cookie が消えて管理者はログアウトされます。代理ログイン中の顧客がメールアドレスを確認していない間に繰り返されるメール確認のチェックが、こうした読み取りにあたります。
 
 ## セッション
 

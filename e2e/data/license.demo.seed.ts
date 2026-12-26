@@ -1,8 +1,6 @@
 import type { models } from "@polar-sh/sdk/2026-10"
 import { PLATFORM } from "@saasyland/stack/api"
 
-import { createGuestPolarOrder, createPolarOrder, namePolarCustomer, seedPolarLicenseKey } from "~/src/platform/testing/mocks/polar"
-
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 
@@ -14,6 +12,8 @@ import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
 import { order } from "~/src/modules/order/order.schema"
 
 import { TIER_PRICES } from "~/src/data/license"
+
+import { createGuestPolarOrder, createPolarOrder, namePolarCustomer, seedPolarLicenseKey } from "~/src/lib/testing/mocks/polar"
 
 import { DEMO_LEARNER, type DemoPerson, type DemoSeed, daysBefore, demoEmail, demoId } from "~/e2e/data/demo"
 import {
@@ -179,5 +179,5 @@ export const seedDemoLicenses: DemoSeed = async (now) => {
     productId: POLAR_PRODUCT_IDS[DEMO_LEARNER_ORDER.tier],
   })
 
-  return `Demo orders in ${[DEFAULT_CURRENCY_CODE, EURO, POUND].join(", ")}, one of them refunded, ${String(DEMO_GUEST_ORDERS.length)} without an account and the licences of the others: ${String(DEMO_ORDERS.length + DEMO_GUEST_ORDERS.length)}`
+  return `Demo orders in ${[DEFAULT_CURRENCY_CODE, EURO, POUND].join(", ")}, one of them refunded, ${DEMO_GUEST_ORDERS.length} without an account and the licences of the others: ${DEMO_ORDERS.length + DEMO_GUEST_ORDERS.length}`
 }

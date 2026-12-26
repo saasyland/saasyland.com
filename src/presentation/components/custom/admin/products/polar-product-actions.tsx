@@ -46,11 +46,11 @@ export const PolarProductActions = ({ row }: { readonly row: PolarCatalogueProdu
               onAction={() => {
                 setDialog(PRODUCT_DIALOG.ARCHIVE)
               }}
-              textValue={t(isArchived ? "restore" : "archive")}
+              textValue={isArchived ? t("restore") : t("archive")}
               variant={isArchived ? "default" : "destructive"}
             >
               {isArchived ? <ArchiveRestore aria-hidden /> : <Archive aria-hidden />}
-              {t(isArchived ? "restore" : "archive")}
+              {isArchived ? t("restore") : t("archive")}
             </DropdownMenuItem>
           </>
         )}

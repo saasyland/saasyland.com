@@ -4,14 +4,14 @@ import { X } from "lucide-react"
 import { Dialog } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { columnLabel } from "~/src/integrations/tanstack-table/table.columns"
-import { DATA_GRID_FILTER, type DataGridFilter } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_FILTER } from "~/src/integrations/tanstack-table/table.constants"
+import type { DataGridFilter } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridFilterColumn } from "~/src/integrations/tanstack-table/table.filters"
 import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
 
 import { useDataGridFilterSummary } from "~/src/hooks/use-data-grid-filter-summary"
-
-import { cn } from "~/src/lib/cn"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { ButtonGroup } from "~/src/presentation/components/shadcn/button-group"

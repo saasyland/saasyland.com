@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { PageHeaderPending } from "~/src/presentation/components/custom/page-header-pending"
+import { PageHeaderPending } from "~/src/presentation/components/custom/page/page-header-pending"
 import { DeleteAccountCardPending } from "~/src/presentation/components/custom/settings/delete-account-card-pending"
 
 export const AppDeleteAccountPending = (): JSX.Element => (

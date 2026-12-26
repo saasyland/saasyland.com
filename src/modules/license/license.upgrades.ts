@@ -22,7 +22,7 @@ export const upgradeOriginSchema = zod
 
 const TIER_SET = new Set<string>(LICENSE_TIERS)
 
-export const isLicenseTier = (value: string | undefined): value is LicenseTier => typeof value === "string" && TIER_SET.has(value)
+export const isLicenseTier = (value: string | undefined): value is LicenseTier => TIER_SET.has(value ?? "")
 
 export const isUpgrade = ({ from, to }: { readonly from: LicenseTier; readonly to: LicenseTier }): boolean =>
   LICENSE_TIERS.indexOf(to) > LICENSE_TIERS.indexOf(from)
@@ -40,8 +40,8 @@ export const hasReachedTier = <Licence extends Pick<License["select"], "status" 
 
 export const canUpgrade = (license: License["select"] | undefined, tier: LicenseTier): license is UpgradableLicense =>
   license?.status === LICENSE_STATUS.ACTIVE &&
-  license.polarOrderId !== null &&
-  license.polarLicenseKeyId !== null &&
+  Boolean(license.polarOrderId) &&
+  Boolean(license.polarLicenseKeyId) &&
   isUpgrade({ from: license.tier, to: tier })
 
 export const upgradeOrigin = (metadata: unknown): UpgradeOrigin | undefined => upgradeOriginSchema.safeParse(metadata).data

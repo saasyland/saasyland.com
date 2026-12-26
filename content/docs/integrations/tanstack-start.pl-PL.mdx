@@ -25,7 +25,7 @@ Strona [Handlery HTTP w TanStack Start](/docs/architecture/api-layer) wymienia k
 
 ## Prerendering
 
-Wtyczka TanStack Start w `vite.config.ts` włącza prerendering z przechodzeniem po linkach, a `shouldPrerender` (`src/lib/prerender.ts`) filtruje znalezione ścieżki. `build:preview`, `build:production` i `build:test` prerenderują strony publiczne (stronę główną, strony prawne, blog i dokumentację) we wszystkich językach. Filtr pomija <RepositoryFact name="requestRenderedRoutes" /> (`REQUEST_RENDERED_ROUTES`), z prefiksem języka lub bez niego, a także linki zawierające `?` lub `#` i ścieżki z rozszerzeniem pliku. Pominięte strony są renderowane przez Workera przy każdym żądaniu.
+Wtyczka TanStack Start w `vite.config.ts` włącza prerendering z przechodzeniem po linkach, a `shouldPrerender` (`src/integrations/cloudflare-workers/workers.prerender.ts`) filtruje znalezione ścieżki. `build:preview`, `build:production` i `build:test` prerenderują strony publiczne (stronę główną, strony prawne, blog i dokumentację) we wszystkich językach. Filtr pomija <RepositoryFact name="requestRenderedRoutes" /> (`REQUEST_RENDERED_ROUTES`), z prefiksem języka lub bez niego, a także linki zawierające `?` lub `#` i ścieżki z rozszerzeniem pliku. Pominięte strony są renderowane przez Workera przy każdym żądaniu.
 
 ## Powiązane przewodniki
 

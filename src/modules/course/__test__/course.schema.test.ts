@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { foreignKeysOf, relationsOf } from "~/src/platform/testing/lib/database-schema"
-
 import { slugField } from "~/src/modules/_core/utils/zod-fields"
 import { chapter, chapterRelations, chaptersOfCourse } from "~/src/modules/chapter/chapter.schema"
 import { course } from "~/src/modules/course/course.schema"
@@ -11,6 +9,8 @@ import { lessonProgress } from "~/src/modules/lesson-progress/lesson-progress.sc
 import { lessonProgressZodSchemas } from "~/src/modules/lesson-progress/lesson-progress.zod"
 import { lesson, lessonRelations, lessonsOfChapter, lessonsOfCourse } from "~/src/modules/lesson/lesson.schema"
 import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
+
+import { foreignKeysOf, relationsOf } from "~/src/lib/testing/lib/database-schema"
 
 const COURSE_TABLES = {
   attachmentsOfLesson,

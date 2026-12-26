@@ -21,7 +21,7 @@ export const TwoFactorForm = (): JSX.Element => {
         }}
         variant="outline"
       >
-        {t(usesBackupCode ? "form.useAuthenticator" : "form.useBackupCode")}
+        {usesBackupCode ? t("form.useAuthenticator") : t("form.useBackupCode")}
       </Button>
     </>
   )

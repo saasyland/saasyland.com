@@ -1,0 +1,41 @@
+diff --git a/dist/src/index.js b/dist/src/index.js
+index 941e10b36714ced0d6895264aa88955148e1e64b..4bfc228b3f99111116a265ad59ac95030b9a7318 100644
+--- a/dist/src/index.js
++++ b/dist/src/index.js
+@@ -109549,7 +109549,13 @@ var ProxyClient = class {
+ var ProxyClientBridge = class {
+   constructor(url53, dispatchFetch) {
+     this.url = url53;
+-    this.dispatchFetch = dispatchFetch;
++    this.dispatchFetch = (...request3) => {
++      const response = dispatchFetch(...request3);
++      const settle = () => this.#inFlight.delete(response);
++      this.#inFlight.add(response);
++      response.then(settle, settle);
++      return response;
++    };
+     this.#finalizationRegistry = new FinalizationRegistry(this.#finalizeProxy);
+   }
+   url;
+@@ -109576,6 +109582,9 @@ var ProxyClientBridge = class {
+   // requests.
+   #finalizeBatch = [];
+   #finalizeBatchTimeout;
++  // Requests that `workerd` has not answered yet. Their arguments and targets
++  // are addresses, so nothing keeps the proxies they name reachable.
++  #inFlight = /* @__PURE__ */ new Set();
+   sync = new SynchronousFetcher();
+   get version() {
+     return this.#version;
+@@ -109612,8 +109621,10 @@ var ProxyClientBridge = class {
+     this.#finalizeBatchTimeout = setTimeout(this.#finalizeProxyBatch, 100);
+   };
+   #finalizeProxyBatch = async () => {
++    const batch = this.#finalizeBatch.splice(0);
++    await Promise.allSettled(this.#inFlight);
+     const addresses = [];
+-    for (const held of this.#finalizeBatch.splice(0)) {
++    for (const held of batch) {
+       if (held.version === this.#version) {
+         addresses.push(held.address);
+       }

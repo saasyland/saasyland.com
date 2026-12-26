@@ -2,16 +2,15 @@ import type { JSX } from "react"
 
 import { Outlet, createFileRoute, useMatches } from "@tanstack/react-router"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { SITE_CONTENT_ID } from "~/src/modules/_core/constants/element-ids"
 
-import { cn } from "~/src/lib/cn"
-
-import { MarketingPending } from "~/src/presentation/components/custom/marketing-pending"
 import { Footer } from "~/src/presentation/components/custom/navigation/footer"
-import { PageFrame } from "~/src/presentation/components/custom/page-frame"
+import { MarketingPending } from "~/src/presentation/components/custom/page/marketing-pending"
+import { PageFrame } from "~/src/presentation/components/custom/page/page-frame"
 
 const MarketingLayout = (): JSX.Element => {
   const isUnderHeader = useMatches({ select: (matches) => matches.some(({ staticData }) => staticData.underHeader === true) })

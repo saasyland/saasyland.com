@@ -1,8 +1,6 @@
 import { eq } from "drizzle-orm"
 import { describe, expect, it } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-
 import { signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -10,6 +8,8 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { MILLISECONDS_PER_DAY, MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { SESSION_LIFETIME } from "~/src/modules/session/session.constants"
 import { session } from "~/src/modules/session/session.schema"
+
+import { present } from "~/src/lib/testing/lib/present"
 
 const ABSOLUTE_MS = SESSION_LIFETIME.ABSOLUTE_SECONDS * MILLISECONDS_PER_SECOND
 const IDLE_MS = SESSION_LIFETIME.IDLE_SECONDS * MILLISECONDS_PER_SECOND

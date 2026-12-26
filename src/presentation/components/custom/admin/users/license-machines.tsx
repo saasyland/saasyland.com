@@ -9,7 +9,7 @@ import { userActivationsQuery } from "~/src/modules/license/use-cases/get-user-a
 
 import { LicenseMachineCount } from "~/src/presentation/components/custom/admin/users/license-machine-count"
 import { LicenseMachineList } from "~/src/presentation/components/custom/admin/users/license-machine-list"
-import { UnavailableNotice } from "~/src/presentation/components/custom/unavailable-notice"
+import { UnavailableNotice } from "~/src/presentation/components/custom/feedback/unavailable-notice"
 
 const route = getRouteApi("/admin/users/$userId")
 

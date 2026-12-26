@@ -1,8 +1,7 @@
 import type { Locator, Page, Request, Route } from "@playwright/test"
 
-import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
-
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
 
 import { TEST_PREVIEW_LESSON, testLessonPath } from "~/e2e/data/courses"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
@@ -126,12 +125,12 @@ const openWithoutLayoutCode = async (page: Page): Promise<Route> => {
   return entry
 }
 
-const answerNotFound = async (route: Route): Promise<void> => {
+const respondNotFound = async (route: Route): Promise<void> => {
   await route.fulfill({ status: HTTP_STATUS.NOT_FOUND })
 }
 
 const removeBlogCode = async (page: Page): Promise<void> => {
-  await page.route(BLOG_CODE, answerNotFound)
+  await page.route(BLOG_CODE, respondNotFound)
 }
 
 const removeBlogCodeUntilNextPageLoad = async (page: Page): Promise<void> => {
@@ -139,7 +138,7 @@ const removeBlogCodeUntilNextPageLoad = async (page: Page): Promise<void> => {
   page.on("request", (request) => {
     loadedAgain ||= request.isNavigationRequest()
   })
-  await page.route(BLOG_CODE, (route) => (loadedAgain ? route.fallback() : answerNotFound(route)))
+  await page.route(BLOG_CODE, (route) => (loadedAgain ? route.fallback() : respondNotFound(route)))
 }
 
 const openHome = async (page: Page): Promise<Locator> => {

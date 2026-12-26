@@ -13,7 +13,7 @@ L’accès est contrôlé par :
 
 Les leçons sont le seul contenu protégé.
 
-Pour réserver autre chose aux acheteurs, lisez la licence côté serveur avec `getLicense(userId)` de `src/modules/license/use-cases/get-license.ts` et vérifiez `status` et `tier`, comme le fait l’octroi d’accès aux cours de la licence dans `COURSE_ACCESS_GRANTS` (`src/modules/lesson/lesson.access.ts`).
+Pour réserver autre chose aux acheteurs, lisez la licence côté serveur avec `getLicense(userId)` de `src/modules/license/use-cases/get-license.ts` et vérifiez `status` et `tier`, comme le fait `holdsCourseLicense` (`src/modules/license/use-cases/holds-course-license.ts`) pour les cours.
 
 ## Pages associées
 

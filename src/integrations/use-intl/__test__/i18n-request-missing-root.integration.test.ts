@@ -1,10 +1,10 @@
 import { getRequest } from "@tanstack/react-start/server"
 import { expect, it, vi } from "vite-plus/test"
 
-import { createCookieHeader, createTestRequestUrl } from "~/src/platform/testing/lib/test-request"
-
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+
+import { createCookieHeader, createTestRequestUrl } from "~/src/lib/testing/lib/test-request"
 
 it("defaults a request without a locale segment even when a previous locale cookie exists", () => {
   vi.mocked(getRequest).mockReturnValue(

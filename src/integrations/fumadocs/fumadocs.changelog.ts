@@ -11,20 +11,16 @@ import {
   originOf,
   readChangelog,
   unreleasedEntryProblems,
-} from "../../lib/changelog"
-import { changelogDateName, changelogMonthOf, changelogPageCount, changelogPageDays, startsChangelogMonth } from "../../lib/changelog-page"
+} from "../../lib/build/changelog"
 import { RELEASE_TAG } from "../github/github.constants"
+import { changelogDateName, changelogMonthOf, changelogPageCount, changelogPageDays, startsChangelogMonth } from "./fumadocs.changelog-page"
 import { CHANGELOG_DATE_FORMAT } from "./fumadocs.constants"
+import { CHANGELOG_DAYS_ELEMENT, CHANGELOG_ENTRIES_ELEMENT, CHANGELOG_SECTION_SEPARATOR, MDX_FILE_LOCALE } from "./fumadocs.constants.ts"
 
 export interface ChangelogPages {
   readonly days: readonly string[]
   readonly pages: ReadonlyMap<number, string>
 }
-
-const ENTRIES_ELEMENT = /^<ChangelogEntries unreleased="(?<unreleased>[^"]+)" \/>$/mu
-const PAGE_LOCALE = /\.(?<locale>[^./]+)\.mdx$/u
-const SECTION_SEPARATOR = "\n\n"
-const DAYS_ELEMENT = { CLOSE: "</ChangelogDays>", OPEN: "<ChangelogDays>" } as const
 
 const elementSchema = zod.object({ unreleased: zod.string() })
 const pageSchema = zod.object({ locale: zod.string() })
@@ -37,7 +33,7 @@ const runSchema = zod.object({
 const nonEmptyVariables = (variables: NodeJS.ProcessEnv): Partial<NodeJS.ProcessEnv> =>
   Object.fromEntries(Object.entries(variables).filter(([, value]) => value !== ""))
 
-const releaseProp = (release: string): string => (release.length > 0 ? ` release="${release}"` : "")
+const releaseProp = (release: string): string => (release === "" ? "" : ` release="${release}"`)
 
 const entryLinks = ({ key, release = "" }: ChangelogEntry & Partial<Pick<MergedEntry, "release">>): string =>
   `<ChangelogLinks ${originOf(key)}="${key}"${releaseProp(release)} />`
@@ -69,7 +65,7 @@ const daySection = ({
 }
 
 const pager = ({ page, pages }: { readonly page: number; readonly pages: number }): string[] =>
-  pages > CHANGELOG_FIRST_PAGE ? [`<ChangelogPager page={${String(page)}} pages={${String(pages)}} />`] : []
+  pages > CHANGELOG_FIRST_PAGE ? [`<ChangelogPager page={${page}} pages={${pages}} />`] : []
 
 const pageContent = ({
   days,
@@ -89,9 +85,12 @@ const pageContent = ({
     ...changelogPageDays({ days, page }).flatMap((day, index) => daySection({ dates, day, index: first + index, locale })),
   ]
 
-  return [DAYS_ELEMENT.OPEN, ...sections, DAYS_ELEMENT.CLOSE, ...pager({ page, pages: changelogPageCount(days.length) })].join(
-    SECTION_SEPARATOR,
-  )
+  return [
+    CHANGELOG_DAYS_ELEMENT.OPEN,
+    ...sections,
+    CHANGELOG_DAYS_ELEMENT.CLOSE,
+    ...pager({ page, pages: changelogPageCount(days.length) }),
+  ].join(CHANGELOG_SECTION_SEPARATOR)
 }
 
 const readSiteChangelog = ({ cwd, locale }: { readonly cwd: string; readonly locale: string }): Promise<Changelog> => {
@@ -109,19 +108,19 @@ export const listChangelogEntries = async ({
   readonly path: string
   readonly source: string
 }): Promise<string> => {
-  const element = elementSchema.safeParse(ENTRIES_ELEMENT.exec(source)?.groups).data
+  const element = elementSchema.safeParse(CHANGELOG_ENTRIES_ELEMENT.exec(source)?.groups).data
 
   if (!element) {
     return source
   }
 
-  const { locale } = pageSchema.parse(PAGE_LOCALE.exec(path)?.groups)
+  const { locale } = pageSchema.parse(MDX_FILE_LOCALE.exec(path)?.groups)
   const { GITHUB_BASE_REF, GITHUB_REF } = runSchema.parse(nonEmptyVariables(process.env))
   const changelog = await readSiteChangelog({ cwd, locale })
-  const problems = unreleasedEntryProblems({ changelog, run: { baseRef: GITHUB_BASE_REF, ref: GITHUB_REF } })
+  const problems = unreleasedEntryProblems({ changelog, run: { baseRef: GITHUB_BASE_REF, ref: GITHUB_REF } }).join("\n")
 
-  if (problems.length > 0) {
-    throw new Error(problems.join("\n"))
+  if (problems !== "") {
+    throw new Error(problems)
   }
 
   const content = pageContent({
@@ -131,7 +130,7 @@ export const listChangelogEntries = async ({
     unreleased: section({ entries: changelog.unreleased, heading: element.unreleased }),
   })
 
-  return source.replace(ENTRIES_ELEMENT, () => content)
+  return source.replace(CHANGELOG_ENTRIES_ELEMENT, () => content)
 }
 
 export const listChangelogPages = async ({ cwd, locale }: { readonly cwd: string; readonly locale: string }): Promise<ChangelogPages> => {

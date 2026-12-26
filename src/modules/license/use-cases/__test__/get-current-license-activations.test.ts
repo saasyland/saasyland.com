@@ -1,8 +1,5 @@
 import { afterEach, expect, it, vi } from "vite-plus/test"
 
-import { executeQuery } from "~/src/platform/testing/lib/query"
-import { activatePolarLicenseKey, createPolarOrder, grantPolarLicenseKey, polarLicenseKeyOf } from "~/src/platform/testing/mocks/polar"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -14,6 +11,9 @@ import { LICENSE_ACTIVATION_LIMITS, LICENSE_QUERY_KEYS, LICENSE_STATUS, LICENSE_
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
 import { licenseActivationsQuery } from "~/src/modules/license/use-cases/get-current-license-activations"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
+
+import { executeQuery } from "~/src/lib/testing/lib/query"
+import { activatePolarLicenseKey, createPolarOrder, grantPolarLicenseKey, polarLicenseKeyOf } from "~/src/lib/testing/mocks/polar"
 
 vi.mock(import("~/src/modules/license/use-cases/get-license"), { spy: true })
 

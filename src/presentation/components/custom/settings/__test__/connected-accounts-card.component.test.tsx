@@ -4,9 +4,6 @@ import { toast } from "sonner"
 import { createTranslator } from "use-intl"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-import { createTestRequestUrl } from "~/src/platform/testing/lib/test-request"
-
 import type { authClient } from "~/src/integrations/better-auth/auth.client"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
@@ -18,6 +15,9 @@ import { ACCOUNT_MUTATION_KEYS, ACCOUNT_QUERY_KEYS } from "~/src/modules/account
 import type { unlinkAccountMutation } from "~/src/modules/account/use-cases/unlink-account"
 
 import { OAUTH_PROVIDERS, SETTINGS_TAB } from "~/src/data/auth"
+
+import { present } from "~/src/lib/testing/lib/present"
+import { createTestRequestUrl } from "~/src/lib/testing/lib/test-request"
 
 import {
   CREDENTIAL_ACCOUNT,

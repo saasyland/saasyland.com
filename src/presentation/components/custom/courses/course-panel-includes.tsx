@@ -7,7 +7,7 @@ import { courseLessons, lessonTotals } from "~/src/modules/course/course.utils"
 import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
 import { useCoursePage } from "~/src/hooks/use-course-page"
 
-import { wholeMinutes } from "~/src/lib/duration"
+import { wholeMinutes } from "~/src/lib/time/duration"
 
 import { CoursePanelItem } from "~/src/presentation/components/custom/courses/course-panel-item"
 

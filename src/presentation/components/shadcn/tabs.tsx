@@ -8,7 +8,7 @@ import {
   Tabs as TabsPrimitive,
 } from "react-aria-components"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 const Tabs = ({ className, ...props }: ComponentProps<typeof TabsPrimitive>) => (
   <TabsPrimitive className={cn("group/tabs flex gap-2 data-horizontal:flex-col", className)} data-slot="tabs" {...props} />

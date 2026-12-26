@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { foreignKeysOf } from "~/src/platform/testing/lib/database-schema"
-
 import {
   WITHDRAWAL_CHANNELS,
   WITHDRAWAL_ELIGIBILITIES,
@@ -9,6 +7,8 @@ import {
 } from "~/src/modules/withdrawal/withdrawal.constants"
 import { withdrawal } from "~/src/modules/withdrawal/withdrawal.schema"
 import { withdrawalZodSchemas } from "~/src/modules/withdrawal/withdrawal.zod"
+
+import { foreignKeysOf } from "~/src/lib/testing/lib/database-schema"
 
 const STATEMENT = { email: "buyer@example.test", locale: "en-US", name: "Ada Buyer", reference: "SAASY-0042" }
 

@@ -2,9 +2,9 @@ import { Fragment, type JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
+import { changelogPagePath, changelogPagerPages } from "~/src/integrations/fumadocs/fumadocs.changelog-page"
 
-import { changelogPagePath, changelogPagerPages } from "~/src/lib/changelog-page"
+import { CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
 
 import {
   Pagination,

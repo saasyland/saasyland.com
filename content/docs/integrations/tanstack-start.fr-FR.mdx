@@ -25,7 +25,7 @@ Les opérations sont des fonctions `createServerFn` natives exportées par les c
 
 ## Prérendu
 
-Le plugin TanStack Start de `vite.config.ts` active le prérendu avec exploration des liens, et `shouldPrerender` (`src/lib/prerender.ts`) filtre les chemins explorés. `build:preview`, `build:production` et `build:test` prérendent les pages publiques (page d’accueil, pages légales, blog et documentation) dans toutes les langues. Le filtre ignore <RepositoryFact name="requestRenderedRoutes" /> (`REQUEST_RENDERED_ROUTES`), avec ou sans préfixe de langue, ainsi que les liens contenant `?` ou `#` et les chemins qui ont une extension de fichier. Les pages ignorées sont rendues par le Worker à chaque requête.
+Le plugin TanStack Start de `vite.config.ts` active le prérendu avec exploration des liens, et `shouldPrerender` (`src/integrations/cloudflare-workers/workers.prerender.ts`) filtre les chemins explorés. `build:preview`, `build:production` et `build:test` prérendent les pages publiques (page d’accueil, pages légales, blog et documentation) dans toutes les langues. Le filtre ignore <RepositoryFact name="requestRenderedRoutes" /> (`REQUEST_RENDERED_ROUTES`), avec ou sans préfixe de langue, ainsi que les liens contenant `?` ou `#` et les chemins qui ont une extension de fichier. Les pages ignorées sont rendues par le Worker à chaque requête.
 
 ## Guides associés
 

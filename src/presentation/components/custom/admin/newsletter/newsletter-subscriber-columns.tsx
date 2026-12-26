@@ -3,18 +3,20 @@ import { useMemo } from "react"
 import { createColumnHelper } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
-import { DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
+import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { NEWSLETTER_SOURCES, NEWSLETTER_STATUSES } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.types"
 
-import { NEWSLETTER_SUBSCRIBER_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/newsletter/newsletter-column-sizes"
 import { NewsletterSubscriberLocaleCell } from "~/src/presentation/components/custom/admin/newsletter/newsletter-subscriber-locale-cell"
 import { NewsletterSubscriberSourceCell } from "~/src/presentation/components/custom/admin/newsletter/newsletter-subscriber-source-cell"
 import { NewsletterSubscriberStatusCell } from "~/src/presentation/components/custom/admin/newsletter/newsletter-subscriber-status-cell"
 import { DataGridDateCell } from "~/src/presentation/components/custom/data-grid/data-grid-date-cell"
+
+import { NEWSLETTER_SUBSCRIBER_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/newsletter"
 
 type SubscriberRow = NewsletterSubscriber["listRow"]
 

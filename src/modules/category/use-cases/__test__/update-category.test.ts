@@ -1,15 +1,15 @@
 import { asc } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { signInAs, signOut } from "~/src/platform/testing/lib/session"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { category } from "~/src/modules/category/category.schema"
 import { updateCategoryMutation } from "~/src/modules/category/use-cases/update-category"
+
+import { executeMutation } from "~/src/lib/testing/lib/query"
+import { signInAs, signOut } from "~/src/lib/testing/lib/session"
 
 const CATEGORY_ID = "01900000-0000-7000-8000-000000000002"
 const OTHER_ID = "01900000-0000-7000-8000-000000000003"

@@ -14,7 +14,7 @@ import type { Video } from "~/src/modules/video/video.types"
 import { page } from "~/src/routes/__test__/fixtures/course-pages"
 
 import { KeyMomentsSeekable } from "~/src/presentation/components/custom/courses/key-moments-seekable"
-import { VideoPlayer } from "~/src/presentation/components/custom/video-player"
+import { VideoPlayer } from "~/src/presentation/components/custom/courses/video-player"
 
 const lessonPage = vi.hoisted(() => vi.fn<() => Lesson["page"]>())
 

@@ -10,7 +10,7 @@ import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
 import { OrderDisputesList } from "~/src/presentation/components/custom/admin/payments/order-disputes-list"
-import { UnavailableNotice } from "~/src/presentation/components/custom/unavailable-notice"
+import { UnavailableNotice } from "~/src/presentation/components/custom/feedback/unavailable-notice"
 
 const route = getRouteApi("/admin/orders/$orderId")
 

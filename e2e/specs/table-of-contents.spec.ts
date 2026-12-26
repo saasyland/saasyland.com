@@ -158,7 +158,7 @@ test.describe("the table of contents beside an article", () => {
       const index = await longSectionIndex(links)
       const [section, next] = [links.nth(index), links.nth(index + 1)]
 
-      expect(index, `a section of ${name} longer than ${String(LONG_SECTION)} px`).toBeGreaterThanOrEqual(0)
+      expect(index, `a section of ${name} longer than ${LONG_SECTION} px`).toBeGreaterThanOrEqual(0)
       await expect(contents.locator(CURRENT)).toHaveCount(0)
 
       await scrollHeadingTo({ id: await headingOf(section), page, top: ABOVE_READING_LINE })

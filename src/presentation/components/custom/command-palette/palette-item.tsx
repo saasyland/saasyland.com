@@ -2,7 +2,7 @@ import type { ComponentProps, JSX } from "react"
 
 import { CornerDownLeft } from "lucide-react"
 
-import { type PaletteEntry, paletteText } from "~/src/lib/command-palette"
+import { type PaletteEntry, paletteText } from "~/src/lib/navigation/command-palette"
 
 import { CommandItem, CommandShortcut } from "~/src/presentation/components/shadcn/command"
 
@@ -20,7 +20,7 @@ export const PaletteItem = ({ entry, ...props }: PaletteItemProps): JSX.Element 
     </span>
     <span className="flex min-w-0 flex-1 flex-col">
       <span className="truncate text-body-sm font-medium text-foreground">{entry.title}</span>
-      {entry.detail.length > 0 && <span className="truncate text-spec text-muted-foreground">{entry.detail}</span>}
+      {entry.detail !== "" && <span className="truncate text-spec text-muted-foreground">{entry.detail}</span>}
     </span>
     <CommandShortcut aria-hidden className="opacity-0 transition-opacity duration-150 ease-exp group-data-focused/command-item:opacity-100">
       <CornerDownLeft className="size-3.5" strokeWidth={1.75} />

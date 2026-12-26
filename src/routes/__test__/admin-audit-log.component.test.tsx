@@ -2,10 +2,6 @@ import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
@@ -17,7 +13,10 @@ import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audi
 import { Route as UsersLayoutRoute } from "~/src/routes/admin.users"
 import { Route as AuditLogRoute } from "~/src/routes/admin.users.audit-log"
 
-import { downloadFile } from "~/src/lib/download"
+import { downloadFile } from "~/src/lib/files/download"
+import { present } from "~/src/lib/testing/lib/present"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { busyMarkup, markupOf } from "~/src/lib/testing/lib/skeleton"
 
 import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixture-date"
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
@@ -39,7 +38,7 @@ vi.mock(import("@tanstack/react-router"), async (importOriginal) => {
   return { ...(await importOriginal()), Outlet: memo(() => null) }
 })
 
-vi.mock(import("~/src/lib/download"), { spy: true })
+vi.mock(import("~/src/lib/files/download"), { spy: true })
 
 vi.mock(import("~/src/hooks/use-mobile"), () => ({ useIsMobile: () => false }))
 

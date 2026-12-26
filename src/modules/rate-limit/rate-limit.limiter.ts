@@ -8,16 +8,18 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
-import { EXPIRED_COUNTERS_PER_CLEANUP, RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
+import {
+  EXPIRED_COUNTERS_PER_CLEANUP,
+  FIRST_LIMIT,
+  RATE_LIMITS,
+  RECIPIENT_KEY_PREFIX,
+  REFUSALS,
+} from "~/src/modules/rate-limit/rate-limit.constants"
 import { rateLimit } from "~/src/modules/rate-limit/rate-limit.schema"
 
-import { sha256Hex } from "~/src/lib/hex"
-import { logger } from "~/src/lib/logger"
-import { attemptAsync } from "~/src/lib/result"
-
-const FIRST_LIMIT = "first_limit"
-const REFUSALS = "refusals"
-const RECIPIENT_KEY_PREFIX = "recipient:"
+import { sha256Hex } from "~/src/lib/crypto/hex"
+import { logger } from "~/src/lib/errors/logger"
+import { attemptAsync } from "~/src/lib/errors/result"
 
 export interface RateLimitInput {
   readonly key: string

@@ -7,7 +7,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { listInvitationsQuery } from "~/src/modules/invitation/use-cases/list-invitations"
 
-import { pageHead } from "~/src/lib/seo"
+import { pageHead } from "~/src/lib/seo/seo"
 
 import { AdminUsersInvitationsPending } from "~/src/presentation/components/custom/admin/users/admin-users-invitations-pending"
 import { InvitationList } from "~/src/presentation/components/custom/admin/users/invitation-list"

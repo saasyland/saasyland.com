@@ -1,12 +1,12 @@
 import { getRequest } from "@tanstack/react-start/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeQuery } from "~/src/platform/testing/lib/query"
-import { signInAs, signOut } from "~/src/platform/testing/lib/session"
-
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { LESSON_IDS, USERS, recordProgress, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
 import { completedLessonsQuery } from "~/src/modules/lesson-progress/use-cases/get-completed-lessons"
+
+import { executeQuery } from "~/src/lib/testing/lib/query"
+import { signInAs, signOut } from "~/src/lib/testing/lib/session"
 
 const PUBLISHED_LESSONS = [LESSON_IDS.PREVIEW, LESSON_IDS.ACCOUNT, LESSON_IDS.PAID, LESSON_IDS.PAID_WITHOUT_VIDEO].length
 

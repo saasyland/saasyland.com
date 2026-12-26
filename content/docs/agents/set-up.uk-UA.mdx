@@ -41,7 +41,7 @@ metaTitle: "Налаштування ШІ-агента: інструкції, н
 
 Сесія, що працює над одним issue, працює у вашому власному checkout, на гілці цього issue, тож ваш редактор показує кожну зміну, щойно вона з’являється. [Агенти, що працюють поруч](/docs/agents/parallel-agents), отримують кожен власний worktree Git, як описує [Git і pull request](/docs/conventions/git-workflow#branches-and-worktrees). `git worktree add` запускає хук `post-checkout`, який встановлює диспетчер хуків Git і залежності нового worktree, а `vp hooks status` показує, чи хуки там активні.
 
-Коли починається сесія Claude Code, `src/platform/agent-hooks/output-free-test-port.ts` виводить перший порт від <RepositoryFact name="testServerFirstPort" /> до <RepositoryFact name="testServerLastPort" />, на якому ніщо не слухає, разом із `PLAYWRIGHT_BASE_URL` для запуску браузерних тестів, або повідомляє, що всі порти зайняті. [Кілька агентів одночасно](/docs/agents/parallel-agents) пояснює, чому кожному агенту потрібен власний порт.
+Коли починається сесія Claude Code, `src/lib/agent-hooks/output-free-test-port.ts` виводить перший порт від <RepositoryFact name="testServerFirstPort" /> до <RepositoryFact name="testServerLastPort" />, на якому ніщо не слухає, разом із `PLAYWRIGHT_BASE_URL` для запуску браузерних тестів, або повідомляє, що всі порти зайняті. [Кілька агентів одночасно](/docs/agents/parallel-agents) пояснює, чому кожному агенту потрібен власний порт.
 
 ## Пов’язані сторінки
 

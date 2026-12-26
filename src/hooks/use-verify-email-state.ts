@@ -21,14 +21,13 @@ export const useVerifyEmailState = (): VerifyEmailState => {
   const { email, error = "", unverified = false, verified = false } = routeApi.useSearch()
 
   const { confirmed, unconfirmedEmail = "" } = useEmailVerification({ awaitsSignIn: true })
-  const { data: linkedEmail = "" } = emailSchema.safeParse(email?.trim())
 
-  const awaitsConfirmation = unconfirmedEmail.length > 0
+  const awaitsConfirmation = unconfirmedEmail !== ""
   const signedIn = confirmed || awaitsConfirmation
-  const status = verifyEmailStatus({ failed: error.length > 0, signedIn, verified })
+  const status = verifyEmailStatus({ failed: error !== "", signedIn, verified })
 
   return {
-    address: awaitsConfirmation ? unconfirmedEmail : linkedEmail,
+    address: awaitsConfirmation ? unconfirmedEmail : (emailSchema.safeParse(email?.trim()).data ?? ""),
     resentOnSignIn: status === VERIFY_EMAIL_STATUS.PENDING && unverified,
     signedIn,
     status,

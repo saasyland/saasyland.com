@@ -2,9 +2,8 @@ import { useEffect, useEffectEvent } from "react"
 
 import { hashKey, useQueryClient } from "@tanstack/react-query"
 
+import { awaitsConfirmation } from "~/src/modules/session/session.email-confirmation"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
-
-import { awaitsConfirmation } from "~/src/lib/email-confirmation"
 
 const SESSION_HASH = hashKey(getCurrentSessionQuery.queryKey)
 
@@ -19,25 +18,26 @@ export const useEmailConfirmed = ({ awaitsSignIn = false, isUnconfirmed = false,
   const confirm = useEffectEvent(onConfirmed)
 
   useEffect(() => {
-    const readSession = () => queryClient.getQueryData(getCurrentSessionQuery.queryKey)
-    let awaited = isUnconfirmed || awaitsConfirmation({ awaitsSignIn, session: readSession() })
+    const state = queryClient.getQueryState(getCurrentSessionQuery.queryKey)
+    let awaited = isUnconfirmed || Boolean(state && awaitsConfirmation({ awaitsSignIn, state }))
 
-    const followSession = (): void => {
-      const session = readSession()
-      if (awaited && session?.user.emailVerified === true) {
+    const followSession = (session: NonNullable<typeof state>): void => {
+      if (awaited && session.data?.user.emailVerified === true) {
         confirm()
       }
 
-      awaited = awaitsConfirmation({ awaitsSignIn, session })
+      awaited = awaitsConfirmation({ awaitsSignIn, state: session })
     }
 
-    if (readSession()) {
-      followSession()
+    if (state?.data) {
+      followSession(state)
     }
 
     return queryClient.getQueryCache().subscribe((event) => {
-      if (event.type === "updated" && event.action.type === "success" && event.query.queryHash === SESSION_HASH) {
-        followSession()
+      const session = queryClient.getQueryState(getCurrentSessionQuery.queryKey)
+
+      if (session && event.type === "updated" && event.action.type === "success" && event.query.queryHash === SESSION_HASH) {
+        followSession(session)
       }
     })
   }, [awaitsSignIn, isUnconfirmed, queryClient])

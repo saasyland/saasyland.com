@@ -1,17 +1,16 @@
 import type { ComponentProps, JSX } from "react"
 
 import type { BlogPostCard } from "~/src/integrations/fumadocs/fumadocs.blog"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import { BLOG_COVER } from "~/src/data/blog"
-
-import { cn } from "~/src/lib/cn"
 
 interface PostCoverProps extends Pick<BlogPostCard, "image" | "imageSrcSet">, Pick<ComponentProps<"img">, "alt" | "className" | "sizes"> {
   readonly isPriority?: boolean
 }
 
 export const PostCover = ({ alt, className, image = "", imageSrcSet, isPriority = false, sizes }: PostCoverProps): JSX.Element => {
-  if (image.length === 0) {
+  if (image === "") {
     return (
       <div
         aria-hidden

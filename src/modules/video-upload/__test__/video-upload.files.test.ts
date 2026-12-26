@@ -11,7 +11,7 @@ import {
   videoUploadObjectKey,
 } from "~/src/modules/video-upload/video-upload.files"
 
-import { formatOfFile } from "~/src/lib/file-format"
+import { formatOfFile } from "~/src/lib/files/file-format"
 
 const SIZE_BYTES = 2 * VIDEO_UPLOAD_PART_BYTES + 5
 

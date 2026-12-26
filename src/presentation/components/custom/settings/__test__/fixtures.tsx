@@ -80,8 +80,8 @@ const settingsRouter = (path: string) => {
     createRoute({
       getParentRoute: () => rootRoute,
       path: page,
-      search: { middlewares: [stripSearchParams({ tab: SETTINGS_TAB.PROFILE })] },
       validateSearch: settingsSearchSchema,
+      search: { middlewares: [stripSearchParams({ tab: SETTINGS_TAB.PROFILE })] },
     }),
   )
 

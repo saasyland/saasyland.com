@@ -3,7 +3,7 @@ import type { ComponentProps } from "react"
 import { type VariantProps, cva } from "class-variance-authority"
 import { Group, type GroupProps } from "react-aria-components"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Input } from "~/src/presentation/components/shadcn/input"

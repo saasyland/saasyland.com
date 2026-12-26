@@ -84,7 +84,7 @@ test("an administrator builds a course whose free lesson visitors can watch", as
   await expect(page.getByText(`${TEST_VIDEO.title} · 0:02`)).toBeVisible()
 
   const visitor = await browser.newPage()
-  const playlist = visitor.waitForResponse((response) => response.url().endsWith(`/${TEST_VIDEO.id}/master.m3u8`))
+  const playlist = visitor.waitForResponse(`**/${TEST_VIDEO.id}/master.m3u8`)
   await visitor.goto(`/courses/${courseSlug}/first-look`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(visitor.getByRole("heading", { level: 1, name: "A first look" })).toBeVisible()
   const playlistResponse = await playlist
@@ -239,7 +239,7 @@ test("an administrator writes a lesson, swaps its video and adds materials that 
     .click()
   await expect(page.getByText("Plays for everyone who may open the lesson")).toBeVisible()
 
-  const playlist = visitor.waitForResponse((answer) => answer.url().endsWith(`/${TEST_VIDEO.id}/master.m3u8`))
+  const playlist = visitor.waitForResponse(`**/${TEST_VIDEO.id}/master.m3u8`)
   await visitor.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   const playlistResponse = await playlist
   expect(playlistResponse.status()).toBe(HTTP_STATUS.OK)

@@ -5,6 +5,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { localize } from "~/src/modules/_core/utils/localized-text"
@@ -13,8 +14,6 @@ import type { Course } from "~/src/modules/course/course.types"
 import { courseEditorMutation } from "~/src/modules/course/course.utils"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
-
-import { cn } from "~/src/lib/cn"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/components/shadcn/dropdown-menu"
@@ -70,7 +69,7 @@ export const CurriculumChapter = ({ chapter, isFirst }: CurriculumChapterProps):
       <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-3 gap-y-2">
         <div className="min-w-0 flex-1 basis-48 pt-1">
           <h3 className="text-sm font-semibold text-pretty text-foreground">{title}</h3>
-          {summary.length > 0 && <p className="mt-0.5 text-spec text-pretty text-muted-foreground">{summary}</p>}
+          {summary !== "" && <p className="mt-0.5 text-spec text-pretty text-muted-foreground">{summary}</p>}
           {chapter.lessons.length === 0 && <p className="mt-0.5 text-spec text-pretty text-muted-foreground">{t("noLessons")}</p>}
         </div>
         <div className="ml-auto flex items-center gap-1">

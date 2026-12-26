@@ -5,20 +5,20 @@ import { useTranslations } from "use-intl/react"
 
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 
-import { BUSINESS_PROFILE_QUERY_KEYS } from "~/src/modules/business-profile/business-profile.constants"
 import {
   BUSINESS_LOGO_MAX_SIDE,
   BUSINESS_LOGO_QUALITY,
   BUSINESS_LOGO_STORED_TYPES,
-  logoFormData,
-} from "~/src/modules/business-profile/business-profile.logo"
+  BUSINESS_PROFILE_QUERY_KEYS,
+} from "~/src/modules/business-profile/business-profile.constants"
+import { logoFormData } from "~/src/modules/business-profile/business-profile.logo"
 import { businessProfileZodSchemas } from "~/src/modules/business-profile/business-profile.zod"
 import { uploadBusinessLogoMutation } from "~/src/modules/business-profile/use-cases/upload-business-logo"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { encodeContainedImage } from "~/src/lib/image-encoding"
-import { attemptAsync } from "~/src/lib/result"
+import { attemptAsync } from "~/src/lib/errors/result"
+import { encodeContainedImage } from "~/src/lib/files/image-encoding"
 
 interface LogoValues {
   readonly file?: File

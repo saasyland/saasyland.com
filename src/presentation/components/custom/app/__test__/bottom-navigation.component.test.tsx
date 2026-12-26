@@ -2,12 +2,12 @@ import { screen, within } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { APP_NAVIGATION } from "~/src/data/navigation"
+
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import { APP_PHONE_NAVIGATION, AppPending } from "~/src/presentation/components/custom/app/app-pending"
 import { AppBottomNavigation } from "~/src/presentation/components/custom/app/bottom-navigation"

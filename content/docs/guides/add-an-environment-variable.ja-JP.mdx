@@ -22,7 +22,7 @@ Worker がコードの外から読む値は、すべて `cloudflare.config.ts` �
   RESEND_API_KEY: bindings.secret(),
 ```
 
-続けて、Git で管理している 2 つのファイルに 1 行ずつ加えます。`.env.example` には空の値、テストとテスト用ビルドが読む `.env.test` にはダミーの値を書きます。この 2 つのファイルの名前と宣言したシークレットが食い違う場合や、宣言していない名前を Worker が読む場合は、`src/platform/__test__/cloudflare-config.test.ts` が失敗します。
+続けて、Git で管理している 2 つのファイルに 1 行ずつ加えます。`.env.example` には空の値、テストとテスト用ビルドが読む `.env.test` にはダミーの値を書きます。この 2 つのファイルの名前と宣言したシークレットが食い違う場合や、宣言していない名前を Worker が読む場合は、`src/integrations/cloudflare-workers/__test__/workers.config.test.ts` が失敗します。
 
 `bun run typegen` は、新しい名前を `env` の型に書き込みます。
 

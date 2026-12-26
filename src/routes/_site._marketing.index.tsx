@@ -12,12 +12,12 @@ import { SITE_STRUCTURED_DATA } from "~/src/modules/_core/constants/seo"
 
 import { LANDING_NAMESPACE, LANDING_NAMESPACES } from "~/src/data/landing"
 
-import { preloadLandingSections } from "~/src/lib/landing-sections"
-import { pageHead } from "~/src/lib/seo"
+import { preloadLandingSections } from "~/src/lib/landing/landing-sections"
+import { pageHead } from "~/src/lib/seo/seo"
 
-import { HomePending } from "~/src/presentation/components/custom/home-pending"
-import { LandingSections } from "~/src/presentation/components/custom/landing-page/sections/landing-sections"
-import { StructuredData } from "~/src/presentation/components/custom/structured-data"
+import { StructuredData } from "~/src/presentation/components/custom/document/structured-data"
+import { HomePending } from "~/src/presentation/components/custom/landing-page/home-pending"
+import { LandingSections } from "~/src/presentation/components/custom/landing-page/landing-sections"
 
 import { ROUTES } from "~/src/routes"
 

@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import type { BlogPostRow } from "~/src/lib/blog-posts"
+import type { BlogPostRow } from "~/src/lib/blog/blog-posts"
 
 export const BlogPostLanguages = ({ locales }: Pick<BlogPostRow, "locales">): JSX.Element => {
   const t = useTranslations("locales")

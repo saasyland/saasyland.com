@@ -4,13 +4,9 @@ import { env } from "cloudflare:workers"
 
 import * as zod from "zod"
 
-import { GITHUB_API_HEADERS, GITHUB_REPOSITORY_API_URL } from "~/src/integrations/github/github.constants"
+import { GITHUB_API_HEADERS, GITHUB_REPOSITORY_API_URL, GITHUB_STARS_CACHE_KEY } from "~/src/integrations/github/github.constants"
 
 import { STAR_COUNT_FETCH_TIMEOUT_MS } from "~/src/data/repository-stars"
-
-import { APP_GITHUB_OWNER, APP_GITHUB_REPO } from "~/src/presentation/branding"
-
-const CACHE_KEY = `github:${APP_GITHUB_OWNER}/${APP_GITHUB_REPO}:stars`
 
 const starCountSchema = zod.int().nonnegative()
 const cachedStarCountSchema = zod.object({ count: starCountSchema })
@@ -31,11 +27,11 @@ const fetchStarCount = async (): Promise<number> => {
   throw new Error(`GitHub repository request failed (${response.status})`)
 }
 
-const storeStarCount = (count: number): Promise<void> => env.CACHE.put(CACHE_KEY, JSON.stringify({ count }))
+const storeStarCount = (count: number): Promise<void> => env.CACHE.put(GITHUB_STARS_CACHE_KEY, JSON.stringify({ count }))
 
 export const refreshStarCount = async (): Promise<void> => {
   await storeStarCount(await fetchStarCount())
 }
 
 export const readStarCount = async (): Promise<number | undefined> =>
-  cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data?.count
+  cachedStarCountSchema.safeParse(await env.CACHE.get(GITHUB_STARS_CACHE_KEY, "json")).data?.count

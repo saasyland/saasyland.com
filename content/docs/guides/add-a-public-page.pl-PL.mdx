@@ -16,7 +16,7 @@ Dodaj ścieżkę do `ROUTES` w `src/routes.ts`, w jej miejscu w porządku alfabe
 
 Build prerenderuje każdą ścieżkę oprócz tych pod `REQUEST_RENDERED_ROUTES` w tym samym pliku. Dodaj tam ścieżkę tylko wtedy, gdy strona pokazuje dane, które zmieniają się między dwoma wdrożeniami, tak jak strony kursów.
 
-Jeśli strona należy do funkcji, którą projekt może pominąć, dodaj jej pliki do `files` tej funkcji w `src/platform/features/features.ts`, a ścieżkę, np. `ROUTES.TERMS`, do jej `names` ([Dodawanie funkcji](/docs/guides/add-a-feature)).
+Jeśli strona należy do funkcji, którą projekt może pominąć, dodaj jej pliki do `files` tej funkcji w `src/lib/features/features.ts`, a ścieżkę, np. `ROUTES.TERMS`, do jej `names` ([Dodawanie funkcji](/docs/guides/add-a-feature)).
 
 ## 2. Napisz komunikaty
 
@@ -77,7 +77,7 @@ Dopisz ścieżkę do oczekiwanego menu w `src/data/__test__/navigation.website.t
 
 Mapa witryny datuje stronę według ostatniego commita, który zmienił pliki, z jakich strona powstaje. Wymień je w `PAGE_SOURCES`:
 
-```ts title="src/lib/page-dates.ts"
+```ts title="src/lib/build/page-dates.ts"
   { pathname: ROUTES.TERMS, sources: [`messages/${LOCALE}/pages.legal.terms.json`] },
 ```
 

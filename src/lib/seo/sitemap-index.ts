@@ -1,0 +1,45 @@
+import "@tanstack/react-start/server-only"
+
+import { env } from "cloudflare:workers"
+
+import { CACHE_CONTROL, CACHE_CONTROL_HEADER, HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { SITEMAP_CONTENT_TYPE } from "~/src/modules/_core/constants/seo"
+import { coursePagesModified } from "~/src/modules/course/course.delivery"
+
+import { emptyResponse } from "~/src/lib/http/http"
+import { buildSitemapIndex, newestModified } from "~/src/lib/seo/sitemap"
+
+import { APP_URL } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
+
+interface IndexedSitemap {
+  readonly modified: (request: Request) => Promise<string>
+  readonly path: string
+}
+
+const LASTMOD = /(?<=<lastmod>)[^<]+/gu
+
+const pagesModified = async (request: Request): Promise<string> => {
+  const sitemap = await env.ASSETS.fetch(new URL(ROUTES.SITEMAPS.PAGES, request.url))
+  const xml = sitemap.ok ? await sitemap.text() : ""
+
+  return newestModified((xml.match(LASTMOD) ?? []).map((modified) => ({ modified })))
+}
+
+const SITEMAPS: readonly IndexedSitemap[] = [
+  { modified: pagesModified, path: ROUTES.SITEMAPS.PAGES },
+  { modified: coursePagesModified, path: ROUTES.SITEMAPS.COURSES },
+]
+
+export const serveSitemapIndex = async ({ request }: { readonly request: Request }): Promise<Response> => {
+  const headers = { [CACHE_CONTROL_HEADER]: CACHE_CONTROL.HOURLY, "Content-Type": SITEMAP_CONTENT_TYPE }
+  if (request.method === HTTP_METHOD.HEAD) {
+    return emptyResponse({ headers, status: HTTP_STATUS.OK })
+  }
+
+  const sitemaps = await Promise.all(
+    SITEMAPS.map(async ({ modified, path }) => ({ location: `${APP_URL}${path}`, modified: await modified(request) })),
+  )
+
+  return new Response(buildSitemapIndex(sitemaps), { headers })
+}

@@ -1,10 +1,11 @@
+import { RELATED_POSTS_COUNT } from "~/src/integrations/fumadocs/fumadocs.constants"
 import type { BlogIndex, BlogPost } from "~/src/integrations/fumadocs/fumadocs.indexes"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { BLOG_HIGHLIGHTS, FEATURED_BLOG_POSTS } from "~/src/data/blog"
 
-import { formatPostText } from "~/src/lib/post-text"
+import { formatPostText } from "~/src/lib/blog/post-text"
 
 import { ROUTES } from "~/src/routes"
 
@@ -34,8 +35,6 @@ export const toBlogPostLink = ({ locale, post }: { readonly locale: SupportedLoc
   url: localizePathname({ locale, pathname: post.url }),
 })
 
-const RELATED_POSTS = 3
-
 export const relatedBlogPosts = ({
   locale,
   post,
@@ -51,15 +50,18 @@ export const relatedBlogPosts = ({
   return posts
     .filter((other) => other.url !== post.url)
     .toSorted((first, second) => sharedTags(second) - sharedTags(first))
-    .slice(0, RELATED_POSTS)
+    .slice(0, RELATED_POSTS_COUNT)
     .map((other) => toBlogPostSummary({ locale, post: other }))
 }
 
-export const featuredBlogPosts = (posts: BlogIndex): BlogIndex =>
-  FEATURED_BLOG_POSTS.flatMap((slug) => posts.filter(({ url }) => url === `${ROUTES.BLOG.INDEX}/${slug}`))
+export const featuredBlogPosts = (posts: BlogIndex): BlogIndex => {
+  const byUrl = new Map(posts.map((post) => [post.url, post]))
+
+  return FEATURED_BLOG_POSTS.flatMap((slug) => byUrl.get(`${ROUTES.BLOG.INDEX}/${slug}`) ?? [])
+}
 
 export const blogNotes = (posts: BlogIndex) => {
-  const lead = featuredBlogPosts(posts).at(0) ?? posts.at(0)
+  const [lead] = [...featuredBlogPosts(posts), ...posts]
 
   return { latest: posts.filter((post) => post !== lead).slice(0, BLOG_HIGHLIGHTS.LATEST), lead }
 }

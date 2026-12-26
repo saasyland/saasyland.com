@@ -14,7 +14,7 @@ import { openInvitation } from "~/src/modules/invitation/invitation.utils"
 import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 
-import { sha256Hex } from "~/src/lib/hex"
+import { sha256Hex } from "~/src/lib/crypto/hex"
 
 export const acceptInvitation = createServerFn({ method: "POST" })
   .middleware([withRateLimit({ ...RATE_LIMITS.TOKEN, kind: "accept-invitation" })])

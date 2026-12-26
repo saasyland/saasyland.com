@@ -2,14 +2,14 @@ import { sql } from "drizzle-orm"
 import { getTableConfig } from "drizzle-orm/sqlite-core"
 import { describe, expect, it } from "vite-plus/test"
 
-import { foreignKeysOf } from "~/src/platform/testing/lib/database-schema"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 
 import { INVITATION_STATUS, INVITATION_TOKEN_LENGTH } from "~/src/modules/invitation/invitation.constants"
 import { invitation } from "~/src/modules/invitation/invitation.schema"
 import { invitationStatus } from "~/src/modules/invitation/invitation.utils"
 import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
+
+import { foreignKeysOf } from "~/src/lib/testing/lib/database-schema"
 
 const NOW = new Date("2026-11-22T12:00:00Z")
 const LATER = new Date("2026-11-29T12:00:00Z")

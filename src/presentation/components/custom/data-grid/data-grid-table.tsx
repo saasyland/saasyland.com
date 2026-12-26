@@ -1,17 +1,16 @@
 import { type JSX, type PropsWithChildren, useCallback, useId, useState } from "react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { isDataColumn } from "~/src/integrations/tanstack-table/table.columns"
+import { narrowGridRule, pinningMinWidth } from "~/src/integrations/tanstack-table/table.pinning"
 
 import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
-
-import { cn } from "~/src/lib/cn"
-import { narrowGridRule, pinningMinWidth } from "~/src/lib/data-grid-pinning"
 
 import { Table, TableBody, TableHeader, TableRow } from "~/src/presentation/components/shadcn/table"
 
 import { DataGridHead } from "~/src/presentation/components/custom/data-grid/data-grid-head"
 import { DataGridTableBodyRows } from "~/src/presentation/components/custom/data-grid/data-grid-table-body-rows"
-import { TableContainer } from "~/src/presentation/components/custom/table-container"
+import { TableContainer } from "~/src/presentation/components/custom/data-grid/table-container"
 
 const HEADER_ROW_INDEX = 1
 
@@ -55,7 +54,7 @@ export const DataGridTable = ({ children, onWidth }: PropsWithChildren<{ readonl
         aria-label={label}
         aria-rowcount={table.getRowCount() + HEADER_ROW_INDEX}
         className="table-fixed border-separate border-spacing-0"
-        style={{ width: `max(100%, ${String(table.getTotalSize())}px)` }}
+        style={{ width: `max(100%, ${table.getTotalSize()}px)` }}
       >
         <colgroup>
           {columns.map((column) => (

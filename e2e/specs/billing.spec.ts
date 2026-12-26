@@ -1,12 +1,12 @@
 import type { APIRequestContext, BrowserContext, Page } from "@playwright/test"
 import * as zod from "zod"
 
-import { POLAR_CUSTOMER_PORTAL_PATH } from "~/src/platform/testing/lib/polar"
-
 import { POLAR_DASHBOARD_HOSTS } from "~/src/integrations/polar/polar.boot"
 import { POLAR_CUSTOMER_SESSION_TOKEN_PARAM } from "~/src/integrations/polar/polar.constants"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+
+import { POLAR_CUSTOMER_PORTAL_PATH } from "~/src/lib/testing/lib/polar"
 
 import { TEST_PASSWORD } from "~/e2e/data/accounts"
 import { TEST_BILLING_PRODUCTS, TEST_BILLING_SHOWN, TEST_INVOICE, type TEST_INVOICES } from "~/e2e/data/billing"

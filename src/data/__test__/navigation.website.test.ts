@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { loadLocaleMessages } from "~/src/platform/translations/i18n-messages"
-
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
@@ -24,7 +22,8 @@ import {
 import { ADMIN_NAVIGATION_GROUP, FOOTER_COLUMN, MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { NEWSLETTER_TABS } from "~/src/data/newsletter"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { loadLocaleMessages } from "~/src/lib/translations/i18n-messages"
 
 import sidebarMessages from "~/messages/en-US/pages.admin.sidebar.json"
 import { ROUTES } from "~/src/routes"
@@ -34,9 +33,7 @@ const NAVIGATION_MESSAGES = loadLocaleMessages({ locale: I18N.DEFAULT_LOCALE })[
 
 const leafKeys = ({ prefix, value }: { readonly prefix: string; readonly value: unknown }): string[] => {
   if (typeof value === "object" && value) {
-    return Object.entries(value).flatMap(([key, nested]) =>
-      leafKeys({ prefix: prefix.length > 0 ? `${prefix}.${key}` : key, value: nested }),
-    )
+    return Object.entries(value).flatMap(([key, nested]) => leafKeys({ prefix: prefix === "" ? key : `${prefix}.${key}`, value: nested }))
   }
 
   return [prefix]

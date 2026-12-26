@@ -7,6 +7,8 @@ import { Route as SiteRouteImport } from './routes/_site'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as SitemapCoursesDotxmlRouteImport } from './routes/sitemap-courses[.]xml'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SiteMarketingRouteImport } from './routes/_site._marketing'
 import { Route as SiteDocsRouteImport } from './routes/_site.docs'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
@@ -29,6 +31,8 @@ import { Route as AuthSignUpRouteImport } from './routes/auth.sign-up'
 import { Route as AuthTwoFactorRouteImport } from './routes/auth.two-factor'
 import { Route as AuthTwoFactorSetupRouteImport } from './routes/auth.two-factor-setup'
 import { Route as AuthVerifyEmailRouteImport } from './routes/auth.verify-email'
+import { Route as BundlesSplatRouteImport } from './routes/bundles.$'
+import { Route as MediaSplatRouteImport } from './routes/media.$'
 import { Route as SiteMarketingIndexRouteImport } from './routes/_site._marketing.index'
 import { Route as SiteMarketingSplatRouteImport } from './routes/_site._marketing.$'
 import { Route as SiteMarketingAffiliatesRouteImport } from './routes/_site._marketing.affiliates'
@@ -64,6 +68,9 @@ import { Route as AdminUsersCustomersRouteImport } from './routes/admin.users.cu
 import { Route as AdminUsersInvitationsRouteImport } from './routes/admin.users.invitations'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth.$'
 import { Route as AppSettingsDeleteAccountRouteImport } from './routes/app.settings_.delete-account'
+import { Route as MediaCoversSplatRouteImport } from './routes/media.covers.$'
+import { Route as MediaDownloadsSplatRouteImport } from './routes/media.downloads.$'
+import { Route as MediaLogosSplatRouteImport } from './routes/media.logos.$'
 import { Route as SiteMarketingAuthorsAuthorRouteImport } from './routes/_site._marketing.authors.$author'
 import { Route as SiteMarketingBlogIndexRouteImport } from './routes/_site._marketing.blog.index'
 import { Route as SiteMarketingBlogSplatRouteImport } from './routes/_site._marketing.blog.$'
@@ -101,6 +108,16 @@ const AppRoute = AppRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapCoursesDotxmlRoute = SitemapCoursesDotxmlRouteImport.update({
+  id: '/sitemap-courses.xml',
+  path: '/sitemap-courses.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SiteMarketingRoute = SiteMarketingRouteImport.update({
@@ -211,6 +228,16 @@ const AuthVerifyEmailRoute = AuthVerifyEmailRouteImport.update({
   id: '/verify-email',
   path: '/verify-email',
   getParentRoute: () => AuthRoute,
+} as any)
+const BundlesSplatRoute = BundlesSplatRouteImport.update({
+  id: '/bundles/$',
+  path: '/bundles/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MediaSplatRoute = MediaSplatRouteImport.update({
+  id: '/media/$',
+  path: '/media/$',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const SiteMarketingIndexRoute = SiteMarketingIndexRouteImport.update({
   id: '/',
@@ -389,6 +416,21 @@ const AppSettingsDeleteAccountRoute =
     path: '/settings/delete-account',
     getParentRoute: () => AppRoute,
   } as any)
+const MediaCoversSplatRoute = MediaCoversSplatRouteImport.update({
+  id: '/media/covers/$',
+  path: '/media/covers/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MediaDownloadsSplatRoute = MediaDownloadsSplatRouteImport.update({
+  id: '/media/downloads/$',
+  path: '/media/downloads/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MediaLogosSplatRoute = MediaLogosSplatRouteImport.update({
+  id: '/media/logos/$',
+  path: '/media/logos/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SiteMarketingAuthorsAuthorRoute =
   SiteMarketingAuthorsAuthorRouteImport.update({
     id: '/authors/$author',
@@ -504,6 +546,8 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/app': typeof AppRouteWithChildren
   '/auth': typeof AuthRouteWithChildren
+  '/sitemap-courses.xml': typeof SitemapCoursesDotxmlRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/docs': typeof SiteDocsRouteWithChildren
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/courses': typeof AdminCoursesRouteWithChildren
@@ -522,6 +566,8 @@ export interface FileRoutesByFullPath {
   '/auth/two-factor': typeof AuthTwoFactorRoute
   '/auth/two-factor-setup': typeof AuthTwoFactorSetupRoute
   '/auth/verify-email': typeof AuthVerifyEmailRoute
+  '/bundles/$': typeof BundlesSplatRoute
+  '/media/$': typeof MediaSplatRoute
   '/admin/': typeof AdminIndexRoute
   '/api/': typeof ApiIndexRoute
   '/app/': typeof AppIndexRoute
@@ -551,6 +597,9 @@ export interface FileRoutesByFullPath {
   '/admin/users/invitations': typeof AdminUsersInvitationsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/app/settings/delete-account': typeof AppSettingsDeleteAccountRoute
+  '/media/covers/$': typeof MediaCoversSplatRoute
+  '/media/downloads/$': typeof MediaDownloadsSplatRoute
+  '/media/logos/$': typeof MediaLogosSplatRoute
   '/docs/': typeof SiteDocsIndexRoute
   '/admin/blog/': typeof AdminBlogIndexRoute
   '/admin/courses/': typeof AdminCoursesIndexRoute
@@ -582,6 +631,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof SiteMarketingIndexRoute
   '/auth': typeof AuthRouteWithChildren
+  '/sitemap-courses.xml': typeof SitemapCoursesDotxmlRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/app/billing': typeof AppBillingRoute
@@ -596,6 +647,8 @@ export interface FileRoutesByTo {
   '/auth/two-factor': typeof AuthTwoFactorRoute
   '/auth/two-factor-setup': typeof AuthTwoFactorSetupRoute
   '/auth/verify-email': typeof AuthVerifyEmailRoute
+  '/bundles/$': typeof BundlesSplatRoute
+  '/media/$': typeof MediaSplatRoute
   '/admin': typeof AdminIndexRoute
   '/api': typeof ApiIndexRoute
   '/app': typeof AppIndexRoute
@@ -623,6 +676,9 @@ export interface FileRoutesByTo {
   '/admin/users/invitations': typeof AdminUsersInvitationsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/app/settings/delete-account': typeof AppSettingsDeleteAccountRoute
+  '/media/covers/$': typeof MediaCoversSplatRoute
+  '/media/downloads/$': typeof MediaDownloadsSplatRoute
+  '/media/logos/$': typeof MediaLogosSplatRoute
   '/docs': typeof SiteDocsIndexRoute
   '/admin/blog': typeof AdminBlogIndexRoute
   '/admin/courses': typeof AdminCoursesIndexRoute
@@ -657,6 +713,8 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/app': typeof AppRouteWithChildren
   '/auth': typeof AuthRouteWithChildren
+  '/sitemap-courses.xml': typeof SitemapCoursesDotxmlRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_site/_marketing': typeof SiteMarketingRouteWithChildren
   '/_site/docs': typeof SiteDocsRouteWithChildren
   '/admin/analytics': typeof AdminAnalyticsRoute
@@ -676,6 +734,8 @@ export interface FileRoutesById {
   '/auth/two-factor': typeof AuthTwoFactorRoute
   '/auth/two-factor-setup': typeof AuthTwoFactorSetupRoute
   '/auth/verify-email': typeof AuthVerifyEmailRoute
+  '/bundles/$': typeof BundlesSplatRoute
+  '/media/$': typeof MediaSplatRoute
   '/admin/': typeof AdminIndexRoute
   '/api/': typeof ApiIndexRoute
   '/app/': typeof AppIndexRoute
@@ -705,6 +765,9 @@ export interface FileRoutesById {
   '/admin/users/invitations': typeof AdminUsersInvitationsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/app/settings_/delete-account': typeof AppSettingsDeleteAccountRoute
+  '/media/covers/$': typeof MediaCoversSplatRoute
+  '/media/downloads/$': typeof MediaDownloadsSplatRoute
+  '/media/logos/$': typeof MediaLogosSplatRoute
   '/_site/_marketing/': typeof SiteMarketingIndexRoute
   '/_site/docs/': typeof SiteDocsIndexRoute
   '/admin/blog/': typeof AdminBlogIndexRoute
@@ -741,6 +804,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/app'
     | '/auth'
+    | '/sitemap-courses.xml'
+    | '/sitemap.xml'
     | '/docs'
     | '/admin/analytics'
     | '/admin/courses'
@@ -759,6 +824,8 @@ export interface FileRouteTypes {
     | '/auth/two-factor'
     | '/auth/two-factor-setup'
     | '/auth/verify-email'
+    | '/bundles/$'
+    | '/media/$'
     | '/admin/'
     | '/api/'
     | '/app/'
@@ -788,6 +855,9 @@ export interface FileRouteTypes {
     | '/admin/users/invitations'
     | '/api/auth/$'
     | '/app/settings/delete-account'
+    | '/media/covers/$'
+    | '/media/downloads/$'
+    | '/media/logos/$'
     | '/docs/'
     | '/admin/blog/'
     | '/admin/courses/'
@@ -819,6 +889,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/sitemap-courses.xml'
+    | '/sitemap.xml'
     | '/admin/analytics'
     | '/admin/settings'
     | '/app/billing'
@@ -833,6 +905,8 @@ export interface FileRouteTypes {
     | '/auth/two-factor'
     | '/auth/two-factor-setup'
     | '/auth/verify-email'
+    | '/bundles/$'
+    | '/media/$'
     | '/admin'
     | '/api'
     | '/app'
@@ -860,6 +934,9 @@ export interface FileRouteTypes {
     | '/admin/users/invitations'
     | '/api/auth/$'
     | '/app/settings/delete-account'
+    | '/media/covers/$'
+    | '/media/downloads/$'
+    | '/media/logos/$'
     | '/docs'
     | '/admin/blog'
     | '/admin/courses'
@@ -893,6 +970,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/app'
     | '/auth'
+    | '/sitemap-courses.xml'
+    | '/sitemap.xml'
     | '/_site/_marketing'
     | '/_site/docs'
     | '/admin/analytics'
@@ -912,6 +991,8 @@ export interface FileRouteTypes {
     | '/auth/two-factor'
     | '/auth/two-factor-setup'
     | '/auth/verify-email'
+    | '/bundles/$'
+    | '/media/$'
     | '/admin/'
     | '/api/'
     | '/app/'
@@ -941,6 +1022,9 @@ export interface FileRouteTypes {
     | '/admin/users/invitations'
     | '/api/auth/$'
     | '/app/settings_/delete-account'
+    | '/media/covers/$'
+    | '/media/downloads/$'
+    | '/media/logos/$'
     | '/_site/_marketing/'
     | '/_site/docs/'
     | '/admin/blog/'
@@ -976,8 +1060,15 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   AppRoute: typeof AppRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
+  SitemapCoursesDotxmlRoute: typeof SitemapCoursesDotxmlRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  BundlesSplatRoute: typeof BundlesSplatRoute
+  MediaSplatRoute: typeof MediaSplatRoute
   ApiIndexRoute: typeof ApiIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  MediaCoversSplatRoute: typeof MediaCoversSplatRoute
+  MediaDownloadsSplatRoute: typeof MediaDownloadsSplatRoute
+  MediaLogosSplatRoute: typeof MediaLogosSplatRoute
   ApiCliV1SplatRoute: typeof ApiCliV1SplatRoute
   ApiCliV1ActivationsRoute: typeof ApiCliV1ActivationsRouteWithChildren
   ApiCliV1LicenseRoute: typeof ApiCliV1LicenseRoute
@@ -1011,6 +1102,20 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap-courses.xml': {
+      id: '/sitemap-courses.xml'
+      path: '/sitemap-courses.xml'
+      fullPath: '/sitemap-courses.xml'
+      preLoaderRoute: typeof SitemapCoursesDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_site/_marketing': {
@@ -1166,6 +1271,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/auth/verify-email'
       preLoaderRoute: typeof AuthVerifyEmailRouteImport
       parentRoute: typeof AuthRoute
+    }
+    '/bundles/$': {
+      id: '/bundles/$'
+      path: '/bundles/$'
+      fullPath: '/bundles/$'
+      preLoaderRoute: typeof BundlesSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/media/$': {
+      id: '/media/$'
+      path: '/media/$'
+      fullPath: '/media/$'
+      preLoaderRoute: typeof MediaSplatRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_site/_marketing/': {
       id: '/_site/_marketing/'
@@ -1411,6 +1530,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/settings/delete-account'
       preLoaderRoute: typeof AppSettingsDeleteAccountRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/media/covers/$': {
+      id: '/media/covers/$'
+      path: '/media/covers/$'
+      fullPath: '/media/covers/$'
+      preLoaderRoute: typeof MediaCoversSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/media/downloads/$': {
+      id: '/media/downloads/$'
+      path: '/media/downloads/$'
+      fullPath: '/media/downloads/$'
+      preLoaderRoute: typeof MediaDownloadsSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/media/logos/$': {
+      id: '/media/logos/$'
+      path: '/media/logos/$'
+      fullPath: '/media/logos/$'
+      preLoaderRoute: typeof MediaLogosSplatRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_site/_marketing/authors/$author': {
       id: '/_site/_marketing/authors/$author'
@@ -1820,8 +1960,15 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   AppRoute: AppRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
+  SitemapCoursesDotxmlRoute: SitemapCoursesDotxmlRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  BundlesSplatRoute: BundlesSplatRoute,
+  MediaSplatRoute: MediaSplatRoute,
   ApiIndexRoute: ApiIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  MediaCoversSplatRoute: MediaCoversSplatRoute,
+  MediaDownloadsSplatRoute: MediaDownloadsSplatRoute,
+  MediaLogosSplatRoute: MediaLogosSplatRoute,
   ApiCliV1SplatRoute: ApiCliV1SplatRoute,
   ApiCliV1ActivationsRoute: ApiCliV1ActivationsRouteWithChildren,
   ApiCliV1LicenseRoute: ApiCliV1LicenseRoute,

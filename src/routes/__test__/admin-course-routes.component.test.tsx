@@ -3,9 +3,6 @@ import type userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { fill } from "~/src/platform/testing/lib/fill"
-import { present } from "~/src/platform/testing/lib/present"
-
 import { formattedText, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -35,6 +32,9 @@ import {
   renderAdminCourses,
 } from "~/src/routes/__test__/fixtures/admin-course-router"
 import { Route as CourseCreateRoute } from "~/src/routes/admin.courses.create"
+
+import { fill } from "~/src/lib/testing/lib/fill"
+import { present } from "~/src/lib/testing/lib/present"
 
 import { renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 
@@ -381,7 +381,7 @@ describe("admin course creation", () => {
 
     for (const [index, text] of ["Deploy", "Bill", "Ship"].entries()) {
       await user.click(screen.getByRole("button", { name: labels.form.outcomes.add }))
-      await fill({ field: screen.getByLabelText(`Outcome ${String(index + 1)}`), text, user })
+      await fill({ field: screen.getByLabelText(`Outcome ${index + 1}`), text, user })
     }
 
     await user.click(screen.getByRole("button", { name: "Remove outcome 1" }))

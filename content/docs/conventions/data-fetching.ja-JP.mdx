@@ -9,10 +9,10 @@ metaDescription: "サーバー関数の隣に置くクエリとミューテー�
 ## クエリオプション
 
 ```ts title="src/modules/course/use-cases/get-course-editor.ts"
-export const courseEditorQuery = (input: Course["getCourseEditor"]) =>
+export const courseEditorQuery = ({ courseId }: Course["getCourseEditor"]) =>
   queryOptions({
-    queryFn: () => getCourseEditor({ data: input }),
-    queryKey: [...COURSE_QUERY_KEYS.EDITOR, input.courseId],
+    queryFn: () => getCourseEditor({ data: { courseId } }),
+    queryKey: [...COURSE_QUERY_KEYS.EDITOR, courseId],
     refetchInterval: (query) => (awaitsEncoder(query.state.data) ? VIDEO_UPLOAD_POLL_MS : false),
     staleTime: COURSE_STALE_MS,
   })
@@ -24,7 +24,9 @@ export const courseEditorQuery = (input: Course["getCourseEditor"]) =>
 | 入力を受け取らない               | `<noun>Query` という名前の定数                                                                                           | `currentLicenseQuery`                                   |
 | テーブル用のページ分割された一覧 | `get<Things>PageQuery(input)`（loader は `dataGridPageSize(id)` がテーブルの Cookie から読み取るページサイズで呼び出す） | `getOrdersPageQuery`、`dataGridPageSize(ORDER_GRID_ID)` |
 
-オプションには型引数を渡さず、TypeScript に `queryFn` と `queryKey` から推論させます。例外は `DataGrid` が `query` として受け取るオプションだけで、データの型を明示します。`src/integrations/tanstack-table/table.types.ts` の `DataGridQuery` は任意の `QueryKey` を受け取る `queryFn` を求めますが、より狭く推論されたキー用の関数はそれを満たさないためです（関数の引数は反変です）。さらに、`useDataGridPage` (`src/hooks/use-data-grid-page.ts`) は `useQuery` にユニオンのキー `options?.queryKey ?? CLIENT_QUERY_KEY` を渡します。
+検索やページ番号のように、人が入力を変える一覧を読む `queryFn` は、受け取った `signal` をサーバー関数に渡します（`queryFn: ({ signal }) => getOrders({ data: input, signal })`）。こうすると、もう誰も待っていないリクエストを TanStack Query が中止します（[query cancellation](https://tanstack.com/query/latest/docs/framework/react/guides/query-cancellation)）。まだ問い合わせるものがないクエリは、`queryFn` に [`skipToken`](https://tanstack.com/query/latest/docs/framework/react/guides/disabling-queries#typesafe-disabling-of-queries-using-skiptoken) を指定します。TanStack 自身の Query 向け lint プラグインのルールは `exhaustive-deps` を含めて有効なので、入力を含め忘れたキーは lint に失敗します。
+
+オプションには型引数を渡さず、TypeScript に `queryFn` と `queryKey` から推論させます。例外は `DataGrid` が `query` として受け取るオプションだけで、データの型を明示します。`src/integrations/tanstack-table/table.types.ts` の `DataGridQuery` は任意の `QueryKey` を受け取る `queryFn` を求めますが、より狭く推論されたキー用の関数はそれを満たさないためです（関数の引数は反変です）。
 
 ## クエリキー
 
@@ -89,7 +91,7 @@ export const getRouter = () => {
 
 ページのローダーは、コンポーネントが読み取るクエリをプリフェッチします。レスポンスの最初の送信に必要なクエリは[ルートファイル](/docs/conventions/routes)で説明している 1 つの `Promise.all` の中で、残りはストリーミングされるように await せずにプリフェッチします（[ストリーミングされるセクション](/docs/conventions/routes#streamed-sections)）。あるクエリの結果が分からないと次のクエリを要求できないローダーは、`/app/license` のように、両方を順番に実行する関数を呼び出します。
 
-```ts title="src/lib/license-summary.ts"
+```ts title="src/modules/license/use-cases/load-license-summary.ts"
 export const loadLicenseSummary = async ({ queryClient }: { readonly queryClient: QueryClient }): Promise<void> => {
   const { license } = await queryClient.query({ ...currentLicenseQuery, staleTime: "static" })
   if (hasIssuedKey(license)) {
@@ -100,7 +102,7 @@ export const loadLicenseSummary = async ({ queryClient }: { readonly queryClient
 
 `staleTime: "static"` を指定すると、ローダーはキャッシュ済みのデータがあれば再取得せずにそれを返します。その後、コンポーネントが同じオプションを読み取り、クエリ自身の `staleTime` を適用します。
 
-```tsx title="src/presentation/components/custom/app/license-summary.tsx"
+```tsx title="src/presentation/components/custom/app/overview/license-summary.tsx"
 const { license } = useSuspenseQuery(currentLicenseQuery).data
 ```
 
@@ -151,7 +153,7 @@ export const useLessonForm = (lesson: Course["editorLesson"]) => {
 
 解放した端末について、ボタンはまず、まだ実行中のキーの読み込みを取り消します。TanStack Query の楽観的更新のガイドと同じ手順で、その応答で端末が一覧に戻らないようにするためです。続いて、描画した一覧ではなく、キャッシュが保持している一覧を updater で絞り込みます。
 
-```tsx title="src/presentation/components/custom/app/deactivate-activation-button.tsx"
+```tsx title="src/presentation/components/custom/app/license/deactivate-activation-button.tsx"
     onSuccess: async () => {
       await queryClient.cancelQueries({ queryKey: activationsQuery.queryKey })
       queryClient.setQueryData(

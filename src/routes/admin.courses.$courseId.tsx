@@ -11,17 +11,18 @@ import { localize } from "~/src/modules/_core/utils/localized-text"
 import { COURSE_STATUS } from "~/src/modules/course/course.constants"
 import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
 
-import { recordHead } from "~/src/lib/not-found"
+import { recordHead } from "~/src/lib/seo/not-found"
 
-import { LinkButton } from "~/src/presentation/components/shadcn/button"
+import { LinkButton } from "~/src/presentation/components/shadcn/button/link-button"
 
 import { AdminCourseEditorPending } from "~/src/presentation/components/custom/admin/courses/admin-course-editor-pending"
 import { CourseCoverCard } from "~/src/presentation/components/custom/admin/courses/course-cover-card"
 import { CourseForm } from "~/src/presentation/components/custom/admin/courses/course-form"
 import { CurriculumEditor } from "~/src/presentation/components/custom/admin/courses/curriculum-editor"
 import { ExportCoursesButton } from "~/src/presentation/components/custom/admin/courses/export-courses-button"
-import { PageHeader } from "~/src/presentation/components/custom/page-header"
-import { ADMIN_PAGE_CLASS } from "~/src/presentation/components/custom/workspace-styles"
+import { PageHeader } from "~/src/presentation/components/custom/page/page-header"
+
+import { ADMIN_PAGE_CLASS } from "~/src/presentation/styles/classes/page"
 
 import { ROUTES } from "~/src/routes"
 

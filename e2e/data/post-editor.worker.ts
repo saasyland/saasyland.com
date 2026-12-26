@@ -1,4 +1,4 @@
-import { gitHubFilesAt, gitHubPullRequests } from "~/src/platform/testing/mocks/github"
+import { gitHubFilesAt, gitHubPullRequests } from "~/src/lib/testing/mocks/github"
 
 import { TEST_WORKER_KIND, type TestWorkerEntry } from "~/e2e/data/worker"
 

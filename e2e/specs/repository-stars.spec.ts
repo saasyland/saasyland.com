@@ -31,7 +31,7 @@ test("the hero links the open-source page and the free option the repository, ea
 
   const hero = page.locator("#floor")
   const pricing = page.locator(`#${MARKETING_SECTION_IDS.PRICING}`)
-  const starCount = `${repositoryStars.starsLabel} ${String(stars)}`
+  const starCount = `${repositoryStars.starsLabel} ${stars}`
 
   await expect(hero.getByRole("link", { exact: true, name: repositoryStars.openSource })).toHaveAttribute("href", ROUTES.OPEN_SOURCE)
   await expect(hero.getByRole("link", { exact: true, name: starCount })).toHaveAttribute("href", APP_GITHUB_STARGAZERS_URL)

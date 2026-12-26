@@ -7,7 +7,7 @@ import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
 
 import type { PostEditorForm } from "~/src/hooks/use-post-editor-form"
 
-import { splitPost } from "~/src/lib/post-mdx"
+import { splitPost } from "~/src/lib/blog/post-mdx"
 
 import { Card, CardContent, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 import { FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"

@@ -13,11 +13,11 @@ export const useDiscountLabel = (): ((discount: DiscountLabelled) => string) => 
     ({ code, id, name }: DiscountLabelled): string => {
       const title = name ?? id
 
-      if (code === null) {
-        return title
+      if (code) {
+        return t("withCode", { code, name: title })
       }
 
-      return t("withCode", { code, name: title })
+      return title
     },
     [t],
   )

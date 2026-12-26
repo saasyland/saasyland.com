@@ -1,0 +1,3 @@
+{
+  "coverage": "Cobertura de código del {coverageThreshold, number} %, exigida en la CI"
+}

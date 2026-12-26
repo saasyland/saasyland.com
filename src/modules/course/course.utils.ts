@@ -15,16 +15,24 @@ import {
 } from "~/src/modules/_core/constants/seo"
 import { MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { editableList } from "~/src/modules/_core/utils/localized-text"
-import { COURSE_EDITOR_SCOPE_ID, COURSE_MODE, COURSE_OFFER_CATEGORY, COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
-import { COURSE_COVER_FORMATS, COURSE_COVER_SIZE, courseCoverImage } from "~/src/modules/course/course.cover"
+import {
+  COURSE_COVER_SIZE,
+  COURSE_EDITOR_SCOPE_ID,
+  COURSE_MODE,
+  COURSE_OFFER_CATEGORY,
+  COURSE_QUERY_KEYS,
+} from "~/src/modules/course/course.constants"
+import { COURSE_COVER_FORMATS, courseCoverImage } from "~/src/modules/course/course.cover"
 import type { Course } from "~/src/modules/course/course.types"
-import { COURSE_ACCESS_GRANTS, GUEST, hasLessonAccess } from "~/src/modules/lesson/lesson.access"
 import { LESSON_ACCESS, LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
 import type { Lesson as LessonModule } from "~/src/modules/lesson/lesson.types"
+import { OFFERED_COURSE_TIER } from "~/src/modules/license/license.constants"
 
-import { formatClock } from "~/src/lib/duration"
-import { formatOfFile } from "~/src/lib/file-format"
-import { type ShareImage, absoluteUrl, breadcrumbList, buildWebPageStructuredData, fittingTitle, localizedUrl } from "~/src/lib/seo"
+import { TIER_PRICES } from "~/src/data/license"
+
+import { formatOfFile } from "~/src/lib/files/file-format"
+import { type ShareImage, absoluteUrl, breadcrumbList, buildWebPageStructuredData, fittingTitle, localizedUrl } from "~/src/lib/seo/seo"
+import { formatClock } from "~/src/lib/time/duration"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -73,9 +81,6 @@ export const isPlayable = (lesson: Pick<Lesson, "format" | "locked" | "recording
 
 export const isFreePreview = (lesson: Pick<Lesson, "access" | "recording">): boolean =>
   lesson.access === LESSON_ACCESS.PREVIEW && !lesson.recording
-
-export const isOpenToVisitors = (lesson: Pick<Lesson, "access" | "recording">): boolean =>
-  hasLessonAccess({ access: lesson.access, viewer: GUEST }) && !lesson.recording
 
 export const lessonTotals = (lessons: readonly Pick<Lesson, "access" | "durationMs" | "recording">[]) => ({
   durationMs: lessons.reduce((total, { durationMs }) => total + (durationMs ?? 0), 0),
@@ -164,7 +169,7 @@ const offerCategory = (lessons: readonly Lesson[]): string => {
 }
 
 const courseOffers = ({ category, url }: { readonly category: string; readonly url: string }): StructuredDataNode[] => {
-  const prices = category === COURSE_OFFER_CATEGORY.FREE ? [0] : COURSE_ACCESS_GRANTS.map((grant) => grant.price)
+  const prices = category === COURSE_OFFER_CATEGORY.FREE ? [0] : [TIER_PRICES[OFFERED_COURSE_TIER]]
 
   return prices.map((price) => ({ "@type": "Offer", category, price, priceCurrency: CURRENCY_FORMAT.currency, url }))
 }
@@ -173,11 +178,11 @@ const courseInstance = (lessons: readonly Lesson[]): StructuredDataNode => {
   const minutes = Math.ceil(lessonTotals(lessons).durationMs / MILLISECONDS_PER_MINUTE)
   const instance = { "@type": "CourseInstance", courseMode: COURSE_MODE.ONLINE }
 
-  return minutes > 0 ? { ...instance, courseWorkload: `PT${String(minutes)}M` } : instance
+  return minutes > 0 ? { ...instance, courseWorkload: `PT${minutes}M` } : instance
 }
 
 const optionalList = ({ items, key }: { readonly items: readonly string[]; readonly key: string }): StructuredDataNode =>
-  items.length > 0 ? { [key]: items } : {}
+  items.length === 0 ? {} : { [key]: items }
 
 const courseTrail = ({
   catalogue,

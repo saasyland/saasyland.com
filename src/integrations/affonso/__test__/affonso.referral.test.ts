@@ -1,10 +1,10 @@
 import { getRequest } from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
-
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
 import { affonsoReferralMetadata } from "~/src/integrations/affonso/affonso.referral"
+
+import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
 
 const REFERRAL_ID = "cmh7q6ayf0001jz08referral"
 const LONGEST_REFERRAL_ID = "a".repeat(128)

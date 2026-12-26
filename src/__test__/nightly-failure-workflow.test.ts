@@ -4,6 +4,12 @@ import { describe, expect, it } from "vite-plus/test"
 import { parse } from "yaml"
 import * as zod from "zod"
 
+import { GITHUB_CHECK_CONCLUSION, GITHUB_REPOSITORY } from "~/src/integrations/github/github.constants"
+
+import { ISSUE_TEMPLATES } from "~/src/modules/_core/constants/template-sections"
+
+import { sectionProblems } from "~/src/lib/ci/issue-templates"
+import { workflowPaths } from "~/src/lib/dependencies/github-actions"
 import {
   type CommandResult,
   SUCCESS_EXIT_CODE,
@@ -11,14 +17,8 @@ import {
   SYSTEM_EXECUTABLE,
   runCommand,
   systemExecutable,
-} from "~/src/platform/executables"
-import { sectionProblems } from "~/src/platform/issue-templates"
-import { type ScriptedAnswer, createScriptedExecutable } from "~/src/platform/testing/lib/scripted-executable"
-import { workflowPaths } from "~/src/platform/toolchain/github-actions"
-
-import { GITHUB_CHECK_CONCLUSION, GITHUB_REPOSITORY } from "~/src/integrations/github/github.constants"
-
-import { ISSUE_TEMPLATES } from "~/src/modules/_core/constants/template-sections"
+} from "~/src/lib/programs/executables"
+import { type ScriptedAnswer, createScriptedExecutable } from "~/src/lib/testing/lib/scripted-executable"
 
 const WORKFLOW = readFileSync(".github/workflows/nightly-failure.yml", "utf8")
 const REPOSITORY = `${GITHUB_REPOSITORY.OWNER}/${GITHUB_REPOSITORY.NAME}`
@@ -85,7 +85,7 @@ const reportRun = ({
     { args: ["issue", "list"], stdout: JSON.stringify(bugs) },
     {
       args: ["issue", "create"],
-      stdout: `https://github.com/${REPOSITORY}/issues/${String(NEW_BUG)}\n`,
+      stdout: `https://github.com/${REPOSITORY}/issues/${NEW_BUG}\n`,
     },
     { args: ["issue", "comment"] },
     { args: ["api"] },
@@ -162,7 +162,7 @@ describe("the nightly failure workflow", () => {
       "api",
       "--method",
       "POST",
-      `repos/${REPOSITORY}/issues/${String(NEW_BUG)}/issue-field-values`,
+      `repos/${REPOSITORY}/issues/${NEW_BUG}/issue-field-values`,
       "--silent",
       "--field",
       "issue_field_values[][field_id]=46572355",

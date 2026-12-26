@@ -8,27 +8,24 @@ import { CACHE_CONTROL, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { SIGNED_DOWNLOAD_PATH, verifyDownload } from "~/src/modules/lesson-attachment/lesson-attachment.download"
 import { attachmentContentType, attachmentObjectKey } from "~/src/modules/lesson-attachment/lesson-attachment.files"
 
-import { emptyResponse } from "~/src/lib/http"
-import { objectHeaders, serveObject } from "~/src/lib/media-response"
+import { emptyResponse } from "~/src/lib/http/http"
+import { objectHeaders, serveObject } from "~/src/lib/http/media-response"
 
 const signedPathSchema = zod.object({
   attachmentId: zod.string(),
+  contentType: zod.string(),
   expires: zod.string(),
   fileName: zod.string(),
   signature: zod.string(),
 })
 
-interface Download {
-  readonly contentType: string
-  readonly fileName: string
-  readonly key: string
-}
-
 const downloadHeaders = ({
-  download: { contentType, fileName },
+  contentType,
+  fileName,
   object,
 }: {
-  readonly download: Download
+  readonly contentType: string
+  readonly fileName: string
   readonly object: R2Object
 }): Headers => {
   const headers = objectHeaders({ object, objectHeaders: { cacheControl: CACHE_CONTROL.PRIVATE, contentType } })
@@ -37,29 +34,33 @@ const downloadHeaders = ({
   return headers
 }
 
-export const serveAttachment = async (request: Request): Promise<Response> => {
-  const signed = signedPathSchema.safeParse(SIGNED_DOWNLOAD_PATH.exec(request.url)?.pathname.groups)
-  if (!signed.success) {
-    return emptyResponse({ status: HTTP_STATUS.NOT_FOUND })
-  }
-
-  const { attachmentId, expires, fileName, signature } = signed.data
-
-  const contentType = attachmentContentType(fileName)
-  if (contentType === undefined) {
-    return emptyResponse({ status: HTTP_STATUS.NOT_FOUND })
-  }
-
+const serveSigned = async ({
+  attachmentId,
+  contentType,
+  expires,
+  fileName,
+  method,
+  signature,
+}: zod.infer<typeof signedPathSchema> & { readonly method: string }): Promise<Response> => {
   if (await verifyDownload({ attachmentId, expires, fileName, now: Date.now(), secret: env.AUTH_SECRET, signature })) {
-    const download = { contentType, fileName, key: attachmentObjectKey({ attachmentId, fileName }) }
-
     return serveObject({
       bucket: env.MEDIA,
-      headers: (object) => downloadHeaders({ download, object }),
-      key: download.key,
-      method: request.method,
+      headers: (object) => downloadHeaders({ contentType, fileName, object }),
+      key: attachmentObjectKey({ attachmentId, fileName }),
+      method,
     })
   }
 
   return emptyResponse({ status: HTTP_STATUS.FORBIDDEN })
+}
+
+export const serveAttachment = async ({ request }: { readonly request: Request }): Promise<Response> => {
+  const groups = SIGNED_DOWNLOAD_PATH.exec(request.url)?.pathname.groups
+
+  const signed = signedPathSchema.safeParse({ ...groups, contentType: attachmentContentType(groups?.["fileName"] ?? "") })
+  if (signed.success) {
+    return serveSigned({ ...signed.data, method: request.method })
+  }
+
+  return emptyResponse({ status: HTTP_STATUS.NOT_FOUND })
 }

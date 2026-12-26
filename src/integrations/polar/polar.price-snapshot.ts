@@ -2,13 +2,13 @@ import { env } from "cloudflare:workers"
 
 import * as zod from "zod"
 
-import { POLAR_BASIS_POINTS_PER_WHOLE } from "~/src/integrations/polar/polar.constants"
+import {
+  POLAR_BASIS_POINTS_PER_WHOLE,
+  POLAR_PRICE_SNAPSHOT_CACHE_SECONDS,
+  POLAR_PRICE_SNAPSHOT_KEY,
+} from "~/src/integrations/polar/polar.constants"
 
 import { countryCodeField, currencyCodeField } from "~/src/modules/_core/utils/zod-fields"
-
-const PRICE_SNAPSHOT_KEY = "polar:prices"
-
-const PRICE_SNAPSHOT_CACHE_SECONDS = 300
 
 const snapshotProductSchema = zod.object({ amount: zod.int().nonnegative(), currency: currencyCodeField, id: zod.string().nonempty() })
 
@@ -30,11 +30,13 @@ export type PriceSnapshotInput = zod.input<typeof priceSnapshotSchema>
 export type RegionalDiscount = PriceSnapshot["regionalDiscounts"][number]
 
 export const storePriceSnapshot = async (snapshot: PriceSnapshot): Promise<void> => {
-  await env.CACHE.put(PRICE_SNAPSHOT_KEY, JSON.stringify(snapshot))
+  await env.CACHE.put(POLAR_PRICE_SNAPSHOT_KEY, JSON.stringify(snapshot))
 }
 
 export const readPriceSnapshot = async (): Promise<PriceSnapshot | undefined> =>
-  priceSnapshotSchema.safeParse(await env.CACHE.get(PRICE_SNAPSHOT_KEY, { cacheTtl: PRICE_SNAPSHOT_CACHE_SECONDS, type: "json" })).data
+  priceSnapshotSchema.safeParse(
+    await env.CACHE.get(POLAR_PRICE_SNAPSHOT_KEY, { cacheTtl: POLAR_PRICE_SNAPSHOT_CACHE_SECONDS, type: "json" }),
+  ).data
 
 export const regionalDiscountFor = ({
   country = "",

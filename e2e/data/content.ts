@@ -3,7 +3,7 @@ import { basename } from "node:path"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 import { ROUTES } from "~/src/routes"
 

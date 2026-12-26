@@ -10,8 +10,8 @@ import type { Invitation } from "~/src/modules/invitation/invitation.types"
 import { invitationStatus } from "~/src/modules/invitation/invitation.utils"
 import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
 
-import { sha256Hex } from "~/src/lib/hex"
-import { withRequest } from "~/src/lib/with-request"
+import { sha256Hex } from "~/src/lib/crypto/hex"
+import { withRequest } from "~/src/lib/http/with-request"
 
 export const getInvitation = createServerFn({ method: "GET" })
   .middleware([withRequest])
@@ -34,5 +34,5 @@ export const getInvitation = createServerFn({ method: "GET" })
     return { invitation: undefined }
   })
 
-export const invitationQuery = (data: Invitation["getInvitation"]) =>
-  queryOptions({ queryFn: () => getInvitation({ data }), queryKey: [...INVITATION_QUERY_KEYS.DETAIL, data.token] })
+export const invitationQuery = ({ token }: Invitation["getInvitation"]) =>
+  queryOptions({ queryFn: () => getInvitation({ data: { token } }), queryKey: [...INVITATION_QUERY_KEYS.DETAIL, token] })

@@ -159,7 +159,7 @@ Każde narzędzie do pomiaru pokrycia pozwala wyłączyć kod z raportu komentar
 
 Nasze repozytorium zakazuje komentarzy poza jednym wierszem z linkiem do miejsca, w którym zapisano uzasadnienie, a kontrola komentarzy już wcześniej zgłaszała każdą dyrektywę `oxlint-disable`, `eslint-disable` i `@ts-`, nawet zakończoną linkiem. Pisząc ten wpis, wypróbowaliśmy oczywisty sposób, żeby to obejść, i zadziałał: `// v8 ignore next https://vitest.dev/guide/coverage` to trzy słowa i link, więc przeszedł zarówno regułę lintera, jak i `bun run check:comments`, a Vitest go posłuchał. W pliku próbnym `if` pod tym komentarzem wypadł z raportu, a wartość zastępcza `??` bez komentarza, niżej w tym samym pliku, nadal była zgłaszana jako niepokryta gałąź. Żaden agent jeszcze z tej drogi nie skorzystał. Pull request, który publikuje ten wpis, ją zamyka: wzorzec, który rozpoznaje dyrektywy, wyłapuje teraz komentarze wyłączające z pokrycia w dowolnym miejscu komentarza.
 
-```ts title="src/platform/lint/code-style-plugin.ts"
+```ts title="src/lib/lint/code-style-plugin.ts"
 const DIRECTIVE =
   /(?:^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable))|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
 ```
@@ -220,8 +220,8 @@ Teraz jeden strażnik typu mówi, kiedy przejście na wyższy pakiet jest możli
 ```ts title="src/modules/license/license.upgrades.ts"
 export const canUpgrade = (license: License["select"] | undefined, tier: LicenseTier): license is UpgradableLicense =>
   license?.status === LICENSE_STATUS.ACTIVE &&
-  license.polarOrderId !== null &&
-  license.polarLicenseKeyId !== null &&
+  Boolean(license.polarOrderId) &&
+  Boolean(license.polarLicenseKeyId) &&
   isUpgrade({ from: license.tier, to: tier })
 ```
 
@@ -251,7 +251,7 @@ Zaślepka zastępuje coś prawdziwego czymś, co odpowiada tak, jak potrzebuje t
 
 Pobłażliwe zaślepki zastąpiła atrapa każdego dostawcy, która sprawdza to, co sprawdza dostawca. Każdy test Vitest zastępuje `fetch` routerem, który kieruje żądania do tych atrap. Atrapa Resend waliduje każde żądanie ścisłym schematem, którego typy pochodzą z modelu żądania z SDK Resend, odrzuca klucz idempotencji spoza zakresu od 1 do 256 znaków i odpowiada kodem 409, gdy ten sam klucz zostaje użyty dla innego e-maila, tak jak Resend. Atrapa Polara odrzuca produkt albo rabat, którego organizacja nie ma. Host, którego nie obsługuje żadna atrapa, zawodzi tak jak sieć bez połączenia. A żądanie, które dostawca by odrzucił, oblewa test, nawet jeśli testowany kod połknął błąd, jak robi to e-mail wysyłany w tle:
 
-```ts title="src/platform/testing/setup.ts"
+```ts title="src/lib/testing/setup.ts"
 afterEach(() => {
   destroyAnnouncer()
 

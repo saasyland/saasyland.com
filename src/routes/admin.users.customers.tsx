@@ -4,14 +4,14 @@ import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
+import { dataGridPageSize } from "~/src/integrations/tanstack-table/table.preferences"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { getCustomersPageQuery } from "~/src/modules/order/use-cases/get-customers"
 
-import { dataGridPageSize } from "~/src/lib/data-grid-preferences"
-import { pageHead } from "~/src/lib/seo"
+import { pageHead } from "~/src/lib/seo/seo"
 
 import { AdminCustomersPending } from "~/src/presentation/components/custom/admin/payments/admin-customers-pending"
 import { CUSTOMER_GRID_ID, useCustomerColumns } from "~/src/presentation/components/custom/admin/payments/customer-columns"

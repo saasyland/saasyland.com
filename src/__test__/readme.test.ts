@@ -7,21 +7,14 @@ import { basename, posix } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS } from "~/src/platform/deployment"
-import { SUCCESS_EXIT_CODE, SYSTEM_EXECUTABLE, runCommand, systemExecutable } from "~/src/platform/executables"
-import { LOCAL_SERVER, TEST_SERVER_PORTS } from "~/src/platform/local-server"
-import { README_MEDIA } from "~/src/platform/readme-tour"
-import { collectSeededAccounts } from "~/src/platform/repository-facts-collector"
-import { COURSE_COVER_PATH_PREFIX, IMMUTABLE_FILE_PATH_PREFIXES, MEDIA_PATH_PREFIX } from "~/src/platform/static-files"
-import { present } from "~/src/platform/testing/lib/present"
-import { loadLocaleMessages } from "~/src/platform/translations/i18n-messages"
-
 import { DEFAULT_ROLE_CODE, ROLE_VALUES } from "~/src/integrations/better-auth/auth.access"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { LOCAL_SERVER, TEST_SERVER_PORTS } from "~/src/modules/_core/constants/local-server"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
+import { COURSE_COVER_PATH_PREFIX, IMMUTABLE_FILE_PATH_PREFIXES, MEDIA_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
 import { PERIODS } from "~/src/modules/_core/constants/time-series"
-import { COURSE_COVER_SIZE, COURSE_COVER_WIDTHS } from "~/src/modules/course/course.cover"
+import { COURSE_COVER_SIZE, COURSE_COVER_WIDTHS } from "~/src/modules/course/course.constants"
 import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { LOCAL_ADMIN } from "~/src/modules/user/user.constants"
@@ -30,7 +23,13 @@ import { ADMIN_NAVIGATION, FOOTER_NAVIGATION } from "~/src/data/navigation"
 import { FOOTER_COLUMN } from "~/src/data/navigation.constants"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { collectSeededAccounts } from "~/src/lib/build/repository-facts-collector"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS } from "~/src/lib/deploy/deployment"
+import { SUCCESS_EXIT_CODE, SYSTEM_EXECUTABLE, runCommand, systemExecutable } from "~/src/lib/programs/executables"
+import { README_MEDIA } from "~/src/lib/readme/readme-tour"
+import { present } from "~/src/lib/testing/lib/present"
+import { loadLocaleMessages } from "~/src/lib/translations/i18n-messages"
 
 import { TEST_TWO_FACTOR_SECRET, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
 import { ROUTES } from "~/src/routes"
@@ -403,7 +402,7 @@ const pathsOf = (readme: string): string[] => {
     .filter((code) => !code.includes(" ") && (code.includes("/") || FILE_EXTENSION.test(code)) && !SCRIPT_NAME.test(code))
 
   return [...linked, ...quoted].filter(
-    (path) => path.length > 0 && !EXTERNAL_LINK.test(path) && !PLACEHOLDER.test(path) && !ACCEPTED.includes(`\`${path}\``),
+    (path) => path !== "" && !EXTERNAL_LINK.test(path) && !PLACEHOLDER.test(path) && !ACCEPTED.includes(`\`${path}\``),
   )
 }
 
@@ -416,7 +415,7 @@ const structurePaths = (readme: string): string[] => {
     parents.length = depth
     parents.push(name)
 
-    return name.length > 0 ? [posix.join(...parents).replaceAll(/\{\w+\}/gu, "*")] : []
+    return name === "" ? [] : [posix.join(...parents).replaceAll(/\{\w+\}/gu, "*")]
   })
 }
 
@@ -441,7 +440,7 @@ const optionLabel = ({ choiceId, optionId }: { readonly choiceId: string; readon
 
 const adminGroupLabel = (key: string): string => messageAt(`pages.admin.sidebar.groups.${key}`)
 
-const cellOf = (labels: readonly string[]): string => (labels.length > 0 ? labels.join(LIST_SEPARATOR) : NOTHING_LISTED)
+const cellOf = (labels: readonly string[]): string => (labels.length === 0 ? NOTHING_LISTED : labels.join(LIST_SEPARATOR))
 
 interface CliChoice {
   readonly choiceId: string
@@ -517,7 +516,7 @@ const anchorProblems = (readme: string): string[] =>
       return []
     }
 
-    const target = path.length > 0 ? readFileSync(path, "utf8") : readme
+    const target = path === "" ? readme : readFileSync(path, "utf8")
 
     return headingIds(target).has(anchor) ? [] : [`README.md links ${path}#${anchor}, which has no such heading`]
   })

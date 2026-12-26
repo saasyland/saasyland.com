@@ -8,7 +8,7 @@ import { VERIFY_EMAIL_STATUS } from "~/src/modules/verification/verification.con
 
 import { useVerifyEmailState } from "~/src/hooks/use-verify-email-state"
 
-import { ADDRESS_TAGS } from "~/src/presentation/components/custom/address-tags"
+import { ADDRESS_TAGS } from "~/src/presentation/components/custom/auth/address-tags"
 
 const DESCRIPTION_CLASS = "mt-3 text-body text-pretty text-muted-foreground"
 
@@ -23,7 +23,7 @@ export const VerifyEmailDescription = (): JSX.Element => {
     return <p className={DESCRIPTION_CLASS}>{t("confirmed.description")}</p>
   }
 
-  if (address.length === 0) {
+  if (address === "") {
     return <p className={DESCRIPTION_CLASS}>{t(`${status}.askEmail`, { hours })}</p>
   }
 

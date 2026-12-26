@@ -5,9 +5,6 @@ import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { fill } from "~/src/platform/testing/lib/fill"
-import { renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
@@ -18,6 +15,9 @@ import {
 import { getNewsletterSubscriptionQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscription"
 import type { subscribeToNewsletterMutation } from "~/src/modules/newsletter-subscriber/use-cases/subscribe-to-newsletter"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+
+import { fill } from "~/src/lib/testing/lib/fill"
+import { renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import { NewsletterForm } from "~/src/presentation/components/custom/newsletter/newsletter-form"
 

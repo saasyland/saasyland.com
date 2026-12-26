@@ -9,16 +9,15 @@ import { completeVideoUploadMutation } from "~/src/modules/video-upload/use-case
 import { startVideoUploadMutation } from "~/src/modules/video-upload/use-cases/start-video-upload"
 import { uploadVideoPartMutation } from "~/src/modules/video-upload/use-cases/upload-video-part"
 import {
+  FIRST_PART_NUMBER,
   VIDEO_UPLOAD_CONCURRENCY,
   VIDEO_UPLOAD_PART_ATTEMPTS,
   VIDEO_UPLOAD_RETRY_DELAY_MS,
 } from "~/src/modules/video-upload/video-upload.constants"
 import { partFormData, uploadPartCount, uploadPartLength } from "~/src/modules/video-upload/video-upload.files"
 
-import { wait } from "~/src/lib/duration"
-import { attemptAsync } from "~/src/lib/result"
-
-const PART_NUMBER_BASE = 1
+import { attemptAsync } from "~/src/lib/errors/result"
+import { wait } from "~/src/lib/time/duration"
 
 export const LOCAL_UPLOAD_PHASE = {
   FAILED: "failed",
@@ -93,7 +92,7 @@ const run = <TData, TVariables>({
 }) => new MutationObserver(queryClient, options).mutate(variables)
 
 const sendPart = async ({
-  attempt = PART_NUMBER_BASE,
+  attempt = FIRST_PART_NUMBER,
   partNumber,
   plan,
 }: {
@@ -102,7 +101,7 @@ const sendPart = async ({
   readonly plan: PartPlan
 }): Promise<void> => {
   plan.signal.throwIfAborted()
-  const start = (partNumber - PART_NUMBER_BASE) * plan.partBytes
+  const start = (partNumber - FIRST_PART_NUMBER) * plan.partBytes
   const part = plan.file.slice(start, start + uploadPartLength({ partBytes: plan.partBytes, partNumber, sizeBytes: plan.file.size }))
 
   const sent = await attemptAsync(() =>
@@ -168,7 +167,7 @@ const transfer = async ({
   const done = new Set<number>(started.parts)
   const queue = Array.from(
     { length: uploadPartCount({ partBytes: started.partBytes, sizeBytes: file.size }) },
-    (_, index) => index + PART_NUMBER_BASE,
+    (_, index) => index + FIRST_PART_NUMBER,
   )
   const uploadedBytes = [...done].reduce(
     (total, partNumber) => total + uploadPartLength({ partBytes: started.partBytes, partNumber, sizeBytes: file.size }),
@@ -243,7 +242,7 @@ const cancelLessonVideoUpload = async ({
   controllers.delete(lessonId)
   forget(lessonId)
 
-  if (uploadId.length > 0) {
+  if (uploadId !== "") {
     await run({ options: cancelVideoUploadMutation, queryClient, variables: { uploadId } })
   }
 

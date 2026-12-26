@@ -14,7 +14,8 @@ import { Card, CardContent } from "~/src/presentation/components/shadcn/card"
 import { CourseCompletion } from "~/src/presentation/components/custom/admin/courses/course-completion"
 import { CourseProgressEmpty } from "~/src/presentation/components/custom/admin/courses/course-progress-empty"
 import { DashboardCardHeader } from "~/src/presentation/components/custom/admin/dashboard/dashboard-card-header"
-import { DASHBOARD_LIST_CLASS } from "~/src/presentation/components/custom/admin/dashboard/dashboard-styles"
+
+import { DASHBOARD_LIST_CLASS } from "~/src/presentation/styles/classes/dashboard"
 
 import { ROUTES } from "~/src/routes"
 

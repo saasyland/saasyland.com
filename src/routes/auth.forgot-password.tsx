@@ -7,8 +7,8 @@ import { authSearchSchema } from "~/src/integrations/better-auth/auth.zod"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { searchText } from "~/src/lib/search-params"
-import { pageHead } from "~/src/lib/seo"
+import { searchText } from "~/src/lib/http/search-params"
+import { pageHead } from "~/src/lib/seo/seo"
 
 import { AUTH_LINK_TAGS } from "~/src/presentation/components/custom/auth/auth-link-tags"
 import { ForgotPasswordForm } from "~/src/presentation/components/custom/auth/forgot-password-form"

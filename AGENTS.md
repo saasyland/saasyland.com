@@ -17,7 +17,7 @@ bun run check:features
 bun run check:sonarqube <number>
 ```
 
-Run unit tests with `bun run test`, never `bun test`. Other worktrees share this machine, so run browser tests with `PLAYWRIGHT_BASE_URL` on a free port from 3020 to 3029 ([how](content/docs/testing/browser-tests.en-US.mdx#running-beside-other-worktrees)), and never stop or reuse a server you did not start. Format and lint only the files you changed, with `bunx vp fmt <files>` and `bunx vp lint --fix <files>`, never `bun run check:fix`.
+Run unit tests with `bun run test`, never `bun test`. Other worktrees share this machine, so run browser tests with `PLAYWRIGHT_BASE_URL` on a free port from 3020 to 3029 ([how](content/docs/testing/browser-tests.en-US.mdx#running-beside-other-worktrees)), and never stop or reuse a server you did not start. Format and lint only changed files, with `bunx vp fmt <files>` and `bunx vp lint --fix <files>`, never `bun run check:fix`.
 
 ## Definition of done
 
@@ -48,17 +48,17 @@ Skills are in `.claude/skills/`, the vendors' after `bun run skills:sync`; read 
 
 - `src/modules/<table>/`: one folder per database table, with its schema, Zod schemas, types and `use-cases/`; copy `src/modules/course`. `src/modules/_core/` holds only what modules build on.
 - `src/routes/`: route files whose loader awaits only what the first flush needs and streams the rest; copy `src/routes/admin.courses.index.tsx`, or `src/routes/admin.index.tsx` to stream.
-- `src/presentation/components/custom/`: one component per file in its area's folder, props from React's types, effects only in hooks, reading its own translations and data, built from shadcn or React Aria controls. It fits a 360 px window in every locale, and its controls work before hydration ([components](content/docs/conventions/components.en-US.mdx)).
-- A hand-written constant lives in `<table>.constants.ts`, `<vendor>.constants.ts` or `src/modules/_core/constants/<topic>.ts`, and a function over it in the matching `utils` file or in `src/lib/`, which exports no constant. A vendor's code is in `src/integrations/<vendor>/`, what builds, checks and runs the app (the Worker request flow, `*.vite.ts` plugins, tests, checks and hooks) in `src/platform/`, hand-run commands in `scripts/`, each imported only by its own test, product content and message protocols in `src/data/`, how a value looks beside the component that renders it or in `src/presentation/components/custom/<area>/<topic>-styles.ts`, and every path in `src/routes.ts`.
-- A list lives once, in the file that renders or runs it, or for the Worker in `src/platform/worker/`; no barrels. `src/platform/features/features.ts` names each optional feature's files: when `bun run check:features` cannot prune a reference, move the code, never add a pruner exception.
-- Import from `~/`, except in files that `vite.config.ts`, `cloudflare.config.ts`, `src/platform/build/generate-routes.ts` and the lint plugins load.
+- `src/presentation/components/custom/`: only folders of `.tsx` files, one component per file, props from React's types, effects only in hooks, reading its own translations and data, built from shadcn or React Aria controls. It fits a 360 px window in every locale, and its controls work before hydration ([components](content/docs/conventions/components.en-US.mdx)).
+- A hand-written constant lives in `<table>.constants.ts`, `<vendor>.constants.ts` or `src/modules/_core/constants/<topic>.ts`, in alphabetical order, and a function over it in the matching `utils` file or in `src/lib/`, which exports no constant. One vendor's code is in `src/integrations/<vendor>/` (the Worker's in `cloudflare-workers/`), code of no vendor or table in `src/lib/<topic>/`, hand-run commands in `scripts/`, product content and message protocols in `src/data/`, shared class lists in `src/presentation/styles/`, and every path in `src/routes.ts`.
+- A list lives once, in the file that renders or runs it; no barrels. `src/lib/features/features.ts` names each optional feature's files: when `bun run check:features` cannot prune a reference, move the code, never add a pruner exception.
+- Import from `~/`, except in files that `vite.config.ts`, `cloudflare.config.ts`, `src/lib/build/generate-routes.ts` and the lint plugins load.
 
 ## Rules without exceptions
 
 1. No comment unless it is really needed, and then one line that links to where the reason lives (a docs page, README, roadmap or upstream issue) after a few words.
-2. No disable comments, `as` casts or `any` to get past a rule, SonarSource's included: fix the cause. Start programs through `src/platform/executables.ts`.
-3. Procedural code, one way per thing: no multi-line ternary, inline `style`, bare `[0]`, or type, constant or wrapper for one use; conditional classes use `cn("base", { "classes": condition })` from `~/src/lib/cn`; named arguments; failures as a [`Result`](content/docs/conventions/errors.en-US.mdx), never `try`, `.catch()` or `switch`.
-4. No `?? undefined`: validate with Zod. Outside tests, write `null` only where an API defines it.
+2. No disable comments, `as` casts or `any` to get past a rule, SonarSource's included: fix the cause. Start programs through `src/lib/programs/executables.ts`.
+3. Procedural code, one way per thing: no multi-line ternary, inline `style`, access by position (`[0]`, `.at(-1)`), nested `if` or loop, unmeasured `await import`, or type, constant or wrapper for one use; conditional classes use `cn("base", { "classes": condition })` from `~/src/integrations/tailwindcss/tailwindcss.utils`; named arguments; failures as a [`Result`](content/docs/conventions/errors.en-US.mdx), never `try`, `.catch()` or `switch`.
+4. Ask for [what is there](content/docs/conventions/code-style.en-US.mdx#never-compare-with-undefined): no `?? undefined`, comparison with `null` or `undefined`, or `.length > 0`. Outside tests, write `null` only where an API defines it.
 5. Domain values and lengths are named constants (`COURSE_STATUS.DRAFT`, `HTTP_STATUS.NOT_FOUND`), in tests and seeds too.
 6. Server functions validate their input with the module's Zod schema, type it as `Module["operation"]` and run a middleware (`server-function-middleware.test.ts`). Route guards are not authorization.
 7. Forms follow the shadcn TanStack Form pattern; tables use the one `DataGrid` with an `<entity>-columns.tsx` file.
@@ -70,14 +70,14 @@ Skills are in `.claude/skills/`, the vendors' after `bun run skills:sync`; read 
 
 ## Human review required
 
-Change these when the task needs it, and name each with its reason in the commit message and the pull request; a person reads them before the merge. Never add the `human-review-approved` label:
+Change these when the task needs it, and name each with its reason in the commit and the pull request; a person reads them before the merge. Never add the `human-review-approved` label:
 
 - `src/integrations/drizzle-orm/migrations/`: applied to production databases and irreversible.
 - `src/modules/license/license.webhooks.ts`, `src/modules/license/use-cases/`, `src/integrations/polar/` and `src/integrations/affonso/`: payments, licences and affiliate referrals, and `polar.webhooks.ts`, which code each Polar webhook event reaches.
 - `src/integrations/better-auth/`: sessions, tokens, permissions (`auth.access.ts`) and plugins (`auth.server.ts`).
 - `src/modules/lesson/lesson.access.ts`: who may open paid lessons.
-- `src/modules/license/license.api.ts` and `src/routes/api/cli.v1.*`: the CLI licence API, which activates, checks and releases keys.
+- `src/modules/license/license.api*.ts` and `src/routes/api/cli.v1.*`: the CLI licence API, which activates, checks and releases keys.
 - `cloudflare.config.ts`, `.env*`, `.github/workflows/` and anything that reads a secret.
-- `vite.config.ts`, `e2e/playwright.config.ts`, `src/platform/checks/`, `src/platform/build/verify-*.ts`, `src/platform/ci/verify-*.ts`, `scripts/verify-*.ts`, `src/platform/git-hooks/`, `src/platform/agent-hooks/`, `src/platform/lint/`, `src/modules/_core/constants/performance.ts`, `.vite-hooks/`, `.claude/settings.json` and `src/modules/_core/constants/human-review.ts`: the checks and this list.
+- `vite.config.ts`, `e2e/playwright.config.ts`, `src/lib/checks/`, `src/lib/build/verify-*.ts`, `src/lib/ci/verify-*.ts`, `scripts/verify-*.ts`, `src/lib/git-hooks/`, `src/lib/agent-hooks/`, `src/lib/lint/`, `src/integrations/sonarqube/`, `src/integrations/tailwindcss/`, `src/modules/_core/constants/performance.ts`, `.vite-hooks/`, `.claude/settings.json` and `src/modules/_core/constants/human-review.ts`: the checks and this list.
 
 Never run a deploy, a version upload, a remote migration or a secret change yourself (`cf deploy`, `cf workers versions create`, `cf d1 migrations apply` without `--local`, `cf workers secrets`, `--secrets-file`). CI deploys every commit merged to `main` to preview and production and applies its migrations.

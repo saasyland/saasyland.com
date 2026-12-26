@@ -1,4 +1,4 @@
-import type { ComponentProps, JSX } from "react"
+import type { JSX } from "react"
 
 import { useForm } from "@tanstack/react-form"
 import { screen, within } from "@testing-library/react"
@@ -6,10 +6,7 @@ import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { fill } from "~/src/platform/testing/lib/fill"
-import { present } from "~/src/platform/testing/lib/present"
-
-import { type StringField, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
+import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { formattedText, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -20,11 +17,13 @@ import { type LocalizedText, localizedTextSchema, optionalLocalizedTextSchema } 
 
 import { useFormLocale } from "~/src/hooks/use-form-locale"
 
+import { fill } from "~/src/lib/testing/lib/fill"
+import { present } from "~/src/lib/testing/lib/present"
+
 import { Button } from "~/src/presentation/components/shadcn/button"
-import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
-import { Input } from "~/src/presentation/components/shadcn/input"
 
 import { renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
+import { TextInput } from "~/src/presentation/components/custom/admin/__test__/text-input"
 import { FormLanguages } from "~/src/presentation/components/custom/admin/form-languages"
 import { TranslationsSheet } from "~/src/presentation/components/custom/admin/translations-sheet"
 
@@ -50,27 +49,6 @@ interface Values {
 }
 
 const DEFAULTS: Values = { summary: {}, title: { [I18N.DEFAULT_LOCALE]: "" } }
-
-interface TextInputProps extends Readonly<ComponentProps<typeof Input>> {
-  readonly field: StringField
-  readonly label: string
-}
-
-const TextInput = ({ field, id, label, ...props }: TextInputProps) => (
-  <Field>
-    <FieldLabel htmlFor={id}>{label}</FieldLabel>
-    <Input
-      aria-invalid={isFieldInvalid(field)}
-      id={id}
-      onBlur={field.handleBlur}
-      onChange={(event) => {
-        field.handleChange(event.target.value)
-      }}
-      value={field.state.value ?? ""}
-      {...props}
-    />
-  </Field>
-)
 
 const LocalizedForm = ({ onSave }: { readonly onSave: (values: Values) => void }): JSX.Element => {
   const form = useForm({

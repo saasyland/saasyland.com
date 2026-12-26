@@ -3,9 +3,8 @@ import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
-
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/programs/executables"
 
 const PAGE = "content/docs/architecture/directory-structure.en-US.mdx"
 const SECTION = "## Root files"
@@ -18,7 +17,7 @@ const tableEntrySchema = zod.object({ entry: zod.string() })
 
 const trackedFiles = spawnSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), ["ls-files", "-z"], { encoding: "utf8" })
   .stdout.split("\0")
-  .filter((file) => file.length > 0)
+  .filter((file) => file !== "")
 
 const rootEntryOf = (file: string): string[] => {
   const [first = "", ...rest] = file.split(SEPARATOR)

@@ -2,7 +2,7 @@ import type { JSX, PropsWithChildren } from "react"
 
 import { Link, useLocation } from "@tanstack/react-router"
 
-import { AUTH_LINK_CLASS } from "~/src/presentation/components/custom/auth/auth-styles"
+import { AUTH_LINK_CLASS } from "~/src/presentation/styles/classes/auth"
 
 import { ROUTES } from "~/src/routes"
 

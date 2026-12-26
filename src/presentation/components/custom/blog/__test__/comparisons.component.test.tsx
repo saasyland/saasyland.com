@@ -8,9 +8,6 @@ import { basename } from "node:path"
 import { IntlProvider } from "use-intl"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-import { renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import { relatedBlogPosts } from "~/src/integrations/fumadocs/fumadocs.blog"
 import type { BlogIndex } from "~/src/integrations/fumadocs/fumadocs.indexes"
 import { blogSchema } from "~/src/integrations/fumadocs/fumadocs.schema"
@@ -23,8 +20,10 @@ import { indexedPost } from "~/src/routes/__test__/fixtures/blog-notes"
 
 import { BLOG_TAG } from "~/src/data/blog"
 
-import { comparedPostsQuery } from "~/src/lib/compared-posts"
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { comparedPostsQuery } from "~/src/lib/blog/compared-posts"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { present } from "~/src/lib/testing/lib/present"
+import { renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import { Accordion } from "~/src/presentation/components/shadcn/accordion"
 

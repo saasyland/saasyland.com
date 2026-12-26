@@ -2,11 +2,7 @@ import { env } from "cloudflare:workers"
 
 import * as zod from "zod"
 
-const NUMERIC_ID = /^\d+$/u
-
-const PEM_ARMOR = /-----(?:BEGIN|END) PRIVATE KEY-----|\s/gu
-
-const PKCS1_ARMOR = "RSA PRIVATE KEY"
+import { NUMERIC_ID, PEM_ARMOR, PKCS1_ARMOR } from "~/src/integrations/github/github.constants"
 
 const credentialsSchema = zod
   .object({

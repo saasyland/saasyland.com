@@ -7,7 +7,7 @@ import { LICENSE_POLL_MS, LICENSE_QUERY_KEYS, LICENSE_STATUS } from "~/src/modul
 import type { License } from "~/src/modules/license/license.types"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 
-import { omit } from "~/src/lib/omit"
+import { omit } from "~/src/lib/collections/omit"
 
 export const getCurrentLicense = createServerFn({ method: "GET" })
   .middleware([authorized()])
@@ -30,15 +30,11 @@ const setupPollInterval = (
     return false
   }
 
-  if (license.polarLicenseKeyId === null) {
-    return LICENSE_POLL_MS.KEY
+  if (license.polarLicenseKeyId) {
+    return license.activatedAt && license.deliveredAt ? false : LICENSE_POLL_MS.SETUP
   }
 
-  if (license.activatedAt && license.deliveredAt) {
-    return false
-  }
-
-  return LICENSE_POLL_MS.SETUP
+  return LICENSE_POLL_MS.KEY
 }
 
 export const licenseSetupQuery = queryOptions({

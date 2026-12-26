@@ -3,8 +3,9 @@ import type { ComponentProps, JSX } from "react"
 import { Card, CardContent } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { DASHBOARD_LIST_CLASS } from "~/src/presentation/components/custom/admin/dashboard/dashboard-styles"
 import { PanelHeaderPending } from "~/src/presentation/components/custom/admin/dashboard/panel-header-pending"
+
+import { DASHBOARD_LIST_CLASS } from "~/src/presentation/styles/classes/dashboard"
 
 interface PanelCardPendingProps extends ComponentProps<typeof PanelHeaderPending> {
   readonly rows: number

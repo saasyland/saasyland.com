@@ -13,7 +13,7 @@ Ajoutez le chemin à `ROUTES.ADMIN` dans `src/routes.ts`, à sa place dans l’o
     ANALYTICS: "/admin/analytics",
 ```
 
-Quand la page appartient à une fonctionnalité qu’un projet peut retirer, ajoutez le fichier de route, ses composants, ses messages, ses tests et ses données e2e aux `files` de cette fonctionnalité dans `src/platform/features/features.ts`, et le chemin, comme `ROUTES.ADMIN.ANALYTICS`, à ses `names`, pour que `bun run check:features` les retire en même temps que la fonctionnalité, ainsi que chaque entrée qui nomme le chemin.
+Quand la page appartient à une fonctionnalité qu’un projet peut retirer, ajoutez le fichier de route, ses composants, ses messages, ses tests et ses données e2e aux `files` de cette fonctionnalité dans `src/lib/features/features.ts`, et le chemin, comme `ROUTES.ADMIN.ANALYTICS`, à ses `names`, pour que `bun run check:features` les retire en même temps que la fonctionnalité, ainsi que chaque entrée qui nomme le chemin.
 
 ## 2. Créer le fichier de route
 
@@ -126,4 +126,4 @@ Placez chaque widget, boîte de dialogue, formulaire et jeu de colonnes de table
 
 - Le garde du layout contrôle l’accès à la page. Chaque fonction serveur appelée par la page a quand même besoin de `authorized(permission)` ; voir [Rôles et permissions](/docs/guides/roles-and-permissions).
 - `/admin` est exclu du prérendu.
-- Ajoutez les tests de route de la fonctionnalité dans `src/routes/__test__/admin-<feature>-routes.component.test.tsx` et `admin-<feature>-loaders.test.ts`, les tests de widgets dans `src/presentation/components/custom/admin/__test__/` et la page dans `e2e/data/<feature>.pages.ts`. Listez chaque parcours que la page ajoute dans `e2e/data/<feature>.flows.ts` avec le test qui l’exécute, ce que vérifie `bun run check:flows`, puis lancez `bun run check:i18n`, `bun run test:coverage` et `bun run check:features`.
+- Ajoutez les tests de route de la fonctionnalité dans `src/routes/__test__/admin-<feature>-routes.component.test.tsx` et `admin-<feature>-loaders.test.ts`, les tests de widgets dans `src/presentation/components/custom/admin/<feature>/__test__/` et la page dans `e2e/data/<feature>.pages.ts`. Listez chaque parcours que la page ajoute dans `e2e/data/<feature>.flows.ts` avec le test qui l’exécute, ce que vérifie `bun run check:flows`, puis lancez `bun run check:i18n`, `bun run test:coverage` et `bun run check:features`.

@@ -4,7 +4,7 @@
     "components": "~/src/presentation/components",
     "hooks": "~/src/hooks",
     "ui": "~/src/presentation/components/shadcn",
-    "utils": "~/src/lib/cn"
+    "utils": "~/src/integrations/tailwindcss/tailwindcss.utils"
   },
   "iconLibrary": "lucide",
   "menuAccent": "subtle",

@@ -41,7 +41,7 @@ Agents find code with text search, such as `grep` or `rg`, and by reading the fi
 
 A session that works on one issue works in your own checkout, on the issue's branch, so your editor shows each change as it is made. [Agents side by side](/docs/agents/parallel-agents) each get a Git worktree of their own, as [Git and pull requests](/docs/conventions/git-workflow#branches-and-worktrees) describes. `git worktree add` runs the `post-checkout` hook, which installs the Git hook dispatcher and the dependencies of the new worktree, and `vp hooks status` shows whether the hooks are active there.
 
-When a Claude Code session starts, `src/platform/agent-hooks/output-free-test-port.ts` prints the first port from <RepositoryFact name="testServerFirstPort" /> to <RepositoryFact name="testServerLastPort" /> that nothing listens on, with the `PLAYWRIGHT_BASE_URL` to run the browser tests with, or says that every port is taken. [Several agents at once](/docs/agents/parallel-agents) explains why each agent needs its own port.
+When a Claude Code session starts, `src/lib/agent-hooks/output-free-test-port.ts` prints the first port from <RepositoryFact name="testServerFirstPort" /> to <RepositoryFact name="testServerLastPort" /> that nothing listens on, with the `PLAYWRIGHT_BASE_URL` to run the browser tests with, or says that every port is taken. [Several agents at once](/docs/agents/parallel-agents) explains why each agent needs its own port.
 
 ## Related pages
 

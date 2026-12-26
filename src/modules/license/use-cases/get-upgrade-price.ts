@@ -14,8 +14,8 @@ import { canUpgrade } from "~/src/modules/license/license.upgrades"
 import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 
-import { logger } from "~/src/lib/logger"
-import { attemptAsync } from "~/src/lib/result"
+import { logger } from "~/src/lib/errors/logger"
+import { attemptAsync } from "~/src/lib/errors/result"
 
 export const getUpgradePrice = createServerFn({ method: "GET" })
   .middleware([authorized()])
@@ -48,5 +48,5 @@ export const getUpgradePrice = createServerFn({ method: "GET" })
     return { outcome: READ_OUTCOME.UNAVAILABLE } as const
   })
 
-export const upgradePriceQuery = (input: License["getUpgradePrice"]) =>
-  queryOptions({ queryFn: () => getUpgradePrice({ data: input }), queryKey: [...LICENSE_QUERY_KEYS.UPGRADE_PRICE, input.tier] })
+export const upgradePriceQuery = ({ tier }: License["getUpgradePrice"]) =>
+  queryOptions({ queryFn: () => getUpgradePrice({ data: { tier } }), queryKey: [...LICENSE_QUERY_KEYS.UPGRADE_PRICE, tier] })

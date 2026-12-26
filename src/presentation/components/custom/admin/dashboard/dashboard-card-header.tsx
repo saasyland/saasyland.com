@@ -2,7 +2,7 @@ import type { ComponentProps, JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { LinkButton } from "~/src/presentation/components/shadcn/button"
+import { LinkButton } from "~/src/presentation/components/shadcn/button/link-button"
 import { CardAction, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
 interface DashboardCardHeaderProps extends Omit<ComponentProps<typeof CardHeader>, "children" | "title"> {

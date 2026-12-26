@@ -6,14 +6,14 @@ import type { Withdrawal } from "~/src/modules/withdrawal/withdrawal.types"
 
 import { REFUND_TERMS } from "~/src/data/refunds"
 
-import { focusElement } from "~/src/lib/focus-element"
+import { focusElement } from "~/src/lib/browser/focus-element"
 
 const RECEIPT_DETAILS = ["name", "reference", "email"] as const
 
 export const WithdrawalReceipt = ({ receipt }: { readonly receipt: Withdrawal["receipt"] }): JSX.Element => {
   const t = useTranslations()
 
-  const acknowledgement = receipt.acknowledged ? "acknowledged" : "unacknowledged"
+  const { acknowledged, email } = receipt
 
   return (
     <div className="flex flex-col gap-4">
@@ -35,7 +35,9 @@ export const WithdrawalReceipt = ({ receipt }: { readonly receipt: Withdrawal["r
           ))}
         </dl>
       </div>
-      <p className="text-sm text-muted-foreground">{t(`pages.withdrawal.receipt.${acknowledgement}`, { email: receipt.email })}</p>
+      <p className="text-sm text-muted-foreground">
+        {acknowledged ? t("pages.withdrawal.receipt.acknowledged", { email }) : t("pages.withdrawal.receipt.unacknowledged", { email })}
+      </p>
       <p className="text-sm text-muted-foreground">{t("pages.withdrawal.receipt.next", { days: REFUND_TERMS.REIMBURSEMENT_DAYS })}</p>
     </div>
   )

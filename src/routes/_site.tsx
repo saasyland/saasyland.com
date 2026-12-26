@@ -2,11 +2,11 @@ import type { JSX } from "react"
 
 import { Outlet, createFileRoute, useMatches } from "@tanstack/react-router"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import { SITE_HEADER_ID } from "~/src/modules/_core/constants/element-ids"
 
-import { cn } from "~/src/lib/cn"
-
-import { BackToTop } from "~/src/presentation/components/custom/back-to-top"
+import { BackToTop } from "~/src/presentation/components/custom/navigation/back-to-top"
 import { Navigation } from "~/src/presentation/components/custom/navigation/navigation"
 
 const PAINT_AFTER_HEADER = { blocking: "render", href: `#${SITE_HEADER_ID}`, rel: "expect" } as const

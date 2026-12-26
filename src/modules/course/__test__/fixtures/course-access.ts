@@ -1,27 +1,19 @@
-import { linkOptions } from "@tanstack/react-router"
-import { vi } from "vite-plus/test"
-
 import { USERS } from "~/src/modules/course/__test__/fixtures/catalogue"
-import type { CourseAccessGrant, CourseAccessUse } from "~/src/modules/lesson/lesson.access"
+import type { Viewer } from "~/src/modules/lesson/lesson.access"
 
-import { ROUTES } from "~/src/routes"
+interface ViewerModule {
+  readonly resolveStoredViewer: () => Promise<Viewer | undefined>
+  readonly resolveViewer: () => Promise<Viewer | undefined>
+}
 
-const TEST_GRANT = {
-  holders: "coursePassHolders",
-  holds: (userId: string) => Promise.resolve(userId === USERS.ENTITLED),
-  includedWith: ["coursePass"],
-  key: "test",
-  offer: "coursePass",
-  price: 100,
-  recordUse: vi.fn<(use: CourseAccessUse) => Promise<void>>(() => Promise.resolve()),
-  unlock: () => linkOptions({ to: ROUTES.COURSES }),
-} as const satisfies CourseAccessGrant
+const withPurchase = (viewer: Viewer | undefined): Viewer | undefined =>
+  viewer?.userId === USERS.ENTITLED ? { ...viewer, emailVerified: true, ownsCourses: true } : viewer
 
-export const TEST_COURSE_ACCESS = [TEST_GRANT] as const
+export const withTestCourseAccess = async (importOriginal: () => Promise<ViewerModule>): Promise<ViewerModule> => {
+  const { resolveStoredViewer, resolveViewer } = await importOriginal()
 
-export const withTestCourseAccess = async <Access extends object>(importOriginal: () => Promise<Access>) => ({
-  ...(await importOriginal()),
-  COURSE_ACCESS_GRANTS: TEST_COURSE_ACCESS,
-  holdsCourseAccess: TEST_GRANT.holds,
-  recordCourseAccessUse: TEST_GRANT.recordUse,
-})
+  return {
+    resolveStoredViewer: async () => withPurchase(await resolveStoredViewer()),
+    resolveViewer: async () => withPurchase(await resolveViewer()),
+  }
+}

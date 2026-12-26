@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { useTreeContext } from "fumadocs-ui/contexts/tree"
 
-import { folderEntries } from "~/src/lib/docs-tree"
+import { folderEntries } from "~/src/integrations/fumadocs/fumadocs.tree"
 
 import { DocsMapEntry } from "~/src/presentation/components/custom/docs/docs-map-entry"
 import { DocsMapTitle } from "~/src/presentation/components/custom/docs/docs-map-title"

@@ -4,19 +4,19 @@ import { cleanup } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
 import { afterEach, describe, expect, it } from "vite-plus/test"
 
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
-
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
-import { SignUpOrderSummaryPending } from "~/src/presentation/components/custom/app/sign-up-order-summary-pending"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { busyMarkup, markupOf } from "~/src/lib/testing/lib/skeleton"
+
 import { AcceptInvitationPending } from "~/src/presentation/components/custom/auth/accept-invitation-pending"
 import { AuthPending } from "~/src/presentation/components/custom/auth/auth-pending"
 import { ForgotPasswordPending } from "~/src/presentation/components/custom/auth/forgot-password-pending"
 import { ResetPasswordPending } from "~/src/presentation/components/custom/auth/reset-password-pending"
 import { SignInPending } from "~/src/presentation/components/custom/auth/sign-in-pending"
+import { SignUpOrderSummaryPending } from "~/src/presentation/components/custom/auth/sign-up-order-summary-pending"
 import { SignUpPending } from "~/src/presentation/components/custom/auth/sign-up-pending"
 import { TwoFactorPending } from "~/src/presentation/components/custom/auth/two-factor-pending"
 import { TwoFactorSetupPending } from "~/src/presentation/components/custom/auth/two-factor-setup-pending"

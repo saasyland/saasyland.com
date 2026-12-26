@@ -53,5 +53,5 @@ export const seedDemoSubscribers: DemoSeed = async (now) => {
     }),
   )
 
-  return `Demo newsletter subscribers: ${String(DEMO_SUBSCRIBERS.length)}`
+  return `Demo newsletter subscribers: ${DEMO_SUBSCRIBERS.length}`
 }

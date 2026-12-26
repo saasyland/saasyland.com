@@ -2,7 +2,7 @@ import { globSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 import type { ESTree } from "vite/rolldown/utils"
 
-import { BINDING_KIND, type ModuleBinding, type SourceModule, analyzeModule } from "~/src/platform/features/module-bindings"
+import { BINDING_KIND, type ModuleBinding, type SourceModule, analyzeModule } from "~/src/lib/features/module-bindings"
 
 const ROUTER_PACKAGES = new Set(["@tanstack/react-router", "@tanstack/router-core"])
 const SERVER_FUNCTION_FACTORY = "createServerFn("
@@ -22,7 +22,7 @@ const HANDLED_BY = new Map<string, ReadonlySet<string>>([
 const QUERY_CALLERS = new Set<string>([CALLER.MUTATION_FUNCTION, CALLER.QUERY_FUNCTION])
 
 const SOURCE_FILES = "src/**/*.{ts,tsx}"
-const SKIPPED_SOURCES = /__test__|\.test\.|src\/platform\/testing\/|routeTree\.gen\.ts/u
+const SKIPPED_SOURCES = /__test__|\.test\.|src\/lib\/testing\/|routeTree\.gen\.ts/u
 const DECLARATION_FILE = ".d.ts"
 
 interface Source {
@@ -99,7 +99,7 @@ const unhandledServerFunctionUses = (files: ReadonlyMap<string, string>): string
               .filter((thrown) => HANDLED_BY.get(thrown)?.has(caller) !== true)
               .map(
                 (thrown) =>
-                  `${path}:${String(lineOf({ node: reference, text }))}: ${name} throws ${thrown}() and reaches ${caller}, which does not handle it`,
+                  `${path}:${lineOf({ node: reference, text })}: ${name} throws ${thrown}() and reaches ${caller}, which does not handle it`,
               )
           }),
       ),

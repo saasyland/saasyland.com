@@ -2,9 +2,9 @@ import { readFileSync } from "node:fs"
 import process from "node:process"
 import * as zod from "zod"
 
-import { SUCCESS_EXIT_CODE, runCommand, scriptArguments } from "~/src/platform/executables"
-
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+
+import { SUCCESS_EXIT_CODE, runCommand, runProgram, scriptArguments } from "~/src/lib/programs/executables"
 
 const VERIFY_SCRIPT_INFIX = ":verify:"
 
@@ -30,20 +30,24 @@ const firstFailure = (checks: readonly string[]): number => {
   return SUCCESS_EXIT_CODE
 }
 
-if (import.meta.main) {
+const main = (): void => {
   const [environment] = scriptArguments()
 
-  if (environment !== ENVIRONMENT.PREVIEW && environment !== ENVIRONMENT.PRODUCTION) {
-    throw new Error(`Expected ${ENVIRONMENT.PREVIEW} or ${ENVIRONMENT.PRODUCTION}`)
+  if (environment === ENVIRONMENT.PREVIEW || environment === ENVIRONMENT.PRODUCTION) {
+    const { scripts } = packageSchema.parse(JSON.parse(readFileSync("package.json", "utf8")))
+
+    const status = firstFailure(deployChecks({ environment, scripts }))
+
+    if (status === SUCCESS_EXIT_CODE) {
+      process.stdout.write(`Ran every <name>${VERIFY_SCRIPT_INFIX}${environment} script in package.json.\n`)
+    } else {
+      process.exitCode = status
+    }
+
+    return
   }
 
-  const { scripts } = packageSchema.parse(JSON.parse(readFileSync("package.json", "utf8")))
-
-  const status = firstFailure(deployChecks({ environment, scripts }))
-
-  if (status === SUCCESS_EXIT_CODE) {
-    process.stdout.write(`Ran every <name>${VERIFY_SCRIPT_INFIX}${environment} script in package.json.\n`)
-  } else {
-    process.exitCode = status
-  }
+  throw new Error(`Expected ${ENVIRONMENT.PREVIEW} or ${ENVIRONMENT.PRODUCTION}`)
 }
+
+runProgram({ main, meta: import.meta })

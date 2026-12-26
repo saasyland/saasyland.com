@@ -17,7 +17,7 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
 import { UserSessionList } from "~/src/presentation/components/custom/admin/users/user-session-list"
-import { ConfirmDialog } from "~/src/presentation/components/custom/confirm-dialog"
+import { ConfirmDialog } from "~/src/presentation/components/custom/feedback/confirm-dialog"
 
 const route = getRouteApi("/admin/users/$userId")
 
@@ -28,7 +28,7 @@ export const UserSessions = (): JSX.Element => {
 
   const { userId } = route.useParams()
   const user = useSuspenseQuery(getUserQuery({ userId })).data
-  const { data: sessions } = useSuspenseQuery(listUserSessionsQuery({ userId }))
+  const { data } = useSuspenseQuery(listUserSessionsQuery({ userId }))
 
   const revokeSessions = useMutation({
     ...revokeUserSessionsMutation,
@@ -52,7 +52,7 @@ export const UserSessions = (): JSX.Element => {
         <CardDescription>{t("description", { name: user.name })}</CardDescription>
         <CardAction>
           <AlertDialogTrigger>
-            <Button isDisabled={sessions.length === 0 || revokeSessions.isPending} size="sm" variant="outline">
+            <Button isDisabled={data.length === 0 || revokeSessions.isPending} size="sm" variant="outline">
               {t("revokeAll")}
             </Button>
             <ConfirmDialog

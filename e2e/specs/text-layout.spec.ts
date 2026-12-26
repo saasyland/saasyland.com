@@ -72,7 +72,7 @@ const fontsLoaded = async (page: Page): Promise<void> => {
 }
 
 for (const viewport of TEXT_LAYOUT_VIEWPORTS) {
-  test(`the admin course form and tables keep every line of text whole, clear of the others and inside the window at ${String(viewport.width)} px`, async ({
+  test(`the admin course form and tables keep every line of text whole, clear of the others and inside the window at ${viewport.width} px`, async ({
     appPage,
     page,
   }) => {
@@ -90,7 +90,7 @@ for (const viewport of TEXT_LAYOUT_VIEWPORTS) {
 }
 
 for (const { path, viewport } of NARROW_PAGES) {
-  test(`the page header of ${path}, its tabs and its language picker keep their text whole at ${String(viewport.width)} px in every locale`, async ({
+  test(`the page header of ${path}, its tabs and its language picker keep their text whole at ${viewport.width} px in every locale`, async ({
     appPage,
     page,
   }) => {
@@ -247,7 +247,7 @@ test("every admin grid on a phone keeps its columns pinned only while they leave
 })
 
 for (const { endInset, seeThrough, viewport, where } of PINNING_SIDES) {
-  test(`the users grid's pinned columns at ${String(viewport.width)} px ${where} in the server's HTML, before the page hydrates and after`, async ({
+  test(`the users grid's pinned columns at ${viewport.width} px ${where} in the server's HTML, before the page hydrates and after`, async ({
     appPage,
     page,
   }) => {
@@ -305,7 +305,7 @@ test("the landing page's command builder keeps every option and label whole, cle
     await expect(builder.getByRole("radiogroup").first()).toBeVisible()
     await fontsLoaded(page)
 
-    expect(await textLayoutProblems(builder), `command builder at ${String(viewport.width)}px`).toStrictEqual(CLEAR)
+    expect(await textLayoutProblems(builder), `command builder at ${viewport.width}px`).toStrictEqual(CLEAR)
   }
 })
 

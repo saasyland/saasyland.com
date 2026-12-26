@@ -1,8 +1,8 @@
 import { cleanup } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vite-plus/test"
 
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { busyMarkup, markupOf } from "~/src/lib/testing/lib/skeleton"
 
 import { AppDeleteAccountPending } from "~/src/presentation/components/custom/app/app-delete-account-pending"
 import { AppPending } from "~/src/presentation/components/custom/app/app-pending"

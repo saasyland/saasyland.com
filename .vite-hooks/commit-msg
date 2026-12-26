@@ -1,1 +1,1 @@
-bun src/platform/git-hooks/commit-msg.ts "$1"
+bun src/lib/git-hooks/check-commit.ts "$1"

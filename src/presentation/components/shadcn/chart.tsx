@@ -2,7 +2,7 @@ import type { ComponentProps } from "react"
 
 import { ResponsiveContainer } from "recharts"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 const INITIAL_DIMENSION = { height: 200, width: 320 } as const
 

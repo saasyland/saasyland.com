@@ -11,7 +11,8 @@ import { confirmAccountDeletionMutation } from "~/src/modules/user/use-cases/con
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { Button, LinkButton } from "~/src/presentation/components/shadcn/button"
+import { Button } from "~/src/presentation/components/shadcn/button"
+import { LinkButton } from "~/src/presentation/components/shadcn/button/link-button"
 import { Card, CardContent, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
 import { AccountDeletionConsequences } from "~/src/presentation/components/custom/settings/account-deletion-consequences"

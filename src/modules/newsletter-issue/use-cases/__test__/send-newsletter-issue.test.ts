@@ -2,11 +2,6 @@ import { eq } from "drizzle-orm"
 import { createHash } from "node:crypto"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { failNextResendDelivery } from "~/src/platform/testing/lib/resend"
-import { signInAs } from "~/src/platform/testing/lib/session"
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -29,6 +24,11 @@ import { sendNewsletterIssue, sendNewsletterIssueMutation } from "~/src/modules/
 import { NEWSLETTER_STATUS, NEWSLETTER_TOKEN_LENGTH } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
 import { rateLimit } from "~/src/modules/rate-limit/rate-limit.schema"
+
+import { executeMutation } from "~/src/lib/testing/lib/query"
+import { failNextResendDelivery } from "~/src/lib/testing/lib/resend"
+import { signInAs } from "~/src/lib/testing/lib/session"
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
@@ -74,8 +74,8 @@ const subscriber = ({
   readonly index: number
   readonly overrides?: Partial<typeof newsletterSubscriber.$inferInsert>
 }) => ({
-  email: `reader${String(index)}@example.test`,
-  id: `reader-${String(index)}`,
+  email: `reader${index}@example.test`,
+  id: `reader-${index}`,
   locale: I18N.DEFAULT_LOCALE,
   status: NEWSLETTER_STATUS.SUBSCRIBED,
   subscribedAt: CONFIRMED_AT,
@@ -224,7 +224,7 @@ describe("send-newsletter-issue", () => {
       sentCount: 5,
       status: NEWSLETTER_ISSUE_STATUS.SENT,
     })
-    expect(getSentEmails().flatMap(({ to }) => to)).toStrictEqual([1, 2, 3, 4, 5].map((index) => `reader${String(index)}@example.test`))
+    expect(getSentEmails().flatMap(({ to }) => to)).toStrictEqual([1, 2, 3, 4, 5].map((index) => `reader${index}@example.test`))
   })
 
   it("keeps calling the server until the issue is sent when the admin sends it", async () => {
@@ -296,7 +296,7 @@ describe("send-newsletter-issue when something stands in its way", () => {
       sentCount: 3,
       status: NEWSLETTER_ISSUE_STATUS.SENT,
     })
-    expect(getSentEmails().flatMap(({ to }) => to)).toStrictEqual([1, 2, 3].map((index) => `reader${String(index)}@example.test`))
+    expect(getSentEmails().flatMap(({ to }) => to)).toStrictEqual([1, 2, 3].map((index) => `reader${index}@example.test`))
   })
 
   it("answers not found for an issue that does not exist", async () => {

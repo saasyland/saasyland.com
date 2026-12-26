@@ -4,20 +4,6 @@ import type { models } from "@polar-sh/sdk/2026-10"
 import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { type PolarCatalogue, type PolarProduct, signedPolarWebhook } from "~/src/platform/testing/lib/polar"
-import { executeQuery } from "~/src/platform/testing/lib/query"
-import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
-import {
-  createPolarOrder,
-  grantPolarLicenseKey,
-  payPolarCheckout,
-  polarLicenseKeyOf,
-  refundPolarOrder,
-  revokePolarLicenseKey,
-  seedPolarCatalogue,
-} from "~/src/platform/testing/mocks/polar"
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import { signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -32,6 +18,20 @@ import { LICENSE_CHECKOUT_FIELD, LICENSE_TIER, LICENSE_WEBHOOK_EVENTS } from "~/
 import { license } from "~/src/modules/license/license.schema"
 import { upgradePriceQuery } from "~/src/modules/license/use-cases/get-upgrade-price"
 import { currentOrdersQuery } from "~/src/modules/order/use-cases/get-current-orders"
+
+import { type PolarCatalogue, type PolarProduct, signedPolarWebhook } from "~/src/lib/testing/lib/polar"
+import { executeQuery } from "~/src/lib/testing/lib/query"
+import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
+import {
+  createPolarOrder,
+  grantPolarLicenseKey,
+  payPolarCheckout,
+  polarLicenseKeyOf,
+  refundPolarOrder,
+  revokePolarLicenseKey,
+  seedPolarCatalogue,
+} from "~/src/lib/testing/mocks/polar"
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import { ROUTES } from "~/src/routes"
 

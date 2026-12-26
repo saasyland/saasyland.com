@@ -15,17 +15,18 @@ import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 
 import { useEditorLesson } from "~/src/hooks/use-editor-lesson"
 
-import { recordHead } from "~/src/lib/not-found"
+import { recordHead } from "~/src/lib/seo/not-found"
 
-import { LinkButton } from "~/src/presentation/components/shadcn/button"
+import { LinkButton } from "~/src/presentation/components/shadcn/button/link-button"
 
 import { AdminLessonEditorPending } from "~/src/presentation/components/custom/admin/courses/admin-lesson-editor-pending"
 import { LessonForm } from "~/src/presentation/components/custom/admin/courses/lesson-form"
 import { LessonMaterials } from "~/src/presentation/components/custom/admin/courses/lesson-materials"
 import { LessonVideo } from "~/src/presentation/components/custom/admin/courses/lesson-video"
-import { DefaultNotFound } from "~/src/presentation/components/custom/default-not-found"
-import { PageHeader } from "~/src/presentation/components/custom/page-header"
-import { ADMIN_PAGE_CLASS } from "~/src/presentation/components/custom/workspace-styles"
+import { DefaultNotFound } from "~/src/presentation/components/custom/page/default-not-found"
+import { PageHeader } from "~/src/presentation/components/custom/page/page-header"
+
+import { ADMIN_PAGE_CLASS } from "~/src/presentation/styles/classes/page"
 
 import { ROUTES } from "~/src/routes"
 

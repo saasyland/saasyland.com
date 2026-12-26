@@ -45,14 +45,13 @@ The work goes into a use case of that module, which takes Polar's record, as `re
 
     handle: async (event) => {
       if (isOneOf(SUBSCRIPTION_WEBHOOK_EVENTS, event)) {
-        const { recordSubscription } = await import("~/src/modules/subscription/use-cases/record-subscription")
         await recordSubscription(event.data)
       }
     },
   },
 ```
 
-`isOneOf` tells TypeScript which record the event carries. Import the use case inside `handle`: `polar:verify` reads this file outside the Worker, where the use case cannot load.
+`isOneOf` tells TypeScript which record the event carries. Then add the constant from step 1 to `POLAR_EVENTS` in `src/integrations/polar/polar.verify.ts`, which `polar:verify` compares with Polar. A test fails when the two lists differ.
 
 Several elements may list the same event. They run at the same time, and when one fails, the others still finish. Polar then repeats the event for all of them, which is the other reason why each must be safe to run twice.
 

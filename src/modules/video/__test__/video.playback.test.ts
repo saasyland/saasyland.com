@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { changedSignature } from "~/src/platform/testing/lib/changed-signature"
-
 import { MILLISECONDS_PER_HOUR, MILLISECONDS_PER_SECOND, SECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
 import { createPlayback, verifyPlayback } from "~/src/modules/video/video.playback"
 import type { Video } from "~/src/modules/video/video.types"
+
+import { changedSignature } from "~/src/lib/testing/lib/changed-signature"
 
 const SECRET = "a-test-secret-that-is-long-enough"
 const VIDEO_ID = "0195a2b4-6c8d-7e9f-8a0b-1c2d3e4f5a6b"

@@ -9,6 +9,7 @@ import {
   GITHUB_JWT,
   GITHUB_REPOSITORY,
   GITHUB_REQUEST_TIMEOUT_MS,
+  GITHUB_SIGNING_ALGORITHM,
   GITHUB_TOKEN_CACHE_KEY,
   GITHUB_TOKEN_REFRESH_MARGIN_MS,
 } from "~/src/integrations/github/github.constants"
@@ -16,26 +17,18 @@ import {
 import { HTTP_METHOD } from "~/src/modules/_core/constants/api"
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 
-const SIGNING_ALGORITHM = { hash: "SHA-256", name: "RSASSA-PKCS1-v1_5" } as const
-
 const tokenResponseSchema = zod.object({ expires_at: zod.iso.datetime(), token: zod.string().min(1) })
 
 const cachedTokenSchema = zod.object({ expiresAt: zod.number(), token: zod.string().min(1) })
 
 const encoder = new TextEncoder()
 
-const base64Url = (bytes: Uint8Array): string =>
-  btoa(String.fromCodePoint(...bytes))
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replaceAll("=", "")
+const base64Url = (bytes: Uint8Array): string => bytes.toBase64({ alphabet: "base64url", omitPadding: true })
 
 const jsonSegment = (value: object): string => base64Url(encoder.encode(JSON.stringify(value)))
 
-const decodeBase64 = (text: string): Uint8Array<ArrayBuffer> => Uint8Array.from(atob(text), (character) => Number(character.codePointAt(0)))
-
 const signingKey = (privateKey: string): Promise<CryptoKey> =>
-  crypto.subtle.importKey("pkcs8", decodeBase64(privateKey), SIGNING_ALGORITHM, false, ["sign"])
+  crypto.subtle.importKey("pkcs8", Uint8Array.fromBase64(privateKey), GITHUB_SIGNING_ALGORITHM, false, ["sign"])
 
 export const createAppJwt = async ({
   gitHubAppCredentials: { appId, privateKey },
@@ -50,7 +43,7 @@ export const createAppJwt = async ({
     iat: issuedAt,
     iss: appId,
   })}`
-  const signature = await crypto.subtle.sign(SIGNING_ALGORITHM, await signingKey(privateKey), encoder.encode(unsigned))
+  const signature = await crypto.subtle.sign(GITHUB_SIGNING_ALGORITHM, await signingKey(privateKey), encoder.encode(unsigned))
 
   return `${unsigned}.${base64Url(new Uint8Array(signature))}`
 }
@@ -75,7 +68,7 @@ const requestInstallationToken = async (credentials: GitHubAppCredentials): Prom
     return token
   }
 
-  throw new Error(`GitHub refused the installation token (${String(response.status)})`)
+  throw new Error(`GitHub refused the installation token (${response.status})`)
 }
 
 export const installationToken = async (credentials: GitHubAppCredentials): Promise<string> => {

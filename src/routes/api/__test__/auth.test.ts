@@ -1,10 +1,9 @@
 import { assert, describe, expect, it, vi } from "vite-plus/test"
 
 import { auth } from "~/src/integrations/better-auth/auth.server"
+import { createNonce } from "~/src/integrations/cloudflare-workers/workers.content-security-policy"
 
 import { Route as AuthRoute } from "~/src/routes/api/auth.$"
-
-import { createNonce } from "~/src/lib/content-security-policy"
 
 import { getRouter } from "~/src/router"
 import { ROUTES } from "~/src/routes"

@@ -6,7 +6,7 @@ import { docsHead, docsStructuredData, loadDocsPage } from "~/src/integrations/f
 
 import { DocsContent } from "~/src/presentation/components/custom/docs/docs-content"
 import { DocsIndexPending } from "~/src/presentation/components/custom/docs/docs-index-pending"
-import { StructuredData } from "~/src/presentation/components/custom/structured-data"
+import { StructuredData } from "~/src/presentation/components/custom/document/structured-data"
 
 const DocumentationIndexPage = (): JSX.Element => {
   const page = Route.useLoaderData()

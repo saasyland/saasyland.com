@@ -3,8 +3,6 @@ import { env } from "cloudflare:workers"
 import type { models } from "@polar-sh/sdk/2026-10"
 import { beforeEach, expect, it, vi } from "vite-plus/test"
 
-import { createPolarOrder, grantPolarLicenseKey, polarLicenseKeyOf, revokePolarLicenseKey } from "~/src/platform/testing/mocks/polar"
-
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR_LICENSE_KEY_STATUS, POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 
@@ -14,6 +12,8 @@ import { upgradeMetadata } from "~/src/modules/license/license.upgrades"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import { restoreLicense } from "~/src/modules/license/use-cases/restore-license"
 import { user } from "~/src/modules/user/user.schema"
+
+import { createPolarOrder, grantPolarLicenseKey, polarLicenseKeyOf, revokePolarLicenseKey } from "~/src/lib/testing/mocks/polar"
 
 const USER_ID = "restore-owner"
 

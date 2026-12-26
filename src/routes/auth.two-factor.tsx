@@ -7,7 +7,7 @@ import { authSearchSchema } from "~/src/integrations/better-auth/auth.zod"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { pageHead } from "~/src/lib/seo"
+import { pageHead } from "~/src/lib/seo/seo"
 
 import { TwoFactorForm } from "~/src/presentation/components/custom/auth/two-factor-form"
 import { TwoFactorPending } from "~/src/presentation/components/custom/auth/two-factor-pending"

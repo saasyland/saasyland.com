@@ -4,7 +4,7 @@ import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { PostFinderLayoutPending } from "~/src/presentation/components/custom/blog/post-finder-layout-pending"
 import { PostRowsPending } from "~/src/presentation/components/custom/blog/post-rows-pending"
-import { ContentPagePending } from "~/src/presentation/components/custom/content-page-pending"
+import { ContentPagePending } from "~/src/presentation/components/custom/page/content-page-pending"
 
 export const BlogArchivePending = (): JSX.Element => (
   <ContentPagePending>

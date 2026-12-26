@@ -3,14 +3,15 @@ import { useMemo } from "react"
 import { createColumnHelper } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
-import { DATA_GRID_ALIGN, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import type { TrafficCountry } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.traffic"
+import { DATA_GRID_ALIGN, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
+import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
-import type { TrafficCountry } from "~/src/lib/analytics"
-
-import { ANALYTICS_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/analytics/analytics-column-sizes"
 import { AnalyticsCountCell } from "~/src/presentation/components/custom/admin/analytics/analytics-count-cell"
 import { DataGridCountryCell } from "~/src/presentation/components/custom/data-grid/data-grid-country-cell"
+
+import { ANALYTICS_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/analytics"
 
 export const COUNTRY_GRID_ID = "analytics-countries"
 

@@ -2,8 +2,9 @@ import type { JSX } from "react"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { POLAR_DISCOUNT_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/products/products-column-sizes"
 import { DataGridPending } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
+
+import { POLAR_DISCOUNT_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/products"
 
 const POLAR_DISCOUNT_PENDING_COLUMNS = [
   {

@@ -60,19 +60,19 @@ export const TEST_COURSE_LICENSE = {
 } as const
 
 const cliTestLicense = (parallelIndex: number) => {
-  const id = `test-cli-${String(parallelIndex)}`
+  const id = `test-cli-${parallelIndex}`
 
   return {
     activation: { ...TEST_LICENSE.activation, id: `00000000-0000-4000-8000-${String(parallelIndex).padStart(UUID_NODE_DIGITS, "0")}` },
     id: `${id}-license`,
-    key: `SAASY-TEST-CLI-${String(parallelIndex)}`,
+    key: `SAASY-TEST-CLI-${parallelIndex}`,
     polarCustomerId: `cus_${id}`,
     polarLicenseKeyId: `lk_${id}`,
     polarOrderId: `ord_${id}`,
     purchaseCreatedAt: TEST_PURCHASE_CREATED_AT,
     status: LICENSE_STATUS.ACTIVE,
     tier: LICENSE_TIER.CORE,
-    user: { email: `${id}@example.test`, id, name: `Test CLI Licensee ${String(parallelIndex)}`, role: ROLE_CODES.CUSTOMER },
+    user: { email: `${id}@example.test`, id, name: `Test CLI Licensee ${parallelIndex}`, role: ROLE_CODES.CUSTOMER },
   } as const
 }
 

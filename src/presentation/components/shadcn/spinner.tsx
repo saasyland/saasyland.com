@@ -3,7 +3,7 @@ import type { ComponentProps } from "react"
 import { Loader2Icon } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 const Spinner = ({ "aria-label": ariaLabel, className, ...props }: Readonly<ComponentProps<"svg"> & { "aria-label"?: string }>) => {
   const t = useTranslations("components.shadcn.spinner")

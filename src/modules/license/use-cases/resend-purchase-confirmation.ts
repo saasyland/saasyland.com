@@ -21,19 +21,19 @@ export const resendPurchaseConfirmation = createServerFn({ method: "POST" })
   ])
   .validator((input: License["resendPurchaseConfirmation"]) => licenseZodSchemas.resendPurchaseConfirmation.parse(input))
   .handler(async ({ context: { auth }, data: { userId } }) => {
-    const { license: current, recipient } = await getActiveLicenseHolder(userId)
+    const holder = await getActiveLicenseHolder(userId)
 
-    const order = await polar.orders.get(current.polarOrderId)
+    const order = await polar.orders.get(holder.license.polarOrderId)
     await sendPurchaseConfirmationEmail({
       delivery: v7(),
       order,
-      recipient,
-      tier: current.tier,
-      withdrawalConsent: current.withdrawalConsentAt !== null,
+      recipient: holder.recipient,
+      tier: holder.license.tier,
+      withdrawalConsent: Boolean(holder.license.withdrawalConsentAt),
     })
     await recordRequestAuditEvent({ action: AUDIT_LOG_ACTION.RESEND_PURCHASE_CONFIRMATION, actorId: auth.user.id, targetId: userId })
 
-    return { email: recipient.email }
+    return { email: holder.recipient.email }
   })
 
 export const resendPurchaseConfirmationMutation = mutationOptions({

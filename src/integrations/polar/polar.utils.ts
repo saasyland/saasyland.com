@@ -7,6 +7,7 @@ import {
   POLAR_CHECKOUT_LANGUAGES,
   POLAR_DISCOUNT_METADATA,
   POLAR_ORGANIZATION_SLUG,
+  REGIONAL_COUNTRIES_SEPARATOR,
 } from "~/src/integrations/polar/polar.constants"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
@@ -20,8 +21,6 @@ export const polarCheckoutLanguage = (locale: SupportedLocale): string =>
   POLAR_CHECKOUT_LANGUAGES[locale] ?? POLAR_CHECKOUT_DEFAULT_LANGUAGE
 
 export const isPolarCheckoutTranslated = (locale: SupportedLocale): boolean => locale in POLAR_CHECKOUT_LANGUAGES
-
-const REGIONAL_COUNTRIES_SEPARATOR = ","
 
 const metadataTextSchema = zod.string()
 

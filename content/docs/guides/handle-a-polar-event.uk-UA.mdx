@@ -45,14 +45,13 @@ export const SUBSCRIPTION_WEBHOOK_EVENTS = [POLAR_WEBHOOK_EVENT.SUBSCRIPTION_CRE
 
     handle: async (event) => {
       if (isOneOf(SUBSCRIPTION_WEBHOOK_EVENTS, event)) {
-        const { recordSubscription } = await import("~/src/modules/subscription/use-cases/record-subscription")
         await recordSubscription(event.data)
       }
     },
   },
 ```
 
-`isOneOf` повідомляє TypeScript, який запис несе подія. Імпортуйте сценарій використання всередині `handle`: `polar:verify` читає цей файл поза Worker, а там сценарій завантажити неможливо.
+`isOneOf` повідомляє TypeScript, який запис несе подія. Потім додайте константу з кроку 1 до `POLAR_EVENTS` у `src/integrations/polar/polar.verify.ts`, який `polar:verify` порівнює з Polar. Коли два списки різняться, тест не проходить.
 
 Одну й ту саму подію можуть містити кілька елементів. Вони виконуються одночасно, і коли один завершується помилкою, інші однаково доходять до кінця. Потім Polar повторює подію для всіх, і це друга причина, чому кожен має безпечно виконуватися двічі.
 

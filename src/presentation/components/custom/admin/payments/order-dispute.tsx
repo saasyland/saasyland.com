@@ -30,11 +30,11 @@ export const OrderDispute = ({ dispute }: { readonly dispute: Order["dispute"] }
   const t = useTranslations()
 
   const optional = ({ shown, value }: { readonly shown: (given: string) => string; readonly value: string | null }): string => {
-    if (value === null) {
-      return t("pages.admin.orders.detail.none")
+    if (value) {
+      return shown(value)
     }
 
-    return shown(value)
+    return t("pages.admin.orders.detail.none")
   }
 
   const values: Record<DisputeDetail, ReactNode> = {

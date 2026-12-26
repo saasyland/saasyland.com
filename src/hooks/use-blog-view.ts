@@ -2,7 +2,7 @@ import { useHydrated, useMatch, useNavigate } from "@tanstack/react-router"
 
 import { BLOG_ARCHIVE, BLOG_SORT } from "~/src/data/blog"
 
-import { revealArchive } from "~/src/lib/reveal-archive"
+import { revealArchive } from "~/src/lib/blog/reveal-archive"
 
 import { ROUTES } from "~/src/routes"
 

@@ -113,6 +113,6 @@ El correo de verificación usa una clave nueva en cada envío, `crypto.randomUUI
 2. Añade `messages/<locale>/emails.<name>.json` en todos los idiomas.
 3. Da nombre a su propósito en el objeto `<MODULE>_EMAIL_PURPOSE` del `<module>.constants.ts` del módulo remitente, que `email-purposes.test.ts` compara con los propósitos de todos los demás módulos, y envíalo desde el caso de uso al que pertenece la acción, pasando `idempotency: { purpose, token }` con el token o el id del registro que lo desencadena.
 4. Cuando un visitante pueda provocar el correo sin tener una cuenta, llama a `withinRecipientRateLimit` (`src/modules/rate-limit/rate-limit.limiter.ts`) antes de enviarlo, como hace `sendVerifyEmail` más arriba, y no envíes nada por encima del límite.
-5. Prueba la plantilla en `src/presentation/emails/__test__/`, y prueba el caso de uso contra el doble de prueba de Resend: lee lo que ha enviado con `getSentEmails(address)` de `~/src/platform/testing/mocks/resend`.
+5. Prueba la plantilla en `src/presentation/emails/__test__/`, y prueba el caso de uso contra el doble de prueba de Resend: lee lo que ha enviado con `getSentEmails(address)` de `~/src/lib/testing/mocks/resend`.
 
 Credenciales de Resend: `RESEND_API_KEY` y `RESEND_EMAIL_FROM`. Los tests nunca contactan con Resend.

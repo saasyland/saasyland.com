@@ -1,15 +1,20 @@
-import { QueryClient } from "@tanstack/react-query"
-import { act, screen, waitFor } from "@testing-library/react"
+import { Suspense } from "react"
+
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { Outlet, RouterProvider, createMemoryHistory, createRootRouteWithContext, createRoute, createRouter } from "@tanstack/react-router"
+import { act, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
-import { IntlProvider } from "use-intl/react"
+import { IntlProvider, useFormatter } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { renderWithRouter } from "~/src/platform/testing/lib/render"
+import { TranslationsProvider } from "~/src/providers/translations-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
+import { requireSignedIn } from "~/src/integrations/better-auth/auth.routes"
 import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { ROOT_NAMESPACES, SIGNED_IN_NAMESPACES, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { AppError } from "~/src/modules/_core/utils/errors"
@@ -18,15 +23,22 @@ import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/se
 import type { updatePreferencesMutation } from "~/src/modules/user/use-cases/update-preferences"
 import { USER_MUTATION_KEYS } from "~/src/modules/user/user.constants"
 
+import { reportBrowserTimezone } from "~/src/lib/testing/lib/browser-timezone"
+import { renderWithRouter } from "~/src/lib/testing/lib/render"
+
 import { PreferencesCard } from "~/src/presentation/components/custom/settings/preferences-card"
 
 import preferencesCardMessages from "~/messages/en-US/components.custom.preferences-card.json"
 import errorsMessages from "~/messages/en-US/errors.json"
 import timezonesMessages from "~/messages/en-US/timezones.json"
+import type { RouterContext } from "~/src/router"
+import { ROUTES } from "~/src/routes"
 
 const SAVED_TIMEZONE = "Europe/Warsaw"
 const BROWSER_TIMEZONE = "Asia/Tokyo"
 const UNLISTED_BROWSER_TIMEZONE = "Etc/GMT+5"
+const SIGNED_IN_AT = new Date("2025-01-01T12:00:00Z")
+const SETTINGS_NAMESPACES = [...SIGNED_IN_NAMESPACES, "timezones"]
 
 const save = vi.hoisted(() => vi.fn<NonNullable<typeof updatePreferencesMutation.mutationFn>>())
 const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
@@ -40,20 +52,10 @@ vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (im
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })
 
+const SignedInAt = () => <time>{useFormatter().dateTime(SIGNED_IN_AT, "time")}</time>
+
 const labels = preferencesCardMessages
 const messages = getTestMessages("en-US")
-
-const SystemDateTimeFormat = Intl.DateTimeFormat
-
-const reportBrowserTimezone = (timeZone: string): void => {
-  vi.spyOn(Intl, "DateTimeFormat").mockImplementation(
-    class extends SystemDateTimeFormat {
-      public constructor(locales?: Intl.LocalesArgument, options?: Intl.DateTimeFormatOptions) {
-        super(locales, { ...options, timeZone: options?.timeZone ?? timeZone })
-      }
-    },
-  )
-}
 
 const renderCard = () => {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } })
@@ -195,5 +197,59 @@ describe("preferences card", () => {
 
     expect(sessionRequest).not.toHaveBeenCalled()
     expect(timezoneField()).toHaveValue(timezonesMessages[SAVED_TIMEZONE])
+  })
+})
+
+describe("the time zone of the signed-in pages", () => {
+  it("shows every date of the signed-in pages in the time zone a user saves", async () => {
+    const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } })
+    const root = createRootRouteWithContext<RouterContext>()({
+      component: () => (
+        <Suspense>
+          <TranslationsProvider>
+            <Outlet />
+          </TranslationsProvider>
+        </Suspense>
+      ),
+    })
+    const settings = createRoute({
+      beforeLoad: requireSignedIn,
+
+      component: () => (
+        <>
+          <SignedInAt />
+          <PreferencesCard />
+        </>
+      ),
+
+      getParentRoute: () => root,
+      path: ROUTES.APP.SETTINGS.INDEX,
+      staticData: { namespaces: SETTINGS_NAMESPACES },
+    })
+    const router = createRouter({
+      context: { queryClient },
+      history: createMemoryHistory({ initialEntries: [ROUTES.APP.SETTINGS.INDEX] }),
+      routeTree: root.addChildren([settings]),
+    })
+    await preloadNamespaces({ locale: I18N.DEFAULT_LOCALE, namespaces: [...ROOT_NAMESPACES, ...SETTINGS_NAMESPACES], queryClient })
+    render(
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    )
+    await act(() => router.load())
+    const user = userEvent.setup({ delay: null })
+
+    expect(screen.getByRole("time")).toHaveTextContent("1:00 PM GMT+1")
+
+    const session = createAuthSessionFixture()
+    sessionRequest.mockResolvedValue({ ...session, user: { ...session.user, timezone: BROWSER_TIMEZONE } })
+    await search({ text: "Tokyo", user })
+    await user.click(await screen.findByRole("option", { name: timezonesMessages[BROWSER_TIMEZONE] }))
+    await user.click(saveButton())
+
+    await waitFor(() => {
+      expect(screen.getByRole("time")).toHaveTextContent("9:00 PM GMT+9")
+    })
   })
 })

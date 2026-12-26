@@ -13,7 +13,7 @@ O dostępie decydują:
 
 Tylko lekcje mają ograniczony dostęp.
 
-Aby udostępnić coś innego wyłącznie kupującym, odczytaj licencję na serwerze funkcją `getLicense(userId)` z `src/modules/license/use-cases/get-license.ts` i sprawdź `status` oraz `tier`, tak jak robi to reguła w `COURSE_ACCESS_GRANTS` (`src/modules/lesson/lesson.access.ts`), przez którą licencja daje dostęp do kursów.
+Aby udostępnić coś innego wyłącznie kupującym, odczytaj licencję na serwerze funkcją `getLicense(userId)` z `src/modules/license/use-cases/get-license.ts` i sprawdź `status` oraz `tier`, tak jak robi to dla kursów `holdsCourseLicense` (`src/modules/license/use-cases/holds-course-license.ts`).
 
 ## Powiązane strony
 

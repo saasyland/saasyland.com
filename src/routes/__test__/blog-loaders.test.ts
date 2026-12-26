@@ -3,8 +3,7 @@ import { getRequest } from "@tanstack/react-start/server"
 import { createTranslator } from "use-intl"
 import { assert, describe, expect, it, vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-
+import { preloadBlogContent } from "~/src/integrations/fumadocs/fumadocs.blog-content"
 import type { BlogIndex, BlogPost } from "~/src/integrations/fumadocs/fumadocs.indexes"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
@@ -17,9 +16,9 @@ import { Route as BlogArchiveRoute } from "~/src/routes/_site._marketing.blog.pa
 
 import { BLOG_ARCHIVE, BLOG_AUTHOR, BLOG_AUTHORS, BLOG_TAG } from "~/src/data/blog"
 
-import { preloadBlogContent } from "~/src/lib/blog-content"
-import { landingNotesQuery } from "~/src/lib/landing-notes"
-import { buildTitle } from "~/src/lib/seo"
+import { landingNotesQuery } from "~/src/lib/landing/landing-notes"
+import { buildTitle } from "~/src/lib/seo/seo"
+import { present } from "~/src/lib/testing/lib/present"
 
 import notFoundMessages from "~/messages/en-US/errors.not-found.json"
 import pagesBlogMessages from "~/messages/en-US/pages.blog.json"
@@ -93,7 +92,7 @@ const { loadBlogIndex } = await vi.hoisted(async () => {
       }),
     ],
     "fr-FR": Array.from({ length: blog.BLOG_ARCHIVE.PAGE_SIZE + 1 }, (_, index) =>
-      post({ fields: { title: `Article ${String(index + 1)}` }, locale: "fr-FR", slug: `article-${String(index + 1)}` }),
+      post({ fields: { title: `Article ${index + 1}` }, locale: "fr-FR", slug: `article-${index + 1}` }),
     ),
     "pl-PL": [post({ fields: { title: "Przewodnik" }, locale: "pl-PL", slug: "guide" })],
   }
@@ -106,7 +105,9 @@ const { loadBlogIndex } = await vi.hoisted(async () => {
 })
 
 vi.mock(import("virtual:content-indexes"), () => ({ loadBlogIndex }))
-vi.mock(import("~/src/lib/blog-content"), () => ({ preloadBlogContent: vi.fn<() => Promise<void>>(() => Promise.resolve()) }))
+vi.mock(import("~/src/integrations/fumadocs/fumadocs.blog-content"), () => ({
+  preloadBlogContent: vi.fn<() => Promise<void>>(() => Promise.resolve()),
+}))
 
 const NOT_FOUND_META = [
   { title: buildTitle({ locale: I18N.DEFAULT_LOCALE, title: notFoundMessages.metadata.title }) },
@@ -223,8 +224,8 @@ describe("blog archive loader", () => {
       blogTitle: frPagesBlogMessages.metadata.title,
       listed: [
         {
-          title: `Article ${String(BLOG_ARCHIVE.PAGE_SIZE + 1)}`,
-          url: `/fr-FR${ROUTES.BLOG.INDEX}/article-${String(BLOG_ARCHIVE.PAGE_SIZE + 1)}`,
+          title: `Article ${BLOG_ARCHIVE.PAGE_SIZE + 1}`,
+          url: `/fr-FR${ROUTES.BLOG.INDEX}/article-${BLOG_ARCHIVE.PAGE_SIZE + 1}`,
         },
       ],
       locale: "fr-FR",

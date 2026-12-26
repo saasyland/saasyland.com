@@ -5,12 +5,6 @@ import { eq } from "drizzle-orm"
 import { createHash } from "node:crypto"
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { failNextResendDelivery } from "~/src/platform/testing/lib/resend"
-import { signInAs, signOut } from "~/src/platform/testing/lib/session"
-import { getSentEmails, resendApi } from "~/src/platform/testing/mocks/resend"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -30,6 +24,12 @@ import {
 import { submitWithdrawalMutation } from "~/src/modules/withdrawal/use-cases/submit-withdrawal"
 import { WITHDRAWAL_CHANNEL, WITHDRAWAL_ELIGIBILITY, WITHDRAWAL_EMAIL_PURPOSE } from "~/src/modules/withdrawal/withdrawal.constants"
 import { withdrawal } from "~/src/modules/withdrawal/withdrawal.schema"
+
+import { present } from "~/src/lib/testing/lib/present"
+import { executeMutation } from "~/src/lib/testing/lib/query"
+import { failNextResendDelivery } from "~/src/lib/testing/lib/resend"
+import { signInAs, signOut } from "~/src/lib/testing/lib/session"
+import { getSentEmails, resendApi } from "~/src/lib/testing/mocks/resend"
 
 import acknowledgementMessages from "~/messages/en-US/emails.withdrawal-acknowledgement-email.json"
 import notificationMessages from "~/messages/en-US/emails.withdrawal-notification-email.json"

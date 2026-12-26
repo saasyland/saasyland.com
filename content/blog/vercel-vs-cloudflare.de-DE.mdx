@@ -719,11 +719,7 @@ Ein Isolate hat 128 MB Arbeitsspeicher, und der Worker muss innerhalb einer Seku
 
 ### Debugging in Produktion
 
-Stacktraces aus gebündeltem Code sind ohne Source-Maps schwer zu lesen, und Source-Maps machen den Upload größer. saasyland.com hat sie abgeschaltet, nachdem das Vite-Plugin von Cloudflare begonnen hatte, sie standardmäßig hochzuladen: Bei etwa 3.300 Modulen verdoppelten die Maps den Upload, und die API von Cloudflare lehnte ihn mit „multipart: message too large“ ab, wie [Commit 704bbef](https://github.com/saasyland/saasyland.com/commit/704bbef94) festhält. Der Build erzeugt für den Worker keine Source-Maps:
-
-```ts title="vite.config.ts"
-  environments: { ssr: { build: { sourcemap: false } } },
-```
+Stacktraces aus gebündeltem Code sind ohne Source-Maps schwer zu lesen, und Source-Maps machen den Upload größer. saasyland.com hat sie abgeschaltet, nachdem das Vite-Plugin von Cloudflare begonnen hatte, sie standardmäßig hochzuladen: Bei etwa 3.300 Modulen verdoppelten die Maps den Upload, und die API von Cloudflare lehnte ihn mit „multipart: message too large“ ab, wie [Commit 704bbef](https://github.com/saasyland/saasyland.com/commit/704bbef94) festhält. Der Build erzeugt für den Worker keine Source-Maps: Dessen Umgebung in `vite.config.ts` setzt `sourcemap: false`.
 
 Logs bleiben bei Paid 7 Tage erhalten, Version URLs lassen sich nicht per Tail verfolgen, und ein lokaler Lauf in `workerd` bildet nicht nach, wie Isolates am Edge erstellt, geteilt und verworfen werden.
 

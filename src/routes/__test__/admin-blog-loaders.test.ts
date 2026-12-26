@@ -1,7 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { installGitHubAppSecrets, removeGitHubAppSecrets } from "~/src/platform/testing/lib/github-app"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import type { BlogIndex } from "~/src/integrations/fumadocs/fumadocs.indexes"
@@ -11,8 +9,9 @@ import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 
 import { expectLocalizedAdminPage, expectPrefetched, loadAsAdmin } from "~/src/routes/__test__/fixtures/admin-router"
 
-import { blogPostsQuery } from "~/src/lib/blog-posts"
-import { postEditorQuery } from "~/src/lib/post-editor"
+import { blogPostsQuery } from "~/src/lib/blog/blog-posts"
+import { postEditorQuery } from "~/src/lib/blog/post-editor"
+import { installGitHubAppSecrets, removeGitHubAppSecrets } from "~/src/lib/testing/lib/github-app"
 
 const { loadBlogIndex } = vi.hoisted(() => ({
   loadBlogIndex: vi.fn<(locale: SupportedLocale) => Promise<BlogIndex>>(() => Promise.resolve([])),

@@ -2,13 +2,13 @@ import { execFileSync } from "node:child_process"
 import process from "node:process"
 import * as zod from "zod"
 
-import { commitHashSchema, githubApi } from "~/src/platform/commit-checks"
-import { decoratedSubject, subjectProblems } from "~/src/platform/commit-message"
-import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, runProgramAsync, scriptArguments, systemExecutable } from "~/src/platform/executables"
-
 import { GITHUB_CHECK_CONCLUSION, GITHUB_MAIN_BRANCH } from "~/src/integrations/github/github.constants"
 
-import { attemptAsync } from "~/src/lib/result"
+import { commitHashSchema } from "~/src/lib/ci/commit-checks"
+import { githubApi } from "~/src/lib/ci/github-api"
+import { attemptAsync } from "~/src/lib/errors/result"
+import { decoratedSubject, subjectProblems } from "~/src/lib/git-hooks/commit-rules"
+import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, runProgramAsync, scriptArguments, systemExecutable } from "~/src/lib/programs/executables"
 
 export const WHOLE_JOURNEY = "Journey (all)"
 
@@ -73,17 +73,17 @@ export const enqueuePr = async (): Promise<void> => {
   const { headRefName, headRefOid, title } = pullRequestSchema.parse(
     JSON.parse(gh(["pr", "view", pullRequest, "--json", "headRefName,headRefOid,title"])),
   )
-  const problems = subjectProblems(title.trim())
+  const problems = subjectProblems(title.trim()).join("\n")
 
-  if (problems.length > 0) {
-    refuse(`Pull request #${pullRequest} needs a conventional title:\n${problems.join("\n")}`)
+  if (problems !== "") {
+    refuse(`Pull request #${pullRequest} needs a conventional title:\n${problems}`)
 
     return
   }
 
   const failedJourney = await failedJourneyOnMain()
 
-  if (failedJourney.length > 0 && !(await isRepaired(headRefOid))) {
+  if (failedJourney !== "" && !(await isRepaired(headRefOid))) {
     refuse(
       [
         `#${pullRequest} was not queued: the newest whole journey on ${GITHUB_MAIN_BRANCH} did not pass.`,

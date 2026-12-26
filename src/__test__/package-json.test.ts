@@ -2,9 +2,8 @@ import { existsSync, readFileSync, statSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { PACKAGE_JSON } from "~/src/platform/toolchain/dependencies"
-
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { PACKAGE_JSON } from "~/src/lib/dependencies/packages"
 
 const UNORDERED_MAPS = ["dependencies", "devDependencies", "engines", "overrides", "patchedDependencies"] as const
 

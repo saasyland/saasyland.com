@@ -9,12 +9,13 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { newsletterSubscribersQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscribers"
 
-import { pageHead } from "~/src/lib/seo"
+import { pageHead } from "~/src/lib/seo/seo"
 
 import { AdminNewsletterComposePending } from "~/src/presentation/components/custom/admin/newsletter/admin-newsletter-compose-pending"
 import { NewsletterIssueForm } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-form"
-import { PageHeader } from "~/src/presentation/components/custom/page-header"
-import { ADMIN_PAGE_CLASS } from "~/src/presentation/components/custom/workspace-styles"
+import { PageHeader } from "~/src/presentation/components/custom/page/page-header"
+
+import { ADMIN_PAGE_CLASS } from "~/src/presentation/styles/classes/page"
 
 import { ROUTES } from "~/src/routes"
 

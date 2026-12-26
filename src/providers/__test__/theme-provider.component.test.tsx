@@ -1,9 +1,9 @@
 import { render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-
 import { ThemeProvider } from "~/src/providers/theme-provider"
+
+import { present } from "~/src/lib/testing/lib/present"
 
 describe("theme provider component", () => {
   it("wraps children with wrksz theme provider", () => {

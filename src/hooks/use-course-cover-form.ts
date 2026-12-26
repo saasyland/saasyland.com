@@ -5,7 +5,8 @@ import { useTranslations } from "use-intl/react"
 
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 
-import { COURSE_COVER_QUALITY, COURSE_COVER_STORED_TYPES, COVER_SIZES, coverFormData } from "~/src/modules/course/course.cover"
+import { COURSE_COVER_QUALITY, COURSE_COVER_STORED_TYPES } from "~/src/modules/course/course.constants"
+import { COVER_SIZES, coverFormData } from "~/src/modules/course/course.cover"
 import { courseEditorMutation } from "~/src/modules/course/course.utils"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { removeCourseCoverMutation } from "~/src/modules/course/use-cases/remove-course-cover"
@@ -13,8 +14,8 @@ import { uploadCourseCoverMutation } from "~/src/modules/course/use-cases/upload
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { encodeImages } from "~/src/lib/image-encoding"
-import { attemptAsync } from "~/src/lib/result"
+import { attemptAsync } from "~/src/lib/errors/result"
+import { encodeImages } from "~/src/lib/files/image-encoding"
 
 interface CoverValues {
   readonly file?: File

@@ -4,11 +4,8 @@ import { act, cleanup, screen, waitFor, within } from "@testing-library/react"
 import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
-import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
-import { present } from "~/src/platform/testing/lib/present"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
+import type { openCheckoutOverlay } from "~/src/integrations/polar/polar.checkout-overlay"
 import { formattedText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
@@ -28,6 +25,7 @@ import {
   LICENSE_STATUS,
   LICENSE_TIER,
 } from "~/src/modules/license/license.constants"
+import { tierFeatureStatuses } from "~/src/modules/license/license.features"
 import type { License } from "~/src/modules/license/license.types"
 import type { deactivateLicenseMutation } from "~/src/modules/license/use-cases/deactivate-license"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
@@ -42,10 +40,11 @@ import { renderApp } from "~/src/routes/__test__/fixtures/app-license-router"
 import { CLI_KEY_LINES, CLI_SETUP_LINES } from "~/src/data/cli"
 import { FEATURE_STATUS } from "~/src/data/navigation.constants"
 
-import type { openCheckoutOverlay } from "~/src/lib/checkout-overlay"
-import { tierFeatureStatuses } from "~/src/lib/tier-features"
+import { controlTimers, passTime } from "~/src/lib/testing/lib/clock"
+import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
+import { present } from "~/src/lib/testing/lib/present"
 
-import { LICENSE_OFFER_ID } from "~/src/presentation/components/custom/app/license-offer"
+import { LICENSE_OFFER_ID } from "~/src/presentation/components/custom/app/license/license-offer"
 
 import authSessionMessages from "~/messages/en-US/auth.session.json"
 import checkoutButtonMessages from "~/messages/en-US/components.custom.checkout-button.json"
@@ -72,7 +71,7 @@ const SECTION_NAME = vi.hoisted(() => "Courses a licence unlocks")
 
 const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 const currentLicenseMock = vi.hoisted(() => vi.fn<() => Promise<{ license: License["select"] | undefined }>>())
-const licenseKeyMock = vi.hoisted(() => vi.fn<() => Promise<{ key: string | null | undefined }>>())
+const licenseKeyMock = vi.hoisted(() => vi.fn<() => Promise<{ isPending: boolean; key?: string }>>())
 const activationsMock = vi.hoisted(() => vi.fn<() => ReturnType<typeof getCurrentLicenseActivations>>())
 const CATALOGUE = { courses: [], viewer: { mustConfirmEmail: false, signedIn: true, unlocked: false } }
 
@@ -140,7 +139,7 @@ vi.mock(import("~/src/modules/course/use-cases/get-catalogue"), async (importOri
 
   return { ...actual, catalogueQuery: (input) => ({ ...actual.catalogueQuery(input), queryFn: catalogueMock }) }
 })
-vi.mock(import("~/src/presentation/components/custom/app/course-unlocks"), async (importOriginal) => ({
+vi.mock(import("~/src/presentation/components/custom/app/license/course-unlocks"), async (importOriginal) => ({
   ...(await importOriginal()),
   CourseUnlocks: () => <section aria-label={SECTION_NAME} />,
 }))
@@ -155,8 +154,8 @@ vi.mock(import("~/src/modules/license/use-cases/start-checkout"), () => ({
 vi.mock(import("~/src/modules/license/use-cases/deactivate-license"), () => ({
   deactivateLicenseMutation: { mutationFn: deactivateMock, mutationKey: LICENSE_MUTATION_KEYS.DEACTIVATE },
 }))
-vi.mock(import("~/src/lib/confetti"), () => ({ triggerConfetti: triggerConfettiMock }))
-vi.mock(import("~/src/lib/checkout-overlay"), () => ({ openCheckoutOverlay: overlayMock }))
+vi.mock(import("~/src/lib/browser/confetti"), () => ({ triggerConfetti: triggerConfettiMock }))
+vi.mock(import("~/src/integrations/polar/polar.checkout-overlay"), () => ({ openCheckoutOverlay: overlayMock }))
 vi.mock(import("~/src/modules/account/use-cases/sign-out-user"), () => ({
   signOutUserMutation: { mutationFn: signOutMock, mutationKey: ACCOUNT_MUTATION_KEYS.SIGN_OUT },
 }))
@@ -180,7 +179,7 @@ const startPolishCheckout = async () => {
 beforeEach(() => {
   sessionRequest.mockReset().mockResolvedValue(createAuthSessionFixture())
   currentLicenseMock.mockReset().mockResolvedValue({ license: undefined })
-  licenseKeyMock.mockReset().mockResolvedValue({ key: LICENSE_KEY })
+  licenseKeyMock.mockReset().mockResolvedValue({ isPending: false, key: LICENSE_KEY })
   activationsMock.mockReset().mockResolvedValue({ activations: [], limitActivations: 2, outcome: READ_OUTCOME.READY })
   withdrawalContractMock.mockReset().mockResolvedValue({ contract: undefined })
   catalogueMock.mockReset().mockResolvedValue(CATALOGUE)
@@ -457,7 +456,7 @@ describe("upgrading a license", () => {
     sessionRequest.mockResolvedValue({ ...confirmed, user: { ...confirmed.user, emailVerified: false } })
     checkoutMock.mockReturnValue(Promise.withResolvers<never>().promise)
     currentLicenseMock.mockResolvedValue({ license: coreLicense })
-    licenseKeyMock.mockResolvedValue({ key: undefined })
+    licenseKeyMock.mockResolvedValue({ isPending: false })
     upgradePriceMock.mockResolvedValue({ outcome: READ_OUTCOME.READY, upgrade: upgradeQuote })
     const { user } = await renderApp({ path: `${ROUTES.APP.LICENSE}?tier=${LICENSE_TIER.COMPLETE}` })
 
@@ -521,7 +520,7 @@ describe("returning from checkout", () => {
 
   it("thanks the buyer once the license is active and shows it", async () => {
     currentLicenseMock.mockResolvedValue({ license: { ...ownedLicense, key: null } })
-    licenseKeyMock.mockResolvedValue({ key: null })
+    licenseKeyMock.mockResolvedValue({ isPending: true })
     await renderApp({ path: `${ROUTES.APP.LICENSE}?checkoutId=${CHECKOUT_ID}` })
 
     await expect(screen.findByRole("heading", { name: activation.active.title })).resolves.toBeVisible()
@@ -559,13 +558,13 @@ describe("returning from checkout", () => {
 
 describe("owning a license", () => {
   it.each([
-    { key: LICENSE_KEY, license: ownedLicense, status: statusCard.active },
-    { key: null, license: { ...ownedLicense, key: null, polarLicenseKeyId: null }, status: statusCard.pending },
+    { license: ownedLicense, licenseKey: { isPending: false, key: LICENSE_KEY }, status: statusCard.active },
+    { license: { ...ownedLicense, key: null, polarLicenseKeyId: null }, licenseKey: { isPending: true }, status: statusCard.pending },
   ])(
     "shows the purchased tier, its $status state and the next command on the overview, without the offer or the full steps",
-    async ({ key, license, status }) => {
+    async ({ license, licenseKey, status }) => {
       currentLicenseMock.mockResolvedValue({ license })
-      licenseKeyMock.mockResolvedValue({ key })
+      licenseKeyMock.mockResolvedValue(licenseKey)
       await renderApp({ path: ROUTES.APP.INDEX })
 
       await expect(screen.findByText(pricingMessages.tiers.agency.name)).resolves.toBeVisible()
@@ -594,7 +593,7 @@ describe("owning a license", () => {
     const confirmed = createAuthSessionFixture()
     sessionRequest.mockResolvedValue({ ...confirmed, user: { ...confirmed.user, emailVerified: false } })
     currentLicenseMock.mockResolvedValue({ license: ownedLicense })
-    licenseKeyMock.mockResolvedValue({ key: undefined })
+    licenseKeyMock.mockResolvedValue({ isPending: false })
     await renderApp({ path: ROUTES.APP.LICENSE })
 
     await expect(screen.findAllByText(confirmed.user.email, { selector: "p > strong" })).resolves.toHaveLength(2)
@@ -710,7 +709,7 @@ describe("the licence key, its commands and its machines", () => {
   it("shows a key that arrives without a refresh, with its machine limit at once and again after an upgrade", async () => {
     const core = { ...ownedLicense, tier: LICENSE_TIER.CORE }
     currentLicenseMock.mockResolvedValue({ license: { ...core, key: null, polarLicenseKeyId: null } })
-    licenseKeyMock.mockResolvedValue({ key: null })
+    licenseKeyMock.mockResolvedValue({ isPending: true })
     activationsMock.mockResolvedValue({
       activations: [],
       limitActivations: LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE],
@@ -724,7 +723,7 @@ describe("the licence key, its commands and its machines", () => {
     expect(activationsMock).not.toHaveBeenCalled()
 
     currentLicenseMock.mockResolvedValue({ license: core })
-    licenseKeyMock.mockResolvedValue({ key: LICENSE_KEY })
+    licenseKeyMock.mockResolvedValue({ isPending: false, key: LICENSE_KEY })
     await passTime(LICENSE_POLL_MS.KEY)
     await user.click(await screen.findByRole("button", { name: pagesLicenseMessages.reveal }))
 

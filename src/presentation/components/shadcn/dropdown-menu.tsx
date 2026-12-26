@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react"
+import type { ComponentProps } from "react"
 
 import { cva } from "class-variance-authority"
 import { CheckIcon, ChevronRightIcon } from "lucide-react"
@@ -20,8 +20,9 @@ import {
   composeRenderProps,
 } from "react-aria-components"
 
-import { cn } from "~/src/lib/cn"
-import { textValueOf } from "~/src/lib/text-value"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
+import { textValueOf } from "~/src/lib/react/text-value"
 
 const DROPDOWN_MENU_OFFSET = 4
 const DROPDOWN_MENU_SUB_CROSS_OFFSET = -3
@@ -39,10 +40,9 @@ const DropdownMenu = ({
   placement = "bottom start",
   ...props
 }: Omit<MenuProps<object>, "children" | "className"> &
+  Pick<ComponentProps<"div">, "children" | "className"> &
   Pick<PopoverProps, "crossOffset" | "offset" | "placement"> & {
     "data-slot"?: string
-    children?: ReactNode
-    className?: string
   }) => (
   <PopoverPrimitive
     className={cn(
@@ -60,7 +60,9 @@ const DropdownMenu = ({
   </PopoverPrimitive>
 )
 
-const DropdownMenuGroup = ({ ...props }: Omit<MenuSectionPrimitiveProps<object>, "children"> & { children?: ReactNode }) => (
+const DropdownMenuGroup = ({
+  ...props
+}: Omit<MenuSectionPrimitiveProps<object>, "children"> & Pick<ComponentProps<"section">, "children">) => (
   <MenuSectionPrimitive data-slot="dropdown-menu-group" {...props} />
 )
 

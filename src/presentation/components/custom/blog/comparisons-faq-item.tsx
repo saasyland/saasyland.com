@@ -3,9 +3,9 @@ import type { JSX, ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { blogPostLink } from "~/src/lib/blog-link"
+import { blogPostLink } from "~/src/lib/blog/blog-link"
 
-import { FaqItem } from "~/src/presentation/components/custom/landing-page/components/faq-item"
+import { FaqItem } from "~/src/presentation/components/custom/faq/faq-item"
 
 import { ROUTES } from "~/src/routes"
 

@@ -13,14 +13,15 @@ import { tanstackStartCookies } from "better-auth/tanstack-start"
 import { v7 as uuidv7 } from "uuid"
 import * as zod from "zod"
 
-import { requestHostsForMode } from "~/src/platform/hosts"
-
 import { DEFAULT_ROLE_CODE, ROLES, ROLE_VALUES, ac, hasPermission } from "~/src/integrations/better-auth/auth.access"
 import { pageCallbackURL } from "~/src/integrations/better-auth/auth.callbacks"
 import {
   AUTH_PROVIDER,
+  AUTH_RATE_LIMIT_KEY_PREFIX,
   EMAIL_LINK_LIFETIME_SECONDS,
+  FAILED_QUERY_VALUES,
   LAST_LOGIN_METHOD_COOKIE,
+  NEW_PASSWORD_PATHS,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   SESSION_COOKIE_CACHE_SECONDS,
@@ -42,6 +43,7 @@ import {
   requireVerifiedEmail,
   restartUnconfirmedSignUp,
 } from "~/src/integrations/better-auth/auth.hooks"
+import { requestHostsForMode } from "~/src/integrations/cloudflare-workers/workers.hosts"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import * as schema from "~/src/integrations/drizzle-orm/drizzle.schemas"
 import { polarCore } from "~/src/integrations/polar/polar.config"
@@ -49,7 +51,7 @@ import { updatePolarCustomerEmail } from "~/src/integrations/polar/polar.custome
 import { handlePolarEvent } from "~/src/integrations/polar/polar.webhooks"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+import { CONTENT_TYPE, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { requestCountry } from "~/src/modules/_core/utils/country"
 import { sendChangeEmailConfirmationEmail } from "~/src/modules/account/use-cases/send-change-email-confirmation-email"
@@ -68,26 +70,11 @@ import { TIMEZONE_CODES } from "~/src/modules/user/user.constants"
 import { sendResetPasswordEmail } from "~/src/modules/verification/use-cases/send-reset-password-email"
 import { sendVerifyEmail } from "~/src/modules/verification/use-cases/send-verify-email"
 
-import { logger } from "~/src/lib/logger"
-import { attemptAsync } from "~/src/lib/result"
+import { logger } from "~/src/lib/errors/logger"
+import { attemptAsync } from "~/src/lib/errors/result"
 
 import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
-
-const FORM_CONTENT_TYPE = "application/x-www-form-urlencoded"
-const RATE_LIMIT_KEY_PREFIX = "auth:"
-const QUERY_VALUES = "\nparams: "
-const UNNAMED_CALLBACK_URL = "/"
-
-const NEW_PASSWORD_PATHS = [
-  ROUTES.API.AUTH.ACCEPT_INVITATION,
-  ROUTES.API.AUTH.ADMIN_CREATE_USER,
-  ROUTES.API.AUTH.ADMIN_SET_USER_PASSWORD,
-  ROUTES.API.AUTH.CHANGE_PASSWORD,
-  ROUTES.API.AUTH.RESET_PASSWORD,
-  ROUTES.API.AUTH.SET_PASSWORD,
-  ROUTES.API.AUTH.SIGN_UP_EMAIL,
-]
 
 const signUpCallbackSchema = zod.object({ callbackURL: zod.string() })
 
@@ -95,7 +82,7 @@ const emailChanges = new WeakSet<object>()
 
 const readSignUpCallbackURL = async (request: Request | undefined): Promise<string> => {
   if (request?.body) {
-    const isForm = request.headers.get("content-type")?.toLowerCase().includes(FORM_CONTENT_TYPE) === true
+    const isForm = request.headers.get("content-type")?.toLowerCase().includes(CONTENT_TYPE.FORM) === true
     const body: unknown = isForm ? Object.fromEntries(await request.formData()) : await request.json()
 
     return signUpCallbackSchema.safeParse(body).data?.callbackURL ?? pageCallbackURL()
@@ -105,9 +92,9 @@ const readSignUpCallbackURL = async (request: Request | undefined): Promise<stri
 }
 
 const readVerificationCallbackURL = (verificationLink: string): string => {
-  const callbackURL = new URL(verificationLink).searchParams.get("callbackURL")
+  const callbackURL = new URL(verificationLink).searchParams.get("callbackURL") ?? ROUTES.HOME
 
-  return callbackURL === null || callbackURL === UNNAMED_CALLBACK_URL ? pageCallbackURL() : callbackURL
+  return callbackURL === ROUTES.HOME ? pageCallbackURL() : callbackURL
 }
 
 const deliver = async (email: Promise<void>): Promise<void> => {
@@ -178,7 +165,7 @@ export const auth = betterAuth({
   hooks: { before: enforceInputPolicy },
   logger: {
     log: (level, message, error: unknown) => {
-      logger[level]({ details: { message: message.split(QUERY_VALUES, 1).join("") }, error, event: LOG_EVENT.AUTH.LIBRARY })
+      logger[level]({ details: { message: message.split(FAILED_QUERY_VALUES, 1).join("") }, error, event: LOG_EVENT.AUTH.LIBRARY })
     },
   },
   onAPIError: { errorURL: ROUTES.AUTH.SIGN_IN, throw: true },
@@ -259,7 +246,7 @@ export const auth = betterAuth({
                 },
 
                 before: (data, context) => {
-                  if (context && typeof data.email === "string") {
+                  if (context && data.email) {
                     emailChanges.add(context)
                   }
 
@@ -297,7 +284,8 @@ export const auth = betterAuth({
       [`${ROUTES.API.AUTH.POLAR.CUSTOMER}**`]: RATE_LIMITS.BILLING,
     },
     customStorage: {
-      consume: (key, { max, window }) => consumeRateLimit({ key: `${RATE_LIMIT_KEY_PREFIX}${key}`, limit: max, windowSeconds: window }),
+      consume: (key, { max, window }) =>
+        consumeRateLimit({ key: `${AUTH_RATE_LIMIT_KEY_PREFIX}${key}`, limit: max, windowSeconds: window }),
     },
     enabled: true,
   },

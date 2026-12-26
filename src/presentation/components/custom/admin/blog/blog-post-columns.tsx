@@ -3,17 +3,19 @@ import { useMemo } from "react"
 import { createColumnHelper } from "@tanstack/react-table"
 import { useFormatter, useTranslations } from "use-intl/react"
 
-import { DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
+import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { localize } from "~/src/modules/_core/utils/localized-text"
 
-import { postUrl } from "~/src/lib/blog-link"
-import type { BlogPostRow } from "~/src/lib/blog-posts"
+import { postUrl } from "~/src/lib/blog/blog-link"
+import type { BlogPostRow } from "~/src/lib/blog/blog-posts"
 
-import { BLOG_POST_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/blog/blog-column-sizes"
 import { BlogPostLanguages } from "~/src/presentation/components/custom/admin/blog/blog-post-languages"
+
+import { BLOG_POST_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/blog"
 
 export const BLOG_POST_GRID_ID = "blog-posts"
 

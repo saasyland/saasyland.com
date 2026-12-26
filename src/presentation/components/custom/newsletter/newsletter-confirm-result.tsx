@@ -6,8 +6,8 @@ import { CONFIRMATION_WINDOW_IN_HOURS, type ConfirmationStatus } from "~/src/mod
 
 import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
 
-import { ContentPage } from "~/src/presentation/components/custom/content-page"
 import { NewsletterConfirmAction } from "~/src/presentation/components/custom/newsletter/newsletter-confirm-action"
+import { ContentPage } from "~/src/presentation/components/custom/page/content-page"
 
 export const NewsletterConfirmResult = ({ status }: { readonly status: ConfirmationStatus }): JSX.Element => {
   const t = useTranslations("pages.newsletter.confirm")

@@ -28,7 +28,7 @@ export const LOCALE_FONTS: Record<SupportedLocale, readonly string[]> = {
 }
 ```
 
-`fontPreloads` in `src/lib/font-preloads.ts` turns them into preloads. The root route adds those as `link` tags after the `globals.css` stylesheet, and the Worker (`src/server.ts`) sends the same fonts in a `Link` preload header on every HTML response, which Cloudflare replays as Early Hints. The font file names are content hashes: when you replace a font, update both `fonts.css` and `constants/fonts.ts`.
+`fontPreloads` in `src/lib/seo/font-preloads.ts` turns them into preloads. The root route adds those as `link` tags after the `globals.css` stylesheet, and the Worker (`src/server.ts`) sends the same fonts in a `Link` preload header on every HTML response, which Cloudflare replays as Early Hints. The font file names are content hashes: when you replace a font, update both `fonts.css` and `constants/fonts.ts`.
 
 ## Brand constants
 
@@ -61,7 +61,7 @@ They feed the Better Auth app name and 2FA issuer, the theme and locale cookie n
 
 ## Logo and media
 
-- `Wordmark` (`src/presentation/components/custom/wordmark.tsx`) renders the logo, `APP_LOGO_PATH`, as inline SVG next to `APP_NAME`. The social cards draw the same path with the same fonts; see [Search and social previews](/docs/features/seo). `HomeLink` (`home-link.tsx`) makes it the link home in the landing, blog and course headers; see [Landing page](/docs/features/landing-page).
+- `Wordmark` (`src/presentation/components/custom/navigation/wordmark.tsx`) renders the logo, `APP_LOGO_PATH`, as inline SVG next to `APP_NAME`. The social cards draw the same path with the same fonts; see [Search and social previews](/docs/features/seo). `HomeLink` (`home-link.tsx`) makes it the link home in the landing, blog and course headers; see [Landing page](/docs/features/landing-page).
 - The build draws the favicon, the touch icon and the web app manifest's icons from `APP_LOGO_PATH` (see [Icons and the web app manifest](/docs/features/seo#icons-and-the-web-app-manifest)); blog images live in `public/images/blog`.
 - Landing-page videos live in `src/presentation/assets/motion/<locale>` as WebM files with WebP posters. A poster must keep the dimensions of its video. The course tour, which plays on request with controls, also has an MP4 fallback and AVIF posters.
 

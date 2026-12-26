@@ -4,10 +4,11 @@ import type { MediaTextCue } from "@videojs/react"
 import { usePlayer } from "@videojs/react/video"
 import { Button } from "react-aria-components"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 
-import { cn } from "~/src/lib/cn"
-import { formatClock } from "~/src/lib/duration"
+import { formatClock } from "~/src/lib/time/duration"
 
 interface LessonTranscriptCueProps extends Omit<ComponentProps<"li">, "children"> {
   readonly cue: MediaTextCue

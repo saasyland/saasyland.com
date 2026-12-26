@@ -1,6 +1,6 @@
 import { type ComponentProps, type JSX, type ReactNode, useId } from "react"
 
-import { selectedOption } from "~/src/lib/select-option"
+import { selectedOption } from "~/src/lib/forms/select-option"
 
 import { Field, FieldDescription } from "~/src/presentation/components/shadcn/field"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/src/presentation/components/shadcn/select"

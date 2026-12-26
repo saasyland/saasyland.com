@@ -69,7 +69,7 @@ test("the admin writes a new post in every language, saves it as a draft on its 
 
   const [pullRequest] = repository.pullRequests
   expect(pullRequest?.title).toBe(`docs(blog): publish ${slug}`)
-  expect(repository.files[`content/changelog/${String(pullRequest?.number)}.en-US.mdx`]).toBe(
+  expect(repository.files[`content/changelog/${pullRequest?.number}.en-US.mdx`]).toBe(
     `- Added: the blog post [Notes from the editor](/blog/${slug}).\n`,
   )
   const opened = editor.status.pullRequestOpen.replace("{number}", String(pullRequest?.number))

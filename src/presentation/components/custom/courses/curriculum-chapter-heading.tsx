@@ -2,14 +2,15 @@ import type { JSX } from "react"
 
 import { useFormatter } from "use-intl/react"
 
-import type { Course } from "~/src/modules/course/course.types"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { cn } from "~/src/lib/cn"
+import type { Course } from "~/src/modules/course/course.types"
 
 import { AccordionTrigger } from "~/src/presentation/components/shadcn/accordion"
 
-import { CURRICULUM_CLASSES } from "~/src/presentation/components/custom/courses/course-styles"
 import { CurriculumChapterSummary } from "~/src/presentation/components/custom/courses/curriculum-chapter-summary"
+
+import { CURRICULUM_CLASSES } from "~/src/presentation/styles/classes/courses"
 
 interface CurriculumChapterHeadingProps {
   readonly chapter: Course["page"]["chapters"][number]

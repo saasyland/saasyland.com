@@ -1,0 +1,3 @@
+{
+  "coverage": "{coverageThreshold, number}% pokrycia kodu testami, pilnowane przez CI"
+}

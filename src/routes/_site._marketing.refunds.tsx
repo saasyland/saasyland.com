@@ -6,14 +6,14 @@ import { useTranslations } from "use-intl/react"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo"
+import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo/seo"
 
-import { ContentPage } from "~/src/presentation/components/custom/content-page"
+import { StructuredData } from "~/src/presentation/components/custom/document/structured-data"
 import { LegalPending } from "~/src/presentation/components/custom/legal/legal-pending"
 import { LegalSection } from "~/src/presentation/components/custom/legal/legal-section"
 import { LegalSections } from "~/src/presentation/components/custom/legal/legal-sections"
 import { WITHDRAWAL_TAGS } from "~/src/presentation/components/custom/legal/withdrawal-tags"
-import { StructuredData } from "~/src/presentation/components/custom/structured-data"
+import { ContentPage } from "~/src/presentation/components/custom/page/content-page"
 
 import { ROUTES } from "~/src/routes"
 

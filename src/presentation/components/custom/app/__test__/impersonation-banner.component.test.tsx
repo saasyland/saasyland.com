@@ -5,8 +5,6 @@ import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import type { removeUserData } from "~/src/integrations/better-auth/auth.session"
 import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -16,6 +14,8 @@ import { AppError } from "~/src/modules/_core/utils/errors"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type { stopImpersonatingUserMutation } from "~/src/modules/user/use-cases/stop-impersonating-user"
 import { USER_MUTATION_KEYS } from "~/src/modules/user/user.constants"
+
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import { ImpersonationBanner } from "~/src/presentation/components/custom/app/impersonation-banner"
 

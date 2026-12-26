@@ -28,7 +28,7 @@ Odtwarzacz nigdy nie widzi klucza obiektu w buckecie. Funkcja serwerowa wywołuj
 - `signature` to HMAC-SHA-256 wartości `<videoId>.<expiry>` z kluczem wyprowadzonym z `AUTH_SECRET` przez HKDF, więc nie jest potrzebny dodatkowy sekret, a klucz nie służy do niczego innego.
 - Playlisty odwołują się do wariantów, segmentów i napisów przez ścieżki względne, więc jeden podpisany prefiks obejmuje cały strumień.
 
-`src/server.ts` przekazuje każde żądanie `/media/` do jego wpisu na liście `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`) przed middleware języka i TanStack Start, na każdą metodę inną niż `GET` i `HEAD` odpowiada kodem `405` oraz dodaje standardowe nagłówki bezpieczeństwa. Każdy wpis ładuje swój handler dynamicznym `import()`: `serveBusinessLogo` dla `/media/logos/`, `serveCover` dla `/media/covers/`, `serveAttachment` dla `/media/downloads/` i `serveMedia` (`src/modules/video/video.delivery.ts`) dla każdej innej ścieżki. `serveMedia`:
+Każdy adres pod `/media/` ma w `src/routes` trasę serwerową, która pomija obsługę języka, na każdą metodę inną niż `GET` i `HEAD` odpowiada kodem `405` i dostaje standardowe nagłówki bezpieczeństwa: `media.logos.$.ts` uruchamia `serveBusinessLogo`, `media.covers.$.ts` `serveCover`, `media.downloads.$.ts` `serveAttachment`, a `media.$.ts` `serveMedia` (`src/modules/video/video.delivery.ts`) dla każdej innej ścieżki. `serveMedia`:
 
 - zwraca `404` dla ścieżki, która nie wskazuje dozwolonego pliku multimedialnego, i `403` dla wygasłego lub błędnego podpisu;
 - odpowiada na żądania `Range` kodem `206` z `Content-Range`, a kodem `416` na zakres wykraczający poza plik;
@@ -40,9 +40,9 @@ Materiały lekcji korzystają z tego samego schematu pod `/media/downloads/<expi
 
 Okładki kursów są publiczne i niepodpisane, pod `/media/covers/<courseId>/<file>`, bo katalog, strony kursów i strona główna pokazują je każdemu odwiedzającemu. `serveCover` (`src/modules/course/course.delivery.ts`) odpowiada `404` na ścieżkę, która nie wskazuje okładki, i na plik, którego nie ma, serwuje okładkę z <RepositoryFact name="cacheControlImmutable" /> (<RepositoryFact name="assetCacheDays" unit="day" />) i trzyma kopię w cache Workers `covers`. Każda nowa okładka dostaje nowy identyfikator, więc żadna kopia w cache się nie dezaktualizuje; zobacz [Okładki kursów](/docs/features/courses#course-covers).
 
-Logo firmy też jest publiczne i niepodpisane, pod `/media/logos/<file>`: klucz R2 to `logos/<logoId>.<extension>`, który buduje `logoObjectKey` w `src/modules/business-profile/business-profile.logo.ts`, a `BUSINESS_LOGO_FORMATS` podaje jego typ MIME, WebP lub PNG. `serveBusinessLogo` serwuje je według tych samych zasad i trzyma kopię w cache Workers `logos`; `REQUEST_HANDLERS` umieszcza jego handler przed handlerami kursów, więc `/media/logos/` nigdy do nich nie trafia. Zobacz [Ustawienia konta](/docs/features/settings#business-profile).
+Logo firmy też jest publiczne i niepodpisane, pod `/media/logos/<file>`: klucz R2 to `logos/<logoId>.<extension>`, który buduje `logoObjectKey` w `src/modules/business-profile/business-profile.logo.ts`, a `BUSINESS_LOGO_FORMATS` podaje jego typ MIME, WebP lub PNG. `serveBusinessLogo` serwuje je według tych samych zasad i trzyma kopię w cache Workers `logos`; jego trasa jest bardziej szczegółowa niż `media.$.ts` dla filmów, więc router wybiera właśnie ją. Zobacz [Ustawienia konta](/docs/features/settings#business-profile).
 
-Każdy handler, łącznie z `serveBundle` dla paczek szablonów, odczytuje swój obiekt przez `serveObject` (`src/lib/media-response.ts`): `HEAD` odpowiada nagłówkami obiektu, `GET` jego zawartością, a oba `404`, gdy w buckecie nie ma takiego obiektu. `objectHeaders` zapisuje wspólne nagłówki `Cache-Control`, `Content-Length`, `Content-Type` i `ETag`, więc handler dodaje tylko własne sprawdzenie, własne nagłówki, takie jak `Content-Disposition`, a w przypadku wideo zakresy bajtów.
+Każdy handler, łącznie z `serveBundle` dla paczek szablonów, odczytuje swój obiekt przez `serveObject` (`src/lib/http/media-response.ts`): `HEAD` odpowiada nagłówkami obiektu, `GET` jego zawartością, a oba `404`, gdy w buckecie nie ma takiego obiektu. `objectHeaders` zapisuje wspólne nagłówki `Cache-Control`, `Content-Length`, `Content-Type` i `ETag`, więc handler dodaje tylko własne sprawdzenie, własne nagłówki, takie jak `Content-Disposition`, a w przypadku wideo zakresy bajtów.
 
 ## Przesyłanie plików
 
@@ -60,7 +60,7 @@ Przechowuje on jeden obiekt na każde wydanie CLI, czyli paczkę szablonów wyda
 
 ## Testy [#tests]
 
-W Vitest `cloudflare:workers` wskazuje na `src/platform/testing/mocks/cloudflare.ts`, który zapewnia bucket w pamięci dla każdego bindingu R2 środowiska `test`, `MEDIA` i `BUNDLES`, z metodami `get` (także z zakresami), `head`, `put` dla tekstu, bajtów lub pliku z własnymi metadanymi, `delete` i stronicowanym `list`. `src/platform/testing/mocks/cache.ts` zastępuje cache Workers zaślepką. Build testowy używa lokalnych bucketów trybu `test` w `.cloudflare/test-state`.
+W Vitest `cloudflare:workers` wskazuje na `src/lib/testing/mocks/cloudflare.ts`, który zapewnia bucket w pamięci dla każdego bindingu R2 środowiska `test`, `MEDIA` i `BUNDLES`, z metodami `get` (także z zakresami), `head`, `put` dla tekstu, bajtów lub pliku z własnymi metadanymi, `delete` i stronicowanym `list`. `src/lib/testing/mocks/cache.ts` zastępuje cache Workers zaślepką. Build testowy używa lokalnych bucketów trybu `test` w `.cloudflare/test-state`.
 
 ## Powiązane strony
 

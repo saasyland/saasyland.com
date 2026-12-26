@@ -4,10 +4,10 @@ import { useTranslations } from "use-intl/react"
 
 import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 
-import { docsPageLink } from "~/src/lib/docs-link"
+import { docsPageLink } from "~/src/lib/docs/docs-link"
 
-import { EmptyPanel } from "~/src/presentation/components/custom/admin/dashboard/empty-panel"
-import { RouterLink } from "~/src/presentation/components/custom/router-link"
+import { EmptyPanel } from "~/src/presentation/components/custom/admin/analytics/empty-panel"
+import { RouterLink } from "~/src/presentation/components/custom/navigation/router-link"
 
 import { ROUTES } from "~/src/routes"
 

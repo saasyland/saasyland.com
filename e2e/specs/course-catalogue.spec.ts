@@ -1,11 +1,9 @@
 import type { Locator, Page } from "@playwright/test"
 import { join } from "node:path"
 
-import { COURSE_COVER_PATH_PREFIX } from "~/src/platform/static-files"
-
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { COURSE_SHOWCASE } from "~/src/modules/course/course.constants"
-import { COURSE_COVER_STORED_TYPES } from "~/src/modules/course/course.cover"
+import { COURSE_COVER_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
+import { COURSE_COVER_STORED_TYPES, COURSE_SHOWCASE } from "~/src/modules/course/course.constants"
 import { VIDEO_FILES } from "~/src/modules/video/video.constants"
 
 import { TEST_VIDEO } from "~/e2e/data/videos"
@@ -226,10 +224,7 @@ test("a course with more lessons than the landing page's course block lists ends
   const suffix = crypto.randomUUID().slice(0, 8)
   const title = `Long course ${suffix}`
   const href = `${ROUTES.COURSES}/${courseSlug}`
-  const lessons = Array.from(
-    { length: COURSE_SHOWCASE.LESSONS + LESSONS_PAST_THE_BLOCK },
-    (_, index) => `Lesson ${String(index + 1)} of ${suffix}`,
-  )
+  const lessons = Array.from({ length: COURSE_SHOWCASE.LESSONS + LESSONS_PAST_THE_BLOCK }, (_, index) => `Lesson ${index + 1} of ${suffix}`)
   await signInAsAdmin(page)
   await using visitor = await browser.newPage()
 
@@ -247,7 +242,7 @@ test("a course with more lessons than the landing page's course block lists ends
   const tile = showcase.getByRole("listitem").filter({ has: visitor.getByRole("link", { exact: true, name: title }) })
   await expect(tile.locator("[data-slot=lesson-title]")).toHaveText(lessons.slice(0, COURSE_SHOWCASE.LESSONS))
   const rest = tile.getByRole("link", { name: /more lessons?$/u })
-  await expect(rest).toHaveText(`+ ${String(LESSONS_PAST_THE_BLOCK)} more lessons`)
+  await expect(rest).toHaveText(`+ ${LESSONS_PAST_THE_BLOCK} more lessons`)
   await expect(rest).toHaveAttribute("href", href)
 
   await rest.click()

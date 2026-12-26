@@ -6,9 +6,6 @@ import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { fill } from "~/src/platform/testing/lib/fill"
-import { createTestRouter, renderWithRouter as render } from "~/src/platform/testing/lib/render"
-
 import { formattedText, getTestMessages, matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
@@ -16,6 +13,10 @@ import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import type { requestPasswordResetMutation } from "~/src/modules/verification/use-cases/request-password-reset"
 import { RESEND_COOLDOWN_SECONDS, VERIFICATION_MUTATION_KEYS } from "~/src/modules/verification/verification.constants"
+
+import { reportBrowserTimezone } from "~/src/lib/testing/lib/browser-timezone"
+import { fill } from "~/src/lib/testing/lib/fill"
+import { createTestRouter, renderWithRouter as render } from "~/src/lib/testing/lib/render"
 
 import { ForgotPasswordForm } from "~/src/presentation/components/custom/auth/forgot-password-form"
 
@@ -26,7 +27,8 @@ import { ROUTES } from "~/src/routes"
 
 const TEST_EMAIL = "user@example.com"
 const FIRST_REQUEST = new Date("2026-12-19T10:00:00.000Z")
-const RETRY_TIME = "11:00 AM"
+const VISITOR_TIMEZONE = "Asia/Tokyo"
+const RETRY_TIME = "8:00 PM"
 
 const enMessages = getTestMessages("en-US")
 
@@ -63,6 +65,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers()
+  vi.restoreAllMocks()
 })
 
 const sentDescription =
@@ -144,9 +147,12 @@ describe("forgot password form", () => {
       )
     })
   })
+})
 
+describe("the confirmation of the forgot password form", () => {
   it("resends from the confirmation after a countdown, and says so once the form has asked for the hourly number of links", async () => {
     vi.useFakeTimers({ now: FIRST_REQUEST, shouldAdvanceTime: true })
+    reportBrowserTimezone(VISITOR_TIMEZONE)
     setupForgotPasswordFormMocks()
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime, delay: null })
     renderWithAuthMessages({ ui: <ForgotPasswordForm /> })
@@ -176,7 +182,7 @@ describe("forgot password form", () => {
     }
 
     expect(screen.getByRole("status")).toHaveTextContent(
-      `You've asked for ${String(RATE_LIMITS.RECIPIENT_EMAILS.max)} links to this address in the last hour`,
+      `You've asked for ${RATE_LIMITS.RECIPIENT_EMAILS.max} links to this address in the last hour`,
     )
     expect(screen.getByRole("status")).toHaveTextContent(RETRY_TIME)
     expect(requestPasswordResetMock).toHaveBeenCalledTimes(RATE_LIMITS.RECIPIENT_EMAILS.max)

@@ -15,16 +15,18 @@ import { KITS_CHECKED_DATE_FORMAT, KITS_CHECKED_ON } from "~/src/data/compared-k
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
-import { docsPageLink } from "~/src/lib/docs-link"
-import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo"
+import { docsPageLink } from "~/src/lib/docs/docs-link"
+import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo/seo"
 
 import { CliRoadmapLater } from "~/src/presentation/components/custom/cli-roadmap/cli-roadmap-later"
 import { CliRoadmapNotes } from "~/src/presentation/components/custom/cli-roadmap/cli-roadmap-notes"
 import { CliRoadmapToday } from "~/src/presentation/components/custom/cli-roadmap/cli-roadmap-today"
-import { ContentPage } from "~/src/presentation/components/custom/content-page"
-import { CopyButton } from "~/src/presentation/components/custom/copy-button"
-import { CtaLink, ctaVariants } from "~/src/presentation/components/custom/cta-link"
-import { PRODUCT_PAGE_LINK_CLASS } from "~/src/presentation/components/custom/link-styles"
+import { CopyButton } from "~/src/presentation/components/custom/copy-button/copy-button"
+import { StructuredData } from "~/src/presentation/components/custom/document/structured-data"
+import { CtaLink, ctaVariants } from "~/src/presentation/components/custom/navigation/cta-link"
+import { RouterLink } from "~/src/presentation/components/custom/navigation/router-link"
+import { ContentPage } from "~/src/presentation/components/custom/page/content-page"
+import { TierPrice } from "~/src/presentation/components/custom/pricing/tier-price"
 import { ArrowGlyph } from "~/src/presentation/components/custom/product-pages/arrow-glyph"
 import { CommandCard } from "~/src/presentation/components/custom/product-pages/command-card"
 import { GeneratedTree } from "~/src/presentation/components/custom/product-pages/generated-tree"
@@ -37,9 +39,8 @@ import { ProductPagePending } from "~/src/presentation/components/custom/product
 import { ProductSection } from "~/src/presentation/components/custom/product-pages/product-section"
 import { ProductSectionContent } from "~/src/presentation/components/custom/product-pages/product-section-content"
 import { ProductSectionLead } from "~/src/presentation/components/custom/product-pages/product-section-lead"
-import { RouterLink } from "~/src/presentation/components/custom/router-link"
-import { StructuredData } from "~/src/presentation/components/custom/structured-data"
-import { TierPrice } from "~/src/presentation/components/custom/tier-price"
+
+import { PRODUCT_PAGE_LINK_CLASS } from "~/src/presentation/styles/classes/links"
 
 import { ROUTES } from "~/src/routes"
 

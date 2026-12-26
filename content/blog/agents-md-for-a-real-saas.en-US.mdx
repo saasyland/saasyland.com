@@ -246,7 +246,7 @@ Writing the list well takes four practices.
 
 **Never paraphrase it.** In our setup, a lead agent writes a brief for each worker, and briefs used to summarise the list. One brief described `src/integrations/polar/` as Polar code that reads secrets, a narrower set than the file’s whole folder. The worker changed a build file in that folder in good faith (#378) and said so in its pull request; it reads no secret, and it was still outside what that task had been cleared to change. Every brief now pastes the section word for word, and a summary of a boundary is treated as a different boundary.
 
-**Include the checks themselves.** An agent asked to make a failing check pass can fix the code or weaken the check, and the second is often shorter. Our list names `.github/workflows/`, `vite.config.ts`, where the lint rules and the coverage thresholds live, and `src/platform/checks/`, where the content checks live, as [the first post](/blog/ai-coding-agent-guardrails) said it should.
+**Include the checks themselves.** An agent asked to make a failing check pass can fix the code or weaken the check, and the second is often shorter. Our list names `.github/workflows/`, `vite.config.ts`, where the lint rules and the coverage thresholds live, and `src/lib/checks/`, where the content checks live, as [the first post](/blog/ai-coding-agent-guardrails) said it should.
 
 ## Where code goes
 
@@ -298,7 +298,7 @@ The commands section is the part of the file an agent uses most, and the part mo
 That last point is where our commands section grew most. On 21 November, after parallel agents’ test runs collided, #269 added a paragraph that no reader of the code could have derived:
 
 ```md title="AGENTS.md"
-Run unit tests with `bun run test`, never `bun test`. Other worktrees share this machine, so run browser tests with `PLAYWRIGHT_BASE_URL` on a free port from 3020 to 3029 ([how](content/docs/testing/browser-tests.en-US.mdx#running-beside-other-worktrees)), and never stop or reuse a server you did not start. Format and lint only the files you changed, with `bunx vp fmt <files>` and `bunx vp lint --fix <files>`, never `bun run check:fix`.
+Run unit tests with `bun run test`, never `bun test`. Other worktrees share this machine, so run browser tests with `PLAYWRIGHT_BASE_URL` on a free port from 3020 to 3029 ([how](content/docs/testing/browser-tests.en-US.mdx#running-beside-other-worktrees)), and never stop or reuse a server you did not start. Format and lint only changed files, with `bunx vp fmt <files>` and `bunx vp lint --fix <files>`, never `bun run check:fix`.
 ```
 
 Every command a file names must exist, and this is easy to check. The SaaSy Land CLI holds itself to that rule for the projects it generates; its public [release notes](/docs/cli/releases) for `saasyland` 0.1.0-beta.2 say: "The README and AGENTS.md describe the stack you chose, so a project made with --no-auth has no sign-in instructions, and every command they give is one of the project’s own scripts." Our website checks its own files the same way: `bun run check:docs-references` fails when `AGENTS.md`, a docs page or a post names a script or a path that the repository does not have, and `bun run check:content` fails when the docs page of scripts and `package.json` differ. The template at the end includes a test that does the first of these for your `AGENTS.md`.

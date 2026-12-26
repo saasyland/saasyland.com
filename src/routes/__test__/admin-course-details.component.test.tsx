@@ -6,8 +6,6 @@ import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { fill } from "~/src/platform/testing/lib/fill"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -23,7 +21,9 @@ import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-curr
 import { Route as AdminCoursesRoute } from "~/src/routes/admin.courses"
 import { Route as CourseEditorRoute } from "~/src/routes/admin.courses.$courseId"
 
-import { COURSE_EDITOR_EVENT, holdCourseEditorChange } from "~/src/presentation/components/custom/admin/__test__/courses.fixtures"
+import { fill } from "~/src/lib/testing/lib/fill"
+
+import { COURSE_EDITOR_EVENT, holdCourseEditorChange } from "~/src/presentation/components/custom/admin/courses/__test__/courses.fixtures"
 
 import labels from "~/messages/en-US/pages.admin.courses.json"
 import type { RouterContext } from "~/src/router"

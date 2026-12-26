@@ -2,9 +2,9 @@ import type { ComponentProps, JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import type { Course } from "~/src/modules/course/course.types"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { cn } from "~/src/lib/cn"
+import type { Course } from "~/src/modules/course/course.types"
 
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 

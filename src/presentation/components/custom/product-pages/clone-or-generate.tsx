@@ -3,12 +3,13 @@ import type { JSX, ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
-import { cn } from "~/src/lib/cn"
+import { TierPrice } from "~/src/presentation/components/custom/pricing/tier-price"
 
-import { PRODUCT_PAGE_LINK_CLASS } from "~/src/presentation/components/custom/link-styles"
-import { TierPrice } from "~/src/presentation/components/custom/tier-price"
+import { PRODUCT_PAGE_LINK_CLASS } from "~/src/presentation/styles/classes/links"
 
 import { ROUTES } from "~/src/routes"
 

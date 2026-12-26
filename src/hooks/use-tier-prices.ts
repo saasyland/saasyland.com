@@ -1,6 +1,7 @@
 import { useFormatter } from "use-intl/react"
 
-import { TIER_PRICE_SLOT, type TierPrices, parseTierPrices, tierPriceFormat } from "~/src/modules/license/license.pricing"
+import { TIER_PRICE_SLOT } from "~/src/modules/license/license.constants"
+import { type TierPrices, parseTierPrices, tierPriceFormat } from "~/src/modules/license/license.pricing"
 
 import { useBodyStamp } from "~/src/hooks/use-body-stamp"
 

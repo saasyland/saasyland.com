@@ -4,7 +4,7 @@ import type { ErrorComponentProps } from "@tanstack/react-router"
 
 import { CONFIRMATION_STATUS } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 
-import { isStaleBuildError } from "~/src/lib/stale-build"
+import { isStaleBuildError } from "~/src/lib/browser/stale-build"
 
 import { NewsletterConfirmResult } from "~/src/presentation/components/custom/newsletter/newsletter-confirm-result"
 

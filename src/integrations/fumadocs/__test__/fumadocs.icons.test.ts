@@ -4,7 +4,7 @@ import * as zod from "zod"
 
 import { DOCS_ICONS, docsIcon } from "~/src/integrations/fumadocs/fumadocs.icons"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 const metaSchema = zod.object({ icon: zod.string().optional() })
 

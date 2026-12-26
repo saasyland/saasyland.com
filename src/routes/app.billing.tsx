@@ -9,8 +9,8 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { currentOrdersQuery } from "~/src/modules/order/use-cases/get-current-orders"
 import { currentSubscriptionsQuery } from "~/src/modules/subscription/use-cases/get-current-subscriptions"
 
-import { attemptAsync } from "~/src/lib/result"
-import { pageHead } from "~/src/lib/seo"
+import { attemptAsync } from "~/src/lib/errors/result"
+import { pageHead } from "~/src/lib/seo/seo"
 
 import { AppBillingPending } from "~/src/presentation/components/custom/billing/app-billing-pending"
 import { BillingHistoryPending } from "~/src/presentation/components/custom/billing/billing-history-pending"

@@ -1,6 +1,6 @@
 import process from "node:process"
 
-import { runCommand } from "~/src/platform/executables"
+import { type ActionChange, type LatestRelease, latestRelease, updateActions } from "~/src/lib/dependencies/github-actions"
 import {
   type Dependency,
   type LatestVersion,
@@ -12,9 +12,9 @@ import {
   outdatedDependencies,
   readDependencies,
   readMinimumReleaseAge,
-} from "~/src/platform/toolchain/dependencies"
-import { type ActionChange, type LatestRelease, latestRelease, updateActions } from "~/src/platform/toolchain/github-actions"
-import { SKILLS_UPDATE_SCRIPT } from "~/src/platform/toolchain/skills"
+} from "~/src/lib/dependencies/packages"
+import { SKILLS_UPDATE_SCRIPT } from "~/src/lib/dependencies/skills"
+import { runCommand, runProgramAsync } from "~/src/lib/programs/executables"
 
 const SUCCESS_EXIT_CODE = 0
 
@@ -86,7 +86,7 @@ export const updateDependencies = async ({
   return { actions, pinned: pinnedReport(await outdatedDependencies({ dependencies: readDependencies(root), latestOf })) }
 }
 
-if (import.meta.main) {
+const main = async (): Promise<void> => {
   const root = process.cwd()
   const { actions, pinned } = await updateDependencies({
     latestOf: latestVersion(readMinimumReleaseAge(root)),
@@ -107,3 +107,5 @@ if (import.meta.main) {
     "\n✓ Dependencies, agent skills and GitHub Actions updated. Run bun run check, bun run test:coverage and bun run build:test next.",
   )
 }
+
+await runProgramAsync({ main, meta: import.meta })

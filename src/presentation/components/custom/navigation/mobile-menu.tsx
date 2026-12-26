@@ -3,15 +3,16 @@ import type { JSX } from "react"
 import { Globe, X } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import { useSectionLink } from "~/src/hooks/use-section-link"
 
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
-import { cn } from "~/src/lib/cn"
-import { closeMobileMenu } from "~/src/lib/mobile-menu"
+import { closeMobileMenu } from "~/src/lib/navigation/mobile-menu"
 
-import { ctaVariants } from "~/src/presentation/components/custom/cta-link"
 import { LocaleSelect } from "~/src/presentation/components/custom/locale/locale-select"
+import { ctaVariants } from "~/src/presentation/components/custom/navigation/cta-link"
 import { HomeLink } from "~/src/presentation/components/custom/navigation/home-link"
 import { MobileMenuButton } from "~/src/presentation/components/custom/navigation/mobile-menu-button"
 import { MobileMenuLinks } from "~/src/presentation/components/custom/navigation/mobile-menu-links"

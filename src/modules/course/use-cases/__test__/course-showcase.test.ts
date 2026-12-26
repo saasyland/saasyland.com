@@ -1,9 +1,6 @@
 import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeQuery } from "~/src/platform/testing/lib/query"
-import { signInAs, signOut } from "~/src/platform/testing/lib/session"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -14,12 +11,15 @@ import { courseShowcaseQuery } from "~/src/modules/course/use-cases/get-course-s
 import { LESSON_ACCESS, LESSON_FORMAT, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 
+import { executeQuery } from "~/src/lib/testing/lib/query"
+import { signInAs, signOut } from "~/src/lib/testing/lib/session"
+
 const EXTRA_COURSES = 4
 const EXTRA_LESSONS = 4
 const FIRST_EXTRA_POSITION = 4
 const SHOWCASED_SLUGS = ["boundaries", "sessions", "billing", "coverage", "extra-0", "extra-1"]
 
-vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => {
+vi.mock(import("~/src/modules/lesson/lesson.viewer"), async (importOriginal) => {
   const { withTestCourseAccess } = await import("~/src/modules/course/__test__/fixtures/course-access")
 
   return withTestCourseAccess(importOriginal)
@@ -121,10 +121,10 @@ describe("getCourseShowcase", () => {
       Array.from({ length: EXTRA_COURSES }, (_, index) => ({
         id: `01960000-0000-7000-8000-00000000c2${String(index).padStart(2, "0")}`,
         position: 0,
-        slug: `lead-${String(index)}`,
+        slug: `lead-${index}`,
         status: COURSE_STATUS.PUBLISHED,
         summary: { "en-US": "First in the catalogue." },
-        title: { "en-US": `Lead ${String(index)}` },
+        title: { "en-US": `Lead ${index}` },
       })),
     )
     await db.insert(lesson).values(
@@ -133,10 +133,10 @@ describe("getCourseShowcase", () => {
         courseId: IDS.COURSE,
         id: `01960000-0000-7000-8000-00000000a1${String(index).padStart(2, "0")}`,
         position: FIRST_EXTRA_POSITION + index,
-        slug: `extra-${String(index)}`,
+        slug: `extra-${index}`,
         status: LESSON_STATUS.PUBLISHED,
         summary: { "en-US": "More." },
-        title: { "en-US": `Extra ${String(index)}` },
+        title: { "en-US": `Extra ${index}` },
       })),
     )
 

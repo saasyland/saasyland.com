@@ -6,7 +6,7 @@ import { NOFOLLOW } from "~/src/modules/_core/constants/seo"
 
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 
-import { AUTH_LINK_CLASS } from "~/src/presentation/components/custom/auth/auth-styles"
+import { AUTH_LINK_CLASS } from "~/src/presentation/styles/classes/auth"
 
 import type { ROUTES } from "~/src/routes"
 

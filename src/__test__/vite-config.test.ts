@@ -3,15 +3,15 @@ import type { PluginOption } from "vite-plus"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { BINDING_KIND, analyzeModule } from "~/src/platform/features/module-bindings"
-import { EFFECT_IMPORTS, EFFECT_SYSTEMS } from "~/src/platform/lint/effect-systems"
-import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_STAND_IN_RULES, SONAR_TYPE_AWARE_RULES } from "~/src/platform/lint/sonar"
-import { TAILWIND_STYLESHEET } from "~/src/platform/lint/tailwind-design"
-import { LOCAL_STATE } from "~/src/platform/local-server"
+import { shouldPrerender } from "~/src/integrations/cloudflare-workers/workers.prerender"
+import { SONAR_PLUGIN, SONAR_RULES, SONAR_STAND_INS } from "~/src/integrations/sonarqube/sonarqube.constants"
+import { TAILWIND_STYLESHEET } from "~/src/integrations/tailwindcss/tailwindcss.constants"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { LOCAL_STATE } from "~/src/modules/_core/constants/local-server"
 
-import { shouldPrerender } from "~/src/lib/prerender"
+import { BINDING_KIND, analyzeModule } from "~/src/lib/features/module-bindings"
+import { EFFECT_IMPORTS, EFFECT_SYSTEMS } from "~/src/lib/lint/effect-systems"
 
 import { ROUTES } from "~/src/routes"
 import viteConfig, { VITE_PLUGINS } from "~/vite.config"
@@ -76,6 +76,8 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
+const workerOutput = (mode: string) => viteConfig({ command: "build", mode }).environments?.["ssr"]?.build?.rolldownOptions?.output
+
 describe("the Vite plugins", () => {
   it("loads every plugin of a build in order, the Worker first and the deployed Worker after prerendering", async () => {
     vi.stubEnv("VITEST", "false")
@@ -92,7 +94,6 @@ describe("the Vite plugins", () => {
       "tailwindcss",
       "tanstack-start",
       "react",
-      "saasyland:zod-config-chunk",
       "saasyland:worker-locale-messages",
       "saasyland:precompiled-messages",
       "saasyland:deployed-worker",
@@ -108,6 +109,21 @@ describe("the Vite plugins", () => {
       "saasyland:precompiled-messages",
     ])
     expect(VITE_PLUGINS.filter(({ vitest }) => vitest)).toHaveLength(3)
+  })
+
+  it("puts the zod configuration in the browser's zod chunk, so jitless is set before any chunk builds a schema", () => {
+    const { environments } = viteConfig({ command: "build", mode: ENVIRONMENT.PRODUCTION })
+
+    expect(environments?.["client"]?.build?.rolldownOptions?.output).toStrictEqual({
+      codeSplitting: { groups: [{ name: "zod", test: /[\\/]src[\\/]integrations[\\/]zod[\\/]zod\.config\.ts$/u }] },
+    })
+  })
+
+  it("gives the app a chunk of its own beside the test doubles, so the test build measures the code that a deployed Worker loads at its start", () => {
+    expect(workerOutput(ENVIRONMENT.TEST)).toStrictEqual({
+      codeSplitting: { groups: [{ name: "application", test: /[\\/]src[\\/]server\.ts$/u }] },
+    })
+    expect(workerOutput(ENVIRONMENT.PRODUCTION)).toStrictEqual({ codeSplitting: { groups: [] } })
   })
 
   it("runs the test build on its own local state and no remote binding", async () => {
@@ -178,21 +194,27 @@ describe("the Vite plugins", () => {
 
 describe("the Sonar rules", () => {
   const { lint } = lintSchema.parse(viteConfig({ command: "build", mode: ENVIRONMENT.TEST }))
+  const standIns = Object.values(SONAR_STAND_INS).flat()
 
-  it("loads SonarSource's plugin through the adapter that refuses to run when src/platform/lint/sonar.ts drifts from its recommended set", () => {
-    expect(lint.jsPlugins).toContain("./src/platform/lint/sonar-plugin.ts")
+  it("loads SonarSource's plugin", () => {
+    expect(lint.jsPlugins).toContain("eslint-plugin-sonarjs")
   })
 
-  it("turns on each recommended Sonar rule that runs without types, and each type-aware one that still checks what it can see", () => {
+  it("turns on as an error each recommended Sonar rule that runs in the linter", () => {
     const sonarRules = Object.entries(lint.rules).filter(([rule]) => rule.startsWith(`${SONAR_PLUGIN}/`))
 
-    expect(sonarRules).toStrictEqual(SONAR_LINTED_RULES.map((rule) => [`${SONAR_PLUGIN}/${rule}`, "error"]))
+    expect(sonarRules).toStrictEqual(SONAR_RULES.map((rule) => [`${SONAR_PLUGIN}/${rule}`, "error"]))
   })
 
-  it("turns on as an error each oxlint rule that stands in for a type-aware Sonar rule", () => {
-    expect(SONAR_STAND_IN_RULES.filter((rule) => !severitySchema.safeParse(lint.rules[rule]).success)).toStrictEqual([])
+  it("turns off no oxlint rule that stands in for a Sonar rule, and gives two of them stricter options", () => {
+    const configured = standIns.filter((rule) => Object.hasOwn(lint.rules, rule))
+
+    expect(configured.filter((rule) => !severitySchema.safeParse(lint.rules[rule]).success)).toStrictEqual([])
     expect(lint.rules["typescript/require-array-sort-compare"]).toStrictEqual(["error", { ignoreStringArrays: false }])
-    expect(lint.rules["typescript/strict-boolean-expressions"]).toStrictEqual(["error", { allowNumber: false, allowString: false }])
+    expect(lint.rules["typescript/strict-boolean-expressions"]).toStrictEqual([
+      "error",
+      { allowNullableString: true, allowNumber: false, allowString: false },
+    ])
   })
 
   it("fails a test that asserts nothing, which stands in for Sonar's assertions-in-tests", () => {
@@ -201,10 +223,7 @@ describe("the Sonar rules", () => {
       .object({ test: zod.object({ expect: assertionsSchema }) })
       .parse(viteConfig({ command: "build", mode: ENVIRONMENT.TEST }))
 
-    expect(SONAR_TYPE_AWARE_RULES["assertions-in-tests"]).toStrictEqual({
-      by: SONAR_COVERAGE.TEST_RUN,
-      options: ["expect.requireAssertions"],
-    })
+    expect(SONAR_STAND_INS["assertions-in-tests"]).toStrictEqual(["expect.requireAssertions"])
     expect(test.expect.requireAssertions).toBe(true)
   })
 })

@@ -10,12 +10,13 @@ import {
   type PolarDiscountStatus,
 } from "~/src/integrations/polar/polar.constants"
 import type { PolarDiscountCode } from "~/src/integrations/polar/polar.discounts"
-import { DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
+import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
 import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/badge"
 
-import { POLAR_DISCOUNT_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/products/products-column-sizes"
+import { POLAR_DISCOUNT_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/products"
 
 const POLAR_DISCOUNT_STATUS_BADGES: Record<PolarDiscountStatus, BadgeVariant> = {
   [POLAR_DISCOUNT_STATUS.ACTIVE]: "accent",
@@ -58,8 +59,7 @@ export const usePolarDiscountColumns = (): DataGridColumn<PolarDiscountCode>[] =
       return t("redemptions.unlimited", { count: redemptions })
     }
 
-    const endsAtText = ({ endsAt }: PolarDiscountCode): string =>
-      typeof endsAt === "string" ? t("endsAt", { date: new Date(endsAt) }) : t("noEnd")
+    const endsAtText = ({ endsAt }: PolarDiscountCode): string => (endsAt ? t("endsAt", { date: new Date(endsAt) }) : t("noEnd"))
 
     return columnHelper.columns([
       columnHelper.accessor((discount) => `${discount.code} ${discount.name}`, {

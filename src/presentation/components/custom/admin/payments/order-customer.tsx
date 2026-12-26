@@ -3,11 +3,11 @@ import type { JSX } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import type { Order } from "~/src/modules/order/order.types"
 
-import { cn } from "~/src/lib/cn"
-
-import { TEXT_LINK_CLASS } from "~/src/presentation/components/custom/link-styles"
+import { TEXT_LINK_CLASS } from "~/src/presentation/styles/classes/links"
 
 export const OrderCustomer = ({ customerId, user }: Readonly<Pick<Order["listRow"], "customerId" | "user">>): JSX.Element => {
   const t = useTranslations("pages.admin.orders.customer")

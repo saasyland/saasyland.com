@@ -15,8 +15,8 @@ import type { MatchedContract } from "~/src/modules/withdrawal/withdrawal.contra
 import { withdrawal } from "~/src/modules/withdrawal/withdrawal.schema"
 import type { Withdrawal } from "~/src/modules/withdrawal/withdrawal.types"
 
-import { logger } from "~/src/lib/logger"
-import { attemptAsync } from "~/src/lib/result"
+import { logger } from "~/src/lib/errors/logger"
+import { attemptAsync } from "~/src/lib/errors/result"
 
 interface WithdrawalStatement {
   readonly channel: WithdrawalChannel

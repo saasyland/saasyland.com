@@ -66,7 +66,7 @@ describe("PostFaq", () => {
 
     expect(disclosures.map((disclosure) => disclosure.querySelector(":scope > summary > h3")?.textContent)).toStrictEqual([
       "What does Core cost?",
-      `Is coverage held at ${String(REPOSITORY_FACTS.coverageThreshold)}%?`,
+      `Is coverage held at ${REPOSITORY_FACTS.coverageThreshold}%?`,
     ])
     expect(disclosures.map(({ open }) => open)).toStrictEqual([false, false])
     expect(new Set(disclosures.map((disclosure) => disclosure.getAttribute("name"))).size).toBe(1)

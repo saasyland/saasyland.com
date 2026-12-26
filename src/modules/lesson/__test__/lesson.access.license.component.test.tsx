@@ -5,8 +5,6 @@ import { cleanup, screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
@@ -16,7 +14,11 @@ import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
 import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
 
-import { CourseUnlocks } from "~/src/presentation/components/custom/app/course-unlocks"
+import { TIER_PRICES } from "~/src/data/license"
+
+import { renderWithRouter } from "~/src/lib/testing/lib/render"
+
+import { CourseUnlocks } from "~/src/presentation/components/custom/app/license/course-unlocks"
 import { LockedLesson } from "~/src/presentation/components/custom/courses/locked-lesson"
 
 import { ROUTES } from "~/src/routes"
@@ -28,6 +30,8 @@ vi.mock(import("~/src/hooks/use-lesson-page"), async () => {
 
   return { useLessonPage: () => paidLesson }
 })
+
+const COMPLETE_PRICE = TIER_PRICES[LICENSE_TIER.COMPLETE]
 
 const CATALOGUE = {
   courses: [
@@ -99,9 +103,9 @@ describe("the licence's names in the course copy", () => {
   })
 
   it.each([
-    ["en-US", "This lesson comes with Complete", "Get Complete"],
-    ["pl-PL", "Ta lekcja jest w pakiecie Komplet", "Wybierz pakiet Komplet"],
-  ] as const)("offers Complete on a locked paid lesson in %s", (locale, title, cta) => {
+    { cta: "Get Complete", locale: "en-US", price: `$${COMPLETE_PRICE}`, title: "This lesson comes with Complete" },
+    { cta: "Wybierz pakiet Komplet", locale: "pl-PL", price: `${COMPLETE_PRICE} USD`, title: "Ta lekcja jest w pakiecie Komplet" },
+  ] as const)("offers Complete on a locked paid lesson in $locale", ({ cta, locale, price, title }) => {
     renderIn({ locale, ui: <LockedLesson /> })
 
     expect(screen.getByRole("heading", { name: title })).toBeVisible()
@@ -109,5 +113,6 @@ describe("the licence's names in the course copy", () => {
       "href",
       `${ROUTES.APP.LICENSE}?redirect=%2F&tier=${LICENSE_TIER.COMPLETE}`,
     )
+    expect(screen.getByText(price, { exact: false })).toBeVisible()
   })
 })

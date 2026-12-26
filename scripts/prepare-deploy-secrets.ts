@@ -3,12 +3,13 @@ import { dirname } from "node:path"
 import process from "node:process"
 import { parseEnv } from "node:util"
 
-import { secretNames } from "~/src/platform/cloudflare-config"
-import { readDeploySecrets } from "~/src/platform/deploy-secrets"
-import { OWNER_ONLY } from "~/src/platform/environment-file"
-import { scriptArguments } from "~/src/platform/executables"
+import { secretNames } from "~/src/integrations/cloudflare-workers/workers.config"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+
+import { readDeploySecrets } from "~/src/lib/deploy/deploy-secrets"
+import { OWNER_ONLY } from "~/src/lib/deploy/environment-file"
+import { scriptArguments } from "~/src/lib/programs/executables"
 
 const [environment] = scriptArguments()
 
@@ -26,4 +27,4 @@ const deploySecrets = readDeploySecrets({ file: environmentFile, names, values }
 await mkdir(dirname(secretsFile), { recursive: true })
 await writeFile(secretsFile, JSON.stringify(deploySecrets), { mode: OWNER_ONLY })
 
-process.stdout.write(`Wrote the ${String(names.length)} secrets cloudflare.config.ts declares for ${environment} to ${secretsFile}.\n`)
+process.stdout.write(`Wrote the ${names.length} secrets cloudflare.config.ts declares for ${environment} to ${secretsFile}.\n`)

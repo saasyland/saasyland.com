@@ -24,8 +24,8 @@ metaDescription: "無料、アカウント必須、ライセンス必須のレ�
 
 - `title`、`summary`、`description` は、`{"en-US": "Billing", "pl-PL": "Płatności"}` のようにロケールをキーとする JSON を保持します（`src/modules/_core/utils/localized-text.ts` の `LocalizedText`）。`localize()` は訪問者のロケールの値を返し、ない場合は `en-US` にフォールバックするため、`en-US` は必ず入力してください。管理画面ではタイトルと概要の入力が必須ですが、章の概要とレッスンの説明は空のままでもかまいません。D1 に直接挿入した行はチェックされません。
 - `outcomes` と `prerequisites` は、`{"en-US": ["Deploy to Cloudflare"]}` のようにロケールごとに 1 つのリストを保持します（`LocalizedList`）。`localizeList()` は訪問者のロケールのリストを返し、それがないか空の場合は英語のリストを返します。リストの項目は最大 <RepositoryFact name="localizedListMaxItems" /> 個で、各項目は最大 <RepositoryFact name="localizedListItemMaxLength" /> 文字です。
-- `level` は <RepositoryFact name="courseLevels" /> のいずれか（`COURSE_LEVEL`）、`icon` は <RepositoryFact name="courseIcons" /> のいずれか（`COURSE_ICON`）です。各名前を lucide のアイコンに対応付けるのは、`src/presentation/components/custom/courses/course-icons.ts` の `COURSE_ICON_COMPONENTS` だけです。
-- レッスンの `description` は、ロケールごとに最大 <RepositoryFact name="lessonDescriptionMaxLength" /> 文字のプレーンテキストです。空行で新しい段落が始まり、バッククォートで囲んだテキストはコードになります。`parseRichText`（`src/lib/rich-text.ts`）がそれを段落とコードスパンに分割し、`RichText`（`src/presentation/components/custom/rich-text.tsx`）が React 要素として描画するため、保存されたテキストが HTML として解析されることはありません。
+- `level` は <RepositoryFact name="courseLevels" /> のいずれか（`COURSE_LEVEL`）、`icon` は <RepositoryFact name="courseIcons" /> のいずれか（`COURSE_ICON`）です。各名前を lucide のアイコンに対応付けるのは、`src/presentation/components/custom/courses/course-glyph.tsx` の `COURSE_GLYPHS` だけです。
+- レッスンの `description` は、ロケールごとに最大 <RepositoryFact name="lessonDescriptionMaxLength" /> 文字のプレーンテキストです。空行で新しい段落が始まり、バッククォートで囲んだテキストはコードになります。`parseRichText`（`src/lib/text/rich-text.ts`）がそれを段落とコードスパンに分割し、`RichText`（`src/presentation/components/custom/courses/rich-text.tsx`）が React 要素として描画するため、保存されたテキストが HTML として解析されることはありません。
 - `key_moments` は `{ "seconds": 135, "label": { "en-US": "Install the CLI" } }` のリストで、最大 <RepositoryFact name="lessonKeyMomentsMaxItems" /> 個まで、時間順に保持されます。管理画面では時間を `2:15` や `1:02:15` の形で入力し、`updateLesson` が秒数を保存します。
 - 新しい行は `draft`、新しいレッスンは `paid` になります。一覧表示や配信の対象になるのは `published` のコースとレッスンだけで、それ以外のスラッグでは Not Found ページが表示されます。
 - コースは `position` 順、章はコース内の `position` 順、レッスンは章内の `position` 順に並びます。レッスン番号はコース全体を通して振られ、`course.utils.ts` の `lessonNumber` が決めます。カリキュラム、レッスンページ、ランディングページのコースブロックはどれもこの番号を使います。
@@ -68,7 +68,7 @@ metaDescription: "無料、アカウント必須、ライセンス必須のレ�
 | `account` | ログインしているすべてのユーザー                                                                  |
 | `paid`    | `complete` または `agency` プランの `active` なライセンスを持つユーザー（`COURSE_LICENSE_TIERS`） |
 
-`course: ["read"]` を持つロール（管理者と編集者が該当）は、すべてのレッスンを視聴できます。判定は `hasLessonAccess`（`src/modules/lesson/lesson.access.ts`）が行い、その対象となる視聴者は `resolveViewer`（`lesson.viewer.ts`）がセッション、ロール、`COURSE_ACCESS_GRANTS` の付与が与えるコースアクセス（`holdsCourseAccess`）から組み立てます。コースアクセスが有効になるのは、メールアドレスが確認済みの場合だけです。アドレスが未確認の保有者には `mustConfirmEmail` が返され、ページは確認を求めます。この判定はページだけでなく、コースのコンテンツを返すすべてのサーバー関数で行われます。
+`course: ["read"]` を持つロール（管理者と編集者が該当）は、すべてのレッスンを視聴できます。判定は `hasLessonAccess`（`src/modules/lesson/lesson.access.ts`）が行い、その対象となる視聴者は `resolveViewer`（`lesson.viewer.ts`）がセッション、ロール、ライセンス（`holdsCourseLicense`）から組み立てます。ゲストには視聴者がなく、無料プレビューが表示されます。コースアクセスが有効になるのは、メールアドレスが確認済みの場合だけです。アドレスが未確認の保有者には `mustConfirmEmail` が返され、ページは確認を求めます。この判定はページだけでなく、コースのコンテンツを返すすべてのサーバー関数で行われます。
 
 - `getCatalogue`（公開）は、公開済みのコースを、レッスン数、動画の合計時間、無料プレビューと有料レッスンの数、視聴者が完了したレッスンとともに返し、さらに `viewer`（ログインしている人がいるかどうか、その人が有料レッスンを開けるかどうか、アクセス権はあるが先にアドレスの確認が必要かどうか（`mustConfirmEmail`））を返します。
 - `getCourseShowcase`（公開）は、ランディングページ用に、公開済みの最初の <RepositoryFact name="courseShowcaseCourses" /> つのコース（`COURSE_SHOWCASE`）を返します。各コースには、レッスン数、収録済みのレッスン、無料レッスンの数（`previewCount`）、動画の合計時間、カリキュラム順で最初の <RepositoryFact name="courseShowcaseLessons" /> つのレッスンが付き、各レッスンにはアクセスレベル、再生時間（`durationMs`）、視聴者が開けるかどうか（`locked`）、収録中かどうかが付きます。
@@ -77,9 +77,9 @@ metaDescription: "無料、アカウント必須、ライセンス必須のレ�
 - `getLessonPlayback`（公開）は、`createPlayback` による署名付きの再生パスを返します。レッスンを視聴できない場合、ゲストには `UNAUTHORIZED`、ログイン済みのユーザーには `FORBIDDEN` を返し、未公開のレッスンや[収録中](#being-recorded)のレッスンには `NOT_FOUND` を返します。レッスンページはこれを、<RepositoryFact name="lessonPlaybackStaleHours" unit="hour" />（`LESSON_PLAYBACK_STALE_MS`）のあいだ古くならない別のクエリとして保持するため、再生中にプレーヤーのアドレスが変わることはありません。レッスンのローダーは、このクエリがまだストリームを持っていない場合、`getLesson` が返したストリームを `initialData` として入れます。そのため、ページに 2 回目の呼び出しは必要なく、`getLessonPlayback` がストリームに署名し直すのはクエリが古くなってからです。
 - `saveLessonProgress` はセッションを必要とし、書き込む前に同じアクセス判定を行います。
 
-コースアクセスを持つ視聴者が有料レッスンを開くと、`getLesson` と `getLessonPlayback` は応答する前に `recordPaidLessonOpened`（`lesson.viewer.ts`）でそれを記録します。そのため、レッスンの資料と動画が記録されないまま渡されることはありません。どちらもクッキーにある署名付きのコピーではなく D1 からセッションを読むため、終了したセッションでは有料レッスンが開くことも記録されることもありません。無料プレビュー、アカウントがあれば視聴できるレッスン、コースアクセスを持たないスタッフの視聴では、何も記録されません。 リンクにポインターが留まっても、レッスンを開いたことにはなりません。このときローダーは `loadLesson` を通じて `preload: true` を付けて `getLesson` を呼び出します。開くと `recordsOpening` によって記録されるレッスンの場合、`getLesson` はストリームも資料のリンクも含めずに `withheld: true` で応答し、何も記録しません。`loadLesson` はこの応答を TanStack Query のキャッシュに入れないため、クリックであらためて問い合わせが行われ、その応答がレッスンを開いたことを記録します。開いても何も記録されないレッスンは、すべてそのままキャッシュに入り、キャッシュから開きます。
+コースアクセスを持つ視聴者が有料レッスンを開くと、`getLesson` と `getLessonPlayback` は応答する前に `recordLessonOpened`（`src/modules/license/use-cases/record-lesson-opened.ts`）でそれを記録します。そのため、レッスンの資料と動画が記録されないまま渡されることはありません。どちらもクッキーにある署名付きのコピーではなく D1 からセッションを読むため、終了したセッションでは有料レッスンが開くことも記録されることもありません。無料プレビュー、アカウントがあれば視聴できるレッスン、コースアクセスを持たないスタッフの視聴では、何も記録されません。 リンクにポインターが留まっても、レッスンを開いたことにはなりません。このときローダーは `loadLesson` を通じて `preload: true` を付けて `getLesson` を呼び出します。視聴者のライセンスで開く有料レッスン（`lesson.access.ts` の `opensPurchase`）の場合、`getLesson` はストリームも資料のリンクも含めずに `withheld: true` で応答し、何も記録しません。`loadLesson` はこの応答を TanStack Query のキャッシュに入れないため、クリックであらためて問い合わせが行われ、その応答がレッスンを開いたことを記録します。開いても何も記録されないレッスンは、すべてそのままキャッシュに入り、キャッシュから開きます。
 
-コースアクセスは lesson モジュール自身が持つリストで、`hasLessonAccess` と同じ `src/modules/lesson/lesson.access.ts` にある `COURSE_ACCESS_GRANTS` です。コースアクセスを販売する機能は、そこに `CourseAccessGrant` を要素として 1 つ追加し、このファイルへの変更はすべて人がレビューします。付与は、ユーザーがアクセスを持つかどうか（`holds`、サーバー専用の関数）、何に含まれるか（`includedWith`、ライセンスページが挙げる名前のメッセージキー）、いくらか（`price`、`TIER_PRICES` の値。ライセンスの決済が Polar の価格を読み取るようになるまでは、Polar の価格をそのまま写したもの）、どこで入手するか（`unlock`、視聴者が今いるレッスンから組み立てるリンク）、そのアクセスで開いた有料レッスンをどう記録するか（`recordUse`、`recordCourseAccessUse` がレッスンとユーザーを渡して呼び出すサーバー専用の関数）を示します。現在の唯一の要素はライセンスの付与で、ライセンスのユースケース `getLicense` と `recordLessonOpened`、および `license.constants.ts` のプランを使って、リストの中に直接書かれています。この付与は、`COURSE_LICENSE_TIERS` のプラン（Complete または Agency）の `active` なライセンスにアクセスを与え、販売するプランとして `OFFERED_COURSE_TIER`（Complete）を示し、そのアクセスで最初に開いた有料レッスンを購入の初回利用としてライセンスに記録し（`recordLessonOpened`、[ライセンス](/docs/features/licences#records-and-refunds)を参照）、ログイン中の視聴者を、レッスンを `redirect` にした `/app/license?tier=complete` に案内します。ゲストは新規登録を経てそこへ進みます。決済では `redirect` が Polar に渡されてそのまま戻ってくるため、有効化のパネルには **中断したところから続ける** が表示されます。`license` 機能を外してビルドしたサイトでは、その機能のファイルと一緒にこの要素も外れます（[テストは機能に従う](/docs/conventions/testing#tests-follow-the-features)を参照）。付与が 1 つもなければ、有料レッスンを視聴できるのはスタッフだけで、ロックされたパネルにはリンクが表示されません。サブスクリプションなど別の方法でアクセスを与えるサイトは、自分の要素を追加します。コースの文言はプランを名指しせず、付与からさらに 2 つの名前を受け取ります。アクセスの表示、解放のパネル、カタログの説明では `unlock` のリンクが販売するもの（`offer`）を、管理画面の有料アクセスレベルではアクセスを持つ人（`holders`）を使います。ライセンスは Complete と `components.custom.pricing` の `courseAccess.holders` の文言を渡すので、ページの表示はこれまでと同じです。
+コースアクセスを与えるのはライセンスです。`holdsCourseLicense`（`src/modules/license/use-cases/holds-course-license.ts`）は、`COURSE_LICENSE_TIERS` のプラン（Complete または Agency）の `active` なライセンスを D1 に問い合わせ、`lesson.viewer.ts` はその結果を `ownsCourses` として視聴者に持たせます。ロックされた有料レッスンは `OFFERED_COURSE_TIER`（Complete）を `TIER_PRICES` の価格とともに提示します。この価格は、ライセンスの決済が Polar の価格を読み取るようになるまでは、Polar の価格をそのまま写したものです。そのリンクは、ログイン中の視聴者を、レッスンを `redirect` にした `/app/license?tier=complete` に案内し、ゲストは新規登録を経てそこへ進みます。決済では `redirect` が Polar に渡されてそのまま戻ってくるため、有効化のパネルには **中断したところから続ける** が表示されます。ライセンスが最初に開いた有料レッスンは、購入の初回利用としてライセンスに記録されます（`recordLessonOpened`、[ライセンス](/docs/features/licences#records-and-refunds)を参照）。`license` 機能を外してビルドしたサイトでは、その機能のファイルと一緒にこれらの部分も外れます（[テストは機能に従う](/docs/conventions/testing#tests-follow-the-features)を参照）。その場合、有料レッスンを視聴できるのはスタッフだけで、ロックされたパネルにはリンクが表示されません。サブスクリプションなど別の方法でアクセスを与えるサイトは、独自の確認結果から `ownsCourses` を設定します。コースの文言にあるプラン名は `useCourseAccessNames` から取得します。`offer` はリンクが販売するもの、`holders` はアクセスを持つ人です。
 
 ## 資料 [#materials]
 
@@ -115,7 +115,7 @@ metaDescription: "無料、アカウント必須、ライセンス必須のレ�
 
 ## ランディングページでの表示 [#on-the-landing-page]
 
-ランディングページの **ツールキット** セクションにあるコースブロック（`src/presentation/components/custom/landing-page/components/` の `course-showcase.tsx`）は、表示された時点で D1 にある内容を表示するため、存在しないコースやレッスンを載せることはなく、管理画面で変更した後にデプロイする必要もありません。
+ランディングページの **ツールキット** セクションにあるコースブロック（`src/presentation/components/custom/landing-page/` の `course-showcase.tsx`）は、表示された時点で D1 にある内容を表示するため、存在しないコースやレッスンを載せることはなく、管理画面で変更した後にデプロイする必要もありません。
 
 - ランディングページはプリレンダリングされるため、HTML に含まれるのはブロックの見出し、コースの紹介動画、プレースホルダーだけで、コースのデータは含まれません。ブロックが表示領域まで画面 1 つ分以内に近づくと、ブラウザーが `courseShowcaseQuery` を通じて `getCourseShowcase` を一度だけ呼び出し、ブロックを埋めます。この呼び出しはそのリクエストのために D1 を読み、訪問者の間でキャッシュされることはありません。そこまでスクロールしない訪問者はリクエストを送りません。管理者がコースを変更すると、次のページ表示からブロックに反映されます。コースを変更するたびに `course` のクエリが無効化されるため、管理者自身のタブではすぐに再取得されます。
 - 各コースはタイルで、サムネイルとしてのカバー画像、種類とレベル、ページにリンクするタイトル、カタログのカードと同じ数値（`course-facts.tsx`: **収録中** または収録済みの量、レッスン数、分数、無料レッスンの数）、そしてカリキュラム順で最初のいくつかのレッスンを、コース内の番号とタイトルとともに表示します。`md` 以上では、長いタイトルは省略記号で切らず、複数行に折り返します。各レッスンにはカリキュラムと同じタグ（**無料プレビュー**、**アカウントがあれば無料**、または **Completeで視聴可能**）と、再生時間または **近日公開** が付きます。両方が入らない幅の狭いタイルでは、**近日公開** は砂時計だけになり、文言はレッスンのアクセシブルネームに残ります。視聴者が開けるレッスンには再生アイコンが付き、そのページにリンクします。ロックされたレッスンは開けるレッスンと同じ明るさのタイトルのまま鍵を表示し、タグの代わりに **ロック中：Completeで視聴可能** のような非表示のラベルを持ち、購入の選択肢を示すそのページにリンクします。収録中のレッスンはどこにもリンクしません。コースにさらにレッスンがある場合は、その下に残りの数を示すコースページへのリンクが付きます。 タイルはサイト共通のハイライトを使い、各タイルのリンク先があるレッスンも同じです。ポインターまたはキーボードのフォーカスに合わせて、1 つのグローがタイルからタイルへ、もう 1 つがレッスンからレッスンへ滑るように移ります。収録中のレッスンは明るくならず、ポインターが乗るとレッスンのグローは消えます。
@@ -159,7 +159,7 @@ metaDescription: "無料、アカウント必須、ライセンス必須のレ�
 
 - **言語** には `I18N.SUPPORTED_LOCALES` のすべてのロケールが、名前、コード、状態（完了、一部翻訳済み、未翻訳、エラーあり）とともに並びます。入力すると名前またはコードで絞り込めます。言語を選ぶと、フォームのローカライズされた項目がすべてその言語に切り替わり、各項目には表示中の言語のコードが表示されます。
 - 別の言語の項目の下には、英語の原文が表示されます。
-- 一覧の横には、英語で入力されている項目をすべて埋めた言語の数が表示されます（`src/lib/localized-form.ts` の `localeStatuses`）。
+- 一覧の横には、英語で入力されている項目をすべて埋めた言語の数が表示されます（`src/lib/forms/localized-form.ts` の `localeStatuses`）。
 - 表示していない言語にエラーがある状態で保存すると、フォームは最初のその言語に切り替わり、該当する項目にフォーカスが移ります。ほかの言語に残ったエラーは項目の上に言語名で示され、そのエラーを表示するボタンが付きます。
 - **すべての言語** を押すと、1 つの項目をすべての言語で並べたパネルが開きます。英語が先頭で、各言語に入力済みか未入力かの印が付きます。言語の検索、未入力の言語だけの表示、フォームのテキスト項目の切り替えができます。パネルで入力したテキストはフォームの一部で、フォームと一緒に保存されます。
 
@@ -177,7 +177,7 @@ metaDescription: "無料、アカウント必須、ライセンス必須のレ�
 
 ### カバー [#cover]
 
-コースフォームの下にある **カバー** カード（`course-cover-card.tsx`）は、コースのカバー画像、またはティールの光の上のアイコンを表示します。**画像を選択** は、最大 <RepositoryFact name="courseCoverMaxMegabytes" /> MB の <RepositoryFact name="courseCoverSourceTypes" /> ファイルを受け付けます。**カバーをアップロード**（カバーがある場合は **カバーを置き換え**）は、ブラウザーで画像を中央から 16:9 に切り抜き、`encodeImages`（`src/lib/image-encoding.ts`）で各幅の WebP に、WebP をエンコードできないブラウザーでは JPEG にエンコードして、すべてのサイズを 1 回のリクエストで送信します。**カバーを削除** するとアイコンに戻ります。カバー画像はコースが存在してから付けるため、このカードは作成フォームではなくコースエディターにあります。**カバーを削除** は、先に確認を求めます。
+コースフォームの下にある **カバー** カード（`course-cover-card.tsx`）は、コースのカバー画像、またはティールの光の上のアイコンを表示します。**画像を選択** は、最大 <RepositoryFact name="courseCoverMaxMegabytes" /> MB の <RepositoryFact name="courseCoverSourceTypes" /> ファイルを受け付けます。**カバーをアップロード**（カバーがある場合は **カバーを置き換え**）は、ブラウザーで画像を中央から 16:9 に切り抜き、`encodeImages`（`src/lib/files/image-encoding.ts`）で各幅の WebP に、WebP をエンコードできないブラウザーでは JPEG にエンコードして、すべてのサイズを 1 回のリクエストで送信します。**カバーを削除** するとアイコンに戻ります。カバー画像はコースが存在してから付けるため、このカードは作成フォームではなくコースエディターにあります。**カバーを削除** は、先に確認を求めます。
 
 ### カリキュラム
 
@@ -220,7 +220,7 @@ metaDescription: "無料、アカウント必須、ライセンス必須のレ�
 - レッスンを削除すると、その資料、進捗、アップロードが削除されます。
 - 資料を削除すると、その資料はレッスンから取り除かれます。
 
-行は外部キーの `ON DELETE CASCADE` によって削除され、アップロードされたファイルは削除のユースケースが R2 から削除します（`lesson-attachment.objects.ts` の `attachmentObjectKeys` と `removeAttachmentObjects`、そして未完了のマルチパートアップロードも中止する `video-upload.objects.ts` の `uploadObjects` と `removeUploadObjects`）。どちらも行を削除する前にキーを集め、その後で `deleteObjectsOfDeletedRows` (`src/integrations/cloudflare/r2.utils.ts`) によってファイルを削除します。1 回の呼び出しで R2 が受け付ける最大数である <RepositoryFact name="r2DeleteKeysMax" /> 個までのキーに分けて呼び出し、R2 が拒否した呼び出しは、行がすでに消えた削除を失敗させる代わりに `r2.delete.failed` として記録します。ほかのレッスンが再生しているかもしれないため、コース、章、レッスンと一緒に動画が削除されることはありません。どのレッスンももう使っていない動画は、**既存の動画を使う** に **どのレッスンでも未使用** として表示され、そこで削除できます。
+行は外部キーの `ON DELETE CASCADE` によって削除され、アップロードされたファイルは削除のユースケースが R2 から削除します（`lesson-attachment.objects.ts` の `attachmentObjectKeys` と `removeAttachmentObjects`、そして未完了のマルチパートアップロードも中止する `video-upload.objects.ts` の `uploadObjects` と `removeUploadObjects`）。どちらも行を削除する前にキーを集め、その後で `deleteObjectsOfDeletedRows` (`src/integrations/cloudflare-r2/r2.utils.ts`) によってファイルを削除します。1 回の呼び出しで R2 が受け付ける最大数である <RepositoryFact name="r2DeleteKeysMax" /> 個までのキーに分けて呼び出し、R2 が拒否した呼び出しは、行がすでに消えた削除を失敗させる代わりに `r2.delete.failed` として記録します。ほかのレッスンが再生しているかもしれないため、コース、章、レッスンと一緒に動画が削除されることはありません。どのレッスンももう使っていない動画は、**既存の動画を使う** に **どのレッスンでも未使用** として表示され、そこで削除できます。
 
 コースを削除すると、そのカバー画像のファイルも削除されます（`course.objects.ts` の `removeCoverObjects`）。
 

@@ -5,8 +5,6 @@ import { createElement } from "react"
 import { createHash } from "node:crypto"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { RECIPIENT_PLACEHOLDER } from "~/src/integrations/resend/resend.constants"
 import { sendBatchEmails, sendEmail } from "~/src/integrations/resend/resend.utils"
@@ -14,6 +12,8 @@ import { sendBatchEmails, sendEmail } from "~/src/integrations/resend/resend.uti
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { businessProfile } from "~/src/modules/business-profile/business-profile.schema"
+
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 

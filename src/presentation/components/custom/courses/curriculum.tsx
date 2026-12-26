@@ -1,16 +1,17 @@
 import type { JSX } from "react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseLessons } from "~/src/modules/course/course.utils"
 
-import { cn } from "~/src/lib/cn"
-
 import { Accordion, AccordionContent, AccordionItem } from "~/src/presentation/components/shadcn/accordion"
 
-import { CURRICULUM_CLASSES } from "~/src/presentation/components/custom/courses/course-styles"
 import { CurriculumChapterHeading } from "~/src/presentation/components/custom/courses/curriculum-chapter-heading"
 import { CurriculumLessons } from "~/src/presentation/components/custom/courses/curriculum-lessons"
+
+import { CURRICULUM_CLASSES } from "~/src/presentation/styles/classes/courses"
 
 interface CurriculumProps {
   readonly compact?: boolean
@@ -38,7 +39,7 @@ export const Curriculum = ({ compact = false, currentSlug, page }: CurriculumPro
         <AccordionItem className="border-border" id={chapter.id} key={chapter.id}>
           <CurriculumChapterHeading chapter={chapter} compact={compact} number={index + FIRST_POSITION} signedIn={viewer.signedIn} />
           <AccordionContent className="pb-3 [&_a]:no-underline">
-            {!compact && chapter.summary.length > 0 && (
+            {!compact && chapter.summary !== "" && (
               <div className={cn(CURRICULUM_CLASSES.ROW, "px-3 pt-4 pb-1")}>
                 <p className={cn(CURRICULUM_CLASSES.TITLE_COLUMN, "max-w-[68ch] text-body-sm text-pretty text-muted-foreground")}>
                   {chapter.summary}

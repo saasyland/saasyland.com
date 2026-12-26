@@ -252,7 +252,7 @@ Dobra lista wymaga czterech praktyk.
 
 **Nigdy jej nie parafrazuj.** W naszym układzie agent prowadzący pisze brief dla każdego wykonawcy, a briefy streszczały kiedyś tę listę. Jeden brief opisał `src/integrations/polar/` jako kod Polara, który czyta sekrety, czyli węższy zbiór niż cały folder, który wymienia plik. Wykonawca w dobrej wierze zmienił plik builda w tym folderze (#378) i napisał o tym w swoim pull requeście; ten plik nie czyta żadnego sekretu, a mimo to zmiana wykraczała poza to, co w tym zadaniu wolno było zmienić. Każdy brief wkleja teraz tę sekcję słowo w słowo, a streszczenie granicy traktujemy jak inną granicę.
 
-**Dołącz same kontrole.** Agent poproszony o to, żeby nieprzechodząca kontrola przeszła, może naprawić kod albo osłabić kontrolę, a to drugie bywa krótsze. Nasza lista wymienia `.github/workflows/`, `vite.config.ts`, gdzie są reguły lintera i progi pokrycia, oraz `src/platform/checks/`, gdzie są kontrole treści, tak jak chciał [pierwszy wpis](/blog/ai-coding-agent-guardrails).
+**Dołącz same kontrole.** Agent poproszony o to, żeby nieprzechodząca kontrola przeszła, może naprawić kod albo osłabić kontrolę, a to drugie bywa krótsze. Nasza lista wymienia `.github/workflows/`, `vite.config.ts`, gdzie są reguły lintera i progi pokrycia, oraz `src/lib/checks/`, gdzie są kontrole treści, tak jak chciał [pierwszy wpis](/blog/ai-coding-agent-guardrails).
 
 ## Gdzie trafia kod
 
@@ -304,7 +304,7 @@ Sekcja poleceń to część pliku, z której agent korzysta najczęściej, i ta,
 Właśnie w tym ostatnim punkcie nasza sekcja poleceń urosła najbardziej. 21 listopada, po tym, jak zderzyły się przebiegi testów równoległych agentów, #269 dodał akapit, którego żaden czytelnik kodu nie mógłby z niego wyprowadzić:
 
 ```md title="AGENTS.md"
-Run unit tests with `bun run test`, never `bun test`. Other worktrees share this machine, so run browser tests with `PLAYWRIGHT_BASE_URL` on a free port from 3020 to 3029 ([how](content/docs/testing/browser-tests.en-US.mdx#running-beside-other-worktrees)), and never stop or reuse a server you did not start. Format and lint only the files you changed, with `bunx vp fmt <files>` and `bunx vp lint --fix <files>`, never `bun run check:fix`.
+Run unit tests with `bun run test`, never `bun test`. Other worktrees share this machine, so run browser tests with `PLAYWRIGHT_BASE_URL` on a free port from 3020 to 3029 ([how](content/docs/testing/browser-tests.en-US.mdx#running-beside-other-worktrees)), and never stop or reuse a server you did not start. Format and lint only changed files, with `bunx vp fmt <files>` and `bunx vp lint --fix <files>`, never `bun run check:fix`.
 ```
 
 Każde polecenie wymienione w pliku musi istnieć, a to łatwo sprawdzić. CLI SaaSy Land stosuje tę regułę do projektów, które generuje; jego publiczne [informacje o wydaniu](/docs/cli/releases) dla `saasyland` 0.1.0-beta.2 mówią: „README i AGENTS.md opisują wybrany stack, więc projekt utworzony z --no-auth nie ma instrukcji logowania, a każde polecenie, które podają, jest jednym ze skryptów projektu”. Nasz serwis sprawdza własne pliki tak samo: `bun run check:docs-references` kończy się błędem, gdy `AGENTS.md`, strona dokumentacji lub wpis wymienia skrypt albo ścieżkę, której nie ma w repozytorium, a `bun run check:content`, gdy strona dokumentacji ze skryptami różni się od `package.json`. Szablon na końcu zawiera test, który robi to pierwsze dla Twojego `AGENTS.md`.

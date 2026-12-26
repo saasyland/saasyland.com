@@ -23,20 +23,20 @@ metaTitle: "ブログ：多言語の MDX 記事と RSS フィード"
 - `BlogPosting` の JSON-LD は、`date` を `datePublished` に、`updated`（ない場合は `date`）を `dateModified` にします。
 - `buildPageHead` は同じ 2 つを `article:published_time` と `article:modified_time` として書き出し、`sitemap-pages.xml` はすべての言語で記事の URL に、その `article:modified_time` を `<lastmod>` として付けます。[検索エンジンとソーシャルプレビュー](/docs/features/seo)を参照してください。
 
-フロントマターのスキーマは、ほかの形式の日付と、`date` より前の `updated` を拒否します。そのため、そうした記事では `bun run dev` もビルドも止まります。また、翻訳の `date` または `updated` が英語の記事と異なると、`src/platform/checks/check-content.ts` が失敗します。
+フロントマターのスキーマは、ほかの形式の日付と、`date` より前の `updated` を拒否します。そのため、そうした記事では `bun run dev` もビルドも止まります。また、翻訳の `date` または `updated` が英語の記事と異なると、`src/lib/checks/check-content.ts` が失敗します。
 
 ## コードから取る値
 
-記事はコードが定義する値を手で書かずに表示します。件数、カバレッジのしきい値（`coverageThreshold`）、React のメジャーバージョン（`reactMajor`）、例示用の時給（`illustrativeHourlyRate`、`unit="currency"` 付き）には `<RepositoryFact>` を、価格、その価格が例示用の時給で何時間分にあたるか、端末数の上限、先行時間には `<TierPrice>`、`<TierPriceInHours>`、`<ActivationLimit>`、`<HeadStartTable />` を使います。価格は Worker が Polar から取ってページに書き込みます（[価格と地域別価格](/docs/features/pricing-models)）。`title` と `faq` の質問と回答は ICU メッセージで、`src/lib/post-text.ts` の `formatPostText` が `REPOSITORY_FACTS` と各プランの `<tier>Machines` で整形します。回答でプランの価格に触れるときは `<corePrice></corePrice>`、`<completePrice></completePrice>`、`<agencyPrice></agencyPrice>` のタグを使い、`formatPostRichText` がそれを `<TierPrice>` として描画します。`formatPostText` は `src/data/cli.ts` の `CLI_GENERATION_VALUES` も渡すため、プロジェクト生成の提供開始で変わる文は `{generation, select, available {…} other {…}}` として一度だけ書き、`post-faq.test.ts` が両方の状態で表示を確認します。`billingGeneration`（`src/data/marketing.ts` の `BILLING_GENERATION`）、`src/data/affiliates.ts` の `affiliateProgram` と `affiliateHoldDays`、`refundWithdrawalDays`（`REFUND_TERMS.WITHDRAWAL_DAYS`）も渡し、同じテストが `billingGeneration` と `affiliateProgram` による分岐を両方のステータスで表示します。`toBlogPostSummary` がタイトルを整形し、`<PostFaq entries={frontmatter.faq} />` が FAQ を表示します。パネルが閉じていても、すべての回答はプリレンダリング済みの HTML に含まれます。記事は `FAQPage` を追加しません。理由は[検索エンジンとソーシャルプレビュー](/docs/features/seo#structured-data)を参照してください。`post-faq.test.ts` は各記事のタイトル、質問、回答をその言語で整形します。
+記事はコードが定義する値を手で書かずに表示します。件数、カバレッジのしきい値（`coverageThreshold`）、React のメジャーバージョン（`reactMajor`）、例示用の時給（`illustrativeHourlyRate`、`unit="currency"` 付き）には `<RepositoryFact>` を、価格、その価格が例示用の時給で何時間分にあたるか、端末数の上限、先行時間には `<TierPrice>`、`<TierPriceInHours>`、`<ActivationLimit>`、`<HeadStartTable />` を使います。価格は Worker が Polar から取ってページに書き込みます（[価格と地域別価格](/docs/features/pricing-models)）。`title` と `faq` の質問と回答は ICU メッセージで、`src/lib/blog/post-text.ts` の `formatPostText` が `REPOSITORY_FACTS` と各プランの `<tier>Machines` で整形します。回答でプランの価格に触れるときは `<corePrice></corePrice>`、`<completePrice></completePrice>`、`<agencyPrice></agencyPrice>` のタグを使い、`formatPostRichText` がそれを `<TierPrice>` として描画します。`formatPostText` は `src/data/cli.ts` の `CLI_GENERATION_VALUES` も渡すため、プロジェクト生成の提供開始で変わる文は `{generation, select, available {…} other {…}}` として一度だけ書き、`post-faq.test.ts` が両方の状態で表示を確認します。`billingGeneration`（`src/data/marketing.ts` の `BILLING_GENERATION`）、`src/data/affiliates.ts` の `affiliateProgram` と `affiliateHoldDays`、`refundWithdrawalDays`（`REFUND_TERMS.WITHDRAWAL_DAYS`）も渡し、同じテストが `billingGeneration` と `affiliateProgram` による分岐を両方のステータスで表示します。`toBlogPostSummary` がタイトルを整形し、`<PostFaq entries={frontmatter.faq} />` が FAQ を表示します。パネルが閉じていても、すべての回答はプリレンダリング済みの HTML に含まれます。記事は `FAQPage` を追加しません。理由は[検索エンジンとソーシャルプレビュー](/docs/features/seo#structured-data)を参照してください。`post-faq.test.ts` は各記事のタイトル、質問、回答をその言語で整形します。
 
 ## ソース [#source]
 
 ビルドのたびに、記事は言語ごとのブログのインデックスになります（[Fumadocs](/docs/integrations/fumadocs#content-indexes) を参照）。インデックスには、`/blog` 配下の公開済みの記事が、ドキュメントと同じ i18n 設定で新しい順に入り、各記事はフロントマター、目次、その言語向けに `Intl.Segmenter` で数えた読了時間を持ちます。`loadBlogIndex(locale)` はある言語のインデックス（`/_build/` 配下のファイル）をインポートし、`fumadocs.blog.ts` の `toBlogPostSummary` は記事のタイトルを整形して URL をローカライズします。以下のローダーはクライアント側のナビゲーションではブラウザーでインデックスを読むため、ブログ内を移動しても Worker には届きません。ブログが表示する一覧はすべて、同じファイルがこの 1 つのインデックスから選びます。
 
-- `relatedBlogPosts`: ある記事と共通するタグが最も多いほかの記事。共通するタグの数が同じなら新しい記事を先にし、`RELATED_POSTS` が許す数だけ選びます。
+- `relatedBlogPosts`: ある記事と共通するタグが最も多いほかの記事。共通するタグの数が同じなら新しい記事を先にし、`RELATED_POSTS_COUNT` が許す数だけ選びます。
 - `blogHighlights`: `FEATURED_BLOG_POSTS` の順に並べたおすすめ記事、`BLOG_HIGHLIGHTS.LATEST` 件までのそのほかの新しい記事、そして残りの記事のうち `updated` が `date` より後のものを、更新が新しい順に `BLOG_HIGHLIGHTS.UPDATED` 件まで選びます。同じ記事がこれらの一覧の 2 つに入ることはありません。
 - `blogNotes`: ランディングページの先頭の記事（1 件目のおすすめ記事、なければ最も新しい記事）と、そのほかの新しい記事を選びます。
-- `blogArchivePageCount`、`blogArchivePage`、`blogArchivePath`、`blogArchiveSequence`（`src/lib/blog-archive.ts`）: `BLOG_ARCHIVE.PAGE_SIZE` 件ずつ新しい順に並んだアーカイブのページ、そのアドレス、前後のページを扱います。
+- `blogArchivePageCount`、`blogArchivePage`、`blogArchivePath`、`blogArchiveSequence`（`src/lib/blog/blog-archive.ts`）: `BLOG_ARCHIVE.PAGE_SIZE` 件ずつ新しい順に並んだアーカイブのページ、そのアドレス、前後のページを扱います。
 
 ## ルート [#routes]
 
@@ -59,9 +59,9 @@ metaTitle: "ブログ：多言語の MDX 記事と RSS フィード"
 
 `PostArchive` は、ファインダーに該当する記事を `BLOG_ARCHIVE.PAGE_SIZE` 件ずつ、`PostRow` の行として、見出しと記事数または該当件数の下に並べます。検索もトピックもなければ、その言語のすべての記事を並べます。
 
-- **検索。** `src/lib/blog-archive.ts` の `filterBlogPosts` は、クエリのすべての語を、順序を問わず、タイトル、概要、タグ、またはページの言語でのそのラベルに含む記事を残します。`normalizeSearchText` は大文字と小文字、ラテン文字のアクセントを区別せず、全角文字を半角にそろえて比較するため、`securite` で _Sécurité_ が、`ＴａｎＳｔａｃｋ` で _TanStack_ が見つかります。検索は、ページがすでに持っているインデックスに対して、入力に合わせてブラウザーで実行されます。
+- **検索。** `src/lib/blog/blog-archive.ts` の `filterBlogPosts` は、クエリのすべての語を、順序を問わず、タイトル、概要、タグ、またはページの言語でのそのラベルに含む記事を残します。`normalizeSearchText` は大文字と小文字、ラテン文字のアクセントを区別せず、全角文字を半角にそろえて比較するため、`securite` で _Sécurité_ が、`ＴａｎＳｔａｃｋ` で _TanStack_ が見つかります。検索は、ページがすでに持っているインデックスに対して、入力に合わせてブラウザーで実行されます。
 - **並べ替え。** `sortBlogPosts` は、公開日、最新の変更日（`updated`、一度も更新されていない記事では `date`）、または読了時間で並べ、同じ場合は新しい記事を先にします。
-- **状態はアドレスに保存されます。** ルートの `validateSearch` は、`src/lib/search-params.ts` のヘルパーで `q`、`tag`、`sort`、`page` を読み取ります。`stripSearchParams` は既定の並べ替えをアドレスに含めません。変更のたびにスクロールせずに履歴のエントリーを置き換えるため、**戻る** を押すと、1 回のキー入力を取り消すのではなくブログから離れます。また、`/blog?tag=auth&sort=updated` のようなリンクを開くと、その状態のアーカイブが表示されます。
+- **状態はアドレスに保存されます。** ルートの `validateSearch` は、`src/lib/http/search-params.ts` のヘルパーで `q`、`tag`、`sort`、`page` を読み取ります。`stripSearchParams` は既定の並べ替えをアドレスに含めません。変更のたびにスクロールせずに履歴のエントリーを置き換えるため、**戻る** を押すと、1 回のキー入力を取り消すのではなくブログから離れます。また、`/blog?tag=auth&sort=updated` のようなリンクを開くと、その状態のアーカイブが表示されます。
 - **プリレンダリングしたページが既定の表示です。** `/blog` は静的ファイルで、Cloudflare はクエリ文字列にかかわらず同じファイルを返します。そのため、サーバーの HTML は常に最初のページを新しい順に並べます。`PostArchive` はページのハイドレーションが終わってから（`useHydrated`）アドレスを読み取るため、ブラウザーでの最初の描画はその HTML と一致し、React がそれを破棄することはありません。その後で検索、トピック、並べ替えが適用されます。`PostFinder` も同じ方法でアドレスを読むため、プリレンダリングしたファインダーは既定の表示を示し、ページのハイドレーション後に操作できるようになります。
 - **記事の追加読み込み。** 行の下にある **さらに読み込む** は `/blog/page/2` へのリンクです。JavaScript がない場合とクローラーに対しては、そのページを開き、そのページが次のページへリンクします。JavaScript がある場合、通常のクリックでは次のページの行をその場に追加してアドレスに `page=2` を記録し、新しいタブやウィンドウで開くクリックでは、そのままリンク先に移動します。無限スクロールはありません。どの記事も 1 つのリンクの先にあります。
 - **該当なし。** 該当する記事がない場合、アーカイブはそのことを伝え、**すべての投稿を表示** が検索とトピックをクリアします。そのときファインダーの一覧には **該当なし** と表示されます。
@@ -72,7 +72,7 @@ metaTitle: "ブログ：多言語の MDX 記事と RSS フィード"
 
 幅が `xl` 以上の画面では、記事の両側にレールが付きます。左の `PostRail` はその言語のすべての記事を新しい順に並べ、読んでいる記事に `aria-current="page"`（TanStack Router 自身の `data-status="active"`）を付けます。右の `PostToc` は目次です。どちらのレールもヘッダーの下に固定され、ウィンドウより高い場合はレールの中だけでスクロールします。`PostRail` は、ページのハイドレーションが終わると現在の記事をレールの表示範囲までスクロールします。それより狭い画面ではレールは表示されず、記事の最後に `PostRelated`、つまり関連記事と、`/blog` へリンクする **全\<n>件の投稿を見る** が来ます。このリストは `PostRailList` で、`/blog` のファインダーの一覧と共有しています。
 
-`PostToc` とドキュメントのページは、同じ目次 `TableOfContents`（`custom/table-of-contents.tsx`）を使います。読んでいるセクションの項目には `aria-current="location"` が付き、文字は `--ring` で表示されます。これはヘッダーの進捗線と `PostRail` の現在の記事と同じティールです。その項目の横のレールには、`PostRail` が現在の記事に付けるのと同じく、進捗線と同じ太さのティールの線が重なります。セクションは、見出しがウィンドウ上部付近の基準線を越えた時点で「読んでいる」ものになります。次の見出しがウィンドウの下端からその基準線まで上がってくる間、ティールの線はスクロールに合わせて次の項目へ滑りながら長さを変え、そのセクションが現在のものになった時点で次の項目に重なります。動きを減らす設定の読者には、線は現在の項目に留まり、セクションが変わったときだけ移動します。現在の項目がリスト自体の表示範囲の外にあるときは、ページを動かさずにリストだけがその項目までスクロールします。`src/lib/table-of-contents.ts` の `readingFrame` は、`ResizeObserver` が変化を知らせたときに`trackReading`（`src/lib/reading-tracker.ts`）が測った位置から線と現在の項目を計算します。そのためスクロールのたびにかかるのは、CSS 変数を 2 つ設定するだけの計算を 1 回の `requestAnimationFrame` で行うことだけで、レイアウトは読みません。プリレンダリングされた HTML ではどの項目も選ばれておらず、線はページのハイドレーション後に現れます。
+`PostToc` とドキュメントのページは、同じ目次 `TableOfContents`（`custom/navigation/table-of-contents.tsx`）を使います。読んでいるセクションの項目には `aria-current="location"` が付き、文字は `--ring` で表示されます。これはヘッダーの進捗線と `PostRail` の現在の記事と同じティールです。その項目の横のレールには、`PostRail` が現在の記事に付けるのと同じく、進捗線と同じ太さのティールの線が重なります。セクションは、見出しがウィンドウ上部付近の基準線を越えた時点で「読んでいる」ものになります。次の見出しがウィンドウの下端からその基準線まで上がってくる間、ティールの線はスクロールに合わせて次の項目へ滑りながら長さを変え、そのセクションが現在のものになった時点で次の項目に重なります。動きを減らす設定の読者には、線は現在の項目に留まり、セクションが変わったときだけ移動します。現在の項目がリスト自体の表示範囲の外にあるときは、ページを動かさずにリストだけがその項目までスクロールします。`src/lib/docs/table-of-contents.ts` の `readingFrame` は、`ResizeObserver` が変化を知らせたときに`trackReading`（`src/lib/blog/reading-tracker.ts`）が測った位置から線と現在の項目を計算します。そのためスクロールのたびにかかるのは、CSS 変数を 2 つ設定するだけの計算を 1 回の `requestAnimationFrame` で行うことだけで、レイアウトは読みません。プリレンダリングされた HTML ではどの項目も選ばれておらず、線はページのハイドレーション後に現れます。
 
 ## 共有 [#sharing]
 
@@ -101,13 +101,13 @@ metaTitle: "ブログ：多言語の MDX 記事と RSS フィード"
 
 ## フィード [#feed]
 
-各言語には、そのブログの RSS 2.0 フィードが `ROUTES.BLOG.FEED` にあり、ページと同じようにローカライズされます（`/blog/rss.xml`、`/de-DE/blog/rss.xml` など）。`src/platform/build/generate-seo-files.ts` はビルドの後に `buildBlogFeeds` で、プリレンダリングされたページの head からフィードを書き出します。そのため、フィードは Worker に負荷をかけず、内容もページと一致します。
+各言語には、そのブログの RSS 2.0 フィードが `ROUTES.BLOG.FEED` にあり、ページと同じようにローカライズされます（`/blog/rss.xml`、`/de-DE/blog/rss.xml` など）。`src/lib/build/generate-seo-files.ts` はビルドの後に `buildBlogFeeds` で、プリレンダリングされたページの head からフィードを書き出します。そのため、フィードは Worker に負荷をかけず、内容もページと一致します。
 
 - チャンネルはタイトル、リンク、説明をその言語のブログのインデックスから取り、自身の URL を `atom:link rel="self"` で示します。
 - 各記事は 1 つの項目になり、タイトル、`link` と `guid` としての正規 URL、`pubDate` としての `article:published_time`、`dc:creator` としての執筆者、`category` としてのページの言語での各タグ、そして説明を持ちます。項目は新しい順に並び、`lastBuildDate` は記事の公開日または更新日のうち最も新しいものです。
 - 読み取るのはサイトマップに載っているページだけで、未公開の記事はプリレンダリングされないため、下書きがフィードに入ることはありません。`/blog/page/` 配下にあるアーカイブの 2 ページ目以降は記事ではないため、含めません。記事に公開日がない場合や、言語にブログのインデックスがない場合、ビルドは失敗します。
 
-プリレンダラーはリンクをたどりますが、ブログの一覧にあるフィードへのリンクは、ビルドがその後で書き出すファイルを指しています。そのため、`src/lib/prerender.ts` の `shouldPrerender` はファイル拡張子を持つすべてのパスをスキップします。デプロイ後、`verify-deployment.ts` は本番サイトのほかのチェックと一緒に英語のフィードをリクエストします。
+プリレンダラーはリンクをたどりますが、ブログの一覧にあるフィードへのリンクは、ビルドがその後で書き出すファイルを指しています。そのため、`src/integrations/cloudflare-workers/workers.prerender.ts` の `shouldPrerender` はファイル拡張子を持つすべてのパスをスキップします。デプロイ後、`verify-deployment.ts` は本番サイトのほかのチェックと一緒に英語のフィードをリクエストします。
 
 ## タグ
 
@@ -121,7 +121,7 @@ metaTitle: "ブログ：多言語の MDX 記事と RSS フィード"
 
 保存していない変更があるときにリンク、ブラウザーの戻るボタン、タブを閉じる操作でエディターを離れようとすると、先に確認します（[保存していない変更](/docs/conventions/forms-and-tables#unsaved-changes)）。
 
-`/admin/blog`（`src/routes/admin.blog.index.tsx`）は、公開済みの記事を新しい順に、書かれている言語、初回公開日、公開後に変更があった場合は最終更新日とともに一覧表示し、各行のメニューから記事をサイトで開いたり、リンクをコピーしたりできます。`src/lib/blog-posts.ts` の `getBlogPosts` は、管理者と編集者が持つ `authorized({ blog: ["read"] })` で保護されたサーバー関数で、ビルドが書き出した各言語のブログインデックス（`loadBlogIndex`）から記事を読み込み、各インデックスの内容を記事ごとにまとめます。そのため一覧にはデータベースも GitHub への呼び出しも不要で、デプロイ済みのビルドが公開している内容をそのまま表示します。記事の言語として数えるのは、その言語の専用ファイルがある場合だけです。未公開の記事はどのインデックスにも含まれないため、一覧には表示されません。
+`/admin/blog`（`src/routes/admin.blog.index.tsx`）は、公開済みの記事を新しい順に、書かれている言語、初回公開日、公開後に変更があった場合は最終更新日とともに一覧表示し、各行のメニューから記事をサイトで開いたり、リンクをコピーしたりできます。`src/lib/blog/blog-posts.ts` の `getBlogPosts` は、管理者と編集者が持つ `authorized({ blog: ["read"] })` で保護されたサーバー関数で、ビルドが書き出した各言語のブログインデックス（`loadBlogIndex`）から記事を読み込み、各インデックスの内容を記事ごとにまとめます。そのため一覧にはデータベースも GitHub への呼び出しも不要で、デプロイ済みのビルドが公開している内容をそのまま表示します。記事の言語として数えるのは、その言語の専用ファイルがある場合だけです。未公開の記事はどのインデックスにも含まれないため、一覧には表示されません。
 
 `blog-posts.test.ts` は記事ごとの統合と一覧を読める権限を、`admin-blog-routes.component.test.tsx` は一覧、検索、メニュー、スケルトンを、`admin-blog.spec.ts` はブラウザー上の一覧を `content/blog` の記事と照合して検証します。
 

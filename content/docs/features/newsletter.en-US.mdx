@@ -13,7 +13,7 @@ Visitors sign up for the build log from the footer and confirm their address by 
 
 - `listNewsletterSubscribersPageQuery` calls `listNewsletterSubscribers` (`src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers.ts`). Paging, sorting, the search by email and the filters run on the server, validated by `newsletterSubscriberZodSchemas.listNewsletterSubscribers`.
 - Each row shows the address, the status (waiting for confirmation, confirmed or unsubscribed), when the address signed up, when it confirmed, and the language its emails are written in. Where it signed up (the footer, the blog or the app) waits in the Columns menu. The filters are the statuses, the languages, where it signed up, and the sign-up and confirmation days.
-- Export writes the rows the search and filters find, or the ones ticked, to a CSV. A cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage return gets a leading apostrophe (`csvOf` in `src/lib/csv.ts`), so a spreadsheet shows an address such as `=cmd@example.com` as text instead of running it as a formula.
+- Export writes the rows the search and filters find, or the ones ticked, to a CSV. A cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage return gets a leading apostrophe (`csvOf` in `src/integrations/tanstack-table/table.csv.ts`), so a spreadsheet shows an address such as `=cmd@example.com` as text instead of running it as a formula.
 
 ## Writing an issue
 

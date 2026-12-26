@@ -10,7 +10,7 @@ import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 import { TEST_COURSE, TEST_PREVIEW_LESSON, testLessonPath } from "~/e2e/data/courses"
 import { DESKTOP_VIEWPORT, LAPTOP_VIEWPORT, PHONE_VIEWPORT } from "~/e2e/data/viewports"
@@ -362,7 +362,7 @@ test.describe("one site header", () => {
   })
 
   for (const viewport of HEADER_VIEWPORTS) {
-    test(`stays in one place with its bottom line on the landing page, the blog and the docs, at the top of the page and after scrolling, ${String(viewport.width)} px wide`, async ({
+    test(`stays in one place with its bottom line on the landing page, the blog and the docs, at the top of the page and after scrolling, ${viewport.width} px wide`, async ({
       page,
     }) => {
       await page.setViewportSize(viewport)
@@ -389,7 +389,7 @@ test.describe("one site header", () => {
   }
 
   for (const viewport of FRAME_VIEWPORTS) {
-    test(`puts the header and the footer in the site's frame, at the same width and place, on the landing page, the blog, the courses, the docs and a long docs page, ${String(viewport.width)} px wide`, async ({
+    test(`puts the header and the footer in the site's frame, at the same width and place, on the landing page, the blog, the courses, the docs and a long docs page, ${viewport.width} px wide`, async ({
       page,
     }) => {
       await page.setViewportSize(viewport)
@@ -459,7 +459,7 @@ test.describe("one site header", () => {
       const frames = zod.array(headerFrameSchema).parse(await page.evaluate((key): unknown => Reflect.get(globalThis, key), HEADER_FRAMES))
       const [first] = frames
       const placeOf = (frame?: HeaderFrame): string => JSON.stringify([frame?.header, frame?.navigation])
-      const at = `${String(viewport.width)} px`
+      const at = `${viewport.width} px`
       expect(
         frames.some(({ docs }) => docs),
         at,
@@ -524,7 +524,7 @@ test.describe("one site header", () => {
   })
 
   for (const { current, path } of CURRENT_ENTRIES) {
-    test(`marks ${current.length > 0 ? current.join(", ") : "no entry"} as the current section on ${path}`, async ({ page }) => {
+    test(`marks ${current.length === 0 ? "no entry" : current.join(", ")} as the current section on ${path}`, async ({ page }) => {
       await new BasePage(page).open(path)
 
       const marked = await page
@@ -617,7 +617,7 @@ test.describe("one site header", () => {
         served: (html) => html.slice(0, html.lastIndexOf("<nav", html.indexOf(`id="${TABLE_OF_CONTENTS_ID}"`))),
       })
 
-      expect(beforeTableOfContents, `at ${String(viewport.width)} px`).toEqual(whole)
+      expect(beforeTableOfContents, `at ${viewport.width} px`).toEqual(whole)
     }
   })
 
@@ -633,7 +633,7 @@ test.describe("one site header", () => {
       })
       await expect(page.locator(`[${SIDEBAR_PLACEHOLDER}]`)).toHaveCount(0)
 
-      expect(beforeSidebar, `at ${String(viewport.width)} px`).toBe(`${String(await tokenWidth({ page, token: SIDEBAR_WIDTH }))}px`)
+      expect(beforeSidebar, `at ${viewport.width} px`).toBe(`${await tokenWidth({ page, token: SIDEBAR_WIDTH })}px`)
     }
   })
 
@@ -644,7 +644,7 @@ test.describe("one site header", () => {
       await page.setViewportSize(viewport)
       const whole = await sidebarControls({ page, path: DOCS_PAGE, served: (html) => html })
       const beforeSecondControl = await sidebarControls({ page, path: DOCS_PAGE, served: throughFirstSidebarControl })
-      const label = `at ${String(viewport.width)} px`
+      const label = `at ${viewport.width} px`
 
       expect(whole.count, label).toBe(SIDEBAR_FOOTER_CONTROLS)
       expect(beforeSecondControl.count, label).toBe(SIDEBAR_FOOTER_CONTROLS - 1)
@@ -692,12 +692,12 @@ test.describe("the phone menu", () => {
     const focusable = await menu(page).locator("a[href], button").count()
     for (let step = 1; step <= focusable + 1; step += 1) {
       await page.keyboard.press("Tab")
-      expect(await isInMenu(page), `Tab ${String(step)} stays in the menu`).toBe(true)
+      expect(await isInMenu(page), `Tab ${step} stays in the menu`).toBe(true)
     }
 
     for (let step = 1; step <= focusable + 1; step += 1) {
       await page.keyboard.press("Shift+Tab")
-      expect(await isInMenu(page), `Shift+Tab ${String(step)} stays in the menu`).toBe(true)
+      expect(await isInMenu(page), `Shift+Tab ${step} stays in the menu`).toBe(true)
     }
   })
 
@@ -831,7 +831,7 @@ const waitForHeaderPreloads = async ({ page, path }: { readonly page: Page; read
 const BUILD_AGE_DAYS = 7
 const BUILD_AGES = [
   { age: 0, when: "just after the build" },
-  { age: BUILD_AGE_DAYS * MILLISECONDS_PER_DAY, when: `${String(BUILD_AGE_DAYS)} days after the build prerendered the page` },
+  { age: BUILD_AGE_DAYS * MILLISECONDS_PER_DAY, when: `${BUILD_AGE_DAYS} days after the build prerendered the page` },
 ]
 
 test.describe("the header's pages", () => {
@@ -890,7 +890,7 @@ test.describe("script hints", () => {
       const [hint] = hints
 
       expect(hints).toHaveLength(1)
-      expect(hint).toContain(` href="${String(entry)}"`)
+      expect(hint).toContain(` href="${entry}"`)
       expect(hint?.toLowerCase()).toContain(`fetchpriority="${ENTRY_PRELOAD_PRIORITY}"`)
     })
   }
@@ -1014,7 +1014,7 @@ test.describe("Sonner's styles", () => {
         (selector) => ({
           inline: [...document.querySelectorAll("style")].some(({ textContent }) => textContent.includes(selector)),
           linked: [...document.styleSheets].some(
-            (sheet) => sheet.href !== null && [...sheet.cssRules].some((rule) => rule.cssText.includes(selector)),
+            (sheet) => typeof sheet.href === "string" && [...sheet.cssRules].some((rule) => rule.cssText.includes(selector)),
           ),
         }),
         SONNER_TOASTER,

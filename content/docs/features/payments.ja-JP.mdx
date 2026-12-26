@@ -37,16 +37,16 @@ metaDescription: "Better Auth の Polar プラグイン。決済、お支払い�
 
 `src/modules/order/order.checkout.ts` の `createCheckout` は、サイトが開始するすべての決済セッションを `polar.checkouts.create` で作成します。サーバー関数のコンテキストからログイン中のアカウントを、引数から `{ locale, productId, returnPath, successPath }` を受け取り、次の処理を行います。
 
-1. リクエストのオリジンを `trustedRequestOrigin`（`src/lib/request-origin.ts`）で読み取ります。この関数は、ビルドモードについて `requestHostsForMode` が挙げていないホストや、開発とテスト以外での平文の HTTP を `FORBIDDEN` で拒否します。読み取ったオリジンは、決済画面をフレームに表示してそのメッセージを受け取れる唯一のページとして `embed_origin` に指定します。これにより、`openCheckoutOverlay`（`src/lib/checkout-overlay.ts`）が決済画面をページに重ねて表示できます（[ページに重ねて開く決済画面](/docs/features/licences#the-checkout-over-the-page)）。
+1. リクエストのオリジンを `trustedRequestOrigin`（`src/lib/http/request-origin.ts`）で読み取ります。この関数は、ビルドモードについて `requestHostsForMode` が挙げていないホストや、開発とテスト以外での平文の HTTP を `FORBIDDEN` で拒否します。読み取ったオリジンは、決済画面をフレームに表示してそのメッセージを受け取れる唯一のページとして `embed_origin` に指定します。これにより、`openCheckoutOverlay`（`src/integrations/polar/polar.checkout-overlay.ts`）が決済画面をページに重ねて表示できます（[ページに重ねて開く決済画面](/docs/features/licences#the-checkout-over-the-page)）。
 2. 決済セッションをアカウントに紐付け（`external_customer_id`）、そのメールアドレスと名前（`customer_email`、`customer_name`）を指定するため、決済画面のフォームはそれらが入力された状態で開きます。`cf-connecting-ip` から得た購入者の IP アドレス（`customer_ip_address`。Better Auth の `getIP` で読み取り）も渡します。
 3. `polarCheckoutLanguage` が `locale` に対して返す言語で Polar のページを開き、`locale` そのものは `metadata` の `ORDER_CHECKOUT_METADATA.LOCALE`（`order.constants.ts`）に書き込みます。訪問者がアフィリエイトリンクから来た場合は、アフィリエイトの紹介情報もその隣に入ります（[アフィリエイトプログラム](/docs/features/affiliates)）。Polar はメタデータを注文にコピーします。
 4. `returnPath` を `return_url` として渡し、Polar がそのページへの戻るボタンを表示するようにします。また、購入者の言語にした（`localizePathname`）`successPath` を成功 URL として渡し、パス自身の検索パラメーターの前に `checkoutId={CHECKOUT_ID}` を付けます。Polar は `{CHECKOUT_ID}`（`POLAR_CHECKOUT_ID_PLACEHOLDER`）を決済セッションの ID に置き換えます。
 5. 呼び出し側の条件を適用します。購入者が Polar の割引コードを入力できるかどうかを決める `allow_discount_codes`、呼び出し側が加える `metadata`、Polar で設定した製品の価格と異なる金額を請求するときの `prices` です。
-6. 開始したチェックアウトを `countCheckoutStart`（`src/lib/checkout-counter.ts`）で[登録から決済までのファネル](/docs/features/analytics)に数え、`{ checkoutId, url }` を返します。
+6. 開始したチェックアウトを `countCheckoutStart`（`src/integrations/cloudflare-analytics-engine/analytics-engine.checkouts.ts`）で[登録から決済までのファネル](/docs/features/analytics)に数え、`{ checkoutId, url }` を返します。
 
 これを呼び出すサーバー関数はライセンスの `startCheckout` だけです。アカウントのライセンスを確認し、プランの価格を決めて、その条件を渡します（[ライセンス](/docs/features/licences#starting-the-checkout)）。`hasOwnCheckout` は `PRODUCTS_WITH_OWN_CHECKOUT` を読み取ります。その唯一の要素はライセンスの `POLAR_PRODUCT_IDS` で、製品の管理画面はこれらの製品のステータスを変えません（[製品と割引コード](/docs/features/products)）。
 
-`PolarCheckoutButton` (`src/presentation/components/custom/billing/checkout-button.tsx`) は、独自の決済を持つ機能が描画するボタンで、ライセンスもプランに対してこれを使います（[ライセンス](/docs/features/licences#checkout)）。`checkout` には機能独自のコールバックを含むミューテーションオプション、`variables` にはページの言語と `returnPath` に機能の入力を加える関数、`onPaid` には支払い後に開く先を渡します。決済の開始中は同じミューテーションのほかのボタンを無効にし、`components.custom.checkout-button` の `pending` を表示します。オーバーレイには同じ名前空間の `overlay` で名前を付け、機能のコールバックが終わったあとで失敗を `toast.error` で知らせ、開始済みの決済セッションを表す応答（`order.zod.ts` の `startedCheckoutSchema`）だけを開きます。そのため、機能は代わりに独自の拒否で応答できます。
+`PolarCheckoutButton` (`src/presentation/components/custom/billing/polar-checkout-button.tsx`) は、独自の決済を持つ機能が描画するボタンで、ライセンスもプランに対してこれを使います（[ライセンス](/docs/features/licences#checkout)）。`checkout` には機能独自のコールバックを含むミューテーションオプション、`variables` にはページの言語と `returnPath` に機能の入力を加える関数、`onPaid` には支払い後に開く先を渡します。決済の開始中は同じミューテーションのほかのボタンを無効にし、`components.custom.checkout-button` の `pending` を表示します。オーバーレイには同じ名前空間の `overlay` で名前を付け、機能のコールバックが終わったあとで失敗を `toast.error` で知らせ、開始済みの決済セッションを表す応答（`order.zod.ts` の `startedCheckoutSchema`）だけを開きます。そのため、機能は代わりに独自の拒否で応答できます。
 
 ライセンスの `startCheckout` は `authorized()` の前に `withRateLimit({ ...CHECKOUT_RATE_LIMIT, kind: CHECKOUT_RATE_LIMIT_KIND })` を実行し、クライアントごとに 1 分あたり <RepositoryFact name="checkoutsPerMinute" /> 件までの決済の開始を許可します。決済の開始はそれぞれ組織のトークンを使った Polar API へのリクエストで、そのレート制限はすべての購入者で共有されます。
 
@@ -64,16 +64,10 @@ export interface PolarEventHandler {
 - `handlePolarEvent` は、そのイベントの種類を列挙しているすべての要素の `handle` を同時に実行し、すべての完了を待ちます。
 - いずれかが失敗しても、`handlePolarEvent` は他のハンドラーの完了を待ち、どのハンドラーも書き込みの途中で止まらないようにしてから、すべての失敗をまとめた `AggregateError` で reject します。プラグインは 500 を返し、Polar は後でイベントを再送します。そのため、各ハンドラーは同じイベントで 2 回実行されても安全でなければなりません。Polar は失敗し続けるエンドポイントを無効にし、`polar:verify` は無効になったエンドポイントを報告します。
 - どの要素にも列挙されていないイベントは受領され、どこにも渡されません。
-- `POLAR_EVENTS` は、すべての要素のイベントを重複なく並べ替えてまとめたものです。Polar の Webhook エンドポイントはこれらのイベントだけを過不足なく送信する必要があり、`polar:verify` が両者を比較します。
+- `src/integrations/polar/polar.verify.ts` の `POLAR_EVENTS` は、各機能の定数が指定するイベントを重複なく並べ替えてまとめたものです。Polar の Webhook エンドポイントはこれらのイベントだけを過不足なく送信する必要があり、`polar:verify` が両者を比較します。`POLAR_EVENT_HANDLERS` の要素が `POLAR_EVENTS` にないイベントを挙げた場合や、その逆の場合は、`polar.webhooks.license.test.ts` が失敗します。
 - 最初の 2 つの要素は、`ORDER_WEBHOOK_EVENTS`（`order.constants.ts`）と `SUBSCRIPTION_WEBHOOK_EVENTS`（`subscription.constants.ts`）のイベントで注文とサブスクリプションを D1 にコピーし（[コピーの書き込み](#writing-the-copies)を参照）、3 つ目は `LICENSE_WEBHOOK_EVENTS` のイベントでライセンスを付与し、取り消します（[ライセンス](/docs/features/licences#webhooks-and-licences)を参照）。4 つ目は、製品と割引のすべてのイベント（`product.created`、`product.updated`、`discount.created`、`discount.updated`、`discount.deleted`）で価格を読み直し、ページのために KV に保存します（[価格と地域別価格](/docs/features/pricing-models)を参照）。`license` 機能、または注文のコピーを持つ `billing` 機能を外してビルドしたサイトでは、それらのファイルを指す要素が外れます（[テストは機能に従う](/docs/conventions/testing#tests-follow-the-features)を参照）。
 
-`polar:verify` は Worker の外の Bun で実行され、`POLAR_EVENTS` を読み取ります。そのため、`polar.webhooks.ts` は定数だけをインポートします。ハンドラーは、イベントが届いたときに自分のコードを読み込みます。
-
-```ts title="src/integrations/polar/polar.webhooks.ts"
-const { licenseWebhookHandlers } = await import("~/src/modules/license/license.webhooks")
-```
-
-`src/integrations/polar/__test__/polar.webhooks.test.ts` は Bun で `polar.webhooks.ts` をインポートし、そのインポートが Worker のランタイムに到達すると失敗します。
+`polar:verify` は Worker の外の Bun で動くため、`polar.verify.ts` はイベントを定数から読み取り、ハンドラーが Worker のランタイムを必要とする `polar.webhooks.ts` はインポートしません。同じテストが `polar.verify.ts` を Bun で読み込み、そのランタイムに到達した場合は失敗します。
 
 ## D1 の注文とサブスクリプション [#orders-and-subscriptions-in-d1]
 

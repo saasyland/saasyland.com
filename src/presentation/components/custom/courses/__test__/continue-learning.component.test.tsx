@@ -6,14 +6,14 @@ import type { IntlError } from "use-intl"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 import { currentCoursesQuery } from "~/src/modules/course/use-cases/get-current-courses"
+
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import { ContinueLearning } from "~/src/presentation/components/custom/courses/continue-learning"
 import { ContinueLearningPending } from "~/src/presentation/components/custom/courses/continue-learning-pending"

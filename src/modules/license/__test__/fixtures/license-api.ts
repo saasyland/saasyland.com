@@ -21,9 +21,6 @@ import type { AnySQLiteColumn } from "drizzle-orm/sqlite-core"
 import { type MockInstance, assert, expect, onTestFinished, vi } from "vite-plus/test"
 import type * as zod from "zod"
 
-import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
-import { createPolarOrder, grantPolarLicenseKey, polarLicenseKeyOf } from "~/src/platform/testing/mocks/polar"
-
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
@@ -39,6 +36,9 @@ import { license } from "~/src/modules/license/license.schema"
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
 import { licenseWebhookHandlers } from "~/src/modules/license/license.webhooks"
 import { user } from "~/src/modules/user/user.schema"
+
+import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
+import { createPolarOrder, grantPolarLicenseKey, polarLicenseKeyOf } from "~/src/lib/testing/mocks/polar"
 
 export const ADDRESS = "203.0.113.10"
 export const OTHER_ADDRESS = "203.0.113.20"

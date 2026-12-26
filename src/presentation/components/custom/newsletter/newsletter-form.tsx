@@ -6,6 +6,7 @@ import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
 import { AUTH_VALIDATION_PARAMS } from "~/src/integrations/better-auth/auth.constants"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
@@ -17,15 +18,13 @@ import { subscribeToNewsletterMutation } from "~/src/modules/newsletter-subscrib
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { useFormConfirmation } from "~/src/hooks/use-form-confirmation"
 
-import { cn } from "~/src/lib/cn"
-
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 
-import { FormConfirmation } from "~/src/presentation/components/custom/form-confirmation"
+import { FormConfirmation } from "~/src/presentation/components/custom/feedback/form-confirmation"
+import { ValidationFieldError } from "~/src/presentation/components/custom/feedback/validation-field-error"
 import { NewsletterSubmitLabel } from "~/src/presentation/components/custom/newsletter/newsletter-submit-label"
-import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
 const emailSchema = newsletterSubscriberZodSchemas.subscribeToNewsletter.pick({ email: true })
 
@@ -43,10 +42,6 @@ export const NewsletterForm = (): JSX.Element => {
       toast.error(errorMessage(error))
     },
 
-    onMutate: () => {
-      confirmation.clear()
-    },
-
     onSuccess: ({ status }) => {
       confirmation.confirm(t(status))
 
@@ -59,6 +54,7 @@ export const NewsletterForm = (): JSX.Element => {
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ value, formApi }) => {
+      confirmation.clear()
       subscribe.mutate(
         { email: value.email, locale: getCurrentLocale() },
         {

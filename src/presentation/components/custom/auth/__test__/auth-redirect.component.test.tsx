@@ -4,10 +4,6 @@ import userEvent from "@testing-library/user-event"
 import { IntlProvider, useTranslations } from "use-intl/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { fill } from "~/src/platform/testing/lib/fill"
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-import { createTestRequestUrl } from "~/src/platform/testing/lib/test-request"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import type { authClient, signIn } from "~/src/integrations/better-auth/auth.client"
 import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -17,6 +13,10 @@ import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
 import type { signUpWithPasswordMutation } from "~/src/modules/account/use-cases/sign-up-with-password"
 
 import { OAUTH_PROVIDERS } from "~/src/data/auth"
+
+import { fill } from "~/src/lib/testing/lib/fill"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { createTestRequestUrl } from "~/src/lib/testing/lib/test-request"
 
 import { AUTH_LINK_TAGS } from "~/src/presentation/components/custom/auth/auth-link-tags"
 import { OAuthButtons } from "~/src/presentation/components/custom/auth/oauth-buttons"
@@ -48,7 +48,7 @@ vi.mock(import("~/src/integrations/better-auth/auth.client"), async (importOrigi
   }
 })
 
-vi.mock(import("~/src/lib/confetti"), () => ({ triggerConfetti: vi.fn<() => void>() }))
+vi.mock(import("~/src/lib/browser/confetti"), () => ({ triggerConfetti: vi.fn<() => void>() }))
 
 vi.mock(import("~/src/modules/account/use-cases/sign-up-with-password"), () => ({
   signUpWithPasswordMutation: { mutationFn: signUpMock, mutationKey: ACCOUNT_MUTATION_KEYS.SIGN_UP_WITH_PASSWORD },

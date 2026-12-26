@@ -12,7 +12,7 @@ import type { Course } from "~/src/modules/course/course.types"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { resolveViewer } from "~/src/modules/lesson/lesson.viewer"
 
-import { withRequest } from "~/src/lib/with-request"
+import { withRequest } from "~/src/lib/http/with-request"
 
 export const getCourse = createServerFn({ method: "GET" })
   .middleware([withRequest])
@@ -31,9 +31,9 @@ export const getCourse = createServerFn({ method: "GET" })
     throw notFound()
   })
 
-export const courseQuery = (input: Course["getCourse"]) =>
+export const courseQuery = ({ locale, slug }: Course["getCourse"]) =>
   queryOptions({
-    queryFn: () => getCourse({ data: input }),
-    queryKey: [...COURSE_QUERY_KEYS.DETAIL, input.locale, input.slug],
+    queryFn: () => getCourse({ data: { locale, slug } }),
+    queryKey: [...COURSE_QUERY_KEYS.DETAIL, locale, slug],
     staleTime: COURSE_STALE_MS,
   })

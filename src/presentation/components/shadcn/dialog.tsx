@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react"
+import type { ComponentProps } from "react"
 
 import { XIcon } from "lucide-react"
 import {
@@ -12,7 +12,7 @@ import {
 } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
@@ -28,10 +28,7 @@ const DialogOverlay = ({
   children,
   className,
   ...props
-}: Omit<ModalOverlayPrimitiveProps, "children" | "className"> & {
-  children: ReactNode
-  className?: string
-}) => (
+}: Omit<ModalOverlayPrimitiveProps, "children" | "className"> & Pick<ComponentProps<"div">, "children" | "className">) => (
   <ModalOverlayPrimitive
     className={cn(
       "fixed inset-0 isolate z-50 bg-black/10 animation-duration-100 data-entering:animate-in data-entering:fade-in-0 data-exiting:pointer-events-none data-exiting:animate-out data-exiting:fade-out-0 supports-backdrop-filter:backdrop-blur-xs",
@@ -51,9 +48,8 @@ const Dialog = ({
   showCloseButton = true,
   ...props
 }: Omit<ModalOverlayPrimitiveProps, "children" | "className"> &
+  Pick<ComponentProps<"div">, "children" | "className"> &
   Pick<ComponentProps<typeof ModalPrimitive>, "isDismissable"> & {
-    children: ReactNode
-    className?: string
     showCloseButton?: boolean
   }) => {
   const t = useTranslations("components.shadcn.dialog")

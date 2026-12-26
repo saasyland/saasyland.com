@@ -87,7 +87,7 @@ export const ChapterDialog = ({ chapter, isOpen, onOpenChange }: ChapterDialogPr
         }}
       >
         <DialogHeader>
-          <DialogTitle>{t(chapter ? "edit" : "add")}</DialogTitle>
+          <DialogTitle>{chapter ? t("edit") : t("add")}</DialogTitle>
         </DialogHeader>
         <FieldGroup>
           <FormLanguages languages={languages}>

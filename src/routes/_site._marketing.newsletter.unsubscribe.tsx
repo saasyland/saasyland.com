@@ -10,8 +10,8 @@ import { UNSUBSCRIBE_STATUS } from "~/src/modules/newsletter-subscriber/newslett
 import { newsletterSubscriberZodSchemas } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.zod"
 import { unsubscribeInOneClick } from "~/src/modules/newsletter-subscriber/use-cases/unsubscribe-from-newsletter"
 
-import { searchChoice, searchParam } from "~/src/lib/search-params"
-import { pageHead } from "~/src/lib/seo"
+import { searchChoice, searchParam } from "~/src/lib/http/search-params"
+import { pageHead } from "~/src/lib/seo/seo"
 
 import { NewsletterPending } from "~/src/presentation/components/custom/newsletter/newsletter-pending"
 import { NewsletterUnsubscribeError } from "~/src/presentation/components/custom/newsletter/newsletter-unsubscribe-error"
@@ -23,7 +23,7 @@ import { ROUTES } from "~/src/routes"
 const NewsletterUnsubscribePage = (): JSX.Element => {
   const { status, token = "" } = Route.useSearch()
 
-  if (token.length > 0) {
+  if (token !== "") {
     return <NewsletterUnsubscribePrompt />
   }
 

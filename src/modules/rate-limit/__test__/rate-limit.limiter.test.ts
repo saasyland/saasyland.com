@@ -1,8 +1,6 @@
 import { eq, lte } from "drizzle-orm"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { insertEach } from "~/src/platform/testing/lib/d1"
-
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
@@ -19,7 +17,8 @@ import {
 } from "~/src/modules/rate-limit/rate-limit.limiter"
 import { rateLimit } from "~/src/modules/rate-limit/rate-limit.schema"
 
-import { sha256Hex } from "~/src/lib/hex"
+import { sha256Hex } from "~/src/lib/crypto/hex"
+import { insertEach } from "~/src/lib/testing/lib/d1"
 
 const EMAIL_KIND = { CONFIRMATION: "confirmation", RESET: "reset" } as const
 const WINDOW_START = new Date("2026-11-16T10:00:00.000Z")
@@ -164,7 +163,7 @@ describe("limits counted in one batch", () => {
       rows: Array.from({ length: EXPIRED_COUNTERS_PER_CLEANUP + LEFT_FOR_THE_NEXT_REQUEST }, (_, index) => ({
         attempts: 1,
         expiresAt: new Date(WINDOW_START.getTime() - PART_OF_A_SECOND_MS),
-        key: `expired:${String(index)}`,
+        key: `expired:${index}`,
       })),
       table: rateLimit,
     })

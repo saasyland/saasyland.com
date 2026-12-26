@@ -8,7 +8,7 @@ import { useEditorLesson } from "~/src/hooks/use-editor-lesson"
 import { useFileSize } from "~/src/hooks/use-file-size"
 import { useVideoUpload } from "~/src/hooks/use-video-upload"
 
-import { formatClock } from "~/src/lib/duration"
+import { formatClock } from "~/src/lib/time/duration"
 
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 

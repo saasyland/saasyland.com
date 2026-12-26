@@ -1,7 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeQuery } from "~/src/platform/testing/lib/query"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -12,6 +10,8 @@ import { LICENSE_STATUS, LICENSE_TIER, type LicenseTier } from "~/src/modules/li
 import { license } from "~/src/modules/license/license.schema"
 import { licenseCountsQuery } from "~/src/modules/license/use-cases/get-license-counts"
 import { user } from "~/src/modules/user/user.schema"
+
+import { executeQuery } from "~/src/lib/testing/lib/query"
 
 const ADMIN_ID = "01900000-0000-7000-8000-000000000031"
 
@@ -38,9 +38,9 @@ beforeEach(async () => {
   await db.insert(user).values([
     { email: "admin@example.test", id: ADMIN_ID, name: "Admin", role: ROLE_CODES.ADMIN },
     ...LICENSES.map((_, index) => ({
-      email: `buyer-${String(index)}@example.test`,
-      id: `buyer-${String(index)}`,
-      name: `Buyer ${String(index)}`,
+      email: `buyer-${index}@example.test`,
+      id: `buyer-${index}`,
+      name: `Buyer ${index}`,
       role: ROLE_CODES.CUSTOMER,
     })),
   ])
@@ -55,11 +55,11 @@ describe("get-license-counts", () => {
   it("counts the licences of every tier by status, in the tiers' order, with zero where a tier has none", async () => {
     await db.insert(license).values(
       LICENSES.map(({ status, tier }, index) => ({
-        id: `license-${String(index)}`,
-        polarCustomerId: `cus_${String(index)}`,
+        id: `license-${index}`,
+        polarCustomerId: `cus_${index}`,
         status,
         tier,
-        userId: `buyer-${String(index)}`,
+        userId: `buyer-${index}`,
       })),
     )
 

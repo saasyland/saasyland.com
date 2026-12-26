@@ -8,6 +8,9 @@ import { localizedSearchSchema } from "~/src/modules/_core/utils/search"
 import { dateRangeField, idField, localeField, numberRangeField, slugField } from "~/src/modules/_core/utils/zod-fields"
 import { chapterZodSchemas } from "~/src/modules/chapter/chapter.zod"
 import {
+  COURSE_COVER_MAX_BYTES,
+  COURSE_COVER_SOURCE_TYPES,
+  COURSE_COVER_WIDTHS,
   COURSE_DOCUMENT,
   COURSE_DOCUMENT_MAX_LENGTH,
   COURSE_ICONS,
@@ -16,17 +19,11 @@ import {
   COURSE_SORT_COLUMNS,
   COURSE_STATUSES,
 } from "~/src/modules/course/course.constants"
-import {
-  COURSE_COVER_FORMATS,
-  COURSE_COVER_MAX_BYTES,
-  COURSE_COVER_SOURCE_TYPES,
-  COURSE_COVER_WIDTHS,
-  coverEntries,
-} from "~/src/modules/course/course.cover"
+import { COURSE_COVER_FORMATS, coverEntries } from "~/src/modules/course/course.cover"
 import { lessonAttachmentZodSchemas } from "~/src/modules/lesson-attachment/lesson-attachment.zod"
 import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
 
-import { formatOfType } from "~/src/lib/file-format"
+import { formatOfType } from "~/src/lib/files/file-format"
 
 const courseIdInput = zod.object({
   courseId: idField,
@@ -73,7 +70,7 @@ interface SlugEntry {
 }
 
 const repeatedSlugs = (entries: readonly SlugEntry[]): SlugEntry[] =>
-  entries.filter((entry, index) => entries.findIndex(({ slug }) => slug === entry.slug) !== index)
+  [...Map.groupBy(entries, ({ slug }) => slug).values()].flatMap((sameSlug) => sameSlug.slice(1))
 
 const courseSlugs = (courses: readonly zod.output<typeof documentCourse>[]): SlugEntry[] =>
   courses.map((course, courseIndex) => ({ path: ["courses", courseIndex, "slug"], slug: course.slug }))
@@ -121,16 +118,16 @@ const courseCoverSource = zod.object({
 const coverVariants = zod
   .array(zod.object({ image: coverImage, width: zod.literal(COURSE_COVER_WIDTHS) }))
   .transform((variants, context) => {
-    const [format, ...otherFormats] = new Set(
-      variants.map(({ image }) => formatOfType({ contentType: image.type, formats: COURSE_COVER_FORMATS })),
-    )
-    if (!format || otherFormats.length > 0) {
-      context.addIssue({ code: "custom", input: variants, message: "coverTypeUnsupported" })
+    const formats = new Set(variants.map(({ image }) => formatOfType({ contentType: image.type, formats: COURSE_COVER_FORMATS })))
+    const [format] = formats
 
-      return zod.NEVER
+    if (format && formats.size === 1) {
+      return { ...format, variants }
     }
 
-    return { ...format, variants }
+    context.addIssue({ code: "custom", input: variants, message: "coverTypeUnsupported" })
+
+    return zod.NEVER
   })
 
 const uploadCourseCover = zod

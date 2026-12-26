@@ -1,12 +1,12 @@
 import { act, renderHook } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vite-plus/test"
 
-import { PPP_COOKIE, PPP_DECLINED } from "~/src/modules/license/license.pricing"
+import { PPP_COOKIE, PPP_DECLINED } from "~/src/modules/license/license.constants"
+import { chooseRegionalPricing } from "~/src/modules/license/license.regional-pricing"
 
 import { useRegionalPricingDeclined } from "~/src/hooks/use-regional-pricing"
 
-import { readCookie } from "~/src/lib/cookie"
-import { chooseRegionalPricing } from "~/src/lib/regional-pricing"
+import { readCookie } from "~/src/lib/http/cookie"
 
 const storedChoice = (): string | undefined => readCookie({ header: document.cookie, name: PPP_COOKIE })
 

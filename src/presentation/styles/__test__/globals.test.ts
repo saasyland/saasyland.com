@@ -27,7 +27,7 @@ const importOf = (name: string): string => `import { Part } from "~/src/presenta
 const TEST_EXCLUSIONS = [
   '@source not "../src/**/*.{test,spec}.{ts,tsx}";\n',
   '@source not "../src/**/__test__/**";\n',
-  '@source not "../src/platform/testing/**";\n',
+  '@source not "../src/lib/testing/**";\n',
 ].join("")
 
 const exclusionOf = (name: string): string => `@source not "../${PRIMITIVES}/${name}.tsx";\n`
@@ -50,7 +50,7 @@ const files = {
   [`${PRIMITIVES}/dialog/dialog-close.tsx`]: importOf("badge"),
   [`${PRIMITIVES}/tabs.tsx`]: "",
   [PAGE]: importOf("dialog"),
-  "src/platform/testing/render.tsx": importOf("calendar"),
+  "src/lib/testing/render.tsx": importOf("calendar"),
   "src/routes/__test__/page.test.tsx": importOf("tabs"),
 }
 

@@ -6,7 +6,7 @@ import { useTranslations } from "use-intl/react"
 
 import { POST_PUBLISH_STEP } from "~/src/integrations/github/github.constants"
 
-import { branchUrl, publishStatusQuery } from "~/src/lib/post-editor"
+import { branchUrl, publishStatusQuery } from "~/src/lib/blog/post-editor"
 
 import { Card, CardContent, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
@@ -40,7 +40,7 @@ export const PostPublishStatus = ({ hasDraft }: { readonly hasDraft: boolean }):
       <CardContent>
         <ol aria-busy={isPending} className="flex flex-col gap-4">
           <PostPublishStep label={t("draft")} state={hasDraft ? POST_PUBLISH_STEP.DONE : POST_PUBLISH_STEP.WAITING}>
-            <span>{t(hasDraft ? "draftSaved" : "draftNone")}</span>
+            <span>{hasDraft ? t("draftSaved") : t("draftNone")}</span>
             {hasDraft && <PostPublishLink href={branchUrl(slug)}>{t("openBranch")}</PostPublishLink>}
           </PostPublishStep>
           {pullRequest ? <PostPublishPullRequest pullRequest={pullRequest} /> : <PostPublishWaiting isLoading={isPending} />}

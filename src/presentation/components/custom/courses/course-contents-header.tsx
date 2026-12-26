@@ -3,11 +3,11 @@ import type { JSX } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import { courseLessons } from "~/src/modules/course/course.utils"
 
 import { useLessonPage } from "~/src/hooks/use-lesson-page"
-
-import { cn } from "~/src/lib/cn"
 
 import { ROUTES } from "~/src/routes"
 

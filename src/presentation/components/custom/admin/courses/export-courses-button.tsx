@@ -10,7 +10,7 @@ import { exportCoursesMutation } from "~/src/modules/course/use-cases/export-cou
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { downloadFile } from "~/src/lib/download"
+import { downloadFile } from "~/src/lib/files/download"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
@@ -50,7 +50,7 @@ export const ExportCoursesButton = ({ course }: ExportCoursesButtonProps): JSX.E
       variant="outline"
     >
       <Download aria-hidden className="size-4" />
-      {t(course ? "export" : "exportAll")}
+      {course ? t("export") : t("exportAll")}
     </Button>
   )
 }

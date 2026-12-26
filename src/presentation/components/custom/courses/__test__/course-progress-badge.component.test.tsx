@@ -2,9 +2,9 @@ import { screen, waitFor } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+
+import { renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import { CourseProgressBadge } from "~/src/presentation/components/custom/courses/course-progress-badge"
 

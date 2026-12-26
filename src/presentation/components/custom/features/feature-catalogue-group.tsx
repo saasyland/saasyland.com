@@ -9,7 +9,7 @@ import { type CatalogueGroup, FEATURE_GROUP_ANCHOR_PREFIX } from "~/src/data/fea
 
 import { FeatureCheck } from "~/src/presentation/components/custom/features/feature-check"
 import { FeatureNotOpen } from "~/src/presentation/components/custom/features/feature-not-open"
-import { RouterLink } from "~/src/presentation/components/custom/router-link"
+import { RouterLink } from "~/src/presentation/components/custom/navigation/router-link"
 
 export const FeatureCatalogueGroup = ({ group }: { readonly group: CatalogueGroup }): JSX.Element => {
   const t = useTranslations()

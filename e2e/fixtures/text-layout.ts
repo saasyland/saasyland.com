@@ -179,7 +179,7 @@ export const textLayoutProblems = (scope: Locator): Promise<TextLayoutProblems> 
       .map((element) => label({ element, text: element.textContent }))
 
     const { clientWidth, scrollWidth } = document.documentElement
-    const overflow = scrollWidth > clientWidth ? [`the page is ${String(scrollWidth - clientWidth)}px wider than the window`] : []
+    const overflow = scrollWidth > clientWidth ? [`the page is ${scrollWidth - clientWidth}px wider than the window`] : []
 
     return { clipped: [...new Set(clipped)], overflow, overlaps: [...new Set(overlaps)], truncated }
   })

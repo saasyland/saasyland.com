@@ -44,4 +44,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PULL_REQUEST: ${{ github.event.pull_request.number }}
-        run: bun src/platform/ci/verify-pull-request-template.ts
+        run: bun src/lib/ci/verify-pull-request-template.ts

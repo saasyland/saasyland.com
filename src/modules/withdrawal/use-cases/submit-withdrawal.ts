@@ -12,7 +12,7 @@ import { matchContract } from "~/src/modules/withdrawal/withdrawal.contracts"
 import type { Withdrawal } from "~/src/modules/withdrawal/withdrawal.types"
 import { withdrawalZodSchemas } from "~/src/modules/withdrawal/withdrawal.zod"
 
-import { trustedRequestOrigin } from "~/src/lib/request-origin"
+import { trustedRequestOrigin } from "~/src/lib/http/request-origin"
 
 export const submitWithdrawal = createServerFn({ method: "POST" })
   .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "submit-withdrawal" })])

@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { useFormatter } from "use-intl/react"
 
-import type { Cell } from "~/src/lib/repository-tables"
+import type { Cell } from "~/src/lib/docs/repository-tables"
 
 import { CellCode } from "~/src/presentation/components/custom/repository-fact/cell-code"
 import { CellValueLabel } from "~/src/presentation/components/custom/repository-fact/cell-value-label"

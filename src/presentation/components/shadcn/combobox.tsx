@@ -1,4 +1,4 @@
-import { type ComponentProps, type ReactNode, use, useCallback } from "react"
+import { type ComponentProps, use, useCallback } from "react"
 
 import { CheckIcon, ChevronDownIcon, XIcon } from "lucide-react"
 import {
@@ -33,8 +33,9 @@ import {
 } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import { cn } from "~/src/lib/cn"
-import { textValueOf } from "~/src/lib/text-value"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
+import { textValueOf } from "~/src/lib/react/text-value"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "~/src/presentation/components/shadcn/input-group"
@@ -50,13 +51,7 @@ const ComboboxValue = <TValue,>({ ...props }: Readonly<ComboBoxValueProps<TValue
   <ComboBoxValuePrimitive data-slot="combobox-value" {...props} />
 )
 
-const ComboboxTrigger = ({
-  children,
-  className,
-  ...props
-}: Omit<ButtonProps, "children"> & {
-  children?: ReactNode
-}) => (
+const ComboboxTrigger = ({ children, className, ...props }: Omit<ButtonProps, "children"> & Pick<ComponentProps<"button">, "children">) => (
   <ButtonPrimitive className={cn("[&_svg:not([class*='size-'])]:size-4", className)} data-slot="combobox-trigger" {...props}>
     {children}
     <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
@@ -131,9 +126,7 @@ const ComboboxContent = ({
   offset = CONTENT_OFFSET,
   placement = "bottom",
   ...props
-}: Omit<PopoverProps, "className"> & {
-  className?: string
-}) => (
+}: Omit<PopoverProps, "className"> & Pick<ComponentProps<"div">, "className">) => (
   <PopoverPrimitive
     className={cn(
       "relative isolate z-popover max-h-72 w-(--trigger-width) min-w-36 origin-(--trigger-anchor-point) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 animation-duration-100 data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-exiting:pointer-events-none data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-95 data-[placement=bottom]:slide-in-from-top-2 data-[placement=left]:slide-in-from-right-2 data-[placement=right]:slide-in-from-left-2 data-[placement=top]:slide-in-from-bottom-2 **:data-[slot$=-item]:data-focused:bg-foreground/10 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none",
@@ -223,9 +216,7 @@ const ComboboxChips = ({ children, className, ...props }: Readonly<GroupProps>) 
 const ComboboxChipList = <TValue extends object>({
   className,
   ...props
-}: Omit<TagListProps<TValue>, "className" | "items"> & {
-  className?: string
-}) => (
+}: Omit<TagListProps<TValue>, "className" | "items"> & Pick<ComponentProps<"div">, "className">) => (
   <ComboBoxValuePrimitive<TValue> className="contents">
     {({ selectedItems, state }) => (
       <TagGroupPrimitive
@@ -238,7 +229,7 @@ const ComboboxChipList = <TValue extends object>({
           }
         }}
       >
-        <TagListPrimitive className="contents" items={selectedItems.filter((item) => item !== null)} {...props} />
+        <TagListPrimitive className="contents" items={selectedItems.flatMap((item) => item ?? [])} {...props} />
       </TagGroupPrimitive>
     )}
   </ComboBoxValuePrimitive>
@@ -249,10 +240,10 @@ const ComboboxChip = ({
   className,
   showRemove = true,
   ...props
-}: Omit<TagProps, "children"> & {
-  children?: ReactNode
-  showRemove?: boolean
-}) => (
+}: Omit<TagProps, "children"> &
+  Pick<ComponentProps<"div">, "children"> & {
+    showRemove?: boolean
+  }) => (
   <TagPrimitive
     className={cn(
       "flex h-[calc(--spacing(5.25))] w-fit items-center justify-center gap-1 rounded-sm bg-muted px-1.5 text-label whitespace-nowrap text-foreground has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pr-0",

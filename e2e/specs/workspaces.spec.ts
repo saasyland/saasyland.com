@@ -27,7 +27,7 @@ for (const preference of PREFERENCES) {
     page,
   }) => {
     await page.emulateMedia({ colorScheme: preference.system })
-    if (preference.stored !== null) {
+    if (typeof preference.stored === "string") {
       await page.context().addCookies([{ name: THEME.COOKIE_NAME, url: origin, value: preference.stored }])
     }
 
@@ -132,7 +132,7 @@ for (const account of TEST_ACCOUNTS) {
       await expect(page.getByRole("heading").first()).toBeVisible()
       await expect(page.getByRole("alert").filter({ hasText: "Something went wrong" })).toHaveCount(0)
       await expect(page.getByText("Page not found", { exact: true })).toHaveCount(0)
-      if (heading.length > 0) {
+      if (heading !== "") {
         await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading)
       }
 
@@ -156,9 +156,9 @@ for (const account of TEST_ACCOUNTS) {
       const response = await appPage.open(`${prefix}${workspace}`)
       expect(response?.ok()).toBe(true)
       const wordmark = page.getByRole("link", { exact: true, name: APP_NAME })
-      await expect(wordmark).toHaveAttribute("href", prefix.length > 0 ? prefix : ROUTES.HOME)
+      await expect(wordmark).toHaveAttribute("href", prefix === "" ? ROUTES.HOME : prefix)
       await wordmark.click()
-      await expect(page).toHaveURL((url) => url.pathname === (prefix.length > 0 ? prefix : ROUTES.HOME))
+      await expect(page).toHaveURL((url) => url.pathname === (prefix === "" ? ROUTES.HOME : prefix))
       await appPage.waitForAppReady()
       await expect(landingPage.heroHeading()).toBeVisible()
     }

@@ -87,7 +87,7 @@ export const LinkAttachmentDialog = ({ isOpen, link, onOpenChange }: LinkAttachm
         }}
       >
         <DialogHeader>
-          <DialogTitle>{t(link ? "editLink" : "addLink")}</DialogTitle>
+          <DialogTitle>{link ? t("editLink") : t("addLink")}</DialogTitle>
         </DialogHeader>
         <FieldGroup>
           <FormLanguages languages={languages}>

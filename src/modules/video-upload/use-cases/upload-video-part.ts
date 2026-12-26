@@ -16,7 +16,7 @@ import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
 import type { VideoUpload } from "~/src/modules/video-upload/video-upload.types"
 import { videoUploadZodSchemas } from "~/src/modules/video-upload/video-upload.zod"
 
-const jsonPartPath = (partNumber: number): string => `$."${String(partNumber)}"`
+const jsonPartPath = (partNumber: number): string => `$."${partNumber}"`
 
 export const uploadVideoPart = createServerFn({ method: "POST" })
   .middleware([authorized({ course: ["update"] })])

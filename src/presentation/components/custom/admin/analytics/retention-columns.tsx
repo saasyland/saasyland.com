@@ -3,17 +3,19 @@ import { useMemo } from "react"
 import { createColumnHelper } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
-import { DATA_GRID_ALIGN, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_ALIGN, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
+import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
 import type { Order } from "~/src/modules/order/order.types"
 
 import { RETENTION_SHARES } from "~/src/data/admin-analytics"
 
-import { ANALYTICS_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/analytics/analytics-column-sizes"
 import { AnalyticsCountCell } from "~/src/presentation/components/custom/admin/analytics/analytics-count-cell"
 import { RetentionMonthCell } from "~/src/presentation/components/custom/admin/analytics/retention-month-cell"
 import { RetentionShareCell } from "~/src/presentation/components/custom/admin/analytics/retention-share-cell"
+
+import { ANALYTICS_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/analytics"
 
 type RetentionRow = Order["retentionRow"]
 

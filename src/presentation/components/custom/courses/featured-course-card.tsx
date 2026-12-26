@@ -2,18 +2,19 @@ import type { JSX } from "react"
 
 import { Link } from "@tanstack/react-router"
 
-import type { Course } from "~/src/modules/course/course.types"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { cn } from "~/src/lib/cn"
+import type { Course } from "~/src/modules/course/course.types"
 
 import { CourseBadges } from "~/src/presentation/components/custom/courses/course-badges"
 import { CourseCardAction } from "~/src/presentation/components/custom/courses/course-card-action"
 import { CourseCardProgress } from "~/src/presentation/components/custom/courses/course-card-progress"
 import { CourseCover } from "~/src/presentation/components/custom/courses/course-cover"
 import { CourseFacts } from "~/src/presentation/components/custom/courses/course-facts"
-import { COURSE_CARD_CLASSES } from "~/src/presentation/components/custom/courses/course-styles"
 import { HighlightContent } from "~/src/presentation/components/custom/highlight/highlight-content"
 import { HighlightItem } from "~/src/presentation/components/custom/highlight/highlight-item"
+
+import { COURSE_CARD_CLASSES } from "~/src/presentation/styles/classes/courses"
 
 export const FeaturedCourseCard = ({ course }: { readonly course: Course["catalogueCourse"] }): JSX.Element => (
   <HighlightItem className={cn(COURSE_CARD_CLASSES.CARD, "md:col-span-2")} id={course.id}>

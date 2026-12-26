@@ -11,13 +11,13 @@ import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
 import { type getCurrentSession, getCurrentSessionQuery, recheckSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-import { attemptAsync } from "~/src/lib/result"
+import { attemptAsync } from "~/src/lib/errors/result"
 
 import type { RouterContext } from "~/src/router"
 import { ROUTES } from "~/src/routes"
 
 interface AuthRouteContext {
-  context: RouterContext
+  context: Pick<RouterContext, "queryClient">
 }
 
 interface ProtectedRouteContext extends AuthRouteContext, Pick<AnyRouteMatch, "cause"> {
@@ -147,7 +147,7 @@ const signInFirst = (search: AuthSearch & { readonly error?: typeof SESSION_EXPI
 }
 
 const goToRedirectOrWorkspace = ({ role, search }: { readonly role: string | null | undefined; readonly search: AuthSearch }): never => {
-  if (search.redirect !== undefined) {
+  if (search.redirect) {
     throw redirect({ href: search.redirect, replace: true })
   }
 
@@ -190,14 +190,16 @@ export const redirectIfVerified = async (context: AuthPageContext): Promise<void
   }
 }
 
-export const requireSignedIn = async (context: ProtectedRouteContext) => ({
-  session: await requireSession({
+export const requireSignedIn = async (context: ProtectedRouteContext) => {
+  const session = await requireSession({
     admitted: context.cause === "stay",
     context,
     read: context.preload === true ? "current" : "revalidate",
     search: { redirect: context.location.publicHref },
-  }),
-})
+  })
+
+  return { session, timeZone: session.user.timezone }
+}
 
 export const requireAdmin = async (context: ProtectedRouteContext) => {
   const result = await requireSignedIn(context)

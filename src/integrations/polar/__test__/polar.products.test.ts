@@ -3,12 +3,6 @@ import { env } from "cloudflare:workers"
 import type { models } from "@polar-sh/sdk/2026-10"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import type { PolarProduct } from "~/src/platform/testing/lib/polar"
-import { present } from "~/src/platform/testing/lib/present"
-import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
-import { revokePolarScope, seedPolarCatalogue } from "~/src/platform/testing/mocks/polar"
-import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -36,6 +30,12 @@ import {
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
+
+import type { PolarProduct } from "~/src/lib/testing/lib/polar"
+import { present } from "~/src/lib/testing/lib/present"
+import { executeMutation, executeQuery } from "~/src/lib/testing/lib/query"
+import { revokePolarScope, seedPolarCatalogue } from "~/src/lib/testing/mocks/polar"
+import { takeProviderRefusals } from "~/src/lib/testing/mocks/providers"
 
 const ADMIN_ID = "01900000-0000-7000-8000-000000000061"
 const CREATED_AT = "2026-11-01T00:00:00.000Z"

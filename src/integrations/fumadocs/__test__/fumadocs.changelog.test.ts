@@ -1,7 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { type GitRepository, createGitRepository } from "~/src/platform/testing/lib/git-repository"
-
 import { listChangelogEntries, listChangelogPages } from "~/src/integrations/fumadocs/fumadocs.changelog"
 import { CHANGELOG_DIRECTORY } from "~/src/integrations/fumadocs/fumadocs.constants"
 import { GITHUB_MAIN_BRANCH } from "~/src/integrations/github/github.constants"
@@ -10,6 +8,8 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 
 import { CHANGELOG_DAYS_PER_PAGE } from "~/src/data/changelog"
+
+import { type GitRepository, createGitRepository } from "~/src/lib/testing/lib/git-repository"
 
 const PAGE = `content/docs/project/changelog.${I18N.DEFAULT_LOCALE}.mdx`
 const INTRODUCTION = "Each section lists the changes that reached `main` on that day."
@@ -50,11 +50,11 @@ const repositoryWithDays = (count: number): GitRepository => {
 
     repository.commit({
       committedAt: new Date(FIRST_DAY + day * MILLISECONDS_PER_DAY).toISOString(),
-      subject: `📚 docs: day ${String(day)} (#${pullRequest})`,
+      subject: `📚 docs: day ${day} (#${pullRequest})`,
     })
     repository.writeFile({
       file: `${CHANGELOG_DIRECTORY}/${pullRequest}.${I18N.DEFAULT_LOCALE}.mdx`,
-      source: `- Change of day ${String(day)}.\n`,
+      source: `- Change of day ${day}.\n`,
     })
   }
 
@@ -81,7 +81,7 @@ describe("changelog entries", () => {
     repository.commit({ committedAt: "2026-12-01T04:00:00Z", subject: "📚 docs(changelog): give each change its own entry (#13)" })
     repository.writeFile({
       file: `${CHANGELOG_DIRECTORY}/13.${I18N.DEFAULT_LOCALE}.mdx`,
-      source: Array.from({ length: MANY_CHANGES }, (_, index) => `- Change ${String(index)}.`).join("\n"),
+      source: Array.from({ length: MANY_CHANGES }, (_, index) => `- Change ${index}.`).join("\n"),
     })
     repository.writeFile({ file: `${CHANGELOG_DIRECTORY}/13.pl-PL.mdx`, source: "- Zmiana.\n" })
     repository.writeFile({ file: `${CHANGELOG_DIRECTORY}/12.pl-PL.mdx`, source: "- Zmiana.\n" })
@@ -90,7 +90,7 @@ describe("changelog entries", () => {
 
     expect(page).toContain(`## Tuesday, December 1, 2026 [#2026-12-01]\n\n- Change 0.`)
     expect(page).toContain(
-      `- Change ${String(MANY_CHANGES - 1)}. <ChangelogLinks pullRequest="13" />\n\n<span id="2026-11" />\n\n## Sunday, November 15, 2026 [#2026-11-15]\n\n- The browser`,
+      `- Change ${MANY_CHANGES - 1}. <ChangelogLinks pullRequest="13" />\n\n<span id="2026-11" />\n\n## Sunday, November 15, 2026 [#2026-11-15]\n\n- The browser`,
     )
     await expect(
       listChangelogEntries({
@@ -214,7 +214,7 @@ describe("changelog pages", () => {
       [
         DAYS.OPEN,
         "## Sunday, November 1, 2026 [#2026-11-01]",
-        `- Change of day 0. <ChangelogLinks pullRequest="${String(FIRST_PULL_REQUEST)}" />`,
+        `- Change of day 0. <ChangelogLinks pullRequest="${FIRST_PULL_REQUEST}" />`,
         DAYS.CLOSE,
         "<ChangelogPager page={2} pages={2} />\n",
       ].join("\n\n"),

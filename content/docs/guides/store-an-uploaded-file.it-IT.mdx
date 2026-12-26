@@ -62,25 +62,28 @@ Per sostituire un file, salva quello nuovo, fai puntare la riga a quello e solo 
 
 ## 5. Servilo
 
-Aggiungi il suo prefisso di percorso a `src/platform/static-files.ts`, che il Worker legge a ogni avvio, e un elemento a `REQUEST_HANDLERS`, prima di quello che gestisce tutti gli altri percorsi `/media/`:
+Aggiungi il suo prefisso di percorso a `src/modules/_core/constants/static-files.ts` e una [server route](https://tanstack.com/start/latest/docs/framework/react/guide/server-routes) che prende il nome dal percorso. Sotto `/media/` non servono né un locale né una voce in una lista, e il router la preferisce alla route di tutti gli altri percorsi `/media/` perché è più specifica:
 
-```ts title="src/platform/worker/request-handlers.ts"
-  {
-    fetch: (request) =>
-      import("~/src/modules/lesson-attachment/lesson-attachment.delivery").then(({ serveAttachment }) => serveAttachment(request)),
+```ts title="src/routes/media.downloads.$.ts"
+import { createFileRoute } from "@tanstack/react-router"
 
-    pathPrefix: `${LESSON_ATTACHMENT_PATH_PREFIX}/`,
-  },
+import { serveAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.delivery"
+
+import { methodNotAllowed } from "~/src/lib/http/http"
+
+export const Route = createFileRoute("/media/downloads/$")({
+  server: { handlers: { ANY: methodNotAllowed, GET: serveAttachment } },
+})
 ```
 
-Chi può vedere il file decide come risponde l’handler:
+`methodNotAllowed` risponde a ogni metodo diverso da `GET` e `HEAD`. Chi può vedere il file decide come risponde `GET`:
 
-- **Tutti.** Un’immagine di una pagina pubblica passa da `serveStoredImage` (`src/lib/media-delivery.ts`), come fa `serveCover`. I browser e l’edge possono conservarla per sempre, perché un’immagine nuova ha un indirizzo nuovo.
-- **Alcune persone.** La funzione server che controlla l’accesso firma un percorso che scade, e l’handler controlla la firma prima di leggere il bucket, come fa `serveAttachment` ([Distribuzione firmata](/docs/integrations/cloudflare-r2#signed-delivery)).
+- **Tutti.** Un’immagine di una pagina pubblica passa da `serveStoredImage` (`src/integrations/cloudflare-r2/r2.delivery.ts`), come fa `serveCover`. I browser e l’edge possono conservarla per sempre, perché un’immagine nuova ha un indirizzo nuovo.
+- **Alcune persone.** La funzione server che controlla l’accesso firma un percorso che scade, e la funzione che serve il file controlla la firma prima di leggere il bucket, come fa `serveAttachment` ([Distribuzione firmata](/docs/integrations/cloudflare-r2#signed-delivery)).
 
 ## 6. Elimina il file con la sua riga
 
-Elimina prima la riga e poi passa la sua chiave a `deleteObjectsOfDeletedRows` (`src/integrations/cloudflare/r2.utils.ts`), come fa `removeAttachmentObjects`. Se l’eliminazione del file fallisce, la funzione la registra nei log come `r2.delete.failed` invece di far fallire la richiesta, perché la riga non esiste già più.
+Elimina prima la riga e poi passa la sua chiave a `deleteObjectsOfDeletedRows` (`src/integrations/cloudflare-r2/r2.utils.ts`), come fa `removeAttachmentObjects`. Se l’eliminazione del file fallisce, la funzione la registra nei log come `r2.delete.failed` invece di far fallire la richiesta, perché la riga non esiste già più.
 
 Una riga può sparire anche perché sparisce quella da cui dipende. Per questo `deleteLesson`, `deleteChapter` e `deleteCourses` leggono le chiavi con `attachmentObjectKeys` prima di eliminare qualsiasi cosa.
 

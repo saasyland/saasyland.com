@@ -69,7 +69,7 @@ const emailsWithPurpose = async ({
 }
 
 const machinesInUse = ({ tier, used }: { readonly tier: LicenseTier; readonly used: number }): string =>
-  `${String(used)} of ${String(LICENSE_ACTIVATION_LIMITS[tier])}`
+  `${used} of ${LICENSE_ACTIVATION_LIMITS[tier]}`
 
 const upgradeToComplete = async ({
   appPage,
@@ -224,7 +224,7 @@ test.describe("licence webhooks", () => {
 
     const confirmation = await expectPurchaseConfirmation({ recipient: email, request })
     expect(confirmation).toContain(
-      `You can withdraw from this purchase within ${String(REFUND_TERMS.WITHDRAWAL_DAYS)}${NO_BREAK_SPACE}days of the order date without giving a reason`,
+      `You can withdraw from this purchase within ${REFUND_TERMS.WITHDRAWAL_DAYS}${NO_BREAK_SPACE}days of the order date without giving a reason`,
     )
     expect(confirmation).toContain(`${ROUTES.WITHDRAWAL}"`)
     expect(confirmation).not.toContain("the right of withdrawal does not apply")

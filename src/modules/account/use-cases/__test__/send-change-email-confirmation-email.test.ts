@@ -4,12 +4,12 @@ import { getRequest } from "@tanstack/react-start/server"
 import { createHash } from "node:crypto"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { ACCOUNT_EMAIL_PURPOSE } from "~/src/modules/account/account.constants"
 import { sendChangeEmailConfirmationEmail } from "~/src/modules/account/use-cases/send-change-email-confirmation-email"
+
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import deMessages from "~/messages/de-DE/emails.change-email-confirmation-email.json"
 import enMessages from "~/messages/en-US/emails.change-email-confirmation-email.json"

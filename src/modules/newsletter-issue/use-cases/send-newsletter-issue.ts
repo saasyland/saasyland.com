@@ -29,14 +29,12 @@ import { newsletterIssueZodSchemas } from "~/src/modules/newsletter-issue/newsle
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
 import { unsubscribeUrl } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.utils"
 
-import { attemptAsync } from "~/src/lib/result"
+import { attemptAsync } from "~/src/lib/errors/result"
 
 import type issueMessages from "~/messages/en-US/emails.newsletter-issue-email.json"
 import { NEWSLETTER_ISSUE_NAMESPACE, NewsletterIssueEmail } from "~/src/presentation/emails/newsletter-issue-email"
 
 type Issue = NewsletterIssue["select"]
-
-const LAST_INDEX = -1
 
 interface Recipient {
   readonly email: string
@@ -89,7 +87,7 @@ const issueEmail = async ({ issue, recipient }: { readonly issue: Issue; readonl
 
 const sendBatch = async ({ issue }: { readonly issue: Issue }): Promise<{ readonly isDone: boolean; readonly sent: Issue }> => {
   const recipients = await nextRecipients(issue)
-  const last = recipients.at(LAST_INDEX)
+  const [last] = recipients.toReversed()
 
   if (last) {
     const accepted = await sendBatchEmails({

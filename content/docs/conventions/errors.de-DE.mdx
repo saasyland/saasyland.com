@@ -4,9 +4,9 @@ description: "Ein Weg für jeden Fehler: Code, der fehlschlagen kann, gibt ein R
 metaDescription: "Ein Weg für jeden Fehler: ein Result, dessen Typ ihn benennt, eine Fehlergrenze je Einstiegspunkt, ein Logformat und eine Meldung je Code."
 ---
 
-Code, der fehlschlagen kann, sagt das in seinem Typ. `attempt`, `attemptAsync` und `attemptExpected` aus `src/lib/result.ts` führen ihn aus und geben ein `Result` zurück: `{ ok: true, value }` oder `{ ok: false, error, reason }`. Der Compiler gibt `value` erst heraus, nachdem der Code `ok` geprüft hat, also kann kein Aufrufer den Fehler vergessen. Ein Fehler, auf den in der Nähe niemand reagieren kann, wird gar nicht abgefangen: Er steigt zu der einen Fehlergrenze seines Einstiegspunkts.
+Code, der fehlschlagen kann, sagt das in seinem Typ. `attempt`, `attemptAsync` und `attemptExpected` aus `src/lib/errors/result.ts` führen ihn aus und geben ein `Result` zurück: `{ ok: true, value }` oder `{ ok: false, error, reason }`. Der Compiler gibt `value` erst heraus, nachdem der Code `ok` geprüft hat, also kann kein Aufrufer den Fehler vergessen. Ein Fehler, auf den in der Nähe niemand reagieren kann, wird gar nicht abgefangen: Er steigt zu der einen Fehlergrenze seines Einstiegspunkts.
 
-JavaScript kennt keinen anderen Weg als `try`, um einen geworfenen Fehler zu empfangen, deshalb enthält `src/lib/result.ts` zwei `try`-Anweisungen, und kein anderer Code braucht eine. `code-style/errors-as-results` lässt ein `try`, das `.catch()` eines Promise, ein zweites Argument von `.then()` und ein Ergebnis, das niemand liest, scheitern, und `code-style/no-switch` ein `switch`. Beide Regeln gelten im gesamten Repository, die Tests und die Skripte eingeschlossen. Das `.catch()` von Zod ist erlaubt, weil es einem Schema einen Standardwert gibt.
+JavaScript kennt keinen anderen Weg als `try`, um einen geworfenen Fehler zu empfangen, deshalb enthält `src/lib/errors/result.ts` zwei `try`-Anweisungen, und kein anderer Code braucht eine. `code-style/errors-as-results` lässt ein `try`, das `.catch()` eines Promise, ein zweites Argument von `.then()` und ein Ergebnis, das niemand liest, scheitern, und `code-style/no-switch` ein `switch`. Beide Regeln gelten im gesamten Repository, die Tests und die Skripte eingeschlossen. Das `.catch()` von Zod ist erlaubt, weil es einem Schema einen Standardwert gibt.
 
 ## Was du wann verwendest [#which-one]
 
@@ -25,7 +25,7 @@ JavaScript kennt keinen anderen Weg als `try`, um einen geworfenen Fehler zu emp
 
 `decodeUri` zeigt die Form, die jede andere Stelle übernimmt: ausführen, `ok` prüfen, antworten. Zuerst kommt der Erfolg, danach der Fehler.
 
-```ts title="src/lib/decode-uri.ts"
+```ts title="src/lib/encoding/decode-uri.ts"
 export const decodeUri = (text: string): string => {
   const decoded = attempt(() => decodeURIComponent(text))
 
@@ -39,8 +39,8 @@ Die Funktion, die du an `attempt` übergibst, enthält nur, was fehlschlagen kan
 
 `attemptExpected` nimmt die Fehler entgegen, auf die der Code eine Antwort hat, jeden mit einem `reason`, und wirft jeden anderen Fehler unverändert weiter. Beim Speichern eines Beitrags gibt es einen: GitHub weigert sich, einen Branch zu verschieben, den jemand anderes verschoben hat.
 
-```ts title="src/lib/post-editor.ts"
-  const placeBranch = current === undefined ? createBranch : moveBranch
+```ts title="src/lib/blog/post-editor.ts"
+  const placeBranch = typeof current === "string" ? moveBranch : createBranch
 
   const placed = await attemptExpected({
     expected: [{ matches: isRefused, reason: POST_SAVE.CONFLICT }],
@@ -77,15 +77,15 @@ Was sich nicht selbst schließen kann, kommt mit `defer` auf einen `DisposableSt
 
 Jeder Einstiegspunkt hat eine Stelle, die entgegennimmt, was niemand erwartet hat. Auf dem Server protokolliert sie den Fehler und antwortet ohne dessen Details. Im Browser zeigt sie, was der Besucher als Nächstes tun kann:
 
-| Einstiegspunkt                     | Fehlergrenze                                                                                    |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Eine Serverfunktion                | `withRequest` in `src/lib/with-request.ts`, das auch `authorized` und `withRateLimit` ausführen |
-| Better Auth und die CLI-Lizenz-API | `auth.handler.ts` und `license.api.ts`, die in dem Format antworten, das ihre Clients lesen     |
-| Jede andere Anfrage an den Worker  | Der `fetch`-Handler in `src/server.ts`                                                          |
-| Eine geplante Aufgabe              | Der `scheduled`-Handler in `src/server.ts`; die anderen Aufgaben des Zeitplans laufen trotzdem  |
-| Eine Seite im Browser              | Die Fehlerkomponente des Routers, `DefaultError`, und die Error Boundaries der Abschnitte       |
+| Einstiegspunkt                     | Fehlergrenze                                                                                            |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Eine Serverfunktion                | `withRequest` in `src/lib/http/with-request.ts`, das auch `authorized` und `withRateLimit` ausführen    |
+| Better Auth und die CLI-Lizenz-API | `auth.handler.ts` und `license.api.ts`, die in dem Format antworten, das ihre Clients lesen             |
+| Jede andere Anfrage an den Worker  | `appResponse` in `src/integrations/cloudflare-workers/workers.app-response.ts`                          |
+| Eine geplante Aufgabe              | `runScheduledTasks` in `workers.scheduled-tasks.ts`; die anderen Aufgaben des Zeitplans laufen trotzdem |
+| Eine Seite im Browser              | Die Fehlerkomponente des Routers, `DefaultError`, und die Error Boundaries der Abschnitte               |
 
-```ts title="src/lib/with-request.ts"
+```ts title="src/lib/http/with-request.ts"
 export const withRequest = createMiddleware({ type: "function" }).server(async ({ next }) => {
   const result = await attemptAsync(() => next({ context: { requestHeaders: getRequest().headers } }))
 
@@ -101,9 +101,9 @@ Ein Fehler wird also weiterhin dort geworfen, wo eine Bibliothek so davon erfäh
 
 ## Einmal protokollieren, in einem Format [#logging]
 
-Jeder Logeintrag der App läuft über `logger` aus `src/lib/logger.ts`, und die Lint-Regel `no-console` verbietet die Konsole überall sonst. `logger.warn` und `logger.info` schreiben ein Ereignis mit seinen Details, und `logger.error` schreibt jeden Fehler gleich: ein Ereignis mit dem Namen `<area>.<what>.failed`, die Werte, mit denen sich der Datensatz finden lässt, und den Fehler mit Ursache und Stack. `LOG_EVENT` in `src/modules/_core/constants/log-events.ts` ist die einzige Liste der Ereignisse, nach Bereichen gruppiert, und `logger` akzeptiert keinen anderen Namen. Suche in den Workers Logs nach dem Ereignis. Die an eine fehlgeschlagene Query gebundenen Werte werden weggelassen, weil sie personenbezogene Daten enthalten können. Nur der Code, der auf einen Fehler antwortet, protokolliert ihn, daher wird jeder genau einmal protokolliert.
+Jeder Logeintrag der App läuft über `logger` aus `src/lib/errors/logger.ts`, und die Lint-Regel `no-console` verbietet die Konsole überall sonst. `logger.warn` und `logger.info` schreiben ein Ereignis mit seinen Details, und `logger.error` schreibt jeden Fehler gleich: ein Ereignis mit dem Namen `<area>.<what>.failed`, die Werte, mit denen sich der Datensatz finden lässt, und den Fehler mit Ursache und Stack. `LOG_EVENT` in `src/modules/_core/constants/log-events.ts` ist die einzige Liste der Ereignisse, nach Bereichen gruppiert, und `logger` akzeptiert keinen anderen Namen. Suche in den Workers Logs nach dem Ereignis. Die an eine fehlgeschlagene Query gebundenen Werte werden weggelassen, weil sie personenbezogene Daten enthalten können. Nur der Code, der auf einen Fehler antwortet, protokolliert ihn, daher wird jeder genau einmal protokolliert.
 
-```ts title="src/lib/analytics.ts"
+```ts title="src/integrations/cloudflare-analytics-engine/analytics-engine.traffic.ts"
   .handler(async ({ data }): Promise<Traffic> => {
     const credentials = analyticsCredentials()
     if (!credentials) {
@@ -128,7 +128,7 @@ Jeder Logeintrag der App läuft über `logger` aus `src/lib/logger.ts`, und die 
 
 - Logs und die Meldungen geworfener Fehler sind für Entwickler, daher sind sie englisch und werden nie übersetzt oder angezeigt.
 - Nur ein Code erreicht den Browser. `useErrorMessage()` aus `src/hooks/use-error-message.ts` übersetzt ihn in die Sprache des Besuchers, aus `errors.codes` oder `auth.errors`. Ein neuer Code braucht seine Meldung in jeder Locale.
-- Ein Formular, ein Button oder jede andere Mutation zeigt ihn mit `toast.error(errorMessage(error))`. Keine Komponente zeigt `error.message`. Ein Button, der etwas kopiert, ruft `copyText` aus `src/lib/copy-text.ts` auf, das den Erfolg oder den Fehler anzeigt.
+- Ein Formular, ein Button oder jede andere Mutation zeigt ihn mit `toast.error(errorMessage(error))`. Keine Komponente zeigt `error.message`. Ein Button, der etwas kopiert, ruft `copyText` aus `src/lib/browser/copy-text.ts` auf, das den Erfolg oder den Fehler anzeigt.
 - Ein `Result` enthält den ursprünglichen Fehler, daher gibt keine Serverfunktion eines zurück. Eine Ablehnung ist ein `AppError`, den die Seite wie oben anzeigt. Eine Antwort mit mehreren Zuständen nennt ihren Zustand in einem Feld, `outcome`, mit einer Konstante: `READ_OUTCOME` für das, was ein Anbieter womöglich nicht liefert, `POST_SAVE` für einen gespeicherten Beitrag. Die Seite vergleicht dieses Feld und sucht nie nach einer Eigenschaft, die nur manche Antworten haben.
 
 ## Mit einem Objekt auswählen [#choices]

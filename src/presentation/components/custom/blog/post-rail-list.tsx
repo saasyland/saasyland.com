@@ -1,9 +1,9 @@
 import type { ComponentProps, JSX } from "react"
 
 import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { cn } from "~/src/lib/cn"
-import { scrollIntoList } from "~/src/lib/scroll-into-list"
+import { scrollIntoList } from "~/src/lib/browser/scroll-into-list"
 
 import { PostRailItem } from "~/src/presentation/components/custom/blog/post-rail-item"
 

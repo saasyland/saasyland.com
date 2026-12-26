@@ -717,11 +717,7 @@ Um isolate tem 128 MB de memória, e o Worker precisa iniciar em um segundo. Des
 
 ### Depuração em produção
 
-Os stack traces de código empacotado são difíceis de ler sem source maps, e os source maps aumentam o upload. O saasyland.com os desativou depois que o plugin Vite da Cloudflare passou a enviá-los por padrão: com cerca de 3.300 módulos, os maps dobravam o upload, e a API da Cloudflare o rejeitava com “multipart: message too large”, como registra o [commit 704bbef](https://github.com/saasyland/saasyland.com/commit/704bbef94). O build não gera nenhum source map para o Worker:
-
-```ts title="vite.config.ts"
-  environments: { ssr: { build: { sourcemap: false } } },
-```
+Os stack traces de código empacotado são difíceis de ler sem source maps, e os source maps aumentam o upload. O saasyland.com os desativou depois que o plugin Vite da Cloudflare passou a enviá-los por padrão: com cerca de 3.300 módulos, os maps dobravam o upload, e a API da Cloudflare o rejeitava com “multipart: message too large”, como registra o [commit 704bbef](https://github.com/saasyland/saasyland.com/commit/704bbef94). O build não gera nenhum source map para o Worker, cujo ambiente no `vite.config.ts` define `sourcemap: false`.
 
 Os logs ficam guardados por 7 dias no Paid, não é possível acompanhar as Version URLs com tail, e uma execução local em `workerd` não reproduz como os isolates são criados, compartilhados e descartados na borda.
 

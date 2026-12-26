@@ -4,11 +4,6 @@ import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { fill } from "~/src/platform/testing/lib/fill"
-import { present } from "~/src/platform/testing/lib/present"
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
-
 import {
   POLAR_DISCOUNTS_QUERY_KEY,
   POLAR_DISCOUNT_DURATION,
@@ -31,7 +26,11 @@ import { AppError } from "~/src/modules/_core/utils/errors"
 
 import { Route as DiscountsRoute } from "~/src/routes/admin.discounts.index"
 
-import { downloadFile } from "~/src/lib/download"
+import { downloadFile } from "~/src/lib/files/download"
+import { fill } from "~/src/lib/testing/lib/fill"
+import { present } from "~/src/lib/testing/lib/present"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { busyMarkup, markupOf } from "~/src/lib/testing/lib/skeleton"
 
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
@@ -43,7 +42,7 @@ import errorsMessages from "~/messages/en-US/errors.json"
 import discountsMessages from "~/messages/en-US/pages.admin.discounts.json"
 import { routeTree } from "~/src/routeTree.gen"
 
-vi.mock(import("~/src/lib/download"), { spy: true })
+vi.mock(import("~/src/lib/files/download"), { spy: true })
 
 const mutations = vi.hoisted(() => ({
   create: vi.fn<NonNullable<typeof createPolarDiscountMutation.mutationFn>>(),

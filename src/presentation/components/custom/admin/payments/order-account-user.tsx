@@ -4,11 +4,11 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { Link, getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
 
-import { cn } from "~/src/lib/cn"
-
-import { TEXT_LINK_CLASS } from "~/src/presentation/components/custom/link-styles"
+import { TEXT_LINK_CLASS } from "~/src/presentation/styles/classes/links"
 
 const route = getRouteApi("/admin/orders/$orderId")
 

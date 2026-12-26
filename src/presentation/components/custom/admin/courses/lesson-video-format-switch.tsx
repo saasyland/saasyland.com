@@ -47,7 +47,7 @@ export const LessonVideoFormatSwitch = (): JSX.Element => {
       >
         <span className="text-sm font-medium text-foreground">{t("label")}</span>
       </Switch>
-      <p className="text-spec text-pretty text-muted-foreground">{t(hasVideo ? "locked" : "description")}</p>
+      <p className="text-spec text-pretty text-muted-foreground">{hasVideo ? t("locked") : t("description")}</p>
     </div>
   )
 }

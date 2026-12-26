@@ -7,12 +7,12 @@ import { RootProvider } from "fumadocs-ui/provider/tanstack"
 import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
-import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { useFumadocsI18n } from "~/src/hooks/use-fumadocs-i18n"
+
+import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import { DocsToolbar } from "~/src/presentation/components/custom/docs/docs-toolbar"
 

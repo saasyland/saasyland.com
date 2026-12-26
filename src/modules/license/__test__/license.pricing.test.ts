@@ -1,17 +1,14 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { ILLUSTRATIVE_HOURLY_RATE } from "~/src/modules/license/license.constants"
 import {
   parseTierPrices,
   pppMultiplierKey,
   priceInHours,
   regionName,
   regionalPrice,
-  tierOf,
   tierPriceFormat,
 } from "~/src/modules/license/license.pricing"
-
-import { ILLUSTRATIVE_HOURLY_RATE } from "~/src/data/marketing"
 
 describe("the regional bands the licence checkout charges", () => {
   it.each([
@@ -45,14 +42,6 @@ describe("the tier prices a page carries", () => {
     JSON.stringify({ ...prices, tiers: { enterprise: { regular: 1 } } }),
   ])("ignores a stamp it cannot trust: %j", (stamp) => {
     expect(parseTierPrices(stamp)).toBeUndefined()
-  })
-
-  it.each([
-    { expected: LICENSE_TIER.CORE, value: "core" },
-    { expected: undefined, value: "enterprise" },
-    { expected: undefined, value: null },
-  ])("reads the tier $value as $expected", ({ expected, value }) => {
-    expect(tierOf(value)).toBe(expected)
   })
 
   it("formats a tier price in the currency Polar charges, without cents for whole amounts", () => {

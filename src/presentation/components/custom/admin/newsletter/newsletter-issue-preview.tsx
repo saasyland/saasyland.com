@@ -34,7 +34,7 @@ export const NewsletterIssuePreview = ({ locale, texts }: NewsletterIssuePreview
         </CardHeader>
         <CardContent className="flex flex-col gap-4" lang={content.locale}>
           <p className="text-title font-semibold text-balance text-foreground">
-            {content.subject.length > 0 ? content.subject : t("pages.admin.newsletter.compose.preview.noSubject")}
+            {content.subject === "" ? t("pages.admin.newsletter.compose.preview.noSubject") : content.subject}
           </p>
           {content.paragraphs.map(({ offset, text }) => (
             <p className="text-body-sm whitespace-pre-line text-foreground" key={offset}>

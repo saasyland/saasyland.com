@@ -1,9 +1,5 @@
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
-import { polarCustomerOf, revokePolarScope, seedPolarCustomer } from "~/src/platform/testing/mocks/polar"
-import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
-
 import {
   browserHeaders,
   createTestAccount,
@@ -17,6 +13,10 @@ import { polar } from "~/src/integrations/polar/polar.config"
 import { POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
 
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+
+import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
+import { polarCustomerOf, revokePolarScope, seedPolarCustomer } from "~/src/lib/testing/mocks/polar"
+import { takeProviderRefusals } from "~/src/lib/testing/mocks/providers"
 
 import { ROUTES } from "~/src/routes"
 

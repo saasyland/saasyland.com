@@ -22,9 +22,9 @@ export const LOCALE = {
 
 言語ごとに何かを定める必要があるファイルでは、`bun run check:types` が失敗します。
 
-- `src/lib/seo.ts` の `TITLE_SEPARATORS`: ページのタイトルとサイト名の間に置く記号
+- `src/lib/seo/seo.ts` の `TITLE_SEPARATORS`: ページのタイトルとサイト名の間に置く記号
 - `src/modules/_core/constants/fonts.ts` の `LOCALE_FONTS`: その言語の文字に必要で、ページが最初に読み込むフォントファイル
-- `src/platform/translations/`: 読み手への呼びかけ方、見出しの末尾の記号、改行しない空白、パッケージのバージョンの前後に置く語。この後の確認は、すべての文章をこれらと照らし合わせます
+- `src/lib/translations/`: 読み手への呼びかけ方、見出しの末尾の記号、改行しない空白、パッケージのバージョンの前後に置く語。この後の確認は、すべての文章をこれらと照らし合わせます
 - `src/presentation/components/custom/locale/locale-suggestion.tsx`: 訪問者に自分の言語を勧めるバーのメッセージとクラス
 
 続けて `bun run generate:repository-facts` を実行します。ドキュメントに表示する言語の一覧が書き出されます。

@@ -3,14 +3,14 @@ import { screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { vi } from "vite-plus/test"
 
-import { controlTimers } from "~/src/platform/testing/lib/clock"
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { currentCoursesQuery } from "~/src/modules/course/use-cases/get-current-courses"
 import { currentLicenseKeyQuery } from "~/src/modules/license/use-cases/get-current-license-key"
+
+import { controlTimers } from "~/src/lib/testing/lib/clock"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import { AppCommandPalette } from "~/src/presentation/components/custom/app/app-command-palette"
 
@@ -24,7 +24,7 @@ const EMPTY_WORKSPACE: readonly PaletteSeed[] = [
     queryClient.setQueryData(currentCoursesQuery({ locale: I18N.DEFAULT_LOCALE }).queryKey, { courses: [] })
   },
   (queryClient) => {
-    queryClient.setQueryData(currentLicenseKeyQuery.queryKey, { key: undefined })
+    queryClient.setQueryData(currentLicenseKeyQuery.queryKey, { isPending: false })
   },
 ]
 

@@ -1,9 +1,6 @@
 import type { models } from "@polar-sh/sdk/2026-10"
 import { assert, expect, vi } from "vite-plus/test"
 
-import { LOCAL_HOSTS } from "~/src/platform/local-server"
-import { polarDiscount } from "~/src/platform/testing/lib/polar"
-
 import { POLAR_SERVER } from "~/src/integrations/polar/polar.boot"
 import {
   POLAR_BENEFIT_TYPE,
@@ -13,15 +10,18 @@ import {
   POLAR_TAX_BEHAVIOR,
   POLAR_WEBHOOK_FORMAT,
 } from "~/src/integrations/polar/polar.constants"
-import { type PolarEnvironment, WITHDRAWAL_CONSENT_FIELD, verifyPolar } from "~/src/integrations/polar/polar.verify"
-import { POLAR_EVENTS } from "~/src/integrations/polar/polar.webhooks"
+import { POLAR_EVENTS, type PolarEnvironment, verifyPolar } from "~/src/integrations/polar/polar.verify"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { LOCAL_HOSTS } from "~/src/modules/_core/constants/local-server"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { LICENSE_TEST_REGIONAL_BANDS } from "~/src/modules/license/__test__/fixtures/polar-product"
 import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIER, LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.constants"
+import { WITHDRAWAL_CONSENT_FIELD } from "~/src/modules/withdrawal/withdrawal.constants"
 
 import { TIER_PRICES } from "~/src/data/license"
+
+import { polarDiscount } from "~/src/lib/testing/lib/polar"
 
 import { APP_DOMAIN } from "~/src/presentation/branding"
 
@@ -312,9 +312,9 @@ export const regionalDiscount = ({
     organizationId: ORGANIZATION_ID,
     polarDiscount: {
       basisPoints,
-      id: `regional-${String(basisPoints)}`,
+      id: `regional-${basisPoints}`,
       metadata: { [POLAR_DISCOUNT_METADATA.REGIONAL_COUNTRIES]: countries.join(", ") },
-      name: `Regional ${String(basisPoints)}`,
+      name: `Regional ${basisPoints}`,
       products: [],
     },
   }),

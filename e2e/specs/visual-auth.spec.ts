@@ -26,7 +26,7 @@ const usersMessagesSchema = zod.object({ actions: zod.object({ addUser: zod.stri
 for (const target of APP_MATRIX) {
   const { locale, viewport } = target
 
-  test(`the header of a signed-in visitor in ${locale} at ${String(viewport.width)}px matches its approved screenshot`, async ({
+  test(`the header of a signed-in visitor in ${locale} at ${viewport.width}px matches its approved screenshot`, async ({
     authPage,
     page,
   }) => {
@@ -37,7 +37,7 @@ for (const target of APP_MATRIX) {
     await expectRegion({ name: visualName({ locale, target: "header-signed-in", viewport }), page, region: page.getByRole("banner") })
   })
 
-  test(`the admin dashboard and settings in ${locale} at ${String(viewport.width)}px match their approved screenshots`, async ({
+  test(`the admin dashboard and settings in ${locale} at ${viewport.width}px match their approved screenshots`, async ({
     authPage,
     page,
     request,
@@ -54,10 +54,7 @@ for (const target of APP_MATRIX) {
     }
   })
 
-  test(`the dialog that adds a user in ${locale} at ${String(viewport.width)}px matches its approved screenshot`, async ({
-    authPage,
-    page,
-  }) => {
+  test(`the dialog that adds a user in ${locale} at ${viewport.width}px matches its approved screenshot`, async ({ authPage, page }) => {
     const { actions } = usersMessagesSchema.parse(JSON.parse(readFileSync(`messages/${locale}/pages.admin.users.json`, "utf8")))
     await authPage.signIn(TEST_ADMIN.email)
     await expect(page).not.toHaveURL(AUTH_PAGES)

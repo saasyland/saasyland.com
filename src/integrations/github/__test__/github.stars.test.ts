@@ -4,8 +4,6 @@ import { QueryClient } from "@tanstack/react-query"
 import { afterEach, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { present } from "~/src/platform/testing/lib/present"
-
 import { GITHUB_API_HEADERS, GITHUB_REPOSITORY_API_URL } from "~/src/integrations/github/github.constants"
 import { getStarCount, starCountQuery, starCountStaleTime } from "~/src/integrations/github/github.star-query"
 import { refreshStarCount } from "~/src/integrations/github/github.stars"
@@ -15,6 +13,8 @@ import { ENVIRONMENT, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 
 import { STAR_COUNT_REFRESH_AFTER_MS } from "~/src/data/repository-stars"
+
+import { present } from "~/src/lib/testing/lib/present"
 
 const CACHE_KEY = "github:saasyland/saasyland.com:stars"
 

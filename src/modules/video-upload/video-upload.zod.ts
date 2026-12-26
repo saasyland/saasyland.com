@@ -11,7 +11,7 @@ import {
 } from "~/src/modules/video-upload/video-upload.constants"
 import { partEntries } from "~/src/modules/video-upload/video-upload.files"
 
-import { formatOfFile } from "~/src/lib/file-format"
+import { formatOfFile } from "~/src/lib/files/file-format"
 
 const uploadIdInput = zod.object({
   uploadId: idField,

@@ -8,8 +8,6 @@ import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
-
 import { AriaProvider } from "~/src/providers/aria-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -33,6 +31,8 @@ import { Route as SettingsRoute } from "~/src/routes/app.settings"
 import { Route as DeleteAccountRoute } from "~/src/routes/app.settings_.delete-account"
 
 import { SETTINGS_TAB } from "~/src/data/auth"
+
+import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
 
 import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/account-deletion-consequences"
 
@@ -86,12 +86,10 @@ vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (im
 vi.mock(import("~/src/presentation/components/custom/courses/course-progress-badge"), () => ({
   CourseProgressBadge: () => <span>{COURSES_BADGE}</span>,
 }))
-vi.mock(import("~/src/presentation/components/custom/app/license-overview"), () => ({
+vi.mock(import("~/src/presentation/components/custom/app/license/license-overview"), () => ({
   LicenseOverview: () => <section aria-label={SUMMARY_SECTION} />,
 }))
-vi.mock(import("~/src/lib/license-summary"), async (importOriginal) => ({
-  ...(await importOriginal()),
-
+vi.mock(import("~/src/modules/license/use-cases/load-license-summary"), () => ({
   loadLicenseSummary: async ({ queryClient }) => {
     await queryClient.query({ queryFn: summaryRequest, queryKey: SUMMARY_QUERY_KEY, staleTime: "static" })
   },
@@ -99,25 +97,28 @@ vi.mock(import("~/src/lib/license-summary"), async (importOriginal) => ({
 vi.mock(import("~/src/modules/license/use-cases/get-current-license-key"), async (importOriginal) => {
   const actual = await importOriginal()
 
-  return { ...actual, currentLicenseKeyQuery: { ...actual.currentLicenseKeyQuery, queryFn: () => Promise.resolve({ key: LICENSE_KEY }) } }
+  return {
+    ...actual,
+    currentLicenseKeyQuery: { ...actual.currentLicenseKeyQuery, queryFn: () => Promise.resolve({ isPending: false, key: LICENSE_KEY }) },
+  }
 })
-vi.mock(import("~/src/presentation/components/custom/app/license-summary"), () => ({
+vi.mock(import("~/src/presentation/components/custom/app/overview/license-summary"), () => ({
   LicenseSummary: () => <section aria-label={LICENSE_SECTION} />,
 }))
-vi.mock(import("~/src/presentation/components/custom/app/quick-start"), () => ({
+vi.mock(import("~/src/presentation/components/custom/app/overview/quick-start"), () => ({
   QuickStart: () => <section aria-label={QUICK_START_SECTION} />,
 }))
-vi.mock(import("~/src/presentation/components/custom/app/support-perks"), () => ({
+vi.mock(import("~/src/presentation/components/custom/app/overview/support-perks"), () => ({
   SupportPerks: () => <section aria-label={SUPPORT_SECTION} />,
 }))
 vi.mock(import("~/src/presentation/components/custom/courses/continue-learning"), () => ({
   ContinueLearning: () => <section aria-label={COURSES_SECTION} />,
 }))
-vi.mock(import("~/src/lib/continue-learning"), () => ({ loadContinueLearning: loadSectionMock }))
+vi.mock(import("~/src/modules/course/course.continue-learning"), () => ({ loadContinueLearning: loadSectionMock }))
 vi.mock(import("~/src/presentation/components/custom/billing/recent-orders"), () => ({
   RecentOrders: () => <section aria-label={ORDERS_SECTION} />,
 }))
-vi.mock(import("~/src/lib/recent-orders"), () => ({ loadRecentOrders: loadSectionMock }))
+vi.mock(import("~/src/modules/order/order.recent"), () => ({ loadRecentOrders: loadSectionMock }))
 vi.mock(import("~/src/modules/user/use-cases/confirm-account-deletion"), () => ({
   confirmAccountDeletionMutation: { mutationFn: confirmDeletionMock, mutationKey: USER_MUTATION_KEYS.CONFIRM_ACCOUNT_DELETION },
 }))

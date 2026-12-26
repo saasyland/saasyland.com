@@ -112,7 +112,7 @@ CI записує preview між двома прихованими маркер�
 
 ## Перевірки [#checks]
 
-- **Pull request** має пройти перевірку `Pull request template` з `.github/workflows/pull-request-template.yml`. Вона не проходить і називає кожен відсутній чи порожній розділ в описі або в issue, який pull request закриває. Вона запускається знову, коли опис зберігають, тож виправлення не потребує нового коміту. Після виправлення issue запустіть невдалу перевірку вручну ще раз. GitHub бере workflow і `src/platform/ci/verify-pull-request-template.ts` з `main`, тож pull request не може змінити власного суддю.
+- **Pull request** має пройти перевірку `Pull request template` з `.github/workflows/pull-request-template.yml`. Вона не проходить і називає кожен відсутній чи порожній розділ в описі або в issue, який pull request закриває. Вона запускається знову, коли опис зберігають, тож виправлення не потребує нового коміту. Після виправлення issue запустіть невдалу перевірку вручну ще раз. GitHub бере workflow і `src/lib/ci/verify-pull-request-template.ts` з `main`, тож pull request не може змінити власного суддю.
 - **Issue** GitHub відхилити не може, тому `.github/workflows/issue-template.yml` читає кожен новий чи відредагований. Він додає мітку `incomplete` і коментар, який називає, чого бракує, зокрема відсутній батьківський issue, а коли issue заповнено повністю, прибирає обидва. Він пропускає issue з міткою `needs-triage` і [звіт про оновлення](/docs/testing/ci), який CI пише сам.
 
 GitHub не запускає жодного workflow, коли змінюється лише батьківський issue. Тоді запустіть перевірку вручну або збережіть опис:

@@ -15,7 +15,7 @@ const DOCS_PAGE = `${ROUTES.DOCS.INDEX}/getting-started/installation`
 for (const target of BLOG_CARD_MATRIX) {
   const { locale, viewport } = target
 
-  test(`a blog post's author card and call to action in ${locale} at ${String(viewport.width)}px match their approved screenshots`, async ({
+  test(`a blog post's author card and call to action in ${locale} at ${viewport.width}px match their approved screenshots`, async ({
     page,
   }) => {
     await openForScreenshots({ page, visit: { locale, path: POST, viewport } })
@@ -37,7 +37,7 @@ for (const target of BLOG_CARD_MATRIX) {
 for (const target of APP_MATRIX) {
   const { locale, viewport } = target
 
-  test(`a docs page in ${locale} at ${String(viewport.width)}px matches its approved screenshot`, async ({ page }) => {
+  test(`a docs page in ${locale} at ${viewport.width}px matches its approved screenshot`, async ({ page }) => {
     await openForScreenshots({ page, visit: { locale, path: DOCS_PAGE, viewport } })
 
     await expectScreen({ name: visualName({ locale, target: "docs", viewport }), page })

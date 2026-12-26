@@ -1,9 +1,9 @@
 import { API_ERROR } from "@saasyland/stack/api"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { FAILURE_EXIT_CODE, SUCCESS_EXIT_CODE } from "~/src/platform/executables"
-
 import { CLI_COMMAND, CLI_PACKAGE_SPEC } from "~/src/data/cli"
+
+import { FAILURE_EXIT_CODE, SUCCESS_EXIT_CODE } from "~/src/lib/programs/executables"
 
 import { CLI_JOURNEY_COMMANDS, CLI_JOURNEY_RESULT, type CliRun, type CliRunner, verifyCliJourney } from "~/e2e/deployed/cli-journey"
 
@@ -56,7 +56,7 @@ describe("verifyCliJourney", () => {
     const run = runnerOf({ init })
 
     expect(() => verifyCliJourney(run)).toThrow(
-      `\`${CLI_JOURNEY_COMMANDS.INIT.join(" ")}\` exited with ${String(init.status)} and printed:\n${init.stdout}`,
+      `\`${CLI_JOURNEY_COMMANDS.INIT.join(" ")}\` exited with ${init.status} and printed:\n${init.stdout}`,
     )
     expect(run).toHaveBeenLastCalledWith(CLI_JOURNEY_COMMANDS.DEACTIVATE)
   })
@@ -65,7 +65,7 @@ describe("verifyCliJourney", () => {
     const refused = { status: FAILURE_EXIT_CODE, stdout: JSON.stringify({ reason: API_ERROR.ACTIVATION_NOT_FOUND }) }
 
     expect(() => verifyCliJourney(runnerOf({ deactivate: refused, init: PLANNED }))).toThrow(
-      `\`${CLI_JOURNEY_COMMANDS.DEACTIVATE.join(" ")}\` exited with ${String(FAILURE_EXIT_CODE)} and printed:\n${refused.stdout}`,
+      `\`${CLI_JOURNEY_COMMANDS.DEACTIVATE.join(" ")}\` exited with ${FAILURE_EXIT_CODE} and printed:\n${refused.stdout}`,
     )
   })
 })

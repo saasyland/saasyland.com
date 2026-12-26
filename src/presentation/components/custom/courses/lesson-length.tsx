@@ -6,7 +6,7 @@ import { useTranslations } from "use-intl/react"
 import type { Course } from "~/src/modules/course/course.types"
 import { LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
 
-import { formatClock } from "~/src/lib/duration"
+import { formatClock } from "~/src/lib/time/duration"
 
 interface LessonLengthProps {
   readonly lesson: Pick<Course["pageLesson"], "durationMs" | "format">
@@ -24,16 +24,16 @@ export const LessonLength = ({ lesson: { durationMs, format } }: LessonLengthPro
     )
   }
 
-  if (durationMs === null) {
-    return (
-      <span className="inline-flex min-w-0 items-center gap-1.5">
-        <Hourglass aria-hidden className="size-3 shrink-0" />
-        <span className="truncate" data-slot="lesson-coming">
-          {t("coming")}
-        </span>
-      </span>
-    )
+  if (typeof durationMs === "number") {
+    return <span className="tabular-nums">{formatClock(durationMs)}</span>
   }
 
-  return <span className="tabular-nums">{formatClock(durationMs)}</span>
+  return (
+    <span className="inline-flex min-w-0 items-center gap-1.5">
+      <Hourglass aria-hidden className="size-3 shrink-0" />
+      <span className="truncate" data-slot="lesson-coming">
+        {t("coming")}
+      </span>
+    </span>
+  )
 }

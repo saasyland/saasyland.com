@@ -1,13 +1,8 @@
 import { globSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
-import {
-  type ClassToken,
-  TAILWIND_STYLESHEET,
-  type TailwindDesign,
-  classTokensIn,
-  loadTailwindDesign,
-} from "~/src/platform/lint/tailwind-design"
+import { TAILWIND_STYLESHEET } from "~/src/integrations/tailwindcss/tailwindcss.constants"
+import { type ClassToken, type TailwindDesign, classTokensIn, loadTailwindDesign } from "~/src/integrations/tailwindcss/tailwindcss.design"
 
 const siteDesign = await loadTailwindDesign(TAILWIND_STYLESHEET)
 const videoDesign = await loadTailwindDesign("./remotion/src/styles.css")

@@ -18,7 +18,7 @@ const LANDING = { "de-DE": germanLanding, "en-US": englishLanding, "pl-PL": poli
 for (const target of COPY_MATRIX) {
   const { locale, viewport } = target
 
-  test(`the landing page, its header and its footer in ${locale} at ${String(viewport.width)}px match their approved screenshots`, async ({
+  test(`the landing page, its header and its footer in ${locale} at ${viewport.width}px match their approved screenshots`, async ({
     page,
   }) => {
     await openForScreenshots({ page, visit: { locale, path: ROUTES.HOME, viewport } })

@@ -715,11 +715,7 @@ Izolat ma 128 MB pamięci, a Worker musi wystartować w ciągu jednej sekundy. O
 
 ### Debugowanie produkcji
 
-Stack trace z kodu w bundlu trudno czytać bez map źródeł, a mapy źródeł powiększają przesyłany pakiet. saasyland.com je wyłączył, gdy wtyczka Vite od Cloudflare zaczęła domyślnie je przesyłać: przy około 3300 modułach mapy podwoiły przesyłany pakiet, a API Cloudflare odrzuciło go z komunikatem „multipart: message too large”, co odnotowuje [commit 704bbef](https://github.com/saasyland/saasyland.com/commit/704bbef94). Build nie tworzy dla Workera żadnych map źródeł:
-
-```ts title="vite.config.ts"
-  environments: { ssr: { build: { sourcemap: false } } },
-```
+Stack trace z kodu w bundlu trudno czytać bez map źródeł, a mapy źródeł powiększają przesyłany pakiet. saasyland.com je wyłączył, gdy wtyczka Vite od Cloudflare zaczęła domyślnie je przesyłać: przy około 3300 modułach mapy podwoiły przesyłany pakiet, a API Cloudflare odrzuciło go z komunikatem „multipart: message too large”, co odnotowuje [commit 704bbef](https://github.com/saasyland/saasyland.com/commit/704bbef94). Build nie tworzy dla Workera żadnych map źródeł: jego środowisko w `vite.config.ts` ma ustawione `sourcemap: false`.
 
 Logi są przechowywane przez 7 dni w Paid, logów z Version URLs nie da się śledzić na żywo, a lokalne uruchomienie w `workerd` nie odtwarza tego, jak izolaty są tworzone, współdzielone i usuwane na brzegu sieci.
 

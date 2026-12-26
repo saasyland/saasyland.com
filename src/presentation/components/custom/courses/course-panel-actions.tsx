@@ -8,7 +8,7 @@ import { courseLessons, nextLessonToWatch } from "~/src/modules/course/course.ut
 import { useCoursePage } from "~/src/hooks/use-course-page"
 
 import { CoursePanelUnlock } from "~/src/presentation/components/custom/courses/course-panel-unlock"
-import { CtaLink } from "~/src/presentation/components/custom/cta-link"
+import { CtaLink } from "~/src/presentation/components/custom/navigation/cta-link"
 
 export const CoursePanelActions = (): JSX.Element | undefined => {
   const t = useTranslations("pages.courses.course")

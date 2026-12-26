@@ -7,9 +7,8 @@ import { useTranslations } from "use-intl/react"
 
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { lastOpenedCourse } from "~/src/modules/course/course.continue-learning"
 import { currentCoursesQuery } from "~/src/modules/course/use-cases/get-current-courses"
-
-import { lastOpenedCourse } from "~/src/lib/continue-learning"
 
 import { PaletteGroup } from "~/src/presentation/components/custom/command-palette/palette-group"
 import { PaletteLink } from "~/src/presentation/components/custom/command-palette/palette-link"

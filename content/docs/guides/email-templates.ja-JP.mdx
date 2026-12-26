@@ -113,6 +113,6 @@ export const sendVerifyEmail = async ({
 2. すべてのロケールに `messages/<locale>/emails.<name>.json` を追加します。
 3. 送信するモジュールの `<module>.constants.ts` にある `<MODULE>_EMAIL_PURPOSE` オブジェクトに目的の名前を追加し（`email-purposes.test.ts` がほかのすべてのモジュールの目的と照合します）、そのアクションを担うユースケースから、きっかけとなったトークンまたはレコード ID を `idempotency: { purpose, token }` に渡して送信します。
 4. 訪問者がアカウントなしでメールを送らせることができる場合は、上の `sendVerifyEmail` と同じく、送信前に `withinRecipientRateLimit`（`src/modules/rate-limit/rate-limit.limiter.ts`）を呼び出し、上限を超えたら何も送信しません。
-5. テンプレートは `src/presentation/emails/__test__/` でテストし、ユースケースは Resend のテストダブルに対してテストします。送信された内容は `~/src/platform/testing/mocks/resend` の `getSentEmails(address)` で読み取ります。
+5. テンプレートは `src/presentation/emails/__test__/` でテストし、ユースケースは Resend のテストダブルに対してテストします。送信された内容は `~/src/lib/testing/mocks/resend` の `getSentEmails(address)` で読み取ります。
 
 Resend の認証情報は `RESEND_API_KEY` と `RESEND_EMAIL_FROM` です。テストが Resend に接続することはありません。

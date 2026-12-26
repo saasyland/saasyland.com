@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { executeMutation } from "~/src/platform/testing/lib/query"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { verifyTotpMutation } from "~/src/modules/two-factor/use-cases/verify-totp"
+
+import { executeMutation } from "~/src/lib/testing/lib/query"
 
 const HEADERS = new Headers()
 const USER_ID = "01900000-0000-7000-8000-000000000001"

@@ -10,15 +10,16 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sales"
 
-import { attemptAsync } from "~/src/lib/result"
-import { pageHead } from "~/src/lib/seo"
+import { attemptAsync } from "~/src/lib/errors/result"
+import { pageHead } from "~/src/lib/seo/seo"
 
 import { AdminProductsPending } from "~/src/presentation/components/custom/admin/products/admin-products-pending"
 import { NewPolarProductButton } from "~/src/presentation/components/custom/admin/products/new-polar-product-button"
 import { PolarProductGrid } from "~/src/presentation/components/custom/admin/products/polar-product-grid"
 import { PolarProductGridPending } from "~/src/presentation/components/custom/admin/products/polar-product-grid-pending"
-import { PageHeader } from "~/src/presentation/components/custom/page-header"
-import { ADMIN_PAGE_CLASS } from "~/src/presentation/components/custom/workspace-styles"
+import { PageHeader } from "~/src/presentation/components/custom/page/page-header"
+
+import { ADMIN_PAGE_CLASS } from "~/src/presentation/styles/classes/page"
 
 import { ROUTES } from "~/src/routes"
 

@@ -1,5 +1,10 @@
+export type LogEvent = { [Area in keyof LogEvents]: LogEvents[Area][keyof LogEvents[Area]] }[keyof LogEvents]
+
 export const LOG_EVENT = {
-  ANALYTICS: { QUERY: "analytics.query.failed" },
+  ANALYTICS: {
+    QUERY: "analytics.query.failed",
+    WRITE: "analytics.write.failed",
+  },
   AUTH: {
     EMAIL: "auth.email.failed",
     LIBRARY: "auth.library.logged",
@@ -54,5 +59,3 @@ export const LOG_EVENT = {
 } as const
 
 type LogEvents = typeof LOG_EVENT
-
-export type LogEvent = { [Area in keyof LogEvents]: LogEvents[Area][keyof LogEvents[Area]] }[keyof LogEvents]

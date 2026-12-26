@@ -27,13 +27,22 @@ import { POLAR_LICENSE_KEY_STATUS } from "~/src/integrations/polar/polar.constan
 
 import { CONTENT_LENGTH_HEADER } from "~/src/modules/_core/constants/api"
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import {
+  ADDRESS_RATE_LIMIT_PREFIX,
+  BODY_TOO_LARGE,
+  LICENSE_KEY_RATE_LIMIT_PREFIX,
+  NO_ENDPOINT,
+  REDACTED_LICENSE_KEY,
+  REFUSED_STATUSES,
+  SERVICE_UNAVAILABLE,
+  UNKNOWN_ENDPOINT,
+} from "~/src/modules/license/license.api.constants"
 import { bundleObjectKey, signBundle } from "~/src/modules/license/license.bundles"
 import {
   BUNDLE_METADATA,
   LICENSE_ACTIVATION_LIMITS,
   LICENSE_ACTIVATION_LOCK,
   LICENSE_API_BODY_MAX_BYTES,
-  LICENSE_API_RETRY_AFTER_SECONDS,
   LICENSE_STATUS,
   type LicenseTier,
 } from "~/src/modules/license/license.constants"
@@ -42,35 +51,11 @@ import type { License } from "~/src/modules/license/license.types"
 import { type RateLimitDecision, type RateLimitInput, countRequest, rateLimitBatch } from "~/src/modules/rate-limit/rate-limit.limiter"
 import { holdLock } from "~/src/modules/rate-limit/rate-limit.lock"
 
-import { sha256Hex } from "~/src/lib/hex"
-import { loggableError, logger } from "~/src/lib/logger"
-import { attemptAsync, attemptExpected } from "~/src/lib/result"
-
-const ONE_SLOT = 1
-const ADDRESS_RATE_LIMIT_PREFIX = "cli:address:"
-const LICENSE_KEY_RATE_LIMIT_PREFIX = "cli:key:"
-const REDACTED_LICENSE_KEY = "[licence key]"
-
-const SERVICE_UNAVAILABLE = { code: API_ERROR.SERVICE_UNAVAILABLE, retryAfterSeconds: LICENSE_API_RETRY_AFTER_SECONDS } as const
-
-const BODY_TOO_LARGE = {
-  code: API_ERROR.INVALID_REQUEST,
-  issues: [{ message: `Larger than ${String(LICENSE_API_BODY_MAX_BYTES)} bytes`, path: "body" }],
-} as const satisfies Api["error"]
-
-const NO_ENDPOINT = {
-  code: API_ERROR.INVALID_REQUEST,
-  issues: [{ message: "No endpoint of this API answers this method and path", path: "url" }],
-} as const satisfies Api["error"]
-
-const UNKNOWN_ENDPOINT = { errors: [API_ERROR.INVALID_REQUEST], route: "/$" } as const
+import { sha256Hex } from "~/src/lib/crypto/hex"
+import { loggableError, logger } from "~/src/lib/errors/logger"
+import { attemptAsync, attemptExpected } from "~/src/lib/errors/result"
 
 const declaredLengthSchema = zod.coerce.number().max(LICENSE_API_BODY_MAX_BYTES)
-
-const REFUSED_STATUSES = {
-  [LICENSE_STATUS.REFUNDED]: API_ERROR.LICENSE_REFUNDED,
-  [LICENSE_STATUS.REVOKED]: API_ERROR.LICENSE_REVOKED,
-} as const
 
 const activationMetaSchema = API_ENDPOINT.ACTIVATE.request.shape.body
   .omit({ label: true })
@@ -123,15 +108,15 @@ const summary = ({ machinesUsed, tier }: { readonly machinesUsed: number; readon
 
 const machinesOf = ({
   licenseKeyWithActivations: { activations },
-  machine,
+  machineId,
 }: {
   readonly licenseKeyWithActivations: models.LicenseKeyWithActivations
-  readonly machine: Api["machineId"]
+  readonly machineId: Api["machineId"]
 }): Api["machine"][] =>
   activations.map(({ created_at: createdAt, id, label, meta }) => {
-    const { machine: activationMachine, ...details } = activationMetaSchema.safeParse(meta).data ?? {}
+    const { machine, ...details } = activationMetaSchema.safeParse(meta).data ?? {}
 
-    return { ...details, createdAt: new Date(createdAt).toISOString(), current: activationMachine === machine, id, label }
+    return { ...details, createdAt: new Date(createdAt).toISOString(), current: machine === machineId, id, label }
   })
 
 const holdsActivation = ({
@@ -276,9 +261,9 @@ const admitLicence = async <Input>({
   readonly read: { readonly credentials: Api["credentials"]; readonly request: Input }
   readonly rows: readonly LicenceRow[]
 }): Promise<Licence<Input>> => {
-  const [row] = rows.length > 0 ? rows : await licencesOfRotatedKey(key)
+  const [row] = rows.length === 0 ? await licencesOfRotatedKey(key) : rows
 
-  if (typeof row?.polarLicenseKeyId !== "string") {
+  if (!row?.polarLicenseKeyId) {
     throw new LicenceRefusalError({ code: API_ERROR.INVALID_LICENSE_KEY })
   }
 
@@ -377,7 +362,7 @@ const activateMachine = async ({
   records,
   tier,
 }: Licence<zod.output<typeof API_ENDPOINT.ACTIVATE.request>>): Promise<Response> => {
-  const machines = machinesOf({ licenseKeyWithActivations: licenseKey, machine: credentials.machine })
+  const machines = machinesOf({ licenseKeyWithActivations: licenseKey, machineId: credentials.machine })
   const current = machines.find((machine) => machine.current)
 
   if (current) {
@@ -409,7 +394,7 @@ const activateMachine = async ({
 
     return apiResponse(API_ENDPOINT.ACTIVATE, HTTP_STATUS.CREATED, {
       activationId: activated.value.id,
-      license: summary({ machinesUsed: machines.length + ONE_SLOT, tier }),
+      license: summary({ machinesUsed: machines.length + 1, tier }),
     })
   }
 
@@ -446,7 +431,7 @@ export const licenseApiHandlers = {
         if (
           !holdsActivation({
             activationId: params.activationId,
-            machines: machinesOf({ licenseKeyWithActivations: licenseKey, machine: credentials.machine }),
+            machines: machinesOf({ licenseKeyWithActivations: licenseKey, machineId: credentials.machine }),
           })
         ) {
           return apiErrorResponse(API_ENDPOINT.BUNDLE, { code: API_ERROR.ACTIVATION_NOT_FOUND })
@@ -491,7 +476,7 @@ export const licenseApiHandlers = {
 
         if (deactivated.ok) {
           return apiResponse(API_ENDPOINT.DEACTIVATE, HTTP_STATUS.OK, {
-            license: summary({ machinesUsed: licenseKey.activations.length - ONE_SLOT, tier }),
+            license: summary({ machinesUsed: licenseKey.activations.length - 1, tier }),
           })
         }
 
@@ -508,7 +493,7 @@ export const licenseApiHandlers = {
         Promise.resolve(
           apiResponse(API_ENDPOINT.LICENSE, HTTP_STATUS.OK, {
             license: summary({ machinesUsed: licenseKey.activations.length, tier }),
-            machines: machinesOf({ licenseKeyWithActivations: licenseKey, machine: credentials.machine }),
+            machines: machinesOf({ licenseKeyWithActivations: licenseKey, machineId: credentials.machine }),
           }),
         ),
     }),
@@ -521,7 +506,7 @@ export const licenseApiHandlers = {
       endpoint: API_ENDPOINT.VALIDATE,
 
       operation: ({ credentials, input: { params }, licenseKey, tier }) => {
-        const machines = machinesOf({ licenseKeyWithActivations: licenseKey, machine: credentials.machine })
+        const machines = machinesOf({ licenseKeyWithActivations: licenseKey, machineId: credentials.machine })
 
         if (holdsActivation({ activationId: params.activationId, machines })) {
           return Promise.resolve(

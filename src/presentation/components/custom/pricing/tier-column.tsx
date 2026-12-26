@@ -2,12 +2,12 @@ import type { JSX, PropsWithChildren } from "react"
 
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import type { LicenseTier } from "~/src/modules/license/license.constants"
 
 import { CLI_GENERATION_VALUES } from "~/src/data/cli"
 import { FEATURED_TIER } from "~/src/data/license"
-
-import { cn } from "~/src/lib/cn"
 
 import { HighlightContent } from "~/src/presentation/components/custom/highlight/highlight-content"
 import { HighlightItem } from "~/src/presentation/components/custom/highlight/highlight-item"

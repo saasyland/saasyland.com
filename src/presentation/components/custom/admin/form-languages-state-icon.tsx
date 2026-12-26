@@ -3,10 +3,11 @@ import type { JSX } from "react"
 import { CircleAlert, CircleCheck, CircleDashed, CircleDot } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import { LOCALE_STATE } from "~/src/modules/_core/constants/locale"
 
-import { cn } from "~/src/lib/cn"
-import type { LocaleState } from "~/src/lib/localized-form"
+import type { LocaleState } from "~/src/lib/forms/localized-form"
 
 const STATE_ICONS = {
   [LOCALE_STATE.COMPLETE]: CircleCheck,

@@ -67,7 +67,6 @@
         "title": "Cette leçon est incluse avec {offer}",
         "body": "{offer} débloque toutes les leçons de tous les cours proposés ici, et votre progression est enregistrée pendant que vous regardez.",
         "cta": "Acheter {offer}",
-        "price": "{offer} · {price} en une fois",
         "signIn": "Vous avez déjà {offer} ? <link>Connectez-vous</link>"
       },
       "confirm": {

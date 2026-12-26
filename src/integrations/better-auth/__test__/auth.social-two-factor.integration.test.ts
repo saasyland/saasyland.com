@@ -3,8 +3,6 @@ import { env } from "cloudflare:workers"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
-
 import {
   browserHeaders,
   browserRequest,
@@ -13,13 +11,14 @@ import {
   signUpAndVerify,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { AUTH_PROVIDER, TWO_FACTOR_CHALLENGE } from "~/src/integrations/better-auth/auth.constants"
+import { oauthCallbackPath } from "~/src/integrations/better-auth/auth.oauth"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { twoFactor } from "~/src/modules/two-factor/two-factor.schema"
 
-import { oauthCallbackPath } from "~/src/lib/auth"
+import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
 
 import { TEST_TWO_FACTOR_SECRET } from "~/e2e/data/accounts"
 import { githubTestCode } from "~/e2e/data/github"

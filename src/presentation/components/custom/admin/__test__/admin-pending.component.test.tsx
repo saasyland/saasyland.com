@@ -1,13 +1,13 @@
 import { cleanup } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-import { busyMarkup } from "~/src/platform/testing/lib/skeleton"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { busyMarkup } from "~/src/lib/testing/lib/skeleton"
 
 import { adminQueryClient, breadcrumbDividers } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
-import { AdminSettingsPending } from "~/src/presentation/components/custom/admin/admin-settings-pending"
 import { AdminDashboardPending } from "~/src/presentation/components/custom/admin/dashboard/admin-dashboard-pending"
+import { AdminSettingsPending } from "~/src/presentation/components/custom/admin/settings/admin-settings-pending"
 
 import { routeTree } from "~/src/routeTree.gen"
 

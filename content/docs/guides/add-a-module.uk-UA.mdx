@@ -26,29 +26,20 @@ metaTitle: "Додавання модуля: таблиця, схема й ти�
 Назвіть значення таблиці один раз у `category.constants.ts` разом із кортежем, який отримує колонка-перелічення. Схема, схеми Zod, сценарії використання, компоненти, тести й дані e2e імпортують їх звідти, а не повторюють рядок на кшталт `"collection"`:
 
 ```ts title="src/modules/category/category.constants.ts"
-export const CATEGORY_NAME_MAX_LENGTH = 255
-
 export const CATEGORY_ICON = {
   ARCHIVE: "Archive",
   FOLDER_OPEN: "FolderOpen",
   PUZZLE: "Puzzle",
 } as const
 
+export const CATEGORY_ICONS = [CATEGORY_ICON.ARCHIVE, CATEGORY_ICON.FOLDER_OPEN, CATEGORY_ICON.PUZZLE] as const
+
 export const CATEGORY_KIND = {
   CATEGORY: "category",
   COLLECTION: "collection",
 } as const
 
-export const CATEGORY_VISIBILITY = {
-  HIDDEN: "hidden",
-  PUBLIC: "public",
-} as const
-
-export const CATEGORY_ICONS = [CATEGORY_ICON.ARCHIVE, CATEGORY_ICON.FOLDER_OPEN, CATEGORY_ICON.PUZZLE] as const
-
 export const CATEGORY_KINDS = [CATEGORY_KIND.CATEGORY, CATEGORY_KIND.COLLECTION] as const
-
-export const CATEGORY_VISIBILITIES = [CATEGORY_VISIBILITY.PUBLIC, CATEGORY_VISIBILITY.HIDDEN] as const
 ```
 
 Побудуйте таблицю з цих назв:
@@ -150,15 +141,17 @@ export const categoryZodSchemas = {
 ## 5. Додайте константи й типи
 
 ```ts title="src/modules/category/category.constants.ts"
-export const CATEGORY_QUERY_KEYS = {
-  ALL: ["category"],
-  LIST: ["category", "getCategories"],
-} as const
-
 export const CATEGORY_MUTATION_KEYS = {
   CREATE: ["category", "createCategory"],
   DELETE: ["category", "deleteCategory"],
   UPDATE: ["category", "updateCategory"],
+} as const
+
+export const CATEGORY_NAME_MAX_LENGTH = 255
+
+export const CATEGORY_QUERY_KEYS = {
+  ALL: ["category"],
+  LIST: ["category", "getCategories"],
 } as const
 ```
 
@@ -188,7 +181,7 @@ export interface Category {
 
 - Додайте дії таблиці до `APP_STATEMENTS` у `src/integrations/better-auth/auth.access.ts`, якщо операціям потрібні дозволи, і надайте їх ролям у `ROLES`. Див. [Ролі та дозволи](/docs/guides/roles-and-permissions).
 - Додайте по одному файлу на операцію в `use-cases/`. Див. [Додавання сценарію використання](/docs/guides/add-a-use-case).
-- Якщо таблиця належить до можливості, яку проєкт може пропустити, додайте `src/modules/<table>/**` і її повідомлення до `files` цієї можливості в `src/platform/features/features.ts`, як це робить можливість продуктів із `src/modules/{category,product}/**`.
+- Якщо таблиця належить до можливості, яку проєкт може пропустити, додайте `src/modules/<table>/**` і її повідомлення до `files` цієї можливості в `src/lib/features/features.ts`, як це робить можливість продуктів із `src/modules/{category,product}/**`.
 
 ## 7. Протестуйте
 

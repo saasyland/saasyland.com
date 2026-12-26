@@ -4,7 +4,7 @@ import { useTranslations } from "use-intl/react"
 
 import type { INVITATION_STATUS, InvitationStatus } from "~/src/modules/invitation/invitation.constants"
 
-import { LinkButton } from "~/src/presentation/components/shadcn/button"
+import { LinkButton } from "~/src/presentation/components/shadcn/button/link-button"
 
 import { AcceptInvitationHeading } from "~/src/presentation/components/custom/auth/accept-invitation-heading"
 

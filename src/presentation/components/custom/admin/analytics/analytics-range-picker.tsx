@@ -4,7 +4,7 @@ import { getRouteApi, useNavigate } from "@tanstack/react-router"
 
 import { ANALYTICS_RANGES } from "~/src/data/admin-analytics"
 
-import { RangePicker } from "~/src/presentation/components/custom/admin/dashboard/range-picker"
+import { RangePicker } from "~/src/presentation/components/custom/admin/range-picker"
 
 import { ROUTES } from "~/src/routes"
 

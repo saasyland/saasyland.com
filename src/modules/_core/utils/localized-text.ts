@@ -16,7 +16,7 @@ export type LocalizedList = Partial<Record<SupportedLocale, string[]>>
 
 export const localizedTextSchema = zod
   .partialRecord(localeField, zod.string().trim().max(LOCALIZED_TEXT_MAX_LENGTH, { error: "textTooLong" }))
-  .refine((text) => (text[I18N.DEFAULT_LOCALE] ?? "").length > 0, { error: "defaultLocaleRequired", path: [I18N.DEFAULT_LOCALE] })
+  .refine((text) => (text[I18N.DEFAULT_LOCALE] ?? "") !== "", { error: "defaultLocaleRequired", path: [I18N.DEFAULT_LOCALE] })
 
 export const optionalLocalizedTextSchema = zod.partialRecord(
   localeField,
@@ -56,11 +56,11 @@ export const editableList = (list: LocalizedList): EditableLocalizedList =>
 export const localize = ({ locale, text }: { readonly locale: SupportedLocale; readonly text: LocalizedText }): string => {
   const { [I18N.DEFAULT_LOCALE]: original = "", [locale]: translation = original } = text
 
-  return translation.length > 0 ? translation : original
+  return translation === "" ? original : translation
 }
 
 export const localizeList = ({ list, locale }: { readonly list: LocalizedList; readonly locale: SupportedLocale }): string[] => {
   const { [I18N.DEFAULT_LOCALE]: original = [], [locale]: translation = original } = list
 
-  return translation.length > 0 ? translation : original
+  return translation.length === 0 ? original : translation
 }

@@ -2,33 +2,29 @@ import "@tanstack/react-start/server-only"
 
 import * as zod from "zod"
 
-import type { RenderedPage } from "~/src/platform/worker/document-rewrites"
-
+import type { RenderedPage } from "~/src/integrations/cloudflare-workers/workers.document-rewrites"
 import { type PriceSnapshot, readPriceSnapshot } from "~/src/integrations/polar/polar.price-snapshot"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { requestCountry } from "~/src/modules/_core/utils/country"
-import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
-import { tierPricesFor } from "~/src/modules/license/license.ppp"
 import {
+  LICENSE_TIERS,
   PPP_ATTRIBUTE,
   PPP_COOKIE,
   PPP_DECLINED,
   REGIONAL_DISCOUNT_FORMAT,
   TIER_HOURS_FORMAT,
   TIER_PRICE_SLOT,
-  type TierPrices,
-  priceInHours,
-  regionName,
-  tierPriceFormat,
-} from "~/src/modules/license/license.pricing"
+} from "~/src/modules/license/license.constants"
+import { tierPricesFor } from "~/src/modules/license/license.ppp"
+import { type TierPrices, priceInHours, regionName, tierPriceFormat } from "~/src/modules/license/license.pricing"
 
-import { readCookie } from "~/src/lib/cookie"
-import { decodeJson } from "~/src/lib/decode-json"
-import { logger } from "~/src/lib/logger"
-import { attemptAsync } from "~/src/lib/result"
-import { toScriptJson } from "~/src/lib/script-json"
+import { decodeJson } from "~/src/lib/encoding/decode-json"
+import { toScriptJson } from "~/src/lib/encoding/script-json"
+import { logger } from "~/src/lib/errors/logger"
+import { attemptAsync } from "~/src/lib/errors/result"
+import { readCookie } from "~/src/lib/http/cookie"
 
 interface Slot {
   readonly element: Pick<Element, "getAttribute">

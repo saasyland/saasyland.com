@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { BookOpen } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { AnchorButton } from "~/src/presentation/components/shadcn/button"
+import { AnchorButton } from "~/src/presentation/components/shadcn/button/anchor-button"
 
 import { ROUTES } from "~/src/routes"
 

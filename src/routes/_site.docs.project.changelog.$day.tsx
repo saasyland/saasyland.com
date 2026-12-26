@@ -1,12 +1,12 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router"
 
+import { changelogPageOf, changelogPagePath } from "~/src/integrations/fumadocs/fumadocs.changelog-page"
 import { docsHead } from "~/src/integrations/fumadocs/fumadocs.docs"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
-import { changelogPageOf, changelogPagePath } from "~/src/lib/changelog-page"
-import { docsPageLink } from "~/src/lib/docs-link"
+import { docsPageLink } from "~/src/lib/docs/docs-link"
 
 import { DocsNotFound } from "~/src/presentation/components/custom/docs/docs-not-found"
 

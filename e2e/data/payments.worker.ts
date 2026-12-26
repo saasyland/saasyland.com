@@ -3,11 +3,11 @@ import { env } from "cloudflare:workers"
 import { eq } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/d1"
 
-import { polarOrderDiscount } from "~/src/platform/testing/lib/polar"
-import { createPolarDispute, createPolarOrder, seedPolarCatalogue } from "~/src/platform/testing/mocks/polar"
-
 import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import { order } from "~/src/modules/order/order.schema"
+
+import { polarOrderDiscount } from "~/src/lib/testing/lib/polar"
+import { createPolarDispute, createPolarOrder, seedPolarCatalogue } from "~/src/lib/testing/mocks/polar"
 
 import {
   TEST_BUYER_ORDERS,

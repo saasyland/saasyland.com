@@ -2,7 +2,8 @@ import type { JSX } from "react"
 
 import { useLocale } from "use-intl/react"
 
-import { TIER_PRICE_SLOT, regionName } from "~/src/modules/license/license.pricing"
+import { TIER_PRICE_SLOT } from "~/src/modules/license/license.constants"
+import { regionName } from "~/src/modules/license/license.pricing"
 
 import { useTierPrices } from "~/src/hooks/use-tier-prices"
 

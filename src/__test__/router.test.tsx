@@ -108,12 +108,23 @@ it("leaves the nonce out where no request is rendered, as in the browser and in 
   expect(getRouter().options.ssr).toStrictEqual({})
 })
 
-it("adds no listener on the server, which creates a router for every request", () => {
+it("adds no global listener on the server, which creates a router for every request", () => {
   const addEventListener = vi.fn<typeof globalThis.addEventListener>()
   vi.stubGlobal("addEventListener", addEventListener)
+  getRouter()
 
-  expect(getRouter().subscribers.size).toBe(0)
   expect(addEventListener).not.toHaveBeenCalled()
+})
+
+it("never reports a rendered page on the server, where there is no page to move the focus in", async () => {
+  const router = getRouter()
+  const onRendered = vi.fn<() => void>()
+  router.subscribe("onRendered", onRendered)
+  router.update({ context: router.options.context, history: createMemoryHistory({ initialEntries: ["/"] }) })
+  await router.load()
+
+  expect(router.isServer).toBe(true)
+  expect(onRendered).not.toHaveBeenCalled()
 })
 
 it("creates isolated query caches for separate requests", () => {
@@ -166,14 +177,10 @@ it("hands every failed query and mutation to the session recheck with the router
   const router = getRouter()
   const { queryClient } = router.options.context
   const refused = new Error(ERROR_CODES.UNAUTHORIZED)
+  const refuse = () => Promise.reject(refused)
 
-  await expect(queryClient.query({ queryFn: () => Promise.reject(refused), queryKey: ["refused"] })).rejects.toBe(refused)
-  await expect(
-    queryClient
-      .getMutationCache()
-      .build(queryClient, { mutationFn: () => Promise.reject(refused) })
-      .execute(undefined),
-  ).rejects.toBe(refused)
+  await expect(queryClient.query({ queryFn: refuse, queryKey: ["refused"] })).rejects.toBe(refused)
+  await expect(queryClient.getMutationCache().build(queryClient, { mutationFn: refuse }).execute(undefined)).rejects.toBe(refused)
 
   expect(vi.mocked(recheckRefusedSession).mock.calls).toStrictEqual([
     [{ error: refused, queryClient, router }],

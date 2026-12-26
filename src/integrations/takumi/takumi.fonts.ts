@@ -2,31 +2,22 @@ import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 import * as zod from "zod"
 
+import {
+  CODE_POINTS,
+  CODE_POINT_WILDCARD,
+  FONT_FACE,
+  FONT_FACE_FAMILY,
+  FONT_FACE_SOURCE,
+  FONT_FACE_UNICODE_RANGE,
+  FONT_FAMILY,
+  FONT_SOURCES,
+  HEXADECIMAL,
+  HIGHEST_HEX_DIGIT,
+  LOWEST_HEX_DIGIT,
+  RANGE_LIST_SEPARATOR,
+} from "~/src/integrations/takumi/takumi.constants"
+
 import { APP_NAME } from "~/src/presentation/branding"
-
-const FONT_FACE = /@font-face\s*\{(?<body>[^}]*)\}/gu
-const FAMILY = /font-family:\s*["']?(?<family>[^\s;"'](?:[^;"']*[^\s;"'])?)["']?\s*;/u
-const SOURCE = /src:\s*url\(["']?(?<url>[^"')]+)["']?\)/u
-const UNICODE_RANGE = /unicode-range:\s*(?<unicodeRange>[^;\s][^;]*);/u
-const CODE_POINTS = /^U\+(?<first>[\da-f?]+)(?:-(?<last>[\da-f]+))?$/iu
-const RANGE_LIST_SEPARATOR = ","
-const WILDCARD = /\?/gu
-const HEXADECIMAL = 16
-const LOWEST_DIGIT = "0"
-const HIGHEST_DIGIT = "F"
-
-const JAPANESE_FONT_PACKAGE = "node_modules/@fontsource-variable/noto-sans-jp"
-
-const FONT_SOURCES = [
-  { directory: "public", stylesheet: "src/presentation/styles/fonts.css" },
-  { directory: JAPANESE_FONT_PACKAGE, stylesheet: `${JAPANESE_FONT_PACKAGE}/index.css` },
-] as const
-
-export const FONT_FAMILY = {
-  JAPANESE: "Noto Sans JP Variable",
-  MONO: "Geist Mono",
-  SANS: "Geist",
-} as const
 
 const fontFaceBlockSchema = zod.object({ body: zod.string() })
 const codePointsSchema = zod.object({ first: zod.string(), last: zod.string().optional() })
@@ -44,12 +35,12 @@ export const SOCIAL_CARD_FONT_VARIABLES = {
 } as const
 
 const codePoint = ({ digits, wildcard }: { readonly digits: string; readonly wildcard: string }): number =>
-  Number.parseInt(digits.replaceAll(WILDCARD, wildcard), HEXADECIMAL)
+  Number.parseInt(digits.replaceAll(CODE_POINT_WILDCARD, wildcard), HEXADECIMAL)
 
 const toRange = (range: string): [number, number] => {
   const { first, last } = codePointsSchema.parse(CODE_POINTS.exec(range.trim())?.groups)
 
-  return [codePoint({ digits: first, wildcard: LOWEST_DIGIT }), codePoint({ digits: last ?? first, wildcard: HIGHEST_DIGIT })]
+  return [codePoint({ digits: first, wildcard: LOWEST_HEX_DIGIT }), codePoint({ digits: last ?? first, wildcard: HIGHEST_HEX_DIGIT })]
 }
 
 export const parseUnicodeRange = (ranges: string): [number, number][] => ranges.split(RANGE_LIST_SEPARATOR).map((range) => toRange(range))
@@ -68,9 +59,9 @@ interface FontFace {
 
 const readFontFace = ({ body, directory }: { readonly body: string; readonly directory: string }): FontFace => {
   const { family, url, ...face } = fontFaceSchema.parse({
-    ...FAMILY.exec(body)?.groups,
-    ...SOURCE.exec(body)?.groups,
-    ...UNICODE_RANGE.exec(body)?.groups,
+    ...FONT_FACE_FAMILY.exec(body)?.groups,
+    ...FONT_FACE_SOURCE.exec(body)?.groups,
+    ...FONT_FACE_UNICODE_RANGE.exec(body)?.groups,
   })
 
   return { ...face, data: () => readFile(join(directory, url)), name: registeredFamily(family) }
@@ -78,7 +69,7 @@ const readFontFace = ({ body, directory }: { readonly body: string; readonly dir
 
 export const readFontFaces = ({ directory, stylesheet }: { readonly directory: string; readonly stylesheet: string }): FontFace[] =>
   Array.from(stylesheet.matchAll(FONT_FACE), ({ groups }) => fontFaceBlockSchema.parse(groups).body)
-    .filter((body) => SOURCE.test(body))
+    .filter((body) => FONT_FACE_SOURCE.test(body))
     .map((body) => readFontFace({ body, directory }))
 
 export const loadFontFaces = async (): Promise<FontFace[]> => {

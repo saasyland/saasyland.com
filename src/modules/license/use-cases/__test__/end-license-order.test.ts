@@ -3,9 +3,6 @@ import { env } from "cloudflare:workers"
 import { createHash } from "node:crypto"
 import { beforeEach, expect, it, vi } from "vite-plus/test"
 
-import { createPolarOrder, grantPolarLicenseKey, polarLicenseKeyOf } from "~/src/platform/testing/mocks/polar"
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import {
@@ -20,6 +17,9 @@ import { upgradeMetadata } from "~/src/modules/license/license.upgrades"
 import { endLicenseOrder } from "~/src/modules/license/use-cases/end-license-order"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import { user } from "~/src/modules/user/user.schema"
+
+import { createPolarOrder, grantPolarLicenseKey, polarLicenseKeyOf } from "~/src/lib/testing/mocks/polar"
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 const BUYER = { email: "ended@example.test", id: "ended-owner" }
 

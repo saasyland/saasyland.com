@@ -7,7 +7,8 @@ import { useBlogPosts } from "~/src/hooks/use-blog-posts"
 
 import { PostFinderIndexList } from "~/src/presentation/components/custom/blog/post-finder-index-list"
 import { PostFinderLabel } from "~/src/presentation/components/custom/blog/post-finder-label"
-import { POST_FINDER_CLASSES } from "~/src/presentation/components/custom/blog/post-finder-styles"
+
+import { POST_FINDER_CLASSES } from "~/src/presentation/styles/classes/blog"
 
 interface PostFinderIndexProps {
   readonly query: string

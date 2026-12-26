@@ -3,9 +3,9 @@ import type { JSX } from "react"
 import { Link, useLocation } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { ADMIN_NAVIGATION, USER_TABS } from "~/src/data/navigation"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { cn } from "~/src/lib/cn"
+import { ADMIN_NAVIGATION, USER_TABS } from "~/src/data/navigation"
 
 import { AdminBreadcrumbsCurrentPage } from "~/src/presentation/components/custom/admin/admin-breadcrumbs-current-page"
 import { AdminBreadcrumbsDivider } from "~/src/presentation/components/custom/admin/admin-breadcrumbs-divider"
@@ -24,7 +24,7 @@ export const AdminBreadcrumbs = (): JSX.Element | undefined => {
   const [area, section = ""] = pathname.split("/").filter(Boolean)
 
   if (area === "admin") {
-    const sectionUrl = section.length > 0 ? `${ROUTES.ADMIN.INDEX}/${section}` : ROUTES.ADMIN.INDEX
+    const sectionUrl = section === "" ? ROUTES.ADMIN.INDEX : `${ROUTES.ADMIN.INDEX}/${section}`
     const item = SIDEBAR_ITEMS.find((candidate) => candidate.to === sectionUrl)
     const page = [...USER_TABS, ...(item?.breadcrumbs ?? [])].find(({ to }) => to === pathname)
 

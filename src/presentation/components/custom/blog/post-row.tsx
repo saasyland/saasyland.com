@@ -5,7 +5,7 @@ import { useTranslations } from "use-intl/react"
 
 import { type BlogPostSummary, isRevised } from "~/src/integrations/fumadocs/fumadocs.blog"
 
-import { blogPostLink } from "~/src/lib/blog-link"
+import { blogPostLink } from "~/src/lib/blog/blog-link"
 
 import { PostDate } from "~/src/presentation/components/custom/blog/post-date"
 import { PostSummary } from "~/src/presentation/components/custom/blog/post-summary"

@@ -34,4 +34,4 @@ jobs:
       - name: Require the issue number in the description, the branch, the title and every commit
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bun src/platform/ci/verify-issue-links.ts
+        run: bun src/lib/ci/verify-issue-links.ts

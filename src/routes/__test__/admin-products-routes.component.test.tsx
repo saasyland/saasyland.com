@@ -2,12 +2,6 @@ import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
-import { fill } from "~/src/platform/testing/lib/fill"
-import { present } from "~/src/platform/testing/lib/present"
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
-
 import {
   POLAR_PRICE_TYPE,
   POLAR_PRODUCT_STATUS,
@@ -15,7 +9,7 @@ import {
   POLAR_RECURRING_INTERVAL,
 } from "~/src/integrations/polar/polar.constants"
 import { type PolarCatalogue, polarProductsQuery } from "~/src/integrations/polar/polar.products"
-import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.constants"
 
 import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import type { Order } from "~/src/modules/order/order.types"
@@ -23,18 +17,23 @@ import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sal
 
 import { Route as ProductsRoute } from "~/src/routes/admin.products.index"
 
-import { downloadFile } from "~/src/lib/download"
+import { downloadFile } from "~/src/lib/files/download"
+import { controlTimers, passTime } from "~/src/lib/testing/lib/clock"
+import { fill } from "~/src/lib/testing/lib/fill"
+import { present } from "~/src/lib/testing/lib/present"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { busyMarkup, markupOf } from "~/src/lib/testing/lib/skeleton"
 
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
-import { adminPolarProduct } from "~/src/presentation/components/custom/admin/__test__/products.fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
+import { adminPolarProduct } from "~/src/presentation/components/custom/admin/products/__test__/products.fixtures"
 import { AdminProductsPending } from "~/src/presentation/components/custom/admin/products/admin-products-pending"
 
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
 import productsMessages from "~/messages/en-US/pages.admin.products.json"
 import { routeTree } from "~/src/routeTree.gen"
 
-vi.mock(import("~/src/lib/download"), { spy: true })
+vi.mock(import("~/src/lib/files/download"), { spy: true })
 
 const NO_BREAK_SPACE = "\u00A0"
 

@@ -5,7 +5,7 @@ import { useAdminNavigation } from "~/src/hooks/use-admin-navigation"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { IconPending } from "~/src/presentation/components/custom/admin/icon-pending"
-import { Wordmark } from "~/src/presentation/components/custom/wordmark"
+import { Wordmark } from "~/src/presentation/components/custom/navigation/wordmark"
 
 export const AdminSidebarPending = (): JSX.Element => {
   const navigation = useAdminNavigation()

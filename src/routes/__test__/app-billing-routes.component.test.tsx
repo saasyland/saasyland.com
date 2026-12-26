@@ -2,9 +2,6 @@ import { act, screen, waitFor, within } from "@testing-library/react"
 import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
-import { present } from "~/src/platform/testing/lib/present"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
 import { POLAR_ORDER_STATUS, POLAR_RECURRING_INTERVAL, POLAR_SUBSCRIPTION_STATUS } from "~/src/integrations/polar/polar.constants"
@@ -24,6 +21,9 @@ import type { getCurrentSubscriptions } from "~/src/modules/subscription/use-cas
 import { renderAppRoutes } from "~/src/routes/__test__/fixtures/app-router"
 import { Route as AppRoute } from "~/src/routes/app"
 import { Route as BillingRoute } from "~/src/routes/app.billing"
+
+import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
+import { present } from "~/src/lib/testing/lib/present"
 
 import authErrorsMessages from "~/messages/en-US/auth.errors.json"
 import errorsMessages from "~/messages/en-US/errors.json"
@@ -134,7 +134,7 @@ const itemOf = (name: string): HTMLElement => {
   return item
 }
 
-const answerPortal = (response: Promise<Response>) => network.mockReturnValue(response)
+const respondWithPortal = (response: Promise<Response>) => network.mockReturnValue(response)
 
 const requestedPath = (input: Parameters<typeof fetch>[0]): string =>
   new URL(input instanceof Request ? input.url : input.toString()).pathname
@@ -294,7 +294,7 @@ describe("the billing page", () => {
 
 describe("managing billing in Polar's customer portal", () => {
   it("asks Better Auth for the signed-in account's portal and follows it there", async () => {
-    answerPortal(Promise.resolve(Response.json({ redirect: true, url: PORTAL_URL })))
+    respondWithPortal(Promise.resolve(Response.json({ redirect: true, url: PORTAL_URL })))
     const { user } = await renderBilling()
 
     await user.click(await screen.findByRole("button", { name: pagesBillingMessages.manage }))
@@ -309,7 +309,7 @@ describe("managing billing in Polar's customer portal", () => {
 
   it("keeps the button busy until the portal answers", async () => {
     const answered = Promise.withResolvers<Response>()
-    answerPortal(answered.promise)
+    respondWithPortal(answered.promise)
     const { user } = await renderBilling()
 
     await user.click(await screen.findByRole("button", { name: pagesBillingMessages.manage }))
@@ -326,7 +326,7 @@ describe("managing billing in Polar's customer portal", () => {
   })
 
   it("says so when Polar cannot open the portal", async () => {
-    answerPortal(
+    respondWithPortal(
       Promise.resolve(Response.json({ message: "Customer portal creation failed" }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })),
     )
     const { user } = await renderBilling()

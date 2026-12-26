@@ -14,7 +14,8 @@ import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/present
 
 import { RevokeSession } from "~/src/presentation/components/custom/settings/revoke-session"
 import { SessionDeviceIcon } from "~/src/presentation/components/custom/settings/session-device-icon"
-import { SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
+
+import { SETTINGS_ROW_CLASS } from "~/src/presentation/styles/classes/settings"
 
 interface SessionRowProps {
   readonly isCurrent: boolean
@@ -28,7 +29,7 @@ export const SessionRow = ({ isCurrent, session }: SessionRowProps): JSX.Element
   const { dataUpdatedAt } = useSuspenseQuery(getActiveSessionsQuery)
   const deviceName = useSessionDeviceName()
 
-  const location = session.country === null ? t("auth.security.sessions.unknownLocation") : t(`countries.${session.country}`)
+  const location = session.country ? t(`countries.${session.country}`) : t("auth.security.sessions.unknownLocation")
   const lastActive = t("auth.security.sessions.activeAgo", { time: format.relativeTime(session.updatedAt, dataUpdatedAt) })
   const activity = isCurrent ? t("auth.security.sessions.activeNow") : lastActive
   const details = [location, session.ipAddress, activity].filter(Boolean)

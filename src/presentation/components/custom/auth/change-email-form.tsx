@@ -22,8 +22,9 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 
-import { AUTH_FIELD_CLASSES } from "~/src/presentation/components/custom/auth/auth-styles"
-import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
+import { ValidationFieldError } from "~/src/presentation/components/custom/feedback/validation-field-error"
+
+import { AUTH_FIELD_CLASSES } from "~/src/presentation/styles/classes/auth"
 
 import { ROUTES } from "~/src/routes"
 
@@ -131,7 +132,7 @@ export const ChangeEmailForm = ({ onDone }: { readonly onDone: () => void }): JS
       <div className="flex flex-wrap gap-3">
         <Button className="h-11 gap-2 px-5 text-body-sm font-semibold" isPending={changeEmail.isPending} type="submit">
           {changeEmail.isPending && <Loader2 aria-hidden className="size-4 animate-spin" strokeWidth={1.5} />}
-          {t(changeEmail.isPending ? "submitting" : "submit")}
+          {changeEmail.isPending ? t("submitting") : t("submit")}
         </Button>
         <Button className="h-11 px-5 text-body-sm" onPress={onDone} variant="ghost">
           {t("cancel")}

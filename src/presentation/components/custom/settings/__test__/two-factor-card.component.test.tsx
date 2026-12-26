@@ -4,8 +4,6 @@ import { toast } from "sonner"
 import { encode } from "uqr"
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { fill } from "~/src/platform/testing/lib/fill"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { TWO_FACTOR_CODE_LENGTH } from "~/src/integrations/better-auth/auth.constants"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -16,6 +14,8 @@ import type { disableTwoFactorMutation } from "~/src/modules/two-factor/use-case
 import type { enableTwoFactorMutation } from "~/src/modules/two-factor/use-cases/enable-two-factor"
 import type { generateBackupCodesMutation } from "~/src/modules/two-factor/use-cases/generate-backup-codes"
 import type { verifyTotpMutation } from "~/src/modules/two-factor/use-cases/verify-totp"
+
+import { fill } from "~/src/lib/testing/lib/fill"
 
 import { GITHUB_ACCOUNT, renderSettings, settingsSession } from "~/src/presentation/components/custom/settings/__test__/fixtures"
 import { TwoFactorCard } from "~/src/presentation/components/custom/settings/two-factor-card"
@@ -56,7 +56,7 @@ vi.mock(import("~/src/modules/two-factor/use-cases/verify-totp"), () => ({
 }))
 
 const labels = authSecurityMessages.twoFactor
-const CODE_LABEL = `Enter the code the app shows (${String(TWO_FACTOR_CODE_LENGTH)} digits)`
+const CODE_LABEL = `Enter the code the app shows (${TWO_FACTOR_CODE_LENGTH} digits)`
 const PASSWORD = "SecretPass1!"
 const CODE = "123456"
 const SETUP_KEY = "TESTSECRET"

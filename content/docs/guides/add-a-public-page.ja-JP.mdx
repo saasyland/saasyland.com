@@ -16,7 +16,7 @@ metaTitle: "すべての言語で公開ページを追加する手順"
 
 ビルドは、同じファイルの `REQUEST_RENDERED_ROUTES` にあるパスを除き、すべてのパスを事前レンダリングします。そこにパスを追加するのは、コースのページのように、デプロイとデプロイの間に変わるデータを表示する場合だけです。
 
-プロジェクトから外せる機能に属するページなら、そのファイルを `src/platform/features/features.ts` にある機能の `files` に、`ROUTES.TERMS` のようなパスを `names` に追加します（[機能を追加する](/docs/guides/add-a-feature)）。
+プロジェクトから外せる機能に属するページなら、そのファイルを `src/lib/features/features.ts` にある機能の `files` に、`ROUTES.TERMS` のようなパスを `names` に追加します（[機能を追加する](/docs/guides/add-a-feature)）。
 
 ## 2. メッセージを書く
 
@@ -77,7 +77,7 @@ export const Route = createFileRoute("/_site/_marketing/terms")({
 
 サイトマップに載るページの日付は、そのページの元になるファイルを最後に変更したコミットの日付です。元になるファイルを `PAGE_SOURCES` に書きます。
 
-```ts title="src/lib/page-dates.ts"
+```ts title="src/lib/build/page-dates.ts"
   { pathname: ROUTES.TERMS, sources: [`messages/${LOCALE}/pages.legal.terms.json`] },
 ```
 

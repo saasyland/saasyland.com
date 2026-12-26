@@ -5,7 +5,7 @@ import { Loader2 } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { AUTH_VALIDATION_PARAMS, LOGIN_METHOD } from "~/src/integrations/better-auth/auth.constants"
-import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
+import { AUTH_ERRORS, isAuthErrorKey } from "~/src/integrations/better-auth/auth.errors"
 import { signInWithPasswordSchema } from "~/src/integrations/better-auth/auth.zod"
 import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
@@ -14,32 +14,31 @@ import { useLastLoginMethod } from "~/src/hooks/use-last-login-method"
 import { usePrefilledEmail } from "~/src/hooks/use-prefilled-email"
 import { useSignInRequest } from "~/src/hooks/use-sign-in-request"
 
-import { isAuthErrorKey } from "~/src/lib/auth-error-key"
-
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 
 import { AuthError } from "~/src/presentation/components/custom/auth/auth-error"
-import { AUTH_FIELD_CLASSES } from "~/src/presentation/components/custom/auth/auth-styles"
 import { LastUsedBadge } from "~/src/presentation/components/custom/auth/last-used-badge"
 import { PasswordInput } from "~/src/presentation/components/custom/auth/password-input"
 import { SignInForgotPasswordLink } from "~/src/presentation/components/custom/auth/sign-in-forgot-password-link"
-import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
+import { ValidationFieldError } from "~/src/presentation/components/custom/feedback/validation-field-error"
+
+import { AUTH_FIELD_CLASSES } from "~/src/presentation/styles/classes/auth"
 
 export const SignInForm = (): JSX.Element => {
   const t = useTranslations()
   const prefilledEmail = usePrefilledEmail()
 
   const { isLastUsed } = useLastLoginMethod()
-  const { failure, request: signInRequest } = useSignInRequest()
+  const { failure, request } = useSignInRequest()
 
   const form = useForm({
     defaultValues: { email: prefilledEmail, password: "" },
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ value }) => {
-      signInRequest.mutate(value)
+      request.mutate(value)
     },
 
     validators: { onChange: signInWithPasswordSchema },
@@ -141,11 +140,11 @@ export const SignInForm = (): JSX.Element => {
         aria-label={t("pages.auth.sign-in.form.submit")}
         className={AUTH_FIELD_CLASSES.SUBMIT}
         data-testid="sign-in-form-submit-button"
-        isPending={signInRequest.isPending}
+        isPending={request.isPending}
         type="submit"
       >
-        {signInRequest.isPending && <Loader2 aria-hidden className="size-4 animate-spin" strokeWidth={1.5} />}
-        {t(signInRequest.isPending ? "pages.auth.sign-in.form.submitting" : "pages.auth.sign-in.form.submit")}
+        {request.isPending && <Loader2 aria-hidden className="size-4 animate-spin" strokeWidth={1.5} />}
+        {request.isPending ? t("pages.auth.sign-in.form.submitting") : t("pages.auth.sign-in.form.submit")}
       </Button>
     </form>
   )

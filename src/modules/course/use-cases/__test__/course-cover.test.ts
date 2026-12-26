@@ -3,24 +3,19 @@ import { env } from "cloudflare:workers"
 import { eq } from "drizzle-orm"
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { IDS, USERS, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
-import { COURSE_IMPORT } from "~/src/modules/course/course.constants"
 import {
   COURSE_COVER_MAX_BYTES,
   COURSE_COVER_STORED_TYPES,
   COURSE_COVER_UPLOADS_PER_MINUTE,
   COURSE_COVER_WIDTHS,
-  coverFormData,
-  coverObjectKeys,
-} from "~/src/modules/course/course.cover"
+  COURSE_IMPORT,
+} from "~/src/modules/course/course.constants"
+import { coverFormData, coverObjectKeys } from "~/src/modules/course/course.cover"
 import { course } from "~/src/modules/course/course.schema"
 import { applyCourseImport, planCourseImport, readCourseDocument } from "~/src/modules/course/course.transfer"
 import { deleteCoursesMutation } from "~/src/modules/course/use-cases/delete-courses"
@@ -28,11 +23,15 @@ import { exportCoursesMutation } from "~/src/modules/course/use-cases/export-cou
 import { removeCourseCoverMutation } from "~/src/modules/course/use-cases/remove-course-cover"
 import { uploadCourseCoverMutation } from "~/src/modules/course/use-cases/upload-course-cover"
 
+import { present } from "~/src/lib/testing/lib/present"
+import { executeMutation } from "~/src/lib/testing/lib/query"
+import { signInAs } from "~/src/lib/testing/lib/session"
+
 const MISSING_ID = "01960000-0000-7000-8000-00000000dead"
 const COVER_KEY = /^covers\/01960000-0000-7000-8000-00000000c001\/[\da-f-]{36}\.webp$/u
 
 const image = ({ type = COURSE_COVER_STORED_TYPES.webp, width }: { readonly type?: string; readonly width: number }): File =>
-  new File([`cover-${String(width)}`], "blob", { type })
+  new File([`cover-${width}`], "blob", { type })
 
 const variants = (type: string = COURSE_COVER_STORED_TYPES.webp) =>
   COURSE_COVER_WIDTHS.map((width) => ({ image: image({ type, width }), width }))
@@ -62,7 +61,7 @@ const storedTexts = (cover: string): Promise<(string | null)[]> =>
     }),
   )
 
-const STORED = COURSE_COVER_WIDTHS.map((width) => `cover-${String(width)}`)
+const STORED = COURSE_COVER_WIDTHS.map((width) => `cover-${width}`)
 const GONE = COURSE_COVER_WIDTHS.map(() => null)
 
 beforeEach(async () => {

@@ -49,7 +49,7 @@ export const sidewaysOverflow = (page: Page): Promise<string[]> =>
     const label = ({ element, rect }: { readonly element: Element; readonly rect: DOMRect }): string => {
       const text = element.textContent.trim().slice(0, SAMPLE_LENGTH)
 
-      return `${element.tagName.toLowerCase()}${slotOf(element)} "${text}" spans ${String(Math.round(rect.left))} to ${String(Math.round(rect.right))}px`
+      return `${element.tagName.toLowerCase()}${slotOf(element)} "${text}" spans ${Math.round(rect.left)} to ${Math.round(rect.right)}px`
     }
 
     const wide = [...document.body.querySelectorAll("*")].filter(
@@ -76,7 +76,7 @@ export const sidewaysOverflow = (page: Page): Promise<string[]> =>
     }
 
     const { scrollWidth } = document.documentElement
-    const scrolls = scrollWidth > width ? [`the page scrolls ${String(scrollWidth - width)}px sideways`] : []
+    const scrolls = scrollWidth > width ? [`the page scrolls ${scrollWidth - width}px sideways`] : []
 
     return [...scrolls, ...innermost.map((element) => label({ element, rect: element.getBoundingClientRect() })), ...new Set(lines)]
   })

@@ -2,8 +2,6 @@ import { eq } from "drizzle-orm"
 import { v7 } from "uuid"
 import { describe, expect, it } from "vite-plus/test"
 
-import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
-
 import { emailToken, promoteToAdmin, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -14,6 +12,8 @@ import { license } from "~/src/modules/license/license.schema"
 import { user } from "~/src/modules/user/user.schema"
 import { WITHDRAWAL_CHANNEL, WITHDRAWAL_ELIGIBILITY } from "~/src/modules/withdrawal/withdrawal.constants"
 import { withdrawal } from "~/src/modules/withdrawal/withdrawal.schema"
+
+import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
 
 import { ROUTES } from "~/src/routes"
 

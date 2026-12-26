@@ -68,5 +68,5 @@ export const seedDemoProgress: DemoSeed = async (now) => {
     }),
   )
 
-  return `Demo lesson progress of ${String(DEMO_PROGRESS.length)} learners: ${String(rows.length)} lessons`
+  return `Demo lesson progress of ${DEMO_PROGRESS.length} learners: ${rows.length} lessons`
 }

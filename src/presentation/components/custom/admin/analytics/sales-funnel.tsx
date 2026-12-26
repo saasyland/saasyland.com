@@ -4,11 +4,12 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import { trafficQuery } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.traffic"
+
 import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { salesFunnelQuery } from "~/src/modules/order/use-cases/get-sales-funnel"
 
-import { trafficQuery } from "~/src/lib/analytics"
-import { funnelRows } from "~/src/lib/sales-funnel"
+import { funnelRows } from "~/src/lib/admin/sales-funnel"
 
 import { Card } from "~/src/presentation/components/shadcn/card"
 

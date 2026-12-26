@@ -15,6 +15,7 @@ import { nextPosition } from "~/src/modules/_core/utils/ordering"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import {
   COURSE_DOCUMENT,
+  COURSE_DOCUMENT_INVALID,
   COURSE_IMPORT,
   COURSE_IMPORT_PROBLEMS_MAX,
   type CourseDocumentEntity,
@@ -36,9 +37,9 @@ import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
 import type { VideoUpload } from "~/src/modules/video-upload/video-upload.types"
 import { video } from "~/src/modules/video/video.schema"
 
-import { formatClock } from "~/src/lib/duration"
-import { omit } from "~/src/lib/omit"
-import { attempt } from "~/src/lib/result"
+import { omit } from "~/src/lib/collections/omit"
+import { attempt } from "~/src/lib/errors/result"
+import { formatClock } from "~/src/lib/time/duration"
 
 type DocumentCourse = Course["document"]["courses"][number]
 
@@ -93,12 +94,12 @@ const exportedLesson = ({
   status: row.status,
   summary: row.summary,
   title: row.title,
-  ...(row.format === LESSON_FORMAT.TEXT ? { format: row.format } : {}),
-  ...(row.videoId === null ? {} : { videoId: row.videoId }),
+  ...(row.format === LESSON_FORMAT.TEXT && { format: row.format }),
+  ...(row.videoId && { videoId: row.videoId }),
 })
 
 const requestedCourses = ({ courseId, courses }: { readonly courseId: string; readonly courses: State["courses"] }): State["courses"] => {
-  if (courseId.length === 0) {
+  if (courseId === "") {
     return courses
   }
 
@@ -141,8 +142,6 @@ interface DocumentProblem {
   readonly path: string
 }
 
-const DOCUMENT_INVALID: DocumentProblem = { message: "documentInvalid", path: "" }
-
 const pathOf = (path: readonly PropertyKey[]): string => path.map(String).join(".")
 
 const problemsOf = (issue: zod.core.$ZodIssue): DocumentProblem[] => {
@@ -171,7 +170,7 @@ export const readCourseDocument = (text: string) => {
     return courseDocumentOf(json.value)
   }
 
-  return { outcome: COURSE_IMPORT.INVALID, problemCount: 1, problems: [DOCUMENT_INVALID] } as const
+  return { outcome: COURSE_IMPORT.INVALID, problemCount: 1, problems: [COURSE_DOCUMENT_INVALID] } as const
 }
 
 interface Tally {
@@ -181,8 +180,6 @@ interface Tally {
   unchanged: number
   update: number
 }
-
-type Outcome = keyof Tally
 
 interface Plan {
   readonly objectKeys: string[]
@@ -195,18 +192,6 @@ interface Plan {
 }
 
 const emptyTally = (): Tally => ({ create: 0, keep: 0, remove: 0, unchanged: 0, update: 0 })
-
-const count = ({
-  entity,
-  outcome,
-  plan,
-}: {
-  readonly entity: CourseDocumentEntity
-  readonly outcome: Outcome
-  readonly plan: Plan
-}): void => {
-  plan.tallies[entity][outcome] += 1
-}
 
 const matches = ({ current, desired }: { readonly current: object; readonly desired: object }): boolean => {
   const values = new Map(Object.entries(current))
@@ -229,13 +214,13 @@ const planUpdate = ({
   readonly update: Update
 }): void => {
   if (unchanged) {
-    count({ entity, outcome: "unchanged", plan })
+    plan.tallies[entity].unchanged += 1
 
     return
   }
 
   plan.writes.push(statement())
-  count({ entity, outcome: "update", plan })
+  plan.tallies[entity].update += 1
 }
 
 const planMissing = ({
@@ -249,12 +234,12 @@ const planMissing = ({
 }): boolean => {
   if (plan.removeMissing) {
     plan.removals.push(statement())
-    count({ entity, outcome: "remove", plan })
+    plan.tallies[entity].remove += 1
 
     return true
   }
 
-  count({ entity, outcome: "keep", plan })
+  plan.tallies[entity].keep += 1
 
   return false
 }
@@ -263,7 +248,7 @@ const dropLessonFiles = ({ lessonId, plan, state }: { readonly lessonId: string;
   for (const row of rowsOf({ groups: state.attachmentsByLesson, key: lessonId })) {
     const target = attachmentTarget(row)
     if (target.kind === LESSON_ATTACHMENT_KIND.LINK) {
-      count({ entity: "links", outcome: "remove", plan })
+      plan.tallies.links.remove += 1
     } else {
       plan.objectKeys.push(target.objectKey)
     }
@@ -307,7 +292,7 @@ const planLinks = ({
           .insert(lessonAttachment)
           .values({ ...fields, id: v7(), kind: LESSON_ATTACHMENT_KIND.LINK, lessonId, position: firstPosition + index }),
       )
-      count({ entity: "links", outcome: "create", plan })
+      plan.tallies.links.create += 1
     }
   }
 
@@ -335,7 +320,7 @@ const lessonContent = ({
   readonly target: LessonTarget
 }) => {
   const { slug, videoId = "" } = entry
-  if (videoId.length === 0 || state.videoIds.has(videoId)) {
+  if (videoId === "" || state.videoIds.has(videoId)) {
     return omit({ keys: ["links"], object: entry })
   }
 
@@ -364,7 +349,7 @@ const planLesson = ({ plan, state, target }: { readonly plan: Plan; readonly sta
 
   const id = v7()
   plan.writes.push(db.insert(lesson).values({ ...fields, courseId, id }))
-  count({ entity: "lessons", outcome: "create", plan })
+  plan.tallies.lessons.create += 1
   planLinks({ lessonId: id, links: entry.links, plan, state })
 }
 
@@ -474,7 +459,7 @@ const planChapters = ({
 
     const id = v7()
     plan.writes.push(db.insert(chapter).values({ ...fields, courseId: owner.courseId, id, position: firstPosition + index }))
-    count({ entity: "chapters", outcome: "create", plan })
+    plan.tallies.chapters.create += 1
 
     return { id, lessons }
   })
@@ -499,7 +484,7 @@ const dropCourse = ({
   plan.tallies.chapters.remove += rowsOf({ groups: state.chaptersByCourse, key: id }).length
   plan.tallies.lessons.remove += lessons.length
 
-  if (cover !== null) {
+  if (cover) {
     plan.objectKeys.push(...coverObjectKeys(cover))
   }
 
@@ -535,7 +520,7 @@ const planCourses = ({
     } else {
       const id = v7()
       plan.writes.push(db.insert(course).values({ ...fields, id, position: firstPosition + plan.tallies.courses.create }))
-      count({ entity: "courses", outcome: "create", plan })
+      plan.tallies.courses.create += 1
       planChapters({ plan, state, target: { chapters, courseId: id, courseSlug: fields.slug } })
     }
   }

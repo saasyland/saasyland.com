@@ -85,8 +85,8 @@ const OVERLAY_MESSAGE = { LOG: "Polar checkout event:", TYPE: "POLAR_CHECKOUT" }
 
 const logOverlayEvents = ({ prefix, type }: { readonly prefix: string; readonly type: string }): void => {
   globalThis.addEventListener("message", ({ data }: MessageEvent<unknown>) => {
-    if (typeof data === "object" && data !== null && Reflect.get(data, "type") === type) {
-      console.info(`${prefix} ${String(Reflect.get(data, "event"))}`)
+    if (data instanceof Object && Reflect.get(data, "type") === type) {
+      console.info(`${prefix} ${Reflect.get(data, "event")}`)
     }
   })
 }
@@ -126,10 +126,10 @@ const regionalPrice = async ({ request, tier }: { readonly request: APIRequestCo
 }
 
 const ciRepository = ({ journey, slot }: { readonly journey: Journey; readonly slot: number }): string =>
-  `journey/${RUN}/${journey}/${String(slot)}`
+  `journey/${RUN}/${journey}/${slot}`
 
 const usage = ({ tier, used }: { readonly tier: LicenseTier; readonly used: number }): string =>
-  `${String(used)} of ${String(LICENSE_ACTIVATION_LIMITS[tier])}`
+  `${used} of ${LICENSE_ACTIVATION_LIMITS[tier]}`
 
 const licenceTier = ({ page, tier }: { readonly page: Page; readonly tier: LicenseTier }): Locator =>
   page.getByRole("definition").filter({ hasText: new RegExp(`^${TIER_NAMES[tier]}$`, "u") })
@@ -277,7 +277,7 @@ const machines = async ({
     createMachine({
       apiUrl: origin,
       ci: { licenseKey: key, repository: ciRepository({ journey, slot }) },
-      home: testInfo.outputPath("machines", `ci-${String(slot)}`),
+      home: testInfo.outputPath("machines", `ci-${slot}`),
       npmCache,
       project: testInfo.project.name,
     })
@@ -299,7 +299,7 @@ for (const tier of LICENSE_TIERS) {
   const label = `Journey ${TIER_NAMES[tier]} workstation`
 
   test(
-    `${TIER_NAMES[tier]}: pays in the Polar sandbox, uses its ${String(limit)} machines with the published CLI and loses the key to a refund`,
+    `${TIER_NAMES[tier]}: pays in the Polar sandbox, uses its ${limit} machines with the published CLI and loses the key to a refund`,
     { tag: journeyTag(tier) },
     async ({ appPage, authPage, buyers, origin, page, request }, testInfo) => {
       const pages = { appPage, page }
@@ -430,7 +430,7 @@ for (const tier of LICENSE_TIERS) {
   const upgradeName = `Upgrade to ${TIER_NAMES[to]}`
 
   test(
-    `${TIER_NAMES[from]} to ${TIER_NAMES[to]}: pays the difference in the Polar sandbox, keeps the key with ${String(toLimit)} machines, and a refund of the upgrade returns ${TIER_NAMES[from]}`,
+    `${TIER_NAMES[from]} to ${TIER_NAMES[to]}: pays the difference in the Polar sandbox, keeps the key with ${toLimit} machines, and a refund of the upgrade returns ${TIER_NAMES[from]}`,
     { tag: journeyTag(journey) },
     async ({ appPage, authPage, buyers, origin, page, request }, testInfo) => {
       const pages = { appPage, page }
@@ -485,7 +485,7 @@ for (const tier of LICENSE_TIERS) {
           ),
         ).toBeVisible()
         await expect(
-          offer.getByText(`Your key stays the same and then activates up to ${String(toLimit)} machines instead of ${String(fromLimit)}.`),
+          offer.getByText(`Your key stays the same and then activates up to ${toLimit} machines instead of ${fromLimit}.`),
         ).toBeVisible()
       })
 

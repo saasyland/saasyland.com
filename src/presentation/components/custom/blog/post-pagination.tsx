@@ -4,10 +4,11 @@ import { getRouteApi } from "@tanstack/react-router"
 import { ArrowLeft, ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { blogArchivePath } from "~/src/lib/blog-archive"
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { CtaLink } from "~/src/presentation/components/custom/cta-link"
+import { blogArchivePath } from "~/src/lib/blog/blog-archive"
+
+import { CtaLink } from "~/src/presentation/components/custom/navigation/cta-link"
 
 const ICON_CLASSNAME = "size-3.5 text-muted-foreground transition-transform duration-200 ease-exp motion-reduce:transition-none"
 

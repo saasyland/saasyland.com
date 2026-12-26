@@ -25,7 +25,7 @@ export const DataGridSearch = ({ label }: { readonly label: string }): JSX.Eleme
           maxLength={SEARCH_MAX_LENGTH}
           placeholder={label}
         />
-        {search.length > 0 && (
+        {search !== "" && (
           <InputGroupAddon align="inline-end">
             <InputGroupButton size="icon-xs">
               <X aria-hidden />

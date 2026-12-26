@@ -5,6 +5,7 @@ import { useTranslations } from "use-intl/react"
 import * as zod from "zod"
 
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
+import { trafficQuery } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.traffic"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -15,10 +16,9 @@ import { salesFunnelQuery } from "~/src/modules/order/use-cases/get-sales-funnel
 
 import { ANALYTICS_RANGES } from "~/src/data/admin-analytics"
 
-import { trafficQuery } from "~/src/lib/analytics"
-import { attemptAsync } from "~/src/lib/result"
-import { searchChoice } from "~/src/lib/search-params"
-import { pageHead } from "~/src/lib/seo"
+import { attemptAsync } from "~/src/lib/errors/result"
+import { searchChoice } from "~/src/lib/http/search-params"
+import { pageHead } from "~/src/lib/seo/seo"
 
 import { AdminAnalyticsPending } from "~/src/presentation/components/custom/admin/analytics/admin-analytics-pending"
 import { AnalyticsRangePicker } from "~/src/presentation/components/custom/admin/analytics/analytics-range-picker"
@@ -33,7 +33,7 @@ import { TrafficBreakdownPending } from "~/src/presentation/components/custom/ad
 import { TrafficOverview } from "~/src/presentation/components/custom/admin/analytics/traffic-overview"
 import { TrafficOverviewPending } from "~/src/presentation/components/custom/admin/analytics/traffic-overview-pending"
 import { TimeSeriesBars } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart"
-import { PageHeader } from "~/src/presentation/components/custom/page-header"
+import { PageHeader } from "~/src/presentation/components/custom/page/page-header"
 
 import { ROUTES } from "~/src/routes"
 

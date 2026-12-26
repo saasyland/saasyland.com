@@ -1,10 +1,10 @@
 import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
-import { type SQL, and, asc, count, desc, eq, isNotNull, isNull } from "drizzle-orm"
+import { type SQL, and, count, desc, eq, isNotNull, isNull } from "drizzle-orm"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { anyContains, oneOf, withinAmounts, withinDates } from "~/src/integrations/drizzle-orm/drizzle.search"
+import { anyContains, oneOf, sortedBy, withinAmounts, withinDates } from "~/src/integrations/drizzle-orm/drizzle.search"
 
 import { ORDER_DISCOUNT_FILTER, ORDER_QUERY_KEYS } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
@@ -30,7 +30,7 @@ const DISCOUNT_PRESENCE: Readonly<Record<string, SQL>> = {
 }
 
 const discounted = (discount = ""): SQL[] => {
-  if (discount.length === 0) {
+  if (discount === "") {
     return []
   }
 
@@ -81,45 +81,31 @@ export const getOrders = createServerFn({ method: "GET" })
         .from(order)
         .leftJoin(user, eq(order.userId, user.id))
         .where(where)
-        .orderBy(...data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id])), desc(order.placedAt), desc(order.id))
+        .orderBy(...sortedBy({ columns: sortColumns, sorting: data.sorting }), desc(order.placedAt), desc(order.id))
         .limit(data.pageSize)
         .offset(data.pageIndex * data.pageSize),
       db.select({ total: count() }).from(order).leftJoin(user, eq(order.userId, user.id)).where(where),
     ])
 
     return {
-      rows: rows.map(
-        ({
-          billingCountry,
-          currency,
-          customerId,
-          description,
-          id,
-          placedAt,
-          refundedAmount,
-          status,
-          totalAmount,
-          user: buyer,
-          ...discount
-        }) => ({
-          billingCountry: billingCountryOf(billingCountry),
-          customerId,
-          description,
-          discount: orderDiscountOf({ ...discount, currency }),
-          id,
-          placedAt,
-          refunded: moneyOf({ code: currency, minorUnits: refundedAmount }),
-          status,
-          total: moneyOf({ code: currency, minorUnits: totalAmount }),
-          user: buyer,
-        }),
-      ),
+      rows: rows.map((row) => ({
+        billingCountry: billingCountryOf(row.billingCountry),
+        customerId: row.customerId,
+        description: row.description,
+        discount: orderDiscountOf(row),
+        id: row.id,
+        placedAt: row.placedAt,
+        refunded: moneyOf({ code: row.currency, minorUnits: row.refundedAmount }),
+        status: row.status,
+        total: moneyOf({ code: row.currency, minorUnits: row.totalAmount }),
+        user: row.user,
+      })),
       total: totals.reduce((sum, { total }) => sum + total, 0),
     }
   })
 
 export const getOrdersPageQuery = (input: Order["getOrders"] = {}) =>
   queryOptions<Awaited<ReturnType<typeof getOrders>>>({
-    queryFn: () => getOrders({ data: input }),
+    queryFn: ({ signal }) => getOrders({ data: input, signal }),
     queryKey: [...ORDER_QUERY_KEYS.LIST, orderZodSchemas.getOrders.parse(input)],
   })

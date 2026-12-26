@@ -1,6 +1,6 @@
 import "@tanstack/react-start/server-only"
 
-import { and, eq, ne } from "drizzle-orm"
+import { type SQLWrapper, and, eq, ne } from "drizzle-orm"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -13,7 +13,7 @@ interface RevokeLicenseInput {
   readonly userId: string
 }
 
-export const revokedOrder = (polarOrderId: string) =>
+export const revokedOrder = (polarOrderId: SQLWrapper | string) =>
   db
     .select({ polarOrderId: revokedLicenseOrder.polarOrderId })
     .from(revokedLicenseOrder)

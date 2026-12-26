@@ -11,7 +11,7 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { CLI_UPCOMING_OPTION } from "~/src/data/cli"
 
-import { cliArrivingPairs, cliDependencies } from "~/src/lib/cli"
+import { cliArrivingPairs, cliDependencies } from "~/src/lib/cli/cli"
 
 import { CliRoadmapLater } from "~/src/presentation/components/custom/cli-roadmap/cli-roadmap-later"
 import { CliRoadmapNext } from "~/src/presentation/components/custom/cli-roadmap/cli-roadmap-next"
@@ -19,7 +19,7 @@ import { CliRoadmapNotes } from "~/src/presentation/components/custom/cli-roadma
 import { CliRoadmapToday } from "~/src/presentation/components/custom/cli-roadmap/cli-roadmap-today"
 import { CliRoadmapWorkingOn } from "~/src/presentation/components/custom/cli-roadmap/cli-roadmap-working-on"
 
-vi.mock(import("~/src/lib/cli"), async (importOriginal) => {
+vi.mock(import("~/src/lib/cli/cli"), async (importOriginal) => {
   const cli = await importOriginal()
 
   return {

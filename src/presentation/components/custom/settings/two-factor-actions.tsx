@@ -10,8 +10,9 @@ import { useHasPassword } from "~/src/hooks/use-has-password"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
-import { SETTINGS_ACTIONS_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
 import { TwoFactorDialog } from "~/src/presentation/components/custom/settings/two-factor-dialog"
+
+import { SETTINGS_ACTIONS_CLASS } from "~/src/presentation/styles/classes/settings"
 
 export const TwoFactorActions = (): JSX.Element | undefined => {
   const t = useTranslations("auth.security.twoFactor")

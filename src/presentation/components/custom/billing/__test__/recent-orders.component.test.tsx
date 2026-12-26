@@ -5,8 +5,6 @@ import { screen, within } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { assert, describe, expect, it } from "vite-plus/test"
 
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -17,6 +15,8 @@ import { recentOrdersQuery } from "~/src/modules/order/use-cases/get-current-ord
 
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+
 import { RecentOrders } from "~/src/presentation/components/custom/billing/recent-orders"
 import { RecentOrdersPending } from "~/src/presentation/components/custom/billing/recent-orders-pending"
 
@@ -26,8 +26,8 @@ import { ROUTES } from "~/src/routes"
 
 const orderOf = ({ index, status = POLAR_ORDER_STATUS.PAID }: { readonly index: number; readonly status?: OrderStatus }) => ({
   checkoutId: null,
-  description: `Order ${String(index)}`,
-  id: `order-${String(index)}`,
+  description: `Order ${index}`,
+  id: `order-${index}`,
   invoiceNumber: null,
   placedAt: new Date(Date.UTC(2026, 10, 20 - index)),
   refunded: { amount: 0, currency: DEFAULT_CURRENCY_CODE },

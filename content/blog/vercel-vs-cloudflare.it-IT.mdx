@@ -717,11 +717,7 @@ Un isolate ha 128 MB di memoria, e il Worker deve avviarsi entro un secondo. Dal
 
 ### Il debugging in produzione
 
-Gli stack trace del codice in bundle sono difficili da leggere senza source map, e le source map rendono l’upload più grande. saasyland.com le ha disattivate dopo che il plugin Vite di Cloudflare ha iniziato a caricarle per impostazione predefinita: con circa 3.300 moduli, le map raddoppiavano l’upload e l’API di Cloudflare lo rifiutava con «multipart: message too large», come registra il [commit 704bbef](https://github.com/saasyland/saasyland.com/commit/704bbef94). La build non ne genera nessuna per il Worker:
-
-```ts title="vite.config.ts"
-  environments: { ssr: { build: { sourcemap: false } } },
-```
+Gli stack trace del codice in bundle sono difficili da leggere senza source map, e le source map rendono l’upload più grande. saasyland.com le ha disattivate dopo che il plugin Vite di Cloudflare ha iniziato a caricarle per impostazione predefinita: con circa 3.300 moduli, le map raddoppiavano l’upload e l’API di Cloudflare lo rifiutava con «multipart: message too large», come registra il [commit 704bbef](https://github.com/saasyland/saasyland.com/commit/704bbef94). La build non ne genera nessuna per il Worker, il cui ambiente in `vite.config.ts` imposta `sourcemap: false`.
 
 I log restano per 7 giorni su Paid, non si può fare il tail dei Version URLs, e un’esecuzione locale in `workerd` non riproduce il modo in cui gli isolate vengono creati, condivisi ed eliminati all’edge.
 

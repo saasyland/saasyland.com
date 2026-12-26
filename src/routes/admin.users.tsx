@@ -12,8 +12,8 @@ import { USER_TABS } from "~/src/data/navigation"
 import { Tabs, TabsContent } from "~/src/presentation/components/shadcn/tabs"
 
 import { AdminUsersPending } from "~/src/presentation/components/custom/admin/users/admin-users-pending"
-import { PageHeader } from "~/src/presentation/components/custom/page-header"
-import { PageHeaderTabs } from "~/src/presentation/components/custom/page-header-tabs"
+import { PageHeader } from "~/src/presentation/components/custom/page/page-header"
+import { PageHeaderTabs } from "~/src/presentation/components/custom/page/page-header-tabs"
 
 import { ROUTES } from "~/src/routes"
 

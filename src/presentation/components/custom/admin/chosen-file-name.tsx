@@ -1,10 +1,10 @@
 import type { ComponentProps, JSX } from "react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import { TEXT_SEPARATOR } from "~/src/modules/_core/constants/text"
 
 import { useFileSize } from "~/src/hooks/use-file-size"
-
-import { cn } from "~/src/lib/cn"
 
 interface ChosenFileNameProps extends ComponentProps<"span"> {
   readonly file: File

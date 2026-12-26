@@ -7,9 +7,9 @@ import { useTranslations } from "use-intl/react"
 
 import { APP_COMMAND_ACTIONS, APP_NAVIGATION } from "~/src/data/navigation"
 
-import { settingsSections } from "~/src/lib/settings-sections"
+import { settingsSections } from "~/src/lib/account/settings-sections"
 
-import { LicenseKeyCommand } from "~/src/presentation/components/custom/app/license-key-command"
+import { LicenseKeyCommand } from "~/src/presentation/components/custom/app/license/license-key-command"
 import { PaletteEmpty } from "~/src/presentation/components/custom/command-palette/palette-empty"
 import { PaletteGroup } from "~/src/presentation/components/custom/command-palette/palette-group"
 import { PaletteLink } from "~/src/presentation/components/custom/command-palette/palette-link"

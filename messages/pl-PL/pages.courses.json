@@ -67,7 +67,6 @@
         "title": "Ta lekcja jest w pakiecie {offer}",
         "body": "Pakiet {offer} odblokowuje wszystkie lekcje we wszystkich kursach, a postęp zapisuje się w trakcie oglądania.",
         "cta": "Wybierz pakiet {offer}",
-        "price": "Pakiet {offer} · {price} jednorazowo",
         "signIn": "Masz już pakiet {offer}? <link>Zaloguj się</link>"
       },
       "confirm": {

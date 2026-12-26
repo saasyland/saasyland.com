@@ -3,10 +3,9 @@ import type { ComponentProps, JSX } from "react"
 import { useTranslations } from "use-intl/react"
 
 import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import { TEXT_SEPARATOR } from "~/src/modules/_core/constants/text"
-
-import { cn } from "~/src/lib/cn"
 
 interface PostTagsProps extends Omit<ComponentProps<"p">, "children"> {
   readonly tags: BlogPostSummary["tags"]

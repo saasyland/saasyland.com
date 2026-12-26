@@ -4,7 +4,7 @@ import { type FieldErrors, fieldErrorMessage, isFieldInvalid } from "~/src/integ
 
 import { COURSE_VALIDATION_PARAMS } from "~/src/modules/course/course.constants"
 
-import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
+import { ValidationFieldError } from "~/src/presentation/components/custom/feedback/validation-field-error"
 
 interface CourseFieldErrorProps {
   readonly field: FieldErrors

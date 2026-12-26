@@ -11,7 +11,7 @@ metaDescription: "The /admin shell and dashboard: figures against the previous p
 
 - `AdminSidebar`, built from `ADMIN_NAVIGATION` in `src/data/navigation.ts`, which groups the entries the [features](/docs/conventions/testing#tests-follow-the-features) contribute, each with its icon: Overview (Dashboard, Analytics), Catalog (Products, Discount codes), Sales (Orders), Content (Courses, Newsletter, Blog) and Administration (User management, Settings). It shows only the entries whose page the signed-in role can open, so an editor sees Dashboard, Courses, Newsletter, Blog and Settings. Every entry opens a working screen; a screen with no real source of data has no route, no menu entry and no palette entry (see [Real data only](#real-data-only)). The entry of the page on screen carries `aria-current="page"` and an accent bar. The button beside the breadcrumbs collapses the sidebar to its icons, each named in a tooltip, and on a phone opens it as a sheet.
 - `AdminBreadcrumbs`, the search button of `AdminCommandPalette` and `KeyboardShortcutsListener` in the top bar.
-- `PageHeader` (`custom/page-header.tsx`) at the top of every admin and workspace page: the title, a description, the page's actions on the right, an optional back link above the title and optional tabs under it, closed by a rule. The actions take a line of their own when they would leave the title and the description less than `16rem`, and the tabs, `PageHeaderTabs` (`custom/page-header-tabs.tsx`), wrap onto as many rows as they need. `PageHeaderPending` draws the same shape in each page's `pendingComponent`.
+- `PageHeader` (`custom/page/page-header.tsx`) at the top of every admin and workspace page: the title, a description, the page's actions on the right, an optional back link above the title and optional tabs under it, closed by a rule. The actions take a line of their own when they would leave the title and the description less than `16rem`, and the tabs, `PageHeaderTabs` (`custom/page/page-header-tabs.tsx`), wrap onto as many rows as they need. `PageHeaderPending` draws the same shape in each page's `pendingComponent`.
 - The user widget in the sidebar footer, with a link to settings, **Keyboard shortcuts** and `SignOutMenuItem`.
 - The wordmark at the top of the sidebar, which links to the home page.
 
@@ -37,7 +37,7 @@ Every search is a server function behind `authorized(...)`, and the palette leav
 
 ### Keyboard shortcuts
 
-Pressing `?` anywhere in the console or the workspace, outside a text field and without a modifier key, opens a dialog that lists the keyboard shortcuts; **Keyboard shortcuts** in the user widget's menu, and in the workspace's sidebar, opens the same dialog. `useKeyboardShortcut` (`src/hooks/use-keyboard-shortcut.ts`) listens on `document` for `?` and for the palette's ⌘K or Ctrl+K while the component that opens each one is mounted. `KEYBOARD_SHORTCUTS` in `src/data/navigation.ts` is the one list of them, each with its keys, the full key of its label in `navigation.auth.json` and the scope it works in, from `SHORTCUT_SCOPE` in `src/data/navigation.constants.ts`: anywhere in either area, or inside the command palette. `KeyboardShortcutsDialog` in `custom/keyboard-shortcuts/keyboard-shortcuts-dialog.tsx` draws each key with the shadcn `Kbd`, and the palette's footer draws the palette's shortcuts from the same list. `mod` stands for ⌘ on Apple platforms and Ctrl elsewhere: `ModifierKey` (`custom/modifier-key.tsx`) draws both, and the `apple` variant in `globals.css` shows one from the first paint, once `keyboardPlatformScript` (`src/lib/keyboard-platform.ts`) has marked `<html>` with `data-platform` in the document's head.
+Pressing `?` anywhere in the console or the workspace, outside a text field and without a modifier key, opens a dialog that lists the keyboard shortcuts; **Keyboard shortcuts** in the user widget's menu, and in the workspace's sidebar, opens the same dialog. `useKeyboardShortcut` (`src/hooks/use-keyboard-shortcut.ts`) listens on `document` for `?` and for the palette's ⌘K or Ctrl+K while the component that opens each one is mounted. `KEYBOARD_SHORTCUTS` in `src/data/navigation.ts` is the one list of them, each with its keys, the full key of its label in `navigation.auth.json` and the scope it works in, from `SHORTCUT_SCOPE` in `src/data/navigation.constants.ts`: anywhere in either area, or inside the command palette. `KeyboardShortcutsDialog` in `custom/keyboard-shortcuts/keyboard-shortcuts-dialog.tsx` draws each key with the shadcn `Kbd`, and the palette's footer draws the palette's shortcuts from the same list. `mod` stands for ⌘ on Apple platforms and Ctrl elsewhere: `ModifierKey` (`custom/keyboard-shortcuts/modifier-key.tsx`) draws both, and the `apple` variant in `globals.css` shows one from the first paint, once `keyboardPlatformScript` (`src/lib/navigation/keyboard-platform.ts`) has marked `<html>` with `data-platform` in the document's head.
 
 | Keys       | Scope           | Does                                   |
 | ---------- | --------------- | -------------------------------------- |
@@ -138,7 +138,7 @@ The card lists the <RepositoryFact name="adminPreviewPageSize" /> accounts creat
 
 ## Real data only
 
-Every number and row the admin shows is read by a server function behind `authorized(...)`: from D1 by a module use case, from Polar for the products, and from the build's blog indexes for the blog list. The lint rule `admin-data/no-literal-data` in `src/platform/lint/admin-data-plugin.ts` keeps it that way: `bun run check` fails when a file under `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` or `src/data/admin*.ts` declares
+Every number and row the admin shows is read by a server function behind `authorized(...)`: from D1 by a module use case, from Polar for the products, and from the build's blog indexes for the blog list. The lint rule `admin-data/no-literal-data` in `src/lib/lint/admin-data-plugin.ts` keeps it that way: `bun run check` fails when a file under `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` or `src/data/admin*.ts` declares
 
 - a list of two or more numbers, which is a hardcoded series;
 - a list of two or more records that carry a number, other than their sort position (`order`);
@@ -146,7 +146,7 @@ Every number and row the admin shows is read by a server function behind `author
 - a constant named after demo, dummy, fake, lorem, mock or sample data, or an upper-case constant that names a placeholder;
 - a dashboard statistic whose `Value` reads no query with `useSuspenseQuery` or `useQuery`.
 
-Tests build their own rows, so the rule is off for them. `src/platform/lint/__test__/admin-data-plugin.test.ts` lists what it accepts and what it rejects. A screen whose data has no source yet is not built until the source exists.
+Tests build their own rows, so the rule is off for them. `src/lib/lint/__test__/admin-data-plugin.test.ts` lists what it accepts and what it rejects. A screen whose data has no source yet is not built until the source exists.
 
 ## Related guides
 

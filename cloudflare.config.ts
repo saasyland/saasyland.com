@@ -1,12 +1,12 @@
 import { type WorkerConfig, bindings, defineConfig, defineWorker, triggers } from "cf/config"
 
-import { ANALYTICS_DATASET } from "./src/integrations/cloudflare/analytics-engine.constants.ts"
-import { DEPLOYED_HOSTS, ENVIRONMENT, PREVIEW_WORKER } from "./src/modules/_core/constants/api.ts"
+import { ANALYTICS_DATASET } from "./src/integrations/cloudflare-analytics-engine/analytics-engine.constants.ts"
+import { DEPLOYED_HOSTS, ENVIRONMENT, type Environment, PREVIEW_WORKER } from "./src/modules/_core/constants/api.ts"
 import { REFRESH_SCHEDULE } from "./src/modules/_core/constants/schedule.ts"
 import { APP_DOMAIN, APP_SLUG } from "./src/presentation/branding/index.ts"
 
 const SERVER_ENTRYPOINT = "./src/server.ts"
-const TEST_ENTRYPOINT = "./src/platform/testing/worker.ts"
+const TEST_ENTRYPOINT = "./src/lib/testing/worker.ts"
 const TRACES_HEAD_SAMPLING_RATE = 0.1
 const DATABASE_PREFIX = APP_DOMAIN.replaceAll(".", "_")
 
@@ -35,8 +35,6 @@ const SECRETS = {
   RESEND_EMAIL_FROM: bindings.secret(),
 }
 
-type Mode = (typeof ENVIRONMENT)[keyof typeof ENVIRONMENT]
-
 const resources = ({
   bucketSuffix,
   cacheId,
@@ -46,7 +44,7 @@ const resources = ({
   readonly bucketSuffix: string
   readonly cacheId: string
   readonly databaseId: string
-  readonly mode: Mode
+  readonly mode: Environment
 }) => ({
   ...SECRETS,
   ANALYTICS: bindings.analyticsEngineDataset({ name: ANALYTICS_DATASET }),
@@ -111,20 +109,18 @@ const WORKERS = {
     },
     name: APP_SLUG,
   },
-} satisfies Record<Mode, Partial<WorkerConfig>>
+} satisfies Record<Environment, Partial<WorkerConfig>>
 
-const WORKERS_BY_MODE = new Map<string | undefined, (typeof WORKERS)[Mode]>(Object.entries(WORKERS))
+const WORKERS_BY_MODE = new Map<string | undefined, (typeof WORKERS)[Environment]>(Object.entries(WORKERS))
 
 export const worker = defineWorker(({ mode }) => {
   const selected = WORKERS_BY_MODE.get(mode)
 
-  if (selected === undefined) {
-    throw new Error(
-      `cloudflare.config.ts has no Worker for --mode ${String(mode)}; pass --mode ${[...WORKERS_BY_MODE.keys()].join(", --mode ")}.`,
-    )
+  if (selected) {
+    return { ...SETTINGS, ...selected }
   }
 
-  return { ...SETTINGS, ...selected }
+  throw new Error(`cloudflare.config.ts has no Worker for --mode ${mode}; pass --mode ${[...WORKERS_BY_MODE.keys()].join(", --mode ")}.`)
 })
 
 export default defineConfig({ worker })

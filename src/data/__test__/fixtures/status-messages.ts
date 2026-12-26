@@ -13,7 +13,7 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { FEATURE_STATUS } from "~/src/data/navigation.constants"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 const MESSAGES_DIRECTORY = join(import.meta.dirname, "../../../../messages")
 

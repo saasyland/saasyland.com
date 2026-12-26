@@ -8,7 +8,7 @@ import {
   ProgressBar as ProgressPrimitive,
 } from "react-aria-components"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 const PROGRESS_FULL_PERCENT = 100
 

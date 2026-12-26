@@ -54,4 +54,4 @@ export const visualName = ({
   readonly locale: VisualLocale
   readonly target: string
   readonly viewport: VisualViewport
-}): string => `${target}-${locale}-${String(viewport.width)}.png`
+}): string => `${target}-${locale}-${viewport.width}.png`

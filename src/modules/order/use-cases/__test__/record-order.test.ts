@@ -4,8 +4,6 @@ import type { models } from "@polar-sh/sdk/2026-10"
 import { eq } from "drizzle-orm"
 import { describe, expect, it } from "vite-plus/test"
 
-import { type PolarProduct, polarCustomer, polarOrder, polarOrderDiscount } from "~/src/platform/testing/lib/polar"
-
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 
@@ -13,6 +11,8 @@ import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { order } from "~/src/modules/order/order.schema"
 import { recordOrder } from "~/src/modules/order/use-cases/record-order"
 import { user } from "~/src/modules/user/user.schema"
+
+import { type PolarProduct, polarCustomer, polarOrder, polarOrderDiscount } from "~/src/lib/testing/lib/polar"
 
 const PRODUCT = {
   id: "product-recorded",

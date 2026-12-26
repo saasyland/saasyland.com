@@ -2,6 +2,7 @@ import { type JSX, useId } from "react"
 
 import { useForm } from "@tanstack/react-form"
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
+import { useRouter } from "@tanstack/react-router"
 import { LocateFixed } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
@@ -18,13 +19,14 @@ import { userZodSchemas } from "~/src/modules/user/user.zod"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { resolveTimezone } from "~/src/lib/timezone"
+import { resolveTimezone } from "~/src/lib/time/timezone"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
-import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
 import { TimezoneCombobox } from "~/src/presentation/components/custom/settings/timezone-combobox"
+
+import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/styles/classes/settings"
 
 const preferencesSchema = userZodSchemas.updatePreferences
 
@@ -32,6 +34,7 @@ export const PreferencesCard = (): JSX.Element => {
   const t = useTranslations()
   const descriptionId = useId()
   const queryClient = useQueryClient()
+  const router = useRouter()
   const errorMessage = useErrorMessage()
   const timezone = useSuspenseQuery(getCurrentSessionQuery).data?.user.timezone ?? I18N.DEFAULT_TIMEZONE
 
@@ -44,6 +47,7 @@ export const PreferencesCard = (): JSX.Element => {
 
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEYS.CURRENT })
+      await router.invalidate()
       toast.success(t("components.custom.preferences-card.saved"))
     },
   })
@@ -84,13 +88,13 @@ export const PreferencesCard = (): JSX.Element => {
                     const browserTimezone = resolveTimezone()
 
                     const code = TIMEZONE_CODES.find((candidate) => resolveTimezone(candidate) === browserTimezone)
-                    if (code === undefined) {
-                      toast.error(t("components.custom.preferences-card.timezone.unsupported", { timezone: browserTimezone }))
+                    if (code) {
+                      field.handleChange(code)
 
                       return
                     }
 
-                    field.handleChange(code)
+                    toast.error(t("components.custom.preferences-card.timezone.unsupported", { timezone: browserTimezone }))
                   }}
                   size="sm"
                   variant="outline"

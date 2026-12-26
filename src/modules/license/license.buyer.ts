@@ -6,13 +6,13 @@ import type { PriceSnapshot } from "~/src/integrations/polar/polar.price-snapsho
 
 import { requestCountry } from "~/src/modules/_core/utils/country"
 import { toMinorUnits } from "~/src/modules/_core/utils/currency"
-import type { LicenseTier } from "~/src/modules/license/license.constants"
+import { type LicenseTier, PPP_COOKIE, PPP_DECLINED, PPP_PERCENT } from "~/src/modules/license/license.constants"
 import { tierAmount } from "~/src/modules/license/license.ppp"
-import { PPP_COOKIE, PPP_DECLINED, PPP_PERCENT, pppMultiplierKey, regionalPrice } from "~/src/modules/license/license.pricing"
+import { pppMultiplierKey, regionalPrice } from "~/src/modules/license/license.pricing"
 
 import { TIER_PRICES } from "~/src/data/license"
 
-import { readCookie } from "~/src/lib/cookie"
+import { readCookie } from "~/src/lib/http/cookie"
 
 const hasDeclined = (): boolean => readCookie({ header: getRequest().headers.get("Cookie"), name: PPP_COOKIE }) === PPP_DECLINED
 

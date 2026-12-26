@@ -15,7 +15,7 @@ const NO_CHANGES = "Nothing to import: the courses here already match the file."
 
 const curriculum = courseZodSchemas.courseDocument.parse(JSON.parse(readFileSync(COURSE_CURRICULUM_FILE, "utf8")))
 const [firstCourse] = curriculum.courses
-const DELETE_CURRICULUM = `Delete ${String(curriculum.courses.length)} courses`
+const DELETE_CURRICULUM = `Delete ${curriculum.courses.length} courses`
 
 const checkCurriculum = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }) => {
   await appPage.open("/admin/courses")

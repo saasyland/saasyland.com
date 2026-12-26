@@ -4,13 +4,12 @@ import { toast } from "sonner"
 import { useLocale, useTimeZone, useTranslations } from "use-intl/react"
 
 import { POLAR_DISCOUNTS_QUERY_KEY, POLAR_DISCOUNT_DURATION, POLAR_DISCOUNT_TYPE } from "~/src/integrations/polar/polar.constants"
+import { type PolarDiscountFormValues, polarDiscountFormSchema } from "~/src/integrations/polar/polar.discount-form"
 import { createPolarDiscountMutation, polarDiscountsQuery } from "~/src/integrations/polar/polar.discounts"
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
-
-import { type PolarDiscountFormValues, polarDiscountFormSchema } from "~/src/lib/discount-form"
 
 const EMPTY_DISCOUNT: PolarDiscountFormValues = {
   amount: "",

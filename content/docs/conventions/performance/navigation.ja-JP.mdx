@@ -18,7 +18,7 @@ metaTitle: "パフォーマンス：ナビゲーションとプリロード"
 
 スケルトンが表示されるのは `defaultPendingMs`（<RepositoryFact name="navigationPendingMs" unit="millisecond" />）が過ぎ、ルーターがそれを描画できるようになってからで、それまでクリックしてもページはそのままでした。Slow 4G と 4 倍遅い CPU では、ブラウザーがまだコードを読み込んでいないドキュメントページへ `/features` からクリックすると、0.5 秒間何も表示されず、そのあとドキュメントのスケルトンが表示されました。訪問者がポインターを動かし始めたばかりのときは、ヘッダーのプリロードがまだダウンロード中で、次のルートのメッセージも届いておらず、スケルトンもそれを待つため、1.3～1.6 秒間何も表示されませんでした。
 
-`NavigationProgress`（`src/presentation/components/custom/navigation-progress.tsx`）は、ルーターのステータスが `pending` の間、ウィンドウの上端に高さ 2 px のバーを描きます。リンク、フォーム、リダイレクト、`router.navigate` のどれがナビゲーションを始めたかは問いません。
+`NavigationProgress`（`src/presentation/components/custom/document/navigation-progress.tsx`）は、ルーターのステータスが `pending` の間、ウィンドウの上端に高さ 2 px のバーを描きます。リンク、フォーム、リダイレクト、`router.navigate` のどれがナビゲーションを始めたかは問いません。
 
 - ステータスは `useRouterState` で読み取り、ルーターがアイドルの間は何も描画しません。
 - バーは表示までに <RepositoryFact name="navigationProgressDelayMs" unit="millisecond" />（`NAVIGATION_PROGRESS_DELAY_MS`、その `animation-delay`）待つので、ホバーでルーターがプリロードしたナビゲーションのように、それより早く終わるナビゲーションでちらつくことはありません。
@@ -51,7 +51,7 @@ metaTitle: "パフォーマンス：ナビゲーションとプリロード"
 
 そこで `Navigation` は、訪問者が表示中のページを操作し、そのページがアイドルになると、`HEADER_NAVIGATION` の各項目のページを TanStack Router を通じてプリロードします。新しい isolate はクリックの前に起動し、クリック時にはページのコードとデータがルーターのキャッシュにあります。`useHeaderPreload`（`src/hooks/use-header-preload.ts`）のエフェクトが各項目について `router.preloadRoute` を呼び出し、その呼び出しを `preloadAfterInteraction` でスケジュールします。
 
-```ts title="src/lib/interaction-preload.ts"
+```ts title="src/lib/browser/interaction-preload.ts"
 const schedule = ({ preload, signal }: { readonly preload: () => void; readonly signal: AbortSignal }): void => {
   if (dataSaverSchema.safeParse(navigator).success) {
     return
@@ -73,7 +73,7 @@ const schedule = ({ preload, signal }: { readonly preload: () => void; readonly 
 }
 ```
 
-- `preloadAfterInteraction`（`src/lib/interaction-preload.ts`）はまず、<RepositoryFact name="preloadInteractionEvents" />（`PRELOAD_INTERACTION_EVENTS`）のうち最初に起きたものを待ちます。要素へのフォーカスの移動、キー、マウスボタンや画面に触れた指の押下、そしてポインターの移動です。人はクリックの前にこのどれかを送ります。ポインターはリンクへ向かって動き、指はスクロールやメニューを開くために画面に触れ、Tab キーはフォーカスを動かします。リスナーはパッシブで、キャプチャフェーズで `window` に登録し、どれか一つに最初のイベントが届くとすべてを外します。
+- `preloadAfterInteraction`（`src/lib/browser/interaction-preload.ts`）はまず、<RepositoryFact name="preloadInteractionEvents" />（`PRELOAD_INTERACTION_EVENTS`）のうち最初に起きたものを待ちます。要素へのフォーカスの移動、キー、マウスボタンや画面に触れた指の押下、そしてポインターの移動です。人はクリックの前にこのどれかを送ります。ポインターはリンクへ向かって動き、指はスクロールやメニューを開くために画面に触れ、Tab キーはフォーカスを動かします。リスナーはパッシブで、キャプチャフェーズで `window` に登録し、どれか一つに最初のイベントが届くとすべてを外します。
 - 次に `load` イベントを待ち、さらに `requestIdleCallback` を待つので、プリロードがページ自身のリクエスト、Largest Contentful Paint、ハイドレーションと競合することはありません。Safari には `requestIdleCallback` がないため、そこでは `load` の <RepositoryFact name="idleFallbackDelayMs" unit="millisecond" /> 後まで待ちます。待機を取り消す関数を返し、その前にヘッダーがアンマウントされたりページが変わったりすると、エフェクトがそれを呼び出します。
 - データセーバー（`navigator.connection.saveData`）を有効にした訪問者には何もプリロードしません。
 - すべての訪問者が操作を待つのは、アイドル時に始まるプリロードが、誰も触れていないページの Total Blocking Time を押し上げていたからです。2026 年 12 月 7 日に saasyland.com を PageSpeed Insights で計測したとき、Lighthouse のユーザーエージェントはクローラーを名乗っておらず（モバイルでは Moto G Power 上の Chrome 157 のもの）、プリロードはすべての実行で動いていました。モバイルで 1.6 秒の `load` イベントの後、約 2.5 秒からさらに 84 件のリクエストを送りました。ドキュメント、ブログ、検索、サインインのルート向けの 413 KB の JavaScript で、`mdx`（61 KB）、Fumadocs、ドキュメントとブログの検索インデックス、`Dialog`、`auth.oauth`、`checkout-activation` などと、2 件のサーバー関数の呼び出しです。そのコードの評価で 3.1〜3.4 秒に 123 ms、56 ms、55 ms の長いタスクが生じ、モバイルの Total Blocking Time 120 ms のうち約 85 ms を占め、Time to Interactive を 3.4 秒まで遅らせました。デスクトップでは同じ時間帯に約 1.2 MB を読み込んでいました。Lighthouse は操作しないので、今はページそのものだけを計測します。
@@ -132,7 +132,7 @@ TanStack Router 自体のデフォルトの遅延は 50 ms です。40 ms の遅
 `build.modulePreload` はオフなので（[ページは CSS とフォントを先に読み込む](/docs/conventions/performance/css-fonts-media#pages-load-css-and-fonts-first)）、ブラウザーは遅延読み込みするチャンクの import をそのチャンクを解析して初めて見つけます。まだ何も読み込んでいないコンソールのページは、ルートのチャンクを取得したあと、ローダーが始められるまでにさらに最大 4 段の import を取得し、そのうえ `vite.config.ts` がコンポーネントから分けていたローダー自身のチャンクも取得していました。リクエストごとに 40 ms の遅延を加えた `bun run build:test` のビルドでは、**ダッシュボード**のクリックが最初のサーバー関数より前にスクリプトだけで 340 ms を使い、ページは必要以上に長くスケルトンを表示していました。
 
 - 管理画面のレイアウトが `/admin` で、顧客アプリのレイアウトが `/app` で呼び出す `useWorkspacePreload`（`src/hooks/use-workspace-preload.ts`）は、訪問者がページを操作し、ブラウザーがアイドルになった時点で（[ヘッダー](#the-headers-pages-load-before-a-click)と同じ `preloadAfterInteraction`）、ルートのルートと、パスパラメーターのないその領域のすべてのページのコードを `router.loadRouteChunk` で、そのメッセージを `preloadNamespaces` で読み込みます。データは読み込まないので、ガードもローダーもサーバー関数も実行されません。注文、ユーザー、コースのようにパスパラメーターのあるページは、これまでどおりリンクにポインターが留まったときに読み込みます。
-- `vite.config.ts` は `/admin` と `/app` の下の各ルートのローダーをコンポーネントのチャンクに置きます（`src/lib/workspace-routes.ts` の `isWorkspaceRoute` を `splitBehavior` で使用）。ページのコードを先に読み込むとローダーも読み込まれ、クリックするとすぐにサーバー関数が始まります。それ以外のルートは、ローダーを独立したチャンクに置いたままです。
+- `vite.config.ts` は `/admin` と `/app` の下の各ルートのローダーをコンポーネントのチャンクに置きます（`src/lib/account/workspace-routes.ts` の `isWorkspaceRoute` を `splitBehavior` で使用）。ページのコードを先に読み込むとローダーも読み込まれ、クリックするとすぐにサーバー関数が始まります。それ以外のルートは、ローダーを独立したチャンクに置いたままです。
 - エントリースクリプトは変わりません。パスパラメーターのないコンソールのページで、gzip 後に約 330 KiB の JavaScript が増えます。管理者のブラウザーはこれをポインターが最初に動いたあとに一度だけ読み込み、次のデプロイまで保持します。
 - ワークスペースのルートだけで `modulePreload` を再び有効にし、そのチャンクだけを挙げる `resolveDependencies` を使う方法も計測しましたが採用しませんでした。Vite はすべての遅延 import の依存リストをエントリースクリプトに書き込むため、公開ページを含むすべてのページでエントリースクリプトが 27 KB（gzip 後 8.2 KB）増えました。
 
@@ -191,7 +191,7 @@ TanStack Router は、レイアウトの `beforeLoad` をその配下へのナ�
 | 押してからページまで（初回） | 128 ms (38–270) | 34 ms (16–91) |
 | 押してからページまで（再訪） | 16 ms (14–34)   | 16 ms (9–33)  |
 
-`RouterLink`（`src/presentation/components/custom/router-link.tsx`）は、テキストリンクに同じことをします。React Aria の `Link` に `createLink(Link)` を重ねたもので、React Aria の押下、ホバー、フォーカスの状態を保ち、`<Link>` と同じように `to`、`hash`、`params` を受け取ります。「箱の中身」と `/features` の機能リンク、カタログの下にあるロードマップへのリンク、ランディングページ、製品ページ、`/admin/analytics` のドキュメントへのリンクは、`href` を持つ React Aria の `Link` だったので、機能の上でポインターを止めても何も読み込まれず、クリックはドキュメントページのコード、インデックス、コンパイル済み MDX を待っていました。今は `RouterLink` です。時間は[遅いナビゲーションはすぐに進行状況を表示する](#a-slow-navigation-shows-its-progress-at-once)にあります。
+`RouterLink`（`src/presentation/components/custom/navigation/router-link.tsx`）は、テキストリンクに同じことをします。React Aria の `Link` に `createLink(Link)` を重ねたもので、React Aria の押下、ホバー、フォーカスの状態を保ち、`<Link>` と同じように `to`、`hash`、`params` を受け取ります。「箱の中身」と `/features` の機能リンク、カタログの下にあるロードマップへのリンク、ランディングページ、製品ページ、`/admin/analytics` のドキュメントへのリンクは、`href` を持つ React Aria の `Link` だったので、機能の上でポインターを止めても何も読み込まれず、クリックはドキュメントページのコード、インデックス、コンパイル済み MDX を待っていました。今は `RouterLink` です。時間は[遅いナビゲーションはすぐに進行状況を表示する](#a-slow-navigation-shows-its-progress-at-once)にあります。
 
 ## 関連ページ
 

@@ -1,7 +1,14 @@
 import type { models } from "@polar-sh/sdk/2026-10"
 import * as zod from "zod"
 
-import { signedPolarWebhook } from "~/src/platform/testing/lib/polar"
+import { POLAR_DISPUTE_STATUSES, POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
+
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { LICENSE_CHECKOUT_FIELD, LICENSE_TIERS, LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
+import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
+
+import { attempt } from "~/src/lib/errors/result"
+import { signedPolarWebhook } from "~/src/lib/testing/lib/polar"
 import {
   createGuestPolarOrder,
   createPolarDispute,
@@ -16,16 +23,8 @@ import {
   refundPolarOrder,
   revokePolarLicenseKey,
   seedPolarLicenseKey,
-} from "~/src/platform/testing/mocks/polar"
-import { applyPolarCheckoutDiscount, polarCheckouts } from "~/src/platform/testing/mocks/polar-checkouts"
-
-import { POLAR_DISPUTE_STATUSES, POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
-
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { LICENSE_CHECKOUT_FIELD, LICENSE_TIERS, LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
-import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
-
-import { attempt } from "~/src/lib/result"
+} from "~/src/lib/testing/mocks/polar"
+import { applyPolarCheckoutDiscount, polarCheckouts } from "~/src/lib/testing/mocks/polar-checkouts"
 
 import { TEST_LICENSES, TEST_MACHINES_LICENSE } from "~/e2e/data/licenses"
 import { TEST_WORKER_KIND, type TestWorkerEntry } from "~/e2e/data/worker"
@@ -95,7 +94,7 @@ export const LICENSE_TEST_WORKER = [
 
     respond: ({ url }) => {
       const customer = url.searchParams.get("customer") ?? ""
-      if (customer.length === 0) {
+      if (customer === "") {
         return Promise.resolve(Response.json({ error: "A customer external ID is required" }, { status: HTTP_STATUS.BAD_REQUEST }))
       }
 
@@ -170,7 +169,7 @@ export const LICENSE_TEST_WORKER = [
 
     respond: ({ env, url }) => {
       const checkoutId = url.searchParams.get("checkout") ?? ""
-      if (checkoutId.length === 0) {
+      if (checkoutId === "") {
         return Promise.resolve(Response.json({ error: "A checkout ID is required" }, { status: HTTP_STATUS.BAD_REQUEST }))
       }
 

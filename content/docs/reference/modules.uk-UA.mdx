@@ -16,30 +16,40 @@ metaDescription: "Усі модулі в src/modules: таблиці бази д
 Більшість модулів містять лише `<table>.schema.ts`, `.zod.ts`, `.constants.ts`, `.types.ts`, `.utils.ts` і `use-cases/`. Деякі модулі мають більше файлів:
 
 - `course/course.outline.ts`: `readCourseOutline`, розділи й уроки опублікованого курсу для глядача, спільні для `get-course` і `get-lesson`
+- `course/course.continue-learning.ts`: `loadContinueLearning`, що запускає запит курсів, які клієнт почав, і `lastOpenedCourse`, той, що відкритий останнім
+- `course/course.sync.ts`: `syncCourses`, яку `scripts/sync-courses.ts` виконує, щоб скопіювати опубліковані курси з однієї бази D1 в іншу
 - `course/course.curriculum.ts`: програма курсу як один список рядків розділів і уроків, місця, куди можна перетягнути розділ або урок, і порядок після переміщення (`curriculumRows`, `canDropInCurriculum`, `moveInCurriculum`, `curriculumOrder`); чистий
-- `lesson/lesson.access.ts`: `hasLessonAccess` і тип `Viewer`, а також те, хто може відкривати платні уроки: `COURSE_ACCESS_GRANTS` з наданням ліцензії, записаним прямо в списку, `holdsCourseAccess` і `recordCourseAccessUse`
+- `course/course.search.ts`: `titleOrSlugContains`, умова пошуку за назвою курсу всіма мовами та за його слагом, спільна для таблиці в адмінці та пошуку в її палітрі команд
+- `lesson/lesson.access.ts`: `hasLessonAccess`, тобто хто може відкрити урок, `opensPurchase`, тобто чи є його відкриття першим використанням ліцензії, і тип `Viewer`
 - `lesson/lesson.playable.ts`: `playableVideo`, з’єднання з відео відеоуроку, та `isBeingRecorded`, що відрізняє відеоурок без відео від текстового уроку
 - `lesson-attachment/lesson-attachment.files.ts`: ключі об’єктів R2 для завантажених файлів, їхні безпечні назви й типи вмісту, які можна завантажувати й віддавати
 - `lesson-attachment/lesson-attachment.download.ts`: підписані шляхи для завантаження (`signDownload`, `verifyDownload`)
 - `lesson-attachment/lesson-attachment.delivery.ts`: `serveAttachment`, який відповідає на запити `/media/downloads/` з R2
 - `lesson-attachment/lesson-attachment.objects.ts`: завантажені файли уроків, які видаляються, і їхнє видалення з R2
-- `lesson/lesson.viewer.ts`: `resolveViewer`, який будує глядача із сесії, ролі та доступу до курсів із `COURSE_ACCESS_GRANTS`, `resolveStoredViewer`, який будує його із сесії в D1 для `getLesson` і `getLessonPlayback`, і `recordPaidLessonOpened`, який записує платний урок, відкритий завдяки доступу до курсів
+- `lesson/lesson.viewer.ts`: `resolveViewer`, який будує глядача із сесії, ролі та ліцензії, і `resolveStoredViewer`, який будує його із сесії в D1 для `getLesson` і `getLessonPlayback`
 - `license/license.webhooks.ts`: обробники подій Polar для ліцензії, які викликає `POLAR_EVENT_HANDLERS` (`src/integrations/polar/polar.webhooks.ts`)
+- `license/license.api.constants.ts`: лічильники, помилки та відхилені статуси API ліцензій для CLI
 - `license/license.api.ts`: `licenseApiHandlers`, API ліцензій для CLI, який обслуговують `src/routes/api/cli.v1.*.ts`
 - `license/license.bundles.ts`: ключ R2 і підписана URL-адреса бандла шаблонів випуску (`bundleObjectKey`, `signBundle`, `verifyBundle`)
+- `license/license.features.ts`: `tierFeaturesWith` і `tierFeatureStatuses`, можливості рівня за їхнім станом: доступні, майбутні чи заплановані
+- `license/license.key-mask.ts`: `maskLicenseKey`, ліцензійний ключ, у якому приховано все, крім кінця
+- `license/license.quick-start.ts`: `quickStartStep`, команда CLI, яку клієнт виконує далі: активувати, згенерувати проєкт чи згенерувати ще один
+- `license/license.regional-pricing.ts`: вибір відвідувача платити повну ціну, який зберігається в cookie відмови, та його слухачі
+- `license/license.summary.ts`: стан ліцензії, яким його показує кабінет клієнта, з ключем, який Polar ще не видав, і `loadLicenseSummary`, що запускає його запити
 - `license/license.delivery.ts`: `serveBundle`, який відповідає на запити `/bundles/` з R2
 - `license/license.buyer.ts`: скільки платить покупець поточного запиту: `buyerTierPrice`, ціна з `TIER_PRICES`, яку стягує оплата ліцензії, і `buyerTierAmount`, ціна вищого плану зі знімка цін Polar
 - `license/license.ppp.ts`: ціни планів у країні зі знімка цін Polar (`tierPricesFor`, `tierAmount`, `regionalAmount`)
 - `license/license.pricing.ts`: слоти цін і штамп із цінами, які Worker вписує в сторінку (`TIER_PRICE_SLOT`, `parseTierPrices`), їхні числові формати, cookie відмови та регіональні групи, за якими стягує оплата ліцензії (`PPP_TIERS`)
 - `license/license.rewrite.ts`: `rewriteTierPrices`, перезапис документа, який вписує ціни планів у кожну HTML-сторінку
 - `license/license.upgrade-price.ts`: `upgradePrice`, ціна вищого плану мінус те, що клієнт уже заплатив за ліцензії
-- `license/license.search.ts`: `holdsLicenseKey`, умова, що знаходить обліковий запис із повним ліцензійним ключем і яку пошук користувачів адмінпанелі додає до `SEARCH_MATCHES` у `get-users.ts`
+- `license/license.search.ts`: `holdsLicenseKey`, умова, що знаходить обліковий запис із повним ліцензійним ключем і яку читає пошук користувачів адмінпанелі в `get-users.ts`
 - `license/license.refunds.ts`: `refundEligibility`, що визначає, чи можна зараз повернути кошти за покупку, за її згодою та першим використанням: першим завантаженням шаблонів або першим платним уроком
 - `withdrawal/withdrawal.contracts.ts`: `matchContract` і `accountContract`, активна ліцензія, яку називає заява про відмову від договору, та її умови повернення коштів на той момент
 - `video/video.files.ts`: ключі об’єктів R2 і файли, які можна зберігати й віддавати, разом із їхніми медіатипами
 - `video/video.playback.ts`: підписані шляхи відтворення (`createPlayback`, `verifyPlayback`)
 - `video/video.delivery.ts`: `serveMedia`, який відповідає на запити `/media/` з кешу Workers або з R2
 - `video/video.encoding.ts`: план FFmpeg (рендиції, аргументи, storyboard), який виконують `scripts/publish-video.ts` і `scripts/encode-videos.ts`
+- `video/video.pipeline.ts`: спільне для `scripts/publish-video.ts` і `scripts/encode-videos.ts`: читає запис, виконує план FFmpeg і завантажує файли в R2
 - `video/video.objects.ts`: `removeVideoObjects`, що видаляє з R2 усі файли відео
 - `video-upload/video-upload.files.ts`: ключ R2 вихідного файлу завантаження, типи записів, які воно приймає, його частини та їхні дані форми
 - `video-upload/video-upload.objects.ts`: завантаження уроків, що видаляються, і їх видалення з R2 зі скасуванням незавершених багатокомпонентних завантажень
@@ -53,11 +63,17 @@ metaDescription: "Усі модулі в src/modules: таблиці бази д
 - `course/course.transfer.ts`: документ курсів, який записує експорт і читає імпорт, його пробний прогін та імпорт (`exportCourseDocument`, `planCourseImport`, `applyCourseImport`)
 - `license/license.upgrades.ts`: рівні, вищі за рівень ліцензії, і метадані checkout-а оновлення (`higherTiers`, `upgradeMetadata`)
 - `order/order.checkout.ts`: `createCheckout`, що створює кожен сеанс оплати Polar, який запускає сайт, і `hasOwnCheckout`, що визначає, чи продає якась можливість продукт через власну оплату
+- `order/order.accounts.ts`: `customerAccountIds`, облікові записи клієнтів зі списку в адмінпанелі
+- `order/order.recent.ts`: `loadRecentOrders`, що запускає запит останніх замовлень на панелі керування
+- `order/order.refund-form.ts`: форма повернення коштів в адмінпанелі: її початкові значення, умови та помилки
+- `order/order.revenue-trends.ts`: `netRevenueTrend` і `paidOrdersTrend`, показник періоду поруч із попереднім
+- `product/product.form.ts`: `newPolarProductSchema`, значення форми продукту в адмінпанелі
 - `order/order.disputes.ts`: `orderDisputes`, платіжні спори, які Polar записує щодо замовлення, від найновішого
 - `order/order.invoice.ts`: `ownedOrderInvoice`, яка для замовлення, що не належить обліковому запису, відповідає `NOT_FOUND`, а інакше читає в Polar, чи виставлено рахунок замовлення, і, якщо так, його адресу
 - `order/order.polar.ts`: `polarOrderTerms`, знижка й країна оплати замовлення Polar, і `polarOrderAmounts`, його проміжна сума, сума нетто та повернений податок
 - `newsletter-issue/newsletter-issue.audience.ts`: `issueAudience` і `afterRecipient`, підтверджені підписники, яким іде випуск, і ті, що після останнього, до кого він дійшов
 - `session/session.document.ts`: `isMarkedSignedIn`, який читає позначку в браузері, `subscribeToSessionMark`, який повідомляє `useVisitorWorkspace`, коли позначка з’являється чи зникає, і `markSessionOnDocument`, слухач кешу запитів у `getRouter`, що ставить позначку, коли запит сесії отримує сесію, і знімає її, коли не отримує жодної
+- `session/session.email-confirmation.ts`: `awaitsConfirmation`, чи чекає сторінка, доки відвідувач підтвердить свою адресу електронної пошти в іншій вкладці
 - `session/session.rewrite.ts`: `markSession`, перезапис документа, який встановлює `data-session` (`SESSION_ATTRIBUTE`) на `<html>` для запиту з cookie сесії та надсилає цю сторінку з <RepositoryFact name="cacheControlPrivate" />, `carriesSessionCookie`, яка шукає cookie, не читаючи бази даних; `SESSION_ATTRIBUTE` і назви cookie в тому вигляді, у якому їх задає Better Auth (`SESSION_COOKIE_NAMES`), лежать у `session.constants.ts`, тож код браузера й браузерні тести імпортують їх без типів Worker
 - `verification/verification.links.ts`: `verifyEmailLink`, лише серверне посилання на сторінку підтвердження, яке містять лист підтвердження та лист повторної реєстрації, мовою сторінки, на яку воно повертає.
 - `audit-log/audit-log.plugin.ts`: `auditLogPlugin`, серверні хуки Better Auth, що виконуються після ендпоінтів і записують блокування, розблокування, зміни ролей, початок і завершення входу від імені та видалення облікових записів

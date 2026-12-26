@@ -15,10 +15,10 @@ import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 
 import { useRole } from "~/src/hooks/use-role"
 
-import { recordHead } from "~/src/lib/not-found"
-import { attemptAsync } from "~/src/lib/result"
+import { attemptAsync } from "~/src/lib/errors/result"
+import { recordHead } from "~/src/lib/seo/not-found"
 
-import { AnchorButton } from "~/src/presentation/components/shadcn/button"
+import { AnchorButton } from "~/src/presentation/components/shadcn/button/anchor-button"
 
 import { AdminOrderPending } from "~/src/presentation/components/custom/admin/payments/admin-order-pending"
 import { OrderAccount } from "~/src/presentation/components/custom/admin/payments/order-account"
@@ -29,7 +29,7 @@ import { OrderPolarPending } from "~/src/presentation/components/custom/admin/pa
 import { OrderStatusBadge } from "~/src/presentation/components/custom/admin/payments/order-status-badge"
 import { OrderSummary } from "~/src/presentation/components/custom/admin/payments/order-summary"
 import { RefundOrderButton } from "~/src/presentation/components/custom/admin/payments/refund-order-button"
-import { PageHeader } from "~/src/presentation/components/custom/page-header"
+import { PageHeader } from "~/src/presentation/components/custom/page/page-header"
 
 import { ROUTES } from "~/src/routes"
 

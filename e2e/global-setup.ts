@@ -2,8 +2,9 @@ import { execFileSync } from "node:child_process"
 import { realpathSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
-import { LOCAL_SERVER } from "~/src/platform/local-server"
+import { LOCAL_SERVER } from "~/src/modules/_core/constants/local-server"
+
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/programs/executables"
 
 import { SERVER_PORT } from "~/e2e/playwright.config"
 
@@ -26,11 +27,11 @@ export const foreignListeners = ({ directory, port }: { readonly directory: stri
 }
 
 export default function refuseForeignServer(): void {
-  const listeners = foreignListeners({ directory: WORKTREE, port: SERVER_PORT })
+  const listeners = foreignListeners({ directory: WORKTREE, port: SERVER_PORT }).join(", ")
 
-  if (listeners.length > 0) {
+  if (listeners !== "") {
     throw new Error(
-      `Port ${SERVER_PORT} is served from ${listeners.join(", ")}, not from this worktree, ${WORKTREE}, so the suite would test another build and database. Leave that server alone and run the suite on a free port: PLAYWRIGHT_BASE_URL=http://${LOCAL_SERVER.HOST}:<port> bun run test:e2e:pr.`,
+      `Port ${SERVER_PORT} is served from ${listeners}, not from this worktree, ${WORKTREE}, so the suite would test another build and database. Leave that server alone and run the suite on a free port: PLAYWRIGHT_BASE_URL=http://${LOCAL_SERVER.HOST}:<port> bun run test:e2e:pr.`,
     )
   }
 }

@@ -3,24 +3,26 @@ import { useMemo } from "react"
 import { createColumnHelper } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
-import { DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
+import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
 import { FLAG_FILTERS } from "~/src/modules/_core/constants/pagination"
 import { amountWithCode } from "~/src/modules/_core/utils/currency"
+import { customerAccountIds } from "~/src/modules/order/order.accounts"
 import type { Order } from "~/src/modules/order/order.types"
 
-import { accountText } from "~/src/lib/account-text"
-import { customerAccountIds } from "~/src/lib/customer-accounts"
+import { accountText } from "~/src/lib/admin/account-text"
 
 import { CustomerNoAccount } from "~/src/presentation/components/custom/admin/payments/customer-no-account"
 import { CustomerRevenueCell } from "~/src/presentation/components/custom/admin/payments/customer-revenue-cell"
 import { CustomerSignedUpCell } from "~/src/presentation/components/custom/admin/payments/customer-signed-up-cell"
 import { CustomerVerifiedCell } from "~/src/presentation/components/custom/admin/payments/customer-verified-cell"
 import { OrderCustomer } from "~/src/presentation/components/custom/admin/payments/order-customer"
-import { CUSTOMER_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/payments/payments-column-sizes"
 import { CustomerMachines } from "~/src/presentation/components/custom/admin/users/customer-machines"
 import { DataGridDateTimeCell } from "~/src/presentation/components/custom/data-grid/data-grid-date-time-cell"
+
+import { CUSTOMER_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/payments"
 
 type CustomerRow = Order["customerRow"]
 
@@ -61,7 +63,7 @@ export const useCustomerColumns = (): DataGridColumn<CustomerRow>[] => {
         meta: {
           export: ({ user }) => {
             if (user) {
-              return t(user.emailVerified ? "pages.admin.customers.table.yes" : "pages.admin.customers.table.no")
+              return user.emailVerified ? t("pages.admin.customers.table.yes") : t("pages.admin.customers.table.no")
             }
 
             return ""

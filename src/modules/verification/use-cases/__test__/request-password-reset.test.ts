@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { executeMutation } from "~/src/platform/testing/lib/query"
-
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { requestPasswordResetMutation } from "~/src/modules/verification/use-cases/request-password-reset"
+
+import { executeMutation } from "~/src/lib/testing/lib/query"
 
 const HEADERS = new Headers()
 

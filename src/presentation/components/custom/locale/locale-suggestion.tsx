@@ -4,12 +4,12 @@ import { useLocation } from "@tanstack/react-router"
 import { ArrowRight, Languages, X } from "lucide-react"
 import { createTranslator } from "use-intl"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { I18N, LOCALE, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { deLocalizePathname, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { cn } from "~/src/lib/cn"
-import { dismissLocaleSuggestion, dismissOnEscape, settleLocaleSuggestion } from "~/src/lib/locale-suggestion"
+import { dismissLocaleSuggestion, dismissOnEscape, settleLocaleSuggestion } from "~/src/lib/browser/locale-suggestion"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 

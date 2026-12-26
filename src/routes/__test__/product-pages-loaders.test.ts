@@ -7,7 +7,7 @@ import { starCountQuery } from "~/src/integrations/github/github.star-query"
 
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
-import { buildTitle } from "~/src/lib/seo"
+import { buildTitle } from "~/src/lib/seo/seo"
 
 import openSourceMessages from "~/messages/en-US/pages.open-source.json"
 import tanstackStartMessages from "~/messages/en-US/pages.tanstack-start.json"

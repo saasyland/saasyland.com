@@ -1,23 +1,16 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { createContentDirectory, mdx } from "~/src/platform/testing/lib/content-directory"
-import { createGitRepository } from "~/src/platform/testing/lib/git-repository"
-
-import {
-  BLOG_DIRECTORY,
-  DOCS_DIRECTORY,
-  collectBreadcrumbs,
-  createContentIndexes,
-  readingTimeMinutes,
-  tableOfContents,
-} from "~/src/integrations/fumadocs/fumadocs.indexes"
+import { BLOG_DIRECTORY, DOCS_DIRECTORY } from "~/src/integrations/fumadocs/fumadocs.constants"
+import { collectBreadcrumbs, createContentIndexes, readingTimeMinutes, tableOfContents } from "~/src/integrations/fumadocs/fumadocs.indexes"
+import { openSearchIndex, searchIndex } from "~/src/integrations/fumadocs/fumadocs.search-index"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { BLOG_AUTHOR, BLOG_TAG } from "~/src/data/blog"
 
-import { openSearchIndex, searchIndex } from "~/src/lib/search-index"
+import { createContentDirectory, mdx } from "~/src/lib/testing/lib/content-directory"
+import { createGitRepository } from "~/src/lib/testing/lib/git-repository"
 
-const coverSrcSet = (image?: string): Promise<string> => Promise.resolve(`copies of ${String(image)}`)
+const coverSrcSet = (image?: string): Promise<string> => Promise.resolve(`copies of ${image}`)
 const WORDS_PER_MINUTE = 220
 
 const DOCS = {

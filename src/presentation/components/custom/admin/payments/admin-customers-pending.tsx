@@ -2,11 +2,12 @@ import type { JSX } from "react"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { CUSTOMER_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/payments/payments-column-sizes"
 import { PaymentsNamePending } from "~/src/presentation/components/custom/admin/payments/payments-name-pending"
 import { CustomerMachinesPending } from "~/src/presentation/components/custom/admin/users/customer-machines-pending"
 import { DataGridPending, type DataGridPendingColumn } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 import { DataGridTextPending } from "~/src/presentation/components/custom/data-grid/data-grid-text-pending"
+
+import { CUSTOMER_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/payments"
 
 const COLUMNS: readonly DataGridPendingColumn[] = [
   { cell: <PaymentsNamePending />, id: "customer", width: CUSTOMER_COLUMN_SIZES.customer },

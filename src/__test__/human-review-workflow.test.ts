@@ -10,7 +10,7 @@ const CHECKOUT_ACTION = "actions/checkout@"
 const PULL_REQUEST_EVENT = "github.event_name == 'pull_request_target'"
 const MERGE_GROUP_EVENT = "github.event_name == 'merge_group'"
 
-const VERIFY_COMMAND = 'bun src/platform/ci/verify-human-review.ts "$RUNNER_TEMP/changed-files.txt"'
+const VERIFY_COMMAND = 'bun src/lib/ci/verify-human-review.ts "$RUNNER_TEMP/changed-files.txt"'
 
 const stepSchema = zod.looseObject({
   env: zod.record(zod.string(), zod.string()).optional(),

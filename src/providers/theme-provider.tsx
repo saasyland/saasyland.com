@@ -4,7 +4,7 @@ import { ClientThemeProvider as WrkszThemeProvider } from "@wrksz/themes/client/
 
 import { THEME } from "~/src/modules/_core/constants/theme"
 
-import { getStoredTheme } from "~/src/lib/theme-selection"
+import { getStoredTheme } from "~/src/lib/browser/theme-selection"
 
 export const ThemeProvider = ({ children }: PropsWithChildren): JSX.Element => (
   <WrkszThemeProvider

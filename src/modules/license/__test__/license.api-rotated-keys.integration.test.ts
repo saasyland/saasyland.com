@@ -2,10 +2,6 @@ import { API_ERROR } from "@saasyland/stack/api"
 import { eq } from "drizzle-orm"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { polarLicenseKeyOf } from "~/src/platform/testing/mocks/polar"
-import { POLAR_LICENSE_KEYS_API } from "~/src/platform/testing/mocks/polar-license-keys"
-import { fetchFromProviders } from "~/src/platform/testing/mocks/providers"
-
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
 
@@ -24,6 +20,10 @@ import {
   licenseRecords,
 } from "~/src/modules/license/__test__/fixtures/license-api"
 import { license } from "~/src/modules/license/license.schema"
+
+import { polarLicenseKeyOf } from "~/src/lib/testing/mocks/polar"
+import { POLAR_LICENSE_KEYS_API } from "~/src/lib/testing/mocks/polar-license-keys"
+import { fetchFromProviders } from "~/src/lib/testing/mocks/providers"
 
 const rotatedOutsideTheSite = async (buyer: Awaited<ReturnType<typeof buy>>) => {
   const { id } = polarLicenseKeyOf(buyer.grant)

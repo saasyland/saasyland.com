@@ -23,7 +23,7 @@ export const deleteLessonAttachment = createServerFn({ method: "POST" })
         .returning({ id: lessonAttachment.id, objectKey: lessonAttachment.objectKey }),
     )
 
-    await removeAttachmentObjects(row.objectKey === null ? [] : [row.objectKey])
+    await removeAttachmentObjects(row.objectKey ? [row.objectKey] : [])
 
     return { id: row.id }
   })

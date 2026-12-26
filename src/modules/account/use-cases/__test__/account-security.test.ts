@@ -1,9 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
-import { signInAs, signOut } from "~/src/platform/testing/lib/session"
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -18,6 +14,10 @@ import { setPasswordMutation } from "~/src/modules/account/use-cases/set-passwor
 import { unlinkAccountMutation } from "~/src/modules/account/use-cases/unlink-account"
 import { session } from "~/src/modules/session/session.schema"
 import { user } from "~/src/modules/user/user.schema"
+
+import { executeMutation, executeQuery } from "~/src/lib/testing/lib/query"
+import { signInAs, signOut } from "~/src/lib/testing/lib/session"
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 const ORIGIN = "http://127.0.0.1:3000"
 const NEW_PASSWORD = "SecretPass1!longer"

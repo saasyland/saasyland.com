@@ -1,7 +1,7 @@
 import type { Route } from "@playwright/test"
 import * as zod from "zod"
 
-import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
 
 import { breadcrumbTrails, englishUrl, nodesOf, structuredDataNodes } from "~/e2e/fixtures/structured-data"
 import { expect, test } from "~/e2e/fixtures/test"

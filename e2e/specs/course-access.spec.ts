@@ -11,7 +11,7 @@ test("a visitor sees the price on a paid lesson, and one who has Complete signs 
   const lesson = testLessonPath(TEST_PAID_LESSON.slug)
   await appPage.open(lesson)
 
-  await expect(page.getByText(`Complete · $${String(LICENSE_TEST_PRICES[LICENSE_TIER.COMPLETE])} one-time`, { exact: true })).toBeVisible()
+  await expect(page.getByText(`Complete · $${LICENSE_TEST_PRICES[LICENSE_TIER.COMPLETE]} one-time`, { exact: true })).toBeVisible()
   const offer = `/app/license?redirect=${encodeURIComponent(lesson)}&tier=${LICENSE_TIER.COMPLETE}`
   await expect(page.getByRole("link", { name: "Get Complete" })).toHaveAttribute(
     "href",
@@ -33,9 +33,7 @@ test.describe("course access through a licence", () => {
     await page.goto(testLessonPath(TEST_PAID_LESSON.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
     await expect(page.getByRole("heading", { name: "This lesson comes with Complete" })).toBeVisible()
-    await expect(
-      page.getByText(`Complete · $${String(LICENSE_TEST_PRICES[LICENSE_TIER.COMPLETE])} one-time`, { exact: true }),
-    ).toBeVisible()
+    await expect(page.getByText(`Complete · $${LICENSE_TEST_PRICES[LICENSE_TIER.COMPLETE]} one-time`, { exact: true })).toBeVisible()
     await expect(page.getByRole("link", { name: "Get Complete" })).toHaveAttribute(
       "href",
       `/app/license?redirect=${encodeURIComponent(testLessonPath(TEST_PAID_LESSON.slug))}&tier=${LICENSE_TIER.COMPLETE}`,

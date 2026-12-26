@@ -3,12 +3,12 @@ import { screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
 import { expect, it, vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { DOCS_PAGE_ASSISTANTS_ID } from "~/src/modules/_core/constants/element-ids"
+
+import { present } from "~/src/lib/testing/lib/present"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import { DocsPageActions } from "~/src/presentation/components/custom/docs/docs-page-actions"
 

@@ -20,7 +20,7 @@ export const DocsPageSource = ({ page: { modified = "", path } }: DocsPageSource
 
   return (
     <p className="mt-12 flex flex-wrap gap-x-6 gap-y-2 text-sm text-fd-muted-foreground [&_a]:underline [&_a]:decoration-fd-muted-foreground/40 [&_a]:underline-offset-4 [&_a]:transition-colors [&_a]:hover:text-fd-foreground [&_a]:hover:decoration-current [&_a]:motion-reduce:transition-none">
-      {modified.length > 0 && (
+      {modified !== "" && (
         <span>
           {t.rich("page.updated", {
             date: format.dateTime(new Date(modified), "calendarDate", { month: "long" }),

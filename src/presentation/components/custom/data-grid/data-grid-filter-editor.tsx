@@ -5,7 +5,8 @@ import { Heading } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
 import { columnLabel } from "~/src/integrations/tanstack-table/table.columns"
-import { DATA_GRID_FILTER, type DataGridFilter } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_FILTER } from "~/src/integrations/tanstack-table/table.constants"
+import type { DataGridFilter } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridFilterColumn } from "~/src/integrations/tanstack-table/table.filters"
 import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
 

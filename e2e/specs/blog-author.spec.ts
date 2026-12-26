@@ -2,16 +2,15 @@ import { globSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import * as zod from "zod"
 
-import { CLIENT_DIR } from "~/src/platform/build-output"
-
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { BLOG_AUTHOR, BLOG_AUTHORS } from "~/src/data/blog"
 
-import { blogAuthorPath } from "~/src/lib/blog-archive"
-import { readPageHead } from "~/src/lib/page-head"
+import { blogAuthorPath } from "~/src/lib/blog/blog-archive"
+import { CLIENT_DIR } from "~/src/lib/build/build-output"
+import { readPageHead } from "~/src/lib/build/page-head"
 
 import { BLOG_POST } from "~/e2e/data/content"
 import { nodesOf, structuredDataNodes } from "~/e2e/fixtures/structured-data"

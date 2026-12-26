@@ -5,10 +5,6 @@ import { act, cleanup, render } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, vi } from "vite-plus/test"
 
-import { stubIdleObservers } from "~/src/platform/testing/lib/idle-observers"
-import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
-import { present } from "~/src/platform/testing/lib/present"
-
 import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -24,8 +20,11 @@ import { Route as BlogArchiveRoute } from "~/src/routes/_site._marketing.blog.pa
 
 import { BLOG_ARCHIVE, BLOG_AUTHOR, BLOG_TAG } from "~/src/data/blog"
 
-import { blogArchivePageCount } from "~/src/lib/blog-archive"
-import { pageAuthor } from "~/src/lib/blog-seo"
+import { blogArchivePageCount } from "~/src/lib/blog/blog-archive"
+import { pageAuthor } from "~/src/lib/blog/blog-seo"
+import { stubIdleObservers } from "~/src/lib/testing/lib/idle-observers"
+import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
+import { present } from "~/src/lib/testing/lib/present"
 
 import pagesBlogMessages from "~/messages/en-US/pages.blog.json"
 import type { RouterContext } from "~/src/router"

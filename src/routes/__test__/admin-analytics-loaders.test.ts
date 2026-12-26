@@ -2,14 +2,13 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { trafficQuery } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.traffic"
 
 import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 import { buyerRetentionQuery } from "~/src/modules/order/use-cases/get-buyer-retention"
 
 import { expectLocalizedAdminPage, expectPrefetched, loadAsAdmin } from "~/src/routes/__test__/fixtures/admin-router"
-
-import { trafficQuery } from "~/src/lib/analytics"
 
 import { ROUTES } from "~/src/routes"
 

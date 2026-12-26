@@ -24,11 +24,11 @@ export const useAuditLogDetails = (): ((entry: AuditLogDetailsEntry) => readonly
         return [reason, t("audit-log.details.permanent")]
       }
 
-      if (role === null) {
-        return []
+      if (role) {
+        return [t("audit-log.details.role", { role: isRole(role) ? t(`filters.role.options.${role}`) : role })]
       }
 
-      return [t("audit-log.details.role", { role: isRole(role) ? t(`filters.role.options.${role}`) : role })]
+      return []
     },
     [t],
   )

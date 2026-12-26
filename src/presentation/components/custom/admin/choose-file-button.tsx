@@ -1,32 +1,31 @@
-import type { ComponentProps, JSX } from "react"
+import type { ComponentProps, JSX, ReactNode } from "react"
 
-import type { LucideIcon } from "lucide-react"
 import { FileTrigger } from "react-aria-components"
 
 import { type FieldErrors, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
 
-import { chosenFile } from "~/src/lib/chosen-file"
+import { chosenFile } from "~/src/lib/files/chosen-file"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
-interface ChooseFileButtonProps extends Pick<ComponentProps<typeof FileTrigger>, "acceptedFileTypes"> {
+interface ChooseFileButtonProps extends Pick<Required<ComponentProps<typeof FileTrigger>>, "acceptedFileTypes"> {
   readonly field: FieldErrors
   readonly fieldId: string
-  readonly icon: LucideIcon
+  readonly icon: ReactNode
   readonly label: string
   readonly onChoose: (file?: File) => void
 }
 
-export const ChooseFileButton = ({ field, fieldId, icon: Icon, label, onChoose, ...props }: ChooseFileButtonProps): JSX.Element => (
+export const ChooseFileButton = (props: ChooseFileButtonProps): JSX.Element => (
   <FileTrigger
+    acceptedFileTypes={props.acceptedFileTypes}
     onSelect={(files) => {
-      onChoose(chosenFile(files))
+      props.onChoose(chosenFile(files))
     }}
-    {...props}
   >
-    <Button aria-describedby={`${fieldId}-error`} aria-invalid={isFieldInvalid(field)} size="sm" variant="outline">
-      <Icon aria-hidden className="size-4" />
-      {label}
+    <Button aria-describedby={`${props.fieldId}-error`} aria-invalid={isFieldInvalid(props.field)} size="sm" variant="outline">
+      {props.icon}
+      {props.label}
     </Button>
   </FileTrigger>
 )

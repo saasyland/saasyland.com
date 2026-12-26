@@ -25,7 +25,7 @@ export const EmailVerificationBanner = (): JSX.Element | undefined => {
     },
   })
 
-  if (unconfirmedEmail.length > 0) {
+  if (unconfirmedEmail !== "") {
     return <EmailVerificationRequest email={unconfirmedEmail} />
   }
 

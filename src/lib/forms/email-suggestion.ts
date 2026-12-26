@@ -1,0 +1,51 @@
+import { EMAIL_DOMAINS } from "~/src/modules/_core/constants/email-domains"
+
+const EMAIL_SEPARATOR = "@"
+const MAX_TYPOS = 2
+const LETTERS_PER_TYPO = 4
+const SWAPPED_LETTERS = 2
+
+interface Spelling {
+  readonly known: string
+  readonly typed: string
+  readonly typos: number
+}
+
+const isWithinTypos = ({ known, typed, typos }: Spelling): boolean => {
+  if (typed === known) {
+    return true
+  }
+
+  if (known !== "" && typed.startsWith(known.charAt(0))) {
+    return isWithinTypos({ known: known.slice(1), typed: typed.slice(1), typos })
+  }
+
+  const isSwapped = typed.startsWith(known.charAt(1)) && known.startsWith(typed.charAt(1))
+  const letters = isSwapped ? SWAPPED_LETTERS : 1
+  const extraLetter = { known, typed: typed.slice(1) }
+  const missingLetter = { known: known.slice(1), typed }
+  const wrongLetters = { known: known.slice(letters), typed: typed.slice(letters) }
+
+  return typos > 0 && [extraLetter, missingLetter, wrongLetters].some((rest) => isWithinTypos({ ...rest, typos: typos - 1 }))
+}
+
+export const suggestEmail = (email: string): string => {
+  const separator = email.lastIndexOf(EMAIL_SEPARATOR)
+  const domain = email.slice(separator + 1).toLowerCase()
+
+  if (separator < 1 || domain === "" || EMAIL_DOMAINS.includes(domain)) {
+    return ""
+  }
+
+  for (let typos = 1; typos <= MAX_TYPOS; typos += 1) {
+    const [closest, ...others] = EMAIL_DOMAINS.filter(
+      (known) => known.length >= typos * LETTERS_PER_TYPO && isWithinTypos({ known, typed: domain, typos }),
+    )
+
+    if (closest) {
+      return others.length === 0 ? `${email.slice(0, separator)}${EMAIL_SEPARATOR}${closest}` : ""
+    }
+  }
+
+  return ""
+}

@@ -2,9 +2,9 @@ import type { JSX } from "react"
 
 import { useFormatter, useTranslations } from "use-intl/react"
 
-import type { Traffic } from "~/src/lib/analytics"
+import type { Traffic } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.traffic"
 
-import { EmptyPanel } from "~/src/presentation/components/custom/admin/dashboard/empty-panel"
+import { EmptyPanel } from "~/src/presentation/components/custom/admin/analytics/empty-panel"
 import { TimeSeriesChart } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart"
 
 interface TrafficChartProps {

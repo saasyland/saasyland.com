@@ -2,9 +2,9 @@ import { screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
 import { expect, it } from "vite-plus/test"
 
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import { SignUpConsent } from "~/src/presentation/components/custom/auth/sign-up-consent"
 

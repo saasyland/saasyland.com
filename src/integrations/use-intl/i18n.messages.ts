@@ -3,12 +3,10 @@ import { type AbstractIntlMessages, type Messages, createTranslator } from "use-
 import * as zod from "zod"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-import { MESSAGES_QUERY_KEY } from "~/src/integrations/use-intl/i18n.constants"
+import { MESSAGES_CACHING, MESSAGES_QUERY_KEY } from "~/src/integrations/use-intl/i18n.constants"
 import { type NamespaceEntry, buildMessageTree, toNamespace } from "~/src/integrations/use-intl/i18n.tree"
 
 import { APP_NAME } from "~/src/presentation/branding"
-
-const MESSAGES_CACHING = { gcTime: Infinity, staleTime: Infinity }
 
 const compiledMessageSchema = zod.union([zod.string(), zod.array(zod.unknown())])
 

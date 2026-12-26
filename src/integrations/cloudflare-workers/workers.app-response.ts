@@ -12,8 +12,16 @@ import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
 import { resolveLocale } from "~/src/integrations/use-intl/i18n.middleware"
 import { isPagePath, localeOfPath } from "~/src/integrations/use-intl/i18n.paths"
 
-import { CACHE_CONTROL, CACHE_CONTROL_HEADER, HTTP_METHOD, HTTP_STATUS, SECURITY_HEADER } from "~/src/modules/_core/constants/api"
+import {
+  CACHE_CONTROL,
+  CACHE_CONTROL_HEADER,
+  CONTENT_TYPE,
+  HTTP_METHOD,
+  HTTP_STATUS,
+  SECURITY_HEADER,
+} from "~/src/modules/_core/constants/api"
 import { DOCUMENT_FILE_NAME, IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/modules/_core/constants/static-files"
+import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
 
 import { attemptAsync } from "~/src/lib/errors/result"
 import { serializeCookie } from "~/src/lib/http/cookie"
@@ -26,7 +34,10 @@ const startHandler = createStartHandler(defaultStreamHandler)
 const serveImmutableFile = async (request: Request): Promise<Response> => {
   const file = await env.ASSETS.fetch(request)
   if (file.status === HTTP_STATUS.NOT_FOUND) {
-    return emptyResponse({ headers: { [CACHE_CONTROL_HEADER]: CACHE_CONTROL.NO_STORE }, status: HTTP_STATUS.NOT_FOUND })
+    return emptyResponse({
+      headers: { [CACHE_CONTROL_HEADER]: CACHE_CONTROL.NO_STORE, "Content-Type": withUtf8Charset(CONTENT_TYPE.PLAIN_TEXT) },
+      status: HTTP_STATUS.NOT_FOUND,
+    })
   }
 
   const response = new Response(file.body, file)

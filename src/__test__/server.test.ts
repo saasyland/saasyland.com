@@ -377,6 +377,7 @@ it.each(MISSING_FILES)(
     expect(assets).toHaveBeenCalledExactlyOnceWith(request)
     expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)
     expect(response.headers.get("cache-control")).toBe(CACHE_CONTROL.NO_STORE)
+    expect(response.headers.get("content-type")).toBe(withUtf8Charset(CONTENT_TYPE.PLAIN_TEXT))
     await expect(response.text()).resolves.toBe("")
     expect(headersNamed({ names: Object.keys({ ...SECURITY_HEADERS, ...HTTPS_SECURITY_HEADERS }), response })).toStrictEqual({
       ...SECURITY_HEADERS,

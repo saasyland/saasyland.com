@@ -2,9 +2,6 @@ import { env } from "cloudflare:workers"
 
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vite-plus/test"
 
-import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -16,6 +13,9 @@ import { VIDEO_QUERY_KEYS } from "~/src/modules/video/video.constants"
 import { videoObjectKey } from "~/src/modules/video/video.files"
 import { video } from "~/src/modules/video/video.schema"
 import type { Video } from "~/src/modules/video/video.types"
+
+import { executeMutation, executeQuery } from "~/src/lib/testing/lib/query"
+import { signInAs } from "~/src/lib/testing/lib/session"
 
 const FIRST_ID = "0195a2b4-6c8d-7e9f-8a0b-000000000001"
 const SECOND_ID = "0195a2b4-6c8d-7e9f-8a0b-000000000002"

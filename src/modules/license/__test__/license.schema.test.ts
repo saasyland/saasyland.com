@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { foreignKeysOf, relationsOf } from "~/src/platform/testing/lib/database-schema"
-
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { license, licenseRelations, revokedLicenseOrder } from "~/src/modules/license/license.schema"
 import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 import { user } from "~/src/modules/user/user.schema"
+
+import { foreignKeysOf, relationsOf } from "~/src/lib/testing/lib/database-schema"
 
 describe("license schema", () => {
   it("ties a licence to the user who bought it, and keeps it with no account when that account is deleted", () => {

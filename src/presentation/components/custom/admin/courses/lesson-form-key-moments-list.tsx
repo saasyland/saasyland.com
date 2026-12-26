@@ -37,7 +37,7 @@ export const LessonFormKeyMomentsList = ({ form, locale, moments, onRemove, ref 
                 <CourseCompactField
                   className="font-mono"
                   field={at}
-                  id={`key-moment-at-${String(index)}`}
+                  id={`key-moment-at-${index}`}
                   label={t("at", { number: index + MOMENT_NUMBER_BASE })}
                 />
               )}
@@ -47,7 +47,7 @@ export const LessonFormKeyMomentsList = ({ form, locale, moments, onRemove, ref 
             {(label) => (
               <CourseCompactField
                 field={label}
-                id={`key-moment-label-${locale}-${String(index)}`}
+                id={`key-moment-label-${locale}-${index}`}
                 label={t("title", { number: index + MOMENT_NUMBER_BASE })}
                 lang={locale}
               />

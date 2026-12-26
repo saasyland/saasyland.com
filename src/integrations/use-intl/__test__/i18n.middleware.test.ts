@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { createCookieHeader } from "~/src/platform/testing/lib/test-request"
-
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { parseLocaleCookie, resolveLocale } from "~/src/integrations/use-intl/i18n.middleware"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+
+import { createCookieHeader } from "~/src/lib/testing/lib/test-request"
+
+import { ROUTES } from "~/src/routes"
 
 const polishCookie = `${I18N.COOKIE_NAME}=pl-PL`
 
@@ -106,16 +108,20 @@ describe("locale resolution request boundary", () => {
     expect(resolveLocale(request)).toStrictEqual({})
   })
 
-  it.each(["/api/auth/get-session", "/_serverFn/messages", "/media/abc.def/0195a2b4-6c8d-7e9f-8a0b-1c2d3e4f5a6b/master.m3u8"])(
-    "keeps locale cookies unchanged for %s even with document headers",
-    (pathname) => {
-      const request = new Request(`https://example.com${pathname}`, {
-        headers: { accept: "text/html", cookie: polishCookie, "sec-fetch-dest": "document" },
-      })
+  it.each([
+    "/api/auth/get-session",
+    "/_serverFn/messages",
+    "/media/abc.def/0195a2b4-6c8d-7e9f-8a0b-1c2d3e4f5a6b/master.m3u8",
+    "/bundles/abc.def/1.0.0.tgz",
+    ROUTES.SITEMAPS.INDEX,
+    ROUTES.SITEMAPS.COURSES,
+  ])("keeps locale cookies unchanged for %s even with document headers", (pathname) => {
+    const request = new Request(`https://example.com${pathname}`, {
+      headers: { accept: "text/html", cookie: polishCookie, "sec-fetch-dest": "document" },
+    })
 
-      expect(resolveLocale(request)).toStrictEqual({})
-    },
-  )
+    expect(resolveLocale(request)).toStrictEqual({})
+  })
 
   it("does not rewrite an already matching locale cookie", () => {
     const request = new Request("https://example.com/pl-PL/docs", {

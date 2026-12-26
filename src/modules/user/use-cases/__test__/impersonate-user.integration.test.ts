@@ -3,9 +3,6 @@ import { ADMIN_ERROR_CODES } from "better-auth/client/plugins"
 import { eq } from "drizzle-orm"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
-
 import { postJson, promoteToAdmin, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { ROLE_CODES, ROLE_VALUES, hasPermission } from "~/src/integrations/better-auth/auth.access"
 import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
@@ -15,6 +12,9 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { impersonateUserMutation } from "~/src/modules/user/use-cases/impersonate-user"
 import { user } from "~/src/modules/user/user.schema"
+
+import { executeMutation } from "~/src/lib/testing/lib/query"
+import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
 
 import { ROUTES } from "~/src/routes"
 

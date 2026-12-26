@@ -2,31 +2,34 @@ import { globSync } from "node:fs"
 import { join, relative } from "node:path"
 import type { Plugin } from "vite-plus"
 
-import { toScriptJson } from "../../lib/script-json.ts"
+import { toScriptJson } from "../../lib/encoding/script-json.ts"
+import { APP_SLUG } from "../../presentation/branding/index.ts"
 import { type ChangelogPages, listChangelogEntries, listChangelogPages } from "./fumadocs.changelog.ts"
-import { CHANGELOG_DIRECTORY } from "./fumadocs.constants.ts"
+import {
+  CHANGELOG_DIRECTORY,
+  CHANGELOG_MODULE_IDS,
+  CHANGELOG_PAGES_MODULE,
+  CHANGELOG_PAGE_FILES,
+  CHANGELOG_PAGE_PATH,
+  MDX_FILE_LOCALE,
+  RESOLVED_CHANGELOG_MODULE_IDS,
+  RESOLVED_MODULE_PREFIX,
+} from "./fumadocs.constants.ts"
 
-const MODULE_ID = "virtual:changelog-pages"
-const MODULE_IDS = /^virtual:changelog-pages(?:\/|$)/u
-const RESOLVED_MODULE_IDS = /^\0virtual:changelog-pages(?:\/|$)/u
-const RESOLVED = "\0"
-export const PAGE_MODULE = new RegExp(String.raw`^${MODULE_ID}/(?<path>(?<locale>[\w-]+)/(?<page>\d+)\.mdx)$`, "u")
-const CHANGELOG_PAGES = "content/docs/project/changelog.*.mdx"
-const CHANGELOG_PAGE_FILE = /\/content\/docs\/project\/changelog\.[\w-]+\.mdx$/u
-const PAGE_LOCALE = /\.(?<locale>[\w-]+)\.mdx$/u
+export const PAGE_MODULE = new RegExp(String.raw`^${CHANGELOG_PAGES_MODULE}/(?<path>(?<locale>[\w-]+)/(?<page>\d+)\.mdx)$`, "u")
 
 type Pages = ReadonlyMap<string, ChangelogPages>
 
 const localesOf = (root: string): string[] =>
-  globSync(CHANGELOG_PAGES, { cwd: root }).flatMap((page) => PAGE_LOCALE.exec(page)?.groups?.["locale"] ?? [])
+  globSync(CHANGELOG_PAGE_FILES, { cwd: root }).flatMap((page) => MDX_FILE_LOCALE.exec(page)?.groups?.["locale"] ?? [])
 
-const pageModuleId = (path: string): string => `${MODULE_ID}/${path}`
+const pageModuleId = (path: string): string => `${CHANGELOG_PAGES_MODULE}/${path}`
 
 const lazyImportEntry = ({ key, moduleId }: { readonly key: string; readonly moduleId: string }): string =>
   `${toScriptJson(key)}: () => import(${toScriptJson(moduleId)})`
 
 const pagesModule = (pages: Pages): string => {
-  const paths = [...pages].flatMap(([locale, changelog]) => [...changelog.pages.keys()].map((page) => `${locale}/${String(page)}.mdx`))
+  const paths = [...pages].flatMap(([locale, changelog]) => [...changelog.pages.keys()].map((page) => `${locale}/${page}.mdx`))
   const days = Object.fromEntries([...pages].map(([locale, changelog]) => [locale, changelog.days]))
 
   return [
@@ -65,34 +68,34 @@ export const changelogPages = (): Plugin => {
 
     enforce: "pre",
     load: {
-      filter: { id: RESOLVED_MODULE_IDS },
+      filter: { id: RESOLVED_CHANGELOG_MODULE_IDS },
 
       async handler(id) {
-        const module = id.slice(RESOLVED.length)
+        const module = id.slice(RESOLVED_MODULE_PREFIX.length)
         watchEntries(this)
         const pages = await pagesOf()
 
-        if (module === MODULE_ID) {
+        if (module === CHANGELOG_PAGES_MODULE) {
           return pagesModule(pages)
         }
 
         const groups = PAGE_MODULE.exec(module)?.groups
 
         const source = pages.get(groups?.["locale"] ?? "")?.pages.get(Number(groups?.["page"])) ?? ""
-        if (source.length === 0) {
-          throw new Error(`No changelog page ${String(groups?.["path"])} in ${CHANGELOG_DIRECTORY}`)
+        if (source === "") {
+          throw new Error(`No changelog page ${groups?.["path"]} in ${CHANGELOG_DIRECTORY}`)
         }
 
         return source
       },
     },
-    name: "saasyland:changelog-pages",
+    name: `${APP_SLUG}:changelog-pages`,
     resolveId: {
-      filter: { id: MODULE_IDS },
-      handler: (id) => `${RESOLVED}${id}`,
+      filter: { id: CHANGELOG_MODULE_IDS },
+      handler: (id) => `${RESOLVED_MODULE_PREFIX}${id}`,
     },
     transform: {
-      filter: { id: CHANGELOG_PAGE_FILE },
+      filter: { id: CHANGELOG_PAGE_PATH },
 
       handler(source, id) {
         watchEntries(this)

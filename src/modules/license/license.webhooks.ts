@@ -11,14 +11,8 @@ import { isPolarStatus } from "~/src/integrations/polar/polar.errors"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
-import { LICENSE_STATUS, type LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
-import {
-  grantedLicenseKeyId,
-  isLicenseProduct,
-  licenseTierForProduct,
-  orderUpgradeSchema,
-  withdrawalConsentAt,
-} from "~/src/modules/license/license.utils"
+import { LICENSE_STATUS, type LICENSE_WEBHOOK_EVENTS, type LicenseTier } from "~/src/modules/license/license.constants"
+import { licenseGrant, licenseTierForProduct, orderUpgradeSchema, withdrawalConsentAt } from "~/src/modules/license/license.utils"
 import { attachLicenseKey } from "~/src/modules/license/use-cases/attach-license-key"
 import { endLicenseOrder } from "~/src/modules/license/use-cases/end-license-order"
 import { grantLicense } from "~/src/modules/license/use-cases/grant-license"
@@ -30,19 +24,17 @@ import { upgradeLicense } from "~/src/modules/license/use-cases/upgrade-license"
 import { orderDisputes } from "~/src/modules/order/order.disputes"
 import { user } from "~/src/modules/user/user.schema"
 
-import { logger } from "~/src/lib/logger"
-import { attemptExpected } from "~/src/lib/result"
+import { logger } from "~/src/lib/errors/logger"
+import { attemptExpected } from "~/src/lib/errors/result"
 
-interface PolarCustomer {
-  readonly external_id?: string | null | undefined
-}
+type PolarCustomer = Pick<models.OrderCustomer, "external_id">
 
 interface OrderEvent {
   readonly data: {
     readonly created_at: string
     readonly currency: string
     readonly custom_field_data?: models.Order["custom_field_data"]
-    readonly customer: PolarCustomer & Pick<models.OrderCustomer, "email" | "name">
+    readonly customer: Pick<models.OrderCustomer, "email" | "external_id" | "name">
     readonly customer_id: string
     readonly id: string
     readonly invoice_number: models.Order["invoice_number"]
@@ -157,34 +149,70 @@ const upgradesLicense = async ({ account, order }: { readonly account: Account; 
   return upgrade.success && (await upgradeLicense({ ...upgrade.data, polarOrderId: order.id, userId: account.id }))
 }
 
+const recordPurchase = async ({
+  account,
+  order,
+  tier,
+}: {
+  readonly account: Account
+  readonly order: OrderEvent["data"]
+  readonly tier: LicenseTier
+}): Promise<void> => {
+  if (await isRevokedOrder(order.id)) {
+    return
+  }
+
+  const consentAt = withdrawalConsentAt(order)
+
+  if (!(await upgradesLicense({ account, order }))) {
+    await grantLicense({
+      polarCustomerId: order.customer_id,
+      polarOrderId: order.id,
+      purchaseCreatedAt: new Date(order.created_at),
+      tier,
+      userId: account.id,
+      withdrawalConsentAt: consentAt,
+    })
+  }
+
+  await sendPurchaseConfirmationEmail({ order, recipient: account, tier, withdrawalConsent: Boolean(consentAt) })
+}
+
+const recordPaidLicense = async ({ order, tier }: { readonly order: OrderEvent["data"]; readonly tier: LicenseTier }): Promise<void> => {
+  const account = await findOrderAccount({ customer: order.customer, orderId: order.id })
+
+  if (account) {
+    await recordPurchase({ account, order, tier })
+
+    return
+  }
+
+  logger.error({ details: { orderId: order.id }, event: LOG_EVENT.LICENSE.ORDER_WITHOUT_ACCOUNT })
+  await sendUnmatchedOrderAlert({ order, tier })
+}
+
 export const licenseWebhookHandlers = {
   onBenefitGrantCreated: async ({ data }: BenefitGrantEvent): Promise<void> => {
-    const licenseKeyId = grantedLicenseKeyId(data)
+    const grant = licenseGrant(data)
+    const account = grant && (await findOrderAccount({ customer: data.customer, orderId: grant.orderId }))
 
-    if (licenseKeyId === undefined || data.order_id === null) {
-      return
-    }
-
-    const account = await findOrderAccount({ customer: data.customer, orderId: data.order_id })
-
-    if (account) {
-      await attachLicenseKey({ polarLicenseKeyId: licenseKeyId, polarOrderId: data.order_id, userId: account.id })
+    if (grant && account) {
+      await attachLicenseKey({ polarLicenseKeyId: grant.licenseKeyId, polarOrderId: grant.orderId, userId: account.id })
 
       return
     }
 
-    logger.error({ details: { grantId: data.id, orderId: data.order_id }, event: LOG_EVENT.LICENSE.GRANT_WITHOUT_ACCOUNT })
+    if (grant) {
+      logger.error({ details: { grantId: data.id, orderId: grant.orderId }, event: LOG_EVENT.LICENSE.GRANT_WITHOUT_ACCOUNT })
+    }
   },
 
   onBenefitGrantRevoked: async ({ data }: BenefitGrantEvent): Promise<void> => {
-    if (grantedLicenseKeyId(data) === undefined || data.order_id === null) {
-      return
-    }
+    const grant = licenseGrant(data)
+    const account = grant && (await findAccount(data.customer))
 
-    const account = await findAccount(data.customer)
-
-    if (account) {
-      await settleDispute({ account, outcome: await disputeOutcome(data.order_id), polarOrderId: data.order_id })
+    if (grant && account) {
+      await settleDispute({ account, outcome: await disputeOutcome(grant.orderId), polarOrderId: grant.orderId })
     }
   },
 
@@ -195,41 +223,13 @@ export const licenseWebhookHandlers = {
   onOrderPaid: async ({ data }: OrderEvent): Promise<void> => {
     const tier = licenseTierForProduct(data.product_id)
 
-    if (tier === undefined) {
-      return
+    if (tier) {
+      await recordPaidLicense({ order: data, tier })
     }
-
-    const account = await findOrderAccount({ customer: data.customer, orderId: data.id })
-
-    if (!account) {
-      logger.error({ details: { orderId: data.id }, event: LOG_EVENT.LICENSE.ORDER_WITHOUT_ACCOUNT })
-      await sendUnmatchedOrderAlert({ order: data, tier })
-
-      return
-    }
-
-    if (await isRevokedOrder(data.id)) {
-      return
-    }
-
-    const consentAt = withdrawalConsentAt(data)
-
-    if (!(await upgradesLicense({ account, order: data }))) {
-      await grantLicense({
-        polarCustomerId: data.customer_id,
-        polarOrderId: data.id,
-        purchaseCreatedAt: new Date(data.created_at),
-        tier,
-        userId: account.id,
-        withdrawalConsentAt: consentAt,
-      })
-    }
-
-    await sendPurchaseConfirmationEmail({ order: data, recipient: account, tier, withdrawalConsent: consentAt !== undefined })
   },
 
   onOrderRefunded: async ({ data }: OrderEvent): Promise<void> => {
-    if (data.status === POLAR_ORDER_STATUS.REFUNDED && isLicenseProduct(data.product_id)) {
+    if (data.status === POLAR_ORDER_STATUS.REFUNDED && licenseTierForProduct(data.product_id)) {
       const account = await findAccount(data.customer)
 
       if (account) {

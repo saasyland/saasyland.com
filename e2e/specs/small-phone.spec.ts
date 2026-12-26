@@ -40,11 +40,8 @@ const PAGES = [
 test.use({ hasTouch: true, isMobile: true, viewport: SMALL_PHONE_VIEWPORT })
 
 for (const path of PAGES) {
-  test(`${path} fits a ${String(SMALL_PHONE_VIEWPORT.width)} px phone in every locale without scrolling sideways`, async ({
-    appPage,
-    page,
-  }) => {
-    const problems: Record<string, string[]> = {}
+  test(`${path} fits a ${SMALL_PHONE_VIEWPORT.width} px phone in every locale without scrolling sideways`, async ({ appPage, page }) => {
+    const problems: string[] = []
 
     for (const locale of I18N.SUPPORTED_LOCALES) {
       await appPage.open(localizePathname({ locale, pathname: path }))
@@ -53,11 +50,9 @@ for (const path of PAGES) {
       })
 
       const found = await sidewaysOverflow(page)
-      if (found.length > 0) {
-        problems[locale] = found
-      }
+      problems.push(...found.map((element) => `${locale}: ${element}`))
     }
 
-    expect(problems).toStrictEqual({})
+    expect(problems).toStrictEqual([])
   })
 }

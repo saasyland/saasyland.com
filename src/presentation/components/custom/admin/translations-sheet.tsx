@@ -8,7 +8,7 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 
 import type { FormLocale } from "~/src/hooks/use-form-locale"
 
-import { isFilled } from "~/src/lib/localized-form"
+import { isFilled } from "~/src/lib/forms/localized-form"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Input } from "~/src/presentation/components/shadcn/input"

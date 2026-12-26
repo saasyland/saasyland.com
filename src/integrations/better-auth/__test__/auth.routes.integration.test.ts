@@ -196,12 +196,13 @@ describe("route guards over the cached session", () => {
   it("shares an in-flight session check and caches it for page consumers", async () => {
     const context = protectedPageContext()
     const currentSession = createAuthSessionFixture()
+    const admitted = { session: currentSession, timeZone: currentSession.user.timezone }
     const pending = Promise.withResolvers<typeof currentSession>()
     getSession.mockReturnValue(pending.promise)
     const checks = Promise.all([requireSignedIn(context), requireSignedIn(context)])
     pending.resolve(currentSession)
 
-    await expect(checks).resolves.toStrictEqual([{ session: currentSession }, { session: currentSession }])
+    await expect(checks).resolves.toStrictEqual([admitted, admitted])
     expect(getSession).toHaveBeenCalledOnce()
     expect(context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toStrictEqual(currentSession)
   })
@@ -341,7 +342,7 @@ describe("cached data when another account signs in", () => {
       expect(context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toStrictEqual(nextSession)
     })
 
-    await expect(requireSignedIn(context)).resolves.toStrictEqual({ session: nextSession })
+    await expect(requireSignedIn(context)).resolves.toStrictEqual({ session: nextSession, timeZone: nextSession.user.timezone })
 
     expectOnlyPublicData(context.context.queryClient)
   })
@@ -356,7 +357,7 @@ describe("cached data when another account signs in", () => {
     getSession.mockResolvedValue(nextSession)
     await fetchSessionElsewhere(queryClient)
 
-    await expect(requireSignedIn(context)).resolves.toStrictEqual({ session: nextSession })
+    await expect(requireSignedIn(context)).resolves.toStrictEqual({ session: nextSession, timeZone: nextSession.user.timezone })
 
     expectOnlyPublicData(queryClient)
 
@@ -502,7 +503,7 @@ describe("the background check of a stale cached session", () => {
       expect(watched.invalidate).toHaveBeenCalledOnce()
     })
 
-    await expect(requireSignedIn(context)).resolves.toStrictEqual({ session: nextSession })
+    await expect(requireSignedIn(context)).resolves.toStrictEqual({ session: nextSession, timeZone: nextSession.user.timezone })
     expect(queryClient.getQueryData(SESSION_QUERY_KEYS.ACTIVE)).toBeUndefined()
   })
 

@@ -4,8 +4,7 @@ import { Check, Minus } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constants"
-
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 interface PasswordRequirementsProps extends Omit<ComponentProps<"div">, "children"> {
   readonly password: string
@@ -33,7 +32,7 @@ export const PasswordRequirements = ({ className, password, ...props }: Readonly
             {isLongEnough ? <Check className="size-3" strokeWidth={2} /> : <Minus className="size-3" strokeWidth={2} />}
           </span>
           <span className="text-body-sm text-foreground">{t("atLeastMinCharactersLong", { min: PASSWORD_MIN_LENGTH })}</span>
-          <span className="sr-only">{t(isLongEnough ? "requirementMet" : "requirementNotMet")}</span>
+          <span className="sr-only">{isLongEnough ? t("requirementMet") : t("requirementNotMet")}</span>
         </li>
       </ul>
       <p className="text-body-sm text-pretty text-muted-foreground">{t("breachCheck")}</p>

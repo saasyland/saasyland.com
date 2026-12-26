@@ -1,11 +1,10 @@
 import assert from "node:assert/strict"
 import * as zod from "zod"
 
-import { SUCCESS_EXIT_CODE } from "~/src/platform/executables"
-
 import { CLI_COMMAND, CLI_DRY_RUN_FLAG, CLI_JSON_FLAG, CLI_PACKAGE_SPEC, CLI_YES_FLAG, SCAFFOLD_DIR } from "~/src/data/cli"
 
-import { decodeJson } from "~/src/lib/decode-json"
+import { decodeJson } from "~/src/lib/encoding/decode-json"
+import { SUCCESS_EXIT_CODE } from "~/src/lib/programs/executables"
 
 export const CLI_TEST_LICENSE_KEY_SECRET = "CLI_TEST_LICENSE_KEY"
 
@@ -63,7 +62,7 @@ const parsedOutcome = <Outcome>({
 
   assert.ok(
     run.status === SUCCESS_EXIT_CODE && outcome.success,
-    `\`${command.join(" ")}\` exited with ${String(run.status)} and printed:${LINE_BREAK}${run.stdout}`,
+    `\`${command.join(" ")}\` exited with ${run.status} and printed:${LINE_BREAK}${run.stdout}`,
   )
 
   return outcome.data
@@ -75,5 +74,5 @@ export const verifyCliJourney = (run: CliRunner): string => {
   const planned = parsedOutcome({ command: CLI_JOURNEY_COMMANDS.INIT, run: init, schema: plannedSchema })
   parsedOutcome({ command: CLI_JOURNEY_COMMANDS.DEACTIVATE, run: deactivate, schema: deactivatedSchema })
 
-  return `${CLI_PACKAGE_SPEC} ${CLI_COMMAND.INIT} downloaded release ${planned.version} with the test licence and planned ${String(planned.files.length)} files, then freed its machine.`
+  return `${CLI_PACKAGE_SPEC} ${CLI_COMMAND.INIT} downloaded release ${planned.version} with the test licence and planned ${planned.files.length} files, then freed its machine.`
 }

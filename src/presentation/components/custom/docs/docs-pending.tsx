@@ -2,9 +2,8 @@ import type { JSX } from "react"
 
 import { useLocation } from "@tanstack/react-router"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
-
-import { cn } from "~/src/lib/cn"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 

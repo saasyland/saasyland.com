@@ -6,7 +6,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { useBlogPosts } from "~/src/hooks/use-blog-posts"
 import { useBlogView } from "~/src/hooks/use-blog-view"
 
-import { filterBlogPosts, sortBlogPosts } from "~/src/lib/blog-archive"
+import { filterBlogPosts, sortBlogPosts } from "~/src/lib/blog/blog-archive"
 
 interface BlogMatches {
   readonly isFiltered: boolean
@@ -21,7 +21,7 @@ export const useBlogMatches = (query = ""): BlogMatches => {
   const { sort, tag } = useBlogView().filters
 
   return {
-    isFiltered: query.trim().length > 0 || Boolean(tag),
+    isFiltered: query.trim() !== "" || Boolean(tag),
     matches: sortBlogPosts({
       posts: filterBlogPosts({ label: (postTag) => t(`tags.${postTag}`), locale: getCurrentLocale(), posts, query, tag }),
       sort,

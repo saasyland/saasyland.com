@@ -5,76 +5,62 @@ import { createProductsService } from "@polar-sh/sdk/2026-10/services/products"
 import { createWebhooksService } from "@polar-sh/sdk/2026-10/services/webhooks"
 import * as zod from "zod"
 
-import { appHostsForMode } from "~/src/platform/hosts"
-
+import { appHostsForMode } from "~/src/integrations/cloudflare-workers/workers.hosts"
 import { POLAR_SERVER } from "~/src/integrations/polar/polar.boot"
 import {
+  ANY_SUBDOMAIN,
   POLAR_BASIS_POINTS_PER_WHOLE,
   POLAR_BENEFIT_TYPE,
-  POLAR_CUSTOM_FIELD_TYPE,
   POLAR_DISCOUNT_METADATA,
   POLAR_PAGE_SIZE,
   POLAR_PRICE_TYPE,
   POLAR_SCOPE,
+  POLAR_SERVER_BY_ENVIRONMENT,
+  POLAR_SITE_SCOPE_USES,
   POLAR_TAX_BEHAVIOR,
   POLAR_WEBHOOK_FORMAT,
+  PRICE_WEBHOOK_EVENTS,
   type PolarScope,
 } from "~/src/integrations/polar/polar.constants"
 import { isPolarStatus } from "~/src/integrations/polar/polar.errors"
 import { regionalCountries } from "~/src/integrations/polar/polar.utils"
-import { POLAR_EVENTS } from "~/src/integrations/polar/polar.webhooks"
 
-import { DEPLOYED_HOSTS, ENVIRONMENT, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { DEPLOYED_HOSTS, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { toMinorUnits } from "~/src/modules/_core/utils/currency"
 import { countryCodeField } from "~/src/modules/_core/utils/zod-fields"
 import {
   LICENSE_ACTIVATION_LIMITS,
-  LICENSE_CHECKOUT_FIELD,
-  LICENSE_TIER,
   LICENSE_TIERS,
+  LICENSE_WEBHOOK_EVENTS,
   type LicenseTier,
+  POLAR_PRODUCT_ID_VARIABLES,
+  PPP_PERCENT,
+  PPP_TIERS,
 } from "~/src/modules/license/license.constants"
-import { PPP_PERCENT, PPP_TIERS } from "~/src/modules/license/license.pricing"
+import { ORDER_WEBHOOK_EVENTS } from "~/src/modules/order/order.constants"
+import { SUBSCRIPTION_WEBHOOK_EVENTS } from "~/src/modules/subscription/subscription.constants"
+import { WITHDRAWAL_CONSENT_FIELD } from "~/src/modules/withdrawal/withdrawal.constants"
 
 import { TIER_PRICES } from "~/src/data/license"
-import { REFUND_TERMS } from "~/src/data/refunds"
 
-import { attemptAsync } from "~/src/lib/result"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { attemptAsync } from "~/src/lib/errors/result"
 
-import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-export const WITHDRAWAL_CONSENT_FIELD = {
-  label: `I ask ${APP_NAME} to supply my purchase immediately, and I acknowledge that I lose my ${String(REFUND_TERMS.WITHDRAWAL_DAYS)}-day right of withdrawal once supply begins, when my licence key is issued. [Refund Policy](https://${DEPLOYED_HOSTS[ENVIRONMENT.PRODUCTION]}${ROUTES.REFUNDS})`,
-  name: "Consent to immediate supply",
-  slug: LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT,
-  type: POLAR_CUSTOM_FIELD_TYPE.CHECKBOX,
-} as const
-
-const SITE_SCOPE_USES: Readonly<Partial<Record<PolarScope, string>>> = {
-  [POLAR_SCOPE.DISCOUNTS]: "the site reads the regional prices from the regional discounts with it (readPolarPrices)",
-  [POLAR_SCOPE.PRODUCTS]:
-    "the site reads every price it shows with it (readPolarPrices), and the admin product catalogue and the dashboard's product count list the products with it (getPolarProducts)",
-}
-
-const POLAR_SERVER_BY_ENVIRONMENT = {
-  [ENVIRONMENT.DEVELOPMENT]: POLAR_SERVER.SANDBOX,
-  [ENVIRONMENT.PREVIEW]: POLAR_SERVER.SANDBOX,
-  [ENVIRONMENT.PRODUCTION]: POLAR_SERVER.PRODUCTION,
-} as const
+export const POLAR_EVENTS = [
+  ...new Set<models.WebhookEventType>([
+    ...Object.values(LICENSE_WEBHOOK_EVENTS),
+    ...ORDER_WEBHOOK_EVENTS,
+    ...PRICE_WEBHOOK_EVENTS,
+    ...SUBSCRIPTION_WEBHOOK_EVENTS,
+  ]),
+].toSorted(codeUnitOrder)
 
 export type PolarEnvironment = keyof typeof POLAR_SERVER_BY_ENVIRONMENT
 
 type PolarServer = (typeof POLAR_SERVER)[keyof typeof POLAR_SERVER]
-
-const PRODUCT_ID_KEYS = {
-  [LICENSE_TIER.AGENCY]: "POLAR_PRODUCT_ID_AGENCY",
-  [LICENSE_TIER.COMPLETE]: "POLAR_PRODUCT_ID_COMPLETE",
-  [LICENSE_TIER.CORE]: "POLAR_PRODUCT_ID_CORE",
-} as const satisfies Record<LicenseTier, string>
-
-const ANY_SUBDOMAIN = "*."
 
 const settingValue = zod.string().trim().nonempty()
 
@@ -119,25 +105,15 @@ const readSettings = ({
 }): Settings => {
   const parsed = settingsSchema.safeParse(values)
 
-  if (!parsed.success) {
-    throw new Error(`Set ${[...new Set(parsed.error.issues.map(({ path }) => path.join(".")))].join(", ")} in ${file}.`)
-  }
-
-  if (parsed.data.POLAR_SERVER === server) {
+  if (parsed.success && parsed.data.POLAR_SERVER === server) {
     return parsed.data
   }
 
-  throw new Error(`Set POLAR_SERVER=${server} in ${file}: this environment must use the Polar ${server} server.`)
-}
-
-const lacksScope = ({ file, scope }: { readonly file: string; readonly scope: PolarScope }): string => {
-  const use = SITE_SCOPE_USES[scope]
-
-  if (use === undefined) {
-    return `POLAR_ACCESS_TOKEN in ${file} lacks the ${scope} scope.`
+  if (parsed.success) {
+    throw new Error(`Set POLAR_SERVER=${server} in ${file}: this environment must use the Polar ${server} server.`)
   }
 
-  return `POLAR_ACCESS_TOKEN in ${file} lacks the ${scope} scope, which the deployed site needs too: ${use}.`
+  throw new Error(`Set ${[...new Set(parsed.error.issues.map(({ path }) => path.join(".")))].join(", ")} in ${file}.`)
 }
 
 const describeRefusal = ({
@@ -154,7 +130,7 @@ const describeRefusal = ({
   }
 
   if (isPolarStatus(error, HTTP_STATUS.FORBIDDEN)) {
-    return lacksScope({ file, scope })
+    return `POLAR_ACCESS_TOKEN in ${file} lacks the ${scope} scope${POLAR_SITE_SCOPE_USES[scope] ?? ""}.`
   }
 
   return `Polar ${server} refused or failed a request that needs ${scope}: ${error.message}`
@@ -162,7 +138,7 @@ const describeRefusal = ({
 
 interface Listing<Item> {
   readonly items: readonly Item[]
-  readonly refusal?: string
+  readonly refusals: readonly string[]
 }
 
 const list = async <Item>({
@@ -176,7 +152,11 @@ const list = async <Item>({
 }): Promise<Listing<Item>> => {
   const listed = await attemptAsync(read)
 
-  return listed.ok ? { items: listed.value } : { items: [], refusal: describeRefusal({ error: listed.error, scope, source }) }
+  if (listed.ok) {
+    return { items: listed.value, refusals: [] }
+  }
+
+  return { items: [], refusals: [describeRefusal({ error: listed.error, scope, source })] }
 }
 
 const readPolar = async ({ settings, source }: { readonly settings: Settings; readonly source: Source }): Promise<PolarState> => {
@@ -197,15 +177,13 @@ const readPolar = async ({ settings, source }: { readonly settings: Settings; re
       source,
     }),
   ])
-  const refusals = new Set(
-    [products.refusal, discounts.refusal, endpoints.refusal, organizations.refusal].filter((refusal) => refusal !== undefined),
-  )
+  const refusals = new Set([products, discounts, endpoints, organizations].flatMap((listing) => listing.refusals))
 
-  if (refusals.size > 0) {
-    throw new Error([`Polar ${source.server} could not be read with the token in ${source.file}:`, ...refusals].join("\n"))
+  if (refusals.size === 0) {
+    return { discounts: discounts.items, endpoints: endpoints.items, organizations: organizations.items, products: products.items }
   }
 
-  return { discounts: discounts.items, endpoints: endpoints.items, organizations: organizations.items, products: products.items }
+  throw new Error([`Polar ${source.server} could not be read with the token in ${source.file}:`, ...refusals].join("\n"))
 }
 
 const allowsHost = ({ embedHosts, host }: { readonly embedHosts: readonly string[]; readonly host: string }): boolean =>
@@ -260,10 +238,7 @@ const priceProblems = ({
             currency !== DEFAULT_CURRENCY_CODE,
             `${label} is priced in ${currency} instead of ${DEFAULT_CURRENCY_CODE} (DEFAULT_CURRENCY_CODE).`,
           ],
-          [
-            price.price_amount !== amount,
-            `${label} costs ${String(price.price_amount)} instead of ${String(amount)} minor units (TIER_PRICES.${tier}).`,
-          ],
+          [price.price_amount !== amount, `${label} costs ${price.price_amount} instead of ${amount} minor units (TIER_PRICES.${tier}).`],
         ])
       }
 
@@ -284,21 +259,21 @@ const licenseKeyProblems = ({
   const licenseKeys = product.benefits.filter((benefit) => benefit.type === POLAR_BENEFIT_TYPE.LICENSE_KEYS)
   const [licenseKey, ...extraLicenseKeys] = licenseKeys
 
-  if (!licenseKey || extraLicenseKeys.length > 0) {
-    return [`${label} has ${String(licenseKeys.length)} licence-key benefits; it needs exactly one.`]
+  if (licenseKey && extraLicenseKeys.length === 0) {
+    const { activations, expires, limit_usage: usageLimit } = licenseKey.properties
+    const limit = LICENSE_ACTIVATION_LIMITS[tier]
+
+    return failing([
+      [
+        activations?.limit !== limit,
+        `${label} issues keys with ${activations?.limit ?? "unlimited"} activations instead of ${limit} (LICENSE_ACTIVATION_LIMITS.${tier}).`,
+      ],
+      [Boolean(expires), `${label} issues keys that expire; they must never expire.`],
+      [typeof usageLimit === "number", `${label} issues keys with a usage limit; they must have none.`],
+    ])
   }
 
-  const { activations, expires, limit_usage: usageLimit } = licenseKey.properties
-  const limit = LICENSE_ACTIVATION_LIMITS[tier]
-
-  return failing([
-    [
-      activations?.limit !== limit,
-      `${label} issues keys with ${String(activations?.limit ?? "unlimited")} activations instead of ${String(limit)} (LICENSE_ACTIVATION_LIMITS.${tier}).`,
-    ],
-    [expires !== null, `${label} issues keys that expire; they must never expire.`],
-    [usageLimit !== null, `${label} issues keys with a usage limit; they must have none.`],
-  ])
+  return [`${label} has ${licenseKeys.length} licence-key benefits; it needs exactly one.`]
 }
 
 const consentFieldProblems = ({ label, product }: { readonly label: string; readonly product: models.Product }): string[] => {
@@ -330,7 +305,7 @@ const productProblems = ({
   readonly settings: Settings
   readonly tier: LicenseTier
 }): string[] => {
-  const key = PRODUCT_ID_KEYS[tier]
+  const key = POLAR_PRODUCT_ID_VARIABLES[tier]
   const product = products.find(({ id }) => id === settings[key])
   const label = `The ${tier} product (${key})`
 
@@ -389,7 +364,7 @@ const overlapProblems = (bands: readonly RegionalBand[]): string[] =>
     return failing([
       [
         holders.length > 1,
-        `${country} is in ${String(holders.length)} regional discounts (${holders.map(({ label }) => label).join(", ")}); keep it in one.`,
+        `${country} is in ${holders.length} regional discounts (${holders.map(({ label }) => label).join(", ")}); keep it in one.`,
       ],
     ])
   })
@@ -412,7 +387,7 @@ const checkoutBandProblems = (bands: readonly RegionalBand[]): string[] =>
     return failing([
       [
         !matching,
-        `No regional discount takes ${String(percent)}% off for ${countries.join(", ")}, the PPP_TIERS band the licence checkout charges.`,
+        `No regional discount takes ${percent}% off for ${countries.join(", ")}, the PPP_TIERS band the licence checkout charges.`,
       ],
     ])
   })
@@ -425,7 +400,7 @@ const regionalProblems = ({
   readonly settings: Settings
 }): string[] => {
   const bands = regionalBands(discounts)
-  const productIds = LICENSE_TIERS.map((tier) => settings[PRODUCT_ID_KEYS[tier]])
+  const productIds = LICENSE_TIERS.map((tier) => settings[POLAR_PRODUCT_ID_VARIABLES[tier]])
 
   return [
     ...bands.flatMap((band) => bandProblems({ productIds, regionalBand: band })),
@@ -505,15 +480,15 @@ export const verifyPolar = async ({
       ownWebhookProblems({ context: { endpoints, file: source.file, secret: settings.POLAR_WEBHOOK_SECRET }, url }),
     ),
     ...foreignWebhookProblems({ endpoints, server: source.server }),
-  ]
+  ].join("\n")
 
-  if (problems.length > 0) {
-    throw new Error([`Polar ${source.server} does not match the code for ${environment}:`, ...problems].join("\n"))
+  if (problems !== "") {
+    throw new Error(`Polar ${source.server} does not match the code for ${environment}:\n${problems}`)
   }
 
   const checked = [
     "checkout localization, tax behaviour and the hosts that embed the checkout",
-    `${String(LICENSE_TIERS.length)} products with their prices, licence keys and consent field`,
+    `${LICENSE_TIERS.length} products with their prices, licence keys and consent field`,
     "the regional discounts",
     ...webhookUrls.map((url) => `the webhook at ${url}`),
   ]

@@ -8,7 +8,7 @@ const E2E_WORKFLOW = ".github/workflows/e2e-reusable.yml"
 const DEPLOY_WORKFLOW = ".github/workflows/deploy-reusable.yml"
 const MAIN_WORKFLOW = ".github/workflows/deploy.yml"
 
-const TESTED_COMMAND = 'bun src/platform/ci/output-merge-group-tested.ts "$GITHUB_SHA" "$GITHUB_REF" >> "$GITHUB_OUTPUT"'
+const TESTED_COMMAND = 'bun src/lib/ci/output-merge-group-tested.ts "$GITHUB_SHA" "$GITHUB_REF" >> "$GITHUB_OUTPUT"'
 const TESTED = "needs.tested.outputs.tested"
 const TESTED_OUTPUT = `\${{ ${TESTED} }}`
 const WHEN_TESTED = `\${{ ${TESTED} == 'true' }}`

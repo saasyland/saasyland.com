@@ -719,11 +719,7 @@ Un isolate tiene 128 MB de memoria, y el Worker tiene que arrancar en un segundo
 
 ### Depurar en producción
 
-Las trazas de pila del código empaquetado son difíciles de leer sin source maps, y los source maps hacen más grande la subida. saasyland.com los desactivó después de que el plugin de Vite de Cloudflare empezara a subirlos por defecto: con unos 3.300 módulos, los mapas duplicaban el tamaño de la subida y la API de Cloudflare la rechazaba con el error «multipart: message too large», como recoge el [commit 704bbef](https://github.com/saasyland/saasyland.com/commit/704bbef94). La compilación no genera ninguno para el Worker:
-
-```ts title="vite.config.ts"
-  environments: { ssr: { build: { sourcemap: false } } },
-```
+Las trazas de pila del código empaquetado son difíciles de leer sin source maps, y los source maps hacen más grande la subida. saasyland.com los desactivó después de que el plugin de Vite de Cloudflare empezara a subirlos por defecto: con unos 3.300 módulos, los mapas duplicaban el tamaño de la subida y la API de Cloudflare la rechazaba con el error «multipart: message too large», como recoge el [commit 704bbef](https://github.com/saasyland/saasyland.com/commit/704bbef94). La compilación no genera ninguno para el Worker, cuyo entorno en `vite.config.ts` define `sourcemap: false`.
 
 Los logs se conservan 7 días en Paid, los logs de las Version URLs no se pueden seguir en directo, y una ejecución local en `workerd` no reproduce cómo se crean, se comparten y se desalojan los isolates en el edge.
 

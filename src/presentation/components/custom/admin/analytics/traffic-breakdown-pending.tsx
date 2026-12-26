@@ -4,9 +4,10 @@ import { TRAFFIC_BREAKDOWNS } from "~/src/data/admin-analytics"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { ANALYTICS_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/analytics/analytics-column-sizes"
 import { AnalyticsCountPending } from "~/src/presentation/components/custom/admin/analytics/analytics-count-pending"
 import { DataGridPending } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
+
+import { ANALYTICS_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/analytics"
 
 const COLUMNS = [
   { cell: <Skeleton className="h-lh w-40 scale-y-70 text-sm" />, id: "label", width: ANALYTICS_COLUMN_SIZES.user },

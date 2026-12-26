@@ -17,6 +17,19 @@ bun run db:generate
 3. Die generierte Datei prüfen und zusammen mit der Schemaänderung committen. Eine Migration, die eine Tabelle `__new_<table>` anlegt, baut die Tabelle `<table>` neu auf: drizzle-kit legt eine neue an, kopiert jede Zeile hinein und löscht die alte, deshalb prüfen, ob dieser Neuaufbau die beabsichtigte Änderung ist. Jede Datei in `src/integrations/drizzle-orm/migrations/` prüft ein Mensch, weil die CI sie auf die Produktionsdatenbank anwendet, sobald der Pull-Request gemergt ist, und sich das nicht rückgängig machen lässt.
 4. Die Migration auf die Datenbank anwenden, mit der gearbeitet wird. `bun run dev` wendet sie beim Start auf die lokale Entwicklungsdatenbank an; `deploy:preview`, `deploy:production` und die CI wenden sie vor dem Deployment auf die Preview- oder Produktionsdatenbank an. [Datenbank](/docs/tooling/database) listet die Befehle auf, die die Migrationen jeder Datenbank anwenden und auflisten.
 
+## Älterer Code [#older-code]
+
+Eine Migration funktioniert mit dem Code davor und mit dem Code danach. Das Deployment wendet eine Migration an, während der bisherige Worker noch Besuchern antwortet, und bei der Rückkehr zu einer früheren Version bleibt das neue Schema bestehen. Eine neue Tabelle oder eine neue Spalte ist unbedenklich, weil älterer Code sie nie liest. Eine gelöschte oder umbenannte bricht jeden Request, der sie noch verwendet.
+
+`bun run check:migrations`, das in `bun run check` enthalten ist, wendet jede Migration auf eine leere Datenbank an und schlägt fehl, wenn eine neue eine Spalte entfernt, die das Schema vor ihr noch hatte. Ein Neuaufbau, der jede Spalte behält, besteht die Prüfung.
+
+Entferne eine Spalte in zwei Releases:
+
+1. Entferne im ersten Release die Spalte aus dem Code und aus dem Schema und führe `bun run db:generate` aus. Ersetze das `DROP`, das drizzle-kit geschrieben hat, durch `SELECT 1;`, damit die Datenbank die Spalte behält. Neue Zeilen füllen sie nicht mehr, deshalb muss sie Zeilen ohne Wert annehmen.
+2. Führe in einem späteren Release, sobald keine laufende Version die Spalte mehr liest, `bun run db:generate --custom --name=drop-<column>` aus und schreibe das `DROP` in die leere Datei, die dabei entsteht.
+
+Benenne eine Spalte auf dieselbe Weise um: Lege im ersten Release die neue an und kopiere die Werte, und lösche die alte in einem späteren Release.
+
 ## Schema-Konventionen
 
 - Datumswerte sind `integer(..., { mode: "timestamp_ms" })` mit dem Standardwert `(unixepoch() * 1000)`. Tabellen erhalten `createdAt` und `updatedAt` über `...timestamps()` aus `src/integrations/drizzle-orm/drizzle.columns.ts`.

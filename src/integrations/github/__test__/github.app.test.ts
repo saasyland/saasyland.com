@@ -2,10 +2,6 @@ import { env } from "cloudflare:workers"
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { GITHUB_APP_TEST_SECRETS, installGitHubAppSecrets, removeGitHubAppSecrets } from "~/src/platform/testing/lib/github-app"
-import { present } from "~/src/platform/testing/lib/present"
-import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
-
 import { GitHubRequestError, commitFiles, readRepositoryFile } from "~/src/integrations/github/github.api"
 import { createAppJwt, installationToken } from "~/src/integrations/github/github.auth"
 import { type GitHubAppCredentials, githubAppCredentials } from "~/src/integrations/github/github.config"
@@ -14,8 +10,12 @@ import { GITHUB_JWT, GITHUB_MAIN_BRANCH, GITHUB_TOKEN_CACHE_KEY } from "~/src/in
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { MILLISECONDS_PER_HOUR, MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 
+import { GITHUB_APP_TEST_SECRETS, installGitHubAppSecrets, removeGitHubAppSecrets } from "~/src/lib/testing/lib/github-app"
+import { present } from "~/src/lib/testing/lib/present"
+import { takeProviderRefusals } from "~/src/lib/testing/mocks/providers"
+
 const PEM_LINE_LENGTH = 64
-const PEM_LINE = new RegExp(`.{1,${String(PEM_LINE_LENGTH)}}`, "gu")
+const PEM_LINE = new RegExp(`.{1,${PEM_LINE_LENGTH}}`, "gu")
 
 const credentials = (): GitHubAppCredentials => {
   const parsed = present(githubAppCredentials())

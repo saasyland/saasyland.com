@@ -13,7 +13,7 @@ import { deleteCoursesMutation } from "~/src/modules/course/use-cases/delete-cou
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { ConfirmDialog } from "~/src/presentation/components/custom/confirm-dialog"
+import { ConfirmDialog } from "~/src/presentation/components/custom/feedback/confirm-dialog"
 
 interface DeleteCoursesDialogProps extends Pick<ComponentProps<typeof ConfirmDialog>, "isOpen" | "onOpenChange"> {
   readonly courses: readonly Course["listRow"][]

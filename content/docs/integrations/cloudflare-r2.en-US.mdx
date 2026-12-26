@@ -28,7 +28,7 @@ The player never sees a bucket key. A server function calls `createPlayback` (`s
 - `signature` is an HMAC-SHA-256 of `<videoId>.<expiry>` with a key derived from `AUTH_SECRET` by HKDF, so no extra secret is needed and the key is used for nothing else.
 - Playlists refer to renditions, segments and captions by relative paths, so one signed prefix covers the whole stream.
 
-`src/server.ts` hands each `/media/` request to its entry of `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`) before the locale middleware and TanStack Start, answers any method but `GET` and `HEAD` with `405`, and adds the usual security headers. Each entry loads its handler with a dynamic `import()`: `serveBusinessLogo` for `/media/logos/`, `serveCover` for `/media/covers/`, `serveAttachment` for `/media/downloads/` and `serveMedia` (`src/modules/video/video.delivery.ts`) for every other path. `serveMedia`:
+Each address under `/media/` has a server route in `src/routes`, which skips locale handling, answers any method but `GET` and `HEAD` with `405` and gets the usual security headers: `media.logos.$.ts` runs `serveBusinessLogo`, `media.covers.$.ts` `serveCover`, `media.downloads.$.ts` `serveAttachment`, and `media.$.ts` `serveMedia` (`src/modules/video/video.delivery.ts`) for every other path. `serveMedia`:
 
 - returns `404` for a path that is not a listed media file and `403` for an expired or wrong signature;
 - answers `Range` requests with `206` and `Content-Range`, and `416` for a range outside the file;
@@ -40,9 +40,9 @@ Lesson materials use the same scheme under `/media/downloads/<expiry>.<signature
 
 Course covers are public and unsigned, under `/media/covers/<courseId>/<file>`, because the catalogue, the course pages and the landing page show them to every visitor. `serveCover` (`src/modules/course/course.delivery.ts`) answers `404` for a path that names no cover and for a file that is not there, serves the cover with <RepositoryFact name="cacheControlImmutable" /> (<RepositoryFact name="assetCacheDays" unit="day" />) and keeps a copy in the Workers cache `covers`. Every new cover gets a new id, so no cached copy goes stale; see [Course covers](/docs/features/courses#course-covers).
 
-The business logo is public and unsigned too, under `/media/logos/<file>`: the R2 key is `logos/<logoId>.<extension>`, built by `logoObjectKey` in `src/modules/business-profile/business-profile.logo.ts`, and `BUSINESS_LOGO_FORMATS` gives its media type, WebP or PNG. `serveBusinessLogo` serves it with the same rules and keeps a copy in the Workers cache `logos`; `REQUEST_HANDLERS` lists its handler before the courses' ones, so `/media/logos/` never reaches them. See [Account settings](/docs/features/settings#business-profile).
+The business logo is public and unsigned too, under `/media/logos/<file>`: the R2 key is `logos/<logoId>.<extension>`, built by `logoObjectKey` in `src/modules/business-profile/business-profile.logo.ts`, and `BUSINESS_LOGO_FORMATS` gives its media type, WebP or PNG. `serveBusinessLogo` serves it with the same rules and keeps a copy in the Workers cache `logos`; its route is more specific than the videos' `media.$.ts`, so the router picks it. See [Account settings](/docs/features/settings#business-profile).
 
-Every handler, the template bundles' `serveBundle` included, reads its object with `serveObject` (`src/lib/media-response.ts`): `HEAD` answers with the object's headers, `GET` with its body, and both with `404` when the bucket has no such object. `objectHeaders` writes the `Cache-Control`, `Content-Length`, `Content-Type` and `ETag` they share, so a handler adds only its own check, its own headers, such as `Content-Disposition`, and, for videos, the byte ranges.
+Every handler, the template bundles' `serveBundle` included, reads its object with `serveObject` (`src/lib/http/media-response.ts`): `HEAD` answers with the object's headers, `GET` with its body, and both with `404` when the bucket has no such object. `objectHeaders` writes the `Cache-Control`, `Content-Length`, `Content-Type` and `ETag` they share, so a handler adds only its own check, its own headers, such as `Content-Disposition`, and, for videos, the byte ranges.
 
 ## Uploads
 
@@ -60,7 +60,7 @@ It holds one object per release of the CLI, the release's template bundle under 
 
 ## Tests
 
-In Vitest, `cloudflare:workers` resolves to `src/platform/testing/mocks/cloudflare.ts`, which provides an in-memory bucket for each R2 binding of the `test` environment, `MEDIA` and `BUNDLES`, with `get` (including ranges), `head`, `put` of text, bytes or a file with custom metadata, `delete` and paged `list`. `src/platform/testing/mocks/cache.ts` stubs the Workers cache. The test build uses the local buckets of the `test` mode under `.cloudflare/test-state`.
+In Vitest, `cloudflare:workers` resolves to `src/lib/testing/mocks/cloudflare.ts`, which provides an in-memory bucket for each R2 binding of the `test` environment, `MEDIA` and `BUNDLES`, with `get` (including ranges), `head`, `put` of text, bytes or a file with custom metadata, `delete` and paged `list`. `src/lib/testing/mocks/cache.ts` stubs the Workers cache. The test build uses the local buckets of the `test` mode under `.cloudflare/test-state`.
 
 ## Related pages
 

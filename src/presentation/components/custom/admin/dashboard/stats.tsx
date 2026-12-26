@@ -9,18 +9,18 @@ import { type Permission, hasPermission } from "~/src/integrations/better-auth/a
 import type { Period } from "~/src/modules/_core/constants/time-series"
 import { newLearnersQuery } from "~/src/modules/lesson-progress/use-cases/get-new-learners"
 import { newSubscribersQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-new-subscribers"
+import { netRevenueTrend, paidOrdersTrend } from "~/src/modules/order/order.revenue-trends"
 import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"
 import { userSignupsQuery } from "~/src/modules/user/use-cases/get-user-signups"
 
 import { useRole } from "~/src/hooks/use-role"
 
-import { netRevenueTrend, paidOrdersTrend } from "~/src/lib/revenue-trends"
-
-import { DASHBOARD_STATS_CLASS } from "~/src/presentation/components/custom/admin/dashboard/dashboard-styles"
 import { StatFigures } from "~/src/presentation/components/custom/admin/dashboard/stat-figures"
 import { StatFiguresPending } from "~/src/presentation/components/custom/admin/dashboard/stat-figures-pending"
 import { StatTile } from "~/src/presentation/components/custom/admin/dashboard/stat-tile"
 import { StatUnavailable } from "~/src/presentation/components/custom/admin/dashboard/stat-unavailable"
+
+import { DASHBOARD_STATS_CLASS } from "~/src/presentation/styles/classes/dashboard"
 
 import { ROUTES } from "~/src/routes"
 
@@ -87,7 +87,7 @@ export const DashboardStats = ({ period }: { readonly period: Period }): JSX.Ele
   return (
     <dl className={DASHBOARD_STATS_CLASS}>
       {DASHBOARD_STATS.filter(({ permission }) => hasPermission({ permission, role })).map((stat) => (
-        <StatTile icon={stat.icon} key={stat.label} label={stat.label} to={stat.to}>
+        <StatTile icon={<stat.icon className="size-4" strokeWidth={1.75} />} key={stat.label} label={stat.label} to={stat.to}>
           <CatchBoundary errorComponent={StatUnavailable} getResetKey={() => `${stat.label}:${period}`}>
             <Suspense fallback={<StatFiguresPending />}>
               <stat.Value period={period} />

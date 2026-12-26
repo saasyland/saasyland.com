@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 const Card = ({ className, size = "default", ...props }: ComponentProps<"div"> & { size?: "default" | "sm" }) => (
   <div

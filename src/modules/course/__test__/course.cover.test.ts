@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { COURSE_COVER_STORED_TYPES } from "~/src/modules/course/course.constants"
 import {
   COURSE_COVER_FORMATS,
-  COURSE_COVER_STORED_TYPES,
   COVER_SIZES,
   courseCoverImage,
   coverEntries,
@@ -11,7 +11,7 @@ import {
   coverObjectKeys,
 } from "~/src/modules/course/course.cover"
 
-import { formatOfFile, formatOfType } from "~/src/lib/file-format"
+import { formatOfFile, formatOfType } from "~/src/lib/files/file-format"
 
 const COURSE_ID = "0195a2b4-6c8d-7e9f-8a0b-00000000c0c0"
 const COVER_ID = "0195a2b4-6c8d-7e9f-8a0b-00000000c0e1"

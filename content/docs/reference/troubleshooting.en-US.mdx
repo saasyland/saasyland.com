@@ -20,7 +20,7 @@ metaTitle: "Troubleshooting common errors and fixes"
 
 **Worker types are missing a binding or secret.** Run `bun run typegen` after changing `cloudflare.config.ts`: `cf workers types` writes `Env` with every binding, secret and variable that the modes declare to `.cloudflare/types/index.d.ts`, and a value that only some modes declare, such as a variable that only `test` sets, is optional in it. `vp dev` and `vp build` regenerate the file as well.
 
-**Custom `text-*` classes disappear when merged.** `cn` depends on tables generated from `src/integrations/tailwindcss/cn.config.ts`. `bun run dev`, `bun run check` and the builds regenerate them; run `bun run generate:cn` if `.source/cn-tables.ts` is missing.
+**Custom `text-*` classes disappear when merged.** `cn` depends on tables generated from `src/integrations/tailwindcss/tailwindcss.cn.config.ts`. `bun run dev`, `bun run check` and the builds regenerate them; run `bun run generate:cn` if `.source/cn-tables.ts` is missing.
 
 ## Translations [#translations]
 
@@ -58,9 +58,9 @@ metaTitle: "Troubleshooting common errors and fixes"
 
 **`check:features` reports references that cannot be pruned.** Without the features of a scenario, a file that stays still uses a name that only the removed files declare, in a place the pruner cannot cut, such as a function body or a condition. Each line names the file, line and column, and a line about `package.json` a script step that runs what the features take away. Move that code into the feature's files, or read the name from a file that stays, and never add a pruner exception ([Optional features](/docs/testing/checks#optional-features)). The last line, `the site does not check in …`, names the scenarios in which those references, the generated files, the format, the type check or the translation check failed.
 
-**`check:skills` fails.** The installed agent skills, `skills-lock.json`, `SKILL_SOURCES` in `src/platform/toolchain/skills.ts` or the versions in `src/platform/toolchain/skills-packages.json` disagree. Each message ends with its fix: `bun run skills:sync` restores the skills of `skills-lock.json` and their links in `.claude/skills`, `bun run skills:update` follows a dependency that moved, and a message about `SKILL_SOURCES` names the source to add or remove ([Drift checks](/docs/agents/skills#drift-checks)).
+**`check:skills` fails.** The installed agent skills, `skills-lock.json`, `SKILL_SOURCES` in `src/lib/dependencies/skills.ts` or the versions in `src/lib/dependencies/skills-packages.json` disagree. Each message ends with its fix: `bun run skills:sync` restores the skills of `skills-lock.json` and their links in `.claude/skills`, `bun run skills:update` follows a dependency that moved, and a message about `SKILL_SOURCES` names the source to add or remove ([Drift checks](/docs/agents/skills#drift-checks)).
 
-**`The recommended rules of eslint-plugin-sonarjs differ from src/platform/lint/sonar.ts`.** An upgrade of `eslint-plugin-sonarjs` added or dropped a recommended rule, so the linter does not load the plugin. Each line below names the rule and whether to add it to `SONAR_RULES` or `SONAR_TYPE_AWARE_RULES` or to remove it from there ([SonarSource rules](/docs/testing/lint-and-format#sonarsource-rules)).
+**`lists every rule that the installed eslint-plugin-sonarjs recommends, and no other` fails.** An upgrade of `eslint-plugin-sonarjs` added or dropped a recommended rule. The difference that the test prints names it. Add a new rule to `SONAR_RULES` in `src/integrations/sonarqube/sonarqube.constants.ts`, or to `SONAR_STAND_INS` when it needs types, and remove a dropped one ([SonarSource rules](/docs/testing/lint-and-format#sonarsource-rules)).
 
 **`deps:audit` fails.** `bun audit` found an advisory in a dependency. Upgrade the package that pulls it in. Only when no fix exists yet, add an exception with `--ignore=<GHSA-id>` to the `deps:audit` script in `package.json` ([Exceptions](/docs/conventions/dependencies#audit-exceptions)).
 
@@ -72,7 +72,7 @@ metaTitle: "Troubleshooting common errors and fixes"
 
 **`test:coverage` fails.** Coverage must be <RepositoryFact name="coverageThreshold" unit="percent" /> for lines, statements, functions and branches. The report in `coverage/` lists the uncovered lines. Add a test, or delete a branch that cannot run ([Testing](/docs/conventions/testing)).
 
-**`cloudflare-config.test.ts` fails on a binding.** A mode in `cloudflare.config.ts` lacks a binding that `development` declares (`DB`, `CACHE`, `MEDIA` or `BUNDLES`), leaves a resource of `preview` or `production` without its ID or name, or, for production, shares a resource with preview. Create the resources in Cloudflare and put their IDs and names into the mode's Worker.
+**`workers.config.test.ts` fails on a binding.** A mode in `cloudflare.config.ts` lacks a binding that `development` declares (`DB`, `CACHE`, `MEDIA` or `BUNDLES`), leaves a resource of `preview` or `production` without its ID or name, or, for production, shares a resource with preview. Create the resources in Cloudflare and put their IDs and names into the mode's Worker.
 
 **Deploy stops at `prepare-deploy-secrets.ts`.** A secret that `cloudflare.config.ts` declares for the mode is missing, empty or a placeholder in `.env.<environment>`. `Set …` names the keys that are missing or empty, and `Replace the placeholders …` the keys that hold a value between brackets, such as `[UPDATE]`, or a word such as `TODO` or `changeme`; neither prints a value. [Package scripts](/docs/reference/package-scripts) lists every placeholder it refuses. Put the real values in the file and run the deploy again.
 

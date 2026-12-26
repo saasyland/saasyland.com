@@ -10,7 +10,7 @@ import { AppSidebarResources } from "~/src/presentation/components/custom/app/ap
 import { SignOutButton } from "~/src/presentation/components/custom/app/sign-out-button"
 import { KeyboardShortcutsDialog } from "~/src/presentation/components/custom/keyboard-shortcuts/keyboard-shortcuts-dialog"
 import { LocaleSelect } from "~/src/presentation/components/custom/locale/locale-select"
-import { Wordmark } from "~/src/presentation/components/custom/wordmark"
+import { Wordmark } from "~/src/presentation/components/custom/navigation/wordmark"
 
 import { ROUTES } from "~/src/routes"
 

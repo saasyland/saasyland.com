@@ -3,17 +3,14 @@ import type { JSX } from "react"
 import { useLocation } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import type { AdminNavigationGroup } from "~/src/data/navigation"
 
-import { cn } from "~/src/lib/cn"
+import { isUnderPath } from "~/src/lib/navigation/under-path"
 
-import {
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuLink,
-} from "~/src/presentation/components/shadcn/sidebar"
+import { SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuItem } from "~/src/presentation/components/shadcn/sidebar"
+import { SidebarMenuLink } from "~/src/presentation/components/shadcn/sidebar/sidebar-menu-link"
 
 import { ROUTES } from "~/src/routes"
 
@@ -29,7 +26,7 @@ export const AdminSidebarGroup = ({ group }: { readonly group: AdminNavigationGr
       <fieldset aria-labelledby={`admin-sidebar-${group.key}`} className="min-w-0">
         <SidebarMenu className="gap-0.5">
           {group.items.map((item) => {
-            const isActive = pathname === item.to || (item.to !== ROUTES.ADMIN.INDEX && pathname.startsWith(`${item.to}/`))
+            const isActive = item.to === ROUTES.ADMIN.INDEX ? pathname === item.to : isUnderPath({ parent: item.to, path: pathname })
             const label = t(item.label)
 
             return (

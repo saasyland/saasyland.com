@@ -1,4 +1,4 @@
-import { type ReactNode, createContext, use, useMemo } from "react"
+import { type ComponentProps, createContext, use, useMemo } from "react"
 
 import type { VariantProps } from "class-variance-authority"
 import {
@@ -8,7 +8,7 @@ import {
   ToggleButton as TogglePrimitive,
 } from "react-aria-components"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import { toggleVariants } from "~/src/presentation/components/shadcn/toggle"
 
@@ -28,10 +28,7 @@ const ToggleGroup = ({
   spacing = DEFAULT_SPACING,
   variant,
   ...props
-}: Omit<ToggleButtonGroupProps, "children"> &
-  Partial<ToggleGroupContextValue> & {
-    children?: ReactNode
-  }) => {
+}: Omit<ToggleButtonGroupProps, "children"> & Partial<ToggleGroupContextValue> & Pick<ComponentProps<"div">, "children">) => {
   const contextValue = useMemo((): ToggleGroupContextValue => ({ size, spacing, variant }), [size, spacing, variant])
 
   return (

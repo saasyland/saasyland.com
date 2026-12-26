@@ -52,4 +52,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
           PULL_REQUEST: ${{ github.event.pull_request.number }}
-        run: bun src/platform/ci/verify-human-review.ts "$RUNNER_TEMP/changed-files.txt"
+        run: bun src/lib/ci/verify-human-review.ts "$RUNNER_TEMP/changed-files.txt"

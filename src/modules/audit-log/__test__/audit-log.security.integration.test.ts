@@ -4,8 +4,6 @@ import { ADMIN_ERROR_CODES } from "better-auth/client/plugins"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
-
 import {
   browserHeaders,
   browserRequest,
@@ -15,6 +13,7 @@ import {
   signUpAndVerify,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
+import { oauthCallbackPath } from "~/src/integrations/better-auth/auth.oauth"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -24,7 +23,7 @@ import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { SECURITY_OUTCOME, SIGN_IN_METHOD } from "~/src/modules/audit-log/audit-log.constants"
 import { twoFactor } from "~/src/modules/two-factor/two-factor.schema"
 
-import { oauthCallbackPath } from "~/src/lib/auth"
+import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
 
 import { TEST_TWO_FACTOR_SECRET } from "~/e2e/data/accounts"
 import { encryptedTestTwoFactor } from "~/e2e/data/two-factor"

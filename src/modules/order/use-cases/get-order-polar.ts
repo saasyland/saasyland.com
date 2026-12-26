@@ -12,8 +12,8 @@ import type { Order } from "~/src/modules/order/order.types"
 import { billingCountryOf, moneyOf } from "~/src/modules/order/order.utils"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 
-import { logger } from "~/src/lib/logger"
-import { attemptAsync } from "~/src/lib/result"
+import { logger } from "~/src/lib/errors/logger"
+import { attemptAsync } from "~/src/lib/errors/result"
 
 const orderWithInvoice = async (orderId: string) => {
   const live = await polar.orders.get(orderId)

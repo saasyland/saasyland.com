@@ -8,10 +8,10 @@ import { useDeadline } from "~/src/hooks/use-deadline"
 export const useLicenseKey = () => {
   const hasWaited = useDeadline(LICENSE_KEY_WAIT_MS)
 
-  const { data, isRefetching, refetch } = useSuspenseQuery({ ...licenseKeySetupQuery, ...(hasWaited ? { refetchInterval: false } : {}) })
+  const { data, isRefetching, refetch } = useSuspenseQuery({ ...licenseKeySetupQuery, ...(hasWaited && { refetchInterval: false }) })
 
   return {
-    isDelayed: hasWaited && data.key === null,
+    isDelayed: hasWaited && data.isPending,
     isRefetching,
     key: data.key,
 

@@ -47,9 +47,7 @@ export const BillingOrders = (): JSX.Element => {
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="text-sm font-medium wrap-anywhere text-foreground">{order.description}</span>
                 <span className="text-spec text-muted-foreground">{format.dateTime(order.placedAt, "date")}</span>
-                {order.invoiceNumber !== null && (
-                  <span className="font-mono text-spec break-all text-muted-foreground">{order.invoiceNumber}</span>
-                )}
+                {order.invoiceNumber && <span className="font-mono text-spec break-all text-muted-foreground">{order.invoiceNumber}</span>}
               </span>
               <span className="flex items-center gap-4">
                 <span className="flex flex-col items-end gap-1 text-sm font-medium text-foreground">

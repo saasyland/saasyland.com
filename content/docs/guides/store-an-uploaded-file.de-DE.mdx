@@ -62,25 +62,28 @@ Um eine Datei zu ersetzen, speichere die neue, lass die Zeile auf sie zeigen und
 
 ## 5. Datei ausliefern
 
-Füge das Pfadpräfix in `src/platform/static-files.ts` hinzu, das der Worker bei jedem Start liest, und in `REQUEST_HANDLERS` ein Element, vor dem Element für alle übrigen Pfade unter `/media/`:
+Füge das Pfadpräfix in `src/modules/_core/constants/static-files.ts` hinzu und eine [Server-Route](https://tanstack.com/start/latest/docs/framework/react/guide/server-routes), die nach dem Pfad benannt ist. Unter `/media/` braucht sie weder eine Locale noch einen Eintrag in einer Liste, und der Router zieht sie der Route für alle übrigen Pfade unter `/media/` vor, weil sie spezifischer ist:
 
-```ts title="src/platform/worker/request-handlers.ts"
-  {
-    fetch: (request) =>
-      import("~/src/modules/lesson-attachment/lesson-attachment.delivery").then(({ serveAttachment }) => serveAttachment(request)),
+```ts title="src/routes/media.downloads.$.ts"
+import { createFileRoute } from "@tanstack/react-router"
 
-    pathPrefix: `${LESSON_ATTACHMENT_PATH_PREFIX}/`,
-  },
+import { serveAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.delivery"
+
+import { methodNotAllowed } from "~/src/lib/http/http"
+
+export const Route = createFileRoute("/media/downloads/$")({
+  server: { handlers: { ANY: methodNotAllowed, GET: serveAttachment } },
+})
 ```
 
-Wer die Datei sehen darf, bestimmt, wie der Handler antwortet:
+`methodNotAllowed` beantwortet jede Methode außer `GET` und `HEAD`. Wer die Datei sehen darf, bestimmt, wie `GET` antwortet:
 
-- **Alle.** Ein Bild auf einer öffentlichen Seite läuft über `serveStoredImage` (`src/lib/media-delivery.ts`), wie bei `serveCover`. Browser und Edge dürfen es dauerhaft behalten, weil ein neues Bild eine neue Adresse hat.
-- **Nur bestimmte Personen.** Die Serverfunktion, die den Zugriff prüft, signiert einen Pfad, der abläuft, und der Handler prüft die Signatur, bevor er den Bucket liest, wie bei `serveAttachment` ([Signierte Auslieferung](/docs/integrations/cloudflare-r2#signed-delivery)).
+- **Alle.** Ein Bild auf einer öffentlichen Seite läuft über `serveStoredImage` (`src/integrations/cloudflare-r2/r2.delivery.ts`), wie bei `serveCover`. Browser und Edge dürfen es dauerhaft behalten, weil ein neues Bild eine neue Adresse hat.
+- **Nur bestimmte Personen.** Die Serverfunktion, die den Zugriff prüft, signiert einen Pfad, der abläuft, und die Funktion, die die Datei ausliefert, prüft die Signatur, bevor er den Bucket liest, wie bei `serveAttachment` ([Signierte Auslieferung](/docs/integrations/cloudflare-r2#signed-delivery)).
 
 ## 6. Datei mit ihrer Zeile löschen
 
-Lösche zuerst die Zeile und übergib dann ihren Schlüssel an `deleteObjectsOfDeletedRows` (`src/integrations/cloudflare/r2.utils.ts`), wie es `removeAttachmentObjects` tut. Die Funktion schreibt eine fehlgeschlagene Löschung als `r2.delete.failed` ins Log, statt die Anfrage scheitern zu lassen, denn die Zeile ist bereits weg.
+Lösche zuerst die Zeile und übergib dann ihren Schlüssel an `deleteObjectsOfDeletedRows` (`src/integrations/cloudflare-r2/r2.utils.ts`), wie es `removeAttachmentObjects` tut. Die Funktion schreibt eine fehlgeschlagene Löschung als `r2.delete.failed` ins Log, statt die Anfrage scheitern zu lassen, denn die Zeile ist bereits weg.
 
 Eine Zeile kann auch verschwinden, weil ihre übergeordnete Zeile verschwindet. `deleteLesson`, `deleteChapter` und `deleteCourses` lesen die Schlüssel deshalb mit `attachmentObjectKeys`, bevor sie etwas löschen.
 

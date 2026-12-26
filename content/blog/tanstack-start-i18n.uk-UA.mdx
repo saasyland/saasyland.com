@@ -154,13 +154,10 @@ export const resolveLocale = (
   const url = new URL(request.url)
   const { pathname } = url
 
-  if (!isReadRequest(request) || shouldIgnorePath(pathname)) {
-    return {}
-  }
-
+  const isPage = isReadRequest(request) && isPagePath(pathname)
   const canonical = canonicalizePathname(pathname)
 
-  if (canonical !== pathname) {
+  if (isPage && canonical !== pathname) {
     url.pathname = canonical
 
     return { redirect: Response.redirect(url.href, HTTP_STATUS.PERMANENT_REDIRECT) }
@@ -169,7 +166,7 @@ export const resolveLocale = (
   const urlLocale = localeOfPath(pathname)
   const cookieLocale = parseLocaleCookie(request.headers.get("cookie")) ?? I18N.DEFAULT_LOCALE
 
-  if (isDocumentRequest(request) && urlLocale !== cookieLocale) {
+  if (isPage && isDocumentRequest(request) && urlLocale !== cookieLocale) {
     return { setCookie: { name: I18N.COOKIE_NAME, value: urlLocale } }
   }
 
@@ -212,22 +209,18 @@ export const Route = createFileRoute("/admin/courses/")({
 
 ```tsx title="src/providers/translations-provider.tsx"
 export const TranslationsProvider = ({ children }: PropsWithChildren): JSX.Element => {
-  const namespaces = useMatches({
-    select: (matches) => [...new Set([...ROOT_NAMESPACES, ...matches.flatMap((match) => match.staticData.namespaces ?? [])])],
-    structuralSharing: true,
-  })
-
-  const messages = useNamespaceMessages(namespaces)
+  const messages = usePageMessages()
+  const timeZone = usePageTimeZone()
 
   return (
-    <IntlProvider formats={I18N.FORMATS} locale={getCurrentLocale()} messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
+    <IntlProvider formats={I18N.FORMATS} locale={getCurrentLocale()} messages={messages} timeZone={timeZone}>
       {children}
     </IntlProvider>
   )
 }
 ```
 
-Хук, який він викликає, читає повідомлення з кешу. Компонент, повідомлення якого потрібні лише деяким сторінкам, сам викликає той самий хук, тож інші сторінки ніколи їх не завантажують:
+`usePageMessages` читає повідомлення з кешу хуком, наведеним нижче. Компонент, повідомлення якого потрібні лише деяким сторінкам, сам викликає цей хук, тож інші сторінки ніколи їх не завантажують:
 
 ```ts title="src/hooks/use-namespace-messages.ts"
 export const useNamespaceMessages = (namespaces: readonly string[]) => {
@@ -248,7 +241,7 @@ Loader-функції всіх файлів повідомлень походя�
 
 `Intl` бере на себе найважчу частину форматування чисел, валют і дат для кожної локалі. Чого він не може, так це обрати часовий пояс, і саме тут застосунки із серверним рендерингом помиляються: сервер форматує дату у своєму часовому поясі, браузер форматує її ще раз у поясі користувача, текст відрізняється, і React повідомляє про розбіжність під час гідратації.
 
-Рішення в тому, щоб явно обрати часовий пояс і передати його провайдеру i18n, тож сервер і браузер форматують з однаковим поясом. saasyland.com зберігає часовий пояс у кожному обліковому записі. Кореневий провайдер форматує в UTC, тож пререндерена публічна сторінка однакова для кожного відвідувача, а розділи для користувачів, які ввійшли, вкладають другий `IntlProvider` з поясом облікового запису, узятим із сесії, яку їхні функції захисту маршрутів завантажують перед рендером. Обидва використовують іменовані формати:
+Рішення в тому, щоб явно обрати часовий пояс і передати його провайдеру i18n, тож сервер і браузер форматують з однаковим поясом. saasyland.com зберігає часовий пояс у кожному обліковому записі. Функції захисту маршрутів у розділах для користувачів, які ввійшли, завантажують сесію перед рендером і кладуть її пояс у контекст маршруту, а `usePageTimeZone` дає провайдеру цей пояс або UTC на сторінці без нього. Тому пререндерена публічна сторінка однакова для кожного відвідувача, а один провайдер обслуговує весь застосунок. Він використовує іменовані формати:
 
 ```ts title="src/integrations/use-intl/i18n.config.ts"
 const FORMATS = {

@@ -3,11 +3,11 @@ import type { JSX } from "react"
 import { Lock } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import type { Course } from "~/src/modules/course/course.types"
 
-import { cn } from "~/src/lib/cn"
-
-import { CURRICULUM_CLASSES } from "~/src/presentation/components/custom/courses/course-styles"
+import { CURRICULUM_CLASSES } from "~/src/presentation/styles/classes/courses"
 
 interface CurriculumLessonLockProps {
   readonly lesson: Pick<Course["pageLesson"], "completed" | "locked">

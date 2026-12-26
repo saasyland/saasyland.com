@@ -4,6 +4,7 @@ import { FileVideo } from "lucide-react"
 import { DropZone, FileTrigger, isFileDropItem } from "react-aria-components"
 import { useFormatter, useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { fieldErrorMessage } from "~/src/integrations/tanstack-form/form.fields"
 
 import { COURSE_VALIDATION_PARAMS } from "~/src/modules/course/course.constants"
@@ -14,12 +15,11 @@ import {
 } from "~/src/modules/video-upload/video-upload.constants"
 import { videoUploadZodSchemas } from "~/src/modules/video-upload/video-upload.zod"
 
-import { chosenFile } from "~/src/lib/chosen-file"
-import { cn } from "~/src/lib/cn"
+import { chosenFile } from "~/src/lib/files/chosen-file"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
-import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
+import { ValidationFieldError } from "~/src/presentation/components/custom/feedback/validation-field-error"
 
 const fileSchema = videoUploadZodSchemas.startVideoUpload.pick({ fileName: true, sizeBytes: true })
 

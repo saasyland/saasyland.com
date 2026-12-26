@@ -13,18 +13,18 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { BLOG_ARCHIVE } from "~/src/data/blog"
 
-import { blogArchivePage, blogArchivePageCount, blogArchivePath, blogArchiveSequence } from "~/src/lib/blog-archive"
-import { buildBlogArchiveStructuredData } from "~/src/lib/blog-seo"
-import { notFoundHead } from "~/src/lib/not-found"
-import { buildPageHead } from "~/src/lib/seo"
+import { blogArchivePage, blogArchivePageCount, blogArchivePath, blogArchiveSequence } from "~/src/lib/blog/blog-archive"
+import { buildBlogArchiveStructuredData } from "~/src/lib/blog/blog-seo"
+import { notFoundHead } from "~/src/lib/seo/not-found"
+import { buildPageHead } from "~/src/lib/seo/seo"
 
 import { BlogArchivePending } from "~/src/presentation/components/custom/blog/blog-archive-pending"
 import { PostFinderLayout } from "~/src/presentation/components/custom/blog/post-finder-layout"
 import { PostPagination } from "~/src/presentation/components/custom/blog/post-pagination"
 import { PostRow } from "~/src/presentation/components/custom/blog/post-row"
-import { ContentPage } from "~/src/presentation/components/custom/content-page"
+import { StructuredData } from "~/src/presentation/components/custom/document/structured-data"
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
-import { StructuredData } from "~/src/presentation/components/custom/structured-data"
+import { ContentPage } from "~/src/presentation/components/custom/page/content-page"
 
 import type blogMessages from "~/messages/en-US/pages.blog.json"
 

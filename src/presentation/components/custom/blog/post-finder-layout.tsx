@@ -1,7 +1,8 @@
 import type { JSX, PropsWithChildren } from "react"
 
 import { PostFinder } from "~/src/presentation/components/custom/blog/post-finder"
-import { POST_FINDER_CLASSES } from "~/src/presentation/components/custom/blog/post-finder-styles"
+
+import { POST_FINDER_CLASSES } from "~/src/presentation/styles/classes/blog"
 
 export const PostFinderLayout = ({ children }: PropsWithChildren): JSX.Element => (
   <div className={POST_FINDER_CLASSES.LAYOUT}>

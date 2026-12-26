@@ -1,7 +1,7 @@
 import { CheckIcon } from "lucide-react"
 import { CheckboxButton, CheckboxField, type CheckboxFieldProps, composeRenderProps } from "react-aria-components"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 const Checkbox = ({ className, children, ...props }: Readonly<CheckboxFieldProps>) => (
   <CheckboxField data-slot="checkbox-field" {...props}>

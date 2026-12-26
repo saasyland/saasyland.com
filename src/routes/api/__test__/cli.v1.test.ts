@@ -10,7 +10,7 @@ import { Route as ActivationRoute } from "~/src/routes/api/cli.v1.activations.$a
 import { Route as BundlesRoute } from "~/src/routes/api/cli.v1.activations.$activationId.bundles"
 import { Route as LicenseRoute } from "~/src/routes/api/cli.v1.license"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 import { getRouter } from "~/src/router"
 import { ROUTES } from "~/src/routes"

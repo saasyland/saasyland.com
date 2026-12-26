@@ -40,7 +40,7 @@ const issuesOnPage = (file: string) => ({
   paging: { total: SONARQUBE_PAGE_SIZE + 1 },
 })
 
-const answerWith = (answers: Readonly<Record<string, unknown>>) => {
+const respondWith = (answers: Readonly<Record<string, unknown>>) => {
   const fetcher = vi.fn<(url: string) => Promise<Response>>((url) => {
     const { pathname, searchParams } = new URL(url)
     const path = pathname.slice(new URL(`${SONARQUBE_API_URL}/`).pathname.length)
@@ -65,7 +65,7 @@ afterEach(() => {
 
 describe("sonarQubeReport", () => {
   it("passes when SonarQube Cloud read the pushed commit and found nothing", async () => {
-    const fetcher = answerWith({ ...ANALYSES, ...NO_FINDINGS })
+    const fetcher = respondWith({ ...ANALYSES, ...NO_FINDINGS })
 
     await expect(sonarQubeReport(PULL_REQUEST)).resolves.toStrictEqual({
       passed: true,
@@ -78,7 +78,7 @@ describe("sonarQubeReport", () => {
   })
 
   it("fails with the place, the rule and the message of every issue and security hotspot", async () => {
-    answerWith({
+    respondWith({
       ...ANALYSES,
       "hotspots/search": {
         hotspots: [
@@ -103,7 +103,7 @@ describe("sonarQubeReport", () => {
   })
 
   it("fails when the quality gate failed, even without a finding", async () => {
-    answerWith({ ...analyses(SONARQUBE_FAILED_GATE), ...NO_FINDINGS })
+    respondWith({ ...analyses(SONARQUBE_FAILED_GATE), ...NO_FINDINGS })
 
     await expect(sonarQubeReport(PULL_REQUEST)).resolves.toStrictEqual({
       passed: false,
@@ -112,7 +112,7 @@ describe("sonarQubeReport", () => {
   })
 
   it("reads every page of the issues", async () => {
-    answerWith({ ...ANALYSES, ...NO_FINDINGS, "issues/search?p=1": issuesOnPage("a.ts"), "issues/search?p=2": issuesOnPage("b.ts") })
+    respondWith({ ...ANALYSES, ...NO_FINDINGS, "issues/search?p=1": issuesOnPage("a.ts"), "issues/search?p=2": issuesOnPage("b.ts") })
 
     const { text } = await sonarQubeReport(MAIN)
 
@@ -124,7 +124,7 @@ describe("sonarQubeReport", () => {
   })
 
   it("waits until SonarQube Cloud has read the pushed commit", async () => {
-    const fetcher = answerWith({ ...ANALYSES, ...NO_FINDINGS })
+    const fetcher = respondWith({ ...ANALYSES, ...NO_FINDINGS })
 
     fetcher.mockResolvedValueOnce(Response.json({ branches: [] })).mockResolvedValueOnce(Response.json({ pullRequests: [] }))
 
@@ -140,7 +140,7 @@ describe("sonarQubeReport", () => {
     { commit: COMMIT, ref: "refs/pull/8/head" },
     { commit: COMMIT, ref: "refs/pull/9/head" },
   ])("fails when it never reads $commit of $ref, so an old result never passes for a new commit", async ({ commit, ref }) => {
-    answerWith({ ...ANALYSES, ...NO_FINDINGS })
+    respondWith({ ...ANALYSES, ...NO_FINDINGS })
 
     const report = sonarQubeReport({ ...PULL_REQUEST, commit, ref })
 
@@ -158,7 +158,7 @@ describe("sonarQubeReport", () => {
       vi.fn<() => Promise<Response>>(() => Promise.resolve(new Response("", { status: HTTP_STATUS.NOT_FOUND }))),
     )
 
-    await expect(sonarQubeReport(MAIN)).rejects.toThrow(`answered ${String(HTTP_STATUS.NOT_FOUND)} to project_`)
+    await expect(sonarQubeReport(MAIN)).rejects.toThrow(`answered ${HTTP_STATUS.NOT_FOUND} to project_`)
   })
 })
 

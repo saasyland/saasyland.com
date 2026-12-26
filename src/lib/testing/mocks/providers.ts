@@ -1,0 +1,54 @@
+import { ANALYTICS_ENGINE_PROVIDER_DOUBLES } from "~/src/lib/testing/mocks/analytics-engine"
+import { AUTH_PROVIDER_DOUBLES } from "~/src/lib/testing/mocks/auth.providers"
+import { GITHUB_PROVIDER_DOUBLES } from "~/src/lib/testing/mocks/github"
+import { POLAR_PROVIDER_DOUBLES } from "~/src/lib/testing/mocks/polar"
+import { refusalReason } from "~/src/lib/testing/mocks/provider-response"
+import { RESEND_PROVIDER_DOUBLES } from "~/src/lib/testing/mocks/resend"
+
+export interface ProviderDouble {
+  readonly origin: string
+  readonly reset?: () => void
+  readonly respond: (request: Request) => Promise<Response>
+}
+
+const DOUBLES: readonly ProviderDouble[] = [
+  ...ANALYTICS_ENGINE_PROVIDER_DOUBLES,
+  ...AUTH_PROVIDER_DOUBLES,
+  ...GITHUB_PROVIDER_DOUBLES,
+  ...POLAR_PROVIDER_DOUBLES,
+  ...RESEND_PROVIDER_DOUBLES,
+]
+
+const PROVIDER_DOUBLES = new Map(DOUBLES.map(({ origin, respond }) => [origin, respond]))
+
+const refusals: string[] = []
+
+export const takeProviderRefusals = (): string[] => refusals.splice(0)
+
+export const resetProviderDoubles = (): void => {
+  for (const { reset } of DOUBLES) {
+    reset?.()
+  }
+
+  refusals.length = 0
+}
+
+export const servesProvider = (request: Request): boolean => PROVIDER_DOUBLES.has(new URL(request.url).origin)
+
+export const fetchFromProviders: WindowOrWorkerGlobalScope["fetch"] = async (input, init) => {
+  const request = new Request(input, init)
+
+  const provider = PROVIDER_DOUBLES.get(new URL(request.url).origin)
+  const response = await provider?.(request)
+  const reason = response && refusalReason(response)
+
+  if (reason) {
+    refusals.push(`${request.method} ${request.url}: ${reason}`)
+  }
+
+  if (response) {
+    return response
+  }
+
+  throw new TypeError(`fetch failed: tests run offline and do not reach ${request.url}`)
+}

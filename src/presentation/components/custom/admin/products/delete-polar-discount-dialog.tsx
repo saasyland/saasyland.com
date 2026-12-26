@@ -9,7 +9,7 @@ import { type PolarDiscountCode, deletePolarDiscountMutation } from "~/src/integ
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { ConfirmDialog } from "~/src/presentation/components/custom/confirm-dialog"
+import { ConfirmDialog } from "~/src/presentation/components/custom/feedback/confirm-dialog"
 
 interface DeletePolarDiscountDialogProps extends Pick<ComponentProps<typeof ConfirmDialog>, "isOpen" | "onOpenChange"> {
   readonly discount: PolarDiscountCode

@@ -5,7 +5,7 @@ import { APP_NAVIGATION, APP_RESOURCE_NAVIGATION } from "~/src/data/navigation"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { AppSidebarLinkPending } from "~/src/presentation/components/custom/app/app-sidebar-link-pending"
-import { Wordmark } from "~/src/presentation/components/custom/wordmark"
+import { Wordmark } from "~/src/presentation/components/custom/navigation/wordmark"
 
 export const AppSidebarPending = (): JSX.Element => (
   <div className="hidden w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex">

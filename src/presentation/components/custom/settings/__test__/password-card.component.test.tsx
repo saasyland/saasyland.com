@@ -2,8 +2,6 @@ import { act, screen, waitFor } from "@testing-library/react"
 import { toast } from "sonner"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { fill } from "~/src/platform/testing/lib/fill"
-
 import { PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constants"
 import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
 import { formattedText, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -12,6 +10,8 @@ import { ACCOUNT_MUTATION_KEYS, ACCOUNT_QUERY_KEYS } from "~/src/modules/account
 import type { changePasswordMutation } from "~/src/modules/account/use-cases/change-password"
 import type { setPasswordMutation } from "~/src/modules/account/use-cases/set-password"
 import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
+
+import { fill } from "~/src/lib/testing/lib/fill"
 
 import {
   CREDENTIAL_ACCOUNT,

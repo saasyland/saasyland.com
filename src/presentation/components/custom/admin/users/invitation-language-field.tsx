@@ -6,7 +6,7 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 
 import { getLocaleName } from "~/src/modules/_core/utils/locale"
 
-import { selectedOption } from "~/src/lib/select-option"
+import { selectedOption } from "~/src/lib/forms/select-option"
 
 import { Field } from "~/src/presentation/components/shadcn/field"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/src/presentation/components/shadcn/select"

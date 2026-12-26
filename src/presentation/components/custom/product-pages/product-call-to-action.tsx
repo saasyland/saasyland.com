@@ -2,7 +2,8 @@ import type { JSX, PropsWithChildren, ReactNode } from "react"
 
 import { ProductActions } from "~/src/presentation/components/custom/product-pages/product-actions"
 import { ProductSectionLead } from "~/src/presentation/components/custom/product-pages/product-section-lead"
-import { SECTION_CLASSES } from "~/src/presentation/components/custom/section-styles"
+
+import { SECTION_CLASSES } from "~/src/presentation/styles/classes/page"
 
 interface ProductCallToActionProps extends PropsWithChildren {
   readonly lead: ReactNode

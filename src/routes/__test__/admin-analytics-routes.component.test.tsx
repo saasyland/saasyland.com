@@ -5,10 +5,7 @@ import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl/react"
 import { beforeAll, describe, expect, it } from "vite-plus/test"
 
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
-import { rangeLabel } from "~/src/platform/testing/lib/time-range-labels"
-
+import { trafficQuery } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.traffic"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -16,11 +13,13 @@ import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 
 import { Route as AnalyticsRoute } from "~/src/routes/admin.analytics"
 
-import { trafficQuery } from "~/src/lib/analytics"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { busyMarkup, markupOf } from "~/src/lib/testing/lib/skeleton"
+import { rangeLabel } from "~/src/lib/testing/lib/time-range-labels"
 
-import { analyticsTraffic } from "~/src/presentation/components/custom/admin/__test__/analytics.fixtures"
 import { adminMessages, adminQueryClient } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
+import { analyticsTraffic } from "~/src/presentation/components/custom/admin/analytics/__test__/analytics.fixtures"
 import { AdminAnalyticsPending } from "~/src/presentation/components/custom/admin/analytics/admin-analytics-pending"
 import { TimeSeriesBars } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart"
 

@@ -4,7 +4,7 @@ import { env } from "cloudflare:workers"
 
 import { type SQL, eq } from "drizzle-orm"
 
-import { deleteObjectsOfDeletedRows } from "~/src/integrations/cloudflare/r2.utils"
+import { deleteObjectsOfDeletedRows } from "~/src/integrations/cloudflare-r2/r2.utils"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
@@ -13,8 +13,8 @@ import { VIDEO_UPLOAD_STATUS } from "~/src/modules/video-upload/video-upload.con
 import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
 import type { VideoUpload } from "~/src/modules/video-upload/video-upload.types"
 
-import { logger } from "~/src/lib/logger"
-import { attemptAsync } from "~/src/lib/result"
+import { logger } from "~/src/lib/errors/logger"
+import { attemptAsync } from "~/src/lib/errors/result"
 
 type UploadObject = Pick<VideoUpload["select"], "multipartId" | "objectKey" | "status">
 

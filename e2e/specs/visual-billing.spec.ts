@@ -7,10 +7,7 @@ import { ROUTES } from "~/src/routes"
 for (const target of APP_MATRIX) {
   const { locale, viewport } = target
 
-  test(`the billing page of a customer in ${locale} at ${String(viewport.width)}px matches its approved screenshot`, async ({
-    authPage,
-    page,
-  }) => {
+  test(`the billing page of a customer in ${locale} at ${viewport.width}px matches its approved screenshot`, async ({ authPage, page }) => {
     await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).not.toHaveURL(/\/auth\//u)
     await openForScreenshots({ page, visit: { locale, path: ROUTES.APP.BILLING, viewport } })

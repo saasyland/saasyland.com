@@ -12,7 +12,7 @@ import {
   HEAD_START_ROWS,
 } from "~/src/data/head-start"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 import blogMessages from "~/messages/en-US/pages.blog.json"
 

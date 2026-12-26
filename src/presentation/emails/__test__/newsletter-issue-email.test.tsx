@@ -4,7 +4,7 @@ import { expect, it } from "vite-plus/test"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 
-import { textParagraphs } from "~/src/lib/rich-text"
+import { textParagraphs } from "~/src/lib/text/rich-text"
 
 import type issueMessages from "~/messages/en-US/emails.newsletter-issue-email.json"
 import { APP_DOMAIN } from "~/src/presentation/branding"

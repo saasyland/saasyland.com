@@ -6,6 +6,7 @@ import { getIP } from "better-auth/api"
 
 import { affonsoReferralMetadata } from "~/src/integrations/affonso/affonso.referral"
 import { auth } from "~/src/integrations/better-auth/auth.server"
+import { countCheckoutStart } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.checkouts"
 import { polar } from "~/src/integrations/polar/polar.config"
 import { POLAR_CHECKOUT_ID_PLACEHOLDER } from "~/src/integrations/polar/polar.constants"
 import { polarCheckoutLanguage } from "~/src/integrations/polar/polar.utils"
@@ -16,8 +17,7 @@ import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
 import { ORDER_CHECKOUT_METADATA } from "~/src/modules/order/order.constants"
 import type { User } from "~/src/modules/user/user.types"
 
-import { countCheckoutStart } from "~/src/lib/checkout-counter"
-import { trustedRequestOrigin } from "~/src/lib/request-origin"
+import { trustedRequestOrigin } from "~/src/lib/http/request-origin"
 
 export interface CheckoutTerms
   extends Required<Pick<models.CheckoutCreate, "allow_discount_codes" | "metadata">>, Pick<models.CheckoutCreate, "prices"> {}
@@ -45,7 +45,7 @@ export const hasOwnCheckout = (productId: string): boolean => PRODUCTS_WITH_OWN_
 const successUrl = ({ locale, successPath }: { readonly locale: SupportedLocale; readonly successPath: string }): string => {
   const origin = trustedRequestOrigin()
   const { pathname, search } = new URL(successPath, origin)
-  const query = [`checkoutId=${POLAR_CHECKOUT_ID_PLACEHOLDER}`, search.slice(1)].filter((part) => part.length > 0)
+  const query = [`checkoutId=${POLAR_CHECKOUT_ID_PLACEHOLDER}`, search.slice(1)].filter((part) => part !== "")
 
   return `${origin}${localizePathname({ locale, pathname })}?${query.join("&")}`
 }

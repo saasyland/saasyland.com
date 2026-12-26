@@ -1,6 +1,6 @@
-import { localPlatform } from "~/src/platform/local-platform"
-
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+
+import { localPlatform } from "~/src/lib/local/local-platform"
 
 import { authSeed } from "~/e2e/data/auth.seed"
 import { coursesSeed } from "~/e2e/data/courses.seed"

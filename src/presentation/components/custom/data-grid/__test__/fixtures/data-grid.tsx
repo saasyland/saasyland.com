@@ -7,16 +7,16 @@ import { type IntlError, IntlErrorCode } from "use-intl"
 import { IntlProvider } from "use-intl/react"
 import { expect } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-import { renderWithRouter } from "~/src/platform/testing/lib/render"
-
-import { DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
+import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { DATA_GRID_COOKIE } from "~/src/modules/_core/constants/data-grid"
 
-import { readCookie } from "~/src/lib/cookie"
+import { readCookie } from "~/src/lib/http/cookie"
+import { present } from "~/src/lib/testing/lib/present"
+import { renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import { DataGrid, type DataGridProps } from "~/src/presentation/components/custom/data-grid/data-grid"
 

@@ -11,12 +11,13 @@ import { catalogueQuery } from "~/src/modules/course/use-cases/get-catalogue"
 
 import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
 
-import { pageHead } from "~/src/lib/seo"
+import { pageHead } from "~/src/lib/seo/seo"
 
 import { CatalogueCourses } from "~/src/presentation/components/custom/courses/catalogue-courses"
 import { CataloguePending } from "~/src/presentation/components/custom/courses/catalogue-pending"
 import { CoursesCompleteBand } from "~/src/presentation/components/custom/courses/courses-complete-band"
-import { SECTION_CLASSES } from "~/src/presentation/components/custom/section-styles"
+
+import { SECTION_CLASSES } from "~/src/presentation/styles/classes/page"
 
 import { ROUTES } from "~/src/routes"
 
@@ -52,7 +53,7 @@ export const Route = createFileRoute("/_site/_marketing/courses/")({
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
 
-    return { locale, metadata, ...(catalogue.courses.length > 0 ? {} : { robots: ROBOTS.NOINDEX }) }
+    return { locale, metadata, ...(catalogue.courses.length === 0 ? { robots: ROBOTS.NOINDEX } : {}) }
   },
 
   head: pageHead(ROUTES.COURSES),

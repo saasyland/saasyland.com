@@ -6,8 +6,6 @@ import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { fill } from "~/src/platform/testing/lib/fill"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { POLAR_REFUND_REASON, POLAR_REFUND_STATUS } from "~/src/integrations/polar/polar.constants"
@@ -27,8 +25,14 @@ import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-curr
 
 import { Route as OrderRoute } from "~/src/routes/admin.orders.$orderId"
 
+import { fill } from "~/src/lib/testing/lib/fill"
+
 import { adminMessages, adminQueryClient } from "~/src/presentation/components/custom/admin/__test__/fixtures"
-import { adminNoDisputes, adminOrderDetail, adminPolarOrder } from "~/src/presentation/components/custom/admin/__test__/orders.fixtures"
+import {
+  adminNoDisputes,
+  adminOrderDetail,
+  adminPolarOrder,
+} from "~/src/presentation/components/custom/admin/payments/__test__/orders.fixtures"
 
 import errorsMessages from "~/messages/en-US/errors.json"
 import ordersMessages from "~/messages/en-US/pages.admin.orders.json"

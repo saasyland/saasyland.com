@@ -26,29 +26,20 @@ Trage jede Datei über Konstanten, Schema, Typen, Utils und Zod hinaus im [Modul
 Benenne die Werte der Tabelle einmal in `category.constants.ts`, zusammen mit dem Tupel, das eine Enum-Spalte erhält. Schema, Zod-Schemas, Use-Cases, Komponenten, Tests und E2E-Daten importieren sie von dort, statt einen String wie `"collection"` zu wiederholen:
 
 ```ts title="src/modules/category/category.constants.ts"
-export const CATEGORY_NAME_MAX_LENGTH = 255
-
 export const CATEGORY_ICON = {
   ARCHIVE: "Archive",
   FOLDER_OPEN: "FolderOpen",
   PUZZLE: "Puzzle",
 } as const
 
+export const CATEGORY_ICONS = [CATEGORY_ICON.ARCHIVE, CATEGORY_ICON.FOLDER_OPEN, CATEGORY_ICON.PUZZLE] as const
+
 export const CATEGORY_KIND = {
   CATEGORY: "category",
   COLLECTION: "collection",
 } as const
 
-export const CATEGORY_VISIBILITY = {
-  HIDDEN: "hidden",
-  PUBLIC: "public",
-} as const
-
-export const CATEGORY_ICONS = [CATEGORY_ICON.ARCHIVE, CATEGORY_ICON.FOLDER_OPEN, CATEGORY_ICON.PUZZLE] as const
-
 export const CATEGORY_KINDS = [CATEGORY_KIND.CATEGORY, CATEGORY_KIND.COLLECTION] as const
-
-export const CATEGORY_VISIBILITIES = [CATEGORY_VISIBILITY.PUBLIC, CATEGORY_VISIBILITY.HIDDEN] as const
 ```
 
 Baue die Tabelle aus diesen Namen auf:
@@ -150,15 +141,17 @@ Formulare validieren mit diesen Schemas im Browser, deshalb bezieht die Datei ih
 ## 5. Konstanten und Typen hinzufügen
 
 ```ts title="src/modules/category/category.constants.ts"
-export const CATEGORY_QUERY_KEYS = {
-  ALL: ["category"],
-  LIST: ["category", "getCategories"],
-} as const
-
 export const CATEGORY_MUTATION_KEYS = {
   CREATE: ["category", "createCategory"],
   DELETE: ["category", "deleteCategory"],
   UPDATE: ["category", "updateCategory"],
+} as const
+
+export const CATEGORY_NAME_MAX_LENGTH = 255
+
+export const CATEGORY_QUERY_KEYS = {
+  ALL: ["category"],
+  LIST: ["category", "getCategories"],
 } as const
 ```
 
@@ -188,7 +181,7 @@ Jeder Key beginnt mit dem Modulnamen, sodass das Invalidieren von `ALL` jede Que
 
 - Die Aktionen der Tabelle zu `APP_STATEMENTS` in `src/integrations/better-auth/auth.access.ts` hinzufügen, wenn die Operationen Berechtigungen benötigen, und sie in `ROLES` Rollen zuweisen. Siehe [Rollen und Berechtigungen](/docs/guides/roles-and-permissions).
 - Eine Datei pro Operation unter `use-cases/` anlegen. Siehe [Use-Case hinzufügen](/docs/guides/add-a-use-case).
-- Gehört die Tabelle zu einem Feature, das ein Projekt weglassen kann, `src/modules/<table>/**` und ihre Messages zu den `files` dieses Features in `src/platform/features/features.ts` hinzufügen, wie es das Produkte-Feature mit `src/modules/{category,product}/**` tut.
+- Gehört die Tabelle zu einem Feature, das ein Projekt weglassen kann, `src/modules/<table>/**` und ihre Messages zu den `files` dieses Features in `src/lib/features/features.ts` hinzufügen, wie es das Produkte-Feature mit `src/modules/{category,product}/**` tut.
 
 ## 7. Testen
 

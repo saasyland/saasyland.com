@@ -51,7 +51,7 @@ export const CourseFormList = ({ form, list, locale }: CourseFormListProps): JSX
                         {(item) => (
                           <CourseCompactField
                             field={item}
-                            id={`course-${list}-${locale}-${String(index)}`}
+                            id={`course-${list}-${locale}-${index}`}
                             label={t(`${list}.item`, { number: index + LIST_NUMBER_BASE })}
                             lang={locale}
                           />

@@ -3,9 +3,9 @@ import type { JSX } from "react"
 import { ArrowDownRight, ArrowUpRight } from "lucide-react"
 import { useFormatter, useTranslations } from "use-intl/react"
 
-import { PERIOD_DAYS, type Period } from "~/src/modules/_core/constants/time-series"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { cn } from "~/src/lib/cn"
+import { PERIOD_DAYS, type Period } from "~/src/modules/_core/constants/time-series"
 
 const CHANGE_FORMAT = { maximumSignificantDigits: 2, signDisplay: "exceptZero", style: "percent" } as const
 

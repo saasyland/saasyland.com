@@ -1,18 +1,23 @@
 import type { Page } from "@playwright/test"
 import { readFileSync } from "node:fs"
 
-import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
-
+import {
+  changelogDateName,
+  changelogPageCount,
+  changelogPageDays,
+  changelogPageOf,
+  changelogPagePath,
+} from "~/src/integrations/fumadocs/fumadocs.changelog-page"
 import { CHANGELOG_DATE_FORMAT, CHANGELOG_DIRECTORY, ENTRY_ORIGIN } from "~/src/integrations/fumadocs/fumadocs.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { DOCS_CONTENT_ID } from "~/src/modules/_core/constants/element-ids"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
 
 import { CHANGELOG_DAYS_PER_PAGE, CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
 
-import { entryItems, originOf, readChangelog } from "~/src/lib/changelog"
-import { changelogDateName, changelogPageCount, changelogPageDays, changelogPageOf, changelogPagePath } from "~/src/lib/changelog-page"
+import { entryItems, originOf, readChangelog } from "~/src/lib/build/changelog"
 
 import { PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { CLIENT_SCRIPT } from "~/e2e/fixtures/client-scripts"
@@ -376,7 +381,7 @@ test("every page of the changelog lists its own days, links every bullet to its 
   const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
   const pages = changelogPageCount(days.length)
   expect(pages).toBeGreaterThan(CHANGELOG_FIRST_PAGE)
-  expect(days.at(-1)?.entries.filter(({ release = "" }) => release.length > 0)).toStrictEqual([])
+  expect(days.at(-1)?.entries.filter(({ release }) => release !== "")).toStrictEqual([])
   expect(days.flatMap(({ entries }) => entries.map(({ key }) => originOf(key)))).toContain(ENTRY_ORIGIN.COMMIT)
   for (const number of changelogPageNumbers(pages)) {
     const path = changelogPagePath(number)
@@ -386,8 +391,8 @@ test("every page of the changelog lists its own days, links every bullet to its 
     const served = await servedChangelogPage({ dates: shown.map(({ date }) => date), html: await response.text(), page })
     expect(served.days, path).toStrictEqual(shown.map(({ date }) => date))
     for (const { date, entries } of shown) {
-      const expected = entries.flatMap(({ key, release = "" }) =>
-        perBullet({ item: { entry: entryLinkOf(key).href, release: release.length > 0 ? releaseHrefOf(release) : "" }, key }),
+      const expected = entries.flatMap(({ key, release }) =>
+        perBullet({ item: { entry: entryLinkOf(key).href, release: release === "" ? "" : releaseHrefOf(release) }, key }),
       )
       expect((served.links[date] ?? []).toSorted(byEntry), date).toStrictEqual(expected.toSorted(byEntry))
     }
@@ -453,7 +458,7 @@ test("the changelog answers a page or a day it does not have as not found", asyn
   const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
   for (const path of [
     changelogPagePath(changelogPageCount(days.length) + 1),
-    `${ROUTES.DOCS.PROJECT.CHANGELOG.PAGE.BASE}/${String(CHANGELOG_FIRST_PAGE)}`,
+    `${ROUTES.DOCS.PROJECT.CHANGELOG.PAGE.BASE}/${CHANGELOG_FIRST_PAGE}`,
     `${CHANGELOG_PATH}/1999-01-01`,
   ]) {
     const response = await page.request.get(path, { maxRedirects: 0 })
@@ -480,7 +485,7 @@ test.describe("server rendering and client navigation", () => {
   })
 
   for (const prefix of ["", "/ja-JP", "/pt-BR"]) {
-    test(`${prefix.length > 0 ? prefix : "/"} docs navigation during hydration keeps the next page intact`, async ({
+    test(`${prefix === "" ? "/" : prefix} docs navigation during hydration keeps the next page intact`, async ({
       appPage,
       browserName,
       page,
@@ -624,9 +629,7 @@ test.describe("content without the Worker", () => {
       await dialog.getByRole("combobox").fill(query)
 
       await expect(dialog.getByRole("option").first()).toBeVisible()
-      expect(requests.map((pathname) => SEARCH_INDEX.exec(pathname)?.groups?.["locale"]).filter((name) => name !== undefined)).toEqual([
-        locale,
-      ])
+      expect(requests.flatMap((pathname) => SEARCH_INDEX.exec(pathname)?.groups?.["locale"] ?? [])).toEqual([locale])
       expect(requests.filter((pathname) => !STATIC_FILE.test(pathname))).toEqual([])
     })
   }

@@ -19,11 +19,12 @@ import { Field, FieldGroup, FieldLabel } from "~/src/presentation/components/sha
 import { Input } from "~/src/presentation/components/shadcn/input"
 
 import { AuthError } from "~/src/presentation/components/custom/auth/auth-error"
-import { AUTH_FIELD_CLASSES } from "~/src/presentation/components/custom/auth/auth-styles"
 import { EmailSuggestion } from "~/src/presentation/components/custom/auth/email-suggestion"
 import { PasswordInput } from "~/src/presentation/components/custom/auth/password-input"
 import { PasswordRequirements } from "~/src/presentation/components/custom/auth/password-requirements"
-import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
+import { ValidationFieldError } from "~/src/presentation/components/custom/feedback/validation-field-error"
+
+import { AUTH_FIELD_CLASSES } from "~/src/presentation/styles/classes/auth"
 
 import { ROUTES } from "~/src/routes"
 
@@ -169,7 +170,7 @@ export const SignUpForm = (): JSX.Element => {
         type="submit"
       >
         {signUp.isPending && <Loader2 aria-hidden className="size-4 animate-spin" strokeWidth={1.5} />}
-        {t(signUp.isPending ? "pages.auth.sign-up.form.submitting" : "pages.auth.sign-up.form.submit")}
+        {signUp.isPending ? t("pages.auth.sign-up.form.submitting") : t("pages.auth.sign-up.form.submit")}
       </Button>
     </form>
   )

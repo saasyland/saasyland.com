@@ -5,7 +5,7 @@ import { BasePage } from "~/e2e/pages/base-page"
 
 export class LandingPage extends BasePage {
   public async goto(localePrefix = ""): Promise<void> {
-    await this.open(localePrefix.length > 0 ? localePrefix : "/")
+    await this.open(localePrefix === "" ? "/" : localePrefix)
     await waitForHydration(this.page.getByRole("main"))
   }
 

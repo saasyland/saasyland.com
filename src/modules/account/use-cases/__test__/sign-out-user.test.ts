@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { signOutUserMutation } from "~/src/modules/account/use-cases/sign-out-user"
+
+import { executeMutation } from "~/src/lib/testing/lib/query"
+import { signInAs } from "~/src/lib/testing/lib/session"
 
 afterEach(() => {
   vi.restoreAllMocks()

@@ -22,17 +22,21 @@ export const revokeUserLicense = createServerFn({ method: "POST" })
   ])
   .validator((input: License["revokeUserLicense"]) => licenseZodSchemas.revokeUserLicense.parse(input))
   .handler(async ({ context: { auth }, data: { userId } }) => {
-    const { license: current, recipient } = await getActiveLicenseHolder(userId)
+    const holder = await getActiveLicenseHolder(userId)
 
-    if (current.polarLicenseKeyId !== null) {
-      await polar.licenseKeys.update(current.polarLicenseKeyId, { status: POLAR_LICENSE_KEY_STATUS.REVOKED })
+    if (holder.license.polarLicenseKeyId) {
+      await polar.licenseKeys.update(holder.license.polarLicenseKeyId, { status: POLAR_LICENSE_KEY_STATUS.REVOKED })
     }
 
-    await revokeLicense({ polarOrderId: current.polarOrderId, status: LICENSE_STATUS.REVOKED, userId })
-    await sendLicenseRevocationEmail({ polarOrderId: current.polarOrderId, recipient, status: LICENSE_STATUS.REVOKED })
+    await revokeLicense({ polarOrderId: holder.license.polarOrderId, status: LICENSE_STATUS.REVOKED, userId })
+    await sendLicenseRevocationEmail({
+      polarOrderId: holder.license.polarOrderId,
+      recipient: holder.recipient,
+      status: LICENSE_STATUS.REVOKED,
+    })
     await recordRequestAuditEvent({ action: AUDIT_LOG_ACTION.REVOKE_LICENSE, actorId: auth.user.id, targetId: userId })
 
-    return { email: recipient.email }
+    return { email: holder.recipient.email }
   })
 
 export const revokeUserLicenseMutation = mutationOptions({

@@ -3,11 +3,15 @@ import assert from "node:assert/strict"
 import { readdir } from "node:fs/promises"
 import * as zod from "zod"
 
-import { ENTRY_SCRIPT, MISSING_FILE_NAME } from "~/src/platform/deployment"
-import { MISSING_FILE_RECOVERY } from "~/src/platform/missing-file-recovery"
-import { BUILD_FILES_PATH_PREFIX, FONTS_PATH_PREFIX, IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/platform/static-files"
-
 import { CACHE_CONTROL, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import {
+  BUILD_FILES_PATH_PREFIX,
+  FONTS_PATH_PREFIX,
+  IMMUTABLE_FILE_PATH_PREFIXES,
+  MISSING_FILE_RECOVERY,
+} from "~/src/modules/_core/constants/static-files"
+
+import { ENTRY_SCRIPT, MISSING_FILE_NAME } from "~/src/lib/deploy/deployment"
 
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { expect, test } from "~/e2e/fixtures/test"

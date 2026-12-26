@@ -8,8 +8,8 @@ import { POST_PUBLISH } from "~/src/integrations/github/github.constants"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { useLocaleList } from "~/src/hooks/use-locale-list"
 
-import { publishPostMutation } from "~/src/lib/post-editor"
-import { refreshPost } from "~/src/lib/post-publish"
+import { publishPostMutation } from "~/src/lib/blog/post-editor"
+import { refreshPost } from "~/src/lib/blog/post-publish"
 
 const route = getRouteApi("/admin/blog/$slug")
 
@@ -42,7 +42,7 @@ export const usePublishPost = () => {
         return
       }
 
-      toast.error(t(result.outcome === POST_PUBLISH.CONFLICT ? "conflict" : "unconfigured.title"))
+      toast.error(result.outcome === POST_PUBLISH.CONFLICT ? t("conflict") : t("unconfigured.title"))
     },
   })
 

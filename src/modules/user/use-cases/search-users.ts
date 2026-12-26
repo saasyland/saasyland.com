@@ -1,10 +1,10 @@
 import { keepPreviousData, queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
-import { desc, or } from "drizzle-orm"
+import { and, desc } from "drizzle-orm"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { containsText } from "~/src/integrations/drizzle-orm/drizzle.search"
+import { anyContains } from "~/src/integrations/drizzle-orm/drizzle.search"
 
 import { SEARCH_HITS_LIMIT, SEARCH_STALE_MS } from "~/src/modules/_core/constants/search"
 import type { SearchHit } from "~/src/modules/_core/utils/search"
@@ -22,18 +22,18 @@ export const searchUsers = createServerFn({ method: "GET" })
     const rows = await db
       .select({ email: user.email, id: user.id, name: user.name })
       .from(user)
-      .where(or(containsText({ column: user.name, text: data.text }), containsText({ column: user.email, text: data.text })))
+      .where(and(...anyContains({ columns: [user.name, user.email], text: data.text })))
       .orderBy(desc(user.createdAt), desc(user.id))
       .limit(SEARCH_HITS_LIMIT)
 
     return rows.map(({ email, id, name }) => ({ detail: email, id, title: name, to: `${ROUTES.ADMIN.USERS.INDEX}/${id}` }))
   })
 
-export const searchUsersQuery = (input: User["searchUsers"]) =>
+export const searchUsersQuery = ({ text }: User["searchUsers"]) =>
   queryOptions({
-    enabled: userZodSchemas.searchUsers.safeParse(input).success,
+    enabled: userZodSchemas.searchUsers.safeParse({ text }).success,
     placeholderData: keepPreviousData,
-    queryFn: () => searchUsers({ data: input }),
-    queryKey: [...USER_QUERY_KEYS.SEARCH, input.text],
+    queryFn: ({ signal }) => searchUsers({ data: { text }, signal }),
+    queryKey: [...USER_QUERY_KEYS.SEARCH, text],
     staleTime: SEARCH_STALE_MS,
   })

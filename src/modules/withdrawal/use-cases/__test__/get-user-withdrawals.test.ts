@@ -1,8 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeQuery } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -11,6 +8,9 @@ import { WITHDRAWAL_LICENSES, WITHDRAWAL_USERS, seedWithdrawalBuyers } from "~/s
 import { userWithdrawalsQuery } from "~/src/modules/withdrawal/use-cases/get-user-withdrawals"
 import { WITHDRAWAL_CHANNEL, WITHDRAWAL_ELIGIBILITY } from "~/src/modules/withdrawal/withdrawal.constants"
 import { withdrawal } from "~/src/modules/withdrawal/withdrawal.schema"
+
+import { executeQuery } from "~/src/lib/testing/lib/query"
+import { signInAs } from "~/src/lib/testing/lib/session"
 
 const ACKNOWLEDGED_AT = new Date("2026-11-12T12:00:05.000Z")
 

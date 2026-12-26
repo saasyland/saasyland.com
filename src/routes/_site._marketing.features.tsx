@@ -12,16 +12,16 @@ import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts
 import { FEATURE_CATALOGUE } from "~/src/data/feature-catalogue"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
-import { docsPageLink } from "~/src/lib/docs-link"
-import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo"
+import { docsPageLink } from "~/src/lib/docs/docs-link"
+import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo/seo"
 
-import { ContentPage } from "~/src/presentation/components/custom/content-page"
-import { CtaLink, ctaVariants } from "~/src/presentation/components/custom/cta-link"
+import { StructuredData } from "~/src/presentation/components/custom/document/structured-data"
 import { FeatureCatalogueGroup } from "~/src/presentation/components/custom/features/feature-catalogue-group"
 import { FeatureLegend } from "~/src/presentation/components/custom/features/feature-legend"
 import { FeaturesPending } from "~/src/presentation/components/custom/features/features-pending"
-import { RouterLink } from "~/src/presentation/components/custom/router-link"
-import { StructuredData } from "~/src/presentation/components/custom/structured-data"
+import { CtaLink, ctaVariants } from "~/src/presentation/components/custom/navigation/cta-link"
+import { RouterLink } from "~/src/presentation/components/custom/navigation/router-link"
+import { ContentPage } from "~/src/presentation/components/custom/page/content-page"
 
 import { ROUTES } from "~/src/routes"
 

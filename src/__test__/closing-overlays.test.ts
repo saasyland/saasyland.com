@@ -1,7 +1,7 @@
 import { globSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
-const COMPONENT_FILES = globSync("src/**/*.tsx", { exclude: ["src/**/__test__/**", "src/platform/testing/**"] })
+const COMPONENT_FILES = globSync("src/**/*.tsx", { exclude: ["src/**/__test__/**", "src/lib/testing/**"] })
 const CLASS_STRING = /"[^"\n]*data-exiting:[^"\n]*"/gu
 const EXIT_UTILITY = /data-exiting:(?!pointer-events-none[\s"])/u
 const PASS_THROUGH = /[\s"]data-exiting:pointer-events-none[\s"]/u

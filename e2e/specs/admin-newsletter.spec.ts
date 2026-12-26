@@ -225,7 +225,7 @@ test("an issue that stopped while sending is resumed from its row menu under Iss
   await expect(row.getByText(NOTHING_SENT)).toBeVisible()
   expect(await issueFor(reader.email)).toHaveLength(0)
 
-  const resumed = page.waitForResponse((answer) => new URL(answer.url()).pathname === sendPath)
+  const resumed = page.waitForResponse((response) => new URL(response.url()).pathname === sendPath)
   await waitForHydration(row)
   await chooseRowAction({ item: issues.resume, menu: issues.menu.replace("{subject}", subject), row })
   const resumedResponse = await resumed

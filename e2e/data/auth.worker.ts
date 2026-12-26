@@ -66,7 +66,7 @@ export const AUTH_TEST_WORKER = [
 
     respond: async ({ env, url }) => {
       const email = testEmail(url)
-      if (email.length === 0) {
+      if (email === "") {
         return requireTestEmail()
       }
 
@@ -89,7 +89,7 @@ export const AUTH_TEST_WORKER = [
         return Promise.resolve(refuseAuthorization("The redirect_uri is not the app's GitHub callback"))
       }
 
-      if (state.length > 0 && githubTestIdentity(code)) {
+      if (state !== "" && githubTestIdentity(code)) {
         redirectUri.searchParams.set("code", code)
         redirectUri.searchParams.set("state", state)
 
@@ -128,7 +128,7 @@ export const AUTH_TEST_WORKER = [
         )
       }
 
-      if (state.length > 0 && codeChallenge.length > 0 && identity) {
+      if (state !== "" && codeChallenge !== "" && identity) {
         redirectUri.searchParams.set("code", googleTestCode({ ...identity, codeChallenge }))
         redirectUri.searchParams.set("state", state)
 
@@ -144,7 +144,7 @@ export const AUTH_TEST_WORKER = [
 
     respond: async ({ env, url }) => {
       const email = testEmail(url)
-      if (email.length === 0) {
+      if (email === "") {
         return requireTestEmail()
       }
 
@@ -163,7 +163,7 @@ export const AUTH_TEST_WORKER = [
 
     respond: async ({ env, url }) => {
       const email = testEmail(url)
-      if (email.length === 0) {
+      if (email === "") {
         return requireTestEmail()
       }
 

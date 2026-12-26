@@ -5,13 +5,13 @@ import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
 import type { signOutUserMutation } from "~/src/modules/account/use-cases/sign-out-user"
+
+import { present } from "~/src/lib/testing/lib/present"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import { SignOutMenuItem } from "~/src/presentation/components/custom/admin/sign-out-menu-item"
 

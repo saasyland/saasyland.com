@@ -3,20 +3,19 @@ import * as zod from "zod"
 import { githubHeaders, installationToken } from "~/src/integrations/github/github.auth"
 import type { GitHubAppCredentials } from "~/src/integrations/github/github.config"
 import {
+  GITHUB_API_HEADERS,
   GITHUB_CHECK_CONCLUSIONS,
+  GITHUB_CHECK_RUNS_PAGE_SIZE,
   GITHUB_FILE_MODE,
   GITHUB_MAIN_BRANCH,
   GITHUB_PULL_REQUEST_STATES,
+  GITHUB_RAW_CONTENT_TYPE,
   GITHUB_REPOSITORY,
   GITHUB_REPOSITORY_API_URL,
   GITHUB_REQUEST_TIMEOUT_MS,
 } from "~/src/integrations/github/github.constants"
 
 import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
-
-const RAW_CONTENT = "application/vnd.github.raw+json"
-
-const CHECK_RUNS_PAGE_SIZE = 100
 
 const shaSchema = zod.string().regex(/^[\da-f]{40}$/u)
 
@@ -36,7 +35,7 @@ const pullRequestSchema = zod
   })
   .transform(({ head, html_url: url, merged_at: mergedAt, number, state }) => ({
     head: head.sha,
-    isMerged: mergedAt !== null,
+    isMerged: Boolean(mergedAt),
     number,
     state,
     url,
@@ -63,7 +62,7 @@ export class GitHubRequestError extends Error {
   public readonly status: number
 
   public constructor(request: string, status: number) {
-    super(`GitHub answered ${request} with ${String(status)}`)
+    super(`GitHub answered ${request} with ${status}`)
     this.name = "GitHubRequestError"
     this.status = status
   }
@@ -84,7 +83,7 @@ const encodePath = (path: string): string =>
 
 const send = async ({
   credentials,
-  gitHubRequest: { accept, body, method = HTTP_METHOD.GET, path },
+  gitHubRequest: { accept = GITHUB_API_HEADERS.accept, body, method = HTTP_METHOD.GET, path },
 }: {
   readonly credentials: GitHubAppCredentials
   readonly gitHubRequest: GitHubRequest
@@ -92,7 +91,7 @@ const send = async ({
   const headers = githubHeaders(`Bearer ${await installationToken(credentials)}`)
   const response = await fetch(`${GITHUB_REPOSITORY_API_URL}${path}`, {
     ...(body && { body: JSON.stringify(body) }),
-    headers: { ...headers, ...(accept !== undefined && { accept }) },
+    headers: { ...headers, accept },
     method,
     signal: AbortSignal.timeout(GITHUB_REQUEST_TIMEOUT_MS),
   })
@@ -133,7 +132,7 @@ export const readRepositoryFile = async ({
 }): Promise<string | undefined> => {
   const response = await send({
     credentials,
-    gitHubRequest: { accept: RAW_CONTENT, path: `/contents/${encodePath(path)}?ref=${encodeURIComponent(ref)}` },
+    gitHubRequest: { accept: GITHUB_RAW_CONTENT_TYPE, path: `/contents/${encodePath(path)}?ref=${encodeURIComponent(ref)}` },
   })
 
   const [content] = isFound(response) ? [await response.text()] : []
@@ -270,7 +269,7 @@ export const checkRuns = async ({
 }): Promise<GitHubCheckRun[]> => {
   const response = await sendFound({
     credentials,
-    request: { path: `/commits/${sha}/check-runs?per_page=${String(CHECK_RUNS_PAGE_SIZE)}` },
+    request: { path: `/commits/${sha}/check-runs?per_page=${GITHUB_CHECK_RUNS_PAGE_SIZE}` },
   })
 
   return checkRunsSchema.parse(await response.json()).check_runs

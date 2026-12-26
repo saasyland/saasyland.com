@@ -4,11 +4,11 @@ import { useLocation } from "@tanstack/react-router"
 
 import { authSearchSchema } from "~/src/integrations/better-auth/auth.zod"
 
-import { type SignUpIntroKey, signUpIntroFor } from "~/src/lib/sign-up-intro"
+import { type SignUpIntroKey, signUpIntroFor } from "~/src/lib/account/sign-up-intro"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { SignUpOrderSummaryPending } from "~/src/presentation/components/custom/app/sign-up-order-summary-pending"
+import { SignUpOrderSummaryPending } from "~/src/presentation/components/custom/auth/sign-up-order-summary-pending"
 
 type IntroPendingComponent = () => JSX.Element
 

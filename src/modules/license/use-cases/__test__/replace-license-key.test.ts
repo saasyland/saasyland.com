@@ -3,10 +3,6 @@ import { env } from "cloudflare:workers"
 import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { POLAR_API, seedPolarLicenseKey } from "~/src/platform/testing/mocks/polar"
-import { fetchFromProviders, takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -23,8 +19,11 @@ import { countRequest, releaseRateLimit } from "~/src/modules/rate-limit/rate-li
 import { lockCounter } from "~/src/modules/rate-limit/rate-limit.lock"
 import { user } from "~/src/modules/user/user.schema"
 
-import { wait } from "~/src/lib/duration"
-import { attemptAsync } from "~/src/lib/result"
+import { attemptAsync } from "~/src/lib/errors/result"
+import { executeMutation } from "~/src/lib/testing/lib/query"
+import { POLAR_API, seedPolarLicenseKey } from "~/src/lib/testing/mocks/polar"
+import { fetchFromProviders, takeProviderRefusals } from "~/src/lib/testing/mocks/providers"
+import { wait } from "~/src/lib/time/duration"
 
 const OWNER_ID = "01900000-0000-7000-8000-0000000000c5"
 const LICENSE_KEY_ID = "lk_replace-owner"

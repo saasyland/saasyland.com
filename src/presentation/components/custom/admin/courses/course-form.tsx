@@ -85,7 +85,7 @@ export const CourseForm = ({ course }: { readonly course?: Course["select"] }): 
         </CardContent>
         <CardFooter className="justify-end">
           <Button isPending={isPending} type="submit">
-            {t(course ? "save" : "create")}
+            {course ? t("save") : t("create")}
           </Button>
         </CardFooter>
       </Card>

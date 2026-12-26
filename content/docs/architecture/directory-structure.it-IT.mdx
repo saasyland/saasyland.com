@@ -20,9 +20,10 @@ src/
 │   └── api/                         HTTP handlers
 ├── routes.ts                        ROUTES: every path and the unlisted ones, with no import
 ├── routeTree.gen.ts                 Route tree that the router plugin writes
+├── client.tsx                       Browser entry: hydrates the page
 ├── router.tsx                       Router, QueryClient, locale rewrite
-├── server.ts                        Worker entry
-├── start.ts                         TanStack Start instance: same-origin check for server functions
+├── server.ts                        Worker entry: answers requests and runs the scheduled tasks
+├── start.ts                         TanStack Start instance: the middleware of every request
 ├── modules/
 │   ├── _core/
 │   │   ├── constants/               Hand-written values and their types, one file per topic
@@ -40,28 +41,34 @@ src/
 │   ├── components/
 │   │   ├── shadcn/                  Generated primitives
 │   │   │   └── _lib/                buttonVariants, outside the component file
-│   │   └── custom/                  The site's own components, one per file; the shared ones lie directly here
-│   │       ├── admin/               Admin console, with a folder for most of its sections
-│   │       ├── app/                 Customer workspace
+│   │   └── custom/                  The site's own components, one per file, each in a folder
+│   │       ├── admin/               Admin console, with a folder for each page that has several widgets
+│   │       ├── affiliates/          The script that credits a referral to a partner
+│   │       ├── app/                 Customer workspace, with a folder for each page that has several widgets
 │   │       ├── auth/                Sign-in, sign-up and password forms
 │   │       ├── billing/             Orders, subscriptions and checkout buttons
 │   │       ├── blog/                Blog and its articles
 │   │       ├── changelog/           Changelog pages
 │   │       ├── cli-roadmap/         What the CLI does today and next
 │   │       ├── command-palette/     The palette that the site, the workspace and the admin console open
+│   │       ├── copy-button/         The button that copies a text and says so
 │   │       ├── courses/             Course pages, lessons and the video player
 │   │       ├── data-grid/           The one table of the admin console and the workspace
 │   │       ├── docs/                Documentation pages
+│   │       ├── document/            What surrounds every page: the HTML document, its head, the progress bar and the offline notice
+│   │       ├── faq/                 A question and its answer, on every page that has some
 │   │       ├── features/            Features page
+│   │       ├── feedback/            Confirmation dialogs, field errors and notices
 │   │       ├── highlight/           The highlight that follows the pointer through a list
 │   │       ├── icons/               Brand and drawn icons
 │   │       ├── keyboard-shortcuts/  Shortcuts and the dialog that lists them
-│   │       ├── landing-page/        Landing page: its sections/ and their components/
+│   │       ├── landing-page/        Landing page: its sections and their parts
 │   │       ├── legal/               Legal pages
 │   │       ├── locale/              Language menus and the language suggestion
 │   │       ├── mdx/                 Elements that MDX content renders
-│   │       ├── navigation/          Header, mobile menu and footer
+│   │       ├── navigation/          Header, menus, footer, links and tables of contents
 │   │       ├── newsletter/          Newsletter form and its confirmation
+│   │       ├── page/                What a page is built from: header, frame, background, skeleton, error and not found
 │   │       ├── pricing/             Tiers, prices and regional prices
 │   │       ├── product-pages/       CLI and starter kit pages
 │   │       ├── repository-fact/     Values from the code that the docs print
@@ -70,38 +77,63 @@ src/
 │   │       └── withdrawal/          Withdrawal from a purchase
 │   ├── emails/                      React Email templates
 │   ├── styles/                      globals.css, docs.css, fonts.css, typeset.css, editor.css
+│   │   ├── classes/                 Class lists that several components share, one file per area
+│   │   └── column-sizes/            Column widths of each table and its skeleton, one file per area
 │   ├── branding/                    Name, slug, logo, domains and contact addresses
 │   └── assets/                      The landing page's videos and their posters
 ├── data/                            Product content: menus, licence tiers and prices, terms, the feature catalogue
-├── lib/                             Functions and server functions that own no table; no exported constant
-├── hooks/                           Shared React hooks
-├── providers/                       aria, motion, session-time-zone, theme, translations
-├── platform/                        What the app is built, checked and run on, with no feature code; the files of the build and the scripts lie directly here
+├── lib/                             Everything no vendor, table or page owns: one folder per topic, no loose file, no exported constant
+│   ├── account/                     The settings menu, the sign-up intro, QR codes and the workspace's pages
+│   ├── admin/                       Account texts and the sales funnel of the admin console
 │   ├── agent-hooks/                 Hooks that format a coding agent's edits and name a free test port
-│   ├── build/                       Route tree, repository facts, SEO files, site icons and the check of the built site
+│   ├── blog/                        Posts, the archive, links, sharing, SEO and the post editor
+│   ├── browser/                     Focus, scrolling, copying and other browser APIs
+│   ├── build/                       Route tree, repository facts, SEO files, site icons, Vite plugins and the check of the built site
 │   ├── checks/                      The check commands of bun run check
 │   ├── ci/                          Steps that the GitHub workflows run
+│   ├── cli/                         The CLI's options and the command the configurator writes
+│   ├── collections/                 Leaving out keys, sort orders and totals
+│   ├── crypto/                      Hashes, signatures and signed expiry dates
+│   ├── dependencies/                Packages, GitHub Actions, the Playwright image and agent skills
+│   ├── deploy/                      Secrets of a deploy and the checks of the live site after it
+│   ├── docs/                        Links, tables of contents and values of the docs pages
+│   ├── encoding/                    Reading JSON and addresses, and JSON inside a script tag
+│   ├── errors/                      Result, the attempt functions and the logger
 │   ├── features/                    The optional features and the pruner that leaves one out
-│   ├── git-hooks/                   Commit message hooks
-│   ├── lint/                        The project's own lint rules, the Sonar rules and the listed exceptions
+│   ├── files/                       Choosing, recognising, encoding and downloading a file
+│   ├── forms/                       Localised fields, options and the email suggestion
+│   ├── git-hooks/                   The check of each commit message
+│   ├── http/                        Responses, cookies, request origins and search parameters
+│   ├── landing/                     The landing page's sections, notes and media
+│   ├── lint/                        The project's own lint rules
+│   ├── local/                       The local database and the data that seeds it
+│   ├── navigation/                  The command palette, keyboard shortcuts and active links
+│   ├── programs/                    How a script starts another program and reports what it found
+│   ├── react/                       The text of React children
+│   ├── readme/                      The recording of the README's tour and pictures
+│   ├── seo/                         Head tags, structured data, sitemaps, feeds and robots.txt
 │   ├── testing/                     Test setup, binding mocks, RPC bridge
-│   ├── toolchain/                   Dependencies, agent skills and GitHub Actions
-│   ├── translations/                Glossaries, forms of address and the other rules that translations follow
-│   └── worker/                      Request handlers, document rewrites and Cron tasks that server.ts runs
+│   ├── text/                        Tags of rich text messages
+│   ├── time/                        Durations and time zones
+│   └── translations/                Glossaries, forms of address and the other rules that translations follow
+├── hooks/                           Shared React hooks
+├── providers/                       aria, motion, theme, translations
 └── types/                           Router, virtual module and import.meta.env declarations
 ```
 
-`src/__test__/directory-structure.test.ts` fallisce quando in questo albero manca una cartella che sta direttamente in `src`, `src/platform`, `src/presentation` o `src/presentation/components/custom`, o quando l’albero ne nomina una che non c’è più.
+`src/__test__/directory-structure.test.ts` fallisce quando in questo albero manca una cartella che sta direttamente in `src`, `src/lib`, `src/presentation` o `src/presentation/components/custom`, o quando l’albero ne nomina una che non c’è più.
 
 ## Regole di posizionamento
 
 [File e nomi](/docs/conventions/files-and-naming) indica dove va ogni tipo di codice, che cosa può contenere una cartella di componenti e come si chiamano i file. Le collocazioni seguenti dipendono da come viene eseguito il codice o da chi lo rivede:
 
-- **I contenuti del prodotto vanno in `src/data`.** La cartella contiene i dati condivisi del prodotto letti da più di un livello: i menu, i piani di licenza e i prezzi, il catalogo delle funzionalità, le condizioni, i tag e gli autori del blog, le pagine spostate e i comandi della CLI, come costanti ed elenchi letterali, senza funzioni, senza schemi, senza importare Zod e senza elenchi di classi. Contiene anche `LANDING_NAMESPACES`, che la route della landing page mette nel suo `staticData`: l’albero delle route fa parte di ogni script di ingresso, quindi in `landing-sections.tsx` la costante porterebbe ogni sezione della landing page in ogni pagina. E contiene `LANDING_PREVIEW_MESSAGE`, il protocollo dei messaggi tra l’anteprima della landing page e il designer delle pagine che la incorpora, letto sia dalla route dell’anteprima sia dalla spec del browser che fa le veci del designer. L’aspetto di un valore vive accanto al componente che lo rende, o nel suo `*-pending.tsx` quando anche lo scheletro lo disegna; ciò che più componenti condividono del loro aspetto vive in `src/presentation/components/custom/<area>/<topic>-styles.ts`. `src/__test__/source-layout.test.ts` fallisce quando un file di `src/data` esporta una funzione, importa Zod, contiene un elenco di classi o importa da `src/presentation` o da `lucide-react` (solo `navigation.ts` può farlo, per le sue icone), e quando lo leggono meno di due file, solo file di `src/presentation` o solo file di `e2e` e programmi. Esempi: `MARKETING_SECTION_IDS` e le opzioni della CLI. Ciò che la piattaforma esegue è elencato una sola volta: gli handler delle richieste, le riscritture dei documenti e i task Cron del Worker in `src/platform/worker/`, che `src/server.ts` esegue, i plugin di Vite in `vite.config.ts` (vedi [Cosa eseguono il Worker e la build](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)).
+- **I contenuti del prodotto vanno in `src/data`.** La cartella contiene i dati condivisi del prodotto letti da più di un livello: i menu, i piani di licenza e i prezzi, il catalogo delle funzionalità, le condizioni, i tag e gli autori del blog, le pagine spostate e i comandi della CLI, come costanti ed elenchi letterali, senza funzioni, senza schemi, senza importare Zod e senza elenchi di classi. Contiene anche `LANDING_NAMESPACES`, che la route della landing page mette nel suo `staticData`: l’albero delle route fa parte di ogni script di ingresso, quindi in `landing-sections.tsx` la costante porterebbe ogni sezione della landing page in ogni pagina. E contiene `LANDING_PREVIEW_MESSAGE`, il protocollo dei messaggi tra l’anteprima della landing page e il designer delle pagine che la incorpora, letto sia dalla route dell’anteprima sia dalla spec del browser che fa le veci del designer. L’aspetto di un valore vive accanto al componente che lo rende, o nel suo `*-pending.tsx` quando anche lo scheletro lo disegna; ciò che più componenti condividono del loro aspetto vive in `src/presentation/styles/classes/<area>.ts`. `src/__test__/source-layout.test.ts` fallisce quando un file di `src/data` esporta una funzione, importa Zod, contiene un elenco di classi o importa da `src/presentation` o da `lucide-react` (solo `navigation.ts` può farlo, per le sue icone), e quando lo leggono meno di due file, solo file di `src/presentation` o solo file di `e2e` e programmi. Esempi: `MARKETING_SECTION_IDS` e le opzioni della CLI. Ciò che eseguono il Worker e la build è elencato una sola volta: le riscritture dei documenti, i task delle visualizzazioni di pagina e i task pianificati in `src/integrations/cloudflare-workers/`, i plugin di Vite in `vite.config.ts` (vedi [Cosa eseguono il Worker e la build](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)).
 - **Ogni percorso va in `src/routes.ts`.** Ogni runtime carica quel file: il browser, il Worker, gli script Bun, Playwright, `vite.config.ts` e il progetto Remotion. Per questo dichiara i percorsi e non importa nulla (vedi [Percorsi e navigazione](/docs/conventions/routes#paths-and-navigation)).
 - **Ogni menu va in `src/data/navigation.ts`.** Lì i menu sono liste letterali, e il file importa solo `lucide-react`, `~/src/routes` e `~/src/data/navigation.constants`, perché il progetto Remotion legge il menu dell’admin e ha installati solo i pacchetti propri di Remotion.
 - **Le dichiarazioni di permesso vanno in `APP_STATEMENTS` in `src/integrations/better-auth/auth.access.ts`**, così che una persona revisioni ogni loro modifica, come revisiona chi può aprire le lezioni a pagamento in `src/modules/lesson/lesson.access.ts` e a quale codice arriva ogni evento dei webhook di Polar in `src/integrations/polar/polar.webhooks.ts`.
 - **I file generati non si modificano a mano.** Il plugin del router scrive `src/routeTree.gen.ts`, `bun run typegen` e ogni `vp dev` e `vp build` scrivono `.cloudflare/types/index.d.ts`, che Git ignora, mentre Fumadocs MDX, `bun run generate:cn`, `bun run generate:repository-facts` e i plugin di Tailwind CSS e delle icone del sito in sviluppo scrivono `.source/`.
+
+- **I file di ingresso restano sottili.** `src/client.tsx`, `src/router.tsx`, `src/start.ts` e `src/server.ts` sono i file che TanStack Start e il Worker caricano per nome. Ognuno si limita a mettere insieme funzioni che stanno in `src/lib` o in un’integrazione, così ciò che fanno si testa senza avviare l’app.
 
 ## File nella radice [#root-files]
 

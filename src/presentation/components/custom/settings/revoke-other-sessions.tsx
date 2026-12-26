@@ -14,7 +14,7 @@ import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { AlertDialogTrigger } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
 
-import { ConfirmDialog } from "~/src/presentation/components/custom/confirm-dialog"
+import { ConfirmDialog } from "~/src/presentation/components/custom/feedback/confirm-dialog"
 
 export const RevokeOtherSessions = (): JSX.Element => {
   const t = useTranslations("auth.security.sessions")

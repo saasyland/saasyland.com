@@ -7,9 +7,6 @@ import { toast } from "sonner"
 import { IntlProvider } from "use-intl"
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { fill } from "~/src/platform/testing/lib/fill"
-import { present } from "~/src/platform/testing/lib/present"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { formattedText, getTestMessages, matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -24,8 +21,8 @@ import {
   LESSON_ATTACHMENT_KIND,
   LESSON_ATTACHMENT_MAX_BYTES,
   LESSON_ATTACHMENT_MUTATION_KEYS,
+  UPLOAD_FIELDS,
 } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
-import { UPLOAD_FIELDS } from "~/src/modules/lesson-attachment/lesson-attachment.files"
 import type { createLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/create-lesson-attachment"
 import type { deleteLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/delete-lesson-attachment"
 import type { moveLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/move-lesson-attachment"
@@ -45,6 +42,9 @@ import type { Video } from "~/src/modules/video/video.types"
 
 import { Route as AdminCoursesRoute } from "~/src/routes/admin.courses"
 import { Route as LessonEditorRoute } from "~/src/routes/admin.courses.$courseId_.lessons.$lessonId"
+
+import { fill } from "~/src/lib/testing/lib/fill"
+import { present } from "~/src/lib/testing/lib/present"
 
 import validations from "~/messages/en-US/course.validations.json"
 import errors from "~/messages/en-US/errors.json"
@@ -66,7 +66,7 @@ const mutations = vi.hoisted(() => ({
 vi.mock(import("~/src/modules/lesson/use-cases/update-lesson"), () => ({
   updateLessonMutation: { mutationFn: mutations.updateLesson, mutationKey: LESSON_MUTATION_KEYS.UPDATE },
 }))
-vi.mock(import("~/src/presentation/components/custom/video-player"), () => ({
+vi.mock(import("~/src/presentation/components/custom/courses/video-player"), () => ({
   VideoPlayer: ({ playback }: { readonly playback: Video["playback"] }) => <div data-src={playback.src} data-testid="video-player" />,
 }))
 vi.mock(import("~/src/modules/lesson-attachment/use-cases/create-lesson-attachment"), () => ({

@@ -22,9 +22,9 @@ El nombre es un idioma y una región, como `de-DE`, y también es la primera par
 
 `bun run check:types` falla en todos los archivos que tienen que definir algo para cada idioma:
 
-- `TITLE_SEPARATORS` en `src/lib/seo.ts`: lo que separa el título de una página del nombre del sitio
+- `TITLE_SEPARATORS` en `src/lib/seo/seo.ts`: lo que separa el título de una página del nombre del sitio
 - `LOCALE_FONTS` en `src/modules/_core/constants/fonts.ts`: los archivos de fuente que necesitan las letras del idioma y que una página carga primero
-- `src/platform/translations/`: el tratamiento, el signo con que termina un encabezado, los espacios de no separación y las palabras que rodean la versión de un paquete, con los que las comprobaciones comparan después cada texto
+- `src/lib/translations/`: el tratamiento, el signo con que termina un encabezado, los espacios de no separación y las palabras que rodean la versión de un paquete, con los que las comprobaciones comparan después cada texto
 - `src/presentation/components/custom/locale/locale-suggestion.tsx`: los mensajes y las clases de la barra que ofrece al visitante su propio idioma
 
 Después ejecuta `bun run generate:repository-facts`, que escribe la lista de idiomas que muestra la documentación.

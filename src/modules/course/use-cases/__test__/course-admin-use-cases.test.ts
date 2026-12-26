@@ -3,9 +3,6 @@ import { isNotFound } from "@tanstack/react-router"
 import { asc, eq } from "drizzle-orm"
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -35,6 +32,9 @@ import {
 } from "~/src/modules/video-upload/video-upload.constants"
 import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
 import { video } from "~/src/modules/video/video.schema"
+
+import { executeMutation, executeQuery } from "~/src/lib/testing/lib/query"
+import { signInAs } from "~/src/lib/testing/lib/session"
 
 const MISSING_ID = "01960000-0000-7000-8000-00000000dead"
 const UPLOAD_ID = "01960000-0000-7000-8000-00000000e001"

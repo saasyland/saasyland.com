@@ -1,6 +1,6 @@
-import { rangeLabel } from "~/src/platform/testing/lib/time-range-labels"
-
 import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
+
+import { rangeLabel } from "~/src/lib/testing/lib/time-range-labels"
 
 import { TEST_TRAFFIC } from "~/e2e/data/analytics"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"

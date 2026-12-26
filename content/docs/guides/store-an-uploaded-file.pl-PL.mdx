@@ -62,25 +62,28 @@ Funkcja serwerowa sprawdza uprawnienie i limit żądań w swoim middleware, tak 
 
 ## 5. Udostępnij go
 
-Dodaj prefiks ścieżki do `src/platform/static-files.ts`, który Worker czyta przy każdym starcie, i element do `REQUEST_HANDLERS`, przed tym, który obsługuje wszystkie pozostałe ścieżki `/media/`:
+Dodaj prefiks ścieżki do `src/modules/_core/constants/static-files.ts` oraz [trasę serwerową](https://tanstack.com/start/latest/docs/framework/react/guide/server-routes) nazwaną od ścieżki. Pod `/media/` nie potrzebuje ona języka ani wpisu na żadnej liście, a router wybiera ją przed trasą wszystkich pozostałych ścieżek `/media/`, bo jest bardziej szczegółowa:
 
-```ts title="src/platform/worker/request-handlers.ts"
-  {
-    fetch: (request) =>
-      import("~/src/modules/lesson-attachment/lesson-attachment.delivery").then(({ serveAttachment }) => serveAttachment(request)),
+```ts title="src/routes/media.downloads.$.ts"
+import { createFileRoute } from "@tanstack/react-router"
 
-    pathPrefix: `${LESSON_ATTACHMENT_PATH_PREFIX}/`,
-  },
+import { serveAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.delivery"
+
+import { methodNotAllowed } from "~/src/lib/http/http"
+
+export const Route = createFileRoute("/media/downloads/$")({
+  server: { handlers: { ANY: methodNotAllowed, GET: serveAttachment } },
+})
 ```
 
-To, kto może zobaczyć plik, decyduje o odpowiedzi handlera:
+`methodNotAllowed` odpowiada na każdą metodę inną niż `GET` i `HEAD`. To, kto może zobaczyć plik, decyduje o odpowiedzi na `GET`:
 
-- **Wszyscy.** Obraz na publicznej stronie przechodzi przez `serveStoredImage` (`src/lib/media-delivery.ts`), tak jak w `serveCover`. Przeglądarki i serwery brzegowe mogą go trzymać na stałe, bo nowy obraz ma nowy adres.
-- **Wybrane osoby.** Funkcja serwerowa, która sprawdza dostęp, podpisuje ścieżkę z terminem ważności, a handler sprawdza podpis, zanim odczyta bucket, tak jak `serveAttachment` ([Dostarczanie przez podpisane ścieżki](/docs/integrations/cloudflare-r2#signed-delivery)).
+- **Wszyscy.** Obraz na publicznej stronie przechodzi przez `serveStoredImage` (`src/integrations/cloudflare-r2/r2.delivery.ts`), tak jak w `serveCover`. Przeglądarki i serwery brzegowe mogą go trzymać na stałe, bo nowy obraz ma nowy adres.
+- **Wybrane osoby.** Funkcja serwerowa, która sprawdza dostęp, podpisuje ścieżkę z terminem ważności, a funkcja, która serwuje plik, sprawdza podpis, zanim odczyta bucket, tak jak `serveAttachment` ([Dostarczanie przez podpisane ścieżki](/docs/integrations/cloudflare-r2#signed-delivery)).
 
 ## 6. Usuń plik razem z wierszem
 
-Najpierw usuń wiersz, a potem przekaż jego klucz do `deleteObjectsOfDeletedRows` (`src/integrations/cloudflare/r2.utils.ts`), tak jak `removeAttachmentObjects`. Nieudane usunięcie pliku funkcja zapisuje w logach jako `r2.delete.failed`, zamiast przerywać żądanie błędem, bo wiersza i tak już nie ma.
+Najpierw usuń wiersz, a potem przekaż jego klucz do `deleteObjectsOfDeletedRows` (`src/integrations/cloudflare-r2/r2.utils.ts`), tak jak `removeAttachmentObjects`. Nieudane usunięcie pliku funkcja zapisuje w logach jako `r2.delete.failed`, zamiast przerywać żądanie błędem, bo wiersza i tak już nie ma.
 
 Wiersz może też zniknąć dlatego, że znika jego wiersz nadrzędny. Dlatego `deleteLesson`, `deleteChapter` i `deleteCourses` odczytują klucze przez `attachmentObjectKeys`, zanim cokolwiek usuną.
 

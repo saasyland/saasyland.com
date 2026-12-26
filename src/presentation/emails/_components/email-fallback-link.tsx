@@ -2,7 +2,7 @@ import type { ComponentProps, JSX } from "react"
 
 import { Text } from "react-email"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import { EmailLink } from "~/src/presentation/emails/_components/email-link"
 

@@ -2,12 +2,6 @@ import { env } from "cloudflare:workers"
 
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-import { runElementHandler } from "~/src/platform/testing/lib/run-element-handler"
-import type { VendorDouble } from "~/src/platform/testing/lib/vendor-double"
-import { revokePolarScope } from "~/src/platform/testing/mocks/polar"
-import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
-
 import { POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
 import { refreshPriceSnapshot } from "~/src/integrations/polar/polar.prices"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -15,11 +9,16 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { COUNTRY_HEADER } from "~/src/modules/_core/constants/api"
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
-import { LICENSE_TIER } from "~/src/modules/license/license.constants"
-import { PPP_ATTRIBUTE, PPP_COOKIE, PPP_DECLINED, TIER_PRICE_SLOT, parseTierPrices } from "~/src/modules/license/license.pricing"
+import { LICENSE_TIER, PPP_ATTRIBUTE, PPP_COOKIE, PPP_DECLINED, TIER_PRICE_SLOT } from "~/src/modules/license/license.constants"
+import { parseTierPrices } from "~/src/modules/license/license.pricing"
 import { rewriteTierPrices } from "~/src/modules/license/license.rewrite"
 
-import { toScriptJson } from "~/src/lib/script-json"
+import { toScriptJson } from "~/src/lib/encoding/script-json"
+import { present } from "~/src/lib/testing/lib/present"
+import { runElementHandler } from "~/src/lib/testing/lib/run-element-handler"
+import type { VendorDouble } from "~/src/lib/testing/lib/vendor-double"
+import { revokePolarScope } from "~/src/lib/testing/mocks/polar"
+import { takeProviderRefusals } from "~/src/lib/testing/mocks/providers"
 
 type Handlers = HTMLRewriterElementContentHandlers
 
@@ -86,7 +85,7 @@ const fill = async ({
 }
 
 const rewrite = ({ cookie = "", country = "", locale = "en-US" }: { cookie?: string; country?: string; locale?: SupportedLocale } = {}) => {
-  const headers = Object.entries({ [COUNTRY_HEADER]: country, Cookie: cookie }).filter(([, value]) => value.length > 0)
+  const headers = Object.entries({ [COUNTRY_HEADER]: country, Cookie: cookie }).filter(([, value]) => value !== "")
 
   return rewriteTierPrices({
     locale,

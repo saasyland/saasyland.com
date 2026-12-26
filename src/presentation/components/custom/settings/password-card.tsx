@@ -12,10 +12,11 @@ import { OAUTH_PROVIDERS } from "~/src/data/auth"
 
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
-import { FormConfirmation } from "~/src/presentation/components/custom/form-confirmation"
+import { FormConfirmation } from "~/src/presentation/components/custom/feedback/form-confirmation"
 import { ChangePasswordForm } from "~/src/presentation/components/custom/settings/change-password-form"
 import { SetPasswordForm } from "~/src/presentation/components/custom/settings/set-password-form"
-import { SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
+
+import { SETTINGS_ROW_CLASS } from "~/src/presentation/styles/classes/settings"
 
 export const PasswordCard = (): JSX.Element => {
   const t = useTranslations("auth.security.password")

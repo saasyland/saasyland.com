@@ -2,13 +2,13 @@ import { cleanup, render, screen, within } from "@testing-library/react"
 import { IntlProvider, createTranslator } from "use-intl"
 import { afterEach, expect, it } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-
 import { getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
 import { HEAD_START_HIGH_HOURS, HEAD_START_LOW_HOURS, HEAD_START_ROWS } from "~/src/data/head-start"
+
+import { present } from "~/src/lib/testing/lib/present"
 
 import { HeadStartTable } from "~/src/presentation/components/custom/blog/head-start-table"
 
@@ -40,10 +40,10 @@ it("prints every row of the head start with its layers and hours, then the total
       expect(row.getByText(layer)).toBeVisible()
     }
 
-    expect(row.getByText(`${String(low)} to ${String(high)}`)).toBeVisible()
+    expect(row.getByText(`${low} to ${high}`)).toBeVisible()
   }
 
   const total = within(present(rows.at(-1)))
 
-  expect(total.getByText(`${String(HEAD_START_LOW_HOURS)} to ${String(HEAD_START_HIGH_HOURS)}`)).toBeVisible()
+  expect(total.getByText(`${HEAD_START_LOW_HOURS} to ${HEAD_START_HIGH_HOURS}`)).toBeVisible()
 })

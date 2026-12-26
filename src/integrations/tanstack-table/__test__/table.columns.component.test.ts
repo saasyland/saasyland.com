@@ -2,12 +2,12 @@ import { type TableState, createColumnHelper, useTable } from "@tanstack/react-t
 import { renderHook } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-
-import { ACTIONS_COLUMN_ID, columnRegion, csvOfRows, pinningOf } from "~/src/integrations/tanstack-table/table.columns"
+import { columnRegion, csvOfRows, pinningOf } from "~/src/integrations/tanstack-table/table.columns"
+import { ACTIONS_COLUMN_ID } from "~/src/integrations/tanstack-table/table.constants"
+import { csvOf } from "~/src/integrations/tanstack-table/table.csv"
 import { type DataGridFeatures, dataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 
-import { csvOf } from "~/src/lib/csv"
+import { present } from "~/src/lib/testing/lib/present"
 
 interface Person {
   readonly address: { readonly city: string }
@@ -48,7 +48,7 @@ describe("data grid columns in a table", () => {
     expect(pinningOf(city)).toStrictEqual({
       className: "grid-start-edge border-r border-r-border inset-s-(--grid-pin-inset) sticky",
       isPinned: true,
-      style: { "--grid-pin-inset": `${String(name.getSize())}px` },
+      style: { "--grid-pin-inset": `${name.getSize()}px` },
     })
     expect(pinningOf(identifier).className).toBe("grid-end-edge border-l border-l-border inset-e-(--grid-pin-inset) sticky")
     expect(pinningOf(notes)).toStrictEqual({ className: "", isPinned: false, style: {} })

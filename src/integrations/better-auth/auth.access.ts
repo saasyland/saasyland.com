@@ -15,7 +15,7 @@ export const DEFAULT_ROLE_CODE = ROLE_CODES.CUSTOMER
 
 const ROLE_SET = new Set<string>(ROLE_VALUES)
 
-export const isRole = (value: string | null | undefined): value is Role => typeof value === "string" && ROLE_SET.has(value)
+export const isRole = (value: string | null | undefined): value is Role => ROLE_SET.has(value ?? "")
 
 export const APP_STATEMENTS = {
   admin: ["access"],

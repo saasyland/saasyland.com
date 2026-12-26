@@ -5,7 +5,7 @@ import { useTranslations } from "use-intl/react"
 import { TEXT_SEPARATOR } from "~/src/modules/_core/constants/text"
 import type { Video } from "~/src/modules/video/video.types"
 
-import { formatClock } from "~/src/lib/duration"
+import { formatClock } from "~/src/lib/time/duration"
 
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { Button } from "~/src/presentation/components/shadcn/button"

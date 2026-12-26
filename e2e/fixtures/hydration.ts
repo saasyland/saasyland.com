@@ -15,7 +15,7 @@ export const waitForHydration = async (element: Locator): Promise<void> => {
           const rawHtmlOwners = nodes.filter((node) => {
             const props = reactValue({ key: prefix.PROPS, node })
 
-            return typeof props === "object" && props !== null && "dangerouslySetInnerHTML" in props
+            return props instanceof Object && "dangerouslySetInnerHTML" in props
           })
 
           return nodes.every(

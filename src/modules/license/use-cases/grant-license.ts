@@ -12,21 +12,20 @@ import { getLicense } from "~/src/modules/license/use-cases/get-license"
 
 const backfillPurchaseDate = async (userId: string): Promise<void> => {
   const current = await getLicense(userId)
-  if (current?.purchaseCreatedAt.getTime() !== 0 || current.polarOrderId === null) {
-    return
-  }
 
-  const order = await polar.orders.get(current.polarOrderId)
-  await db
-    .update(license)
-    .set({ purchaseCreatedAt: new Date(order.created_at) })
-    .where(
-      and(
-        eq(license.userId, userId),
-        eq(license.polarOrderId, current.polarOrderId),
-        eq(license.purchaseCreatedAt, current.purchaseCreatedAt),
-      ),
-    )
+  if (current?.purchaseCreatedAt.getTime() === 0 && current.polarOrderId) {
+    const order = await polar.orders.get(current.polarOrderId)
+    await db
+      .update(license)
+      .set({ purchaseCreatedAt: new Date(order.created_at) })
+      .where(
+        and(
+          eq(license.userId, userId),
+          eq(license.polarOrderId, current.polarOrderId),
+          eq(license.purchaseCreatedAt, current.purchaseCreatedAt),
+        ),
+      )
+  }
 }
 
 interface GrantLicenseInput {

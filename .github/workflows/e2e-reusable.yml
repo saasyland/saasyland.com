@@ -57,8 +57,8 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             package.json
-            src/platform/ci/output-playwright-image.ts
-            src/platform/toolchain/playwright-image.ts
+            src/lib/ci/output-playwright-image.ts
+            src/lib/dependencies/playwright-image.ts
             tsconfig.json
           sparse-checkout-cone-mode: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
@@ -66,7 +66,7 @@ jobs:
           bun-version-file: package.json
       - name: Name the image of the Playwright version in package.json
         id: image
-        run: bun src/platform/ci/output-playwright-image.ts >> "$GITHUB_OUTPUT"
+        run: bun src/lib/ci/output-playwright-image.ts >> "$GITHUB_OUTPUT"
 
   shard:
     name: E2E shard ${{ matrix.shard }} of ${{ strategy.job-total }} (${{ inputs.browser }})

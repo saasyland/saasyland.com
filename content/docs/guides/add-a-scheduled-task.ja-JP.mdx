@@ -12,20 +12,17 @@ Worker は、Cloudflare の [Cron Trigger](https://developers.cloudflare.com/wor
 
 - 変更したスケジュールを Cloudflare が配布している間などに、実行が抜けることがあります。前回の実行が済んでいると決めつけず、状態を元の場所から読みます。
 - 値を増やすのではなく丸ごと書き込み、2 回目の実行で何も変わらないようにします。
-- エラーは呼び出し元まで届くようにします。Worker がログに記録し、次の実行でもう一度試します。
+- エラーは呼び出し元まで届くようにします。Worker がログに記録して実行を失敗として報告し、次の実行でもう一度試します。
 
 ## 2. 一覧に加える
 
-`SCHEDULED_TASKS` に要素を追加します。モジュールは実行時に読み込まれるため、Worker が訪問者のために読み込むコードは増えません。
+Worker はコールドスタートのたびに `workers.scheduled-tasks.ts` を読み込みます。その起動に Drizzle または Resend の SDK が含まれるとビルドが失敗するため、タスクがどちらかを必要とする場合は、先に計測してください（[Worker の起動グラフを小さく保つ](/docs/conventions/performance/worker#keep-the-workers-boot-graph-small)）。ファイルの先頭で関数をインポートし、`SCHEDULED_TASKS` に要素を追加します。
 
-```ts title="src/platform/worker/scheduled-tasks.ts"
-  {
-    run: () => import("~/src/integrations/github/github.stars").then(({ refreshStarCount }) => refreshStarCount()),
-    schedule: REFRESH_SCHEDULE,
-  },
+```ts title="src/integrations/cloudflare-workers/workers.scheduled-tasks.ts"
+  { run: refreshStarCount, schedule: REFRESH_SCHEDULE },
 ```
 
-同じスケジュールのタスクは同時に実行されます。1 つが失敗しても、ほかのタスクは最後まで実行されます。
+同じスケジュールのタスクは同時に実行されます。1 つが失敗しても、ほかのタスクは最後まで実行されます。そのうえで実行全体が失敗になります。
 
 ## 3. スケジュールを決める
 
@@ -34,7 +31,7 @@ Worker は、Cloudflare の [Cron Trigger](https://developers.cloudflare.com/wor
 でその隣に定数を追加します。
 
 ```ts title="src/modules/_core/constants/schedule.ts"
-export const REFRESH_SCHEDULE = `0 */${String(REFRESH_SCHEDULE_HOURS)} * * *`
+export const REFRESH_SCHEDULE = `0 */${REFRESH_SCHEDULE_HOURS} * * *`
 ```
 
 続けて、人がレビューする `cloudflare.config.ts` の `triggers` に追加します（[権限と人によるレビュー](/docs/agents/human-review)）。
@@ -59,7 +56,7 @@ curl "http://localhost:3000/cdn-cgi/local/scheduled?cron=0+*/1+*+*+*"
 
 ## 5. 見守る
 
-失敗したタスクは、スケジュールとエラーとともに `worker.scheduled-task.failed` としてログに残ります。Cloudflare のダッシュボードでは、Worker の設定の **Trigger Events** に最近の実行が並びます。
+失敗したタスクは、スケジュールとエラーとともに `worker.scheduled-task.failed` としてログに一度だけ残ります。すべてのタスクが終わると、`scheduled` は失敗をまとめた 1 つの `AggregateError` で拒否するため、Cloudflare はその実行を成功ではなく失敗として記録します。Cloudflare のダッシュボードでは、Worker の設定の **Trigger Events** に最近の実行が結果とともに並びます。
 
 ## 関連ページ
 

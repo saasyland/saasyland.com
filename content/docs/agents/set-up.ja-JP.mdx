@@ -41,7 +41,7 @@ metaTitle: "コーディングエージェントの設定：指示、スキル�
 
 1 つの Issue に取り組むセッションは、あなたのチェックアウトで、その Issue のブランチを使って作業するので、エディターに変更がその場で表示されます。[並行して動くエージェント](/docs/agents/parallel-agents)には、[Git とプルリクエスト](/docs/conventions/git-workflow#branches-and-worktrees) で説明しているとおり、それぞれ専用の Git ワークツリーがあります。`git worktree add` は `post-checkout` フックを実行し、このフックが新しいワークツリーに Git フックのディスパッチャーと依存関係をインストールします。そこでフックが有効かどうかは `vp hooks status` で確認できます。
 
-Claude Code のセッションが始まると、`src/platform/agent-hooks/output-free-test-port.ts` が <RepositoryFact name="testServerFirstPort" /> から <RepositoryFact name="testServerLastPort" /> のうち何も待ち受けていない最初のポートを、ブラウザーテストを実行するための `PLAYWRIGHT_BASE_URL` とともに出力します。すべてのポートが使用中の場合はそう伝えます。各エージェントに専用のポートが必要な理由は [複数のエージェントを同時に](/docs/agents/parallel-agents) で説明しています。
+Claude Code のセッションが始まると、`src/lib/agent-hooks/output-free-test-port.ts` が <RepositoryFact name="testServerFirstPort" /> から <RepositoryFact name="testServerLastPort" /> のうち何も待ち受けていない最初のポートを、ブラウザーテストを実行するための `PLAYWRIGHT_BASE_URL` とともに出力します。すべてのポートが使用中の場合はそう伝えます。各エージェントに専用のポートが必要な理由は [複数のエージェントを同時に](/docs/agents/parallel-agents) で説明しています。
 
 ## 関連ページ
 

@@ -20,7 +20,7 @@ Ogni sezione si carica per conto suo e mostra il suo scheletro finché non arriv
 
 Nel browser non viene salvato nulla e alle pagine non si aggiunge alcuno script. Due tipi di eventi arrivano a Cloudflare Workers Analytics Engine, nel dataset `saasyland_page_views`:
 
-- **Una pagina caricata dal Worker.** `runWorkerFirst` in `cloudflare.config.ts` manda al Worker ogni richiesta HTML, comprese quelle delle pagine prerenderizzate, e `countPageView` in `src/lib/page-view-counter.ts`, che una voce di `DOCUMENT_REWRITES` in `src/platform/worker/document-rewrites.ts` carica con `waitUntil` quando la pagina è già in viaggio, conta ogni pagina HTML che il Worker restituisce a una navigazione del browser: una `GET` con `Sec-Fetch-Mode: navigate` e `Sec-Fetch-Dest: document`, senza header di prefetch, da un browser il cui user agent non si dichiara crawler né Lighthouse. Sono le pagine aperte da un altro sito o caricate direttamente: la prima pagina di una visita, un ricaricamento o una pagina aperta in una nuova scheda. Un link interno renderizza la pagina successiva nel browser senza chiederla al Worker, quindi le pagine aperte così non vengono contate e il browser non invia nulla su di esse. La console di amministrazione e l’area clienti non vengono contate.
+- **Una pagina caricata dal Worker.** `runWorkerFirst` in `cloudflare.config.ts` manda al Worker ogni richiesta HTML, comprese quelle delle pagine prerenderizzate, e `countPageView` in `src/integrations/cloudflare-analytics-engine/analytics-engine.page-views.ts`, che `PAGE_VIEW_TASKS` in `src/integrations/cloudflare-workers/workers.document-rewrites.ts` esegue per ogni pagina, conta ogni pagina HTML che il Worker restituisce a una navigazione del browser: una `GET` con `Sec-Fetch-Mode: navigate` e `Sec-Fetch-Dest: document`, senza header di prefetch, da un browser il cui user agent non si dichiara crawler né Lighthouse. Sono le pagine aperte da un altro sito o caricate direttamente: la prima pagina di una visita, un ricaricamento o una pagina aperta in una nuova scheda. Un link interno renderizza la pagina successiva nel browser senza chiederla al Worker, quindi le pagine aperte così non vengono contate e il browser non invia nulla su di esse. La console di amministrazione e l’area clienti non vengono contate.
 - **Un pagamento avviato.** `createCheckout` in `src/modules/order/order.checkout.ts` conta ogni pagamento che avvia su Polar, con il pacchetto del prodotto.
 
 Ogni evento registra questi campi e nient’altro:
@@ -58,7 +58,7 @@ Il funnel elenca i totali del periodo, non le stesse persone seguite da un passa
 7. **Licenze attivate**, dalla prima attivazione di ogni licenza.
 8. **Progetti generati**, dal primo download di un template con ogni licenza.
 
-`getSalesFunnel` in `src/modules/order/use-cases/get-sales-funnel.ts` legge i passaggi dal database, e `getTraffic` in `src/lib/analytics.ts` quelli da Analytics Engine.
+`getSalesFunnel` in `src/modules/order/use-cases/get-sales-funnel.ts` legge i passaggi dal database, e `getTraffic` in `src/integrations/cloudflare-analytics-engine/analytics-engine.traffic.ts` quelli da Analytics Engine.
 
 ## Fidelizzazione e abbandono
 
@@ -70,7 +70,7 @@ Entrambi vengono dal database, senza tracciamento. `getBuyerRetention` raggruppa
 2. Nella dashboard di Cloudflare, crea un token API con il permesso **Account Analytics Read** per l’account.
 3. Aggiungilo al Worker come `CLOUDFLARE_ANALYTICS_TOKEN`, per esempio con `vp exec cf workers secrets update CLOUDFLARE_ANALYTICS_TOKEN --worker <name>` e il `name` del Worker di produzione in `cloudflare.config.ts`. Un deploy conserva i secret che non carica, quindi il token resta da un deploy all’altro. La SQL API ha bisogno anche di `CLOUDFLARE_ACCOUNT_ID`, il secret che Drizzle Kit usa già.
 
-Finché il token non è impostato, le sezioni sul traffico lo segnalano e rimandano qui, e il funnel contrassegna i passaggi che non può contare; fidelizzazione e abbandono restano visibili. La modalità `test` dichiara entrambi i secret, e `.env.test` contiene valori fittizi che il test double del provider in `src/platform/testing/mocks/analytics-engine.ts` verifica, quindi nessun test raggiunge Cloudflare.
+Finché il token non è impostato, le sezioni sul traffico lo segnalano e rimandano qui, e il funnel contrassegna i passaggi che non può contare; fidelizzazione e abbandono restano visibili. La modalità `test` dichiara entrambi i secret, e `.env.test` contiene valori fittizi che il test double del provider in `src/lib/testing/mocks/analytics-engine.ts` verifica, quindi nessun test raggiunge Cloudflare.
 
 `cloudflare.config.ts` attiva anche l’`observability` dei Workers, quindi i log del Worker, compreso l’output di `console.error` delle funzioni server che falliscono e di una query ad Analytics Engine non riuscita, compaiono nella dashboard di Cloudflare. Attiva anche le tracce dei Workers, che misurano senza codice ogni chiamata a D1, KV, R2 e `fetch` di una richiesta, per la quota di richieste che fissa `TRACES_HEAD_SAMPLING_RATE`, e Workers Issues, che raggruppa in problemi le eccezioni non gestite, le invocazioni fallite, le risposte `5xx` e gli errori registrati ([Traces](https://developers.cloudflare.com/workers/observability/traces/), [Issues](https://developers.cloudflare.com/workers/observability/issues/)).
 

@@ -2,15 +2,15 @@ import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
-import { present } from "~/src/platform/testing/lib/present"
-
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { Route as AdminRoute } from "~/src/routes/admin"
 import { Route as SettingsRoute } from "~/src/routes/admin.settings"
 
 import { SETTINGS_TAB } from "~/src/data/auth"
+
+import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
+import { present } from "~/src/lib/testing/lib/present"
 
 import { SidebarProvider } from "~/src/presentation/components/shadcn/sidebar"
 

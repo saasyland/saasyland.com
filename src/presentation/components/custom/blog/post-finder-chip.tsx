@@ -3,11 +3,11 @@ import type { ComponentProps, JSX } from "react"
 import { X } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
-import { POST_FINDER_CLASSES } from "~/src/presentation/components/custom/blog/post-finder-styles"
+import { POST_FINDER_CLASSES } from "~/src/presentation/styles/classes/blog"
 
 interface PostFinderChipProps extends Omit<ComponentProps<typeof Button>, "children" | "name"> {
   readonly name: string

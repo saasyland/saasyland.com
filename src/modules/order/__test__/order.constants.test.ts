@@ -5,7 +5,7 @@ import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 
 import { ORDER_STATUSES } from "~/src/modules/order/order.constants"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 it("stores every order status the Polar SDK names, each once", () => {
   expectTypeOf<(typeof ORDER_STATUSES)[number]>().toEqualTypeOf<models.OrderStatus>()

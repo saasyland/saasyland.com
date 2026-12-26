@@ -5,7 +5,7 @@ import { useTranslations } from "use-intl/react"
 
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
-import { LinkButton } from "~/src/presentation/components/shadcn/button"
+import { LinkButton } from "~/src/presentation/components/shadcn/button/link-button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "~/src/presentation/components/shadcn/empty"
 
 import { ROUTES } from "~/src/routes"

@@ -1,6 +1,7 @@
 import { useFormatter, useTranslations } from "use-intl/react"
 
-import { DATA_GRID_FILTER, type DataGridFilter } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_FILTER } from "~/src/integrations/tanstack-table/table.constants"
+import type { DataGridFilter } from "~/src/integrations/tanstack-table/table.features"
 import { type DataGridFilterColumn, dateRangeOf, numberRangeOf, textOf, valuesOf } from "~/src/integrations/tanstack-table/table.filters"
 import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
 

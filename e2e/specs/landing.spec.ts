@@ -1,8 +1,8 @@
 import type { Page, Route } from "@playwright/test"
 
-import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
-
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
+import { BUILD_FILES_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
 
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 

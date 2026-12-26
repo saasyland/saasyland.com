@@ -3,15 +3,15 @@ import { existsSync, readdirSync } from "node:fs"
 import process from "node:process"
 import * as zod from "zod"
 
-import { databaseId, localStateArguments } from "~/src/platform/cloudflare-config"
-import { PACKAGE_EXECUTABLE, packageExecutable, runCommand, scriptArguments } from "~/src/platform/executables"
-import { databaseFile } from "~/src/platform/local-database"
-
+import { databaseId } from "~/src/integrations/cloudflare-workers/workers.config"
+import { LOCAL_STATE_ARGUMENTS } from "~/src/integrations/cloudflare-workers/workers.constants"
 import { DRIZZLE_PROJECT } from "~/src/integrations/drizzle-orm/drizzle.config"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { ENVIRONMENT, type Environment } from "~/src/modules/_core/constants/api"
 
-import { attempt } from "~/src/lib/result"
+import { attempt } from "~/src/lib/errors/result"
+import { databaseFile } from "~/src/lib/local/local-database"
+import { PACKAGE_EXECUTABLE, packageExecutable, runCommand, runProgram, scriptArguments } from "~/src/lib/programs/executables"
 
 export const MIGRATIONS_COMMAND = {
   APPLY: "apply",
@@ -46,7 +46,7 @@ export const hasPendingLocalMigrations = ({
 
 const argumentsSchema = zod.tuple([zod.enum(MIGRATIONS_COMMAND), zod.enum(ENVIRONMENT)])
 
-export const migrationsArguments = ({ command, mode }: { readonly command: string; readonly mode: string }): string[] => [
+export const migrationsArguments = ({ command, mode }: { readonly command: string; readonly mode: Environment }): string[] => [
   "exec",
   "cf",
   "d1",
@@ -55,10 +55,10 @@ export const migrationsArguments = ({ command, mode }: { readonly command: strin
   databaseId(mode),
   "--dir",
   DRIZZLE_PROJECT.out,
-  ...localStateArguments(mode),
+  ...LOCAL_STATE_ARGUMENTS[mode],
 ]
 
-if (import.meta.main) {
+const main = (): void => {
   const [command, mode] = argumentsSchema.parse(scriptArguments())
   const migrations = readdirSync(DRIZZLE_PROJECT.out).filter((name) => name.endsWith(MIGRATION_EXTENSION))
 
@@ -75,3 +75,5 @@ if (import.meta.main) {
     }).status
   }
 }
+
+runProgram({ main, meta: import.meta })

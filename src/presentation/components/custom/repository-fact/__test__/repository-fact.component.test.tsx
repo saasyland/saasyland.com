@@ -7,34 +7,20 @@ import { adminAc } from "better-auth/plugins/admin/access"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { COMMIT_EMOJIS } from "~/src/platform/commit-message"
-import { SECRET_PLACEHOLDER_WORDS } from "~/src/platform/deploy-secrets"
-import {
-  LIVE_SITE_CHECKS,
-  LIVE_SITE_CHECK_RETRY_DELAYS_MS,
-  LIVE_SITE_CHECK_RETRY_DELAY_MS,
-  MISSING_FILE_NAME,
-} from "~/src/platform/deployment"
-import { appHostsForMode } from "~/src/platform/hosts"
-import { LOCAL_SERVER, TEST_SERVER_PORTS } from "~/src/platform/local-server"
-import { MISSING_FILE_RECOVERY } from "~/src/platform/missing-file-recovery"
-import { BUNDLE_PATH_PREFIX, IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/platform/static-files"
-import { FORMS_OF_ADDRESS } from "~/src/platform/translations/forms-of-address"
-import { POLISH_GLOSSARY } from "~/src/platform/translations/glossary-terms"
-import { NO_BREAK_SPACES } from "~/src/platform/translations/no-break-spaces"
-import { VERSION_CONNECTORS } from "~/src/platform/translations/package-versions"
-
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
 import { APP_STATEMENTS } from "~/src/integrations/better-auth/auth.access"
-import { R2_DELETE_KEYS_MAX } from "~/src/integrations/cloudflare/r2.constants"
+import { R2_DELETE_KEYS_MAX } from "~/src/integrations/cloudflare-r2/r2.constants"
+import { appHostsForMode } from "~/src/integrations/cloudflare-workers/workers.hosts"
 import { QUERY_GC_TIME_MS, QUERY_STALE_TIME_MS, ROUTER_PRELOAD_STALE_TIME_MS } from "~/src/integrations/tanstack-query/query.constants"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { CACHE_CONTROL, CACHE_CONTROL_HEADER, CONTENT_TYPE, ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { LOCAL_SERVER, TEST_SERVER_PORTS } from "~/src/modules/_core/constants/local-server"
 import { NAVIGATION_PENDING_MIN_MS, NAVIGATION_PENDING_MS } from "~/src/modules/_core/constants/navigation"
 import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/modules/_core/constants/preload"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { REFRESH_SCHEDULE_HOURS } from "~/src/modules/_core/constants/schedule"
+import { BUNDLE_PATH_PREFIX, IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_RECOVERY } from "~/src/modules/_core/constants/static-files"
 import { MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, SECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
 import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
 import {
@@ -47,7 +33,7 @@ import {
   LICENSE_CHECKOUT_FIELD,
 } from "~/src/modules/license/license.constants"
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
-import { PLAYBACK_TTL_SECONDS } from "~/src/modules/video/video.playback"
+import { PLAYBACK_TTL_SECONDS } from "~/src/modules/video/video.constants"
 
 import { AFFILIATE_PORTAL_URL, AFFILIATE_PROGRAM, AFFILIATE_TERMS } from "~/src/data/affiliates"
 import { OAUTH_PROVIDERS } from "~/src/data/auth"
@@ -55,6 +41,19 @@ import { CLI_KEY_LINES, SCAFFOLD_TARGET } from "~/src/data/cli"
 import { ANGULARPROJECTS_ACCESS, REACTPROJECTS_ACCESS } from "~/src/data/marketing"
 import { REFUND_TERMS } from "~/src/data/refunds"
 import { STAR_COUNT_FETCH_TIMEOUT_MS } from "~/src/data/repository-stars"
+
+import { SECRET_PLACEHOLDER_WORDS } from "~/src/lib/deploy/deploy-secrets"
+import {
+  LIVE_SITE_CHECKS,
+  LIVE_SITE_CHECK_RETRY_DELAYS_MS,
+  LIVE_SITE_CHECK_RETRY_DELAY_MS,
+  MISSING_FILE_NAME,
+} from "~/src/lib/deploy/deployment"
+import { COMMIT_EMOJIS } from "~/src/lib/git-hooks/commit-rules"
+import { FORMS_OF_ADDRESS } from "~/src/lib/translations/forms-of-address"
+import { POLISH_GLOSSARY } from "~/src/lib/translations/glossary-terms"
+import { NO_BREAK_SPACES } from "~/src/lib/translations/no-break-spaces"
+import { VERSION_CONNECTORS } from "~/src/lib/translations/package-versions"
 
 import { tableRows } from "~/src/presentation/components/custom/repository-fact/__test__/fixtures/repository-table"
 import { RepositoryFact } from "~/src/presentation/components/custom/repository-fact/repository-fact"
@@ -450,7 +449,7 @@ describe("CLI template bundles", () => {
   })
 
   it("prints the BUNDLES bucket of every environment from cloudflare.config.ts", async () => {
-    const { bucketName } = await import("~/src/platform/cloudflare-config")
+    const { bucketName } = await import("~/src/integrations/cloudflare-workers/workers.config")
     renderInLocale({ children: <RepositoryTable columns={["Environment", "Bucket"]} name="cliBundleBuckets" />, locale: "en-US" })
 
     const rows = tableRows().slice(1)
@@ -587,8 +586,8 @@ describe("local test servers", () => {
   ] as const)("prints $name as a port, without the digit grouping of a number", ({ name, port }) => {
     renderInLocale({ children: <RepositoryFact name={name} />, locale: "en-US" })
 
-    expect(screen.getByTestId("fact")).toContainHTML(`<code>${String(port)}</code>`)
-    expect(appHostsForMode(ENVIRONMENT.TEST)).toContain(`${LOCAL_SERVER.HOST}:${String(port)}`)
+    expect(screen.getByTestId("fact")).toContainHTML(`<code>${port}</code>`)
+    expect(appHostsForMode(ENVIRONMENT.TEST)).toContain(`${LOCAL_SERVER.HOST}:${port}`)
   })
 })
 
@@ -604,7 +603,7 @@ describe("licence refund terms", () => {
   it("prints the days a refund for a withdrawal is due within, from the refund terms", () => {
     renderInLocale({ children: <RepositoryFact name="refundReimbursementDays" unit="day" />, locale: "en-US" })
 
-    expect(screen.getByTestId("fact")).toHaveTextContent(`${String(REFUND_TERMS.REIMBURSEMENT_DAYS)} days`)
+    expect(screen.getByTestId("fact")).toHaveTextContent(`${REFUND_TERMS.REIMBURSEMENT_DAYS} days`)
   })
 
   it("prints the slug of the checkout's consent field as code", () => {

@@ -3,13 +3,13 @@ import type { JSX } from "react"
 import type { Header } from "@tanstack/react-table"
 import { Button } from "react-aria-components"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { columnLabel } from "~/src/integrations/tanstack-table/table.columns"
-import { DATA_GRID_ALIGN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_ALIGN } from "~/src/integrations/tanstack-table/table.constants"
+import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
 
 import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
-
-import { cn } from "~/src/lib/cn"
 
 import { DataGridTableSortIndicator } from "~/src/presentation/components/custom/data-grid/data-grid-table-sort-indicator"
 

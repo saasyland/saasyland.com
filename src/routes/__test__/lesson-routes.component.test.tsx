@@ -2,23 +2,19 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { formattedText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { COURSE_ACCESS_TEST_NAMES } from "~/src/modules/course/__test__/fixtures/course-access.messages"
 import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
-import type { Course } from "~/src/modules/course/course.types"
 import { LESSON_ATTACHMENT_FILE_TYPES, LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
-import { LESSON_PROGRESS_MUTATION_KEYS } from "~/src/modules/lesson-progress/lesson-progress.constants"
 import { LESSON_ACCESS, LESSON_FORMAT, LESSON_QUERY_KEYS } from "~/src/modules/lesson/lesson.constants"
-import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import { lessonQuery } from "~/src/modules/lesson/use-cases/get-lesson"
 import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-playback"
+import { OFFERED_COURSE_TIER } from "~/src/modules/license/license.constants"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
-import { VERIFICATION_MUTATION_KEYS } from "~/src/modules/verification/verification.constants"
 
+import { signedInUnlock, signedOutUnlock } from "~/src/routes/__test__/fixtures/course-license-links"
 import {
   CATALOGUE,
   COURSE_SLUG,
@@ -27,9 +23,6 @@ import {
   GUEST_PAGE,
   LEARNER_PAGE,
   PLAYBACK,
-  type PlayerProps,
-  SIGNED_IN_UNLOCK,
-  SIGNED_OUT_UNLOCK,
   completeLesson,
   lesson,
   page,
@@ -51,10 +44,14 @@ import {
   stubCourseGlobals,
 } from "~/src/routes/__test__/fixtures/course-router"
 
-import { attemptAsync } from "~/src/lib/result"
+import { TIER_PRICES } from "~/src/data/license"
+
+import { attemptAsync } from "~/src/lib/errors/result"
+import { present } from "~/src/lib/testing/lib/present"
 
 import meta from "~/messages/en-US/components.custom.lesson-meta.json"
 import messages from "~/messages/en-US/pages.courses.json"
+import licenseMessages from "~/messages/en-US/pages.courses.license.json"
 import { ROUTES } from "~/src/routes"
 
 const unconfirmed = () => {
@@ -62,61 +59,6 @@ const unconfirmed = () => {
 
   return { ...session, user: { ...session.user, emailVerified: false } }
 }
-
-vi.mock(import("~/src/modules/verification/use-cases/send-verification-email"), async () => {
-  const fixtures = await import("~/src/routes/__test__/fixtures/course-pages")
-
-  return { sendVerificationEmailMutation: { mutationFn: fixtures.resendVerification, mutationKey: VERIFICATION_MUTATION_KEYS.SEND_EMAIL } }
-})
-
-vi.mock(import("~/src/presentation/components/custom/video-player"), async () => {
-  const fixtures = await import("~/src/routes/__test__/fixtures/course-pages")
-
-  return {
-    VideoPlayer: (props: PlayerProps) => {
-      fixtures.renderPlayer(props)
-
-      return <div data-start={props.startAt} data-testid="video-player" />
-    },
-  }
-})
-
-vi.mock(import("~/src/modules/course/use-cases/get-course"), async (importOriginal) => {
-  const actual = await importOriginal()
-  const fixtures = await import("~/src/routes/__test__/fixtures/course-pages")
-
-  return {
-    ...actual,
-
-    courseQuery: (input: Course["getCourse"]) => ({ ...actual.courseQuery(input), queryFn: fixtures.queryCoursePage }),
-  }
-})
-
-vi.mock(import("~/src/modules/lesson/use-cases/get-lesson"), async (importOriginal) => {
-  const actual = await importOriginal()
-  const fixtures = await import("~/src/routes/__test__/fixtures/course-pages")
-
-  return {
-    ...actual,
-
-    lessonQuery: (input: Lesson["getLesson"]) => ({
-      ...actual.lessonQuery(input),
-      queryFn: () => fixtures.queryLessonPage(input.lessonSlug),
-    }),
-  }
-})
-
-vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => {
-  const { withTestCourseAccess } = await import("~/src/modules/course/__test__/fixtures/course-access")
-
-  return withTestCourseAccess(importOriginal)
-})
-
-vi.mock(import("~/src/modules/lesson-progress/use-cases/save-lesson-progress"), async () => {
-  const fixtures = await import("~/src/routes/__test__/fixtures/course-pages")
-
-  return { saveLessonProgressMutation: { mutationFn: fixtures.save, mutationKey: LESSON_PROGRESS_MUTATION_KEYS.SAVE } }
-})
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -263,13 +205,13 @@ describe("lesson page", () => {
     {
       cta: withOffer(messages.lesson.locked.paid.cta),
       data: GUEST_PAGE,
-      href: SIGNED_OUT_UNLOCK,
+      href: signedOutUnlock("/courses/the-walkthrough/billing"),
       path: "billing",
     },
     {
       cta: withOffer(messages.lesson.locked.paid.cta),
       data: CUSTOMER_PAGE,
-      href: SIGNED_IN_UNLOCK,
+      href: signedInUnlock("/courses/the-walkthrough/billing"),
       path: "billing",
     },
   ])("locks $path and links to $href", async ({ cta, data, href, path }) => {
@@ -298,7 +240,10 @@ describe("lesson locks", () => {
 
     const price = screen.getByText(
       matchedText(
-        formattedText({ message: messages.lesson.locked.paid.price, values: { offer: COURSE_ACCESS_TEST_NAMES.offer, price: "$100" } }),
+        formattedText({
+          message: licenseMessages.price,
+          values: { offer: COURSE_ACCESS_TEST_NAMES.offer, price: `$${TIER_PRICES[OFFERED_COURSE_TIER]}` },
+        }),
       ),
     )
 

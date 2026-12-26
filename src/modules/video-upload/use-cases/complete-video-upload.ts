@@ -10,13 +10,11 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { foundRow } from "~/src/modules/_core/utils/rows"
-import { VIDEO_UPLOAD_MUTATION_KEYS, VIDEO_UPLOAD_STATUS } from "~/src/modules/video-upload/video-upload.constants"
+import { FIRST_PART_NUMBER, VIDEO_UPLOAD_MUTATION_KEYS, VIDEO_UPLOAD_STATUS } from "~/src/modules/video-upload/video-upload.constants"
 import { uploadPartCount } from "~/src/modules/video-upload/video-upload.files"
 import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
 import type { VideoUpload } from "~/src/modules/video-upload/video-upload.types"
 import { videoUploadZodSchemas } from "~/src/modules/video-upload/video-upload.zod"
-
-const PART_NUMBER_BASE = 1
 
 export const completeVideoUpload = createServerFn({ method: "POST" })
   .middleware([authorized({ course: ["update"] })])
@@ -26,7 +24,7 @@ export const completeVideoUpload = createServerFn({ method: "POST" })
     const upload = foundRow(await db.select().from(videoUpload).where(uploading).limit(1))
 
     const parts = Array.from({ length: uploadPartCount(upload) }, (_, index) => {
-      const partNumber = index + PART_NUMBER_BASE
+      const partNumber = index + FIRST_PART_NUMBER
 
       return { etag: upload.parts[String(partNumber)], partNumber }
     })

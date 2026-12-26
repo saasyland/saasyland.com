@@ -17,7 +17,7 @@ metaDescription: "ライセンスのプランを販売する Polar の決済画�
 
 購入者は、支払いの直前に Polar の決済画面で 1 回だけ同意します。Polar のすべてのライセンスの製品は、チェックボックスのフィールド <RepositoryFact name="licenseWithdrawalConsentField" /> を必須にしています（[Polar の設定](/docs/getting-started/polar-setup#consent-checkbox)）。そのラベルは即時提供を求め、ライセンスキーの発行で提供が始まった時点で <RepositoryFact name="refundWithdrawalDays" unit="day" /> の撤回権を失うことを了承する内容です。`startCheckout` は `custom_field_data` を送らないため、ボックスは空の状態で始まり、チェックを入れられるのは購入者だけです。ボックスが空のままでは Polar は支払いを受け付けません。購入者が支払うときに Polar がフィールドを製品と照合し、必須のチェックボックスには `true` しか受け付けないためです。Polar はチェックの入ったボックスを注文に保存し、[購入確認](#purchase-confirmation)メールがそれを耐久性のある媒体で確認します。これが、EU でデジタルコンテンツの撤回権を消滅させる条件、つまり購入者の事前の明示的な同意、了承、そして確認です。
 
-`CheckoutButton`（`src/presentation/components/custom/app/checkout-button.tsx`）は、押されるとすぐに、独自のダイアログを挟まずに決済を開始し、Polar の決済画面をページに重ねて開き（[ページに重ねて開く決済画面](#the-checkout-over-the-page)）、それが開くまでほかのプランのボタンを無効にします。これは `src/presentation/components/custom/billing/checkout-button.tsx` の `PolarCheckoutButton`（[決済](/docs/features/payments#checkout)）に、ライセンスの `startCheckoutMutation` を渡したものです。ページの言語と `returnPath` にプランと `redirect` を加え、サーバーが応答したらライセンスを再取得し、支払いが済むと `/app` を開きます。`CheckoutNotice`（`checkout-notice.tsx`）は、プランのカードの下と選んだプランの下で、Polar が Merchant of Record であり支払いページで同意を求めること、プロジェクトを生成するか有料レッスンを開くまでは <RepositoryFact name="refundWithdrawalDays" unit="day" /> の間は全額返金を受けられることを事前に伝え、返金ポリシー、利用規約、商用ライセンスにリンクします。
+`CheckoutButton`（`src/presentation/components/custom/app/license/checkout-button.tsx`）は、押されるとすぐに、独自のダイアログを挟まずに決済を開始し、Polar の決済画面をページに重ねて開き（[ページに重ねて開く決済画面](#the-checkout-over-the-page)）、それが開くまでほかのプランのボタンを無効にします。これは `src/presentation/components/custom/billing/polar-checkout-button.tsx` の `PolarCheckoutButton`（[決済](/docs/features/payments#checkout)）に、ライセンスの `startCheckoutMutation` を渡したものです。ページの言語と `returnPath` にプランと `redirect` を加え、サーバーが応答したらライセンスを再取得し、支払いが済むと `/app` を開きます。`CheckoutNotice`（`checkout-notice.tsx`）は、プランのカードの下と選んだプランの下で、Polar が Merchant of Record であり支払いページで同意を求めること、プロジェクトを生成するか有料レッスンを開くまでは <RepositoryFact name="refundWithdrawalDays" unit="day" /> の間は全額返金を受けられることを事前に伝え、返金ポリシー、利用規約、商用ライセンスにリンクします。
 
 ### 購入の開始 [#starting-the-checkout]
 
@@ -34,7 +34,7 @@ metaDescription: "ライセンスのプランを販売する Polar の決済画�
 
 ### ページに重ねて開く決済画面 [#the-checkout-over-the-page]
 
-`openCheckoutOverlay`（`src/lib/checkout-overlay.ts`）は、購入者がいるページに、オーバーレイとして Polar の決済画面を表示します。`@polar-sh/checkout/embed` の `PolarEmbedCheckout` は決済が始まったときに初めてインポートするため、購入者がボタンを押す前に Polar のスクリプトを読み込むページはありません。ページがそれをエントリースクリプトとして、または静的インポートで読み込むと、`src/platform/build/verify-build.ts` がビルドを失敗させます。`PolarEmbedCheckout.create` はサイトで解決済みのテーマで Polar のフレームをページに追加し、決済画面を読み込んだと Polar が伝えると、オーバーレイは次のように動作します。
+`openCheckoutOverlay`（`src/integrations/polar/polar.checkout-overlay.ts`）は、購入者がいるページに、オーバーレイとして Polar の決済画面を表示します。`@polar-sh/checkout/embed` の `PolarEmbedCheckout` は決済が始まったときに初めてインポートするため、購入者がボタンを押す前に Polar のスクリプトを読み込むページはありません。ページがそれをエントリースクリプトとして、または静的インポートで読み込むと、`src/lib/build/verify-build.ts` がビルドを失敗させます。`PolarEmbedCheckout.create` はサイトで解決済みのテーマで Polar のフレームをページに追加し、決済画面を読み込んだと Polar が伝えると、オーバーレイは次のように動作します。
 
 - `components.custom.checkout-button` の `overlay` でフレームに名前を付け、フォーカスをフレームの中に移し、ページのほかの部分に `aria-hidden` を設定して、フォーカスが背後のページに移るたびにフレームへ戻します。これにより、スマートフォン用メニューと同じく、キーボードとスクリーンリーダーは決済画面の中にとどまります。ページのすべての要素のスタイルを再計算させる `inert` は使いません（[パフォーマンス](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)を参照）。
 - 支払い前の `close` では、決済画面を閉じてページを元に戻します。購入者は元の場所にとどまり、ボタンは再び押せる状態でフォーカスを受け取ります。
@@ -46,7 +46,7 @@ metaDescription: "ライセンスのプランを販売する Polar の決済画�
 
 ### アップグレード [#upgrades]
 
-アカウントが持つライセンスは 1 つだけで、所有者は差額を支払ってライセンスを上位のプランに移します。`LicenseDetails`（`license-details.tsx`）は、ライセンスのプランより上位の各プランについて `/app/license?tier=<tier>` にリンクします（`license.upgrades.ts` の `higherTiers`）。有効なライセンスがあり、`tier` がそれより上位のプランの場合、`/app` と `/app/license` は `UpgradeOffer`（`src/presentation/components/custom/app/upgrade-offer.tsx`）を表示します。支払う金額、その内訳、アップグレードの前と後にキーで有効化できる端末数、そして `CheckoutButton` とその下の `CheckoutNotice` です。`upgradePriceQuery`（`get-upgrade-price.ts`）は、金額を `upgradePrice`（`license.upgrade-price.ts`）から読み取ります。
+アカウントが持つライセンスは 1 つだけで、所有者は差額を支払ってライセンスを上位のプランに移します。`LicenseDetails`（`license-details.tsx`）は、ライセンスのプランより上位の各プランについて `/app/license?tier=<tier>` にリンクします（`license.upgrades.ts` の `higherTiers`）。有効なライセンスがあり、`tier` がそれより上位のプランの場合、`/app` と `/app/license` は `UpgradeOffer`（`src/presentation/components/custom/app/license/upgrade-offer.tsx`）を表示します。支払う金額、その内訳、アップグレードの前と後にキーで有効化できる端末数、そして `CheckoutButton` とその下の `CheckoutNotice` です。`upgradePriceQuery`（`get-upgrade-price.ts`）は、金額を `upgradePrice`（`license.upgrade-price.ts`）から読み取ります。
 
 - この購入者にとっての上位プランの価格。Polar の価格のスナップショットを読み取る `buyerTierAmount`（`license.buyer.ts`）から求め、地域価格を含みます。
 - そこから充当額を差し引きます。充当額は、Polar にリクエストせずに [D1 の注文のコピー](/docs/features/payments#orders-and-subscriptions-in-d1)から読み取った Polar の顧客の、`DEFAULT_CURRENCY_CODE` 建ての支払い済みまたは一部返金済みのライセンス注文すべてについて、請求した価格（`subtotal_amount` から `discount_amount` を引いた額）から、`refunded_amount` と、価格が税込みだった場合はあわせて返金された `refunded_tax_amount` を引いた額です。`net_amount` では EU の価格に含まれる VAT が抜け、購入者が支払った額より少なく差し引くことになります。`subtotal_amount`、`net_amount`、`refunded_tax_amount` が保存されるようになる前に作られたコピーは、`orders:backfill-amounts` が埋めるまで `polar.orders.get` で Polar から読み取ります（[データベース](/docs/tooling/database#amounts-of-older-orders)）。Polar が応答できない間は、購入者が支払った額より少なく差し引くのではなく、価格の計算が失敗します。支払いの異議申し立てで負けた注文など、`revoked_license_order` にある注文は、Polar が `paid` のままにしていても充当の対象になりません。
@@ -62,13 +62,13 @@ Polar が応答しない、またはそのプランの価格を持っていな�
 
 ランディングページの各プランのボタンは `/auth/sign-up?redirect=/app?tier=<tier>` にリンクします。戻り先のパスは新規登録、メールアドレスの確認、ログインを経ても保持され（`useAuthRedirect`）、すでにログインしている訪問者はそのまま戻り先に移動します。`licenseSearchSchema`（`src/modules/license/license.zod.ts`。`searchParam` で構築）は、`/app/license` で、また `license` 機能が概要ページに追加するパラメーターとして `/app` で、`tier` を `LICENSE_TIER` と照合します。`/app` と `/app/license` はどちらも購入案内の上に `ChosenTier` を表示します。プラン、その地域価格、**決済に進む** ボタンが含まれ、このボタンも同じ決済を開始し、その下に `CheckoutNotice` を表示します。プランが選ばれている場合、購入案内はプランのカードを **プランを比較** の折りたたみ表示（`compared-tiers.tsx` の `ComparedTiers`）にまとめるため、目に入るのは選んだプランのボタンになります。ロックされた有料レッスンは、ログイン済みの視聴者を `/app/license?tier=complete`（Core の所有者にはそこで[アップグレード](#upgrades)が表示されます）に、ゲストを新規登録にリンクし、登録後は同じページに戻ります。アカウントが必要なレッスンはログインにリンクします（[コース](/docs/features/courses)）。
 
-新規登録ページの時点で、すでにプランが示されています。`license` 機能は `SignUpOrderSummary`（`custom/app/sign-up-order-summary.tsx`）を `SignUpIntro`（`src/lib/sign-up-intro.ts` の `signUpIntroFor`）の導入文に追加し、`redirectTierSchema`（`src/modules/license/license.zod.ts`）がロケールの接頭辞の有無にかかわらず `/app` または `/app/license` への `redirect` から `LICENSE_TIER` を読み取ると、ページは説明文の代わりにこれを表示します。概要には、プラン名と `TIER_PRICES` の金額、訪問者がいま `PURCHASE_STEP` のどのステップにいるか（アカウント作成の次に Polar での支払い）、そして未使用の購入なら `REFUND_TERMS.WITHDRAWAL_DAYS` 日以内に全額返金されることが、返金ポリシーへのリンク付きで表示されます。新規登録ページには地域価格の選択肢がないため、概要には定価が表示され、訪問者が辞退していなければ決済時に地域価格の割引が適用されます。`SignUpPending` は同じリダイレクトに対して `SignUpOrderSummaryPending`（`custom/app/sign-up-order-summary-pending.tsx`） を描画し、それ以外の `redirect` では説明文がそのまま表示されます。
+新規登録ページの時点で、すでにプランが示されています。`license` 機能は `SignUpOrderSummary`（`custom/auth/sign-up-order-summary.tsx`）を `SignUpIntro`（`src/lib/account/sign-up-intro.ts` の `signUpIntroFor`）の導入文に追加し、`redirectTierSchema`（`src/modules/license/license.zod.ts`）がロケールの接頭辞の有無にかかわらず `/app` または `/app/license` への `redirect` から `LICENSE_TIER` を読み取ると、ページは説明文の代わりにこれを表示します。概要には、プラン名と `TIER_PRICES` の金額、訪問者がいま `PURCHASE_STEP` のどのステップにいるか（アカウント作成の次に Polar での支払い）、そして未使用の購入なら `REFUND_TERMS.WITHDRAWAL_DAYS` 日以内に全額返金されることが、返金ポリシーへのリンク付きで表示されます。新規登録ページには地域価格の選択肢がないため、概要には定価が表示され、訪問者が辞退していなければ決済時に地域価格の割引が適用されます。`SignUpPending` は同じリダイレクトに対して `SignUpOrderSummaryPending`（`custom/auth/sign-up-order-summary-pending.tsx`） を描画し、それ以外の `redirect` では説明文がそのまま表示されます。
 
 ### 支払い後 [#after-payment]
 
 支払いが終わると、購入者は `/app?checkoutId=<id>&tier=<tier>` にいます。ページに重ねて開いた Polar の決済画面が支払いを報告すると `CheckoutButton` がそこに移動し、オーバーレイを開けなかった場合は Polar の決済ページがそこに戻します。どちらの場合も、通常は `order.paid` Webhook がライセンスを付与するより前です。`checkoutId` があり、ライセンスがまだ有効でない間、ページはプランのカードを隠して `CheckoutActivation` を表示します。このコンポーネントは <RepositoryFact name="activationPollSeconds" unit="second" /> ごと（`ACTIVATION_POLL_MS`）に `currentLicenseQuery` を再取得します。
 
-- ライセンスが有効になると購入者にお礼を表示し、`triggerConfetti`（`src/lib/confetti.ts`。動きを減らす設定の訪問者には何も描きません）でお祝いして[最初のステップ](#first-steps)を表示し、その下にライセンスが表示されます。
+- ライセンスが有効になると購入者にお礼を表示し、`triggerConfetti`（`src/lib/browser/confetti.ts`。動きを減らす設定の訪問者には何も描きません）でお祝いして[最初のステップ](#first-steps)を表示し、その下にライセンスが表示されます。
 - <RepositoryFact name="activationTimeoutSeconds" unit="second" />
   （`ACTIVATION_TIMEOUT_MS`）たってもライセンスがない場合は再取得を止め、Polar
   がまだ支払いを確認していないことを伝えます。あわせて、サポートのメールアドレス、問い合わせ用の決済番号（決済セッションの
@@ -78,11 +78,11 @@ UUID ではない `checkoutId` は無視されます。
 
 `tier` は、成功 URL でもオーバーレイからの遷移でも、その決済で購入したプランを示します。アップグレードのライセンスは下位のプランですでに有効なので、`CheckoutActivation` はライセンスがそのプランになるまで（`license.upgrades.ts` の `hasReachedTier`）確認を続け、そうなって初めて購入者にお礼を表示します。表示するのはライセンスの新しいプランで、以前のプランではありません。それまでページは最初のステップも `UpgradeOffer` も表示しません。`tier` のない戻りでは、有効なライセンスを購入とみなします。
 
-Polar の決済画面は、成功 URL に `customer_session_token`（`POLAR_CUSTOMER_SESSION_TOKEN_PARAM`）を付け加えます。これは購入者の Polar のカスタマーポータルを開くトークンです。`/app` と `/app/license` は自分が宣言した検索パラメーターだけを残す（`src/lib/search-params.ts` の `onlyDeclaredSearch`）ため、サーバーはそのアドレスに対し、トークンを除いた同じアドレスへのリダイレクトで応答します。これはログインのガードやページがトークンを目にする前に行われます。トークンがアドレスバーに残ることも、ログインの `redirect`、確認メール、ページのリクエストに入ることもなく、サイトがトークンを読むこともありません。
+Polar の決済画面は、成功 URL に `customer_session_token`（`POLAR_CUSTOMER_SESSION_TOKEN_PARAM`）を付け加えます。これは購入者の Polar のカスタマーポータルを開くトークンです。`/app` と `/app/license` は自分が宣言した検索パラメーターだけを残す（`src/lib/http/search-params.ts` の `onlyDeclaredSearch`）ため、サーバーはそのアドレスに対し、トークンを除いた同じアドレスへのリダイレクトで応答します。これはログインのガードやページがトークンを目にする前に行われます。トークンがアドレスバーに残ることも、ログインの `redirect`、確認メール、ページのリクエストに入ることもなく、サイトがトークンを読むこともありません。
 
 ### 最初のステップ [#first-steps]
 
-`GetStarted`（`src/presentation/components/custom/app/get-started.tsx`）は、有効化のパネルの下とライセンスページに、有効なライセンスで最初のプロジェクトに至るまでのステップを表示します。完了済みの購入、ライセンスキー（ライセンスページではキーを専用のカードに表示するため、このステップは有効化のパネルの下にだけあります）、`CLI_SETUP_LINES`（`src/data/cli.ts`）のコマンド <RepositoryFact name="cliSetupCommands" /> を、それぞれコピーボタン付きで並べ、進捗バーを添えます。キーのステップはそこでキーをコピーするか有効化すると完了し、有効化のステップはライセンスに `activated_at` が入ると、プロジェクトのステップは `delivered_at` が入ると完了します（[記録と返金](#records-and-refunds)）。プロジェクトのステップは、返金ポリシーではプロジェクトの生成が最初の利用にあたることを伝えます。アドレスが確認されるまで、キーのステップはキーの代わりに確認リンクの送信先を表示します。`licenseKeySetupQuery`（`get-current-license-key.ts`）は、確認済みのアドレスのキーを発行中は <RepositoryFact name="licenseKeyPollSeconds" unit="second" /> ごとに再取得します。`licenseSetupQuery`（`get-current-license.ts`）は、キーの発行中は <RepositoryFact name="licenseKeyPollSeconds" unit="second" /> ごと、未完了のステップがある間は <RepositoryFact name="licenseSetupPollSeconds" unit="second" /> ごとにライセンスを再取得し、すべてのステップが完了すると止まります。<RepositoryFact name="licenseKeyWaitSeconds" unit="second" />経ってもキーが届かない場合、`useLicenseKey`（`src/hooks/use-license-key.ts`）は再取得をやめ、キーのステップと `LicenseCard` はキーが遅れていることを、サポートのアドレスと **もう一度確認** とともに伝えます（`license-key-delayed.tsx`）。
+`GetStarted`（`src/presentation/components/custom/app/license/get-started.tsx`）は、有効化のパネルの下とライセンスページに、有効なライセンスで最初のプロジェクトに至るまでのステップを表示します。完了済みの購入、ライセンスキー（ライセンスページではキーを専用のカードに表示するため、このステップは有効化のパネルの下にだけあります）、`CLI_SETUP_LINES`（`src/data/cli.ts`）のコマンド <RepositoryFact name="cliSetupCommands" /> を、それぞれコピーボタン付きで並べ、進捗バーを添えます。キーのステップはそこでキーをコピーするか有効化すると完了し、有効化のステップはライセンスに `activated_at` が入ると、プロジェクトのステップは `delivered_at` が入ると完了します（[記録と返金](#records-and-refunds)）。プロジェクトのステップは、返金ポリシーではプロジェクトの生成が最初の利用にあたることを伝えます。アドレスが確認されるまで、キーのステップはキーの代わりに確認リンクの送信先を表示します。`licenseKeySetupQuery`（`get-current-license-key.ts`）は、確認済みのアドレスのキーを発行中は <RepositoryFact name="licenseKeyPollSeconds" unit="second" /> ごとに再取得します。`licenseSetupQuery`（`get-current-license.ts`）は、キーの発行中は <RepositoryFact name="licenseKeyPollSeconds" unit="second" /> ごと、未完了のステップがある間は <RepositoryFact name="licenseSetupPollSeconds" unit="second" /> ごとにライセンスを再取得し、すべてのステップが完了すると止まります。<RepositoryFact name="licenseKeyWaitSeconds" unit="second" />経ってもキーが届かない場合、`useLicenseKey`（`src/hooks/use-license-key.ts`）は再取得をやめ、キーのステップと `LicenseCard` はキーが遅れていることを、サポートのアドレスと **もう一度確認** とともに伝えます（`license-key-delayed.tsx`）。
 
 ## Webhook とライセンス [#webhooks-and-licences]
 
@@ -133,7 +133,7 @@ Polar の決済画面は、成功 URL に `customer_session_token`（`POLAR_CUST
 - **撤回権**: `custom_field_data` に同意が含まれている場合、メールは、購入者が即時提供を求め、撤回権を失うことを了承したことを改めて示し、そのためこの注文には撤回権が適用されないことを伝えます。同意がない場合、メールは、購入者が注文日から <RepositoryFact name="refundWithdrawalDays" unit="day" /> 以内に撤回できることを伝えます。
 - **返金**: 初回使用前の全額返金の期限 `refundDeadline`（`license.refunds.ts`）です。購入時刻に `REFUND_TERMS.WITHDRAWAL_DAYS` を加えた日付で、`refundEligibility` が使うのと同じ日付です。返金ポリシーのとおり、全額返金には CLI でプロジェクトを生成しておらず、有料レッスンも開いていないことが必要です。
 - **リンク**: メールの言語のライセンスページ、[CLI ガイド](/docs/cli)、利用規約、商用ライセンス、返金ポリシー、[撤回機能](#withdrawal-function)です。撤回機能へは、撤回権と返金についての文からリンクします。リンク先は Webhook を受け取ったホストです。ボタンの下には、メールクライアントがボタンを隠す読者のために、`EmailFallbackLink` がライセンスページのアドレスを書き出します。
-- **はじめに**: 注文の下のブロックです。キーがあるライセンスページへのボタン、`CLI_SETUP_LINES` のコマンド <RepositoryFact name="cliSetupCommands" />、CLI ガイドへのリンクを含み、コースを利用できる購入者（`holdsCourseAccess`）にはコースへのリンク（名前空間 `purchase-email.courses`）も含みます。 `TIER_SUPPORT_PERKS`（`src/data/license.ts`）にあるプランでは、`pages.license.supportPerks` の文言でプランに含まれるサポートを加えます。Complete と Agency には優先サポート、Agency にはアーキテクチャ相談の予約方法を、本文で示す件名付きの `CONTACT_EMAIL` へのメールリンクとともに載せます。
+- **はじめに**: 注文の下のブロックです。キーがあるライセンスページへのボタン、`CLI_SETUP_LINES` のコマンド <RepositoryFact name="cliSetupCommands" />、CLI ガイドへのリンクを含み、コースを利用できる購入者（`holdsCourseLicense`）にはコースへのリンク（名前空間 `purchase-email.courses`）も含みます。 `TIER_SUPPORT_PERKS`（`src/data/license.ts`）にあるプランでは、`pages.license.supportPerks` の文言でプランに含まれるサポートを加えます。Complete と Agency には優先サポート、Agency にはアーキテクチャ相談の予約方法を、本文で示す件名付きの `CONTACT_EMAIL` へのメールリンクとともに載せます。
 - **ブランド**: 認証のメールと同じく、`EmailBrandHeader` がメールの上にサイト名を置きます。
 
 日付は UTC で表示します。冪等性キーは `LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION`（`license.constants.ts`）と Polar の注文 ID の組み合わせなので、Polar が `order.paid` を何度配信しても、Resend が送るメールは注文ごとに 1 通です。また、メールは注文だけから組み立てるため、再配信でも同じリクエストが送られます。アカウントやプランに対応しない注文には、確認メールを送りません。アカウントのないライセンスの注文については、代わりにサイト宛てにアラートを送ります（[アカウントに対応しない注文](#orders-that-match-no-account)を参照）。[トランザクションメール](/docs/features/email)を参照してください。
@@ -212,7 +212,7 @@ Polar は、単発購入の注文に対する支払いの異議申し立てが�
 
 - **メールアドレスまたは名前から**：`/admin/users/all` のユーザー検索と顧客タブ。
 - **注文から**：アカウントにリンクする注文一覧と注文ページ（[注文と顧客](/docs/features/orders)）。
-- **キーから**：ユーザー検索は、`get-users.ts` の `SEARCH_MATCHES` にあるライセンスの要素 `holdsLicenseKey`（`src/modules/license/license.search.ts`）で、ライセンスキー全体にも一致します。キーの一部では何も見つかりません。
+- **キーから**：ユーザー検索は、`get-users.ts` の検索のうちライセンス機能が受け持つ部分 `holdsLicenseKey`（`src/modules/license/license.search.ts`）で、ライセンスキー全体にも一致します。キーの一部では何も見つかりません。
 
 有効なライセンスでは、`UserLicenseActions`（`custom/admin/users/user-license-actions.tsx`）が、`license: ["resend", "revoke"]` を持つロールに向けてプロフィールのライセンスカードに 2 つのボタンを追加します。
 
@@ -228,7 +228,7 @@ Polar は、単発購入の注文に対する支払いの異議申し立てが�
 ### 設置場所
 
 - `/withdrawal`（`ROUTES.WITHDRAWAL`、`_site._marketing.withdrawal.tsx`、名前空間 `pages.withdrawal`）は、ログインしていなくても使える、プリレンダリングされた公開ページです。すべてのページのフッターが **ここで契約を撤回する**（`src/data/navigation.ts` の `FOOTER_NAVIGATION` の「法的情報」の列。ラベルは `navigation.license.json`）としてこのページにリンクし、返金ポリシー、利用規約、購入確認メールもリンクします。`/auth`（`auth.tsx`）、`/admin`（`admin.tsx`）、`/app`（`app.tsx`）のレイアウトにはこのフッターがないため、各ページの内容の下に同じリンク（`withdrawal-link.tsx`）を置きます。
-- `WithdrawalCard`（`src/presentation/components/custom/app/withdrawal-card.tsx`）は、`/app/license` の有効なライセンスの下にあります。プラン、注文番号、購入日を示し、撤回権または初回利用前の全額返金がまだ適用されるかどうか、あるいは購入がいつ、どのように初めて利用されたかを、サーバーの時刻での `refundEligibility` に基づいて伝えます。また、**ここで契約を撤回する** で、アカウントの氏名、メールアドレス、注文番号が入力済みの意思表示をダイアログで開きます。意思表示の後は、それを受領した日時を表示します。
+- `WithdrawalCard`（`src/presentation/components/custom/app/license/withdrawal-card.tsx`）は、`/app/license` の有効なライセンスの下にあります。プラン、注文番号、購入日を示し、撤回権または初回利用前の全額返金がまだ適用されるかどうか、あるいは購入がいつ、どのように初めて利用されたかを、サーバーの時刻での `refundEligibility` に基づいて伝えます。また、**ここで契約を撤回する** で、アカウントの氏名、メールアドレス、注文番号が入力済みの意思表示をダイアログで開きます。意思表示の後は、それを受領した日時を表示します。
 
 どちらも `WithdrawalForm`（`src/presentation/components/custom/withdrawal/withdrawal-form.tsx`）を使います。フォームには、意思表示の文、氏名、受領確認の送信先メールアドレス、注文番号があり、`withdrawalZodSchemas.submitWithdrawal` と `withdrawal.validations` のメッセージで検証されます。送信ボタンは **撤回を確定する** です。権利がもう適用されないことを理由に、フォームが意思表示を拒むことはありません。その判断は後で行います。意思表示を受け付けると、フォームは受付内容の表示に替わります。表示するのは、意思表示、受領した日時、受領確認をメールで送信したかどうかです。
 

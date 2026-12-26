@@ -1,17 +1,16 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { BUSINESS_LOGO_PATH_PREFIX } from "~/src/platform/static-files"
-
+import { BUSINESS_LOGO_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
+import { BUSINESS_LOGO_STORED_TYPES } from "~/src/modules/business-profile/business-profile.constants"
 import {
   BUSINESS_LOGO_FORMATS,
-  BUSINESS_LOGO_STORED_TYPES,
   businessLogoPath,
   logoEntries,
   logoFormData,
   logoObjectKey,
 } from "~/src/modules/business-profile/business-profile.logo"
 
-import { formatOfFile, formatOfType } from "~/src/lib/file-format"
+import { formatOfFile, formatOfType } from "~/src/lib/files/file-format"
 
 const LOGO_ID = "0195a2b4-6c8d-7e9f-8a0b-00000000b0b0"
 

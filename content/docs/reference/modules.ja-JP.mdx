@@ -16,30 +16,40 @@ metaDescription: "src/modules のすべてのモジュール。所有するデ�
 ほとんどのモジュールには、`<table>.schema.ts`、`.zod.ts`、`.constants.ts`、`.types.ts`、`.utils.ts`、`use-cases/` しかありません。いくつかのモジュールには、追加のファイルがあります。
 
 - `course/course.outline.ts`：視聴者向けの公開済みコースのチャプターとレッスンを返す `readCourseOutline`。`get-course` と `get-lesson` が共有する
+- `course/course.continue-learning.ts`：顧客が受講を始めたコースのクエリを開始する `loadContinueLearning` と、最後に開いたコースの `lastOpenedCourse`
+- `course/course.sync.ts`：`scripts/sync-courses.ts` が実行し、公開済みのコースをある D1 データベースから別の D1 データベースへコピーする `syncCourses`
 - `course/course.curriculum.ts`: カリキュラムを章とレッスンの行からなる 1 つのリストとして扱い、ドラッグした章やレッスンを置ける場所と、移動後の順序を求めます（`curriculumRows`、`canDropInCurriculum`、`moveInCurriculum`、`curriculumOrder`）。純粋な関数です
-- `lesson/lesson.access.ts`：`hasLessonAccess`、`Viewer` 型、そして有料レッスンを開けるユーザーを決める `COURSE_ACCESS_GRANTS`（ライセンスの付与を直接含む）、`holdsCourseAccess`、`recordCourseAccessUse`
+- `course/course.search.ts`：コースの全言語のタイトルとスラッグを検索する条件 `titleOrSlugContains`。管理画面のテーブルとコマンドパレットの検索が共有する
+- `lesson/lesson.access.ts`：レッスンを開けるユーザーを決める `hasLessonAccess`、レッスンを開くことがライセンスの初回利用にあたるかを判定する `opensPurchase`、そして `Viewer` 型
 - `lesson/lesson.playable.ts`: 動画のレッスンをその動画と結合する `playableVideo` と、動画のない動画レッスンとテキストのレッスンを区別する `isBeingRecorded`
 - `lesson-attachment/lesson-attachment.files.ts`：アップロードされたファイルの R2 のオブジェクトキー、安全な名前、アップロードと配信ができるコンテンツタイプ
 - `lesson-attachment/lesson-attachment.download.ts`：署名済みのダウンロードパス（`signDownload`、`verifyDownload`）
 - `lesson-attachment/lesson-attachment.delivery.ts`：`/media/downloads/` リクエストに R2 から応答する `serveAttachment`
 - `lesson-attachment/lesson-attachment.objects.ts`：削除されるレッスンのアップロード済みファイルと、R2 からのその削除
-- `lesson/lesson.viewer.ts`：セッション、ロール、`COURSE_ACCESS_GRANTS` のコースアクセスから視聴者を組み立てる `resolveViewer`、`getLesson` と `getLessonPlayback` のために D1 のセッションから視聴者を組み立てる `resolveStoredViewer`、コースアクセスで開いた有料レッスンを記録する `recordPaidLessonOpened`
+- `lesson/lesson.viewer.ts`：セッション、ロール、ライセンスから視聴者を組み立てる `resolveViewer` と、`getLesson` と `getLessonPlayback` のために D1 のセッションから視聴者を組み立てる `resolveStoredViewer`
 - `license/license.webhooks.ts`：`POLAR_EVENT_HANDLERS` (`src/integrations/polar/polar.webhooks.ts`) から呼び出される、ライセンスの Polar イベントハンドラー
+- `license/license.api.constants.ts`：CLI ライセンス API のカウンター、エラー、拒否するステータス
 - `license/license.api.ts`：`src/routes/api/cli.v1.*.ts` が提供する CLI ライセンス API である `licenseApiHandlers`
 - `license/license.bundles.ts`：リリースのテンプレートバンドルの R2 のキーと署名済み URL（`bundleObjectKey`、`signBundle`、`verifyBundle`）
+- `license/license.features.ts`：`tierFeaturesWith` と `tierFeatureStatuses`。状態（利用可能、近日提供、計画中）ごとのプランの機能
+- `license/license.key-mask.ts`：`maskLicenseKey`。末尾以外を隠したライセンスキー
+- `license/license.quick-start.ts`：`quickStartStep`。顧客が次に実行する CLI コマンド（有効化、プロジェクトの生成、もう 1 つの生成）
+- `license/license.regional-pricing.ts`：全額を支払うという訪問者の選択（オプトアウトのクッキーに保存）と、そのリスナー
+- `license/license.summary.ts`：顧客アプリが表示するライセンスの状態（Polar がまだ発行していないキーを含む）と、そのクエリを開始する `loadLicenseSummary`
 - `license/license.delivery.ts`：`/bundles/` リクエストに R2 から応答する `serveBundle`
 - `license/license.buyer.ts`：現在のリクエストの購入者が支払う金額。ライセンスのチェックアウトが `TIER_PRICES` から請求する価格である `buyerTierPrice` と、アップグレード先のプランの価格を Polar の価格のスナップショットから求める `buyerTierAmount`
 - `license/license.ppp.ts`：Polar の価格のスナップショットから求める、国ごとのプランの価格（`tierPricesFor`、`tierAmount`、`regionalAmount`）
 - `license/license.pricing.ts`：Worker がページに書き込む価格のスロットとスタンプ（`TIER_PRICE_SLOT`、`parseTierPrices`）、その数値の書式、適用を外すクッキー、ライセンスのチェックアウトが請求に使う地域の区分（`PPP_TIERS`）
 - `license/license.rewrite.ts`：すべての HTML ページにプランの価格を書き込むドキュメントの書き換え `rewriteTierPrices`
 - `license/license.upgrade-price.ts`：上位プランの価格から、顧客がライセンスに支払った額を差し引く `upgradePrice`
-- `license/license.search.ts`: `holdsLicenseKey`。ライセンスキー全体を持つアカウントを見つける条件で、管理画面のユーザー検索が `get-users.ts` の `SEARCH_MATCHES` に加えます
+- `license/license.search.ts`: `holdsLicenseKey`。ライセンスキー全体を持つアカウントを見つける条件で、`get-users.ts` にある管理画面のユーザー検索が読み取ります
 - `license/license.refunds.ts`：同意と最初の使用（最初のテンプレートのダウンロードまたは最初の有料レッスン）から、購入を現時点で返金できるかどうかを求める `refundEligibility`
 - `withdrawal/withdrawal.contracts.ts`：撤回の意思表示が指定する有効なライセンスと、その時点での返金条件を求める `matchContract` と `accountContract`
 - `video/video.files.ts`：R2 のオブジェクトキーと、保存・配信できるファイルとそのメディアタイプ
 - `video/video.playback.ts`：署名済みの再生パス（`createPlayback`、`verifyPlayback`）
 - `video/video.delivery.ts`：`/media/` リクエストに Workers のキャッシュまたは R2 から応答する `serveMedia`
 - `video/video.encoding.ts`: `scripts/publish-video.ts` と `scripts/encode-videos.ts` が実行する FFmpeg の計画（レンディション、引数、ストーリーボード）
+- `video/video.pipeline.ts`：`scripts/publish-video.ts` と `scripts/encode-videos.ts` の共通部分。録画を読み、FFmpeg の計画を実行して、ファイルを R2 にアップロードします
 - `video/video.objects.ts`: 動画のすべてのファイルを R2 から削除する `removeVideoObjects`
 - `video-upload/video-upload.files.ts`: アップロード元ファイルの R2 キー、受け付ける録画の種類、パートとそのフォームデータ
 - `video-upload/video-upload.objects.ts`: 削除されるレッスンのアップロードと、その R2 からの削除（未完了のマルチパートアップロードは中止）
@@ -53,11 +63,17 @@ metaDescription: "src/modules のすべてのモジュール。所有するデ�
 - `course/course.transfer.ts`: エクスポートが書き出してインポートが読み込むコースドキュメント、そのドライランとインポート（`exportCourseDocument`、`planCourseImport`、`applyCourseImport`）
 - `license/license.upgrades.ts`: ライセンスの階層より上の階層と、アップグレードのチェックアウトのメタデータ（`higherTiers`、`upgradeMetadata`）
 - `order/order.checkout.ts`: サイトが開始するすべての Polar チェックアウトを作成する `createCheckout` と、機能が独自のチェックアウトで商品を販売するかどうかを返す `hasOwnCheckout`
+- `order/order.accounts.ts`：`customerAccountIds`。管理画面の一覧にある顧客のアカウント
+- `order/order.recent.ts`：`loadRecentOrders`。ダッシュボードの最新の注文のクエリを開始します
+- `order/order.refund-form.ts`：管理画面の返金フォーム。初期値、条件、エラー
+- `order/order.revenue-trends.ts`：`netRevenueTrend` と `paidOrdersTrend`。ある期間の数値と、その前の期間の数値
+- `product/product.form.ts`：`newPolarProductSchema`。管理画面の商品フォームの値
 - `order/order.disputes.ts`: 注文に対して Polar が記録した支払いの異議申し立てを新しい順に返す `orderDisputes`
 - `order/order.invoice.ts`: アカウントの注文でなければ `NOT_FOUND` を返し、そうでなければ注文の請求書が発行済みかどうかを Polar から読み取り、発行済みならそのアドレスも返す `ownedOrderInvoice`
 - `order/order.polar.ts`: Polar の注文の割引と請求先の国を返す `polarOrderTerms` と、その小計、純額、返金された税を返す `polarOrderAmounts`
 - `newsletter-issue/newsletter-issue.audience.ts`: `issueAudience` と `afterRecipient`。号の送信先となる確認済みの購読者と、最後に届いた購読者より後の購読者
 - `session/session.document.ts`: ブラウザーで印を読む `isMarkedSignedIn`、印が付いたり外れたりしたときに `useVisitorWorkspace` へ知らせる `subscribeToSessionMark`、そして `getRouter` のクエリキャッシュのリスナーである `markSessionOnDocument`。後者は、セッションのクエリがセッションを受け取ると印を付け、受け取らなければ印を外します
+- `session/session.email-confirmation.ts`：`awaitsConfirmation`。訪問者が別のタブでメールアドレスを確認するのを、ページが待っているかどうか
 - `session/session.rewrite.ts`: セッションクッキーを持つリクエストに対して `<html>` に `data-session`（`SESSION_ATTRIBUTE`）を設定し、そのページを <RepositoryFact name="cacheControlPrivate" /> 付きで送るドキュメントの書き換え `markSession`、データベースを読まずにクッキーの有無を調べる `carriesSessionCookie`。`SESSION_ATTRIBUTE` と Better Auth が設定するとおりのクッキー名（`SESSION_COOKIE_NAMES`）は `session.constants.ts` にあるため、ブラウザーのコードとブラウザーテストは Worker の型なしでそれらを読み込めます
 - `verification/verification.links.ts`: `verifyEmailLink`。確認メールと再サインアップのメールに載せる、確認ページへのサーバー専用のリンクで、戻り先ページの言語を使います。
 - `audit-log/audit-log.plugin.ts`: `auditLogPlugin`。利用停止、利用停止の解除、ロールの変更、代理ログインの開始と終了、アカウントの削除を記録する、サーバー専用の Better Auth の after フック

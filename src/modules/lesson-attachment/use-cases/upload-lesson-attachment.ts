@@ -8,13 +8,12 @@ import { v7 } from "uuid"
 import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { SECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
 import { nextPosition } from "~/src/modules/_core/utils/ordering"
 import { foundRow } from "~/src/modules/_core/utils/rows"
 import {
   LESSON_ATTACHMENT_KIND,
   LESSON_ATTACHMENT_MUTATION_KEYS,
-  LESSON_ATTACHMENT_UPLOADS_PER_MINUTE,
+  LESSON_ATTACHMENT_UPLOAD_RATE_LIMIT,
 } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { attachmentObjectKey } from "~/src/modules/lesson-attachment/lesson-attachment.files"
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
@@ -22,12 +21,13 @@ import type { LessonAttachment } from "~/src/modules/lesson-attachment/lesson-at
 import { lessonAttachmentZodSchemas } from "~/src/modules/lesson-attachment/lesson-attachment.zod"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 
-import { attemptAsync } from "~/src/lib/result"
-
-const UPLOAD_RATE_LIMIT = { max: LESSON_ATTACHMENT_UPLOADS_PER_MINUTE, window: SECONDS_PER_MINUTE } as const
+import { attemptAsync } from "~/src/lib/errors/result"
 
 export const uploadLessonAttachment = createServerFn({ method: "POST" })
-  .middleware([withRateLimit({ ...UPLOAD_RATE_LIMIT, kind: "upload-lesson-attachment" }), authorized({ course: ["update"] })])
+  .middleware([
+    withRateLimit({ ...LESSON_ATTACHMENT_UPLOAD_RATE_LIMIT, kind: "upload-lesson-attachment" }),
+    authorized({ course: ["update"] }),
+  ])
   .validator((input: LessonAttachment["uploadLessonAttachment"]) => lessonAttachmentZodSchemas.uploadLessonAttachment.parse(input))
   .handler(async ({ data: { file, lessonId, title } }) => {
     foundRow(await db.select({ id: lesson.id }).from(lesson).where(eq(lesson.id, lessonId)).limit(1))

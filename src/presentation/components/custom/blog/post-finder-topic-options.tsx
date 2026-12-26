@@ -4,7 +4,7 @@ import { useTranslations } from "use-intl/react"
 
 import { useBlogPosts } from "~/src/hooks/use-blog-posts"
 
-import { countBlogTags } from "~/src/lib/blog-archive"
+import { countBlogTags } from "~/src/lib/blog/blog-archive"
 
 import { PostFinderLabel } from "~/src/presentation/components/custom/blog/post-finder-label"
 import { PostFinderTopicGroup } from "~/src/presentation/components/custom/blog/post-finder-topic-group"

@@ -124,7 +124,7 @@ Polar が `createCheckout` の指定した言語で決済画面を表示する�
 | `preview`    | サンドボックス | <RepositoryFact name="previewPolarWebhookUrl" />    |
 | `production` | 本番           | <RepositoryFact name="productionPolarWebhookUrl" /> |
 
-ホストは `DEPLOYED_HOSTS` から、パスは `ROUTES` から取得されます。形式は Raw を選び、エンドポイントを有効のままにして、`POLAR_EVENTS`（`src/integrations/polar/polar.webhooks.ts`）のイベントだけを過不足なく購読させます。`POLAR_EVENTS` は、`POLAR_EVENT_HANDLERS` のすべてのハンドラーのイベントをまとめたものです（[決済](/docs/features/payments#webhooks)を参照）。現在は、ライセンスが `LICENSE_WEBHOOK_EVENTS`（`src/modules/license/license.constants.ts`）のイベントを、注文とサブスクリプションのコピーが `ORDER_WEBHOOK_EVENTS` と `SUBSCRIPTION_WEBHOOK_EVENTS` のイベントを、価格のスナップショットが価格を変える製品と割引のイベントを処理します。
+ホストは `DEPLOYED_HOSTS` から、パスは `ROUTES` から取得されます。形式は Raw を選び、エンドポイントを有効のままにして、`POLAR_EVENTS`（`src/integrations/polar/polar.verify.ts`）のイベントだけを過不足なく購読させます。`POLAR_EVENTS` は、`POLAR_EVENT_HANDLERS` のすべてのハンドラーのイベントをまとめたものです（[決済](/docs/features/payments#webhooks)を参照）。現在は、ライセンスが `LICENSE_WEBHOOK_EVENTS`（`src/modules/license/license.constants.ts`）のイベントを、注文とサブスクリプションのコピーが `ORDER_WEBHOOK_EVENTS` と `SUBSCRIPTION_WEBHOOK_EVENTS` のイベントを、価格のスナップショットが価格を変える製品と割引のイベントを処理します。
 
 | イベント                | ライセンス機能                                                         | 請求機能                               |
 | ----------------------- | ---------------------------------------------------------------------- | -------------------------------------- |

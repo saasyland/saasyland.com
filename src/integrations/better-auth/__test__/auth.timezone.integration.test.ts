@@ -1,9 +1,6 @@
 import { eq } from "drizzle-orm"
 import { describe, expect, it } from "vite-plus/test"
 
-import { TEST_APP_URL, createTestRequestUrl } from "~/src/platform/testing/lib/test-request"
-import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
-
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -12,7 +9,9 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { user } from "~/src/modules/user/user.schema"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { TEST_APP_URL, createTestRequestUrl } from "~/src/lib/testing/lib/test-request"
+import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
 
 import { ROUTES } from "~/src/routes"
 

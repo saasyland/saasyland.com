@@ -3,9 +3,6 @@ import { asc, eq } from "drizzle-orm"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
-import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
-
 import {
   AUTH_TEST_PASSWORD,
   browserHeaders,
@@ -25,6 +22,9 @@ import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
 import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
 import { session } from "~/src/modules/session/session.schema"
 import { user } from "~/src/modules/user/user.schema"
+
+import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
+import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
 
 import { ROUTES } from "~/src/routes"
 

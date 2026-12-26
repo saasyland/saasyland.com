@@ -3,9 +3,9 @@ import type { JSX } from "react"
 import { getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { type SignUpIntroKey, signUpIntroFor } from "~/src/lib/sign-up-intro"
+import { type SignUpIntroKey, signUpIntroFor } from "~/src/lib/account/sign-up-intro"
 
-import { SignUpOrderSummary } from "~/src/presentation/components/custom/app/sign-up-order-summary"
+import { SignUpOrderSummary } from "~/src/presentation/components/custom/auth/sign-up-order-summary"
 
 type IntroComponent = (props: Readonly<{ redirect: string }>) => JSX.Element
 

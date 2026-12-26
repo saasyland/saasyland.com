@@ -20,7 +20,7 @@ metaTitle: "Erros comuns e como corrigi-los"
 
 **Falta um binding ou um secret nos tipos do Worker.** Execute `bun run typegen` depois de alterar `cloudflare.config.ts`: `cf workers types` grava em `.cloudflare/types/index.d.ts` o tipo `Env` com cada binding, secret e variável que os modos declaram, e um valor que só alguns modos declaram, como uma variável que só `test` define, é opcional nele. `vp dev` e `vp build` também geram o arquivo de novo.
 
-**Classes `text-*` personalizadas somem na mesclagem.** O `cn` depende de tabelas geradas a partir de `src/integrations/tailwindcss/cn.config.ts`. `bun run dev`, `bun run check` e os builds as regeneram; execute `bun run generate:cn` se `.source/cn-tables.ts` estiver faltando.
+**Classes `text-*` personalizadas somem na mesclagem.** O `cn` depende de tabelas geradas a partir de `src/integrations/tailwindcss/tailwindcss.cn.config.ts`. `bun run dev`, `bun run check` e os builds as regeneram; execute `bun run generate:cn` se `.source/cn-tables.ts` estiver faltando.
 
 ## Traduções [#translations]
 
@@ -58,9 +58,9 @@ metaTitle: "Erros comuns e como corrigi-los"
 
 **`check:features` relata referências que não podem ser podadas.** Sem as funcionalidades de um cenário, um arquivo que fica ainda usa um nome que só os arquivos removidos declaram, em um lugar que o podador não consegue cortar, como o corpo de uma função ou uma condição. Cada linha cita o arquivo, a linha e a coluna, e uma linha sobre `package.json`, um passo de script que roda o que as funcionalidades levam embora. Mova esse código para os arquivos da funcionalidade, ou leia o nome de um arquivo que fica, e nunca adicione uma exceção ao podador ([Funcionalidades opcionais](/docs/testing/checks#optional-features)). A última linha, `the site does not check in …`, cita os cenários em que essas referências, os arquivos gerados, a formatação, a verificação de tipos ou a de traduções falharam.
 
-**`check:skills` falha.** As skills de agente instaladas, `skills-lock.json`, `SKILL_SOURCES` em `src/platform/toolchain/skills.ts` ou as versões em `src/platform/toolchain/skills-packages.json` não batem. Cada mensagem termina com a correção: `bun run skills:sync` restaura as skills de `skills-lock.json` e os links delas em `.claude/skills`, `bun run skills:update` acompanha uma dependência que mudou, e uma mensagem sobre `SKILL_SOURCES` cita a fonte a adicionar ou remover ([Verificações de desvio](/docs/agents/skills#drift-checks)).
+**`check:skills` falha.** As skills de agente instaladas, `skills-lock.json`, `SKILL_SOURCES` em `src/lib/dependencies/skills.ts` ou as versões em `src/lib/dependencies/skills-packages.json` não batem. Cada mensagem termina com a correção: `bun run skills:sync` restaura as skills de `skills-lock.json` e os links delas em `.claude/skills`, `bun run skills:update` acompanha uma dependência que mudou, e uma mensagem sobre `SKILL_SOURCES` cita a fonte a adicionar ou remover ([Verificações de desvio](/docs/agents/skills#drift-checks)).
 
-**`The recommended rules of eslint-plugin-sonarjs differ from src/platform/lint/sonar.ts`.** Uma atualização do `eslint-plugin-sonarjs` adicionou ou removeu uma regra recomendada, então o linter não carrega o plugin. Cada linha seguinte cita a regra e diz se ela entra em `SONAR_RULES` ou `SONAR_TYPE_AWARE_RULES` ou sai de lá ([Regras da SonarSource](/docs/testing/lint-and-format#sonarsource-rules)).
+**`lists every rule that the installed eslint-plugin-sonarjs recommends, and no other` falha.** Uma atualização do `eslint-plugin-sonarjs` adicionou ou removeu uma regra recomendada. A diferença que o teste imprime cita a regra. Adicione uma regra nova a `SONAR_RULES` em `src/integrations/sonarqube/sonarqube.constants.ts`, ou a `SONAR_STAND_INS` quando ela precisa de tipos, e remova a que deixou de existir ([Regras da SonarSource](/docs/testing/lint-and-format#sonarsource-rules)).
 
 **`deps:audit` falha.** `bun audit` encontrou um aviso de segurança em uma dependência. Atualize o pacote que o traz. Só quando ainda não houver correção, adicione uma exceção com `--ignore=<GHSA-id>` ao script `deps:audit` do `package.json` ([Exceções](/docs/conventions/dependencies#audit-exceptions)).
 
@@ -72,7 +72,7 @@ metaTitle: "Erros comuns e como corrigi-los"
 
 **`test:coverage` falha.** A cobertura precisa ser de <RepositoryFact name="coverageThreshold" unit="percent" /> para linhas, instruções, funções e branches. O relatório em `coverage/` lista as linhas não cobertas. Adicione um teste ou apague um branch que não pode ser executado ([Testes](/docs/conventions/testing)).
 
-**`cloudflare-config.test.ts` falha em um binding.** Um modo em `cloudflare.config.ts` não tem um binding que `development` declara (`DB`, `CACHE`, `MEDIA` ou `BUNDLES`), deixa um recurso de `preview` ou `production` sem o seu ID ou nome ou, no caso da produção, compartilha um recurso com o preview. Crie os recursos no Cloudflare e coloque os IDs e nomes deles no Worker do modo.
+**`workers.config.test.ts` falha em um binding.** Um modo em `cloudflare.config.ts` não tem um binding que `development` declara (`DB`, `CACHE`, `MEDIA` ou `BUNDLES`), deixa um recurso de `preview` ou `production` sem o seu ID ou nome ou, no caso da produção, compartilha um recurso com o preview. Crie os recursos no Cloudflare e coloque os IDs e nomes deles no Worker do modo.
 
 **O deploy para em `prepare-deploy-secrets.ts`.** Um secret que o `cloudflare.config.ts` declara para o modo está ausente, vazio ou é um placeholder em `.env.<environment>`. `Set …` informa as chaves ausentes ou vazias, e `Replace the placeholders …` as chaves que trazem um valor entre colchetes, como `[UPDATE]`, ou uma palavra como `TODO` ou `changeme`; nenhuma das duas mensagens mostra um valor. [Scripts do package.json](/docs/reference/package-scripts) lista todos os placeholders que ele rejeita. Coloque os valores reais no arquivo e execute o deploy de novo.
 

@@ -13,21 +13,21 @@ O `AGENTS.md` enuncia as regras, e as verificações as garantem. Um agente que 
 | 1. Nenhum comentário além de um link de uma linha                        | `check:comments` e `code-style/no-comments`                                                                                                  |
 | 2. Nada de comentários de desativação, casts ou `any`                    | `respectEslintDisableDirectives: false`, `typescript/ban-ts-comment`, `typescript/consistent-type-assertions` e `typescript/no-explicit-any` |
 | 3. Nada de ternários em várias linhas; um objeto; falhas como resultados | `code-style/no-multiline-ternary`, `code-style/named-arguments`, `code-style/errors-as-results` e `code-style/no-switch`                     |
-| 4. Nada de `?? undefined`                                                | `code-style/no-undefined-fallback` e `code-style/no-undefined-branch`                                                                        |
+| 4. Nada de `?? undefined`                                                | `code-style/no-undefined-fallback`, `code-style/no-undefined-branch` e `code-style/no-absence-comparison`                                    |
 | 5. Constantes nomeadas                                                   | `no-magic-numbers` fora dos testes; revisão nos testes                                                                                       |
 | 6. Server functions validam e autorizam                                  | `server-function-middleware.test.ts`                                                                                                         |
 | 7. Um padrão de formulário, um `DataGrid`                                | Revisão                                                                                                                                      |
 | 8. Todo texto em todos os idiomas                                        | `check:i18n` e `check:content`                                                                                                               |
 | 9. Cobertura e fluxos                                                    | `test:coverage` e `check:flows`                                                                                                              |
 | 10. Documentação, README e changelog                                     | `check:content`, `check:docs-references`, `check:docs-anchors` e `readme.test.ts`                                                            |
-| 11. Conventional commits, histórico linear                               | `prepare-commit-msg`, `commit-msg`, `Issue links`, `Pull request template`, `scripts/enqueue-pr.ts` e o ruleset da `main`                    |
+| 11. Conventional commits, histórico linear                               | `commit-msg`, `Issue links`, `Pull request template`, `scripts/enqueue-pr.ts` e o ruleset da `main`                                          |
 | 12. Dependências atualizadas                                             | `minimumReleaseAge` em `bunfig.toml`, `check:skills`, `deps:age` e `deps:audit`                                                              |
 
 As verificações do próprio `AGENTS.md` também rodam em `bun run check`: `check:agent-files` mantém o arquivo dentro do limite de palavras, cada skill que ele cita em `skills-lock.json` ou em `.agents/skills`, a lista de caminhos sob revisão humana completa e o `CLAUDE.md` importando-o ([Configurar seu agente](/docs/agents/set-up#instruction-files)). `check:own-skills` mantém o formato das skills próprias do repositório e as páginas da documentação delas ([Skills](/docs/agents/skills#checks)).
 
 ## Quando uma verificação falha [#when-a-check-fails]
 
-Uma verificação que falha é um problema da mudança, a ser corrigido na causa. As mensagens indicam o arquivo, a regra e, em geral, a correção; [Solução de problemas](/docs/reference/troubleshooting) explica as que precisam de mais. Um agente nunca pula uma verificação, nunca passa `--no-verify` e nunca edita um teste ou uma verificação para passar, e, quando a própria verificação parece errada, ele para e diz por quê no relatório. As verificações em `src/platform/checks/` e os plugins de lint em `src/platform/lint/` estão sob revisão humana pelo mesmo motivo: mudar uma verificação muda o critério de todas as mudanças seguintes.
+Uma verificação que falha é um problema da mudança, a ser corrigido na causa. As mensagens indicam o arquivo, a regra e, em geral, a correção; [Solução de problemas](/docs/reference/troubleshooting) explica as que precisam de mais. Um agente nunca pula uma verificação, nunca passa `--no-verify` e nunca edita um teste ou uma verificação para passar, e, quando a própria verificação parece errada, ele para e diz por quê no relatório. As verificações em `src/lib/checks/` e os plugins de lint em `src/lib/lint/` estão sob revisão humana pelo mesmo motivo: mudar uma verificação muda o critério de todas as mudanças seguintes.
 
 ## O que nenhuma verificação julga [#what-no-check-judges]
 
@@ -35,6 +35,7 @@ Uma execução verde diz que o código segue as regras, não que ele faz o que a
 
 - se a mudança faz o que a tarefa pediu, e nada além disso;
 - se os testes dela verificam o comportamento, e não só executam as linhas;
+- se o código é o mais simples possível: nenhum wrapper que não acrescenta nada, nenhuma condição aninhada, nenhuma lista lida de novo para cada item de outra ([Estilo de código](/docs/conventions/code-style#procedural-code));
 - se os textos soam bem em cada idioma e se as afirmações deles são verdadeiras;
 - se uma mudança em um caminho sob revisão humana está certa;
 - as linhas da tabela acima que dizem revisão.

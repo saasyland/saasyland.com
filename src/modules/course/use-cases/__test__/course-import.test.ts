@@ -4,9 +4,6 @@ import { asc, eq, isNull } from "drizzle-orm"
 import { readFileSync } from "node:fs"
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -23,6 +20,9 @@ import { LESSON_FORMAT, LESSON_STATUS } from "~/src/modules/lesson/lesson.consta
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { VIDEO_UPLOAD_PART_BYTES, VIDEO_UPLOAD_STATUS } from "~/src/modules/video-upload/video-upload.constants"
 import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
+
+import { executeMutation } from "~/src/lib/testing/lib/query"
+import { signInAs } from "~/src/lib/testing/lib/session"
 
 const CURRICULUM = readFileSync(COURSE_CURRICULUM_FILE, "utf8")
 const MISSING_ID = "01960000-0000-7000-8000-00000000dead"
@@ -75,7 +75,7 @@ const chapterLessons = async (chapterId: string) => {
     .where(eq(lesson.chapterId, chapterId))
     .orderBy(asc(lesson.position))
 
-  return rows.map(({ position, slug }) => `${String(position)}:${slug}`)
+  return rows.map(({ position, slug }) => `${position}:${slug}`)
 }
 
 const addAttachments = () =>

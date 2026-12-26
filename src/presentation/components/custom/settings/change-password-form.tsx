@@ -19,7 +19,8 @@ import { useRefreshAfterPasswordSaved } from "~/src/hooks/use-refresh-after-pass
 import { Button } from "~/src/presentation/components/shadcn/button"
 
 import { PasswordField } from "~/src/presentation/components/custom/settings/password-field"
-import { SETTINGS_CONTROL_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
+
+import { SETTINGS_CONTROL_CLASS } from "~/src/presentation/styles/classes/settings"
 
 export const ChangePasswordForm = ({ confirmation }: { readonly confirmation: ReturnType<typeof useFormConfirmation> }): JSX.Element => {
   const t = useTranslations("auth.security.password")
@@ -28,10 +29,6 @@ export const ChangePasswordForm = ({ confirmation }: { readonly confirmation: Re
 
   const changePassword = useMutation({
     ...changePasswordMutation,
-
-    onMutate: () => {
-      confirmation.clear()
-    },
 
     onSuccess: async () => {
       await refreshAfterPasswordSaved()
@@ -44,6 +41,7 @@ export const ChangePasswordForm = ({ confirmation }: { readonly confirmation: Re
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ formApi, value }) => {
+      confirmation.clear()
       changePassword.mutate(value, {
         onError: (error) => {
           if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {

@@ -27,10 +27,6 @@ export const NewsletterForm = (): JSX.Element => {
       toast.error(errorMessage(error))
     },
 
-    onMutate: () => {
-      confirmation.clear()
-    },
-
     onSuccess: ({ status }) => {
       confirmation.confirm(t(status))
 
@@ -43,6 +39,7 @@ export const NewsletterForm = (): JSX.Element => {
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ value, formApi }) => {
+      confirmation.clear()
       subscribe.mutate(
         { email: value.email, locale: getCurrentLocale() },
         {

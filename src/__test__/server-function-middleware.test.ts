@@ -1,7 +1,7 @@
 import { globSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
-const SOURCE_FILES = globSync("src/**/*.{ts,tsx}", { exclude: ["src/**/__test__/**", "src/platform/testing/**"] })
+const SOURCE_FILES = globSync("src/**/*.{ts,tsx}", { exclude: ["src/**/__test__/**", "src/lib/testing/**"] })
 const SERVER_FUNCTION = "createServerFn("
 const HANDLER = ".handler("
 const REQUEST_MIDDLEWARE = /\.middleware\(\[[^\]]*?(?:\bauthorized\(|\bwithRequest\b|\bwithRateLimit\()/u

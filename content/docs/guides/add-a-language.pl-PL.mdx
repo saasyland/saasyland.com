@@ -22,9 +22,9 @@ Nazwa składa się z języka i regionu, np. `de-DE`, i jest zarazem pierwszą cz
 
 `bun run check:types` zgłasza błąd w każdym pliku, który musi coś określić dla każdego języka:
 
-- `TITLE_SEPARATORS` w `src/lib/seo.ts`: co stoi między tytułem strony a nazwą serwisu
+- `TITLE_SEPARATORS` w `src/lib/seo/seo.ts`: co stoi między tytułem strony a nazwą serwisu
 - `LOCALE_FONTS` w `src/modules/_core/constants/fonts.ts`: pliki fontów, których potrzebują litery tego języka i które strona wczytuje najpierw
-- `src/platform/translations/`: forma zwracania się do czytelnika, znak kończący nagłówek, twarde spacje i słowa wokół wersji pakietu, z którymi sprawdzenia porównują potem każdy tekst
+- `src/lib/translations/`: forma zwracania się do czytelnika, znak kończący nagłówek, twarde spacje i słowa wokół wersji pakietu, z którymi sprawdzenia porównują potem każdy tekst
 - `src/presentation/components/custom/locale/locale-suggestion.tsx`: komunikaty i klasy paska, który proponuje odwiedzającemu jego własny język
 
 Następnie uruchom `bun run generate:repository-facts`. To polecenie zapisuje listę języków, którą wypisuje dokumentacja.

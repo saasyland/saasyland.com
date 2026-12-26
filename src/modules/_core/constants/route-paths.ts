@@ -1,12 +1,12 @@
 import { ROUTES } from "~/src/routes"
 
-const KEY_SEPARATOR = "."
-
 interface RouteTree {
   readonly [key: string]: RouteTree | string
 }
 
 type RouteEntry = readonly [name: string, path: string]
+
+const KEY_SEPARATOR = "."
 
 const entriesOf = ({ prefix, tree }: { readonly prefix: string; readonly tree: RouteTree }): RouteEntry[] =>
   Object.entries(tree).flatMap(([key, value]): RouteEntry[] => {

@@ -4,9 +4,10 @@ import { hasPermission } from "~/src/integrations/better-auth/auth.access"
 
 import { useRole } from "~/src/hooks/use-role"
 
-import { DASHBOARD_STATS_CLASS } from "~/src/presentation/components/custom/admin/dashboard/dashboard-styles"
 import { StatTilePending } from "~/src/presentation/components/custom/admin/dashboard/stat-tile-pending"
 import { DASHBOARD_STATS } from "~/src/presentation/components/custom/admin/dashboard/stats"
+
+import { DASHBOARD_STATS_CLASS } from "~/src/presentation/styles/classes/dashboard"
 
 export const DashboardStatsPending = (): JSX.Element => {
   const role = useRole()

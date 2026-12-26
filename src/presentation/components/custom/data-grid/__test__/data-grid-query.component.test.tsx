@@ -3,17 +3,16 @@ import { act, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
-import { fill } from "~/src/platform/testing/lib/fill"
-import { present } from "~/src/platform/testing/lib/present"
-
-import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.constants"
 import type { DataGridPage, DataGridRequest } from "~/src/integrations/tanstack-table/table.types"
 import { matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 
-import { downloadFile } from "~/src/lib/download"
+import { downloadFile } from "~/src/lib/files/download"
+import { controlTimers, passTime } from "~/src/lib/testing/lib/clock"
+import { fill } from "~/src/lib/testing/lib/fill"
+import { present } from "~/src/lib/testing/lib/present"
 
 import {
   PEOPLE,
@@ -29,7 +28,7 @@ import {
 } from "~/src/presentation/components/custom/data-grid/__test__/fixtures/data-grid"
 import type { DataGridProps } from "~/src/presentation/components/custom/data-grid/data-grid"
 
-vi.mock(import("~/src/lib/download"), { spy: true })
+vi.mock(import("~/src/lib/files/download"), { spy: true })
 
 const { filters, pagination, toolbar } = gridMessages
 
@@ -84,6 +83,24 @@ describe("data grid on the server", () => {
     await waitFor(() => {
       expect(fetchPage).toHaveBeenLastCalledWith({ ...FIRST_REQUEST, sorting: [{ desc: false, id: "name" }] })
     })
+  })
+
+  it("shows the last page that is left once the rows of the open page are gone", async () => {
+    const user = userEvent.setup()
+    const everyone = Array.from({ length: 11 }, (_, index) => Object.assign(structuredClone(present(PEOPLE[0])), { id: String(index) }))
+    const stored = vi.fn<() => Person[]>().mockReturnValue(everyone)
+    const { queryClient } = renderServerGrid(({ pageIndex, pageSize }) =>
+      Promise.resolve({ rows: stored().slice(pageIndex * pageSize, (pageIndex + 1) * pageSize), total: stored().length }),
+    )
+    await screen.findByText("1–10 of 11")
+    await user.click(screen.getByRole("button", { name: pagination.next }))
+    await screen.findByText("11–11 of 11")
+
+    stored.mockReturnValue(everyone.slice(0, 10))
+    await act(() => queryClient.invalidateQueries())
+
+    await expect(screen.findByText("1–10 of 10")).resolves.toBeVisible()
+    expect(bodyRows()).toHaveLength(10)
   })
 
   it("sends the trimmed search once the visitor stops typing", async () => {
@@ -146,12 +163,14 @@ describe("data grid on the server", () => {
 
     expect(screen.getByRole("table", { name: "People" })).toHaveAttribute("aria-busy", "false")
   })
+})
 
+describe("the export of a data grid on the server", () => {
   it("exports every page the filters match, not only the one on screen", async () => {
     const user = userEvent.setup()
     const everyone: Person[] = Array.from({ length: MAX_PAGE_SIZE + 2 }, (_, index) => ({
       age: 30,
-      id: `p${String(index)}`,
+      id: `p${index}`,
       joined: new Date("2026-11-01T00:00:00.000Z"),
       name: "Ada",
       role: "Engineer",

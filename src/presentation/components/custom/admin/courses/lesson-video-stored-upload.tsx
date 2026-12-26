@@ -12,7 +12,7 @@ import { LessonVideoCancelButton } from "~/src/presentation/components/custom/ad
 import { LessonVideoFileButton } from "~/src/presentation/components/custom/admin/courses/lesson-video-file-button"
 import { LessonVideoProgress } from "~/src/presentation/components/custom/admin/courses/lesson-video-progress"
 import { LessonVideoRetryButton } from "~/src/presentation/components/custom/admin/courses/lesson-video-retry-button"
-import { CopyButton } from "~/src/presentation/components/custom/copy-button"
+import { CopyButton } from "~/src/presentation/components/custom/copy-button/copy-button"
 
 const ENCODE_COMMAND = `bun run video:encode:${import.meta.env.MODE}`
 

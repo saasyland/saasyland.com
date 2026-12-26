@@ -7,7 +7,7 @@ import {
   requestPreferences,
   savePreferences,
   watchPreferences,
-} from "~/src/lib/data-grid-preferences"
+} from "~/src/integrations/tanstack-table/table.preferences"
 
 export interface DataGridPreferencesState {
   readonly commit: () => void

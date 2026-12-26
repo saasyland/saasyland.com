@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { useFormatter, useTranslations } from "use-intl/react"
 
-import type { FunnelRow } from "~/src/lib/sales-funnel"
+import type { FunnelRow } from "~/src/lib/admin/sales-funnel"
 
 import { Progress, ProgressLabel, ProgressValue } from "~/src/presentation/components/shadcn/progress"
 

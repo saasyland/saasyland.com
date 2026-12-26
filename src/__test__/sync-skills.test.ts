@@ -2,11 +2,12 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, readlinkSync, symlink
 import { join } from "node:path"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { FAILURE_EXIT_CODE, SUCCESS_EXIT_CODE } from "~/src/platform/executables"
-import { AGENTS_SKILLS, CLAUDE_SKILLS, IGNORE_FILE, SKILL_FILE, linkTarget } from "~/src/platform/toolchain/skills"
-import { type LockedSkill, SKILL_PACKAGES, vendorIgnore } from "~/src/platform/toolchain/skills-lock"
+import { AGENTS_SKILLS, SKILL_FILE } from "~/src/modules/_core/constants/agent-files"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { CLAUDE_SKILLS, IGNORE_FILE, linkTarget } from "~/src/lib/dependencies/skills"
+import { type LockedSkill, SKILL_PACKAGES, vendorIgnore } from "~/src/lib/dependencies/skills-lock"
+import { FAILURE_EXIT_CODE, SUCCESS_EXIT_CODE } from "~/src/lib/programs/executables"
 
 import { SKILLS_INSTALL, SKILLS_UPDATE, linkSkillsByName, syncSkills } from "~/scripts/sync-skills"
 import { createSkillsRepository } from "~/src/__test__/fixtures/skills-repository"
@@ -43,7 +44,7 @@ describe("linkSkillsByName", () => {
     restore({ names: [START, RESEND], root })
 
     expect(linkSkillsByName({ own: [], root, skills: SKILLS })).toStrictEqual({
-      failures: [],
+      failure: "",
       summary: `Restored 2 skills to ${AGENTS_SKILLS}/<name> and linked each one into ${CLAUDE_SKILLS}/<name>.`,
       warnings: [],
     })
@@ -73,7 +74,7 @@ describe("linkSkillsByName", () => {
     restore({ names: [RESEND], root })
 
     expect(linkSkillsByName({ own: [], root, skills: { [MISSING]: SKILLS[RESEND], [RESEND]: SKILLS[RESEND] } })).toStrictEqual({
-      failures: [],
+      failure: "",
       summary: `Restored 1 skills to ${AGENTS_SKILLS}/<name> and linked each one into ${CLAUDE_SKILLS}/<name>.`,
       warnings: [`${MISSING} was not restored by the skills CLI; run bunx skills add for it.`],
     })
@@ -103,7 +104,7 @@ describe("syncSkills", () => {
     const root = repository()
     const run = skillsCli(root)
 
-    expect(syncSkills({ own: [OWN], root, run, update: false }).failures).toStrictEqual([])
+    expect(syncSkills({ own: [OWN], root, run, update: false }).failure).toBe("")
     expect(run.mock.calls).toStrictEqual([[SKILLS_INSTALL]])
     expect(existsSync(join(root, AGENTS_SKILLS, "stale"))).toBe(false)
     expect(existsSync(join(root, AGENTS_SKILLS, OWN, SKILL_FILE))).toBe(true)
@@ -128,7 +129,7 @@ describe("syncSkills", () => {
     const run = vi.fn<() => number>(() => FAILURE_EXIT_CODE)
 
     expect(syncSkills({ own: [], root, run, update: true })).toStrictEqual({
-      failures: [`skills ${SKILLS_INSTALL.join(" ")} failed`],
+      failure: `skills ${SKILLS_INSTALL.join(" ")} failed`,
       summary: "",
       warnings: [],
     })

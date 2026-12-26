@@ -4,22 +4,23 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
 import { USER_STATUS } from "~/src/modules/user/user.constants"
 import { getUserInitials, getUserStatus } from "~/src/modules/user/user.utils"
 
-import { cn } from "~/src/lib/cn"
-
 import { Avatar, AvatarFallback, AvatarImage } from "~/src/presentation/components/shadcn/avatar"
 import { Card, CardContent } from "~/src/presentation/components/shadcn/card"
 
 import { DashboardCardHeader } from "~/src/presentation/components/custom/admin/dashboard/dashboard-card-header"
-import { DASHBOARD_LIST_CLASS } from "~/src/presentation/components/custom/admin/dashboard/dashboard-styles"
 import { NewestUsersEmpty } from "~/src/presentation/components/custom/admin/dashboard/newest-users-empty"
 import { RelativeTime } from "~/src/presentation/components/custom/admin/dashboard/relative-time"
 import { UserStatusBadge } from "~/src/presentation/components/custom/admin/users/user-status-badge"
-import { TEXT_LINK_CLASS } from "~/src/presentation/components/custom/link-styles"
+
+import { DASHBOARD_LIST_CLASS } from "~/src/presentation/styles/classes/dashboard"
+import { TEXT_LINK_CLASS } from "~/src/presentation/styles/classes/links"
 
 import { ROUTES } from "~/src/routes"
 
@@ -40,7 +41,7 @@ export const NewestUsers = (): JSX.Element => {
             return (
               <li className="items-center" key={user.id}>
                 <Avatar className="size-8 border border-border">
-                  {user.image !== null && <AvatarImage alt="" src={user.image} />}
+                  {user.image && <AvatarImage alt="" src={user.image} />}
                   <AvatarFallback className="bg-muted text-label font-semibold text-foreground">
                     {getUserInitials(user.name)}
                   </AvatarFallback>

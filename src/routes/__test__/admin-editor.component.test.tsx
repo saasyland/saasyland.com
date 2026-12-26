@@ -5,10 +5,6 @@ import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
-import { present } from "~/src/platform/testing/lib/present"
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -23,11 +19,15 @@ import { Route as SettingsRoute } from "~/src/routes/admin.settings"
 
 import { SETTINGS_TAB } from "~/src/data/auth"
 
+import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
+import { present } from "~/src/lib/testing/lib/present"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+
 import { adminMessages, adminQueryClient } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminCommandPalette } from "~/src/presentation/components/custom/admin/admin-command-palette"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
-import { AdminSettingsPending } from "~/src/presentation/components/custom/admin/admin-settings-pending"
 import { AdminDashboardPending } from "~/src/presentation/components/custom/admin/dashboard/admin-dashboard-pending"
+import { AdminSettingsPending } from "~/src/presentation/components/custom/admin/settings/admin-settings-pending"
 
 import authSecurityMessages from "~/messages/en-US/auth.security.json"
 import paletteMessages from "~/messages/en-US/components.custom.command-palette.json"

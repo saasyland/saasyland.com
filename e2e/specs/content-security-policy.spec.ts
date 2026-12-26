@@ -1,9 +1,8 @@
+import { documentPolicy } from "~/src/integrations/cloudflare-workers/workers.content-security-policy"
 import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
 
 import { CACHE_CONTROL } from "~/src/modules/_core/constants/api"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
-
-import { documentPolicy } from "~/src/lib/content-security-policy"
 
 import { TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { TEST_POLAR } from "~/e2e/data/polar-settings"

@@ -9,7 +9,7 @@ import {
   functionalUpdate,
 } from "@tanstack/react-table"
 
-import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.constants"
 
 import { PAGE_SIZES, type PageSize } from "~/src/modules/_core/constants/pagination"
 

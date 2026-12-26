@@ -5,7 +5,7 @@ metaTitle: "モジュール：テーブルごとに 1 フォルダー"
 metaDescription: "モジュールは 1 つのデータベーステーブルです。スキーマ、定数、Zod スキーマ、型のインターフェース、ユースケース、少数の関心事ファイルで構成されます。"
 ---
 
-`src/modules/<table>/` は、実在するデータベーステーブルのためだけに存在します。このフォルダーは Drizzle のスキーマを映したものなので、フォルダーを作ることは、テーブルが存在すると宣言することになります。独自のテーブルを持たない機能のためのコードは別の場所に置きます。GitHub やドキュメントのコレクションを読むサーバー関数は `src/lib/<topic>.ts` か、それを使う唯一のルートに置き、ベンダーのセットアップは `src/integrations/<vendor>` に置きます。
+`src/modules/<table>/` は、実在するデータベーステーブルのためだけに存在します。このフォルダーは Drizzle のスキーマを映したものなので、フォルダーを作ることは、テーブルが存在すると宣言することになります。独自のテーブルを持たない機能のためのコードは別の場所に置きます。GitHub やドキュメントのコレクションを読むサーバー関数は `src/lib/<topic>/<name>.ts` か、それを使う唯一のルートに置き、ベンダーのセットアップは `src/integrations/<vendor>` に置きます。
 
 モジュールは <RepositoryFact name="modules" /> です。`license` は `license` と `revoked_license_order` の 2 つのテーブルを所有します。`_core` はモジュールではなく、すべてのモジュールの土台となるものだけを保持します。エラーコード、HTTP 定数、ロケール・タイムゾーン・国・通貨のカタログ、Zod のフィールド、ページネーション・並び順・検索・期間の入力です。どのモジュールの土台にもならない定数は `src/data`、汎用のヘルパーは `src/lib` にあります。
 
@@ -76,18 +76,22 @@ export const course = sqliteTable(
 ## 定数
 
 ```ts title="src/modules/course/course.constants.ts"
-export const COURSE_STATUSES = [COURSE_STATUS.DRAFT, COURSE_STATUS.PUBLISHED] as const
+export const COURSE_MUTATION_KEYS = {
+  CREATE: ["course", "createCourse"],
+  DELETE: ["course", "deleteCourses"],
+  EXPORT: ["course", "exportCourses"],
+  IMPORT: ["course", "importCourses"],
+  MOVE: ["course", "moveCourse"],
+  REMOVE_COVER: ["course", "removeCourseCover"],
+  REORDER_CURRICULUM: ["course", "reorderCurriculum"],
+  UPDATE: ["course", "updateCourse"],
+  UPLOAD_COVER: ["course", "uploadCourseCover"],
+} as const
 
-export const COURSE_STALE_MS = 60_000
-
-const SHOWCASE_LESSON_COLUMNS = 2
-const SHOWCASE_LESSON_ROWS = 3
-
-export const COURSE_SHOWCASE = {
-  COURSES: 5,
-  LESSONS: SHOWCASE_LESSON_COLUMNS * SHOWCASE_LESSON_ROWS,
-  LESSON_COLUMNS: SHOWCASE_LESSON_COLUMNS,
-  PHONE_LESSONS: SHOWCASE_LESSON_ROWS,
+export const COURSE_OFFER_CATEGORY = {
+  FREE: "Free",
+  PAID: "Paid",
+  PARTIALLY_FREE: "Partially Free",
 } as const
 
 export const COURSE_QUERY_KEYS = {
@@ -101,17 +105,15 @@ export const COURSE_QUERY_KEYS = {
   SHOWCASE: ["course", "showcase"],
 } as const
 
-export const COURSE_MUTATION_KEYS = {
-  CREATE: ["course", "createCourse"],
-  DELETE: ["course", "deleteCourses"],
-  EXPORT: ["course", "exportCourses"],
-  IMPORT: ["course", "importCourses"],
-  MOVE: ["course", "moveCourse"],
-  REMOVE_COVER: ["course", "removeCourseCover"],
-  REORDER_CURRICULUM: ["course", "reorderCurriculum"],
-  UPDATE: ["course", "updateCourse"],
-  UPLOAD_COVER: ["course", "uploadCourseCover"],
+export const COURSE_SORT_COLUMNS = ["kind", "status", "lessons", "updatedAt"] as const
+export const COURSE_STALE_MS = 60_000
+
+export const COURSE_STATUS = {
+  DRAFT: "draft",
+  PUBLISHED: "published",
 } as const
+
+export const COURSE_STATUSES = [COURSE_STATUS.DRAFT, COURSE_STATUS.PUBLISHED] as const
 ```
 
 - すべてのクエリキーはモジュールの `ALL` プレフィックスで始まるため、`invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })` を 1 回呼ぶだけで、そのモジュールが提供するものがすべて更新されます。[データの取得とキャッシュ](/docs/conventions/data-fetching)を参照してください。
@@ -186,7 +188,7 @@ export interface Lesson {
 
 ## ユースケース
 
-`use-cases/` の各ファイルは 1 つの操作を持ち、そのサーバー関数の名前をケバブケースにして命名します。`get-course-editor.ts` は `getCourseEditor` と `courseEditorQuery` を、`update-course.ts` は `updateCourse` と `updateCourseMutation` をエクスポートします。パターン、ミドルウェア、エラーについては[サーバー関数とエラー](/docs/conventions/server-functions)を参照してください。 [モジュールカタログ](/docs/reference/modules)と[権限マトリクス](/docs/reference/permissions)は、各モジュールのテーブル、ユースケース、各ユースケースが実行する `authorized` 呼び出しを表示します。これらは毎回のビルドの前に `src/platform/repository-facts-collector.ts` の `collectModuleTables` がコードから読み取るため、新しいユースケースは編集なしでそこに現れ、標準のファイル以外のモジュールファイルをカタログが載せていないと `src/__test__/module-tables.test.ts` が失敗します。
+`use-cases/` の各ファイルは 1 つの操作を持ち、そのサーバー関数の名前をケバブケースにして命名します。`get-course-editor.ts` は `getCourseEditor` と `courseEditorQuery` を、`update-course.ts` は `updateCourse` と `updateCourseMutation` をエクスポートします。パターン、ミドルウェア、エラーについては[サーバー関数とエラー](/docs/conventions/server-functions)を参照してください。 [モジュールカタログ](/docs/reference/modules)と[権限マトリクス](/docs/reference/permissions)は、各モジュールのテーブル、ユースケース、各ユースケースが実行する `authorized` 呼び出しを表示します。これらは毎回のビルドの前に `src/lib/build/repository-facts-collector.ts` の `collectModuleTables` がコードから読み取るため、新しいユースケースは編集なしでそこに現れ、標準のファイル以外のモジュールファイルをカタログが載せていないと `src/__test__/module-tables.test.ts` が失敗します。
 
 ブラウザーからではなく Better Auth のフックや Polar の Webhook から呼び出され、サーバー上でのみ実行されるユースケースは、`import "@tanstack/react-start/server-only"` で始まるファイル内の通常の `async` 関数です。`license/use-cases/grant-license.ts` と、メール送信を担う `send-verify-email.ts`、`send-reset-password-email.ts`、`send-change-email-confirmation-email.ts` がその例です。
 
@@ -209,7 +211,7 @@ export interface Lesson {
 | `lesson-attachment/lesson-attachment.delivery.ts`                            | 署名付きの `/media/downloads/` リクエスト用の Worker ハンドラー                                                                                       |
 | `lesson-attachment/lesson-attachment.files.ts`                               | レッスンの資料のコンテンツタイプ、ファイル名、オブジェクトキー、アップロードのフィールド                                                              |
 | `lesson-attachment/lesson-attachment.objects.ts`                             | レッスンの資料の R2 オブジェクトの一覧と削除                                                                                                          |
-| `lesson/lesson.viewer.ts`                                                    | サインイン中の視聴者とそのコースアクセスをサーバー上で解決し、視聴者が開いた有料レッスンを記録する                                                    |
+| `lesson/lesson.viewer.ts`                                                    | サインイン中の視聴者とそのコースアクセスをサーバー上で解決する                                                                                        |
 | `order/order.checkout.ts`                                                    | サイトが開始するすべての Polar チェックアウトと、機能が独自のチェックアウトで販売する商品                                                             |
 | `order/order.disputes.ts`                                                    | 注文に対して Polar が記録した支払いの異議申し立て。`getOrder` とライセンスの `benefit_grant.revoked` ハンドラーが使う                                 |
 | `order/order.invoice.ts`                                                     | 顧客が求めた自分の注文の請求書、または Polar がまだ発行していないこと                                                                                 |

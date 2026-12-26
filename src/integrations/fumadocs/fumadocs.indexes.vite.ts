@@ -8,48 +8,53 @@ import { type Plugin, runnerImport } from "vite-plus"
 import * as zod from "zod"
 
 import { BLOG_COVER } from "../../data/blog.ts"
-import { attemptAsync } from "../../lib/result.ts"
-import { toScriptJson } from "../../lib/script-json.ts"
+import { toScriptJson } from "../../lib/encoding/script-json.ts"
+import { attemptAsync } from "../../lib/errors/result.ts"
 import { CONTENT_TYPE } from "../../modules/_core/constants/api.ts"
-import { BUILD_FILES_DIRECTORY } from "../../platform/static-files.ts"
+import { APP_SLUG } from "../../presentation/branding/index.ts"
+import {
+  ASSETS_DIRECTORY,
+  BLOG_INDEX,
+  CONTENT_DIRECTORY,
+  CONTENT_FILES,
+  CONTENT_INDEXES_MODULE,
+  CONTENT_INDEX_BUILDER,
+  CONTENT_MODULE_IDS,
+  COVER_EXTENSION,
+  DOCS_INDEX,
+  DOCS_PAGES,
+  DOCS_SEARCH_MODULE,
+  RESOLVED_CONTENT_MODULE_IDS,
+  RESOLVED_MODULE_PREFIX,
+  SEARCH_INDEX_EXTENSION,
+  SEARCH_INDEX_HASH_LENGTH,
+  SEARCH_INDEX_PREFIX,
+  SEARCH_INDEX_REQUEST,
+  SEARCH_INDEX_ROUTE,
+} from "./fumadocs.constants.ts"
 import type * as Builder from "./fumadocs.indexes.ts"
 
 type ContentIndexes = Awaited<ReturnType<typeof Builder.createContentIndexes>>
 
 type Locale = ContentIndexes["locales"][number]
 
-const MODULE_ID = "virtual:content-indexes"
-const SEARCH_MODULE_ID = "virtual:docs-search"
-const MODULE_IDS = /^virtual:(?:content-indexes|docs-search)(?:\/|$)/u
-const RESOLVED_MODULE_IDS = /^\0virtual:(?:content-indexes|docs-search)(?:\/|$)/u
-const RESOLVED = "\0"
-const DOCS_INDEX = "docs-index"
-const DOCS_PAGES = "docs-pages"
-const BLOG_INDEX = "blog-index"
 const localeIndexKindSchema = zod.enum([DOCS_INDEX, DOCS_PAGES, BLOG_INDEX])
-const LOCALE_INDEX = new RegExp(String.raw`^${MODULE_ID}/(?<kind>${DOCS_INDEX}|${DOCS_PAGES}|${BLOG_INDEX})-(?<locale>[\w-]+)$`, "u")
+const LOCALE_INDEX = new RegExp(
+  String.raw`^${CONTENT_INDEXES_MODULE}/(?<kind>${DOCS_INDEX}|${DOCS_PAGES}|${BLOG_INDEX})-(?<locale>[\w-]+)$`,
+  "u",
+)
 
-export const DOCS_PAGES_MODULE = new RegExp(String.raw`^${MODULE_ID}/${DOCS_PAGES}-[\w-]+$`, "u")
+export const DOCS_PAGES_MODULE = new RegExp(String.raw`^${CONTENT_INDEXES_MODULE}/${DOCS_PAGES}-[\w-]+$`, "u")
 
 export const DOCS_PAGES_CHUNK = new RegExp(String.raw`^${DOCS_PAGES}-(?<locale>[a-z]{2}-[A-Z]{2})-[\w-]+\.js$`, "u")
-const BUILDER = "src/integrations/fumadocs/fumadocs.indexes.ts"
-const CONTENT_FILES = "content/**/*.{json,mdx}"
-const CONTENT_DIRECTORY = "content"
-const SEARCH_INDEX = "search-index-"
-const SEARCH_INDEX_EXTENSION = ".json"
-const SEARCH_INDEX_ROUTE = "/@content-indexes/"
-const SEARCH_INDEX_REQUEST = /^\/search-index-(?<locale>[\w-]+)\.json$/u
-const ASSETS_DIRECTORY = `${BUILD_FILES_DIRECTORY}/`
-const HASH_LENGTH = 8
-const COVER_EXTENSION = ".webp"
-const CLIENT = "client"
 
 const jsonModule = (data: unknown): string => `export default JSON.parse(${toScriptJson(JSON.stringify(data))})`
 
 const lazyImportEntry = ({ key, moduleId }: { readonly key: string; readonly moduleId: string }): string =>
   `${toScriptJson(key)}: () => import(${toScriptJson(moduleId)})`
 
-const localeIndexId = ({ kind, locale }: { readonly kind: string; readonly locale: Locale }): string => `${MODULE_ID}/${kind}-${locale}`
+const localeIndexId = ({ kind, locale }: { readonly kind: string; readonly locale: Locale }): string =>
+  `${CONTENT_INDEXES_MODULE}/${kind}-${locale}`
 
 const importers = ({ kind, locales }: { readonly kind: string; readonly locales: readonly Locale[] }): string =>
   `{${locales.map((locale) => lazyImportEntry({ key: locale, moduleId: localeIndexId({ kind, locale }) })).join(",")}}`
@@ -64,10 +69,10 @@ const loadersModule = (locales: readonly Locale[]): string =>
     "export const loadBlogIndex = (locale) => BLOG[locale]().then((module) => module.default)",
   ].join("\n")
 
-const hashOf = (data: string | Uint8Array): string => createHash("sha256").update(data).digest("hex").slice(0, HASH_LENGTH)
+const hashOf = (data: string | Uint8Array): string => createHash("sha256").update(data).digest("hex").slice(0, SEARCH_INDEX_HASH_LENGTH)
 
 const refuseLocale = (candidate?: string): never => {
-  throw new Error(`No content index for the locale ${String(candidate)}`)
+  throw new Error(`No content index for the locale ${candidate}`)
 }
 
 const blogCovers = () => {
@@ -95,7 +100,7 @@ const blogCovers = () => {
   }
 
   const srcSet = async (image = ""): Promise<string> => {
-    if (config.serving || image.length === 0) {
+    if (config.serving || image === "") {
       return ""
     }
 
@@ -111,14 +116,14 @@ const blogCovers = () => {
     },
 
     generateBundle() {
-      if (this.environment.config.consumer === CLIENT) {
+      if (this.environment.config.consumer === "client") {
         for (const [fileName, source] of files) {
           this.emitFile({ fileName, source, type: "asset" })
         }
       }
     },
 
-    name: "saasyland:blog-covers",
+    name: `${APP_SLUG}:blog-covers`,
   }
 
   return { plugin, srcSet }
@@ -155,8 +160,8 @@ export const contentIndexes = (): Plugin[] => {
   const contentIndexesOf = (): Promise<ContentIndexes> => {
     const built =
       builds.get(config.root) ??
-      runnerImport<typeof Builder>(join(config.root, BUILDER), { resolve: { tsconfigPaths: true }, root: config.root }).then(({ module }) =>
-        module.createContentIndexes({ dated: !config.serving, root: config.root }),
+      runnerImport<typeof Builder>(join(config.root, CONTENT_INDEX_BUILDER), { resolve: { tsconfigPaths: true }, root: config.root }).then(
+        ({ module }) => module.createContentIndexes({ dated: !config.serving, root: config.root }),
       )
     builds.set(config.root, built)
 
@@ -229,10 +234,10 @@ export const contentIndexes = (): Plugin[] => {
       },
 
       load: {
-        filter: { id: RESOLVED_MODULE_IDS },
+        filter: { id: RESOLVED_CONTENT_MODULE_IDS },
 
         async handler(id) {
-          const module = id.slice(RESOLVED.length)
+          const module = id.slice(RESOLVED_MODULE_PREFIX.length)
           if (config.serving) {
             for (const file of globSync(CONTENT_FILES, { cwd: config.root })) {
               this.addWatchFile(join(config.root, file))
@@ -241,20 +246,20 @@ export const contentIndexes = (): Plugin[] => {
 
           const { locales } = await contentIndexesOf()
 
-          if (module === MODULE_ID) {
+          if (module === CONTENT_INDEXES_MODULE) {
             return loadersModule(locales)
           }
 
-          if (module === SEARCH_MODULE_ID) {
+          if (module === DOCS_SEARCH_MODULE) {
             const urls = await Promise.all(
               locales.map(async (locale) => {
                 if (config.serving) {
-                  return [locale, `${SEARCH_INDEX_ROUTE}${SEARCH_INDEX}${locale}${SEARCH_INDEX_EXTENSION}`] as const
+                  return [locale, `${SEARCH_INDEX_ROUTE}${SEARCH_INDEX_PREFIX}${locale}${SEARCH_INDEX_EXTENSION}`] as const
                 }
 
                 const json = await searchIndexOf(locale)
-                const fileName = `${ASSETS_DIRECTORY}${SEARCH_INDEX}${locale}-${hashOf(json)}${SEARCH_INDEX_EXTENSION}`
-                if (this.environment.config.consumer === CLIENT) {
+                const fileName = `${ASSETS_DIRECTORY}${SEARCH_INDEX_PREFIX}${locale}-${hashOf(json)}${SEARCH_INDEX_EXTENSION}`
+                if (this.environment.config.consumer === "client") {
                   this.emitFile({ fileName, source: json, type: "asset" })
                 }
 
@@ -271,10 +276,10 @@ export const contentIndexes = (): Plugin[] => {
           return jsonModule(await localeIndexOf({ kind: localeIndexKindSchema.parse(groups?.["kind"]), locale }))
         },
       },
-      name: "saasyland:content-indexes",
+      name: `${APP_SLUG}:content-indexes`,
       resolveId: {
-        filter: { id: MODULE_IDS },
-        handler: (id) => `${RESOLVED}${id}`,
+        filter: { id: CONTENT_MODULE_IDS },
+        handler: (id) => `${RESOLVED_MODULE_PREFIX}${id}`,
       },
 
       watchChange(id) {

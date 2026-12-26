@@ -1,12 +1,5 @@
 import type { CountryCode } from "~/src/modules/_core/constants/country"
 
-export const TEXT_DIRECTION = {
-  LEFT_TO_RIGHT: "ltr",
-  RIGHT_TO_LEFT: "rtl",
-} as const
-
-export type TextDirection = (typeof TEXT_DIRECTION)[keyof typeof TEXT_DIRECTION]
-
 interface AppLocale {
   readonly code: string
   readonly languageAlpha2: string
@@ -75,13 +68,19 @@ export const LOCALES = [
 
 export type LocaleCode = (typeof LOCALES)[number]["code"]
 
-export const LOCALE_SUGGESTION_STORAGE = { KEY: "locale-suggestion", SETTLED: "settled" } as const
-
-export const LOCALE_SUGGESTION_ATTRIBUTE = "data-locale-suggestion"
-
 export const LOCALE_STATE = {
   COMPLETE: "complete",
   INVALID: "invalid",
   MISSING: "missing",
   PARTIAL: "partial",
 } as const
+
+export const LOCALE_SUGGESTION_ATTRIBUTE = "data-locale-suggestion"
+export const LOCALE_SUGGESTION_STORAGE = { KEY: "locale-suggestion", SETTLED: "settled" } as const
+
+export const TEXT_DIRECTION = {
+  LEFT_TO_RIGHT: "ltr",
+  RIGHT_TO_LEFT: "rtl",
+} as const
+
+export type TextDirection = (typeof TEXT_DIRECTION)[keyof typeof TEXT_DIRECTION]

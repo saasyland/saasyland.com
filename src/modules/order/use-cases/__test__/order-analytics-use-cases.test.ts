@@ -1,8 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeQuery } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR_ORDER_STATUS, POLAR_SUBSCRIPTION_STATUS } from "~/src/integrations/polar/polar.constants"
@@ -20,6 +17,9 @@ import { salesFunnelQuery } from "~/src/modules/order/use-cases/get-sales-funnel
 import { subscriptionRow } from "~/src/modules/subscription/__test__/fixtures/subscription"
 import { subscription } from "~/src/modules/subscription/subscription.schema"
 import { user } from "~/src/modules/user/user.schema"
+
+import { executeQuery } from "~/src/lib/testing/lib/query"
+import { signInAs } from "~/src/lib/testing/lib/session"
 
 const NOW = new Date("2026-11-20T15:00:00.000Z")
 const ADMIN_ID = "01900000-0000-7000-8000-000000000051"

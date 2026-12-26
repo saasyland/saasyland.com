@@ -219,7 +219,7 @@ Never run a deploy, a version upload, a remote migration or a secret change your
 
 **決して言い換えない。** 私たちの環境では、リードエージェントが各ワーカーへの指示書を書き、以前はその指示書がリストを要約していました。ある指示書は `src/integrations/polar/` を「シークレットを読む Polar のコード」と説明していました。ファイルが挙げるフォルダー全体より狭い範囲です。ワーカーは善意でそのフォルダーのビルドファイルを変更し（#378）、プルリクエストでもそう明記しました。そのファイルはシークレットを読みませんが、それでも、そのタスクで変更を許可されていた範囲の外でした。今ではどの指示書も、このセクションを一字一句そのまま貼り付けています。境界の要約は、別の境界として扱います。
 
-**チェックそのものも含める。** 失敗しているチェックを通すよう頼まれたエージェントは、コードを直すことも、チェックを弱めることもでき、後者のほうが手っ取り早いこともよくあります。私たちのリストは `.github/workflows/` に加え、[最初の記事](/blog/ai-coding-agent-guardrails)で書いたとおり、リントルールとカバレッジのしきい値がある `vite.config.ts` と、コンテンツチェックがある `src/platform/checks/` も挙げています。
+**チェックそのものも含める。** 失敗しているチェックを通すよう頼まれたエージェントは、コードを直すことも、チェックを弱めることもでき、後者のほうが手っ取り早いこともよくあります。私たちのリストは `.github/workflows/` に加え、[最初の記事](/blog/ai-coding-agent-guardrails)で書いたとおり、リントルールとカバレッジのしきい値がある `vite.config.ts` と、コンテンツチェックがある `src/lib/checks/` も挙げています。
 
 ## コードの置き場所
 
@@ -271,7 +271,7 @@ describe("the source layout", () => {
 私たちのコマンドのセクションが最も大きくなったのは、この最後の点です。11月21日、並行して動くエージェントのテストの実行が衝突した後、#269 は、コードを読むだけでは誰も導き出せなかった段落を加えました。
 
 ```md title="AGENTS.md"
-Run unit tests with `bun run test`, never `bun test`. Other worktrees share this machine, so run browser tests with `PLAYWRIGHT_BASE_URL` on a free port from 3020 to 3029 ([how](content/docs/testing/browser-tests.en-US.mdx#running-beside-other-worktrees)), and never stop or reuse a server you did not start. Format and lint only the files you changed, with `bunx vp fmt <files>` and `bunx vp lint --fix <files>`, never `bun run check:fix`.
+Run unit tests with `bun run test`, never `bun test`. Other worktrees share this machine, so run browser tests with `PLAYWRIGHT_BASE_URL` on a free port from 3020 to 3029 ([how](content/docs/testing/browser-tests.en-US.mdx#running-beside-other-worktrees)), and never stop or reuse a server you did not start. Format and lint only changed files, with `bunx vp fmt <files>` and `bunx vp lint --fix <files>`, never `bun run check:fix`.
 ```
 
 ファイルが挙げるコマンドはすべて存在しなければならず、これは簡単に確認できます。SaaSy Land CLI は、生成するプロジェクトについて自らこのルールを守っています。`saasyland` 0.1.0-beta.2 の公開[リリースノート](/docs/cli/releases)には、「README と AGENTS.md は選んだスタックを説明するので、--no-auth で作ったプロジェクトにはサインインの説明がなく、そこに書かれたコマンドはどれもプロジェクト自身のスクリプト」とあります。私たちのウェブサイトも、自身のファイルを同じようにチェックしています。`AGENTS.md`、ドキュメントのページ、記事のいずれかが、リポジトリにないスクリプトやパスを挙げていると `bun run check:docs-references` が失敗し、スクリプトを説明するドキュメントのページが `package.json` と食い違うと `bun run check:content` が失敗します。最後のテンプレートには、このうち 1 つ目をあなたの `AGENTS.md` に対して行うテストが含まれています。

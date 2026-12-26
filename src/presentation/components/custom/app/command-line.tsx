@@ -2,7 +2,7 @@ import type { ComponentProps, JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { CopyButton } from "~/src/presentation/components/custom/copy-button"
+import { CopyButton } from "~/src/presentation/components/custom/copy-button/copy-button"
 
 interface CommandLineProps extends Pick<ComponentProps<typeof CopyButton>, "onCopy" | "value"> {
   readonly isCommand: boolean

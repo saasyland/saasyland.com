@@ -2,13 +2,14 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import type { Course } from "~/src/modules/course/course.types"
 import { lessonTotals } from "~/src/modules/course/course.utils"
 
-import { cn } from "~/src/lib/cn"
-import { wholeMinutes } from "~/src/lib/duration"
+import { wholeMinutes } from "~/src/lib/time/duration"
 
-import { CURRICULUM_CLASSES } from "~/src/presentation/components/custom/courses/course-styles"
+import { CURRICULUM_CLASSES } from "~/src/presentation/styles/classes/courses"
 
 interface CurriculumChapterSummaryProps {
   readonly chapter: Pick<Course["page"]["chapters"][number], "lessons">

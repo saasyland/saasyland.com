@@ -11,7 +11,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
 
-import { pageHead } from "~/src/lib/seo"
+import { pageHead } from "~/src/lib/seo/seo"
 
 import { StaffTwoFactorSetup } from "~/src/presentation/components/custom/auth/staff-two-factor-setup"
 import { TwoFactorSetupPending } from "~/src/presentation/components/custom/auth/two-factor-setup-pending"

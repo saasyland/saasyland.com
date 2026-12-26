@@ -1,9 +1,10 @@
 import type { ComponentProps, JSX } from "react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import { AUTHOR_IMAGE_SIZE, BLOG_AUTHORS, type BlogAuthor } from "~/src/data/blog"
 
-import { authorPhotoSrcSet } from "~/src/lib/author-photo"
-import { cn } from "~/src/lib/cn"
+import { authorPhotoSrcSet } from "~/src/lib/blog/author-photo"
 
 interface AuthorPhotoProps
   extends Pick<ComponentProps<"img">, "aria-hidden" | "className">, Required<Pick<ComponentProps<"img">, "sizes">> {

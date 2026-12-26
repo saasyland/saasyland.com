@@ -25,7 +25,7 @@ Operationen sind native `createServerFn`-Funktionen, die aus den Anwendungsfäll
 
 ## Prerendering
 
-Das TanStack-Start-Plugin in `vite.config.ts` aktiviert Prerendering mit Link-Crawling, und `shouldPrerender` (`src/lib/prerender.ts`) filtert die gecrawlten Pfade. `build:preview`, `build:production` und `build:test` rendern öffentliche Seiten (Landingpage, Rechtstexte, Blog und Docs) in jeder Sprache vorab. Der Filter überspringt <RepositoryFact name="requestRenderedRoutes" /> (`REQUEST_RENDERED_ROUTES`), mit oder ohne Sprachpräfix, sowie Links, die `?` oder `#` enthalten, und Pfade mit Dateiendung. Übersprungene Seiten rendert der Worker bei jedem Request.
+Das TanStack-Start-Plugin in `vite.config.ts` aktiviert Prerendering mit Link-Crawling, und `shouldPrerender` (`src/integrations/cloudflare-workers/workers.prerender.ts`) filtert die gecrawlten Pfade. `build:preview`, `build:production` und `build:test` rendern öffentliche Seiten (Landingpage, Rechtstexte, Blog und Docs) in jeder Sprache vorab. Der Filter überspringt <RepositoryFact name="requestRenderedRoutes" /> (`REQUEST_RENDERED_ROUTES`), mit oder ohne Sprachpräfix, sowie Links, die `?` oder `#` enthalten, und Pfade mit Dateiendung. Übersprungene Seiten rendert der Worker bei jedem Request.
 
 ## Verwandte Anleitungen
 

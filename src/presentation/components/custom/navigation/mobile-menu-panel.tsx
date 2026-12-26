@@ -6,7 +6,7 @@ import { useTranslations } from "use-intl/react"
 
 import { SITE_MENU_ID } from "~/src/modules/_core/constants/element-ids"
 
-import { hideOutsideWhileOpen, mobileMenuPanel, returnFocusToMenuButton } from "~/src/lib/mobile-menu"
+import { hideOutsideWhileOpen, mobileMenuPanel, returnFocusToMenuButton } from "~/src/lib/navigation/mobile-menu"
 
 export const MobileMenuPanel = ({ children }: Readonly<PropsWithChildren>): JSX.Element => {
   const [isOpen, setIsOpen] = useState(false)

@@ -8,7 +8,7 @@ import { TypedCommand } from "../typed-command"
 
 const COMMAND = `${PACKAGE_MANAGER.BUN.exec} ${CLI_PACKAGE_SPEC} ${CLI_COMMAND.INIT}`
 
-const TREE = ["src/routes", "src/modules", "src/integrations", "src/presentation", "src/platform", "e2e"] as const
+const TREE = ["src/routes", "src/modules", "src/integrations", "src/presentation", "src/lib", "e2e"] as const
 
 const TYPE_START = 0.35 * FPS
 const TYPE_END = 2.1 * FPS

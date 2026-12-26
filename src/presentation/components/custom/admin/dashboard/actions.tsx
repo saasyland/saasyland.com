@@ -8,7 +8,7 @@ import { useRole } from "~/src/hooks/use-role"
 
 import { ADMIN_DASHBOARD_ACTIONS } from "~/src/data/navigation"
 
-import { LinkButton } from "~/src/presentation/components/shadcn/button"
+import { LinkButton } from "~/src/presentation/components/shadcn/button/link-button"
 
 export const DashboardActions = (): JSX.Element => {
   const t = useTranslations()

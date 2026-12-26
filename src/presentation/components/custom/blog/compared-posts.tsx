@@ -9,17 +9,17 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { COMPARISON_GROUP } from "~/src/data/blog"
 
-import { blogPostLink } from "~/src/lib/blog-link"
-import { comparedPostsQuery } from "~/src/lib/compared-posts"
+import { blogPostLink } from "~/src/lib/blog/blog-link"
+import { comparedPostsQuery } from "~/src/lib/blog/compared-posts"
 
 const COMPARISON_GROUPS = [COMPARISON_GROUP.KITS, COMPARISON_GROUP.STACK] as const
 
 export const ComparedPosts = (): JSX.Element | undefined => {
   const t = useTranslations("pages.landing.compare.content")
 
-  const { data: compared } = useSuspenseQuery(comparedPostsQuery(getCurrentLocale()))
+  const { data } = useSuspenseQuery(comparedPostsQuery(getCurrentLocale()))
 
-  const groups = COMPARISON_GROUPS.map((group) => ({ group, posts: compared.filter((post) => post.group === group) })).filter(
+  const groups = COMPARISON_GROUPS.map((group) => ({ group, posts: data.filter((post) => post.group === group) })).filter(
     ({ posts }) => posts.length > 0,
   )
 

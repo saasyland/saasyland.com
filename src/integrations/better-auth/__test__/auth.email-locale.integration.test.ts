@@ -3,11 +3,6 @@ import { getRequest } from "@tanstack/react-start/server"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { present } from "~/src/platform/testing/lib/present"
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -16,6 +11,11 @@ import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { changeEmailMutation } from "~/src/modules/account/use-cases/change-email"
 import { requestPasswordResetMutation } from "~/src/modules/verification/use-cases/request-password-reset"
 import { sendVerificationEmailMutation } from "~/src/modules/verification/use-cases/send-verification-email"
+
+import { present } from "~/src/lib/testing/lib/present"
+import { executeMutation } from "~/src/lib/testing/lib/query"
+import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import changeEmailMessages from "~/messages/pl-PL/emails.change-email-confirmation-email.json"
 import resetPasswordMessages from "~/messages/pl-PL/emails.reset-password-email.json"

@@ -32,8 +32,8 @@ export const getOrderFilters = createServerFn({ method: "GET" })
 
     return {
       countries: countries.flatMap(({ billingCountry }) => billingCountryOf(billingCountry) ?? []),
-      discounts: discounts.flatMap(({ code, discountId, name }) => (discountId === null ? [] : [{ code, id: discountId, name }])),
-      products: products.flatMap(({ description, productId }) => (productId === null ? [] : [{ id: productId, name: description }])),
+      discounts: discounts.flatMap(({ code, discountId, name }) => (discountId ? [{ code, id: discountId, name }] : [])),
+      products: products.flatMap(({ description, productId }) => (productId ? [{ id: productId, name: description }] : [])),
     }
   })
 

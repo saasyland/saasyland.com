@@ -22,8 +22,9 @@ import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "~/src/presentation/components/shadcn/input-otp"
 
 import { AuthError } from "~/src/presentation/components/custom/auth/auth-error"
-import { AUTH_FIELD_CLASSES } from "~/src/presentation/components/custom/auth/auth-styles"
-import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
+import { ValidationFieldError } from "~/src/presentation/components/custom/feedback/validation-field-error"
+
+import { AUTH_FIELD_CLASSES } from "~/src/presentation/styles/classes/auth"
 
 export const TwoFactorTotpForm = (): JSX.Element => {
   const t = useTranslations("pages.auth.two-factor.form")
@@ -113,7 +114,7 @@ export const TwoFactorTotpForm = (): JSX.Element => {
         type="submit"
       >
         {verifyTotp.isPending && <Loader2 aria-hidden className="size-4 animate-spin" strokeWidth={1.5} />}
-        {t(verifyTotp.isPending ? "submitting" : "submit")}
+        {verifyTotp.isPending ? t("submitting") : t("submit")}
       </Button>
     </form>
   )

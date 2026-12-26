@@ -4,11 +4,8 @@ import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { type RateLimitInput, countRequest, releaseRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 
-import { wait } from "~/src/lib/duration"
-import { type Result, attemptAsync } from "~/src/lib/result"
-
-const ONE_HOLDER = 1
-const ONE_ATTEMPT = 1
+import { type Result, attemptAsync } from "~/src/lib/errors/result"
+import { wait } from "~/src/lib/time/duration"
 
 interface Lock {
   readonly ATTEMPTS: number
@@ -24,20 +21,20 @@ interface LockedRecord {
 
 export const lockCounter = ({ id, lock }: LockedRecord): RateLimitInput => ({
   key: `${lock.KIND}:${id}`,
-  limit: ONE_HOLDER,
+  limit: 1,
   windowSeconds: lock.SECONDS,
 })
 
 const take = async ({ attemptsLeft, id, lock }: LockedRecord & { readonly attemptsLeft: number }): Promise<boolean> => {
   const { allowed } = await countRequest(lockCounter({ id, lock }))
 
-  if (allowed || attemptsLeft <= ONE_ATTEMPT) {
+  if (allowed || attemptsLeft <= 1) {
     return allowed
   }
 
   await wait(lock.POLL_MS)
 
-  return take({ attemptsLeft: attemptsLeft - ONE_ATTEMPT, id, lock })
+  return take({ attemptsLeft: attemptsLeft - 1, id, lock })
 }
 
 export const holdLock = async <TValue>({

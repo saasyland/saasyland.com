@@ -2,9 +2,8 @@ import { env } from "cloudflare:workers"
 
 import { beforeEach, describe, expect, it } from "vite-plus/test"
 
-import { LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/platform/static-files"
-
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
 import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import { LESSON_ATTACHMENT_FILE_TYPES } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { serveAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.delivery"
@@ -34,7 +33,7 @@ beforeEach(async () => {
 
 describe("serveAttachment", () => {
   it("downloads a signed file as an attachment with its content type", async () => {
-    const response = await serveAttachment(new Request(await signedUrl()))
+    const response = await serveAttachment({ request: new Request(await signedUrl()) })
 
     expect(response.status).toBe(HTTP_STATUS.OK)
     await expect(response.text()).resolves.toBe(CONTENT)
@@ -47,7 +46,7 @@ describe("serveAttachment", () => {
   })
 
   it("answers HEAD with the headers only", async () => {
-    const response = await serveAttachment(new Request(await signedUrl(), { method: "HEAD" }))
+    const response = await serveAttachment({ request: new Request(await signedUrl(), { method: "HEAD" }) })
 
     expect(response.status).toBe(HTTP_STATUS.OK)
     expect(response.headers.get("content-length")).toBe(String(CONTENT.length))
@@ -57,7 +56,7 @@ describe("serveAttachment", () => {
   it.each(["GET", "HEAD"])("answers %s for a file that is gone with not found", async (method) => {
     await env.MEDIA.delete(attachmentObjectKey({ attachmentId: ATTACHMENT_ID, fileName: FILE_NAME }))
 
-    const response = await serveAttachment(new Request(await signedUrl(), { method }))
+    const response = await serveAttachment({ request: new Request(await signedUrl(), { method }) })
 
     expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)
   })
@@ -67,8 +66,8 @@ describe("serveAttachment", () => {
     const forged = signed.replace(/\.[\da-f]{64}\//u, `.${FORGED_SIGNATURE}/`)
     const expired = await signedUrl({ now: Date.now() - MILLISECONDS_PER_DAY })
 
-    const forgedResponse = await serveAttachment(new Request(forged))
-    const expiredResponse = await serveAttachment(new Request(expired))
+    const forgedResponse = await serveAttachment({ request: new Request(forged) })
+    const expiredResponse = await serveAttachment({ request: new Request(expired) })
 
     expect(forgedResponse.status).toBe(HTTP_STATUS.FORBIDDEN)
     expect(expiredResponse.status).toBe(HTTP_STATUS.FORBIDDEN)
@@ -78,13 +77,13 @@ describe("serveAttachment", () => {
     `${LESSON_ATTACHMENT_PATH_PREFIX}/zz.${FORGED_SIGNATURE}/${ATTACHMENT_ID}`,
     `${LESSON_ATTACHMENT_PATH_PREFIX}/zz/${ATTACHMENT_ID}/${FILE_NAME}`,
   ])("does not find a malformed path %s", async (path) => {
-    const response = await serveAttachment(new Request(`${ORIGIN}${path}`))
+    const response = await serveAttachment({ request: new Request(`${ORIGIN}${path}`) })
 
     expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)
   })
 
   it("does not find a file type that is never served", async () => {
-    const response = await serveAttachment(new Request(await signedUrl({ fileName: "page.html" })))
+    const response = await serveAttachment({ request: new Request(await signedUrl({ fileName: "page.html" })) })
 
     expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)
   })

@@ -2,8 +2,6 @@ import { getRequest } from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
-
 import {
   createAuthSessionFixture,
   createMissingAuthSessionResult,
@@ -18,18 +16,14 @@ import { catalogueQuery } from "~/src/modules/course/use-cases/get-catalogue"
 import { courseQuery } from "~/src/modules/course/use-cases/get-course"
 import { courseShowcaseQuery } from "~/src/modules/course/use-cases/get-course-showcase"
 import { saveLessonProgressMutation } from "~/src/modules/lesson-progress/use-cases/save-lesson-progress"
-import { COURSE_ACCESS_GRANTS } from "~/src/modules/lesson/lesson.access"
 import { lessonQuery } from "~/src/modules/lesson/use-cases/get-lesson"
 import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-playback"
 import { LICENSE_STATUS, LICENSE_TIER, LICENSE_TIERS, type LicenseStatus, type LicenseTier } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import { user } from "~/src/modules/user/user.schema"
 
-import { TIER_PRICES } from "~/src/data/license"
-
-import { attemptAsync } from "~/src/lib/result"
-
-import { ROUTES } from "~/src/routes"
+import { attemptAsync } from "~/src/lib/errors/result"
+import { executeMutation, executeQuery } from "~/src/lib/testing/lib/query"
 
 const COURSE_SLUG = "the-walkthrough"
 
@@ -159,31 +153,6 @@ describe("course access through a licence", () => {
   beforeEach(seedLicences)
 
   afterEach(restoreClock)
-
-  it("is the one way of unlocking paid lessons", () => {
-    expect(COURSE_ACCESS_GRANTS.map(({ holders, includedWith, key, offer }) => ({ holders, includedWith, key, offer }))).toStrictEqual([
-      {
-        holders: "components.custom.pricing.courseAccess.holders",
-        includedWith: [
-          `components.custom.pricing.tiers.${LICENSE_TIER.COMPLETE}.name`,
-          `components.custom.pricing.tiers.${LICENSE_TIER.AGENCY}.name`,
-        ],
-        key: "license",
-        offer: `components.custom.pricing.tiers.${LICENSE_TIER.COMPLETE}.name`,
-      },
-    ])
-  })
-
-  it("offers Complete at its price on the licence page, coming back to the lesson afterwards", () => {
-    const lesson = `/courses/${COURSE_SLUG}/${LESSON_SLUG.PAID}`
-
-    expect(COURSE_ACCESS_GRANTS.map(({ price, unlock }) => ({ price, unlock: unlock(lesson) }))).toStrictEqual([
-      {
-        price: TIER_PRICES[LICENSE_TIER.COMPLETE],
-        unlock: { search: { redirect: lesson, tier: LICENSE_TIER.COMPLETE }, to: ROUTES.APP.LICENSE },
-      },
-    ])
-  })
 
   it("records the first paid lesson an active Complete or Agency licence opens as the first use of the purchase, and only that one", async () => {
     vi.useFakeTimers({ now: FIRST_OPENED_AT, toFake: ["Date"] })

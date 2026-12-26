@@ -8,12 +8,12 @@ import { useBlogView } from "~/src/hooks/use-blog-view"
 
 import { BLOG_ARCHIVE, BLOG_SORT } from "~/src/data/blog"
 
-import { opensElsewhere } from "~/src/lib/opens-elsewhere"
+import { opensElsewhere } from "~/src/lib/navigation/opens-elsewhere"
 
 import { PostArchiveEmpty } from "~/src/presentation/components/custom/blog/post-archive-empty"
 import { PostRow } from "~/src/presentation/components/custom/blog/post-row"
-import { CtaLink } from "~/src/presentation/components/custom/cta-link"
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
+import { CtaLink } from "~/src/presentation/components/custom/navigation/cta-link"
 
 const route = getRouteApi("/_site/_marketing/blog/")
 

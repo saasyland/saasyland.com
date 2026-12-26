@@ -2,8 +2,9 @@ import type { JSX } from "react"
 
 import { useLessonPage } from "~/src/hooks/use-lesson-page"
 
-import { KEY_MOMENT_CLASS } from "~/src/presentation/components/custom/courses/course-styles"
 import { KeyMomentTime } from "~/src/presentation/components/custom/courses/key-moment-time"
+
+import { KEY_MOMENT_CLASS } from "~/src/presentation/styles/classes/courses"
 
 export const KeyMomentsList = (): JSX.Element => {
   const { keyMoments } = useLessonPage().lesson

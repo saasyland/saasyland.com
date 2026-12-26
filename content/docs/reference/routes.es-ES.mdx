@@ -53,15 +53,15 @@ Estas páginas están dentro del layout `_site`, que muestra la cabecera del sit
 
 `/*` es cualquier dirección que ninguna otra ruta reconoce: `_site._marketing.$.tsx` lanza `notFound()`, así que el servidor responde 404 con la página de no encontrado, que se renderiza en cada petición (consulta [Página no encontrada](/docs/features/landing-page#not-found-page)).
 
-`/blog/rss.xml` no tiene archivo de ruta: `src/platform/build/generate-seo-files.ts` escribe el feed de cada idioma después del build (consulta [Feed RSS](/docs/features/blog#feed)).
+`/blog/rss.xml` no tiene archivo de ruta: `src/lib/build/generate-seo-files.ts` escribe el feed de cada idioma después del build (consulta [Feed RSS](/docs/features/blog#feed)).
 
 `/.well-known/security.txt` tampoco tiene archivo de ruta: el mismo script lo escribe a partir de `src/modules/_core/constants/security-txt.ts` (consulta [Política de seguridad](/docs/project/security-policy#report)).
 
-`/sitemap-pages.xml` tampoco tiene archivo de ruta: el mismo script lo escribe. A `/sitemap.xml`, el índice que nombra este sitemap y `/sitemap-courses.xml`, responde un handler de peticiones de `src/platform/worker/request-handlers.ts` con el día en que cambió por última vez cada sitemap (consulta [Índice de sitemaps](/docs/features/seo#sitemap-index)).
+`/sitemap-pages.xml` tampoco tiene archivo de ruta: el mismo script lo escribe. `/sitemap.xml`, el índice que nombra este sitemap y `/sitemap-courses.xml`, tiene la ruta de servidor `sitemap[.]xml.ts`, que responde con el día en que cambió por última vez cada sitemap (consulta [Índice de sitemaps](/docs/features/seo#sitemap-index)).
 
 ## Cursos
 
-El layout de `/courses` (`_site._marketing.courses.tsx`) está dentro de los layouts `_site` y `_marketing`, como el blog, y no tiene guard: el servidor comprueba el nivel de acceso de cada lección (consulta [Cursos](/docs/features/courses)). Estas páginas leen D1 en cada solicitud y no se prerenderizan. `/sitemap-courses.xml` no tiene archivo de ruta: lo responde desde D1 un handler de peticiones de `src/platform/worker/request-handlers.ts` (consulta [Sitemap de los cursos](/docs/features/seo#course-sitemap)).
+El layout de `/courses` (`_site._marketing.courses.tsx`) está dentro de los layouts `_site` y `_marketing`, como el blog, y no tiene guard: el servidor comprueba el nivel de acceso de cada lección (consulta [Cursos](/docs/features/courses)). Estas páginas leen D1 en cada solicitud y no se prerenderizan. La ruta de servidor `sitemap-courses[.]xml.ts` responde a `/sitemap-courses.xml` desde D1 (consulta [Sitemap de los cursos](/docs/features/seo#course-sitemap)).
 
 | Ruta                         | Constante          | Archivo de ruta                                                      |
 | ---------------------------- | ------------------ | -------------------------------------------------------------------- |
@@ -145,12 +145,12 @@ Las rutas de la API de licencias de la CLI salen de su contrato, `API_BASE_PATH`
 
 ## Medios
 
-`/media/<expiry>.<signature>/<videoId>/<file>` sirve archivos de vídeo firmados. No tiene constante en `ROUTES` ni archivo de ruta: su entrada de `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`) la envía a `serveMedia` antes del middleware de locale, así que nunca se localiza. Consulta [Cloudflare R2](/docs/integrations/cloudflare-r2).
+`/media/<expiry>.<signature>/<videoId>/<file>` sirve archivos de vídeo firmados. No tiene constante en `ROUTES`: la ruta de servidor `media.$.ts` responde con `serveMedia`, y una dirección bajo `/media/` nunca se localiza. Consulta [Cloudflare R2](/docs/integrations/cloudflare-r2).
 
-`/media/covers/<courseId>/<file>` sirve las portadas públicas de los cursos a través de `serveCover`, y `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>` los materiales firmados de las lecciones a través de `serveAttachment`. Cada prefijo es una entrada propia de `REQUEST_HANDLERS`, por delante de la entrada `/media/` de los vídeos, así que tampoco se localizan nunca. Consulta [Portadas de los cursos](/docs/features/courses#course-covers). `serveBusinessLogo` (`src/modules/business-profile/business-profile.delivery.ts`) responde con el logotipo de la empresa bajo `/media/logos/` y va primero.
+Otras tres rutas de servidor responden a las direcciones que hay por debajo: `media.covers.$.ts`, a las portadas públicas de los cursos en `/media/covers/<courseId>/<file>` con `serveCover` ([Portadas de los cursos](/docs/features/courses#course-covers)); `media.downloads.$.ts`, a los materiales firmados de las lecciones en `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>` con `serveAttachment`, y `media.logos.$.ts`, al logotipo de la empresa en `/media/logos/<file>` con `serveBusinessLogo` (`src/modules/business-profile/business-profile.delivery.ts`). `bundles.$.ts` responde a los bundles de plantillas de la CLI bajo `/bundles/` con `serveBundle` ([API de licencias de la CLI](/docs/features/cli-licence-api#template-bundles)).
 
 <RepositoryFact name="cliBundleUrlPath" /> sirve del mismo modo los bundles de plantillas firmados de la CLI, mediante `serveBundle`, y toma
-su prefijo de `BUNDLE_PATH_PREFIX` en `src/platform/static-files.ts`. Consulta [API de licencias de la
+su prefijo de `BUNDLE_PATH_PREFIX` en `src/modules/_core/constants/static-files.ts`. Consulta [API de licencias de la
 CLI](/docs/features/cli-licence-api#template-bundles).
 
 ## Páginas relacionadas

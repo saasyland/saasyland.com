@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { polarCustomer } from "~/src/platform/testing/lib/polar"
-
 import { polar } from "~/src/integrations/polar/polar.config"
 import { POLAR_REQUEST_TIMEOUT_SECONDS } from "~/src/integrations/polar/polar.constants"
 import { updatePolarCustomerEmail } from "~/src/integrations/polar/polar.customers"
 
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+
+import { polarCustomer } from "~/src/lib/testing/lib/polar"
 
 const ACCOUNT = { email: "moved@example.test", id: "01900000-0000-7000-8000-0000000000c1" }
 

@@ -28,7 +28,7 @@ export const LOCALE_FONTS: Record<SupportedLocale, readonly string[]> = {
 }
 ```
 
-`fontPreloads` in `src/lib/font-preloads.ts` macht daraus Preloads. Die Root-Route fügt sie als `link`-Tags nach dem Stylesheet `globals.css` hinzu, und der Worker (`src/server.ts`) sendet dieselben Schriften bei jeder HTML-Antwort in einem `Link`-Preload-Header, den Cloudflare als Early Hints wiederholt. Die Dateinamen der Schriften sind Inhalts-Hashes: Wenn du eine Schrift ersetzt, aktualisiere sowohl `fonts.css` als auch `constants/fonts.ts`.
+`fontPreloads` in `src/lib/seo/font-preloads.ts` macht daraus Preloads. Die Root-Route fügt sie als `link`-Tags nach dem Stylesheet `globals.css` hinzu, und der Worker (`src/server.ts`) sendet dieselben Schriften bei jeder HTML-Antwort in einem `Link`-Preload-Header, den Cloudflare als Early Hints wiederholt. Die Dateinamen der Schriften sind Inhalts-Hashes: Wenn du eine Schrift ersetzt, aktualisiere sowohl `fonts.css` als auch `constants/fonts.ts`.
 
 ## Markenkonstanten
 
@@ -61,7 +61,7 @@ Sie speisen den App-Namen und den 2FA-Aussteller in Better Auth, die Cookie-Name
 
 ## Logo und Medien
 
-- `Wordmark` (`src/presentation/components/custom/wordmark.tsx`) rendert das Logo, `APP_LOGO_PATH`, als Inline-SVG neben `APP_NAME`. Die Social Cards zeichnen denselben Pfad mit denselben Schriften; siehe [Suche und Social-Media-Vorschauen](/docs/features/seo). `HomeLink` (`home-link.tsx`) macht es in den Headern der Landingpage, des Blogs und der Kurse zum Link auf die Startseite; siehe [Landingpage](/docs/features/landing-page).
+- `Wordmark` (`src/presentation/components/custom/navigation/wordmark.tsx`) rendert das Logo, `APP_LOGO_PATH`, als Inline-SVG neben `APP_NAME`. Die Social Cards zeichnen denselben Pfad mit denselben Schriften; siehe [Suche und Social-Media-Vorschauen](/docs/features/seo). `HomeLink` (`home-link.tsx`) macht es in den Headern der Landingpage, des Blogs und der Kurse zum Link auf die Startseite; siehe [Landingpage](/docs/features/landing-page).
 - Der Build zeichnet das Favicon, das Touch-Icon und die Icons des Web-App-Manifests aus `APP_LOGO_PATH` (siehe [Icons und Web-App-Manifest](/docs/features/seo#icons-and-the-web-app-manifest)); Blogbilder liegen in `public/images/blog`.
 - Die Videos der Landingpage liegen in `src/presentation/assets/motion/<locale>` als WebM-Dateien mit WebP-Postern. Ein Poster muss die Abmessungen seines Videos beibehalten. Die Tour durch die Kursseiten, die auf Anforderung mit Bedienelementen abgespielt wird, hat zusätzlich einen MP4-Fallback und AVIF-Poster.
 

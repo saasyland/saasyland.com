@@ -1,23 +1,22 @@
 import { useFormatter, useTranslations } from "use-intl/react"
 
-import { COURSE_ACCESS_GRANTS } from "~/src/modules/lesson/lesson.access"
+import { OFFERED_COURSE_TIER } from "~/src/modules/license/license.constants"
 
 interface CourseAccessNames {
   readonly holders: string
-  readonly includedWith: string
   readonly offer: string
 }
+
+const COURSE_ACCESS_NAMES: readonly CourseAccessNames[] = [
+  { holders: "components.custom.pricing.courseAccess.holders", offer: `components.custom.pricing.tiers.${OFFERED_COURSE_TIER}.name` },
+]
 
 export const useCourseAccessNames = (): CourseAccessNames => {
   const t = useTranslations()
   const format = useFormatter()
 
   return {
-    holders: format.list(COURSE_ACCESS_GRANTS.map((grant) => t(grant.holders))),
-    includedWith: format.list(COURSE_ACCESS_GRANTS.flatMap((grant) => grant.includedWith).map((key) => t(key))),
-    offer: format.list(
-      COURSE_ACCESS_GRANTS.map((grant) => t(grant.offer)),
-      { type: "disjunction" },
-    ),
+    holders: format.list(COURSE_ACCESS_NAMES.map(({ holders }) => t(holders))),
+    offer: format.list(COURSE_ACCESS_NAMES.map(({ offer }) => t(offer))),
   }
 }

@@ -20,7 +20,7 @@ metaTitle: "Cookie なしのアナリティクス：ファネルとチャーン"
 
 ブラウザーには何も保存せず、ページにスクリプトも追加しません。Cloudflare Workers Analytics Engine の `saasyland_page_views` データセットに届くイベントは 2 種類です。
 
-- **Worker から読み込まれたページ。** `cloudflare.config.ts` の `runWorkerFirst` により、プリレンダリング済みのページを含むすべての HTML リクエストが Worker に届きます。`src/platform/worker/document-rewrites.ts` の `DOCUMENT_REWRITES` のエントリーがページの送信後に `waitUntil` で読み込む `src/lib/page-view-counter.ts` の `countPageView` は、ブラウザーのナビゲーションに対して Worker が返す HTML ページを数えます。対象は、`Sec-Fetch-Mode: navigate` と `Sec-Fetch-Dest: document` が付き、プリフェッチのヘッダーがない `GET` で、ユーザーエージェントがクローラーや Lighthouse を名乗らないブラウザーからのものです。他のサイトから開かれたページや直接読み込まれたページ、つまり訪問の最初のページ、再読み込み、新しいタブで開いたページがこれに当たります。サイト内のリンクは次のページを Worker に要求せずにブラウザーで描画するため、そうして開かれたページは数えず、ブラウザーもそのページについて何も送信しません。管理画面と顧客アプリは数えません。
+- **Worker から読み込まれたページ。** `cloudflare.config.ts` の `runWorkerFirst` により、プリレンダリング済みのページを含むすべての HTML リクエストが Worker に届きます。`src/integrations/cloudflare-workers/workers.document-rewrites.ts` の `PAGE_VIEW_TASKS` がすべてのページに対して実行する `src/integrations/cloudflare-analytics-engine/analytics-engine.page-views.ts` の `countPageView` は、ブラウザーのナビゲーションに対して Worker が返す HTML ページを数えます。対象は、`Sec-Fetch-Mode: navigate` と `Sec-Fetch-Dest: document` が付き、プリフェッチのヘッダーがない `GET` で、ユーザーエージェントがクローラーや Lighthouse を名乗らないブラウザーからのものです。他のサイトから開かれたページや直接読み込まれたページ、つまり訪問の最初のページ、再読み込み、新しいタブで開いたページがこれに当たります。サイト内のリンクは次のページを Worker に要求せずにブラウザーで描画するため、そうして開かれたページは数えず、ブラウザーもそのページについて何も送信しません。管理画面と顧客アプリは数えません。
 - **開始された決済。** `src/modules/order/order.checkout.ts` の `createCheckout` は、Polar で開始するすべての決済を、商品のプランとともに数えます。
 
 各イベントが記録するのは次のフィールドだけです。
@@ -58,7 +58,7 @@ IP アドレス、ユーザーエージェント、Cookie、識別子はいず�
 7. **有効化されたライセンス**: 各ライセンスの最初の有効化から。
 8. **生成されたプロジェクト**: 各ライセンスで最初にテンプレートをダウンロードした記録から。
 
-データベースのステップは `src/modules/order/use-cases/get-sales-funnel.ts` の `getSalesFunnel` が、Analytics Engine のステップは `src/lib/analytics.ts` の `getTraffic` が読み込みます。
+データベースのステップは `src/modules/order/use-cases/get-sales-funnel.ts` の `getSalesFunnel` が、Analytics Engine のステップは `src/integrations/cloudflare-analytics-engine/analytics-engine.traffic.ts` の `getTraffic` が読み込みます。
 
 ## リテンションとチャーン
 
@@ -70,7 +70,7 @@ IP アドレス、ユーザーエージェント、Cookie、識別子はいず�
 2. Cloudflare ダッシュボードで、そのアカウントに対する **Account Analytics Read** 権限を持つ API トークンを作成します。
 3. そのトークンを `CLOUDFLARE_ANALYTICS_TOKEN` として Worker に追加します。たとえば、`cloudflare.config.ts` にある本番 Worker の `name` を指定して `vp exec cf workers secrets update CLOUDFLARE_ANALYTICS_TOKEN --worker <name>` を実行します。デプロイは自分がアップロードしないシークレットを残すため、トークンはデプロイ後も保持されます。SQL API には、Drizzle Kit がすでに使っているシークレットの `CLOUDFLARE_ACCOUNT_ID` も必要です。
 
-トークンが設定されるまでは、トラフィックの各セクションがその旨を表示してこのページにリンクし、ファネルは数えられないステップに印を付けます。リテンションとチャーンはその間も表示されます。`test` モードは両方のシークレットを宣言しており、`.env.test` にはダミーの値が入っています。その値は `src/platform/testing/mocks/analytics-engine.ts` にあるプロバイダーのテストダブルが確認するため、Cloudflare に届くテストはありません。
+トークンが設定されるまでは、トラフィックの各セクションがその旨を表示してこのページにリンクし、ファネルは数えられないステップに印を付けます。リテンションとチャーンはその間も表示されます。`test` モードは両方のシークレットを宣言しており、`.env.test` にはダミーの値が入っています。その値は `src/lib/testing/mocks/analytics-engine.ts` にあるプロバイダーのテストダブルが確認するため、Cloudflare に届くテストはありません。
 
 `cloudflare.config.ts` では Workers の `observability` も有効になっているため、失敗したサーバー関数や失敗した Analytics Engine のクエリの `console.error` 出力を含む Worker のログを Cloudflare ダッシュボードで確認できます。また、リクエスト内の D1、KV、R2、`fetch` の呼び出しをコードなしで計測する Workers のトレースを `TRACES_HEAD_SAMPLING_RATE` で決まる割合のリクエストで有効にし、捕捉されなかった例外、失敗した呼び出し、`5xx` のレスポンス、ログに出したエラーを Issue にまとめる Workers Issues も有効にしています（[Traces](https://developers.cloudflare.com/workers/observability/traces/)、[Issues](https://developers.cloudflare.com/workers/observability/issues/)）。
 

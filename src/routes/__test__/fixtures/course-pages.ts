@@ -2,8 +2,6 @@ import type { ComponentProps } from "react"
 
 import { vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { COURSE_ACCESS_TEST_NAMES } from "~/src/modules/course/__test__/fixtures/course-access.messages"
@@ -16,9 +14,9 @@ import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import type { sendVerificationEmailMutation } from "~/src/modules/verification/use-cases/send-verification-email"
 import type { Video } from "~/src/modules/video/video.types"
 
-import type { VideoPlayer } from "~/src/presentation/components/custom/video-player"
+import { present } from "~/src/lib/testing/lib/present"
 
-import { ROUTES } from "~/src/routes"
+import type { VideoPlayer } from "~/src/presentation/components/custom/courses/video-player"
 
 export type PlayerProps = ComponentProps<typeof VideoPlayer>
 
@@ -103,10 +101,6 @@ export const withOffer = (message: string): string => formattedText({ message, v
 
 export const withRedirect = ({ page, path }: { readonly page: string; readonly path: string }): string =>
   `${page}?${new URLSearchParams({ redirect: path }).toString()}`
-
-export const SIGNED_IN_UNLOCK = ROUTES.COURSES
-
-export const SIGNED_OUT_UNLOCK = withRedirect({ page: ROUTES.AUTH.SIGN_UP, path: SIGNED_IN_UNLOCK })
 
 export const PLAYBACK: Video["playback"] = {
   captions: [],

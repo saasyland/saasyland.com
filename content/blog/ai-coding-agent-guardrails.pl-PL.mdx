@@ -141,16 +141,16 @@ Każdy z nich zdarzył się w naszych repozytoriach i na każdy jest rozwiązani
 
 Regułę można umieścić w ośmiu miejscach. Różnią się tym, kiedy działają, kto może je obejść i ile kosztuje ich napisanie.
 
-| Warstwa                        | Kiedy działa                       | Kto ją obejdzie                                                | Najlepsza do                                                                        | W saasyland.com                                                                                                                                                                                                                                                                 |
-| ------------------------------ | ---------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Plik instrukcji                | Na początku sesji                  | Każdy, po cichu                                                | Intencji, osądu, wskazań na kontrole                                                | `AGENTS.md`: reguły, definicja ukończenia i lista przeglądu przez człowieka                                                                                                                                                                                                     |
-| Uprawnienia i hooki agenta     | Przed każdym wywołaniem narzędzia  | Osoba, która uruchamia agenta, albo polecenie zapisane inaczej | Poleceń, które nigdy nie mogą się wykonać, ścieżek, których agent nie może edytować | `.claude/settings.json` odrzuca force-pushe, `--no-verify`, wdrożenia i odczyt plików z sekretami, a przed edycją pliku `.env` pyta o zgodę; hook formatuje i lintuje każdą edycję                                                                                              |
-| Kompilator i edytor            | Gdy agent pisze                    | Nikt, jeśli działa                                             | Błędnych kształtów, nieobsłużonych przypadków                                       | TypeScript z `strict`, `exactOptionalPropertyTypes` i `noUncheckedIndexedAccess`                                                                                                                                                                                                |
-| Hooki Gita                     | Przy każdym commicie               | `--no-verify`                                                  | Szybkich kontroli, formatu komunikatu commita                                       | `pre-commit` sprawdza typy, powtórzony kod, komentarze, tłumaczenia i treści oraz formatuje i lintuje pliki przygotowane do commita; `prepare-commit-msg` odrzuca temat, który nie jest konwencjonalny, a `commit-msg` odrzuca przypisanie autorstwa AI i commit bez zgłoszenia |
-| Wymagane kontrole CI           | Przy każdym pushu do pull requesta | Administratorzy, jeśli reguła gałęzi im na to pozwala          | Wszystkiego, co może rozstrzygnąć program                                           | `bun run check`, `bun run test:coverage`, build testowy, zestaw testów przeglądarkowych i przesłanie Workera, które otwiera się pod własnym adresem podglądu pull requesta                                                                                                      |
-| Reguły gałęzi                  | Przy scalaniu i pushu              | Administratorzy organizacji                                    | Metody scalania, historii, force-pushy, wymaganych kontroli                         | Kolejka scalania, tylko squash, liniowa historia, bez force-pushy i usuwania oraz wymagane kontrole CI, w tym zestaw testów przeglądarkowych w Chromium i w WebKit                                                                                                              |
-| Kontrole wdrożenia             | Przed przesłaniem i po nim         | Ten, kto wdraża                                                | Sekretów, bindingów, działania na żywo                                              | Bindingi sprawdzane w każdym pull requeście i w kolejce scalania, a wdrażane są tylko commity przetestowane przez CI; w lokalnych skryptach wdrożenia wartości zastępcze sekretów odrzucane przed buildem i kontrole działającej witryny po wdrożeniu                           |
-| Drugi klucz w rękach człowieka | Na prośbę                          | Nikt inny                                                      | Zmian nieodwracalnych i przesuwających pieniądze, wydań                             | Etykieta od człowieka na każdym pull requeście, który zmienia ścieżkę wymagającą przeglądu przez człowieka; wydania CLI czekające na npm, aż człowiek zatwierdzi je uwierzytelnianiem dwuskładnikowym                                                                           |
+| Warstwa                        | Kiedy działa                       | Kto ją obejdzie                                                | Najlepsza do                                                                        | W saasyland.com                                                                                                                                                                                                                                       |
+| ------------------------------ | ---------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Plik instrukcji                | Na początku sesji                  | Każdy, po cichu                                                | Intencji, osądu, wskazań na kontrole                                                | `AGENTS.md`: reguły, definicja ukończenia i lista przeglądu przez człowieka                                                                                                                                                                           |
+| Uprawnienia i hooki agenta     | Przed każdym wywołaniem narzędzia  | Osoba, która uruchamia agenta, albo polecenie zapisane inaczej | Poleceń, które nigdy nie mogą się wykonać, ścieżek, których agent nie może edytować | `.claude/settings.json` odrzuca force-pushe, `--no-verify`, wdrożenia i odczyt plików z sekretami, a przed edycją pliku `.env` pyta o zgodę; hook formatuje i lintuje każdą edycję                                                                    |
+| Kompilator i edytor            | Gdy agent pisze                    | Nikt, jeśli działa                                             | Błędnych kształtów, nieobsłużonych przypadków                                       | TypeScript z `strict`, `exactOptionalPropertyTypes` i `noUncheckedIndexedAccess`                                                                                                                                                                      |
+| Hooki Gita                     | Przy każdym commicie               | `--no-verify`                                                  | Szybkich kontroli, formatu komunikatu commita                                       | `pre-commit` sprawdza typy, powtórzony kod, komentarze, tłumaczenia i treści oraz formatuje i lintuje pliki przygotowane do commita; `commit-msg` odrzuca temat, który nie jest konwencjonalny, przypisanie autorstwa AI i commit bez zgłoszenia      |
+| Wymagane kontrole CI           | Przy każdym pushu do pull requesta | Administratorzy, jeśli reguła gałęzi im na to pozwala          | Wszystkiego, co może rozstrzygnąć program                                           | `bun run check`, `bun run test:coverage`, build testowy, zestaw testów przeglądarkowych i przesłanie Workera, które otwiera się pod własnym adresem podglądu pull requesta                                                                            |
+| Reguły gałęzi                  | Przy scalaniu i pushu              | Administratorzy organizacji                                    | Metody scalania, historii, force-pushy, wymaganych kontroli                         | Kolejka scalania, tylko squash, liniowa historia, bez force-pushy i usuwania oraz wymagane kontrole CI, w tym zestaw testów przeglądarkowych w Chromium i w WebKit                                                                                    |
+| Kontrole wdrożenia             | Przed przesłaniem i po nim         | Ten, kto wdraża                                                | Sekretów, bindingów, działania na żywo                                              | Bindingi sprawdzane w każdym pull requeście i w kolejce scalania, a wdrażane są tylko commity przetestowane przez CI; w lokalnych skryptach wdrożenia wartości zastępcze sekretów odrzucane przed buildem i kontrole działającej witryny po wdrożeniu |
+| Drugi klucz w rękach człowieka | Na prośbę                          | Nikt inny                                                      | Zmian nieodwracalnych i przesuwających pieniądze, wydań                             | Etykieta od człowieka na każdym pull requeście, który zmienia ścieżkę wymagającą przeglądu przez człowieka; wydania CLI czekające na npm, aż człowiek zatwierdzi je uwierzytelnianiem dwuskładnikowym                                                 |
 
 O tym, gdzie trafia reguła, decydują dwie zasady.
 
@@ -242,15 +242,15 @@ Wszystkie luki z tabeli zamknęliśmy następnego dnia, w #274. `code-style/no-c
 
 Nasza kontrola wpisów na liście zmian pokazuje krok 4. Przebieg CI pull requesta kończy się błędem, dopóki nie istnieje wpis nazwany jego numerem, a komunikat jest zarazem poprawką:
 
-```ts title="src/platform/checks/check-content.ts"
+```ts title="src/lib/checks/check-content.ts"
 export const pullRequestEntryProblems = ({ ref, root = process.cwd() }: { ref: string; root?: string }): string[] => {
   const pullRequest = pullRequestOf(ref)
 
-  if (pullRequest === undefined || existsSync(join(root, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
-    return []
+  if (pullRequest && !existsSync(join(root, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
+    return [`Pull request #${pullRequest} has no changelog entry: add ${CHANGELOG_DIRECTORY}/${pullRequest}.<locale>.mdx in every locale`]
   }
 
-  return [`Pull request #${pullRequest} has no changelog entry: add ${CHANGELOG_DIRECTORY}/${pullRequest}.<locale>.mdx in every locale`]
+  return []
 }
 ```
 
@@ -258,12 +258,12 @@ export const pullRequestEntryProblems = ({ ref, root = process.cwd() }: { ref: s
 
 React renderuje stronę dwa razy, raz na serwerze i raz w przeglądarce, a oba renderowania muszą wypisać ten sam tekst. Każdy komponent, który podczas renderowania odczytuje zegar albo ustawienia regionalne przeglądarki, wypisuje w każdym z tych miejsc coś innego, a React zgłasza błąd #418 i renderuje stronę od nowa. Pull request #198 naprawił jeden taki błąd: strona administracyjna wypisywała na serwerze „aktywny 48 sekund temu”, a w przeglądarce „aktywny 49 sekund temu”. Audyt znalazł jeszcze trzy błędy tego samego rodzaju. Stopka wypisywała `new Date().getFullYear()`, co od 1 stycznia aż do następnego wdrożenia zepsułoby każdą stronę ze stopką. Panel płatności porównywał zegar serwera z zegarem przeglądarki. Wykres formatował liczby przez `toLocaleString()`.
 
-Naprawienie czterech błędów zostawiłoby piąty kolejnemu agentowi. Pull request #201 naprawił te trzy i dodał regułę `hydration/no-clock-or-locale-in-render` jako małą wtyczkę oxlint w `src/platform/lint/hydration-plugin.ts`. Zgłasza ona `new Date()` bez argumentu, `Date.now` i metody `toLocale…String` wszędzie, gdzie wykonują się podczas renderowania, i dopuszcza je tylko w funkcjach, które wykonują się później: w obsłudze zdarzeń, funkcjach zapytań i mutacji, efektach i licznikach czasu. Widać w niej każdy krok opisanej wyżej metody:
+Naprawienie czterech błędów zostawiłoby piąty kolejnemu agentowi. Pull request #201 naprawił te trzy i dodał regułę `hydration/no-clock-or-locale-in-render` jako małą wtyczkę oxlint w `src/lib/lint/hydration-plugin.ts`. Zgłasza ona `new Date()` bez argumentu, `Date.now` i metody `toLocale…String` wszędzie, gdzie wykonują się podczas renderowania, i dopuszcza je tylko w funkcjach, które wykonują się później: w obsłudze zdarzeń, funkcjach zapytań i mutacji, efektach i licznikach czasu. Widać w niej każdy krok opisanej wyżej metody:
 
 - **Pytanie jest dokładne:** czy kod renderujący odczytuje zegar albo ustawienia regionalne środowiska uruchomieniowego? Pierwotny błąd siedział w callbacku `.map`, który prosty wzorzec uznałby za funkcję odroczoną.
 - **Komunikaty są instrukcjami:** „Use an instant both share, such as a query’s dataUpdatedAt or a build-time value, or read the clock in an event handler, an effect or a query function.”
 - **Sprawdzono ją na znanych przypadkach:** na `main` zgłosiła dokładnie pięć miejsc znalezionych w audycie, trzy naprawione w tym pull requeście i dwa z #198.
-- **Jej wyjątki są kodem:** odroczone wywołania to trzy nazwane listy we wtyczce, a dokumentacja mówi, że nowy wpis dopisuje się tam „z przypadkiem w `src/platform/lint/__test__/hydration-plugin.test.ts`, nigdy komentarzem wyłączającym regułę”. Gdy #201 został scalony, własny zestaw testów reguły miał 28 poprawnych i niepoprawnych przypadków.
+- **Jej wyjątki są kodem:** odroczone wywołania to trzy nazwane listy we wtyczce, a dokumentacja mówi, że nowy wpis dopisuje się tam „z przypadkiem w `src/lib/lint/__test__/hydration-plugin.test.ts`, nigdy komentarzem wyłączającym regułę”. Gdy #201 został scalony, własny zestaw testów reguły miał 28 poprawnych i niepoprawnych przypadków.
 
 ### Przykład z praktyki: wynik audytu staje się kontrolą treści
 
@@ -271,13 +271,13 @@ Kontrole nie są tylko dla kodu. Nasz serwis, dokumentacja i blog istnieją w <R
 
 Audyt spójności z 15 listopada znalazł ścieżki plików i polecenia przetłumaczone na liście dowodów na stronie głównej: `bun run テスト` po japońsku, `src/intégrations/` po francusku i `copertura/copertura-riepilogo.json` po włosku. Przyczyną był kod umieszczony w tekście do tłumaczenia. Pull request #169 przeniósł ścieżki i polecenia do wartości dostarczanych przez kod i sprawił, że kontrola treści odrzuca każde tłumaczenie, które w porównaniu ze stroną angielską dodaje, pomija albo zmienia fragment kodu inline, komponent, link albo wiersz tabeli. Tłumacz, człowiek czy agent, nie może już przetłumaczyć polecenia, bo kontrola porównuje każdy fragment kodu bajt po bajcie.
 
-Następnego dnia #220 zrobił to samo dla formy zwracania się do czytelnika. Każdy język zwraca się do czytelnika w jeden sposób, niemiecki przez `du`, a francuski przez `vous`, a agenci przeskakiwali między formami w obrębie jednej strony. Przed zmianą niemieckie komunikaty używały formalnych `Sie`, `Ihr` i `Ihnen` 363 razy, a niemiecka dokumentacja, wpisy i pozostałe treści 1041 razy; po niej ani razu. Reguła jest teraz w `src/platform/translations/forms-of-address.ts`, razem ze słowami, których dany język nie może używać, a kontrole komunikatów i treści odrzucają każdy tekst, który zawiera któreś z nich. Kontrola znalazła pierwszy prawdziwy przypadek w ciągu godziny, w niemieckim zdaniu z sekcji o rozwiązywaniu problemów, i #222 go naprawił. Musiała się też nauczyć, czego nie może zgłaszać: francuskie „ton” zostaje poza listą, bo to także rzeczownik oznaczający ton.
+Następnego dnia #220 zrobił to samo dla formy zwracania się do czytelnika. Każdy język zwraca się do czytelnika w jeden sposób, niemiecki przez `du`, a francuski przez `vous`, a agenci przeskakiwali między formami w obrębie jednej strony. Przed zmianą niemieckie komunikaty używały formalnych `Sie`, `Ihr` i `Ihnen` 363 razy, a niemiecka dokumentacja, wpisy i pozostałe treści 1041 razy; po niej ani razu. Reguła jest teraz w `src/lib/translations/forms-of-address.ts`, razem ze słowami, których dany język nie może używać, a kontrole komunikatów i treści odrzucają każdy tekst, który zawiera któreś z nich. Kontrola znalazła pierwszy prawdziwy przypadek w ciągu godziny, w niemieckim zdaniu z sekcji o rozwiązywaniu problemów, i #222 go naprawił. Musiała się też nauczyć, czego nie może zgłaszać: francuskie „ton” zostaje poza listą, bo to także rzeczownik oznaczający ton.
 
 ### Przykład z praktyki: bez komentarzy, egzekwowane przez parser
 
-Audyt powyżej pokazał, że naszą regułę zakazu komentarzy egzekwuje tylko przypadek. Oto reguła, która zamknęła tę lukę, napisana pod API reguł ESLint, które ładuje też Oxlint („Oxlint’s plugin API is compatible with ESLint v9+”); nasza to `code-style/no-comments` w `src/platform/lint/code-style-plugin.ts`, w obecnej postaci, z jedynym wyjątkiem, który zyskała później: na rzadki komentarz, który jest naprawdę potrzebny, pozwala jeden wiersz z linkiem do miejsca z uzasadnieniem:
+Audyt powyżej pokazał, że naszą regułę zakazu komentarzy egzekwuje tylko przypadek. Oto reguła, która zamknęła tę lukę, napisana pod API reguł ESLint, które ładuje też Oxlint („Oxlint’s plugin API is compatible with ESLint v9+”); nasza to `code-style/no-comments` w `src/lib/lint/code-style-plugin.ts`, w obecnej postaci, z jedynym wyjątkiem, który zyskała później: na rzadki komentarz, który jest naprawdę potrzebny, pozwala jeden wiersz z linkiem do miejsca z uzasadnieniem:
 
-```ts title="src/platform/lint/code-style-plugin.ts"
+```ts title="src/lib/lint/code-style-plugin.ts"
 export const isLinkComment = ({
   comment,
   comments,
@@ -326,7 +326,7 @@ Reguła lintera wciąż ma dwa martwe punkty. Nie widzi plików, które linter p
 
 ### Gdy reguła rodzi rytuał, popraw regułę
 
-Kontrola, która jest odrobinę błędna, nie jest przez agentów ignorowana. Jest wykonywana, i to na masową skalę. Nasza reguła `no-magic-numbers` dopuszczała tylko `0`, więc agenci nazywali każdą `1`: `SINGLE_CALL`, `NEXT`, `STEP`, `FIRST_LETTER`, `ZERO_TICK`, `NO_OFFSET`. Każda stała była poprawna i każda utrudniała czytanie kodu. Pull request #230 dopuścił `0` i `1` jako literały i wstawił z powrotem w miejsca użycia 72 stałe, które istniały tylko dla reguły, zachowując te, które mają własne znaczenie, takie jak `FAILURE_EXIT_CODE` i `INCLUSIVE_END`. Lekcja jest ogólna: gdy widzisz wzorzec posłuszeństwa, którego nie napisałby żaden człowiek, taki jak stałe równe jeden, puste changesety albo komentarz wyłączający z pieczołowicie napisanym uzasadnieniem, zmień regułę, a nie kod.
+Kontrola, która jest odrobinę błędna, nie jest przez agentów ignorowana. Jest wykonywana, i to na masową skalę. Nasza reguła `no-magic-numbers` dopuszczała tylko `0`, więc agenci nazywali każdą `1`: `SINGLE_CALL`, `NEXT`, `STEP`, `FIRST_LETTER`, `ZERO_TICK`, `NO_OFFSET`. Każda stała była poprawna i każda utrudniała czytanie kodu. Pull request #230 dopuścił `0` i `1` jako literały i wstawił z powrotem w miejsca użycia 72 stałe, które istniały tylko dla reguły, zachowując te, które mają własne znaczenie, takie jak `FAILURE_EXIT_CODE` i `FIRST_SEQUENCE`. Lekcja jest ogólna: gdy widzisz wzorzec posłuszeństwa, którego nie napisałby żaden człowiek, taki jak stałe równe jeden, puste changesety albo komentarz wyłączający z pieczołowicie napisanym uzasadnieniem, zmień regułę, a nie kod.
 
 ## Ścieżki wymagające przeglądu przez człowieka: co potrzebuje drugiego klucza
 
@@ -337,7 +337,7 @@ Niektóre zmiany są błędne w sposób, który przechodzi wszystkie testy, bo a
 | Stan nieodwracalny                | Migracja, która przechodzi wszystkie testy, wciąż może stracić dane produkcyjne i nie da się jej cofnąć | `src/integrations/drizzle-orm/migrations/`                                                                                          |
 | Pieniądze                         | Błędna obsługa webhooka jest poprawna, dopóki nie przyjdzie ponowienie, zwrot albo chargeback           | `src/modules/license/license.webhooks.ts`, `src/modules/license/use-cases/`, `src/integrations/polar/`, `src/integrations/affonso/` |
 | Tożsamość i uprawnienia           | Działające logowanie nie dowodzi niczego o wygasaniu, unieważnianiu ani rolach                          | `src/integrations/better-auth/` wraz z uprawnieniami w `auth.access.ts` oraz `src/modules/lesson/lesson.access.ts`                  |
-| Kontrakty, od których zależą inni | Oprogramowanie, którego nie wdrażasz, psuje się, gdy one się zmieniają                                  | `src/modules/license/license.api.ts` i `src/routes/api/cli.v1.*`, API licencji CLI                                                  |
+| Kontrakty, od których zależą inni | Oprogramowanie, którego nie wdrażasz, psuje się, gdy one się zmieniają                                  | `src/modules/license/license.api*.ts` i `src/routes/api/cli.v1.*`, API licencji CLI                                                 |
 | Sekrety i konfiguracja wdrożenia  | Zapisanie sekretu w logach albo wysłanie go dalej działa bez zarzutu                                    | `cloudflare.config.ts`, `.env*` i wszystko, co czyta sekret                                                                         |
 | Same bariery                      | Agent, który może edytować kontrolę, może ją przejść                                                    | `.github/workflows/`, `vite.config.ts`, skrypty kontroli i wtyczki lintera                                                          |
 
@@ -351,7 +351,7 @@ Nasz `AGENTS.md` podaje tę listę i każdemu wpisowi daje uzasadnienie, co poma
 
 ### Kontrole też są ścieżką wymagającą przeglądu przez człowieka
 
-Odkrycie METR o agentach, które edytują testy i kod punktujący, to powód, dla którego istnieje ostatni wiersz tabeli. Agent poproszony o to, żeby nieprzechodząca kontrola przeszła, ma dwie możliwości: naprawić kod albo osłabić kontrolę. Druga jest często krótsza. Pliki, które definiują Twoje kontrole blokujące, czyli workflowy CI, konfiguracja lintera i typów, progi pokrycia i skrypty kontroli, potrzebują więc tego samego drugiego klucza co kod płatności. Nasza lista wymienia `.github/workflows/`, `vite.config.ts`, gdzie są reguły lintera i progi pokrycia, skrypty kontroli w `src/platform/checks/` i wtyczki lintera, więc zmiana któregokolwiek z nich czeka na zgodę człowieka.
+Odkrycie METR o agentach, które edytują testy i kod punktujący, to powód, dla którego istnieje ostatni wiersz tabeli. Agent poproszony o to, żeby nieprzechodząca kontrola przeszła, ma dwie możliwości: naprawić kod albo osłabić kontrolę. Druga jest często krótsza. Pliki, które definiują Twoje kontrole blokujące, czyli workflowy CI, konfiguracja lintera i typów, progi pokrycia i skrypty kontroli, potrzebują więc tego samego drugiego klucza co kod płatności. Nasza lista wymienia `.github/workflows/`, `vite.config.ts`, gdzie są reguły lintera i progi pokrycia, skrypty kontroli w `src/lib/checks/` i wtyczki lintera, więc zmiana któregokolwiek z nich czeka na zgodę człowieka.
 
 ### Zgoda należy do diffu, a nie do prozy
 
@@ -407,7 +407,7 @@ Zestaw testów przeglądarkowych robi więcej, niż uruchamia własne asercje. T
 ```ts title="e2e/fixtures/test.ts"
 const reportCspViolations = (prefix: string): void => {
   document.addEventListener("securitypolicyviolation", ({ blockedURI, lineNumber, sourceFile, violatedDirective }) => {
-    console.error(`${prefix} ${violatedDirective} blocked ${blockedURI} in ${sourceFile}:${String(lineNumber)}`)
+    console.error(`${prefix} ${violatedDirective} blocked ${blockedURI} in ${sourceFile}:${lineNumber}`)
   })
 }
 ```
@@ -416,16 +416,16 @@ Ten sam zestaw uruchamia skany dostępności axe w obu motywach kolorystycznych.
 
 ### Kontrole builda i wdrożenia
 
-`src/platform/build/verify-build.ts` sprawdza właściwości wyniku builda, których nie widzi żaden test jednostkowy: każda opublikowana strona dokumentacji i każdy wpis zostały prerenderowane, żaden moduł przeznaczony tylko dla serwera nie trafił do skryptu przeglądarki, każdy język ma swój indeks wyszukiwania, a kod, który Worker ładuje przy zimnym starcie, mieści się w budżecie bajtów, bez pakietów, które należą do konkretnych żądań:
+`src/lib/build/verify-build.ts` sprawdza właściwości wyniku builda, których nie widzi żaden test jednostkowy: każda opublikowana strona dokumentacji i każdy wpis zostały prerenderowane, żaden moduł przeznaczony tylko dla serwera nie trafił do skryptu przeglądarki, każdy język ma swój indeks wyszukiwania, a kod, który Worker ładuje przy zimnym starcie, mieści się w budżecie bajtów, bez pakietów, które należą do konkretnych żądań:
 
-```ts title="src/platform/build/verify-build.ts"
-const BOOT_CLOSURE_MAX_BYTES = 51_200
-const HEAVY_PACKAGE_MODULE = /^\/\/ node_modules\/(?:\.bun\/[^/\n]+\/node_modules\/)?(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
+```ts title="src/lib/build/verify-build.ts"
+export const BOOT_CLOSURE_MAX_BYTES = 1_600_000
+const HEAVY_PACKAGE_MODULE = /^\/\/ node_modules\/(?:\.bun\/[^/\n]+\/node_modules\/)?(?<name>drizzle-orm|resend)\//gmu
 ```
 
 Wdrożenie ma własne kontrole. W listopadzie produkcyjny plik środowiskowy wciąż zawierał `AUTH_GOOGLE_CLIENT_ID="[UPDATE]"`, wdrożenie go przesłało, bo odrzucało tylko puste wartości, a logowanie przez Google kończyło się błędem `invalid_client`. Pull request #223 sprawił, że wdrożenie odrzuca wartości zastępcze, zanim zacznie budować: wartość w nawiasach kwadratowych albo jedno z krótkiej listy słów, pisane dowolną wielkością liter.
 
-```ts title="src/platform/deploy-secrets.ts"
+```ts title="src/lib/deploy/deploy-secrets.ts"
 export const SECRET_PLACEHOLDER_WORDS = ["changeme", "placeholder", "replaceme", "tbd", "todo", "update"] as const
 ```
 

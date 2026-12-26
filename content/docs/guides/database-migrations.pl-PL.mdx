@@ -17,6 +17,19 @@ bun run db:generate
 3. Przejrzyj wygenerowany plik i dodaj go do commita razem ze zmianą schematu. Migracja, która tworzy tabelę `__new_<table>`, przebudowuje tabelę `<table>`: drizzle-kit tworzy nową, kopiuje do niej każdy wiersz i usuwa starą, więc sprawdź, czy ta przebudowa to zmiana, o którą Ci chodziło. Każdy plik w `src/integrations/drizzle-orm/migrations/` przegląda człowiek, ponieważ CI stosuje go w produkcyjnej bazie danych, gdy tylko pull request zostanie scalony, i nie da się tego cofnąć.
 4. Zastosuj go w bazie, z którą pracujesz. `bun run dev` stosuje go w lokalnej bazie deweloperskiej przy starcie; `deploy:preview`, `deploy:production` i CI stosują go w bazie preview lub produkcyjnej przed wdrożeniem. [Baza danych](/docs/tooling/database) wymienia polecenia, które stosują i wyświetlają migracje każdej bazy danych.
 
+## Starszy kod [#older-code]
+
+Migracja działa z kodem sprzed niej i z kodem po niej. Wdrożenie stosuje migrację, gdy poprzedni Worker wciąż odpowiada odwiedzającym, a powrót do wcześniejszej wersji zostawia nowy schemat. Nowa tabela lub nowa kolumna jest bezpieczna, bo starszy kod nigdy jej nie czyta. Usunięta lub przemianowana psuje każde żądanie, które wciąż z niej korzysta.
+
+`bun run check:migrations`, które jest częścią `bun run check`, stosuje każdą migrację w pustej bazie danych i kończy się błędem, gdy nowa zabiera kolumnę, którą schemat miał przed nią. Przebudowa, która zachowuje każdą kolumnę, przechodzi.
+
+Kolumnę usuwaj w dwóch wydaniach:
+
+1. W pierwszym wydaniu usuń kolumnę z kodu i ze schematu, a potem uruchom `bun run db:generate`. Zastąp `DROP` zapisany przez drizzle-kit instrukcją `SELECT 1;`, aby baza zachowała kolumnę. Nowe wiersze już jej nie wypełniają, więc musi przyjmować wiersze bez wartości.
+2. W późniejszym wydaniu, gdy żadna działająca wersja nie czyta już kolumny, uruchom `bun run db:generate --custom --name=drop-<column>` i wpisz `DROP` w utworzonym pustym pliku.
+
+Nazwę kolumny zmieniaj tak samo: w pierwszym wydaniu dodaj nową i skopiuj wartości, a starą usuń w późniejszym wydaniu.
+
 ## Konwencje schematu
 
 - Daty to `integer(..., { mode: "timestamp_ms" })` z wartością domyślną `(unixepoch() * 1000)`. Tabele dostają `createdAt` i `updatedAt` z `...timestamps()` w `src/integrations/drizzle-orm/drizzle.columns.ts`.

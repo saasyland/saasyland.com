@@ -67,7 +67,6 @@
         "title": "Diese Lektion ist in {offer} enthalten",
         "body": "{offer} schaltet jede Lektion in jedem Kurs hier frei, und dein Fortschritt wird beim Ansehen gespeichert.",
         "cta": "{offer} holen",
-        "price": "{offer} · {price} einmalig",
         "signIn": "Du hast {offer} schon? <link>Anmelden</link>"
       },
       "confirm": {

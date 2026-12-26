@@ -4,17 +4,16 @@ import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
-import { fill } from "~/src/platform/testing/lib/fill"
-import { present } from "~/src/platform/testing/lib/present"
-
-import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.constants"
 import { matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { CSV_MEDIA_TYPE } from "~/src/modules/_core/constants/csv"
 import { DATA_GRID_ACTIONS_SIZE, DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/modules/_core/constants/data-grid"
 
-import { downloadFile } from "~/src/lib/download"
+import { downloadFile } from "~/src/lib/files/download"
+import { controlTimers, passTime } from "~/src/lib/testing/lib/clock"
+import { fill } from "~/src/lib/testing/lib/fill"
+import { present } from "~/src/lib/testing/lib/present"
 
 import { ChosenCount } from "~/src/presentation/components/custom/data-grid/__test__/fixtures/chosen-count"
 import {
@@ -32,13 +31,13 @@ import {
 } from "~/src/presentation/components/custom/data-grid/__test__/fixtures/data-grid"
 import type { DataGridProps } from "~/src/presentation/components/custom/data-grid/data-grid"
 
-vi.mock(import("~/src/lib/download"), { spy: true })
+vi.mock(import("~/src/lib/files/download"), { spy: true })
 
 const { empty, pagination, rows: rowMessages, selection, toolbar } = gridMessages
 
 const MANY_PEOPLE: Person[] = Array.from({ length: 23 }, (_, index) => ({
   age: 20 + index,
-  id: `person-${String(index)}`,
+  id: `person-${index}`,
   joined: new Date(Date.UTC(2026, 0, index + 1)),
   name: `Person ${String(index).padStart(2, "0")}`,
   role: "Engineer",
@@ -92,7 +91,7 @@ describe("data grid", () => {
     expect(screen.getByRole("columnheader", { name: /^Name/u })).toHaveStyle({ "--grid-pin-inset": "0px" })
     expect(screen.getByRole("columnheader", { name: /^Profile/u })).toHaveStyle({ "--grid-pin-inset": "0px" })
     expect(screen.getByRole("table").closest("[data-grid-id]")?.querySelector("style")?.textContent).toContain(
-      `@container grid (width < ${String(PINNED_COLUMNS * COLUMN_WIDTH + DATA_GRID_MIN_SCROLL_WIDTH)}px)`,
+      `@container grid (width < ${PINNED_COLUMNS * COLUMN_WIDTH + DATA_GRID_MIN_SCROLL_WIDTH}px)`,
     )
   })
 
@@ -400,7 +399,7 @@ describe("data grid row actions", () => {
 
     const widths = [...container.querySelectorAll("col")].map((col) => col.style.width)
 
-    expect(widths.at(-1)).toBe(`${String(DATA_GRID_ACTIONS_SIZE)}px`)
+    expect(widths.at(-1)).toBe(`${DATA_GRID_ACTIONS_SIZE}px`)
     expect(widths.at(-2)).toBe("")
   })
 })

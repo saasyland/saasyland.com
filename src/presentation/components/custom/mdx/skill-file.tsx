@@ -1,10 +1,10 @@
 import { type JSX, use } from "react"
 
-import { AGENTS_SKILLS, SKILL_FILE } from "~/src/platform/toolchain/skills"
+import { AGENTS_SKILLS, SKILL_FILE } from "~/src/modules/_core/constants/agent-files"
 
-import { loadSkillFile } from "~/src/lib/skill-files"
+import { loadSkillFile } from "~/src/lib/docs/skill-files"
 
-import { InlineCode } from "~/src/presentation/components/custom/inline-code"
+import { InlineCode } from "~/src/presentation/components/custom/mdx/inline-code"
 
 export const SkillFile = ({ name }: { readonly name: string }): JSX.Element => {
   const source = use(loadSkillFile(name))

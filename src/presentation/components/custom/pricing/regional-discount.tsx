@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { useFormatter } from "use-intl/react"
 
-import { REGIONAL_DISCOUNT_FORMAT, TIER_PRICE_SLOT } from "~/src/modules/license/license.pricing"
+import { REGIONAL_DISCOUNT_FORMAT, TIER_PRICE_SLOT } from "~/src/modules/license/license.constants"
 
 import { useTierPrices } from "~/src/hooks/use-tier-prices"
 

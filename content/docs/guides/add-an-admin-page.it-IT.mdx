@@ -13,7 +13,7 @@ Aggiungi il percorso a `ROUTES.ADMIN` in `src/routes.ts`, al suo posto in ordine
     ANALYTICS: "/admin/analytics",
 ```
 
-Quando la pagina appartiene a una funzionalità che un progetto può escludere, aggiungi il file di route, i suoi componenti, messaggi, test e dati e2e ai `files` di quella funzionalità in `src/platform/features/features.ts`, e il percorso, come `ROUTES.ADMIN.ANALYTICS`, ai suoi `names`, così che `bun run check:features` li rimuova insieme alla funzionalità, come ogni voce che nomina il percorso.
+Quando la pagina appartiene a una funzionalità che un progetto può escludere, aggiungi il file di route, i suoi componenti, messaggi, test e dati e2e ai `files` di quella funzionalità in `src/lib/features/features.ts`, e il percorso, come `ROUTES.ADMIN.ANALYTICS`, ai suoi `names`, così che `bun run check:features` li rimuova insieme alla funzionalità, come ogni voce che nomina il percorso.
 
 ## 2. Crea il file della route
 
@@ -126,4 +126,4 @@ Metti ogni widget, finestra di dialogo, modulo e insieme di colonne di tabella i
 
 - La guardia del layout controlla l’accesso alla pagina. Ogni funzione server chiamata dalla pagina richiede comunque `authorized(permission)`; vedi [Ruoli e permessi](/docs/guides/roles-and-permissions).
 - `/admin` è escluso dal prerendering.
-- Aggiungi i test delle route della funzionalità in `src/routes/__test__/admin-<feature>-routes.component.test.tsx` e `admin-<feature>-loaders.test.ts`, i test dei widget in `src/presentation/components/custom/admin/__test__/` e la pagina in `e2e/data/<feature>.pages.ts`. Elenca ogni flusso che la pagina aggiunge in `e2e/data/<feature>.flows.ts` con il test che lo esegue, cosa che `bun run check:flows` controlla, poi esegui `bun run check:i18n`, `bun run test:coverage` e `bun run check:features`.
+- Aggiungi i test delle route della funzionalità in `src/routes/__test__/admin-<feature>-routes.component.test.tsx` e `admin-<feature>-loaders.test.ts`, i test dei widget in `src/presentation/components/custom/admin/<feature>/__test__/` e la pagina in `e2e/data/<feature>.pages.ts`. Elenca ogni flusso che la pagina aggiunge in `e2e/data/<feature>.flows.ts` con il test che lo esegue, cosa che `bun run check:flows` controlla, poi esegui `bun run check:i18n`, `bun run test:coverage` e `bun run check:features`.

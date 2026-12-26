@@ -3,13 +3,16 @@ import type { ComponentProps, JSX } from "react"
 import { Check, CodeXml, type LucideIcon } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
+import { FEATURE_SOURCE_ICON_ID } from "~/src/modules/_core/constants/element-ids"
+
 import { FEATURE_SOURCE, FEATURE_SOURCES, type FeatureSource } from "~/src/data/feature-catalogue"
 
-import { cn } from "~/src/lib/cn"
-
 import { FeatureSourceIcon } from "~/src/presentation/components/custom/features/feature-source-icon"
-import { FEATURE_SOURCE_ICON_CLASSES, FEATURE_SOURCE_ICON_IDS } from "~/src/presentation/components/custom/features/feature-source-styles"
 import { IconSymbol } from "~/src/presentation/components/custom/icons/icon-symbol"
+
+import { FEATURE_SOURCE_ICON_CLASSES } from "~/src/presentation/styles/classes/features"
 
 const SOURCE_ICONS: Record<FeatureSource, LucideIcon> = {
   [FEATURE_SOURCE.CLI]: Check,
@@ -35,7 +38,7 @@ export const FeatureLegend = ({ className, ...props }: ComponentProps<"ul">): JS
         return (
           <li className="flex gap-2.5" key={source}>
             <FeatureSourceIcon>
-              <IconSymbol className={FEATURE_SOURCE_ICON_CLASSES[source]} symbolId={FEATURE_SOURCE_ICON_IDS[source]}>
+              <IconSymbol className={FEATURE_SOURCE_ICON_CLASSES[source]} symbolId={`${FEATURE_SOURCE_ICON_ID}-${source}`}>
                 <Icon strokeWidth={SOURCE_ICON_STROKE} />
               </IconSymbol>
             </FeatureSourceIcon>

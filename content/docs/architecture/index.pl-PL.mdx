@@ -10,7 +10,7 @@ Repozytorium saasyland.com to jedna aplikacja TanStack Start działająca jako C
 - **Moduły** (`src/modules/<table>`) istnieją tylko dla prawdziwych tabel bazy danych. Do modułu należą schemat Drizzle tabeli, schematy Zod, stałe, typy oraz przypadki użycia, które ją odczytują lub modyfikują.
 - **Integracje** (`src/integrations/<vendor>`) konfigurują zewnętrzne biblioteki i usługi.
 - **Warstwa prezentacji** (`src/presentation`) zawiera komponenty bazowe shadcn, komponenty aplikacji, szablony React Email, style, motyw i branding.
-- **Platforma** (`src/platform`) to to, na czym aplikacja jest budowana, sprawdzana i uruchamiana: obsługa żądań w Workerze, wtyczki budowania i serwera deweloperskiego, środowisko uruchomieniowe testów i wtyczki lintera.
+- **Platforma** (`src/integrations/cloudflare-workers`, `src/lib`) to to, na czym aplikacja jest budowana, sprawdzana i uruchamiana: obsługa żądań w Workerze, wtyczki budowania i serwera deweloperskiego, środowisko uruchomieniowe testów i wtyczki lintera.
 - **Kod współdzielony** znajduje się w `src/lib` (funkcje), `src/hooks` i `src/providers`, a **treści produktu**, takie jak menu, warianty licencji i warunki, w `src/data`.
 
 ## Zasady kształtujące kod

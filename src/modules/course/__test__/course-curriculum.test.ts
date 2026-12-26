@@ -9,8 +9,8 @@ import { lessonPageTitle } from "~/src/modules/course/course.utils"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 
-import { buildTitle } from "~/src/lib/seo"
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { buildTitle } from "~/src/lib/seo/seo"
 
 const CURRICULUM = readFileSync(COURSE_CURRICULUM_FILE, "utf8")
 

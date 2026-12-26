@@ -29,7 +29,7 @@ Der Player sieht nie einen Bucket-Schlüssel. Eine Serverfunktion ruft `createPl
 - `signature` ist ein HMAC-SHA-256 von `<videoId>.<expiry>` mit einem Schlüssel, der per HKDF aus `AUTH_SECRET` abgeleitet wird; so ist kein zusätzliches Secret nötig, und der Schlüssel dient keinem anderen Zweck.
 - Playlists verweisen über relative Pfade auf Renditions, Segmente und Untertitel, sodass ein signiertes Präfix den gesamten Stream abdeckt.
 
-`src/server.ts` übergibt jeden `/media/`-Request vor der Locale-Middleware und TanStack Start an seinen Eintrag in `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`), beantwortet jede Methode außer `GET` und `HEAD` mit `405` und fügt die üblichen Sicherheits-Header hinzu. Jeder Eintrag lädt seinen Handler per dynamischem `import()`: `serveBusinessLogo` für `/media/logos/`, `serveCover` für `/media/covers/`, `serveAttachment` für `/media/downloads/` und `serveMedia` (`src/modules/video/video.delivery.ts`) für jeden anderen Pfad. `serveMedia`:
+Jede Adresse unter `/media/` hat eine Server-Route in `src/routes`, die die Locale-Verarbeitung überspringt, jede Methode außer `GET` und `HEAD` mit `405` beantwortet und die üblichen Sicherheits-Header erhält: `media.logos.$.ts` führt `serveBusinessLogo` aus, `media.covers.$.ts` `serveCover`, `media.downloads.$.ts` `serveAttachment` und `media.$.ts` `serveMedia` (`src/modules/video/video.delivery.ts`) für jeden anderen Pfad. `serveMedia`:
 
 - gibt `404` für einen Pfad zurück, der keine aufgeführte Mediendatei ist, und `403` für eine abgelaufene oder falsche Signatur;
 - beantwortet `Range`-Requests mit `206` und `Content-Range` und mit `416` für einen Bereich außerhalb der Datei;
@@ -41,9 +41,9 @@ Lektionsmaterialien nutzen dasselbe Schema unter `/media/downloads/<expiry>.<sig
 
 Die Titelbilder der Kurse sind öffentlich und unsigniert, unter `/media/covers/<courseId>/<file>`, weil der Katalog, die Kursseiten und die Landingpage sie jedem Besucher zeigen. `serveCover` (`src/modules/course/course.delivery.ts`) antwortet mit `404` auf einen Pfad, der kein Titelbild nennt, und auf eine Datei, die nicht da ist, liefert das Titelbild mit <RepositoryFact name="cacheControlImmutable" /> (<RepositoryFact name="assetCacheDays" unit="day" />) aus und hält eine Kopie im Workers-Cache `covers`. Jedes neue Titelbild bekommt eine neue ID, daher veraltet keine zwischengespeicherte Kopie; siehe [Titelbilder der Kurse](/docs/features/courses#course-covers).
 
-Auch das Logo des Unternehmens ist öffentlich und unsigniert, unter `/media/logos/<file>`: Der R2-Schlüssel ist `logos/<logoId>.<extension>`, gebildet von `logoObjectKey` in `src/modules/business-profile/business-profile.logo.ts`, und `BUSINESS_LOGO_FORMATS` liefert seinen Medientyp, WebP oder PNG. `serveBusinessLogo` liefert es nach denselben Regeln aus und hält eine Kopie im Workers-Cache `logos`; `REQUEST_HANDLERS` führt seinen Handler vor denen der Kurse, daher erreicht sie `/media/logos/` nie. Siehe [Kontoeinstellungen](/docs/features/settings#business-profile).
+Auch das Logo des Unternehmens ist öffentlich und unsigniert, unter `/media/logos/<file>`: Der R2-Schlüssel ist `logos/<logoId>.<extension>`, gebildet von `logoObjectKey` in `src/modules/business-profile/business-profile.logo.ts`, und `BUSINESS_LOGO_FORMATS` liefert seinen Medientyp, WebP oder PNG. `serveBusinessLogo` liefert es nach denselben Regeln aus und hält eine Kopie im Workers-Cache `logos`; seine Route ist spezifischer als `media.$.ts`, die der Videos, deshalb wählt der Router sie. Siehe [Kontoeinstellungen](/docs/features/settings#business-profile).
 
-Jeder Handler, auch `serveBundle` für die Vorlagenpakete, liest sein Objekt mit `serveObject` (`src/lib/media-response.ts`): `HEAD` antwortet mit den Headern des Objekts, `GET` mit seinem Inhalt, und beide mit `404`, wenn der Bucket kein solches Objekt hat. `objectHeaders` schreibt die gemeinsamen Header `Cache-Control`, `Content-Length`, `Content-Type` und `ETag`, sodass ein Handler nur seine eigene Prüfung, seine eigenen Header wie `Content-Disposition` und bei Videos die Byte-Bereiche ergänzt.
+Jeder Handler, auch `serveBundle` für die Vorlagenpakete, liest sein Objekt mit `serveObject` (`src/lib/http/media-response.ts`): `HEAD` antwortet mit den Headern des Objekts, `GET` mit seinem Inhalt, und beide mit `404`, wenn der Bucket kein solches Objekt hat. `objectHeaders` schreibt die gemeinsamen Header `Cache-Control`, `Content-Length`, `Content-Type` und `ETag`, sodass ein Handler nur seine eigene Prüfung, seine eigenen Header wie `Content-Disposition` und bei Videos die Byte-Bereiche ergänzt.
 
 ## Uploads
 
@@ -61,7 +61,7 @@ Er enthält ein Objekt pro Release der CLI, das Vorlagen-Bundle des Releases unt
 
 ## Tests [#tests]
 
-In Vitest wird `cloudflare:workers` zu `src/platform/testing/mocks/cloudflare.ts` aufgelöst, das für jedes R2-Binding der Umgebung `test`, `MEDIA` und `BUNDLES`, einen Bucket im Arbeitsspeicher mit `get` (einschließlich Byte-Bereichen), `head`, `put` von Text, Bytes oder einer Datei mit benutzerdefinierten Metadaten, `delete` und seitenweisem `list` bereitstellt. `src/platform/testing/mocks/cache.ts` ersetzt den Workers-Cache durch einen Stub. Der Test-Build verwendet die lokalen Buckets des Modus `test` unter `.cloudflare/test-state`.
+In Vitest wird `cloudflare:workers` zu `src/lib/testing/mocks/cloudflare.ts` aufgelöst, das für jedes R2-Binding der Umgebung `test`, `MEDIA` und `BUNDLES`, einen Bucket im Arbeitsspeicher mit `get` (einschließlich Byte-Bereichen), `head`, `put` von Text, Bytes oder einer Datei mit benutzerdefinierten Metadaten, `delete` und seitenweisem `list` bereitstellt. `src/lib/testing/mocks/cache.ts` ersetzt den Workers-Cache durch einen Stub. Der Test-Build verwendet die lokalen Buckets des Modus `test` unter `.cloudflare/test-state`.
 
 ## Verwandte Seiten
 

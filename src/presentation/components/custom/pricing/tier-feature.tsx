@@ -2,9 +2,9 @@ import type { JSX, PropsWithChildren } from "react"
 
 import { Check, CircleDashed } from "lucide-react"
 
-import { FEATURE_STATUS, type FeatureStatus } from "~/src/data/navigation.constants"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { cn } from "~/src/lib/cn"
+import { FEATURE_STATUS, type FeatureStatus } from "~/src/data/navigation.constants"
 
 const FEATURE_ICONS = { [FEATURE_STATUS.ARRIVING]: CircleDashed, [FEATURE_STATUS.AVAILABLE]: Check } as const
 

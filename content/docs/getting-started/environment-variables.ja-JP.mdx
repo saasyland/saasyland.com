@@ -14,7 +14,7 @@ openssl rand -base64 48
 
 生成された値を `AUTH_SECRET` に使います。デプロイする環境ごとに別のシークレットを使ってください。
 
-コピーしたファイルのすべてのキーを埋めてください。各キーの用途と、それを宣言するモードは[環境とバインディング](/docs/reference/environment#variables)にあります。`.env.example` と宣言されたシークレットが食い違うと、`src/platform/__test__/cloudflare-config.test.ts` が失敗します。
+コピーしたファイルのすべてのキーを埋めてください。各キーの用途と、それを宣言するモードは[環境とバインディング](/docs/reference/environment#variables)にあります。`.env.example` と宣言されたシークレットが食い違うと、`src/integrations/cloudflare-workers/__test__/workers.config.test.ts` が失敗します。
 
 `CLOUDFLARE_ANALYTICS_TOKEN` と 3 つの `GITHUB_APP_` キーを宣言するのは `test` だけで、`.env.test` にダミー値とテスト専用の鍵を置いています。デプロイ済みの Worker はこれらがなくても動きます。トークンがなければアナリティクス画面はページビュー数が設定されていないと表示し（[アナリティクス](/docs/features/analytics#setting-it-up)を参照）、GitHub App のキーがなければブログエディターは失敗せずにセットアップの案内を表示します。デプロイ済みの Worker には `vp exec cf workers secrets update` で追加します。以降のデプロイでもそのまま残ります。
 
@@ -25,8 +25,8 @@ openssl rand -base64 48
 一部の設定は環境変数ではなく、コードで定義されています。
 
 - `src/presentation/branding/index.ts`: アプリケーション名、`APP_DOMAIN`（正規 URL は `https://` にこのドメインを付けたもの）、プレビューのホスト `APP_PREVIEW_DOMAIN`、`workers.dev` のサブドメイン `APP_WORKERS_DEV_DOMAIN`、スラッグ `APP_SLUG`、連絡先アドレス、GitHub リポジトリ。それぞれが何の名前になるかは[自分のブランドに変更する](/docs/getting-started/rebrand)で説明しています。
-- `src/modules/_core/constants/api.ts`: プレビューと本番のホスト（`DEPLOYED_HOSTS`。`APP_PREVIEW_DOMAIN` と `APP_DOMAIN` から読み取り）。Better Auth とニュースレターのリンクがこれらのホストを受け付け（`requestHostsForMode`、`src/platform/hosts.ts`）、デプロイスクリプトがデプロイ後に確認します。
-- `cloudflare.config.ts`: 各モードの Worker とその名前、カスタムドメイン（`src/platform/__test__/cloudflare-config.test.ts` が `DEPLOYED_HOSTS` と一致することを確認）、D1 と KV の ID、R2 のバケット名。
+- `src/modules/_core/constants/api.ts`: プレビューと本番のホスト（`DEPLOYED_HOSTS`。`APP_PREVIEW_DOMAIN` と `APP_DOMAIN` から読み取り）。Better Auth とニュースレターのリンクがこれらのホストを受け付け（`requestHostsForMode`、`src/integrations/cloudflare-workers/workers.hosts.ts`）、デプロイスクリプトがデプロイ後に確認します。
+- `cloudflare.config.ts`: 各モードの Worker とその名前、カスタムドメイン（`src/integrations/cloudflare-workers/__test__/workers.config.test.ts` が `DEPLOYED_HOSTS` と一致することを確認）、D1 と KV の ID、R2 のバケット名。
 
 ## プロバイダーのコールバック
 

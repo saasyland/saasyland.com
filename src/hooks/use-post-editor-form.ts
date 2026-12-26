@@ -12,9 +12,9 @@ import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { useFormLocale } from "~/src/hooks/use-form-locale"
 import { useLocaleList } from "~/src/hooks/use-locale-list"
 
-import { savePostDraftMutation } from "~/src/lib/post-editor"
-import { changedSources, postFormSchema, postFormValues } from "~/src/lib/post-form"
-import { type EditablePost, refreshPost } from "~/src/lib/post-publish"
+import { savePostDraftMutation } from "~/src/lib/blog/post-editor"
+import { changedSources, postFormSchema, postFormValues } from "~/src/lib/blog/post-form"
+import { type EditablePost, refreshPost } from "~/src/lib/blog/post-publish"
 
 const route = getRouteApi("/admin/blog/$slug")
 
@@ -47,7 +47,7 @@ export const usePostEditorForm = ({ post, today }: { readonly post: EditablePost
         return
       }
 
-      toast.error(t(result.outcome === POST_SAVE.CONFLICT ? "conflict" : "unconfigured.title"))
+      toast.error(result.outcome === POST_SAVE.CONFLICT ? t("conflict") : t("unconfigured.title"))
     },
   })
 

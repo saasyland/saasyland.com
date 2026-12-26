@@ -6,7 +6,7 @@ import { useHashScroll } from "~/src/hooks/use-hash-scroll"
 
 import type { SiteEntry } from "~/src/data/navigation.constants"
 
-import { followAttributes } from "~/src/lib/seo"
+import { followAttributes } from "~/src/lib/seo/seo"
 
 import { SiteEntryLabel } from "~/src/presentation/components/custom/navigation/site-entry-label"
 
@@ -20,7 +20,7 @@ export const SiteEntryLink = ({ children, entry, ...props }: SiteEntryLinkProps)
   const { hash = "", to } = entry
 
   return (
-    <Link {...followAttributes(to)} {...hashScroll(to)} {...props} activeOptions={{ includeHash: hash.length > 0 }} hash={hash} to={to}>
+    <Link {...followAttributes(to)} {...hashScroll(to)} {...props} activeOptions={{ includeHash: hash !== "" }} hash={hash} to={to}>
       {(state) => (
         <>
           <SiteEntryLabel entry={entry} />

@@ -11,10 +11,6 @@ import { act, cleanup, render, screen, within } from "@testing-library/react"
 import { IntlProvider, createTranslator } from "use-intl"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { stubIdleObservers } from "~/src/platform/testing/lib/idle-observers"
-import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
-import { present } from "~/src/platform/testing/lib/present"
-
 import { starCountQuery } from "~/src/integrations/github/github.star-query"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -40,10 +36,13 @@ import { CLI_GENERATION_VALUES } from "~/src/data/cli"
 import { REFUND_TERMS } from "~/src/data/refunds"
 import { STAR_COUNT_SLOT } from "~/src/data/repository-stars"
 
-import { comparedPostsQuery } from "~/src/lib/compared-posts"
-import { type LandingNotes, landingNotesQuery } from "~/src/lib/landing-notes"
+import { comparedPostsQuery } from "~/src/lib/blog/compared-posts"
+import { type LandingNotes, landingNotesQuery } from "~/src/lib/landing/landing-notes"
+import { stubIdleObservers } from "~/src/lib/testing/lib/idle-observers"
+import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
+import { present } from "~/src/lib/testing/lib/present"
 
-import { DefaultNotFound } from "~/src/presentation/components/custom/default-not-found"
+import { DefaultNotFound } from "~/src/presentation/components/custom/page/default-not-found"
 
 import commonMessages from "~/messages/en-US/common.json"
 import componentsNavigationMessages from "~/messages/en-US/components.custom.navigation.json"

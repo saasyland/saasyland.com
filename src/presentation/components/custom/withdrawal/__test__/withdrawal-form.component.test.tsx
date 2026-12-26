@@ -8,8 +8,6 @@ import { createTranslator } from "use-intl"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import { getTestMessages, matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
@@ -23,6 +21,8 @@ import {
 import type { Withdrawal } from "~/src/modules/withdrawal/withdrawal.types"
 
 import { REFUND_TERMS } from "~/src/data/refunds"
+
+import { renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import { WithdrawalForm } from "~/src/presentation/components/custom/withdrawal/withdrawal-form"
 

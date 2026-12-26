@@ -3,12 +3,12 @@ import type { JSX } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import { AUDIT_LOG_ACTION_TARGETS, AUDIT_LOG_TARGET } from "~/src/modules/audit-log/audit-log.constants"
 import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
 
-import { cn } from "~/src/lib/cn"
-
-import { TEXT_LINK_CLASS } from "~/src/presentation/components/custom/link-styles"
+import { TEXT_LINK_CLASS } from "~/src/presentation/styles/classes/links"
 
 export const ActivityTarget = ({ entry }: { readonly entry: AuditLog["listRow"] }): JSX.Element => {
   const t = useTranslations("pages.admin.users.audit-log.table")

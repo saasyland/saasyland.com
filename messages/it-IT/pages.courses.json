@@ -67,7 +67,6 @@
         "title": "Questa lezione è inclusa in {offer}",
         "body": "{offer} sblocca tutte le lezioni di tutti i corsi che trovi qui, e i tuoi progressi vengono salvati mentre guardi.",
         "cta": "Acquista {offer}",
-        "price": "{offer} · {price} una tantum",
         "signIn": "Hai già {offer}? <link>Accedi</link>"
       },
       "confirm": {

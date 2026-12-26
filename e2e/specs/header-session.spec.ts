@@ -182,10 +182,10 @@ test.describe("the header's account link", () => {
     await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: page.request })
     const sessionCheck = page.waitForResponse((response) => response.url().includes(SERVER_FUNCTION_PATH))
     await openQuietly({ appPage, page, path: ROUTES.HOME })
-    const reply = await sessionCheck
+    const response = await sessionCheck
 
-    expect(reply.request().method()).toBe(HTTP_METHOD.GET)
-    expect(reply.headers()["cache-control"]).toBe(CACHE_CONTROL.PRIVATE)
+    expect(response.request().method()).toBe(HTTP_METHOD.GET)
+    expect(response.headers()["cache-control"]).toBe(CACHE_CONTROL.PRIVATE)
   })
 
   test("asks for no session after sign-out, though the browser keeps the last sign-in method, and asks once while signed in", async ({

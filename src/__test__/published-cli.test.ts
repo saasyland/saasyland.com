@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-
 import { CLI_CONTRACT_PACKAGE, CLI_PACKAGE, CLI_PACKAGE_SPEC, CLI_RELEASE_CHANNEL } from "~/src/data/cli"
+
+import { present } from "~/src/lib/testing/lib/present"
 
 import { PINNED_CLI_SPEC, publishedCliSpec } from "~/e2e/deployed/cli"
 import playwrightConfig, { DEPLOYED_PROJECT } from "~/e2e/playwright.config"

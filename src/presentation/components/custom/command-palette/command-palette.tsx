@@ -7,13 +7,13 @@ import { useKeyboardShortcut } from "~/src/hooks/use-keyboard-shortcut"
 
 import { PALETTE_KEY } from "~/src/data/navigation.constants"
 
-import { isPaletteKey } from "~/src/lib/keyboard-shortcuts"
+import { isPaletteKey } from "~/src/lib/navigation/keyboard-shortcuts"
 
 import { CommandDialog } from "~/src/presentation/components/shadcn/command"
 import { Kbd, KbdGroup } from "~/src/presentation/components/shadcn/kbd"
 
 import { PaletteFooter } from "~/src/presentation/components/custom/command-palette/palette-footer"
-import { ModifierKey } from "~/src/presentation/components/custom/modifier-key"
+import { ModifierKey } from "~/src/presentation/components/custom/keyboard-shortcuts/modifier-key"
 
 export const CommandPalette = ({
   children,

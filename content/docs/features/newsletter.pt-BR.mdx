@@ -13,7 +13,7 @@ Os visitantes se inscrevem no diário de desenvolvimento pelo rodapé e confirma
 
 - `listNewsletterSubscribersPageQuery` chama `listNewsletterSubscribers` (`src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers.ts`). A paginação, a ordenação, a busca por e-mail e os filtros rodam no servidor, validados por `newsletterSubscriberZodSchemas.listNewsletterSubscribers`.
 - Cada linha mostra o endereço, o status (aguardando confirmação, confirmado ou inscrição cancelada), quando o endereço se inscreveu, quando confirmou e o idioma em que seus e-mails são escritos. Por onde se inscreveu (o rodapé, o blog ou o app) fica no menu Colunas. Os filtros são os status, os idiomas, a origem da inscrição e os dias de inscrição e de confirmação.
-- A exportação grava num CSV as linhas que a busca e os filtros encontram, ou as marcadas. Uma célula que começa com `=`, `+`, `-`, `@`, uma tabulação ou um retorno de carro recebe um apóstrofo no início (`csvOf` em `src/lib/csv.ts`), então uma planilha mostra um endereço como `=cmd@example.com` como texto em vez de executá-lo como fórmula.
+- A exportação grava num CSV as linhas que a busca e os filtros encontram, ou as marcadas. Uma célula que começa com `=`, `+`, `-`, `@`, uma tabulação ou um retorno de carro recebe um apóstrofo no início (`csvOf` em `src/integrations/tanstack-table/table.csv.ts`), então uma planilha mostra um endereço como `=cmd@example.com` como texto em vez de executá-lo como fórmula.
 
 ## Escrever uma edição [#writing-an-issue]
 

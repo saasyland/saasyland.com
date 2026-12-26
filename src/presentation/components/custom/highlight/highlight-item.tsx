@@ -1,8 +1,8 @@
 import type { ComponentProps, FocusEvent, JSX } from "react"
 
-import { useHighlight } from "~/src/hooks/use-highlight"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { cn } from "~/src/lib/cn"
+import { useHighlight } from "~/src/hooks/use-highlight"
 
 import { HighlightGlow } from "~/src/presentation/components/custom/highlight/highlight-glow"
 

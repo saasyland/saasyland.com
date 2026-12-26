@@ -1,11 +1,11 @@
 import type { AbstractIntlMessages } from "use-intl"
 import * as zod from "zod"
 
+import { NAMESPACE_SEPARATOR } from "~/src/integrations/use-intl/i18n.constants"
+
 type MessageTree = Record<string, AbstractIntlMessages>
 
 export type NamespaceEntry = readonly [namespace: string, messages: AbstractIntlMessages]
-
-const NAMESPACE_SEPARATOR = "."
 
 export const toNamespace = (path: string): string => path.replaceAll(/^.*\/|\.json$/gu, "")
 

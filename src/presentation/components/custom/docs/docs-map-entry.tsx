@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import type { Folder, Item } from "fumadocs-core/page-tree"
 
-import { folderEntries } from "~/src/lib/docs-tree"
+import { folderEntries } from "~/src/integrations/fumadocs/fumadocs.tree"
 
 import { DocsMapTitle } from "~/src/presentation/components/custom/docs/docs-map-title"
 import { DocsTreeLink } from "~/src/presentation/components/custom/docs/docs-tree-link"

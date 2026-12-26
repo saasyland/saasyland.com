@@ -4,7 +4,7 @@ import { useTranslations } from "use-intl/react"
 
 import { GITHUB_PULL_REQUEST_STATE, POST_PUBLISH_STEP } from "~/src/integrations/github/github.constants"
 
-import { type PublishPullRequest, publishChecksStep } from "~/src/lib/post-publish"
+import { type PublishPullRequest, publishChecksStep } from "~/src/lib/blog/post-publish"
 
 import { PostPublishLink } from "~/src/presentation/components/custom/admin/blog/post-publish-link"
 import { PostPublishStep } from "~/src/presentation/components/custom/admin/blog/post-publish-step"
@@ -22,7 +22,7 @@ export const PostPublishPullRequest = ({ pullRequest }: PostPublishPullRequestPr
   return (
     <>
       <PostPublishStep label={t("pullRequest")} state={isOpen ? POST_PUBLISH_STEP.DONE : POST_PUBLISH_STEP.FAILED}>
-        <span>{t(isOpen ? "pullRequestOpen" : "pullRequestClosed", { number })}</span>
+        <span>{isOpen ? t("pullRequestOpen", { number }) : t("pullRequestClosed", { number })}</span>
         <PostPublishLink href={url}>{t("openPullRequest")}</PostPublishLink>
       </PostPublishStep>
       <PostPublishStep label={t("checks")} state={publishChecksStep(checks)}>
@@ -36,7 +36,7 @@ export const PostPublishPullRequest = ({ pullRequest }: PostPublishPullRequestPr
         {checks.passed > 0 && <span>{t("checksPassed", { passed: checks.passed })}</span>}
       </PostPublishStep>
       <PostPublishStep label={t("merge")} state={isMerged ? POST_PUBLISH_STEP.DONE : POST_PUBLISH_STEP.WAITING}>
-        <span>{t(isMerged ? "merged" : "notMerged")}</span>
+        <span>{isMerged ? t("merged") : t("notMerged")}</span>
       </PostPublishStep>
     </>
   )

@@ -1,4 +1,4 @@
-import { type SQL, type SQLWrapper, eq, gte, lte, sql } from "drizzle-orm"
+import { type SQL, type SQLWrapper, asc, desc, eq, gte, lte, sql } from "drizzle-orm"
 import type * as zod from "zod"
 
 import { CURRENCY_CODES } from "~/src/modules/_core/constants/currency"
@@ -7,8 +7,6 @@ import { toMinorUnits } from "~/src/modules/_core/utils/currency"
 import type { dateRangeField, numberRangeField } from "~/src/modules/_core/utils/zod-fields"
 
 type NumberRange = zod.infer<typeof numberRangeField>
-
-const NO_RANGE = {}
 
 const MINOR_UNITS_PER_MAJOR = JSON.stringify(
   Object.fromEntries(CURRENCY_CODES.map((code) => [code, toMinorUnits({ amount: 1, currency: code })])),
@@ -27,7 +25,7 @@ export const anyContains = ({
   readonly columns: readonly SQLWrapper[]
   readonly text: string | undefined
 }): SQL[] => {
-  if (text.length === 0) {
+  if (text === "") {
     return []
   }
 
@@ -39,8 +37,16 @@ export const anyContains = ({
   ]
 }
 
+export const sortedBy = <Id extends string>({
+  columns,
+  sorting,
+}: {
+  readonly columns: Readonly<Record<Id, SQLWrapper>>
+  readonly sorting: readonly { readonly desc: boolean; readonly id: Id }[]
+}): SQL[] => sorting.map((sort) => (sort.desc ? desc : asc)(columns[sort.id]))
+
 export const equalTo = ({ column, value = "" }: { readonly column: SQLWrapper; readonly value: string | undefined }): SQL[] => {
-  if (value.length === 0) {
+  if (value === "") {
     return []
   }
 
@@ -85,7 +91,7 @@ const atMost = ({
 
 export const withinDates = ({
   expression,
-  range: { from, to } = NO_RANGE,
+  range: { from, to } = {},
 }: {
   readonly expression: SQLWrapper
   readonly range: zod.infer<typeof dateRangeField> | undefined
@@ -93,7 +99,7 @@ export const withinDates = ({
 
 export const withinNumbers = ({
   expression,
-  range: { max, min } = NO_RANGE,
+  range: { max, min } = {},
 }: {
   readonly expression: SQLWrapper
   readonly range: NumberRange | undefined
@@ -105,7 +111,7 @@ const inMinorUnits = ({ amount, currency }: { readonly amount: number; readonly 
 export const withinAmounts = ({
   currency,
   minorUnits,
-  range: { max = Number.POSITIVE_INFINITY, min = Number.NEGATIVE_INFINITY } = NO_RANGE,
+  range: { max = Number.POSITIVE_INFINITY, min = Number.NEGATIVE_INFINITY } = {},
 }: {
   readonly currency: SQLWrapper
   readonly minorUnits: SQLWrapper
@@ -116,4 +122,4 @@ export const withinAmounts = ({
 ]
 
 export const flagIs = ({ column, flag }: { readonly column: SQLWrapper; readonly flag: FlagFilter | undefined }): SQL[] =>
-  typeof flag === "string" ? [eq(column, flag === FLAG_FILTER.YES)] : []
+  flag ? [eq(column, flag === FLAG_FILTER.YES)] : []

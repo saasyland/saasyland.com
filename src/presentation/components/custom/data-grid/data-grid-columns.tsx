@@ -2,8 +2,14 @@ import { type ComponentType, createElement, useMemo } from "react"
 
 import { createColumnHelper } from "@tanstack/react-table"
 
-import { ACTIONS_COLUMN_ID, type FixedColumns, REORDER_COLUMN_ID, SELECT_COLUMN_ID } from "~/src/integrations/tanstack-table/table.columns"
-import { DATA_GRID_FILTER_FNS, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import type { FixedColumns } from "~/src/integrations/tanstack-table/table.columns"
+import {
+  ACTIONS_COLUMN_ID,
+  DATA_GRID_FILTER_FNS,
+  REORDER_COLUMN_ID,
+  SELECT_COLUMN_ID,
+} from "~/src/integrations/tanstack-table/table.constants"
+import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridColumn, DataGridRow } from "~/src/integrations/tanstack-table/table.types"
 
 import { DATA_GRID_ACTIONS_SIZE } from "~/src/modules/_core/constants/data-grid"

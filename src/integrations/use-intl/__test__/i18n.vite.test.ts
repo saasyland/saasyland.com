@@ -17,7 +17,7 @@ import {
   workerMessageLoaders,
 } from "~/src/integrations/use-intl/i18n.vite"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 const LOADERS_MODULE = resolve(import.meta.dirname, "../i18n.loaders.ts")
 const MESSAGES_DIRECTORY = resolve(import.meta.dirname, "../../../../messages")
@@ -34,7 +34,7 @@ const resolveFilterSchema = zod.object({ id: patternSchema })
 
 const pluginSchema = zod.object({
   apply: zod.literal("build"),
-  applyToEnvironment: zod.custom<(environment: { readonly name: string }) => boolean>(isFunction),
+  applyToEnvironment: zod.custom<(environment: { readonly config: { readonly consumer: string } }) => boolean>(isFunction),
   enforce: zod.literal("pre"),
   load: zod.object({ filter: loadFilterSchema, handler: handlerSchema }),
   name: zod.literal("saasyland:worker-locale-messages"),
@@ -68,8 +68,8 @@ const PLAIN_MESSAGE = "Plain text"
 
 describe("the Worker's locale messages", () => {
   it("runs in the Worker's builds only", () => {
-    expect(plugin.applyToEnvironment({ name: "ssr" })).toBe(true)
-    expect(plugin.applyToEnvironment({ name: "client" })).toBe(false)
+    expect(plugin.applyToEnvironment({ config: { consumer: "server" } })).toBe(true)
+    expect(plugin.applyToEnvironment({ config: { consumer: "client" } })).toBe(false)
   })
 
   it("keeps a loader for every file that the browser's message loaders import, under the same key", () => {

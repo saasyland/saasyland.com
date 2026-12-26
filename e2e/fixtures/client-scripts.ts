@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test"
 
-import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
 
 export const CLIENT_SCRIPT = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}[\w.-]+\.js$`, "u")
 

@@ -27,7 +27,7 @@ export const ConnectedAccountsCard = (): JSX.Element => {
 
   return (
     <>
-      {linkError.length > 0 && (
+      {linkError !== "" && (
         <div className="px-(--card-spacing) py-4">
           <Alert variant="destructive">
             <CircleAlert aria-hidden />

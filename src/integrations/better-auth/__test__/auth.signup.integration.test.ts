@@ -5,11 +5,6 @@ import { eq } from "drizzle-orm"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { failNextResendDelivery } from "~/src/platform/testing/lib/resend"
-import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import { postJson, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { AUTH_PROVIDER, EMAIL_MAX_LENGTH } from "~/src/integrations/better-auth/auth.constants"
@@ -34,7 +29,11 @@ import { twoFactor } from "~/src/modules/two-factor/two-factor.schema"
 import { user } from "~/src/modules/user/user.schema"
 import { VERIFICATION_EMAIL_PURPOSE } from "~/src/modules/verification/verification.constants"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { executeMutation } from "~/src/lib/testing/lib/query"
+import { failNextResendDelivery } from "~/src/lib/testing/lib/resend"
+import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import { BREACHED_PASSWORD } from "~/e2e/data/accounts"
 import { ROUTES } from "~/src/routes"
@@ -334,7 +333,7 @@ describe("repeated sign-up of an existing account", () => {
     }) => {
       const request = new Request(`${ORIGIN}${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_UP_EMAIL}`, {
         body: JSON.stringify({ callbackURL, email, name, password }),
-        headers: { [IP_ADDRESS_HEADER]: `203.0.113.${String(client)}`, "content-type": "application/json", origin: ORIGIN },
+        headers: { [IP_ADDRESS_HEADER]: `203.0.113.${client}`, "content-type": "application/json", origin: ORIGIN },
         method: "POST",
       })
       vi.mocked(getRequest).mockReturnValue(request)
@@ -345,12 +344,12 @@ describe("repeated sign-up of an existing account", () => {
       return { json, setCookie: response.headers.get("set-cookie"), status: response.status }
     }
 
-    const answers = []
+    const responses = []
     for (const [client, body] of [createSignUp(), verified, unverified].entries()) {
-      answers.push(await postSignUp({ client: client + 20, returnType: body }))
+      responses.push(await postSignUp({ client: client + 20, returnType: body }))
     }
 
-    const shapes = answers.map(({ json, setCookie, status }) => ({
+    const shapes = responses.map(({ json, setCookie, status }) => ({
       keys: Object.keys(signUpResponseSchema.parse(json).user).toSorted(codeUnitOrder),
       setCookie,
       status,

@@ -7,14 +7,14 @@ import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { TestProviders, createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-import { selectTriggerNamed } from "~/src/platform/testing/lib/select-trigger-name"
-
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { LOCALE_SUGGESTION_STORAGE } from "~/src/modules/_core/constants/locale"
 import { getLocaleName } from "~/src/modules/_core/utils/locale"
+
+import { TestProviders, createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { selectTriggerNamed } from "~/src/lib/testing/lib/select-trigger-name"
 
 import { LocaleGlobe } from "~/src/presentation/components/custom/locale/locale-globe"
 import { LocaleSelect } from "~/src/presentation/components/custom/locale/locale-select"
@@ -154,7 +154,7 @@ describe("locale globe", () => {
     })
     const targets = screen.getAllByRole("button").map((trigger) => trigger.getAttribute("popovertarget"))
 
-    expect(targets.map((id) => document.querySelector(`#${String(id)}`))).toStrictEqual(screen.getAllByRole("list", { hidden: true }))
+    expect(targets.map((id) => document.querySelector(`#${id}`))).toStrictEqual(screen.getAllByRole("list", { hidden: true }))
   })
 })
 

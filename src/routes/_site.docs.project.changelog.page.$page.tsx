@@ -7,7 +7,7 @@ import { docsHead, docsStructuredData, loadChangelogPage } from "~/src/integrati
 import { ChangelogPageContent } from "~/src/presentation/components/custom/changelog/changelog-page-content"
 import { DocsNotFound } from "~/src/presentation/components/custom/docs/docs-not-found"
 import { DocsPagePending } from "~/src/presentation/components/custom/docs/docs-page-pending"
-import { StructuredData } from "~/src/presentation/components/custom/structured-data"
+import { StructuredData } from "~/src/presentation/components/custom/document/structured-data"
 
 const ChangelogPage = (): JSX.Element => {
   const page = Route.useLoaderData()

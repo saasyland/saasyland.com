@@ -7,7 +7,7 @@ Prepare a new secret or Worker variable in `cloudflare.config.ts`, the environme
 - `content/docs/reference/environment.en-US.mdx` for the modes, the file each one reads its secrets from, and what each key is for.
 - `content/docs/getting-started/environment-variables.en-US.mdx` for the environment files and the settings that are code instead of variables.
 - `cloudflare.config.ts` for the secrets, bindings and text values of each mode's Worker.
-- `src/platform/__test__/cloudflare-config.test.ts` for what keeps `cloudflare.config.ts`, `.env.example` and `.env.test` equal.
+- `src/integrations/cloudflare-workers/__test__/workers.config.test.ts` for what keeps `cloudflare.config.ts`, `.env.example` and `.env.test` equal.
 - `src/integrations/resend/resend.config.ts` as the server code to copy that reads a secret.
 - The vendor skills `cf-cli` and `workers-best-practices` for the `cf` CLI and the Worker.
 
@@ -25,7 +25,7 @@ Prepare a new secret or Worker variable in `cloudflare.config.ts`, the environme
 
 ## Done when
 
-- `bun run test` exits 0, with `src/platform/__test__/cloudflare-config.test.ts` finding the same keys in `cloudflare.config.ts`, `.env.example` and `.env.test`.
+- `bun run test` exits 0, with `src/integrations/cloudflare-workers/__test__/workers.config.test.ts` finding the same keys in `cloudflare.config.ts`, `.env.example` and `.env.test`.
 - `bun run check:content` exits 0 with the key described in every locale.
 - `bun run check:types` exits 0 after `bun run typegen`.
 - The pull request names the value each environment needs, and a person has added the `human-review-approved` label.

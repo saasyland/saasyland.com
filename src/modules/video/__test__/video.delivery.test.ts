@@ -2,14 +2,14 @@ import { env } from "cloudflare:workers"
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { createEdgeCache } from "~/src/platform/testing/mocks/cache"
-import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
-
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import { serveMedia } from "~/src/modules/video/video.delivery"
 import { videoObjectKey } from "~/src/modules/video/video.files"
 import { createPlayback } from "~/src/modules/video/video.playback"
+
+import { createEdgeCache } from "~/src/lib/testing/mocks/cache"
+import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
 
 const VIDEO_ID = "0195a2b4-6c8d-7e9f-8a0b-1c2d3e4f5a6b"
 const SEGMENT = "720p/seg-00000.m4s"
@@ -24,7 +24,7 @@ const signedUrl = async ({ file, now = Date.now() }: { readonly file: string; re
 }
 
 const request = async ({ file, init }: { readonly file: string; readonly init?: RequestInit }): Promise<Response> =>
-  serveMedia(new Request(await signedUrl({ file }), init))
+  serveMedia({ request: new Request(await signedUrl({ file }), init) })
 
 let edge = createEdgeCache()
 
@@ -119,8 +119,8 @@ describe("serveMedia", () => {
   it("rejects an expired link and a link for another video", async () => {
     const expiredUrl = await signedUrl({ file: SEGMENT, now: Date.now() - MILLISECONDS_PER_DAY })
     const currentUrl = await signedUrl({ file: SEGMENT })
-    const expired = await serveMedia(new Request(expiredUrl))
-    const otherVideo = await serveMedia(new Request(currentUrl.replace(VIDEO_ID, "0195a2b4-6c8d-7e9f-8a0b-000000000000")))
+    const expired = await serveMedia({ request: new Request(expiredUrl) })
+    const otherVideo = await serveMedia({ request: new Request(currentUrl.replace(VIDEO_ID, "0195a2b4-6c8d-7e9f-8a0b-000000000000")) })
 
     expect(expired.status).toBe(HTTP_STATUS.FORBIDDEN)
     expect(otherVideo.status).toBe(HTTP_STATUS.FORBIDDEN)
@@ -133,7 +133,7 @@ describe("serveMedia", () => {
   })
 
   it("returns 404 for a path without a token", async () => {
-    const response = await serveMedia(new Request(`${ORIGIN}/media/${VIDEO_ID}/master.m3u8`))
+    const response = await serveMedia({ request: new Request(`${ORIGIN}/media/${VIDEO_ID}/master.m3u8`) })
 
     expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)
   })

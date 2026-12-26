@@ -4,8 +4,8 @@ import { useTranslations } from "use-intl/react"
 
 import { CONFIRMATION_STATUS, type ConfirmationStatus } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 
-import { BackHomeLink } from "~/src/presentation/components/custom/back-home-link"
-import { CtaLink } from "~/src/presentation/components/custom/cta-link"
+import { BackHomeLink } from "~/src/presentation/components/custom/navigation/back-home-link"
+import { CtaLink } from "~/src/presentation/components/custom/navigation/cta-link"
 
 import { ROUTES } from "~/src/routes"
 

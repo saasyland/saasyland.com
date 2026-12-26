@@ -66,7 +66,7 @@ export const WithdrawalNotificationEmail = ({
     channel: t(`channel.${statement.channel}`),
     eligibility: t(`eligibility.${statement.eligibility}`, { days: REFUND_TERMS.WITHDRAWAL_DAYS }),
     email: statement.email,
-    licence: tierName.length > 0 ? t("licence.matched", { tier: tierName }) : t("licence.unmatched"),
+    licence: tierName === "" ? t("licence.unmatched") : t("licence.matched", { tier: tierName }),
     name,
     reference: statement.reference,
     submittedAt,
@@ -86,12 +86,12 @@ export const WithdrawalNotificationEmail = ({
         <Text className="mt-6 text-base text-neutral-600">
           {t("next", { deadline: format.dateTime(deadline, EMAIL_DATE_TIME_FORMAT) })}
         </Text>
-        {accountUrl.length > 0 && (
+        {accountUrl !== "" && (
           <EmailButton className="mt-3 mr-3" href={accountUrl}>
             {t("openAccount")}
           </EmailButton>
         )}
-        {polarUrl.length > 0 && (
+        {polarUrl !== "" && (
           <EmailButton className="mt-3 mr-3" href={polarUrl}>
             {t("openOrder")}
           </EmailButton>

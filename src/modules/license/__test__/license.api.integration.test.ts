@@ -19,15 +19,6 @@ import {
 import { eq, getTableName, sql } from "drizzle-orm"
 import { afterEach, assert, describe, expect, it, onTestFinished, vi } from "vite-plus/test"
 
-import {
-  activatePolarLicenseKey,
-  polarActivationConditions,
-  polarLicenseKeyOf,
-  refundPolarOrder,
-  revokePolarLicenseKey,
-} from "~/src/platform/testing/mocks/polar"
-import { fetchFromProviders } from "~/src/platform/testing/mocks/providers"
-
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
@@ -71,11 +62,20 @@ import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIER, LICENSE_TIERS } from "~/src/mo
 import { license } from "~/src/modules/license/license.schema"
 import { licenseWebhookHandlers } from "~/src/modules/license/license.webhooks"
 
+import {
+  activatePolarLicenseKey,
+  polarActivationConditions,
+  polarLicenseKeyOf,
+  refundPolarOrder,
+  revokePolarLicenseKey,
+} from "~/src/lib/testing/mocks/polar"
+import { fetchFromProviders } from "~/src/lib/testing/mocks/providers"
+
 const KEY_LIMIT_ADDRESSES = 3
 const REFUSED_BY_ADDRESS = 10
 const LATER = new Date(NOW.getTime() + MILLISECONDS_PER_SECOND)
 
-const keyLimitAddress = (request: number): string => `198.51.100.${String(request % KEY_LIMIT_ADDRESSES)}`
+const keyLimitAddress = (request: number): string => `198.51.100.${request % KEY_LIMIT_ADDRESSES}`
 
 const activationFrom = ({ address, key }: { readonly address: string; readonly key: string }): Request =>
   rawRequest({
@@ -246,7 +246,7 @@ describe("POST /activations", () => {
     const limit = LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE]
     for (let slot = 0; slot < limit; slot++) {
       await activated({
-        credentials: { key: buyer.key, machine: await deriveMachineId(ACTIVATION_KIND.MACHINE, [`machine-${String(slot)}`]) },
+        credentials: { key: buyer.key, machine: await deriveMachineId(ACTIVATION_KIND.MACHINE, [`machine-${slot}`]) },
       })
     }
 
@@ -267,7 +267,7 @@ describe("POST /activations", () => {
     const buyer = await buy()
     const activationId = await activated({ credentials: { key: buyer.key, machine: STUDIO } })
     for (let slot = 1; slot < LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE]; slot++) {
-      activatePolarLicenseKey({ grant: buyer.grant, label: `Portal machine ${String(slot)}` })
+      activatePolarLicenseKey({ grant: buyer.grant, label: `Portal machine ${slot}` })
     }
 
     const { result } = await activate({ credentials: { key: buyer.key, machine: STUDIO } })
@@ -347,7 +347,7 @@ describe("the record of the first activation", () => {
   it("records nothing when every slot is taken by machines activated elsewhere", async () => {
     const buyer = await buy()
     for (let slot = 0; slot < LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE]; slot++) {
-      activatePolarLicenseKey({ grant: buyer.grant, label: `Portal machine ${String(slot)}` })
+      activatePolarLicenseKey({ grant: buyer.grant, label: `Portal machine ${slot}` })
     }
 
     const { result } = await activate({ credentials: { key: buyer.key, machine: LAPTOP }, input: LAPTOP_ACTIVATION })

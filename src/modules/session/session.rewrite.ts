@@ -1,9 +1,9 @@
-import type { RenderedPage } from "~/src/platform/worker/document-rewrites"
+import type { RenderedPage } from "~/src/integrations/cloudflare-workers/workers.document-rewrites"
 
 import { CACHE_CONTROL, CACHE_CONTROL_HEADER } from "~/src/modules/_core/constants/api"
 import { SESSION_ATTRIBUTE, SESSION_COOKIE_NAMES } from "~/src/modules/session/session.constants"
 
-import { readCookie } from "~/src/lib/cookie"
+import { readCookie } from "~/src/lib/http/cookie"
 
 export const carriesSessionCookie = (request: Request): boolean =>
   SESSION_COOKIE_NAMES.some((name) => Boolean(readCookie({ header: request.headers.get("Cookie"), name })))

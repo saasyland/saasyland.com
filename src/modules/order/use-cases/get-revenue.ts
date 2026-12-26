@@ -15,8 +15,8 @@ import { order } from "~/src/modules/order/order.schema"
 import type { Order } from "~/src/modules/order/order.types"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 
-import { firstDifference } from "~/src/lib/sort-order"
-import { totalOf } from "~/src/lib/total"
+import { firstDifference } from "~/src/lib/collections/sort-order"
+import { totalOf } from "~/src/lib/collections/total"
 
 interface RevenueRow {
   readonly bucket: string

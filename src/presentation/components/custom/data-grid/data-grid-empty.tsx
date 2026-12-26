@@ -44,7 +44,7 @@ export const DataGridEmpty = (): JSX.Element => {
         <EmptyTitle>
           <output>{empty ?? t("title")}</output>
         </EmptyTitle>
-        {typeof emptyDescription === "string" && <EmptyDescription>{emptyDescription}</EmptyDescription>}
+        {emptyDescription && <EmptyDescription>{emptyDescription}</EmptyDescription>}
       </EmptyHeader>
     </Empty>
   )

@@ -2,13 +2,13 @@ import { screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
-
 import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
 
 import { Route as UsersLayoutRoute } from "~/src/routes/admin.users"
 import { Route as UsersRoute } from "~/src/routes/admin.users.all"
+
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { busyMarkup, markupOf } from "~/src/lib/testing/lib/skeleton"
 
 import { adminUser } from "~/src/presentation/components/custom/admin/__test__/auth.fixtures"
 import { adminQueryClient, breadcrumbDividers, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"

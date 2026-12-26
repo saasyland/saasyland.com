@@ -4,7 +4,8 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { createColumnHelper } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
-import { DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
+import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
 import { amountWithCode } from "~/src/modules/_core/utils/currency"
@@ -14,7 +15,7 @@ import { orderFiltersQuery } from "~/src/modules/order/use-cases/get-order-filte
 
 import { useDiscountLabel } from "~/src/hooks/use-discount-label"
 
-import { accountText } from "~/src/lib/account-text"
+import { accountText } from "~/src/lib/admin/account-text"
 
 import { OrderCustomer } from "~/src/presentation/components/custom/admin/payments/order-customer"
 import { OrderDiscountCell } from "~/src/presentation/components/custom/admin/payments/order-discount-cell"
@@ -22,8 +23,9 @@ import { OrderPlacedCell } from "~/src/presentation/components/custom/admin/paym
 import { OrderRefundedCell } from "~/src/presentation/components/custom/admin/payments/order-refunded-cell"
 import { OrderStatusBadge } from "~/src/presentation/components/custom/admin/payments/order-status-badge"
 import { OrderTotalCell } from "~/src/presentation/components/custom/admin/payments/order-total-cell"
-import { ORDER_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/payments/payments-column-sizes"
 import { DataGridCountryCell } from "~/src/presentation/components/custom/data-grid/data-grid-country-cell"
+
+import { ORDER_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/payments"
 
 type OrderRow = Order["listRow"]
 

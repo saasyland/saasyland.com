@@ -2,10 +2,9 @@ import type { QueryOptions } from "@tanstack/react-query"
 import { isNotFound, isRedirect } from "@tanstack/react-router"
 
 import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
+import { QUERY_MAX_RETRIES } from "~/src/integrations/tanstack-query/query.constants"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-
-export const QUERY_MAX_RETRIES = 3
 
 const ANSWERED_FAILURES = new Set<string>(
   [...Object.values(ERROR_CODES), ...Object.values(AUTH_ERRORS)].filter((code) => code !== ERROR_CODES.INTERNAL_ERROR),

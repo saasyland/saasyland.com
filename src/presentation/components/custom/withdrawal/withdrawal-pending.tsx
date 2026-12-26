@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { Card, CardContent, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { ContentPagePending } from "~/src/presentation/components/custom/content-page-pending"
+import { ContentPagePending } from "~/src/presentation/components/custom/page/content-page-pending"
 import { WithdrawalFormPending } from "~/src/presentation/components/custom/withdrawal/withdrawal-form-pending"
 
 export const WithdrawalPending = (): JSX.Element => (

@@ -7,6 +7,8 @@ import * as zod from "zod"
 import { LANDING_NAMESPACES } from "~/src/data/landing"
 import { LANDING_PREVIEW_MESSAGE } from "~/src/data/page-builder"
 
+import LANDING_PAGE from "~/content/pages/landing.json"
+
 const messageSchema = zod.string().transform((message) => compile(message))
 
 const messageTreeSchema: zod.ZodType<Messages> = zod.record(zod.string(), zod.union([messageSchema, zod.lazy(() => messageTreeSchema)]))
@@ -21,11 +23,9 @@ const draftMessageSchema = zod.object({ draft: draftSchema, type: zod.literal(LA
 
 type LandingDraft = zod.infer<typeof draftSchema>
 
-interface LandingPreviewDraft extends Pick<LandingDraft, "messages">, Partial<Pick<LandingDraft, "sections">> {}
+const NO_DRAFT: LandingDraft = { messages: [], sections: LANDING_PAGE.sections }
 
-const NO_DRAFT: LandingPreviewDraft = { messages: [] }
-
-export const useLandingPreviewDraft = (): LandingPreviewDraft => {
+export const useLandingPreviewDraft = (): LandingDraft => {
   const [draft, setDraft] = useState(NO_DRAFT)
 
   useEffect(() => {

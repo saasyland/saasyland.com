@@ -8,7 +8,7 @@ import { useEditorLesson } from "~/src/hooks/use-editor-lesson"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { useVideoUpload } from "~/src/hooks/use-video-upload"
 
-import { attemptAsync } from "~/src/lib/result"
+import { attemptAsync } from "~/src/lib/errors/result"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 

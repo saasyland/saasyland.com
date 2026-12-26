@@ -26,11 +26,11 @@ bun run test:coverage
 
 ## テストプラットフォーム [#test-platform]
 
-`src/platform/testing/` には共通の配線がまとめられています。それ以外はすべて、所有するコードと同じ場所に置かれます。
+`src/lib/testing/` には共通の配線がまとめられています。それ以外はすべて、所有するコードと同じ場所に置かれます。
 
 - `setup.ts` は jest-dom のマッチャーを登録し、各テストの前に KV、R2 バケット、レート制限のカウンター、プロバイダーのテストダブルを空にし、`createServerFn` をサーバー関数をプロセス内で実行する版に置き換えます。それ以外のテーブルの行は、テストが削除するまで残ります。
 - `setup.ts` は、タイムゾーンなしで書式設定した日付や、値の一部が欠けたメッセージなど、use-intl がエラーをログに出力したテストも失敗させます。翻訳をレンダリングするテストは、`IntlProvider` に、`TranslationsProvider` がアプリに渡すものと同じ `formats={I18N.FORMATS}` と `timeZone={I18N.DEFAULT_TIMEZONE}` を渡します。
-- `vite.config.ts` は Vitest でも `i18nVitePlugins` を実行し、`use-intl` をインライン化するので、テストはアプリと同じコンパイル済みメッセージを整形します。メッセージの文面が必要なテストは、`src/platform/translations/i18n-messages.ts` の `loadLocaleMessages` で読み込みます。この関数はファイルを書かれたとおりに返します。
+- `vite.config.ts` は Vitest でも `i18nVitePlugins` を実行し、`use-intl` をインライン化するので、テストはアプリと同じコンパイル済みメッセージを整形します。メッセージの文面が必要なテストは、`src/lib/translations/i18n-messages.ts` の `loadLocaleMessages` で読み込みます。この関数はファイルを書かれたとおりに返します。
 - `mocks/cloudflare.ts` は `cloudflare:workers` を置き換えます。D1 はチェックイン済みのすべてのマイグレーションを適用したインメモリの `node:sqlite` データベース、KV はインメモリのマップ、R2 の各バケット（`MEDIA` と `BUNDLES`）は範囲指定とページ単位の一覧に対応したインメモリのストアです。
 - `mocks/cache.ts` は、メディア配信のテスト用に Workers のキャッシュをスタブする `createEdgeCache` をエクスポートします。
 - `lib/server-function.ts` は、TanStack の本物のミドルウェアとバリデーションのパイプラインを通してサーバー関数を呼び出します。これは `node` と `integration` プロジェクトでの動作です。`component` プロジェクトでは jsdom がブラウザにあたるため、サーバー関数は失敗します。
@@ -44,11 +44,11 @@ bun run test:coverage
 
 ## プロバイダーのテストダブル
 
-`setup.ts` は各テストの前に `fetch` を置き換えます。そのため、アプリ自身の SDK クライアントは、本物のリクエストをネットワークではなく、`src/platform/testing/mocks/providers.ts` の `DOUBLES` が挙げるテストダブルに送信します。Resend と Polar のテストダブルを例に、その仕組みを示します。
+`setup.ts` は各テストの前に `fetch` を置き換えます。そのため、アプリ自身の SDK クライアントは、本物のリクエストをネットワークではなく、`src/lib/testing/mocks/providers.ts` の `DOUBLES` が挙げるテストダブルに送信します。Resend と Polar のテストダブルを例に、その仕組みを示します。
 
 - プロバイダーと同じ項目をチェックします。API キーまたはアクセストークン、エンドポイントとメソッド、ボディまたはクエリを、SDK 自身のリクエストモデル（`EmailApiOptions`、`models.CheckoutCreate`、`models.LicenseKeyDeactivate`）に合わせて型付けした厳密な Zod スキーマで検証します。Polar のテストダブルは、組織に存在しない商品も、別の商品に付けたチェックアウト価格や Polar の最低価格を下回るチェックアウト価格も拒否します。
 - プロバイダーと同じように応答します。Resend は、同じ `Idempotency-Key` が繰り返されると二重に送信せずに最初の結果を返し、そのキーが別のメールとともに再び届くと 409 を返します。Polar は完全な `models.Checkout`、`models.Order`、`models.LicenseKeyWithActivations` オブジェクトを返し、保持していない注文やキーには 404 を返します。
-- Polar のダブルは、各機能が販売する商品とライセンスキー特典を提供します。それぞれのモジュールの `__test__/fixtures/<feature>.polar-catalogue.ts` にあり、`src/platform/testing/mocks/polar.ts` の `CATALOGUES` がインポートします。商品は ID、名前、通貨の最小単位で表した価格とその通貨、請求間隔からなり、買い切りの商品には請求間隔がありません。テストダブルはリセットのたびにカタログを投入し直すため、テストが `seedPolarCatalogue` で追加した月額プランなどの商品は、次のテストには残りません。
+- Polar のダブルは、各機能が販売する商品とライセンスキー特典を提供します。それぞれのモジュールの `__test__/fixtures/<feature>.polar-catalogue.ts` にあり、`src/lib/testing/mocks/polar.ts` の `CATALOGUES` がインポートします。商品は ID、名前、通貨の最小単位で表した価格とその通貨、請求間隔からなり、買い切りの商品には請求間隔がありません。テストダブルはリセットのたびにカタログを投入し直すため、テストが `seedPolarCatalogue` で追加した月額プランなどの商品は、次のテストには残りません。
 - ライセンスの機能のカタログ。プランごとの商品は ID を `POLAR_PRODUCT_IDS`、名前を `components.custom.pricing` のプラン名、価格を `LICENSE_TEST_PRICES`（`src/modules/license/__test__/fixtures/polar-product.ts`）から取り、商品ごとのライセンスキーの特典はアクティベーション数の上限を `LICENSE_ACTIVATION_LIMITS` から取り、`LICENSE_TEST_REGIONAL_BANDS` の区分ごとに地域割引が 1 つあります。サイトは Polar から読み取るのと同じように、このカタログから価格を読み取ります。チェックアウトは `prices` に商品の固定価格を独自に指定でき、注文ではその価格が請求されます。
 - プロバイダーが拒否するリクエストや、アプリが呼び出さないエンドポイントへのリクエストは記録され、アプリがそのエラーを捕捉した場合でも、共通の `afterEach` がテストを失敗させます。
 

@@ -13,7 +13,7 @@ Besucher melden sich im Footer für das Entwicklungsjournal an und bestätigen i
 
 - `listNewsletterSubscribersPageQuery` ruft `listNewsletterSubscribers` auf (`src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers.ts`). Seiten, Sortierung, die Suche nach E-Mail und die Filter laufen auf dem Server, geprüft von `newsletterSubscriberZodSchemas.listNewsletterSubscribers`.
 - Jede Zeile zeigt die Adresse, den Status (wartet auf Bestätigung, bestätigt oder abgemeldet), wann sich die Adresse angemeldet hat, wann sie bestätigt wurde, und die Sprache, in der ihre E-Mails geschrieben sind. Wo sie sich angemeldet hat (Footer, Blog oder App), wartet im Menü Spalten. Die Filter sind die Status, die Sprachen, der Ort der Anmeldung und die Tage der Anmeldung und der Bestätigung.
-- Der Export schreibt die Zeilen, die Suche und Filter finden, oder die angehakten in eine CSV-Datei. Eine Zelle, die mit `=`, `+`, `-`, `@`, einem Tabulator oder einem Wagenrücklauf beginnt, bekommt ein führendes Apostroph (`csvOf` in `src/lib/csv.ts`), sodass eine Tabellenkalkulation eine Adresse wie `=cmd@example.com` als Text zeigt, statt sie als Formel auszuführen.
+- Der Export schreibt die Zeilen, die Suche und Filter finden, oder die angehakten in eine CSV-Datei. Eine Zelle, die mit `=`, `+`, `-`, `@`, einem Tabulator oder einem Wagenrücklauf beginnt, bekommt ein führendes Apostroph (`csvOf` in `src/integrations/tanstack-table/table.csv.ts`), sodass eine Tabellenkalkulation eine Adresse wie `=cmd@example.com` als Text zeigt, statt sie als Formel auszuführen.
 
 ## Eine Ausgabe schreiben [#writing-an-issue]
 

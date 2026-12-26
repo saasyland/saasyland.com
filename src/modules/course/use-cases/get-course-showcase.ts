@@ -9,15 +9,16 @@ import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { COURSE_QUERY_KEYS, COURSE_SHOWCASE, COURSE_STALE_MS, COURSE_STATUS } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
 import type { Course } from "~/src/modules/course/course.types"
+import { lessonTotals } from "~/src/modules/course/course.utils"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { hasLessonAccess } from "~/src/modules/lesson/lesson.access"
-import { LESSON_ACCESS, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
+import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 import { isBeingRecorded, playableVideo } from "~/src/modules/lesson/lesson.playable"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { resolveViewer } from "~/src/modules/lesson/lesson.viewer"
 import { video } from "~/src/modules/video/video.schema"
 
-import { withRequest } from "~/src/lib/with-request"
+import { withRequest } from "~/src/lib/http/with-request"
 
 const readCourses = () =>
   db
@@ -60,38 +61,37 @@ export const getCourseShowcase = createServerFn({ method: "GET" })
     const lessonsByCourse = Map.groupBy(lessons, (entry) => entry.courseId)
 
     return courses.map((entry) => {
-      const own = lessonsByCourse.get(entry.id) ?? []
+      const courseLessons = (lessonsByCourse.get(entry.id) ?? []).map(({ access, durationMs, format, slug, title }) => ({
+        access,
+        durationMs,
+        format,
+        locked: !hasLessonAccess({ access, viewer }),
+        recording: isBeingRecorded({ durationMs, format }),
+        slug,
+        title: localize({ locale, text: title }),
+      }))
+      const totals = lessonTotals(courseLessons)
 
       return {
         cover: entry.cover,
-        durationMs: own.reduce((total, { durationMs }) => total + (durationMs ?? 0), 0),
+        durationMs: totals.durationMs,
         icon: entry.icon,
         id: entry.id,
         kind: entry.kind,
-        lessonCount: own.length,
-        lessons: own.slice(0, COURSE_SHOWCASE.LESSONS).map(({ access, durationMs, format, slug, title }) => ({
-          access,
-          durationMs,
-          format,
-          locked: !hasLessonAccess({ access, viewer }),
-          recording: isBeingRecorded({ durationMs, format }),
-          slug,
-          title: localize({ locale, text: title }),
-        })),
+        lessonCount: totals.lessons,
+        lessons: courseLessons.slice(0, COURSE_SHOWCASE.LESSONS),
         level: entry.level,
-        previewCount: own.filter(
-          ({ access, durationMs, format }) => access === LESSON_ACCESS.PREVIEW && !isBeingRecorded({ durationMs, format }),
-        ).length,
-        recordedCount: own.filter(({ durationMs, format }) => !isBeingRecorded({ durationMs, format })).length,
+        previewCount: totals.previews,
+        recordedCount: totals.recorded,
         slug: entry.slug,
         title: localize({ locale, text: entry.title }),
       }
     })
   })
 
-export const courseShowcaseQuery = (input: Course["getCourseShowcase"]) =>
+export const courseShowcaseQuery = ({ locale }: Course["getCourseShowcase"]) =>
   queryOptions({
-    queryFn: () => getCourseShowcase({ data: input }),
-    queryKey: [...COURSE_QUERY_KEYS.SHOWCASE, input.locale],
+    queryFn: () => getCourseShowcase({ data: { locale } }),
+    queryKey: [...COURSE_QUERY_KEYS.SHOWCASE, locale],
     staleTime: COURSE_STALE_MS,
   })

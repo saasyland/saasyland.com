@@ -8,10 +8,12 @@ import { useHasPassword } from "~/src/hooks/use-has-password"
 
 import { SETTINGS_TAB } from "~/src/data/auth"
 
-import { Button, LinkButton } from "~/src/presentation/components/shadcn/button"
+import { Button } from "~/src/presentation/components/shadcn/button"
+import { LinkButton } from "~/src/presentation/components/shadcn/button/link-button"
 
-import { STAFF_TWO_FACTOR_ACTION_CLASS } from "~/src/presentation/components/custom/auth/auth-styles"
 import { TwoFactorDialog } from "~/src/presentation/components/custom/settings/two-factor-dialog"
+
+import { STAFF_TWO_FACTOR_ACTION_CLASS } from "~/src/presentation/styles/classes/auth"
 
 import { ROUTES } from "~/src/routes"
 

@@ -2,8 +2,9 @@ import type { ComponentProps } from "react"
 
 import { type VariantProps, cva } from "class-variance-authority"
 
-import { cn } from "~/src/lib/cn"
-import { isRenderable } from "~/src/lib/renderable-node"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
+import { isRenderable } from "~/src/lib/react/renderable-node"
 
 import { Label } from "~/src/presentation/components/shadcn/label"
 import { Separator } from "~/src/presentation/components/shadcn/separator"

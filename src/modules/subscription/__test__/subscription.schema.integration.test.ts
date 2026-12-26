@@ -2,9 +2,6 @@ import { getRequest } from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
-
 import { promoteToAdmin, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -12,6 +9,9 @@ import { subscriptionRow } from "~/src/modules/subscription/__test__/fixtures/su
 import { subscription } from "~/src/modules/subscription/subscription.schema"
 import { deleteUserMutation } from "~/src/modules/user/use-cases/delete-user"
 import { user } from "~/src/modules/user/user.schema"
+
+import { executeMutation } from "~/src/lib/testing/lib/query"
+import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
 
 const FOREIGN_KEY_VIOLATION = "FOREIGN KEY constraint failed"
 

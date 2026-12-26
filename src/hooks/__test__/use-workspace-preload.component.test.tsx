@@ -2,11 +2,11 @@ import { createRootRoute, createRoute } from "@tanstack/react-router"
 import { act, cleanup, fireEvent } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 
 import { useWorkspacePreload } from "~/src/hooks/use-workspace-preload"
+
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import { ROUTES } from "~/src/routes"
 

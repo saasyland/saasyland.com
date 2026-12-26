@@ -1,0 +1,13 @@
+- 修正: アプリが応答できるようになる前に失敗したページのリクエストには、そのアドレスの言語で、再試行するリンクの付いた小さなページを表示します。以前は生の JSON が表示されていました。それ以外のリクエストには引き続き JSON を返します。[リクエストのライフサイクル](/docs/architecture/request-lifecycle#when-a-request-fails) を参照してください。
+- 修正: 失敗した定期実行タスクがあると、Cloudflare でその実行が失敗と記録されるようになりました。同じスケジュールのほかのタスクは引き続き実行され、失敗はそれぞれ一度だけログに記録されます。[定期実行タスクを追加する](/docs/guides/add-a-scheduled-task) を参照してください。
+- 新規: 新しいマイグレーションがテーブルやカラムを削除または改名すると、実行中のバージョンのアプリがまだ読む可能性があるため、`bun run check:migrations` が失敗します。カラムを 2 回のリリースに分けて削除する方法は、ガイドで説明しています。[データベーススキーマを変更する](/docs/guides/database-migrations#older-code) を参照してください。
+- 変更: `src/platform` はなくなりました。1 つのベンダーのためのコードは `src/integrations/<vendor>` に、Worker のコードはその中の `cloudflare-workers` に、それ以外はすべて `src/lib` の内容に応じた名前のフォルダーにあります。新しいファイルの置き場所は 3 つの質問で決まります。[ファイルと命名](/docs/conventions/files-and-naming#where-code-goes) を参照してください。
+- 変更: `src/presentation/components/custom` にはコンポーネントのフォルダーだけがあり、サイトの部分ごとに 1 つ、複数の部分が共有するコンポーネントの種類ごとに 1 つに分かれています。コンポーネントが共有するクラスリストとテーブルの列の幅は `src/presentation/styles` にあります。[ファイルと命名](/docs/conventions/files-and-naming#component-folders) を参照してください。
+- 変更: Worker は、実行するものをすべてファイルの先頭でインポートします。Cloudflare のランタイムで計測したところ、リクエストが必要とするときにだけ一部を読み込んでも、応答は速くなりませんでした。[パフォーマンス](/docs/conventions/performance/worker#keep-the-workers-boot-graph-small) を参照してください。
+- 変更: コースのカバー画像、動画、ダウンロード、テンプレートバンドル、Worker が書き出す 2 つのサイトマップは、同じアドレスのまま、`src/routes` の TanStack Start のサーバールートになりました。[TanStack Start の HTTP ハンドラー](/docs/architecture/api-layer) を参照してください。
+- 変更: 1 つのプロバイダーが、すべてのページに翻訳とタイムゾーンを渡します。タイムゾーンは、ログイン後の画面のガードがルートのコンテキストに入れます。[プロバイダー](/docs/architecture/providers) を参照してください。
+- 変更: lint は Query と Router 向けの TanStack のプラグインのすべてのルールを実行するようになり、新しいルール `code-style/no-absence-comparison` は `null` や `undefined` との比較を認めません。また、`if (user.image)` のように、省略可能なテキストを条件に使えるようになりました。コードスタイルのページで 3 つとも説明し、条件、ループ、関数内のインポートについても加筆しました。[コードスタイル](/docs/conventions/code-style#procedural-code) を参照してください。
+- 変更: 三項演算子は、1 つの呼び出しの中で 2 つのキーから選ぶのではなく、`isPending ? t("submitting") : t("submit")` のように 2 つのメッセージから選びます。これでエディターに両方のテキストが表示されます。新しいルール `code-style/no-conditional-message-key` がこれを確認します。[翻訳](/docs/conventions/translations#messages) を参照してください。
+- 変更: lint は、shadcn のプリミティブの props とテストのコンポーネントも、ほかのコードと同じように確認するようになりました。プリミティブのファイルには、そのプリミティブに属する部品だけがあります。[コンポーネントとスタイリング](/docs/conventions/components#shadcn-primitives)を参照してください。
+- 修正: ドキュメント検索は、索引の読み込みに一度失敗したあとも、ページを再読み込みせずにまた使えるようになりました。
+- 修正: 変更履歴は、変更をそれを出荷したリリースの日付の下に載せるようになりました。UTC の深夜 0 時の直前にマージされ、そのあとでリリースされた変更は、前日の下に載っていました。[変更履歴のエントリ](/docs/conventions/git-workflow#changelog-entries) を参照してください。

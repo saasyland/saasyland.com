@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { busyMarkup, markupOf } from "~/src/lib/testing/lib/skeleton"
 
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
 import { AdminUsersInvitationsPending } from "~/src/presentation/components/custom/admin/users/admin-users-invitations-pending"

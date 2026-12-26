@@ -10,8 +10,8 @@ import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
 import { invitationQuery } from "~/src/modules/invitation/use-cases/get-invitation"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-import { onlyDeclaredSearch, searchText } from "~/src/lib/search-params"
-import { pageHead } from "~/src/lib/seo"
+import { onlyDeclaredSearch, searchText } from "~/src/lib/http/search-params"
+import { pageHead } from "~/src/lib/seo/seo"
 
 import { AcceptInvitation } from "~/src/presentation/components/custom/auth/accept-invitation"
 import { AcceptInvitationPending } from "~/src/presentation/components/custom/auth/accept-invitation-pending"

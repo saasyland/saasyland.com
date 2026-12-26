@@ -7,11 +7,11 @@ import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { pageHead } from "~/src/lib/seo"
+import { pageHead } from "~/src/lib/seo/seo"
 
 import { AdminCourseCreatePending } from "~/src/presentation/components/custom/admin/courses/admin-course-create-pending"
 import { CourseForm } from "~/src/presentation/components/custom/admin/courses/course-form"
-import { PageHeader } from "~/src/presentation/components/custom/page-header"
+import { PageHeader } from "~/src/presentation/components/custom/page/page-header"
 
 import { ROUTES } from "~/src/routes"
 

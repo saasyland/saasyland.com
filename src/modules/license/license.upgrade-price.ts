@@ -12,9 +12,9 @@ import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { currencyCodeField } from "~/src/modules/_core/utils/zod-fields"
 import { buyerTierAmount } from "~/src/modules/license/license.buyer"
 import { LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.constants"
-import { revokedLicenseOrder } from "~/src/modules/license/license.schema"
 import type { UpgradableLicense } from "~/src/modules/license/license.upgrades"
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
+import { revokedOrder } from "~/src/modules/license/use-cases/revoke-license"
 import { polarOrderAmounts } from "~/src/modules/order/order.polar"
 import { order } from "~/src/modules/order/order.schema"
 
@@ -43,10 +43,7 @@ const paidAtPrice = ({ discountAmount, netAmount, refundedAmount, refundedTaxAmo
   return charged - refundedAmount - Math.min(refundedTaxAmount, includedTax)
 }
 
-const revoked = db
-  .select({ polarOrderId: revokedLicenseOrder.polarOrderId })
-  .from(revokedLicenseOrder)
-  .where(eq(revokedLicenseOrder.polarOrderId, order.id))
+const revoked = revokedOrder(order.id)
 
 const licenseOrders = (polarCustomerId: string) => {
   const productIds = LICENSE_TIERS.map((tier) => POLAR_PRODUCT_IDS[tier])

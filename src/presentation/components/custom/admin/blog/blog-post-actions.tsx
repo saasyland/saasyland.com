@@ -9,9 +9,9 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { localize } from "~/src/modules/_core/utils/localized-text"
 
-import { postUrl } from "~/src/lib/blog-link"
-import type { BlogPostRow } from "~/src/lib/blog-posts"
-import { copyText } from "~/src/lib/copy-text"
+import { postUrl } from "~/src/lib/blog/blog-link"
+import type { BlogPostRow } from "~/src/lib/blog/blog-posts"
+import { copyText } from "~/src/lib/browser/copy-text"
 
 import { DropdownMenuItem } from "~/src/presentation/components/shadcn/dropdown-menu"
 

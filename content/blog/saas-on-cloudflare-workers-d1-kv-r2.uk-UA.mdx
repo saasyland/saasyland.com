@@ -157,14 +157,14 @@ saasyland.com — продукт першого типу: скромні рел
 
 saasyland.com дотримується цієї таблиці за допомогою прив’язок, оголошених у `cloudflare.config.ts`:
 
-| Прив’язка   | Продукт                  | Що в ній зберігається                                                                                                              | Де в коді                                                                                                                |
-| ----------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `ASSETS`    | Статичні файли Workers   | Попередньо відрендерені сторінки, скрипти, стилі, шрифти й зображення зі збірки                                                    | `src/server.ts`                                                                                                          |
-| `DB`        | D1                       | Користувачі, сесії, ліцензії, копії замовлень Polar, курси, відео й лічильники обмеження частоти запитів                           | `src/integrations/drizzle-orm/` і `src/modules/`                                                                         |
-| `CACHE`     | KV                       | Три записи, які можна отримати знову: ціни й регіональні знижки з Polar, токен встановлення GitHub App і кількість зірок на GitHub | `src/integrations/polar/polar.price-snapshot.ts`, `src/integrations/github/` і `src/integrations/github/github.stars.ts` |
-| `MEDIA`     | R2                       | Відео й обкладинки курсів і матеріали уроків                                                                                       | `src/modules/video/`, `src/modules/course/`, `src/modules/lesson-attachment/`                                            |
-| `BUNDLES`   | R2                       | Бандл шаблонів кожного випуску CLI                                                                                                 | `src/modules/license/`                                                                                                   |
-| `ANALYTICS` | Workers Analytics Engine | Перегляди сторінок і розпочаті оплати, пораховані без файлів cookie                                                                | `src/lib/page-view-counter.ts` і `src/lib/checkout-counter.ts`                                                           |
+| Прив’язка   | Продукт                  | Що в ній зберігається                                                                                                              | Де в коді                                                                                                                                                    |
+| ----------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ASSETS`    | Статичні файли Workers   | Попередньо відрендерені сторінки, скрипти, стилі, шрифти й зображення зі збірки                                                    | `src/server.ts`                                                                                                                                              |
+| `DB`        | D1                       | Користувачі, сесії, ліцензії, копії замовлень Polar, курси, відео й лічильники обмеження частоти запитів                           | `src/integrations/drizzle-orm/` і `src/modules/`                                                                                                             |
+| `CACHE`     | KV                       | Три записи, які можна отримати знову: ціни й регіональні знижки з Polar, токен встановлення GitHub App і кількість зірок на GitHub | `src/integrations/polar/polar.price-snapshot.ts`, `src/integrations/github/` і `src/integrations/github/github.stars.ts`                                     |
+| `MEDIA`     | R2                       | Відео й обкладинки курсів і матеріали уроків                                                                                       | `src/modules/video/`, `src/modules/course/`, `src/modules/lesson-attachment/`                                                                                |
+| `BUNDLES`   | R2                       | Бандл шаблонів кожного випуску CLI                                                                                                 | `src/modules/license/`                                                                                                                                       |
+| `ANALYTICS` | Workers Analytics Engine | Перегляди сторінок і розпочаті оплати, пораховані без файлів cookie                                                                | `src/integrations/cloudflare-analytics-engine/analytics-engine.page-views.ts` і `src/integrations/cloudflare-analytics-engine/analytics-engine.checkouts.ts` |
 
 Durable Objects поки що немає: лічильники обмеження частоти запитів зберігаються в D1, як показує розділ про обмеження частоти запитів, а перегляди сторінок ідуть в Analytics Engine.
 
@@ -187,7 +187,7 @@ Durable Objects поки що немає: лічильники обмеженн�
 
 ### Приклад: чотири режими й дві перевірки
 
-`cloudflare.config.ts` повертає окремий Worker для кожного режиму збирання з однаковими прив’язками: `production`, `preview`, `development`, який для `bun run dev` прив’язує власну локальну базу даних D1, простір імен KV і бакети, і `test`, який тримає локальну базу даних D1, простір імен KV і бакети в `.cloudflare/test-state` для набору браузерних тестів. Кожен режим оголошує потрібні йому секрети через `bindings.secret()`. Під час кожного запуску тестів `src/platform/__test__/cloudflare-config.test.ts` завершується помилкою, коли режиму бракує прив’язки, коли preview чи продакшн залишає ресурс без назви або коли продакшн ділить свою базу даних, простір імен чи бакет із preview, а перед розгортанням `scripts/prepare-deploy-secrets.ts` завершується помилкою, коли оголошений секрет відсутній, порожній або є заповнювачем, і називає ключ, не друкуючи його значення.
+`cloudflare.config.ts` повертає окремий Worker для кожного режиму збирання з однаковими прив’язками: `production`, `preview`, `development`, який для `bun run dev` прив’язує власну локальну базу даних D1, простір імен KV і бакети, і `test`, який тримає локальну базу даних D1, простір імен KV і бакети в `.cloudflare/test-state` для набору браузерних тестів. Кожен режим оголошує потрібні йому секрети через `bindings.secret()`. Під час кожного запуску тестів `src/integrations/cloudflare-workers/__test__/workers.config.test.ts` завершується помилкою, коли режиму бракує прив’язки, коли preview чи продакшн залишає ресурс без назви або коли продакшн ділить свою базу даних, простір імен чи бакет із preview, а перед розгортанням `scripts/prepare-deploy-secrets.ts` завершується помилкою, коли оголошений секрет відсутній, порожній або є заповнювачем, і називає ключ, не друкуючи його значення.
 
 Друга перевірка з’явилася після справжньої помилки, зафіксованої в [#223](https://github.com/saasyland/saasyland.com/pull/223). Файл продакшн-секретів досі містив `[UPDATE]` як ID клієнта Google OAuth, розгортання вивантажило це значення, бо перевірка тоді відхиляла лише порожні значення, і вхід через Google завершувався помилкою `invalid_client`. Виправлення мало два рівні: перевірку живого сайту після кожного локального розгортання, яка починає вхід через кожного провайдера й валідує URL-адресу, на яку її спрямовують, і відхилення значень-заповнювачів ще до початку збирання. Кожен рівень сам по собі виявив би цю помилку; разом вони виявляють її двічі.
 
@@ -215,15 +215,17 @@ saasyland.com дозволяє сховищу статичних файлів в
 
 Потім `src/server.ts` обробляє запит у такому порядку:
 
-1. Обробник запитів можливості забирає шляхи, які він займає, як-от `/media/` для можливості курсів і `/bundles/` для можливості ліцензій.
-2. Неканонічний шлях локалі перенаправляється.
-3. Запит `GET` або `HEAD` шукається в `ASSETS`, де лежить кожна попередньо відрендерена сторінка; лише промах доходить до TanStack Start.
+1. Адреса сторінки, яка переїхала або записує свою мову неканонічним способом, перенаправляється.
+2. Шлях, який може бути попередньо відрендереним, шукається в `ASSETS`. Сторінка, яку застосунок завжди рендерить, як-от панель керування, оминає це запитання.
+3. Усе інше доходить до TanStack Start: сторінки, які він рендерить, серверні функції та серверні маршрути, які віддають відео з `/media/` і бандли шаблонів із `/bundles/`.
 4. Кожна HTML-відповідь, і попередньо відрендерена, і відрендерена на запит, отримує власний nonce для своєї Content Security Policy і надсилається як `private, no-cache`; кожна відповідь отримує заголовки безпеки.
-5. Обробник документів можливості ліцензій, `rewriteTierPrices`, записує на сторінку ціни, які Polar стягує сьогодні, зі знімка в KV, а також регіональну ціну, коли країна відвідувача має на неї право.
-6. Обробник документів можливості автентифікації, `markSession`, позначає сторінку атрибутом `data-session`, коли запит містить cookie сесії, тож шапка сторінки показує посилання на обліковий запис уже з першого відображення.
-7. Останній крок обробки документа рахує перегляд сторінки в Analytics Engine через `waitUntil`, тож відповідь на нього не чекає.
+5. `rewriteTierPrices` записує на сторінку ціни, які Polar стягує сьогодні, зі знімка в KV, а також регіональну ціну, коли країна відвідувача має на неї право.
+6. `markSession` позначає сторінку атрибутом `data-session`, коли запит містить cookie сесії, тож шапка сторінки показує посилання на обліковий запис уже з першого відображення.
+7. `countPageView` рахує перегляд сторінки в Analytics Engine, чий `writeDataPoint` повертається одразу, тож відповідь на нього не чекає.
 
-Причина — кроки 4–7: статична сторінка не може містити свіжого nonce, знати сьогоднішні ціни чи країну відвідувача, знати, чи він увійшов у систему, або порахувати візит без скрипта в браузері. Частину про nonce докладно пояснює стаття [Content Security Policy з nonce на Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers). Файли, що оминають Worker, отримують ті самі заголовки безпеки з `_headers`, який `src/platform/build/generate-seo-files.ts` записує під час збірки з констант, які читає Worker. Ціна — оплачуваний запит за кожен перегляд сторінки й за кожен файл, який Worker віддає сам, як-от відео, файл для завантаження чи обкладинку курсу, і розділ про вартість показує це в цифрах.
+Запит сторінки, який дає збій будь-де на шляху, отримує невелику HTML-сторінку зі статусом 500 мовою своєї адреси, якій не потрібні ні сховище асетів, ні застосунок; кожен інший запит отримує той самий статус у вигляді JSON.
+
+Причина — кроки 4–7: статична сторінка не може містити свіжого nonce, знати сьогоднішні ціни чи країну відвідувача, знати, чи він увійшов у систему, або порахувати візит без скрипта в браузері. Частину про nonce докладно пояснює стаття [Content Security Policy з nonce на Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers). Файли, що оминають Worker, отримують ті самі заголовки безпеки з `_headers`, який `src/lib/build/generate-seo-files.ts` записує під час збірки з констант, які читає Worker. Ціна — оплачуваний запит за кожен перегляд сторінки й за кожен файл, який Worker віддає сам, як-от відео, файл для завантаження чи обкладинку курсу, і розділ про вартість показує це в цифрах.
 
 ## Тримайте шлях холодного старту коротким
 
@@ -232,7 +234,7 @@ Worker виконується в ізоляті, який, за словами C
 З цього випливають такі правила:
 
 1. **Вважайте код, який ваша точка входу імпортує статично, бюджетом.** Усе, що імпортує файл точки входу, і все, що імпортують ці файли, обчислюється перед першим запитом. Обмежтеся константами й невеликими допоміжними функціями.
-2. **Імпортуйте важкий код там, де він потрібен запиту.** Платіжний SDK, клієнт бази даних чи бібліотека електронної пошти, завантажені через `await import()` усередині обробника, нічого не коштують запитам, які їх ніколи не викликають.
+2. **Виміряйте, перш ніж імпортувати всередині функції.** `await import()` в обробнику прибирає код зі старту, але запит, якому він потрібен, тоді чекає на нього. Порівнюйте холодні запити цілком, а не лише розмір старту.
 3. **Стежте за тим, що ваш фреймворк завантажує першим.** Роутер, який імпортує кожен модуль маршруту, або маршрут пошуку, що імпортує весь ваш вміст, додає цей код до кожного холодного запиту.
 4. **Виносьте вміст зі скрипта.** Сторінки, однакові для всіх, можна попередньо відрендерити в статичні файли, а дані, які змінюються лише під час збирання, — записати як статичні файли й читати в браузері.
 5. **Вимірюйте вивантаження й запуск.** Сторінка лімітів Cloudflare радить `wrangler deploy --outdir bundled/ --dry-run`, щоб побачити нестиснений `Total Upload`, згадує `wrangler check startup` для профілю CPU глобальної області видимості й каже, що Wrangler повідомляє `startup_time_ms` під час розгортання.
@@ -240,55 +242,16 @@ Worker виконується в ізоляті, який, за словами C
 
 ### Приклад: бюджет запуску у збірці
 
-`src/server.ts` і модулі, які він імпортує статично, містять лише константи й невеликі допоміжні функції, а решту завантажують, коли вона потрібна запиту, як-от обробники запитів для `/media/` і `/bundles/`:
+`src/server.ts` імпортує на початку файлу все, що виконує, зокрема обробник TanStack Start і Polar SDK запланованих завдань. Раніша версія завантажувала їх через `await import()`, коли вони були потрібні запиту. Потім ми виміряли по 26 холодних стартів кожної версії в середовищі виконання Cloudflare: з 46 913 байтами на старті головна сторінка займала 321 мс, а з 1 524 523 байтами — 329 мс, тоді як сторінка, яку рендерить застосунок, — 415 і 409 мс. Різниця — це шум, тож звичайні імпорти залишилися. База даних і поштовий клієнт не входять у старт, і збірка це забезпечує. `src/lib/build/verify-build.ts` відстежує статичні імпорти точки входу розгорнутого Worker і завершується помилкою, коли вони доходять до Drizzle чи Resend або разом перевищують його ліміт:
 
-```ts title="src/platform/worker/request-handlers.ts"
-export const REQUEST_HANDLERS: readonly RequestHandler[] = [
-  {
-    fetch: (request) =>
-      import("~/src/modules/business-profile/business-profile.delivery").then(({ serveBusinessLogo }) => serveBusinessLogo(request)),
-
-    pathPrefix: `${BUSINESS_LOGO_PATH_PREFIX}/`,
-  },
-  {
-    fetch: (request) => import("~/src/modules/course/course.delivery").then(({ serveCover }) => serveCover(request)),
-    pathPrefix: `${COURSE_COVER_PATH_PREFIX}/`,
-  },
-  {
-    fetch: (request) => import("~/src/modules/course/course.delivery").then(({ serveCourseSitemap }) => serveCourseSitemap(request)),
-    pathPrefix: ROUTES.SITEMAPS.COURSES,
-  },
-  {
-    fetch: (request) => import("~/src/lib/sitemap-index").then(({ serveSitemapIndex }) => serveSitemapIndex(request)),
-    pathPrefix: ROUTES.SITEMAPS.INDEX,
-  },
-  {
-    fetch: (request) =>
-      import("~/src/modules/lesson-attachment/lesson-attachment.delivery").then(({ serveAttachment }) => serveAttachment(request)),
-
-    pathPrefix: `${LESSON_ATTACHMENT_PATH_PREFIX}/`,
-  },
-  {
-    fetch: (request) => import("~/src/modules/video/video.delivery").then(({ serveMedia }) => serveMedia(request)),
-    pathPrefix: `${MEDIA_PATH_PREFIX}/`,
-  },
-  {
-    fetch: (request) => import("~/src/modules/license/license.delivery").then(({ serveBundle }) => serveBundle(request)),
-    pathPrefix: `${BUNDLE_PATH_PREFIX}/`,
-  },
-]
-```
-
-Власний обробник TanStack Start імпортується так само, тож попередньо відрендерена сторінка ніколи не завантажує серверний рендерер. Збірка забезпечує дотримання бюджету. `src/platform/build/verify-build.ts` відстежує статичні імпорти точки входу розгорнутого Worker і завершується помилкою, коли вони доходять до Polar SDK, Drizzle чи Resend або разом перевищують його ліміт:
-
-```ts title="src/platform/build/verify-build.ts"
-const BOOT_CLOSURE_MAX_BYTES = 51_200
-const HEAVY_PACKAGE_MODULE = /^\/\/ node_modules\/(?:\.bun\/[^/\n]+\/node_modules\/)?(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
+```ts title="src/lib/build/verify-build.ts"
+export const BOOT_CLOSURE_MAX_BYTES = 1_600_000
+const HEAVY_PACKAGE_MODULE = /^\/\/ node_modules\/(?:\.bun\/[^/\n]+\/node_modules\/)?(?<name>drizzle-orm|resend)\//gmu
 ```
 
 Ця перевірка існує через помилку. Один статичний імпорт назви заголовка з модуля, який також імпортував клієнт Polar, колись затягував приблизно 1,4 МБ SDK у кожен холодний старт, і перший байт лендингу надходив аж через 1,4 секунди, як фіксує [конвенція щодо продуктивності](/docs/conventions/performance) з часу [#122](https://github.com/saasyland/saasyland.com/pull/122), злитого 13 листопада 2026 року. Тепер назви заголовків лежать у файлі, який не імпортує нічого важкого.
 
-Від [#600](https://github.com/saasyland/saasyland.com/pull/600), злитого 10 грудня 2026 року, `src/platform/build/verify-build.ts` зупиняє збірку й тоді, коли Worker для розгортання має понад <RepositoryFact name="workerMaxFiles" /> файлів або понад <RepositoryFact name="workerMaxMebibytes" /> МіБ коду. Цей ліміт захищає пам’ять, а не час запуску: новий ізолят завантажує вихідний код кожного модуля Worker, виконує він його чи ні.
+Від [#600](https://github.com/saasyland/saasyland.com/pull/600), злитого 10 грудня 2026 року, `src/lib/build/verify-build.ts` зупиняє збірку й тоді, коли Worker для розгортання має понад <RepositoryFact name="workerMaxFiles" /> файлів або понад <RepositoryFact name="workerMaxMebibytes" /> МіБ коду. Цей ліміт захищає пам’ять, а не час запуску: новий ізолят завантажує вихідний код кожного модуля Worker, виконує він його чи ні.
 
 ### Приклад: два pull request, які вдвічі скоротили шлях холодного старту
 
@@ -446,7 +409,7 @@ D1 бере плату за прочитані й записані рядки, �
 У saasyland.com схеми розміщено в модулях таблиць. `bun run db:generate` перетворює зміну схеми на SQL-файл із префіксом-міткою часу в `src/integrations/drizzle-orm/migrations/`, який комітять разом зі зміною, а Vitest застосовує кожну міграцію до SQLite-бази в пам’яті, перш ніж запустити інтеграційні тести. `cf d1 migrations apply` застосовує їх до D1 і записує кожен застосований файл у таблицю `d1_migrations`, тож розгортання виконує лише нові. `bun run db:migrate:production` запускає `scripts/d1-migrations.ts`, який передає команді ID бази даних, що його `cloudflare.config.ts` призначає режиму:
 
 ```ts title="scripts/d1-migrations.ts"
-export const migrationsArguments = ({ command, mode }: { readonly command: string; readonly mode: string }): string[] => [
+export const migrationsArguments = ({ command, mode }: { readonly command: string; readonly mode: Environment }): string[] => [
   "exec",
   "cf",
   "d1",
@@ -455,7 +418,7 @@ export const migrationsArguments = ({ command, mode }: { readonly command: strin
   databaseId(mode),
   "--dir",
   DRIZZLE_PROJECT.out,
-  ...localStateArguments(mode),
+  ...LOCAL_STATE_ARGUMENTS[mode],
 ]
 ```
 
@@ -493,14 +456,14 @@ KV швидко читається всюди й повільно доходит
 Читач перевіряє запис через Zod і ніколи не отримує його сам: відсутній чи пошкоджений запис не дає жодної кількості, і сторінка зберігає заглушку до наступного оновлення. Обробник `scheduled` у Worker викликає `refreshStarCount` за розкладом, а невдале оновлення залишає останню кількість:
 
 ```ts title="src/integrations/github/github.stars.ts"
-const storeStarCount = (count: number): Promise<void> => env.CACHE.put(CACHE_KEY, JSON.stringify({ count }))
+const storeStarCount = (count: number): Promise<void> => env.CACHE.put(GITHUB_STARS_CACHE_KEY, JSON.stringify({ count }))
 
 export const refreshStarCount = async (): Promise<void> => {
   await storeStarCount(await fetchStarCount())
 }
 
 export const readStarCount = async (): Promise<number | undefined> =>
-  cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data?.count
+  cachedStarCountSchema.safeParse(await env.CACHE.get(GITHUB_STARS_CACHE_KEY, "json")).data?.count
 ```
 
 Сесії, ліміти частоти запитів, ліцензії й усе інше, що вирішує доступ, зберігаються в D1.
@@ -546,7 +509,7 @@ saasyland.com тримає відео й обкладинки курсів і м
 ```ts title="src/modules/video/video.playback.ts"
 export const createPlayback = async ({ now, secret, video }: PlaybackGrant) => {
   const expires = signedExpiry({ now, ttlSeconds: PLAYBACK_TTL_SECONDS })
-  const signature = await signHmac({ info: SIGNING_INFO, message: signedMessage({ expires, videoId: video.id }), secret })
+  const signature = await signHmac({ info: PLAYBACK_SIGNING_INFO, message: signedMessage({ expires, videoId: video.id }), secret })
   const base = `${MEDIA_PATH_PREFIX}/${expires}.${signature}/${video.id}`
 
   return {

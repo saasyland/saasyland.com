@@ -3,8 +3,6 @@ import { createHash } from "node:crypto"
 import { createFormatter, createTranslator } from "use-intl"
 import { afterEach, assert, describe, expect, it, vi } from "vite-plus/test"
 
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
@@ -15,6 +13,8 @@ import { ORDER_CHECKOUT_METADATA } from "~/src/modules/order/order.constants"
 
 import { CLI_SETUP_LINES } from "~/src/data/cli"
 import { REFUND_TERMS } from "~/src/data/refunds"
+
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import enMessages from "~/messages/en-US/emails.purchase-confirmation-email.json"
 import coursesStep from "~/messages/en-US/purchase-email.courses.json"
@@ -30,9 +30,9 @@ const INVOICE_NUMBER = "SAASYLAND-0001"
 const ORIGIN = "http://127.0.0.1:3000"
 
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
-vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => ({
+vi.mock(import("~/src/modules/license/use-cases/holds-course-license"), async (importOriginal) => ({
   ...(await importOriginal()),
-  holdsCourseAccess: (userId: string) => Promise.resolve(userId === BUYER.id),
+  holdsCourseLicense: (userId: string) => Promise.resolve(userId === BUYER.id),
 }))
 
 const order = (fields: Partial<models.Order> = {}) => ({
@@ -79,7 +79,7 @@ describe("the purchase confirmation", () => {
     expect(email.text).toContain("Thank you for buying Complete")
     expect(email.text).toContain(`Order ${INVOICE_NUMBER} · Sep 24, 2026 · SaaSy Land Complete licence · $399.00 paid.`)
     expect(email.text).toContain(
-      `acknowledged that you lose your right of withdrawal, which lasts ${String(REFUND_TERMS.WITHDRAWAL_DAYS)} days, once supply begins.`,
+      `acknowledged that you lose your right of withdrawal, which lasts ${REFUND_TERMS.WITHDRAWAL_DAYS} days, once supply begins.`,
     )
     expect(email.text).not.toContain("without giving a reason")
     expect(email.text).toContain(
@@ -108,7 +108,7 @@ describe("the purchase confirmation", () => {
       expect(html).toContain(command)
     }
 
-    expect(text).toContain(`the refund within ${String(REFUND_TERMS.WITHDRAWAL_DAYS)} days no longer applies after it`)
+    expect(text).toContain(`the refund within ${REFUND_TERMS.WITHDRAWAL_DAYS} days no longer applies after it`)
     expect(text).toContain(coursesStep.text)
     expect(html).toContain(`href="${ORIGIN}${ROUTES.COURSES}"`)
   })
@@ -130,7 +130,7 @@ describe("the purchase confirmation", () => {
     const { text } = onlyEmail()
 
     expect(text).toContain(
-      `You can withdraw from this purchase within ${String(REFUND_TERMS.WITHDRAWAL_DAYS)} days of the order date without giving a reason: use <a href="${ORIGIN}${ROUTES.WITHDRAWAL}"`,
+      `You can withdraw from this purchase within ${REFUND_TERMS.WITHDRAWAL_DAYS} days of the order date without giving a reason: use <a href="${ORIGIN}${ROUTES.WITHDRAWAL}"`,
     )
     expect(text).toContain(`or write to <a href="mailto:${CONTACT_EMAIL}"`)
     expect(text).not.toContain("the right of withdrawal does not apply")

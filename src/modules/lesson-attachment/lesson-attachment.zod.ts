@@ -6,17 +6,17 @@ import { MIN_FIELD_LENGTH } from "~/src/modules/_core/constants/zod-fields"
 import { localizedTextSchema } from "~/src/modules/_core/utils/localized-text"
 import { idField, positionField } from "~/src/modules/_core/utils/zod-fields"
 import {
+  HTTPS_PROTOCOL,
   LESSON_ATTACHMENT_FORMATS,
   LESSON_ATTACHMENT_MAX_BYTES,
   LESSON_ATTACHMENT_URL_MAX_LENGTH,
 } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { attachmentFileName, uploadEntries } from "~/src/modules/lesson-attachment/lesson-attachment.files"
 
-import { formatOfFile } from "~/src/lib/file-format"
+import { formatOfFile } from "~/src/lib/files/file-format"
 
 import { ROUTES } from "~/src/routes"
 
-const HTTPS_PROTOCOL = "https:"
 const pagePath = (section: string): RegExp => new RegExp(String.raw`^${section}(?:/[\da-z-]+)*(?:#[\w-]+)?$`, "u")
 
 const LINKED_SECTIONS: readonly RegExp[] = [pagePath(ROUTES.DOCS.INDEX)]

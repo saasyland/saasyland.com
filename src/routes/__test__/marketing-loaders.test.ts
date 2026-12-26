@@ -2,8 +2,6 @@ import { createMemoryHistory, rootRouteId } from "@tanstack/react-router"
 import { getRequest } from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { loadLocaleMessages } from "~/src/platform/translations/i18n-messages"
-
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
@@ -13,6 +11,8 @@ import { ROBOTS } from "~/src/modules/_core/constants/seo"
 import { Route as SiteRoute } from "~/src/routes/_site"
 import { Route as MarketingRoute } from "~/src/routes/_site._marketing"
 import { Route as NotFoundRoute } from "~/src/routes/_site._marketing.$"
+
+import { loadLocaleMessages } from "~/src/lib/translations/i18n-messages"
 
 import pagesLandingMessages from "~/messages/en-US/pages.landing.json"
 import { getRouter } from "~/src/router"

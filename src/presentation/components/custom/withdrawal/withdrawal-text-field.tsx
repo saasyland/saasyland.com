@@ -7,7 +7,7 @@ import { WITHDRAWAL_VALIDATION_PARAMS } from "~/src/modules/withdrawal/withdrawa
 import { Field, FieldDescription, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 
-import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
+import { ValidationFieldError } from "~/src/presentation/components/custom/feedback/validation-field-error"
 
 interface WithdrawalTextFieldProps extends ComponentProps<typeof Input> {
   readonly description?: string
@@ -34,7 +34,7 @@ export const WithdrawalTextField = ({ description = "", field, label, ...props }
         }}
         value={field.state.value}
       />
-      {description.length > 0 && <FieldDescription id={`${id}-description`}>{description}</FieldDescription>}
+      {description !== "" && <FieldDescription id={`${id}-description`}>{description}</FieldDescription>}
       {isInvalid && (
         <ValidationFieldError
           id={`${id}-error`}

@@ -41,7 +41,7 @@ Agenci znajdują kod wyszukiwaniem tekstowym, na przykład przez `grep` albo `rg
 
 Sesja, która pracuje nad jednym zgłoszeniem, działa w Twojej kopii roboczej, na gałęzi zgłoszenia, więc Twój edytor pokazuje każdą zmianę w chwili, gdy powstaje. [Agenci pracujący obok siebie](/docs/agents/parallel-agents) dostają każdy własny worktree Gita, tak jak opisuje [Git i pull requesty](/docs/conventions/git-workflow#branches-and-worktrees). `git worktree add` uruchamia hook `post-checkout`, który instaluje dyspozytor hooków Gita i zależności nowego worktree, a `vp hooks status` pokazuje, czy hooki są tam aktywne.
 
-Gdy zaczyna się sesja Claude Code, `src/platform/agent-hooks/output-free-test-port.ts` wypisuje pierwszy port od <RepositoryFact name="testServerFirstPort" /> do <RepositoryFact name="testServerLastPort" />, na którym nic nie nasłuchuje, razem z `PLAYWRIGHT_BASE_URL` do uruchomienia testów w przeglądarce, albo informuje, że wszystkie porty są zajęte. [Kilku agentów naraz](/docs/agents/parallel-agents) wyjaśnia, dlaczego każdy agent potrzebuje własnego portu.
+Gdy zaczyna się sesja Claude Code, `src/lib/agent-hooks/output-free-test-port.ts` wypisuje pierwszy port od <RepositoryFact name="testServerFirstPort" /> do <RepositoryFact name="testServerLastPort" />, na którym nic nie nasłuchuje, razem z `PLAYWRIGHT_BASE_URL` do uruchomienia testów w przeglądarce, albo informuje, że wszystkie porty są zajęte. [Kilku agentów naraz](/docs/agents/parallel-agents) wyjaśnia, dlaczego każdy agent potrzebuje własnego portu.
 
 ## Powiązane strony
 

@@ -1,17 +1,17 @@
 import { eq } from "drizzle-orm"
 import * as zod from "zod"
 
-import { present } from "~/src/platform/testing/lib/present"
-import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
-import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { user } from "~/src/modules/user/user.schema"
+
+import { present } from "~/src/lib/testing/lib/present"
+import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
+import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import { APP_SLUG } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -39,7 +39,7 @@ export const createTestAccount = (): TestAccount => ({
 export const nextClientAddress = (): string => {
   clients += 1
 
-  return `198.18.${String(Math.floor(clients / OCTET))}.${String(clients % OCTET)}`
+  return `198.18.${Math.floor(clients / OCTET)}.${clients % OCTET}`
 }
 
 interface Browser {

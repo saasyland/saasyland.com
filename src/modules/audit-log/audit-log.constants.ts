@@ -1,3 +1,5 @@
+export const AUDITED_PROFILE_FIELDS = ["email", "image", "name"] as const
+
 export const AUDIT_LOG_ACTION = {
   ASSIGN_LICENSE: "assign-licence",
   BAN: "ban",
@@ -46,6 +48,15 @@ export const AUDIT_LOG_ACTIONS = [
   AUDIT_LOG_ACTION.REVOKE_LICENSE,
 ] as const satisfies readonly AuditLogAction[]
 
+export const AUDIT_LOG_PLUGIN_ID = "audit-log"
+
+export const AUDIT_LOG_QUERY_KEYS = {
+  ALL: ["audit-log"],
+  LIST: ["audit-log", "getAuditLog"],
+} as const
+
+export const AUDIT_LOG_SORT_COLUMNS = ["createdAt", "action"] as const
+
 export const AUDIT_LOG_TARGET = {
   ACCOUNT: "account",
   BUSINESS_PROFILE: "business-profile",
@@ -79,14 +90,7 @@ export const AUDIT_LOG_ACTION_TARGETS: Record<AuditLogAction, AuditLogTarget> = 
   [AUDIT_LOG_ACTION.UPDATE_BUSINESS_PROFILE]: AUDIT_LOG_TARGET.BUSINESS_PROFILE,
 }
 
-export const AUDITED_PROFILE_FIELDS = ["email", "image", "name"] as const
-
-export const AUDIT_LOG_SORT_COLUMNS = ["createdAt", "action"] as const
-
-export const AUDIT_LOG_QUERY_KEYS = {
-  ALL: ["audit-log"],
-  LIST: ["audit-log", "getAuditLog"],
-} as const
+export const SECURITY_LOG_PLUGIN_ID = "security-log"
 
 export const SECURITY_OUTCOME = {
   CHALLENGED: "challenged",

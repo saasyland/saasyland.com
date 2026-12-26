@@ -4,7 +4,7 @@ import { useFormatter, useTranslations } from "use-intl/react"
 
 import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 
-import { postTimeTag } from "~/src/lib/post-time-tag"
+import { postTimeTag } from "~/src/lib/blog/post-time-tag"
 
 interface PostDateProps {
   readonly isUpdated?: boolean

@@ -1,10 +1,10 @@
-import type { PolarProduct } from "~/src/platform/testing/lib/polar"
-
 import { POLAR_BASIS_POINTS_PER_WHOLE } from "~/src/integrations/polar/polar.constants"
 
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { toMinorUnits } from "~/src/modules/_core/utils/currency"
 import { LICENSE_CHECKOUT_FIELD, LICENSE_TIER, type LicenseTier } from "~/src/modules/license/license.constants"
+
+import type { PolarProduct } from "~/src/lib/testing/lib/polar"
 
 import pricingMessages from "~/messages/en-US/components.custom.pricing.json" with { type: "json" }
 

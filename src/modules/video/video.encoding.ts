@@ -1,37 +1,30 @@
 import * as zod from "zod"
 
 import { MILLISECONDS_PER_SECOND, MINUTES_PER_HOUR, SECONDS_PER_HOUR, SECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
-import { POSTER_SMALL_WIDTH, POSTER_WIDTH, VIDEO_FILES } from "~/src/modules/video/video.constants"
-
-const KILOBITS = 1000
-const EVEN = 2
-
-export const MAX_RENDITION_HEIGHT = 1440
-const FULL_HD_HEIGHT = 1080
-const HD_HEIGHT = 720
-const SD_HEIGHT = 360
-export const LOWER_RENDITION_HEIGHTS = [FULL_HD_HEIGHT, HD_HEIGHT, SD_HEIGHT] as const
-const DISTINCT_RENDITION_RATIO = 0.9
-const BITS_PER_PIXEL_SECOND = 2.4
-const BUFFER_TO_RATE_RATIO = 2
-
-export const SEGMENT_SECONDS = 6
-export const KEYFRAME_SECONDS = 2
-export const VIDEO_QUALITY_CRF = 21
-export const AUDIO_BITRATE = "128k"
-export const AUDIO_SAMPLE_RATE = "48000"
-const AUDIO_CHANNELS = "2"
-const AUDIO_RENDITION = "audio"
-
-const POSTER_POSITION = 0.1
-
-const STORYBOARD_TILE_BOX = 240
-const STORYBOARD_COLUMNS = 10
-export const STORYBOARD_MAX_FRAMES = 600
-export const STORYBOARD_MIN_INTERVAL_SECONDS = 2
-
-const VTT_TIME_PAD = 2
-const VTT_MILLISECONDS_PAD = 3
+import {
+  AUDIO_BITRATE,
+  AUDIO_CHANNELS,
+  AUDIO_RENDITION,
+  AUDIO_SAMPLE_RATE,
+  BITS_PER_PIXEL_SECOND,
+  BUFFER_TO_RATE_RATIO,
+  DISTINCT_RENDITION_RATIO,
+  EVEN,
+  KEYFRAME_SECONDS,
+  KILOBITS,
+  LOWER_RENDITION_HEIGHTS,
+  MAX_RENDITION_HEIGHT,
+  POSTER_POSITION,
+  SEGMENT_SECONDS,
+  STORYBOARD_COLUMNS,
+  STORYBOARD_MAX_FRAMES,
+  STORYBOARD_MIN_INTERVAL_SECONDS,
+  STORYBOARD_TILE_BOX,
+  VIDEO_FILES,
+  VIDEO_QUALITY_CRF,
+  VTT_MILLISECONDS_PAD,
+  VTT_TIME_PAD,
+} from "~/src/modules/video/video.constants"
 
 export interface SourceVideo {
   readonly durationMs: number
@@ -100,7 +93,7 @@ const rendition = ({ height, source }: { readonly height: number; readonly sourc
   const width = toEven((source.width * height) / source.height)
   const maxKbps = Math.round((width * height * BITS_PER_PIXEL_SECOND) / KILOBITS)
 
-  return { bufferKbps: maxKbps * BUFFER_TO_RATE_RATIO, height, maxKbps, name: `${String(height)}p`, width }
+  return { bufferKbps: maxKbps * BUFFER_TO_RATE_RATIO, height, maxKbps, name: `${height}p`, width }
 }
 
 export const planRenditions = (source: SourceVideo): Rendition[] => {
@@ -110,31 +103,24 @@ export const planRenditions = (source: SourceVideo): Rendition[] => {
   return [topHeight, ...lowerHeights].map((height) => rendition({ height, source }))
 }
 
-const splitPad = (index: number): string => `[s${String(index)}]`
+const splitPad = (index: number): string => `[s${index}]`
 
 const scaleFilter = (renditions: readonly Rendition[]): string => {
-  const split = `[0:v]split=${String(renditions.length)}${renditions.map((_, index) => splitPad(index)).join("")}`
-  const scales = renditions.map(
-    ({ height, width }, index) => `${splitPad(index)}scale=w=${String(width)}:h=${String(height)}:flags=lanczos[v${String(index)}]`,
-  )
+  const split = `[0:v]split=${renditions.length}${renditions.map((_, index) => splitPad(index)).join("")}`
+  const scales = renditions.map(({ height, width }, index) => `${splitPad(index)}scale=w=${width}:h=${height}:flags=lanczos[v${index}]`)
 
   return [split, ...scales].join(";")
 }
 
 const variantStreamMap = ({ hasAudio, renditions }: { readonly hasAudio: boolean; readonly renditions: readonly Rendition[] }) => {
   const audioGroup = hasAudio ? ",agroup:audio" : ""
-  const videoVariants = renditions.map(({ name }, index) => `v:${String(index)}${audioGroup},name:${name}`)
+  const videoVariants = renditions.map(({ name }, index) => `v:${index}${audioGroup},name:${name}`)
 
   return [...videoVariants, ...(hasAudio ? [`a:0,agroup:audio,name:${AUDIO_RENDITION},default:yes`] : [])].join(" ")
 }
 
 const rateArguments = (renditions: readonly Rendition[]): string[] =>
-  renditions.flatMap(({ bufferKbps, maxKbps }, index) => [
-    `-maxrate:v:${String(index)}`,
-    `${String(maxKbps)}k`,
-    `-bufsize:v:${String(index)}`,
-    `${String(bufferKbps)}k`,
-  ])
+  renditions.flatMap(({ bufferKbps, maxKbps }, index) => [`-maxrate:v:${index}`, `${maxKbps}k`, `-bufsize:v:${index}`, `${bufferKbps}k`])
 
 const audioArguments = (hasAudio: boolean): string[] =>
   hasAudio ? ["-map", "0:a:0", "-c:a", "aac", "-b:a", AUDIO_BITRATE, "-ac", AUDIO_CHANNELS, "-ar", AUDIO_SAMPLE_RATE] : []
@@ -159,7 +145,7 @@ export const encodeArguments = ({
   input,
   "-filter_complex",
   scaleFilter(renditions),
-  ...renditions.flatMap((_, index) => ["-map", `[v${String(index)}]`]),
+  ...renditions.flatMap((_, index) => ["-map", `[v${index}]`]),
   "-c:v",
   "libx264",
   "-preset",
@@ -172,7 +158,7 @@ export const encodeArguments = ({
   String(VIDEO_QUALITY_CRF),
   ...rateArguments(renditions),
   "-force_key_frames",
-  `expr:gte(t,n_forced*${String(KEYFRAME_SECONDS)})`,
+  `expr:gte(t,n_forced*${KEYFRAME_SECONDS})`,
   "-sc_threshold",
   "0",
   ...audioArguments(source.hasAudio),
@@ -196,13 +182,6 @@ export const encodeArguments = ({
   variantStreamMap({ hasAudio: source.hasAudio, renditions }),
   `${output}/%v/index.m3u8`,
 ]
-
-export const POSTER_VARIANTS = [
-  { file: VIDEO_FILES.POSTER, width: POSTER_WIDTH },
-  { file: VIDEO_FILES.POSTER_SMALL, width: POSTER_SMALL_WIDTH },
-] as const
-
-export const IMAGE_QUALITY = { POSTER: 80, STORYBOARD: 70 } as const
 
 export const posterFrameArguments = ({
   frame,
@@ -254,7 +233,7 @@ export const storyboardArguments = ({
   "-i",
   input,
   "-vf",
-  `fps=1/${String(storyboard.intervalSeconds)},scale=${String(storyboard.tileWidth)}:${String(storyboard.tileHeight)},tile=${String(storyboard.columns)}x${String(storyboard.rows)}`,
+  `fps=1/${storyboard.intervalSeconds},scale=${storyboard.tileWidth}:${storyboard.tileHeight},tile=${storyboard.columns}x${storyboard.rows}`,
   "-frames:v",
   "1",
   sprite,
@@ -279,7 +258,7 @@ export const storyboardTrack = ({ source, storyboard }: { readonly source: Sourc
     const left = (index % storyboard.columns) * storyboard.tileWidth
     const top = Math.floor(index / storyboard.columns) * storyboard.tileHeight
 
-    return `${vttTimestamp(start)} --> ${vttTimestamp(end)}\n${VIDEO_FILES.STORYBOARD_IMAGE}#xywh=${String(left)},${String(top)},${String(storyboard.tileWidth)},${String(storyboard.tileHeight)}`
+    return `${vttTimestamp(start)} --> ${vttTimestamp(end)}\n${VIDEO_FILES.STORYBOARD_IMAGE}#xywh=${left},${top},${storyboard.tileWidth},${storyboard.tileHeight}`
   })
 
   return `WEBVTT\n\n${cues.join("\n\n")}\n`

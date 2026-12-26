@@ -16,18 +16,18 @@ import { OPEN_GRAPH_TYPE } from "~/src/modules/_core/constants/seo"
 
 import { BLOG_AUTHOR, BLOG_AUTHORS } from "~/src/data/blog"
 
-import { blogAuthorPath } from "~/src/lib/blog-archive"
-import { buildAuthorStructuredData } from "~/src/lib/blog-seo"
-import { notFoundHead } from "~/src/lib/not-found"
-import { buildPageHead } from "~/src/lib/seo"
+import { blogAuthorPath } from "~/src/lib/blog/blog-archive"
+import { buildAuthorStructuredData } from "~/src/lib/blog/blog-seo"
+import { notFoundHead } from "~/src/lib/seo/not-found"
+import { buildPageHead } from "~/src/lib/seo/seo"
 
 import { AuthorLinks } from "~/src/presentation/components/custom/blog/author-links"
 import { AuthorPending } from "~/src/presentation/components/custom/blog/author-pending"
 import { AuthorPhoto } from "~/src/presentation/components/custom/blog/author-photo"
 import { BackToBlogLink } from "~/src/presentation/components/custom/blog/back-to-blog-link"
 import { PostRow } from "~/src/presentation/components/custom/blog/post-row"
+import { StructuredData } from "~/src/presentation/components/custom/document/structured-data"
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
-import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 import type blogMessages from "~/messages/en-US/pages.blog.json"
 import { APP_URL } from "~/src/presentation/branding"

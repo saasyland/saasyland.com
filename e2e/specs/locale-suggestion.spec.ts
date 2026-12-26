@@ -179,7 +179,7 @@ test("on a desktop the offer's close button ends where the header's last control
 })
 
 for (const viewport of ALIGNED_VIEWPORTS) {
-  test(`at ${String(viewport.width)}px the offer starts where the header's logo starts`, async ({ appPage, page }) => {
+  test(`at ${viewport.width}px the offer starts where the header's logo starts`, async ({ appPage, page }) => {
     await page.setViewportSize(viewport)
     await page.goto(ROUTES.HOME)
     await appPage.waitForAppReady()

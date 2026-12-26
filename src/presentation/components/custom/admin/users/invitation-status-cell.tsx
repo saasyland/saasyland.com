@@ -12,5 +12,5 @@ export const InvitationStatusCell = ({ status }: Readonly<Pick<Invitation["open"
 
   const isExpired = status === INVITATION_STATUS.EXPIRED
 
-  return <Badge variant={isExpired ? "warning" : "accent"}>{t(isExpired ? "expired" : "pending")}</Badge>
+  return <Badge variant={isExpired ? "warning" : "accent"}>{isExpired ? t("expired") : t("pending")}</Badge>
 }

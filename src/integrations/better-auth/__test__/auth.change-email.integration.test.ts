@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import {
   browserHeaders,
   createTestAccount,
@@ -11,6 +8,9 @@ import {
   signUpAndVerify,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
+
+import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import { ROUTES } from "~/src/routes"
 

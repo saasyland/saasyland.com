@@ -4,16 +4,12 @@ import { isNotFound } from "@tanstack/react-router"
 import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/platform/static-files"
-import { present } from "~/src/platform/testing/lib/present"
-import { executeQuery } from "~/src/platform/testing/lib/query"
-import { signInAs, signOut, visitAs } from "~/src/platform/testing/lib/session"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
 import {
   IDS,
   LESSON_IDS,
@@ -32,9 +28,12 @@ import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { getLesson, lessonQuery } from "~/src/modules/lesson/use-cases/get-lesson"
 import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-playback"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { present } from "~/src/lib/testing/lib/present"
+import { executeQuery } from "~/src/lib/testing/lib/query"
+import { signInAs, signOut, visitAs } from "~/src/lib/testing/lib/session"
 
-vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => {
+vi.mock(import("~/src/modules/lesson/lesson.viewer"), async (importOriginal) => {
   const { withTestCourseAccess } = await import("~/src/modules/course/__test__/fixtures/course-access")
 
   return withTestCourseAccess(importOriginal)
@@ -192,7 +191,7 @@ describe("getLesson", () => {
     const { lesson: detail } = await page({ lessonSlug: LESSON_SLUGS.PAID })
     const [file] = detail.attachments
 
-    const response = await serveAttachment(new Request(`https://saasyland.test${present(file?.href)}`))
+    const response = await serveAttachment({ request: new Request(`https://saasyland.test${present(file?.href)}`) })
 
     expect(response.status).toBe(HTTP_STATUS.OK)
     await expect(response.text()).resolves.toBe(FILE_CONTENT)

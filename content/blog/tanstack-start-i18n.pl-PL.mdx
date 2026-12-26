@@ -157,13 +157,10 @@ export const resolveLocale = (
   const url = new URL(request.url)
   const { pathname } = url
 
-  if (!isReadRequest(request) || shouldIgnorePath(pathname)) {
-    return {}
-  }
-
+  const isPage = isReadRequest(request) && isPagePath(pathname)
   const canonical = canonicalizePathname(pathname)
 
-  if (canonical !== pathname) {
+  if (isPage && canonical !== pathname) {
     url.pathname = canonical
 
     return { redirect: Response.redirect(url.href, HTTP_STATUS.PERMANENT_REDIRECT) }
@@ -172,7 +169,7 @@ export const resolveLocale = (
   const urlLocale = localeOfPath(pathname)
   const cookieLocale = parseLocaleCookie(request.headers.get("cookie")) ?? I18N.DEFAULT_LOCALE
 
-  if (isDocumentRequest(request) && urlLocale !== cookieLocale) {
+  if (isPage && isDocumentRequest(request) && urlLocale !== cookieLocale) {
     return { setCookie: { name: I18N.COOKIE_NAME, value: urlLocale } }
   }
 
@@ -215,22 +212,18 @@ Działa to dzięki trzem elementom:
 
 ```tsx title="src/providers/translations-provider.tsx"
 export const TranslationsProvider = ({ children }: PropsWithChildren): JSX.Element => {
-  const namespaces = useMatches({
-    select: (matches) => [...new Set([...ROOT_NAMESPACES, ...matches.flatMap((match) => match.staticData.namespaces ?? [])])],
-    structuralSharing: true,
-  })
-
-  const messages = useNamespaceMessages(namespaces)
+  const messages = usePageMessages()
+  const timeZone = usePageTimeZone()
 
   return (
-    <IntlProvider formats={I18N.FORMATS} locale={getCurrentLocale()} messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
+    <IntlProvider formats={I18N.FORMATS} locale={getCurrentLocale()} messages={messages} timeZone={timeZone}>
       {children}
     </IntlProvider>
   )
 }
 ```
 
-Hook, który wywołuje, czyta komunikaty z pamięci podręcznej. Komponent, którego komunikatów potrzebują tylko niektóre strony, sam wywołuje ten sam hook, więc pozostałe strony nigdy ich nie ładują:
+`usePageMessages` czyta komunikaty z pamięci podręcznej za pomocą hooka poniżej. Komponent, którego komunikatów potrzebują tylko niektóre strony, sam wywołuje ten hook, więc pozostałe strony nigdy ich nie ładują:
 
 ```ts title="src/hooks/use-namespace-messages.ts"
 export const useNamespaceMessages = (namespaces: readonly string[]) => {
@@ -251,7 +244,7 @@ W komponentach obowiązuje zasada jednej funkcji tłumaczącej na komponent: `co
 
 `Intl` wykonuje trudną część formatowania liczb, walut i dat dla każdego języka. Nie potrafi natomiast wybrać strefy czasowej i właśnie tu aplikacje renderowane na serwerze się mylą: serwer formatuje datę we własnej strefie czasowej, przeglądarka formatuje ją jeszcze raz w strefie użytkownika, tekst się różni, a React zgłasza niezgodność hydratacji.
 
-Rozwiązaniem jest jawny wybór strefy czasowej i przekazanie jej do providera i18n, żeby serwer i przeglądarka formatowały w tej samej. saasyland.com zapisuje strefę czasową na każdym koncie. Główny provider formatuje w UTC, dzięki czemu prerenderowana strona publiczna jest taka sama dla każdego odwiedzającego, a części dla zalogowanych zagnieżdżają drugi `IntlProvider` ze strefą konta, wziętą z sesji, którą ich guardy tras wczytują przed renderowaniem. Oba używają nazwanych formatów:
+Rozwiązaniem jest jawny wybór strefy czasowej i przekazanie jej do providera i18n, żeby serwer i przeglądarka formatowały w tej samej. saasyland.com zapisuje strefę czasową na każdym koncie. Guardy tras w częściach dla zalogowanych wczytują sesję przed renderowaniem i wpisują jej strefę do kontekstu trasy, a `usePageTimeZone` daje providerowi tę strefę albo UTC na stronie bez niej. Prerenderowana strona publiczna jest więc taka sama dla każdego odwiedzającego, a całą aplikację obsługuje jeden provider. Używa on nazwanych formatów:
 
 ```ts title="src/integrations/use-intl/i18n.config.ts"
 const FORMATS = {

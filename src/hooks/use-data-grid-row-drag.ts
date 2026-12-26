@@ -9,7 +9,7 @@ import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
 
 import type { useDataGridRowOrder } from "~/src/hooks/use-data-grid-row-order"
 
-import { attemptAsync } from "~/src/lib/result"
+import { attemptAsync } from "~/src/lib/errors/result"
 
 const moveRow = <TData extends DataGridRow>({
   index,

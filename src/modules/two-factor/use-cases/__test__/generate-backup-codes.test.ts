@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { signInAs, signOut } from "~/src/platform/testing/lib/session"
-
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { generateBackupCodesMutation } from "~/src/modules/two-factor/use-cases/generate-backup-codes"
+
+import { executeMutation } from "~/src/lib/testing/lib/query"
+import { signInAs, signOut } from "~/src/lib/testing/lib/session"
 
 const CODES = { backupCodes: ["first-code", "second-code"], status: true as const }
 

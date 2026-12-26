@@ -1,10 +1,10 @@
 import type { APIRequestContext, APIResponse } from "@playwright/test"
 import { readdir } from "node:fs/promises"
 
-import { CLIENT_DIR } from "~/src/platform/build-output"
-import { BUILD_FILES_DIRECTORY, BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
-
 import { HTTPS_SECURITY_HEADERS, HTTP_STATUS, SECURITY_HEADER, SECURITY_HEADERS } from "~/src/modules/_core/constants/api"
+import { BUILD_FILES_DIRECTORY, BUILD_FILES_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
+
+import { CLIENT_DIR } from "~/src/lib/build/build-output"
 
 import { clientHeaders } from "~/e2e/fixtures/address"
 import { startHttpsProxy } from "~/e2e/fixtures/https-proxy"

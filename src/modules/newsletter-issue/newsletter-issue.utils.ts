@@ -3,8 +3,8 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
 import { NEWSLETTER_ISSUE_TEXTS, type NewsletterIssueText } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 
-import { isFilled } from "~/src/lib/localized-form"
-import { type TextPart, textParagraphs } from "~/src/lib/rich-text"
+import { isFilled } from "~/src/lib/forms/localized-form"
+import { type TextPart, textParagraphs } from "~/src/lib/text/rich-text"
 
 export type NewsletterIssueTexts = Readonly<Record<NewsletterIssueText, LocalizedText>>
 

@@ -112,7 +112,7 @@ Po otwarciu pull requesta jego autor zastępuje w zgłoszeniu „Not started” 
 
 ## Kontrole [#checks]
 
-- **Pull request** musi przejść kontrolę `Pull request template` z `.github/workflows/pull-request-template.yml`. Kończy się ona błędem i wymienia każdą brakującą lub pustą sekcję w opisie albo w zgłoszeniu, które pull request zamyka. Uruchamia się ponownie po zapisaniu opisu, więc poprawka nie wymaga nowego commita. Po poprawieniu zgłoszenia uruchom nieudaną kontrolę ponownie ręcznie. GitHub bierze workflow i `src/platform/ci/verify-pull-request-template.ts` z `main`, więc pull request nie może zmienić własnego sędziego.
+- **Pull request** musi przejść kontrolę `Pull request template` z `.github/workflows/pull-request-template.yml`. Kończy się ona błędem i wymienia każdą brakującą lub pustą sekcję w opisie albo w zgłoszeniu, które pull request zamyka. Uruchamia się ponownie po zapisaniu opisu, więc poprawka nie wymaga nowego commita. Po poprawieniu zgłoszenia uruchom nieudaną kontrolę ponownie ręcznie. GitHub bierze workflow i `src/lib/ci/verify-pull-request-template.ts` z `main`, więc pull request nie może zmienić własnego sędziego.
 - **Zgłoszenia** GitHub nie może odrzucić, więc `.github/workflows/issue-template.yml` czyta każde nowe lub edytowane. Dodaje etykietę `incomplete` i komentarz, który wymienia braki, w tym brak zgłoszenia nadrzędnego, a usuwa oba, gdy zgłoszenie jest kompletne. Pomija zgłoszenia z etykietą `needs-triage` i [raport o aktualizacjach](/docs/testing/ci), który CI pisze samo.
 
 GitHub nie uruchamia żadnego workflowu, gdy zmienia się tylko zgłoszenie nadrzędne. Uruchom wtedy kontrolę ręcznie albo zapisz opis:

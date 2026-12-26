@@ -1,8 +1,11 @@
 import { expect, it } from "vite-plus/test"
 
-import { renderWithRouter } from "~/src/platform/testing/lib/render"
+import { renderWithRouter } from "~/src/lib/testing/lib/render"
 
-import { expectMarketingSkeleton, stubMarketingObservers } from "~/src/presentation/components/custom/__test__/fixtures/marketing-pending"
+import {
+  expectMarketingSkeleton,
+  stubMarketingObservers,
+} from "~/src/presentation/components/custom/page/__test__/fixtures/marketing-pending"
 import { WithdrawalPending } from "~/src/presentation/components/custom/withdrawal/withdrawal-pending"
 
 import { ROUTES } from "~/src/routes"

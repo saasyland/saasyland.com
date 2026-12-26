@@ -13,7 +13,7 @@ import {
   TEAM_SEATS_ACCESS,
 } from "~/src/data/marketing"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 import landing from "~/messages/en-US/pages.landing.json"
 

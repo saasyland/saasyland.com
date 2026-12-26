@@ -120,7 +120,7 @@ export const LocalizedTextField = ({ children, field, hint, id, label, lang, sou
 - `data-invalid`, `aria-invalid` und das Fehlerelement lesen alle `isFieldInvalid(field)`, sodass ein Screenreader genau dann meldet, dass ein Feld ungültig ist, wenn der Fehler erscheint, und nie, während der Besucher noch tippt.
 - Jedes Steuerelement ruft `field.handleBlur` in `onBlur` auf; eine Dateiauswahl ruft es auf, nachdem eine Datei gewählt wurde.
 - Das Eingabefeld verweist mit `aria-describedby` immer auf die ID seines Fehlers. Das Fehlerelement wird nur gerendert, solange das Feld ungültig ist, und ein Verweis auf ein fehlendes Element beschreibt nichts.
-- Fehler werden über `ValidationFieldError` aus `custom/validation-field-error.tsx` gerendert. Zod-Meldungen sind Übersetzungsschlüssel, daher schlägt die Komponente sie im Namespace `<table>.validations` des Moduls nach und interpoliert die Zahlen aus `<MODULE>_VALIDATION_PARAMS`:
+- Fehler werden über `ValidationFieldError` aus `custom/feedback/validation-field-error.tsx` gerendert. Zod-Meldungen sind Übersetzungsschlüssel, daher schlägt die Komponente sie im Namespace `<table>.validations` des Moduls nach und interpoliert die Zahlen aus `<MODULE>_VALIDATION_PARAMS`:
 
 ```tsx title="src/presentation/components/custom/admin/courses/course-field-error.tsx"
 export const CourseFieldError = ({ field, fieldId }: CourseFieldErrorProps): JSX.Element | undefined => {
@@ -245,7 +245,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
 - `header` ist die übersetzte Beschriftung als String; das Raster braucht sie als Text für seine Menüs, Chips, Ansagen und die CSV.
 - `meta.filter` deklariert die Filterart und bei einer Auswahl ihre Optionen; `meta.hidden` und `meta.pinned` legen das Standardlayout fest; `meta.export` schreibt den CSV-Text.
 - Jede Zelle ist eine Komponente in einer eigenen Datei neben den Spalten, `<entity>-<column>-cell.tsx`, die den angezeigten Wert als Prop erhält und ihre eigenen Übersetzungen liest, bei Aktionen auch ihre eigenen Mutationen. Die Spalte rendert sie aus einer Pfeilfunktion: `cell: ({ getValue }) => <NewsletterIssueStatusCell status={getValue()} />` in `newsletter-issue-columns.tsx`. Eine Zelle, die mehrere Tabellen gleich zeichnen, ist eine Komponente in `custom/data-grid/`, etwa `DataGridDateCell`, die das Datum erhält und das, was ohne Datum erscheint (`fallback`), und `DataGridDateTimeCell`, die das Datum mit Uhrzeit ausgibt, und `DataGridCountryCell`, die das Land nennt oder ihr `fallback` zeigt. `DataGridTextPending` ist das Skeleton einer Textzeile.
-- Anfangsbreiten liegen in einer Konstante in `src/presentation/components/custom/admin/<feature>/<feature>-column-sizes.ts` (`NEWSLETTER_ISSUE_COLUMN_SIZES` in `newsletter-column-sizes.ts`), die die Spalten und das Skeleton importieren, sodass das Skeleton sie zeichnet, ohne die Spalten zu laden.
+- Anfangsbreiten liegen in einer Konstante in `src/presentation/styles/column-sizes/<feature>.ts` (`NEWSLETTER_ISSUE_COLUMN_SIZES` in `newsletter.ts`), die die Spalten und das Skeleton importieren, sodass das Skeleton sie zeichnet, ohne die Spalten zu laden.
 
 ## Verwandte Seiten
 

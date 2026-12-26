@@ -47,7 +47,7 @@ describe("blog post summary", () => {
       readingTimeMinutes: 7,
       summary: "Summary",
       tags: [BLOG_TAG.RELEASE],
-      title: `Coverage gate of ${String(REPOSITORY_FACTS.coverageThreshold)}%`,
+      title: `Coverage gate of ${REPOSITORY_FACTS.coverageThreshold}%`,
       updated: "2026-10-01",
       url: "/pl-PL/blog/release",
     })
@@ -66,7 +66,7 @@ describe("blog post summary", () => {
 
   it("links a post by its formatted title and localized url alone", () => {
     expect(toBlogPostLink({ locale: "de-DE", post: POST })).toStrictEqual({
-      title: `Coverage gate of ${String(REPOSITORY_FACTS.coverageThreshold)}%`,
+      title: `Coverage gate of ${REPOSITORY_FACTS.coverageThreshold}%`,
       url: "/de-DE/blog/release",
     })
   })

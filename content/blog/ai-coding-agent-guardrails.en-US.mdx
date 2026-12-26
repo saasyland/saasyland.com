@@ -137,16 +137,16 @@ Each of these happened in our repositories, and each has a fix that does not dep
 
 A rule can live in eight places. They differ in when they run, who can get past them and how much they cost to write.
 
-| Layer                       | Runs                            | Got past by                                                   | Best for                                                   | At saasyland.com                                                                                                                                                                                                                                               |
-| --------------------------- | ------------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Instruction file            | When a session starts           | Anyone, silently                                              | Intent, judgement, pointers to checks                      | `AGENTS.md`: the rules, the definition of done and the human-review list                                                                                                                                                                                       |
-| Agent permissions and hooks | Before each tool call           | The person running the agent, or a command worded another way | Commands that must never run, paths an agent must not edit | `.claude/settings.json` refuses force pushes, `--no-verify`, deploys and reads of secret files, and asks before an edit to an `.env` file; a hook formats and lints each edit                                                                                  |
-| Compiler and editor         | As the agent writes             | Nobody, if it runs                                            | Wrong shapes, unhandled cases                              | TypeScript with `strict`, `exactOptionalPropertyTypes` and `noUncheckedIndexedAccess`                                                                                                                                                                          |
-| Git hooks                   | At each commit                  | `--no-verify`                                                 | Fast checks, commit message format                         | `pre-commit` checks types, duplicated code, comments, translations and content and formats and lints the staged files; `prepare-commit-msg` refuses a subject that is not conventional, and `commit-msg` refuses AI attribution and a commit without its issue |
-| Required CI checks          | On every push to a pull request | Admins, if the branch rule lets them                          | Everything a program can decide                            | `bun run check`, `bun run test:coverage`, the test build, the browser suite and an upload of the Worker that opens at the pull request’s own preview URL                                                                                                       |
-| Branch rules                | At merge and at push            | Organization admins                                           | Merge method, history, force pushes, required checks       | The merge queue, squash only, linear history, no force pushes or deletion, and the required CI checks, the browser suite in Chromium and in WebKit among them                                                                                                  |
-| Deploy checks               | Before and after an upload      | Whoever deploys                                               | Secrets, bindings, live behaviour                          | Bindings checked on every pull request and in the merge queue, and deploys run only commits that CI tested; in the local deploy scripts, placeholder secrets refused before the build and live site checks after the deploy                                    |
-| A person’s second key       | When asked                      | Nobody else                                                   | Irreversible and money-moving changes, releases            | A person’s label on every pull request that changes a human-review path; CLI releases staged on npm until a person approves them with two-factor authentication                                                                                                |
+| Layer                       | Runs                            | Got past by                                                   | Best for                                                   | At saasyland.com                                                                                                                                                                                                              |
+| --------------------------- | ------------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Instruction file            | When a session starts           | Anyone, silently                                              | Intent, judgement, pointers to checks                      | `AGENTS.md`: the rules, the definition of done and the human-review list                                                                                                                                                      |
+| Agent permissions and hooks | Before each tool call           | The person running the agent, or a command worded another way | Commands that must never run, paths an agent must not edit | `.claude/settings.json` refuses force pushes, `--no-verify`, deploys and reads of secret files, and asks before an edit to an `.env` file; a hook formats and lints each edit                                                 |
+| Compiler and editor         | As the agent writes             | Nobody, if it runs                                            | Wrong shapes, unhandled cases                              | TypeScript with `strict`, `exactOptionalPropertyTypes` and `noUncheckedIndexedAccess`                                                                                                                                         |
+| Git hooks                   | At each commit                  | `--no-verify`                                                 | Fast checks, commit message format                         | `pre-commit` checks types, duplicated code, comments, translations and content and formats and lints the staged files; `commit-msg` refuses a subject that is not conventional, AI attribution and a commit without its issue |
+| Required CI checks          | On every push to a pull request | Admins, if the branch rule lets them                          | Everything a program can decide                            | `bun run check`, `bun run test:coverage`, the test build, the browser suite and an upload of the Worker that opens at the pull request’s own preview URL                                                                      |
+| Branch rules                | At merge and at push            | Organization admins                                           | Merge method, history, force pushes, required checks       | The merge queue, squash only, linear history, no force pushes or deletion, and the required CI checks, the browser suite in Chromium and in WebKit among them                                                                 |
+| Deploy checks               | Before and after an upload      | Whoever deploys                                               | Secrets, bindings, live behaviour                          | Bindings checked on every pull request and in the merge queue, and deploys run only commits that CI tested; in the local deploy scripts, placeholder secrets refused before the build and live site checks after the deploy   |
+| A person’s second key       | When asked                      | Nobody else                                                   | Irreversible and money-moving changes, releases            | A person’s label on every pull request that changes a human-review path; CLI releases staged on npm until a person approves them with two-factor authentication                                                               |
 
 Two principles decide where a rule goes.
 
@@ -238,15 +238,15 @@ We closed every gap in the table the next day, in #274. `code-style/no-comments`
 
 Our changelog check shows step 4. A pull request’s CI run fails until the entry named after it exists, and the message is the fix:
 
-```ts title="src/platform/checks/check-content.ts"
+```ts title="src/lib/checks/check-content.ts"
 export const pullRequestEntryProblems = ({ ref, root = process.cwd() }: { ref: string; root?: string }): string[] => {
   const pullRequest = pullRequestOf(ref)
 
-  if (pullRequest === undefined || existsSync(join(root, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
-    return []
+  if (pullRequest && !existsSync(join(root, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
+    return [`Pull request #${pullRequest} has no changelog entry: add ${CHANGELOG_DIRECTORY}/${pullRequest}.<locale>.mdx in every locale`]
   }
 
-  return [`Pull request #${pullRequest} has no changelog entry: add ${CHANGELOG_DIRECTORY}/${pullRequest}.<locale>.mdx in every locale`]
+  return []
 }
 ```
 
@@ -254,12 +254,12 @@ export const pullRequestEntryProblems = ({ ref, root = process.cwd() }: { ref: s
 
 React renders a page twice, once on the server and once in the browser, and the two renders must print the same text. Any component that reads the clock or the browser’s locale while rendering prints something different in each place, and React reports error #418 and renders the page again. Pull request #198 fixed one such bug: an admin page printed "active 48 seconds ago" on the server and "active 49 seconds ago" in the browser. An audit found three more of the same kind. The footer printed `new Date().getFullYear()`, which would have broken every page with the footer from 1 January until the next deploy. A checkout panel compared the server’s clock with the browser’s. A chart formatted numbers with `toLocaleString()`.
 
-Fixing four bugs would have left the fifth to the next agent. Pull request #201 fixed the three and added a rule, `hydration/no-clock-or-locale-in-render`, as a small oxlint plugin in `src/platform/lint/hydration-plugin.ts`. It reports `new Date()` with no argument, `Date.now` and the `toLocale…String` methods anywhere that runs during render, and allows them only inside functions that run later: event handlers, query and mutation functions, effects and timers. Each step of the method above is visible in it:
+Fixing four bugs would have left the fifth to the next agent. Pull request #201 fixed the three and added a rule, `hydration/no-clock-or-locale-in-render`, as a small oxlint plugin in `src/lib/lint/hydration-plugin.ts`. It reports `new Date()` with no argument, `Date.now` and the `toLocale…String` methods anywhere that runs during render, and allows them only inside functions that run later: event handlers, query and mutation functions, effects and timers. Each step of the method above is visible in it:
 
 - **The question is exact:** does render code read the clock or the runtime’s locale? The original bug sat inside a `.map` callback, which a simple pattern would have taken for a deferred function.
 - **The messages are instructions:** "Use an instant both share, such as a query’s dataUpdatedAt or a build-time value, or read the clock in an event handler, an effect or a query function."
 - **It was proved on known cases:** on `main`, it flagged exactly the five places the audit had found, the three it fixed and the two from #198.
-- **Its exceptions are code:** the deferred calls are three named lists in the plugin, and the docs say a new entry comes "with a case in `src/platform/lint/__test__/hydration-plugin.test.ts`, never with a disable comment". When #201 merged, the rule’s own test suite had 28 valid and invalid cases.
+- **Its exceptions are code:** the deferred calls are three named lists in the plugin, and the docs say a new entry comes "with a case in `src/lib/lint/__test__/hydration-plugin.test.ts`, never with a disable comment". When #201 merged, the rule’s own test suite had 28 valid and invalid cases.
 
 ### Worked example: an audit finding becomes a content check
 
@@ -267,13 +267,13 @@ Checks are not only for code. Our site, docs and blog exist in <RepositoryFact n
 
 A consistency audit on 15 November found file paths and commands translated inside the landing page’s evidence list: `bun run テスト` in Japanese, `src/intégrations/` in French and `copertura/copertura-riepilogo.json` in Italian. The cause was code living in translatable text. Pull request #169 moved the paths and commands into values the code supplies, and made the content check fail any translation that adds, drops or changes an inline code span, a component, a link or a table row compared with the English page. A translator, human or agent, can no longer translate a command, because the check compares every code span byte for byte.
 
-The next day, #220 did the same for the form of address. Each locale addresses the reader one way, `du` in German and `vous` in French, and agents drifted between forms within a page. Before the change, the German messages used the formal `Sie`, `Ihr` and `Ihnen` 363 times and the German docs, posts and other content 1,041 times; after it, none. The rule now lives in `src/platform/translations/forms-of-address.ts`, with the words each locale must not use, and the message and content checks fail any text that contains one. The check found its first real case within the hour, in a German troubleshooting sentence, and #222 fixed it. It also had to learn what it must not flag: French "ton" stays off the list, because it also means "tone".
+The next day, #220 did the same for the form of address. Each locale addresses the reader one way, `du` in German and `vous` in French, and agents drifted between forms within a page. Before the change, the German messages used the formal `Sie`, `Ihr` and `Ihnen` 363 times and the German docs, posts and other content 1,041 times; after it, none. The rule now lives in `src/lib/translations/forms-of-address.ts`, with the words each locale must not use, and the message and content checks fail any text that contains one. The check found its first real case within the hour, in a German troubleshooting sentence, and #222 fixed it. It also had to learn what it must not flag: French "ton" stays off the list, because it also means "tone".
 
 ### Worked example: no comments, enforced by a parser
 
-The audit above showed our no-comments rule enforced only by accident. This is the rule that closed the gap, written against ESLint’s rule API, which Oxlint also loads ("Oxlint’s plugin API is compatible with ESLint v9+"); ours is `code-style/no-comments` in `src/platform/lint/code-style-plugin.ts`, shown as it stands today, with the one exception it gained later: for the rare comment that is really needed, a single line that links to where the reason lives:
+The audit above showed our no-comments rule enforced only by accident. This is the rule that closed the gap, written against ESLint’s rule API, which Oxlint also loads ("Oxlint’s plugin API is compatible with ESLint v9+"); ours is `code-style/no-comments` in `src/lib/lint/code-style-plugin.ts`, shown as it stands today, with the one exception it gained later: for the rare comment that is really needed, a single line that links to where the reason lives:
 
-```ts title="src/platform/lint/code-style-plugin.ts"
+```ts title="src/lib/lint/code-style-plugin.ts"
 export const isLinkComment = ({
   comment,
   comments,
@@ -322,7 +322,7 @@ A lint rule still has two blind spots. It cannot see the files the linter skips,
 
 ### When a rule produces ceremony, fix the rule
 
-A check that is slightly wrong does not get ignored by agents. It gets obeyed, at scale. Our `no-magic-numbers` rule allowed only `0`, so agents named every `1`: `SINGLE_CALL`, `NEXT`, `STEP`, `FIRST_LETTER`, `ZERO_TICK`, `NO_OFFSET`. Each constant was correct and each made the code harder to read. Pull request #230 allowed `0` and `1` as literals and inlined 72 constants that existed only for the rule, while keeping the ones with a meaning of their own, such as `FAILURE_EXIT_CODE` and `INCLUSIVE_END`. The lesson generalises: when you see a pattern of compliance that no human would write, such as constants equal to one, empty changesets, or a disable comment with a lovingly written reason, change the rule, not the code.
+A check that is slightly wrong does not get ignored by agents. It gets obeyed, at scale. Our `no-magic-numbers` rule allowed only `0`, so agents named every `1`: `SINGLE_CALL`, `NEXT`, `STEP`, `FIRST_LETTER`, `ZERO_TICK`, `NO_OFFSET`. Each constant was correct and each made the code harder to read. Pull request #230 allowed `0` and `1` as literals and inlined 72 constants that existed only for the rule, while keeping the ones with a meaning of their own, such as `FAILURE_EXIT_CODE` and `FIRST_SEQUENCE`. The lesson generalises: when you see a pattern of compliance that no human would write, such as constants equal to one, empty changesets, or a disable comment with a lovingly written reason, change the rule, not the code.
 
 ## Human-review paths: what needs a second key
 
@@ -333,7 +333,7 @@ Some changes are wrong in ways that pass every test, because the failure only ex
 | Irreversible state               | A migration that passes every test can still lose production data, and cannot be undone | `src/integrations/drizzle-orm/migrations/`                                                                                          |
 | Money                            | A wrong webhook handler is right until the retry, the refund or the chargeback arrives  | `src/modules/license/license.webhooks.ts`, `src/modules/license/use-cases/`, `src/integrations/polar/`, `src/integrations/affonso/` |
 | Identity and permissions         | A working sign-in proves nothing about expiry, revocation or roles                      | `src/integrations/better-auth/`, with its permissions in `auth.access.ts`, and `src/modules/lesson/lesson.access.ts`                |
-| Contracts others depend on       | Software you do not deploy breaks when they change                                      | `src/modules/license/license.api.ts` and `src/routes/api/cli.v1.*`, the CLI licence API                                             |
+| Contracts others depend on       | Software you do not deploy breaks when they change                                      | `src/modules/license/license.api*.ts` and `src/routes/api/cli.v1.*`, the CLI licence API                                            |
 | Secrets and deploy configuration | Logging or shipping a secret works perfectly                                            | `cloudflare.config.ts`, `.env*` and anything that reads a secret                                                                    |
 | The guardrails themselves        | An agent that can edit the check can pass it                                            | `.github/workflows/`, `vite.config.ts`, the check scripts and the lint plugins                                                      |
 
@@ -347,7 +347,7 @@ Our `AGENTS.md` states the list and gives each entry its reason, which helps the
 
 ### The checks are a human-review path too
 
-METR’s finding about agents editing tests and scoring code is the reason the last row exists. An agent asked to make a failing check pass has two options: fix the code, or weaken the check. The second is often shorter. So the files that define your gates, the CI workflows, the lint and type configuration, the coverage thresholds and the check scripts, need the same second key as your payment code. Our list names `.github/workflows/`, `vite.config.ts`, where the lint rules and the coverage thresholds live, the check scripts in `src/platform/checks/` and the lint plugins, so a change to any of them waits for a person’s yes.
+METR’s finding about agents editing tests and scoring code is the reason the last row exists. An agent asked to make a failing check pass has two options: fix the code, or weaken the check. The second is often shorter. So the files that define your gates, the CI workflows, the lint and type configuration, the coverage thresholds and the check scripts, need the same second key as your payment code. Our list names `.github/workflows/`, `vite.config.ts`, where the lint rules and the coverage thresholds live, the check scripts in `src/lib/checks/` and the lint plugins, so a change to any of them waits for a person’s yes.
 
 ### An approval belongs to a diff, not to prose
 
@@ -403,7 +403,7 @@ The browser suite does more than run its own assertions. Three fixtures attach t
 ```ts title="e2e/fixtures/test.ts"
 const reportCspViolations = (prefix: string): void => {
   document.addEventListener("securitypolicyviolation", ({ blockedURI, lineNumber, sourceFile, violatedDirective }) => {
-    console.error(`${prefix} ${violatedDirective} blocked ${blockedURI} in ${sourceFile}:${String(lineNumber)}`)
+    console.error(`${prefix} ${violatedDirective} blocked ${blockedURI} in ${sourceFile}:${lineNumber}`)
   })
 }
 ```
@@ -412,16 +412,16 @@ The same suite runs axe accessibility scans in both colour themes. Those scans f
 
 ### Gates on the build and the deploy
 
-`src/platform/build/verify-build.ts` checks properties of the build output that no unit test can see: every published docs page and post was prerendered, no server-only module reached a browser script, every locale has its search index, and the code the Worker loads on a cold start stays under a byte budget, without packages that belong to specific requests:
+`src/lib/build/verify-build.ts` checks properties of the build output that no unit test can see: every published docs page and post was prerendered, no server-only module reached a browser script, every locale has its search index, and the code the Worker loads on a cold start stays under a byte budget, without packages that belong to specific requests:
 
-```ts title="src/platform/build/verify-build.ts"
-const BOOT_CLOSURE_MAX_BYTES = 51_200
-const HEAVY_PACKAGE_MODULE = /^\/\/ node_modules\/(?:\.bun\/[^/\n]+\/node_modules\/)?(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
+```ts title="src/lib/build/verify-build.ts"
+export const BOOT_CLOSURE_MAX_BYTES = 1_600_000
+const HEAVY_PACKAGE_MODULE = /^\/\/ node_modules\/(?:\.bun\/[^/\n]+\/node_modules\/)?(?<name>drizzle-orm|resend)\//gmu
 ```
 
 The deploy has gates of its own. In November, a production environment file still held `AUTH_GOOGLE_CLIENT_ID="[UPDATE]"`, the deploy uploaded it because it only refused empty values, and Google sign-in failed with `invalid_client`. Pull request #223 made the deploy refuse placeholders before it builds: a value in brackets, or one of a short list of words, in any case.
 
-```ts title="src/platform/deploy-secrets.ts"
+```ts title="src/lib/deploy/deploy-secrets.ts"
 export const SECRET_PLACEHOLDER_WORDS = ["changeme", "placeholder", "replaceme", "tbd", "todo", "update"] as const
 ```
 

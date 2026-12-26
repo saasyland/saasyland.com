@@ -23,7 +23,13 @@ export const useNewIssueSending = () => {
   const router = useRouter()
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
+  const sending = useNewsletterSending()
 
+  const openSentIssue = ({ status }: NewsletterIssue["progress"]): void => {
+    if (status === NEWSLETTER_ISSUE_STATUS.SENT) {
+      void router.navigate({ ignoreBlocker: true, to: ROUTES.ADMIN.NEWSLETTER.ISSUES })
+    }
+  }
   const create = useMutation({
     ...createNewsletterIssueMutation,
 
@@ -36,27 +42,17 @@ export const useNewIssueSending = () => {
 
       return queryClient.invalidateQueries({ queryKey: NEWSLETTER_ISSUE_QUERY_KEYS.ALL })
     },
-  })
-  const sending = useNewsletterSending()
 
-  return {
-    isPending: create.isPending || sending.isPending,
+    onSuccess: ({ issueId }) => {
+      const isLastSave = queryClient.isMutating({ mutationKey: createNewsletterIssueMutation.mutationKey }) === 1
 
-    send: (issue: NewsletterIssue["createNewsletterIssue"]) => {
-      create.mutate(issue, {
-        onSuccess: ({ issueId }) => {
-          sending.mutate(
-            { issueId },
-            {
-              onSuccess: ({ status }) => {
-                if (status === NEWSLETTER_ISSUE_STATUS.SENT) {
-                  void router.navigate({ ignoreBlocker: true, to: ROUTES.ADMIN.NEWSLETTER.ISSUES })
-                }
-              },
-            },
-          )
-        },
-      })
+      if (isLastSave) {
+        sending.mutate({ issueId }, { onSuccess: openSentIssue })
+      }
     },
-  }
+
+    scope: { id: "newsletter-issue" },
+  })
+
+  return { isPending: create.isPending || sending.isPending, send: create.mutate }
 }

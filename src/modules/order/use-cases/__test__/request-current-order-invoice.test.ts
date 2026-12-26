@@ -1,13 +1,6 @@
 import type { models } from "@polar-sh/sdk/2026-10"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import type { PolarProduct } from "~/src/platform/testing/lib/polar"
-import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
-import { signInAs, signOut } from "~/src/platform/testing/lib/session"
-import { createPolarOrder, polarOrderOf, seedPolarCatalogue } from "~/src/platform/testing/mocks/polar"
-import { polarInvoiceUrl } from "~/src/platform/testing/mocks/polar-invoices"
-import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
-
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 
@@ -20,6 +13,13 @@ import { order } from "~/src/modules/order/order.schema"
 import { currentOrderInvoiceQuery } from "~/src/modules/order/use-cases/get-current-order-invoice"
 import { requestCurrentOrderInvoiceMutation } from "~/src/modules/order/use-cases/request-current-order-invoice"
 import { user } from "~/src/modules/user/user.schema"
+
+import type { PolarProduct } from "~/src/lib/testing/lib/polar"
+import { executeMutation, executeQuery } from "~/src/lib/testing/lib/query"
+import { signInAs, signOut } from "~/src/lib/testing/lib/session"
+import { createPolarOrder, polarOrderOf, seedPolarCatalogue } from "~/src/lib/testing/mocks/polar"
+import { polarInvoiceUrl } from "~/src/lib/testing/mocks/polar-invoices"
+import { takeProviderRefusals } from "~/src/lib/testing/mocks/providers"
 
 const STARTER_KIT: PolarProduct = {
   id: "00000000-0000-4000-8000-0000000000a1",

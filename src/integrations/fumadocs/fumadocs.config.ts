@@ -9,11 +9,7 @@ import type { Nodes, Root } from "mdast"
 import { isDeepStrictEqual } from "node:util"
 import { type Plugin, unified } from "unified"
 
-const DOCS_PAGES = "/content/docs/"
-const READABLE_COMMENT = { color: "#78828c" }
-const READABLE_MEMBER = { color: "#c55300" }
-const DARK_TEXT = { color: "#e1e4e8" }
-const LIGHT_TEXT = { color: "#24292e" }
+import { DARK_TEXT, DOCS_PAGES_PATH, LIGHT_TEXT, READABLE_COMMENT, READABLE_MEMBER } from "~/src/integrations/fumadocs/fumadocs.constants"
 
 const withSyntax = ({ syntax, theme }: { readonly syntax: Theme["style"]["syntax"]; readonly theme: Theme }): Theme => ({
   ...theme,
@@ -21,27 +17,24 @@ const withSyntax = ({ syntax, theme }: { readonly syntax: Theme["style"]["syntax
 })
 
 const joinTokens: NonNullable<RehypeCodeOptions["transformers"]>[number] = {
-  name: "saasyland:join-tokens",
+  name: "join-tokens",
 
   tokens: (lines) =>
-    lines.map(([first, ...rest]) => {
-      if (first) {
-        let last = { ...first }
-        const joined = [last]
+    lines.map((tokens) => {
+      const [first, ...rest] = tokens.map((token) => ({ ...token }))
+      const joined = first ? [first] : []
+      let previous = first
 
-        for (const token of rest) {
-          if (isDeepStrictEqual(last.htmlStyle, token.htmlStyle)) {
-            last.content += token.content
-          } else {
-            last = { ...token }
-            joined.push(last)
-          }
+      for (const token of rest) {
+        if (previous && isDeepStrictEqual(previous.htmlStyle, token.htmlStyle)) {
+          previous.content += token.content
+        } else {
+          joined.push(token)
+          previous = token
         }
-
-        return joined
       }
 
-      return []
+      return joined
     }),
 }
 
@@ -76,7 +69,7 @@ const remarkDocsHeadings: Plugin<[], Root> = function remarkDocsHeadings() {
   ])
 
   return (tree, file) => {
-    if (file.path.includes(DOCS_PAGES)) {
+    if (file.path.includes(DOCS_PAGES_PATH)) {
       collectHeadings(tree)
     }
   }

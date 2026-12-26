@@ -27,7 +27,7 @@ test.describe("sign-up order summary", () => {
     await expect(summary.getByRole("heading", { level: 2 })).toContainText(pricing.tiers.complete.name)
     await expect(summary.locator(".pv-regular:visible")).toHaveText([COMPLETE_PRICE, COMPLETE_PRICE])
     await expect(summary).toContainText(`then pay ${COMPLETE_PRICE} once with Polar.`, { useInnerText: true })
-    await expect(summary.getByRole("link", { name: `Full refund within ${String(REFUND_TERMS.WITHDRAWAL_DAYS)} days` })).toHaveAttribute(
+    await expect(summary.getByRole("link", { name: `Full refund within ${REFUND_TERMS.WITHDRAWAL_DAYS} days` })).toHaveAttribute(
       "href",
       ROUTES.REFUNDS,
     )

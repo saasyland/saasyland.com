@@ -62,25 +62,28 @@ const fileField = zod
 
 ## 5. 配信する
 
-パスのプレフィックスを、Worker が起動のたびに読み込む `src/platform/static-files.ts` に追加し、`REQUEST_HANDLERS` に要素を追加します。`/media/` 以下の残りのパスをすべて受け持つ要素より前に置きます。
+パスのプレフィックスを `src/modules/_core/constants/static-files.ts` に追加し、パスにちなんだ名前の[サーバールート](https://tanstack.com/start/latest/docs/framework/react/guide/server-routes)を追加します。`/media/` 配下ではロケールもリストへの要素も不要で、より具体的なため、ルーターは `/media/` のほかのすべてのパスのルートよりもこちらを優先します。
 
-```ts title="src/platform/worker/request-handlers.ts"
-  {
-    fetch: (request) =>
-      import("~/src/modules/lesson-attachment/lesson-attachment.delivery").then(({ serveAttachment }) => serveAttachment(request)),
+```ts title="src/routes/media.downloads.$.ts"
+import { createFileRoute } from "@tanstack/react-router"
 
-    pathPrefix: `${LESSON_ATTACHMENT_PATH_PREFIX}/`,
-  },
+import { serveAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.delivery"
+
+import { methodNotAllowed } from "~/src/lib/http/http"
+
+export const Route = createFileRoute("/media/downloads/$")({
+  server: { handlers: { ANY: methodNotAllowed, GET: serveAttachment } },
+})
 ```
 
-ハンドラーの応答は、ファイルを見てよい人によって変わります。
+`methodNotAllowed` は `GET` と `HEAD` 以外のすべてのメソッドに応答します。`GET` の応答は、ファイルを見てよい人によって変わります。
 
-- **全員。** 公開ページの画像は、`serveCover` のように `serveStoredImage`（`src/lib/media-delivery.ts`）を通します。新しい画像には新しいアドレスが付くため、ブラウザーもエッジもずっと保持できます。
-- **一部の人。** アクセスを確認するサーバー関数が期限付きのパスに署名し、ハンドラーは `serveAttachment` のように、バケットを読む前に署名を検証します（[署名済みの配信](/docs/integrations/cloudflare-r2#signed-delivery)）。
+- **全員。** 公開ページの画像は、`serveCover` のように `serveStoredImage`（`src/integrations/cloudflare-r2/r2.delivery.ts`）を通します。新しい画像には新しいアドレスが付くため、ブラウザーもエッジもずっと保持できます。
+- **一部の人。** アクセスを確認するサーバー関数が期限付きのパスに署名し、ファイルを配信する関数は `serveAttachment` のように、バケットを読む前に署名を検証します（[署名済みの配信](/docs/integrations/cloudflare-r2#signed-delivery)）。
 
 ## 6. 行と一緒にファイルを削除する
 
-先に行を削除し、それから `removeAttachmentObjects` のように、そのキーを `deleteObjectsOfDeletedRows`（`src/integrations/cloudflare/r2.utils.ts`）に渡します。行はもうないので、ファイルの削除に失敗してもリクエストは失敗させず、`r2.delete.failed` としてログに残します。
+先に行を削除し、それから `removeAttachmentObjects` のように、そのキーを `deleteObjectsOfDeletedRows`（`src/integrations/cloudflare-r2/r2.utils.ts`）に渡します。行はもうないので、ファイルの削除に失敗してもリクエストは失敗させず、`r2.delete.failed` としてログに残します。
 
 親の行が消えたために行が消えることもあります。そのため `deleteLesson`、`deleteChapter`、`deleteCourses` は、何かを削除する前に `attachmentObjectKeys` でキーを読み取ります。
 

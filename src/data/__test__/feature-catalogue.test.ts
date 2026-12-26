@@ -7,7 +7,7 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 
 import { FEATURE_CATALOGUE, FEATURE_GROUP, FEATURE_SOURCES } from "~/src/data/feature-catalogue"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 import catalogue from "~/messages/en-US/feature-catalogue.json"
 import page from "~/messages/en-US/pages.features.json"

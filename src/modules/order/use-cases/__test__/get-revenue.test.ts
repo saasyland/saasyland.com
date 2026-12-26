@@ -1,10 +1,5 @@
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vite-plus/test"
 
-import { insertEach } from "~/src/platform/testing/lib/d1"
-import { present } from "~/src/platform/testing/lib/present"
-import { executeQuery } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -17,6 +12,11 @@ import { orderRow } from "~/src/modules/order/__test__/fixtures/order"
 import { ORDER_QUERY_KEYS } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
 import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"
+
+import { insertEach } from "~/src/lib/testing/lib/d1"
+import { present } from "~/src/lib/testing/lib/present"
+import { executeQuery } from "~/src/lib/testing/lib/query"
+import { signInAs } from "~/src/lib/testing/lib/session"
 
 const NOW = new Date("2026-11-20T15:00:00.000Z")
 const ADMIN_ID = "01900000-0000-7000-8000-000000000031"

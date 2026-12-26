@@ -1,15 +1,14 @@
 import { act, renderHook } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-
-import { DATA_GRID_DENSITY } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_DENSITY } from "~/src/integrations/tanstack-table/table.constants"
 
 import { DATA_GRID_COOKIE } from "~/src/modules/_core/constants/data-grid"
 
 import { useDataGridPreferences } from "~/src/hooks/use-data-grid-preferences"
 
-import { readCookie } from "~/src/lib/cookie"
+import { readCookie } from "~/src/lib/http/cookie"
+import { present } from "~/src/lib/testing/lib/present"
 
 const cookieOf = (id: string): string | undefined => readCookie({ header: document.cookie, name: `${DATA_GRID_COOKIE.PREFIX}${id}` })
 
@@ -90,7 +89,7 @@ describe("data grid preferences in the browser", () => {
     expect(savedPreferences("previewed")).toStrictEqual(result.current.preferences)
   })
 
-  it(`stores a layout of up to ${String(DATA_GRID_COOKIE.MAX_VALUE_LENGTH)} encoded characters and keeps a longer one for the visit only`, () => {
+  it(`stores a layout of up to ${DATA_GRID_COOKIE.MAX_VALUE_LENGTH} encoded characters and keeps a longer one for the visit only`, () => {
     const { result } = renderHook(() => useDataGridPreferences("bounded"))
     const fits = columnOrderOfLength(DATA_GRID_COOKIE.MAX_VALUE_LENGTH)
     const tooLong = columnOrderOfLength(DATA_GRID_COOKIE.MAX_VALUE_LENGTH + 1)

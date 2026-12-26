@@ -1,12 +1,11 @@
 import type { APIRequestContext, Browser, Locator, Page } from "@playwright/test"
 import { isDeepStrictEqual } from "node:util"
 
-import { BUSINESS_LOGO_PATH_PREFIX } from "~/src/platform/static-files"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { BUSINESS_LOGO_STORED_TYPES } from "~/src/modules/business-profile/business-profile.logo"
+import { BUSINESS_LOGO_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
+import { BUSINESS_LOGO_STORED_TYPES } from "~/src/modules/business-profile/business-profile.constants"
 
 import { SETTINGS_TAB, type SettingsTab } from "~/src/data/auth"
 

@@ -10,7 +10,7 @@ import { NEWSLETTER_ISSUE_VALIDATION_PARAMS, type NewsletterIssueText } from "~/
 import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
 
 import { NewsletterIssueControl } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-control"
-import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
+import { ValidationFieldError } from "~/src/presentation/components/custom/feedback/validation-field-error"
 
 interface NewsletterIssueFieldProps {
   readonly field: StringField

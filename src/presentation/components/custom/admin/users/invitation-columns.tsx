@@ -4,7 +4,8 @@ import { createColumnHelper } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
 import { ROLE_VALUES } from "~/src/integrations/better-auth/auth.access"
-import { DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
+import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
 import { INVITATION_STATUS } from "~/src/modules/invitation/invitation.constants"
@@ -12,9 +13,10 @@ import type { Invitation } from "~/src/modules/invitation/invitation.types"
 
 import { InvitationInviterCell } from "~/src/presentation/components/custom/admin/users/invitation-inviter-cell"
 import { InvitationStatusCell } from "~/src/presentation/components/custom/admin/users/invitation-status-cell"
-import { INVITATION_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/users/team-column-sizes"
 import { UserRoleCell } from "~/src/presentation/components/custom/admin/users/user-role-cell"
 import { DataGridDateCell } from "~/src/presentation/components/custom/data-grid/data-grid-date-cell"
+
+import { INVITATION_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/team"
 
 type OpenInvitation = Invitation["open"]
 
@@ -59,7 +61,8 @@ export const useInvitationColumns = (): DataGridColumn<OpenInvitation>[] => {
           cell: ({ getValue }) => <InvitationStatusCell status={getValue()} />,
           header: t("invitations.table.status"),
           meta: {
-            export: ({ status }) => t(`invitations.status.${status === INVITATION_STATUS.EXPIRED ? "expired" : "pending"}`),
+            export: ({ status }) =>
+              status === INVITATION_STATUS.EXPIRED ? t("invitations.status.expired") : t("invitations.status.pending"),
 
             filter: {
               kind: DATA_GRID_FILTER.MULTI_SELECT,

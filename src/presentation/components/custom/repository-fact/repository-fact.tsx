@@ -4,11 +4,6 @@ import { CI_PROVIDER, CI_PROVIDERS, CI_REPOSITORY_VARIABLE } from "@saasyland/st
 import { CLI_VARIABLE, CREDENTIALS_STORE, EXIT_CODE, TESTED_STACKS } from "@saasyland/stack/cli"
 import { useFormatter } from "use-intl/react"
 
-import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS, LIVE_SITE_CHECK_RETRY_DELAY_MS } from "~/src/platform/deployment"
-import { SITE_ORIGINS } from "~/src/platform/hosts"
-import { DEV_SERVER_ORIGIN, LOCAL_HOSTS, LOCAL_SERVER_ORIGIN, TEST_SERVER_PORTS } from "~/src/platform/local-server"
-import { BUNDLE_PATH_PREFIX, MISSING_FILE_RECOVERY_RETRIES, MISSING_FILE_RECOVERY_RETRY_DELAY_MS } from "~/src/platform/static-files"
-
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
 import { APP_STATEMENTS, ROLES, ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import {
@@ -23,16 +18,18 @@ import {
   SESSION_COOKIE_CACHE_SECONDS,
   TWO_FACTOR_CODE_LENGTH,
 } from "~/src/integrations/better-auth/auth.constants"
-import { ANALYTICS_TEXT_MAX_LENGTH } from "~/src/integrations/cloudflare/analytics-engine.constants"
-import { R2_DELETE_KEYS_MAX } from "~/src/integrations/cloudflare/r2.constants"
+import { oauthCallbackPath } from "~/src/integrations/better-auth/auth.oauth"
+import { ANALYTICS_TEXT_MAX_LENGTH } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.constants"
+import { R2_DELETE_KEYS_MAX } from "~/src/integrations/cloudflare-r2/r2.constants"
 import { RESEND_BATCH_LIMIT } from "~/src/integrations/resend/resend.constants"
 import { QUERY_GC_TIME_MS, QUERY_STALE_TIME_MS, ROUTER_PRELOAD_STALE_TIME_MS } from "~/src/integrations/tanstack-query/query.constants"
-import { DATA_GRID_DENSITIES, DATA_GRID_FILTER, DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_DENSITIES, DATA_GRID_FILTER, DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { CACHE_CONTROL, CONTENT_TYPE, DEPLOYED_HOSTS, ENVIRONMENT, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { CACHE_CONTROL, CONTENT_TYPE, DEPLOYED_HOSTS, ENVIRONMENT, SITE_ORIGINS } from "~/src/modules/_core/constants/api"
 import { DATA_GRID_ACTIONS_SIZE, DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/modules/_core/constants/data-grid"
 import { HUMAN_REVIEW_PATHS } from "~/src/modules/_core/constants/human-review"
+import { DEV_SERVER_ORIGIN, LOCAL_HOSTS, LOCAL_SERVER_ORIGIN, TEST_SERVER_PORTS } from "~/src/modules/_core/constants/local-server"
 import {
   LOCALIZED_LIST_ITEM_MAX_LENGTH,
   LOCALIZED_LIST_MAX_ITEMS,
@@ -58,6 +55,7 @@ import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts
 import { REFRESH_SCHEDULE_HOURS } from "~/src/modules/_core/constants/schedule"
 import { SECURITY_RESPONSE_WORKING_DAYS, SECURITY_TXT_LANGUAGES } from "~/src/modules/_core/constants/security-txt"
 import { SEARCH_SNIPPET_COLUMNS, SITE_ICONS, SOCIAL_IMAGE } from "~/src/modules/_core/constants/seo"
+import { BUNDLE_PATH_PREFIX, MISSING_FILE_RECOVERY } from "~/src/modules/_core/constants/static-files"
 import {
   MILLISECONDS_PER_HOUR,
   MILLISECONDS_PER_MINUTE,
@@ -69,6 +67,11 @@ import { DEFAULT_PERIOD, MONTHS_IN_RANGE, PERIODS, TIME_RANGES } from "~/src/mod
 import { SLUG_MAX_LENGTH } from "~/src/modules/_core/constants/zod-fields"
 import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
 import {
+  COURSE_COVER_MAX_MEGABYTES,
+  COURSE_COVER_SIZE,
+  COURSE_COVER_SOURCE_TYPES,
+  COURSE_COVER_UPLOADS_PER_MINUTE,
+  COURSE_COVER_WIDTHS,
   COURSE_DOCUMENT,
   COURSE_DOCUMENT_MAX_LENGTH,
   COURSE_ICONS,
@@ -78,13 +81,6 @@ import {
   COURSE_SHOWCASE,
   COURSE_STALE_MS,
 } from "~/src/modules/course/course.constants"
-import {
-  COURSE_COVER_MAX_MEGABYTES,
-  COURSE_COVER_SIZE,
-  COURSE_COVER_SOURCE_TYPES,
-  COURSE_COVER_UPLOADS_PER_MINUTE,
-  COURSE_COVER_WIDTHS,
-} from "~/src/modules/course/course.cover"
 import {
   LESSON_ATTACHMENT_DOWNLOAD_TTL_SECONDS,
   LESSON_ATTACHMENT_EXTENSIONS,
@@ -103,6 +99,7 @@ import {
   BUNDLE_BINDING,
   BUNDLE_CONTENT_TYPE,
   BUNDLE_METADATA,
+  ILLUSTRATIVE_HOURLY_RATE,
   LICENSE_ACTIVATIONS_STALE_MS,
   LICENSE_ACTIVATIONS_TIMEOUT_SECONDS,
   LICENSE_API_BODY_MAX_BYTES,
@@ -132,19 +129,21 @@ import {
   VIDEO_UPLOAD_PART_MEGABYTES,
   VIDEO_UPLOAD_POLL_MS,
 } from "~/src/modules/video-upload/video-upload.constants"
-import { POSTER_SMALL_WIDTH, POSTER_WIDTH, VIDEO_LIBRARY_PAGE_SIZE } from "~/src/modules/video/video.constants"
 import {
   AUDIO_BITRATE,
   AUDIO_SAMPLE_RATE,
   KEYFRAME_SECONDS,
   LOWER_RENDITION_HEIGHTS,
   MAX_RENDITION_HEIGHT,
+  PLAYBACK_TTL_SECONDS,
+  POSTER_SMALL_WIDTH,
+  POSTER_WIDTH,
   SEGMENT_SECONDS,
   STORYBOARD_MAX_FRAMES,
   STORYBOARD_MIN_INTERVAL_SECONDS,
+  VIDEO_LIBRARY_PAGE_SIZE,
   VIDEO_QUALITY_CRF,
-} from "~/src/modules/video/video.encoding"
-import { PLAYBACK_TTL_SECONDS } from "~/src/modules/video/video.playback"
+} from "~/src/modules/video/video.constants"
 
 import { useLoadedEntry } from "~/src/hooks/use-loaded-entry"
 
@@ -165,23 +164,16 @@ import {
 import { HEAD_START_CLAIM_MAX_HOURS } from "~/src/data/head-start"
 import { LANDING_LOOP_VISIBLE_PERCENT } from "~/src/data/landing-videos"
 import { TIER_SUPPORT_VALUES } from "~/src/data/license"
-import {
-  ANGULARPROJECTS_ACCESS,
-  BILLING_GENERATION,
-  ILLUSTRATIVE_HOURLY_RATE,
-  REACTPROJECTS_ACCESS,
-  TEAM_SEATS_ACCESS,
-} from "~/src/data/marketing"
+import { ANGULARPROJECTS_ACCESS, BILLING_GENERATION, REACTPROJECTS_ACCESS, TEAM_SEATS_ACCESS } from "~/src/data/marketing"
 import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
 import { REFUND_TERMS } from "~/src/data/refunds"
 import { STAR_COUNT_FETCH_TIMEOUT_MS } from "~/src/data/repository-stars"
 
-import { oauthCallbackPath } from "~/src/lib/auth"
-import { cliCommand } from "~/src/lib/cli"
-import { type Fact, cacheControlLine, polarWebhookUrl, renditionName, uncheckedStatements } from "~/src/lib/repository-facts"
+import { cliCommand } from "~/src/lib/cli/cli"
+import { type Fact, cacheControlLine, polarWebhookUrl, renditionName, uncheckedStatements } from "~/src/lib/docs/repository-facts"
 
-import { ACTIVATION_POLL_MS, ACTIVATION_TIMEOUT_MS } from "~/src/presentation/components/custom/app/checkout-activation"
-import { InlineCode } from "~/src/presentation/components/custom/inline-code"
+import { ACTIVATION_POLL_MS, ACTIVATION_TIMEOUT_MS } from "~/src/presentation/components/custom/app/license/checkout-activation"
+import { InlineCode } from "~/src/presentation/components/custom/mdx/inline-code"
 
 import { checkSteps, coverageScope, moduleTables, testViewports, toolingTables } from "~/.source/repository-facts/tables"
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
@@ -328,12 +320,10 @@ const FACTS = {
   licenseKeyWaitSeconds: LICENSE_KEY_WAIT_MS / MILLISECONDS_PER_SECOND,
   licenseSetupPollSeconds: LICENSE_POLL_MS.SETUP / MILLISECONDS_PER_SECOND,
   licenseWithdrawalConsentField: LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT,
-  liveSiteCheckPaths: [
-    ...new Set(LIVE_SITE_CHECKS.filter(({ status = HTTP_STATUS.OK }) => status === HTTP_STATUS.OK).map(({ path }) => path)),
-  ],
-  liveSiteCheckRetries: LIVE_SITE_CHECK_RETRY_DELAYS_MS.length,
-  liveSiteCheckRetrySeconds: LIVE_SITE_CHECK_RETRY_DELAY_MS / MILLISECONDS_PER_SECOND,
-  liveSiteMissingFilePaths: LIVE_SITE_CHECKS.filter(({ status }) => status === HTTP_STATUS.NOT_FOUND).map(({ path }) => path),
+  liveSiteCheckPaths: toolingTables.liveSiteCheckPaths,
+  liveSiteCheckRetries: toolingTables.liveSiteCheckRetries,
+  liveSiteCheckRetrySeconds: toolingTables.liveSiteCheckRetrySeconds,
+  liveSiteMissingFilePaths: toolingTables.liveSiteMissingFilePaths,
   localHosts: LOCAL_HOSTS,
   localServerHost: new URL(LOCAL_SERVER_ORIGIN).host,
   localServerOrigin: LOCAL_SERVER_ORIGIN,
@@ -341,8 +331,8 @@ const FACTS = {
   localizedListMaxItems: LOCALIZED_LIST_MAX_ITEMS,
   localizedTextMaxLength: LOCALIZED_TEXT_MAX_LENGTH,
   manifestIconSizes: SITE_ICONS.MANIFEST.map(({ SIZE }) => String(SIZE)),
-  missingFileRecoveryRetries: MISSING_FILE_RECOVERY_RETRIES,
-  missingFileRecoverySeconds: MISSING_FILE_RECOVERY_RETRY_DELAY_MS / MILLISECONDS_PER_SECOND,
+  missingFileRecoveryRetries: MISSING_FILE_RECOVERY.retries,
+  missingFileRecoverySeconds: MISSING_FILE_RECOVERY.retryDelay / MILLISECONDS_PER_SECOND,
   modules: moduleTables.modules.map(([module]) => module),
   nameMaxLength: NAME_MAX_LENGTH,
   navigationPendingMinMs: NAVIGATION_PENDING_MIN_MS,

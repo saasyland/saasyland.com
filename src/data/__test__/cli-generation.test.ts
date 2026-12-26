@@ -9,8 +9,6 @@ import {
 import { type Messages, createTranslator } from "use-intl"
 import { describe, expect, it } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
@@ -28,7 +26,8 @@ import { CLI_GENERATION_VALUES, CLI_INIT_COMMAND } from "~/src/data/cli"
 import { BILLING_GENERATION } from "~/src/data/marketing"
 import { FEATURE_STATUS } from "~/src/data/navigation.constants"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { present } from "~/src/lib/testing/lib/present"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 

@@ -42,7 +42,7 @@ Gli agenti trovano il codice con la ricerca di testo, come `grep` o `rg`, e legg
 
 Una sessione che lavora su una sola issue lavora nella tua copia di lavoro, sul branch della issue, così il tuo editor mostra ogni modifica mentre viene fatta. [Gli agenti in parallelo](/docs/agents/parallel-agents) hanno ognuno un proprio worktree Git, come descrive [Git e pull request](/docs/conventions/git-workflow#branches-and-worktrees). `git worktree add` esegue l’hook `post-checkout`, che installa il dispatcher degli hook Git e le dipendenze del nuovo worktree, e `vp hooks status` mostra se gli hook sono attivi lì.
 
-Quando parte una sessione di Claude Code, `src/platform/agent-hooks/output-free-test-port.ts` stampa la prima porta da <RepositoryFact name="testServerFirstPort" /> a <RepositoryFact name="testServerLastPort" /> su cui non è in ascolto nulla, con la `PLAYWRIGHT_BASE_URL` con cui eseguire i test nel browser, oppure dice che tutte le porte sono occupate. [Più agenti insieme](/docs/agents/parallel-agents) spiega perché ogni agente ha bisogno della propria porta.
+Quando parte una sessione di Claude Code, `src/lib/agent-hooks/output-free-test-port.ts` stampa la prima porta da <RepositoryFact name="testServerFirstPort" /> a <RepositoryFact name="testServerLastPort" /> su cui non è in ascolto nulla, con la `PLAYWRIGHT_BASE_URL` con cui eseguire i test nel browser, oppure dice che tutte le porte sono occupate. [Più agenti insieme](/docs/agents/parallel-agents) spiega perché ogni agente ha bisogno della propria porta.
 
 ## Pagine correlate
 

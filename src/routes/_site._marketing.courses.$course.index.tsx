@@ -13,8 +13,8 @@ import { courseQuery } from "~/src/modules/course/use-cases/get-course"
 
 import { useCoursePage } from "~/src/hooks/use-course-page"
 
-import { notFoundHead } from "~/src/lib/not-found"
-import { buildPageHead } from "~/src/lib/seo"
+import { notFoundHead } from "~/src/lib/seo/not-found"
+import { buildPageHead } from "~/src/lib/seo/seo"
 
 import { CourseBadges } from "~/src/presentation/components/custom/courses/course-badges"
 import { CourseCover } from "~/src/presentation/components/custom/courses/course-cover"
@@ -24,7 +24,7 @@ import { CoursePageProgress } from "~/src/presentation/components/custom/courses
 import { CoursePanel } from "~/src/presentation/components/custom/courses/course-panel"
 import { CoursePending } from "~/src/presentation/components/custom/courses/course-pending"
 import { Curriculum } from "~/src/presentation/components/custom/courses/curriculum"
-import { StructuredData } from "~/src/presentation/components/custom/structured-data"
+import { StructuredData } from "~/src/presentation/components/custom/document/structured-data"
 
 import { ROUTES } from "~/src/routes"
 

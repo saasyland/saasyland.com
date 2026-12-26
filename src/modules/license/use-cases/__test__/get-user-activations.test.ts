@@ -1,9 +1,6 @@
 import { PLATFORM } from "@saasyland/stack/api"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeQuery } from "~/src/platform/testing/lib/query"
-import { activatePolarLicenseKey, createPolarOrder, grantPolarLicenseKey, polarLicenseKeyOf } from "~/src/platform/testing/mocks/polar"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -24,6 +21,9 @@ import { license } from "~/src/modules/license/license.schema"
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
 import { userActivationsQuery } from "~/src/modules/license/use-cases/get-user-activations"
 import { user } from "~/src/modules/user/user.schema"
+
+import { executeQuery } from "~/src/lib/testing/lib/query"
+import { activatePolarLicenseKey, createPolarOrder, grantPolarLicenseKey, polarLicenseKeyOf } from "~/src/lib/testing/mocks/polar"
 
 const ADMIN_ID = "01900000-0000-7000-8000-000000000021"
 const BUYER_ID = "01900000-0000-7000-8000-000000000022"

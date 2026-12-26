@@ -3,8 +3,7 @@ import type { JSX, PropsWithChildren } from "react"
 import { CircleCheck, CircleDashed, CircleX, LoaderCircle } from "lucide-react"
 
 import { POST_PUBLISH_STEP, type PostPublishStep as StepState } from "~/src/integrations/github/github.constants"
-
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 const STEP_ICONS = {
   [POST_PUBLISH_STEP.DONE]: CircleCheck,

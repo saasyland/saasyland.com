@@ -13,7 +13,7 @@ openssl rand -base64 48
 
 Usa el valor generado como `AUTH_SECRET`, con un secreto distinto para cada entorno desplegado.
 
-Rellena cada clave de tu copia. [Entorno y bindings](/docs/reference/environment#variables) explica para qué sirve cada clave y qué modos la declaran; `src/platform/__test__/cloudflare-config.test.ts` falla cuando `.env.example` y los secretos declarados no coinciden.
+Rellena cada clave de tu copia. [Entorno y bindings](/docs/reference/environment#variables) explica para qué sirve cada clave y qué modos la declaran; `src/integrations/cloudflare-workers/__test__/workers.config.test.ts` falla cuando `.env.example` y los secretos declarados no coinciden.
 
 Solo `test` declara `CLOUDFLARE_ANALYTICS_TOKEN` y las tres claves `GITHUB_APP_`, con valores ficticios y una clave solo para pruebas en `.env.test`. Un Worker desplegado funciona sin ellos: sin el token, la pantalla de analítica indica que el número de visitas no está configurado (consulta [Analítica](/docs/features/analytics#setting-it-up)), y sin las claves de la GitHub App, el editor del blog muestra su aviso de configuración en lugar de fallar. Añádelos a un Worker desplegado con `vp exec cf workers secrets update`; los despliegues posteriores los conservan.
 
@@ -24,8 +24,8 @@ Solo `test` declara `CLOUDFLARE_ANALYTICS_TOKEN` y las tres claves `GITHUB_APP_`
 Algunos ajustes están en el código, no en variables de entorno:
 
 - `src/presentation/branding/index.ts`: el nombre de la aplicación, `APP_DOMAIN` (la URL canónica es `https://` seguido de ese dominio), el host de preview `APP_PREVIEW_DOMAIN`, el subdominio de `workers.dev` (`APP_WORKERS_DEV_DOMAIN`), el slug `APP_SLUG`, las direcciones de contacto y el repositorio de GitHub. [Aplicar tu propia marca](/docs/getting-started/rebrand) explica a qué da nombre cada uno.
-- `src/modules/_core/constants/api.ts`: los hosts de preview y de producción (`DEPLOYED_HOSTS`, tomados de `APP_PREVIEW_DOMAIN` y `APP_DOMAIN`), que aceptan Better Auth y los enlaces del boletín (`requestHostsForMode`, `src/platform/hosts.ts`) y que los scripts de despliegue comprueban después de un despliegue.
-- `cloudflare.config.ts`: el Worker de cada modo con su nombre, sus dominios personalizados, que `src/platform/__test__/cloudflare-config.test.ts` mantiene iguales a `DEPLOYED_HOSTS`, los ID de D1 y KV y los nombres de los buckets de R2.
+- `src/modules/_core/constants/api.ts`: los hosts de preview y de producción (`DEPLOYED_HOSTS`, tomados de `APP_PREVIEW_DOMAIN` y `APP_DOMAIN`), que aceptan Better Auth y los enlaces del boletín (`requestHostsForMode`, `src/integrations/cloudflare-workers/workers.hosts.ts`) y que los scripts de despliegue comprueban después de un despliegue.
+- `cloudflare.config.ts`: el Worker de cada modo con su nombre, sus dominios personalizados, que `src/integrations/cloudflare-workers/__test__/workers.config.test.ts` mantiene iguales a `DEPLOYED_HOSTS`, los ID de D1 y KV y los nombres de los buckets de R2.
 
 ## Callbacks de los proveedores
 

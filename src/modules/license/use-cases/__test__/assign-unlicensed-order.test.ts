@@ -3,21 +3,6 @@ import { env } from "cloudflare:workers"
 import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import type { PolarProduct } from "~/src/platform/testing/lib/polar"
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import {
-  createGuestPolarOrder,
-  createPolarOrder,
-  grantPolarLicenseKey,
-  polarLicenseKeyOf,
-  refundPolarOrder,
-  revokePolarScope,
-  seedPolarCatalogue,
-  setPolarCustomerExternalId,
-} from "~/src/platform/testing/mocks/polar"
-import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -32,6 +17,21 @@ import { LICENSE_EMAIL_PURPOSE, LICENSE_STATUS, LICENSE_TIER } from "~/src/modul
 import { license, revokedLicenseOrder } from "~/src/modules/license/license.schema"
 import { assignUnlicensedOrderMutation } from "~/src/modules/license/use-cases/assign-unlicensed-order"
 import { user } from "~/src/modules/user/user.schema"
+
+import type { PolarProduct } from "~/src/lib/testing/lib/polar"
+import { executeMutation } from "~/src/lib/testing/lib/query"
+import {
+  createGuestPolarOrder,
+  createPolarOrder,
+  grantPolarLicenseKey,
+  polarLicenseKeyOf,
+  refundPolarOrder,
+  revokePolarScope,
+  seedPolarCatalogue,
+  setPolarCustomerExternalId,
+} from "~/src/lib/testing/mocks/polar"
+import { takeProviderRefusals } from "~/src/lib/testing/mocks/providers"
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 const ADMIN_ID = "01900000-0000-7000-8000-0000000000a1"
 const BUYER_ID = "01900000-0000-7000-8000-0000000000a2"

@@ -10,7 +10,7 @@ import {
   SONARQUBE_WAIT,
 } from "~/src/integrations/sonarqube/sonarqube.constants"
 
-import { wait } from "~/src/lib/duration"
+import { wait } from "~/src/lib/time/duration"
 
 type SonarQubeParameters = Readonly<Record<string, string>>
 
@@ -82,7 +82,7 @@ const requestSonarQube = async ({
     return response.json()
   }
 
-  throw new Error(`SonarQube Cloud answered ${String(response.status)} to ${path}`)
+  throw new Error(`SonarQube Cloud answered ${response.status} to ${path}`)
 }
 
 const readPages = async ({
@@ -155,13 +155,13 @@ const awaitQualityGates = async ({
 }: Pick<SonarQubeTarget, "commit" | "ref"> & { readonly attempts: number }): Promise<readonly string[]> => {
   const gates = await readQualityGates({ commit, ref })
 
-  if (gates.length > 0 || attempts === 1) {
-    return gates
+  if (gates.length === 0 && attempts > 1) {
+    await wait(SONARQUBE_WAIT.INTERVAL_MS)
+
+    return awaitQualityGates({ attempts: attempts - 1, commit, ref })
   }
 
-  await wait(SONARQUBE_WAIT.INTERVAL_MS)
-
-  return awaitQualityGates({ attempts: attempts - 1, commit, ref })
+  return gates
 }
 
 export const sonarQubeReport = async ({ commit, name, ref, scope }: SonarQubeTarget): Promise<SonarQubeReport> => {
@@ -172,10 +172,10 @@ export const sonarQubeReport = async ({ commit, name, ref, scope }: SonarQubeTar
   }
 
   const findings = await readSonarQubeFindings(scope)
-  const lines = findings.map(({ file, line, message, rule }) => `${file}:${String(line)} ${rule} ${message}`)
+  const lines = findings.map(({ file, line, message, rule }) => `${file}:${line} ${rule} ${message}`)
 
   return {
     passed: findings.length === 0 && !gates.includes(SONARQUBE_FAILED_GATE),
-    text: [...lines, `SonarQube Cloud read ${name}. Findings: ${String(findings.length)}. Quality gate: ${gates.join(", ")}.`].join("\n"),
+    text: [...lines, `SonarQube Cloud read ${name}. Findings: ${findings.length}. Quality gate: ${gates.join(", ")}.`].join("\n"),
   }
 }

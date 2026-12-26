@@ -112,7 +112,7 @@ When the pull request opens, its author replaces "Not started" on the issue with
 
 ## The checks [#checks]
 
-- **A pull request** has to pass the check `Pull request template`, from `.github/workflows/pull-request-template.yml`. It fails and names each section that is missing or empty, in the description or in the issue that the pull request closes. It runs again when the description is saved, so a correction needs no new commit. After a correction of the issue, run the failed check again by hand. GitHub takes the workflow and `src/platform/ci/verify-pull-request-template.ts` from `main`, so a pull request cannot change its own judge.
+- **A pull request** has to pass the check `Pull request template`, from `.github/workflows/pull-request-template.yml`. It fails and names each section that is missing or empty, in the description or in the issue that the pull request closes. It runs again when the description is saved, so a correction needs no new commit. After a correction of the issue, run the failed check again by hand. GitHub takes the workflow and `src/lib/ci/verify-pull-request-template.ts` from `main`, so a pull request cannot change its own judge.
 - **An issue** cannot be refused by GitHub, so `.github/workflows/issue-template.yml` reads each new or edited one. It adds the label `incomplete` and a comment that names what is missing, a missing parent included, and removes both once the issue is complete. It skips an issue with the label `needs-triage` and the [updates report](/docs/testing/ci) that CI writes itself.
 
 GitHub starts no workflow when only the parent of an issue changes. Start the check by hand after that, or save the description:

@@ -5,23 +5,16 @@ import { getRouteApi } from "@tanstack/react-router"
 import { DropIndicator, GridList, GridListItem, useDragAndDrop } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { localize } from "~/src/modules/_core/utils/localized-text"
-import {
-  CURRICULUM_DRAG_TYPES,
-  CURRICULUM_ROW,
-  type CurriculumRow,
-  canDropInCurriculum,
-  curriculumRows,
-  moveInCurriculum,
-} from "~/src/modules/course/course.curriculum"
+import { CURRICULUM_DRAG_TYPES, CURRICULUM_ROW } from "~/src/modules/course/course.constants"
+import { type CurriculumRow, canDropInCurriculum, curriculumRows, moveInCurriculum } from "~/src/modules/course/course.curriculum"
 import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
 
 import { useCurriculumOrder } from "~/src/hooks/use-curriculum-order"
-
-import { cn } from "~/src/lib/cn"
 
 import { CurriculumChapter } from "~/src/presentation/components/custom/admin/courses/curriculum-chapter"
 import { CurriculumLesson } from "~/src/presentation/components/custom/admin/courses/curriculum-lesson"
@@ -34,10 +27,10 @@ export const CurriculumList = (): JSX.Element => {
 
   const { courseId } = route.useParams()
 
-  const { data: editor } = useSuspenseQuery(courseEditorQuery({ courseId }))
+  const { data } = useSuspenseQuery(courseEditorQuery({ courseId }))
 
-  const rows = curriculumRows(editor.chapters)
-  const reorder = useCurriculumOrder(editor)
+  const rows = curriculumRows(data.chapters)
+  const reorder = useCurriculumOrder(data)
 
   const rowTitle = (row: CurriculumRow): string =>
     localize({ locale, text: row.kind === CURRICULUM_ROW.CHAPTER ? row.chapter.title : row.lesson.title })
@@ -58,7 +51,7 @@ export const CurriculumList = (): JSX.Element => {
       const [moved] = keys
       reorder(
         moveInCurriculum({
-          chapters: editor.chapters,
+          chapters: data.chapters,
           drop: { dropPosition: target.dropPosition, id: String(target.key) },
           moved: String(moved),
         }),

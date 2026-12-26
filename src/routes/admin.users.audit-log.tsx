@@ -4,14 +4,14 @@ import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
+import { dataGridPageSize } from "~/src/integrations/tanstack-table/table.preferences"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { auditLogZodSchemas } from "~/src/modules/audit-log/audit-log.zod"
 import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
 
-import { dataGridPageSize } from "~/src/lib/data-grid-preferences"
-import { pageHead } from "~/src/lib/seo"
+import { pageHead } from "~/src/lib/seo/seo"
 
 import { AdminUsersAuditLogPending } from "~/src/presentation/components/custom/admin/users/admin-users-audit-log-pending"
 import { AUDIT_LOG_GRID_ID, useAuditLogColumns } from "~/src/presentation/components/custom/admin/users/audit-log-columns"

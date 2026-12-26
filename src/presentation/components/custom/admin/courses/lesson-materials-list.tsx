@@ -5,14 +5,14 @@ import { DropIndicator, GridList, GridListItem, useDragAndDrop } from "react-ari
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
 import { localize } from "~/src/modules/_core/utils/localized-text"
 import { placeItems } from "~/src/modules/_core/utils/ordering"
-import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
-import { DROP_POSITION } from "~/src/modules/course/course.curriculum"
+import { COURSE_QUERY_KEYS, DROP_POSITION } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 import { LESSON_ATTACHMENT_MUTATION_KEYS } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { lessonAttachmentZodSchemas } from "~/src/modules/lesson-attachment/lesson-attachment.zod"
@@ -20,8 +20,6 @@ import { moveLessonAttachmentMutation } from "~/src/modules/lesson-attachment/us
 
 import { useEditorLesson } from "~/src/hooks/use-editor-lesson"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
-
-import { cn } from "~/src/lib/cn"
 
 import { LessonMaterialsItem } from "~/src/presentation/components/custom/admin/courses/lesson-materials-item"
 

@@ -45,14 +45,13 @@ Praca należy do przypadku użycia tego modułu, który przyjmuje rekord z Polar
 
     handle: async (event) => {
       if (isOneOf(SUBSCRIPTION_WEBHOOK_EVENTS, event)) {
-        const { recordSubscription } = await import("~/src/modules/subscription/use-cases/record-subscription")
         await recordSubscription(event.data)
       }
     },
   },
 ```
 
-`isOneOf` mówi TypeScriptowi, jaki rekord niesie zdarzenie. Przypadek użycia importuj wewnątrz `handle`: `polar:verify` czyta ten plik poza Workerem, a tam przypadek użycia się nie załaduje.
+`isOneOf` mówi TypeScriptowi, jaki rekord niesie zdarzenie. Potem dodaj stałą z kroku 1 do `POLAR_EVENTS` w `src/integrations/polar/polar.verify.ts`, który `polar:verify` porównuje z Polarem. Gdy obie listy się różnią, test nie przechodzi.
 
 To samo zdarzenie może wymieniać kilka elementów. Działają jednocześnie, a gdy jeden zakończy się błędem, pozostałe i tak dobiegają końca. Polar powtarza potem zdarzenie dla wszystkich, i to jest drugi powód, dla którego każdy musi bezpiecznie wykonać się dwa razy.
 

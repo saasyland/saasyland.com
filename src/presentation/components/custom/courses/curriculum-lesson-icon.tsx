@@ -2,13 +2,13 @@ import type { JSX } from "react"
 
 import { Check, FileText, Play } from "lucide-react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import type { Course } from "~/src/modules/course/course.types"
 import { isAvailable } from "~/src/modules/course/course.utils"
 import { LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
 
-import { cn } from "~/src/lib/cn"
-
-import { CURRICULUM_CLASSES } from "~/src/presentation/components/custom/courses/course-styles"
+import { CURRICULUM_CLASSES } from "~/src/presentation/styles/classes/courses"
 
 export const CurriculumLessonIcon = ({ lesson }: { readonly lesson: Course["pageLesson"] }): JSX.Element => {
   if (lesson.completed) {

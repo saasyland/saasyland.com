@@ -17,6 +17,19 @@ bun run db:generate
 3. Rivedi il file generato ed esegui il commit insieme alla modifica dello schema. Una migrazione che crea una tabella `__new_<table>` ricostruisce la tabella `<table>`: drizzle-kit ne crea una nuova, vi copia tutte le righe ed elimina quella vecchia, quindi verifica che la ricostruzione sia proprio la modifica che volevi. Una persona revisiona ogni file in `src/integrations/drizzle-orm/migrations/`, perché la CI lo applica al database di produzione dopo il merge della pull request, e non si può annullare.
 4. Applicalo al database con cui lavori. `bun run dev` lo applica al database di sviluppo locale all’avvio; `deploy:preview`, `deploy:production` e la CI lo applicano al database dell’anteprima o a quello di produzione prima del deploy. [Database](/docs/tooling/database) elenca i comandi che applicano ed elencano le migrazioni di ogni database.
 
+## Codice più vecchio [#older-code]
+
+Una migrazione funziona con il codice che la precede e con quello che la segue. Il deploy applica una migrazione mentre il Worker precedente risponde ancora ai visitatori, e tornare a una versione precedente lascia il nuovo schema al suo posto. Una nuova tabella o una nuova colonna è sicura, perché il codice più vecchio non la legge mai. Una tabella o una colonna eliminata o rinominata rompe ogni richiesta che la usa ancora.
+
+`bun run check:migrations`, incluso in `bun run check`, applica tutte le migrazioni a un database vuoto e fallisce quando una nuova toglie una colonna che lo schema aveva prima di essa. Una ricostruzione che conserva tutte le colonne passa.
+
+Rimuovi una colonna in due release:
+
+1. Nella prima release, rimuovi la colonna dal codice e dallo schema ed esegui `bun run db:generate`. Sostituisci il `DROP` scritto da drizzle-kit con `SELECT 1;`, così il database conserva la colonna. Le nuove righe non la riempiono più, quindi deve accettare righe senza un valore.
+2. In una release successiva, quando nessuna versione in esecuzione legge più la colonna, esegui `bun run db:generate --custom --name=drop-<column>` e scrivi il `DROP` nel file vuoto che crea.
+
+Rinomina una colonna allo stesso modo: nella prima release aggiungi quella nuova e copia i valori, e in una release successiva elimina quella vecchia.
+
 ## Convenzioni dello schema
 
 - Le date sono `integer(..., { mode: "timestamp_ms" })` con valore predefinito `(unixepoch() * 1000)`. Le tabelle ottengono `createdAt` e `updatedAt` con `...timestamps()` di `src/integrations/drizzle-orm/drizzle.columns.ts`.

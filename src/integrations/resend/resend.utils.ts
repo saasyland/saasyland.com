@@ -10,8 +10,8 @@ import { RECIPIENT_PLACEHOLDER } from "~/src/integrations/resend/resend.constant
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { getSupportEmail } from "~/src/modules/business-profile/use-cases/get-support-email"
 
-import { sha256Hex } from "~/src/lib/hex"
-import { logger } from "~/src/lib/logger"
+import { sha256Hex } from "~/src/lib/crypto/hex"
+import { logger } from "~/src/lib/errors/logger"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 
@@ -80,7 +80,7 @@ export const sendBatchEmails = async ({ emails, from = env.RESEND_EMAIL_FROM, id
   )
 
   if (error) {
-    throw new Error(`Failed to send a batch of ${String(emails.length)} emails for ${idempotency.purpose}: ${error.message}`)
+    throw new Error(`Failed to send a batch of ${emails.length} emails for ${idempotency.purpose}: ${error.message}`)
   }
 
   for (const refusal of data.errors) {

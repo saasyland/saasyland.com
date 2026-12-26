@@ -5,7 +5,8 @@ import { useFormatter, useTranslations } from "use-intl/react"
 
 import { POLAR_PRODUCT_STATUS, POLAR_PRODUCT_STATUSES, type PolarProductStatus } from "~/src/integrations/polar/polar.constants"
 import type { PolarCatalogueProduct } from "~/src/integrations/polar/polar.products"
-import { DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
+import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
 import { amountWithCode } from "~/src/modules/_core/utils/currency"
@@ -19,7 +20,8 @@ import { PolarProductLicenseKeys } from "~/src/presentation/components/custom/ad
 import { PolarProductLink } from "~/src/presentation/components/custom/admin/products/polar-product-link"
 import { PolarProductPrices } from "~/src/presentation/components/custom/admin/products/polar-product-prices"
 import { PolarProductRevenue } from "~/src/presentation/components/custom/admin/products/polar-product-revenue"
-import { POLAR_PRODUCT_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/products/products-column-sizes"
+
+import { POLAR_PRODUCT_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/products"
 
 const POLAR_PRODUCT_STATUS_BADGES: Record<PolarProductStatus, BadgeVariant> = {
   [POLAR_PRODUCT_STATUS.ARCHIVED]: "destructive",

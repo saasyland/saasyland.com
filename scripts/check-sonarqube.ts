@@ -2,10 +2,10 @@ import { execFileSync } from "node:child_process"
 import process from "node:process"
 import * as zod from "zod"
 
-import { FAILURE_EXIT_CODE, SUCCESS_EXIT_CODE, SYSTEM_EXECUTABLE, scriptArguments, systemExecutable } from "~/src/platform/executables"
-
 import { GITHUB_MAIN_BRANCH } from "~/src/integrations/github/github.constants"
 import { sonarQubeReport } from "~/src/integrations/sonarqube/sonarqube"
+
+import { FAILURE_EXIT_CODE, SUCCESS_EXIT_CODE, SYSTEM_EXECUTABLE, scriptArguments, systemExecutable } from "~/src/lib/programs/executables"
 
 const targetSchema = zod.union([
   zod.tuple([]).transform(() => ({

@@ -2,15 +2,10 @@ import { readFile } from "node:fs/promises"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { present } from "~/src/platform/testing/lib/present"
+import { FONT_FAMILY } from "~/src/integrations/takumi/takumi.constants"
+import { SOCIAL_CARD_FONT_VARIABLES, loadFontFaces, parseUnicodeRange, readFontFaces } from "~/src/integrations/takumi/takumi.fonts"
 
-import {
-  FONT_FAMILY,
-  SOCIAL_CARD_FONT_VARIABLES,
-  loadFontFaces,
-  parseUnicodeRange,
-  readFontFaces,
-} from "~/src/integrations/takumi/takumi.fonts"
+import { present } from "~/src/lib/testing/lib/present"
 
 import { APP_NAME } from "~/src/presentation/branding"
 

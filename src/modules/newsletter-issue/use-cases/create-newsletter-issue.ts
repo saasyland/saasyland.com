@@ -28,13 +28,13 @@ export const createNewsletterIssue = createServerFn({ method: "POST" })
       .where(and(...issueAudience(createdAt)))
     const recipientCount = audience.reduce((sum, { total }) => sum + total, 0)
 
-    const created = await db
+    const [created] = await db
       .insert(newsletterIssue)
       .values({ body, createdAt, id: issueId, recipientCount, subject, updatedAt: createdAt })
       .onConflictDoNothing({ target: newsletterIssue.id })
       .returning({ id: newsletterIssue.id })
 
-    if (created.length > 0) {
+    if (created) {
       await recordRequestAuditEvent({ action: AUDIT_LOG_ACTION.SEND_NEWSLETTER, actorId: auth.user.id, targetId: issueId })
 
       return { issueId }

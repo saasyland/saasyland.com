@@ -2,16 +2,17 @@ import type { JSX } from "react"
 
 import type { Row } from "@tanstack/react-table"
 
-import { REORDER_COLUMN_ID, pinningOf } from "~/src/integrations/tanstack-table/table.columns"
-import { DATA_GRID_ALIGN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+import { pinningOf } from "~/src/integrations/tanstack-table/table.columns"
+import { DATA_GRID_ALIGN, REORDER_COLUMN_ID } from "~/src/integrations/tanstack-table/table.constants"
+import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
 
 import { DATA_GRID_PINNED_CELL } from "~/src/modules/_core/constants/data-grid"
 
 import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
 
-import { cn } from "~/src/lib/cn"
-import { acceptMove } from "~/src/lib/drag-and-drop"
+import { acceptMove } from "~/src/lib/browser/drag-and-drop"
 
 import { TableCell, TableRow } from "~/src/presentation/components/shadcn/table"
 

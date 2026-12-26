@@ -2,13 +2,13 @@ import { cleanup, render } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
 import { afterEach, describe, expect, it } from "vite-plus/test"
 
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
-
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { AUTHOR_PROFILE } from "~/src/data/blog"
+
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { busyMarkup, markupOf } from "~/src/lib/testing/lib/skeleton"
 
 import { AuthorPending } from "~/src/presentation/components/custom/blog/author-pending"
 import { BlogArchivePending } from "~/src/presentation/components/custom/blog/blog-archive-pending"

@@ -41,4 +41,4 @@ jobs:
           ACTION: ${{ github.event.action }}
           GH_TOKEN: ${{ github.token }}
           ISSUE: ${{ github.event.issue.number || inputs.issue }}
-        run: bun src/platform/ci/report-issue-template.ts
+        run: bun src/lib/ci/report-issue-template.ts

@@ -18,7 +18,7 @@ import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
 import { sendInvitationEmail } from "~/src/modules/invitation/use-cases/send-invitation-email"
 import { user } from "~/src/modules/user/user.schema"
 
-import { attemptAsync } from "~/src/lib/result"
+import { attemptAsync } from "~/src/lib/errors/result"
 
 export const createInvitation = createServerFn({ method: "POST" })
   .middleware([withRateLimit({ ...INVITATION_RATE_LIMIT, kind: "create-invitation" }), authorized({ user: ["create"] })])
@@ -26,8 +26,8 @@ export const createInvitation = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const email = data.email.toLowerCase()
 
-    const accounts = await db.select({ id: user.id }).from(user).where(eq(user.email, email))
-    if (accounts.length > 0) {
+    const [account] = await db.select({ id: user.id }).from(user).where(eq(user.email, email))
+    if (account) {
       throw new AppError(ERROR_CODES.CONFLICT)
     }
 

@@ -15,7 +15,7 @@ import {
   usePolarProductColumns,
 } from "~/src/presentation/components/custom/admin/products/polar-product-columns"
 import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
-import { UnavailableNotice } from "~/src/presentation/components/custom/unavailable-notice"
+import { UnavailableNotice } from "~/src/presentation/components/custom/feedback/unavailable-notice"
 
 export const PolarProductGrid = (): JSX.Element => {
   const t = useTranslations("pages.admin.products")

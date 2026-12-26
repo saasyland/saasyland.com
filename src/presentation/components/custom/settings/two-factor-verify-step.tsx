@@ -17,7 +17,7 @@ import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { Button } from "~/src/presentation/components/shadcn/button"
 
 import { AuthError } from "~/src/presentation/components/custom/auth/auth-error"
-import { CopyButton } from "~/src/presentation/components/custom/copy-button"
+import { CopyButton } from "~/src/presentation/components/custom/copy-button/copy-button"
 import { TwoFactorCodeField } from "~/src/presentation/components/custom/settings/two-factor-code-field"
 import { TwoFactorQrCode } from "~/src/presentation/components/custom/settings/two-factor-qr-code"
 import { TwoFactorStepNumber } from "~/src/presentation/components/custom/settings/two-factor-step-number"

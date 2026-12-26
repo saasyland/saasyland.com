@@ -4,7 +4,7 @@ import { useFormatter, useTranslations } from "use-intl/react"
 
 import { useStackNames } from "~/src/hooks/use-stack-names"
 
-import { cliArrivingPairs, cliDependencies } from "~/src/lib/cli"
+import { cliArrivingPairs, cliDependencies } from "~/src/lib/cli/cli"
 
 const SENTENCE_SEPARATOR = " "
 

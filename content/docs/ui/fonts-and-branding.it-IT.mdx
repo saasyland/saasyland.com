@@ -28,7 +28,7 @@ export const LOCALE_FONTS: Record<SupportedLocale, readonly string[]> = {
 }
 ```
 
-`fontPreloads`, in `src/lib/font-preloads.ts`, li trasforma in precaricamenti. La rotta radice li aggiunge come tag `link` dopo il foglio di stile `globals.css`, e il Worker (`src/server.ts`) invia gli stessi font in un header di precaricamento `Link` a ogni risposta HTML, che Cloudflare ripete come Early Hints. I nomi dei file dei font sono hash del contenuto: se sostituisci un font, aggiorna sia `fonts.css` sia `constants/fonts.ts`.
+`fontPreloads`, in `src/lib/seo/font-preloads.ts`, li trasforma in precaricamenti. La rotta radice li aggiunge come tag `link` dopo il foglio di stile `globals.css`, e il Worker (`src/server.ts`) invia gli stessi font in un header di precaricamento `Link` a ogni risposta HTML, che Cloudflare ripete come Early Hints. I nomi dei file dei font sono hash del contenuto: se sostituisci un font, aggiorna sia `fonts.css` sia `constants/fonts.ts`.
 
 ## Costanti del brand
 
@@ -61,7 +61,7 @@ Alimentano il nome dell’app in Better Auth e l’emittente della 2FA, i nomi d
 
 ## Logo e media
 
-- `Wordmark` (`src/presentation/components/custom/wordmark.tsx`) mostra il logo, `APP_LOGO_PATH`, come SVG inline accanto ad `APP_NAME`. Le social card disegnano lo stesso tracciato con gli stessi font; vedi [Motori di ricerca e anteprime social](/docs/features/seo). `HomeLink` (`home-link.tsx`) lo rende il link alla pagina principale nelle intestazioni della landing page, del blog e dei corsi; vedi [Landing page](/docs/features/landing-page).
+- `Wordmark` (`src/presentation/components/custom/navigation/wordmark.tsx`) mostra il logo, `APP_LOGO_PATH`, come SVG inline accanto ad `APP_NAME`. Le social card disegnano lo stesso tracciato con gli stessi font; vedi [Motori di ricerca e anteprime social](/docs/features/seo). `HomeLink` (`home-link.tsx`) lo rende il link alla pagina principale nelle intestazioni della landing page, del blog e dei corsi; vedi [Landing page](/docs/features/landing-page).
 - La build disegna la favicon, l’icona per iOS e le icone del web app manifest a partire da `APP_LOGO_PATH` (vedi [Icone e manifest della web app](/docs/features/seo#icons-and-the-web-app-manifest)); le immagini del blog si trovano in `public/images/blog`.
 - I video della landing page si trovano in `src/presentation/assets/motion/<locale>` come file WebM con poster WebP. Un poster deve mantenere le dimensioni del proprio video. Il tour delle pagine del corso, riprodotto su richiesta con i controlli, ha anche un MP4 di riserva e poster AVIF.
 

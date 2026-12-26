@@ -3,12 +3,11 @@ import type { JSX } from "react"
 import type { Header } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
 
 import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
-
-import { cn } from "~/src/lib/cn"
 
 const RESIZE_STEP_PX = 16
 

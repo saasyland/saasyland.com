@@ -30,7 +30,7 @@ export const USER_PROFILE_SECTIONS = [
       ])
       const lessonId = license?.openedLessonId
 
-      if (typeof lessonId === "string") {
+      if (lessonId) {
         await queryClient.query(lessonTitleQuery({ lessonId }))
       }
     },

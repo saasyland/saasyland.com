@@ -1,9 +1,8 @@
 import { type PlaywrightTestConfig, defineConfig, devices } from "@playwright/test"
 import * as zod from "zod"
 
-import { LOCAL_SERVER, LOCAL_SERVER_ORIGIN, TEST_HOSTS, TEST_SERVER_PORTS } from "~/src/platform/local-server"
-
 import { DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { LOCAL_SERVER, LOCAL_SERVER_ORIGIN, TEST_HOSTS, TEST_SERVER_PORTS } from "~/src/modules/_core/constants/local-server"
 
 import {
   VISUAL_BROWSER_VARIABLE,
@@ -50,7 +49,7 @@ const visualProject = (wsEndpoint: string): AppProject => ({
 
 if (!isDeployedRun && !TEST_HOSTS.includes(host)) {
   throw new Error(
-    `The test build does not trust ${host}. Set PLAYWRIGHT_BASE_URL to http://${LOCAL_SERVER.HOST}:<port>, with port ${String(LOCAL_SERVER.PORT)} or a free port from ${String(TEST_SERVER_PORTS.FIRST)} to ${String(TEST_SERVER_PORTS.LAST)}.`,
+    `The test build does not trust ${host}. Set PLAYWRIGHT_BASE_URL to http://${LOCAL_SERVER.HOST}:<port>, with port ${LOCAL_SERVER.PORT} or a free port from ${TEST_SERVER_PORTS.FIRST} to ${TEST_SERVER_PORTS.LAST}.`,
   )
 }
 

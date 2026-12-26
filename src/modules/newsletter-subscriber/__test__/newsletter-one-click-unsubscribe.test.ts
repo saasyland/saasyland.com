@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm"
 import { assert, beforeEach, describe, expect, it } from "vite-plus/test"
 
+import { createNonce } from "~/src/integrations/cloudflare-workers/workers.content-security-policy"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { ONE_CLICK_UNSUBSCRIBE } from "~/src/integrations/resend/resend.constants"
 
@@ -9,8 +10,6 @@ import { NEWSLETTER_STATUS, NEWSLETTER_TOKEN_LENGTH } from "~/src/modules/newsle
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
 
 import { Route as UnsubscribeRoute } from "~/src/routes/_site._marketing.newsletter.unsubscribe"
-
-import { createNonce } from "~/src/lib/content-security-policy"
 
 import { ROUTES } from "~/src/routes"
 

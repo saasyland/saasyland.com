@@ -8,7 +8,13 @@ import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 
-import { AUTH_ERRORS, OWN_ROLE_CHANGE, authErrorKey, authErrorKeyFromSearch } from "~/src/integrations/better-auth/auth.errors"
+import {
+  AUTH_ERRORS,
+  OWN_ROLE_CHANGE,
+  authErrorKey,
+  authErrorKeyFromSearch,
+  isAuthErrorKey,
+} from "~/src/integrations/better-auth/auth.errors"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
@@ -139,5 +145,17 @@ describe("installed Better Auth error codes", () => {
 
     expect(limiter).toContain(`JSON.stringify({ message: "${RATE_LIMIT_BODY.message}" })`)
     expect(limiter).toContain("status: 429")
+  })
+})
+
+describe("isAuthErrorKey", () => {
+  it.each(Object.values(AUTH_ERRORS))("accepts the message key %s", (key) => {
+    expect(isAuthErrorKey(key)).toBe(true)
+  })
+
+  it("refuses a missing key and a text that is not one", () => {
+    expect(isAuthErrorKey()).toBe(false)
+    expect(isAuthErrorKey("")).toBe(false)
+    expect(isAuthErrorKey("INVALID_CODE")).toBe(false)
   })
 })

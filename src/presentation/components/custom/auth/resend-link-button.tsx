@@ -2,10 +2,11 @@ import type { ComponentProps, JSX, PropsWithChildren } from "react"
 
 import { Loader2 } from "lucide-react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 
-import { cn } from "~/src/lib/cn"
-import { formatClock } from "~/src/lib/duration"
+import { formatClock } from "~/src/lib/time/duration"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 

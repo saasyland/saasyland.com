@@ -2,98 +2,67 @@ import { and, eq } from "drizzle-orm"
 import process from "node:process"
 import * as zod from "zod"
 
-import { D1_ENVIRONMENTS, executeD1, inline, sqlBuilder } from "~/src/platform/d1-execute"
-import { scriptArguments } from "~/src/platform/executables"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { emailSchema } from "~/src/integrations/better-auth/auth.zod"
+import { d1Database } from "~/src/integrations/cloudflare-d1/d1.database"
 
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { user } from "~/src/modules/user/user.schema"
 
-const SQLITE_TRUE = 1
-const USAGE = "Usage: bun run admin:grant:<local|preview|production> <email>"
+import { parsedArguments } from "~/src/lib/programs/executables"
 
-const environmentSchema = zod.enum(D1_ENVIRONMENTS)
-const accountSchema = zod.object({
-  banned: zod.number(),
-  email: zod.string(),
-  email_verified: zod.number(),
-  id: zod.string(),
-  role: zod.string(),
+const [environment, email] = parsedArguments({
+  schema: zod.tuple([zod.enum(ENVIRONMENT), zod.string().trim().toLowerCase().pipe(emailSchema)]),
+  usage: "admin:grant:<local|preview|production> <email>",
 })
 
-type Account = zod.infer<typeof accountSchema>
+const database = d1Database(environment)
+const accountColumns = { banned: user.banned, email: user.email, emailVerified: user.emailVerified, id: user.id, role: user.role }
 
-const [environmentArgument, emailArgument = ""] = scriptArguments()
-const environment = environmentSchema.safeParse(environmentArgument)
-
-const email = emailSchema.safeParse(emailArgument.trim().toLowerCase())
-if (!environment.success || !email.success) {
-  throw new Error(USAGE)
-}
-
-const execute = async (statement: string): Promise<unknown[]> => {
-  const results = await executeD1({ environment: environment.data, statements: [statement] })
-
-  return results.flat()
-}
-
-const findAccount = async (): Promise<Account | undefined> => {
-  const query = sqlBuilder
-    .select({ banned: user.banned, email: user.email, emailVerified: user.emailVerified, id: user.id, role: user.role })
-    .from(user)
-    .where(eq(user.email, email.data))
-    .toSQL()
-  const [row] = await execute(inline(query))
-
-  return accountSchema.optional().parse(row)
-}
-
-const describeAccount = (account: Account): string =>
-  `${account.email} (${account.id}), role ${account.role}, email ${account.email_verified === SQLITE_TRUE ? "verified" : "not verified"}`
-
-const refuseUnless = (account?: Account): Account => {
-  if (!account) {
-    throw new Error(`No account in ${environment.data} uses ${email.data}. Sign up on the site and verify the address first.`)
-  }
-
-  if (account.email_verified !== SQLITE_TRUE) {
-    throw new Error(`${email.data} has not verified its email address. Open the link in the verification email, then run this again.`)
-  }
-
-  if (account.banned === SQLITE_TRUE) {
-    throw new Error(`${email.data} is banned. Lift the ban before granting the ${ROLE_CODES.ADMIN} role.`)
-  }
+const findAccount = async () => {
+  const [account] = await database.select(accountColumns).from(user).where(eq(user.email, email))
 
   return account
 }
 
+type Account = NonNullable<Awaited<ReturnType<typeof findAccount>>>
+
+const describeAccount = ({ emailVerified, id, role }: Account): string =>
+  `${email} (${id}), role ${role}, email ${emailVerified ? "verified" : "not verified"}`
+
+const grantableAccount = (account?: Account): Account => {
+  if (account?.banned === true) {
+    throw new Error(`${email} is banned. Lift the ban before granting the ${ROLE_CODES.ADMIN} role.`)
+  }
+
+  if (account?.emailVerified === true) {
+    return account
+  }
+
+  if (account) {
+    throw new Error(`${email} has not verified its email address. Open the link in the verification email, then run this again.`)
+  }
+
+  throw new Error(`No account in ${environment} uses ${email}. Sign up on the site and verify the address first.`)
+}
+
 const grantAdmin = async (): Promise<void> => {
-  process.stdout.write(`Granting the ${ROLE_CODES.ADMIN} role in the ${environment.data} database\n`)
+  const account = grantableAccount(await findAccount())
+  process.stdout.write(`Before: ${describeAccount(account)}\n`)
 
-  const found = await findAccount()
-  if (found) {
-    process.stdout.write(`Before: ${describeAccount(found)}\n`)
-  }
+  const [granted] = await database
+    .update(user)
+    .set({ role: ROLE_CODES.ADMIN })
+    .where(and(eq(user.id, account.id), eq(user.emailVerified, true), eq(user.banned, false)))
+    .returning(accountColumns)
 
-  const before = refuseUnless(found)
-  if (before.role === ROLE_CODES.ADMIN) {
-    process.stdout.write(`Nothing to change: ${email.data} is already an ${ROLE_CODES.ADMIN}.\n`)
-
-    return
-  }
-
-  const grantable = and(eq(user.id, before.id), eq(user.emailVerified, true), eq(user.banned, false))
-  await execute(inline(sqlBuilder.update(user).set({ role: ROLE_CODES.ADMIN }).where(grantable).toSQL()))
-
-  const after = await findAccount()
-  if (after?.role === ROLE_CODES.ADMIN) {
-    process.stdout.write(`After: ${describeAccount(after)}\n`)
+  if (granted) {
+    process.stdout.write(`After: ${describeAccount(granted)}\n`)
 
     return
   }
 
-  throw new Error(`The role of ${email.data} did not change. Check the account and run this again.`)
+  throw new Error(`The role of ${email} did not change. Check the account and run this again.`)
 }
 
 await grantAdmin()

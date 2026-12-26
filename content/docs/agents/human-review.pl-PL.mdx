@@ -28,7 +28,7 @@ Agent zmienia którąś z tych ścieżek tylko wtedy, gdy wymaga tego zadanie. K
 
 ## Kontrola etykiety [#the-label-check]
 
-`.github/workflows/human-review.yml` uruchamia zadanie `Human review label` w pull requeście, gdy zostaje otwarty, ponownie otwarty albo oznaczony jako gotowy do przeglądu, gdy trafiają do niego nowe commity i gdy ktoś dodaje lub usuwa etykietę. Workflow działa na `pull_request_target`, więc GitHub bierze go z gałęzi domyślnej. Workflow pobiera gałąź domyślną, wypisuje pliki, które zmienia pull request, pliki o zmienionej nazwie pod obiema nazwami, i uruchamia na tej liście `src/platform/ci/verify-human-review.ts` z tej gałęzi. Lista, skrypt i workflow, które oceniają pull request, pochodzą z `main`, a żaden kod pull requesta nie jest uruchamiany.
+`.github/workflows/human-review.yml` uruchamia zadanie `Human review label` w pull requeście, gdy zostaje otwarty, ponownie otwarty albo oznaczony jako gotowy do przeglądu, gdy trafiają do niego nowe commity i gdy ktoś dodaje lub usuwa etykietę. Workflow działa na `pull_request_target`, więc GitHub bierze go z gałęzi domyślnej. Workflow pobiera gałąź domyślną, wypisuje pliki, które zmienia pull request, pliki o zmienionej nazwie pod obiema nazwami, i uruchamia na tej liście `src/lib/ci/verify-human-review.ts` z tej gałęzi. Lista, skrypt i workflow, które oceniają pull request, pochodzą z `main`, a żaden kod pull requesta nie jest uruchamiany.
 
 - Pull request, który nie zmienia żadnej ścieżki wymagającej przeglądu przez człowieka, przechodzi.
 - Pull request, który zmienia taką ścieżkę, nie przechodzi, a komunikat wymienia ścieżki, dopóki człowiek, który przeczytał zmianę, nie doda etykiety `human-review-approved`. Dodanie etykiety uruchamia kontrolę ponownie i kontrola przechodzi. `AGENTS.md` mówi każdemu agentowi, żeby nigdy nie dodawał tej etykiety.
@@ -54,7 +54,7 @@ Zestaw reguł chroniący `main` wymaga tej kontroli, więc pull requesta, który
 
 ## Hooki [#hooks]
 
-Po każdym pliku, który Claude Code edytuje lub zapisuje, `src/platform/agent-hooks/format-edited-file.ts` uruchamia na nim `vp fmt`, a w przypadku pliku JavaScript lub TypeScript także `vp lint --fix`. Pliku spoza repozytorium nie rusza. Gdy linter nadal zgłasza problem, hook przekazuje jego wynik agentowi, który poprawia błąd, zanim przejdzie dalej. Na początku sesji `src/platform/agent-hooks/output-free-test-port.ts` podaje wolny port do testów w przeglądarce ([Konfiguracja agenta](/docs/agents/set-up#worktree-and-port)).
+Po każdym pliku, który Claude Code edytuje lub zapisuje, `src/lib/agent-hooks/format-edited-file.ts` uruchamia na nim `vp fmt`, a w przypadku pliku JavaScript lub TypeScript także `vp lint --fix`. Pliku spoza repozytorium nie rusza. Gdy linter nadal zgłasza problem, hook przekazuje jego wynik agentowi, który poprawia błąd, zanim przejdzie dalej. Na początku sesji `src/lib/agent-hooks/output-free-test-port.ts` podaje wolny port do testów w przeglądarce ([Konfiguracja agenta](/docs/agents/set-up#worktree-and-port)).
 
 ## Co scalenie robi samo [#what-a-merge-does-by-itself]
 

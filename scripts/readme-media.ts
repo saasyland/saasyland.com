@@ -7,9 +7,17 @@ import { parseArgs } from "node:util"
 import sharp from "sharp"
 import * as zod from "zod"
 
-import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, runCommand, scriptArguments, systemExecutable } from "~/src/platform/executables"
-import { LOCAL_SERVER_ORIGIN } from "~/src/platform/local-server"
-import { gitHubStarCount, seedDemoData, wholeGridCookies } from "~/src/platform/readme-staging"
+import { BYTES_PER_MEBIBYTE } from "~/src/modules/_core/constants/file-size"
+import { LOCAL_SERVER_ORIGIN } from "~/src/modules/_core/constants/local-server"
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+
+import { SETTINGS_TAB } from "~/src/data/auth"
+import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { attemptAsync } from "~/src/lib/errors/result"
+import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, runCommand, scriptArguments, systemExecutable } from "~/src/lib/programs/executables"
+import { gitHubStarCount, seedDemoData, wholeGridCookies } from "~/src/lib/readme/readme-staging"
 import {
   CURSOR,
   HALF,
@@ -26,17 +34,8 @@ import {
   cursorOverlay,
   easeInOutSine,
   travelSeconds,
-} from "~/src/platform/readme-tour"
-
-import { BYTES_PER_MEBIBYTE } from "~/src/modules/_core/constants/file-size"
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
-
-import { SETTINGS_TAB } from "~/src/data/auth"
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-
-import { attemptAsync } from "~/src/lib/result"
-import { foldInSequence } from "~/src/lib/sequence"
-import { codeUnitOrder } from "~/src/lib/sort-order"
+} from "~/src/lib/readme/readme-tour"
+import { foldInSequence } from "~/src/lib/readme/sequence"
 
 import { TEST_PASSWORD, TEST_TWO_FACTOR_SECRET } from "~/e2e/data/accounts"
 import { DEMO_ADMIN, DEMO_LEARNER } from "~/e2e/data/demo"
@@ -44,10 +43,10 @@ import { DEMO_LEARNER_ORDER_ID } from "~/e2e/data/license.demo"
 import { totpCode } from "~/e2e/fixtures/totp"
 import blogMessages from "~/messages/en-US/pages.admin.blog.json" with { type: "json" }
 import ordersMessages from "~/messages/en-US/pages.admin.orders.json" with { type: "json" }
-import { APP_GITHUB_STARGAZERS_URL } from "~/src/presentation/branding"
+import { APP_GITHUB_STARGAZERS_URL, APP_SLUG } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-const WORK_PREFIX = "saasyland-readme-media-"
+const WORK_PREFIX = `${APP_SLUG}-readme-media-`
 const THEME = "dark"
 const WARM_UP = { RENDERED_FRAMES: 2, STEP_PX: 700 } as const
 const FRAME_NAME_DIGITS = 5
@@ -638,7 +637,7 @@ const encodeTour = ({ file, frames }: { readonly file: string; readonly frames: 
     }
   }
 
-  throw new Error(`${destination} stays above ${String(TOUR.MAX_MEBIBYTES)} MiB at every quality down to ${String(TOUR.QUALITY.MIN)}`)
+  throw new Error(`${destination} stays above ${TOUR.MAX_MEBIBYTES} MiB at every quality down to ${TOUR.QUALITY.MIN}`)
 }
 
 const recordAndEncode = async ({
@@ -717,7 +716,7 @@ const checkStarCount = async ({ baseUrl, browser }: { readonly baseUrl: string; 
   }
 
   throw new Error(
-    `The test build shows ${String(shown)} stars and the repository has ${String(stars)} on GitHub: build it with ${STAR_COUNT_VARIABLE}=${String(stars)} bun run build:test`,
+    `The test build shows ${shown} stars and the repository has ${stars} on GitHub: build it with ${STAR_COUNT_VARIABLE}=${stars} bun run build:test`,
   )
 }
 

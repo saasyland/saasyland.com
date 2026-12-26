@@ -12,7 +12,7 @@ import {
   LESSON_STATUSES,
 } from "~/src/modules/lesson/lesson.constants"
 
-import { parseClock } from "~/src/lib/duration"
+import { parseClock } from "~/src/lib/time/duration"
 
 const lessonIdInput = zod.object({
   lessonId: idField,

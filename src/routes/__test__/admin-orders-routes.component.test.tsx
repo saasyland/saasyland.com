@@ -5,10 +5,6 @@ import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
-
 import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -28,7 +24,10 @@ import { Route as OrderRoute } from "~/src/routes/admin.orders.$orderId"
 import { Route as OrdersRoute } from "~/src/routes/admin.orders.index"
 import { Route as CustomersRoute } from "~/src/routes/admin.users.customers"
 
-import { downloadFile } from "~/src/lib/download"
+import { downloadFile } from "~/src/lib/files/download"
+import { present } from "~/src/lib/testing/lib/present"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { busyMarkup, markupOf } from "~/src/lib/testing/lib/skeleton"
 
 import { adminUser } from "~/src/presentation/components/custom/admin/__test__/auth.fixtures"
 import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixture-date"
@@ -38,14 +37,14 @@ import {
   renderAdminPage,
   renderAdminRoute,
 } from "~/src/presentation/components/custom/admin/__test__/fixtures"
+import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
 import {
   adminCustomerRow,
   adminNoDisputes,
   adminOrderDetail,
   adminOrderRow,
   adminPolarOrder,
-} from "~/src/presentation/components/custom/admin/__test__/orders.fixtures"
-import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
+} from "~/src/presentation/components/custom/admin/payments/__test__/orders.fixtures"
 import { AdminCustomersPending } from "~/src/presentation/components/custom/admin/payments/admin-customers-pending"
 import { AdminOrderPending } from "~/src/presentation/components/custom/admin/payments/admin-order-pending"
 import { AdminOrdersPending } from "~/src/presentation/components/custom/admin/payments/admin-orders-pending"
@@ -62,7 +61,7 @@ import type { RouterContext } from "~/src/router"
 import { ROUTES } from "~/src/routes"
 import { routeTree } from "~/src/routeTree.gen"
 
-vi.mock(import("~/src/lib/download"), { spy: true })
+vi.mock(import("~/src/lib/files/download"), { spy: true })
 
 const { detail } = ordersMessages
 const polarLabels = detail.polar

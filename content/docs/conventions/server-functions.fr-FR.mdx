@@ -45,7 +45,7 @@ Le même fichier exporte les options qu’utilisent les appelants : `<name>Muta
 
 ## Middleware
 
-`authorized` et `withRateLimit` proviennent de `src/integrations/better-auth/auth.middleware.ts`, et `withRequest` de `src/lib/with-request.ts`, afin que le code extérieur à la fonctionnalité d’authentification, comme le nombre d’étoiles GitHub, l’exécute aussi. `RATE_LIMITS` provient de `src/modules/rate-limit/rate-limit.constants.ts`.
+`authorized` et `withRateLimit` proviennent de `src/integrations/better-auth/auth.middleware.ts`, et `withRequest` de `src/lib/http/with-request.ts`, afin que le code extérieur à la fonctionnalité d’authentification, comme le nombre d’étoiles GitHub, l’exécute aussi. `RATE_LIMITS` provient de `src/modules/rate-limit/rate-limit.constants.ts`.
 
 | Middleware                                          | À utiliser pour                                                                          | Ajoute à `context`         |
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------- | -------------------------- |
@@ -128,7 +128,7 @@ Le code serveur lève une `AppError` avec un code de `ERROR_CODES`, défini dans
 
 - Les modules qui ne doivent jamais atteindre le navigateur commencent par `import "@tanstack/react-start/server-only"` : le client D1, le serveur Better Auth, le client Resend et le limiteur de requêtes. Les fonctions serveur peuvent les importer, car leurs handlers sont retirés du bundle client.
 - `createServerOnlyFn`, `createClientOnlyFn` et `createIsomorphicFn` marquent les utilitaires exécutés d’un seul côté ou différemment de chaque côté (`getRequestSession`, les appels au client Better Auth dans le formulaire de connexion, `getCurrentLocale`).
-- Les secrets proviennent de `env` dans `cloudflare:workers` et ne sont lus que par du code serveur : modules réservés au serveur, handlers de fonctions serveur et utilitaires importés uniquement par eux. `src/platform/build/verify-build.ts` fait échouer le build lorsqu’une ressource client importe `cloudflare:workers`.
+- Les secrets proviennent de `env` dans `cloudflare:workers` et ne sont lus que par du code serveur : modules réservés au serveur, handlers de fonctions serveur et utilitaires importés uniquement par eux. `src/lib/build/verify-build.ts` fait échouer le build lorsqu’une ressource client importe `cloudflare:workers`.
 
 ## Où placer les fonctions serveur
 
@@ -136,7 +136,7 @@ Le code serveur lève une `AppError` avec un code de `ERROR_CODES`, défini dans
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | Lit ou écrit une table                                     | `src/modules/<table>/use-cases/<verb>-<noun>.ts`                                                       |
 | Utilisée par une seule route et ne possède aucune table    | Ce fichier de route                                                                                    |
-| Lit du contenu, partagée                                   | `src/lib/<topic>.ts`, comme `getBlogPosts` dans `src/lib/blog-posts.ts`                                |
+| Lit du contenu, partagée                                   | `src/lib/<topic>/<name>.ts`, comme `getBlogPosts` dans `src/lib/blog/blog-posts.ts`                    |
 | Appelle l’API d’un service tiers                           | `src/integrations/<vendor>/`, comme `getStarCount` dans `src/integrations/github/github.star-query.ts` |
 | Exclusivement serveur, jamais appelée depuis le navigateur | Une simple fonction `async` dans un fichier marqué `server-only`                                       |
 

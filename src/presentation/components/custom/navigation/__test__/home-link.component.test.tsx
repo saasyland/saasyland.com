@@ -2,11 +2,11 @@ import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-import { endScroll, scrollAnchoring } from "~/src/platform/testing/lib/scroll-anchoring"
-
 import { REDUCED_MOTION_QUERY } from "~/src/modules/_core/constants/motion"
+
+import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { endScroll, scrollAnchoring } from "~/src/lib/testing/lib/scroll-anchoring"
 
 import { HomeLink } from "~/src/presentation/components/custom/navigation/home-link"
 

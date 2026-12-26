@@ -7,13 +7,12 @@ import { join, sep } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
-
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { CLI_CONTRACT_PACKAGE, CLI_PACKAGE, CLI_PACKAGE_SPEC, PACKAGE_MANAGER } from "~/src/data/cli"
 
-import { attempt } from "~/src/lib/result"
+import { attempt } from "~/src/lib/errors/result"
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/programs/executables"
 
 import { DEPLOYED_PROJECT } from "~/e2e/playwright.config"
 import manifest from "~/package.json" with { type: "json" }
@@ -146,7 +145,7 @@ export const runCli = async ({
     return { exitCode, output: output.value }
   }
 
-  throw new Error(`saasyland ${inputs.join(" ")} exited with ${String(exitCode)} and printed:\n${printed}`, { cause: output.error })
+  throw new Error(`saasyland ${inputs.join(" ")} exited with ${exitCode} and printed:\n${printed}`, { cause: output.error })
 }
 
 export const storedCredentials = async ({ home }: Machine): Promise<StoredCredentials | undefined> => {

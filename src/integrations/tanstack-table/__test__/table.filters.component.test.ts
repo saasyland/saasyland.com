@@ -3,9 +3,8 @@ import { type ColumnFiltersState, createColumnHelper, useTable } from "@tanstack
 import { renderHook } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-
-import { DATA_GRID_FILTER, type DataGridFeatures, dataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_FILTER } from "~/src/integrations/tanstack-table/table.constants"
+import { type DataGridFeatures, dataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import {
   dateRangeOf,
   dayOf,
@@ -18,6 +17,8 @@ import {
 } from "~/src/integrations/tanstack-table/table.filters"
 
 import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
+
+import { present } from "~/src/lib/testing/lib/present"
 
 interface Order {
   readonly id: string

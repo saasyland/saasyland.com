@@ -1,8 +1,6 @@
 import { createMemoryHistory } from "@tanstack/react-router"
+import { eq, isNotNull } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
-
-import { executeQuery } from "~/src/platform/testing/lib/query"
-import { signInAs, signOut } from "~/src/platform/testing/lib/session"
 
 import {
   createAuthSessionFixture,
@@ -14,24 +12,20 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { LESSON_IDS, USERS, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
-import { TEST_COURSE_ACCESS } from "~/src/modules/course/__test__/fixtures/course-access"
 import { LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
 import { getLesson, lessonQuery } from "~/src/modules/lesson/use-cases/get-lesson"
 import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-playback"
+import { LICENSE_TIER, OFFERED_COURSE_TIER } from "~/src/modules/license/license.constants"
+import { license } from "~/src/modules/license/license.schema"
+
+import { executeQuery } from "~/src/lib/testing/lib/query"
+import { signInAs, signOut } from "~/src/lib/testing/lib/session"
 
 import { getRouter } from "~/src/router"
 import { ROUTES } from "~/src/routes"
 
-vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => {
-  const { withTestCourseAccess } = await import("~/src/modules/course/__test__/fixtures/course-access")
-
-  return withTestCourseAccess(importOriginal)
-})
-
 const COURSE_SLUG = "the-walkthrough"
-
-const [grant] = TEST_COURSE_ACCESS
 
 const OPENINGS = [
   {
@@ -49,9 +43,19 @@ const signInOnlyInTheCookie = (userId: string): void => {
   )
 }
 
+const recordedLessons = async (): Promise<(string | null)[]> => {
+  const rows = await db.select({ lessonId: license.openedLessonId }).from(license).where(isNotNull(license.lessonOpenedAt))
+
+  return rows.map(({ lessonId }) => lessonId)
+}
+
 beforeEach(async () => {
   await seedCatalogue()
-  grant.recordUse.mockClear()
+  await db.delete(license)
+  await db.insert(license).values([
+    { id: "licence-courses", polarCustomerId: "customer", tier: OFFERED_COURSE_TIER, userId: USERS.ENTITLED },
+    { id: "licence-core", polarCustomerId: "customer", tier: LICENSE_TIER.CORE, userId: USERS.VISITOR },
+  ])
 })
 
 afterEach(() => {
@@ -59,12 +63,12 @@ afterEach(() => {
 })
 
 describe.each(OPENINGS)("opening $name", ({ open }) => {
-  it("records a paid lesson as a use of the course access that unlocked it", async () => {
+  it("records a paid lesson as the first use of the licence that unlocked it", async () => {
     signInAs({ userId: USERS.ENTITLED })
 
     await open("billing")
 
-    expect(grant.recordUse).toHaveBeenCalledExactlyOnceWith({ lessonId: LESSON_IDS.PAID, userId: USERS.ENTITLED })
+    await expect(recordedLessons()).resolves.toStrictEqual([LESSON_IDS.PAID])
   })
 
   it.each([
@@ -75,15 +79,15 @@ describe.each(OPENINGS)("opening $name", ({ open }) => {
 
     await open(slug)
 
-    expect(grant.recordUse).not.toHaveBeenCalled()
+    await expect(recordedLessons()).resolves.toStrictEqual([])
   })
 
-  it("records no use when staff open a paid lesson without course access", async () => {
+  it("records no use when staff open a paid lesson with a licence that has no courses", async () => {
     signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await open("billing")
 
-    expect(grant.recordUse).not.toHaveBeenCalled()
+    await expect(recordedLessons()).resolves.toStrictEqual([])
   })
 
   it("records no use when a visitor opens a free preview", async () => {
@@ -91,7 +95,7 @@ describe.each(OPENINGS)("opening $name", ({ open }) => {
 
     await open("boundaries")
 
-    expect(grant.recordUse).not.toHaveBeenCalled()
+    await expect(recordedLessons()).resolves.toStrictEqual([])
   })
 })
 
@@ -102,7 +106,7 @@ describe("a session that has ended in D1 while the cookie's signed copy still ca
     const { lesson } = await executeQuery(lessonQuery({ courseSlug: COURSE_SLUG, lessonSlug: "billing", locale: "en-US" }))
 
     expect(lesson.locked).toBe(true)
-    expect(grant.recordUse).not.toHaveBeenCalled()
+    await expect(recordedLessons()).resolves.toStrictEqual([])
   })
 
   it("gets no stream for a paid lesson and records no use", async () => {
@@ -111,7 +115,7 @@ describe("a session that has ended in D1 while the cookie's signed copy still ca
     await expect(executeQuery(lessonPlaybackQuery({ courseSlug: COURSE_SLUG, lessonSlug: "billing" }))).rejects.toThrow(
       ERROR_CODES.UNAUTHORIZED,
     )
-    expect(grant.recordUse).not.toHaveBeenCalled()
+    await expect(recordedLessons()).resolves.toStrictEqual([])
   })
 })
 
@@ -121,7 +125,7 @@ it("records no use when a paid lesson stays locked", async () => {
   const { lesson } = await executeQuery(lessonQuery({ courseSlug: COURSE_SLUG, lessonSlug: "billing", locale: "en-US" }))
 
   expect(lesson.locked).toBe(true)
-  expect(grant.recordUse).not.toHaveBeenCalled()
+  await expect(recordedLessons()).resolves.toStrictEqual([])
 })
 
 const LESSON_ROUTE = "/courses/$course/$lesson"
@@ -168,7 +172,7 @@ describe("a preload, which runs while a pointer rests on a link to a lesson", ()
     expect(page.withheld).toBe(true)
     expect(page).not.toHaveProperty("playback")
     expect(page.lesson.attachments.map(({ href }) => href)).toStrictEqual([undefined])
-    expect(grant.recordUse).not.toHaveBeenCalled()
+    await expect(recordedLessons()).resolves.toStrictEqual([])
   })
 
   it.each([
@@ -190,12 +194,12 @@ describe("a preload, which runs while a pointer rests on a link to a lesson", ()
     await router.preloadRoute({ params: { course: COURSE_SLUG, lesson: "billing" }, to: LESSON_ROUTE })
 
     expect(cachedPage({ lessonSlug: "billing", router })).toBeUndefined()
-    expect(grant.recordUse).not.toHaveBeenCalled()
+    await expect(recordedLessons()).resolves.toStrictEqual([])
 
     await open({ lessonSlug: "billing", router })
 
-    await vi.waitFor(() => {
-      expect(grant.recordUse).toHaveBeenCalledExactlyOnceWith({ lessonId: LESSON_IDS.PAID, userId: USERS.ENTITLED })
+    await vi.waitFor(async () => {
+      await expect(recordedLessons()).resolves.toStrictEqual([LESSON_IDS.PAID])
     })
 
     expect(cachedPage({ lessonSlug: "billing", router })).toMatchObject({ data: { withheld: false }, status: "success" })
@@ -204,7 +208,7 @@ describe("a preload, which runs while a pointer rests on a link to a lesson", ()
   it("caches a free lesson whole, so the click opens it without asking again", async () => {
     signInAs({ userId: USERS.ENTITLED })
     const router = await routerAt("/courses/the-walkthrough/billing")
-    grant.recordUse.mockClear()
+    await db.update(license).set({ lessonOpenedAt: null, openedLessonId: null }).where(eq(license.userId, USERS.ENTITLED))
 
     await router.preloadRoute({ params: { course: COURSE_SLUG, lesson: "boundaries" }, to: LESSON_ROUTE })
     await open({ lessonSlug: "boundaries", router })
@@ -212,7 +216,7 @@ describe("a preload, which runs while a pointer rests on a link to a lesson", ()
     expect(router.state.location.pathname).toBe(`${ROUTES.COURSES}/${COURSE_SLUG}/boundaries`)
 
     expect(cachedPage({ lessonSlug: "boundaries", router })).toMatchObject({ dataUpdateCount: 1, status: "success" })
-    expect(grant.recordUse).not.toHaveBeenCalled()
+    await expect(recordedLessons()).resolves.toStrictEqual([])
   })
 
   it("reuses a lesson the viewer already opened instead of asking for it again", async () => {
@@ -223,6 +227,6 @@ describe("a preload, which runs while a pointer rests on a link to a lesson", ()
     await router.preloadRoute({ params: { course: COURSE_SLUG, lesson: "billing" }, to: LESSON_ROUTE })
 
     expect(cachedPage({ lessonSlug: "billing", router })).toMatchObject({ dataUpdateCount: 1, status: "success" })
-    expect(grant.recordUse).toHaveBeenCalledOnce()
+    await expect(recordedLessons()).resolves.toStrictEqual([LESSON_IDS.PAID])
   })
 })

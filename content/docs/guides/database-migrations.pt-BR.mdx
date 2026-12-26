@@ -17,6 +17,19 @@ bun run db:generate
 3. Revise o arquivo gerado e faça o commit junto com a mudança do schema. Uma migração que cria uma tabela `__new_<table>` recria a tabela `<table>`: o drizzle-kit cria uma nova, copia todas as linhas para ela e apaga a antiga, então confira se essa recriação é a mudança que você queria. Uma pessoa revisa cada arquivo em `src/integrations/drizzle-orm/migrations/`, porque a CI o aplica ao banco de dados de produção assim que o pull request é mesclado, e isso não pode ser desfeito.
 4. Aplique-o ao banco de dados que você usa. O `bun run dev` o aplica ao banco de desenvolvimento local ao iniciar; `deploy:preview`, `deploy:production` e a CI o aplicam ao banco de preview ou de produção antes do deploy. [Banco de dados](/docs/tooling/database) lista os comandos que aplicam e listam as migrações de cada banco de dados.
 
+## Código mais antigo [#older-code]
+
+Uma migração funciona com o código anterior a ela e com o posterior. O deploy aplica uma migração enquanto o Worker anterior ainda atende os visitantes, e voltar a uma versão anterior deixa o novo schema no lugar. Uma tabela nova ou uma coluna nova é segura, porque o código mais antigo nunca a lê. Uma tabela ou coluna removida ou renomeada quebra toda requisição que ainda a usa.
+
+`bun run check:migrations`, que `bun run check` inclui, aplica todas as migrações a um banco de dados vazio e falha quando uma nova tira uma coluna que o schema ainda tinha antes dela. Uma reconstrução que mantém todas as colunas passa.
+
+Remova uma coluna em duas releases:
+
+1. Na primeira release, remova a coluna do código e do schema e execute `bun run db:generate`. Substitua o `DROP` que o drizzle-kit escreveu por `SELECT 1;`, para que o banco de dados mantenha a coluna. As linhas novas não a preenchem mais, então ela precisa aceitar linhas sem valor.
+2. Em uma release posterior, quando nenhuma versão em execução ler mais a coluna, execute `bun run db:generate --custom --name=drop-<column>` e escreva o `DROP` no arquivo vazio que ele cria.
+
+Renomeie uma coluna da mesma forma: na primeira release, adicione a nova e copie os valores, e em uma release posterior remova a antiga.
+
 ## Convenções do schema
 
 - Datas são `integer(..., { mode: "timestamp_ms" })` com o padrão `(unixepoch() * 1000)`. As tabelas recebem `createdAt` e `updatedAt` de `...timestamps()` em `src/integrations/drizzle-orm/drizzle.columns.ts`.

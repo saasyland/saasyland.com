@@ -8,7 +8,7 @@ import { licenseCountsQuery } from "~/src/modules/license/use-cases/get-license-
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
-import { DASHBOARD_LIST_CLASS } from "~/src/presentation/components/custom/admin/dashboard/dashboard-styles"
+import { DASHBOARD_LIST_CLASS } from "~/src/presentation/styles/classes/dashboard"
 
 export const LicenseCounts = (): JSX.Element => {
   const t = useTranslations()

@@ -13,7 +13,7 @@ import { loadAsAdmin } from "~/src/routes/__test__/fixtures/admin-router"
 
 import { ADMIN_COMMAND_ACTIONS, ADMIN_DASHBOARD_ACTIONS, ADMIN_NAVIGATION } from "~/src/data/navigation"
 
-import { blogPostsQuery } from "~/src/lib/blog-posts"
+import { blogPostsQuery } from "~/src/lib/blog/blog-posts"
 
 import { getRouter } from "~/src/router"
 import { ROUTES } from "~/src/routes"

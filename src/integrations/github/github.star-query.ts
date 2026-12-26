@@ -9,7 +9,7 @@ import { AppError } from "~/src/modules/_core/utils/errors"
 
 import { STAR_COUNT_REFRESH_AFTER_MS } from "~/src/data/repository-stars"
 
-import { withRequest } from "~/src/lib/with-request"
+import { withRequest } from "~/src/lib/http/with-request"
 
 export const getStarCount = createServerFn({ method: "GET" })
   .middleware([withRequest])

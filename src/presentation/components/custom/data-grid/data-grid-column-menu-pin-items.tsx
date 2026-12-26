@@ -5,7 +5,8 @@ import { PanelLeft, PanelRight, PinOff } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { columnLabel } from "~/src/integrations/tanstack-table/table.columns"
-import { DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
+import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
 
 import { useDataGridTable } from "~/src/hooks/use-data-grid-table"

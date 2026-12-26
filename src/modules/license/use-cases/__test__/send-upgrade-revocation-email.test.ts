@@ -4,9 +4,6 @@ import type { models } from "@polar-sh/sdk/2026-10"
 import { createHash } from "node:crypto"
 import { assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { createPolarOrder } from "~/src/platform/testing/mocks/polar"
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 
@@ -23,6 +20,9 @@ import { license } from "~/src/modules/license/license.schema"
 import { sendUpgradeRevocationEmail } from "~/src/modules/license/use-cases/send-upgrade-revocation-email"
 import { ORDER_CHECKOUT_METADATA } from "~/src/modules/order/order.constants"
 import { user } from "~/src/modules/user/user.schema"
+
+import { createPolarOrder } from "~/src/lib/testing/mocks/polar"
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -96,7 +96,7 @@ describe("the upgrade refund notice", () => {
     expect(email.text).toContain("Your upgrade to Complete was refunded")
     expect(email.text).toContain(`We refunded $150.00 for order ${INVOICE_NUMBER} of Oct 2, 2026.`)
     expect(email.text).toContain(
-      `Your licence is back on Core, with what Core includes: its key keeps working and activates up to ${String(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE])} machines`,
+      `Your licence is back on Core, with what Core includes: its key keeps working and activates up to ${LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE]} machines`,
     )
 
     for (const href of [ROUTES.APP.LICENSE, ROUTES.LICENCE, ROUTES.REFUNDS].map((path) => `${ORIGIN}${path}`)) {
@@ -117,7 +117,7 @@ describe("the upgrade refund notice", () => {
     expect(email.subject).toBe("Zwróciliśmy pieniądze za przejście SaaSy Land na pakiet Komplet")
     expect(email.html).toContain('lang="pl-PL"')
     expect(email.text).toContain(order.id)
-    expect(email.text).toContain(`aktywuje się na maksymalnie ${String(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE])} urządzeniach`)
+    expect(email.text).toContain(`aktywuje się na maksymalnie ${LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE]} urządzeniach`)
     expect(email.html).toContain(`href="${ORIGIN}/pl-PL${ROUTES.APP.LICENSE}"`)
   })
 
@@ -152,7 +152,7 @@ describe("the upgrade revocation notice", () => {
     })
     expect(email.text).toContain(`The upgrade from order ${INVOICE_NUMBER} of Oct 2, 2026 has been revoked.`)
     expect(email.text).toContain(
-      `Your licence is back on Core, with what Core includes: its key keeps working and activates up to ${String(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE])} machines`,
+      `Your licence is back on Core, with what Core includes: its key keeps working and activates up to ${LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE]} machines`,
     )
     expect(email.html).toContain(`href="${ORIGIN}${ROUTES.LICENCE}"`)
   })

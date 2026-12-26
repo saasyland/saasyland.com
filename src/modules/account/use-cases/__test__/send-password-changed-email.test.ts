@@ -2,12 +2,12 @@ import { env } from "cloudflare:workers"
 
 import { describe, expect, it } from "vite-plus/test"
 
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { ACCOUNT_EMAIL_PURPOSE } from "~/src/modules/account/account.constants"
 import { sendPasswordChangedEmail } from "~/src/modules/account/use-cases/send-password-changed-email"
+
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import enMessages from "~/messages/en-US/emails.password-changed-email.json"
 import ukMessages from "~/messages/uk-UA/emails.password-changed-email.json"

@@ -1,11 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import type { PolarProduct } from "~/src/platform/testing/lib/polar"
-import { executeQuery } from "~/src/platform/testing/lib/query"
-import { signInAs, signOut } from "~/src/platform/testing/lib/session"
-import { createPolarOrder, seedPolarCatalogue } from "~/src/platform/testing/mocks/polar"
-import { polarInvoiceUrl } from "~/src/platform/testing/mocks/polar-invoices"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -25,6 +19,12 @@ import { order } from "~/src/modules/order/order.schema"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { currentOrderInvoiceQuery } from "~/src/modules/order/use-cases/get-current-order-invoice"
 import { user } from "~/src/modules/user/user.schema"
+
+import type { PolarProduct } from "~/src/lib/testing/lib/polar"
+import { executeQuery } from "~/src/lib/testing/lib/query"
+import { signInAs, signOut } from "~/src/lib/testing/lib/session"
+import { createPolarOrder, seedPolarCatalogue } from "~/src/lib/testing/mocks/polar"
+import { polarInvoiceUrl } from "~/src/lib/testing/mocks/polar-invoices"
 
 const STARTER_KIT: PolarProduct = {
   id: "00000000-0000-4000-8000-0000000000a1",

@@ -3,10 +3,10 @@ import { screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { expect, it } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-import { renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+
+import { present } from "~/src/lib/testing/lib/present"
+import { renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/account-deletion-consequences"
 import { AccountDeletionRecords } from "~/src/presentation/components/custom/settings/account-deletion-records"

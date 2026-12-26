@@ -12,7 +12,7 @@ import { signUpAndVerify } from "~/e2e/fixtures/sign-up"
 import { ROUTES } from "~/src/routes"
 
 const PAID_LESSONS = TEST_LESSONS.filter(({ access }) => access === LESSON_ACCESS.PAID)
-const COMPLETE_OFFER = `Complete · $${String(LICENSE_TEST_PRICES[LICENSE_TIER.COMPLETE])} one-time`
+const COMPLETE_OFFER = `Complete · $${LICENSE_TEST_PRICES[LICENSE_TIER.COMPLETE]} one-time`
 
 const isPlaylist = (url: string): boolean => new URL(url).pathname.endsWith(".m3u8")
 

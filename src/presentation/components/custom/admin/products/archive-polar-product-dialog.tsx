@@ -9,7 +9,7 @@ import { type PolarCatalogueProduct, archivePolarProductMutation } from "~/src/i
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { ConfirmDialog } from "~/src/presentation/components/custom/confirm-dialog"
+import { ConfirmDialog } from "~/src/presentation/components/custom/feedback/confirm-dialog"
 
 const ARCHIVE_ACTION = {
   ARCHIVE: "archive",
@@ -35,7 +35,7 @@ export const ArchivePolarProductDialog = ({ product, ...props }: ArchivePolarPro
 
     onSuccess: async (_, { archived }) => {
       await queryClient.invalidateQueries({ queryKey: POLAR_PRODUCTS_QUERY_KEY })
-      toast.success(t(archived ? "archive.success" : "restore.success", { product: product.name }))
+      toast.success(archived ? t("archive.success", { product: product.name }) : t("restore.success", { product: product.name }))
     },
   })
 

@@ -4,7 +4,7 @@ import { type SQL, and, asc, count, desc } from "drizzle-orm"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { anyContains, oneOf, withinDates } from "~/src/integrations/drizzle-orm/drizzle.search"
+import { anyContains, oneOf, sortedBy, withinDates } from "~/src/integrations/drizzle-orm/drizzle.search"
 
 import { NEWSLETTER_SUBSCRIBER_QUERY_KEYS } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
@@ -57,7 +57,7 @@ export const listNewsletterSubscribers = createServerFn({ method: "GET" })
         .from(newsletterSubscriber)
         .where(where)
         .orderBy(
-          ...data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id])),
+          ...sortedBy({ columns: sortColumns, sorting: data.sorting }),
           desc(newsletterSubscriber.createdAt),
           asc(newsletterSubscriber.id),
         )
@@ -71,6 +71,6 @@ export const listNewsletterSubscribers = createServerFn({ method: "GET" })
 
 export const listNewsletterSubscribersPageQuery = (input: NewsletterSubscriber["listNewsletterSubscribers"] = {}) =>
   queryOptions<Awaited<ReturnType<typeof listNewsletterSubscribers>>>({
-    queryFn: () => listNewsletterSubscribers({ data: input }),
+    queryFn: ({ signal }) => listNewsletterSubscribers({ data: input, signal }),
     queryKey: [...NEWSLETTER_SUBSCRIBER_QUERY_KEYS.LIST, newsletterSubscriberZodSchemas.listNewsletterSubscribers.parse(input)],
   })

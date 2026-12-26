@@ -8,7 +8,7 @@ import { expect, it, vi } from "vite-plus/test"
 
 import { useHeadTags } from "~/src/hooks/use-head-tags"
 
-import { DocumentHead } from "~/src/presentation/components/custom/document-head"
+import { DocumentHead } from "~/src/presentation/components/custom/document/document-head"
 
 import { ROUTES } from "~/src/routes"
 

@@ -8,8 +8,6 @@ import { VideoPlayer, usePlayer } from "@videojs/react/video"
 import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
@@ -20,6 +18,8 @@ import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-p
 import type { Video } from "~/src/modules/video/video.types"
 
 import { COURSE_SLUG, page } from "~/src/routes/__test__/fixtures/course-pages"
+
+import { renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import { KeyMoments } from "~/src/presentation/components/custom/courses/key-moments"
 import { LessonMedia } from "~/src/presentation/components/custom/courses/lesson-media"

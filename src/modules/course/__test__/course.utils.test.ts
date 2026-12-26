@@ -1,10 +1,11 @@
-import { describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 import { ORGANIZATION, WEBSITE_ID } from "~/src/modules/_core/constants/seo"
 import { MILLISECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
 import {
+  COURSE_COVER_STORED_TYPES,
   COURSE_ICON,
   COURSE_KIND,
   COURSE_LEVEL,
@@ -12,7 +13,6 @@ import {
   COURSE_OFFER_CATEGORY,
   COURSE_STATUS,
 } from "~/src/modules/course/course.constants"
-import { COURSE_COVER_STORED_TYPES } from "~/src/modules/course/course.cover"
 import type { Course } from "~/src/modules/course/course.types"
 import {
   catalogueStructuredData,
@@ -23,7 +23,6 @@ import {
   findEditorLesson,
   isAvailable,
   isFreePreview,
-  isOpenToVisitors,
   isPlayable,
   lessonFormValues,
   lessonNumber,
@@ -34,14 +33,11 @@ import {
   nextLessonToWatch,
 } from "~/src/modules/course/course.utils"
 import { LESSON_ACCESS, LESSON_FORMAT, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
+import { OFFERED_COURSE_TIER } from "~/src/modules/license/license.constants"
+
+import { TIER_PRICES } from "~/src/data/license"
 
 import { APP_NAME, APP_URL } from "~/src/presentation/branding"
-
-vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => {
-  const { withTestCourseAccess } = await import("~/src/modules/course/__test__/fixtures/course-access")
-
-  return withTestCourseAccess(importOriginal)
-})
 
 const lesson = ({
   overrides = {},
@@ -292,6 +288,7 @@ describe("isFreePreview", () => {
     expect(isFreePreview(lesson({ slug: "a" }))).toBe(true)
     expect(isFreePreview(lesson({ overrides: { recording: true }, slug: "b" }))).toBe(false)
     expect(isFreePreview(lesson({ overrides: { access: LESSON_ACCESS.ACCOUNT }, slug: "c" }))).toBe(false)
+    expect(isFreePreview(lesson({ overrides: { access: LESSON_ACCESS.PAID }, slug: "d" }))).toBe(false)
   })
 })
 
@@ -308,15 +305,6 @@ describe("lessonTotals", () => {
 
   it("counts nothing in a course without lessons", () => {
     expect(lessonTotals([])).toStrictEqual({ durationMs: 0, lessons: 0, previews: 0, recorded: 0 })
-  })
-})
-
-describe("isOpenToVisitors", () => {
-  it("opens to every visitor only a free preview that is not being recorded", () => {
-    expect(isOpenToVisitors(lesson({ slug: "a" }))).toBe(true)
-    expect(isOpenToVisitors(lesson({ overrides: { recording: true }, slug: "b" }))).toBe(false)
-    expect(isOpenToVisitors(lesson({ overrides: { access: LESSON_ACCESS.ACCOUNT }, slug: "c" }))).toBe(false)
-    expect(isOpenToVisitors(lesson({ overrides: { access: LESSON_ACCESS.PAID }, slug: "d" }))).toBe(false)
   })
 })
 
@@ -380,7 +368,13 @@ describe("courseStructuredData", () => {
       isAccessibleForFree: false,
       name: "The walkthrough",
       offers: [
-        { "@type": "Offer", category: COURSE_OFFER_CATEGORY.PARTIALLY_FREE, price: 100, priceCurrency: CURRENCY_FORMAT.currency, url },
+        {
+          "@type": "Offer",
+          category: COURSE_OFFER_CATEGORY.PARTIALLY_FREE,
+          price: TIER_PRICES[OFFERED_COURSE_TIER],
+          priceCurrency: CURRENCY_FORMAT.currency,
+          url,
+        },
       ],
       provider: ORGANIZATION,
       teaches: ["Follow a request"],
@@ -428,15 +422,15 @@ describe("courseStructuredData", () => {
 
     expect(readCourse(page)).toMatchObject({
       isAccessibleForFree: false,
-      offers: [{ category: COURSE_OFFER_CATEGORY.PAID, price: 100 }],
+      offers: [{ category: COURSE_OFFER_CATEGORY.PAID, price: TIER_PRICES[OFFERED_COURSE_TIER] }],
     })
   })
 
-  it("offers a course of paid lessons at the price of each course access", () => {
+  it("offers a course of paid lessons at the price of the licence that unlocks them", () => {
     const page = coursePage({ lessons: [lesson({ overrides: { access: LESSON_ACCESS.PAID }, slug: "a" })] })
 
     expect(readCourse(page)).toMatchObject({
-      offers: [{ category: COURSE_OFFER_CATEGORY.PAID, price: 100 }],
+      offers: [{ category: COURSE_OFFER_CATEGORY.PAID, price: TIER_PRICES[OFFERED_COURSE_TIER] }],
     })
   })
 })

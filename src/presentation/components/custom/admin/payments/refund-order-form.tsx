@@ -10,12 +10,11 @@ import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { ORDER_QUERY_KEYS } from "~/src/modules/order/order.constants"
+import { newRefund, refundErrors, refundTerms } from "~/src/modules/order/order.refund-form"
 import type { Order } from "~/src/modules/order/order.types"
 import { refundOrderMutation } from "~/src/modules/order/use-cases/refund-order"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
-
-import { newRefund, refundErrors, refundTerms } from "~/src/lib/refund-form"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "~/src/presentation/components/shadcn/dialog"

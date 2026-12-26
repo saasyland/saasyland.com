@@ -5,6 +5,7 @@ import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { AUTH_VALIDATION_PARAMS } from "~/src/integrations/better-auth/auth.constants"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
@@ -17,17 +18,16 @@ import { useEmailConfirmed } from "~/src/hooks/use-email-confirmed"
 import { useEmailLinkResend } from "~/src/hooks/use-email-link-resend"
 import { useVerifyEmailState } from "~/src/hooks/use-verify-email-state"
 
-import { cn } from "~/src/lib/cn"
-
 import { Button, buttonVariants } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 
-import { AUTH_FIELD_CLASSES } from "~/src/presentation/components/custom/auth/auth-styles"
 import { ChangeEmailForm } from "~/src/presentation/components/custom/auth/change-email-form"
 import { ResendLinkButton } from "~/src/presentation/components/custom/auth/resend-link-button"
 import { ResendLinkStatus } from "~/src/presentation/components/custom/auth/resend-link-status"
-import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
+import { ValidationFieldError } from "~/src/presentation/components/custom/feedback/validation-field-error"
+
+import { AUTH_FIELD_CLASSES } from "~/src/presentation/styles/classes/auth"
 
 import { ROUTES } from "~/src/routes"
 
@@ -49,7 +49,7 @@ export const VerifyEmailForm = (): JSX.Element => {
     },
   })
 
-  const hasAddress = address.length > 0
+  const hasAddress = address !== ""
   const asksForEmail = !signedIn && (!hasAddress || isChanging)
   const signInSearch = { ...(hasAddress && { email: address }), redirect }
 
@@ -60,7 +60,7 @@ export const VerifyEmailForm = (): JSX.Element => {
     onSubmit: ({ value }) => {
       resend.send({
         callbackURL: hrefWithRedirect(ROUTES.AUTH.CALLBACK),
-        email: unconfirmedEmail.length > 0 ? unconfirmedEmail : value.email,
+        email: unconfirmedEmail === "" ? value.email : unconfirmedEmail,
       })
     },
 

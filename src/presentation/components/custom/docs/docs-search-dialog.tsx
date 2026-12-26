@@ -13,7 +13,7 @@ import {
 } from "fumadocs-ui/components/dialog/search"
 import type { SharedProps } from "fumadocs-ui/contexts/search"
 
-import { searchDocs } from "~/src/lib/docs-search"
+import { searchDocs } from "~/src/integrations/fumadocs/fumadocs.search"
 
 export const DocsSearchDialog = (props: SharedProps): JSX.Element => {
   const search = useSearch(searchDocs)

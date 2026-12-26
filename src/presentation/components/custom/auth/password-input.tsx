@@ -3,7 +3,7 @@ import { type ComponentProps, type JSX, useState } from "react"
 import { Eye, EyeOff } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "~/src/presentation/components/shadcn/input-group"
 
@@ -22,7 +22,7 @@ export const PasswordInput = ({ className, ...props }: Readonly<ComponentProps<t
       />
       <InputGroupAddon align="inline-end" className="pr-0">
         <InputGroupButton
-          aria-label={t(isVisible ? "hidePassword" : "showPassword")}
+          aria-label={isVisible ? t("hidePassword") : t("showPassword")}
           className="size-11 rounded-none rounded-r-md text-muted-foreground transition-[background-color,color] duration-200 ease-exp hover:bg-muted hover:text-foreground"
           onPress={() => {
             setIsVisible(!isVisible)

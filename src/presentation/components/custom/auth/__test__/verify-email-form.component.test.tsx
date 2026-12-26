@@ -7,8 +7,6 @@ import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { fill } from "~/src/platform/testing/lib/fill"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { formattedText, getTestMessages, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -29,6 +27,9 @@ import {
 
 import { Route as VerifyEmailRoute } from "~/src/routes/auth.verify-email"
 
+import { reportBrowserTimezone } from "~/src/lib/testing/lib/browser-timezone"
+import { fill } from "~/src/lib/testing/lib/fill"
+
 import authValidationsMessages from "~/messages/en-US/auth.validations.json"
 import changeEmailMessages from "~/messages/en-US/components.custom.change-email-form.json"
 import resendMessages from "~/messages/en-US/components.custom.email-link-resend.json"
@@ -43,7 +44,8 @@ const NEW_EMAIL = "new@example.com"
 const RETURN_TO = "/courses/the-walkthrough/billing"
 const messages = pagesAuthVerifyEmailMessages
 const FIRST_REQUEST = new Date("2026-12-19T10:00:00.000Z")
-const RETRY_TIME = "11:00 AM"
+const VISITOR_TIMEZONE = "Asia/Tokyo"
+const RETRY_TIME = "8:00 PM"
 
 const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 const resendMock = vi.hoisted(() => vi.fn<NonNullable<typeof sendVerificationEmailMutation.mutationFn>>())
@@ -109,6 +111,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers()
+  vi.restoreAllMocks()
 })
 
 describe("verify email page, after a sign-up", () => {
@@ -176,11 +179,12 @@ describe("verify email page, signed out", () => {
     const waiting = await resendButton(messages.pending.send)
 
     expect(waiting).toBeDisabled()
-    expect(waiting).toHaveTextContent(`${String(RESEND_COOLDOWN_SECONDS / 60)}:00`)
+    expect(waiting).toHaveTextContent(`${RESEND_COOLDOWN_SECONDS / 60}:00`)
   })
 
   it("says plainly, once the page has asked for the hourly number of links, that it sends no more and when to try again", async () => {
     vi.useFakeTimers({ now: FIRST_REQUEST, shouldAdvanceTime: true })
+    reportBrowserTimezone(VISITOR_TIMEZONE)
     const { user } = await renderVerifyEmail({ search: `?email=${encodeURIComponent(TEST_EMAIL)}` })
 
     for (let request = 0; request < RATE_LIMITS.RECIPIENT_EMAILS.max; request++) {
@@ -197,9 +201,7 @@ describe("verify email page, signed out", () => {
 
     const status = await screen.findByRole("status")
     await waitFor(() => {
-      expect(status).toHaveTextContent(
-        `You've asked for ${String(RATE_LIMITS.RECIPIENT_EMAILS.max)} links to this address in the last hour`,
-      )
+      expect(status).toHaveTextContent(`You've asked for ${RATE_LIMITS.RECIPIENT_EMAILS.max} links to this address in the last hour`)
     })
 
     expect(status).toHaveTextContent(RETRY_TIME)

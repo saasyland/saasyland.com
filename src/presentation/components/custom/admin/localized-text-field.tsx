@@ -4,7 +4,7 @@ import { type StringField, isFieldInvalid } from "~/src/integrations/tanstack-fo
 
 import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
 
-import { localizedFieldDescribedBy } from "~/src/lib/localized-field"
+import { localizedFieldDescribedBy } from "~/src/lib/forms/localized-field"
 
 import { Field, FieldDescription } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"

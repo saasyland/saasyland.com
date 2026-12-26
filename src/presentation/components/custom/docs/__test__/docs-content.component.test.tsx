@@ -6,16 +6,15 @@ import { RootProvider } from "fumadocs-ui/provider/tanstack"
 import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
-import { stubIdleObservers } from "~/src/platform/testing/lib/idle-observers"
-import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
-import { renderWithRouter } from "~/src/platform/testing/lib/render"
-
+import { preloadDocsContent } from "~/src/integrations/fumadocs/fumadocs.docs-content"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { DOCS_CONTENT_ID } from "~/src/modules/_core/constants/element-ids"
 
-import { preloadDocsContent } from "~/src/lib/docs-content"
+import { stubIdleObservers } from "~/src/lib/testing/lib/idle-observers"
+import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
+import { renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import { DocsContent } from "~/src/presentation/components/custom/docs/docs-content"
 

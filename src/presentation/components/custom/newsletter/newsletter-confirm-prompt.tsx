@@ -5,6 +5,8 @@ import { getRouteApi } from "@tanstack/react-router"
 import { Button } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import { CONFIRMATION_STATUS } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { confirmNewsletterSubscriptionMutation } from "~/src/modules/newsletter-subscriber/use-cases/confirm-newsletter-subscription"
 
@@ -12,12 +14,10 @@ import { useErrorMessage } from "~/src/hooks/use-error-message"
 
 import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
 
-import { cn } from "~/src/lib/cn"
-
 import { Spinner } from "~/src/presentation/components/shadcn/spinner"
 
-import { ContentPage } from "~/src/presentation/components/custom/content-page"
-import { ctaVariants } from "~/src/presentation/components/custom/cta-link"
+import { ctaVariants } from "~/src/presentation/components/custom/navigation/cta-link"
+import { ContentPage } from "~/src/presentation/components/custom/page/content-page"
 
 const route = getRouteApi("/_site/_marketing/newsletter/confirm")
 

@@ -1,12 +1,11 @@
 import type { webhooks } from "@polar-sh/sdk/2026-10"
+import { execFileSync } from "node:child_process"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
-
-import { POLAR_API_VERSION, type PolarProduct, polarCustomer, polarOrder } from "~/src/platform/testing/lib/polar"
-import { createPolarDispute, createPolarOrder, grantPolarLicenseKey } from "~/src/platform/testing/mocks/polar"
 
 import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.boot"
 import { POLAR_DISPUTE_STATUS, POLAR_ORDER_STATUS, POLAR_RECURRING_INTERVAL } from "~/src/integrations/polar/polar.constants"
-import { POLAR_EVENTS, POLAR_EVENT_HANDLERS, handlePolarEvent } from "~/src/integrations/polar/polar.webhooks"
+import { POLAR_EVENTS } from "~/src/integrations/polar/polar.verify"
+import { POLAR_EVENT_HANDLERS, handlePolarEvent } from "~/src/integrations/polar/polar.webhooks"
 
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { LICENSE_TIER, LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
@@ -15,7 +14,11 @@ import type { licenseWebhookHandlers } from "~/src/modules/license/license.webho
 import type { recordOrder } from "~/src/modules/order/use-cases/record-order"
 import type { recordSubscription } from "~/src/modules/subscription/use-cases/record-subscription"
 
-import { type Result, attemptAsync } from "~/src/lib/result"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { type Result, attemptAsync } from "~/src/lib/errors/result"
+import { packageManagerExecutable } from "~/src/lib/programs/executables"
+import { POLAR_API_VERSION, type PolarProduct, polarCustomer, polarOrder } from "~/src/lib/testing/lib/polar"
+import { createPolarDispute, createPolarOrder, grantPolarLicenseKey } from "~/src/lib/testing/mocks/polar"
 
 const recorders = vi.hoisted(() => ({
   recordOrder: vi.fn<typeof recordOrder>(),
@@ -94,6 +97,20 @@ describe("the licence's Polar events", () => {
       POLAR_WEBHOOK_EVENT.SUBSCRIPTION_CREATED,
       POLAR_WEBHOOK_EVENT.SUBSCRIPTION_UPDATED,
     ])
+  })
+
+  it("subscribes to every event a handler lists, each once and in order", () => {
+    expect(POLAR_EVENTS).toStrictEqual(POLAR_EVENTS.toSorted(codeUnitOrder))
+    expect(new Set(POLAR_EVENTS).size).toBe(POLAR_EVENTS.length)
+    expect(new Set(POLAR_EVENTS)).toStrictEqual(new Set(POLAR_EVENT_HANDLERS.flatMap(({ events }) => events)))
+  })
+
+  it("loads in Bun outside the Worker, where polar:verify reads the events", () => {
+    const script = `const { POLAR_EVENTS } = await import("~/src/integrations/polar/polar.verify"); process.stdout.write(JSON.stringify(POLAR_EVENTS))`
+
+    const printed = execFileSync(packageManagerExecutable(), ["--eval", script], { encoding: "utf8" })
+
+    expect(JSON.parse(printed)).toStrictEqual(POLAR_EVENTS)
   })
 
   it("listens to exactly the events the licence webhook handlers handle", () => {

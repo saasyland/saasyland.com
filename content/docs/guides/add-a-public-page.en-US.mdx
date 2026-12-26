@@ -16,7 +16,7 @@ Add the path to `ROUTES` in `src/routes.ts`, in its alphabetical place:
 
 The build prerenders every path except those under `REQUEST_RENDERED_ROUTES` in the same file. Add the path there only when the page shows data that changes between two deploys, as the course pages do.
 
-When the page belongs to a feature that a project can leave out, add its files to that feature's `files` in `src/platform/features/features.ts` and its path, such as `ROUTES.TERMS`, to its `names` ([Add a feature](/docs/guides/add-a-feature)).
+When the page belongs to a feature that a project can leave out, add its files to that feature's `files` in `src/lib/features/features.ts` and its path, such as `ROUTES.TERMS`, to its `names` ([Add a feature](/docs/guides/add-a-feature)).
 
 ## 2. Write the messages
 
@@ -77,7 +77,7 @@ Add the path to the expected menu in `src/data/__test__/navigation.website.test.
 
 The sitemap dates a page by the last commit that changed the files it is built from. Name them in `PAGE_SOURCES`:
 
-```ts title="src/lib/page-dates.ts"
+```ts title="src/lib/build/page-dates.ts"
   { pathname: ROUTES.TERMS, sources: [`messages/${LOCALE}/pages.legal.terms.json`] },
 ```
 

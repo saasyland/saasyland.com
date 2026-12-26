@@ -6,7 +6,7 @@ import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 import { CourseFormPending } from "~/src/presentation/components/custom/admin/courses/course-form-pending"
 import { CurriculumPending } from "~/src/presentation/components/custom/admin/courses/curriculum-pending"
 import { FieldPending } from "~/src/presentation/components/custom/admin/pending-blocks"
-import { PageHeaderPending } from "~/src/presentation/components/custom/page-header-pending"
+import { PageHeaderPending } from "~/src/presentation/components/custom/page/page-header-pending"
 
 export const AdminCourseEditorPending = (): JSX.Element => (
   <div aria-busy="true" className="flex w-full flex-col space-y-8">

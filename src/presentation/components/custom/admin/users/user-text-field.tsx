@@ -6,7 +6,7 @@ import { type StringField, fieldErrorMessage, isFieldInvalid } from "~/src/integ
 import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 
-import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
+import { ValidationFieldError } from "~/src/presentation/components/custom/feedback/validation-field-error"
 
 interface UserTextFieldProps extends Omit<
   ComponentProps<typeof Input>,

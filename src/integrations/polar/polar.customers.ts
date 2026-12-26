@@ -11,8 +11,8 @@ import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
 import { user } from "~/src/modules/user/user.schema"
 
-import { logger } from "~/src/lib/logger"
-import { attemptAsync } from "~/src/lib/result"
+import { logger } from "~/src/lib/errors/logger"
+import { attemptAsync } from "~/src/lib/errors/result"
 
 interface AccountEmail {
   readonly email: string
@@ -20,7 +20,7 @@ interface AccountEmail {
 }
 
 export const polarCustomerAccount = ({ external_id: externalId }: Pick<models.OrderCustomer, "external_id">): SQL =>
-  typeof externalId === "string" ? sql`(select ${user.id} from ${user} where ${user.id} = ${externalId})` : sql`null`
+  externalId ? sql`(select ${user.id} from ${user} where ${user.id} = ${externalId})` : sql`null`
 
 export const updatePolarCustomerEmail = async ({ email, id }: AccountEmail): Promise<void> => {
   const updated = await attemptAsync(() => polar.customers.updateExternal(id, { email }, { timeout: POLAR_REQUEST_TIMEOUT_SECONDS }))

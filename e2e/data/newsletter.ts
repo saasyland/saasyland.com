@@ -18,7 +18,7 @@ export const TEST_NEWSLETTER_READERS = [
   {
     email: "=formula.reader@example.test",
     id: "test-newsletter-formula",
-    locale: I18N.DEFAULT_LOCALE,
+    locale: "pl-PL",
     source: NEWSLETTER_SOURCE.BLOG,
     status: NEWSLETTER_STATUS.PENDING,
     unsubscribeToken: "2".repeat(NEWSLETTER_TOKEN_LENGTH),

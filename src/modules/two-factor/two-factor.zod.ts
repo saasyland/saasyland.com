@@ -13,18 +13,8 @@ const backupCodeField = zod
   .min(BACKUP_CODE_MIN_LENGTH, { error: "backupCodeRequired" })
   .max(BACKUP_CODE_MAX_LENGTH, { error: "backupCodeMaxLength" })
 
-const passwordField = signInPasswordSchema
-
-const disableTwoFactor = zod.object({
-  password: passwordField,
-})
-
-const enableTwoFactor = zod.object({
-  password: passwordField,
-})
-
-const generateBackupCodes = zod.object({
-  password: passwordField,
+const passwordInput = zod.object({
+  password: signInPasswordSchema,
 })
 
 const verifyBackupCode = zod.object({
@@ -36,9 +26,9 @@ const verifyTotp = zod.object({
 })
 
 export const twoFactorZodSchemas = {
-  disableTwoFactor,
-  enableTwoFactor,
-  generateBackupCodes,
+  disableTwoFactor: passwordInput,
+  enableTwoFactor: passwordInput,
+  generateBackupCodes: passwordInput,
   verifyBackupCode,
   verifyTotp,
 }

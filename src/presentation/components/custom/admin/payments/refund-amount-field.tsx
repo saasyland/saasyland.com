@@ -10,7 +10,7 @@ import type { Order } from "~/src/modules/order/order.types"
 import { Field, FieldDescription, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 
-import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
+import { ValidationFieldError } from "~/src/presentation/components/custom/feedback/validation-field-error"
 
 interface RefundAmountFieldProps {
   readonly field: StringField

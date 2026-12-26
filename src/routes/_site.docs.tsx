@@ -23,10 +23,10 @@ import { DocsPending } from "~/src/presentation/components/custom/docs/docs-pend
 import { DocsSearchDialog } from "~/src/presentation/components/custom/docs/docs-search-dialog"
 import { DocsSearchTrigger } from "~/src/presentation/components/custom/docs/docs-search-trigger"
 import { DocsToolbar } from "~/src/presentation/components/custom/docs/docs-toolbar"
+import { ThemeSwitch } from "~/src/presentation/components/custom/docs/theme-switch"
 import { Github } from "~/src/presentation/components/custom/icons/github"
 import { LocaleSelect } from "~/src/presentation/components/custom/locale/locale-select"
 import { Footer } from "~/src/presentation/components/custom/navigation/footer"
-import { ThemeSwitch } from "~/src/presentation/components/custom/theme-switch"
 
 import docsCss from "~/src/presentation/styles/docs.css?url"
 

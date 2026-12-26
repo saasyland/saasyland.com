@@ -1,3 +1,36 @@
+export interface IssueTemplate {
+  readonly acceptedSections?: readonly string[]
+  readonly file: string
+  readonly label: string
+  readonly otherLabels: readonly string[]
+  readonly parent?: string
+  readonly sections: readonly string[]
+  readonly type?: string
+}
+
+export const ISSUE_LABEL = {
+  BUG: "bug",
+  ENHANCEMENT: "enhancement",
+  EPIC: "epic",
+  INCOMPLETE: "incomplete",
+  NEEDS_TRIAGE: "needs-triage",
+  STORY: "story",
+  TASK: "task",
+  UPSTREAM: "upstream",
+} as const
+
+export const ISSUE_TEMPLATE_FILE = {
+  BUG: "bug-report.yml",
+  EPIC: "epic.yml",
+  FEATURE_REQUEST: "feature-request.yml",
+  STORY: "story.yml",
+  TASK: "task.yml",
+  UPSTREAM_BUG: "upstream-bug.yml",
+} as const
+
+export const ISSUE_TYPE = { BUG: "Bug", EPIC: "Epic", STORY: "Story", TASK: "Task" } as const
+export const PREVIEW_PENDING = "CI adds the link here once the preview is ready."
+
 export const TEMPLATE_SECTION = {
   ACCEPTANCE_CRITERIA: "Acceptance criteria",
   ACTUAL_RESULT: "Actual result",
@@ -36,38 +69,6 @@ export const TEMPLATE_SECTION = {
   USER_STORY: "User story",
   WORKAROUND: "Workaround",
 } as const
-
-export const ISSUE_TYPE = { BUG: "Bug", EPIC: "Epic", STORY: "Story", TASK: "Task" } as const
-
-export const ISSUE_LABEL = {
-  BUG: "bug",
-  ENHANCEMENT: "enhancement",
-  EPIC: "epic",
-  INCOMPLETE: "incomplete",
-  NEEDS_TRIAGE: "needs-triage",
-  STORY: "story",
-  TASK: "task",
-  UPSTREAM: "upstream",
-} as const
-
-export const ISSUE_TEMPLATE_FILE = {
-  BUG: "bug-report.yml",
-  EPIC: "epic.yml",
-  FEATURE_REQUEST: "feature-request.yml",
-  STORY: "story.yml",
-  TASK: "task.yml",
-  UPSTREAM_BUG: "upstream-bug.yml",
-} as const
-
-export interface IssueTemplate {
-  readonly acceptedSections?: readonly string[]
-  readonly file: string
-  readonly label: string
-  readonly otherLabels: readonly string[]
-  readonly parent?: string
-  readonly sections: readonly string[]
-  readonly type?: string
-}
 
 export const ISSUE_TEMPLATES: Readonly<Record<keyof typeof ISSUE_TEMPLATE_FILE, IssueTemplate>> = {
   BUG: {
@@ -169,5 +170,3 @@ export const PULL_REQUEST_SECTIONS = [
   TEMPLATE_SECTION.DOCUMENTATION,
   TEMPLATE_SECTION.HUMAN_REVIEW,
 ] as const
-
-export const PREVIEW_PENDING = "CI adds the link here once the preview is ready."

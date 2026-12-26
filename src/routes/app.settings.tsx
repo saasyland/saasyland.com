@@ -13,12 +13,12 @@ import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-acti
 
 import { SETTINGS_TAB } from "~/src/data/auth"
 
-import { onlyDeclaredSearch } from "~/src/lib/search-params"
-import { pageHead } from "~/src/lib/seo"
+import { onlyDeclaredSearch } from "~/src/lib/http/search-params"
+import { pageHead } from "~/src/lib/seo/seo"
 
 import { AppSettingsPending } from "~/src/presentation/components/custom/app/app-settings-pending"
 import { NewsletterCard } from "~/src/presentation/components/custom/newsletter/newsletter-card"
-import { PageHeader } from "~/src/presentation/components/custom/page-header"
+import { PageHeader } from "~/src/presentation/components/custom/page/page-header"
 import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/account-deletion-consequences"
 import { AccountSummary } from "~/src/presentation/components/custom/settings/account-summary"
 import { ConnectedAccountsCard } from "~/src/presentation/components/custom/settings/connected-accounts-card"

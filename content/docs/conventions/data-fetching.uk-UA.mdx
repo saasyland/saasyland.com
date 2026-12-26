@@ -9,10 +9,10 @@ metaDescription: "Опції запитів і мутацій поруч із с
 ## Опції запиту
 
 ```ts title="src/modules/course/use-cases/get-course-editor.ts"
-export const courseEditorQuery = (input: Course["getCourseEditor"]) =>
+export const courseEditorQuery = ({ courseId }: Course["getCourseEditor"]) =>
   queryOptions({
-    queryFn: () => getCourseEditor({ data: input }),
-    queryKey: [...COURSE_QUERY_KEYS.EDITOR, input.courseId],
+    queryFn: () => getCourseEditor({ data: { courseId } }),
+    queryKey: [...COURSE_QUERY_KEYS.EDITOR, courseId],
     refetchInterval: (query) => (awaitsEncoder(query.state.data) ? VIDEO_UPLOAD_POLL_MS : false),
     staleTime: COURSE_STALE_MS,
   })
@@ -24,7 +24,9 @@ export const courseEditorQuery = (input: Course["getCourseEditor"]) =>
 | Не приймає вхідних даних         | Константа з назвою `<noun>Query`                                                                                               | `currentLicenseQuery`                                   |
 | Посторінковий список для таблиці | `get<Things>PageQuery(input)`, який loader викликає з розміром сторінки, що його `dataGridPageSize(id)` читає з cookie таблиці | `getOrdersPageQuery`, `dataGridPageSize(ORDER_GRID_ID)` |
 
-Опції не отримують аргументів типу: TypeScript виводить їх із `queryFn` і `queryKey`. Лише опції, які `DataGrid` отримує як `query`, називають свій тип даних, бо `DataGridQuery` у `src/integrations/tanstack-table/table.types.ts` очікує `queryFn`, що приймає будь-який `QueryKey`, а функція для вужчого виведеного ключа цього не робить (параметри функцій контраваріантні); до того ж `useDataGridPage` (`src/hooks/use-data-grid-page.ts`) передає в `useQuery` ключ-об’єднання `options?.queryKey ?? CLIENT_QUERY_KEY`.
+`queryFn`, що читає список, вхідні дані якого змінює людина, як-от пошуковий запит чи номер сторінки, передає отриманий `signal` у серверну функцію, `queryFn: ({ signal }) => getOrders({ data: input, signal })`, тож TanStack Query зупиняє запит, на який уже ніхто не чекає ([скасування запитів](https://tanstack.com/query/latest/docs/framework/react/guides/query-cancellation)). Запит, якому ще нема про що питати, отримує [`skipToken`](https://tanstack.com/query/latest/docs/framework/react/guides/disabling-queries#typesafe-disabling-of-queries-using-skiptoken) як `queryFn`. Увімкнено правила власного плагіна лінтера TanStack для Query, серед них `exhaustive-deps`, тож ключ, у якому бракує вхідних даних, не проходить лінтер.
+
+Опції не отримують аргументів типу: TypeScript виводить їх із `queryFn` і `queryKey`. Лише опції, які `DataGrid` отримує як `query`, називають свій тип даних, бо `DataGridQuery` у `src/integrations/tanstack-table/table.types.ts` очікує `queryFn`, що приймає будь-який `QueryKey`, а функція для вужчого виведеного ключа цього не робить (параметри функцій контраваріантні).
 
 ## Ключі запитів
 
@@ -89,7 +91,7 @@ export const getRouter = () => {
 
 Loader сторінки заздалегідь завантажує запити, які читають її компоненти: ті, що потрібні першій частині відповіді, — усередині єдиного `Promise.all`, описаного на сторінці [Файли маршрутів](/docs/conventions/routes), а решту — не чекаючи на них, щоб вони надходили потоково ([Потокові секції](/docs/conventions/routes#streamed-sections)). Loader, який має знати результат одного запиту, перш ніж просити наступний, викликає функцію, що робить обидва по черзі, як `/app/license`:
 
-```ts title="src/lib/license-summary.ts"
+```ts title="src/modules/license/use-cases/load-license-summary.ts"
 export const loadLicenseSummary = async ({ queryClient }: { readonly queryClient: QueryClient }): Promise<void> => {
   const { license } = await queryClient.query({ ...currentLicenseQuery, staleTime: "static" })
   if (hasIssuedKey(license)) {
@@ -100,7 +102,7 @@ export const loadLicenseSummary = async ({ queryClient }: { readonly queryClient
 
 `staleTime: "static"` змушує loader повертати будь-які кешовані дані замість повторного завантаження. Потім компонент читає ті самі опції й застосовує власний `staleTime` запиту:
 
-```tsx title="src/presentation/components/custom/app/license-summary.tsx"
+```tsx title="src/presentation/components/custom/app/overview/license-summary.tsx"
 const { license } = useSuspenseQuery(currentLicenseQuery).data
 ```
 
@@ -151,7 +153,7 @@ export const useLessonForm = (lesson: Course["editorLesson"]) => {
 
 Для звільненого пристрою кнопка спершу скасовує читання ключа, яке ще триває, як це робить посібник TanStack Query з оптимістичних оновлень, щоб його відповідь не повернула пристрій. Потім вона фільтрує через updater список, який тримає кеш, а не той, що вона відрендерила:
 
-```tsx title="src/presentation/components/custom/app/deactivate-activation-button.tsx"
+```tsx title="src/presentation/components/custom/app/license/deactivate-activation-button.tsx"
     onSuccess: async () => {
       await queryClient.cancelQueries({ queryKey: activationsQuery.queryKey })
       queryClient.setQueryData(

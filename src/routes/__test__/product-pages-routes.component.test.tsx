@@ -4,9 +4,6 @@ import { IntlProvider } from "use-intl/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { present } from "~/src/platform/testing/lib/present"
-import { renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import { starCountQuery } from "~/src/integrations/github/github.star-query"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -21,7 +18,13 @@ import { CLI_INIT_COMMAND } from "~/src/data/cli"
 import { KIT_LIST_PRICES } from "~/src/data/compared-kits"
 import { TIER_PRICES } from "~/src/data/license"
 
-import { expectMarketingSkeleton, stubMarketingObservers } from "~/src/presentation/components/custom/__test__/fixtures/marketing-pending"
+import { present } from "~/src/lib/testing/lib/present"
+import { renderWithRouter } from "~/src/lib/testing/lib/render"
+
+import {
+  expectMarketingSkeleton,
+  stubMarketingObservers,
+} from "~/src/presentation/components/custom/page/__test__/fixtures/marketing-pending"
 import { ProductPagePending } from "~/src/presentation/components/custom/product-pages/product-page-pending"
 
 import openSourceMessages from "~/messages/en-US/pages.open-source.json"
@@ -188,7 +191,7 @@ describe("the open-source page", () => {
       expect(screen.getByText(label, { selector: "dt" })).toBeVisible()
     }
 
-    const testFiles = new RegExp(`^${String(REPOSITORY_FACTS.testFiles)} test files`, "u")
+    const testFiles = new RegExp(`^${REPOSITORY_FACTS.testFiles} test files`, "u")
 
     expect(screen.getByText(testFiles)).toBeVisible()
   })

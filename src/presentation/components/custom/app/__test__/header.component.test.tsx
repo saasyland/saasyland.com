@@ -2,8 +2,8 @@ import { screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
+import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import { SidebarProvider } from "~/src/presentation/components/shadcn/sidebar"
 

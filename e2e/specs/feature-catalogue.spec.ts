@@ -1,8 +1,7 @@
 import type { Page } from "@playwright/test"
 
-import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
-
 import { DOCS_CONTENT_ID } from "~/src/modules/_core/constants/element-ids"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
 
 import { FEATURE_CATALOGUE, FEATURE_GROUP, FEATURE_GROUP_ANCHOR_PREFIX } from "~/src/data/feature-catalogue"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"

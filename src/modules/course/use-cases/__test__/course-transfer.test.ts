@@ -1,9 +1,6 @@
 import { eq } from "drizzle-orm"
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -27,6 +24,9 @@ import { LESSON_ATTACHMENT_FILE_TYPES, LESSON_ATTACHMENT_KIND } from "~/src/modu
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
 import { LESSON_ACCESS, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
+
+import { executeMutation } from "~/src/lib/testing/lib/query"
+import { signInAs } from "~/src/lib/testing/lib/session"
 
 const MISSING_ID = "01960000-0000-7000-8000-00000000dead"
 const KEY_MOMENT_SECONDS = 135
@@ -226,7 +226,7 @@ describe("importCourses checks the file", () => {
     signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const broken = Array.from({ length: COURSE_IMPORT_PROBLEMS_MAX + 1 }, (_, index) => ({
       ...COURSE,
-      slug: `Not a slug ${String(index)}`,
+      slug: `Not a slug ${index}`,
     }))
 
     const result = await problemsOf(documentOf({ courses: broken }))

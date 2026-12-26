@@ -4,16 +4,6 @@ import { PolarClientError, PolarNetworkError } from "@polar-sh/sdk"
 import type { models } from "@polar-sh/sdk/2026-10"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import {
-  createGuestPolarOrder,
-  createPolarDispute,
-  createPolarOrder,
-  grantPolarLicenseKey,
-  revokePolarScope,
-  setPolarCustomerExternalId,
-} from "~/src/platform/testing/mocks/polar"
-import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
-
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR_DISPUTE_STATUS, POLAR_ORDER_STATUS, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
 
@@ -28,6 +18,16 @@ import type { restoreLicense } from "~/src/modules/license/use-cases/restore-lic
 import type { sendPurchaseConfirmationEmail } from "~/src/modules/license/use-cases/send-purchase-confirmation-email"
 import type { sendUnmatchedOrderAlert } from "~/src/modules/license/use-cases/send-unmatched-order-alert"
 import { user } from "~/src/modules/user/user.schema"
+
+import {
+  createGuestPolarOrder,
+  createPolarDispute,
+  createPolarOrder,
+  grantPolarLicenseKey,
+  revokePolarScope,
+  setPolarCustomerExternalId,
+} from "~/src/lib/testing/mocks/polar"
+import { takeProviderRefusals } from "~/src/lib/testing/mocks/providers"
 
 const USER_ID = "018f2b9c-0000-7000-8000-000000000005"
 const UNKNOWN_PRODUCT_ID = "00000000-0000-4000-8000-00000000ffff"
@@ -66,10 +66,10 @@ vi.mock(import("~/src/modules/license/use-cases/send-unmatched-order-alert"), ()
 }))
 
 const orderPayload = ({
-  externalId,
+  externalId = null,
   productId = null,
   status = POLAR_ORDER_STATUS.PAID,
-}: { readonly externalId?: string; readonly productId?: string | null; readonly status?: models.OrderStatus } = {}) => ({
+}: { readonly externalId?: string | null; readonly productId?: string | null; readonly status?: models.OrderStatus } = {}) => ({
   data: {
     created_at: ORDERED_AT,
     currency: "usd",
@@ -101,10 +101,10 @@ const WITHOUT_CONSENT = [
 ]
 
 const grantPayload = ({
-  externalId,
+  externalId = null,
   properties,
 }: {
-  readonly externalId?: string
+  readonly externalId?: string | null
   readonly properties: models.BenefitGrantWebhook["properties"]
 }) => ({
   data: { customer: { external_id: externalId }, id: "grant_1", order_id: "ord_1", properties },
@@ -485,7 +485,7 @@ const ENDED_BY_DISPUTE = { polarOrderId: "ord_1", recipient: { email: BUYER_EMAI
 
 const RESTORED = { polarOrderId: "ord_1", userId: USER_ID }
 
-const disputePayload = ({ externalId, status }: { readonly externalId?: string; readonly status: models.DisputeStatus }) => ({
+const disputePayload = ({ externalId = null, status }: { readonly externalId?: string | null; readonly status: models.DisputeStatus }) => ({
   data: { customer: { external_id: externalId }, order_id: "ord_1", status },
 })
 

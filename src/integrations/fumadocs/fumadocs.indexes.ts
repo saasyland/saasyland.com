@@ -14,25 +14,25 @@ import remarkMdx from "remark-mdx"
 import * as zod from "zod"
 
 import { listChangelogEntries } from "~/src/integrations/fumadocs/fumadocs.changelog"
+import {
+  BLOG_DIRECTORY,
+  BLOG_FILES,
+  DOCS_DIRECTORY,
+  DOCS_FILES,
+  META_FILE_EXTENSION,
+  SLUG_SEPARATOR,
+  WORDS_PER_MINUTE,
+} from "~/src/integrations/fumadocs/fumadocs.constants"
 import { i18n } from "~/src/integrations/fumadocs/fumadocs.i18n"
 import { docsIcon } from "~/src/integrations/fumadocs/fumadocs.icons"
 import { blogSchema, docsSchema } from "~/src/integrations/fumadocs/fumadocs.schema"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { type PageDates, pageDates } from "~/src/lib/page-dates"
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { type PageDates, pageDates } from "~/src/lib/build/page-dates"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 import { ROUTES } from "~/src/routes"
 
-export const DOCS_DIRECTORY = "content/docs"
-export const BLOG_DIRECTORY = "content/blog"
-
-const DOCS_FILES = "**/*.{json,mdx}"
-const BLOG_FILES = "*.mdx"
-const META_FILE = ".json"
-const SLUG_SEPARATOR = "/"
-const WORDS_PER_MINUTE = 220
-const PARENT_BREADCRUMB_INDEX = -1
 const MDX_PLUGINS = [remarkMdx]
 const DOCS_MDX_PLUGINS = [remarkMdx, remarkSteps]
 
@@ -72,7 +72,7 @@ const readContent = ({
   )
 
 const toDocsFile = ({ path, source }: ContentFile): StaticSource<{ metaData: MetaFileData; pageData: DocsPageData }>["files"][number] => {
-  if (path.endsWith(META_FILE)) {
+  if (path.endsWith(META_FILE_EXTENSION)) {
     return { data: metaSchema.parse(JSON.parse(source)), path, type: "meta" }
   }
 
@@ -112,16 +112,20 @@ export const readingTimeMinutes = ({ content, locale }: { readonly content: stri
 
 export const tableOfContents = async (content: string) => tocSchema.parse(await getTableOfContents(content, MDX_PLUGINS))
 
-const docsBreadcrumbs = ({ title, tree, url }: { readonly title: string; readonly tree: Root; readonly url: string }) => {
-  const trail = breadcrumbsSchema.parse(
-    [{ name: tree.name, url: ROUTES.DOCS.INDEX }, ...getBreadcrumbItems(url, tree), { name: title, url }].filter(
-      (item) => (item.url ?? "").length > 0,
-    ),
-  )
+const placeOf = ({ title, tree, url }: { readonly title: string; readonly tree: Root; readonly url: string }) => {
+  const folders = getBreadcrumbItems(url, tree)
+  const [parent] = folders.toReversed()
+  const trail = [{ name: tree.name, url: ROUTES.DOCS.INDEX }, ...folders, { name: title, url }]
+  const names = new Map<string, string>()
 
-  return trail
-    .filter((item, index) => trail.findIndex((first) => first.url === item.url) === index)
-    .map((item) => ({ name: item.name, pathname: item.url }))
+  for (const crumb of breadcrumbsSchema.parse(trail.filter((item) => typeof item.url === "string"))) {
+    names.set(crumb.url, names.get(crumb.url) ?? crumb.name)
+  }
+
+  return {
+    breadcrumbs: Array.from(names, ([pathname, name]) => ({ name, pathname })),
+    section: sectionSchema.parse(parent?.name),
+  }
 }
 
 const buildDocsIndex = async ({
@@ -139,7 +143,7 @@ const buildDocsIndex = async ({
       source.getPages(locale).map((page) => [
         page.slugs.join(SLUG_SEPARATOR),
         {
-          breadcrumbs: docsBreadcrumbs({ title: page.data.title, tree, url: page.url }),
+          ...placeOf({ title: page.data.title, tree, url: page.url }),
           description: page.data.description ?? "",
           locale,
           metaDescription: page.data.metaDescription,
@@ -147,7 +151,6 @@ const buildDocsIndex = async ({
           ...(dateOf && { modified: dateOf({ locale, pathname: page.url }) }),
           path: page.path,
           pathname: page.url,
-          section: sectionSchema.parse(getBreadcrumbItems(page.url, tree).at(PARENT_BREADCRUMB_INDEX)?.name),
           title: page.data.title,
         },
       ]),
@@ -206,7 +209,7 @@ export type BlogIndex = Awaited<ReturnType<typeof buildBlogIndex>>
 export type BlogPost = BlogIndex[number]
 
 const withName = ({ name, path }: { readonly name: unknown; readonly path: readonly string[] }): readonly string[] =>
-  typeof name === "string" && name.length > 0 ? [...path, name] : path
+  typeof name === "string" && name !== "" ? [...path, name] : path
 
 export const collectBreadcrumbs = ({
   breadcrumbs = new Map<string, readonly string[]>(),

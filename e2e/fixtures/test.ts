@@ -21,7 +21,7 @@ const CLIPBOARD_PERMISSIONS = {
 
 const reportCspViolations = (prefix: string): void => {
   document.addEventListener("securitypolicyviolation", ({ blockedURI, lineNumber, sourceFile, violatedDirective }) => {
-    console.error(`${prefix} ${violatedDirective} blocked ${blockedURI} in ${sourceFile}:${String(lineNumber)}`)
+    console.error(`${prefix} ${violatedDirective} blocked ${blockedURI} in ${sourceFile}:${lineNumber}`)
   })
 }
 

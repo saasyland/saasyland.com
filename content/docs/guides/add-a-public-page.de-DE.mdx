@@ -16,7 +16,7 @@ Füge den Pfad in `src/routes.ts` an seiner alphabetischen Stelle zu `ROUTES` hi
 
 Der Build rendert jeden Pfad vor, außer denen unter `REQUEST_RENDERED_ROUTES` in derselben Datei. Trage den Pfad dort nur ein, wenn die Seite Daten zeigt, die sich zwischen zwei Deployments ändern, wie es bei den Kursseiten der Fall ist.
 
-Gehört die Seite zu einem Feature, das ein Projekt weglassen kann, trage ihre Dateien in `files` dieses Features in `src/platform/features/features.ts` ein und ihren Pfad, etwa `ROUTES.TERMS`, in dessen `names` ([Feature hinzufügen](/docs/guides/add-a-feature)).
+Gehört die Seite zu einem Feature, das ein Projekt weglassen kann, trage ihre Dateien in `files` dieses Features in `src/lib/features/features.ts` ein und ihren Pfad, etwa `ROUTES.TERMS`, in dessen `names` ([Feature hinzufügen](/docs/guides/add-a-feature)).
 
 ## 2. Nachrichten schreiben
 
@@ -77,7 +77,7 @@ Ergänze den Pfad im erwarteten Menü in `src/data/__test__/navigation.website.t
 
 Die Sitemap datiert eine Seite nach dem letzten Commit, der die Dateien geändert hat, aus denen sie gebaut wird. Nenne sie in `PAGE_SOURCES`:
 
-```ts title="src/lib/page-dates.ts"
+```ts title="src/lib/build/page-dates.ts"
   { pathname: ROUTES.TERMS, sources: [`messages/${LOCALE}/pages.legal.terms.json`] },
 ```
 

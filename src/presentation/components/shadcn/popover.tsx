@@ -8,7 +8,7 @@ import {
   type PopoverProps as PopoverPrimitiveProps,
 } from "react-aria-components"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 const POPOVER_OFFSET = 4
 
@@ -24,9 +24,7 @@ const Popover = ({
   offset = POPOVER_OFFSET,
   placement = "bottom",
   ...props
-}: Omit<PopoverPrimitiveProps, "className"> & {
-  className?: string
-}) => (
+}: Omit<PopoverPrimitiveProps, "className"> & Pick<ComponentProps<"div">, "className">) => (
   <PopoverPrimitive
     className={cn(
       "z-popover flex w-72 origin-(--trigger-anchor-point) flex-col gap-2.5 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden animation-duration-100 data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-exiting:pointer-events-none data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-95 data-[placement=bottom]:slide-in-from-top-2 data-[placement=left]:slide-in-from-right-2 data-[placement=right]:slide-in-from-left-2 data-[placement=top]:slide-in-from-bottom-2",

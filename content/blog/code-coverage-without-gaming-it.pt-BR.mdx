@@ -159,7 +159,7 @@ Toda ferramenta de cobertura deixa um comentário tirar código do relatório. O
 
 O nosso repositório proíbe comentários, exceto uma única linha com um link para onde está o motivo, e a verificação de comentários já apontava qualquer diretiva `oxlint-disable`, `eslint-disable` ou `@ts-`, mesmo quando ela terminava em um link. Enquanto escrevíamos este post, tentamos o jeito óbvio de contornar isso, e funcionou: `// v8 ignore next https://vitest.dev/guide/coverage` são três palavras e um link, então passou tanto pela regra de lint quanto por `bun run check:comments`, e o Vitest obedeceu. Em um arquivo de sondagem, o `if` logo depois dele sumiu do relatório, enquanto um fallback com `??` sem comentário de ignore, mais abaixo no mesmo arquivo, continuou aparecendo como ramificação descoberta. Nenhum agente tinha usado esse caminho ainda. O pull request que publica este post o fecha: o padrão que reconhece as diretivas agora encontra os comentários de ignore da cobertura em qualquer lugar de um comentário.
 
-```ts title="src/platform/lint/code-style-plugin.ts"
+```ts title="src/lib/lint/code-style-plugin.ts"
 const DIRECTIVE =
   /(?:^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable))|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
 ```
@@ -220,8 +220,8 @@ Agora um único type guard diz quando existe um upgrade, os chamadores decidem u
 ```ts title="src/modules/license/license.upgrades.ts"
 export const canUpgrade = (license: License["select"] | undefined, tier: LicenseTier): license is UpgradableLicense =>
   license?.status === LICENSE_STATUS.ACTIVE &&
-  license.polarOrderId !== null &&
-  license.polarLicenseKeyId !== null &&
+  Boolean(license.polarOrderId) &&
+  Boolean(license.polarLicenseKeyId) &&
   isUpgrade({ from: license.tier, to: tier })
 ```
 
@@ -251,7 +251,7 @@ Um stub substitui algo real por algo que responde do jeito que o teste precisa. 
 
 O que substituiu os stubs permissivos foi um dublê para cada provedor, que verifica o que o provedor verifica. Todo teste do Vitest troca `fetch` por um roteador que leva a esses dublês. O dublê do Resend valida cada requisição contra um schema estrito, tipado a partir do próprio modelo de requisição do SDK, recusa uma chave de idempotência fora de 1 a 256 caracteres e responde 409 quando uma chave é reutilizada para um e-mail diferente, como faz o Resend. O dublê da Polar recusa um produto ou um desconto que a organização não tem. Um host que nenhum dublê atende falha como uma rede offline. E uma requisição que o provedor recusaria faz o teste falhar, mesmo quando o código sob teste engoliu o erro, como acontece com um e-mail em segundo plano:
 
-```ts title="src/platform/testing/setup.ts"
+```ts title="src/lib/testing/setup.ts"
 afterEach(() => {
   destroyAnnouncer()
 

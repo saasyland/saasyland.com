@@ -2,7 +2,7 @@ import type { ComponentProps } from "react"
 
 import { type VariantProps, cva } from "class-variance-authority"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 const badgeVariants = cva(
   "inline-block h-5.5 w-fit shrink-0 content-center overflow-hidden rounded-md border px-2.5 text-label leading-none tracking-normal whitespace-nowrap [text-box:trim-both_cap_alphabetic]",

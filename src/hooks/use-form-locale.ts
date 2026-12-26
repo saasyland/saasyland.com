@@ -8,7 +8,7 @@ import { isSupportedLocale } from "~/src/integrations/use-intl/i18n.paths"
 
 import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
 
-import { type FormErrors, type LocaleStatus, type LocalizedEntry, invalidLocales, localeStatuses } from "~/src/lib/localized-form"
+import { type FormErrors, type LocaleStatus, type LocalizedEntry, invalidLocales, localeStatuses } from "~/src/lib/forms/localized-form"
 
 interface LocalizedFormState<TValues> extends FormErrors {
   readonly values: TValues

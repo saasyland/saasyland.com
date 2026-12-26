@@ -1,5 +1,3 @@
-import { IMAGES_PATH_PREFIX, IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/platform/static-files"
-
 import { DOCS_MARKDOWN_EXTENSION } from "~/src/integrations/fumadocs/fumadocs.constants"
 
 import {
@@ -10,20 +8,23 @@ import {
   SECURITY_HEADERS,
 } from "~/src/modules/_core/constants/api"
 import { ROBOTS, SITEMAP_CONTENT_TYPE, SITE_ICONS, WEB_MANIFEST } from "~/src/modules/_core/constants/seo"
+import { IMAGES_PATH_PREFIX, IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/modules/_core/constants/static-files"
 import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
 
 import { ROUTES } from "~/src/routes"
-
-const ANY = "*"
-
-const DAILY_CACHE = { [CACHE_CONTROL_HEADER]: CACHE_CONTROL.DAILY } as const
-const PLAIN_TEXT = { "Content-Type": withUtf8Charset(CONTENT_TYPE.PLAIN_TEXT) } as const
-const NOINDEX = { "X-Robots-Tag": ROBOTS.NOINDEX } as const
 
 export interface StaticHeaderRule {
   readonly headers: Readonly<Record<string, string>>
   readonly path: string
 }
+
+const ANY = "*"
+
+const DAILY_CACHE = { [CACHE_CONTROL_HEADER]: CACHE_CONTROL.DAILY } as const
+
+const NOINDEX = { "X-Robots-Tag": ROBOTS.NOINDEX } as const
+
+const PLAIN_TEXT = { "Content-Type": withUtf8Charset(CONTENT_TYPE.PLAIN_TEXT) } as const
 
 export const STATIC_HEADER_RULES: readonly StaticHeaderRule[] = [
   { headers: { ...SECURITY_HEADERS, ...HTTPS_SECURITY_HEADERS }, path: `/${ANY}` },

@@ -141,9 +141,9 @@ Two rules follow from the table. First, every kind except the last can be made t
 
 A count about your repository should be computed by the build that publishes the page, from the same files the count is about. Most bundlers have a place for this. Vite’s plugin API calls it a virtual module: "Virtual modules allow you to pass build time information to the source files using normal ESM import syntax." A plugin computes the values when the build starts, and any page imports them like a normal module.
 
-Ours does the same one step earlier: `src/platform/build/generate-repository-facts.ts` runs before `bun run dev`, every build, the check and the tests, writes the facts to `.source/repository-facts/`, and pages import them like any other module. Its collectors in `src/platform/repository-facts-collector.ts` count test files, Playwright specs and UI components with globs, list the browser tests by asking Playwright, and read settings out of the tooling files themselves: the coverage threshold, the lint limits and the formatter widths from `vite.config.ts`, the Node version from `.nvmrc`, the Bun version from `package.json`, the number of CI shards from the workflow files. A few of their lines show how direct the measurements are:
+Ours does the same one step earlier: `src/lib/build/generate-repository-facts.ts` runs before `bun run dev`, every build, the check and the tests, writes the facts to `.source/repository-facts/`, and pages import them like any other module. Its collectors in `src/lib/build/repository-facts-collector.ts` count test files, Playwright specs and UI components with globs, list the browser tests by asking Playwright, and read settings out of the tooling files themselves: the coverage threshold, the lint limits and the formatter widths from `vite.config.ts`, the Node version from `.nvmrc`, the Bun version from `package.json`, the number of CI shards from the workflow files. A few of their lines show how direct the measurements are:
 
-```ts title="src/platform/repository-facts-collector.ts"
+```ts title="src/lib/build/repository-facts-collector.ts"
     e2eShards: readShards(E2E_WORKFLOW),
     e2eSpecs: countFiles(`${e2eSpecsPath}/*.spec.ts`),
     e2eSpecsPath,
@@ -152,7 +152,7 @@ Ours does the same one step earlier: `src/platform/build/generate-repository-fac
 
 The generator itself is about sixty lines. It writes each group, the facts and the tables that only the docs print, as a module whose type is the exact value it holds, so a page that reads a fact the generator no longer writes fails the type check, and a missing module fails the build rather than printing a default:
 
-```ts title="src/platform/build/generate-repository-facts.ts"
+```ts title="src/lib/build/generate-repository-facts.ts"
 export const literalType = (value: unknown): string => {
   if (Array.isArray(value)) {
     return `readonly [${value.map((item) => literalType(item)).join(", ")}]`
@@ -174,7 +174,7 @@ Three design choices make it trustworthy.
 
 **Refuse a configuration the docs cannot describe.** A page that says "coverage is held at 100%" assumes one threshold. If someone sets branches to 95 and lines to 100, the sentence becomes ambiguous. Our generator validates the configuration it reads with a schema, and the schema refuses four different thresholds:
 
-```ts title="src/platform/repository-facts-collector.ts"
+```ts title="src/lib/build/repository-facts-collector.ts"
 const thresholdsSchema = zod
   .object({ branches: zod.number(), functions: zod.number(), lines: zod.number(), statements: zod.number() })
   .refine(
@@ -226,7 +226,7 @@ Some text has to contain the value itself: a code excerpt, a table of routes, a 
 
 **Run the examples, or compare them with the source.** Rust builds this into its documentation tool: "rustdoc supports executing your documentation examples as tests. This makes sure that examples within your documentation are up to date and working." For a TypeScript site, executing every snippet is harder, so we compare instead. A code block whose title is a repository path must be an exact excerpt of that file:
 
-```ts title="src/platform/checks/check-content.ts"
+```ts title="src/lib/checks/check-content.ts"
 const isExcerpt = ({ code, path }: zod.infer<typeof quotedSourceGroupsSchema>): boolean =>
   existsSync(path) && readFileSync(path, "utf8").includes(code)
 

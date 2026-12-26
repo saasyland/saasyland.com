@@ -1,10 +1,6 @@
 import { getRequest } from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
-import { seedPolarCatalogue } from "~/src/platform/testing/mocks/polar"
-import { polarProductOf } from "~/src/platform/testing/mocks/polar-products"
-
 import { readOrFetchPriceSnapshot } from "~/src/integrations/polar/polar.prices"
 
 import { COUNTRY_HEADER } from "~/src/modules/_core/constants/api"
@@ -12,11 +8,14 @@ import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { toMinorUnits } from "~/src/modules/_core/utils/currency"
 import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
 import { buyerTierAmount, buyerTierPrice } from "~/src/modules/license/license.buyer"
-import { LICENSE_TIER, LICENSE_TIERS } from "~/src/modules/license/license.constants"
-import { PPP_COOKIE, PPP_DECLINED } from "~/src/modules/license/license.pricing"
+import { LICENSE_TIER, LICENSE_TIERS, PPP_COOKIE, PPP_DECLINED } from "~/src/modules/license/license.constants"
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
 
 import { TIER_PRICES } from "~/src/data/license"
+
+import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
+import { seedPolarCatalogue } from "~/src/lib/testing/mocks/polar"
+import { polarProductOf } from "~/src/lib/testing/mocks/polar-products"
 
 const receive = (headers: Readonly<Record<string, string>>): void => {
   vi.mocked(getRequest).mockReturnValue(new Request(TEST_APP_URL, { headers }))

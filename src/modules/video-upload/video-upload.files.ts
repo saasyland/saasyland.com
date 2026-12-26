@@ -1,15 +1,7 @@
-import { VIDEO_UPLOAD_KEY_PREFIX, VIDEO_UPLOAD_SOURCE_NAME } from "~/src/modules/video-upload/video-upload.constants"
-
-const EXTENSION_SEPARATOR = "."
-
-export const PART_FIELDS = {
-  PART: "part",
-  PART_NUMBER: "partNumber",
-  UPLOAD_ID: "uploadId",
-} as const
+import { PART_FIELDS, VIDEO_UPLOAD_KEY_PREFIX, VIDEO_UPLOAD_SOURCE_NAME } from "~/src/modules/video-upload/video-upload.constants"
 
 export const videoTitle = (fileName: string): string => {
-  const separator = fileName.lastIndexOf(EXTENSION_SEPARATOR)
+  const separator = fileName.lastIndexOf(".")
 
   return separator > 0 ? fileName.slice(0, separator) : fileName
 }

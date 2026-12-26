@@ -16,6 +16,8 @@ import { useFormLocale } from "~/src/hooks/use-form-locale"
 import { useSlugConflict } from "~/src/hooks/use-slug-conflict"
 import { uploadLessonVideo } from "~/src/hooks/use-video-upload"
 
+import { attemptAsync } from "~/src/lib/errors/result"
+
 const lessonFormSchema = lessonZodSchemas.createLesson.omit({ chapterId: true }).extend({ recording: zod.file().optional() })
 
 const NEW_LESSON: zod.input<typeof lessonFormSchema> = {
@@ -27,35 +29,41 @@ const NEW_LESSON: zod.input<typeof lessonFormSchema> = {
   title: { [I18N.DEFAULT_LOCALE]: "" },
 }
 
+interface SavedRecording extends Pick<zod.output<typeof lessonFormSchema>, "format" | "recording"> {
+  readonly id: string
+}
+
 export const useNewLessonForm = ({ chapterId, onSaved }: { readonly chapterId: string; readonly onSaved: () => void }) => {
   const t = useTranslations("pages.admin.courses.lesson")
   const queryClient = useQueryClient()
   const refuseTakenSlug = useSlugConflict({ controlId: "lesson-slug", message: "lessonSlugTaken" })
   const create = useMutation(courseEditorMutation({ ...createLessonMutation, queryClient }))
 
+  const uploadRecording = ({ format, id, recording }: SavedRecording): string => {
+    if (format === LESSON_FORMAT.VIDEO && recording) {
+      void uploadLessonVideo({ file: recording, lessonId: id, queryClient })
+
+      return t("savedUploading")
+    }
+
+    return t("saved")
+  }
+
   const form = useForm({
     defaultValues: NEW_LESSON,
     listeners: { onBlur: validateOnBlur },
 
-    onSubmit: ({ formApi, value: { recording, ...lesson } }) => {
-      create.mutate(
-        { ...lesson, chapterId },
-        {
-          onError: refuseTakenSlug(formApi),
+    onSubmit: async ({ formApi, value: { recording, ...lesson } }) => {
+      const created = await attemptAsync(() => create.mutateAsync({ ...lesson, chapterId }))
+      if (created.ok) {
+        toast.success(uploadRecording({ format: lesson.format, id: created.value.id, recording }), { id: LESSON_SAVED_TOAST_ID })
+        formApi.reset()
+        onSaved()
 
-          onSuccess: ({ id }) => {
-            if (lesson.format === LESSON_FORMAT.VIDEO && recording) {
-              void uploadLessonVideo({ file: recording, lessonId: id, queryClient })
-              toast.success(t("savedUploading"), { id: LESSON_SAVED_TOAST_ID })
-            } else {
-              toast.success(t("saved"), { id: LESSON_SAVED_TOAST_ID })
-            }
+        return
+      }
 
-            formApi.reset()
-            onSaved()
-          },
-        },
-      )
+      refuseTakenSlug(formApi)(created.error)
     },
 
     validators: { onChange: lessonFormSchema },

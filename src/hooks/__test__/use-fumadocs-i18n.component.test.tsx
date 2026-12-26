@@ -7,13 +7,13 @@ import { IntlProvider } from "use-intl/react"
 import { expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { loadLocaleMessages } from "~/src/platform/translations/i18n-messages"
-
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { useFumadocsI18n } from "~/src/hooks/use-fumadocs-i18n"
+
+import { loadLocaleMessages } from "~/src/lib/translations/i18n-messages"
 
 import fumadocsMessages from "~/messages/pl-PL/fumadocs.json"
 import { ROUTES } from "~/src/routes"

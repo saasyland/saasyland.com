@@ -3,8 +3,9 @@ import type { ComponentProps, JSX, ReactNode } from "react"
 import { ButtonContext } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import { cn } from "~/src/lib/cn"
-import { suggestEmail } from "~/src/lib/email-suggestion"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
+import { suggestEmail } from "~/src/lib/forms/email-suggestion"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
@@ -39,7 +40,7 @@ export const EmailSuggestion = ({ className, email, isShown, onAccept, ...props 
   return (
     <output className={cn("block text-body-sm text-pretty text-muted-foreground empty:sr-only", className)} {...props}>
       <ButtonContext value={button}>
-        {isShown && suggestion.length > 0 && t.rich("emailSuggestion", { ...SUGGESTION_TAGS, email: suggestion })}
+        {isShown && suggestion !== "" && t.rich("emailSuggestion", { ...SUGGESTION_TAGS, email: suggestion })}
       </ButtonContext>
     </output>
   )

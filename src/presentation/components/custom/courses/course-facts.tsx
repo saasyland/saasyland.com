@@ -2,10 +2,11 @@ import type { ComponentProps, JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import type { Course } from "~/src/modules/course/course.types"
 
-import { cn } from "~/src/lib/cn"
-import { wholeMinutes } from "~/src/lib/duration"
+import { wholeMinutes } from "~/src/lib/time/duration"
 
 import { RecordingNow } from "~/src/presentation/components/custom/courses/recording-now"
 

@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { useTreePath } from "fumadocs-ui/contexts/tree"
 
-import { folderPages } from "~/src/lib/docs-tree"
+import { folderPages } from "~/src/integrations/fumadocs/fumadocs.tree"
 
 import { DocsTreeLink } from "~/src/presentation/components/custom/docs/docs-tree-link"
 

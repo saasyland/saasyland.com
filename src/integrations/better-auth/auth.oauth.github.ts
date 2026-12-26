@@ -6,7 +6,7 @@ import { HTTP_METHOD } from "~/src/modules/_core/constants/api"
 
 import type { OAuthCredentials } from "~/src/data/auth"
 
-import { escapeXml } from "~/src/lib/sitemap"
+import { escapeXml } from "~/src/lib/seo/sitemap"
 
 const appSchema = zod.object({ client_id: zod.string(), client_secret: zod.string() })
 
@@ -57,5 +57,5 @@ export const readGitHubAppCredentials = async (code: string): Promise<OAuthCrede
     return { clientId, clientSecret }
   }
 
-  throw new Error(`GitHub answered ${String(response.status)} to the request for the keys of the new app. Run this command again.`)
+  throw new Error(`GitHub answered ${response.status} to the request for the keys of the new app. Run this command again.`)
 }

@@ -9,7 +9,14 @@ import * as zod from "zod"
 
 import { ROLE_VALUES, hasPermission } from "~/src/integrations/better-auth/auth.access"
 import { pageCallbackURL } from "~/src/integrations/better-auth/auth.callbacks"
-import { AUTH_PROVIDER, EMAIL_LINK_LIFETIME_SECONDS, TWO_FACTOR_CHALLENGE } from "~/src/integrations/better-auth/auth.constants"
+import {
+  AUTH_PROVIDER,
+  CHALLENGE_ID_LENGTH,
+  COOKIE_SEPARATOR,
+  EMAIL_LINK_LIFETIME_SECONDS,
+  REPEATED_SIGN_UP_PREFIX,
+  TWO_FACTOR_CHALLENGE,
+} from "~/src/integrations/better-auth/auth.constants"
 import { OWN_ROLE_CHANGE } from "~/src/integrations/better-auth/auth.errors"
 import { emailSchema, imageUrlSchema, nameSchema, strictPasswordSchema } from "~/src/integrations/better-auth/auth.zod"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -30,8 +37,8 @@ import { endOtherSessions } from "~/src/modules/session/use-cases/end-other-sess
 import { subscription } from "~/src/modules/subscription/subscription.schema"
 import { sendRepeatedSignUpEmail } from "~/src/modules/verification/use-cases/send-repeated-sign-up-email"
 
-import { logger } from "~/src/lib/logger"
-import { attemptAsync } from "~/src/lib/result"
+import { logger } from "~/src/lib/errors/logger"
+import { attemptAsync } from "~/src/lib/errors/result"
 
 import { ROUTES } from "~/src/routes"
 
@@ -94,8 +101,6 @@ const unconfirmedAccountSchema = zod.object({
 
 type UnconfirmedAccount = zod.infer<typeof unconfirmedAccountSchema>
 
-const REPEATED_SIGN_UP_PREFIX = "repeated-sign-up:"
-
 const repeatedSignUpSchema = zod.object({ name: zod.string(), password: zod.string(), userId: zod.string() })
 
 const repeatedSignUpValueSchema = zod
@@ -119,8 +124,6 @@ const passwordOnlySessionSchema = zod.object({ user: zod.object({ twoFactorEnabl
 const twoFactorTurnedOnSchema = zod.object({ newSession: twoFactorSignInSchema, session: passwordOnlySessionSchema })
 
 const redirectSchema = zod.string()
-
-const CHALLENGE_ID_LENGTH = 20
 
 const adminPasswordResetResponseSchema = zod.object({ status: zod.literal(true) })
 
@@ -285,10 +288,8 @@ export const endOtherSessionsOnTwoFactor = createAuthMiddleware(async (ctx) => {
   }
 })
 
-export const isWriteRequest = ({ request }: { readonly request?: Request | undefined }): boolean =>
+export const isWriteRequest = ({ request }: Pick<HookEndpointContext, "request">): boolean =>
   (request?.method ?? HTTP_METHOD.GET) !== HTTP_METHOD.GET
-
-const COOKIE_SEPARATOR = /;\s*/u
 
 export const ignoreShortcutCookiesOnWrites = createAuthMiddleware((ctx) => {
   const shortcuts = [

@@ -7,9 +7,10 @@ import { APP_NAVIGATION } from "~/src/data/navigation"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { AppSidebarPending } from "~/src/presentation/components/custom/app/app-sidebar-pending"
-import { Background } from "~/src/presentation/components/custom/background"
-import { PagePending } from "~/src/presentation/components/custom/page-pending"
-import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS } from "~/src/presentation/components/custom/workspace-styles"
+import { Background } from "~/src/presentation/components/custom/page/background"
+import { PagePending } from "~/src/presentation/components/custom/page/page-pending"
+
+import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS } from "~/src/presentation/styles/classes/page"
 
 import { ROUTES } from "~/src/routes"
 

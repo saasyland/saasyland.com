@@ -1,11 +1,11 @@
 import { type AbstractIntlMessages, type MarkupTranslationValues, type Messages, createTranslator } from "use-intl"
 
-import { present } from "~/src/platform/testing/lib/present"
-
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { type NamespaceEntry, buildMessageTree, toNamespace } from "~/src/integrations/use-intl/i18n.tree"
 
 import type { SiteEntry } from "~/src/data/navigation.constants"
+
+import { present } from "~/src/lib/testing/lib/present"
 
 const MESSAGE_KEY = "message"
 const WHITESPACE = /\s+/gu

@@ -3,15 +3,15 @@ import type { JSX, MouseEventHandler } from "react"
 import { cleanup, fireEvent, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-import { endScroll, scrollAnchoring } from "~/src/platform/testing/lib/scroll-anchoring"
-
 import { REDUCED_MOTION_QUERY, STEP_SCROLL, TRAVEL_SCROLL } from "~/src/modules/_core/constants/motion"
 
 import { useSectionLink } from "~/src/hooks/use-section-link"
 
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+
+import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { endScroll, scrollAnchoring } from "~/src/lib/testing/lib/scroll-anchoring"
 
 import { ROUTES } from "~/src/routes"
 

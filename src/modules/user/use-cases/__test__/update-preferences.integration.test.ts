@@ -1,9 +1,6 @@
 import { eq } from "drizzle-orm"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { TEST_APP_URL, createTestRequestUrl } from "~/src/platform/testing/lib/test-request"
-
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -13,6 +10,9 @@ import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { updatePreferencesMutation } from "~/src/modules/user/use-cases/update-preferences"
 import { user } from "~/src/modules/user/user.schema"
+
+import { executeMutation } from "~/src/lib/testing/lib/query"
+import { TEST_APP_URL, createTestRequestUrl } from "~/src/lib/testing/lib/test-request"
 
 import { ROUTES } from "~/src/routes"
 

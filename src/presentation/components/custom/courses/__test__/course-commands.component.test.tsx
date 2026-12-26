@@ -2,14 +2,14 @@ import type { QueryClient } from "@tanstack/react-query"
 import { within } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 import { currentCoursesQuery } from "~/src/modules/course/use-cases/get-current-courses"
+
+import { present } from "~/src/lib/testing/lib/present"
 
 import { renderAppPalette } from "~/src/presentation/components/custom/app/__test__/app-palette.fixtures"
 

@@ -16,8 +16,9 @@ import type { OAUTH_PROVIDERS } from "~/src/data/auth"
 import { AlertDialogTrigger } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
 
-import { ConfirmDialog } from "~/src/presentation/components/custom/confirm-dialog"
-import { SETTINGS_ACTIONS_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
+import { ConfirmDialog } from "~/src/presentation/components/custom/feedback/confirm-dialog"
+
+import { SETTINGS_ACTIONS_CLASS } from "~/src/presentation/styles/classes/settings"
 
 interface ConnectedAccountActionsProps {
   readonly provider: (typeof OAUTH_PROVIDERS)[number]

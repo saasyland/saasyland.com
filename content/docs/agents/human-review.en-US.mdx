@@ -28,7 +28,7 @@ The agent changes one of these paths only when the task needs it. It names each 
 
 ## The label check [#the-label-check]
 
-`.github/workflows/human-review.yml` runs the `Human review label` job on a pull request when it is opened, reopened or marked ready for review, when new commits reach it, and when a label is added or removed. The workflow runs on `pull_request_target`, so GitHub takes it from the default branch. It checks out the default branch, lists the files the pull request changes, renamed files under both names, and runs that branch's `src/platform/ci/verify-human-review.ts` on the list. The list, the script and the workflow that judge a pull request all come from `main`, and no code of the pull request runs.
+`.github/workflows/human-review.yml` runs the `Human review label` job on a pull request when it is opened, reopened or marked ready for review, when new commits reach it, and when a label is added or removed. The workflow runs on `pull_request_target`, so GitHub takes it from the default branch. It checks out the default branch, lists the files the pull request changes, renamed files under both names, and runs that branch's `src/lib/ci/verify-human-review.ts` on the list. The list, the script and the workflow that judge a pull request all come from `main`, and no code of the pull request runs.
 
 - A pull request that changes no path under human review passes.
 - One that changes such a path fails, and the message lists the paths, until a person who has read the change adds the `human-review-approved` label. Adding it runs the check again, and it passes. `AGENTS.md` tells every agent never to add the label.
@@ -54,7 +54,7 @@ The ruleset that protects `main` requires this check, so a pull request that cha
 
 ## Hooks [#hooks]
 
-After each file Claude Code edits or writes, `src/platform/agent-hooks/format-edited-file.ts` runs `vp fmt` on it, and `vp lint --fix` too for a JavaScript or TypeScript file. A file outside the repository is left alone. When the linter still reports a problem, the hook hands its output back to the agent, which fixes it before it goes on. When a session starts, `src/platform/agent-hooks/output-free-test-port.ts` names a free browser test port ([Set up your agent](/docs/agents/set-up#worktree-and-port)).
+After each file Claude Code edits or writes, `src/lib/agent-hooks/format-edited-file.ts` runs `vp fmt` on it, and `vp lint --fix` too for a JavaScript or TypeScript file. A file outside the repository is left alone. When the linter still reports a problem, the hook hands its output back to the agent, which fixes it before it goes on. When a session starts, `src/lib/agent-hooks/output-free-test-port.ts` names a free browser test port ([Set up your agent](/docs/agents/set-up#worktree-and-port)).
 
 ## What a merge does by itself [#what-a-merge-does-by-itself]
 

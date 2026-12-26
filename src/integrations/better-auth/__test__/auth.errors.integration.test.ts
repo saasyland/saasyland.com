@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { present } from "~/src/platform/testing/lib/present"
-import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
-
 import {
   browserHeaders,
   browserRequest,
@@ -18,7 +15,9 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
-import { searchText } from "~/src/lib/search-params"
+import { searchText } from "~/src/lib/http/search-params"
+import { present } from "~/src/lib/testing/lib/present"
+import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
 
 import { ROUTES } from "~/src/routes"
 
@@ -40,8 +39,6 @@ const signInWithUnknownAccount = (ip: string): Promise<Response> =>
     }),
   )
 
-const LAST = -1
-
 const redirectError = (response: Response): { error: string | undefined; pathname: string } => {
   const location = new URL(response.headers.get("location") ?? "", TEST_APP_URL)
 
@@ -56,8 +53,10 @@ describe("Better Auth responses mapped to user-facing errors", () => {
       responses.push(await signInWithUnknownAccount(ip))
     }
 
-    const rejected = zod.instanceof(Response).parse(responses.at(0))
-    const limited = zod.instanceof(Response).parse(responses.at(LAST))
+    const [firstResponse] = responses
+    const [lastResponse] = responses.toReversed()
+    const rejected = zod.instanceof(Response).parse(firstResponse)
+    const limited = zod.instanceof(Response).parse(lastResponse)
 
     expect(rejected.status).toBe(HTTP_STATUS.UNAUTHORIZED)
     expect(authErrorKey(await readClientError(rejected))).toBe("invalidEmailOrPassword")

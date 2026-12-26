@@ -1,8 +1,8 @@
 import type { ComponentProps, JSX } from "react"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { SECTION_CLASSES } from "~/src/presentation/components/custom/section-styles"
+import { SECTION_CLASSES } from "~/src/presentation/styles/classes/page"
 
 interface ProductSectionProps extends ComponentProps<"section"> {
   readonly title: string

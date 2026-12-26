@@ -53,15 +53,15 @@ metaTitle: "ルート一覧：ページ、API パス、ガード"
 
 `/*` はほかのどのルートにも一致しないパスです。`_site._marketing.$.tsx` が `notFound()` を投げるため、サーバーはリクエストごとにレンダリングする「ページが見つからない場合」のページを 404 で返します（[ページが見つからない場合](/docs/features/landing-page#not-found-page)を参照）。
 
-`/blog/rss.xml` にはルートファイルがありません。`src/platform/build/generate-seo-files.ts` がビルドの後に各言語のフィードを書き出します（[フィード](/docs/features/blog#feed)を参照）。
+`/blog/rss.xml` にはルートファイルがありません。`src/lib/build/generate-seo-files.ts` がビルドの後に各言語のフィードを書き出します（[フィード](/docs/features/blog#feed)を参照）。
 
 `/.well-known/security.txt` にもルートファイルはありません。同じスクリプトが `src/modules/_core/constants/security-txt.ts` から書き出します（[セキュリティポリシー](/docs/project/security-policy#report)を参照）。
 
-`/sitemap-pages.xml` にもルートファイルはありません。同じスクリプトが書き出します。それと `/sitemap-courses.xml` を指定するインデックスである `/sitemap.xml` には、`src/platform/worker/request-handlers.ts` のリクエストハンドラーが、各サイトマップが最後に変わった日付を付けて応答します（[サイトマップインデックス](/docs/features/seo#sitemap-index)を参照）。
+`/sitemap-pages.xml` にもルートファイルはありません。同じスクリプトが書き出します。それと `/sitemap-courses.xml` を指定するインデックスである `/sitemap.xml` にはサーバールート `sitemap[.]xml.ts` があり、各サイトマップが最後に変わった日付を付けて応答します（[サイトマップインデックス](/docs/features/seo#sitemap-index)を参照）。
 
 ## コース
 
-`/courses` レイアウト（`_site._marketing.courses.tsx`）はブログと同じく `_site` と `_marketing` のレイアウトの中にあり、ガードはありません。各レッスンのアクセスレベルはサーバーが確認します（[コース](/docs/features/courses)を参照）。これらのページはリクエストごとに D1 を読むため、プリレンダリングされません。`/sitemap-courses.xml` にはルートファイルがなく、`src/platform/worker/request-handlers.ts` のリクエストハンドラーが D1 から応答します（[コースのサイトマップ](/docs/features/seo#course-sitemap)を参照）。
+`/courses` レイアウト（`_site._marketing.courses.tsx`）はブログと同じく `_site` と `_marketing` のレイアウトの中にあり、ガードはありません。各レッスンのアクセスレベルはサーバーが確認します（[コース](/docs/features/courses)を参照）。これらのページはリクエストごとに D1 を読むため、プリレンダリングされません。サーバールート `sitemap-courses[.]xml.ts` が、`/sitemap-courses.xml` に D1 から応答します（[コースのサイトマップ](/docs/features/seo#course-sitemap)を参照）。
 
 | パス                         | 定数               | ルートファイル                                                       |
 | ---------------------------- | ------------------ | -------------------------------------------------------------------- |
@@ -145,13 +145,13 @@ CLI ライセンス API のパスは、そのコントラクトである `@saasy
 
 ## メディア
 
-`/media/<expiry>.<signature>/<videoId>/<file>` は署名済みの動画ファイルを配信します。`ROUTES` の定数もルートファイルもありません。`REQUEST_HANDLERS`（`src/platform/worker/request-handlers.ts`）のエントリーがロケールミドルウェアより前に `serveMedia` へ渡すため、ローカライズされることはありません。[Cloudflare R2](/docs/integrations/cloudflare-r2) を参照してください。
+`/media/<expiry>.<signature>/<videoId>/<file>` は署名済みの動画ファイルを配信します。`ROUTES` の定数はありません。サーバールート `media.$.ts` が `serveMedia` で応答し、`/media/` 配下のアドレスはローカライズされません。[Cloudflare R2](/docs/integrations/cloudflare-r2) を参照してください。
 
-`/media/covers/<courseId>/<file>` は公開されているコースのカバー画像を `serveCover` で、`/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>` は署名済みのレッスンの資料を `serveAttachment` で配信します。それぞれのプレフィックスが `REQUEST_HANDLERS` の独立したエントリーで、動画の `/media/` エントリーより前にあるため、これらもローカライズされることはありません。[コースのカバー画像](/docs/features/courses#course-covers)を参照してください。 `serveBusinessLogo`（`src/modules/business-profile/business-profile.delivery.ts`）は `/media/logos/` 配下の事業者のロゴに応答し、一覧の先頭に置かれます。
+その配下のアドレスには、さらに 3 つのサーバールートが応答します。`media.covers.$.ts` は公開されているコースのカバー画像 `/media/covers/<courseId>/<file>` に `serveCover` で（[コースのカバー画像](/docs/features/courses#course-covers)）、`media.downloads.$.ts` は署名済みのレッスンの資料 `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>` に `serveAttachment` で、`media.logos.$.ts` は事業者のロゴ `/media/logos/<file>` に `serveBusinessLogo`（`src/modules/business-profile/business-profile.delivery.ts`）で応答します。`bundles.$.ts` は、`/bundles/` 配下の CLI のテンプレートバンドルに `serveBundle` で応答します（[CLI ライセンス API](/docs/features/cli-licence-api#template-bundles)）。
 
 <RepositoryFact name="cliBundleUrlPath" /> は、同じように `serveBundle` を通じて CLI
-の署名済みのテンプレートバンドルを配信し、そのプレフィックスは `src/platform/static-files.ts` の `BUNDLE_PATH_PREFIX` から取得します。[CLI
-ライセンス API](/docs/features/cli-licence-api#template-bundles) を参照してください。
+の署名済みのテンプレートバンドルを配信し、そのプレフィックスは `src/modules/_core/constants/static-files.ts` の `BUNDLE_PATH_PREFIX`
+から取得します。[CLI ライセンス API](/docs/features/cli-licence-api#template-bundles) を参照してください。
 
 ## 関連ページ
 

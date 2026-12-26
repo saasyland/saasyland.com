@@ -4,8 +4,6 @@ import type { models } from "@polar-sh/sdk/2026-10"
 import { eq } from "drizzle-orm"
 import { describe, expect, it } from "vite-plus/test"
 
-import { type PolarProduct, polarCustomer, polarSubscription } from "~/src/platform/testing/lib/polar"
-
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR_RECURRING_INTERVAL, POLAR_SUBSCRIPTION_STATUS } from "~/src/integrations/polar/polar.constants"
 
@@ -13,6 +11,8 @@ import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { subscription } from "~/src/modules/subscription/subscription.schema"
 import { recordSubscription } from "~/src/modules/subscription/use-cases/record-subscription"
 import { user } from "~/src/modules/user/user.schema"
+
+import { type PolarProduct, polarCustomer, polarSubscription } from "~/src/lib/testing/lib/polar"
 
 const PRODUCT = {
   id: "product-monthly",

@@ -5,7 +5,7 @@ import type { SQLiteSelect } from "drizzle-orm/sqlite-core"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { anyContains, flagIs, withinDates, withinNumbers } from "~/src/integrations/drizzle-orm/drizzle.search"
+import { anyContains, flagIs, sortedBy, withinDates, withinNumbers } from "~/src/integrations/drizzle-orm/drizzle.search"
 
 import { ORDER_QUERY_KEYS } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
@@ -55,7 +55,7 @@ export const getCustomers = createServerFn({ method: "GET" })
   .validator((input: Order["getCustomers"]) => orderZodSchemas.getCustomers.parse(input))
   .handler(async ({ data }) => {
     const where = matching({ filters: data.filters, search: data.search })
-    const requestedOrder = data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id]))
+    const requestedOrder = sortedBy({ columns: sortColumns, sorting: data.sorting })
     const ordering = [...requestedOrder, desc(customers.lastOrderAt), asc(customers.customerId)]
     const onRequestedPage = <Query extends SQLiteSelect>(query: Query) =>
       query
@@ -92,13 +92,13 @@ export const getCustomers = createServerFn({ method: "GET" })
     const revenueOf = Map.groupBy(revenue, ({ customerId }) => customerId)
 
     return {
-      rows: rows.map(({ customerId, lastOrderAt, orders, user: buyer }) => ({
-        customerId,
-        id: customerId,
-        lastOrderAt,
-        orders,
-        revenue: revenueByCurrency(revenueOf.get(customerId) ?? []),
-        user: buyer,
+      rows: rows.map((row) => ({
+        customerId: row.customerId,
+        id: row.customerId,
+        lastOrderAt: row.lastOrderAt,
+        orders: row.orders,
+        revenue: revenueByCurrency(revenueOf.get(row.customerId) ?? []),
+        user: row.user,
       })),
       total: totals.reduce((sum, { total }) => sum + total, 0),
     }
@@ -106,6 +106,6 @@ export const getCustomers = createServerFn({ method: "GET" })
 
 export const getCustomersPageQuery = (input: Order["getCustomers"] = {}) =>
   queryOptions<Awaited<ReturnType<typeof getCustomers>>>({
-    queryFn: () => getCustomers({ data: input }),
+    queryFn: ({ signal }) => getCustomers({ data: input, signal }),
     queryKey: [...ORDER_QUERY_KEYS.CUSTOMERS, orderZodSchemas.getCustomers.parse(input)],
   })

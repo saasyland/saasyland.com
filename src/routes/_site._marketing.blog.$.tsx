@@ -5,15 +5,15 @@ import { useTranslations } from "use-intl/react"
 import { loadBlogIndex } from "virtual:content-indexes"
 
 import { relatedBlogPosts, toBlogPostLink, toBlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
+import { preloadBlogContent } from "~/src/integrations/fumadocs/fumadocs.blog-content"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { OPEN_GRAPH_TYPE } from "~/src/modules/_core/constants/seo"
 
-import { preloadBlogContent } from "~/src/lib/blog-content"
-import { buildBlogPostStructuredData, pageAuthor } from "~/src/lib/blog-seo"
-import { notFoundHead } from "~/src/lib/not-found"
-import { buildPageHead } from "~/src/lib/seo"
+import { buildBlogPostStructuredData, pageAuthor } from "~/src/lib/blog/blog-seo"
+import { notFoundHead } from "~/src/lib/seo/not-found"
+import { buildPageHead } from "~/src/lib/seo/seo"
 
 import { BackToBlogLink } from "~/src/presentation/components/custom/blog/back-to-blog-link"
 import { BlogPostPending } from "~/src/presentation/components/custom/blog/blog-post-pending"
@@ -27,8 +27,8 @@ import { PostRelated } from "~/src/presentation/components/custom/blog/post-rela
 import { PostShare } from "~/src/presentation/components/custom/blog/post-share"
 import { PostSummary } from "~/src/presentation/components/custom/blog/post-summary"
 import { PostToc } from "~/src/presentation/components/custom/blog/post-toc"
-import { InlineTableOfContents } from "~/src/presentation/components/custom/inline-table-of-contents"
-import { StructuredData } from "~/src/presentation/components/custom/structured-data"
+import { StructuredData } from "~/src/presentation/components/custom/document/structured-data"
+import { InlineTableOfContents } from "~/src/presentation/components/custom/navigation/inline-table-of-contents"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"

@@ -5,14 +5,8 @@ import { useTranslations } from "use-intl/react"
 
 import { APP_RESOURCE_NAVIGATION } from "~/src/data/navigation"
 
-import {
-  SidebarGroup,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarMenuLink,
-  useSidebar,
-} from "~/src/presentation/components/shadcn/sidebar"
+import { SidebarGroup, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "~/src/presentation/components/shadcn/sidebar"
+import { SidebarMenuLink } from "~/src/presentation/components/shadcn/sidebar/sidebar-menu-link"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 

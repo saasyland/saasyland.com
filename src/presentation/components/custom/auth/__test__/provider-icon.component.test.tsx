@@ -1,9 +1,9 @@
 import { render } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { markupOf } from "~/src/platform/testing/lib/skeleton"
-
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
+
+import { markupOf } from "~/src/lib/testing/lib/skeleton"
 
 import { ProviderIcon } from "~/src/presentation/components/custom/auth/provider-icon"
 import { Github } from "~/src/presentation/components/custom/icons/github"

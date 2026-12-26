@@ -9,7 +9,7 @@ import { blogSchema } from "~/src/integrations/fumadocs/fumadocs.schema"
 
 import { BLOG_TAG } from "~/src/data/blog"
 
-import { cliGeneratedAnswers } from "~/src/lib/cli"
+import { cliGeneratedAnswers } from "~/src/lib/cli/cli"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"

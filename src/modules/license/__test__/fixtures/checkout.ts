@@ -2,16 +2,16 @@ import type { models } from "@polar-sh/sdk/2026-10"
 import { getRequest } from "@tanstack/react-start/server"
 import { vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
-import { polarCheckouts } from "~/src/platform/testing/mocks/polar-checkouts"
-
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { COUNTRY_HEADER } from "~/src/modules/_core/constants/api"
 import type { LicenseTier } from "~/src/modules/license/license.constants"
 import { startCheckoutMutation } from "~/src/modules/license/use-cases/start-checkout"
+
+import { present } from "~/src/lib/testing/lib/present"
+import { executeMutation } from "~/src/lib/testing/lib/query"
+import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
+import { polarCheckouts } from "~/src/lib/testing/mocks/polar-checkouts"
 
 export const RETURN_PATH = "/pl-PL/app/license?tier=complete"
 
@@ -28,7 +28,7 @@ export interface BrowserState {
 export const actAs = ({ buyer: { headers }, cookie = "", country = "US" }: BrowserState & { readonly buyer: Buyer }): void => {
   const requestHeaders = new Headers(headers)
   requestHeaders.set(COUNTRY_HEADER, country)
-  if (cookie.length > 0) {
+  if (cookie !== "") {
     requestHeaders.set("cookie", `${requestHeaders.get("cookie") ?? ""}; ${cookie}`)
   }
 

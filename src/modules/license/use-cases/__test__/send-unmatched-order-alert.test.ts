@@ -4,8 +4,6 @@ import type { models } from "@polar-sh/sdk/2026-10"
 import { createHash } from "node:crypto"
 import { afterEach, assert, describe, expect, it, vi } from "vite-plus/test"
 
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import { POLAR_DASHBOARD_HOSTS, polarServerOf } from "~/src/integrations/polar/polar.boot"
 import { POLAR_ORGANIZATION_SLUG } from "~/src/integrations/polar/polar.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -13,6 +11,8 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { LICENSE_EMAIL_PURPOSE, LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { sendUnmatchedOrderAlert } from "~/src/modules/license/use-cases/send-unmatched-order-alert"
+
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import messages from "~/messages/en-US/emails.unmatched-order-alert-email.json"
 import { CONTACT_EMAIL, NOTIFICATIONS_EMAIL } from "~/src/presentation/branding"

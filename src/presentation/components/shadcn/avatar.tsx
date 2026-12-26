@@ -1,6 +1,6 @@
 import { type ComponentProps, useCallback, useState } from "react"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 const Avatar = ({
   className,
@@ -23,7 +23,7 @@ const Avatar = ({
 type ImageState = "loading" | "loaded" | "error"
 
 const AvatarImage = ({ className, alt, src, ...props }: ComponentProps<"img">) => {
-  const [state, setState] = useState<ImageState>(() => (typeof src === "string" && src.length > 0 ? "loading" : "error"))
+  const [state, setState] = useState<ImageState>(() => (src ? "loading" : "error"))
 
   const handleLoad = useCallback(() => {
     setState("loaded")

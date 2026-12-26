@@ -2,12 +2,12 @@ import { screen, within } from "@testing-library/react"
 import { createTranslator } from "use-intl"
 import { describe, expect, it } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-
 import { ROLES, ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { SETTINGS_TAB } from "~/src/data/auth"
+
+import { present } from "~/src/lib/testing/lib/present"
 
 import {
   CREDENTIAL_ACCOUNT,

@@ -12,27 +12,24 @@ Coloque o trabalho em uma função sem argumentos, ao lado do código a que ele 
 
 - Uma execução pode se perder, por exemplo enquanto a Cloudflare propaga um horário alterado, então leia o estado da sua fonte em vez de supor que a última execução aconteceu.
 - Grave valores completos em vez de incrementá-los, para que uma segunda execução não mude nada.
-- Deixe um erro chegar a quem a chamou. O Worker o registra nos logs, e a execução seguinte tenta de novo.
+- Deixe um erro chegar a quem a chamou. O Worker o registra nos logs, marca a execução como falha, e a execução seguinte tenta de novo.
 
 ## 2. Adicione-a à lista
 
-Adicione um elemento a `SCHEDULED_TASKS`. Ele importa o seu módulo quando é executado, então a tarefa não aumenta o código que o Worker carrega para um visitante:
+O Worker carrega `workers.scheduled-tasks.ts` a cada inicialização a frio, e o build falha quando essa inicialização contém o Drizzle ou o SDK do Resend, então meça antes se uma tarefa precisar de um deles ([Mantenha pequeno o grafo de inicialização do Worker](/docs/conventions/performance/worker#keep-the-workers-boot-graph-small)). Importe a função no topo do arquivo e adicione um elemento a `SCHEDULED_TASKS`:
 
-```ts title="src/platform/worker/scheduled-tasks.ts"
-  {
-    run: () => import("~/src/integrations/github/github.stars").then(({ refreshStarCount }) => refreshStarCount()),
-    schedule: REFRESH_SCHEDULE,
-  },
+```ts title="src/integrations/cloudflare-workers/workers.scheduled-tasks.ts"
+  { run: refreshStarCount, schedule: REFRESH_SCHEDULE },
 ```
 
-Tarefas com o mesmo horário são executadas ao mesmo tempo. Quando uma falha, as outras terminam assim mesmo.
+Tarefas com o mesmo horário são executadas ao mesmo tempo. Quando uma falha, as outras terminam assim mesmo, e então a execução falha.
 
 ## 3. Dê um horário a ela
 
 `REFRESH_SCHEDULE` serve para uma tarefa que pode ser executada a cada <RepositoryFact name="refreshScheduleHours" unit="hour" />. Para outro ritmo, adicione uma constante ao lado dela em `src/modules/_core/constants/schedule.ts`:
 
 ```ts title="src/modules/_core/constants/schedule.ts"
-export const REFRESH_SCHEDULE = `0 */${String(REFRESH_SCHEDULE_HOURS)} * * *`
+export const REFRESH_SCHEDULE = `0 */${REFRESH_SCHEDULE_HOURS} * * *`
 ```
 
 Depois adicione-a a `triggers` em `cloudflare.config.ts`, que uma pessoa revisa ([Permissões e revisão humana](/docs/agents/human-review)):
@@ -57,7 +54,7 @@ O Worker do build de teste executa cada tarefa uma vez antes de responder à pri
 
 ## 5. Acompanhe-a
 
-Uma tarefa que falha aparece nos logs como `worker.scheduled-task.failed`, com o horário e o erro. No painel da Cloudflare, as configurações do Worker mostram as últimas execuções em **Trigger Events**.
+Uma tarefa que falha aparece uma única vez nos logs como `worker.scheduled-task.failed`, com o horário e o erro. Quando todas as tarefas terminam, `scheduled` é rejeitada com um único `AggregateError` das falhas, de modo que a Cloudflare registra a execução como falha em vez de bem-sucedida. No painel da Cloudflare, as configurações do Worker mostram as últimas execuções, com o resultado, em **Trigger Events**.
 
 ## Páginas relacionadas
 

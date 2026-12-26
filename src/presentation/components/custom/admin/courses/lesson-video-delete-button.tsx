@@ -15,7 +15,7 @@ import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { AlertDialogTrigger } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
 
-import { ConfirmDialog } from "~/src/presentation/components/custom/confirm-dialog"
+import { ConfirmDialog } from "~/src/presentation/components/custom/feedback/confirm-dialog"
 
 const route = getRouteApi("/admin/courses/$courseId_/lessons/$lessonId")
 
@@ -31,7 +31,8 @@ export const LessonVideoDeleteButton = ({ video }: LessonVideoDeleteButtonProps)
   const { lessonId } = route.useParams()
 
   const others = video.lessonCount - 1
-  const action = others > 0 ? "detach" : "remove"
+  const isShared = others > 0
+  const action = isShared ? t("detach") : t("remove")
 
   const remove = useMutation(
     courseEditorMutation({
@@ -42,7 +43,7 @@ export const LessonVideoDeleteButton = ({ video }: LessonVideoDeleteButtonProps)
       },
 
       onSuccess: ({ deleted }) => {
-        toast.success(t(deleted ? "removed" : "detached"))
+        toast.success(deleted ? t("removed") : t("detached"))
       },
 
       queryClient,
@@ -53,16 +54,16 @@ export const LessonVideoDeleteButton = ({ video }: LessonVideoDeleteButtonProps)
     <AlertDialogTrigger>
       <Button className="hover:text-destructive" isPending={remove.isPending} size="sm" variant="ghost">
         <Trash2 aria-hidden className="size-4" />
-        {t(action)}
+        {action}
       </Button>
       <ConfirmDialog
         cancel={t("keep")}
-        confirm={t(action)}
-        description={t(`${action}Body`, { count: others, title: video.title })}
+        confirm={action}
+        description={isShared ? t("detachBody", { count: others, title: video.title }) : t("removeBody", { title: video.title })}
         onPress={() => {
           remove.mutate({ lessonId })
         }}
-        title={t(`${action}Title`)}
+        title={isShared ? t("detachTitle") : t("removeTitle")}
       />
     </AlertDialogTrigger>
   )

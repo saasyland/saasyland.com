@@ -49,7 +49,7 @@ metaDescription: "cloudflare.config.ts の 4 つのモード、各モードの�
 | `CLOUDFLARE_DATABASE_ID`、`CLOUDFLARE_ACCESS_TOKEN` | Drizzle Kit の D1 HTTP ドライバーが、`CLOUDFLARE_ACCOUNT_ID` とともに `.env.preview` または `.env.production` から読み取り、`db:studio:*` と `db:introspect:*` に使います。Worker のシークレットにはなりません |
 | `LOCAL_ADMIN_PASSWORD`                              | `bun run db:seed:local` が作成するローカルの管理者のパスワード（任意）。Worker のシークレットにはなりません                                                                                                    |
 | `FFMPEG`、`FFPROBE`                                 | `scripts/publish-video.ts` で使う FFmpeg と ffprobe のバイナリ（任意）。デフォルトは `ffmpeg` と `ffprobe`                                                                                                     |
-| `VP`                                                | `src/platform/d1-execute.ts` と `src/platform/video-pipeline.ts` が `cf` を実行する Vite+ のバイナリ（任意）。デフォルトは `node_modules/.bin/vp`                                                              |
+| `VP`                                                | `src/integrations/cloudflare-d1/d1.database.ts` と `src/modules/video/video.pipeline.ts` が `cf` を実行する Vite+ のバイナリ（任意）。デフォルトは `node_modules/.bin/vp`                                      |
 | `VITE_GITHUB_TEST_STAR_COUNT`                       | `test` Worker の GitHub のテストダブルが固定のスター数の代わりに返すスター数（任意）。`build:test` のビルド時に読み取ります。README のメディアを録画する前に、GitHub 上のリポジトリのスター数を設定します      |
 
 `VITE_` 変数は `VITE_GITHUB_TEST_STAR_COUNT` だけで、`src/types/vite-env.d.ts` で宣言しています。公開 URL とドメインは `src/presentation/branding` の定数です。
@@ -69,13 +69,13 @@ metaDescription: "cloudflare.config.ts の 4 つのモード、各モードの�
 
 <RepositoryTable columns={["バインディング", "development", "test", "preview", "production"]} name="workerBindings" />
 
-どのモードも、さらに `ASSETS` をビルドの静的ファイルに、`ANALYTICS` を Analytics Engine のデータセットにバインドします。このデータセットは `development` と `test` では書き込みを破棄します。すべてのテスト実行に含まれる `src/platform/__test__/cloudflare-config.test.ts` は、あるモードが `development` と異なる D1、KV、R2 の名前をバインドしている場合、`cf deploy --no-provision` が決してリソースを作成しないよう `preview` か `production` が ID や名前のないリソースを残している場合、この 2 つが互いに、または `development` や `test` とリソースを共有している場合、そして `development` か `test` がリモートのリソースに接続する場合に失敗します。R2 バケットは名前でバインドされ、デプロイの前に存在している必要があります。`development` と `test` のバケットはローカルにあり、準備は必要ありません。
+どのモードも、さらに `ASSETS` をビルドの静的ファイルに、`ANALYTICS` を Analytics Engine のデータセットにバインドします。このデータセットは `development` と `test` では書き込みを破棄します。すべてのテスト実行に含まれる `src/integrations/cloudflare-workers/__test__/workers.config.test.ts` は、あるモードが `development` と異なる D1、KV、R2 の名前をバインドしている場合、`cf deploy --no-provision` が決してリソースを作成しないよう `preview` か `production` が ID や名前のないリソースを残している場合、この 2 つが互いに、または `development` や `test` とリソースを共有している場合、そして `development` か `test` がリモートのリソースに接続する場合に失敗します。R2 バケットは名前でバインドされ、デプロイの前に存在している必要があります。`development` と `test` のバケットはローカルにあり、準備は必要ありません。
 
 開発環境ではローカルのバインディングだけを使うため、`bun run dev` がプレビューや本番のデータに触れることはありません。各バインディングがローカルである理由は[データベース](/docs/tooling/database#three-databases)で説明しています。開発サーバーの実行中は、<RepositoryFact name="devServerOrigin" /> の `/cdn-cgi/local/explorer` にある Local Explorer で、ローカルの D1、KV、R2 のデータを確認できます。どの環境でもコースは同じです。ローカルでは `bun run db:seed:local` がカリキュラムをインポートし、プレビューには `bun run courses:sync:preview` が本番の公開済みコースをコピーします（[各環境のコースデータ](/docs/tooling/database#course-data-in-each-environment)）。
 
 ## テスト [#tests]
 
-Vitest は `test.env` を通じて `.env.test` を読み込み、`cloudflare:workers` を `src/platform/testing/mocks/cloudflare.ts` に解決します。これによりインメモリの D1、KV、R2 バインディングごとのバケットが提供されます。`src/platform/testing/mocks/cache.ts` は Workers のキャッシュをスタブします。Playwright は `test` モードと、そのエントリーである `src/platform/testing/worker.ts` を使います。どちらも本物の認証情報を必要としません。
+Vitest は `test.env` を通じて `.env.test` を読み込み、`cloudflare:workers` を `src/lib/testing/mocks/cloudflare.ts` に解決します。これによりインメモリの D1、KV、R2 バインディングごとのバケットが提供されます。`src/lib/testing/mocks/cache.ts` は Workers のキャッシュをスタブします。Playwright は `test` モードと、そのエントリーである `src/lib/testing/worker.ts` を使います。どちらも本物の認証情報を必要としません。
 
 ## 関連ページ
 

@@ -4,7 +4,7 @@ import { env } from "cloudflare:workers"
 
 import { type SQL, eq } from "drizzle-orm"
 
-import { deleteObjectsOfDeletedRows } from "~/src/integrations/cloudflare/r2.utils"
+import { deleteObjectsOfDeletedRows } from "~/src/integrations/cloudflare-r2/r2.utils"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"

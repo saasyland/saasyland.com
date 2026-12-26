@@ -53,11 +53,11 @@ metaTitle: "パフォーマンス：ページのサイズと HTML の予算"
 
 ページは英語だけでなく、文章が最も長いウクライナ語でも、圧縮せずに `curl -s -H "Accept-Encoding: identity" -o /dev/null -w "%{size_download}" <url>` で計測します。すべてのページにマークアップを加えるプルリクエストは、スマートフォン用メニューのプルリクエストが 10.3 KB と記載したように、増える量を書きます。
 
-`src/platform/build/verify-build.ts` は、プリレンダーしたページの HTML が <RepositoryFact name="pageHtmlMaxKilobytes" /> KB を超えるとビルドを失敗させ（`src/modules/_core/constants/performance.ts` の `PAGE_HTML_MAX_KILOBYTES`）、該当するページをそれぞれのサイズとともに挙げます。ビルドが通ると、最も重いページとそのサイズを出力します。この予算は最も重いページにおよそ 5 分の 1 の余裕を残し、Bing の上限を大きく下回ります。予算に達したページは、予算を引き上げるのではなく、「[長いリストは項目のスタイルをコンテナから指定する](#a-long-list-styles-its-items-from-the-container)」と「[増え続けるリストはページに分ける](#a-list-that-keeps-growing-is-paginated)」にあるように、繰り返す要素をコンテナからスタイル指定するか、増え続けるリストを複数のページに分けます。Worker がリクエストごとに描画するページ、たとえばコースのページやサインインはビルドの出力に含まれないため、上のコマンドで計測します。
+`src/lib/build/verify-build.ts` は、プリレンダーしたページの HTML が <RepositoryFact name="pageHtmlMaxKilobytes" /> KB を超えるとビルドを失敗させ（`src/modules/_core/constants/performance.ts` の `PAGE_HTML_MAX_KILOBYTES`）、該当するページをそれぞれのサイズとともに挙げます。ビルドが通ると、最も重いページとそのサイズを出力します。この予算は最も重いページにおよそ 5 分の 1 の余裕を残し、Bing の上限を大きく下回ります。予算に達したページは、予算を引き上げるのではなく、「[長いリストは項目のスタイルをコンテナから指定する](#a-long-list-styles-its-items-from-the-container)」と「[増え続けるリストはページに分ける](#a-list-that-keeps-growing-is-paginated)」にあるように、繰り返す要素をコンテナからスタイル指定するか、増え続けるリストを複数のページに分けます。Worker がリクエストごとに描画するページ、たとえばコースのページやサインインはビルドの出力に含まれないため、上のコマンドで計測します。
 
 ## ページの種類ごとに予算内に収める [#each-kind-of-page-stays-within-its-budgets]
 
-ページはこの上限に近づくずっと前からスマートフォンで遅くなり、Lighthouse が測る時間は実行のたびにばらつきます。`src/platform/page-budgets.ts` は、プリレンダーしたページごとに、その時間を増やすものを数えます。結果はどのマシンでも同じです。
+ページはこの上限に近づくずっと前からスマートフォンで遅くなり、Lighthouse が測る時間は実行のたびにばらつきます。`src/lib/build/page-budgets.ts` は、プリレンダーしたページごとに、その時間を増やすものを数えます。結果はどのマシンでも同じです。
 
 - `brotliKilobytes`: Brotli で圧縮した HTML。訪問者がダウンロードする量に近い値です。
 - `elements`: ブラウザーがページを解析して構築する要素の数（parse5 で数えます）。スクリプト、スタイル、テンプレートの中身は含みません。ブラウザーはそれぞれをレイアウトします。
@@ -78,7 +78,7 @@ metaTitle: "パフォーマンス：ページのサイズと HTML の予算"
 - 範囲外のページ番号や、数字でないページ番号は 404 になります。
 - リストが以前使っていたアドレスは、その項目を現在含むページへの `301` で応答します。たとえば `/docs/project/changelog/<date>` は `/docs/project/changelog/page/<n>#<date>` へ、最初のページにある日なら `/docs/project/changelog#<date>` へ移ります。
 
-変更履歴のページは `_site.docs.project.changelog.page.$page.tsx` で、1 ページあたり <RepositoryFact name="changelogDaysPerPage" /> 日です。ある日の古いアドレスからのリダイレクトは `_site.docs.project.changelog.$day.tsx` で、アーカイブのページは `src/lib/blog-archive.ts` から作ります。`content.spec.ts` は、変更履歴のすべてのページを日付、リンク、ページネーションとともに確認し、アンカー付きのリダイレクトと 404 も確認します。`e2e/data/content.pages.ts` はほかのスペックが確認するページに 2 ページ目を加え、`seo.spec.ts` はサイトマップと、そこに含まれる各ページの正規のアドレスと代替リンクを確認します（[SEO](/docs/features/seo)）。
+変更履歴のページは `_site.docs.project.changelog.page.$page.tsx` で、1 ページあたり <RepositoryFact name="changelogDaysPerPage" /> 日です。ある日の古いアドレスからのリダイレクトは `_site.docs.project.changelog.$day.tsx` で、アーカイブのページは `src/lib/blog/blog-archive.ts` から作ります。`content.spec.ts` は、変更履歴のすべてのページを日付、リンク、ページネーションとともに確認し、アンカー付きのリダイレクトと 404 も確認します。`e2e/data/content.pages.ts` はほかのスペックが確認するページに 2 ページ目を加え、`seo.spec.ts` はサイトマップと、そこに含まれる各ページの正規のアドレスと代替リンクを確認します（[SEO](/docs/features/seo)）。
 
 ## 関連ページ
 

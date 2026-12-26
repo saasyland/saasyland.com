@@ -20,7 +20,7 @@ Każda sekcja ładuje się osobno i do czasu nadejścia danych pokazuje swój sz
 
 W przeglądarce nic się nie zapisuje, a strony nie dostają żadnego dodatkowego skryptu. Do Cloudflare Workers Analytics Engine, do zbioru danych `saasyland_page_views`, trafiają dwa rodzaje zdarzeń:
 
-- **Strona wczytana z Workera.** `runWorkerFirst` w `cloudflare.config.ts` kieruje do Workera każde żądanie HTML, także o strony prerenderowane, a `countPageView` z `src/lib/page-view-counter.ts`, które wpis w `DOCUMENT_REWRITES` w `src/platform/worker/document-rewrites.ts` wczytuje przez `waitUntil`, gdy strona jest już w drodze, liczy każdą stronę HTML, którą Worker zwraca przy nawigacji przeglądarki: żądanie `GET` z `Sec-Fetch-Mode: navigate` i `Sec-Fetch-Dest: document`, bez nagłówka prefetch, z przeglądarki, której user agent nie przedstawia się jako crawler ani Lighthouse. To strony otwarte z innej witryny lub wczytane bezpośrednio: pierwsza strona wizyty, odświeżenie albo strona otwarta w nowej karcie. Link wewnątrz witryny renderuje następną stronę w przeglądarce, nie prosząc o nią Workera, więc tak otwarte strony nie są liczone, a przeglądarka nic o nich nie wysyła. Panel administracyjny i panel klienta nie są liczone.
+- **Strona wczytana z Workera.** `runWorkerFirst` w `cloudflare.config.ts` kieruje do Workera każde żądanie HTML, także o strony prerenderowane, a `countPageView` z `src/integrations/cloudflare-analytics-engine/analytics-engine.page-views.ts`, które `PAGE_VIEW_TASKS` w `src/integrations/cloudflare-workers/workers.document-rewrites.ts` uruchamia dla każdej strony, liczy każdą stronę HTML, którą Worker zwraca przy nawigacji przeglądarki: żądanie `GET` z `Sec-Fetch-Mode: navigate` i `Sec-Fetch-Dest: document`, bez nagłówka prefetch, z przeglądarki, której user agent nie przedstawia się jako crawler ani Lighthouse. To strony otwarte z innej witryny lub wczytane bezpośrednio: pierwsza strona wizyty, odświeżenie albo strona otwarta w nowej karcie. Link wewnątrz witryny renderuje następną stronę w przeglądarce, nie prosząc o nią Workera, więc tak otwarte strony nie są liczone, a przeglądarka nic o nich nie wysyła. Panel administracyjny i panel klienta nie są liczone.
 - **Rozpoczęta płatność.** `createCheckout` z `src/modules/order/order.checkout.ts` liczy każdą płatność, którą rozpoczyna w Polarze, razem z pakietem produktu.
 
 Każde zdarzenie zapisuje tylko te pola:
@@ -58,7 +58,7 @@ Lejek pokazuje sumy z całego okresu, a nie te same osoby śledzone od kroku do 
 7. **Aktywowane licencje**, z pierwszej aktywacji każdej licencji.
 8. **Wygenerowane projekty**, z pierwszego pobrania szablonu w ramach każdej licencji.
 
-`getSalesFunnel` z `src/modules/order/use-cases/get-sales-funnel.ts` odczytuje kroki z bazy danych, a `getTraffic` z `src/lib/analytics.ts` te z Analytics Engine.
+`getSalesFunnel` z `src/modules/order/use-cases/get-sales-funnel.ts` odczytuje kroki z bazy danych, a `getTraffic` z `src/integrations/cloudflare-analytics-engine/analytics-engine.traffic.ts` te z Analytics Engine.
 
 ## Utrzymanie i odpływ
 
@@ -70,7 +70,7 @@ Oba wskaźniki pochodzą z bazy danych, bez śledzenia. `getBuyerRetention` grup
 2. W panelu Cloudflare utwórz token API z uprawnieniem **Account Analytics Read** dla konta.
 3. Dodaj go do Workera jako `CLOUDFLARE_ANALYTICS_TOKEN`, na przykład przez `vp exec cf workers secrets update CLOUDFLARE_ANALYTICS_TOKEN --worker <name>` z nazwą (`name`) produkcyjnego Workera z `cloudflare.config.ts`. Wdrożenie zachowuje sekrety, których nie przesyła, więc token przetrwa kolejne wdrożenia. API SQL potrzebuje też `CLOUDFLARE_ACCOUNT_ID`, sekretu, którego używa już Drizzle Kit.
 
-Dopóki token nie jest ustawiony, sekcje ruchu informują o tym i prowadzą do tej strony, a lejek oznacza kroki, których nie może policzyć; utrzymanie i odpływ są nadal widoczne. Tryb `test` deklaruje oba sekrety, a `.env.test` zawiera fikcyjne wartości, które sprawdza atrapa dostawcy w `src/platform/testing/mocks/analytics-engine.ts`, więc żaden test nie łączy się z Cloudflare.
+Dopóki token nie jest ustawiony, sekcje ruchu informują o tym i prowadzą do tej strony, a lejek oznacza kroki, których nie może policzyć; utrzymanie i odpływ są nadal widoczne. Tryb `test` deklaruje oba sekrety, a `.env.test` zawiera fikcyjne wartości, które sprawdza atrapa dostawcy w `src/lib/testing/mocks/analytics-engine.ts`, więc żaden test nie łączy się z Cloudflare.
 
 `cloudflare.config.ts` włącza też w Workers `observability`, więc logi Workera, w tym to, co `console.error` wypisuje przy nieudanych funkcjach serwerowych i przy nieudanym zapytaniu do Analytics Engine, widać w panelu Cloudflare. Włącza też ślady Workers, które bez kodu mierzą każde wywołanie D1, KV, R2 i `fetch` w żądaniu, dla części żądań wyznaczonej przez `TRACES_HEAD_SAMPLING_RATE`, oraz zgłoszenia błędów w Workers, które grupują w zgłoszenia nieprzechwycone wyjątki, nieudane wywołania, odpowiedzi `5xx` i zalogowane błędy ([ślady](https://developers.cloudflare.com/workers/observability/traces/), [zgłoszenia](https://developers.cloudflare.com/workers/observability/issues/)).
 

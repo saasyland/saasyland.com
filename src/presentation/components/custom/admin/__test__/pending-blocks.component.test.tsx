@@ -1,7 +1,7 @@
 import { cleanup, render } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vite-plus/test"
 
-import { renderWithRouter } from "~/src/platform/testing/lib/render"
+import { renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import { Input } from "~/src/presentation/components/shadcn/input"
 

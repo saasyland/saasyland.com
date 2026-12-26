@@ -22,7 +22,7 @@ export const MaterialItem = ({ attachment }: { readonly attachment: Lesson["atta
         <MaterialTitle attachment={attachment} />
       </span>
       <MaterialSize attachment={attachment} />
-      {href.length === 0 && (
+      {href === "" && (
         <>
           <Lock aria-hidden className="size-3 shrink-0 text-muted-foreground/60" strokeWidth={2.25} />
           <span className="sr-only">{t("locked")}</span>

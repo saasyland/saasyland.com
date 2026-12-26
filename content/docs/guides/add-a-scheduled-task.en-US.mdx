@@ -12,27 +12,24 @@ Put the work in a function without arguments, beside the code it belongs to, suc
 
 - A run can be missed, for example while Cloudflare spreads a changed schedule, so read the state from its source instead of assuming that the last run took place.
 - Write whole values instead of adding to them, so that a second run changes nothing.
-- Let an error reach the caller. The Worker logs it, and the next run tries again.
+- Let an error reach the caller. The Worker logs it, reports the run as failed, and the next run tries again.
 
 ## 2. Add it to the list
 
-Add an element to `SCHEDULED_TASKS`. It imports its module when it runs, so the task adds nothing to the code that the Worker loads for a visitor:
+The Worker loads `workers.scheduled-tasks.ts` on every cold start, and the build fails when that start holds Drizzle or the Resend SDK, so measure first when a task needs one of them ([Keep the Worker's boot graph small](/docs/conventions/performance/worker#keep-the-workers-boot-graph-small)). Import the function at the top of the file and add an element to `SCHEDULED_TASKS`:
 
-```ts title="src/platform/worker/scheduled-tasks.ts"
-  {
-    run: () => import("~/src/integrations/github/github.stars").then(({ refreshStarCount }) => refreshStarCount()),
-    schedule: REFRESH_SCHEDULE,
-  },
+```ts title="src/integrations/cloudflare-workers/workers.scheduled-tasks.ts"
+  { run: refreshStarCount, schedule: REFRESH_SCHEDULE },
 ```
 
-Tasks with the same schedule run at the same time. When one fails, the others still finish.
+Tasks with the same schedule run at the same time. When one fails, the others still finish, and the run then fails.
 
 ## 3. Give it a schedule
 
 `REFRESH_SCHEDULE` suits a task that can use the same interval (<RepositoryFact name="refreshScheduleHours" unit="hour" />). For another rhythm, add a constant beside it in `src/modules/_core/constants/schedule.ts`:
 
 ```ts title="src/modules/_core/constants/schedule.ts"
-export const REFRESH_SCHEDULE = `0 */${String(REFRESH_SCHEDULE_HOURS)} * * *`
+export const REFRESH_SCHEDULE = `0 */${REFRESH_SCHEDULE_HOURS} * * *`
 ```
 
 Then add it to `triggers` in `cloudflare.config.ts`, which a person reviews ([Permissions and human review](/docs/agents/human-review)):
@@ -57,7 +54,7 @@ The Worker of the test build runs every task once before it answers its first re
 
 ## 5. Watch it
 
-A task that fails is logged as `worker.scheduled-task.failed` with its schedule and the error. In Cloudflare's dashboard, the Worker's settings list the latest runs under **Trigger Events**.
+A task that fails is logged once as `worker.scheduled-task.failed` with its schedule and the error. Once every task has finished, `scheduled` rejects with one `AggregateError` of the failures, so Cloudflare records the run as failed instead of successful. In Cloudflare's dashboard, the Worker's settings list the latest runs with their result under **Trigger Events**.
 
 ## Related pages
 

@@ -5,15 +5,15 @@ import { useTranslations } from "use-intl/react"
 import * as zod from "zod"
 
 import { hasPermission } from "~/src/integrations/better-auth/auth.access"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { DEFAULT_PERIOD, PERIODS } from "~/src/modules/_core/constants/time-series"
 
-import { cn } from "~/src/lib/cn"
-import { attemptAsync } from "~/src/lib/result"
-import { searchChoice } from "~/src/lib/search-params"
-import { pageHead } from "~/src/lib/seo"
+import { attemptAsync } from "~/src/lib/errors/result"
+import { searchChoice } from "~/src/lib/http/search-params"
+import { pageHead } from "~/src/lib/seo/seo"
 
 import { DashboardActions } from "~/src/presentation/components/custom/admin/dashboard/actions"
 import { AdminDashboardPending } from "~/src/presentation/components/custom/admin/dashboard/admin-dashboard-pending"
@@ -21,10 +21,10 @@ import { DashboardCharts } from "~/src/presentation/components/custom/admin/dash
 import { DASHBOARD_CHARTS } from "~/src/presentation/components/custom/admin/dashboard/charts-pending"
 import { DashboardPanels } from "~/src/presentation/components/custom/admin/dashboard/panels"
 import { DASHBOARD_PANELS } from "~/src/presentation/components/custom/admin/dashboard/panels-pending"
-import { RangePicker } from "~/src/presentation/components/custom/admin/dashboard/range-picker"
 import { DASHBOARD_STATS, DashboardStats } from "~/src/presentation/components/custom/admin/dashboard/stats"
 import { TimeSeriesBars } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart"
-import { PageHeader } from "~/src/presentation/components/custom/page-header"
+import { RangePicker } from "~/src/presentation/components/custom/admin/range-picker"
+import { PageHeader } from "~/src/presentation/components/custom/page/page-header"
 
 import { ROUTES } from "~/src/routes"
 

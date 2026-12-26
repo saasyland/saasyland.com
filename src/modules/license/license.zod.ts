@@ -8,7 +8,7 @@ import { MIN_FIELD_LENGTH } from "~/src/modules/_core/constants/zod-fields"
 import { idField, localeField } from "~/src/modules/_core/utils/zod-fields"
 import { LICENSE_ASSIGNMENT_VALIDATION, LICENSE_TIER, LICENSE_TIERS } from "~/src/modules/license/license.constants"
 
-import { searchParam } from "~/src/lib/search-params"
+import { searchParam } from "~/src/lib/http/search-params"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"

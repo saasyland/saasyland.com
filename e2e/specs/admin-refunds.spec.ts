@@ -74,9 +74,9 @@ test("a refund whose answer is lost on the way back is not made twice when the a
   await lost
   await expect(dialog).toBeVisible()
 
-  const answered = page.waitForResponse((answer) => new URL(answer.url()).pathname === refundPath)
+  const refundResponse = page.waitForResponse((response) => new URL(response.url()).pathname === refundPath)
   await dialog.getByRole("button", { exact: true, name: copy.confirm }).click()
-  const answeredResponse = await answered
+  const answeredResponse = await refundResponse
   expect(answeredResponse.ok()).toBe(true)
   await expect(dialog).toBeHidden()
   await expect(page.getByRole("button", { exact: true, name: copy.open })).toHaveCount(0)

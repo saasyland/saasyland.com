@@ -1,0 +1,3 @@
+{
+  "coverage": "Покриття коду {coverageThreshold, number}% з обов’язковою перевіркою в CI"
+}

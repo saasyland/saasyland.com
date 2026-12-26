@@ -40,9 +40,9 @@ CLI のテンプレートは、リリースごとに 1 つのバンドルとし�
 URL は、コントラクトが求めるとおり HTTPS で、リクエストに応答したホスト上の <RepositoryFact name="cliBundleUrlPath" /> というパスです。
 
 - `expiry` は 36 進数の Unix 時刻で、URL を発行した秒から <RepositoryFact name="cliApiBundleUrlTtlSeconds" unit="second" /> 後です（`API_LIMIT.BUNDLE_URL_TTL_SECONDS`）。`expiresAt` は同じ時刻を ISO 8601 で表したものです。
-- `signature` は、HKDF が `AUTH_SECRET` からバンドルの URL 専用に導出した鍵による `<version>.<expiry>` の HMAC-SHA-256 です（`src/lib/hmac.ts` の `signHmac`）。URL には S3 の認証情報も独自のシークレットも必要なく、署名済みの動画のパスでバンドルが開くことはありません。
+- `signature` は、HKDF が `AUTH_SECRET` からバンドルの URL 専用に導出した鍵による `<version>.<expiry>` の HMAC-SHA-256 です（`src/lib/crypto/hmac.ts` の `signHmac`）。URL には S3 の認証情報も独自のシークレットも必要なく、署名済みの動画のパスでバンドルが開くことはありません。
 
-`src/platform/worker/request-handlers.ts` の `REQUEST_HANDLERS` にあるライセンスのエントリーは、`/bundles/` 配下のすべてのパスを、ロケールミドルウェアと TanStack Start より前に `serveBundle`（`src/modules/license/license.delivery.ts`）へ渡します。そこでは、Worker が `GET` と `HEAD` 以外のメソッドに `405` で応答します。`serveBundle` は、署名済みのバンドルのパスではないパスやアーカイブのないリリースには `404` を、期限切れまたは不正な署名には `403` を返し、それ以外の場合はオブジェクトを <RepositoryFact name="cliBundleContentType" /> として、その `Content-Length`、`ETag`、<RepositoryFact name="cacheControlPrivate" /> とともにストリーミングします。署名済み URL は、期限が切れるまでベアラーリンクとして機能します。誰がダウンロードできるかのチェックは、URL を発行する時点で行われます。
+サーバールート `src/routes/bundles.$.ts` は、`/bundles/` 配下のすべてのパスに `serveBundle`（`src/modules/license/license.delivery.ts`）で応答し、`GET` と `HEAD` 以外のメソッドには `405` を返します。`serveBundle` は、署名済みのバンドルのパスではないパスやアーカイブのないリリースには `404` を、期限切れまたは不正な署名には `403` を返し、それ以外の場合はオブジェクトを <RepositoryFact name="cliBundleContentType" /> として、その `Content-Length`、`ETag`、<RepositoryFact name="cacheControlPrivate" /> とともにストリーミングします。署名済み URL は、期限が切れるまでベアラーリンクとして機能します。誰がダウンロードできるかのチェックは、URL を発行する時点で行われます。
 
 コントラクトはスタック自身のスキーマで回答を検証するため、ルールが禁止するスタックのリクエストには、何も読み取る前に `invalidRequest` を返します。どのスタックにもそのリリースの同じバンドルが返され、サイトは回答もリリースも保存しません。読み取れないバケットや、メタデータ <RepositoryFact name="cliBundleDigestMetadata" /> に SHA-256 がないオブジェクトには `serviceUnavailable` を返し、ログにそのオブジェクトを記録します。
 
@@ -52,7 +52,7 @@ URL は、コントラクトが求めるとおり HTTPS で、リクエストに
 
 <RepositoryTable columns={["モード", "バケット"]} name="cliBundleBuckets" />
 
-- すべてのリリースは、デプロイされた両方のバケットにアップロードされます。プレビューのバケットはプレビューのデプロイ上のジャーニースイートに、本番のバケットは顧客に配信します。`development` と `test` のバケットはローカルで、`bun run db:seed:local` と `bun run db:reset:test` が `src/platform/local-platform.ts` が起動する Miniflare を通じて `e2e/fixtures/bundle` のアーカイブとそのダイジェストを投入します。
+- すべてのリリースは、デプロイされた両方のバケットにアップロードされます。プレビューのバケットはプレビューのデプロイ上のジャーニースイートに、本番のバケットは顧客に配信します。`development` と `test` のバケットはローカルで、`bun run db:seed:local` と `bun run db:reset:test` が `src/lib/local/local-platform.ts` が起動する Miniflare を通じて `e2e/fixtures/bundle` のアーカイブとそのダイジェストを投入します。
 - オブジェクトのキーは <RepositoryFact name="cliBundleKey" /> で、バージョンは CLI が `version` で送るとおりのものです。
 - コンテンツタイプは <RepositoryFact name="cliBundleContentType" /> で、コンテンツエンコーディングは指定しません。アーカイブそのものがオブジェクトであり、`Content-Encoding` があると、CLI が確認する前に HTTP クライアントがアーカイブを展開してしまうためです。
 - オブジェクトは `serializeBundle` が書き出したアーカイブです。その内容の SHA-256 はリリースが固定するダイジェストなので、その固定値を持つ CLI はほかのバイト列を拒否し、公開したアーカイブが変わることはありません。

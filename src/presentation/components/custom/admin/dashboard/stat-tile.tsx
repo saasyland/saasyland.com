@@ -1,20 +1,19 @@
-import type { JSX, PropsWithChildren } from "react"
+import type { JSX, PropsWithChildren, ReactNode } from "react"
 
 import { Link } from "@tanstack/react-router"
-import type { LucideIcon } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { DASHBOARD_STAT_TILE_CLASS } from "~/src/presentation/components/custom/admin/dashboard/dashboard-styles"
+import { DASHBOARD_STAT_TILE_CLASS } from "~/src/presentation/styles/classes/dashboard"
 
 interface StatTileProps {
-  readonly icon: LucideIcon
+  readonly icon: ReactNode
   readonly label: string
   readonly to: string
 }
 
-export const StatTile = ({ children, icon: Icon, label, to }: PropsWithChildren<StatTileProps>): JSX.Element => {
+export const StatTile = ({ children, icon, label, to }: PropsWithChildren<StatTileProps>): JSX.Element => {
   const t = useTranslations()
 
   return (
@@ -30,7 +29,7 @@ export const StatTile = ({ children, icon: Icon, label, to }: PropsWithChildren<
           aria-hidden
           className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-background text-muted-foreground"
         >
-          <Icon className="size-4" strokeWidth={1.75} />
+          {icon}
         </span>
       </dt>
       {children}

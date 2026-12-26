@@ -7,7 +7,7 @@ import { useTranslations } from "use-intl/react"
 
 import { DocsPageActions } from "~/src/presentation/components/custom/docs/docs-page-actions"
 import { DocsToc } from "~/src/presentation/components/custom/docs/docs-toc"
-import { InlineTableOfContents } from "~/src/presentation/components/custom/inline-table-of-contents"
+import { InlineTableOfContents } from "~/src/presentation/components/custom/navigation/inline-table-of-contents"
 
 const SLOTS = { toc: { main: DocsToc, popover: TOCPopover, provider: TOCProvider } }
 const TABLE_OF_CONTENTS_POPOVER = { enabled: false }

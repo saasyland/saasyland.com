@@ -9,8 +9,8 @@ import {
   TEST_REGIONAL_COUNTRY,
   testRegionalPrice,
 } from "~/src/modules/license/__test__/fixtures/polar-product"
-import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
-import { TIER_PRICE_SLOT, type TierPrices } from "~/src/modules/license/license.pricing"
+import { LICENSE_TIERS, TIER_PRICE_SLOT } from "~/src/modules/license/license.constants"
+import type { TierPrices } from "~/src/modules/license/license.pricing"
 
 const [, POLAND_BAND] = LICENSE_TEST_REGIONAL_BANDS
 

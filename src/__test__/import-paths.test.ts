@@ -3,11 +3,13 @@ import { dirname, join, normalize } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
+import { importSpecifiers, shippedFiles } from "~/src/lib/testing/lib/import-closure"
+
 const RELATIVE_IMPORT_ROOTS = [
   "vite.config.ts",
   "cloudflare.config.ts",
-  "src/platform/build/generate-routes.ts",
-  ...globSync("src/platform/lint/*-plugin.ts"),
+  "src/lib/build/generate-routes.ts",
+  ...globSync(["src/lib/lint/*-plugin.ts", "src/integrations/*/*.lint-plugin.ts"]),
 ]
 const SOURCE_FILES = globSync(["**/*.{ts,tsx,mts}"], {
   exclude: ["**/node_modules/**", "remotion/**", ".cloudflare/**", ".source/**", "coverage/**", "src/routeTree.gen.ts"],
@@ -63,6 +65,16 @@ describe("import paths", () => {
       specifiersOf(file)
         .filter((specifier) => RELATIVE.test(specifier))
         .filter((specifier) => resolved({ file, specifier }).length > 0)
+        .map((specifier) => `${file}: ${specifier}`),
+    )
+
+    expect(violations).toStrictEqual([])
+  })
+
+  it("import by relative path in those modules, which load before the ~/ alias resolves", () => {
+    const violations = [...shippedFiles(RELATIVE_IMPORT_ROOTS)].flatMap((file) =>
+      importSpecifiers(file)
+        .filter((specifier) => specifier.startsWith(ALIAS))
         .map((specifier) => `${file}: ${specifier}`),
     )
 

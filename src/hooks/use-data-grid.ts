@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query"
 
 import { narrowGridVisibility } from "~/src/integrations/tanstack-table/table.columns"
 import { useAppTable } from "~/src/integrations/tanstack-table/table.hook"
+import { fetchEveryPage } from "~/src/integrations/tanstack-table/table.pages"
 import type { DataGridOptions, DataGridRequest, DataGridRow } from "~/src/integrations/tanstack-table/table.types"
 
 import { useDataGridLayout } from "~/src/hooks/use-data-grid-layout"
@@ -11,8 +12,6 @@ import { useDataGridPage } from "~/src/hooks/use-data-grid-page"
 import { useDataGridRowDrag } from "~/src/hooks/use-data-grid-row-drag"
 import { useDataGridRowOrder } from "~/src/hooks/use-data-grid-row-order"
 import { type DataGridQueryState, useDataGridState } from "~/src/hooks/use-data-grid-state"
-
-import { fetchEveryPage } from "~/src/lib/data-grid-pages"
 
 import { useDataGridColumns } from "~/src/presentation/components/custom/data-grid/data-grid-columns"
 
@@ -64,7 +63,7 @@ export const useDataGrid = <TData extends DataGridRow>({
   const page = useDataGridPage({ data, query, request })
   const order = useDataGridRowOrder({ pageIndex: grid.state.pageIndex, rows: page.rows })
   const isServer = Boolean(query)
-  const isFiltered = grid.state.globalFilter.length > 0 || grid.state.columnFilters.length > 0
+  const isFiltered = grid.state.globalFilter !== "" || grid.state.columnFilters.length > 0
   const tableColumns = useDataGridColumns({ columns, fixed, rowActions })
   const drag = useDataGridRowDrag({
     announce,
@@ -77,7 +76,7 @@ export const useDataGrid = <TData extends DataGridRow>({
     total: page.total ?? order.rows.length,
   })
 
-  return useAppTable({
+  const table = useAppTable({
     columns: tableColumns,
     data: order.rows,
     enableRowSelection: selectable,
@@ -132,4 +131,11 @@ export const useDataGrid = <TData extends DataGridRow>({
       pagination: grid.pagination,
     },
   })
+  const lastPage = Math.max(table.getPageCount() - 1, 0)
+
+  if (grid.state.pageIndex > lastPage) {
+    table.setPageIndex(lastPage)
+  }
+
+  return table
 }

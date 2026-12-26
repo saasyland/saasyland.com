@@ -76,8 +76,8 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
       await new BasePage(page).open(localizePathname({ locale, pathname: ROUTES.LICENCE }))
       const { closest, overflow } = await layoutOf(page)
 
-      expect(closest.gap, `${String(width)} px: ${closest.pair}`).toBeGreaterThan(0)
-      expect(overflow, `${String(width)} px`).toBeLessThanOrEqual(0)
+      expect(closest.gap, `${width} px: ${closest.pair}`).toBeGreaterThan(0)
+      expect(overflow, `${width} px`).toBeLessThanOrEqual(0)
     }
   })
 }

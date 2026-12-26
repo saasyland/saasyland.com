@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 const PAGE = "content/docs/architecture/integrations-layer.en-US.mdx"
 const INTEGRATIONS = "src/integrations"

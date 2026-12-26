@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 const isNestedRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value)
@@ -11,7 +11,7 @@ const isNestedRecord = (value: unknown): value is Record<string, unknown> =>
 const flattenMessageKeys = ({ prefix = "", value }: { readonly prefix?: string; readonly value: unknown }): string[] => {
   if (isNestedRecord(value)) {
     return Object.entries(value).flatMap(([key, nested]) => {
-      const path = prefix.length > 0 ? `${prefix}.${key}` : key
+      const path = prefix === "" ? key : `${prefix}.${key}`
 
       if (isNestedRecord(nested)) {
         return flattenMessageKeys({ prefix: path, value: nested })
@@ -21,7 +21,7 @@ const flattenMessageKeys = ({ prefix = "", value }: { readonly prefix?: string; 
     })
   }
 
-  return prefix.length > 0 ? [prefix] : []
+  return prefix === "" ? [] : [prefix]
 }
 
 describe("load locale messages from dir component", () => {

@@ -2,11 +2,12 @@ import { existsSync, mkdirSync, renameSync } from "node:fs"
 import { dirname } from "node:path"
 import process from "node:process"
 
-import { databaseId } from "~/src/platform/cloudflare-config"
-import { databaseFile } from "~/src/platform/local-database"
-import { LOCAL_STATE } from "~/src/platform/local-server"
+import { databaseId } from "~/src/integrations/cloudflare-workers/workers.config"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { LOCAL_STATE } from "~/src/modules/_core/constants/local-server"
+
+import { databaseFile } from "~/src/lib/local/local-database"
 
 const WRANGLER_STATE = ".wrangler/state"
 const WRANGLER_DATABASE_ID = "00000000-0000-0000-0000-000000000000"

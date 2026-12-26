@@ -8,7 +8,7 @@ import { FeaturedPostsPending } from "~/src/presentation/components/custom/blog/
 import { PostFinderLayoutPending } from "~/src/presentation/components/custom/blog/post-finder-layout-pending"
 import { PostRowsPending } from "~/src/presentation/components/custom/blog/post-rows-pending"
 import { RecentPostsListPending } from "~/src/presentation/components/custom/blog/recent-posts-list-pending"
-import { ContentPagePending } from "~/src/presentation/components/custom/content-page-pending"
+import { ContentPagePending } from "~/src/presentation/components/custom/page/content-page-pending"
 
 export const BlogIndexPending = (): JSX.Element => (
   <ContentPagePending>

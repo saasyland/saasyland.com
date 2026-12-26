@@ -2,8 +2,9 @@ import type { JSX } from "react"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { INVITATION_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/users/team-column-sizes"
 import { DataGridPending, type DataGridPendingColumn } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
+
+import { INVITATION_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/team"
 
 const COLUMNS: readonly DataGridPendingColumn[] = [
   { cell: <Skeleton className="h-lh w-44 scale-y-70 text-sm" />, id: "email", width: INVITATION_COLUMN_SIZES.email },

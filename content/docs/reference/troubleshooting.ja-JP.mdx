@@ -21,7 +21,7 @@ metaDescription: "データベース、開発サーバー、翻訳、ドキュ�
 
 **Worker の型にバインディングやシークレットが含まれていない。** `cloudflare.config.ts` を変更した後に `bun run typegen` を実行してください。`cf workers types` が、各モードの宣言するすべてのバインディング、シークレット、変数を含む `Env` を `.cloudflare/types/index.d.ts` に書き出します。`test` だけが設定する変数のように一部のモードだけが宣言する値は、その型では省略可能になります。`vp dev` と `vp build` もこのファイルを再生成します。
 
-**カスタムの `text-*` クラスがマージ時に消える。** `cn` は、`src/integrations/tailwindcss/cn.config.ts` から生成されたテーブルに依存しています。このテーブルは `bun run dev`、`bun run check`、各ビルドで再生成されます。`.source/cn-tables.ts` が存在しない場合は、`bun run generate:cn` を実行してください。
+**カスタムの `text-*` クラスがマージ時に消える。** `cn` は、`src/integrations/tailwindcss/tailwindcss.cn.config.ts` から生成されたテーブルに依存しています。このテーブルは `bun run dev`、`bun run check`、各ビルドで再生成されます。`.source/cn-tables.ts` が存在しない場合は、`bun run generate:cn` を実行してください。
 
 ## 翻訳 [#translations]
 
@@ -59,9 +59,9 @@ metaDescription: "データベース、開発サーバー、翻訳、ドキュ�
 
 **`check:features` が刈り込めない参照を報告する。** あるシナリオの機能を除くと、残るファイルが、削除されたファイルだけが宣言する名前を、関数の本体や条件のように刈り込みで切り取れない場所でまだ使っています。各行はファイル、行、列を示し、`package.json` についての行は、機能とともに消えるものを実行するスクリプトのステップを示します。そのコードを機能のファイルへ移すか、残るファイルから名前を読むようにしてください。刈り込みの例外は決して追加しないでください（[オプションの機能](/docs/testing/checks#optional-features)）。最後の行 `the site does not check in …` は、これらの参照、生成ファイル、フォーマット、型チェック、翻訳チェックのいずれかが失敗したシナリオを示します。
 
-**`check:skills` が失敗する。** インストール済みのエージェントスキル、`skills-lock.json`、`src/platform/toolchain/skills.ts` の `SKILL_SOURCES`、`src/platform/toolchain/skills-packages.json` のバージョンが一致していません。各メッセージの最後に直し方が書かれています。`bun run skills:sync` は `skills-lock.json` のスキルと `.claude/skills` のリンクを元に戻し、`bun run skills:update` は変わった依存関係に追従します。`SKILL_SOURCES` についてのメッセージは、追加または削除するソースを示します（[ずれの検査](/docs/agents/skills#drift-checks)）。
+**`check:skills` が失敗する。** インストール済みのエージェントスキル、`skills-lock.json`、`src/lib/dependencies/skills.ts` の `SKILL_SOURCES`、`src/lib/dependencies/skills-packages.json` のバージョンが一致していません。各メッセージの最後に直し方が書かれています。`bun run skills:sync` は `skills-lock.json` のスキルと `.claude/skills` のリンクを元に戻し、`bun run skills:update` は変わった依存関係に追従します。`SKILL_SOURCES` についてのメッセージは、追加または削除するソースを示します（[ずれの検査](/docs/agents/skills#drift-checks)）。
 
-**`The recommended rules of eslint-plugin-sonarjs differ from src/platform/lint/sonar.ts`.** `eslint-plugin-sonarjs` のアップグレードで推奨ルールが追加または削除されたため、リンターがプラグインを読み込みません。続く各行は、そのルールと、`SONAR_RULES` または `SONAR_TYPE_AWARE_RULES` に追加するのか、そこから削除するのかを示します（[SonarSource のルール](/docs/testing/lint-and-format#sonarsource-rules)）。
+**`lists every rule that the installed eslint-plugin-sonarjs recommends, and no other` が失敗する。** `eslint-plugin-sonarjs` のアップグレードで、推奨ルールが追加または削除されています。テストが出力する差分に、そのルールの名前があります。新しいルールは `src/integrations/sonarqube/sonarqube.constants.ts` の `SONAR_RULES` に、型が必要なら `SONAR_STAND_INS` に追加し、なくなったルールは取り除いてください（[SonarSource のルール](/docs/testing/lint-and-format#sonarsource-rules)）。
 
 **`deps:audit` が失敗する。** `bun audit` が、依存関係にセキュリティアドバイザリーを見つけました。それを持ち込むパッケージを更新してください。まだ修正がない場合に限り、`package.json` の `deps:audit` スクリプトに `--ignore=<GHSA-id>` で例外を追加します（[例外](/docs/conventions/dependencies#audit-exceptions)）。
 
@@ -73,7 +73,7 @@ metaDescription: "データベース、開発サーバー、翻訳、ドキュ�
 
 **`test:coverage` が失敗する。** カバレッジは、行、ステートメント、関数、分岐のすべてで <RepositoryFact name="coverageThreshold" unit="percent" /> である必要があります。カバーされていない行は、`coverage/` のレポートで確認できます。テストを追加するか、実行されることのない分岐を削除してください（[テスト](/docs/conventions/testing)）。
 
-**`cloudflare-config.test.ts` がバインディングで失敗する。** `cloudflare.config.ts` のあるモードに `development` が宣言しているバインディング（`DB`、`CACHE`、`MEDIA`、`BUNDLES`）のいずれかがないか、`preview` か `production` のリソースに ID や名前がないか、本番の場合はプレビューとリソースを共有しています。Cloudflare でリソースを作成し、その ID と名前をそのモードの Worker に書き込んでください。
+**`workers.config.test.ts` がバインディングで失敗する。** `cloudflare.config.ts` のあるモードに `development` が宣言しているバインディング（`DB`、`CACHE`、`MEDIA`、`BUNDLES`）のいずれかがないか、`preview` か `production` のリソースに ID や名前がないか、本番の場合はプレビューとリソースを共有しています。Cloudflare でリソースを作成し、その ID と名前をそのモードの Worker に書き込んでください。
 
 **デプロイが `prepare-deploy-secrets.ts` で止まる。** `cloudflare.config.ts` がそのモードに宣言しているシークレットが、`.env.<environment>` にないか、空か、プレースホルダーになっています。`Set …` はないか空のキーを、`Replace the placeholders …` は `[UPDATE]` のように括弧で囲まれた値や、`TODO`、`changeme` のような単語を持つキーを示します。どちらも値は表示しません。拒否されるプレースホルダーの一覧は [package.json のスクリプト](/docs/reference/package-scripts) にあります。ファイルに本当の値を設定して、もう一度デプロイしてください。
 

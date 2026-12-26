@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 
 import type { Folder } from "fumadocs-core/page-tree"
 
-import { folderIndexPage } from "~/src/lib/docs-tree"
+import { folderIndexPage } from "~/src/integrations/fumadocs/fumadocs.tree"
 
 import { DocsTreeLink } from "~/src/presentation/components/custom/docs/docs-tree-link"
 

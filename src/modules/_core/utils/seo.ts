@@ -1,1 +1,1 @@
-export const iconSizes = (size: number): string => `${String(size)}x${String(size)}`
+export const iconSizes = (size: number): string => `${size}x${size}`

@@ -1,9 +1,6 @@
 import { eq } from "drizzle-orm"
 import { beforeEach, describe, expect, it } from "vite-plus/test"
 
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { signInAs, signOut } from "~/src/platform/testing/lib/session"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -13,6 +10,9 @@ import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import { session } from "~/src/modules/session/session.schema"
 import { revokeOtherSessionsMutation } from "~/src/modules/session/use-cases/revoke-other-sessions"
 import { user } from "~/src/modules/user/user.schema"
+
+import { executeMutation } from "~/src/lib/testing/lib/query"
+import { signInAs, signOut } from "~/src/lib/testing/lib/session"
 
 const SOMEONE_ELSE_ID = "01900000-0000-7000-8000-0000000000b2"
 const MANY_SESSIONS = 120
@@ -47,7 +47,7 @@ describe("revoke-other-sessions", () => {
     signInAs({ role: ROLE_CODES.ADMIN })
     await Promise.all(
       Array.from({ length: MANY_SESSIONS }, (_, index) =>
-        db.insert(session).values(sessionRow({ id: `other-${String(index)}`, userId: owner.id })),
+        db.insert(session).values(sessionRow({ id: `other-${index}`, userId: owner.id })),
       ),
     )
 

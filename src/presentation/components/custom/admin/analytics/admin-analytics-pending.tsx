@@ -9,7 +9,7 @@ import { ChurnFiguresPending } from "~/src/presentation/components/custom/admin/
 import { SalesFunnelPending } from "~/src/presentation/components/custom/admin/analytics/sales-funnel-pending"
 import { TrafficBreakdownPending } from "~/src/presentation/components/custom/admin/analytics/traffic-breakdown-pending"
 import { TrafficOverviewPending } from "~/src/presentation/components/custom/admin/analytics/traffic-overview-pending"
-import { PageHeaderPending } from "~/src/presentation/components/custom/page-header-pending"
+import { PageHeaderPending } from "~/src/presentation/components/custom/page/page-header-pending"
 
 export const AdminAnalyticsPending = (): JSX.Element => (
   <div aria-busy="true" className="flex w-full flex-col space-y-8 pb-8">

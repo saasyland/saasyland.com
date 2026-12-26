@@ -8,18 +8,14 @@ import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { HTTP_METHOD } from "~/src/modules/_core/constants/api"
+import { ACCOUNT_EXISTS, INVITATION_NOT_OPEN, INVITATION_PLUGIN_ID } from "~/src/modules/invitation/invitation.constants"
 import { invitation } from "~/src/modules/invitation/invitation.schema"
 import { openInvitation } from "~/src/modules/invitation/invitation.utils"
 import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
 
-import { sha256Hex } from "~/src/lib/hex"
+import { sha256Hex } from "~/src/lib/crypto/hex"
 
 import { ROUTES } from "~/src/routes"
-
-const PLUGIN_ID = "invitation"
-
-const INVITATION_NOT_OPEN = { code: "INVITATION_NOT_OPEN", message: "The invitation is no longer open" }
-const ACCOUNT_EXISTS = { code: "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL", message: "User already exists. Use another email." }
 
 export const invitationPlugin = () =>
   ({
@@ -38,14 +34,14 @@ export const invitationPlugin = () =>
             throw APIError.from("NOT_FOUND", INVITATION_NOT_OPEN)
           }
 
-          if ((await ctx.context.internalAdapter.findUserByEmail(pending.email)) !== null) {
+          if (await ctx.context.internalAdapter.findUserByEmail(pending.email)) {
             throw APIError.from("BAD_REQUEST", ACCOUNT_EXISTS)
           }
 
           const password = await ctx.context.password.hash(ctx.body.password)
           const created = await ctx.context.internalAdapter.createUser(
             { email: pending.email, emailVerified: true, name: ctx.body.name, role: pending.role },
-            { method: PLUGIN_ID },
+            { method: INVITATION_PLUGIN_ID },
           )
           await ctx.context.internalAdapter.linkAccount({
             accountId: created.id,
@@ -72,5 +68,5 @@ export const invitationPlugin = () =>
         },
       ),
     },
-    id: PLUGIN_ID,
+    id: INVITATION_PLUGIN_ID,
   }) satisfies BetterAuthPlugin

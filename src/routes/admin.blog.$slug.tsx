@@ -10,15 +10,15 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 
-import { postUrl } from "~/src/lib/blog-link"
-import { recordHead } from "~/src/lib/not-found"
-import { postEditorQuery } from "~/src/lib/post-editor"
-import { isoDate } from "~/src/lib/post-mdx"
+import { postUrl } from "~/src/lib/blog/blog-link"
+import { postEditorQuery } from "~/src/lib/blog/post-editor"
+import { isoDate } from "~/src/lib/blog/post-mdx"
+import { recordHead } from "~/src/lib/seo/not-found"
 
 import { AdminPostEditorPending } from "~/src/presentation/components/custom/admin/blog/admin-post-editor-pending"
 import { PostEditor } from "~/src/presentation/components/custom/admin/blog/post-editor"
 import { PostEditorUnconfigured } from "~/src/presentation/components/custom/admin/blog/post-editor-unconfigured"
-import { PageHeader } from "~/src/presentation/components/custom/page-header"
+import { PageHeader } from "~/src/presentation/components/custom/page/page-header"
 
 import { ROUTES } from "~/src/routes"
 

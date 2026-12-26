@@ -5,14 +5,14 @@ import { type Messages, createTranslator } from "use-intl"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { present } from "~/src/platform/testing/lib/present"
-
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { combineMessages, loadNamespace, loadPageMetadata } from "~/src/integrations/use-intl/i18n.messages"
 import { toNamespace } from "~/src/integrations/use-intl/i18n.tree"
 import { compileMessageFile } from "~/src/integrations/use-intl/i18n.vite"
 
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
+
+import { present } from "~/src/lib/testing/lib/present"
 
 import { APP_NAME } from "~/src/presentation/branding"
 

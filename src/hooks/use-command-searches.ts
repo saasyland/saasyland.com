@@ -15,7 +15,7 @@ import { searchUsersQuery } from "~/src/modules/user/use-cases/search-users"
 
 import { useRole } from "~/src/hooks/use-role"
 
-import type { RecentCommand } from "~/src/lib/recent-commands"
+import type { RecentCommand } from "~/src/lib/navigation/recent-commands"
 
 export interface CommandSearchInput {
   readonly locale: SupportedLocale

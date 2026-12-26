@@ -4,9 +4,6 @@ import { act, cleanup, render, screen, within } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { stubIdleObservers } from "~/src/platform/testing/lib/idle-observers"
-import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { starCountQuery } from "~/src/integrations/github/github.star-query"
@@ -24,8 +21,10 @@ import { Route as PreviewRoute } from "~/src/routes/_site._marketing.preview.lan
 import { LANDING_NAMESPACES } from "~/src/data/landing"
 import { LANDING_PREVIEW_MESSAGE } from "~/src/data/page-builder"
 
-import { comparedPostsQuery } from "~/src/lib/compared-posts"
-import { landingNotesQuery } from "~/src/lib/landing-notes"
+import { comparedPostsQuery } from "~/src/lib/blog/compared-posts"
+import { landingNotesQuery } from "~/src/lib/landing/landing-notes"
+import { stubIdleObservers } from "~/src/lib/testing/lib/idle-observers"
+import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
 
 import pagesLandingMessages from "~/messages/en-US/pages.landing.json"
 import type { RouterContext } from "~/src/router"

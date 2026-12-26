@@ -2,7 +2,7 @@ import type { JSX, PropsWithChildren } from "react"
 
 import { FrameworkProvider, useParams, usePathname, useRouter } from "fumadocs-core/framework"
 
-import { docsPathname } from "~/src/lib/docs-link"
+import { docsPathname } from "~/src/lib/docs/docs-link"
 
 import { DocsFrameworkLink } from "~/src/presentation/components/custom/docs/docs-framework-link"
 

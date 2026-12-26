@@ -10,12 +10,13 @@ import { useRole } from "~/src/hooks/use-role"
 
 import { SETTINGS_TAB, type SettingsTab } from "~/src/data/auth"
 
-import { settingsSections } from "~/src/lib/settings-sections"
+import { settingsSections } from "~/src/lib/account/settings-sections"
 
 import { Tabs, TabsList } from "~/src/presentation/components/shadcn/tabs"
 
-import { SETTINGS_LAYOUT_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
-import { TabsLink } from "~/src/presentation/components/custom/tabs-link"
+import { TabsLink } from "~/src/presentation/components/custom/navigation/tabs-link"
+
+import { SETTINGS_LAYOUT_CLASS } from "~/src/presentation/styles/classes/settings"
 
 import { ROUTES } from "~/src/routes"
 

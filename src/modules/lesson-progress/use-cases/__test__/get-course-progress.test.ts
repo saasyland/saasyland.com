@@ -1,8 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeQuery } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -12,6 +9,9 @@ import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { IDS, LESSON_IDS, USERS, recordProgress, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
 import { course } from "~/src/modules/course/course.schema"
 import { courseProgressQuery } from "~/src/modules/lesson-progress/use-cases/get-course-progress"
+
+import { executeQuery } from "~/src/lib/testing/lib/query"
+import { signInAs } from "~/src/lib/testing/lib/session"
 
 const COMPLETED_AT = new Date("2026-11-18T10:00:00.000Z")
 const PUBLISHED_LESSONS = [LESSON_IDS.PREVIEW, LESSON_IDS.ACCOUNT, LESSON_IDS.PAID, LESSON_IDS.PAID_WITHOUT_VIDEO]

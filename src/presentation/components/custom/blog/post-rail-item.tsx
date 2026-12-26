@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router"
 
 import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 
-import { blogPostLink } from "~/src/lib/blog-link"
+import { blogPostLink } from "~/src/lib/blog/blog-link"
 
 interface PostRailItemProps extends Omit<ComponentProps<"li">, "children"> {
   readonly post: Pick<BlogPostSummary, "title" | "url">

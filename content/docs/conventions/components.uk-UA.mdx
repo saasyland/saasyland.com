@@ -14,29 +14,27 @@ const AppLayout = (): JSX.Element => {
   useWorkspacePreload(ROUTES.APP.INDEX)
 
   return (
-    <SessionTimeZoneProvider>
-      <SidebarProvider className="h-svh overflow-hidden">
-        <AppSidebar />
-        <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
-          <Background className="z-[-1]" />
-          <ImpersonationBanner />
-          <AppHeader />
-          <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
-            <div className={WORKSPACE_CONTENT_CLASS}>
-              <EmailVerificationBanner />
-              <Outlet />
-            </div>
-            <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
+    <SidebarProvider className="h-svh overflow-hidden">
+      <AppSidebar />
+      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+        <Background className="z-[-1]" />
+        <ImpersonationBanner />
+        <AppHeader />
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
+          <div className={WORKSPACE_CONTENT_CLASS}>
+            <EmailVerificationBanner />
+            <Outlet />
           </div>
-          <AppBottomNavigation />
-        </SidebarInset>
-      </SidebarProvider>
-    </SessionTimeZoneProvider>
+          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
+        </div>
+        <AppBottomNavigation />
+      </SidebarInset>
+    </SidebarProvider>
   )
 }
 ```
 
-Замість вікна прокручується область вмісту, тому вона має `data-page-scroller`; див. Вона також має `data-scroll-restoration-id`, `WORKSPACE_SCROLL_RESTORATION_ID` з `src/modules/_core/constants/element-ids.ts`, який маршрутизатор указує в `scrollToTopSelectors`: посилання відкриває наступну сторінку з верху області вмісту, як це було б із вікном, а «Назад» відновлює за цим ідентифікатором позицію, на якій читач зупинився. [Смуги прокручування](/docs/ui/theme#scrollbars). Її класи походять із `src/presentation/components/custom/workspace-styles.ts`, який читають також макет адмінпанелі й скелетони обох макетів, тож адмінпанель і кабінет клієнта мають одну рамку.
+Замість вікна прокручується область вмісту, тому вона має `data-page-scroller`; див. Вона також має `data-scroll-restoration-id`, `WORKSPACE_SCROLL_RESTORATION_ID` з `src/modules/_core/constants/element-ids.ts`, який маршрутизатор указує в `scrollToTopSelectors`: посилання відкриває наступну сторінку з верху області вмісту, як це було б із вікном, а «Назад» відновлює за цим ідентифікатором позицію, на якій читач зупинився. [Смуги прокручування](/docs/ui/theme#scrollbars). Її класи походять із `src/presentation/styles/classes/page.ts`, який читають також макет адмінпанелі й скелетони обох макетів, тож адмінпанель і кабінет клієнта мають одну рамку.
 
 ## Мінімум абстракцій [#minimal-abstractions]
 
@@ -95,7 +93,7 @@ export const ChapterDialog = ({ chapter, isOpen, onOpenChange }: ChapterDialogPr
 - Файл містить один компонент, названий так само, як файл, і оголошений як `export const Name = (...): JSX.Element =>`. Компонент, який може нічого не рендерити, повертає `JSX.Element | undefined`. Допоміжний компонент — це окремий файл поруч із компонентом, який його рендерить, навіть коли більше ніщо його не рендерить, а пов’язані компоненти мають спільну папку, як описує сторінка [Файли та іменування](/docs/conventions/files-and-naming). Файл маршруту містить свій єдиний компонент сторінки чи макета, а примітиви shadcn зберігають форму, яку записує CLI shadcn. У `src/presentation/components/custom` поруч із компонентом нічого іншого не оголошують: будь-яка інша функція живе в `src/lib`, у файлі utils або в `src/hooks`.
 - Властивості мають модифікатор `readonly` і оголошуються в інтерфейсі `<Name>Props` над компонентом або вбудовано, коли властивість одна, а їхні типи походять від типів React, як описує наступний розділ.
 - Спершу йдуть хуки в порядку й з відступами, описаними на сторінці [Стиль коду](/docs/conventions/code-style), потім локальні колбеки, потім JSX.
-- Компонент сам не викликає жодного ефекту. Ефект живе в хуку `src/hooks/use-*.ts`, названому за зовнішньою системою, з якою він синхронізує, як радить react.dev у [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks), а компонент викликає цей хук. `ref` — це проп, ніколи не `forwardRef`. `no-restricted-imports` відхиляє `useEffect`, `useLayoutEffect` і `useInsertionEffect` поза `src/hooks/`, а `forwardRef` — всюди. Далі `code-style/effect-external-system` дозволяє ефект лише у файлі, який `EFFECT_SYSTEMS` у `src/platform/lint/effect-systems.ts` перелічує з цією системою, і вимагає, щоб він повертав функцію очищення, якщо запис не каже, що нічого скасовувати. `react/set-state-in-effect` і `react/no-deriving-state-in-effects`, які вмикають категорії `correctness` і `perf`, відхиляють сетер стану, викликаний синхронно в тілі ефекту. `code-style/dom-only-refs` відхиляє `useRef` у `src/presentation/`, тип якого не є елементом DOM, тож значення, яке читають лише обробники подій, живе в хуку в `src/hooks/`.
+- Компонент сам не викликає жодного ефекту. Ефект живе в хуку `src/hooks/use-*.ts`, названому за зовнішньою системою, з якою він синхронізує, як радить react.dev у [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks), а компонент викликає цей хук. `ref` — це проп, ніколи не `forwardRef`. `no-restricted-imports` відхиляє `useEffect`, `useLayoutEffect` і `useInsertionEffect` поза `src/hooks/`, а `forwardRef` — всюди. Далі `code-style/effect-external-system` дозволяє ефект лише у файлі, який `EFFECT_SYSTEMS` у `src/lib/lint/effect-systems.ts` перелічує з цією системою, і вимагає, щоб він повертав функцію очищення, якщо запис не каже, що нічого скасовувати. `react/set-state-in-effect` і `react/no-deriving-state-in-effects`, які вмикають категорії `correctness` і `perf`, відхиляють сетер стану, викликаний синхронно в тілі ефекту. `code-style/dom-only-refs` відхиляє `useRef` у `src/presentation/`, тип якого не є елементом DOM, тож значення, яке читають лише обробники подій, живе в хуку в `src/hooks/`.
 - Вибір між двома фрагментами JSX — це тернарний оператор в один рядок, а JSX, який або є, або його немає, використовує `&&`; усе довше — це раннє повернення або невеликий компонент ([Тернарні оператори](/docs/conventions/code-style#ternaries-and-early-returns)).
 
 ## Властивості походять від типів React [#props-come-from-reacts-types]
@@ -104,7 +102,7 @@ export const ChapterDialog = ({ chapter, isOpen, onOpenChange }: ChapterDialogPr
 
 - Компонент, що рендерить один елемент, приймає `ComponentProps<"tag">` цього елемента, поєднує `className` від того, хто його викликає, зі своїми класами через `cn` і передає решту властивостей елементу через spread, як це робить `Wordmark`:
 
-```tsx title="src/presentation/components/custom/wordmark.tsx"
+```tsx title="src/presentation/components/custom/navigation/wordmark.tsx"
 export const Wordmark = ({ className, ...props }: Readonly<ComponentProps<"span">>): JSX.Element => (
   <span className={cn("flex items-center gap-2.5 text-foreground", className)} {...props}>
 ```
@@ -112,7 +110,7 @@ export const Wordmark = ({ className, ...props }: Readonly<ComponentProps<"span"
 - Компонент, що обгортає інший компонент, приймає `ComponentProps<typeof Other>` і передає їх далі, як `PasswordInput` у `custom/auth/password-input.tsx` приймає властивості `InputGroupInput` із shadcn.
 - Будь-який інший компонент оголошує лише власні властивості, а вміст, який обгортає, приймає через `PropsWithChildren<Own>`.
 
-Жоден компонент не типізує вручну `children`, `className` чи атрибут DOM, як-от `id`, `onClick` або `aria-label`, і жоден не приймає другу властивість із класами, як-от `menuClassName`, щоб передати її елементу всередині себе. Натомість той, хто викликає, сам складає частини: рендерить внутрішній елемент із власним `className` і передає його. За цим скрізь, крім примітивів shadcn, стежать два правила лінтера: `code-style/no-hand-typed-dom-props` відхиляє проп, типізований вручну, а `react/no-multi-comp` — другий компонент у файлі.
+Жоден компонент не типізує вручну `children`, `className` чи атрибут DOM, як-от `id`, `onClick` або `aria-label`, і жоден не приймає другу властивість із класами, як-от `menuClassName`, щоб передати її елементу всередині себе. Натомість той, хто викликає, сам складає частини: рендерить внутрішній елемент із власним `className` і передає його. За цим стежать два правила лінтера: `code-style/no-hand-typed-dom-props` відхиляє проп, типізований вручну, зокрема й у примітивах shadcn, а `react/no-multi-comp` — другий компонент у файлі. Кілька компонентів має лише файл примітива, бо shadcn публікує частини примітива, як-от `Card` і `CardHeader`, в одному файлі.
 
 ## Ефекти, стан і рефи [#effects-state-and-refs]
 
@@ -128,7 +126,7 @@ export const Wordmark = ({ className, ...props }: Readonly<ComponentProps<"span"
 
 ## Імена класів
 
-Стилізація — це утиліти Tailwind у `className`. Умовні класи проходять через `cn` з `~/src/lib/cn` з об’єктним синтаксисом, ніколи не через тернарний оператор усередині виклику:
+Стилізація — це утиліти Tailwind у `className`. Умовні класи проходять через `cn` з `~/src/integrations/tailwindcss/tailwindcss.utils` з об’єктним синтаксисом, ніколи не через тернарний оператор усередині виклику:
 
 ```tsx title="src/presentation/components/custom/newsletter/newsletter-form.tsx"
                 className={cn("flex items-center gap-4 border-b transition-colors duration-200 ease-exp", {
@@ -137,11 +135,11 @@ export const Wordmark = ({ className, ...props }: Readonly<ComponentProps<"span"
                 })}
 ```
 
-Вибір із двох варіантів — це два записи, другий із запереченням, як у `newsletter-form.tsx` вище. Ключі можуть бути обчисленими: `curriculum-lessons.tsx` пише `[CURRICULUM_CLASSES.COMPACT_ROW]: compact`. Довгий рядок класів, який використовується у файлі більше одного разу, стає константою в цьому файлі, як-от `LINK_CLASSNAME` у `src/presentation/components/custom/navigation/footer.tsx`. Рядки класів, спільні для кількох файлів, лежать у `src/presentation/components/custom/<area>/<topic>-styles.ts`, як-от `SECTION_CLASSES` у `section-styles.ts`, а стиль, спільний для кількох елементів одного виду, — це компонент із варіантами `cva`, як-от `CtaLink` і `ctaVariants` у `cta-link.tsx`. Елемент, який повторює довгий список, ніколи не має власного довгого рядка класів: елемент навколо списку стилізує всі пункти разом довільним варіантом, як це робить `ChangelogDays` у `changelog-days.tsx` з `[&_li>a[aria-label]]:`, бо рядок класів на кожному пункті повторюється в HTML ([Продуктивність](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)).
+Вибір із двох варіантів — це два записи, другий із запереченням, як у `newsletter-form.tsx` вище. Ключі можуть бути обчисленими: `curriculum-lessons.tsx` пише `[CURRICULUM_CLASSES.COMPACT_ROW]: compact`. Довгий рядок класів, який використовується у файлі більше одного разу, стає константою в цьому файлі, як-от `LINK_CLASSNAME` у `src/presentation/components/custom/navigation/footer.tsx`. Рядки класів, спільні для кількох файлів, лежать у `src/presentation/styles/classes/<area>.ts`, як-от `SECTION_CLASSES` у `page.ts`, а стиль, спільний для кількох елементів одного виду, — це компонент із варіантами `cva`, як-от `CtaLink` і `ctaVariants` у `cta-link.tsx`. Елемент, який повторює довгий список, ніколи не має власного довгого рядка класів: елемент навколо списку стилізує всі пункти разом довільним варіантом, як це робить `ChangelogDays` у `changelog-days.tsx` з `[&_li>a[aria-label]]:`, бо рядок класів на кожному пункті повторюється в HTML ([Продуктивність](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)).
 
 Жоден елемент не отримує вбудованого `style` для вигляду, який може надати клас. `style` містить лише значення, відоме під час роботи сторінки, як-от ширину колонок таблиці в `data-grid-table.tsx`.
 
-`~/src/lib/cn` обов’язковий, це не питання вподобань. Це `createCn`, побудований з `src/integrations/tailwindcss/cn.config.ts` і таблиць, які `bun run generate:cn` записує в `.source/cn-tables.ts`. Конфігурація реєструє типографічні токени проєкту (`text-body`, `text-body-sm`, `text-label`, `text-spec`, `text-code`, `text-lead`, `text-title-lg`, `text-title`, `text-statement`, `text-price` і розміри `text-headline-*` та `text-display-*`) як розміри шрифту. Звичайний `cn` сприйняв би їх як кольори й відкинув би один із двох класів, які він вважає конфліктними: `cn("text-body-sm text-muted-foreground", { "text-foreground": true })` втратив би розмір шрифту. Використовуйте ці токени для типографіки замість сирих розмірів і кольори теми (`text-foreground`, `text-muted-foreground`, `bg-card`) замість фіксованих.
+`~/src/integrations/tailwindcss/tailwindcss.utils` обов’язковий, це не питання вподобань. Це `createCn`, побудований з `src/integrations/tailwindcss/tailwindcss.cn.config.ts` і таблиць, які `bun run generate:cn` записує в `.source/cn-tables.ts`. Конфігурація реєструє типографічні токени проєкту (`text-body`, `text-body-sm`, `text-label`, `text-spec`, `text-code`, `text-lead`, `text-title-lg`, `text-title`, `text-statement`, `text-price` і розміри `text-headline-*` та `text-display-*`) як розміри шрифту. Звичайний `cn` сприйняв би їх як кольори й відкинув би один із двох класів, які він вважає конфліктними: `cn("text-body-sm text-muted-foreground", { "text-foreground": true })` втратив би розмір шрифту. Використовуйте ці токени для типографіки замість сирих розмірів і кольори теми (`text-foreground`, `text-muted-foreground`, `bg-card`) замість фіксованих.
 
 Кути беруть радіус зі шкали за видом елемента: `rounded-lg` для поверхонь, як-от картки, діалоги й поповери, `rounded-md` для елементів керування, як-от кнопки, поля й бейджі, `rounded-sm` для елементів усередині поверхні чи елемента керування з внутрішнім відступом, як-от пункти меню й перемикачі вкладок, і `rounded-full` для кіл і пігулок. Внутрішній елемент ніколи не має більшого радіуса, ніж його контейнер. Правило лінтера `radius/no-off-scale` провалює `bun run check` на будь-якому іншому ступені чи довільному радіусі; див. [Тема](/docs/ui/theme#corner-radius).
 
@@ -166,7 +164,7 @@ export const Wordmark = ({ className, ...props }: Readonly<ComponentProps<"span"
 
 ## Виправляйте макет компонентом shadcn, а не підганянням відступів [#fix-a-layout-with-the-shadcn-component-never-with-tuned-spacing]
 
-Коли частини елемента керування не вирівнюються, використовуйте компонент shadcn, створений саме для такої форми; ніколи не підсувайте частину на місце зовнішнім відступом чи внутрішнім відступом лише з одного боку. Кнопка з кількох частин, як-от посилання поруч із кількістю зірок репозиторію на GitHub, є `ButtonGroup` з `button-group.tsx`, як її будує `OpenSourceLink` у `landing-page/components/open-source-link.tsx`: кожна частина є окремою кнопкою, розмір якої дає їй однаковий внутрішній відступ з обох боків, а група малює спільну для частин рамку або `ButtonGroupSeparator` між заповненими кнопками.
+Коли частини елемента керування не вирівнюються, використовуйте компонент shadcn, створений саме для такої форми; ніколи не підсувайте частину на місце зовнішнім відступом чи внутрішнім відступом лише з одного боку. Кнопка з кількох частин, як-от посилання поруч із кількістю зірок репозиторію на GitHub, є `ButtonGroup` з `button-group.tsx`, як її будує `OpenSourceLink` у `landing-page/open-source-link.tsx`: кожна частина є окремою кнопкою, розмір якої дає їй однаковий внутрішній відступ з обох боків, а група малює спільну для частин рамку або `ButtonGroupSeparator` між заповненими кнопками.
 
 Кількість зірок раніше стояла за роздільником усередині однієї кнопки, розміщена через `ml-1` і `pl-3`, і в кожному з трьох місць, де вона показується, виглядала зсунутою вбік: у розділі Hero вона мала приблизно 11 px ліворуч проти 13 px праворуч. Перше виправлення підганяло внутрішній відступ кожного місця окремо; його замінила група кнопок, і тепер кожна частина, хоч би де вона з’являлася, має з обох боків внутрішній відступ власної кнопки, 12, 16 або 20 px залежно від розміру. Лишаються тільки бічні відступи самих гліфів.
 
@@ -176,7 +174,7 @@ export const Wordmark = ({ className, ...props }: Readonly<ComponentProps<"span"
 
 ## Примітиви shadcn [#shadcn-primitives]
 
-`src/presentation/components/shadcn/` містить примітиви shadcn/ui стилю `aria-lyra`, указаного в `components.json`, побудовані на React Aria Components. Екрани імпортують їх напряму; жодного шару обгорток немає. Додавайте примітив через shadcn CLI і змінюйте файл примітива лише для виправлення самого примітива, як-от його поведінки фокусу чи доступності, але ніколи заради вигляду одного екрана. Наш власний компонент не додається до файлу примітива, тож файл можна порівняти з версією з реєстру: той, який рендерить сам примітив, лежить у папці з назвою цього примітива, як-от `sidebar/sidebar-button.tsx`, а той, який рендерять екрани, лежить у `custom/`, як-от `tabs-link.tsx`. Властивості React Aria відрізняються від звичок DOM: `onPress`, `isDisabled`, `isOpen` з `onOpenChange`, `isSelected`. Повну таблицю та пояснення, як невикористані примітиви лишаються поза CSS, наведено на сторінці [Компоненти shadcn](/docs/ui/shadcn-components).
+`src/presentation/components/shadcn/` містить примітиви shadcn/ui стилю `aria-lyra`, указаного в `components.json`, побудовані на React Aria Components. Екрани імпортують їх напряму; жодного шару обгорток немає. Додавайте примітив через shadcn CLI і змінюйте файл примітива лише для виправлення самого примітива, як-от його поведінки фокусу чи доступності, але ніколи заради вигляду одного екрана. Наш власний компонент не додається до файлу примітива, тож файл можна порівняти з версією з реєстру: той, який рендерить примітив, або посилання роутера, яке `createLink` створює з його частини, лежить у папці з назвою цього примітива, як-от `sidebar/sidebar-button.tsx` і `button/link-button.tsx`, а будь-який інший лежить у `custom/`, як-от `tabs-link.tsx`. `src/__test__/source-layout.test.ts` завершується помилкою, коли компонент у файлі примітива не містить у назві назви цього примітива. Властивості React Aria відрізняються від звичок DOM: `onPress`, `isDisabled`, `isOpen` з `onOpenChange`, `isSelected`. Повну таблицю та пояснення, як невикористані примітиви лишаються поза CSS, наведено на сторінці [Компоненти shadcn](/docs/ui/shadcn-components).
 
 Коли жоден примітив не має потрібної елементу керування форми, екран використовує сам компонент React Aria, а не написаний вручну елемент: кнопка відтворення в презентації курсу та `back-to-top.tsx` використовують `Button` з `react-aria-components`, а пропозиція регіональних цін у `regional-pricing.tsx` використовує `CheckboxField` і `CheckboxButton`. Пропозиція стилізує своє поле за нативним станом `:checked` (`group-has-checked:`), а не за `data-selected`, бо Worker знімає позначку в попередньо відрендереному HTML для покупця, який від неї відмовився, ще до гідратації сторінки. Нативний `<button>` лишається в `copy-button.tsx`, де Motion анімує ширину самої кнопки, коли змінюється її підпис, і в `mobile-menu-button.tsx`, чиї кнопка меню й кнопка закриття відкривають і закривають меню на телефоні через `popovertarget` із Popover API ще до того, як запустяться скрипти сторінки ([Продуктивність](/docs/conventions/performance/hydration#the-phone-menu-opens-without-a-script)). Обидві беруть вигляд із `buttonVariants` з `button.tsx` shadcn через `MobileMenuButton`, тож вони пасують до кнопок shadcn навколо. Кнопки меню мови в `locale-menu-trigger.tsx` ([Інтернаціоналізація](/docs/features/internationalization#switching-language)) і кнопка **Відкрити** в `docs-page-actions.tsx` нативні з тієї ж причини й теж відкривають свої меню через `popovertarget`; кнопки мови мають вигляд посилань поруч. Окрім кнопки копіювання, нативний елемент керування дозволено лише там, де відвідувач може натиснути його, поки сторінка завантажується, тож він мусить працювати до гідратації, і його стилізують так само ([Продуктивність](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)).
 
@@ -184,7 +182,7 @@ export const Wordmark = ({ className, ...props }: Readonly<ComponentProps<"span"
 
 Компоненти React Aria стилізують кільце фокусу варіантами `data-focus-visible:`, як це роблять `select.tsx`, `checkbox.tsx` і `switch.tsx`. React Aria встановлює `data-focus-visible` лише для фокусу з клавіатури. Натомість `:focus-visible` у Chrome спрацьовує й тоді, коли поповер закривається після кліку поза ним, а React Aria повертає фокус на його тригер, тож `focus-visible:` на тригері малює кільце після суто мишачої взаємодії. Звичайні посилання й елементи, які не є компонентами React Aria, зберігають `focus-visible:`, бо ніколи не отримують `data-focus-visible`; саме тому `button-variants.ts`, який стилізує й посилання, використовує `focus-visible:`. `outline-none` у Tailwind встановлює стиль контуру `none`, який `data-focus-visible:outline-2` зберігає, тож тригер React Aria, що ховає власне кільце браузера, додає `data-focus-visible:outline-solid`, як це робить тригер палітри команд в адмінці. `outline-hidden` встановлює той самий стиль `none`. Звичайний елемент узагалі не ховає кільце: базовий шар `globals.css` малює 2px контур `--ring` навколо кожного посилання, `summary` й елемента з `tabindex`, що отримує фокус із клавіатури, а його утиліти `focus-visible:` лише налаштовують це кільце, як це робить перемикач мови у футері. `e2e/specs/focus-rings.spec.ts` перевіряє по одному елементу керування кожного виду.
 
-Після зміни сторінки `src/lib/navigation-focus.ts` переносить фокус із натиснутого посилання на `<main>` нової сторінки, якому `globals.css` не малює кільця, тож клавіша, натиснута потім, не малює кільця навколо посилання в шапці, а екранний диктор починає з нового вмісту.
+Після зміни сторінки `src/lib/navigation/navigation-focus.ts` переносить фокус із натиснутого посилання на `<main>` нової сторінки, якому `globals.css` не малює кільця, тож клавіша, натиснута потім, не малює кільця навколо посилання в шапці, а екранний диктор починає з нового вмісту.
 
 ## Накладка, що закривається, пропускає натискання
 
@@ -194,9 +192,8 @@ React Aria тримає поповер, меню, підказку чи діал
 
 Провайдер, значення якого змінюється після гідратації, ніколи не обгортає `<Outlet />` маршруту. Його монтують поруч із компонентами, що його використовують:
 
-- `AriaProvider` обгортає кореневий outlet у `__root.tsx`, а `TranslationsProvider` — тіло документа, бо вони потрібні кожному екрану, а їхні значення готові на момент гідратації.
+- `AriaProvider` обгортає кореневий outlet у `__root.tsx`, а `TranslationsProvider` — тіло документа, бо вони потрібні кожному екрану, а їхні значення готові на момент гідратації. На кожну бібліотеку припадає один провайдер: `TranslationsProvider` також дає use-intl часовий пояс, який guard-функції `/app`, `/admin` і `/auth` кладуть у контекст маршруту із сесії, тож жоден макет не вкладає другого.
 - `ThemeProvider` обгортає лише `Toaster` у `__root.tsx` і `ThemeSwitch` у `_site.docs.tsx`.
-- `SessionTimeZoneProvider` обгортає макети `/app`, `/admin` і `/auth`, які рендеряться на кожен запит до сервера із сесією, що вже є в кеші запитів, тож його пояс готовий на момент гідратації й змінюється лише тоді, коли користувач зберігає новий.
 - `MotionProvider` обгортає лише ті частини сторінки, що анімуються, як-от розділи лендингу й картки тарифів у `license-tiers.tsx`; усі місця, де його змонтовано, перелічує сторінка [Провайдери](/docs/architecture/providers).
 
 Причину, підтверджену вимірюваннями, наведено на сторінці [Продуктивність](/docs/conventions/performance).

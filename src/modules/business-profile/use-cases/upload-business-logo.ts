@@ -8,22 +8,21 @@ import { v7 } from "uuid"
 import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { SECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
-import { AppError } from "~/src/modules/_core/utils/errors"
 import { foundRow } from "~/src/modules/_core/utils/rows"
 import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
 import { recordRequestAuditEvent } from "~/src/modules/audit-log/use-cases/record-audit-event"
-import { BUSINESS_PROFILE_ID, BUSINESS_PROFILE_MUTATION_KEYS } from "~/src/modules/business-profile/business-profile.constants"
-import { BUSINESS_LOGO_UPLOADS_PER_MINUTE, logoObjectKey } from "~/src/modules/business-profile/business-profile.logo"
+import {
+  BUSINESS_LOGO_UPLOAD_RATE_LIMIT,
+  BUSINESS_PROFILE_ID,
+  BUSINESS_PROFILE_MUTATION_KEYS,
+} from "~/src/modules/business-profile/business-profile.constants"
+import { logoObjectKey } from "~/src/modules/business-profile/business-profile.logo"
 import { businessProfile } from "~/src/modules/business-profile/business-profile.schema"
 import type { BusinessProfile } from "~/src/modules/business-profile/business-profile.types"
 import { businessProfileZodSchemas } from "~/src/modules/business-profile/business-profile.zod"
 
-const UPLOAD_RATE_LIMIT = { max: BUSINESS_LOGO_UPLOADS_PER_MINUTE, window: SECONDS_PER_MINUTE } as const
-
 export const uploadBusinessLogo = createServerFn({ method: "POST" })
-  .middleware([withRateLimit({ ...UPLOAD_RATE_LIMIT, kind: "upload-business-logo" }), authorized({ settings: ["manage"] })])
+  .middleware([withRateLimit({ ...BUSINESS_LOGO_UPLOAD_RATE_LIMIT, kind: "upload-business-logo" }), authorized({ settings: ["manage"] })])
   .validator((input: BusinessProfile["uploadBusinessLogo"]) => businessProfileZodSchemas.uploadBusinessLogo.parse(input))
   .handler(async ({ context, data: { extension, image } }) => {
     const profile = foundRow(
@@ -33,28 +32,27 @@ export const uploadBusinessLogo = createServerFn({ method: "POST" })
     const logo = logoObjectKey({ extension, logoId: v7() })
     await env.MEDIA.put(logo, image, { httpMetadata: { contentType: image.type } })
 
-    const [updated] = await db
+    const rows = await db
       .update(businessProfile)
       .set({ logo })
       .where(eq(businessProfile.id, BUSINESS_PROFILE_ID))
       .returning({ logo: businessProfile.logo })
 
-    if (updated) {
-      if (profile.logo !== null) {
-        await env.MEDIA.delete(profile.logo)
-      }
+    const [updated] = rows
 
-      await recordRequestAuditEvent({
-        action: AUDIT_LOG_ACTION.UPDATE_BUSINESS_PROFILE,
-        actorId: context.auth.user.id,
-        targetId: BUSINESS_PROFILE_ID,
-      })
-
-      return updated
+    const unused = updated ? profile.logo : logo
+    if (unused) {
+      await env.MEDIA.delete(unused)
     }
 
-    await env.MEDIA.delete(logo)
-    throw new AppError(ERROR_CODES.NOT_FOUND)
+    const saved = foundRow(rows)
+    await recordRequestAuditEvent({
+      action: AUDIT_LOG_ACTION.UPDATE_BUSINESS_PROFILE,
+      actorId: context.auth.user.id,
+      targetId: BUSINESS_PROFILE_ID,
+    })
+
+    return saved
   })
 
 export const uploadBusinessLogoMutation = mutationOptions({

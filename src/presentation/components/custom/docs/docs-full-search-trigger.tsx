@@ -6,11 +6,11 @@ import { Search } from "lucide-react"
 import { Button } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import { PALETTE_KEY } from "~/src/data/navigation.constants"
 
-import { cn } from "~/src/lib/cn"
-
-import { ModifierKey } from "~/src/presentation/components/custom/modifier-key"
+import { ModifierKey } from "~/src/presentation/components/custom/keyboard-shortcuts/modifier-key"
 
 export const DocsFullSearchTrigger = ({ className }: Pick<FullSearchTriggerProps, "className">): JSX.Element => {
   const { open, setOpenSearch } = useSearchContext()

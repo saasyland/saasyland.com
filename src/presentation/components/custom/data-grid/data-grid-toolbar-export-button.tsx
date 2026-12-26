@@ -12,7 +12,7 @@ import { CSV_MEDIA_TYPE } from "~/src/modules/_core/constants/csv"
 import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { downloadFile } from "~/src/lib/download"
+import { downloadFile } from "~/src/lib/files/download"
 
 import { Button, type ButtonVariantProps } from "~/src/presentation/components/shadcn/button"
 

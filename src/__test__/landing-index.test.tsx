@@ -12,10 +12,10 @@ import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts
 
 import { STAR_COUNT_SLOT } from "~/src/data/repository-stars"
 
-import { comparedPostsQuery } from "~/src/lib/compared-posts"
-import { landingNotesQuery } from "~/src/lib/landing-notes"
+import { comparedPostsQuery } from "~/src/lib/blog/compared-posts"
+import { landingNotesQuery } from "~/src/lib/landing/landing-notes"
 
-import { ProofSection } from "~/src/presentation/components/custom/landing-page/sections/proof-section"
+import { ProofSection } from "~/src/presentation/components/custom/landing-page/proof-section"
 
 import english from "~/messages/en-US/pages.landing.json"
 import proof from "~/messages/en-US/pages.landing.proof.json"

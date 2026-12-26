@@ -7,16 +7,17 @@ import { RootProvider } from "fumadocs-ui/provider/tanstack"
 import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
-import { createContentDirectory, mdx } from "~/src/platform/testing/lib/content-directory"
-import { fill } from "~/src/platform/testing/lib/fill"
-import { stubIdleObservers } from "~/src/platform/testing/lib/idle-observers"
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-
-import { DOCS_DIRECTORY, createContentIndexes } from "~/src/integrations/fumadocs/fumadocs.indexes"
+import { DOCS_DIRECTORY } from "~/src/integrations/fumadocs/fumadocs.constants"
+import { createContentIndexes } from "~/src/integrations/fumadocs/fumadocs.indexes"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { useFumadocsI18n } from "~/src/hooks/use-fumadocs-i18n"
+
+import { createContentDirectory, mdx } from "~/src/lib/testing/lib/content-directory"
+import { fill } from "~/src/lib/testing/lib/fill"
+import { stubIdleObservers } from "~/src/lib/testing/lib/idle-observers"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import { DocsSearchDialog } from "~/src/presentation/components/custom/docs/docs-search-dialog"
 

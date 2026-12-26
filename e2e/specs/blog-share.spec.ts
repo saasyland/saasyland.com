@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test"
 
-import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
 
 import { BLOG_POST, BLOG_POST_SLUG } from "~/e2e/data/content"
 import { PHONE_VIEWPORT } from "~/e2e/data/viewports"

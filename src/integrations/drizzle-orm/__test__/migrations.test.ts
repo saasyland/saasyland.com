@@ -4,8 +4,6 @@ import { DatabaseSync } from "node:sqlite"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { present } from "~/src/platform/testing/lib/present"
-
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { BUSINESS_PROFILE_ID } from "~/src/modules/business-profile/business-profile.constants"
@@ -14,7 +12,8 @@ import { LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-a
 import { LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { WITHDRAWAL_CHANNEL, WITHDRAWAL_ELIGIBILITY } from "~/src/modules/withdrawal/withdrawal.constants"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { present } from "~/src/lib/testing/lib/present"
 
 import { APP_NAME, CONTACT_EMAIL } from "~/src/presentation/branding"
 
@@ -36,7 +35,7 @@ const statements = (file: string): string[] =>
   migrationSql(file)
     .split(STATEMENT_BREAKPOINT)
     .map((statement) => statement.trim())
-    .filter((statement) => statement.length > 0)
+    .filter((statement) => statement !== "")
 
 const schemaOf = (database: DatabaseSync) =>
   database.prepare("SELECT type, name, tbl_name, sql FROM sqlite_master ORDER BY tbl_name, type, name").all()
@@ -92,7 +91,7 @@ describe("the migration that adds the billing mirrors", () => {
 
     expect(before.filter((entry) => isMirror(entry))).toStrictEqual([])
     expect(after.filter((entry) => !isMirror(entry))).toStrictEqual(before)
-    expect(after.filter((entry) => isMirror(entry)).map((entry) => `${String(entry["type"])} ${String(entry["name"])}`)).toStrictEqual([
+    expect(after.filter((entry) => isMirror(entry)).map((entry) => [entry["type"], entry["name"]].join(" "))).toStrictEqual([
       "index order_status_placed_at_idx",
       "index order_user_placed_at_idx",
       "index sqlite_autoindex_order_1",

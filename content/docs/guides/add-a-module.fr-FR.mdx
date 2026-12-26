@@ -26,29 +26,20 @@ Listez chaque fichier autre que les constantes, le schéma, les types, les utili
 Nommez les valeurs de la table une seule fois dans `category.constants.ts`, avec le tuple que prend une colonne de valeurs énumérées. Le schéma, les schémas Zod, les cas d’usage, les composants, les tests et les données e2e les importent depuis ce fichier au lieu de répéter une chaîne comme `"collection"` :
 
 ```ts title="src/modules/category/category.constants.ts"
-export const CATEGORY_NAME_MAX_LENGTH = 255
-
 export const CATEGORY_ICON = {
   ARCHIVE: "Archive",
   FOLDER_OPEN: "FolderOpen",
   PUZZLE: "Puzzle",
 } as const
 
+export const CATEGORY_ICONS = [CATEGORY_ICON.ARCHIVE, CATEGORY_ICON.FOLDER_OPEN, CATEGORY_ICON.PUZZLE] as const
+
 export const CATEGORY_KIND = {
   CATEGORY: "category",
   COLLECTION: "collection",
 } as const
 
-export const CATEGORY_VISIBILITY = {
-  HIDDEN: "hidden",
-  PUBLIC: "public",
-} as const
-
-export const CATEGORY_ICONS = [CATEGORY_ICON.ARCHIVE, CATEGORY_ICON.FOLDER_OPEN, CATEGORY_ICON.PUZZLE] as const
-
 export const CATEGORY_KINDS = [CATEGORY_KIND.CATEGORY, CATEGORY_KIND.COLLECTION] as const
-
-export const CATEGORY_VISIBILITIES = [CATEGORY_VISIBILITY.PUBLIC, CATEGORY_VISIBILITY.HIDDEN] as const
 ```
 
 Construisez la table à partir de ces noms :
@@ -150,15 +141,17 @@ Ajoutez `messages/<locale>/<table>.validations.json` pour chaque langue, avec to
 ## 5. Ajouter les constantes et les types
 
 ```ts title="src/modules/category/category.constants.ts"
-export const CATEGORY_QUERY_KEYS = {
-  ALL: ["category"],
-  LIST: ["category", "getCategories"],
-} as const
-
 export const CATEGORY_MUTATION_KEYS = {
   CREATE: ["category", "createCategory"],
   DELETE: ["category", "deleteCategory"],
   UPDATE: ["category", "updateCategory"],
+} as const
+
+export const CATEGORY_NAME_MAX_LENGTH = 255
+
+export const CATEGORY_QUERY_KEYS = {
+  ALL: ["category"],
+  LIST: ["category", "getCategories"],
 } as const
 ```
 
@@ -188,7 +181,7 @@ Chaque clé commence par le nom du module ; invalider `ALL` rafraîchit donc to
 
 - Ajoutez les actions de la table à `APP_STATEMENTS`, dans `src/integrations/better-auth/auth.access.ts`, lorsque les opérations exigent des permissions, et attribuez-les aux rôles dans `ROLES`. Voir [Rôles et permissions](/docs/guides/roles-and-permissions).
 - Ajoutez un fichier par opération dans `use-cases/`. Voir [Ajouter un cas d’usage](/docs/guides/add-a-use-case).
-- Quand la table appartient à une fonctionnalité qu’un projet peut omettre, ajoutez `src/modules/<table>/**` et ses messages aux `files` de cette fonctionnalité dans `src/platform/features/features.ts`, comme le fait la fonctionnalité des produits avec `src/modules/{category,product}/**`.
+- Quand la table appartient à une fonctionnalité qu’un projet peut omettre, ajoutez `src/modules/<table>/**` et ses messages aux `files` de cette fonctionnalité dans `src/lib/features/features.ts`, comme le fait la fonctionnalité des produits avec `src/modules/{category,product}/**`.
 
 ## 7. Tester
 

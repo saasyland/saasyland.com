@@ -1,0 +1,17 @@
+export const NEWSLETTER_ISSUE_COLUMN_SIZES = {
+  createdAt: 200,
+  locales: 200,
+  recipients: 176,
+  sentAt: 200,
+  status: 152,
+  subject: 320,
+}
+
+export const NEWSLETTER_SUBSCRIBER_COLUMN_SIZES = {
+  createdAt: 200,
+  email: 280,
+  locale: 208,
+  source: 136,
+  status: 208,
+  subscribedAt: 200,
+}

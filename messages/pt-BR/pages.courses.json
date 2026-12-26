@@ -67,7 +67,6 @@
         "title": "Esta aula vem com o {offer}",
         "body": "O {offer} libera todas as aulas de todos os cursos do site, e seu progresso é salvo enquanto você assiste.",
         "cta": "Comprar o {offer}",
-        "price": "{offer} · {price} pagamento único",
         "signIn": "Já tem o {offer}? <link>Entre</link>"
       },
       "confirm": {

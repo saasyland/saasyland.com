@@ -4,7 +4,7 @@ import { useLocation } from "@tanstack/react-router"
 import { MailWarning } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { CtaLink } from "~/src/presentation/components/custom/cta-link"
+import { CtaLink } from "~/src/presentation/components/custom/navigation/cta-link"
 
 import { ROUTES } from "~/src/routes"
 

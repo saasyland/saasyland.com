@@ -5,18 +5,6 @@ import { getRequest } from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { type PolarProduct, polarCustomer, polarOrder, polarSubscription, signedPolarWebhook } from "~/src/platform/testing/lib/polar"
-import { executeQuery } from "~/src/platform/testing/lib/query"
-import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
-import {
-  createGuestPolarOrder,
-  createPolarOrder,
-  grantPolarLicenseKey,
-  polarLicenseKeyOf,
-  setPolarCustomerExternalId,
-} from "~/src/platform/testing/mocks/polar"
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import { promoteToAdmin, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -33,6 +21,18 @@ import { unlicensedOrdersQuery } from "~/src/modules/license/use-cases/get-unlic
 import { order } from "~/src/modules/order/order.schema"
 import { recordOrder } from "~/src/modules/order/use-cases/record-order"
 import { subscription } from "~/src/modules/subscription/subscription.schema"
+
+import { type PolarProduct, polarCustomer, polarOrder, polarSubscription, signedPolarWebhook } from "~/src/lib/testing/lib/polar"
+import { executeQuery } from "~/src/lib/testing/lib/query"
+import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
+import {
+  createGuestPolarOrder,
+  createPolarOrder,
+  grantPolarLicenseKey,
+  polarLicenseKeyOf,
+  setPolarCustomerExternalId,
+} from "~/src/lib/testing/mocks/polar"
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"

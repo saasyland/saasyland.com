@@ -62,25 +62,28 @@ To replace a file, store the new one, point the row at it, and only then delete 
 
 ## 5. Serve it
 
-Add its path prefix to `src/platform/static-files.ts`, which the Worker reads on every start, and an element to `REQUEST_HANDLERS`, ahead of the one for every other `/media/` path:
+Add its path prefix to `src/modules/_core/constants/static-files.ts`, and a [server route](https://tanstack.com/start/latest/docs/framework/react/guide/server-routes) named after the path. Under `/media/` it needs no locale and no entry in a list, and the router prefers it to the route of every other `/media/` path because it is more specific:
 
-```ts title="src/platform/worker/request-handlers.ts"
-  {
-    fetch: (request) =>
-      import("~/src/modules/lesson-attachment/lesson-attachment.delivery").then(({ serveAttachment }) => serveAttachment(request)),
+```ts title="src/routes/media.downloads.$.ts"
+import { createFileRoute } from "@tanstack/react-router"
 
-    pathPrefix: `${LESSON_ATTACHMENT_PATH_PREFIX}/`,
-  },
+import { serveAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.delivery"
+
+import { methodNotAllowed } from "~/src/lib/http/http"
+
+export const Route = createFileRoute("/media/downloads/$")({
+  server: { handlers: { ANY: methodNotAllowed, GET: serveAttachment } },
+})
 ```
 
-Who may see the file decides how the handler answers:
+`methodNotAllowed` answers every method but `GET` and `HEAD`. Who may see the file decides how `GET` answers:
 
-- **Everyone.** An image on a public page goes through `serveStoredImage` (`src/lib/media-delivery.ts`), as `serveCover` does. Browsers and the edge may keep it for good, because a new image has a new address.
-- **Some people.** The server function that checks the access signs a path that expires, and the handler checks the signature before it reads the bucket, as `serveAttachment` does ([Signed delivery](/docs/integrations/cloudflare-r2#signed-delivery)).
+- **Everyone.** An image on a public page goes through `serveStoredImage` (`src/integrations/cloudflare-r2/r2.delivery.ts`), as `serveCover` does. Browsers and the edge may keep it for good, because a new image has a new address.
+- **Some people.** The server function that checks the access signs a path that expires, and the function that serves the file checks the signature before it reads the bucket, as `serveAttachment` does ([Signed delivery](/docs/integrations/cloudflare-r2#signed-delivery)).
 
 ## 6. Delete the file with its row
 
-Delete the row first, then hand its key to `deleteObjectsOfDeletedRows` (`src/integrations/cloudflare/r2.utils.ts`), as `removeAttachmentObjects` does. It logs a failed deletion as `r2.delete.failed` instead of failing the request, since the row is already gone.
+Delete the row first, then hand its key to `deleteObjectsOfDeletedRows` (`src/integrations/cloudflare-r2/r2.utils.ts`), as `removeAttachmentObjects` does. It logs a failed deletion as `r2.delete.failed` instead of failing the request, since the row is already gone.
 
 A row can also go because its parent goes. `deleteLesson`, `deleteChapter` and `deleteCourses` therefore read the keys with `attachmentObjectKeys` before they delete anything.
 

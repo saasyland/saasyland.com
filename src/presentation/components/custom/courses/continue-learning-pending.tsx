@@ -4,9 +4,8 @@ import { useQueryClient } from "@tanstack/react-query"
 
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { lastOpenedCourse } from "~/src/modules/course/course.continue-learning"
 import { currentCoursesQuery } from "~/src/modules/course/use-cases/get-current-courses"
-
-import { lastOpenedCourse } from "~/src/lib/continue-learning"
 
 import { Card, CardAction, CardContent, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"

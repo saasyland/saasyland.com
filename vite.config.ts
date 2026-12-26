@@ -1,19 +1,19 @@
 import { resolve } from "node:path"
 import { type PluginOption, type UserConfig, defineConfig, lazyPlugins, loadEnv } from "vite-plus"
 
+import { SERVER_ENTRY_FILE } from "./src/integrations/cloudflare-workers/workers.constants.ts"
+import { shouldPrerender } from "./src/integrations/cloudflare-workers/workers.prerender.ts"
 import { fumadocsVitePlugins } from "./src/integrations/fumadocs/fumadocs.vite.ts"
+import { SONAR_PLUGIN, SONAR_RULES } from "./src/integrations/sonarqube/sonarqube.constants.ts"
 import { tailwindcssVitePlugins } from "./src/integrations/tailwindcss/tailwindcss.vite.ts"
 import { i18nVitePlugins } from "./src/integrations/use-intl/i18n.vite.ts"
-import { zodVitePlugins } from "./src/integrations/zod/zod.vite.ts"
-import { shouldPrerender } from "./src/lib/prerender.ts"
-import { isWorkspaceRoute } from "./src/lib/workspace-routes.ts"
+import { ZOD_CONFIG_FILE } from "./src/integrations/zod/zod.constants.ts"
+import { isWorkspaceRoute } from "./src/lib/account/workspace-routes.ts"
+import { EFFECT_IMPORTS } from "./src/lib/lint/effect-systems.ts"
 import { ENVIRONMENT } from "./src/modules/_core/constants/api.ts"
 import { FORMAT_OPTIONS } from "./src/modules/_core/constants/format.ts"
-import { EFFECT_IMPORTS } from "./src/platform/lint/effect-systems.ts"
-import { SONAR_RULE_SETTINGS } from "./src/platform/lint/sonar.ts"
-import { LOCAL_SERVER, LOCAL_STATE } from "./src/platform/local-server.ts"
-import { PROGRAM_FOLDERS } from "./src/platform/programs.ts"
-import { BUILD_FILES_DIRECTORY } from "./src/platform/static-files.ts"
+import { LOCAL_SERVER, LOCAL_STATE } from "./src/modules/_core/constants/local-server.ts"
+import { BUILD_FILES_DIRECTORY } from "./src/modules/_core/constants/static-files.ts"
 
 const projectRoot = import.meta.dirname
 
@@ -59,7 +59,7 @@ export const VITE_PLUGINS: readonly VitePlugins[] = [
   },
   {
     load: async () => {
-      const { devWarmup } = await import("./src/platform/dev-warmup.vite.ts")
+      const { devWarmup } = await import("./src/lib/build/dev-warmup.vite.ts")
 
       return [devWarmup()]
     },
@@ -68,7 +68,7 @@ export const VITE_PLUGINS: readonly VitePlugins[] = [
   },
   {
     load: async () => {
-      const { devSiteIcons } = await import("./src/platform/dev-site-icons.vite.ts")
+      const { devSiteIcons } = await import("./src/lib/build/dev-site-icons.vite.ts")
 
       return [devSiteIcons()]
     },
@@ -105,18 +105,17 @@ export const VITE_PLUGINS: readonly VitePlugins[] = [
   },
   {
     load: async () => {
-      const { default: viteReact } = await import("@vitejs/plugin-react")
+      const react = await import("@vitejs/plugin-react")
 
-      return [viteReact()]
+      return [react.default()]
     },
 
     vitest: true,
   },
-  { load: zodVitePlugins, vitest: false },
   { load: i18nVitePlugins, vitest: true },
   {
     load: async () => {
-      const { deployedWorker } = await import("./src/platform/deployed-worker.vite.ts")
+      const { deployedWorker } = await import("./src/lib/build/deployed-worker.vite.ts")
 
       return [deployedWorker()]
     },
@@ -197,10 +196,6 @@ const fmt = {
         groupName: "modules",
       },
       {
-        elementNamePattern: ["~/src/platform/**"],
-        groupName: "platform",
-      },
-      {
         elementNamePattern: ["~/src/providers/**"],
         groupName: "providers",
       },
@@ -222,7 +217,6 @@ const fmt = {
       "cloudflare",
       "react",
       ["builtin", "external"],
-      "platform",
       "providers",
       "integrations",
       "modules",
@@ -255,27 +249,28 @@ const FORWARD_REF_IMPORT = {
   name: "react",
 }
 
-const TEST_FILES = ["src/**/*.test.{ts,tsx}", "src/**/__test__/**", "src/platform/testing/**"]
+const TEST_FILES = ["src/**/*.test.{ts,tsx}", "src/**/__test__/**", "src/lib/testing/**"]
 
-const PROGRAM_FILES = PROGRAM_FOLDERS.map((folder) => `${folder}/**`)
+const COMMAND_FILES = ["scripts/**", "src/lib/{agent-hooks,build,checks,ci,git-hooks}/**"]
 
 const NODE_FILES = [
-  ...PROGRAM_FILES,
+  ...COMMAND_FILES,
   ...TEST_FILES,
   "*.config.ts",
   "e2e/**",
   "src/**/*.vite.ts",
-  "src/integrations/{fumadocs/fumadocs.changelog,fumadocs/fumadocs.indexes,tailwindcss/tailwindcss.compile,takumi/takumi.fonts}.ts",
-  "src/lib/{changelog,docs-markdown,page-dates,release}.ts",
-  "src/platform/**",
+  "src/integrations/{drizzle-orm/drizzle.migrations,fumadocs/fumadocs.changelog,fumadocs/fumadocs.indexes,tailwindcss/tailwindcss.compile,takumi/takumi.fonts}.ts",
+  "src/integrations/tailwindcss/tailwindcss.{design,lint-plugin}.ts",
+  "src/lib/{dependencies,deploy,features,lint,local,programs,readme,testing,translations}/**",
+  "src/modules/video/video.pipeline.ts",
 ]
 
 const RELATIVE_IMPORT_FILES = [
   "src/**/*.vite.ts",
-  "src/integrations/{fumadocs/fumadocs.changelog,fumadocs/fumadocs.schema,github/github.constants}.ts",
-  "src/lib/{changelog,changelog-page,prerender,workspace-routes}.ts",
+  "src/integrations/{cloudflare-analytics-engine/analytics-engine.constants,fumadocs/fumadocs.changelog,fumadocs/fumadocs.changelog-page,fumadocs/fumadocs.constants,fumadocs/fumadocs.schema,github/github.constants,sonarqube/sonarqube.constants,tailwindcss/tailwindcss.lint-plugin}.ts",
+  "src/integrations/cloudflare-workers/workers.{constants,prerender}.ts",
+  "src/lib/{account/workspace-routes,build/changelog,programs/executables}.ts",
   "src/modules/_core/constants/api.ts",
-  "src/platform/executables.ts",
 ]
 
 const lint = {
@@ -292,14 +287,16 @@ const lint = {
   globals: { HTMLRewriter: "readonly" },
   ignorePatterns,
   jsPlugins: [
-    "./src/platform/lint/admin-data-plugin.ts",
-    "./src/platform/lint/code-style-plugin.ts",
-    "./src/platform/lint/hydration-plugin.ts",
-    "./src/platform/lint/performance-plugin.ts",
-    "./src/platform/lint/radius-plugin.ts",
-    "./src/platform/lint/sonar-plugin.ts",
-    "./src/platform/lint/tailwind-plugin.ts",
-    "./src/platform/lint/type-plugin.ts",
+    "@tanstack/eslint-plugin-query",
+    "@tanstack/eslint-plugin-router",
+    "eslint-plugin-sonarjs",
+    "./src/lib/lint/admin-data-plugin.ts",
+    "./src/lib/lint/code-style-plugin.ts",
+    "./src/lib/lint/hydration-plugin.ts",
+    "./src/lib/lint/performance-plugin.ts",
+    "./src/lib/lint/radius-plugin.ts",
+    "./src/integrations/tailwindcss/tailwindcss.lint-plugin.ts",
+    "./src/lib/lint/type-plugin.ts",
   ],
   options: {
     respectEslintDisableDirectives: false,
@@ -333,14 +330,6 @@ const lint = {
       rules: { "code-style/dom-only-refs": "error" },
     },
     {
-      files: ["src/presentation/components/custom/**", "src/presentation/emails/**", "src/providers/**", "src/routes/**"],
-      rules: { "code-style/no-hand-typed-dom-props": "error" },
-    },
-    {
-      files: ["src/routes/**"],
-      rules: { "code-style/route-option-order": "error" },
-    },
-    {
       files: ["src/**/__test__/**"],
       rules: { "code-style/asserts-in-tests": "error" },
     },
@@ -349,7 +338,7 @@ const lint = {
       plugins: ["vitest"],
       rules: {
         "admin-data/no-literal-data": "off",
-        "code-style/effect-external-system": "off",
+        "code-style/no-absence-comparison": "off",
         "hydration/no-clock-or-locale-in-render": "off",
         "new-cap": ["error", { capIsNewExceptions: ["GET", "POST"] }],
         "no-await-in-loop": "off",
@@ -357,7 +346,6 @@ const lint = {
         "no-plusplus": ["error", { allowForLoopAfterthoughts: true }],
         "no-restricted-imports": ["error", { paths: [FORWARD_REF_IMPORT] }],
         "react/jsx-no-literals": "off",
-        "react/no-multi-comp": "off",
         "unicorn/no-document-cookie": "off",
         "unicorn/no-null": "off",
         "vitest/consistent-test-it": ["error", { fn: "it", withinDescribe: "it" }],
@@ -406,18 +394,7 @@ const lint = {
       },
     },
     {
-      files: [
-        "src/platform/{app-response,deployment,hosts,immutable-files,missing-file-recovery,page-leaving,static-files}.ts",
-        "src/platform/worker/**",
-      ],
-      rules: {
-        "import/no-nodejs-modules": "error",
-        "node/no-process-env": "error",
-        "node/no-top-level-await": "error",
-      },
-    },
-    {
-      files: [...PROGRAM_FILES, "e2e/**", "src/lib/logger.ts", "src/platform/docs-checks.ts", "src/platform/testing/worker.ts"],
+      files: [...COMMAND_FILES, "e2e/**", "src/lib/errors/logger.ts", "src/lib/testing/worker.ts"],
       rules: {
         "no-console": "off",
       },
@@ -427,9 +404,9 @@ const lint = {
         "*.config.ts",
         "e2e/{global-setup,playwright.config}.ts",
         "src/integrations/*/*.config.ts",
-        "src/platform/lint/*-plugin.ts",
-        "src/platform/testing/worker.ts",
-        "src/presentation/theme/cn.config.ts",
+        "src/integrations/*/*.lint-plugin.ts",
+        "src/lib/lint/*-plugin.ts",
+        "src/lib/testing/worker.ts",
         "src/server.ts",
       ],
       rules: {
@@ -455,13 +432,17 @@ const lint = {
       },
     },
     {
-      files: ["src/routes/*.{ts,tsx}", "src/integrations/tanstack-table/table.features.ts"],
+      files: [
+        "src/integrations/tanstack-table/table.features.ts",
+        "src/presentation/components/custom/settings/__test__/fixtures.tsx",
+        "src/routes/*.{ts,tsx}",
+      ],
       rules: {
         "sort-keys": "off",
       },
     },
     {
-      files: ["src/presentation/components/shadcn/**"],
+      files: ["src/presentation/components/shadcn/*.tsx"],
       rules: {
         "react/no-multi-comp": "off",
       },
@@ -473,7 +454,11 @@ const lint = {
       },
     },
     {
-      files: ["src/lib/__test__/cn.test.ts", "src/platform/lint/**", "src/presentation/components/custom/social-cards/*-card*.tsx"],
+      files: [
+        "src/integrations/tailwindcss/__test__/tailwindcss.utils.test.ts",
+        "src/lib/lint/**",
+        "src/presentation/components/custom/social-cards/*-card*.tsx",
+      ],
       rules: {
         "performance/starting-end-value": "off",
         "performance/transition-names-property": "off",
@@ -483,14 +468,18 @@ const lint = {
       },
     },
     {
-      files: ["src/lib/{data-grid-preferences,regional-pricing}.ts", "src/presentation/components/shadcn/sidebar.tsx"],
+      files: [
+        "src/integrations/tanstack-table/table.preferences.ts",
+        "src/modules/license/license.regional-pricing.ts",
+        "src/presentation/components/shadcn/sidebar.tsx",
+      ],
       rules: {
         "unicorn/no-document-cookie": "off",
       },
     },
     {
       files: [
-        "src/lib/renderable-node.ts",
+        "src/lib/react/renderable-node.ts",
         "src/presentation/components/custom/pricing/regional-copy.tsx",
         "src/presentation/components/shadcn/tooltip.tsx",
       ],
@@ -499,7 +488,7 @@ const lint = {
       },
     },
     {
-      files: ["src/lib/result.ts"],
+      files: ["src/lib/errors/result.ts"],
       rules: {
         "code-style/errors-as-results": "off",
       },
@@ -511,19 +500,7 @@ const lint = {
       },
     },
     {
-      files: ["src/platform/deployed-worker.vite.ts"],
-      rules: {
-        "typescript/no-dynamic-delete": "off",
-      },
-    },
-    {
-      files: ["src/platform/testing/mocks/cloudflare.ts"],
-      rules: {
-        "code-style/named-arguments": "off",
-      },
-    },
-    {
-      files: ["src/presentation/components/custom/structured-data.tsx"],
+      files: ["src/presentation/components/custom/document/structured-data.tsx"],
       rules: {
         "react/no-danger": "off",
       },
@@ -531,12 +508,27 @@ const lint = {
   ],
   plugins: ["unicorn", "typescript", "oxc", "react", "jsx-a11y", "import", "promise", "node"],
   rules: {
-    ...SONAR_RULE_SETTINGS,
+    ...Object.fromEntries(SONAR_RULES.map((rule) => [`${SONAR_PLUGIN}/${rule}`, "error"])),
+    "@tanstack/query/exhaustive-deps": "error",
+    "@tanstack/query/infinite-query-property-order": "error",
+    "@tanstack/query/mutation-property-order": "error",
+    "@tanstack/query/no-rest-destructuring": "error",
+    "@tanstack/query/no-unstable-deps": "error",
+    "@tanstack/query/no-void-query-fn": "error",
+    "@tanstack/query/prefer-query-options": "error",
+    "@tanstack/query/stable-query-client": "error",
+    "@tanstack/router/create-route-property-order": "error",
+    "@tanstack/router/no-unselected-router-state": "error",
+    "@tanstack/router/prefer-structural-sharing": "error",
+    "@tanstack/router/route-param-names": "error",
     "code-style/always-a-promise": "error",
     "code-style/effect-external-system": "error",
     "code-style/errors-as-results": "error",
     "code-style/named-arguments": "error",
+    "code-style/no-absence-comparison": "error",
     "code-style/no-comments": "error",
+    "code-style/no-conditional-message-key": "error",
+    "code-style/no-hand-typed-dom-props": "error",
     "code-style/no-multiline-ternary": "error",
     "code-style/no-pass-through-props": "error",
     "code-style/no-switch": "error",
@@ -568,7 +560,7 @@ const lint = {
     ],
     "import/no-unassigned-import": [
       "error",
-      { allow: ["@tanstack/react-start/server-only", "**/*.css", "~/src/integrations/zod/zod.config"] },
+      { allow: ["@tanstack/react-start/server-only", "**/*.css", "~/src/client", "~/src/integrations/zod/zod.config"] },
     ],
     "import/prefer-default-export": "off",
     "jsx-a11y/control-has-associated-label": ["error", { depth: 3, ignoreElements: ["input", "td"] }],
@@ -620,7 +612,7 @@ const lint = {
     "typescript/prefer-readonly-parameter-types": "off",
     "typescript/promise-function-async": "off",
     "typescript/require-array-sort-compare": ["error", { ignoreStringArrays: false }],
-    "typescript/strict-boolean-expressions": ["error", { allowNumber: false, allowString: false }],
+    "typescript/strict-boolean-expressions": ["error", { allowNullableString: true, allowNumber: false, allowString: false }],
     "unicorn/import-style": ["error", { styles: { "node:path": { named: true } } }],
     "unicorn/no-useless-undefined": ["error", { checkArguments: false }],
   },
@@ -628,7 +620,17 @@ const lint = {
 
 export default defineConfig(({ mode }) => ({
   build: { assetsDir: BUILD_FILES_DIRECTORY, modulePreload: false },
-  environments: { ssr: { build: { sourcemap: false } } },
+  environments: {
+    client: { build: { rolldownOptions: { output: { codeSplitting: { groups: [{ name: "zod", test: ZOD_CONFIG_FILE }] } } } } },
+    ssr: {
+      build: {
+        rolldownOptions: {
+          output: { codeSplitting: { groups: mode === ENVIRONMENT.TEST ? [{ name: "application", test: SERVER_ENTRY_FILE }] : [] } },
+        },
+        sourcemap: false,
+      },
+    },
+  },
   fmt,
   lint,
   plugins: lazyPlugins(() => VITE_PLUGINS.filter(({ vitest }) => vitest || process.env["VITEST"] !== "true").map(({ load }) => load(mode))),
@@ -638,15 +640,15 @@ export default defineConfig(({ mode }) => ({
   staged: { "*": "vp check --fix" },
   test: {
     alias: [
-      { find: "cloudflare:workers", replacement: resolve(projectRoot, "src/platform/testing/mocks/cloudflare.ts") },
-      { find: "virtual:changelog-pages", replacement: resolve(projectRoot, "src/platform/testing/mocks/changelog-pages.ts") },
+      { find: "cloudflare:workers", replacement: resolve(projectRoot, "src/lib/testing/mocks/cloudflare.ts") },
+      { find: "virtual:changelog-pages", replacement: resolve(projectRoot, "src/lib/testing/mocks/changelog-pages.ts") },
       {
         find: /^~\/src\/integrations\/fumadocs\/fumadocs\.collections$/u,
-        replacement: resolve(projectRoot, "src/platform/testing/mocks/fumadocs-collections.ts"),
+        replacement: resolve(projectRoot, "src/lib/testing/mocks/fumadocs-collections.ts"),
       },
       {
         find: /^@wrksz\/themes(?:\/client(?:\/extended-provider)?)?$/u,
-        replacement: resolve(projectRoot, "src/platform/testing/mocks/wrksz-themes.ts"),
+        replacement: resolve(projectRoot, "src/lib/testing/mocks/wrksz-themes.ts"),
       },
     ],
     coverage: {
@@ -658,7 +660,7 @@ export default defineConfig(({ mode }) => ({
         "src/integrations/fumadocs/fumadocs.collections.ts",
         "src/presentation/components/shadcn/**",
         "src/integrations/use-intl/*.d.json.ts",
-        "src/platform/testing/**",
+        "src/lib/testing/**",
       ],
       include: ["src/**/*.{ts,tsx}"],
       reporter: ["text", "html", "json-summary"],
@@ -706,6 +708,6 @@ export default defineConfig(({ mode }) => ({
         inline: ["better-auth", "use-intl"],
       },
     },
-    setupFiles: ["src/platform/testing/setup.ts"],
+    setupFiles: ["src/lib/testing/setup.ts"],
   },
 }))

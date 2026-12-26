@@ -4,7 +4,7 @@ import type { ErrorComponentProps } from "@tanstack/react-router"
 import { CircleAlert } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { isStaleBuildError } from "~/src/lib/stale-build"
+import { isStaleBuildError } from "~/src/lib/browser/stale-build"
 
 import { Card, CardContent } from "~/src/presentation/components/shadcn/card"
 

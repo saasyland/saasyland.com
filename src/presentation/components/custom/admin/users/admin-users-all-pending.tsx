@@ -3,8 +3,9 @@ import type { JSX } from "react"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { UserCellPending } from "~/src/presentation/components/custom/admin/users/user-cell-pending"
-import { USER_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/users/users-column-sizes"
 import { DataGridPending, type DataGridPendingColumn } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
+
+import { USER_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/users"
 
 const COLUMNS: readonly DataGridPendingColumn[] = [
   { cell: <UserCellPending />, id: "user", width: USER_COLUMN_SIZES.user },

@@ -4,14 +4,13 @@ import { renderToString } from "react-dom/server"
 import { getRequest } from "@tanstack/react-start/server"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { DATA_GRID_DENSITY } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_DENSITY } from "~/src/integrations/tanstack-table/table.constants"
+import type { DataGridPreferences } from "~/src/integrations/tanstack-table/table.preferences"
 
 import { DATA_GRID_COOKIE } from "~/src/modules/_core/constants/data-grid"
 import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 
 import { useDataGridPreferences } from "~/src/hooks/use-data-grid-preferences"
-
-import type { DataGridPreferences } from "~/src/lib/data-grid-preferences"
 
 const GRID = "server"
 

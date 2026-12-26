@@ -5,16 +5,17 @@ import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { type BlogPostCard, isRevised } from "~/src/integrations/fumadocs/fumadocs.blog"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { blogPostLink } from "~/src/lib/blog-link"
-import { cn } from "~/src/lib/cn"
+import { blogPostLink } from "~/src/lib/blog/blog-link"
 
-import { POST_CARD_CLASSES } from "~/src/presentation/components/custom/blog/post-card-styles"
 import { PostCover } from "~/src/presentation/components/custom/blog/post-cover"
 import { PostDate } from "~/src/presentation/components/custom/blog/post-date"
 import { PostFacts } from "~/src/presentation/components/custom/blog/post-facts"
 import { PostSummary } from "~/src/presentation/components/custom/blog/post-summary"
 import { PostTags } from "~/src/presentation/components/custom/blog/post-tags"
+
+import { POST_CARD_CLASSES } from "~/src/presentation/styles/classes/blog"
 
 export const FeaturedLeadPost = ({ post }: { readonly post: BlogPostCard }): JSX.Element => {
   const t = useTranslations("pages.blog.index")

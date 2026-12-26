@@ -14,7 +14,7 @@ import type { Order } from "~/src/modules/order/order.types"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { user } from "~/src/modules/user/user.schema"
 
-import { totalOf } from "~/src/lib/total"
+import { totalOf } from "~/src/lib/collections/total"
 
 export const getSalesFunnel = createServerFn({ method: "GET" })
   .middleware([authorized({ order: ["read"] })])

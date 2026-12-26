@@ -49,7 +49,7 @@ Other variables are read outside the Worker:
 | `CLOUDFLARE_DATABASE_ID`, `CLOUDFLARE_ACCESS_TOKEN` | Drizzle Kit's D1 HTTP driver, with `CLOUDFLARE_ACCOUNT_ID`, from `.env.preview` or `.env.production` for `db:studio:*` and `db:introspect:*`; never Worker secrets                                                  |
 | `LOCAL_ADMIN_PASSWORD`                              | Optional password of the local admin that `bun run db:seed:local` creates; never a Worker secret                                                                                                                    |
 | `FFMPEG`, `FFPROBE`                                 | Optional FFmpeg and ffprobe binaries for `scripts/publish-video.ts`; `ffmpeg` and `ffprobe` by default                                                                                                              |
-| `VP`                                                | Optional Vite+ binary that `src/platform/d1-execute.ts` and `src/platform/video-pipeline.ts` run `cf` with; `node_modules/.bin/vp` by default                                                                       |
+| `VP`                                                | Optional Vite+ binary that `src/integrations/cloudflare-d1/d1.database.ts` and `src/modules/video/video.pipeline.ts` run `cf` with; `node_modules/.bin/vp` by default                                               |
 | `VITE_GITHUB_TEST_STAR_COUNT`                       | Optional star count that the `test` Worker's GitHub test double reports instead of its fixed one, read when `build:test` builds; set it to the repository's star count on GitHub before you record the README media |
 
 `VITE_GITHUB_TEST_STAR_COUNT` is the only `VITE_` variable, declared in `src/types/vite-env.d.ts`; the public URL and domain are constants in `src/presentation/branding`.
@@ -69,13 +69,13 @@ Every mode binds D1 as `DB`, KV as `CACHE` and R2 as `MEDIA` and `BUNDLES`, to t
 
 <RepositoryTable columns={["Binding", "development", "test", "preview", "production"]} name="workerBindings" />
 
-Every mode also binds `ASSETS` to the build's static files and `ANALYTICS` to an Analytics Engine dataset, which drops its writes in `development` and `test`. `src/platform/__test__/cloudflare-config.test.ts`, part of every test run, fails when a mode binds other D1, KV or R2 names than `development`, when `preview` or `production` leaves a resource without its ID or name, so that `cf deploy --no-provision` never creates one, when the two share a resource with each other or with `development` and `test`, and when `development` or `test` reaches a remote resource. R2 buckets are bound by name and must exist before a deploy; the `development` and `test` buckets are local and need no setup.
+Every mode also binds `ASSETS` to the build's static files and `ANALYTICS` to an Analytics Engine dataset, which drops its writes in `development` and `test`. `src/integrations/cloudflare-workers/__test__/workers.config.test.ts`, part of every test run, fails when a mode binds other D1, KV or R2 names than `development`, when `preview` or `production` leaves a resource without its ID or name, so that `cf deploy --no-provision` never creates one, when the two share a resource with each other or with `development` and `test`, and when `development` or `test` reaches a remote resource. R2 buckets are bound by name and must exist before a deploy; the `development` and `test` buckets are local and need no setup.
 
 Development uses local bindings only, so `bun run dev` never touches the preview or production data; [Database](/docs/tooling/database#three-databases) explains why each binding is local. While the dev server runs, the Local Explorer at `/cdn-cgi/local/explorer` on <RepositoryFact name="devServerOrigin" /> shows the local D1, KV and R2 data. The courses are the same in every environment: `bun run db:seed:local` imports the curriculum locally and `bun run courses:sync:preview` copies production's published courses to preview ([Course data in each environment](/docs/tooling/database#course-data-in-each-environment)).
 
 ## Tests
 
-Vitest loads `.env.test` through `test.env` and resolves `cloudflare:workers` to `src/platform/testing/mocks/cloudflare.ts`, which provides an in-memory D1, KV and a bucket for each R2 binding; `src/platform/testing/mocks/cache.ts` stubs the Workers cache. Playwright uses the `test` mode and its entry `src/platform/testing/worker.ts`. Neither needs real credentials.
+Vitest loads `.env.test` through `test.env` and resolves `cloudflare:workers` to `src/lib/testing/mocks/cloudflare.ts`, which provides an in-memory D1, KV and a bucket for each R2 binding; `src/lib/testing/mocks/cache.ts` stubs the Workers cache. Playwright uses the `test` mode and its entry `src/lib/testing/worker.ts`. Neither needs real credentials.
 
 ## Related pages
 

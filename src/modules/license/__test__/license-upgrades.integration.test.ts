@@ -1,16 +1,6 @@
 import type { models } from "@polar-sh/sdk/2026-10"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
-import {
-  activatePolarLicenseKey,
-  createPolarOrder,
-  grantPolarLicenseKey,
-  polarLicenseKeyOf,
-  refundPolarOrder,
-} from "~/src/platform/testing/mocks/polar"
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import { signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.boot"
 import { POLAR_LICENSE_KEY_STATUS, POLAR_MINIMUM_PRICE_AMOUNT, POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
@@ -36,6 +26,16 @@ import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
 import { upgradePriceQuery } from "~/src/modules/license/use-cases/get-upgrade-price"
 import { startCheckoutMutation } from "~/src/modules/license/use-cases/start-checkout"
 import { ORDER_CHECKOUT_METADATA } from "~/src/modules/order/order.constants"
+
+import { executeMutation, executeQuery } from "~/src/lib/testing/lib/query"
+import {
+  activatePolarLicenseKey,
+  createPolarOrder,
+  grantPolarLicenseKey,
+  polarLicenseKeyOf,
+  refundPolarOrder,
+} from "~/src/lib/testing/mocks/polar"
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 const INCLUDED_VAT_RATE = 0.23
 const copyPolarOrder = (data: models.Order): Promise<number> => deliver({ data, type: POLAR_WEBHOOK_EVENT.ORDER_UPDATED })

@@ -112,14 +112,14 @@ saasyland.com は最初の種類のプロダクトです。ほどほどのリレ
 
 saasyland.com は、`cloudflare.config.ts` で宣言した次のバインディングでこの表に従っています。
 
-| バインディング | プロダクト               | 保持するもの                                                                                                    | コード内の場所                                                                                                          |
-| -------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `ASSETS`       | Workers の静的アセット   | ビルドで生成されたプリレンダリング済みのページ、スクリプト、スタイル、フォント、画像                            | `src/server.ts`                                                                                                         |
-| `DB`           | D1                       | ユーザー、セッション、ライセンス、Polar の注文のコピー、コース、動画、レート制限のカウンター                    | `src/integrations/drizzle-orm/` と `src/modules/`                                                                       |
-| `CACHE`        | KV                       | 取得し直せる 3 件のエントリー：Polar の価格と地域別の割引、GitHub App のインストールトークン、GitHub のスター数 | `src/integrations/polar/polar.price-snapshot.ts`、`src/integrations/github/`、`src/integrations/github/github.stars.ts` |
-| `MEDIA`        | R2                       | コースの動画とカバー画像、レッスンの資料                                                                        | `src/modules/video/`、`src/modules/course/`、`src/modules/lesson-attachment/`                                           |
-| `BUNDLES`      | R2                       | CLI の各リリースのテンプレートバンドル                                                                          | `src/modules/license/`                                                                                                  |
-| `ANALYTICS`    | Workers Analytics Engine | Cookie を使わずに数える、ページビューと開始された決済                                                           | `src/lib/page-view-counter.ts` と `src/lib/checkout-counter.ts`                                                         |
+| バインディング | プロダクト               | 保持するもの                                                                                                    | コード内の場所                                                                                                                                                |
+| -------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ASSETS`       | Workers の静的アセット   | ビルドで生成されたプリレンダリング済みのページ、スクリプト、スタイル、フォント、画像                            | `src/server.ts`                                                                                                                                               |
+| `DB`           | D1                       | ユーザー、セッション、ライセンス、Polar の注文のコピー、コース、動画、レート制限のカウンター                    | `src/integrations/drizzle-orm/` と `src/modules/`                                                                                                             |
+| `CACHE`        | KV                       | 取得し直せる 3 件のエントリー：Polar の価格と地域別の割引、GitHub App のインストールトークン、GitHub のスター数 | `src/integrations/polar/polar.price-snapshot.ts`、`src/integrations/github/`、`src/integrations/github/github.stars.ts`                                       |
+| `MEDIA`        | R2                       | コースの動画とカバー画像、レッスンの資料                                                                        | `src/modules/video/`、`src/modules/course/`、`src/modules/lesson-attachment/`                                                                                 |
+| `BUNDLES`      | R2                       | CLI の各リリースのテンプレートバンドル                                                                          | `src/modules/license/`                                                                                                                                        |
+| `ANALYTICS`    | Workers Analytics Engine | Cookie を使わずに数える、ページビューと開始された決済                                                           | `src/integrations/cloudflare-analytics-engine/analytics-engine.page-views.ts` と `src/integrations/cloudflare-analytics-engine/analytics-engine.checkouts.ts` |
 
 Durable Object はまだありません。レート制限のセクションで示すとおり、レート制限のカウンターは D1 にあり、ページビューは Analytics Engine に送られます。
 
@@ -142,7 +142,7 @@ Worker の設定ファイルはシステム全体の地図であり、コード�
 
 ### 実例：4 つのモードと 2 つのチェック
 
-`cloudflare.config.ts` は、ビルドモードごとに、同じバインディングを持つ Worker を 1 つずつ返します。`production`、`preview`、`bun run dev` のために専用のローカルの D1 データベース、KV 名前空間、バケットをバインドする `development`、そしてブラウザーテストのスイートのために `.cloudflare/test-state` 配下にローカルの D1 データベース、KV 名前空間、バケットを置く `test` です。各モードは必要なシークレットを `bindings.secret()` で宣言しています。テストを実行するたびに、`src/platform/__test__/cloudflare-config.test.ts` は、モードにバインディングが欠けている場合、プレビューや本番環境がリソースに名前を付けていない場合、本番環境がデータベース、名前空間、バケットをプレビューと共有している場合に失敗します。デプロイの前には、`scripts/prepare-deploy-secrets.ts` が、宣言されたシークレットが欠けている、空である、またはプレースホルダーである場合に、値を表示せずにキーの名前を挙げて失敗します。
+`cloudflare.config.ts` は、ビルドモードごとに、同じバインディングを持つ Worker を 1 つずつ返します。`production`、`preview`、`bun run dev` のために専用のローカルの D1 データベース、KV 名前空間、バケットをバインドする `development`、そしてブラウザーテストのスイートのために `.cloudflare/test-state` 配下にローカルの D1 データベース、KV 名前空間、バケットを置く `test` です。各モードは必要なシークレットを `bindings.secret()` で宣言しています。テストを実行するたびに、`src/integrations/cloudflare-workers/__test__/workers.config.test.ts` は、モードにバインディングが欠けている場合、プレビューや本番環境がリソースに名前を付けていない場合、本番環境がデータベース、名前空間、バケットをプレビューと共有している場合に失敗します。デプロイの前には、`scripts/prepare-deploy-secrets.ts` が、宣言されたシークレットが欠けている、空である、またはプレースホルダーである場合に、値を表示せずにキーの名前を挙げて失敗します。
 
 2 つ目のチェックは、[#223](https://github.com/saasyland/saasyland.com/pull/223) に記録した実際のミスから生まれました。本番のシークレットファイルに Google OAuth のクライアント ID として `[UPDATE]` が残ったままで、当時のチェックは空の値しか拒否しなかったためデプロイがそれをアップロードし、Google ログインが `invalid_client` で失敗しました。修正は 2 層で行いました。ローカルからのデプロイのたびに各プロバイダーでログインを開始し、送られる先の URL を検証する稼働中のサイトのチェックと、ビルドが始まる前のプレースホルダーの値の拒否です。どちらの層も単独でこのミスを見つけられたはずで、2 つ合わせれば二重に見つけられます。
 
@@ -170,15 +170,17 @@ saasyland.com では、アセットストアにあるファイルにはすべて
 
 そのうえで、`src/server.ts` はリクエストを次の順に処理します。
 
-1. 機能のリクエストハンドラーが、自分の受け持つパスを引き受けます。たとえばコース機能は `/media/` を、ライセンス機能は `/bundles/` を受け持ちます。
-2. 正規でないロケールパスはリダイレクトされます。
-3. `GET` と `HEAD` のリクエストは、すべてのプリレンダリング済みページを保持する `ASSETS` から探され、見つからなかったものだけが TanStack Start に届きます。
+1. 移動したページのアドレスや、言語の表記が正規でないアドレスはリダイレクトされます。
+2. プリレンダリングされている可能性のあるパスは `ASSETS` から探します。ダッシュボードのようにアプリが常にレンダリングするページは、この確認を省きます。
+3. それ以外はすべて TanStack Start に届きます。TanStack Start がレンダリングするページ、サーバー関数、そして `/media/` の動画と `/bundles/` のテンプレートバンドルを送るサーバールートです。
 4. プリレンダリングされたものもレンダリングされたものも含め、すべての HTML レスポンスは Content Security Policy のためのそのレスポンス専用の nonce を受け取り、`private, no-cache` として送られます。すべてのレスポンスにセキュリティヘッダーが付きます。
-5. ライセンス機能のドキュメントハンドラー `rewriteTierPrices` が、KV のスナップショットから Polar が現在請求している価格をページに書き込み、訪問者の国が対象である場合は地域別の価格を書き込みます。
-6. リクエストにセッション Cookie がある場合、認証機能のドキュメントハンドラー `markSession` がページに `data-session` を付けるので、ヘッダーは最初の描画からアカウントへのリンクを表示します。
-7. 最後のドキュメント処理のステップが `waitUntil` を通じて Analytics Engine でページビューを数えるので、レスポンスはそれを待ちません。
+5. `rewriteTierPrices` が、KV のスナップショットから Polar が現在請求している価格をページに書き込み、訪問者の国が対象である場合は地域別の価格を書き込みます。
+6. リクエストにセッション Cookie がある場合、`markSession` がページに `data-session` を付けるので、ヘッダーは最初の描画からアカウントへのリンクを表示します。
+7. `countPageView` が Analytics Engine でページビューを数えます。`writeDataPoint` はすぐに戻るため、レスポンスはそれを待ちません。
 
-理由は手順 4 から 7 です。静的なページは新しい nonce を持てず、今日の価格も訪問者の国も、訪問者がログインしているかどうかも知ることができず、ブラウザーでスクリプトを動かさずに訪問を数えることもできません。nonce の部分については [Cloudflare Workers での nonce を使った Content Security Policy](/blog/content-security-policy-nonces-cloudflare-workers) で詳しく説明しています。Worker を経由しないファイルには `_headers` から同じセキュリティヘッダーが付きます。このファイルは、Worker が読む定数から `src/platform/build/generate-seo-files.ts` がビルド時に書き出します。その代償は、ページビューごと、そして動画、ダウンロード、コースのカバー画像のように Worker が自ら配信するファイルごとに課金されるリクエストで、コストのセクションで具体的な金額を示します。
+途中のどこかで失敗したページのリクエストには、そのアドレスの言語で、ステータス 500 の小さな HTML ページを返します。このページはアセットストアもアプリも必要としません。それ以外のリクエストには、同じステータスを JSON で返します。
+
+理由は手順 4 から 7 です。静的なページは新しい nonce を持てず、今日の価格も訪問者の国も、訪問者がログインしているかどうかも知ることができず、ブラウザーでスクリプトを動かさずに訪問を数えることもできません。nonce の部分については [Cloudflare Workers での nonce を使った Content Security Policy](/blog/content-security-policy-nonces-cloudflare-workers) で詳しく説明しています。Worker を経由しないファイルには `_headers` から同じセキュリティヘッダーが付きます。このファイルは、Worker が読む定数から `src/lib/build/generate-seo-files.ts` がビルド時に書き出します。その代償は、ページビューごと、そして動画、ダウンロード、コースのカバー画像のように Worker が自ら配信するファイルごとに課金されるリクエストで、コストのセクションで具体的な金額を示します。
 
 ## コールドパスを短く保つ
 
@@ -187,7 +189,7 @@ Worker はアイソレートの中で動きます。Cloudflare によれば、�
 ここから導かれるルールは次のとおりです。
 
 1. **エントリーが静的にインポートするコードを予算として扱う。** エントリーファイルがインポートするものと、それらのファイルがインポートするものはすべて、最初のリクエストの前に評価されます。定数と小さなヘルパーだけにとどめてください。
-2. **重いコードは、リクエストが必要とする場所でインポートする。** ハンドラーの中で `await import()` によって読み込む決済 SDK、データベースクライアント、メールライブラリは、それを呼び出さないリクエストでは何のコストもかかりません。
+2. **関数内でインポートする前に計測する。** ハンドラー内の `await import()` はコードを起動から外しますが、それを必要とするリクエストがそのコードを待つことになります。起動のサイズだけでなく、コールドリクエスト全体を比較してください。
 3. **フレームワークが最初に読み込むものに注意する。** すべてのルートモジュールをインポートするルーターや、すべてのコンテンツをインポートする検索ルートは、そのコードをすべてのコールドリクエストに載せてしまいます。
 4. **コンテンツをスクリプトの外に出す。** 誰にとっても同じページは静的アセットとしてプリレンダリングでき、ビルド時にしか変わらないデータは静的ファイルとして書き出してブラウザーで読めます。
 5. **アップロードと起動を計測する。** Cloudflare の上限のページは、非圧縮の `Total Upload` を確認するために `wrangler deploy --outdir bundled/ --dry-run` を勧め、グローバルスコープの CPU プロファイルを取る `wrangler check startup` を挙げ、デプロイ時に Wrangler が `startup_time_ms` を報告するとしています。
@@ -195,55 +197,16 @@ Worker はアイソレートの中で動きます。Cloudflare によれば、�
 
 ### 実例：ビルドで確認する起動の予算
 
-`src/server.ts` と、それが静的にインポートするモジュールは、定数と小さなヘルパーだけを持ち、残りは、`/media/` と `/bundles/` のリクエストハンドラーのように、リクエストが必要としたときに読み込みます。
+`src/server.ts` は、TanStack Start のハンドラーや定期タスクの Polar SDK を含め、実行するものをすべてファイルの先頭でインポートします。以前のバージョンでは、リクエストが必要としたときに `await import()` で読み込んでいました。その後、各バージョンのコールドスタートを Cloudflare のランタイムで 26 回ずつ計測しました。起動時に 46,913 バイトのときはホームページが 321 ms、1,524,523 バイトのときは 329 ms で、アプリがレンダリングするページは 415 ms と 409 ms でした。この差はノイズなので、通常のインポートを残しました。データベースとメールクライアントは起動に含めず、ビルドがそれを強制します。`src/lib/build/verify-build.ts` は、デプロイされる Worker のエントリーの静的インポートをたどり、それらが Drizzle や Resend に到達した場合や、合計が上限を超えた場合に失敗します。
 
-```ts title="src/platform/worker/request-handlers.ts"
-export const REQUEST_HANDLERS: readonly RequestHandler[] = [
-  {
-    fetch: (request) =>
-      import("~/src/modules/business-profile/business-profile.delivery").then(({ serveBusinessLogo }) => serveBusinessLogo(request)),
-
-    pathPrefix: `${BUSINESS_LOGO_PATH_PREFIX}/`,
-  },
-  {
-    fetch: (request) => import("~/src/modules/course/course.delivery").then(({ serveCover }) => serveCover(request)),
-    pathPrefix: `${COURSE_COVER_PATH_PREFIX}/`,
-  },
-  {
-    fetch: (request) => import("~/src/modules/course/course.delivery").then(({ serveCourseSitemap }) => serveCourseSitemap(request)),
-    pathPrefix: ROUTES.SITEMAPS.COURSES,
-  },
-  {
-    fetch: (request) => import("~/src/lib/sitemap-index").then(({ serveSitemapIndex }) => serveSitemapIndex(request)),
-    pathPrefix: ROUTES.SITEMAPS.INDEX,
-  },
-  {
-    fetch: (request) =>
-      import("~/src/modules/lesson-attachment/lesson-attachment.delivery").then(({ serveAttachment }) => serveAttachment(request)),
-
-    pathPrefix: `${LESSON_ATTACHMENT_PATH_PREFIX}/`,
-  },
-  {
-    fetch: (request) => import("~/src/modules/video/video.delivery").then(({ serveMedia }) => serveMedia(request)),
-    pathPrefix: `${MEDIA_PATH_PREFIX}/`,
-  },
-  {
-    fetch: (request) => import("~/src/modules/license/license.delivery").then(({ serveBundle }) => serveBundle(request)),
-    pathPrefix: `${BUNDLE_PATH_PREFIX}/`,
-  },
-]
-```
-
-TanStack Start 自身のハンドラーも同じ方法でインポートするので、プリレンダリング済みのページがサーバーレンダラーを読み込むことはありません。この予算はビルドで強制しています。`src/platform/build/verify-build.ts` は、デプロイされる Worker のエントリーの静的インポートをたどり、それらが Polar SDK、Drizzle、Resend に到達した場合や、合計が上限を超えた場合に失敗します。
-
-```ts title="src/platform/build/verify-build.ts"
-const BOOT_CLOSURE_MAX_BYTES = 51_200
-const HEAVY_PACKAGE_MODULE = /^\/\/ node_modules\/(?:\.bun\/[^/\n]+\/node_modules\/)?(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
+```ts title="src/lib/build/verify-build.ts"
+export const BOOT_CLOSURE_MAX_BYTES = 1_600_000
+const HEAVY_PACKAGE_MODULE = /^\/\/ node_modules\/(?:\.bun\/[^/\n]+\/node_modules\/)?(?<name>drizzle-orm|resend)\//gmu
 ```
 
 このチェックは、あるミスがきっかけで生まれました。2026年11月13日にマージされた [#122](https://github.com/saasyland/saasyland.com/pull/122) 以来、[パフォーマンスの規約](/docs/conventions/performance)に記録しているとおり、Polar のクライアントもインポートしていたモジュールからヘッダー名を 1 つ静的にインポートしただけで、約 1.4 MB の SDK がすべてのコールドスタートに読み込まれ、ランディングページの最初の 1 バイトが届くまでに最大 1.4 秒かかったことがあります。現在、ヘッダー名は重いものを何もインポートしないファイルに置かれています。
 
-2026年12月10日にマージされた [#600](https://github.com/saasyland/saasyland.com/pull/600) 以降、`src/platform/build/verify-build.ts` は、デプロイする Worker のファイルが <RepositoryFact name="workerMaxFiles" /> 個を超えるか、コードが <RepositoryFact name="workerMaxMebibytes" /> MiB を超える場合にもビルドを失敗させます。この上限が守るのは起動時間ではなくメモリです。新しいアイソレートは、実行するかどうかにかかわらず Worker のすべてのモジュールのソースを読み込みます。
+2026年12月10日にマージされた [#600](https://github.com/saasyland/saasyland.com/pull/600) 以降、`src/lib/build/verify-build.ts` は、デプロイする Worker のファイルが <RepositoryFact name="workerMaxFiles" /> 個を超えるか、コードが <RepositoryFact name="workerMaxMebibytes" /> MiB を超える場合にもビルドを失敗させます。この上限が守るのは起動時間ではなくメモリです。新しいアイソレートは、実行するかどうかにかかわらず Worker のすべてのモジュールのソースを読み込みます。
 
 ### 実例：コールドパスを半分にした 2 つのプルリクエスト
 
@@ -401,7 +364,7 @@ Workers では、デプロイはコードについてはアトミックですが
 saasyland.com では、スキーマはテーブルのモジュールにあります。`bun run db:generate` はスキーマの変更を `src/integrations/drizzle-orm/migrations/` 内のタイムスタンプで始まる SQL ファイルに変換し、このファイルは変更と一緒にコミットされます。Vitest は、統合テストを実行する前に、すべてのマイグレーションをインメモリの SQLite データベースに適用します。`cf d1 migrations apply` はそれらを D1 に適用し、適用した各ファイルを `d1_migrations` テーブルに記録するので、デプロイは新しいものだけを実行します。`bun run db:migrate:production` は `scripts/d1-migrations.ts` を実行し、このスクリプトが、`cloudflare.config.ts` がそのモードに割り当てたデータベース ID をコマンドに渡します。
 
 ```ts title="scripts/d1-migrations.ts"
-export const migrationsArguments = ({ command, mode }: { readonly command: string; readonly mode: string }): string[] => [
+export const migrationsArguments = ({ command, mode }: { readonly command: string; readonly mode: Environment }): string[] => [
   "exec",
   "cf",
   "d1",
@@ -410,7 +373,7 @@ export const migrationsArguments = ({ command, mode }: { readonly command: strin
   databaseId(mode),
   "--dir",
   DRIZZLE_PROJECT.out,
-  ...localStateArguments(mode),
+  ...LOCAL_STATE_ARGUMENTS[mode],
 ]
 ```
 
@@ -448,14 +411,14 @@ saasyland.com の `CACHE` 名前空間が保持するエントリーは 3 つで
 読み手はエントリーを Zod で検証し、自分では取得しません。エントリーがないか壊れていればスター数はなく、次の更新までページはプレースホルダーのままです。Worker の `scheduled` ハンドラーがスケジュールどおりに `refreshStarCount` を呼び、更新に失敗しても直前のスター数はそのまま残ります。
 
 ```ts title="src/integrations/github/github.stars.ts"
-const storeStarCount = (count: number): Promise<void> => env.CACHE.put(CACHE_KEY, JSON.stringify({ count }))
+const storeStarCount = (count: number): Promise<void> => env.CACHE.put(GITHUB_STARS_CACHE_KEY, JSON.stringify({ count }))
 
 export const refreshStarCount = async (): Promise<void> => {
   await storeStarCount(await fetchStarCount())
 }
 
 export const readStarCount = async (): Promise<number | undefined> =>
-  cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data?.count
+  cachedStarCountSchema.safeParse(await env.CACHE.get(GITHUB_STARS_CACHE_KEY, "json")).data?.count
 ```
 
 セッション、レート制限、ライセンス、そのほかアクセスを決めるものはすべて D1 にあります。
@@ -501,7 +464,7 @@ saasyland.com は、コースの動画とカバー画像、レッスンの資料
 ```ts title="src/modules/video/video.playback.ts"
 export const createPlayback = async ({ now, secret, video }: PlaybackGrant) => {
   const expires = signedExpiry({ now, ttlSeconds: PLAYBACK_TTL_SECONDS })
-  const signature = await signHmac({ info: SIGNING_INFO, message: signedMessage({ expires, videoId: video.id }), secret })
+  const signature = await signHmac({ info: PLAYBACK_SIGNING_INFO, message: signedMessage({ expires, videoId: video.id }), secret })
   const base = `${MEDIA_PATH_PREFIX}/${expires}.${signature}/${video.id}`
 
   return {

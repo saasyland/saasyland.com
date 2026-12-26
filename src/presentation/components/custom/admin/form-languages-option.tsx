@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import type { LocaleStatus } from "~/src/lib/localized-form"
+import type { LocaleStatus } from "~/src/lib/forms/localized-form"
 
 import { FormLanguagesStateIcon } from "~/src/presentation/components/custom/admin/form-languages-state-icon"
 

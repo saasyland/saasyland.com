@@ -53,15 +53,15 @@ metaTitle: "Довідник маршрутів: сторінки, шляхи AP
 
 `/*` — будь-яка адреса, якій не відповідає жоден інший маршрут: `_site._marketing.$.tsx` кидає `notFound()`, тож сервер відповідає 404 сторінкою «не знайдено», яку рендерить на кожен запит (див. [Сторінка не знайдена](/docs/features/landing-page#not-found-page)).
 
-`/blog/rss.xml` не має файлу маршруту: `src/platform/build/generate-seo-files.ts` записує стрічку кожної мови після збірки (див. [Стрічка](/docs/features/blog#feed)).
+`/blog/rss.xml` не має файлу маршруту: `src/lib/build/generate-seo-files.ts` записує стрічку кожної мови після збірки (див. [Стрічка](/docs/features/blog#feed)).
 
 `/.well-known/security.txt` теж не має файлу маршруту: той самий скрипт записує його з `src/modules/_core/constants/security-txt.ts` (див. [Політика безпеки](/docs/project/security-policy#report)).
 
-`/sitemap-pages.xml` теж не має файлу маршруту: його записує той самий скрипт. На `/sitemap.xml`, індекс, який називає цю карту сайту й `/sitemap-courses.xml`, відповідає обробник запитів у `src/platform/worker/request-handlers.ts`, вказуючи день останньої зміни кожної карти сайту (див. [Індекс карт сайту](/docs/features/seo#sitemap-index)).
+`/sitemap-pages.xml` теж не має файлу маршруту: його записує той самий скрипт. На `/sitemap.xml`, індекс, який називає цю карту сайту й `/sitemap-courses.xml`, відповідає серверний маршрут `sitemap[.]xml.ts`, вказуючи день останньої зміни кожної карти сайту (див. [Індекс карт сайту](/docs/features/seo#sitemap-index)).
 
 ## Курси
 
-Макет `/courses` (`_site._marketing.courses.tsx`), як і блог, розміщений у макетах `_site` і `_marketing` та не має guard-функції: рівень доступу кожного уроку перевіряє сервер (див. [Курси](/docs/features/courses)). Ці сторінки читають D1 під час кожного запиту й не проходять пререндеринг. `/sitemap-courses.xml` не має файлу маршруту: на нього з D1 відповідає обробник запитів у `src/platform/worker/request-handlers.ts` (див. [Карта сайту курсів](/docs/features/seo#course-sitemap)).
+Макет `/courses` (`_site._marketing.courses.tsx`), як і блог, розміщений у макетах `_site` і `_marketing` та не має guard-функції: рівень доступу кожного уроку перевіряє сервер (див. [Курси](/docs/features/courses)). Ці сторінки читають D1 під час кожного запиту й не проходять пререндеринг. Серверний маршрут `sitemap-courses[.]xml.ts` відповідає на `/sitemap-courses.xml` із D1 (див. [Карта сайту курсів](/docs/features/seo#course-sitemap)).
 
 | Шлях                         | Константа          | Файл маршруту                                                        |
 | ---------------------------- | ------------------ | -------------------------------------------------------------------- |
@@ -145,12 +145,13 @@ metaTitle: "Довідник маршрутів: сторінки, шляхи AP
 
 ## Медіафайли
 
-`/media/<expiry>.<signature>/<videoId>/<file>` віддає підписані відеофайли. Для цього шляху немає константи `ROUTES` і файлу маршруту: його запис у `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`) передає його до `serveMedia` ще до middleware локалі, тож він ніколи не локалізується. Див. [Cloudflare R2](/docs/integrations/cloudflare-r2).
+`/media/<expiry>.<signature>/<videoId>/<file>` віддає підписані відеофайли. Для цього шляху немає константи `ROUTES`: на нього відповідає серверний маршрут `media.$.ts` через `serveMedia`, а адреса під `/media/` ніколи не локалізується. Див. [Cloudflare R2](/docs/integrations/cloudflare-r2).
 
-`/media/covers/<courseId>/<file>` віддає публічні обкладинки курсів через `serveCover`, а `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>` — підписані матеріали уроків через `serveAttachment`. Кожен префікс є окремим записом у `REQUEST_HANDLERS`, перед записом `/media/` відео, тож вони теж ніколи не локалізуються. Див. [Обкладинки курсів](/docs/features/courses#course-covers). `serveBusinessLogo` (`src/modules/business-profile/business-profile.delivery.ts`) відповідає на запити логотипа компанії під `/media/logos/` і стоїть першим.
+Ще три серверні маршрути відповідають на адреси під ним: `media.covers.$.ts` — на публічні обкладинки курсів за `/media/covers/<courseId>/<file>` через `serveCover` ([Обкладинки курсів](/docs/features/courses#course-covers)), `media.downloads.$.ts` — на підписані матеріали уроків за `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>` через `serveAttachment`, а `media.logos.$.ts` — на логотип компанії за `/media/logos/<file>` через `serveBusinessLogo` (`src/modules/business-profile/business-profile.delivery.ts`). `bundles.$.ts` відповідає на бандли шаблонів CLI під `/bundles/` через `serveBundle` ([API ліцензій для CLI](/docs/features/cli-licence-api#template-bundles)).
 
 <RepositoryFact name="cliBundleUrlPath" /> так само віддає підписані бандли шаблонів CLI через `serveBundle` і бере свій префікс із
-`BUNDLE_PATH_PREFIX` у `src/platform/static-files.ts`. Див. [API ліцензій для CLI](/docs/features/cli-licence-api#template-bundles).
+`BUNDLE_PATH_PREFIX` у `src/modules/_core/constants/static-files.ts`. Див. [API ліцензій для
+CLI](/docs/features/cli-licence-api#template-bundles).
 
 ## Пов’язані сторінки
 

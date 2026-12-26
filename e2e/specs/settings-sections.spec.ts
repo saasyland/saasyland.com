@@ -174,7 +174,7 @@ test.describe("settings sections", () => {
 
   for (const locale of SMALL_PHONE_LOCALES) {
     for (const { account, address, sections } of SMALL_PHONE_PAGES) {
-      test(`every settings section at ${address} and its whole menu fit a ${String(SMALL_PHONE_VIEWPORT.width)} px phone in ${locale}`, async ({
+      test(`every settings section at ${address} and its whole menu fit a ${SMALL_PHONE_VIEWPORT.width} px phone in ${locale}`, async ({
         appPage,
         authPage,
         page,

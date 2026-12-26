@@ -5,7 +5,7 @@ import { POLAR_RECURRING_INTERVAL, POLAR_SUBSCRIPTION_STATUS } from "~/src/integ
 
 import { SUBSCRIPTION_RECURRING_INTERVALS, SUBSCRIPTION_STATUSES } from "~/src/modules/subscription/subscription.constants"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 it("stores every subscription status the Polar SDK names, each once", () => {
   expectTypeOf<(typeof SUBSCRIPTION_STATUSES)[number]>().toEqualTypeOf<models.SubscriptionStatus>()

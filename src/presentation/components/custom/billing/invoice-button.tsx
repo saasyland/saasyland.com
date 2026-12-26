@@ -11,7 +11,7 @@ import { requestCurrentOrderInvoiceMutation } from "~/src/modules/order/use-case
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { wait } from "~/src/lib/duration"
+import { wait } from "~/src/lib/time/duration"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Spinner } from "~/src/presentation/components/shadcn/spinner"

@@ -5,8 +5,8 @@ import { useTranslations } from "use-intl/react"
 
 import { EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.constants"
 
-import { ADDRESS_TAGS } from "~/src/presentation/components/custom/address-tags"
 import { EmailVerificationActions } from "~/src/presentation/components/custom/app/email-verification-actions"
+import { ADDRESS_TAGS } from "~/src/presentation/components/custom/auth/address-tags"
 
 export const EmailVerificationRequest = ({ email }: { readonly email: string }): JSX.Element => {
   const t = useTranslations("components.custom.email-verification-banner")

@@ -44,7 +44,7 @@ The same file exports the options callers use: `<name>Mutation` built with `muta
 
 ## Middleware
 
-`authorized` and `withRateLimit` come from `src/integrations/better-auth/auth.middleware.ts`, and `withRequest` from `src/lib/with-request.ts`, so that code outside the auth feature, such as the GitHub star count, runs it too. `RATE_LIMITS` comes from `src/modules/rate-limit/rate-limit.constants.ts`.
+`authorized` and `withRateLimit` come from `src/integrations/better-auth/auth.middleware.ts`, and `withRequest` from `src/lib/http/with-request.ts`, so that code outside the auth feature, such as the GitHub star count, runs it too. `RATE_LIMITS` comes from `src/modules/rate-limit/rate-limit.constants.ts`.
 
 | Middleware                                          | Use it for                                                        | Adds to `context`           |
 | --------------------------------------------------- | ----------------------------------------------------------------- | --------------------------- |
@@ -127,7 +127,7 @@ Server code throws `AppError` with a code from `ERROR_CODES` in `src/modules/_co
 
 - Modules that must never reach the browser start with `import "@tanstack/react-start/server-only"`: the D1 client, the Better Auth server, the Resend client and the rate limiter. Server functions may import them because their handlers are removed from the client bundle.
 - `createServerOnlyFn`, `createClientOnlyFn` and `createIsomorphicFn` mark helpers that run on one side only, or differently on each side (`getRequestSession`, the Better Auth client calls in the sign-in form, `getCurrentLocale`).
-- Secrets come from `env` in `cloudflare:workers` and are read only by server code: server-only modules, server function handlers and helpers that only they import. `src/platform/build/verify-build.ts` fails the build when a client asset imports `cloudflare:workers`.
+- Secrets come from `env` in `cloudflare:workers` and are read only by server code: server-only modules, server function handlers and helpers that only they import. `src/lib/build/verify-build.ts` fails the build when a client asset imports `cloudflare:workers`.
 
 ## Where server functions live
 
@@ -135,7 +135,7 @@ Server code throws `AppError` with a code from `ERROR_CODES` in `src/modules/_co
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------- |
 | Reads or writes a table                    | `src/modules/<table>/use-cases/<verb>-<noun>.ts`                                                  |
 | Used by one route only and owns no table   | That route file                                                                                   |
-| Reads content, shared                      | `src/lib/<topic>.ts`, as `getBlogPosts` in `src/lib/blog-posts.ts`                                |
+| Reads content, shared                      | `src/lib/<topic>/<name>.ts`, as `getBlogPosts` in `src/lib/blog/blog-posts.ts`                    |
 | Calls a vendor's API                       | `src/integrations/<vendor>/`, as `getStarCount` in `src/integrations/github/github.star-query.ts` |
 | Server-only, never called from the browser | A plain `async` function in a file marked `server-only`                                           |
 

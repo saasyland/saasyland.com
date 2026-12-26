@@ -11,10 +11,9 @@ import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
+import { type NewPolarProductValues, newPolarProductSchema } from "~/src/modules/product/product.form"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
-
-import { type NewPolarProductValues, newPolarProductSchema } from "~/src/lib/product-form"
 
 import { LocalizedTextAreaField } from "~/src/presentation/components/custom/admin/localized-text-area-field"
 import { PolarProductFieldError } from "~/src/presentation/components/custom/admin/products/polar-product-field-error"

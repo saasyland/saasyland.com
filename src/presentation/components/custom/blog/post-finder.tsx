@@ -5,15 +5,16 @@ import { useTranslations } from "use-intl/react"
 import { useBlogView } from "~/src/hooks/use-blog-view"
 import { useSearchDraft } from "~/src/hooks/use-search-draft"
 
-import { omit } from "~/src/lib/omit"
+import { omit } from "~/src/lib/collections/omit"
 
 import { PostFinderActiveFilters } from "~/src/presentation/components/custom/blog/post-finder-active-filters"
 import { PostFinderFiltersSheet } from "~/src/presentation/components/custom/blog/post-finder-filters-sheet"
 import { PostFinderIndex } from "~/src/presentation/components/custom/blog/post-finder-index"
 import { PostFinderSearch } from "~/src/presentation/components/custom/blog/post-finder-search"
 import { PostFinderSortOptions } from "~/src/presentation/components/custom/blog/post-finder-sort-options"
-import { POST_FINDER_CLASSES } from "~/src/presentation/components/custom/blog/post-finder-styles"
 import { PostFinderTopicPreview } from "~/src/presentation/components/custom/blog/post-finder-topic-preview"
+
+import { POST_FINDER_CLASSES } from "~/src/presentation/styles/classes/blog"
 
 export const PostFinder = (): JSX.Element => {
   const t = useTranslations("pages.blog.archive")
@@ -22,7 +23,7 @@ export const PostFinder = (): JSX.Element => {
   const { draft, setDraft } = useSearchDraft(filters.q)
 
   const searchFor = (value: string): void => {
-    if (value.trim().length === 0) {
+    if (value.trim() === "") {
       show(omit({ keys: ["q"], object: filters }))
 
       return

@@ -5,8 +5,8 @@ import { useRouter, useRouterState } from "@tanstack/react-router"
 import { HEADER_NAVIGATION } from "~/src/data/navigation"
 import type { SiteEntry } from "~/src/data/navigation.constants"
 
-import { preloadAfterInteraction } from "~/src/lib/interaction-preload"
-import { attemptAsync } from "~/src/lib/result"
+import { preloadAfterInteraction } from "~/src/lib/browser/interaction-preload"
+import { attemptAsync } from "~/src/lib/errors/result"
 
 interface EntryPreload {
   readonly entry: SiteEntry

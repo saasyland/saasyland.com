@@ -5,7 +5,7 @@ import * as zod from "zod"
 
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
 
-import { readCookie } from "~/src/lib/cookie"
+import { readCookie } from "~/src/lib/http/cookie"
 
 const referralSchema = zod.string().regex(/^[\w-]{1,128}$/u)
 

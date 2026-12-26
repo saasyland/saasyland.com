@@ -1,10 +1,7 @@
 import type { Node } from "@takumi-rs/core"
 import { type Rule, parse } from "postcss"
 
-const BROWSER_FALLBACK_LAYER = "properties"
-const ESCAPED_CHARACTER = /\\(?<character>.)/gu
-const THEME_SELECTOR = ":root"
-const WHITESPACE = /\s+/u
+import { BROWSER_FALLBACK_LAYER, ESCAPED_CSS_CHARACTER, THEME_SELECTOR, WHITESPACE } from "~/src/integrations/takumi/takumi.constants"
 
 const childrenOf = (node: Node): readonly Node[] => {
   if (node.type === "container") {
@@ -22,7 +19,7 @@ export const classNamesOf = (node: Node): string[] => [
 export const cardStylesheet = ({ classNames, css }: { readonly classNames: readonly string[]; readonly css: string }): string => {
   const cardSelectors = new Set([THEME_SELECTOR, ...classNames.map((className) => `.${className}`)])
   const stylesCard = ({ selectors }: Rule): boolean =>
-    selectors.some((selector) => cardSelectors.has(selector.replaceAll(ESCAPED_CHARACTER, "$<character>")))
+    selectors.some((selector) => cardSelectors.has(selector.replaceAll(ESCAPED_CSS_CHARACTER, "$<character>")))
   const stylesheet = parse(css)
 
   stylesheet.walkRules((rule) => {

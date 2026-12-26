@@ -2,9 +2,10 @@ import { existsSync, lstatSync, mkdirSync, readdirSync, rmSync, symlinkSync, unl
 import { delimiter, join } from "node:path"
 import process from "node:process"
 
-import { FAILURE_EXIT_CODE, SUCCESS_EXIT_CODE, SYSTEM_DIRECTORIES, runCommand } from "~/src/platform/executables"
-import { readDependencies } from "~/src/platform/toolchain/dependencies"
-import { AGENTS_SKILLS, CLAUDE_SKILLS, IGNORE_FILE, SKILL_FILE, UPDATE_ARGUMENT, linkTarget } from "~/src/platform/toolchain/skills"
+import { AGENTS_SKILLS, SKILL_FILE } from "~/src/modules/_core/constants/agent-files"
+
+import { readDependencies } from "~/src/lib/dependencies/packages"
+import { CLAUDE_SKILLS, IGNORE_FILE, UPDATE_ARGUMENT, linkTarget } from "~/src/lib/dependencies/skills"
 import {
   type SkillsLock,
   ownSkills,
@@ -12,7 +13,8 @@ import {
   skillPackageVersions,
   vendorIgnore,
   writeRecordedVersions,
-} from "~/src/platform/toolchain/skills-lock"
+} from "~/src/lib/dependencies/skills-lock"
+import { FAILURE_EXIT_CODE, SUCCESS_EXIT_CODE, SYSTEM_DIRECTORIES, runCommand, runProgram } from "~/src/lib/programs/executables"
 
 export const SKILLS_INSTALL: readonly string[] = ["install"]
 export const SKILLS_UPDATE: readonly string[] = ["update", "--project", "--yes"]
@@ -23,7 +25,7 @@ const FIXED_PATH = SYSTEM_DIRECTORIES.join(delimiter)
 export type RunSkills = (args: readonly string[]) => number
 
 export interface SyncResult {
-  readonly failures: readonly string[]
+  readonly failure: string
   readonly summary: string
   readonly warnings: readonly string[]
 }
@@ -82,8 +84,8 @@ export const linkSkillsByName = ({
   writeVendorIgnores({ root, skills })
 
   return {
-    failures: [],
-    summary: `Restored ${String(restored.length)} skills to ${AGENTS_SKILLS}/<name> and linked each one into ${CLAUDE_SKILLS}/<name>.`,
+    failure: "",
+    summary: `Restored ${restored.length} skills to ${AGENTS_SKILLS}/<name> and linked each one into ${CLAUDE_SKILLS}/<name>.`,
     warnings: names
       .filter((name) => !restored.includes(name))
       .map((name) => `${name} was not restored by the skills CLI; run bunx skills add for it.`),
@@ -108,7 +110,7 @@ export const syncSkills = ({
   const failed = commands.find((args) => run(args) !== SUCCESS_EXIT_CODE)
 
   if (failed) {
-    return { failures: [`skills ${failed.join(" ")} failed`], summary: "", warnings: [] }
+    return { failure: `skills ${failed.join(" ")} failed`, summary: "", warnings: [] }
   }
 
   const result = linkSkillsByName({ own, root, skills: readSkillsLock(root) })
@@ -120,13 +122,14 @@ export const syncSkills = ({
   return result
 }
 
-if (import.meta.main) {
-  const run: RunSkills = (args) =>
-    runCommand({ args: ["x", "--bun", "skills", ...args], command: process.execPath, env: { ...process.env, PATH: FIXED_PATH } }).status
-  const { failures, summary, warnings } = syncSkills({
+const runSkills: RunSkills = (args) =>
+  runCommand({ args: ["x", "--bun", "skills", ...args], command: process.execPath, env: { ...process.env, PATH: FIXED_PATH } }).status
+
+const main = (): void => {
+  const { failure, summary, warnings } = syncSkills({
     own: ownSkills(process.cwd()),
     root: process.cwd(),
-    run,
+    run: runSkills,
     update: process.argv.includes(UPDATE_ARGUMENT),
   })
 
@@ -134,12 +137,14 @@ if (import.meta.main) {
     console.warn(`! ${warning}`)
   }
 
-  if (summary.length > 0) {
+  if (summary !== "") {
     console.log(`\n✓ ${summary}`)
   }
 
-  if (failures.length > 0) {
-    console.error(`\n✗ ${failures.join("\n✗ ")}`)
+  if (failure !== "") {
+    console.error(`\n✗ ${failure}`)
     process.exitCode = FAILURE_EXIT_CODE
   }
 }
+
+runProgram({ main, meta: import.meta })

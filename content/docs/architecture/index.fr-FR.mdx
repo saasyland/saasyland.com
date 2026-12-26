@@ -11,7 +11,7 @@ Le dépôt de saasyland.com est une seule application TanStack Start qui s’ex�
 - Les **modules** (`src/modules/<table>`) n’existent que pour de vraies tables de la base de données. Un module possède le schéma Drizzle de la table, ses schémas Zod, ses constantes, ses types et les cas d’usage qui la lisent ou la modifient.
 - Les **intégrations** (`src/integrations/<vendor>`) configurent les bibliothèques et services tiers.
 - La **présentation** (`src/presentation`) regroupe les primitives shadcn, les composants de l’application, les modèles React Email, les styles, le thème et l’identité visuelle.
-- La **plateforme** (`src/platform`) est ce sur quoi l’application est construite, vérifiée et exécutée : le traitement des requêtes du Worker, les plugins de build et de développement, l’environnement d’exécution des tests et les plugins de lint.
+- La **plateforme** (`src/integrations/cloudflare-workers`, `src/lib`) est ce sur quoi l’application est construite, vérifiée et exécutée : le traitement des requêtes du Worker, les plugins de build et de développement, l’environnement d’exécution des tests et les plugins de lint.
 - Le **code partagé** se trouve dans `src/lib` (fonctions), `src/hooks` et `src/providers`, et le **contenu du produit**, comme les menus, les niveaux de licence et les conditions, dans `src/data`.
 
 ## Règles qui façonnent le code

@@ -16,30 +16,40 @@ A module exists only for a real database table. Each table is registered in `src
 Most modules contain only `<table>.schema.ts`, `.zod.ts`, `.constants.ts`, `.types.ts`, `.utils.ts` and `use-cases/`. A few have more:
 
 - `course/course.outline.ts`: `readCourseOutline`, a published course's chapters and lessons for a viewer, shared by `get-course` and `get-lesson`
+- `course/course.continue-learning.ts`: `loadContinueLearning`, which starts the query of the courses a customer has begun, and `lastOpenedCourse`, the one opened last
+- `course/course.sync.ts`: `syncCourses`, which `scripts/sync-courses.ts` runs to copy the published courses from one D1 database to another
 - `course/course.curriculum.ts`: the curriculum as one list of chapter and lesson rows, the places a dragged chapter or lesson may go and the order a move leads to (`curriculumRows`, `canDropInCurriculum`, `moveInCurriculum`, `curriculumOrder`); pure
-- `lesson/lesson.access.ts`: `hasLessonAccess` and the `Viewer` type, and who may open paid lessons: `COURSE_ACCESS_GRANTS`, with the licence's grant inline, `holdsCourseAccess` and `recordCourseAccessUse`
+- `course/course.search.ts`: `titleOrSlugContains`, the search condition over a course's title in every language and its slug, which the admin table and the search of the admin command palette share
+- `lesson/lesson.access.ts`: `hasLessonAccess`, who may open a lesson, `opensPurchase`, whether opening it is the first use of a licence, and the `Viewer` type
 - `lesson/lesson.playable.ts`: `playableVideo`, the join to the video of a video lesson, and `isBeingRecorded`, which tells a video lesson without a video from a text lesson
 - `lesson-attachment/lesson-attachment.files.ts`: the R2 object keys of uploaded files, their safe names and the content types that may be uploaded and served
 - `lesson-attachment/lesson-attachment.download.ts`: signed download paths (`signDownload`, `verifyDownload`)
 - `lesson-attachment/lesson-attachment.delivery.ts`: `serveAttachment`, which answers `/media/downloads/` requests from R2
 - `lesson-attachment/lesson-attachment.objects.ts`: the uploaded files of the lessons being deleted, and their removal from R2
-- `lesson/lesson.viewer.ts`: `resolveViewer`, which builds the viewer from the session, the role and the course access of `COURSE_ACCESS_GRANTS`, `resolveStoredViewer`, which builds it from the session in D1 for `getLesson` and `getLessonPlayback`, and `recordPaidLessonOpened`, which records a paid lesson that course access opened
+- `lesson/lesson.viewer.ts`: `resolveViewer`, which builds the viewer from the session, the role and the licence, and `resolveStoredViewer`, which builds it from the session in D1 for `getLesson` and `getLessonPlayback`
 - `license/license.webhooks.ts`: the licence's Polar event handlers, which `POLAR_EVENT_HANDLERS` (`src/integrations/polar/polar.webhooks.ts`) reaches
+- `license/license.api.constants.ts`: the counters, the errors and the refused statuses of the CLI licence API
 - `license/license.api.ts`: `licenseApiHandlers`, the CLI licence API that `src/routes/api/cli.v1.*.ts` serve
 - `license/license.bundles.ts`: the R2 key and the signed URL of a release's template bundle (`bundleObjectKey`, `signBundle`, `verifyBundle`)
+- `license/license.features.ts`: `tierFeaturesWith` and `tierFeatureStatuses`, the features of a tier by their state: available, coming or planned
+- `license/license.key-mask.ts`: `maskLicenseKey`, a licence key with all but its end hidden
+- `license/license.quick-start.ts`: `quickStartStep`, the CLI command a customer runs next: activate, generate a project or generate another
+- `license/license.regional-pricing.ts`: the visitor's choice to pay the full price, kept in the opt-out cookie, and its listeners
+- `license/license.summary.ts`: the state of a licence as the workspace shows it, with a key that Polar has not issued yet, and `loadLicenseSummary`, which starts its queries
 - `license/license.delivery.ts`: `serveBundle`, which answers `/bundles/` requests from R2
 - `license/license.buyer.ts`: what the buyer of the current request pays: `buyerTierPrice`, the price the licence checkout charges from `TIER_PRICES`, and `buyerTierAmount`, the price of an upgrade's tier from the Polar price snapshot
 - `license/license.ppp.ts`: the tier prices in a country from the Polar price snapshot (`tierPricesFor`, `tierAmount`, `regionalAmount`)
 - `license/license.pricing.ts`: the price slots and the stamp the Worker writes into a page (`TIER_PRICE_SLOT`, `parseTierPrices`), their number formats, the opt-out cookie, and the regional bands the licence checkout charges (`PPP_TIERS`)
 - `license/license.rewrite.ts`: `rewriteTierPrices`, the document rewrite that writes the tier prices into every HTML page
 - `license/license.upgrade-price.ts`: `upgradePrice`, the higher tier's price less what the customer has paid for licences
-- `license/license.search.ts`: `holdsLicenseKey`, the condition that finds the account holding a whole licence key, which the admin's users search adds to `SEARCH_MATCHES` in `get-users.ts`
+- `license/license.search.ts`: `holdsLicenseKey`, the condition that finds the account holding a whole licence key, which the admin's users search in `get-users.ts` reads
 - `license/license.refunds.ts`: `refundEligibility`, whether a purchase can be refunded now, from its consent and its first use: the first template download or the first paid lesson
 - `withdrawal/withdrawal.contracts.ts`: `matchContract` and `accountContract`, the active licence a withdrawal statement names and its refund terms at that moment
 - `video/video.files.ts`: the R2 object keys and the files that may be stored and served, with their media types
 - `video/video.playback.ts`: signed playback paths (`createPlayback`, `verifyPlayback`)
 - `video/video.delivery.ts`: `serveMedia`, which answers `/media/` requests from the Workers cache or R2
 - `video/video.encoding.ts`: the FFmpeg plan (renditions, arguments, storyboard) that `scripts/publish-video.ts` and `scripts/encode-videos.ts` run
+- `video/video.pipeline.ts`: what `scripts/publish-video.ts` and `scripts/encode-videos.ts` share: it reads a recording, runs the FFmpeg plan and uploads the files to R2
 - `video/video.objects.ts`: `removeVideoObjects`, which deletes every file of a video from R2
 - `video-upload/video-upload.files.ts`: the R2 key of an upload's source, the recording types it accepts, its parts and their form data
 - `video-upload/video-upload.objects.ts`: the uploads of the lessons being deleted, and their removal from R2, unfinished multipart uploads aborted
@@ -53,11 +63,17 @@ Most modules contain only `<table>.schema.ts`, `.zod.ts`, `.constants.ts`, `.typ
 - `course/course.transfer.ts`: the course document that export writes and import reads, its dry run and its import (`exportCourseDocument`, `planCourseImport`, `applyCourseImport`)
 - `license/license.upgrades.ts`: the tiers above a licence's tier and the metadata of an upgrade checkout (`higherTiers`, `upgradeMetadata`)
 - `order/order.checkout.ts`: `createCheckout`, which creates every Polar checkout the site starts, and `hasOwnCheckout`, whether a feature sells a product through a checkout of its own
+- `order/order.accounts.ts`: `customerAccountIds`, the accounts of the customers in the admin's list
+- `order/order.recent.ts`: `loadRecentOrders`, which starts the query of the dashboard's latest orders
+- `order/order.refund-form.ts`: the refund form of the admin: its first values, its terms and its errors
+- `order/order.revenue-trends.ts`: `netRevenueTrend` and `paidOrdersTrend`, a period's figure beside the one before
+- `product/product.form.ts`: `newPolarProductSchema`, the values of the admin's product form
 - `order/order.disputes.ts`: `orderDisputes`, the payment disputes Polar records on an order, newest first
 - `order/order.invoice.ts`: `ownedOrderInvoice`, which answers `NOT_FOUND` for an order the account does not own and otherwise reads from Polar whether the order's invoice is issued, with its address once it is
 - `order/order.polar.ts`: `polarOrderTerms`, the discount and billing country of a Polar order, and `polarOrderAmounts`, its subtotal, net amount and refunded tax
 - `newsletter-issue/newsletter-issue.audience.ts`: `issueAudience` and `afterRecipient`, the confirmed subscribers an issue goes to and those after the last one it reached
 - `session/session.document.ts`: `isMarkedSignedIn`, which reads the mark in the browser, `subscribeToSessionMark`, which tells `useVisitorWorkspace` when the mark comes or goes, and `markSessionOnDocument`, the query cache listener of `getRouter` that sets the mark when the session query receives a session and removes it when it receives none
+- `session/session.email-confirmation.ts`: `awaitsConfirmation`, whether a page waits for the visitor to confirm their email address in another tab
 - `session/session.rewrite.ts`: `markSession`, the document rewrite that sets `data-session` (`SESSION_ATTRIBUTE`) on `<html>` for a request that carries the session cookie and sends that page with <RepositoryFact name="cacheControlPrivate" />, `carriesSessionCookie`, which looks for the cookie without reading the database; `SESSION_ATTRIBUTE` and the cookie's names as Better Auth sets them (`SESSION_COOKIE_NAMES`) are in `session.constants.ts`, so browser code and the browser tests import them without the Worker's types
 - `verification/verification.links.ts`: `verifyEmailLink`, the server-only link to the verify page that a verification email and a repeated sign-up's email carry, with the locale of the page it returns to.
 - `audit-log/audit-log.plugin.ts`: `auditLogPlugin`, the server-only Better Auth after hooks that record bans, unbans, role changes, the start and end of an impersonation and account deletions

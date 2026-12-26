@@ -1,9 +1,8 @@
 import { render } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-
-import { settingsSections } from "~/src/lib/settings-sections"
+import { settingsSections } from "~/src/lib/account/settings-sections"
+import { present } from "~/src/lib/testing/lib/present"
 
 import { DeleteAccountCardPending } from "~/src/presentation/components/custom/settings/delete-account-card-pending"
 import { SettingsSectionsPending } from "~/src/presentation/components/custom/settings/settings-pending"

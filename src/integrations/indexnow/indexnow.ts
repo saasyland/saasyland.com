@@ -1,84 +1,78 @@
 import * as zod from "zod"
 
-import { INDEXNOW_ENDPOINT, INDEXNOW_KEY, INDEXNOW_KEY_FILE, INDEXNOW_MAX_URLS } from "~/src/integrations/indexnow/indexnow.constants"
+import {
+  INDEXNOW_ENDPOINT,
+  INDEXNOW_KEY,
+  INDEXNOW_KEY_FILE,
+  INDEXNOW_MAX_URLS,
+  SITEMAP_ENTRY,
+} from "~/src/integrations/indexnow/indexnow.constants"
 
-import { HTTP_METHOD } from "~/src/modules/_core/constants/api"
+import { CONTENT_TYPE, HTTP_METHOD } from "~/src/modules/_core/constants/api"
 
-const LOCATION = /<loc>(?<location>[^<]+)<\/loc>/u
-const LOCATIONS = /<loc>[^<]+<\/loc>/gu
-const URL_ENTRIES = /<url>[\s\S]*?<\/url>/gu
-const LAST_MODIFIED = /<lastmod>(?<modified>[^<]+)<\/lastmod>/u
-const NOT_MODIFIED = ""
+import { unescapeXml } from "~/src/lib/seo/sitemap"
 
-export const sitemapPagesSchema = zod.record(zod.string(), zod.string())
+import { ROUTES } from "~/src/routes"
 
-export type SitemapPages = zod.infer<typeof sitemapPagesSchema>
+export type SitemapPages = Readonly<Record<string, string>>
 
-const unescapeXml = (value: string): string =>
-  value.replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&quot;", '"').replaceAll("&apos;", "'").replaceAll("&amp;", "&")
+const sitemapEntrySchema = zod.object({ location: zod.string().transform(unescapeXml), modified: zod.string().default("") })
 
-const pageEntries = (sitemap: string): [string, string][] =>
-  [...sitemap.matchAll(URL_ENTRIES)].flatMap(([entry]) => {
-    const location = LOCATION.exec(entry)?.groups?.["location"] ?? ""
-
-    return location.length > 0 ? [[unescapeXml(location), LAST_MODIFIED.exec(entry)?.groups?.["modified"] ?? NOT_MODIFIED]] : []
-  })
-
-const text = async (url: string): Promise<string> => {
+const download = async (url: string): Promise<string> => {
   const response = await fetch(url)
 
   if (response.ok) {
     return response.text()
   }
 
-  throw new Error(`${url} answered ${String(response.status)}`)
+  throw new Error(`${url} answered ${response.status}`)
+}
+
+const readSitemap = async (url: string) => {
+  const sitemap = await download(url)
+
+  return Array.from(sitemap.matchAll(SITEMAP_ENTRY), ({ groups }) => sitemapEntrySchema.parse(groups))
 }
 
 export const readSitemapPages = async (origin: string): Promise<SitemapPages> => {
-  const index = await text(`${origin}/sitemap.xml`)
-  const sitemaps = [...index.matchAll(LOCATIONS)].map(([tag]) => unescapeXml(tag.replace(LOCATION, "$<location>")))
-  const pages = await Promise.all(sitemaps.map(async (sitemap) => pageEntries(await text(sitemap))))
+  const sitemaps = await readSitemap(`${origin}${ROUTES.SITEMAPS.INDEX}`)
+  const pages = await Promise.all(sitemaps.map(({ location }) => readSitemap(location)))
 
-  return Object.fromEntries(pages.flat())
+  return Object.fromEntries(pages.flat().map(({ location, modified }) => [location, modified]))
 }
 
-export const changedPages = ({ after, before }: { readonly after: SitemapPages; readonly before: SitemapPages }): string[] => [
-  ...Object.entries(after)
-    .filter(([url, modified]) => before[url] !== modified)
-    .map(([url]) => url),
-  ...Object.keys(before).filter((url) => !Object.hasOwn(after, url)),
-]
+export const changedPages = ({ after, before }: { readonly after: SitemapPages; readonly before: SitemapPages }): string[] =>
+  Object.keys({ ...after, ...before }).filter((url) => after[url] !== before[url])
 
-export const indexNowKeyLocation = (host: string): string => `https://${host}/${INDEXNOW_KEY_FILE}`
-
-export const submitToIndexNow = async ({ host, urls }: { readonly host: string; readonly urls: readonly string[] }): Promise<string> => {
-  const keyLocation = indexNowKeyLocation(host)
-
-  const servedKey = await text(keyLocation)
+const requireServedKey = async (keyLocation: string): Promise<void> => {
+  const servedKey = await download(keyLocation)
 
   if (servedKey.trim() === INDEXNOW_KEY) {
-    const batches = Array.from({ length: Math.ceil(urls.length / INDEXNOW_MAX_URLS) }, (_, batch) =>
-      urls.slice(batch * INDEXNOW_MAX_URLS, (batch + 1) * INDEXNOW_MAX_URLS),
-    )
-
-    await Promise.all(
-      batches.map(async (urlList) => {
-        const response = await fetch(INDEXNOW_ENDPOINT, {
-          body: JSON.stringify({ host, key: INDEXNOW_KEY, keyLocation, urlList }),
-          headers: { "content-type": "application/json; charset=utf-8" },
-          method: HTTP_METHOD.POST,
-        })
-
-        if (response.ok) {
-          return
-        }
-
-        throw new Error(`IndexNow refused ${String(urlList.length)} URLs: ${String(response.status)}`)
-      }),
-    )
-
-    return `Submitted ${String(urls.length)} changed pages of ${host} to IndexNow.`
+    return
   }
 
   throw new Error(`${keyLocation} does not hold the IndexNow key`)
+}
+
+export const submitToIndexNow = async ({ host, urls }: { readonly host: string; readonly urls: readonly string[] }): Promise<void> => {
+  const keyLocation = `https://${host}/${INDEXNOW_KEY_FILE}`
+  await requireServedKey(keyLocation)
+
+  const submissions = Map.groupBy(urls, (_, index) => Math.floor(index / INDEXNOW_MAX_URLS))
+
+  await Promise.all(
+    submissions.values().map(async (urlList) => {
+      const response = await fetch(INDEXNOW_ENDPOINT, {
+        body: JSON.stringify({ host, key: INDEXNOW_KEY, keyLocation, urlList }),
+        headers: { "content-type": CONTENT_TYPE.JSON },
+        method: HTTP_METHOD.POST,
+      })
+
+      if (response.ok) {
+        return
+      }
+
+      throw new Error(`IndexNow refused ${urlList.length} URLs: ${response.status}`)
+    }),
+  )
 }

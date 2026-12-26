@@ -5,12 +5,13 @@ import { Check, Link2, Mail, Share } from "lucide-react"
 import { Button } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import { useTransientFlag } from "~/src/hooks/use-transient-flag"
 
-import { cn } from "~/src/lib/cn"
-import { copyText } from "~/src/lib/copy-text"
-import { isShareCancelled, postShareLinks } from "~/src/lib/post-share"
-import { attemptAsync } from "~/src/lib/result"
+import { isShareCancelled, postShareLinks } from "~/src/lib/blog/post-share"
+import { copyText } from "~/src/lib/browser/copy-text"
+import { attemptAsync } from "~/src/lib/errors/result"
 
 import { Bluesky } from "~/src/presentation/components/custom/icons/bluesky"
 import { HackerNews } from "~/src/presentation/components/custom/icons/hacker-news"

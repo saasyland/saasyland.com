@@ -5,7 +5,7 @@ metaTitle: "Module: ein Ordner pro Datenbanktabelle"
 metaDescription: "Ein Modul ist eine Datenbanktabelle: Schema, Konstanten, Zod-Schemas, Typ-Interface, Use-Cases und die wenigen Zusatzdateien, die eine Tabelle braucht."
 ---
 
-`src/modules/<table>/` gibt es nur für eine echte Datenbanktabelle. Der Ordner spiegelt das Drizzle-Schema, und wer einen anlegt, behauptet damit, dass eine Tabelle existiert. Code, der einer Funktion ohne eigene Tabelle dient, gehört woandershin: Eine Serverfunktion, die GitHub oder die Dokumentationssammlung liest, liegt in `src/lib/<topic>.ts` oder in der einen Route, die sie nutzt, und die Einrichtung eines Anbieters liegt in `src/integrations/<vendor>`.
+`src/modules/<table>/` gibt es nur für eine echte Datenbanktabelle. Der Ordner spiegelt das Drizzle-Schema, und wer einen anlegt, behauptet damit, dass eine Tabelle existiert. Code, der einer Funktion ohne eigene Tabelle dient, gehört woandershin: Eine Serverfunktion, die GitHub oder die Dokumentationssammlung liest, liegt in `src/lib/<topic>/<name>.ts` oder in der einen Route, die sie nutzt, und die Einrichtung eines Anbieters liegt in `src/integrations/<vendor>`.
 
 Die Module sind <RepositoryFact name="modules" />. `license` besitzt zwei Tabellen, `license` und `revoked_license_order`. `_core` ist kein Modul: Es enthält nur das Fundament, auf dem jedes Modul aufbaut, die Fehlercodes, die HTTP-Konstanten, die Kataloge der Locales, Zeitzonen, Länder und Währungen, die Zod-Felder und die Eingaben für Paginierung, Reihenfolge, Suche und Zeitraum. Konstanten, auf denen kein Modul aufbaut, liegen in `src/data`, allgemeine Hilfsfunktionen in `src/lib`.
 
@@ -76,18 +76,22 @@ export const course = sqliteTable(
 ## Konstanten
 
 ```ts title="src/modules/course/course.constants.ts"
-export const COURSE_STATUSES = [COURSE_STATUS.DRAFT, COURSE_STATUS.PUBLISHED] as const
+export const COURSE_MUTATION_KEYS = {
+  CREATE: ["course", "createCourse"],
+  DELETE: ["course", "deleteCourses"],
+  EXPORT: ["course", "exportCourses"],
+  IMPORT: ["course", "importCourses"],
+  MOVE: ["course", "moveCourse"],
+  REMOVE_COVER: ["course", "removeCourseCover"],
+  REORDER_CURRICULUM: ["course", "reorderCurriculum"],
+  UPDATE: ["course", "updateCourse"],
+  UPLOAD_COVER: ["course", "uploadCourseCover"],
+} as const
 
-export const COURSE_STALE_MS = 60_000
-
-const SHOWCASE_LESSON_COLUMNS = 2
-const SHOWCASE_LESSON_ROWS = 3
-
-export const COURSE_SHOWCASE = {
-  COURSES: 5,
-  LESSONS: SHOWCASE_LESSON_COLUMNS * SHOWCASE_LESSON_ROWS,
-  LESSON_COLUMNS: SHOWCASE_LESSON_COLUMNS,
-  PHONE_LESSONS: SHOWCASE_LESSON_ROWS,
+export const COURSE_OFFER_CATEGORY = {
+  FREE: "Free",
+  PAID: "Paid",
+  PARTIALLY_FREE: "Partially Free",
 } as const
 
 export const COURSE_QUERY_KEYS = {
@@ -101,17 +105,15 @@ export const COURSE_QUERY_KEYS = {
   SHOWCASE: ["course", "showcase"],
 } as const
 
-export const COURSE_MUTATION_KEYS = {
-  CREATE: ["course", "createCourse"],
-  DELETE: ["course", "deleteCourses"],
-  EXPORT: ["course", "exportCourses"],
-  IMPORT: ["course", "importCourses"],
-  MOVE: ["course", "moveCourse"],
-  REMOVE_COVER: ["course", "removeCourseCover"],
-  REORDER_CURRICULUM: ["course", "reorderCurriculum"],
-  UPDATE: ["course", "updateCourse"],
-  UPLOAD_COVER: ["course", "uploadCourseCover"],
+export const COURSE_SORT_COLUMNS = ["kind", "status", "lessons", "updatedAt"] as const
+export const COURSE_STALE_MS = 60_000
+
+export const COURSE_STATUS = {
+  DRAFT: "draft",
+  PUBLISHED: "published",
 } as const
+
+export const COURSE_STATUSES = [COURSE_STATUS.DRAFT, COURSE_STATUS.PUBLISHED] as const
 ```
 
 - Jeder Query-Key beginnt mit dem Präfix `ALL` des Moduls, sodass ein einziges `invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })` alles aktualisiert, was das Modul liefert. Siehe [Datenabruf und Caching](/docs/conventions/data-fetching).
@@ -186,7 +188,7 @@ Serverfunktionen, Mutation-Optionen und Formulare typisieren ihre Eingabe als `L
 
 ## Use-Cases
 
-Jede Datei in `use-cases/` enthält eine Operation, benannt nach ihrer Serverfunktion in kebab-case: `get-course-editor.ts` exportiert `getCourseEditor` und `courseEditorQuery`, `update-course.ts` exportiert `updateCourse` und `updateCourseMutation`. Das Muster, seine Middleware und seine Fehler stehen unter [Serverfunktionen und Fehler](/docs/conventions/server-functions). Der [Modulkatalog](/docs/reference/modules) und die [Berechtigungsmatrix](/docs/reference/permissions) geben die Tabellen jedes Moduls, seine Use-Cases und den `authorized`-Aufruf jedes einzelnen aus, die `collectModuleTables` in `src/platform/repository-facts-collector.ts` vor jedem Build aus dem Code liest. Ein neuer Use-Case erscheint dort also ohne Änderung, und `src/__test__/module-tables.test.ts` schlägt fehl, wenn der Katalog eine Moduldatei außerhalb der Standarddateien auslässt.
+Jede Datei in `use-cases/` enthält eine Operation, benannt nach ihrer Serverfunktion in kebab-case: `get-course-editor.ts` exportiert `getCourseEditor` und `courseEditorQuery`, `update-course.ts` exportiert `updateCourse` und `updateCourseMutation`. Das Muster, seine Middleware und seine Fehler stehen unter [Serverfunktionen und Fehler](/docs/conventions/server-functions). Der [Modulkatalog](/docs/reference/modules) und die [Berechtigungsmatrix](/docs/reference/permissions) geben die Tabellen jedes Moduls, seine Use-Cases und den `authorized`-Aufruf jedes einzelnen aus, die `collectModuleTables` in `src/lib/build/repository-facts-collector.ts` vor jedem Build aus dem Code liest. Ein neuer Use-Case erscheint dort also ohne Änderung, und `src/__test__/module-tables.test.ts` schlägt fehl, wenn der Katalog eine Moduldatei außerhalb der Standarddateien auslässt.
 
 Ein Use-Case, der nur auf dem Server läuft und von einem Better-Auth-Hook oder einem Polar-Webhook statt vom Browser aufgerufen wird, ist eine einfache `async`-Funktion in einer Datei, die mit `import "@tanstack/react-start/server-only"` beginnt, etwa `license/use-cases/grant-license.ts` und die E-Mail-Versender `send-verify-email.ts`, `send-reset-password-email.ts` und `send-change-email-confirmation-email.ts`.
 
@@ -209,7 +211,7 @@ Braucht eine Tabelle Logik, die weder ein Use-Case noch eine reine Hilfsfunktion
 | `lesson-attachment/lesson-attachment.delivery.ts`                            | Der Worker-Handler für signierte `/media/downloads/`-Anfragen                                                                                                                                   |
 | `lesson-attachment/lesson-attachment.files.ts`                               | Content-Types, Dateinamen, Objektschlüssel und Upload-Felder von Lektionsmaterialien                                                                                                            |
 | `lesson-attachment/lesson-attachment.objects.ts`                             | Auflisten und Entfernen der R2-Objekte von Lektionsmaterialien                                                                                                                                  |
-| `lesson/lesson.viewer.ts`                                                    | Ermittelt auf dem Server den angemeldeten Betrachter und seinen Kurszugang und erfasst eine kostenpflichtige Lektion, die er öffnet                                                             |
+| `lesson/lesson.viewer.ts`                                                    | Ermittelt auf dem Server den angemeldeten Betrachter und seinen Kurszugang                                                                                                                      |
 | `order/order.checkout.ts`                                                    | Jeder Polar-Checkout, den die Website startet, und die Produkte, die ein Feature über einen eigenen Checkout verkauft                                                                           |
 | `order/order.disputes.ts`                                                    | Die Zahlungsstreitigkeiten, die Polar zu einer Bestellung erfasst, für `getOrder` und den `benefit_grant.revoked`-Handler der Lizenz                                                            |
 | `order/order.invoice.ts`                                                     | Die Rechnung einer Bestellung, die ihr Kunde anfragt, oder dass Polar noch keine ausgestellt hat                                                                                                |

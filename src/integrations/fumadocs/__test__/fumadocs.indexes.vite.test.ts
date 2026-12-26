@@ -6,15 +6,15 @@ import { createBuilder, createServer } from "vite-plus"
 import { describe, expect, it, onTestFinished } from "vite-plus/test"
 import * as zod from "zod"
 
-import { BUILD_FILES_DIRECTORY } from "~/src/platform/static-files"
-import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
-import { listenLocally } from "~/src/platform/testing/lib/local-http-server"
-
 import { contentIndexes } from "~/src/integrations/fumadocs/fumadocs.indexes.vite"
 
 import { CONTENT_TYPE, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { BUILD_FILES_DIRECTORY } from "~/src/modules/_core/constants/static-files"
 
 import { BLOG_COVER } from "~/src/data/blog"
+
+import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
+import { listenLocally } from "~/src/lib/testing/lib/local-http-server"
 
 const MODULE = "virtual:content-indexes"
 const SEARCH_MODULE = "virtual:docs-search"
@@ -229,7 +229,7 @@ describe("the blog covers in a production build", () => {
     expect(readFileSync(largest)).toStrictEqual(cover)
     expect(globSync(`${OUT_DIR.SERVER}/${BUILD_FILES_DIRECTORY}/*.webp`, { cwd: root })).toStrictEqual([])
     await expect(loadBlogIndex(LOCALE)).resolves.toStrictEqual([
-      { imageSrcSet: copies.map(({ file, width }) => `${BASE}${file} ${String(width)}w`).join(", "), locale: LOCALE, title: "Post" },
+      { imageSrcSet: copies.map(({ file, width }) => `${BASE}${file} ${width}w`).join(", "), locale: LOCALE, title: "Post" },
       { imageSrcSet: "", locale: LOCALE, title: "Post without a cover" },
     ])
   })

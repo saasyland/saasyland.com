@@ -8,14 +8,14 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { SITE_ICON_LINKS } from "~/src/modules/_core/constants/seo"
 
-import { fontPreloads } from "~/src/lib/font-preloads"
-import { documentRobots } from "~/src/lib/seo"
+import { fontPreloads } from "~/src/lib/seo/font-preloads"
+import { documentRobots } from "~/src/lib/seo/seo"
 
 import { Toaster } from "~/src/presentation/components/shadcn/sonner"
 
-import { AffiliateReferral } from "~/src/presentation/components/custom/affiliate-referral"
-import { OfflineBanner } from "~/src/presentation/components/custom/offline-banner"
-import { RootDocument } from "~/src/presentation/components/custom/root-document"
+import { AffiliateReferral } from "~/src/presentation/components/custom/affiliates/affiliate-referral"
+import { OfflineBanner } from "~/src/presentation/components/custom/document/offline-banner"
+import { RootDocument } from "~/src/presentation/components/custom/document/root-document"
 
 import globalsCss from "~/src/presentation/styles/globals.css?url"
 

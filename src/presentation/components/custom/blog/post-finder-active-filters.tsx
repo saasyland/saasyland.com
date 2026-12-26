@@ -2,17 +2,19 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import { useBlogView } from "~/src/hooks/use-blog-view"
 
 import { BLOG_SORT } from "~/src/data/blog"
 
-import { cn } from "~/src/lib/cn"
-import { omit } from "~/src/lib/omit"
+import { omit } from "~/src/lib/collections/omit"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
 import { PostFinderChip } from "~/src/presentation/components/custom/blog/post-finder-chip"
-import { POST_FINDER_CLASSES } from "~/src/presentation/components/custom/blog/post-finder-styles"
+
+import { POST_FINDER_CLASSES } from "~/src/presentation/styles/classes/blog"
 
 export const PostFinderActiveFilters = (): JSX.Element | undefined => {
   const t = useTranslations("pages.blog")

@@ -9,7 +9,7 @@ import { ADMIN_DASHBOARD_ACTIONS } from "~/src/data/navigation"
 import { DashboardChartsPending } from "~/src/presentation/components/custom/admin/dashboard/charts-pending"
 import { DashboardPanelsPending } from "~/src/presentation/components/custom/admin/dashboard/panels-pending"
 import { DashboardStatsPending } from "~/src/presentation/components/custom/admin/dashboard/stats-pending"
-import { PageHeaderPending } from "~/src/presentation/components/custom/page-header-pending"
+import { PageHeaderPending } from "~/src/presentation/components/custom/page/page-header-pending"
 
 export const AdminDashboardPending = (): JSX.Element => {
   const role = useRole()

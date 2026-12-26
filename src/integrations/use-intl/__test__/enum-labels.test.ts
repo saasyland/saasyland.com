@@ -1,7 +1,5 @@
 import { expect, it } from "vite-plus/test"
 
-import { loadLocaleMessages } from "~/src/platform/translations/i18n-messages"
-
 import { AUTH_LABELS } from "~/src/integrations/use-intl/__test__/auth.labels"
 import { CONTENT_LABELS } from "~/src/integrations/use-intl/__test__/content.labels"
 import { COURSES_LABELS } from "~/src/integrations/use-intl/__test__/courses.labels"
@@ -14,6 +12,8 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 
 import { ADMIN_NAVIGATION, FOOTER_NAVIGATION, FOOTER_SECTIONS } from "~/src/data/navigation"
+
+import { loadLocaleMessages } from "~/src/lib/translations/i18n-messages"
 
 const ENUM_LABELS = [
   { keys: FOOTER_NAVIGATION.map(({ key }) => key), labels: "components.custom.footer.columns" },

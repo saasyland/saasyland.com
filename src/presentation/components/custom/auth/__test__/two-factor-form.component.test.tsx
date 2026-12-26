@@ -4,13 +4,13 @@ import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { TWO_FACTOR_MUTATION_KEYS } from "~/src/modules/two-factor/two-factor.constants"
 import type { verifyBackupCodeMutation } from "~/src/modules/two-factor/use-cases/verify-backup-code"
 import type { verifyTotpMutation } from "~/src/modules/two-factor/use-cases/verify-totp"
+
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import { TwoFactorForm } from "~/src/presentation/components/custom/auth/two-factor-form"
 

@@ -2,7 +2,7 @@ import type { JSX, ReactNode } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import type { CellLabel } from "~/src/lib/repository-tables"
+import type { CellLabel } from "~/src/lib/docs/repository-tables"
 
 const CODE_TAGS = { code: (chunks: ReactNode): JSX.Element => <code>{chunks}</code> }
 

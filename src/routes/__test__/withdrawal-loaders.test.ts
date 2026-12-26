@@ -2,7 +2,7 @@ import { createMemoryHistory } from "@tanstack/react-router"
 import { getRequest } from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { buildTitle } from "~/src/lib/seo"
+import { buildTitle } from "~/src/lib/seo/seo"
 
 import pagesWithdrawalMessages from "~/messages/en-US/pages.withdrawal.json"
 import plPagesWithdrawalMessages from "~/messages/pl-PL/pages.withdrawal.json"

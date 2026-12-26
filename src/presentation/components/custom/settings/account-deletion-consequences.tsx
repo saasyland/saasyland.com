@@ -5,8 +5,8 @@ import { useTranslations } from "use-intl/react"
 
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 
-import { LicenseDeletionNotice } from "~/src/presentation/components/custom/app/license-deletion-notice"
 import { AccountDeletionRecords } from "~/src/presentation/components/custom/settings/account-deletion-records"
+import { LicenseDeletionNotice } from "~/src/presentation/components/custom/settings/license-deletion-notice"
 
 interface AccountDeletionNotice {
   readonly key: string

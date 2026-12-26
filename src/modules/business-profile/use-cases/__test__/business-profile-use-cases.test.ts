@@ -3,10 +3,6 @@ import { env } from "cloudflare:workers"
 import { and, asc, eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -15,20 +11,22 @@ import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
 import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
 import {
   BUSINESS_ADDRESS_MAX_LENGTH,
-  BUSINESS_NAME_MAX_LENGTH,
-  BUSINESS_PROFILE_ID,
-} from "~/src/modules/business-profile/business-profile.constants"
-import {
   BUSINESS_LOGO_MAX_BYTES,
   BUSINESS_LOGO_STORED_TYPES,
   BUSINESS_LOGO_UPLOADS_PER_MINUTE,
-  logoFormData,
-} from "~/src/modules/business-profile/business-profile.logo"
+  BUSINESS_NAME_MAX_LENGTH,
+  BUSINESS_PROFILE_ID,
+} from "~/src/modules/business-profile/business-profile.constants"
+import { logoFormData } from "~/src/modules/business-profile/business-profile.logo"
 import { businessProfile } from "~/src/modules/business-profile/business-profile.schema"
 import { businessProfileQuery } from "~/src/modules/business-profile/use-cases/get-business-profile"
 import { removeBusinessLogoMutation } from "~/src/modules/business-profile/use-cases/remove-business-logo"
 import { updateBusinessProfileMutation } from "~/src/modules/business-profile/use-cases/update-business-profile"
 import { uploadBusinessLogoMutation } from "~/src/modules/business-profile/use-cases/upload-business-logo"
+
+import { present } from "~/src/lib/testing/lib/present"
+import { executeMutation, executeQuery } from "~/src/lib/testing/lib/query"
+import { signInAs } from "~/src/lib/testing/lib/session"
 
 import { APP_NAME, CONTACT_EMAIL } from "~/src/presentation/branding"
 

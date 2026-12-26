@@ -26,29 +26,20 @@ Liste cada arquivo além das constantes, do schema, dos tipos, dos utilitários 
 Dê nome aos valores da tabela uma única vez em `category.constants.ts`, junto com a tupla que uma coluna enumerada recebe. O esquema, os esquemas Zod, os casos de uso, os componentes, os testes e os dados e2e os importam de lá em vez de repetir uma string como `"collection"`:
 
 ```ts title="src/modules/category/category.constants.ts"
-export const CATEGORY_NAME_MAX_LENGTH = 255
-
 export const CATEGORY_ICON = {
   ARCHIVE: "Archive",
   FOLDER_OPEN: "FolderOpen",
   PUZZLE: "Puzzle",
 } as const
 
+export const CATEGORY_ICONS = [CATEGORY_ICON.ARCHIVE, CATEGORY_ICON.FOLDER_OPEN, CATEGORY_ICON.PUZZLE] as const
+
 export const CATEGORY_KIND = {
   CATEGORY: "category",
   COLLECTION: "collection",
 } as const
 
-export const CATEGORY_VISIBILITY = {
-  HIDDEN: "hidden",
-  PUBLIC: "public",
-} as const
-
-export const CATEGORY_ICONS = [CATEGORY_ICON.ARCHIVE, CATEGORY_ICON.FOLDER_OPEN, CATEGORY_ICON.PUZZLE] as const
-
 export const CATEGORY_KINDS = [CATEGORY_KIND.CATEGORY, CATEGORY_KIND.COLLECTION] as const
-
-export const CATEGORY_VISIBILITIES = [CATEGORY_VISIBILITY.PUBLIC, CATEGORY_VISIBILITY.HIDDEN] as const
 ```
 
 Monte a tabela a partir desses nomes:
@@ -150,15 +141,17 @@ Adicione `messages/<locale>/<table>.validations.json` em todos os idiomas, com t
 ## 5. Adicione constantes e tipos
 
 ```ts title="src/modules/category/category.constants.ts"
-export const CATEGORY_QUERY_KEYS = {
-  ALL: ["category"],
-  LIST: ["category", "getCategories"],
-} as const
-
 export const CATEGORY_MUTATION_KEYS = {
   CREATE: ["category", "createCategory"],
   DELETE: ["category", "deleteCategory"],
   UPDATE: ["category", "updateCategory"],
+} as const
+
+export const CATEGORY_NAME_MAX_LENGTH = 255
+
+export const CATEGORY_QUERY_KEYS = {
+  ALL: ["category"],
+  LIST: ["category", "getCategories"],
 } as const
 ```
 
@@ -188,7 +181,7 @@ Toda chave começa com o nome do módulo, então invalidar `ALL` atualiza todas 
 
 - Adicione as ações da tabela a `APP_STATEMENTS`, em `src/integrations/better-auth/auth.access.ts`, quando as operações exigirem permissões, e conceda-as aos papéis em `ROLES`. Veja [Papéis e permissões](/docs/guides/roles-and-permissions).
 - Adicione um arquivo por operação em `use-cases/`. Veja [Adicionar um caso de uso](/docs/guides/add-a-use-case).
-- Quando a tabela pertence a uma funcionalidade que um projeto pode deixar de fora, adicione `src/modules/<table>/**` e as mensagens dela aos `files` dessa funcionalidade em `src/platform/features/features.ts`, como a funcionalidade de produtos faz com `src/modules/{category,product}/**`.
+- Quando a tabela pertence a uma funcionalidade que um projeto pode deixar de fora, adicione `src/modules/<table>/**` e as mensagens dela aos `files` dessa funcionalidade em `src/lib/features/features.ts`, como a funcionalidade de produtos faz com `src/modules/{category,product}/**`.
 
 ## 7. Teste
 

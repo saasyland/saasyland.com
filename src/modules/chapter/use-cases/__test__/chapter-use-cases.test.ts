@@ -1,9 +1,6 @@
 import { asc, eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -14,6 +11,9 @@ import { deleteChapterMutation } from "~/src/modules/chapter/use-cases/delete-ch
 import { updateChapterMutation } from "~/src/modules/chapter/use-cases/update-chapter"
 import { IDS, USERS, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
+
+import { executeMutation } from "~/src/lib/testing/lib/query"
+import { signInAs } from "~/src/lib/testing/lib/session"
 
 const SUMMARY = { "en-US": "Ship the first release.", "pl-PL": "Wydaj pierwszą wersję." }
 const MISSING_ID = "01960000-0000-7000-8000-00000000dead"

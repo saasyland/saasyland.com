@@ -1,7 +1,6 @@
 {
   "headline": "自分にしか作れない部分に戻りましょう。",
   "assurances": {
-    "coverage": "コードカバレッジ{coverageThreshold, number}%をCIで強制",
     "ownership": "完全に自分のもの、ベンダーロックインなし",
     "pricing": "MAUあたり永久に{authCost}"
   },

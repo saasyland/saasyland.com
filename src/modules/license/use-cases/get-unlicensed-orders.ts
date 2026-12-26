@@ -7,22 +7,20 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 
 import { fromMinorUnits } from "~/src/modules/_core/utils/currency"
+import { currencyCodeField } from "~/src/modules/_core/utils/zod-fields"
 import { LICENSE_QUERY_KEYS } from "~/src/modules/license/license.constants"
-import { license, revokedLicenseOrder } from "~/src/modules/license/license.schema"
-import { POLAR_PRODUCT_IDS, orderCurrencySchema, polarOrderUrl } from "~/src/modules/license/license.utils"
+import { license } from "~/src/modules/license/license.schema"
+import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
+import { revokedOrder } from "~/src/modules/license/use-cases/revoke-license"
 import { order } from "~/src/modules/order/order.schema"
-
-const licensed = db.select({ id: license.id }).from(license).where(eq(license.polarOrderId, order.id))
-
-const revoked = db
-  .select({ polarOrderId: revokedLicenseOrder.polarOrderId })
-  .from(revokedLicenseOrder)
-  .where(eq(revokedLicenseOrder.polarOrderId, order.id))
+import { polarOrderUrl } from "~/src/modules/order/order.utils"
 
 export const getUnlicensedOrders = createServerFn({ method: "GET" })
   .middleware([authorized({ order: ["read"] })])
   .handler(async () => {
     const licenseProducts = inArray(order.productId, Object.values(POLAR_PRODUCT_IDS))
+    const licensed = db.select({ id: license.id }).from(license).where(eq(license.polarOrderId, order.id))
+    const revoked = revokedOrder(order.id)
     const rows = await db
       .select({
         currency: order.currency,
@@ -36,16 +34,16 @@ export const getUnlicensedOrders = createServerFn({ method: "GET" })
       .orderBy(desc(order.placedAt), desc(order.id))
 
     return {
-      rows: rows.map(({ currency: code, customerId, id, placedAt, totalAmount }) => {
-        const currency = orderCurrencySchema.parse(code)
+      rows: rows.map((row) => {
+        const currency = currencyCodeField.parse(row.currency)
 
         return {
-          amount: fromMinorUnits({ currency, minorUnits: totalAmount }),
+          amount: fromMinorUnits({ currency, minorUnits: row.totalAmount }),
           currency,
-          customerId,
-          id,
-          placedAt,
-          polarUrl: polarOrderUrl(id),
+          customerId: row.customerId,
+          id: row.id,
+          placedAt: row.placedAt,
+          polarUrl: polarOrderUrl(row.id),
         }
       }),
     }

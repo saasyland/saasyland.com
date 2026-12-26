@@ -71,7 +71,7 @@ describe("the keys of the registered app", () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({}, { status: HTTP_STATUS.NOT_FOUND }))
 
     await expect(readGitHubAppCredentials("used")).rejects.toThrow(
-      `GitHub answered ${String(HTTP_STATUS.NOT_FOUND)} to the request for the keys of the new app.`,
+      `GitHub answered ${HTTP_STATUS.NOT_FOUND} to the request for the keys of the new app.`,
     )
   })
 })

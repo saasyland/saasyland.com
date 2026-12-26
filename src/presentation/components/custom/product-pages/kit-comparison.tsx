@@ -3,17 +3,18 @@ import type { JSX } from "react"
 import { Link } from "@tanstack/react-router"
 import { useFormatter, useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
 import { COMPARED_KITS, KIT, KITS_CHECKED_DATE_FORMAT, KITS_CHECKED_ON, KIT_LIST_PRICES } from "~/src/data/compared-kits"
 
-import { blogPostLink } from "~/src/lib/blog-link"
-import { cn } from "~/src/lib/cn"
+import { blogPostLink } from "~/src/lib/blog/blog-link"
 
 import { COMPARISON_FAQ_POSTS } from "~/src/presentation/components/custom/blog/comparisons-faq-item"
+import { TierPrice } from "~/src/presentation/components/custom/pricing/tier-price"
 import { ArrowGlyph } from "~/src/presentation/components/custom/product-pages/arrow-glyph"
-import { TierPrice } from "~/src/presentation/components/custom/tier-price"
 
 import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"

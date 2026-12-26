@@ -1,9 +1,9 @@
+import { UNIQUE_VIOLATION } from "~/src/integrations/drizzle-orm/drizzle.constants"
+
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { AppError } from "~/src/modules/_core/utils/errors"
 
-import { attemptExpected } from "~/src/lib/result"
-
-const UNIQUE_VIOLATION = "UNIQUE constraint failed"
+import { attemptExpected } from "~/src/lib/errors/result"
 
 const isUniqueViolation = (error: unknown): boolean =>
   error instanceof Error && (error.message.includes(UNIQUE_VIOLATION) || isUniqueViolation(error.cause))

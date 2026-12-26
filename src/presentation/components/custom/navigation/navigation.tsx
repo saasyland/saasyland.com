@@ -12,7 +12,7 @@ import { useSiteNavigation } from "~/src/hooks/use-site-navigation"
 
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
-import { observeScrollProgress } from "~/src/lib/scroll-progress"
+import { observeScrollProgress } from "~/src/lib/browser/scroll-progress"
 
 import { Separator } from "~/src/presentation/components/shadcn/separator"
 

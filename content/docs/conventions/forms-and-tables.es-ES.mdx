@@ -120,7 +120,7 @@ export const LocalizedTextField = ({ children, field, hint, id, label, lang, sou
 - `data-invalid`, `aria-invalid` y el elemento de error leen todos `isFieldInvalid(field)`, así que un lector de pantalla oye que un campo no es válido justo cuando aparece el error, nunca mientras el visitante sigue escribiendo.
 - Cada control llama a `field.handleBlur` en `onBlur`; un selector de archivos lo llama después de elegir un archivo.
 - El input siempre apunta `aria-describedby` al ID de su error. El elemento de error solo se renderiza mientras el campo no es válido, y una referencia a un elemento inexistente no describe nada.
-- Los errores se renderizan con `ValidationFieldError` de `custom/validation-field-error.tsx`. Los mensajes de Zod son claves de traducción, así que las busca en el espacio de nombres `<table>.validations` del módulo e interpola los números de `<MODULE>_VALIDATION_PARAMS`:
+- Los errores se renderizan con `ValidationFieldError` de `custom/feedback/validation-field-error.tsx`. Los mensajes de Zod son claves de traducción, así que las busca en el espacio de nombres `<table>.validations` del módulo e interpola los números de `<MODULE>_VALIDATION_PARAMS`:
 
 ```tsx title="src/presentation/components/custom/admin/courses/course-field-error.tsx"
 export const CourseFieldError = ({ field, fieldId }: CourseFieldErrorProps): JSX.Element | undefined => {
@@ -245,7 +245,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
 - `header` es la etiqueta traducida como cadena; la cuadrícula la necesita como texto para sus menús, sus chips, sus anuncios y el CSV.
 - `meta.filter` declara el tipo de filtro y, para una elección, sus opciones; `meta.hidden` y `meta.pinned` fijan el diseño por defecto; `meta.export` escribe el texto del CSV.
 - Cada celda es un componente en su propio archivo junto a las columnas, `<entity>-<column>-cell.tsx`, que recibe como prop el valor que muestra y lee sus propias traducciones y, en el caso de las acciones, sus propias mutaciones. La columna la renderiza desde una función flecha: `cell: ({ getValue }) => <NewsletterIssueStatusCell status={getValue()} />` en `newsletter-issue-columns.tsx`. Una celda que varias tablas dibujan igual es un solo componente en `custom/data-grid/`, como `DataGridDateCell`, que recibe la fecha y lo que se muestra cuando no la hay (`fallback`), y `DataGridDateTimeCell`, que muestra la fecha con su hora, y `DataGridCountryCell`, que nombra el país o muestra su `fallback`. `DataGridTextPending` es el esqueleto de una línea de texto.
-- Los anchos iniciales viven en una constante de `src/presentation/components/custom/admin/<feature>/<feature>-column-sizes.ts` (`NEWSLETTER_ISSUE_COLUMN_SIZES` en `newsletter-column-sizes.ts`), que importan las columnas y el esqueleto, así que el esqueleto los dibuja sin cargar las columnas.
+- Los anchos iniciales viven en una constante de `src/presentation/styles/column-sizes/<feature>.ts` (`NEWSLETTER_ISSUE_COLUMN_SIZES` en `newsletter.ts`), que importan las columnas y el esqueleto, así que el esqueleto los dibuja sin cargar las columnas.
 
 ## Páginas relacionadas
 

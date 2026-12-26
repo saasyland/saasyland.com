@@ -17,8 +17,9 @@ import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { finishEncodingQueries, queuedUploadsQuery } from "~/src/modules/video-upload/video-upload.encoder"
 import { videoTitle } from "~/src/modules/video-upload/video-upload.files"
+import { PLAYBACK_TTL_SECONDS } from "~/src/modules/video/video.constants"
 import { videoDirectory } from "~/src/modules/video/video.files"
-import { PLAYBACK_TTL_SECONDS, createPlayback } from "~/src/modules/video/video.playback"
+import { createPlayback } from "~/src/modules/video/video.playback"
 import { videoZodSchemas } from "~/src/modules/video/video.zod"
 
 import { BUILT_COURSE_PATH, type BuiltCourse, TEST_WORKBOOK, builtCourseSchema, builtCourseSlugSchema } from "~/e2e/data/courses"
@@ -170,7 +171,7 @@ const removeCourse = async ({ env: { DB, MEDIA }, slug }: { readonly env: Cloudf
     .where(bySlug)
 
   await database.delete(course).where(bySlug)
-  await Promise.all(materials.flatMap(({ objectKey }) => (objectKey === null ? [] : [MEDIA.delete(objectKey)])))
+  await Promise.all(materials.flatMap(({ objectKey }) => (typeof objectKey === "string" ? [MEDIA.delete(objectKey)] : [])))
 }
 
 export const COURSES_TEST_WORKER = [

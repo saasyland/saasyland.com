@@ -8,7 +8,7 @@ import { ROBOTS } from "~/src/modules/_core/constants/seo"
 
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
-import { buildTitle } from "~/src/lib/seo"
+import { buildTitle } from "~/src/lib/seo/seo"
 
 import { testLessonPath } from "~/e2e/data/courses"
 import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"

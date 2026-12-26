@@ -36,7 +36,7 @@ jobs:
         id: tested
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bun src/platform/ci/output-merge-group-tested.ts "$GITHUB_SHA" "$GITHUB_REF" >> "$GITHUB_OUTPUT"
+        run: bun src/lib/ci/output-merge-group-tested.ts "$GITHUB_SHA" "$GITHUB_REF" >> "$GITHUB_OUTPUT"
 
   check:
     name: Format, lint, types, i18n

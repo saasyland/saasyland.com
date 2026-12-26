@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import type { ComponentProps } from "react"
 
 import { ChevronDownIcon, ChevronUpIcon } from "lucide-react"
 import {
@@ -13,7 +13,7 @@ import {
   type DisclosureProps,
 } from "react-aria-components"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 const Accordion = ({ className, ...props }: Readonly<DisclosureGroupProps>) => (
   <AccordionPrimitive data-slot="accordion" className={cn("flex w-full flex-col", className)} {...props} />
@@ -23,7 +23,11 @@ const AccordionItem = ({ className, ...props }: Readonly<DisclosureProps>) => (
   <AccordionItemPrimitive data-slot="accordion-item" className={cn("not-last:border-b", className)} {...props} />
 )
 
-const AccordionTrigger = ({ className, children, ...props }: Omit<ButtonProps, "children"> & { children: ReactNode }) => (
+const AccordionTrigger = ({
+  className,
+  children,
+  ...props
+}: Omit<ButtonProps, "children"> & Pick<ComponentProps<"button">, "children">) => (
   <AccordionHeaderPrimitive className="flex">
     <AccordionTriggerPrimitive
       slot="trigger"

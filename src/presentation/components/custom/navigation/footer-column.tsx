@@ -3,13 +3,14 @@ import type { JSX } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import { useHashScroll } from "~/src/hooks/use-hash-scroll"
 
 import { FOOTER_SECTIONS } from "~/src/data/navigation"
 import { FOOTER_COLUMN, type FooterNavigationColumn } from "~/src/data/navigation.constants"
 
-import { cn } from "~/src/lib/cn"
-import { followAttributes } from "~/src/lib/seo"
+import { followAttributes } from "~/src/lib/seo/seo"
 
 import { SiteEntryLabel } from "~/src/presentation/components/custom/navigation/site-entry-label"
 

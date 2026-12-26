@@ -16,7 +16,7 @@ const decodeBase32 = (secret: string): Buffer => {
   const bits = Array.from(secret.toUpperCase().replaceAll("=", ""), (character) =>
     BASE32_ALPHABET.indexOf(character).toString(2).padStart(BITS_PER_CHARACTER, "0"),
   ).join("")
-  const bytes = bits.matchAll(new RegExp(`.{${String(BITS_PER_BYTE)}}`, "gu"))
+  const bytes = bits.matchAll(new RegExp(`.{${BITS_PER_BYTE}}`, "gu"))
 
   return Buffer.from(Array.from(bytes, ([byte]) => Number.parseInt(byte, 2)))
 }

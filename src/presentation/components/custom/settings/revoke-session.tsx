@@ -15,8 +15,9 @@ import { useSessionDeviceName } from "~/src/hooks/use-session-device-name"
 import { AlertDialogTrigger } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
 
-import { ConfirmDialog } from "~/src/presentation/components/custom/confirm-dialog"
-import { SETTINGS_ACTIONS_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
+import { ConfirmDialog } from "~/src/presentation/components/custom/feedback/confirm-dialog"
+
+import { SETTINGS_ACTIONS_CLASS } from "~/src/presentation/styles/classes/settings"
 
 interface RevokeSessionProps {
   readonly session: AuthActiveSession

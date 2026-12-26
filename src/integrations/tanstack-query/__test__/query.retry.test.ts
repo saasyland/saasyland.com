@@ -3,7 +3,8 @@ import { notFound, redirect } from "@tanstack/react-router"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
-import { QUERY_MAX_RETRIES, retryTransientFailures } from "~/src/integrations/tanstack-query/query.retry"
+import { QUERY_MAX_RETRIES } from "~/src/integrations/tanstack-query/query.constants"
+import { retryTransientFailures } from "~/src/integrations/tanstack-query/query.retry"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { AppError } from "~/src/modules/_core/utils/errors"

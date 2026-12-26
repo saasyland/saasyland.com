@@ -13,7 +13,7 @@ Los visitantes se suscriben al diario de desarrollo desde el pie de página y co
 
 - `listNewsletterSubscribersPageQuery` llama a `listNewsletterSubscribers` (`src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers.ts`). La paginación, la ordenación, la búsqueda por correo y los filtros se ejecutan en el servidor, validados por `newsletterSubscriberZodSchemas.listNewsletterSubscribers`.
 - Cada fila muestra la dirección, el estado (pendiente de confirmar, confirmado o dado de baja), cuándo se suscribió, cuándo confirmó y el idioma en que se le escriben los correos. Desde dónde se suscribió (el pie de página, el blog o la aplicación) es una columna oculta que se muestra desde el menú Columnas. Los filtros son los estados, los idiomas, el origen de la suscripción y los días de suscripción y de confirmación.
-- Exportar escribe en un CSV las filas que encuentran la búsqueda y los filtros, o las marcadas. Una celda que empieza por `=`, `+`, `-`, `@`, un tabulador o un retorno de carro recibe un apóstrofo delante (`csvOf` en `src/lib/csv.ts`), así que una hoja de cálculo muestra una dirección como `=cmd@example.com` como texto en lugar de ejecutarla como fórmula.
+- Exportar escribe en un CSV las filas que encuentran la búsqueda y los filtros, o las marcadas. Una celda que empieza por `=`, `+`, `-`, `@`, un tabulador o un retorno de carro recibe un apóstrofo delante (`csvOf` en `src/integrations/tanstack-table/table.csv.ts`), así que una hoja de cálculo muestra una dirección como `=cmd@example.com` como texto en lugar de ejecutarla como fórmula.
 
 ## Redactar un número [#writing-an-issue]
 

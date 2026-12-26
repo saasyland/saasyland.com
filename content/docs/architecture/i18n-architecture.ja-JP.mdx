@@ -18,7 +18,7 @@ SaaSy Land は <RepositoryFact name="languages" /> 個のロケール（<Reposit
 - **root 名前空間**（`common`、`components.*`、`errors*`、および機能の `navigation.*` と `dashboard.*` のラベル）は、root の `beforeLoad` でプリロードされます。
 - **ページルート**は `const NAMESPACE = "pages.x"` を宣言し、ローダーでプリロードして、`staticData.namespaces` に列挙します。
 - **レイアウトルート**は `const NAMESPACES = [...] as const` を宣言し、同じ処理を行います。
-- **`TranslationsProvider`** は、root シェル内でドキュメントの body をラップします。root 名前空間と、マッチしたルートの `staticData.namespaces` を組み合わせて `IntlProvider` に渡すため、エラー画面を含むすべての画面が翻訳されます。
+- **`TranslationsProvider`** は、root シェル内でドキュメントの body をラップし、アプリで唯一の `IntlProvider` です。`usePageMessages` が root 名前空間と、マッチしたルートの `staticData.namespaces` を組み合わせ、`usePageTimeZone` がページのタイムゾーンを見つけるため、エラー画面を含むすべての画面が翻訳されます（[プロバイダー](/docs/architecture/providers)）。
 - **ブラウザー**では、最初のページはサーバーが HTML と一緒に送るクエリキャッシュからメッセージを読みます。`loadNamespace` がすべてのメッセージファイルのローダーである `i18n.loaders.ts` をインポートするのは、キャッシュにまだない名前空間がナビゲーションで必要になったときだけです（[パフォーマンス](/docs/conventions/performance/entry-script#load-messages-when-a-page-needs-them)を参照）。
 - **Worker** では、`i18n.vite.ts` がこれらのローダーをロケールごとに 1 つのモジュールに置き換えます。そのため、デプロイされる Worker のメッセージファイルは名前空間ごとではなくロケールごとに 1 つです（[パフォーマンス](/docs/conventions/performance/worker#the-worker-loads-a-locales-messages-as-one-module)を参照）。
 - **ビルド時にコンパイル**: 開発時、両方のビルド、Vitest のいずれでも、Vite が `messages/<locale>/<namespace>.json` ファイルを読み込むと、`i18n.vite.ts` がその各メッセージを `@eloqnt/icu-minify` の `compile` でコンパイルし、`use-intl/format-message` を use-intl のフォーマット専用ビルドに向けます。そのため、ページのメッセージにはブラウザでも Worker でも ICU パーサーは必要ありません。プレーンテキストは文字列のまま残り、引数やタグを含むメッセージは配列になります。したがって、コードはメッセージを翻訳関数を通してのみ読み、`t.raw` は使いません。`post-text.ts` はブログ記事のテキストを同じ `compile` で実行時にコンパイルしてからフォーマットするため、そのテキストを表示するホームページとブログは今もパーサーを読み込みます。
@@ -26,17 +26,17 @@ SaaSy Land は <RepositoryFact name="languages" /> 個のロケール（<Reposit
 
 ## `src/integrations/use-intl`
 
-| ファイル             | エクスポート                                                                                                                                                                                          |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `i18n.config.ts`     | `LOCALE`（対応ロケールの名前）と `I18N`：`SUPPORTED_LOCALES`、`DEFAULT_LOCALE`、`COOKIE_NAME`、`DEFAULT_TIMEZONE`、`FORMATS`                                                                          |
-| `i18n.constants.ts`  | すべての名前空間のクエリキーの先頭に置く `MESSAGES_QUERY_KEY`                                                                                                                                         |
-| `i18n.loaders.ts`    | `loadNamespace` が最初に名前空間を読み込むときにインポートする `MESSAGE_LOADERS`                                                                                                                      |
-| `i18n.messages.ts`   | `loadNamespace`、`loadPageMetadata`、`messagesQueryOptions`、`combineMessages`、`preloadNamespaces`、`ROOT_NAMESPACES`、`SIGNED_IN_NAMESPACES`、`keepMessagesCached`                                  |
-| `i18n.middleware.ts` | `resolveLocale`、`parseLocaleCookie`（Worker がリダイレクトとクッキーに使用）                                                                                                                         |
-| `i18n.paths.ts`      | `localeOfPath`、`localeOfCallbackURL`、`localizePathname`、`localizeHref`、`deLocalizePathname`、`canonicalizePathname`、`localeLinks`、`shouldIgnorePath`、`isSupportedLocale`、`X_DEFAULT_HREFLANG` |
-| `i18n.tree.ts`       | `toNamespace`、`buildMessageTree`、`overlayMessages`                                                                                                                                                  |
-| `i18n.utils.ts`      | `getCurrentLocale`、`localizeUrl`、`deLocalizeUrl`、`LOCALE_REWRITE`                                                                                                                                  |
-| `i18n.vite.ts`       | すべてのビルドがメッセージをコンパイルし、Worker のビルドが各ロケールのメッセージを 1 つのモジュールから読み込むようにする `i18nVitePlugins`                                                          |
+| ファイル             | エクスポート                                                                                                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `i18n.config.ts`     | `LOCALE`（対応ロケールの名前）と `I18N`：`SUPPORTED_LOCALES`、`DEFAULT_LOCALE`、`COOKIE_NAME`、`DEFAULT_TIMEZONE`、`FORMATS`                                              |
+| `i18n.constants.ts`  | すべての名前空間のクエリキーの先頭に置く `MESSAGES_QUERY_KEY`。`X_DEFAULT_HREFLANG` は `hreflang` の値 `x-default`                                                        |
+| `i18n.loaders.ts`    | `loadNamespace` が最初に名前空間を読み込むときにインポートする `MESSAGE_LOADERS`                                                                                          |
+| `i18n.messages.ts`   | `loadNamespace`、`loadPageMetadata`、`messagesQueryOptions`、`combineMessages`、`preloadNamespaces`、`ROOT_NAMESPACES`、`SIGNED_IN_NAMESPACES`、`keepMessagesCached`      |
+| `i18n.middleware.ts` | `resolveLocale`、`parseLocaleCookie`（Worker がリダイレクトとクッキーに使用）                                                                                             |
+| `i18n.paths.ts`      | `localeOfPath`、`localeOfCallbackURL`、`localizePathname`、`localizeHref`、`deLocalizePathname`、`canonicalizePathname`、`localeLinks`、`isPagePath`、`isSupportedLocale` |
+| `i18n.tree.ts`       | `toNamespace`、`buildMessageTree`、`overlayMessages`                                                                                                                      |
+| `i18n.utils.ts`      | `getCurrentLocale`、`localizeUrl`、`deLocalizeUrl`、`LOCALE_REWRITE`                                                                                                      |
+| `i18n.vite.ts`       | すべてのビルドがメッセージをコンパイルし、Worker のビルドが各ロケールのメッセージを 1 つのモジュールから読み込むようにする `i18nVitePlugins`                              |
 
 ## リンク
 

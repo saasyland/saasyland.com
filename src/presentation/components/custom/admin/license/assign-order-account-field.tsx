@@ -17,7 +17,7 @@ import {
 } from "~/src/presentation/components/shadcn/combobox"
 import { Field, FieldDescription, FieldLabel } from "~/src/presentation/components/shadcn/field"
 
-import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
+import { ValidationFieldError } from "~/src/presentation/components/custom/feedback/validation-field-error"
 
 const NAMESPACE = "dashboard.license.unlicensedOrders.assign"
 
@@ -26,7 +26,7 @@ export const AssignOrderAccountField = ({ field }: { readonly field: StringField
   const id = useId()
   const [text, setText] = useState("")
 
-  const { data: accounts = [] } = useQuery(searchUsersQuery({ text }))
+  const { data = [] } = useQuery(searchUsersQuery({ text }))
 
   return (
     <Field data-invalid={isFieldInvalid(field)}>
@@ -34,7 +34,7 @@ export const AssignOrderAccountField = ({ field }: { readonly field: StringField
         allowsEmptyCollection
         className="flex flex-col gap-2"
         inputValue={text}
-        items={accounts}
+        items={data}
         menuTrigger="input"
         onBlur={field.handleBlur}
         onChange={(key) => {
@@ -59,7 +59,7 @@ export const AssignOrderAccountField = ({ field }: { readonly field: StringField
           />
         )}
         <ComboboxContent>
-          <ComboboxList items={accounts} renderEmptyState={() => <ComboboxEmpty>{t("empty")}</ComboboxEmpty>}>
+          <ComboboxList items={data} renderEmptyState={() => <ComboboxEmpty>{t("empty")}</ComboboxEmpty>}>
             {(account) => (
               <ComboboxItem id={account.id} textValue={account.title}>
                 <span className="flex min-w-0 flex-col">

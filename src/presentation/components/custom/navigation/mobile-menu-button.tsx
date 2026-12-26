@@ -1,8 +1,8 @@
 import type { ComponentProps, JSX } from "react"
 
-import { SITE_MENU_ID } from "~/src/modules/_core/constants/element-ids"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { cn } from "~/src/lib/cn"
+import { SITE_MENU_ID } from "~/src/modules/_core/constants/element-ids"
 
 import { buttonVariants } from "~/src/presentation/components/shadcn/button"
 

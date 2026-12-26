@@ -1,10 +1,10 @@
 import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
-import { type SQL, and, asc, count, desc } from "drizzle-orm"
+import { type SQL, and, count, desc } from "drizzle-orm"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { anyTranslationContains, oneOf, withinDates } from "~/src/integrations/drizzle-orm/drizzle.search"
+import { anyTranslationContains, oneOf, sortedBy, withinDates } from "~/src/integrations/drizzle-orm/drizzle.search"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { NEWSLETTER_ISSUE_QUERY_KEYS } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
@@ -21,7 +21,7 @@ const sortColumns = {
 }
 
 const searched = (search: string): SQL[] =>
-  search.length === 0 ? [] : [anyTranslationContains({ column: newsletterIssue.subject, text: search })]
+  search === "" ? [] : [anyTranslationContains({ column: newsletterIssue.subject, text: search })]
 
 const matching = ({
   filters: { createdAt, status },
@@ -55,7 +55,7 @@ export const getNewsletterIssues = createServerFn({ method: "GET" })
         })
         .from(newsletterIssue)
         .where(where)
-        .orderBy(...data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id])), desc(newsletterIssue.createdAt))
+        .orderBy(...sortedBy({ columns: sortColumns, sorting: data.sorting }), desc(newsletterIssue.createdAt))
         .limit(data.pageSize)
         .offset(data.pageIndex * data.pageSize),
       db.select({ total: count() }).from(newsletterIssue).where(where),
@@ -78,6 +78,6 @@ export const getNewsletterIssues = createServerFn({ method: "GET" })
 
 export const getNewsletterIssuesPageQuery = (input: NewsletterIssue["getNewsletterIssues"] = {}) =>
   queryOptions<Awaited<ReturnType<typeof getNewsletterIssues>>>({
-    queryFn: () => getNewsletterIssues({ data: input }),
+    queryFn: ({ signal }) => getNewsletterIssues({ data: input, signal }),
     queryKey: [...NEWSLETTER_ISSUE_QUERY_KEYS.LIST, newsletterIssueZodSchemas.getNewsletterIssues.parse(input)],
   })

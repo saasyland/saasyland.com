@@ -1,18 +1,17 @@
 import { type ComponentProps, createContext, use, useCallback, useMemo, useState } from "react"
 
-import { createLink } from "@tanstack/react-router"
 import { type VariantProps, cva } from "class-variance-authority"
 import { PanelLeftIcon } from "lucide-react"
 import { Button as ButtonPrimitive, type ButtonProps } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
+
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import { SIDEBAR_COOKIE } from "~/src/modules/_core/constants/sidebar"
 import { SECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 
 import { useKeyboardShortcut } from "~/src/hooks/use-keyboard-shortcut"
 import { useIsMobile } from "~/src/hooks/use-mobile"
-
-import { cn } from "~/src/lib/cn"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Input } from "~/src/presentation/components/shadcn/input"
@@ -75,7 +74,7 @@ const SidebarProvider = ({
         setUncontrolledOpen(openState)
       }
 
-      document.cookie = `${SIDEBAR_COOKIE.NAME}=${String(openState)}; path=/; max-age=${String(SIDEBAR_COOKIE_MAX_AGE)}`
+      document.cookie = `${SIDEBAR_COOKIE.NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
     },
     [isOpen, onOpenChange],
   )
@@ -394,7 +393,7 @@ const SidebarMenuButton = ({
     />
   )
 
-  if (tooltip.length === 0) {
+  if (tooltip === "") {
     return button
   }
 
@@ -405,8 +404,6 @@ const SidebarMenuButton = ({
     </TooltipTrigger>
   )
 }
-
-const SidebarMenuLink = createLink(SidebarMenuButton)
 
 const SidebarMenuAction = ({
   className,
@@ -513,7 +510,6 @@ export {
   SidebarMenuAction,
   SidebarMenuBadge,
   SidebarMenuButton,
-  SidebarMenuLink,
   SidebarMenuItem,
   SidebarMenuSkeleton,
   SidebarMenuSub,

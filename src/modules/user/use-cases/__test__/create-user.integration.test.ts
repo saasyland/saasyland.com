@@ -1,8 +1,6 @@
 import { eq } from "drizzle-orm"
 import { describe, expect, it } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-
 import {
   AUTH_TEST_PASSWORD,
   createTestAccount,
@@ -16,6 +14,8 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { user } from "~/src/modules/user/user.schema"
+
+import { present } from "~/src/lib/testing/lib/present"
 
 import { ROUTES } from "~/src/routes"
 

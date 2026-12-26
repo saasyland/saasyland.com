@@ -16,14 +16,14 @@ import {
   LICENSE_KEY_REPLACEMENT_LOCK,
   LICENSE_KEY_REPLACEMENT_RATE_LIMIT_KIND,
   LICENSE_MUTATION_KEYS,
-  LICENSE_STATUS,
 } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
+import { hasIssuedKey } from "~/src/modules/license/license.summary"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { holdLock } from "~/src/modules/rate-limit/rate-limit.lock"
 
-import { attemptExpected } from "~/src/lib/result"
+import { attemptExpected } from "~/src/lib/errors/result"
 
 interface Replacement {
   readonly polarLicenseKeyId: string
@@ -38,7 +38,7 @@ const rotateKey = async ({ polarLicenseKeyId, replacedKey, userId }: Replacement
     throw new AppError(ERROR_CODES.NOT_FOUND)
   }
 
-  if (typeof latest.key === "string" && latest.key !== replacedKey) {
+  if (latest.key && latest.key !== replacedKey) {
     return latest.key
   }
 
@@ -70,7 +70,7 @@ export const replaceLicenseKey = createServerFn({ method: "POST" })
 
     const current = await getLicense(auth.user.id)
 
-    if (current?.status !== LICENSE_STATUS.ACTIVE || current.polarLicenseKeyId === null) {
+    if (!hasIssuedKey(current)) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

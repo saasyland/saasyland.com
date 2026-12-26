@@ -17,7 +17,7 @@ export const TITLE_GAP_TOLERANCE_PX = 0.5
 export const badgeLayout = (scope: Locator): Promise<BadgeLayout> =>
   scope.evaluate(async (root) => {
     const moving = document.getAnimations().filter((animation) => {
-      if (animation.effect instanceof KeyframeEffect && animation.effect.target !== null) {
+      if (animation.effect instanceof KeyframeEffect && animation.effect.target) {
         const { target } = animation.effect
         const ends = animation.effect.getComputedTiming().iterations !== Number.POSITIVE_INFINITY
 
@@ -54,7 +54,7 @@ export const badgeLayout = (scope: Locator): Promise<BadgeLayout> =>
         const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
           const parent = node.parentElement
-          if (parent && isShown(parent) && (node.textContent ?? "").trim().length > 0) {
+          if (parent && isShown(parent) && (node.textContent ?? "").trim() !== "") {
             const firstBaseline = baselineAt((probe) => {
               parent.prepend(probe)
             })

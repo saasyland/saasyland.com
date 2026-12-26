@@ -1,8 +1,13 @@
 import type { Transition } from "motion/react"
 
+export const DRAW: Transition = { damping: 25, delay: 0.1, stiffness: 300, type: "spring" }
+
 const EASE_EXP_X1 = 0.16
-const EASE_EXP_Y1 = 1
+
 const EASE_EXP_X2 = 0.3
+
+const EASE_EXP_Y1 = 1
+
 const EASE_EXP_Y2 = 1
 
 const EASE_EXP: readonly [number, number, number, number] = [EASE_EXP_X1, EASE_EXP_Y1, EASE_EXP_X2, EASE_EXP_Y2]
@@ -11,4 +16,3 @@ export const EXP: Transition = { duration: 0.4, ease: EASE_EXP }
 export const EXP_FAST: Transition = { duration: 0.2, ease: EASE_EXP }
 export const PRESS: Transition = { damping: 30, mass: 0.6, stiffness: 420, type: "spring" }
 export const SWAP: Transition = { damping: 18, stiffness: 260, type: "spring" }
-export const DRAW: Transition = { damping: 25, delay: 0.1, stiffness: 300, type: "spring" }

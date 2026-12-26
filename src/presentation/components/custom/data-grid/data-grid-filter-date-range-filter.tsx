@@ -56,7 +56,7 @@ export const DataGridFilterDateRangeFilter = <TData extends DataGridRow>({
       <RangeCalendar
         aria-label={columnLabel(column)}
         className="mx-auto sm:mx-0"
-        key={`${String(from)}-${String(to)}`}
+        key={`${from}-${to}`}
         onChange={(value) => {
           column.setFilterValue(dayRange({ end: value.end, start: value.start, timeZone }))
         }}

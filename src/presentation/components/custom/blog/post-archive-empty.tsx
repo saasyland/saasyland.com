@@ -3,12 +3,13 @@ import type { JSX } from "react"
 import { Button } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import { useBlogView } from "~/src/hooks/use-blog-view"
 
-import { cn } from "~/src/lib/cn"
-import { omit } from "~/src/lib/omit"
+import { omit } from "~/src/lib/collections/omit"
 
-import { ctaVariants } from "~/src/presentation/components/custom/cta-link"
+import { ctaVariants } from "~/src/presentation/components/custom/navigation/cta-link"
 
 export const PostArchiveEmpty = (): JSX.Element => {
   const t = useTranslations("pages.blog.archive")

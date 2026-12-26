@@ -9,7 +9,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { getLocaleName } from "~/src/modules/_core/utils/locale"
 
-import { settleLocaleSuggestion } from "~/src/lib/locale-suggestion"
+import { settleLocaleSuggestion } from "~/src/lib/browser/locale-suggestion"
 
 import {
   Select,
@@ -41,7 +41,7 @@ export const LocaleSelect = (): JSX.Element => {
       <SelectTrigger className="h-9 w-full data-[size=default]:h-9">
         <SelectValue>
           {({ selectedText }) => {
-            if (selectedText.length > 0) {
+            if (selectedText !== "") {
               return selectedText
             }
 

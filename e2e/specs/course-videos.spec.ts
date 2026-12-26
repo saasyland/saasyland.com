@@ -3,8 +3,7 @@ import { writeFile } from "node:fs/promises"
 import * as zod from "zod"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { VIDEO_UPLOAD_PART_ATTEMPTS, VIDEO_UPLOAD_PART_BYTES } from "~/src/modules/video-upload/video-upload.constants"
-import { PART_FIELDS } from "~/src/modules/video-upload/video-upload.files"
+import { PART_FIELDS, VIDEO_UPLOAD_PART_ATTEMPTS, VIDEO_UPLOAD_PART_BYTES } from "~/src/modules/video-upload/video-upload.constants"
 
 import { TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { TEST_VIDEO } from "~/e2e/data/videos"

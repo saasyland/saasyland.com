@@ -5,7 +5,7 @@ import { useTranslations } from "use-intl/react"
 
 import { useTransientFlag } from "~/src/hooks/use-transient-flag"
 
-import { attemptAsync } from "~/src/lib/result"
+import { attemptAsync } from "~/src/lib/errors/result"
 
 const CONFIRMATION_MS = 1500
 
@@ -24,7 +24,7 @@ export const MdxHeadingLink = ({ href, ...props }: Omit<ComponentProps<"a">, "ch
   return (
     <a
       {...props}
-      aria-label={t(hasCopied ? "copy.linkCopied" : "copy.link")}
+      aria-label={hasCopied ? t("copy.linkCopied") : t("copy.link")}
       data-heading-link=""
       href={href}
       onClick={(event) => {

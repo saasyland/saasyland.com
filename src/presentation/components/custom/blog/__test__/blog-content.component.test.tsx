@@ -3,9 +3,9 @@ import { RouterProvider, createRootRoute, createRoute } from "@tanstack/react-ro
 import { render, screen } from "@testing-library/react"
 import { expect, it } from "vite-plus/test"
 
-import { createTestRouter } from "~/src/platform/testing/lib/render"
+import { preloadBlogContent } from "~/src/integrations/fumadocs/fumadocs.blog-content"
 
-import { preloadBlogContent } from "~/src/lib/blog-content"
+import { createTestRouter } from "~/src/lib/testing/lib/render"
 
 import { BlogContent } from "~/src/presentation/components/custom/blog/blog-content"
 

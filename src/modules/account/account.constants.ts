@@ -1,6 +1,7 @@
-export const ACCOUNT_QUERY_KEYS = {
-  ALL: ["account"],
-  LIST: ["account", "listAccounts"],
+export const ACCOUNT_EMAIL_PURPOSE = {
+  CHANGE_EMAIL_CONFIRMATION: "change-email-confirmation",
+  EXISTING_ACCOUNT: "existing-account",
+  PASSWORD_CHANGED: "password-changed",
 } as const
 
 export const ACCOUNT_MUTATION_KEYS = {
@@ -13,8 +14,7 @@ export const ACCOUNT_MUTATION_KEYS = {
   UNLINK: ["account", "unlinkAccount"],
 } as const
 
-export const ACCOUNT_EMAIL_PURPOSE = {
-  CHANGE_EMAIL_CONFIRMATION: "change-email-confirmation",
-  EXISTING_ACCOUNT: "existing-account",
-  PASSWORD_CHANGED: "password-changed",
+export const ACCOUNT_QUERY_KEYS = {
+  ALL: ["account"],
+  LIST: ["account", "listAccounts"],
 } as const

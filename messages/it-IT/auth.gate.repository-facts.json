@@ -1,0 +1,3 @@
+{
+  "coverage": "Copertura del codice al {coverageThreshold, number}%, imposta nella CI"
+}

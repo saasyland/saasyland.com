@@ -44,7 +44,7 @@ export const updateCourseMutation = mutationOptions({
 
 ## ミドルウェア
 
-`authorized` と `withRateLimit` は `src/integrations/better-auth/auth.middleware.ts` で、`withRequest` は `src/lib/with-request.ts` で提供されています。そのため、GitHub のスター数のように認証機能の外にあるコードも `withRequest` を実行できます。`RATE_LIMITS` は `src/modules/rate-limit/rate-limit.constants.ts` にあります。
+`authorized` と `withRateLimit` は `src/integrations/better-auth/auth.middleware.ts` で、`withRequest` は `src/lib/http/with-request.ts` で提供されています。そのため、GitHub のスター数のように認証機能の外にあるコードも `withRequest` を実行できます。`RATE_LIMITS` は `src/modules/rate-limit/rate-limit.constants.ts` にあります。
 
 | ミドルウェア                                        | 用途                                                             | `context` に追加されるもの |
 | --------------------------------------------------- | ---------------------------------------------------------------- | -------------------------- |
@@ -127,7 +127,7 @@ export const ROLES = {
 
 - ブラウザに決して渡してはならないモジュールは、`import "@tanstack/react-start/server-only"` で始めます。D1 クライアント、Better Auth サーバー、Resend クライアント、レートリミッターが該当します。サーバー関数のハンドラーはクライアントバンドルから除去されるため、サーバー関数からはこれらをインポートできます。
 - `createServerOnlyFn`、`createClientOnlyFn`、`createIsomorphicFn` は、片側でのみ実行されるヘルパーや、両側で異なる動作をするヘルパーを示します（`getRequestSession`、サインインフォームでの Better Auth クライアントの呼び出し、`getCurrentLocale`）。
-- シークレットは `cloudflare:workers` の `env` から取得し、サーバーコード、つまりサーバー専用モジュール、サーバー関数のハンドラー、およびそれらだけがインポートするヘルパーでのみ読み取ります。クライアントアセットが `cloudflare:workers` をインポートしている場合、`src/platform/build/verify-build.ts` がビルドを失敗させます。
+- シークレットは `cloudflare:workers` の `env` から取得し、サーバーコード、つまりサーバー専用モジュール、サーバー関数のハンドラー、およびそれらだけがインポートするヘルパーでのみ読み取ります。クライアントアセットが `cloudflare:workers` をインポートしている場合、`src/lib/build/verify-build.ts` がビルドを失敗させます。
 
 ## サーバー関数の置き場所
 
@@ -135,7 +135,7 @@ export const ROLES = {
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | テーブルを読み書きする                       | `src/modules/<table>/use-cases/<verb>-<noun>.ts`                                                      |
 | 1 つのルートだけで使い、テーブルを所有しない | そのルートファイル                                                                                    |
-| コンテンツを読み、共有される                 | `src/lib/<topic>.ts`（`src/lib/blog-posts.ts` の `getBlogPosts` など）                                |
+| コンテンツを読み、共有される                 | `src/lib/<topic>/<name>.ts`（`src/lib/blog/blog-posts.ts` の `getBlogPosts` など）                    |
 | ベンダーの API を呼び出す                    | `src/integrations/<vendor>/`（`src/integrations/github/github.star-query.ts` の `getStarCount` など） |
 | サーバー専用で、ブラウザーから呼び出されない | `server-only` を指定したファイル内の通常の `async` 関数                                               |
 

@@ -4,9 +4,6 @@ import { getRequest, setCookie } from "@tanstack/react-start/server"
 import { symmetricEncrypt } from "better-auth/crypto"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
-
 import { browserHeaders, promoteToAdmin, signIn, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -16,6 +13,9 @@ import { twoFactor } from "~/src/modules/two-factor/two-factor.schema"
 import { verifyBackupCodeMutation } from "~/src/modules/two-factor/use-cases/verify-backup-code"
 import { verifyTotpMutation } from "~/src/modules/two-factor/use-cases/verify-totp"
 import { impersonateUserMutation } from "~/src/modules/user/use-cases/impersonate-user"
+
+import { executeMutation } from "~/src/lib/testing/lib/query"
+import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
 
 import { TEST_TWO_FACTOR_SECRET } from "~/e2e/data/accounts"
 import { encryptedTestTwoFactor } from "~/e2e/data/two-factor"

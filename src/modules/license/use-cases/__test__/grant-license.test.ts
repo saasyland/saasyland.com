@@ -1,7 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { createPolarOrder } from "~/src/platform/testing/mocks/polar"
-
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
@@ -10,6 +8,8 @@ import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import { grantLicense } from "~/src/modules/license/use-cases/grant-license"
 import { user } from "~/src/modules/user/user.schema"
+
+import { createPolarOrder } from "~/src/lib/testing/mocks/polar"
 
 const USER_ID = "grant-owner"
 const PURCHASED_AT = "2026-09-24T10:00:00.000Z"

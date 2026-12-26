@@ -13,9 +13,10 @@ import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 import { AdminBreadcrumbsDivider } from "~/src/presentation/components/custom/admin/admin-breadcrumbs-divider"
 import { AdminSidebarPending } from "~/src/presentation/components/custom/admin/admin-sidebar-pending"
 import { IconPending } from "~/src/presentation/components/custom/admin/icon-pending"
-import { Background } from "~/src/presentation/components/custom/background"
-import { PagePending } from "~/src/presentation/components/custom/page-pending"
-import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS } from "~/src/presentation/components/custom/workspace-styles"
+import { Background } from "~/src/presentation/components/custom/page/background"
+import { PagePending } from "~/src/presentation/components/custom/page/page-pending"
+
+import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS } from "~/src/presentation/styles/classes/page"
 
 import { ROUTES } from "~/src/routes"
 
@@ -24,7 +25,7 @@ const ADMIN_SIDEBAR_URLS = new Set<string>(ADMIN_NAVIGATION.flatMap((group) => g
 export const AdminPending = (): JSX.Element => {
   const pathname = useLocation({ select: (location) => deLocalizePathname(location.pathname) })
   const [, section = "", action = ""] = pathname.split("/").filter(Boolean)
-  const hasSection = ADMIN_SIDEBAR_URLS.has(section.length > 0 ? `${ROUTES.ADMIN.INDEX}/${section}` : ROUTES.ADMIN.INDEX)
+  const hasSection = ADMIN_SIDEBAR_URLS.has(section === "" ? ROUTES.ADMIN.INDEX : `${ROUTES.ADMIN.INDEX}/${section}`)
 
   return (
     <div className="flex h-svh w-full overflow-hidden">
@@ -45,7 +46,7 @@ export const AdminPending = (): JSX.Element => {
                   <Skeleton className="h-lh w-20 scale-y-70" />
                 </>
               )}
-              {hasSection && action.length > 0 && (
+              {hasSection && action !== "" && (
                 <>
                   <AdminBreadcrumbsDivider />
                   <Skeleton className="h-lh w-16 scale-y-70" />

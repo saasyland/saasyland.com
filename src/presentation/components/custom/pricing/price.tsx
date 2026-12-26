@@ -1,11 +1,10 @@
 import type { JSX } from "react"
 
-import { LICENSE_TIER, type LicenseTier } from "~/src/modules/license/license.constants"
-import { TIER_PRICE_SLOT } from "~/src/modules/license/license.pricing"
+import { LICENSE_TIER, type LicenseTier, TIER_PRICE_SLOT } from "~/src/modules/license/license.constants"
 
 import { useTierPriceText, useTierPrices } from "~/src/hooks/use-tier-prices"
 
-import { TierPrice } from "~/src/presentation/components/custom/tier-price"
+import { TierPrice } from "~/src/presentation/components/custom/pricing/tier-price"
 
 export const Price = ({ tier }: { readonly tier: LicenseTier }): JSX.Element => {
   const priceText = useTierPriceText()

@@ -7,7 +7,7 @@ import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
 
 import { PasswordInput } from "~/src/presentation/components/custom/auth/password-input"
 import { PasswordRequirements } from "~/src/presentation/components/custom/auth/password-requirements"
-import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
+import { ValidationFieldError } from "~/src/presentation/components/custom/feedback/validation-field-error"
 
 const REQUIREMENTS_ID = "settings-password-requirements"
 

@@ -1,9 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { insertEach } from "~/src/platform/testing/lib/d1"
-import { executeQuery } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -14,6 +10,10 @@ import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { orderRow } from "~/src/modules/order/__test__/fixtures/order"
 import { order } from "~/src/modules/order/order.schema"
 import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sales"
+
+import { insertEach } from "~/src/lib/testing/lib/d1"
+import { executeQuery } from "~/src/lib/testing/lib/query"
+import { signInAs } from "~/src/lib/testing/lib/session"
 
 const ADMIN_ID = "01900000-0000-7000-8000-000000000051"
 const STARTER_ID = "00000000-0000-4000-8000-0000000000e1"

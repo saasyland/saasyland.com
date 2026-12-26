@@ -3,10 +3,11 @@ import type { JSX } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 
-import { cn } from "~/src/lib/cn"
-import { searchText } from "~/src/lib/search-params"
+import { searchText } from "~/src/lib/http/search-params"
 
 import { ROUTES } from "~/src/routes"
 

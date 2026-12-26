@@ -84,7 +84,7 @@ test("the command palette opens fresh however soon the shortcut follows a result
 
     await page.keyboard.press(PALETTE_KEYS)
     const reopened = await openedPalette(page)
-    await expect(reopened.getByRole("searchbox", { name: copy.admin.placeholder }), `${String(frames)} frames`).toHaveValue("")
+    await expect(reopened.getByRole("searchbox", { name: copy.admin.placeholder }), `${frames} frames`).toHaveValue("")
     await expect(reopened.getByRole("group", { name: copy.groups.recent }).getByRole("menuitem").first()).toContainText(label)
     await expect(page).toHaveURL(path)
     await page.keyboard.press("Escape")

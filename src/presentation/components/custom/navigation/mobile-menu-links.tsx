@@ -5,7 +5,7 @@ import { useTranslations } from "use-intl/react"
 
 import { useSiteNavigation } from "~/src/hooks/use-site-navigation"
 
-import { closeMobileMenu } from "~/src/lib/mobile-menu"
+import { closeMobileMenu } from "~/src/lib/navigation/mobile-menu"
 
 import { SiteEntryLink } from "~/src/presentation/components/custom/navigation/site-entry-link"
 

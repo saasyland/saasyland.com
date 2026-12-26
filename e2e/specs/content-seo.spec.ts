@@ -4,8 +4,7 @@ import { existsSync, globSync, readFileSync } from "node:fs"
 import { basename, join, relative } from "node:path"
 import * as zod from "zod"
 
-import { CLIENT_DIR } from "~/src/platform/build-output"
-
+import { docsMarkdownPath } from "~/src/integrations/fumadocs/fumadocs.markdown-path"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { deLocalizePathname, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
@@ -14,10 +13,10 @@ import { DOCS_CONTENT_ID } from "~/src/modules/_core/constants/element-ids"
 
 import { BLOG_ARCHIVE, BLOG_TAG } from "~/src/data/blog"
 
-import { docsMarkdownPath } from "~/src/lib/docs-markdown-path"
-import { blogFeedPath } from "~/src/lib/feed"
-import { readPageHead } from "~/src/lib/page-head"
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { CLIENT_DIR } from "~/src/lib/build/build-output"
+import { readPageHead } from "~/src/lib/build/page-head"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { blogFeedPath } from "~/src/lib/seo/feed"
 
 import { BLOG_POST, BLOG_POST_SLUG } from "~/e2e/data/content"
 import { collapse, readerText } from "~/e2e/fixtures/reader-text"
@@ -237,12 +236,12 @@ test("every published post shows its cover with the alt text of its frontmatter,
     const { image = "", imageAlt, published = true } = readContentFrontmatter(file)
     const { locale, slug } = contentFileSchema.parse(BLOG_POST_FILE.exec(basename(file))?.groups)
 
-    if (image.length > 0 && published) {
+    if (image !== "" && published) {
       const html = prerendered(localizePathname({ locale, pathname: `${POST_PREFIX}${slug}` }))
       const [cover = ""] = coverTag(image).exec(html) ?? []
       const alt = ALT_ATTRIBUTE.exec(cover)?.groups?.["alt"] ?? ""
 
-      return alt.length > 0 && unescapeHtml(alt) === imageAlt ? [] : [file]
+      return alt !== "" && unescapeHtml(alt) === imageAlt ? [] : [file]
     }
 
     return []

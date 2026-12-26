@@ -2,10 +2,10 @@ import { screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { expect, it } from "vite-plus/test"
 
-import { renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+
+import { renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import { WithdrawalLink } from "~/src/presentation/components/custom/withdrawal/withdrawal-link"
 

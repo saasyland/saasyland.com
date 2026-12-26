@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
-import { and, desc, eq, isNull } from "drizzle-orm"
+import { desc, eq } from "drizzle-orm"
 import { alias } from "drizzle-orm/sqlite-core"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
@@ -8,7 +8,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { INVITATION_QUERY_KEYS } from "~/src/modules/invitation/invitation.constants"
 import { invitation } from "~/src/modules/invitation/invitation.schema"
-import { invitationStatus } from "~/src/modules/invitation/invitation.utils"
+import { invitationStatus, unansweredInvitation } from "~/src/modules/invitation/invitation.utils"
 import { user } from "~/src/modules/user/user.schema"
 
 export const listInvitations = createServerFn({ method: "GET" })
@@ -29,7 +29,7 @@ export const listInvitations = createServerFn({ method: "GET" })
       })
       .from(invitation)
       .leftJoin(inviter, eq(inviter.id, invitation.invitedBy))
-      .where(and(isNull(invitation.acceptedAt), isNull(invitation.revokedAt)))
+      .where(unansweredInvitation)
       .orderBy(desc(invitation.createdAt))
     const now = new Date()
 

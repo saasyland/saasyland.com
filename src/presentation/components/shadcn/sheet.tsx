@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react"
+import type { ComponentProps } from "react"
 
 import { XIcon } from "lucide-react"
 import {
@@ -12,16 +12,17 @@ import {
 } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
 type SheetSide = "bottom" | "left" | "right" | "top"
 
 interface SheetProps
-  extends Omit<ModalOverlayPrimitiveProps, "children" | "className">, Pick<ComponentProps<typeof ModalPrimitive>, "isDismissable"> {
-  children: ReactNode
-  className?: string
+  extends
+    Omit<ModalOverlayPrimitiveProps, "children" | "className">,
+    Pick<ComponentProps<"div">, "children" | "className">,
+    Pick<ComponentProps<typeof ModalPrimitive>, "isDismissable"> {
   showCloseButton?: boolean
   side?: SheetSide
 }
@@ -36,10 +37,7 @@ const SheetOverlay = ({
   children,
   className,
   ...props
-}: Omit<ModalOverlayPrimitiveProps, "children" | "className"> & {
-  children: ReactNode
-  className?: string
-}) => (
+}: Omit<ModalOverlayPrimitiveProps, "children" | "className"> & Pick<ComponentProps<"div">, "children" | "className">) => (
   <ModalOverlayPrimitive
     className={cn(
       "fixed inset-0 z-50 bg-black/10 transition-opacity duration-150 data-entering:opacity-0 data-exiting:pointer-events-none data-exiting:opacity-0 supports-backdrop-filter:backdrop-blur-xs",

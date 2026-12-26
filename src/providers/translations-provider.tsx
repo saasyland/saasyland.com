@@ -1,24 +1,19 @@
 import type { JSX, PropsWithChildren } from "react"
 
-import { useMatches } from "@tanstack/react-router"
 import { IntlProvider } from "use-intl/react"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
-import { ROOT_NAMESPACES } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { useNamespaceMessages } from "~/src/hooks/use-namespace-messages"
+import { usePageMessages } from "~/src/hooks/use-page-messages"
+import { usePageTimeZone } from "~/src/hooks/use-page-time-zone"
 
 export const TranslationsProvider = ({ children }: PropsWithChildren): JSX.Element => {
-  const namespaces = useMatches({
-    select: (matches) => [...new Set([...ROOT_NAMESPACES, ...matches.flatMap((match) => match.staticData.namespaces ?? [])])],
-    structuralSharing: true,
-  })
-
-  const messages = useNamespaceMessages(namespaces)
+  const messages = usePageMessages()
+  const timeZone = usePageTimeZone()
 
   return (
-    <IntlProvider formats={I18N.FORMATS} locale={getCurrentLocale()} messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
+    <IntlProvider formats={I18N.FORMATS} locale={getCurrentLocale()} messages={messages} timeZone={timeZone}>
       {children}
     </IntlProvider>
   )

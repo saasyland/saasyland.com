@@ -2,12 +2,11 @@ import { render, screen, within } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
 import { expect, it } from "vite-plus/test"
 
+import { changelogPagePath } from "~/src/integrations/fumadocs/fumadocs.changelog-page"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
-
-import { changelogPagePath } from "~/src/lib/changelog-page"
 
 import { ChangelogPager } from "~/src/presentation/components/custom/changelog/changelog-pager"
 

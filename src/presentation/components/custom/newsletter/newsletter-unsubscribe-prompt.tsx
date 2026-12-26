@@ -5,17 +5,17 @@ import { getRouteApi } from "@tanstack/react-router"
 import { Button } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import { UNSUBSCRIBE_STATUS } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { unsubscribeFromNewsletterMutation } from "~/src/modules/newsletter-subscriber/use-cases/unsubscribe-from-newsletter"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-import { cn } from "~/src/lib/cn"
-
 import { Spinner } from "~/src/presentation/components/shadcn/spinner"
 
-import { ContentPage } from "~/src/presentation/components/custom/content-page"
-import { ctaVariants } from "~/src/presentation/components/custom/cta-link"
+import { ctaVariants } from "~/src/presentation/components/custom/navigation/cta-link"
+import { ContentPage } from "~/src/presentation/components/custom/page/content-page"
 
 const route = getRouteApi("/_site/_marketing/newsletter/unsubscribe")
 

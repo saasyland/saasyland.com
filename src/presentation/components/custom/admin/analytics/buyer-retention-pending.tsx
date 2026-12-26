@@ -4,9 +4,10 @@ import { RETENTION_SHARES } from "~/src/data/admin-analytics"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { ANALYTICS_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/analytics/analytics-column-sizes"
 import { AnalyticsCountPending } from "~/src/presentation/components/custom/admin/analytics/analytics-count-pending"
-import { GridPanelPending } from "~/src/presentation/components/custom/admin/dashboard/grid-panel-pending"
+import { GridPanelPending } from "~/src/presentation/components/custom/admin/analytics/grid-panel-pending"
+
+import { ANALYTICS_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/analytics"
 
 const COLUMNS = [
   { cell: <Skeleton className="h-lh w-28 scale-y-70 text-sm" />, id: "month", width: ANALYTICS_COLUMN_SIZES.date },

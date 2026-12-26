@@ -13,7 +13,7 @@ O acesso é controlado por:
 
 As aulas são o único conteúdo restrito.
 
-Para restringir outra coisa com base na compra, leia a licença no servidor com `getLicense(userId)` de `src/modules/license/use-cases/get-license.ts` e verifique `status` e `tier`, como faz a concessão de acesso aos cursos da licença em `COURSE_ACCESS_GRANTS` (`src/modules/lesson/lesson.access.ts`).
+Para restringir outra coisa com base na compra, leia a licença no servidor com `getLicense(userId)` de `src/modules/license/use-cases/get-license.ts` e verifique `status` e `tier`, como `holdsCourseLicense` (`src/modules/license/use-cases/holds-course-license.ts`) faz para os cursos.
 
 ## Páginas relacionadas
 

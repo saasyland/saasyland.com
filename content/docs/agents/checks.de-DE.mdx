@@ -14,21 +14,21 @@ metaTitle: "Die Prüfungen, die die Regeln von AGENTS.md halten"
 | 1. Kein Kommentar außer einem einzeiligen Link                   | `check:comments` und `code-style/no-comments`                                                                                                  |
 | 2. Keine Disable-Kommentare, Casts oder `any`                    | `respectEslintDisableDirectives: false`, `typescript/ban-ts-comment`, `typescript/consistent-type-assertions` und `typescript/no-explicit-any` |
 | 3. Keine mehrzeiligen Ternäre; ein Objekt; Fehler als Ergebnisse | `code-style/no-multiline-ternary`, `code-style/named-arguments`, `code-style/errors-as-results` und `code-style/no-switch`                     |
-| 4. Kein `?? undefined`                                           | `code-style/no-undefined-fallback` und `code-style/no-undefined-branch`                                                                        |
+| 4. Kein `?? undefined`                                           | `code-style/no-undefined-fallback`, `code-style/no-undefined-branch` und `code-style/no-absence-comparison`                                    |
 | 5. Benannte Konstanten                                           | `no-magic-numbers` außerhalb der Tests; Review in den Tests                                                                                    |
 | 6. Serverfunktionen validieren und autorisieren                  | `server-function-middleware.test.ts`                                                                                                           |
 | 7. Ein Formularmuster, ein `DataGrid`                            | Review                                                                                                                                         |
 | 8. Jeder Text in jeder Locale                                    | `check:i18n` und `check:content`                                                                                                               |
 | 9. Abdeckung und Abläufe                                         | `test:coverage` und `check:flows`                                                                                                              |
 | 10. Doku, README und Changelog                                   | `check:content`, `check:docs-references`, `check:docs-anchors` und `readme.test.ts`                                                            |
-| 11. Conventional Commits, lineare Historie                       | `prepare-commit-msg`, `commit-msg`, `Issue links`, `Pull request template`, `scripts/enqueue-pr.ts` und das Ruleset von `main`                 |
+| 11. Conventional Commits, lineare Historie                       | `commit-msg`, `Issue links`, `Pull request template`, `scripts/enqueue-pr.ts` und das Ruleset von `main`                                       |
 | 12. Aktuelle Abhängigkeiten                                      | `minimumReleaseAge` in `bunfig.toml`, `check:skills`, `deps:age` und `deps:audit`                                                              |
 
 Die Prüfungen von `AGENTS.md` selbst laufen ebenfalls in `bun run check`: `check:agent-files` hält die Datei in ihrem Wortbudget, jeden genannten Skill in `skills-lock.json` oder `.agents/skills`, ihre Liste der Pfade unter menschlicher Prüfung vollständig und `CLAUDE.md` beim Import der Datei ([Deinen Agenten einrichten](/docs/agents/set-up#instruction-files)). `check:own-skills` hält die eigenen Skills des Repositorys bei ihrer Form und ihren Doku-Seiten ([Skills](/docs/agents/skills#checks)).
 
 ## Wenn eine Prüfung fehlschlägt [#when-a-check-fails]
 
-Eine fehlschlagende Prüfung ist ein Problem der Änderung, das an seiner Ursache behoben wird. Die Meldungen nennen die Datei, die Regel und meist die Lösung; [Fehlerbehebung](/docs/reference/troubleshooting) erklärt die, die mehr brauchen. Ein Agent überspringt nie eine Prüfung, übergibt nie `--no-verify` und passt nie einen Test oder eine Prüfung an, damit sie besteht, und wenn eine Prüfung selbst falsch aussieht, hält er an und sagt in seinem Bericht, warum. Die Prüfungen unter `src/platform/checks/` und die Lint-Plugins unter `src/platform/lint/` stehen aus demselben Grund unter menschlicher Prüfung: Eine Änderung an einer Prüfung ändert, woran jede spätere Änderung gemessen wird.
+Eine fehlschlagende Prüfung ist ein Problem der Änderung, das an seiner Ursache behoben wird. Die Meldungen nennen die Datei, die Regel und meist die Lösung; [Fehlerbehebung](/docs/reference/troubleshooting) erklärt die, die mehr brauchen. Ein Agent überspringt nie eine Prüfung, übergibt nie `--no-verify` und passt nie einen Test oder eine Prüfung an, damit sie besteht, und wenn eine Prüfung selbst falsch aussieht, hält er an und sagt in seinem Bericht, warum. Die Prüfungen unter `src/lib/checks/` und die Lint-Plugins unter `src/lib/lint/` stehen aus demselben Grund unter menschlicher Prüfung: Eine Änderung an einer Prüfung ändert, woran jede spätere Änderung gemessen wird.
 
 ## Was keine Prüfung beurteilt [#what-no-check-judges]
 
@@ -36,6 +36,7 @@ Ein grüner Lauf sagt, dass der Code den Regeln folgt, nicht, dass er tut, was d
 
 - ob die Änderung tut, was die Aufgabe verlangt hat, und nichts anderes;
 - ob ihre Tests das Verhalten prüfen und nicht nur die Zeilen ausführen;
+- ob der Code so schlicht ist, wie er sein kann: kein Wrapper, der nichts beiträgt, keine verschachtelten Bedingungen, keine Liste, die für jedes Element einer anderen erneut durchsucht wird ([Codestil](/docs/conventions/code-style#procedural-code));
 - ob die Texte in jeder Locale gut lesbar und ihre Aussagen wahr sind;
 - ob eine Änderung an einem Pfad unter menschlicher Prüfung richtig ist;
 - die Zeilen oben, die Review sagen.

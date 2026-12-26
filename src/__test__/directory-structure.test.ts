@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 const PAGE = "content/docs/architecture/directory-structure.en-US.mdx"
 const FENCE = "```"
@@ -12,7 +12,7 @@ const LEVEL_WIDTH = 4
 const TREE_LINE = /^(?<indent>[│ ]*)[├└]── (?<name>[\w./-]+)/u
 const treeLineSchema = zod.object({ indent: zod.string(), name: zod.string() })
 
-const LISTED_IN_FULL = ["src", "src/platform", "src/presentation", "src/presentation/components/custom"]
+const LISTED_IN_FULL = ["src", "src/lib", "src/presentation", "src/presentation/components/custom"]
 
 const [, tree = ""] = readFileSync(PAGE, "utf8").split(FENCE)
 const sourceTree = tree.slice(tree.indexOf(`\n${SOURCE_ROOT}\n`))

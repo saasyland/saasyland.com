@@ -190,7 +190,7 @@ export const CONTENT_SECURITY_POLICY = {
 
 Кожна HTML-відповідь отримує `documentPolicy({ frameSources, nonce })`, побудовану з цих значень і origin сторінки оплати Polar для сервера Polar, який використовує розгортання:
 
-```ts title="src/lib/content-security-policy.ts"
+```ts title="src/integrations/cloudflare-workers/workers.content-security-policy.ts"
 export const documentPolicy = ({ frameSources, nonce }: { readonly frameSources: readonly string[]; readonly nonce: string }): string =>
   [
     `script-src 'nonce-${nonce}' ${CONTENT_SECURITY_POLICY.SCRIPT_FALLBACKS}`,
@@ -220,7 +220,7 @@ Nonce настільки надійний, наскільки надійний �
 
 Nonce у saasyland.com — це <RepositoryFact name="nonceHexCharacters" /> шістнадцяткові символи з `crypto.getRandomValues`, тобто <RepositoryFact name="nonceBytes" /> випадкових байтів, або <RepositoryFact name="nonceBits" /> біт, створені для кожної HTML-відповіді:
 
-```ts title="src/lib/content-security-policy.ts"
+```ts title="src/integrations/cloudflare-workers/workers.content-security-policy.ts"
 export const createNonce = (): string => randomHex(NONCE_LENGTH)
 ```
 
@@ -236,35 +236,26 @@ export const createNonce = (): string => randomHex(NONCE_LENGTH)
 
 ### Приклад: TanStack Start на Worker
 
-`src/server.ts` — точка входу Worker, яка передає кожен запит на сторінку до `src/platform/app-response.ts`. Для сторінки, яку рендерить TanStack Start, цей модуль створює nonce і передає його обробнику Start як контекст запиту; для попередньо відрендереної сторінки, знайденої у сховищі статичних файлів, він робить дещо інше, про що йдеться в наступному розділі:
+`src/server.ts` — точка входу Worker, яка передає кожен запит на сторінку до `src/integrations/cloudflare-workers/workers.app-response.ts`. Для сторінки, яку рендерить TanStack Start, цей модуль створює nonce і передає його обробнику Start як контекст запиту; для попередньо відрендереної сторінки, знайденої у сховищі статичних файлів, він робить дещо інше, про що йдеться в наступному розділі:
 
-```ts title="src/platform/app-response.ts"
-const render = async (request: Request): Promise<AppResponse> => {
-  if (!shouldIgnorePath(new URL(request.url).pathname)) {
-    const asset = await env.ASSETS.fetch(prerenderedDocument(request))
-    if (isHtmlDocument(asset) && !isReadRequest(request)) {
-      return { response: Response.redirect(request.url, HTTP_STATUS.SEE_OTHER) }
-    }
-
-    if (isHtmlDocument(asset)) {
-      const nonce = createNonce()
-
-      return {
-        policy: documentPolicy({ frameSources: [polarCheckoutOrigin(env.POLAR_SERVER)], nonce }),
-        response: withNonce({ nonce, page: asset }),
-      }
-    }
+```ts title="src/integrations/cloudflare-workers/workers.app-response.ts"
+const render = async (request: Request): Promise<Response> => {
+  const page = await findPrerenderedPage(request)
+  if (isHtmlDocument(page) && !isReadRequest(request)) {
+    return emptyResponse({ headers: { Location: request.url }, status: HTTP_STATUS.SEE_OTHER })
   }
 
-  const { default: handler } = await import("@tanstack/react-start/server-entry")
   const nonce = createNonce()
-  const response = await handler.fetch(request, { context: { nonce } })
-
+  const rendered = isHtmlDocument(page) ? withNonce({ nonce, page }) : await startHandler(request, { context: { nonce } })
+  const response = new Response(rendered.body, rendered)
   if (import.meta.env.DEV) {
-    return { response }
+    return response
   }
 
-  return { policy: documentPolicy({ frameSources: [polarCheckoutOrigin(env.POLAR_SERVER)], nonce }), response }
+  const policy = documentPolicy({ frameSources: [polarCheckoutOrigin(env.POLAR_SERVER)], nonce })
+  response.headers.set(SECURITY_HEADER.CONTENT_SECURITY_POLICY, policy)
+
+  return response
 }
 ```
 
@@ -284,7 +275,7 @@ declare module "@tanstack/react-router" {
 }
 ```
 
-`getRouter` у `src/router.tsx` передає стартовий контекст запиту роутеру як його параметр `ssr` через `getGlobalStartContext() ?? {}`: на сервері цей контекст містить nonce, а в браузері роутер знаходить значення в метатегу. Єдиний скрипт у документі, який роутер не рендерить, — це скрипт теми в `root-document.tsx`, що отримує ті самі пропси `ssr`, разом із nonce, тож сторінка ніколи не блимає неправильною темою й ніколи не порушує політику, щоб цього уникнути. `router.test.tsx` перевіряє, що роутер бере nonce запиту, який рендерить, і не має жодного nonce поза запитом.
+`getRouter` у `src/router.tsx` передає nonce зі стартового контексту запиту, який повертає `getGlobalStartContext()`, роутеру в його параметрі `ssr`. У браузері стартового контексту немає, і роутер знаходить значення в метатегу. Єдиний скрипт у документі, який роутер не рендерить, — це скрипт теми в `root-document.tsx`, що отримує ті самі пропси `ssr`, разом із nonce, тож сторінка ніколи не блимає неправильною темою й ніколи не порушує політику, щоб цього уникнути. `router.test.tsx` перевіряє, що роутер бере nonce запиту, який рендерить, і не має жодного nonce поза запитом.
 
 ## Статичні й попередньо відрендерені сторінки
 
@@ -298,7 +289,7 @@ declare module "@tanstack/react-router" {
 
 Більшість публічних сторінок saasyland.com, тобто лендинг, документація, блог і юридичні сторінки, попередньо рендеряться під час збирання й віддаються з прив’язки `ASSETS`. Worker використовує варіант 2: перша гілка наведеної вище `render` дає попередньо відрендереній HTML-відповіді новий nonce і потоково пропускає її тіло через `withNonce`, тобто через `HTMLRewriter`:
 
-```ts title="src/lib/content-security-policy.rewrite.ts"
+```ts title="src/integrations/cloudflare-workers/workers.content-security-policy.rewrite.ts"
 export const withNonce = ({ nonce, page }: { readonly nonce: string; readonly page: Response }): Response => {
   const nonceElement = {
     element: (element: { setAttribute: (name: string, value: string) => unknown }): void => {
@@ -362,9 +353,9 @@ Nonce має бути новим щоразу, коли надсилається
 
 ### Приклад: private і без валідаторів
 
-`src/lib/response-headers.ts` робить кожну HTML-відповідь приватною й прибирає валідатори, які інакше зберіг би статичний файл:
+`src/integrations/cloudflare-workers/workers.response-headers.ts` робить кожну HTML-відповідь приватною й прибирає валідатори, які інакше зберіг би статичний файл:
 
-```ts title="src/lib/response-headers.ts"
+```ts title="src/integrations/cloudflare-workers/workers.response-headers.ts"
 export const setDocumentHeaders = ({ headers, locale }: { readonly headers: Headers; readonly locale: SupportedLocale }): void => {
   const fonts = fontPreloads(locale).map(
     (font) => `<${font.href}>; rel=preload; as=font; type="${font.type}"; crossorigin=${font.crossOrigin}`,
@@ -398,7 +389,7 @@ export const setDocumentHeaders = ({ headers, locale }: { readonly headers: Head
 
 **Оплаті через Polar потрібна одна директива — для її фрейму.** Кабінет клієнта викликає серверну функцію `startCheckout`, яка створює сесію оплати через API Polar і вказує origin сторінки як її `embed_origin`, а кнопка купівлі відкриває вікно оплати поверх сторінки за допомогою пакета Polar `@polar-sh/checkout`, який сторінка імпортує лише тоді, коли покупець натискає кнопку:
 
-```ts title="src/lib/checkout-overlay.ts"
+```ts title="src/integrations/polar/polar.checkout-overlay.ts"
 const showOverlay = async ({ onClose, onPaid, onUnavailable, title, url }: CheckoutOverlay): Promise<void> => {
   const { PolarEmbedCheckout } = await import("@polar-sh/checkout/embed")
   const opening = PolarEmbedCheckout.create(url, { theme: siteTheme() })
@@ -408,7 +399,7 @@ const showOverlay = async ({ onClose, onPaid, onUnavailable, title, url }: Check
 
 **Партнерський піксель завантажуватиметься завдяки `'strict-dynamic'`.** Щойно відкриється партнерська програма, під час візиту з реферальним параметром React рендеритиме піксель Affonso після гідратації; доти він не рендерить нічого:
 
-```tsx title="src/presentation/components/custom/affiliate-pixel.tsx"
+```tsx title="src/presentation/components/custom/affiliates/affiliate-pixel.tsx"
 return <script async data-affonso={data.data} data-cookie_duration={AFFILIATE_TERMS.COOKIE_DAYS} src={AFFONSO.PIXEL_URL} />
 ```
 
@@ -508,7 +499,7 @@ for (const path of [ROUTES.HOME, ROUTES.AUTH.SIGN_IN]) {
 }
 ```
 
-Перший скрипт має виконатися, а другий — бути заблокованим і зареєстрованим як порушення `script-src`, і на попередньо відрендереній сторінці, і на відрендереній на запит. Кожен pull request і кожен прогін черги злиття запускають набір у Chromium і WebKit, push у `main` запускає його ще раз у WebKit, а щотижня за розкладом запускаються обидва. Модульні тести в `server.test.ts` і `content-security-policy.test.ts` покривають рядки політики, свіжий nonce для кожної відповіді й кожну гілку переписування HTML.
+Перший скрипт має виконатися, а другий — бути заблокованим і зареєстрованим як порушення `script-src`, і на попередньо відрендереній сторінці, і на відрендереній на запит. Кожен pull request і кожен прогін черги злиття запускають набір у Chromium і WebKit, push у `main` запускає його ще раз у WebKit, а щотижня за розкладом запускаються обидва. Модульні тести в `server.test.ts` і `workers.content-security-policy.test.ts` покривають рядки політики, свіжий nonce для кожної відповіді й кожну гілку переписування HTML.
 
 ## Помилки, що непомітно вимикають політику
 

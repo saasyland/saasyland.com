@@ -29,7 +29,7 @@ metaDescription: "MEDIA と BUNDLES のバケット：動画、レッスンの�
 - `signature` は、`AUTH_SECRET` から HKDF で導出した鍵による `<videoId>.<expiry>` の HMAC-SHA-256 です。そのため追加のシークレットは不要で、この鍵はほかの用途には使われません。
 - プレイリストはレンディション、セグメント、字幕を相対パスで参照するため、署名済みの 1 つのプレフィックスでストリーム全体をカバーできます。
 
-`src/server.ts` は、ロケールのミドルウェアと TanStack Start より前に、各 `/media/` リクエストを `REQUEST_HANDLERS`（`src/platform/worker/request-handlers.ts`）の対応するエントリーに渡し、`GET` と `HEAD` 以外のメソッドには `405` で応答して、通常のセキュリティヘッダーを付けます。各エントリーは動的な `import()` でハンドラーを読み込みます。`/media/logos/` には `serveBusinessLogo`、`/media/covers/` には `serveCover`、`/media/downloads/` には `serveAttachment`、それ以外のパスには `serveMedia`（`src/modules/video/video.delivery.ts`）です。`serveMedia` の動作は次のとおりです。
+`/media/` 配下の各アドレスには `src/routes` のサーバールートがあり、ロケール処理をスキップし、`GET` と `HEAD` 以外のメソッドには `405` で応答して、通常のセキュリティヘッダーを付けます。`media.logos.$.ts` は `serveBusinessLogo`、`media.covers.$.ts` は `serveCover`、`media.downloads.$.ts` は `serveAttachment`、それ以外のパスは `media.$.ts` が `serveMedia`（`src/modules/video/video.delivery.ts`）を実行します。`serveMedia` の動作は次のとおりです。
 
 - 一覧にあるメディアファイル以外のパスには `404` を、期限切れまたは不正な署名には `403` を返します。
 - `Range` リクエストには `206` と `Content-Range` で応答し、ファイルの範囲外を指定された場合は `416` を返します。
@@ -41,9 +41,9 @@ metaDescription: "MEDIA と BUNDLES のバケット：動画、レッスンの�
 
 コースのカバー画像は公開されており、署名なしで `/media/covers/<courseId>/<file>` に置かれます。カタログ、コースのページ、ランディングページがすべての訪問者に表示するためです。`serveCover`（`src/modules/course/course.delivery.ts`）は、カバー画像を指さないパスと存在しないファイルには `404` を返し、カバー画像を <RepositoryFact name="cacheControlImmutable" /> (<RepositoryFact name="assetCacheDays" unit="day" />) で配信して、Workers キャッシュ `covers` にコピーを保持します。新しいカバー画像には毎回新しい ID が付くため、キャッシュされたコピーが古くなることはありません。[コースのカバー画像](/docs/features/courses#course-covers)を参照してください。
 
-事業者のロゴも公開で署名なしです。パスは `/media/logos/<file>`、R2 キーは `logos/<logoId>.<extension>` で、`src/modules/business-profile/business-profile.logo.ts` の `logoObjectKey` が組み立て、`BUSINESS_LOGO_FORMATS` がメディアタイプ（WebP または PNG）を定めています。`serveBusinessLogo` は同じルールで配信し、Workers キャッシュ `logos` にコピーを保持します。`REQUEST_HANDLERS` はこのハンドラーをコースのハンドラーより前に並べるため、`/media/logos/` がコース側に届くことはありません。[アカウント設定](/docs/features/settings#business-profile)を参照してください。
+事業者のロゴも公開で署名なしです。パスは `/media/logos/<file>`、R2 キーは `logos/<logoId>.<extension>` で、`src/modules/business-profile/business-profile.logo.ts` の `logoObjectKey` が組み立て、`BUSINESS_LOGO_FORMATS` がメディアタイプ（WebP または PNG）を定めています。`serveBusinessLogo` は同じルールで配信し、Workers キャッシュ `logos` にコピーを保持します。このルートは動画の `media.$.ts` より具体的なため、ルーターはこちらを選びます。[アカウント設定](/docs/features/settings#business-profile)を参照してください。
 
-テンプレートバンドルの `serveBundle` を含むすべてのハンドラーは、`serveObject`（`src/lib/media-response.ts`）でオブジェクトを読み取ります。`HEAD` はオブジェクトのヘッダーで、`GET` は本文で応答し、バケットにそのオブジェクトがない場合はどちらも `404` を返します。共通の `Cache-Control`、`Content-Length`、`Content-Type`、`ETag` は `objectHeaders` が書くため、各ハンドラーが加えるのは、自身の検証、`Content-Disposition` などの自身のヘッダー、動画の場合はバイト範囲だけです。
+テンプレートバンドルの `serveBundle` を含むすべてのハンドラーは、`serveObject`（`src/lib/http/media-response.ts`）でオブジェクトを読み取ります。`HEAD` はオブジェクトのヘッダーで、`GET` は本文で応答し、バケットにそのオブジェクトがない場合はどちらも `404` を返します。共通の `Cache-Control`、`Content-Length`、`Content-Type`、`ETag` は `objectHeaders` が書くため、各ハンドラーが加えるのは、自身の検証、`Content-Disposition` などの自身のヘッダー、動画の場合はバイト範囲だけです。
 
 ## アップロード
 
@@ -61,7 +61,7 @@ Worker はほかに、レッスンの資料、コースのカバー画像、事�
 
 ## テスト [#tests]
 
-Vitest では、`cloudflare:workers` が `src/platform/testing/mocks/cloudflare.ts` に解決され、`test` 環境の R2 バインディング（`MEDIA` と `BUNDLES`）ごとに、`get`（範囲指定を含む）、`head`、カスタムメタデータ付きのテキスト、バイト列、ファイルの `put`、`delete`、ページ単位の `list` を備えたインメモリのバケットが提供されます。`src/platform/testing/mocks/cache.ts` は Workers のキャッシュをスタブします。テストビルドは `.cloudflare/test-state` 配下にある `test` モードのローカルバケットを使います。
+Vitest では、`cloudflare:workers` が `src/lib/testing/mocks/cloudflare.ts` に解決され、`test` 環境の R2 バインディング（`MEDIA` と `BUNDLES`）ごとに、`get`（範囲指定を含む）、`head`、カスタムメタデータ付きのテキスト、バイト列、ファイルの `put`、`delete`、ページ単位の `list` を備えたインメモリのバケットが提供されます。`src/lib/testing/mocks/cache.ts` は Workers のキャッシュをスタブします。テストビルドは `.cloudflare/test-state` 配下にある `test` モードのローカルバケットを使います。
 
 ## 関連ページ
 

@@ -1,19 +1,16 @@
 import { spawnSync } from "node:child_process"
 import { existsSync, globSync, readFileSync, readdirSync, statSync } from "node:fs"
+import { basename } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
-import { BINDING_KIND, type ModuleBinding, analyzeModule } from "~/src/platform/features/module-bindings"
-import { PROGRAM_FOLDERS } from "~/src/platform/programs"
-import { importClosure, importSpecifiers, resolveImport } from "~/src/platform/testing/lib/import-closure"
-
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { BINDING_KIND, type ModuleBinding, analyzeModule } from "~/src/lib/features/module-bindings"
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/programs/executables"
+import { importClosure, importSpecifiers, resolveImport, shippedFiles } from "~/src/lib/testing/lib/import-closure"
 
 type Node = ReturnType<typeof analyzeModule>["program"]["body"][number]
 
 const AREAS_FOLDER = "src/areas"
-
-const CODE_FILES = globSync(["src/lib/**/*.{ts,tsx}", "src/modules/_core/utils/*.ts"]).filter((file) => !file.includes("/__test__/"))
 
 const CONSTANTS_FILES = globSync(["src/modules/_core/constants/*.ts", "src/**/*.constants.ts"]).filter(
   (file) => !file.includes("/__test__/"),
@@ -21,11 +18,24 @@ const CONSTANTS_FILES = globSync(["src/modules/_core/constants/*.ts", "src/**/*.
 
 const INTEGRATIONS_FOLDER = "src/integrations"
 
-const FOLDER_FILES = globSync(["src/integrations/*/*.{ts,tsx}", "src/modules/*/*.{ts,tsx}"]).filter(
-  (file) => !file.endsWith(".constants.ts") && !file.endsWith(".config.ts"),
-)
+const LIST_FILES: ReadonlySet<string> = new Set([
+  "src/integrations/better-auth/auth.access.ts",
+  "src/integrations/better-auth/auth.errors.ts",
+  "src/integrations/polar/polar.boot.ts",
+])
 
-const COMPUTED_NODES: ReadonlySet<string> = new Set(["CallExpression", "NewExpression"])
+const FOLDER_FILES = globSync(["src/integrations/*/*.{ts,tsx}", "src/modules/[!_]*/{,use-cases/}*.{ts,tsx}"])
+  .filter((file) => !file.endsWith(".constants.ts") && !file.endsWith(".config.ts"))
+  .filter((file) => !LIST_FILES.has(file))
+
+const COMPUTED_NODES: ReadonlySet<string> = new Set([
+  "ArrowFunctionExpression",
+  "CallExpression",
+  "FunctionExpression",
+  "JSXElement",
+  "MetaProperty",
+  "NewExpression",
+])
 
 const VENDOR_FOLDERS = readdirSync(INTEGRATIONS_FOLDER, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
@@ -59,9 +69,24 @@ const PRESENTATION_FOLDER = "src/presentation/"
 
 const PRESENTATION_IMPORT = /^(?:~\/|(?:\.\.\/)+)src\/presentation\/|^lucide-react$/u
 
-const TOOLING_FOLDERS = ["e2e/", ...PROGRAM_FOLDERS.map((folder) => `${folder}/`)]
-
 const UNIT_TEST_FOLDER = "/__test__/"
+
+const LIB_FOLDER = "src/lib"
+
+const LIB_FILES = globSync(`${LIB_FOLDER}/**/*.{ts,tsx}`).filter((file) => !file.includes(UNIT_TEST_FOLDER))
+
+const LIB_TOPICS = globSync(`${LIB_FOLDER}/*/`).map((folder) => ({
+  files: LIB_FILES.filter((file) => file.startsWith(`${folder}/`)),
+  folder,
+}))
+
+const SITE_ENTRIES = globSync(["src/{client,router,server,start}.{ts,tsx}", "src/routes/**/*.{ts,tsx}"]).filter(
+  (file) => !file.includes(UNIT_TEST_FOLDER),
+)
+
+const SHIPPED_FILES = shippedFiles(SITE_ENTRIES)
+
+const CODE_FILES = [...LIB_FILES.filter((file) => SHIPPED_FILES.has(file)), ...globSync("src/modules/_core/utils/*.ts")]
 
 const TAILWIND_UTILITIES = [
   "bg",
@@ -133,10 +158,18 @@ const isUtility = (token: string): boolean => {
 
 const isClassList = (text: string): boolean => text.split(/\s+/u).filter((token) => isUtility(token)).length > 1
 
+const CUSTOM_FOLDER = "src/presentation/components/custom"
+
+const STYLES_FOLDER = "src/presentation/styles"
+
+const STYLE_FILES = globSync(`${STYLES_FOLDER}/*/*.ts`).filter((file) => !file.includes(UNIT_TEST_FOLDER))
+
 const COMPONENT_FILES = globSync("src/{presentation,routes}/**/*.tsx").filter((file) => !file.includes("/__test__/"))
 
+const PRIMITIVE_FILES = globSync("src/presentation/components/shadcn/*.tsx")
+
 const ONE_COMPONENT_FILES = globSync("{remotion/src,src/{presentation,providers,routes}}/**/*.tsx").filter(
-  (file) => !file.includes("/__test__/") && !file.startsWith("src/presentation/components/shadcn/"),
+  (file) => !file.includes(UNIT_TEST_FOLDER) && !PRIMITIVE_FILES.includes(file),
 )
 
 const COMPONENT_NAME = /^[A-Z](?=.*[a-z])/u
@@ -158,6 +191,16 @@ const functionsDeclaredBy = (statement: Node): string[] => {
 
 const functionsOf = (file: string): string[] =>
   analyzeModule({ file, source: readFileSync(file, "utf8") }).program.body.flatMap((statement: Node) => functionsDeclaredBy(statement))
+
+const VALUE_DECLARATIONS = new Set(["FunctionDeclaration", "VariableDeclarator"])
+
+const componentsOf = (file: string): string[] =>
+  analyzeModule({ file, source: readFileSync(file, "utf8") })
+    .bindings.filter(({ declaration, name }) => VALUE_DECLARATIONS.has(declaration.type) && COMPONENT_NAME.test(name))
+    .map(({ name }) => name)
+
+const isPartOf = ({ file, part }: { readonly file: string; readonly part: string }): boolean =>
+  part.toLowerCase().includes(basename(file, ".tsx").replaceAll("-", ""))
 
 const LAZY_LOADERS = [
   { name: "lazyRouteComponent", source: "@tanstack/react-router" },
@@ -208,7 +251,7 @@ const AUGMENTING_FILES = spawnSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GI
 
 const DECLARATION_FILES = spawnSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), ["ls-files", "-z", "*.d.ts"], { encoding: "utf8" })
   .stdout.split("\0")
-  .filter((file) => file.length > 0)
+  .filter((file) => file !== "")
 
 const childNodesOf = (node: object): object[] =>
   Object.values(node).flatMap((value: unknown) => {
@@ -247,8 +290,38 @@ const exportedValuesOf = (file: string): ExportedValue[] =>
 const isCodeExport = ({ kind }: ExportedValue): boolean =>
   kind === "FunctionDeclaration" || kind === "ClassDeclaration" || FUNCTION_NODES.has(kind)
 
-const isWrittenConstant = (value: ExportedValue): boolean =>
-  UPPER_SNAKE.test(value.name) && !isCodeExport(value) && !COMPUTED_NODES.has(value.kind)
+const isComputedNode = (node: object): boolean =>
+  ("type" in node && typeof node.type === "string" && COMPUTED_NODES.has(node.type)) ||
+  childNodesOf(node).some((child) => isComputedNode(child))
+
+const writtenConstantsOf = (file: string): string[] => {
+  const { bindings, program } = analyzeModule({ file, source: readFileSync(file, "utf8") })
+  const codeReferences = bindings.filter(({ name }) => !UPPER_SNAKE.test(name)).flatMap(({ references }) => references)
+  const usesCode = ({ end, start }: { readonly end: number; readonly start: number }): boolean =>
+    codeReferences.some((reference) => reference.start >= start && reference.end <= end)
+
+  return program.body
+    .map((statement: Node) => (statement.type === "ExportNamedDeclaration" ? statement.declaration : statement))
+    .flatMap((statement) => (statement?.type === "VariableDeclaration" ? statement.declarations : []))
+    .flatMap(({ id, init }) =>
+      id.type === "Identifier" && UPPER_SNAKE.test(id.name) && init && !isComputedNode(init) && !usesCode(init) ? [id.name] : [],
+    )
+}
+
+const misplacedConstantsOf = (file: string): string[] => {
+  const constants = analyzeModule({ file, source: readFileSync(file, "utf8") })
+    .bindings.filter(({ kind, name }) => kind === BINDING_KIND.LOCAL && UPPER_SNAKE.test(name))
+    .toSorted((first, second) => first.statement.start - second.statement.start)
+
+  return constants.flatMap(({ name, statement }, index) => {
+    const previous = constants[index - 1]
+    if (!previous || previous.name < name) {
+      return []
+    }
+
+    return previous.references.some(({ end, start }) => start > statement.start && end <= statement.end) ? [] : [name]
+  })
+}
 
 const importsOf = (file: string): string[] => {
   const { imports, program } = analyzeModule({ file, source: readFileSync(file, "utf8") })
@@ -282,6 +355,19 @@ describe("the source layout", () => {
       .filter(({ functions }) => functions.some((name) => COMPONENT_NAME.test(name)))
 
     expect(crowded.map(({ file, functions }) => `${file}: ${functions.join(", ")}`)).toStrictEqual([])
+  })
+
+  it("declares in the file of a shadcn primitive only the parts of that primitive, under its name, so a component of our own has a file of its own", () => {
+    const strangers = PRIMITIVE_FILES.map((file) => ({ file, parts: componentsOf(file) }))
+      .filter(({ parts }) => parts.length > 1)
+      .flatMap(({ file, parts }) => parts.filter((part) => !isPartOf({ file, part })).map((part) => `${file}: ${part}`))
+
+    expect(strangers).toStrictEqual([])
+  })
+
+  it(`keeps every component of ${CUSTOM_FOLDER} in the folder of its area, and nothing but components there, so a class list or a column width has its place in ${STYLES_FOLDER}`, () => {
+    expect(globSync(`${CUSTOM_FOLDER}/*.*`)).toStrictEqual([])
+    expect(globSync(`${CUSTOM_FOLDER}/**/*.ts`).filter((file) => !file.includes(UNIT_TEST_FOLDER))).toStrictEqual([])
   })
 
   it("loads lazily only what takes no press, so the router fetches every control of a page before React hydrates it", () => {
@@ -327,17 +413,25 @@ describe("the source layout", () => {
     ).toStrictEqual([])
   })
 
-  it("keeps the written constants of an integration or a module in its .constants.ts file, never in a concern file of their own", () => {
+  it("lists the constants of a constants file or a style file in alphabetical order, each one built from others right after the last of them", () => {
     expect(
-      FOLDER_FILES.map((file) => ({ file, values: exportedValuesOf(file) }))
-        .filter(({ values }) => values.length > 0)
-        .filter(({ values }) => values.every((value) => isWrittenConstant(value)))
-        .map(({ file }) => file),
+      [...CONSTANTS_FILES, ...STYLE_FILES].flatMap((file) => misplacedConstantsOf(file).map((name) => `${file}: ${name}`)),
     ).toStrictEqual([])
+  })
+
+  it("keeps every written constant of an integration or a module in its .constants.ts file, exported or not", () => {
+    expect(FOLDER_FILES.flatMap((file) => writtenConstantsOf(file).map((name) => `${file}: ${name}`))).toStrictEqual([])
   })
 
   it(`keeps a vendor's code in its folder of ${INTEGRATIONS_FOLDER}, never in src/lib or src/data under the vendor's name`, () => {
     expect(VENDOR_NAMED_FILES).toStrictEqual([])
+  })
+
+  it(`gives every file of ${LIB_FOLDER} a topic folder, whose files the live site either all runs or never runs`, () => {
+    const mixed = LIB_TOPICS.filter(({ files }) => new Set(files.map((file) => SHIPPED_FILES.has(file))).size > 1)
+
+    expect(globSync(`${LIB_FOLDER}/*.*`)).toStrictEqual([])
+    expect(mixed.map(({ files, folder }) => `${folder}: ${files.filter((file) => !SHIPPED_FILES.has(file)).join(", ")}`)).toStrictEqual([])
   })
 
   it(`keeps only data in ${DATA_FOLDER}: no exported function and no ${ZOD} import`, () => {
@@ -368,17 +462,13 @@ describe("the source layout", () => {
     expect(presentationImports).toStrictEqual([])
   })
 
-  it(`keeps in ${DATA_FOLDER} only values that more than one module reads, outside src/presentation and outside the tooling`, () => {
+  it(`keeps in ${DATA_FOLDER} only values that more than one module reads, outside src/presentation, and that the live site runs`, () => {
     const readers = DATA_FILES.map((file) => ({ file, readers: readersOf(file) }))
 
     expect(readers.filter(({ readers: files }) => files.length < 2).map(({ file }) => file)).toStrictEqual([])
     expect(
       readers.filter(({ readers: files }) => files.every((reader) => reader.startsWith(PRESENTATION_FOLDER))).map(({ file }) => file),
     ).toStrictEqual([])
-    expect(
-      readers
-        .filter(({ readers: files }) => files.every((reader) => TOOLING_FOLDERS.some((folder) => reader.startsWith(folder))))
-        .map(({ file }) => file),
-    ).toStrictEqual([])
+    expect(DATA_FILES.filter((file) => !SHIPPED_FILES.has(file))).toStrictEqual([])
   })
 })

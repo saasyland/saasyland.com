@@ -20,7 +20,7 @@ export const removeBusinessLogo = createServerFn({ method: "POST" })
       await db.select({ logo: businessProfile.logo }).from(businessProfile).where(eq(businessProfile.id, BUSINESS_PROFILE_ID)).limit(1),
     )
 
-    if (profile.logo !== null) {
+    if (profile.logo) {
       await db
         .update(businessProfile)
         .set({ logo: sql`null` })

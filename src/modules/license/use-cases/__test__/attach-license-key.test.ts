@@ -1,7 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { createPolarOrder, grantPolarLicenseKey, polarLicenseKeyOf } from "~/src/platform/testing/mocks/polar"
-
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
@@ -13,6 +11,8 @@ import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import { grantLicense } from "~/src/modules/license/use-cases/grant-license"
 import { revokeLicense } from "~/src/modules/license/use-cases/revoke-license"
 import { user } from "~/src/modules/user/user.schema"
+
+import { createPolarOrder, grantPolarLicenseKey, polarLicenseKeyOf } from "~/src/lib/testing/mocks/polar"
 
 const USER_ID = "key-owner"
 

@@ -21,7 +21,7 @@ import {
   SCAFFOLD_DIR,
 } from "~/src/data/cli"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 import stackMessages from "~/messages/en-US/stack.json"
 import root from "~/package.json"

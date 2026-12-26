@@ -9,7 +9,7 @@ I parametri di ricerca conservano lo stato che deve sopravvivere a un ricaricame
 
 ## Dichiara i parametri
 
-`validateSearch` riceve un oggetto zod, così i parametri di ricerca della route sono tipizzati e validati in un solo punto. I campi vengono da `src/lib/search-params.ts`: `searchText()` e `searchFlag()` valgono `undefined` quando il valore manca, è vuoto o malformato, così i valori assenti non compaiono mai nell’URL; `searchChoice({ choices, fallback })` torna a una scelta. `searchParam(schema)` applica la stessa regola a qualsiasi schema zod; le route della newsletter leggono `token` con lo schema del token del modulo. Un valore malformato non porta mai a una pagina di errore. Da `src/integrations/better-auth/auth.zod.ts`:
+`validateSearch` riceve un oggetto zod, così i parametri di ricerca della route sono tipizzati e validati in un solo punto. I campi vengono da `src/lib/http/search-params.ts`: `searchText()` e `searchFlag()` valgono `undefined` quando il valore manca, è vuoto o malformato, così i valori assenti non compaiono mai nell’URL; `searchChoice({ choices, fallback })` torna a una scelta. `searchParam(schema)` applica la stessa regola a qualsiasi schema zod; le route della newsletter leggono `token` con lo schema del token del modulo. Un valore malformato non porta mai a una pagina di errore. Da `src/integrations/better-auth/auth.zod.ts`:
 
 ```tsx title="src/integrations/better-auth/auth.zod.ts"
 export const settingsSearchSchema = zod.object({
@@ -18,7 +18,7 @@ export const settingsSearchSchema = zod.object({
 })
 ```
 
-`src/routes/app.settings.tsx` passa questo schema a `validateSearch`, e i suoi middleware di ricerca scartano ogni parametro che lo schema non dichiara con `onlyDeclaredSearch(settingsSearchSchema)` da `src/lib/search-params.ts`, poi rimuovono la scheda predefinita dall’URL con `stripSearchParams({ tab: SETTINGS_TAB.PROFILE })`, così `/app/settings` resta l’indirizzo canonico della sezione **Profilo**.
+`src/routes/app.settings.tsx` passa questo schema a `validateSearch`, e i suoi middleware di ricerca scartano ogni parametro che lo schema non dichiara con `onlyDeclaredSearch(settingsSearchSchema)` da `src/lib/http/search-params.ts`, poi rimuovono la scheda predefinita dall’URL con `stripSearchParams({ tab: SETTINGS_TAB.PROFILE })`, così `/app/settings` resta l’indirizzo canonico della sezione **Profilo**.
 
 ## Leggili
 

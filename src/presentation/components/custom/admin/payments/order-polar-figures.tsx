@@ -18,13 +18,13 @@ export const OrderPolarFigures = ({ live }: { readonly live: Order["polarOrder"]
 
   const none = t("pages.admin.orders.detail.none")
 
-  const given = (text: string): string => (text.length > 0 ? text : none)
+  const given = (text: string): string => (text === "" ? none : text)
 
   const discount = (): string => {
     const code = live.discountCode ?? ""
     const name = live.discountName ?? ""
 
-    if (name.length > 0 && code.length > 0) {
+    if (name !== "" && code !== "") {
       return t("pages.admin.orders.discount.withCode", { code, name })
     }
 

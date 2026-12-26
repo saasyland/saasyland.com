@@ -6,10 +6,11 @@ import { getRequestSession, getStoredRequestSession } from "~/src/integrations/b
 
 import { SESSION_QUERY_KEYS, SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
 
-import { withRequest } from "~/src/lib/with-request"
+import { omit } from "~/src/lib/collections/omit"
+import { withRequest } from "~/src/lib/http/with-request"
 
-const toClientSession = ({ session: { token: _token, ...session }, user }: NonNullable<Awaited<ReturnType<typeof getRequestSession>>>) => ({
-  session,
+const toClientSession = ({ session, user }: NonNullable<Awaited<ReturnType<typeof getRequestSession>>>) => ({
+  session: omit({ keys: ["token"], object: session }),
   user,
 })
 

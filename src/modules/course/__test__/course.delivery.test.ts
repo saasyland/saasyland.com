@@ -3,9 +3,6 @@ import { env } from "cloudflare:workers"
 import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { createEdgeCache } from "~/src/platform/testing/mocks/cache"
-import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
-
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
@@ -19,6 +16,9 @@ import { course } from "~/src/modules/course/course.schema"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { video } from "~/src/modules/video/video.schema"
 
+import { createEdgeCache } from "~/src/lib/testing/mocks/cache"
+import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
+
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
@@ -28,7 +28,7 @@ const SMALL = coverVariantKey({ cover: COVER, width: 480 })
 const BYTES = "RIFF-cover"
 
 const request = ({ init, key }: { readonly init?: RequestInit; readonly key: string }): Promise<Response> =>
-  serveCover(new Request(`${ORIGIN}/media/${key}`, init))
+  serveCover({ request: new Request(`${ORIGIN}/media/${key}`, init) })
 
 let edge = createEdgeCache()
 
@@ -101,11 +101,8 @@ describe("serveCover", () => {
 const SITEMAP_ENTRY = /<url>\s*<loc>(?<url>[^<]+)<\/loc>\s*<lastmod>(?<lastmod>[^<]+)<\/lastmod>/gu
 const BASE_TIME = new Date("2026-01-01T00:00:00.000Z")
 
-const requestSitemap = ({
-  init,
-  path = ROUTES.SITEMAPS.COURSES,
-}: { readonly init?: RequestInit; readonly path?: string } = {}): Promise<Response> =>
-  serveCourseSitemap(new Request(`${ORIGIN}${path}`, init))
+const requestSitemap = (init?: RequestInit): Promise<Response> =>
+  serveCourseSitemap({ request: new Request(`${ORIGIN}${ROUTES.SITEMAPS.COURSES}`, init) })
 
 const readSitemap = async (): Promise<Record<string, string>> => {
   const response = await requestSitemap()
@@ -195,7 +192,7 @@ describe("serveCourseSitemap", () => {
   })
 
   it("answers as XML that may be cached for an hour, and HEAD with the headers alone", async () => {
-    const [get, head] = await Promise.all([requestSitemap(), requestSitemap({ init: { method: "HEAD" } })])
+    const [get, head] = await Promise.all([requestSitemap(), requestSitemap({ method: "HEAD" })])
 
     for (const response of [get, head]) {
       expect(response.status).toBe(HTTP_STATUS.OK)
@@ -204,11 +201,5 @@ describe("serveCourseSitemap", () => {
     }
 
     await expect(head.text()).resolves.toBe("")
-  })
-
-  it("knows no other path", async () => {
-    const response = await requestSitemap({ path: `${ROUTES.SITEMAPS.COURSES}/more` })
-
-    expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)
   })
 })

@@ -12,11 +12,12 @@ import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-curr
 import { OAUTH_PROVIDERS, SETTINGS_TAB } from "~/src/data/auth"
 
 import { Badge } from "~/src/presentation/components/shadcn/badge"
-import { LinkButton } from "~/src/presentation/components/shadcn/button"
+import { LinkButton } from "~/src/presentation/components/shadcn/button/link-button"
 
 import { AccountPermissions } from "~/src/presentation/components/custom/settings/account-permissions"
 import { AccountSummaryRow } from "~/src/presentation/components/custom/settings/account-summary-row"
-import { SETTINGS_TOKEN_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
+
+import { SETTINGS_TOKEN_CLASS } from "~/src/presentation/styles/classes/settings"
 
 import type { ROUTES } from "~/src/routes"
 

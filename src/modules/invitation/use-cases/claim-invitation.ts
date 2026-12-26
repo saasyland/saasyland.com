@@ -15,7 +15,7 @@ import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { user } from "~/src/modules/user/user.schema"
 
-import { sha256Hex } from "~/src/lib/hex"
+import { sha256Hex } from "~/src/lib/crypto/hex"
 
 export const claimInvitation = createServerFn({ method: "POST" })
   .middleware([withRateLimit({ ...RATE_LIMITS.TOKEN, kind: "claim-invitation" }), authorized()])

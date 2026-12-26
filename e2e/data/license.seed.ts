@@ -8,7 +8,7 @@ import { licensePolarProduct } from "~/src/modules/license/__test__/fixtures/pol
 import { bundleObjectKey } from "~/src/modules/license/license.bundles"
 import { BUNDLE_BINDING, BUNDLE_CONTENT_TYPE, BUNDLE_METADATA, type LicenseTier } from "~/src/modules/license/license.constants"
 
-import { sha256Hex } from "~/src/lib/hex"
+import { sha256Hex } from "~/src/lib/crypto/hex"
 
 import { accountStatements, userStatement } from "~/e2e/data/auth.seed"
 import { TEST_PAID_LESSON } from "~/e2e/data/courses"
@@ -32,7 +32,7 @@ const PAID_LICENSES = [TEST_LICENSE, TEST_COURSE_LICENSE, TEST_MACHINES_LICENSE]
 const machinesLessonStatement = (): string => {
   const { id, lessonOpenedAt } = TEST_MACHINES_LICENSE
 
-  return `UPDATE license SET lesson_opened_at = ${String(Date.parse(lessonOpenedAt))}, opened_lesson_id = ${literal(TEST_PAID_LESSON.id)} WHERE id = ${literal(id)};`
+  return `UPDATE license SET lesson_opened_at = ${Date.parse(lessonOpenedAt)}, opened_lesson_id = ${literal(TEST_PAID_LESSON.id)} WHERE id = ${literal(id)};`
 }
 
 const tierProduct = (tier: LicenseTier) => licensePolarProduct({ id: TEST_PRODUCT_IDS[tier], tier })
@@ -42,14 +42,14 @@ const unlicensedOrderStatement = (): string => {
   const { id: productId, name, price } = tierProduct(tier)
   const placed = String(Date.parse(placedAt))
 
-  return `INSERT INTO "order" (id, customer_id, product_id, status, currency, total_amount, refunded_amount, description, placed_at, changed_at) VALUES (${literal(id)}, ${literal(customerId)}, ${literal(productId)}, ${literal(POLAR_ORDER_STATUS.PAID)}, ${literal(price.currency.toLowerCase())}, ${String(price.amount)}, 0, ${literal(name)}, ${placed}, ${placed}) ON CONFLICT(id) DO UPDATE SET description = excluded.description;`
+  return `INSERT INTO "order" (id, customer_id, product_id, status, currency, total_amount, refunded_amount, description, placed_at, changed_at) VALUES (${literal(id)}, ${literal(customerId)}, ${literal(productId)}, ${literal(POLAR_ORDER_STATUS.PAID)}, ${literal(price.currency.toLowerCase())}, ${price.amount}, 0, ${literal(name)}, ${placed}, ${placed}) ON CONFLICT(id) DO UPDATE SET description = excluded.description;`
 }
 
 const paidOrderStatement = ({ order, polarCustomerId, tier, user }: (typeof PAID_LICENSES)[number]): string => {
   const { id: productId, name, price } = tierProduct(tier)
   const placed = String(Date.parse(order.placedAt))
 
-  return `INSERT INTO "order" (id, customer_id, product_id, status, currency, total_amount, refunded_amount, description, placed_at, changed_at, user_id, discount_amount) VALUES (${literal(order.id)}, ${literal(polarCustomerId)}, ${literal(productId)}, ${literal(POLAR_ORDER_STATUS.PAID)}, ${literal(price.currency.toLowerCase())}, ${String(price.amount)}, 0, ${literal(name)}, ${placed}, ${placed}, ${literal(user.id)}, 0) ON CONFLICT(id) DO UPDATE SET description = excluded.description;`
+  return `INSERT INTO "order" (id, customer_id, product_id, status, currency, total_amount, refunded_amount, description, placed_at, changed_at, user_id, discount_amount) VALUES (${literal(order.id)}, ${literal(polarCustomerId)}, ${literal(productId)}, ${literal(POLAR_ORDER_STATUS.PAID)}, ${literal(price.currency.toLowerCase())}, ${price.amount}, 0, ${literal(name)}, ${placed}, ${placed}, ${literal(user.id)}, 0) ON CONFLICT(id) DO UPDATE SET description = excluded.description;`
 }
 
 export const licenseSeed = async (): Promise<TestSeed> => {
@@ -64,7 +64,7 @@ export const licenseSeed = async (): Promise<TestSeed> => {
       ...[...TEST_CLI_LICENSES, ...TEST_TIER_LICENSES, TEST_MACHINES_LICENSE].map(({ user }) => userStatement(user)),
       ...[...TEST_LICENSES, ...TEST_TIER_LICENSES, TEST_MACHINES_LICENSE].map(
         ({ id, key, polarCustomerId, polarLicenseKeyId, polarOrderId, purchaseCreatedAt, status, tier, user }) =>
-          `INSERT INTO license (id, user_id, tier, status, polar_customer_id, polar_order_id, polar_license_key_id, key, purchase_created_at) VALUES (${literal(id)}, ${literal(user.id)}, ${literal(tier)}, ${literal(status)}, ${literal(polarCustomerId)}, ${literal(polarOrderId)}, ${literal(polarLicenseKeyId)}, ${literal(key)}, ${String(Date.parse(purchaseCreatedAt))}) ON CONFLICT(id) DO UPDATE SET status = excluded.status, polar_license_key_id = excluded.polar_license_key_id, key = excluded.key, purchase_created_at = excluded.purchase_created_at;`,
+          `INSERT INTO license (id, user_id, tier, status, polar_customer_id, polar_order_id, polar_license_key_id, key, purchase_created_at) VALUES (${literal(id)}, ${literal(user.id)}, ${literal(tier)}, ${literal(status)}, ${literal(polarCustomerId)}, ${literal(polarOrderId)}, ${literal(polarLicenseKeyId)}, ${literal(key)}, ${Date.parse(purchaseCreatedAt)}) ON CONFLICT(id) DO UPDATE SET status = excluded.status, polar_license_key_id = excluded.polar_license_key_id, key = excluded.key, purchase_created_at = excluded.purchase_created_at;`,
       ),
       unlicensedOrderStatement(),
       ...PAID_LICENSES.map((paid) => paidOrderStatement(paid)),

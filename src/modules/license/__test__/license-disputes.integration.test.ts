@@ -1,15 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeQuery } from "~/src/platform/testing/lib/query"
-import {
-  createPolarDispute,
-  grantPolarLicenseKey,
-  polarLicenseKeyOf,
-  revokePolarLicenseKey,
-  revokePolarScope,
-} from "~/src/platform/testing/mocks/polar"
-import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
-
 import { POLAR_DISPUTE_STATUS, POLAR_LICENSE_KEY_STATUS, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
@@ -24,6 +14,16 @@ import {
   LICENSE_WEBHOOK_EVENTS,
 } from "~/src/modules/license/license.constants"
 import { upgradePriceQuery } from "~/src/modules/license/use-cases/get-upgrade-price"
+
+import { executeQuery } from "~/src/lib/testing/lib/query"
+import {
+  createPolarDispute,
+  grantPolarLicenseKey,
+  polarLicenseKeyOf,
+  revokePolarLicenseKey,
+  revokePolarScope,
+} from "~/src/lib/testing/mocks/polar"
+import { takeProviderRefusals } from "~/src/lib/testing/mocks/providers"
 
 const OLDER = { created_at: "2026-11-01T10:00:00.000Z" }
 const NEWER = { created_at: "2026-11-20T10:00:00.000Z" }

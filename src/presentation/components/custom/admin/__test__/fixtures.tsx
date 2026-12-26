@@ -5,9 +5,6 @@ import { Outlet, type RouteComponent, RouterProvider, createRootRoute, createRou
 import { act, render } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 
-import { present } from "~/src/platform/testing/lib/present"
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import { AriaProvider } from "~/src/providers/aria-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -17,14 +14,17 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-import { seedAnalyticsQueries } from "~/src/presentation/components/custom/admin/__test__/analytics.fixtures"
+import { present } from "~/src/lib/testing/lib/present"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+
 import { seedAuthQueries } from "~/src/presentation/components/custom/admin/__test__/auth.fixtures"
-import { seedCoursesQueries } from "~/src/presentation/components/custom/admin/__test__/courses.fixtures"
-import { seedLicenseQueries } from "~/src/presentation/components/custom/admin/__test__/license.fixtures"
-import { seedNewsletterQueries } from "~/src/presentation/components/custom/admin/__test__/newsletter.fixtures"
-import { seedPaymentsQueries } from "~/src/presentation/components/custom/admin/__test__/payments.fixtures"
-import { seedProductsQueries } from "~/src/presentation/components/custom/admin/__test__/products.fixtures"
-import { seedTeamQueries } from "~/src/presentation/components/custom/admin/__test__/team.fixtures"
+import { seedAnalyticsQueries } from "~/src/presentation/components/custom/admin/analytics/__test__/analytics.fixtures"
+import { seedCoursesQueries } from "~/src/presentation/components/custom/admin/courses/__test__/courses.fixtures"
+import { seedLicenseQueries } from "~/src/presentation/components/custom/admin/license/__test__/license.fixtures"
+import { seedNewsletterQueries } from "~/src/presentation/components/custom/admin/newsletter/__test__/newsletter.fixtures"
+import { seedPaymentsQueries } from "~/src/presentation/components/custom/admin/payments/__test__/payments.fixtures"
+import { seedProductsQueries } from "~/src/presentation/components/custom/admin/products/__test__/products.fixtures"
+import { seedTeamQueries } from "~/src/presentation/components/custom/admin/users/__test__/team.fixtures"
 
 interface AdminRenderOptions {
   readonly path?: string

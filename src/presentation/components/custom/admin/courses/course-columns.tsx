@@ -3,7 +3,8 @@ import { useMemo } from "react"
 import { createColumnHelper } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
-import { DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
+import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -14,8 +15,9 @@ import { coursePath } from "~/src/modules/course/course.utils"
 
 import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/badge"
 
-import { COURSE_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/courses/courses-column-sizes"
 import { DataGridDateCell } from "~/src/presentation/components/custom/data-grid/data-grid-date-cell"
+
+import { COURSE_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/courses"
 
 const COURSE_STATUS_BADGES: Record<Course["select"]["status"], BadgeVariant> = {
   [COURSE_STATUS.DRAFT]: "neutral",

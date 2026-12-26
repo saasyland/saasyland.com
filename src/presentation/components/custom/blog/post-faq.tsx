@@ -5,9 +5,9 @@ import { useLocale } from "use-intl/react"
 
 import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
 
-import { formatPostRichText, formatPostText } from "~/src/lib/post-text"
+import { formatPostRichText, formatPostText } from "~/src/lib/blog/post-text"
 
-import { TierPrice } from "~/src/presentation/components/custom/tier-price"
+import { TierPrice } from "~/src/presentation/components/custom/pricing/tier-price"
 
 const ANSWER_TAGS = Object.fromEntries(LICENSE_TIERS.map((tier) => [`${tier}Price`, () => <TierPrice tier={tier} />]))
 

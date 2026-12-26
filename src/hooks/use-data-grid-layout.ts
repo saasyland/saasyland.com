@@ -13,12 +13,12 @@ import {
 
 import {
   type FixedColumns,
-  NO_FIXED_COLUMNS,
   defaultPinning,
   defaultVisibility,
   withFixedColumnsPinned,
 } from "~/src/integrations/tanstack-table/table.columns"
-import { DATA_GRID_DENSITY, type DataGridDensity, dataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_DENSITY, NO_FIXED_COLUMNS } from "~/src/integrations/tanstack-table/table.constants"
+import { type DataGridDensity, dataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridColumn, DataGridRow } from "~/src/integrations/tanstack-table/table.types"
 
 import { DEFAULT_PAGE_SIZE, type PageSize } from "~/src/modules/_core/constants/pagination"

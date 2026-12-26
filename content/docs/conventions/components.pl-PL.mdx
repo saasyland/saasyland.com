@@ -15,29 +15,27 @@ const AppLayout = (): JSX.Element => {
   useWorkspacePreload(ROUTES.APP.INDEX)
 
   return (
-    <SessionTimeZoneProvider>
-      <SidebarProvider className="h-svh overflow-hidden">
-        <AppSidebar />
-        <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
-          <Background className="z-[-1]" />
-          <ImpersonationBanner />
-          <AppHeader />
-          <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
-            <div className={WORKSPACE_CONTENT_CLASS}>
-              <EmailVerificationBanner />
-              <Outlet />
-            </div>
-            <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
+    <SidebarProvider className="h-svh overflow-hidden">
+      <AppSidebar />
+      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+        <Background className="z-[-1]" />
+        <ImpersonationBanner />
+        <AppHeader />
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
+          <div className={WORKSPACE_CONTENT_CLASS}>
+            <EmailVerificationBanner />
+            <Outlet />
           </div>
-          <AppBottomNavigation />
-        </SidebarInset>
-      </SidebarProvider>
-    </SessionTimeZoneProvider>
+          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
+        </div>
+        <AppBottomNavigation />
+      </SidebarInset>
+    </SidebarProvider>
   )
 }
 ```
 
-Zamiast okna przewija się obszar treści, dlatego ma on `data-page-scroller`; zobacz [Paski przewijania](/docs/ui/theme#scrollbars). Ma też `data-scroll-restoration-id`, `WORKSPACE_SCROLL_RESTORATION_ID` z `src/modules/_core/constants/element-ids.ts`, który router wskazuje w `scrollToTopSelectors`: link otwiera następną stronę od góry obszaru treści, tak jak zrobiłby to z oknem, a Wstecz przywraca pod tym identyfikatorem miejsce, w którym czytelnik skończył. Jego klasy pochodzą z `src/presentation/components/custom/workspace-styles.ts`, z którego korzystają też layout panelu administracyjnego i szkielety obu layoutów, więc oba panele mają tę samą ramę.
+Zamiast okna przewija się obszar treści, dlatego ma on `data-page-scroller`; zobacz [Paski przewijania](/docs/ui/theme#scrollbars). Ma też `data-scroll-restoration-id`, `WORKSPACE_SCROLL_RESTORATION_ID` z `src/modules/_core/constants/element-ids.ts`, który router wskazuje w `scrollToTopSelectors`: link otwiera następną stronę od góry obszaru treści, tak jak zrobiłby to z oknem, a Wstecz przywraca pod tym identyfikatorem miejsce, w którym czytelnik skończył. Jego klasy pochodzą z `src/presentation/styles/classes/page.ts`, z którego korzystają też layout panelu administracyjnego i szkielety obu layoutów, więc oba panele mają tę samą ramę.
 
 ## Minimalne abstrakcje [#minimal-abstractions]
 
@@ -96,7 +94,7 @@ export const ChapterDialog = ({ chapter, isOpen, onOpenChange }: ChapterDialogPr
 - Plik zawiera jeden komponent, nazwany tak jak plik i zadeklarowany jako `export const Name = (...): JSX.Element =>`. Komponent, który może nic nie renderować, zwraca `JSX.Element | undefined`. Komponent pomocniczy to osobny plik obok komponentu, który go renderuje, nawet jeśli nic innego go nie renderuje, a powiązane ze sobą komponenty dzielą jeden folder, jak opisuje [Pliki i nazewnictwo](/docs/conventions/files-and-naming). Plik trasy zawiera swój jedyny komponent strony lub layoutu, a prymitywy shadcn zachowują kształt, jaki zapisuje CLI shadcn. W `src/presentation/components/custom` obok komponentu nie deklaruje się niczego innego: każda inna funkcja trafia do `src/lib`, do pliku utils albo do `src/hooks`.
 - Właściwości są `readonly`, w interfejsie `<Name>Props` nad komponentem lub bezpośrednio w sygnaturze, gdy jest tylko jedna właściwość, a ich typy wychodzą od typów Reacta, jak opisuje następna sekcja.
 - Najpierw idą hooki, w kolejności i z odstępami opisanymi na stronie [Styl kodu](/docs/conventions/code-style), potem lokalne callbacki, a potem JSX.
-- Komponent sam nie wywołuje żadnego efektu. Efekt mieszka w hooku `src/hooks/use-*.ts` nazwanym od zewnętrznego systemu, z którym synchronizuje, jak radzi react.dev w [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks), a komponent wywołuje ten hook. `ref` jest propem, nigdy `forwardRef`. `no-restricted-imports` odrzuca `useEffect`, `useLayoutEffect` i `useInsertionEffect` poza `src/hooks/`, a `forwardRef` wszędzie. `code-style/effect-external-system` pozwala potem uruchomić efekt tylko w pliku, który `EFFECT_SYSTEMS` w `src/platform/lint/effect-systems.ts` wymienia z tym systemem, i wymaga, by zwracał funkcję sprzątającą, chyba że wpis mówi, że nie ma czego cofać. `react/set-state-in-effect` i `react/no-deriving-state-in-effects`, które włączają kategorie `correctness` i `perf`, odrzucają setter stanu wywołany synchronicznie w ciele efektu. `code-style/dom-only-refs` odrzuca `useRef` w `src/presentation/`, którego typ nie jest elementem DOM, więc wartość czytana tylko przez funkcje obsługi zdarzeń mieszka w hooku w `src/hooks/`.
+- Komponent sam nie wywołuje żadnego efektu. Efekt mieszka w hooku `src/hooks/use-*.ts` nazwanym od zewnętrznego systemu, z którym synchronizuje, jak radzi react.dev w [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks), a komponent wywołuje ten hook. `ref` jest propem, nigdy `forwardRef`. `no-restricted-imports` odrzuca `useEffect`, `useLayoutEffect` i `useInsertionEffect` poza `src/hooks/`, a `forwardRef` wszędzie. `code-style/effect-external-system` pozwala potem uruchomić efekt tylko w pliku, który `EFFECT_SYSTEMS` w `src/lib/lint/effect-systems.ts` wymienia z tym systemem, i wymaga, by zwracał funkcję sprzątającą, chyba że wpis mówi, że nie ma czego cofać. `react/set-state-in-effect` i `react/no-deriving-state-in-effects`, które włączają kategorie `correctness` i `perf`, odrzucają setter stanu wywołany synchronicznie w ciele efektu. `code-style/dom-only-refs` odrzuca `useRef` w `src/presentation/`, którego typ nie jest elementem DOM, więc wartość czytana tylko przez funkcje obsługi zdarzeń mieszka w hooku w `src/hooks/`.
 - Wybór między dwoma fragmentami JSX to jednowierszowy operator trójargumentowy, a JSX, który jest albo go nie ma, używa `&&`; wszystko, co dłuższe, to wczesny powrót lub mały komponent ([Operatory trójargumentowe](/docs/conventions/code-style#ternaries-and-early-returns)).
 
 ## Właściwości wychodzą od typów Reacta [#props-come-from-reacts-types]
@@ -105,7 +103,7 @@ Właściwości komponentu wychodzą od typów samego Reacta, tak jak w [przewodn
 
 - Komponent, który renderuje jeden element, przyjmuje `ComponentProps<"tag">` tego elementu, łączy `className` od wywołującego ze swoimi klasami przez `cn` i przekazuje pozostałe właściwości do elementu operatorem spread, tak jak `Wordmark`:
 
-```tsx title="src/presentation/components/custom/wordmark.tsx"
+```tsx title="src/presentation/components/custom/navigation/wordmark.tsx"
 export const Wordmark = ({ className, ...props }: Readonly<ComponentProps<"span">>): JSX.Element => (
   <span className={cn("flex items-center gap-2.5 text-foreground", className)} {...props}>
 ```
@@ -113,7 +111,7 @@ export const Wordmark = ({ className, ...props }: Readonly<ComponentProps<"span"
 - Komponent, który opakowuje inny komponent, przyjmuje `ComponentProps<typeof Other>` i przekazuje je dalej, tak jak `PasswordInput` w `custom/auth/password-input.tsx` przyjmuje właściwości `InputGroupInput` z shadcn.
 - Każdy inny komponent deklaruje tylko własne właściwości, a zawartość, którą obejmuje, przyjmuje przez `PropsWithChildren<Own>`.
 
-Żaden komponent nie typuje ręcznie `children`, `className` ani atrybutu DOM, takiego jak `id`, `onClick` czy `aria-label`, i żaden nie przyjmuje drugiej właściwości z klasami, takiej jak `menuClassName`, żeby przekazać ją elementowi w swoim wnętrzu. Zamiast tego wywołujący sam składa całość: renderuje wewnętrzny element z własnym `className` i przekazuje go komponentowi. Pilnują tego wszędzie poza komponentami bazowymi shadcn dwie reguły lintera: `code-style/no-hand-typed-dom-props` odrzuca prop typowany ręcznie, a `react/no-multi-comp` drugi komponent w pliku.
+Żaden komponent nie typuje ręcznie `children`, `className` ani atrybutu DOM, takiego jak `id`, `onClick` czy `aria-label`, i żaden nie przyjmuje drugiej właściwości z klasami, takiej jak `menuClassName`, żeby przekazać ją elementowi w swoim wnętrzu. Zamiast tego wywołujący sam składa całość: renderuje wewnętrzny element z własnym `className` i przekazuje go komponentowi. Pilnują tego dwie reguły lintera: `code-style/no-hand-typed-dom-props` odrzuca prop typowany ręcznie, także w prymitywach shadcn, a `react/no-multi-comp` drugi komponent w pliku. Kilka komponentów ma tylko plik prymitywu, bo shadcn publikuje części prymitywu, np. `Card` i `CardHeader`, w jednym pliku.
 
 ## Efekty, stan i refy [#effects-state-and-refs]
 
@@ -129,7 +127,7 @@ Przewodniki Reacta wyznaczają granice, których pilnuje ta sekcja: [You Might N
 
 ## Nazwy klas
 
-Stylowanie to klasy narzędziowe Tailwind w `className`. Klasy warunkowe podaje się przez `cn` z `~/src/lib/cn` w składni obiektowej, nigdy z operatorem trójargumentowym wewnątrz wywołania:
+Stylowanie to klasy narzędziowe Tailwind w `className`. Klasy warunkowe podaje się przez `cn` z `~/src/integrations/tailwindcss/tailwindcss.utils` w składni obiektowej, nigdy z operatorem trójargumentowym wewnątrz wywołania:
 
 ```tsx title="src/presentation/components/custom/newsletter/newsletter-form.tsx"
                 className={cn("flex items-center gap-4 border-b transition-colors duration-200 ease-exp", {
@@ -138,11 +136,11 @@ Stylowanie to klasy narzędziowe Tailwind w `className`. Klasy warunkowe podaje 
                 })}
 ```
 
-Wybór jednej z dwóch opcji to dwa wpisy, z których drugi jest zanegowany, jak w powyższym `newsletter-form.tsx`. Klucze mogą być obliczane: `curriculum-lessons.tsx` zapisuje `[CURRICULUM_CLASSES.COMPACT_ROW]: compact`. Długi ciąg klas używany w pliku więcej niż raz staje się stałą w tym pliku, np. `LINK_CLASSNAME` w `src/presentation/components/custom/navigation/footer.tsx`. Ciągi klas, które współdzieli kilka plików, trafiają do `src/presentation/components/custom/<area>/<topic>-styles.ts`, jak `SECTION_CLASSES` w `section-styles.ts`, a styl, który współdzieli kilka elementów jednego rodzaju, jest komponentem z wariantami `cva`, jak `CtaLink` i `ctaVariants` w `cta-link.tsx`. Element, który powtarza długa lista, nigdy nie ma własnego długiego ciągu klas: element otaczający listę styluje wszystkie pozycje naraz dowolnym wariantem, tak jak `ChangelogDays` w `changelog-days.tsx` robi to z `[&_li>a[aria-label]]:`, bo ciąg klas na każdej pozycji powtarza się w HTML-u ([Wydajność](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)).
+Wybór jednej z dwóch opcji to dwa wpisy, z których drugi jest zanegowany, jak w powyższym `newsletter-form.tsx`. Klucze mogą być obliczane: `curriculum-lessons.tsx` zapisuje `[CURRICULUM_CLASSES.COMPACT_ROW]: compact`. Długi ciąg klas używany w pliku więcej niż raz staje się stałą w tym pliku, np. `LINK_CLASSNAME` w `src/presentation/components/custom/navigation/footer.tsx`. Ciągi klas, które współdzieli kilka plików, trafiają do `src/presentation/styles/classes/<area>.ts`, jak `SECTION_CLASSES` w `page.ts`, a styl, który współdzieli kilka elementów jednego rodzaju, jest komponentem z wariantami `cva`, jak `CtaLink` i `ctaVariants` w `cta-link.tsx`. Element, który powtarza długa lista, nigdy nie ma własnego długiego ciągu klas: element otaczający listę styluje wszystkie pozycje naraz dowolnym wariantem, tak jak `ChangelogDays` w `changelog-days.tsx` robi to z `[&_li>a[aria-label]]:`, bo ciąg klas na każdej pozycji powtarza się w HTML-u ([Wydajność](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)).
 
 Żaden element nie dostaje atrybutu `style` dla wyglądu, który może mu nadać klasa. `style` przenosi tylko wartość znaną dopiero w trakcie działania strony, taką jak szerokość kolumn tabeli w `data-grid-table.tsx`.
 
-`~/src/lib/cn` to wymóg, a nie kwestia upodobań. To `createCn` zbudowany z `src/integrations/tailwindcss/cn.config.ts` i tablic, które `bun run generate:cn` zapisuje do `.source/cn-tables.ts`. Konfiguracja rejestruje tokeny typografii projektu (`text-body`, `text-body-sm`, `text-label`, `text-spec`, `text-code`, `text-lead`, `text-title-lg`, `text-title`, `text-statement`, `text-price` oraz rozmiary `text-headline-*` i `text-display-*`) jako rozmiary czcionki. Zwykły `cn` odczytałby je jako kolory i odrzucił jedną z dwóch klas, które uznaje za sprzeczne: `cn("text-body-sm text-muted-foreground", { "text-foreground": true })` zgubiłoby rozmiar czcionki. Do typografii używaj tych tokenów zamiast zwykłych rozmiarów, a kolorów motywu (`text-foreground`, `text-muted-foreground`, `bg-card`) zamiast stałych.
+`~/src/integrations/tailwindcss/tailwindcss.utils` to wymóg, a nie kwestia upodobań. To `createCn` zbudowany z `src/integrations/tailwindcss/tailwindcss.cn.config.ts` i tablic, które `bun run generate:cn` zapisuje do `.source/cn-tables.ts`. Konfiguracja rejestruje tokeny typografii projektu (`text-body`, `text-body-sm`, `text-label`, `text-spec`, `text-code`, `text-lead`, `text-title-lg`, `text-title`, `text-statement`, `text-price` oraz rozmiary `text-headline-*` i `text-display-*`) jako rozmiary czcionki. Zwykły `cn` odczytałby je jako kolory i odrzucił jedną z dwóch klas, które uznaje za sprzeczne: `cn("text-body-sm text-muted-foreground", { "text-foreground": true })` zgubiłoby rozmiar czcionki. Do typografii używaj tych tokenów zamiast zwykłych rozmiarów, a kolorów motywu (`text-foreground`, `text-muted-foreground`, `bg-card`) zamiast stałych.
 
 Promień narożników pochodzi ze skali i zależy od rodzaju elementu: `rounded-lg` dla powierzchni, takich jak karty, okna dialogowe i popovery, `rounded-md` dla kontrolek, takich jak przyciski, pola i plakietki, `rounded-sm` dla elementów wewnątrz powierzchni lub kontrolki z wewnętrznym odstępem, takich jak pozycje menu i przyciski zakładek, oraz `rounded-full` dla kół i pigułek. Element wewnętrzny nigdy nie ma większego promienia niż jego kontener. Reguła lintera `radius/no-off-scale` sprawia, że `bun run check` kończy się błędem przy każdym innym stopniu skali i każdym promieniu podanym wprost; zobacz [Motyw](/docs/ui/theme#corner-radius).
 
@@ -167,7 +165,7 @@ Przy 360 px karty pozostałych opcji w sekcji cennika były w sześciu językach
 
 ## Układ poprawia się komponentem shadcn, nigdy dostrajaniem odstępów [#fix-a-layout-with-the-shadcn-component-never-with-tuned-spacing]
 
-Gdy części kontrolki nie układają się równo, użyj komponentu shadcn stworzonego dla tego kształtu; nigdy nie przesuwaj części na miejsce marginesem ani wewnętrznym odstępem tylko z jednej strony. Przycisk złożony z części, taki jak link obok liczby gwiazdek repozytorium na GitHubie, to `ButtonGroup` z `button-group.tsx`, tak jak buduje go `OpenSourceLink` w `landing-page/components/open-source-link.tsx`: każda część jest osobnym przyciskiem, któremu jego rozmiar daje ten sam wewnętrzny odstęp z obu stron, a grupa rysuje obramowanie wspólne dla części albo `ButtonGroupSeparator` między wypełnionymi przyciskami.
+Gdy części kontrolki nie układają się równo, użyj komponentu shadcn stworzonego dla tego kształtu; nigdy nie przesuwaj części na miejsce marginesem ani wewnętrznym odstępem tylko z jednej strony. Przycisk złożony z części, taki jak link obok liczby gwiazdek repozytorium na GitHubie, to `ButtonGroup` z `button-group.tsx`, tak jak buduje go `OpenSourceLink` w `landing-page/open-source-link.tsx`: każda część jest osobnym przyciskiem, któremu jego rozmiar daje ten sam wewnętrzny odstęp z obu stron, a grupa rysuje obramowanie wspólne dla części albo `ButtonGroupSeparator` między wypełnionymi przyciskami.
 
 Liczba gwiazdek stała kiedyś za separatorem wewnątrz jednego przycisku, ustawiona przez `ml-1` i `pl-3`, i w każdym z trzech miejsc, które ją pokazują, wyglądała na przesuniętą w jedną stronę: w sekcji hero miała około 11 px z lewej wobec 13 px z prawej. Pierwsza poprawka dostrajała wewnętrzny odstęp każdego miejsca z osobna; zastąpiła ją grupa przycisków i teraz każda część, gdziekolwiek się pojawia, ma z obu stron wewnętrzny odstęp własnego przycisku, 12, 16 albo 20 px zależnie od rozmiaru. Pozostaje już tylko odstęp boczny samych glifów.
 
@@ -177,7 +175,7 @@ Ikona obok wiersza tekstu, na przykład gwiazdka obok liczby, jest wyśrodkowana
 
 ## Prymitywy shadcn [#shadcn-primitives]
 
-`src/presentation/components/shadcn/` zawiera prymitywy shadcn/ui w stylu `aria-lyra` wskazanym w `components.json`, zbudowane na React Aria Components. Ekrany importują je bezpośrednio; nie ma warstwy opakowań. Dodawaj prymityw przez CLI shadcn, a plik prymitywu zmieniaj tylko po to, by naprawić sam prymityw, np. jego zachowanie fokusu lub dostępność, nigdy dla wyglądu jednego ekranu. Nasz własny komponent nie trafia do pliku prymitywu, dzięki czemu plik można porównać z wersją z rejestru: komponent, który renderuje sam prymityw, jest w folderze o nazwie tego prymitywu, np. `sidebar/sidebar-button.tsx`, a ten, który renderują ekrany, jest w `custom/`, np. `tabs-link.tsx`. Właściwości React Aria różnią się od nawyków z DOM: `onPress`, `isDisabled`, `isOpen` z `onOpenChange`, `isSelected`. Pełną tabelę i opis tego, jak nieużywane prymitywy zostają poza CSS, znajdziesz na stronie [Komponenty shadcn](/docs/ui/shadcn-components).
+`src/presentation/components/shadcn/` zawiera prymitywy shadcn/ui w stylu `aria-lyra` wskazanym w `components.json`, zbudowane na React Aria Components. Ekrany importują je bezpośrednio; nie ma warstwy opakowań. Dodawaj prymityw przez CLI shadcn, a plik prymitywu zmieniaj tylko po to, by naprawić sam prymityw, np. jego zachowanie fokusu lub dostępność, nigdy dla wyglądu jednego ekranu. Nasz własny komponent nie trafia do pliku prymitywu, dzięki czemu plik można porównać z wersją z rejestru: komponent, który renderuje prymityw, oraz link routera utworzony z części prymitywu przez `createLink` są w folderze o nazwie tego prymitywu, np. `sidebar/sidebar-button.tsx` i `button/link-button.tsx`, a każdy inny jest w `custom/`, np. `tabs-link.tsx`. `src/__test__/source-layout.test.ts` kończy się błędem, gdy komponent w pliku prymitywu nie ma jego nazwy we własnej. Właściwości React Aria różnią się od nawyków z DOM: `onPress`, `isDisabled`, `isOpen` z `onOpenChange`, `isSelected`. Pełną tabelę i opis tego, jak nieużywane prymitywy zostają poza CSS, znajdziesz na stronie [Komponenty shadcn](/docs/ui/shadcn-components).
 
 Gdy żaden prymityw nie ma kształtu potrzebnego kontrolce, ekran używa samego komponentu React Aria, nigdy ręcznie napisanego elementu: przycisk odtwarzania prezentacji kursu i `back-to-top.tsx` używają `Button` z `react-aria-components`, a oferta cen regionalnych w `regional-pricing.tsx` używa `CheckboxField` i `CheckboxButton`. Oferta stylizuje swoje pole na podstawie natywnego stanu `:checked` (`group-has-checked:`), a nie `data-selected`, ponieważ Worker odznacza je w prerenderowanym HTML-u dla kupującego, który z niej zrezygnował, jeszcze przed hydratacją strony. Natywny `<button>` zostaje w `copy-button.tsx`, gdzie Motion animuje szerokość samego przycisku, gdy zmienia się jego etykieta, oraz w `mobile-menu-button.tsx`, którego przycisk menu i przycisk zamykania otwierają i zamykają menu na telefonie przez `popovertarget` z Popover API, zanim uruchomią się skrypty strony ([Wydajność](/docs/conventions/performance/hydration#the-phone-menu-opens-without-a-script)). Oba biorą wygląd z `buttonVariants` z `button.tsx` shadcn za pośrednictwem `MobileMenuButton`, więc pasują do otaczających je przycisków shadcn. Przyciski menu języka w `locale-menu-trigger.tsx` ([Internacjonalizacja](/docs/features/internationalization#switching-language)) i przycisk **Otwórz** w `docs-page-actions.tsx` są natywne z tego samego powodu i też otwierają swoje menu przez `popovertarget`; przyciski języka wyglądają jak linki obok nich. Poza przyciskiem kopiowania natywna kontrolka jest dozwolona tylko tam, gdzie odwiedzający może ją nacisnąć podczas wczytywania strony, więc musi działać przed hydratacją, i jest stylizowana w ten sam sposób ([Wydajność](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)).
 
@@ -185,7 +183,7 @@ Gdy żaden prymityw nie ma kształtu potrzebnego kontrolce, ekran używa samego 
 
 Komponenty React Aria stylują obwódkę fokusu wariantami `data-focus-visible:`, tak jak `select.tsx`, `checkbox.tsx` i `switch.tsx`. React Aria ustawia `data-focus-visible` tylko przy fokusie z klawiatury. Natomiast `:focus-visible` w Chrome pasuje także wtedy, gdy popover zamyka się po kliknięciu poza nim, a React Aria przywraca fokus na jego wyzwalacz, więc `focus-visible:` na wyzwalaczu rysuje obwódkę po interakcji wyłącznie myszą. Zwykłe linki i elementy, które nie są komponentami React Aria, zachowują `focus-visible:`, ponieważ nigdy nie otrzymują `data-focus-visible`; dlatego `button-variants.ts`, który styluje też linki, używa `focus-visible:`. `outline-none` z Tailwinda ustawia styl obrysu na `none`, który `data-focus-visible:outline-2` zachowuje, dlatego wyzwalacz React Aria, który ukrywa własną obwódkę przeglądarki, dodaje `data-focus-visible:outline-solid`, tak jak robi to wyzwalacz palety poleceń w panelu administracyjnym. `outline-hidden` ustawia ten sam styl `none`. Zwykły element w ogóle nie ukrywa obwódki: warstwa bazowa `globals.css` rysuje obrys `--ring` o grubości 2px wokół każdego linku, elementu `summary` i elementu z `tabindex`, który dostaje fokus z klawiatury, a jego klasy `focus-visible:` tylko ten obrys dostosowują, tak jak przełącznik języka w stopce. `e2e/specs/focus-rings.spec.ts` sprawdza po jednej kontrolce każdego rodzaju.
 
-Po zmianie strony `src/lib/navigation-focus.ts` przenosi fokus z naciśniętego linku na `<main>` nowej strony, które `globals.css` zostawia bez obramowania, więc klawisz naciśnięty potem nie rysuje obramowania wokół linku w nagłówku, a czytnik ekranu zaczyna od nowej treści.
+Po zmianie strony `src/lib/navigation/navigation-focus.ts` przenosi fokus z naciśniętego linku na `<main>` nowej strony, które `globals.css` zostawia bez obramowania, więc klawisz naciśnięty potem nie rysuje obramowania wokół linku w nagłówku, a czytnik ekranu zaczyna od nowej treści.
 
 ## Zamykająca się nakładka przepuszcza naciśnięcia
 
@@ -195,9 +193,8 @@ React Aria trzyma popover, menu, podpowiedź albo okno dialogowe na stronie, aż
 
 Provider, którego wartość zmienia się po hydratacji, nigdy nie otacza `<Outlet />` trasy. Montuje się go obok komponentów, które z niego korzystają:
 
-- `AriaProvider` otacza główny outlet w `__root.tsx`, a `TranslationsProvider` treść dokumentu, ponieważ potrzebuje ich każdy ekran, a ich wartości są gotowe w chwili hydratacji.
+- `AriaProvider` otacza główny outlet w `__root.tsx`, a `TranslationsProvider` treść dokumentu, ponieważ potrzebuje ich każdy ekran, a ich wartości są gotowe w chwili hydratacji. Na każdą bibliotekę przypada jeden provider: `TranslationsProvider` podaje use-intl także strefę czasową, którą guardy `/app`, `/admin` i `/auth` wpisują z sesji do kontekstu trasy, więc żaden layout nie zagnieżdża drugiego.
 - `ThemeProvider` otacza tylko `Toaster` w `__root.tsx` i `ThemeSwitch` w `_site.docs.tsx`.
-- `SessionTimeZoneProvider` otacza layouty `/app`, `/admin` i `/auth`, które renderują się przy każdym żądaniu z sesją zapisaną już w cache zapytań, więc jego strefa jest gotowa w chwili hydratacji i zmienia się tylko wtedy, gdy użytkownik zapisze nową.
 - `MotionProvider` otacza tylko te części strony, które mają animacje, na przykład sekcje strony głównej i karty pakietów w `license-tiers.tsx`; strona [Providery](/docs/architecture/providers) wymienia każde miejsce, w którym jest montowany.
 
 Zmierzone uzasadnienie znajduje się na stronie [Wydajność](/docs/conventions/performance).

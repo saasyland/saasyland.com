@@ -15,29 +15,27 @@ const AppLayout = (): JSX.Element => {
   useWorkspacePreload(ROUTES.APP.INDEX)
 
   return (
-    <SessionTimeZoneProvider>
-      <SidebarProvider className="h-svh overflow-hidden">
-        <AppSidebar />
-        <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
-          <Background className="z-[-1]" />
-          <ImpersonationBanner />
-          <AppHeader />
-          <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
-            <div className={WORKSPACE_CONTENT_CLASS}>
-              <EmailVerificationBanner />
-              <Outlet />
-            </div>
-            <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
+    <SidebarProvider className="h-svh overflow-hidden">
+      <AppSidebar />
+      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+        <Background className="z-[-1]" />
+        <ImpersonationBanner />
+        <AppHeader />
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
+          <div className={WORKSPACE_CONTENT_CLASS}>
+            <EmailVerificationBanner />
+            <Outlet />
           </div>
-          <AppBottomNavigation />
-        </SidebarInset>
-      </SidebarProvider>
-    </SessionTimeZoneProvider>
+          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
+        </div>
+        <AppBottomNavigation />
+      </SidebarInset>
+    </SidebarProvider>
   )
 }
 ```
 
-A área de conteúdo rola no lugar da janela, por isso recebe `data-page-scroller`; veja [Barras de rolagem](/docs/ui/theme#scrollbars). Ela também tem `data-scroll-restoration-id`, `WORKSPACE_SCROLL_RESTORATION_ID` de `src/modules/_core/constants/element-ids.ts`, que o router indica em `scrollToTopSelectors`: um link abre a página seguinte no topo da área de conteúdo, como faria com a janela, e Voltar restaura por esse id a posição que o leitor deixou. As suas classes vêm de `src/presentation/components/custom/workspace-styles.ts`, que o layout administrativo e os esqueletos dos dois layouts também leem, de modo que as duas áreas compartilham a mesma moldura.
+A área de conteúdo rola no lugar da janela, por isso recebe `data-page-scroller`; veja [Barras de rolagem](/docs/ui/theme#scrollbars). Ela também tem `data-scroll-restoration-id`, `WORKSPACE_SCROLL_RESTORATION_ID` de `src/modules/_core/constants/element-ids.ts`, que o router indica em `scrollToTopSelectors`: um link abre a página seguinte no topo da área de conteúdo, como faria com a janela, e Voltar restaura por esse id a posição que o leitor deixou. As suas classes vêm de `src/presentation/styles/classes/page.ts`, que o layout administrativo e os esqueletos dos dois layouts também leem, de modo que as duas áreas compartilham a mesma moldura.
 
 ## Abstrações mínimas [#minimal-abstractions]
 
@@ -96,7 +94,7 @@ export const ChapterDialog = ({ chapter, isOpen, onOpenChange }: ChapterDialogPr
 - Um arquivo contém um único componente, com o nome do arquivo e declarado como `export const Name = (...): JSX.Element =>`. Um componente que pode não renderizar nada retorna `JSX.Element | undefined`. Um componente auxiliar é um arquivo próprio ao lado do componente que o renderiza, mesmo quando nada mais o renderiza, e componentes que andam juntos compartilham uma pasta, como explica [Arquivos e nomenclatura](/docs/conventions/files-and-naming). Um arquivo de rota contém seu único componente de página ou de layout, e os primitivos do shadcn mantêm a forma que a CLI do shadcn escreve. Em `src/presentation/components/custom`, nada mais é declarado ao lado do componente: qualquer outra função fica em `src/lib`, em um arquivo utils ou em `src/hooks`.
 - As props são `readonly`, em uma interface `<Name>Props` acima do componente, ou inline quando há uma única prop, e seus tipos partem dos tipos do React, como explica a próxima seção.
 - Os hooks vêm primeiro, na ordem e com o espaçamento descritos em [Estilo de código](/docs/conventions/code-style), depois os callbacks locais e, por fim, o JSX.
-- Um componente não chama nenhum efeito por conta própria. Um efeito fica num hook `src/hooks/use-*.ts` com o nome do sistema externo que ele mantém sincronizado, como o react.dev recomenda em [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks), e o componente chama esse hook. `ref` é uma prop, nunca `forwardRef`. `no-restricted-imports` recusa `useEffect`, `useLayoutEffect` e `useInsertionEffect` fora de `src/hooks/`, e `forwardRef` em qualquer lugar. Depois, `code-style/effect-external-system` só deixa um efeito rodar num arquivo que `EFFECT_SYSTEMS` em `src/platform/lint/effect-systems.ts` lista com esse sistema, e exige que ele retorne uma limpeza, a menos que a entrada diga que não há nada a desfazer. `react/set-state-in-effect` e `react/no-deriving-state-in-effects`, que as categorias `correctness` e `perf` ativam, fazem falhar um setter de estado chamado de forma síncrona no corpo de um efeito. `code-style/dom-only-refs` faz falhar um `useRef` em `src/presentation/` cujo tipo não é um elemento do DOM, então um valor que só os handlers de eventos leem fica num hook em `src/hooks/`.
+- Um componente não chama nenhum efeito por conta própria. Um efeito fica num hook `src/hooks/use-*.ts` com o nome do sistema externo que ele mantém sincronizado, como o react.dev recomenda em [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks), e o componente chama esse hook. `ref` é uma prop, nunca `forwardRef`. `no-restricted-imports` recusa `useEffect`, `useLayoutEffect` e `useInsertionEffect` fora de `src/hooks/`, e `forwardRef` em qualquer lugar. Depois, `code-style/effect-external-system` só deixa um efeito rodar num arquivo que `EFFECT_SYSTEMS` em `src/lib/lint/effect-systems.ts` lista com esse sistema, e exige que ele retorne uma limpeza, a menos que a entrada diga que não há nada a desfazer. `react/set-state-in-effect` e `react/no-deriving-state-in-effects`, que as categorias `correctness` e `perf` ativam, fazem falhar um setter de estado chamado de forma síncrona no corpo de um efeito. `code-style/dom-only-refs` faz falhar um `useRef` em `src/presentation/` cujo tipo não é um elemento do DOM, então um valor que só os handlers de eventos leem fica num hook em `src/hooks/`.
 - A escolha entre dois trechos de JSX é um ternário de uma linha, e o JSX que aparece ou não usa `&&`; tudo o que é mais longo é um retorno antecipado ou um componente pequeno ([Ternários](/docs/conventions/code-style#ternaries-and-early-returns)).
 
 ## As props partem dos tipos do React [#props-come-from-reacts-types]
@@ -105,7 +103,7 @@ As props de um componente partem dos tipos do próprio React, como fazem o [guia
 
 - Um componente que renderiza um único elemento recebe `ComponentProps<"tag">` desse elemento, junta o `className` de quem o chama às próprias classes com `cn` e repassa as demais props ao elemento com spread, como faz `Wordmark`:
 
-```tsx title="src/presentation/components/custom/wordmark.tsx"
+```tsx title="src/presentation/components/custom/navigation/wordmark.tsx"
 export const Wordmark = ({ className, ...props }: Readonly<ComponentProps<"span">>): JSX.Element => (
   <span className={cn("flex items-center gap-2.5 text-foreground", className)} {...props}>
 ```
@@ -113,7 +111,7 @@ export const Wordmark = ({ className, ...props }: Readonly<ComponentProps<"span"
 - Um componente que envolve outro recebe `ComponentProps<typeof Other>` e as repassa, como `PasswordInput` em `custom/auth/password-input.tsx` recebe as props de `InputGroupInput` do shadcn.
 - Qualquer outro componente declara só as próprias props e recebe o conteúdo que envolve por `PropsWithChildren<Own>`.
 
-Nenhum componente tipa à mão `children`, `className` ou um atributo do DOM como `id`, `onClick` ou `aria-label`, e nenhum recebe uma segunda prop de classes, como `menuClassName`, para repassar a um elemento interno. Em vez disso, quem chama compõe: renderiza ele mesmo o elemento interno, com o próprio `className`, e o passa adiante. Duas regras de lint garantem isso em todo lugar, menos nas primitivas do shadcn: `code-style/no-hand-typed-dom-props` faz falhar uma prop tipada à mão, e `react/no-multi-comp`, um segundo componente em um arquivo.
+Nenhum componente tipa à mão `children`, `className` ou um atributo do DOM como `id`, `onClick` ou `aria-label`, e nenhum recebe uma segunda prop de classes, como `menuClassName`, para repassar a um elemento interno. Em vez disso, quem chama compõe: renderiza ele mesmo o elemento interno, com o próprio `className`, e o passa adiante. Duas regras de lint garantem isso: `code-style/no-hand-typed-dom-props` faz falhar uma prop tipada à mão, também nos primitivos do shadcn, e `react/no-multi-comp`, um segundo componente em um arquivo. Só o arquivo de um primitivo tem vários, porque o shadcn publica as partes de um primitivo, como `Card` e `CardHeader`, em um único arquivo.
 
 ## Efeitos, estado e refs [#effects-state-and-refs]
 
@@ -129,7 +127,7 @@ Nenhuma verificação automática encontra tudo isso, então a revisão de códi
 
 ## Nomes de classe
 
-A estilização é feita com utilitários do Tailwind em `className`. As classes condicionais passam por `cn` de `~/src/lib/cn` com a sintaxe de objeto, nunca com um ternário dentro da chamada:
+A estilização é feita com utilitários do Tailwind em `className`. As classes condicionais passam por `cn` de `~/src/integrations/tailwindcss/tailwindcss.utils` com a sintaxe de objeto, nunca com um ternário dentro da chamada:
 
 ```tsx title="src/presentation/components/custom/newsletter/newsletter-form.tsx"
                 className={cn("flex items-center gap-4 border-b transition-colors duration-200 ease-exp", {
@@ -138,11 +136,11 @@ A estilização é feita com utilitários do Tailwind em `className`. As classes
                 })}
 ```
 
-Uma escolha entre duas opções vira duas entradas, a segunda negada, como em `newsletter-form.tsx` acima. As chaves podem ser calculadas: `curriculum-lessons.tsx` escreve `[CURRICULUM_CLASSES.COMPACT_ROW]: compact`. Uma string de classes longa usada mais de uma vez em um arquivo vira uma constante nesse arquivo, como `LINK_CLASSNAME` em `src/presentation/components/custom/navigation/footer.tsx`. Strings de classes compartilhadas por vários arquivos ficam em `src/presentation/components/custom/<area>/<topic>-styles.ts`, como `SECTION_CLASSES` em `section-styles.ts`, e um estilo que vários elementos do mesmo tipo compartilham é um componente com variantes `cva`, como `CtaLink` e `ctaVariants` em `cta-link.tsx`. Um elemento que uma lista longa repete nunca leva uma lista longa de classes própria: o elemento em volta da lista estiliza cada item uma vez só com uma variante arbitrária, como `ChangelogDays` em `changelog-days.tsx` faz com `[&_li>a[aria-label]]:`, porque uma lista de classes em cada item se repete no HTML ([Desempenho](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)).
+Uma escolha entre duas opções vira duas entradas, a segunda negada, como em `newsletter-form.tsx` acima. As chaves podem ser calculadas: `curriculum-lessons.tsx` escreve `[CURRICULUM_CLASSES.COMPACT_ROW]: compact`. Uma string de classes longa usada mais de uma vez em um arquivo vira uma constante nesse arquivo, como `LINK_CLASSNAME` em `src/presentation/components/custom/navigation/footer.tsx`. Strings de classes compartilhadas por vários arquivos ficam em `src/presentation/styles/classes/<area>.ts`, como `SECTION_CLASSES` em `page.ts`, e um estilo que vários elementos do mesmo tipo compartilham é um componente com variantes `cva`, como `CtaLink` e `ctaVariants` em `cta-link.tsx`. Um elemento que uma lista longa repete nunca leva uma lista longa de classes própria: o elemento em volta da lista estiliza cada item uma vez só com uma variante arbitrária, como `ChangelogDays` em `changelog-days.tsx` faz com `[&_li>a[aria-label]]:`, porque uma lista de classes em cada item se repete no HTML ([Desempenho](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)).
 
 Nenhum elemento recebe um `style` inline para uma aparência que uma classe pode dar. `style` leva só um valor conhecido enquanto a página roda, como a largura das colunas da tabela em `data-grid-table.tsx`.
 
-`~/src/lib/cn` é obrigatório, não uma preferência. Ele é `createCn`, montado a partir de `src/integrations/tailwindcss/cn.config.ts` e das tabelas que `bun run generate:cn` grava em `.source/cn-tables.ts`. A configuração registra os tokens tipográficos do projeto (`text-body`, `text-body-sm`, `text-label`, `text-spec`, `text-code`, `text-lead`, `text-title-lg`, `text-title`, `text-statement`, `text-price` e os tamanhos `text-headline-*` e `text-display-*`) como tamanhos de fonte. Um `cn` comum os leria como cores e descartaria uma de duas classes que ele considera conflitantes: `cn("text-body-sm text-muted-foreground", { "text-foreground": true })` perderia o tamanho da fonte. Use esses tokens para a tipografia em vez de tamanhos brutos, e as cores do tema (`text-foreground`, `text-muted-foreground`, `bg-card`) em vez de cores fixas.
+`~/src/integrations/tailwindcss/tailwindcss.utils` é obrigatório, não uma preferência. Ele é `createCn`, montado a partir de `src/integrations/tailwindcss/tailwindcss.cn.config.ts` e das tabelas que `bun run generate:cn` grava em `.source/cn-tables.ts`. A configuração registra os tokens tipográficos do projeto (`text-body`, `text-body-sm`, `text-label`, `text-spec`, `text-code`, `text-lead`, `text-title-lg`, `text-title`, `text-statement`, `text-price` e os tamanhos `text-headline-*` e `text-display-*`) como tamanhos de fonte. Um `cn` comum os leria como cores e descartaria uma de duas classes que ele considera conflitantes: `cn("text-body-sm text-muted-foreground", { "text-foreground": true })` perderia o tamanho da fonte. Use esses tokens para a tipografia em vez de tamanhos brutos, e as cores do tema (`text-foreground`, `text-muted-foreground`, `bg-card`) em vez de cores fixas.
 
 Os cantos tiram o raio da escala conforme o tipo de elemento: `rounded-lg` para superfícies como cards, diálogos e popovers, `rounded-md` para controles como botões, campos e badges, `rounded-sm` para elementos dentro de uma superfície ou de um controle com padding, como os itens de um menu e os gatilhos de abas, e `rounded-full` para círculos e pílulas. Um elemento interno nunca tem um raio maior que o do seu contêiner. A regra de lint `radius/no-off-scale` faz `bun run check` falhar com qualquer outro degrau ou com um raio arbitrário; veja [Tema](/docs/ui/theme#corner-radius).
 
@@ -167,7 +165,7 @@ A 360 px, os cards das outras opções da seção de preços ficavam mais largos
 
 ## Corrija um layout com o componente do shadcn, nunca ajustando espaçamentos [#fix-a-layout-with-the-shadcn-component-never-with-tuned-spacing]
 
-Quando as partes de um controle não se alinham, use o componente do shadcn feito para esse formato; nunca empurre uma parte para o lugar com uma margem ou com padding de um lado só. Um botão feito de partes, como um link ao lado da contagem de estrelas do repositório no GitHub, é um `ButtonGroup` de `button-group.tsx`, como `OpenSourceLink` em `landing-page/components/open-source-link.tsx` o monta: cada parte é um botão próprio, cujo tamanho lhe dá o mesmo padding dos dois lados, e o grupo desenha a borda que as partes compartilham, ou um `ButtonGroupSeparator` entre botões preenchidos.
+Quando as partes de um controle não se alinham, use o componente do shadcn feito para esse formato; nunca empurre uma parte para o lugar com uma margem ou com padding de um lado só. Um botão feito de partes, como um link ao lado da contagem de estrelas do repositório no GitHub, é um `ButtonGroup` de `button-group.tsx`, como `OpenSourceLink` em `landing-page/open-source-link.tsx` o monta: cada parte é um botão próprio, cujo tamanho lhe dá o mesmo padding dos dois lados, e o grupo desenha a borda que as partes compartilham, ou um `ButtonGroupSeparator` entre botões preenchidos.
 
 A contagem de estrelas ficava antes depois de um divisor dentro de um único botão, posicionada com `ml-1` e `pl-3`, e parecia empurrada para um lado em cada um dos três lugares que a mostram: na seção de abertura, cerca de 11 px à esquerda contra 13 px à direita. Uma primeira correção ajustou o padding de cada lugar separadamente; o grupo de botões a substituiu, e agora cada parte tem dos dois lados o padding do próprio botão, 12, 16 ou 20 px conforme o tamanho, onde quer que apareça. O que sobra é o espaçamento lateral dos próprios glifos.
 
@@ -177,7 +175,7 @@ Um ícone ao lado de uma linha de texto, como a estrela ao lado do número, fica
 
 ## Primitivos do shadcn [#shadcn-primitives]
 
-`src/presentation/components/shadcn/` contém os primitivos do shadcn/ui do estilo `aria-lyra` indicado em `components.json`, construídos sobre o React Aria Components. As telas os importam diretamente; não há camada de wrappers. Adicione um primitivo com a CLI do shadcn, e altere o arquivo de um primitivo apenas para corrigir o próprio primitivo, como o seu comportamento de foco ou de acessibilidade, nunca para a aparência de uma única tela. Um componente nosso fica fora do arquivo do primitivo, que assim pode ser comparado com o do registro: o que o primitivo renderiza fica em uma pasta com o nome do primitivo, como `sidebar/sidebar-button.tsx`, e o que as telas renderizam fica em `custom/`, como `tabs-link.tsx`. As props do React Aria diferem dos hábitos do DOM: `onPress`, `isDisabled`, `isOpen` com `onOpenChange`, `isSelected`. Veja [Componentes do shadcn](/docs/ui/shadcn-components) para a tabela completa e para como os primitivos não usados ficam fora do CSS.
+`src/presentation/components/shadcn/` contém os primitivos do shadcn/ui do estilo `aria-lyra` indicado em `components.json`, construídos sobre o React Aria Components. As telas os importam diretamente; não há camada de wrappers. Adicione um primitivo com a CLI do shadcn, e altere o arquivo de um primitivo apenas para corrigir o próprio primitivo, como o seu comportamento de foco ou de acessibilidade, nunca para a aparência de uma única tela. Um componente nosso fica fora do arquivo do primitivo, que assim pode ser comparado com o do registro: o que um primitivo renderiza, ou um link do roteador que `createLink` cria a partir de uma de suas partes, fica em uma pasta com o nome do primitivo, como `sidebar/sidebar-button.tsx` e `button/link-button.tsx`, e qualquer outro fica em `custom/`, como `tabs-link.tsx`. `src/__test__/source-layout.test.ts` falha quando um componente no arquivo de um primitivo não tem o nome dele no próprio. As props do React Aria diferem dos hábitos do DOM: `onPress`, `isDisabled`, `isOpen` com `onOpenChange`, `isSelected`. Veja [Componentes do shadcn](/docs/ui/shadcn-components) para a tabela completa e para como os primitivos não usados ficam fora do CSS.
 
 Quando nenhuma primitiva tem a forma de que um controle precisa, a tela usa o próprio componente do React Aria, nunca um elemento escrito à mão: o botão de reprodução do tour do curso e `back-to-top.tsx` usam `Button` de `react-aria-components`, e a oferta de preços regionais em `regional-pricing.tsx` usa `CheckboxField` e `CheckboxButton`. A oferta estiliza sua caixa pelo estado nativo `:checked` (`group-has-checked:`), e não por `data-selected`, porque o Worker a desmarca no HTML pré-renderizado para quem a recusou, antes de a página hidratar. Um `<button>` nativo fica em `copy-button.tsx`, onde o Motion anima a largura do próprio botão quando o rótulo muda, e em `mobile-menu-button.tsx`, cujos botões de menu e de fechar abrem e fecham o menu do celular pelo `popovertarget` da Popover API antes de os scripts da página rodarem ([Desempenho](/docs/conventions/performance/hydration#the-phone-menu-opens-without-a-script)). Eles tiram a aparência de `buttonVariants` do `button.tsx` do shadcn, por meio de `MobileMenuButton`, e por isso combinam com os botões do shadcn em volta deles. Os botões dos menus de idioma de `locale-menu-trigger.tsx` ([Internacionalização](/docs/features/internationalization#switching-language)) e o botão **Abrir** de `docs-page-actions.tsx` são nativos pelo mesmo motivo e também abrem seus menus pelo `popovertarget`; os de idioma têm a aparência dos links ao lado. Fora o botão de copiar, um controle nativo só é permitido onde um visitante pode acioná-lo enquanto a página carrega, de modo que ele precisa funcionar antes de a página hidratar, e ele é estilizado dessa forma ([Desempenho](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)).
 
@@ -185,7 +183,7 @@ Quando nenhuma primitiva tem a forma de que um controle precisa, a tela usa o pr
 
 Os componentes do React Aria estilizam o seu anel de foco com variantes `data-focus-visible:`, como fazem `select.tsx`, `checkbox.tsx` e `switch.tsx`. O React Aria define `data-focus-visible` apenas para o foco pelo teclado. Já o `:focus-visible` do Chrome também se aplica quando um popover se fecha depois de um clique fora e o React Aria devolve o foco ao seu gatilho, então `focus-visible:` em um gatilho pinta um anel depois de uma interação feita só com o mouse. Links comuns e elementos que não são componentes do React Aria mantêm `focus-visible:`, porque nunca recebem `data-focus-visible`; é por isso que `button-variants.ts`, que também estiliza links, usa `focus-visible:`. O `outline-none` do Tailwind define o estilo do contorno como `none`, que `data-focus-visible:outline-2` mantém; por isso, um gatilho do React Aria que esconde o anel do próprio navegador acrescenta `data-focus-visible:outline-solid`, como faz o gatilho da paleta de comandos do admin. `outline-hidden` define o mesmo estilo `none`. Um elemento comum não esconde o anel de jeito nenhum: a camada base de `globals.css` desenha um contorno `--ring` de 2px em volta de todo link, `summary` e elemento com `tabindex` que recebe o foco pelo teclado, e os seus utilitários `focus-visible:` só ajustam esse anel, como faz o seletor de idioma do rodapé. `e2e/specs/focus-rings.spec.ts` verifica um controle de cada tipo.
 
-Depois de uma troca de página, `src/lib/navigation-focus.ts` move o foco do link pressionado para o `<main>` da nova página, que o `globals.css` deixa sem anel, então uma tecla pressionada depois não desenha anel em volta de um link do cabeçalho e um leitor de tela começa pelo conteúdo novo.
+Depois de uma troca de página, `src/lib/navigation/navigation-focus.ts` move o foco do link pressionado para o `<main>` da nova página, que o `globals.css` deixa sem anel, então uma tecla pressionada depois não desenha anel em volta de um link do cabeçalho e um leitor de tela começa pelo conteúdo novo.
 
 ## Uma sobreposição que está fechando deixa os toques passarem
 
@@ -195,9 +193,8 @@ O React Aria mantém um popover, um menu, um tooltip ou uma caixa de diálogo na
 
 Um provider cujo valor muda depois da hidratação nunca envolve um `<Outlet />` de rota. Ele é montado ao lado dos componentes que o consomem:
 
-- `AriaProvider` envolve o outlet raiz em `__root.tsx` e `TranslationsProvider` envolve o corpo do documento, porque todas as telas precisam deles e os seus valores estão prontos na hidratação.
+- `AriaProvider` envolve o outlet raiz em `__root.tsx` e `TranslationsProvider` envolve o corpo do documento, porque todas as telas precisam deles e os seus valores estão prontos na hidratação. Há um provider por biblioteca: o `TranslationsProvider` também dá ao use-intl o fuso horário, que os guards de `/app`, `/admin` e `/auth` colocam no contexto da rota a partir da sessão, de modo que nenhum layout aninha um segundo.
 - `ThemeProvider` envolve apenas o `Toaster` em `__root.tsx` e o `ThemeSwitch` em `_site.docs.tsx`.
-- `SessionTimeZoneProvider` envolve os layouts de `/app`, `/admin` e `/auth`, que são renderizados a cada requisição com a sessão já no cache de queries, então o seu fuso está pronto na hidratação e só muda quando o usuário salva um novo.
 - `MotionProvider` envolve apenas as partes de uma página que animam, como as seções da landing page e os cards dos planos em `license-tiers.tsx`; [Providers](/docs/architecture/providers) lista todos os lugares em que ele é montado.
 
 O motivo, medido, está em [Desempenho](/docs/conventions/performance).

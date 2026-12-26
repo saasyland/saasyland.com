@@ -1,6 +1,6 @@
 import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
-import { and, eq, isNull } from "drizzle-orm"
+import { and, eq } from "drizzle-orm"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -11,6 +11,7 @@ import { recordRequestAuditEvent } from "~/src/modules/audit-log/use-cases/recor
 import { INVITATION_MUTATION_KEYS } from "~/src/modules/invitation/invitation.constants"
 import { invitation } from "~/src/modules/invitation/invitation.schema"
 import type { Invitation } from "~/src/modules/invitation/invitation.types"
+import { unansweredInvitation } from "~/src/modules/invitation/invitation.utils"
 import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
 
 export const revokeInvitation = createServerFn({ method: "POST" })
@@ -20,7 +21,7 @@ export const revokeInvitation = createServerFn({ method: "POST" })
     const rows = await db
       .update(invitation)
       .set({ revokedAt: new Date(), revokedBy: context.auth.user.id })
-      .where(and(eq(invitation.id, data.id), isNull(invitation.acceptedAt), isNull(invitation.revokedAt)))
+      .where(and(eq(invitation.id, data.id), unansweredInvitation))
       .returning({ email: invitation.email })
     const revoked = foundRow(rows)
 

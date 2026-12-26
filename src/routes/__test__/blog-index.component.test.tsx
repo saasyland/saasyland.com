@@ -7,9 +7,6 @@ import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { fill } from "~/src/platform/testing/lib/fill"
-import { present } from "~/src/platform/testing/lib/present"
-
 import { getTestMessages, matchedText, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
@@ -26,6 +23,9 @@ import {
 } from "~/src/routes/__test__/fixtures/blog-router"
 
 import { BLOG_ARCHIVE, BLOG_SORT, BLOG_TAG } from "~/src/data/blog"
+
+import { fill } from "~/src/lib/testing/lib/fill"
+import { present } from "~/src/lib/testing/lib/present"
 
 import { PostArchive } from "~/src/presentation/components/custom/blog/post-archive"
 import { PostFinderLayout } from "~/src/presentation/components/custom/blog/post-finder-layout"
@@ -222,7 +222,7 @@ describe("searching, filtering and sorting the blog", () => {
     const topics = within(screen.getByRole("radiogroup", { name: archiveMessages.topics }))
 
     expect(topics.getAllByRole("radio").map((radio) => radio.textContent)).toStrictEqual([
-      `${archiveMessages.allTopics}${String(ARCHIVE.length)}`,
+      `${archiveMessages.allTopics}${ARCHIVE.length}`,
       `${pagesBlogMessages.tags[BLOG_TAG.AUTH]}1`,
       `${pagesBlogMessages.tags[BLOG_TAG.PAYMENTS]}1`,
       `${pagesBlogMessages.tags[BLOG_TAG.RELEASE]}1`,
@@ -372,7 +372,7 @@ describe("choosing a topic and a sort with the keyboard", () => {
 
 describe("loading more posts", () => {
   const MANY = Array.from({ length: BLOG_ARCHIVE.PAGE_SIZE + 2 }, (_, index) =>
-    postSummary({ fields: { date: new Date(Date.UTC(2026, 10, 30 - index)).toISOString() }, slug: `post-${String(index + 1)}` }),
+    postSummary({ fields: { date: new Date(Date.UTC(2026, 10, 30 - index)).toISOString() }, slug: `post-${index + 1}` }),
   )
 
   it("shows the next page in place, keeping it in the address, through a link to the archive page that works without JavaScript", async () => {
@@ -381,7 +381,7 @@ describe("loading more posts", () => {
     const more = screen.getByRole("link", { name: plPagesBlogMessages.archive.loadMore })
 
     expect(more).toHaveAttribute("href", "/pl-PL/blog/page/2")
-    expect(screen.getByText(`Wyświetlono ${String(BLOG_ARCHIVE.PAGE_SIZE)} z ${String(MANY.length)}`)).toBeVisible()
+    expect(screen.getByText(`Wyświetlono ${BLOG_ARCHIVE.PAGE_SIZE} z ${MANY.length}`)).toBeVisible()
     expect(polishRows()).toHaveLength(BLOG_ARCHIVE.PAGE_SIZE)
 
     await user.click(more)

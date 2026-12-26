@@ -7,9 +7,9 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import * as zod from "zod"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
-
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/programs/executables"
 
 const CERTIFICATE_DAYS = "1"
 const CERTIFICATE_FILE = "certificate.pem"
@@ -79,6 +79,6 @@ export const startHttpsProxy = async (upstream: string): Promise<HttpsProxy> => 
       await once(server, "close")
     },
 
-    origin: `${HTTPS_SCHEME}://${target.hostname}:${String(port)}`,
+    origin: `${HTTPS_SCHEME}://${target.hostname}:${port}`,
   }
 }

@@ -4,10 +4,10 @@ import { readFile, readdir } from "node:fs/promises"
 import { join } from "node:path"
 import * as zod from "zod"
 
-import { SERVER_DIR } from "~/src/platform/build-output"
-import { BUILD_FILES_DIRECTORY } from "~/src/platform/static-files"
-
 import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+import { BUILD_FILES_DIRECTORY } from "~/src/modules/_core/constants/static-files"
+
+import { SERVER_DIR } from "~/src/lib/build/build-output"
 
 import { ownAddress } from "~/e2e/fixtures/address"
 

@@ -20,7 +20,7 @@ metaTitle: "Аналітика без cookie: перегляди та ворон
 
 У браузері нічого не зберігається, і до сторінок не додається жодного скрипту. До Cloudflare Workers Analytics Engine, у набір даних `saasyland_page_views`, надходять події двох видів:
 
-- **Сторінка, завантажена з Worker.** `runWorkerFirst` у `cloudflare.config.ts` надсилає до Worker кожен HTML-запит, зокрема й до попередньо відрендерених сторінок, а `countPageView` у `src/lib/page-view-counter.ts`, який запис `DOCUMENT_REWRITES` у `src/platform/worker/document-rewrites.ts` завантажує через `waitUntil`, коли сторінка вже надсилається, рахує кожну HTML-сторінку, яку Worker повертає у відповідь на навігацію браузера: `GET` із `Sec-Fetch-Mode: navigate` і `Sec-Fetch-Dest: document`, без заголовка попереднього завантаження, від браузера, чий user agent не називає себе краулером чи Lighthouse. Це сторінки, відкриті з іншого сайту або завантажені напряму: перша сторінка візиту, перезавантаження чи сторінка, відкрита в новій вкладці. Посилання всередині сайту рендерить наступну сторінку в браузері, не запитуючи її у Worker, тож відкриті так сторінки не враховуються, і браузер нічого про них не надсилає. Адмінпанель і кабінет клієнта не враховуються.
+- **Сторінка, завантажена з Worker.** `runWorkerFirst` у `cloudflare.config.ts` надсилає до Worker кожен HTML-запит, зокрема й до попередньо відрендерених сторінок, а `countPageView` у `src/integrations/cloudflare-analytics-engine/analytics-engine.page-views.ts`, який `PAGE_VIEW_TASKS` у `src/integrations/cloudflare-workers/workers.document-rewrites.ts` виконує для кожної сторінки, рахує кожну HTML-сторінку, яку Worker повертає у відповідь на навігацію браузера: `GET` із `Sec-Fetch-Mode: navigate` і `Sec-Fetch-Dest: document`, без заголовка попереднього завантаження, від браузера, чий user agent не називає себе краулером чи Lighthouse. Це сторінки, відкриті з іншого сайту або завантажені напряму: перша сторінка візиту, перезавантаження чи сторінка, відкрита в новій вкладці. Посилання всередині сайту рендерить наступну сторінку в браузері, не запитуючи її у Worker, тож відкриті так сторінки не враховуються, і браузер нічого про них не надсилає. Адмінпанель і кабінет клієнта не враховуються.
 - **Розпочата оплата.** `createCheckout` у `src/modules/order/order.checkout.ts` рахує кожну оплату, яку розпочинає в Polar, разом із пакетом продукту.
 
 Кожна подія записує лише ці поля:
@@ -58,7 +58,7 @@ metaTitle: "Аналітика без cookie: перегляди та ворон
 7. **Активовані ліцензії**, з першої активації кожної ліцензії.
 8. **Згенеровані проєкти**, з першого завантаження шаблону за кожною ліцензією.
 
-`getSalesFunnel` у `src/modules/order/use-cases/get-sales-funnel.ts` читає кроки з бази даних, а `getTraffic` у `src/lib/analytics.ts` — кроки з Analytics Engine.
+`getSalesFunnel` у `src/modules/order/use-cases/get-sales-funnel.ts` читає кроки з бази даних, а `getTraffic` у `src/integrations/cloudflare-analytics-engine/analytics-engine.traffic.ts` — кроки з Analytics Engine.
 
 ## Утримання та відтік
 
@@ -70,7 +70,7 @@ metaTitle: "Аналітика без cookie: перегляди та ворон
 2. На панелі Cloudflare створіть API-токен із дозволом **Account Analytics Read** для облікового запису.
 3. Додайте його до Worker як `CLOUDFLARE_ANALYTICS_TOKEN`, наприклад командою `vp exec cf workers secrets update CLOUDFLARE_ANALYTICS_TOKEN --worker <name>` з іменем (`name`) продакшн-Worker у `cloudflare.config.ts`. Розгортання зберігає секрети, яких не завантажує, тож токен лишається між розгортаннями. SQL API також потрібен `CLOUDFLARE_ACCOUNT_ID` — секрет, який уже використовує Drizzle Kit.
 
-Доки токен не задано, розділи з трафіком повідомляють про це й посилаються сюди, а воронка позначає кроки, яких не може порахувати; утримання та відтік показуються й далі. Режим `test` оголошує обидва секрети, а `.env.test` містить фіктивні значення, які перевіряє дублер постачальника в `src/platform/testing/mocks/analytics-engine.ts`, тож жоден тест не звертається до Cloudflare.
+Доки токен не задано, розділи з трафіком повідомляють про це й посилаються сюди, а воронка позначає кроки, яких не може порахувати; утримання та відтік показуються й далі. Режим `test` оголошує обидва секрети, а `.env.test` містить фіктивні значення, які перевіряє дублер постачальника в `src/lib/testing/mocks/analytics-engine.ts`, тож жоден тест не звертається до Cloudflare.
 
 `cloudflare.config.ts` також вмикає `observability` для Workers, тож журнали Worker, зокрема вивід `console.error` невдалих серверних функцій і невдалого запиту до Analytics Engine, доступні на панелі Cloudflare. Він також вмикає трейси Workers, які без коду вимірюють кожен виклик D1, KV, R2 і `fetch` у запиті, для частки запитів, яку задає `TRACES_HEAD_SAMPLING_RATE`, і Workers Issues, що групує в проблеми неперехоплені винятки, невдалі виклики, відповіді `5xx` і зафіксовані помилки ([Traces](https://developers.cloudflare.com/workers/observability/traces/), [Issues](https://developers.cloudflare.com/workers/observability/issues/)).
 

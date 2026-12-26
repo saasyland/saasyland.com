@@ -25,7 +25,7 @@ import { FormLanguages } from "~/src/presentation/components/custom/admin/form-l
 import { NewsletterIssueField } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-field"
 import { NewsletterIssuePreview } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-preview"
 import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
-import { ConfirmDialog } from "~/src/presentation/components/custom/confirm-dialog"
+import { ConfirmDialog } from "~/src/presentation/components/custom/feedback/confirm-dialog"
 
 const NEW_ISSUE: NewsletterIssue["issueTexts"] = { body: { [I18N.DEFAULT_LOCALE]: "" }, subject: { [I18N.DEFAULT_LOCALE]: "" } }
 
@@ -42,7 +42,7 @@ export const NewsletterIssueForm = (): JSX.Element => {
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: () => {
-      if (issueId.length === 0) {
+      if (issueId === "") {
         setIssueId(v7())
       }
 

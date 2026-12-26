@@ -5,9 +5,6 @@ import { createHash } from "node:crypto"
 import { createFormatter, createTranslator } from "use-intl"
 import { assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { createPolarOrder } from "~/src/platform/testing/mocks/polar"
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -17,6 +14,9 @@ import { license } from "~/src/modules/license/license.schema"
 import { sendLicenseRevocationEmail } from "~/src/modules/license/use-cases/send-license-revocation-email"
 import { ORDER_CHECKOUT_METADATA } from "~/src/modules/order/order.constants"
 import { user } from "~/src/modules/user/user.schema"
+
+import { createPolarOrder } from "~/src/lib/testing/mocks/polar"
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import plMessages from "~/messages/pl-PL/emails.license-revocation-email.json"
 import { CONTACT_EMAIL } from "~/src/presentation/branding"

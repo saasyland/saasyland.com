@@ -2,14 +2,14 @@ import { getCookies, getSessionCookie } from "better-auth/cookies"
 import { readFileSync } from "node:fs"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { runElementHandler } from "~/src/platform/testing/lib/run-element-handler"
-
 import { AUTH_COOKIES, LAST_LOGIN_METHOD_COOKIE, LOGIN_METHOD } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { CACHE_CONTROL, CACHE_CONTROL_HEADER } from "~/src/modules/_core/constants/api"
 import { SESSION_ATTRIBUTE, SESSION_COOKIE_NAMES } from "~/src/modules/session/session.constants"
 import { carriesSessionCookie, markSession } from "~/src/modules/session/session.rewrite"
+
+import { runElementHandler } from "~/src/lib/testing/lib/run-element-handler"
 
 import { APP_SLUG } from "~/src/presentation/branding"
 

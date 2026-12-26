@@ -19,8 +19,8 @@ import { moneyOf } from "~/src/modules/order/order.utils"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { holdLock } from "~/src/modules/rate-limit/rate-limit.lock"
 
-import { logger } from "~/src/lib/logger"
-import { attemptExpected } from "~/src/lib/result"
+import { logger } from "~/src/lib/errors/logger"
+import { attemptExpected } from "~/src/lib/errors/result"
 
 const refundOf = ({ amount, currency, id, status }: models.Refund) => ({
   amount: moneyOf({ code: currency, minorUnits: amount }),

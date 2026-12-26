@@ -13,9 +13,10 @@ import { useRole } from "~/src/hooks/use-role"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
-import { DASHBOARD_LIST_CLASS } from "~/src/presentation/components/custom/admin/dashboard/dashboard-styles"
 import { UnlicensedOrderActions } from "~/src/presentation/components/custom/admin/license/unlicensed-order-actions"
 import { UnlicensedOrdersEmpty } from "~/src/presentation/components/custom/admin/license/unlicensed-orders-empty"
+
+import { DASHBOARD_LIST_CLASS } from "~/src/presentation/styles/classes/dashboard"
 
 export const UnlicensedOrders = (): JSX.Element => {
   const t = useTranslations("dashboard.license.unlicensedOrders")

@@ -5,7 +5,7 @@ import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/src/presentation/components/shadcn/table"
 
-import { TableContainer } from "~/src/presentation/components/custom/table-container"
+import { TableContainer } from "~/src/presentation/components/custom/data-grid/table-container"
 
 const CONTROL_BUTTONS = ["columns", "export", "reset"] as const
 

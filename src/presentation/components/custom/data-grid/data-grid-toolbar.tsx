@@ -24,7 +24,7 @@ export const DataGridToolbar = (): JSX.Element => {
   return (
     <div className="@container/toolbar flex flex-col border-b border-border/70" data-slot="data-grid-toolbar">
       <div className="flex flex-wrap items-center gap-2 px-3 py-2.5">
-        {typeof searchLabel === "string" && <DataGridSearch label={searchLabel} />}
+        {searchLabel && <DataGridSearch label={searchLabel} />}
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <DataGridToolbarDensityToggle />
           <DataGridToolbarColumnsMenu />

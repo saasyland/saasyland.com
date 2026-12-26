@@ -17,9 +17,9 @@ import { type AbstractIntlMessages, type Messages, _createCache, _createIntlForm
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { loadLocaleMessages } from "~/src/platform/translations/i18n-messages"
-
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
+import { loadLocaleMessages } from "~/src/lib/translations/i18n-messages"
 
 const MESSAGE_KEY = "message"
 

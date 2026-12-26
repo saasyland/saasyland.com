@@ -25,7 +25,7 @@ metaDescription: "TanStack Start у цьому застосунку: файло�
 
 ## Попередній рендеринг
 
-Плагін TanStack Start у `vite.config.ts` вмикає попередній рендеринг з обходом посилань, а `shouldPrerender` (`src/lib/prerender.ts`) фільтрує пройдені шляхи. `build:preview`, `build:production` і `build:test` попередньо рендерять публічні сторінки (лендинг, юридичні сторінки, блог і документацію) у кожній локалі. Фільтр пропускає <RepositoryFact name="requestRenderedRoutes" /> (`REQUEST_RENDERED_ROUTES`) з префіксом локалі чи без нього, а також посилання, що містять `?` або `#`, і шляхи з розширенням файлу. Пропущені сторінки рендеряться у Worker для кожного запиту.
+Плагін TanStack Start у `vite.config.ts` вмикає попередній рендеринг з обходом посилань, а `shouldPrerender` (`src/integrations/cloudflare-workers/workers.prerender.ts`) фільтрує пройдені шляхи. `build:preview`, `build:production` і `build:test` попередньо рендерять публічні сторінки (лендинг, юридичні сторінки, блог і документацію) у кожній локалі. Фільтр пропускає <RepositoryFact name="requestRenderedRoutes" /> (`REQUEST_RENDERED_ROUTES`) з префіксом локалі чи без нього, а також посилання, що містять `?` або `#`, і шляхи з розширенням файлу. Пропущені сторінки рендеряться у Worker для кожного запиту.
 
 ## Пов’язані посібники
 

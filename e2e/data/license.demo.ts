@@ -51,6 +51,6 @@ export const DEMO_GUEST_ORDERS: readonly DemoOrder[] = [
   { buyer: { name: "Northwind Studio" }, country: "CA", currency: DEFAULT_CURRENCY_CODE, daysAgo: 9, tier: LICENSE_TIER.AGENCY },
 ]
 
-export const demoOrderId = ({ buyer: { name }, daysAgo }: DemoOrder): string => demoId(`order:${name}:${String(daysAgo)}`)
+export const demoOrderId = ({ buyer: { name }, daysAgo }: DemoOrder): string => demoId(`order:${name}:${daysAgo}`)
 
 export const DEMO_LEARNER_ORDER_ID = demoOrderId(DEMO_LEARNER_ORDER)

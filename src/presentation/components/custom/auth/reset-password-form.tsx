@@ -23,10 +23,11 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
 
 import { AuthError } from "~/src/presentation/components/custom/auth/auth-error"
-import { AUTH_FIELD_CLASSES } from "~/src/presentation/components/custom/auth/auth-styles"
 import { PasswordInput } from "~/src/presentation/components/custom/auth/password-input"
 import { PasswordRequirements } from "~/src/presentation/components/custom/auth/password-requirements"
-import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
+import { ValidationFieldError } from "~/src/presentation/components/custom/feedback/validation-field-error"
+
+import { AUTH_FIELD_CLASSES } from "~/src/presentation/styles/classes/auth"
 
 import { ROUTES } from "~/src/routes"
 
@@ -144,7 +145,7 @@ export const ResetPasswordForm = (): JSX.Element => {
         type="submit"
       >
         {resetPassword.isPending && <Loader2 aria-hidden className="size-4 animate-spin" strokeWidth={1.5} />}
-        {t(resetPassword.isPending ? "submitting" : "submit")}
+        {resetPassword.isPending ? t("submitting") : t("submit")}
       </Button>
     </form>
   )

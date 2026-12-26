@@ -2,37 +2,34 @@ import "@tanstack/react-start/server-only"
 
 import { and, eq } from "drizzle-orm"
 
-import { COURSE_COVER_PATH_PREFIX } from "~/src/platform/static-files"
-
+import { serveStoredImage } from "~/src/integrations/cloudflare-r2/r2.delivery"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { CACHE_CONTROL, CACHE_CONTROL_HEADER, HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { SITEMAP_CONTENT_TYPE } from "~/src/modules/_core/constants/seo"
+import { COURSE_COVER_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
-import { COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { COURSE_COVER_EDGE_CACHE_NAME, COURSE_STATUS } from "~/src/modules/course/course.constants"
 import { COURSE_COVER_FORMATS } from "~/src/modules/course/course.cover"
 import { course } from "~/src/modules/course/course.schema"
-import { coursePath, isOpenToVisitors, lessonPath } from "~/src/modules/course/course.utils"
+import { coursePath, isFreePreview, lessonPath } from "~/src/modules/course/course.utils"
 import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 import { isBeingRecorded, playableVideo } from "~/src/modules/lesson/lesson.playable"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { video } from "~/src/modules/video/video.schema"
 
-import { emptyResponse } from "~/src/lib/http"
-import { serveStoredImage } from "~/src/lib/media-delivery"
-import { type SitemapPage, buildSitemap, localizedSitemapPages, newestModified } from "~/src/lib/sitemap"
+import { emptyResponse } from "~/src/lib/http/http"
+import { type SitemapPage, buildSitemap, localizedSitemapPages, newestModified } from "~/src/lib/seo/sitemap"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
-
-const EDGE_CACHE_NAME = "covers"
 
 const COVER_PATH = new URLPattern({
   pathname: String.raw`${COURSE_COVER_PATH_PREFIX}/:courseId([0-9a-f\-]{36})/:file([0-9a-f\-]{36}(?:-\d{1,4})?\.[a-z]{3,4})`,
 })
 
-export const serveCover = (request: Request): Promise<Response> =>
-  serveStoredImage({ cacheName: EDGE_CACHE_NAME, formats: COURSE_COVER_FORMATS, pattern: COVER_PATH, request })
+export const serveCover = ({ request }: { readonly request: Request }): Promise<Response> =>
+  serveStoredImage({ cacheName: COURSE_COVER_EDGE_CACHE_NAME, formats: COURSE_COVER_FORMATS, pattern: COVER_PATH, request })
 
 const publishedCourse = eq(course.status, COURSE_STATUS.PUBLISHED)
 
@@ -83,7 +80,7 @@ const listCoursePages = async (): Promise<SitemapPage[]> => {
 
     return {
       lessons: courseLessons
-        .filter((part) => isOpenToVisitors({ access: part.access, recording: isBeingRecorded(part) }))
+        .filter((part) => isFreePreview({ access: part.access, recording: isBeingRecorded(part) }))
         .flatMap((part) =>
           localizedSitemapPages({
             baseUrl: APP_URL,
@@ -109,11 +106,7 @@ const listCoursePages = async (): Promise<SitemapPage[]> => {
 
 export const coursePagesModified = async (): Promise<string> => newestModified(await listCoursePages())
 
-export const serveCourseSitemap = async (request: Request): Promise<Response> => {
-  if (new URL(request.url).pathname !== ROUTES.SITEMAPS.COURSES) {
-    return emptyResponse({ status: HTTP_STATUS.NOT_FOUND })
-  }
-
+export const serveCourseSitemap = async ({ request }: { readonly request: Request }): Promise<Response> => {
   const headers = { [CACHE_CONTROL_HEADER]: CACHE_CONTROL.HOURLY, "Content-Type": SITEMAP_CONTENT_TYPE }
   if (request.method === HTTP_METHOD.HEAD) {
     return emptyResponse({ headers, status: HTTP_STATUS.OK })

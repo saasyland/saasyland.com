@@ -20,17 +20,19 @@ import { attachmentFileNameOf } from "~/src/modules/lesson-attachment/lesson-att
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
 import type { LessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.types"
 import { attachmentTarget } from "~/src/modules/lesson-attachment/lesson-attachment.utils"
+import { opensPurchase } from "~/src/modules/lesson/lesson.access"
 import { LESSON_FORMAT, LESSON_QUERY_KEYS, LESSON_STALE_MS, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 import { playableVideo } from "~/src/modules/lesson/lesson.playable"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
-import { recordPaidLessonOpened, recordsOpening, resolveStoredViewer } from "~/src/modules/lesson/lesson.viewer"
+import { resolveStoredViewer } from "~/src/modules/lesson/lesson.viewer"
 import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
+import { recordLessonOpened } from "~/src/modules/license/use-cases/record-lesson-opened"
 import { createPlayback } from "~/src/modules/video/video.playback"
 import { video } from "~/src/modules/video/video.schema"
 import type { Video } from "~/src/modules/video/video.types"
 
-import { withRequest } from "~/src/lib/with-request"
+import { withRequest } from "~/src/lib/http/with-request"
 
 const readDetails = ({ courseId, lessonSlug }: { readonly courseId: string; readonly lessonSlug: string }) =>
   db
@@ -93,9 +95,9 @@ interface LessonStream {
   readonly video: Pick<Video["select"], "captionLocales" | "id"> | null
 }
 
-const signStream = async ({ entry, video: stream }: LessonStream): Promise<{ readonly playback?: Video["playback"] }> => {
-  if (stream && isPlayable(entry)) {
-    return { playback: await createPlayback({ now: Date.now(), secret: env.AUTH_SECRET, video: stream }) }
+const signStream = async (stream: LessonStream): Promise<{ readonly playback?: Video["playback"] }> => {
+  if (stream.video && isPlayable(stream.entry)) {
+    return { playback: await createPlayback({ now: Date.now(), secret: env.AUTH_SECRET, video: stream.video }) }
   }
 
   return {}
@@ -121,29 +123,29 @@ export const getLesson = createServerFn({ method: "GET" })
       readDetails({ courseId: row.id, lessonSlug }),
       readAttachments({ courseId: row.id, lessonSlug }),
     ])
-    const { lesson: entry, next, previous } = locateLesson({ lessons: courseLessons(outline), slug: lessonSlug })
+    const located = locateLesson({ lessons: courseLessons(outline), slug: lessonSlug })
 
-    if (entry && details) {
-      const withheld = preload && recordsOpening(entry, viewer)
-      const shown = { ...entry, locked: entry.locked || withheld }
+    if (located.lesson && details) {
+      const withheld = preload && opensPurchase({ access: located.lesson.access, viewer })
+      const shown = { ...located.lesson, locked: located.lesson.locked || withheld }
       const hidesText = shown.locked && shown.format === LESSON_FORMAT.TEXT
       const [lessonAttachments, stream] = await Promise.all([
         Promise.all(attachments.map(({ attachment }) => publicAttachment({ attachment, locale, unlocked: !shown.locked }))),
         signStream({ entry: shown, video: details.video }),
-        ...(withheld ? [] : [recordPaidLessonOpened({ lesson: entry, viewer })]),
+        ...(withheld ? [] : [recordLessonOpened({ lesson: located.lesson, viewer })]),
       ])
 
       return {
         ...outline,
         lesson: {
-          ...entry,
+          ...located.lesson,
           attachments: lessonAttachments,
           captionLocales: details.video?.captionLocales ?? [],
           description: hidesText ? "" : localize({ locale, text: details.description }),
           keyMoments: details.keyMoments.map(({ label, seconds }) => ({ label: localize({ locale, text: label }), seconds })),
         },
-        next,
-        previous,
+        next: located.next,
+        previous: located.previous,
         withheld,
         ...stream,
       }
@@ -154,18 +156,18 @@ export const getLesson = createServerFn({ method: "GET" })
 
 type LessonAddress = Omit<Lesson["getLesson"], "preload">
 
-export const lessonQuery = (input: LessonAddress) =>
+export const lessonQuery = ({ courseSlug, lessonSlug, locale }: LessonAddress) =>
   queryOptions({
-    queryFn: () => getLesson({ data: input }),
-    queryKey: [...LESSON_QUERY_KEYS.DETAIL, input.locale, input.courseSlug, input.lessonSlug],
+    queryFn: () => getLesson({ data: { courseSlug, lessonSlug, locale } }),
+    queryKey: [...LESSON_QUERY_KEYS.DETAIL, locale, courseSlug, lessonSlug],
     staleTime: LESSON_STALE_MS,
   })
 
-const lessonPreloadQuery = (input: LessonAddress) =>
+const lessonPreloadQuery = ({ courseSlug, lessonSlug, locale }: LessonAddress) =>
   queryOptions({
     gcTime: 0,
-    queryFn: () => getLesson({ data: { ...input, preload: true } }),
-    queryKey: [...LESSON_QUERY_KEYS.PRELOAD, input.locale, input.courseSlug, input.lessonSlug],
+    queryFn: () => getLesson({ data: { courseSlug, lessonSlug, locale, preload: true } }),
+    queryKey: [...LESSON_QUERY_KEYS.PRELOAD, locale, courseSlug, lessonSlug],
   })
 
 interface LessonLoad {

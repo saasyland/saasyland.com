@@ -8,7 +8,7 @@ import { VIDEO_UPLOAD_ACCEPTED_TYPES } from "~/src/modules/video-upload/video-up
 
 import { useVideoUpload } from "~/src/hooks/use-video-upload"
 
-import { chosenFile } from "~/src/lib/chosen-file"
+import { chosenFile } from "~/src/lib/files/chosen-file"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 

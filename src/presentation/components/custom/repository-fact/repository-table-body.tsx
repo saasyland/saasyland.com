@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import type { Cell } from "~/src/lib/repository-tables"
+import type { Cell } from "~/src/lib/docs/repository-tables"
 
 import { CellValue } from "~/src/presentation/components/custom/repository-fact/cell-value"
 

@@ -9,7 +9,7 @@ import { ORDER_REFUND_COMMENT_MAX_LENGTH, ORDER_REFUND_VALIDATION } from "~/src/
 import { Field, FieldDescription, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Textarea } from "~/src/presentation/components/shadcn/textarea"
 
-import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
+import { ValidationFieldError } from "~/src/presentation/components/custom/feedback/validation-field-error"
 
 export const RefundCommentField = ({ field }: { readonly field: StringField }): JSX.Element => {
   const t = useTranslations("pages.admin.orders.detail.refund")

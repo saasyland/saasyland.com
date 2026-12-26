@@ -5,14 +5,14 @@ import { getRequest } from "@tanstack/react-start/server"
 import { act, renderHook } from "@testing-library/react"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { TestProviders, createTestRouter } from "~/src/platform/testing/lib/render"
-
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
 
 import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
 
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
+
+import { TestProviders, createTestRouter } from "~/src/lib/testing/lib/render"
 
 import { ROUTES } from "~/src/routes"
 

@@ -83,7 +83,7 @@ export const startCheckout = createServerFn({ method: "POST" })
       throw new AppError(ERROR_CODES.LICENSE_ACTIVE)
     }
 
-    const purchase = new URLSearchParams({ ...(redirect !== undefined && { redirect }), tier })
+    const purchase = new URLSearchParams({ ...(redirect && { redirect }), tier })
     const price = await tierPrice({ current, tier })
 
     return createCheckout({

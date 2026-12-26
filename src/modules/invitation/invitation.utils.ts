@@ -10,7 +10,7 @@ import {
 import { invitation } from "~/src/modules/invitation/invitation.schema"
 import type { Invitation } from "~/src/modules/invitation/invitation.types"
 
-import { randomHex, sha256Hex } from "~/src/lib/hex"
+import { randomHex, sha256Hex } from "~/src/lib/crypto/hex"
 
 export const invitationStatus = ({
   acceptedAt,
@@ -41,5 +41,7 @@ export const issueInvitationToken = async (): Promise<{ readonly token: string; 
   return { token, tokenHash: await sha256Hex(token) }
 }
 
+export const unansweredInvitation = and(isNull(invitation.acceptedAt), isNull(invitation.revokedAt))
+
 export const openInvitation = ({ now, tokenHash }: { readonly now: Date; readonly tokenHash: string }): SQL | undefined =>
-  and(eq(invitation.tokenHash, tokenHash), isNull(invitation.acceptedAt), isNull(invitation.revokedAt), gt(invitation.expiresAt, now))
+  and(eq(invitation.tokenHash, tokenHash), unansweredInvitation, gt(invitation.expiresAt, now))

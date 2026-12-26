@@ -10,7 +10,7 @@ The saasyland.com repository is one TanStack Start application that runs as a Cl
 - **Modules** (`src/modules/<table>`) exist only for real database tables. A module owns the table's Drizzle schema, Zod schemas, constants, types and the use cases that read or change it.
 - **Integrations** (`src/integrations/<vendor>`) configure third-party libraries and services.
 - **Presentation** (`src/presentation`) holds shadcn primitives, application components, React Email templates, styles, theme and branding.
-- **Platform** (`src/platform`) is what the app is built, checked and run on: the Worker's request flow, the build and dev plugins, the test runtime and the lint plugins.
+- **Platform** (`src/integrations/cloudflare-workers`, `src/lib`) is what the app is built, checked and run on: the Worker's request flow, the build and dev plugins, the test runtime and the lint plugins.
 - **Shared code** lives in `src/lib` (functions), `src/hooks` and `src/providers`, and **product content**, such as the menus, the licence tiers and the terms, in `src/data`.
 
 ## Rules that shape the code

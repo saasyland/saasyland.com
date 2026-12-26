@@ -3,8 +3,6 @@ import type { SQLiteTable } from "drizzle-orm/sqlite-core"
 import { inspect } from "node:util"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-
 import {
   AUTH_TEST_PASSWORD,
   browserRequest,
@@ -19,11 +17,13 @@ import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { session } from "~/src/modules/session/session.schema"
 import { user } from "~/src/modules/user/user.schema"
 
+import { present } from "~/src/lib/testing/lib/present"
+
 import { ROUTES } from "~/src/routes"
 
 const MOVED_TABLE = sql.identifier("moved_table")
 
-const answerWithoutTable = async ({ request, table }: { readonly request: Request; readonly table: SQLiteTable }): Promise<Response> => {
+const respondWithoutTable = async ({ request, table }: { readonly request: Request; readonly table: SQLiteTable }): Promise<Response> => {
   await db.run(sql`alter table ${table} rename to ${MOVED_TABLE}`)
   await using cleanUp = new AsyncDisposableStack()
   cleanUp.defer(async () => {
@@ -43,7 +43,7 @@ describe("the Better Auth log", () => {
     const { token } = present(await db.query.session.findFirst({ where: eq(session.userId, userId) }))
     const logged = vi.spyOn(console, "error").mockReturnValue()
 
-    const response = await answerWithoutTable({
+    const response = await respondWithoutTable({
       request: browserRequest({ init: { headers }, pathname: `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.GET_SESSION}` }),
       table: session,
     })
@@ -61,7 +61,7 @@ describe("the Better Auth log", () => {
     const { email } = createTestAccount()
     const logged = vi.spyOn(console, "error").mockReturnValue()
 
-    const response = await answerWithoutTable({
+    const response = await respondWithoutTable({
       request: postJson({
         body: { email, password: AUTH_TEST_PASSWORD },
         pathname: `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}`,

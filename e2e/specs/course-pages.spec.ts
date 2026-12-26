@@ -204,7 +204,7 @@ test.describe("lesson pages for each viewer", () => {
   for (const { email = "", name, views } of VIEWERS) {
     test(`${name} sees what each kind of lesson offers`, async ({ authPage, page }) => {
       await page.setExtraHTTPHeaders(clientHeaders())
-      if (email.length > 0) {
+      if (email !== "") {
         await authPage.signIn(email)
         await expect(page).toHaveURL(/\/(?:app|admin)\/?$/u)
       }
@@ -303,11 +303,11 @@ test.describe("course and lesson pages", () => {
       await curriculum(page).scrollIntoViewIfNeeded()
       const layout = await badgeLayout(curriculum(page))
       expect(layout.titleGaps.length).toBeGreaterThan(0)
-      await expectBadges({ label: `course page at ${String(viewport.width)}px`, scope: page.locator("main") })
+      await expectBadges({ label: `course page at ${viewport.width}px`, scope: page.locator("main") })
 
       await page.goto(testLessonPath(TEST_LESSON_WITHOUT_VIDEO.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
       await fontsLoaded(page)
-      await expectBadges({ label: `lesson page at ${String(viewport.width)}px`, scope: page.locator("article") })
+      await expectBadges({ label: `lesson page at ${viewport.width}px`, scope: page.locator("article") })
     }
 
     const zoomed = await browser.newContext(ZOOMED_VIEW)

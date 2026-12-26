@@ -4,13 +4,12 @@ import { useLocation } from "@tanstack/react-router"
 import { ChevronDown, ExternalLink, TextAlignStart } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
+import { docsMarkdownPath } from "~/src/integrations/fumadocs/fumadocs.markdown-path"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { DOCS_PAGE_ASSISTANTS_ID } from "~/src/modules/_core/constants/element-ids"
-
-import { cn } from "~/src/lib/cn"
-import { docsMarkdownPath } from "~/src/lib/docs-markdown-path"
 
 import { buttonVariants } from "~/src/presentation/components/shadcn/button"
 

@@ -3,7 +3,7 @@ import { flushSync } from "react-dom"
 
 import type { AnyFieldLikeMetaBase } from "@tanstack/react-form"
 
-const INVALID_CONTROL_SELECTOR = "[aria-invalid='true']"
+import { INVALID_CONTROL_SELECTOR } from "~/src/integrations/tanstack-form/form.constants"
 
 interface SubmittableForm<TName extends string> {
   readonly state: { readonly fieldMeta: Partial<Record<TName, unknown>>; readonly isValid: boolean }

@@ -2,7 +2,7 @@ import type { ComponentProps } from "react"
 
 import { type VariantProps, cva } from "class-variance-authority"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 const Empty = ({ className, ...props }: ComponentProps<"div">) => (
   <div

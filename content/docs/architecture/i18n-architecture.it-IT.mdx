@@ -18,7 +18,7 @@ Le traduzioni si trovano in `messages/<locale>/<namespace>.json`. Il nome del fi
 - **I namespace radice** (`common`, `components.*`, `errors*` e le etichette `navigation.*` e `dashboard.*` delle funzionalità) vengono precaricati nel `beforeLoad` della route radice.
 - **Le route di pagina** dichiarano `const NAMESPACE = "pages.x"`, lo precaricano nel loader e lo elencano in `staticData.namespaces`.
 - **Le route di layout** dichiarano `const NAMESPACES = [...] as const` e fanno lo stesso.
-- **`TranslationsProvider`** avvolge il body del documento nella shell radice. Combina i namespace radice con gli `staticData.namespaces` delle route corrispondenti e passa il risultato a `IntlProvider`, così ogni schermata, comprese quelle di errore, risulta tradotta.
+- **`TranslationsProvider`** avvolge il body del documento nella shell radice ed è l’unico `IntlProvider` dell’app. `usePageMessages` combina i namespace radice con gli `staticData.namespaces` delle route corrispondenti e `usePageTimeZone` trova il fuso orario della pagina, così ogni schermata, comprese quelle di errore, risulta tradotta ([Provider](/docs/architecture/providers)).
 - **Nel browser**, la prima pagina legge i suoi messaggi dalla cache delle query che il server invia con l’HTML. `loadNamespace` importa `i18n.loaders.ts`, i loader di tutti i file di messaggi, solo quando una navigazione richiede un namespace che la cache non contiene ancora (vedi [Prestazioni](/docs/conventions/performance/entry-script#load-messages-when-a-page-needs-them)).
 - **Nel Worker**, `i18n.vite.ts` sostituisce quei loader con un modulo per locale, così il Worker destinato al deploy contiene un file di messaggi per locale invece di uno per namespace (vedi [Prestazioni](/docs/conventions/performance/worker#the-worker-loads-a-locales-messages-as-one-module)).
 - **Compilati in fase di build**: quando Vite importa un file `messages/<locale>/<namespace>.json`, in sviluppo, in entrambe le build e sotto Vitest, `i18n.vite.ts` compila ciascuno dei suoi messaggi con `compile` di `@eloqnt/icu-minify` e indirizza `use-intl/format-message` alla build di use-intl che si limita a formattare, così i messaggi di una pagina non hanno bisogno di un parser ICU né nel browser né nel Worker. Il testo semplice resta una stringa, mentre un messaggio con argomenti o tag diventa un array. Per questo il codice legge un messaggio solo tramite il suo traduttore, mai con `t.raw`, e `post-text.ts` compila il testo di un articolo del blog con lo stesso `compile` prima di formattarlo, a runtime, quindi la home page e il blog, che mostrano quel testo, caricano ancora il parser.
@@ -26,17 +26,17 @@ Le traduzioni si trovano in `messages/<locale>/<namespace>.json`. Il nome del fi
 
 ## `src/integrations/use-intl`
 
-| File                 | Esporta                                                                                                                                                                                               |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `i18n.config.ts`     | `LOCALE`, i nomi dei locale supportati, e `I18N`: `SUPPORTED_LOCALES`, `DEFAULT_LOCALE`, `COOKIE_NAME`, `DEFAULT_TIMEZONE`, `FORMATS`                                                                 |
-| `i18n.constants.ts`  | `MESSAGES_QUERY_KEY`, la prima parte della chiave di query di ogni namespace                                                                                                                          |
-| `i18n.loaders.ts`    | `MESSAGE_LOADERS`, che `loadNamespace` importa la prima volta che carica un namespace                                                                                                                 |
-| `i18n.messages.ts`   | `loadNamespace`, `loadPageMetadata`, `messagesQueryOptions`, `combineMessages`, `preloadNamespaces`, `ROOT_NAMESPACES`, `SIGNED_IN_NAMESPACES`, `keepMessagesCached`                                  |
-| `i18n.middleware.ts` | `resolveLocale` e `parseLocaleCookie`, usati dal Worker per i reindirizzamenti e per il cookie                                                                                                        |
-| `i18n.paths.ts`      | `localeOfPath`, `localeOfCallbackURL`, `localizePathname`, `localizeHref`, `deLocalizePathname`, `canonicalizePathname`, `localeLinks`, `shouldIgnorePath`, `isSupportedLocale`, `X_DEFAULT_HREFLANG` |
-| `i18n.tree.ts`       | `toNamespace`, `buildMessageTree`, `overlayMessages`                                                                                                                                                  |
-| `i18n.utils.ts`      | `getCurrentLocale`, `localizeUrl`, `deLocalizeUrl`, `LOCALE_REWRITE`                                                                                                                                  |
-| `i18n.vite.ts`       | `i18nVitePlugins`, con cui ogni build compila i messaggi e le build del Worker caricano i messaggi di ogni locale da un modulo                                                                        |
+| File                 | Esporta                                                                                                                                                                   |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `i18n.config.ts`     | `LOCALE`, i nomi dei locale supportati, e `I18N`: `SUPPORTED_LOCALES`, `DEFAULT_LOCALE`, `COOKIE_NAME`, `DEFAULT_TIMEZONE`, `FORMATS`                                     |
+| `i18n.constants.ts`  | `MESSAGES_QUERY_KEY`, la prima parte della chiave di query di ogni namespace; `X_DEFAULT_HREFLANG`, il valore `x-default` di `hreflang`                                   |
+| `i18n.loaders.ts`    | `MESSAGE_LOADERS`, che `loadNamespace` importa la prima volta che carica un namespace                                                                                     |
+| `i18n.messages.ts`   | `loadNamespace`, `loadPageMetadata`, `messagesQueryOptions`, `combineMessages`, `preloadNamespaces`, `ROOT_NAMESPACES`, `SIGNED_IN_NAMESPACES`, `keepMessagesCached`      |
+| `i18n.middleware.ts` | `resolveLocale` e `parseLocaleCookie`, usati dal Worker per i reindirizzamenti e per il cookie                                                                            |
+| `i18n.paths.ts`      | `localeOfPath`, `localeOfCallbackURL`, `localizePathname`, `localizeHref`, `deLocalizePathname`, `canonicalizePathname`, `localeLinks`, `isPagePath`, `isSupportedLocale` |
+| `i18n.tree.ts`       | `toNamespace`, `buildMessageTree`, `overlayMessages`                                                                                                                      |
+| `i18n.utils.ts`      | `getCurrentLocale`, `localizeUrl`, `deLocalizeUrl`, `LOCALE_REWRITE`                                                                                                      |
+| `i18n.vite.ts`       | `i18nVitePlugins`, con cui ogni build compila i messaggi e le build del Worker caricano i messaggi di ogni locale da un modulo                                            |
 
 ## Link
 

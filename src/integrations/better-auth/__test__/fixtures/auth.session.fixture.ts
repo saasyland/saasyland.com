@@ -28,11 +28,11 @@ const createFixtureUserCore = (overrides: FixtureUserOverrides): Omit<SessionRes
   updatedAt: FIXTURE_DATE,
 })
 
-export const createAuthSessionFixture = (
-  overrides: FixtureUserOverrides & {
-    userId?: string
-  } = {},
-): SessionResult => {
+export interface SessionFixtureOverrides extends FixtureUserOverrides {
+  readonly userId?: string
+}
+
+export const createAuthSessionFixture = (overrides: SessionFixtureOverrides = {}): SessionResult => {
   const userId = overrides.userId ?? "01900000-0000-7000-8000-000000000001"
 
   return {

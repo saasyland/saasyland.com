@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeQuery } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 
 import { IDS, LESSON_IDS, USERS, recordProgress, seedCatalogue, takeVideoOff } from "~/src/modules/course/__test__/fixtures/catalogue"
 import { currentCoursesQuery } from "~/src/modules/course/use-cases/get-current-courses"
 
-vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => {
+import { executeQuery } from "~/src/lib/testing/lib/query"
+import { signInAs } from "~/src/lib/testing/lib/session"
+
+vi.mock(import("~/src/modules/lesson/lesson.viewer"), async (importOriginal) => {
   const { withTestCourseAccess } = await import("~/src/modules/course/__test__/fixtures/course-access")
 
   return withTestCourseAccess(importOriginal)

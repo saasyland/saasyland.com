@@ -1,13 +1,13 @@
 import type { models } from "@polar-sh/sdk/2026-10"
 import * as zod from "zod"
 
-import { polarCustomer, polarSubscription, signedPolarWebhook } from "~/src/platform/testing/lib/polar"
-import { createPolarOrder, seedPolarCatalogue } from "~/src/platform/testing/mocks/polar"
-
 import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.boot"
 import { POLAR_ORDER_STATUS, POLAR_SUBSCRIPTION_STATUS } from "~/src/integrations/polar/polar.constants"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+
+import { polarCustomer, polarSubscription, signedPolarWebhook } from "~/src/lib/testing/lib/polar"
+import { createPolarOrder, seedPolarCatalogue } from "~/src/lib/testing/mocks/polar"
 
 import { TEST_BILLING_DETAILS, TEST_BILLING_PRODUCTS, TEST_INVOICE, TEST_INVOICES } from "~/e2e/data/billing"
 import { TEST_WORKER_KIND, type TestWorkerEntry } from "~/e2e/data/worker"

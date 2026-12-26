@@ -3,14 +3,14 @@ import type { ComponentProps, JSX } from "react"
 import { useLocation } from "@tanstack/react-router"
 import { CheckIcon } from "lucide-react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { deLocalizePathname, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { getLocaleName } from "~/src/modules/_core/utils/locale"
 
-import { cn } from "~/src/lib/cn"
-import { settleLocaleSuggestion } from "~/src/lib/locale-suggestion"
+import { settleLocaleSuggestion } from "~/src/lib/browser/locale-suggestion"
 
 export const LocaleMenuList = ({ className, ...props }: Readonly<Omit<ComponentProps<"ul">, "children">>): JSX.Element => {
   const pathname = useLocation({ select: (location) => deLocalizePathname(location.pathname) })

@@ -5,7 +5,7 @@ import { useFormatter, useTranslations } from "use-intl/react"
 
 import { BLOG_AUTHORS } from "~/src/data/blog"
 
-import { postTimeTag } from "~/src/lib/post-time-tag"
+import { postTimeTag } from "~/src/lib/blog/post-time-tag"
 
 const route = getRouteApi("/_site/_marketing/blog/$")
 
@@ -21,7 +21,7 @@ export const PostMeta = (): JSX.Element => {
   const dateOf = (value: Date): string => format.dateTime(value, "calendarDate", { month: "long" })
   const tags = post.tags.map((tag) => t(`tags.${tag}`)).join(", ")
   const details = [BLOG_AUTHORS[post.author].name, t("post.readingTime", { minutes: post.readingTimeMinutes }), tags].filter(
-    (item) => item.trim().length > 0,
+    (item) => item.trim() !== "",
   )
 
   return (

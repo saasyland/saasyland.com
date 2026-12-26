@@ -3,9 +3,10 @@ import type { JSX } from "react"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { NewsletterBadgePending } from "~/src/presentation/components/custom/admin/newsletter/newsletter-badge-pending"
-import { NEWSLETTER_ISSUE_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/newsletter/newsletter-column-sizes"
 import { DataGridPending, type DataGridPendingColumn } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 import { DataGridTextPending } from "~/src/presentation/components/custom/data-grid/data-grid-text-pending"
+
+import { NEWSLETTER_ISSUE_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/newsletter"
 
 const COLUMNS: readonly DataGridPendingColumn[] = [
   { cell: <Skeleton className="h-lh w-56 scale-y-70 text-sm" />, id: "subject", width: NEWSLETTER_ISSUE_COLUMN_SIZES.subject },

@@ -25,8 +25,8 @@ export const getVideoPlayback = createServerFn({ method: "GET" })
     return createPlayback({ now: Date.now(), secret: env.AUTH_SECRET, video: row })
   })
 
-export const videoPlaybackQuery = (input: Video["getVideoPlayback"]) =>
+export const videoPlaybackQuery = ({ videoId }: Video["getVideoPlayback"]) =>
   queryOptions({
-    queryFn: () => getVideoPlayback({ data: input }),
-    queryKey: [...VIDEO_QUERY_KEYS.PLAYBACK, input.videoId],
+    queryFn: () => getVideoPlayback({ data: { videoId } }),
+    queryKey: [...VIDEO_QUERY_KEYS.PLAYBACK, videoId],
   })

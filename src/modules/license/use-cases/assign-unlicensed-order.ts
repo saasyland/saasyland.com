@@ -17,7 +17,7 @@ import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
 import { recordRequestAuditEvent } from "~/src/modules/audit-log/use-cases/record-audit-event"
 import { LICENSE_MUTATION_KEYS, LICENSE_STAFF_RATE_LIMIT_KIND, LICENSE_STATUS } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
-import { grantedLicenseKeyId, licenseTierForProduct, withdrawalConsentAt } from "~/src/modules/license/license.utils"
+import { licenseGrant, licenseTierForProduct, withdrawalConsentAt } from "~/src/modules/license/license.utils"
 import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 import { attachLicenseKey } from "~/src/modules/license/use-cases/attach-license-key"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
@@ -26,7 +26,7 @@ import { sendPurchaseConfirmationEmail } from "~/src/modules/license/use-cases/s
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { user } from "~/src/modules/user/user.schema"
 
-import { attemptExpected } from "~/src/lib/result"
+import { attemptExpected } from "~/src/lib/errors/result"
 
 const accountOf = async (userId: string) =>
   foundRow(await db.select({ email: user.email, id: user.id, name: user.name }).from(user).where(eq(user.id, userId)).limit(1))
@@ -35,15 +35,11 @@ const licenceOrderOf = async (orderId: string) => {
   const order = await askPolar(() => polar.orders.get(orderId))
   const tier = licenseTierForProduct(order.product_id)
 
-  if (tier === undefined) {
-    throw new AppError(ERROR_CODES.NOT_FOUND)
-  }
-
-  if (order.status === POLAR_ORDER_STATUS.PAID) {
+  if (tier && order.status === POLAR_ORDER_STATUS.PAID) {
     return { order, tier }
   }
 
-  throw new AppError(ERROR_CODES.CONFLICT)
+  throw new AppError(tier ? ERROR_CODES.CONFLICT : ERROR_CODES.NOT_FOUND)
 }
 
 const holdsAnotherLicence = ({
@@ -83,20 +79,17 @@ const linkCustomer = async ({
   throw new AppError(linked.reason)
 }
 
-const issuedKeyId = async ({ customer_id: customerId, id }: models.Order): Promise<string | undefined> => {
+const issuedGrant = async ({ customer_id: customerId, id }: models.Order) => {
   const grants = await Array.fromAsync(polar.benefitGrants.iterList({ customer_id: customerId, is_granted: true, limit: POLAR_PAGE_SIZE }))
 
-  return grants
-    .filter((grant) => grant.order_id === id)
-    .map((grant) => grantedLicenseKeyId(grant))
-    .find((licenseKeyId) => licenseKeyId !== undefined)
+  return grants.map((grant) => licenseGrant(grant)).find((grant) => grant?.orderId === id)
 }
 
 const attachIssuedKey = async ({ order, userId }: { readonly order: models.Order; readonly userId: string }): Promise<void> => {
-  const polarLicenseKeyId = await issuedKeyId(order)
+  const grant = await issuedGrant(order)
 
-  if (polarLicenseKeyId !== undefined) {
-    await attachLicenseKey({ polarLicenseKeyId, polarOrderId: order.id, userId })
+  if (grant) {
+    await attachLicenseKey({ polarLicenseKeyId: grant.licenseKeyId, polarOrderId: grant.orderId, userId })
   }
 }
 
@@ -129,7 +122,7 @@ export const assignUnlicensedOrder = createServerFn({ method: "POST" })
 
     if (granted?.polarOrderId === order.id) {
       await attachIssuedKey({ order, userId })
-      await sendPurchaseConfirmationEmail({ order, recipient: account, tier, withdrawalConsent: consentAt !== undefined })
+      await sendPurchaseConfirmationEmail({ order, recipient: account, tier, withdrawalConsent: Boolean(consentAt) })
       await recordRequestAuditEvent({ action: AUDIT_LOG_ACTION.ASSIGN_LICENSE, actorId: auth.user.id, targetId: order.id })
 
       return { email: account.email, name: account.name }

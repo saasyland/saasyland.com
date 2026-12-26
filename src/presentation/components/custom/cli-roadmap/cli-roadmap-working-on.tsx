@@ -4,7 +4,7 @@ import { useFormatter, useTranslations } from "use-intl/react"
 
 import { useStackNames } from "~/src/hooks/use-stack-names"
 
-import { cliArrivingPairs } from "~/src/lib/cli"
+import { cliArrivingPairs } from "~/src/lib/cli/cli"
 
 export const CliRoadmapWorkingOn = (): JSX.Element => {
   const t = useTranslations("stack.repository-facts.roadmap")

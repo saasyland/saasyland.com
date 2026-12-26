@@ -5,12 +5,13 @@ import { usePlayer } from "@videojs/react/video"
 import { Play } from "lucide-react"
 import { Button } from "react-aria-components"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+
 import { useLessonPage } from "~/src/hooks/use-lesson-page"
 
-import { cn } from "~/src/lib/cn"
-
-import { KEY_MOMENT_CLASS } from "~/src/presentation/components/custom/courses/course-styles"
 import { KeyMomentTime } from "~/src/presentation/components/custom/courses/key-moment-time"
+
+import { KEY_MOMENT_CLASS } from "~/src/presentation/styles/classes/courses"
 
 export const KeyMomentsSeekable = (): JSX.Element => {
   const player = usePlayer()

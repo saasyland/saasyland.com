@@ -17,7 +17,8 @@ import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/present
 
 import { AccountDeletionConsequences } from "~/src/presentation/components/custom/settings/account-deletion-consequences"
 import { DeleteAccountForm } from "~/src/presentation/components/custom/settings/delete-account-form"
-import { SETTINGS_ACTIONS_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-styles"
+
+import { SETTINGS_ACTIONS_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/styles/classes/settings"
 
 export const DeleteAccountCard = (): JSX.Element => {
   const t = useTranslations("auth.security.delete")

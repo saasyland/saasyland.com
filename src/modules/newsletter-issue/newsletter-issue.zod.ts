@@ -12,7 +12,7 @@ import {
   NEWSLETTER_ISSUE_TEXTS,
 } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 
-import { isFilled } from "~/src/lib/localized-form"
+import { isFilled } from "~/src/lib/forms/localized-form"
 
 const issueText = ({ maxLength, tooLong }: { readonly maxLength: number; readonly tooLong: string }) =>
   zod.partialRecord(localeField, zod.string().trim().max(maxLength, { error: tooLong }))
@@ -23,19 +23,19 @@ const issueTexts = zod
     subject: issueText({ maxLength: NEWSLETTER_ISSUE_SUBJECT_MAX_LENGTH, tooLong: "subjectTooLong" }),
   })
   .superRefine((texts, context) => {
-    for (const locale of I18N.SUPPORTED_LOCALES) {
-      const missing = NEWSLETTER_ISSUE_TEXTS.filter((text) => !isFilled({ locale, value: texts[text] }))
-      const isStarted = missing.length < NEWSLETTER_ISSUE_TEXTS.length || locale === I18N.DEFAULT_LOCALE
+    const missing = I18N.SUPPORTED_LOCALES.flatMap((locale) => {
+      const empty = NEWSLETTER_ISSUE_TEXTS.filter((text) => !isFilled({ locale, value: texts[text] }))
+      const isStarted = empty.length < NEWSLETTER_ISSUE_TEXTS.length || locale === I18N.DEFAULT_LOCALE
 
-      if (isStarted) {
-        for (const text of missing) {
-          context.addIssue({
-            code: "custom",
-            message: locale === I18N.DEFAULT_LOCALE ? "defaultLocaleRequired" : "translationIncomplete",
-            path: [text, locale],
-          })
-        }
-      }
+      return isStarted ? empty.map((text) => ({ locale, text })) : []
+    })
+
+    for (const { locale, text } of missing) {
+      context.addIssue({
+        code: "custom",
+        message: locale === I18N.DEFAULT_LOCALE ? "defaultLocaleRequired" : "translationIncomplete",
+        path: [text, locale],
+      })
     }
   })
 

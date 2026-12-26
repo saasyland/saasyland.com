@@ -6,8 +6,8 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { BLOG_AUTHORS, BLOG_COVER, FEATURED_BLOG_POSTS } from "~/src/data/blog"
 
-import { authorPhotoFiles } from "~/src/lib/author-photo"
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { authorPhotoFiles } from "~/src/lib/blog/author-photo"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 const COVER = /^image:\s*(?<path>\/\S+)$/mu
 

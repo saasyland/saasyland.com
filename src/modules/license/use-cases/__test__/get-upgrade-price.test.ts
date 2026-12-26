@@ -1,7 +1,5 @@
 import { afterEach, expect, it, vi } from "vite-plus/test"
 
-import { executeQuery } from "~/src/platform/testing/lib/query"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -12,6 +10,8 @@ import { LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.cons
 import { upgradePrice } from "~/src/modules/license/license.upgrade-price"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import { upgradePriceQuery } from "~/src/modules/license/use-cases/get-upgrade-price"
+
+import { executeQuery } from "~/src/lib/testing/lib/query"
 
 vi.mock(import("~/src/modules/license/license.upgrade-price"), { spy: true })
 

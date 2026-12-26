@@ -14,7 +14,9 @@ import {
   POLAR_PAGE_SIZE,
   POLAR_PRICE_CURRENCY,
   POLAR_PRICE_TYPE,
+  POLAR_PRODUCTS_PATH,
   POLAR_PRODUCTS_QUERY_KEY,
+  POLAR_PRODUCT_MUTATION_KEYS,
   POLAR_PRODUCT_NAME_MIN_LENGTH,
   POLAR_PRODUCT_SORTING,
   POLAR_PRODUCT_STATUS,
@@ -35,10 +37,8 @@ import { currencyCodeField } from "~/src/modules/_core/utils/zod-fields"
 import { hasOwnCheckout } from "~/src/modules/order/order.checkout"
 import { moneyOf } from "~/src/modules/order/order.utils"
 
-import { logger } from "~/src/lib/logger"
-import { attemptAsync } from "~/src/lib/result"
-
-const POLAR_PRODUCTS_PATH = "products"
+import { logger } from "~/src/lib/errors/logger"
+import { attemptAsync } from "~/src/lib/errors/result"
 
 const descriptionSchema = zod.string().trim().nonempty()
 
@@ -119,7 +119,7 @@ export const polarProductZodSchemas = {
       .min(POLAR_PRODUCT_MINIMUM_PRICE, POLAR_PRODUCT_VALIDATION.PRICE_TOO_LOW),
     visibility: visibilitySchema,
   }),
-  updateProduct: productFieldsSchema.extend({ productId: productIdSchema, visibility: visibilitySchema.optional() }),
+  updateProduct: productFieldsSchema.extend({ productId: productIdSchema, visibility: visibilitySchema.exactOptional() }),
 }
 
 export interface PolarProducts {
@@ -157,12 +157,12 @@ export const createPolarProduct = createServerFn({ method: "POST" })
 export const updatePolarProduct = createServerFn({ method: "POST" })
   .middleware([authorized({ product: ["update"] })])
   .validator((input: PolarProducts["updateProduct"]) => polarProductZodSchemas.updateProduct.parse(input))
-  .handler(async ({ data: { productId, visibility, ...fields } }) => {
-    if (visibility !== undefined) {
+  .handler(async ({ data: { productId, ...fields } }) => {
+    if (fields.visibility) {
       refuseLockedStatus(productId)
     }
 
-    const product = await askPolar(() => polar.products.update(productId, { ...fields, ...(visibility !== undefined && { visibility }) }))
+    const product = await askPolar(() => polar.products.update(productId, fields))
 
     return { id: product.id }
   })
@@ -177,12 +177,6 @@ export const archivePolarProduct = createServerFn({ method: "POST" })
 
     return { id: product.id }
   })
-
-const POLAR_PRODUCT_MUTATION_KEYS = {
-  ARCHIVE: ["polar", "archivePolarProduct"],
-  CREATE: ["polar", "createPolarProduct"],
-  UPDATE: ["polar", "updatePolarProduct"],
-} as const
 
 export const createPolarProductMutation = mutationOptions({
   mutationFn: (data: PolarProducts["createProduct"]) => createPolarProduct({ data }),

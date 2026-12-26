@@ -8,5 +8,4 @@ export const issueAudience = (createdAt: Date): SQL[] => [
   lte(newsletterSubscriber.subscribedAt, createdAt),
 ]
 
-export const afterRecipient = (recipientId: string | null): SQL[] =>
-  recipientId === null ? [] : [gt(newsletterSubscriber.id, recipientId)]
+export const afterRecipient = (recipientId: string | null): SQL[] => (recipientId ? [gt(newsletterSubscriber.id, recipientId)] : [])

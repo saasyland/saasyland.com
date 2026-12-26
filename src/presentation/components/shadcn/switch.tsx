@@ -1,6 +1,6 @@
 import { SwitchButton, type SwitchButtonProps, SwitchField, type SwitchFieldProps, composeRenderProps } from "react-aria-components"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 const SELECTED_THUMB = { "data-selected": true } as const
 

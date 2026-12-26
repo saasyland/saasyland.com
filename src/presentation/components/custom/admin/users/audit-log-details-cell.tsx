@@ -17,7 +17,7 @@ export const AuditLogDetailsCell = ({
 
   const [summary = "", note = ""] = auditLogDetails({ action, banExpiresAt, banReason, role })
 
-  if (summary.length === 0) {
+  if (summary === "") {
     return <span className="text-sm text-muted-foreground">{t("none")}</span>
   }
 
@@ -26,7 +26,7 @@ export const AuditLogDetailsCell = ({
       <span className="truncate text-foreground" title={summary}>
         {summary}
       </span>
-      {note.length > 0 && <span className="truncate text-spec text-muted-foreground">{note}</span>}
+      {note !== "" && <span className="truncate text-spec text-muted-foreground">{note}</span>}
     </div>
   )
 }

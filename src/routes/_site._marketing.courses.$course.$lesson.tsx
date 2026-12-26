@@ -4,6 +4,7 @@ import { createFileRoute, isNotFound, notFound } from "@tanstack/react-router"
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -12,7 +13,7 @@ import { slugField } from "~/src/modules/_core/utils/zod-fields"
 import {
   courseShareImage,
   isAvailable,
-  isOpenToVisitors,
+  isFreePreview,
   isPlayable,
   lessonPageTitle,
   lessonPath,
@@ -24,10 +25,9 @@ import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-p
 
 import { useLessonPage } from "~/src/hooks/use-lesson-page"
 
-import { cn } from "~/src/lib/cn"
-import { notFoundHead } from "~/src/lib/not-found"
-import { attemptAsync } from "~/src/lib/result"
-import { buildPageHead } from "~/src/lib/seo"
+import { attemptAsync } from "~/src/lib/errors/result"
+import { notFoundHead } from "~/src/lib/seo/not-found"
+import { buildPageHead } from "~/src/lib/seo/seo"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
@@ -45,8 +45,8 @@ import { LessonTranscript } from "~/src/presentation/components/custom/courses/l
 import { LessonTranscriptPending } from "~/src/presentation/components/custom/courses/lesson-transcript-pending"
 import { LessonUpNext } from "~/src/presentation/components/custom/courses/lesson-up-next"
 import { MaterialsList } from "~/src/presentation/components/custom/courses/materials-list"
-import { RichText } from "~/src/presentation/components/custom/rich-text"
-import { StructuredData } from "~/src/presentation/components/custom/structured-data"
+import { RichText } from "~/src/presentation/components/custom/courses/rich-text"
+import { StructuredData } from "~/src/presentation/components/custom/document/structured-data"
 
 import { ROUTES } from "~/src/routes"
 
@@ -112,7 +112,7 @@ const LessonPage = (): JSX.Element => {
               <LessonMeta className="mt-4" lesson={lesson} />
               <LessonOnThisPage />
               <p className="mt-6 text-lead text-pretty text-muted-foreground">{lesson.summary}</p>
-              {lesson.description.length > 0 && (
+              {lesson.description !== "" && (
                 <div className="mt-6" id={LESSON_SECTION_IDS.DESCRIPTION}>
                   <RichText className="text-body text-pretty text-muted-foreground" text={lesson.description} />
                 </div>
@@ -168,7 +168,7 @@ export const Route = createFileRoute("/_site/_marketing/courses/$course/$lesson"
         pathname: lessonPath({ course: data.course.slug, lesson: lesson.slug }),
         summary: lesson.summary,
         title: lessonPageTitle({ course: data.course.title, lesson: lesson.title }),
-        ...(isOpenToVisitors(lesson) ? {} : { robots: ROBOTS.NOINDEX }),
+        ...(isFreePreview(lesson) ? {} : { robots: ROBOTS.NOINDEX }),
       }
     }
 

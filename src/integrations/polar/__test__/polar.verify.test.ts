@@ -1,7 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { LOCAL_HOSTS } from "~/src/platform/local-server"
-
 import {
   ACCESS_TOKEN,
   LOCALIZATION_OFF,
@@ -36,10 +34,11 @@ import {
 } from "~/src/integrations/polar/__test__/fixtures/polar-organisation"
 import { POLAR_SERVER, POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.boot"
 import { POLAR_SCOPE, POLAR_TAX_BEHAVIOR, POLAR_WEBHOOK_FORMAT } from "~/src/integrations/polar/polar.constants"
-import { WITHDRAWAL_CONSENT_FIELD } from "~/src/integrations/polar/polar.verify"
 
 import { ENVIRONMENT, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { LOCAL_HOSTS } from "~/src/modules/_core/constants/local-server"
 import { LICENSE_TIER, LICENSE_TIERS, LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
+import { WITHDRAWAL_CONSENT_FIELD } from "~/src/modules/withdrawal/withdrawal.constants"
 
 import { REFUND_TERMS } from "~/src/data/refunds"
 
@@ -268,7 +267,7 @@ describe("verifyPolar on the licence keys", () => {
   ])("reports %s", async (_case, benefits, count) => {
     await expectPreviewProblems({
       organisation: withProduct({ fields: { benefits }, tier: LICENSE_TIER.CORE }),
-      problems: [`The core product (POLAR_PRODUCT_ID_CORE) has ${String(count)} licence-key benefits; it needs exactly one.`],
+      problems: [`The core product (POLAR_PRODUCT_ID_CORE) has ${count} licence-key benefits; it needs exactly one.`],
     })
   })
 
@@ -337,7 +336,7 @@ describe("verifyPolar on the consent checkout field", () => {
 
   it("builds the label from the refund period and the production refund page", () => {
     expect(label).toBe(
-      `I ask SaaSy Land to supply my purchase immediately, and I acknowledge that I lose my ${String(REFUND_TERMS.WITHDRAWAL_DAYS)}-day right of withdrawal once supply begins, when my licence key is issued. [Refund Policy](https://saasyland.com/refunds)`,
+      `I ask SaaSy Land to supply my purchase immediately, and I acknowledge that I lose my ${REFUND_TERMS.WITHDRAWAL_DAYS}-day right of withdrawal once supply begins, when my licence key is issued. [Refund Policy](https://saasyland.com/refunds)`,
     )
   })
 })

@@ -6,16 +6,15 @@ import { SidebarTrigger } from "fumadocs-ui/layouts/docs/slots/sidebar"
 import { PanelLeft } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { cn } from "~/src/lib/cn"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import { DocsSearchTrigger } from "~/src/presentation/components/custom/docs/docs-search-trigger"
 
 const BUTTON_SIZE = "size-11"
-const CURRENT_PAGE_INDEX = -1
 
 export const DocsToolbar = (): JSX.Element => {
   const t = useTranslations("navigation.content")
-  const page = useTreePath().at(CURRENT_PAGE_INDEX)
+  const [page] = useTreePath().toReversed()
 
   return (
     <nav aria-label={t("header.docs")} className="contents">

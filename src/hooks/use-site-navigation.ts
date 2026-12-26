@@ -4,7 +4,7 @@ import { noop } from "@tanstack/react-query"
 
 import { useVisitorWorkspace } from "~/src/hooks/use-visitor-workspace"
 
-import { type SiteNavigation, siteNavigation } from "~/src/lib/site-navigation"
+import { type SiteNavigation, siteNavigation } from "~/src/lib/navigation/site-navigation"
 
 type WorkspaceHook = () => string | undefined
 

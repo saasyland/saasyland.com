@@ -3,9 +3,6 @@ import { env } from "cloudflare:workers"
 import { asc, eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
-
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -26,6 +23,9 @@ import { moveLessonAttachmentMutation } from "~/src/modules/lesson-attachment/us
 import { updateLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/update-lesson-attachment"
 import { uploadLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/upload-lesson-attachment"
 import { deleteLessonMutation } from "~/src/modules/lesson/use-cases/delete-lesson"
+
+import { executeMutation } from "~/src/lib/testing/lib/query"
+import { signInAs } from "~/src/lib/testing/lib/session"
 
 const MISSING_ID = "01960000-0000-7000-8000-00000000dead"
 const TITLE = { "en-US": "Slides", "pl-PL": "Slajdy" }

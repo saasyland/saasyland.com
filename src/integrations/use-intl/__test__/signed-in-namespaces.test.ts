@@ -3,12 +3,12 @@ import { posix } from "node:path"
 import { expect, it } from "vite-plus/test"
 import { type ESTree, Visitor, parseSync } from "vite/rolldown/utils"
 
-import { resolveSourceFile } from "~/src/platform/features/module-bindings"
-import { analyzeTranslations } from "~/src/platform/translations/translation-usage"
-
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { ROOT_NAMESPACES, SIGNED_IN_NAMESPACES } from "~/src/integrations/use-intl/i18n.messages"
 import { toNamespace } from "~/src/integrations/use-intl/i18n.tree"
+
+import { resolveSourceFile } from "~/src/lib/features/module-bindings"
+import { analyzeTranslations } from "~/src/lib/translations/translation-usage"
 
 const SOURCE_DIRECTORY = "src"
 const ROUTES_DIRECTORY = "src/routes/"

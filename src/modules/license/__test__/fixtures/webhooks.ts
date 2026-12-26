@@ -2,12 +2,6 @@ import { env } from "cloudflare:workers"
 
 import type { models } from "@polar-sh/sdk/2026-10"
 
-import { signedPolarWebhook } from "~/src/platform/testing/lib/polar"
-import { executeQuery } from "~/src/platform/testing/lib/query"
-import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
-import { grantPolarLicenseKey, payPolarCheckout } from "~/src/platform/testing/mocks/polar"
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import { signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -16,6 +10,12 @@ import { type BrowserState, type Buyer, actAs, startCheckout } from "~/src/modul
 import { LICENSE_CHECKOUT_FIELD, LICENSE_TIER, LICENSE_WEBHOOK_EVENTS, type LicenseTier } from "~/src/modules/license/license.constants"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 import { currentLicenseKeyQuery } from "~/src/modules/license/use-cases/get-current-license-key"
+
+import { signedPolarWebhook } from "~/src/lib/testing/lib/polar"
+import { executeQuery } from "~/src/lib/testing/lib/query"
+import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
+import { grantPolarLicenseKey, payPolarCheckout } from "~/src/lib/testing/mocks/polar"
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import { ROUTES } from "~/src/routes"
 
@@ -65,9 +65,9 @@ export const paidOrder = async ({
 
 export const currentLicense = async (buyer: Buyer) => {
   actAs({ buyer })
-  const [{ license }, { key }] = await Promise.all([executeQuery(currentLicenseQuery), executeQuery(currentLicenseKeyQuery)])
+  const [{ license }, licenseKey] = await Promise.all([executeQuery(currentLicenseQuery), executeQuery(currentLicenseKeyQuery)])
 
-  return license && { ...license, key }
+  return license && { ...license, ...licenseKey }
 }
 
 export const emailSubjects = ({ email, purpose }: { readonly email: string; readonly purpose: string }): string[] =>

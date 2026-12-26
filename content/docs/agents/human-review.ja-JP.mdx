@@ -28,7 +28,7 @@ metaTitle: "エージェントの権限と人によるレビューが必要な�
 
 ## ラベルのチェック [#the-label-check]
 
-`.github/workflows/human-review.yml` は、プルリクエストが開かれたとき、再び開かれたとき、レビューの準備ができたとマークされたとき、新しいコミットが届いたとき、ラベルが追加または削除されたときに、`Human review label` ジョブを実行します。ワークフローは `pull_request_target` で実行されるため、GitHub はデフォルトブランチのワークフローを使います。ワークフローはデフォルトブランチをチェックアウトし、プルリクエストが変更するファイルを、名前が変わったファイルは両方の名前で一覧にして、そのブランチの `src/platform/ci/verify-human-review.ts` を一覧に対して実行します。プルリクエストを判定する一覧、スクリプト、ワークフローはすべて `main` から来ており、プルリクエストのコードは一切実行されません。
+`.github/workflows/human-review.yml` は、プルリクエストが開かれたとき、再び開かれたとき、レビューの準備ができたとマークされたとき、新しいコミットが届いたとき、ラベルが追加または削除されたときに、`Human review label` ジョブを実行します。ワークフローは `pull_request_target` で実行されるため、GitHub はデフォルトブランチのワークフローを使います。ワークフローはデフォルトブランチをチェックアウトし、プルリクエストが変更するファイルを、名前が変わったファイルは両方の名前で一覧にして、そのブランチの `src/lib/ci/verify-human-review.ts` を一覧に対して実行します。プルリクエストを判定する一覧、スクリプト、ワークフローはすべて `main` から来ており、プルリクエストのコードは一切実行されません。
 
 - 人によるレビューが必要なパスを変更しないプルリクエストは通ります。
 - そうしたパスを変更するプルリクエストは失敗し、メッセージにパスが並びます。変更を読んだ人が `human-review-approved` ラベルを追加するまでこの状態が続きます。ラベルを追加するとチェックが再実行され、通ります。`AGENTS.md` は、すべてのエージェントにこのラベルを決して追加しないよう伝えています。
@@ -54,7 +54,7 @@ metaTitle: "エージェントの権限と人によるレビューが必要な�
 
 ## フック [#hooks]
 
-Claude Code がファイルを編集または作成するたびに、`src/platform/agent-hooks/format-edited-file.ts` がそのファイルに `vp fmt` を実行し、JavaScript や TypeScript のファイルには `vp lint --fix` も実行します。リポジトリの外のファイルには手を付けません。それでもリンターが問題を報告する場合、フックはその出力をエージェントに返し、エージェントは先に進む前にそれを直します。セッションが始まると、`src/platform/agent-hooks/output-free-test-port.ts` がブラウザーテスト用の空きポートを示します（[エージェントを設定する](/docs/agents/set-up#worktree-and-port)）。
+Claude Code がファイルを編集または作成するたびに、`src/lib/agent-hooks/format-edited-file.ts` がそのファイルに `vp fmt` を実行し、JavaScript や TypeScript のファイルには `vp lint --fix` も実行します。リポジトリの外のファイルには手を付けません。それでもリンターが問題を報告する場合、フックはその出力をエージェントに返し、エージェントは先に進む前にそれを直します。セッションが始まると、`src/lib/agent-hooks/output-free-test-port.ts` がブラウザーテスト用の空きポートを示します（[エージェントを設定する](/docs/agents/set-up#worktree-and-port)）。
 
 ## マージがひとりでに行うこと [#what-a-merge-does-by-itself]
 

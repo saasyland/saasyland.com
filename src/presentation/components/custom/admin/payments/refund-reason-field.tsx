@@ -5,7 +5,7 @@ import * as zod from "zod"
 
 import { POLAR_REFUND_REASON, POLAR_REFUND_REASONS } from "~/src/integrations/polar/polar.constants"
 
-import type { RefundForm } from "~/src/lib/refund-form"
+import type { RefundForm } from "~/src/modules/order/order.refund-form"
 
 import { Field } from "~/src/presentation/components/shadcn/field"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/src/presentation/components/shadcn/select"

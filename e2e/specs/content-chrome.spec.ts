@@ -4,12 +4,11 @@ import { readFileSync, readdirSync } from "node:fs"
 import { setTimeout as delay } from "node:timers/promises"
 import * as zod from "zod"
 
-import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
-
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { DOCS_CONTENT_ID, SITE_CONTENT_ID } from "~/src/modules/_core/constants/element-ids"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
 
 import { TEST_COURSE, TEST_QUALITY_CHAPTER } from "~/e2e/data/courses"
 import { DESKTOP_VIEWPORT, LAPTOP_VIEWPORT, PHONE_VIEWPORT } from "~/e2e/data/viewports"
@@ -123,7 +122,7 @@ const untranslatedFumadocsNames = async ({
     .flatMap((line) => {
       const { name = "", role = "", text = "" } = SNAPSHOT_LINE.exec(line)?.groups ?? {}
       if (NAMED_ROLES.has(role)) {
-        return [name, text].filter((value) => value.length > 0).map((value) => ({ name: value.trim(), role }))
+        return [name, text].filter((value) => value !== "").map((value) => ({ name: value.trim(), role }))
       }
 
       return []
@@ -268,7 +267,7 @@ const stickyBars = (page: Page): Promise<{ count: number; covered: number }> =>
 for (const locale of LOCALES) {
   test.describe(`${locale} docs and blog`, () => {
     for (const viewport of VIEWPORTS) {
-      test(`name every Fumadocs control and the notifications in ${locale} at ${String(viewport.width)} px`, async ({ page }) => {
+      test(`name every Fumadocs control and the notifications in ${locale} at ${viewport.width} px`, async ({ page }) => {
         await page.setViewportSize(viewport)
         for (const path of [DOCS_PAGE, BLOG_POST]) {
           await visit({ page, path: localizePathname({ locale, pathname: path }) })
@@ -329,7 +328,7 @@ for (const locale of LOCALES) {
 test.describe("a docs page while it hydrates", () => {
   for (const viewport of VIEWPORTS) {
     for (const { chunk, path } of HYDRATING_DOCS_PAGES) {
-      test(`keeps the server's main element and article on ${path} at ${String(viewport.width)} px while its content arrives late`, async ({
+      test(`keeps the server's main element and article on ${path} at ${viewport.width} px while its content arrives late`, async ({
         page,
       }) => {
         await page.setViewportSize(viewport)
@@ -371,7 +370,7 @@ test.describe("a docs page while it hydrates", () => {
 
 test.describe("docs on a wide screen", () => {
   for (const viewport of WIDE_VIEWPORTS) {
-    test(`give the docs the site's frame, line the sidebar and the table of contents up with the header, and fill the space between them with a readable article at ${String(viewport.width)} px`, async ({
+    test(`give the docs the site's frame, line the sidebar and the table of contents up with the header, and fill the space between them with a readable article at ${viewport.width} px`, async ({
       page,
     }) => {
       const { sidebar } = fumadocsSchema.parse(readMessages({ locale: I18N.DEFAULT_LOCALE, namespace: "fumadocs" }))

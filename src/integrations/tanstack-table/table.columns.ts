@@ -2,27 +2,25 @@ import type { CSSProperties } from "react"
 
 import type { Column, ColumnDef, ColumnPinningState, ColumnVisibilityState, RowData, Table } from "@tanstack/react-table"
 
-import { DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
-
-import { cn } from "~/src/lib/cn"
-import { csvOf } from "~/src/lib/csv"
-
-export const SELECT_COLUMN_ID = "select"
-
-export const REORDER_COLUMN_ID = "reorder"
-
-export const ACTIONS_COLUMN_ID = "actions"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+import {
+  ACTIONS_COLUMN_ID,
+  COLUMN_MOVE,
+  DATA_GRID_PIN,
+  NESTED_ID_SEPARATOR,
+  NESTED_KEY_SEPARATOR,
+  REORDER_COLUMN_ID,
+  SELECT_COLUMN_ID,
+} from "~/src/integrations/tanstack-table/table.constants"
+import { csvOf } from "~/src/integrations/tanstack-table/table.csv"
+import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 
 const FIXED_COLUMN_IDS = new Set([SELECT_COLUMN_ID, REORDER_COLUMN_ID, ACTIONS_COLUMN_ID])
 
 export const isDataColumn = (id: string): boolean => !FIXED_COLUMN_IDS.has(id)
 
-const NESTED_KEY_SEPARATOR = "."
-
-const NESTED_ID_SEPARATOR = "_"
-
 export const columnIdOf = <TData extends RowData>(column: ColumnDef<DataGridFeatures, TData>): string => {
-  if (typeof column.id === "string") {
+  if (column.id) {
     return column.id
   }
 
@@ -64,8 +62,6 @@ export interface FixedColumns {
   readonly selectable: boolean
 }
 
-export const NO_FIXED_COLUMNS: FixedColumns = { actions: false, reorderable: false, selectable: false }
-
 export const withFixedColumnsPinned = ({
   fixedColumns: { actions, reorderable, selectable },
   pinning,
@@ -86,11 +82,11 @@ export const pinnedStyle = <TData extends RowData>(column: Column<DataGridFeatur
   const pinned = column.getIsPinned()
 
   if (pinned === DATA_GRID_PIN.START) {
-    return { "--grid-pin-inset": `${String(column.getStart(DATA_GRID_PIN.START))}px` }
+    return { "--grid-pin-inset": `${column.getStart(DATA_GRID_PIN.START)}px` }
   }
 
   if (pinned === DATA_GRID_PIN.END) {
-    return { "--grid-pin-inset": `${String(column.getAfter(DATA_GRID_PIN.END))}px` }
+    return { "--grid-pin-inset": `${column.getAfter(DATA_GRID_PIN.END)}px` }
   }
 
   return {}
@@ -157,11 +153,6 @@ export const moveColumn = ({
 
   return [...rest.slice(0, target + offset), columnId, ...rest.slice(target + offset)]
 }
-
-const COLUMN_MOVE = {
-  AFTER: "movedAfter",
-  BEFORE: "movedBefore",
-} as const
 
 type ColumnMove = (typeof COLUMN_MOVE)[keyof typeof COLUMN_MOVE]
 

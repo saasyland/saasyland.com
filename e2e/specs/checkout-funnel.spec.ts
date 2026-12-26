@@ -278,7 +278,7 @@ test.describe("checkout funnel", () => {
     await expect(page.getByRole("heading", { name: "Confirm your email to watch" })).toBeVisible()
     await expect(page.locator("video")).toHaveCount(0)
 
-    const lessonPlaylist = page.waitForResponse((answer) => answer.url().endsWith(".m3u8"))
+    const lessonPlaylist = page.waitForResponse(/\.m3u8$/u)
     const link = await expectVerificationEmail({ recipient: email, request })
     const inbox = await page.context().newPage()
     await inbox.goto(link.toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
@@ -698,7 +698,7 @@ test.describe("checkout funnel", () => {
     const card = page.getByRole("region", { name: "Upgrade to Complete" })
     await expect(card).toBeVisible()
     const difference = LICENSE_TEST_PRICES[LICENSE_TIER.COMPLETE] - LICENSE_TEST_PRICES[LICENSE_TIER.CORE]
-    await expect(card.getByText(`$${String(difference)}`, { exact: true })).toBeVisible()
+    await expect(card.getByText(`$${difference}`, { exact: true })).toBeVisible()
     await expect(card.getByText("Your key stays the same and then activates up to 5 machines instead of 3.")).toBeVisible()
     for (const colorScheme of COLOR_SCHEMES) {
       await page.emulateMedia({ colorScheme })
@@ -747,7 +747,7 @@ test.describe("checkout funnel", () => {
     await appPage.open(`${ROUTES.APP.LICENSE}?tier=${LICENSE_TIER.COMPLETE}`)
     const card = page.getByRole("region", { name: "Upgrade to Complete" })
     const difference = LICENSE_TEST_PRICES[LICENSE_TIER.COMPLETE] - LICENSE_TEST_PRICES[LICENSE_TIER.CORE]
-    await expect(card.getByText(`$${String(difference)}`, { exact: true })).toBeVisible()
+    await expect(card.getByText(`$${difference}`, { exact: true })).toBeVisible()
 
     await card.getByRole("button", { name: "Upgrade to Complete" }).click()
     await expect(checkoutOverlay(page)).toBeFocused()
@@ -776,7 +776,7 @@ test.describe("checkout funnel", () => {
     await issueKey()
 
     await expect(page.getByRole("button", { name: "Copy licence key" })).toBeVisible()
-    await expect(page.getByText(`0 of ${String(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE])}`, { exact: true })).toBeVisible()
+    await expect(page.getByText(`0 of ${LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE]}`, { exact: true })).toBeVisible()
     expect(await sawNoLimit()).toBe(false)
     expect(await isSamePage(page)).toBe(true)
   })
@@ -892,9 +892,7 @@ test.describe("checkout funnel", () => {
     await page.setExtraHTTPHeaders({ [COUNTRY_HEADER]: country })
     await appPage.open(ROUTES.APP.LICENSE)
     const price = testRegionalPrice({ country, price: LICENSE_TEST_PRICES[LICENSE_TIER.CORE] })
-    await expect(page.getByRole("region", { name: "Get your licence" }).locator(".pv-regional:visible").first()).toHaveText(
-      `$${String(price)}`,
-    )
+    await expect(page.getByRole("region", { name: "Get your licence" }).locator(".pv-regional:visible").first()).toHaveText(`$${price}`)
 
     await page.getByRole("button", { exact: true, name: "Get Core" }).click()
 

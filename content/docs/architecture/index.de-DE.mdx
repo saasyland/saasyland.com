@@ -10,7 +10,7 @@ Das Repository von saasyland.com ist eine einzige TanStack-Start-Anwendung, die 
 - **Module** (`src/modules/<table>`) gibt es nur für echte Datenbanktabellen. Ein Modul besitzt das Drizzle-Schema der Tabelle, ihre Zod-Schemas, Konstanten und Typen sowie die Use-Cases, die die Tabelle lesen oder ändern.
 - **Integrationen** (`src/integrations/<vendor>`) konfigurieren Bibliotheken und Dienste von Drittanbietern.
 - **Präsentation** (`src/presentation`) enthält die shadcn-Primitives, Anwendungskomponenten, React-Email-Templates, Styles, Theme und Branding.
-- **Plattform** (`src/platform`) ist das, worauf die App gebaut, geprüft und ausgeführt wird: der Anfrageablauf des Workers, die Build- und Dev-Plugins, die Testlaufzeit und die Lint-Plugins.
+- **Plattform** (`src/integrations/cloudflare-workers`, `src/lib`) ist das, worauf die App gebaut, geprüft und ausgeführt wird: der Anfrageablauf des Workers, die Build- und Dev-Plugins, die Testlaufzeit und die Lint-Plugins.
 - **Gemeinsamer Code** liegt in `src/lib` (Funktionen), `src/hooks` und `src/providers`, **Produktinhalte** wie die Menüs, die Pakete und die Bedingungen liegen in `src/data`.
 
 ## Regeln, die den Code prägen

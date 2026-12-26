@@ -4,13 +4,13 @@ import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { ORDER_INVOICE_POLL_ATTEMPTS, ORDER_INVOICE_POLL_MS, ORDER_INVOICE_STATUS } from "~/src/modules/order/order.constants"
 import type { getCurrentOrderInvoice } from "~/src/modules/order/use-cases/get-current-order-invoice"
 import type { requestCurrentOrderInvoice } from "~/src/modules/order/use-cases/request-current-order-invoice"
+
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import { InvoiceButton } from "~/src/presentation/components/custom/billing/invoice-button"
 

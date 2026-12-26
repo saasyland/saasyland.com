@@ -6,9 +6,6 @@ import userEvent from "@testing-library/user-event"
 import { createTranslator } from "use-intl"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { stubMatchMedia } from "~/src/platform/testing/lib/match-media"
-import { present } from "~/src/platform/testing/lib/present"
-
 import { TranslationsProvider } from "~/src/providers/translations-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -18,6 +15,7 @@ import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors
 import { formattedText, getTestNamespace } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
 
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { ROBOTS } from "~/src/modules/_core/constants/seo"
 import type { listAccounts } from "~/src/modules/account/use-cases/list-accounts"
 import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
@@ -35,7 +33,11 @@ import { Route as TwoFactorRoute } from "~/src/routes/auth.two-factor"
 import { Route as TwoFactorSetupRoute } from "~/src/routes/auth.two-factor-setup"
 import { Route as VerifyEmailRoute } from "~/src/routes/auth.verify-email"
 
+import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
+import { present } from "~/src/lib/testing/lib/present"
+
 import authGateMessages from "~/messages/en-US/auth.gate.json"
+import authGateRepositoryFactsMessages from "~/messages/en-US/auth.gate.repository-facts.json"
 import authLayoutMessages from "~/messages/en-US/auth.layout.json"
 import pagesAuthForgotPasswordMessages from "~/messages/en-US/pages.auth.forgot-password.json"
 import pagesAuthResetPasswordMessages from "~/messages/en-US/pages.auth.reset-password.json"
@@ -140,6 +142,22 @@ describe("authentication routes", () => {
     ).toStrictEqual(getTestNamespace({ locale: "en-US", namespace: `pages.auth.${namespace}` }))
     expect(router.state.matches.at(-1)?.meta).toStrictEqual(expect.arrayContaining([expect.objectContaining({ name: "description" })]))
     expect(router.state.matches[0]?.meta).toContainEqual({ content: ROBOTS.NOINDEX_NOFOLLOW, name: "robots" })
+  })
+
+  it("says beside the form how much of the code the tests cover", async () => {
+    await renderAuth(ROUTES.AUTH.SIGN_IN)
+
+    const gateFacts = createTranslator({ locale: "en-US", messages: authGateRepositoryFactsMessages })
+    const coverage = gateFacts("coverage", { coverageThreshold: REPOSITORY_FACTS.coverageThreshold })
+
+    await expect(screen.findByText(coverage)).resolves.toBeInTheDocument()
+  })
+
+  it("says beside the form what an account costs and who owns the code", async () => {
+    await renderAuth(ROUTES.AUTH.SIGN_IN)
+
+    await expect(screen.findByText("$0 per MAU, forever")).resolves.toBeInTheDocument()
+    expect(screen.getByText(authGateMessages.assurances.ownership)).toBeInTheDocument()
   })
 
   it("uses new-account copy on signup, returning-account copy on sign in, and the same provider buttons on both", async () => {

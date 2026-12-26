@@ -13,8 +13,7 @@ import {
   SCHEMA_RETURN_POLICY,
   SOCIAL_IMAGE,
 } from "~/src/modules/_core/constants/seo"
-import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
-import { TIER_PRICE_SLOT } from "~/src/modules/license/license.pricing"
+import { LICENSE_TIERS, TIER_PRICE_SLOT } from "~/src/modules/license/license.constants"
 
 import { useTierPrices } from "~/src/hooks/use-tier-prices"
 
@@ -22,9 +21,9 @@ import { CLI_GENERATION_VALUES } from "~/src/data/cli"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
-import { absoluteUrl, localizedUrl } from "~/src/lib/seo"
+import { absoluteUrl, localizedUrl } from "~/src/lib/seo/seo"
 
-import { StructuredData } from "~/src/presentation/components/custom/structured-data"
+import { StructuredData } from "~/src/presentation/components/custom/document/structured-data"
 
 import { APP_NAME, APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"

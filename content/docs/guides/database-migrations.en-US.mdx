@@ -17,6 +17,19 @@ bun run db:generate
 3. Review the generated file and commit it together with the schema change. A migration that creates a table `__new_<table>` rebuilds the table `<table>`: drizzle-kit creates a new one, copies every row into it and drops the old one, so check that the rebuild is the change you meant. A person reviews every file in `src/integrations/drizzle-orm/migrations/`, because CI applies it to the production database once the pull request merges, and it cannot be undone.
 4. Apply it to the database you work against. `bun run dev` applies it to the local development database when it starts; `deploy:preview`, `deploy:production` and CI apply it to the preview or production database before deploying. [Database](/docs/tooling/database) lists the commands that apply and list the migrations of each database.
 
+## Older code [#older-code]
+
+A migration works with the code before it and with the code after it. The deploy applies a migration while the previous Worker still answers visitors, and going back to an earlier version leaves the new schema in place. A new table or a new column is safe, because older code never reads it. A dropped or renamed one breaks every request that still uses it.
+
+`bun run check:migrations`, which `bun run check` includes, applies every migration to an empty database and fails when a new one takes away a column that the schema still had before it. A rebuild that keeps every column passes.
+
+Remove a column in two releases:
+
+1. In the first release, remove the column from the code and from the schema, and run `bun run db:generate`. Replace the `DROP` that drizzle-kit wrote with `SELECT 1;`, so the database keeps the column. New rows no longer fill it, so it must accept rows without a value.
+2. In a later release, once no running version reads the column, run `bun run db:generate --custom --name=drop-<column>` and write the `DROP` in the empty file it creates.
+
+Rename a column the same way: add the new one and copy the values in the first release, and drop the old one in a later release.
+
 ## Schema conventions
 
 - Dates are `integer(..., { mode: "timestamp_ms" })` with a default of `(unixepoch() * 1000)`. Tables get `createdAt` and `updatedAt` from `...timestamps()` in `src/integrations/drizzle-orm/drizzle.columns.ts`.

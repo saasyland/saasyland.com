@@ -4,16 +4,16 @@ import { act, screen, waitFor } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { beforeEach, expect, it, vi } from "vite-plus/test"
 
-import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
-import { renderWithRouter } from "~/src/platform/testing/lib/render"
-
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { LICENSE_KEY_WAIT_MS, LICENSE_POLL_MS } from "~/src/modules/license/license.constants"
 
 import { useLicenseKey } from "~/src/hooks/use-license-key"
 
-import { LicenseKeyDelayed } from "~/src/presentation/components/custom/app/license-key-delayed"
+import { controlTimers, passTime } from "~/src/lib/testing/lib/clock"
+import { renderWithRouter } from "~/src/lib/testing/lib/render"
+
+import { LicenseKeyDelayed } from "~/src/presentation/components/custom/app/license/license-key-delayed"
 
 import pagesLicenseMessages from "~/messages/en-US/pages.license.json"
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
@@ -21,7 +21,7 @@ import { CONTACT_EMAIL } from "~/src/presentation/branding"
 const LICENSE_KEY = "issued-license-key"
 const PENDING = "Key pending"
 
-const licenseKeyMock = vi.hoisted(() => vi.fn<() => Promise<{ key: string | null | undefined }>>())
+const licenseKeyMock = vi.hoisted(() => vi.fn<() => Promise<{ isPending: boolean; key?: string }>>())
 
 vi.mock(import("~/src/modules/license/use-cases/get-current-license-key"), async (importOriginal) => {
   const actual = await importOriginal()
@@ -51,7 +51,7 @@ const renderProbe = () =>
   })
 
 beforeEach(() => {
-  licenseKeyMock.mockReset().mockResolvedValue({ key: null })
+  licenseKeyMock.mockReset().mockResolvedValue({ isPending: true })
 })
 
 it("polls for a key being issued, stops after the wait with the support address, and checks again on request", async () => {
@@ -75,14 +75,14 @@ it("polls for a key being issued, stops after the wait with the support address,
 
   expect(licenseKeyMock).toHaveBeenCalledTimes(requests)
 
-  const issued = Promise.withResolvers<{ key: string }>()
+  const issued = Promise.withResolvers<{ isPending: boolean; key: string }>()
   licenseKeyMock.mockReturnValueOnce(issued.promise)
   await user.click(retry)
   await waitFor(() => {
     expect(retry).toBeDisabled()
   })
   await act(async () => {
-    issued.resolve({ key: LICENSE_KEY })
+    issued.resolve({ isPending: false, key: LICENSE_KEY })
     await issued.promise
   })
 
@@ -91,7 +91,7 @@ it("polls for a key being issued, stops after the wait with the support address,
 
 it("stops waiting without a delay notice once the key has arrived", async () => {
   controlTimers()
-  licenseKeyMock.mockResolvedValue({ key: LICENSE_KEY })
+  licenseKeyMock.mockResolvedValue({ isPending: false, key: LICENSE_KEY })
   renderProbe()
 
   await expect(screen.findByText(LICENSE_KEY)).resolves.toBeVisible()

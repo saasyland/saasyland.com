@@ -6,7 +6,7 @@ export const useSearchDraft = (committed = "") => {
 
   if (committed !== lastCommitted) {
     setLastCommitted(committed)
-    if (committed.length === 0) {
+    if (committed === "") {
       setDraft(undefined)
     }
   }

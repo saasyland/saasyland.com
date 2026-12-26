@@ -22,7 +22,7 @@ Add a secret to `SECRETS` in `cloudflare.config.ts`, in its alphabetical place. 
   RESEND_API_KEY: bindings.secret(),
 ```
 
-Then give it a line in two files that Git tracks: an empty one in `.env.example`, and a dummy value in `.env.test`, which the tests and the test build read. `src/platform/__test__/cloudflare-config.test.ts` fails when the names in these files and the declared secrets differ, or when the Worker reads a name that is not declared.
+Then give it a line in two files that Git tracks: an empty one in `.env.example`, and a dummy value in `.env.test`, which the tests and the test build read. `src/integrations/cloudflare-workers/__test__/workers.config.test.ts` fails when the names in these files and the declared secrets differ, or when the Worker reads a name that is not declared.
 
 `bun run typegen` writes the new name into the type of `env`.
 

@@ -13,6 +13,7 @@ import {
   POLAR_DISCOUNT_CODE_MAX_LENGTH,
   POLAR_DISCOUNT_CODE_MIN_LENGTH,
   POLAR_DISCOUNT_DURATION,
+  POLAR_DISCOUNT_MUTATION_KEYS,
   POLAR_DISCOUNT_PERCENT_RANGE,
   POLAR_DISCOUNT_SORTING,
   POLAR_DISCOUNT_STATUS,
@@ -30,21 +31,21 @@ import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { fromMinorUnits, toMinorUnits } from "~/src/modules/_core/utils/currency"
 import { moneyOf } from "~/src/modules/order/order.utils"
 
-import { logger } from "~/src/lib/logger"
-import { attemptAsync } from "~/src/lib/result"
+import { logger } from "~/src/lib/errors/logger"
+import { attemptAsync } from "~/src/lib/errors/result"
 
 export const POLAR_DISCOUNT_MINIMUM_AMOUNT = fromMinorUnits({ currency: DEFAULT_CURRENCY_CODE, minorUnits: 1 })
 
 const discountStatus = ({ discount, now }: { readonly discount: models.Discount; readonly now: number }): PolarDiscountStatus => {
-  if (discount.ends_at !== null && Date.parse(discount.ends_at) <= now) {
+  if (discount.ends_at && Date.parse(discount.ends_at) <= now) {
     return POLAR_DISCOUNT_STATUS.EXPIRED
   }
 
-  if (discount.max_redemptions !== null && discount.redemptions_count >= discount.max_redemptions) {
+  if (discount.redemptions_count >= (discount.max_redemptions ?? Infinity)) {
     return POLAR_DISCOUNT_STATUS.USED_UP
   }
 
-  if (discount.starts_at !== null && Date.parse(discount.starts_at) > now) {
+  if (discount.starts_at && Date.parse(discount.starts_at) > now) {
     return POLAR_DISCOUNT_STATUS.SCHEDULED
   }
 
@@ -67,9 +68,9 @@ const discountCode = ({ code, discount, now }: { readonly code: string; readonly
   code,
   duration: discount.duration,
   ...("duration_in_months" in discount && { months: discount.duration_in_months }),
-  ...(discount.ends_at !== null && { endsAt: discount.ends_at }),
+  ...(discount.ends_at && { endsAt: discount.ends_at }),
   id: discount.id,
-  ...(discount.max_redemptions !== null && { maxRedemptions: discount.max_redemptions }),
+  ...(typeof discount.max_redemptions === "number" && { maxRedemptions: discount.max_redemptions }),
   name: discount.name,
   products: discount.products.map(({ name }) => name),
   redemptions: discount.redemptions_count,
@@ -91,7 +92,7 @@ const readDiscountCodes = async () => {
     const now = Date.now()
 
     return {
-      discounts: listed.value.flatMap((discount) => (discount.code === null ? [] : [discountCode({ code: discount.code, discount, now })])),
+      discounts: listed.value.flatMap((discount) => (discount.code ? [discountCode({ code: discount.code, discount, now })] : [])),
       outcome: READ_OUTCOME.READY,
     }
   }
@@ -147,7 +148,7 @@ export const polarDiscountZodSchemas = {
         context.addIssue({ code: "custom", message: POLAR_DISCOUNT_VALIDATION.AMOUNT_TOO_LOW, path: ["amount"] })
       }
 
-      if (duration === POLAR_DISCOUNT_DURATION.REPEATING && months === undefined) {
+      if (duration === POLAR_DISCOUNT_DURATION.REPEATING && !Number.isInteger(months)) {
         context.addIssue({ code: "custom", message: POLAR_DISCOUNT_VALIDATION.COUNT_INVALID, path: ["months"] })
       }
     }),
@@ -180,9 +181,9 @@ export const createPolarDiscount = createServerFn({ method: "POST" })
       ...polarAmount(data),
       code: data.code,
       duration: data.duration,
-      ...(data.months !== undefined && { duration_in_months: data.months }),
-      ...(data.endsAt !== undefined && { ends_at: data.endsAt }),
-      ...(data.maxRedemptions !== undefined && { max_redemptions: data.maxRedemptions }),
+      ...(typeof data.months === "number" && { duration_in_months: data.months }),
+      ...(data.endsAt && { ends_at: data.endsAt }),
+      ...(typeof data.maxRedemptions === "number" && { max_redemptions: data.maxRedemptions }),
       name: data.name,
     })
 
@@ -197,11 +198,6 @@ export const deletePolarDiscount = createServerFn({ method: "POST" })
 
     return { id: discountId }
   })
-
-const POLAR_DISCOUNT_MUTATION_KEYS = {
-  CREATE: ["polar", "createPolarDiscount"],
-  DELETE: ["polar", "deletePolarDiscount"],
-} as const
 
 export const createPolarDiscountMutation = mutationOptions({
   mutationFn: (data: PolarDiscounts["createDiscount"]) => createPolarDiscount({ data }),

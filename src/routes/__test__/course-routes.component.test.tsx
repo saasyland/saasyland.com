@@ -2,28 +2,19 @@ import { cleanup, render, screen, waitFor, within } from "@testing-library/react
 import { createTranslator } from "use-intl"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { getHeaderHref } from "~/src/platform/testing/lib/navigation"
-import { present } from "~/src/platform/testing/lib/present"
-
 import { getNavigationLabel, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import type { Course } from "~/src/modules/course/course.types"
 import { courseLessons } from "~/src/modules/course/course.utils"
 import { catalogueQuery } from "~/src/modules/course/use-cases/get-catalogue"
-import { LESSON_PROGRESS_MUTATION_KEYS } from "~/src/modules/lesson-progress/lesson-progress.constants"
 import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
-import type { Lesson } from "~/src/modules/lesson/lesson.types"
-import { VERIFICATION_MUTATION_KEYS } from "~/src/modules/verification/verification.constants"
 
+import { signedInUnlock, signedOutUnlock } from "~/src/routes/__test__/fixtures/course-license-links"
 import {
   CATALOGUE_COURSES,
   COVER_KEY,
   CUSTOMER_PAGE,
   GUEST_PAGE,
   LEARNER_PAGE,
-  type PlayerProps,
-  SIGNED_IN_UNLOCK,
-  SIGNED_OUT_UNLOCK,
   TUTORIAL_ROW,
   WALKTHROUGH_ROW,
   lesson,
@@ -37,6 +28,9 @@ import { clearCourseRouters, expand, renderCourses, stubCourseGlobals } from "~/
 import { HEADER_NAVIGATION } from "~/src/data/navigation"
 import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
 
+import { getHeaderHref } from "~/src/lib/testing/lib/navigation"
+import { present } from "~/src/lib/testing/lib/present"
+
 import { CataloguePending } from "~/src/presentation/components/custom/courses/catalogue-pending"
 import { CoursePending } from "~/src/presentation/components/custom/courses/course-pending"
 import { LessonPending } from "~/src/presentation/components/custom/courses/lesson-pending"
@@ -46,61 +40,6 @@ import messages from "~/messages/en-US/pages.courses.json"
 import plNavigationMessages from "~/messages/pl-PL/components.custom.navigation.json"
 import plCoursesNavigationMessages from "~/messages/pl-PL/navigation.courses.json"
 import { ROUTES } from "~/src/routes"
-
-vi.mock(import("~/src/modules/verification/use-cases/send-verification-email"), async () => {
-  const fixtures = await import("~/src/routes/__test__/fixtures/course-pages")
-
-  return { sendVerificationEmailMutation: { mutationFn: fixtures.resendVerification, mutationKey: VERIFICATION_MUTATION_KEYS.SEND_EMAIL } }
-})
-
-vi.mock(import("~/src/presentation/components/custom/video-player"), async () => {
-  const fixtures = await import("~/src/routes/__test__/fixtures/course-pages")
-
-  return {
-    VideoPlayer: (props: PlayerProps) => {
-      fixtures.renderPlayer(props)
-
-      return <div data-start={props.startAt} data-testid="video-player" />
-    },
-  }
-})
-
-vi.mock(import("~/src/modules/course/use-cases/get-course"), async (importOriginal) => {
-  const actual = await importOriginal()
-  const fixtures = await import("~/src/routes/__test__/fixtures/course-pages")
-
-  return {
-    ...actual,
-
-    courseQuery: (input: Course["getCourse"]) => ({ ...actual.courseQuery(input), queryFn: fixtures.queryCoursePage }),
-  }
-})
-
-vi.mock(import("~/src/modules/lesson/use-cases/get-lesson"), async (importOriginal) => {
-  const actual = await importOriginal()
-  const fixtures = await import("~/src/routes/__test__/fixtures/course-pages")
-
-  return {
-    ...actual,
-
-    lessonQuery: (input: Lesson["getLesson"]) => ({
-      ...actual.lessonQuery(input),
-      queryFn: () => fixtures.queryLessonPage(input.lessonSlug),
-    }),
-  }
-})
-
-vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => {
-  const { withTestCourseAccess } = await import("~/src/modules/course/__test__/fixtures/course-access")
-
-  return withTestCourseAccess(importOriginal)
-})
-
-vi.mock(import("~/src/modules/lesson-progress/use-cases/save-lesson-progress"), async () => {
-  const fixtures = await import("~/src/routes/__test__/fixtures/course-pages")
-
-  return { saveLessonProgressMutation: { mutationFn: fixtures.save, mutationKey: LESSON_PROGRESS_MUTATION_KEYS.SAVE } }
-})
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -153,7 +92,10 @@ describe("course catalogue", () => {
 
     const band = unlockBand()
 
-    expect(band.getByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toHaveAttribute("href", SIGNED_OUT_UNLOCK)
+    expect(band.getByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toHaveAttribute(
+      "href",
+      signedOutUnlock("/courses"),
+    )
     expect(band.getByRole("link", { name: "Sign in" })).toHaveAttribute(
       "href",
       withRedirect({ page: ROUTES.AUTH.SIGN_IN, path: ROUTES.COURSES }),
@@ -168,7 +110,7 @@ describe("course catalogue", () => {
 
     const band = unlockBand()
 
-    expect(band.getByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toHaveAttribute("href", SIGNED_IN_UNLOCK)
+    expect(band.getByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toHaveAttribute("href", signedInUnlock("/courses"))
     expect(band.queryByRole("link", { name: "Sign in" })).toBeNull()
 
     customer.options.context.queryClient.setQueryData(catalogueQuery({ locale: "en-US" }).queryKey, {
@@ -230,7 +172,10 @@ describe("course page", () => {
 
     expect(panel.getByText("3 of 4 lessons ready")).toBeVisible()
     expect(panel.getByRole("link", { name: messages.course.start })).toHaveAttribute("href", "/courses/the-walkthrough/boundaries")
-    expect(panel.getByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toHaveAttribute("href", SIGNED_OUT_UNLOCK)
+    expect(panel.getByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toHaveAttribute(
+      "href",
+      signedOutUnlock("/courses/the-walkthrough"),
+    )
     expect(screen.queryByText(/lessons completed/u)).toBeNull()
 
     const boundaries = screen.getByRole("link", { name: /Boundaries/u })
@@ -299,7 +244,10 @@ describe("course page", () => {
 
     const panel = within(screen.getByRole("region", { name: "The walkthrough" }))
 
-    expect(panel.getByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toHaveAttribute("href", SIGNED_IN_UNLOCK)
+    expect(panel.getByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toHaveAttribute(
+      "href",
+      signedInUnlock("/courses/the-walkthrough"),
+    )
     expect(panel.queryByRole("link", { name: "Sign in" })).toBeNull()
   })
 

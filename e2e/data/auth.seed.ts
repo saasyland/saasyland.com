@@ -58,7 +58,7 @@ const SEEDED_INVITATION = {
 }
 
 const invitationStatement = (): string =>
-  `INSERT INTO invitation (id, email, role, locale, token_hash, invited_by, sent_at, expires_at) VALUES (${literal(SEEDED_INVITATION.id)}, ${literal(SEEDED_INVITATION.email)}, ${literal(ROLE_CODES.CUSTOMER)}, ${literal(I18N.DEFAULT_LOCALE)}, ${literal(SEEDED_INVITATION.tokenHash)}, ${literal(TEST_ADMIN.id)}, ${String(SEEDED_INVITATION.sentAt)}, ${String(SEEDED_INVITATION.expiresAt)}) ON CONFLICT(id) DO NOTHING;`
+  `INSERT INTO invitation (id, email, role, locale, token_hash, invited_by, sent_at, expires_at) VALUES (${literal(SEEDED_INVITATION.id)}, ${literal(SEEDED_INVITATION.email)}, ${literal(ROLE_CODES.CUSTOMER)}, ${literal(I18N.DEFAULT_LOCALE)}, ${literal(SEEDED_INVITATION.tokenHash)}, ${literal(TEST_ADMIN.id)}, ${SEEDED_INVITATION.sentAt}, ${SEEDED_INVITATION.expiresAt}) ON CONFLICT(id) DO NOTHING;`
 
 export const authSeed = async (): Promise<TestSeed> => ({
   objects: [],

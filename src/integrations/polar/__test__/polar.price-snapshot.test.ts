@@ -2,13 +2,13 @@ import { env } from "cloudflare:workers"
 
 import { describe, expect, it } from "vite-plus/test"
 
-import type { PolarProduct } from "~/src/platform/testing/lib/polar"
-import { revokePolarScope, seedPolarCatalogue, setPolarProductPrice } from "~/src/platform/testing/mocks/polar"
-import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
-
 import { POLAR_DISCOUNT_METADATA, POLAR_PRICE_TYPE, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
 import { type PriceSnapshot, readPriceSnapshot, regionalDiscountFor } from "~/src/integrations/polar/polar.price-snapshot"
 import { readOrFetchPriceSnapshot, refreshPriceSnapshot } from "~/src/integrations/polar/polar.prices"
+
+import type { PolarProduct } from "~/src/lib/testing/lib/polar"
+import { revokePolarScope, seedPolarCatalogue, setPolarProductPrice } from "~/src/lib/testing/mocks/polar"
+import { takeProviderRefusals } from "~/src/lib/testing/mocks/providers"
 
 const SNAPSHOT_KEY = "polar:prices"
 const CREATED_AT = "2026-11-01T00:00:00.000Z"

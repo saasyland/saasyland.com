@@ -7,14 +7,15 @@ import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { blogPostsQuery } from "~/src/lib/blog-posts"
-import { pageHead } from "~/src/lib/seo"
+import { blogPostsQuery } from "~/src/lib/blog/blog-posts"
+import { pageHead } from "~/src/lib/seo/seo"
 
 import { AdminBlogPending } from "~/src/presentation/components/custom/admin/blog/admin-blog-pending"
 import { BlogPostGrid } from "~/src/presentation/components/custom/admin/blog/blog-post-grid"
 import { NewPostDialog } from "~/src/presentation/components/custom/admin/blog/new-post-dialog"
-import { PageHeader } from "~/src/presentation/components/custom/page-header"
-import { ADMIN_PAGE_CLASS } from "~/src/presentation/components/custom/workspace-styles"
+import { PageHeader } from "~/src/presentation/components/custom/page/page-header"
+
+import { ADMIN_PAGE_CLASS } from "~/src/presentation/styles/classes/page"
 
 import { ROUTES } from "~/src/routes"
 

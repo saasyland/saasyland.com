@@ -7,8 +7,8 @@ import * as zod from "zod"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { onlyDeclaredSearch, searchText } from "~/src/lib/search-params"
-import { pageHead } from "~/src/lib/seo"
+import { onlyDeclaredSearch, searchText } from "~/src/lib/http/search-params"
+import { pageHead } from "~/src/lib/seo/seo"
 
 import { AppDeleteAccountPending } from "~/src/presentation/components/custom/app/app-delete-account-pending"
 import { AccountDeletionConfirmation } from "~/src/presentation/components/custom/settings/account-deletion-confirmation"

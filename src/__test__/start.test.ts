@@ -1,9 +1,9 @@
 import { setResponseHeader } from "@tanstack/react-start/server"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { present } from "~/src/platform/testing/lib/present"
-
 import { CACHE_CONTROL, CACHE_CONTROL_HEADER, HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+
+import { present } from "~/src/lib/testing/lib/present"
 
 import { startInstance } from "~/src/start"
 
@@ -11,7 +11,7 @@ const APP_ORIGIN = "https://saasyland.test"
 const SERVER_FUNCTION_PATH = "/_serverFn/abc"
 const PASSED = new Response("passed")
 const CSRF_CHECK = 0
-const PRIVATE_REPLIES = 1
+const PRIVATE_RESPONSES = 1
 
 vi.mock(import("@tanstack/react-start/server"), async (importOriginal) => {
   const actual = await importOriginal()
@@ -79,7 +79,7 @@ describe("server function requests", () => {
 
 describe("server function replies", () => {
   it("tell every cache not to store them, so a private answer stays with the browser that asked", async () => {
-    const { next, response } = await run({ headers: { "Sec-Fetch-Site": "same-origin" }, middleware: PRIVATE_REPLIES })
+    const { next, response } = await run({ headers: { "Sec-Fetch-Site": "same-origin" }, middleware: PRIVATE_RESPONSES })
 
     expect(setResponseHeader).toHaveBeenCalledExactlyOnceWith(CACHE_CONTROL_HEADER, CACHE_CONTROL.PRIVATE)
     expect(next).toHaveBeenCalledOnce()
@@ -87,7 +87,7 @@ describe("server function replies", () => {
   })
 
   it("leave the caching of pages, API routes and webhooks to them", async () => {
-    const { next, response } = await run({ handlerType: "router", middleware: PRIVATE_REPLIES })
+    const { next, response } = await run({ handlerType: "router", middleware: PRIVATE_RESPONSES })
 
     expect(setResponseHeader).not.toHaveBeenCalled()
     expect(next).toHaveBeenCalledOnce()

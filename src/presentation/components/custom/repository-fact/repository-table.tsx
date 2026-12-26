@@ -27,7 +27,7 @@ import {
   rowNamespaces,
   sentenceEndingRow,
   tierFeatureRows,
-} from "~/src/lib/repository-tables"
+} from "~/src/lib/docs/repository-tables"
 
 import { CellValue } from "~/src/presentation/components/custom/repository-fact/cell-value"
 import { RepositoryTableBody } from "~/src/presentation/components/custom/repository-fact/repository-table-body"
@@ -37,7 +37,7 @@ import {
   commitEmojis,
   moduleTables,
   seededAccounts,
-  sonarTypeAwareRules,
+  sonarStandIns,
   toolingTables,
   workerTables,
 } from "~/.source/repository-facts/tables"
@@ -97,7 +97,7 @@ const TABLES = {
   seededAccounts,
   sentenceEndings: toolingTables.sentenceEndings.map((row) => sentenceEndingRow(row)),
   skillSources: toolingTables.skillSources,
-  sonarTypeAwareRules,
+  sonarStandIns,
   tierFeatures: LICENSE_TIERS.flatMap((tier) => tierFeatureRows(tier)),
   toBuildFlowGaps: flowRows(({ toBuild }) =>
     toBuild.map(([, feature, outcome, reason]) => [flowFeature(feature), { text: outcome }, { text: reason }] as const),

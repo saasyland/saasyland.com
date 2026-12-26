@@ -1,13 +1,12 @@
 import type { Locator, Page } from "@playwright/test"
 import { globSync } from "node:fs"
 
-import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
-
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
 
 import { BLOG_ARCHIVE, BLOG_FINDER_TOPICS, BLOG_SORT, FEATURED_BLOG_POSTS } from "~/src/data/blog"
 
-import { readPageHead } from "~/src/lib/page-head"
+import { readPageHead } from "~/src/lib/build/page-head"
 
 import { LAPTOP_VIEWPORT, PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
@@ -20,7 +19,7 @@ import { ROUTES } from "~/src/routes"
 
 const { archive, index } = pagesBlog
 const POSTS = globSync("content/blog/*.en-US.mdx").length
-const archivePath = (page: number): string => `${ROUTES.BLOG.INDEX}/${BLOG_ARCHIVE.PAGE_SEGMENT}/${String(page)}`
+const archivePath = (page: number): string => `${ROUTES.BLOG.INDEX}/${BLOG_ARCHIVE.PAGE_SEGMENT}/${page}`
 const SECOND_PAGE_NUMBER = BLOG_ARCHIVE.FIRST_PAGE + 1
 const SECOND_PAGE = archivePath(SECOND_PAGE_NUMBER)
 const THIRD_PAGE = archivePath(SECOND_PAGE_NUMBER + 1)
@@ -35,7 +34,7 @@ const WINDOW_HEIGHTS = [700, 800, 900, 1100]
 const FIXED_CONTROLS_FROM = 800
 const WHEEL_STEP = 400
 const SHOW_RESULTS = /^Show \d+ posts?$/u
-const activeFilters = (count: number): RegExp => new RegExp(`^${archive.filters}.*${String(count)} active$`, "u")
+const activeFilters = (count: number): RegExp => new RegExp(`^${archive.filters}.*${count} active$`, "u")
 const [LEAD] = FEATURED_BLOG_POSTS
 const HYDRATION_ERROR = /hydrat/iu
 const [UPDATED_LABEL = ""] = pagesBlog.post.updated.split("<")
@@ -178,7 +177,7 @@ test("loads the next posts in place without moving the page", async ({ page }) =
   await more.click()
 
   await expect.poll(() => archiveTitles(page)).toHaveLength(postsThrough(SECOND_PAGE_NUMBER))
-  await expect(page).toHaveURL(`${ROUTES.BLOG.INDEX}?page=${String(SECOND_PAGE_NUMBER)}`)
+  await expect(page).toHaveURL(`${ROUTES.BLOG.INDEX}?page=${SECOND_PAGE_NUMBER}`)
   await expect(more).toHaveCount(PAGES_AFTER_SECOND)
   await expect(page.locator(`a[href="${THIRD_PAGE}"]`, { hasText: archive.loadMore })).toHaveCount(PAGES_AFTER_SECOND)
   expect(await page.evaluate(() => window.scrollY)).toBe(scrolled)
@@ -231,7 +230,7 @@ test("hydrates a filtered address onto the prerendered blog without a browser er
   })
   page.on("pageerror", (error) => errors.push(error.message))
 
-  await openBlog({ page, path: `${ROUTES.BLOG.INDEX}?sort=${BLOG_SORT.READING_TIME}&page=${String(SECOND_PAGE_NUMBER)}` })
+  await openBlog({ page, path: `${ROUTES.BLOG.INDEX}?sort=${BLOG_SORT.READING_TIME}&page=${SECOND_PAGE_NUMBER}` })
 
   await expect.poll(() => archiveTitles(page)).toHaveLength(postsThrough(SECOND_PAGE_NUMBER))
   await expect(page.getByRole("radio", { name: archive.sorts["reading-time"] })).toBeChecked()
@@ -303,7 +302,7 @@ test("keeps the search, the sort and the topics in place while the page and the 
 })
 
 for (const height of WINDOW_HEIGHTS) {
-  test(`keeps a few posts of the finder's index in view on a window ${String(height)}px high, and the controls in place from ${String(FIXED_CONTROLS_FROM)}px`, async ({
+  test(`keeps a few posts of the finder's index in view on a window ${height}px high, and the controls in place from ${FIXED_CONTROLS_FROM}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ height, width: LAPTOP_VIEWPORT.width })

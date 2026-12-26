@@ -13,7 +13,7 @@ description: "Зареєструйте маршрут, пункт бічної �
     ANALYTICS: "/admin/analytics",
 ```
 
-Якщо сторінка належить можливості, яку проєкт може пропустити, додайте файл маршруту, його компоненти, повідомлення, тести й дані e2e до `files` цієї можливості в `src/platform/features/features.ts`, а шлях, як-от `ROUTES.ADMIN.ANALYTICS`, до її `names`, щоб `bun run check:features` разом із можливістю прибирав їх і кожен пункт, що називає цей шлях.
+Якщо сторінка належить можливості, яку проєкт може пропустити, додайте файл маршруту, його компоненти, повідомлення, тести й дані e2e до `files` цієї можливості в `src/lib/features/features.ts`, а шлях, як-от `ROUTES.ADMIN.ANALYTICS`, до її `names`, щоб `bun run check:features` разом із можливістю прибирав їх і кожен пункт, що називає цей шлях.
 
 ## 2. Створіть файл маршруту
 
@@ -126,4 +126,4 @@ export const Route = createFileRoute("/admin/analytics")({
 
 - Guard layout контролює доступ до сторінки. Кожна серверна функція, яку викликає сторінка, однаково потребує `authorized(permission)`; див. [Ролі та дозволи](/docs/guides/roles-and-permissions).
 - `/admin` виключено з попереднього рендерингу.
-- Додайте тести маршрутів можливості в `src/routes/__test__/admin-<feature>-routes.component.test.tsx` і `admin-<feature>-loaders.test.ts`, тести віджетів у `src/presentation/components/custom/admin/__test__/` і сторінку в `e2e/data/<feature>.pages.ts`. Внесіть кожен потік, який додає сторінка, до `e2e/data/<feature>.flows.ts` разом із тестом, що його виконує (це перевіряє `bun run check:flows`), а потім запустіть `bun run check:i18n`, `bun run test:coverage` і `bun run check:features`.
+- Додайте тести маршрутів можливості в `src/routes/__test__/admin-<feature>-routes.component.test.tsx` і `admin-<feature>-loaders.test.ts`, тести віджетів у `src/presentation/components/custom/admin/<feature>/__test__/` і сторінку в `e2e/data/<feature>.pages.ts`. Внесіть кожен потік, який додає сторінка, до `e2e/data/<feature>.flows.ts` разом із тестом, що його виконує (це перевіряє `bun run check:flows`), а потім запустіть `bun run check:i18n`, `bun run test:coverage` і `bun run check:features`.

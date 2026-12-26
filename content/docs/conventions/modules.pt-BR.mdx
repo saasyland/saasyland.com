@@ -5,7 +5,7 @@ metaTitle: "Módulos: uma pasta por tabela do banco de dados"
 metaDescription: "Um módulo é uma tabela do banco: schema, constantes, schemas Zod, interface de tipos, casos de uso e os poucos arquivos de aspecto que ela pode exigir."
 ---
 
-`src/modules/<table>/` existe apenas para uma tabela real do banco de dados. A pasta espelha o schema do Drizzle, então criar uma pasta afirma que uma tabela existe. O código que atende a um recurso sem tabela própria vai para outro lugar: uma função de servidor que lê o GitHub ou a coleção da documentação fica em `src/lib/<topic>.ts` ou na única rota que a usa, e a configuração de fornecedores fica em `src/integrations/<vendor>`.
+`src/modules/<table>/` existe apenas para uma tabela real do banco de dados. A pasta espelha o schema do Drizzle, então criar uma pasta afirma que uma tabela existe. O código que atende a um recurso sem tabela própria vai para outro lugar: uma função de servidor que lê o GitHub ou a coleção da documentação fica em `src/lib/<topic>/<name>.ts` ou na única rota que a usa, e a configuração de fornecedores fica em `src/integrations/<vendor>`.
 
 Os módulos são <RepositoryFact name="modules" />. `license` é dono de duas tabelas, `license` e `revoked_license_order`. `_core` não é um módulo: ele contém só a base sobre a qual todo módulo é construído, os códigos de erro, as constantes HTTP, os catálogos de locales, fusos horários, países e moedas, os campos Zod e as entradas de paginação, ordenação, busca e período. As constantes sobre as quais nenhum módulo é construído ficam em `src/data` e os helpers genéricos em `src/lib`.
 
@@ -76,18 +76,22 @@ export const course = sqliteTable(
 ## Constantes
 
 ```ts title="src/modules/course/course.constants.ts"
-export const COURSE_STATUSES = [COURSE_STATUS.DRAFT, COURSE_STATUS.PUBLISHED] as const
+export const COURSE_MUTATION_KEYS = {
+  CREATE: ["course", "createCourse"],
+  DELETE: ["course", "deleteCourses"],
+  EXPORT: ["course", "exportCourses"],
+  IMPORT: ["course", "importCourses"],
+  MOVE: ["course", "moveCourse"],
+  REMOVE_COVER: ["course", "removeCourseCover"],
+  REORDER_CURRICULUM: ["course", "reorderCurriculum"],
+  UPDATE: ["course", "updateCourse"],
+  UPLOAD_COVER: ["course", "uploadCourseCover"],
+} as const
 
-export const COURSE_STALE_MS = 60_000
-
-const SHOWCASE_LESSON_COLUMNS = 2
-const SHOWCASE_LESSON_ROWS = 3
-
-export const COURSE_SHOWCASE = {
-  COURSES: 5,
-  LESSONS: SHOWCASE_LESSON_COLUMNS * SHOWCASE_LESSON_ROWS,
-  LESSON_COLUMNS: SHOWCASE_LESSON_COLUMNS,
-  PHONE_LESSONS: SHOWCASE_LESSON_ROWS,
+export const COURSE_OFFER_CATEGORY = {
+  FREE: "Free",
+  PAID: "Paid",
+  PARTIALLY_FREE: "Partially Free",
 } as const
 
 export const COURSE_QUERY_KEYS = {
@@ -101,17 +105,15 @@ export const COURSE_QUERY_KEYS = {
   SHOWCASE: ["course", "showcase"],
 } as const
 
-export const COURSE_MUTATION_KEYS = {
-  CREATE: ["course", "createCourse"],
-  DELETE: ["course", "deleteCourses"],
-  EXPORT: ["course", "exportCourses"],
-  IMPORT: ["course", "importCourses"],
-  MOVE: ["course", "moveCourse"],
-  REMOVE_COVER: ["course", "removeCourseCover"],
-  REORDER_CURRICULUM: ["course", "reorderCurriculum"],
-  UPDATE: ["course", "updateCourse"],
-  UPLOAD_COVER: ["course", "uploadCourseCover"],
+export const COURSE_SORT_COLUMNS = ["kind", "status", "lessons", "updatedAt"] as const
+export const COURSE_STALE_MS = 60_000
+
+export const COURSE_STATUS = {
+  DRAFT: "draft",
+  PUBLISHED: "published",
 } as const
+
+export const COURSE_STATUSES = [COURSE_STATUS.DRAFT, COURSE_STATUS.PUBLISHED] as const
 ```
 
 - Toda chave de query começa com o prefixo `ALL` do módulo, então um único `invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })` atualiza tudo o que o módulo serve. Veja [Busca de dados e cache](/docs/conventions/data-fetching).
@@ -186,7 +188,7 @@ As funções de servidor, as mutation options e os formulários tipam a entrada 
 
 ## Casos de uso
 
-Cada arquivo em `use-cases/` contém uma operação, com o nome da sua função de servidor em kebab-case: `get-course-editor.ts` exporta `getCourseEditor` e `courseEditorQuery`, `update-course.ts` exporta `updateCourse` e `updateCourseMutation`. O padrão, o seu middleware e os seus erros estão em [Funções de servidor e erros](/docs/conventions/server-functions). O [catálogo de módulos](/docs/reference/modules) e a [matriz de permissões](/docs/reference/permissions) mostram as tabelas de cada módulo, seus casos de uso e a chamada `authorized` de cada um, que `collectModuleTables` em `src/platform/repository-facts-collector.ts` lê do código antes de cada build, então um caso de uso novo aparece ali sem edição, e `src/__test__/module-tables.test.ts` falha quando o catálogo deixa de fora um arquivo de módulo fora do conjunto padrão.
+Cada arquivo em `use-cases/` contém uma operação, com o nome da sua função de servidor em kebab-case: `get-course-editor.ts` exporta `getCourseEditor` e `courseEditorQuery`, `update-course.ts` exporta `updateCourse` e `updateCourseMutation`. O padrão, o seu middleware e os seus erros estão em [Funções de servidor e erros](/docs/conventions/server-functions). O [catálogo de módulos](/docs/reference/modules) e a [matriz de permissões](/docs/reference/permissions) mostram as tabelas de cada módulo, seus casos de uso e a chamada `authorized` de cada um, que `collectModuleTables` em `src/lib/build/repository-facts-collector.ts` lê do código antes de cada build, então um caso de uso novo aparece ali sem edição, e `src/__test__/module-tables.test.ts` falha quando o catálogo deixa de fora um arquivo de módulo fora do conjunto padrão.
 
 Um caso de uso que roda apenas no servidor, chamado por um hook do Better Auth ou por um webhook da Polar, e não pelo navegador, é uma função `async` comum em um arquivo que começa com `import "@tanstack/react-start/server-only"`, como `license/use-cases/grant-license.ts` e os remetentes de e-mail `send-verify-email.ts`, `send-reset-password-email.ts` e `send-change-email-confirmation-email.ts`.
 
@@ -209,7 +211,7 @@ Quando uma tabela precisa de uma lógica que não é nem um caso de uso nem um h
 | `lesson-attachment/lesson-attachment.delivery.ts`                            | O handler do Worker para as requisições `/media/downloads/` assinadas                                                                                                         |
 | `lesson-attachment/lesson-attachment.files.ts`                               | Tipos de conteúdo, nomes de arquivo, chaves de objeto e campos de upload dos materiais das aulas                                                                              |
 | `lesson-attachment/lesson-attachment.objects.ts`                             | Listagem e remoção dos objetos do R2 dos materiais das aulas                                                                                                                  |
-| `lesson/lesson.viewer.ts`                                                    | Resolve no servidor o espectador autenticado e o acesso dele aos cursos, e registra uma aula paga que ele abre                                                                |
+| `lesson/lesson.viewer.ts`                                                    | Resolve no servidor o espectador autenticado e o acesso dele aos cursos                                                                                                       |
 | `order/order.checkout.ts`                                                    | Todo checkout da Polar que o site inicia e os produtos que uma funcionalidade vende por um checkout próprio                                                                   |
 | `order/order.disputes.ts`                                                    | As contestações de pagamento que a Polar registra sobre um pedido, para `getOrder` e o handler de `benefit_grant.revoked` da licença                                          |
 | `order/order.invoice.ts`                                                     | A fatura de um pedido que o seu cliente solicita, ou que a Polar ainda não a emitiu                                                                                           |

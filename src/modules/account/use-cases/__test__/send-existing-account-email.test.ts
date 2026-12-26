@@ -3,8 +3,6 @@ import { env } from "cloudflare:workers"
 import { getRequest } from "@tanstack/react-start/server"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { getSentEmails } from "~/src/platform/testing/mocks/resend"
-
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -15,6 +13,8 @@ import { ACCOUNT_EMAIL_PURPOSE } from "~/src/modules/account/account.constants"
 import { account } from "~/src/modules/account/account.schema"
 import { sendExistingAccountEmail } from "~/src/modules/account/use-cases/send-existing-account-email"
 import { user } from "~/src/modules/user/user.schema"
+
+import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import deMessages from "~/messages/de-DE/emails.existing-account-email.json"
 import enMessages from "~/messages/en-US/emails.existing-account-email.json"

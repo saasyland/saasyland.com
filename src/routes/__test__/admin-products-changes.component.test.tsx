@@ -3,8 +3,6 @@ import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { fill } from "~/src/platform/testing/lib/fill"
-
 import { POLAR_PRODUCTS_QUERY_KEY, POLAR_PRODUCT_STATUS, POLAR_PRODUCT_VISIBILITY } from "~/src/integrations/polar/polar.constants"
 import {
   type PolarCatalogueProduct,
@@ -22,8 +20,10 @@ import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sal
 
 import { Route as ProductsRoute } from "~/src/routes/admin.products.index"
 
+import { fill } from "~/src/lib/testing/lib/fill"
+
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
-import { adminPolarProduct } from "~/src/presentation/components/custom/admin/__test__/products.fixtures"
+import { adminPolarProduct } from "~/src/presentation/components/custom/admin/products/__test__/products.fixtures"
 
 import errorsMessages from "~/messages/en-US/errors.json"
 import productsMessages from "~/messages/en-US/pages.admin.products.json"

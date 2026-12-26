@@ -7,7 +7,7 @@ import { unified } from "unified"
 import { describe, expect, it } from "vite-plus/test"
 
 import config from "~/src/integrations/fumadocs/fumadocs.config"
-import { BLOG_DIRECTORY, DOCS_DIRECTORY } from "~/src/integrations/fumadocs/fumadocs.indexes"
+import { BLOG_DIRECTORY, DOCS_DIRECTORY } from "~/src/integrations/fumadocs/fumadocs.constants"
 import { blogSchema } from "~/src/integrations/fumadocs/fumadocs.schema"
 
 import { BLOG_AUTHOR } from "~/src/data/blog"

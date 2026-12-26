@@ -52,7 +52,7 @@ export const createCategoryMutation = mutationOptions({
 ```ts title="src/modules/category/use-cases/get-categories.ts"
 export const getCategoriesPageQuery = (input: Category["getCategories"] = {}) =>
   queryOptions({
-    queryFn: () => getCategories({ data: input }),
+    queryFn: ({ signal }) => getCategories({ data: input, signal }),
     queryKey: [...CATEGORY_QUERY_KEYS.LIST, categoryZodSchemas.getCategories.parse(input)],
   })
 
@@ -109,4 +109,4 @@ export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDia
 
 ## Протестуйте його
 
-Додайте `use-cases/__test__/<operation>.test.ts` або додайте випадки до згрупованого тесту сценаріїв використання модуля, якщо він є ([Файли та іменування](/docs/conventions/files-and-naming)). `executeMutation` і `executeQuery` з `~/src/platform/testing/lib/query` виконують параметри через справжній `QueryClient`, а налаштування тестів проводить серверну функцію через її справжні middleware і валідатор. Покрийте успіх, кожен код, який кидається, і перевірку дозволу. Див. [Написання тестів](/docs/testing/writing-tests).
+Додайте `use-cases/__test__/<operation>.test.ts` або додайте випадки до згрупованого тесту сценаріїв використання модуля, якщо він є ([Файли та іменування](/docs/conventions/files-and-naming)). `executeMutation` і `executeQuery` з `~/src/lib/testing/lib/query` виконують параметри через справжній `QueryClient`, а налаштування тестів проводить серверну функцію через її справжні middleware і валідатор. Покрийте успіх, кожен код, який кидається, і перевірку дозволу. Див. [Написання тестів](/docs/testing/writing-tests).

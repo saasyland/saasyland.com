@@ -4,9 +4,9 @@ import {
   LESSON_ATTACHMENT_FILE_NAME_MAX_LENGTH,
   LESSON_ATTACHMENT_FILE_TYPES,
   LESSON_ATTACHMENT_KEY_PREFIX,
+  UPLOAD_FIELDS,
 } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import {
-  UPLOAD_FIELDS,
   attachmentContentType,
   attachmentFileName,
   attachmentFileNameOf,

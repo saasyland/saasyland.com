@@ -1,22 +1,25 @@
-import { Profiler, type ProfilerOnRenderCallback, type ReactNode, Suspense, useState } from "react"
+import { Profiler, type ProfilerOnRenderCallback, Suspense } from "react"
 
-import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { Outlet, RouterProvider, createMemoryHistory, createRootRoute, createRoute, createRouter } from "@tanstack/react-router"
 import { act, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useFormatter } from "use-intl/react"
 import { expect, it, vi } from "vite-plus/test"
 
-import { renderWithRouter } from "~/src/platform/testing/lib/render"
-
+import { MessageProbe } from "~/src/providers/__test__/fixtures/message-probe"
+import { RerenderingPage } from "~/src/providers/__test__/fixtures/rerendering-page"
 import { TranslationsProvider } from "~/src/providers/translations-provider"
 
+import { SessionZone } from "~/src/integrations/better-auth/__test__/fixtures/auth.session-zone"
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { ROOT_NAMESPACES, messagesQueryOptions, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { buildMessageTree } from "~/src/integrations/use-intl/i18n.tree"
 
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+
+import { renderWithRouter } from "~/src/lib/testing/lib/render"
 
 import errorsGlobalMessages from "~/messages/en-US/errors.global.json"
 import pagesLandingMessages from "~/messages/en-US/pages.landing.json"
@@ -28,6 +31,7 @@ vi.mock(import("~/src/integrations/use-intl/i18n.tree"), async (importOriginal) 
   return { ...actual, buildMessageTree: vi.fn<typeof actual.buildMessageTree>(actual.buildMessageTree) }
 })
 
+const LOS_ANGELES = "America/Los_Angeles"
 const WARSAW = "Europe/Warsaw"
 
 const ACTIVATED_AT = new Date("2025-01-01T12:00:00Z")
@@ -69,46 +73,12 @@ const renderDates = async () => {
   })
 }
 
-const Probe = () => {
-  const t = useTranslations("errors.global")
-
-  return <span>{t("title")}</span>
-}
-
-const LandingProbe = () => {
-  const t = useTranslations("pages.landing")
-
-  return <span>{t("metadata.title")}</span>
-}
-
-const SessionZone = () => <p data-testid="session-zone">{useQuery({ ...getCurrentSessionQuery, enabled: false }).data?.user.timezone}</p>
-
-const RerenderingPage = () => {
-  const [count, setCount] = useState(0)
-
-  return (
-    <>
-      <button
-        onClick={() => {
-          setCount(count + 1)
-        }}
-        type="button"
-      >
-        {count}
-      </button>
-      <TranslationsProvider>
-        <Probe />
-      </TranslationsProvider>
-    </>
-  )
-}
-
 it("loads shared translations through React Query before rendering consumers", async () => {
   const { queryClient } = renderWithRouter({
     ui: (
       <Suspense fallback={PENDING}>
         <TranslationsProvider>
-          <Probe />
+          <MessageProbe message="errors.global.title" />
         </TranslationsProvider>
       </Suspense>
     ),
@@ -130,14 +100,14 @@ it("adds the namespaces declared by matched routes to the shared translations", 
     component: () => (
       <Suspense fallback={PENDING}>
         <TranslationsProvider>
-          <Probe />
+          <MessageProbe message="errors.global.title" />
           <Outlet />
         </TranslationsProvider>
       </Suspense>
     ),
   })
   const landing = createRoute({
-    component: LandingProbe,
+    component: () => <MessageProbe message="pages.landing.metadata.title" />,
     getParentRoute: () => root,
     path: "/landing",
     staticData: { namespaces: ["pages.landing"] },
@@ -165,6 +135,44 @@ it("formats dates in UTC for a visitor nobody has signed in as, and keeps calend
 
   expect(screen.getByTestId("instant")).toHaveTextContent("Jan 1, 2025, 12:00 PM UTC")
   expect(screen.getByTestId("calendar-date")).toHaveTextContent("Nov 14, 2026")
+})
+
+it("formats dates in the time zone a route's guard gives, with its label, until the visitor leaves that route", async () => {
+  const root = createRootRoute({
+    component: () => (
+      <Suspense fallback={PENDING}>
+        <TranslationsProvider>
+          <DateProbe />
+        </TranslationsProvider>
+      </Suspense>
+    ),
+  })
+  const workspace = createRoute({
+    beforeLoad: () => ({ timeZone: LOS_ANGELES }),
+    getParentRoute: () => root,
+    path: ROUTES.APP.INDEX,
+  })
+  const settings = createRoute({ getParentRoute: () => workspace, path: "/settings" })
+  const home = createRoute({ getParentRoute: () => root, path: ROUTES.HOME })
+  const router = createRouter({
+    history: createMemoryHistory({ initialEntries: [ROUTES.APP.SETTINGS.INDEX] }),
+    routeTree: root.addChildren([home, workspace.addChildren([settings])]),
+  })
+  const queryClient = new QueryClient()
+  await preloadNamespaces({ locale: I18N.DEFAULT_LOCALE, namespaces: ROOT_NAMESPACES, queryClient })
+  render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+  await act(() => router.load())
+
+  expect(screen.getByTestId("instant")).toHaveTextContent("Jan 1, 2025, 4:00 AM PST")
+  expect(screen.getByTestId("calendar-date")).toHaveTextContent("Nov 14, 2026")
+
+  await act(() => router.navigate({ to: ROUTES.HOME }))
+
+  expect(screen.getByTestId("instant")).toHaveTextContent("Jan 1, 2025, 12:00 PM UTC")
 })
 
 it("keeps formatting in UTC when a session in another time zone arrives after the page hydrated", async () => {
@@ -207,16 +215,6 @@ it("builds its message tree once, not again on every render with the same namesp
 
 it("renders again when navigation changes the namespaces its routes declare, and not on any other navigation", async () => {
   const renders = vi.fn<ProfilerOnRenderCallback>()
-  const Translations = ({ children }: Readonly<{ children: ReactNode }>) => (
-    <>
-      <Profiler id="translations" onRender={renders}>
-        <TranslationsProvider>
-          <Probe />
-        </TranslationsProvider>
-      </Profiler>
-      {children}
-    </>
-  )
   const root = createRootRoute({ component: Outlet })
   const privacy = createRoute({ component: () => <h1>Privacy</h1>, getParentRoute: () => root, path: ROUTES.PRIVACY })
   const terms = createRoute({ component: () => <h1>Terms</h1>, getParentRoute: () => root, path: ROUTES.TERMS })
@@ -227,7 +225,17 @@ it("renders again when navigation changes the namespaces its routes declare, and
     staticData: { namespaces: ["pages.landing"] },
   })
   const router = createRouter({
-    InnerWrap: Translations,
+    InnerWrap: ({ children }) => (
+      <>
+        <Profiler id="translations" onRender={renders}>
+          <TranslationsProvider>
+            <MessageProbe message="errors.global.title" />
+          </TranslationsProvider>
+        </Profiler>
+        {children}
+      </>
+    ),
+
     history: createMemoryHistory({ initialEntries: [ROUTES.PRIVACY] }),
     routeTree: root.addChildren([privacy, terms, home]),
   })

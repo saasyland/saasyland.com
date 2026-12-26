@@ -2,9 +2,9 @@ import type { ComponentProps, JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import type { AUDIT_LOG_TARGET, AuditLogTarget } from "~/src/modules/audit-log/audit-log.constants"
+import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { cn } from "~/src/lib/cn"
+import type { AUDIT_LOG_TARGET, AuditLogTarget } from "~/src/modules/audit-log/audit-log.constants"
 
 interface AuditLogItemProps extends Omit<ComponentProps<"div">, "children"> {
   readonly itemId: string

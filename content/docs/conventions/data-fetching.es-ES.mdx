@@ -9,10 +9,10 @@ Los datos llegan a una pantalla a través de TanStack Query. Un caso de uso expo
 ## Opciones de consulta
 
 ```ts title="src/modules/course/use-cases/get-course-editor.ts"
-export const courseEditorQuery = (input: Course["getCourseEditor"]) =>
+export const courseEditorQuery = ({ courseId }: Course["getCourseEditor"]) =>
   queryOptions({
-    queryFn: () => getCourseEditor({ data: input }),
-    queryKey: [...COURSE_QUERY_KEYS.EDITOR, input.courseId],
+    queryFn: () => getCourseEditor({ data: { courseId } }),
+    queryKey: [...COURSE_QUERY_KEYS.EDITOR, courseId],
     refetchInterval: (query) => (awaitsEncoder(query.state.data) ? VIDEO_UPLOAD_POLL_MS : false),
     staleTime: COURSE_STALE_MS,
   })
@@ -24,7 +24,9 @@ export const courseEditorQuery = (input: Course["getCourseEditor"]) =>
 | No recibe entrada             | Una constante llamada `<noun>Query`                                                                                                | `currentLicenseQuery`                                   |
 | Lista paginada para una tabla | `get<Things>PageQuery(input)`, que el loader llama con el tamaño de página que `dataGridPageSize(id)` lee de la cookie de la tabla | `getOrdersPageQuery`, `dataGridPageSize(ORDER_GRID_ID)` |
 
-Las opciones no llevan argumentos de tipo: TypeScript los infiere de `queryFn` y `queryKey`. Solo las opciones que un `DataGrid` recibe como `query` nombran su tipo de datos, porque `DataGridQuery`, en `src/integrations/tanstack-table/table.types.ts`, espera una `queryFn` que acepte cualquier `QueryKey`, y una función para una clave inferida más estrecha no lo hace (los parámetros de función son contravariantes); además, `useDataGridPage` (`src/hooks/use-data-grid-page.ts`) pasa a `useQuery` la clave de unión `options?.queryKey ?? CLIENT_QUERY_KEY`.
+Una `queryFn` que lee una lista cuya entrada cambia una persona, como una búsqueda o un número de página, pasa la `signal` que recibe a la función de servidor, `queryFn: ({ signal }) => getOrders({ data: input, signal })`, de modo que TanStack Query detiene la petición que ya nadie espera ([cancelación de consultas](https://tanstack.com/query/latest/docs/framework/react/guides/query-cancellation)). Una consulta que todavía no tiene nada que pedir toma [`skipToken`](https://tanstack.com/query/latest/docs/framework/react/guides/disabling-queries#typesafe-disabling-of-queries-using-skiptoken) como `queryFn`. Las reglas del plugin de lint propio de TanStack para Query están activas, `exhaustive-deps` entre ellas, así que una clave que omite una entrada hace fallar el lint.
+
+Las opciones no llevan argumentos de tipo: TypeScript los infiere de `queryFn` y `queryKey`. Solo las opciones que un `DataGrid` recibe como `query` nombran su tipo de datos, porque `DataGridQuery`, en `src/integrations/tanstack-table/table.types.ts`, espera una `queryFn` que acepte cualquier `QueryKey`, y una función para una clave inferida más estrecha no lo hace (los parámetros de función son contravariantes).
 
 ## Claves de consulta
 
@@ -89,7 +91,7 @@ En el navegador, una consulta fallida solo se repite cuando el fallo puede pasar
 
 El loader de una página precarga las consultas que leen sus componentes: las que necesita la primera parte de la respuesta, dentro del único `Promise.all` descrito en [Archivos de ruta](/docs/conventions/routes), y el resto sin esperarlas, para que lleguen en streaming ([Secciones en streaming](/docs/conventions/routes#streamed-sections)). Un loader que necesita el resultado de una consulta antes de pedir la siguiente llama a una función que hace ambas en orden, como `/app/license`:
 
-```ts title="src/lib/license-summary.ts"
+```ts title="src/modules/license/use-cases/load-license-summary.ts"
 export const loadLicenseSummary = async ({ queryClient }: { readonly queryClient: QueryClient }): Promise<void> => {
   const { license } = await queryClient.query({ ...currentLicenseQuery, staleTime: "static" })
   if (hasIssuedKey(license)) {
@@ -100,7 +102,7 @@ export const loadLicenseSummary = async ({ queryClient }: { readonly queryClient
 
 `staleTime: "static"` hace que el loader devuelva cualquier dato que haya en caché en lugar de volver a pedirlo. Después, el componente lee las mismas opciones y aplica el `staleTime` propio de la consulta:
 
-```tsx title="src/presentation/components/custom/app/license-summary.tsx"
+```tsx title="src/presentation/components/custom/app/overview/license-summary.tsx"
 const { license } = useSuspenseQuery(currentLicenseQuery).data
 ```
 
@@ -151,7 +153,7 @@ La aplicación llama a `setQueryData` solo en los cuatro casos de abajo; tras cu
 
 Para el dispositivo liberado, el botón cancela primero una lectura de la clave que aún esté en curso, como hace la guía de actualizaciones optimistas de TanStack Query, para que su respuesta no devuelva el dispositivo a la lista. Después filtra con un updater la lista que guarda la caché, no la que renderizó:
 
-```tsx title="src/presentation/components/custom/app/deactivate-activation-button.tsx"
+```tsx title="src/presentation/components/custom/app/license/deactivate-activation-button.tsx"
     onSuccess: async () => {
       await queryClient.cancelQueries({ queryKey: activationsQuery.queryKey })
       queryClient.setQueryData(

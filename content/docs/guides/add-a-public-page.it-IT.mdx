@@ -16,7 +16,7 @@ Aggiungi il percorso a `ROUTES` in `src/routes.ts`, al suo posto in ordine alfab
 
 La build prerenderizza tutti i percorsi tranne quelli sotto `REQUEST_RENDERED_ROUTES` nello stesso file. Aggiungi lì il percorso solo quando la pagina mostra dati che cambiano tra due deploy, come le pagine dei corsi.
 
-Se la pagina appartiene a una funzionalità che un progetto può tralasciare, aggiungi i suoi file a `files` di quella funzionalità in `src/platform/features/features.ts` e il suo percorso, come `ROUTES.TERMS`, ai suoi `names` ([Aggiungere una funzionalità](/docs/guides/add-a-feature)).
+Se la pagina appartiene a una funzionalità che un progetto può tralasciare, aggiungi i suoi file a `files` di quella funzionalità in `src/lib/features/features.ts` e il suo percorso, come `ROUTES.TERMS`, ai suoi `names` ([Aggiungere una funzionalità](/docs/guides/add-a-feature)).
 
 ## 2. Scrivi i messaggi
 
@@ -77,7 +77,7 @@ Aggiungi il percorso al menu previsto in `src/data/__test__/navigation.website.t
 
 La sitemap data una pagina con l’ultimo commit che ha modificato i file da cui è costruita. Indicali in `PAGE_SOURCES`:
 
-```ts title="src/lib/page-dates.ts"
+```ts title="src/lib/build/page-dates.ts"
   { pathname: ROUTES.TERMS, sources: [`messages/${LOCALE}/pages.legal.terms.json`] },
 ```
 

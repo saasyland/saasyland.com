@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import * as SCHEMAS from "~/src/integrations/drizzle-orm/drizzle.schemas"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 const NOW = new Date("2026-11-22T12:00:00Z")
 

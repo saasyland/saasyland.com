@@ -5,7 +5,7 @@ import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/mes
 
 import { APP_COMMAND_ACTIONS, APP_NAVIGATION } from "~/src/data/navigation"
 
-import { settingsSections } from "~/src/lib/settings-sections"
+import { settingsSections } from "~/src/lib/account/settings-sections"
 
 import { renderAppPalette } from "~/src/presentation/components/custom/app/__test__/app-palette.fixtures"
 

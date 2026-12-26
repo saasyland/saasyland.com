@@ -1,27 +1,12 @@
 import "@tanstack/react-start/server-only"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-import { canonicalizePathname, localeOfPath, shouldIgnorePath } from "~/src/integrations/use-intl/i18n.paths"
+import { canonicalizePathname, isPagePath, localeOfPath } from "~/src/integrations/use-intl/i18n.paths"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
-import { readCookie } from "~/src/lib/cookie"
-import { isReadRequest } from "~/src/lib/http"
-
-const HTML_ACCEPT_PATTERN = /(?:^|,)\s*(?:text\/html|application\/xhtml\+xml)(?:\s*;|,|$)/iu
-const DOCUMENT_DESTINATIONS = new Set(["document", "frame", "iframe"])
-
-const isDocumentRequest = (request: Request): boolean => {
-  const destination = request.headers.get("sec-fetch-dest")
-
-  if (destination !== null) {
-    return DOCUMENT_DESTINATIONS.has(destination)
-  }
-
-  const accept = request.headers.get("accept")
-
-  return accept === null || HTML_ACCEPT_PATTERN.test(accept)
-}
+import { readCookie } from "~/src/lib/http/cookie"
+import { isDocumentRequest, isReadRequest } from "~/src/lib/http/http"
 
 export const parseLocaleCookie = (cookieHeader: string | null): SupportedLocale | undefined => {
   const stored = readCookie({ header: cookieHeader, name: I18N.COOKIE_NAME })
@@ -35,13 +20,10 @@ export const resolveLocale = (
   const url = new URL(request.url)
   const { pathname } = url
 
-  if (!isReadRequest(request) || shouldIgnorePath(pathname)) {
-    return {}
-  }
-
+  const isPage = isReadRequest(request) && isPagePath(pathname)
   const canonical = canonicalizePathname(pathname)
 
-  if (canonical !== pathname) {
+  if (isPage && canonical !== pathname) {
     url.pathname = canonical
 
     return { redirect: Response.redirect(url.href, HTTP_STATUS.PERMANENT_REDIRECT) }
@@ -50,7 +32,7 @@ export const resolveLocale = (
   const urlLocale = localeOfPath(pathname)
   const cookieLocale = parseLocaleCookie(request.headers.get("cookie")) ?? I18N.DEFAULT_LOCALE
 
-  if (isDocumentRequest(request) && urlLocale !== cookieLocale) {
+  if (isPage && isDocumentRequest(request) && urlLocale !== cookieLocale) {
     return { setCookie: { name: I18N.COOKIE_NAME, value: urlLocale } }
   }
 

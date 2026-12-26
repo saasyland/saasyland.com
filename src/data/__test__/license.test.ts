@@ -7,7 +7,7 @@ import { TIER_FEATURES } from "~/src/data/license"
 import { ANGULARPROJECTS_ACCESS, REACTPROJECTS_ACCESS, TEAM_SEATS_ACCESS } from "~/src/data/marketing"
 import { FEATURE_STATUS, type FeatureStatus } from "~/src/data/navigation.constants"
 
-import { codeUnitOrder } from "~/src/lib/sort-order"
+import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 import pricing from "~/messages/en-US/components.custom.pricing.json"
 

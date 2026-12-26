@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { blogFeedLinks } from "~/src/lib/feed"
+import { blogFeedLinks } from "~/src/lib/seo/feed"
 
 import { BlogPending } from "~/src/presentation/components/custom/blog/blog-pending"
 

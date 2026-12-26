@@ -4,9 +4,9 @@ description: "One way to handle every failure: code that can fail returns a Resu
 metaDescription: "One way to handle every failure: a Result whose type names it, one boundary per entry point, one log format and one translated message for each code."
 ---
 
-Code that can fail says so in its type. `attempt`, `attemptAsync` and `attemptExpected` from `src/lib/result.ts` run it and return a `Result`: `{ ok: true, value }`, or `{ ok: false, error, reason }`. The compiler gives `value` out only after the code has checked `ok`, so no caller can forget the failure. A failure that nobody nearby can act on is not caught at all: it rises to the one boundary of its entry point.
+Code that can fail says so in its type. `attempt`, `attemptAsync` and `attemptExpected` from `src/lib/errors/result.ts` run it and return a `Result`: `{ ok: true, value }`, or `{ ok: false, error, reason }`. The compiler gives `value` out only after the code has checked `ok`, so no caller can forget the failure. A failure that nobody nearby can act on is not caught at all: it rises to the one boundary of its entry point.
 
-JavaScript has no other way to receive a thrown error than `try`, so `src/lib/result.ts` holds two `try` statements, and no other code needs one. `code-style/errors-as-results` fails a `try`, a promise's `.catch()`, a second argument of `.then()` and a result that nobody reads, and `code-style/no-switch` fails a `switch`, in the whole repository, the tests and the scripts included. Zod's `.catch()` passes, because it gives a schema a default value.
+JavaScript has no other way to receive a thrown error than `try`, so `src/lib/errors/result.ts` holds two `try` statements, and no other code needs one. `code-style/errors-as-results` fails a `try`, a promise's `.catch()`, a second argument of `.then()` and a result that nobody reads, and `code-style/no-switch` fails a `switch`, in the whole repository, the tests and the scripts included. Zod's `.catch()` passes, because it gives a schema a default value.
 
 ## Which one to use [#which-one]
 
@@ -25,7 +25,7 @@ JavaScript has no other way to receive a thrown error than `try`, so `src/lib/re
 
 `decodeUri` shows the shape every other place copies: run, check `ok`, answer. The success comes first and the failure after it.
 
-```ts title="src/lib/decode-uri.ts"
+```ts title="src/lib/encoding/decode-uri.ts"
 export const decodeUri = (text: string): string => {
   const decoded = attempt(() => decodeURIComponent(text))
 
@@ -39,8 +39,8 @@ The function passed to `attempt` holds only what can fail. Whatever follows the 
 
 `attemptExpected` takes the failures the code has an answer to, each with a `reason`, and throws every other error unchanged. Saving a post has one: GitHub refuses to move a branch that someone else has moved.
 
-```ts title="src/lib/post-editor.ts"
-  const placeBranch = current === undefined ? createBranch : moveBranch
+```ts title="src/lib/blog/post-editor.ts"
+  const placeBranch = typeof current === "string" ? moveBranch : createBranch
 
   const placed = await attemptExpected({
     expected: [{ matches: isRefused, reason: POST_SAVE.CONFLICT }],
@@ -77,15 +77,15 @@ What cannot close itself goes on a `DisposableStack`, or an `AsyncDisposableStac
 
 Each entry point has one place that receives what nobody expected. On the server it logs the error and answers without its details. In the browser it shows what the visitor can do next:
 
-| Entry point                         | Boundary                                                                                   |
-| ----------------------------------- | ------------------------------------------------------------------------------------------ |
-| A server function                   | `withRequest` in `src/lib/with-request.ts`, which `authorized` and `withRateLimit` run too |
-| Better Auth and the CLI licence API | `auth.handler.ts` and `license.api.ts`, which answer in the format their clients read      |
-| Any other request to the Worker     | The `fetch` handler in `src/server.ts`                                                     |
-| A scheduled task                    | The `scheduled` handler in `src/server.ts`; the other tasks of the schedule still run      |
-| A page in the browser               | The router's error component, `DefaultError`, and the error boundaries of the sections     |
+| Entry point                         | Boundary                                                                                        |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------- |
+| A server function                   | `withRequest` in `src/lib/http/with-request.ts`, which `authorized` and `withRateLimit` run too |
+| Better Auth and the CLI licence API | `auth.handler.ts` and `license.api.ts`, which answer in the format their clients read           |
+| Any other request to the Worker     | `appResponse` in `src/integrations/cloudflare-workers/workers.app-response.ts`                  |
+| A scheduled task                    | `runScheduledTasks` in `workers.scheduled-tasks.ts`; the other tasks of the schedule still run  |
+| A page in the browser               | The router's error component, `DefaultError`, and the error boundaries of the sections          |
 
-```ts title="src/lib/with-request.ts"
+```ts title="src/lib/http/with-request.ts"
 export const withRequest = createMiddleware({ type: "function" }).server(async ({ next }) => {
   const result = await attemptAsync(() => next({ context: { requestHeaders: getRequest().headers } }))
 
@@ -101,9 +101,9 @@ So an error is still thrown where that is how a library learns about it: TanStac
 
 ## Log once, in one format [#logging]
 
-Every log entry of the app goes through `logger` from `src/lib/logger.ts`, and the lint rule `no-console` refuses the console everywhere else. `logger.warn` and `logger.info` write an event with its details, and `logger.error` writes every failure the same way: an event named `<area>.<what>.failed`, the values that find the record, and the error with its cause and stack. `LOG_EVENT` in `src/modules/_core/constants/log-events.ts` is the one list of the events, grouped by area, and `logger` accepts no other name. Search for the event in Workers Logs. The values bound to a failed query are left out, because they can hold personal data. Only the code that answers a failure logs it, so each one is logged once.
+Every log entry of the app goes through `logger` from `src/lib/errors/logger.ts`, and the lint rule `no-console` refuses the console everywhere else. `logger.warn` and `logger.info` write an event with its details, and `logger.error` writes every failure the same way: an event named `<area>.<what>.failed`, the values that find the record, and the error with its cause and stack. `LOG_EVENT` in `src/modules/_core/constants/log-events.ts` is the one list of the events, grouped by area, and `logger` accepts no other name. Search for the event in Workers Logs. The values bound to a failed query are left out, because they can hold personal data. Only the code that answers a failure logs it, so each one is logged once.
 
-```ts title="src/lib/analytics.ts"
+```ts title="src/integrations/cloudflare-analytics-engine/analytics-engine.traffic.ts"
   .handler(async ({ data }): Promise<Traffic> => {
     const credentials = analyticsCredentials()
     if (!credentials) {
@@ -128,7 +128,7 @@ Every log entry of the app goes through `logger` from `src/lib/logger.ts`, and t
 
 - Logs and the messages of thrown errors are for developers, so they are in English and are never translated or shown.
 - Only a code reaches the browser. `useErrorMessage()` from `src/hooks/use-error-message.ts` turns it into the visitor's language, from `errors.codes` or `auth.errors`. A new code needs its message in every locale.
-- A form, a button or any other mutation shows it with `toast.error(errorMessage(error))`. No component shows `error.message`. A button that copies calls `copyText` from `src/lib/copy-text.ts`, which shows the success or the failure.
+- A form, a button or any other mutation shows it with `toast.error(errorMessage(error))`. No component shows `error.message`. A button that copies calls `copyText` from `src/lib/browser/copy-text.ts`, which shows the success or the failure.
 - A `Result` holds the original error, so no server function returns one. A refusal is an `AppError`, which the page shows as above. An answer that has several states names its state in one field, `outcome`, with a constant: `READ_OUTCOME` for what a provider may not give, `POST_SAVE` for a saved post. The page compares that field and never looks for a property that only some answers have.
 
 ## Choose with an object [#choices]

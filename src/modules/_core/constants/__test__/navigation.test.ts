@@ -6,5 +6,5 @@ import { NAVIGATION_PROGRESS_DELAY_MS } from "~/src/modules/_core/constants/navi
 const STYLESHEET = readFileSync("src/presentation/styles/globals.css", "utf8")
 
 it.each(["navigation-progress", "navigation-progress-reveal"])("starts the %s animation after the navigation progress delay", (name) => {
-  expect(STYLESHEET).toMatch(new RegExp(`--animate-${name}: ${name} [^;]+ ${String(NAVIGATION_PROGRESS_DELAY_MS)}ms both;`, "u"))
+  expect(STYLESHEET).toMatch(new RegExp(`--animate-${name}: ${name} [^;]+ ${NAVIGATION_PROGRESS_DELAY_MS}ms both;`, "u"))
 })

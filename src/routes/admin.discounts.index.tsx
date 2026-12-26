@@ -8,8 +8,8 @@ import { polarDiscountsQuery } from "~/src/integrations/polar/polar.discounts"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { attemptAsync } from "~/src/lib/result"
-import { pageHead } from "~/src/lib/seo"
+import { attemptAsync } from "~/src/lib/errors/result"
+import { pageHead } from "~/src/lib/seo/seo"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
@@ -17,8 +17,9 @@ import { AdminDiscountsPending } from "~/src/presentation/components/custom/admi
 import { NewPolarDiscountButton } from "~/src/presentation/components/custom/admin/products/new-polar-discount-button"
 import { PolarDiscountGrid } from "~/src/presentation/components/custom/admin/products/polar-discount-grid"
 import { PolarDiscountGridPending } from "~/src/presentation/components/custom/admin/products/polar-discount-grid-pending"
-import { PageHeader } from "~/src/presentation/components/custom/page-header"
-import { ADMIN_PAGE_CLASS } from "~/src/presentation/components/custom/workspace-styles"
+import { PageHeader } from "~/src/presentation/components/custom/page/page-header"
+
+import { ADMIN_PAGE_CLASS } from "~/src/presentation/styles/classes/page"
 
 import { ROUTES } from "~/src/routes"
 

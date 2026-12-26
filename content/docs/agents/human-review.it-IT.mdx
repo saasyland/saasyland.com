@@ -29,7 +29,7 @@ L’agente modifica uno di questi percorsi solo quando il compito lo richiede. I
 
 ## Il controllo dell’etichetta [#the-label-check]
 
-`.github/workflows/human-review.yml` esegue il job `Human review label` su una pull request quando viene aperta, riaperta o segnata come pronta per la revisione, quando le arrivano nuovi commit e quando si aggiunge o si toglie un’etichetta. Il workflow gira su `pull_request_target`, quindi GitHub lo prende dal branch predefinito. Fa il checkout del branch predefinito, elenca i file che la pull request cambia, i file rinominati con entrambi i nomi, ed esegue sull’elenco il `src/platform/ci/verify-human-review.ts` di quel branch. L’elenco, lo script e il workflow che giudicano una pull request vengono tutti da `main`, e nessun codice della pull request viene eseguito.
+`.github/workflows/human-review.yml` esegue il job `Human review label` su una pull request quando viene aperta, riaperta o segnata come pronta per la revisione, quando le arrivano nuovi commit e quando si aggiunge o si toglie un’etichetta. Il workflow gira su `pull_request_target`, quindi GitHub lo prende dal branch predefinito. Fa il checkout del branch predefinito, elenca i file che la pull request cambia, i file rinominati con entrambi i nomi, ed esegue sull’elenco il `src/lib/ci/verify-human-review.ts` di quel branch. L’elenco, lo script e il workflow che giudicano una pull request vengono tutti da `main`, e nessun codice della pull request viene eseguito.
 
 - Una pull request che non cambia alcun percorso soggetto a revisione umana passa.
 - Una che cambia uno di questi percorsi fallisce, e il messaggio elenca i percorsi, finché una persona che ha letto la modifica aggiunge l’etichetta `human-review-approved`. Aggiungerla riesegue il controllo, che passa. `AGENTS.md` dice a ogni agente di non aggiungere mai l’etichetta.
@@ -55,7 +55,7 @@ Il ruleset che protegge `main` richiede questo controllo, quindi una pull reques
 
 ## Hook [#hooks]
 
-Dopo ogni file che Claude Code modifica o scrive, `src/platform/agent-hooks/format-edited-file.ts` esegue `vp fmt` su di esso, e anche `vp lint --fix` per un file JavaScript o TypeScript. Un file fuori dal repository resta com’è. Quando il linter segnala ancora un problema, l’hook restituisce il suo output all’agente, che lo corregge prima di andare avanti. All’avvio di una sessione, `src/platform/agent-hooks/output-free-test-port.ts` indica una porta libera per i test nel browser ([Configurare il tuo agente](/docs/agents/set-up#worktree-and-port)).
+Dopo ogni file che Claude Code modifica o scrive, `src/lib/agent-hooks/format-edited-file.ts` esegue `vp fmt` su di esso, e anche `vp lint --fix` per un file JavaScript o TypeScript. Un file fuori dal repository resta com’è. Quando il linter segnala ancora un problema, l’hook restituisce il suo output all’agente, che lo corregge prima di andare avanti. All’avvio di una sessione, `src/lib/agent-hooks/output-free-test-port.ts` indica una porta libera per i test nel browser ([Configurare il tuo agente](/docs/agents/set-up#worktree-and-port)).
 
 ## Che cosa fa da solo un merge [#what-a-merge-does-by-itself]
 

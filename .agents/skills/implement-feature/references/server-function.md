@@ -13,19 +13,19 @@ Write a use case, a server function validated through the module interface and a
 
 ## Steps
 
-- Put a function that reads or writes a table in `src/modules/<table>/use-cases/<verb>-<noun>.ts`. One that owns no table goes to `src/lib/<topic>.ts` or to the one route that uses it.
+- Put a function that reads or writes a table in `src/modules/<table>/use-cases/<verb>-<noun>.ts`. One that owns no table goes to `src/lib/<topic>/<name>.ts` or to the one route that uses it.
 - Start from `createServerFn({ method: "GET" })` for a read and `{ method: "POST" }` for anything that writes.
-- Run one middleware on every server function: `authorized({ <resource>: [...] })` for a permission and `authorized()` for any signed-in user, from `src/integrations/better-auth/auth.middleware.ts`, `withRequest` from `src/lib/with-request.ts` for a public read, and `withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind })` for an operation that sends email or changes credentials, and `RATE_LIMITS.TOKEN` for a public operation that redeems a token from a link. A route guard only decides what a visitor sees, so the server function authorizes itself. The CSRF middleware in `src/start.ts` already refuses a server function request from another origin; it does not replace a permission.
+- Run one middleware on every server function: `authorized({ <resource>: [...] })` for a permission and `authorized()` for any signed-in user, from `src/integrations/better-auth/auth.middleware.ts`, `withRequest` from `src/lib/http/with-request.ts` for a public read, and `withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind })` for an operation that sends email or changes credentials, and `RATE_LIMITS.TOKEN` for a public operation that redeems a token from a link. A route guard only decides what a visitor sees, so the server function authorizes itself. The CSRF middleware in `src/start.ts` already refuses a server function request from another origin; it does not replace a permission.
 - Add the input schema to the module's `.zod.ts` and its key to the module interface, then validate with `.validator((input: Module["operation"]) => moduleZodSchemas.operation.parse(input))`.
 - Read the caller's own data through `context.auth.user.id`; an input that carries a user ID is an admin operation and checks a permission.
 - Build every Drizzle expression inside `.handler(...)`, including the ones a query reuses, rather than at the top level of the file.
 - Signal a missing row or a refusal with `AppError` and a code from `ERROR_CODES`, and let the loader that awaits it decide what the page does; `redirect()` and `notFound()` stay out of server functions. Read a row that has to exist with `foundRow(await … .returning(...))` from `src/modules/_core/utils/rows.ts`, and turn a unique violation into `CONFLICT` with `saveUnique(() => …)`.
-- Handle a failure the function has an answer to with `attemptAsync` or `attemptExpected` from `src/lib/result.ts`, log it with `logger.error`, and let every other one rise to `withRequest`; `content/docs/conventions/errors.en-US.mdx` has an example of each.
+- Handle a failure the function has an answer to with `attemptAsync` or `attemptExpected` from `src/lib/errors/result.ts`, log it with `logger.error`, and let every other one rise to `withRequest`; `content/docs/conventions/errors.en-US.mdx` has an example of each.
 - Return what the caller uses: the ID a mutation touched, `{ rows, total }` for a page, and an object around an optional record. Send several statements as one `db.batch([...])`.
 - Export `<name>Mutation` built with `mutationOptions`, or a query built with `queryOptions` whose key starts with the module's key and holds the parsed input. Components, loaders and tests import these options instead of the bare server function.
 - Add a new statement to `APP_STATEMENTS` and its grants to `ROLES` only when no statement there covers the operation. `src/integrations/better-auth/` is under human review: name it, with the reason, in the commit message and the pull request, because a person reads it before the merge.
 - For an API route, add the handler under `src/routes/api/`; the CLI licence API (`src/routes/api/cli.v1.*`) is under human review as well.
-- Test it in `use-cases/__test__/<verb>-<noun>.test.ts` with `executeMutation` or `executeQuery` from `src/platform/testing/lib/query.ts`: success, each error code and a caller without the permission.
+- Test it in `use-cases/__test__/<verb>-<noun>.test.ts` with `executeMutation` or `executeQuery` from `src/lib/testing/lib/query.ts`: success, each error code and a caller without the permission.
 
 ## Done when
 

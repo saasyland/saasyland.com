@@ -5,17 +5,21 @@ import { join, resolve } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { OWNER_ONLY } from "~/src/platform/environment-file"
-import { type CommandResult, FAILURE_EXIT_CODE, SUCCESS_EXIT_CODE, packageManagerExecutable, runCommand } from "~/src/platform/executables"
-import { SITE_ORIGINS } from "~/src/platform/hosts"
-import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
-import { getLocally } from "~/src/platform/testing/lib/local-http-server"
-
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
+import { oauthCallbackPath } from "~/src/integrations/better-auth/auth.oauth"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { ENVIRONMENT, SITE_ORIGINS } from "~/src/modules/_core/constants/api"
 
-import { oauthCallbackPath } from "~/src/lib/auth"
+import { OWNER_ONLY } from "~/src/lib/deploy/environment-file"
+import {
+  type CommandResult,
+  FAILURE_EXIT_CODE,
+  SUCCESS_EXIT_CODE,
+  packageManagerExecutable,
+  runCommand,
+} from "~/src/lib/programs/executables"
+import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
+import { getLocally } from "~/src/lib/testing/lib/local-http-server"
 
 const SCRIPT = resolve("scripts/setup-auth.ts")
 

@@ -8,7 +8,7 @@ import { COMMAND_SEARCH_DEBOUNCE_MS } from "~/src/modules/_core/constants/search
 import { useAdminPaletteGroups } from "~/src/hooks/use-admin-palette-groups"
 import { useDebouncedCallback } from "~/src/hooks/use-debounced-callback"
 
-import { rememberRecentCommand } from "~/src/lib/recent-commands"
+import { rememberRecentCommand } from "~/src/lib/navigation/recent-commands"
 
 import { AdminCommandPaletteStatus } from "~/src/presentation/components/custom/admin/admin-command-palette-status"
 import { PaletteEmpty } from "~/src/presentation/components/custom/command-palette/palette-empty"

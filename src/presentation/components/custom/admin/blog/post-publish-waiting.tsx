@@ -11,7 +11,7 @@ export const PostPublishWaiting = ({ isLoading }: { readonly isLoading: boolean 
 
   return (
     <PostPublishStep label={t("pullRequest")} state={POST_PUBLISH_STEP.WAITING}>
-      <span>{t(isLoading ? "loading" : "pullRequestNone")}</span>
+      <span>{isLoading ? t("loading") : t("pullRequestNone")}</span>
     </PostPublishStep>
   )
 }

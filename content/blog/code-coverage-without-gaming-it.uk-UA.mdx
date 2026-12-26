@@ -157,7 +157,7 @@ saasyland.com тримає всі чотири метрики на рівні <R
 
 Наш репозиторій забороняє коментарі, крім однорядкового посилання на місце з обґрунтуванням, і перевірка коментарів уже повідомляла про будь-яку директиву `oxlint-disable`, `eslint-disable` чи `@ts-`, навіть коли вона закінчується посиланням. Пишучи цей допис, ми спробували очевидний обхід, і він спрацював: `// v8 ignore next https://vitest.dev/guide/coverage` — це три слова й посилання, тож коментар пройшов і правило лінтера, і `bun run check:comments`, а Vitest його послухався. У пробному файлі `if` після нього випав зі звіту, тоді як запасне значення `??` без підказки, нижче в тому самому файлі, досі звітувалося як непокрита гілка. Жоден агент цим обходом ще не скористався. Pull request, який публікує цей допис, його закриває: шаблон, що розпізнає директиви, тепер знаходить підказки для покриття будь-де в коментарі.
 
-```ts title="src/platform/lint/code-style-plugin.ts"
+```ts title="src/lib/lint/code-style-plugin.ts"
 const DIRECTIVE =
   /(?:^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable))|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
 ```
@@ -218,8 +218,8 @@ export const upgradePrice = async (license: License["select"] | undefined, tier:
 ```ts title="src/modules/license/license.upgrades.ts"
 export const canUpgrade = (license: License["select"] | undefined, tier: LicenseTier): license is UpgradableLicense =>
   license?.status === LICENSE_STATUS.ACTIVE &&
-  license.polarOrderId !== null &&
-  license.polarLicenseKeyId !== null &&
+  Boolean(license.polarOrderId) &&
+  Boolean(license.polarLicenseKeyId) &&
   isUpgrade({ from: license.tier, to: tier })
 ```
 
@@ -249,7 +249,7 @@ export const canUpgrade = (license: License["select"] | undefined, tier: License
 
 Поблажливі заглушки замінив дублер для кожного провайдера, який перевіряє те, що перевіряє сам провайдер. Кожен тест Vitest замінює `fetch` маршрутизатором, що веде до цих дублерів. Дублер Resend валідує кожен запит за суворою схемою, типізованою з власної моделі запиту SDK, відхиляє ключ ідемпотентності поза межами від 1 до 256 символів і відповідає 409, коли ключ повторно використовують для іншого листа, як це робить Resend. Дублер Polar відхиляє продукт чи знижку, яких в організації немає. Хост, якого не обслуговує жоден дублер, поводиться як мережа без з’єднання. А запит, який провайдер відхилив би, валить тест, навіть коли код, що тестується, проковтнув помилку, як буває з листом, надісланим у фоні:
 
-```ts title="src/platform/testing/setup.ts"
+```ts title="src/lib/testing/setup.ts"
 afterEach(() => {
   destroyAnnouncer()
 

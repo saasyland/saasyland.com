@@ -226,7 +226,7 @@ Excluir um curso também exclui os arquivos da sua capa (`removeCoverObjects` em
 
 ### Importar e exportar [#import-and-export]
 
-A lista de cursos tem **Importar** e **Exportar tudo**, e o editor do curso tem **Exportar** para o próprio curso. A exportação grava um arquivo JSON, `courses-<date>.json` ou `<slug>-<date>.json`, e a importação lê um. Os componentes são `import-courses-dialog.tsx` e `export-courses-button.tsx`, e o trabalho é feito em `src/modules/course/course.transfer.ts`.
+A lista de cursos tem **Importar** e **Exportar tudo**, e o editor do curso tem **Exportar** para o próprio curso. A exportação grava um arquivo JSON, `courses-<date>.json` ou `<slug>-<date>.json`, e a importação lê um. Os componentes são `import-courses-dialog.tsx` e `export-courses-button.tsx`, e o trabalho é feito em `src/modules/course/course.export.ts` e `src/modules/course/course.import.ts`.
 
 O arquivo contém todos os cursos na ordem dos cursos, com os capítulos, as aulas em ordem, os textos delas em todos os locales, os níveis de acesso, os status, as descrições, os momentos-chave, os links, o id do vídeo de cada aula e `"format": "text"` para uma aula em texto:
 

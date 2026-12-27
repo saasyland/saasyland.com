@@ -8,6 +8,7 @@ import { idField } from "~/src/modules/_core/utils/zod-fields"
 import {
   HTTPS_PROTOCOL,
   LESSON_ATTACHMENT_FORMATS,
+  LESSON_ATTACHMENT_KIND,
   LESSON_ATTACHMENT_MAX_BYTES,
   LESSON_ATTACHMENT_URL_MAX_LENGTH,
 } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
@@ -61,6 +62,19 @@ const reorderLessonAttachments = zod.object({
   lessonId: idField,
 })
 
+const storedTarget = zod.discriminatedUnion("kind", [
+  zod.object({
+    contentType: zod.string(),
+    kind: zod.literal(LESSON_ATTACHMENT_KIND.FILE),
+    objectKey: zod.string(),
+    sizeBytes: zod.int(),
+  }),
+  zod.object({
+    kind: zod.literal(LESSON_ATTACHMENT_KIND.LINK),
+    url: zod.string(),
+  }),
+])
+
 const updateLessonAttachment = titleForm.extend(attachmentIdInput.shape).extend({ url: linkField.exactOptional() })
 
 const uploadLessonAttachment = zod
@@ -74,6 +88,7 @@ export const lessonAttachmentZodSchemas = {
   fileForm,
   linkForm,
   reorderLessonAttachments,
+  storedTarget,
   titleForm,
   updateLessonAttachment,
   uploadLessonAttachment,

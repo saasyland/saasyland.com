@@ -4,7 +4,8 @@ import { createServerFn } from "@tanstack/react-start"
 import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 
 import { COURSE_IMPORT, COURSE_IMPORT_RATE_LIMIT, COURSE_MUTATION_KEYS } from "~/src/modules/course/course.constants"
-import { applyCourseImport, importSummary, planCourseImport, readCourseDocument } from "~/src/modules/course/course.transfer"
+import { readCourseDocument } from "~/src/modules/course/course.document"
+import { applyCourseImport, importSummary, planCourseImport } from "~/src/modules/course/course.import"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 

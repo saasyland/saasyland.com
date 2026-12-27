@@ -226,7 +226,7 @@ Eliminare un corso elimina anche i file della sua copertina (`removeCoverObjects
 
 ### Importazione ed esportazione [#import-and-export]
 
-L’elenco dei corsi ha **Importa** ed **Esporta tutto**, e l’editor del corso ha **Esporta** per il proprio corso. L’esportazione scrive un file JSON, `courses-<date>.json` o `<slug>-<date>.json`, e l’importazione ne legge uno. I componenti sono `import-courses-dialog.tsx` ed `export-courses-button.tsx`, e il lavoro si svolge in `src/modules/course/course.transfer.ts`.
+L’elenco dei corsi ha **Importa** ed **Esporta tutto**, e l’editor del corso ha **Esporta** per il proprio corso. L’esportazione scrive un file JSON, `courses-<date>.json` o `<slug>-<date>.json`, e l’importazione ne legge uno. I componenti sono `import-courses-dialog.tsx` ed `export-courses-button.tsx`, e il lavoro si svolge in `src/modules/course/course.export.ts` e `src/modules/course/course.import.ts`.
 
 Il file contiene ogni corso nell’ordine dei corsi con i suoi capitoli, le sue lezioni in ordine, i loro testi in ogni lingua, i livelli di accesso, gli stati, le descrizioni, i momenti chiave, i link, l’id del video di ogni lezione e `"format": "text"` per una lezione di testo:
 

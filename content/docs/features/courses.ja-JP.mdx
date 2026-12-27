@@ -226,7 +226,7 @@ metaDescription: "無料、アカウント必須、ライセンス必須のレ�
 
 ### インポートとエクスポート [#import-and-export]
 
-コース一覧には **インポート** と **すべてエクスポート** があり、コースエディターにはそのコース用の **エクスポート** があります。エクスポートは JSON ファイル（`courses-<date>.json` または `<slug>-<date>.json`）を書き出し、インポートはそれを読み込みます。コンポーネントは `import-courses-dialog.tsx` と `export-courses-button.tsx` で、処理は `src/modules/course/course.transfer.ts` が行います。
+コース一覧には **インポート** と **すべてエクスポート** があり、コースエディターにはそのコース用の **エクスポート** があります。エクスポートは JSON ファイル（`courses-<date>.json` または `<slug>-<date>.json`）を書き出し、インポートはそれを読み込みます。コンポーネントは `import-courses-dialog.tsx` と `export-courses-button.tsx` で、処理は `src/modules/course/course.export.ts` と `src/modules/course/course.import.ts` が行います。
 
 ファイルには、すべてのコースがコースの順に含まれます。各コースには章、順に並んだレッスン、すべてのロケールのテキスト、アクセスレベル、公開状態、説明、主要な場面、リンク、各レッスンの動画の ID、そしてテキストのレッスンでは `"format": "text"` が含まれます。
 

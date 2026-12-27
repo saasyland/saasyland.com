@@ -226,7 +226,7 @@ Usunięcie kursu usuwa też pliki jego okładki (`removeCoverObjects` w `course.
 
 ### Import i eksport [#import-and-export]
 
-Lista kursów ma przyciski **Importuj** i **Eksportuj wszystko**, a edytor kursu – **Eksportuj** dla swojego kursu. Eksport zapisuje plik JSON, `courses-<date>.json` albo `<slug>-<date>.json`, a import taki plik czyta. Komponenty to `import-courses-dialog.tsx` i `export-courses-button.tsx`, a całą pracę wykonuje `src/modules/course/course.transfer.ts`.
+Lista kursów ma przyciski **Importuj** i **Eksportuj wszystko**, a edytor kursu – **Eksportuj** dla swojego kursu. Eksport zapisuje plik JSON, `courses-<date>.json` albo `<slug>-<date>.json`, a import taki plik czyta. Komponenty to `import-courses-dialog.tsx` i `export-courses-button.tsx`, a całą pracę wykonują `src/modules/course/course.export.ts` i `src/modules/course/course.import.ts`.
 
 Plik zawiera wszystkie kursy w ich kolejności, z rozdziałami, lekcjami w kolejności, ich tekstami w każdym języku, poziomami dostępu, statusami, szczegółowymi opisami, kluczowymi momentami, linkami, identyfikatorem filmu każdej lekcji i `"format": "text"` przy lekcji tekstowej:
 

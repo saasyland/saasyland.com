@@ -64,7 +64,11 @@ Większość modułów zawiera tylko `<table>.schema.ts`, `.zod.ts`, `.constants
 - `course/course.cover.ts`: klucze R2, rozmiary i szerokości okładki, jej formularz przesyłania oraz obraz, który pokazuje strona kursu (`courseCoverImage`)
 - `course/course.delivery.ts`: `serveCover`, który odpowiada na żądania `/media/covers/` z cache na brzegu sieci lub z R2, oraz `serveCourseSitemap`, który generuje `/sitemap-courses.xml` z D1
 - `course/course.objects.ts`: `removeCoverObjects`, który usuwa z R2 zastąpioną lub usuniętą okładkę
-- `course/course.transfer.ts`: dokument kursu, który zapisuje eksport i odczytuje import, jego próbny przebieg i import (`exportCourseDocument`, `planCourseImport`, `applyCourseImport`)
+- `course/course.document.ts`: `readCourseDocument`, który sprawdza treść dokumentu kursów i wypisuje jego błędy
+- `course/course.export.ts`: `exportCourseDocument`, który zapisuje wszystkie kursy albo jeden jako dokument kursów
+- `course/course.import.ts`: próbny przebieg importu, sam import i liczby zmian, które oba podają (`planCourseImport`, `applyCourseImport`, `importSummary`)
+- `course/course.placement.ts`: `placeCourses`, który znajduje zapisany wiersz każdego kursu, rozdziału, linku i każdej lekcji z dokumentu oraz pozycję jego rozdziałów, lekcji i linków
+- `course/course.rows.ts`: `readCourseRows`, który odczytuje wszystkie kursy z rozdziałami, lekcjami, materiałami i przesłanymi nagraniami
 - `license/license.upgrades.ts`: pakiety wyższe od pakietu licencji i metadane płatności za przejście na wyższy pakiet (`higherTiers`, `upgradeMetadata`)
 - `order/order.checkout.ts`: `createCheckout`, który tworzy każdą płatność w Polarze rozpoczynaną przez serwis, i `hasOwnCheckout`, który sprawdza, czy któraś funkcja aplikacji sprzedaje produkt przez własną płatność
 - `order/order.accounts.ts`: `customerAccountIds`, czyli konta klientów z listy w panelu administracyjnym

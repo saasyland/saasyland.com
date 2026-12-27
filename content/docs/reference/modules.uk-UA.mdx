@@ -64,7 +64,11 @@ metaDescription: "Усі модулі в src/modules: таблиці бази д
 - `course/course.cover.ts`: ключі R2, розміри й ширини обкладинки, її форма завантаження та зображення, яке показує сторінка курсу (`courseCoverImage`)
 - `course/course.delivery.ts`: `serveCover`, що відповідає на запити `/media/covers/` з edge-кешу або з R2, і `serveCourseSitemap`, що записує `/sitemap-courses.xml` з D1
 - `course/course.objects.ts`: `removeCoverObjects`, що видаляє з R2 замінену або прибрану обкладинку
-- `course/course.transfer.ts`: документ курсів, який записує експорт і читає імпорт, його пробний прогін та імпорт (`exportCourseDocument`, `planCourseImport`, `applyCourseImport`)
+- `course/course.document.ts`: `readCourseDocument`, що перевіряє текст документа курсів і перелічує його проблеми
+- `course/course.export.ts`: `exportCourseDocument`, що записує всі курси або один як документ курсів
+- `course/course.import.ts`: пробний прогін імпорту, сам імпорт і кількість змін, яку повідомляють обидва (`planCourseImport`, `applyCourseImport`, `importSummary`)
+- `course/course.placement.ts`: `placeCourses`, що знаходить збережений рядок кожного курсу, розділу, уроку й посилання документа, а також позицію його розділів, уроків і посилань
+- `course/course.rows.ts`: `readCourseRows`, що читає всі курси з розділами, уроками, матеріалами й завантаженнями
 - `license/license.upgrades.ts`: рівні, вищі за рівень ліцензії, і метадані checkout-а оновлення (`higherTiers`, `upgradeMetadata`)
 - `order/order.checkout.ts`: `createCheckout`, що створює кожен сеанс оплати Polar, який запускає сайт, і `hasOwnCheckout`, що визначає, чи продає якась можливість продукт через власну оплату
 - `order/order.accounts.ts`: `customerAccountIds`, облікові записи клієнтів зі списку в адмінпанелі

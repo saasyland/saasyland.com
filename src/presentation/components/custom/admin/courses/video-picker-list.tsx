@@ -1,6 +1,7 @@
-import { type JSX, useState } from "react"
+import { type JSX, use, useState } from "react"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { OverlayTriggerStateContext } from "react-aria-components"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
@@ -21,14 +22,16 @@ const LIBRARY_QUERY = getVideosPageQuery({ pageSize: VIDEO_LIBRARY_PAGE_SIZE })
 
 const PENDING_ROWS = ["first", "second", "third"] as const
 
-export const VideoPickerList = ({ onUsed }: { readonly onUsed: () => void }): JSX.Element => {
+export const VideoPickerList = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.lessonEditor.video.picker")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
   const lesson = useEditorLesson()
+  const dialog = use(OverlayTriggerStateContext)
   const [query, setQuery] = useState("")
 
   const { data } = useQuery(LIBRARY_QUERY)
+
   const replace = useMutation({
     ...replaceLessonVideoMutation,
 
@@ -39,7 +42,7 @@ export const VideoPickerList = ({ onUsed }: { readonly onUsed: () => void }): JS
     onSuccess: async () => {
       await refreshVideoLibrary(queryClient)
       toast.success(t("used"))
-      onUsed()
+      dialog?.close()
     },
   })
 

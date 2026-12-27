@@ -8,8 +8,6 @@ export type LocaleState = (typeof LOCALE_STATE)[keyof typeof LOCALE_STATE]
 
 export type LocalizedValue = Partial<Record<SupportedLocale, string | readonly EditableListItem[]>>
 
-export type LocalizedEntry = LocalizedValue | readonly LocalizedValue[]
-
 export interface LocaleStatus {
   readonly id: SupportedLocale
   readonly state: LocaleState

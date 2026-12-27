@@ -22,7 +22,6 @@ import { pageHead } from "~/src/lib/seo/seo"
 import { LinkButton } from "~/src/presentation/components/shadcn/button/link-button"
 
 import { AdminCoursesPending } from "~/src/presentation/components/custom/admin/courses/admin-courses-pending"
-import { CourseActions } from "~/src/presentation/components/custom/admin/courses/course-actions"
 import { COURSE_GRID_ID, useCourseColumns } from "~/src/presentation/components/custom/admin/courses/course-columns"
 import { DeleteCoursesButton } from "~/src/presentation/components/custom/admin/courses/delete-courses-button"
 import { ExportCoursesButton } from "~/src/presentation/components/custom/admin/courses/export-courses-button"
@@ -71,7 +70,7 @@ const CoursesPage = (): JSX.Element => {
       />
 
       <DataGrid
-        bulkActions={DeleteCoursesButton}
+        bulkActions={<DeleteCoursesButton />}
         columns={columns}
         empty={t("table.empty")}
         emptyDescription={t("table.emptyDescription")}
@@ -79,7 +78,6 @@ const CoursesPage = (): JSX.Element => {
         label={t("title")}
         onReorder={({ offset, row }) => move.mutateAsync({ courseId: row.id, offset })}
         query={(request) => getCoursesPageQuery(courseZodSchemas.getCourses.parse(request))}
-        rowActions={CourseActions}
         search={t("table.search")}
         selectable
       />

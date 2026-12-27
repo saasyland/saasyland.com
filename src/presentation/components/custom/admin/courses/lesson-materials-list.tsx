@@ -9,14 +9,14 @@ import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
-import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
+import { DROP_POSITION } from "~/src/modules/_core/constants/drag-and-drop"
 import { localize } from "~/src/modules/_core/utils/localized-text"
-import { placeItems } from "~/src/modules/_core/utils/ordering"
-import { COURSE_QUERY_KEYS, DROP_POSITION } from "~/src/modules/course/course.constants"
+import { itemsInOrder } from "~/src/modules/_core/utils/ordering"
 import type { Course } from "~/src/modules/course/course.types"
+import { courseEditorMutation } from "~/src/modules/course/course.utils"
 import { LESSON_ATTACHMENT_MUTATION_KEYS } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { lessonAttachmentZodSchemas } from "~/src/modules/lesson-attachment/lesson-attachment.zod"
-import { moveLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/move-lesson-attachment"
+import { reorderLessonAttachmentsMutation } from "~/src/modules/lesson-attachment/use-cases/reorder-lesson-attachments"
 
 import { useEditorLesson } from "~/src/hooks/use-editor-lesson"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
@@ -28,25 +28,36 @@ export const LessonMaterialsList = (): JSX.Element => {
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
   const lesson = useEditorLesson()
-  const moves = useMutationState({
-    filters: { mutationKey: LESSON_ATTACHMENT_MUTATION_KEYS.MOVE, status: "pending" },
-    select: (mutation) => lessonAttachmentZodSchemas.moveLessonAttachment.parse(mutation.state.variables),
-  })
-  const attachments = placeItems({
-    items: lesson.attachments,
-    places: moves.map(({ attachmentId, position }) => ({ id: attachmentId, position })),
-  })
 
-  const save = useMutation({
-    ...moveLessonAttachmentMutation,
+  const unsaved = useMutationState({
+    filters: { mutationKey: LESSON_ATTACHMENT_MUTATION_KEYS.REORDER, status: "pending" },
+    select: (mutation) => lessonAttachmentZodSchemas.reorderLessonAttachments.parse(mutation.state.variables),
+  }).findLast((move) => move.lessonId === lesson.id)
 
-    onError: (error) => {
-      toast.error(errorMessage(error))
-    },
+  const attachments = unsaved ? itemsInOrder({ ids: unsaved.attachmentIds, items: lesson.attachments }) : lesson.attachments
 
-    onSettled: () => queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL }),
-    scope: { id: lesson.id },
-  })
+  const save = useMutation(
+    courseEditorMutation({
+      ...reorderLessonAttachmentsMutation,
+
+      applySaved: ({ editor, saved: { attachmentIds } }) => ({
+        ...editor,
+        chapters: editor.chapters.map((chapter) => ({
+          ...chapter,
+          lessons: chapter.lessons.map((entry) => ({
+            ...entry,
+            attachments: itemsInOrder({ ids: attachmentIds, items: entry.attachments }),
+          })),
+        })),
+      }),
+
+      onError: (error) => {
+        toast.error(errorMessage(error))
+      },
+
+      queryClient,
+    }),
+  )
 
   const { dragAndDropHooks } = useDragAndDrop<Course["editorAttachment"]>({
     getItems: (keys) =>
@@ -59,9 +70,8 @@ export const LessonMaterialsList = (): JSX.Element => {
       const rest = attachments.filter((attachment) => !keys.has(attachment.id))
       const index = rest.findIndex((attachment) => attachment.id === target.key) + (target.dropPosition === DROP_POSITION.AFTER ? 1 : 0)
       const rows = [...rest.slice(0, index), ...moved, ...rest.slice(index)]
-      for (const attachment of moved) {
-        save.mutate({ attachmentId: attachment.id, position: rows.indexOf(attachment) + FIRST_POSITION })
-      }
+
+      save.mutate({ attachmentIds: rows.map(({ id }) => id), lessonId: lesson.id })
     },
 
     renderDropIndicator: (target) => (

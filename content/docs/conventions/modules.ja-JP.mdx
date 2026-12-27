@@ -105,6 +105,8 @@ export const COURSE_QUERY_KEYS = {
   SHOWCASE: ["course", "showcase"],
 } as const
 
+export const COURSE_SLUG_FIELD = { controlId: "course-slug", message: "courseSlugTaken" } as const
+
 export const COURSE_SORT_COLUMNS = ["kind", "status", "lessons", "updatedAt"] as const
 export const COURSE_STALE_MS = 60_000
 
@@ -134,25 +136,25 @@ const chapterIdInput = zod.object({
   chapterId: idField,
 })
 
-const chapterFields = zod.object({
+const chapterForm = zod.object({
   summary: optionalLocalizedTextSchema,
   title: localizedTextSchema,
 })
 
-const createChapter = chapterFields.extend({ courseId: idField })
+const createChapter = chapterForm.extend({ courseId: idField })
 
-const deleteChapter = chapterIdInput
-
-const updateChapter = chapterFields.extend(chapterIdInput.shape)
+const updateChapter = chapterForm.extend(chapterIdInput.shape)
 
 export const chapterZodSchemas = {
+  chapterForm,
   createChapter,
-  deleteChapter,
+  deleteChapter: chapterIdInput,
   updateChapter,
 }
 ```
 
 - `<table>.zod.ts` は `* as zod from "zod"` をインポートし、操作名をキーとする 1 つのオブジェクトをエクスポートします。
+- このファイルに置くのはスキーマだけです。インターフェースや型は `<table>.types.ts` に置きます。複数の操作で共有する入力は 1 度だけ宣言し、エクスポートするオブジェクトで `getCourseEditor: courseIdInput` のように各操作の名前に割り当てます。リストに関する規則はそのリストのスキーマに書くので、エラーのパスは Zod が自動で設定します。
 - フォームはブラウザーで同じスキーマを使って検証するため、`<table>.zod.ts` は Drizzle からも `.schema.ts` からも何もインポートしません。enum のタプルと長さは `<table>.constants.ts` から取ります。テーブルも同じファイルからインポートするので、カラムとスキーマは 1 つの定義を共有します。`drizzle-orm` がブラウザーに届くと、クライアントのビルドは失敗します。[ORM をブラウザーに入れない](/docs/conventions/performance/entry-script#keep-the-orm-out-of-the-browser)を参照してください。
 - テーブルから導出する Zod スキーマはありません。実行時に行全体を検証するものはなく、モジュールのインターフェースにある行の型は `$inferSelect` と `$inferInsert` から得ます。
 - フィールドは `src/modules/_core/utils/zod-fields.ts` のもの（`idField`、`localeField`、`slugField`）と、同じファイル内で共有する断片から取り、スキーマごとに宣言し直すことはしません。
@@ -167,15 +169,16 @@ export const chapterZodSchemas = {
 export interface Lesson {
   select: typeof lesson.$inferSelect
   insert: typeof lesson.$inferInsert
-  page: LessonPage
-  detail: LessonPage["lesson"]
-  attachment: LessonPage["lesson"]["attachments"][number]
+  page: Awaited<ReturnType<typeof getLesson>>
+  detail: Lesson["page"]["lesson"]
+  attachment: Lesson["detail"]["attachments"][number]
   createLesson: zod.input<typeof lessonZodSchemas.createLesson>
   deleteLesson: zod.input<typeof lessonZodSchemas.deleteLesson>
   getLesson: zod.input<typeof lessonZodSchemas.getLesson>
   getLessonPlayback: zod.input<typeof lessonZodSchemas.getLessonPlayback>
   getLessonTitle: zod.input<typeof lessonZodSchemas.getLessonTitle>
   lessonForm: zod.input<typeof lessonZodSchemas.lessonForm>
+  newLessonForm: zod.input<typeof lessonZodSchemas.newLessonForm>
   removeLessonVideo: zod.input<typeof lessonZodSchemas.removeLessonVideo>
   replaceLessonVideo: zod.input<typeof lessonZodSchemas.replaceLessonVideo>
   searchLessons: zod.input<typeof lessonZodSchemas.searchLessons>

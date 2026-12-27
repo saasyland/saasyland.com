@@ -73,10 +73,7 @@ export const usePostEditorForm = ({ post, today }: { readonly post: EditablePost
 
   const languages = useFormLocale({
     form,
-
-    localized: ({ description, excerpt, metaDescription, metaTitle, title }) => ({
-      texts: { description, excerpt, metaDescription, metaTitle, title },
-    }),
+    texts: ["description", "excerpt", "metaDescription", "metaTitle", "title"],
   })
 
   return { form, isSaving: save.isPending, languages }

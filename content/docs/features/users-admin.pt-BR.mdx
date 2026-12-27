@@ -36,7 +36,6 @@ const UsersAllPage = (): JSX.Element => {
         id={USER_GRID_ID}
         label={t("label")}
         query={(request) => getUsersPageQuery(userZodSchemas.getUsers.parse(request))}
-        rowActions={UserActions}
         search={t("search")}
         selectable
       />
@@ -49,7 +48,7 @@ const UsersAllPage = (): JSX.Element => {
 - A busca encontra o nome e o e-mail. Os filtros são o usuário como texto, função e status com várias opções, verificação de e-mail e 2FA como sim ou não, o fuso horário com vários fusos, e as datas de criação e atualização como intervalos de dias. Com o recurso de licenças, a busca também encontra uma chave de licença inteira por meio de `holdsLicenseKey`, a parte dele na busca de `get-users.ts`, então uma chave colada mostra a conta que a tem ([Licenças](/docs/features/licences#licence-tools-in-the-admin)).
 - O status não é uma coluna. `getUserStatus` (`user.utils.ts`) deriva `banned`, `pending` ou `active` de `banned` e `emailVerified`, e o servidor ordena e filtra pela mesma expressão SQL `case`. `UserStatusBadge` (`user-status-badge.tsx`) o exibe na tabela e no perfil.
 - `useUserColumns` fica em `src/presentation/components/custom/admin/users/user-columns.tsx`; cada nome leva ao perfil do usuário, e a coluna do usuário fica fixada à esquerda. De início aparecem o usuário, a função, o status, a verificação de e-mail e a data de criação; 2FA, fuso horário e data de atualização podem ser exibidos pelo menu Colunas. As datas de criação e de atualização usam a mensagem `common.dateTime`, no fuso horário de quem as visualiza e com a sigla dele, então as duas colunas são lidas e ordenadas em um único fuso.
-- Cada linha termina com `UserActions`, o `rowActions` da grade, fixado à direita: um único botão ⋯ (`RowMenu`) cujo menu edita o usuário, muda a função, redefine a senha, acessa como o usuário e, depois de um separador, bloqueia e exclui. O CSV escreve o usuário como `name <email>` e a função, o status e o sim ou não como a tabela os mostra.
+- Cada linha termina com `UserActions`, a última coluna de `useUserColumns`, fixada à direita: um único botão ⋯ (`RowMenu`) cujo menu edita o usuário, muda a função, redefine a senha, acessa como o usuário e, depois de um separador, bloqueia e exclui. O CSV escreve o usuário como `name <email>` e a função, o status e o sim ou não como a tabela os mostra.
 
 **Adicionar usuário** abre `CreateUserDialog` (`create-user-dialog.tsx`), um formulário do TanStack Form validado por `userZodSchemas.createUser`: nome, e-mail, uma senha inicial e uma função. Ele chama `createUser` (`user: ["create"]`, e o Better Auth também verifica `user: ["set-role"]` para a função) e depois abre o perfil do novo usuário. O Better Auth cria a conta com o e-mail não verificado, então o primeiro login leva a `/auth/verify-email`, que envia o link de verificação.
 

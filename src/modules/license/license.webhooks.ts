@@ -22,7 +22,9 @@ import { sendPurchaseConfirmationEmail } from "~/src/modules/license/use-cases/s
 import { sendUnmatchedOrderAlert } from "~/src/modules/license/use-cases/send-unmatched-order-alert"
 import { upgradeLicense } from "~/src/modules/license/use-cases/upgrade-license"
 import { orderDisputes } from "~/src/modules/order/order.disputes"
+import type { Order } from "~/src/modules/order/order.types"
 import { user } from "~/src/modules/user/user.schema"
+import type { User } from "~/src/modules/user/user.types"
 
 import { logger } from "~/src/lib/errors/logger"
 import { attemptExpected } from "~/src/lib/errors/result"
@@ -60,14 +62,10 @@ interface BenefitGrantEvent {
 
 const externalIdSchema = zod.string().min(1)
 
-interface Account {
-  readonly email: string
-  readonly id: string
-}
+const accountRows = (userId: User["select"]["id"]) =>
+  db.select({ email: user.email, id: user.id }).from(user).where(eq(user.id, userId)).limit(1)
 
-const accountRows = (userId: string) => db.select({ email: user.email, id: user.id }).from(user).where(eq(user.id, userId)).limit(1)
-
-const findAccount = async ({ external_id: externalId }: PolarCustomer): Promise<Account | undefined> => {
+const findAccount = async ({ external_id: externalId }: PolarCustomer): Promise<Pick<User["select"], "email" | "id"> | undefined> => {
   const userId = externalIdSchema.safeParse(externalId)
   const [account] = userId.success ? await accountRows(userId.data) : []
 
@@ -79,8 +77,8 @@ const findOrderAccount = async ({
   orderId,
 }: {
   readonly customer: PolarCustomer
-  readonly orderId: string
-}): Promise<Account | undefined> => {
+  readonly orderId: Order["select"]["id"]
+}): Promise<Pick<User["select"], "email" | "id"> | undefined> => {
   const account = await findAccount(customer)
 
   if (account) {
@@ -92,7 +90,7 @@ const findOrderAccount = async ({
   return findAccount(current.customer)
 }
 
-const listedDisputes = async (orderId: string): Promise<readonly models.Dispute[]> => {
+const listedDisputes = async (orderId: Order["select"]["id"]): Promise<readonly models.Dispute[]> => {
   const disputes = await attemptExpected({
     expected: [{ matches: (error) => isPolarStatus(error, HTTP_STATUS.FORBIDDEN), reason: POLAR_SCOPE.DISPUTES }],
     run: () => orderDisputes(orderId),
@@ -109,7 +107,7 @@ const listedDisputes = async (orderId: string): Promise<readonly models.Dispute[
 
 const DISPUTE_OUTCOMES: ReadonlySet<models.DisputeStatus> = new Set([POLAR_DISPUTE_STATUS.WON, POLAR_DISPUTE_STATUS.LOST])
 
-const disputeOutcome = async (orderId: string): Promise<models.DisputeStatus | undefined> => {
+const disputeOutcome = async (orderId: Order["select"]["id"]): Promise<models.DisputeStatus | undefined> => {
   const disputes = await listedDisputes(orderId)
 
   return disputes.find(({ status }) => DISPUTE_OUTCOMES.has(status))?.status
@@ -120,9 +118,9 @@ const settleDispute = async ({
   outcome,
   polarOrderId,
 }: {
-  readonly account: Account
+  readonly account: Pick<User["select"], "email" | "id">
   readonly outcome: models.DisputeStatus | undefined
-  readonly polarOrderId: string
+  readonly polarOrderId: Order["select"]["id"]
 }): Promise<void> => {
   if (outcome === POLAR_DISPUTE_STATUS.WON) {
     await restoreLicense({ polarOrderId, userId: account.id })
@@ -143,7 +141,13 @@ const applyDisputeOutcome = async ({ data }: DisputeEvent): Promise<void> => {
   }
 }
 
-const upgradesLicense = async ({ account, order }: { readonly account: Account; readonly order: OrderEvent["data"] }): Promise<boolean> => {
+const upgradesLicense = async ({
+  account,
+  order,
+}: {
+  readonly account: Pick<User["select"], "email" | "id">
+  readonly order: OrderEvent["data"]
+}): Promise<boolean> => {
   const upgrade = orderUpgradeSchema.safeParse(order)
 
   return upgrade.success && (await upgradeLicense({ ...upgrade.data, polarOrderId: order.id, userId: account.id }))
@@ -154,7 +158,7 @@ const recordPurchase = async ({
   order,
   tier,
 }: {
-  readonly account: Account
+  readonly account: Pick<User["select"], "email" | "id">
   readonly order: OrderEvent["data"]
   readonly tier: LicenseTier
 }): Promise<void> => {

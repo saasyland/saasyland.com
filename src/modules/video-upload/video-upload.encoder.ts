@@ -3,14 +3,14 @@ import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core"
 import type * as zod from "zod"
 
 import { lesson } from "~/src/modules/lesson/lesson.schema"
+import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import { type VIDEO_UPLOAD_FAILURES, VIDEO_UPLOAD_STATUS } from "~/src/modules/video-upload/video-upload.constants"
 import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
+import type { VideoUpload } from "~/src/modules/video-upload/video-upload.types"
 import { video } from "~/src/modules/video/video.schema"
 import type { videoZodSchemas } from "~/src/modules/video/video.zod"
 
 type Database<TRunResult> = BaseSQLiteDatabase<"async", TRunResult, Record<string, unknown>>
-
-type VideoUploadFailure = (typeof VIDEO_UPLOAD_FAILURES)[number]
 
 export const queuedUploadsQuery = <TRunResult>(database: Database<TRunResult>) =>
   database
@@ -24,7 +24,7 @@ export const encodingStatusQuery = <TRunResult>({
   uploadId,
 }: {
   readonly database: Database<TRunResult>
-  readonly uploadId: string
+  readonly uploadId: VideoUpload["select"]["id"]
 }) => database.select({ status: videoUpload.status }).from(videoUpload).where(eq(videoUpload.id, uploadId))
 
 export const startEncodingQuery = <TRunResult>({
@@ -32,7 +32,7 @@ export const startEncodingQuery = <TRunResult>({
   uploadId,
 }: {
   readonly database: Database<TRunResult>
-  readonly uploadId: string
+  readonly uploadId: VideoUpload["select"]["id"]
 }) =>
   database
     .update(videoUpload)
@@ -45,8 +45,8 @@ export const failEncodingQuery = <TRunResult>({
   uploadId,
 }: {
   readonly database: Database<TRunResult>
-  readonly failure: VideoUploadFailure
-  readonly uploadId: string
+  readonly failure: (typeof VIDEO_UPLOAD_FAILURES)[number]
+  readonly uploadId: VideoUpload["select"]["id"]
 }) =>
   database
     .update(videoUpload)
@@ -59,7 +59,7 @@ export const finishEncodingQueries = <TRunResult>({
   row,
 }: {
   readonly database: Database<TRunResult>
-  readonly lessonId: string
+  readonly lessonId: Lesson["select"]["id"]
   readonly row: zod.output<typeof videoZodSchemas.registerVideo>
 }) =>
   [

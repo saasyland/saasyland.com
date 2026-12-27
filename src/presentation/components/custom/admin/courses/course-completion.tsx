@@ -5,11 +5,11 @@ import { useTranslations } from "use-intl/react"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { localize } from "~/src/modules/_core/utils/localized-text"
-import type { CourseProgressRow } from "~/src/modules/lesson-progress/use-cases/get-course-progress"
+import type { LessonProgress } from "~/src/modules/lesson-progress/lesson-progress.types"
 
 import { Progress } from "~/src/presentation/components/shadcn/progress"
 
-export const CourseCompletion = ({ course }: { readonly course: CourseProgressRow }): JSX.Element => {
+export const CourseCompletion = ({ course }: { readonly course: LessonProgress["courseProgress"] }): JSX.Element => {
   const t = useTranslations("dashboard.courses.progress")
 
   if (course.learners === 0) {

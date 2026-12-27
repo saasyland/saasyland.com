@@ -8,6 +8,7 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 
 import type { CurrencyCode } from "~/src/modules/_core/constants/currency"
 import { EMAIL_DATE_TIME_FORMAT } from "~/src/modules/_core/constants/email"
+import type { Order } from "~/src/modules/order/order.types"
 
 import type emailMessages from "~/messages/en-US/emails.unmatched-order-alert-email.json"
 import { EmailButton } from "~/src/presentation/emails/_components/email-button"
@@ -27,7 +28,7 @@ interface UnmatchedOrderAlertEmailProps {
   readonly customer: Pick<models.OrderCustomer, "email" | "name">
   readonly locale: SupportedLocale
   readonly messages: typeof emailMessages
-  readonly orderId: string
+  readonly orderId: Order["select"]["id"]
   readonly orderedAt: Date
   readonly polarUrl: string
   readonly tierName: string

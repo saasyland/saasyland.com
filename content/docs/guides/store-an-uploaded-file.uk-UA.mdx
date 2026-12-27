@@ -23,8 +23,13 @@ export const LESSON_ATTACHMENT_FORMATS = fileFormats(LESSON_ATTACHMENT_FILE_TYPE
 Додайте новий ідентифікатор у ключ кожного файлу. Тоді два файли з однаковою назвою ніколи не зіткнуться, а замінений файл отримає нову адресу, тож жоден кеш не віддасть старий:
 
 ```ts title="src/modules/lesson-attachment/lesson-attachment.files.ts"
-export const attachmentObjectKey = ({ attachmentId, fileName }: { readonly attachmentId: string; readonly fileName: string }): string =>
-  `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
+export const attachmentObjectKey = ({
+  attachmentId,
+  fileName,
+}: {
+  readonly attachmentId: LessonAttachment["select"]["id"]
+  readonly fileName: string
+}): string => `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
 ```
 
 Якщо ключ зберігає назву завантаженого файлу, спершу зведіть її до безпечних символів, як це робить `attachmentFileName` у тому самому файлі.

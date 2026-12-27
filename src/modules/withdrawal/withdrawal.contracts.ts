@@ -7,8 +7,10 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { LICENSE_STATUS, type LicenseTier } from "~/src/modules/license/license.constants"
 import { refundEligibility } from "~/src/modules/license/license.refunds"
 import { license } from "~/src/modules/license/license.schema"
+import type { License } from "~/src/modules/license/license.types"
 import { order } from "~/src/modules/order/order.schema"
 import { user } from "~/src/modules/user/user.schema"
+import type { User } from "~/src/modules/user/user.types"
 import type { WithdrawalEligibility } from "~/src/modules/withdrawal/withdrawal.constants"
 
 const activeContracts = (match: SQL | undefined) =>
@@ -33,7 +35,7 @@ const activeContracts = (match: SQL | undefined) =>
 
 type ActiveContract = Awaited<ReturnType<typeof activeContracts>>[number]
 
-export const accountContract = async (userId: string): Promise<ActiveContract | undefined> => {
+export const accountContract = async (userId: User["select"]["id"]): Promise<ActiveContract | undefined> => {
   const [contract] = await activeContracts(eq(license.userId, userId))
 
   return contract
@@ -42,15 +44,15 @@ export const accountContract = async (userId: string): Promise<ActiveContract | 
 interface ContractClaim {
   readonly email: string
   readonly reference: string
-  readonly userId: string | undefined
+  readonly userId: User["select"]["id"] | undefined
 }
 
 export interface MatchedContract {
   readonly eligibility: WithdrawalEligibility
-  readonly licenseId: string
-  readonly polarOrderId: string | null
+  readonly licenseId: License["select"]["id"]
+  readonly polarOrderId: License["select"]["polarOrderId"]
   readonly tier: LicenseTier
-  readonly userId: string
+  readonly userId: User["select"]["id"]
 }
 
 const sameText = ({ column, value }: { readonly column: SQLWrapper; readonly value: string }): SQL =>

@@ -19,11 +19,11 @@ import { DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/comp
 import { DeleteCoursesDialog } from "~/src/presentation/components/custom/admin/courses/delete-courses-dialog"
 import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu"
 
-export const CourseActions = ({ row }: { readonly row: Course["listRow"] }): JSX.Element => {
+export const CourseActions = ({ course }: { readonly course: Course["listRow"] }): JSX.Element => {
   const t = useTranslations("pages.admin.courses.actions")
   const [isDeleting, setIsDeleting] = useState(false)
-  const title = localize({ locale: getCurrentLocale(), text: row.title })
-  const path = coursePath(row.slug)
+  const title = localize({ locale: getCurrentLocale(), text: course.title })
+  const path = coursePath(course.slug)
 
   const copyLink = (): void => {
     const link = new URL(localizeHref({ href: path, locale: getCurrentLocale() }), globalThis.location.origin)
@@ -34,11 +34,11 @@ export const CourseActions = ({ row }: { readonly row: Course["listRow"] }): JSX
   return (
     <div className="flex justify-end">
       <RowMenu label={t("menu", { title })}>
-        <DropdownMenuItem href={linkOptions({ params: { courseId: row.id }, to: "/admin/courses/$courseId" })} textValue={t("edit")}>
+        <DropdownMenuItem href={linkOptions({ params: { courseId: course.id }, to: "/admin/courses/$courseId" })} textValue={t("edit")}>
           <Pencil aria-hidden />
           {t("edit")}
         </DropdownMenuItem>
-        {row.status === COURSE_STATUS.PUBLISHED && (
+        {course.status === COURSE_STATUS.PUBLISHED && (
           <DropdownMenuItem href={path} target="_blank" textValue={t("view")}>
             <ExternalLink aria-hidden />
             {t("view")}
@@ -60,7 +60,7 @@ export const CourseActions = ({ row }: { readonly row: Course["listRow"] }): JSX
           {t("delete")}
         </DropdownMenuItem>
       </RowMenu>
-      <DeleteCoursesDialog courses={[row]} isOpen={isDeleting} onOpenChange={setIsDeleting} />
+      <DeleteCoursesDialog courses={[course]} isOpen={isDeleting} onOpenChange={setIsDeleting} />
     </div>
   )
 }

@@ -6,6 +6,7 @@ import { useTranslations } from "use-intl/react"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { LOCALIZED_LIST_MAX_ITEMS } from "~/src/modules/_core/constants/localized-text"
+import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
 
 import type { useCourseForm } from "~/src/hooks/use-course-form"
 import { useEditableList } from "~/src/hooks/use-editable-list"
@@ -16,8 +17,6 @@ import { FieldLegend, FieldSet } from "~/src/presentation/components/shadcn/fiel
 import { CourseCompactField } from "~/src/presentation/components/custom/admin/courses/course-compact-field"
 import { RemoveItemButton } from "~/src/presentation/components/custom/admin/courses/remove-item-button"
 
-const LIST_NUMBER_BASE = 1
-
 interface CourseFormListProps {
   readonly form: ReturnType<typeof useCourseForm>["form"]
   readonly list: "outcomes" | "prerequisites"
@@ -27,7 +26,7 @@ interface CourseFormListProps {
 export const CourseFormList = ({ form, list, locale }: CourseFormListProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.form")
 
-  const { addRef, listRef, removeItem } = useEditableList()
+  const { addRef, focusNeighbour, listRef } = useEditableList()
 
   return (
     <form.Field key={locale} mode="array" name={`${list}.${locale}`}>
@@ -52,21 +51,16 @@ export const CourseFormList = ({ form, list, locale }: CourseFormListProps): JSX
                           <CourseCompactField
                             field={item}
                             id={`course-${list}-${locale}-${index}`}
-                            label={t(`${list}.item`, { number: index + LIST_NUMBER_BASE })}
+                            label={t(`${list}.item`, { number: index + FIRST_POSITION })}
                             lang={locale}
                           />
                         )}
                       </form.Field>
                       <RemoveItemButton
-                        aria-label={t(`${list}.remove`, { number: index + LIST_NUMBER_BASE })}
+                        aria-label={t(`${list}.remove`, { number: index + FIRST_POSITION })}
                         onPress={() => {
-                          removeItem({
-                            index,
-
-                            remove: () => {
-                              field.removeValue(index)
-                            },
-                          })
+                          focusNeighbour(index)
+                          field.removeValue(index)
                         }}
                       />
                     </div>

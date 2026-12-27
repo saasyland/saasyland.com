@@ -2,9 +2,10 @@ import type { ComponentProps, JSX } from "react"
 
 import { BookOpen, Bot, Code, Layers, type LucideIcon, MapIcon, MessagesSquare, Rocket, Scale, ShieldCheck, Sparkles } from "lucide-react"
 
-import { COURSE_ICON, type CourseIcon } from "~/src/modules/course/course.constants"
+import { COURSE_ICON } from "~/src/modules/course/course.constants"
+import type { Course } from "~/src/modules/course/course.types"
 
-const COURSE_GLYPHS: Record<CourseIcon, LucideIcon> = {
+const COURSE_GLYPHS: Record<Course["select"]["icon"], LucideIcon> = {
   [COURSE_ICON.BOOK_OPEN]: BookOpen,
   [COURSE_ICON.BOT]: Bot,
   [COURSE_ICON.CODE]: Code,
@@ -18,7 +19,7 @@ const COURSE_GLYPHS: Record<CourseIcon, LucideIcon> = {
 }
 
 interface CourseGlyphProps extends ComponentProps<LucideIcon> {
-  readonly icon: CourseIcon
+  readonly icon: Course["select"]["icon"]
 }
 
 export const CourseGlyph = ({ icon, ...props }: CourseGlyphProps): JSX.Element => {

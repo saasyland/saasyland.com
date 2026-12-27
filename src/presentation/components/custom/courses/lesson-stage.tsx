@@ -1,7 +1,7 @@
 import type { JSX } from "react"
 
-import { isPlayable } from "~/src/modules/course/course.utils"
 import { LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
+import { isPlayable } from "~/src/modules/lesson/lesson.utils"
 
 import { useLessonPage } from "~/src/hooks/use-lesson-page"
 

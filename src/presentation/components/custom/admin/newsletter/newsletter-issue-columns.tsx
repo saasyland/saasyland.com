@@ -3,13 +3,14 @@ import { useMemo } from "react"
 import { createColumnHelper } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
-import { DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
+import { ACTIONS_COLUMN_ID, DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
 import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
 import { NEWSLETTER_ISSUE_STATUSES } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 import type { NewsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.types"
 
+import { NewsletterIssueActions } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-actions"
 import { NewsletterIssueLocalesCell } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-locales-cell"
 import { NewsletterIssueRecipientsCell } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-recipients-cell"
 import { NewsletterIssueStatusCell } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-status-cell"
@@ -81,6 +82,7 @@ export const useNewsletterIssueColumns = (): DataGridColumn<IssueRow>[] => {
           header: t("table.sentAt"),
           size: NEWSLETTER_ISSUE_COLUMN_SIZES.sentAt,
         }),
+        columnHelper.display({ cell: ({ row }) => <NewsletterIssueActions issue={row.original} />, id: ACTIONS_COLUMN_ID }),
       ]),
     [t],
   )

@@ -9,9 +9,7 @@ const saveLessonProgress = zod.object({
   positionMs: zod.int().nonnegative(),
 })
 
-const getNewLearners = periodSchema
-
 export const lessonProgressZodSchemas = {
-  getNewLearners,
+  getNewLearners: periodSchema,
   saveLessonProgress,
 }

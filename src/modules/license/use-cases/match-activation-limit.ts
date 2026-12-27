@@ -5,8 +5,9 @@ import { polar } from "~/src/integrations/polar/polar.config"
 import { LICENSE_ACTIVATION_LIMITS } from "~/src/modules/license/license.constants"
 import { hasIssuedKey } from "~/src/modules/license/license.summary"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
+import type { User } from "~/src/modules/user/user.types"
 
-export const matchActivationLimit = async (userId: string): Promise<void> => {
+export const matchActivationLimit = async (userId: User["select"]["id"]): Promise<void> => {
   const current = await getLicense(userId)
 
   if (hasIssuedKey(current)) {

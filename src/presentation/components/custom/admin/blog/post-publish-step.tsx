@@ -2,7 +2,7 @@ import type { JSX, PropsWithChildren } from "react"
 
 import { CircleCheck, CircleDashed, CircleX, LoaderCircle } from "lucide-react"
 
-import { POST_PUBLISH_STEP, type PostPublishStep as StepState } from "~/src/integrations/github/github.constants"
+import { POST_PUBLISH_STEP } from "~/src/integrations/github/github.constants"
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 const STEP_ICONS = {
@@ -14,7 +14,7 @@ const STEP_ICONS = {
 
 interface PostPublishStepProps extends Readonly<PropsWithChildren> {
   readonly label: string
-  readonly state: StepState
+  readonly state: keyof typeof STEP_ICONS
 }
 
 export const PostPublishStep = ({ children, label, state }: PostPublishStepProps): JSX.Element => {

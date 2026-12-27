@@ -17,15 +17,15 @@ import { DropdownMenuItem } from "~/src/presentation/components/shadcn/dropdown-
 
 import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu"
 
-export const BlogPostActions = ({ row }: { readonly row: BlogPostRow }): JSX.Element => {
+export const BlogPostActions = ({ post }: { readonly post: BlogPostRow }): JSX.Element => {
   const t = useTranslations("pages.admin.blog.actions")
   const locale = getCurrentLocale()
-  const href = localizeHref({ href: postUrl(row.id), locale })
+  const href = localizeHref({ href: postUrl(post.id), locale })
 
   return (
     <div className="flex justify-end">
-      <RowMenu label={t("menu", { title: localize({ locale, text: row.title }) })}>
-        <DropdownMenuItem href={linkOptions({ params: { slug: row.id }, to: "/admin/blog/$slug" })} textValue={t("edit")}>
+      <RowMenu label={t("menu", { title: localize({ locale, text: post.title }) })}>
+        <DropdownMenuItem href={linkOptions({ params: { slug: post.id }, to: "/admin/blog/$slug" })} textValue={t("edit")}>
           <Pencil aria-hidden />
           {t("edit")}
         </DropdownMenuItem>

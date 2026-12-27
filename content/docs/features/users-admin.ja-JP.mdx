@@ -36,7 +36,6 @@ const UsersAllPage = (): JSX.Element => {
         id={USER_GRID_ID}
         label={t("label")}
         query={(request) => getUsersPageQuery(userZodSchemas.getUsers.parse(request))}
-        rowActions={UserActions}
         search={t("search")}
         selectable
       />
@@ -49,7 +48,7 @@ const UsersAllPage = (): JSX.Element => {
 - 検索は名前とメールアドレスを対象にします。絞り込みは、ユーザーをテキストで、ロールとステータスを複数選択で、メール確認と 2FA をはい・いいえで、タイムゾーンを複数選択で、作成日時と更新日時を日の範囲で指定します。 ライセンス機能があると、`get-users.ts` の検索のうちこの機能が受け持つ部分 `holdsLicenseKey` により、検索はライセンスキー全体にも一致するため、貼り付けたキーからそれを持つアカウントがわかります（[ライセンス](/docs/features/licences#licence-tools-in-the-admin)）。
 - ステータスは列ではありません。`getUserStatus`（`user.utils.ts`）が `banned` と `emailVerified` から `banned`、`pending`、`active` を導き、サーバーは同じ SQL の `case` 式で並べ替えと絞り込みを行います。`UserStatusBadge`（`user-status-badge.tsx`）がテーブルとプロフィールでステータスを表示します。
 - `useUserColumns` は `src/presentation/components/custom/admin/users/user-columns.tsx` にあり、各ユーザーの名前はそのユーザーのプロフィールへリンクし、ユーザー列は左端に固定されます。最初に表示されるのはユーザー、ロール、ステータス、メール確認、作成日時で、2FA、タイムゾーン、更新日時は「列」メニューから表示できます。作成日時と更新日時は `common.dateTime` メッセージを使い、閲覧者自身のタイムゾーンで略称付きで表示されるため、どちらの列も 1 つのタイムゾーンで表示され、並べ替えられます。
-- 各行の末尾には、グリッドの `rowActions` として `UserActions` が右端に固定されて表示されます。これは ⋯ ボタン（`RowMenu`）1 つで、そのメニューからユーザーの編集、ロールの変更、パスワードのリセット、代理ログインができ、区切り線の後に利用停止と削除が続きます。CSV はユーザーを `name <email>` の形式で書き出し、ロール、ステータス、はい・いいえはテーブルの表示どおりに書き出します。
+- 各行の末尾には、`useUserColumns` の最後の列として `UserActions` が右端に固定されて表示されます。これは ⋯ ボタン（`RowMenu`）1 つで、そのメニューからユーザーの編集、ロールの変更、パスワードのリセット、代理ログインができ、区切り線の後に利用停止と削除が続きます。CSV はユーザーを `name <email>` の形式で書き出し、ロール、ステータス、はい・いいえはテーブルの表示どおりに書き出します。
 
 **ユーザーを追加** は `CreateUserDialog`（`create-user-dialog.tsx`）を開きます。これは `userZodSchemas.createUser` で検証する TanStack Form のフォームで、名前、メールアドレス、初期パスワード、ロールを入力します。`createUser`（`user: ["create"]`。ロールについては Better Auth が `user: ["set-role"]` もチェックします）を呼び出し、新しいユーザーのプロフィールを開きます。Better Auth はメールアドレスが未確認の状態でアカウントを作成するため、最初のログインで `/auth/verify-email` に移動し、そこで確認リンクが送信されます。
 

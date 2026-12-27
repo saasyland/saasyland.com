@@ -11,6 +11,7 @@ import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { LICENSE_QUERY_KEYS } from "~/src/modules/license/license.constants"
 import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 import { assignUnlicensedOrderMutation } from "~/src/modules/license/use-cases/assign-unlicensed-order"
+import type { Order } from "~/src/modules/order/order.types"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
@@ -22,7 +23,13 @@ import { AssignOrderAccountField } from "~/src/presentation/components/custom/ad
 
 const accountSchema = licenseZodSchemas.assignUnlicensedOrder.pick({ userId: true })
 
-export const AssignOrderForm = ({ onAssigned, orderId }: { readonly onAssigned: () => void; readonly orderId: string }): JSX.Element => {
+export const AssignOrderForm = ({
+  onAssigned,
+  orderId,
+}: {
+  readonly onAssigned: () => void
+  readonly orderId: Order["select"]["id"]
+}): JSX.Element => {
   const t = useTranslations("dashboard.license.unlicensedOrders.assign")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()

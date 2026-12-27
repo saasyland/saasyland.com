@@ -45,11 +45,13 @@ export const LessonVideoStoredUpload = ({ upload }: LessonVideoStoredUploadProps
         </>
       )}
       {upload.status === VIDEO_UPLOAD_STATUS.ENCODING && (
-        <Progress isIndeterminate>
-          <ProgressLabel className="min-w-0 truncate">{t("encoding", file)}</ProgressLabel>
-        </Progress>
+        <>
+          <Progress isIndeterminate>
+            <ProgressLabel className="min-w-0 truncate">{t("encoding", file)}</ProgressLabel>
+          </Progress>
+          <p className="text-spec text-pretty text-muted-foreground">{t("encodingHint")}</p>
+        </>
       )}
-      {upload.status === VIDEO_UPLOAD_STATUS.ENCODING && <p className="text-spec text-pretty text-muted-foreground">{t("encodingHint")}</p>}
       {upload.status === VIDEO_UPLOAD_STATUS.FAILED && (
         <>
           <Badge className="self-start" variant="destructive">

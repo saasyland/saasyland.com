@@ -1,5 +1,6 @@
 import { useForm, useSelector } from "@tanstack/react-form"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { getRouteApi } from "@tanstack/react-router"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
@@ -17,6 +18,8 @@ import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { attemptAsync } from "~/src/lib/errors/result"
 import { encodeImages } from "~/src/lib/files/image-encoding"
 
+const route = getRouteApi("/admin/courses/$courseId")
+
 interface CoverValues {
   readonly file?: File
 }
@@ -32,14 +35,17 @@ const encodeCover = (file: File) =>
     sizes: COVER_SIZES,
   })
 
-export const useCourseCoverForm = (courseId: string) => {
+export const useCourseCoverForm = () => {
   const t = useTranslations("pages.admin.courses.cover")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
 
+  const { courseId } = route.useParams()
+
   const onError = (error: Error): void => {
     toast.error(errorMessage(error))
   }
+
   const upload = useMutation(
     courseEditorMutation({
       ...uploadCourseCoverMutation,
@@ -52,6 +58,7 @@ export const useCourseCoverForm = (courseId: string) => {
       queryClient,
     }),
   )
+
   const remove = useMutation(
     courseEditorMutation({
       ...removeCourseCoverMutation,

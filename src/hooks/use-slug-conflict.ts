@@ -6,22 +6,26 @@ import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-interface SlugControl {
+interface SlugField {
   readonly controlId: string
   readonly message: string
 }
 
-export const useSlugConflict = ({ controlId, message }: SlugControl) => {
+interface RefusedSave {
+  readonly error: Error
+  readonly form: FieldErrorTarget<"slug">
+}
+
+export const useSlugConflict = ({ controlId, message }: SlugField): ((refused: RefusedSave) => void) => {
   const errorMessage = useErrorMessage()
 
-  return (form: FieldErrorTarget<"slug">) =>
-    (error: Error): void => {
-      if (error.message === ERROR_CODES.CONFLICT) {
-        showFieldError({ fieldError: { controlId, field: "slug", message }, form })
+  return ({ error, form }) => {
+    if (error.message === ERROR_CODES.CONFLICT) {
+      showFieldError({ fieldError: { controlId, field: "slug", message }, form })
 
-        return
-      }
-
-      toast.error(errorMessage(error))
+      return
     }
+
+    toast.error(errorMessage(error))
+  }
 }

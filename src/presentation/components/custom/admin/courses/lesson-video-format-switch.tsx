@@ -21,6 +21,7 @@ export const LessonVideoFormatSwitch = (): JSX.Element => {
   const lesson = useEditorLesson()
 
   const { upload } = useVideoUpload(lesson.id)
+
   const setFormat = useMutation(
     courseEditorMutation({
       ...setLessonFormatMutation,

@@ -5,7 +5,7 @@ import { useFormatter, useTranslations } from "use-intl/react"
 
 import { POLAR_PRODUCT_STATUS, POLAR_PRODUCT_STATUSES, type PolarProductStatus } from "~/src/integrations/polar/polar.constants"
 import type { PolarCatalogueProduct } from "~/src/integrations/polar/polar.products"
-import { DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
+import { ACTIONS_COLUMN_ID, DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
 import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
@@ -16,6 +16,7 @@ import { usePolarProductText } from "~/src/hooks/use-polar-product-text"
 
 import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/badge"
 
+import { PolarProductActions } from "~/src/presentation/components/custom/admin/products/polar-product-actions"
 import { PolarProductLicenseKeys } from "~/src/presentation/components/custom/admin/products/polar-product-license-keys"
 import { PolarProductLink } from "~/src/presentation/components/custom/admin/products/polar-product-link"
 import { PolarProductPrices } from "~/src/presentation/components/custom/admin/products/polar-product-prices"
@@ -117,6 +118,7 @@ export const usePolarProductColumns = (): DataGridColumn<PolarProductRow>[] => {
           meta: { export: ({ polarUrl }) => polarUrl },
           size: POLAR_PRODUCT_COLUMN_SIZES.polar,
         }),
+        columnHelper.display({ cell: ({ row }) => <PolarProductActions product={row.original} />, id: ACTIONS_COLUMN_ID }),
       ]),
     [format, licenseKeyText, priceText, t],
   )

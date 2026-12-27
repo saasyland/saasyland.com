@@ -5,41 +5,16 @@ interface Positioned {
   readonly position: number
 }
 
-const placeItem = <Item extends Pick<Positioned, "id">>({
-  id,
+export const itemsInOrder = <Item extends Pick<Positioned, "id">>({
+  ids,
   items,
-  position,
 }: {
-  readonly id: string
+  readonly ids: readonly string[]
   readonly items: readonly Item[]
-  readonly position: number
 }): Item[] => {
-  const item = items.find((entry) => entry.id === id)
+  const places = new Map(ids.map((id, index) => [id, index]))
 
-  if (item) {
-    const rest = items.filter((entry) => entry !== item)
-    const index = Math.min(Math.max(position, FIRST_POSITION), items.length) - FIRST_POSITION
-
-    return [...rest.slice(0, index), item, ...rest.slice(index)]
-  }
-
-  return [...items]
-}
-
-export const placeItems = <Item extends Pick<Positioned, "id">>({
-  items,
-  places,
-}: {
-  readonly items: readonly Item[]
-  readonly places: readonly Positioned[]
-}): readonly Item[] => {
-  let placed = items
-
-  for (const { id, position } of places) {
-    placed = placeItem({ id, items: placed, position })
-  }
-
-  return placed
+  return items.toSorted((one, other) => (places.get(one.id) ?? ids.length) - (places.get(other.id) ?? ids.length))
 }
 
 export const reorder = ({
@@ -51,8 +26,13 @@ export const reorder = ({
   readonly items: readonly Positioned[]
   readonly position: number
 }): Positioned[] => {
-  if (items.some((entry) => entry.id === id)) {
-    return placeItem({ id, items, position })
+  const item = items.find((entry) => entry.id === id)
+
+  if (item) {
+    const rest = items.filter((entry) => entry !== item)
+    const start = Math.min(Math.max(position, FIRST_POSITION), items.length) - FIRST_POSITION
+
+    return [...rest.slice(0, start), item, ...rest.slice(start)]
       .map((entry, index) => ({ entry, place: index + FIRST_POSITION }))
       .filter(({ entry, place }) => entry.position !== place)
       .map(({ entry, place }) => ({ id: entry.id, position: place }))

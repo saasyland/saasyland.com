@@ -17,6 +17,7 @@ import {
   startEncodingQuery,
 } from "~/src/modules/video-upload/video-upload.encoder"
 import { videoTitle } from "~/src/modules/video-upload/video-upload.files"
+import type { VideoUpload } from "~/src/modules/video-upload/video-upload.types"
 import { MEDIA_BINDING } from "~/src/modules/video/video.constants"
 import {
   type EncodingPlan,
@@ -46,7 +47,7 @@ const plannedEncoding = async (input: string): Promise<EncodingPlan> => {
   return plan
 }
 
-const isStillWanted = async (uploadId: string): Promise<boolean> => {
+const isStillWanted = async (uploadId: VideoUpload["select"]["id"]): Promise<boolean> => {
   const [upload] = await encodingStatusQuery({ database, uploadId })
 
   return upload?.status === VIDEO_UPLOAD_STATUS.ENCODING

@@ -2,7 +2,8 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { courseLessons, lessonTotals } from "~/src/modules/course/course.utils"
+import { courseLessons } from "~/src/modules/course/course.utils"
+import { lessonTotals } from "~/src/modules/lesson/lesson.utils"
 
 import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
 import { useCoursePage } from "~/src/hooks/use-course-page"

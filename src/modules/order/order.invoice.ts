@@ -8,10 +8,12 @@ import { polar } from "~/src/integrations/polar/polar.config"
 import { foundRow } from "~/src/modules/_core/utils/rows"
 import { ORDER_INVOICE_STATUS } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
+import type { Order } from "~/src/modules/order/order.types"
+import type { User } from "~/src/modules/user/user.types"
 
 interface OwnedOrder {
-  readonly orderId: string
-  readonly userId: string
+  readonly orderId: Order["select"]["id"]
+  readonly userId: User["select"]["id"]
 }
 
 export const ownedOrderInvoice = async ({ orderId, userId }: OwnedOrder) => {

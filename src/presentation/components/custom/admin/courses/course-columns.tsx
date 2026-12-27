@@ -3,7 +3,7 @@ import { useMemo } from "react"
 import { createColumnHelper } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
-import { DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
+import { ACTIONS_COLUMN_ID, DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
 import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
@@ -15,6 +15,7 @@ import { coursePath } from "~/src/modules/course/course.utils"
 
 import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/badge"
 
+import { CourseActions } from "~/src/presentation/components/custom/admin/courses/course-actions"
 import { DataGridDateCell } from "~/src/presentation/components/custom/data-grid/data-grid-date-cell"
 
 import { COURSE_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/courses"
@@ -24,13 +25,11 @@ const COURSE_STATUS_BADGES: Record<Course["select"]["status"], BadgeVariant> = {
   [COURSE_STATUS.PUBLISHED]: "accent",
 }
 
-type CourseRow = Course["listRow"]
-
 export const COURSE_GRID_ID = "courses"
 
-const columnHelper = createColumnHelper<DataGridFeatures, CourseRow>()
+const columnHelper = createColumnHelper<DataGridFeatures, Course["listRow"]>()
 
-export const useCourseColumns = (): DataGridColumn<CourseRow>[] => {
+export const useCourseColumns = (): DataGridColumn<Course["listRow"]>[] => {
   const t = useTranslations("pages.admin.courses")
 
   return useMemo(
@@ -103,6 +102,7 @@ export const useCourseColumns = (): DataGridColumn<CourseRow>[] => {
           meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE } },
           size: COURSE_COLUMN_SIZES.updatedAt,
         }),
+        columnHelper.display({ cell: ({ row }) => <CourseActions course={row.original} />, id: ACTIONS_COLUMN_ID }),
       ]),
     [t],
   )

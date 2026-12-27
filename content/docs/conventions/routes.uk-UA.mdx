@@ -47,7 +47,7 @@ const CoursesPage = (): JSX.Element => {
       />
 
       <DataGrid
-        bulkActions={DeleteCoursesButton}
+        bulkActions={<DeleteCoursesButton />}
         columns={columns}
         empty={t("table.empty")}
         emptyDescription={t("table.emptyDescription")}
@@ -55,7 +55,6 @@ const CoursesPage = (): JSX.Element => {
         label={t("title")}
         onReorder={({ offset, row }) => move.mutateAsync({ courseId: row.id, offset })}
         query={(request) => getCoursesPageQuery(courseZodSchemas.getCourses.parse(request))}
-        rowActions={CourseActions}
         search={t("table.search")}
         selectable
       />

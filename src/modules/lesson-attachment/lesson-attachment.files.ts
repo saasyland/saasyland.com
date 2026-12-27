@@ -11,6 +11,8 @@ import {
   UNSAFE_CHARACTERS,
   UPLOAD_FIELDS,
 } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
+import type { LessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.types"
+import type { lesson } from "~/src/modules/lesson/lesson.schema"
 
 import { fileExtension, formatOfFile } from "~/src/lib/files/file-format"
 
@@ -24,6 +26,7 @@ export const attachmentFileName = (name: string): string => {
     .replaceAll(UNSAFE_CHARACTERS, "-")
     .replaceAll(HYPHENS_BEFORE_DOT, "")
     .replace(LEADING_SEPARATORS, "")
+
   if (safe.length <= LESSON_ATTACHMENT_FILE_NAME_MAX_LENGTH) {
     return safe
   }
@@ -33,18 +36,25 @@ export const attachmentFileName = (name: string): string => {
   return `${safe.slice(0, LESSON_ATTACHMENT_FILE_NAME_MAX_LENGTH - extension.length)}${extension}`
 }
 
-export const attachmentObjectKey = ({ attachmentId, fileName }: { readonly attachmentId: string; readonly fileName: string }): string =>
-  `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
+export const attachmentObjectKey = ({
+  attachmentId,
+  fileName,
+}: {
+  readonly attachmentId: LessonAttachment["select"]["id"]
+  readonly fileName: string
+}): string => `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
 
 export const attachmentFileNameOf = (objectKey: string): string => objectKey.slice(objectKey.lastIndexOf("/") + 1)
 
-interface UploadValues {
+export const uploadFormData = ({
+  file,
+  lessonId,
+  title,
+}: {
   readonly file: File
-  readonly lessonId: string
+  readonly lessonId: (typeof lesson.$inferSelect)["id"]
   readonly title: LocalizedText
-}
-
-export const uploadFormData = ({ file, lessonId, title }: UploadValues): FormData => {
+}): FormData => {
   const form = new FormData()
   form.set(UPLOAD_FIELDS.FILE, file)
   form.set(UPLOAD_FIELDS.LESSON_ID, lessonId)

@@ -29,7 +29,7 @@ export const DataGridSelection = (): JSX.Element | undefined => {
         <DataGridToolbarExportButton rows={() => Promise.resolve(rows)} size="sm">
           {t("export")}
         </DataGridToolbarExportButton>
-        {meta.bulkActions && <meta.bulkActions rows={rows} />}
+        {meta.bulkActions}
         <Button
           onPress={() => {
             table.resetRowSelection(true)

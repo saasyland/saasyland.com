@@ -8,8 +8,8 @@ import { useTranslations } from "use-intl/react"
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
-import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
 import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
+import type { Course } from "~/src/modules/course/course.types"
 import { lessonAttachmentZodSchemas } from "~/src/modules/lesson-attachment/lesson-attachment.zod"
 import { updateLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/update-lesson-attachment"
 
@@ -19,16 +19,10 @@ import { useFormLocale } from "~/src/hooks/use-form-locale"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "~/src/presentation/components/shadcn/dialog"
 
-import { CourseFieldError } from "~/src/presentation/components/custom/admin/courses/course-field-error"
-import { CourseTranslationField } from "~/src/presentation/components/custom/admin/courses/course-translation-field"
-import { FormLanguages } from "~/src/presentation/components/custom/admin/form-languages"
-import { LocalizedTextField } from "~/src/presentation/components/custom/admin/localized-text-field"
-import { TranslationsSheet } from "~/src/presentation/components/custom/admin/translations-sheet"
-
-const titleSchema = lessonAttachmentZodSchemas.updateLessonAttachment.pick({ title: true })
+import { CourseTextFields } from "~/src/presentation/components/custom/admin/courses/course-text-fields"
 
 interface AttachmentTitleDialogProps {
-  readonly attachment: { readonly id: string; readonly title: LocalizedText }
+  readonly attachment: Course["editorAttachment"]
   readonly isOpen: boolean
   readonly onOpenChange: (isOpen: boolean) => void
 }
@@ -60,10 +54,10 @@ export const AttachmentTitleDialog = ({ attachment, isOpen, onOpenChange }: Atta
       update.mutate({ attachmentId: attachment.id, title: value.title })
     },
 
-    validators: { onChange: titleSchema },
+    validators: { onChange: lessonAttachmentZodSchemas.titleForm },
   })
 
-  const languages = useFormLocale({ form, localized: ({ title }) => ({ texts: { title } }) })
+  const languages = useFormLocale({ form, texts: ["title"] })
 
   return (
     <Dialog isOpen={isOpen} onOpenChange={onOpenChange} className="sm:max-w-lg">
@@ -78,24 +72,7 @@ export const AttachmentTitleDialog = ({ attachment, isOpen, onOpenChange }: Atta
         <DialogHeader>
           <DialogTitle>{t("editFile")}</DialogTitle>
         </DialogHeader>
-        <FormLanguages languages={languages}>
-          <TranslationsSheet fields={[{ id: "title", label: t("titleLabel") }]} languages={languages}>
-            {({ language, text }) => <CourseTranslationField form={form} language={language} text={text} />}
-          </TranslationsSheet>
-        </FormLanguages>
-        <form.Field key={languages.locale} name={`title.${languages.locale}`}>
-          {(field) => (
-            <LocalizedTextField
-              field={field}
-              id={`attachment-title-${languages.locale}`}
-              label={t("titleLabel")}
-              lang={languages.locale}
-              source={languages.texts.title}
-            >
-              <CourseFieldError field={field} fieldId={`attachment-title-${languages.locale}`} />
-            </LocalizedTextField>
-          )}
-        </form.Field>
+        <CourseTextFields fields={[{ id: "title", label: t("titleLabel") }]} form={form} languages={languages} idPrefix="attachment" />
         <DialogFooter>
           <Button isPending={update.isPending} type="submit">
             {t("save")}

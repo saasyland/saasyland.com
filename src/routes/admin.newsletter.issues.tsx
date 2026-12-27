@@ -13,7 +13,6 @@ import { getNewsletterIssuesPageQuery } from "~/src/modules/newsletter-issue/use
 import { pageHead } from "~/src/lib/seo/seo"
 
 import { AdminNewsletterIssuesPending } from "~/src/presentation/components/custom/admin/newsletter/admin-newsletter-issues-pending"
-import { NewsletterIssueActions } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-actions"
 import {
   NEWSLETTER_ISSUE_GRID_ID,
   useNewsletterIssueColumns,
@@ -35,7 +34,6 @@ const NewsletterIssuesPage = (): JSX.Element => {
         id={NEWSLETTER_ISSUE_GRID_ID}
         label={t("title")}
         query={(request) => getNewsletterIssuesPageQuery(newsletterIssueZodSchemas.getNewsletterIssues.parse(request))}
-        rowActions={NewsletterIssueActions}
         search={t("search")}
       />
     </div>

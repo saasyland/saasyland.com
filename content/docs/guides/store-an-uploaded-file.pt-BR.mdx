@@ -23,8 +23,13 @@ O seletor de arquivos, a conferência no servidor e a resposta do Worker leem es
 Coloque um id novo na chave de cada arquivo. Assim, dois arquivos com o mesmo nome nunca entram em conflito, e um arquivo substituído recebe um endereço novo, então nenhum cache serve o antigo:
 
 ```ts title="src/modules/lesson-attachment/lesson-attachment.files.ts"
-export const attachmentObjectKey = ({ attachmentId, fileName }: { readonly attachmentId: string; readonly fileName: string }): string =>
-  `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
+export const attachmentObjectKey = ({
+  attachmentId,
+  fileName,
+}: {
+  readonly attachmentId: LessonAttachment["select"]["id"]
+  readonly fileName: string
+}): string => `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
 ```
 
 Quando a chave mantiver o nome do arquivo enviado, reduza-o antes a caracteres seguros, como faz `attachmentFileName` no mesmo arquivo.

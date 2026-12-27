@@ -1,6 +1,6 @@
 import "@tanstack/react-table"
 
-import type { ComponentType } from "react"
+import type { ReactNode } from "react"
 
 import type { CellData, ReactTable, RowData, TableFeatures } from "@tanstack/react-table"
 
@@ -10,7 +10,7 @@ import type { DataGridRowDrag } from "~/src/integrations/tanstack-table/table.ty
 declare module "@tanstack/react-table" {
   interface TableMeta<in out TFeatures extends TableFeatures, in out TData extends RowData> {
     readonly announce: (message: string) => void
-    readonly bulkActions: ComponentType<{ readonly rows: readonly TData[] }> | undefined
+    readonly bulkActions: ReactNode
     readonly clear: () => void
     readonly collectRows: (table: ReactTable<TFeatures, TData>) => Promise<readonly TData[]>
     readonly commitSizing: () => void

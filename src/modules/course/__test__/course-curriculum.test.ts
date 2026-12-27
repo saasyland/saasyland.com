@@ -5,7 +5,7 @@ import * as zod from "zod"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { COURSE_CURRICULUM_FILE, COURSE_DOCUMENT_MAX_LENGTH, COURSE_STATUS } from "~/src/modules/course/course.constants"
-import { lessonPageTitle } from "~/src/modules/course/course.utils"
+import { lessonPageTitle } from "~/src/modules/course/course.seo"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 

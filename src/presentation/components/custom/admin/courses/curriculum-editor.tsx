@@ -1,4 +1,4 @@
-import { type JSX, useState } from "react"
+import type { JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { getRouteApi } from "@tanstack/react-router"
@@ -9,6 +9,7 @@ import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-edi
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
+import { DialogTrigger } from "~/src/presentation/components/shadcn/dialog"
 
 import { ChapterDialog } from "~/src/presentation/components/custom/admin/courses/chapter-dialog"
 import { CurriculumList } from "~/src/presentation/components/custom/admin/courses/curriculum-list"
@@ -17,7 +18,6 @@ const route = getRouteApi("/admin/courses/$courseId")
 
 export const CurriculumEditor = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.curriculum")
-  const [isAdding, setIsAdding] = useState(false)
 
   const { courseId } = route.useParams()
 
@@ -32,16 +32,13 @@ export const CurriculumEditor = (): JSX.Element => {
           </CardTitle>
           {chapters.length > 0 && <CardDescription>{t("reorderHint")}</CardDescription>}
         </div>
-        <Button
-          onPress={() => {
-            setIsAdding(true)
-          }}
-          size="sm"
-        >
-          <Plus aria-hidden className="size-4" />
-          {t("addChapter")}
-        </Button>
-        <ChapterDialog isOpen={isAdding} onOpenChange={setIsAdding} />
+        <DialogTrigger>
+          <Button size="sm">
+            <Plus aria-hidden className="size-4" />
+            {t("addChapter")}
+          </Button>
+          <ChapterDialog />
+        </DialogTrigger>
       </CardHeader>
       <CardContent>
         {chapters.length === 0 ? <p className="text-sm text-muted-foreground">{t("empty")}</p> : <CurriculumList />}

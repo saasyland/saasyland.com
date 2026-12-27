@@ -17,11 +17,12 @@ import { LESSON_ACCESS, LESSON_FORMAT, LESSON_STATUS } from "~/src/modules/lesso
 import { playableVideo } from "~/src/modules/lesson/lesson.playable"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { resolveViewer } from "~/src/modules/lesson/lesson.viewer"
+import type { User } from "~/src/modules/user/user.types"
 import { video } from "~/src/modules/video/video.schema"
 
 import { withRequest } from "~/src/lib/http/with-request"
 
-const readCompleted = (userId: string) =>
+const readCompleted = (userId: User["select"]["id"]) =>
   db
     .select({ completed: count(lessonProgress.lessonId), courseId: lesson.courseId })
     .from(lessonProgress)

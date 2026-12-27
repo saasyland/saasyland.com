@@ -36,6 +36,7 @@ export const uploadLessonAttachment = createServerFn({ method: "POST" })
       .select({ position: lessonAttachment.position })
       .from(lessonAttachment)
       .where(eq(lessonAttachment.lessonId, lessonId))
+
     const id = v7()
     const objectKey = attachmentObjectKey({ attachmentId: id, fileName: file.fileName })
 

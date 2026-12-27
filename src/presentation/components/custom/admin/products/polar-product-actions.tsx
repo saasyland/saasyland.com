@@ -18,10 +18,10 @@ const PRODUCT_DIALOG = {
   EDIT: "edit",
 } as const
 
-export const PolarProductActions = ({ row }: { readonly row: PolarCatalogueProduct }): JSX.Element => {
+export const PolarProductActions = ({ product }: { readonly product: PolarCatalogueProduct }): JSX.Element => {
   const t = useTranslations("pages.admin.products.actions")
   const [dialog, setDialog] = useState<(typeof PRODUCT_DIALOG)[keyof typeof PRODUCT_DIALOG]>()
-  const isArchived = row.status === POLAR_PRODUCT_STATUS.ARCHIVED
+  const isArchived = product.status === POLAR_PRODUCT_STATUS.ARCHIVED
 
   const closeDialog = (): void => {
     setDialog(undefined)
@@ -29,7 +29,7 @@ export const PolarProductActions = ({ row }: { readonly row: PolarCatalogueProdu
 
   return (
     <div className="flex justify-end">
-      <RowMenu label={t("menu", { product: row.name })}>
+      <RowMenu label={t("menu", { product: product.name })}>
         <DropdownMenuItem
           onAction={() => {
             setDialog(PRODUCT_DIALOG.EDIT)
@@ -39,7 +39,7 @@ export const PolarProductActions = ({ row }: { readonly row: PolarCatalogueProdu
           <Pencil aria-hidden />
           {t("edit")}
         </DropdownMenuItem>
-        {!row.statusLocked && (
+        {!product.statusLocked && (
           <>
             <DropdownMenuSeparator />
             <DropdownMenuItem
@@ -56,9 +56,9 @@ export const PolarProductActions = ({ row }: { readonly row: PolarCatalogueProdu
         )}
       </RowMenu>
       <Dialog className="sm:max-w-lg" isOpen={dialog === PRODUCT_DIALOG.EDIT} onOpenChange={closeDialog}>
-        <EditPolarProductForm onSaved={closeDialog} product={row} />
+        <EditPolarProductForm onSaved={closeDialog} product={product} />
       </Dialog>
-      <ArchivePolarProductDialog isOpen={dialog === PRODUCT_DIALOG.ARCHIVE} onOpenChange={closeDialog} product={row} />
+      <ArchivePolarProductDialog isOpen={dialog === PRODUCT_DIALOG.ARCHIVE} onOpenChange={closeDialog} product={product} />
     </div>
   )
 }

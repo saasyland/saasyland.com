@@ -510,7 +510,15 @@ saasyland.com conserve les vidéos et les couvertures des cours et les ressource
 Quand un visiteur ouvre une leçon, `getLessonPlayback` la charge depuis D1, vérifie avec `hasLessonAccess` que ce spectateur a le droit de la regarder, et ne signe les chemins qu’ensuite :
 
 ```ts title="src/modules/video/video.playback.ts"
-export const createPlayback = async ({ now, secret, video }: PlaybackGrant) => {
+export const createPlayback = async ({
+  now,
+  secret,
+  video,
+}: {
+  readonly now: number
+  readonly secret: string
+  readonly video: Pick<Video["select"], "captionLocales" | "id">
+}) => {
   const expires = signedExpiry({ now, ttlSeconds: PLAYBACK_TTL_SECONDS })
   const signature = await signHmac({ info: PLAYBACK_SIGNING_INFO, message: signedMessage({ expires, videoId: video.id }), secret })
   const base = `${MEDIA_PATH_PREFIX}/${expires}.${signature}/${video.id}`

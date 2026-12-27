@@ -10,7 +10,8 @@ export interface LessonAttachment {
   target: ReturnType<typeof attachmentTarget>
   createLessonAttachment: zod.input<typeof lessonAttachmentZodSchemas.createLessonAttachment>
   deleteLessonAttachment: zod.input<typeof lessonAttachmentZodSchemas.deleteLessonAttachment>
-  moveLessonAttachment: zod.input<typeof lessonAttachmentZodSchemas.moveLessonAttachment>
+  fileForm: Omit<zod.input<typeof lessonAttachmentZodSchemas.fileForm>, "file"> & { file?: File }
+  reorderLessonAttachments: zod.input<typeof lessonAttachmentZodSchemas.reorderLessonAttachments>
   updateLessonAttachment: zod.input<typeof lessonAttachmentZodSchemas.updateLessonAttachment>
   uploadLessonAttachment: zod.input<typeof lessonAttachmentZodSchemas.uploadLessonAttachment>
 }

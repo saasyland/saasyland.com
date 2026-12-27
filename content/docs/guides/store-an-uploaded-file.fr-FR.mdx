@@ -23,8 +23,13 @@ Le sélecteur de fichiers, la vérification sur le serveur et la réponse du Wor
 Mettez un nouvel identifiant dans la clé de chaque fichier. Deux fichiers du même nom n’entrent alors jamais en conflit, et un fichier remplacé reçoit une nouvelle adresse, si bien qu’aucun cache ne sert l’ancien :
 
 ```ts title="src/modules/lesson-attachment/lesson-attachment.files.ts"
-export const attachmentObjectKey = ({ attachmentId, fileName }: { readonly attachmentId: string; readonly fileName: string }): string =>
-  `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
+export const attachmentObjectKey = ({
+  attachmentId,
+  fileName,
+}: {
+  readonly attachmentId: LessonAttachment["select"]["id"]
+  readonly fileName: string
+}): string => `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
 ```
 
 Si la clé garde le nom du fichier téléversé, réduisez-le d’abord à des caractères sûrs, comme le fait `attachmentFileName` dans le même fichier.

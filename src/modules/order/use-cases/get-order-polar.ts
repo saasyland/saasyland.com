@@ -15,14 +15,14 @@ import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { logger } from "~/src/lib/errors/logger"
 import { attemptAsync } from "~/src/lib/errors/result"
 
-const orderWithInvoice = async (orderId: string) => {
+const orderWithInvoice = async (orderId: Order["select"]["id"]) => {
   const live = await polar.orders.get(orderId)
   const [invoice] = live.is_invoice_generated ? [await polar.orders.invoice(orderId)] : []
 
   return { invoice, live }
 }
 
-const readPolarOrder = async (orderId: string) => {
+const readPolarOrder = async (orderId: Order["select"]["id"]) => {
   const order = await attemptAsync(() => orderWithInvoice(orderId))
 
   if (order.ok) {
@@ -57,7 +57,7 @@ const readPolarOrder = async (orderId: string) => {
   return { outcome: READ_OUTCOME.UNAVAILABLE }
 }
 
-const readDisputes = async (orderId: string) => {
+const readDisputes = async (orderId: Order["select"]["id"]) => {
   const disputes = await attemptAsync(() => orderDisputes(orderId))
 
   if (disputes.ok) {

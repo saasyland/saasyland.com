@@ -123,10 +123,11 @@ Ein `"static"`-Lesezugriff ignoriert außerdem die Invalidierung: Er gibt Daten 
 Eine Komponente übernimmt die Mutation-Optionen per Spread in `useMutation` und ergänzt nur ihre eigenen Callbacks. Nach einem erfolgreichen Schreibzugriff invalidiert sie das Präfix des Moduls und gibt dann Rückmeldung:
 
 ```tsx title="src/hooks/use-lesson-form.ts"
-export const useLessonForm = (lesson: Course["editorLesson"]) => {
+export const useLessonForm = () => {
   const t = useTranslations("pages.admin.courses.lessonEditor")
   const queryClient = useQueryClient()
-  const refuseTakenSlug = useSlugConflict({ controlId: "lesson-slug", message: "lessonSlugTaken" })
+  const lesson = useEditorLesson()
+  const refuseTakenSlug = useSlugConflict(LESSON_SLUG_FIELD)
 
   const update = useMutation({
     ...updateLessonMutation,
@@ -148,7 +149,7 @@ Die App ruft `setQueryData` nur in den vier Fällen unten auf; nach jedem andere
 
 - **Daten, die der Server zurückgegeben hat.** `replace-license-key-button.tsx` speichert den Schlüssel, den `replaceLicenseKey` zurückgibt, ein [Update aus einer Mutation-Antwort](https://tanstack.com/query/latest/docs/framework/react/guides/updates-from-mutation-responses). `loadLesson` in `get-lesson.ts` speichert die eigene Antwort der Lektions-Query, die es für ein Vorladen selbst abruft, außer wenn `getLesson` mit `withheld: true` antwortet.
 - **Ein Eintrag, den der Server gelöscht hat, wenn die Quelle aus einem nachlaufenden Replikat liest.** `deactivate-activation-button.tsx` nimmt das freigegebene Gerät aus der gecachten Liste, sobald `deactivateLicense` erfolgreich war, weil Polar es noch einen Moment lang führen kann ([Kundenansichten](/docs/features/licences#customer-screens)).
-- **Ein optimistisches Update.** `use-curriculum-order.ts` zeigt die neue Reihenfolge, bevor das Speichern antwortet, und stellt die vorherige wieder her, wenn das Speichern fehlschlägt, wie es der Leitfaden zu [optimistischen Updates](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates) von TanStack Query beschreibt. Jede Änderung im Kurseditor, eine Verschiebung, ein hinzugefügtes, bearbeitetes oder gelöschtes Kapitel, eine hinzugefügte oder gelöschte Lektion, gespeicherte Details oder ein gespeichertes Cover des Kurses oder das Ende des Video-Uploads einer Lektion, läuft über `courseEditorMutation` in `src/modules/course/course.utils.ts`. Die Funktion gibt ihnen einen gemeinsamen [Scope](https://tanstack.com/query/latest/docs/framework/react/guides/mutations#mutation-scopes), sodass sie nacheinander laufen, und invalidiert erst, wenn die letzte von ihnen abgeschlossen ist, noch vor den eigenen Callbacks dieser Änderung. So zeigt kein erneuter Abruf die Reihenfolge des Servers, während eine Verschiebung noch gespeichert wird.
+- **Eine Reihenfolge, die der Server gespeichert hat.** Sobald eine Verschiebung im Lehrplan oder in den Materialien einer Lektion gespeichert ist, wird ihre Reihenfolge in den Kurs im Cache geschrieben. So bleibt sie auf dem Bildschirm, während eine weitere Änderung noch wartet oder wenn sich der Kurs nicht neu abrufen lässt. Die Liste gibt `courseEditorMutation` dafür die Funktion `applySaved` mit, und bevor sie läuft, wird ein noch laufender Abruf abgebrochen, wie es weiter unten beim freigegebenen Gerät geschieht. Jede Änderung im Kurseditor, eine Verschiebung, ein hinzugefügtes, bearbeitetes oder gelöschtes Kapitel, eine hinzugefügte oder gelöschte Lektion, ein gelöschtes Material einer Lektion, gespeicherte Details oder ein gespeichertes Cover des Kurses oder das Ende des Video-Uploads einer Lektion, läuft über `courseEditorMutation` in `src/modules/course/course.utils.ts`. Die Funktion gibt ihnen einen gemeinsamen [Scope](https://tanstack.com/query/latest/docs/framework/react/guides/mutations#mutation-scopes), sodass sie nacheinander laufen, und invalidiert erst, wenn die letzte von ihnen abgeschlossen ist. Nach einem Erfolg wartet sie auf diesen Abruf, bevor die eigenen Callbacks der Änderung laufen, sodass sich ein Dialog über frischen Daten schließt. Nach einem Fehler wartet sie nicht, sodass die Meldung sofort erscheint. `applySaved` läuft vor diesem Abruf: `onSuccess` läuft erst danach, dort würde also eine ältere Reihenfolge frische Daten ersetzen.
 - **Die Session.** Wechselt der angemeldete Nutzer, entfernt `loadRouteSession` in `auth.routes.ts` mit `removeUserData` die Daten des vorherigen Nutzers und speichert die neue Session, damit keine privaten Daten eine Abmeldung oder einen Kontowechsel überdauern. Siehe [Öffentliche Queries](#public-queries).
 
 Für das freigegebene Gerät bricht der Button zuerst ein noch laufendes Lesen des Schlüssels ab, wie es der Leitfaden zu optimistischen Updates von TanStack Query tut, damit dessen Antwort das Gerät nicht zurückbringt. Dann filtert er über einen Updater die Liste, die der Cache hält, nicht die Liste, die er gerendert hat:
@@ -164,9 +165,9 @@ Für das freigegebene Gerät bricht der Button zuerst ein noch laufendes Lesen d
     },
 ```
 
-Eine Liste, die nur ihre eigenen Änderungen zeigen muss, solange sie gespeichert werden, schreibt nichts in den Cache: `lesson-materials-list.tsx` liest die noch laufenden Verschiebungen mit `useMutationState` und legt sie mit `placeItems` über die Materialien der Lektion, wie TanStack Querys [optimistische Updates über die UI](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates#via-the-ui) es zeigen. Eine fehlgeschlagene Verschiebung fällt einfach aus den laufenden heraus, und eine gespeicherte läuft weiter, bis die Lektion neu geladen ist, sodass die Reihenfolge nie zurückspringt.
+Eine Liste, die ihre eigenen Änderungen zeigt, solange sie gespeichert werden, schreibt keine davon in den Cache, bevor der Server sie bestätigt hat. `use-curriculum-order.ts` und `lesson-materials-list.tsx` lesen die noch laufenden Verschiebungen mit `useMutationState` und legen die letzte mit `curriculumInOrder` und `itemsInOrder` über die gespeicherte Liste, wie TanStack Querys [optimistische Updates über die UI](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates#via-the-ui) es zeigen. Die letzte genügt, weil jede Verschiebung die ganze Reihenfolge speichert. Eine fehlgeschlagene Verschiebung fällt einfach aus den laufenden heraus, auch wenn der Abruf danach ebenfalls fehlschlägt, und eine gespeicherte läuft weiter, solange der Abruf danach dauert, sodass die Reihenfolge dazwischen nicht zurückspringt.
 
-Außerhalb eines optimistischen Updates, das bei einem Fehler zurückgenommen wird, schreibe nie Daten, die der Server nicht bestätigt hat.
+Schreibe nie Daten, die der Server nicht bestätigt hat.
 
 ## Verwandte Seiten
 

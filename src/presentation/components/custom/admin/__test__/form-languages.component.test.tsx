@@ -61,7 +61,7 @@ const LocalizedForm = ({ onSave }: { readonly onSave: (values: Values) => void }
 
     validators: { onChange: schema },
   })
-  const languages = useFormLocale({ form, localized: ({ summary, title }) => ({ texts: { summary, title } }) })
+  const languages = useFormLocale({ form, texts: ["summary", "title"] })
 
   return (
     <form

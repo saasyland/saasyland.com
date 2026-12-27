@@ -6,11 +6,13 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { LICENSE_STATUS, type RevokedLicenseStatus } from "~/src/modules/license/license.constants"
 import { license, revokedLicenseOrder } from "~/src/modules/license/license.schema"
+import type { Order } from "~/src/modules/order/order.types"
+import type { User } from "~/src/modules/user/user.types"
 
 interface RevokeLicenseInput {
-  readonly polarOrderId: string
+  readonly polarOrderId: Order["select"]["id"]
   readonly status: RevokedLicenseStatus
-  readonly userId: string
+  readonly userId: User["select"]["id"]
 }
 
 export const revokedOrder = (polarOrderId: SQLWrapper | string) =>
@@ -19,7 +21,7 @@ export const revokedOrder = (polarOrderId: SQLWrapper | string) =>
     .from(revokedLicenseOrder)
     .where(eq(revokedLicenseOrder.polarOrderId, polarOrderId))
 
-export const isRevokedOrder = async (polarOrderId: string): Promise<boolean> => {
+export const isRevokedOrder = async (polarOrderId: Order["select"]["id"]): Promise<boolean> => {
   const rows = await revokedOrder(polarOrderId).limit(1)
 
   return rows.length > 0

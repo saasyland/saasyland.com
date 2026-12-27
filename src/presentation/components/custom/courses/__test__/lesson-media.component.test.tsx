@@ -11,9 +11,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { locateLesson } from "~/src/modules/course/course.utils"
 import { LESSON_ACCESS, LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
+import { locateLesson } from "~/src/modules/lesson/lesson.utils"
 import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-playback"
 import type { Video } from "~/src/modules/video/video.types"
 

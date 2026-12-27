@@ -7,6 +7,7 @@ import { useFormatter, useTranslations } from "use-intl/react"
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { fieldErrorMessage } from "~/src/integrations/tanstack-form/form.fields"
 
+import { DROP_OPERATION } from "~/src/modules/_core/constants/drag-and-drop"
 import { COURSE_VALIDATION_PARAMS } from "~/src/modules/course/course.constants"
 import {
   VIDEO_UPLOAD_ACCEPTED_TYPES,
@@ -20,8 +21,6 @@ import { chosenFile } from "~/src/lib/files/chosen-file"
 import { Button } from "~/src/presentation/components/shadcn/button"
 
 import { ValidationFieldError } from "~/src/presentation/components/custom/feedback/validation-field-error"
-
-const fileSchema = videoUploadZodSchemas.startVideoUpload.pick({ fileName: true, sizeBytes: true })
 
 interface VideoDropZoneProps {
   readonly isCompact?: boolean
@@ -38,7 +37,7 @@ export const VideoDropZone = ({ isCompact = false, label, onFile }: VideoDropZon
   const types = format.list(VIDEO_UPLOAD_FORMAT_NAMES, { type: "disjunction" })
 
   const choose = (file: File): void => {
-    const parsed = fileSchema.safeParse({ fileName: file.name, sizeBytes: file.size })
+    const parsed = videoUploadZodSchemas.videoFile.safeParse({ fileName: file.name, sizeBytes: file.size })
     setError(fieldErrorMessage(parsed.error?.issues ?? []))
     if (parsed.success) {
       onFile(file)
@@ -57,7 +56,7 @@ export const VideoDropZone = ({ isCompact = false, label, onFile }: VideoDropZon
           { "border-destructive": Boolean(error) },
         )}
         data-slot="video-drop-zone"
-        getDropOperation={() => "copy"}
+        getDropOperation={() => DROP_OPERATION.COPY}
         onDrop={(event) => {
           const item = event.items.find((entry) => isFileDropItem(entry))
           void item?.getFile().then(choose)

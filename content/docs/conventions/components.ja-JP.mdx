@@ -76,16 +76,15 @@ props が運ぶのは、親だけが知っているものに限ります。ダ�
 ```tsx title="src/presentation/components/custom/admin/courses/chapter-dialog.tsx"
 const route = getRouteApi("/admin/courses/$courseId")
 
-interface ChapterDialogProps {
+interface ChapterDialogProps extends Pick<ComponentProps<typeof Dialog>, "isOpen" | "onOpenChange"> {
   readonly chapter?: Course["editorChapter"]
-  readonly isOpen: boolean
-  readonly onOpenChange: (isOpen: boolean) => void
 }
 
-export const ChapterDialog = ({ chapter, isOpen, onOpenChange }: ChapterDialogProps): JSX.Element => {
+export const ChapterDialog = ({ chapter, ...props }: ChapterDialogProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.chapter")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
+  const dialog = use(OverlayTriggerStateContext)
 
   const { courseId } = route.useParams()
 ```
@@ -120,6 +119,7 @@ export const Wordmark = ({ className, ...props }: Readonly<ComponentProps<"span"
 - **それ以外には、エフェクトよりふさわしい場所があります。** props や state から導ける値は、レンダリング中に計算します。イベントが引き起こす処理はそのハンドラーで行い、親への通知も、そこで親のコールバックを呼んで行います。prop が変わったときに最初からやり直す state には、代わりに `key` を付けます。ある更新がエフェクトを通して別の更新を起こすことはありません。データは[データの取得とキャッシュ](/docs/conventions/data-fetching)のとおりクエリから取得し、アプリの起動時に一度だけ行う処理は、ルーターを作る場所で行います。
 - **React が管理しないブラウザーの値は `useSyncExternalStore` で読みます。** サーバー用のスナップショットによって、ブラウザーでの最初のレンダリングがサーバーと一致します。`use-is-offline.ts` の `useIsOffline` は `online` と `offline` のイベントを購読して `navigator.onLine` を読み、サーバーでは常にオンラインとして扱います。
 - **state に持つのは、ユーザーが画面で変えるものだけです。** たとえば、開いたダイアログ、検索ボックスのテキスト、コントロールで選んだ選択肢です。`useState` には、prop、検索パラメーター、フォームの値、ミューテーションのステータス、エラー、変数、クエリキャッシュのデータのコピーを持たせません。コンポーネントは、変わるべきときにすでに変わる元のデータから描画します。
+- **ダイアログの開閉状態は React Aria が持ちます。** ボタンとそのボタンが開くダイアログは、`useState` を使わずに 1 つの `DialogTrigger` または `AlertDialogTrigger` に入れます。中のフォームは、`lesson-dialog.tsx` のように、保存後に `use(OverlayTriggerStateContext)?.close()` でダイアログを閉じます。`isOpen` と `onOpenChange` を受け取るのは、`chapter-dialog.tsx` のようにメニュー項目が開くダイアログだけです。ダイアログが開く前にメニューが閉じるためです。
 - **ref に持つのは、命令的なブラウザー API が必要とする DOM ノードか、イベントハンドラーだけが読む値です。** たとえばタイマーの ID です。レンダリング中に ref を読むことはなく、エフェクトを一度だけ実行させるためのフラグにも ref は使いません。ref に頼る前に、React とブラウザーが用意しているものを使ってください。ref コールバックはノードが接続されたときに実行されます。ハンドラー内の `flushSync` は更新を確定させるので、次の行で新しいノードにフォーカスしたり、そこまでスクロールしたりできます。`<dialog>` や `popover` のようなネイティブの要素や属性なら、ref がまったく要らないこともよくあります。ref コールバックはモジュールのトップレベルの関数にするか、コンポーネントの値を読む場合は `useCallback` から得ます。インラインの関数はレンダリングのたびに新しくなるので、React はコミットのたびにそれを外して付け直します。
 
 これらをすべて見つけるチェックはないため、コードレビューで守ります。`review-change` スキルが各項目を確認します。

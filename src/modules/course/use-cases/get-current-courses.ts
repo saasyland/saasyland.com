@@ -17,6 +17,7 @@ import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 import { isBeingRecorded, playableVideo } from "~/src/modules/lesson/lesson.playable"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { resolveViewer } from "~/src/modules/lesson/lesson.viewer"
+import type { User } from "~/src/modules/user/user.types"
 import { video } from "~/src/modules/video/video.schema"
 
 const readCourses = () =>
@@ -53,7 +54,7 @@ const readLessons = () =>
     .where(eq(lesson.status, LESSON_STATUS.PUBLISHED))
     .orderBy(asc(chapter.position), asc(chapter.id), asc(lesson.position), asc(lesson.id))
 
-const readProgress = (userId: string) =>
+const readProgress = (userId: User["select"]["id"]) =>
   db
     .select({ completedAt: lessonProgress.completedAt, lessonId: lessonProgress.lessonId, updatedAt: lessonProgress.updatedAt })
     .from(lessonProgress)
@@ -76,7 +77,9 @@ export const getCurrentCourses = createServerFn({ method: "GET" })
       readLessons(),
       readProgress(context.auth.user.id),
     ])
+
     const progressByLesson = new Map(progress.map((entry) => [entry.lessonId, entry]))
+
     const lessonsByCourse = Map.groupBy(
       lessons.map((entry) => {
         const lessonProgressEntry = progressByLesson.get(entry.id)

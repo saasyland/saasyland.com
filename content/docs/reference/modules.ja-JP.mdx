@@ -18,9 +18,12 @@ metaDescription: "src/modules のすべてのモジュール。所有するデ�
 - `course/course.outline.ts`：視聴者向けの公開済みコースのチャプターとレッスンを返す `readCourseOutline`。`get-course` と `get-lesson` が共有する
 - `course/course.continue-learning.ts`：顧客が受講を始めたコースのクエリを開始する `loadContinueLearning` と、最後に開いたコースの `lastOpenedCourse`
 - `course/course.sync.ts`：`scripts/sync-courses.ts` が実行し、公開済みのコースをある D1 データベースから別の D1 データベースへコピーする `syncCourses`
-- `course/course.curriculum.ts`: カリキュラムを章とレッスンの行からなる 1 つのリストとして扱い、ドラッグした章やレッスンを置ける場所と、移動後の順序を求めます（`curriculumRows`、`canDropInCurriculum`、`moveInCurriculum`、`curriculumOrder`）。純粋な関数です
+- `course/course.curriculum.ts`: カリキュラムを章とレッスンの行からなる 1 つのリストとして扱い、ドラッグした章やレッスンを置ける場所と、移動後の順序を求めます（`curriculumRows`、`canDropInCurriculum`、`moveInCurriculum`、`curriculumOrder`、`curriculumInOrder`、`withoutDeletedRows`）。純粋な関数です
 - `course/course.search.ts`：コースの全言語のタイトルとスラッグを検索する条件 `titleOrSlugContains`。管理画面のテーブルとコマンドパレットの検索が共有する
+- `course/course.form.ts`：コースフォームの初期値。新しいコース用の `newCourseValues` と、保存済みのコース用の `courseFormValues`
+- `course/course.seo.ts`：コースとレッスンの構造化データ、共有画像、ページタイトル
 - `lesson/lesson.access.ts`：レッスンを開けるユーザーを決める `hasLessonAccess`、レッスンを開くことがライセンスの初回利用にあたるかを判定する `opensPurchase`、そして `Viewer` 型
+- `lesson/lesson.form.ts`：レッスンのフォームの初期値。新しいレッスン用の `newLessonValues` と、保存済みのレッスン用の `lessonFormValues`
 - `lesson/lesson.playable.ts`: 動画のレッスンをその動画と結合する `playableVideo` と、動画のない動画レッスンとテキストのレッスンを区別する `isBeingRecorded`
 - `lesson-attachment/lesson-attachment.files.ts`：アップロードされたファイルの R2 のオブジェクトキー、安全な名前、アップロードと配信ができるコンテンツタイプ
 - `lesson-attachment/lesson-attachment.download.ts`：署名済みのダウンロードパス（`signDownload`、`verifyDownload`）
@@ -53,6 +56,7 @@ metaDescription: "src/modules のすべてのモジュール。所有するデ�
 - `video/video.objects.ts`: 動画のすべてのファイルを R2 から削除する `removeVideoObjects`
 - `video-upload/video-upload.files.ts`: アップロード元ファイルの R2 キー、受け付ける録画の種類、パートとそのフォームデータ
 - `video-upload/video-upload.objects.ts`: 削除されるレッスンのアップロードと、その R2 からの削除（未完了のマルチパートアップロードは中止）
+- `video-upload/video-upload.transfer.ts`：ブラウザーから録画をパートごとにアップロードする処理。進捗、再試行、キャンセルを含み、状態はコンポーネントの外に保持する
 - `video-upload/video-upload.encoder.ts`: エンコーダーがアップロードに対して実行するクエリ（`queuedUploadsQuery`、`startEncodingQuery`、`failEncodingQuery`、`finishEncodingQueries`）。`scripts/encode-videos.ts` とブラウザテストのテスト用 Worker が共有します
 - `account/account.links.ts`: `accountEmailLinks`。アカウントメールのコールバックのロケールで作る、サインインとパスワード再設定のリンク
 - `business-profile/business-profile.logo.ts`: ロゴの R2 キー、縮小後の長辺の上限、アップロードと保存に使える形式、アップロードフォーム。純粋な関数です

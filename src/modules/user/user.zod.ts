@@ -39,12 +39,6 @@ const createUser = zod.object({
   role: zod.enum(ROLE_VALUES),
 })
 
-const deleteUser = userIdInput
-
-const getUser = userIdInput
-
-const getUserSignups = periodSchema
-
 const userFilters = zod.object({
   createdAt: dateRangeField.optional(),
   emailVerified: flagFilterField.optional(),
@@ -61,8 +55,6 @@ const getUsers = paginationSchema.extend({
   search: searchTextField.default(""),
   sorting: sortingOf(USER_SORT_COLUMNS),
 })
-
-const impersonateUser = userIdInput
 
 const requestAccountDeletion = zod.object({
   callbackURL: callbackPathSchema,
@@ -83,8 +75,6 @@ const setUserRole = zod.object({
   userId: idField,
 })
 
-const unbanUser = userIdInput
-
 const updatePreferences = zod.object({ timezone })
 
 const renameUser = zod.object({
@@ -92,23 +82,21 @@ const renameUser = zod.object({
   userId: idField,
 })
 
-const searchUsers = searchSchema
-
 export const userZodSchemas = {
   banUser,
   confirmAccountDeletion,
   createUser,
-  deleteUser,
-  getUser,
-  getUserSignups,
+  deleteUser: userIdInput,
+  getUser: userIdInput,
+  getUserSignups: periodSchema,
   getUsers,
-  impersonateUser,
+  impersonateUser: userIdInput,
   renameUser,
   requestAccountDeletion,
-  searchUsers,
+  searchUsers: searchSchema,
   setUserPassword,
   setUserPasswordForm,
   setUserRole,
-  unbanUser,
+  unbanUser: userIdInput,
   updatePreferences,
 }

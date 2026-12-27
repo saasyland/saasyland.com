@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { CURRICULUM_ROW, DROP_POSITION } from "~/src/modules/course/course.constants"
-import { canDropInCurriculum, curriculumOrder, curriculumRows, moveInCurriculum } from "~/src/modules/course/course.curriculum"
+import { DROP_POSITION } from "~/src/modules/_core/constants/drag-and-drop"
+import { CURRICULUM_ROW } from "~/src/modules/course/course.constants"
+import {
+  canDropInCurriculum,
+  curriculumInOrder,
+  curriculumOrder,
+  curriculumRows,
+  moveInCurriculum,
+} from "~/src/modules/course/course.curriculum"
 import type { Course } from "~/src/modules/course/course.types"
 import { LESSON_ACCESS, LESSON_FORMAT, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 
@@ -152,5 +159,57 @@ describe("moves in the curriculum", () => {
       ["one", 2, ["a:one:1", "b:one:2"]],
       ["two", 3, []],
     ])
+  })
+})
+
+describe("the curriculum in a given order", () => {
+  it("puts the chapters and their lessons where the order says and numbers them again", () => {
+    const order = [
+      { chapterId: "three", lessonIds: ["b", "c"] },
+      { chapterId: "one", lessonIds: [] },
+      { chapterId: "two", lessonIds: ["a"] },
+    ]
+
+    const chapters = curriculumInOrder({ chapters: CHAPTERS, order })
+
+    expect(curriculumOrder(chapters)).toStrictEqual(order)
+    expect(orderOf(chapters)).toStrictEqual([
+      ["three", 1, ["b:three:1", "c:three:2"]],
+      ["one", 2, []],
+      ["two", 3, ["a:two:1"]],
+    ])
+  })
+
+  it("leaves out the chapters and lessons that were deleted", () => {
+    const order = [
+      { chapterId: "gone", lessonIds: ["gone too"] },
+      { chapterId: "three", lessonIds: ["c"] },
+      { chapterId: "one", lessonIds: ["b", "gone as well", "a"] },
+      { chapterId: "two", lessonIds: [] },
+    ]
+
+    expect(curriculumOrder(curriculumInOrder({ chapters: CHAPTERS, order }))).toStrictEqual([
+      { chapterId: "three", lessonIds: ["c"] },
+      { chapterId: "one", lessonIds: ["b", "a"] },
+      { chapterId: "two", lessonIds: [] },
+    ])
+  })
+
+  it.each([
+    { order: [{ chapterId: "one", lessonIds: ["b"] }], what: "a lesson left out" },
+    {
+      order: [
+        { chapterId: "gone", lessonIds: ["a"] },
+        { chapterId: "one", lessonIds: ["b"] },
+      ],
+      what: "a lesson moved into a deleted chapter",
+    },
+  ])("changes nothing for an order with $what, which the server refuses", ({ order }) => {
+    const rest = [
+      { chapterId: "three", lessonIds: ["c"] },
+      { chapterId: "two", lessonIds: [] },
+    ]
+
+    expect(curriculumInOrder({ chapters: CHAPTERS, order: [...order, ...rest] })).toBe(CHAPTERS)
   })
 })

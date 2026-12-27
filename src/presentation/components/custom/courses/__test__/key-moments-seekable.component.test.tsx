@@ -1,20 +1,20 @@
 import { render, screen } from "@testing-library/react"
-import { VideoPlayer as Player } from "@videojs/react/video"
+import { VideoPlayer } from "@videojs/react/video"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { locateLesson } from "~/src/modules/course/course.utils"
 import { LESSON_ACCESS, LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
+import { locateLesson } from "~/src/modules/lesson/lesson.utils"
 import type { Video } from "~/src/modules/video/video.types"
 
 import { page } from "~/src/routes/__test__/fixtures/course-pages"
 
 import { KeyMomentsSeekable } from "~/src/presentation/components/custom/courses/key-moments-seekable"
-import { VideoPlayer } from "~/src/presentation/components/custom/courses/video-player"
+import { RecordingPlayer } from "~/src/presentation/components/custom/courses/recording-player"
 
 const lessonPage = vi.hoisted(() => vi.fn<() => Lesson["page"]>())
 
@@ -69,10 +69,10 @@ const lessonPlayer = (lesson: Lesson["detail"]) => {
 
   return (
     <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
-      <Player title={lesson.title}>
-        <VideoPlayer key={lesson.id} playback={PLAYBACK} title={lesson.title} />
+      <VideoPlayer title={lesson.title}>
+        <RecordingPlayer key={lesson.id} playback={PLAYBACK} title={lesson.title} />
         <KeyMomentsSeekable />
-      </Player>
+      </VideoPlayer>
     </IntlProvider>
   )
 }

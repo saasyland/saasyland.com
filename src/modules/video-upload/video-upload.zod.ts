@@ -32,11 +32,14 @@ const videoFileName = zod
     return zod.NEVER
   })
 
-const startVideoUpload = zod.object({
+const videoFile = zod.object({
   fileName: videoFileName,
+  sizeBytes: zod.int().min(MIN_FIELD_LENGTH, { error: "fileRequired" }).max(VIDEO_UPLOAD_MAX_BYTES, { error: "videoTooLarge" }),
+})
+
+const startVideoUpload = videoFile.extend({
   lastModified: zod.int().nonnegative(),
   lessonId: idField,
-  sizeBytes: zod.int().min(MIN_FIELD_LENGTH, { error: "fileRequired" }).max(VIDEO_UPLOAD_MAX_BYTES, { error: "videoTooLarge" }),
 })
 
 const videoPart = zod.object({
@@ -47,19 +50,14 @@ const videoPart = zod.object({
 
 const uploadVideoPart = zod.instanceof(FormData).transform((form) => videoPart.parse(partEntries(form)))
 
-const completeVideoUpload = uploadIdInput
-
 const uploadedParts = zod.array(zod.object({ etag: zod.string(), partNumber: zod.int() }))
 
-const cancelVideoUpload = uploadIdInput
-
-const retryVideoUpload = uploadIdInput
-
 export const videoUploadZodSchemas = {
-  cancelVideoUpload,
-  completeVideoUpload,
-  retryVideoUpload,
+  cancelVideoUpload: uploadIdInput,
+  completeVideoUpload: uploadIdInput,
+  retryVideoUpload: uploadIdInput,
   startVideoUpload,
   uploadVideoPart,
   uploadedParts,
+  videoFile,
 }

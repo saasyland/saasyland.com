@@ -18,9 +18,12 @@ La mayoría de los módulos solo contienen `<table>.schema.ts`, `.zod.ts`, `.con
 - `course/course.outline.ts`: `readCourseOutline`, los capítulos y las lecciones de un curso publicado para un espectador, que comparten `get-course` y `get-lesson`
 - `course/course.continue-learning.ts`: `loadContinueLearning`, que inicia la consulta de los cursos que un cliente ha empezado, y `lastOpenedCourse`, el último que abrió
 - `course/course.sync.ts`: `syncCourses`, que `scripts/sync-courses.ts` ejecuta para copiar los cursos publicados de una base de datos D1 a otra
-- `course/course.curriculum.ts`: el temario como una sola lista de filas de capítulos y lecciones, los lugares a los que puede ir un capítulo o una lección arrastrados y el orden al que lleva un movimiento (`curriculumRows`, `canDropInCurriculum`, `moveInCurriculum`, `curriculumOrder`); puro
+- `course/course.curriculum.ts`: el temario como una sola lista de filas de capítulos y lecciones, los lugares a los que puede ir un capítulo o una lección arrastrados y el orden al que lleva un movimiento (`curriculumRows`, `canDropInCurriculum`, `moveInCurriculum`, `curriculumOrder`, `curriculumInOrder`, `withoutDeletedRows`); puro
 - `course/course.search.ts`: `titleOrSlugContains`, la condición de búsqueda sobre el título de un curso en todos los idiomas y su slug, que comparten la tabla de administración y la búsqueda de su paleta de comandos
+- `course/course.form.ts`: los valores con los que empieza el formulario de curso, para un curso nuevo (`newCourseValues`) y para uno guardado (`courseFormValues`)
+- `course/course.seo.ts`: los datos estructurados, la imagen para compartir y los títulos de página de los cursos y las lecciones
 - `lesson/lesson.access.ts`: `hasLessonAccess`, quién puede abrir una lección, `opensPurchase`, si abrirla es el primer uso de una licencia, y el tipo `Viewer`
+- `lesson/lesson.form.ts`: los valores con los que empiezan los formularios de lección, para una lección nueva (`newLessonValues`) y para una guardada (`lessonFormValues`)
 - `lesson/lesson.playable.ts`: `playableVideo`, la unión con el vídeo de una lección en vídeo, e `isBeingRecorded`, que distingue una lección en vídeo sin vídeo de una lección de texto
 - `lesson-attachment/lesson-attachment.files.ts`: las claves de los objetos de R2 de los archivos subidos, sus nombres seguros y los tipos de contenido que se pueden subir y servir
 - `lesson-attachment/lesson-attachment.download.ts`: las rutas de descarga firmadas (`signDownload`, `verifyDownload`)
@@ -53,6 +56,7 @@ La mayoría de los módulos solo contienen `<table>.schema.ts`, `.zod.ts`, `.con
 - `video/video.objects.ts`: `removeVideoObjects`, que elimina de R2 todos los archivos de un vídeo
 - `video-upload/video-upload.files.ts`: la clave R2 del original de una subida, los tipos de grabación que acepta, sus partes y sus datos de formulario
 - `video-upload/video-upload.objects.ts`: las subidas de las lecciones que se eliminan y su eliminación de R2, con las subidas multiparte sin terminar abortadas
+- `video-upload/video-upload.transfer.ts`: la subida de una grabación desde el navegador, parte por parte, con su progreso, reintento y cancelación, fuera de los componentes
 - `video-upload/video-upload.encoder.ts`: las consultas que el codificador ejecuta sobre una subida (`queuedUploadsQuery`, `startEncodingQuery`, `failEncodingQuery`, `finishEncodingQueries`), compartidas por `scripts/encode-videos.ts` y el Worker de prueba de la suite del navegador
 - `account/account.links.ts`: `accountEmailLinks`, los enlaces de inicio de sesión y de restablecimiento de contraseña en el locale del callback de un email de cuenta
 - `business-profile/business-profile.logo.ts`: la clave de R2 del logotipo, el lado más largo al que se reduce, los tipos en los que se puede subir y guardar y su formulario de subida; puro

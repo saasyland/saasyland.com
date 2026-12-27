@@ -8,7 +8,7 @@ import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-p
 import { useLessonPage } from "~/src/hooks/use-lesson-page"
 import { useLessonProgress } from "~/src/hooks/use-lesson-progress"
 
-import { VideoPlayer } from "~/src/presentation/components/custom/courses/video-player"
+import { RecordingPlayer } from "~/src/presentation/components/custom/courses/recording-player"
 
 export const LessonPlaybackPlayer = (): JSX.Element => {
   const { course, lesson, viewer } = useLessonPage()
@@ -17,7 +17,7 @@ export const LessonPlaybackPlayer = (): JSX.Element => {
   const { onComplete, onPause, onProgress } = useLessonProgress({ enabled: viewer.signedIn, lessonId: lesson.id })
 
   return (
-    <VideoPlayer
+    <RecordingPlayer
       onEnded={onComplete}
       onPause={onPause}
       onProgress={onProgress}

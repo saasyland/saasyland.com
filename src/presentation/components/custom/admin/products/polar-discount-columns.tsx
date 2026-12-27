@@ -10,11 +10,13 @@ import {
   type PolarDiscountStatus,
 } from "~/src/integrations/polar/polar.constants"
 import type { PolarDiscountCode } from "~/src/integrations/polar/polar.discounts"
-import { DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
+import { ACTIONS_COLUMN_ID, DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
 import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
 import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/badge"
+
+import { PolarDiscountActions } from "~/src/presentation/components/custom/admin/products/polar-discount-actions"
 
 import { POLAR_DISCOUNT_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/products"
 
@@ -118,6 +120,7 @@ export const usePolarDiscountColumns = (): DataGridColumn<PolarDiscountCode>[] =
         size: POLAR_DISCOUNT_COLUMN_SIZES.status,
         sortFn: "text",
       }),
+      columnHelper.display({ cell: ({ row }) => <PolarDiscountActions discount={row.original} />, id: ACTIONS_COLUMN_ID }),
     ])
   }, [format, t])
 }

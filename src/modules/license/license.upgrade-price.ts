@@ -12,6 +12,7 @@ import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { currencyCodeField } from "~/src/modules/_core/utils/zod-fields"
 import { buyerTierAmount } from "~/src/modules/license/license.buyer"
 import { LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.constants"
+import type { License } from "~/src/modules/license/license.types"
 import type { UpgradableLicense } from "~/src/modules/license/license.upgrades"
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
 import { revokedOrder } from "~/src/modules/license/use-cases/revoke-license"
@@ -45,7 +46,7 @@ const paidAtPrice = ({ discountAmount, netAmount, refundedAmount, refundedTaxAmo
 
 const revoked = revokedOrder(order.id)
 
-const licenseOrders = (polarCustomerId: string) => {
+const licenseOrders = (polarCustomerId: License["select"]["polarCustomerId"]) => {
   const productIds = LICENSE_TIERS.map((tier) => POLAR_PRODUCT_IDS[tier])
 
   return db
@@ -80,7 +81,7 @@ const chargedAmounts = async (copy: Awaited<ReturnType<typeof licenseOrders>>[nu
   return { ...polarOrderAmounts(live), discountAmount: live.discount_amount, refundedAmount: live.refunded_amount }
 }
 
-const licenseCredit = async (polarCustomerId: string): Promise<number> => {
+const licenseCredit = async (polarCustomerId: License["select"]["polarCustomerId"]): Promise<number> => {
   const copies = await licenseOrders(polarCustomerId)
   const amounts = await Promise.all(
     copies.filter(({ currency }) => currencyCodeField.parse(currency) === DEFAULT_CURRENCY_CODE).map((copy) => chargedAmounts(copy)),

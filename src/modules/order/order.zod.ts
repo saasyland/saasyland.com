@@ -46,19 +46,9 @@ const getCustomers = paginationSchema.extend({
   sorting: sortingOf(CUSTOMER_SORT_COLUMNS),
 })
 
-const getChurn = timeRangeSchema
-
-const getCurrentOrderInvoice = zod.object({ orderId: idField })
-
-const getOrder = zod.object({ orderId: idField })
-
-const getRevenue = periodSchema
-
-const getSalesFunnel = timeRangeSchema
+const orderIdInput = zod.object({ orderId: idField })
 
 const getUserOrders = zod.object({ userId: idField })
-
-const searchOrders = searchSchema
 
 const refundOrder = zod.object({
   amount: zod.number({ error: ORDER_REFUND_VALIDATION.AMOUNT_RANGE }).positive(ORDER_REFUND_VALIDATION.AMOUNT_RANGE),
@@ -69,16 +59,16 @@ const refundOrder = zod.object({
 })
 
 export const orderZodSchemas = {
-  getChurn,
-  getCurrentOrderInvoice,
+  getChurn: timeRangeSchema,
+  getCurrentOrderInvoice: orderIdInput,
   getCustomers,
-  getOrder,
-  getOrderPolar: getOrder,
+  getOrder: orderIdInput,
+  getOrderPolar: orderIdInput,
   getOrders,
-  getRevenue,
-  getSalesFunnel,
+  getRevenue: periodSchema,
+  getSalesFunnel: timeRangeSchema,
   getUserOrders,
   refundOrder,
-  requestCurrentOrderInvoice: getCurrentOrderInvoice,
-  searchOrders,
+  requestCurrentOrderInvoice: orderIdInput,
+  searchOrders: searchSchema,
 }

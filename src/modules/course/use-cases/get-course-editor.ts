@@ -22,7 +22,7 @@ import { uploadedBytes } from "~/src/modules/video-upload/video-upload.files"
 import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
 import { video } from "~/src/modules/video/video.schema"
 
-const readLessons = (courseId: string) =>
+const readLessons = (courseId: Course["select"]["id"]) =>
   db
     .select({
       access: lesson.access,
@@ -63,7 +63,7 @@ const readLessons = (courseId: string) =>
     .where(eq(lesson.courseId, courseId))
     .orderBy(asc(lesson.position), asc(lesson.id))
 
-const readAttachments = (courseId: string) =>
+const readAttachments = (courseId: Course["select"]["id"]) =>
   db
     .select({ attachment: lessonAttachment })
     .from(lessonAttachment)
@@ -105,10 +105,12 @@ export const getCourseEditor = createServerFn({ method: "GET" })
         readLessons(courseId),
         readAttachments(courseId),
       ])
+
       const attachmentsByLesson = Map.groupBy(
         attachments.map(({ attachment }) => editorAttachment(attachment)),
         (entry) => entry.lessonId,
       )
+
       const lessonsByChapter = Map.groupBy(
         lessons.map(({ upload, ...entry }) =>
           Object.assign(entry, {

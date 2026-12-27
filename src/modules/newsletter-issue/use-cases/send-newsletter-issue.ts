@@ -8,7 +8,6 @@ import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.m
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { EMAIL_HEADER, ONE_CLICK_UNSUBSCRIBE, RESEND_BATCH_LIMIT } from "~/src/integrations/resend/resend.constants"
 import { sendBatchEmails } from "~/src/integrations/resend/resend.utils"
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
@@ -27,6 +26,7 @@ import type { NewsletterIssue } from "~/src/modules/newsletter-issue/newsletter-
 import { issueContent } from "~/src/modules/newsletter-issue/newsletter-issue.utils"
 import { newsletterIssueZodSchemas } from "~/src/modules/newsletter-issue/newsletter-issue.zod"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
+import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.types"
 import { unsubscribeUrl } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.utils"
 
 import { attemptAsync } from "~/src/lib/errors/result"
@@ -35,13 +35,6 @@ import type issueMessages from "~/messages/en-US/emails.newsletter-issue-email.j
 import { NEWSLETTER_ISSUE_NAMESPACE, NewsletterIssueEmail } from "~/src/presentation/emails/newsletter-issue-email"
 
 type Issue = NewsletterIssue["select"]
-
-interface Recipient {
-  readonly email: string
-  readonly id: string
-  readonly locale: SupportedLocale
-  readonly unsubscribeToken: string
-}
 
 const progressOf = ({
   isClaimed,
@@ -59,7 +52,7 @@ const progressOf = ({
 
 const leaseUntil = (now: Date): Date => new Date(now.getTime() + NEWSLETTER_ISSUE_LEASE_SECONDS * MILLISECONDS_PER_SECOND)
 
-const nextRecipients = (issue: Issue): Promise<Recipient[]> =>
+const nextRecipients = (issue: Issue): Promise<Pick<NewsletterSubscriber["select"], "email" | "id" | "locale" | "unsubscribeToken">[]> =>
   db
     .select({
       email: newsletterSubscriber.email,
@@ -72,7 +65,13 @@ const nextRecipients = (issue: Issue): Promise<Recipient[]> =>
     .orderBy(asc(newsletterSubscriber.id))
     .limit(RESEND_BATCH_LIMIT)
 
-const issueEmail = async ({ issue, recipient }: { readonly issue: Issue; readonly recipient: Recipient }) => {
+const issueEmail = async ({
+  issue,
+  recipient,
+}: {
+  readonly issue: Issue
+  readonly recipient: Pick<NewsletterSubscriber["select"], "email" | "id" | "locale" | "unsubscribeToken">
+}) => {
   const content = issueContent({ locale: recipient.locale, texts: issue })
   const messages = await loadNamespace<typeof issueMessages>({ locale: content.locale, namespace: NEWSLETTER_ISSUE_NAMESPACE })
   const url = unsubscribeUrl({ locale: recipient.locale, token: recipient.unsubscribeToken })
@@ -110,7 +109,7 @@ const sendBatch = async ({ issue }: { readonly issue: Issue }): Promise<{ readon
   return { isDone: true, sent: issue }
 }
 
-const releaseLease = (issueId: string) =>
+const releaseLease = (issueId: NewsletterIssue["select"]["id"]) =>
   db
     .update(newsletterIssue)
     .set({ leaseExpiresAt: sql`null` })

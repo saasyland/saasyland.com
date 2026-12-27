@@ -15,6 +15,7 @@ import { AppError } from "~/src/modules/_core/utils/errors"
 import { SECURITY_OUTCOME } from "~/src/modules/audit-log/audit-log.constants"
 import { logSecurityEvent } from "~/src/modules/audit-log/audit-log.security"
 import { withinRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
+import type { User } from "~/src/modules/user/user.types"
 
 import { attemptAsync } from "~/src/lib/errors/result"
 import { withRequest } from "~/src/lib/http/with-request"
@@ -28,7 +29,7 @@ const permissionRefusal = ({
 }: {
   readonly code: ErrorCode
   readonly request: Request
-  readonly userId: string
+  readonly userId: User["select"]["id"]
 }): AppError => {
   logSecurityEvent({
     country: requestCountry(request.headers),

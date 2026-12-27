@@ -4,14 +4,14 @@ import { useTranslations } from "use-intl/react"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
+
 import type { useLessonForm } from "~/src/hooks/use-lesson-form"
 
 import { CourseCompactField } from "~/src/presentation/components/custom/admin/courses/course-compact-field"
 import { RemoveItemButton } from "~/src/presentation/components/custom/admin/courses/remove-item-button"
 
 type LessonForm = ReturnType<typeof useLessonForm>["form"]
-
-const MOMENT_NUMBER_BASE = 1
 
 interface LessonFormKeyMomentsListProps extends Readonly<Pick<ComponentProps<"ol">, "ref">> {
   readonly form: LessonForm
@@ -38,7 +38,7 @@ export const LessonFormKeyMomentsList = ({ form, locale, moments, onRemove, ref 
                   className="font-mono"
                   field={at}
                   id={`key-moment-at-${index}`}
-                  label={t("at", { number: index + MOMENT_NUMBER_BASE })}
+                  label={t("at", { number: index + FIRST_POSITION })}
                 />
               )}
             </form.Field>
@@ -48,13 +48,13 @@ export const LessonFormKeyMomentsList = ({ form, locale, moments, onRemove, ref 
               <CourseCompactField
                 field={label}
                 id={`key-moment-label-${locale}-${index}`}
-                label={t("title", { number: index + MOMENT_NUMBER_BASE })}
+                label={t("title", { number: index + FIRST_POSITION })}
                 lang={locale}
               />
             )}
           </form.Field>
           <RemoveItemButton
-            aria-label={t("remove", { number: index + MOMENT_NUMBER_BASE })}
+            aria-label={t("remove", { number: index + FIRST_POSITION })}
             onPress={() => {
               onRemove(index)
             }}

@@ -8,15 +8,15 @@ import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current
 import type { Activation } from "~/src/presentation/components/custom/app/license/activation-columns"
 import { DeactivateActivationButton } from "~/src/presentation/components/custom/app/license/deactivate-activation-button"
 
-export const LicenseActivationActions = ({ row }: { readonly row: Activation }): JSX.Element | undefined => {
+export const LicenseActivationActions = ({ activation }: { readonly activation: Activation }): JSX.Element | undefined => {
   const { license } = useSuspenseQuery(currentLicenseQuery).data
 
   if (hasIssuedKey(license)) {
     return (
       <div className="flex justify-end">
         <DeactivateActivationButton
-          activationId={row.id}
-          machine={row.label}
+          activationId={activation.id}
+          machine={activation.label}
           polarLicenseKeyId={license.polarLicenseKeyId}
           tier={license.tier}
         />

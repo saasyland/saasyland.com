@@ -20,7 +20,7 @@ export const LessonVideo = (): JSX.Element => {
 
   const lesson = useEditorLesson()
 
-  const { start, upload } = useVideoUpload(lesson.id)
+  const { upload } = useVideoUpload(lesson.id)
 
   const isUploading = Boolean(upload ?? lesson.upload)
 
@@ -43,7 +43,7 @@ export const LessonVideo = (): JSX.Element => {
           <>
             <div className="flex flex-col gap-5">
               {lesson.video && <LessonVideoCurrent video={lesson.video} />}
-              <LessonVideoUpload start={start} upload={upload} />
+              <LessonVideoUpload />
             </div>
             {!isUploading && <VideoPickerDialog />}
           </>

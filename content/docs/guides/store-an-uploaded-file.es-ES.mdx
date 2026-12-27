@@ -23,8 +23,13 @@ El selector de archivos, la comprobación en el servidor y la respuesta del Work
 Pon un id nuevo en la clave de cada archivo. Así dos archivos con el mismo nombre nunca chocan, y un archivo sustituido recibe una dirección nueva, de modo que ninguna caché sirve el antiguo:
 
 ```ts title="src/modules/lesson-attachment/lesson-attachment.files.ts"
-export const attachmentObjectKey = ({ attachmentId, fileName }: { readonly attachmentId: string; readonly fileName: string }): string =>
-  `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
+export const attachmentObjectKey = ({
+  attachmentId,
+  fileName,
+}: {
+  readonly attachmentId: LessonAttachment["select"]["id"]
+  readonly fileName: string
+}): string => `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
 ```
 
 Cuando la clave conserve el nombre del archivo subido, redúcelo antes a caracteres seguros, como hace `attachmentFileName` en el mismo archivo.

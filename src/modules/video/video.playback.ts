@@ -5,15 +5,18 @@ import type { Video } from "~/src/modules/video/video.types"
 import { signHmac, verifyHmac } from "~/src/lib/crypto/hmac"
 import { isUnexpired, signedExpiry } from "~/src/lib/crypto/signed-expiry"
 
-const signedMessage = ({ expires, videoId }: { readonly expires: string; readonly videoId: string }): string => `${videoId}.${expires}`
+const signedMessage = ({ expires, videoId }: { readonly expires: string; readonly videoId: Video["select"]["id"] }): string =>
+  `${videoId}.${expires}`
 
-interface PlaybackGrant {
+export const createPlayback = async ({
+  now,
+  secret,
+  video,
+}: {
   readonly now: number
   readonly secret: string
   readonly video: Pick<Video["select"], "captionLocales" | "id">
-}
-
-export const createPlayback = async ({ now, secret, video }: PlaybackGrant) => {
+}) => {
   const expires = signedExpiry({ now, ttlSeconds: PLAYBACK_TTL_SECONDS })
   const signature = await signHmac({ info: PLAYBACK_SIGNING_INFO, message: signedMessage({ expires, videoId: video.id }), secret })
   const base = `${MEDIA_PATH_PREFIX}/${expires}.${signature}/${video.id}`
@@ -27,14 +30,18 @@ export const createPlayback = async ({ now, secret, video }: PlaybackGrant) => {
   }
 }
 
-interface PlaybackClaim {
+export const verifyPlayback = async ({
+  expires,
+  now,
+  secret,
+  signature,
+  videoId,
+}: {
   readonly expires: string
   readonly now: number
   readonly secret: string
   readonly signature: string
-  readonly videoId: string
-}
-
-export const verifyPlayback = async ({ expires, now, secret, signature, videoId }: PlaybackClaim): Promise<boolean> =>
+  readonly videoId: Video["select"]["id"]
+}): Promise<boolean> =>
   isUnexpired({ expires, now }) &&
   (await verifyHmac({ info: PLAYBACK_SIGNING_INFO, message: signedMessage({ expires, videoId }), secret, signature }))

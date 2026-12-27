@@ -505,7 +505,15 @@ saasyland.com keeps course videos, course covers and lesson materials in `MEDIA`
 When a visitor opens a lesson, `getLessonPlayback` loads it from D1, checks with `hasLessonAccess` that this viewer may watch it, and only then signs the paths:
 
 ```ts title="src/modules/video/video.playback.ts"
-export const createPlayback = async ({ now, secret, video }: PlaybackGrant) => {
+export const createPlayback = async ({
+  now,
+  secret,
+  video,
+}: {
+  readonly now: number
+  readonly secret: string
+  readonly video: Pick<Video["select"], "captionLocales" | "id">
+}) => {
   const expires = signedExpiry({ now, ttlSeconds: PLAYBACK_TTL_SECONDS })
   const signature = await signHmac({ info: PLAYBACK_SIGNING_INFO, message: signedMessage({ expires, videoId: video.id }), secret })
   const base = `${MEDIA_PATH_PREFIX}/${expires}.${signature}/${video.id}`

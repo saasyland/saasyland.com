@@ -509,7 +509,15 @@ saasyland.com trzyma filmy i okładki kursów oraz materiały lekcji w `MEDIA`, 
 Gdy odwiedzający otwiera lekcję, `getLessonPlayback` wczytuje ją z D1, sprawdza przez `hasLessonAccess`, czy ten widz może ją obejrzeć, i dopiero wtedy podpisuje ścieżki:
 
 ```ts title="src/modules/video/video.playback.ts"
-export const createPlayback = async ({ now, secret, video }: PlaybackGrant) => {
+export const createPlayback = async ({
+  now,
+  secret,
+  video,
+}: {
+  readonly now: number
+  readonly secret: string
+  readonly video: Pick<Video["select"], "captionLocales" | "id">
+}) => {
   const expires = signedExpiry({ now, ttlSeconds: PLAYBACK_TTL_SECONDS })
   const signature = await signHmac({ info: PLAYBACK_SIGNING_INFO, message: signedMessage({ expires, videoId: video.id }), secret })
   const base = `${MEDIA_PATH_PREFIX}/${expires}.${signature}/${video.id}`

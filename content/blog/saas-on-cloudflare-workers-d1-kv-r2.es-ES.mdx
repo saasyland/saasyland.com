@@ -513,7 +513,15 @@ saasyland.com guarda los vídeos y las portadas de los cursos y los materiales d
 Cuando un visitante abre una lección, `getLessonPlayback` la carga desde D1, comprueba con `hasLessonAccess` que ese espectador puede verla y solo entonces firma las rutas:
 
 ```ts title="src/modules/video/video.playback.ts"
-export const createPlayback = async ({ now, secret, video }: PlaybackGrant) => {
+export const createPlayback = async ({
+  now,
+  secret,
+  video,
+}: {
+  readonly now: number
+  readonly secret: string
+  readonly video: Pick<Video["select"], "captionLocales" | "id">
+}) => {
   const expires = signedExpiry({ now, ttlSeconds: PLAYBACK_TTL_SECONDS })
   const signature = await signHmac({ info: PLAYBACK_SIGNING_INFO, message: signedMessage({ expires, videoId: video.id }), secret })
   const base = `${MEDIA_PATH_PREFIX}/${expires}.${signature}/${video.id}`

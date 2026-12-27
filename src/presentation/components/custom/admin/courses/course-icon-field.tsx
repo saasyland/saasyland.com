@@ -2,13 +2,17 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { COURSE_ICONS, type CourseIcon } from "~/src/modules/course/course.constants"
+import { COURSE_ICONS } from "~/src/modules/course/course.constants"
+import type { Course } from "~/src/modules/course/course.types"
 
 import { OptionField } from "~/src/presentation/components/custom/admin/option-field"
 import { CourseGlyph } from "~/src/presentation/components/custom/courses/course-glyph"
 
 interface CourseIconFieldProps {
-  readonly field: { readonly state: { readonly value: CourseIcon }; handleChange: (icon: CourseIcon) => void }
+  readonly field: {
+    readonly handleChange: (icon: Course["select"]["icon"]) => void
+    readonly state: { readonly value: Course["select"]["icon"] }
+  }
 }
 
 export const CourseIconField = ({ field }: CourseIconFieldProps): JSX.Element => {

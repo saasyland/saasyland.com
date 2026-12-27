@@ -118,7 +118,7 @@ export const authSearchSchema = zod.object({
 
 条件、三項演算子、JSX のどこでも、値を `null` や `undefined` と比較しません。`typeof value !== "undefined"` も同じ比較で、テスト以外ではどれも `code-style/no-absence-comparison` が失敗させます。ないものではなく、あるものを確かめてください。値が欠けうるかどうかは、コードがその値を読む場所で一度だけ決めます。代わりに何を書くかは、値の種類によって変わります。
 
-- **オブジェクト、要素、日付、関数**は真偽で判定し、値がある場合を先に書きます。`src/integrations/cloudflare-workers/workers.app-response.ts` の `if (redirect)`、フォームの `course ? courseFormValues(course) : NEW_COURSE`、JSX の `{icon && <Icon />}` がその例です。
+- **オブジェクト、要素、日付、関数**は真偽で判定し、値がある場合を先に書きます。`src/integrations/cloudflare-workers/workers.app-response.ts` の `if (redirect)`、フォームの `course ? courseFormValues(course) : newCourseValues()`、JSX の `{icon && <Icon />}` がその例です。
 - **値がない可能性のある文字列**も真偽で調べ、空文字列はないものとして扱います。`if (user.image)`、`{logo && <Logo />}` のように書きます。常に存在する文字列は条件にせず、`typescript/strict-boolean-expressions` がこれを失敗させます。`search === ""` のように値と比較します。`typeof` は、文字列かリストかのように、型が本当に定まらない値にだけ使います。
 - **数値**も真偽では判定しません。`0` は値だからです。コードが読む場所でデフォルト値を与えるか、実際の境界値と比較するか、`typeof count === "number"` で確かめます。
 - **リスト**に何か入っているかを知るために、長さを尋ねることはしません。`src/integrations/polar/polar.webhooks.ts` の `handlePolarEvent` のように、`const [failure] = failures` として最初の項目を取り出し、`if (failure)` でそれを確かめるか、`failures.length === 0` で空かどうかを確かめて関数を抜けます。
@@ -284,7 +284,7 @@ export const SignInForm = (): JSX.Element => {
 - HTTP レスポンスは、変数でも関数でも定数でも常に `response` と呼び（`appResponse`、`failedResponse`、`keepResponsesPrivate`）、reply、answer、result とは呼びません。関数が `Result` とレスポンスの両方を持つ場合、`Result` には、それが報告するステップにちなんだ名前を付けます（`src/integrations/cloudflare-workers/workers.app-response.ts` の `served` がその例です）。
 - インポートには `~/src/...` エイリアスを使い、パスも含めて、シンボルを定義しているファイルから直接インポートします（`import { ROUTES } from "~/src/routes"`）。`vite.config.ts`、`cloudflare.config.ts`、lint プラグイン（`src/lib/lint/*-plugin.ts`）、`src/lib/build/generate-routes.ts` と、それらが読み込むモジュールを除き、すべてのファイルは `~/` から import します。Vite は tsconfig のパス解決を無効にして設定をバンドルし、Node と oxlint はそのパスを読まないため、これらは相対パスで import します。それ以外の相対 import や、これらのモジュールでの `~/` を使った import があると `src/__test__/import-paths.test.ts` が失敗します。バレルファイルはありません。フォルダーを再エクスポートするファイルも、複数のファイルのリストをまとめるファイルもなく、`src/routes.ts` はパスを自分で宣言します。`src/presentation/components/shadcn/` の shadcn プリミティブには、ラップしている部品を再エクスポートするものがあります。それ以外で `src` のうち再エクスポートするのは、次の 2 ファイルだけです。Drizzle がすべてのテーブルを 1 つのスキーマオブジェクトにまとめる必要があるための `src/integrations/drizzle-orm/drizzle.schemas.ts` と、`LazyMotion` が読み込む機能バンドルとして `domMax` を再エクスポートする `src/integrations/motion/motion.features.ts` です。
 - Zod のインポートは、Zod 4 のドキュメントが示す `import * as zod from "zod"`（型だけなら `import type * as zod from "zod"`）の 1 つの形だけです。`code-style/zod-namespace-import` は、デフォルトインポート、名前付きインポート、`zod/v4` のようなサブパスを失敗させます。
-- インデックスを 1 つ進めるときはリテラルを使い、`course.utils.ts` では `lessons[index + 1]` と書きます。それ以外のリスト内の位置で項目を読むことはありません（[手続き型のコード](#procedural-code)）。
+- インデックスを 1 つ進めるときはリテラルを使い、`lesson.utils.ts` では `lessons[index + 1]` と書きます。それ以外のリスト内の位置で項目を読むことはありません（[手続き型のコード](#procedural-code)）。
 - import はファイルの先頭に置きます。関数内の `await import()` には、計測にもとづく理由が必要です。つまり、ほとんどのリクエストや訪問では実行されず、読み込むと時間やバイト数がかかるコードです（[Worker の起動グラフを小さく保つ](/docs/conventions/performance/worker#keep-the-workers-boot-graph-small)）。通常の import が境界を破る、循環を作る、定数が必要な場所に大きなモジュールを持ち込む、といった場合に、import を関数の中へ移しても問題を隠すだけです。コードが間違ったファイルにあるので、コードを移してください。
 
 ## 関連ページ

@@ -16,8 +16,8 @@ import coursesMessages from "~/messages/en-US/pages.admin.courses.json" with { t
 import { ROUTES } from "~/src/routes"
 
 const MOVE_COURSE_FUNCTION = "moveCourse"
-const MOVE_LESSON_ATTACHMENT_FUNCTION = "moveLessonAttachment"
 const REORDER_CURRICULUM_FUNCTION = "reorderCurriculum"
+const REORDER_LESSON_ATTACHMENTS_FUNCTION = "reorderLessonAttachments"
 const UPDATE_LESSON_FUNCTION = "updateLesson"
 
 export const DRAG_STEPS = 10
@@ -290,7 +290,7 @@ export const saveCurriculumMove = ({ move, page }: { readonly move: () => Promis
   saveThrough({ action: move, page, serverFunction: REORDER_CURRICULUM_FUNCTION })
 
 export const saveMaterialMove = ({ move, page }: { readonly move: () => Promise<void>; readonly page: Page }): Promise<void> =>
-  saveThrough({ action: move, page, serverFunction: MOVE_LESSON_ATTACHMENT_FUNCTION })
+  saveThrough({ action: move, page, serverFunction: REORDER_LESSON_ATTACHMENTS_FUNCTION })
 
 export const saveLesson = ({ page, save }: { readonly page: Page; readonly save: () => Promise<void> }): Promise<void> =>
   saveThrough({ action: save, page, serverFunction: UPDATE_LESSON_FUNCTION })

@@ -52,8 +52,6 @@ export const COURSE_DOCUMENT = {
 
 export const COURSE_DOCUMENT_ENTITIES = ["courses", "chapters", "lessons", "links"] as const
 
-export type CourseDocumentEntity = (typeof COURSE_DOCUMENT_ENTITIES)[number]
-
 export const COURSE_DOCUMENT_INVALID = { message: "documentInvalid", path: "" }
 export const COURSE_DOCUMENT_MAX_LENGTH = 2_000_000
 export const COURSE_DOCUMENT_MEDIA_TYPE = "application/json"
@@ -84,8 +82,6 @@ export const COURSE_ICONS = [
   COURSE_ICON.SHIELD_CHECK,
   COURSE_ICON.SPARKLES,
 ] as const
-
-export type CourseIcon = (typeof COURSE_ICONS)[number]
 
 export const COURSE_ID_FIELD = "courseId"
 
@@ -147,6 +143,8 @@ export const COURSE_QUERY_KEYS = {
   SHOWCASE: ["course", "showcase"],
 } as const
 
+export const COURSE_SLUG_FIELD = { controlId: "course-slug", message: "courseSlugTaken" } as const
+
 export const COURSE_SORT_COLUMNS = ["kind", "status", "lessons", "updatedAt"] as const
 export const COURSE_STALE_MS = 60_000
 
@@ -177,12 +175,6 @@ export const CURRICULUM_ROW = {
 export const CURRICULUM_DRAG_TYPES = {
   [CURRICULUM_ROW.CHAPTER]: `application/x-${APP_SLUG}-chapter`,
   [CURRICULUM_ROW.LESSON]: `application/x-${APP_SLUG}-lesson`,
-} as const
-
-export const DROP_POSITION = {
-  AFTER: "after",
-  BEFORE: "before",
-  ON: "on",
 } as const
 
 const SHOWCASE_LESSON_COLUMNS = 2

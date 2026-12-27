@@ -1,10 +1,12 @@
 import { noop } from "@tanstack/react-query"
+import { createColumnHelper } from "@tanstack/react-table"
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.constants"
+import { ACTIONS_COLUMN_ID, DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.constants"
+import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import { matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { CSV_MEDIA_TYPE } from "~/src/modules/_core/constants/csv"
@@ -18,6 +20,7 @@ import { present } from "~/src/lib/testing/lib/present"
 import { ChosenCount } from "~/src/presentation/components/custom/data-grid/__test__/fixtures/chosen-count"
 import {
   PEOPLE,
+  PEOPLE_COLUMNS,
   type Person,
   SEARCH,
   bodyRow,
@@ -293,7 +296,7 @@ describe("data grid paging, density and export", () => {
 describe("data grid selection", () => {
   it("selects a row, then exports and acts on the selection", async () => {
     const user = userEvent.setup()
-    renderGrid({ props: { bulkActions: ChosenCount, selectable: true } })
+    renderGrid({ props: { bulkActions: <ChosenCount />, selectable: true } })
 
     expect(headerNames()[0]).toBe("")
 
@@ -368,12 +371,18 @@ describe("data grid selection", () => {
   })
 })
 
-const PersonActions = ({ row }: { readonly row: Person }) => <button type="button">{`Open ${row.name}`}</button>
+const PEOPLE_WITH_ACTIONS = [
+  ...PEOPLE_COLUMNS,
+  createColumnHelper<DataGridFeatures, Person>().display({
+    cell: ({ row }) => <button type="button">{`Open ${row.original.name}`}</button>,
+    id: ACTIONS_COLUMN_ID,
+  }),
+]
 
 describe("data grid row actions", () => {
   it("ends every row with its actions, pinned to the right, out of the menus and the CSV", async () => {
     const user = userEvent.setup()
-    renderGrid({ props: { rowActions: PersonActions, selectable: true } })
+    renderGrid({ props: { columns: PEOPLE_WITH_ACTIONS, selectable: true } })
 
     expect(headerNames()).toStrictEqual(["", "Name", "Team", "Role", "Age", "Profile", gridMessages.actions.header])
     expect(screen.getByRole("columnheader", { name: gridMessages.actions.header })).toHaveClass("sticky")
@@ -395,7 +404,7 @@ describe("data grid row actions", () => {
   })
 
   it("keeps the actions column at the width of one menu button and lets the last data column take the rest", () => {
-    const { container } = renderGrid({ props: { rowActions: PersonActions } })
+    const { container } = renderGrid({ props: { columns: PEOPLE_WITH_ACTIONS } })
 
     const widths = [...container.querySelectorAll("col")].map((col) => col.style.width)
 

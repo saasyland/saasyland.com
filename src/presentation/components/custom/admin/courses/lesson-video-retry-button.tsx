@@ -7,12 +7,13 @@ import { useTranslations } from "use-intl/react"
 
 import { courseEditorMutation } from "~/src/modules/course/course.utils"
 import { retryVideoUploadMutation } from "~/src/modules/video-upload/use-cases/retry-video-upload"
+import type { VideoUpload } from "~/src/modules/video-upload/video-upload.types"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
-export const LessonVideoRetryButton = ({ uploadId }: { readonly uploadId: string }): JSX.Element => {
+export const LessonVideoRetryButton = ({ uploadId }: { readonly uploadId: VideoUpload["select"]["id"] }): JSX.Element => {
   const t = useTranslations("pages.admin.courses.lessonEditor.video")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()

@@ -105,6 +105,8 @@ export const COURSE_QUERY_KEYS = {
   SHOWCASE: ["course", "showcase"],
 } as const
 
+export const COURSE_SLUG_FIELD = { controlId: "course-slug", message: "courseSlugTaken" } as const
+
 export const COURSE_SORT_COLUMNS = ["kind", "status", "lessons", "updatedAt"] as const
 export const COURSE_STALE_MS = 60_000
 
@@ -134,25 +136,25 @@ const chapterIdInput = zod.object({
   chapterId: idField,
 })
 
-const chapterFields = zod.object({
+const chapterForm = zod.object({
   summary: optionalLocalizedTextSchema,
   title: localizedTextSchema,
 })
 
-const createChapter = chapterFields.extend({ courseId: idField })
+const createChapter = chapterForm.extend({ courseId: idField })
 
-const deleteChapter = chapterIdInput
-
-const updateChapter = chapterFields.extend(chapterIdInput.shape)
+const updateChapter = chapterForm.extend(chapterIdInput.shape)
 
 export const chapterZodSchemas = {
+  chapterForm,
   createChapter,
-  deleteChapter,
+  deleteChapter: chapterIdInput,
   updateChapter,
 }
 ```
 
 - `<table>.zod.ts` importa `* as zod from "zod"` e exporta um único objeto cujas chaves são os nomes das operações.
+- O arquivo contém apenas schemas. Uma interface ou um tipo vai para `<table>.types.ts`, e uma entrada que várias operações compartilham é declarada uma vez e nomeada em cada uma delas no objeto exportado, como `getCourseEditor: courseIdInput`. Uma regra sobre uma lista pertence ao schema dessa lista, então o próprio Zod preenche o caminho do erro.
 - Os formulários validam com os mesmos schemas no navegador, então `<table>.zod.ts` não importa nada do Drizzle nem de um `.schema.ts`. As tuplas de enum e os comprimentos vêm de `<table>.constants.ts`, que a tabela também importa, de modo que a coluna e o schema compartilham uma única definição. O build do cliente falha quando `drizzle-orm` chega ao navegador; veja [Mantenha o ORM fora do navegador](/docs/conventions/performance/entry-script#keep-the-orm-out-of-the-browser).
 - Nenhum schema Zod é derivado da tabela: nada valida uma linha inteira em tempo de execução, e os tipos de linha da interface do módulo vêm de `$inferSelect` e `$inferInsert`.
 - Os campos vêm de `src/modules/_core/utils/zod-fields.ts` (`idField`, `localeField`, `slugField`) e de fragmentos compartilhados no mesmo arquivo, nunca declarados de novo em cada schema.
@@ -167,15 +169,16 @@ export const chapterZodSchemas = {
 export interface Lesson {
   select: typeof lesson.$inferSelect
   insert: typeof lesson.$inferInsert
-  page: LessonPage
-  detail: LessonPage["lesson"]
-  attachment: LessonPage["lesson"]["attachments"][number]
+  page: Awaited<ReturnType<typeof getLesson>>
+  detail: Lesson["page"]["lesson"]
+  attachment: Lesson["detail"]["attachments"][number]
   createLesson: zod.input<typeof lessonZodSchemas.createLesson>
   deleteLesson: zod.input<typeof lessonZodSchemas.deleteLesson>
   getLesson: zod.input<typeof lessonZodSchemas.getLesson>
   getLessonPlayback: zod.input<typeof lessonZodSchemas.getLessonPlayback>
   getLessonTitle: zod.input<typeof lessonZodSchemas.getLessonTitle>
   lessonForm: zod.input<typeof lessonZodSchemas.lessonForm>
+  newLessonForm: zod.input<typeof lessonZodSchemas.newLessonForm>
   removeLessonVideo: zod.input<typeof lessonZodSchemas.removeLessonVideo>
   replaceLessonVideo: zod.input<typeof lessonZodSchemas.replaceLessonVideo>
   searchLessons: zod.input<typeof lessonZodSchemas.searchLessons>

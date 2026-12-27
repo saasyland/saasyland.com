@@ -23,8 +23,13 @@ Okno wyboru pliku, kontrola na serwerze i odpowiedź Workera czytają tę jedną
 W kluczu każdego pliku umieść nowe id. Dwa pliki o tej samej nazwie nigdy się wtedy nie zderzą, a podmieniony plik dostaje nowy adres, więc żadna pamięć podręczna nie poda starego:
 
 ```ts title="src/modules/lesson-attachment/lesson-attachment.files.ts"
-export const attachmentObjectKey = ({ attachmentId, fileName }: { readonly attachmentId: string; readonly fileName: string }): string =>
-  `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
+export const attachmentObjectKey = ({
+  attachmentId,
+  fileName,
+}: {
+  readonly attachmentId: LessonAttachment["select"]["id"]
+  readonly fileName: string
+}): string => `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
 ```
 
 Jeśli klucz zachowuje nazwę przesłanego pliku, najpierw ogranicz ją do bezpiecznych znaków, tak jak `attachmentFileName` w tym samym pliku.

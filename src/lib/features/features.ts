@@ -273,7 +273,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "remotion/src/lib/course-tour*.ts",
       "remotion/public/author.jpg",
       "src/presentation/components/custom/landing-page/__test__/course-showcase.component.test.tsx",
-      "src/hooks/use-{course-access-names,course-cover-form,course-form,course-import,course-page,curriculum-order,editor-lesson,file-attachment-form,lesson-form,lesson-page,lesson-progress,new-lesson-form,video-upload}.ts",
+      "src/hooks/use-{course-access-names,course-cover-form,course-form,course-import,course-page,curriculum-order,editor-lesson,file-attachment-form,lesson-form,lesson-page,lesson-progress,video-upload}.ts",
       "src/modules/course/course.continue-learning.ts",
       "src/modules/course/__test__/course.continue-learning.test.ts",
       "src/hooks/__test__/use-video-upload.component.test.tsx",

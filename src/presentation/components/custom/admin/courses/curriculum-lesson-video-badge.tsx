@@ -4,9 +4,9 @@ import { useTranslations } from "use-intl/react"
 
 import type { Course } from "~/src/modules/course/course.types"
 import { LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
-import { VIDEO_UPLOAD_STATUS } from "~/src/modules/video-upload/video-upload.constants"
+import { LOCAL_UPLOAD_PHASE, VIDEO_UPLOAD_STATUS } from "~/src/modules/video-upload/video-upload.constants"
 
-import { LOCAL_UPLOAD_PHASE, useVideoUpload } from "~/src/hooks/use-video-upload"
+import { useVideoUpload } from "~/src/hooks/use-video-upload"
 
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 

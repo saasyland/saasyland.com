@@ -5,9 +5,10 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { localize } from "~/src/modules/_core/utils/localized-text"
+import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import { lessonTitleQuery } from "~/src/modules/lesson/use-cases/get-lesson-title"
 
-export const OpenedLessonName = ({ lessonId }: { readonly lessonId: string }): JSX.Element | undefined => {
+export const OpenedLessonName = ({ lessonId }: { readonly lessonId: Lesson["select"]["id"] }): JSX.Element | undefined => {
   const { title } = useSuspenseQuery(lessonTitleQuery({ lessonId })).data
 
   if (title) {

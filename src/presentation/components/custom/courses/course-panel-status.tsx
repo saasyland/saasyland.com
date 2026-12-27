@@ -3,7 +3,8 @@ import type { JSX } from "react"
 import { Check } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { courseLessons, lessonTotals } from "~/src/modules/course/course.utils"
+import { courseLessons } from "~/src/modules/course/course.utils"
+import { lessonTotals } from "~/src/modules/lesson/lesson.utils"
 
 import { useCoursePage } from "~/src/hooks/use-course-page"
 

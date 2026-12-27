@@ -4,7 +4,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { MIN_FIELD_LENGTH } from "~/src/modules/_core/constants/zod-fields"
 import { localizedTextSchema } from "~/src/modules/_core/utils/localized-text"
-import { idField, positionField } from "~/src/modules/_core/utils/zod-fields"
+import { idField } from "~/src/modules/_core/utils/zod-fields"
 import {
   HTTPS_PROTOCOL,
   LESSON_ATTACHMENT_FORMATS,
@@ -48,33 +48,33 @@ const fileField = zod
     return zod.NEVER
   })
 
-const createLessonAttachment = zod.object({
+const titleForm = zod.object({ title: localizedTextSchema })
+
+const fileForm = titleForm.extend({ file: fileField })
+
+const linkForm = titleForm.extend({ url: linkField })
+
+const createLessonAttachment = linkForm.extend({ lessonId: idField })
+
+const reorderLessonAttachments = zod.object({
+  attachmentIds: zod.array(idField),
   lessonId: idField,
-  title: localizedTextSchema,
-  url: linkField,
 })
 
-const deleteLessonAttachment = attachmentIdInput
-
-const moveLessonAttachment = attachmentIdInput.extend({ position: positionField })
-
-const updateLessonAttachment = attachmentIdInput.extend({ title: localizedTextSchema, url: linkField.exactOptional() })
+const updateLessonAttachment = titleForm.extend(attachmentIdInput.shape).extend({ url: linkField.exactOptional() })
 
 const uploadLessonAttachment = zod
   .instanceof(FormData)
   .transform((form) => uploadEntries({ form, locales: I18N.SUPPORTED_LOCALES }))
-  .pipe(
-    zod.object({
-      file: fileField,
-      lessonId: idField,
-      title: localizedTextSchema,
-    }),
-  )
+  .pipe(fileForm.extend({ lessonId: idField }))
 
 export const lessonAttachmentZodSchemas = {
   createLessonAttachment,
-  deleteLessonAttachment,
-  moveLessonAttachment,
+  deleteLessonAttachment: attachmentIdInput,
+  fileForm,
+  linkForm,
+  reorderLessonAttachments,
+  titleForm,
   updateLessonAttachment,
   uploadLessonAttachment,
 }

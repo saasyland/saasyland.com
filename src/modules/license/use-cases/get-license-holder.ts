@@ -9,14 +9,16 @@ import { AppError } from "~/src/modules/_core/utils/errors"
 import { LICENSE_STATUS } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import type { License } from "~/src/modules/license/license.types"
+import type { Order } from "~/src/modules/order/order.types"
 import { user } from "~/src/modules/user/user.schema"
+import type { User } from "~/src/modules/user/user.types"
 
 interface LicenseHolder {
-  readonly license: License["select"] & { readonly polarOrderId: string }
-  readonly recipient: Readonly<{ email: string; id: string }>
+  readonly license: License["select"] & { readonly polarOrderId: Order["select"]["id"] }
+  readonly recipient: Readonly<Pick<User["select"], "email" | "id">>
 }
 
-export const getActiveLicenseHolder = async (userId: string): Promise<LicenseHolder> => {
+export const getActiveLicenseHolder = async (userId: User["select"]["id"]): Promise<LicenseHolder> => {
   const [holder] = await db
     .select({ email: user.email, id: user.id, license })
     .from(license)

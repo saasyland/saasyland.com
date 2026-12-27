@@ -19,16 +19,18 @@ import {
 } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import { hasIssuedKey } from "~/src/modules/license/license.summary"
+import type { License } from "~/src/modules/license/license.types"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { holdLock } from "~/src/modules/rate-limit/rate-limit.lock"
+import type { User } from "~/src/modules/user/user.types"
 
 import { attemptExpected } from "~/src/lib/errors/result"
 
 interface Replacement {
-  readonly polarLicenseKeyId: string
+  readonly polarLicenseKeyId: NonNullable<License["select"]["polarLicenseKeyId"]>
   readonly replacedKey: string | null
-  readonly userId: string
+  readonly userId: User["select"]["id"]
 }
 
 const rotateKey = async ({ polarLicenseKeyId, replacedKey, userId }: Replacement): Promise<string> => {

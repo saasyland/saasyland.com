@@ -18,9 +18,12 @@ metaDescription: "Усі модулі в src/modules: таблиці бази д
 - `course/course.outline.ts`: `readCourseOutline`, розділи й уроки опублікованого курсу для глядача, спільні для `get-course` і `get-lesson`
 - `course/course.continue-learning.ts`: `loadContinueLearning`, що запускає запит курсів, які клієнт почав, і `lastOpenedCourse`, той, що відкритий останнім
 - `course/course.sync.ts`: `syncCourses`, яку `scripts/sync-courses.ts` виконує, щоб скопіювати опубліковані курси з однієї бази D1 в іншу
-- `course/course.curriculum.ts`: програма курсу як один список рядків розділів і уроків, місця, куди можна перетягнути розділ або урок, і порядок після переміщення (`curriculumRows`, `canDropInCurriculum`, `moveInCurriculum`, `curriculumOrder`); чистий
+- `course/course.curriculum.ts`: програма курсу як один список рядків розділів і уроків, місця, куди можна перетягнути розділ або урок, і порядок після переміщення (`curriculumRows`, `canDropInCurriculum`, `moveInCurriculum`, `curriculumOrder`, `curriculumInOrder`, `withoutDeletedRows`); чистий
 - `course/course.search.ts`: `titleOrSlugContains`, умова пошуку за назвою курсу всіма мовами та за його слагом, спільна для таблиці в адмінці та пошуку в її палітрі команд
+- `course/course.form.ts`: початкові значення форми курсу, для нового курсу (`newCourseValues`) і для збереженого (`courseFormValues`)
+- `course/course.seo.ts`: структуровані дані, зображення для поширення та заголовки сторінок курсів і уроків
 - `lesson/lesson.access.ts`: `hasLessonAccess`, тобто хто може відкрити урок, `opensPurchase`, тобто чи є його відкриття першим використанням ліцензії, і тип `Viewer`
+- `lesson/lesson.form.ts`: початкові значення форм уроку, для нового уроку (`newLessonValues`) і для збереженого (`lessonFormValues`)
 - `lesson/lesson.playable.ts`: `playableVideo`, з’єднання з відео відеоуроку, та `isBeingRecorded`, що відрізняє відеоурок без відео від текстового уроку
 - `lesson-attachment/lesson-attachment.files.ts`: ключі об’єктів R2 для завантажених файлів, їхні безпечні назви й типи вмісту, які можна завантажувати й віддавати
 - `lesson-attachment/lesson-attachment.download.ts`: підписані шляхи для завантаження (`signDownload`, `verifyDownload`)
@@ -53,6 +56,7 @@ metaDescription: "Усі модулі в src/modules: таблиці бази д
 - `video/video.objects.ts`: `removeVideoObjects`, що видаляє з R2 усі файли відео
 - `video-upload/video-upload.files.ts`: ключ R2 вихідного файлу завантаження, типи записів, які воно приймає, його частини та їхні дані форми
 - `video-upload/video-upload.objects.ts`: завантаження уроків, що видаляються, і їх видалення з R2 зі скасуванням незавершених багатокомпонентних завантажень
+- `video-upload/video-upload.transfer.ts`: завантаження запису з браузера частина за частиною, з поступом, повторною спробою та скасуванням, що зберігається поза компонентами
 - `video-upload/video-upload.encoder.ts`: запити, які кодувальник виконує для завантаження (`queuedUploadsQuery`, `startEncodingQuery`, `failEncodingQuery`, `finishEncodingQueries`), спільні для `scripts/encode-videos.ts` і тестового Worker браузерних тестів
 - `account/account.links.ts`: `accountEmailLinks`, посилання для входу й скидання пароля в локалі callback-адреси листа облікового запису
 - `business-profile/business-profile.logo.ts`: ключ R2 логотипа, найдовша сторона, до якої його зменшують, типи, у яких його можна завантажити й зберегти, і його форма завантаження; чистий

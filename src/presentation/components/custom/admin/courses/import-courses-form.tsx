@@ -17,10 +17,10 @@ import { ImportCoursesDocumentField } from "~/src/presentation/components/custom
 import { ImportCoursesPlan } from "~/src/presentation/components/custom/admin/courses/import-courses-plan"
 import { ImportCoursesProblems } from "~/src/presentation/components/custom/admin/courses/import-courses-problems"
 
-export const ImportCoursesForm = ({ onImported }: { readonly onImported: () => void }): JSX.Element => {
+export const ImportCoursesForm = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.transfer.dialog")
 
-  const { check, form, importDocument, isImporting } = useCourseImport({ onImported })
+  const { check, form, importDocument, isImporting } = useCourseImport()
   const changes = check.data?.outcome === COURSE_IMPORT.VALID ? check.data.changes : 0
 
   return (

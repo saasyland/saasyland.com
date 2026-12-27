@@ -50,6 +50,7 @@ export const CurriculumLesson = ({ lesson, number }: CurriculumLessonProps): JSX
   const { courseId } = route.useParams()
 
   const { holders } = useCourseAccessNames()
+
   const remove = useMutation(
     courseEditorMutation({
       ...deleteLessonMutation,

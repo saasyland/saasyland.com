@@ -13,7 +13,7 @@ import { orderZodSchemas } from "~/src/modules/order/order.zod"
 
 import { attemptExpected } from "~/src/lib/errors/result"
 
-const generateInvoice = async (orderId: string) => {
+const generateInvoice = async (orderId: Order["select"]["id"]) => {
   const requested = await attemptExpected({
     expected: [
       { matches: (error) => isPolarStatus(error, HTTP_STATUS.UNPROCESSABLE_CONTENT), reason: ORDER_INVOICE_STATUS.MISSING_DETAILS },

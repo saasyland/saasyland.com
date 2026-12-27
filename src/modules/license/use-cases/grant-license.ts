@@ -8,9 +8,12 @@ import { polar } from "~/src/integrations/polar/polar.config"
 
 import { LICENSE_STATUS, type LicenseTier } from "~/src/modules/license/license.constants"
 import { license, revokedLicenseOrder } from "~/src/modules/license/license.schema"
+import type { License } from "~/src/modules/license/license.types"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
+import type { Order } from "~/src/modules/order/order.types"
+import type { User } from "~/src/modules/user/user.types"
 
-const backfillPurchaseDate = async (userId: string): Promise<void> => {
+const backfillPurchaseDate = async (userId: User["select"]["id"]): Promise<void> => {
   const current = await getLicense(userId)
 
   if (current?.purchaseCreatedAt.getTime() === 0 && current.polarOrderId) {
@@ -29,11 +32,11 @@ const backfillPurchaseDate = async (userId: string): Promise<void> => {
 }
 
 interface GrantLicenseInput {
-  readonly polarCustomerId: string
-  readonly polarOrderId: string
+  readonly polarCustomerId: License["select"]["polarCustomerId"]
+  readonly polarOrderId: Order["select"]["id"]
   readonly purchaseCreatedAt: Date
   readonly tier: LicenseTier
-  readonly userId: string
+  readonly userId: User["select"]["id"]
   readonly withdrawalConsentAt: Date | undefined
 }
 

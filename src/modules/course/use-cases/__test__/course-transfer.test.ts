@@ -217,8 +217,8 @@ describe("importCourses checks the file", () => {
     const result = await problemsOf(documentOf({ courses: [twoChapters, COURSE] }))
 
     expect(result.problems).toStrictEqual([
-      { message: "slugDuplicate", path: "courses.1.slug" },
       { message: "slugDuplicate", path: "courses.0.chapters.1.lessons.0.slug" },
+      { message: "slugDuplicate", path: "courses.1.slug" },
     ])
   })
 

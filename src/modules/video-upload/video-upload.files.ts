@@ -1,4 +1,5 @@
 import { PART_FIELDS, VIDEO_UPLOAD_KEY_PREFIX, VIDEO_UPLOAD_SOURCE_NAME } from "~/src/modules/video-upload/video-upload.constants"
+import type { VideoUpload } from "~/src/modules/video-upload/video-upload.types"
 
 export const videoTitle = (fileName: string): string => {
   const separator = fileName.lastIndexOf(".")
@@ -6,8 +7,13 @@ export const videoTitle = (fileName: string): string => {
   return separator > 0 ? fileName.slice(0, separator) : fileName
 }
 
-export const videoUploadObjectKey = ({ extension, uploadId }: { readonly extension: string; readonly uploadId: string }): string =>
-  `${VIDEO_UPLOAD_KEY_PREFIX}/${uploadId}/${VIDEO_UPLOAD_SOURCE_NAME}.${extension}`
+export const videoUploadObjectKey = ({
+  extension,
+  uploadId,
+}: {
+  readonly extension: string
+  readonly uploadId: VideoUpload["select"]["id"]
+}): string => `${VIDEO_UPLOAD_KEY_PREFIX}/${uploadId}/${VIDEO_UPLOAD_SOURCE_NAME}.${extension}`
 
 export const uploadPartCount = ({ partBytes, sizeBytes }: { readonly partBytes: number; readonly sizeBytes: number }): number =>
   Math.ceil(sizeBytes / partBytes)
@@ -40,7 +46,7 @@ export const partFormData = ({
 }: {
   readonly part: Blob
   readonly partNumber: number
-  readonly uploadId: string
+  readonly uploadId: VideoUpload["select"]["id"]
 }) => {
   const form = new FormData()
   form.set(PART_FIELDS.UPLOAD_ID, uploadId)

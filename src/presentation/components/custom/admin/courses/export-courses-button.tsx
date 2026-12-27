@@ -6,6 +6,7 @@ import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
 import { COURSE_DOCUMENT_MEDIA_TYPE } from "~/src/modules/course/course.constants"
+import type { Course } from "~/src/modules/course/course.types"
 import { exportCoursesMutation } from "~/src/modules/course/use-cases/export-courses"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
@@ -18,7 +19,7 @@ const JSON_INDENT = 2
 const DATE_LENGTH = 10
 
 interface ExportCoursesButtonProps {
-  readonly course?: { readonly id: string; readonly slug: string }
+  readonly course?: Pick<Course["select"], "id" | "slug">
 }
 
 export const ExportCoursesButton = ({ course }: ExportCoursesButtonProps): JSX.Element => {

@@ -12,20 +12,20 @@ import { DropdownMenuItem } from "~/src/presentation/components/shadcn/dropdown-
 
 import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu"
 
-export const NewsletterIssueActions = ({ row }: { readonly row: NewsletterIssue["listRow"] }): JSX.Element | undefined => {
+export const NewsletterIssueActions = ({ issue }: { readonly issue: NewsletterIssue["listRow"] }): JSX.Element | undefined => {
   const t = useTranslations("pages.admin.newsletter.issues")
   const sending = useNewsletterSending()
 
-  if (row.status === NEWSLETTER_ISSUE_STATUS.SENT) {
+  if (issue.status === NEWSLETTER_ISSUE_STATUS.SENT) {
     return
   }
 
   return (
     <div className="flex justify-end">
-      <RowMenu isPending={sending.isPending} label={t("menu", { subject: row.subject })}>
+      <RowMenu isPending={sending.isPending} label={t("menu", { subject: issue.subject })}>
         <DropdownMenuItem
           onAction={() => {
-            sending.mutate({ issueId: row.id })
+            sending.mutate({ issueId: issue.id })
           }}
           textValue={t("resume")}
         >

@@ -12,6 +12,7 @@ import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import { localizedTierName } from "~/src/modules/license/license.utils"
 import { polarOrderUrl } from "~/src/modules/order/order.utils"
+import type { User } from "~/src/modules/user/user.types"
 import { WITHDRAWAL_EMAIL_PURPOSE } from "~/src/modules/withdrawal/withdrawal.constants"
 import type { MatchedContract } from "~/src/modules/withdrawal/withdrawal.contracts"
 import type { Withdrawal } from "~/src/modules/withdrawal/withdrawal.types"
@@ -32,7 +33,7 @@ export interface WithdrawalNotification {
   readonly statement: Withdrawal["select"]
 }
 
-const adminUserUrl = ({ origin, userId }: { readonly origin: string; readonly userId: string }): string =>
+const adminUserUrl = ({ origin, userId }: { readonly origin: string; readonly userId: User["select"]["id"] }): string =>
   new URL(localizePathname({ locale: I18N.DEFAULT_LOCALE, pathname: `${ROUTES.ADMIN.USERS.INDEX}/${userId}` }), origin).toString()
 
 export const sendWithdrawalNotification = async ({ contract, origin, statement }: WithdrawalNotification): Promise<void> => {

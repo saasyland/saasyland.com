@@ -28,7 +28,7 @@ metaDescription: "無料、アカウント必須、ライセンス必須のレ�
 - レッスンの `description` は、ロケールごとに最大 <RepositoryFact name="lessonDescriptionMaxLength" /> 文字のプレーンテキストです。空行で新しい段落が始まり、バッククォートで囲んだテキストはコードになります。`parseRichText`（`src/lib/text/rich-text.ts`）がそれを段落とコードスパンに分割し、`RichText`（`src/presentation/components/custom/courses/rich-text.tsx`）が React 要素として描画するため、保存されたテキストが HTML として解析されることはありません。
 - `key_moments` は `{ "seconds": 135, "label": { "en-US": "Install the CLI" } }` のリストで、最大 <RepositoryFact name="lessonKeyMomentsMaxItems" /> 個まで、時間順に保持されます。管理画面では時間を `2:15` や `1:02:15` の形で入力し、`updateLesson` が秒数を保存します。
 - 新しい行は `draft`、新しいレッスンは `paid` になります。一覧表示や配信の対象になるのは `published` のコースとレッスンだけで、それ以外のスラッグでは Not Found ページが表示されます。
-- コースは `position` 順、章はコース内の `position` 順、レッスンは章内の `position` 順に並びます。レッスン番号はコース全体を通して振られ、`course.utils.ts` の `lessonNumber` が決めます。カリキュラム、レッスンページ、ランディングページのコースブロックはどれもこの番号を使います。
+- コースは `position` 順、章はコース内の `position` 順、レッスンは章内の `position` 順に並びます。レッスン番号はコース全体を通して振られ、`lesson.utils.ts` の `lessonNumber` が決めます。カリキュラム、レッスンページ、ランディングページのコースブロックはどれもこの番号を使います。
 - `video_id` は `video` テーブルを参照し、動画が削除されると `NULL` になります。コースや章を削除するとそのレッスンが削除され、レッスンを削除するとその資料とアップロードが削除されます。レッスンやユーザーを削除するとその進捗が削除されます。
 - `format` は <RepositoryFact name="lessonFormats" /> のいずれかです（`LESSON_FORMAT`）。`text` のレッスンには動画がなく、収録中になることもありません。[テキストのレッスン](#text-lessons)を参照してください。
 - `cover` は `20261121231021_overjoyed_bastion.sql` で追加され、既定は `NULL` です。コースのカバー画像の R2 キーを保持し、URL は保持しません。[コースのカバー画像](#course-covers)を参照してください。
@@ -45,7 +45,7 @@ metaDescription: "無料、アカウント必須、ライセンス必須のレ�
 
 - カタログ、コースページ、章の見出しは、それぞれのレッスンがどれも準備できていない間、分数の代わりに脈打つドットとともに **収録中** を表示し、一部の準備ができると **23レッスン中3レッスンが公開済み** のように表示します。
 - ランディングページのコースブロックは、収録中の各レッスンに砂時計と **近日公開** を表示し、プレーヤーへのリンクを付けません。
-- コースページのパネルは、コースが収録中であり、各レッスンは録画が公開され次第再生されることを伝え、**コースを始める** のリンクを表示しません。一部のレッスンが再生されるようになると、**コースを始める** と **…の続きから** は再生されるレッスンにだけ案内します（`course.utils.ts` の `nextLessonToWatch`）。
+- コースページのパネルは、コースが収録中であり、各レッスンは録画が公開され次第再生されることを伝え、**コースを始める** のリンクを表示しません。一部のレッスンが再生されるようになると、**コースを始める** と **…の続きから** は再生されるレッスンにだけ案内します（`lesson.utils.ts` の `nextLessonToWatch`）。
 - カリキュラムとレッスンページは、レッスンの再生時間が入る位置に砂時計と **近日公開** を表示します。
 - 収録中のレッスンは、ロックされている場合でも、プレーヤーの枠の中で暗くしたコースのカバー画像の上に、レッスン番号、**収録中**、録画が近日公開であることを表示するため、そのページが視聴できないレッスンの購入を訪問者に求めることはありません。また、**完了にする** も表示しません。
 
@@ -57,7 +57,7 @@ metaDescription: "無料、アカウント必須、ライセンス必須のレ�
 
 - `getCourse`、`getLesson`、`getCourseShowcase` は `format: "text"`、`recording: false`、`durationMs: null` を返します。`playableVideo` が動画を結合しないため、`getLesson` はストリームに署名せず、`getLessonPlayback` は `NOT_FOUND` を返します。
 - カリキュラム、コースの内容、ランディングページのコースブロックは、動画のレッスンが再生時間を表示する位置に、ドキュメントのアイコンと **テキストのレッスン** を表示します（`lesson-meta.tsx`）。コースの長さには何も加えず、準備ができたレッスンの数に含まれます。
-- そのページにはプレーヤーもその枠もなく、タイトル、アクセスレベル、説明、資料が先頭に来ます。ロックされたテキストのレッスンは、ロックされた動画のレッスンと同じ解放のパネルを表示します。説明がレッスンの本文そのものなので、閲覧者がレッスンを開けるようになるまで、`getLesson` は説明を空で返します。それを開けるログイン済みの視聴者には **完了にする** が表示され、**コースを始める** と **…の続きから** がそのレッスンに案内することもあります（`course.utils.ts` の `isAvailable`。`isPlayable` は動画のレッスン専用です）。
+- そのページにはプレーヤーもその枠もなく、タイトル、アクセスレベル、説明、資料が先頭に来ます。ロックされたテキストのレッスンは、ロックされた動画のレッスンと同じ解放のパネルを表示します。説明がレッスンの本文そのものなので、閲覧者がレッスンを開けるようになるまで、`getLesson` は説明を空で返します。それを開けるログイン済みの視聴者には **完了にする** が表示され、**コースを始める** と **…の続きから** がそのレッスンに案内することもあります（`lesson.utils.ts` の `isAvailable`。`isPlayable` は動画のレッスン専用です）。
 - レッスンエディターは、動画内の時間である主要な場面を表示しません。
 
 ## アクセスレベル [#access-levels]
@@ -126,7 +126,7 @@ metaDescription: "無料、アカウント必須、ライセンス必須のレ�
 
 ## 進捗
 
-ログイン済みの視聴者の場合、プレーヤーは保存された `position_ms` から再生を始め、`useLessonProgress`（`src/hooks/use-lesson-progress.ts`）が再生中に最大 <RepositoryFact name="lessonProgressSaveSeconds" unit="second" /> ごとに位置を保存します。これには `VideoPlayer` の `startAt` と `onProgress` プロパティを使います。視聴者が最後まで再生する前に一時停止したときは、その場で位置を保存する（`onPause`）ため、短い視聴でも位置が残ります。各レッスンは、`lesson-stage.tsx` でレッスンの ID をキーにした専用のプレーヤーをマウントするため、次のレッスンはそのレッスン自身の保存位置から始まり、保存の間隔も自分で刻みます。動画が最後まで再生されたとき（`onEnded`）や、視聴者が **完了にする** を押したときは、`completed_at` が設定され、保存された位置が先頭に戻り、コースページの進捗が更新されます。一度設定された `completed_at` は保持されます。ゲストも無料プレビューを視聴できますが、何も保存されません。
+ログイン済みの視聴者の場合、プレーヤーは保存された `position_ms` から再生を始め、`useLessonProgress`（`src/hooks/use-lesson-progress.ts`）が再生中に最大 <RepositoryFact name="lessonProgressSaveSeconds" unit="second" /> ごとに位置を保存します。これには `RecordingPlayer` の `startAt` と `onProgress` プロパティを使います。視聴者が最後まで再生する前に一時停止したときは、その場で位置を保存する（`onPause`）ため、短い視聴でも位置が残ります。各レッスンは、`lesson-stage.tsx` でレッスンの ID をキーにした専用のプレーヤーをマウントするため、次のレッスンはそのレッスン自身の保存位置から始まり、保存の間隔も自分で刻みます。動画が最後まで再生されたとき（`onEnded`）や、視聴者が **完了にする** を押したときは、`completed_at` が設定され、保存された位置が先頭に戻り、コースページの進捗が更新されます。一度設定された `completed_at` は保持されます。ゲストも無料プレビューを視聴できますが、何も保存されません。
 
 ## レッスンと動画
 
@@ -188,7 +188,7 @@ metaDescription: "無料、アカウント必須、ライセンス必須のレ�
 各章と各レッスンの先頭にはハンドルがあります。レッスンをハンドルでドラッグすると、同じ章の中で、または空の章を含む別の章へ移動します。章をドラッグすると、そのすべてのレッスンと一緒に移動します。キーボードでも同じ操作ができます。行にフォーカスし、右矢印キーでそのハンドルに移って Enter を押し、上下の矢印キーで場所を選んでもう一度 Enter を押します。Escape を押すと元の場所のままになります。React Aria は各ステップをページの言語でスクリーンリーダーに読み上げ、カードはタイトルの下で操作方法を説明します。
 
 - 意味のある場所だけが候補になります。レッスンは最初の章より上には置けず、章は別の章の前か最後のレッスンの後にだけ置けます（`src/modules/course/course.curriculum.ts` の `canDropInCurriculum`。同じファイルの `moveInCurriculum` が新しい順序も計算します）。
-- 新しい順序は、サーバーの応答を待たずにすぐ表示されます。続いて `reorderCurriculum` が、すべての章とそれぞれのレッスンを順番どおりに並べたカリキュラム全体を保存し、章か位置が変わった行だけを 1 回の `db.batch` で書き込みます。受け取った章とレッスンがそのコースのものと正確に一致しない場合、たとえば別のタブで変更があった後には、`CONFLICT` を返します。するとエディターは元の順序に戻し、その理由を伝えてコースを再取得します。移動は、行われた順に 1 つずつ保存されます。コースエディターでのほかの変更、つまりこのカードでの章の追加・編集・削除とレッスンの追加・削除、その上で保存する詳細とカバー、レッスン動画のアップロードの完了も同じです（`courseEditorMutation`）。コースの再取得は最後の変更が保存されてから行われるため、前の変更を保存している間に行った移動も画面上の順序から始まり、移動の保存中にレッスンを削除しても移動はそのまま残ります。
+- 新しい順序は、サーバーの応答を待たずにすぐ表示されます。続いて `reorderCurriculum` が、すべての章とそれぞれのレッスンを順番どおりに並べたカリキュラム全体を保存し、章か位置が変わった行だけを 1 回の `db.batch` で書き込みます。その間に削除された章とレッスンは除外するので、レッスンの削除中に行った移動も保存されます。別のタブで追加があった後など、順序にコースの章やレッスンが欠けている場合や、削除された章にレッスンを移動した場合は、`CONFLICT` を返します。この場合に限らず、保存に失敗するとエディターはその理由を伝え、コースを再取得できない場合でも、最後に保存された順序を表示します。その後に行った、まだ保存を待っている移動は画面に残ります。移動は、行われた順に 1 つずつ保存されます。コースエディターでのほかの変更、つまりこのカードでの章の追加・編集・削除とレッスンの追加・削除、その上で保存する詳細とカバー、レッスンの資料の移動と削除、レッスン動画のアップロードの完了も同じです（`courseEditorMutation`）。コースの再取得は最後の変更が保存されてから行われるため、前の変更を保存している間に行った移動も画面上の順序から始まり、移動の保存中にレッスンを削除しても移動はそのまま残ります。
 
 - **章を追加** は `chapter-dialog.tsx` を開き、ロケールごとに **章のタイトル** と任意の **概要** を入力します。各章はタイトルの下に概要を表示し、**レッスンを追加** と、章を編集または削除する ⋯ メニューがあります。
 - 章の行にある **レッスンを追加** は `lesson-dialog.tsx` を開き、その章の末尾にレッスンを作成します。レッスンを保存すると、次に開いたときは空の状態になります。保存せずに閉じた場合は、録画を含め入力した内容が残ります。
@@ -209,7 +209,7 @@ metaDescription: "無料、アカウント必須、ライセンス必須のレ�
 
 - **レッスン**（`lesson-form.tsx`）: ロケールごとの **レッスンのタイトル**、**概要**、**説明**、そして **URLスラッグ**、**視聴できる人**、**公開状態**、**主要な場面**。説明には、受講者に表示されるとおりの段落とコードのプレビューが表示されます。各主要な場面は、`2:15` のような時間とロケールごとのラベルで構成されます。**主要な場面を追加** で追加し、バツ印で削除し、**レッスンを保存** で時間順に保存します。
 - **動画**（`lesson-video.tsx`）: 録画のドロップゾーン（`video-drop-zone.tsx`。React Aria の `DropZone` と `FileTrigger`）で、ほかの種類のファイルやサイズの上限を超えるファイルは、何かを送信する前に拒否します。アップロード中はその進捗と **アップロードをキャンセル**、アップロード後はエンコーダーまでの状態（[動画](/docs/features/videos#from-the-upload-to-a-lesson-that-plays)を参照）、準備ができた後は動画の長さ、解像度、サイズ、字幕の言語を示すプレーヤーと、**動画を置き換え** と **動画を削除**（ほかのレッスンがその動画を使っている場合は **このレッスンから外す**）を表示します。**既存の動画を使う**（`video-picker-dialog.tsx`）は、エンコード済みの動画をその使用状況とともに一覧表示し、そのうちの 1 本をレッスンに設定し（`replaceLessonVideo`）、どのレッスンも使っていない動画を削除します。その下の **このレッスンには動画がありません** は、レッスンを[テキストのレッスン](#text-lessons)にします。
-- **資料**（`lesson-materials.tsx`）: レッスンのファイルとリンクを、カリキュラムと同じ React Aria の `GridList` として順に表示します。それぞれにハンドル、ファイル名とサイズ、またはアドレスが付き、編集または削除する ⋯ メニューがあります。資料はハンドルでドラッグするか、カリキュラムと同じキーボード操作で移動できます。新しい順序はすぐに表示され、`moveLessonAttachment` が資料の新しい位置を保存し、移動が拒否されると順序は元に戻ります。**ファイルをアップロード** ではロケールごとのタイトルとファイルを、**リンクを追加** ではロケールごとのタイトルとアドレスを入力します。リンクの編集ではタイトルとアドレスを変更し、ファイルの編集では名前を変更します。
+- **資料**（`lesson-materials.tsx`）: レッスンのファイルとリンクを、カリキュラムと同じ React Aria の `GridList` として順に表示します。それぞれにハンドル、ファイル名とサイズ、またはアドレスが付き、編集または削除する ⋯ メニューがあります。資料はハンドルでドラッグするか、カリキュラムと同じキーボード操作で移動できます。新しい順序はすぐに表示され、`reorderLessonAttachments` が、その間に削除された資料を除き、順序に含まれない資料を末尾に置いて、レッスンのすべての資料の順序を保存し、移動が拒否されると順序はすぐに元に戻ります。保存された移動は、レッスンを再読み込みできない場合でもそのまま残ります。**ファイルをアップロード** ではロケールごとのタイトルとファイルを、**リンクを追加** ではロケールごとのタイトルとアドレスを入力します。リンクの編集ではタイトルとアドレスを変更し、ファイルの編集では名前を変更します。
 
 ### 削除
 
@@ -295,22 +295,22 @@ metaDescription: "無料、アカウント必須、ライセンス必須のレ�
 
 ### サーバー関数
 
-| モジュール          | ユースケース                                                                                                                   | 権限                                      |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
-| `course`            | `getCourses`, `getCourseEditor`, `exportCourses`                                                                               | `course: ["read"]`                        |
-| `course`            | `createCourse`                                                                                                                 | `course: ["create"]`                      |
-| `course`            | `updateCourse`, `moveCourse`                                                                                                   | `course: ["update"]`                      |
-| `course`            | `uploadCourseCover`, `removeCourseCover`                                                                                       | `course: ["update"]`                      |
-| `course`            | `deleteCourses`                                                                                                                | `course: ["delete"]`                      |
-| `course`            | `importCourses`                                                                                                                | `course: ["create", "update", "delete"]`  |
-| `course`            | `reorderCurriculum`                                                                                                            | `course: ["update"]`                      |
-| `chapter`           | `createChapter`, `updateChapter`, `deleteChapter`                                                                              | `course: ["update"]`                      |
-| `lesson`            | `createLesson`, `updateLesson`, `replaceLessonVideo`, `setLessonFormat`, `deleteLesson`                                        | `course: ["update"]`                      |
-| `lesson`            | `removeLessonVideo`                                                                                                            | `course: ["update"]`, `video: ["delete"]` |
-| `lesson-attachment` | `createLessonAttachment`, `uploadLessonAttachment`, `updateLessonAttachment`, `moveLessonAttachment`, `deleteLessonAttachment` | `course: ["update"]`                      |
-| `video-upload`      | `startVideoUpload`, `uploadVideoPart`, `completeVideoUpload`, `cancelVideoUpload`, `retryVideoUpload`                          | `course: ["update"]`                      |
-| `video`             | `getVideos`, `getVideoPlayback`                                                                                                | `video: ["read"]`                         |
-| `video`             | `deleteVideo`                                                                                                                  | `video: ["delete"]`                       |
+| モジュール          | ユースケース                                                                                                                       | 権限                                      |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `course`            | `getCourses`, `getCourseEditor`, `exportCourses`                                                                                   | `course: ["read"]`                        |
+| `course`            | `createCourse`                                                                                                                     | `course: ["create"]`                      |
+| `course`            | `updateCourse`, `moveCourse`                                                                                                       | `course: ["update"]`                      |
+| `course`            | `uploadCourseCover`, `removeCourseCover`                                                                                           | `course: ["update"]`                      |
+| `course`            | `deleteCourses`                                                                                                                    | `course: ["delete"]`                      |
+| `course`            | `importCourses`                                                                                                                    | `course: ["create", "update", "delete"]`  |
+| `course`            | `reorderCurriculum`                                                                                                                | `course: ["update"]`                      |
+| `chapter`           | `createChapter`, `updateChapter`, `deleteChapter`                                                                                  | `course: ["update"]`                      |
+| `lesson`            | `createLesson`, `updateLesson`, `replaceLessonVideo`, `setLessonFormat`, `deleteLesson`                                            | `course: ["update"]`                      |
+| `lesson`            | `removeLessonVideo`                                                                                                                | `course: ["update"]`, `video: ["delete"]` |
+| `lesson-attachment` | `createLessonAttachment`, `uploadLessonAttachment`, `updateLessonAttachment`, `reorderLessonAttachments`, `deleteLessonAttachment` | `course: ["update"]`                      |
+| `video-upload`      | `startVideoUpload`, `uploadVideoPart`, `completeVideoUpload`, `cancelVideoUpload`, `retryVideoUpload`                              | `course: ["update"]`                      |
+| `video`             | `getVideos`, `getVideoPlayback`                                                                                                    | `video: ["read"]`                         |
+| `video`             | `deleteVideo`                                                                                                                      | `video: ["delete"]`                       |
 
 - `getCourseEditor` は、すべてのレッスンを、説明、主要な場面、形式、動画（長さ、サイズ、解像度、字幕の言語、それを使うレッスンの数を含む）、アップロード（これまでに保存したバイト数を含む）、資料とともに返すため、コースエディターとレッスンエディターは 1 つのクエリを共有します。
 - `uploadLessonAttachment` は `FormData`（ファイル、レッスン、ロケールごとのタイトル。`uploadFormData` が組み立てます）を受け取り、さらに `withRateLimit` でアップロードを 1 アドレスあたり 1 分に <RepositoryFact name="attachmentUploadsPerMinute" /> 回までに制限します。行を書き込んでからファイルを書き込み、R2 がファイルを拒否した場合は行を削除します。

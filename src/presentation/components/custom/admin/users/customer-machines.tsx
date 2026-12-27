@@ -7,6 +7,7 @@ import { useTranslations } from "use-intl/react"
 
 import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import { userActivationsQuery } from "~/src/modules/license/use-cases/get-user-activations"
+import type { User } from "~/src/modules/user/user.types"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Popover, PopoverTitle, PopoverTrigger } from "~/src/presentation/components/shadcn/popover"
@@ -15,7 +16,13 @@ import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 import { LicenseMachineCount } from "~/src/presentation/components/custom/admin/users/license-machine-count"
 import { LicenseMachineList } from "~/src/presentation/components/custom/admin/users/license-machine-list"
 
-export const CustomerMachines = ({ accounts, userId }: { readonly accounts: readonly string[]; readonly userId: string }): JSX.Element => {
+export const CustomerMachines = ({
+  accounts,
+  userId,
+}: {
+  readonly accounts: readonly string[]
+  readonly userId: User["select"]["id"]
+}): JSX.Element => {
   const t = useTranslations("pages.admin.users.license.activations")
 
   const { data, isPending } = useQuery(userActivationsQuery({ userIds: [...accounts] }))

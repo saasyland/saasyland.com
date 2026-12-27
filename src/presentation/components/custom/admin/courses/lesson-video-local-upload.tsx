@@ -4,8 +4,11 @@ import { getRouteApi } from "@tanstack/react-router"
 import { RotateCcw } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
+import { LOCAL_UPLOAD_PHASE } from "~/src/modules/video-upload/video-upload.constants"
+import type { LocalVideoUpload } from "~/src/modules/video-upload/video-upload.transfer"
+
 import { useErrorMessage } from "~/src/hooks/use-error-message"
-import { LOCAL_UPLOAD_PHASE, type LocalVideoUpload, useVideoUpload } from "~/src/hooks/use-video-upload"
+import { useVideoUpload } from "~/src/hooks/use-video-upload"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 

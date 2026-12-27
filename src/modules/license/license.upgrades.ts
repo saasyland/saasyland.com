@@ -2,13 +2,17 @@ import * as zod from "zod"
 
 import { LICENSE_CHECKOUT_METADATA, LICENSE_STATUS, LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
+import type { Order } from "~/src/modules/order/order.types"
 
 export interface UpgradeOrigin {
   readonly order: string
   readonly tier: LicenseTier
 }
 
-export type UpgradableLicense = License["select"] & { readonly polarLicenseKeyId: string; readonly polarOrderId: string }
+export type UpgradableLicense = License["select"] & {
+  readonly polarLicenseKeyId: NonNullable<License["select"]["polarLicenseKeyId"]>
+  readonly polarOrderId: Order["select"]["id"]
+}
 
 export const upgradeOriginSchema = zod
   .object({

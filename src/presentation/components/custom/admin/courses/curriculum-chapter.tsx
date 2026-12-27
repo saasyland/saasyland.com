@@ -16,6 +16,7 @@ import { courseEditorMutation } from "~/src/modules/course/course.utils"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
+import { DialogTrigger } from "~/src/presentation/components/shadcn/dialog"
 import { DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/components/shadcn/dropdown-menu"
 
 import { ChapterDialog } from "~/src/presentation/components/custom/admin/courses/chapter-dialog"
@@ -73,15 +74,13 @@ export const CurriculumChapter = ({ chapter, isFirst }: CurriculumChapterProps):
           {chapter.lessons.length === 0 && <p className="mt-0.5 text-spec text-pretty text-muted-foreground">{t("noLessons")}</p>}
         </div>
         <div className="ml-auto flex items-center gap-1">
-          <LessonDialog
-            chapterId={chapter.id}
-            trigger={
-              <Button aria-label={t("addLessonTo", { name: title })} className="h-8 text-muted-foreground" size="sm" variant="ghost">
-                <Plus aria-hidden className="size-4" />
-                <span className="max-sm:sr-only">{t("addLesson")}</span>
-              </Button>
-            }
-          />
+          <DialogTrigger>
+            <Button aria-label={t("addLessonTo", { name: title })} className="h-8 text-muted-foreground" size="sm" variant="ghost">
+              <Plus aria-hidden className="size-4" />
+              <span className="max-sm:sr-only">{t("addLesson")}</span>
+            </Button>
+            <LessonDialog chapterId={chapter.id} />
+          </DialogTrigger>
           <RowMenu label={t("menu", { name: title })}>
             <DropdownMenuItem
               onAction={() => {

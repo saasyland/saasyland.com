@@ -3,7 +3,7 @@ import { useMemo } from "react"
 import { createColumnHelper } from "@tanstack/react-table"
 import { useFormatter, useTranslations } from "use-intl/react"
 
-import { DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
+import { ACTIONS_COLUMN_ID, DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
 import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
@@ -13,6 +13,7 @@ import { localize } from "~/src/modules/_core/utils/localized-text"
 import { postUrl } from "~/src/lib/blog/blog-link"
 import type { BlogPostRow } from "~/src/lib/blog/blog-posts"
 
+import { BlogPostActions } from "~/src/presentation/components/custom/admin/blog/blog-post-actions"
 import { BlogPostLanguages } from "~/src/presentation/components/custom/admin/blog/blog-post-languages"
 
 import { BLOG_POST_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/blog"
@@ -76,6 +77,7 @@ export const useBlogPostColumns = (): DataGridColumn<BlogPostRow>[] => {
           size: BLOG_POST_COLUMN_SIZES.updated,
           sortFn: "datetime",
         }),
+        columnHelper.display({ cell: ({ row }) => <BlogPostActions post={row.original} />, id: ACTIONS_COLUMN_ID }),
       ]),
     [format, locale, t],
   )

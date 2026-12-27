@@ -27,7 +27,7 @@ import { RefundReasonField } from "~/src/presentation/components/custom/admin/pa
 interface RefundOrderFormProps {
   readonly idempotencyKey: string
   readonly onRefunded: () => void
-  readonly orderId: string
+  readonly orderId: Order["select"]["id"]
   readonly refundable: Order["money"]
 }
 

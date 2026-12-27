@@ -23,8 +23,13 @@ The file picker, the check on the server and the Worker's answer all read this o
 Put a new ID into the key of every file. Two files with the same name then never collide, and a replaced file gets a new address, so no cache serves the old one:
 
 ```ts title="src/modules/lesson-attachment/lesson-attachment.files.ts"
-export const attachmentObjectKey = ({ attachmentId, fileName }: { readonly attachmentId: string; readonly fileName: string }): string =>
-  `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
+export const attachmentObjectKey = ({
+  attachmentId,
+  fileName,
+}: {
+  readonly attachmentId: LessonAttachment["select"]["id"]
+  readonly fileName: string
+}): string => `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
 ```
 
 When the key keeps the name of the uploaded file, reduce it to safe characters first, as `attachmentFileName` in the same file does.

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react"
-import { VideoPlayer as Player } from "@videojs/react/video"
+import { VideoPlayer } from "@videojs/react/video"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it, vi } from "vite-plus/test"
 
@@ -9,7 +9,7 @@ import type { Video } from "~/src/modules/video/video.types"
 
 import { present } from "~/src/lib/testing/lib/present"
 
-import { VideoPlayer } from "~/src/presentation/components/custom/courses/video-player"
+import { RecordingPlayer } from "~/src/presentation/components/custom/courses/recording-player"
 
 const BASE = "/media/abc.0123/0195a2b4-6c8d-7e9f-8a0b-1c2d3e4f5a6b"
 
@@ -29,13 +29,13 @@ const PLAYER_TITLE = "Middleware"
 const renderPlayer = (locale: "en-US" | "pl-PL") =>
   render(
     <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone="UTC">
-      <Player poster={PLAYBACK.poster} title="Module boundaries">
-        <VideoPlayer className="max-w-4xl" playback={PLAYBACK} sizes="100vw" title={PLAYER_TITLE} />
-      </Player>
+      <VideoPlayer poster={PLAYBACK.poster} title="Module boundaries">
+        <RecordingPlayer className="max-w-4xl" playback={PLAYBACK} sizes="100vw" title={PLAYER_TITLE} />
+      </VideoPlayer>
     </IntlProvider>,
   )
 
-describe("VideoPlayer", () => {
+describe("RecordingPlayer", () => {
   it("loads the storyboard for seek previews and every caption track", () => {
     const { container } = renderPlayer("en-US")
     const tracks = [...container.querySelectorAll("track")].map((track) => ({
@@ -78,8 +78,8 @@ describe("VideoPlayer", () => {
     const onProgress = vi.fn<(seconds: number) => void>()
     const { container } = render(
       <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
-        <Player poster={PLAYBACK.poster} title="Module boundaries">
-          <VideoPlayer
+        <VideoPlayer poster={PLAYBACK.poster} title="Module boundaries">
+          <RecordingPlayer
             onEnded={onEnded}
             onPause={onPause}
             onProgress={onProgress}
@@ -88,7 +88,7 @@ describe("VideoPlayer", () => {
             startAt={42.5}
             title={PLAYER_TITLE}
           />
-        </Player>
+        </VideoPlayer>
       </IntlProvider>,
     )
 

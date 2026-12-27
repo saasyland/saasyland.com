@@ -16,7 +16,9 @@ import { currencyCodeField } from "~/src/modules/_core/utils/zod-fields"
 import { LICENSE_STATUS, REVOCATION_NOTICE_PURPOSES, type RevokedLicenseStatus } from "~/src/modules/license/license.constants"
 import { localizedTierName } from "~/src/modules/license/license.utils"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
+import type { Order } from "~/src/modules/order/order.types"
 import { orderLocale } from "~/src/modules/order/order.utils"
+import type { User } from "~/src/modules/user/user.types"
 
 import { localizedUrl } from "~/src/lib/seo/seo"
 
@@ -29,8 +31,8 @@ import {
 import { ROUTES } from "~/src/routes"
 
 interface LicenseRevocation {
-  readonly polarOrderId: string
-  readonly recipient: Readonly<{ email: string; id: string }>
+  readonly polarOrderId: Order["select"]["id"]
+  readonly recipient: Readonly<Pick<User["select"], "email" | "id">>
   readonly status: RevokedLicenseStatus
 }
 

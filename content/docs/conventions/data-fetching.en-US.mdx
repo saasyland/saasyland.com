@@ -123,10 +123,11 @@ A `"static"` read also ignores invalidation: it returns cached data even after a
 A component spreads the mutation options into `useMutation` and adds only its own callbacks. After a successful write it invalidates the module's prefix, then gives feedback:
 
 ```tsx title="src/hooks/use-lesson-form.ts"
-export const useLessonForm = (lesson: Course["editorLesson"]) => {
+export const useLessonForm = () => {
   const t = useTranslations("pages.admin.courses.lessonEditor")
   const queryClient = useQueryClient()
-  const refuseTakenSlug = useSlugConflict({ controlId: "lesson-slug", message: "lessonSlugTaken" })
+  const lesson = useEditorLesson()
+  const refuseTakenSlug = useSlugConflict(LESSON_SLUG_FIELD)
 
   const update = useMutation({
     ...updateLessonMutation,
@@ -148,7 +149,7 @@ The app calls `setQueryData` only in the four cases below; after any other write
 
 - **Data the server returned.** `replace-license-key-button.tsx` stores the key that `replaceLicenseKey` returns, an [update from a mutation response](https://tanstack.com/query/latest/docs/framework/react/guides/updates-from-mutation-responses). `loadLesson` in `get-lesson.ts` stores the lesson query's own answer, which it fetches itself for a preload, unless `getLesson` answers `withheld: true`.
 - **An item the server deleted, when the source reads from a replica that lags.** `deactivate-activation-button.tsx` removes the freed machine from the cached list once `deactivateLicense` succeeds, because Polar can still list it for a moment ([Customer screens](/docs/features/licences#customer-screens)).
-- **An optimistic update.** `use-curriculum-order.ts` shows the new order before the save answers and puts the previous order back when the save fails, as TanStack Query's guide to [optimistic updates](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates) describes. Every change made in the course editor, a move, a chapter added, edited or deleted, a lesson added or deleted, the course details or cover saved, or the end of a lesson video upload, goes through `courseEditorMutation` in `src/modules/course/course.utils.ts`. It gives them one shared [scope](https://tanstack.com/query/latest/docs/framework/react/guides/mutations#mutation-scopes), so they run one after another, and invalidates only when the last of them settles, before that change's own callbacks run, so no refetch shows the server's order while a move is still saving.
+- **An order the server has saved.** Once a move in the curriculum or among a lesson's materials is saved, its order is written into the cached course, so it stays on screen while another change still waits, or when the course cannot be fetched again. The list gives `courseEditorMutation` the function that does so, `applySaved`, and before it runs, a fetch that is still running is cancelled, as the button for the freed machine does below. Every change made in the course editor, a move, a chapter added, edited or deleted, a lesson added or deleted, a lesson's material deleted, the course details or cover saved, or the end of a lesson video upload, goes through `courseEditorMutation` in `src/modules/course/course.utils.ts`. It gives them one shared [scope](https://tanstack.com/query/latest/docs/framework/react/guides/mutations#mutation-scopes), so they run one after another, and invalidates only when the last of them settles. After a success it waits for that fetch before the change's own callbacks run, so a dialog closes on fresh data. After a failure it does not wait, so the message shows at once. `applySaved` runs before that fetch: `onSuccess` runs after it, so an older order would replace fresh data there.
 - **The session.** When the signed-in user changes, `loadRouteSession` in `auth.routes.ts` removes the previous user's data with `removeUserData` and stores the new session, so no private data survives a sign-out or an account switch. See [Public queries](#public-queries).
 
 For the freed machine, the button first cancels a read of the key that is still running, as TanStack Query's optimistic updates guide does, so that read's answer cannot bring the machine back. Then it filters the list that the cache holds through an updater, not the list it rendered:
@@ -164,9 +165,9 @@ For the freed machine, the button first cancels a read of the key that is still 
     },
 ```
 
-A list that only needs to show its own changes while they save writes nothing to the cache: `lesson-materials-list.tsx` reads the moves still pending with `useMutationState` and places them over the lesson's materials with `placeItems`, as TanStack Query's [optimistic updates via the UI](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates#via-the-ui) shows. A failed move simply leaves the pending list, and a saved one stays pending until the lesson has reloaded, so the order never jumps back.
+A list that shows its own changes while they save writes none of them to the cache before the server confirms them. `use-curriculum-order.ts` and `lesson-materials-list.tsx` read the moves still pending with `useMutationState` and place the last one over the stored list, with `curriculumInOrder` and `itemsInOrder`, as TanStack Query's [optimistic updates via the UI](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates#via-the-ui) shows. The last one is enough, because each move saves the whole order. A failed move simply leaves the pending list, even when the fetch after it fails too, and a saved one stays pending while the fetch after it runs, so the order does not jump back in between.
 
-Outside an optimistic update that rolls back when it fails, never write data the server has not confirmed.
+Never write data the server has not confirmed.
 
 ## Related pages
 

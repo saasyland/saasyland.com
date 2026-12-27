@@ -123,10 +123,11 @@ Odczyt `"static"` ignoruje też unieważnianie: zwraca dane z cache nawet po tym
 Komponent rozwija opcje mutacji w `useMutation` operatorem spread i dodaje tylko własne callbacki. Po udanym zapisie unieważnia prefiks modułu, a następnie pokazuje komunikat:
 
 ```tsx title="src/hooks/use-lesson-form.ts"
-export const useLessonForm = (lesson: Course["editorLesson"]) => {
+export const useLessonForm = () => {
   const t = useTranslations("pages.admin.courses.lessonEditor")
   const queryClient = useQueryClient()
-  const refuseTakenSlug = useSlugConflict({ controlId: "lesson-slug", message: "lessonSlugTaken" })
+  const lesson = useEditorLesson()
+  const refuseTakenSlug = useSlugConflict(LESSON_SLUG_FIELD)
 
   const update = useMutation({
     ...updateLessonMutation,
@@ -148,7 +149,7 @@ Aplikacja wywołuje `setQueryData` tylko w czterech przypadkach poniżej; po ka�
 
 - **Dane zwrócone przez serwer.** `replace-license-key-button.tsx` zapisuje klucz, który zwraca `replaceLicenseKey`, czyli [aktualizację z odpowiedzi mutacji](https://tanstack.com/query/latest/docs/framework/react/guides/updates-from-mutation-responses). `loadLesson` w `get-lesson.ts` zapisuje odpowiedź samego zapytania o lekcję, którą sam pobiera przy wstępnym ładowaniu, chyba że `getLesson` zwróci `withheld: true`.
 - **Element usunięty przez serwer, gdy źródło czyta z opóźnionej repliki.** `deactivate-activation-button.tsx` usuwa zwolnione urządzenie z listy w cache, gdy tylko `deactivateLicense` się powiedzie, bo Polar jeszcze przez chwilę może je pokazywać ([Ekrany klienta](/docs/features/licences#customer-screens)).
-- **Aktualizacja optymistyczna.** `use-curriculum-order.ts` pokazuje nową kolejność, zanim zapis odpowie, i przywraca poprzednią, gdy zapis się nie powiedzie, tak jak opisuje to przewodnik TanStack Query po [aktualizacjach optymistycznych](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates). Każda zmiana w edytorze kursu, czyli przesunięcie, dodanie, edycja lub usunięcie rozdziału, dodanie lub usunięcie lekcji, zapisanie szczegółów lub okładki kursu albo zakończenie przesyłania wideo lekcji, przechodzi przez `courseEditorMutation` w `src/modules/course/course.utils.ts`. Funkcja daje im jeden wspólny [zakres](https://tanstack.com/query/latest/docs/framework/react/guides/mutations#mutation-scopes), więc wykonują się jedna po drugiej, i unieważnia dane dopiero wtedy, gdy zakończy się ostatnia z nich, jeszcze przed własnymi callbackami tej zmiany. Dzięki temu żadne ponowne pobranie nie pokazuje kolejności z serwera, gdy przesunięcie wciąż się zapisuje.
+- **Kolejność zapisana przez serwer.** Gdy przesunięcie w programie kursu albo wśród materiałów lekcji zostanie zapisane, jego kolejność trafia do kursu w cache. Dzięki temu zostaje ona na ekranie, gdy kolejna zmiana jeszcze czeka albo gdy kursu nie da się pobrać ponownie. Lista przekazuje do `courseEditorMutation` funkcję, która to robi, `applySaved`, a przed jej uruchomieniem trwające pobieranie jest przerywane, tak jak robi to niżej przycisk przy zwolnionym urządzeniu. Każda zmiana w edytorze kursu, czyli przesunięcie, dodanie, edycja lub usunięcie rozdziału, dodanie lub usunięcie lekcji, usunięcie materiału lekcji, zapisanie szczegółów lub okładki kursu albo zakończenie przesyłania wideo lekcji, przechodzi przez `courseEditorMutation` w `src/modules/course/course.utils.ts`. Funkcja daje im jeden wspólny [zakres](https://tanstack.com/query/latest/docs/framework/react/guides/mutations#mutation-scopes), więc wykonują się jedna po drugiej, i unieważnia dane dopiero wtedy, gdy zakończy się ostatnia z nich. Po udanej zmianie czeka na to pobranie, zanim uruchomi jej własne callbacki, więc okno dialogowe zamyka się, gdy dane są już świeże. Po błędzie nie czeka, więc komunikat pojawia się od razu. `applySaved` działa przed tym pobraniem: `onSuccess` działa dopiero po nim, więc starsza kolejność zastąpiłaby tam świeże dane.
 - **Sesja.** Gdy zmienia się zalogowany użytkownik, `loadRouteSession` w `auth.routes.ts` usuwa dane poprzedniego użytkownika za pomocą `removeUserData` i zapisuje nową sesję, więc żadne prywatne dane nie przetrwają wylogowania ani zmiany konta. Zobacz [Publiczne zapytania](#public-queries).
 
 Przy zwolnionym urządzeniu przycisk najpierw przerywa odczyt klucza, który jeszcze trwa, tak jak robi to przewodnik TanStack Query po aktualizacjach optymistycznych, żeby odpowiedź tego odczytu nie przywróciła urządzenia. Potem filtruje funkcją aktualizującą listę, którą trzyma cache, a nie tę, którą wyrenderował:
@@ -164,9 +165,9 @@ Przy zwolnionym urządzeniu przycisk najpierw przerywa odczyt klucza, który jes
     },
 ```
 
-Lista, która ma pokazać tylko własne zmiany w trakcie ich zapisywania, nie zapisuje niczego w cache: `lesson-materials-list.tsx` odczytuje oczekujące przesunięcia przez `useMutationState` i nakłada je na materiały lekcji przez `placeItems`, tak jak pokazują [aktualizacje optymistyczne przez UI](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates#via-the-ui) w TanStack Query. Nieudane przesunięcie po prostu przestaje oczekiwać, a zapisane oczekuje, aż lekcja wczyta się ponownie, więc kolejność nigdy nie wraca do poprzedniej.
+Lista, która pokazuje własne zmiany w trakcie ich zapisywania, nie wpisuje żadnej z nich do cache, dopóki serwer jej nie potwierdzi. `use-curriculum-order.ts` i `lesson-materials-list.tsx` odczytują oczekujące przesunięcia przez `useMutationState` i nakładają ostatnie z nich na zapisaną listę, przez `curriculumInOrder` i `itemsInOrder`, tak jak pokazują [aktualizacje optymistyczne przez UI](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates#via-the-ui) w TanStack Query. Ostatnie wystarczy, bo każde przesunięcie zapisuje całą kolejność. Nieudane przesunięcie po prostu przestaje oczekiwać, nawet gdy pobranie po nim też się nie powiedzie, a zapisane oczekuje przez cały czas pobierania, które po nim następuje, więc w międzyczasie kolejność nie wraca do poprzedniej.
 
-Poza aktualizacją optymistyczną, którą błąd wycofuje, nigdy nie zapisuj danych, których serwer nie potwierdził.
+Nigdy nie zapisuj w cache danych, których serwer nie potwierdził.
 
 ## Powiązane strony
 

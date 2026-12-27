@@ -15,18 +15,18 @@ import type { replaceLessonVideoMutation } from "~/src/modules/lesson/use-cases/
 import type { setLessonFormatMutation } from "~/src/modules/lesson/use-cases/set-lesson-format"
 import type { retryVideoUploadMutation } from "~/src/modules/video-upload/use-cases/retry-video-upload"
 import {
+  LOCAL_UPLOAD_PHASE,
   VIDEO_UPLOAD_FAILURE,
   VIDEO_UPLOAD_MAX_BYTES,
   VIDEO_UPLOAD_MUTATION_KEYS,
   VIDEO_UPLOAD_STATUS,
 } from "~/src/modules/video-upload/video-upload.constants"
+import type { LocalVideoUpload } from "~/src/modules/video-upload/video-upload.transfer"
 import type { deleteVideoMutation } from "~/src/modules/video/use-cases/delete-video"
 import { videoPlaybackQuery } from "~/src/modules/video/use-cases/get-video-playback"
 import { getVideosPageQuery } from "~/src/modules/video/use-cases/get-videos"
 import { VIDEO_LIBRARY_PAGE_SIZE, VIDEO_MUTATION_KEYS } from "~/src/modules/video/video.constants"
 import type { Video } from "~/src/modules/video/video.types"
-
-import { LOCAL_UPLOAD_PHASE, type LocalVideoUpload } from "~/src/hooks/use-video-upload"
 
 import { fill } from "~/src/lib/testing/lib/fill"
 import { present } from "~/src/lib/testing/lib/present"
@@ -73,8 +73,8 @@ vi.mock(import("~/src/modules/video-upload/use-cases/retry-video-upload"), () =>
 vi.mock(import("~/src/modules/video/use-cases/delete-video"), () => ({
   deleteVideoMutation: { mutationFn: mocks.deleteVideo, mutationKey: VIDEO_MUTATION_KEYS.DELETE },
 }))
-vi.mock(import("~/src/presentation/components/custom/courses/video-player"), () => ({
-  VideoPlayer: ({ playback }: { readonly playback: Video["playback"] }) => <div data-src={playback.src} data-testid="video-player" />,
+vi.mock(import("~/src/presentation/components/custom/courses/recording-player"), () => ({
+  RecordingPlayer: ({ playback }: { readonly playback: Video["playback"] }) => <div data-src={playback.src} data-testid="video-player" />,
 }))
 
 const { video: copy } = labels.lessonEditor

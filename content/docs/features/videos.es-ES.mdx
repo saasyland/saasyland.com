@@ -15,7 +15,7 @@ Un vídeo pertenece a las lecciones que lo reproducen. En la consola de administ
 - **Codificación**: `bun run video:encode:<environment>` codifica con FFmpeg, en el ordenador que lo ejecuta, cada grabación subida, sube los streams a R2, registra el vídeo y lo pone en su lección. Consulta [Codificar las subidas](#encode-the-uploads).
 - **Publicación desde la línea de comandos**: `bun run video:publish:<environment> <file> --title "…"` codifica un archivo en tu ordenador y lo registra sin ninguna lección. Aparece en **Usar un vídeo existente**. Consulta [Publicar una grabación desde tu ordenador](#publish-a-recording-from-your-machine).
 - **Entrega**: `/media/<expiry>.<signature>/<videoId>/<file>` sirve los archivos al reproductor (consulta [Cloudflare R2](/docs/integrations/cloudflare-r2)).
-- **Reproductor**: `VideoPlayer` (`src/presentation/components/custom/courses/video-player.tsx`) usa Video.js 10 con su propio motor HLS. Muestra controles de calidad, velocidad, subtítulos, picture-in-picture y pantalla completa, vistas previas al buscar a partir del storyboard y etiquetas en el idioma de la página.
+- **Reproductor**: `RecordingPlayer` (`src/presentation/components/custom/courses/recording-player.tsx`) usa Video.js 10 con su propio motor HLS. Muestra controles de calidad, velocidad, subtítulos, picture-in-picture y pantalla completa, vistas previas al buscar a partir del storyboard y etiquetas en el idioma de la página.
 
 Las lecciones de los cursos reproducen estos vídeos: la columna `video_id` de una lección apunta a una fila de la tabla `video`, y `getLesson` y `getLessonPlayback` firman las rutas solo para los espectadores que pueden ver esa lección. Consulta [Cursos](/docs/features/courses).
 

@@ -7,9 +7,10 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { license } from "~/src/modules/license/license.schema"
 import type { LicenseUpgrade } from "~/src/modules/license/license.utils"
 import { matchActivationLimit } from "~/src/modules/license/use-cases/match-activation-limit"
+import type { User } from "~/src/modules/user/user.types"
 
 interface RevertLicenseUpgradeInput extends LicenseUpgrade {
-  readonly userId: string
+  readonly userId: User["select"]["id"]
 }
 
 export const revertLicenseUpgrade = async ({ origin, tier, userId }: RevertLicenseUpgradeInput): Promise<void> => {

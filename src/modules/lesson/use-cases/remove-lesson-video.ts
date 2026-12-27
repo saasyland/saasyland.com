@@ -28,6 +28,7 @@ export const removeLessonVideo = createServerFn({ method: "POST" })
 
     const users = db.select({ id: lesson.id }).from(lesson).where(eq(lesson.videoId, video.id))
     const unusedVideo = and(eq(video.id, attached.videoId), notExists(users))
+
     const [, [removed]] = await db.batch([
       db
         .update(lesson)

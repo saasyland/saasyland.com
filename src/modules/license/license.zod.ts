@@ -33,10 +33,6 @@ const assignUnlicensedOrder = zod.object({
   userId: zod.string().min(MIN_FIELD_LENGTH, { error: LICENSE_ASSIGNMENT_VALIDATION.ACCOUNT_REQUIRED }),
 })
 
-const resendPurchaseConfirmation = getUserLicense
-
-const revokeUserLicense = getUserLicense
-
 const getUserActivations = zod.object({
   userIds: zod.array(idField).min(MIN_FIELD_LENGTH).max(DEFAULT_PAGE_SIZE),
 })
@@ -51,8 +47,8 @@ export const licenseZodSchemas = {
   getUpgradePrice,
   getUserActivations,
   getUserLicense,
-  resendPurchaseConfirmation,
-  revokeUserLicense,
+  resendPurchaseConfirmation: getUserLicense,
+  revokeUserLicense: getUserLicense,
   startCheckout,
 }
 

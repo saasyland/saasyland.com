@@ -17,7 +17,7 @@ import { DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/comp
 import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu"
 import { ConfirmDialog } from "~/src/presentation/components/custom/feedback/confirm-dialog"
 
-export const InvitationActions = ({ row }: { readonly row: Invitation["open"] }): JSX.Element => {
+export const InvitationActions = ({ invitation }: { readonly invitation: Invitation["open"] }): JSX.Element => {
   const t = useTranslations("pages.admin.users.invitations")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
@@ -47,11 +47,11 @@ export const InvitationActions = ({ row }: { readonly row: Invitation["open"] })
 
   return (
     <div className="flex justify-end">
-      <RowMenu isPending={resend.isPending || revoke.isPending} label={t("menu", { email: row.email })}>
+      <RowMenu isPending={resend.isPending || revoke.isPending} label={t("menu", { email: invitation.email })}>
         <DropdownMenuItem
-          aria-label={t("resendLabel", { email: row.email })}
+          aria-label={t("resendLabel", { email: invitation.email })}
           onAction={() => {
-            resend.mutate({ id: row.id })
+            resend.mutate({ id: invitation.id })
           }}
           textValue={t("resend")}
         >
@@ -60,7 +60,7 @@ export const InvitationActions = ({ row }: { readonly row: Invitation["open"] })
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          aria-label={t("revokeLabel", { email: row.email })}
+          aria-label={t("revokeLabel", { email: invitation.email })}
           onAction={() => {
             setIsRevoking(true)
           }}
@@ -76,9 +76,9 @@ export const InvitationActions = ({ row }: { readonly row: Invitation["open"] })
         onOpenChange={setIsRevoking}
         cancel={t("revokeDialog.cancel")}
         confirm={t("revokeDialog.confirm")}
-        description={t("revokeDialog.description", { email: row.email })}
+        description={t("revokeDialog.description", { email: invitation.email })}
         onPress={() => {
-          revoke.mutate({ id: row.id })
+          revoke.mutate({ id: invitation.id })
         }}
         title={t("revokeDialog.title")}
       />

@@ -39,10 +39,8 @@ const readCatalogue = async (source: SqliteRemoteDatabase) => {
   return { chapters, courses, files, lessons, links, retired }
 }
 
-type Catalogue = Awaited<ReturnType<typeof readCatalogue>>
-
 interface CatalogueCopy {
-  readonly catalogue: Catalogue
+  readonly catalogue: Awaited<ReturnType<typeof readCatalogue>>
   readonly target: SqliteRemoteDatabase
 }
 
@@ -109,6 +107,7 @@ const upserts = ({ catalogue: { chapters, courses, lessons, links }, target }: C
 const refuseMissingRows = async ({ catalogue: { chapters, courses, lessons, links }, target }: CatalogueCopy): Promise<void> => {
   const courseIds = idsOf(courses)
   const linkIds = idsOf(links)
+
   const found = await Promise.all([
     target.$count(course, inArray(course.id, courseIds)),
     target.$count(chapter, inArray(chapter.courseId, courseIds)),
@@ -131,10 +130,12 @@ export const syncCourses = async ({ source, target }: { readonly source: SqliteR
   await refuseTakenSlug({ catalogue, target })
 
   const { chapters, courses, files, lessons, links } = catalogue
+
   const [removedCourses, removedLinks, removedLessons, removedChapters] = await target.batch([
     ...removals({ catalogue, target }),
     ...upserts({ catalogue, target }),
   ])
+
   await refuseMissingRows({ catalogue, target })
 
   return {

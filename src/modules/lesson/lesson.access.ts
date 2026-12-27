@@ -1,11 +1,12 @@
 import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
+import type { User } from "~/src/modules/user/user.types"
 
 export interface Viewer {
   readonly emailVerified: boolean
   readonly isStaff: boolean
   readonly ownsCourses?: boolean
-  readonly userId: string
+  readonly userId: User["select"]["id"]
 }
 
 interface LessonVisit {

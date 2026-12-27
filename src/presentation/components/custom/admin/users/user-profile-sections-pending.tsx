@@ -6,6 +6,7 @@ import { lessonTitleQuery } from "~/src/modules/lesson/use-cases/get-lesson-titl
 import { userActivationsQuery } from "~/src/modules/license/use-cases/get-user-activations"
 import { userLicenseQuery } from "~/src/modules/license/use-cases/get-user-license"
 import { userOrdersQuery } from "~/src/modules/order/use-cases/get-user-orders"
+import type { User } from "~/src/modules/user/user.types"
 import { userWithdrawalsQuery } from "~/src/modules/withdrawal/use-cases/get-user-withdrawals"
 
 import { UserOrdersPending } from "~/src/presentation/components/custom/admin/payments/user-orders-pending"
@@ -14,7 +15,7 @@ import { UserWithdrawalsPending } from "~/src/presentation/components/custom/adm
 
 interface UserProfileSectionOption {
   readonly key: string
-  readonly load: (context: { readonly queryClient: QueryClient; readonly userId: string }) => Promise<unknown>
+  readonly load: (context: { readonly queryClient: QueryClient; readonly userId: User["select"]["id"] }) => Promise<unknown>
   readonly Pending: () => JSX.Element
 }
 

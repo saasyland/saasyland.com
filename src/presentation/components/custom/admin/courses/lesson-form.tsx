@@ -4,7 +4,7 @@ import { useTranslations } from "use-intl/react"
 
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
-import { LESSON_ACCESS_LEVELS, LESSON_FORMAT, LESSON_STATUSES } from "~/src/modules/lesson/lesson.constants"
+import { LESSON_ACCESS_LEVELS, LESSON_FORMAT, LESSON_SLUG_FIELD, LESSON_STATUSES } from "~/src/modules/lesson/lesson.constants"
 
 import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
 import { useEditorLesson } from "~/src/hooks/use-editor-lesson"
@@ -27,7 +27,8 @@ export const LessonForm = (): JSX.Element => {
   const lesson = useEditorLesson()
 
   const { holders } = useCourseAccessNames()
-  const { form, isPending, languages } = useLessonForm(lesson)
+
+  const { form, isPending, languages } = useLessonForm()
 
   return (
     <form
@@ -50,8 +51,8 @@ export const LessonForm = (): JSX.Element => {
 
             <form.Field name="slug">
               {(field) => (
-                <LocalizedTextField className="font-mono" field={field} id="lesson-slug" label={t("lesson.slug")}>
-                  <CourseFieldError field={field} fieldId="lesson-slug" />
+                <LocalizedTextField className="font-mono" field={field} id={LESSON_SLUG_FIELD.controlId} label={t("lesson.slug")}>
+                  <CourseFieldError field={field} fieldId={LESSON_SLUG_FIELD.controlId} />
                 </LocalizedTextField>
               )}
             </form.Field>

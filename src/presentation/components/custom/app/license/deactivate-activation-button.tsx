@@ -6,6 +6,7 @@ import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
 import type { LicenseTier } from "~/src/modules/license/license.constants"
+import type { License } from "~/src/modules/license/license.types"
 import { deactivateLicenseMutation } from "~/src/modules/license/use-cases/deactivate-license"
 import { licenseActivationsQuery } from "~/src/modules/license/use-cases/get-current-license-activations"
 
@@ -21,7 +22,7 @@ import { ConfirmDialog } from "~/src/presentation/components/custom/feedback/con
 interface DeactivateActivationButtonProps {
   readonly activationId: string
   readonly machine: string
-  readonly polarLicenseKeyId: string
+  readonly polarLicenseKeyId: NonNullable<License["select"]["polarLicenseKeyId"]>
   readonly tier: LicenseTier
 }
 

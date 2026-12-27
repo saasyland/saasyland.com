@@ -120,16 +120,14 @@ const createCategory = zod.object({
   name: zod.string().min(MIN_FIELD_LENGTH, { error: "nameRequired" }).max(CATEGORY_NAME_MAX_LENGTH, { error: "nameMaxLength" }),
   visibility: categoryVisibilitySchema.exactOptional(),
 })
-
-const deleteCategory = categoryIdInput
 ```
 
 ```ts title="src/modules/category/category.zod.ts"
 export const categoryZodSchemas = {
   createCategory,
-  deleteCategory,
+  deleteCategory: categoryIdInput,
   getCategories,
-  getCategory,
+  getCategory: categoryIdInput,
   updateCategory,
 }
 ```

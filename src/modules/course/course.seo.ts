@@ -1,0 +1,179 @@
+import * as zod from "zod"
+
+import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+
+import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import {
+  type BreadcrumbItem,
+  HOME_BREADCRUMB,
+  ORGANIZATION,
+  SCHEMA_CONTEXT,
+  type StructuredDataNode,
+  WEB_PAGE_TYPE,
+} from "~/src/modules/_core/constants/seo"
+import { MILLISECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
+import { COURSE_COVER_SIZE, COURSE_MODE, COURSE_OFFER_CATEGORY } from "~/src/modules/course/course.constants"
+import { COURSE_COVER_FORMATS, courseCoverImage } from "~/src/modules/course/course.cover"
+import type { Course } from "~/src/modules/course/course.types"
+import { courseLessons, coursePath, lessonPath } from "~/src/modules/course/course.utils"
+import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
+import { lessonTotals } from "~/src/modules/lesson/lesson.utils"
+import { OFFERED_COURSE_TIER } from "~/src/modules/license/license.constants"
+
+import { TIER_PRICES } from "~/src/data/license"
+
+import { formatOfFile } from "~/src/lib/files/file-format"
+import { type ShareImage, absoluteUrl, breadcrumbList, buildWebPageStructuredData, fittingTitle, localizedUrl } from "~/src/lib/seo/seo"
+
+import { APP_URL } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
+
+const shareImageSchema = zod.object({ cover: zod.string(), title: zod.string() }).transform(({ cover, title }, context): ShareImage => {
+  const format = formatOfFile({ formats: COURSE_COVER_FORMATS, name: cover })
+  if (format) {
+    return { ...COURSE_COVER_SIZE, alt: title, path: courseCoverImage(cover).src, type: format.contentType }
+  }
+
+  context.addIssue({ code: "custom", input: cover, message: "coverTypeUnknown" })
+
+  return zod.NEVER
+})
+
+export const courseShareImage = (course: Pick<Course["page"]["course"], "cover" | "title">): ShareImage | undefined =>
+  shareImageSchema.safeParse(course).data
+
+export const lessonPageTitle = ({ course, lesson }: { readonly course: string; readonly lesson: string }): string =>
+  fittingTitle({ full: `${lesson} · ${course}`, short: lesson })
+
+const offerCategory = (lessons: readonly Course["pageLesson"][]): string => {
+  if (lessons.every((lesson) => lesson.access !== LESSON_ACCESS.PAID)) {
+    return COURSE_OFFER_CATEGORY.FREE
+  }
+
+  const isPartlyOpen = lessons.some((lesson) => lesson.access !== LESSON_ACCESS.PAID && !lesson.recording)
+
+  return isPartlyOpen ? COURSE_OFFER_CATEGORY.PARTIALLY_FREE : COURSE_OFFER_CATEGORY.PAID
+}
+
+const courseOffers = ({ category, url }: { readonly category: string; readonly url: string }): StructuredDataNode[] => {
+  const prices = category === COURSE_OFFER_CATEGORY.FREE ? [0] : [TIER_PRICES[OFFERED_COURSE_TIER]]
+
+  return prices.map((price) => ({ "@type": "Offer", category, price, priceCurrency: CURRENCY_FORMAT.currency, url }))
+}
+
+const courseInstance = (lessons: readonly Course["pageLesson"][]): StructuredDataNode => {
+  const minutes = Math.ceil(lessonTotals(lessons).durationMs / MILLISECONDS_PER_MINUTE)
+  const instance = { "@type": "CourseInstance", courseMode: COURSE_MODE.ONLINE }
+
+  return minutes > 0 ? { ...instance, courseWorkload: `PT${minutes}M` } : instance
+}
+
+const optionalList = ({ items, key }: { readonly items: readonly string[]; readonly key: string }): StructuredDataNode =>
+  items.length === 0 ? {} : { [key]: items }
+
+const courseTrail = ({
+  catalogue,
+  course,
+}: {
+  readonly catalogue: string
+  readonly course: Pick<Course["page"]["course"], "slug" | "title">
+}): BreadcrumbItem[] => [
+  { name: catalogue, pathname: ROUTES.COURSES },
+  { name: course.title, pathname: coursePath(course.slug) },
+]
+
+export const courseStructuredData = ({
+  catalogue,
+  level,
+  locale,
+  page,
+}: {
+  readonly catalogue: string
+  readonly level: string
+  readonly locale: SupportedLocale
+  readonly page: Course["page"]
+}): StructuredDataNode => {
+  const lessons = courseLessons(page)
+  const pathname = coursePath(page.course.slug)
+  const url = localizedUrl({ baseUrl: APP_URL, locale, pathname })
+  const category = offerCategory(lessons)
+  const image = courseShareImage(page.course)
+
+  return {
+    "@context": SCHEMA_CONTEXT,
+    "@graph": [
+      {
+        "@id": `${url}#course`,
+        "@type": "Course",
+        description: page.course.summary,
+        educationalLevel: level,
+        hasCourseInstance: [courseInstance(lessons)],
+        inLanguage: locale,
+        isAccessibleForFree: category === COURSE_OFFER_CATEGORY.FREE,
+        name: page.course.title,
+        offers: courseOffers({ category, url }),
+        provider: ORGANIZATION,
+        url,
+        ...(image && { image: absoluteUrl({ baseUrl: APP_URL, path: image.path }) }),
+        ...optionalList({ items: page.course.outcomes, key: "teaches" }),
+        ...optionalList({ items: page.course.prerequisites, key: "coursePrerequisites" }),
+      },
+      breadcrumbList({ baseUrl: APP_URL, items: [HOME_BREADCRUMB, ...courseTrail({ catalogue, course: page.course })], locale }),
+    ],
+  }
+}
+
+export const lessonStructuredData = ({
+  catalogue,
+  course,
+  lesson,
+  locale,
+}: {
+  readonly catalogue: string
+  readonly course: Pick<Course["page"]["course"], "slug" | "title">
+  readonly lesson: Pick<Course["pageLesson"], "slug" | "summary" | "title">
+  readonly locale: SupportedLocale
+}): StructuredDataNode =>
+  buildWebPageStructuredData({
+    breadcrumb: lesson.title,
+    description: lesson.summary,
+    locale,
+    parents: courseTrail({ catalogue, course }),
+    pathname: lessonPath({ course: course.slug, lesson: lesson.slug }),
+    title: lessonPageTitle({ course: course.title, lesson: lesson.title }),
+  })
+
+export const catalogueStructuredData = ({
+  breadcrumb,
+  courses,
+  description,
+  locale,
+  title,
+}: {
+  readonly breadcrumb: string
+  readonly courses: readonly Pick<Course["catalogueCourse"], "slug">[]
+  readonly description: string
+  readonly locale: SupportedLocale
+  readonly title: string
+}): StructuredDataNode => {
+  const list = {
+    "@id": `${localizedUrl({ baseUrl: APP_URL, locale, pathname: ROUTES.COURSES })}#courses`,
+    "@type": "ItemList",
+    itemListElement: courses.map((entry, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      url: localizedUrl({ baseUrl: APP_URL, locale, pathname: coursePath(entry.slug) }),
+    })),
+  }
+
+  return buildWebPageStructuredData({
+    about: [list],
+    breadcrumb,
+    description,
+    locale,
+    mainEntity: { "@id": list["@id"] },
+    pathname: ROUTES.COURSES,
+    title,
+    type: WEB_PAGE_TYPE.COLLECTION,
+  })
+}

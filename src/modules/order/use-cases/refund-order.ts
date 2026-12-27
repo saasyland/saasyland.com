@@ -18,6 +18,7 @@ import type { Order } from "~/src/modules/order/order.types"
 import { moneyOf } from "~/src/modules/order/order.utils"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { holdLock } from "~/src/modules/rate-limit/rate-limit.lock"
+import type { User } from "~/src/modules/user/user.types"
 
 import { logger } from "~/src/lib/errors/logger"
 import { attemptExpected } from "~/src/lib/errors/result"
@@ -33,7 +34,7 @@ const earlierRefund = async ({
   orderId,
 }: {
   readonly idempotencyKey: string
-  readonly orderId: string
+  readonly orderId: Order["select"]["id"]
 }): Promise<models.Refund | undefined> => {
   const { items } = await polar.refunds.list({ limit: ORDER_REFUNDS_PER_PAGE, order_id: orderId })
 
@@ -44,7 +45,7 @@ const createRefund = async ({
   actorId,
   options: { amount, idempotencyKey, orderId, ...details },
 }: {
-  readonly actorId: string
+  readonly actorId: User["select"]["id"]
   readonly options: Order["refundOrder"]
 }) => {
   const [live, earlier] = await Promise.all([askPolar(() => polar.orders.get(orderId)), earlierRefund({ idempotencyKey, orderId })])

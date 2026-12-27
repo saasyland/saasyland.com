@@ -123,10 +123,11 @@ Une lecture `"static"` ignore aussi l’invalidation : elle renvoie les donnée
 Un composant étale les options de mutation dans `useMutation` et n’ajoute que ses propres callbacks. Après une écriture réussie, il invalide le préfixe du module, puis donne un retour à l’utilisateur :
 
 ```tsx title="src/hooks/use-lesson-form.ts"
-export const useLessonForm = (lesson: Course["editorLesson"]) => {
+export const useLessonForm = () => {
   const t = useTranslations("pages.admin.courses.lessonEditor")
   const queryClient = useQueryClient()
-  const refuseTakenSlug = useSlugConflict({ controlId: "lesson-slug", message: "lessonSlugTaken" })
+  const lesson = useEditorLesson()
+  const refuseTakenSlug = useSlugConflict(LESSON_SLUG_FIELD)
 
   const update = useMutation({
     ...updateLessonMutation,
@@ -148,7 +149,7 @@ L’application n’appelle `setQueryData` que dans les quatre cas ci-dessous ;
 
 - **Des données renvoyées par le serveur.** `replace-license-key-button.tsx` enregistre la clé que renvoie `replaceLicenseKey`, une [mise à jour à partir de la réponse d’une mutation](https://tanstack.com/query/latest/docs/framework/react/guides/updates-from-mutation-responses). `loadLesson` dans `get-lesson.ts` enregistre la réponse de la query de la leçon elle-même, qu’il récupère lui-même pour un préchargement, sauf si `getLesson` répond avec `withheld: true`.
 - **Un élément supprimé par le serveur, quand la source lit une réplique en retard.** `deactivate-activation-button.tsx` retire la machine libérée de la liste en cache dès que `deactivateLicense` réussit, car Polar peut encore la lister un court instant ([Écrans client](/docs/features/licences#customer-screens)).
-- **Une mise à jour optimiste.** `use-curriculum-order.ts` affiche le nouvel ordre avant la réponse de l’enregistrement et rétablit l’ordre précédent si l’enregistrement échoue, comme le décrit le guide des [mises à jour optimistes](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates) de TanStack Query. Chaque modification de l’éditeur de cours, un déplacement, un chapitre ajouté, modifié ou supprimé, une leçon ajoutée ou supprimée, les détails ou la couverture du cours enregistrés, ou la fin de l’envoi de la vidéo d’une leçon, passe par `courseEditorMutation` dans `src/modules/course/course.utils.ts`. La fonction leur donne un même [scope](https://tanstack.com/query/latest/docs/framework/react/guides/mutations#mutation-scopes), si bien qu’elles s’exécutent l’une après l’autre, et n’invalide que lorsque la dernière se termine, avant les callbacks propres à cette modification : aucun rechargement n’affiche donc l’ordre du serveur pendant qu’un déplacement s’enregistre encore.
+- **Un ordre que le serveur a enregistré.** Dès qu’un déplacement dans le programme ou parmi les ressources d’une leçon est enregistré, son ordre est écrit dans le cours en cache : il reste donc à l’écran pendant qu’une autre modification attend, ou quand le cours ne peut pas être rechargé. La liste passe à `courseEditorMutation` la fonction qui s’en charge, `applySaved`, et avant son exécution, un chargement encore en cours est annulé, comme le fait plus bas le bouton de la machine libérée. Chaque modification de l’éditeur de cours, un déplacement, un chapitre ajouté, modifié ou supprimé, une leçon ajoutée ou supprimée, une ressource d’une leçon supprimée, les détails ou la couverture du cours enregistrés, ou la fin de l’envoi de la vidéo d’une leçon, passe par `courseEditorMutation` dans `src/modules/course/course.utils.ts`. La fonction leur donne un même [scope](https://tanstack.com/query/latest/docs/framework/react/guides/mutations#mutation-scopes), si bien qu’elles s’exécutent l’une après l’autre, et n’invalide que lorsque la dernière se termine. Après une réussite, elle attend ce chargement avant d’exécuter les callbacks propres à la modification, si bien qu’une boîte de dialogue se ferme sur des données fraîches. Après un échec, elle n’attend pas, et le message s’affiche aussitôt. `applySaved` s’exécute avant ce chargement : `onSuccess` s’exécute après, un ordre plus ancien y remplacerait donc des données fraîches.
 - **La session.** Lorsque l’utilisateur connecté change, `loadRouteSession` dans `auth.routes.ts` supprime les données de l’utilisateur précédent avec `removeUserData` et enregistre la nouvelle session, si bien qu’aucune donnée privée ne survit à une déconnexion ou à un changement de compte. Voir [Queries publiques](#public-queries).
 
 Pour la machine libérée, le bouton annule d’abord une lecture de la clé encore en cours, comme le fait le guide des mises à jour optimistes de TanStack Query, pour que sa réponse ne fasse pas revenir la machine. Il filtre ensuite, avec un updater, la liste que contient le cache, et non celle qu’il a rendue :
@@ -164,9 +165,9 @@ Pour la machine libérée, le bouton annule d’abord une lecture de la clé enc
     },
 ```
 
-Une liste qui n’a besoin d’afficher que ses propres changements pendant leur enregistrement n’écrit rien dans le cache : `lesson-materials-list.tsx` lit les déplacements encore en attente avec `useMutationState` et les applique aux ressources de la leçon avec `placeItems`, comme le montrent les [mises à jour optimistes via l’interface](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates#via-the-ui) de TanStack Query. Un déplacement qui échoue cesse simplement d’être en attente, et un déplacement enregistré reste en attente jusqu’au rechargement de la leçon, si bien que l’ordre ne revient jamais en arrière.
+Une liste qui affiche ses propres changements pendant leur enregistrement n’en écrit aucun dans le cache avant que le serveur l’ait confirmé. `use-curriculum-order.ts` et `lesson-materials-list.tsx` lisent les déplacements encore en attente avec `useMutationState` et appliquent le dernier à la liste enregistrée, avec `curriculumInOrder` et `itemsInOrder`, comme le montrent les [mises à jour optimistes via l’interface](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates#via-the-ui) de TanStack Query. Le dernier suffit, car chaque déplacement enregistre l’ordre complet. Un déplacement qui échoue cesse simplement d’être en attente, même si le rechargement qui suit échoue aussi, et un déplacement enregistré reste en attente pendant le rechargement qui suit, si bien que l’ordre ne revient pas en arrière entre-temps.
 
-En dehors d’une mise à jour optimiste qui revient en arrière en cas d’échec, n’écrivez jamais de données que le serveur n’a pas confirmées.
+N’écrivez jamais de données que le serveur n’a pas confirmées.
 
 ## Pages associées
 

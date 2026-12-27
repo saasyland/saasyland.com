@@ -20,6 +20,7 @@ import { fill } from "~/src/lib/testing/lib/fill"
 import { present } from "~/src/lib/testing/lib/present"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
+import { DialogTrigger } from "~/src/presentation/components/shadcn/dialog"
 
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { LessonDialog } from "~/src/presentation/components/custom/admin/courses/lesson-dialog"
@@ -37,7 +38,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock(import("~/src/modules/lesson/use-cases/create-lesson"), () => ({
   createLessonMutation: { mutationFn: mocks.createLesson, mutationKey: LESSON_MUTATION_KEYS.CREATE },
 }))
-vi.mock(import("~/src/hooks/use-video-upload"), async (importOriginal) => ({
+vi.mock(import("~/src/modules/video-upload/video-upload.transfer"), async (importOriginal) => ({
   ...(await importOriginal()),
   uploadLessonVideo: mocks.uploadLessonVideo,
 }))
@@ -49,7 +50,12 @@ const renderDialog = async () => {
   vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
   const { unmount } = renderAdmin({
     queryClient,
-    ui: <LessonDialog chapterId={CHAPTER_ID} trigger={<Button>{labels.curriculum.addLesson}</Button>} />,
+    ui: (
+      <DialogTrigger>
+        <Button>{labels.curriculum.addLesson}</Button>
+        <LessonDialog chapterId={CHAPTER_ID} />
+      </DialogTrigger>
+    ),
   })
   const user = userEvent.setup({ delay: null })
   await user.click(screen.getByRole("button", { name: labels.curriculum.addLesson }))

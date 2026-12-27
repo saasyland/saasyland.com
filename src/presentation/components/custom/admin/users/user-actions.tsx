@@ -43,7 +43,7 @@ const USER_DIALOG = {
   RESET_PASSWORD: "resetPassword",
 } as const
 
-export const UserActions = ({ row: user }: { readonly row: User["select"] }): JSX.Element => {
+export const UserActions = ({ user }: { readonly user: User["select"] }): JSX.Element => {
   const t = useTranslations("pages.admin.users")
   const router = useRouter()
   const queryClient = useQueryClient()

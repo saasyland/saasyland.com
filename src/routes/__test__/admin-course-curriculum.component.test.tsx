@@ -113,6 +113,36 @@ describe("admin course chapters", () => {
     })
   })
 
+  it("opens on an empty form for the next chapter once one is saved, and keeps a closed draft", async () => {
+    const { user } = await renderAdminCourses({ path: `/admin/courses/${COURSE_ID}` })
+    const openDialog = async (): Promise<HTMLElement> => {
+      await user.click(screen.getByRole("button", { name: labels.curriculum.addChapter }))
+
+      return screen.findByRole("dialog")
+    }
+
+    const dialog = await openDialog()
+    await fill({ field: within(dialog).getByLabelText(labels.chapter.title), text: "Launch", user })
+    await user.click(within(dialog).getByRole("button", { name: labels.chapter.save }))
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull()
+    })
+
+    const next = await openDialog()
+
+    expect(within(next).getByLabelText(labels.chapter.title)).toHaveValue("")
+
+    await fill({ field: within(next).getByLabelText(labels.chapter.title), text: "Growth", user })
+    await user.keyboard("{Escape}")
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull()
+    })
+
+    const draft = await openDialog()
+
+    expect(within(draft).getByLabelText(labels.chapter.title)).toHaveValue("Growth")
+  })
+
   it("deletes chapters", async () => {
     const { user } = await renderAdminCourses({ path: `/admin/courses/${COURSE_ID}` })
 

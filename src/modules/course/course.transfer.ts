@@ -13,13 +13,8 @@ import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { nextPosition } from "~/src/modules/_core/utils/ordering"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
-import {
-  COURSE_DOCUMENT,
-  COURSE_DOCUMENT_INVALID,
-  COURSE_IMPORT,
-  COURSE_IMPORT_PROBLEMS_MAX,
-  type CourseDocumentEntity,
-} from "~/src/modules/course/course.constants"
+import type { Chapter } from "~/src/modules/chapter/chapter.types"
+import { COURSE_DOCUMENT, COURSE_DOCUMENT_INVALID, COURSE_IMPORT, COURSE_IMPORT_PROBLEMS_MAX } from "~/src/modules/course/course.constants"
 import { coverObjectKeys } from "~/src/modules/course/course.cover"
 import { course } from "~/src/modules/course/course.schema"
 import type { Course } from "~/src/modules/course/course.types"
@@ -36,16 +31,11 @@ import { removeUploadObjects } from "~/src/modules/video-upload/video-upload.obj
 import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
 import type { VideoUpload } from "~/src/modules/video-upload/video-upload.types"
 import { video } from "~/src/modules/video/video.schema"
+import type { Video } from "~/src/modules/video/video.types"
 
 import { omit } from "~/src/lib/collections/omit"
 import { attempt } from "~/src/lib/errors/result"
 import { formatClock } from "~/src/lib/time/duration"
-
-type DocumentCourse = Course["document"]["courses"][number]
-
-type DocumentChapter = DocumentCourse["chapters"][number]
-
-type DocumentLesson = DocumentChapter["lessons"][number]
 
 const readState = async () => {
   const [courses, chapters, lessons, attachments, videos, uploads] = await db.batch([
@@ -98,7 +88,13 @@ const exportedLesson = ({
   ...(row.videoId && { videoId: row.videoId }),
 })
 
-const requestedCourses = ({ courseId, courses }: { readonly courseId: string; readonly courses: State["courses"] }): State["courses"] => {
+const requestedCourses = ({
+  courseId,
+  courses,
+}: {
+  readonly courseId: Course["select"]["id"]
+  readonly courses: State["courses"]
+}): State["courses"] => {
   if (courseId === "") {
     return courses
   }
@@ -137,14 +133,9 @@ export const exportCourseDocument = async ({ courseId = "" }: Course["exportCour
   }
 }
 
-interface DocumentProblem {
-  readonly message: string
-  readonly path: string
-}
-
 const pathOf = (path: readonly PropertyKey[]): string => path.map(String).join(".")
 
-const problemsOf = (issue: zod.core.$ZodIssue): DocumentProblem[] => {
+const problemsOf = (issue: zod.core.$ZodIssue) => {
   if (issue.code === "unrecognized_keys") {
     return issue.keys.map((key) => ({ message: "keyUnknown", path: pathOf([...issue.path, key]) }))
   }
@@ -185,9 +176,9 @@ interface Plan {
   readonly objectKeys: string[]
   readonly removals: BatchItem<"sqlite">[]
   readonly removeMissing: boolean
-  readonly tallies: Record<CourseDocumentEntity, Tally>
+  readonly tallies: Record<Course["documentEntity"], Tally>
   readonly uploads: VideoUpload["select"][]
-  readonly warnings: { readonly course: string; readonly lesson: string; readonly videoId: string }[]
+  readonly warnings: { readonly course: string; readonly lesson: string; readonly videoId: Video["select"]["id"] }[]
   readonly writes: BatchItem<"sqlite">[]
 }
 
@@ -199,19 +190,17 @@ const matches = ({ current, desired }: { readonly current: object; readonly desi
   return Object.entries(desired).every(([key, value]) => deepEqual(values.get(key), value))
 }
 
-interface Update {
-  readonly statement: () => BatchItem<"sqlite">
-  readonly unchanged: boolean
-}
-
 const planUpdate = ({
   entity,
   plan,
   update: { statement, unchanged },
 }: {
-  readonly entity: CourseDocumentEntity
+  readonly entity: Course["documentEntity"]
   readonly plan: Plan
-  readonly update: Update
+  readonly update: {
+    readonly statement: () => BatchItem<"sqlite">
+    readonly unchanged: boolean
+  }
 }): void => {
   if (unchanged) {
     plan.tallies[entity].unchanged += 1
@@ -228,7 +217,7 @@ const planMissing = ({
   plan,
   statement,
 }: {
-  readonly entity: CourseDocumentEntity
+  readonly entity: Course["documentEntity"]
   readonly plan: Plan
   readonly statement: () => BatchItem<"sqlite">
 }): boolean => {
@@ -244,7 +233,15 @@ const planMissing = ({
   return false
 }
 
-const dropLessonFiles = ({ lessonId, plan, state }: { readonly lessonId: string; readonly plan: Plan; readonly state: State }): void => {
+const dropLessonFiles = ({
+  lessonId,
+  plan,
+  state,
+}: {
+  readonly lessonId: Lesson["select"]["id"]
+  readonly plan: Plan
+  readonly state: State
+}): void => {
   for (const row of rowsOf({ groups: state.attachmentsByLesson, key: lessonId })) {
     const target = attachmentTarget(row)
     if (target.kind === LESSON_ATTACHMENT_KIND.LINK) {
@@ -266,8 +263,8 @@ const planLinks = ({
   plan,
   state,
 }: {
-  readonly lessonId: string
-  readonly links: DocumentLesson["links"]
+  readonly lessonId: Lesson["select"]["id"]
+  readonly links: Course["documentLesson"]["links"]
   readonly plan: Plan
   readonly state: State
 }): void => {
@@ -302,10 +299,10 @@ const planLinks = ({
 }
 
 interface LessonTarget {
-  readonly chapterId: string
-  readonly courseId: string
+  readonly chapterId: Chapter["select"]["id"]
+  readonly courseId: Course["select"]["id"]
   readonly courseSlug: string
-  readonly entry: DocumentLesson
+  readonly entry: Course["documentLesson"]
   readonly position: number
   readonly row: Lesson["select"] | undefined
 }
@@ -359,11 +356,11 @@ const isIncreasing = (values: readonly number[]): boolean =>
 
 interface ChapterTarget {
   readonly id: string
-  readonly lessons: DocumentChapter["lessons"]
+  readonly lessons: Course["document"]["courses"][number]["chapters"][number]["lessons"]
 }
 
 interface CourseTarget {
-  readonly courseId: string
+  readonly courseId: Course["select"]["id"]
   readonly courseSlug: string
 }
 
@@ -375,7 +372,7 @@ const planChapterLessons = ({
   readonly plan: Plan
   readonly state: State
   readonly target: CourseTarget & {
-    readonly chapterId: string
+    readonly chapterId: Chapter["select"]["id"]
     readonly kept: readonly Lesson["select"][]
     readonly placed: readonly Pick<LessonTarget, "entry" | "row">[]
   }
@@ -437,7 +434,7 @@ const planChapters = ({
 }: {
   readonly plan: Plan
   readonly state: State
-  readonly target: CourseTarget & { readonly chapters: DocumentCourse["chapters"] }
+  readonly target: CourseTarget & { readonly chapters: Course["document"]["courses"][number]["chapters"] }
 }): void => {
   const rows = rowsOf({ groups: state.chaptersByCourse, key: owner.courseId })
   const firstPosition = nextPosition(rows) - rows.length
@@ -541,6 +538,7 @@ export const planCourseImport = async ({
   readonly removeMissing: boolean
 }) => {
   const state = await readState()
+
   const plan: Plan = {
     objectKeys: [],
     removals: [],

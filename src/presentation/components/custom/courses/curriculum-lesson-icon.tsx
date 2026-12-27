@@ -5,8 +5,8 @@ import { Check, FileText, Play } from "lucide-react"
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import type { Course } from "~/src/modules/course/course.types"
-import { isAvailable } from "~/src/modules/course/course.utils"
 import { LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
+import { isAvailable } from "~/src/modules/lesson/lesson.utils"
 
 import { CURRICULUM_CLASSES } from "~/src/presentation/styles/classes/courses"
 

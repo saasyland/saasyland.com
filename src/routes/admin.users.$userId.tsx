@@ -44,7 +44,7 @@ const UserProfilePage = (): JSX.Element => {
             <p className="truncate text-sm text-muted-foreground">{user.email}</p>
           </div>
         </div>
-        <UserActions row={user} />
+        <UserActions user={user} />
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,24rem)_1fr]">
         <div className="flex min-w-0 flex-col gap-6">

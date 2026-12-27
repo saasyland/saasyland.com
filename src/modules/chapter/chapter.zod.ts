@@ -7,19 +7,18 @@ const chapterIdInput = zod.object({
   chapterId: idField,
 })
 
-const chapterFields = zod.object({
+const chapterForm = zod.object({
   summary: optionalLocalizedTextSchema,
   title: localizedTextSchema,
 })
 
-const createChapter = chapterFields.extend({ courseId: idField })
+const createChapter = chapterForm.extend({ courseId: idField })
 
-const deleteChapter = chapterIdInput
-
-const updateChapter = chapterFields.extend(chapterIdInput.shape)
+const updateChapter = chapterForm.extend(chapterIdInput.shape)
 
 export const chapterZodSchemas = {
+  chapterForm,
   createChapter,
-  deleteChapter,
+  deleteChapter: chapterIdInput,
   updateChapter,
 }

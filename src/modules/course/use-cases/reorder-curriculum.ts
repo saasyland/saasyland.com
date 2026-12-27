@@ -10,6 +10,7 @@ import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { COURSE_MUTATION_KEYS } from "~/src/modules/course/course.constants"
+import { withoutDeletedRows } from "~/src/modules/course/course.curriculum"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
@@ -39,8 +40,10 @@ export const reorderCurriculum = createServerFn({ method: "POST" })
         .from(lesson)
         .where(eq(lesson.courseId, courseId)),
     ])
-    const chapterIds = chapters.map(({ chapterId }) => chapterId)
-    const lessonIds = chapters.flatMap((entry) => entry.lessonIds)
+
+    const order = withoutDeletedRows({ chapters: storedChapters, lessons: storedLessons, order: chapters })
+    const chapterIds = order.map(({ chapterId }) => chapterId)
+    const lessonIds = order.flatMap((entry) => entry.lessonIds)
 
     if (storedChapters.length === 0) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
@@ -49,16 +52,19 @@ export const reorderCurriculum = createServerFn({ method: "POST" })
     if (sameIds({ stored: storedChapters, wanted: chapterIds }) && sameIds({ stored: storedLessons, wanted: lessonIds })) {
       const storedChapterPlaces = new Set(storedChapters.map(({ id, position }) => placeOf(id, position)))
       const storedLessonPlaces = new Set(storedLessons.map(({ chapterId, id, position }) => placeOf(id, position, chapterId)))
-      const chapterWrites = chapters
+
+      const chapterWrites = order
         .map(({ chapterId }, index) => ({ chapterId, position: index + FIRST_POSITION }))
         .filter(({ chapterId, position }) => !storedChapterPlaces.has(placeOf(chapterId, position)))
         .map(({ chapterId, position }) => db.update(chapter).set({ position }).where(eq(chapter.id, chapterId)))
-      const lessonWrites = chapters
+
+      const lessonWrites = order
         .flatMap((entry) =>
           entry.lessonIds.map((lessonId, index) => ({ chapterId: entry.chapterId, lessonId, position: index + FIRST_POSITION })),
         )
         .filter(({ chapterId, lessonId, position }) => !storedLessonPlaces.has(placeOf(lessonId, position, chapterId)))
         .map(({ chapterId, lessonId, position }) => db.update(lesson).set({ chapterId, position }).where(eq(lesson.id, lessonId)))
+
       const [first, ...rest] = [...chapterWrites, ...lessonWrites]
 
       if (first) {

@@ -37,14 +37,17 @@ export const getCourses = createServerFn({ method: "GET" })
   .validator((input: Course["getCourses"]) => courseZodSchemas.getCourses.parse(input))
   .handler(async ({ data }) => {
     const lessons = count(lesson.id)
+
     const sortColumns = {
       kind: course.kind,
       lessons,
       status: course.status,
       updatedAt: course.updatedAt,
     }
+
     const where = matching({ filters: data.filters, search: data.search })
     const having = and(...withinNumbers({ expression: lessons, range: data.filters.lessons }))
+
     const listed = db
       .select({ id: course.id })
       .from(course)
@@ -53,6 +56,7 @@ export const getCourses = createServerFn({ method: "GET" })
       .groupBy(course.id)
       .having(having)
       .as("listed")
+
     const [rows, totals] = await db.batch([
       db
         .select({

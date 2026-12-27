@@ -3,11 +3,11 @@ import type { JSX } from "react"
 import { useFormatter } from "use-intl/react"
 
 import type { Course } from "~/src/modules/course/course.types"
-import { lessonNumber } from "~/src/modules/course/course.utils"
+import { lessonNumber } from "~/src/modules/lesson/lesson.utils"
 
 interface LessonNumberProps {
   readonly lessons: readonly Pick<Course["pageLesson"], "slug">[]
-  readonly slug: string
+  readonly slug: Course["pageLesson"]["slug"]
 }
 
 export const LessonNumber = ({ lessons, slug }: LessonNumberProps): JSX.Element => {

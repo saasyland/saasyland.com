@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { LESSON_KEY_MOMENTS_MAX_ITEMS } from "~/src/modules/lesson/lesson.constants"
 
@@ -22,7 +22,7 @@ interface LessonFormKeyMomentsProps {
 export const LessonFormKeyMoments = ({ form, locale }: LessonFormKeyMomentsProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.lessonEditor.keyMoments")
 
-  const { addRef, listRef, removeItem } = useEditableList()
+  const { addRef, focusNeighbour, listRef } = useEditableList()
 
   return (
     <form.Field mode="array" name="keyMoments">
@@ -40,13 +40,8 @@ export const LessonFormKeyMoments = ({ form, locale }: LessonFormKeyMomentsProps
             locale={locale}
             moments={field.state.value}
             onRemove={(index) => {
-              removeItem({
-                index,
-
-                remove: () => {
-                  field.removeValue(index)
-                },
-              })
+              focusNeighbour(index)
+              field.removeValue(index)
             }}
             ref={listRef}
           />
@@ -54,7 +49,7 @@ export const LessonFormKeyMoments = ({ form, locale }: LessonFormKeyMomentsProps
             className="self-start"
             isDisabled={field.state.value.length >= LESSON_KEY_MOMENTS_MAX_ITEMS}
             onPress={() => {
-              field.pushValue({ at: "", id: crypto.randomUUID(), label: { [I18N.DEFAULT_LOCALE]: "" } })
+              field.pushValue({ at: "", id: crypto.randomUUID(), label: {} })
             }}
             ref={addRef}
             size="sm"

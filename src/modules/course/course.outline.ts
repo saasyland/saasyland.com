@@ -14,12 +14,13 @@ import { type Viewer, hasLessonAccess, mustConfirmEmail } from "~/src/modules/le
 import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 import { isBeingRecorded, playableVideo } from "~/src/modules/lesson/lesson.playable"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
+import type { User } from "~/src/modules/user/user.types"
 import { video } from "~/src/modules/video/video.schema"
 
-const readChapters = (courseId: string) =>
+const readChapters = (courseId: Course["select"]["id"]) =>
   db.select().from(chapter).where(eq(chapter.courseId, courseId)).orderBy(asc(chapter.position), asc(chapter.id))
 
-const readLessons = (courseId: string) =>
+const readLessons = (courseId: Course["select"]["id"]) =>
   db
     .select({
       access: lesson.access,
@@ -37,27 +38,29 @@ const readLessons = (courseId: string) =>
     .where(and(eq(lesson.courseId, courseId), eq(lesson.status, LESSON_STATUS.PUBLISHED)))
     .orderBy(asc(lesson.position), asc(lesson.id))
 
-const readMaterials = (courseId: string): Promise<number> => {
+const readMaterials = (courseId: Course["select"]["id"]): Promise<number> => {
   const published = and(eq(lesson.courseId, courseId), eq(lesson.status, LESSON_STATUS.PUBLISHED))
   const lessons = db.select({ id: lesson.id }).from(lesson).where(published)
 
   return db.$count(lessonAttachment, inArray(lessonAttachment.lessonId, lessons))
 }
 
-const readProgress = ({ courseId, userId }: { readonly courseId: string; readonly userId: string }) =>
+const readProgress = ({ courseId, userId }: { readonly courseId: Course["select"]["id"]; readonly userId: User["select"]["id"] }) =>
   db
     .select({ completedAt: lessonProgress.completedAt, lessonId: lessonProgress.lessonId, positionMs: lessonProgress.positionMs })
     .from(lessonProgress)
     .innerJoin(lesson, eq(lesson.id, lessonProgress.lessonId))
     .where(and(eq(lessonProgress.userId, userId), eq(lesson.courseId, courseId)))
 
-interface OutlineRequest {
+export const readCourseOutline = async ({
+  course,
+  locale,
+  viewer,
+}: {
   readonly course: Course["select"]
   readonly locale: SupportedLocale
   readonly viewer: Viewer | undefined
-}
-
-export const readCourseOutline = async ({ course, locale, viewer }: OutlineRequest) => {
+}) => {
   const [chapters, lessons, materials, progress] = await Promise.all([
     readChapters(course.id),
     readLessons(course.id),
@@ -66,6 +69,7 @@ export const readCourseOutline = async ({ course, locale, viewer }: OutlineReque
   ])
 
   const progressByLesson = new Map(progress.map((entry) => [entry.lessonId, entry]))
+
   const lessonsByChapter = Map.groupBy(
     lessons.map((entry) => ({
       access: entry.access,

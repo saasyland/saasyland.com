@@ -4,7 +4,7 @@ import { useTranslations } from "use-intl/react"
 
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
-import { COURSE_KINDS, COURSE_LEVELS, COURSE_STATUSES } from "~/src/modules/course/course.constants"
+import { COURSE_KINDS, COURSE_LEVELS, COURSE_SLUG_FIELD, COURSE_STATUSES } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 
 import { useCourseForm } from "~/src/hooks/use-course-form"
@@ -15,8 +15,8 @@ import { FieldGroup } from "~/src/presentation/components/shadcn/field"
 
 import { CourseFieldError } from "~/src/presentation/components/custom/admin/courses/course-field-error"
 import { CourseFormList } from "~/src/presentation/components/custom/admin/courses/course-form-list"
-import { CourseFormTexts } from "~/src/presentation/components/custom/admin/courses/course-form-texts"
 import { CourseIconField } from "~/src/presentation/components/custom/admin/courses/course-icon-field"
+import { CourseTextFields } from "~/src/presentation/components/custom/admin/courses/course-text-fields"
 import { LocalizedTextField } from "~/src/presentation/components/custom/admin/localized-text-field"
 import { OptionField } from "~/src/presentation/components/custom/admin/option-field"
 import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
@@ -43,12 +43,20 @@ export const CourseForm = ({ course }: { readonly course?: Course["select"] }): 
         </CardHeader>
         <CardContent>
           <FieldGroup>
-            <CourseFormTexts form={form} languages={languages} />
+            <CourseTextFields
+              fields={[
+                { id: "title", label: t("courseTitle") },
+                { id: "summary", label: t("summary") },
+              ]}
+              form={form}
+              languages={languages}
+              idPrefix="course"
+            />
 
             <form.Field name="slug">
               {(field) => (
-                <LocalizedTextField className="font-mono" field={field} id="course-slug" label={t("slug")}>
-                  <CourseFieldError field={field} fieldId="course-slug" />
+                <LocalizedTextField className="font-mono" field={field} id={COURSE_SLUG_FIELD.controlId} label={t("slug")}>
+                  <CourseFieldError field={field} fieldId={COURSE_SLUG_FIELD.controlId} />
                 </LocalizedTextField>
               )}
             </form.Field>

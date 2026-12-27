@@ -76,16 +76,15 @@ const AppLayout = (): JSX.Element => {
 ```tsx title="src/presentation/components/custom/admin/courses/chapter-dialog.tsx"
 const route = getRouteApi("/admin/courses/$courseId")
 
-interface ChapterDialogProps {
+interface ChapterDialogProps extends Pick<ComponentProps<typeof Dialog>, "isOpen" | "onOpenChange"> {
   readonly chapter?: Course["editorChapter"]
-  readonly isOpen: boolean
-  readonly onOpenChange: (isOpen: boolean) => void
 }
 
-export const ChapterDialog = ({ chapter, isOpen, onOpenChange }: ChapterDialogProps): JSX.Element => {
+export const ChapterDialog = ({ chapter, ...props }: ChapterDialogProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.chapter")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
+  const dialog = use(OverlayTriggerStateContext)
 
   const { courseId } = route.useParams()
 ```
@@ -120,6 +119,7 @@ export const Wordmark = ({ className, ...props }: Readonly<ComponentProps<"span"
 - **Для всього іншого є краще місце, ніж ефект.** Значення, що випливає з властивостей або стану, обчислюється під час рендеру. Те, що спричиняє подія, відбувається в її обробнику, який також повідомляє батьківський компонент через його колбек. Стан, що має починатися наново, коли змінюється властивість, натомість отримує `key`. Жодне оновлення не запускає інше через ефект, дані надходять із запиту, як описує сторінка [Отримання даних і кешування](/docs/conventions/data-fetching), а робота, що виконується один раз під час запуску застосунку, виконується там, де створюється роутер.
 - **Значення браузера, яким React не керує, читає `useSyncExternalStore`**, чий серверний знімок робить перший рендер у браузері таким самим, як на сервері. `useIsOffline` в `use-is-offline.ts` підписується на події `online` і `offline` та читає `navigator.onLine`, а на сервері з’єднання завжди активне.
 - **Стан зберігає лише те, що користувач змінює на екрані**, як-от відкритий діалог, текст поля пошуку чи варіант, вибраний в елементі керування. `useState` ніколи не зберігає копію властивості, параметра пошуку, значення форми, статусу, помилки чи змінних мутації або даних із кешу запитів: компонент рендерить із джерела, яке й так змінюється тоді, коли має.
+- **Чи відкрито діалог, зберігає React Aria.** Кнопка й діалог, який вона відкриває, лежать в одному `DialogTrigger` або `AlertDialogTrigger`, без `useState`, а форма всередині закриває діалог після збереження через `use(OverlayTriggerStateContext)?.close()`, як у `lesson-dialog.tsx`. Лише діалог, який відкриває пункт меню, отримує `isOpen` і `onOpenChange`, як `chapter-dialog.tsx`, бо меню закривається раніше, ніж відкривається діалог.
 - **Реф зберігає вузол DOM, потрібний імперативному API браузера, або значення, яке читають лише обробники подій**, як-от ідентифікатор таймера. Рендер ніколи не читає реф, і реф ніколи не є прапорцем, що змушує ефект виконатися лише раз. Перш ніж братися за реф, скористайтеся тим, що дають React і браузер: колбек рефа виконується, коли його вузол під’єднано, `flushSync` в обробнику фіксує оновлення, щоб наступний рядок міг перевести фокус на новий вузол або прокрутити до нього, а нативний елемент чи атрибут, як-от `<dialog>` або `popover`, часто зовсім не потребує рефа. Колбек рефа — це функція на рівні модуля, або він походить із `useCallback`, коли читає значення компонента: вбудована функція нова на кожному рендері, тож React від’єднує її та під’єднує знову на кожному коміті.
 
 Жодна автоматична перевірка не знаходить усього цього, тож за цим стежить рев’ю коду, а скіл `review-change` перевіряє кожен пункт.

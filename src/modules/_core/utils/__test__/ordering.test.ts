@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { nextPosition, placeItems, reorder } from "~/src/modules/_core/utils/ordering"
+import { itemsInOrder, nextPosition, reorder } from "~/src/modules/_core/utils/ordering"
 
 const ITEMS = [
   { id: "a", position: 1 },
@@ -57,18 +57,11 @@ describe("ordering", () => {
     expect(reorder({ id: "z", items: ITEMS, position: 1 })).toStrictEqual([])
   })
 
-  it("places items one after another and leaves an unknown item out", () => {
-    const placed = placeItems({
-      items: ITEMS,
-      places: [
-        { id: "d", position: 2 },
-        { id: "a", position: 40 },
-        { id: "z", position: 1 },
-      ],
-    })
+  it("puts items in the order of the given ids, leaves an unknown id out and keeps the items not named at the end", () => {
+    const placed = itemsInOrder({ ids: ["d", "z", "b"], items: ITEMS })
 
-    expect(placed.map(({ id }) => id)).toStrictEqual(["d", "b", "c", "a"])
-    expect(placeItems({ items: ITEMS, places: [] })).toBe(ITEMS)
+    expect(placed.map(({ id }) => id)).toStrictEqual(["d", "b", "a", "c"])
+    expect(itemsInOrder({ ids: [], items: ITEMS })).toStrictEqual(ITEMS)
   })
 
   it("places a new item after the highest position", () => {

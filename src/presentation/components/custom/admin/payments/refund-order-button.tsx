@@ -5,6 +5,7 @@ import { Undo2 } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
+import type { Order } from "~/src/modules/order/order.types"
 import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
@@ -12,7 +13,7 @@ import { Dialog } from "~/src/presentation/components/shadcn/dialog"
 
 import { RefundOrderForm } from "~/src/presentation/components/custom/admin/payments/refund-order-form"
 
-export const RefundOrderButton = ({ orderId }: { readonly orderId: string }): JSX.Element | undefined => {
+export const RefundOrderButton = ({ orderId }: { readonly orderId: Order["select"]["id"] }): JSX.Element | undefined => {
   const t = useTranslations("pages.admin.orders.detail.refund")
   const { polar } = useSuspenseQuery(orderPolarQuery({ orderId })).data
 

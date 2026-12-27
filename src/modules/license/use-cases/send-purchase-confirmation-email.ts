@@ -17,6 +17,7 @@ import { refundDeadline } from "~/src/modules/license/license.refunds"
 import { localizedTierName } from "~/src/modules/license/license.utils"
 import { holdsCourseLicense } from "~/src/modules/license/use-cases/holds-course-license"
 import { orderLocale } from "~/src/modules/order/order.utils"
+import type { User } from "~/src/modules/user/user.types"
 
 import { TIER_SUPPORT, TIER_SUPPORT_PERKS } from "~/src/data/license"
 
@@ -38,7 +39,7 @@ import { ROUTES } from "~/src/routes"
 interface PurchaseConfirmation {
   readonly delivery?: string
   readonly order: Pick<models.Order, "created_at" | "currency" | "id" | "invoice_number" | "metadata" | "total_amount">
-  readonly recipient: Readonly<{ email: string; id: string }>
+  readonly recipient: Readonly<Pick<User["select"], "email" | "id">>
   readonly tier: LicenseTier
   readonly withdrawalConsent: boolean
 }
@@ -57,7 +58,7 @@ const nextSteps = async ({
   userId,
 }: {
   readonly locale: SupportedLocale
-  readonly userId: string
+  readonly userId: User["select"]["id"]
 }): Promise<PurchaseConfirmationStep[]> => {
   if (await holdsCourseLicense(userId)) {
     const messages = await loadNamespace<typeof coursesStepMessages>({ locale, namespace: COURSES_STEP_NAMESPACE })

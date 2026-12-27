@@ -33,7 +33,7 @@ export const CourseCoverCard = (): JSX.Element => {
   const { course } = useSuspenseQuery(courseEditorQuery({ courseId })).data
   const hasCover = Boolean(course.cover)
 
-  const { form, isUploading, remove } = useCourseCoverForm(courseId)
+  const { form, isUploading, remove } = useCourseCoverForm()
 
   return (
     <form

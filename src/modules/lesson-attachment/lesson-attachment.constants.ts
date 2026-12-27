@@ -43,7 +43,7 @@ export const LESSON_ATTACHMENT_MAX_BYTES = LESSON_ATTACHMENT_MAX_MEGABYTES * BYT
 export const LESSON_ATTACHMENT_MUTATION_KEYS = {
   CREATE: ["lessonAttachment", "createLessonAttachment"],
   DELETE: ["lessonAttachment", "deleteLessonAttachment"],
-  MOVE: ["lessonAttachment", "moveLessonAttachment"],
+  REORDER: ["lessonAttachment", "reorderLessonAttachments"],
   UPDATE: ["lessonAttachment", "updateLessonAttachment"],
   UPLOAD: ["lessonAttachment", "uploadLessonAttachment"],
 } as const

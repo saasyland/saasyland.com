@@ -1,57 +1,64 @@
+import { use } from "react"
+
 import { useForm } from "@tanstack/react-form"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { getRouteApi } from "@tanstack/react-router"
+import { OverlayTriggerStateContext } from "react-aria-components"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
 import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
 import { uploadFormData } from "~/src/modules/lesson-attachment/lesson-attachment.files"
+import type { LessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.types"
 import { lessonAttachmentZodSchemas } from "~/src/modules/lesson-attachment/lesson-attachment.zod"
 import { uploadLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/upload-lesson-attachment"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { useFormLocale } from "~/src/hooks/use-form-locale"
 
-const uploadSchema = lessonAttachmentZodSchemas.uploadLessonAttachment.out.pick({ file: true, title: true })
+const route = getRouteApi("/admin/courses/$courseId_/lessons/$lessonId")
 
-interface FileAttachmentValues {
-  readonly file?: File
-  readonly title: LocalizedText
-}
-
-const NEW_FILE: FileAttachmentValues = { title: { [I18N.DEFAULT_LOCALE]: "" } }
-
-export const useFileAttachmentForm = ({ lessonId, onSaved }: { readonly lessonId: string; readonly onSaved: () => void }) => {
+export const useFileAttachmentForm = () => {
   const t = useTranslations("pages.admin.courses.materials")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
+  const dialog = use(OverlayTriggerStateContext)
+
+  const { lessonId } = route.useParams()
 
   const onSuccess = async (): Promise<void> => {
     await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
     toast.success(t("saved"))
-    onSaved()
+    dialog?.close()
   }
+
   const onError = (error: Error): void => {
     toast.error(errorMessage(error))
   }
+
   const upload = useMutation({ ...uploadLessonAttachmentMutation, onError, onSuccess })
 
+  const defaultValues: LessonAttachment["fileForm"] = { title: {} }
+
   const form = useForm({
-    defaultValues: NEW_FILE,
+    defaultValues,
     listeners: { onBlur: validateOnBlur },
 
-    onSubmit: ({ value }) => {
-      const parsed = uploadSchema.parse(value)
-      upload.mutate(uploadFormData({ file: parsed.file.file, lessonId, title: parsed.title }))
+    onSubmit: ({ formApi, value }) => {
+      const parsed = lessonAttachmentZodSchemas.fileForm.parse(value)
+      upload.mutate(uploadFormData({ file: parsed.file.file, lessonId, title: parsed.title }), {
+        onSuccess: () => {
+          formApi.reset()
+        },
+      })
     },
 
-    validators: { onChange: uploadSchema },
+    validators: { onChange: lessonAttachmentZodSchemas.fileForm },
   })
 
-  const languages = useFormLocale({ form, localized: ({ title }) => ({ texts: { title } }) })
+  const languages = useFormLocale({ form, texts: ["title"] })
 
   return { form, isPending: upload.isPending, languages }
 }

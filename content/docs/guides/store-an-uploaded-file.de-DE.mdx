@@ -23,8 +23,13 @@ Die Dateiauswahl, die Prüfung auf dem Server und die Antwort des Workers lesen 
 Setze in den Schlüssel jeder Datei eine neue ID. So geraten zwei Dateien mit demselben Namen nie aneinander, und eine ersetzte Datei bekommt eine neue Adresse, sodass kein Cache die alte ausliefert:
 
 ```ts title="src/modules/lesson-attachment/lesson-attachment.files.ts"
-export const attachmentObjectKey = ({ attachmentId, fileName }: { readonly attachmentId: string; readonly fileName: string }): string =>
-  `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
+export const attachmentObjectKey = ({
+  attachmentId,
+  fileName,
+}: {
+  readonly attachmentId: LessonAttachment["select"]["id"]
+  readonly fileName: string
+}): string => `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
 ```
 
 Wenn der Schlüssel den Namen der hochgeladenen Datei behält, reduziere ihn zuerst auf sichere Zeichen, wie es `attachmentFileName` in derselben Datei tut.

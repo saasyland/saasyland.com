@@ -5,7 +5,6 @@ import { useTranslations } from "use-intl/react"
 
 import { listInvitationsQuery } from "~/src/modules/invitation/use-cases/list-invitations"
 
-import { InvitationActions } from "~/src/presentation/components/custom/admin/users/invitation-actions"
 import { INVITATION_GRID_ID, useInvitationColumns } from "~/src/presentation/components/custom/admin/users/invitation-columns"
 import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
 
@@ -30,7 +29,6 @@ export const InvitationList = (): JSX.Element => {
         emptyDescription={t("emptyDescription")}
         id={INVITATION_GRID_ID}
         label={t("title")}
-        rowActions={InvitationActions}
         search={t("search")}
         selectable
       />

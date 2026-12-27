@@ -4,6 +4,11 @@ import { SECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
 
 export const FIRST_PART_NUMBER = 1
 
+export const LOCAL_UPLOAD_PHASE = {
+  FAILED: "failed",
+  UPLOADING: "uploading",
+} as const
+
 export const PART_FIELDS = {
   PART: "part",
   PART_NUMBER: "partNumber",

@@ -21,11 +21,7 @@ const subscribeToNewsletter = zod.object({
   source: zod.enum(NEWSLETTER_SOURCES).optional(),
 })
 
-const unsubscribeFromNewsletter = zod.object({
-  token: tokenField,
-})
-
-const confirmNewsletterSubscription = zod.object({
+const tokenInput = zod.object({
   token: tokenField,
 })
 
@@ -48,13 +44,11 @@ const listNewsletterSubscribers = paginationSchema.extend({
   sorting: sortingOf(NEWSLETTER_SUBSCRIBER_SORT_COLUMNS),
 })
 
-const getNewSubscribers = periodSchema
-
 export const newsletterSubscriberZodSchemas = {
-  confirmNewsletterSubscription,
-  getNewSubscribers,
+  confirmNewsletterSubscription: tokenInput,
+  getNewSubscribers: periodSchema,
   listNewsletterSubscribers,
   setNewsletterSubscription,
   subscribeToNewsletter,
-  unsubscribeFromNewsletter,
+  unsubscribeFromNewsletter: tokenInput,
 }

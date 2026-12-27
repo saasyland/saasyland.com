@@ -14,9 +14,11 @@ import { fromMinorUnits } from "~/src/modules/_core/utils/currency"
 import { currencyCodeField, localeField } from "~/src/modules/_core/utils/zod-fields"
 import { ORDER_CHECKOUT_METADATA, REVENUE_ORDER_STATUSES } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
+import type { Order } from "~/src/modules/order/order.types"
 import { user } from "~/src/modules/user/user.schema"
 
-export const polarOrderUrl = (orderId: string): string => polarDashboardUrl({ path: ["sales", orderId], server: env.POLAR_SERVER })
+export const polarOrderUrl = (orderId: Order["select"]["id"]): string =>
+  polarDashboardUrl({ path: ["sales", orderId], server: env.POLAR_SERVER })
 
 const orderLocaleSchema = zod.object({ [ORDER_CHECKOUT_METADATA.LOCALE]: localeField })
 

@@ -1,14 +1,14 @@
 import type { JSX } from "react"
 
 import { useQuery } from "@tanstack/react-query"
-import { VideoPlayer as Player } from "@videojs/react/video"
+import { VideoPlayer } from "@videojs/react/video"
 
 import type { Course } from "~/src/modules/course/course.types"
 import { videoPlaybackQuery } from "~/src/modules/video/use-cases/get-video-playback"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { VideoPlayer } from "~/src/presentation/components/custom/courses/video-player"
+import { RecordingPlayer } from "~/src/presentation/components/custom/courses/recording-player"
 
 const PLAYER_SIZES = "(min-width: 80rem) 26rem, calc(100vw - 4rem)"
 
@@ -21,9 +21,9 @@ export const LessonVideoPreview = ({ video }: LessonVideoPreviewProps): JSX.Elem
 
   if (data) {
     return (
-      <Player poster={data.poster} title={video.title}>
-        <VideoPlayer className="overflow-hidden rounded-md" playback={data} sizes={PLAYER_SIZES} title={video.title} />
-      </Player>
+      <VideoPlayer poster={data.poster} title={video.title}>
+        <RecordingPlayer className="overflow-hidden rounded-md" playback={data} sizes={PLAYER_SIZES} title={video.title} />
+      </VideoPlayer>
     )
   }
 

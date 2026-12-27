@@ -15,7 +15,7 @@ Um vídeo pertence às aulas que o reproduzem. Não existe uma página de vídeo
 - **Codificação**: `bun run video:encode:<environment>` codifica com o FFmpeg cada gravação enviada, na máquina que o executa, envia os streams para o R2, registra o vídeo e o coloca na aula dele. Veja [Codificar os envios](#encode-the-uploads).
 - **Publicação pela linha de comando**: `bun run video:publish:<environment> <file> --title "…"` codifica um arquivo na sua máquina e o registra sem aula. Ele aparece em **Usar um vídeo existente**. Veja [Publicar uma gravação da sua máquina](#publish-a-recording-from-your-machine).
 - **Entrega**: `/media/<expiry>.<signature>/<videoId>/<file>` serve os arquivos para o player (veja [Cloudflare R2](/docs/integrations/cloudflare-r2)).
-- **Player**: `VideoPlayer` (`src/presentation/components/custom/courses/video-player.tsx`) usa o Video.js 10 com o seu próprio mecanismo de HLS. Ele mostra controles de qualidade, velocidade, legendas, picture-in-picture e tela cheia, prévias ao buscar a partir do storyboard e rótulos no idioma da página.
+- **Player**: `RecordingPlayer` (`src/presentation/components/custom/courses/recording-player.tsx`) usa o Video.js 10 com o seu próprio mecanismo de HLS. Ele mostra controles de qualidade, velocidade, legendas, picture-in-picture e tela cheia, prévias ao buscar a partir do storyboard e rótulos no idioma da página.
 
 As aulas dos cursos reproduzem esses vídeos: a coluna `video_id` de uma aula aponta para uma linha da tabela `video`, e `getLesson` e `getLessonPlayback` assinam os caminhos apenas para espectadores que podem assistir àquela aula. Veja [Cursos](/docs/features/courses).
 

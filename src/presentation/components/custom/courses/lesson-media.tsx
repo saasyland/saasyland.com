@@ -1,9 +1,9 @@
 import type { JSX, PropsWithChildren } from "react"
 
 import { useQuery } from "@tanstack/react-query"
-import { VideoPlayer as Player } from "@videojs/react/video"
+import { VideoPlayer } from "@videojs/react/video"
 
-import { isPlayable } from "~/src/modules/course/course.utils"
+import { isPlayable } from "~/src/modules/lesson/lesson.utils"
 import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-playback"
 
 import { useLessonPage } from "~/src/hooks/use-lesson-page"
@@ -17,8 +17,8 @@ export const LessonMedia = ({ children }: PropsWithChildren): JSX.Element => {
   })
 
   return (
-    <Player poster={data?.poster} title={lesson.title}>
+    <VideoPlayer poster={data?.poster} title={lesson.title}>
       {children}
-    </Player>
+    </VideoPlayer>
   )
 }

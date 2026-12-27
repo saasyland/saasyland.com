@@ -7,7 +7,7 @@ export type LicenseSummaryStatus = License["select"]["status"] | typeof LICENSE_
 
 export const hasIssuedKey = <Licence extends LicenseKeyState>(
   license?: Licence,
-): license is Licence & { readonly polarLicenseKeyId: string } =>
+): license is Licence & { readonly polarLicenseKeyId: NonNullable<License["select"]["polarLicenseKeyId"]> } =>
   license?.status === LICENSE_STATUS.ACTIVE && Boolean(license.polarLicenseKeyId)
 
 export const licenseSummaryStatus = (license: LicenseKeyState): LicenseSummaryStatus => {

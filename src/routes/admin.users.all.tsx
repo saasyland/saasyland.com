@@ -14,7 +14,6 @@ import { pageHead } from "~/src/lib/seo/seo"
 
 import { AdminUsersAllPending } from "~/src/presentation/components/custom/admin/users/admin-users-all-pending"
 import { CreateUserDialog } from "~/src/presentation/components/custom/admin/users/create-user-dialog"
-import { UserActions } from "~/src/presentation/components/custom/admin/users/user-actions"
 import { USER_GRID_ID, useUserColumns } from "~/src/presentation/components/custom/admin/users/user-columns"
 import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
 
@@ -36,7 +35,6 @@ const UsersAllPage = (): JSX.Element => {
         id={USER_GRID_ID}
         label={t("label")}
         query={(request) => getUsersPageQuery(userZodSchemas.getUsers.parse(request))}
-        rowActions={UserActions}
         search={t("search")}
         selectable
       />

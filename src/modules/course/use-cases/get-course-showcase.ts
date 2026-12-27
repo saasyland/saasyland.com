@@ -9,12 +9,12 @@ import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { COURSE_QUERY_KEYS, COURSE_SHOWCASE, COURSE_STALE_MS, COURSE_STATUS } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
 import type { Course } from "~/src/modules/course/course.types"
-import { lessonTotals } from "~/src/modules/course/course.utils"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { hasLessonAccess } from "~/src/modules/lesson/lesson.access"
 import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 import { isBeingRecorded, playableVideo } from "~/src/modules/lesson/lesson.playable"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
+import { lessonTotals } from "~/src/modules/lesson/lesson.utils"
 import { resolveViewer } from "~/src/modules/lesson/lesson.viewer"
 import { video } from "~/src/modules/video/video.schema"
 
@@ -70,6 +70,7 @@ export const getCourseShowcase = createServerFn({ method: "GET" })
         slug,
         title: localize({ locale, text: title }),
       }))
+
       const totals = lessonTotals(courseLessons)
 
       return {

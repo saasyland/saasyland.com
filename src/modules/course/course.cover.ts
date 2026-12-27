@@ -6,6 +6,7 @@ import {
   COURSE_COVER_WIDTHS,
   COURSE_ID_FIELD,
 } from "~/src/modules/course/course.constants"
+import type { course } from "~/src/modules/course/course.schema"
 
 import { fileFormats } from "~/src/lib/files/file-format"
 
@@ -13,19 +14,15 @@ export const COURSE_COVER_FORMATS = fileFormats(COURSE_COVER_STORED_TYPES)
 
 type CoverWidth = (typeof COURSE_COVER_WIDTHS)[number]
 
-interface CoverVariant {
-  readonly image: Blob
-  readonly width: CoverWidth
-}
-
-interface CoverKeyParts {
-  readonly courseId: string
+export const coverObjectKey = ({
+  courseId,
+  coverId,
+  extension,
+}: {
+  readonly courseId: (typeof course.$inferSelect)["id"]
   readonly coverId: string
   readonly extension: string
-}
-
-export const coverObjectKey = ({ courseId, coverId, extension }: CoverKeyParts): string =>
-  `${COURSE_COVERS_DIRECTORY}/${courseId}/${coverId}.${extension}`
+}): string => `${COURSE_COVERS_DIRECTORY}/${courseId}/${coverId}.${extension}`
 
 export const coverVariantKey = ({ cover, width }: { readonly cover: string; readonly width: CoverWidth }): string => {
   if (width === COURSE_COVER_SIZE.width) {
@@ -41,12 +38,7 @@ export const coverObjectKeys = (cover: string): string[] => COURSE_COVER_WIDTHS.
 
 const coverPath = (key: string): string => `${MEDIA_PATH_PREFIX}/${key}`
 
-interface CoverImage {
-  readonly src: string
-  readonly srcSet: string
-}
-
-export const courseCoverImage = (cover: string): CoverImage => ({
+export const courseCoverImage = (cover: string) => ({
   src: coverPath(cover),
   srcSet: COURSE_COVER_WIDTHS.map((width) => `${coverPath(coverVariantKey({ cover, width }))} ${width}w`).join(", "),
 })
@@ -58,7 +50,16 @@ export const COVER_SIZES = COURSE_COVER_WIDTHS.map((width) => ({
 
 const imageField = (width: CoverWidth): string => `${COURSE_COVER_FIELD_PREFIX}${width}`
 
-export const coverFormData = ({ courseId, variants }: { readonly courseId: string; readonly variants: readonly CoverVariant[] }) => {
+export const coverFormData = ({
+  courseId,
+  variants,
+}: {
+  readonly courseId: (typeof course.$inferSelect)["id"]
+  readonly variants: readonly {
+    readonly image: Blob
+    readonly width: CoverWidth
+  }[]
+}) => {
   const form = new FormData()
   form.set(COURSE_ID_FIELD, courseId)
   for (const { image, width } of variants) {

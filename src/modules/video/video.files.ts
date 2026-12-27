@@ -1,6 +1,7 @@
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
 import { VIDEO_KEY_PREFIX } from "~/src/modules/video/video.constants"
+import type { Video } from "~/src/modules/video/video.types"
 
 const MEDIA_FILE_RULES = [
   { contentType: CONTENT_TYPE.HLS_PLAYLIST, pattern: /^(?:master|[\da-z]+\/index)\.m3u8$/u },
@@ -13,7 +14,7 @@ const MEDIA_FILE_RULES = [
 export const mediaContentType = (file: string): string | undefined =>
   MEDIA_FILE_RULES.find(({ pattern }) => pattern.test(file))?.contentType
 
-export const videoDirectory = (videoId: string): string => `${VIDEO_KEY_PREFIX}/${videoId}/`
+export const videoDirectory = (videoId: Video["select"]["id"]): string => `${VIDEO_KEY_PREFIX}/${videoId}/`
 
-export const videoObjectKey = ({ file, videoId }: { readonly file: string; readonly videoId: string }): string =>
+export const videoObjectKey = ({ file, videoId }: { readonly file: string; readonly videoId: Video["select"]["id"] }): string =>
   `${videoDirectory(videoId)}${file}`

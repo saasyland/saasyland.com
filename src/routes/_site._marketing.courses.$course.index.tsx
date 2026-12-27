@@ -8,8 +8,10 @@ import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { slugField } from "~/src/modules/_core/utils/zod-fields"
-import { courseLessons, coursePath, courseShareImage, courseStructuredData, lessonTotals } from "~/src/modules/course/course.utils"
+import { courseShareImage, courseStructuredData } from "~/src/modules/course/course.seo"
+import { courseLessons, coursePath } from "~/src/modules/course/course.utils"
 import { courseQuery } from "~/src/modules/course/use-cases/get-course"
+import { lessonTotals } from "~/src/modules/lesson/lesson.utils"
 
 import { useCoursePage } from "~/src/hooks/use-course-page"
 

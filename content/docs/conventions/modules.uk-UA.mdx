@@ -105,6 +105,8 @@ export const COURSE_QUERY_KEYS = {
   SHOWCASE: ["course", "showcase"],
 } as const
 
+export const COURSE_SLUG_FIELD = { controlId: "course-slug", message: "courseSlugTaken" } as const
+
 export const COURSE_SORT_COLUMNS = ["kind", "status", "lessons", "updatedAt"] as const
 export const COURSE_STALE_MS = 60_000
 
@@ -134,25 +136,25 @@ const chapterIdInput = zod.object({
   chapterId: idField,
 })
 
-const chapterFields = zod.object({
+const chapterForm = zod.object({
   summary: optionalLocalizedTextSchema,
   title: localizedTextSchema,
 })
 
-const createChapter = chapterFields.extend({ courseId: idField })
+const createChapter = chapterForm.extend({ courseId: idField })
 
-const deleteChapter = chapterIdInput
-
-const updateChapter = chapterFields.extend(chapterIdInput.shape)
+const updateChapter = chapterForm.extend(chapterIdInput.shape)
 
 export const chapterZodSchemas = {
+  chapterForm,
   createChapter,
-  deleteChapter,
+  deleteChapter: chapterIdInput,
   updateChapter,
 }
 ```
 
 - `<table>.zod.ts` імпортує `* as zod from "zod"` і експортує єдиний об’єкт, ключі якого — назви операцій.
+- Файл містить лише схеми. Інтерфейс або тип належить до `<table>.types.ts`, а вхідні дані, спільні для кількох операцій, оголошують один раз і призначають кожній із них в експортованому об’єкті, як-от `getCourseEditor: courseIdInput`. Правило про список належить схемі цього списку, тож шлях до помилки Zod заповнює сам.
 - Форми валідують дані тими самими схемами в браузері, тому `<table>.zod.ts` нічого не імпортує ні з Drizzle, ні з `.schema.ts`. Кортежі переліків і довжини беруться з `<table>.constants.ts`, який імпортує й таблиця, тож стовпець і схема спираються на одне визначення. Клієнтська збірка завершується помилкою, коли `drizzle-orm` потрапляє в браузер; див. [Тримайте ORM поза браузером](/docs/conventions/performance/entry-script#keep-the-orm-out-of-the-browser).
 - Жодну схему Zod не виводять із таблиці: ніщо не валідує цілий рядок під час виконання, а типи рядків в інтерфейсі модуля беруться з `$inferSelect` і `$inferInsert`.
 - Поля беруться з `src/modules/_core/utils/zod-fields.ts` (`idField`, `localeField`, `slugField`) і зі спільних фрагментів у тому самому файлі; їх ніколи не оголошують заново для кожної схеми.
@@ -167,15 +169,16 @@ export const chapterZodSchemas = {
 export interface Lesson {
   select: typeof lesson.$inferSelect
   insert: typeof lesson.$inferInsert
-  page: LessonPage
-  detail: LessonPage["lesson"]
-  attachment: LessonPage["lesson"]["attachments"][number]
+  page: Awaited<ReturnType<typeof getLesson>>
+  detail: Lesson["page"]["lesson"]
+  attachment: Lesson["detail"]["attachments"][number]
   createLesson: zod.input<typeof lessonZodSchemas.createLesson>
   deleteLesson: zod.input<typeof lessonZodSchemas.deleteLesson>
   getLesson: zod.input<typeof lessonZodSchemas.getLesson>
   getLessonPlayback: zod.input<typeof lessonZodSchemas.getLessonPlayback>
   getLessonTitle: zod.input<typeof lessonZodSchemas.getLessonTitle>
   lessonForm: zod.input<typeof lessonZodSchemas.lessonForm>
+  newLessonForm: zod.input<typeof lessonZodSchemas.newLessonForm>
   removeLessonVideo: zod.input<typeof lessonZodSchemas.removeLessonVideo>
   replaceLessonVideo: zod.input<typeof lessonZodSchemas.replaceLessonVideo>
   searchLessons: zod.input<typeof lessonZodSchemas.searchLessons>

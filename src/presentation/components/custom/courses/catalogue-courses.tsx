@@ -8,7 +8,7 @@ import { MotionProvider } from "~/src/providers/motion-provider"
 
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { catalogueStructuredData } from "~/src/modules/course/course.utils"
+import { catalogueStructuredData } from "~/src/modules/course/course.seo"
 import { catalogueQuery } from "~/src/modules/course/use-cases/get-catalogue"
 
 import { NEWSLETTER_SENDING } from "~/src/data/newsletter"

@@ -5,11 +5,11 @@ import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL, COURSE_QUERY_KEYS, COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { COURSE_QUERY_KEYS, COURSE_SLUG_FIELD } from "~/src/modules/course/course.constants"
+import { courseFormValues, newCourseValues } from "~/src/modules/course/course.form"
 import type { Course } from "~/src/modules/course/course.types"
-import { courseEditorMutation, courseFormValues } from "~/src/modules/course/course.utils"
+import { courseEditorMutation } from "~/src/modules/course/course.utils"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { createCourseMutation } from "~/src/modules/course/use-cases/create-course"
 import { updateCourseMutation } from "~/src/modules/course/use-cases/update-course"
@@ -17,23 +17,11 @@ import { updateCourseMutation } from "~/src/modules/course/use-cases/update-cour
 import { useFormLocale } from "~/src/hooks/use-form-locale"
 import { useSlugConflict } from "~/src/hooks/use-slug-conflict"
 
-const NEW_COURSE: Course["courseForm"] = {
-  icon: COURSE_ICON.BOOK_OPEN,
-  kind: COURSE_KIND.COURSE,
-  level: COURSE_LEVEL.BEGINNER,
-  outcomes: {},
-  prerequisites: {},
-  slug: "",
-  status: COURSE_STATUS.DRAFT,
-  summary: { [I18N.DEFAULT_LOCALE]: "" },
-  title: { [I18N.DEFAULT_LOCALE]: "" },
-}
-
 export const useCourseForm = (course?: Course["select"]) => {
   const t = useTranslations("pages.admin.courses.form")
   const router = useRouter()
   const queryClient = useQueryClient()
-  const refuseTakenSlug = useSlugConflict({ controlId: "course-slug", message: "courseSlugTaken" })
+  const refuseTakenSlug = useSlugConflict(COURSE_SLUG_FIELD)
 
   const create = useMutation({
     ...createCourseMutation,
@@ -44,6 +32,7 @@ export const useCourseForm = (course?: Course["select"]) => {
       await router.navigate({ ignoreBlocker: true, params: { courseId: id }, to: "/admin/courses/$courseId" })
     },
   })
+
   const update = useMutation(
     courseEditorMutation({
       ...updateCourseMutation,
@@ -57,12 +46,16 @@ export const useCourseForm = (course?: Course["select"]) => {
   )
 
   const form = useForm({
-    defaultValues: course ? courseFormValues(course) : NEW_COURSE,
+    defaultValues: course ? courseFormValues(course) : newCourseValues(),
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ formApi, value }) => {
       const fields = courseZodSchemas.courseForm.parse(value)
-      const onError = refuseTakenSlug(formApi)
+
+      const onError = (error: Error): void => {
+        refuseTakenSlug({ error, form: formApi })
+      }
+
       if (course) {
         update.mutate(
           { ...fields, courseId: course.id },
@@ -86,11 +79,8 @@ export const useCourseForm = (course?: Course["select"]) => {
 
   const languages = useFormLocale({
     form,
-
-    localized: ({ outcomes, prerequisites, summary, title }) => ({
-      lists: [outcomes, prerequisites],
-      texts: { summary, title },
-    }),
+    lists: ({ outcomes, prerequisites }) => [outcomes, prerequisites],
+    texts: ["summary", "title"],
   })
 
   return { form, isPending: create.isPending || update.isPending, languages }

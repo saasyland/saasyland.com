@@ -10,13 +10,13 @@ import { DropdownMenuItem } from "~/src/presentation/components/shadcn/dropdown-
 import { DeletePolarDiscountDialog } from "~/src/presentation/components/custom/admin/products/delete-polar-discount-dialog"
 import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu"
 
-export const PolarDiscountActions = ({ row }: { readonly row: PolarDiscountCode }): JSX.Element => {
+export const PolarDiscountActions = ({ discount }: { readonly discount: PolarDiscountCode }): JSX.Element => {
   const t = useTranslations("pages.admin.discounts.actions")
   const [isDeleting, setIsDeleting] = useState(false)
 
   return (
     <div className="flex justify-end">
-      <RowMenu label={t("menu", { code: row.code })}>
+      <RowMenu label={t("menu", { code: discount.code })}>
         <DropdownMenuItem
           onAction={() => {
             setIsDeleting(true)
@@ -28,7 +28,7 @@ export const PolarDiscountActions = ({ row }: { readonly row: PolarDiscountCode 
           {t("delete")}
         </DropdownMenuItem>
       </RowMenu>
-      <DeletePolarDiscountDialog discount={row} isOpen={isDeleting} onOpenChange={setIsDeleting} />
+      <DeletePolarDiscountDialog discount={discount} isOpen={isDeleting} onOpenChange={setIsDeleting} />
     </div>
   )
 }

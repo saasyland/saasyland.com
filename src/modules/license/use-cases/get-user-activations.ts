@@ -24,7 +24,7 @@ import { attemptAsync } from "~/src/lib/errors/result"
 
 const platformSchema = API_ENDPOINT.ACTIVATE.request.shape.body.pick({ platform: true })
 
-const readMachines = async (polarLicenseKeyId: string) => {
+const readMachines = async (polarLicenseKeyId: NonNullable<License["select"]["polarLicenseKeyId"]>) => {
   if (polarLicenseKeyId === "") {
     return { outcome: READ_OUTCOME.NONE }
   }

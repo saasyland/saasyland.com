@@ -4,7 +4,7 @@ import type { models } from "@polar-sh/sdk/2026-10"
 import { createColumnHelper } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
-import { DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
+import { ACTIONS_COLUMN_ID, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
 import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
@@ -12,6 +12,7 @@ import { DATA_GRID_ACTIONS_SIZE } from "~/src/modules/_core/constants/data-grid"
 
 import { ActivationMachine } from "~/src/presentation/components/custom/app/license/activation-machine"
 import { ActivationPlatform } from "~/src/presentation/components/custom/app/license/activation-platform"
+import { LicenseActivationActions } from "~/src/presentation/components/custom/app/license/license-activation-actions"
 import { DataGridDateTimeCell } from "~/src/presentation/components/custom/data-grid/data-grid-date-time-cell"
 
 const LICENSE_MACHINE_COLUMN_SIZES = {
@@ -63,6 +64,7 @@ export const useActivationColumns = (): DataGridColumn<Activation>[] => {
           meta: { minGridWidth: FULL_GRID_WIDTH },
           size: LICENSE_MACHINE_COLUMN_SIZES.activated,
         }),
+        columnHelper.display({ cell: ({ row }) => <LicenseActivationActions activation={row.original} />, id: ACTIONS_COLUMN_ID }),
       ]),
     [t],
   )

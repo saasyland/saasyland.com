@@ -52,7 +52,7 @@ export const NewsletterIssueForm = (): JSX.Element => {
     validators: { onChange: newsletterIssueZodSchemas.issueTexts },
   })
 
-  const languages = useFormLocale({ form, localized: ({ body, subject }) => ({ texts: { body, subject } }) })
+  const languages = useFormLocale({ form, texts: ["body", "subject"] })
   const { locale, texts } = languages
 
   return (

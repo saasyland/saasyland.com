@@ -5,7 +5,7 @@ import { useTranslations } from "use-intl/react"
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import type { Course } from "~/src/modules/course/course.types"
-import { lessonTotals } from "~/src/modules/course/course.utils"
+import { lessonTotals } from "~/src/modules/lesson/lesson.utils"
 
 import { wholeMinutes } from "~/src/lib/time/duration"
 

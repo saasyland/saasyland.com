@@ -1,4 +1,4 @@
-import { type JSX, useState } from "react"
+import type { JSX } from "react"
 
 import { Library } from "lucide-react"
 import { useTranslations } from "use-intl/react"
@@ -10,10 +10,9 @@ import { VideoPickerList } from "~/src/presentation/components/custom/admin/cour
 
 export const VideoPickerDialog = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.lessonEditor.video.picker")
-  const [isOpen, setIsOpen] = useState(false)
 
   return (
-    <DialogTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
+    <DialogTrigger>
       <Button className="self-start" size="sm" variant="ghost">
         <Library aria-hidden className="size-4" />
         {t("open")}
@@ -23,11 +22,7 @@ export const VideoPickerDialog = (): JSX.Element => {
           <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
-        <VideoPickerList
-          onUsed={() => {
-            setIsOpen(false)
-          }}
-        />
+        <VideoPickerList />
       </Dialog>
     </DialogTrigger>
   )

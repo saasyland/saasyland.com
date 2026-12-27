@@ -23,15 +23,17 @@ import { attachLicenseKey } from "~/src/modules/license/use-cases/attach-license
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import { grantLicense } from "~/src/modules/license/use-cases/grant-license"
 import { sendPurchaseConfirmationEmail } from "~/src/modules/license/use-cases/send-purchase-confirmation-email"
+import type { Order } from "~/src/modules/order/order.types"
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { user } from "~/src/modules/user/user.schema"
+import type { User } from "~/src/modules/user/user.types"
 
 import { attemptExpected } from "~/src/lib/errors/result"
 
-const accountOf = async (userId: string) =>
+const accountOf = async (userId: User["select"]["id"]) =>
   foundRow(await db.select({ email: user.email, id: user.id, name: user.name }).from(user).where(eq(user.id, userId)).limit(1))
 
-const licenceOrderOf = async (orderId: string) => {
+const licenceOrderOf = async (orderId: Order["select"]["id"]) => {
   const order = await askPolar(() => polar.orders.get(orderId))
   const tier = licenseTierForProduct(order.product_id)
 
@@ -61,7 +63,7 @@ const linkCustomer = async ({
   userId,
 }: {
   readonly order: models.Order
-  readonly userId: string
+  readonly userId: User["select"]["id"]
 }): Promise<void> => {
   if (customer.external_id === userId) {
     return
@@ -85,7 +87,13 @@ const issuedGrant = async ({ customer_id: customerId, id }: models.Order) => {
   return grants.map((grant) => licenseGrant(grant)).find((grant) => grant?.orderId === id)
 }
 
-const attachIssuedKey = async ({ order, userId }: { readonly order: models.Order; readonly userId: string }): Promise<void> => {
+const attachIssuedKey = async ({
+  order,
+  userId,
+}: {
+  readonly order: models.Order
+  readonly userId: User["select"]["id"]
+}): Promise<void> => {
   const grant = await issuedGrant(order)
 
   if (grant) {

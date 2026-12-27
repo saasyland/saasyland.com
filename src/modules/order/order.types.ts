@@ -16,25 +16,23 @@ import type { getRevenue } from "~/src/modules/order/use-cases/get-revenue"
 import type { getSalesFunnel } from "~/src/modules/order/use-cases/get-sales-funnel"
 import type { getUserOrders } from "~/src/modules/order/use-cases/get-user-orders"
 
-type OrderPolarDetail = Awaited<ReturnType<typeof getOrderPolar>>
-
 export interface Order {
   select: typeof order.$inferSelect
   insert: typeof order.$inferInsert
   money: Money
   revenue: Awaited<ReturnType<typeof getRevenue>>
-  currencyRevenue: Awaited<ReturnType<typeof getRevenue>>["currencies"][number]
+  currencyRevenue: Order["revenue"]["currencies"][number]
   listRow: Awaited<ReturnType<typeof getOrders>>["rows"][number]
   customerRow: Awaited<ReturnType<typeof getCustomers>>["rows"][number]
   productSales: Awaited<ReturnType<typeof getProductSales>>["products"][number]
   detail: Awaited<ReturnType<typeof getOrder>>
   filterOptions: Awaited<ReturnType<typeof getOrderFilters>>
-  polarDetail: OrderPolarDetail
-  polarOrder: Extract<OrderPolarDetail["polar"], { amounts: unknown }>
-  dispute: Extract<OrderPolarDetail["disputes"], { disputes: unknown }>["disputes"][number]
+  polarDetail: Awaited<ReturnType<typeof getOrderPolar>>
+  polarOrder: Extract<Order["polarDetail"]["polar"], { amounts: unknown }>
+  dispute: Extract<Order["polarDetail"]["disputes"], { disputes: unknown }>["disputes"][number]
   userOrders: Awaited<ReturnType<typeof getUserOrders>>
   currentOrders: Awaited<ReturnType<typeof getCurrentOrders>>
-  currentOrder: Awaited<ReturnType<typeof getCurrentOrders>>["orders"][number]
+  currentOrder: Order["currentOrders"]["orders"][number]
   salesFunnel: Awaited<ReturnType<typeof getSalesFunnel>>
   retentionRow: Awaited<ReturnType<typeof getBuyerRetention>>["rows"][number]
   churn: Awaited<ReturnType<typeof getChurn>>

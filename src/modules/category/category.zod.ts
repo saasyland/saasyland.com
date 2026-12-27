@@ -27,8 +27,6 @@ const createCategory = zod.object({
   visibility: categoryVisibilitySchema.exactOptional(),
 })
 
-const deleteCategory = categoryIdInput
-
 const categoryFilters = zod.object({
   createdAt: dateRangeField.optional(),
   name: searchTextField.optional(),
@@ -43,21 +41,19 @@ const getCategories = paginationSchema.extend({
   sorting: sortingOf(CATEGORY_SORT_COLUMNS),
 })
 
-const getCategory = categoryIdInput
-
 const updateCategory = createCategory
   .exactPartial()
   .extend({
     categoryId: idField,
   })
-  .refine(({ categoryId: _categoryId, ...fields }) => Object.keys(fields).length > 0, {
+  .refine((input) => Object.keys(input).some((key) => key !== "categoryId"), {
     error: "atLeastOneFieldRequired",
   })
 
 export const categoryZodSchemas = {
   createCategory,
-  deleteCategory,
+  deleteCategory: categoryIdInput,
   getCategories,
-  getCategory,
+  getCategory: categoryIdInput,
   updateCategory,
 }

@@ -4,7 +4,7 @@ import { createColumnHelper } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
 import { ROLE_VALUES, isRole } from "~/src/integrations/better-auth/auth.access"
-import { DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
+import { ACTIONS_COLUMN_ID, DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
 import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
@@ -15,6 +15,7 @@ import { getUserStatus } from "~/src/modules/user/user.utils"
 
 import { accountText } from "~/src/lib/admin/account-text"
 
+import { UserActions } from "~/src/presentation/components/custom/admin/users/user-actions"
 import { UserBooleanCell } from "~/src/presentation/components/custom/admin/users/user-boolean-cell"
 import { UserCell } from "~/src/presentation/components/custom/admin/users/user-cell"
 import { UserRoleCell } from "~/src/presentation/components/custom/admin/users/user-role-cell"
@@ -117,6 +118,7 @@ export const useUserColumns = (): DataGridColumn<AdminUser>[] => {
         meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE }, hidden: true },
         size: USER_COLUMN_SIZES.updatedAt,
       }),
+      columnHelper.display({ cell: ({ row }) => <UserActions user={row.original} />, id: ACTIONS_COLUMN_ID }),
     ])
   }, [t])
 }

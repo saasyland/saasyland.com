@@ -7,18 +7,19 @@ import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/mes
 import { COURSE_ACCESS_TEST_NAMES } from "~/src/modules/course/__test__/fixtures/course-access.messages"
 import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
-import { courseLessons, locateLesson } from "~/src/modules/course/course.utils"
+import { courseLessons } from "~/src/modules/course/course.utils"
 import type { saveLessonProgressMutation } from "~/src/modules/lesson-progress/use-cases/save-lesson-progress"
 import { LESSON_ACCESS, LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
+import { locateLesson } from "~/src/modules/lesson/lesson.utils"
 import type { sendVerificationEmailMutation } from "~/src/modules/verification/use-cases/send-verification-email"
 import type { Video } from "~/src/modules/video/video.types"
 
 import { present } from "~/src/lib/testing/lib/present"
 
-import type { VideoPlayer } from "~/src/presentation/components/custom/courses/video-player"
+import type { RecordingPlayer } from "~/src/presentation/components/custom/courses/recording-player"
 
-export type PlayerProps = ComponentProps<typeof VideoPlayer>
+export type PlayerProps = ComponentProps<typeof RecordingPlayer>
 
 export const COURSE_SLUG = "the-walkthrough"
 

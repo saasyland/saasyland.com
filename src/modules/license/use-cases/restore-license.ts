@@ -12,18 +12,20 @@ import type { License } from "~/src/modules/license/license.types"
 import { orderUpgradeSchema } from "~/src/modules/license/license.utils"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import { upgradeLicense } from "~/src/modules/license/use-cases/upgrade-license"
+import type { Order } from "~/src/modules/order/order.types"
+import type { User } from "~/src/modules/user/user.types"
 
 interface RestoreLicenseInput {
-  readonly polarOrderId: string
-  readonly userId: string
+  readonly polarOrderId: Order["select"]["id"]
+  readonly userId: User["select"]["id"]
 }
 
-type KeyedLicense = License["select"] & { readonly polarLicenseKeyId: string }
+type KeyedLicense = License["select"] & { readonly polarLicenseKeyId: NonNullable<License["select"]["polarLicenseKeyId"]> }
 
 const isRestorable = (current: License["select"] | undefined): current is KeyedLicense =>
   Boolean(current?.polarLicenseKeyId) && current?.status !== LICENSE_STATUS.REFUNDED
 
-const forgetRevokedOrder = (polarOrderId: string) =>
+const forgetRevokedOrder = (polarOrderId: Order["select"]["id"]) =>
   db.delete(revokedLicenseOrder).where(eq(revokedLicenseOrder.polarOrderId, polarOrderId))
 
 const restorePurchase = async ({

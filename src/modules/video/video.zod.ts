@@ -9,12 +9,6 @@ const videoIdInput = zod.object({
   videoId: idField,
 })
 
-const deleteVideo = videoIdInput
-
-const getVideoPlayback = videoIdInput
-
-const getVideos = paginationSchema
-
 const registerVideo = zod.object({
   captionLocales: zod.array(localeField),
   durationMs: zod.int().positive(),
@@ -26,8 +20,8 @@ const registerVideo = zod.object({
 })
 
 export const videoZodSchemas = {
-  deleteVideo,
-  getVideoPlayback,
-  getVideos,
+  deleteVideo: videoIdInput,
+  getVideoPlayback: videoIdInput,
+  getVideos: paginationSchema,
   registerVideo,
 }

@@ -44,8 +44,7 @@ const OrdersPage = (): JSX.Element => {
 | `empty`            | What the grid says while it has no rows and no search or filter is set                                            |
 | `emptyDescription` | A sentence under that title that says how the first row arrives                                                   |
 | `selectable`       | Adds a checkbox column and the selection bar                                                                      |
-| `bulkActions`      | A component given the selected `rows` that adds its buttons to the selection bar                                  |
-| `rowActions`       | A component given each `row` that ends it with its ⋯ menu, in a column pinned to the right                        |
+| `bulkActions`      | The buttons of the selection bar, as an element that reads the selected rows with `useTableContext`               |
 | `onReorder`        | Adds a handle to each row; called with the moved row and how many places it moved, as in [Row order](#row-order)  |
 | `isCompact`        | For a short list such as a customer's machines: no toolbar, and paging only once the rows fill more than one page |
 
@@ -128,7 +127,7 @@ The grid is one card: the toolbar on top, the table, and the pagination at the b
 
 The header row stays in view while the rows scroll inside the grid, and pinned columns stay in view while the grid scrolls sideways, as long as they leave the other columns at least <RepositoryFact name="dataGridMinScrollWidth" /> pixels. In a narrower grid, such as on a phone, every column scrolls, so the pinned ones never cover the rest; a container query that `DataGridTable` writes beside the table from its own column widths (`pinningMinWidth` in `src/integrations/tanstack-table/table.pinning.ts`) decides it, so the server's HTML already shows the columns where they stay after hydration, and `e2e/specs/text-layout.spec.ts` fails when an admin grid on a phone leaves its scrolling columns less room. A shade on the side that has more columns out of view, and on the edge of the pinned columns once others pass under them, shows that the grid scrolls (`.grid-scroller` in `globals.css`).
 
-The row actions column is <RepositoryFact name="dataGridActionsSize" /> pixels wide and holds one ⋯ button, `RowMenu` (`src/presentation/components/custom/data-grid/row-menu.tsx`), which opens the row's actions as a menu: the everyday ones first, then, after a separator, the destructive ones, which ask for confirmation in an alert dialog. Every admin grid and every reorderable list, such as the curriculum, ends its rows with it, never with a row of icons. The column has no header menu: it does not sort, hide, move, resize or appear in the CSV, and it stays last on the right.
+The row actions column is <RepositoryFact name="dataGridActionsSize" /> pixels wide and holds one ⋯ button, `RowMenu` (`src/presentation/components/custom/data-grid/row-menu.tsx`), which opens the row's actions as a menu: the everyday ones first, then, after a separator, the destructive ones, which ask for confirmation in an alert dialog. Every admin grid and every reorderable list, such as the curriculum, ends its rows with it, never with a row of icons. The column has no header menu: it does not sort, hide, move, resize or appear in the CSV, and it stays last on the right. The actions are a column like any other: the last one in the entity's `<entity>-columns.tsx`, with `ACTIONS_COLUMN_ID` as its `id` and `cell: ({ row }) => <UserActions user={row.original} />` as its cell. The grid adds the header and the width, pins the column to the right and leaves it out of the menus and the CSV.
 
 ## Row order
 

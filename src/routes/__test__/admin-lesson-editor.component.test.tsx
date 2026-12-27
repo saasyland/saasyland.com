@@ -25,7 +25,6 @@ import {
 } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import type { createLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/create-lesson-attachment"
 import type { deleteLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/delete-lesson-attachment"
-import type { moveLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/move-lesson-attachment"
 import type { updateLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/update-lesson-attachment"
 import type { uploadLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/upload-lesson-attachment"
 import {
@@ -57,7 +56,6 @@ import type { RouterContext } from "~/src/router"
 const mutations = vi.hoisted(() => ({
   createAttachment: vi.fn<NonNullable<typeof createLessonAttachmentMutation.mutationFn>>(),
   deleteAttachment: vi.fn<NonNullable<typeof deleteLessonAttachmentMutation.mutationFn>>(),
-  moveAttachment: vi.fn<NonNullable<typeof moveLessonAttachmentMutation.mutationFn>>(),
   updateAttachment: vi.fn<NonNullable<typeof updateLessonAttachmentMutation.mutationFn>>(),
   updateLesson: vi.fn<NonNullable<typeof updateLessonMutation.mutationFn>>(),
   uploadAttachment: vi.fn<NonNullable<typeof uploadLessonAttachmentMutation.mutationFn>>(),
@@ -66,8 +64,8 @@ const mutations = vi.hoisted(() => ({
 vi.mock(import("~/src/modules/lesson/use-cases/update-lesson"), () => ({
   updateLessonMutation: { mutationFn: mutations.updateLesson, mutationKey: LESSON_MUTATION_KEYS.UPDATE },
 }))
-vi.mock(import("~/src/presentation/components/custom/courses/video-player"), () => ({
-  VideoPlayer: ({ playback }: { readonly playback: Video["playback"] }) => <div data-src={playback.src} data-testid="video-player" />,
+vi.mock(import("~/src/presentation/components/custom/courses/recording-player"), () => ({
+  RecordingPlayer: ({ playback }: { readonly playback: Video["playback"] }) => <div data-src={playback.src} data-testid="video-player" />,
 }))
 vi.mock(import("~/src/modules/lesson-attachment/use-cases/create-lesson-attachment"), () => ({
   createLessonAttachmentMutation: { mutationFn: mutations.createAttachment, mutationKey: LESSON_ATTACHMENT_MUTATION_KEYS.CREATE },
@@ -77,9 +75,6 @@ vi.mock(import("~/src/modules/lesson-attachment/use-cases/upload-lesson-attachme
 }))
 vi.mock(import("~/src/modules/lesson-attachment/use-cases/update-lesson-attachment"), () => ({
   updateLessonAttachmentMutation: { mutationFn: mutations.updateAttachment, mutationKey: LESSON_ATTACHMENT_MUTATION_KEYS.UPDATE },
-}))
-vi.mock(import("~/src/modules/lesson-attachment/use-cases/move-lesson-attachment"), () => ({
-  moveLessonAttachmentMutation: { mutationFn: mutations.moveAttachment, mutationKey: LESSON_ATTACHMENT_MUTATION_KEYS.MOVE },
 }))
 vi.mock(import("~/src/modules/lesson-attachment/use-cases/delete-lesson-attachment"), () => ({
   deleteLessonAttachmentMutation: { mutationFn: mutations.deleteAttachment, mutationKey: LESSON_ATTACHMENT_MUTATION_KEYS.DELETE },
@@ -258,36 +253,6 @@ const openMaterialMenu = async ({
   await user.click(await screen.findByRole("menuitem", { name: item }))
 }
 
-const materialTitles = (): string[] =>
-  within(screen.getByRole("grid", { name: labels.materials.title }))
-    .getAllByRole("row")
-    .map((row) => row.querySelector("p")?.textContent ?? "")
-
-const dragMaterial = async ({
-  name,
-  steps,
-  user,
-}: {
-  readonly name: string
-  readonly steps: readonly (readonly [string, string])[]
-  readonly user: ReturnType<typeof userEvent.setup>
-}): Promise<void> => {
-  const row = screen.getByRole("row", { name })
-  act(() => {
-    row.focus()
-  })
-  await user.keyboard("{ArrowRight}")
-  await user.keyboard("{Enter}")
-  for (const [key, target] of steps) {
-    await user.keyboard(key)
-    await waitFor(() => {
-      expect(document.activeElement).toHaveAttribute("aria-label", target)
-    })
-  }
-
-  await user.keyboard("{Enter}")
-}
-
 beforeEach(() => {
   vi.clearAllMocks()
   vi.spyOn(toast, "success").mockReturnValue(0)
@@ -296,7 +261,6 @@ beforeEach(() => {
   mutations.createAttachment.mockResolvedValue({ id: "attachment-new" })
   mutations.uploadAttachment.mockResolvedValue({ id: "attachment-upload" })
   mutations.updateAttachment.mockResolvedValue({ id: FILE.id })
-  mutations.moveAttachment.mockResolvedValue({ attachmentId: LINK.id })
   mutations.deleteAttachment.mockResolvedValue({ id: FILE.id })
 })
 
@@ -492,6 +456,26 @@ describe("new lesson materials", () => {
     expect(screen.queryByRole("dialog")).toBeNull()
   })
 
+  it("opens on an empty form for the next file once one is saved", async () => {
+    const { user } = await renderLessonEditor()
+
+    await user.click(screen.getByRole("button", { name: labels.materials.uploadFile }))
+    const dialog = await screen.findByRole("dialog")
+    const input = present(dialog.querySelector<HTMLInputElement>("input[type=file]"))
+
+    await fill({ field: within(dialog).getByLabelText(labels.materials.titleLabel), text: "Workbook", user })
+    await user.upload(input, new File(["%PDF"], "workbook.pdf", { type: "application/pdf" }))
+    await user.click(within(dialog).getByRole("button", { name: labels.materials.save }))
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull()
+    })
+    await user.click(screen.getByRole("button", { name: labels.materials.uploadFile }))
+    const next = within(await screen.findByRole("dialog"))
+
+    expect(next.getByLabelText(labels.materials.titleLabel)).toHaveValue("")
+    expect(next.queryByText(/^workbook\.pdf/u)).toBeNull()
+  })
+
   it("explains an upload that failed and keeps the dialog open", async () => {
     mutations.uploadAttachment.mockRejectedValueOnce(new Error(ERROR_CODES.TOO_MANY_REQUESTS))
     const { user } = await renderLessonEditor()
@@ -552,6 +536,15 @@ describe("new lesson materials", () => {
         expect.anything(),
       )
     })
+
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull()
+    })
+    await user.click(screen.getByRole("button", { name: labels.materials.addLink }))
+    const next = within(await screen.findByRole("dialog"))
+
+    expect(next.getByLabelText(labels.materials.titleLabel)).toHaveValue("")
+    expect(next.getByLabelText(labels.materials.url)).toHaveValue("")
   })
 
   it("explains a link that could not be added", async () => {
@@ -626,77 +619,9 @@ describe("lesson material changes", () => {
 
     expect(mutations.updateAttachment).toHaveBeenLastCalledWith({ attachmentId: FILE.id, title: { "en-US": "Deck" } }, expect.anything())
   })
-
-  it("moves a material by its handle with the keyboard, shows its new place while it saves, and keeps it once the lesson reloads", async () => {
-    const saved = Promise.withResolvers<{ attachmentId: string }>()
-    mutations.moveAttachment.mockReturnValueOnce(saved.promise)
-    const { invalidateQueries, queryClient, user } = await renderLessonEditor()
-
-    expect(screen.getByText(labels.materials.reorderHint)).toBeVisible()
-
-    await dragMaterial({
-      name: "Course docs",
-      steps: [
-        ["{ArrowUp}", "Insert between Slides and Course docs"],
-        ["{ArrowUp}", "Insert before Slides"],
-      ],
-      user,
-    })
-
-    await waitFor(() => {
-      expect(mutations.moveAttachment).toHaveBeenCalledWith({ attachmentId: LINK.id, position: 1 }, expect.anything())
-    })
-
-    expect(materialTitles()).toStrictEqual(["Course docs", "Slides"])
-
-    invalidateQueries.mockImplementationOnce(() => {
-      queryClient.setQueryData(
-        courseEditorQuery({ courseId: COURSE_ID }).queryKey,
-        editor({ lesson: { ...LESSON, attachments: [LINK, FILE] } }),
-      )
-
-      return Promise.resolve()
-    })
-    saved.resolve({ attachmentId: LINK.id })
-    await waitFor(() => {
-      expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: COURSE_QUERY_KEYS.ALL })
-    })
-
-    expect(materialTitles()).toStrictEqual(["Course docs", "Slides"])
-  })
 })
 
-describe("lesson material order after a move, and deletions", () => {
-  it("shows the order the lesson reloads with once a move is saved", async () => {
-    const { invalidateQueries, user } = await renderLessonEditor()
-
-    await dragMaterial({ name: "Slides", steps: [["{ArrowDown}", "Insert after Course docs"]], user })
-
-    await waitFor(() => {
-      expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: COURSE_QUERY_KEYS.ALL })
-    })
-    await waitFor(() => {
-      expect(materialTitles()).toStrictEqual(["Slides", "Course docs"])
-    })
-  })
-
-  it("puts a material back when its move fails", async () => {
-    mutations.moveAttachment.mockRejectedValueOnce(new Error(ERROR_CODES.NOT_FOUND))
-    const { user } = await renderLessonEditor()
-
-    await dragMaterial({ name: "Slides", steps: [["{ArrowDown}", "Insert after Course docs"]], user })
-
-    await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledWith(errors.codes.NOT_FOUND)
-    })
-
-    expect(mutations.moveAttachment).toHaveBeenCalledWith({ attachmentId: FILE.id, position: 2 }, expect.anything())
-
-    await waitFor(() => {
-      expect(materialTitles()).toStrictEqual(["Slides", "Course docs"])
-    })
-  })
-
+describe("deleting lesson materials", () => {
   it("deletes a material from its menu after confirmation and refreshes the lesson", async () => {
     const { invalidateQueries, user } = await renderLessonEditor()
 

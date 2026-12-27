@@ -9,8 +9,8 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { TEXT_SEPARATOR } from "~/src/modules/_core/constants/text"
 import { localize } from "~/src/modules/_core/utils/localized-text"
-import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
+import { courseEditorMutation } from "~/src/modules/course/course.utils"
 import { LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { deleteLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/delete-lesson-attachment"
 
@@ -39,15 +39,17 @@ export const LessonMaterialsItem = ({ attachment }: { readonly attachment: Cours
   const title = localize({ locale: getCurrentLocale(), text: attachment.title })
   const Icon = attachment.kind === LESSON_ATTACHMENT_KIND.LINK ? Link2 : FileText
 
-  const remove = useMutation({
-    ...deleteLessonAttachmentMutation,
+  const remove = useMutation(
+    courseEditorMutation({
+      ...deleteLessonAttachmentMutation,
 
-    onError: (error) => {
-      toast.error(errorMessage(error))
-    },
+      onError: (error) => {
+        toast.error(errorMessage(error))
+      },
 
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL }),
-  })
+      queryClient,
+    }),
+  )
 
   const closeDialog = (): void => {
     setDialog(undefined)

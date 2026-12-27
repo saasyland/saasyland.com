@@ -14,7 +14,7 @@ const renderWithErrorAt = (path: string) => {
   }
   const validate = vi.fn<(cause: "change") => void>()
   const form = { store: { get: () => state, subscribe: () => ({ unsubscribe: noop }) }, validate }
-  const { result } = renderHook(() => useFormLocale({ form, localized: ({ title }) => ({ texts: { title } }) }))
+  const { result } = renderHook(() => useFormLocale({ form, texts: ["title"] }))
 
   return { result, validate }
 }

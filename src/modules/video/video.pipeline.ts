@@ -22,6 +22,7 @@ import {
   storyboardTrack,
 } from "~/src/modules/video/video.encoding"
 import { mediaContentType, videoObjectKey } from "~/src/modules/video/video.files"
+import type { Video } from "~/src/modules/video/video.types"
 
 import { attempt } from "~/src/lib/errors/result"
 import {
@@ -159,7 +160,7 @@ interface VideoFiles {
   readonly bucket: string
   readonly environment: Environment
   readonly files: readonly string[]
-  readonly videoId: string
+  readonly videoId: Video["select"]["id"]
 }
 
 export const uploadVideoFiles = async ({

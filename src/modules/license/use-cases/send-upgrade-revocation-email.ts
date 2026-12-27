@@ -22,6 +22,7 @@ import { type LicenseUpgrade, localizedTierName } from "~/src/modules/license/li
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import { revocationLinks } from "~/src/modules/license/use-cases/send-license-revocation-email"
 import { orderLocale } from "~/src/modules/order/order.utils"
+import type { User } from "~/src/modules/user/user.types"
 
 import type licenseRevocationMessages from "~/messages/en-US/emails.license-revocation-email.json"
 import { LICENSE_REVOCATION_EMAIL_NAMESPACE, LicenseRevocationEmail } from "~/src/presentation/emails/license-revocation-email"
@@ -33,7 +34,7 @@ type EndedUpgradeOrder = Pick<
 
 interface UpgradeRevocation {
   readonly order: EndedUpgradeOrder
-  readonly recipient: Readonly<{ email: string; id: string }>
+  readonly recipient: Readonly<Pick<User["select"], "email" | "id">>
   readonly status: RevokedLicenseStatus
   readonly upgrade: LicenseUpgrade
 }

@@ -1,12 +1,13 @@
-import { type JSX, useState } from "react"
+import type { JSX } from "react"
 
-import { Plus } from "lucide-react"
+import { Plus, Upload } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { useEditorLesson } from "~/src/hooks/use-editor-lesson"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
+import { DialogTrigger } from "~/src/presentation/components/shadcn/dialog"
 
 import { FileAttachmentDialog } from "~/src/presentation/components/custom/admin/courses/file-attachment-dialog"
 import { LessonMaterialsList } from "~/src/presentation/components/custom/admin/courses/lesson-materials-list"
@@ -15,7 +16,6 @@ import { LinkAttachmentDialog } from "~/src/presentation/components/custom/admin
 export const LessonMaterials = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.materials")
   const lesson = useEditorLesson()
-  const [isAddingLink, setIsAddingLink] = useState(false)
 
   return (
     <Card>
@@ -29,18 +29,20 @@ export const LessonMaterials = (): JSX.Element => {
       <CardContent className="flex flex-col gap-4">
         {lesson.attachments.length === 0 ? <p className="text-sm text-muted-foreground">{t("empty")}</p> : <LessonMaterialsList />}
         <div className="flex flex-wrap gap-2">
-          <FileAttachmentDialog />
-          <Button
-            onPress={() => {
-              setIsAddingLink(true)
-            }}
-            size="sm"
-            variant="outline"
-          >
-            <Plus aria-hidden className="size-4" />
-            {t("addLink")}
-          </Button>
-          <LinkAttachmentDialog isOpen={isAddingLink} onOpenChange={setIsAddingLink} />
+          <DialogTrigger>
+            <Button size="sm" variant="outline">
+              <Upload aria-hidden className="size-4" />
+              {t("uploadFile")}
+            </Button>
+            <FileAttachmentDialog />
+          </DialogTrigger>
+          <DialogTrigger>
+            <Button size="sm" variant="outline">
+              <Plus aria-hidden className="size-4" />
+              {t("addLink")}
+            </Button>
+            <LinkAttachmentDialog />
+          </DialogTrigger>
         </div>
       </CardContent>
     </Card>

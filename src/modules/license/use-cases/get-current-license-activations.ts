@@ -13,6 +13,7 @@ import {
   LICENSE_QUERY_KEYS,
   type LicenseTier,
 } from "~/src/modules/license/license.constants"
+import type { License } from "~/src/modules/license/license.types"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 
 import { logger } from "~/src/lib/errors/logger"
@@ -51,7 +52,7 @@ export const getCurrentLicenseActivations = createServerFn({ method: "GET" })
   })
 
 export interface IssuedLicenseKey {
-  readonly polarLicenseKeyId: string
+  readonly polarLicenseKeyId: NonNullable<License["select"]["polarLicenseKeyId"]>
   readonly tier: LicenseTier
 }
 

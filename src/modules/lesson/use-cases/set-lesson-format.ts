@@ -20,6 +20,7 @@ export const setLessonFormat = createServerFn({ method: "POST" })
     const target = eq(lesson.id, lessonId)
     const uploads = db.select({ id: videoUpload.id }).from(videoUpload).where(eq(videoUpload.lessonId, lesson.id))
     const withoutVideo = and(isNull(lesson.videoId), notExists(uploads))
+
     const [row] = await db
       .update(lesson)
       .set({ format })

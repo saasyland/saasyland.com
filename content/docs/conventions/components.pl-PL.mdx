@@ -77,16 +77,15 @@ Layout, który dostaje `locale` tylko po to, żeby przekazać je polu wyszukiwan
 ```tsx title="src/presentation/components/custom/admin/courses/chapter-dialog.tsx"
 const route = getRouteApi("/admin/courses/$courseId")
 
-interface ChapterDialogProps {
+interface ChapterDialogProps extends Pick<ComponentProps<typeof Dialog>, "isOpen" | "onOpenChange"> {
   readonly chapter?: Course["editorChapter"]
-  readonly isOpen: boolean
-  readonly onOpenChange: (isOpen: boolean) => void
 }
 
-export const ChapterDialog = ({ chapter, isOpen, onOpenChange }: ChapterDialogProps): JSX.Element => {
+export const ChapterDialog = ({ chapter, ...props }: ChapterDialogProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.chapter")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
+  const dialog = use(OverlayTriggerStateContext)
 
   const { courseId } = route.useParams()
 ```
@@ -121,6 +120,7 @@ Przewodniki Reacta wyznaczają granice, których pilnuje ta sekcja: [You Might N
 - **Wszystko inne ma lepsze miejsce niż efekt.** Wartość wyprowadzoną z właściwości lub stanu oblicza się podczas renderowania. To, co wywołuje zdarzenie, dzieje się w jego handlerze, który przez callback powiadamia też komponent nadrzędny. Stan, który ma zacząć się od nowa, gdy zmienia się właściwość, dostaje zamiast tego `key`. Żadna aktualizacja nie wywołuje kolejnej przez efekt, dane pochodzą z zapytania, jak opisuje [Pobieranie danych i cache](/docs/conventions/data-fetching), a praca wykonywana raz przy starcie aplikacji odbywa się tam, gdzie powstaje router.
 - **Wartość przeglądarki, którą React nie zarządza, odczytuje się przez `useSyncExternalStore`**, którego migawka serwera sprawia, że pierwsze renderowanie w przeglądarce zgadza się z serwerowym. `useIsOffline` w `use-is-offline.ts` subskrybuje zdarzenia `online` i `offline` i odczytuje `navigator.onLine`, a na serwerze połączenie jest zawsze aktywne.
 - **Stan przechowuje tylko to, co użytkownik zmienia na ekranie**, na przykład otwarte okno dialogowe, tekst pola wyszukiwania albo opcję wybraną w kontrolce. `useState` nigdy nie przechowuje kopii właściwości, parametru adresu URL, wartości formularza, statusu, błędu ani zmiennych mutacji, ani danych z cache zapytań: komponent renderuje się ze źródła, które i tak zmienia się wtedy, kiedy powinno.
+- **To, czy okno dialogowe jest otwarte, przechowuje React Aria.** Przycisk i okno, które otwiera, są w jednym `DialogTrigger` lub `AlertDialogTrigger`, bez `useState`, a formularz w środku zamyka okno po zapisie przez `use(OverlayTriggerStateContext)?.close()`, jak w `lesson-dialog.tsx`. Tylko okno otwierane z pozycji menu dostaje `isOpen` i `onOpenChange`, jak `chapter-dialog.tsx`, bo menu zamyka się, zanim otworzy się okno.
 - **Ref przechowuje węzeł DOM, którego potrzebuje imperatywne API przeglądarki, albo wartość, którą odczytują tylko handlery zdarzeń**, na przykład identyfikator timera. Renderowanie nigdy nie odczytuje refa, a ref nigdy nie jest flagą, która sprawia, że efekt uruchamia się tylko raz. Zanim sięgniesz po refa, użyj tego, co dają React i przeglądarka: callback refa uruchamia się, gdy jego węzeł zostaje podpięty, `flushSync` w handlerze zatwierdza aktualizację, żeby następna linia mogła ustawić fokus na nowym węźle albo przewinąć do niego, a natywny element lub atrybut, taki jak `<dialog>` czy `popover`, często w ogóle nie potrzebuje refa. Callback refa to funkcja na poziomie modułu albo pochodzi z `useCallback`, gdy odczytuje wartości komponentu: funkcja zapisana inline jest nowa przy każdym renderowaniu, więc React odłącza ją i podłącza ponownie przy każdym commicie.
 
 Żadne automatyczne sprawdzenie nie wykrywa tego wszystkiego, więc pilnuje tego przegląd kodu, a skill `review-change` sprawdza każdy punkt.

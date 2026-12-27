@@ -12,10 +12,11 @@ import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { COURSE_COVER_EDGE_CACHE_NAME, COURSE_STATUS } from "~/src/modules/course/course.constants"
 import { COURSE_COVER_FORMATS } from "~/src/modules/course/course.cover"
 import { course } from "~/src/modules/course/course.schema"
-import { coursePath, isFreePreview, lessonPath } from "~/src/modules/course/course.utils"
+import { coursePath, lessonPath } from "~/src/modules/course/course.utils"
 import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 import { isBeingRecorded, playableVideo } from "~/src/modules/lesson/lesson.playable"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
+import { isFreePreview } from "~/src/modules/lesson/lesson.utils"
 import { video } from "~/src/modules/video/video.schema"
 
 import { emptyResponse } from "~/src/lib/http/http"
@@ -72,6 +73,7 @@ const listCoursePages = async (): Promise<SitemapPage[]> => {
   const pages = courses.map((entry) => {
     const courseLessons = lessonsByCourse.get(entry.id) ?? []
     const pathname = coursePath(entry.slug)
+
     const modified = latest([
       entry.updatedAt,
       ...(chaptersByCourse.get(entry.id) ?? []).map((part) => part.updatedAt),

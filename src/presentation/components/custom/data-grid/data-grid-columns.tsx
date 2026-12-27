@@ -1,4 +1,4 @@
-import { type ComponentType, createElement, useMemo } from "react"
+import { useMemo } from "react"
 
 import { createColumnHelper } from "@tanstack/react-table"
 
@@ -28,15 +28,25 @@ const FIXED_COLUMN = { enableHiding: false, enablePinning: false, enableResizing
 export const useDataGridColumns = <TData extends DataGridRow>({
   columns,
   fixed,
-  rowActions,
 }: {
   readonly columns: readonly DataGridColumn<TData>[]
   readonly fixed: FixedColumns
-  readonly rowActions: ComponentType<{ readonly row: TData }> | undefined
 }): DataGridColumn<TData>[] =>
   useMemo(() => {
     const helper = createColumnHelper<DataGridFeatures, TData>()
-    const filterable = columns.map((column): DataGridColumn<TData> => {
+    const completed = columns.map((column): DataGridColumn<TData> => {
+      if (column.id === ACTIONS_COLUMN_ID) {
+        return {
+          ...FIXED_COLUMN,
+          ...(typeof column.cell === "function" && { cell: column.cell }),
+          header: DataGridActionsHeader,
+          id: ACTIONS_COLUMN_ID,
+          maxSize: DATA_GRID_ACTIONS_SIZE,
+          minSize: DATA_GRID_ACTIONS_SIZE,
+          size: DATA_GRID_ACTIONS_SIZE,
+        }
+      }
+
       const filter = column.meta?.filter
 
       return { ...column, ...(filter && { filterFn: DATA_GRID_FILTER_FNS[filter.kind] }) }
@@ -59,22 +69,5 @@ export const useDataGridColumns = <TData extends DataGridRow>({
       size: REORDER_COLUMN_SIZE,
     })
 
-    const leading = [...(fixed.selectable ? [select] : []), ...(fixed.reorderable ? [reorder] : []), ...filterable]
-
-    if (rowActions) {
-      return [
-        ...leading,
-        helper.display({
-          ...FIXED_COLUMN,
-          cell: ({ row }) => createElement(rowActions, { row: row.original }),
-          header: DataGridActionsHeader,
-          id: ACTIONS_COLUMN_ID,
-          maxSize: DATA_GRID_ACTIONS_SIZE,
-          minSize: DATA_GRID_ACTIONS_SIZE,
-          size: DATA_GRID_ACTIONS_SIZE,
-        }),
-      ]
-    }
-
-    return leading
-  }, [columns, fixed, rowActions])
+    return [...(fixed.selectable ? [select] : []), ...(fixed.reorderable ? [reorder] : []), ...completed]
+  }, [columns, fixed])

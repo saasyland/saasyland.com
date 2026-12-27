@@ -44,6 +44,8 @@ export const LESSON_SECTION_IDS = {
   MATERIALS: "lesson-materials",
 } as const
 
+export const LESSON_SLUG_FIELD = { controlId: "lesson-slug", message: "lessonSlugTaken" } as const
+
 export const LESSON_STALE_MS = 60_000
 
 export const LESSON_STATUS = {

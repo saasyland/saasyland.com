@@ -49,11 +49,11 @@ vi.mock(import("~/src/modules/verification/use-cases/send-verification-email"), 
   return { sendVerificationEmailMutation: { mutationFn: fixtures.resendVerification, mutationKey: VERIFICATION_MUTATION_KEYS.SEND_EMAIL } }
 })
 
-vi.mock(import("~/src/presentation/components/custom/courses/video-player"), async () => {
+vi.mock(import("~/src/presentation/components/custom/courses/recording-player"), async () => {
   const fixtures = await import("~/src/routes/__test__/fixtures/course-pages")
 
   return {
-    VideoPlayer: (props: PlayerProps) => {
+    RecordingPlayer: (props: PlayerProps) => {
       fixtures.renderPlayer(props)
 
       return <div data-start={props.startAt} data-testid="video-player" />

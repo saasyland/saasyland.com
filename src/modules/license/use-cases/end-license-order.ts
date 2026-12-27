@@ -9,10 +9,12 @@ import { revertLicenseUpgrade } from "~/src/modules/license/use-cases/revert-lic
 import { revokeLicense } from "~/src/modules/license/use-cases/revoke-license"
 import { sendLicenseRevocationEmail } from "~/src/modules/license/use-cases/send-license-revocation-email"
 import { sendUpgradeRevocationEmail } from "~/src/modules/license/use-cases/send-upgrade-revocation-email"
+import type { Order } from "~/src/modules/order/order.types"
+import type { User } from "~/src/modules/user/user.types"
 
 interface EndLicenseOrderInput {
-  readonly polarOrderId: string
-  readonly recipient: Readonly<{ email: string; id: string }>
+  readonly polarOrderId: Order["select"]["id"]
+  readonly recipient: Readonly<Pick<User["select"], "email" | "id">>
   readonly status: RevokedLicenseStatus
 }
 

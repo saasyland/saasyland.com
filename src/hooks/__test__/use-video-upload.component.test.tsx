@@ -10,9 +10,15 @@ import type { cancelVideoUploadMutation } from "~/src/modules/video-upload/use-c
 import type { completeVideoUploadMutation } from "~/src/modules/video-upload/use-cases/complete-video-upload"
 import type { startVideoUploadMutation } from "~/src/modules/video-upload/use-cases/start-video-upload"
 import type { uploadVideoPartMutation } from "~/src/modules/video-upload/use-cases/upload-video-part"
-import { PART_FIELDS, VIDEO_UPLOAD_MUTATION_KEYS, VIDEO_UPLOAD_RETRY_DELAY_MS } from "~/src/modules/video-upload/video-upload.constants"
+import {
+  LOCAL_UPLOAD_PHASE,
+  PART_FIELDS,
+  VIDEO_UPLOAD_MUTATION_KEYS,
+  VIDEO_UPLOAD_RETRY_DELAY_MS,
+} from "~/src/modules/video-upload/video-upload.constants"
+import { uploadLessonVideo } from "~/src/modules/video-upload/video-upload.transfer"
 
-import { LOCAL_UPLOAD_PHASE, uploadLessonVideo, useVideoUpload } from "~/src/hooks/use-video-upload"
+import { useVideoUpload } from "~/src/hooks/use-video-upload"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 

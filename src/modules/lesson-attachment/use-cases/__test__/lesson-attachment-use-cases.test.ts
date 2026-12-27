@@ -17,9 +17,10 @@ import {
 } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { attachmentObjectKey, uploadFormData } from "~/src/modules/lesson-attachment/lesson-attachment.files"
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
+import type { LessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.types"
 import { createLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/create-lesson-attachment"
 import { deleteLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/delete-lesson-attachment"
-import { moveLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/move-lesson-attachment"
+import { reorderLessonAttachmentsMutation } from "~/src/modules/lesson-attachment/use-cases/reorder-lesson-attachments"
 import { updateLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/update-lesson-attachment"
 import { uploadLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/upload-lesson-attachment"
 import { deleteLessonMutation } from "~/src/modules/lesson/use-cases/delete-lesson"
@@ -39,6 +40,9 @@ const upload = ({ lessonId, name = "Lesson slides.pdf" }: { readonly lessonId: s
 
 const addLink = ({ lessonId, url = "/docs/features/courses" }: { readonly lessonId: string; readonly url?: string }) =>
   executeMutation({ options: createLessonAttachmentMutation, variables: { lessonId, title: { "en-US": "Docs" }, url } })
+
+const reorder = (variables: LessonAttachment["reorderLessonAttachments"]) =>
+  executeMutation({ options: reorderLessonAttachmentsMutation, variables })
 
 const attachmentRow = async (attachmentId: string) => {
   const [row] = await db.select().from(lessonAttachment).where(eq(lessonAttachment.id, attachmentId))
@@ -185,28 +189,40 @@ describe("updateLessonAttachment", () => {
   })
 })
 
-describe("moveLessonAttachment", () => {
-  it("moves a material to any place among its lesson's materials and keeps one already in its place", async () => {
+describe("reorderLessonAttachments", () => {
+  it("saves the order of a lesson's materials and keeps one that is saved already", async () => {
     signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const first = await addLink({ lessonId: LESSON_IDS.PAID })
     const second = await upload({ lessonId: LESSON_IDS.PAID })
     const third = await addLink({ lessonId: LESSON_IDS.PAID })
+    const order = [third.id, first.id, second.id]
 
-    await executeMutation({ options: moveLessonAttachmentMutation, variables: { attachmentId: third.id, position: 1 } })
+    await reorder({ attachmentIds: order, lessonId: LESSON_IDS.PAID })
 
-    await expect(attachmentOrder(LESSON_IDS.PAID)).resolves.toStrictEqual([third.id, first.id, second.id])
+    await expect(attachmentOrder(LESSON_IDS.PAID)).resolves.toStrictEqual(order)
 
-    await executeMutation({ options: moveLessonAttachmentMutation, variables: { attachmentId: third.id, position: 1 } })
+    await reorder({ attachmentIds: order, lessonId: LESSON_IDS.PAID })
 
-    await expect(attachmentOrder(LESSON_IDS.PAID)).resolves.toStrictEqual([third.id, first.id, second.id])
+    await expect(attachmentOrder(LESSON_IDS.PAID)).resolves.toStrictEqual(order)
   })
 
-  it("reports a missing attachment", async () => {
+  it("leaves out a material that was deleted and keeps one the order does not name at the end", async () => {
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    const deleted = await addLink({ lessonId: LESSON_IDS.PAID })
+    const second = await addLink({ lessonId: LESSON_IDS.PAID })
+    const third = await addLink({ lessonId: LESSON_IDS.PAID })
+    const added = await addLink({ lessonId: LESSON_IDS.PAID })
+    await executeMutation({ options: deleteLessonAttachmentMutation, variables: { attachmentId: deleted.id } })
+
+    await reorder({ attachmentIds: [deleted.id, third.id, second.id], lessonId: LESSON_IDS.PAID })
+
+    await expect(attachmentOrder(LESSON_IDS.PAID)).resolves.toStrictEqual([third.id, second.id, added.id])
+  })
+
+  it("reports a lesson without materials", async () => {
     signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
-    await expect(
-      executeMutation({ options: moveLessonAttachmentMutation, variables: { attachmentId: MISSING_ID, position: 1 } }),
-    ).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(reorder({ attachmentIds: [MISSING_ID], lessonId: LESSON_IDS.PAID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
   })
 })
 

@@ -18,9 +18,12 @@ Die meisten Module enthalten nur `<table>.schema.ts`, `.zod.ts`, `.constants.ts`
 - `course/course.outline.ts`: `readCourseOutline`, die Kapitel und Lektionen eines veröffentlichten Kurses für einen Betrachter, gemeinsam genutzt von `get-course` und `get-lesson`
 - `course/course.continue-learning.ts`: `loadContinueLearning`, das die Query der Kurse startet, die ein Kunde begonnen hat, und `lastOpenedCourse`, der zuletzt geöffnete
 - `course/course.sync.ts`: `syncCourses`, das `scripts/sync-courses.ts` ausführt, um die veröffentlichten Kurse aus einer D1-Datenbank in eine andere zu kopieren
-- `course/course.curriculum.ts`: der Lehrplan als eine Liste aus Kapitel- und Lektionszeilen, die Stellen, an die ein gezogenes Kapitel oder eine gezogene Lektion darf, und die Reihenfolge, die eine Verschiebung ergibt (`curriculumRows`, `canDropInCurriculum`, `moveInCurriculum`, `curriculumOrder`); rein
+- `course/course.curriculum.ts`: der Lehrplan als eine Liste aus Kapitel- und Lektionszeilen, die Stellen, an die ein gezogenes Kapitel oder eine gezogene Lektion darf, und die Reihenfolge, die eine Verschiebung ergibt (`curriculumRows`, `canDropInCurriculum`, `moveInCurriculum`, `curriculumOrder`, `curriculumInOrder`, `withoutDeletedRows`); rein
 - `course/course.search.ts`: `titleOrSlugContains`, die Suchbedingung über den Titel eines Kurses in jeder Sprache und seinen Slug, die sich die Admin-Tabelle und die Suche der Admin-Befehlspalette teilen
+- `course/course.form.ts`: die Werte, mit denen das Kursformular beginnt, für einen neuen Kurs (`newCourseValues`) und einen gespeicherten (`courseFormValues`)
+- `course/course.seo.ts`: die strukturierten Daten, das Vorschaubild und die Seitentitel der Kurse und Lektionen
 - `lesson/lesson.access.ts`: `hasLessonAccess`, wer eine Lektion öffnen darf, `opensPurchase`, ob das Öffnen die erste Nutzung einer Lizenz ist, und der Typ `Viewer`
+- `lesson/lesson.form.ts`: die Werte, mit denen die Lektionsformulare beginnen, für eine neue Lektion (`newLessonValues`) und eine gespeicherte (`lessonFormValues`)
 - `lesson/lesson.playable.ts`: `playableVideo`, die Verknüpfung mit dem Video einer Videolektion, und `isBeingRecorded`, das eine Videolektion ohne Video von einer Textlektion unterscheidet
 - `lesson-attachment/lesson-attachment.files.ts`: die R2-Objektschlüssel hochgeladener Dateien, ihre sicheren Namen und die Inhaltstypen, die hochgeladen und ausgeliefert werden dürfen
 - `lesson-attachment/lesson-attachment.download.ts`: signierte Downloadpfade (`signDownload`, `verifyDownload`)
@@ -53,6 +56,7 @@ Die meisten Module enthalten nur `<table>.schema.ts`, `.zod.ts`, `.constants.ts`
 - `video/video.objects.ts`: `removeVideoObjects`, das alle Dateien eines Videos aus R2 löscht
 - `video-upload/video-upload.files.ts`: der R2-Schlüssel der Quelle eines Uploads, die angenommenen Aufnahmetypen, seine Teile und deren Formulardaten
 - `video-upload/video-upload.objects.ts`: die Uploads der Lektionen, die gelöscht werden, und ihr Entfernen aus R2, wobei unfertige Multipart-Uploads abgebrochen werden
+- `video-upload/video-upload.transfer.ts`: der Upload einer Aufnahme aus dem Browser, Teil für Teil, mit Fortschritt, Wiederholung und Abbruch, außerhalb der Komponenten gehalten
 - `video-upload/video-upload.encoder.ts`: die Abfragen, die der Encoder für einen Upload ausführt (`queuedUploadsQuery`, `startEncodingQuery`, `failEncodingQuery`, `finishEncodingQueries`), gemeinsam genutzt von `scripts/encode-videos.ts` und dem Test-Worker der Browser-Tests
 - `account/account.links.ts`: `accountEmailLinks`, die Anmelde- und Passwort-Reset-Links in der Locale des Callbacks einer Konto-E-Mail
 - `business-profile/business-profile.logo.ts`: der R2-Schlüssel des Logos, die längste Seite, auf die es verkleinert wird, die Typen, in denen es hochgeladen und gespeichert werden darf, und sein Upload-Formular; rein

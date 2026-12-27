@@ -1,4 +1,4 @@
-import type { ComponentType } from "react"
+import type { ReactNode } from "react"
 
 import type { UseQueryOptions } from "@tanstack/react-query"
 import type { ColumnDef, ReactTable, SortingState } from "@tanstack/react-table"
@@ -36,7 +36,7 @@ export interface DataGridMove<TData> {
 }
 
 export interface DataGridOptions<TData extends DataGridRow> {
-  readonly bulkActions?: ComponentType<{ readonly rows: readonly TData[] }>
+  readonly bulkActions?: ReactNode
   readonly columns: readonly DataGridColumn<TData>[]
   readonly data?: readonly TData[]
   readonly empty?: string
@@ -45,7 +45,6 @@ export interface DataGridOptions<TData extends DataGridRow> {
   readonly label: string
   readonly onReorder?: (move: DataGridMove<TData>) => Promise<unknown>
   readonly query?: DataGridQuery<TData>
-  readonly rowActions?: ComponentType<{ readonly row: TData }>
   readonly search?: string
   readonly selectable?: boolean
 }

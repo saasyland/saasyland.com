@@ -4,13 +4,14 @@ import { createColumnHelper } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
 import { ROLE_VALUES } from "~/src/integrations/better-auth/auth.access"
-import { DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
+import { ACTIONS_COLUMN_ID, DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
 import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
 import { INVITATION_STATUS } from "~/src/modules/invitation/invitation.constants"
 import type { Invitation } from "~/src/modules/invitation/invitation.types"
 
+import { InvitationActions } from "~/src/presentation/components/custom/admin/users/invitation-actions"
 import { InvitationInviterCell } from "~/src/presentation/components/custom/admin/users/invitation-inviter-cell"
 import { InvitationStatusCell } from "~/src/presentation/components/custom/admin/users/invitation-status-cell"
 import { UserRoleCell } from "~/src/presentation/components/custom/admin/users/user-role-cell"
@@ -91,6 +92,7 @@ export const useInvitationColumns = (): DataGridColumn<OpenInvitation>[] => {
           size: INVITATION_COLUMN_SIZES.date,
           sortFn: "datetime",
         }),
+        columnHelper.display({ cell: ({ row }) => <InvitationActions invitation={row.original} />, id: ACTIONS_COLUMN_ID }),
       ]),
     [t],
   )

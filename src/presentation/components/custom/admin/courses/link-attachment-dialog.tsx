@@ -1,17 +1,18 @@
-import type { JSX } from "react"
+import { type ComponentProps, type JSX, use } from "react"
 
 import { useForm } from "@tanstack/react-form"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { getRouteApi } from "@tanstack/react-router"
+import { OverlayTriggerStateContext } from "react-aria-components"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
 import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
+import type { Course } from "~/src/modules/course/course.types"
+import type { LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { lessonAttachmentZodSchemas } from "~/src/modules/lesson-attachment/lesson-attachment.zod"
 import { createLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/create-lesson-attachment"
 import { updateLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/update-lesson-attachment"
@@ -24,60 +25,71 @@ import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "~/src/presentat
 import { FieldGroup } from "~/src/presentation/components/shadcn/field"
 
 import { CourseFieldError } from "~/src/presentation/components/custom/admin/courses/course-field-error"
-import { CourseTranslationField } from "~/src/presentation/components/custom/admin/courses/course-translation-field"
-import { FormLanguages } from "~/src/presentation/components/custom/admin/form-languages"
+import { CourseTextFields } from "~/src/presentation/components/custom/admin/courses/course-text-fields"
 import { LocalizedTextField } from "~/src/presentation/components/custom/admin/localized-text-field"
-import { TranslationsSheet } from "~/src/presentation/components/custom/admin/translations-sheet"
-
-const linkSchema = lessonAttachmentZodSchemas.createLessonAttachment.pick({ title: true, url: true })
 
 const route = getRouteApi("/admin/courses/$courseId_/lessons/$lessonId")
 
-interface LinkAttachmentDialogProps {
-  readonly isOpen: boolean
-  readonly link?: { readonly id: string; readonly title: LocalizedText; readonly url: string }
-  readonly onOpenChange: (isOpen: boolean) => void
+interface LinkAttachmentDialogProps extends Pick<ComponentProps<typeof Dialog>, "isOpen" | "onOpenChange"> {
+  readonly link?: Extract<Course["editorAttachment"], { kind: typeof LESSON_ATTACHMENT_KIND.LINK }>
 }
 
-export const LinkAttachmentDialog = ({ isOpen, link, onOpenChange }: LinkAttachmentDialogProps): JSX.Element => {
+export const LinkAttachmentDialog = ({ link, ...props }: LinkAttachmentDialogProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.materials")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
+  const dialog = use(OverlayTriggerStateContext)
 
   const { lessonId } = route.useParams()
 
   const onSuccess = async (): Promise<void> => {
     await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
     toast.success(t("saved"))
-    onOpenChange(false)
   }
+
   const onError = (error: Error): void => {
     toast.error(errorMessage(error))
   }
+
   const create = useMutation({ ...createLessonAttachmentMutation, onError, onSuccess })
   const update = useMutation({ ...updateLessonAttachmentMutation, onError, onSuccess })
 
   const form = useForm({
-    defaultValues: { title: link?.title ?? { [I18N.DEFAULT_LOCALE]: "" }, url: link?.url ?? "" },
+    defaultValues: { title: link?.title ?? {}, url: link?.url ?? "" },
     listeners: { onBlur: validateOnBlur },
 
-    onSubmit: ({ value }) => {
+    onSubmit: ({ formApi, value }) => {
       if (link) {
-        update.mutate({ ...value, attachmentId: link.id })
+        update.mutate(
+          { ...value, attachmentId: link.id },
+          {
+            onSuccess: () => {
+              props.onOpenChange?.(false)
+            },
+          },
+        )
 
         return
       }
 
-      create.mutate({ ...value, lessonId })
+      create.mutate(
+        { ...value, lessonId },
+        {
+          onSuccess: () => {
+            formApi.reset()
+            dialog?.close()
+          },
+        },
+      )
     },
 
-    validators: { onChange: linkSchema },
+    validators: { onChange: lessonAttachmentZodSchemas.linkForm },
   })
 
-  const languages = useFormLocale({ form, localized: ({ title }) => ({ texts: { title } }) })
+  const languages = useFormLocale({ form, texts: ["title"] })
 
   return (
-    <Dialog isOpen={isOpen} onOpenChange={onOpenChange} className="sm:max-w-lg">
+    <Dialog {...props} className="sm:max-w-lg">
       <form
         className="flex flex-col gap-4"
         method="post"
@@ -90,24 +102,7 @@ export const LinkAttachmentDialog = ({ isOpen, link, onOpenChange }: LinkAttachm
           <DialogTitle>{link ? t("editLink") : t("addLink")}</DialogTitle>
         </DialogHeader>
         <FieldGroup>
-          <FormLanguages languages={languages}>
-            <TranslationsSheet fields={[{ id: "title", label: t("titleLabel") }]} languages={languages}>
-              {({ language, text }) => <CourseTranslationField form={form} language={language} text={text} />}
-            </TranslationsSheet>
-          </FormLanguages>
-          <form.Field key={languages.locale} name={`title.${languages.locale}`}>
-            {(field) => (
-              <LocalizedTextField
-                field={field}
-                id={`link-title-${languages.locale}`}
-                label={t("titleLabel")}
-                lang={languages.locale}
-                source={languages.texts.title}
-              >
-                <CourseFieldError field={field} fieldId={`link-title-${languages.locale}`} />
-              </LocalizedTextField>
-            )}
-          </form.Field>
+          <CourseTextFields fields={[{ id: "title", label: t("titleLabel") }]} form={form} languages={languages} idPrefix="link" />
           <form.Field name="url">
             {(field) => (
               <LocalizedTextField className="font-mono" field={field} id="link-url" label={t("url")}>

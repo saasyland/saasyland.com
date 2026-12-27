@@ -47,7 +47,7 @@ export const ExistingAccountEmail = ({
   const linked = new Set(providers)
   const methods = [
     ...(linked.has(AUTH_PROVIDER.CREDENTIAL) ? [t("credentialMethod")] : []),
-    ...OAUTH_PROVIDERS.filter(({ id }) => linked.has(id)).map(({ name: provider }) => provider),
+    ...OAUTH_PROVIDERS.filter(({ id }) => linked.has(id)).map((provider) => provider.name),
   ]
 
   return (

@@ -6,7 +6,6 @@ import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 import type { License } from "~/src/modules/license/license.types"
 
 import { LICENSE_MACHINES_GRID_ID, useActivationColumns } from "~/src/presentation/components/custom/app/license/activation-columns"
-import { LicenseActivationActions } from "~/src/presentation/components/custom/app/license/license-activation-actions"
 import { MachinesUsed } from "~/src/presentation/components/custom/app/license/machines-used"
 import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
 import { UnavailableNotice } from "~/src/presentation/components/custom/feedback/unavailable-notice"
@@ -36,7 +35,6 @@ export const LicensedMachines = ({ machines }: LicensedMachinesProps): JSX.Eleme
         id={LICENSE_MACHINES_GRID_ID}
         isCompact
         label={t("title")}
-        rowActions={LicenseActivationActions}
       />
     </>
   )

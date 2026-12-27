@@ -7,7 +7,6 @@ import { polarDiscountsQuery } from "~/src/integrations/polar/polar.discounts"
 
 import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
 
-import { PolarDiscountActions } from "~/src/presentation/components/custom/admin/products/polar-discount-actions"
 import { POLAR_DISCOUNT_GRID_ID, usePolarDiscountColumns } from "~/src/presentation/components/custom/admin/products/polar-discount-columns"
 import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
 import { UnavailableNotice } from "~/src/presentation/components/custom/feedback/unavailable-notice"
@@ -30,7 +29,6 @@ export const PolarDiscountGrid = (): JSX.Element => {
       emptyDescription={t("table.emptyDescription")}
       id={POLAR_DISCOUNT_GRID_ID}
       label={t("title")}
-      rowActions={PolarDiscountActions}
       search={t("table.search")}
     />
   )

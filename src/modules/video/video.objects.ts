@@ -3,6 +3,7 @@ import "@tanstack/react-start/server-only"
 import { env } from "cloudflare:workers"
 
 import { videoDirectory } from "~/src/modules/video/video.files"
+import type { Video } from "~/src/modules/video/video.types"
 
 const removeObjects = async (prefix: string): Promise<void> => {
   const page = await env.MEDIA.list({ prefix })
@@ -17,4 +18,4 @@ const removeObjects = async (prefix: string): Promise<void> => {
   }
 }
 
-export const removeVideoObjects = (videoId: string): Promise<void> => removeObjects(videoDirectory(videoId))
+export const removeVideoObjects = (videoId: Video["select"]["id"]): Promise<void> => removeObjects(videoDirectory(videoId))

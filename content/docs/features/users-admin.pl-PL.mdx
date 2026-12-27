@@ -36,7 +36,6 @@ const UsersAllPage = (): JSX.Element => {
         id={USER_GRID_ID}
         label={t("label")}
         query={(request) => getUsersPageQuery(userZodSchemas.getUsers.parse(request))}
-        rowActions={UserActions}
         search={t("search")}
         selectable
       />
@@ -49,7 +48,7 @@ const UsersAllPage = (): JSX.Element => {
 - Wyszukiwanie obejmuje imię i nazwisko oraz e-mail. Filtry to: użytkownik (tekst), rola i status (kilka wartości naraz), potwierdzenie adresu e-mail i 2FA (tak lub nie), strefa czasowa (kilka stref naraz) oraz daty utworzenia i aktualizacji (zakres dni). Z funkcją licencji wyszukiwanie znajduje też cały klucz licencyjny przez `holdsLicenseKey`, należącą do niej część wyszukiwania w `get-users.ts`, więc wklejony klucz pokazuje konto, do którego należy ([Licencje](/docs/features/licences#licence-tools-in-the-admin)).
 - Status nie jest kolumną. `getUserStatus` (`user.utils.ts`) wyznacza `banned`, `pending` lub `active` na podstawie `banned` i `emailVerified`, a serwer sortuje i filtruje według tego samego wyrażenia SQL `case`. `UserStatusBadge` (`user-status-badge.tsx`) wyświetla status w tabeli i w profilu.
 - `useUserColumns` znajduje się w `src/presentation/components/custom/admin/users/user-columns.tsx`; imię i nazwisko każdego użytkownika prowadzi do jego profilu, a kolumna użytkownika jest przypięta do lewej. Domyślnie widoczne są kolumny użytkownika, roli, statusu, potwierdzenia adresu e-mail i daty utworzenia, a kolumny 2FA, strefy czasowej i daty aktualizacji można włączyć w menu Kolumny. Daty utworzenia i aktualizacji używają komunikatu `common.dateTime`, w strefie czasowej oglądającego, ze skrótem strefy, więc obie kolumny czyta się i sortuje w jednej strefie.
-- Każdy wiersz kończy się komponentem `UserActions`, który siatka dostaje jako `rowActions` i przypina do prawej. To jeden przycisk ⋯ (`RowMenu`), którego menu pozwala edytować użytkownika, zmienić rolę, zresetować hasło, zalogować się jako ten użytkownik, a po separatorze zablokować go i usunąć. W pliku CSV użytkownik ma postać `name <email>`, a rola, status oraz wartości tak i nie są zapisane tak, jak pokazuje je tabela.
+- Każdy wiersz kończy się komponentem `UserActions`, czyli ostatnią kolumną `useUserColumns`, przypiętą do prawej. To jeden przycisk ⋯ (`RowMenu`), którego menu pozwala edytować użytkownika, zmienić rolę, zresetować hasło, zalogować się jako ten użytkownik, a po separatorze zablokować go i usunąć. W pliku CSV użytkownik ma postać `name <email>`, a rola, status oraz wartości tak i nie są zapisane tak, jak pokazuje je tabela.
 
 **Dodaj użytkownika** otwiera `CreateUserDialog` (`create-user-dialog.tsx`), formularz TanStack Form walidowany przez `userZodSchemas.createUser`: imię i nazwisko, e-mail, hasło początkowe i rola. Formularz wywołuje `createUser` (`user: ["create"]`, a dla roli Better Auth sprawdza też `user: ["set-role"]`), po czym otwiera profil nowego użytkownika. Better Auth tworzy konto z niezweryfikowanym adresem e-mail, więc pierwsze logowanie prowadzi do `/auth/verify-email`, a ta strona wysyła link weryfikacyjny.
 

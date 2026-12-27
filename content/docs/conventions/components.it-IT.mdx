@@ -76,16 +76,15 @@ Così un layout che riceve `locale` solo per passarlo a un campo di ricerca perd
 ```tsx title="src/presentation/components/custom/admin/courses/chapter-dialog.tsx"
 const route = getRouteApi("/admin/courses/$courseId")
 
-interface ChapterDialogProps {
+interface ChapterDialogProps extends Pick<ComponentProps<typeof Dialog>, "isOpen" | "onOpenChange"> {
   readonly chapter?: Course["editorChapter"]
-  readonly isOpen: boolean
-  readonly onOpenChange: (isOpen: boolean) => void
 }
 
-export const ChapterDialog = ({ chapter, isOpen, onOpenChange }: ChapterDialogProps): JSX.Element => {
+export const ChapterDialog = ({ chapter, ...props }: ChapterDialogProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.chapter")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
+  const dialog = use(OverlayTriggerStateContext)
 
   const { courseId } = route.useParams()
 ```
@@ -120,6 +119,7 @@ Le guide di React tracciano i confini che questa sezione mantiene: [You Might No
 - **Tutto il resto ha un posto migliore di un effetto.** Un valore derivato da props o stato si calcola durante il rendering. Ciò che un evento provoca avviene nel suo handler, che avvisa anche il componente genitore tramite la sua callback. Uno stato che deve ripartire da zero quando cambia una prop riceve invece una `key`. Nessun aggiornamento ne innesca un altro tramite un effetto, i dati arrivano da una query, come spiega [Recupero dei dati e caching](/docs/conventions/data-fetching), e il lavoro che gira una volta all’avvio dell’app gira dove viene creato il router.
 - **Un valore del browser che React non gestisce si legge con `useSyncExternalStore`**, il cui snapshot del server fa coincidere il primo rendering nel browser con quello del server. `useIsOffline` in `use-is-offline.ts` si iscrive agli eventi `online` e `offline` e legge `navigator.onLine`, e sul server la connessione è sempre attiva.
 - **Lo stato contiene solo ciò che l’utente cambia sullo schermo**, come una finestra di dialogo aperta, il testo di un campo di ricerca o l’opzione scelta in un controllo. `useState` non contiene mai una copia di una prop, di un parametro di ricerca, di un valore del form, dello stato, dell’errore o delle variabili di una mutation, né di dati della cache delle query: il componente rende dalla fonte, che cambia già quando deve.
+- **React Aria tiene lo stato di apertura di una finestra di dialogo.** Un pulsante e la finestra che apre stanno in un solo `DialogTrigger`, o `AlertDialogTrigger`, senza `useState`, e un form al suo interno la chiude dopo il salvataggio con `use(OverlayTriggerStateContext)?.close()`, come fa `lesson-dialog.tsx`. Solo una finestra aperta da una voce di menu riceve `isOpen` e `onOpenChange`, come `chapter-dialog.tsx`, perché il menu si chiude prima che la finestra si apra.
 - **Un ref contiene un nodo del DOM che serve a un’API imperativa del browser, o un valore che leggono solo gli handler degli eventi**, come l’id di un timer. Il rendering non legge mai un ref, e un ref non è mai un flag che fa girare un effetto una sola volta. Prima di ricorrere a un ref, usa ciò che offrono React e il browser: una callback ref gira quando il suo nodo viene collegato, `flushSync` in un handler applica un aggiornamento così che la riga successiva possa dare il focus al nuovo nodo o scorrere fino a esso, e un elemento o attributo nativo, come `<dialog>` o `popover`, spesso non ha bisogno di alcun ref. Una callback ref è una funzione a livello di modulo, oppure viene da `useCallback` quando legge valori del componente: una funzione inline è nuova a ogni rendering, quindi React la scollega e la ricollega a ogni commit.
 
 Nessun controllo automatico rileva tutto questo, quindi ci pensa la code review, e la skill `review-change` verifica ogni punto.

@@ -4,6 +4,7 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
 import type { LicenseTier } from "~/src/modules/license/license.constants"
+import type { License } from "~/src/modules/license/license.types"
 import { licenseActivationsQuery } from "~/src/modules/license/use-cases/get-current-license-activations"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
@@ -11,7 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src
 import { LicensedMachines } from "~/src/presentation/components/custom/app/license/licensed-machines"
 
 interface LicenseActivationsCardProps {
-  readonly polarLicenseKeyId: string
+  readonly polarLicenseKeyId: NonNullable<License["select"]["polarLicenseKeyId"]>
   readonly tier: LicenseTier
 }
 

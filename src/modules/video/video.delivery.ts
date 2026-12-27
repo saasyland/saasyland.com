@@ -8,6 +8,7 @@ import { CACHE_CONTROL, CACHE_CONTROL_HEADER, HTTP_METHOD, HTTP_STATUS } from "~
 import { BYTE_RANGE, MEDIA_EDGE_CACHE_NAME, MEDIA_EDGE_CACHE_PATH, MEDIA_REQUEST } from "~/src/modules/video/video.constants"
 import { mediaContentType, videoObjectKey } from "~/src/modules/video/video.files"
 import { verifyPlayback } from "~/src/modules/video/video.playback"
+import type { Video } from "~/src/modules/video/video.types"
 
 import { emptyResponse } from "~/src/lib/http/http"
 import { objectHeaders, serveObject } from "~/src/lib/http/media-response"
@@ -145,7 +146,7 @@ const serveFile = ({
   readonly contentType: string
   readonly file: string
   readonly request: Request
-  readonly videoId: string
+  readonly videoId: Video["select"]["id"]
 }): Promise<Response> => {
   const key = videoObjectKey({ file, videoId })
   if (method === HTTP_METHOD.HEAD) {

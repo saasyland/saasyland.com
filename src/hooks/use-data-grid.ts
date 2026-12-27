@@ -3,6 +3,7 @@ import { useMemo } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 
 import { narrowGridVisibility } from "~/src/integrations/tanstack-table/table.columns"
+import { ACTIONS_COLUMN_ID } from "~/src/integrations/tanstack-table/table.constants"
 import { useAppTable } from "~/src/integrations/tanstack-table/table.hook"
 import { fetchEveryPage } from "~/src/integrations/tanstack-table/table.pages"
 import type { DataGridOptions, DataGridRequest, DataGridRow } from "~/src/integrations/tanstack-table/table.types"
@@ -33,20 +34,7 @@ const requestOf = ({
 
 export const useDataGrid = <TData extends DataGridRow>({
   announce,
-  options: {
-    bulkActions,
-    columns,
-    data = NO_ROWS,
-    empty,
-    emptyDescription,
-    id,
-    label,
-    onReorder,
-    query,
-    rowActions,
-    search,
-    selectable = false,
-  },
+  options: { bulkActions, columns, data = NO_ROWS, empty, emptyDescription, id, label, onReorder, query, search, selectable = false },
   width,
 }: {
   readonly announce: (message: string) => void
@@ -54,7 +42,7 @@ export const useDataGrid = <TData extends DataGridRow>({
   readonly width: number
 }) => {
   const queryClient = useQueryClient()
-  const hasActions = Boolean(rowActions)
+  const hasActions = columns.some((column) => column.id === ACTIONS_COLUMN_ID)
   const reorderable = Boolean(onReorder)
   const fixed = useMemo(() => ({ actions: hasActions, reorderable, selectable }), [hasActions, reorderable, selectable])
   const layout = useDataGridLayout({ columns, fixed, id })
@@ -64,7 +52,7 @@ export const useDataGrid = <TData extends DataGridRow>({
   const order = useDataGridRowOrder({ pageIndex: grid.state.pageIndex, rows: page.rows })
   const isServer = Boolean(query)
   const isFiltered = grid.state.globalFilter !== "" || grid.state.columnFilters.length > 0
-  const tableColumns = useDataGridColumns({ columns, fixed, rowActions })
+  const tableColumns = useDataGridColumns({ columns, fixed })
   const drag = useDataGridRowDrag({
     announce,
     isEnabled: !isFiltered && grid.state.sorting.length === 0,

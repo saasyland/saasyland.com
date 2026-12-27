@@ -10,16 +10,10 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { ROBOTS } from "~/src/modules/_core/constants/seo"
 import { slugField } from "~/src/modules/_core/utils/zod-fields"
-import {
-  courseShareImage,
-  isAvailable,
-  isFreePreview,
-  isPlayable,
-  lessonPageTitle,
-  lessonPath,
-  lessonStructuredData,
-} from "~/src/modules/course/course.utils"
+import { courseShareImage, lessonPageTitle, lessonStructuredData } from "~/src/modules/course/course.seo"
+import { lessonPath } from "~/src/modules/course/course.utils"
 import { LESSON_SECTION_IDS } from "~/src/modules/lesson/lesson.constants"
+import { isAvailable, isFreePreview, isPlayable } from "~/src/modules/lesson/lesson.utils"
 import { loadLesson } from "~/src/modules/lesson/use-cases/get-lesson"
 import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-playback"
 

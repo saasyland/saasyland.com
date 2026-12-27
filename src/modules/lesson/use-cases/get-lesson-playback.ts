@@ -42,6 +42,7 @@ export const getLessonPlayback = createServerFn({ method: "GET" })
         ),
       )
       .limit(1)
+
     const row = foundRow(rows)
 
     const viewer = await resolveStoredViewer()

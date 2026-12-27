@@ -1,24 +1,42 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { deepEqual } from "@tanstack/react-router"
+import { useMutation, useMutationState, useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
+import { deepEqual, getRouteApi } from "@tanstack/react-router"
 import { toast } from "sonner"
 
-import { curriculumOrder } from "~/src/modules/course/course.curriculum"
+import { COURSE_MUTATION_KEYS } from "~/src/modules/course/course.constants"
+import { curriculumInOrder, curriculumOrder, curriculumRows, moveInCurriculum } from "~/src/modules/course/course.curriculum"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseEditorMutation } from "~/src/modules/course/course.utils"
+import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
 import { reorderCurriculumMutation } from "~/src/modules/course/use-cases/reorder-curriculum"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-export const useCurriculumOrder = (editor: Course["editor"]) => {
+const route = getRouteApi("/admin/courses/$courseId")
+
+export const useCurriculumOrder = () => {
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
 
-  const { queryKey } = courseEditorQuery({ courseId: editor.course.id })
+  const { courseId } = route.useParams()
+
+  const { data } = useSuspenseQuery(courseEditorQuery({ courseId }))
+
+  const unsaved = useMutationState({
+    filters: { mutationKey: COURSE_MUTATION_KEYS.REORDER_CURRICULUM, status: "pending" },
+    select: (mutation) => courseZodSchemas.reorderCurriculum.parse(mutation.state.variables),
+  }).findLast((move) => move.courseId === courseId)
+
+  const chapters = unsaved ? curriculumInOrder({ chapters: data.chapters, order: unsaved.chapters }) : data.chapters
 
   const save = useMutation(
     courseEditorMutation({
       ...reorderCurriculumMutation,
+
+      applySaved: ({ editor, saved }) => ({
+        ...editor,
+        chapters: curriculumInOrder({ chapters: editor.chapters, order: saved.chapters }),
+      }),
 
       onError: (error) => {
         toast.error(errorMessage(error))
@@ -28,14 +46,14 @@ export const useCurriculumOrder = (editor: Course["editor"]) => {
     }),
   )
 
-  return (chapters: Course["editorChapter"][]): void => {
-    const order = curriculumOrder(chapters)
-    if (deepEqual(order, curriculumOrder(editor.chapters))) {
+  const move = ({ drop, moved }: Course["curriculumMove"]): void => {
+    const order = curriculumOrder(moveInCurriculum({ chapters, drop, moved }))
+    if (deepEqual(order, curriculumOrder(chapters))) {
       return
     }
 
-    void queryClient.cancelQueries({ queryKey })
-    queryClient.setQueryData(queryKey, { ...editor, chapters })
-    save.mutate({ chapters: order, courseId: editor.course.id })
+    save.mutate({ chapters: order, courseId })
   }
+
+  return { move, rows: curriculumRows(chapters) }
 }

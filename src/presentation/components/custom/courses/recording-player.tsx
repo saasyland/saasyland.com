@@ -13,7 +13,7 @@ import { getLocaleName } from "~/src/modules/_core/utils/locale"
 import { POSTER_SMALL_WIDTH, POSTER_WIDTH } from "~/src/modules/video/video.constants"
 import type { Video } from "~/src/modules/video/video.types"
 
-interface VideoPlayerProps extends Pick<ComponentProps<typeof VideoSkin>, "className">, Pick<ComponentProps<"img">, "sizes"> {
+interface RecordingPlayerProps extends Pick<ComponentProps<typeof VideoSkin>, "className">, Pick<ComponentProps<"img">, "sizes"> {
   readonly onEnded?: () => void
   readonly onPause?: (seconds: number) => void
   readonly onProgress?: (seconds: number) => void
@@ -22,7 +22,7 @@ interface VideoPlayerProps extends Pick<ComponentProps<typeof VideoSkin>, "class
   readonly title: string
 }
 
-export const VideoPlayer = ({
+export const RecordingPlayer = ({
   className,
   onEnded,
   onPause,
@@ -31,20 +31,9 @@ export const VideoPlayer = ({
   sizes,
   startAt = 0,
   title,
-}: VideoPlayerProps): JSX.Element => {
+}: RecordingPlayerProps): JSX.Element => {
   const locale = useLocale()
   const hydrated = useHydrated()
-
-  const renderPoster = (props: ComponentProps<"img">): JSX.Element => (
-    <img
-      {...props}
-      alt={title}
-      aria-hidden
-      sizes={sizes}
-      src={playback.poster}
-      srcSet={`${playback.posterSmall} ${POSTER_SMALL_WIDTH}w, ${playback.poster} ${POSTER_WIDTH}w`}
-    />
-  )
 
   return (
     <I18nProvider locale={locale}>
@@ -53,7 +42,15 @@ export const VideoPlayer = ({
           "aspect-video h-auto w-full overflow-hidden rounded-lg border border-border bg-black [--media-accent-color:var(--color-ring)] [--media-accent-text-color:var(--color-background)] [--media-border-radius:var(--radius-lg)] [--media-font-family:var(--font-sans)]",
           className,
         )}
-        renderPoster={renderPoster}
+        renderPoster={
+          <img
+            alt={title}
+            aria-hidden
+            sizes={sizes}
+            src={playback.poster}
+            srcSet={`${playback.posterSmall} ${POSTER_SMALL_WIDTH}w, ${playback.poster} ${POSTER_WIDTH}w`}
+          />
+        }
       >
         {hydrated && (
           <HlsVideo

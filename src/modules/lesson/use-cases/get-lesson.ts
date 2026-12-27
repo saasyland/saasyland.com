@@ -13,7 +13,7 @@ import { COURSE_STATUS } from "~/src/modules/course/course.constants"
 import { readCourseOutline } from "~/src/modules/course/course.outline"
 import { course } from "~/src/modules/course/course.schema"
 import type { Course } from "~/src/modules/course/course.types"
-import { courseLessons, isPlayable, locateLesson } from "~/src/modules/course/course.utils"
+import { courseLessons } from "~/src/modules/course/course.utils"
 import { LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { signDownload } from "~/src/modules/lesson-attachment/lesson-attachment.download"
 import { attachmentFileNameOf } from "~/src/modules/lesson-attachment/lesson-attachment.files"
@@ -25,6 +25,7 @@ import { LESSON_FORMAT, LESSON_QUERY_KEYS, LESSON_STALE_MS, LESSON_STATUS } from
 import { playableVideo } from "~/src/modules/lesson/lesson.playable"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
+import { isPlayable, locateLesson } from "~/src/modules/lesson/lesson.utils"
 import { resolveStoredViewer } from "~/src/modules/lesson/lesson.viewer"
 import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
 import { recordLessonOpened } from "~/src/modules/license/use-cases/record-lesson-opened"
@@ -34,7 +35,7 @@ import type { Video } from "~/src/modules/video/video.types"
 
 import { withRequest } from "~/src/lib/http/with-request"
 
-const readDetails = ({ courseId, lessonSlug }: { readonly courseId: string; readonly lessonSlug: string }) =>
+const readDetails = ({ courseId, lessonSlug }: { readonly courseId: Course["select"]["id"]; readonly lessonSlug: string }) =>
   db
     .select({
       description: lesson.description,
@@ -46,7 +47,7 @@ const readDetails = ({ courseId, lessonSlug }: { readonly courseId: string; read
     .where(and(eq(lesson.courseId, courseId), eq(lesson.slug, lessonSlug), eq(lesson.status, LESSON_STATUS.PUBLISHED)))
     .limit(1)
 
-const readAttachments = ({ courseId, lessonSlug }: { readonly courseId: string; readonly lessonSlug: string }) =>
+const readAttachments = ({ courseId, lessonSlug }: { readonly courseId: Course["select"]["id"]; readonly lessonSlug: string }) =>
   db
     .select({ attachment: lessonAttachment })
     .from(lessonAttachment)
@@ -54,13 +55,15 @@ const readAttachments = ({ courseId, lessonSlug }: { readonly courseId: string; 
     .where(and(eq(lesson.courseId, courseId), eq(lesson.slug, lessonSlug)))
     .orderBy(asc(lessonAttachment.position), asc(lessonAttachment.id))
 
-interface AttachmentView {
+const publicAttachment = async ({
+  attachment,
+  locale,
+  unlocked,
+}: {
   readonly attachment: LessonAttachment["select"]
   readonly locale: SupportedLocale
   readonly unlocked: boolean
-}
-
-const publicAttachment = async ({ attachment, locale, unlocked }: AttachmentView) => {
+}) => {
   const target = attachmentTarget(attachment)
   const title = localize({ locale, text: attachment.title })
 
@@ -90,12 +93,10 @@ const publicAttachment = async ({ attachment, locale, unlocked }: AttachmentView
   return file
 }
 
-interface LessonStream {
+const signStream = async (stream: {
   readonly entry: Course["pageLesson"]
   readonly video: Pick<Video["select"], "captionLocales" | "id"> | null
-}
-
-const signStream = async (stream: LessonStream): Promise<{ readonly playback?: Video["playback"] }> => {
+}): Promise<{ readonly playback?: Video["playback"] }> => {
   if (stream.video && isPlayable(stream.entry)) {
     return { playback: await createPlayback({ now: Date.now(), secret: env.AUTH_SECRET, video: stream.video }) }
   }
@@ -118,17 +119,20 @@ export const getLesson = createServerFn({ method: "GET" })
     }
 
     const viewer = await resolveStoredViewer()
+
     const [outline, [details], attachments] = await Promise.all([
       readCourseOutline({ course: row, locale, viewer }),
       readDetails({ courseId: row.id, lessonSlug }),
       readAttachments({ courseId: row.id, lessonSlug }),
     ])
+
     const located = locateLesson({ lessons: courseLessons(outline), slug: lessonSlug })
 
     if (located.lesson && details) {
       const withheld = preload && opensPurchase({ access: located.lesson.access, viewer })
       const shown = { ...located.lesson, locked: located.lesson.locked || withheld }
       const hidesText = shown.locked && shown.format === LESSON_FORMAT.TEXT
+
       const [lessonAttachments, stream] = await Promise.all([
         Promise.all(attachments.map(({ attachment }) => publicAttachment({ attachment, locale, unlocked: !shown.locked }))),
         signStream({ entry: shown, video: details.video }),

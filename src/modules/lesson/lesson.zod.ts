@@ -53,7 +53,7 @@ const lessonFormat = zod.enum(LESSON_FORMATS)
 
 const createLesson = lessonFields.extend({ chapterId: idField, format: lessonFormat })
 
-const deleteLesson = lessonIdInput
+const newLessonForm = createLesson.omit({ chapterId: true }).extend({ recording: zod.file().optional() })
 
 const getLesson = zod.object({
   courseSlug: slugField,
@@ -62,14 +62,10 @@ const getLesson = zod.object({
   preload: zod.boolean().default(false),
 })
 
-const getLessonTitle = lessonIdInput
-
 const getLessonPlayback = zod.object({
   courseSlug: slugField,
   lessonSlug: slugField,
 })
-
-const removeLessonVideo = lessonIdInput
 
 const replaceLessonVideo = lessonIdInput.extend({ videoId: idField })
 
@@ -82,18 +78,17 @@ const lessonForm = lessonFields.extend({
   keyMoments: zod.array(keyMomentDraft).max(LESSON_KEY_MOMENTS_MAX_ITEMS, { error: "tooManyKeyMoments" }),
 })
 
-const searchLessons = localizedSearchSchema
-
 export const lessonZodSchemas = {
   createLesson,
-  deleteLesson,
+  deleteLesson: lessonIdInput,
   getLesson,
   getLessonPlayback,
-  getLessonTitle,
+  getLessonTitle: lessonIdInput,
   lessonForm,
-  removeLessonVideo,
+  newLessonForm,
+  removeLessonVideo: lessonIdInput,
   replaceLessonVideo,
-  searchLessons,
+  searchLessons: localizedSearchSchema,
   setLessonFormat,
   updateLesson,
 }

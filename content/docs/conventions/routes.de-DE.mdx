@@ -126,7 +126,7 @@ Eine Seite, deren Nebenabschnitte auf langsamere Daten warten, etwa auf den Kata
     }
 
     const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
+      loadPageMetadata({ locale, namespace: NAMESPACE, queryClient: context.queryClient }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
       TimeSeriesBars.preload?.(),
     ])
@@ -139,6 +139,7 @@ Eine Seite, deren Nebenabschnitte auf langsamere Daten warten, etwa auf den Kata
 - Die Komponente liest sie mit `useSuspenseQuery` innerhalb einer `Suspense`-Grenze, deren Fallback das Skeleton des Abschnitts ist, dasselbe, das die `pendingComponent` der Route zeichnet, sodass der Abschnitt vor und nach dem Eintreffen seiner Daten denselben Platz einnimmt. `DashboardStats` umschließt jede Kennzahl mit `<Suspense fallback={<StatFiguresPending />}>`, und `DashboardCharts` und `DashboardPanels` umschließen jedes Diagramm und jedes Panel mit seinem `Pending`; `/admin/products` umschließt sein Grid mit `PolarProductGridPending` und `/app/billing` seine Bestellungen mit `BillingHistoryPending`, jeweils in der Routendatei.
 - Streame nie Daten, die eine Komponente mit `useQuery` liest, etwa eine Seite eines `DataGrid`: Der Server rendert die Komponente ohne die Daten, der Browser hydriert sie mit den Daten, und React verwirft das HTML des Servers. Warte stattdessen auf sie.
 - `head` läuft, sobald der Loader zurückgekehrt ist, und liest daher nur Daten, auf die gewartet wurde.
+- Ein Loader mit `loaderDeps` läuft erneut, während seine Seite auf dem Bildschirm steht, und wenn er länger als `defaultPendingMs` braucht, ersetzt der Router die ganze Seite durch ihr Skeleton. Deshalb übergibt der Loader `loadPageMetadata` den `queryClient`: Titel und Beschreibung kommen dann aus den Nachrichten, die die Seite schon hat, und ein Wechsel des Zeitraums wartet auf keinen Download.
 
 Bei einer Anfrage sendet TanStack Start die Seite bis zu ihren noch nicht aufgelösten Grenzen sofort und jeden Abschnitt, sobald seine Query aufgelöst ist, in derselben Antwort, und `@tanstack/react-router-ssr-query` schickt die Daten jeder Query mit, sodass der Browser sie nicht erneut abruft. Ein Crawler, den `isbot` erkennt, erhält die ganze Seite auf einmal. Bei einer clientseitigen Navigation erscheint die Seite, sobald die Arbeit erledigt ist, auf die sie wartet, und jeder Abschnitt füllt sein Skeleton. Die Messungen stehen unter [Performance](/docs/conventions/performance/worker#request-rendered-pages-stream-their-slow-sections).
 

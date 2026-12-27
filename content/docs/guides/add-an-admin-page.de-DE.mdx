@@ -70,7 +70,7 @@ export const Route = createFileRoute("/admin/analytics")({
     void attemptAsync(() => context.queryClient.query({ ...buyerRetentionQuery, staleTime: "static" }))
     void attemptAsync(() => context.queryClient.query({ ...churnQuery({ range }), staleTime: "static" }))
     const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
+      loadPageMetadata({ locale, namespace: NAMESPACE, queryClient: context.queryClient }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
       TimeSeriesBars.preload?.(),
     ])

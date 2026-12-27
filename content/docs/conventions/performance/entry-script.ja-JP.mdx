@@ -111,7 +111,7 @@ const { MESSAGE_LOADERS } = await import("~/src/integrations/use-intl/i18n.loade
 - React Aria の `useDefaultLocale` は、モジュールの読み込み中にブラウザーのロケールを読んでいました。`patches/react-aria@3.54.0.patch` は、コンポーネントが初めて求めたときにそれを読みます（[依存関係](/docs/conventions/dependencies#when-the-bug-is-upstream)）。
 - `react-aria` と `react-stately` は `@internationalized/number` `^3.6.9` に依存し、lockfile はそれぞれに `@internationalized/number` 3.6.9 のコピーをまだインストールしていました。その `NumberFormatter` は読み込み時にドイツ語の `Intl.NumberFormat` を試していました。サイトがすでに依存している `@internationalized/number` 3.6.10 はもう試さず、lockfile はいまそれだけをインストールします。
 
-最初の `Intl` オブジェクトはいま、ページの head か React のハイドレーション中という、もともと短かったタスクで、あとから作られます。`src/lib/__test__/module-scope-intl.test.ts` は `seo.ts`、`i18n.paths.ts`、`react-aria-components` を読み込み、どれかが読み込み中に `Intl` に触れると失敗します。
+最初の `Intl` オブジェクトはいま、ページの head か React のハイドレーション中という、もともと短かったタスクで、あとから作られます。`src/__test__/module-scope-intl.test.ts` は `seo.ts`、`i18n.paths.ts`、`react-aria-components` を読み込み、どれかが読み込み中に `Intl` に触れると失敗します。
 
 エントリースクリプトのタスクは、CPU を 7 倍に遅くした Chromium のトレースで、ページとビルドごとに 3 回読み込んだ中央値で、`/`、`/pl-PL`、`/features`、ブログ記事、ドキュメントページについて、変更前が 115〜131 ms、変更後が 73〜80 ms です。以下は `bun run build:test` のビルドを Brotli 付きの HTTP/2 プロキシの後ろに置き、ページ、プリセット、ビルドごとに交互に 5 回実行した Lighthouse 13 の中央値です。First Contentful Paint、Largest Contentful Paint、Speed Index は実行ごとのばらつきの範囲に収まりました。
 
@@ -169,7 +169,7 @@ const { MESSAGE_LOADERS } = await import("~/src/integrations/use-intl/i18n.loade
 それでもスケルトンは、セクションと共有していたリストや定数を通じてページのコードに到達しており、エントリースクリプトに含まれる一部のルートの `head` も同じでした。そのため、どのページも読み込みイベントの前に 180 個のスクリプトを読み込んでいました。リスト、定数、スケルトンにそれぞれ専用のファイルを与えることで、これらのインポートを一つずつ断ち切りました。
 
 - `USER_PROFILE_SECTIONS` はユーザーのプロフィールの各カードをそのスケルトンと組にしていたため、どのページも、React Aria のオーバーレイとメニューを含むライセンスカードの端末のダイアログと、注文と撤回の意思表示のカードを読み込んでいました。このリストは現在 `user-profile-sections-pending.tsx` にあります（[ユーザー（管理）](/docs/features/users-admin)）。
-- ライセンスページのスケルトンは、`highlight/highlight-glow.tsx` を通じて Motion をインポートする `pricing.tsx` から `FEATURED_TIER` と `PRICING_TRUST_ITEMS` を、チェックアウトボタンをインポートする各セクションのファイルから、アップグレード、プランで利用できるコース、登録時の注文概要のスケルトンを取り込んでいました。定数は現在 `src/data/license.ts` に、`UpgradeOfferPending` は `app/upgrade-offer-pending.tsx` に、`SignUpOrderSummaryPending` は `app/sign-up-order-summary-pending.tsx` に、`CourseUnlocksPending` は `app/course-unlocks-pending.tsx` に、登録ページの導入文は `src/lib/account/sign-up-intro.ts` にあります。
+- ライセンスページのスケルトンは、`highlight/highlight-glow.tsx` を通じて Motion をインポートする `pricing.tsx` から `FEATURED_TIER` と `PRICING_TRUST_ITEMS` を、チェックアウトボタンをインポートする各セクションのファイルから、アップグレード、プランで利用できるコース、登録時の注文概要のスケルトンを取り込んでいました。定数は現在 `src/data/license.ts` に、`UpgradeOfferPending` は `app/license/upgrade-offer-pending.tsx` に、`SignUpOrderSummaryPending` は `auth/sign-up-order-summary-pending.tsx` に、`CourseUnlocksPending` は `app/license/course-unlocks-pending.tsx` に、登録ページの導入文は `src/lib/account/sign-up-intro.ts` にあります。
 - `USER_TABS` と `NEWSLETTER_TABS` は、React Aria の `Tabs` でそれらを描画するコンポーネントの隣で宣言されていたため、タブの数を数えるスケルトンがタブそのものも読み込んでいました。現在は `src/data/navigation.ts` と `src/data/newsletter.ts` にあります。
 - ドキュメントのページは `head` を `fumadocs.docs.ts` から受け取りますが、このファイルは先頭で `virtual:changelog-pages` から変更履歴の日付をインポートしていました。現在は `loadChangelog` と `loadChangelogPage` が変更履歴のページを読み込むときにそれらをインポートし、`fumadocs.docs.test.ts` は `fumadocs.docs.ts` がそれより前にインポートするとテストを失敗させます。
 - ブログのアーカイブの `head` は、記事の整形も行う `fumadocs.blog.ts` からページの並びを受け取っていました。`blogArchivePageCount`、`blogArchivePage`、`blogArchivePath`、`blogArchiveSequence` は現在 `src/lib/blog/blog-archive.ts` にあります。

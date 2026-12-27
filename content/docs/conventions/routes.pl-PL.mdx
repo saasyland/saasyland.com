@@ -126,7 +126,7 @@ Strona, której drugorzędne sekcje czekają na wolniejsze dane, takie jak katal
     }
 
     const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
+      loadPageMetadata({ locale, namespace: NAMESPACE, queryClient: context.queryClient }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
       TimeSeriesBars.preload?.(),
     ])
@@ -139,6 +139,7 @@ Strona, której drugorzędne sekcje czekają na wolniejsze dane, takie jak katal
 - Komponent odczytuje je przez `useSuspenseQuery` wewnątrz granicy `Suspense`, której `fallback` to szkielet sekcji, ten sam, który rysuje `pendingComponent` trasy, więc sekcja zajmuje tyle samo miejsca przed nadejściem danych i po nim. `DashboardStats` umieszcza każdy wskaźnik w `<Suspense fallback={<StatFiguresPending />}>`, a `DashboardCharts` i `DashboardPanels` każdy wykres i panel w jego `Pending`; `/admin/products` umieszcza swoją siatkę w `PolarProductGridPending`, a `/app/billing` swoje zamówienia w `BillingHistoryPending`, w pliku trasy.
 - Nigdy nie przesyłaj strumieniowo danych, które komponent odczytuje przez `useQuery`, takich jak strona `DataGrid`: serwer renderuje komponent bez danych, przeglądarka hydratuje go z danymi, a React odrzuca HTML z serwera. Zamiast tego poczekaj na nie.
 - `head` działa dopiero wtedy, gdy loader zwróci wynik, więc odczytuje tylko dane, na które loader czekał.
+- Loader z `loaderDeps` działa ponownie, gdy jego strona jest już na ekranie, a jeśli trwa to dłużej niż `defaultPendingMs`, router zastępuje całą stronę jej szkieletem. Dlatego loader przekazuje `queryClient` do `loadPageMetadata`, które odczytuje tytuł i opis z komunikatów, które strona już ma, więc zmiana okresu nie czeka na żadne pobieranie.
 
 Przy żądaniu TanStack Start w jednej odpowiedzi wysyła od razu stronę aż do granic, które wciąż czekają na dane, a potem każdą sekcję, gdy tylko skończy się jej zapytanie. `@tanstack/react-router-ssr-query` dołącza do niej dane każdego zapytania, więc przeglądarka nie pobiera ich ponownie. Robot wyszukiwarki, rozpoznany przez `isbot`, dostaje całą stronę naraz. Przy nawigacji po stronie klienta strona pojawia się, gdy tylko skończy się praca, na którą czeka, a każda sekcja wypełnia swój szkielet. Pomiary opisuje strona [Wydajność](/docs/conventions/performance/worker#request-rendered-pages-stream-their-slow-sections).
 

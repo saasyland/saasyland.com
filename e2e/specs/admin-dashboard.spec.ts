@@ -26,7 +26,7 @@ import { ownAddress } from "~/e2e/fixtures/address"
 import { licenceStatus, openLicenceCard, revokeLicence } from "~/e2e/fixtures/admin-licence"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { signUpBuyer } from "~/e2e/fixtures/buyer"
-import { CLIENT_SCRIPT } from "~/e2e/fixtures/client-scripts"
+import { CLIENT_SCRIPT, holdClientScripts } from "~/e2e/fixtures/client-scripts"
 import { buyLicense } from "~/e2e/fixtures/license"
 import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
 import { pressShortcut } from "~/e2e/fixtures/shortcuts"
@@ -161,6 +161,19 @@ test("the dashboard totals the seeded orders per currency, refunds subtracted, a
     panel({ page, title: coursesDashboardMessages.progress.title }).getByRole("list", { name: coursesDashboardMessages.progress.title }),
   ).toBeVisible()
   await expect(page.getByText("Revenue Overview")).toHaveCount(0)
+})
+
+test("a change of period keeps the dashboard on screen and waits for no script", async ({ appPage, page }) => {
+  await signInAsAdmin(page)
+  await appPage.open(ROUTES.ADMIN.INDEX)
+  const paidOrders = statOf({ label: paymentsDashboardMessages.paidOrders, page })
+  await expect(paidOrders).toContainText("30 days")
+  await expect(panel({ page, title: revenue.title }).locator("svg.recharts-surface")).toBeVisible()
+  const release = await holdClientScripts(page)
+
+  await page.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_90_DAYS) }).click()
+  await expect(paidOrders).toContainText("90 days")
+  release()
 })
 
 test("a press on a dashboard panel right after a full load hydrates the console takes effect, however late the scripts arrive", async ({

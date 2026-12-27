@@ -126,7 +126,7 @@ Una página cuyas secciones secundarias esperan datos más lentos, como el catá
     }
 
     const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
+      loadPageMetadata({ locale, namespace: NAMESPACE, queryClient: context.queryClient }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
       TimeSeriesBars.preload?.(),
     ])
@@ -139,6 +139,7 @@ Una página cuyas secciones secundarias esperan datos más lentos, como el catá
 - El componente la lee con `useSuspenseQuery` dentro de un límite de `Suspense` cuyo fallback es el esqueleto de la sección, el mismo que dibuja el `pendingComponent` de la ruta, de modo que la sección ocupa el mismo espacio antes y después de que lleguen sus datos. `DashboardStats` envuelve cada cifra en `<Suspense fallback={<StatFiguresPending />}>`, y `DashboardCharts` y `DashboardPanels`, cada gráfico y cada panel en su `Pending`; `/admin/products` envuelve su cuadrícula en `PolarProductGridPending` y `/app/billing` sus pedidos en `BillingHistoryPending`, en el archivo de ruta.
 - Nunca envíes en streaming datos que un componente lee con `useQuery`, como una página de un `DataGrid`: el servidor renderiza el componente sin los datos, el navegador lo hidrata con ellos y React descarta el HTML del servidor. Espéralos en su lugar.
 - `head` se ejecuta cuando el loader ya ha devuelto su resultado, así que solo lee datos esperados.
+- Un loader con `loaderDeps` vuelve a ejecutarse mientras su página está en pantalla y, si tarda más que `defaultPendingMs`, el router sustituye toda la página por su esqueleto. Por eso el loader pasa `queryClient` a `loadPageMetadata`, que lee el título y la descripción de los mensajes que la página ya tiene, y un cambio de periodo no espera ninguna descarga.
 
 En una petición, TanStack Start envía de inmediato la página hasta sus límites sin resolver y cada sección en cuanto se resuelve su consulta, en la misma respuesta, y `@tanstack/react-router-ssr-query` envía con ella los datos de cada consulta, así que el navegador no vuelve a pedirlos. Un rastreador, que `isbot` reconoce, recibe la página entera de una vez. En una navegación en el cliente, la página aparece en cuanto termina el trabajo que espera, y cada sección rellena su esqueleto. [Rendimiento](/docs/conventions/performance/worker#request-rendered-pages-stream-their-slow-sections) recoge las mediciones.
 

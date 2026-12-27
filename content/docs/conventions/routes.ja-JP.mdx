@@ -126,7 +126,7 @@ Polar のカタログやダッシュボードの件数のように、副次的�
     }
 
     const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
+      loadPageMetadata({ locale, namespace: NAMESPACE, queryClient: context.queryClient }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
       TimeSeriesBars.preload?.(),
     ])
@@ -139,6 +139,7 @@ Polar のカタログやダッシュボードの件数のように、副次的�
 - コンポーネントは、フォールバックがセクションのスケルトン（ルートの `pendingComponent` が描くものと同じ）である `Suspense` 境界の中で、`useSuspenseQuery` を使ってクエリを読み取ります。そのため、セクションはデータが届く前も後も同じ領域を占めます。`DashboardStats` は各指標を `<Suspense fallback={<StatFiguresPending />}>` で、`DashboardCharts` と `DashboardPanels` は各グラフと各パネルをその `Pending` で包みます。`/admin/products` はグリッドを `PolarProductGridPending` で、`/app/billing` は注文を `BillingHistoryPending` で、それぞれルートファイルの中で包みます。
 - `DataGrid` のページのように、コンポーネントが `useQuery` で読み取るデータは決してストリーミングしません。サーバーはデータなしでコンポーネントをレンダリングし、ブラウザーはデータ付きでハイドレーションするため、React はサーバーの HTML を破棄します。代わりに await してください。
 - `head` はローダーが値を返した後に実行されるので、await したデータだけを読み取ります。
+- `loaderDeps` を持つローダーは、ページの表示中にも再び実行されます。`defaultPendingMs` より長くかかると、ルーターはページ全体をスケルトンに置き換えます。そのため、ローダーは `loadPageMetadata` に `queryClient` を渡します。タイトルと説明はページがすでに持っているメッセージから読み取られるので、期間を切り替えてもダウンロードを待ちません。
 
 リクエスト時には、TanStack Start は未解決の境界までのページをすぐに送り、各セクションはそのクエリが解決したときに同じレスポンスで送ります。`@tanstack/react-router-ssr-query` が各クエリのデータも一緒に送るので、ブラウザーがそれを再び取得することはありません。`isbot` が判定したクローラーは、ページ全体を一度に受け取ります。クライアント側のナビゲーションでは、await した処理が終わるとすぐにページが表示され、各セクションがそれぞれのスケルトンを埋めます。計測結果は[パフォーマンス](/docs/conventions/performance/worker#request-rendered-pages-stream-their-slow-sections)にあります。
 

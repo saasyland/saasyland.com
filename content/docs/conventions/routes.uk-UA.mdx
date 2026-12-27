@@ -126,7 +126,7 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
     }
 
     const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
+      loadPageMetadata({ locale, namespace: NAMESPACE, queryClient: context.queryClient }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
       TimeSeriesBars.preload?.(),
     ])
@@ -139,6 +139,7 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
 - Компонент читає його через `useSuspenseQuery` усередині межі `Suspense`, чий fallback — скелетон секції, той самий, що малює `pendingComponent` маршруту, тож секція займає те саме місце до й після надходження своїх даних. `DashboardStats` обгортає кожен показник у `<Suspense fallback={<StatFiguresPending />}>`, а `DashboardCharts` і `DashboardPanels` — кожен графік і кожну панель у його `Pending`; `/admin/products` обгортає свою сітку в `PolarProductGridPending`, а `/app/billing` — свої замовлення в `BillingHistoryPending`, у файлі маршруту.
 - Ніколи не передавайте потоково дані, які компонент читає через `useQuery`, як-от сторінку `DataGrid`: сервер рендерить компонент без даних, браузер гідратує його з даними, і React відкидає HTML сервера. Натомість чекайте на них.
 - `head` виконується, щойно loader повернув результат, тож читає лише дані, на які loader чекав.
+- Loader із `loaderDeps` виконується знову, поки його сторінка на екрані, і якщо це триває довше за `defaultPendingMs`, роутер замінює всю сторінку її скелетоном. Тому loader передає `queryClient` у `loadPageMetadata`, який читає назву й опис із повідомлень, що вже є на сторінці, тож зміна періоду не чекає на жодне завантаження.
 
 Під час HTTP-запиту TanStack Start одразу надсилає сторінку до її нерозв’язаних меж, а кожну секцію — щойно розв’яжеться її запит, в одній і тій самій відповіді, а `@tanstack/react-router-ssr-query` надсилає разом із нею дані кожного запиту, тож браузер не завантажує їх повторно. Пошуковий робот, якого розпізнає `isbot`, отримує всю сторінку одразу. Під час навігації на клієнті сторінка з’являється, щойно завершено роботу, на яку вона чекає, і кожна секція заповнює свій скелетон. Вимірювання наведено на сторінці [Продуктивність](/docs/conventions/performance/worker#request-rendered-pages-stream-their-slow-sections).
 

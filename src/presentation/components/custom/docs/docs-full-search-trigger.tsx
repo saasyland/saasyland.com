@@ -31,7 +31,7 @@ export const DocsFullSearchTrigger = ({ className }: Pick<FullSearchTriggerProps
     >
       <Search aria-hidden className="size-4" />
       {t("label")}
-      <span className="ms-auto inline-flex gap-0.5">
+      <span className="ms-auto inline-flex h-5.5 gap-0.5">
         <kbd className="rounded-md border bg-fd-background px-1.5">
           <ModifierKey />
         </kbd>

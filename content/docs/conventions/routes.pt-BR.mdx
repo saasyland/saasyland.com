@@ -126,7 +126,7 @@ Uma página cujas seções secundárias esperam por dados mais lentos, como o ca
     }
 
     const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
+      loadPageMetadata({ locale, namespace: NAMESPACE, queryClient: context.queryClient }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
       TimeSeriesBars.preload?.(),
     ])
@@ -139,6 +139,7 @@ Uma página cujas seções secundárias esperam por dados mais lentos, como o ca
 - O componente a lê com `useSuspenseQuery` dentro de um boundary de `Suspense` cujo fallback é o esqueleto da seção, o mesmo que o `pendingComponent` da rota desenha, para que a seção ocupe o mesmo espaço antes e depois de os dados chegarem. `DashboardStats` envolve cada indicador em `<Suspense fallback={<StatFiguresPending />}>`, e `DashboardCharts` e `DashboardPanels`, cada gráfico e cada painel no seu `Pending`; `/admin/products` envolve a sua grade em `PolarProductGridPending` e `/app/billing` os seus pedidos em `BillingHistoryPending`, no arquivo de rota.
 - Nunca faça streaming de dados que um componente lê com `useQuery`, como uma página de um `DataGrid`: o servidor renderiza o componente sem os dados, o navegador o hidrata com os dados e o React descarta o HTML do servidor. Aguarde-os em vez disso.
 - `head` roda depois que o loader retorna, então lê apenas dados aguardados.
+- Um loader com `loaderDeps` roda de novo enquanto a página dele está na tela e, se demorar mais que `defaultPendingMs`, o router substitui a página inteira pelo esqueleto dela. Por isso o loader passa `queryClient` para `loadPageMetadata`, que lê o título e a descrição das mensagens que a página já tem, e uma troca de período não espera nenhum download.
 
 Em uma requisição, o TanStack Start envia de imediato a página até os seus boundaries não resolvidos e cada seção assim que a sua query se resolve, na mesma resposta, e o `@tanstack/react-router-ssr-query` envia junto os dados de cada query, então o navegador não os busca de novo. Um crawler, reconhecido pelo `isbot`, recebe a página inteira de uma vez. Em uma navegação no cliente, a página aparece assim que o trabalho que ela aguarda termina, e cada seção preenche o seu esqueleto. [Desempenho](/docs/conventions/performance/worker#request-rendered-pages-stream-their-slow-sections) traz as medições.
 

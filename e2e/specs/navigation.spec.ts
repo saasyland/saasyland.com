@@ -58,7 +58,8 @@ const BUTTON_END = "</button>"
 const SIDEBAR_FOOTER_CONTROLS = 2
 const SIDEBAR_CONTROLS = '#nd-sidebar :is([data-slot="select-trigger"], [data-slot="skeleton"])'
 const SIDEBAR_END = "</aside>"
-const SIDEBAR_ICONS = "#nd-sidebar :is(a, button) svg"
+const SIDEBAR_ICONS_AND_KEYS = "#nd-sidebar :is(a, button) :is(svg, kbd)"
+const SIDEBAR_KEYS = "#nd-sidebar :is(a, button) kbd"
 const TEXT_NODE = />[^<>]+</gu
 const TABLE_OF_CONTENTS_ID = "nd-toc"
 const RENDER_BLOCKING_EXPECT = 'link[rel="expect"][blocking="render"]'
@@ -197,7 +198,7 @@ const withoutSidebarText = (html: string): string => {
   return `${html.slice(0, start)}${html.slice(start, end).replaceAll(TEXT_NODE, "><")}${html.slice(end)}`
 }
 
-const sidebarIconOffsets = async ({
+const sidebarOffsets = async ({
   page,
   path,
   served,
@@ -209,9 +210,11 @@ const sidebarIconOffsets = async ({
   await openServed({ page, path, served })
 
   return page
-    .locator(SIDEBAR_ICONS)
-    .evaluateAll((icons) =>
-      icons.map((icon) => icon.getBoundingClientRect().top - (icon.closest("a, button")?.getBoundingClientRect().top ?? Number.NaN)),
+    .locator(SIDEBAR_ICONS_AND_KEYS)
+    .evaluateAll((elements) =>
+      elements.map(
+        (element) => element.getBoundingClientRect().top - (element.closest("a, button")?.getBoundingClientRect().top ?? Number.NaN),
+      ),
     )
 }
 
@@ -652,12 +655,13 @@ test.describe("one site header", () => {
     }
   })
 
-  test("the docs sidebar's icons keep their place in the row while the text, which follows them in the document, is still on its way", async ({
+  test("the docs sidebar's icons and key hints keep their place in the row while the text, which follows them in the document, is still on its way", async ({
     page,
   }) => {
     for (const path of [DOCS_PAGE, `/de-DE${DOCS_PAGE}`]) {
-      const whole = await sidebarIconOffsets({ page, path, served: (html) => html })
-      const beforeText = await sidebarIconOffsets({ page, path, served: withoutSidebarText })
+      const whole = await sidebarOffsets({ page, path, served: (html) => html })
+      await expect(page.locator(SIDEBAR_KEYS), path).not.toHaveCount(0)
+      const beforeText = await sidebarOffsets({ page, path, served: withoutSidebarText })
 
       expect(whole.length, path).toBeGreaterThan(0)
       expect(beforeText, path).toEqual(whole)

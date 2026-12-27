@@ -16,6 +16,7 @@ export const PAYMENTS_FLOWS = [
         spec: "admin-dashboard.spec.ts",
         title: "a press on a dashboard panel right after a full load hydrates the console takes effect, however late the scripts arrive",
       },
+      { spec: "admin-dashboard.spec.ts", title: "a change of period keeps the dashboard on screen and waits for no script" },
     ],
   },
   {

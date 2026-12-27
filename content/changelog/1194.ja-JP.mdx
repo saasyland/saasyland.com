@@ -1,0 +1,2 @@
+- 修正: ドキュメントのページの読み込み中に、検索欄のキーボードショートカットの表示が動かなくなりました（[レンダリングとハイドレーション](/docs/conventions/performance/hydration#the-icons-of-the-docs-sidebar-stay-in-place-while-it-loads)）。ブラウザーが検索欄を描いた後に最初のキーの文字が届くと、表示が 10 ピクセル上に動いていました。
+- 修正: 管理ダッシュボードとアナリティクスのページで期間を切り替えても、低速な接続でもページが表示されたままになりました（[ストリーミングされるセクション](/docs/conventions/routes#streamed-sections)）。ページ全体を読み込んだ後の最初の切り替えでページのメッセージが再びダウンロードされ、<RepositoryFact name="navigationPendingMs" unit="millisecond" />より長くかかると、ページ全体がスケルトンに置き換わっていました。

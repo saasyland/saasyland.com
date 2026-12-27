@@ -126,7 +126,7 @@ A page whose secondary sections wait on slower data, such as Polar's catalogue o
     }
 
     const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
+      loadPageMetadata({ locale, namespace: NAMESPACE, queryClient: context.queryClient }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
       TimeSeriesBars.preload?.(),
     ])
@@ -139,6 +139,7 @@ A page whose secondary sections wait on slower data, such as Polar's catalogue o
 - The component reads it with `useSuspenseQuery` inside a `Suspense` boundary whose fallback is the section's skeleton, the one the route's `pendingComponent` draws, so the section takes the same room before and after its data arrives. `DashboardStats` wraps each figure in `<Suspense fallback={<StatFiguresPending />}>`, and `DashboardCharts` and `DashboardPanels` each chart and panel in its `Pending`; `/admin/products` wraps its grid in `PolarProductGridPending` and `/app/billing` its orders in `BillingHistoryPending`, in the route file.
 - Never stream data that a component reads with `useQuery`, such as a `DataGrid` page: the server renders the component without the data, the browser hydrates it with the data, and React throws the server's HTML away. Await it instead.
 - `head` runs once the loader has returned, so it reads only awaited data.
+- A loader with `loaderDeps` runs again while its page is on screen, and when it takes longer than `defaultPendingMs`, the router replaces the whole page with its skeleton. So the loader passes `queryClient` to `loadPageMetadata`, which reads the title and the description from the messages the page already has, and a change of period waits for no download.
 
 On a request, TanStack Start sends the page up to its unresolved boundaries at once and each section as its query resolves, in the same response, and `@tanstack/react-router-ssr-query` sends each query's data along, so the browser does not fetch it again. A crawler, recognised by `isbot`, receives the whole page at once. On a client navigation the page appears as soon as its awaited work is done, and each section fills its skeleton. [Performance](/docs/conventions/performance/worker#request-rendered-pages-stream-their-slow-sections) has the measurements.
 

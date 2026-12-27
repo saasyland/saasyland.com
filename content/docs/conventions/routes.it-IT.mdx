@@ -126,7 +126,7 @@ Una pagina le cui sezioni secondarie attendono dati più lenti, come il catalogo
     }
 
     const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
+      loadPageMetadata({ locale, namespace: NAMESPACE, queryClient: context.queryClient }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
       TimeSeriesBars.preload?.(),
     ])
@@ -139,6 +139,7 @@ Una pagina le cui sezioni secondarie attendono dati più lenti, come il catalogo
 - Il componente la legge con `useSuspenseQuery` dentro un boundary `Suspense` il cui fallback è lo scheletro della sezione, lo stesso che disegna il `pendingComponent` della route, così la sezione occupa lo stesso spazio prima e dopo l’arrivo dei suoi dati. `DashboardStats` avvolge ogni indicatore in `<Suspense fallback={<StatFiguresPending />}>`, e `DashboardCharts` e `DashboardPanels` ogni grafico e ogni pannello nel suo `Pending`; `/admin/products` avvolge la sua griglia in `PolarProductGridPending` e `/app/billing` i suoi ordini in `BillingHistoryPending`, nel file di route.
 - Non inviare mai in streaming dati che un componente legge con `useQuery`, come una pagina di un `DataGrid`: il server renderizza il componente senza i dati, il browser lo idrata con i dati e React scarta l’HTML del server. Attendili, invece.
 - `head` viene eseguito dopo che il loader ha restituito il risultato, quindi legge solo dati attesi.
+- Un loader con `loaderDeps` viene eseguito di nuovo mentre la sua pagina è sullo schermo e, se impiega più di `defaultPendingMs`, il router sostituisce l’intera pagina con il suo scheletro. Per questo il loader passa `queryClient` a `loadPageMetadata`, che legge il titolo e la descrizione dai messaggi che la pagina ha già, e un cambio di periodo non aspetta alcun download.
 
 A una richiesta, TanStack Start invia subito la pagina fino ai suoi boundary non ancora risolti e ogni sezione appena la sua query si risolve, nella stessa risposta, e `@tanstack/react-router-ssr-query` invia insieme i dati di ogni query, così il browser non li richiede di nuovo. Un crawler, riconosciuto da `isbot`, riceve l’intera pagina in una volta. In una navigazione lato client la pagina compare non appena il lavoro che attende è concluso, e ogni sezione riempie il suo scheletro. [Prestazioni](/docs/conventions/performance/worker#request-rendered-pages-stream-their-slow-sections) riporta le misurazioni.
 

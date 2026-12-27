@@ -1,4 +1,5 @@
 import compile from "@eloqnt/icu-minify/compile"
+import { QueryClient } from "@tanstack/react-query"
 import { readFileSync, readdirSync } from "node:fs"
 import { resolve } from "node:path"
 import { type Messages, createTranslator } from "use-intl"
@@ -6,7 +7,7 @@ import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
-import { combineMessages, loadNamespace, loadPageMetadata } from "~/src/integrations/use-intl/i18n.messages"
+import { combineMessages, loadNamespace, loadPageMetadata, messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
 import { toNamespace } from "~/src/integrations/use-intl/i18n.tree"
 import { compileMessageFile } from "~/src/integrations/use-intl/i18n.vite"
 
@@ -70,6 +71,17 @@ describe("message namespace loading", () => {
       }
     },
   )
+
+  it("reads page metadata from the messages the query client already holds", async () => {
+    const queryClient = new QueryClient()
+    const { queryKey } = messagesQueryOptions({ locale: "en-US", namespace: "pages.cached" })
+    queryClient.setQueryData(queryKey, { metadata: { description: "Held", title: "Already here" } })
+
+    await expect(loadPageMetadata({ locale: "en-US", namespace: "pages.cached", queryClient })).resolves.toStrictEqual({
+      description: "Held",
+      title: "Already here",
+    })
+  })
 
   it("names the missing file when page metadata is requested for an undeclared namespace", async () => {
     await expect(loadPageMetadata({ locale: "pl-PL", namespace: "pages.missing" })).rejects.toThrow(

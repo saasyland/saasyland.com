@@ -4,6 +4,7 @@ import { rangeLabel } from "~/src/lib/testing/lib/time-range-labels"
 
 import { TEST_TRAFFIC } from "~/e2e/data/analytics"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
+import { holdClientScripts } from "~/e2e/fixtures/client-scripts"
 import { gridOf } from "~/e2e/fixtures/data-grid"
 import labels from "~/messages/en-US/pages.admin.analytics.json" with { type: "json" }
 import { ROUTES } from "~/src/routes"
@@ -35,4 +36,17 @@ test("the analytics screen shows page views, visits, the funnel, buyer retention
   await page.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_7_DAYS) }).click()
   await expect(page).toHaveURL(new RegExp(`range=${TIME_RANGE.LAST_7_DAYS}`, "u"))
   await expect(views).toHaveText(FORMAT.format(TEST_TRAFFIC.totals.views))
+})
+
+test("a change of range keeps the analytics screen in place and waits for no script", async ({ appPage, page }) => {
+  await signInAsAdmin(page)
+  await appPage.open(ROUTES.ADMIN.ANALYTICS)
+  await expect(page.locator("svg.recharts-surface").first()).toBeVisible()
+  const release = await holdClientScripts(page)
+
+  const lastWeek = page.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_7_DAYS) })
+  await lastWeek.click()
+  await expect(lastWeek).toBeChecked()
+  await expect(page.getByRole("heading", { level: 1, name: labels.title })).toBeVisible()
+  release()
 })

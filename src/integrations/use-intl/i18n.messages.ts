@@ -61,13 +61,15 @@ const missingNamespace = ({ locale, namespace }: { locale: SupportedLocale; name
 export const loadPageMetadata = async ({
   locale,
   namespace,
+  queryClient,
   values = {},
 }: {
   locale: SupportedLocale
   namespace: string
+  queryClient?: QueryClient
   values?: Readonly<Record<string, number | string>>
 }): Promise<{ description: string; title: string }> => {
-  const { metadata } = await loadNamespace({ locale, namespace })
+  const { metadata } = await (queryClient ? loadCachedNamespace({ locale, namespace, queryClient }) : loadNamespace({ locale, namespace }))
   const parsed = pageMetadataSchema.safeParse(metadata)
 
   if (parsed.success) {
@@ -104,6 +106,20 @@ export const messagesQueryOptions = ({ locale, namespace }: { locale: SupportedL
     select: (messages): NamespaceEntry => [namespace, messages],
   })
 
+const loadCachedNamespace = async ({
+  locale,
+  namespace,
+  queryClient,
+}: {
+  locale: SupportedLocale
+  namespace: string
+  queryClient: QueryClient
+}): Promise<AbstractIntlMessages> => {
+  const [, messages] = await queryClient.query({ ...messagesQueryOptions({ locale, namespace }), staleTime: "static" })
+
+  return messages
+}
+
 export const combineMessages = (results: readonly { readonly data: NamespaceEntry }[]): AbstractIntlMessages =>
   buildMessageTree(results.map((result) => result.data))
 
@@ -120,7 +136,5 @@ export const preloadNamespaces = async ({
   namespaces: readonly string[]
   queryClient: QueryClient
 }): Promise<void> => {
-  await Promise.all(
-    namespaces.map((namespace) => queryClient.query({ ...messagesQueryOptions({ locale, namespace }), staleTime: "static" })),
-  )
+  await Promise.all(namespaces.map((namespace) => loadCachedNamespace({ locale, namespace, queryClient })))
 }

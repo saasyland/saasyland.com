@@ -1,20 +1,20 @@
-import * as zod from "zod"
-
 import { LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import type { LessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.types"
-
-const storedTargetSchema = zod.discriminatedUnion("kind", [
-  zod.object({
-    contentType: zod.string(),
-    kind: zod.literal(LESSON_ATTACHMENT_KIND.FILE),
-    objectKey: zod.string(),
-    sizeBytes: zod.int(),
-  }),
-  zod.object({
-    kind: zod.literal(LESSON_ATTACHMENT_KIND.LINK),
-    url: zod.string(),
-  }),
-])
+import { lessonAttachmentZodSchemas } from "~/src/modules/lesson-attachment/lesson-attachment.zod"
 
 export const attachmentTarget = (row: Pick<LessonAttachment["select"], "contentType" | "kind" | "objectKey" | "sizeBytes" | "url">) =>
-  storedTargetSchema.parse(row)
+  lessonAttachmentZodSchemas.storedTarget.parse(row)
+
+export const attachedLinks = (rows: readonly LessonAttachment["select"][]) =>
+  rows.flatMap((row) => {
+    const target = attachmentTarget(row)
+
+    return target.kind === LESSON_ATTACHMENT_KIND.LINK ? [{ ...row, url: target.url }] : []
+  })
+
+export const fileObjectKeys = (rows: readonly LessonAttachment["select"][]): string[] =>
+  rows.flatMap((row) => {
+    const target = attachmentTarget(row)
+
+    return target.kind === LESSON_ATTACHMENT_KIND.FILE ? [target.objectKey] : []
+  })

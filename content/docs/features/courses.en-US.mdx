@@ -226,7 +226,7 @@ Deleting a course also deletes the files of its cover (`removeCoverObjects` in `
 
 ### Import and export
 
-The course list has **Import** and **Export all**, and the course editor has **Export** for its own course. Export writes a JSON file, `courses-<date>.json` or `<slug>-<date>.json`, and import reads one. The components are `import-courses-dialog.tsx` and `export-courses-button.tsx`, and the work is done in `src/modules/course/course.transfer.ts`.
+The course list has **Import** and **Export all**, and the course editor has **Export** for its own course. Export writes a JSON file, `courses-<date>.json` or `<slug>-<date>.json`, and import reads one. The components are `import-courses-dialog.tsx` and `export-courses-button.tsx`, and the work is done in `src/modules/course/course.export.ts` and `src/modules/course/course.import.ts`.
 
 The file holds every course in course order with its chapters, its lessons in order, their text in every locale, access levels, statuses, descriptions, key moments, links, the id of each lesson's video and `"format": "text"` for a text lesson:
 

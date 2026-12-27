@@ -226,7 +226,7 @@ Das Löschen eines Kurses löscht auch die Dateien seines Titelbilds (`removeCov
 
 ### Import und Export [#import-and-export]
 
-Die Kursliste hat **Importieren** und **Alle exportieren**, und der Kurseditor hat **Exportieren** für seinen eigenen Kurs. Der Export schreibt eine JSON-Datei, `courses-<date>.json` oder `<slug>-<date>.json`, und der Import liest eine. Die Komponenten sind `import-courses-dialog.tsx` und `export-courses-button.tsx`, und die Arbeit erledigt `src/modules/course/course.transfer.ts`.
+Die Kursliste hat **Importieren** und **Alle exportieren**, und der Kurseditor hat **Exportieren** für seinen eigenen Kurs. Der Export schreibt eine JSON-Datei, `courses-<date>.json` oder `<slug>-<date>.json`, und der Import liest eine. Die Komponenten sind `import-courses-dialog.tsx` und `export-courses-button.tsx`, und die Arbeit erledigen `src/modules/course/course.export.ts` und `src/modules/course/course.import.ts`.
 
 Die Datei enthält jeden Kurs in der Reihenfolge der Kurse mit seinen Kapiteln, seinen Lektionen in ihrer Reihenfolge, deren Text in jeder Locale, Zugriffsstufen, Status, Beschreibungen, Schlüsselmomenten, Links, der ID des Videos jeder Lektion und `"format": "text"` für eine Textlektion:
 

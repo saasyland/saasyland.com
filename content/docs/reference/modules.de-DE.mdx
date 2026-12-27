@@ -64,7 +64,11 @@ Die meisten Module enthalten nur `<table>.schema.ts`, `.zod.ts`, `.constants.ts`
 - `course/course.cover.ts`: die R2-Schlüssel, Größen und Breiten des Covers, sein Upload-Formular und das Bild, das eine Kursseite zeigt (`courseCoverImage`)
 - `course/course.delivery.ts`: `serveCover`, das `/media/covers/`-Anfragen aus dem Edge-Cache oder aus R2 beantwortet, und `serveCourseSitemap`, das `/sitemap-courses.xml` aus D1 schreibt
 - `course/course.objects.ts`: `removeCoverObjects`, das ein ersetztes oder entferntes Cover aus R2 löscht
-- `course/course.transfer.ts`: das Kursdokument, das der Export schreibt und der Import liest, sein Probelauf und sein Import (`exportCourseDocument`, `planCourseImport`, `applyCourseImport`)
+- `course/course.document.ts`: `readCourseDocument`, das den Text eines Kursdokuments prüft und seine Probleme auflistet
+- `course/course.export.ts`: `exportCourseDocument`, das alle Kurse oder einen einzelnen als Kursdokument schreibt
+- `course/course.import.ts`: der Probelauf eines Imports, der Import und die Zahlen, die beide melden (`planCourseImport`, `applyCourseImport`, `importSummary`)
+- `course/course.placement.ts`: `placeCourses`, das für alle Kurse, Kapitel, Lektionen und Links eines Dokuments die gespeicherte Zeile ermittelt und für seine Kapitel, Lektionen und Links die Position
+- `course/course.rows.ts`: `readCourseRows`, das jeden Kurs mit seinen Kapiteln, Lektionen, Materialien und Uploads liest
 - `license/license.upgrades.ts`: die Pakete über dem Paket einer Lizenz und die Metadaten eines Upgrade-Checkouts (`higherTiers`, `upgradeMetadata`)
 - `order/order.checkout.ts`: `createCheckout`, das jeden Polar-Checkout erstellt, den die Website startet, und `hasOwnCheckout`, ob ein Feature ein Produkt über einen eigenen Checkout verkauft
 - `order/order.accounts.ts`: `customerAccountIds`, die Konten der Kunden in der Liste des Adminbereichs

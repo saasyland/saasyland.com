@@ -64,7 +64,11 @@ metaDescription: "src/modules のすべてのモジュール。所有するデ�
 - `course/course.cover.ts`: カバーの R2 キー、サイズと幅、アップロードフォーム、コースページが表示する画像（`courseCoverImage`）
 - `course/course.delivery.ts`: `/media/covers/` へのリクエストにエッジキャッシュまたは R2 から応答する `serveCover` と、D1 から `/sitemap-courses.xml` を書き出す `serveCourseSitemap`
 - `course/course.objects.ts`: `removeCoverObjects`。差し替えた、または削除したカバーを R2 から消します
-- `course/course.transfer.ts`: エクスポートが書き出してインポートが読み込むコースドキュメント、そのドライランとインポート（`exportCourseDocument`、`planCourseImport`、`applyCourseImport`）
+- `course/course.document.ts`: `readCourseDocument`。コースドキュメントのテキストを検証し、問題を一覧にします
+- `course/course.export.ts`: `exportCourseDocument`。すべてのコース、または 1 つのコースをコースドキュメントとして書き出します
+- `course/course.import.ts`: インポートのドライラン、インポート、その両方が報告する件数（`planCourseImport`、`applyCourseImport`、`importSummary`）
+- `course/course.placement.ts`: `placeCourses`。ドキュメントの各コース、チャプター、レッスン、リンクに対応する保存済みの行と、チャプター、レッスン、リンクの位置を決めます
+- `course/course.rows.ts`: `readCourseRows`。すべてのコースを、チャプター、レッスン、資料、アップロードとともに読み込みます
 - `license/license.upgrades.ts`: ライセンスの階層より上の階層と、アップグレードのチェックアウトのメタデータ（`higherTiers`、`upgradeMetadata`）
 - `order/order.checkout.ts`: サイトが開始するすべての Polar チェックアウトを作成する `createCheckout` と、機能が独自のチェックアウトで商品を販売するかどうかを返す `hasOwnCheckout`
 - `order/order.accounts.ts`：`customerAccountIds`。管理画面の一覧にある顧客のアカウント

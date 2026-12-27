@@ -226,7 +226,7 @@ Supprimer un cours supprime aussi les fichiers de sa couverture (`removeCoverObj
 
 ### Import et export [#import-and-export]
 
-La liste des cours propose **Importer** et **Tout exporter**, et l’éditeur de cours propose **Exporter** pour son propre cours. L’export écrit un fichier JSON, `courses-<date>.json` ou `<slug>-<date>.json`, et l’import en lit un. Les composants sont `import-courses-dialog.tsx` et `export-courses-button.tsx`, et le travail se fait dans `src/modules/course/course.transfer.ts`.
+La liste des cours propose **Importer** et **Tout exporter**, et l’éditeur de cours propose **Exporter** pour son propre cours. L’export écrit un fichier JSON, `courses-<date>.json` ou `<slug>-<date>.json`, et l’import en lit un. Les composants sont `import-courses-dialog.tsx` et `export-courses-button.tsx`, et le travail se fait dans `src/modules/course/course.export.ts` et `src/modules/course/course.import.ts`.
 
 Le fichier contient chaque cours, dans l’ordre des cours, avec ses chapitres, ses leçons dans l’ordre, leur texte dans chaque locale, leurs niveaux d’accès, leurs statuts, leurs descriptions, leurs moments clés, leurs liens, l’id de la vidéo de chaque leçon et `"format": "text"` pour une leçon écrite :
 

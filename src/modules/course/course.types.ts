@@ -1,7 +1,9 @@
 import type { DropPosition } from "react-aria-components"
 import type * as zod from "zod"
 
-import type { COURSE_DOCUMENT_ENTITIES, CURRICULUM_ROW } from "~/src/modules/course/course.constants"
+import type { CURRICULUM_ROW } from "~/src/modules/course/course.constants"
+import type { placeCourses } from "~/src/modules/course/course.placement"
+import type { readCourseRows } from "~/src/modules/course/course.rows"
 import type { course } from "~/src/modules/course/course.schema"
 import type { courseZodSchemas } from "~/src/modules/course/course.zod"
 import type { getCatalogue } from "~/src/modules/course/use-cases/get-catalogue"
@@ -42,8 +44,12 @@ export interface Course {
   currentCourse: Awaited<ReturnType<typeof getCurrentCourses>>["courses"][number]
   importResult: Awaited<ReturnType<typeof importCourses>>
   document: zod.output<typeof courseZodSchemas.courseDocument>
-  documentEntity: (typeof COURSE_DOCUMENT_ENTITIES)[number]
-  documentLesson: Course["document"]["courses"][number]["chapters"][number]["lessons"][number]
+  documentCourse: Course["document"]["courses"][number]
+  documentLesson: Course["documentCourse"]["chapters"][number]["lessons"][number]
+  placement: ReturnType<typeof placeCourses>
+  saved: Awaited<ReturnType<typeof readCourseRows>>
+  savedCourse: Course["saved"]["courses"][number]
+  savedLesson: Course["savedCourse"]["lessons"][number]
   courseCoverSource: zod.input<typeof courseZodSchemas.courseCoverSource>
   courseDocument: zod.input<typeof courseZodSchemas.courseDocument>
   courseForm: zod.input<typeof courseZodSchemas.courseForm>

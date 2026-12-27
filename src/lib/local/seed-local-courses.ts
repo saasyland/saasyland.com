@@ -13,8 +13,9 @@ import {
   COURSE_IMPORT,
 } from "~/src/modules/course/course.constants"
 import { coverObjectKey, coverVariantKey } from "~/src/modules/course/course.cover"
+import { readCourseDocument } from "~/src/modules/course/course.document"
+import { applyCourseImport, importSummary, planCourseImport } from "~/src/modules/course/course.import"
 import { course } from "~/src/modules/course/course.schema"
-import { applyCourseImport, importSummary, planCourseImport, readCourseDocument } from "~/src/modules/course/course.transfer"
 
 const COVERS = "content/courses/covers"
 const COVER_EXTENSION = "webp"

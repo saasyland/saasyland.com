@@ -207,7 +207,11 @@ export interface Lesson {
 | `business-profile/business-profile.logo.ts`                                  | 事業者のロゴの長辺の上限、受け付ける形式と保存する形式、オブジェクトキー。純粋な値と関数                                                              |
 | `business-profile/business-profile.delivery.ts`                              | 事業者のロゴを配信する Worker ハンドラー `serveBusinessLogo`                                                                                          |
 | `course/course.objects.ts`                                                   | コースのカバー画像のオブジェクトを R2 から削除する処理                                                                                                |
-| `course/course.transfer.ts`                                                  | コースを単一の JSON ドキュメントとしてエクスポート、インポートする処理                                                                                |
+| `course/course.document.ts`                                                  | インポート前にコースドキュメントのテキストを検証する処理                                                                                              |
+| `course/course.export.ts`                                                    | コースを単一の JSON ドキュメントとしてエクスポートする処理                                                                                            |
+| `course/course.import.ts`                                                    | コースドキュメントのインポートを計画し、実行する処理                                                                                                  |
+| `course/course.placement.ts`                                                 | コースドキュメントの各項目に対応する保存済みの行と、チャプター、レッスン、リンクの位置                                                                |
+| `course/course.rows.ts`                                                      | すべてのコースと、そのチャプター、レッスン、資料、アップロード。エクスポートとインポートが使う                                                        |
 | `lesson/lesson.access.ts`                                                    | 誰がレッスンを視聴できるか。純粋な関数で、サーバーとテストで使う                                                                                      |
 | `lesson/lesson.playable.ts`                                                  | レッスンの動画との結合。プレースホルダーを除外する                                                                                                    |
 | `lesson-attachment/lesson-attachment.download.ts`                            | レッスンの資料のダウンロード URL の署名                                                                                                               |

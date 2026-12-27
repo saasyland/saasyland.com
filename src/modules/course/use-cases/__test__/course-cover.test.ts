@@ -16,8 +16,9 @@ import {
   COURSE_IMPORT,
 } from "~/src/modules/course/course.constants"
 import { coverFormData, coverObjectKeys } from "~/src/modules/course/course.cover"
+import { readCourseDocument } from "~/src/modules/course/course.document"
+import { applyCourseImport, planCourseImport } from "~/src/modules/course/course.import"
 import { course } from "~/src/modules/course/course.schema"
-import { applyCourseImport, planCourseImport, readCourseDocument } from "~/src/modules/course/course.transfer"
 import { deleteCoursesMutation } from "~/src/modules/course/use-cases/delete-courses"
 import { exportCoursesMutation } from "~/src/modules/course/use-cases/export-courses"
 import { removeCourseCoverMutation } from "~/src/modules/course/use-cases/remove-course-cover"

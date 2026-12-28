@@ -1,22 +1,20 @@
 import type { JSX } from "react"
 
-import { Link, createFileRoute, isNotFound, notFound } from "@tanstack/react-router"
+import { Link, createFileRoute, notFound } from "@tanstack/react-router"
 import { ArrowLeft } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
-import { slugField } from "~/src/modules/_core/utils/zod-fields"
+import { fieldsZodSchemas } from "~/src/modules/_core/zod/fields"
 import { courseShareImage, courseStructuredData } from "~/src/modules/course/course.seo"
-import { courseLessons, coursePath } from "~/src/modules/course/course.utils"
+import { courseLessons } from "~/src/modules/course/course.utils"
 import { courseQuery } from "~/src/modules/course/use-cases/get-course"
 import { lessonTotals } from "~/src/modules/lesson/lesson.utils"
 
-import { useCoursePage } from "~/src/hooks/use-course-page"
+import { useCoursePage } from "~/src/hooks/courses/use-course-page"
 
-import { notFoundHead } from "~/src/lib/seo/not-found"
-import { buildPageHead } from "~/src/lib/seo/seo"
+import { pageHead } from "~/src/lib/seo/page-head"
 
 import { CourseBadges } from "~/src/presentation/components/custom/courses/course-badges"
 import { CourseCover } from "~/src/presentation/components/custom/courses/course-cover"
@@ -93,46 +91,22 @@ const CoursePage = (): JSX.Element => {
   )
 }
 
-const NAMESPACE = "pages.courses"
-
 export const Route = createFileRoute("/_site/_marketing/courses/$course/")({
   component: CoursePage,
 
   loader: async ({ context, params }) => {
-    if (slugField.safeParse(params.course).success) {
+    if (fieldsZodSchemas.slug.safeParse(params.course).success) {
       const locale = getCurrentLocale()
-      const [data] = await Promise.all([
-        context.queryClient.query(courseQuery({ locale, slug: params.course })),
-        preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      ])
+      const { course } = await context.queryClient.query(courseQuery({ locale, slug: params.course }))
 
-      return {
-        cover: data.course.cover,
-        locale,
-        pathname: coursePath(data.course.slug),
-        summary: data.course.summary,
-        title: data.course.title,
-      }
+      const image = courseShareImage(course)
+
+      return { metadata: { description: course.summary, title: course.title, ...(image && { image }) } }
     }
 
     throw notFound()
   },
 
-  head: async ({ loaderData, match }) => {
-    if (isNotFound(match.error)) {
-      return notFoundHead(getCurrentLocale())
-    }
-
-    if (loaderData) {
-      const { locale, pathname, summary, title } = loaderData
-      const image = courseShareImage(loaderData)
-
-      return buildPageHead({ description: summary, locale, pathname, title, ...(image && { image }) })
-    }
-
-    return buildPageHead({ pathname: ROUTES.COURSES })
-  },
-
+  head: pageHead,
   pendingComponent: CoursePending,
-  staticData: { namespaces: [NAMESPACE] },
 })

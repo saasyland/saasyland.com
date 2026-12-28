@@ -1,18 +1,19 @@
 import type { JSX } from "react"
 
-import { useFormatter } from "use-intl/react"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { REGIONAL_DISCOUNT_FORMAT, TIER_PRICE_SLOT } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
-import { useTierPrices } from "~/src/hooks/use-tier-prices"
+import { useFormat } from "~/src/hooks/intl/use-format"
+import { useTierPrices } from "~/src/hooks/license/use-tier-prices"
 
 export const RegionalDiscount = (): JSX.Element => {
-  const format = useFormatter()
+  const format = useFormat()
   const region = useTierPrices()?.region
 
   return (
-    <span {...{ [TIER_PRICE_SLOT.REGIONAL_DISCOUNT]: "" }} suppressHydrationWarning>
-      {region ? format.number(region.discount, REGIONAL_DISCOUNT_FORMAT) : ""}
+    <span {...{ [LICENSE.TIER_PRICE_SLOT.REGIONAL_DISCOUNT]: "" }} suppressHydrationWarning>
+      {region ? format.number(region.discount, I18N.FORMATS.number.percent) : ""}
     </span>
   )
 }

@@ -1,12 +1,12 @@
 import { onTestFinished, vi } from "vite-plus/test"
 
-import { PAGE_LEAVING } from "~/src/modules/_core/constants/navigation"
+import { PAGE_TRANSITIONS } from "~/src/modules/_core/constants/page-transitions"
 
 import { trackPageLeaving } from "~/src/lib/browser/page-leaving"
 
 export const startPageLeaving = (): void => {
   const listen = vi.spyOn(globalThis, "addEventListener")
-  trackPageLeaving(PAGE_LEAVING)
+  trackPageLeaving(PAGE_TRANSITIONS.LEAVING)
   const listeners = [...listen.mock.calls]
   listen.mockRestore()
 

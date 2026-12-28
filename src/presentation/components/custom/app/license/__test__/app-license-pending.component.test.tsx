@@ -2,17 +2,16 @@ import type { ReactElement } from "react"
 
 import { QueryClient } from "@tanstack/react-query"
 import { cleanup } from "@testing-library/react"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
+import { CLI } from "~/src/modules/_core/constants/cli"
 import { licenseRow } from "~/src/modules/license/__test__/fixtures/license-row"
-import { LICENSE_STATUS, LICENSE_TIER, LICENSE_TIERS } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 
-import { CLI_KEY_LINES, CLI_SETUP_LINES } from "~/src/data/cli"
-
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 import { busyMarkup } from "~/src/lib/testing/lib/skeleton"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { AppPending } from "~/src/presentation/components/custom/app/app-pending"
 import { AppLicensePending } from "~/src/presentation/components/custom/app/license/app-license-pending"
@@ -39,18 +38,18 @@ vi.mock(import("~/src/presentation/components/custom/app/license/course-unlocks-
   CourseUnlocksPending: () => <div data-section="included" />,
 }))
 
-interface Cache {
+const renderAt = ({
+  owned,
+  path,
+  ui,
+}: {
   readonly owned?: License["select"]
-}
-
-const renderAt = ({ owned, path, ui }: Cache & { readonly path: string; readonly ui: ReactElement }) => {
+} & { readonly path: string; readonly ui: ReactElement }) => {
   const queryClient = new QueryClient()
   queryClient.setQueryData(currentLicenseQuery.queryKey, { license: owned })
 
   return renderWithRouter({ queryClient, router: createTestRouter({ path, routeTree }), ui }).container
 }
-
-afterEach(cleanup)
 
 describe("license skeletons", () => {
   it.each([
@@ -70,7 +69,7 @@ describe("license skeletons", () => {
   it("mirrors the tier grid for an account without a license on the licence page", () => {
     const container = renderAt({ path: "/app/license", ui: <AppLicensePending /> })
 
-    expect(container.querySelectorAll(SELECTORS.TIER_COLUMN)).toHaveLength(LICENSE_TIERS.length)
+    expect(container.querySelectorAll(SELECTORS.TIER_COLUMN)).toHaveLength(LICENSE.TIERS.length)
     expect(container.querySelector(SELECTORS.CHOSEN_TIER)).toBeNull()
     expect(container.querySelector(SELECTORS.ACTIVATION)).toBeNull()
     expect(container.querySelector(SELECTORS.CARD)).toBeNull()
@@ -88,7 +87,7 @@ describe("license skeletons", () => {
     ["/app", AppOverviewPending],
     ["/app/license", AppLicensePending],
   ])("adds the chosen tier and folds the tier grid away at %s", (path, Page) => {
-    const container = renderAt({ path: `${path}?tier=${LICENSE_TIER.AGENCY}`, ui: <Page /> })
+    const container = renderAt({ path: `${path}?tier=${LICENSE.TIER.AGENCY}`, ui: <Page /> })
 
     expect(container.querySelector(SELECTORS.CHOSEN_TIER)).not.toBeNull()
     expect(container.querySelectorAll(SELECTORS.TIER_COLUMN)).toHaveLength(0)
@@ -103,11 +102,11 @@ describe("license skeletons", () => {
     cleanup()
 
     expect(
-      renderAt({ owned: licenseRow(), path: `${path}?tier=${LICENSE_TIER.AGENCY}`, ui: <Page /> }).querySelector(SELECTORS.UPGRADE),
+      renderAt({ owned: licenseRow(), path: `${path}?tier=${LICENSE.TIER.AGENCY}`, ui: <Page /> }).querySelector(SELECTORS.UPGRADE),
     ).not.toBeNull()
 
     cleanup()
-    const paid = renderAt({ owned: licenseRow(), path: `${path}?checkoutId=${CHECKOUT_ID}&tier=${LICENSE_TIER.AGENCY}`, ui: <Page /> })
+    const paid = renderAt({ owned: licenseRow(), path: `${path}?checkoutId=${CHECKOUT_ID}&tier=${LICENSE.TIER.AGENCY}`, ui: <Page /> })
 
     expect(paid.querySelector(SELECTORS.UPGRADE)).toBeNull()
   })
@@ -126,7 +125,7 @@ describe("license skeletons", () => {
     ["/app", AppOverviewPending],
     ["/app/license", AppLicensePending],
   ])("shows only the activation panel while a payment activates at %s", (path, Page) => {
-    const container = renderAt({ path: `${path}?checkoutId=${CHECKOUT_ID}&tier=${LICENSE_TIER.CORE}`, ui: <Page /> })
+    const container = renderAt({ path: `${path}?checkoutId=${CHECKOUT_ID}&tier=${LICENSE.TIER.CORE}`, ui: <Page /> })
 
     expect(container.querySelector(SELECTORS.ACTIVATION)).not.toBeNull()
     expect(container.querySelector(SELECTORS.CHOSEN_TIER)).toBeNull()
@@ -149,22 +148,22 @@ describe("license skeletons of a license owner", () => {
     expect(container.querySelectorAll(SELECTORS.SETUP_STEP)).toHaveLength(0)
 
     cleanup()
-    const refunded = renderAt({ owned: licenseRow({ status: LICENSE_STATUS.REFUNDED }), path: "/app", ui: <AppOverviewPending /> })
+    const refunded = renderAt({ owned: licenseRow({ status: LICENSE.STATUS.REFUNDED }), path: "/app", ui: <AppOverviewPending /> })
 
     expect(refunded.querySelectorAll(SELECTORS.COMMAND)).toHaveLength(0)
   })
 
   it.each([
-    [LICENSE_TIER.CORE, 0],
-    [LICENSE_TIER.COMPLETE, 1],
-    [LICENSE_TIER.AGENCY, 2],
+    [LICENSE.TIER.CORE, 0],
+    [LICENSE.TIER.COMPLETE, 1],
+    [LICENSE.TIER.AGENCY, 2],
   ])("mirrors one support perk row per perk of an active %s license on the overview", (tier, rows) => {
     const container = renderAt({ owned: licenseRow({ tier }), path: "/app", ui: <AppOverviewPending /> })
 
     expect(container.querySelectorAll(SELECTORS.SUPPORT_PERK)).toHaveLength(rows)
 
     cleanup()
-    const refunded = renderAt({ owned: licenseRow({ status: LICENSE_STATUS.REFUNDED, tier }), path: "/app", ui: <AppOverviewPending /> })
+    const refunded = renderAt({ owned: licenseRow({ status: LICENSE.STATUS.REFUNDED, tier }), path: "/app", ui: <AppOverviewPending /> })
 
     expect(refunded.querySelectorAll(SELECTORS.SUPPORT_PERK)).toHaveLength(0)
   })
@@ -173,17 +172,17 @@ describe("license skeletons of a license owner", () => {
     ["/app", AppOverviewPending],
     ["/app/license", AppLicensePending],
   ])("mirrors the first steps under the activation panel once the payment has activated the license at %s", (path, Page) => {
-    const container = renderAt({ owned: licenseRow(), path: `${path}?checkoutId=${CHECKOUT_ID}&tier=${LICENSE_TIER.CORE}`, ui: <Page /> })
+    const container = renderAt({ owned: licenseRow(), path: `${path}?checkoutId=${CHECKOUT_ID}&tier=${LICENSE.TIER.CORE}`, ui: <Page /> })
 
     expect(container.querySelector(SELECTORS.ACTIVATION)).not.toBeNull()
-    expect(container.querySelectorAll(SELECTORS.SETUP_STEP)).toHaveLength(CLI_SETUP_LINES.length + 2)
+    expect(container.querySelectorAll(SELECTORS.SETUP_STEP)).toHaveLength(CLI.SETUP_LINES.length + 2)
   })
 
   it.each([
     ["/app", AppOverviewPending],
     ["/app/license", AppLicensePending],
   ])("leaves the first steps out while an upgrade activates at %s, as the page does", (path, Page) => {
-    const container = renderAt({ owned: licenseRow(), path: `${path}?checkoutId=${CHECKOUT_ID}&tier=${LICENSE_TIER.AGENCY}`, ui: <Page /> })
+    const container = renderAt({ owned: licenseRow(), path: `${path}?checkoutId=${CHECKOUT_ID}&tier=${LICENSE.TIER.AGENCY}`, ui: <Page /> })
 
     expect(container.querySelector(SELECTORS.ACTIVATION)).not.toBeNull()
     expect(container.querySelectorAll(SELECTORS.SETUP_STEP)).toHaveLength(0)
@@ -192,10 +191,10 @@ describe("license skeletons of a license owner", () => {
   it("mirrors the key and every command on the license page of an active license, and none on a refunded one", () => {
     const container = renderAt({ owned: licenseRow(), path: "/app/license", ui: <AppLicensePending /> })
 
-    expect(container.querySelectorAll(SELECTORS.COMMAND)).toHaveLength(CLI_KEY_LINES.length + 1)
+    expect(container.querySelectorAll(SELECTORS.COMMAND)).toHaveLength(CLI.KEY_LINES.length + 1)
 
     cleanup()
-    const refunded = renderAt({ owned: licenseRow({ status: LICENSE_STATUS.REFUNDED }), path: "/app/license", ui: <AppLicensePending /> })
+    const refunded = renderAt({ owned: licenseRow({ status: LICENSE.STATUS.REFUNDED }), path: "/app/license", ui: <AppLicensePending /> })
 
     expect(refunded.querySelectorAll(SELECTORS.COMMAND)).toHaveLength(0)
     expect(refunded.querySelectorAll(SELECTORS.CARD)).toHaveLength(2)
@@ -210,12 +209,12 @@ describe("license skeletons of a license owner", () => {
 
   it("leaves the machine card out until the key exists and keeps the offer next to a refunded license", () => {
     const container = renderAt({
-      owned: licenseRow({ polarLicenseKeyId: null, status: LICENSE_STATUS.REVOKED }),
+      owned: licenseRow({ polarLicenseKeyId: null, status: LICENSE.STATUS.REVOKED }),
       path: "/app/license",
       ui: <AppLicensePending />,
     })
 
     expect(container.querySelectorAll(SELECTORS.CARD)).toHaveLength(2)
-    expect(container.querySelectorAll(SELECTORS.TIER_COLUMN)).toHaveLength(LICENSE_TIERS.length)
+    expect(container.querySelectorAll(SELECTORS.TIER_COLUMN)).toHaveLength(LICENSE.TIERS.length)
   })
 })

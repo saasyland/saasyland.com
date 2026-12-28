@@ -7,33 +7,31 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
 import { isPolarStatus } from "~/src/integrations/polar/polar.errors"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { AppError } from "~/src/modules/_core/utils/errors"
-import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
+import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import { recordRequestAuditEvent } from "~/src/modules/audit-log/use-cases/record-audit-event"
-import {
-  LICENSE_KEY_REPLACEMENT_LOCK,
-  LICENSE_KEY_REPLACEMENT_RATE_LIMIT_KIND,
-  LICENSE_MUTATION_KEYS,
-} from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
-import { hasIssuedKey } from "~/src/modules/license/license.summary"
 import type { License } from "~/src/modules/license/license.types"
+import { hasIssuedKey } from "~/src/modules/license/license.utils"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
-import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
-import { holdLock } from "~/src/modules/rate-limit/rate-limit.lock"
+import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
+import { holdLock } from "~/src/modules/rate-limit/rate-limit.server"
 import type { User } from "~/src/modules/user/user.types"
 
 import { attemptExpected } from "~/src/lib/errors/result"
 
-interface Replacement {
+const rotateKey = async ({
+  polarLicenseKeyId,
+  replacedKey,
+  userId,
+}: {
   readonly polarLicenseKeyId: NonNullable<License["select"]["polarLicenseKeyId"]>
   readonly replacedKey: string | null
   readonly userId: User["select"]["id"]
-}
-
-const rotateKey = async ({ polarLicenseKeyId, replacedKey, userId }: Replacement): Promise<string> => {
+}): Promise<string> => {
   const latest = await getLicense(userId)
 
   if (latest?.polarLicenseKeyId !== polarLicenseKeyId) {
@@ -45,7 +43,7 @@ const rotateKey = async ({ polarLicenseKeyId, replacedKey, userId }: Replacement
   }
 
   const rotated = await attemptExpected({
-    expected: [{ matches: (error) => isPolarStatus(error, HTTP_STATUS.BAD_REQUEST), reason: ERROR_CODES.CONFLICT }],
+    expected: [{ matches: (error) => isPolarStatus(error, HTTP.STATUS.BAD_REQUEST), reason: ERROR_CODES.CONFLICT }],
     run: () => polar.licenseKeys.rotate(polarLicenseKeyId),
   })
 
@@ -55,7 +53,7 @@ const rotateKey = async ({ polarLicenseKeyId, replacedKey, userId }: Replacement
       .update(license)
       .set({ key })
       .where(and(eq(license.userId, userId), eq(license.polarLicenseKeyId, polarLicenseKeyId)))
-    await recordRequestAuditEvent({ action: AUDIT_LOG_ACTION.REPLACE_LICENSE_KEY, actorId: userId, targetId: userId })
+    await recordRequestAuditEvent({ action: AUDIT_LOG.ACTION.REPLACE_LICENSE_KEY, actorId: userId, targetId: userId })
 
     return key
   }
@@ -64,7 +62,7 @@ const rotateKey = async ({ polarLicenseKeyId, replacedKey, userId }: Replacement
 }
 
 export const replaceLicenseKey = createServerFn({ method: "POST" })
-  .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: LICENSE_KEY_REPLACEMENT_RATE_LIMIT_KIND }), authorized()])
+  .middleware([withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: LICENSE.MUTATION_KEYS.REPLACE_KEY }), authorized()])
   .handler(async ({ context: { auth } }) => {
     if (!auth.user.emailVerified) {
       throw new AppError(ERROR_CODES.FORBIDDEN)
@@ -79,7 +77,7 @@ export const replaceLicenseKey = createServerFn({ method: "POST" })
     const replacement = { polarLicenseKeyId: current.polarLicenseKeyId, replacedKey: current.key, userId: auth.user.id }
     const replaced = await holdLock({
       id: replacement.polarLicenseKeyId,
-      lock: LICENSE_KEY_REPLACEMENT_LOCK,
+      lock: LICENSE.KEY.REPLACEMENT_LOCK,
       run: () => rotateKey(replacement),
     })
 
@@ -92,5 +90,5 @@ export const replaceLicenseKey = createServerFn({ method: "POST" })
 
 export const replaceLicenseKeyMutation = mutationOptions({
   mutationFn: () => replaceLicenseKey(),
-  mutationKey: LICENSE_MUTATION_KEYS.REPLACE_KEY,
+  mutationKey: LICENSE.MUTATION_KEYS.REPLACE_KEY,
 })

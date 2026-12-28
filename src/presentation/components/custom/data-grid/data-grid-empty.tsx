@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { Inbox, SearchX } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
+import { useDataGridTable } from "~/src/hooks/data-grid/use-data-grid-table"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "~/src/presentation/components/shadcn/empty"

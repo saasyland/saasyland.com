@@ -7,15 +7,16 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { ACCOUNT_MUTATION_KEYS, ACCOUNT_QUERY_KEYS } from "~/src/modules/account/account.constants"
+import { ACCOUNT } from "~/src/modules/account/account.constants"
 import type { changeEmailMutation } from "~/src/modules/account/use-cases/change-email"
 import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type { sendVerificationEmailMutation } from "~/src/modules/verification/use-cases/send-verification-email"
-import { VERIFICATION_MUTATION_KEYS } from "~/src/modules/verification/verification.constants"
+import { VERIFICATION } from "~/src/modules/verification/verification.constants"
 
 import { fill } from "~/src/lib/testing/lib/fill"
-import { renderWithRouter } from "~/src/lib/testing/lib/render"
+import { renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { EmailVerificationBanner } from "~/src/presentation/components/custom/app/email-verification-banner"
 
@@ -39,28 +40,29 @@ vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (im
 })
 
 vi.mock(import("~/src/modules/verification/use-cases/send-verification-email"), () => ({
-  sendVerificationEmailMutation: { mutationFn: resendMock, mutationKey: VERIFICATION_MUTATION_KEYS.SEND_EMAIL },
+  sendVerificationEmailMutation: { mutationFn: resendMock, mutationKey: VERIFICATION.MUTATION_KEYS.SEND_EMAIL },
 }))
 
 vi.mock(import("~/src/modules/account/use-cases/change-email"), () => ({
-  changeEmailMutation: { mutationFn: changeEmailMock, mutationKey: ACCOUNT_MUTATION_KEYS.CHANGE_EMAIL },
+  changeEmailMutation: { mutationFn: changeEmailMock, mutationKey: ACCOUNT.MUTATION_KEYS.CHANGE_EMAIL },
 }))
 
 const confirmedSession = createAuthSessionFixture()
 
-const unconfirmedSession = (email = confirmedSession.user.email) => ({
-  ...confirmedSession,
-  user: { ...confirmedSession.user, email, emailVerified: false },
-})
+const unconfirmedSession = (email = confirmedSession.user.email) => createAuthSessionFixture({ email, emailVerified: false })
 
 const renderBanner = (session: typeof confirmedSession | null) => {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } })
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, session)
-  queryClient.setQueryData(ACCOUNT_QUERY_KEYS.LIST, [])
+  queryClient.setQueryData(ACCOUNT.QUERY_KEYS.LIST, [])
   renderWithRouter({
     queryClient,
     ui: (
-      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+      <IntlProvider
+        locale={I18N.SUPPORTED_LOCALE.EN_US}
+        messages={getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)}
+        timeZone={I18N.DEFAULT_TIMEZONE}
+      >
         <EmailVerificationBanner />
       </IntlProvider>
     ),
@@ -210,7 +212,7 @@ describe("email verification banner", () => {
     expect(screen.queryByRole("region", { name: messages.title })).toBeNull()
 
     await waitFor(() => {
-      expect(queryClient.getQueryState(ACCOUNT_QUERY_KEYS.LIST)?.isInvalidated).toBe(true)
+      expect(queryClient.getQueryState(ACCOUNT.QUERY_KEYS.LIST)?.isInvalidated).toBe(true)
     })
   })
 })

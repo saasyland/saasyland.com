@@ -1,11 +1,10 @@
 import { type JSX, useId } from "react"
 
 import { useTranslations } from "use-intl/react"
-import * as zod from "zod"
 
-import { useBlogView } from "~/src/hooks/use-blog-view"
+import { BLOG } from "~/src/modules/_core/constants/blog"
 
-import { BLOG_SORTS } from "~/src/data/blog"
+import { useBlogView } from "~/src/hooks/blog/use-blog-view"
 
 import { ToggleGroup } from "~/src/presentation/components/shadcn/toggle-group"
 
@@ -26,14 +25,15 @@ export const PostFinderSortOptions = (): JSX.Element => {
         className="mt-3 w-full gap-0"
         disallowEmptySelection
         onSelectionChange={(keys) => {
-          const [key] = keys
-          show({ ...filters, sort: zod.enum(BLOG_SORTS).parse(key) })
+          for (const sort of BLOG.SORTS.filter((option) => keys.has(option))) {
+            show({ ...filters, sort })
+          }
         }}
         orientation="vertical"
         selectedKeys={[filters.sort]}
         selectionMode="single"
       >
-        {BLOG_SORTS.map((sort) => (
+        {BLOG.SORTS.map((sort) => (
           <PostFinderOption id={sort} key={sort}>
             {t(`sorts.${sort}`)}
           </PostFinderOption>

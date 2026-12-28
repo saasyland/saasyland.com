@@ -1,11 +1,13 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
-import { GITHUB_MAIN_BRANCH } from "~/src/integrations/github/github.constants"
+import { GITHUB } from "~/src/integrations/github/github.constants"
+
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
 
 import { BRANCH_RULES, PASSED_CHECK_RUNS, REQUIRED_CHECK, REQUIRED_CHECKS } from "~/src/lib/ci/__test__/fixtures/commit-checks.fixture"
 import { testedReport } from "~/src/lib/ci/commit-checks"
 import { outputCommitTested } from "~/src/lib/ci/output-commit-tested"
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/programs/executables"
+import { systemExecutable } from "~/src/lib/programs/executables"
 import { captureProgramOutput, withScriptArguments } from "~/src/lib/testing/lib/program-output"
 import { createScriptedExecutable } from "~/src/lib/testing/lib/scripted-executable"
 
@@ -17,7 +19,7 @@ vi.mock(import("~/src/lib/programs/executables"), async (importOriginal) => {
 
 const REPOSITORY = "saasyland/saasyland.com"
 const COMMIT = "0123456789abcdef0123456789abcdef01234567"
-const RULES_PATH = `repos/${REPOSITORY}/rules/branches/${GITHUB_MAIN_BRANCH}`
+const RULES_PATH = `repos/${REPOSITORY}/rules/branches/${GITHUB.MAIN_BRANCH}`
 const CHECK_RUNS_PATH = `repos/${REPOSITORY}/commits/${COMMIT}/check-runs?per_page=100`
 
 const runWithCheckRuns = async (checkRuns: readonly { conclusion: string | null; name: string }[]): Promise<string[][]> => {
@@ -26,7 +28,7 @@ const runWithCheckRuns = async (checkRuns: readonly { conclusion: string | null;
       { args: ["api", RULES_PATH], stdout: JSON.stringify(BRANCH_RULES) },
       { args: ["api", CHECK_RUNS_PATH], stdout: JSON.stringify({ check_runs: checkRuns, total_count: checkRuns.length }) },
     ],
-    name: SYSTEM_EXECUTABLE.GH,
+    name: PROGRAMS.SYSTEM.GH,
   })
 
   vi.mocked(systemExecutable).mockReturnValue(gh.path)
@@ -37,11 +39,7 @@ const runWithCheckRuns = async (checkRuns: readonly { conclusion: string | null;
   return gh.calls()
 }
 
-describe("outputCommitTested", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs()
-  })
-
+describe(outputCommitTested, () => {
   it("reads the rules of main and the commit's check runs through gh and outputs that the commit is tested", async () => {
     const output = captureProgramOutput()
 
@@ -53,7 +51,7 @@ describe("outputCommitTested", () => {
         ["api", CHECK_RUNS_PATH],
       ]),
     )
-    expect(vi.mocked(systemExecutable)).toHaveBeenCalledWith({ name: SYSTEM_EXECUTABLE.GH })
+    expect(vi.mocked(systemExecutable)).toHaveBeenCalledWith({ name: PROGRAMS.SYSTEM.GH })
     expect(output.stderr()).toBe(`${testedReport({ checkRuns: PASSED_CHECK_RUNS, required: REQUIRED_CHECKS })}\n`)
     expect(output.stdout()).toBe("tested=true\n")
   })

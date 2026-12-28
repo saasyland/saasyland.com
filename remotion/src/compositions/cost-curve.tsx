@@ -1,8 +1,8 @@
+import type { Remotion } from "../remotion.types"
 import { CostComparison } from "../components/cost-curve/cost-comparison"
 import { Plate } from "../components/plate"
-import type { VideoProps } from "../props"
 
-export function CostCurve({ locale, messages, values }: VideoProps) {
+export function CostCurve({ locale, messages, values }: Remotion["videoProps"]) {
   return (
     <Plate locale={locale} messages={messages}>
       <CostComparison authCost={values.authCost} />

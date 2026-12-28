@@ -9,16 +9,16 @@ import {
   toBlogPostLink,
   toBlogPostSummary,
 } from "~/src/integrations/fumadocs/fumadocs.blog"
-import type { BlogPost } from "~/src/integrations/fumadocs/fumadocs.indexes"
+import type { Fumadocs } from "~/src/integrations/fumadocs/fumadocs.types"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import { BLOG } from "~/src/modules/_core/constants/blog"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
-
-import { BLOG_AUTHOR, BLOG_HIGHLIGHTS, BLOG_TAG, FEATURED_BLOG_POSTS } from "~/src/data/blog"
 
 import { ROUTES } from "~/src/routes"
 
-const POST: BlogPost = {
-  author: BLOG_AUTHOR.PIOTR_BOROWIECKI,
+const POST: Fumadocs["blogPost"] = {
+  author: BLOG.AUTHOR.PIOTR_BOROWIECKI,
   date: "2026-09-01",
   description: undefined,
   image: "/images/blog/release.webp",
@@ -29,24 +29,24 @@ const POST: BlogPost = {
   path: "release.pl-PL.mdx",
   readingTimeMinutes: 7,
   summary: "Summary",
-  tags: [BLOG_TAG.RELEASE],
+  tags: [BLOG.TAG.RELEASE],
   title: "Coverage gate of {coverageThreshold, number}%",
   toc: [],
   updated: "2026-10-01",
   url: "/blog/release",
 }
 
-const [FIRST_FEATURED, SECOND_FEATURED] = FEATURED_BLOG_POSTS
+const [FIRST_FEATURED, SECOND_FEATURED] = BLOG.FEATURED_POSTS
 
 describe("blog post summary", () => {
   it("formats the title with the repository's values and localizes the url", () => {
-    expect(toBlogPostSummary({ locale: "pl-PL", post: POST })).toStrictEqual({
+    expect(toBlogPostSummary({ locale: I18N.SUPPORTED_LOCALE.PL_PL, post: POST })).toStrictEqual({
       date: "2026-09-01",
       image: "/images/blog/release.webp",
       imageAlt: "A release diagram",
       readingTimeMinutes: 7,
       summary: "Summary",
-      tags: [BLOG_TAG.RELEASE],
+      tags: [BLOG.TAG.RELEASE],
       title: `Coverage gate of ${REPOSITORY_FACTS.coverageThreshold}%`,
       updated: "2026-10-01",
       url: "/pl-PL/blog/release",
@@ -54,25 +54,25 @@ describe("blog post summary", () => {
   })
 
   it("adds the copies of the cover to the summary of a post whose card draws it", () => {
-    expect(toBlogPostCard({ locale: "pl-PL", post: POST })).toStrictEqual({
-      ...toBlogPostSummary({ locale: "pl-PL", post: POST }),
+    expect(toBlogPostCard({ locale: I18N.SUPPORTED_LOCALE.PL_PL, post: POST })).toStrictEqual({
+      ...toBlogPostSummary({ locale: I18N.SUPPORTED_LOCALE.PL_PL, post: POST }),
       imageSrcSet: POST.imageSrcSet,
     })
   })
 
   it("keeps the url of a post in the default locale", () => {
-    expect(toBlogPostSummary({ locale: "en-US", post: POST }).url).toBe("/blog/release")
+    expect(toBlogPostSummary({ locale: I18N.SUPPORTED_LOCALE.EN_US, post: POST }).url).toBe("/blog/release")
   })
 
   it("links a post by its formatted title and localized url alone", () => {
-    expect(toBlogPostLink({ locale: "de-DE", post: POST })).toStrictEqual({
+    expect(toBlogPostLink({ locale: I18N.SUPPORTED_LOCALE.DE_DE, post: POST })).toStrictEqual({
       title: `Coverage gate of ${REPOSITORY_FACTS.coverageThreshold}%`,
       url: "/de-DE/blog/release",
     })
   })
 })
 
-const post = ({ fields = {}, slug }: { readonly fields?: Partial<BlogPost>; readonly slug: string }): BlogPost => ({
+const post = ({ fields = {}, slug }: { readonly fields?: Partial<Fumadocs["blogPost"]>; readonly slug: string }): Fumadocs["blogPost"] => ({
   ...POST,
   title: slug,
   updated: undefined,
@@ -81,18 +81,18 @@ const post = ({ fields = {}, slug }: { readonly fields?: Partial<BlogPost>; read
 })
 
 describe("related blog posts", () => {
-  const CURRENT = post({ fields: { tags: [BLOG_TAG.RELEASE, BLOG_TAG.TOOLING] }, slug: "current" })
+  const CURRENT = post({ fields: { tags: [BLOG.TAG.RELEASE, BLOG.TAG.TOOLING] }, slug: "current" })
   const POSTS = [
-    post({ fields: { tags: [BLOG_TAG.TESTING] }, slug: "newest" }),
+    post({ fields: { tags: [BLOG.TAG.TESTING] }, slug: "newest" }),
     CURRENT,
-    post({ fields: { tags: [BLOG_TAG.TOOLING] }, slug: "one-shared" }),
-    post({ fields: { tags: [BLOG_TAG.RELEASE, BLOG_TAG.TOOLING] }, slug: "both-shared" }),
-    post({ fields: { tags: [BLOG_TAG.SAAS] }, slug: "unrelated" }),
-    post({ fields: { tags: [BLOG_TAG.RELEASE] }, slug: "oldest-shared" }),
+    post({ fields: { tags: [BLOG.TAG.TOOLING] }, slug: "one-shared" }),
+    post({ fields: { tags: [BLOG.TAG.RELEASE, BLOG.TAG.TOOLING] }, slug: "both-shared" }),
+    post({ fields: { tags: [BLOG.TAG.SAAS] }, slug: "unrelated" }),
+    post({ fields: { tags: [BLOG.TAG.RELEASE] }, slug: "oldest-shared" }),
   ]
 
   it("picks the posts that share the most tags, the newer first among equals, without the post itself", () => {
-    expect(relatedBlogPosts({ locale: "de-DE", post: CURRENT, posts: POSTS }).map(({ url }) => url)).toStrictEqual([
+    expect(relatedBlogPosts({ locale: I18N.SUPPORTED_LOCALE.DE_DE, post: CURRENT, posts: POSTS }).map(({ url }) => url)).toStrictEqual([
       "/de-DE/blog/both-shared",
       "/de-DE/blog/one-shared",
       "/de-DE/blog/oldest-shared",
@@ -101,7 +101,7 @@ describe("related blog posts", () => {
 })
 
 describe("featured blog posts", () => {
-  it("picks the posts FEATURED_BLOG_POSTS names, in its order, and skips a name the locale does not have", () => {
+  it("picks the posts BLOG.FEATURED_POSTS names, in its order, and skips a name the locale does not have", () => {
     const posts = [post({ slug: "newest" }), post({ slug: SECOND_FEATURED }), post({ slug: FIRST_FEATURED })]
 
     expect(featuredBlogPosts(posts).map(({ url }) => url)).toStrictEqual([
@@ -125,10 +125,10 @@ describe("blog highlights", () => {
       post({ fields: { date: "2026-06-01" }, slug: "never-updated" }),
     ]
 
-    const { featured, latest, updated } = blogHighlights(posts)
+    const { featured, latest, updated } = blogHighlights({ locale: I18N.SUPPORTED_LOCALE.EN_US, posts })
 
     expect(featured.map(({ title }) => title)).toStrictEqual([FIRST_FEATURED])
-    expect(latest.map(({ title }) => title)).toStrictEqual(["one", "two", "three"].slice(0, BLOG_HIGHLIGHTS.LATEST))
+    expect(latest.map(({ title }) => title)).toStrictEqual(["one", "two", "three"].slice(0, BLOG.HIGHLIGHTS.LATEST))
     expect(updated.map(({ title }) => title)).toStrictEqual(["revised-late", "revised-early"])
   })
 })
@@ -146,7 +146,7 @@ describe("landing notes", () => {
     const { latest, lead } = blogNotes(posts)
 
     expect(lead?.title).toBe(FIRST_FEATURED)
-    expect(latest.map(({ title }) => title)).toStrictEqual(["one", "two", "three"].slice(0, BLOG_HIGHLIGHTS.LATEST))
+    expect(latest.map(({ title }) => title)).toStrictEqual(["one", "two", "three"].slice(0, BLOG.HIGHLIGHTS.LATEST))
   })
 
   it("leads with the newest post when none is featured, and with nothing when there is no post", () => {

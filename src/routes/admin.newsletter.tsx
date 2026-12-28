@@ -5,10 +5,9 @@ import { SquarePen } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
-import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { NEWSLETTER_TABS } from "~/src/data/newsletter"
+import { ADMIN_NAVIGATION } from "~/src/modules/_core/constants/admin-navigation"
 
 import { LinkButton } from "~/src/presentation/components/shadcn/button/link-button"
 import { Tabs, TabsContent } from "~/src/presentation/components/shadcn/tabs"
@@ -22,7 +21,7 @@ import { ROUTES } from "~/src/routes"
 const AdminNewsletterLayout = (): JSX.Element => {
   const t = useTranslations("pages.admin.newsletter")
   const pathname = useLocation({ select: (location) => location.pathname })
-  const selectedTab = NEWSLETTER_TABS.find((tab) => tab.to === pathname)?.to ?? ROUTES.ADMIN.NEWSLETTER.INDEX
+  const selectedTab = ADMIN_NAVIGATION.NEWSLETTER_TABS.find((tab) => tab.to === pathname)?.to ?? ROUTES.ADMIN.NEWSLETTER.INDEX
 
   return (
     <Tabs className="min-h-0 w-full flex-1 animate-in gap-0 duration-500 fade-in-50" selectedKey={selectedTab}>
@@ -34,7 +33,7 @@ const AdminNewsletterLayout = (): JSX.Element => {
           </LinkButton>
         }
         description={t("description")}
-        tabs={<PageHeaderTabs tabs={NEWSLETTER_TABS} />}
+        tabs={<PageHeaderTabs tabs={ADMIN_NAVIGATION.NEWSLETTER_TABS} />}
         title={t("title")}
       />
 
@@ -45,12 +44,9 @@ const AdminNewsletterLayout = (): JSX.Element => {
   )
 }
 
-const NAMESPACES = ["pages.admin.newsletter"] as const
-
 export const Route = createFileRoute("/admin/newsletter")({
   beforeLoad: requirePermission({ newsletter: ["read"] }),
   component: AdminNewsletterLayout,
-  loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
   pendingComponent: AdminNewsletterPending,
-  staticData: { namespaces: NAMESPACES },
+  staticData: { sharedNamespaces: [NAMESPACES.PAGES.ADMIN.NEWSLETTER.INDEX] },
 })

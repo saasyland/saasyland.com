@@ -179,7 +179,7 @@ Uma regra em um arquivo de instruções é lida no meio de uma tarefa, ao lado d
 
 **Torne-a concreta o bastante para ser verificada.** A documentação da Anthropic mostra o padrão em três pares: “Use indentação de 2 espaços” em vez de “Formate o código adequadamente”, “Rode npm test antes de fazer commit” em vez de “Teste as suas mudanças” e “Os handlers da API ficam em src/api/handlers/” em vez de “Mantenha os arquivos organizados”. Se você não consegue dizer, olhando um diff, se a regra foi seguida, o agente também não consegue.
 
-**Dê nome à coisa.** “Use constantes para valores de domínio” deixa um agente inventar uma constante nova para cada string. A nossa regra 5 dá nome à forma que ela quer, `COURSE_STATUS.DRAFT` e `HTTP_STATUS.NOT_FOUND`, e aos lugares que os agentes pulam: “nos testes, nos dados de e2e e no seed também”.
+**Dê nome à coisa.** “Use constantes para valores de domínio” deixa um agente inventar uma constante nova para cada string. A nossa regra 5 dá nome à forma que ela quer, `COURSE.STATUS.DRAFT` e `HTTP.STATUS.NOT_FOUND`, e aos lugares que os agentes pulam: “nos testes e nos seeds também”.
 
 **Diga o que fazer em vez disso.** “Nada de comentários” diz a um agente o que não escrever e deixa por conta dele escolher para onde vai a explicação. A nossa regra 1 diz qual é o destino: “uma linha com link para onde está o motivo (uma página da documentação, o README, o roadmap ou uma issue upstream)”.
 
@@ -282,16 +282,16 @@ describe("the source layout", () => {
     expect(importsOf(ROUTES_FILE)).toStrictEqual([])
   })
 
-  it(`lets ${NAVIGATION_FILE} import only what the Remotion project can load`, () => {
-    expect(importsOf(NAVIGATION_FILE).filter((source) => !NAVIGATION_IMPORTS.has(source))).toStrictEqual([])
+  it.each(NAVIGATION_FILES)("lets %s import only what the Remotion project can load", (file) => {
+    expect(importsOf(file).filter((source) => !NAVIGATION_IMPORTS.has(source))).toStrictEqual([])
   })
 
-  it(`has no ${AREAS_FOLDER}, because each list lives in the file that renders or runs it`, () => {
-    expect(existsSync(AREAS_FOLDER)).toBe(false)
+  it.each(REMOVED_FOLDERS)("has no %s: a list lives with the table, the vendor or the file that owns it", (folder) => {
+    expect(existsSync(folder)).toBe(false)
   })
 ```
 
-O mesmo arquivo também falha diante de qualquer barrel `*.entries.ts` e de qualquer função em `src/data/`, e `src/__test__/module-tables.test.ts` falha diante de uma pasta de módulo que não corresponde a nenhuma tabela. A seção ainda é a mais longa do nosso arquivo, e longa demais: algumas das suas frases listam arquivos que um agente encontraria lendo o código. A regra de decisão que seguimos, e recomendamos, é simples. Se uma regra de layout pode ser um teste, transforme-a em um e mantenha uma linha que cite o teste. Se ela exige julgamento, como “os componentes leem as suas próprias traduções e dados”, mantenha-a, com o caminho de um exemplo.
+O mesmo arquivo também falha diante de qualquer barrel `*.entries.ts` e de qualquer função em um arquivo de constantes, e `src/__test__/module-tables.test.ts` falha diante de uma pasta de módulo que não corresponde a nenhuma tabela. A seção ainda é a mais longa do nosso arquivo, e longa demais: algumas das suas frases listam arquivos que um agente encontraria lendo o código. A regra de decisão que seguimos, e recomendamos, é simples. Se uma regra de layout pode ser um teste, transforme-a em um e mantenha uma linha que cite o teste. Se ela exige julgamento, como “os componentes leem as suas próprias traduções e dados”, mantenha-a, com o caminho de um exemplo.
 
 Para um monorepo ou uma base de código com partes distintas, use o escopo que as ferramentas oferecem em vez de um arquivo raiz mais longo: um `AGENTS.md` aninhado em cada pacote, regras do Cursor ou instruções do Copilot que valem para um glob, ou regras do Claude Code em `.claude/rules/` com um filtro `paths:`, que “só são carregadas no contexto quando o Claude trabalha com arquivos correspondentes”. Nós mantemos um único arquivo na raiz e uma [seção de convenções](/docs/conventions) separada na documentação, publicada em todos os idiomas, e o arquivo diz ao agente para ler a página do tipo de código que ele está prestes a escrever. O arquivo é o resumo; a documentação é a referência.
 

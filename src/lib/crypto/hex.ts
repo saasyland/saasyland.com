@@ -1,14 +1,17 @@
-import { HEX_DIGITS_PER_BYTE } from "~/src/modules/_core/constants/encoding"
+import { ENCODING } from "~/src/modules/_core/constants/encoding"
 
 const HEX_RADIX = 16
 
 export const fromHex = (hex: string): Uint8Array<ArrayBuffer> =>
-  Uint8Array.from({ length: Math.floor(hex.length / HEX_DIGITS_PER_BYTE) }, (_, index) =>
-    Number.parseInt(hex.slice(index * HEX_DIGITS_PER_BYTE, index * HEX_DIGITS_PER_BYTE + HEX_DIGITS_PER_BYTE), HEX_RADIX),
+  Uint8Array.from({ length: Math.floor(hex.length / ENCODING.HEX_DIGITS_PER_BYTE) }, (_, index) =>
+    Number.parseInt(
+      hex.slice(index * ENCODING.HEX_DIGITS_PER_BYTE, index * ENCODING.HEX_DIGITS_PER_BYTE + ENCODING.HEX_DIGITS_PER_BYTE),
+      HEX_RADIX,
+    ),
   )
 
 export const randomHex = (length: number): string => {
-  const bytes = crypto.getRandomValues(new Uint8Array(Math.ceil(length / HEX_DIGITS_PER_BYTE)))
+  const bytes = crypto.getRandomValues(new Uint8Array(Math.ceil(length / ENCODING.HEX_DIGITS_PER_BYTE)))
 
   return bytes.toHex().slice(0, length)
 }

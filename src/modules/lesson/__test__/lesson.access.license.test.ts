@@ -1,16 +1,12 @@
-import { getRequest } from "@tanstack/react-start/server"
-import { eq } from "drizzle-orm"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { eq, isNotNull } from "drizzle-orm"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import {
-  createAuthSessionFixture,
-  createMissingAuthSessionResult,
-} from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import { auth } from "~/src/integrations/better-auth/auth.server"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { ERROR_CODES, type ErrorCode } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import type { ErrorCodes } from "~/src/modules/_core/types/error-codes"
 import { LESSON_IDS, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
 import { catalogueQuery } from "~/src/modules/course/use-cases/get-catalogue"
 import { courseQuery } from "~/src/modules/course/use-cases/get-course"
@@ -18,30 +14,33 @@ import { courseShowcaseQuery } from "~/src/modules/course/use-cases/get-course-s
 import { saveLessonProgressMutation } from "~/src/modules/lesson-progress/use-cases/save-lesson-progress"
 import { lessonQuery } from "~/src/modules/lesson/use-cases/get-lesson"
 import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-playback"
-import { LICENSE_STATUS, LICENSE_TIER, LICENSE_TIERS, type LicenseStatus, type LicenseTier } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
+import type { License } from "~/src/modules/license/license.types"
 import { user } from "~/src/modules/user/user.schema"
 
 import { attemptAsync } from "~/src/lib/errors/result"
 import { executeMutation, executeQuery } from "~/src/lib/testing/lib/query"
+import { signInAs, signOut } from "~/src/lib/testing/lib/session"
 
 const COURSE_SLUG = "the-walkthrough"
 
 const LESSON_SLUG = { ACCOUNT: "sessions", PAID: "billing", PAID_WITHOUT_VIDEO: "coverage", PREVIEW: "boundaries" } as const
 
-const holderOf = ({ status, tier }: { readonly status: LicenseStatus; readonly tier: LicenseTier }): string => `learner-${tier}-${status}`
+const holderOf = ({ status, tier }: { readonly status: License["select"]["status"]; readonly tier: License["select"]["tier"] }): string =>
+  `learner-${tier}-${status}`
 
-const LICENCES = LICENSE_TIERS.flatMap((tier) =>
-  Object.values(LICENSE_STATUS).map((status) => ({ status, tier, userId: holderOf({ status, tier }) })),
+const LICENCES = LICENSE.TIERS.flatMap((tier) =>
+  Object.values(LICENSE.STATUS).map((status) => ({ status, tier, userId: holderOf({ status, tier }) })),
 )
 
-const GUEST = { role: ROLE_CODES.CUSTOMER, userId: undefined }
-const ACCOUNT = { role: ROLE_CODES.CUSTOMER, userId: "learner-account" }
-const STAFF = { role: ROLE_CODES.ADMIN, userId: "learner-staff" }
-const LICENCE_HOLDERS = LICENCES.map(({ userId }) => ({ role: ROLE_CODES.CUSTOMER, userId }))
+const GUEST = { role: AUTH.ROLE.CUSTOMER, userId: undefined }
+const ACCOUNT = { role: AUTH.ROLE.CUSTOMER, userId: "learner-account" }
+const STAFF = { role: AUTH.ROLE.ADMIN, userId: "learner-staff" }
+const LICENCE_HOLDERS = LICENCES.map(({ userId }) => ({ role: AUTH.ROLE.CUSTOMER, userId }))
 const COURSE_HOLDERS: ReadonlySet<string> = new Set([
-  holderOf({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.AGENCY }),
-  holderOf({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.COMPLETE }),
+  holderOf({ status: LICENSE.STATUS.ACTIVE, tier: LICENSE.TIER.AGENCY }),
+  holderOf({ status: LICENSE.STATUS.ACTIVE, tier: LICENSE.TIER.COMPLETE }),
 ])
 
 const VIEWERS = [GUEST, ACCOUNT, ...LICENCE_HOLDERS, STAFF]
@@ -53,7 +52,7 @@ const LATER = new Date("2026-11-21T10:00:00.000Z")
 
 const WORKS = { ok: true }
 
-const refused = (code: ErrorCode) => ({ error: { code }, ok: false })
+const refused = (code: ErrorCodes["code"]) => ({ error: { code }, ok: false })
 
 const LESSONS_OF_A_GUEST = [
   { locked: false, playback: WORKS, progress: refused(ERROR_CODES.UNAUTHORIZED), slug: LESSON_SLUG.PREVIEW },
@@ -87,15 +86,16 @@ const LESSONS_OF_A_COURSE_HOLDER = [
 ]
 
 const viewAs = ({ role, userId }: Viewer): void => {
-  vi.mocked(getRequest).mockReturnValue(new Request("http://127.0.0.1:3000/"))
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(
-    userId === undefined ? createMissingAuthSessionResult() : createAuthSessionFixture({ role, userId }),
-  )
+  if (userId) {
+    signInAs({ id: userId, role })
+  } else {
+    signOut()
+  }
 }
 
 const lessonsOf = async (viewer: Viewer) => {
   viewAs(viewer)
-  const { chapters } = await executeQuery(courseQuery({ locale: "en-US", slug: COURSE_SLUG }))
+  const { chapters } = await executeQuery(courseQuery({ locale: I18N.SUPPORTED_LOCALE.EN_US, slug: COURSE_SLUG }))
 
   return Array.fromAsync(
     chapters.flatMap(({ lessons }) => lessons),
@@ -114,12 +114,12 @@ const lessonsOf = async (viewer: Viewer) => {
 
 const openEveryLesson = async ({ slugs, viewer }: { readonly slugs: readonly string[]; readonly viewer: Viewer }): Promise<void> => {
   viewAs(viewer)
-  for (const lessonSlug of slugs) {
-    await Promise.allSettled([
-      executeQuery(lessonQuery({ courseSlug: COURSE_SLUG, lessonSlug, locale: "en-US" })),
+  await Array.fromAsync(slugs, (lessonSlug) =>
+    Promise.allSettled([
+      executeQuery(lessonQuery({ courseSlug: COURSE_SLUG, lessonSlug, locale: I18N.SUPPORTED_LOCALE.EN_US })),
       executeQuery(lessonPlaybackQuery({ courseSlug: COURSE_SLUG, lessonSlug })),
-    ])
-  }
+    ]),
+  )
 }
 
 const firstLessons = async () => {
@@ -127,8 +127,9 @@ const firstLessons = async () => {
     .select({ at: license.lessonOpenedAt, lessonId: license.openedLessonId, userId: user.id })
     .from(license)
     .innerJoin(user, eq(user.id, license.userId))
+    .where(isNotNull(license.lessonOpenedAt))
 
-  return rows.filter(({ at }) => at !== null).toSorted((left, right) => left.userId.localeCompare(right.userId))
+  return rows.toSorted((left, right) => left.userId.localeCompare(right.userId))
 }
 
 const seedLicences = async (): Promise<void> => {
@@ -136,66 +137,47 @@ const seedLicences = async (): Promise<void> => {
   await db.delete(license)
   await db
     .insert(user)
-    .values(
-      VIEWERS.flatMap(({ userId }) => (userId === undefined ? [] : [{ email: `${userId}@example.test`, id: userId, name: "Learner" }])),
-    )
+    .values(VIEWERS.flatMap(({ userId }) => (userId ? [{ email: `${userId}@example.test`, id: userId, name: "Learner" }] : [])))
   await db
     .insert(license)
     .values(LICENCES.map(({ status, tier, userId }) => ({ id: `licence-${userId}`, polarCustomerId: "customer", status, tier, userId })))
 }
 
-const restoreClock = (): void => {
-  vi.restoreAllMocks()
-  vi.useRealTimers()
-}
-
 describe("course access through a licence", () => {
   beforeEach(seedLicences)
 
-  afterEach(restoreClock)
-
   it("records the first paid lesson an active Complete or Agency licence opens as the first use of the purchase, and only that one", async () => {
     vi.useFakeTimers({ now: FIRST_OPENED_AT, toFake: ["Date"] })
-    for (const viewer of VIEWERS) {
-      await openEveryLesson({ slugs: [LESSON_SLUG.PREVIEW, LESSON_SLUG.ACCOUNT], viewer })
-    }
+    await Array.fromAsync(VIEWERS, (viewer) => openEveryLesson({ slugs: [LESSON_SLUG.PREVIEW, LESSON_SLUG.ACCOUNT], viewer }))
 
     await expect(firstLessons()).resolves.toStrictEqual([])
 
-    for (const viewer of VIEWERS) {
-      await openEveryLesson({ slugs: [LESSON_SLUG.PAID], viewer })
-    }
+    await Array.fromAsync(VIEWERS, (viewer) => openEveryLesson({ slugs: [LESSON_SLUG.PAID], viewer }))
 
     vi.setSystemTime(LATER)
-    for (const viewer of VIEWERS) {
-      await openEveryLesson({ slugs: [LESSON_SLUG.PAID_WITHOUT_VIDEO, LESSON_SLUG.PAID], viewer })
-    }
+    await Array.fromAsync(VIEWERS, (viewer) => openEveryLesson({ slugs: [LESSON_SLUG.PAID_WITHOUT_VIDEO, LESSON_SLUG.PAID], viewer }))
 
     await expect(firstLessons()).resolves.toStrictEqual(
-      [LICENSE_TIER.AGENCY, LICENSE_TIER.COMPLETE].map((tier) => ({
+      [LICENSE.TIER.AGENCY, LICENSE.TIER.COMPLETE].map((tier) => ({
         at: FIRST_OPENED_AT,
         lessonId: LESSON_IDS.PAID,
-        userId: holderOf({ status: LICENSE_STATUS.ACTIVE, tier }),
+        userId: holderOf({ status: LICENSE.STATUS.ACTIVE, tier }),
       })),
     )
   })
 
   it("records nothing for a Complete holder who must still confirm their email", async () => {
-    const holder = createAuthSessionFixture({ userId: holderOf({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.COMPLETE }) })
-    vi.mocked(getRequest).mockReturnValue(new Request("http://127.0.0.1:3000/"))
-    vi.spyOn(auth.api, "getSession").mockResolvedValue({ ...holder, user: { ...holder.user, emailVerified: false } })
+    signInAs({ emailVerified: false, id: holderOf({ status: LICENSE.STATUS.ACTIVE, tier: LICENSE.TIER.COMPLETE }) })
 
-    await executeQuery(lessonQuery({ courseSlug: COURSE_SLUG, lessonSlug: LESSON_SLUG.PAID, locale: "en-US" }))
+    await executeQuery(lessonQuery({ courseSlug: COURSE_SLUG, lessonSlug: LESSON_SLUG.PAID, locale: I18N.SUPPORTED_LOCALE.EN_US }))
 
     await expect(firstLessons()).resolves.toStrictEqual([])
   })
 
   it("keeps paid lessons locked for a Complete holder until they confirm their email, on the course page, the catalogue and the landing page", async () => {
-    const holder = createAuthSessionFixture({ userId: holderOf({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.COMPLETE }) })
-    vi.mocked(getRequest).mockReturnValue(new Request("http://127.0.0.1:3000/"))
-    vi.spyOn(auth.api, "getSession").mockResolvedValue({ ...holder, user: { ...holder.user, emailVerified: false } })
+    signInAs({ emailVerified: false, id: holderOf({ status: LICENSE.STATUS.ACTIVE, tier: LICENSE.TIER.COMPLETE }) })
 
-    const page = await executeQuery(courseQuery({ locale: "en-US", slug: COURSE_SLUG }))
+    const page = await executeQuery(courseQuery({ locale: I18N.SUPPORTED_LOCALE.EN_US, slug: COURSE_SLUG }))
 
     expect(page.viewer).toStrictEqual({ mustConfirmEmail: true, signedIn: true })
     expect(page.chapters.flatMap(({ lessons }) => lessons).find(({ slug }) => slug === LESSON_SLUG.PAID)?.locked).toBe(true)
@@ -203,11 +185,11 @@ describe("course access through a licence", () => {
       ERROR_CODES.FORBIDDEN,
     )
 
-    const catalogue = await executeQuery(catalogueQuery({ locale: "en-US" }))
+    const catalogue = await executeQuery(catalogueQuery({ locale: I18N.SUPPORTED_LOCALE.EN_US }))
 
     expect(catalogue.viewer).toStrictEqual({ mustConfirmEmail: true, signedIn: true, unlocked: false })
 
-    const showcase = await executeQuery(courseShowcaseQuery({ locale: "en-US" }))
+    const showcase = await executeQuery(courseShowcaseQuery({ locale: I18N.SUPPORTED_LOCALE.EN_US }))
 
     expect(showcase.flatMap(({ lessons }) => lessons).map(({ locked, slug }) => [slug, locked])).toStrictEqual([
       [LESSON_SLUG.PREVIEW, false],
@@ -220,8 +202,6 @@ describe("course access through a licence", () => {
 
 describe("who watches which lesson", () => {
   beforeEach(seedLicences)
-
-  afterEach(restoreClock)
 
   it("lets a guest watch the preview lesson alone and save no progress", async () => {
     await expect(lessonsOf(GUEST)).resolves.toMatchObject(LESSONS_OF_A_GUEST)

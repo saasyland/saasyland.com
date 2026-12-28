@@ -1,7 +1,11 @@
+import type { models } from "@polar-sh/sdk/2026-10"
 import type * as zod from "zod"
 
+import type { searchZodSchemas } from "~/src/modules/_core/zod/search"
+import type { timeSeriesZodSchemas } from "~/src/modules/_core/zod/time-series"
+import type { createCheckout } from "~/src/modules/order/order.checkout"
 import type { order } from "~/src/modules/order/order.schema"
-import type { Money } from "~/src/modules/order/order.utils"
+import type { moneyOf, revenueRows } from "~/src/modules/order/order.server"
 import type { orderZodSchemas } from "~/src/modules/order/order.zod"
 import type { getBuyerRetention } from "~/src/modules/order/use-cases/get-buyer-retention"
 import type { getChurn } from "~/src/modules/order/use-cases/get-churn"
@@ -14,13 +18,16 @@ import type { getOrders } from "~/src/modules/order/use-cases/get-orders"
 import type { getProductSales } from "~/src/modules/order/use-cases/get-product-sales"
 import type { getRevenue } from "~/src/modules/order/use-cases/get-revenue"
 import type { getSalesFunnel } from "~/src/modules/order/use-cases/get-sales-funnel"
-import type { getUserOrders } from "~/src/modules/order/use-cases/get-user-orders"
 
 export interface Order {
   select: typeof order.$inferSelect
   insert: typeof order.$inferInsert
-  money: Money
+  money: ReturnType<typeof moneyOf>
+  checkoutTerms: Required<Pick<models.CheckoutCreate, "allow_discount_codes" | "metadata">> & Pick<models.CheckoutCreate, "prices">
+  startedCheckout: Awaited<ReturnType<typeof createCheckout>>
+  refundForm: { amount: string; comment: string; reason: Order["refundOrder"]["reason"] }
   revenue: Awaited<ReturnType<typeof getRevenue>>
+  revenueRow: Awaited<ReturnType<typeof revenueRows>>[number]
   currencyRevenue: Order["revenue"]["currencies"][number]
   listRow: Awaited<ReturnType<typeof getOrders>>["rows"][number]
   customerRow: Awaited<ReturnType<typeof getCustomers>>["rows"][number]
@@ -30,7 +37,6 @@ export interface Order {
   polarDetail: Awaited<ReturnType<typeof getOrderPolar>>
   polarOrder: Extract<Order["polarDetail"]["polar"], { amounts: unknown }>
   dispute: Extract<Order["polarDetail"]["disputes"], { disputes: unknown }>["disputes"][number]
-  userOrders: Awaited<ReturnType<typeof getUserOrders>>
   currentOrders: Awaited<ReturnType<typeof getCurrentOrders>>
   currentOrder: Order["currentOrders"]["orders"][number]
   salesFunnel: Awaited<ReturnType<typeof getSalesFunnel>>
@@ -38,16 +44,15 @@ export interface Order {
   churn: Awaited<ReturnType<typeof getChurn>>
   orderFilters: zod.output<typeof orderZodSchemas.getOrders>["filters"]
   customerFilters: zod.output<typeof orderZodSchemas.getCustomers>["filters"]
-  getChurn: zod.input<typeof orderZodSchemas.getChurn>
-  getCurrentOrderInvoice: zod.input<typeof orderZodSchemas.getCurrentOrderInvoice>
+  getChurn: zod.input<typeof timeSeriesZodSchemas.timeRange>
   getCustomers: zod.input<typeof orderZodSchemas.getCustomers>
-  getOrder: zod.input<typeof orderZodSchemas.getOrder>
-  getOrderPolar: zod.input<typeof orderZodSchemas.getOrderPolar>
   getOrders: zod.input<typeof orderZodSchemas.getOrders>
-  getRevenue: zod.input<typeof orderZodSchemas.getRevenue>
-  getSalesFunnel: zod.input<typeof orderZodSchemas.getSalesFunnel>
-  getUserOrders: zod.input<typeof orderZodSchemas.getUserOrders>
+  getRevenue: zod.input<typeof timeSeriesZodSchemas.period>
+  getSalesFunnel: zod.input<typeof timeSeriesZodSchemas.timeRange>
+  mirroredDiscount: zod.output<typeof orderZodSchemas.mirroredDiscount>
+  orderIdInput: zod.input<typeof orderZodSchemas.orderIdInput>
+  orderMetadata: zod.output<typeof orderZodSchemas.orderMetadata>
   refundOrder: zod.input<typeof orderZodSchemas.refundOrder>
-  requestCurrentOrderInvoice: zod.input<typeof orderZodSchemas.requestCurrentOrderInvoice>
-  searchOrders: zod.input<typeof orderZodSchemas.searchOrders>
+  refundTerms: zod.output<ReturnType<typeof orderZodSchemas.refundTerms>>
+  searchOrders: zod.input<typeof searchZodSchemas.search>
 }

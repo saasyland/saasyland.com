@@ -10,7 +10,7 @@ interface AdminCommandPaletteStatusProps {
 
 export const AdminCommandPaletteStatus = ({ count, isSearching, query }: AdminCommandPaletteStatusProps): JSX.Element => {
   const t = useTranslations("components.custom.command-palette")
-  const results = query.trim() === "" ? "" : t("results", { count })
+  const results = query.trim().length === 0 ? "" : t("results", { count })
 
   return (
     <p aria-live="polite" className="sr-only">

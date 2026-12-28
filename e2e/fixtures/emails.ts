@@ -1,30 +1,20 @@
 import type { APIRequestContext } from "@playwright/test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
-import * as zod from "zod"
+import type * as zod from "zod"
 
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { ACCOUNT_EMAIL_PURPOSE } from "~/src/modules/account/account.constants"
-import { USER_EMAIL_PURPOSE } from "~/src/modules/user/user.constants"
-import { VERIFICATION_EMAIL_PURPOSE } from "~/src/modules/verification/verification.constants"
+import { ACCOUNT } from "~/src/modules/account/account.constants"
+import { USER } from "~/src/modules/user/user.constants"
+import { VERIFICATION } from "~/src/modules/verification/verification.constants"
 
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { expect } from "~/e2e/fixtures/test"
 import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
-
-const sentEmailSchema = zod.object({
-  from: zod.string(),
-  headers: zod.record(zod.string(), zod.string()),
-  html: zod.string(),
-  id: zod.string(),
-  idempotencyKey: zod.string(),
-  replyTo: zod.array(zod.string()),
-  subject: zod.string(),
-  to: zod.array(zod.string()),
-})
-
-const sentEmailsSchema = zod.array(sentEmailSchema)
 
 export const getSentEmails = async ({
   recipient,
@@ -32,11 +22,11 @@ export const getSentEmails = async ({
 }: {
   readonly recipient: string
   readonly request: APIRequestContext
-}): Promise<zod.infer<typeof sentEmailsSchema>> => {
+}): Promise<zod.infer<typeof e2eZodSchemas.sentEmails>> => {
   const response = await request.get("/__test/emails", { params: { to: recipient } })
   expect(response.ok()).toBe(true)
 
-  return sentEmailsSchema.parse(await response.json())
+  return e2eZodSchemas.sentEmails.parse(await response.json())
 }
 
 const emailsFor = async ({
@@ -47,22 +37,20 @@ const emailsFor = async ({
   readonly purpose: string
   readonly recipient: string
   readonly request: APIRequestContext
-}): Promise<zod.infer<typeof sentEmailsSchema>> => {
+}): Promise<zod.infer<typeof e2eZodSchemas.sentEmails>> => {
   const emails = await getSentEmails({ recipient, request })
 
   return emails.filter(({ idempotencyKey }) => idempotencyKey.startsWith(`${purpose}/`))
 }
 
-const subjectSchema = zod.object({ subject: zod.string() })
-
-const subjectOf = ({ locale, namespace }: { readonly locale: SupportedLocale; readonly namespace: string }): string => {
+const subjectOf = ({ locale, namespace }: { readonly locale: I18n["locale"]; readonly namespace: string }): string => {
   const file = new URL(`../../messages/${locale}/${namespace}.json`, import.meta.url)
-  const { subject } = subjectSchema.parse(JSON.parse(readFileSync(file, "utf8")))
+  const { subject } = e2eZodSchemas.subject.parse(JSON.parse(readFileSync(file, "utf8")))
 
   return subject
 }
 
-const verificationSubject = (locale: SupportedLocale): string => subjectOf({ locale, namespace: "emails.verify-email" })
+const verificationSubject = (locale: I18n["locale"]): string => subjectOf({ locale, namespace: NAMESPACES.EMAILS.VERIFY_EMAIL })
 
 export const expectNoEmail = async ({
   recipient,
@@ -83,18 +71,18 @@ export const expectVerificationEmail = async ({
   request,
 }: {
   readonly expectedCount?: number
-  readonly locale?: SupportedLocale
+  readonly locale?: I18n["locale"]
   readonly recipient: string
   readonly request: APIRequestContext
 }): Promise<URL> => {
-  const email = await latestEmail({ expectedCount, purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, recipient, request })
+  const email = await latestEmail({ expectedCount, purpose: VERIFICATION.EMAIL_PURPOSE.VERIFY_EMAIL, recipient, request })
 
   expect(email.subject).toBe(verificationSubject(locale))
   expect(email.html).toContain(`lang="${locale}"`)
 
   const verificationUrl = linkTo({ html: email.html, path: ROUTES.AUTH.VERIFY_EMAIL })
   expect(verificationUrl.searchParams.get("token")).toMatch(JSON_WEB_TOKEN)
-  expect(email.idempotencyKey).toMatch(new RegExp(`^${VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL}/[0-9a-f]{64}$`, "u"))
+  expect(email.idempotencyKey).toMatch(new RegExp(`^${VERIFICATION.EMAIL_PURPOSE.VERIFY_EMAIL}/[0-9a-f]{64}$`, "u"))
 
   return verificationUrl
 }
@@ -109,7 +97,7 @@ export const latestEmail = async ({
   readonly purpose: string
   readonly recipient: string
   readonly request: APIRequestContext
-}): Promise<zod.infer<typeof sentEmailsSchema>[number]> => {
+}): Promise<zod.infer<typeof e2eZodSchemas.sentEmails>[number]> => {
   await expect
     .poll(async () => {
       const emails = await emailsFor({ purpose, recipient, request })
@@ -146,9 +134,9 @@ export const expectRepeatedSignUpEmail = async ({
   readonly recipient: string
   readonly request: APIRequestContext
 }): Promise<URL> => {
-  const email = await latestEmail({ expectedCount, purpose: VERIFICATION_EMAIL_PURPOSE.REPEATED_SIGN_UP, recipient, request })
+  const email = await latestEmail({ expectedCount, purpose: VERIFICATION.EMAIL_PURPOSE.REPEATED_SIGN_UP, recipient, request })
 
-  expect(email.subject).toBe(subjectOf({ locale: I18N.DEFAULT_LOCALE, namespace: "emails.repeated-sign-up-email" }))
+  expect(email.subject).toBe(subjectOf({ locale: I18N.DEFAULT_LOCALE, namespace: NAMESPACES.EMAILS.REPEATED_SIGN_UP_EMAIL }))
   expect(email.html).toContain(`lang="${I18N.DEFAULT_LOCALE}"`)
 
   return linkTo({ html: email.html, path: ROUTES.AUTH.VERIFY_EMAIL })
@@ -163,7 +151,7 @@ export const expectExistingAccountEmail = async ({
   readonly recipient: string
   readonly request: APIRequestContext
 }): Promise<{ resetPasswordUrl: URL; signInUrl: URL }> => {
-  const email = await latestEmail({ expectedCount, purpose: ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT, recipient, request })
+  const email = await latestEmail({ expectedCount, purpose: ACCOUNT.EMAIL_PURPOSE.EXISTING_ACCOUNT, recipient, request })
 
   expect(email.subject).toBe(`You already have a ${APP_NAME} account`)
   expect(email.html).toContain('lang="en-US"')
@@ -184,7 +172,7 @@ export const expectResetPasswordEmail = async ({
   readonly recipient: string
   readonly request: APIRequestContext
 }): Promise<URL> => {
-  const email = await latestEmail({ expectedCount, purpose: VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD, recipient, request })
+  const email = await latestEmail({ expectedCount, purpose: VERIFICATION.EMAIL_PURPOSE.RESET_PASSWORD, recipient, request })
 
   expect(email.subject).toBe("Reset your password")
 
@@ -198,7 +186,7 @@ export const expectPasswordChangedEmail = async ({
   readonly recipient: string
   readonly request: APIRequestContext
 }): Promise<void> => {
-  const email = await latestEmail({ expectedCount: 1, purpose: ACCOUNT_EMAIL_PURPOSE.PASSWORD_CHANGED, recipient, request })
+  const email = await latestEmail({ expectedCount: 1, purpose: ACCOUNT.EMAIL_PURPOSE.PASSWORD_CHANGED, recipient, request })
 
   expect(email.subject).toBe(`Your ${APP_NAME} password was changed`)
   expect(email.html).toContain(ROUTES.AUTH.FORGOT_PASSWORD)
@@ -211,7 +199,7 @@ export const expectChangeEmailConfirmation = async ({
   readonly recipient: string
   readonly request: APIRequestContext
 }): Promise<URL> => {
-  const email = await latestEmail({ expectedCount: 1, purpose: ACCOUNT_EMAIL_PURPOSE.CHANGE_EMAIL_CONFIRMATION, recipient, request })
+  const email = await latestEmail({ expectedCount: 1, purpose: ACCOUNT.EMAIL_PURPOSE.CHANGE_EMAIL_CONFIRMATION, recipient, request })
 
   expect(email.subject).toBe("Confirm your new email address")
 
@@ -225,7 +213,7 @@ export const expectDeleteAccountEmail = async ({
   readonly recipient: string
   readonly request: APIRequestContext
 }): Promise<URL> => {
-  const email = await latestEmail({ expectedCount: 1, purpose: USER_EMAIL_PURPOSE.DELETE_ACCOUNT, recipient, request })
+  const email = await latestEmail({ expectedCount: 1, purpose: USER.EMAIL_PURPOSE.DELETE_ACCOUNT, recipient, request })
 
   expect(email.subject).toBe("Confirm that you want to delete your account")
 

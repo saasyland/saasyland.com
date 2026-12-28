@@ -1,15 +1,13 @@
 import type { JSX } from "react"
 
-import { API_ENDPOINT } from "@saasyland/stack/api"
+import type { models } from "@polar-sh/sdk/2026-10"
 import { useTranslations } from "use-intl/react"
 
-import type { Activation } from "~/src/presentation/components/custom/app/license/activation-columns"
+import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 
-const platformSchema = API_ENDPOINT.ACTIVATE.request.shape.body.pick({ platform: true })
-
-export const ActivationPlatform = ({ activation }: { readonly activation: Activation }): JSX.Element => {
+export const ActivationPlatform = ({ activation }: { readonly activation: models.LicenseKeyActivationBase }): JSX.Element => {
   const t = useTranslations("pages.license.activations")
-  const platform = platformSchema.safeParse(activation.meta).data?.platform
+  const platform = licenseZodSchemas.activationPlatform.safeParse(activation.meta).data?.platform
 
   return <span className="text-sm text-muted-foreground">{t(`platforms.${platform ?? "unknown"}`)}</span>
 }

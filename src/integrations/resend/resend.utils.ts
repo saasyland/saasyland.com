@@ -2,29 +2,32 @@ import "@tanstack/react-start/server-only"
 
 import { env } from "cloudflare:workers"
 
-import type { JSX } from "react"
+import { type JSX, createElement } from "react"
 
 import { resendClient } from "~/src/integrations/resend/resend.config"
-import { RECIPIENT_PLACEHOLDER } from "~/src/integrations/resend/resend.constants"
+import { RESEND } from "~/src/integrations/resend/resend.constants"
+import { combineMessages, loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 import { getSupportEmail } from "~/src/modules/business-profile/use-cases/get-support-email"
 
 import { sha256Hex } from "~/src/lib/crypto/hex"
 import { logger } from "~/src/lib/errors/logger"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
+import { EmailTranslations } from "~/src/presentation/emails/_components/email-translations"
 
 interface EmailIdempotency {
   readonly purpose: string
   readonly token: string
 }
 
-interface SendEmailOptions {
-  readonly from?: string
-  readonly idempotency: EmailIdempotency
+interface Email {
+  readonly locale: I18n["locale"]
+  readonly namespace: string
   readonly react: JSX.Element
-  readonly replyTo?: string
   readonly subject: string
   readonly to: string
 }
@@ -39,43 +42,63 @@ const supportAddress = async (): Promise<string> => {
 
 const idempotencyKey = async ({ purpose, token }: EmailIdempotency): Promise<string> => `${purpose}/${await sha256Hex(token)}`
 
-interface BatchEmail {
-  readonly headers: Readonly<Record<string, string>>
-  readonly react: JSX.Element
-  readonly subject: string
-  readonly to: string
-}
+const translated = async ({ locale, namespace, react }: Pick<Email, "locale" | "namespace" | "react">): Promise<JSX.Element> => {
+  const files = [NAMESPACES.COMMON, namespace].map(async (name) => ({
+    messages: await loadNamespace({ locale, namespace: name }),
+    namespace: name,
+  }))
+  const messages = combineMessages({ files: await Promise.all(files) })
 
-interface SendBatchEmailsOptions {
-  readonly emails: readonly BatchEmail[]
-  readonly from?: string
-  readonly idempotency: EmailIdempotency
+  return createElement(EmailTranslations, { locale, messages }, react)
 }
 
 export const sendEmail = async ({
   from = env.RESEND_EMAIL_FROM,
   idempotency,
+  locale,
+  namespace,
   react,
   replyTo,
   subject,
   to,
-}: SendEmailOptions): Promise<string> => {
+}: Email & {
+  readonly from?: string
+  readonly idempotency: EmailIdempotency
+  readonly replyTo?: string
+}): Promise<string> => {
   const { data, error } = await resendClient().emails.send(
-    { from, react, replyTo: replyTo ?? (await supportAddress()), subject, to },
+    { from, react: await translated({ locale, namespace, react }), replyTo: replyTo ?? (await supportAddress()), subject, to },
     { idempotencyKey: await idempotencyKey(idempotency) },
   )
 
   if (error) {
-    throw new Error(`Failed to send "${subject}" for ${idempotency.purpose}: ${error.message.replaceAll(to, RECIPIENT_PLACEHOLDER)}`)
+    throw new Error(`Failed to send "${subject}" for ${idempotency.purpose}: ${error.message.replaceAll(to, RESEND.RECIPIENT_PLACEHOLDER)}`)
   }
 
   return data.id
 }
 
-export const sendBatchEmails = async ({ emails, from = env.RESEND_EMAIL_FROM, idempotency }: SendBatchEmailsOptions): Promise<string[]> => {
+export const sendBatchEmails = async ({
+  emails,
+  from = env.RESEND_EMAIL_FROM,
+  idempotency,
+}: {
+  readonly emails: readonly (Email & { readonly headers: Readonly<Record<string, string>> })[]
+  readonly from?: string
+  readonly idempotency: EmailIdempotency
+}): Promise<string[]> => {
   const replyTo = await supportAddress()
   const { data, error } = await resendClient().batch.send(
-    emails.map(({ headers, react, subject, to }) => ({ from, headers: { ...headers }, react, replyTo, subject, to })),
+    await Promise.all(
+      emails.map(async ({ headers, subject, to, ...email }) => ({
+        from,
+        headers: { ...headers },
+        react: await translated(email),
+        replyTo,
+        subject,
+        to,
+      })),
+    ),
     { batchValidation: "permissive", idempotencyKey: await idempotencyKey(idempotency) },
   )
 

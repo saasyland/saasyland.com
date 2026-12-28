@@ -1,28 +1,27 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import process from "node:process"
-import * as zod from "zod"
 
-import { type SitemapPages, changedPages, readSitemapPages, submitToIndexNow } from "~/src/integrations/indexnow/indexnow"
+import { changedPages, readSitemapPages, submitToIndexNow } from "~/src/integrations/indexnow/indexnow"
+import { INDEXNOW } from "~/src/integrations/indexnow/indexnow.constants"
+import type { Indexnow } from "~/src/integrations/indexnow/indexnow.types"
 
-import { DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { ciZodSchemas } from "~/src/modules/_core/zod/ci"
 
 import { runProgramAsync, scriptArguments } from "~/src/lib/programs/executables"
 
-const COMMAND = { RECORD: "record", SUBMIT: "submit" } as const
+import { APP_DOMAIN } from "~/src/presentation/branding"
 
-const argumentsSchema = zod.tuple([zod.enum(COMMAND), zod.string().nonempty()])
-const pagesSchema = zod.record(zod.string(), zod.string())
-
-const host = DEPLOYED_HOSTS[ENVIRONMENT.PRODUCTION]
+const host = APP_DOMAIN
 const origin = `https://${host}`
 
-const recordedPages = (file: string): SitemapPages => (existsSync(file) ? pagesSchema.parse(JSON.parse(readFileSync(file, "utf8"))) : {})
+const recordedPages = (file: string): Indexnow["sitemapPages"] =>
+  existsSync(file) ? ciZodSchemas.pages.parse(JSON.parse(readFileSync(file, "utf8"))) : {}
 
 export const submitChangedPages = async (): Promise<void> => {
-  const [command, file] = argumentsSchema.parse(scriptArguments())
+  const [command, file] = ciZodSchemas.submitIndexNowArguments.parse(scriptArguments())
   const pages = await readSitemapPages(origin)
 
-  if (command === COMMAND.RECORD) {
+  if (command === INDEXNOW.COMMAND.RECORD) {
     writeFileSync(file, JSON.stringify(pages))
     process.stdout.write(`Recorded ${Object.keys(pages).length} pages of ${origin}'s sitemap in ${file}.\n`)
 

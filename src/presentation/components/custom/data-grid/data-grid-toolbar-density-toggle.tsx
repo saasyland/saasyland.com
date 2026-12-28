@@ -3,9 +3,9 @@ import type { JSX } from "react"
 import { Rows3, Rows4 } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { DATA_GRID_DENSITIES, DATA_GRID_DENSITY } from "~/src/integrations/tanstack-table/table.constants"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
 
-import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
+import { useDataGridTable } from "~/src/hooks/data-grid/use-data-grid-table"
 
 import { ToggleGroup, ToggleGroupItem } from "~/src/presentation/components/shadcn/toggle-group"
 
@@ -20,7 +20,7 @@ export const DataGridToolbarDensityToggle = (): JSX.Element => {
       aria-label={t("density")}
       disallowEmptySelection
       onSelectionChange={(keys) => {
-        for (const option of DATA_GRID_DENSITIES) {
+        for (const option of TABLE.DENSITIES) {
           if (keys.has(option)) {
             onDensityChange(option)
           }
@@ -31,10 +31,10 @@ export const DataGridToolbarDensityToggle = (): JSX.Element => {
       spacing={0}
       variant="outline"
     >
-      <ToggleGroupItem aria-label={t("comfortable")} id={DATA_GRID_DENSITY.COMFORTABLE}>
+      <ToggleGroupItem aria-label={t("comfortable")} id={TABLE.DENSITY.COMFORTABLE}>
         <Rows3 aria-hidden />
       </ToggleGroupItem>
-      <ToggleGroupItem aria-label={t("compact")} id={DATA_GRID_DENSITY.COMPACT}>
+      <ToggleGroupItem aria-label={t("compact")} id={TABLE.DENSITY.COMPACT}>
         <Rows4 aria-hidden />
       </ToggleGroupItem>
     </ToggleGroup>

@@ -14,7 +14,7 @@ Die Spec führt axe-core über `@axe-core/playwright` mit den A- und AA-Regeln v
 ```ts title="e2e/fixtures/accessibility.ts"
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
 
-export const COLOR_SCHEMES = ["light", "dark"] as const
+export const COLOR_SCHEMES = [THEME.NAME.LIGHT, THEME.NAME.DARK] as const
 ```
 
 Vor dem Scan scrollt `accessibilityViolations` durch die ganze Seite, damit Abschnitte, die beim Scrollen eingeblendet werden, sichtbar sind, und wartet, bis endliche Animationen beendet sind, damit der Kontrast auf der fertig aufgebauten Seite gemessen wird. Eine neue Seite wird in derselben Änderung, die die Route hinzufügt, in die Liste ihres Features in `e2e/data/<feature>.pages.ts` aufgenommen, die `accessibility.spec.ts` scannt, und jede Seite muss mit einem Erfolgsstatus laden, bevor sie gescannt wird, damit eine umbenannte Seite den Test scheitern lässt, statt dass die 404-Seite gescannt wird.

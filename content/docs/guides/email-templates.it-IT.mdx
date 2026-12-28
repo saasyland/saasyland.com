@@ -8,51 +8,32 @@ Un’email ha tre parti: un modello in `src/presentation/emails/`, un namespace 
 
 ## Modello
 
-Un modello contiene solo markup ed esporta il proprio namespace. Traduce con `createTranslator` di `use-intl` perché viene reso fuori dal contesto React. Ogni modello viene reso dentro `EmailLayout`, di `src/presentation/emails/_components/email-layout.tsx`, che imposta una volta per tutti la lingua, il testo di anteprima, Tailwind e il contenitore centrato. `src/presentation/emails/verify-email.tsx`:
+Un modello contiene solo markup. Legge i suoi testi con `useTranslations`, come qualsiasi componente, perché `sendEmail` lo renderizza dentro `EmailTranslations`, che gli dà il locale e i messaggi del suo namespace. Ogni modello viene reso dentro `EmailLayout`, di `src/presentation/emails/_components/email-layout.tsx`, che imposta una volta per tutti la lingua, il testo di anteprima, Tailwind e il contenitore centrato. `src/presentation/emails/verify-email.tsx`:
 
 ```tsx title="src/presentation/emails/verify-email.tsx"
 import type { JSX } from "react"
 
-import { createTranslator } from "use-intl"
+import { useTranslations } from "use-intl"
 
-import { EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.constants"
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
-import type emailMessages from "~/messages/en-US/emails.verify-email.json"
+import type { User } from "~/src/modules/user/user.types"
+
 import { APP_NAME } from "~/src/presentation/branding"
-import { EmailActionLayout } from "~/src/presentation/emails/_components/email-action-layout"
+import { EmailBrandHeader } from "~/src/presentation/emails/_components/email-brand-header"
+import { EmailButton } from "~/src/presentation/emails/_components/email-button"
+import { EmailFallbackLink } from "~/src/presentation/emails/_components/email-fallback-link"
+import { EmailHeading } from "~/src/presentation/emails/_components/email-heading"
+import { EmailLayout } from "~/src/presentation/emails/_components/email-layout"
 import { EmailText } from "~/src/presentation/emails/_components/email-text"
 
-export const VERIFY_EMAIL_NAMESPACE = "emails.verify-email"
-
 interface VerifyEmailProps {
-  readonly locale: SupportedLocale
-  readonly messages: typeof emailMessages
-  readonly name: string
+  readonly name: User["select"]["name"]
   readonly verifyUrl: string
-}
-
-export const VerifyEmail = ({ messages, locale, name, verifyUrl }: Readonly<VerifyEmailProps>): JSX.Element => {
-  const t = createTranslator({ locale, messages: { emails: { "verify-email": messages } }, namespace: VERIFY_EMAIL_NAMESPACE })
-
-  return (
-    <EmailActionLayout
-      action={t("button")}
-      expiry={t("expiry", { hours: EMAIL_LINK_LIFETIME_HOURS })}
-      fallback={t("fallback")}
-      footer={t("footer")}
-      heading={t("heading")}
-      lang={locale}
-      preview={t("preview", { appName: APP_NAME })}
-      url={verifyUrl}
-    >
-      <EmailText variant="lead">{t("body", { name })}</EmailText>
-    </EmailActionLayout>
-  )
 }
 ```
 
-`EmailActionLayout` (`email-action-layout.tsx`) è un’email con un solo link che scade: il nome dell’applicazione, il titolo, il testo proprio del template, il pulsante, per quanto tempo vale il link, il link come testo e il piè di pagina. Un’email con un’altra forma mette le stesse parti dentro `EmailLayout`.
+Un’email con un solo link che scade ha queste parti, in quest’ordine: il nome dell’applicazione, il titolo, il testo proprio del template, il pulsante, per quanto tempo vale il link, il link come testo e il piè di pagina. Un’email con un’altra forma prende le parti che le servono.
 
 Il titolo, i paragrafi, i link e il pulsante vengono da `email-heading.tsx`, `email-text.tsx` (`EmailText`, la cui `variant` è `lead` prima di un pulsante, `paragraph` di default, `note` dopo e `footer`), `email-link.tsx` ed `email-button.tsx`, così tutte le email condividono un unico insieme di stili. Un link dentro una frase tradotta è un tag di `t.rich`: `emailLinkTag` in `email-link-tags.tsx` lo crea per un indirizzo, e `CONTACT_EMAIL_TAGS` contiene l’indirizzo di contatto e il suo link.
 
@@ -89,30 +70,32 @@ export const sendVerifyEmail = async ({
   readonly token: string
   readonly user: Pick<User["select"], "email" | "name">
 }): Promise<void> => {
-  if (await withinRecipientRateLimit({ kind: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, recipient: user.email })) {
+  if (await withinRecipientRateLimit({ kind: VERIFICATION.EMAIL_PURPOSE.VERIFY_EMAIL, recipient: user.email })) {
     const { locale, verifyUrl } = verifyEmailLink({ callbackURL, token })
-    const messages = await loadNamespace<typeof verifyEmailMessages>({ locale, namespace: VERIFY_EMAIL_NAMESPACE })
+    const t = await loadTranslator({ locale, namespace: NAMESPACES.EMAILS.VERIFY_EMAIL })
 
     await sendEmail({
-      idempotency: { purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, token: crypto.randomUUID() },
-      react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl }),
-      subject: createTranslator({ locale, messages })("subject"),
+      idempotency: { purpose: VERIFICATION.EMAIL_PURPOSE.VERIFY_EMAIL, token: crypto.randomUUID() },
+      locale,
+      namespace: NAMESPACES.EMAILS.VERIFY_EMAIL,
+      react: createElement(VerifyEmail, { name: user.name, verifyUrl }),
+      subject: t("subject"),
       to: user.email,
     })
   }
 }
 ```
 
-`sendEmail` (`src/integrations/resend/resend.utils.ts`) invia tramite Resend da `RESEND_EMAIL_FROM` a meno che non venga indicato `from`, passa la chiave di idempotenza in modo che un nuovo tentativo non invii mai due volte e genera un errore quando Resend ne restituisce uno. L’errore riporta l’oggetto, lo scopo e il motivo di Resend, con `RECIPIENT_PLACEHOLDER` al posto dell’indirizzo del destinatario dove quel motivo lo ripete, così un errore registrato nei log non nomina alcun cliente.
+`sendEmail` (`src/integrations/resend/resend.utils.ts`) invia tramite Resend da `RESEND_EMAIL_FROM` a meno che non venga indicato `from`, passa la chiave di idempotenza in modo che un nuovo tentativo non invii mai due volte e genera un errore quando Resend ne restituisce uno. L’errore riporta l’oggetto, lo scopo e il motivo di Resend, con `RESEND.RECIPIENT_PLACEHOLDER` al posto dell’indirizzo del destinatario dove quel motivo lo ripete, così un errore registrato nei log non nomina alcun cliente.
 
 L’email di verifica usa una chiave nuova a ogni invio, `crypto.randomUUID()`, come le email di account esistente e di password cambiata: Better Auth firma i suoi token di verifica con timestamp al secondo, quindi una registrazione e un accesso nello stesso secondo portano lo stesso token e Resend tratterebbe la seconda email come un nuovo tentativo della prima.
 
 ## Aggiungi un’email
 
-1. Aggiungi il modello in `src/presentation/emails/<name>.tsx` con il suo `<NAME>_NAMESPACE` esportato.
-2. Aggiungi `messages/<locale>/emails.<name>.json` in tutte le lingue.
-3. Dai un nome al suo scopo nell’oggetto `<MODULE>_EMAIL_PURPOSE` del `<module>.constants.ts` del modulo mittente, che `email-purposes.test.ts` confronta con gli scopi di tutti gli altri moduli, e invialo dal caso d’uso a cui appartiene l’azione, passando `idempotency: { purpose, token }` con il token o l’id del record che lo attiva.
-4. Quando un visitatore può attivare l’email senza un account, chiama `withinRecipientRateLimit` (`src/modules/rate-limit/rate-limit.limiter.ts`) prima dell’invio, come fa `sendVerifyEmail` più sopra, e non inviare nulla oltre il limite.
+1. Aggiungi il modello in `src/presentation/emails/<name>.tsx`.
+2. Aggiungi `messages/<locale>/emails.<name>.json` in tutte le lingue, e il suo nome a `NAMESPACES.EMAILS` in `src/integrations/use-intl/i18n.namespaces.ts`.
+3. Dai un nome al suo scopo in `EMAIL_PURPOSE` del `<module>.constants.ts` del modulo mittente, che `email-purposes.test.ts` confronta con gli scopi di tutti gli altri moduli, e invialo dal caso d’uso a cui appartiene l’azione, passando `idempotency: { purpose, token }` con il token o l’id del record che lo attiva.
+4. Quando un visitatore può attivare l’email senza un account, chiama `withinRecipientRateLimit` (`src/modules/rate-limit/rate-limit.server.ts`) prima dell’invio, come fa `sendVerifyEmail` più sopra, e non inviare nulla oltre il limite.
 5. Testa il modello in `src/presentation/emails/__test__/` e testa il caso d’uso sul test double di Resend: leggi ciò che ha inviato con `getSentEmails(address)` da `~/src/lib/testing/mocks/resend`.
 
 Credenziali Resend: `RESEND_API_KEY` e `RESEND_EMAIL_FROM`. I test non contattano mai Resend.

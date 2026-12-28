@@ -6,7 +6,7 @@ import { v7 } from "uuid"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
 
-import { LICENSE_STATUS, type LicenseTier } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { license, revokedLicenseOrder } from "~/src/modules/license/license.schema"
 import type { License } from "~/src/modules/license/license.types"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
@@ -31,15 +31,6 @@ const backfillPurchaseDate = async (userId: User["select"]["id"]): Promise<void>
   }
 }
 
-interface GrantLicenseInput {
-  readonly polarCustomerId: License["select"]["polarCustomerId"]
-  readonly polarOrderId: Order["select"]["id"]
-  readonly purchaseCreatedAt: Date
-  readonly tier: LicenseTier
-  readonly userId: User["select"]["id"]
-  readonly withdrawalConsentAt: Date | undefined
-}
-
 const timeOrNull = (date: Date | undefined): SQL => (date ? sql`${date.getTime()}` : sql`null`)
 
 export const grantLicense = async ({
@@ -49,7 +40,14 @@ export const grantLicense = async ({
   tier,
   userId,
   withdrawalConsentAt,
-}: GrantLicenseInput): Promise<void> => {
+}: {
+  readonly polarCustomerId: License["select"]["polarCustomerId"]
+  readonly polarOrderId: Order["select"]["id"]
+  readonly purchaseCreatedAt: Date
+  readonly tier: License["select"]["tier"]
+  readonly userId: User["select"]["id"]
+  readonly withdrawalConsentAt: Date | undefined
+}): Promise<void> => {
   await backfillPurchaseDate(userId)
   await db.run(sql`
     insert into ${license} (id, polar_customer_id, polar_order_id, purchase_created_at, tier, user_id, withdrawal_consent_at)
@@ -61,7 +59,7 @@ export const grantLicense = async ({
       purchase_created_at = excluded.purchase_created_at,
       withdrawal_consent_at = excluded.withdrawal_consent_at,
       tier = excluded.tier,
-      status = ${LICENSE_STATUS.ACTIVE},
+      status = ${LICENSE.STATUS.ACTIVE},
       key = null,
       polar_license_key_id = null,
       activated_at = null,

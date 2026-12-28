@@ -1,0 +1,6 @@
+{
+  "metadata": {
+    "title": "Starsze wpisy z bloga, strona {page, number}",
+    "description": "Strona {page, number} z {pages, number} archiwum bloga, od najnowszych: {total, plural, one {# wpis} few {# wpisy} many {# wpisów} other {# wpisu}} o budowaniu aplikacji SaaS z TypeScriptem, Cloudflare i agentami AI."
+  }
+}

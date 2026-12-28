@@ -1,5 +1,5 @@
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
-import type { PageEntry } from "~/e2e/data/pages"
+import type { E2e } from "~/e2e/e2e.types"
 
-export const POST_EDITOR_PAGES = [{ path: "/admin/blog", role: ROLE_CODES.ADMIN }] as const satisfies readonly PageEntry[]
+export const POST_EDITOR_PAGES = [{ path: "/admin/blog", role: AUTH.ROLE.ADMIN }] as const satisfies readonly E2e["page"][]

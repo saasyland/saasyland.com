@@ -3,16 +3,16 @@ import { type ReactElement, Suspense } from "react"
 import { QueryClient } from "@tanstack/react-query"
 import { cleanup, screen, within } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
-import { afterEach, describe, expect, it } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
 import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 import { catalogueQuery } from "~/src/modules/course/use-cases/get-catalogue"
 
-import { renderWithRouter } from "~/src/lib/testing/lib/render"
+import { renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { CourseUnlocks } from "~/src/presentation/components/custom/app/license/course-unlocks"
 import { CourseUnlocksPending } from "~/src/presentation/components/custom/app/license/course-unlocks-pending"
@@ -25,11 +25,11 @@ const course = ({ id, paid }: { readonly id: string; readonly paid: number }): C
   completed: 0,
   cover: null,
   durationMs: 0,
-  icon: COURSE_ICON.BOOK_OPEN,
+  icon: COURSE.ICON.BOOK_OPEN,
   id,
-  kind: COURSE_KIND.COURSE,
+  kind: COURSE.KIND.COURSE,
   lessons: paid + 1,
-  level: COURSE_LEVEL.BEGINNER,
+  level: COURSE.LEVEL.BEGINNER,
   paid,
   previews: 1,
   recorded: 0,
@@ -40,7 +40,7 @@ const course = ({ id, paid }: { readonly id: string; readonly paid: number }): C
 
 const render = ({ courses, ui }: { readonly courses?: Course["catalogue"]["courses"]; readonly ui: ReactElement }) => {
   const queryClient = new QueryClient()
-  if (courses !== undefined) {
+  if (courses) {
     queryClient.setQueryData(CATALOGUE_KEY, { courses, viewer: { mustConfirmEmail: false, signedIn: true, unlocked: false } })
   }
 
@@ -58,8 +58,6 @@ const render = ({ courses, ui }: { readonly courses?: Course["catalogue"]["cours
     ),
   })
 }
-
-afterEach(cleanup)
 
 describe("course unlocks", () => {
   it("lists the courses with paid lessons, names what includes them and counts the locked lessons", () => {

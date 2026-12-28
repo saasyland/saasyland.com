@@ -1,132 +1,109 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { Outlet, RouterProvider, createMemoryHistory, createRootRouteWithContext, createRouter } from "@tanstack/react-router"
-import { getRequest } from "@tanstack/react-start/server"
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react"
-import userEvent from "@testing-library/user-event"
-import { IntlProvider } from "use-intl"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { act, screen, waitFor } from "@testing-library/react"
+import type userEvent from "@testing-library/user-event"
+import { toast } from "sonner"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
-import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL, COURSE_MUTATION_KEYS, COURSE_STATUS } from "~/src/modules/course/course.constants"
-import type { Course } from "~/src/modules/course/course.types"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
-import type { updateCourseMutation } from "~/src/modules/course/use-cases/update-course"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
-
-import { Route as AdminCoursesRoute } from "~/src/routes/admin.courses"
-import { Route as CourseEditorRoute } from "~/src/routes/admin.courses.$courseId"
+import { updateCourseMutation } from "~/src/modules/course/use-cases/update-course"
 
 import { fill } from "~/src/lib/testing/lib/fill"
 
-import { COURSE_EDITOR_EVENT, holdCourseEditorChange } from "~/src/presentation/components/custom/admin/courses/__test__/courses.fixtures"
+import { COURSE_PATH, EDITED_COURSE, EDITOR } from "~/src/presentation/components/custom/admin/courses/__test__/fixtures/course-editor"
+import { chooseOption, renderAdminCourses } from "~/src/presentation/components/custom/admin/courses/__test__/fixtures/course-pages"
+import { COURSE_EDITOR_EVENT, holdCourseEditorChange } from "~/src/presentation/components/custom/admin/courses/__test__/fixtures/courses"
 
+import errors from "~/messages/en-US/errors.json"
 import labels from "~/messages/en-US/pages.admin.courses.json"
-import type { RouterContext } from "~/src/router"
+import { ROUTES } from "~/src/routes"
 
-const updateCourse = vi.hoisted(() => vi.fn<NonNullable<typeof updateCourseMutation.mutationFn>>())
-
-vi.mock(import("~/src/modules/course/use-cases/update-course"), () => ({
-  updateCourseMutation: { mutationFn: updateCourse, mutationKey: COURSE_MUTATION_KEYS.UPDATE },
-}))
-
-const MESSAGES = getTestMessages("en-US")
-const UPDATED_AT = new Date("2026-11-01T12:00:00Z")
 const REFRESHED_AT = new Date("2026-11-02T12:00:00Z")
-const COURSE_ID = "01960000-0000-7000-8000-00000000c001"
-const PATH = `/admin/courses/${COURSE_ID}`
-
-const COURSE: Course["select"] = {
-  cover: null,
-  createdAt: UPDATED_AT,
-  icon: COURSE_ICON.ROCKET,
-  id: COURSE_ID,
-  kind: COURSE_KIND.COURSE,
-  level: COURSE_LEVEL.BEGINNER,
-  outcomes: { "en-US": ["Ship it"] },
-  position: 1,
-  prerequisites: {},
-  slug: "the-walkthrough",
-  status: COURSE_STATUS.PUBLISHED,
-  summary: { "en-US": "How it works." },
-  title: { "en-US": "The walkthrough" },
-  updatedAt: UPDATED_AT,
-}
-
-const EDITOR: Course["editor"] = {
-  chapters: [{ id: "chapter-one", lessons: [], position: 1, summary: {}, title: { "en-US": "Foundations" } }],
-  course: COURSE,
-}
-
-const queryClients: QueryClient[] = []
-
-const renderCourseEditor = async () => {
-  vi.mocked(getRequest).mockReturnValue(new Request(`http://127.0.0.1:3000${PATH}`))
-  const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false, staleTime: Infinity } } })
-  const { queryKey } = courseEditorQuery({ courseId: COURSE_ID })
-  queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: ROLE_CODES.ADMIN }))
-  queryClient.setQueryData(queryKey, EDITOR)
-  vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
-
-  const root = createRootRouteWithContext<RouterContext>()({ component: Outlet })
-  Object.assign(AdminCoursesRoute.options, { getParentRoute: () => root, id: "/admin/courses", loader: () => ({}), path: "/admin/courses" })
-  Object.assign(CourseEditorRoute.options, {
-    getParentRoute: () => AdminCoursesRoute,
-    id: "/$courseId",
-    loader: () => ({ locale: "en-US", pathname: PATH, title: "" }),
-    path: "/$courseId",
-  })
-  const router = createRouter({
-    context: { queryClient },
-    defaultPendingMinMs: 0,
-    history: createMemoryHistory({ initialEntries: [PATH] }),
-    rewrite: LOCALE_REWRITE,
-    routeTree: root.addChildren([AdminCoursesRoute.addChildren([CourseEditorRoute])]),
-  })
-  queryClients.push(queryClient)
-  render(
-    <QueryClientProvider client={queryClient}>
-      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={MESSAGES} timeZone={I18N.DEFAULT_TIMEZONE}>
-        <RouterProvider router={router} />
-      </IntlProvider>
-    </QueryClientProvider>,
-  )
-  await act(() => router.load())
-
-  return {
-    queryClient,
-    refresh: (editor: Course["editor"]) => queryClient.setQueryData(queryKey, editor),
-    user: userEvent.setup({ delay: null }),
-  }
-}
 
 const typeTitle = async ({ title, user }: { readonly title: string; readonly user: ReturnType<typeof userEvent.setup> }): Promise<void> => {
   await user.clear(screen.getByLabelText(labels.form.courseTitle))
   await fill({ field: screen.getByLabelText(labels.form.courseTitle), text: title, user })
 }
 
-afterEach(() => {
-  cleanup()
-  for (const queryClient of queryClients) {
-    queryClient.clear()
-  }
-
-  queryClients.length = 0
-  vi.restoreAllMocks()
+beforeEach(() => {
+  vi.spyOn(toast, "success").mockReturnValue(0)
+  vi.spyOn(toast, "error").mockReturnValue(0)
+  vi.spyOn(updateCourseMutation, "mutationFn").mockResolvedValue(EDITED_COURSE)
 })
 
-describe("admin course details", () => {
+describe("admin course editor", () => {
+  it("shows the course details with a link to its public page", async () => {
+    await renderAdminCourses({ path: COURSE_PATH })
+
+    expect(screen.getByRole("heading", { level: 1, name: "The walkthrough" })).toBeVisible()
+    expect(screen.getByRole("link", { name: labels.editor.view })).toHaveAttribute("href", `${ROUTES.COURSES}/${EDITED_COURSE.slug}`)
+    expect(screen.getByLabelText(labels.form.courseTitle)).toHaveValue("The walkthrough")
+    expect(screen.getByLabelText(labels.form.slug)).toHaveValue(EDITED_COURSE.slug)
+  })
+
+  it("saves the course details", async () => {
+    const { invalidateQueries, user } = await renderAdminCourses({ path: COURSE_PATH })
+
+    await chooseOption({ label: labels.form.status, option: labels.form.statuses.draft, user })
+    await user.click(screen.getByRole("button", { name: labels.form.save }))
+
+    await waitFor(() => {
+      expect(toast.success).toHaveBeenCalledWith(labels.form.saved)
+    })
+
+    expect(updateCourseMutation.mutationFn).toHaveBeenCalledWith(
+      {
+        courseId: EDITED_COURSE.id,
+        icon: EDITED_COURSE.icon,
+        kind: EDITED_COURSE.kind,
+        level: EDITED_COURSE.level,
+        outcomes: EDITED_COURSE.outcomes,
+        prerequisites: EDITED_COURSE.prerequisites,
+        slug: EDITED_COURSE.slug,
+        status: COURSE.STATUS.DRAFT,
+        summary: EDITED_COURSE.summary,
+        title: EDITED_COURSE.title,
+      },
+      expect.anything(),
+    )
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: COURSE.QUERY_KEYS.ALL })
+  })
+
+  it("links to the public page only once the course is published", async () => {
+    await renderAdminCourses({
+      editor: { ...EDITOR, course: { ...EDITED_COURSE, status: COURSE.STATUS.DRAFT } },
+      path: COURSE_PATH,
+    })
+
+    expect(screen.getByRole("heading", { level: 1, name: "The walkthrough" })).toBeVisible()
+    expect(screen.queryByRole("link", { name: labels.editor.view })).toBeNull()
+  })
+
+  it("explains a failed save", async () => {
+    vi.spyOn(updateCourseMutation, "mutationFn").mockRejectedValue(new Error(ERROR_CODES.NOT_FOUND))
+    const { user } = await renderAdminCourses({ path: COURSE_PATH })
+
+    await user.click(screen.getByRole("button", { name: labels.form.save }))
+
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledWith(errors.codes.NOT_FOUND)
+    })
+  })
+})
+
+describe("admin course details while the course changes", () => {
   it("keeps what an admin is typing when a curriculum change refreshes the course", async () => {
-    const { refresh, user } = await renderCourseEditor()
+    const { queryClient, user } = await renderAdminCourses({ path: COURSE_PATH })
 
     await typeTitle({ title: "Typed title", user })
-    refresh({
-      chapters: [...EDITOR.chapters, { id: "chapter-two", lessons: [], position: 2, summary: {}, title: { "en-US": "Checkout" } }],
-      course: { ...COURSE, updatedAt: REFRESHED_AT },
+    queryClient.setQueryData(courseEditorQuery({ courseId: EDITED_COURSE.id }).queryKey, {
+      chapters: [
+        ...EDITOR.chapters,
+        { id: "chapter-three", lessons: [], position: 3, summary: {}, title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Checkout" } },
+      ],
+      course: { ...EDITED_COURSE, updatedAt: REFRESHED_AT },
     })
 
     await expect(screen.findByRole("heading", { level: 3, name: "Checkout" })).resolves.toBeVisible()
@@ -134,10 +111,10 @@ describe("admin course details", () => {
   })
 
   it("shows the details as the server saved them and follows the refreshed course once saved", async () => {
-    const saved: Course["select"] = { ...COURSE, title: { "en-US": "Typed title" }, updatedAt: REFRESHED_AT }
-    const { promise, resolve } = Promise.withResolvers<Course["select"]>()
-    updateCourse.mockReturnValueOnce(promise)
-    const { refresh, user } = await renderCourseEditor()
+    const saved = { ...EDITED_COURSE, title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Typed title" }, updatedAt: REFRESHED_AT }
+    const { promise, resolve } = Promise.withResolvers<typeof saved>()
+    vi.spyOn(updateCourseMutation, "mutationFn").mockReturnValue(promise)
+    const { queryClient, user } = await renderAdminCourses({ path: COURSE_PATH })
 
     await typeTitle({ title: "  Typed title  ", user })
     const save = screen.getByRole("button", { name: labels.form.save })
@@ -156,7 +133,10 @@ describe("admin course details", () => {
 
     expect(screen.getByLabelText(labels.form.courseTitle)).toHaveValue("Typed title")
 
-    refresh({ ...EDITOR, course: { ...saved, summary: { "en-US": "Refreshed summary." } } })
+    queryClient.setQueryData(courseEditorQuery({ courseId: EDITED_COURSE.id }).queryKey, {
+      ...EDITOR,
+      course: { ...saved, summary: { [I18N.SUPPORTED_LOCALE.EN_US]: "Refreshed summary." } },
+    })
 
     await waitFor(() => {
       expect(screen.getByLabelText(labels.form.summary)).toHaveValue("Refreshed summary.")
@@ -166,18 +146,18 @@ describe("admin course details", () => {
   })
 
   it("saves the details only after a curriculum change saving ahead of them, and refetches the course once, after both", async () => {
-    const { queryClient, user } = await renderCourseEditor()
+    const { queryClient, user } = await renderAdminCourses({ path: COURSE_PATH })
     const { events, release } = holdCourseEditorChange(queryClient)
-    updateCourse.mockImplementation(() => {
+    vi.spyOn(updateCourseMutation, "mutationFn").mockImplementation(() => {
       events.push(COURSE_EDITOR_EVENT.WRITTEN)
 
-      return Promise.resolve({ ...COURSE, title: { "en-US": "Typed title" }, updatedAt: REFRESHED_AT })
+      return Promise.resolve({ ...EDITED_COURSE, title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Typed title" }, updatedAt: REFRESHED_AT })
     })
 
     await typeTitle({ title: "Typed title", user })
     await user.click(screen.getByRole("button", { name: labels.form.save }))
     await waitFor(() => {
-      expect(queryClient.isMutating({ mutationKey: COURSE_MUTATION_KEYS.UPDATE })).toBe(1)
+      expect(queryClient.isMutating({ mutationKey: COURSE.MUTATION_KEYS.UPDATE })).toBe(1)
     })
     await act(release)
     await waitFor(() => {

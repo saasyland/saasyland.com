@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vite-plus/test"
-import * as zod from "zod"
 
-import { SCHEMA_CONTEXT, WEBSITE_ID } from "~/src/modules/_core/constants/seo"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { SEO } from "~/src/modules/_core/constants/seo"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 import { buildWebPageStructuredData } from "~/src/lib/seo/seo"
 
 import { APP_NAME, APP_URL } from "~/src/presentation/branding"
 
-const GRAPH_SCHEMA = zod.object({ "@graph": zod.array(zod.unknown()) })
-
 const INPUT = {
   breadcrumb: "Conventions",
   description: "How the code is written.",
-  locale: "de-DE",
+  locale: I18N.SUPPORTED_LOCALE.DE_DE,
   pathname: "/docs/conventions",
   title: "Conventions",
 } as const
@@ -22,14 +22,14 @@ describe("web page structured data", () => {
     const url = `${APP_URL}/de-DE${INPUT.pathname}`
 
     expect(buildWebPageStructuredData(INPUT)).toStrictEqual({
-      "@context": SCHEMA_CONTEXT,
+      "@context": SEO.SCHEMA.CONTEXT,
       "@graph": [
         {
           "@id": url,
           "@type": "WebPage",
           description: INPUT.description,
           inLanguage: INPUT.locale,
-          isPartOf: { "@id": WEBSITE_ID },
+          isPartOf: { "@id": SEO.NODE_ID.WEBSITE },
           name: INPUT.title,
           url,
         },
@@ -47,7 +47,7 @@ describe("web page structured data", () => {
   it("adds the nodes the page is about to the graph", () => {
     const about = { "@type": "SoftwareSourceCode", name: APP_NAME }
 
-    const { "@graph": graph } = GRAPH_SCHEMA.parse(buildWebPageStructuredData({ ...INPUT, about: [about] }))
+    const { "@graph": graph } = testingZodSchemas.structuredDataGraph.parse(buildWebPageStructuredData({ ...INPUT, about: [about] }))
 
     expect(graph).toContainEqual(about)
   })

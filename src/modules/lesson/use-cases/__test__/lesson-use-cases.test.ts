@@ -1,9 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { IDS, LESSON_IDS, USERS, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
 import { lessonProgress } from "~/src/modules/lesson-progress/lesson-progress.schema"
 import { saveLessonProgressMutation } from "~/src/modules/lesson-progress/use-cases/save-lesson-progress"
@@ -12,7 +13,7 @@ import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-p
 import { executeMutation, executeQuery } from "~/src/lib/testing/lib/query"
 import { signInAs, signOut } from "~/src/lib/testing/lib/session"
 
-vi.mock(import("~/src/modules/lesson/lesson.viewer"), async (importOriginal) => {
+vi.mock(import("~/src/modules/lesson/lesson.server"), async (importOriginal) => {
   const { withTestCourseAccess } = await import("~/src/modules/course/__test__/fixtures/course-access")
 
   return withTestCourseAccess(importOriginal)
@@ -26,10 +27,6 @@ beforeEach(async () => {
   await seedCatalogue()
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
 describe("getLessonPlayback", () => {
   it("signs a free preview for a visitor", async () => {
     signOut()
@@ -37,7 +34,7 @@ describe("getLessonPlayback", () => {
     const sources = await playback("boundaries")
 
     expect(sources.src).toMatch(new RegExp(`^/media/[\\da-z]+\\.[\\da-f]{64}/${IDS.VIDEO}/master\\.m3u8$`, "u"))
-    expect(sources.captions.map(({ locale }) => locale)).toStrictEqual(["en-US"])
+    expect(sources.captions.map(({ locale }) => locale)).toStrictEqual([I18N.SUPPORTED_LOCALE.EN_US])
   })
 
   it("asks a visitor to sign in for an account lesson", async () => {
@@ -47,22 +44,22 @@ describe("getLessonPlayback", () => {
   })
 
   it("lets any account watch an account lesson", async () => {
-    signInAs({ userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR })
 
     await expect(playback("sessions")).resolves.toHaveProperty("src")
   })
 
   it("refuses a paid lesson to an account without course access", async () => {
-    signInAs({ userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR })
 
     await expect(playback("billing")).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
 
   it.each([
-    { name: "an account an area grants course access", role: ROLE_CODES.CUSTOMER, user: USERS.ENTITLED },
-    { name: "staff", role: ROLE_CODES.ADMIN, user: USERS.VISITOR },
+    { name: "an account an area grants course access", role: AUTH.ROLE.CUSTOMER, user: USERS.ENTITLED },
+    { name: "staff", role: AUTH.ROLE.ADMIN, user: USERS.VISITOR },
   ])("signs a paid lesson for $name", async ({ role, user }) => {
-    signInAs({ role, userId: user })
+    signInAs({ id: user, role })
 
     await expect(playback("billing")).resolves.toHaveProperty("src")
   })
@@ -72,13 +69,13 @@ describe("getLessonPlayback", () => {
     { name: "an unpublished lesson", slug: "unfinished" },
     { name: "a missing lesson", slug: "missing" },
   ])("reports $name as not found", async ({ slug }) => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
     await expect(playback(slug)).rejects.toThrow(ERROR_CODES.NOT_FOUND)
   })
 
   it("reports a lesson of an unpublished course as not found", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
     await expect(executeQuery(lessonPlaybackQuery({ courseSlug: "unreleased", lessonSlug: "boundaries" }))).rejects.toThrow(
       ERROR_CODES.NOT_FOUND,
@@ -94,7 +91,7 @@ const progressOf = async (lessonId: string) => {
 
 describe("saveLessonProgress", () => {
   it("records the position and keeps the first completion", async () => {
-    signInAs({ userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR })
 
     await executeMutation({
       options: saveLessonProgressMutation,
@@ -135,7 +132,7 @@ describe("saveLessonProgress", () => {
   })
 
   it("refuses a lesson the viewer cannot watch", async () => {
-    signInAs({ userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR })
 
     await expect(
       executeMutation({ options: saveLessonProgressMutation, variables: { completed: true, lessonId: LESSON_IDS.PAID, positionMs: 0 } }),
@@ -144,7 +141,7 @@ describe("saveLessonProgress", () => {
   })
 
   it.each([LESSON_IDS.DRAFT, "missing"])("reports the lesson %s as not found", async (lessonId) => {
-    signInAs({ userId: USERS.ENTITLED })
+    signInAs({ id: USERS.ENTITLED })
 
     await expect(
       executeMutation({ options: saveLessonProgressMutation, variables: { completed: false, lessonId, positionMs: 0 } }),

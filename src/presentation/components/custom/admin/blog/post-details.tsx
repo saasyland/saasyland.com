@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import type { PostEditorForm } from "~/src/hooks/use-post-editor-form"
+import type { Blog } from "~/src/modules/_core/types/blog"
 
 import { Card, CardContent, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 import { FieldGroup } from "~/src/presentation/components/shadcn/field"
@@ -15,7 +15,7 @@ import { LocalizedTextField } from "~/src/presentation/components/custom/admin/l
 
 const DETAIL_TEXTS = ["imageAlt", "metaTitle", "metaDescription"] as const
 
-export const PostDetails = ({ form, languages }: Readonly<Pick<PostEditorForm, "form" | "languages">>): JSX.Element => {
+export const PostDetails = ({ form, languages }: Readonly<Pick<Blog["postEditorForm"], "form" | "languages">>): JSX.Element => {
   const t = useTranslations("pages.admin.blog.editor")
 
   return (

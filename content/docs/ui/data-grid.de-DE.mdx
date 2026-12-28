@@ -5,7 +5,7 @@ metaTitle: "Datenraster: die eine Tabelle im Adminbereich"
 metaDescription: "Die Tabellenkomponente im Adminbereich: Suche, Spaltenfilter, Sortierung, speicherbares Layout, Auswahl, Drag-and-Drop, Zeilenaktionen und CSV-Export."
 ---
 
-`DataGrid` (`src/presentation/components/custom/data-grid/data-grid.tsx`) ist die Tabellenkomponente. Es baut eine TanStack-Table-Instanz aus den Features in `src/integrations/tanstack-table/table.features.ts` und rendert sie mit den shadcn-Tabellenprimitiven und React-Aria-Steuerelementen. Eine Seite übergibt ihm ihre Spalten und entweder ihre Zeilen oder eine Query; alles andere, von der Werkzeugleiste bis zur Paginierungsleiste, steckt darin. Seine Teile liegen im selben Ordner, eine Komponente pro Datei; seinen Zustand halten `useDataGrid` (`src/hooks/use-data-grid.ts`) und die Hooks, die es aufruft, und seine Typen stehen in `src/integrations/tanstack-table/table.types.ts`. Seine Teile lesen die Tabelle und die eigenen Werte des Rasters aus dem Kontext der Tabelle, wie [TanStack Table](/docs/integrations/tanstack-table#table-context) beschreibt.
+`DataGrid` (`src/presentation/components/custom/data-grid/data-grid.tsx`) ist die Tabellenkomponente. Es baut eine TanStack-Table-Instanz aus den Features in `src/integrations/tanstack-table/table.features.ts` und rendert sie mit den shadcn-Tabellenprimitiven und React-Aria-Steuerelementen. Eine Seite übergibt ihm ihre Spalten und entweder ihre Zeilen oder eine Query; alles andere, von der Werkzeugleiste bis zur Paginierungsleiste, steckt darin. Seine Teile liegen im selben Ordner, eine Komponente pro Datei; seinen Zustand halten `useDataGrid` (`src/hooks/data-grid/use-data-grid.ts`) und die Hooks, die es aufruft, und seine Typen stehen in `src/integrations/tanstack-table/table.types.ts`. Seine Teile lesen die Tabelle und die eigenen Werte des Rasters aus dem Kontext der Tabelle, wie [TanStack Table](/docs/integrations/tanstack-table#table-context) beschreibt.
 
 ```tsx title="src/routes/admin.orders.index.tsx"
 const OrdersPage = (): JSX.Element => {
@@ -60,8 +60,8 @@ Ein Spaltensatz ist ein Hook in `custom/<feature>/<entity>-columns.tsx`, etwa `u
             export: ({ status }) => t(`pages.admin.orders.status.${status}`),
 
             filter: {
-              kind: DATA_GRID_FILTER.MULTI_SELECT,
-              options: ORDER_STATUSES.map((value) => ({ label: t(`pages.admin.orders.status.${value}`), value })),
+              kind: TABLE.FILTER.MULTI_SELECT,
+              options: ORDER.STATUSES.map((value) => ({ label: t(`pages.admin.orders.status.${value}`), value })),
             },
           },
           size: ORDER_COLUMN_SIZES.status,
@@ -100,20 +100,20 @@ Tage werden in der Zeitzone des Admins in Zeitpunkte umgewandelt, vom Beginn des
 Mit `query` paginiert, sortiert, sucht und filtert das Raster auf dem Server. Es ruft `query` auf mit:
 
 ```ts title="src/integrations/tanstack-table/table.types.ts"
-export interface DataGridRequest {
-  readonly filters: Readonly<Record<string, unknown>>
-  readonly pageIndex: number
-  readonly pageSize: number
-  readonly search: string
-  readonly sorting: SortingState
-}
+  request: {
+    readonly filters: Readonly<Record<string, unknown>>
+    readonly pageIndex: number
+    readonly pageSize: number
+    readonly search?: string
+    readonly sorting: SortingState
+  }
 ```
 
 `filters` enthält die ID jeder gefilterten Spalte mit ihrem Wert. Die Route validiert die Anfrage mit dem Zod-Schema des Moduls, bevor sie die Serverfunktion erreicht, wie es `/admin/orders` mit `orderZodSchemas.getOrders.parse(request)` tut. Bis die erste Seite ankommt, zeigt das Raster Skeleton-Zeilen; während eine spätere Seite lädt, behält es die bisherigen Zeilen abgeblendet, markiert die Tabelle als beschäftigt und deaktiviert das Blättern. Query-Fehler gelangen bis zur Error Boundary der Route.
 
 ## Layout
 
-Der Admin stellt das Raster um, und der Browser speichert es in einem Cookie pro Raster, das nach der `id` des Rasters benannt ist (`src/integrations/tanstack-table/table.preferences.ts`): welche Spalten sichtbar sind, ihre Reihenfolge, welche angeheftet sind, ihre Breiten, die Zeilendichte und die Seitengröße. Der Server liest dieses Cookie, sodass schon das erste Rendern das gespeicherte Layout zeigt und die Hydration nichts ändert. Eine Route, deren Raster auf dem Server blättert, lädt die erste Seite mit `dataGridPageSize(id)` vor, wie `/admin/courses`, sodass der Browser die Zeilen nach dem Laden der Seite nicht noch einmal anfordert. Suche, Filter, Sortierung und Auswahl werden nicht gespeichert. Layout zurücksetzen stellt die Standardwerte wieder her und löscht das Cookie. Ein Layout, dessen Cookie-Wert länger als `DATA_GRID_COOKIE.MAX_VALUE_LENGTH` Zeichen würde oder das der Browser nicht speichert, bleibt nur für den Besuch erhalten.
+Der Admin stellt das Raster um, und der Browser speichert es in einem Cookie pro Raster, das nach der `id` des Rasters benannt ist (`src/integrations/tanstack-table/table.preferences.ts`): welche Spalten sichtbar sind, ihre Reihenfolge, welche angeheftet sind, ihre Breiten, die Zeilendichte und die Seitengröße. Der Server liest dieses Cookie, sodass schon das erste Rendern das gespeicherte Layout zeigt und die Hydration nichts ändert. Eine Route, deren Raster auf dem Server blättert, lädt die erste Seite mit `dataGridPageSize(id)` vor, wie `/admin/courses`, sodass der Browser die Zeilen nach dem Laden der Seite nicht noch einmal anfordert. Suche, Filter, Sortierung und Auswahl werden nicht gespeichert. Layout zurücksetzen stellt die Standardwerte wieder her und löscht das Cookie. Ein Layout, dessen Cookie-Wert länger als `TABLE.COOKIE.MAX_VALUE_LENGTH` Zeichen würde oder das der Browser nicht speichert, bleibt nur für den Besuch erhalten.
 
 - **Menü Spalten.** Blendet jede Spalte ein und aus, die sich ausblenden lässt.
 - **Spaltenmenü.** Die Schaltfläche ⋮ jeder Kopfzeile sortiert aufsteigend oder absteigend, hebt die Sortierung auf, heftet die Spalte links oder rechts an, löst sie, verschiebt sie innerhalb ihrer Seite um eine Stelle nach links oder rechts und blendet sie aus.
@@ -121,13 +121,13 @@ Der Admin stellt das Raster um, und der Browser speichert es in einem Cookie pro
 - **Größe ändern.** Der Rand einer Kopfzeile lässt sich ziehen, um die Breite zu ändern; er ist auch ein Trenner, den die Pfeiltasten verbreitern oder verschmälern, und ein Doppelklick stellt die Anfangsbreite wieder her. Die Spalte folgt dem Zeiger während des Ziehens, und das Cookie wird einmal geschrieben, wenn das Ziehen endet.
 - **Sortierung.** Ein Klick auf eine Kopfzeile sortiert nach ihr; mit Umschalt fügt er die Spalte der Sortierung hinzu, bis zu <RepositoryFact name="dataGridMaxSortedColumns" /> Spalten, nummeriert in der Kopfzeile.
 - **Dichte.** Geräumige oder kompakte Zeilen.
-- **Seitengröße.** <RepositoryFact name="dataGridPageSizes" /> Zeilen pro Seite. Ein Raster beginnt mit `DEFAULT_PAGE_SIZE`, <RepositoryFact name="defaultPageSize" />, bis der Admin eine Größe wählt, die sich das Raster merkt.
+- **Seitengröße.** <RepositoryFact name="dataGridPageSizes" /> Zeilen pro Seite. Ein Raster beginnt mit `PAGINATION.PAGE_SIZE.DEFAULT`, <RepositoryFact name="defaultPageSize" />, bis der Admin eine Größe wählt, die sich das Raster merkt.
 
 Das Raster ist eine einzige Karte: oben die Werkzeugleiste, dann die Tabelle und unten die Paginierung, getrennt durch Haarlinien. Die Werkzeugleiste hat zwei Zeilen: in der ersten die Suche und die Steuerelemente für die Ansicht, in der zweiten darunter die Schaltfläche Filtern und die Chips der aktiven Filter. Jedes Steuerelement der Werkzeugleiste und jeder Filter-Chip hat dieselbe Höhe; die Kopfzeilen stehen in Satzschreibung in der Spec-Größe auf einem gedämpften Band, die Zellen in der Body-Größe, und die letzte Datenspalte nimmt die verbleibende Breite ein, während die Aktionsspalte ihre eigene behält. In jeder Liste des Rasters wird die Option unter dem Zeiger so hervorgehoben wie die, auf der die Tastatur steht. Das Suchfeld nimmt die freie Breite der Werkzeugleiste ein, sodass sein Platzhalter nie abgeschnitten wird. Ein Spaltenkopf, der länger ist als seine Spalte, bricht zwischen zwei Wörtern auf eine zweite Zeile um, nie innerhalb eines Wortes: Die Anfangsbreite jeder Spalte fasst ihren Inhalt und ihren Kopf auf höchstens zwei Zeilen samt Sortierpfeilen und Spaltenmenü in jeder Locale, und `e2e/specs/text-layout.spec.ts` schlägt fehl, wenn die Beschriftung eines Spaltenkopfs in irgendeinem Admin-Raster über ihre Zelle hinausläuft oder eine dritte Zeile braucht. In einem Raster schmaler als 64rem zeigen „Spalten“, „CSV exportieren“ und „Layout zurücksetzen“ nur ihre Symbole, damit die Suche Platz behält.
 
 Die Kopfzeile bleibt sichtbar, während die Zeilen innerhalb des Rasters scrollen, und angeheftete Spalten bleiben sichtbar, während das Raster seitwärts scrollt, solange sie den übrigen Spalten mindestens <RepositoryFact name="dataGridMinScrollWidth" /> Pixel lassen. In einem schmaleren Raster, etwa auf einem Smartphone, scrollen alle Spalten, sodass die angehefteten nie den Rest verdecken; das entscheidet eine Container-Query, die `DataGridTable` aus seinen eigenen Spaltenbreiten neben die Tabelle schreibt (`pinningMinWidth` in `src/integrations/tanstack-table/table.pinning.ts`), sodass schon das HTML des Servers die Spalten dort zeigt, wo sie nach der Hydrierung bleiben, und `e2e/specs/text-layout.spec.ts` schlägt fehl, wenn ein Admin-Raster auf einem Smartphone seinen scrollenden Spalten weniger Platz lässt. Ein Schatten an der Seite, auf der weitere Spalten außer Sicht liegen, und am Rand der angehefteten Spalten, sobald andere unter ihnen hindurchlaufen, zeigt, dass das Raster scrollt (`.grid-scroller` in `globals.css`).
 
-Die Spalte der Zeilenaktionen ist <RepositoryFact name="dataGridActionsSize" /> Pixel breit und enthält eine einzige Schaltfläche ⋯, `RowMenu` (`src/presentation/components/custom/data-grid/row-menu.tsx`), die die Aktionen der Zeile als Menü öffnet: zuerst die alltäglichen, dann nach einer Trennlinie die destruktiven, die in einem Warndialog um Bestätigung bitten. Alle Admin-Raster und alle umsortierbaren Listen, etwa der Lehrplan, schließen ihre Zeilen damit ab, nie mit einer Reihe von Symbolen. Die Spalte hat kein Spaltenmenü: Sie sortiert nicht, lässt sich nicht ausblenden, verschieben oder in der Größe ändern, erscheint nicht in der CSV und bleibt rechts an letzter Stelle. Die Aktionen sind eine Spalte wie jede andere: die letzte in `<entity>-columns.tsx`, mit `ACTIONS_COLUMN_ID` als `id` und `cell: ({ row }) => <UserActions user={row.original} />` als Zelle. Das Raster ergänzt Kopfzeile und Breite, heftet die Spalte rechts an und lässt sie in den Menüs und in der CSV weg.
+Die Spalte der Zeilenaktionen ist <RepositoryFact name="dataGridActionsSize" /> Pixel breit und enthält eine einzige Schaltfläche ⋯, `RowMenu` (`src/presentation/components/custom/data-grid/row-menu.tsx`), die die Aktionen der Zeile als Menü öffnet: zuerst die alltäglichen, dann nach einer Trennlinie die destruktiven, die in einem Warndialog um Bestätigung bitten. Alle Admin-Raster und alle umsortierbaren Listen, etwa der Lehrplan, schließen ihre Zeilen damit ab, nie mit einer Reihe von Symbolen. Die Spalte hat kein Spaltenmenü: Sie sortiert nicht, lässt sich nicht ausblenden, verschieben oder in der Größe ändern, erscheint nicht in der CSV und bleibt rechts an letzter Stelle. Die Aktionen sind eine Spalte wie jede andere: die letzte in `<entity>-columns.tsx`, mit `TABLE.ACTIONS_COLUMN_ID` als `id` und `cell: ({ row }) => <UserActions user={row.original} />` als Zelle. Das Raster ergänzt Kopfzeile und Breite, heftet die Spalte rechts an und lässt sie in den Menüs und in der CSV weg.
 
 ## Zeilenreihenfolge [#row-order]
 
@@ -159,7 +159,7 @@ Die eigenen Texte des Rasters stehen in `messages/<locale>/components.custom.dat
 
 ## Tests
 
-`src/presentation/components/custom/data-grid/__test__/` deckt das Raster im Arbeitsspeicher (`data-grid.component.test.tsx`), seine Filter (`data-grid-filter.component.test.tsx`), sein Layout (`data-grid-layout.component.test.tsx`) und den Servermodus (`data-grid-query.component.test.tsx`) ab, die Zeilenreihenfolge eingeschlossen. `e2e/specs/admin-orders.spec.ts` verwendet es auf `/admin/orders` in einem Browser, und `e2e/specs/course-catalogue.spec.ts` sortiert auf `/admin/courses` Kurse um, wählt sie aus und löscht sie.
+`src/presentation/components/custom/data-grid/__test__/` deckt das Raster im Arbeitsspeicher (`data-grid.component.test.tsx`), seine Filter (`data-grid-filter.component.test.tsx`), sein Layout (`data-grid-layout.component.test.tsx`), sein Skeleton (`data-grid-pending.component.test.tsx`) und den Servermodus (`data-grid-query.component.test.tsx`) ab, die Zeilenreihenfolge eingeschlossen. `e2e/specs/admin-orders.spec.ts` verwendet es auf `/admin/orders` in einem Browser, und `e2e/specs/course-catalogue.spec.ts` sortiert auf `/admin/courses` Kurse um, wählt sie aus und löscht sie.
 
 ## Verwandte Seiten
 

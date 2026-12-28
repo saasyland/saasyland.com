@@ -1,38 +1,46 @@
-import { render, screen, within } from "@testing-library/react"
+import { render, within } from "@testing-library/react"
 import { createTranslator } from "use-intl"
 import { assert, describe, expect, it } from "vite-plus/test"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import { REFUND_TERMS } from "~/src/modules/_core/constants/refund-terms"
 import { userWithdrawalsQuery } from "~/src/modules/withdrawal/use-cases/get-user-withdrawals"
-import { WITHDRAWAL_CHANNEL, WITHDRAWAL_ELIGIBILITY } from "~/src/modules/withdrawal/withdrawal.constants"
+import { WITHDRAWAL } from "~/src/modules/withdrawal/withdrawal.constants"
 import type { Withdrawal } from "~/src/modules/withdrawal/withdrawal.types"
 
-import { REFUND_TERMS } from "~/src/data/refunds"
-
-import { present } from "~/src/lib/testing/lib/present"
-
-import { adminQueryClient, renderAdminRoute } from "~/src/presentation/components/custom/admin/__test__/fixtures"
-import { UserWithdrawals } from "~/src/presentation/components/custom/admin/users/user-withdrawals"
+import {
+  PROFILE_USER,
+  profileCard,
+  renderUserProfile,
+} from "~/src/presentation/components/custom/admin/users/__test__/fixtures/user-profile"
 import { UserWithdrawalsPending } from "~/src/presentation/components/custom/admin/users/user-withdrawals-pending"
 
-import datesMessages from "~/messages/en-US/dates.json"
+import commonMessages from "~/messages/en-US/common.json"
 import labels from "~/messages/en-US/pages.admin.users.license.json"
-import { ROUTES } from "~/src/routes"
 
-const USER_ID = "grace"
 const RECEIVED_AT = new Date("2026-11-12T12:00:00.000Z")
 const ACKNOWLEDGED_AT = new Date("2026-11-12T12:00:04.000Z")
 
-const t = createTranslator({ formats: I18N.FORMATS, locale: "en-US", messages: labels.withdrawals, timeZone: I18N.DEFAULT_TIMEZONE })
-const dates = createTranslator({ formats: I18N.FORMATS, locale: "en-US", messages: datesMessages, timeZone: I18N.DEFAULT_TIMEZONE })
+const t = createTranslator({
+  formats: I18N.FORMATS,
+  locale: I18N.SUPPORTED_LOCALE.EN_US,
+  messages: labels.withdrawals,
+  timeZone: I18N.DEFAULT_TIMEZONE,
+})
+const dates = createTranslator({
+  formats: I18N.FORMATS,
+  locale: I18N.SUPPORTED_LOCALE.EN_US,
+  messages: commonMessages,
+  timeZone: I18N.DEFAULT_TIMEZONE,
+})
 const dateTime = (value: Date): string => dates("dateTime", { value })
 
 const statement = (overrides: Partial<Withdrawal["userRow"]> = {}): Withdrawal["userRow"] => ({
   acknowledgedAt: ACKNOWLEDGED_AT,
-  channel: WITHDRAWAL_CHANNEL.PUBLIC,
+  channel: WITHDRAWAL.CHANNEL.PUBLIC,
   createdAt: RECEIVED_AT,
-  eligibility: WITHDRAWAL_ELIGIBILITY.REFUNDABLE,
+  eligibility: WITHDRAWAL.ELIGIBILITY.REFUNDABLE,
   email: "grace@example.test",
   id: "statement-1",
   name: "Grace Hopper",
@@ -40,25 +48,10 @@ const statement = (overrides: Partial<Withdrawal["userRow"]> = {}): Withdrawal["
   ...overrides,
 })
 
-const renderCard = (rows: Withdrawal["userRow"][]) => {
-  const queryClient = adminQueryClient()
-  queryClient.setQueryData(userWithdrawalsQuery({ userId: USER_ID }).queryKey, { rows })
-
-  return renderAdminRoute({
-    Page: UserWithdrawals,
-    path: `${ROUTES.ADMIN.USERS.INDEX}/$userId`,
-    queryClient,
-    url: `${ROUTES.ADMIN.USERS.INDEX}/${USER_ID}`,
+const renderWithdrawals = (rows: Withdrawal["userRow"][]) =>
+  renderUserProfile((queryClient) => {
+    queryClient.setQueryData(userWithdrawalsQuery({ userId: PROFILE_USER.id }).queryKey, { rows })
   })
-}
-
-const card = async (): Promise<HTMLElement> => {
-  const heading = await screen.findByRole("heading", { level: 2, name: labels.withdrawals.title })
-
-  const container = present(heading.closest<HTMLElement>("[data-slot=card]"))
-
-  return container
-}
 
 const detailsOf = (item: HTMLElement): Record<string, string | null> =>
   Object.fromEntries(
@@ -69,12 +62,12 @@ const detailsOf = (item: HTMLElement): Record<string, string | null> =>
 
 describe("admin withdrawal statements", () => {
   it("lists each statement with what the buyer gave, how they were identified, the terms then and the acknowledgement", async () => {
-    await renderCard([
+    await renderWithdrawals([
       statement(),
-      statement({ acknowledgedAt: null, channel: WITHDRAWAL_CHANNEL.ACCOUNT, eligibility: WITHDRAWAL_ELIGIBILITY.USED, id: "statement-2" }),
+      statement({ acknowledgedAt: null, channel: WITHDRAWAL.CHANNEL.ACCOUNT, eligibility: WITHDRAWAL.ELIGIBILITY.USED, id: "statement-2" }),
     ])
 
-    const items = within(await card()).getAllByRole("listitem")
+    const items = within(profileCard(labels.withdrawals.title)).getAllByRole("listitem")
 
     expect(items).toHaveLength(2)
 
@@ -101,10 +94,12 @@ describe("admin withdrawal statements", () => {
   })
 
   it("says so when the account has sent no statement", async () => {
-    await renderCard([])
+    await renderUserProfile()
 
-    expect(within(await card()).getByText(labels.withdrawals.none)).toBeInTheDocument()
-    expect(screen.queryByRole("list")).toBeNull()
+    const statements = within(profileCard(labels.withdrawals.title))
+
+    expect(statements.getByText(labels.withdrawals.none)).toBeVisible()
+    expect(statements.queryByRole("list")).toBeNull()
   })
 
   it("draws the card's heading and one line while it loads", () => {

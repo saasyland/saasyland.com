@@ -1,13 +1,13 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { POLAR_ORDER_STATUS, POLAR_SUBSCRIPTION_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { TIME_SERIES } from "~/src/modules/_core/constants/time-series"
 import { licenseRow } from "~/src/modules/license/__test__/fixtures/license-row"
-import { LICENSE_STATUS } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import { orderRow } from "~/src/modules/order/__test__/fixtures/order"
 import { order } from "~/src/modules/order/order.schema"
@@ -27,22 +27,22 @@ const RECENTLY = new Date("2026-11-18T10:00:00.000Z")
 const LAST_QUARTER = new Date("2026-09-10T10:00:00.000Z")
 
 const USERS = [
-  { createdAt: LAST_QUARTER, email: "admin@example.test", emailVerified: true, id: ADMIN_ID, name: "Admin", role: ROLE_CODES.ADMIN },
-  { createdAt: RECENTLY, email: "ada@example.test", emailVerified: true, id: crypto.randomUUID(), name: "Ada", role: ROLE_CODES.CUSTOMER },
+  { createdAt: LAST_QUARTER, email: "admin@example.test", emailVerified: true, id: ADMIN_ID, name: "Admin", role: AUTH.ROLE.ADMIN },
+  { createdAt: RECENTLY, email: "ada@example.test", emailVerified: true, id: crypto.randomUUID(), name: "Ada", role: AUTH.ROLE.CUSTOMER },
   {
     createdAt: RECENTLY,
     email: "grace@example.test",
     emailVerified: false,
     id: crypto.randomUUID(),
     name: "Grace",
-    role: ROLE_CODES.CUSTOMER,
+    role: AUTH.ROLE.CUSTOMER,
   },
 ]
 
 const ORDERS = [
   orderRow({ placedAt: RECENTLY }),
-  orderRow({ placedAt: RECENTLY, refundedAmount: 19_900, status: POLAR_ORDER_STATUS.REFUNDED }),
-  orderRow({ placedAt: RECENTLY, status: POLAR_ORDER_STATUS.PENDING }),
+  orderRow({ placedAt: RECENTLY, refundedAmount: 19_900, status: POLAR.ORDER_STATUS.REFUNDED }),
+  orderRow({ placedAt: RECENTLY, status: POLAR.ORDER_STATUS.PENDING }),
   orderRow({ placedAt: LAST_QUARTER }),
 ]
 
@@ -54,14 +54,14 @@ const LICENSES = [
     key: "key-2",
     polarLicenseKeyId: "polar-2",
     purchaseCreatedAt: LAST_QUARTER,
-    status: LICENSE_STATUS.REFUNDED,
+    status: LICENSE.STATUS.REFUNDED,
     userId: null,
   }),
   licenseRow({ id: "lic-idle", key: "key-3", polarLicenseKeyId: "polar-3", purchaseCreatedAt: LAST_QUARTER, userId: null }),
 ]
 
 const SUBSCRIPTIONS = [
-  subscriptionRow({ endedAt: RECENTLY, startedAt: LAST_QUARTER, status: POLAR_SUBSCRIPTION_STATUS.CANCELED }),
+  subscriptionRow({ endedAt: RECENTLY, startedAt: LAST_QUARTER, status: POLAR.SUBSCRIPTION_STATUS.CANCELED }),
   subscriptionRow({ cancelAtPeriodEnd: true, startedAt: LAST_QUARTER }),
   subscriptionRow({ startedAt: LAST_QUARTER }),
   subscriptionRow({ startedAt: RECENTLY }),
@@ -77,12 +77,7 @@ beforeEach(async () => {
   await db.insert(order).values(ORDERS)
   await db.insert(license).values(LICENSES)
   await db.insert(subscription).values(SUBSCRIPTIONS)
-  signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID })
-})
-
-afterEach(() => {
-  vi.useRealTimers()
-  vi.restoreAllMocks()
+  signInAs({ id: ADMIN_ID, role: AUTH.ROLE.ADMIN })
 })
 
 describe("getSalesFunnel", () => {
@@ -97,7 +92,7 @@ describe("getSalesFunnel", () => {
   })
 
   it("reaches back further for a longer period", async () => {
-    await expect(executeQuery(salesFunnelQuery({ range: TIME_RANGE.LAST_12_MONTHS }))).resolves.toStrictEqual({
+    await expect(executeQuery(salesFunnelQuery({ range: TIME_SERIES.RANGE.LAST_12_MONTHS }))).resolves.toStrictEqual({
       accounts: 3,
       activated: 2,
       generated: 1,
@@ -106,8 +101,8 @@ describe("getSalesFunnel", () => {
     })
   })
 
-  it.each([ROLE_CODES.CUSTOMER, ROLE_CODES.EDITOR])("refuses a %s", async (role) => {
-    signInAs({ role, userId: ADMIN_ID })
+  it.each([AUTH.ROLE.CUSTOMER, AUTH.ROLE.EDITOR])("refuses a %s", async (role) => {
+    signInAs({ id: ADMIN_ID, role })
 
     await expect(executeQuery(salesFunnelQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })
@@ -124,10 +119,10 @@ describe("getChurn", () => {
     })
   })
 
-  it.each([ROLE_CODES.CUSTOMER, ROLE_CODES.EDITOR])("refuses a %s", async (role) => {
-    signInAs({ role, userId: ADMIN_ID })
+  it.each([AUTH.ROLE.CUSTOMER, AUTH.ROLE.EDITOR])("refuses a %s", async (role) => {
+    signInAs({ id: ADMIN_ID, role })
 
-    await expect(executeQuery(churnQuery({ range: TIME_RANGE.LAST_7_DAYS }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(churnQuery({ range: TIME_SERIES.RANGE.LAST_7_DAYS }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })
 })
 
@@ -141,29 +136,29 @@ describe("getBuyerRetention", () => {
       active: 1,
       buyers: 1,
       generated: 1,
-      id: "2026-11",
-      month: new Date("2026-11-01T00:00:00.000Z"),
+      id: "2026-11-01",
+      month: "2026-11-01",
     })
-    expect(rows.find(({ id }) => id === "2026-09")).toStrictEqual({
+    expect(rows.find(({ id }) => id === "2026-09-01")).toStrictEqual({
       activated: 1,
       active: 1,
       buyers: 2,
       generated: 0,
-      id: "2026-09",
-      month: new Date("2026-09-01T00:00:00.000Z"),
+      id: "2026-09-01",
+      month: "2026-09-01",
     })
     expect(rows.at(-1)).toStrictEqual({
       activated: 0,
       active: 0,
       buyers: 0,
       generated: 0,
-      id: "2025-12",
-      month: new Date("2025-12-01T00:00:00.000Z"),
+      id: "2025-12-01",
+      month: "2025-12-01",
     })
   })
 
-  it.each([ROLE_CODES.CUSTOMER, ROLE_CODES.EDITOR])("refuses a %s", async (role) => {
-    signInAs({ role, userId: ADMIN_ID })
+  it.each([AUTH.ROLE.CUSTOMER, AUTH.ROLE.EDITOR])("refuses a %s", async (role) => {
+    signInAs({ id: ADMIN_ID, role })
 
     await expect(executeQuery(buyerRetentionQuery)).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })

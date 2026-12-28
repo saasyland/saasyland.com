@@ -2,8 +2,8 @@ import { env } from "cloudflare:workers"
 
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { CACHE_CONTROL, HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { SITEMAP_CONTENT_TYPE } from "~/src/modules/_core/constants/seo"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { SEO } from "~/src/modules/_core/constants/seo"
 
 import { serveSitemapIndex } from "~/src/lib/seo/sitemap-index"
 
@@ -38,11 +38,10 @@ const readIndex = async (): Promise<Record<string, string | undefined>> => {
 }
 
 afterEach(() => {
-  vi.restoreAllMocks()
   coursePagesModified.mockReset()
 })
 
-describe("serveSitemapIndex", () => {
+describe(serveSitemapIndex, () => {
   it("dates the pages' sitemap by its newest page and the course sitemap by the newest change to a course", async () => {
     const assets = vi.spyOn(env.ASSETS, "fetch").mockResolvedValue(new Response(PAGES_SITEMAP))
     coursePagesModified.mockResolvedValue("2026-12-07T09:30:00.000Z")
@@ -68,9 +67,9 @@ describe("serveSitemapIndex", () => {
     const [get, head] = await Promise.all([requestIndex(), requestIndex({ method: "HEAD" })])
 
     for (const response of [get, head]) {
-      expect(response.status).toBe(HTTP_STATUS.OK)
-      expect(response.headers.get("content-type")).toBe(SITEMAP_CONTENT_TYPE)
-      expect(response.headers.get("cache-control")).toBe(CACHE_CONTROL.HOURLY)
+      expect(response.status).toBe(HTTP.STATUS.OK)
+      expect(response.headers.get("content-type")).toBe(SEO.SITEMAP_CONTENT_TYPE)
+      expect(response.headers.get("cache-control")).toBe(HTTP.CACHE_CONTROL.HOURLY)
     }
 
     await expect(head.text()).resolves.toBe("")

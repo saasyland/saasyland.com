@@ -1,5 +1,5 @@
 import type { Folder, Item } from "fumadocs-core/page-tree"
-import { expect, it } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
 import { folderEntries, folderIndexPage, folderPages } from "~/src/integrations/fumadocs/fumadocs.tree"
 
@@ -17,15 +17,17 @@ const SECTION: Folder = {
   type: "folder",
 }
 
-it("names a folder's own page by the folder, and finds none in a folder without one", () => {
-  expect(folderIndexPage(SECTION)).toStrictEqual({ ...OVERVIEW, name: "Project" })
-  expect(folderIndexPage(WITHOUT_INDEX)).toBeUndefined()
-})
+describe("the folders of the docs tree", () => {
+  it("names a folder's own page by the folder, and finds none in a folder without one", () => {
+    expect(folderIndexPage(SECTION)).toStrictEqual({ ...OVERVIEW, name: "Project" })
+    expect(folderIndexPage(WITHOUT_INDEX)).toBeUndefined()
+  })
 
-it("lists a folder's pages and folders without the separators between them", () => {
-  expect(folderEntries(SECTION)).toStrictEqual([ROADMAP, WITHOUT_INDEX, WITH_INDEX])
-})
+  it("lists a folder's pages and folders without the separators between them", () => {
+    expect(folderEntries(SECTION)).toStrictEqual([ROADMAP, WITHOUT_INDEX, WITH_INDEX])
+  })
 
-it("lists the pages one level down, with a folder's own page in place of the folder", () => {
-  expect(folderPages(SECTION)).toStrictEqual([ROADMAP, { ...CHANGELOG, name: "Changelog" }])
+  it("lists the pages one level down, with a folder's own page in place of the folder", () => {
+    expect(folderPages(SECTION)).toStrictEqual([ROADMAP, { ...CHANGELOG, name: "Changelog" }])
+  })
 })

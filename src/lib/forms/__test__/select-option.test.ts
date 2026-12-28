@@ -4,7 +4,7 @@ import { selectedOption } from "~/src/lib/forms/select-option"
 
 const OPTIONS = ["draft", "published"] as const
 
-describe("selectedOption", () => {
+describe(selectedOption, () => {
   it("returns the option a select key names", () => {
     expect(selectedOption({ fallback: "draft", key: "published", options: OPTIONS })).toBe("published")
   })

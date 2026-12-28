@@ -1,8 +1,3 @@
-export interface IsoCurrency {
-  readonly numeric: string
-  readonly exponent: number
-}
-
 export const CURRENCIES = {
   AED: { exponent: 2, numeric: "784" },
   AFN: { exponent: 2, numeric: "971" },
@@ -160,11 +155,4 @@ export const CURRENCIES = {
   ZAR: { exponent: 2, numeric: "710" },
   ZMW: { exponent: 2, numeric: "967" },
   ZWG: { exponent: 2, numeric: "924" },
-} as const satisfies Record<string, IsoCurrency>
-
-export type CurrencyCode = keyof typeof CURRENCIES
-
-const isCurrencyCode = (value: string): value is CurrencyCode => value in CURRENCIES
-
-export const CURRENCY_CODES = Object.keys(CURRENCIES).filter((code) => isCurrencyCode(code))
-export const CURRENCY_CODE_LENGTH = 3
+} as const

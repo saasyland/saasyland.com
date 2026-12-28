@@ -1,102 +1,66 @@
 import * as zod from "zod"
 
-import { ROLE_VALUES } from "~/src/integrations/better-auth/auth.access"
-import {
-  callbackPathSchema,
-  emailSchema,
-  nameSchema,
-  signInPasswordSchema,
-  strictPasswordSchema,
-} from "~/src/integrations/better-auth/auth.zod"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 
-import { MIN_FIELD_LENGTH } from "~/src/modules/_core/constants/zod-fields"
-import { choiceOf, flagFilterField, paginationSchema, searchTextField, sortingOf } from "~/src/modules/_core/utils/pagination"
-import { searchSchema } from "~/src/modules/_core/utils/search"
-import { periodSchema } from "~/src/modules/_core/utils/time-series"
-import { dateRangeField, idField } from "~/src/modules/_core/utils/zod-fields"
-import { BAN_REASON_MAX_LENGTH, TIMEZONE_CODES, USER_SORT_COLUMNS, USER_STATUSES } from "~/src/modules/user/user.constants"
+import { TIMEZONES } from "~/src/modules/_core/constants/timezone"
+import { ZOD_FIELDS } from "~/src/modules/_core/constants/zod-fields"
+import type { ColumnFields } from "~/src/modules/_core/types/column-fields"
+import { fieldsZodSchemas } from "~/src/modules/_core/zod/fields"
+import { paginationZodSchemas } from "~/src/modules/_core/zod/pagination"
+import { accountZodSchemas } from "~/src/modules/account/account.zod"
+import { USER } from "~/src/modules/user/user.constants"
+import type { user } from "~/src/modules/user/user.schema"
 
-const timezone = zod.enum(TIMEZONE_CODES)
+const userIdInput = zod.object({ userId: fieldsZodSchemas.id })
 
-const userIdInput = zod.object({
-  userId: idField,
-})
-
-const banUser = zod.object({
-  banExpiresIn: zod.int().positive().optional(),
-  banReason: zod.string().trim().max(BAN_REASON_MAX_LENGTH).optional(),
-  userId: idField,
-})
+const banUser = userIdInput
+  .extend({ banReason: zod.string().trim().max(USER.BAN_REASON_MAX_LENGTH).optional() } satisfies ColumnFields<typeof user>)
+  .extend({ banExpiresIn: zod.int().positive().optional() })
 
 const confirmAccountDeletion = zod.object({
-  token: zod.string().min(MIN_FIELD_LENGTH),
+  token: zod.string().min(ZOD_FIELDS.MIN_LENGTH),
 })
 
-const createUser = zod.object({
-  email: emailSchema,
-  name: nameSchema,
-  password: strictPasswordSchema,
-  role: zod.enum(ROLE_VALUES),
-})
+const createUser = zod
+  .object({ email: authZodSchemas.email, name: authZodSchemas.name, role: authZodSchemas.role } satisfies ColumnFields<typeof user>)
+  .extend({ password: authZodSchemas.strictPassword })
 
 const userFilters = zod.object({
-  createdAt: dateRangeField.optional(),
-  emailVerified: flagFilterField.optional(),
-  role: zod.array(choiceOf(ROLE_VALUES)).max(ROLE_VALUES.length).optional(),
-  status: zod.array(choiceOf(USER_STATUSES)).max(USER_STATUSES.length).optional(),
-  timezone: zod.array(choiceOf(TIMEZONE_CODES)).max(TIMEZONE_CODES.length).optional(),
-  twoFactorEnabled: flagFilterField.optional(),
-  updatedAt: dateRangeField.optional(),
-  user: searchTextField.optional(),
+  createdAt: fieldsZodSchemas.dateRange.optional(),
+  emailVerified: paginationZodSchemas.flagFilter.optional(),
+  role: paginationZodSchemas.choicesFilter(AUTH.ROLES).optional(),
+  status: paginationZodSchemas.choicesFilter(USER.STATUSES).optional(),
+  timezone: paginationZodSchemas.choicesFilter(TIMEZONES.map(({ iana }) => iana)).optional(),
+  twoFactorEnabled: paginationZodSchemas.flagFilter.optional(),
+  updatedAt: fieldsZodSchemas.dateRange.optional(),
+  user: paginationZodSchemas.searchText.optional(),
 })
 
-const getUsers = paginationSchema.extend({
+const getUsers = paginationZodSchemas.gridRequest.extend({
   filters: userFilters.default({}),
-  search: searchTextField.default(""),
-  sorting: sortingOf(USER_SORT_COLUMNS),
+  sorting: paginationZodSchemas.sorting(USER.SORT_COLUMNS),
 })
 
-const requestAccountDeletion = zod.object({
-  callbackURL: callbackPathSchema,
-  password: signInPasswordSchema.optional(),
-})
+const requestAccountDeletion = accountZodSchemas.passwordInput.partial().extend({ callbackURL: authZodSchemas.callbackPath })
 
-const setUserPassword = zod.object({
-  newPassword: strictPasswordSchema,
-  userId: idField,
-})
+const setUserPassword = accountZodSchemas.setPassword.extend(userIdInput.shape)
 
-const setUserPasswordForm = zod.object({
-  newPassword: strictPasswordSchema,
-})
+const setUserRole = userIdInput.extend({ role: authZodSchemas.role } satisfies ColumnFields<typeof user>)
 
-const setUserRole = zod.object({
-  role: zod.enum(ROLE_VALUES),
-  userId: idField,
-})
+const updatePreferences = zod.object({ timezone: zod.enum(TIMEZONES.map(({ iana }) => iana)) } satisfies ColumnFields<typeof user>)
 
-const updatePreferences = zod.object({ timezone })
-
-const renameUser = zod.object({
-  name: nameSchema,
-  userId: idField,
-})
+const renameUser = accountZodSchemas.changeName.extend(userIdInput.shape)
 
 export const userZodSchemas = {
   banUser,
   confirmAccountDeletion,
   createUser,
-  deleteUser: userIdInput,
-  getUser: userIdInput,
-  getUserSignups: periodSchema,
   getUsers,
-  impersonateUser: userIdInput,
   renameUser,
   requestAccountDeletion,
-  searchUsers: searchSchema,
   setUserPassword,
-  setUserPasswordForm,
   setUserRole,
-  unbanUser: userIdInput,
   updatePreferences,
+  userIdInput,
 }

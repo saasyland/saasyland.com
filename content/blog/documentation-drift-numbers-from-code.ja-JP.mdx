@@ -6,7 +6,7 @@ metaDescription: "AI エージェントがドキュメントを書くときに�
 excerpt: "ページに手入力した数値は、コードが知っている何かのコピーであり、コピーはどれもずれていきます。エージェントがドキュメント、記事、翻訳を書くようになると、そのずれはすべての言語で一斉に起きます。このガイドでは、サイトが述べるあらゆる種類の記述を、その正しさの根拠がどこにあるかで分類し、saasyland.com がコードの裏付けのないことを何も主張しないようにしているビルドステップ、コンポーネント、チェック、ステータスを紹介します。"
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-13
+updated: 2026-12-28
 image: /images/blog/documentation-drift-numbers-from-code.webp
 imageAlt: "1 つのシアンの正方形から枝分かれする線が白い正方形の 5 つの列につながっています。サイトのすべての数値が単一の情報源から引き出されることを表しています。"
 tags:
@@ -34,7 +34,7 @@ faq:
       各機能にコードでステータスを与え、提供中か提供予定かを決めて、それに依存するすべての文を、両方のバージョンを持つメッセージとして書いてください。そうすればページはステータスに合ったバージョンを表示し、定数を 1 つ変えるだけで、すべての言語のすべての文が一斉に切り替わります。ステータスがコードの実際の動作に左右される場合は、手で設定するのではなく、そのコードから導出してください。
   - question: 2 つのリポジトリが共有する値について一致を保つにはどうすればよいですか？
     answer: >-
-      共有する値は両方がインポートする 1 つのパッケージに置き、残りは型のレベルで結び付けて、一方の変更がもう一方でコンパイルに失敗するようにし、公開された組み合わせをエンドツーエンドでテストします。コントラクトパッケージはリポジトリ間のドリフトのほとんどを取り除きますが、それを使うデプロイ同士のバージョンのずれは取り除きません。
+      共有する値は両方がインポートする 1 つのパッケージに置き、残しておくコピーはテストで比較して、一方の変更がもう一方で失敗するようにし、公開された組み合わせをエンドツーエンドでテストします。コントラクトパッケージはリポジトリ間のドリフトのほとんどを取り除きますが、それを使うデプロイ同士のバージョンのずれは取り除きません。
   - question: 主張の台帳とは何ですか？
     answer: >-
       サイト、ドキュメント、記事がプロダクトについてしているすべての約束を、それを証明するテスト、それを証明することになる変更、または現時点では偽であるという注記とともに列挙したファイルです。証明済みの主張がもう存在しないテストを指しているとチェックが失敗するので、約束が知らないうちに裏付けを失うことはありません。
@@ -121,7 +121,7 @@ saasyland.com のランディングページは、かつて、そこにあるす
     e2eTests: browserTests.length,
 ```
 
-生成スクリプト自体は 60 行ほどです。ファクトと、ドキュメントだけが表示する表のグループごとに、保持する値そのものを型に持つモジュールを書き出します。そのため、生成スクリプトがもう書き出さないファクトを読むページは型チェックで失敗し、モジュールがなければ既定値を表示するのではなくビルドが失敗します。
+生成スクリプト自体は 100 行ほどです。ファクトと、ドキュメントだけが表示する表のグループごとに、保持する値そのものを型に持つモジュールを書き出します。そのため、生成スクリプトがもう書き出さないファクトを読むページは型チェックで失敗し、モジュールがなければ既定値を表示するのではなくビルドが失敗します。
 
 ```ts title="src/lib/build/generate-repository-facts.ts"
 export const literalType = (value: unknown): string => {
@@ -145,8 +145,8 @@ export const literalType = (value: unknown): string => {
 
 **ドキュメントが説明できない設定を拒否する。** 「カバレッジは 100% に保たれている」と述べるページは、しきい値が 1 つであることを前提にしています。誰かが branches を 95 に、lines を 100 に設定すれば、その文は曖昧になります。私たちの生成スクリプトは読み取った設定をスキーマで検証し、そのスキーマは 4 つの異なるしきい値を拒否します。
 
-```ts title="src/lib/build/repository-facts-collector.ts"
-const thresholdsSchema = zod
+```ts title="src/modules/_core/zod/build.ts"
+const thresholds = zod
   .object({ branches: zod.number(), functions: zod.number(), lines: zod.number(), statements: zod.number() })
   .refine(
     ({ branches, functions, lines, statements }) => [branches, functions, statements].every((threshold) => threshold === lines),
@@ -163,12 +163,12 @@ const thresholdsSchema = zod
 値がコードの中に存在するようになったら、それを 1 つのコンポーネントで出力し、その結果を決して手入力しないでください。私たちのドキュメントとブログでは、そのコンポーネントが `<RepositoryFact>` です。MDX では、`<RepositoryFact name="testFiles" />` は <RepositoryFact name="testFiles" /> と、`<RepositoryFact name="e2eTests" />` は <RepositoryFact name="e2eTests" /> と、`<RepositoryFact name="coverageThreshold" unit="percent" />` は <RepositoryFact name="coverageThreshold" unit="percent" /> と表示され、いずれも今読んでいるページの言語に合わせて書式が整えられます。書式のルールは、全体でも十数行に収まります。
 
 ```tsx title="src/presentation/components/custom/repository-fact/repository-fact.tsx"
-export const RepositoryFact = ({ name, unit = "count" }: RepositoryFactProps): JSX.Element => {
-  const format = useFormatter()
-  const fact = useLoadedEntry<Fact>({ cache: loadedFacts, entry: FACTS[name], name })
+export const RepositoryFact = ({ name, unit }: RepositoryFactProps): JSX.Element => {
+  const format = useFormat()
+  const fact = useLoadedEntry<RepositoryFacts["fact"]>({ cache: loadedFacts, entry: FACTS[name], name })
 
   if (typeof fact === "number") {
-    return <span className="whitespace-nowrap">{format.number(fact, UNIT_FORMATS[unit])}</span>
+    return <span className="whitespace-nowrap">{format.number(fact, unit && UNIT_FORMATS[unit])}</span>
   }
 
   if (typeof fact === "string") {
@@ -198,12 +198,12 @@ export const RepositoryFact = ({ name, unit = "count" }: RepositoryFactProps): J
 **例を実行するか、ソースと比較する。** Rust はこれをドキュメントのツールに組み込んでいます。「rustdoc は、ドキュメントの例をテストとして実行することをサポートしている。これにより、ドキュメント内の例が最新で、動作することが確かめられる」。TypeScript のサイトでは、すべてのスニペットを実行するのは難しいので、代わりに比較します。リポジトリのパスをタイトルに付けたコードブロックは、そのファイルの正確な抜粋でなければなりません。
 
 ```ts title="src/lib/checks/check-content.ts"
-const isExcerpt = ({ code, path }: zod.infer<typeof quotedSourceGroupsSchema>): boolean =>
+const isExcerpt = ({ code, path }: zod.infer<typeof checksZodSchemas.quotedSourceGroups>): boolean =>
   existsSync(path) && readFileSync(path, "utf8").includes(code)
 
 const quotedSourceProblems = ({ label, target }: Translation): string[] =>
   [...target.matchAll(QUOTED_SOURCE_PATTERN)]
-    .map(({ groups }) => quotedSourceGroupsSchema.parse(groups))
+    .map(({ groups }) => checksZodSchemas.quotedSourceGroups.parse(groups))
     .filter((quote) => !isExcerpt(quote))
     .map(({ path }) => `A code block in ${label} is not an excerpt of ${path}`)
 ```
@@ -214,7 +214,7 @@ const quotedSourceProblems = ({ label, target }: Translation): string[] =>
 
 **翻訳を英語のページの構造に従わせる。** 翻訳は、英語のページと同じインラインコード、同じ props を持つ同じコンポーネント、同じリンク、同じ数の表の行を持たなければなりません。翻訳されたコマンドとパスを完全になくしたのは、このチェックです。翻訳者は、人間であれエージェントであれ、すべての文を言い換えることはできますが、バッククォートの中の文字は 1 文字も変えられません。
 
-**数値は外部のシステムに持たせ、デプロイの前にすべてのコピーを照合する。** 価格は決済プロバイダーの商品カタログにあり、ページはそこから価格を読み取ります。Worker は、プロバイダーの Webhook が更新するカタログのスナップショットから各価格をページに書き込むため、価格は 1 か所で変わります。ライセンスの決済はまだ `TIER_PRICES` に独自のコピーを持っていて、そこに食い違いがあれば、ページがある価格を表示している一方で、別の価格を請求することになります。私たちのデプロイスクリプト `bun run deploy:<environment>` はビルドの前に `polar:verify` を実行し、Polar の商品の価格がそのコピーと異なるとき、あるいはそのライセンスキーが `LICENSE_ACTIVATION_LIMITS` と異なる台数の端末を許可するときに失敗します。`main` へのプッシュのたびに CI が実行するデプロイはこれを実行しません。CI には読み込める `.env.<environment>` がないからです。そのため、Polar で何かを変更するたびに手でも実行しています。エラーメッセージは定数の名前を挙げるので、それを読んだ人は、どちらが情報源なのかがわかります。
+**数値は外部のシステムに持たせ、デプロイの前にすべてのコピーを照合する。** 価格は決済プロバイダーの商品カタログにあり、ページはそこから価格を読み取ります。Worker は、プロバイダーの Webhook が更新するカタログのスナップショットから各価格をページに書き込むため、価格は 1 か所で変わります。ライセンスの決済はまだ `PRICING.TIER_PRICES` に独自のコピーを持っていて、そこに食い違いがあれば、ページがある価格を表示している一方で、別の価格を請求することになります。私たちのデプロイスクリプト `bun run deploy:<environment>` はビルドの前に `polar:verify` を実行し、Polar の商品の価格がそのコピーと異なるとき、あるいはそのライセンスキーが `LICENSE.ACTIVATION_LIMITS` と異なる台数の端末を許可するときに失敗します。`main` へのプッシュのたびに CI が実行するデプロイはこれを実行しません。CI には読み込める `.env.<environment>` がないからです。そのため、Polar で何かを変更するたびに手でも実行しています。エラーメッセージは定数の名前を挙げるので、それを読んだ人は、どちらが情報源なのかがわかります。
 
 ## 時制ではなくステータス
 
@@ -222,7 +222,7 @@ const quotedSourceProblems = ({ label, target }: Translation): string[] =>
 
 解決策は、提供状況をコードの中の値にすることです。各機能がステータスを持ち、それに依存するすべての文は、ステータスごとに 1 つのバージョンを持つメッセージになります。
 
-私たちのステータスは `FEATURE_STATUS.AVAILABLE` と `FEATURE_STATUS.ARRIVING` の 2 つです。各プランの機能は、そのステータスとともに `TIER_FEATURES` に列挙されていて、プランのカードはそれらを **提供中** と **提供予定** の下にまとめるので、どの言語もステータスを手入力しません。CLI がまだプロジェクトを生成できなかったころ、その事実は文章の中にありました。9 つの言語で 11 個のメッセージです。#189 はそれを 1 つの定数 `CLI_GENERATION` に移し、それらのメッセージのそれぞれを ICU の select に変えました。
+私たちのステータスは `FEATURE.STATUS.AVAILABLE` と `FEATURE.STATUS.ARRIVING` の 2 つです。各プランの機能は、そのステータスとともに `PRICING.TIER_FEATURES` に列挙されていて、プランのカードはそれらを **提供中** と **提供予定** の下にまとめるので、どの言語もステータスを手入力しません。CLI がまだプロジェクトを生成できなかったころ、その事実は文章の中にありました。9 つの言語で 11 個のメッセージです。#189 はそれを 1 つの定数 `CLI.GENERATION_VALUES.generation` に移し、それらのメッセージのそれぞれを ICU の select に変えました。
 
 ```json title="messages/en-US/components.custom.pricing.json"
       "tagline": "{generation, select, available {The CLI and the generated source with its tests.} other {The CLI now, the generated source and tests as they arrive.}}",
@@ -236,13 +236,11 @@ ICU はこの仕組みを、「固定されたキーワードの集合によっ�
 
 手で設定するステータスは、それでも早すぎる時期に設定されることがあります。機能が動くかどうかをコード自身が知っているなら、ステータスをその知識から導出してください。私たちの CLI は、テンプレートがどの回答をサポートしているかを公開していて、ウェブサイトは課金のステータスをそこから導出します。
 
-```ts title="src/data/marketing.ts"
-const TEMPLATES_GENERATE_BILLING = CLI_TEMPLATE_SUPPORT.choices.billing.some((option) => option !== NONE)
-
-export const BILLING_GENERATION: FeatureStatus = TEMPLATES_GENERATE_BILLING ? CLI_GENERATION : FEATURE_STATUS.ARRIVING
+```ts title="src/modules/_core/constants/cli.ts"
+  BILLING_GENERATION: generationStatus(TEMPLATE_SUPPORT.choices.billing.some((option) => option !== NONE)),
 ```
 
-`CLI_GENERATION` が切り替わったとき、課金は **提供予定** のまま残りました。課金を生成するテンプレートがまだなかったからです（#233）。課金が例外であることも、あとで移すことも、誰も覚えておく必要はありませんでした。課金を生成する最初のテンプレートのリリースである `saasyland` 0.1.0-beta.6 が、誰もページを編集することなく、課金を **提供中** に移しました。
+`CLI.GENERATION_VALUES.generation` が切り替わったとき、課金は **提供予定** のまま残りました。課金を生成するテンプレートがまだなかったからです（#233）。課金が例外であることも、あとで移すことも、誰も覚えておく必要はありませんでした。課金を生成する最初のテンプレートのリリースである `saasyland` 0.1.0-beta.6 が、誰もページを編集することなく、課金を **提供中** に移しました。
 
 ### 情報源を指す文を書く
 
@@ -256,18 +254,21 @@ export const BILLING_GENERATION: FeatureStatus = TEMPLATES_GENERATE_BILLING ? CL
 2. **自分の主張に不利な方向に丸め**、見出しの数値には上限を設けて、行が追加されたときに主張がひとりでに大きくならないようにします。
 3. **行を公開します。** 見出しの数値を長文で扱うところでは、必ずそうします。
 
-私たちの「先行時間」の主張、つまり生成されたプロジェクトが節約するシニアの作業時間は、#184 以降この 3 つすべてに従っています。`src/data/head-start.ts` の `HEAD_START_ROWS` は、テンプレートが生成するデフォルトのプロジェクトの各部分、それが含まれるテンプレートのレイヤー、そして手作業で作った場合にかかる時間の低い見積もりと高い見積もりを列挙しています。課金には、テンプレートが生成するようになってから行があります。デフォルトのプロジェクトが Polar を使うので、レイヤーは `billing.any` と `billing.polar` です。組織、テナンシー、サンプルのコマースには行がありません。それらを生成するテンプレートがまだないからです。行を合計すると、現在は <RepositoryFact name="headStartLowHours" />〜<RepositoryFact name="headStartHighHours" /> 時間になり、見出しの数値は低いほうを取ります。
+私たちの「先行時間」の主張、つまり生成されたプロジェクトが節約するシニアの作業時間は、#184 以降この 3 つすべてに従っています。`src/modules/_core/constants/head-start.ts` の `HEAD_START.ROWS` は、テンプレートが生成するデフォルトのプロジェクトの各部分、それが含まれるテンプレートのレイヤー、そして手作業で作った場合にかかる時間の低い見積もりと高い見積もりを列挙しています。課金には、テンプレートが生成するようになってから行があります。デフォルトのプロジェクトが Polar を使うので、レイヤーは `billing.any` と `billing.polar` です。組織、テナンシー、サンプルのコマースには行がありません。それらを生成するテンプレートがまだないからです。行を合計すると、現在は <RepositoryFact name="headStartLowHours" />〜<RepositoryFact name="headStartHighHours" /> 時間になり、見出しの数値は低いほうを取ります。
 
-```ts title="src/data/head-start.ts"
-export const HEAD_START_HOURS = Math.min(
-  HEAD_START_CLAIM_MAX_HOURS,
-  Math.floor(HEAD_START_LOW_HOURS / HEAD_START_ROUNDING_HOURS) * HEAD_START_ROUNDING_HOURS,
-)
+```ts title="src/modules/_core/utils/head-start.ts"
+export const headStartHours = (): Record<"headStartHighHours" | "headStartHours" | "headStartLowHours", number> => {
+  const headStartHighHours = totalOf({ rows: HEAD_START.ROWS, value: ({ high }) => high })
+  const headStartLowHours = totalOf({ rows: HEAD_START.ROWS, value: ({ low }) => low })
+  const roundedHours = Math.floor(headStartLowHours / HEAD_START.ROUNDING_HOURS) * HEAD_START.ROUNDING_HOURS
+
+  return { headStartHighHours, headStartHours: Math.min(HEAD_START.CLAIM_MAX_HOURS, roundedHours), headStartLowHours }
+}
 ```
 
 見出しには <RepositoryFact name="headStartHours" /> と表示されます。上限は、行ができる前にサイトがすでに主張していた数値なので、項目に分けることは、主張を裏付けるか、引き下げるかのどちらかにしかなりえませんでした。行が削除されれば、誰もページを編集しなくても数値は下がります。この数値を論じる記事はすべての行をその見積もりとともに出力するので、ある見積もりに同意しない読者は、それがどの見積もりで、どれだけ違うのかを見ることができます。
 
-価格から導出するどんな数値にも、同じことが当てはまります。Core の価格はシニアエンジニアの <TierPriceInHours tier="core" /> 分の時間より安い、という主張は、どこに出てきても価格と例示用の時給から計算されます。Worker はページに書き込む価格を `ILLUSTRATIVE_HOURLY_RATE` で割って切り上げるため、時間数は価格に連動します。#132 は、2 つのプランの差額のような、価格から導出して文章に手入力していた合計をすべて削除しました。手入力した差額は、どちらかの価格が変わったその日に誤りになるからです。
+価格から導出するどんな数値にも、同じことが当てはまります。Core の価格はシニアエンジニアの <TierPriceInHours tier="core" /> 分の時間より安い、という主張は、どこに出てきても価格と例示用の時給から計算されます。Worker はページに書き込む価格を `LICENSE.ILLUSTRATIVE_HOURLY_RATE` で割って切り上げるため、時間数は価格に連動します。#132 は、2 つのプランの差額のような、価格から導出して文章に手入力していた合計をすべて削除しました。手入力した差額は、どちらかの価格が変わったその日に誤りになるからです。
 
 ## 2 つのリポジトリの間の 1 つのコントラクト
 
@@ -275,17 +276,21 @@ export const HEAD_START_HOURS = Math.min(
 
 SaaSy Land には 2 つのリポジトリがあります。ライセンスを販売し、ライセンス API を提供するこのウェブサイトと、顧客が実行する非公開の CLI です。どちらも、同じプラン、API のルート、エラーコード、上限、終了コード、スタックのオプションの一覧を必要とします。その知識は 1 つのパッケージ `@saasyland/stack` にあり、MIT ライセンスで npm に公開されています。CLI がそれをビルドし、ウェブサイトがそれをインポートします。
 
-どれだけインポートするかはトレードオフで、私たちの場合は計測がそれを決めました。パッケージのプランの定数を実行時に再エクスポートすると、12,072 バイト、gzip 圧縮で 4,493 バイトのチャンクがランディングページの JavaScript に入るところでした。パッケージが副作用を宣言しておらず、何もツリーシェイキングできなかったからです（#160）。ウェブサイトは自分のプラン名を持ち、それを型のレベルでコントラクトに結び付けています。これには実行時のコストがかかりません。
+どれだけインポートするかはトレードオフで、私たちの場合は計測がそれを決めました。パッケージのプランの定数を実行時に再エクスポートすると、12,072 バイト、gzip 圧縮で 4,493 バイトのチャンクがランディングページの JavaScript に入るところでした。パッケージが副作用を宣言しておらず、何もツリーシェイキングできなかったからです（#160）。ウェブサイトは自分のプラン名を持ち、テストがそれをコントラクトと比較します。これには実行時のコストがかかりません。
 
-```ts title="src/modules/license/license.constants.ts"
-export const LICENSE_TIER = {
-  AGENCY: "agency",
-  COMPLETE: "complete",
-  CORE: "core",
-} as const satisfies Record<string, Api["tier"]>
+```ts title="src/modules/license/__test__/license.constants.test.ts"
+describe("the licence tiers", () => {
+  it("names exactly the tiers of the CLI licence API contract", () => {
+    expect(LICENSE.TIER).toStrictEqual(contract.LICENSE_TIER)
+    expect(LICENSE.TIERS.toSorted(codeUnitOrder)).toStrictEqual(Object.values(contract.LICENSE_TIER).toSorted(codeUnitOrder))
+    expect(Object.keys(LICENSE.ACTIVATION_LIMITS).toSorted(codeUnitOrder)).toStrictEqual(
+      Object.values(contract.LICENSE_TIER).toSorted(codeUnitOrder),
+    )
+  })
+})
 ```
 
-どちらかの側でプランを追加または削除すると、ウェブサイトのコンパイルが失敗し、テストが値を比較します。#244 以降、ランディングページのコンフィギュレーターも、スタックの質問、オプション、ルールをパッケージから読み取るので、ウェブサイトはマトリクスのコピーを持っていません。
+どちらかの側でプランを追加、削除、または名前変更すると、そのテストが失敗します。#244 以降、ランディングページのコンフィギュレーターも、スタックの質問、オプション、ルールをパッケージから読み取るので、ウェブサイトはマトリクスのコピーを持っていません。
 
 共有のコントラクトは、重複した知識を取り除きます。デプロイ同士のバージョンのずれは取り除きません。11月20日、公開された CLI が送ったフィールドを、まだ 1 つ前のコントラクトのバージョンで動いていた本番のウェブサイトが拒否しました。どちらのリポジトリも、自分が固定したバージョンに対してはすべてのテストに合格していました。[このシリーズの最初の記事](/blog/ai-coding-agent-guardrails)がその経緯を伝えています。そこから生まれたルールは、コントラクトの変更は、それを使うクライアントがリリースされる前にサーバーで有効になっていなければならない、というものです。
 
@@ -337,7 +342,7 @@ CLI のリポジトリは、そうした台帳を 1 つ持っています。1 �
 
 **保守すべきビルドステップとコンポーネント。** ファクトのプラグイン、コンポーネント、書式のルール、そしてそれらのテストは、ほかと同じコードです。レビューが必要で、手入力したテキストにはない形で失敗します。ビルドが見つけられないファイルを読むファクトは、ビルドを止めます。
 
-**不注意だと膨らむバンドルサイズ。** 値をインポートすると、そのモジュール全体がインポートされることがあります。値を共有する自然な方法が、ランディングページに不要なコードを引き込むところだったことが 2 回ありました。管理セクションを数えるための 3.7 KB の管理画面のコード（#115）と、3 つのプラン名を共有するための 12 KB のスタックのマトリクスとコントラクトのスキーマ（#160）です。公開ページに値をインポートするときはバンドルを計測し、型のレベルでの結び付けや範囲の狭いモジュールを選んでください。
+**不注意だと膨らむバンドルサイズ。** 値をインポートすると、そのモジュール全体がインポートされることがあります。値を共有する自然な方法が、ランディングページに不要なコードを引き込むところだったことが 2 回ありました。管理セクションを数えるための 3.7 KB の管理画面のコード（#115）と、3 つのプラン名を共有するための 12 KB のスタックのマトリクスとコントラクトのスキーマ（#160）です。公開ページに値をインポートするときはバンドルを計測し、2 つのコピーを比較するテストや、範囲の狭いモジュールを選んでください。
 
 **変化に耐える文章。** 数値を出力する文は、どんな数値でも正しく読めなければなりません。英語なら「1 test file」と「221 test files」のどちらでも、そして英語より多くの複数形を持つポーランド語でもです。私たちはそうした文を ICU の複数形で書くか、数値が単独で立つように言い換えます。文法が抵抗することもあります。ドイツ語やポーランド語では、出力された数値が文に必要な格を常に取れるとは限らないので、文をその数値の周りで書き直します。
 
@@ -398,9 +403,9 @@ export const Fact = ({ name, locale }: { name: keyof typeof facts; locale: strin
 **ステータスと、両方のバージョンを持つメッセージ**です。これに、両方を描画するテストを加えます。
 
 ```ts
-export const FEATURE_STATUS = { ARRIVING: "arriving", AVAILABLE: "available" } as const
+export const FEATURE.STATUS = { ARRIVING: "arriving", AVAILABLE: "available" } as const
 
-export const BILLING = FEATURE_STATUS.ARRIVING
+export const BILLING = FEATURE.STATUS.ARRIVING
 ```
 
 ```json

@@ -4,7 +4,7 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { LICENSE_STATUS } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { userLicenseQuery } from "~/src/modules/license/use-cases/get-user-license"
 
 import { Card, CardContent, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
@@ -32,7 +32,7 @@ export const UserLicense = (): JSX.Element => {
       <CardContent>
         {license ? <UserLicenseDetails license={license} /> : <p className="text-sm text-muted-foreground">{t("none")}</p>}
       </CardContent>
-      {license?.status === LICENSE_STATUS.ACTIVE && (
+      {license?.status === LICENSE.STATUS.ACTIVE && (
         <UserLicenseActions>
           <UserLicenseResendButton />
           <UserLicenseRevokeButton tier={license.tier} />

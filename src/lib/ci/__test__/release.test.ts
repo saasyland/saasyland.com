@@ -12,7 +12,7 @@ const DEPLOYED_AT = new Date("2026-11-14T09:30:00Z")
 const earlierTags = (...names: readonly string[]): { commit: string; name: string }[] =>
   names.map((name) => ({ commit: EARLIER_COMMIT, name }))
 
-describe("releaseTag", () => {
+describe(releaseTag, () => {
   it("tags the first deploy of a day with its UTC date", () => {
     expect(releaseTag({ commit: DEPLOYED_COMMIT, deployedAt: DEPLOYED_AT, tags: [] })).toBe("v2026.11.14")
   })
@@ -49,7 +49,7 @@ describe("releaseTag", () => {
   })
 })
 
-describe("readTags", () => {
+describe(readTags, () => {
   it("reads every tag of the repository with the commit it points at", () => {
     const repository = createGitRepository()
 

@@ -1,13 +1,14 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { deleteObject, downloadObject, listObjects, uploadObject } from "~/src/integrations/cloudflare-r2/r2.objects"
-import { LOCAL_STATE_ARGUMENTS } from "~/src/integrations/cloudflare-workers/workers.constants"
+import { WORKERS } from "~/src/integrations/cloudflare-workers/workers.constants"
 
-import { CONTENT_TYPE, ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
 
-import { EXECUTABLE_VARIABLE } from "~/src/lib/programs/executables"
 import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
 import { createFakeExecutable } from "~/src/lib/testing/lib/fake-executable"
 
@@ -19,19 +20,15 @@ const LISTED = [{ etag: "e7e0c413b065cf177dbcf4e032ac82ee", key: KEY, size: 12_7
 
 const useVp = (source: string) => {
   const fake = createFakeExecutable({ name: "vp", source })
-  vi.stubEnv(EXECUTABLE_VARIABLE.VP, fake.path)
+  vi.stubEnv(PROGRAMS.VARIABLE.VP, fake.path)
 
   return fake
 }
 
-afterEach(() => {
-  vi.unstubAllEnvs()
-})
-
-describe("downloadObject", () => {
+describe(downloadObject, () => {
   it("writes the object cf prints into the file, and names the object when cf fails", async () => {
     const file = join(createContentDirectory({}), "recording.mov")
-    const object = { bucket: BUCKET, environment: ENVIRONMENT.DEVELOPMENT, key: "uploads/recording.mov" }
+    const object = { bucket: BUCKET, environment: ENVIRONMENT.NAME.DEVELOPMENT, key: "uploads/recording.mov" }
     const vp = useVp('process.stdout.write("recording")')
 
     await downloadObject({ ...object, file })
@@ -45,9 +42,15 @@ describe("downloadObject", () => {
   })
 })
 
-describe("uploadObject", () => {
+describe(uploadObject, () => {
   it("puts the file under its key with its content type, and names the object when the upload fails", async () => {
-    const object = { bucket: BUCKET, environment: ENVIRONMENT.TEST, file: "/covers/cover.webp", key: KEY, type: CONTENT_TYPE.WEBP }
+    const object = {
+      bucket: BUCKET,
+      environment: ENVIRONMENT.NAME.TEST,
+      file: "/covers/cover.webp",
+      key: KEY,
+      type: HTTP.CONTENT_TYPE.WEBP,
+    }
     const vp = useVp("")
 
     await uploadObject(object)
@@ -65,8 +68,8 @@ describe("uploadObject", () => {
         "--file",
         object.file,
         "--content-type",
-        CONTENT_TYPE.WEBP,
-        ...LOCAL_STATE_ARGUMENTS[ENVIRONMENT.TEST],
+        HTTP.CONTENT_TYPE.WEBP,
+        ...WORKERS.LOCAL_STATE_ARGUMENTS[ENVIRONMENT.NAME.TEST],
       ],
     ])
 
@@ -76,21 +79,21 @@ describe("uploadObject", () => {
   })
 })
 
-describe("deleteObject", () => {
+describe(deleteObject, () => {
   it("deletes the object without asking", async () => {
     const vp = useVp("")
 
-    await deleteObject({ bucket: BUCKET, environment: ENVIRONMENT.PREVIEW, key: KEY })
+    await deleteObject({ bucket: BUCKET, environment: ENVIRONMENT.NAME.PREVIEW, key: KEY })
 
     expect(vp.calls()).toStrictEqual([["exec", "cf", "r2", "objects", "delete", KEY, "--bucket-name", BUCKET, "--force"]])
   })
 })
 
-describe("listObjects", () => {
+describe(listObjects, () => {
   it("reads the key, etag and size of each object under the prefix, and names the command when cf fails", async () => {
     const printed = JSON.stringify(LISTED.map((object) => ({ ...object, http_metadata: {} })))
     const vp = useVp(`process.stdout.write(${JSON.stringify(printed)})`)
-    const bucket = { bucket: BUCKET, environment: ENVIRONMENT.DEVELOPMENT, prefix: PREFIX }
+    const bucket = { bucket: BUCKET, environment: ENVIRONMENT.NAME.DEVELOPMENT, prefix: PREFIX }
 
     await expect(listObjects(bucket)).resolves.toStrictEqual(LISTED)
     expect(vp.calls()).toStrictEqual([["exec", "cf", "r2", "objects", "list", "--bucket-name", BUCKET, "--prefix", PREFIX, "--local"]])

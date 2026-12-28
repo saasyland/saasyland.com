@@ -1,44 +1,35 @@
 import { existsSync, readFileSync, statSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
-import * as zod from "zod"
+
+import { DEPENDENCIES } from "~/src/modules/_core/constants/dependencies"
+import { repositoryZodSchemas } from "~/src/modules/_core/zod/repository"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
-import { PACKAGE_JSON } from "~/src/lib/dependencies/packages"
 
 const UNORDERED_MAPS = ["dependencies", "devDependencies", "engines", "overrides", "patchedDependencies"] as const
 
 const VP_CHECK = "vp check"
 const REACT_CHECK = "check:react"
 
-const nameList = zod.array(zod.string())
-
-const reactDoctorException = zod.strictObject({ files: nameList, rules: nameList })
-
-const reactDoctorSchema = zod.strictObject({
-  blocking: zod.string(),
-  ignore: zod.strictObject({ overrides: reactDoctorException.array() }),
-  noScore: zod.boolean(),
-  supplyChain: zod.strictObject({ enabled: zod.boolean() }),
-})
-
-const manifest = zod.record(zod.string(), zod.unknown()).parse(JSON.parse(readFileSync(PACKAGE_JSON, "utf8")))
+const manifest = testingZodSchemas.record.parse(JSON.parse(readFileSync(DEPENDENCIES.FILE.PACKAGE_JSON, "utf8")))
 
 describe("package.json", () => {
   it.each(UNORDERED_MAPS)("keeps the keys of %s in code-unit order", (key) => {
-    const names = Object.keys(zod.record(zod.string(), zod.unknown()).parse(manifest[key]))
+    const names = Object.keys(testingZodSchemas.record.parse(manifest[key]))
 
     expect(names).toStrictEqual(names.toSorted(codeUnitOrder))
   })
 
   it("keeps trustedDependencies in code-unit order", () => {
-    const names = zod.array(zod.string()).parse(manifest["trustedDependencies"])
+    const names = testingZodSchemas.texts.parse(manifest["trustedDependencies"])
 
     expect(names).toStrictEqual(names.toSorted(codeUnitOrder))
   })
 
   it("runs React Doctor in bun run check, where a warning fails it too", () => {
-    const scripts = zod.record(zod.string(), zod.string()).parse(manifest["scripts"])
-    const { blocking } = reactDoctorSchema.parse(manifest["reactDoctor"])
+    const scripts = testingZodSchemas.textRecord.parse(manifest["scripts"])
+    const { blocking } = repositoryZodSchemas.reactDoctor.parse(manifest["reactDoctor"])
 
     expect(scripts[REACT_CHECK]).toBe("react-doctor --no-telemetry --yes --verbose")
     expect(scripts["check"]).toContain(`&& bun run ${REACT_CHECK} && ${VP_CHECK} &&`)
@@ -46,7 +37,7 @@ describe("package.json", () => {
   })
 
   it("switches no React Doctor rule off for the whole code and skips no directory: an exception names one rule and the files it is wrong about", () => {
-    const { ignore } = reactDoctorSchema.parse(manifest["reactDoctor"])
+    const { ignore } = repositoryZodSchemas.reactDoctor.parse(manifest["reactDoctor"])
     const files = ignore.overrides.flatMap((override) => override.files)
 
     expect(ignore.overrides.map(({ rules }) => rules)).toStrictEqual(

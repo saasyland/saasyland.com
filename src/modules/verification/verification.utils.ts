@@ -1,4 +1,5 @@
-import { VERIFY_EMAIL_STATUS, type VerifyEmailStatus } from "~/src/modules/verification/verification.constants"
+import { VERIFICATION } from "~/src/modules/verification/verification.constants"
+import type { Verification } from "~/src/modules/verification/verification.types"
 
 export const verifyEmailStatus = ({
   failed,
@@ -8,14 +9,14 @@ export const verifyEmailStatus = ({
   readonly failed: boolean
   readonly signedIn: boolean
   readonly verified: boolean
-}): VerifyEmailStatus => {
+}): Verification["emailStatus"] => {
   if (failed) {
-    return VERIFY_EMAIL_STATUS.INVALID
+    return VERIFICATION.VERIFY_EMAIL_STATUS.INVALID
   }
 
   if (verified && !signedIn) {
-    return VERIFY_EMAIL_STATUS.CONFIRMED
+    return VERIFICATION.VERIFY_EMAIL_STATUS.CONFIRMED
   }
 
-  return VERIFY_EMAIL_STATUS.PENDING
+  return VERIFICATION.VERIFY_EMAIL_STATUS.PENDING
 }

@@ -18,7 +18,7 @@ Une inexactitude trouvée dans du code que la modification ne touche pas reçoit
 
 ## Les nombres viennent du code [#numbers-come-from-the-code]
 
-La documentation ne tape jamais un nombre, une limite ou une liste que le code définit. `<RepositoryFact>` affiche une valeur et `<RepositoryTable>` un tableau, tous deux à partir de `REPOSITORY_FACTS`, que `bun run generate:repository-facts` recueille dans le code, ou des constantes qu’ils importent. Une page qui donne le seuil de couverture affiche ainsi <RepositoryFact name="coverageThreshold" unit="percent" />, et changer le seuil dans le code change la page. Les textes du site prennent leurs nombres dans les mêmes faits ou dans `src/data`, par des arguments de messages.
+La documentation ne tape jamais un nombre, une limite ou une liste que le code définit. `<RepositoryFact>` affiche une valeur et `<RepositoryTable>` un tableau, tous deux à partir de `REPOSITORY_FACTS`, que `bun run generate:repository-facts` recueille dans le code, ou des constantes qu’ils importent. Une page qui donne le seuil de couverture affiche ainsi <RepositoryFact name="coverageThreshold" unit="percent" />, et changer le seuil dans le code change la page. Les textes du site prennent leurs nombres dans les mêmes faits ou dans un fichier de constantes, par des arguments de messages.
 
 ## Ce que trouvent les vérifications [#what-the-checks-catch]
 

@@ -5,14 +5,14 @@ import { and, desc, eq, gt } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
+import { SESSION } from "~/src/modules/session/session.constants"
 import { session } from "~/src/modules/session/session.schema"
-import type { Session } from "~/src/modules/session/session.types"
-import { sessionZodSchemas } from "~/src/modules/session/session.zod"
+import type { User } from "~/src/modules/user/user.types"
+import { userZodSchemas } from "~/src/modules/user/user.zod"
 
 export const listUserSessions = createServerFn({ method: "GET" })
   .middleware([authorized({ session: ["list"] })])
-  .validator((input: Session["listUserSessions"]) => sessionZodSchemas.listUserSessions.parse(input))
+  .validator((input: User["userIdInput"]) => userZodSchemas.userIdInput.parse(input))
   .handler(({ data: { userId } }) => {
     const now = new Date()
 
@@ -33,8 +33,8 @@ export const listUserSessions = createServerFn({ method: "GET" })
       .orderBy(desc(session.createdAt))
   })
 
-export const listUserSessionsQuery = (data: Session["listUserSessions"]) =>
+export const listUserSessionsQuery = (data: User["userIdInput"]) =>
   queryOptions({
     queryFn: () => listUserSessions({ data }),
-    queryKey: [...SESSION_QUERY_KEYS.USER, data],
+    queryKey: [...SESSION.QUERY_KEYS.USER, data],
   })

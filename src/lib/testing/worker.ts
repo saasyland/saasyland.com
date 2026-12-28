@@ -1,7 +1,7 @@
 import { runScheduledTasks } from "~/src/integrations/cloudflare-workers/workers.scheduled-tasks"
 
-import { HTTP_METHOD } from "~/src/modules/_core/constants/api"
-import { REFRESH_SCHEDULE } from "~/src/modules/_core/constants/schedule"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { SCHEDULE } from "~/src/modules/_core/constants/schedule"
 
 import { failTables, withFailingTable } from "~/src/lib/testing/failing-tables"
 import { fetchFromProviders, resetProviderDoubles, servesProvider, takeProviderRefusals } from "~/src/lib/testing/mocks/providers"
@@ -18,10 +18,11 @@ import { PAYMENTS_TEST_WORKER } from "~/e2e/data/payments.worker"
 import { POST_EDITOR_TEST_WORKER } from "~/e2e/data/post-editor.worker"
 import { PRODUCTS_TEST_WORKER } from "~/e2e/data/products.worker"
 import { RESEND_TEST_WORKER } from "~/e2e/data/resend.worker"
-import { TEST_WORKER_KIND, type TestWorkerEntry } from "~/e2e/data/worker"
+import { TEST_WORKER_KIND } from "~/e2e/data/worker"
+import type { E2e } from "~/e2e/e2e.types"
 import server from "~/src/server"
 
-const ENTRIES: readonly TestWorkerEntry[] = [
+const ENTRIES: readonly E2e["workerEntry"][] = [
   ...AUTH_TEST_WORKER,
   ...BILLING_TEST_WORKER,
   ...BILLING_ORDERS_TEST_WORKER,
@@ -38,7 +39,7 @@ const ENTRIES: readonly TestWorkerEntry[] = [
 const SETUPS = ENTRIES.filter((entry) => entry.kind === TEST_WORKER_KIND.SETUP)
 
 const ENDPOINTS = new Map(
-  ENTRIES.filter((entry) => entry.kind === TEST_WORKER_KIND.ENDPOINT).map((entry) => [`${HTTP_METHOD.GET} ${entry.path}`, entry]),
+  ENTRIES.filter((entry) => entry.kind === TEST_WORKER_KIND.ENDPOINT).map((entry) => [`${HTTP.METHOD.GET} ${entry.path}`, entry]),
 )
 
 const fetchFromDouble = async (request: Request): Promise<Response> => {
@@ -74,7 +75,7 @@ const startApplication = async (env: Cloudflare.Env): Promise<void> => {
   }
 
   globalThis.fetch = timedFetch(globalThis.fetch)
-  await runScheduledTasks(REFRESH_SCHEDULE)
+  await runScheduledTasks(SCHEDULE.REFRESH.CRON)
 }
 
 let application: Promise<void> | null = null

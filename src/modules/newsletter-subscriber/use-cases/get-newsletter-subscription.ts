@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { NEWSLETTER_STATUS, NEWSLETTER_SUBSCRIBER_QUERY_KEYS } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
 
 export const getNewsletterSubscription = createServerFn({ method: "GET" })
@@ -19,10 +19,10 @@ export const getNewsletterSubscription = createServerFn({ method: "GET" })
       .where(eq(newsletterSubscriber.email, address))
       .limit(1)
 
-    return { isSubscribed: row?.status === NEWSLETTER_STATUS.SUBSCRIBED }
+    return { isSubscribed: row?.status === NEWSLETTER_SUBSCRIBER.STATUS.SUBSCRIBED }
   })
 
 export const getNewsletterSubscriptionQuery = queryOptions({
   queryFn: () => getNewsletterSubscription(),
-  queryKey: NEWSLETTER_SUBSCRIBER_QUERY_KEYS.SUBSCRIPTION,
+  queryKey: NEWSLETTER_SUBSCRIBER.QUERY_KEYS.SUBSCRIPTION,
 })

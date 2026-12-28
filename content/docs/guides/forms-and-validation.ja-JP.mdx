@@ -11,8 +11,6 @@ metaTitle: "TanStack Form と Zod でフォームを追加する"
 `src/presentation/components/custom/newsletter/newsletter-form.tsx` からの抜粋です。
 
 ```tsx title="src/presentation/components/custom/newsletter/newsletter-form.tsx"
-const emailSchema = newsletterSubscriberZodSchemas.subscribeToNewsletter.pick({ email: true })
-
 export const NewsletterForm = (): JSX.Element => {
   const t = useTranslations("components.custom.newsletter-form")
   const inputId = useId()
@@ -30,7 +28,7 @@ export const NewsletterForm = (): JSX.Element => {
     onSuccess: ({ status }) => {
       confirmation.confirm(t(status))
 
-      return queryClient.invalidateQueries({ queryKey: NEWSLETTER_SUBSCRIBER_QUERY_KEYS.ALL })
+      return queryClient.invalidateQueries({ queryKey: NEWSLETTER_SUBSCRIBER.QUERY_KEYS.ALL })
     },
   })
 
@@ -50,7 +48,7 @@ export const NewsletterForm = (): JSX.Element => {
       )
     },
 
-    validators: { onChange: emailSchema },
+    validators: { onChange: authZodSchemas.emailForm },
   })
 
   return (
@@ -107,8 +105,8 @@ export const NewsletterForm = (): JSX.Element => {
                   <ValidationFieldError
                     id={`${inputId}-error`}
                     message={fieldErrorMessage(field.state.meta.errors)}
-                    namespace="auth.validations"
-                    params={AUTH_VALIDATION_PARAMS}
+                    namespace={NAMESPACES.AUTH.VALIDATIONS}
+                    values={AUTH.LIMITS}
                   />
                 )}
                 <FormConfirmation ref={confirmation.ref}>{confirmation.message}</FormConfirmation>
@@ -125,7 +123,7 @@ export const NewsletterForm = (): JSX.Element => {
 ## スキーマ
 
 - モジュールの `<table>.zod.ts` にあるスキーマを使います。認証フォームでは `src/integrations/better-auth/auth.zod.ts` のスキーマを使います。`.pick(...)` でフォームに表示するフィールドを選びます。ロケールのように、ユーザーが入力しない値は `onSubmit` で追加します。
-- バリデーターは `validators: { onChange: emailSchema }` の 1 つだけです。TanStack Form は変更のたびに、そして送信時にもう一度これを実行します。別に `onSubmit` の複製を置くと、送信時のエラーが、そのフィールド自身が変更されるまで赤いまま残ってしまいます。
+- バリデーターは、モジュールの `.zod.ts` ファイルのスキーマを指定した `validators: { onChange: … }` の 1 つだけです。TanStack Form は変更のたびに、そして送信時にもう一度これを実行します。別に `onSubmit` の複製を置くと、送信時のエラーが、そのフィールド自身が変更されるまで赤いまま残ってしまいます。
 - `listeners: { onBlur: validateOnBlur }` は、フィールドがフォーカスを失ったときに同じバリデーターを実行します。そのため、訪問者が Tab キーで通過したフィールドには、そこを離れた時点ですぐにエラーが表示されます。
 - `noValidate` はブラウザのバリデーションを無効にし、Zod のメッセージだけがエラーとして表示されるようにします。
 
@@ -136,7 +134,7 @@ export const NewsletterForm = (): JSX.Element => {
 - `PasswordRequirements` のように進捗に報いるライブのフィードバックは、値を直接読み取り、最初のキー入力から更新されます。
 - 入力は常に `aria-describedby` に自身のエラーの id（`<input id>-error`）を設定します。フィールドはその id を `ValidationFieldError` に渡し、これはフィールドが無効な間だけ描画されます。`src/presentation/components/custom/admin/users/user-text-field.tsx` の `UserTextField` がこの形です。ブラウザーは存在しない要素への参照を無視するため、有効なフィールドには説明がありません。上のニュースレターのフォームは代わりに、1 行のフィールドの下にその id を持つ空の要素を置き、エラーが表示されても行の高さが変わらないようにしています。
 - Zod のメッセージは、`emailInvalid` のような翻訳キーです。`fieldErrorMessage` は最初のキーを取り出し、`ValidationFieldError` は `<namespace>.<key>` を `params` の対応するエントリとともにレンダリングします。例えば `emailMaxLength` には `max`（<RepositoryFact name="emailMaxLength" />） を使います。存在しないキーは `errors.codes.VALIDATION` にフォールバックします。
-- フォームは、スキーマのメッセージを持つ名前空間を `ValidationFieldError` に渡します。たとえばコースのスキーマなら `course.validations`、`auth.zod.ts` のスキーマなら `auth.validations` です。フォームを描画するレイアウトまたはルートはその名前空間を `NAMESPACES` に列挙するため、最初のエラーが表示される前にメッセージが読み込まれます。
+- フォームは、スキーマのメッセージを持つ名前空間を `ValidationFieldError` に渡します。たとえばコースのスキーマなら `course.validations`、`auth.zod.ts` のスキーマなら `auth.validations` です。フォームを描画するレイアウトまたはルートはその名前空間を `staticData.sharedNamespaces` に列挙するため、最初のエラーが表示される前にメッセージが読み込まれます。
 - サーバーのエラーは `useErrorMessage()` を通します。トーストならミューテーションの `onError` で、フォームがボタンの上に表示するミューテーションの `error` ならレンダー時に使い、state にはコピーしません。
 
 ## 送信

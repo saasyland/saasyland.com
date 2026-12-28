@@ -13,14 +13,16 @@ import {
 } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
 
-interface UnsavedChangesForm {
-  readonly state: {
-    readonly isDefaultValue: boolean
-    readonly isDirty: boolean
+export const UnsavedChangesDialog = ({
+  form,
+}: {
+  readonly form: {
+    readonly state: {
+      readonly isDefaultValue: boolean
+      readonly isDirty: boolean
+    }
   }
-}
-
-export const UnsavedChangesDialog = ({ form }: { readonly form: UnsavedChangesForm }): JSX.Element => {
+}): JSX.Element => {
   const t = useTranslations("pages.admin.components.unsavedChanges")
 
   const hasUnsavedChanges = useCallback(() => form.state.isDirty && !form.state.isDefaultValue, [form])

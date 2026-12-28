@@ -1,8 +1,9 @@
 import { type PlaywrightTestConfig, defineConfig, devices } from "@playwright/test"
-import * as zod from "zod"
 
-import { DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
-import { LOCAL_SERVER, LOCAL_SERVER_ORIGIN, TEST_HOSTS, TEST_SERVER_PORTS } from "~/src/modules/_core/constants/local-server"
+import { appHostsForMode } from "~/src/integrations/cloudflare-workers/workers.hosts"
+
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
+import { LOCAL_SERVER } from "~/src/modules/_core/constants/local-server"
 
 import {
   VISUAL_BROWSER_VARIABLE,
@@ -13,27 +14,28 @@ import {
   VISUAL_SPECS,
   VISUAL_TIMEZONE,
 } from "~/e2e/data/visual"
-import type { AppOptions } from "~/e2e/fixtures/test"
+import type { E2e } from "~/e2e/e2e.types"
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
+import { APP_PREVIEW_DOMAIN } from "~/src/presentation/branding"
 
 export const PLAYWRIGHT_CONFIG_DIRECTORY = "e2e"
 export const DEPLOYED_PROJECT = "deployed"
 export const DEPLOYED_RUN_VARIABLE = "PLAYWRIGHT_DEPLOYED"
 
 const isCI = Boolean(process.env["CI"])
-const isDeployedRun = zod.stringbool().default(false).parse(process.env[DEPLOYED_RUN_VARIABLE])
-const appUrl = process.env["PLAYWRIGHT_BASE_URL"] ?? LOCAL_SERVER_ORIGIN
+const isDeployedRun = e2eZodSchemas.flag.parse(process.env[DEPLOYED_RUN_VARIABLE])
+const appUrl = process.env["PLAYWRIGHT_BASE_URL"] ?? LOCAL_SERVER.ORIGIN
 const { host, port } = new URL(appUrl)
 const startCommand = `bun run start:test --port ${port}`
-const visualBrowser = process.env[VISUAL_BROWSER_VARIABLE] ?? ""
+const visualBrowser = process.env[VISUAL_BROWSER_VARIABLE]
 const EXPECT_TIMEOUT_MS = 10_000
 const DEPLOYED_EXPECT_TIMEOUT_MS = 30_000
 const DEPLOYED_TIMEOUT_MS = 600_000
 const DEPLOYED_REPORT = "../playwright-report/journey"
 
-type AppConfig = PlaywrightTestConfig<AppOptions>
-type AppProject = NonNullable<AppConfig["projects"]>[number]
+type Run = Pick<PlaywrightTestConfig<E2e["appOptions"]>, "globalSetup" | "projects" | "reporter" | "webServer">
 
-const visualProject = (wsEndpoint: string): AppProject => ({
+const visualProject = (wsEndpoint: string): NonNullable<Run["projects"]>[number] => ({
   expect: { timeout: EXPECT_TIMEOUT_MS, toHaveScreenshot: { maxDiffPixelRatio: VISUAL_MAX_DIFF_PIXEL_RATIO } },
   name: VISUAL_PROJECT,
   snapshotPathTemplate: VISUAL_SNAPSHOT_PATH,
@@ -47,9 +49,9 @@ const visualProject = (wsEndpoint: string): AppProject => ({
   },
 })
 
-if (!isDeployedRun && !TEST_HOSTS.includes(host)) {
+if (!isDeployedRun && !appHostsForMode(ENVIRONMENT.NAME.TEST).includes(host)) {
   throw new Error(
-    `The test build does not trust ${host}. Set PLAYWRIGHT_BASE_URL to http://${LOCAL_SERVER.HOST}:<port>, with port ${LOCAL_SERVER.PORT} or a free port from ${TEST_SERVER_PORTS.FIRST} to ${TEST_SERVER_PORTS.LAST}.`,
+    `The test build does not trust ${host}. Set PLAYWRIGHT_BASE_URL to http://${LOCAL_SERVER.ADDRESS.HOST}:<port>, with port ${LOCAL_SERVER.ADDRESS.PORT} or a free port from ${LOCAL_SERVER.TEST_PORTS.FIRST} to ${LOCAL_SERVER.TEST_PORTS.LAST}.`,
   )
 }
 
@@ -61,14 +63,12 @@ export const CI_WORKERS = 2
 export const LOCAL_WORKERS = 1
 const E2E_TIMEOUT_MS = 60_000
 
-type Run = Pick<AppConfig, "globalSetup" | "projects" | "reporter" | "webServer">
-
 const localRun: Run = {
   ...(isCI ? {} : { globalSetup: "./global-setup.ts" }),
   projects: [
     { name: "chromium", testIgnore: VISUAL_SPECS, use: { ...devices["Desktop Chrome"] } },
     { name: "webkit", testIgnore: VISUAL_SPECS, use: { ...devices["Desktop Safari"] } },
-    ...(visualBrowser === "" ? [] : [visualProject(visualBrowser)]),
+    ...(visualBrowser ? [visualProject(visualBrowser)] : []),
   ],
   reporter: isCI ? [["github"], ["blob"]] : [["list"], ["html", { open: "on-failure" }]],
   webServer: {
@@ -91,7 +91,7 @@ const deployedRun: Run = {
       timeout: DEPLOYED_TIMEOUT_MS,
       use: {
         ...devices["Desktop Chrome"],
-        baseURL: `https://${DEPLOYED_HOSTS[ENVIRONMENT.PREVIEW]}`,
+        baseURL: `https://${APP_PREVIEW_DOMAIN}`,
         browserDoublesEnabled: false,
         navigationTimeout: E2E_TIMEOUT_MS,
         screenshot: "only-on-failure",
@@ -108,7 +108,7 @@ const deployedRun: Run = {
   ],
 }
 
-export default defineConfig<AppOptions>({
+export default defineConfig<E2e["appOptions"]>({
   expect: {
     timeout: EXPECT_TIMEOUT_MS,
   },

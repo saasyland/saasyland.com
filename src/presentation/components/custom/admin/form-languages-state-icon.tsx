@@ -5,18 +5,17 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { LOCALE_STATE } from "~/src/modules/_core/constants/locale"
-
-import type { LocaleState } from "~/src/lib/forms/localized-form"
+import { LOCALIZED_TEXT } from "~/src/modules/_core/constants/localized-text"
+import type { LocalizedText } from "~/src/modules/_core/types/localized-text"
 
 const STATE_ICONS = {
-  [LOCALE_STATE.COMPLETE]: CircleCheck,
-  [LOCALE_STATE.INVALID]: CircleAlert,
-  [LOCALE_STATE.MISSING]: CircleDashed,
-  [LOCALE_STATE.PARTIAL]: CircleDot,
+  [LOCALIZED_TEXT.STATE.COMPLETE]: CircleCheck,
+  [LOCALIZED_TEXT.STATE.INVALID]: CircleAlert,
+  [LOCALIZED_TEXT.STATE.MISSING]: CircleDashed,
+  [LOCALIZED_TEXT.STATE.PARTIAL]: CircleDot,
 } as const
 
-export const FormLanguagesStateIcon = ({ state }: { readonly state: LocaleState }): JSX.Element => {
+export const FormLanguagesStateIcon = ({ state }: { readonly state: LocalizedText["localeState"] }): JSX.Element => {
   const t = useTranslations("pages.admin.components.formLanguages")
   const Icon = STATE_ICONS[state]
 
@@ -25,10 +24,10 @@ export const FormLanguagesStateIcon = ({ state }: { readonly state: LocaleState 
       <Icon
         aria-hidden
         className={cn("size-4", {
-          "text-amber-600 dark:text-amber-400": state === LOCALE_STATE.PARTIAL,
-          "text-destructive": state === LOCALE_STATE.INVALID,
-          "text-muted-foreground/70": state === LOCALE_STATE.MISSING,
-          "text-ring": state === LOCALE_STATE.COMPLETE,
+          "text-amber-600 dark:text-amber-400": state === LOCALIZED_TEXT.STATE.PARTIAL,
+          "text-destructive": state === LOCALIZED_TEXT.STATE.INVALID,
+          "text-muted-foreground/70": state === LOCALIZED_TEXT.STATE.MISSING,
+          "text-ring": state === LOCALIZED_TEXT.STATE.COMPLETE,
         })}
         strokeWidth={1.75}
       />

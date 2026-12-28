@@ -7,12 +7,13 @@ description: "Додавайте простори імен і ключі пов�
 
 ## Типи просторів імен
 
-| Простір імен                                                       | Хто завантажує                                                                                                      |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| `common`, `components.*`, `dashboard.*`, `errors*`, `navigation.*` | `beforeLoad` кореневого маршруту, на кожній сторінці                                                                |
-| `pages.*`                                                          | Маршрут сторінки, який його оголошує                                                                                |
-| Простори layout, наприклад `auth.validations`                      | Маршрут layout (`src/routes/auth.tsx`, `admin.tsx`, `app.tsx`, …), який перелічує й простори імен інших можливостей |
-| `emails.*`                                                         | Сценарій використання, що надсилає лист, лише на сервері                                                            |
+| Простір імен                                        | Хто завантажує                                                                                                      |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `common`, `components.*`, `errors*`, `navigation.*` | `beforeLoad` кореневого маршруту, на кожній сторінці, крім тих, що в `I18N.SIGNED_IN_NAMESPACES`                    |
+| `dashboard.*` та інші `I18N.SIGNED_IN_NAMESPACES`   | Маршрути layout `app` і `admin`                                                                                     |
+| `pages.*`                                           | Маршрут сторінки, який його оголошує                                                                                |
+| Простори layout, наприклад `auth.validations`       | Маршрут layout (`src/routes/auth.tsx`, `admin.tsx`, `app.tsx`, …), який перелічує й простори імен інших можливостей |
+| `emails.*`                                          | Сценарій використання, що надсилає лист, лише на сервері                                                            |
 
 ## Додайте ключ
 
@@ -20,32 +21,20 @@ description: "Додавайте простори імен і ключі пов�
 
 ## Додайте простір імен сторінки
 
-1. Створіть `messages/<locale>/pages.<feature>.<page>.json` для кожної мови. Кожен простір імен сторінки має `metadata.title` і `metadata.description`; `loadPageMetadata` читає їх для заголовка документа й форматує з назвою застосунку як `{appName}`.
+1. Створіть `messages/<locale>/pages.<feature>.<page>.json` для кожної мови. Кожен простір імен сторінки має `metadata.title` і `metadata.description`; `pageHead` читає їх для заголовка документа й форматує з назвою застосунку як `{appName}`.
 2. Оголосіть і завантажте його в маршруті:
 
 ```tsx title="src/routes/_site._marketing.terms.tsx"
-const NAMESPACE = "pages.legal.terms"
-
 export const Route = createFileRoute("/_site/_marketing/terms")({
   component: TermsPage,
 
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-
-    return { locale, metadata }
-  },
-
-  head: pageHead(ROUTES.TERMS),
+  head: pageHead,
   pendingComponent: LegalPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.LEGAL.TERMS },
 })
 ```
 
-Маршрути layout оголошують `const NAMESPACES = [...] as const`, заздалегідь завантажують їх у loader і перелічують у `staticData`. Оголошений простір імен без файлу кидає помилку `No messages/<locale>/<namespace>.json`.
+Маршрут layout перелічує в `staticData.sharedNamespaces` простори імен, спільні для сторінок під ним. Оголошений простір імен без файлу кидає помилку `messages/<locale>/<namespace>.json does not exist.`
 
 ## Використовуйте повідомлення в компонентах
 
@@ -53,7 +42,7 @@ export const Route = createFileRoute("/_site/_marketing/terms")({
 - Якщо компоненту потрібні ключі з двох непов’язаних просторів імен, обмежте `t` їхнім спільним батьківським простором або викличте `useTranslations()` і використовуйте повні ключі, як це робить `sign-in-form.tsx`.
 - Компоненти самі читають свої повідомлення; батьківські компоненти ніколи не передають мітки через props.
 - Форматований текст використовує `t.rich("key", TAGS)` з мапою тегів, оголошеною як константа на рівні модуля, наприклад `LEGAL_TAGS` у `src/presentation/components/custom/auth/sign-up-consent.tsx`.
-- `getCurrentLocale()` повертає мову і на сервері, і в браузері. `useFormatter` форматує дати й числа для цієї мови в часовому поясі користувача, який увійшов, з іменованими форматами дат з `I18N.FORMATS`.
+- `getCurrentLocale()` повертає мову і на сервері, і в браузері. `useFormat` форматує дати й числа для цієї мови в часовому поясі користувача, який увійшов, з іменованими форматами дат з `I18N.FORMATS`.
 
 ## Перевірте
 

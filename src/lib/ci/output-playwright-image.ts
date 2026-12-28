@@ -1,5 +1,7 @@
 import process from "node:process"
 
-import { PLAYWRIGHT_IMAGE_OUTPUT, declaredPlaywrightImage } from "~/src/lib/dependencies/playwright-image"
+import { PLAYWRIGHT_IMAGE } from "~/src/modules/_core/constants/playwright-image"
 
-process.stdout.write(`${PLAYWRIGHT_IMAGE_OUTPUT}=${declaredPlaywrightImage()}\n`)
+import { declaredPlaywrightImage } from "~/src/lib/dependencies/playwright-image"
+
+process.stdout.write(`${PLAYWRIGHT_IMAGE.OUTPUT}=${declaredPlaywrightImage()}\n`)

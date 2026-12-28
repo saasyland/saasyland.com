@@ -2,16 +2,17 @@ import { type ComponentProps, type JSX, useCallback, useState } from "react"
 import { preload } from "react-dom"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
-import { LANDING_VIDEO_SIZES, type LandingVideoId } from "~/src/data/landing-videos"
+import { LANDING_VIDEOS } from "~/src/modules/_core/constants/landing-videos"
+import type { LandingVideos } from "~/src/modules/_core/types/landing-videos"
 
 import { landingMedia, landingPosterSrcSet, playWhileVisible } from "~/src/lib/landing/landing-media"
 
 interface ConceptLoopProps extends ComponentProps<"div"> {
   readonly isDecorative?: boolean
   readonly label: string
-  readonly name: Exclude<LandingVideoId, "course-tour">
+  readonly name: Exclude<LandingVideos["id"], "course-tour">
   readonly offsetSeconds?: number
   readonly preloadMedia?: string
   readonly sizes: string
@@ -31,8 +32,8 @@ export const ConceptLoop = ({
 
   const locale = getCurrentLocale()
   const poster = landingMedia({ file: `${name}.webp`, locale })
-  const posterSrcSet = landingPosterSrcSet({ format: "webp", locale, name })
-  const { height, width } = LANDING_VIDEO_SIZES[name]
+  const posterSrcSet = landingPosterSrcSet({ format: LANDING_VIDEOS.POSTER_FORMAT.WEBP, locale, name })
+  const { height, width } = LANDING_VIDEOS.SIZES[name]
   const isAboveTheFold = Boolean(preloadMedia)
 
   if (isAboveTheFold) {

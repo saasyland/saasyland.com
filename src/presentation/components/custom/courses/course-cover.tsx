@@ -2,7 +2,7 @@ import type { ComponentProps, JSX } from "react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { COURSE_COVER_SIZE } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { courseCoverImage } from "~/src/modules/course/course.cover"
 import type { Course } from "~/src/modules/course/course.types"
 
@@ -26,12 +26,12 @@ export const CourseCover = ({ "aria-hidden": ariaHidden, className, course, isPr
         data-slot="course-cover"
         decoding="async"
         fetchPriority={isPriority ? "high" : "auto"}
-        height={COURSE_COVER_SIZE.height}
+        height={COURSE.COVER.SIZE.height}
         loading={isPriority ? "eager" : "lazy"}
         sizes={sizes}
         src={cover.src}
         srcSet={cover.srcSet}
-        width={COURSE_COVER_SIZE.width}
+        width={COURSE.COVER.SIZE.width}
       />
     )
   }

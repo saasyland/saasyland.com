@@ -3,8 +3,8 @@ import type { JSX } from "react"
 import { Lock } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
-import { useLessonPage } from "~/src/hooks/use-lesson-page"
+import { useCourseAccessNames } from "~/src/hooks/courses/use-course-access-names"
+import { useLessonPage } from "~/src/hooks/courses/use-lesson-page"
 
 import { CourseLicenseLink } from "~/src/presentation/components/custom/courses/course-license-link"
 import { CourseLicensePrice } from "~/src/presentation/components/custom/courses/course-license-price"

@@ -1,21 +1,21 @@
 import { QueryClient, defaultScheduler, notifyManager } from "@tanstack/react-query"
-import { act, cleanup, fireEvent, screen, within } from "@testing-library/react"
+import { act, fireEvent, screen, within } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { formattedText, getTestMessages, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { LICENSE_KEY_WAIT_MS, LICENSE_POLL_MS, LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { CLI } from "~/src/modules/_core/constants/cli"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 import { currentLicenseKeyQuery } from "~/src/modules/license/use-cases/get-current-license-key"
 import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-import { CLI_SETUP_LINES } from "~/src/data/cli"
-
 import { present } from "~/src/lib/testing/lib/present"
-import { renderWithRouter } from "~/src/lib/testing/lib/render"
+import { renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { GetStarted } from "~/src/presentation/components/custom/app/license/get-started"
 
@@ -57,7 +57,7 @@ vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (im
 
 const confirmedSession = createAuthSessionFixture()
 
-const unconfirmedSession = { ...confirmedSession, user: { ...confirmedSession.user, emailVerified: false } }
+const unconfirmedSession = createAuthSessionFixture({ emailVerified: false })
 
 const NO_KEY = { isPending: false }
 const PENDING_KEY = { isPending: true }
@@ -74,8 +74,8 @@ const license = (fields: Partial<License["select"]> = {}): License["select"] => 
   polarLicenseKeyId: "polar-license-1",
   polarOrderId: "order-1",
   purchaseCreatedAt: new Date("2026-11-13T10:00:00Z"),
-  status: LICENSE_STATUS.ACTIVE,
-  tier: LICENSE_TIER.COMPLETE,
+  status: LICENSE.STATUS.ACTIVE,
+  tier: LICENSE.TIER.COMPLETE,
   updatedAt: new Date("2026-11-13T10:00:00Z"),
   userId: "user-1",
   withdrawalConsentAt: null,
@@ -101,7 +101,11 @@ const renderChecklist = ({
   return renderWithRouter({
     queryClient,
     ui: (
-      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+      <IntlProvider
+        locale={I18N.SUPPORTED_LOCALE.EN_US}
+        messages={getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)}
+        timeZone={I18N.DEFAULT_TIMEZONE}
+      >
         <GetStarted includesKey={includesKey} />
       </IntlProvider>
     ),
@@ -117,7 +121,7 @@ const checklist = () => screen.getByRole("region", { name: setup.title })
 const stepStates = () =>
   within(checklist())
     .getAllByRole("listitem")
-    .map((item) => within(item).queryByText(setup.done) !== null)
+    .map((item) => Boolean(within(item).queryByText(setup.done)))
 
 const stepMarkers = () =>
   within(checklist())
@@ -140,10 +144,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  cleanup()
   notifyManager.setScheduler(defaultScheduler)
-  vi.unstubAllGlobals()
-  vi.useRealTimers()
 })
 
 describe("the steps from a licence to a first project", () => {
@@ -185,7 +186,7 @@ describe("the steps from a licence to a first project", () => {
     expect(screen.getByText(LICENSE_KEY)).toBeVisible()
     expect(screen.getByRole("button", { name: copy.key })).toBeEnabled()
 
-    for (const { command } of CLI_SETUP_LINES) {
+    for (const { command } of CLI.SETUP_LINES) {
       expect(screen.getByText(command)).toBeVisible()
       expect(screen.getByRole("button", { name: formattedText({ message: copy.command, values: { command } }) })).toBeEnabled()
     }
@@ -206,20 +207,20 @@ describe("the steps from a licence to a first project", () => {
     expect(stepStates()).toStrictEqual([true, true, false, false])
 
     currentLicenseMock.mockResolvedValue({ license: license({ activatedAt: new Date("2026-11-13T10:05:00Z") }) })
-    await advance(LICENSE_POLL_MS.SETUP)
+    await advance(LICENSE.POLL_MS.SETUP)
 
     expect(stepStates()).toStrictEqual([true, true, true, false])
 
     const done = license({ activatedAt: new Date("2026-11-13T10:05:00Z"), deliveredAt: new Date("2026-11-13T10:07:00Z") })
     currentLicenseMock.mockResolvedValue({ license: done })
-    await advance(LICENSE_POLL_MS.SETUP)
+    await advance(LICENSE.POLL_MS.SETUP)
 
     expect(stepStates()).toStrictEqual([true, true, true, true])
     expect(screen.getByRole("progressbar", { name: nameMatching("4 of 4 done") })).toHaveAttribute("aria-valuenow", "4")
 
     const calls = currentLicenseMock.mock.calls.length
     const keyCalls = licenseKeyMock.mock.calls.length
-    await advance(LICENSE_POLL_MS.SETUP * 2)
+    await advance(LICENSE.POLL_MS.SETUP * 2)
 
     expect(currentLicenseMock).toHaveBeenCalledTimes(calls)
     expect(licenseKeyMock).toHaveBeenCalledTimes(keyCalls)
@@ -236,7 +237,7 @@ describe("the steps from a licence to a first project", () => {
 
     currentLicenseMock.mockResolvedValue({ license: license() })
     licenseKeyMock.mockResolvedValue({ isPending: false, key: LICENSE_KEY })
-    await advance(LICENSE_POLL_MS.KEY)
+    await advance(LICENSE.POLL_MS.KEY)
 
     expect(screen.getByText(LICENSE_KEY)).toBeVisible()
     expect(screen.getByRole("button", { name: copy.key })).toBeEnabled()
@@ -248,7 +249,7 @@ describe("the steps from a licence to a first project", () => {
     licenseKeyMock.mockResolvedValue(PENDING_KEY)
     renderChecklist({ licenseKey: PENDING_KEY, owned: pending })
 
-    await advance(LICENSE_KEY_WAIT_MS)
+    await advance(LICENSE.KEY.WAIT_MS)
 
     expect(within(checklist()).getByRole("button", { name: pagesLicenseMessages.keyDelayed.retry })).toBeVisible()
     expect(within(checklist()).queryByText(setup.steps.key.pending)).toBeNull()
@@ -267,12 +268,12 @@ describe("the steps from a licence to a first project", () => {
     expect(screen.queryByRole("button", { name: copy.key })).toBeNull()
     expect(stepStates()).toStrictEqual([true, false, false, false])
 
-    for (const { command } of CLI_SETUP_LINES) {
+    for (const { command } of CLI.SETUP_LINES) {
       expect(screen.getByRole("button", { name: formattedText({ message: copy.command, values: { command } }) })).toBeEnabled()
     }
   })
 
-  it.each([LICENSE_STATUS.REFUNDED, LICENSE_STATUS.REVOKED])("shows nothing for a %s licence", (status) => {
+  it.each([LICENSE.STATUS.REFUNDED, LICENSE.STATUS.REVOKED])("shows nothing for a %s licence", (status) => {
     const { container } = renderChecklist({ owned: license({ status }) })
 
     expect(container).toBeEmptyDOMElement()

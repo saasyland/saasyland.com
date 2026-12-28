@@ -1,10 +1,10 @@
-import { LANDING_VIDEO_SIZES } from "../../../../src/data/landing-videos"
+import { LANDING_VIDEOS } from "../../../../src/modules/_core/constants/landing-videos"
 
 import { useCurrentFrame } from "remotion"
 
 import { CHART, chartX, meteredPath, progressAt } from "../../lib/cost-curve"
 
-const { height, width } = LANDING_VIDEO_SIZES["cost-curve"]
+const { height, width } = LANDING_VIDEOS.SIZES["cost-curve"]
 
 const FILL_ID = "metered-fill"
 const OWNED_Y = CHART.BOTTOM - 3

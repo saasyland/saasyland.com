@@ -1,9 +1,10 @@
 import { isNotFound } from "@tanstack/react-router"
 import { eq } from "drizzle-orm"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import {
@@ -15,23 +16,23 @@ import {
   seedCatalogue,
   takeVideoOff,
 } from "~/src/modules/course/__test__/fixtures/catalogue"
-import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
 import { catalogueQuery } from "~/src/modules/course/use-cases/get-catalogue"
 import { courseQuery } from "~/src/modules/course/use-cases/get-course"
-import { LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 
 import { executeQuery } from "~/src/lib/testing/lib/query"
 import { signInAs, signOut, visitAs } from "~/src/lib/testing/lib/session"
 
-vi.mock(import("~/src/modules/lesson/lesson.viewer"), async (importOriginal) => {
+vi.mock(import("~/src/modules/lesson/lesson.server"), async (importOriginal) => {
   const { withTestCourseAccess } = await import("~/src/modules/course/__test__/fixtures/course-access")
 
   return withTestCourseAccess(importOriginal)
 })
 
 const lockedBySlug = async () => {
-  const page = await executeQuery(courseQuery({ locale: "en-US", slug: "the-walkthrough" }))
+  const page = await executeQuery(courseQuery({ locale: I18N.SUPPORTED_LOCALE.EN_US, slug: "the-walkthrough" }))
 
   return Object.fromEntries(page.chapters.flatMap(({ lessons }) => lessons).map(({ locked, slug }) => [slug, locked]))
 }
@@ -40,15 +41,11 @@ beforeEach(async () => {
   await seedCatalogue()
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
 describe("getCatalogue", () => {
   it("lists published courses in order with their size, free lessons and paid lessons", async () => {
     signOut()
 
-    const catalogue = await executeQuery(catalogueQuery({ locale: "en-US" }))
+    const catalogue = await executeQuery(catalogueQuery({ locale: I18N.SUPPORTED_LOCALE.EN_US }))
 
     expect(catalogue.viewer).toStrictEqual({ mustConfirmEmail: false, signedIn: false, unlocked: false })
     expect(catalogue.courses).toStrictEqual([
@@ -56,11 +53,11 @@ describe("getCatalogue", () => {
         completed: 0,
         cover: null,
         durationMs: 375_000,
-        icon: COURSE_ICON.BOOK_OPEN,
+        icon: COURSE.ICON.BOOK_OPEN,
         id: IDS.COURSE,
-        kind: COURSE_KIND.COURSE,
+        kind: COURSE.KIND.COURSE,
         lessons: 4,
-        level: COURSE_LEVEL.BEGINNER,
+        level: COURSE.LEVEL.BEGINNER,
         paid: 1,
         previews: 1,
         recorded: 3,
@@ -72,11 +69,11 @@ describe("getCatalogue", () => {
         completed: 0,
         cover: null,
         durationMs: 0,
-        icon: COURSE_ICON.BOOK_OPEN,
+        icon: COURSE.ICON.BOOK_OPEN,
         id: IDS.TUTORIAL,
-        kind: COURSE_KIND.TUTORIAL,
+        kind: COURSE.KIND.TUTORIAL,
         lessons: 0,
-        level: COURSE_LEVEL.BEGINNER,
+        level: COURSE.LEVEL.BEGINNER,
         paid: 0,
         previews: 0,
         recorded: 0,
@@ -94,7 +91,7 @@ describe("getCatalogue", () => {
 
     const {
       courses: [walkthrough],
-    } = await executeQuery(catalogueQuery({ locale: "en-US" }))
+    } = await executeQuery(catalogueQuery({ locale: I18N.SUPPORTED_LOCALE.EN_US }))
 
     expect(walkthrough).toMatchObject({ lessons: 4, paid: 0, previews: 0, recorded: 1 })
   })
@@ -105,17 +102,17 @@ describe("getCatalogue", () => {
 
     const {
       courses: [walkthrough],
-    } = await executeQuery(catalogueQuery({ locale: "en-US" }))
+    } = await executeQuery(catalogueQuery({ locale: I18N.SUPPORTED_LOCALE.EN_US }))
 
     expect(walkthrough).toMatchObject({ durationMs: 250_000, lessons: 4, previews: 1, recorded: 3 })
   })
 
   it("counts the lessons the viewer has completed and says that course access opens the paid ones", async () => {
-    signInAs({ userId: USERS.ENTITLED })
+    signInAs({ id: USERS.ENTITLED })
     await recordProgress({ completedAt: new Date(), lessonId: LESSON_IDS.PREVIEW, positionMs: 0, userId: USERS.ENTITLED })
     await recordProgress({ lessonId: LESSON_IDS.ACCOUNT, positionMs: 1000, userId: USERS.ENTITLED })
 
-    const { courses, viewer } = await executeQuery(catalogueQuery({ locale: "en-US" }))
+    const { courses, viewer } = await executeQuery(catalogueQuery({ locale: I18N.SUPPORTED_LOCALE.EN_US }))
 
     expect(viewer).toStrictEqual({ mustConfirmEmail: false, signedIn: true, unlocked: true })
     expect(courses.map(({ completed, slug }) => [slug, completed])).toStrictEqual([
@@ -127,7 +124,7 @@ describe("getCatalogue", () => {
   it("localizes titles and falls back to English", async () => {
     signOut()
 
-    const { courses } = await executeQuery(catalogueQuery({ locale: "pl-PL" }))
+    const { courses } = await executeQuery(catalogueQuery({ locale: I18N.SUPPORTED_LOCALE.PL_PL }))
 
     expect(courses.map(({ summary, title }) => [title, summary])).toStrictEqual([
       ["Przewodnik", "Jak to działa."],
@@ -140,14 +137,14 @@ describe("getCourse", () => {
   it("returns chapters in order with published lessons only", async () => {
     signOut()
 
-    const page = await executeQuery(courseQuery({ locale: "pl-PL", slug: "the-walkthrough" }))
+    const page = await executeQuery(courseQuery({ locale: I18N.SUPPORTED_LOCALE.PL_PL, slug: "the-walkthrough" }))
 
     expect(page.course).toStrictEqual({
       cover: null,
-      icon: COURSE_ICON.BOOK_OPEN,
+      icon: COURSE.ICON.BOOK_OPEN,
       id: IDS.COURSE,
-      kind: COURSE_KIND.COURSE,
-      level: COURSE_LEVEL.BEGINNER,
+      kind: COURSE.KIND.COURSE,
+      level: COURSE.LEVEL.BEGINNER,
       materials: 0,
       outcomes: [],
       prerequisites: [],
@@ -169,22 +166,22 @@ describe("getCourse", () => {
     await db
       .update(course)
       .set({
-        icon: COURSE_ICON.ROCKET,
-        level: COURSE_LEVEL.ADVANCED,
-        outcomes: { "en-US": ["Ship it", "Sell it"], "pl-PL": ["Wdróż"] },
-        prerequisites: { "en-US": ["TypeScript"] },
+        icon: COURSE.ICON.ROCKET,
+        level: COURSE.LEVEL.ADVANCED,
+        outcomes: { [I18N.SUPPORTED_LOCALE.EN_US]: ["Ship it", "Sell it"], [I18N.SUPPORTED_LOCALE.PL_PL]: ["Wdróż"] },
+        prerequisites: { [I18N.SUPPORTED_LOCALE.EN_US]: ["TypeScript"] },
       })
       .where(eq(course.id, IDS.COURSE))
     await db
       .update(chapter)
-      .set({ summary: { "en-US": "The basics.", "pl-PL": "Podstawy." } })
+      .set({ summary: { [I18N.SUPPORTED_LOCALE.EN_US]: "The basics.", [I18N.SUPPORTED_LOCALE.PL_PL]: "Podstawy." } })
       .where(eq(chapter.id, IDS.CHAPTER_ONE))
 
-    const page = await executeQuery(courseQuery({ locale: "pl-PL", slug: "the-walkthrough" }))
+    const page = await executeQuery(courseQuery({ locale: I18N.SUPPORTED_LOCALE.PL_PL, slug: "the-walkthrough" }))
 
     expect(page.course).toMatchObject({
-      icon: COURSE_ICON.ROCKET,
-      level: COURSE_LEVEL.ADVANCED,
+      icon: COURSE.ICON.ROCKET,
+      level: COURSE.LEVEL.ADVANCED,
       outcomes: ["Wdróż"],
       prerequisites: ["TypeScript"],
     })
@@ -196,11 +193,11 @@ describe("getCourse", () => {
     await takeVideoOff(LESSON_IDS.PREVIEW)
     await makeTextLesson(LESSON_IDS.ACCOUNT)
 
-    const page = await executeQuery(courseQuery({ locale: "en-US", slug: "the-walkthrough" }))
+    const page = await executeQuery(courseQuery({ locale: I18N.SUPPORTED_LOCALE.EN_US, slug: "the-walkthrough" }))
 
     expect(page.chapters[0]?.lessons).toMatchObject([
-      { durationMs: null, format: LESSON_FORMAT.VIDEO, locked: false, recording: true, slug: "boundaries" },
-      { durationMs: null, format: LESSON_FORMAT.TEXT, recording: false, slug: "sessions" },
+      { durationMs: null, format: LESSON.FORMAT.VIDEO, locked: false, recording: true, slug: "boundaries" },
+      { durationMs: null, format: LESSON.FORMAT.TEXT, recording: false, slug: "sessions" },
     ])
   })
 
@@ -209,12 +206,12 @@ describe("getCourse", () => {
     {
       expected: { billing: true, boundaries: false, coverage: true, sessions: false },
       name: "an account without course access",
-      visit: visitAs({ userId: USERS.VISITOR }),
+      visit: visitAs({ id: USERS.VISITOR }),
     },
     {
       expected: { billing: false, boundaries: false, coverage: false, sessions: false },
       name: "an account an area grants course access",
-      visit: visitAs({ userId: USERS.ENTITLED }),
+      visit: visitAs({ id: USERS.ENTITLED }),
     },
   ])("locks lessons for $name", async ({ expected, visit }) => {
     visit()
@@ -223,18 +220,18 @@ describe("getCourse", () => {
   })
 
   it("unlocks everything for staff", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
     expect(Object.values(await lockedBySlug())).toStrictEqual([false, false, false, false])
   })
 
   it("returns the viewer's own progress", async () => {
-    signInAs({ userId: USERS.ENTITLED })
+    signInAs({ id: USERS.ENTITLED })
     await recordProgress({ completedAt: new Date(), lessonId: LESSON_IDS.PREVIEW, positionMs: 0, userId: USERS.ENTITLED })
     await recordProgress({ lessonId: LESSON_IDS.ACCOUNT, positionMs: 42_000, userId: USERS.ENTITLED })
     await recordProgress({ completedAt: new Date(), lessonId: LESSON_IDS.PAID, positionMs: 0, userId: USERS.VISITOR })
 
-    const page = await executeQuery(courseQuery({ locale: "en-US", slug: "the-walkthrough" }))
+    const page = await executeQuery(courseQuery({ locale: I18N.SUPPORTED_LOCALE.EN_US, slug: "the-walkthrough" }))
     const lessons = page.chapters.flatMap((entry) => entry.lessons)
 
     expect(lessons.map(({ completed, positionMs, slug }) => [slug, completed, positionMs])).toStrictEqual([
@@ -249,15 +246,17 @@ describe("getCourse", () => {
   it.each(["unreleased", "missing"])("reports %s as not found", async (slug) => {
     signOut()
 
-    await expect(executeQuery(courseQuery({ locale: "en-US", slug }))).rejects.toSatisfy(isNotFound)
+    await expect(executeQuery(courseQuery({ locale: I18N.SUPPORTED_LOCALE.EN_US, slug }))).rejects.toSatisfy(isNotFound)
   })
 
   it("lists a course without chapters and a chapter without published lessons", async () => {
     signOut()
 
-    const empty = await executeQuery(courseQuery({ locale: "en-US", slug: "one-off" }))
-    await db.insert(chapter).values({ courseId: IDS.TUTORIAL, id: "01960000-0000-7000-8000-00000000c199", title: { "en-US": "Soon" } })
-    const upcoming = await executeQuery(courseQuery({ locale: "en-US", slug: "one-off" }))
+    const empty = await executeQuery(courseQuery({ locale: I18N.SUPPORTED_LOCALE.EN_US, slug: "one-off" }))
+    await db
+      .insert(chapter)
+      .values({ courseId: IDS.TUTORIAL, id: "01960000-0000-7000-8000-00000000c199", title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Soon" } })
+    const upcoming = await executeQuery(courseQuery({ locale: I18N.SUPPORTED_LOCALE.EN_US, slug: "one-off" }))
 
     expect(empty.chapters).toStrictEqual([])
     expect(upcoming.chapters).toStrictEqual([{ id: "01960000-0000-7000-8000-00000000c199", lessons: [], summary: "", title: "Soon" }])

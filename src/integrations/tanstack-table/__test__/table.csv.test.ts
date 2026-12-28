@@ -4,7 +4,7 @@ import { csvOf } from "~/src/integrations/tanstack-table/table.csv"
 
 const BYTE_ORDER_MARK = "﻿"
 
-describe("csv", () => {
+describe(csvOf, () => {
   it("writes a byte order mark, comma-separated cells and a line break after every row", () => {
     expect(
       csvOf([

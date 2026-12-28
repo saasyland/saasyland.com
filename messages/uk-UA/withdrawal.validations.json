@@ -1,8 +1,8 @@
 {
   "nameRequired": "Вкажіть ім’я.",
-  "nameMaxLength": "Максимальна кількість символів в імені — {max, number}.",
+  "nameMaxLength": "Максимальна кількість символів в імені — {nameMaxLength, number}.",
   "emailInvalid": "Введіть дійсну адресу електронної пошти.",
-  "emailMaxLength": "Максимальна кількість символів в адресі електронної пошти — {max, number}.",
+  "emailMaxLength": "Максимальна кількість символів в адресі електронної пошти — {emailMaxLength, number}.",
   "referenceRequired": "Вкажіть номер замовлення.",
-  "referenceMaxLength": "Максимальна кількість символів у номері замовлення — {max, number}."
+  "referenceMaxLength": "Максимальна кількість символів у номері замовлення — {referenceMaxLength, number}."
 }

@@ -1,4 +1,4 @@
-import { ADMIN_DASHBOARD_ACTIONS } from "../../../../src/data/navigation"
+import { ADMIN_NAVIGATION } from "../../../../src/modules/_core/constants/admin-navigation"
 
 import { MailQuestion, Package, UsersRound } from "lucide-react"
 import { useFormatter, useTranslations } from "use-intl/react"
@@ -21,7 +21,7 @@ export function DashboardScene() {
     <div className="flex flex-col gap-8">
       <PageTitle title={t("pages.admin.dashboard.metadata.title")}>
         <div className="flex gap-2">
-          {ADMIN_DASHBOARD_ACTIONS.map(({ icon: Icon, label }) => (
+          {ADMIN_NAVIGATION.DASHBOARD_ACTIONS.map(({ icon: Icon, label }) => (
             <Button key={label} variant="outline">
               <Icon />
               {t(label)}

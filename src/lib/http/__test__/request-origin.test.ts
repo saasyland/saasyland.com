@@ -1,8 +1,8 @@
 import { getRequest } from "@tanstack/react-start/server"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 
 import { trustedRequestOrigin } from "~/src/lib/http/request-origin"
 
@@ -12,19 +12,15 @@ const PULL_REQUEST_PREVIEW = `https://pr-577-${APP_SLUG}-preview.${APP_WORKERS_D
 
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
-afterEach(() => {
-  vi.unstubAllEnvs()
-})
-
 describe("trusted request origin", () => {
   it.each([
-    { mode: ENVIRONMENT.PRODUCTION, origin: APP_URL },
-    { mode: ENVIRONMENT.PREVIEW, origin: `https://${APP_PREVIEW_DOMAIN}` },
-    { mode: ENVIRONMENT.PREVIEW, origin: PULL_REQUEST_PREVIEW },
-    { mode: ENVIRONMENT.DEVELOPMENT, origin: "http://localhost:3000" },
-    { mode: ENVIRONMENT.DEVELOPMENT, origin: "http://127.0.0.1:3000" },
-    { mode: ENVIRONMENT.TEST, origin: "http://127.0.0.1:3020" },
-    { mode: ENVIRONMENT.TEST, origin: "http://localhost:3029" },
+    { mode: ENVIRONMENT.NAME.PRODUCTION, origin: APP_URL },
+    { mode: ENVIRONMENT.NAME.PREVIEW, origin: `https://${APP_PREVIEW_DOMAIN}` },
+    { mode: ENVIRONMENT.NAME.PREVIEW, origin: PULL_REQUEST_PREVIEW },
+    { mode: ENVIRONMENT.NAME.DEVELOPMENT, origin: "http://localhost:3000" },
+    { mode: ENVIRONMENT.NAME.DEVELOPMENT, origin: "http://127.0.0.1:3000" },
+    { mode: ENVIRONMENT.NAME.TEST, origin: "http://127.0.0.1:3020" },
+    { mode: ENVIRONMENT.NAME.TEST, origin: "http://localhost:3029" },
   ])("accepts $origin, a host the $mode build trusts", ({ mode, origin }) => {
     vi.stubEnv("MODE", mode)
     vi.mocked(getRequest).mockReturnValue(new Request(`${origin}/_serverFn/request?unrelated=value`))
@@ -33,17 +29,17 @@ describe("trusted request origin", () => {
   })
 
   it.each([
-    { mode: ENVIRONMENT.PRODUCTION, origin: `https://${APP_PREVIEW_DOMAIN}` },
-    { mode: ENVIRONMENT.PRODUCTION, origin: `http://${APP_DOMAIN}` },
-    { mode: ENVIRONMENT.PRODUCTION, origin: "http://localhost:3000" },
-    { mode: ENVIRONMENT.PRODUCTION, origin: `${APP_URL}.example.test` },
-    { mode: ENVIRONMENT.PREVIEW, origin: `https://${APP_SLUG}-preview.account.workers.dev` },
-    { mode: ENVIRONMENT.PREVIEW, origin: `https://${APP_SLUG}-preview.${APP_WORKERS_DEV_DOMAIN}` },
-    { mode: ENVIRONMENT.PRODUCTION, origin: PULL_REQUEST_PREVIEW },
-    { mode: ENVIRONMENT.DEVELOPMENT, origin: "http://127.0.0.1:3020" },
-    { mode: ENVIRONMENT.DEVELOPMENT, origin: "https://example.test" },
-    { mode: ENVIRONMENT.TEST, origin: "ftp://localhost:3000" },
-    { mode: ENVIRONMENT.TEST, origin: "http://127.0.0.1:3030" },
+    { mode: ENVIRONMENT.NAME.PRODUCTION, origin: `https://${APP_PREVIEW_DOMAIN}` },
+    { mode: ENVIRONMENT.NAME.PRODUCTION, origin: `http://${APP_DOMAIN}` },
+    { mode: ENVIRONMENT.NAME.PRODUCTION, origin: "http://localhost:3000" },
+    { mode: ENVIRONMENT.NAME.PRODUCTION, origin: `${APP_URL}.example.test` },
+    { mode: ENVIRONMENT.NAME.PREVIEW, origin: `https://${APP_SLUG}-preview.account.workers.dev` },
+    { mode: ENVIRONMENT.NAME.PREVIEW, origin: `https://${APP_SLUG}-preview.${APP_WORKERS_DEV_DOMAIN}` },
+    { mode: ENVIRONMENT.NAME.PRODUCTION, origin: PULL_REQUEST_PREVIEW },
+    { mode: ENVIRONMENT.NAME.DEVELOPMENT, origin: "http://127.0.0.1:3020" },
+    { mode: ENVIRONMENT.NAME.DEVELOPMENT, origin: "https://example.test" },
+    { mode: ENVIRONMENT.NAME.TEST, origin: "ftp://localhost:3000" },
+    { mode: ENVIRONMENT.NAME.TEST, origin: "http://127.0.0.1:3030" },
   ])("rejects $origin in the $mode build", ({ mode, origin }) => {
     vi.stubEnv("MODE", mode)
     vi.mocked(getRequest).mockReturnValue(new Request(origin))

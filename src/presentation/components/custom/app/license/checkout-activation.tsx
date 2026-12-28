@@ -7,13 +7,14 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { hasReachedTier } from "~/src/modules/license/license.upgrades"
-import { licenseSearchSchema } from "~/src/modules/license/license.zod"
+import { LICENSE } from "~/src/modules/license/license.constants"
+import { hasReachedTier } from "~/src/modules/license/license.utils"
+import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 
-import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
-import { useCelebration } from "~/src/hooks/use-celebration"
-import { useDeadline } from "~/src/hooks/use-deadline"
+import { useAuthRedirect } from "~/src/hooks/auth/use-auth-redirect"
+import { useDeadline } from "~/src/hooks/browser/use-deadline"
+import { useCelebration } from "~/src/hooks/license/use-celebration"
 
 import { Button, buttonVariants } from "~/src/presentation/components/shadcn/button"
 import { Spinner } from "~/src/presentation/components/shadcn/spinner"
@@ -22,10 +23,6 @@ import { CheckoutActivationPanel } from "~/src/presentation/components/custom/ap
 import { GetStarted } from "~/src/presentation/components/custom/app/license/get-started"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
-
-export const ACTIVATION_POLL_MS = 2000
-
-export const ACTIVATION_TIMEOUT_MS = 60_000
 
 const EMAIL_TAGS = {
   email: CONTACT_EMAIL,
@@ -43,15 +40,15 @@ const EMAIL_TAGS = {
 export const CheckoutActivation = (): JSX.Element => {
   const t = useTranslations()
 
-  const { checkoutId, tier } = useLocation({ select: (location) => licenseSearchSchema.parse(location.search) })
+  const { checkoutId, tier } = useLocation({ select: (location) => licenseZodSchemas.licenseSearch.parse(location.search) })
 
-  const hasTimedOut = useDeadline(ACTIVATION_TIMEOUT_MS)
+  const hasTimedOut = useDeadline(LICENSE.ACTIVATION_TIMEOUT_MS)
 
-  const { redirect = "" } = useAuthRedirect()
+  const { redirect } = useAuthRedirect()
 
   const { data, isRefetching, refetch } = useSuspenseQuery({
     ...currentLicenseQuery,
-    refetchInterval: ({ state }) => (hasReachedTier(state.data?.license, tier) || hasTimedOut ? false : ACTIVATION_POLL_MS),
+    refetchInterval: ({ state }) => (hasReachedTier(state.data?.license, tier) || hasTimedOut ? false : LICENSE.POLL_MS.ACTIVATION),
   })
 
   useCelebration(hasReachedTier(data.license, tier))
@@ -64,7 +61,7 @@ export const CheckoutActivation = (): JSX.Element => {
           icon={<CircleCheck className="size-4.5" strokeWidth={2.25} />}
           title={t("pages.license.activation.active.title")}
         >
-          {redirect !== "" && (
+          {redirect && (
             <a className={cn(buttonVariants({ size: "lg" }), "mt-3 gap-2")} href={redirect}>
               {t("pages.license.activation.active.continue")}
               <ArrowRight aria-hidden className="size-4" />

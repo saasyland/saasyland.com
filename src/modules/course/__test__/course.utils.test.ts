@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL, COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { COURSE } from "~/src/modules/course/course.constants"
 import { courseFormValues } from "~/src/modules/course/course.form"
 import type { Course } from "~/src/modules/course/course.types"
-import { courseLessons, findEditorLesson } from "~/src/modules/course/course.utils"
+import { courseLessons, findEditorLesson, lastOpenedCourse } from "~/src/modules/course/course.utils"
+import { editorLesson } from "~/src/modules/lesson/__test__/fixtures/editor-lesson"
 import { pageLesson } from "~/src/modules/lesson/__test__/fixtures/page-lesson"
-import { LESSON_ACCESS, LESSON_FORMAT, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 
 describe("course utils", () => {
   it("flattens chapters in order", () => {
@@ -21,10 +23,10 @@ describe("course utils", () => {
         ...page,
         course: {
           cover: null,
-          icon: COURSE_ICON.BOOK_OPEN,
+          icon: COURSE.ICON.BOOK_OPEN,
           id: "c",
-          kind: COURSE_KIND.COURSE,
-          level: COURSE_LEVEL.BEGINNER,
+          kind: COURSE.KIND.COURSE,
+          level: COURSE.LEVEL.BEGINNER,
           materials: 0,
           outcomes: [],
           prerequisites: [],
@@ -40,43 +42,27 @@ describe("course utils", () => {
 
 const UPDATED_AT = new Date("2026-11-01T12:00:00Z")
 
-const editorLesson = (id: string): Course["editorLesson"] => ({
-  access: LESSON_ACCESS.PAID,
-  attachments: [],
-  chapterId: "chapter",
-  description: {},
-  format: LESSON_FORMAT.VIDEO,
-  id,
-  keyMoments: [],
-  position: 1,
-  slug: id,
-  status: LESSON_STATUS.DRAFT,
-  summary: { "en-US": id },
-  title: { "en-US": id },
-  video: null,
-})
-
-describe("findEditorLesson", () => {
+describe(findEditorLesson, () => {
   it("finds a lesson of the course in any chapter", () => {
     const editor: Course["editor"] = {
       chapters: [
-        { id: "one", lessons: [editorLesson("a")], position: 1, summary: {}, title: { "en-US": "One" } },
-        { id: "two", lessons: [editorLesson("b")], position: 2, summary: {}, title: { "en-US": "Two" } },
+        { id: "one", lessons: [editorLesson("a")], position: 1, summary: {}, title: { [I18N.SUPPORTED_LOCALE.EN_US]: "One" } },
+        { id: "two", lessons: [editorLesson("b")], position: 2, summary: {}, title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Two" } },
       ],
       course: {
         cover: null,
         createdAt: UPDATED_AT,
-        icon: COURSE_ICON.ROCKET,
+        icon: COURSE.ICON.ROCKET,
         id: "course",
-        kind: COURSE_KIND.COURSE,
-        level: COURSE_LEVEL.BEGINNER,
+        kind: COURSE.KIND.COURSE,
+        level: COURSE.LEVEL.BEGINNER,
         outcomes: {},
         position: 1,
         prerequisites: {},
         slug: "course",
-        status: COURSE_STATUS.DRAFT,
-        summary: { "en-US": "Course" },
-        title: { "en-US": "Course" },
+        status: COURSE.STATUS.DRAFT,
+        summary: { [I18N.SUPPORTED_LOCALE.EN_US]: "Course" },
+        title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Course" },
         updatedAt: UPDATED_AT,
       },
     }
@@ -91,36 +77,70 @@ describe("form values", () => {
     const course: Course["select"] = {
       cover: null,
       createdAt: UPDATED_AT,
-      icon: COURSE_ICON.ROCKET,
+      icon: COURSE.ICON.ROCKET,
       id: "course",
-      kind: COURSE_KIND.COURSE,
-      level: COURSE_LEVEL.BEGINNER,
-      outcomes: { "en-US": ["Ship it", "Deploy"], "pl-PL": ["Wdróż"] },
+      kind: COURSE.KIND.COURSE,
+      level: COURSE.LEVEL.BEGINNER,
+      outcomes: { [I18N.SUPPORTED_LOCALE.EN_US]: ["Ship it", "Deploy"], [I18N.SUPPORTED_LOCALE.PL_PL]: ["Wdróż"] },
       position: 1,
-      prerequisites: { "en-US": ["Bun"] },
+      prerequisites: { [I18N.SUPPORTED_LOCALE.EN_US]: ["Bun"] },
       slug: "course",
-      status: COURSE_STATUS.DRAFT,
-      summary: { "en-US": "Course" },
-      title: { "en-US": "Course" },
+      status: COURSE.STATUS.DRAFT,
+      summary: { [I18N.SUPPORTED_LOCALE.EN_US]: "Course" },
+      title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Course" },
       updatedAt: UPDATED_AT,
     }
 
     expect(courseFormValues(course)).toStrictEqual({
-      icon: COURSE_ICON.ROCKET,
-      kind: COURSE_KIND.COURSE,
-      level: COURSE_LEVEL.BEGINNER,
+      icon: COURSE.ICON.ROCKET,
+      kind: COURSE.KIND.COURSE,
+      level: COURSE.LEVEL.BEGINNER,
       outcomes: {
-        "en-US": [
+        [I18N.SUPPORTED_LOCALE.EN_US]: [
           { id: "0", text: "Ship it" },
           { id: "1", text: "Deploy" },
         ],
-        "pl-PL": [{ id: "0", text: "Wdróż" }],
+        [I18N.SUPPORTED_LOCALE.PL_PL]: [{ id: "0", text: "Wdróż" }],
       },
-      prerequisites: { "en-US": [{ id: "0", text: "Bun" }] },
+      prerequisites: { [I18N.SUPPORTED_LOCALE.EN_US]: [{ id: "0", text: "Bun" }] },
       slug: "course",
-      status: COURSE_STATUS.DRAFT,
-      summary: { "en-US": "Course" },
-      title: { "en-US": "Course" },
+      status: COURSE.STATUS.DRAFT,
+      summary: { [I18N.SUPPORTED_LOCALE.EN_US]: "Course" },
+      title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Course" },
     })
+  })
+})
+
+const courseOf = (overrides: Partial<Course["currentCourse"]>): Course["currentCourse"] => ({
+  completed: 0,
+  cover: null,
+  createdAt: new Date("2026-10-01T09:00:00.000Z"),
+  icon: COURSE.ICON.BOOK_OPEN,
+  id: "course",
+  kind: COURSE.KIND.COURSE,
+  lastOpenedAt: undefined,
+  lessons: 6,
+  level: COURSE.LEVEL.BEGINNER,
+  locked: 0,
+  next: undefined,
+  slug: "the-walkthrough",
+  summary: "How it works.",
+  title: "The walkthrough",
+  ...overrides,
+})
+
+describe(lastOpenedCourse, () => {
+  it("picks the course opened most recently and skips the ones never opened", () => {
+    const older = courseOf({ id: "older", lastOpenedAt: new Date("2026-12-01T09:00:00.000Z") })
+    const latest = courseOf({ id: "latest", lastOpenedAt: new Date("2026-12-11T09:00:00.000Z") })
+
+    expect(lastOpenedCourse([older, courseOf({ id: "untouched" }), latest])).toStrictEqual({
+      course: latest,
+      openedAt: latest.lastOpenedAt,
+    })
+  })
+
+  it("finds none when no course has been opened", () => {
+    expect(lastOpenedCourse([courseOf({})])).toBeUndefined()
   })
 })

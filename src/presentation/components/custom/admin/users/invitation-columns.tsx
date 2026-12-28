@@ -3,12 +3,11 @@ import { useMemo } from "react"
 import { createColumnHelper } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
-import { ROLE_VALUES } from "~/src/integrations/better-auth/auth.access"
-import { ACTIONS_COLUMN_ID, DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
-import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
-import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
-import { INVITATION_STATUS } from "~/src/modules/invitation/invitation.constants"
+import { INVITATION } from "~/src/modules/invitation/invitation.constants"
 import type { Invitation } from "~/src/modules/invitation/invitation.types"
 
 import { InvitationActions } from "~/src/presentation/components/custom/admin/users/invitation-actions"
@@ -19,15 +18,13 @@ import { DataGridDateCell } from "~/src/presentation/components/custom/data-grid
 
 import { INVITATION_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/team"
 
-type OpenInvitation = Invitation["open"]
-
 export const INVITATION_GRID_ID = "invitations"
 
-const OPEN_STATUSES = [INVITATION_STATUS.PENDING, INVITATION_STATUS.EXPIRED] as const
+const OPEN_STATUSES = [INVITATION.STATUS.PENDING, INVITATION.STATUS.EXPIRED] as const
 
-const columnHelper = createColumnHelper<DataGridFeatures, OpenInvitation>()
+const columnHelper = createColumnHelper<Table["features"], Invitation["open"]>()
 
-export const useInvitationColumns = (): DataGridColumn<OpenInvitation>[] => {
+export const useInvitationColumns = (): Table<Invitation["open"]>["columnDef"][] => {
   const t = useTranslations("pages.admin.users")
 
   return useMemo(
@@ -41,7 +38,7 @@ export const useInvitationColumns = (): DataGridColumn<OpenInvitation>[] => {
           ),
 
           header: t("invitations.table.email"),
-          meta: { filter: { kind: DATA_GRID_FILTER.TEXT }, pinned: DATA_GRID_PIN.START },
+          meta: { filter: { kind: TABLE.FILTER.TEXT }, pinned: TABLE.PIN.START },
           size: INVITATION_COLUMN_SIZES.email,
           sortFn: "text",
         }),
@@ -52,8 +49,8 @@ export const useInvitationColumns = (): DataGridColumn<OpenInvitation>[] => {
             export: ({ role }) => t(`filters.role.options.${role}`),
 
             filter: {
-              kind: DATA_GRID_FILTER.MULTI_SELECT,
-              options: ROLE_VALUES.map((value) => ({ label: t(`filters.role.options.${value}`), value })),
+              kind: TABLE.FILTER.MULTI_SELECT,
+              options: AUTH.ROLES.map((value) => ({ label: t(`filters.role.options.${value}`), value })),
             },
           },
           size: INVITATION_COLUMN_SIZES.role,
@@ -63,10 +60,10 @@ export const useInvitationColumns = (): DataGridColumn<OpenInvitation>[] => {
           header: t("invitations.table.status"),
           meta: {
             export: ({ status }) =>
-              status === INVITATION_STATUS.EXPIRED ? t("invitations.status.expired") : t("invitations.status.pending"),
+              status === INVITATION.STATUS.EXPIRED ? t("invitations.status.expired") : t("invitations.status.pending"),
 
             filter: {
-              kind: DATA_GRID_FILTER.MULTI_SELECT,
+              kind: TABLE.FILTER.MULTI_SELECT,
               options: OPEN_STATUSES.map((value) => ({ label: t(`invitations.status.${value}`), value })),
             },
           },
@@ -75,24 +72,24 @@ export const useInvitationColumns = (): DataGridColumn<OpenInvitation>[] => {
         columnHelper.accessor("invitedBy", {
           cell: ({ getValue }) => <InvitationInviterCell invitedBy={getValue()} />,
           header: t("invitations.table.invitedBy"),
-          meta: { export: ({ invitedBy }) => invitedBy ?? t("invitations.deletedInviter"), filter: { kind: DATA_GRID_FILTER.TEXT } },
+          meta: { export: ({ invitedBy }) => invitedBy ?? t("invitations.deletedInviter"), filter: { kind: TABLE.FILTER.TEXT } },
           size: INVITATION_COLUMN_SIZES.invitedBy,
         }),
         columnHelper.accessor("sentAt", {
           cell: ({ getValue }) => <DataGridDateCell date={getValue()} />,
           header: t("invitations.table.sentAt"),
-          meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE } },
+          meta: { filter: { kind: TABLE.FILTER.DATE_RANGE } },
           size: INVITATION_COLUMN_SIZES.date,
           sortFn: "datetime",
         }),
         columnHelper.accessor("expiresAt", {
           cell: ({ getValue }) => <DataGridDateCell date={getValue()} />,
           header: t("invitations.table.expiresAt"),
-          meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE } },
+          meta: { filter: { kind: TABLE.FILTER.DATE_RANGE } },
           size: INVITATION_COLUMN_SIZES.date,
           sortFn: "datetime",
         }),
-        columnHelper.display({ cell: ({ row }) => <InvitationActions invitation={row.original} />, id: ACTIONS_COLUMN_ID }),
+        columnHelper.display({ cell: ({ row }) => <InvitationActions invitation={row.original} />, id: TABLE.ACTIONS_COLUMN_ID }),
       ]),
     [t],
   )

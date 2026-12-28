@@ -1,8 +1,8 @@
 ---
 title: "Pliki tras"
-description: "Jedna budowa trasy strony i trasy layoutu: NAMESPACE lub NAMESPACES, jedno Promise.all na to, czego potrzebuje pierwsza część odpowiedzi, i sekcje przesyłane strumieniowo na resztę, szkielet odzwierciedlający stronę, schematy parametrów adresu URL i linki."
+description: "Jedna budowa trasy strony i trasy layoutu: teksty w staticData, loader na to, czego potrzebuje pierwsza część odpowiedzi, i strumieniowane sekcje na resztę, szkielet odzwierciedlający stronę, schematy parametrów adresu URL i linki."
 metaTitle: "Konwencje plików tras: loadery i szkielety"
-metaDescription: "Jedna budowa tras stron i layoutów: NAMESPACE lub NAMESPACES, jedno Promise.all, strumieniowane sekcje, szkielety i schematy parametrów adresu URL."
+metaDescription: "Jedna budowa tras stron i layoutów: teksty w staticData, loader na pierwszą część odpowiedzi, strumieniowane sekcje, szkielety i schematy."
 ---
 
 Każdy plik w `src/routes` ma tę samą budowę, więc czytelnik, który zna jeden, zna wszystkie. Plik trasy tylko składa stronę z części: deklaruje, czego potrzebuje strona, i rozmieszcza komponenty. Widżety, formularze, okna dialogowe i kolumny tabel znajdują się w `src/presentation/components/custom`.
@@ -25,7 +25,7 @@ const CoursesPage = (): JSX.Element => {
       toast.error(errorMessage(error))
     },
 
-    onSettled: () => queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: COURSE.QUERY_KEYS.ALL }),
     scope: COURSE_ORDER_SCOPE,
   })
 
@@ -62,36 +62,27 @@ const CoursesPage = (): JSX.Element => {
   )
 }
 
-const NAMESPACE = "pages.admin.courses"
-
 export const Route = createFileRoute("/admin/courses/")({
   component: CoursesPage,
 
   loader: async ({ context }) => {
-    const locale = getCurrentLocale()
     const pageSize = dataGridPageSize(COURSE_GRID_ID)
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      context.queryClient.query({ ...getCoursesPageQuery({ pageSize }), staleTime: "static" }),
-    ])
-
-    return { locale, metadata }
+    await context.queryClient.query({ ...getCoursesPageQuery({ pageSize }), staleTime: "static" })
   },
 
-  head: pageHead(ROUTES.ADMIN.COURSES.INDEX),
+  head: pageHead,
   pendingComponent: AdminCoursesPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.ADMIN.COURSES.INDEX },
 })
 ```
 
 - **Komponent** to lokalna stała `const` nazwana `<Name>Page`, zdefiniowana na początku, i jedyny komponent w pliku: wszystko inne, co renderuje strona, również drobne fragmenty znaczników, to plik komponentu w `src/presentation/components/custom`.
-- **Jedna przestrzeń nazw.** `const NAMESPACE = "pages.<feature>.<page>"` stoi bezpośrednio nad `export const Route` i jest używana w `loadPageMetadata`, `preloadNamespaces` i `staticData`. Wszystko inne, czego potrzebuje strona, deklaruje jej layout.
-- **Jedno `Promise.all` na pierwszą część odpowiedzi.** Loader rozpoczyna całą pracę naraz. W jednym `Promise.all` czeka na to, czego serwer potrzebuje, zanim wyśle pierwszy bajt: metadane strony, przestrzeń nazw, dane, które odczytuje sam loader, i dane, które komponent odczytuje przez `useQuery`, np. pierwszą stronę `DataGrid`. Każde inne zapytanie rusza bez czekania na wynik i trafia strumieniowo do szkieletu swojej sekcji (zobacz [Sekcje przesyłane strumieniowo](#streamed-sections)). Loader zwraca `{ locale, metadata }` dla `head`. Nigdy nie czekaj na jedno zadanie przed rozpoczęciem następnego.
-- **`head: pageHead(ROUTES.X)`** buduje tytuł, opis, kanoniczny URL i wersje alternatywne z metadanych w pliku przestrzeni nazw.
-- **Ścieżki pochodzą z `ROUTES`** w `src/routes.ts`, jednego zagnieżdżonego obiektu, który deklaruje każdą ścieżkę (zobacz [Ścieżki i nawigacja](#paths-and-navigation)); nigdy nie wpisuj literału ścieżki.
+- **Jedna przestrzeń nazw.** `staticData: { namespace: NAMESPACES.PAGES.<FEATURE>.<PAGE> }` wskazuje teksty strony. Trasa główna zaczyna je ładować, zanim uruchomi się własny loader strony, i na nie nie czeka, więc teksty i dane ładują się jednocześnie. `head` czeka na nie i odczytuje tytuł i opis z ich `metadata`, więc żaden loader nie ładuje tekstów. To, czego strona potrzebuje poza nimi, deklaruje jej układ albo `sharedNamespaces` obok `namespace`. Wyjątkiem jest trasa, którą renderuje tylko przeglądarka (`ssr: false`): teksty ładuje jej loader, bo trasa główna ładowałaby je także na serwerze. Taką trasą jest [podgląd strony głównej](/docs/features/landing-page).
+- **Loader zwraca dane strony i nic więcej.** Czeka na to, czego serwer potrzebuje, zanim wyśle pierwszy bajt: dane, które odczytuje sam loader, i dane, które komponent odczytuje przez `useQuery`, np. pierwszą stronę `DataGrid`. Każde inne zapytanie rusza bez czekania na wynik i trafia strumieniowo do szkieletu swojej sekcji (zobacz [Sekcje przesyłane strumieniowo](#streamed-sections)). Dwa zadania, które od siebie nie zależą, działają w jednym `Promise.all`. Strona, której komponent czyta wszystko ze swoich zapytań, ma loader, który nic nie zwraca, a strona bez danych nie ma loadera.
+- **`head: pageHead`** (`src/lib/seo/page-head.ts`) buduje tytuł, opis, kanoniczny URL i wersje alternatywne każdej strony z jej tekstów, jej adresu oraz `metadata`, które zwraca jej loader, jeśli je zwraca. Nie przyjmuje żadnego argumentu.
+- **Ścieżki pochodzą z `ROUTES`** w `src/routes.ts`, jednego zagnieżdżonego obiektu, który deklaruje każdą ścieżkę (zobacz [Ścieżki i nawigacja](#paths-and-navigation)); nigdy nie wpisuj literału ścieżki. Jedynym wyjątkiem jest nazwa pliku, którą przyjmuje `createFileRoute`, bo zapisuje ją wtyczka routera.
 
-Strona, której tytuł pochodzi z rekordu, czeka na ten rekord i buduje swój head z danych loadera, tak jak `admin.courses.$courseId.tsx`:
+Strona, której tytuł pochodzi z rekordu, czeka na ten rekord i zwraca jego tytuł jako `metadata`, tak jak `admin.courses.$courseId.tsx`:
 
 ```tsx title="src/routes/admin.courses.$courseId.tsx"
 export const Route = createFileRoute("/admin/courses/$courseId")({
@@ -101,44 +92,41 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
     const locale = getCurrentLocale()
     const data = await context.queryClient.query(courseEditorQuery({ courseId: params.courseId }))
 
-    return { locale, pathname: `${ROUTES.ADMIN.COURSES.INDEX}/${data.course.id}`, title: localize({ text: data.course.title, locale }) }
+    return {
+      metadata: {
+        title: localize({ text: data.course.title, locale }),
+      },
+    }
   },
 
-  head: recordHead(ROUTES.ADMIN.COURSES.INDEX),
+  head: pageHead,
   pendingComponent: AdminCourseEditorPending,
 })
 ```
 
-`recordHead` (`src/lib/seo/not-found.ts`) buduje ten head z danych loadera, a dopóki rekord się wczytuje, używa ścieżki listy. Gdy loader rzuca `notFound`, bo funkcja serwerowa nie znalazła rekordu, zwraca zamiast tego tytuł i opis strony „nie znaleziono” z `noindex`, więc brakujący użytkownik, zamówienie, kurs czy lekcja nie dostają tytułu z samą nazwą witryny.
+`metadata` zastępuje tylko te teksty, które nazywa. `metadata.values` wypełnia natomiast argumenty przetłumaczonego tytułu, takie jak numer strony archiwum. Gdy loader rzuca `notFound`, bo funkcja serwerowa nie znalazła rekordu, `pageHead` zwraca tytuł i opis strony „nie znaleziono” z `noindex`, więc brakujący użytkownik, zamówienie, kurs czy lekcja nie dostają tytułu z samą nazwą witryny. Loader, który znajduje swój rekord na liście, zwraca dane wewnątrz `if (found) { … }` i kończy się na `throw notFound()`.
 
 ## Sekcje przesyłane strumieniowo [#streamed-sections]
 
-Strona, której drugorzędne sekcje czekają na wolniejsze dane, takie jak katalog Polara czy liczniki pulpitu, wysyła pierwsze bajty bez nich. `src/routes/admin.index.tsx` czeka na metadane i przestrzeń nazw, a zapytania wskaźników, wykresów i paneli uruchamia bez czekania na nie, przy czym wskaźniki i wykresy dla okresu, który jego `loaderDeps` odczytują z adresu:
+Strona, której drugorzędne sekcje czekają na wolniejsze dane, takie jak katalog Polara czy liczniki pulpitu, wysyła pierwsze bajty bez nich. `src/routes/admin.index.tsx` uruchamia zapytania wskaźników, wykresów i paneli bez czekania na nie, przy czym wskaźniki i wykresy dla okresu, który jego `loaderDeps` odczytują z adresu:
 
 ```tsx title="src/routes/admin.index.tsx"
   loader: async ({ context, deps: { period } }) => {
-    const locale = getCurrentLocale()
     const sections = [...DASHBOARD_STATS, ...DASHBOARD_CHARTS, ...DASHBOARD_PANELS]
     const { role } = context.session.user
     for (const { prefetch } of sections.filter(({ permission }) => hasPermission({ permission, role }))) {
       void attemptAsync(() => prefetch({ period, queryClient: context.queryClient }))
     }
 
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE, queryClient: context.queryClient }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      TimeSeriesBars.preload?.(),
-    ])
-
-    return { locale, metadata }
+    await TimeSeriesBars.preload?.()
   },
 ```
 
-- Zapytanie przesyłane strumieniowo rusza przed `Promise.all`, z `void attemptAsync(…)`, więc błąd nigdy nie staje się nieobsłużonym odrzuceniem. Błąd i tak dociera do komponentu, który odczytuje zapytanie, a stamtąd do komponentu błędu trasy.
+- Zapytanie przesyłane strumieniowo rusza, zanim cokolwiek zostanie oczekiwane, z `void attemptAsync(…)`, więc błąd nigdy nie staje się nieobsłużonym odrzuceniem. Błąd i tak dociera do komponentu, który odczytuje zapytanie, a stamtąd do komponentu błędu trasy.
 - Komponent odczytuje je przez `useSuspenseQuery` wewnątrz granicy `Suspense`, której `fallback` to szkielet sekcji, ten sam, który rysuje `pendingComponent` trasy, więc sekcja zajmuje tyle samo miejsca przed nadejściem danych i po nim. `DashboardStats` umieszcza każdy wskaźnik w `<Suspense fallback={<StatFiguresPending />}>`, a `DashboardCharts` i `DashboardPanels` każdy wykres i panel w jego `Pending`; `/admin/products` umieszcza swoją siatkę w `PolarProductGridPending`, a `/app/billing` swoje zamówienia w `BillingHistoryPending`, w pliku trasy.
 - Nigdy nie przesyłaj strumieniowo danych, które komponent odczytuje przez `useQuery`, takich jak strona `DataGrid`: serwer renderuje komponent bez danych, przeglądarka hydratuje go z danymi, a React odrzuca HTML z serwera. Zamiast tego poczekaj na nie.
 - `head` działa dopiero wtedy, gdy loader zwróci wynik, więc odczytuje tylko dane, na które loader czekał.
-- Loader z `loaderDeps` działa ponownie, gdy jego strona jest już na ekranie, a jeśli trwa to dłużej niż `defaultPendingMs`, router zastępuje całą stronę jej szkieletem. Dlatego loader przekazuje `queryClient` do `loadPageMetadata`, które odczytuje tytuł i opis z komunikatów, które strona już ma, więc zmiana okresu nie czeka na żadne pobieranie.
+- Loader z `loaderDeps` działa ponownie, gdy jego strona jest już na ekranie, a jeśli trwa to dłużej niż `defaultPendingMs`, router zastępuje całą stronę jej szkieletem. Dlatego taki loader nie czeka na nic, co zmiana okresu musiałaby pobrać ponownie: teksty strony są już wtedy w pamięci podręcznej zapytań.
 
 Przy żądaniu TanStack Start w jednej odpowiedzi wysyła od razu stronę aż do granic, które wciąż czekają na dane, a potem każdą sekcję, gdy tylko skończy się jej zapytanie. `@tanstack/react-router-ssr-query` dołącza do niej dane każdego zapytania, więc przeglądarka nie pobiera ich ponownie. Robot wyszukiwarki, rozpoznany przez `isbot`, dostaje całą stronę naraz. Przy nawigacji po stronie klienta strona pojawia się, gdy tylko skończy się praca, na którą czeka, a każda sekcja wypełnia swój szkielet. Pomiary opisuje strona [Wydajność](/docs/conventions/performance/worker#request-rendered-pages-stream-their-slow-sections).
 
@@ -147,18 +135,15 @@ Przy żądaniu TanStack Start w jednej odpowiedzi wysyła od razu stronę aż do
 `src/routes/admin.courses.tsx`:
 
 ```tsx title="src/routes/admin.courses.tsx"
-const NAMESPACES = ["course.validations", "pages.admin.courses"] as const
-
 export const Route = createFileRoute("/admin/courses")({
   beforeLoad: requirePermission({ course: ["read"] }),
-  loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
   pendingComponent: AdminCourseSectionPending,
-  staticData: { namespaces: NAMESPACES },
+  staticData: { sharedNamespaces: [NAMESPACES.COURSE.VALIDATIONS, NAMESPACES.PAGES.ADMIN.COURSES.INDEX] },
 })
 ```
 
-- Layout deklaruje `const NAMESPACES = [...] as const` nad `export const Route` i wczytuje je z wyprzedzeniem. Gdy nie ma żadnych, pomija tę opcję; nie ma `namespaces: []`.
-- Layout wymienia w swoich `NAMESPACES`, jako zwykłe napisy, każdą przestrzeń nazw, której potrzebują jego strony i ich komponenty, także przestrzenie nazw innych funkcji. `/app` wymienia `pages.license`, `pages.billing`, `components.custom.continue-learning`, `components.custom.recent-orders`, `pages.withdrawal` i `withdrawal.validations`, bo jego przegląd pokazuje podsumowanie licencji, ostatnie zamówienia i kurs do wznowienia, a strona licencji – kartę odstąpienia od umowy, a zarówno `/app`, jak i `/admin` wymieniają `components.custom.command-palette` i `components.custom.keyboard-shortcuts`, bo ich nagłówki zawierają paletę poleceń i okno skrótów klawiszowych, a `/app` dodatkowo `components.custom.course-commands` i `components.custom.license-key-command`, bo jego paleta poleceń wymienia kursy i kopiuje klucz licencyjny; `/admin/users` wymienia `pages.admin.customers`, `pages.admin.orders` i `pages.admin.users.license`, a `/_site/_marketing` i `/_site/docs` wymieniają `auth.validations`, bo ich stopki pokazują formularz newslettera, przy czym layout marketingowy wymienia też `withdrawal.validations`. Pominięcie funkcji usuwa jej pliki komunikatów, a reguła czyszczenia usuwa każdy napis, który wskazuje jeden z nich ([Testy](/docs/conventions/testing#tests-follow-the-features)).
+- Layout deklaruje w `staticData.sharedNamespaces` teksty wspólne dla stron pod nim. Gdy nie ma żadnych, pomija tę opcję.
+- Layout wymienia w swoich `sharedNamespaces`, jako wpisy, każdą przestrzeń nazw, której potrzebują jego strony i ich komponenty, także przestrzenie nazw innych funkcji. `/app` wymienia `pages.license`, `pages.billing`, `pages.withdrawal` i `withdrawal.validations`, bo jego przegląd pokazuje podsumowanie licencji i ostatnie zamówienia, a strona licencji – kartę odstąpienia od umowy. `/app` i `/admin` rozwijają też `I18N.SIGNED_IN_NAMESPACES`, czyli teksty komponentów, które renderują tylko one, takich jak paleta poleceń, okno skrótów klawiszowych, tabela danych i ustawienia; `/admin/users` wymienia `pages.admin.customers`, `pages.admin.users`, `pages.admin.orders` i `pages.admin.users.license`, a `/_site/_marketing` i `/_site/docs` wymieniają `auth.validations`, bo ich stopki pokazują formularz newslettera, przy czym layout marketingowy wymienia też `withdrawal.validations`. Pominięcie funkcji usuwa jej pliki komunikatów, a reguła czyszczenia usuwa każdy wpis, który wskazuje jeden z nich ([Testy](/docs/conventions/testing#tests-follow-the-features)).
 - Komponent, jeśli layout go renderuje, nazywa się `<Name>Layout` i umieszcza `<Outlet />`.
 - Guard trafia do `beforeLoad` w layoucie, do którego należą strony: `beforeLoad: requireAdmin` w `admin.tsx`, `requireSignedIn` w `app.tsx` oraz w obu layoutach stron uwierzytelniania. Strona lub layout panelu administracyjnego, który wymaga własnego uprawnienia, dodaje `beforeLoad: requirePermission({ course: ["read"] })`, jak `admin.courses.tsx` powyżej, a jej wpis w menu podaje to samo uprawnienie ([Role i uprawnienia](/docs/guides/roles-and-permissions#pages-and-menus)). Guardy decydują tylko o nawigacji; każda funkcja serwerowa i tak sprawdza własne uprawnienie.
 
@@ -168,9 +153,9 @@ Reguła `sort-keys` jest wyłączona w `src/routes`, ponieważ TanStack Router w
 
 ```tsx title="src/routes/auth.reset-password.tsx"
 export const Route = createFileRoute("/auth/reset-password")({
-  validateSearch: authSearchSchema.extend({
-    error: searchText(),
-    token: searchText(),
+  validateSearch: authZodSchemas.authSearch.extend({
+    error: searchParamsZodSchemas.text(),
+    token: searchParamsZodSchemas.text(),
   }),
   component: ResetPasswordPage,
 ```
@@ -179,16 +164,18 @@ Nigdy nie wpisuj tablicy ani obiektu z danymi bezpośrednio w `createFileRoute`;
 
 ## Parametry adresu URL
 
-`validateSearch` to `zod.object` zbudowany z funkcji pomocniczych z `src/lib/http/search-params.ts`:
+`validateSearch` to `zod.object` zbudowany z `searchParamsZodSchemas` (`src/modules/_core/zod/search-params.ts`). To jedyny schemat Zod, który stoi w pliku trasy; schemat, który czyta kilka tras, jest w pliku Zod swojej tabeli albo dostawcy:
 
-| Funkcja                               | Wartość, gdy parametru brak lub jest błędny | Zastosowanie                       |
-| ------------------------------------- | ------------------------------------------- | ---------------------------------- |
-| `searchText()`                        | `undefined`                                 | Tokeny, adresy e-mail, kody błędów |
-| `searchFlag()`                        | `undefined`                                 | Wartości logiczne                  |
-| `searchParam(schema)`                 | `undefined`                                 | Każdy inny schemat, np. ścieżka    |
-| `searchChoice({ choices, fallback })` | `fallback`                                  | Zakładka lub widok                 |
+| Funkcja                                                | Wartość, gdy parametru brak lub jest błędny | Zastosowanie                       |
+| ------------------------------------------------------ | ------------------------------------------- | ---------------------------------- |
+| `searchParamsZodSchemas.text()`                        | `undefined`                                 | Tokeny, adresy e-mail, kody błędów |
+| `searchParamsZodSchemas.flag()`                        | `undefined`                                 | Wartości logiczne                  |
+| `searchParamsZodSchemas.number({ min })`               | `undefined`                                 | Liczba całkowita                   |
+| `searchParamsZodSchemas.option(options)`               | `undefined`                                 | Jedna wartość z listy, np. pakiet  |
+| `searchParamsZodSchemas.param(schema)`                 | `undefined`                                 | Każdy inny schemat, np. ścieżka    |
+| `searchParamsZodSchemas.choice({ choices, fallback })` | `fallback`                                  | Zakładka lub widok                 |
 
-Brakujący tekst pozostaje `undefined`, więc wartość domyślna nigdy nie przecieka do URL-a budowanego przez router. Parametr `searchChoice` idzie w parze z `search: { middlewares: [stripSearchParams({ tab: DEFAULT_TAB })] }`, które usuwa wartość domyślną z URL-a. Strona, na którą inny serwis odsyła odwiedzających, deklaruje też `search: { middlewares: [onlyDeclaredSearch(schema)] }` z własnym schematem, jak robią to `/app` i `/app/license` dla strony płatności Polara: router buduje wtedy jej adres tylko z zadeklarowanych parametrów, a serwer przekierowuje adres z jakimkolwiek innym parametrem na ten sam adres bez niego, zanim odczyta go guard albo strona. Nigdy nie pisz ręcznie sprawdzeń `typeof search["x"] === "string"`; dodaj funkcję pomocniczą, gdy potrzebny jest nowy rodzaj pola. Komponent podrzędny, który potrzebuje parametru, odczytuje go z trasy, zamiast dostawać go jako prop, tak jak `ResetPasswordForm` odczytuje `token` przez `getRouteApi("/auth/reset-password").useSearch()`. Strony, które czytają te same parametry, współdzielą jeden schemat w pliku `.zod.ts` modułu, z którego czytają dane, który parsują też ich szkielety, tak jak `/app/license` i część przeglądu dodawana przez funkcję licencji robią to z `licenseSearchSchema` (`src/modules/license/license.zod.ts`).
+Brakujący tekst pozostaje `undefined`, więc wartość domyślna nigdy nie przecieka do URL-a budowanego przez router. Parametr `searchParamsZodSchemas.choice` idzie w parze z `search: { middlewares: [stripSearchParams({ tab: SETTINGS.TAB.PROFILE })] }`, które usuwa wartość domyślną z URL-a. Strona, na którą inny serwis odsyła odwiedzających, deklaruje też `search: { middlewares: [onlyDeclaredSearch(schema)] }` z własnym schematem, jak robią to `/app` i `/app/license` dla strony płatności Polara: router buduje wtedy jej adres tylko z zadeklarowanych parametrów, a serwer przekierowuje adres z jakimkolwiek innym parametrem na ten sam adres bez niego, zanim odczyta go guard albo strona. Nigdy nie pisz ręcznie sprawdzeń `typeof search["x"] === "string"`; dodaj funkcję pomocniczą, gdy potrzebny jest nowy rodzaj pola. Komponent podrzędny, który potrzebuje parametru, odczytuje go z trasy, zamiast dostawać go jako prop, tak jak `ResetPasswordForm` odczytuje `token` przez `getRouteApi("/auth/reset-password").useSearch()`. Strony, które czytają te same parametry, współdzielą jeden schemat w pliku `.zod.ts` modułu, z którego czytają dane, który parsują też ich szkielety, tak jak `/app/license` i część przeglądu dodawana przez funkcję licencji robią to z `licenseZodSchemas.licenseSearch` (`src/modules/license/license.zod.ts`).
 
 ## Szkielety [#skeletons]
 
@@ -197,51 +184,51 @@ Nawigacja musi sprawiać wrażenie natychmiastowej, więc każda trasa, która r
 - Szkielety znajdują się w folderze swojej części serwisu (`admin/products/admin-products-pending.tsx`, `courses/course-pending.tsx`) i używają `Skeleton` z shadcn.
 - Szkielety są budowane w chunku komponentu swojej strony, więc ładują się razem ze stroną, którą rysują ([Wydajność](/docs/conventions/performance/entry-script#skeletons-load-with-their-page)). Szkielet importuje `Skeleton`, prymitywy shadcn, inne szkielety i stałe wyznaczające jego długości, nigdy formularz ani plik, który go zawiera, bo sekcja rysuje go, zanim załaduje się kod, który zastępuje; `pending-imports.test.ts` kończy się błędem, gdy któryś dociera do `@tanstack/react-form`.
 - Zastępnik tekstu otrzymuje prawdziwy token typografii oraz `h-lh scale-y-70`, dzięki czemu ma wysokość wiersza, który zastępuje: `<Skeleton className="h-lh w-28 scale-y-70 text-label" />`.
-- Długości list pochodzą ze stałych, których używa strona: `DataGridPending` w `data-grid-pending.tsx` domyślnie rysuje `DEFAULT_PAGE_SIZE` wierszy, czyli rozmiar strony każdej tabeli w panelu administracyjnym.
+- Długości list pochodzą ze stałych, których używa strona: `DataGridPending` w `data-grid-pending.tsx` domyślnie rysuje `PAGINATION.PAGE_SIZE.DEFAULT` wierszy, czyli rozmiar strony każdej tabeli w panelu administracyjnym.
 - Szkielet layoutu rysuje szkielet otwieranej strony za pomocą `<PagePending layout="/admin" />` (`custom/page/page-pending.tsx`), który bierze pierwszą z dopasowanych tras poniżej tego layoutu, która ma `pendingComponent`, i renderuje go w granicy `Suspense`, bo ten szkielet jest w chunku strony i może się jeszcze ładować. Tak działają `AdminPending`, `AppPending`, `AuthPending` i `MarketingPending` w swoich layoutach oraz `AdminUsersPending`, `AdminNewsletterPending` i `AdminCourseSectionPending` o poziom niżej, które tak samo rysują swoją stronę. Dlatego trasa strony jest jedynym miejscem, które wskazuje jej szkielet, niezależnie od tego, który layout go pokazuje; trasa `/admin/users`, która przekierowuje do `/admin/users/all`, ustawia szkielet tamtej strony. Dopóki chunk strony nie dotrze, router zostawia na ekranie bieżącą stronę zamiast pokazywać jej szkielet ([Wydajność](/docs/conventions/performance/entry-script#skeletons-load-with-their-page)). Elementy ramy, które nie potrzebują danych, takie jak `Wordmark` i `PageFrame`, renderują się naprawdę, a nagłówek witryny zostaje na ekranie, bo renderujący go layout `_site` nie ma loadera, na który musiałby czekać.
-- Nie ma `defaultPendingComponent` dla całego routera. `src/router.tsx` ustawia `defaultPendingMs` na <RepositoryFact name="navigationPendingMs" unit="millisecond" />, a `defaultPendingMinMs` na <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, obie wartości z `src/modules/_core/constants/navigation.ts`: nawigacja, która do tego czasu się nie skończy, pokazuje szkielet trasy, a szkielet znika w chwili, gdy strona jest gotowa, i nie zostaje na ekranie ani chwili dłużej. Trasy zachowują te wartości; pomiary, na których się opierają, opisuje strona [Wydajność](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-skeleton-at-once).
+- Nie ma `defaultPendingComponent` dla całego routera. `src/router.ts` ustawia `defaultPendingMs` na <RepositoryFact name="navigationPendingMs" unit="millisecond" />, a `defaultPendingMinMs` na <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, obie wartości z `src/modules/_core/constants/page-transitions.ts`: nawigacja, która do tego czasu się nie skończy, pokazuje szkielet trasy, a szkielet znika w chwili, gdy strona jest gotowa, i nie zostaje na ekranie ani chwili dłużej. Trasy zachowują te wartości; pomiary, na których się opierają, opisuje strona [Wydajność](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-skeleton-at-once).
 - Strony dokumentacji rysują swoje szkielety wewnątrz layoutu dokumentacji: `DocsIndexPending` i `DocsPagePending` wypełniają obszary siatki artykułu i spisu treści Fumadocs, więc przy nawigacji między stronami dokumentacji pasek boczny zostaje na ekranie. Komponent strony renderuje MDX we własnym `<Suspense key={path}>`, więc pasek boczny działa, zanim załaduje się chunk MDX strony, a nawigacja zastępuje serwerowy HTML poprzedniej strony, zamiast hydratować go danymi następnej.
 
 ## Linki [#links]
 
-- Linki routera przyjmują stałą: `<Link to={ROUTES.COURSES}>`, `<Link hash={MARKETING_SECTION_IDS.PRICING} to={ROUTES.HOME}>` albo wzorzec trasy z `params` dla ścieżek dynamicznych. `LinkButton` i `SidebarMenuLink` z shadcn przyjmują `to` w ten sam sposób, a `AnchorButton` przyjmuje `href` dla adresu spoza drzewa tras. Link tekstowy, który zachowuje stany naciśnięcia, najechania i fokusu z React Aria, to `RouterLink` i przyjmuje `to` w ten sam sposób. Dla strony dokumentacji przekazuje się przez spread `docsPageLink(ROUTES.DOCS.PROJECT.ROADMAP)` (`src/lib/docs/docs-link.ts`), które zwraca `to` trasy dokumentacji i jej `_splat`, więc drzewo tras sprawdza link. Link do wpisu na blogu to w ten sam sposób `blogPostLink(post.url)` (`src/lib/blog/blog-link.ts`), nigdy jego `url` jako `to`.
-- Cel budowany w kodzie, dla zakładki, pozycji menu, pozycji palety poleceń albo linku powrotu w `PageHeader`, to obiekt opcji routera, nigdy string z wpisanymi parametrami albo zapytaniem `?`: `linkOptions({ params: { courseId }, to: "/admin/courses/$courseId" })` albo `linkOptions({ search: { tab }, to: ROUTES.APP.SETTINGS.INDEX })`. Komponent React Aria przyjmuje ten sam obiekt w `href`, bo `src/types/react-aria.d.ts` deklaruje [`RouterConfig`](https://react-spectrum.adobe.com/react-aria/routing.html) React Aria z typem `ToOptions` z TanStack Router, a `AriaProvider` przekazuje routerowi `routerOptions` linku, takie jak `replace`. `href` jako string to gotowy adres, na przykład wynik wyszukiwania w palecie poleceń, który paleta otwiera i wstępnie ładuje jako `{ href }`.
+- Linki routera przyjmują stałą: `<Link to={ROUTES.COURSES}>`, `<Link hash={ELEMENT_IDS.MARKETING_SECTION.PRICING} to={ROUTES.HOME}>` albo wzorzec trasy z `params` dla ścieżek dynamicznych. `LinkButton` i `SidebarMenuLink` z shadcn przyjmują `to` w ten sam sposób, a `AnchorButton` przyjmuje `href` dla adresu spoza drzewa tras. Link tekstowy, który zachowuje stany naciśnięcia, najechania i fokusu z React Aria, to `RouterLink` i przyjmuje `to` w ten sam sposób. Dla strony dokumentacji przekazuje się przez spread `docsPageLink(ROUTES.DOCS.PROJECT.ROADMAP)` (`src/lib/docs/docs-link.ts`), które zwraca `to` trasy dokumentacji i jej `_splat`, więc drzewo tras sprawdza link. Link do wpisu na blogu to w ten sam sposób `blogPostLink(post.url)` (`src/lib/blog/blog-link.ts`), nigdy jego `url` jako `to`.
+- Cel budowany w kodzie, dla zakładki, pozycji menu, pozycji palety poleceń albo linku powrotu w `PageHeader`, to obiekt opcji routera, nigdy string z wpisanymi parametrami albo zapytaniem `?`: `linkOptions({ params: { courseId }, to: "/admin/courses/$courseId" })` albo `linkOptions({ search: { tab }, to: ROUTES.APP.SETTINGS.INDEX })`. Komponent React Aria przyjmuje ten sam obiekt w `href`, bo `src/types/react-aria.ts` deklaruje [`RouterConfig`](https://react-spectrum.adobe.com/react-aria/routing.html) React Aria z typem `ToOptions` z TanStack Router, a `AriaProvider` przekazuje routerowi `routerOptions` linku, takie jak `replace`. `href` jako string to gotowy adres, na przykład wynik wyszukiwania w palecie poleceń, który paleta otwiera i wstępnie ładuje jako `{ href }`.
 - Nigdy nie dodawaj prefiksu języka do linku routera; dodaje go przepisywanie adresów w routerze. Pełny URL w bieżącym języku, dla wartości, która opuszcza router jako string, pochodzi z `router.buildLocation({ ... }).publicHref`, tak jak `use-auth-redirect.ts` buduje swoje linki logowania. `localizePathname` służy do URL-i budowanych poza kontekstem routera lub dla innego języka: e-maili, celów przekierowań Better Auth, linków w MDX i przełącznika języka.
 
 ## Ścieżki i nawigacja [#paths-and-navigation]
 
-Każdą ścieżkę i każdą pozycję menu zapisuje się raz, na jednej liście, a funkcja, którą można pominąć, na przykład kursy, produkty czy strony prawne, trafia na tę listę jako jeden element wskazujący jej własną ścieżkę. Pominięcie funkcji usuwa jej pliki i nazwy, a wraz z nimi każdy element, który którąś z nich wskazuje, więc listy nie potrzebują osobnego pliku dla każdej funkcji ani zbiorczego eksportu. W ten sposób CLI `saasyland` składa projekt z warstw szablonów. Tylko `src/lib/features/features.ts`, którego aplikacja nigdy nie ładuje, wylicza opcjonalne funkcje z ich plikami i należącymi do nich ścieżkami, żeby `bun run check:features` mogło sprawdzić witrynę bez każdej z nich ([Testy](/docs/conventions/testing#tests-follow-the-features)).
+Każdą ścieżkę i każdą pozycję menu zapisuje się raz, na jednej liście, a funkcja, którą można pominąć, na przykład kursy, produkty czy strony prawne, trafia na tę listę jako jeden element wskazujący jej własną ścieżkę. Pominięcie funkcji usuwa jej pliki i nazwy, a wraz z nimi każdy element, który którąś z nich wskazuje, więc listy nie potrzebują osobnego pliku dla każdej funkcji ani zbiorczego eksportu. W ten sposób CLI `saasyland` składa projekt z warstw szablonów. Tylko `src/modules/_core/constants/optional-feature.ts`, którego aplikacja nigdy nie ładuje, wylicza opcjonalne funkcje z ich plikami i należącymi do nich ścieżkami, żeby `bun run check:features` mogło sprawdzić witrynę bez każdej z nich ([Testy](/docs/conventions/testing#tests-follow-the-features)).
 
-| Co                                              | Deklaracja                                                                                                                                                                                                                                                                          | Odczyt z                                                                                                      |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Ścieżki                                         | `src/routes.ts`: jeden obiekt `ROUTES` z kluczami jak w adresie URL                                                                                                                                                                                                                 | `import { ROUTES } from "~/src/routes"`                                                                       |
-| Ścieżki renderowane przy żądaniu                | `REQUEST_RENDERED_ROUTES` w `src/routes.ts`                                                                                                                                                                                                                                         | `isRequestRenderedRoute` w `src/routes.ts`                                                                    |
-| Pozycje menu                                    | `ADMIN_NAVIGATION`, `ADMIN_COMMAND_ACTIONS`, `ADMIN_DASHBOARD_ACTIONS`, `USER_TABS`, `APP_NAVIGATION`, `APP_RESOURCE_NAVIGATION`, `APP_COMMAND_ACTIONS`, `HEADER_NAVIGATION` i `FOOTER_NAVIGATION` w `src/data/navigation.ts`, w kolejności wyświetlania                            | Paski boczne, nagłówek, stopka, palety poleceń, pulpit i zakładki zarządzania użytkownikami                   |
-| Skróty klawiszowe                               | `KEYBOARD_SHORTCUTS` w `src/data/navigation.ts`, każdy z klawiszami, etykietą i zakresem działania                                                                                                                                                                                  | Okno skrótów klawiszowych i stopka palety poleceń                                                             |
-| Przestrzenie nazw layoutów                      | `NAMESPACES` w trasie layoutu                                                                                                                                                                                                                                                       | Loader layoutu i `staticData`                                                                                 |
-| Listy panelu administracyjnego i panelu klienta | `DASHBOARD_STATS`, `DASHBOARD_CHARTS`, `DASHBOARD_PANELS`, `COMMAND_SEARCHES`, `USER_PROFILE_SECTIONS` i `ACCOUNT_DELETION_NOTICES`, każda w komponencie, który ją renderuje, lub w hooku, który ją wykonuje, albo w pliku jego szkieletu, gdy szkielet rysuje się na jej podstawie | Ten komponent, jego szkielet i trasa, która wczytuje jego dane                                                |
-| Sprawdzenia działającej witryny                 | `LIVE_SITE_CHECKS` w `src/lib/deploy/deployment.ts`                                                                                                                                                                                                                                 | `verifyDeployment` ([Warstwa platformy](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)) |
+| Co                                              | Deklaracja                                                                                                                                                                                                                                                     | Odczyt z                                                                                                      |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Ścieżki                                         | `src/routes.ts`: jeden obiekt `ROUTES` z kluczami jak w adresie URL                                                                                                                                                                                            | `import { ROUTES } from "~/src/routes"`                                                                       |
+| Ścieżki renderowane przy żądaniu                | `REQUEST_RENDERED_ROUTES` w `src/routes.ts`                                                                                                                                                                                                                    | `isRequestRenderedRoute` w `src/routes.ts`                                                                    |
+| Pozycje menu                                    | `ADMIN_NAVIGATION` w `src/modules/_core/constants/admin-navigation.ts`, a obok `APP_NAVIGATION` w `app-navigation.ts` i `SITE_NAVIGATION` w `site-navigation.ts`, z menu, zakładkami i akcjami palety poleceń każdej części serwisu, w kolejności wyświetlania | Paski boczne, nagłówek, stopka, palety poleceń, pulpit i zakładki zarządzania użytkownikami                   |
+| Skróty klawiszowe                               | `KEYBOARD_SHORTCUTS` w `src/modules/_core/constants/keyboard-shortcuts.ts`, każdy z klawiszami, etykietą i zakresem działania                                                                                                                                  | Okno skrótów klawiszowych i stopka palety poleceń                                                             |
+| Teksty strony lub layoutu                       | `NAMESPACES` w `src/integrations/use-intl/i18n.namespaces.ts`                                                                                                                                                                                                  | `staticData` trasy i e-maile                                                                                  |
+| Listy panelu administracyjnego i panelu klienta | `DASHBOARD_STATS`, `DASHBOARD_CHARTS`, `DASHBOARD_PANELS`, `COMMAND_SEARCHES` i `ACCOUNT_DELETION_NOTICES`, każda w komponencie, który ją renderuje, lub w hooku, który ją wykonuje, albo w pliku jego szkieletu, gdy szkielet rysuje się na jej podstawie     | Ten komponent, jego szkielet i trasa, która wczytuje jego dane                                                |
+| Sprawdzenia działającej witryny                 | `LIVE_SITE_CHECKS` w `src/modules/_core/constants/live-site-checks.ts`                                                                                                                                                                                         | `verifyDeployment` ([Warstwa platformy](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)) |
 
 `src/routes.ts` deklaruje każdą ścieżkę w jednym obiekcie, `ROUTES`, i niczego nie importuje, bo wczytuje go każde środowisko uruchomieniowe: przeglądarka, Worker przy każdym zimnym starcie, skrypty Bun, Playwright, `vite.config.ts` i projekt Remotion. Jego klucze odpowiadają adresowi URL, więc `ROUTES.ADMIN.USERS.ALL` to `/admin/users/all`; `INDEX` oznacza ścieżkę, która jest jednocześnie stroną i rodzicem innych, na przykład `ROUTES.BLOG.INDEX`, a `BASE` rodzica, który nie jest stroną, na przykład `ROUTES.AUTH.BASE`. Każdy plik importuje go jako `import { ROUTES } from "~/src/routes"`, a obiekt jest zadeklarowany z `as const`, więc każda ścieżka zachowuje swój typ literałowy, a `<Link to={ROUTES.COURSES}>` nadal jest sprawdzany względem drzewa tras. Każda wartość to pełna ścieżka, zapisana w całości nawet wtedy, gdy powtarza segment taki jak `/admin`, a klucze są ułożone alfabetycznie. Dzięki temu każdą ścieżkę czyta się tak, jak wygląda w pasku adresu, a zmiana jednej nie dotyka żadnej innej.
 
 Worker i build prowadzą swoje listy tak samo: `DOCUMENT_REWRITES` i `SCHEDULED_TASKS` w `src/integrations/cloudflare-workers/` oraz `VITE_PLUGINS` w `vite.config.ts` to również listy zapisane wprost, do których opcjonalna funkcja trafia jako jeden element.
 
-`src/data/navigation.ts` zawiera wszystkie menu zapisane wprost jako listy: każda pozycja ma swoją stronę w `to`, pełny klucz swojego komunikatu w `label`, a w panelu administracyjnym i panelu klienta także ikonę z `lucide-react`. Menu panelu administracyjnego grupuje pozycje w grupach paska bocznego, których `key` pochodzi z `ADMIN_NAVIGATION_GROUP`, a stopka – linki w kolumnach, których `key` pochodzi z `FOOTER_COLUMN`. Ten sam plik zawiera `KEYBOARD_SHORTCUTS`, skróty klawiszowe panelu administracyjnego i panelu klienta, każdy z klawiszami, pełnym kluczem etykiety i zakresem działania z `SHORTCUT_SCOPE` ([Panel administracyjny](/docs/features/admin-dashboard#keyboard-shortcuts)). Plik importuje tylko `lucide-react`, `~/src/routes` i `~/src/data/navigation.constants`, bo projekt Remotion czyta menu panelu administracyjnego, a jego zadanie w CI instaluje tylko własne pakiety Remotion; `src/__test__/source-layout.test.ts` kończy się błędem, gdy plik importuje cokolwiek innego. Panel administracyjny i panel klienta istnieją tylko z logowaniem, więc ich pozycje wskazują ścieżki funkcji uwierzytelniania i znikają razem z nią, tak jak **Zaloguj się** w nagłówku i w stopce:
+Trzy pliki nawigacji zawierają wszystkie menu zapisane wprost jako listy: każda pozycja ma swoją stronę w `to`, pełny klucz swojego komunikatu w `label`, a w panelu administracyjnym i panelu klienta także ikonę z `lucide-react`. Menu panelu administracyjnego grupuje pozycje w grupach paska bocznego, a stopka – linki w kolumnach, z których każda jest nazwana swoim `key`. Pliki importują tylko `lucide-react`, jego typ, `~/src/routes` i `~/src/modules/_core/constants/{element-ids,navigation-group}`, bo projekt Remotion czyta menu panelu administracyjnego, a jego zadanie w CI instaluje tylko własne pakiety Remotion; `src/__test__/source-layout.test.ts` kończy się błędem, gdy któryś z nich importuje cokolwiek innego. Panel administracyjny i panel klienta istnieją tylko z logowaniem, więc ich pozycje wskazują ścieżki funkcji uwierzytelniania i znikają razem z nią, tak jak **Zaloguj się** w nagłówku i w stopce:
 
-```ts title="src/data/navigation.ts"
-export const HEADER_NAVIGATION: readonly SiteEntry[] = [
-  { hash: MARKETING_SECTION_IDS.FEATURES, label: "navigation.catalogue.header.features", to: ROUTES.HOME },
-  { hash: MARKETING_SECTION_IDS.PRICING, label: "navigation.core.header.pricing", to: ROUTES.HOME },
-  { label: "navigation.content.header.docs", to: ROUTES.DOCS.INDEX },
-  { label: "navigation.content.header.blog", to: ROUTES.BLOG.INDEX },
-  { label: "navigation.courses.header.courses", to: ROUTES.COURSES },
-  { label: "navigation.auth.header.signIn", signedIn: { label: "navigation.auth.header.account" }, to: ROUTES.AUTH.SIGN_IN },
-]
+```ts title="src/modules/_core/constants/site-navigation.ts"
+  HEADER: [
+    { hash: ELEMENT_IDS.MARKETING_SECTION.FEATURES, label: "navigation.catalogue.header.features", to: ROUTES.HOME },
+    { hash: ELEMENT_IDS.MARKETING_SECTION.PRICING, label: "navigation.core.header.pricing", to: ROUTES.HOME },
+    { label: "navigation.content.header.docs", to: ROUTES.DOCS.INDEX },
+    { label: "navigation.content.header.blog", to: ROUTES.BLOG.INDEX },
+    { label: "navigation.courses.header.courses", to: ROUTES.COURSES },
+    { label: "navigation.auth.header.signIn", signedIn: { label: "navigation.auth.header.account" }, to: ROUTES.AUTH.SIGN_IN },
+  ],
 ```
 
 Witryna zbudowana bez funkcji kursów nie ma `ROUTES.COURSES`, więc reguła czyszczenia usuwa z nagłówka pozycję **Kursy**, a grupa lub kolumna, która przez to zostaje pusta, znika razem z nią, tak jak kolumna informacji prawnych w stopce witryny bez stron prawnych.
 
-Pozycja nagłówka lub stopki może wskazać etykietę `signedIn`, która zastępuje jej własną dla zalogowanego odwiedzającego, a jej link prowadzi wtedy do jego panelu: `/admin` dla konta z dostępem administratora, `/app` dla wszystkich pozostałych. `Navigation`, `MobileMenu` i `Footer` czytają oba menu z `useSiteNavigation` (`src/hooks/use-site-navigation.ts`), który kieruje pozycje `signedIn` do panelu, gdy tylko go zna, a w przeciwnym razie zwraca listy bez zmian. Panel bierze z jedynego hooka ze swojej listy `WORKSPACE_HOOKS`, czyli z `useVisitorWorkspace` (`src/hooks/use-visitor-workspace.ts`), który rozstrzyga to na podstawie roli z sesji za pomocą `hasPermission` i uprawnienia `admin: ["access"]`, które sprawdza `requireAdmin`; projekt bez logowania nie ma żadnego hooka, więc jego menu zostają bez zmian.
+Pozycja nagłówka lub stopki może wskazać etykietę `signedIn`, która zastępuje jej własną dla zalogowanego odwiedzającego, a jej link prowadzi wtedy do jego panelu: `/admin` dla konta z dostępem administratora, `/app` dla wszystkich pozostałych. `Navigation`, `MobileMenu` i `Footer` czytają oba menu z `useSiteNavigation` (`src/hooks/site/use-site-navigation.ts`), który kieruje pozycje `signedIn` do panelu, gdy tylko go zna, a w przeciwnym razie zwraca listy bez zmian. Panel bierze z jedynego hooka ze swojej listy `WORKSPACE_HOOKS`, czyli z `useVisitorWorkspace` (`src/hooks/site/use-visitor-workspace.ts`), który rozstrzyga to na podstawie roli z sesji za pomocą `hasPermission` i uprawnienia `admin: ["access"]`, które sprawdza `requireAdmin`; projekt bez logowania nie ma żadnego hooka, więc jego menu zostają bez zmian.
 
 Etykieta jest wybierana, zanim uruchomi się jakikolwiek skrypt. `SiteEntryLabel` (`src/presentation/components/custom/navigation/site-entry-label.tsx`) renderuje obie etykiety takiej pozycji, a wariant `signed-in` z `globals.css` wyświetla **Twoje konto** zamiast **Zaloguj się**, gdy tylko `<html>` ma atrybut `data-session`. Miejsce zajmuje tylko pokazana etykieta, więc link w każdym języku ma szerokość własnego tekstu i takie same odstępy jak pozostałe linki nagłówka. Worker ustawia ten atrybut na każdej stronie HTML, którą zwraca na żądanie z plikiem cookie sesji Better Auth (`markSession`, zobacz [Cache i SSR](/docs/architecture/caching-and-ssr#prerendering)), więc prerenderowana strona przychodzi już z właściwą etykietą i żaden link nie przesuwa się podczas ładowania strony. Dopóki sesja nie jest znana, link prowadzi na stronę `/auth/sign-in`, która zalogowanego odwiedzającego przekierowuje do jego panelu, a każdemu innemu pokazuje formularz. Po hydratacji `useVisitorWorkspace` pyta o sesję tylko na stronie oznaczonej przez Workera i kieruje link do panelu. `markSessionOnDocument` (`src/modules/session/session.document.ts`), które `getRouter` uruchamia przy każdej zmianie w pamięci podręcznej zapytań, utrzymuje oznaczenie w zgodzie z sesją: usuwa je, gdy sesja stojąca za plikiem cookie się zakończyła, i ustawia, gdy odwiedzający zaloguje się bez przeładowania strony. Przeglądarka po wylogowaniu o nic nie pyta, choć zachowuje plik cookie Better Auth z ostatnio użytą metodą logowania, który przetrwa wylogowanie, aby strona logowania mogła oznaczyć tę metodę jako **Ostatnio używane**. Każde menu nadaje swoim linkom klucze według ich miejsca na liście, więc React zmienia ten sam link, zamiast go zastępować, a naciśnięcie, które zaczyna się, gdy sesja się wczytuje, i tak trafia w ten link. Dopóki część strony nie zostanie zhydratowana, `useVisitorWorkspace` nie zwraca nic, bo odczytuje oznaczenie przez `useSyncExternalStore`, który podczas hydratacji Reacta odpowiada wartością serwera, czyli brakiem oznaczenia: stopka hydratowana po nadejściu sesji renderuje ten sam HTML co serwer i zmienia się dopiero potem, zamiast psuć hydratację.
 
@@ -251,11 +238,11 @@ Pasek boczny panelu klienta zawiera pozycję **Licencja** z funkcji licencji i p
 
 Wskaźnik pulpitu w `DASHBOARD_STATS` ma `prefetch`, który loader `/admin` uruchamia z okresem bez czekania na wynik, i komponent `Value`, który `DashboardStats` renderuje z okresem wewnątrz własnej granicy `Suspense` tego wskaźnika i który odczytuje jego wartość i wartość z poprzedniego okresu.
 
-`APP_STATEMENTS` w `auth.access.ts` zawiera deklaracje uprawnień, po jednej na zasób, a `src/lib/features/features.ts` wskazuje deklaracje funkcji aplikacji, którą można pominąć, na przykład `APP_STATEMENTS.course`, aby jej pominięcie usuwało też te deklaracje (zobacz [Role i uprawnienia](/docs/guides/roles-and-permissions)).
+`APP_STATEMENTS` w `auth.access.ts` zawiera deklaracje uprawnień, po jednej na zasób, a `src/modules/_core/constants/optional-feature.ts` wskazuje deklaracje funkcji aplikacji, którą można pominąć, na przykład `APP_STATEMENTS.course`, aby jej pominięcie usuwało też te deklaracje (zobacz [Role i uprawnienia](/docs/guides/roles-and-permissions)).
 
-Listy w `src/data/navigation.ts` mają zadeklarowany typ, na przykład `IconEntry` lub `SiteEntry`, więc lista, której pozycje projekt pomija, np. akcje pulpitu bez funkcji płatności, jest pustą listą, która nadal przechodzi sprawdzanie typów. `navigation.test.ts` sprawdza, czy `to` każdej pozycji jest ścieżką drzewa tras i czy żadne menu nie wskazuje dwa razy tej samej strony ani etykiety.
+Menu mają zadeklarowany typ, na przykład `AppNavigation["entry"]` lub `SiteNavigation["link"]`, więc lista, której pozycje projekt pomija, np. akcje pulpitu bez funkcji płatności, jest pustą listą, która nadal przechodzi sprawdzanie typów. `navigation.test.ts` sprawdza, czy `to` każdej pozycji jest ścieżką drzewa tras i czy żadne menu nie wskazuje dwa razy tej samej strony ani etykiety.
 
-`label` pozycji to pełny klucz jej komunikatu, na przykład `navigation.courses.admin.courses`, a komunikat znajduje się w pliku funkcji, do której należy strona, `messages/<locale>/navigation.<feature>.json`, więc pominięcie funkcji usuwa razem z nią jej etykiety. Komponent renderuje etykietę przez `t(entry.label)` z `useTranslations()`. Sekcja panelu administracyjnego nadaje etykiety swoim podstronom w ścieżce nawigacyjnej w polu `breadcrumbs` swojej pozycji, które mapuje segment ścieżki na klucz, np. `create` na `navigation.courses.breadcrumbs.create`. Zakładka zarządzania użytkownikami, wyszukiwanie w palecie poleceń i statystyka pulpitu też podają pełny klucz swojej etykiety, na przykład `navigation.team.userTabs.invitations`, `navigation.auth.search.users` i `dashboard.courses.newLearners`, a panel pulpitu bierze swoje teksty spod swojego `key` w `dashboard.<feature>.json`. Oba rodzaje plików są głównymi przestrzeniami nazw, więc każde menu może podpisać każdą pozycję. To, co należy do samego menu, zostaje w jego przestrzeni nazw: `groups.<group>` w `pages.admin.sidebar`, `columns.<column>` w `components.custom.footer` oraz wezwanie do działania, przycisk menu i link przejścia do treści z nagłówka w `components.custom.navigation`. `navigation.test.ts` kończy się błędem, gdy pozycji, jej wariantowi dla zalogowanych, elementowi ścieżki nawigacyjnej, zakładce zarządzania użytkownikami, wyszukiwaniu w palecie poleceń albo skrótowi klawiszowemu brakuje komunikatu w którymś języku, a `dashboard-stats.component.test.tsx` – gdy brakuje go wskaźnikowi pulpitu.
+`label` pozycji to pełny klucz jej komunikatu, na przykład `navigation.courses.admin.courses`, a komunikat znajduje się w pliku funkcji, do której należy strona, `messages/<locale>/navigation.<feature>.json`, więc pominięcie funkcji usuwa razem z nią jej etykiety. Linki z obszaru roboczego do dokumentacji wymagają i logowania, i dokumentacji, dlatego ich etykiety są w `navigation.workspace.json`, który znika razem z każdą z tych funkcji. Komponent renderuje etykietę przez `t(entry.label)` z `useTranslations()`. Sekcja panelu administracyjnego nadaje etykiety swoim podstronom w ścieżce nawigacyjnej w polu `breadcrumbs` swojej pozycji, które mapuje segment ścieżki na klucz, np. `create` na `navigation.courses.breadcrumbs.create`. Zakładka zarządzania użytkownikami, wyszukiwanie w palecie poleceń i statystyka pulpitu też podają pełny klucz swojej etykiety, na przykład `navigation.team.userTabs.invitations`, `navigation.auth.search.users` i `dashboard.courses.newLearners`, a panel pulpitu bierze swoje teksty spod swojego `key` w `dashboard.<feature>.json`. Oba rodzaje plików są głównymi przestrzeniami nazw, więc każde menu może podpisać każdą pozycję. To, co należy do samego menu, zostaje w jego przestrzeni nazw: `groups.<group>` w `pages.admin.sidebar`, `columns.<column>` w `components.custom.footer` oraz wezwanie do działania, przycisk menu i link przejścia do treści z nagłówka w `components.custom.navigation`. `navigation.test.ts` kończy się błędem, gdy pozycji, jej wariantowi dla zalogowanych, elementowi ścieżki nawigacyjnej, zakładce zarządzania użytkownikami, wyszukiwaniu w palecie poleceń albo skrótowi klawiszowemu brakuje komunikatu w którymś języku, a `dashboard-stats.component.test.tsx` – gdy brakuje go wskaźnikowi pulpitu.
 
 Strony renderowane przez Workera przy każdym żądaniu, na przykład `/admin`, `/auth` czy `/courses`, są wymienione w `REQUEST_RENDERED_ROUTES` w `src/routes.ts`. Wtyczka TanStack Start w `vite.config.ts` wyłącza je z prerenderingu za pomocą funkcji `shouldPrerender` (`src/integrations/cloudflare-workers/workers.prerender.ts`), która wywołuje `isRequestRenderedRoute`, więc nie ma ich też w mapie witryny stron, a `buildPageHead` przypisuje im kartę witryny, chyba że trasa przekaże własny obraz. Renderowanie przy każdym żądaniu nie wyklucza strony z wyników wyszukiwania: strony kursów są wymienione w mapie witryny, którą Worker generuje z D1 (zobacz [Podglądy w wyszukiwarkach i mediach społecznościowych](/docs/features/seo#course-sitemap)). Vite nie rozwiązuje aliasu `~` podczas wczytywania własnej konfiguracji, więc `workers.prerender.ts` importuje `src/routes.ts` po ścieżce względnej.
 

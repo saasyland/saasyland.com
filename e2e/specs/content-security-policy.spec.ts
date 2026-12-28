@@ -1,8 +1,8 @@
 import { documentPolicy } from "~/src/integrations/cloudflare-workers/workers.content-security-policy"
 import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
 
-import { CACHE_CONTROL } from "~/src/modules/_core/constants/api"
-import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
 import { TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { TEST_POLAR } from "~/e2e/data/polar-settings"
@@ -41,7 +41,7 @@ test.describe("content security policy", () => {
       expect(Array.from(html.matchAll(MODULE_PRELOAD), ([tag]) => tag).filter((tag) => !tag.includes(` nonce="${nonce}"`))).toEqual([])
       expect(ROUTER_NONCE.exec(html)?.groups?.["nonce"]).toBe(nonce)
       expect(html).not.toContain('http-equiv="Content-Security-Policy"')
-      expect(first.headers()["cache-control"]).toBe(CACHE_CONTROL.REVALIDATE)
+      expect(first.headers()["cache-control"]).toBe(HTTP.CACHE_CONTROL.REVALIDATE)
       expect(first.headers()["etag"]).toBeUndefined()
 
       await appPage.open(path)
@@ -64,7 +64,7 @@ test.describe("content security policy", () => {
   }) => {
     await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL(ROUTES.APP.INDEX)
-    const response = await appPage.open(`${ROUTES.APP.INDEX}?tier=${LICENSE_TIER.COMPLETE}`)
+    const response = await appPage.open(`${ROUTES.APP.INDEX}?tier=${LICENSE.TIER.COMPLETE}`)
     const policy = response?.headers()[POLICY_HEADER]
     const frameSources = policy?.split("; ").filter((directive) => directive.startsWith("frame-src "))
 
@@ -72,7 +72,7 @@ test.describe("content security policy", () => {
 
     expect(frameSources).toStrictEqual([`frame-src ${new URL((await checkoutOverlay(page).getAttribute("src")) ?? "").origin}`])
     await payInCheckoutOverlay(page)
-    await expect(page).toHaveURL(new RegExp(String.raw`/app\?checkoutId=[\da-f-]{36}&tier=${LICENSE_TIER.COMPLETE}$`, "u"))
+    await expect(page).toHaveURL(new RegExp(String.raw`/app\?checkoutId=[\da-f-]{36}&tier=${LICENSE.TIER.COMPLETE}$`, "u"))
     await expect(page.getByRole("heading", { name: "Payment received" })).toBeVisible()
   })
 })

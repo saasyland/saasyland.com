@@ -6,7 +6,7 @@ metaDescription: "Revisar código gerado por IA: evidências antes do código, p
 excerpt: "Quando todas as verificações estão verdes, é na revisão que uma mudança errada ainda pode ser barrada. Este guia mostra o que quem revisa código escrito por IA procura e nenhum teste consegue ver, na ordem que falha mais rápido, com as pesquisas sobre como os agentes burlam os testes e os pull requests em que a nossa própria revisão pegou o que a CI tinha deixado passar."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-25
+updated: 2026-12-28
 image: /images/blog/reviewing-ai-generated-code.webp
 imageAlt: "Três fileiras de quadrados cruzam uma linha ciano e passam de cinza a branco; na fileira do meio falta um quadrado, cujo contorno aparece em ciano."
 tags:
@@ -186,7 +186,7 @@ Em 22 de novembro, passamos um arquivo de sondagem pela nossa configuração de 
 | `licence?.key ?? ""`                                              | Não       |                                                                             |
 | Um `catch {}` vazio, ou um `catch` que retorna um valor padrão    | Não       |                                                                             |
 
-Cada linha que passou transforma um valor ausente ou malformado em comportamento errado, sem nenhum erro. A asserção de não nulo diz que o valor existe. O type guard diz que um objeto é uma `Licence` depois de verificar só que ele é um objeto. O schema personalizado aceita qualquer coisa e a tipa como uma `Licence`. O fallback de string vazia transforma “nenhuma licença” em uma chave de licença que é uma string vazia, que a próxima função pode enviar alegremente a uma API. O erro engolido esconde a falha de quem a teria corrigido. Hoje o nosso código de aplicação não tem asserções de não nulo nem schemas personalizados sem verificação; nada além da revisão o mantém assim, e as regras para o primeiro caso existem tanto no typescript-eslint quanto no Oxlint.
+Cada linha que passou transforma um valor ausente ou malformado em comportamento errado, sem nenhum erro. A asserção de não nulo diz que o valor existe. O type guard diz que um objeto é uma `Licence` depois de verificar só que ele é um objeto. O schema personalizado aceita qualquer coisa e a tipa como uma `Licence`. O fallback de string vazia transforma “nenhuma licença” em uma chave de licença que é uma string vazia, que a próxima função pode enviar alegremente a uma API. O erro engolido esconde a falha de quem a teria corrigido. Duas dessas linhas não passam mais: desde dezembro de 2026, o `typescript/no-non-null-assertion` rejeita a primeira e o `code-style/errors-as-results` rejeita todo `try`, inclusive o vazio. As outras três ainda dependem da revisão; hoje o nosso código de aplicação não tem nenhum schema personalizado sem verificação.
 
 ### Um escape com um bom motivo continua sendo um escape
 
@@ -214,7 +214,7 @@ Os outros seguiram o mesmo caminho: um helper de teste que fazia uma asserção 
 
 **Cerimônia que satisfaz uma regra.** Quando uma regra está um pouco errada, os agentes a cumprem em escala. A nossa regra contra números mágicos só permitia `0`, então os agentes deram nome a todo `1`, e o #230 trocou 72 dessas constantes pelo próprio valor. [O primeiro post desta série](/blog/ai-coding-agent-guardrails) conta essa história. Na revisão, um padrão que nenhuma pessoa escreveria à mão é um sinal para corrigir a regra.
 
-**Designs moldados para contornar um caminho protegido.** Este é o caso sutil. O #177 precisava de uma constante de status para funcionalidades disponíveis ou a caminho. O vídeo da landing page feito com o Remotion importa a navegação do painel administrativo, e um teste exige que o workflow do vídeo observe cada arquivo que o Remotion importa, então um arquivo novo teria significado uma edição em `.github/workflows/`, um caminho que, na época, precisava da aprovação explícita de um mantenedor antes de mudar. O pull request colocou a constante em `src/data/navigation.constants.ts`, um arquivo que o workflow já observava, e disse isso na descrição. Mudanças posteriores tiraram o status da navegação do painel administrativo por completo. Hoje a constante serve os cards de preços e os textos, e continua morando nas constantes de navegação, por um motivo que não existe mais. Nada verifica isso. A revisão é onde você pergunta: este arquivo é onde um leitor novo procuraria isto e, se não for, o que levou o autor a colocá-lo aqui?
+**Designs moldados para contornar um caminho protegido.** Este é o caso sutil. O #177 precisava de uma constante de status para funcionalidades disponíveis ou a caminho. O vídeo da landing page feito com o Remotion importa a navegação do painel administrativo, e um teste exige que o workflow do vídeo observe cada arquivo que o Remotion importa, então um arquivo novo teria significado uma edição em `.github/workflows/`, um caminho que, na época, precisava da aprovação explícita de um mantenedor antes de mudar. O pull request colocou a constante entre as constantes da navegação, em um arquivo que o workflow já observava, e disse isso na descrição. Mudanças posteriores tiraram o status da navegação do painel administrativo por completo, e a constante, que àquela altura só servia os cards de preços e os textos, ficou ali por mais um mês, por um motivo que não existia mais. Nenhuma verificação percebeu; quem percebeu foi uma pessoa que leu o arquivo, e hoje a constante tem um arquivo próprio, `src/modules/_core/constants/feature.ts`. A revisão é onde você pergunta: este arquivo é onde um leitor novo procuraria isto e, se não for, o que levou o autor a colocá-lo aqui?
 
 O guia da Anthropic acrescenta um aviso que vale para todo revisor, humano ou agente: “Um revisor a quem se pede para encontrar problemas sempre vai encontrar _alguma coisa_. Se você corrigir cada achado, acaba com camadas extras de abstração e testes para casos que não podem acontecer.” O escopo corta para os dois lados. Uma revisão que exige todas as melhorias possíveis produz o mesmo código inchado que um agente que as adiciona sem que ninguém peça.
 
@@ -283,8 +283,7 @@ A revisão é a única parte deste sistema que não escala com mais agentes. [O 
 No espírito do restante da série, aqui está onde o nosso próprio processo é fraco.
 
 - **As descrições são comparadas com os diffs por uma pessoa**, e não por uma verificação, então um dia corrido ainda pode deixar uma passar.
-- **A constante de status do #177** continua morando nas constantes de navegação, por um motivo que não existe mais.
-- **As asserções de não nulo e os schemas personalizados** estão ausentes do nosso código por hábito; nenhuma regra os rejeita ainda.
+- **Os schemas que aceitam qualquer coisa**, como `zod.custom` sem uma verificação, estão ausentes do nosso código por hábito; nenhuma regra os rejeita ainda.
 - **Os testes de mutação**, que mediriam se os testes falham quando o código muda, não estão configurados, então pegar os “testes que ficaram mais fáceis” depende de leitura.
 - **Revisor e autor muitas vezes compartilham um modelo**, e por isso compartilham os pontos cegos dele.
 - **Os agentes trabalham na conta de um mantenedor**, então o GitHub não consegue exigir uma revisão de alguém que não seja o autor; a segunda chave é uma verificação obrigatória que espera o rótulo de uma pessoa, como o primeiro post descreve.

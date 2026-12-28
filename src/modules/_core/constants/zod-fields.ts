@@ -1,2 +1,6 @@
-export const MIN_FIELD_LENGTH = 1
-export const SLUG_MAX_LENGTH = 96
+export const ZOD_FIELDS = {
+  COUNTRY_CODE_LENGTH: 2,
+  CURRENCY_CODE_LENGTH: 3,
+  MIN_LENGTH: 1,
+  SLUG_MAX_LENGTH: 96,
+} as const

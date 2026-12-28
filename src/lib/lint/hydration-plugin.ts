@@ -1,6 +1,8 @@
 import { type ESTree, definePlugin, defineRule } from "vite-plus/lint/plugins"
 
-import { type FunctionNode, ancestorsOf, isFunctionNode, nameOf } from "./ast.ts"
+import type { Lint } from "~/src/modules/_core/types/lint"
+
+import { ancestorsOf, isFunctionNode, nameOf } from "./ast.ts"
 
 const DEFERRED_CALLS = new Set([
   "addEventListener",
@@ -26,7 +28,7 @@ export const noClockOrLocaleInRender = defineRule({
   create: (context) => {
     const { sourceCode } = context
 
-    const variablesOf = (fn: FunctionNode) => {
+    const variablesOf = (fn: Lint["functionNode"]) => {
       if (fn.type === "FunctionDeclaration" && isNested(fn)) {
         return sourceCode.getDeclaredVariables(fn)
       }
@@ -38,7 +40,13 @@ export const noClockOrLocaleInRender = defineRule({
       return []
     }
 
-    const callsDuringRender = ({ fn, seen }: { readonly fn: FunctionNode; readonly seen: ReadonlySet<FunctionNode> }): boolean =>
+    const callsDuringRender = ({
+      fn,
+      seen,
+    }: {
+      readonly fn: Lint["functionNode"]
+      readonly seen: ReadonlySet<Lint["functionNode"]>
+    }): boolean =>
       variablesOf(fn).some(({ identifiers, references }) =>
         references.some(({ identifier }) => {
           const { parent } = identifier
@@ -48,7 +56,7 @@ export const noClockOrLocaleInRender = defineRule({
         }),
       )
 
-    const isDeferred = ({ fn, seen }: { readonly fn: FunctionNode; readonly seen: ReadonlySet<FunctionNode> }): boolean => {
+    const isDeferred = ({ fn, seen }: { readonly fn: Lint["functionNode"]; readonly seen: ReadonlySet<Lint["functionNode"]> }): boolean => {
       const [variable] = variablesOf(fn)
       if (variable) {
         return seen.has(fn) || !callsDuringRender({ fn, seen })
@@ -76,7 +84,7 @@ export const noClockOrLocaleInRender = defineRule({
       return false
     }
 
-    const runsDuringRender = ({ node, seen }: { readonly node: ESTree.Node; readonly seen: ReadonlySet<FunctionNode> }): boolean =>
+    const runsDuringRender = ({ node, seen }: { readonly node: ESTree.Node; readonly seen: ReadonlySet<Lint["functionNode"]> }): boolean =>
       ![node, ...ancestorsOf(node)].some((ancestor) => isFunctionNode(ancestor) && isDeferred({ fn: ancestor, seen }))
 
     const inRender = (node: ESTree.Node): boolean => runsDuringRender({ node, seen: new Set() })
@@ -110,7 +118,7 @@ export const noClockOrLocaleInRender = defineRule({
       clock:
         "Rendering reads the clock, which the server and the browser read at different moments. Use an instant both share, such as a query's dataUpdatedAt or a build-time value, or read the clock in an event handler, an effect or a query function.",
       locale:
-        "toLocale*String formats in the runtime's locale and time zone, which differ between the server and the browser. Format with useFormatter from use-intl.",
+        "toLocale*String formats in the runtime's locale and time zone, which differ between the server and the browser. Format with useFormat from ~/src/hooks/intl/use-format.",
     },
     type: "problem",
   },

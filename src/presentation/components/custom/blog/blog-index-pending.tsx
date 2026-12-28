@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { BLOG_HIGHLIGHTS } from "~/src/data/blog"
+import { BLOG } from "~/src/modules/_core/constants/blog"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
@@ -19,8 +19,8 @@ export const BlogIndexPending = (): JSX.Element => (
       <div className="flex flex-col gap-20 md:gap-28">
         <FeaturedPostsPending />
         <div className="grid gap-x-12 gap-y-14 md:grid-cols-2">
-          <RecentPostsListPending count={BLOG_HIGHLIGHTS.LATEST} />
-          <RecentPostsListPending count={BLOG_HIGHLIGHTS.UPDATED} />
+          <RecentPostsListPending count={BLOG.HIGHLIGHTS.LATEST} />
+          <RecentPostsListPending count={BLOG.HIGHLIGHTS.UPDATED} />
         </div>
         <div className="border-t border-border pt-16 md:pt-20">
           <div className="flex items-baseline justify-between gap-6">

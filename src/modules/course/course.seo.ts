@@ -1,74 +1,58 @@
-import * as zod from "zod"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-
-import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
-import {
-  type BreadcrumbItem,
-  HOME_BREADCRUMB,
-  ORGANIZATION,
-  SCHEMA_CONTEXT,
-  type StructuredDataNode,
-  WEB_PAGE_TYPE,
-} from "~/src/modules/_core/constants/seo"
-import { MILLISECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
-import { COURSE_COVER_SIZE, COURSE_MODE, COURSE_OFFER_CATEGORY } from "~/src/modules/course/course.constants"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { PRICING } from "~/src/modules/_core/constants/pricing"
+import { SEO } from "~/src/modules/_core/constants/seo"
+import { TIME } from "~/src/modules/_core/constants/time"
+import type { Seo } from "~/src/modules/_core/types/seo"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { COURSE_COVER_FORMATS, courseCoverImage } from "~/src/modules/course/course.cover"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseLessons, coursePath, lessonPath } from "~/src/modules/course/course.utils"
-import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lessonTotals } from "~/src/modules/lesson/lesson.utils"
-import { OFFERED_COURSE_TIER } from "~/src/modules/license/license.constants"
-
-import { TIER_PRICES } from "~/src/data/license"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
 import { formatOfFile } from "~/src/lib/files/file-format"
-import { type ShareImage, absoluteUrl, breadcrumbList, buildWebPageStructuredData, fittingTitle, localizedUrl } from "~/src/lib/seo/seo"
+import { absoluteUrl, breadcrumbList, buildWebPageStructuredData, fittingTitle, localizedUrl } from "~/src/lib/seo/seo"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-const shareImageSchema = zod.object({ cover: zod.string(), title: zod.string() }).transform(({ cover, title }, context): ShareImage => {
-  const format = formatOfFile({ formats: COURSE_COVER_FORMATS, name: cover })
-  if (format) {
-    return { ...COURSE_COVER_SIZE, alt: title, path: courseCoverImage(cover).src, type: format.contentType }
-  }
+export const courseShareImage = ({ cover, title }: Pick<Course["page"]["course"], "cover" | "title">): Seo["shareImage"] | undefined => {
+  const file = cover ?? ""
+  const format = formatOfFile({ formats: COURSE_COVER_FORMATS, name: file })
 
-  context.addIssue({ code: "custom", input: cover, message: "coverTypeUnknown" })
-
-  return zod.NEVER
-})
-
-export const courseShareImage = (course: Pick<Course["page"]["course"], "cover" | "title">): ShareImage | undefined =>
-  shareImageSchema.safeParse(course).data
+  return format && { ...COURSE.COVER.SIZE, alt: title, path: courseCoverImage(file).src, type: format.contentType }
+}
 
 export const lessonPageTitle = ({ course, lesson }: { readonly course: string; readonly lesson: string }): string =>
   fittingTitle({ full: `${lesson} · ${course}`, short: lesson })
 
 const offerCategory = (lessons: readonly Course["pageLesson"][]): string => {
-  if (lessons.every((lesson) => lesson.access !== LESSON_ACCESS.PAID)) {
-    return COURSE_OFFER_CATEGORY.FREE
+  if (lessons.every((lesson) => lesson.access !== LESSON.ACCESS.PAID)) {
+    return COURSE.OFFER_CATEGORY.FREE
   }
 
-  const isPartlyOpen = lessons.some((lesson) => lesson.access !== LESSON_ACCESS.PAID && !lesson.recording)
+  const isPartlyOpen = lessons.some((lesson) => lesson.access !== LESSON.ACCESS.PAID && !lesson.recording)
 
-  return isPartlyOpen ? COURSE_OFFER_CATEGORY.PARTIALLY_FREE : COURSE_OFFER_CATEGORY.PAID
+  return isPartlyOpen ? COURSE.OFFER_CATEGORY.PARTIALLY_FREE : COURSE.OFFER_CATEGORY.PAID
 }
 
-const courseOffers = ({ category, url }: { readonly category: string; readonly url: string }): StructuredDataNode[] => {
-  const prices = category === COURSE_OFFER_CATEGORY.FREE ? [0] : [TIER_PRICES[OFFERED_COURSE_TIER]]
+const courseOffers = ({ category, url }: { readonly category: string; readonly url: string }): Seo["structuredData"][] => {
+  const prices = category === COURSE.OFFER_CATEGORY.FREE ? [0] : [PRICING.TIER_PRICES[LICENSE.OFFERED_COURSE_TIER]]
 
-  return prices.map((price) => ({ "@type": "Offer", category, price, priceCurrency: CURRENCY_FORMAT.currency, url }))
+  return prices.map((price) => ({ "@type": "Offer", category, price, priceCurrency: DEFAULT_CURRENCY.CODE, url }))
 }
 
-const courseInstance = (lessons: readonly Course["pageLesson"][]): StructuredDataNode => {
-  const minutes = Math.ceil(lessonTotals(lessons).durationMs / MILLISECONDS_PER_MINUTE)
-  const instance = { "@type": "CourseInstance", courseMode: COURSE_MODE.ONLINE }
+const courseInstance = (lessons: readonly Course["pageLesson"][]): Seo["structuredData"] => {
+  const minutes = Math.ceil(lessonTotals(lessons).durationMs / TIME.MILLISECONDS_PER_MINUTE)
+  const instance = { "@type": "CourseInstance", courseMode: COURSE.MODE.ONLINE }
 
   return minutes > 0 ? { ...instance, courseWorkload: `PT${minutes}M` } : instance
 }
 
-const optionalList = ({ items, key }: { readonly items: readonly string[]; readonly key: string }): StructuredDataNode =>
+const optionalList = ({ items, key }: { readonly items: readonly string[]; readonly key: string }): Seo["structuredData"] =>
   items.length === 0 ? {} : { [key]: items }
 
 const courseTrail = ({
@@ -77,7 +61,7 @@ const courseTrail = ({
 }: {
   readonly catalogue: string
   readonly course: Pick<Course["page"]["course"], "slug" | "title">
-}): BreadcrumbItem[] => [
+}): Seo["breadcrumb"][] => [
   { name: catalogue, pathname: ROUTES.COURSES },
   { name: course.title, pathname: coursePath(course.slug) },
 ]
@@ -90,9 +74,9 @@ export const courseStructuredData = ({
 }: {
   readonly catalogue: string
   readonly level: string
-  readonly locale: SupportedLocale
+  readonly locale: I18n["locale"]
   readonly page: Course["page"]
-}): StructuredDataNode => {
+}): Seo["structuredData"] => {
   const lessons = courseLessons(page)
   const pathname = coursePath(page.course.slug)
   const url = localizedUrl({ baseUrl: APP_URL, locale, pathname })
@@ -100,7 +84,7 @@ export const courseStructuredData = ({
   const image = courseShareImage(page.course)
 
   return {
-    "@context": SCHEMA_CONTEXT,
+    "@context": SEO.SCHEMA.CONTEXT,
     "@graph": [
       {
         "@id": `${url}#course`,
@@ -109,16 +93,16 @@ export const courseStructuredData = ({
         educationalLevel: level,
         hasCourseInstance: [courseInstance(lessons)],
         inLanguage: locale,
-        isAccessibleForFree: category === COURSE_OFFER_CATEGORY.FREE,
+        isAccessibleForFree: category === COURSE.OFFER_CATEGORY.FREE,
         name: page.course.title,
         offers: courseOffers({ category, url }),
-        provider: ORGANIZATION,
+        provider: SEO.ORGANIZATION,
         url,
         ...(image && { image: absoluteUrl({ baseUrl: APP_URL, path: image.path }) }),
         ...optionalList({ items: page.course.outcomes, key: "teaches" }),
         ...optionalList({ items: page.course.prerequisites, key: "coursePrerequisites" }),
       },
-      breadcrumbList({ baseUrl: APP_URL, items: [HOME_BREADCRUMB, ...courseTrail({ catalogue, course: page.course })], locale }),
+      breadcrumbList({ baseUrl: APP_URL, items: [SEO.HOME_BREADCRUMB, ...courseTrail({ catalogue, course: page.course })], locale }),
     ],
   }
 }
@@ -132,8 +116,8 @@ export const lessonStructuredData = ({
   readonly catalogue: string
   readonly course: Pick<Course["page"]["course"], "slug" | "title">
   readonly lesson: Pick<Course["pageLesson"], "slug" | "summary" | "title">
-  readonly locale: SupportedLocale
-}): StructuredDataNode =>
+  readonly locale: I18n["locale"]
+}): Seo["structuredData"] =>
   buildWebPageStructuredData({
     breadcrumb: lesson.title,
     description: lesson.summary,
@@ -153,9 +137,9 @@ export const catalogueStructuredData = ({
   readonly breadcrumb: string
   readonly courses: readonly Pick<Course["catalogueCourse"], "slug">[]
   readonly description: string
-  readonly locale: SupportedLocale
+  readonly locale: I18n["locale"]
   readonly title: string
-}): StructuredDataNode => {
+}): Seo["structuredData"] => {
   const list = {
     "@id": `${localizedUrl({ baseUrl: APP_URL, locale, pathname: ROUTES.COURSES })}#courses`,
     "@type": "ItemList",
@@ -174,6 +158,6 @@ export const catalogueStructuredData = ({
     mainEntity: { "@id": list["@id"] },
     pathname: ROUTES.COURSES,
     title,
-    type: WEB_PAGE_TYPE.COLLECTION,
+    type: SEO.WEB_PAGE_TYPE.COLLECTION,
   })
 }

@@ -1,45 +1,46 @@
 import { env } from "cloudflare:workers"
 
 import { asc, eq } from "drizzle-orm"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { deleteChapterMutation } from "~/src/modules/chapter/use-cases/delete-chapter"
 import { IDS, LESSON_IDS, USERS, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
 import { deleteCoursesMutation } from "~/src/modules/course/use-cases/delete-courses"
-import {
-  LESSON_ATTACHMENT_FILE_TYPES,
-  LESSON_ATTACHMENT_KIND,
-  LESSON_ATTACHMENT_UPLOADS_PER_MINUTE,
-} from "~/src/modules/lesson-attachment/lesson-attachment.constants"
-import { attachmentObjectKey, uploadFormData } from "~/src/modules/lesson-attachment/lesson-attachment.files"
+import { LESSON_ATTACHMENT } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
 import type { LessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.types"
+import { attachmentObjectKey, uploadFormData } from "~/src/modules/lesson-attachment/lesson-attachment.utils"
 import { createLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/create-lesson-attachment"
 import { deleteLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/delete-lesson-attachment"
 import { reorderLessonAttachmentsMutation } from "~/src/modules/lesson-attachment/use-cases/reorder-lesson-attachments"
 import { updateLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/update-lesson-attachment"
 import { uploadLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/upload-lesson-attachment"
+import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import { deleteLessonMutation } from "~/src/modules/lesson/use-cases/delete-lesson"
 
 import { executeMutation } from "~/src/lib/testing/lib/query"
 import { signInAs } from "~/src/lib/testing/lib/session"
 
 const MISSING_ID = "01960000-0000-7000-8000-00000000dead"
-const TITLE = { "en-US": "Slides", "pl-PL": "Slajdy" }
+const TITLE = { [I18N.SUPPORTED_LOCALE.EN_US]: "Slides", [I18N.SUPPORTED_LOCALE.PL_PL]: "Slajdy" }
 const PDF = "%PDF-1.7"
 
-const upload = ({ lessonId, name = "Lesson slides.pdf" }: { readonly lessonId: string; readonly name?: string }) =>
+const upload = ({ lessonId, name = "Lesson slides.pdf" }: { readonly lessonId: Lesson["select"]["id"]; readonly name?: string }) =>
   executeMutation({
     options: uploadLessonAttachmentMutation,
     variables: uploadFormData({ file: new File([PDF], name), lessonId, title: TITLE }),
   })
 
-const addLink = ({ lessonId, url = "/docs/features/courses" }: { readonly lessonId: string; readonly url?: string }) =>
-  executeMutation({ options: createLessonAttachmentMutation, variables: { lessonId, title: { "en-US": "Docs" }, url } })
+const addLink = ({ lessonId, url = "/docs/features/courses" }: { readonly lessonId: Lesson["select"]["id"]; readonly url?: string }) =>
+  executeMutation({
+    options: createLessonAttachmentMutation,
+    variables: { lessonId, title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Docs" }, url },
+  })
 
 const reorder = (variables: LessonAttachment["reorderLessonAttachments"]) =>
   executeMutation({ options: reorderLessonAttachmentsMutation, variables })
@@ -70,21 +71,17 @@ beforeEach(async () => {
   await seedCatalogue()
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
 describe("uploadLessonAttachment", () => {
   it("stores the file in R2 under the attachments prefix and records it after the lesson's other materials", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
     await addLink({ lessonId: LESSON_IDS.PAID })
 
     const { id } = await upload({ lessonId: LESSON_IDS.PAID })
     const objectKey = attachmentObjectKey({ attachmentId: id, fileName: "Lesson-slides.pdf" })
 
     await expect(attachmentRow(id)).resolves.toMatchObject({
-      contentType: LESSON_ATTACHMENT_FILE_TYPES.pdf,
-      kind: LESSON_ATTACHMENT_KIND.FILE,
+      contentType: LESSON_ATTACHMENT.FILE_TYPES.pdf,
+      kind: LESSON_ATTACHMENT.KIND.FILE,
       lessonId: LESSON_IDS.PAID,
       objectKey,
       position: 2,
@@ -96,7 +93,7 @@ describe("uploadLessonAttachment", () => {
   })
 
   it("refuses a file type it would never serve and stores nothing", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
     const put = vi.spyOn(env.MEDIA, "put")
 
     await expect(upload({ lessonId: LESSON_IDS.PAID, name: "page.html" })).rejects.toThrow(ERROR_CODES.VALIDATION)
@@ -104,7 +101,7 @@ describe("uploadLessonAttachment", () => {
   })
 
   it("reports a missing lesson as not found and stores nothing", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
     const put = vi.spyOn(env.MEDIA, "put")
 
     await expect(upload({ lessonId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
@@ -112,7 +109,7 @@ describe("uploadLessonAttachment", () => {
   })
 
   it("keeps no record when the file cannot be stored", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
     vi.spyOn(console, "error").mockReturnValue()
     vi.spyOn(env.MEDIA, "put").mockRejectedValueOnce(new Error("R2 is unavailable"))
 
@@ -121,16 +118,14 @@ describe("uploadLessonAttachment", () => {
   })
 
   it("limits how often one address uploads", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
-    for (let count = 0; count < LESSON_ATTACHMENT_UPLOADS_PER_MINUTE; count++) {
-      await upload({ lessonId: LESSON_IDS.PAID })
-    }
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
+    await Array.fromAsync({ length: LESSON_ATTACHMENT.UPLOAD_RATE_LIMIT.max }, () => upload({ lessonId: LESSON_IDS.PAID }))
 
     await expect(upload({ lessonId: LESSON_IDS.PAID })).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
   })
 
   it("requires the course update permission", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
     await expect(upload({ lessonId: LESSON_IDS.PAID })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
@@ -138,13 +133,13 @@ describe("uploadLessonAttachment", () => {
 
 describe("createLessonAttachment", () => {
   it("adds a link to a docs page or an https address", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
     const { id } = await addLink({ lessonId: LESSON_IDS.PREVIEW, url: "https://github.com/saasyland/cli" })
 
     await expect(attachmentRow(id)).resolves.toMatchObject({
       contentType: null,
-      kind: LESSON_ATTACHMENT_KIND.LINK,
+      kind: LESSON_ATTACHMENT.KIND.LINK,
       objectKey: null,
       position: 1,
       sizeBytes: null,
@@ -153,7 +148,7 @@ describe("createLessonAttachment", () => {
   })
 
   it("refuses another scheme and a missing lesson", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
     await expect(addLink({ lessonId: LESSON_IDS.PREVIEW, url: "http://example.com" })).rejects.toThrow(ERROR_CODES.VALIDATION)
     await expect(addLink({ lessonId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
@@ -162,22 +157,25 @@ describe("createLessonAttachment", () => {
 
 describe("updateLessonAttachment", () => {
   it("renames a file and changes a link's address", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
     const file = await upload({ lessonId: LESSON_IDS.PAID })
     const link = await addLink({ lessonId: LESSON_IDS.PAID })
 
-    await executeMutation({ options: updateLessonAttachmentMutation, variables: { attachmentId: file.id, title: { "en-US": "Deck" } } })
     await executeMutation({
       options: updateLessonAttachmentMutation,
-      variables: { attachmentId: link.id, title: { "en-US": "Guide" }, url: "/docs" },
+      variables: { attachmentId: file.id, title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Deck" } },
+    })
+    await executeMutation({
+      options: updateLessonAttachmentMutation,
+      variables: { attachmentId: link.id, title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Guide" }, url: "/docs" },
     })
 
-    await expect(attachmentRow(file.id)).resolves.toMatchObject({ title: { "en-US": "Deck" }, url: null })
-    await expect(attachmentRow(link.id)).resolves.toMatchObject({ title: { "en-US": "Guide" }, url: "/docs" })
+    await expect(attachmentRow(file.id)).resolves.toMatchObject({ title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Deck" }, url: null })
+    await expect(attachmentRow(link.id)).resolves.toMatchObject({ title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Guide" }, url: "/docs" })
   })
 
   it("refuses an address for a file and reports a missing attachment", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
     const file = await upload({ lessonId: LESSON_IDS.PAID })
 
     await expect(
@@ -191,7 +189,7 @@ describe("updateLessonAttachment", () => {
 
 describe("reorderLessonAttachments", () => {
   it("saves the order of a lesson's materials and keeps one that is saved already", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
     const first = await addLink({ lessonId: LESSON_IDS.PAID })
     const second = await upload({ lessonId: LESSON_IDS.PAID })
     const third = await addLink({ lessonId: LESSON_IDS.PAID })
@@ -207,7 +205,7 @@ describe("reorderLessonAttachments", () => {
   })
 
   it("leaves out a material that was deleted and keeps one the order does not name at the end", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
     const deleted = await addLink({ lessonId: LESSON_IDS.PAID })
     const second = await addLink({ lessonId: LESSON_IDS.PAID })
     const third = await addLink({ lessonId: LESSON_IDS.PAID })
@@ -220,7 +218,7 @@ describe("reorderLessonAttachments", () => {
   })
 
   it("reports a lesson without materials", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
     await expect(reorder({ attachmentIds: [MISSING_ID], lessonId: LESSON_IDS.PAID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
   })
@@ -228,7 +226,7 @@ describe("reorderLessonAttachments", () => {
 
 describe("deleting materials", () => {
   it("deletes a file's record and its object, and a link's record", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
     const file = await upload({ lessonId: LESSON_IDS.PAID })
     const link = await addLink({ lessonId: LESSON_IDS.PAID })
     const objectKey = attachmentObjectKey({ attachmentId: file.id, fileName: "Lesson-slides.pdf" })
@@ -261,7 +259,7 @@ describe("deleting materials", () => {
       remove: () => executeMutation({ options: deleteCoursesMutation, variables: { courseIds: [IDS.COURSE] } }),
     },
   ])("deletes the uploaded files of a deleted $name and keeps the others", async ({ otherFile, remove }) => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
     const doomed = await upload({ lessonId: LESSON_IDS.PAID })
     await addLink({ lessonId: LESSON_IDS.PAID })
     const other = await executeMutation({

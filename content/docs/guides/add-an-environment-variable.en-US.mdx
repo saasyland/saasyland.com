@@ -16,7 +16,7 @@ The browser gets none of them. A value that the client needs is returned by a se
 
 ## 2. Declare it
 
-Add a secret to `SECRETS` in `cloudflare.config.ts`, in its alphabetical place. A person reviews every change to this file ([Permissions and human review](/docs/agents/human-review)):
+Add a secret to the bindings in `cloudflare.config.ts`, in its alphabetical place. A person reviews every change to this file ([Permissions and human review](/docs/agents/human-review)):
 
 ```ts title="cloudflare.config.ts"
   RESEND_API_KEY: bindings.secret(),

@@ -1,8 +1,9 @@
 import type { JSX } from "react"
 
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
-import { useStackNames } from "~/src/hooks/use-stack-names"
+import { useFormat } from "~/src/hooks/intl/use-format"
+import { useStackNames } from "~/src/hooks/site/use-stack-names"
 
 import { cliArrivingPairs, cliDependencies } from "~/src/lib/cli/cli"
 
@@ -10,15 +11,15 @@ const SENTENCE_SEPARATOR = " "
 
 export const CliRoadmapNotes = (): JSX.Element | undefined => {
   const t = useTranslations("stack.repository-facts.roadmap")
-  const format = useFormatter()
-  const { list, name, requirement, topic } = useStackNames()
+  const format = useFormat()
+  const { names, requirement, topic } = useStackNames()
 
-  const notYet = cliArrivingPairs().map((pair) => t("notYet", { answers: list({ answers: pair, type: "conjunction" }) }))
+  const notYet = cliArrivingPairs().map((pair) => t("notYet", { answers: format.list(names(pair)) }))
   const needed = cliDependencies().map(({ answers, needs, questions }) =>
     t("needs", {
       count: questions.length + answers.length,
       requirement: requirement(needs),
-      subjects: format.list([...questions.map((choiceId) => topic(choiceId)), ...answers.map((answer) => name(answer))]),
+      subjects: format.list([...questions.map((choiceId) => topic(choiceId)), ...names(answers)]),
     }),
   )
 

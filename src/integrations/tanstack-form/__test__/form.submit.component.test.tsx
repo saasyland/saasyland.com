@@ -4,10 +4,11 @@ import { useForm } from "@tanstack/react-form"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vite-plus/test"
-import * as zod from "zod"
 
 import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
+
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldError, FieldLabel } from "~/src/presentation/components/shadcn/field"
@@ -20,10 +21,7 @@ const TEST_NAME = "Ada"
 const TEST_EMAIL = "ada@example.com"
 const FIELD_NAMES = ["name", "email"] as const
 
-const schema = zod.object({
-  email: zod.email({ error: EMAIL_INVALID }),
-  name: zod.string().min(1, { error: NAME_REQUIRED }),
-})
+const schema = testingZodSchemas.contactForm({ emailInvalid: EMAIL_INVALID, nameRequired: NAME_REQUIRED })
 
 const closedAccountSchema = schema.refine(() => false, { error: UNRENDERED_FIELD_ERROR, path: ["account"] })
 

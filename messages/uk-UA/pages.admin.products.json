@@ -72,9 +72,9 @@
     "created": "Продукт {product} створено в Polar",
     "saved": "Продукт {product} збережено в Polar",
     "validations": {
-      "nameTooShort": "Мінімальна кількість символів — {min, number}.",
+      "nameTooShort": "Мінімальна кількість символів — {nameMinLength, number}.",
       "descriptionRequired": "Опишіть продукт для покупців.",
-      "priceTooLow": "Укажіть ціну щонайменше {min}."
+      "priceTooLow": "Укажіть ціну щонайменше {minimumPrice}."
     }
   },
   "archive": {

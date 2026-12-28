@@ -1,12 +1,12 @@
-import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
 import type { Order } from "~/src/modules/order/order.types"
 
 export const orderRow = (overrides: Partial<Order["insert"]> = {}): Order["insert"] => ({
   changedAt: new Date("2026-11-16T10:05:00.000Z"),
   checkoutId: null,
-  currency: DEFAULT_CURRENCY_CODE.toLowerCase(),
+  currency: DEFAULT_CURRENCY.CODE.toLowerCase(),
   customerId: crypto.randomUUID(),
   description: "Complete",
   id: crypto.randomUUID(),
@@ -14,7 +14,7 @@ export const orderRow = (overrides: Partial<Order["insert"]> = {}): Order["inser
   placedAt: new Date("2026-11-16T10:00:00.000Z"),
   productId: crypto.randomUUID(),
   refundedAmount: 0,
-  status: POLAR_ORDER_STATUS.PAID,
+  status: POLAR.ORDER_STATUS.PAID,
   subscriptionId: null,
   totalAmount: 19_900,
   userId: null,

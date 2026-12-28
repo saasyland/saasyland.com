@@ -1,4 +1,5 @@
-import { I18N } from "../../../src/integrations/use-intl/i18n.config"
+import type { Remotion } from "../remotion.types"
+import { I18N } from "../../../src/integrations/use-intl/i18n.constants"
 
 import type { ComponentProps } from "react"
 
@@ -6,10 +7,9 @@ import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remo
 import { IntlProvider } from "use-intl/react"
 
 import { cn } from "../lib/cn"
-import type { VideoProps } from "../props"
 import { CLAMP, EASE, SEAM } from "../timing"
 
-interface PlateProps extends ComponentProps<typeof AbsoluteFill>, Pick<VideoProps, "locale" | "messages"> {
+interface PlateProps extends ComponentProps<typeof AbsoluteFill>, Pick<Remotion["videoProps"], "locale" | "messages"> {
   readonly hasSeam?: boolean
 }
 

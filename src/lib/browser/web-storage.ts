@@ -1,8 +1,6 @@
-import type { WEB_STORAGE } from "~/src/modules/_core/constants/web-storage"
+import type { STORAGE } from "~/src/modules/_core/constants/storage"
 
 import { attempt } from "~/src/lib/errors/result"
-
-type WebStorage = (typeof WEB_STORAGE)[keyof typeof WEB_STORAGE]
 
 export const withWebStorage = <Result>({
   read,
@@ -10,7 +8,7 @@ export const withWebStorage = <Result>({
   unavailable,
 }: {
   readonly read: (area: Storage) => Result
-  readonly storage: WebStorage
+  readonly storage: typeof STORAGE.LOCAL | typeof STORAGE.SESSION
   readonly unavailable: Result
 }): Result => {
   const result = attempt(() => read(globalThis[storage]))

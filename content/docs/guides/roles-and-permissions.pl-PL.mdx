@@ -27,8 +27,8 @@ export const APP_STATEMENTS = {
 export const ac = createAccessControl({ ...defaultStatements, ...APP_STATEMENTS })
 
 export const ROLES = {
-  [ROLE_CODES.ADMIN]: ac.newRole({ ...APP_STATEMENTS, ...adminAc.statements }),
-  [ROLE_CODES.EDITOR]: ac.newRole({
+  [AUTH.ROLE.ADMIN]: ac.newRole({ ...APP_STATEMENTS, ...adminAc.statements }),
+  [AUTH.ROLE.EDITOR]: ac.newRole({
     admin: APP_STATEMENTS.admin,
     blog: APP_STATEMENTS.blog,
     category: APP_STATEMENTS.category,
@@ -37,15 +37,15 @@ export const ROLES = {
     page: APP_STATEMENTS.page,
     video: APP_STATEMENTS.video,
   }),
-  [ROLE_CODES.CUSTOMER]: ac.newRole({}),
+  [AUTH.ROLE.CUSTOMER]: ac.newRole({}),
 }
 ```
 
 - `APP_STATEMENTS` zawiera po jednej deklaracji na zasób, posortowane według zasobu: `admin` i `settings` dla panelu administracyjnego i jego ustawień, `auditLog` dla jego [dziennika audytu](/docs/features/users-admin#audit-log), `blog` dla wpisów na blogu (`read` dla listy i edytora, `update` do zapisania szkicu i `publish` do otwarcia jego pull requestu), `newsletter` dla subskrybentów i numerów, `page` dla podglądu strony głównej pod `/preview`, `product` dla strony produktów, która wyświetla katalog Polar, i dla modułu produktów, `category` dla przypadków użycia modułu kategorii, z których nie korzysta żaden ekran, `course` i `video` dla kursów, `order` dla zamówień oraz `analytics` dla ruchu i liczby licencji. `license` obejmuje [narzędzia licencji](/docs/features/licences#licence-tools-in-the-admin) w panelu administracyjnym: przypisanie zamówienia do konta, ponowne wysłanie potwierdzenia zakupu i unieważnienie licencji.
 - `defaultStatements` z Better Auth dodają zasoby `user` i `session` (np. `user: ["list", "set-role", "ban", "impersonate", "delete"]` oraz `session: ["list", "revoke"]`).
 - Rola `admin` otrzymuje każdą deklarację oraz administracyjne uprawnienia Better Auth. Rola `editor` otrzymuje `admin`, `blog`, `category`, `course`, `newsletter`, `page` i `video`: redaktor zajmuje się w panelu administracyjnym blogiem, kursami i newsletterem, otwiera podgląd strony głównej, ale nigdy nie trafia do użytkowników, zamówień, produktów ani profilu firmy. `customer`, domyślna rola nowych użytkowników, nie otrzymuje żadnego.
-- Funkcja aplikacji, którą projekt pomija, zabiera ze sobą swoje uprawnienia: wskazuje je `src/lib/features/features.ts`, na przykład `APP_STATEMENTS.course`, a reguła czyszczenia usuwa je z obiektu ([Testy](/docs/conventions/testing#tests-follow-the-features)).
-- `ROLE_VALUES` typuje kolumnę `user.role` i schematy ról w `user.zod.ts`, a `enforceInputPolicy` (`auth.hooks.ts`) przyjmuje na endpointach Better Auth `/admin/create-user`, `/admin/set-role` i `/admin/update-user` tylko jedną z tych ról, więc żądanie wysłane bezpośrednio do `/api/auth` nie zapisze innej roli ani kilku ról naraz.
+- Funkcja aplikacji, którą projekt pomija, zabiera ze sobą swoje uprawnienia: wskazuje je `src/modules/_core/constants/optional-feature.ts`, na przykład `APP_STATEMENTS.course`, a reguła czyszczenia usuwa je z obiektu ([Testy](/docs/conventions/testing#tests-follow-the-features)).
+- `AUTH.ROLES` typuje kolumnę `user.role` i schematy ról w `user.zod.ts`, a `enforceInputPolicy` (`auth.hooks.ts`) przyjmuje na endpointach Better Auth `/admin/create-user`, `/admin/set-role` i `/admin/update-user` tylko jedną z tych ról, więc żądanie wysłane bezpośrednio do `/api/auth` nie zapisze innej roli ani kilku ról naraz.
 - `Permission`, typ przyjmowany przez `authorized` i `hasPermission`, powstaje z `APP_STATEMENTS`, więc uprawnienie lub akcja, których tam nie zadeklarowano, nie skompiluje się.
 
 ## Role są globalne [#roles-are-global]
@@ -66,7 +66,7 @@ Aby dodać organizacje, zacznij od wtyczki organizacji Better Auth. Nowe tabele 
 | Guard strony      | `requirePermission({ course: ["read"] })` w `beforeLoad` strony panelu wymaga własnego uprawnienia tej strony                                                                                        |
 | Funkcja serwerowa | `authorized({ product: ["update"] })` w każdej chronionej operacji                                                                                                                                   |
 | Tylko zalogowani  | `authorized()` dla operacji na własnych danych wywołującego                                                                                                                                          |
-| Menu              | `hasPermission({ permission, role })` z rolą z `useRole()` (`src/hooks/use-role.ts`) ukrywa to, czego rola nie może otworzyć ani odczytać                                                            |
+| Menu              | `hasPermission({ permission, role })` z rolą z `usePermission()` (`src/hooks/auth/use-permission.ts`) ukrywa to, czego rola nie może otworzyć ani odczytać                                           |
 | Wszędzie indziej  | `hasPermission({ permission, role })` zwraca wartość logiczną                                                                                                                                        |
 
 Guardy tras i stron decydują tylko o tym, które strony się renderują. Funkcje serwerowe można wywołać bezpośrednio przez RPC, więc każda musi sama sprawdzać uprawnienia. Ukrycie przycisku to kwestia prezentacji, a nie autoryzacji.
@@ -76,30 +76,27 @@ Guardy tras i stron decydują tylko o tym, które strony się renderują. Funkcj
 Każda strona panelu, która potrzebuje więcej niż `admin: ["access"]`, wymaga własnego uprawnienia przez `requirePermission` w `beforeLoad`, który odsyła do `/admin` zalogowanego członka zespołu bez tego uprawnienia:
 
 ```tsx title="src/routes/admin.courses.tsx"
-const NAMESPACES = ["course.validations", "pages.admin.courses"] as const
-
 export const Route = createFileRoute("/admin/courses")({
   beforeLoad: requirePermission({ course: ["read"] }),
-  loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
   pendingComponent: AdminCourseSectionPending,
-  staticData: { namespaces: NAMESPACES },
+  staticData: { sharedNamespaces: [NAMESPACES.COURSE.VALIDATIONS, NAMESPACES.PAGES.ADMIN.COURSES.INDEX] },
 })
 ```
 
 - Uprawnienie layoutu obejmuje jego strony: `admin.users.tsx` wymaga `user: ["list"]`, a `admin.users.audit-log.tsx` dodaje `auditLog: ["read"]` dla własnej strony. Pulpit i ustawienia wymagają tylko `admin: ["access"]`.
-- Wpis menu podaje to samo uprawnienie jako `permission` w `src/data/navigation.ts` i pojawia się tylko wtedy, gdy ma je zalogowana rola: na pasku bocznym (`useAdminNavigation`), wśród stron, szybkich akcji i ostatnich wpisów palety poleceń oraz wśród akcji pulpitu. Szkielet paska bocznego rysuje te same wpisy. `admin-editor-loaders.test.ts` otwiera każdy wpis w roli `editor` i kończy się błędem, gdy menu i strona się nie zgadzają.
+- Wpis menu podaje to samo uprawnienie jako `permission` w `src/modules/_core/constants/admin-navigation.ts` i pojawia się tylko wtedy, gdy ma je zalogowana rola: na pasku bocznym (`useAdminNavigation`), wśród stron, szybkich akcji i ostatnich wpisów palety poleceń oraz wśród akcji pulpitu. Szkielet paska bocznego rysuje te same wpisy. `admin-editor-loaders.test.tsx` otwiera każdy wpis w roli `editor` i kończy się błędem, gdy menu i strona się nie zgadzają.
 - Listy, których wpisy odczytują dane zamiast otwierać stronę, podają uprawnienie potrzebne ich zapytaniu: `COMMAND_SEARCHES`, `DASHBOARD_STATS`, `DASHBOARD_CHARTS` i `DASHBOARD_PANELS`. Loader pulpitu wczytuje z wyprzedzeniem tylko wpisy, do których rola ma uprawnienie, a strona i jej szkielet pokazują tylko je. Najnowsi użytkownicy na pulpicie wymagają `user: ["list"]`, ostatnia aktywność `auditLog: ["read"]`, a karty profilu firmy i logo w ustawieniach wymagają `settings: ["manage"]`.
 
 ## Dodaj uprawnienie
 
-1. Dodaj akcję do uprawnień zasobu w `APP_STATEMENTS` albo dodaj zasób w miejscu wynikającym z sortowania, np. `report: ["read", "export"]`. Funkcja aplikacji, którą można pominąć, wpisuje nowy zasób do swoich `names` w `src/lib/features/features.ts`, np. `APP_STATEMENTS.report`.
+1. Dodaj akcję do uprawnień zasobu w `APP_STATEMENTS` albo dodaj zasób w miejscu wynikającym z sortowania, np. `report: ["read", "export"]`. Funkcja aplikacji, którą można pominąć, wpisuje nowy zasób do swoich `names` w `src/modules/_core/constants/optional-feature.ts`, np. `APP_STATEMENTS.report`.
 2. Przyznaj ją w `ROLES`: rola `admin` otrzymuje całe `APP_STATEMENTS`, a roli, która ma dostać mniej, przyznaje się podzbiór.
 3. Wymagaj jej w funkcji serwerowej: `.middleware([authorized({ report: ["export"] })])`.
 4. Przetestuj zarówno przypadek dozwolony, jak i `FORBIDDEN`, w `src/integrations/better-auth/__test__/auth.access.<feature>.test.ts` i w testach przypadku użycia.
 
 ## Dodaj rolę
 
-1. Dodaj kod do `ROLE_CODES` i `ROLE_VALUES` w `auth.access.ts`.
+1. Dodaj kod do `AUTH.ROLE` i `AUTH.ROLES` w `auth.constants.ts`.
 2. Dodaj ją do `ROLES` w `auth.access.ts` razem z uprawnieniami, z których może korzystać.
 3. Dodaj etykietę roli w każdym języku: `filters.role.options` w `pages.admin.users.json`, `account.roles` w `components.custom.settings.json` oraz `roles` w `emails.invitation-email.json` i `pages.auth.invite.json`, które podają nazwę roli w zdaniu.
 

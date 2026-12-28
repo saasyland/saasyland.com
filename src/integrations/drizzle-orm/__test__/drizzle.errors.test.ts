@@ -2,11 +2,11 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { saveUnique } from "~/src/integrations/drizzle-orm/drizzle.errors"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 
 const UNIQUE_FAILURE = new Error("D1_ERROR: UNIQUE constraint failed: course.slug: SQLITE_CONSTRAINT")
 
-describe("saveUnique", () => {
+describe(saveUnique, () => {
   it("returns what was saved", async () => {
     await expect(saveUnique(() => Promise.resolve({ id: "course-1" }))).resolves.toStrictEqual({ id: "course-1" })
   })

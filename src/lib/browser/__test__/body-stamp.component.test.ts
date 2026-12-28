@@ -6,7 +6,7 @@ const ATTRIBUTE = "data-test-stamp"
 const STAMP = "4242"
 const OTHER_ATTRIBUTE = "data-test-other"
 
-describe("readBodyStamp", () => {
+describe(readBodyStamp, () => {
   afterEach(() => {
     document.body.removeAttribute(ATTRIBUTE)
     document.body.removeAttribute(OTHER_ATTRIBUTE)

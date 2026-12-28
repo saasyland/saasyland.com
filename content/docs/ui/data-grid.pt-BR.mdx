@@ -5,7 +5,7 @@ metaTitle: "Grade de dados: a tabela do painel admin"
 metaDescription: "A tabela do admin: busca, filtros por coluna, ordenação, layout salvo por administrador, seleção, linhas arrastáveis, ações por linha e exportação em CSV."
 ---
 
-`DataGrid` (`src/presentation/components/custom/data-grid/data-grid.tsx`) é o componente de tabela. Ele monta uma instância do TanStack Table a partir dos recursos de `src/integrations/tanstack-table/table.features.ts` e a renderiza com as primitivas de tabela do shadcn e controles do React Aria. Uma página entrega a ele as suas colunas e, ou as suas linhas, ou uma query; todo o resto, da barra de ferramentas à barra de paginação, fica dentro dele. Suas partes ficam na mesma pasta, um componente por arquivo; seu estado fica em `useDataGrid` (`src/hooks/use-data-grid.ts`) e nos hooks que ele chama, e seus tipos, em `src/integrations/tanstack-table/table.types.ts`. Suas partes leem a tabela e os valores próprios da grade do contexto da tabela, como descreve [TanStack Table](/docs/integrations/tanstack-table#table-context).
+`DataGrid` (`src/presentation/components/custom/data-grid/data-grid.tsx`) é o componente de tabela. Ele monta uma instância do TanStack Table a partir dos recursos de `src/integrations/tanstack-table/table.features.ts` e a renderiza com as primitivas de tabela do shadcn e controles do React Aria. Uma página entrega a ele as suas colunas e, ou as suas linhas, ou uma query; todo o resto, da barra de ferramentas à barra de paginação, fica dentro dele. Suas partes ficam na mesma pasta, um componente por arquivo; seu estado fica em `useDataGrid` (`src/hooks/data-grid/use-data-grid.ts`) e nos hooks que ele chama, e seus tipos, em `src/integrations/tanstack-table/table.types.ts`. Suas partes leem a tabela e os valores próprios da grade do contexto da tabela, como descreve [TanStack Table](/docs/integrations/tanstack-table#table-context).
 
 ```tsx title="src/routes/admin.orders.index.tsx"
 const OrdersPage = (): JSX.Element => {
@@ -60,8 +60,8 @@ Um conjunto de colunas é um hook em `custom/<feature>/<entity>-columns.tsx`, co
             export: ({ status }) => t(`pages.admin.orders.status.${status}`),
 
             filter: {
-              kind: DATA_GRID_FILTER.MULTI_SELECT,
-              options: ORDER_STATUSES.map((value) => ({ label: t(`pages.admin.orders.status.${value}`), value })),
+              kind: TABLE.FILTER.MULTI_SELECT,
+              options: ORDER.STATUSES.map((value) => ({ label: t(`pages.admin.orders.status.${value}`), value })),
             },
           },
           size: ORDER_COLUMN_SIZES.status,
@@ -100,20 +100,20 @@ Os dias são convertidos em instantes no fuso horário do administrador, do iní
 Com `query`, a grade pagina, ordena, busca e filtra no servidor. Ela chama `query` com:
 
 ```ts title="src/integrations/tanstack-table/table.types.ts"
-export interface DataGridRequest {
-  readonly filters: Readonly<Record<string, unknown>>
-  readonly pageIndex: number
-  readonly pageSize: number
-  readonly search: string
-  readonly sorting: SortingState
-}
+  request: {
+    readonly filters: Readonly<Record<string, unknown>>
+    readonly pageIndex: number
+    readonly pageSize: number
+    readonly search?: string
+    readonly sorting: SortingState
+  }
 ```
 
 `filters` guarda o id de cada coluna filtrada com o seu valor. A rota valida a requisição com o schema Zod do módulo antes que ela chegue à função de servidor, como `/admin/orders` faz com `orderZodSchemas.getOrders.parse(request)`. Até a primeira página chegar, a grade mostra linhas de esqueleto; enquanto uma página seguinte carrega, ela mantém as linhas anteriores esmaecidas, marca a tabela como ocupada e desativa a paginação. Erros da query chegam ao error boundary da rota.
 
 ## Layout
 
-O administrador reorganiza a grade, e o navegador a guarda em um cookie por grade, com o nome do `id` da grade (`src/integrations/tanstack-table/table.preferences.ts`): quais colunas aparecem, sua ordem, quais estão fixadas, suas larguras, a densidade das linhas e o tamanho da página. O servidor lê esse cookie, então a primeira renderização já mostra o layout salvo e a hidratação não muda nada. Uma rota cuja grade pagina no servidor pré-carrega a primeira página com `dataGridPageSize(id)`, como faz `/admin/courses`, então o navegador não pede as linhas de novo depois que a página carrega. Busca, filtros, ordenação e seleção não são guardados. Redefinir layout volta aos padrões e apaga o cookie. Um layout cujo valor de cookie passaria de `DATA_GRID_COOKIE.MAX_VALUE_LENGTH` caracteres, ou que o navegador se recusa a guardar, dura pela visita.
+O administrador reorganiza a grade, e o navegador a guarda em um cookie por grade, com o nome do `id` da grade (`src/integrations/tanstack-table/table.preferences.ts`): quais colunas aparecem, sua ordem, quais estão fixadas, suas larguras, a densidade das linhas e o tamanho da página. O servidor lê esse cookie, então a primeira renderização já mostra o layout salvo e a hidratação não muda nada. Uma rota cuja grade pagina no servidor pré-carrega a primeira página com `dataGridPageSize(id)`, como faz `/admin/courses`, então o navegador não pede as linhas de novo depois que a página carrega. Busca, filtros, ordenação e seleção não são guardados. Redefinir layout volta aos padrões e apaga o cookie. Um layout cujo valor de cookie passaria de `TABLE.COOKIE.MAX_VALUE_LENGTH` caracteres, ou que o navegador se recusa a guardar, dura pela visita.
 
 - **Menu Colunas.** Mostra e oculta cada coluna que pode ser ocultada.
 - **Menu da coluna.** O botão ⋮ de cada cabeçalho ordena de forma crescente ou decrescente, limpa a ordenação, fixa a coluna à esquerda ou à direita, desafixa, move a coluna uma posição para a esquerda ou para a direita dentro do seu lado e a oculta.
@@ -121,13 +121,13 @@ O administrador reorganiza a grade, e o navegador a guarda em um cookie por grad
 - **Redimensionar.** A borda de um cabeçalho pode ser arrastada para redimensionar; ela também é um separador que as setas do teclado alargam ou estreitam, e um clique duplo restaura a largura inicial. A coluna acompanha o ponteiro enquanto é arrastada, e o cookie é gravado uma única vez, quando o arraste termina.
 - **Ordenação.** Pressionar um cabeçalho ordena por ele; com Shift, adiciona a coluna à ordenação, até <RepositoryFact name="dataGridMaxSortedColumns" /> colunas, numeradas no cabeçalho.
 - **Densidade.** Linhas espaçosas ou compactas.
-- **Tamanho da página.** <RepositoryFact name="dataGridPageSizes" /> linhas por página. Uma grade começa em `DEFAULT_PAGE_SIZE`, <RepositoryFact name="defaultPageSize" />, até o administrador escolher um tamanho, que a grade guarda.
+- **Tamanho da página.** <RepositoryFact name="dataGridPageSizes" /> linhas por página. Uma grade começa em `PAGINATION.PAGE_SIZE.DEFAULT`, <RepositoryFact name="defaultPageSize" />, até o administrador escolher um tamanho, que a grade guarda.
 
 A grade é um único cartão: a barra de ferramentas em cima, a tabela e a paginação embaixo, divididas por linhas finas. A barra de ferramentas tem duas linhas: na primeira, a busca e os controles de exibição; na segunda, abaixo, o botão Filtrar e os chips dos filtros ativos. Todos os controles da barra de ferramentas e chips de filtro têm a mesma altura; os cabeçalhos ficam só com a inicial maiúscula, no tamanho spec sobre uma faixa atenuada, as células no tamanho body, e a última coluna de dados ocupa toda a largura que sobra enquanto a coluna de ações mantém a sua. Em cada lista da grade, a opção sob o ponteiro é destacada como aquela em que o teclado está. O campo de pesquisa ocupa a largura livre da barra de ferramentas, então o texto de exemplo nunca é cortado. Um cabeçalho mais longo que a coluna quebra para uma segunda linha entre duas palavras e nunca no meio de uma palavra: a largura inicial de cada coluna comporta o conteúdo e o cabeçalho em no máximo duas linhas, com as setas de ordenação e o menu da coluna, em todos os locales, e `e2e/specs/text-layout.spec.ts` falha quando o rótulo de um cabeçalho transborda da célula ou precisa de uma terceira linha em qualquer grade do admin. Em uma grade mais estreita que 64rem, Colunas, Exportar CSV e Restaurar layout mostram só o ícone, e a pesquisa mantém seu espaço.
 
 A linha de cabeçalho continua visível enquanto as linhas rolam dentro da grade, e as colunas fixadas continuam visíveis enquanto a grade rola para os lados, desde que deixem pelo menos <RepositoryFact name="dataGridMinScrollWidth" /> pixels para as outras colunas. Em uma grade mais estreita, como no celular, todas as colunas rolam, então as fixadas nunca cobrem as demais; uma container query que `DataGridTable` escreve ao lado da tabela a partir da largura das próprias colunas (`pinningMinWidth`, em `src/integrations/tanstack-table/table.pinning.ts`) decide isso, então o HTML do servidor já mostra as colunas onde elas ficam depois da hidratação, e `e2e/specs/text-layout.spec.ts` falha quando uma grade do admin deixa no celular menos espaço para as colunas que rolam. Uma sombra no lado que tem mais colunas fora de vista, e na borda das colunas fixadas assim que outras passam por baixo delas, mostra que a grade rola (`.grid-scroller` em `globals.css`).
 
-A coluna de ações da linha tem <RepositoryFact name="dataGridActionsSize" /> pixels de largura e contém um único botão ⋯, `RowMenu` (`src/presentation/components/custom/data-grid/row-menu.tsx`), que abre as ações da linha como um menu: primeiro as do dia a dia e, depois de um separador, as destrutivas, que pedem confirmação em um diálogo de alerta. Toda grade do admin e toda lista reordenável, como o conteúdo programático, termina as linhas com ele, nunca com uma fileira de ícones. A coluna não tem menu da coluna: ela não ordena, não se oculta, não se move, não se redimensiona nem aparece no CSV, e fica por último à direita. As ações são uma coluna como qualquer outra: a última de `<entity>-columns.tsx`, com `ACTIONS_COLUMN_ID` como `id` e `cell: ({ row }) => <UserActions user={row.original} />` como célula. A grade adiciona o cabeçalho e a largura, fixa a coluna à direita e a deixa fora dos menus e do CSV.
+A coluna de ações da linha tem <RepositoryFact name="dataGridActionsSize" /> pixels de largura e contém um único botão ⋯, `RowMenu` (`src/presentation/components/custom/data-grid/row-menu.tsx`), que abre as ações da linha como um menu: primeiro as do dia a dia e, depois de um separador, as destrutivas, que pedem confirmação em um diálogo de alerta. Toda grade do admin e toda lista reordenável, como o conteúdo programático, termina as linhas com ele, nunca com uma fileira de ícones. A coluna não tem menu da coluna: ela não ordena, não se oculta, não se move, não se redimensiona nem aparece no CSV, e fica por último à direita. As ações são uma coluna como qualquer outra: a última de `<entity>-columns.tsx`, com `TABLE.ACTIONS_COLUMN_ID` como `id` e `cell: ({ row }) => <UserActions user={row.original} />` como célula. A grade adiciona o cabeçalho e a largura, fixa a coluna à direita e a deixa fora dos menus e do CSV.
 
 ## Ordem das linhas [#row-order]
 
@@ -159,7 +159,7 @@ Os textos próprios da grade ficam em `messages/<locale>/components.custom.data-
 
 ## Testes
 
-`src/presentation/components/custom/data-grid/__test__/` cobre a grade em memória (`data-grid.component.test.tsx`), os seus filtros (`data-grid-filter.component.test.tsx`), o seu layout (`data-grid-layout.component.test.tsx`) e o modo servidor (`data-grid-query.component.test.tsx`), incluindo a ordem das linhas. `e2e/specs/admin-orders.spec.ts` a usa em `/admin/orders` em um navegador, e `e2e/specs/course-catalogue.spec.ts` reordena, seleciona e exclui cursos em `/admin/courses`.
+`src/presentation/components/custom/data-grid/__test__/` cobre a grade em memória (`data-grid.component.test.tsx`), os seus filtros (`data-grid-filter.component.test.tsx`), o seu layout (`data-grid-layout.component.test.tsx`), o seu esqueleto (`data-grid-pending.component.test.tsx`) e o modo servidor (`data-grid-query.component.test.tsx`), incluindo a ordem das linhas. `e2e/specs/admin-orders.spec.ts` a usa em `/admin/orders` em um navegador, e `e2e/specs/course-catalogue.spec.ts` reordena, seleciona e exclui cursos em `/admin/courses`.
 
 ## Páginas relacionadas
 

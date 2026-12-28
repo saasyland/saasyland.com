@@ -1,19 +1,19 @@
 import { readFileSync, statSync } from "node:fs"
 import { posix } from "node:path"
 import { assert } from "vite-plus/test"
-import * as zod from "zod"
 
-import { closureOf } from "~/src/lib/build/import-closure"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
+
+import { closureOf } from "~/src/lib/programs/import-closure"
 
 const ROOT_ALIAS = "~/"
 const RESOLVED_SUFFIXES = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"]
 
 const IMPORT_SPECIFIER = /^(?:import|export) (?!type )(?:[^"]*? from )?"(?<specifier>[^"]+)"/gmu
+const TYPE_SPECIFIER = /^(?:import|export) type [^"]*? from "(?<specifier>[^"]+)"/gmu
 const ON_DEMAND_SPECIFIER = /\bimport\("(?<specifier>[^"]+)"\)/gu
 const LOCAL_SPECIFIER = /^(?:\.|~\/)/u
 const QUERY_SEPARATOR = "?"
-
-const specifierSchema = zod.object({ specifier: zod.string() })
 
 const isFile = (path: string): boolean => statSync(path, { throwIfNoEntry: false })?.isFile() === true
 
@@ -28,7 +28,7 @@ export const resolveImport = ({ file, specifier }: { readonly file: string; read
 }
 
 const specifiersIn = ({ file, pattern }: { readonly file: string; readonly pattern: RegExp }): string[] =>
-  [...readFileSync(file, "utf8").matchAll(pattern)].map(({ groups }) => specifierSchema.parse(groups).specifier)
+  [...readFileSync(file, "utf8").matchAll(pattern)].map(({ groups }) => testingZodSchemas.specifier.parse(groups).specifier)
 
 const localFiles = ({ file, specifiers }: { readonly file: string; readonly specifiers: readonly string[] }): string[] =>
   specifiers.filter((specifier) => LOCAL_SPECIFIER.test(specifier)).map((specifier) => resolveImport({ file, specifier }))
@@ -37,9 +37,15 @@ export const importSpecifiers = (file: string): string[] => specifiersIn({ file,
 
 const staticImports = (file: string): string[] => localFiles({ file, specifiers: importSpecifiers(file) })
 
+const typeImports = (file: string): string[] => localFiles({ file, specifiers: specifiersIn({ file, pattern: TYPE_SPECIFIER }) })
+
 const onDemandImports = (file: string): string[] => localFiles({ file, specifiers: specifiersIn({ file, pattern: ON_DEMAND_SPECIFIER }) })
 
 export const importClosure = (entries: readonly string[]): string[] => [...closureOf({ entries, importsOf: staticImports })]
+
+export const typeCheckedFiles = (entries: readonly string[]): string[] => [
+  ...closureOf({ entries, importsOf: (file) => [...staticImports(file), ...typeImports(file)] }),
+]
 
 export const shippedFiles = (entries: readonly string[]): ReadonlySet<string> =>
   closureOf({ entries, importsOf: (file) => [...staticImports(file), ...onDemandImports(file)] })

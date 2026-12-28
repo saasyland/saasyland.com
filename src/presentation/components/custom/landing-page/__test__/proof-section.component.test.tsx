@@ -1,17 +1,16 @@
 import { QueryClient, QueryClientProvider, dehydrate, hydrate } from "@tanstack/react-query"
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react"
+import { act, render, screen, waitFor } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { redirectIfSignedIn } from "~/src/integrations/better-auth/auth.routes"
 import { starCountQuery } from "~/src/integrations/github/github.star-query"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { LANDING } from "~/src/modules/_core/constants/landing"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import type { getCurrentSession } from "~/src/modules/session/use-cases/get-current-session"
-
-import { AUTH_COST_PER_USER } from "~/src/data/marketing"
 
 import { ProofSection } from "~/src/presentation/components/custom/landing-page/proof-section"
 
@@ -24,8 +23,8 @@ const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 
 vi.mock(import("~/src/integrations/github/github.star-query"), async (importOriginal) => {
   const actual = await importOriginal()
-  const { ENVIRONMENT } = await import("~/src/modules/_core/constants/api")
-  const staleTime = actual.starCountStaleTime(ENVIRONMENT.PRODUCTION)
+  const { ENVIRONMENT } = await import("~/src/modules/_core/constants/environment")
+  const staleTime = actual.starCountStaleTime(ENVIRONMENT.NAME.PRODUCTION)
 
   return { ...actual, starCountQuery: { ...actual.starCountQuery, queryFn: fetchStarsMock, staleTime } }
 })
@@ -40,25 +39,28 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false 
 
 const shownValue = (label: string) => screen.getByText(label, { selector: "dt" }).nextElementSibling?.textContent
 
-const renderProof = (locale: "en-US" | "de-DE" = "en-US") =>
+const renderProof = (locale: typeof I18N.SUPPORTED_LOCALE.EN_US | typeof I18N.SUPPORTED_LOCALE.DE_DE = I18N.SUPPORTED_LOCALE.EN_US) =>
   render(
     <QueryClientProvider client={queryClient}>
-      <IntlProvider locale={locale} messages={{ pages: { landing: { proof: locale === "de-DE" ? german : english } } }} timeZone="UTC">
+      <IntlProvider
+        locale={locale}
+        messages={{ pages: { landing: { proof: locale === I18N.SUPPORTED_LOCALE.DE_DE ? german : english } } }}
+        timeZone={I18N.DEFAULT_TIMEZONE}
+      >
         <ProofSection />
       </IntlProvider>
     </QueryClientProvider>,
   )
 
 afterEach(() => {
-  cleanup()
   queryClient.clear()
   fetchStarsMock.mockReset()
 })
 
 describe("landing page proof statistics", () => {
   it.each([
-    { facts: english.facts, locale: "en-US", number: new Intl.NumberFormat("en-US") },
-    { facts: german.facts, locale: "de-DE", number: new Intl.NumberFormat("de-DE") },
+    { facts: english.facts, locale: I18N.SUPPORTED_LOCALE.EN_US, number: new Intl.NumberFormat(I18N.SUPPORTED_LOCALE.EN_US) },
+    { facts: german.facts, locale: I18N.SUPPORTED_LOCALE.DE_DE, number: new Intl.NumberFormat(I18N.SUPPORTED_LOCALE.DE_DE) },
   ] as const)("shows the counts measured from the repository in $locale", ({ facts, locale, number }) => {
     fetchStarsMock.mockResolvedValue(1)
 
@@ -78,21 +80,21 @@ describe("landing page proof statistics", () => {
   })
 
   it.each([
-    { label: english.facts.mau.label, locale: "en-US" },
-    { label: german.facts.mau.label, locale: "de-DE" },
+    { label: english.facts.mau.label, locale: I18N.SUPPORTED_LOCALE.EN_US },
+    { label: german.facts.mau.label, locale: I18N.SUPPORTED_LOCALE.DE_DE },
   ] as const)("prints the auth cost per user in the store currency, formatted for $locale", ({ label, locale }) => {
     fetchStarsMock.mockResolvedValue(1)
 
     renderProof(locale)
 
     expect(screen.getByText(label, { selector: "dt" }).nextElementSibling?.textContent).toBe(
-      new Intl.NumberFormat(locale, CURRENCY_FORMAT).format(AUTH_COST_PER_USER),
+      new Intl.NumberFormat(locale, I18N.FORMATS.number.price).format(LANDING.AUTH_COST_PER_USER),
     )
   })
 
   it.each([
-    { formatted: "54,321", label: english.facts.stars.label, locale: "en-US" },
-    { formatted: "54.321", label: german.facts.stars.label, locale: "de-DE" },
+    { formatted: "54,321", label: english.facts.stars.label, locale: I18N.SUPPORTED_LOCALE.EN_US },
+    { formatted: "54.321", label: german.facts.stars.label, locale: I18N.SUPPORTED_LOCALE.DE_DE },
   ] as const)("formats the actual GitHub count for $locale", async ({ formatted, label, locale }) => {
     fetchStarsMock.mockResolvedValue(54_321)
 

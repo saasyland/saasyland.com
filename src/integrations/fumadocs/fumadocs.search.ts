@@ -1,7 +1,7 @@
 import type { SortedResult } from "fumadocs-core/search"
 import { SEARCH_INDEXES } from "virtual:docs-search"
 
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
 import { loadOnce } from "~/src/lib/docs/load-once"
 import { attemptAsync } from "~/src/lib/errors/result"

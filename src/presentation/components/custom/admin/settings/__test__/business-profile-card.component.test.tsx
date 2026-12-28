@@ -1,20 +1,15 @@
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
-import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { formattedText, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import {
-  BUSINESS_LOGO_MAX_BYTES,
-  BUSINESS_LOGO_STORED_TYPES,
-  BUSINESS_NAME_MAX_LENGTH,
-  BUSINESS_PROFILE_MUTATION_KEYS,
-  BUSINESS_PROFILE_QUERY_KEYS,
-} from "~/src/modules/business-profile/business-profile.constants"
-import { logoEntries } from "~/src/modules/business-profile/business-profile.logo"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { FILE_SIZE } from "~/src/modules/_core/constants/file-size"
+import { BUSINESS_PROFILE } from "~/src/modules/business-profile/business-profile.constants"
 import type { BusinessProfile } from "~/src/modules/business-profile/business-profile.types"
+import { logoEntries } from "~/src/modules/business-profile/business-profile.utils"
 import { businessProfileQuery } from "~/src/modules/business-profile/use-cases/get-business-profile"
 import type { removeBusinessLogoMutation } from "~/src/modules/business-profile/use-cases/remove-business-logo"
 import type { updateBusinessProfileMutation } from "~/src/modules/business-profile/use-cases/update-business-profile"
@@ -24,8 +19,8 @@ import { fill } from "~/src/lib/testing/lib/fill"
 import { present } from "~/src/lib/testing/lib/present"
 import { stubImageEncoding } from "~/src/lib/testing/mocks/canvas"
 
-import { adminBusinessProfile } from "~/src/presentation/components/custom/admin/__test__/auth.fixtures"
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
+import { adminBusinessProfile } from "~/src/presentation/components/custom/admin/__test__/fixtures/auth"
 import { BusinessLogoCard } from "~/src/presentation/components/custom/admin/settings/business-logo-card"
 import { BusinessProfileCard } from "~/src/presentation/components/custom/admin/settings/business-profile-card"
 
@@ -40,13 +35,13 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock(import("~/src/modules/business-profile/use-cases/update-business-profile"), () => ({
-  updateBusinessProfileMutation: { mutationFn: mocks.update, mutationKey: BUSINESS_PROFILE_MUTATION_KEYS.UPDATE },
+  updateBusinessProfileMutation: { mutationFn: mocks.update, mutationKey: BUSINESS_PROFILE.MUTATION_KEYS.UPDATE },
 }))
 vi.mock(import("~/src/modules/business-profile/use-cases/upload-business-logo"), () => ({
-  uploadBusinessLogoMutation: { mutationFn: mocks.upload, mutationKey: BUSINESS_PROFILE_MUTATION_KEYS.UPLOAD_LOGO },
+  uploadBusinessLogoMutation: { mutationFn: mocks.upload, mutationKey: BUSINESS_PROFILE.MUTATION_KEYS.UPLOAD_LOGO },
 }))
 vi.mock(import("~/src/modules/business-profile/use-cases/remove-business-logo"), () => ({
-  removeBusinessLogoMutation: { mutationFn: mocks.remove, mutationKey: BUSINESS_PROFILE_MUTATION_KEYS.REMOVE_LOGO },
+  removeBusinessLogoMutation: { mutationFn: mocks.remove, mutationKey: BUSINESS_PROFILE.MUTATION_KEYS.REMOVE_LOGO },
 }))
 
 const { business, logo: logoMessages } = labels
@@ -88,11 +83,6 @@ beforeEach(() => {
   mocks.remove.mockResolvedValue({ id: "business" })
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-  vi.unstubAllGlobals()
-})
-
 describe("business profile card", () => {
   it("fills the form from the saved profile and saves the edited one", async () => {
     const { container, invalidateQueries, user } = renderCard({ card: "profile" })
@@ -116,7 +106,7 @@ describe("business profile card", () => {
     })
 
     expect(mocks.update.mock.calls[0]?.[0]).toStrictEqual(SAVED)
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: BUSINESS_PROFILE_QUERY_KEYS.ALL })
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: BUSINESS_PROFILE.QUERY_KEYS.ALL })
   })
 
   it("explains each field it refuses after the field loses focus, and saves nothing", async () => {
@@ -137,10 +127,14 @@ describe("business profile card", () => {
   it("names the length a long name may have", async () => {
     const { user } = renderCard({ card: "profile" })
 
-    await fill({ field: screen.getByRole("textbox", { name: business.name }), text: "x".repeat(BUSINESS_NAME_MAX_LENGTH), user })
+    await fill({
+      field: screen.getByRole("textbox", { name: business.name }),
+      text: "x".repeat(BUSINESS_PROFILE.LIMITS.nameMaxLength),
+      user,
+    })
     await user.tab()
 
-    const message = matchableText({ message: validations.nameMaxLength, values: { max: BUSINESS_NAME_MAX_LENGTH } })
+    const message = matchableText({ message: validations.nameMaxLength, values: { nameMaxLength: BUSINESS_PROFILE.LIMITS.nameMaxLength } })
 
     await expect(screen.findByText(message)).resolves.toBeVisible()
   })
@@ -197,8 +191,8 @@ describe("business logo card", () => {
     const { image } = logoEntries(form)
     assert(image instanceof File)
 
-    expect(image.type).toBe(BUSINESS_LOGO_STORED_TYPES.webp)
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: BUSINESS_PROFILE_QUERY_KEYS.ALL })
+    expect(image.type).toBe(BUSINESS_PROFILE.LOGO.STORED_TYPES.webp)
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: BUSINESS_PROFILE.QUERY_KEYS.ALL })
 
     await waitFor(() => {
       expect(screen.queryByText("logo.png · 2.5 kB")).toBeNull()
@@ -208,8 +202,10 @@ describe("business logo card", () => {
   it.each([
     { file: new File(["gif"], "logo.gif", { type: "image/gif" }), message: validations.logoTypeUnsupported },
     {
-      file: new File([new Uint8Array(BUSINESS_LOGO_MAX_BYTES + 1)], "huge.png", { type: "image/png" }),
-      message: matchableText({ message: validations.logoTooLarge, values: { max: 10 } }),
+      file: new File([new Uint8Array(BUSINESS_PROFILE.LIMITS.logoMaxMegabytes * FILE_SIZE.BYTES_PER_MEGABYTE + 1)], "huge.png", {
+        type: "image/png",
+      }),
+      message: matchableText({ message: validations.logoTooLarge, values: { logoMaxMegabytes: 10 } }),
     },
   ])("refuses $file.name before encoding it", async ({ file, message }) => {
     renderCard({ card: "logo" })
@@ -302,7 +298,7 @@ describe("when the business logo cannot be read or saved, and once it is stored"
     })
 
     expect(mocks.remove).toHaveBeenCalledOnce()
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: BUSINESS_PROFILE_QUERY_KEYS.ALL })
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: BUSINESS_PROFILE.QUERY_KEYS.ALL })
   })
 
   it("explains a removal that failed", async () => {

@@ -1,48 +1,28 @@
 import process from "node:process"
-import * as zod from "zod"
 
-import { CHANGELOG_DAYS_PER_PAGE, CHANGELOG_FIRST_PAGE } from "../../data/changelog"
-import {
-  type Changelog,
-  type ChangelogDay,
-  type ChangelogEntry,
-  type MergedEntry,
-  joinEntries,
-  originOf,
-  readChangelog,
-  unreleasedEntryProblems,
-} from "../../lib/build/changelog"
-import { RELEASE_TAG } from "../github/github.constants"
+import type { Fumadocs } from "~/src/integrations/fumadocs/fumadocs.types"
+
+import { joinEntries, originOf, readChangelog, readMerges, unreleasedEntryProblems } from "../../lib/build/changelog"
+import type { Changelog } from "../../modules/_core/types/changelog.ts"
+import { I18N } from "../use-intl/i18n.constants.ts"
+import type { I18n } from "../use-intl/i18n.types.ts"
 import { changelogDateName, changelogMonthOf, changelogPageCount, changelogPageDays, startsChangelogMonth } from "./fumadocs.changelog-page"
-import { CHANGELOG_DATE_FORMAT } from "./fumadocs.constants"
-import { CHANGELOG_DAYS_ELEMENT, CHANGELOG_ENTRIES_ELEMENT, CHANGELOG_SECTION_SEPARATOR, MDX_FILE_LOCALE } from "./fumadocs.constants.ts"
-
-export interface ChangelogPages {
-  readonly days: readonly string[]
-  readonly pages: ReadonlyMap<number, string>
-}
-
-const elementSchema = zod.object({ unreleased: zod.string() })
-const pageSchema = zod.object({ locale: zod.string() })
-const runSchema = zod.object({
-  GITHUB_BASE_REF: zod.string().default(""),
-  GITHUB_REF: zod.string().default(""),
-  RELEASE_TAG: zod.string().regex(RELEASE_TAG).default(""),
-})
+import { FUMADOCS } from "./fumadocs.constants"
+import { fumadocsZodSchemas } from "./fumadocs.zod.ts"
 
 const nonEmptyVariables = (variables: NodeJS.ProcessEnv): Partial<NodeJS.ProcessEnv> =>
-  Object.fromEntries(Object.entries(variables).filter(([, value]) => value !== ""))
+  Object.fromEntries(Object.entries(variables).filter(([, value]) => value))
 
-const releaseProp = (release: string): string => (release === "" ? "" : ` release="${release}"`)
+const releaseProp = (release: string | undefined): string => (release ? ` release="${release}"` : "")
 
-const entryLinks = ({ key, release = "" }: ChangelogEntry & Partial<Pick<MergedEntry, "release">>): string =>
+const entryLinks = ({ key, release }: Changelog["entry"] & Partial<Pick<Changelog["mergedEntry"], "release">>): string =>
   `<ChangelogLinks ${originOf(key)}="${key}"${releaseProp(release)} />`
 
-const section = ({ entries, heading }: { readonly entries: readonly ChangelogEntry[]; readonly heading: string }): string[] =>
+const section = ({ entries, heading }: { readonly entries: readonly Changelog["entry"][]; readonly heading: string }): string[] =>
   entries.length === 0 ? [] : [`## ${heading}`, joinEntries({ entries, reference: entryLinks })]
 
-const dayName = ({ date, locale }: { readonly date: string; readonly locale: string }): string =>
-  changelogDateName({ date, format: CHANGELOG_DATE_FORMAT.DAY, locale })
+const dayName = ({ date, locale }: { readonly date: string; readonly locale: I18n["locale"] }): string =>
+  changelogDateName({ date, format: I18N.FORMATS.dateTime.calendarWeekdayLong, locale })
 
 const daySection = ({
   dates,
@@ -51,9 +31,9 @@ const daySection = ({
   locale,
 }: {
   readonly dates: readonly string[]
-  readonly day: ChangelogDay
+  readonly day: Changelog["day"]
   readonly index: number
-  readonly locale: string
+  readonly locale: I18n["locale"]
 }): string[] => {
   const sections = section({ entries: day.entries, heading: `${dayName({ date: day.date, locale })} [#${day.date}]` })
 
@@ -65,7 +45,7 @@ const daySection = ({
 }
 
 const pager = ({ page, pages }: { readonly page: number; readonly pages: number }): string[] =>
-  pages > CHANGELOG_FIRST_PAGE ? [`<ChangelogPager page={${page}} pages={${pages}} />`] : []
+  pages > FUMADOCS.CHANGELOG.FIRST_PAGE ? [`<ChangelogPager page={${page}} pages={${pages}} />`] : []
 
 const pageContent = ({
   days,
@@ -73,30 +53,30 @@ const pageContent = ({
   page,
   unreleased,
 }: {
-  readonly days: readonly ChangelogDay[]
-  readonly locale: string
+  readonly days: readonly Changelog["day"][]
+  readonly locale: I18n["locale"]
   readonly page: number
   readonly unreleased: readonly string[]
 }): string => {
   const dates = days.map(({ date }) => date)
-  const first = (page - CHANGELOG_FIRST_PAGE) * CHANGELOG_DAYS_PER_PAGE
+  const first = (page - FUMADOCS.CHANGELOG.FIRST_PAGE) * FUMADOCS.CHANGELOG.DAYS_PER_PAGE
   const sections = [
     ...unreleased,
     ...changelogPageDays({ days, page }).flatMap((day, index) => daySection({ dates, day, index: first + index, locale })),
   ]
 
   return [
-    CHANGELOG_DAYS_ELEMENT.OPEN,
+    FUMADOCS.CHANGELOG.DAYS_ELEMENT.OPEN,
     ...sections,
-    CHANGELOG_DAYS_ELEMENT.CLOSE,
+    FUMADOCS.CHANGELOG.DAYS_ELEMENT.CLOSE,
     ...pager({ page, pages: changelogPageCount(days.length) }),
-  ].join(CHANGELOG_SECTION_SEPARATOR)
+  ].join(FUMADOCS.CHANGELOG.SECTION_SEPARATOR)
 }
 
-const readSiteChangelog = ({ cwd, locale }: { readonly cwd: string; readonly locale: string }): Promise<Changelog> => {
-  const { RELEASE_TAG: upcomingRelease } = runSchema.parse(nonEmptyVariables(process.env))
+const readSiteMerges = (cwd: string): ReturnType<typeof readMerges> => {
+  const { RELEASE_TAG } = fumadocsZodSchemas.run.parse(nonEmptyVariables(process.env))
 
-  return readChangelog({ cwd, locale, upcomingRelease })
+  return readMerges({ cwd, ...(RELEASE_TAG && { upcomingRelease: RELEASE_TAG }) })
 }
 
 export const listChangelogEntries = async ({
@@ -108,40 +88,65 @@ export const listChangelogEntries = async ({
   readonly path: string
   readonly source: string
 }): Promise<string> => {
-  const element = elementSchema.safeParse(CHANGELOG_ENTRIES_ELEMENT.exec(source)?.groups).data
+  const element = fumadocsZodSchemas.changelogElement.safeParse(FUMADOCS.CHANGELOG.ENTRIES_ELEMENT.exec(source)?.groups).data
 
   if (!element) {
     return source
   }
 
-  const { locale } = pageSchema.parse(MDX_FILE_LOCALE.exec(path)?.groups)
-  const { GITHUB_BASE_REF, GITHUB_REF } = runSchema.parse(nonEmptyVariables(process.env))
-  const changelog = await readSiteChangelog({ cwd, locale })
-  const problems = unreleasedEntryProblems({ changelog, run: { baseRef: GITHUB_BASE_REF, ref: GITHUB_REF } }).join("\n")
+  const { locale } = fumadocsZodSchemas.page.parse(FUMADOCS.MDX_FILE_LOCALE.exec(path)?.groups)
+  const { GITHUB_BASE_REF, GITHUB_REF } = fumadocsZodSchemas.run.parse(nonEmptyVariables(process.env))
+  const changelog = await readChangelog({ cwd, locale, merges: readSiteMerges(cwd) })
+  const problems = unreleasedEntryProblems({ changelog, run: { baseRef: GITHUB_BASE_REF, ref: GITHUB_REF } })
+  const [problem] = problems
 
-  if (problems !== "") {
-    throw new Error(problems)
+  if (problem) {
+    throw new Error(problems.join("\n"))
   }
 
   const content = pageContent({
     days: changelog.days,
     locale,
-    page: CHANGELOG_FIRST_PAGE,
+    page: FUMADOCS.CHANGELOG.FIRST_PAGE,
     unreleased: section({ entries: changelog.unreleased, heading: element.unreleased }),
   })
 
-  return source.replace(CHANGELOG_ENTRIES_ELEMENT, () => content)
+  return source.replace(FUMADOCS.CHANGELOG.ENTRIES_ELEMENT, () => content)
 }
 
-export const listChangelogPages = async ({ cwd, locale }: { readonly cwd: string; readonly locale: string }): Promise<ChangelogPages> => {
-  const { days } = await readSiteChangelog({ cwd, locale })
+const olderPages = ({
+  days,
+  locale,
+}: {
+  readonly days: readonly Changelog["day"][]
+  readonly locale: I18n["locale"]
+}): Fumadocs["changelogPages"] => {
   const pages = Array.from(
-    { length: changelogPageCount(days.length) - CHANGELOG_FIRST_PAGE },
-    (_, index) => CHANGELOG_FIRST_PAGE + index + 1,
+    { length: changelogPageCount(days.length) - FUMADOCS.CHANGELOG.FIRST_PAGE },
+    (_, index) => FUMADOCS.CHANGELOG.FIRST_PAGE + index + 1,
   )
 
   return {
     days: days.map(({ date }) => date),
     pages: new Map(pages.map((page) => [page, `${pageContent({ days, locale, page, unreleased: [] })}\n`])),
   }
+}
+
+export const listChangelogPages = async ({
+  cwd,
+  locales,
+}: {
+  readonly cwd: string
+  readonly locales: readonly I18n["locale"][]
+}): Promise<ReadonlyMap<I18n["locale"], Fumadocs["changelogPages"]>> => {
+  const merges = readSiteMerges(cwd)
+  const changelogs = await Promise.all(
+    locales.map(async (locale) => {
+      const { days } = await readChangelog({ cwd, locale, merges })
+
+      return [locale, olderPages({ days, locale })] as const
+    }),
+  )
+
+  return new Map(changelogs)
 }

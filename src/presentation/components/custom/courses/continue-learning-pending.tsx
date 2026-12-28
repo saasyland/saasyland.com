@@ -2,9 +2,9 @@ import type { JSX } from "react"
 
 import { useQueryClient } from "@tanstack/react-query"
 
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
-import { lastOpenedCourse } from "~/src/modules/course/course.continue-learning"
+import { lastOpenedCourse } from "~/src/modules/course/course.utils"
 import { currentCoursesQuery } from "~/src/modules/course/use-cases/get-current-courses"
 
 import { Card, CardAction, CardContent, CardHeader } from "~/src/presentation/components/shadcn/card"

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { omit } from "~/src/lib/collections/omit"
 
-describe("omit", () => {
+describe(omit, () => {
   it("copies an object without the keys named, and leaves the original as it was", () => {
     const original = { id: "a", key: "secret", status: "active" }
 

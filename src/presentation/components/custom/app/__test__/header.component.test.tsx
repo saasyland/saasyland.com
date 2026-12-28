@@ -2,8 +2,10 @@ import { screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
 import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { SidebarProvider } from "~/src/presentation/components/shadcn/sidebar"
 
@@ -26,10 +28,11 @@ const TEST_ENTRY = await vi.hoisted(async () => {
 
 const TEST_ENTRY_LABEL = "Sample settings"
 
-vi.mock(import("~/src/data/navigation"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  APP_NAVIGATION: [TEST_ENTRY],
-}))
+vi.mock(import("~/src/modules/_core/constants/app-navigation"), async (importOriginal) => {
+  const { APP_NAVIGATION } = await importOriginal()
+
+  return { APP_NAVIGATION: Object.assign(APP_NAVIGATION, { PAGES: [TEST_ENTRY] }) }
+})
 
 const messages = {
   auth: { layout: authLayoutMessages },
@@ -45,7 +48,7 @@ const renderHeader = (path: string) =>
   renderWithRouter({
     router: createTestRouter({ path }),
     ui: (
-      <IntlProvider locale="en-US" messages={messages}>
+      <IntlProvider locale={I18N.SUPPORTED_LOCALE.EN_US} messages={messages}>
         <SidebarProvider>
           <AppHeader />
         </SidebarProvider>
@@ -57,7 +60,7 @@ beforeEach(() => {
   stubMatchMedia(() => false)
 })
 
-describe("AppHeader", () => {
+describe(AppHeader, () => {
   it("names the page of the menu entry for the current path", () => {
     renderHeader(ROUTES.APP.SETTINGS.INDEX)
 

@@ -1,15 +1,8 @@
-import { LICENSE_TIER } from "~/src/modules/license/license.constants"
-
-import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
-import { signUpBuyer } from "~/e2e/fixtures/buyer"
-import { buyLicense } from "~/e2e/fixtures/license"
-import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { openRefundDialog, refundFunctionPath } from "~/e2e/fixtures/refund"
 import ordersMessages from "~/messages/en-US/pages.admin.orders.json" with { type: "json" }
-import { ROUTES } from "~/src/routes"
 
 const { refund: copy } = ordersMessages.detail
-
-const REFUND_FUNCTION = "refundOrder"
 
 interface Box {
   height: number
@@ -67,14 +60,8 @@ test("a press on Refund while the reason list is still closing reaches Refund an
   page,
   request,
 }) => {
-  const { userId } = await signUpBuyer(origin)
-  const { orderId } = await buyLicense({ purchase: { tier: LICENSE_TIER.CORE, userId }, request })
-  const serverFunction = await builtServerFunction(REFUND_FUNCTION)
-  const refundPath = `${SERVER_FUNCTION_PATH}${serverFunction.id}`
-  await signInAsAdmin(page)
-  await appPage.open(`${ROUTES.ADMIN.ORDERS}/${orderId}`)
-  await page.getByRole("button", { exact: true, name: copy.open }).click()
-  const dialog = page.getByRole("dialog", { name: copy.title })
+  const refundPath = await refundFunctionPath()
+  const { dialog } = await openRefundDialog({ appPage, origin, page, request })
   const reason = dialog.getByRole("button", { name: new RegExp(copy.reason, "u") })
   const refund = dialog.getByRole("button", { exact: true, name: copy.confirm })
   await expect(refund).toBeVisible()

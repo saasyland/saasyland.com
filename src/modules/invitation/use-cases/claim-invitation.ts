@@ -7,19 +7,19 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { foundRow } from "~/src/modules/_core/utils/rows"
-import { INVITATION_MUTATION_KEYS } from "~/src/modules/invitation/invitation.constants"
+import { INVITATION } from "~/src/modules/invitation/invitation.constants"
 import { invitation } from "~/src/modules/invitation/invitation.schema"
 import type { Invitation } from "~/src/modules/invitation/invitation.types"
 import { openInvitation } from "~/src/modules/invitation/invitation.utils"
 import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
-import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
+import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
 import { user } from "~/src/modules/user/user.schema"
 
 import { sha256Hex } from "~/src/lib/crypto/hex"
 
 export const claimInvitation = createServerFn({ method: "POST" })
-  .middleware([withRateLimit({ ...RATE_LIMITS.TOKEN, kind: "claim-invitation" }), authorized()])
-  .validator((input: Invitation["claimInvitation"]) => invitationZodSchemas.claimInvitation.parse(input))
+  .middleware([withRateLimit({ ...RATE_LIMIT.LIMITS.TOKEN, mutationKey: INVITATION.MUTATION_KEYS.CLAIM }), authorized()])
+  .validator((input: Invitation["tokenInput"]) => invitationZodSchemas.tokenInput.parse(input))
   .handler(async ({ context, data }) => {
     const acceptedAt = new Date()
     const tokenHash = await sha256Hex(data.token)
@@ -39,6 +39,6 @@ export const claimInvitation = createServerFn({ method: "POST" })
   })
 
 export const claimInvitationMutation = mutationOptions({
-  mutationFn: (data: Invitation["claimInvitation"]) => claimInvitation({ data }),
-  mutationKey: INVITATION_MUTATION_KEYS.CLAIM,
+  mutationFn: (data: Invitation["tokenInput"]) => claimInvitation({ data }),
+  mutationKey: INVITATION.MUTATION_KEYS.CLAIM,
 })

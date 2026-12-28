@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
-import { LICENSE_STATUS } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { licenseSetupQuery } from "~/src/modules/license/use-cases/get-current-license"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
@@ -26,7 +26,7 @@ export const LicenseCard = (): JSX.Element | undefined => {
           <CardDescription>{t("usage")}</CardDescription>
         </CardHeader>
         <CardContent>
-          {license.status === LICENSE_STATUS.ACTIVE ? <LicenseCardKey /> : <LicenseCardInactive status={license.status} />}
+          {license.status === LICENSE.STATUS.ACTIVE ? <LicenseCardKey /> : <LicenseCardInactive status={license.status} />}
         </CardContent>
       </Card>
     )

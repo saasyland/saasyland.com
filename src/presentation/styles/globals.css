@@ -418,6 +418,9 @@
       transform: scaleX(1);
     }
   }
+  .react-aria-DropIndicator {
+    @apply h-0.5 rounded-full data-drop-target:bg-ring;
+  }
   .grid-scroller {
     --grid-edge-shadow: color-mix(in oklab, var(--foreground) 12%, transparent);
     --grid-head: color-mix(in oklab, var(--muted) 60%, var(--card));

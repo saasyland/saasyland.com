@@ -1,10 +1,10 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture, createNullableStringNull } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { changePasswordMutation } from "~/src/modules/account/use-cases/change-password"
 
 import { executeMutation } from "~/src/lib/testing/lib/query"
@@ -12,16 +12,12 @@ import { signInAs, signOut } from "~/src/lib/testing/lib/session"
 
 const USER_ID = "01900000-0000-7000-8000-000000000001"
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe("change-password", () => {
+describe("changePassword", () => {
   it("changes the signed-in admin password, and answers with nothing", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN })
+    signInAs({ role: AUTH.ROLE.ADMIN })
     const changeResult = {
       token: createNullableStringNull(),
-      user: createAuthSessionFixture({ userId: USER_ID }).user,
+      user: createAuthSessionFixture({ id: USER_ID }).user,
     }
     vi.spyOn(auth.api, "changePassword").mockResolvedValue(changeResult)
 

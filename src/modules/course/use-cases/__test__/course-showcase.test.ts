@@ -1,14 +1,15 @@
 import { eq } from "drizzle-orm"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { IDS, LESSON_IDS, USERS, makeTextLesson, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
-import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL, COURSE_SHOWCASE, COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
 import { courseShowcaseQuery } from "~/src/modules/course/use-cases/get-course-showcase"
-import { LESSON_ACCESS, LESSON_FORMAT, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 
 import { executeQuery } from "~/src/lib/testing/lib/query"
@@ -19,21 +20,18 @@ const EXTRA_LESSONS = 4
 const FIRST_EXTRA_POSITION = 4
 const SHOWCASED_SLUGS = ["boundaries", "sessions", "billing", "coverage", "extra-0", "extra-1"]
 
-vi.mock(import("~/src/modules/lesson/lesson.viewer"), async (importOriginal) => {
+vi.mock(import("~/src/modules/lesson/lesson.server"), async (importOriginal) => {
   const { withTestCourseAccess } = await import("~/src/modules/course/__test__/fixtures/course-access")
 
   return withTestCourseAccess(importOriginal)
 })
 
-const showcase = (locale: "en-US" | "pl-PL" = "en-US") => executeQuery(courseShowcaseQuery({ locale }))
+const showcase = (locale: typeof I18N.SUPPORTED_LOCALE.EN_US | typeof I18N.SUPPORTED_LOCALE.PL_PL = I18N.SUPPORTED_LOCALE.EN_US) =>
+  executeQuery(courseShowcaseQuery({ locale }))
 
 beforeEach(async () => {
   signOut()
   await seedCatalogue()
-})
-
-afterEach(() => {
-  vi.restoreAllMocks()
 })
 
 describe("getCourseShowcase", () => {
@@ -42,49 +40,49 @@ describe("getCourseShowcase", () => {
       {
         cover: null,
         durationMs: 375_000,
-        icon: COURSE_ICON.BOOK_OPEN,
+        icon: COURSE.ICON.BOOK_OPEN,
         id: IDS.COURSE,
-        kind: COURSE_KIND.COURSE,
+        kind: COURSE.KIND.COURSE,
         lessonCount: 4,
         lessons: [
           {
-            access: LESSON_ACCESS.PREVIEW,
+            access: LESSON.ACCESS.PREVIEW,
             durationMs: 125_000,
-            format: LESSON_FORMAT.VIDEO,
+            format: LESSON.FORMAT.VIDEO,
             locked: false,
             recording: false,
             slug: "boundaries",
             title: "Boundaries",
           },
           {
-            access: LESSON_ACCESS.ACCOUNT,
+            access: LESSON.ACCESS.ACCOUNT,
             durationMs: 125_000,
-            format: LESSON_FORMAT.VIDEO,
+            format: LESSON.FORMAT.VIDEO,
             locked: true,
             recording: false,
             slug: "sessions",
             title: "Sessions",
           },
           {
-            access: LESSON_ACCESS.PAID,
+            access: LESSON.ACCESS.PAID,
             durationMs: 125_000,
-            format: LESSON_FORMAT.VIDEO,
+            format: LESSON.FORMAT.VIDEO,
             locked: true,
             recording: false,
             slug: "billing",
             title: "Billing",
           },
           {
-            access: LESSON_ACCESS.PAID,
+            access: LESSON.ACCESS.PAID,
             durationMs: null,
-            format: LESSON_FORMAT.VIDEO,
+            format: LESSON.FORMAT.VIDEO,
             locked: true,
             recording: true,
             slug: "coverage",
             title: "Coverage",
           },
         ],
-        level: COURSE_LEVEL.BEGINNER,
+        level: COURSE.LEVEL.BEGINNER,
         previewCount: 1,
         recordedCount: 3,
         slug: "the-walkthrough",
@@ -93,12 +91,12 @@ describe("getCourseShowcase", () => {
       {
         cover: null,
         durationMs: 0,
-        icon: COURSE_ICON.BOOK_OPEN,
+        icon: COURSE.ICON.BOOK_OPEN,
         id: IDS.TUTORIAL,
-        kind: COURSE_KIND.TUTORIAL,
+        kind: COURSE.KIND.TUTORIAL,
         lessonCount: 0,
         lessons: [],
-        level: COURSE_LEVEL.BEGINNER,
+        level: COURSE.LEVEL.BEGINNER,
         previewCount: 0,
         recordedCount: 0,
         slug: "one-off",
@@ -108,7 +106,7 @@ describe("getCourseShowcase", () => {
   })
 
   it("localizes course and lesson titles and falls back to English", async () => {
-    const courses = await showcase("pl-PL")
+    const courses = await showcase(I18N.SUPPORTED_LOCALE.PL_PL)
 
     expect(courses.map(({ lessons, title }) => [title, lessons.map((entry) => entry.title)])).toStrictEqual([
       ["Przewodnik", ["Granice", "Sessions", "Billing", "Coverage"]],
@@ -122,9 +120,9 @@ describe("getCourseShowcase", () => {
         id: `01960000-0000-7000-8000-00000000c2${String(index).padStart(2, "0")}`,
         position: 0,
         slug: `lead-${index}`,
-        status: COURSE_STATUS.PUBLISHED,
-        summary: { "en-US": "First in the catalogue." },
-        title: { "en-US": `Lead ${index}` },
+        status: COURSE.STATUS.PUBLISHED,
+        summary: { [I18N.SUPPORTED_LOCALE.EN_US]: "First in the catalogue." },
+        title: { [I18N.SUPPORTED_LOCALE.EN_US]: `Lead ${index}` },
       })),
     )
     await db.insert(lesson).values(
@@ -134,27 +132,27 @@ describe("getCourseShowcase", () => {
         id: `01960000-0000-7000-8000-00000000a1${String(index).padStart(2, "0")}`,
         position: FIRST_EXTRA_POSITION + index,
         slug: `extra-${index}`,
-        status: LESSON_STATUS.PUBLISHED,
-        summary: { "en-US": "More." },
-        title: { "en-US": `Extra ${index}` },
+        status: LESSON.STATUS.PUBLISHED,
+        summary: { [I18N.SUPPORTED_LOCALE.EN_US]: "More." },
+        title: { [I18N.SUPPORTED_LOCALE.EN_US]: `Extra ${index}` },
       })),
     )
 
     const courses = await showcase()
 
-    expect(courses).toHaveLength(COURSE_SHOWCASE.COURSES)
+    expect(courses).toHaveLength(COURSE.SHOWCASE.COURSES)
     expect(courses.map(({ lessonCount, lessons, slug }) => [slug, lessonCount, lessons.length])).toStrictEqual([
       ["lead-0", 0, 0],
       ["lead-1", 0, 0],
       ["lead-2", 0, 0],
       ["lead-3", 0, 0],
-      ["the-walkthrough", 8, COURSE_SHOWCASE.LESSONS],
+      ["the-walkthrough", 8, COURSE.SHOWCASE.LESSONS],
     ])
     expect(courses.at(-1)?.lessons.map(({ slug }) => slug)).toStrictEqual(SHOWCASED_SLUGS)
   })
 
   it("opens the account lessons for a signed-in customer", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
     const [walkthrough] = await showcase()
 
@@ -167,7 +165,7 @@ describe("getCourseShowcase", () => {
   })
 
   it("opens every lesson for a learner with course access", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.ENTITLED })
+    signInAs({ id: USERS.ENTITLED, role: AUTH.ROLE.CUSTOMER })
 
     const [walkthrough] = await showcase()
 
@@ -203,10 +201,10 @@ describe("getCourseShowcase without recordings", () => {
 
     expect(walkthrough).toMatchObject({ durationMs: 125_000, lessonCount: 4, recordedCount: 2 })
     expect(walkthrough?.lessons.map(({ durationMs, format, recording, slug }) => [slug, format, recording, durationMs])).toStrictEqual([
-      ["boundaries", LESSON_FORMAT.TEXT, false, null],
-      ["sessions", LESSON_FORMAT.VIDEO, true, null],
-      ["billing", LESSON_FORMAT.VIDEO, false, 125_000],
-      ["coverage", LESSON_FORMAT.VIDEO, true, null],
+      ["boundaries", LESSON.FORMAT.TEXT, false, null],
+      ["sessions", LESSON.FORMAT.VIDEO, true, null],
+      ["billing", LESSON.FORMAT.VIDEO, false, 125_000],
+      ["coverage", LESSON.FORMAT.VIDEO, true, null],
     ])
   })
 })

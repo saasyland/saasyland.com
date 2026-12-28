@@ -4,12 +4,12 @@ import { Outlet, createFileRoute, useMatches } from "@tanstack/react-router"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { SITE_HEADER_ID } from "~/src/modules/_core/constants/element-ids"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 
 import { BackToTop } from "~/src/presentation/components/custom/navigation/back-to-top"
 import { Navigation } from "~/src/presentation/components/custom/navigation/navigation"
 
-const PAINT_AFTER_HEADER = { blocking: "render", href: `#${SITE_HEADER_ID}`, rel: "expect" } as const
+const PAINT_AFTER_HEADER = { blocking: "render", href: `#${ELEMENT_IDS.SITE_HEADER}`, rel: "expect" } as const
 
 const SiteLayout = (): JSX.Element => {
   const isDark = useMatches({ select: (matches) => matches.some(({ staticData }) => staticData.dark === true) })

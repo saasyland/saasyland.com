@@ -12,8 +12,6 @@ import type * as zod from "zod"
 
 type Answers = zod.output<typeof stackZodSchemas.answers>
 
-type Selection = Readonly<Record<string, string>>
-
 interface Wanted {
   readonly choice?: string
   readonly extra?: string
@@ -36,7 +34,7 @@ const completions = function* completions({
   wanted,
 }: {
   readonly index: number
-  readonly selection: Selection
+  readonly selection: Readonly<Record<string, string>>
   readonly wanted: Wanted
 }): Generator<Answers> {
   const choice = STACK_CHOICES[index]
@@ -45,7 +43,7 @@ const completions = function* completions({
     const extras = STACK_EXTRAS.filter(({ id }) => id === wanted.extra).filter((extra) => isOptionAvailable(extra, selection))
     const answers = stackZodSchemas.answers.safeParse({ ...selection, [CHOICE_GROUP.EXTRAS]: extras.map(({ id }) => id) })
 
-    if (answers.success && extras.length === Number((wanted.extra ?? "") !== "")) {
+    if (answers.success && extras.length === Number(Boolean(wanted.extra ?? ""))) {
       yield answers.data
     }
 

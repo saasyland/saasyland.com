@@ -1,4 +1,5 @@
-import { FLOW_FEATURE, FLOW_STATUS, type Flow } from "~/e2e/data/flows"
+import { FLOW_FEATURE, FLOW_STATUS } from "~/e2e/data/flows"
+import type { E2e } from "~/e2e/e2e.types"
 
 const PREVIEW_SPEC = "landing-preview.spec.ts"
 
@@ -31,4 +32,4 @@ export const PAGE_BUILDER_FLOWS = [
       "There is no page designer screen yet, only the landing preview it will frame; the landing page's copy lives in the message files.",
     status: FLOW_STATUS.TO_BUILD,
   },
-] as const satisfies readonly Flow[]
+] as const satisfies readonly E2e["flow"][]

@@ -1,10 +1,10 @@
 import type { Locator, Page } from "@playwright/test"
-import assert from "node:assert/strict"
 
-import { CLI_PACKAGE_SPEC, PACKAGE_MANAGER } from "~/src/data/cli"
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { CLI } from "~/src/modules/_core/constants/cli"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 
 import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { boxOf } from "~/e2e/fixtures/box"
 import { expect, test } from "~/e2e/fixtures/test"
 
 const scrollY = (page: Page): Promise<number> => page.evaluate(() => window.scrollY)
@@ -35,11 +35,13 @@ const PAUSE_AHEAD_MS = 1000
 const glowOf = (item: Locator): Locator => item.locator(":scope > [aria-hidden]")
 
 const tierOf = ({ name, page }: { readonly name: string; readonly page: Page }): Locator =>
-  page.locator(`#${MARKETING_SECTION_IDS.PRICING} .grid > div`).filter({ has: page.getByRole("heading", { exact: true, level: 3, name }) })
+  page
+    .locator(`#${ELEMENT_IDS.MARKETING_SECTION.PRICING} .grid > div`)
+    .filter({ has: page.getByRole("heading", { exact: true, level: 3, name }) })
 
 const otherOptionOf = ({ page, title }: { readonly page: Page; readonly title: string }): Locator =>
   page
-    .locator(`#${MARKETING_SECTION_IDS.PRICING}`)
+    .locator(`#${ELEMENT_IDS.MARKETING_SECTION.PRICING}`)
     .getByRole("heading", { exact: true, name: "Other options" })
     .locator("..")
     .getByRole("listitem")
@@ -122,7 +124,7 @@ test("hero install command follows the selected package manager", async ({ landi
   const hero = page.locator("#floor")
   await hero.getByRole("radio", { exact: true, name: "pnpm" }).click()
   const command = hero.getByRole("button", { name: "Copy the install command" }).locator("..").locator("code")
-  await expect(command).toContainText(`${PACKAGE_MANAGER.PNPM.exec} ${CLI_PACKAGE_SPEC}`)
+  await expect(command).toContainText(`${CLI.PACKAGE_MANAGER.PNPM.exec} ${CLI.RELEASE.SPEC}`)
   await expect(hero.getByRole("radio", { exact: true, name: "pnpm" })).toBeChecked()
 })
 
@@ -140,7 +142,7 @@ test("foundation shares its hover highlight and clears it when leaving", async (
 
 test("other options share a rounded hover highlight and clear it when leaving", async ({ landingPage, page }) => {
   await landingPage.goto()
-  const heading = page.locator(`#${MARKETING_SECTION_IDS.PRICING}`).getByRole("heading", { exact: true, name: "Other options" })
+  const heading = page.locator(`#${ELEMENT_IDS.MARKETING_SECTION.PRICING}`).getByRole("heading", { exact: true, name: "Other options" })
   const options = heading.locator("..").getByRole("listitem")
   await options.nth(0).hover()
   await expect(glowOf(options.nth(0))).toHaveCSS("opacity", "1")
@@ -162,8 +164,7 @@ for (const slide of SLIDES) {
     await leaving.hover()
     await expect(glowOf(leaving)).toHaveCSS("opacity", "1")
 
-    const target = await entering.boundingBox()
-    assert.ok(target)
+    const target = await boxOf(entering)
 
     await page.clock.pauseAt((await page.evaluate(() => Date.now())) + PAUSE_AHEAD_MS)
     await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2)
@@ -187,8 +188,8 @@ test("mobile menu closes with Escape and after choosing the pricing section", as
   await page.getByRole("button", { exact: true, name: "Open menu" }).click()
   await menu.getByRole("link", { exact: true, name: "Pricing" }).click()
   await expect(menu).toBeHidden()
-  await expect(page).toHaveURL(new RegExp(`#${MARKETING_SECTION_IDS.PRICING}$`, "u"))
-  await expect(page.locator(`#${MARKETING_SECTION_IDS.PRICING}`)).toBeInViewport()
+  await expect(page).toHaveURL(new RegExp(`#${ELEMENT_IDS.MARKETING_SECTION.PRICING}$`, "u"))
+  await expect(page.locator(`#${ELEMENT_IDS.MARKETING_SECTION.PRICING}`)).toBeInViewport()
 })
 
 test("back to top appears past half a screen while the visitor scrolls up, keeps out of the way while they read on, and returns smoothly to the page heading", async ({
@@ -199,27 +200,31 @@ test("back to top appears past half a screen while the visitor scrolls up, keeps
   const backToTop = page.getByRole("button", { exact: true, name: "Back to top" })
   await expect(backToTop).toBeHidden()
 
-  await scrollScreens({ page, screens: 0.25 })
-  await expect(backToTop).toBeHidden()
-  await scrollScreens({ page, screens: 0.8 })
-  await expect(backToTop).toHaveCSS("opacity", "0")
-  await expect(backToTop).toHaveCSS("pointer-events", "none")
-  await scrollScreens({ page, screens: 0.7 })
-  await expect(backToTop).toBeVisible()
-  await expect(backToTop).toHaveCSS("opacity", "1")
-  await scrollScreens({ page, screens: 0.25 })
-  await expect(backToTop).toBeHidden()
+  await test.step("scroll down and up around half a screen", async () => {
+    await scrollScreens({ page, screens: 0.25 })
+    await expect(backToTop).toBeHidden()
+    await scrollScreens({ page, screens: 0.8 })
+    await expect(backToTop).toHaveCSS("opacity", "0")
+    await expect(backToTop).toHaveCSS("pointer-events", "none")
+    await scrollScreens({ page, screens: 0.7 })
+    await expect(backToTop).toBeVisible()
+    await expect(backToTop).toHaveCSS("opacity", "1")
+    await scrollScreens({ page, screens: 0.25 })
+    await expect(backToTop).toBeHidden()
+  })
 
-  await scrollScreens({ page, screens: 3 })
-  await expect(backToTop).toHaveCSS("pointer-events", "none")
-  await scrollScreens({ page, screens: 2.9 })
-  await expect(backToTop).toHaveCSS("opacity", "1")
-  await backToTop.click()
-  expect(await scrollY(page)).toBeGreaterThan(0)
-  await expect.poll(() => scrollY(page)).toBe(0)
-  await expect(landingPage.heroHeading()).toBeFocused()
-  await expect(landingPage.heroHeading()).toHaveCSS("outline-style", "none")
-  await expect(backToTop).toBeHidden()
+  await test.step("press it far down the page, and glide to the heading", async () => {
+    await scrollScreens({ page, screens: 3 })
+    await expect(backToTop).toHaveCSS("pointer-events", "none")
+    await scrollScreens({ page, screens: 2.9 })
+    await expect(backToTop).toHaveCSS("opacity", "1")
+    await backToTop.click()
+    expect(await scrollY(page)).toBeGreaterThan(0)
+    await expect.poll(() => scrollY(page)).toBe(0)
+    await expect(landingPage.heroHeading()).toBeFocused()
+    await expect(landingPage.heroHeading()).toHaveCSS("outline-style", "none")
+    await expect(backToTop).toBeHidden()
+  })
 })
 
 test("back to top stays reachable from the keyboard while it keeps out of the way, and shows itself when focused", async ({

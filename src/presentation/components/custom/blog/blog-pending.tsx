@@ -4,7 +4,7 @@ import { useLocation } from "@tanstack/react-router"
 
 import { deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { BLOG_ARCHIVE } from "~/src/data/blog"
+import { BLOG } from "~/src/modules/_core/constants/blog"
 
 import { BlogArchivePending } from "~/src/presentation/components/custom/blog/blog-archive-pending"
 import { BlogIndexPending } from "~/src/presentation/components/custom/blog/blog-index-pending"
@@ -12,7 +12,7 @@ import { BlogPostPending } from "~/src/presentation/components/custom/blog/blog-
 
 import { ROUTES } from "~/src/routes"
 
-const ARCHIVE_PREFIX = `${ROUTES.BLOG.INDEX}/${BLOG_ARCHIVE.PAGE_SEGMENT}/`
+const ARCHIVE_PREFIX = `${ROUTES.BLOG.INDEX}/${BLOG.ARCHIVE.PAGE_SEGMENT}/`
 
 export const BlogPending = (): JSX.Element => {
   const pathname = useLocation({ select: (location) => deLocalizePathname(location.pathname) })

@@ -1,8 +1,8 @@
 ---
 title: "Файли маршрутів"
-description: "Єдина форма маршруту сторінки й маршруту макета: NAMESPACE або NAMESPACES, один Promise.all для того, що потрібно першій частині відповіді, і потокові секції для решти, скелетон, що віддзеркалює сторінку, схеми параметрів пошуку та посилання."
+description: "Єдина форма маршруту сторінки й маршруту макета: тексти в staticData, loader для того, що потрібно першій частині відповіді, і потокові секції для решти, скелетон, що віддзеркалює сторінку, схеми параметрів пошуку та посилання."
 metaTitle: "Файли маршрутів: завантажувачі та скелетони"
-metaDescription: "Єдина форма маршрутів сторінок і макетів: NAMESPACE або NAMESPACES, один Promise.all, потокові секції, скелетони та схеми параметрів пошуку."
+metaDescription: "Єдина форма маршрутів сторінок і макетів: тексти в staticData, loader для першої частини відповіді, потокові секції, скелетони та схеми пошуку."
 ---
 
 Кожен файл у `src/routes` має однакову форму, тож читач, який знає один, знає всі. Файл маршруту компонує: він оголошує, що потрібно сторінці, і розміщує компоненти. Віджети, форми, діалоги та стовпці таблиць лежать у `src/presentation/components/custom`.
@@ -25,7 +25,7 @@ const CoursesPage = (): JSX.Element => {
       toast.error(errorMessage(error))
     },
 
-    onSettled: () => queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: COURSE.QUERY_KEYS.ALL }),
     scope: COURSE_ORDER_SCOPE,
   })
 
@@ -62,36 +62,27 @@ const CoursesPage = (): JSX.Element => {
   )
 }
 
-const NAMESPACE = "pages.admin.courses"
-
 export const Route = createFileRoute("/admin/courses/")({
   component: CoursesPage,
 
   loader: async ({ context }) => {
-    const locale = getCurrentLocale()
     const pageSize = dataGridPageSize(COURSE_GRID_ID)
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      context.queryClient.query({ ...getCoursesPageQuery({ pageSize }), staleTime: "static" }),
-    ])
-
-    return { locale, metadata }
+    await context.queryClient.query({ ...getCoursesPageQuery({ pageSize }), staleTime: "static" })
   },
 
-  head: pageHead(ROUTES.ADMIN.COURSES.INDEX),
+  head: pageHead,
   pendingComponent: AdminCoursesPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.ADMIN.COURSES.INDEX },
 })
 ```
 
 - **Компонент** — це локальна `const` з назвою `<Name>Page`, визначена першою, і єдиний компонент у файлі: усе інше, що рендерить сторінка, зокрема невелика розмітка, є файлом компонента в `src/presentation/components/custom`.
-- **Один простір імен.** `const NAMESPACE = "pages.<feature>.<page>"` стоїть безпосередньо над `export const Route` і використовується в `loadPageMetadata`, `preloadNamespaces` і `staticData`. Усе інше, що потрібно сторінці, оголошує її макет.
-- **Один `Promise.all` для першої частини відповіді.** Loader запускає всю роботу одночасно. В одному `Promise.all` він чекає на те, що потрібно серверу, перш ніж надіслати перший байт: метадані сторінки, простір імен, дані, які читає сам loader, і дані, які компонент читає через `useQuery`, як-от першу сторінку `DataGrid`. Кожен інший запит стартує без очікування й надходить потоково в скелетон своєї секції (див. [Потокові секції](#streamed-sections)). Loader повертає `{ locale, metadata }` для `head`. Ніколи не чекайте на одну роботу, перш ніж запустити наступну.
-- **`head: pageHead(ROUTES.X)`** будує заголовок, опис, канонічну URL-адресу й альтернативні версії з метаданих у файлі простору імен.
-- **Шляхи беруться з `ROUTES`** у `src/routes.ts` — єдиного вкладеного об’єкта, що оголошує кожен шлях (див. [Шляхи та навігація](#paths-and-navigation)); ніколи не пишіть літерал шляху.
+- **Один простір імен.** `staticData: { namespace: NAMESPACES.PAGES.<FEATURE>.<PAGE> }` називає тексти сторінки. Кореневий маршрут починає завантажувати їх до запуску власної loader-функції сторінки й не чекає на них, тож тексти й дані завантажуються одночасно. `head` чекає на них і читає назву й опис з їхніх `metadata`, тож жодна loader-функція не завантажує текстів. Те, що сторінці потрібно понад це, оголошує її макет або `sharedNamespaces` поруч із `namespace`. Виняток становить маршрут, який рендерить лише браузер (`ssr: false`): тексти завантажує його loader-функція, бо кореневий маршрут завантажував би їх і на сервері. Таким маршрутом є [попередній перегляд головної сторінки](/docs/features/landing-page).
+- **Loader повертає дані сторінки й нічого більше.** Вона чекає на те, що потрібно серверу, перш ніж надіслати перший байт: дані, які читає сама loader-функція, і дані, які компонент читає через `useQuery`, як-от першу сторінку `DataGrid`. Кожен інший запит стартує без очікування й надходить потоково в скелетон своєї секції (див. [Потокові секції](#streamed-sections)). Дві роботи, що не залежать одна від одної, виконуються в одному `Promise.all`. Сторінка, компонент якої читає все зі своїх запитів, має loader, що нічого не повертає, а сторінка без даних не має loader взагалі.
+- **`head: pageHead`** (`src/lib/seo/page-head.ts`) будує назву, опис, канонічну URL-адресу й альтернативні версії кожної сторінки з її текстів, її адреси та `metadata`, які повертає її loader-функція, якщо повертає. Аргументів вона не приймає.
+- **Шляхи беруться з `ROUTES`** у `src/routes.ts` — єдиного вкладеного об’єкта, що оголошує кожен шлях (див. [Шляхи та навігація](#paths-and-navigation)); ніколи не пишіть літерал шляху. Єдиний виняток — назва файлу, яку приймає `createFileRoute`, бо її записує плагін роутера.
 
-Сторінка, заголовок якої береться із запису, чекає на цей запис і будує свій head з даних loader, як це робить `admin.courses.$courseId.tsx`:
+Сторінка, назва якої береться із запису, чекає на цей запис і повертає його назву як `metadata`, як це робить `admin.courses.$courseId.tsx`:
 
 ```tsx title="src/routes/admin.courses.$courseId.tsx"
 export const Route = createFileRoute("/admin/courses/$courseId")({
@@ -101,44 +92,41 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
     const locale = getCurrentLocale()
     const data = await context.queryClient.query(courseEditorQuery({ courseId: params.courseId }))
 
-    return { locale, pathname: `${ROUTES.ADMIN.COURSES.INDEX}/${data.course.id}`, title: localize({ text: data.course.title, locale }) }
+    return {
+      metadata: {
+        title: localize({ text: data.course.title, locale }),
+      },
+    }
   },
 
-  head: recordHead(ROUTES.ADMIN.COURSES.INDEX),
+  head: pageHead,
   pendingComponent: AdminCourseEditorPending,
 })
 ```
 
-`recordHead` (`src/lib/seo/not-found.ts`) будує цей head з даних loader, а поки запис завантажується, бере шлях списку. Коли loader кидає `notFound`, бо серверна функція не знайшла запису, він натомість повертає заголовок і опис сторінки «не знайдено» з `noindex`, тож відсутній користувач, замовлення, курс чи урок не отримують як заголовок лише назву сайту.
+`metadata` замінює лише ті тексти, які називає. `metadata.values` натомість заповнює аргументи перекладеної назви, як-от номер сторінки архіву. Коли loader кидає `notFound`, бо серверна функція не знайшла запису, `pageHead` повертає назву й опис сторінки «не знайдено» з `noindex`, тож відсутній користувач, замовлення, курс чи урок не отримують як назву лише назву сайту. Loader, що знаходить свій запис у списку, повертає дані всередині `if (found) { … }` і закінчується на `throw notFound()`.
 
 ## Потокові секції [#streamed-sections]
 
-Сторінка, другорядні секції якої чекають на повільніші дані, як-от каталог Polar або лічильники панелі, надсилає перші байти без них. `src/routes/admin.index.tsx` чекає на метадані й простір імен, а запити показників, графіків і панелей запускає, не чекаючи на них, причому показники й графіки — для періоду, який його `loaderDeps` читають з адреси:
+Сторінка, другорядні секції якої чекають на повільніші дані, як-от каталог Polar або лічильники панелі, надсилає перші байти без них. `src/routes/admin.index.tsx` запускає запити показників, графіків і панелей, не чекаючи на них, причому показники й графіки — для періоду, який його `loaderDeps` читають з адреси:
 
 ```tsx title="src/routes/admin.index.tsx"
   loader: async ({ context, deps: { period } }) => {
-    const locale = getCurrentLocale()
     const sections = [...DASHBOARD_STATS, ...DASHBOARD_CHARTS, ...DASHBOARD_PANELS]
     const { role } = context.session.user
     for (const { prefetch } of sections.filter(({ permission }) => hasPermission({ permission, role }))) {
       void attemptAsync(() => prefetch({ period, queryClient: context.queryClient }))
     }
 
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE, queryClient: context.queryClient }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      TimeSeriesBars.preload?.(),
-    ])
-
-    return { locale, metadata }
+    await TimeSeriesBars.preload?.()
   },
 ```
 
-- Потоковий запит стартує перед `Promise.all`, з `void attemptAsync(…)`, тож збій ніколи не стає необробленим відхиленням. Збій усе одно доходить до компонента, який читає запит, а звідти — до компонента помилки маршруту.
+- Потоковий запит стартує раніше, ніж будь-що очікують, з `void attemptAsync(…)`, тож збій ніколи не стає необробленим відхиленням. Збій усе одно доходить до компонента, який читає запит, а звідти — до компонента помилки маршруту.
 - Компонент читає його через `useSuspenseQuery` усередині межі `Suspense`, чий fallback — скелетон секції, той самий, що малює `pendingComponent` маршруту, тож секція займає те саме місце до й після надходження своїх даних. `DashboardStats` обгортає кожен показник у `<Suspense fallback={<StatFiguresPending />}>`, а `DashboardCharts` і `DashboardPanels` — кожен графік і кожну панель у його `Pending`; `/admin/products` обгортає свою сітку в `PolarProductGridPending`, а `/app/billing` — свої замовлення в `BillingHistoryPending`, у файлі маршруту.
 - Ніколи не передавайте потоково дані, які компонент читає через `useQuery`, як-от сторінку `DataGrid`: сервер рендерить компонент без даних, браузер гідратує його з даними, і React відкидає HTML сервера. Натомість чекайте на них.
 - `head` виконується, щойно loader повернув результат, тож читає лише дані, на які loader чекав.
-- Loader із `loaderDeps` виконується знову, поки його сторінка на екрані, і якщо це триває довше за `defaultPendingMs`, роутер замінює всю сторінку її скелетоном. Тому loader передає `queryClient` у `loadPageMetadata`, який читає назву й опис із повідомлень, що вже є на сторінці, тож зміна періоду не чекає на жодне завантаження.
+- Loader із `loaderDeps` виконується знову, поки його сторінка на екрані, і якщо це триває довше за `defaultPendingMs`, роутер замінює всю сторінку її скелетоном. Тому така loader-функція не чекає ні на що, що зміні періоду довелося б завантажувати знову: тексти сторінки на той момент уже є в кеші запитів.
 
 Під час HTTP-запиту TanStack Start одразу надсилає сторінку до її нерозв’язаних меж, а кожну секцію — щойно розв’яжеться її запит, в одній і тій самій відповіді, а `@tanstack/react-router-ssr-query` надсилає разом із нею дані кожного запиту, тож браузер не завантажує їх повторно. Пошуковий робот, якого розпізнає `isbot`, отримує всю сторінку одразу. Під час навігації на клієнті сторінка з’являється, щойно завершено роботу, на яку вона чекає, і кожна секція заповнює свій скелетон. Вимірювання наведено на сторінці [Продуктивність](/docs/conventions/performance/worker#request-rendered-pages-stream-their-slow-sections).
 
@@ -147,18 +135,15 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
 `src/routes/admin.courses.tsx`:
 
 ```tsx title="src/routes/admin.courses.tsx"
-const NAMESPACES = ["course.validations", "pages.admin.courses"] as const
-
 export const Route = createFileRoute("/admin/courses")({
   beforeLoad: requirePermission({ course: ["read"] }),
-  loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
   pendingComponent: AdminCourseSectionPending,
-  staticData: { namespaces: NAMESPACES },
+  staticData: { sharedNamespaces: [NAMESPACES.COURSE.VALIDATIONS, NAMESPACES.PAGES.ADMIN.COURSES.INDEX] },
 })
 ```
 
-- Макет оголошує `const NAMESPACES = [...] as const` над `export const Route` і завантажує їх наперед. Якщо просторів імен немає, опцію пропускають; `namespaces: []` не буває.
-- Макет називає у своїх `NAMESPACES` звичайними рядками кожен простір імен, потрібний його сторінкам та їхнім компонентам, зокрема простори імен інших можливостей. `/app` перелічує `pages.license`, `pages.billing`, `components.custom.continue-learning`, `components.custom.recent-orders`, `pages.withdrawal` і `withdrawal.validations`, бо його огляд показує підсумок ліцензії, останні замовлення й курс, який можна продовжити, а сторінка ліцензії — картку відмови від договору, а і `/app`, і `/admin` перелічують `components.custom.command-palette` і `components.custom.keyboard-shortcuts`, бо їхні заголовки містять палітру команд і діалог клавіатурних скорочень, а `/app` ще й `components.custom.course-commands` і `components.custom.license-key-command`, бо його палітра перелічує курси й копіює ліцензійний ключ; `/admin/users` перелічує `pages.admin.customers`, `pages.admin.orders` і `pages.admin.users.license`; а `/_site/_marketing` і `/_site/docs` перелічують `auth.validations`, бо їхні футери показують форму підписки на розсилку, а маркетинговий макет ще й `withdrawal.validations`. Якщо пропустити можливість, зникають її файли повідомлень, а правило очищення видаляє кожен рядок, що називає один із них ([Тестування](/docs/conventions/testing#tests-follow-the-features)).
+- Макет оголошує в `staticData.sharedNamespaces` тексти, спільні для сторінок під ним. Якщо таких немає, опцію пропускають.
+- Макет називає у своїх `sharedNamespaces` як записи кожен простір імен, потрібний його сторінкам та їхнім компонентам, зокрема простори імен інших можливостей. `/app` перелічує `pages.license`, `pages.billing`, `pages.withdrawal` і `withdrawal.validations`, бо його огляд показує підсумок ліцензії та останні замовлення, а сторінка ліцензії — картку відмови від договору. `/app` і `/admin` також розгортають `I18N.SIGNED_IN_NAMESPACES` — тексти компонентів, які рендерять лише вони, як-от палітра команд, діалог клавіатурних скорочень, таблиця даних і налаштування; `/admin/users` перелічує `pages.admin.customers`, `pages.admin.users`, `pages.admin.orders` і `pages.admin.users.license`; а `/_site/_marketing` і `/_site/docs` перелічують `auth.validations`, бо їхні футери показують форму підписки на розсилку, а маркетинговий макет ще й `withdrawal.validations`. Якщо пропустити можливість, зникають її файли повідомлень, а правило очищення видаляє кожен запис, що називає один із них ([Тестування](/docs/conventions/testing#tests-follow-the-features)).
 - Компонент, якщо макет його рендерить, називається `<Name>Layout` і розміщує `<Outlet />`.
 - Guard розміщується в `beforeLoad` макета, якому належать сторінки: `beforeLoad: requireAdmin` в `admin.tsx`, `requireSignedIn` в `app.tsx` та обидва макети сторінок автентифікації. Сторінка чи макет адмін-панелі, яким потрібен власний дозвіл, додають `beforeLoad: requirePermission({ course: ["read"] })`, як `admin.courses.tsx` вище, а їхній пункт меню називає ту саму декларацію ([Ролі та дозволи](/docs/guides/roles-and-permissions#pages-and-menus)). Guard-и вирішують лише навігацію; кожна серверна функція все одно перевіряє власний дозвіл.
 
@@ -168,9 +153,9 @@ export const Route = createFileRoute("/admin/courses")({
 
 ```tsx title="src/routes/auth.reset-password.tsx"
 export const Route = createFileRoute("/auth/reset-password")({
-  validateSearch: authSearchSchema.extend({
-    error: searchText(),
-    token: searchText(),
+  validateSearch: authZodSchemas.authSearch.extend({
+    error: searchParamsZodSchemas.text(),
+    token: searchParamsZodSchemas.text(),
   }),
   component: ResetPasswordPage,
 ```
@@ -179,16 +164,18 @@ export const Route = createFileRoute("/auth/reset-password")({
 
 ## Параметри пошуку
 
-`validateSearch` — це `zod.object`, побудований із допоміжних функцій з `src/lib/http/search-params.ts`:
+`validateSearch` — це `zod.object`, зібраний із `searchParamsZodSchemas` (`src/modules/_core/zod/search-params.ts`). Це єдина Zod-схема, що стоїть у файлі маршруту; схема, яку читають кілька маршрутів, лежить у Zod-файлі своєї таблиці чи постачальника:
 
-| Допоміжна функція                     | Значення, коли параметр відсутній або некоректний | Використання                       |
-| ------------------------------------- | ------------------------------------------------- | ---------------------------------- |
-| `searchText()`                        | `undefined`                                       | Токени, адреси пошти, коди помилок |
-| `searchFlag()`                        | `undefined`                                       | Булеві значення                    |
-| `searchParam(schema)`                 | `undefined`                                       | Будь-яка інша схема, як-от шлях    |
-| `searchChoice({ choices, fallback })` | `fallback`                                        | Вкладка або вигляд                 |
+| Допоміжна функція                                      | Значення, коли параметр відсутній або некоректний | Використання                          |
+| ------------------------------------------------------ | ------------------------------------------------- | ------------------------------------- |
+| `searchParamsZodSchemas.text()`                        | `undefined`                                       | Токени, адреси пошти, коди помилок    |
+| `searchParamsZodSchemas.flag()`                        | `undefined`                                       | Булеві значення                       |
+| `searchParamsZodSchemas.number({ min })`               | `undefined`                                       | Ціле число                            |
+| `searchParamsZodSchemas.option(options)`               | `undefined`                                       | Одне значення зі списку, як-от рівень |
+| `searchParamsZodSchemas.param(schema)`                 | `undefined`                                       | Будь-яка інша схема, як-от шлях       |
+| `searchParamsZodSchemas.choice({ choices, fallback })` | `fallback`                                        | Вкладка або вигляд                    |
 
-Відсутній текст залишається `undefined`, тож значення за замовчуванням ніколи не потрапляє в URL-адресу, яку будує роутер. Параметр `searchChoice` поєднується з `search: { middlewares: [stripSearchParams({ tab: DEFAULT_TAB })] }`, що прибирає значення за замовчуванням з URL-адреси. Сторінка, на яку інший сайт повертає відвідувачів, також оголошує `search: { middlewares: [onlyDeclaredSearch(schema)] }` зі своєю схемою, як це роблять `/app` і `/app/license` для оплати Polar: тоді роутер будує її адресу лише з оголошених параметрів, а сервер переспрямовує адресу з будь-яким іншим параметром на ту саму адресу без нього, ще до того, як його прочитає перевірка чи сторінка. Ніколи не пишіть вручну перевірки `typeof search["x"] === "string"`; додайте допоміжну функцію, коли потрібен новий вид поля. Дочірній компонент, якому потрібен параметр, читає його з маршруту, а не отримує як пропс, як `ResetPasswordForm` читає `token` через `getRouteApi("/auth/reset-password").useSearch()`. Сторінки, які читають ті самі параметри, спільно використовують одну схему в `.zod.ts` модуля, дані якого читають, яку розбирають і їхні скелетони, як це роблять `/app/license` і частина огляду, яку додає можливість ліцензій, з `licenseSearchSchema` (`src/modules/license/license.zod.ts`).
+Відсутній текст залишається `undefined`, тож значення за замовчуванням ніколи не потрапляє в URL-адресу, яку будує роутер. Параметр `searchParamsZodSchemas.choice` поєднується з `search: { middlewares: [stripSearchParams({ tab: SETTINGS.TAB.PROFILE })] }`, що прибирає значення за замовчуванням з URL-адреси. Сторінка, на яку інший сайт повертає відвідувачів, також оголошує `search: { middlewares: [onlyDeclaredSearch(schema)] }` зі своєю схемою, як це роблять `/app` і `/app/license` для оплати Polar: тоді роутер будує її адресу лише з оголошених параметрів, а сервер переспрямовує адресу з будь-яким іншим параметром на ту саму адресу без нього, ще до того, як його прочитає перевірка чи сторінка. Ніколи не пишіть вручну перевірки `typeof search["x"] === "string"`; додайте допоміжну функцію, коли потрібен новий вид поля. Дочірній компонент, якому потрібен параметр, читає його з маршруту, а не отримує як пропс, як `ResetPasswordForm` читає `token` через `getRouteApi("/auth/reset-password").useSearch()`. Сторінки, які читають ті самі параметри, спільно використовують одну схему в `.zod.ts` модуля, дані якого читають, яку розбирають і їхні скелетони, як це роблять `/app/license` і частина огляду, яку додає можливість ліцензій, з `licenseZodSchemas.licenseSearch` (`src/modules/license/license.zod.ts`).
 
 ## Скелетони [#skeletons]
 
@@ -197,51 +184,51 @@ export const Route = createFileRoute("/auth/reset-password")({
 - Скелетони лежать у папці своєї частини сайту (`admin/products/admin-products-pending.tsx`, `courses/course-pending.tsx`) і використовують `Skeleton` із shadcn.
 - Скелетони збираються в чанк компонента своєї сторінки, тож завантажуються разом зі сторінкою, яку малюють ([Продуктивність](/docs/conventions/performance/entry-script#skeletons-load-with-their-page)). Скелетон імпортує `Skeleton`, примітиви shadcn, інші скелетони й константи, що задають його довжини, але ніколи не форму чи файл, який її містить, бо розділ малює його раніше, ніж завантажиться код, який він заступає; `pending-imports.test.ts` падає, коли котрийсь доходить до `@tanstack/react-form`.
 - Текстовий заповнювач отримує справжній типографічний токен плюс `h-lh scale-y-70`, тож має висоту рядка, який замінює: `<Skeleton className="h-lh w-28 scale-y-70 text-label" />`.
-- Довжини списків беруться з констант, які використовує сторінка: `DataGridPending` у `data-grid-pending.tsx` типово малює `DEFAULT_PAGE_SIZE` рядків — розмір сторінки кожної таблиці адмінки.
+- Довжини списків беруться з констант, які використовує сторінка: `DataGridPending` у `data-grid-pending.tsx` типово малює `PAGINATION.PAGE_SIZE.DEFAULT` рядків — розмір сторінки кожної таблиці адмінки.
 - Скелетон макета малює скелетон сторінки, що відкривається, за допомогою `<PagePending layout="/admin" />` (`custom/page/page-pending.tsx`), який бере перший зі збіжних маршрутів під цим макетом, що має `pendingComponent`, і рендерить його в межі `Suspense`, бо цей скелетон лежить у чанку сторінки й може ще завантажуватися. Так працюють `AdminPending`, `AppPending`, `AuthPending` і `MarketingPending` для своїх макетів, а `AdminUsersPending`, `AdminNewsletterPending` і `AdminCourseSectionPending` на рівень нижче так само малюють свою сторінку. Тому маршрут сторінки — єдине місце, яке називає її скелетон, хоч би який макет його показував; `/admin/users`, що перенаправляє на `/admin/users/all`, задає скелетон тієї сторінки. Доки чанк сторінки не надійде, маршрутизатор залишає на екрані поточну сторінку замість скелетона сторінки ([Продуктивність](/docs/conventions/performance/entry-script#skeletons-load-with-their-page)). Елементи каркаса, яким не потрібні дані, як-от `Wordmark` і `PageFrame`, рендеряться по-справжньому, а заголовок сайту залишається на екрані, бо макет `_site`, який його рендерить, не має loader-функції, на яку треба чекати.
-- Немає загального для роутера `defaultPendingComponent`. `src/router.tsx` задає `defaultPendingMs` значення <RepositoryFact name="navigationPendingMs" unit="millisecond" />, а `defaultPendingMinMs` — значення <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, обидва з `src/modules/_core/constants/navigation.ts`: перехід, який не завершився за перший із цих інтервалів, показує скелетон маршруту, і той зникає, щойно сторінка готова, не лишаючись на екрані ні миті довше. Маршрути зберігають ці значення; вимірювання, на яких вони ґрунтуються, див. у розділі [Продуктивність](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-skeleton-at-once).
+- Немає загального для роутера `defaultPendingComponent`. `src/router.ts` задає `defaultPendingMs` значення <RepositoryFact name="navigationPendingMs" unit="millisecond" />, а `defaultPendingMinMs` — значення <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, обидва з `src/modules/_core/constants/page-transitions.ts`: перехід, який не завершився за перший із цих інтервалів, показує скелетон маршруту, і той зникає, щойно сторінка готова, не лишаючись на екрані ні миті довше. Маршрути зберігають ці значення; вимірювання, на яких вони ґрунтуються, див. у розділі [Продуктивність](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-skeleton-at-once).
 - Сторінки документації малюють свої скелетони всередині макета документації: `DocsIndexPending` і `DocsPagePending` заповнюють області сітки статті та змісту Fumadocs, тож під час переходу між сторінками документації бічна панель лишається на екрані. Компонент сторінки рендерить MDX у власному `<Suspense key={path}>`, тож бічна панель працює ще до завантаження MDX-чанка сторінки, а навігація замінює серверний HTML попередньої сторінки, а не гідратує його даними наступної.
 
 ## Посилання [#links]
 
-- Посилання роутера приймають константу: `<Link to={ROUTES.COURSES}>`, `<Link hash={MARKETING_SECTION_IDS.PRICING} to={ROUTES.HOME}>` або шаблон маршруту з `params` для динамічних шляхів. `LinkButton` і `SidebarMenuLink` із shadcn приймають `to` так само, а `AnchorButton` приймає `href` для адреси поза деревом маршрутів. Текстове посилання, яке зберігає стани натискання, наведення й фокуса з React Aria, — це `RouterLink`, і воно приймає `to` так само. Для сторінки документації передайте через spread `docsPageLink(ROUTES.DOCS.PROJECT.ROADMAP)` (`src/lib/docs/docs-link.ts`), який повертає `to` маршруту документації та його `_splat`, тож дерево маршрутів перевіряє посилання. Посилання на допис у блозі так само будується через `blogPostLink(post.url)` (`src/lib/blog/blog-link.ts`), а не через його `url` у `to`.
-- Ціль, яку будує код, для вкладки, пункту меню, пункту палітри команд або посилання назад у `PageHeader`, — це об’єкт опцій роутера, ніколи не рядок, у який вписано його параметри або запит `?`: `linkOptions({ params: { courseId }, to: "/admin/courses/$courseId" })` або `linkOptions({ search: { tab }, to: ROUTES.APP.SETTINGS.INDEX })`. Компонент React Aria приймає той самий об’єкт у `href`, бо `src/types/react-aria.d.ts` оголошує [`RouterConfig`](https://react-spectrum.adobe.com/react-aria/routing.html) React Aria з `ToOptions` від TanStack Router, а `AriaProvider` передає роутеру `routerOptions` посилання, як-от `replace`. `href` у вигляді рядка — це вже побудована адреса, наприклад результат пошуку в палітрі команд, яку палітра відкриває й попередньо завантажує як `{ href }`.
+- Посилання роутера приймають константу: `<Link to={ROUTES.COURSES}>`, `<Link hash={ELEMENT_IDS.MARKETING_SECTION.PRICING} to={ROUTES.HOME}>` або шаблон маршруту з `params` для динамічних шляхів. `LinkButton` і `SidebarMenuLink` із shadcn приймають `to` так само, а `AnchorButton` приймає `href` для адреси поза деревом маршрутів. Текстове посилання, яке зберігає стани натискання, наведення й фокуса з React Aria, — це `RouterLink`, і воно приймає `to` так само. Для сторінки документації передайте через spread `docsPageLink(ROUTES.DOCS.PROJECT.ROADMAP)` (`src/lib/docs/docs-link.ts`), який повертає `to` маршруту документації та його `_splat`, тож дерево маршрутів перевіряє посилання. Посилання на допис у блозі так само будується через `blogPostLink(post.url)` (`src/lib/blog/blog-link.ts`), а не через його `url` у `to`.
+- Ціль, яку будує код, для вкладки, пункту меню, пункту палітри команд або посилання назад у `PageHeader`, — це об’єкт опцій роутера, ніколи не рядок, у який вписано його параметри або запит `?`: `linkOptions({ params: { courseId }, to: "/admin/courses/$courseId" })` або `linkOptions({ search: { tab }, to: ROUTES.APP.SETTINGS.INDEX })`. Компонент React Aria приймає той самий об’єкт у `href`, бо `src/types/react-aria.ts` оголошує [`RouterConfig`](https://react-spectrum.adobe.com/react-aria/routing.html) React Aria з `ToOptions` від TanStack Router, а `AriaProvider` передає роутеру `routerOptions` посилання, як-от `replace`. `href` у вигляді рядка — це вже побудована адреса, наприклад результат пошуку в палітрі команд, яку палітра відкриває й попередньо завантажує як `{ href }`.
 - Ніколи не додавайте префікс локалі до посилання роутера; його додає rewrite роутера. Повна URL-адреса в поточній локалі для значення, яке залишає роутер у вигляді рядка, береться з `router.buildLocation({ ... }).publicHref`, як `use-auth-redirect.ts` будує свої посилання для входу. `localizePathname` призначено для URL-адрес, побудованих поза контекстом роутера або для іншої локалі: листів, цілей перенаправлення Better Auth, посилань усередині MDX і перемикача мови.
 
 ## Шляхи та навігація [#paths-and-navigation]
 
-Кожен шлях і кожен пункт меню записано один раз, в одному списку, а можливість, яку можна пропустити, як-от курси, продукти чи юридичні сторінки, входить до цього списку одним елементом, що називає її власний шлях. Якщо пропустити можливість, зникають її файли та імена, а разом із ними й кожен елемент, що називає одне з них, тож спискам не потрібні ні файл на кожну можливість, ні barrel-файл. Саме так CLI `saasyland` збирає проєкт із шарів шаблонів. Лише `src/lib/features/features.ts`, якого застосунок ніколи не завантажує, перелічує необов’язкові можливості з їхніми файлами та шляхами, що їм належать, щоб `bun run check:features` міг перевірити сайт без кожної з них ([Тестування](/docs/conventions/testing#tests-follow-the-features)).
+Кожен шлях і кожен пункт меню записано один раз, в одному списку, а можливість, яку можна пропустити, як-от курси, продукти чи юридичні сторінки, входить до цього списку одним елементом, що називає її власний шлях. Якщо пропустити можливість, зникають її файли та імена, а разом із ними й кожен елемент, що називає одне з них, тож спискам не потрібні ні файл на кожну можливість, ні barrel-файл. Саме так CLI `saasyland` збирає проєкт із шарів шаблонів. Лише `src/modules/_core/constants/optional-feature.ts`, якого застосунок ніколи не завантажує, перелічує необов’язкові можливості з їхніми файлами та шляхами, що їм належать, щоб `bun run check:features` міг перевірити сайт без кожної з них ([Тестування](/docs/conventions/testing#tests-follow-the-features)).
 
-| Що                                       | Де оголошено                                                                                                                                                                                                                                                           | Звідки читається                                                                                          |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Шляхи                                    | `src/routes.ts`: один об’єкт `ROUTES` із ключами за URL                                                                                                                                                                                                                | `import { ROUTES } from "~/src/routes"`                                                                   |
-| Шляхи, що рендеряться для кожного запиту | `REQUEST_RENDERED_ROUTES` у `src/routes.ts`                                                                                                                                                                                                                            | `isRequestRenderedRoute` у `src/routes.ts`                                                                |
-| Пункти меню                              | `ADMIN_NAVIGATION`, `ADMIN_COMMAND_ACTIONS`, `ADMIN_DASHBOARD_ACTIONS`, `USER_TABS`, `APP_NAVIGATION`, `APP_RESOURCE_NAVIGATION`, `APP_COMMAND_ACTIONS`, `HEADER_NAVIGATION` і `FOOTER_NAVIGATION` у `src/data/navigation.ts`, у порядку показу                        | Бічні панелі, заголовок, футер, палітри команд, панель керування і вкладки керування користувачами        |
-| Клавіатурні скорочення                   | `KEYBOARD_SHORTCUTS` у `src/data/navigation.ts`, кожне з клавішами, підписом і областю дії                                                                                                                                                                             | Діалог клавіатурних скорочень і нижній рядок палітри команд                                               |
-| Простори імен макетів                    | `NAMESPACES` у маршруті макета                                                                                                                                                                                                                                         | Loader макета і `staticData`                                                                              |
-| Списки адмін-панелі та робочого простору | `DASHBOARD_STATS`, `DASHBOARD_CHARTS`, `DASHBOARD_PANELS`, `COMMAND_SEARCHES`, `USER_PROFILE_SECTIONS` і `ACCOUNT_DELETION_NOTICES`, кожен у компоненті, який його рендерить, чи в хуку, який його виконує, або у файлі його скелетона, коли скелетон малюється за ним | Цей компонент, його скелетон і маршрут, що завантажує його дані                                           |
-| Перевірки живого сайту                   | `LIVE_SITE_CHECKS` у `src/lib/deploy/deployment.ts`                                                                                                                                                                                                                    | `verifyDeployment` ([Шар платформи](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)) |
+| Що                                       | Де оголошено                                                                                                                                                                                                                                       | Звідки читається                                                                                          |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Шляхи                                    | `src/routes.ts`: один об’єкт `ROUTES` із ключами за URL                                                                                                                                                                                            | `import { ROUTES } from "~/src/routes"`                                                                   |
+| Шляхи, що рендеряться для кожного запиту | `REQUEST_RENDERED_ROUTES` у `src/routes.ts`                                                                                                                                                                                                        | `isRequestRenderedRoute` у `src/routes.ts`                                                                |
+| Пункти меню                              | `ADMIN_NAVIGATION` у `src/modules/_core/constants/admin-navigation.ts`, а поруч `APP_NAVIGATION` в `app-navigation.ts` і `SITE_NAVIGATION` у `site-navigation.ts`, з меню, вкладками й діями палітри команд кожної частини сайту, у порядку показу | Бічні панелі, заголовок, футер, палітри команд, панель керування і вкладки керування користувачами        |
+| Клавіатурні скорочення                   | `KEYBOARD_SHORTCUTS` у `src/modules/_core/constants/keyboard-shortcuts.ts`, кожне з клавішами, підписом і областю дії                                                                                                                              | Діалог клавіатурних скорочень і нижній рядок палітри команд                                               |
+| Тексти сторінки чи макета                | `NAMESPACES` у `src/integrations/use-intl/i18n.namespaces.ts`                                                                                                                                                                                      | `staticData` маршруту та листи                                                                            |
+| Списки адмін-панелі та робочого простору | `DASHBOARD_STATS`, `DASHBOARD_CHARTS`, `DASHBOARD_PANELS`, `COMMAND_SEARCHES` і `ACCOUNT_DELETION_NOTICES`, кожен у компоненті, який його рендерить, чи в хуку, який його виконує, або у файлі його скелетона, коли скелетон малюється за ним      | Цей компонент, його скелетон і маршрут, що завантажує його дані                                           |
+| Перевірки живого сайту                   | `LIVE_SITE_CHECKS` у `src/modules/_core/constants/live-site-checks.ts`                                                                                                                                                                             | `verifyDeployment` ([Шар платформи](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)) |
 
 `src/routes.ts` оголошує кожен шлях в одному об’єкті, `ROUTES`, і нічого не імпортує, бо його завантажує кожне середовище виконання: браузер, Worker під час кожного холодного старту, скрипти Bun, Playwright, `vite.config.ts` і проєкт Remotion. Його ключі повторюють URL, тож `ROUTES.ADMIN.USERS.ALL` — це `/admin/users/all`; `INDEX` позначає шлях, який водночас є сторінкою і батьківським для інших, як-от `ROUTES.BLOG.INDEX`, а `BASE` — батьківський шлях без власної сторінки, як-от `ROUTES.AUTH.BASE`. Кожен файл імпортує його як `import { ROUTES } from "~/src/routes"`, а об’єкт оголошено з `as const`, тож кожен шлях зберігає свій літеральний тип, а `<Link to={ROUTES.COURSES}>` і далі перевіряється за деревом маршрутів. Кожне значення — це повний шлях, записаний цілком, навіть коли він повторює сегмент на кшталт `/admin`, а ключі впорядковано за абеткою. Тож кожен шлях читається так, як його показує адресний рядок, а зміна одного не зачіпає жодного іншого.
 
 Worker і збірка ведуть свої списки так само: `DOCUMENT_REWRITES` і `SCHEDULED_TASKS` у `src/integrations/cloudflare-workers/` та `VITE_PLUGINS` у `vite.config.ts` теж є літеральними списками, до яких необов’язкова можливість входить одним елементом.
 
-`src/data/navigation.ts` містить усі меню, записані як літеральні списки: кожен пункт має свою сторінку в `to`, повний ключ свого повідомлення в `label`, а в адмін-панелі та робочому просторі клієнта — ще й іконку з `lucide-react`. Меню адмін-панелі групує пункти в групи бічної панелі, `key` яких береться з `ADMIN_NAVIGATION_GROUP`, а футер — посилання в колонки, `key` яких береться з `FOOTER_COLUMN`. Той самий файл містить `KEYBOARD_SHORTCUTS`, клавіатурні скорочення адмін-панелі та робочого простору, кожне з клавішами, повним ключем підпису й областю дії з `SHORTCUT_SCOPE` ([Панель керування](/docs/features/admin-dashboard#keyboard-shortcuts)). Файл імпортує лише `lucide-react`, `~/src/routes` і `~/src/data/navigation.constants`, бо проєкт Remotion читає меню адмін-панелі, а його завдання CI встановлює лише власні пакети Remotion; `src/__test__/source-layout.test.ts` падає, коли файл імпортує щось інше. Адмін-панель і робочий простір клієнта існують лише разом із входом, тож їхні пункти називають шляхи можливості автентифікації й зникають разом із нею, як і **Увійти** в заголовку й футері:
+Три файли навігації містять усі меню, записані як літеральні списки: кожен пункт має свою сторінку в `to`, повний ключ свого повідомлення в `label`, а в адмін-панелі та робочому просторі клієнта — ще й іконку з `lucide-react`. Меню адмін-панелі групує пункти в групи бічної панелі, а футер — посилання в колонки, кожну з яких названо її `key`. Файли імпортують лише `lucide-react`, його тип, `~/src/routes` і `~/src/modules/_core/constants/{element-ids,navigation-group}`, бо проєкт Remotion читає меню адмін-панелі, а його завдання CI встановлює лише власні пакети Remotion; `src/__test__/source-layout.test.ts` падає, коли якийсь із них імпортує щось інше. Адмін-панель і робочий простір клієнта існують лише разом із входом, тож їхні пункти називають шляхи можливості автентифікації й зникають разом із нею, як і **Увійти** в заголовку й футері:
 
-```ts title="src/data/navigation.ts"
-export const HEADER_NAVIGATION: readonly SiteEntry[] = [
-  { hash: MARKETING_SECTION_IDS.FEATURES, label: "navigation.catalogue.header.features", to: ROUTES.HOME },
-  { hash: MARKETING_SECTION_IDS.PRICING, label: "navigation.core.header.pricing", to: ROUTES.HOME },
-  { label: "navigation.content.header.docs", to: ROUTES.DOCS.INDEX },
-  { label: "navigation.content.header.blog", to: ROUTES.BLOG.INDEX },
-  { label: "navigation.courses.header.courses", to: ROUTES.COURSES },
-  { label: "navigation.auth.header.signIn", signedIn: { label: "navigation.auth.header.account" }, to: ROUTES.AUTH.SIGN_IN },
-]
+```ts title="src/modules/_core/constants/site-navigation.ts"
+  HEADER: [
+    { hash: ELEMENT_IDS.MARKETING_SECTION.FEATURES, label: "navigation.catalogue.header.features", to: ROUTES.HOME },
+    { hash: ELEMENT_IDS.MARKETING_SECTION.PRICING, label: "navigation.core.header.pricing", to: ROUTES.HOME },
+    { label: "navigation.content.header.docs", to: ROUTES.DOCS.INDEX },
+    { label: "navigation.content.header.blog", to: ROUTES.BLOG.INDEX },
+    { label: "navigation.courses.header.courses", to: ROUTES.COURSES },
+    { label: "navigation.auth.header.signIn", signedIn: { label: "navigation.auth.header.account" }, to: ROUTES.AUTH.SIGN_IN },
+  ],
 ```
 
 Сайт, зібраний без можливості курсів, не має `ROUTES.COURSES`, тож правило очищення видаляє із заголовка пункт **Курси**, а група чи колонка, що через це спорожніла, зникає разом із ним, як колонка правової інформації у футері сайту без юридичних сторінок.
 
-Пункт заголовка або футера може вказати мітку `signedIn`, яка замінює його власну для відвідувача, що ввійшов, і його посилання тоді веде до робочого простору цього відвідувача: `/admin` для облікового запису з доступом адміністратора, `/app` для всіх інших. `Navigation`, `MobileMenu` і `Footer` читають обидва меню з `useSiteNavigation` (`src/hooks/use-site-navigation.ts`), який спрямовує пункти `signedIn` на робочий простір, щойно знає його, а інакше повертає списки без змін. Робочий простір він бере з єдиного хука у своєму `WORKSPACE_HOOKS`, `useVisitorWorkspace` (`src/hooks/use-visitor-workspace.ts`), який вирішує це за роллю із сесії через `hasPermission` і дозвіл `admin: ["access"]`, який перевіряє `requireAdmin`; проєкт без входу не має жодного хука, тож його меню лишаються без змін.
+Пункт заголовка або футера може вказати мітку `signedIn`, яка замінює його власну для відвідувача, що ввійшов, і його посилання тоді веде до робочого простору цього відвідувача: `/admin` для облікового запису з доступом адміністратора, `/app` для всіх інших. `Navigation`, `MobileMenu` і `Footer` читають обидва меню з `useSiteNavigation` (`src/hooks/site/use-site-navigation.ts`), який спрямовує пункти `signedIn` на робочий простір, щойно знає його, а інакше повертає списки без змін. Робочий простір він бере з єдиного хука у своєму `WORKSPACE_HOOKS`, `useVisitorWorkspace` (`src/hooks/site/use-visitor-workspace.ts`), який вирішує це за роллю із сесії через `hasPermission` і дозвіл `admin: ["access"]`, який перевіряє `requireAdmin`; проєкт без входу не має жодного хука, тож його меню лишаються без змін.
 
 Мітка вибирається ще до запуску будь-якого скрипту. `SiteEntryLabel` (`src/presentation/components/custom/navigation/site-entry-label.tsx`) рендерить обидві мітки такого пункту, а варіант `signed-in` у `globals.css` показує **Ваш обліковий запис** замість **Увійти**, щойно `<html>` має `data-session`. Місце займає лише показана мітка, тож посилання будь-якою мовою має ширину власного тексту й такі самі відступи, як інші посилання заголовка. Worker встановлює цей атрибут на кожній HTML-сторінці, яку повертає на запит із cookie сесії Better Auth (`markSession`, див. [Кешування та SSR](/docs/architecture/caching-and-ssr#prerendering)), тож попередньо відрендерена сторінка надходить уже з правильною міткою, і жодне посилання не зсувається, поки сторінка завантажується. Доки сесія невідома, посилання веде на сторінку `/auth/sign-in`, яка відправляє відвідувача, що ввійшов, до його робочого простору, а всім іншим показує форму. Після гідратації `useVisitorWorkspace` запитує сесію лише на сторінці, яку позначив Worker, і спрямовує посилання на робочий простір. `markSessionOnDocument` (`src/modules/session/session.document.ts`), який `getRouter` запускає за кожної зміни в кеші запитів, тримає позначку узгодженою із сесією: знімає позначку, коли сесія за cookie завершилася, і ставить її, коли відвідувач входить без перезавантаження сторінки. Браузер, у якому вийшли з облікового запису, нічого не запитує, хоча зберігає cookie Better Auth з останнім способом входу, яке переживає вихід, щоб сторінка входу могла позначити цей спосіб як **Востаннє використано**. Кожне меню задає ключі своїх посилань за їхнім місцем у списку, тож React змінює те саме посилання, а не замінює його, і натискання, що починається, поки сесія завантажується, однаково влучає в нього. Доки частина сторінки не гідратована, `useVisitorWorkspace` нічого не повертає, бо читає позначку через `useSyncExternalStore`, який під час гідратації React відповідає значенням сервера, тобто відсутністю позначки: футер, що гідратується після надходження сесії, рендерить той самий HTML, що й сервер, і перемикається потім, замість того щоб зламати гідратацію.
 
@@ -251,11 +238,11 @@ export const HEADER_NAVIGATION: readonly SiteEntry[] = [
 
 Показник панелі керування в `DASHBOARD_STATS` має `prefetch`, який loader `/admin` запускає з періодом, не чекаючи на нього, і компонент `Value`, який `DashboardStats` рендерить із періодом усередині власної межі `Suspense` цього показника і який читає його значення та значення попереднього періоду.
 
-`APP_STATEMENTS` в `auth.access.ts` оголошує декларації дозволів, по одній на ресурс, а `src/lib/features/features.ts` називає декларації можливості, яку можна пропустити, як-от `APP_STATEMENTS.course`, щоб разом із нею зникали й вони (див. [Ролі та дозволи](/docs/guides/roles-and-permissions)).
+`APP_STATEMENTS` в `auth.access.ts` оголошує декларації дозволів, по одній на ресурс, а `src/modules/_core/constants/optional-feature.ts` називає декларації можливості, яку можна пропустити, як-от `APP_STATEMENTS.course`, щоб разом із нею зникали й вони (див. [Ролі та дозволи](/docs/guides/roles-and-permissions)).
 
-Списки в `src/data/navigation.ts` мають оголошений тип, як-от `IconEntry` чи `SiteEntry`, тож список, пункти якого проєкт пропускає, як-от дії панелі керування без можливості платежів, є порожнім списком, що все одно проходить перевірку типів. `navigation.test.ts` перевіряє, що `to` кожного пункту є шляхом дерева маршрутів і що жодне меню не називає сторінку чи підпис двічі.
+Меню мають оголошений тип, як-от `AppNavigation["entry"]` чи `SiteNavigation["link"]`, тож список, пункти якого проєкт пропускає, як-от дії панелі керування без можливості платежів, є порожнім списком, що все одно проходить перевірку типів. `navigation.test.ts` перевіряє, що `to` кожного пункту є шляхом дерева маршрутів і що жодне меню не називає сторінку чи підпис двічі.
 
-`label` пункту — це повний ключ його повідомлення, як-от `navigation.courses.admin.courses`, а повідомлення лежить у файлі можливості, якій належить сторінка, `messages/<locale>/navigation.<feature>.json`, тож якщо пропустити можливість, разом із нею зникають і її підписи. Компонент рендерить підпис через `t(entry.label)` з `useTranslations()`. Секція адмін-панелі підписує свої підсторінки для хлібних крихт у полі `breadcrumbs` свого пункту, яке зіставляє сегмент шляху з ключем, як-от `create` з `navigation.courses.breadcrumbs.create`. Вкладка керування користувачами, пошук у палітрі команд і статистика панелі керування теж називають повний ключ свого підпису, як-от `navigation.team.userTabs.invitations`, `navigation.auth.search.users` і `dashboard.courses.newLearners`, а панель на панелі керування читає свої тексти за своїм `key` у `dashboard.<feature>.json`. Обидва види файлів є кореневими просторами імен, тож кожне меню може підписати кожен пункт. Те, що належить самому меню, лишається в його просторі імен: `groups.<group>` у `pages.admin.sidebar`, `columns.<column>` у `components.custom.footer` і заклик до дії, кнопка меню та посилання для переходу до вмісту із заголовка в `components.custom.navigation`. `navigation.test.ts` падає, коли пункту, його варіанту для відвідувача, що ввійшов, хлібній крихті, вкладці керування користувачами, пошуку в палітрі команд чи клавіатурному скороченню бракує повідомлення в якійсь локалі, а `dashboard-stats.component.test.tsx` — коли його бракує показнику панелі керування.
+`label` пункту — це повний ключ його повідомлення, як-от `navigation.courses.admin.courses`, а повідомлення лежить у файлі можливості, якій належить сторінка, `messages/<locale>/navigation.<feature>.json`, тож якщо пропустити можливість, разом із нею зникають і її підписи. Посилання з робочого простору на документацію потребують і входу, і документації, тому їхні підписи лежать у `navigation.workspace.json`, який зникає разом із будь-якою з цих можливостей. Компонент рендерить підпис через `t(entry.label)` з `useTranslations()`. Секція адмін-панелі підписує свої підсторінки для хлібних крихт у полі `breadcrumbs` свого пункту, яке зіставляє сегмент шляху з ключем, як-от `create` з `navigation.courses.breadcrumbs.create`. Вкладка керування користувачами, пошук у палітрі команд і статистика панелі керування теж називають повний ключ свого підпису, як-от `navigation.team.userTabs.invitations`, `navigation.auth.search.users` і `dashboard.courses.newLearners`, а панель на панелі керування читає свої тексти за своїм `key` у `dashboard.<feature>.json`. Обидва види файлів є кореневими просторами імен, тож кожне меню може підписати кожен пункт. Те, що належить самому меню, лишається в його просторі імен: `groups.<group>` у `pages.admin.sidebar`, `columns.<column>` у `components.custom.footer` і заклик до дії, кнопка меню та посилання для переходу до вмісту із заголовка в `components.custom.navigation`. `navigation.test.ts` падає, коли пункту, його варіанту для відвідувача, що ввійшов, хлібній крихті, вкладці керування користувачами, пошуку в палітрі команд чи клавіатурному скороченню бракує повідомлення в якійсь локалі, а `dashboard-stats.component.test.tsx` — коли його бракує показнику панелі керування.
 
 Сторінки, які рендеряться у Worker для кожного запиту, як-от `/admin`, `/auth` чи `/courses`, перелічено в `REQUEST_RENDERED_ROUTES` у `src/routes.ts`. Плагін TanStack Start у `vite.config.ts` виключає їх із пререндерингу за допомогою `shouldPrerender` (`src/integrations/cloudflare-workers/workers.prerender.ts`), який викликає `isRequestRenderedRoute`, тож їх немає й у карті сайту сторінок, а `buildPageHead` дає їм картку сайту, якщо маршрут не передає власного зображення. Рендеринг для кожного запиту не виключає сторінку з результатів пошуку: сторінки курсів перелічено в карті сайту, яку Worker записує з D1 (див. [Пошук і попередній перегляд у соцмережах](/docs/features/seo#course-sitemap)). Vite не розпізнає аліас `~`, поки завантажує власну конфігурацію, тому `workers.prerender.ts` імпортує `src/routes.ts` за відносним шляхом.
 

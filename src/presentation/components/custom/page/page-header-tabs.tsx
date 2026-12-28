@@ -3,14 +3,12 @@ import type { JSX } from "react"
 import type { ToOptions } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import type { NavigationEntry } from "~/src/data/navigation.constants"
-
 import { TabsList } from "~/src/presentation/components/shadcn/tabs"
 
 import { TabsLink } from "~/src/presentation/components/custom/navigation/tabs-link"
 
 interface PageHeaderTabsProps {
-  readonly tabs: readonly (NavigationEntry & Pick<ToOptions, "to">)[]
+  readonly tabs: readonly { readonly label: string; readonly to: NonNullable<ToOptions["to"]> }[]
 }
 
 export const PageHeaderTabs = ({ tabs }: PageHeaderTabsProps): JSX.Element => {

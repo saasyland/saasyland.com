@@ -3,11 +3,11 @@ import type { JSX } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useLocale } from "use-intl/react"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-playback"
 
-import { useLessonPage } from "~/src/hooks/use-lesson-page"
+import { useLessonPage } from "~/src/hooks/courses/use-lesson-page"
 
 import { LessonTranscriptCues } from "~/src/presentation/components/custom/courses/lesson-transcript-cues"
 

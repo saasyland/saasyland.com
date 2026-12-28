@@ -4,41 +4,37 @@ import { createFileRoute } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+import { FEATURE_CATALOGUE } from "~/src/modules/_core/constants/feature-catalogue"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
-import { FEATURE_CATALOGUE } from "~/src/data/feature-catalogue"
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-
 import { docsPageLink } from "~/src/lib/docs/docs-link"
-import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo/seo"
+import { pageHead } from "~/src/lib/seo/page-head"
 
-import { StructuredData } from "~/src/presentation/components/custom/document/structured-data"
+import { WebPageStructuredData } from "~/src/presentation/components/custom/document/web-page-structured-data"
 import { FeatureCatalogueGroup } from "~/src/presentation/components/custom/features/feature-catalogue-group"
 import { FeatureLegend } from "~/src/presentation/components/custom/features/feature-legend"
 import { FeaturesPending } from "~/src/presentation/components/custom/features/features-pending"
-import { CtaLink, ctaVariants } from "~/src/presentation/components/custom/navigation/cta-link"
+import { CtaLink } from "~/src/presentation/components/custom/navigation/cta-link"
 import { RouterLink } from "~/src/presentation/components/custom/navigation/router-link"
 import { ContentPage } from "~/src/presentation/components/custom/page/content-page"
+
+import { ctaVariants } from "~/src/presentation/styles/classes/cta"
 
 import { ROUTES } from "~/src/routes"
 
 const FeaturesPage = (): JSX.Element => {
   const t = useTranslations()
 
-  const structuredData = buildWebPageStructuredData({
-    breadcrumb: t("pages.features.breadcrumb"),
-    description: t("pages.features.metadata.description", { languages: REPOSITORY_FACTS.languages }),
-    locale: getCurrentLocale(),
-    pathname: ROUTES.FEATURES,
-    title: t("pages.features.metadata.title"),
-  })
-
   return (
     <>
-      <StructuredData data={structuredData} />
+      <WebPageStructuredData
+        breadcrumb={t("pages.features.breadcrumb")}
+        description={t("pages.features.metadata.description", REPOSITORY_FACTS)}
+        title={t("pages.features.metadata.title")}
+      />
       <ContentPage lead={t("pages.features.lead")} title={t("pages.features.title")}>
         <FeatureLegend className="mt-8" />
 
@@ -52,7 +48,7 @@ const FeaturesPage = (): JSX.Element => {
           <h2 className="max-w-[24ch] text-headline-support text-balance text-foreground">{t("pages.features.cta.title")}</h2>
           <p className="mt-4 max-w-2xl text-body text-pretty text-muted-foreground">{t("pages.features.cta.body")}</p>
           <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-4">
-            <CtaLink variant="primary" hash={MARKETING_SECTION_IDS.PRICING} to={ROUTES.HOME}>
+            <CtaLink variant="primary" hash={ELEMENT_IDS.MARKETING_SECTION.PRICING} to={ROUTES.HOME}>
               {t("pages.features.cta.pricing")}
             </CtaLink>
             <RouterLink className={ctaVariants({ variant: "secondary" })} {...docsPageLink(ROUTES.DOCS.PROJECT.ROADMAP)}>
@@ -70,23 +66,12 @@ const FeaturesPage = (): JSX.Element => {
   )
 }
 
-const NAMESPACE = "pages.features"
-const NAMESPACES = [NAMESPACE, "feature-catalogue"] as const
-
 export const Route = createFileRoute("/_site/_marketing/features")({
   component: FeaturesPage,
 
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE, values: { languages: REPOSITORY_FACTS.languages } }),
-      preloadNamespaces({ locale, namespaces: NAMESPACES, queryClient: context.queryClient }),
-    ])
+  loader: () => ({ metadata: { values: { languages: REPOSITORY_FACTS.languages } } }),
 
-    return { locale, metadata }
-  },
-
-  head: pageHead(ROUTES.FEATURES),
+  head: pageHead,
   pendingComponent: FeaturesPending,
-  staticData: { namespaces: NAMESPACES },
+  staticData: { namespace: NAMESPACES.PAGES.FEATURES, sharedNamespaces: [NAMESPACES.FEATURE_CATALOGUE] },
 })

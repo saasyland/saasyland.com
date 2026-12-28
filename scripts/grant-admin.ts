@@ -1,18 +1,17 @@
 import { and, eq } from "drizzle-orm"
 import process from "node:process"
-import * as zod from "zod"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import { emailSchema } from "~/src/integrations/better-auth/auth.zod"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { d1Database } from "~/src/integrations/cloudflare-d1/d1.database"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { user } from "~/src/modules/user/user.schema"
 
 import { parsedArguments } from "~/src/lib/programs/executables"
 
+import { scriptsZodSchemas } from "~/scripts/scripts.zod"
+
 const [environment, email] = parsedArguments({
-  schema: zod.tuple([zod.enum(ENVIRONMENT), zod.string().trim().toLowerCase().pipe(emailSchema)]),
+  schema: scriptsZodSchemas.grantAdminArguments,
   usage: "admin:grant:<local|preview|production> <email>",
 })
 
@@ -32,7 +31,7 @@ const describeAccount = ({ emailVerified, id, role }: Account): string =>
 
 const grantableAccount = (account?: Account): Account => {
   if (account?.banned === true) {
-    throw new Error(`${email} is banned. Lift the ban before granting the ${ROLE_CODES.ADMIN} role.`)
+    throw new Error(`${email} is banned. Lift the ban before granting the ${AUTH.ROLE.ADMIN} role.`)
   }
 
   if (account?.emailVerified === true) {
@@ -52,7 +51,7 @@ const grantAdmin = async (): Promise<void> => {
 
   const [granted] = await database
     .update(user)
-    .set({ role: ROLE_CODES.ADMIN })
+    .set({ role: AUTH.ROLE.ADMIN })
     .where(and(eq(user.id, account.id), eq(user.emailVerified, true), eq(user.banned, false)))
     .returning(accountColumns)
 

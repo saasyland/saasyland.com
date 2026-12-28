@@ -1,10 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { TESTING } from "~/src/modules/_core/constants/testing"
 import {
   ADMIN_ID,
   BUYER_ID,
@@ -29,13 +31,9 @@ beforeEach(async () => {
   await db.insert(order).values([{ ...PAID_CORE, checkoutId: CHECKOUT_ID }, ...ORDERS.filter(({ id }) => id !== PAID_CORE.id)])
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe("get-current-orders", () => {
+describe("getCurrentOrders", () => {
   it("lists the signed-in account's own orders newest first, with the checkout each came from and its invoice number", async () => {
-    signInAs({ userId: BUYER_ID })
+    signInAs({ id: BUYER_ID })
 
     await expect(executeQuery(currentOrdersQuery)).resolves.toStrictEqual({
       orders: [
@@ -45,9 +43,9 @@ describe("get-current-orders", () => {
           id: PAID_CORE.id,
           invoiceNumber: PAID_CORE.invoiceNumber,
           placedAt: PAID_CORE.placedAt,
-          refunded: { amount: 0, currency: "USD" },
-          status: POLAR_ORDER_STATUS.PAID,
-          total: { amount: 199, currency: "USD" },
+          refunded: { amount: 0, currency: DEFAULT_CURRENCY.CODE },
+          status: POLAR.ORDER_STATUS.PAID,
+          total: { amount: 199, currency: DEFAULT_CURRENCY.CODE },
         },
         {
           checkoutId: null,
@@ -55,16 +53,16 @@ describe("get-current-orders", () => {
           id: PARTLY_REFUNDED_AGENCY.id,
           invoiceNumber: PARTLY_REFUNDED_AGENCY.invoiceNumber,
           placedAt: PARTLY_REFUNDED_AGENCY.placedAt,
-          refunded: { amount: 200, currency: "EUR" },
-          status: POLAR_ORDER_STATUS.PARTIALLY_REFUNDED,
-          total: { amount: 719.2, currency: "EUR" },
+          refunded: { amount: 200, currency: TESTING.CURRENCY.EURO },
+          status: POLAR.ORDER_STATUS.PARTIALLY_REFUNDED,
+          total: { amount: 719.2, currency: TESTING.CURRENCY.EURO },
         },
       ],
     })
   })
 
   it("shows an administrator only their own orders, never another account's", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID })
+    signInAs({ id: ADMIN_ID, role: AUTH.ROLE.ADMIN })
 
     await expect(executeQuery(currentOrdersQuery)).resolves.toStrictEqual({ orders: [] })
   })

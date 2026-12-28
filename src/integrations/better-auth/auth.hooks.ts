@@ -5,36 +5,29 @@ import { APIError, createAuthMiddleware, createEmailVerificationToken, getSessio
 import { deleteSessionCookie } from "better-auth/cookies"
 import { generateRandomString } from "better-auth/crypto"
 import { eq } from "drizzle-orm"
-import * as zod from "zod"
+import type * as zod from "zod"
 
-import { ROLE_VALUES, hasPermission } from "~/src/integrations/better-auth/auth.access"
+import { hasPermission } from "~/src/integrations/better-auth/auth.access"
 import { pageCallbackURL } from "~/src/integrations/better-auth/auth.callbacks"
-import {
-  AUTH_PROVIDER,
-  CHALLENGE_ID_LENGTH,
-  COOKIE_SEPARATOR,
-  EMAIL_LINK_LIFETIME_SECONDS,
-  REPEATED_SIGN_UP_PREFIX,
-  TWO_FACTOR_CHALLENGE,
-} from "~/src/integrations/better-auth/auth.constants"
-import { OWN_ROLE_CHANGE } from "~/src/integrations/better-auth/auth.errors"
-import { emailSchema, imageUrlSchema, nameSchema, strictPasswordSchema } from "~/src/integrations/better-auth/auth.zod"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { localeOfPath, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { HTTP_METHOD } from "~/src/modules/_core/constants/api"
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
+import { TIME } from "~/src/modules/_core/constants/time"
 import { requestCountry } from "~/src/modules/_core/utils/country"
 import { sendExistingAccountEmail } from "~/src/modules/account/use-cases/send-existing-account-email"
 import { sendPasswordChangedEmail } from "~/src/modules/account/use-cases/send-password-changed-email"
-import { SECURITY_OUTCOME } from "~/src/modules/audit-log/audit-log.constants"
+import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import { logSecurityEvent } from "~/src/modules/audit-log/audit-log.security"
 import { license } from "~/src/modules/license/license.schema"
 import { order } from "~/src/modules/order/order.schema"
 import { endOtherSessions } from "~/src/modules/session/use-cases/end-other-sessions"
 import { subscription } from "~/src/modules/subscription/subscription.schema"
+import type { User } from "~/src/modules/user/user.types"
 import { sendRepeatedSignUpEmail } from "~/src/modules/verification/use-cases/send-repeated-sign-up-email"
 
 import { logger } from "~/src/lib/errors/logger"
@@ -42,97 +35,10 @@ import { attemptAsync } from "~/src/lib/errors/result"
 
 import { ROUTES } from "~/src/routes"
 
-const passwordChange = zod.object({ newPassword: strictPasswordSchema })
-
-const roleSchema = zod.enum(ROLE_VALUES)
-
-const INPUT_POLICY: Readonly<Record<string, zod.ZodType>> = {
-  [ROUTES.API.AUTH.ADMIN_CREATE_USER]: zod.object({
-    data: zod.object({ role: roleSchema.optional(), twoFactorEnabled: zod.never().optional() }).optional(),
-    email: emailSchema,
-    name: nameSchema,
-    password: strictPasswordSchema,
-    role: roleSchema.optional(),
-  }),
-  [ROUTES.API.AUTH.ADMIN_SET_ROLE]: zod.object({ role: roleSchema, userId: zod.string() }),
-  [ROUTES.API.AUTH.ADMIN_SET_USER_PASSWORD]: passwordChange,
-  [ROUTES.API.AUTH.ADMIN_UPDATE_USER]: zod.object({
-    data: zod.object({
-      email: emailSchema.optional(),
-      image: imageUrlSchema.nullish(),
-      name: nameSchema.optional(),
-      role: roleSchema.optional(),
-      twoFactorEnabled: zod.never().optional(),
-    }),
-    userId: zod.string(),
-  }),
-  [ROUTES.API.AUTH.CHANGE_EMAIL]: zod.object({ newEmail: emailSchema }),
-  [ROUTES.API.AUTH.CHANGE_PASSWORD]: passwordChange,
-  [ROUTES.API.AUTH.RESET_PASSWORD]: passwordChange,
-  [ROUTES.API.AUTH.SET_PASSWORD]: passwordChange,
-  [ROUTES.API.AUTH.SIGN_UP_EMAIL]: zod.object({
-    email: emailSchema,
-    image: imageUrlSchema.optional(),
-    name: nameSchema,
-    password: strictPasswordSchema,
-  }),
-  [ROUTES.API.AUTH.UPDATE_USER]: zod.object({ image: imageUrlSchema.nullish(), name: nameSchema.optional() }),
-}
-
-const staffSessionSchema = zod.object({
-  user: zod.object({ id: zod.string(), role: zod.string().nullish(), twoFactorEnabled: zod.boolean().nullish() }),
-})
-
-const signUpSchema = zod.object({ callbackURL: zod.string().optional(), email: zod.string(), name: zod.string(), password: zod.string() })
-
-const linkedAccountSchema = zod.object({ providerId: zod.string() })
-
-const unconfirmedAccountSchema = zod.object({
-  accounts: zod.array(linkedAccountSchema),
-  user: zod.object({
-    email: zod.string(),
-    emailVerified: zod.literal(false),
-    id: zod.string(),
-    name: zod.string(),
-    role: zod.string().nullish(),
-    twoFactorEnabled: zod.boolean().nullish(),
-  }),
-})
-
-type UnconfirmedAccount = zod.infer<typeof unconfirmedAccountSchema>
-
-const repeatedSignUpSchema = zod.object({ name: zod.string(), password: zod.string(), userId: zod.string() })
-
-const repeatedSignUpValueSchema = zod
-  .string()
-  .transform((value): unknown => JSON.parse(value))
-  .pipe(repeatedSignUpSchema)
-
-const verifyEmailQuerySchema = zod.object({ token: zod.string() })
-
-const passwordChangeResponseSchema = zod.object({ user: zod.object({ email: zod.string(), name: zod.string() }) })
-
-const adminPasswordResetSchema = zod.object({ userId: zod.string() })
-
-const twoFactorSignInSchema = zod.object({
-  session: zod.object({ id: zod.string(), token: zod.string(), userId: zod.string() }),
-  user: zod.object({ id: zod.string(), twoFactorEnabled: zod.literal(true) }),
-})
-
-const passwordOnlySessionSchema = zod.object({ user: zod.object({ twoFactorEnabled: zod.literal(false) }) })
-
-const twoFactorTurnedOnSchema = zod.object({ newSession: twoFactorSignInSchema, session: passwordOnlySessionSchema })
-
-const redirectSchema = zod.string()
-
-const adminPasswordResetResponseSchema = zod.object({ status: zod.literal(true) })
-
-const roleTargetSchema = zod.object({ userId: zod.string() })
-
-const updatedRoleSchema = zod.object({ data: zod.object({ role: roleSchema }) })
+type UnconfirmedAccount = zod.infer<typeof authZodSchemas.unconfirmedAccount>
 
 export const enforceInputPolicy = createAuthMiddleware(async ({ body, path }) => {
-  const result = await INPUT_POLICY[path]?.safeParseAsync(body)
+  const result = await authZodSchemas.requestBodies[path]?.safeParseAsync(body)
 
   if (result?.success === false) {
     throw APIError.from("BAD_REQUEST", { code: "VALIDATION_ERROR", message: "The request does not meet the input policy" })
@@ -149,7 +55,7 @@ const holdsNothing = async ({
   if (
     user.twoFactorEnabled === true ||
     hasPermission({ permission: { admin: ["access"] }, role: user.role }) ||
-    accounts.some(({ providerId }) => providerId !== AUTH_PROVIDER.CREDENTIAL)
+    accounts.some(({ providerId }) => providerId !== AUTH.PROVIDER.CREDENTIAL)
   ) {
     return false
   }
@@ -172,21 +78,27 @@ const bindRepeatedSignUp = async ({
 }: {
   readonly callbackURL: string
   readonly context: AuthContext
-  readonly signUp: zod.infer<typeof signUpSchema>
+  readonly signUp: zod.infer<typeof authZodSchemas.signUp>
   readonly user: UnconfirmedAccount["user"]
 }): Promise<void> => {
-  const token = await createEmailVerificationToken(context.secret, user.email, undefined, EMAIL_LINK_LIFETIME_SECONDS, {
-    jti: crypto.randomUUID(),
-    userId: user.id,
-  })
-  const bound: zod.infer<typeof repeatedSignUpSchema> = {
+  const token = await createEmailVerificationToken(
+    context.secret,
+    user.email,
+    undefined,
+    AUTH.EMAIL_LINK_LIFETIME_HOURS * TIME.SECONDS_PER_HOUR,
+    {
+      jti: crypto.randomUUID(),
+      userId: user.id,
+    },
+  )
+  const bound: zod.infer<typeof authZodSchemas.repeatedSignUp> = {
     name: signUp.name,
     password: await context.password.hash(signUp.password),
     userId: user.id,
   }
   await context.internalAdapter.createVerificationValue({
-    expiresAt: new Date(Date.now() + EMAIL_LINK_LIFETIME_SECONDS * MILLISECONDS_PER_SECOND),
-    identifier: `${REPEATED_SIGN_UP_PREFIX}${token}`,
+    expiresAt: new Date(Date.now() + AUTH.EMAIL_LINK_LIFETIME_HOURS * TIME.SECONDS_PER_HOUR * TIME.MILLISECONDS_PER_SECOND),
+    identifier: `${AUTH.REPEATED_SIGN_UP_PREFIX}${token}`,
     value: JSON.stringify(bound),
   })
   await sendRepeatedSignUpEmail({ callbackURL, email: user.email, token })
@@ -198,7 +110,7 @@ const answerUnconfirmedSignUp = async ({
   unconfirmed,
 }: {
   readonly context: AuthContext
-  readonly signUp: zod.infer<typeof signUpSchema>
+  readonly signUp: zod.infer<typeof authZodSchemas.signUp>
   readonly unconfirmed: UnconfirmedAccount
 }): Promise<void> => {
   const callbackURL = signUp.callbackURL ?? pageCallbackURL()
@@ -213,8 +125,8 @@ const answerUnconfirmedSignUp = async ({
 }
 
 export const restartUnconfirmedSignUp = createAuthMiddleware(async (ctx) => {
-  const signUp = signUpSchema.parse(ctx.body)
-  const unconfirmed = unconfirmedAccountSchema.safeParse(
+  const signUp = authZodSchemas.signUp.parse(ctx.body)
+  const unconfirmed = authZodSchemas.unconfirmedAccount.safeParse(
     await ctx.context.internalAdapter.findUserByEmail(signUp.email, { includeAccounts: true }),
   )
 
@@ -224,20 +136,20 @@ export const restartUnconfirmedSignUp = createAuthMiddleware(async (ctx) => {
 })
 
 export const applyRepeatedSignUp = createAuthMiddleware(async (ctx) => {
-  const { token } = verifyEmailQuerySchema.parse(ctx.query)
-  const bound = await ctx.context.internalAdapter.consumeVerificationValue(`${REPEATED_SIGN_UP_PREFIX}${token}`)
+  const { token } = authZodSchemas.verifyEmailQuery.parse(ctx.query)
+  const bound = await ctx.context.internalAdapter.consumeVerificationValue(`${AUTH.REPEATED_SIGN_UP_PREFIX}${token}`)
 
   if (bound) {
-    const { name, password, userId } = repeatedSignUpValueSchema.parse(bound.value)
+    const { name, password, userId } = authZodSchemas.repeatedSignUpValue.parse(bound.value)
     const [accounts, user] = await Promise.all([
       ctx.context.internalAdapter.findAccounts(userId),
       ctx.context.internalAdapter.findUserById(userId),
     ])
-    const unconfirmed = unconfirmedAccountSchema.safeParse({ accounts, user })
+    const unconfirmed = authZodSchemas.unconfirmedAccount.safeParse({ accounts, user })
 
     if (unconfirmed.success && (await holdsNothing({ context: ctx.context, unconfirmed: unconfirmed.data }))) {
       await ctx.context.internalAdapter.deleteAccounts(userId)
-      await ctx.context.internalAdapter.linkAccount({ accountId: userId, password, providerId: AUTH_PROVIDER.CREDENTIAL, userId })
+      await ctx.context.internalAdapter.linkAccount({ accountId: userId, password, providerId: AUTH.PROVIDER.CREDENTIAL, userId })
       await ctx.context.internalAdapter.updateUser(userId, { name })
     }
   }
@@ -251,31 +163,31 @@ const twoFactorPage = ({ baseURL, callbackURL }: { readonly baseURL: string; rea
 }
 
 export const challengeSocialSignIn = createAuthMiddleware(async (ctx) => {
-  const signedIn = twoFactorSignInSchema.safeParse(ctx.context.newSession)
+  const signedIn = authZodSchemas.twoFactorSignIn.safeParse(ctx.context.newSession)
 
   if (signedIn.success) {
     const { session, user } = signedIn.data
     deleteSessionCookie(ctx, true)
     await ctx.context.internalAdapter.deleteSession(session.token)
 
-    const identifier = `${TWO_FACTOR_CHALLENGE.PREFIX}${generateRandomString(CHALLENGE_ID_LENGTH)}`
-    const expiresAt = new Date(Date.now() + TWO_FACTOR_CHALLENGE.SECONDS * MILLISECONDS_PER_SECOND)
+    const identifier = `${AUTH.TWO_FACTOR_CHALLENGE.PREFIX}${generateRandomString(AUTH.CHALLENGE_ID_LENGTH)}`
+    const expiresAt = new Date(Date.now() + AUTH.TWO_FACTOR_CHALLENGE.SECONDS * TIME.MILLISECONDS_PER_SECOND)
     await ctx.context.internalAdapter.createVerificationValue({ expiresAt, identifier, value: user.id })
     await ctx.context.internalAdapter.createVerificationValue({
       expiresAt,
-      identifier: `${TWO_FACTOR_CHALLENGE.ATTEMPTS_PREFIX}${identifier}`,
-      value: TWO_FACTOR_CHALLENGE.NO_ATTEMPTS,
+      identifier: `${AUTH.TWO_FACTOR_CHALLENGE.ATTEMPTS_PREFIX}${identifier}`,
+      value: AUTH.TWO_FACTOR_CHALLENGE.NO_ATTEMPTS,
     })
-    const cookie = ctx.context.createAuthCookie(TWO_FACTOR_CHALLENGE.COOKIE, { maxAge: TWO_FACTOR_CHALLENGE.SECONDS })
+    const cookie = ctx.context.createAuthCookie(AUTH.TWO_FACTOR_CHALLENGE.COOKIE, { maxAge: AUTH.TWO_FACTOR_CHALLENGE.SECONDS })
     await ctx.setSignedCookie(cookie.name, identifier, ctx.context.secret, cookie.attributes)
 
-    const callbackURL = redirectSchema.parse(ctx.context.responseHeaders?.get("location"))
+    const callbackURL = authZodSchemas.location.parse(ctx.context.responseHeaders?.get("location"))
     throw ctx.redirect(twoFactorPage({ baseURL: ctx.context.baseURL, callbackURL }))
   }
 })
 
 export const endOtherSessionsOnTwoFactor = createAuthMiddleware(async (ctx) => {
-  const turnedOn = twoFactorTurnedOnSchema.safeParse(ctx.context)
+  const turnedOn = authZodSchemas.twoFactorTurnedOn.safeParse(ctx.context)
 
   if (turnedOn.success) {
     const ended = await attemptAsync(() => endOtherSessions(turnedOn.data.newSession.session))
@@ -289,15 +201,15 @@ export const endOtherSessionsOnTwoFactor = createAuthMiddleware(async (ctx) => {
 })
 
 export const isWriteRequest = ({ request }: Pick<HookEndpointContext, "request">): boolean =>
-  (request?.method ?? HTTP_METHOD.GET) !== HTTP_METHOD.GET
+  (request?.method ?? HTTP.METHOD.GET) !== HTTP.METHOD.GET
 
 export const ignoreShortcutCookiesOnWrites = createAuthMiddleware((ctx) => {
   const shortcuts = [
     ctx.context.authCookies.sessionData.name,
-    ctx.context.createAuthCookie(TWO_FACTOR_CHALLENGE.TRUSTED_DEVICE_COOKIE).name,
+    ctx.context.createAuthCookie(AUTH.TWO_FACTOR_CHALLENGE.TRUSTED_DEVICE_COOKIE).name,
   ]
   const headers = new Headers(ctx.headers)
-  const cookies = headers.get("cookie")?.split(COOKIE_SEPARATOR) ?? []
+  const cookies = headers.get("cookie")?.split(AUTH.COOKIE_SEPARATOR) ?? []
   const kept = cookies.filter((cookie) => !shortcuts.some((name) => cookie.startsWith(`${name}=`) || cookie.startsWith(`${name}.`)))
 
   if (kept.length < cookies.length) {
@@ -308,7 +220,7 @@ export const ignoreShortcutCookiesOnWrites = createAuthMiddleware((ctx) => {
 })
 
 export const requireStaffTwoFactor = createAuthMiddleware(async (ctx) => {
-  const session = staffSessionSchema.safeParse(await getSessionFromCtx(ctx, { disableCookieCache: true }))
+  const session = authZodSchemas.staffSession.safeParse(await getSessionFromCtx(ctx, { disableCookieCache: true }))
 
   if (!session.success) {
     return
@@ -320,7 +232,7 @@ export const requireStaffTwoFactor = createAuthMiddleware(async (ctx) => {
       country: requestCountry(ctx.headers),
       event: LOG_EVENT.SECURITY.PERMISSION_REFUSED,
       method: ctx.path,
-      outcome: SECURITY_OUTCOME.REFUSED,
+      outcome: AUDIT_LOG.SECURITY_OUTCOME.REFUSED,
       reason: ERROR_CODES.TWO_FACTOR_REQUIRED,
       userId: session.data.user.id,
     })
@@ -333,13 +245,14 @@ export const requireStaffTwoFactor = createAuthMiddleware(async (ctx) => {
 })
 
 export const changesRole = ({ body, path }: HookEndpointContext): boolean =>
-  path === ROUTES.API.AUTH.ADMIN_SET_ROLE || (path === ROUTES.API.AUTH.ADMIN_UPDATE_USER && updatedRoleSchema.safeParse(body).success)
+  path === ROUTES.API.AUTH.ADMIN_SET_ROLE ||
+  (path === ROUTES.API.AUTH.ADMIN_UPDATE_USER && authZodSchemas.updatedRole.safeParse(body).success)
 
 export const refuseOwnRoleChange = createAuthMiddleware(async (ctx) => {
   const session = await getSessionFromCtx(ctx)
 
-  if (session?.user.id === roleTargetSchema.parse(ctx.body).userId) {
-    throw APIError.from("BAD_REQUEST", OWN_ROLE_CHANGE)
+  if (session?.user.id === authZodSchemas.userTarget.parse(ctx.body).userId) {
+    throw APIError.from("BAD_REQUEST", AUTH.OWN_ROLE_CHANGE)
   }
 })
 
@@ -351,11 +264,6 @@ export const requireVerifiedEmail = createAuthMiddleware(async (ctx) => {
   }
 })
 
-interface PasswordChangeRecipient {
-  readonly email: string
-  readonly name: string
-}
-
 const adminResetCallbackURL = (): string => ROUTES.AUTH.CALLBACK
 
 const sendPasswordChangeNotice = async ({
@@ -363,7 +271,7 @@ const sendPasswordChangeNotice = async ({
   recipient,
 }: {
   readonly callbackURL?: () => string
-  readonly recipient: PasswordChangeRecipient
+  readonly recipient: Pick<User["select"], "email" | "name">
 }): Promise<void> => {
   const sent = await attemptAsync(() => sendPasswordChangedEmail({ callbackURL: callbackURL(), user: recipient }))
 
@@ -375,7 +283,7 @@ const sendPasswordChangeNotice = async ({
 }
 
 export const notifyPasswordChange = createAuthMiddleware(async (ctx) => {
-  const response = passwordChangeResponseSchema.safeParse(ctx.context.returned)
+  const response = authZodSchemas.passwordChangeResponse.safeParse(ctx.context.returned)
 
   if (response.success) {
     await ctx.context.runInBackgroundOrAwait(sendPasswordChangeNotice({ recipient: response.data.user }))
@@ -383,9 +291,9 @@ export const notifyPasswordChange = createAuthMiddleware(async (ctx) => {
 })
 
 export const endSessionsAfterAdminPasswordReset = createAuthMiddleware(async (ctx) => {
-  const reset = adminPasswordResetSchema.safeParse(ctx.body)
+  const reset = authZodSchemas.userTarget.safeParse(ctx.body)
 
-  if (reset.success && adminPasswordResetResponseSchema.safeParse(ctx.context.returned).success) {
+  if (reset.success && authZodSchemas.adminPasswordResetResponse.safeParse(ctx.context.returned).success) {
     const target = await ctx.context.internalAdapter.findUserById(reset.data.userId)
 
     if (target) {

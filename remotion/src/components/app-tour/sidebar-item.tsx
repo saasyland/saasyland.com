@@ -1,12 +1,11 @@
-import type { IconEntry } from "../../../../src/data/navigation"
-
+import type { AppNavigation } from "../../../../src/modules/_core/types/app-navigation"
 import { useCurrentFrame } from "remotion"
 import { useTranslations } from "use-intl/react"
 
 import { SCENE_PAGE, SIDEBAR_CLICKS, isPressing, sceneAt } from "../../lib/app-tour"
 import { cn } from "../../lib/cn"
 
-export function SidebarItem({ icon: Icon, label }: Pick<IconEntry, "icon" | "label">) {
+export function SidebarItem({ icon: Icon, label }: Pick<AppNavigation["entry"], "icon" | "label">) {
   const t = useTranslations()
   const frame = useCurrentFrame()
   const isActive = label === SCENE_PAGE[sceneAt(frame)]

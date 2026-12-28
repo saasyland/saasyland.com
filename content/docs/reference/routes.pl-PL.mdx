@@ -98,7 +98,7 @@ Layout `/app` (`app.tsx`) używa `requireSignedIn`.
 | `/app/settings`                | `APP.SETTINGS.INDEX`          | `app.settings.tsx`                 |
 | `/app/settings/delete-account` | `APP.SETTINGS.DELETE_ACCOUNT` | `app.settings_.delete-account.tsx` |
 
-`/app/settings` i `/admin/settings` otwierają naraz jedną sekcję wskazaną parametrem adresu `tab`, którego wartości to `SETTINGS_TABS` z `src/data/auth.ts`; domyślna sekcja Profil nie ma parametru, a `business` istnieje tylko w `/admin/settings`. Zobacz [Ustawienia konta](/docs/features/settings).
+`/app/settings` i `/admin/settings` otwierają naraz jedną sekcję wskazaną parametrem adresu `tab`, którego wartości to `SETTINGS.TABS` z `src/modules/_core/constants/settings.ts`; domyślna sekcja Profil nie ma parametru, a `business` istnieje tylko w `/admin/settings`. Zobacz [Ustawienia konta](/docs/features/settings).
 
 ## Panel administracyjny
 
@@ -141,16 +141,16 @@ Layout `/admin` (`admin.tsx`) używa `requireAdmin`, a każda strona panelu, kt�
 
 Ścieżki API licencji CLI pochodzą z jego kontraktu, czyli z `API_BASE_PATH` i `API_ROUTE` w `@saasyland/stack/api`, a `src/routes/api/__test__/cli.v1.test.ts` sprawdza, czy router kieruje każdą z nich do jej pliku trasy (zobacz [API licencji CLI](/docs/features/cli-licence-api)). Każda inna ścieżka pod nim trafia do `api/cli.v1.$.ts`, który odpowiada `invalidRequest` w JSON-ie kontraktu.
 
-`ROUTES.API.AUTH` zawiera ścieżki własnych endpointów Better Auth oraz endpointów jego wtyczek administracyjnej i dwuskładnikowej, względem `/api/auth`; `auth.server.ts` używa ich, aby objąć endpointy limitami żądań albo je z nich wyłączyć, a `INPUT_POLICY` w `auth.hooks.ts`, aby walidować endpointy ustawiające hasło, imię, adres e-mail, obraz lub rolę. `ROUTES.API.AUTH.POLAR` zawiera webhooki wtyczki Polara, które `auth.server.ts` wyłącza z limitów żądań, i znika razem z funkcją Polar, tak jak `API.AUTH.CUSTOMER_PORTAL`. `API.AUTH.CUSTOMER_PORTAL` i `API.AUTH.VERIFY_EMAIL` to pełne ścieżki do endpointów Better Auth, zbudowane z `API.AUTH.BASE`. `AUTH.BASE`, `NEWSLETTER.BASE` i `PREVIEW.BASE` nie mają własnych stron; razem z `ADMIN.INDEX`, `APP.INDEX`, `API.INDEX` i `COURSES` oznaczają sekcje serwisu, które nigdy nie są prerenderowane (`REQUEST_RENDERED_ROUTES` w `src/routes.ts`, które odczytuje `isRequestRenderedRoute`), a `verify-build.ts` przerywa build, który prerenderował stronę pod którymkolwiek z nich.
+`ROUTES.API.AUTH` zawiera ścieżki własnych endpointów Better Auth oraz endpointów jego wtyczek administracyjnej i dwuskładnikowej, względem `/api/auth`; `auth.server.ts` używa ich, aby objąć endpointy limitami żądań albo je z nich wyłączyć, a `authZodSchemas.requestBodies` w `auth.zod.ts`, aby walidować endpointy ustawiające hasło, imię, adres e-mail, obraz lub rolę. `ROUTES.API.AUTH.POLAR` zawiera webhooki wtyczki Polara, które `auth.server.ts` wyłącza z limitów żądań, i znika razem z funkcją Polar, tak jak `API.AUTH.CUSTOMER_PORTAL`. `API.AUTH.CUSTOMER_PORTAL` i `API.AUTH.VERIFY_EMAIL` to pełne ścieżki do endpointów Better Auth, zbudowane z `API.AUTH.BASE`. `AUTH.BASE`, `NEWSLETTER.BASE` i `PREVIEW.BASE` nie mają własnych stron; razem z `ADMIN.INDEX`, `APP.INDEX`, `API.INDEX` i `COURSES` oznaczają sekcje serwisu, które nigdy nie są prerenderowane (`REQUEST_RENDERED_ROUTES` w `src/routes.ts`, które odczytuje `isRequestRenderedRoute`), a `verify-build.ts` przerywa build, który prerenderował stronę pod którymkolwiek z nich.
 
 ## Media
 
-`/media/<expiry>.<signature>/<videoId>/<file>` serwuje podpisane pliki wideo. Ta ścieżka nie ma stałej w `ROUTES`: odpowiada na nią trasa serwerowa `media.$.ts` przez `serveMedia`, a adres pod `/media/` nigdy nie jest lokalizowany. Zobacz [Cloudflare R2](/docs/integrations/cloudflare-r2).
+`/media/<expiry>.<signature>/<videoId>/<file>` serwuje podpisane pliki wideo. Ta ścieżka nie ma stałej w `ROUTES`: odpowiada na nią trasa serwerowa `$.ts` przez `serveMedia`, a adres pod `/media/` nigdy nie jest lokalizowany. Zobacz [Cloudflare R2](/docs/integrations/cloudflare-r2).
 
-Trzy kolejne trasy serwerowe odpowiadają na adresy poniżej niego: `media.covers.$.ts` na publiczne okładki kursów pod `/media/covers/<courseId>/<file>` przez `serveCover` ([Okładki kursów](/docs/features/courses#course-covers)), `media.downloads.$.ts` na podpisane materiały lekcji pod `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>` przez `serveAttachment`, a `media.logos.$.ts` na logo firmy pod `/media/logos/<file>` przez `serveBusinessLogo` (`src/modules/business-profile/business-profile.delivery.ts`). `bundles.$.ts` odpowiada na paczki szablonów CLI pod `/bundles/` przez `serveBundle` ([API licencji CLI](/docs/features/cli-licence-api#template-bundles)).
+Trzy kolejne trasy serwerowe odpowiadają na adresy poniżej niego: `covers.$.ts` na publiczne okładki kursów pod `/media/covers/<courseId>/<file>` przez `serveCover` ([Okładki kursów](/docs/features/courses#course-covers)), `downloads.$.ts` na podpisane materiały lekcji pod `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>` przez `serveAttachment`, a `logos.$.ts` na logo firmy pod `/media/logos/<file>` przez `serveBusinessLogo` (`src/modules/business-profile/business-profile.delivery.ts`). `bundles/$.ts` odpowiada na paczki szablonów CLI pod `/bundles/` przez `serveBundle` ([API licencji CLI](/docs/features/cli-licence-api#template-bundles)).
 
 <RepositoryFact name="cliBundleUrlPath" /> w ten sam sposób serwuje podpisane paczki szablonów CLI, przez `serveBundle`, a swój prefiks
-bierze z `BUNDLE_PATH_PREFIX` w `src/modules/_core/constants/static-files.ts`. Zobacz [API licencji
+bierze z `STATIC_FILES.PATH_PREFIX.BUNDLE` w `src/modules/_core/constants/static-files.ts`. Zobacz [API licencji
 CLI](/docs/features/cli-licence-api#template-bundles).
 
 ## Powiązane strony

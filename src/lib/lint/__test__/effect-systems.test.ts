@@ -8,9 +8,9 @@ const cleanup = { messageId: "cleanup" }
 
 const EFFECT = 'import { useEffect } from "react"\n'
 
-const LISTED = "src/hooks/use-countdown.ts"
+const LISTED = "src/hooks/browser/use-countdown.ts"
 
-const WITHOUT_CLEANUP = "src/hooks/use-celebration.ts"
+const WITHOUT_CLEANUP = "src/hooks/license/use-celebration.ts"
 
 ruleTester.run("effect-external-system", effectExternalSystem, {
   invalid: [

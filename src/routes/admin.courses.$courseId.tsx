@@ -5,13 +5,13 @@ import { createFileRoute } from "@tanstack/react-router"
 import { ExternalLink } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
 import { localize } from "~/src/modules/_core/utils/localized-text"
-import { COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
 
-import { recordHead } from "~/src/lib/seo/not-found"
+import { pageHead } from "~/src/lib/seo/page-head"
 
 import { LinkButton } from "~/src/presentation/components/shadcn/button/link-button"
 
@@ -23,8 +23,6 @@ import { ExportCoursesButton } from "~/src/presentation/components/custom/admin/
 import { PageHeader } from "~/src/presentation/components/custom/page/page-header"
 
 import { ADMIN_PAGE_CLASS } from "~/src/presentation/styles/classes/page"
-
-import { ROUTES } from "~/src/routes"
 
 const CourseEditorPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.editor")
@@ -39,7 +37,7 @@ const CourseEditorPage = (): JSX.Element => {
         actions={
           <>
             <ExportCoursesButton course={data.course} />
-            {data.course.status === COURSE_STATUS.PUBLISHED && (
+            {data.course.status === COURSE.STATUS.PUBLISHED && (
               <LinkButton
                 className="h-9 gap-2"
                 params={{ course: data.course.slug }}
@@ -75,9 +73,13 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
     const locale = getCurrentLocale()
     const data = await context.queryClient.query(courseEditorQuery({ courseId: params.courseId }))
 
-    return { locale, pathname: `${ROUTES.ADMIN.COURSES.INDEX}/${data.course.id}`, title: localize({ text: data.course.title, locale }) }
+    return {
+      metadata: {
+        title: localize({ text: data.course.title, locale }),
+      },
+    }
   },
 
-  head: recordHead(ROUTES.ADMIN.COURSES.INDEX),
+  head: pageHead,
   pendingComponent: AdminCourseEditorPending,
 })

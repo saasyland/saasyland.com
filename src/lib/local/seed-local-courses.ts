@@ -6,23 +6,17 @@ import { v7 } from "uuid"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import {
-  COURSE_COVER_STORED_TYPES,
-  COURSE_COVER_WIDTHS,
-  COURSE_CURRICULUM_FILE,
-  COURSE_IMPORT,
-} from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { coverObjectKey, coverVariantKey } from "~/src/modules/course/course.cover"
-import { readCourseDocument } from "~/src/modules/course/course.document"
-import { applyCourseImport, importSummary, planCourseImport } from "~/src/modules/course/course.import"
+import { applyCourseImport, importSummary, planCourseImport, readCourseDocument } from "~/src/modules/course/course.import"
 import { course } from "~/src/modules/course/course.schema"
 
 const COVERS = "content/courses/covers"
 const COVER_EXTENSION = "webp"
 
-export const seedLocalCurriculum = async (file: string = COURSE_CURRICULUM_FILE): Promise<string> => {
+export const seedLocalCurriculum = async (file: string = COURSE.CURRICULUM_FILE): Promise<string> => {
   const read = readCourseDocument(await readFile(file, "utf8"))
-  if (read.outcome === COURSE_IMPORT.INVALID) {
+  if (read.outcome === COURSE.IMPORT.INVALID) {
     throw new Error(`${file} is not a course file this version can import: ${JSON.stringify(read.problems)}`)
   }
 
@@ -45,9 +39,9 @@ export const seedLocalCovers = async (env: Cloudflare.Env): Promise<string> => {
     covered.map(async ({ id, source }) => {
       const cover = coverObjectKey({ courseId: id, coverId: v7(), extension: COVER_EXTENSION })
       await Promise.all(
-        COURSE_COVER_WIDTHS.map(async (width) =>
+        COURSE.COVER.WIDTHS.map(async (width) =>
           env.MEDIA.put(coverVariantKey({ cover, width }), await readFile(coverVariantKey({ cover: source, width })), {
-            httpMetadata: { contentType: COURSE_COVER_STORED_TYPES[COVER_EXTENSION] },
+            httpMetadata: { contentType: COURSE.COVER.STORED_TYPES[COVER_EXTENSION] },
           }),
         ),
       )

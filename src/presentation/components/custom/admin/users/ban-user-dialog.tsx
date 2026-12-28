@@ -4,12 +4,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
+import { SESSION } from "~/src/modules/session/session.constants"
 import { banUserMutation } from "~/src/modules/user/use-cases/ban-user"
-import { USER_QUERY_KEYS } from "~/src/modules/user/user.constants"
+import { USER } from "~/src/modules/user/user.constants"
 import type { User } from "~/src/modules/user/user.types"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { ConfirmDialog } from "~/src/presentation/components/custom/feedback/confirm-dialog"
 
@@ -31,8 +31,8 @@ export const BanUserDialog = ({ user, ...props }: BanUserDialogProps): JSX.Eleme
 
     onSuccess: async () => {
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL }),
-        queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEYS.USER }),
+        queryClient.invalidateQueries({ queryKey: USER.QUERY_KEYS.ALL }),
+        queryClient.invalidateQueries({ queryKey: SESSION.QUERY_KEYS.USER }),
       ])
       toast.success(t("feedback.banSuccess"))
     },

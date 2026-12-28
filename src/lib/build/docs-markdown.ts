@@ -2,37 +2,32 @@ import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { dirname, join } from "node:path"
 import { type DefaultTreeAdapterTypes, defaultTreeAdapter, parseFragment } from "parse5"
 
-import { DOCS_MARKDOWN_EXTENSION } from "~/src/integrations/fumadocs/fumadocs.constants"
+import { FUMADOCS } from "~/src/integrations/fumadocs/fumadocs.constants"
 import { docsMarkdownPath } from "~/src/integrations/fumadocs/fumadocs.markdown-path"
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { formatterFor } from "~/src/integrations/use-intl/i18n.format"
 import { deLocalizePathname, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
-import { LICENSE_TIERS, TIER_HOURS_FORMAT, TIER_PRICE_SLOT } from "~/src/modules/license/license.constants"
-import { priceInHours, tierPriceFormat } from "~/src/modules/license/license.pricing"
-
-import { TIER_PRICES } from "~/src/data/license"
-
-import type { PageHead } from "~/src/lib/build/page-head"
+import { PRICING } from "~/src/modules/_core/constants/pricing"
+import type { Seo } from "~/src/modules/_core/types/seo"
+import { LICENSE } from "~/src/modules/license/license.constants"
+import { priceInHours } from "~/src/modules/license/license.pricing"
 
 import { ROUTES } from "~/src/routes"
 
-type Node = DefaultTreeAdapterTypes.ChildNode
-
-type Element = DefaultTreeAdapterTypes.Element
-
 interface Context {
   readonly heading?: boolean
-  readonly locale: SupportedLocale
+  readonly locale: I18n["locale"]
   readonly pageUrl: string
 }
 
 interface Rendered {
   readonly context: Context
-  readonly element: Element
+  readonly element: DefaultTreeAdapterTypes.Element
 }
 
-export interface DocsMarkdownPage {
+interface DocsMarkdownPage {
   readonly description: string
   readonly markdown: string
   readonly title: string
@@ -82,21 +77,22 @@ const HEADING_LINK = "data-heading-link"
 const HIDDEN = "aria-hidden"
 const HIDDEN_VALUE = "true"
 
-const attribute = ({ element, name }: { readonly element: Element; readonly name: string }): string =>
-  defaultTreeAdapter.getAttrList(element).find((item) => item.name === name)?.value ?? ""
+const attribute = ({ element, name }: { readonly element: DefaultTreeAdapterTypes.Element; readonly name: string }): string | undefined =>
+  defaultTreeAdapter.getAttrList(element).find((item) => item.name === name)?.value
 
-const hasAttribute = ({ element, name }: { readonly element: Element; readonly name: string }): boolean =>
+const hasAttribute = ({ element, name }: { readonly element: DefaultTreeAdapterTypes.Element; readonly name: string }): boolean =>
   defaultTreeAdapter.getAttrList(element).some((item) => item.name === name)
 
-const hasClass = ({ element, name }: { readonly element: Element; readonly name: string }): boolean =>
-  attribute({ element, name: "class" }).split(WHITESPACE).includes(name)
+const hasClass = ({ element, name }: { readonly element: DefaultTreeAdapterTypes.Element; readonly name: string }): boolean =>
+  attribute({ element, name: "class" })?.split(WHITESPACE).includes(name) === true
 
-const elementsOf = (nodes: readonly Node[]): Element[] => nodes.filter((node) => defaultTreeAdapter.isElementNode(node))
+const elementsOf = (nodes: readonly DefaultTreeAdapterTypes.ChildNode[]): DefaultTreeAdapterTypes.Element[] =>
+  nodes.filter((node) => defaultTreeAdapter.isElementNode(node))
 
-const isSkipped = (element: Element): boolean =>
+const isSkipped = (element: DefaultTreeAdapterTypes.Element): boolean =>
   SKIPPED.has(element.tagName) || attribute({ element, name: HIDDEN }) === HIDDEN_VALUE || hasAttribute({ element, name: HEADING_LINK })
 
-const textOf = (node: Node): string => {
+const textOf = (node: DefaultTreeAdapterTypes.ChildNode): string => {
   if (defaultTreeAdapter.isTextNode(node)) {
     return node.value
   }
@@ -104,26 +100,24 @@ const textOf = (node: Node): string => {
   return defaultTreeAdapter.isElementNode(node) ? node.childNodes.map((child) => textOf(child)).join("") : ""
 }
 
-interface SlotText {
+const SLOT_TEXTS: readonly {
   readonly name: string
-  readonly text: (slot: { readonly locale: SupportedLocale; readonly value: string }) => readonly string[]
-}
-
-const SLOT_TEXTS: readonly SlotText[] = [
+  readonly text: (slot: { readonly locale: I18n["locale"]; readonly value: string | undefined }) => readonly string[]
+}[] = [
   {
-    name: TIER_PRICE_SLOT.PRICE,
+    name: LICENSE.TIER_PRICE_SLOT.PRICE,
 
     text: ({ locale, value }) =>
-      LICENSE_TIERS.filter((tier) => tier === value).map((tier) =>
-        new Intl.NumberFormat(locale, tierPriceFormat(DEFAULT_CURRENCY_CODE)).format(TIER_PRICES[tier]),
+      LICENSE.TIERS.filter((tier) => tier === value).map((tier) =>
+        formatterFor(locale).number(PRICING.TIER_PRICES[tier], I18N.FORMATS.number.price),
       ),
   },
   {
-    name: TIER_PRICE_SLOT.HOURS,
+    name: LICENSE.TIER_PRICE_SLOT.HOURS,
 
     text: ({ locale, value }) =>
-      LICENSE_TIERS.filter((tier) => tier === value).map((tier) =>
-        new Intl.NumberFormat(locale, TIER_HOURS_FORMAT).format(priceInHours(TIER_PRICES[tier])),
+      LICENSE.TIERS.filter((tier) => tier === value).map((tier) =>
+        formatterFor(locale).number(priceInHours(PRICING.TIER_PRICES[tier]), I18N.FORMATS.number.hours),
       ),
   },
 ]
@@ -153,10 +147,16 @@ const indent = ({ prefix, text }: { readonly prefix: string; readonly text: stri
     .map((line) => `${prefix}${line}`.trimEnd())
     .join(LINE_SEPARATOR)
 
-const descendants = ({ element, matches }: { readonly element: Element; readonly matches: (child: Element) => boolean }): Element[] =>
+const descendants = ({
+  element,
+  matches,
+}: {
+  readonly element: DefaultTreeAdapterTypes.Element
+  readonly matches: (child: DefaultTreeAdapterTypes.Element) => boolean
+}): DefaultTreeAdapterTypes.Element[] =>
   elementsOf(element.childNodes).flatMap((child) => (matches(child) ? [child] : descendants({ element: child, matches })))
 
-const inline = ({ context, node }: { readonly context: Context; readonly node: Node }): string => {
+const inline = ({ context, node }: { readonly context: Context; readonly node: DefaultTreeAdapterTypes.ChildNode }): string => {
   if (defaultTreeAdapter.isTextNode(node)) {
     return node.value.replaceAll(WHITESPACE, " ")
   }
@@ -190,7 +190,7 @@ const INLINE: Partial<Record<string, (rendered: Rendered) => string>> = {
     const text = content({ context, element }).trim()
     const href = attribute({ element, name: "href" })
 
-    return href === "" || text === "" || context.heading === true ? text : `[${text}](${absoluteUrl({ context, href })})`
+    return !href || text.length === 0 || context.heading === true ? text : `[${text}](${absoluteUrl({ context, href })})`
   },
 
   b: emphasis("**"),
@@ -202,14 +202,14 @@ const INLINE: Partial<Record<string, (rendered: Rendered) => string>> = {
   img: ({ context, element }) => {
     const source = attribute({ element, name: "src" })
 
-    return source === "" ? "" : `![${attribute({ element, name: "alt" })}](${absoluteUrl({ context, href: source })})`
+    return source ? `![${attribute({ element, name: "alt" }) ?? ""}](${absoluteUrl({ context, href: source })})` : ""
   },
 
   input: ({ element }) => (hasAttribute({ element, name: "checked" }) ? "[x] " : "[ ] "),
   strong: emphasis("**"),
 }
 
-const codeBlock = (element: Element): string => {
+const codeBlock = (element: DefaultTreeAdapterTypes.Element): string => {
   const lines = descendants({ element, matches: (child) => hasClass({ element: child, name: LINE_CLASS }) })
   const code = lines.length === 0 ? textOf(element).replace(TRAILING_NEWLINE, "") : lines.map((line) => textOf(line)).join(LINE_SEPARATOR)
   const fence = "`".repeat(Math.max(MIN_FENCE_LENGTH, longestRun(code) + 1))
@@ -217,7 +217,7 @@ const codeBlock = (element: Element): string => {
   return [fence, code, fence].join(LINE_SEPARATOR)
 }
 
-const cellText = ({ cell, context }: { readonly cell: Element; readonly context: Context }): string =>
+const cellText = ({ cell, context }: { readonly cell: DefaultTreeAdapterTypes.Element; readonly context: Context }): string =>
   blocksOf({ context, nodes: cell.childNodes })
     .join(" ")
     .replaceAll(WHITESPACE, " ")
@@ -280,25 +280,27 @@ const block = ({ context, element }: Rendered): string[] => {
   return write ? write({ context, element }) : blocksOf({ context, nodes: element.childNodes })
 }
 
-const isCard = (node: Node): boolean =>
+const isCard = (node: DefaultTreeAdapterTypes.ChildNode): boolean =>
   defaultTreeAdapter.isElementNode(node) && node.tagName === "a" && elementsOf(node.childNodes).some((child) => BLOCKS.has(child.tagName))
 
-const blocksOf = ({ context, nodes }: { readonly context: Context; readonly nodes: readonly Node[] }): string[] => {
+const blocksOf = ({
+  context,
+  nodes,
+}: {
+  readonly context: Context
+  readonly nodes: readonly DefaultTreeAdapterTypes.ChildNode[]
+}): string[] => {
   const blocks: string[] = []
   let phrase = ""
   const flush = (): void => {
-    const text = phrase.trim()
-    if (text !== "") {
-      blocks.push(text)
-    }
-
+    blocks.push(phrase.trim())
     phrase = ""
   }
 
   for (const node of nodes) {
     if (defaultTreeAdapter.isElementNode(node) && BLOCKS.has(node.tagName) && !isSkipped(node)) {
       flush()
-      blocks.push(...block({ context, element: node }).filter((text) => text !== ""))
+      blocks.push(...block({ context, element: node }))
     } else if (isCard(node)) {
       flush()
       phrase = inline({ context, node })
@@ -310,7 +312,7 @@ const blocksOf = ({ context, nodes }: { readonly context: Context; readonly node
 
   flush()
 
-  return blocks
+  return blocks.filter(Boolean)
 }
 
 export const docsMarkdown = ({
@@ -320,7 +322,7 @@ export const docsMarkdown = ({
   pathname,
 }: {
   readonly html: string
-  readonly locale: SupportedLocale
+  readonly locale: I18n["locale"]
   readonly origin: string
   readonly pathname: string
 }): DocsMarkdownPage => {
@@ -356,7 +358,9 @@ export const llmsText = ({ curated, pages }: { readonly curated: string; readonl
     curated.trimEnd(),
     "## Docs as Markdown",
     "Every docs page below is a Markdown file, and llms-full.txt holds them all in one.",
-    pages.map(({ description, title, url }) => `- [${title}](${url}${DOCS_MARKDOWN_EXTENSION}): ${description}`).join(LINE_SEPARATOR),
+    pages
+      .map(({ description, title, url }) => `- [${title}](${url}${FUMADOCS.DOCS.MARKDOWN_EXTENSION}): ${description}`)
+      .join(LINE_SEPARATOR),
   ].join(BLOCK_SEPARATOR)}${LINE_SEPARATOR}`
 
 const INDEX_HTML = "index.html"
@@ -371,7 +375,7 @@ export const writeDocsMarkdown = async ({
 }: {
   readonly directory: string
   readonly origin: string
-  readonly pages: readonly Pick<PageHead, "canonical" | "lang">[]
+  readonly pages: readonly Pick<Seo["builtHead"], "canonical" | "lang">[]
 }): Promise<void> => {
   const docs = pages.flatMap(({ canonical, lang }) => {
     const path = new URL(canonical).pathname
@@ -395,9 +399,9 @@ export const writeDocsMarkdown = async ({
     .toSorted((first, second) => first.pathname.localeCompare(second.pathname))
   const sections = Map.groupBy(
     english.flatMap(({ page, pathname }) => {
-      const section = DOCS_SECTION.exec(pathname)?.groups?.["section"] ?? ""
+      const section = DOCS_SECTION.exec(pathname)?.groups?.["section"]
 
-      return section === "" ? [] : [{ page, section }]
+      return section ? [{ page, section }] : []
     }),
     ({ section }) => section,
   )

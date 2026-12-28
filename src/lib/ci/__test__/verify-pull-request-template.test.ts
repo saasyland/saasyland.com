@@ -1,18 +1,13 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import {
-  ISSUE_LABEL,
-  ISSUE_TEMPLATES,
-  ISSUE_TYPE,
-  PREVIEW_PENDING,
-  PULL_REQUEST_SECTIONS,
-  TEMPLATE_SECTION,
-} from "~/src/modules/_core/constants/template-sections"
+import { ISSUE_TEMPLATES } from "~/src/modules/_core/constants/issue-templates"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import { TEMPLATE_SECTIONS } from "~/src/modules/_core/constants/template-sections"
+import type { Ci } from "~/src/modules/_core/types/ci"
 
-import { TEMPLATES_DOCS } from "~/src/lib/ci/issue-templates"
-import { type DescribedPullRequest, checkPullRequestTemplate, verifyPullRequestTemplate } from "~/src/lib/ci/verify-pull-request-template"
-import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/programs/executables"
+import { checkPullRequestTemplate, verifyPullRequestTemplate } from "~/src/lib/ci/verify-pull-request-template"
+import { systemExecutable } from "~/src/lib/programs/executables"
 import { captureProgramOutput } from "~/src/lib/testing/lib/program-output"
 import { createScriptedExecutable } from "~/src/lib/testing/lib/scripted-executable"
 
@@ -28,19 +23,20 @@ const PULL_REQUEST = "1128"
 const ISSUE = 1064
 const PASSED = "This pull request and the issue it closes follow their templates."
 
-const written = (titles: readonly string[]): string => titles.map((title) => `## ${title}\n\n${PREVIEW_PENDING}`).join("\n\n")
+const written = (titles: readonly string[]): string =>
+  titles.map((title) => `## ${title}\n\n${TEMPLATE_SECTIONS.PREVIEW_PENDING}`).join("\n\n")
 
 const epic = {
   body: written(ISSUE_TEMPLATES.EPIC.sections),
   issueType: null,
-  labels: [ISSUE_LABEL.EPIC],
+  labels: [TEMPLATE_SECTIONS.ISSUE_LABEL.EPIC],
   number: ISSUE,
   parent: null,
   title: "Every flow tested end to end",
 }
 
-const described: DescribedPullRequest = {
-  body: written(PULL_REQUEST_SECTIONS),
+const described: Ci["describedPullRequest"] = {
+  body: written(TEMPLATE_SECTIONS.PULL_REQUEST_SECTIONS),
   isFork: false,
   issues: [epic],
   types: [],
@@ -52,10 +48,10 @@ const report = (...problems: readonly string[]): string =>
   [
     "This pull request or its issue does not follow its template:",
     ...problems.map((problem) => `  - ${problem}`),
-    `Saving the description runs this check again. After a change to the issue, run the check again by hand. See ${TEMPLATES_DOCS}`,
+    `Saving the description runs this check again. After a change to the issue, run the check again by hand. See ${TEMPLATE_SECTIONS.DOCS_URL}`,
   ].join("\n")
 
-describe("checkPullRequestTemplate", () => {
+describe(checkPullRequestTemplate, () => {
   it("passes a complete description, while CI has not written the preview yet", () => {
     expect(checkPullRequestTemplate(described)).toStrictEqual({ message: PASSED, passed: true })
   })
@@ -68,14 +64,14 @@ describe("checkPullRequestTemplate", () => {
   })
 
   it("fails a description with a missing section, and an issue with one, and names both", () => {
-    const [, ...sections] = PULL_REQUEST_SECTIONS
+    const [, ...sections] = TEMPLATE_SECTIONS.PULL_REQUEST_SECTIONS
     const [, ...issueSections] = ISSUE_TEMPLATES.EPIC.sections
     const issues = [{ ...epic, body: written(issueSections) }]
 
     expect(checkPullRequestTemplate({ ...described, body: written(sections), issues })).toStrictEqual({
       message: report(
-        `Section "${TEMPLATE_SECTION.SUMMARY}" is missing: add the heading "## ${TEMPLATE_SECTION.SUMMARY}" and complete it.`,
-        `Issue #${ISSUE}: Section "${TEMPLATE_SECTION.OBJECTIVE}" is missing: add the heading "## ${TEMPLATE_SECTION.OBJECTIVE}" and complete it.`,
+        `Section "${TEMPLATE_SECTIONS.SECTION.SUMMARY}" is missing: add the heading "## ${TEMPLATE_SECTIONS.SECTION.SUMMARY}" and complete it.`,
+        `Issue #${ISSUE}: Section "${TEMPLATE_SECTIONS.SECTION.OBJECTIVE}" is missing: add the heading "## ${TEMPLATE_SECTIONS.SECTION.OBJECTIVE}" and complete it.`,
       ),
       passed: false,
     })
@@ -103,10 +99,10 @@ const runCheck = async (body: string): Promise<string[][]> => {
     },
     isCrossRepository: false,
   }
-  const issueTypes = { nodes: [{ name: ISSUE_TYPE.TASK }] }
+  const issueTypes = { nodes: [{ name: TEMPLATE_SECTIONS.ISSUE_TYPE.TASK }] }
   const gh = createScriptedExecutable({
     answers: [{ args: ["api", "graphql"], stdout: JSON.stringify({ data: { repository: { issueTypes, pullRequest } } }) }],
-    name: SYSTEM_EXECUTABLE.GH,
+    name: PROGRAMS.SYSTEM.GH,
   })
 
   vi.mocked(systemExecutable).mockReturnValue(gh.path)
@@ -117,11 +113,7 @@ const runCheck = async (body: string): Promise<string[][]> => {
   return gh.calls()
 }
 
-describe("verifyPullRequestTemplate", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs()
-  })
-
+describe(verifyPullRequestTemplate, () => {
   it("reads the pull request of the repository it runs in, and only the issues of that repository", async () => {
     const output = captureProgramOutput()
     const [query] = await runCheck(described.body)
@@ -134,10 +126,10 @@ describe("verifyPullRequestTemplate", () => {
   it("fails the run when a section is empty", async () => {
     const output = captureProgramOutput()
 
-    await runCheck(described.body.replace(PREVIEW_PENDING, "<!-- Say what changes. -->"))
+    await runCheck(described.body.replace(TEMPLATE_SECTIONS.PREVIEW_PENDING, "<!-- Say what changes. -->"))
 
-    expect(output.stdout()).toBe(`${report(empty(TEMPLATE_SECTION.SUMMARY))}\n`)
-    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+    expect(output.stdout()).toBe(`${report(empty(TEMPLATE_SECTIONS.SECTION.SUMMARY))}\n`)
+    expect(output.exitCode()).toBe(PROGRAMS.EXIT_CODE.FAILURE)
   })
 
   it("refuses to run without a repository and the number of a pull request", async () => {

@@ -1,10 +1,11 @@
 import { type BrowserContext, type Page, type PlaywrightWorkerOptions, expect } from "@playwright/test"
 
-import { LOCALE_SUGGESTION_STORAGE } from "~/src/modules/_core/constants/locale"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import type { E2e } from "~/e2e/e2e.types"
 import { test as base } from "~/e2e/fixtures/origin"
 import { servePolarCheckout } from "~/e2e/fixtures/polar-checkout"
-import { BasePage, RENDERED_LOCATION_KEY, recordRenderedLocations } from "~/e2e/pages/base-page"
+import { BasePage, ROUTER_RECORD, recordRouter } from "~/e2e/pages/base-page"
 import { LandingPage } from "~/e2e/pages/landing-page"
 
 const CSP_VIOLATION = "Content Security Policy violation:"
@@ -25,7 +26,7 @@ const reportCspViolations = (prefix: string): void => {
   })
 }
 
-const settleLocaleSuggestion = ({ KEY, SETTLED }: typeof LOCALE_SUGGESTION_STORAGE): void => {
+const settleLocaleSuggestion = ({ KEY, SETTLED }: typeof I18N.SUGGESTION.STORAGE): void => {
   if (globalThis.top === globalThis.self && globalThis.location.protocol.startsWith("http")) {
     globalThis.localStorage.setItem(KEY, SETTLED)
   }
@@ -50,25 +51,20 @@ const consoleMessages = ({
   return messages
 }
 
-interface AppFixtures {
-  appPage: BasePage
-  browserDoubles: void
-  checkPermissionsPolicy: void
-  checkTranslations: void
-  cspViolations: string[]
-  landingPage: LandingPage
-  localeSuggestion: void
-  pageWithoutJavaScript: Page
-  readClipboard: () => Promise<string>
-  recordRenders: void
-}
-
-export interface AppOptions {
-  browserDoublesEnabled: boolean
-  localeSuggestionEnabled: boolean
-}
-
-export const test = base.extend<AppFixtures & AppOptions>({
+export const test = base.extend<
+  {
+    appPage: BasePage
+    browserDoubles: void
+    checkPermissionsPolicy: void
+    checkTranslations: void
+    cspViolations: string[]
+    landingPage: LandingPage
+    localeSuggestion: void
+    pageWithoutJavaScript: Page
+    readClipboard: () => Promise<string>
+    recordRenders: void
+  } & E2e["appOptions"]
+>({
   appPage: async ({ page }, runWith) => {
     await runWith(new BasePage(page))
   },
@@ -118,7 +114,7 @@ export const test = base.extend<AppFixtures & AppOptions>({
   localeSuggestion: [
     async ({ context, localeSuggestionEnabled }, runWith) => {
       if (!localeSuggestionEnabled) {
-        await context.addInitScript(settleLocaleSuggestion, LOCALE_SUGGESTION_STORAGE)
+        await context.addInitScript(settleLocaleSuggestion, I18N.SUGGESTION.STORAGE)
       }
 
       await runWith()
@@ -140,7 +136,7 @@ export const test = base.extend<AppFixtures & AppOptions>({
 
   recordRenders: [
     async ({ context }, runWith) => {
-      await context.addInitScript(recordRenderedLocations, RENDERED_LOCATION_KEY)
+      await context.addInitScript(recordRouter, ROUTER_RECORD)
       await runWith()
     },
     { auto: true },

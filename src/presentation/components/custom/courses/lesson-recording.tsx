@@ -5,7 +5,7 @@ import { useTranslations } from "use-intl/react"
 import { courseLessons } from "~/src/modules/course/course.utils"
 import { lessonNumber } from "~/src/modules/lesson/lesson.utils"
 
-import { useLessonPage } from "~/src/hooks/use-lesson-page"
+import { useLessonPage } from "~/src/hooks/courses/use-lesson-page"
 
 import { RecordingNow } from "~/src/presentation/components/custom/courses/recording-now"
 

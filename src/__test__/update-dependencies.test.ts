@@ -2,20 +2,28 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import type { LatestRelease } from "~/src/lib/dependencies/github-actions"
-import { type Dependency, VITE_PLUS } from "~/src/lib/dependencies/packages"
-import { SKILLS_UPDATE_SCRIPT } from "~/src/lib/dependencies/skills"
+import { DEPENDENCIES } from "~/src/modules/_core/constants/dependencies"
+import { SKILLS } from "~/src/modules/_core/constants/skills"
+import type { Dependencies } from "~/src/modules/_core/types/dependencies"
 
-import { MIGRATE_OPTIONS, pinnedReport, updateCommands, updateDependencies } from "~/scripts/update-dependencies"
+import { pinnedReport, updateCommands, updateDependencies } from "~/scripts/update-dependencies"
 import { createSkillsRepository } from "~/src/__test__/fixtures/skills-repository"
 
 const RESEND = "resend"
 const BETTER_AUTH = "better-auth"
 const PASSED = 0
 const FAILED = 1
-const SKILLS_UPDATE_COMMAND = [...SKILLS_UPDATE_SCRIPT]
+const SKILLS_UPDATE_COMMAND = [...SKILLS.UPDATE_SCRIPT]
 
-const dependency = ({ name, spec, version }: { readonly name: string; readonly spec: string; readonly version: string }): Dependency => ({
+const dependency = ({
+  name,
+  spec,
+  version,
+}: {
+  readonly name: string
+  readonly spec: string
+  readonly version: string
+}): Dependencies["dependency"] => ({
   name,
   package: name,
   spec,
@@ -24,9 +32,9 @@ const dependency = ({ name, spec, version }: { readonly name: string; readonly s
 
 const RANGE = dependency({ name: RESEND, spec: "^6.39.0", version: "6.39.0" })
 const PINNED = dependency({ name: BETTER_AUTH, spec: "1.7.27", version: "1.7.27" })
-const TOOLCHAIN = dependency({ name: VITE_PLUS, spec: "1.7.0", version: "1.7.0" })
+const TOOLCHAIN = dependency({ name: DEPENDENCIES.VITE_PLUS, spec: "1.7.0", version: "1.7.0" })
 
-describe("updateCommands", () => {
+describe(updateCommands, () => {
   it("moves every range to its latest release, leaves the pins and then updates the agent skills", () => {
     expect(updateCommands({ dependencies: [RANGE, PINNED, TOOLCHAIN], latestVitePlus: "1.7.0" })).toStrictEqual([
       ["update", "--latest", RESEND],
@@ -36,7 +44,7 @@ describe("updateCommands", () => {
 
   it("runs the migrator of a newer Vite+ release first", () => {
     expect(updateCommands({ dependencies: [RANGE, TOOLCHAIN], latestVitePlus: "1.8.0" })).toStrictEqual([
-      ["x", `--package=${VITE_PLUS}@1.8.0`, "vp", "migrate", ...MIGRATE_OPTIONS],
+      ["x", `--package=${DEPENDENCIES.VITE_PLUS}@1.8.0`, "vp", "migrate", ...DEPENDENCIES.MIGRATE_OPTIONS],
       ["update", "--latest", RESEND],
       SKILLS_UPDATE_COMMAND,
     ])
@@ -47,7 +55,7 @@ describe("updateCommands", () => {
   })
 })
 
-describe("pinnedReport", () => {
+describe(pinnedReport, () => {
   it("names each pinned package with a newer release, and nothing the update command already moved", () => {
     expect(
       pinnedReport([
@@ -66,16 +74,20 @@ const WORKFLOW = ".github/workflows/ci.yml"
 const repository = (): string =>
   createSkillsRepository({
     dependencies: { [BETTER_AUTH]: "1.7.27", [RESEND]: "^6.39.0" },
-    devDependencies: { [VITE_PLUS]: "1.7.0" },
+    devDependencies: { [DEPENDENCIES.VITE_PLUS]: "1.7.0" },
     files: { [WORKFLOW]: `steps:\n  - uses: ${CHECKOUT}@v7\n` },
-    resolved: { [BETTER_AUTH]: `${BETTER_AUTH}@1.7.27`, [RESEND]: `${RESEND}@6.39.0`, [VITE_PLUS]: `${VITE_PLUS}@1.7.0` },
+    resolved: {
+      [BETTER_AUTH]: `${BETTER_AUTH}@1.7.27`,
+      [RESEND]: `${RESEND}@6.39.0`,
+      [DEPENDENCIES.VITE_PLUS]: `${DEPENDENCIES.VITE_PLUS}@1.7.0`,
+    },
   })
 
 const latestOf = (name: string): Promise<string> => Promise.resolve(name === BETTER_AUTH ? "1.7.30" : "1.7.0")
 
-const releaseOf: LatestRelease = () => ({ commit: CHECKOUT_COMMIT, version: "v7.0.1" })
+const releaseOf: Dependencies["latestRelease"] = () => ({ commit: CHECKOUT_COMMIT, version: "v7.0.1" })
 
-describe("updateDependencies", () => {
+describe(updateDependencies, () => {
   it("runs every update command, pins the GitHub Actions to their latest releases and then names the pins that have a newer release", async () => {
     const root = repository()
     const run = vi.fn<() => number>(() => PASSED)

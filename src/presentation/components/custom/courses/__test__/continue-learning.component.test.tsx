@@ -7,13 +7,13 @@ import { IntlProvider } from "use-intl/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 import { currentCoursesQuery } from "~/src/modules/course/use-cases/get-current-courses"
 
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { ContinueLearning } from "~/src/presentation/components/custom/courses/continue-learning"
 import { ContinueLearningPending } from "~/src/presentation/components/custom/courses/continue-learning-pending"
@@ -30,12 +30,12 @@ const courseOf = (overrides: Partial<Course["currentCourse"]> = {}): Course["cur
   completed: 0,
   cover: null,
   createdAt: CREATED,
-  icon: COURSE_ICON.BOOK_OPEN,
+  icon: COURSE.ICON.BOOK_OPEN,
   id: "course-1",
-  kind: COURSE_KIND.COURSE,
+  kind: COURSE.KIND.COURSE,
   lastOpenedAt: undefined,
   lessons: 6,
-  level: COURSE_LEVEL.BEGINNER,
+  level: COURSE.LEVEL.BEGINNER,
   locked: 0,
   next: { slug: "first-lesson", title: "First lesson" },
   slug: "the-walkthrough",

@@ -253,8 +253,10 @@ Unsere Changelog-Prüfung zeigt Schritt 4. Der CI-Lauf eines Pull-Requests schl�
 export const pullRequestEntryProblems = ({ ref, root = process.cwd() }: { ref: string; root?: string }): string[] => {
   const pullRequest = pullRequestOf(ref)
 
-  if (pullRequest && !existsSync(join(root, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
-    return [`Pull request #${pullRequest} has no changelog entry: add ${CHANGELOG_DIRECTORY}/${pullRequest}.<locale>.mdx in every locale`]
+  if (pullRequest && !existsSync(join(root, FUMADOCS.CHANGELOG.DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
+    return [
+      `Pull request #${pullRequest} has no changelog entry: add ${FUMADOCS.CHANGELOG.DIRECTORY}/${pullRequest}.<locale>.mdx in every locale`,
+    ]
   }
 
   return []
@@ -278,7 +280,7 @@ Prüfungen sind nicht nur für Code da. Unsere Website, die Dokumentation und de
 
 Ein Konsistenz-Audit am 15. November fand übersetzte Dateipfade und Befehle in der Belegliste der Landingpage: `bun run テスト` auf Japanisch, `src/intégrations/` auf Französisch und `copertura/copertura-riepilogo.json` auf Italienisch. Die Ursache war Code, der in übersetzbarem Text lebte. Pull-Request #169 verlagerte die Pfade und Befehle in Werte, die der Code liefert, und ließ die Inhaltsprüfung jede Übersetzung scheitern, die im Vergleich zur englischen Seite einen Inline-Code, eine Komponente, einen Link oder eine Tabellenzeile hinzufügt, weglässt oder ändert. Ein Übersetzer, ob Mensch oder Agent, kann keinen Befehl mehr übersetzen, weil die Prüfung jeden Code-Span Byte für Byte vergleicht.
 
-Am nächsten Tag tat #220 dasselbe für die Anrede. Jede Locale spricht den Leser auf eine Weise an, `du` auf Deutsch und `vous` auf Französisch, und Agenten wechselten innerhalb einer Seite zwischen den Formen. Vor der Änderung verwendeten die deutschen Nachrichten das förmliche `Sie`, `Ihr` und `Ihnen` 363-mal und die deutsche Dokumentation, die Artikel und die übrigen Inhalte 1.041-mal; danach kein einziges Mal. Die Regel lebt jetzt in `src/lib/translations/forms-of-address.ts`, mit den Wörtern, die jede Locale nicht verwenden darf, und die Prüfungen der Nachrichten und Inhalte lassen jeden Text scheitern, der eines davon enthält. Die Prüfung fand ihren ersten echten Fall innerhalb einer Stunde, in einem deutschen Satz zur Fehlerbehebung, und #222 behob ihn. Sie musste auch lernen, was sie nicht melden darf: Das französische „ton“ steht nicht auf der Liste, weil es auch „Tonfall“ bedeutet.
+Am nächsten Tag tat #220 dasselbe für die Anrede. Jede Locale spricht den Leser auf eine Weise an, `du` auf Deutsch und `vous` auf Französisch, und Agenten wechselten innerhalb einer Seite zwischen den Formen. Vor der Änderung verwendeten die deutschen Nachrichten das förmliche `Sie`, `Ihr` und `Ihnen` 363-mal und die deutsche Dokumentation, die Artikel und die übrigen Inhalte 1.041-mal; danach kein einziges Mal. Die Regel lebt jetzt in `src/modules/_core/constants/forms-of-address.ts`, mit den Wörtern, die jede Locale nicht verwenden darf, und die Prüfungen der Nachrichten und Inhalte lassen jeden Text scheitern, der eines davon enthält. Die Prüfung fand ihren ersten echten Fall innerhalb einer Stunde, in einem deutschen Satz zur Fehlerbehebung, und #222 behob ihn. Sie musste auch lernen, was sie nicht melden darf: Das französische „ton“ steht nicht auf der Liste, weil es auch „Tonfall“ bedeutet.
 
 ### Praxisbeispiel: keine Kommentare, durchgesetzt von einem Parser
 
@@ -289,8 +291,8 @@ export const isLinkComment = ({
   comment,
   comments,
 }: {
-  readonly comment: CommentSpan
-  readonly comments: readonly CommentSpan[]
+  readonly comment: Lint["commentSpan"]
+  readonly comments: readonly Lint["commentSpan"][]
 }): boolean =>
   comment.line === comment.endLine &&
   commentMessageId(comment.text) === "comment" &&
@@ -329,7 +331,7 @@ Wir haben sie mit unserer bestehenden Konfiguration über jede Datei laufen lass
 
 Der andere Befund zählt genauso viel: Abgesehen von dieser Zeile hatte der gelintete Code überhaupt keine Kommentare. Das Review hatte die Regel gehalten. Es hatte aber auch die Aufmerksamkeit eines Reviewers gekostet, sie jedes Mal zu halten, und genau um diesen Tausch geht es in diesem Artikel.
 
-Eine Lint-Regel hat trotzdem zwei blinde Flecken. Sie sieht die Dateien nicht, die der Linter auslässt, bei uns die Browser-Suite, die Deklarationsdateien und die Stylesheets, und sie kann kein `/* oxlint-disable */` melden, das sie nennt, weil der Linter die Direktive zuerst befolgt. Deshalb parst `bun run check:comments` jede TypeScript-, JavaScript-, CSS- und YAML-Datei, die Git verfolgt, außerhalb des Linters, mit oxc für Code und PostCSS für Styles, und schlägt bei jedem Kommentar fehl, bevor der Linter läuft, außer bei einem einzeiligen Link dorthin, wo die Begründung steht, und in einem Workflow beim Versions-Tag hinter einer Action, die auf einen Commit gepinnt ist. Sein erster Lauf fand noch einen: eine Zeile `/// <reference types>` in einer Deklarationsdatei, die nach `types` in `tsconfig.json` gewandert ist.
+Eine Lint-Regel hat trotzdem zwei blinde Flecken. Sie sieht die Dateien nicht, die der Linter auslässt, bei uns die Deklarationsdateien, das Videoprojekt und die Stylesheets, und sie kann kein `/* oxlint-disable */` melden, das sie nennt, weil der Linter die Direktive zuerst befolgt. Deshalb parst `bun run check:comments` jede TypeScript-, JavaScript-, CSS- und YAML-Datei, die Git verfolgt, außerhalb des Linters, mit oxc für Code und PostCSS für Styles, und schlägt bei jedem Kommentar fehl, bevor der Linter läuft, außer bei einem einzeiligen Link dorthin, wo die Begründung steht, und in einem Workflow beim Versions-Tag hinter einer Action, die auf einen Commit gepinnt ist. Sein erster Lauf fand noch einen: eine Zeile `/// <reference types>` in einer Deklarationsdatei, die nach `types` in `tsconfig.json` gewandert ist.
 
 ### Wenn eine Regel Zeremonie erzeugt, korrigiere die Regel
 
@@ -426,14 +428,42 @@ Dieselbe Suite führt axe-Scans zur Barrierefreiheit in beiden Farbschemata aus.
 `src/lib/build/verify-build.ts` prüft Eigenschaften der Build-Ausgabe, die kein Unit-Test sehen kann: Jede veröffentlichte Dokumentationsseite und jeder Artikel wurde vorgerendert, kein reines Server-Modul erreichte ein Browserskript, jede Locale hat ihren Suchindex, und der Code, den der Worker bei einem Kaltstart lädt, bleibt unter einem Byte-Budget, ohne Pakete, die zu bestimmten Requests gehören:
 
 ```ts title="src/lib/build/verify-build.ts"
-export const BOOT_CLOSURE_MAX_BYTES = 1_600_000
-const HEAVY_PACKAGE_MODULE = /^\/\/ node_modules\/(?:\.bun\/[^/\n]+\/node_modules\/)?(?<name>drizzle-orm|resend)\//gmu
+const verifyBootClosure = ({ entry, scans, serverChunks }: { entry: string; scans: Scans; serverChunks: readonly string[] }): number => {
+  if (heavyPackagesOf(serverChunks).size === 0) {
+    throw new Error("The Worker holds no module of drizzle-orm or resend, so this check no longer recognises one")
+  }
+
+  const bootClosure = staticClosureOf({ entry, scans })
+  const bootBytes = bytesOf(bootClosure)
+  const bootPackages = heavyPackagesOf(bootClosure)
+
+  refuseAny({
+    found: bootPackages,
+    message: (packages) => `The Worker loads ${packages} on every cold start; import it where a request needs it`,
+  })
+
+  if (bootBytes > PERFORMANCE.BOOT_CLOSURE_MAX_BYTES) {
+    throw new Error(`The Worker loads ${bootBytes} bytes on every cold start, more than BOOT_CLOSURE_MAX_BYTES`)
+  }
+
+  return bootBytes
+}
 ```
 
 Der Deploy hat eigene Gates. Im November enthielt eine Umgebungsdatei für die Produktion noch `AUTH_GOOGLE_CLIENT_ID="[UPDATE]"`, der Deploy lud sie hoch, weil er nur leere Werte ablehnte, und die Anmeldung mit Google schlug mit `invalid_client` fehl. Pull-Request #223 ließ den Deploy Platzhalter ablehnen, bevor er baut: einen Wert in Klammern oder eines aus einer kurzen Liste von Wörtern, in beliebiger Groß- und Kleinschreibung.
 
-```ts title="src/lib/deploy/deploy-secrets.ts"
-export const SECRET_PLACEHOLDER_WORDS = ["changeme", "placeholder", "replaceme", "tbd", "todo", "update"] as const
+```ts title="src/modules/_core/constants/deploy-secrets.ts"
+export const DEPLOY_SECRETS = {
+  FILE_MODE: 0o600,
+  PLACEHOLDER: {
+    BRACKETS: [
+      ["[", "]"],
+      ["<", ">"],
+      ["{{", "}}"],
+    ],
+    WORDS: ["changeme", "placeholder", "replaceme", "tbd", "todo", "update"],
+  },
+} as const
 ```
 
 ### Was die Gates in drei Monaten zurückgewiesen haben

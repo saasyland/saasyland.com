@@ -5,7 +5,7 @@ import { getSessionCookie } from "better-auth/cookies"
 
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
-import { HTTP_METHOD } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
 
 const cachedSessions = new WeakMap<Request, ReturnType<typeof auth.api.getSession>>()
 const storedSessions = new WeakMap<Request, ReturnType<typeof auth.api.getSession>>()
@@ -25,7 +25,7 @@ const readSession = ({ fromStorage, request }: { readonly fromStorage: boolean; 
 }
 
 export const getRequestSession = createServerOnlyFn((request: Request) =>
-  readSession({ fromStorage: request.method !== HTTP_METHOD.GET, request }),
+  readSession({ fromStorage: request.method !== HTTP.METHOD.GET, request }),
 )
 
 export const getStoredRequestSession = createServerOnlyFn((request: Request) => readSession({ fromStorage: true, request }))

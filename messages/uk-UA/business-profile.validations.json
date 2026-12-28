@@ -1,10 +1,10 @@
 {
   "nameRequired": "Вкажіть назву компанії.",
-  "nameMaxLength": "Максимальна кількість символів у назві компанії — {max, number}.",
+  "nameMaxLength": "Максимальна кількість символів у назві компанії — {nameMaxLength, number}.",
   "emailInvalid": "Введіть дійсну адресу електронної пошти.",
-  "emailMaxLength": "Максимальна кількість символів в адресі електронної пошти — {max, number}.",
-  "addressMaxLength": "Максимальна кількість символів в адресі — {max, number}.",
+  "emailMaxLength": "Максимальна кількість символів в адресі електронної пошти — {emailMaxLength, number}.",
+  "addressMaxLength": "Максимальна кількість символів в адресі — {addressMaxLength, number}.",
   "fileRequired": "Виберіть файл для завантаження.",
-  "logoTooLarge": "Виберіть зображення, менше за {max, number} МБ.",
+  "logoTooLarge": "Виберіть зображення, менше за {logoMaxMegabytes, number} МБ.",
   "logoTypeUnsupported": "Зображення такого типу не може бути логотипом."
 }

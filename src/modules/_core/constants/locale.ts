@@ -1,14 +1,3 @@
-import type { CountryCode } from "~/src/modules/_core/constants/country"
-
-interface AppLocale {
-  readonly code: string
-  readonly languageAlpha2: string
-  readonly languageAlpha3: string
-  readonly regionAlpha2: CountryCode
-  readonly regionAlpha3: string
-  readonly dir: TextDirection
-}
-
 export const LOCALES = [
   { code: "af-ZA", dir: "ltr", languageAlpha2: "af", languageAlpha3: "afr", regionAlpha2: "ZA", regionAlpha3: "ZAF" },
   { code: "am-ET", dir: "ltr", languageAlpha2: "am", languageAlpha3: "amh", regionAlpha2: "ET", regionAlpha3: "ETH" },
@@ -64,23 +53,4 @@ export const LOCALES = [
   { code: "zh-CN", dir: "ltr", languageAlpha2: "zh", languageAlpha3: "zho", regionAlpha2: "CN", regionAlpha3: "CHN" },
   { code: "zh-HK", dir: "ltr", languageAlpha2: "zh", languageAlpha3: "zho", regionAlpha2: "HK", regionAlpha3: "HKG" },
   { code: "zh-TW", dir: "ltr", languageAlpha2: "zh", languageAlpha3: "zho", regionAlpha2: "TW", regionAlpha3: "TWN" },
-] as const satisfies readonly AppLocale[]
-
-export type LocaleCode = (typeof LOCALES)[number]["code"]
-
-export const LOCALE_STATE = {
-  COMPLETE: "complete",
-  INVALID: "invalid",
-  MISSING: "missing",
-  PARTIAL: "partial",
-} as const
-
-export const LOCALE_SUGGESTION_ATTRIBUTE = "data-locale-suggestion"
-export const LOCALE_SUGGESTION_STORAGE = { KEY: "locale-suggestion", SETTLED: "settled" } as const
-
-export const TEXT_DIRECTION = {
-  LEFT_TO_RIGHT: "ltr",
-  RIGHT_TO_LEFT: "rtl",
-} as const
-
-export type TextDirection = (typeof TEXT_DIRECTION)[keyof typeof TEXT_DIRECTION]
+] as const

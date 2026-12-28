@@ -1,45 +1,46 @@
 import { STACK_CHOICES } from "@saasyland/stack"
-import { cleanup, render, screen, within } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import userEvent, { type UserEvent } from "@testing-library/user-event"
 import { IntlProvider } from "use-intl"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { MotionProvider } from "~/src/providers/motion-provider"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { SCAFFOLD_TARGET } from "~/src/data/cli"
+import { CLI } from "~/src/modules/_core/constants/cli"
+
+import { totalOf } from "~/src/lib/collections/total"
 
 import { CliConfigurator } from "~/src/presentation/components/custom/landing-page/cli-configurator"
 
 import english from "~/messages/en-US/pages.landing.json"
 import choices from "~/messages/en-US/stack.json"
 
-vi.mock(import("~/src/data/cli"), async (importOriginal) => {
-  const actual = await importOriginal()
+vi.mock(import("~/src/modules/_core/constants/cli"), async (importOriginal) => {
+  const constants = await importOriginal()
   const stack = await import("@saasyland/stack")
 
-  return {
-    ...actual,
-    CLI_TEMPLATE_SUPPORT: {
-      arriving: [],
-      choices: {
-        ...actual.CLI_TEMPLATE_SUPPORT.choices,
-        ...Object.fromEntries(stack.STACK_CHOICES.map((choice) => [choice.id, choice.options.map((option) => option.id)])),
-      },
-      extras: stack.STACK_EXTRAS.map((extra) => extra.id),
+  const TEMPLATE_SUPPORT = {
+    arriving: [],
+    choices: {
+      ...constants.CLI.TEMPLATE_SUPPORT.choices,
+      ...Object.fromEntries(stack.STACK_CHOICES.map((choice) => [choice.id, choice.options.map((option) => option.id)])),
     },
+    extras: stack.STACK_EXTRAS.map((extra) => extra.id),
   }
+
+  return { CLI: Object.assign(constants.CLI, { TEMPLATE_SUPPORT }) }
 })
 
 const { coming } = english.cli
 
-const OPTION_COUNT = STACK_CHOICES.reduce((count, choice) => count + choice.options.length, 0)
+const OPTION_COUNT = totalOf({ rows: STACK_CHOICES, value: (choice) => choice.options.length })
 
 const renderConfigurator = (): UserEvent => {
   render(
-    <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
+    <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone={I18N.DEFAULT_TIMEZONE}>
       <MotionProvider>
         <CliConfigurator />
       </MotionProvider>
@@ -60,11 +61,8 @@ const extra = (name: string): HTMLElement =>
 const optionCount = (): number => screen.getAllByRole("radio").filter((radio) => radio.closest("dl")).length
 
 const command = (): string =>
-  screen.getByText(SCAFFOLD_TARGET, { exact: false, selector: "code > span" }).closest("code")?.textContent ?? ""
-
-afterEach(() => {
-  cleanup()
-})
+  screen.getByText(`${CLI.RELEASE.SPEC} ${CLI.COMMAND.INIT} ${CLI.SCAFFOLD.DIR}`, { exact: false, selector: "code > span" }).closest("code")
+    ?.textContent ?? ""
 
 describe("CLI configurator once the templates generate every option", () => {
   it("enables every option no other answer rules out, without the reason for options that are coming", () => {

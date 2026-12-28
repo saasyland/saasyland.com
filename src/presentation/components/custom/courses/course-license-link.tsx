@@ -3,10 +3,10 @@ import type { JSX } from "react"
 import { linkOptions, useLocation, useRouter } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { NOFOLLOW } from "~/src/modules/_core/constants/seo"
-import { OFFERED_COURSE_TIER } from "~/src/modules/license/license.constants"
+import { SEO } from "~/src/modules/_core/constants/seo"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
-import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
+import { useCourseAccessNames } from "~/src/hooks/courses/use-course-access-names"
 
 import { CtaLink } from "~/src/presentation/components/custom/navigation/cta-link"
 
@@ -18,7 +18,7 @@ export const CourseLicenseLink = ({ signedIn }: { readonly signedIn: boolean }):
   const redirect = useLocation({ select: (location) => location.publicHref })
 
   const { offer } = useCourseAccessNames()
-  const purchase = linkOptions({ search: { redirect, tier: OFFERED_COURSE_TIER }, to: ROUTES.APP.LICENSE })
+  const purchase = linkOptions({ search: { redirect, tier: LICENSE.OFFERED_COURSE_TIER }, to: ROUTES.APP.LICENSE })
 
   if (signedIn) {
     return (
@@ -29,7 +29,7 @@ export const CourseLicenseLink = ({ signedIn }: { readonly signedIn: boolean }):
   }
 
   return (
-    <CtaLink variant="primary" rel={NOFOLLOW} search={{ redirect: router.buildLocation(purchase).publicHref }} to={ROUTES.AUTH.SIGN_UP}>
+    <CtaLink variant="primary" rel={SEO.NOFOLLOW} search={{ redirect: router.buildLocation(purchase).publicHref }} to={ROUTES.AUTH.SIGN_UP}>
       {t("cta", { offer })}
     </CtaLink>
   )

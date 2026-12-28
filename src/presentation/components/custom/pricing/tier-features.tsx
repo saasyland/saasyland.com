@@ -2,17 +2,17 @@ import { type JSX, type ReactNode, useId } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { LICENSE_ACTIVATION_LIMITS, type LicenseTier } from "~/src/modules/license/license.constants"
-import { tierFeatureStatuses, tierFeaturesWith } from "~/src/modules/license/license.features"
-
-import { FEATURE_STATUS } from "~/src/data/navigation.constants"
-import { TIER_FEATURE_VALUES } from "~/src/data/tier-feature-values"
+import { TIER_FEATURE_VALUES } from "~/src/modules/_core/constants/tier-feature-values"
+import { isAvailable } from "~/src/modules/_core/utils/feature"
+import { LICENSE } from "~/src/modules/license/license.constants"
+import { tierFeatureStatuses, tierFeaturesWith } from "~/src/modules/license/license.pricing"
+import type { License } from "~/src/modules/license/license.types"
 
 import { TierFeature } from "~/src/presentation/components/custom/pricing/tier-feature"
 
 const FEATURE_TAGS = { ...TIER_FEATURE_VALUES, code: (chunks: ReactNode) => <code className="font-mono text-foreground">{chunks}</code> }
 
-export const TierFeatures = ({ tier }: { readonly tier: LicenseTier }): JSX.Element => {
+export const TierFeatures = ({ tier }: { readonly tier: License["select"]["tier"] }): JSX.Element => {
   const t = useTranslations("components.custom.pricing")
   const id = useId()
 
@@ -29,9 +29,7 @@ export const TierFeatures = ({ tier }: { readonly tier: LicenseTier }): JSX.Elem
                 {t.rich(`tiers.${tier}.features.${feature.id}`, FEATURE_TAGS)}
               </TierFeature>
             ))}
-            {status === FEATURE_STATUS.AVAILABLE && (
-              <TierFeature status={status}>{t("machines", { limit: LICENSE_ACTIVATION_LIMITS[tier] })}</TierFeature>
-            )}
+            {isAvailable(status) && <TierFeature status={status}>{t("machines", { limit: LICENSE.ACTIVATION_LIMITS[tier] })}</TierFeature>}
           </ul>
         </div>
       ))}

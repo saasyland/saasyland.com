@@ -1,21 +1,22 @@
 import { env } from "cloudflare:workers"
 
 import { isNotFound } from "@tanstack/react-router"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR_DASHBOARD_HOSTS, polarServerOf } from "~/src/integrations/polar/polar.boot"
-import { POLAR_DISPUTE_STATUS, POLAR_ORDER_STATUS, POLAR_ORGANIZATION_SLUG, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
-import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
-import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
-import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
+import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.server"
 import {
   ADMIN_ID,
   BUYER_ID,
@@ -27,6 +28,7 @@ import {
   PENDING_CORE,
   REFUNDED_GUEST,
 } from "~/src/modules/order/__test__/fixtures/order-buyers"
+import { POLAR_AMOUNTS } from "~/src/modules/order/__test__/fixtures/polar-amounts"
 import { order } from "~/src/modules/order/order.schema"
 import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
 import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
@@ -40,7 +42,7 @@ import { polarInvoiceUrl } from "~/src/lib/testing/mocks/polar-invoices"
 import { takeProviderRefusals } from "~/src/lib/testing/mocks/providers"
 
 const dashboardUrl = (orderId: string): string =>
-  `https://${POLAR_DASHBOARD_HOSTS[polarServerOf(env.POLAR_SERVER)]}/dashboard/${POLAR_ORGANIZATION_SLUG}/sales/${orderId}`
+  `https://${POLAR_DASHBOARD_HOSTS[polarServerOf(env.POLAR_SERVER)]}/dashboard/${POLAR.ORGANIZATION_SLUG}/sales/${orderId}`
 
 beforeEach(async () => {
   await db.delete(order)
@@ -48,14 +50,10 @@ beforeEach(async () => {
   await db.delete(user)
   await db.insert(user).values(ORDER_USERS)
   await db.insert(order).values(ORDERS)
-  signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID })
+  signInAs({ id: ADMIN_ID, role: AUTH.ROLE.ADMIN })
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe("get-order", () => {
+describe("getOrder", () => {
   it("joins the saved copy with Polar's live order, its discount, billing address and invoice", async () => {
     createPolarOrder({
       externalCustomerId: BUYER_ID,
@@ -74,7 +72,7 @@ describe("get-order", () => {
         tax_amount: 3781,
         total_amount: 23_681,
       },
-      productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE],
+      productId: POLAR_PRODUCT_IDS[LICENSE.TIER.CORE],
     })
 
     const { order: copy, polarUrl } = await executeQuery(getOrderQuery({ orderId: PAID_CORE.id }))
@@ -86,7 +84,7 @@ describe("get-order", () => {
       customerId: PAID_CORE.customerId,
       description: "Core",
       discount: {
-        amount: { amount: 49.75, currency: "USD" },
+        amount: { amount: 49.75, currency: DEFAULT_CURRENCY.CODE },
         code: LAUNCH_DISCOUNT.code,
         id: LAUNCH_DISCOUNT.id,
         name: LAUNCH_DISCOUNT.name,
@@ -95,24 +93,16 @@ describe("get-order", () => {
       invoiceNumber: PAID_CORE.invoiceNumber,
       placedAt: PAID_CORE.placedAt,
       productId: PAID_CORE.productId,
-      refunded: { amount: 0, currency: "USD" },
-      status: POLAR_ORDER_STATUS.PAID,
+      refunded: { amount: 0, currency: DEFAULT_CURRENCY.CODE },
+      status: POLAR.ORDER_STATUS.PAID,
       subscriptionId: null,
       termsCopied: true,
-      total: { amount: 199, currency: "USD" },
+      total: { amount: 199, currency: DEFAULT_CURRENCY.CODE },
       user: { email: "ada@example.test", id: BUYER_ID, name: "Ada Buyer" },
     })
     expect(polarUrl).toBe(dashboardUrl(PAID_CORE.id))
     expect(polar).toStrictEqual({
-      amounts: {
-        discount: { amount: 49.75, currency: "USD" },
-        net: { amount: 199, currency: "USD" },
-        refunded: { amount: 10, currency: "USD" },
-        refundedTax: { amount: 1.6, currency: "USD" },
-        subtotal: { amount: 248.75, currency: "USD" },
-        tax: { amount: 37.81, currency: "USD" },
-        total: { amount: 236.81, currency: "USD" },
-      },
+      amounts: POLAR_AMOUNTS,
       billingCountry: "DE",
       billingName: "Ada GmbH",
       customerEmail: `${BUYER_ID}@example.test`,
@@ -120,14 +110,14 @@ describe("get-order", () => {
       discountCode: "LAUNCH",
       discountName: "Launch week",
       invoiceUrl: polarInvoiceUrl(PAID_CORE.id),
-      orderStatus: POLAR_ORDER_STATUS.PAID,
+      orderStatus: POLAR.ORDER_STATUS.PAID,
       outcome: READ_OUTCOME.READY,
-      refundable: { amount: 189, currency: "USD" },
+      refundable: { amount: 189, currency: DEFAULT_CURRENCY.CODE },
     })
   })
 
   it("reads an order without a discount, billing address or invoice", async () => {
-    createPolarOrder({ externalCustomerId: BUYER_ID, overrides: { id: PAID_CORE.id }, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] })
+    createPolarOrder({ externalCustomerId: BUYER_ID, overrides: { id: PAID_CORE.id }, productId: POLAR_PRODUCT_IDS[LICENSE.TIER.CORE] })
 
     const { polar } = await executeQuery(orderPolarQuery({ orderId: PAID_CORE.id }))
 
@@ -140,9 +130,9 @@ describe("get-order", () => {
     const { polar } = await executeQuery(orderPolarQuery({ orderId: REFUNDED_GUEST.id }))
 
     expect(copy.user).toBeNull()
-    expect(copy.refunded).toStrictEqual({ amount: 499, currency: "USD" })
+    expect(copy.refunded).toStrictEqual({ amount: 499, currency: DEFAULT_CURRENCY.CODE })
     expect(copy.discount).toStrictEqual({
-      amount: { amount: 100, currency: "USD" },
+      amount: { amount: 100, currency: DEFAULT_CURRENCY.CODE },
       code: null,
       id: PARTNER_DISCOUNT.id,
       name: PARTNER_DISCOUNT.name,
@@ -162,7 +152,7 @@ describe("get-order", () => {
   })
 
   it("rejects a caller without the permission to read orders", async () => {
-    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: BUYER_ID }))
+    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ id: BUYER_ID, role: AUTH.ROLE.CUSTOMER }))
 
     await expect(executeQuery(getOrderQuery({ orderId: PAID_CORE.id }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
     await expect(executeQuery(orderPolarQuery({ orderId: PAID_CORE.id }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
@@ -174,7 +164,7 @@ describe("get-order-polar disputes", () => {
     createPolarOrder({
       externalCustomerId: BUYER_ID,
       overrides: { id: PAID_CORE.id, net_amount: 19_900 },
-      productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE],
+      productId: POLAR_PRODUCT_IDS[LICENSE.TIER.CORE],
     })
     const lost = createPolarDispute({
       fields: {
@@ -183,7 +173,7 @@ describe("get-order-polar disputes", () => {
         tax_amount: 3781,
       },
       orderId: PAID_CORE.id,
-      status: POLAR_DISPUTE_STATUS.LOST,
+      status: POLAR.DISPUTE.STATUS.LOST,
     })
     const open = createPolarDispute({
       fields: {
@@ -192,7 +182,7 @@ describe("get-order-polar disputes", () => {
         reason: null,
       },
       orderId: PAID_CORE.id,
-      status: POLAR_DISPUTE_STATUS.NEEDS_RESPONSE,
+      status: POLAR.DISPUTE.STATUS.NEEDS_RESPONSE,
     })
 
     const { disputes } = await executeQuery(orderPolarQuery({ orderId: PAID_CORE.id }))
@@ -200,20 +190,20 @@ describe("get-order-polar disputes", () => {
     expect(disputes).toStrictEqual({
       disputes: [
         {
-          amount: { amount: 199, currency: "USD" },
+          amount: { amount: 199, currency: DEFAULT_CURRENCY.CODE },
           evidenceDueBy: "2026-11-27T10:00:00.000Z",
           id: open.id,
           openedAt: new Date("2026-11-20T10:00:00.000Z"),
           reason: null,
-          status: POLAR_DISPUTE_STATUS.NEEDS_RESPONSE,
+          status: POLAR.DISPUTE.STATUS.NEEDS_RESPONSE,
         },
         {
-          amount: { amount: 236.81, currency: "USD" },
+          amount: { amount: 236.81, currency: DEFAULT_CURRENCY.CODE },
           evidenceDueBy: null,
           id: lost.id,
           openedAt: new Date("2026-11-02T10:00:00.000Z"),
           reason: "product_not_received",
-          status: POLAR_DISPUTE_STATUS.LOST,
+          status: POLAR.DISPUTE.STATUS.LOST,
         },
       ],
       outcome: READ_OUTCOME.READY,
@@ -221,8 +211,8 @@ describe("get-order-polar disputes", () => {
   })
 
   it("shows the order and its live payment without the disputes while the token lacks the disputes:read scope", async () => {
-    createPolarOrder({ externalCustomerId: BUYER_ID, overrides: { id: PAID_CORE.id }, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] })
-    revokePolarScope(POLAR_SCOPE.DISPUTES)
+    createPolarOrder({ externalCustomerId: BUYER_ID, overrides: { id: PAID_CORE.id }, productId: POLAR_PRODUCT_IDS[LICENSE.TIER.CORE] })
+    revokePolarScope(POLAR.SCOPE.DISPUTES)
     const logged = vi.spyOn(console, "error").mockReturnValue()
 
     const { disputes, polar } = await executeQuery(orderPolarQuery({ orderId: PAID_CORE.id }))
@@ -230,6 +220,6 @@ describe("get-order-polar disputes", () => {
     expect(disputes).toStrictEqual({ outcome: READ_OUTCOME.UNAVAILABLE })
     expect(polar).toMatchObject({ outcome: READ_OUTCOME.READY })
     expect(logged).toHaveBeenCalledWith({ event: LOG_EVENT.ORDER.DISPUTES, orderId: PAID_CORE.id }, expect.any(Error))
-    expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR_SCOPE.DISPUTES} scope`)])
+    expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR.SCOPE.DISPUTES} scope`)])
   })
 })

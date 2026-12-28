@@ -6,6 +6,9 @@ import { IntlProvider } from "use-intl/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { THEME } from "~/src/modules/_core/constants/theme"
 
 import { selectTriggerNamed } from "~/src/lib/testing/lib/select-trigger-name"
 import { setThemeMock, themeState } from "~/src/lib/testing/mocks/wrksz-themes"
@@ -14,26 +17,25 @@ import { ThemeSwitch } from "~/src/presentation/components/custom/docs/theme-swi
 
 import componentsCustomThemeSwitchMessages from "~/messages/en-US/components.custom.theme-switch.json"
 
-const messages = getTestMessages("en-US")
+const messages = getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)
 const labels = componentsCustomThemeSwitchMessages
 
 const renderThemeSwitch = () =>
   render(
-    <IntlProvider locale="en-US" messages={messages}>
+    <IntlProvider locale={I18N.SUPPORTED_LOCALE.EN_US} messages={messages}>
       <ThemeSwitch />
     </IntlProvider>,
   )
 
 describe("theme switch", () => {
   beforeEach(() => {
-    setThemeMock.mockClear()
-    themeState.value = "system"
+    themeState.value = THEME.NAME.SYSTEM
   })
 
   it("hydrates the server placeholder into the saved browser theme without a mismatch", async () => {
     themeState.value = undefined
     const element = (
-      <IntlProvider locale="en-US" messages={messages}>
+      <IntlProvider locale={I18N.SUPPORTED_LOCALE.EN_US} messages={messages}>
         <ThemeSwitch />
       </IntlProvider>
     )
@@ -43,7 +45,7 @@ describe("theme switch", () => {
     expect(container.querySelector('[data-slot="skeleton"]')).not.toBeNull()
     expect(within(container).queryByRole("button")).toBeNull()
 
-    themeState.value = "dark"
+    themeState.value = THEME.NAME.DARK
     const onRecoverableError = vi.fn<(error: unknown) => void>()
     render(element, { container, hydrate: true, onRecoverableError })
 
@@ -82,6 +84,7 @@ describe("theme switch", () => {
 
     await user.click(await screen.findByRole("button", { name: selectTriggerNamed(labels.system) }))
 
+    await expect(screen.findByRole("option", { name: labels.dark })).resolves.toBeVisible()
     expect(setThemeMock).not.toHaveBeenCalled()
   })
 
@@ -92,6 +95,6 @@ describe("theme switch", () => {
     await user.click(await screen.findByRole("button", { name: selectTriggerNamed(labels.system) }))
     await user.click(await screen.findByRole("option", { name: labels.dark }))
 
-    expect(setThemeMock).toHaveBeenCalledWith("dark")
+    expect(setThemeMock).toHaveBeenCalledWith(THEME.NAME.DARK)
   })
 })

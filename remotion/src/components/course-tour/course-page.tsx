@@ -1,5 +1,4 @@
-import type { LandingVideoCourse, LandingVideoValues } from "../../../../src/data/landing-videos"
-
+import type { LandingVideos } from "../../../../src/modules/_core/types/landing-videos"
 import { ArrowLeft, Play } from "lucide-react"
 import { Interactive, interpolate, useCurrentFrame } from "remotion"
 import { useTranslations } from "use-intl/react"
@@ -14,8 +13,8 @@ const SCROLL = 318
 const SCROLL_BEFORE_PINNING = 20
 const PRESSED = 0.005
 
-interface CoursePageProps extends Pick<LandingVideoValues, "offerTier"> {
-  readonly course: LandingVideoCourse
+interface CoursePageProps extends Pick<LandingVideos["values"], "offerTier"> {
+  readonly course: LandingVideos["course"]
 }
 
 export function CoursePage({ course, offerTier }: CoursePageProps) {

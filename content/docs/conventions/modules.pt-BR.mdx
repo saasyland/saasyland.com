@@ -1,28 +1,52 @@
 ---
 title: "Módulos"
-description: "Um módulo é uma tabela do banco de dados: seu schema, suas constantes, seus schemas Zod, sua interface de tipos, seus casos de uso e os poucos arquivos de aspecto de que uma tabela pode precisar."
+description: "Um módulo é uma tabela do banco de dados: seu schema, suas constantes, seus schemas Zod, sua interface de tipos, seus casos de uso e os poucos arquivos de assunto de que uma tabela pode precisar."
 metaTitle: "Módulos: uma pasta por tabela do banco de dados"
-metaDescription: "Um módulo é uma tabela do banco: schema, constantes, schemas Zod, interface de tipos, casos de uso e os poucos arquivos de aspecto que ela pode exigir."
+metaDescription: "Um módulo é uma tabela do banco: schema, constantes, schemas Zod, interface de tipos, casos de uso e os poucos arquivos de assunto que ela pode exigir."
 ---
 
 `src/modules/<table>/` existe apenas para uma tabela real do banco de dados. A pasta espelha o schema do Drizzle, então criar uma pasta afirma que uma tabela existe. O código que atende a um recurso sem tabela própria vai para outro lugar: uma função de servidor que lê o GitHub ou a coleção da documentação fica em `src/lib/<topic>/<name>.ts` ou na única rota que a usa, e a configuração de fornecedores fica em `src/integrations/<vendor>`.
 
-Os módulos são <RepositoryFact name="modules" />. `license` é dono de duas tabelas, `license` e `revoked_license_order`. `_core` não é um módulo: ele contém só a base sobre a qual todo módulo é construído, os códigos de erro, as constantes HTTP, os catálogos de locales, fusos horários, países e moedas, os campos Zod e as entradas de paginação, ordenação, busca e período. As constantes sobre as quais nenhum módulo é construído ficam em `src/data` e os helpers genéricos em `src/lib`.
+Os módulos são <RepositoryFact name="modules" />. `license` é dono de duas tabelas, `license` e `revoked_license_order`. `_core` não é um módulo: `src/modules/_core/` contém o que não pertence a nenhuma tabela nem a nenhum fornecedor, as constantes em `constants/`, os schemas Zod compartilhados em `zod/`, os tipos em `types/` e as funções sobre eles em `utils/`. Os helpers genéricos ficam em `src/lib`.
 
 ## Anatomia
 
 `src/modules/course` é a referência. Um módulo contém estes arquivos, todos com o nome da tabela:
 
-| Arquivo                      | Contém                                                                                                      |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `<table>.schema.ts`          | A tabela Drizzle, seus índices e relações                                                                   |
-| `<table>.constants.ts`       | Objetos de valores de domínio, suas tuplas de enum, chaves de query, chaves de mutation e limites do módulo |
-| `<table>.zod.ts`             | Um schema de entrada por operação, exportados juntos em um único objeto `<table>ZodSchemas`                 |
-| `<table>.types.ts`           | Uma interface com o nome do módulo                                                                          |
-| `<table>.utils.ts`           | Helpers da tabela, puros e seguros no navegador, a menos que leiam o ambiente do Worker                     |
-| `<table>.<concern>.ts`       | Mais um aspecto da tabela, como `lesson.access.ts` ou `video.delivery.ts`                                   |
-| `use-cases/<verb>-<noun>.ts` | Uma operação, com o nome da sua função de servidor                                                          |
-| `__test__/`                  | Testes e fixtures dos arquivos acima                                                                        |
+| Arquivo                      | Contém                                                                                                                             |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `<table>.schema.ts`          | A tabela Drizzle, seus índices e relações                                                                                          |
+| `<table>.constants.ts`       | Um objeto com o nome da tabela: seus valores, listas, limites, chaves de query e chaves de mutation                                |
+| `<table>.zod.ts`             | Todos os schemas Zod da tabela, exportados em um único objeto `<table>ZodSchemas`                                                  |
+| `<table>.types.ts`           | Uma interface com o nome da tabela, cujas chaves são os tipos dela                                                                 |
+| `<table>.form.ts`            | Os valores iniciais dos formulários da tabela, como `newCourseValues()`, e o que o texto digitado representa, como `refundTerms()` |
+| `<table>.utils.ts`           | Funções sobre os valores da tabela, puras e seguras no navegador                                                                   |
+| `<table>.server.ts`          | Funções que rodam só no servidor e que vários casos de uso compartilham                                                            |
+| `<table>.<topic>.ts`         | Um assunto grande da tabela, como `lesson.access.ts` ou `video.delivery.ts`                                                        |
+| `use-cases/<verb>-<noun>.ts` | Uma operação, com o nome da sua função de servidor                                                                                 |
+| `__test__/`                  | Testes e fixtures dos arquivos acima                                                                                               |
+
+`src/__test__/module-files.test.ts` garante esta lista. Um módulo não tem nenhum outro arquivo, e um assunto novo é acrescentado ao teste junto com o motivo na pull request.
+
+## Uma única fonte, da tabela à tela [#one-source-from-the-table-to-the-screen]
+
+Um valor é descrito uma vez, na tabela, e todo o resto é tirado dali:
+
+1. **A tabela** diz quais colunas existem e quais valores uma coluna aceita de `<TABLE>.STATUSES` e das outras listas de `<table>.constants.ts`.
+2. **Os schemas Zod** verificam o que entra. `satisfies ColumnFields<typeof course>` ao lado dos campos faz o TypeScript comparar cada campo com a coluna de mesmo nome.
+3. **A interface** em `<table>.types.ts` dá nome a todo tipo: as linhas, a partir da tabela; as entradas, a partir dos schemas Zod; e o que uma função de servidor retorna, a partir dessa função.
+4. **Componentes, hooks e funções de servidor** tiram os tipos da interface: `Course["listRow"]`, `Pick<User["select"], "email" | "name">` ou `ComponentProps<typeof Other>` para um valor que passam a outro componente.
+
+Assim, quando uma coluna muda, `bun run check:types` falha em todo lugar que precisa mudar junto. Um tipo escrito à mão ao lado dessa cadeia, como `readonly status: "draft" | "published"` ou `readonly userId: string`, a quebra: a tabela pode mudar e essa linha continua compilando. Quatro regras de lint e dois testes sustentam a cadeia:
+
+| Proteção                                     | Falha com                                                                                                                                                             |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `code-style/ids-from-tables`                 | Um ID tipado como `string` em vez de `Course["select"]["id"]`                                                                                                         |
+| `code-style/zod-in-zod-files`                | Um schema Zod fora de um arquivo `.zod.ts`; só o `validateSearch` de uma rota é escrito no próprio lugar                                                              |
+| `code-style/no-single-use-type`              | Um tipo nomeado que uma única linha usa                                                                                                                               |
+| `code-style/no-renaming-alias`               | Um tipo que só dá um segundo nome a outro                                                                                                                             |
+| `src/__test__/module-files.test.ts`          | Um segundo export, um schema com um segundo nome, um schema sem o tipo dele, uma coluna sem verificação                                                               |
+| `src/__test__/type-and-schema-files.test.ts` | Qualquer arquivo de tipos ou arquivo Zod com outra forma, e qualquer tipo, schema ou arquivo de constantes fora do seu lugar, também em `e2e`, `scripts` e `remotion` |
 
 ## Schema
 
@@ -31,23 +55,23 @@ export const course = sqliteTable(
   "course",
   {
     cover: text("cover"),
-    icon: text("icon", { enum: COURSE_ICONS }).notNull().default(COURSE_ICON.BOOK_OPEN),
+    icon: text("icon", { enum: COURSE.ICONS }).notNull().default(COURSE.ICON.BOOK_OPEN),
     id: text("id").primaryKey(),
-    kind: text("kind", { enum: COURSE_KINDS }).notNull().default(COURSE_KIND.COURSE),
-    level: text("level", { enum: COURSE_LEVELS }).notNull().default(COURSE_LEVEL.BEGINNER),
+    kind: text("kind", { enum: COURSE.KINDS }).notNull().default(COURSE.KIND.COURSE),
+    level: text("level", { enum: COURSE.LEVELS }).notNull().default(COURSE.LEVEL.BEGINNER),
     outcomes: text("outcomes", { mode: "json" })
-      .$type<LocalizedList>()
+      .$type<LocalizedText["localizedList"]>()
       .notNull()
       .default(sql`'{}'`),
     position: integer("position").notNull().default(0),
     prerequisites: text("prerequisites", { mode: "json" })
-      .$type<LocalizedList>()
+      .$type<LocalizedText["localizedList"]>()
       .notNull()
       .default(sql`'{}'`),
-    slug: text("slug", { length: SLUG_MAX_LENGTH }).notNull().unique(),
-    status: text("status", { enum: COURSE_STATUSES }).notNull().default(COURSE_STATUS.DRAFT),
-    summary: text("summary", { mode: "json" }).$type<LocalizedText>().notNull(),
-    title: text("title", { mode: "json" }).$type<LocalizedText>().notNull(),
+    slug: text("slug", { length: ZOD_FIELDS.SLUG_MAX_LENGTH }).notNull().unique(),
+    status: text("status", { enum: COURSE.STATUSES }).notNull().default(COURSE.STATUS.DRAFT),
+    summary: text("summary", { mode: "json" }).$type<LocalizedText["localizedText"]>().notNull(),
+    title: text("title", { mode: "json" }).$type<LocalizedText["localizedText"]>().notNull(),
     ...timestamps(),
   },
   (table) => [index("course_status_position_idx").on(table.status, table.position)],
@@ -57,113 +81,116 @@ export const course = sqliteTable(
 - As colunas usam camelCase no TypeScript e snake_case no SQL. As chaves ficam ordenadas, como o linter exige, com `...timestamps()` como a última entrada.
 - `createdAt` e `updatedAt` vêm de `timestamps()` em `src/integrations/drizzle-orm/drizzle.columns.ts`: em milissegundos, preenchidos pelo SQLite na inserção, com `updatedAt` renovado a cada atualização. Nunca os escreva à mão. `lesson_progress` precisa apenas do segundo, então recebe `updatedAt: timestamps().updatedAt`. Duas tabelas não têm timestamps: `rate_limit` guarda contadores de vida curta que têm seu próprio `expiresAt` e mudam a cada requisição, e `revoked_license_order` registra uma única vez cada pedido da Polar reembolsado, pelo seu ID.
 - As chaves primárias são texto. Um caso de uso que insere uma linha preenche a chave com um UUID v7 (`v7()` de `uuid`); uma [tabela que espelha um provedor](#tables-that-mirror-a-provider) usa o ID do provedor no lugar.
-- Colunas de enum recebem uma tupla montada a partir do objeto de constantes do módulo, nunca uma lista de literais. A tupla fica ao lado do objeto em `<table>.constants.ts`, porque os schemas Zod e o navegador também a leem, e esse arquivo não importa nada do Drizzle.
-- Um texto que os visitantes leem em vários idiomas é uma coluna JSON `LocalizedText`, validada por `localizedTextSchema` e lida com `localize({ locale, text })` de `src/modules/_core/utils/localized-text.ts`.
+- Colunas de enum recebem uma lista de constantes do módulo, como `COURSE.STATUSES`, nunca literais. A lista fica em `<table>.constants.ts`, porque os schemas Zod e o navegador também a leem, e esse arquivo não importa nada do Drizzle.
+- Um texto que os visitantes leem em vários idiomas é uma coluna JSON `LocalizedText["localizedText"]`, validada por `localizedTextZodSchemas.localizedText` e lida com `localize({ locale, text })` de `src/modules/_core/utils/localized-text.ts`.
 - Uma tabela nova é reexportada em `src/integrations/drizzle-orm/drizzle.schemas.ts`, e a sua migração é gerada com `bun run db:generate`. Veja [Alterar o schema do banco de dados](/docs/guides/database-migrations).
 
 ## Tabelas que espelham um provedor [#tables-that-mirror-a-provider]
 
 `order` e `subscription` guardam cópias dos pedidos e das assinaturas da Polar, gravadas apenas a partir dos dados da Polar e nunca editadas à mão. Uma tabela espelho segue o provedor onde as regras acima diriam outra coisa:
 
-- A chave primária é o ID do provedor, uma coluna de texto com `POLAR_ID_MAX_LENGTH`, e as colunas usam os nomes de campo do provedor, como `customer_id`, `product_id` e `subscription_id`. Uma tabela nossa que aponta para o provedor prefixa o nome, como faz `license.polar_order_id`.
+- A chave primária é o ID do provedor, uma coluna de texto com `POLAR.ID_MAX_LENGTH`, e as colunas usam os nomes de campo do provedor, como `customer_id`, `product_id` e `subscription_id`. Uma tabela nossa que aponta para o provedor prefixa o nome, como faz `license.polar_order_id`.
 - Os horários do próprio provedor ficam ao lado de `...timestamps()`. `placedAt` é quando a Polar criou o pedido, e `changedAt` é a versão do registro da Polar que a linha guarda: o seu `modified_at` ou, enquanto ele nunca mudou, o seu `created_at`. `createdAt` e `updatedAt` continuam registrando quando o D1 gravou a linha.
-- Colunas de enum recebem tuplas com os valores do provedor: `ORDER_STATUSES` em `order.constants.ts` lista `POLAR_ORDER_STATUS` de `src/integrations/polar/polar.constants.ts`, e um teste de tipos falha quando o SDK nomeia um valor que falta na tupla.
+- Colunas de enum recebem tuplas com os valores do provedor: `ORDER.STATUSES` em `order.constants.ts` lista `POLAR.ORDER_STATUS` de `src/integrations/polar/polar.constants.ts`, e um teste de tipos falha quando o SDK nomeia um valor que falta na tupla.
 - Nenhuma coluna tem valor padrão além de `createdAt` e `updatedAt`, porque todo valor vem do provedor.
 - `user_id` é `ON DELETE SET NULL`: excluir uma conta mantém os seus pedidos e assinaturas e remove apenas o vínculo.
 
 `order` é uma palavra reservada do SQL. O Drizzle coloca aspas em todo identificador, então as suas consultas não precisam de nada; SQL bruto nomeia a tabela pelo objeto do schema, como `${order}` dentro de um template `sql`, nunca como `order` solto.
 
-## Constantes
+## Constantes [#constants]
 
-```ts title="src/modules/course/course.constants.ts"
-export const COURSE_MUTATION_KEYS = {
-  CREATE: ["course", "createCourse"],
-  DELETE: ["course", "deleteCourses"],
-  EXPORT: ["course", "exportCourses"],
-  IMPORT: ["course", "importCourses"],
-  MOVE: ["course", "moveCourse"],
-  REMOVE_COVER: ["course", "removeCourseCover"],
-  REORDER_CURRICULUM: ["course", "reorderCurriculum"],
-  UPDATE: ["course", "updateCourse"],
-  UPLOAD_COVER: ["course", "uploadCourseCover"],
+Um arquivo de constantes exporta um objeto com o nome do arquivo, e mais nada:
+
+```ts title="src/modules/category/category.constants.ts"
+const ICON = {
+  ARCHIVE: "Archive",
+  FOLDER_OPEN: "FolderOpen",
+  PUZZLE: "Puzzle",
 } as const
 
-export const COURSE_OFFER_CATEGORY = {
-  FREE: "Free",
-  PAID: "Paid",
-  PARTIALLY_FREE: "Partially Free",
+const KIND = {
+  CATEGORY: "category",
+  COLLECTION: "collection",
 } as const
 
-export const COURSE_QUERY_KEYS = {
-  ALL: ["course"],
-  CATALOGUE: ["course", "catalogue"],
-  CURRENT: ["course", "getCurrentCourses"],
-  DETAIL: ["course", "detail"],
-  EDITOR: ["course", "getCourseEditor"],
-  LIST: ["course", "getCourses"],
-  SEARCH: ["course", "searchCourses"],
-  SHOWCASE: ["course", "showcase"],
+const VISIBILITY = {
+  HIDDEN: "hidden",
+  PUBLIC: "public",
 } as const
 
-export const COURSE_SLUG_FIELD = { controlId: "course-slug", message: "courseSlugTaken" } as const
-
-export const COURSE_SORT_COLUMNS = ["kind", "status", "lessons", "updatedAt"] as const
-export const COURSE_STALE_MS = 60_000
-
-export const COURSE_STATUS = {
-  DRAFT: "draft",
-  PUBLISHED: "published",
+export const CATEGORY = {
+  ICON,
+  ICONS: [ICON.ARCHIVE, ICON.FOLDER_OPEN, ICON.PUZZLE],
+  KIND,
+  KINDS: [KIND.CATEGORY, KIND.COLLECTION],
+  MUTATION_KEYS: {
+    CREATE: ["category", "createCategory"],
+    DELETE: ["category", "deleteCategory"],
+    UPDATE: ["category", "updateCategory"],
+  },
+  NAME_MAX_LENGTH: 255,
+  QUERY_KEYS: {
+    ALL: ["category"],
+    LIST: ["category", "getCategories"],
+  },
+  SORT_COLUMNS: ["name", "visibility", "createdAt", "updatedAt"],
+  VISIBILITIES: [VISIBILITY.PUBLIC, VISIBILITY.HIDDEN],
+  VISIBILITY,
 } as const
-
-export const COURSE_STATUSES = [COURSE_STATUS.DRAFT, COURSE_STATUS.PUBLISHED] as const
 ```
 
-- Toda chave de query começa com o prefixo `ALL` do módulo, então um único `invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })` atualiza tudo o que o módulo serve. Veja [Busca de dados e cache](/docs/conventions/data-fetching).
-- As chaves de mutation são o nome do módulo e o nome da função de servidor.
-- Os comprimentos de colunas e de entradas são nomeados aqui e compartilhados pelo schema e pelo schema Zod, como `VIDEO_TITLE_MAX_LENGTH` em `video.constants.ts`.
-- `<MODULE>_VALIDATION_PARAMS` contém os números que as mensagens de validação interpolam, como `{ slugTooLong: { max: SLUG_MAX_LENGTH } }`.
-- `vite.config.ts` lê alguns arquivos de constantes, como `src/modules/_core/constants/api.ts`, enquanto o Vite carrega a própria configuração, quando o alias `~` ainda não é resolvido. Um arquivo assim importa outros arquivos do código-fonte por caminho relativo, como `api.ts` importa `APP_DOMAIN` de `../../../presentation/branding/index.ts`; as importações só de tipos são apagadas e podem manter o alias.
+- **Um objeto, um só jeito de escrever.** Tudo o que a tabela nomeia é uma entrada desse objeto, em ordem alfabética: `COURSE.STATUS.DRAFT`, `COURSE.QUERY_KEYS.ALL`, `COURSE.LIMITS`. Quem digita `COURSE.` vê tudo.
+- **Um grupo fica acima do objeto só quando outra entrada o usa.** `STATUS` fica, porque `STATUSES` lista os valores dele e um objeto não pode ler a si mesmo enquanto é escrito. Um grupo que nada mais lê é escrito dentro.
+- **O arquivo contém só valores.** Ele não exporta nenhum tipo nem função e não leva `satisfies`: os tipos vão para `<table>.types.ts` e as funções para `<table>.utils.ts`.
+- As constantes de um fornecedor seguem o mesmo formato em `src/integrations/<vendor>/<vendor>.constants.ts`, e um assunto que não é de nenhum dos dois, em `src/modules/_core/constants/<topic>.ts`, como fazem `POLAR`, `TIME` e `HTTP`. `src/__test__/constants-files.test.ts` garante o formato nos três lugares. A única exceção é `polar.boot.ts`, que guarda os poucos valores da Polar que carregam antes dos scripts da página, para que o script de entrada não leve o resto.
+- Um valor do domínio nunca é escrito uma segunda vez como string ou número, nem em testes, fixtures e seeds: `COURSE.STATUS.DRAFT`, `HTTP.STATUS.NOT_FOUND`, `I18N.DEFAULT_LOCALE`.
+- Toda chave de query começa com o prefixo `ALL` do módulo, então um único `invalidateQueries({ queryKey: COURSE.QUERY_KEYS.ALL })` atualiza tudo o que o módulo serve. Veja [Busca de dados e cache](/docs/conventions/data-fetching). As chaves de mutation são o nome do módulo e o nome da função de servidor.
+- Os comprimentos de colunas e de entradas também são entradas do objeto e são compartilhados pela tabela e pelo schema Zod, como `VIDEO.TITLE_MAX_LENGTH`. `<TABLE>.LIMITS` contém os números que as mensagens de validação exibem, cada um com o nome que a mensagem usa.
+- `vite.config.ts` lê alguns arquivos de constantes, como `src/modules/_core/constants/http.ts`, enquanto o Vite carrega a própria configuração, quando o alias `~` ainda não é resolvido. Um arquivo assim importa outros arquivos do código-fonte por caminho relativo; as importações só de tipos são apagadas e podem manter o alias.
 
-## Schemas Zod
+## Schemas Zod [#zod-schemas]
 
 ```ts title="src/modules/chapter/chapter.zod.ts"
 import * as zod from "zod"
 
-import { localizedTextSchema, optionalLocalizedTextSchema } from "~/src/modules/_core/utils/localized-text"
-import { idField } from "~/src/modules/_core/utils/zod-fields"
+import type { ColumnFields } from "~/src/modules/_core/types/column-fields"
+import { fieldsZodSchemas } from "~/src/modules/_core/zod/fields"
+import { localizedTextZodSchemas } from "~/src/modules/_core/zod/localized-text"
+import type { chapter } from "~/src/modules/chapter/chapter.schema"
 
 const chapterIdInput = zod.object({
-  chapterId: idField,
+  chapterId: fieldsZodSchemas.id,
 })
 
 const chapterForm = zod.object({
-  summary: optionalLocalizedTextSchema,
-  title: localizedTextSchema,
-})
+  summary: localizedTextZodSchemas.optionalLocalizedText,
+  title: localizedTextZodSchemas.localizedText,
+} satisfies ColumnFields<typeof chapter>)
 
-const createChapter = chapterForm.extend({ courseId: idField })
+const createChapter = chapterForm.extend({ courseId: fieldsZodSchemas.id } satisfies ColumnFields<typeof chapter>)
 
 const updateChapter = chapterForm.extend(chapterIdInput.shape)
 
 export const chapterZodSchemas = {
   chapterForm,
+  chapterIdInput,
   createChapter,
-  deleteChapter: chapterIdInput,
   updateChapter,
 }
 ```
 
-- `<table>.zod.ts` importa `* as zod from "zod"` e exporta um único objeto cujas chaves são os nomes das operações.
-- O arquivo contém apenas schemas. Uma interface ou um tipo vai para `<table>.types.ts`, e uma entrada que várias operações compartilham é declarada uma vez e nomeada em cada uma delas no objeto exportado, como `getCourseEditor: courseIdInput`. Uma regra sobre uma lista pertence ao schema dessa lista, então o próprio Zod preenche o caminho do erro.
-- Os formulários validam com os mesmos schemas no navegador, então `<table>.zod.ts` não importa nada do Drizzle nem de um `.schema.ts`. As tuplas de enum e os comprimentos vêm de `<table>.constants.ts`, que a tabela também importa, de modo que a coluna e o schema compartilham uma única definição. O build do cliente falha quando `drizzle-orm` chega ao navegador; veja [Mantenha o ORM fora do navegador](/docs/conventions/performance/entry-script#keep-the-orm-out-of-the-browser).
-- Nenhum schema Zod é derivado da tabela: nada valida uma linha inteira em tempo de execução, e os tipos de linha da interface do módulo vêm de `$inferSelect` e `$inferInsert`.
-- Os campos vêm de `src/modules/_core/utils/zod-fields.ts` (`idField`, `localeField`, `slugField`) e de fragmentos compartilhados no mesmo arquivo, nunca declarados de novo em cada schema.
-- As listas paginadas reutilizam `paginationSchema`; as operações sobre um único registro recebem um objeto como `{ courseId }`, nunca uma string solta.
+- **Todo schema Zod fica em um arquivo Zod.** Os de uma tabela estão em `<table>.zod.ts`, os de um fornecedor em `src/integrations/<vendor>/<vendor>.zod.ts`, e os que não pertencem a nenhum dos dois em `src/modules/_core/zod/<topic>.ts` ([Arquivos e nomenclatura](/docs/conventions/files-and-naming#constants-types-and-schemas)). Nenhum componente, hook, caso de uso, script ou teste escreve um. O `validateSearch` de uma rota é o único schema escrito no próprio lugar, porque é ali que o router o lê.
+- **Um objeto, cada schema uma vez e com um só nome.** O objeto lista os schemas em forma abreviada, em ordem alfabética. Um segundo nome para o mesmo schema, como `deleteChapter: chapterIdInput`, não é permitido: a função de servidor que exclui um capítulo valida com `chapterZodSchemas.chapterIdInput`. Só entra no objeto um schema que outro arquivo usa.
+- **A tabela verifica o schema.** Um campo que grava uma coluna fica em um objeto que `satisfies ColumnFields<typeof chapter>`. `ColumnFields` (`src/modules/_core/types/column-fields.ts`) pega o tipo de cada coluna, então um campo cuja saída não cabe na coluna faz `bun run check:types` falhar. Um campo que nenhuma coluna guarda, como `chapterId` aqui ou um arquivo, não precisa de `satisfies`.
+- **O arquivo contém apenas schemas.** Ele não exporta nenhum tipo nem constante. Uma regra sobre uma lista pertence ao schema dessa lista, então o próprio Zod preenche o caminho do erro.
+- Os formulários validam com os mesmos schemas no navegador, então `<table>.zod.ts` importa a tabela só como tipo e nada mais do Drizzle. As tuplas de enum e os comprimentos vêm de `<table>.constants.ts`, que a tabela também importa, de modo que a coluna e o schema compartilham uma única definição. O build do cliente falha quando `drizzle-orm` chega ao navegador; veja [Mantenha o ORM fora do navegador](/docs/conventions/performance/entry-script#keep-the-orm-out-of-the-browser).
+- Os campos vêm de `src/modules/_core/zod/fields.ts` (`fieldsZodSchemas.id`, `fieldsZodSchemas.locale`, `fieldsZodSchemas.slug`) e de fragmentos compartilhados no mesmo arquivo, nunca declarados de novo em cada schema.
+- As listas paginadas reutilizam `paginationZodSchemas.pagination`; as operações sobre um único registro recebem um objeto como `{ courseId }`, nunca uma string solta.
 - As mensagens de erro são chaves de tradução (`{ error: "slugInvalid" }`), renderizadas a partir do namespace `<table>.validations` do módulo. Veja [Formulários e tabelas](/docs/conventions/forms-and-tables).
 
-## A interface do módulo
+## A interface do módulo [#the-module-interface]
 
-`<table>.types.ts` exporta exatamente uma interface, com o nome do módulo, cujas chaves espelham o objeto Zod:
+`<table>.types.ts` exporta uma interface com o nome da tabela, e todo tipo da tabela é uma das chaves dela:
 
 ```ts title="src/modules/lesson/lesson.types.ts"
 export interface Lesson {
@@ -172,86 +199,61 @@ export interface Lesson {
   page: Awaited<ReturnType<typeof getLesson>>
   detail: Lesson["page"]["lesson"]
   attachment: Lesson["detail"]["attachments"][number]
+  viewer: Pick<User["select"], "emailVerified"> & { isStaff: boolean; ownsCourses?: boolean; userId: User["select"]["id"] }
   createLesson: zod.input<typeof lessonZodSchemas.createLesson>
-  deleteLesson: zod.input<typeof lessonZodSchemas.deleteLesson>
   getLesson: zod.input<typeof lessonZodSchemas.getLesson>
   getLessonPlayback: zod.input<typeof lessonZodSchemas.getLessonPlayback>
-  getLessonTitle: zod.input<typeof lessonZodSchemas.getLessonTitle>
   lessonForm: zod.input<typeof lessonZodSchemas.lessonForm>
+  lessonIdInput: zod.input<typeof lessonZodSchemas.lessonIdInput>
   newLessonForm: zod.input<typeof lessonZodSchemas.newLessonForm>
-  removeLessonVideo: zod.input<typeof lessonZodSchemas.removeLessonVideo>
   replaceLessonVideo: zod.input<typeof lessonZodSchemas.replaceLessonVideo>
-  searchLessons: zod.input<typeof lessonZodSchemas.searchLessons>
+  searchLessons: zod.input<typeof searchZodSchemas.localizedSearch>
   setLessonFormat: zod.input<typeof lessonZodSchemas.setLessonFormat>
   updateLesson: zod.input<typeof lessonZodSchemas.updateLesson>
 }
 ```
 
-As funções de servidor, as mutation options e os formulários tipam a entrada como `Lesson["createLesson"]`. Ao adicionar um schema a `<table>.zod.ts`, adicione a chave dele aqui na mesma alteração. Nunca derive um tipo de entrada com `Parameters<typeof fn>[0]`, e nunca declare um alias local ou uma segunda interface `LessonInput`. Quando os componentes precisam da forma que uma leitura retorna, a interface também dá nome a ela, derivada da função de servidor: `Course["listRow"]` é `Awaited<ReturnType<typeof getCourses>>["rows"][number]`.
+- **As linhas vêm primeiro,** `select` e `insert`, tiradas da tabela. Depois vêm os tipos que as leem e, em seguida, uma chave para cada schema de `<table>.zod.ts`, com o nome do próprio schema.
+- **O que uma leitura retorna é tirado da função de servidor:** `Course["listRow"]` é `Awaited<ReturnType<typeof getCourses>>["rows"][number]`. Quando a query muda, todo componente que mostra uma linha é verificado de novo.
+- **Tudo usa a interface.** Funções de servidor, mutation options, formulários e componentes escrevem `Lesson["createLesson"]`. Ninguém deriva uma entrada com `Parameters<typeof fn>[0]`, dá um segundo nome a um tipo nem exporta um tipo de outro arquivo do módulo.
+- **O mesmo formato vale para todo arquivo de tipos:** os de um fornecedor (`Polar["catalogueProduct"]`, `I18n["locale"]`) e os de `src/modules/_core/types` (`Country["code"]`). O único outro formato é um arquivo com um só tipo genérico, como `ColumnFields`.
 
 ## Casos de uso
 
 Cada arquivo em `use-cases/` contém uma operação, com o nome da sua função de servidor em kebab-case: `get-course-editor.ts` exporta `getCourseEditor` e `courseEditorQuery`, `update-course.ts` exporta `updateCourse` e `updateCourseMutation`. O padrão, o seu middleware e os seus erros estão em [Funções de servidor e erros](/docs/conventions/server-functions). O [catálogo de módulos](/docs/reference/modules) e a [matriz de permissões](/docs/reference/permissions) mostram as tabelas de cada módulo, seus casos de uso e a chamada `authorized` de cada um, que `collectModuleTables` em `src/lib/build/repository-facts-collector.ts` lê do código antes de cada build, então um caso de uso novo aparece ali sem edição, e `src/__test__/module-tables.test.ts` falha quando o catálogo deixa de fora um arquivo de módulo fora do conjunto padrão.
 
-Um caso de uso que roda apenas no servidor, chamado por um hook do Better Auth ou por um webhook da Polar, e não pelo navegador, é uma função `async` comum em um arquivo que começa com `import "@tanstack/react-start/server-only"`, como `license/use-cases/grant-license.ts` e os remetentes de e-mail `send-verify-email.ts`, `send-reset-password-email.ts` e `send-change-email-confirmation-email.ts`.
+Um caso de uso que roda apenas no servidor, chamado por um hook do Better Auth ou por um webhook da Polar, e não pelo navegador, é uma função `async` comum em um arquivo que começa com `import "@tanstack/react-start/server-only"`, como `license/use-cases/grant-license.ts` e os remetentes de e-mail, entre eles `send-verify-email.ts`.
 
-## Arquivos de aspecto
+## Arquivos de assunto
 
-Quando uma tabela precisa de uma lógica que não é nem um caso de uso nem um helper puro, ela ganha um arquivo por aspecto, chamado `<table>.<concern>.ts`:
+A maioria dos módulos não precisa de mais do que os arquivos acima. Um assunto grande de uma tabela que não é nem um caso de uso nem um helper pequeno ganha um arquivo, chamado `<table>.<topic>.ts`:
 
-| Arquivo                                                                      | Aspecto                                                                                                                                                                       |
-| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `course/course.outline.ts`                                                   | A estrutura de um curso publicado para um espectador, para `getCourse` e `getLesson`                                                                                          |
-| `course/course.cover.ts`                                                     | Tamanhos, larguras, tipos aceitos e chaves de objeto da capa de um curso; puro                                                                                                |
-| `course/course.delivery.ts`                                                  | Os handlers do Worker `serveCover`, que serve as capas dos cursos, e `serveCourseSitemap`, que grava o sitemap dos cursos                                                     |
-| `business-profile/business-profile.logo.ts`                                  | Maior lado, tipos aceitos e salvos e chave de objeto do logo da empresa; puro                                                                                                 |
-| `business-profile/business-profile.delivery.ts`                              | O handler do Worker `serveBusinessLogo`, que serve o logo da empresa                                                                                                          |
-| `course/course.objects.ts`                                                   | Remoção dos objetos da capa de um curso do R2                                                                                                                                 |
-| `course/course.document.ts`                                                  | Verificação do texto de um documento de cursos antes da importação                                                                                                            |
-| `course/course.export.ts`                                                    | Exportação de cursos como um único documento JSON                                                                                                                             |
-| `course/course.import.ts`                                                    | Planejamento e execução da importação de um documento de cursos                                                                                                               |
-| `course/course.placement.ts`                                                 | A linha salva de cada item de um documento de cursos e a posição dos capítulos, aulas e links dele                                                                            |
-| `course/course.rows.ts`                                                      | Cada curso com seus capítulos, aulas, materiais e uploads, para a exportação e a importação                                                                                   |
-| `lesson/lesson.access.ts`                                                    | Quem pode assistir a uma aula; puro, usado no servidor e nos testes                                                                                                           |
-| `lesson/lesson.playable.ts`                                                  | O join com o vídeo de uma aula que deixa de fora os vídeos provisórios                                                                                                        |
-| `lesson-attachment/lesson-attachment.download.ts`                            | Assinatura das URLs de download dos materiais das aulas                                                                                                                       |
-| `lesson-attachment/lesson-attachment.delivery.ts`                            | O handler do Worker para as requisições `/media/downloads/` assinadas                                                                                                         |
-| `lesson-attachment/lesson-attachment.files.ts`                               | Tipos de conteúdo, nomes de arquivo, chaves de objeto e campos de upload dos materiais das aulas                                                                              |
-| `lesson-attachment/lesson-attachment.objects.ts`                             | Listagem e remoção dos objetos do R2 dos materiais das aulas                                                                                                                  |
-| `lesson/lesson.viewer.ts`                                                    | Resolve no servidor o espectador autenticado e o acesso dele aos cursos                                                                                                       |
-| `order/order.checkout.ts`                                                    | Todo checkout da Polar que o site inicia e os produtos que uma funcionalidade vende por um checkout próprio                                                                   |
-| `order/order.disputes.ts`                                                    | As contestações de pagamento que a Polar registra sobre um pedido, para `getOrder` e o handler de `benefit_grant.revoked` da licença                                          |
-| `order/order.invoice.ts`                                                     | A fatura de um pedido que o seu cliente solicita, ou que a Polar ainda não a emitiu                                                                                           |
-| `order/order.polar.ts`                                                       | O desconto, o país de cobrança e os valores de um pedido da Polar, para `recordOrder` e os dois scripts que completam os pedidos antigos; puro                                |
-| `newsletter-issue/newsletter-issue.audience.ts`                              | Os assinantes que recebem uma edição e os que vêm depois do último alcançado                                                                                                  |
-| `license/license.webhooks.ts`                                                | Handlers de webhooks da Polar, chamados pelo elemento da licença de `POLAR_EVENT_HANDLERS` em `polar.webhooks.ts`                                                             |
-| `license/license.api.ts`                                                     | Os handlers da API de licenças da CLI, servidos por `src/routes/api/cli.v1.*.ts`                                                                                              |
-| `license/license.bundles.ts`                                                 | Assinatura das URLs dos pacotes de templates da CLI; as chaves de objeto deles                                                                                                |
-| `license/license.delivery.ts`                                                | O handler do Worker para as requisições `/bundles/` assinadas                                                                                                                 |
-| `license/license.buyer.ts`                                                   | O preço de um plano para o comprador no checkout, com o preço regional incluído                                                                                               |
-| `license/license.ppp.ts`                                                     | Os preços dos planos em um país, a partir do snapshot de preços da Polar                                                                                                      |
-| `license/license.pricing.ts`                                                 | Os slots de preço e o carimbo que o Worker escreve em uma página, os formatos numéricos deles, o cookie de recusa e as faixas regionais que o checkout da licença cobra; puro |
-| `license/license.rewrite.ts`                                                 | `rewriteTierPrices`, a reescrita de documento que escreve os preços dos pacotes em cada página HTML                                                                           |
-| `license/license.upgrade-price.ts`                                           | O preço de um upgrade, a partir das cópias no D1 dos pedidos de licença do cliente                                                                                            |
-| `license/license.upgrades.ts`                                                | Quais planos são um upgrade e o upgrade que os metadados de um pedido registram; puro                                                                                         |
-| `license/license.search.ts`                                                  | A conta que tem uma chave de licença inteira, para a busca de usuários do painel administrativo                                                                               |
-| `license/license.refunds.ts`                                                 | Se uma compra pode ser reembolsada, a partir dos registros dela; puro                                                                                                         |
-| `withdrawal/withdrawal.contracts.ts`                                         | A licença ativa indicada por uma declaração de desistência e as condições de reembolso dela                                                                                   |
-| `video/video.delivery.ts`                                                    | O handler do Worker para as requisições `/media/` assinadas                                                                                                                   |
-| `video/video.playback.ts`, `video/video.files.ts`                            | Assinatura das URLs de reprodução; chaves de objeto e tipos de conteúdo                                                                                                       |
-| `video/video.encoding.ts`                                                    | Renditions, duração dos segmentos e ajustes de qualidade da codificação de vídeo                                                                                              |
-| `account/account.links.ts`                                                   | Os links dos e-mails da conta, montados a partir da URL de callback                                                                                                           |
-| `verification/verification.links.ts`                                         | O link do e-mail de verificação, montado a partir da URL de callback                                                                                                          |
-| `session/session.document.ts`                                                | A marca de sessão de uma página no navegador: lê-la, acompanhá-la e mantê-la em sincronia com a sessão                                                                        |
-| `session/session.rewrite.ts`                                                 | `markSession`, a reescrita de documento que marca uma página cuja requisição traz o cookie de sessão                                                                          |
-| `rate-limit/rate-limit.limiter.ts`                                           | Conta as requisições em relação aos seus limites, no D1                                                                                                                       |
-| `audit-log/audit-log.plugin.ts`, `invitation/invitation.plugin.ts`           | Os plugins do Better Auth que registram o log de auditoria e aceitam um convite                                                                                               |
-| `course/course.curriculum.ts`                                                | O currículo como uma única lista de linhas de capítulos e aulas, e para onde uma linha arrastada pode ir; puro                                                                |
-| `video/video.objects.ts`                                                     | A remoção de todos os arquivos de um vídeo do R2                                                                                                                              |
-| `video-upload/video-upload.files.ts`, `video-upload/video-upload.objects.ts` | A chave do objeto de um upload, os tipos aceitos e as partes; a remoção do R2 dos uploads de aulas excluídas                                                                  |
-| `video-upload/video-upload.encoder.ts`                                       | As consultas que o encoder executa sobre um upload, compartilhadas por `scripts/encode-videos.ts` e pelo Worker de teste da suíte de navegador                                |
+| Arquivo                                                                                         | Assunto                                                                                                                                                      |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `audit-log.plugin.ts`, `invitation.plugin.ts`                                                   | Os plugins do Better Auth que registram o log de auditoria e aceitam um convite                                                                              |
+| `audit-log.security.ts`                                                                         | Os eventos de login que vão para o log do Worker                                                                                                             |
+| `<table>.delivery.ts` de `business-profile`, `course`, `lesson-attachment`, `license` e `video` | As respostas do Worker para arquivos e sitemaps: o logo da empresa, as capas dos cursos e o sitemap dos cursos, `/media/downloads/`, `/bundles/` e `/media/` |
+| `course.cover.ts`                                                                               | Os tamanhos e as chaves de objeto da capa de um curso, e a preparação dela no navegador                                                                      |
+| `course.curriculum.ts`                                                                          | O currículo como uma única lista de linhas de capítulos e aulas, e para onde uma linha arrastada pode ir                                                     |
+| `course.export.ts`, `course.import.ts`, `course.placement.ts`                                   | Cursos como um único documento JSON: gravá-lo, lê-lo, e a linha salva e a posição de cada item                                                               |
+| `course.seo.ts`                                                                                 | A imagem de compartilhamento, os títulos e os dados estruturados de cursos e aulas                                                                           |
+| `course.sync.ts`                                                                                | A gravação no banco de dados dos cursos do próprio repositório                                                                                               |
+| `lesson.access.ts`                                                                              | Quem pode abrir uma aula; puro, usado no servidor e nos testes                                                                                               |
+| `lesson-attachment.download.ts`                                                                 | Assinatura dos endereços de download dos materiais das aulas                                                                                                 |
+| `license.api.ts`                                                                                | As respostas da API de licenças da CLI, servidas por `src/routes/api/cli.v1.*.ts`                                                                            |
+| `license.bundles.ts`                                                                            | Assinatura dos endereços dos pacotes de templates da CLI                                                                                                     |
+| `license.checkout.ts`, `order.checkout.ts`                                                      | O que um comprador paga por um plano ou um upgrade, e todo checkout da Polar que o site inicia                                                               |
+| `license.pricing.ts`, `license.rewrite.ts`                                                      | Os preços regionais e a reescrita de documento que os escreve em toda página HTML                                                                            |
+| `license.refunds.ts`                                                                            | Se uma compra ainda pode ser reembolsada; puro                                                                                                               |
+| `license.webhooks.ts`                                                                           | Os handlers de webhooks da Polar das licenças, chamados a partir de `polar.webhooks.ts`                                                                      |
+| `session.document.ts`                                                                           | A marca de um visitante autenticado na página: lê-la, acompanhá-la e mantê-la em sincronia com a sessão                                                      |
+| `video.encoding.ts`, `video.pipeline.ts`                                                        | Os ajustes de qualidade de uma gravação e os passos que a codificam e enviam                                                                                 |
+| `video.playback.ts`                                                                             | Assinatura dos endereços de reprodução                                                                                                                       |
+| `video-upload.encoder.ts`, `video-upload.transfer.ts`                                           | As consultas do encoder sobre um upload, e o envio de uma gravação pelo navegador em partes                                                                  |
 
-Um arquivo que nunca pode chegar ao bundle do navegador começa com `import "@tanstack/react-start/server-only"`, como fazem `order.checkout.ts` e `license.utils.ts` (que lê os IDs de produto da Polar, `POLAR_PRODUCT_IDS`, do ambiente do Worker). Arquivos puros como `lesson.access.ts` e `course.utils.ts` não importam nada do lado do servidor, então os componentes e os testes podem usá-los.
+Antes de acrescentar um assunto, veja os arquivos padrão: uma função pura vai em `<table>.utils.ts`, uma só de servidor em `<table>.server.ts` e um valor em `<table>.constants.ts`.
+
+Um arquivo que nunca pode chegar ao bundle do navegador começa com `import "@tanstack/react-start/server-only"`, como fazem todo `<table>.server.ts` e `order.checkout.ts`. Arquivos puros como `lesson.access.ts` e `course.utils.ts` não importam nada do lado do servidor, então os componentes e os testes podem usá-los.
 
 ## Adicionar um módulo
 

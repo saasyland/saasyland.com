@@ -7,13 +7,15 @@ import { useTranslations } from "use-intl/react"
 
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
 import { submitWithdrawalMutation } from "~/src/modules/withdrawal/use-cases/submit-withdrawal"
-import { WITHDRAWAL_QUERY_KEYS } from "~/src/modules/withdrawal/withdrawal.constants"
+import { WITHDRAWAL } from "~/src/modules/withdrawal/withdrawal.constants"
+import { newWithdrawalValues } from "~/src/modules/withdrawal/withdrawal.form"
+import type { Withdrawal } from "~/src/modules/withdrawal/withdrawal.types"
 import { withdrawalZodSchemas } from "~/src/modules/withdrawal/withdrawal.zod"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { FieldGroup } from "~/src/presentation/components/shadcn/field"
@@ -21,11 +23,11 @@ import { FieldGroup } from "~/src/presentation/components/shadcn/field"
 import { WithdrawalReceipt } from "~/src/presentation/components/custom/withdrawal/withdrawal-receipt"
 import { WithdrawalTextField } from "~/src/presentation/components/custom/withdrawal/withdrawal-text-field"
 
-const statementSchema = withdrawalZodSchemas.submitWithdrawal.pick({ email: true, name: true, reference: true })
-
-const EMPTY_STATEMENT = { email: "", name: "", reference: "" }
-
-export const WithdrawalForm = ({ defaultValues = EMPTY_STATEMENT }: { readonly defaultValues?: typeof EMPTY_STATEMENT }): JSX.Element => {
+export const WithdrawalForm = ({
+  defaultValues = newWithdrawalValues(),
+}: {
+  readonly defaultValues?: Withdrawal["withdrawalForm"]
+}): JSX.Element => {
   const t = useTranslations("pages.withdrawal.form")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
@@ -37,7 +39,7 @@ export const WithdrawalForm = ({ defaultValues = EMPTY_STATEMENT }: { readonly d
       toast.error(errorMessage(error))
     },
 
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: WITHDRAWAL_QUERY_KEYS.ALL }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: WITHDRAWAL.QUERY_KEYS.ALL }),
   })
 
   const form = useForm({
@@ -48,7 +50,7 @@ export const WithdrawalForm = ({ defaultValues = EMPTY_STATEMENT }: { readonly d
       submit.mutate({ ...value, locale: getCurrentLocale() })
     },
 
-    validators: { onChange: statementSchema },
+    validators: { onChange: withdrawalZodSchemas.withdrawalForm },
   })
 
   if (submit.data) {

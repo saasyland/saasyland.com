@@ -1,57 +1,37 @@
 import { type CalendarDate, type DateValue, fromDate, toCalendarDate } from "@internationalized/date"
-import type { Column, Table } from "@tanstack/react-table"
-import * as zod from "zod"
 
-import type {
-  DataGridDateRange,
-  DataGridFeatures,
-  DataGridFilter,
-  DataGridNumberRange,
-} from "~/src/integrations/tanstack-table/table.features"
-import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
+import { tableZodSchemas } from "~/src/integrations/tanstack-table/table.zod"
 
-import { dateRangeField, numberRangeField } from "~/src/modules/_core/utils/zod-fields"
+import { fieldsZodSchemas } from "~/src/modules/_core/zod/fields"
 
-export type DataGridFilterColumn<TData extends DataGridRow> = Column<DataGridFeatures, TData>
-
-export type DataGridOptionsFilter = Extract<DataGridFilter, { readonly options: unknown }>
-
-export interface DataGridFilterableColumn<TData extends DataGridRow> {
-  readonly column: DataGridFilterColumn<TData>
-  readonly filter: DataGridFilter
-}
-
-const textValue = zod.string()
-
-const optionValues = zod.array(zod.string())
-
-export const textOf = <TData extends DataGridRow>(column: DataGridFilterColumn<TData>): string => {
-  const parsed = textValue.safeParse(column.getFilterValue())
+export const textOf = <TData extends Table["row"]>(column: Table<TData>["column"]): string => {
+  const parsed = tableZodSchemas.textValue.safeParse(column.getFilterValue())
 
   return parsed.success ? parsed.data : ""
 }
 
-export const valuesOf = <TData extends DataGridRow>(column: DataGridFilterColumn<TData>): string[] => {
+export const valuesOf = <TData extends Table["row"]>(column: Table<TData>["column"]): string[] => {
   const value = column.getFilterValue()
-  const parsed = optionValues.safeParse(value)
+  const parsed = tableZodSchemas.optionValues.safeParse(value)
 
   if (parsed.success) {
     return parsed.data
   }
 
-  const text = textValue.safeParse(value)
+  const text = tableZodSchemas.textValue.safeParse(value)
 
   return text.success ? [text.data] : []
 }
 
-export const numberRangeOf = <TData extends DataGridRow>(column: DataGridFilterColumn<TData>): DataGridNumberRange => {
-  const parsed = numberRangeField.safeParse(column.getFilterValue())
+export const numberRangeOf = <TData extends Table["row"]>(column: Table<TData>["column"]): Table["numberRange"] => {
+  const parsed = fieldsZodSchemas.numberRange.safeParse(column.getFilterValue())
 
   return parsed.success ? parsed.data : {}
 }
 
-export const dateRangeOf = <TData extends DataGridRow>(column: DataGridFilterColumn<TData>): DataGridDateRange => {
-  const parsed = dateRangeField.safeParse(column.getFilterValue())
+export const dateRangeOf = <TData extends Table["row"]>(column: Table<TData>["column"]): Table["dateRange"] => {
+  const parsed = fieldsZodSchemas.dateRange.safeParse(column.getFilterValue())
 
   return parsed.success ? parsed.data : {}
 }
@@ -67,7 +47,7 @@ export const dayRange = ({
   readonly end: DateValue
   readonly start: DateValue
   readonly timeZone: string
-}): DataGridDateRange => ({
+}): Table["dateRange"] => ({
   from: toCalendarDate(start).toDate(timeZone).getTime(),
   to: toCalendarDate(end).add({ days: 1 }).toDate(timeZone).getTime() - 1,
 })
@@ -79,18 +59,20 @@ export const withBound = ({
   range,
   value,
 }: {
-  readonly bound: keyof DataGridNumberRange
-  readonly range: DataGridNumberRange
+  readonly bound: keyof Table["numberRange"]
+  readonly range: Table["numberRange"]
   readonly value: number
-}): DataGridNumberRange => {
+}): Table["numberRange"] => {
   const next = { ...range, [bound]: value }
   const { max, min } = next
 
   return { ...(isBound(max) && { max }), ...(isBound(min) && { min }) }
 }
 
-export const filterableColumns = <TData extends DataGridRow>(table: Table<DataGridFeatures, TData>): DataGridFilterableColumn<TData>[] =>
-  table.getAllLeafColumns().flatMap((column) => {
+export const filterableColumns = <TData extends Table["row"]>(
+  columns: readonly Table<TData>["column"][],
+): Table<TData>["filterableColumn"][] =>
+  columns.flatMap((column) => {
     const filter = column.columnDef.meta?.filter
 
     return filter ? [{ column, filter }] : []

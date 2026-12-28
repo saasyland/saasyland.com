@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { useTranslations } from "use-intl/react"
 
 import type { Course } from "~/src/modules/course/course.types"
-import { VIDEO_UPLOAD_FAILURE, VIDEO_UPLOAD_STATUS } from "~/src/modules/video-upload/video-upload.constants"
+import { VIDEO_UPLOAD } from "~/src/modules/video-upload/video-upload.constants"
 
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { Progress, ProgressLabel } from "~/src/presentation/components/shadcn/progress"
@@ -26,13 +26,13 @@ export const LessonVideoStoredUpload = ({ upload }: LessonVideoStoredUploadProps
 
   return (
     <div className="flex flex-col gap-3" data-slot="video-upload">
-      {upload.status === VIDEO_UPLOAD_STATUS.UPLOADING && (
+      {upload.status === VIDEO_UPLOAD.STATUS.UPLOADING && (
         <>
           <LessonVideoProgress label={t("uploading", file)} sizeBytes={upload.sizeBytes} uploadedBytes={upload.uploadedBytes} />
           <p className="text-spec text-pretty text-muted-foreground">{t("interrupted", file)}</p>
         </>
       )}
-      {upload.status === VIDEO_UPLOAD_STATUS.QUEUED && (
+      {upload.status === VIDEO_UPLOAD.STATUS.QUEUED && (
         <>
           <Badge className="self-start" variant="warning">
             {t("queued")}
@@ -44,7 +44,7 @@ export const LessonVideoStoredUpload = ({ upload }: LessonVideoStoredUploadProps
           </div>
         </>
       )}
-      {upload.status === VIDEO_UPLOAD_STATUS.ENCODING && (
+      {upload.status === VIDEO_UPLOAD.STATUS.ENCODING && (
         <>
           <Progress isIndeterminate>
             <ProgressLabel className="min-w-0 truncate">{t("encoding", file)}</ProgressLabel>
@@ -52,20 +52,20 @@ export const LessonVideoStoredUpload = ({ upload }: LessonVideoStoredUploadProps
           <p className="text-spec text-pretty text-muted-foreground">{t("encodingHint")}</p>
         </>
       )}
-      {upload.status === VIDEO_UPLOAD_STATUS.FAILED && (
+      {upload.status === VIDEO_UPLOAD.STATUS.FAILED && (
         <>
           <Badge className="self-start" variant="destructive">
             {t("failed")}
           </Badge>
           <p className="text-spec text-pretty text-destructive" role="alert">
-            {t(`failures.${upload.failure ?? VIDEO_UPLOAD_FAILURE.ENCODING}`, file)}
+            {t(`failures.${upload.failure ?? VIDEO_UPLOAD.FAILURE.ENCODING}`, file)}
           </p>
         </>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        {upload.status === VIDEO_UPLOAD_STATUS.UPLOADING && <LessonVideoFileButton>{t("resume")}</LessonVideoFileButton>}
-        {upload.status === VIDEO_UPLOAD_STATUS.FAILED && <LessonVideoRetryButton uploadId={upload.id} />}
-        {upload.status === VIDEO_UPLOAD_STATUS.FAILED && <LessonVideoFileButton>{t("uploadAnother")}</LessonVideoFileButton>}
+        {upload.status === VIDEO_UPLOAD.STATUS.UPLOADING && <LessonVideoFileButton>{t("resume")}</LessonVideoFileButton>}
+        {upload.status === VIDEO_UPLOAD.STATUS.FAILED && <LessonVideoRetryButton uploadId={upload.id} />}
+        {upload.status === VIDEO_UPLOAD.STATUS.FAILED && <LessonVideoFileButton>{t("uploadAnother")}</LessonVideoFileButton>}
         <LessonVideoCancelButton />
       </div>
     </div>

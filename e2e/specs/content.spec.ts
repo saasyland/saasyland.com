@@ -8,14 +8,13 @@ import {
   changelogPageOf,
   changelogPagePath,
 } from "~/src/integrations/fumadocs/fumadocs.changelog-page"
-import { CHANGELOG_DATE_FORMAT, CHANGELOG_DIRECTORY, ENTRY_ORIGIN } from "~/src/integrations/fumadocs/fumadocs.constants"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { FUMADOCS } from "~/src/integrations/fumadocs/fumadocs.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { DOCS_CONTENT_ID } from "~/src/modules/_core/constants/element-ids"
-import { BUILD_FILES_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
-
-import { CHANGELOG_DAYS_PER_PAGE, CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
 
 import { entryItems, originOf, readChangelog } from "~/src/lib/build/changelog"
 
@@ -38,43 +37,46 @@ const titleOf = (file: string) => /^title: "(?<title>.+)"$/mu.exec(readFileSync(
 
 const INSTALLATION_TITLE = titleOf("content/docs/getting-started/installation.en-US.mdx")
 const DOCS_TITLE = titleOf("content/docs/index.en-US.mdx")
-const ENGLISH_MDX_CHUNK = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}[\w.-]+\.en-US-[\w-]+\.js$`, "u")
-const ENGLISH_DOCS_INDEX_CHUNK = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}docs-index-en-US-[\w-]+\.js$`, "u")
-const SEARCH_INDEX = new RegExp(String.raw`^${BUILD_FILES_PATH_PREFIX}search-index-(?<locale>[a-zA-Z-]+)-[\da-f]+\.json$`, "u")
-const STATIC_FILE = new RegExp(`^(?:${BUILD_FILES_PATH_PREFIX}|/fonts/|/images/)`, "u")
+const ENGLISH_MDX_CHUNK = new RegExp(String.raw`${STATIC_FILES.PATH_PREFIX.BUILD}[\w.-]+\.en-US-[\w-]+\.js$`, "u")
+const ENGLISH_DOCS_INDEX_CHUNK = new RegExp(String.raw`${STATIC_FILES.PATH_PREFIX.BUILD}docs-index-en-US-[\w-]+\.js$`, "u")
+const SEARCH_INDEX = new RegExp(String.raw`^${STATIC_FILES.PATH_PREFIX.BUILD}search-index-(?<locale>[a-zA-Z-]+)-[\da-f]+\.json$`, "u")
+const STATIC_FILE = new RegExp(`^(?:${STATIC_FILES.PATH_PREFIX.BUILD}|/fonts/|/images/)`, "u")
 const GETTING_STARTED_PATH = `${ROUTES.DOCS.INDEX}/getting-started`
 const INSTALLATION_PATH = `${GETTING_STARTED_PATH}/installation`
 const GUIDE_PATH = `${ROUTES.DOCS.INDEX}/guides/add-a-feature`
 const GUIDE_STEPS = /^## \d+\. /gmu
 const INSTALLATION_CHUNK = "/installation.en-US-"
-const PAGER = `#${DOCS_CONTENT_ID} > :last-child a`
-const PHONE_CONTENTS = `#${DOCS_CONTENT_ID} details`
-const HEADING_COPY_LINKS = `#${DOCS_CONTENT_ID} h2 > [data-heading-link]`
+const PAGER = `#${ELEMENT_IDS.DOCS_CONTENT} > :last-child a`
+const PHONE_CONTENTS = `#${ELEMENT_IDS.DOCS_CONTENT} details`
+const HEADING_COPY_LINKS = `#${ELEMENT_IDS.DOCS_CONTENT} h2 > [data-heading-link]`
 const CHANGELOG_PATH = ROUTES.DOCS.PROJECT.CHANGELOG.INDEX
 const ENGLISH_ENTRY = ".en-US.mdx"
 const SHORT_COMMIT_LENGTH = 7
-const SECTION_HEADINGS = `#${DOCS_CONTENT_ID} h2`
+const SECTION_HEADINGS = `#${ELEMENT_IDS.DOCS_CONTENT} h2`
 const TABLE_OF_CONTENTS_LINKS = "#nd-toc a"
 const UNRELEASED_ID = "unreleased"
-const DAY_HEADINGS = `#${DOCS_CONTENT_ID} h2:not([id="${UNRELEASED_ID}"])`
+const DAY_HEADINGS = `#${ELEMENT_IDS.DOCS_CONTENT} h2:not([id="${UNRELEASED_ID}"])`
 const MONTH_LENGTH = "YYYY-MM".length
 
+const pagerPaths = (page: Page): Promise<(string | null)[]> =>
+  page.locator(PAGER).evaluateAll((links) => links.map((link) => link.getAttribute("href")))
+
 const changelogDayLabel = (date: string): string =>
-  changelogDateName({ date, format: CHANGELOG_DATE_FORMAT.DAY_OF_MONTH, locale: I18N.DEFAULT_LOCALE })
+  changelogDateName({ date, format: I18N.FORMATS.dateTime.calendarWeekday, locale: I18N.DEFAULT_LOCALE })
 
 const allDaysLinks = (dates: readonly string[]): string[] =>
   dates.flatMap((date, index) => {
     const holder = changelogPageOf(index)
-    const anchor = (id: string): string => (holder === CHANGELOG_FIRST_PAGE ? `#${id}` : `${changelogPagePath(holder)}#${id}`)
+    const anchor = (id: string): string => (holder === FUMADOCS.CHANGELOG.FIRST_PAGE ? `#${id}` : `${changelogPagePath(holder)}#${id}`)
     const month = date.slice(0, MONTH_LENGTH)
 
     return month === dates[index - 1]?.slice(0, MONTH_LENGTH) ? [anchor(date)] : [anchor(month), anchor(date)]
   })
 
-const ENTRY_LINKS = `#${DOCS_CONTENT_ID} a[href^="${APP_GITHUB_URL}/pull/"], #${DOCS_CONTENT_ID} a[href^="${APP_GITHUB_URL}/commit/"]`
+const ENTRY_LINKS = `#${ELEMENT_IDS.DOCS_CONTENT} a[href^="${APP_GITHUB_URL}/pull/"], #${ELEMENT_IDS.DOCS_CONTENT} a[href^="${APP_GITHUB_URL}/commit/"]`
 
 const dayEntryLinks = (date: string): string =>
-  `#${DOCS_CONTENT_ID} h2[id="${date}"] + ul > li > :is(a[href^="${APP_GITHUB_URL}/pull/"], a[href^="${APP_GITHUB_URL}/commit/"])`
+  `#${ELEMENT_IDS.DOCS_CONTENT} h2[id="${date}"] + ul > li > :is(a[href^="${APP_GITHUB_URL}/pull/"], a[href^="${APP_GITHUB_URL}/commit/"])`
 
 interface EntryLink {
   readonly href: string
@@ -82,7 +84,7 @@ interface EntryLink {
 }
 
 const entryLinkOf = (key: string): EntryLink => {
-  if (originOf(key) === ENTRY_ORIGIN.PULL_REQUEST) {
+  if (originOf(key) === FUMADOCS.ENTRY_ORIGIN.PULL_REQUEST) {
     return { href: `${APP_GITHUB_URL}/pull/${key}`, name: englishChangelogLinks.pullRequest.replace("{number}", key) }
   }
 
@@ -98,28 +100,14 @@ const releaseHrefOf = (release: string): string => `${APP_GITHUB_URL}/releases/t
 
 const byEntry = (first: { entry: string }, second: { entry: string }): number => first.entry.localeCompare(second.entry)
 
-const bulletsOf = (key: string): number => entryItems(readFileSync(`${CHANGELOG_DIRECTORY}/${key}${ENGLISH_ENTRY}`, "utf8")).length
+const bulletsOf = (key: string): number => entryItems(readFileSync(`${FUMADOCS.CHANGELOG.DIRECTORY}/${key}${ENGLISH_ENTRY}`, "utf8")).length
 
 const perBullet = <Item>({ item, key }: { readonly item: Item; readonly key: string }): Item[] =>
   Array.from({ length: bulletsOf(key) }, () => item)
 
-const changelogPageNumbers = (pages: number): number[] => Array.from({ length: pages }, (_, index) => CHANGELOG_FIRST_PAGE + index)
+const changelogPageNumbers = (pages: number): number[] => Array.from({ length: pages }, (_, index) => FUMADOCS.CHANGELOG.FIRST_PAGE + index)
 
-interface ServedChangelogPage {
-  readonly days: string[]
-  readonly links: Readonly<Record<string, { entry: string; release: string }[]>>
-  readonly pager: { current: string[]; newer: number; older: number }
-}
-
-const servedChangelogPage = ({
-  dates,
-  html,
-  page,
-}: {
-  readonly dates: readonly string[]
-  readonly html: string
-  readonly page: Page
-}): Promise<ServedChangelogPage> =>
+const servedChangelogPage = ({ dates, html, page }: { readonly dates: readonly string[]; readonly html: string; readonly page: Page }) =>
   page.evaluate(
     ({ dayHeadings, entryLinks, pager, source }) => {
       const parsed = new DOMParser().parseFromString(source, "text/html")
@@ -187,7 +175,7 @@ test("a guide's numbered headings are its steps, in order, each one an anchor th
   pageWithoutJavaScript,
 }) => {
   await pageWithoutJavaScript.goto(GUIDE_PATH)
-  const headings = pageWithoutJavaScript.locator(`#${DOCS_CONTENT_ID} .fd-steps > .fd-step > h2:first-child`)
+  const headings = pageWithoutJavaScript.locator(`#${ELEMENT_IDS.DOCS_CONTENT} .fd-steps > .fd-step > h2:first-child`)
   const numbered = readFileSync("content/docs/guides/add-a-feature.en-US.mdx", "utf8").match(GUIDE_STEPS) ?? []
 
   await expect(headings).toHaveCount(numbered.length)
@@ -287,37 +275,44 @@ test.describe("the table of contents at the top of a docs page on a phone", () =
       await route.continue()
     })
     await page.setViewportSize(PHONE_VIEWPORT)
-    await page.goto(INSTALLATION_PATH, { waitUntil: "commit" })
     const contents = page.locator(PHONE_CONTENTS).first()
-    await contents.locator("summary").click()
-    await expect(contents).toHaveAttribute("open", "")
 
-    scripts.resolve()
-    await appPage.waitForAppReady()
-    await waitForHydration(contents)
+    await test.step("tap it before the scripts have run", async () => {
+      await page.goto(INSTALLATION_PATH, { waitUntil: "commit" })
+      await contents.locator("summary").click()
+      await expect(contents).toHaveAttribute("open", "")
+    })
 
-    await expect(contents).toHaveAttribute("open", "")
-    await contents.locator("summary").click()
-    await expect(contents).not.toHaveAttribute("open")
+    await test.step("it stays open once the page has hydrated, and still closes on a tap", async () => {
+      scripts.resolve()
+      await appPage.waitForAppReady()
+      await waitForHydration(contents)
 
-    await contents.locator("summary").click()
-    const next = page.locator(PAGER).last()
-    const nextPath = new URL((await next.getAttribute("href")) ?? "", page.url()).pathname
-    await next.click()
-    await expect(page).toHaveURL(nextPath)
-    const nextContents = page.locator(PHONE_CONTENTS).first()
-    await expect(nextContents).toBeVisible()
-    await expect(nextContents).not.toHaveAttribute("open")
+      await expect(contents).toHaveAttribute("open", "")
+      await contents.locator("summary").click()
+      await expect(contents).not.toHaveAttribute("open")
+    })
+
+    await test.step("leave it open, and it is closed on the next page", async () => {
+      await contents.locator("summary").click()
+      await expect(contents).toHaveAttribute("open", "")
+      const next = page.locator(PAGER).last()
+      const nextPath = new URL((await next.getAttribute("href")) ?? "", page.url()).pathname
+      await next.click()
+      await expect(page).toHaveURL(nextPath)
+      await expect(contents).toBeVisible()
+      await expect(contents).not.toHaveAttribute("open")
+    })
   })
 })
 
 test("Polish documentation retains its locale during navigation", async ({ appPage, page }) => {
   await page.goto("/pl-PL/docs/getting-started")
   await appPage.waitForAppReady()
-  await expect(page.locator("html")).toHaveAttribute("lang", "pl-PL")
+  await expect(page.locator("html")).toHaveAttribute("lang", I18N.SUPPORTED_LOCALE.PL_PL)
   await page.locator('a[href="/pl-PL/docs/getting-started/installation"]').first().click()
   await expect(page).toHaveURL(/\/pl-PL\/docs\/getting-started\/installation$/u)
-  await expect(page.locator("html")).toHaveAttribute("lang", "pl-PL")
+  await expect(page.locator("html")).toHaveAttribute("lang", I18N.SUPPORTED_LOCALE.PL_PL)
 })
 
 test("the changelog lists its newest days under their dates, newest first, a fixed number to a page, every bullet ending with a link to its pull request or commit named for screen readers, and lists every day by month beside them", async ({
@@ -325,7 +320,7 @@ test("the changelog lists its newest days under their dates, newest first, a fix
   page,
 }) => {
   const { days, unreleased } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
-  const newest = changelogPageDays({ days, page: CHANGELOG_FIRST_PAGE })
+  const newest = changelogPageDays({ days, page: FUMADOCS.CHANGELOG.FIRST_PAGE })
   const shown = [...unreleased, ...newest.flatMap(({ entries }) => entries)]
   const headings = [...(unreleased.length === 0 ? [] : [UNRELEASED_ID]), ...newest.map(({ date }) => date)]
   await page.goto(CHANGELOG_PATH)
@@ -335,7 +330,7 @@ test("the changelog lists its newest days under their dates, newest first, a fix
     .evaluateAll((anchors) =>
       anchors.map((anchor) => ({ href: anchor.getAttribute("href") ?? "", name: anchor.getAttribute("aria-label") ?? "" })),
     )
-  expect(newest).toHaveLength(Math.min(days.length, CHANGELOG_DAYS_PER_PAGE))
+  expect(newest).toHaveLength(Math.min(days.length, FUMADOCS.CHANGELOG.DAYS_PER_PAGE))
   expect(found.toSorted(byHref)).toStrictEqual(shown.flatMap(({ key }) => perBullet({ item: entryLinkOf(key), key })).toSorted(byHref))
   expect(await page.locator(SECTION_HEADINGS).evaluateAll((sections) => sections.map(({ id }) => id))).toStrictEqual(headings)
   const allDays = allDaysLinks(days.map(({ date }) => date))
@@ -357,7 +352,7 @@ test("the oldest day in the first page's list of all days opens the changelog pa
   await page.locator(TABLE_OF_CONTENTS_LINKS).last().click()
 
   await expect(page).toHaveURL(`${changelogPagePath(changelogPageCount(days.length))}#${oldest}`)
-  await expect(page.locator(`#${DOCS_CONTENT_ID} h2[id="${oldest}"]`)).toBeInViewport()
+  await expect(page.locator(`#${ELEMENT_IDS.DOCS_CONTENT} h2[id="${oldest}"]`)).toBeInViewport()
 })
 
 test("on a phone, every page of the changelog lists every day in the dropdown at its top", async ({ page }) => {
@@ -365,14 +360,14 @@ test("on a phone, every page of the changelog lists every day in the dropdown at
   const dates = days.map(({ date }) => date)
   const [newestDay = ""] = dates
   await page.setViewportSize(PHONE_VIEWPORT)
-  await page.goto(changelogPagePath(CHANGELOG_FIRST_PAGE + 1))
+  await page.goto(changelogPagePath(FUMADOCS.CHANGELOG.FIRST_PAGE + 1))
   const dropdown = page.locator(PHONE_CONTENTS).first()
   const summary = dropdown.locator("summary")
   await expect(summary).toHaveText(englishChangelogPage.allDays)
   await summary.click()
   await expect(dropdown).toHaveAttribute("open", "")
   await expect(dropdown.getByRole("link", { exact: true, name: changelogDayLabel(newestDay) })).toBeVisible()
-  expect(await dropdown.getByRole("link").count()).toBe(allDaysLinks(dates).length)
+  await expect(dropdown.getByRole("link")).toHaveCount(allDaysLinks(dates).length)
 })
 
 test("every page of the changelog lists its own days, links every bullet to its pull request or commit and to the first release that shipped it, and leads to the pages around it", async ({
@@ -380,26 +375,26 @@ test("every page of the changelog lists its own days, links every bullet to its 
 }) => {
   const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
   const pages = changelogPageCount(days.length)
-  expect(pages).toBeGreaterThan(CHANGELOG_FIRST_PAGE)
-  expect(days.at(-1)?.entries.filter(({ release }) => release !== "")).toStrictEqual([])
-  expect(days.flatMap(({ entries }) => entries.map(({ key }) => originOf(key)))).toContain(ENTRY_ORIGIN.COMMIT)
+  expect(pages).toBeGreaterThan(FUMADOCS.CHANGELOG.FIRST_PAGE)
+  expect(days.at(-1)?.entries.filter(({ release }) => release)).toStrictEqual([])
+  expect(days.flatMap(({ entries }) => entries.map(({ key }) => originOf(key)))).toContain(FUMADOCS.ENTRY_ORIGIN.COMMIT)
   for (const number of changelogPageNumbers(pages)) {
     const path = changelogPagePath(number)
     const response = await page.request.get(path)
-    expect(response.status(), path).toBe(HTTP_STATUS.OK)
+    expect(response.status(), path).toBe(HTTP.STATUS.OK)
     const shown = changelogPageDays({ days, page: number })
     const served = await servedChangelogPage({ dates: shown.map(({ date }) => date), html: await response.text(), page })
     expect(served.days, path).toStrictEqual(shown.map(({ date }) => date))
     for (const { date, entries } of shown) {
       const expected = entries.flatMap(({ key, release }) =>
-        perBullet({ item: { entry: entryLinkOf(key).href, release: release === "" ? "" : releaseHrefOf(release) }, key }),
+        perBullet({ item: { entry: entryLinkOf(key).href, release: release ? releaseHrefOf(release) : "" }, key }),
       )
       expect((served.links[date] ?? []).toSorted(byEntry), date).toStrictEqual(expected.toSorted(byEntry))
     }
 
     expect(served.pager, path).toStrictEqual({
       current: [englishChangelogPager.page.replace("{page, number}", String(number))],
-      newer: number > CHANGELOG_FIRST_PAGE ? 1 : 0,
+      newer: number > FUMADOCS.CHANGELOG.FIRST_PAGE ? 1 : 0,
       older: number < pages ? 1 : 0,
     })
   }
@@ -411,15 +406,15 @@ test("the changelog pager marks the page it is on and leads to the newer and old
 }) => {
   const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
   const pages = changelogPageCount(days.length)
-  expect(pages).toBeGreaterThan(CHANGELOG_FIRST_PAGE)
-  for (const number of new Set([CHANGELOG_FIRST_PAGE, Math.ceil((CHANGELOG_FIRST_PAGE + pages) / 2), pages])) {
+  expect(pages).toBeGreaterThan(FUMADOCS.CHANGELOG.FIRST_PAGE)
+  for (const number of new Set([FUMADOCS.CHANGELOG.FIRST_PAGE, Math.ceil((FUMADOCS.CHANGELOG.FIRST_PAGE + pages) / 2), pages])) {
     await page.goto(changelogPagePath(number))
     await appPage.waitForAppReady()
     const pager = page.getByRole("navigation", { name: englishChangelogPager.label })
     const name = englishChangelogPager.page.replace("{page, number}", String(number))
     await expect(pager.getByRole("link", { exact: true, name })).toHaveAttribute("aria-current", "page")
     await expect(pager.getByRole("link", { exact: true, name: englishChangelogPager.newer })).toHaveCount(
-      number > CHANGELOG_FIRST_PAGE ? 1 : 0,
+      number > FUMADOCS.CHANGELOG.FIRST_PAGE ? 1 : 0,
     )
     await expect(pager.getByRole("link", { exact: true, name: englishChangelogPager.older })).toHaveCount(number < pages ? 1 : 0)
   }
@@ -430,9 +425,9 @@ test("the changelog pager marks the page it is on and leads to the newer and old
     .getByRole("navigation", { name: englishChangelogPager.label })
     .getByRole("link", { exact: true, name: englishChangelogPager.older })
     .click()
-  await expect(page).toHaveURL(changelogPagePath(CHANGELOG_FIRST_PAGE + 1))
+  await expect(page).toHaveURL(changelogPagePath(FUMADOCS.CHANGELOG.FIRST_PAGE + 1))
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    englishChangelogPages.metadata.title.replace("{page, number}", String(CHANGELOG_FIRST_PAGE + 1)),
+    englishChangelogPages.metadata.title.replace("{page, number}", String(FUMADOCS.CHANGELOG.FIRST_PAGE + 1)),
   )
 })
 
@@ -444,13 +439,13 @@ test("a link to a day of the changelog, or to the page each day had, opens the c
   const date = days.at(-1)?.date ?? ""
   const holder = changelogPagePath(changelogPageOf(days.length - 1))
   const dayPage = await page.request.get(`${CHANGELOG_PATH}/${date}`, { maxRedirects: 0 })
-  expect(dayPage.status()).toBe(HTTP_STATUS.MOVED_PERMANENTLY)
+  expect(dayPage.status()).toBe(HTTP.STATUS.MOVED_PERMANENTLY)
   expect(dayPage.headers()["location"]).toBe(`${holder}#${date}`)
   for (const link of [`${holder}#${date}`, `${CHANGELOG_PATH}/${date}`]) {
     await page.goto(link)
     await appPage.waitForAppReady()
     await expect(page).toHaveURL(`${holder}#${date}`)
-    await expect(page.locator(`#${DOCS_CONTENT_ID} h2[id="${date}"]`)).toBeInViewport()
+    await expect(page.locator(`#${ELEMENT_IDS.DOCS_CONTENT} h2[id="${date}"]`)).toBeInViewport()
   }
 })
 
@@ -458,11 +453,11 @@ test("the changelog answers a page or a day it does not have as not found", asyn
   const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
   for (const path of [
     changelogPagePath(changelogPageCount(days.length) + 1),
-    `${ROUTES.DOCS.PROJECT.CHANGELOG.PAGE.BASE}/${CHANGELOG_FIRST_PAGE}`,
+    `${ROUTES.DOCS.PROJECT.CHANGELOG.PAGE.BASE}/${FUMADOCS.CHANGELOG.FIRST_PAGE}`,
     `${CHANGELOG_PATH}/1999-01-01`,
   ]) {
     const response = await page.request.get(path, { maxRedirects: 0 })
-    expect(response.status(), path).toBe(HTTP_STATUS.NOT_FOUND)
+    expect(response.status(), path).toBe(HTTP.STATUS.NOT_FOUND)
   }
 })
 
@@ -484,8 +479,8 @@ test.describe("server rendering and client navigation", () => {
     await expect(pageWithoutJavaScript.locator('main h3 a[href^="/blog/"]').first()).toBeVisible()
   })
 
-  for (const prefix of ["", "/ja-JP", "/pt-BR"]) {
-    test(`${prefix === "" ? "/" : prefix} docs navigation during hydration keeps the next page intact`, async ({
+  for (const locale of [I18N.SUPPORTED_LOCALE.EN_US, I18N.SUPPORTED_LOCALE.JA_JP, I18N.SUPPORTED_LOCALE.PT_BR]) {
+    test(`${localizePathname({ locale, pathname: ROUTES.HOME })} docs navigation during hydration keeps the next page intact`, async ({
       appPage,
       browserName,
       page,
@@ -495,12 +490,13 @@ test.describe("server rendering and client navigation", () => {
       page.on("pageerror", (error) => errors.push(error.message))
       const devtools = await page.context().newCDPSession(page)
       await devtools.send("Emulation.setCPUThrottlingRate", { rate: 6 })
-      await page.goto(`${prefix}/docs/getting-started`)
+      const installation = localizePathname({ locale, pathname: INSTALLATION_PATH })
+      await page.goto(localizePathname({ locale, pathname: GETTING_STARTED_PATH }))
       await appPage.waitForAppReady()
-      await page.locator(`a[href="${prefix}/docs/getting-started/installation"]`).first().click()
-      await expect(page).toHaveURL(new RegExp(`${prefix}/docs/getting-started/installation$`, "u"))
+      await page.locator(`a[href="${installation}"]`).first().click()
+      await expect(page).toHaveURL(new RegExp(`${installation}$`, "u"))
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
-      await expect(page.locator("html")).toHaveAttribute("lang", prefix === "" ? "en-US" : prefix.slice(1))
+      await expect(page.locator("html")).toHaveAttribute("lang", locale)
       expect(errors).toEqual([])
     })
   }
@@ -520,22 +516,32 @@ test.describe("server rendering and client navigation", () => {
     })
     await appPage.open(GETTING_STARTED_PATH)
 
-    await page.locator(`a[href="${INSTALLATION_PATH}"]`).first().click()
-    await expect(page).toHaveURL(INSTALLATION_PATH)
-    await expect(page.locator('main[aria-busy="true"]')).toBeVisible()
-    current.resolve()
-    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(0)
+    await test.step("press the link to the next page while both pages' content is held", async () => {
+      await page.locator(`a[href="${INSTALLATION_PATH}"]`).first().click()
+      await expect(page).toHaveURL(INSTALLATION_PATH)
+      await expect(page.locator('main[aria-busy="true"]')).toBeVisible()
+      current.resolve()
+      await expect(page.getByRole("heading", { level: 1 })).toHaveCount(0)
+    })
 
-    next.resolve()
-    await appPage.waitForAppReady()
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(INSTALLATION_TITLE ?? "")
-    const reference = await browser.newPage()
-    await reference.goto(INSTALLATION_PATH)
-    await expect(reference.getByRole("heading", { level: 1 })).toHaveText(INSTALLATION_TITLE ?? "")
-    const pages = await reference.locator(PAGER).evaluateAll((links) => links.map((link) => link.getAttribute("href")))
-    await reference.close()
-    expect(pages.length).toBeGreaterThan(0)
-    expect(await page.locator(PAGER).evaluateAll((links) => links.map((link) => link.getAttribute("href")))).toEqual(pages)
+    const expected = await test.step("read the previous and next links of the next page, opened directly", async () => {
+      const reference = await browser.newPage()
+      await reference.goto(INSTALLATION_PATH)
+      await expect(reference.getByRole("heading", { level: 1 })).toHaveText(INSTALLATION_TITLE ?? "")
+      const links = await pagerPaths(reference)
+      await reference.close()
+      expect(links.length).toBeGreaterThan(0)
+
+      return links
+    })
+
+    await test.step("the next page's content arrives with the same links", async () => {
+      next.resolve()
+      await appPage.waitForAppReady()
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(INSTALLATION_TITLE ?? "")
+      await expect.poll(() => pagerPaths(page)).toEqual(expected)
+    })
+
     expect(errors).toEqual([])
   })
 })
@@ -612,8 +618,8 @@ test.describe("content without the Worker", () => {
   })
 
   for (const { label, locale, prefix, query } of [
-    { label: englishFumadocs.search.label, locale: "en-US", prefix: "", query: "installation" },
-    { label: polishFumadocs.search.label, locale: "pl-PL", prefix: "/pl-PL", query: "instalacja" },
+    { label: englishFumadocs.search.label, locale: I18N.SUPPORTED_LOCALE.EN_US, prefix: "", query: "installation" },
+    { label: polishFumadocs.search.label, locale: I18N.SUPPORTED_LOCALE.PL_PL, prefix: "/pl-PL", query: "instalacja" },
   ]) {
     test(`the ${locale} docs search downloads its own static index and finds pages in it`, async ({ appPage, page }) => {
       await appPage.open(`${prefix}${GETTING_STARTED_PATH}`)

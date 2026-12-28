@@ -1,12 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import drizzleConfig, { DRIZZLE_PROJECT } from "~/src/integrations/drizzle-orm/drizzle.config"
-import { LOCAL_DATABASE_FILE_VARIABLE } from "~/src/integrations/drizzle-orm/drizzle.constants"
+import { DRIZZLE } from "~/src/integrations/drizzle-orm/drizzle.constants"
 
 const LOCAL_FILE = ".cloudflare/state/v3/d1/miniflare-D1DatabaseObject/local.sqlite"
 
 afterEach(() => {
-  vi.unstubAllEnvs()
   vi.resetModules()
 })
 
@@ -18,7 +17,7 @@ describe("drizzle kit config", () => {
   })
 
   it("opens the local D1 file it is given, with the same schema and migrations and no D1 HTTP credentials", async () => {
-    vi.stubEnv(LOCAL_DATABASE_FILE_VARIABLE, LOCAL_FILE)
+    vi.stubEnv(DRIZZLE.LOCAL_DATABASE_FILE_VARIABLE, LOCAL_FILE)
 
     const { default: localConfig } = await import("~/src/integrations/drizzle-orm/drizzle.config")
 
@@ -26,7 +25,7 @@ describe("drizzle kit config", () => {
   })
 
   it("uses the D1 HTTP driver when the local D1 file is empty", async () => {
-    vi.stubEnv(LOCAL_DATABASE_FILE_VARIABLE, "")
+    vi.stubEnv(DRIZZLE.LOCAL_DATABASE_FILE_VARIABLE, "")
 
     const { default: config } = await import("~/src/integrations/drizzle-orm/drizzle.config")
 

@@ -242,8 +242,10 @@ Our changelog check shows step 4. A pull request’s CI run fails until the entr
 export const pullRequestEntryProblems = ({ ref, root = process.cwd() }: { ref: string; root?: string }): string[] => {
   const pullRequest = pullRequestOf(ref)
 
-  if (pullRequest && !existsSync(join(root, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
-    return [`Pull request #${pullRequest} has no changelog entry: add ${CHANGELOG_DIRECTORY}/${pullRequest}.<locale>.mdx in every locale`]
+  if (pullRequest && !existsSync(join(root, FUMADOCS.CHANGELOG.DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
+    return [
+      `Pull request #${pullRequest} has no changelog entry: add ${FUMADOCS.CHANGELOG.DIRECTORY}/${pullRequest}.<locale>.mdx in every locale`,
+    ]
   }
 
   return []
@@ -267,7 +269,7 @@ Checks are not only for code. Our site, docs and blog exist in <RepositoryFact n
 
 A consistency audit on 15 November found file paths and commands translated inside the landing page’s evidence list: `bun run テスト` in Japanese, `src/intégrations/` in French and `copertura/copertura-riepilogo.json` in Italian. The cause was code living in translatable text. Pull request #169 moved the paths and commands into values the code supplies, and made the content check fail any translation that adds, drops or changes an inline code span, a component, a link or a table row compared with the English page. A translator, human or agent, can no longer translate a command, because the check compares every code span byte for byte.
 
-The next day, #220 did the same for the form of address. Each locale addresses the reader one way, `du` in German and `vous` in French, and agents drifted between forms within a page. Before the change, the German messages used the formal `Sie`, `Ihr` and `Ihnen` 363 times and the German docs, posts and other content 1,041 times; after it, none. The rule now lives in `src/lib/translations/forms-of-address.ts`, with the words each locale must not use, and the message and content checks fail any text that contains one. The check found its first real case within the hour, in a German troubleshooting sentence, and #222 fixed it. It also had to learn what it must not flag: French "ton" stays off the list, because it also means "tone".
+The next day, #220 did the same for the form of address. Each locale addresses the reader one way, `du` in German and `vous` in French, and agents drifted between forms within a page. Before the change, the German messages used the formal `Sie`, `Ihr` and `Ihnen` 363 times and the German docs, posts and other content 1,041 times; after it, none. The rule now lives in `src/modules/_core/constants/forms-of-address.ts`, with the words each locale must not use, and the message and content checks fail any text that contains one. The check found its first real case within the hour, in a German troubleshooting sentence, and #222 fixed it. It also had to learn what it must not flag: French "ton" stays off the list, because it also means "tone".
 
 ### Worked example: no comments, enforced by a parser
 
@@ -278,8 +280,8 @@ export const isLinkComment = ({
   comment,
   comments,
 }: {
-  readonly comment: CommentSpan
-  readonly comments: readonly CommentSpan[]
+  readonly comment: Lint["commentSpan"]
+  readonly comments: readonly Lint["commentSpan"][]
 }): boolean =>
   comment.line === comment.endLine &&
   commentMessageId(comment.text) === "comment" &&
@@ -318,7 +320,7 @@ We ran it with our existing configuration over every file the linter covers. It 
 
 The other finding matters as much: apart from that line, the linted code had no comments at all. Review had held the rule. It had also cost a reviewer’s attention to hold it, every time, and that is the trade this article is about.
 
-A lint rule still has two blind spots. It cannot see the files the linter skips, which for us are the browser suite, the declaration files and the stylesheets, and it cannot report a `/* oxlint-disable */` that names it, because the linter obeys the directive first. So `bun run check:comments` parses every TypeScript, JavaScript, CSS and YAML file that Git tracks, outside the linter, with oxc for code and PostCSS for styles, and fails on any comment but a one-line link to where the reason lives, or, in a workflow, the version tag after an action pinned to a commit, before the linter runs. Its first run found one more: a `/// <reference types>` line in a declaration file, whose type reference moved to `types` in `tsconfig.json`.
+A lint rule still has two blind spots. It cannot see the files the linter skips, which for us are the declaration files, the video project and the stylesheets, and it cannot report a `/* oxlint-disable */` that names it, because the linter obeys the directive first. So `bun run check:comments` parses every TypeScript, JavaScript, CSS and YAML file that Git tracks, outside the linter, with oxc for code and PostCSS for styles, and fails on any comment but a one-line link to where the reason lives, or, in a workflow, the version tag after an action pinned to a commit, before the linter runs. Its first run found one more: a `/// <reference types>` line in a declaration file, whose type reference moved to `types` in `tsconfig.json`.
 
 ### When a rule produces ceremony, fix the rule
 
@@ -415,14 +417,42 @@ The same suite runs axe accessibility scans in both colour themes. Those scans f
 `src/lib/build/verify-build.ts` checks properties of the build output that no unit test can see: every published docs page and post was prerendered, no server-only module reached a browser script, every locale has its search index, and the code the Worker loads on a cold start stays under a byte budget, without packages that belong to specific requests:
 
 ```ts title="src/lib/build/verify-build.ts"
-export const BOOT_CLOSURE_MAX_BYTES = 1_600_000
-const HEAVY_PACKAGE_MODULE = /^\/\/ node_modules\/(?:\.bun\/[^/\n]+\/node_modules\/)?(?<name>drizzle-orm|resend)\//gmu
+const verifyBootClosure = ({ entry, scans, serverChunks }: { entry: string; scans: Scans; serverChunks: readonly string[] }): number => {
+  if (heavyPackagesOf(serverChunks).size === 0) {
+    throw new Error("The Worker holds no module of drizzle-orm or resend, so this check no longer recognises one")
+  }
+
+  const bootClosure = staticClosureOf({ entry, scans })
+  const bootBytes = bytesOf(bootClosure)
+  const bootPackages = heavyPackagesOf(bootClosure)
+
+  refuseAny({
+    found: bootPackages,
+    message: (packages) => `The Worker loads ${packages} on every cold start; import it where a request needs it`,
+  })
+
+  if (bootBytes > PERFORMANCE.BOOT_CLOSURE_MAX_BYTES) {
+    throw new Error(`The Worker loads ${bootBytes} bytes on every cold start, more than BOOT_CLOSURE_MAX_BYTES`)
+  }
+
+  return bootBytes
+}
 ```
 
 The deploy has gates of its own. In November, a production environment file still held `AUTH_GOOGLE_CLIENT_ID="[UPDATE]"`, the deploy uploaded it because it only refused empty values, and Google sign-in failed with `invalid_client`. Pull request #223 made the deploy refuse placeholders before it builds: a value in brackets, or one of a short list of words, in any case.
 
-```ts title="src/lib/deploy/deploy-secrets.ts"
-export const SECRET_PLACEHOLDER_WORDS = ["changeme", "placeholder", "replaceme", "tbd", "todo", "update"] as const
+```ts title="src/modules/_core/constants/deploy-secrets.ts"
+export const DEPLOY_SECRETS = {
+  FILE_MODE: 0o600,
+  PLACEHOLDER: {
+    BRACKETS: [
+      ["[", "]"],
+      ["<", ">"],
+      ["{{", "}}"],
+    ],
+    WORDS: ["changeme", "placeholder", "replaceme", "tbd", "todo", "update"],
+  },
+} as const
 ```
 
 ### What the gates refused in three months

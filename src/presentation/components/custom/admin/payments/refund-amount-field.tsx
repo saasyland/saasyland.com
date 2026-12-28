@@ -1,11 +1,13 @@
 import { type JSX, useId } from "react"
 
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
-import { type StringField, fieldErrorMessage, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
+import { fieldErrorMessage, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
+import type { Form } from "~/src/integrations/tanstack-form/form.types"
 
-import { ORDER_REFUND_VALIDATION } from "~/src/modules/order/order.constants"
 import type { Order } from "~/src/modules/order/order.types"
+
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { Field, FieldDescription, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
@@ -13,13 +15,13 @@ import { Input } from "~/src/presentation/components/shadcn/input"
 import { ValidationFieldError } from "~/src/presentation/components/custom/feedback/validation-field-error"
 
 interface RefundAmountFieldProps {
-  readonly field: StringField
+  readonly field: Form["stringField"]
   readonly refundable: Order["money"]
 }
 
 export const RefundAmountField = ({ field, refundable }: RefundAmountFieldProps): JSX.Element => {
   const t = useTranslations("pages.admin.orders.detail.refund")
-  const format = useFormatter()
+  const format = useFormat()
   const id = useId()
 
   return (
@@ -44,11 +46,7 @@ export const RefundAmountField = ({ field, refundable }: RefundAmountFieldProps)
           id={`${id}-error`}
           message={fieldErrorMessage(field.state.meta.errors)}
           namespace="pages.admin.orders.detail.refund.validations"
-          params={{
-            [ORDER_REFUND_VALIDATION.AMOUNT_RANGE]: {
-              max: format.number(refundable.amount, { currency: refundable.currency, style: "currency" }),
-            },
-          }}
+          values={{ refundableAmount: format.currency(refundable) }}
         />
       )}
     </Field>

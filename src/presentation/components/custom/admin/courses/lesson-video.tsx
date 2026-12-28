@@ -3,10 +3,10 @@ import type { JSX } from "react"
 import { FileText } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 
-import { useEditorLesson } from "~/src/hooks/use-editor-lesson"
-import { useVideoUpload } from "~/src/hooks/use-video-upload"
+import { useEditorLesson } from "~/src/hooks/courses/use-editor-lesson"
+import { useVideoUpload } from "~/src/hooks/courses/use-video-upload"
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
@@ -33,13 +33,13 @@ export const LessonVideo = (): JSX.Element => {
         <CardDescription>{t("description")}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
-        {lesson.format === LESSON_FORMAT.TEXT && (
+        {lesson.format === LESSON.FORMAT.TEXT && (
           <div className="flex items-start gap-3 rounded-md border border-border bg-muted/40 p-3">
             <FileText aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
             <p className="text-sm text-pretty text-muted-foreground">{t("text")}</p>
           </div>
         )}
-        {lesson.format === LESSON_FORMAT.VIDEO && (
+        {lesson.format === LESSON.FORMAT.VIDEO && (
           <>
             <div className="flex flex-col gap-5">
               {lesson.video && <LessonVideoCurrent video={lesson.video} />}

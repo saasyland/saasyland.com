@@ -1,46 +1,37 @@
-import { screen, waitFor, within } from "@testing-library/react"
-import userEvent from "@testing-library/user-event"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { screen, within } from "@testing-library/react"
+import { describe, expect, it, vi } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
-import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
+import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
 import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
 
-import { Route as UsersLayoutRoute } from "~/src/routes/admin.users"
-import { Route as AuditLogRoute } from "~/src/routes/admin.users.audit-log"
+import { bodyRows, cellsOf, exportedLines, showColumn } from "~/src/routes/__test__/fixtures/admin-grid"
 
 import { downloadFile } from "~/src/lib/files/download"
 import { present } from "~/src/lib/testing/lib/present"
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 import { busyMarkup, markupOf } from "~/src/lib/testing/lib/skeleton"
+import { renderPage } from "~/src/lib/testing/render/page"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
-import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixture-date"
-import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
+import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixtures/date"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
 import { AdminUsersAuditLogPending } from "~/src/presentation/components/custom/admin/users/admin-users-audit-log-pending"
 import { AdminUsersPending } from "~/src/presentation/components/custom/admin/users/admin-users-pending"
-import { clearStoredLayouts } from "~/src/presentation/components/custom/data-grid/__test__/fixtures/data-grid"
 
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
 import countriesMessages from "~/messages/en-US/countries.json"
 import navigationAuthMessages from "~/messages/en-US/navigation.auth.json"
 import auditLogMessages from "~/messages/en-US/pages.admin.users.audit-log.json"
 import usersMessages from "~/messages/en-US/pages.admin.users.json"
+import { ROUTES } from "~/src/routes"
 import { routeTree } from "~/src/routeTree.gen"
 
-vi.mock(import("@tanstack/react-router"), async (importOriginal) => {
-  const { memo } = await import("react")
-
-  return { ...(await importOriginal()), Outlet: memo(() => null) }
-})
-
 vi.mock(import("~/src/lib/files/download"), { spy: true })
-
-vi.mock(import("~/src/hooks/use-mobile"), () => ({ useIsMobile: () => false }))
 
 const { actions, details, table } = auditLogMessages
 const GRACE = { email: "grace@example.com", name: "Grace Hopper" }
@@ -48,7 +39,7 @@ const ADA = { email: "ada@example.com", name: "Ada Lovelace" }
 const FIXTURE_MOMENT = fixtureDate.toISOString()
 
 const entry = (overrides: Partial<AuditLog["listRow"]> = {}): AuditLog["listRow"] => ({
-  action: AUDIT_LOG_ACTION.IMPERSONATE,
+  action: AUDIT_LOG.ACTION.IMPERSONATE,
   actor: GRACE,
   actorId: "grace",
   banExpiresAt: null,
@@ -71,45 +62,38 @@ const withoutAccounts = (row: AuditLog["listRow"]): AuditLog["listRow"] => ({
 })
 
 const ENTRIES = [
-  entry({ action: AUDIT_LOG_ACTION.BAN, banExpiresAt: fixtureDate, banReason: "Card testing", country: "DE", id: "ban" }),
-  entry({ action: AUDIT_LOG_ACTION.BAN, id: "permanent-ban" }),
-  entry({ action: AUDIT_LOG_ACTION.SET_ROLE, id: "promotion", role: ROLE_CODES.ADMIN }),
-  entry({ action: AUDIT_LOG_ACTION.SET_ROLE, id: "external", role: "external-role" }),
-  withoutAccounts(entry({ action: AUDIT_LOG_ACTION.DELETE, id: "deletion" })),
+  entry({ action: AUDIT_LOG.ACTION.BAN, banExpiresAt: fixtureDate, banReason: "Card testing", country: "DE", id: "ban" }),
+  entry({ action: AUDIT_LOG.ACTION.BAN, id: "permanent-ban" }),
+  entry({ action: AUDIT_LOG.ACTION.SET_ROLE, id: "promotion", role: AUTH.ROLE.ADMIN }),
+  entry({ action: AUDIT_LOG.ACTION.SET_ROLE, id: "external", role: "external-role" }),
+  withoutAccounts(entry({ action: AUDIT_LOG.ACTION.DELETE, id: "deletion" })),
 ]
 
-const cellsOf = (row: HTMLElement): string[] =>
-  within(row)
-    .getAllByRole("cell")
-    .map((cell) => matchedText(cell.textContent))
+const renderAuditLog = (rows: AuditLog["listRow"][]) =>
+  renderPage({
+    account: { role: AUTH.ROLE.ADMIN },
+    path: ROUTES.ADMIN.USERS.AUDIT_LOG,
 
-const renderAuditLog = (rows: readonly AuditLog["listRow"][]) => {
-  const queryClient = adminQueryClient()
-  queryClient.setQueryData(getAuditLogPageQuery().queryKey, { rows: [...rows], total: rows.length })
-  queryClient.setQueryData(getAuditLogPageQuery({ pageSize: MAX_PAGE_SIZE }).queryKey, { rows: [...rows], total: rows.length })
-
-  return renderAdminPage({ Page: AuditLogRoute.options.component, path: "/admin/users/audit-log", queryClient })
-}
-
-afterEach(() => {
-  vi.restoreAllMocks()
-  clearStoredLayouts()
-})
+    seed: (queryClient) => {
+      queryClient.setQueryData(getAuditLogPageQuery().queryKey, { rows, total: rows.length })
+      queryClient.setQueryData(getAuditLogPageQuery({ pageSize: PAGINATION.PAGE_SIZE.MAX }).queryKey, { rows, total: rows.length })
+    },
+  })
 
 describe("audit log page", () => {
-  it("selects the audit log tab", () => {
-    renderAdminPage({ Page: UsersLayoutRoute.options.component, path: "/admin/users/audit-log" })
+  it("selects the audit log tab", async () => {
+    await renderAuditLog([])
 
     expect(screen.getByRole("tab", { name: navigationAuthMessages.userTabs.auditLog })).toHaveAttribute("aria-selected", "true")
   })
 
-  it("lists who did what to which account, with the reason and end of a ban and the new role, and links the accounts that still exist", () => {
-    renderAuditLog(ENTRIES)
+  it("lists who did what to which account, with the reason and end of a ban and the new role, and links the accounts that still exist", async () => {
+    await renderAuditLog(ENTRIES)
 
     expect(screen.getByRole("heading", { level: 2, name: auditLogMessages.title })).toBeVisible()
 
-    const [, ban, permanentBan, promotion, external, deletion] = screen.getAllByRole("row")
-    const when = "Jan 1, 2025, 12:00 PM UTC"
+    const [ban, permanentBan, promotion, external, deletion] = bodyRows()
+    const when = "Jan 1, 2025, 1:00 PM GMT+1"
     const people = `${GRACE.name}${GRACE.email}${ADA.name}${ADA.email}`
 
     expect(cellsOf(present(ban))).toStrictEqual([
@@ -129,17 +113,17 @@ describe("audit log page", () => {
       `${table.deletedAccount}gone`,
       table.none,
     ])
-    expect(within(present(ban)).getByRole("link", { name: ADA.name })).toHaveAttribute("href", "/admin/users/ada")
-    expect(within(present(ban)).getByRole("link", { name: GRACE.name })).toHaveAttribute("href", "/admin/users/grace")
+    expect(within(present(ban)).getByRole("link", { name: ADA.name })).toHaveAttribute("href", `${ROUTES.ADMIN.USERS.INDEX}/ada`)
+    expect(within(present(ban)).getByRole("link", { name: GRACE.name })).toHaveAttribute("href", `${ROUTES.ADMIN.USERS.INDEX}/grace`)
   })
 
-  it("names the order a refund and the newsletter issue a send apply to by their IDs", () => {
-    renderAuditLog([
-      { ...entry({ action: AUDIT_LOG_ACTION.REFUND, id: "refund", targetId: "order-1" }), target: undefined },
-      { ...entry({ action: AUDIT_LOG_ACTION.SEND_NEWSLETTER, id: "newsletter", targetId: "issue-1" }), target: undefined },
+  it("names the order a refund and the newsletter issue a send apply to by their IDs", async () => {
+    await renderAuditLog([
+      { ...entry({ action: AUDIT_LOG.ACTION.REFUND, id: "refund", targetId: "order-1" }), target: undefined },
+      { ...entry({ action: AUDIT_LOG.ACTION.SEND_NEWSLETTER, id: "newsletter", targetId: "issue-1" }), target: undefined },
     ])
 
-    const [, refund, newsletter] = screen.getAllByRole("row")
+    const [refund, newsletter] = bodyRows()
 
     expect(cellsOf(present(refund)).slice(2, 5)).toStrictEqual([
       actions.refund,
@@ -154,22 +138,18 @@ describe("audit log page", () => {
   })
 
   it("shows the request's country when the admin turns the column on", async () => {
-    const user = userEvent.setup()
-    renderAuditLog(ENTRIES.slice(0, 2))
+    const { user } = await renderAuditLog(ENTRIES.slice(0, 2))
 
-    await user.click(screen.getByRole("button", { name: gridMessages.toolbar.columns }))
-    await user.click(screen.getByRole("menuitemcheckbox", { name: table.headers.country }))
-    await user.keyboard("{Escape}")
+    await showColumn({ name: table.headers.country, user })
 
-    const [, ban, permanentBan] = screen.getAllByRole("row", { hidden: true })
+    const [ban, permanentBan] = bodyRows()
 
     expect(cellsOf(present(ban)).at(-1)).toBe(countriesMessages.DE)
     expect(cellsOf(present(permanentBan)).at(-1)).toBe(table.noCountry)
   })
 
   it("filters by time, action, actor and account, and offers every action", async () => {
-    const user = userEvent.setup()
-    renderAuditLog([])
+    const { user } = await renderAuditLog([])
 
     expect(screen.getByRole("searchbox", { name: auditLogMessages.search })).toBeVisible()
 
@@ -208,42 +188,30 @@ describe("audit log page", () => {
     ])
   })
 
-  it("says that nothing is recorded yet while no filter is set", () => {
-    renderAuditLog([])
+  it("says that nothing is recorded yet while no filter is set", async () => {
+    await renderAuditLog([])
 
     expect(screen.getByRole("status")).toHaveTextContent(auditLogMessages.empty)
   })
 
   it("exports each entry with its accounts, action, details and country", async () => {
-    vi.mocked(downloadFile).mockReset().mockReturnValue()
-    const user = userEvent.setup()
-    renderAuditLog([present(ENTRIES[0]), withoutAccounts(entry())])
+    vi.mocked(downloadFile).mockReturnValue()
+    const { user } = await renderAuditLog([present(ENTRIES[0]), withoutAccounts(entry())])
 
-    await user.click(screen.getByRole("button", { name: gridMessages.toolbar.columns }))
-    await user.click(screen.getByRole("menuitemcheckbox", { name: table.headers.country }))
-    await user.keyboard("{Escape}")
-    await waitFor(() => {
-      expect(screen.queryByRole("menu")).not.toBeInTheDocument()
-    })
-    await user.click(screen.getByRole("button", { name: gridMessages.toolbar.export }))
+    await showColumn({ name: table.headers.country, user })
 
-    await waitFor(() => {
-      expect(downloadFile).toHaveBeenCalledOnce()
-    })
-
-    expect(vi.mocked(downloadFile).mock.calls[0]?.[0].content.split("\r\n")).toStrictEqual([
-      "﻿Time,Action,By,Target,Details,Country",
+    await expect(exportedLines(user)).resolves.toStrictEqual([
+      "Time,Action,By,Target,Details,Country",
       `${FIXTURE_MOMENT},Banned,Grace Hopper <grace@example.com>,Ada Lovelace <ada@example.com>,"Card testing · Until Jan 1, 2025",DE`,
       `${FIXTURE_MOMENT},Impersonation started,gone,gone,,`,
-      "",
     ])
   })
 })
 
 describe("audit log skeleton", () => {
   it.each([
-    ["/admin/users/audit-log", AdminPending],
-    ["/pl-PL/admin/users/audit-log", AdminUsersPending],
+    [ROUTES.ADMIN.USERS.AUDIT_LOG, AdminPending],
+    [localizePathname({ locale: I18N.SUPPORTED_LOCALE.PL_PL, pathname: ROUTES.ADMIN.USERS.AUDIT_LOG }), AdminUsersPending],
   ])("renders the skeleton of the page at %s", (path, Layout) => {
     const page = markupOf(<AdminUsersAuditLogPending />)
     const { container } = renderWithRouter({ router: createTestRouter({ path, routeTree }), ui: <Layout /> })

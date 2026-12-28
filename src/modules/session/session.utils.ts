@@ -1,46 +1,36 @@
-import * as zod from "zod"
+import type { Query } from "@tanstack/react-query"
 
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
-import { BROWSERS, MOBILE_USER_AGENT_PATTERN, SESSION_LIFETIME, SYSTEMS } from "~/src/modules/session/session.constants"
+import { SESSION } from "~/src/modules/session/session.constants"
 import type { Session } from "~/src/modules/session/session.types"
 
-interface SessionDevice {
-  readonly browser: string
-  readonly isMobile: boolean
-  readonly os: string
-}
+const nameIn = ({
+  patterns,
+  userAgent,
+}: {
+  readonly patterns: readonly { readonly name: string; readonly pattern: RegExp }[]
+  readonly userAgent: string
+}): string | undefined => patterns.find(({ pattern }) => pattern.test(userAgent))?.name
 
-interface UserAgentPattern {
-  readonly name: string
-  readonly pattern: RegExp
-}
-
-const nameIn = ({ patterns, userAgent }: { readonly patterns: readonly UserAgentPattern[]; readonly userAgent: string }): string =>
-  patterns.find(({ pattern }) => pattern.test(userAgent))?.name ?? ""
-
-export const sessionDevice = (session: Pick<Session["select"], "userAgent">): SessionDevice => {
+export const sessionDevice = (session: Pick<Session["select"], "userAgent">) => {
   const userAgent = session.userAgent ?? ""
 
   return {
-    browser: nameIn({ patterns: BROWSERS, userAgent }),
-    isMobile: MOBILE_USER_AGENT_PATTERN.test(userAgent),
-    os: nameIn({ patterns: SYSTEMS, userAgent }),
+    browser: nameIn({ patterns: SESSION.BROWSERS, userAgent }),
+    isMobile: SESSION.MOBILE_USER_AGENT_PATTERN.test(userAgent),
+    os: nameIn({ patterns: SESSION.SYSTEMS, userAgent }),
   }
 }
 
-const sessionRefreshSchema = zod.object({
-  data: zod.object({ expiresAt: zod.date() }),
-  session: zod.object({ createdAt: zod.date() }),
-})
-
-export const capSessionExpiry = <Data extends object>({ data, session }: { readonly data: Data; readonly session: unknown }): Data => {
-  const refresh = sessionRefreshSchema.safeParse({ data, session })
-
-  if (refresh.success) {
-    const end = new Date(refresh.data.session.createdAt.getTime() + SESSION_LIFETIME.ABSOLUTE_SECONDS * MILLISECONDS_PER_SECOND)
-
-    return refresh.data.data.expiresAt > end ? { ...data, expiresAt: end } : data
+export const awaitsConfirmation = ({
+  awaitsSignIn,
+  state,
+}: {
+  readonly awaitsSignIn: boolean
+  readonly state: Pick<Query<Session["current"]>["state"], "data" | "dataUpdatedAt">
+}): boolean => {
+  if (state.data) {
+    return !state.data.user.emailVerified
   }
 
-  return data
+  return awaitsSignIn && state.dataUpdatedAt > 0
 }

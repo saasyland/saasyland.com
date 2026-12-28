@@ -4,16 +4,16 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { LICENSE_STATUS } from "~/src/modules/license/license.constants"
-import { quickStartStep } from "~/src/modules/license/license.quick-start"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+import { LICENSE } from "~/src/modules/license/license.constants"
+import { quickStartStep } from "~/src/modules/license/license.utils"
 import { licenseSetupQuery } from "~/src/modules/license/use-cases/get-current-license"
 
-import { AnchorButton } from "~/src/presentation/components/shadcn/button/anchor-button"
+import { AnchorButton } from "~/src/presentation/components/shadcn/button"
 import { LinkButton } from "~/src/presentation/components/shadcn/button/link-button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
 import { CommandLine } from "~/src/presentation/components/custom/app/command-line"
-import { LICENSE_SETUP_ID } from "~/src/presentation/components/custom/app/license/get-started"
 
 import { ROUTES } from "~/src/routes"
 
@@ -22,11 +22,11 @@ const route = getRouteApi("/app/")
 export const QuickStart = (): JSX.Element | undefined => {
   const t = useTranslations("pages.license")
 
-  const { checkoutId = "" } = route.useSearch()
+  const { checkoutId } = route.useSearch()
 
   const { license } = useSuspenseQuery(licenseSetupQuery).data
 
-  if (license?.status !== LICENSE_STATUS.ACTIVE || checkoutId !== "") {
+  if (license?.status !== LICENSE.STATUS.ACTIVE || checkoutId) {
     return
   }
 
@@ -44,7 +44,7 @@ export const QuickStart = (): JSX.Element | undefined => {
         <CommandLine isCommand value={line.command} />
       </CardContent>
       <CardFooter className="flex-wrap gap-2">
-        <LinkButton hash={LICENSE_SETUP_ID} size="sm" to={ROUTES.APP.LICENSE} variant="outline">
+        <LinkButton hash={ELEMENT_IDS.LICENSE_SETUP} size="sm" to={ROUTES.APP.LICENSE} variant="outline">
           {t("quickStart.steps")}
         </LinkButton>
         <AnchorButton href={ROUTES.DOCS.CLI} size="sm" variant="ghost">

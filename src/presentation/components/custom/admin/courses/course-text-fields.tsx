@@ -1,5 +1,7 @@
 import type { ComponentProps, JSX } from "react"
 
+import { COURSE } from "~/src/modules/course/course.constants"
+
 import { CourseFieldError } from "~/src/presentation/components/custom/admin/courses/course-field-error"
 import { CourseTranslationField } from "~/src/presentation/components/custom/admin/courses/course-translation-field"
 import { FormLanguages } from "~/src/presentation/components/custom/admin/form-languages"
@@ -30,7 +32,7 @@ export const CourseTextFields = <TText extends string>({
         </TranslationsSheet>
       </FormLanguages>
       {fields.map((text) => {
-        const TextField = text.id === "title" ? LocalizedTextField : LocalizedTextAreaField
+        const TextField = text.id === COURSE.TEXT.TITLE ? LocalizedTextField : LocalizedTextAreaField
         const id = `${idPrefix}-${text.id}-${locale}`
 
         return (

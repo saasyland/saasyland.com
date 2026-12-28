@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { BLOG_ARCHIVE } from "~/src/data/blog"
+import { BLOG } from "~/src/modules/_core/constants/blog"
 
 import { revealArchive } from "~/src/lib/blog/reveal-archive"
 
@@ -11,7 +11,7 @@ const RESTING_TOP = HEADER_HEIGHT + SECTION_MARGIN
 const placeArchive = (top: number) => {
   const scrollIntoView = vi.fn<(options?: boolean | ScrollIntoViewOptions) => void>()
   const archive = document.createElement("section")
-  archive.id = BLOG_ARCHIVE.SECTION_ID
+  archive.id = BLOG.ARCHIVE.SECTION_ID
   archive.style.scrollMarginTop = `${SECTION_MARGIN}px`
   archive.getBoundingClientRect = () => new DOMRect(0, top, 0, 0)
   archive.scrollIntoView = scrollIntoView
@@ -26,7 +26,7 @@ afterEach(() => {
   document.documentElement.removeAttribute("style")
 })
 
-describe("revealArchive", () => {
+describe(revealArchive, () => {
   it.each([
     { position: "behind the header", top: RESTING_TOP - 1 },
     { position: "below the upper half of the window", top: window.innerHeight / 2 + 1 },

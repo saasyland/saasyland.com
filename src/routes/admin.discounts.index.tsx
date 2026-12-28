@@ -5,11 +5,10 @@ import { useTranslations } from "use-intl/react"
 
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { polarDiscountsQuery } from "~/src/integrations/polar/polar.discounts"
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { attemptAsync } from "~/src/lib/errors/result"
-import { pageHead } from "~/src/lib/seo/seo"
+import { pageHead } from "~/src/lib/seo/page-head"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
@@ -20,8 +19,6 @@ import { PolarDiscountGridPending } from "~/src/presentation/components/custom/a
 import { PageHeader } from "~/src/presentation/components/custom/page/page-header"
 
 import { ADMIN_PAGE_CLASS } from "~/src/presentation/styles/classes/page"
-
-import { ROUTES } from "~/src/routes"
 
 const DiscountsPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.discounts")
@@ -45,24 +42,15 @@ const DiscountsPage = (): JSX.Element => {
   )
 }
 
-const NAMESPACE = "pages.admin.discounts"
-
 export const Route = createFileRoute("/admin/discounts/")({
   beforeLoad: requirePermission({ product: ["read"] }),
   component: DiscountsPage,
 
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
+  loader: ({ context }) => {
     void attemptAsync(() => context.queryClient.query({ ...polarDiscountsQuery, staleTime: "static" }))
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-
-    return { locale, metadata }
   },
 
-  head: pageHead(ROUTES.ADMIN.DISCOUNTS),
+  head: pageHead,
   pendingComponent: AdminDiscountsPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.ADMIN.DISCOUNTS },
 })

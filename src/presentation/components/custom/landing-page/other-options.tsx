@@ -1,17 +1,17 @@
 import type { JSX } from "react"
 
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { PRICING } from "~/src/modules/_core/constants/pricing"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
-import { TIER_SUPPORT_VALUES } from "~/src/data/license"
-import { CONSULTING_HOURLY_RATE } from "~/src/data/marketing"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
+import { AnchorButton } from "~/src/presentation/components/shadcn/button"
 import { ButtonGroup } from "~/src/presentation/components/shadcn/button-group"
-import { AnchorButton } from "~/src/presentation/components/shadcn/button/anchor-button"
 
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
 import { Github } from "~/src/presentation/components/custom/icons/github"
@@ -27,7 +27,7 @@ const SECONDARY_ACTION_CLASSES =
 
 export const OtherOptions = (): JSX.Element => {
   const t = useTranslations("pages.landing.pricing")
-  const format = useFormatter()
+  const format = useFormat()
 
   return (
     <div>
@@ -50,7 +50,7 @@ export const OtherOptions = (): JSX.Element => {
             </ButtonGroup>
           }
           body={t("repository-facts.free.body", REPOSITORY_FACTS)}
-          figure={format.number(FREE_PRICE, CURRENCY_FORMAT)}
+          figure={format.currency({ amount: FREE_PRICE, format: I18N.FORMATS.number.price })}
           id="free"
           label={t("repository-facts.free.label")}
           period={t("repository-facts.free.period")}
@@ -65,8 +65,8 @@ export const OtherOptions = (): JSX.Element => {
               {t("license.consulting.cta")}
             </a>
           }
-          body={t("license.consulting.body", TIER_SUPPORT_VALUES)}
-          figure={format.number(CONSULTING_HOURLY_RATE, CURRENCY_FORMAT)}
+          body={t("license.consulting.body", PRICING.TIER_SUPPORT_VALUES)}
+          figure={format.currency({ amount: PRICING.CONSULTING_HOURLY_RATE, format: I18N.FORMATS.number.price })}
           id="consulting"
           label={t("license.consulting.label")}
           period={t("license.consulting.period")}

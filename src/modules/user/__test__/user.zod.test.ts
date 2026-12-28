@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
+import { accountZodSchemas } from "~/src/modules/account/account.zod"
 import { userZodSchemas } from "~/src/modules/user/user.zod"
 
 const USER_ID = "00000000-0000-7000-8000-000000000001"
@@ -17,13 +18,13 @@ describe("user zod schemas", () => {
         email: "user@example.com",
         name: "User",
         password: "SecretPass1!",
-        role: ROLE_CODES.CUSTOMER,
+        role: AUTH.ROLE.CUSTOMER,
       }).success,
     ).toBe(true)
   })
 
   it("creates an account only with an initial password and a known role", () => {
-    const account = { email: "user@example.com", name: "User", password: "SecretPass1!", role: ROLE_CODES.CUSTOMER }
+    const account = { email: "user@example.com", name: "User", password: "SecretPass1!", role: AUTH.ROLE.CUSTOMER }
 
     expect(userZodSchemas.createUser.safeParse({ ...account, password: undefined }).success).toBe(false)
     expect(userZodSchemas.createUser.safeParse({ ...account, role: "owner" }).success).toBe(false)
@@ -40,10 +41,10 @@ describe("user zod schemas", () => {
   })
 
   it("accepts a strong password on set user password form", () => {
-    expect(userZodSchemas.setUserPasswordForm.safeParse({ newPassword: "SecretPass1!" }).success).toBe(true)
+    expect(accountZodSchemas.setPassword.safeParse({ newPassword: "SecretPass1!" }).success).toBe(true)
   })
 
   it("rejects a weak password on set user password form", () => {
-    expect(userZodSchemas.setUserPasswordForm.safeParse({ newPassword: "weak" }).success).toBe(false)
+    expect(accountZodSchemas.setPassword.safeParse({ newPassword: "weak" }).success).toBe(false)
   })
 })

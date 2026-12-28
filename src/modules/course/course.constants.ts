@@ -1,63 +1,30 @@
-import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
-import { BYTES_PER_MEGABYTE } from "~/src/modules/_core/constants/file-size"
-import {
-  LOCALIZED_LIST_ITEM_MAX_LENGTH,
-  LOCALIZED_LIST_MAX_ITEMS,
-  LOCALIZED_TEXT_MAX_LENGTH,
-} from "~/src/modules/_core/constants/localized-text"
-import { SECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
-import { SLUG_MAX_LENGTH } from "~/src/modules/_core/constants/zod-fields"
-import { LESSON_ATTACHMENT_MAX_MEGABYTES } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
-import { LESSON_DESCRIPTION_MAX_LENGTH, LESSON_KEY_MOMENTS_MAX_ITEMS } from "~/src/modules/lesson/lesson.constants"
-import { VIDEO_UPLOAD_MAX_GIGABYTES } from "~/src/modules/video-upload/video-upload.constants"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { LOCALIZED_TEXT } from "~/src/modules/_core/constants/localized-text"
+import { TIME } from "~/src/modules/_core/constants/time"
+import { ZOD_FIELDS } from "~/src/modules/_core/constants/zod-fields"
+import { LESSON_ATTACHMENT } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
+import { VIDEO_UPLOAD } from "~/src/modules/video-upload/video-upload.constants"
 
 import { APP_SLUG } from "~/src/presentation/branding"
 
-export const COURSE_COVER_COPY_WIDTH = { LARGE: 960, MEDIUM: 640, SMALL: 480 } as const
-export const COURSE_COVER_EDGE_CACHE_NAME = "covers"
-export const COURSE_COVER_FIELD_PREFIX = "image-"
-export const COURSE_COVER_MAX_MEGABYTES = 10
-export const COURSE_COVER_MAX_BYTES = COURSE_COVER_MAX_MEGABYTES * BYTES_PER_MEGABYTE
-export const COURSE_COVER_QUALITY = 0.82
-export const COURSE_COVER_SIZE = { height: 900, width: 1600 } as const
+const COVER_COPY_WIDTH = { LARGE: 960, MEDIUM: 640, SMALL: 480 } as const
 
-export const COURSE_COVER_SOURCE_TYPES = {
-  avif: CONTENT_TYPE.AVIF,
-  jpeg: CONTENT_TYPE.JPEG,
-  png: CONTENT_TYPE.PNG,
-  webp: CONTENT_TYPE.WEBP,
+const COVER_SIZE = { height: 900, width: 1600 } as const
+
+const COVER_SOURCE_TYPES = {
+  avif: HTTP.CONTENT_TYPE.AVIF,
+  jpeg: HTTP.CONTENT_TYPE.JPEG,
+  png: HTTP.CONTENT_TYPE.PNG,
+  webp: HTTP.CONTENT_TYPE.WEBP,
 } as const
 
-export const COURSE_COVER_STORED_TYPES = {
-  jpg: COURSE_COVER_SOURCE_TYPES.jpeg,
-  webp: COURSE_COVER_SOURCE_TYPES.webp,
+const CURRICULUM_ROW = {
+  CHAPTER: "chapter",
+  LESSON: "lesson",
 } as const
 
-export const COURSE_COVER_UPLOADS_PER_MINUTE = 10
-export const COURSE_COVER_UPLOAD_RATE_LIMIT = { max: COURSE_COVER_UPLOADS_PER_MINUTE, window: SECONDS_PER_MINUTE } as const
-
-export const COURSE_COVER_WIDTHS = [
-  COURSE_COVER_COPY_WIDTH.SMALL,
-  COURSE_COVER_COPY_WIDTH.MEDIUM,
-  COURSE_COVER_COPY_WIDTH.LARGE,
-  COURSE_COVER_SIZE.width,
-] as const
-
-export const COURSE_CURRICULUM_FILE = "content/courses/saasy-land-courses.json"
-
-export const COURSE_DOCUMENT = {
-  FORMAT: "courses",
-  VERSION: 1,
-} as const
-
-export const COURSE_DOCUMENT_ENTITIES = ["courses", "chapters", "lessons", "links"] as const
-
-export const COURSE_DOCUMENT_INVALID = { message: "documentInvalid", path: "" }
-export const COURSE_DOCUMENT_MAX_LENGTH = 2_000_000
-export const COURSE_DOCUMENT_MEDIA_TYPE = "application/json"
-export const COURSE_EDITOR_SCOPE_ID = "course-editor"
-
-export const COURSE_ICON = {
+const ICON = {
   BOOK_OPEN: "book-open",
   BOT: "bot",
   CODE: "code",
@@ -70,120 +37,131 @@ export const COURSE_ICON = {
   SPARKLES: "sparkles",
 } as const
 
-export const COURSE_ICONS = [
-  COURSE_ICON.BOOK_OPEN,
-  COURSE_ICON.ROCKET,
-  COURSE_ICON.MAP,
-  COURSE_ICON.BOT,
-  COURSE_ICON.MESSAGES_SQUARE,
-  COURSE_ICON.SCALE,
-  COURSE_ICON.CODE,
-  COURSE_ICON.LAYERS,
-  COURSE_ICON.SHIELD_CHECK,
-  COURSE_ICON.SPARKLES,
-] as const
-
-export const COURSE_ID_FIELD = "courseId"
-
-export const COURSE_IMPORT = {
-  INVALID: "invalid",
-  VALID: "valid",
-} as const
-
-export const COURSE_IMPORTS_PER_MINUTE = 10
-export const COURSE_IMPORT_PROBLEMS_MAX = 20
-export const COURSE_IMPORT_RATE_LIMIT = { max: COURSE_IMPORTS_PER_MINUTE, window: SECONDS_PER_MINUTE } as const
-
-export const COURSE_KIND = {
+const KIND = {
   COURSE: "course",
   PROJECT: "project",
   TUTORIAL: "tutorial",
 } as const
 
-export const COURSE_KINDS = [COURSE_KIND.COURSE, COURSE_KIND.TUTORIAL, COURSE_KIND.PROJECT] as const
-
-export const COURSE_LEVEL = {
+const LEVEL = {
   ADVANCED: "advanced",
   BEGINNER: "beginner",
   INTERMEDIATE: "intermediate",
 } as const
 
-export const COURSE_LEVELS = [COURSE_LEVEL.BEGINNER, COURSE_LEVEL.INTERMEDIATE, COURSE_LEVEL.ADVANCED] as const
-
-export const COURSE_MODE = {
-  ONLINE: "Online",
-} as const
-
-export const COURSE_MUTATION_KEYS = {
-  CREATE: ["course", "createCourse"],
-  DELETE: ["course", "deleteCourses"],
-  EXPORT: ["course", "exportCourses"],
-  IMPORT: ["course", "importCourses"],
-  MOVE: ["course", "moveCourse"],
-  REMOVE_COVER: ["course", "removeCourseCover"],
-  REORDER_CURRICULUM: ["course", "reorderCurriculum"],
-  UPDATE: ["course", "updateCourse"],
-  UPLOAD_COVER: ["course", "uploadCourseCover"],
-} as const
-
-export const COURSE_OFFER_CATEGORY = {
-  FREE: "Free",
-  PAID: "Paid",
-  PARTIALLY_FREE: "Partially Free",
-} as const
-
-export const COURSE_QUERY_KEYS = {
-  ALL: ["course"],
-  CATALOGUE: ["course", "catalogue"],
-  CURRENT: ["course", "getCurrentCourses"],
-  DETAIL: ["course", "detail"],
-  EDITOR: ["course", "getCourseEditor"],
-  LIST: ["course", "getCourses"],
-  SEARCH: ["course", "searchCourses"],
-  SHOWCASE: ["course", "showcase"],
-} as const
-
-export const COURSE_SLUG_FIELD = { controlId: "course-slug", message: "courseSlugTaken" } as const
-
-export const COURSE_SORT_COLUMNS = ["kind", "status", "lessons", "updatedAt"] as const
-export const COURSE_STALE_MS = 60_000
-
-export const COURSE_STATUS = {
+const STATUS = {
   DRAFT: "draft",
   PUBLISHED: "published",
 } as const
 
-export const COURSE_STATUSES = [COURSE_STATUS.DRAFT, COURSE_STATUS.PUBLISHED] as const
-
-export const COURSE_VALIDATION_PARAMS: Record<string, Record<string, number>> = {
-  coverTooLarge: { max: COURSE_COVER_MAX_MEGABYTES },
-  descriptionTooLong: { max: LESSON_DESCRIPTION_MAX_LENGTH },
-  fileTooLarge: { max: LESSON_ATTACHMENT_MAX_MEGABYTES },
-  itemTooLong: { max: LOCALIZED_LIST_ITEM_MAX_LENGTH },
-  slugTooLong: { max: SLUG_MAX_LENGTH },
-  textTooLong: { max: LOCALIZED_TEXT_MAX_LENGTH },
-  tooManyItems: { max: LOCALIZED_LIST_MAX_ITEMS },
-  tooManyKeyMoments: { max: LESSON_KEY_MOMENTS_MAX_ITEMS },
-  videoTooLarge: { max: VIDEO_UPLOAD_MAX_GIGABYTES },
-}
-
-export const CURRICULUM_ROW = {
-  CHAPTER: "chapter",
-  LESSON: "lesson",
-} as const
-
-export const CURRICULUM_DRAG_TYPES = {
-  [CURRICULUM_ROW.CHAPTER]: `application/x-${APP_SLUG}-chapter`,
-  [CURRICULUM_ROW.LESSON]: `application/x-${APP_SLUG}-lesson`,
-} as const
-
-const SHOWCASE_LESSON_COLUMNS = 2
-
-const SHOWCASE_LESSON_ROWS = 3
-
-export const COURSE_SHOWCASE = {
-  COURSES: 5,
-  LESSONS: SHOWCASE_LESSON_COLUMNS * SHOWCASE_LESSON_ROWS,
-  LESSON_COLUMNS: SHOWCASE_LESSON_COLUMNS,
-  PHONE_LESSONS: SHOWCASE_LESSON_ROWS,
+export const COURSE = {
+  COVER: {
+    COPY_WIDTH: COVER_COPY_WIDTH,
+    EDGE_CACHE_NAME: "covers",
+    FIELD_PREFIX: "image-",
+    QUALITY: 0.82,
+    SIZE: COVER_SIZE,
+    SOURCE_TYPES: COVER_SOURCE_TYPES,
+    STORED_TYPES: {
+      jpg: COVER_SOURCE_TYPES.jpeg,
+      webp: COVER_SOURCE_TYPES.webp,
+    },
+    UPLOAD_RATE_LIMIT: { max: 10, window: TIME.SECONDS_PER_MINUTE },
+    WIDTHS: [COVER_COPY_WIDTH.SMALL, COVER_COPY_WIDTH.MEDIUM, COVER_COPY_WIDTH.LARGE, COVER_SIZE.width],
+  },
+  CURRICULUM_DRAG_TYPES: {
+    [CURRICULUM_ROW.CHAPTER]: `application/x-${APP_SLUG}-chapter`,
+    [CURRICULUM_ROW.LESSON]: `application/x-${APP_SLUG}-lesson`,
+  },
+  CURRICULUM_FILE: "content/courses/saasy-land-courses.json",
+  CURRICULUM_ROW,
+  DOCUMENT: {
+    FORMAT: "courses",
+    VERSION: 1,
+  },
+  DOCUMENT_ENTITIES: ["courses", "chapters", "lessons", "links"],
+  DOCUMENT_INVALID: { message: "documentInvalid", path: "" },
+  DOCUMENT_MAX_LENGTH: 2_000_000,
+  DOCUMENT_MEDIA_TYPE: "application/json",
+  EDITOR_SCOPE_ID: "course-editor",
+  ICON,
+  ICONS: [
+    ICON.BOOK_OPEN,
+    ICON.ROCKET,
+    ICON.MAP,
+    ICON.BOT,
+    ICON.MESSAGES_SQUARE,
+    ICON.SCALE,
+    ICON.CODE,
+    ICON.LAYERS,
+    ICON.SHIELD_CHECK,
+    ICON.SPARKLES,
+  ],
+  ID_FIELD: "courseId",
+  IMPORT: {
+    INVALID: "invalid",
+    VALID: "valid",
+  },
+  IMPORT_PROBLEMS_MAX: 20,
+  IMPORT_RATE_LIMIT: { max: 10, window: TIME.SECONDS_PER_MINUTE },
+  KIND,
+  KINDS: [KIND.COURSE, KIND.TUTORIAL, KIND.PROJECT],
+  LEVEL,
+  LEVELS: [LEVEL.BEGINNER, LEVEL.INTERMEDIATE, LEVEL.ADVANCED],
+  LIMITS: {
+    coverMaxMegabytes: 10,
+    descriptionMaxLength: LESSON.DESCRIPTION_MAX_LENGTH,
+    fileMaxMegabytes: LESSON_ATTACHMENT.MAX_MEGABYTES,
+    keyMomentsMaxItems: LESSON.KEY_MOMENTS_MAX_ITEMS,
+    listItemMaxLength: LOCALIZED_TEXT.LIST_ITEM_MAX_LENGTH,
+    listMaxItems: LOCALIZED_TEXT.LIST_MAX_ITEMS,
+    slugMaxLength: ZOD_FIELDS.SLUG_MAX_LENGTH,
+    textMaxLength: LOCALIZED_TEXT.MAX_LENGTH,
+    videoMaxGigabytes: VIDEO_UPLOAD.MAX_GIGABYTES,
+  },
+  MODE: {
+    ONLINE: "Online",
+  },
+  MUTATION_KEYS: {
+    CREATE: ["course", "createCourse"],
+    DELETE: ["course", "deleteCourses"],
+    EXPORT: ["course", "exportCourses"],
+    IMPORT: ["course", "importCourses"],
+    MOVE: ["course", "moveCourse"],
+    REMOVE_COVER: ["course", "removeCourseCover"],
+    REORDER_CURRICULUM: ["course", "reorderCurriculum"],
+    UPDATE: ["course", "updateCourse"],
+    UPLOAD_COVER: ["course", "uploadCourseCover"],
+  },
+  OFFER_CATEGORY: {
+    FREE: "Free",
+    PAID: "Paid",
+    PARTIALLY_FREE: "Partially Free",
+  },
+  QUERY_KEYS: {
+    ALL: ["course"],
+    CATALOGUE: ["course", "catalogue"],
+    CURRENT: ["course", "getCurrentCourses"],
+    DETAIL: ["course", "detail"],
+    EDITOR: ["course", "getCourseEditor"],
+    LIST: ["course", "getCourses"],
+    SEARCH: ["course", "searchCourses"],
+    SHOWCASE: ["course", "showcase"],
+  },
+  SHOWCASE: {
+    COURSES: 5,
+    LESSONS: 6,
+    LESSON_COLUMNS: 2,
+    PHONE_LESSONS: 3,
+  },
+  SLUG_FIELD: { controlId: "course-slug", message: "courseSlugTaken" },
+  SORT_COLUMNS: ["kind", "status", "lessons", "updatedAt"],
+  STALE_MS: 60_000,
+  STATUS,
+  STATUSES: [STATUS.DRAFT, STATUS.PUBLISHED],
+  TEXT: {
+    DESCRIPTION: "description",
+    SUMMARY: "summary",
+    TITLE: "title",
+  },
 } as const

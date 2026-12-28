@@ -3,19 +3,17 @@ import { createHash } from "node:crypto"
 import { existsSync, lstatSync, readFileSync, readdirSync, readlinkSync, realpathSync, statSync } from "node:fs"
 import { join, sep } from "node:path"
 import process from "node:process"
-import * as zod from "zod"
 
-import { AGENTS_SKILLS, SKILL_FILE } from "~/src/modules/_core/constants/agent-files"
+import { AGENT_FILES } from "~/src/modules/_core/constants/agent-files"
+import { DEPENDENCIES } from "~/src/modules/_core/constants/dependencies"
+import { SKILLS } from "~/src/modules/_core/constants/skills"
+import type { Dependencies } from "~/src/modules/_core/types/dependencies"
+import { checksZodSchemas } from "~/src/modules/_core/zod/checks"
 
-import { BUN_LOCK, type Dependency, PACKAGE_JSON, readDependencies } from "~/src/lib/dependencies/packages"
-import { CLAUDE_SKILLS, IGNORE_FILE, SKILL_DESCRIPTION_BUDGET, SKILL_SOURCES, linkTarget } from "~/src/lib/dependencies/skills"
+import { totalOf } from "~/src/lib/collections/total"
+import { readDependencies } from "~/src/lib/dependencies/packages"
+import { linkTarget } from "~/src/lib/dependencies/skills"
 import {
-  type PackageVersions,
-  SKILLS_LOCK,
-  SKILLS_SYNC_COMMAND,
-  SKILLS_UPDATE_COMMAND,
-  SKILL_PACKAGES,
-  type SkillsLock,
   documentedDependencies,
   ownSkills,
   readRecordedVersions,
@@ -34,16 +32,6 @@ const NUL_BYTE = 0
 const EXCLUDED_FILES = new Set(["metadata.json"])
 const EXCLUDED_DIRECTORIES = new Set([".git", "__pycache__", "__pypackages__"])
 
-const skillFrontmatterSchema = zod.object({
-  description: zod.string().min(1),
-  "disable-model-invocation": zod.boolean().default(false),
-})
-
-interface SkillFile {
-  readonly content: Buffer
-  readonly path: Buffer
-}
-
 const isExcluded = ({ isDirectory, name }: { readonly isDirectory: boolean; readonly name: string }): boolean =>
   EXCLUDED_FILES.has(name) || (isDirectory && EXCLUDED_DIRECTORIES.has(name))
 
@@ -58,19 +46,20 @@ const normalizeLineEndings = (content: Buffer): Buffer => {
 const isInside = ({ path, root }: { readonly path: string; readonly root: string }): boolean =>
   path === root || path.startsWith(`${root}${sep}`)
 
-interface Walk {
-  readonly ancestors: ReadonlySet<string>
-  readonly prefix: string
-  readonly root: string
-}
-
 const collectFiles = ({
   directory,
   walk: { ancestors, prefix, root },
 }: {
   readonly directory: string
-  readonly walk: Walk
-}): SkillFile[] => {
+  readonly walk: {
+    readonly ancestors: ReadonlySet<string>
+    readonly prefix: string
+    readonly root: string
+  }
+}): {
+  readonly content: Buffer
+  readonly path: Buffer
+}[] => {
   const real = realpathSync(directory)
 
   if (ancestors.has(real)) {
@@ -118,9 +107,9 @@ export const skillFolderHash = (directory: string): string => {
   return hash.digest("hex")
 }
 
-const isSkillSource = (source: string): boolean => Object.hasOwn(SKILL_SOURCES, source)
+const isSkillSource = (source: string): boolean => Object.hasOwn(SKILLS.SOURCES, source)
 
-export const sourceProblems = (skills: SkillsLock): string[] => {
+export const sourceProblems = (skills: Dependencies["skillsLock"]): string[] => {
   const locked = new Set(Object.values(skills).map(({ source }) => source))
 
   return [
@@ -128,11 +117,11 @@ export const sourceProblems = (skills: SkillsLock): string[] => {
       .filter((source) => !isSkillSource(source))
       .map(
         (source) =>
-          `${source} is in ${SKILLS_LOCK} but not in SKILL_SOURCES (src/lib/dependencies/skills.ts): add the packages its skills document`,
+          `${source} is in ${SKILLS.LOCK_FILE} but not in SKILL_SOURCES (src/lib/dependencies/skills.ts): add the packages its skills document`,
       ),
-    ...Object.keys(SKILL_SOURCES)
+    ...Object.keys(SKILLS.SOURCES)
       .filter((source) => !locked.has(source))
-      .map((source) => `${source} is in SKILL_SOURCES but no skill in ${SKILLS_LOCK} comes from it: remove it`),
+      .map((source) => `${source} is in SKILL_SOURCES but no skill in ${SKILLS.LOCK_FILE} comes from it: remove it`),
   ]
 }
 
@@ -150,31 +139,36 @@ const versionProblem = ({
   }
 
   if (current && recorded) {
-    return [`${name} is ${current} in ${BUN_LOCK}, but the agent skills were last updated for ${recorded}: run ${SKILLS_UPDATE_COMMAND}`]
+    return [
+      `${name} is ${current} in ${DEPENDENCIES.FILE.BUN_LOCK}, but the agent skills were last updated for ${recorded}: run ${SKILLS.COMMAND.UPDATE}`,
+    ]
   }
 
   if (current) {
-    return [`${name} ${current} has no version in ${SKILL_PACKAGES}: run ${SKILLS_UPDATE_COMMAND}`]
+    return [`${name} ${current} has no version in ${SKILLS.PACKAGES_FILE}: run ${SKILLS.COMMAND.UPDATE}`]
   }
 
-  return [`${SKILL_PACKAGES} records ${name}, which no skill source documents: run ${SKILLS_UPDATE_COMMAND}`]
+  return [`${SKILLS.PACKAGES_FILE} records ${name}, which no skill source documents: run ${SKILLS.COMMAND.UPDATE}`]
 }
 
 export const packageProblems = ({
   dependencies,
   recorded,
 }: {
-  readonly dependencies: readonly Dependency[]
-  readonly recorded: PackageVersions
+  readonly dependencies: readonly Dependencies["dependency"][]
+  readonly recorded: Dependencies["packageVersions"]
 }): string[] => {
   const current = skillPackageVersions(dependencies)
   const names = [...new Set([...Object.keys(current), ...Object.keys(recorded)])].toSorted((left, right) => left.localeCompare(right))
 
   return [
-    ...Object.entries(SKILL_SOURCES).flatMap(([source, { packages }]) =>
+    ...Object.entries(SKILLS.SOURCES).flatMap(([source, { packages }]) =>
       packages
         .filter((pattern) => documentedDependencies({ dependencies, patterns: [pattern] }).length === 0)
-        .map((pattern) => `${source} documents ${pattern}, which ${PACKAGE_JSON} does not list: remove it from SKILL_SOURCES`),
+        .map(
+          (pattern) =>
+            `${source} documents ${pattern}, which ${DEPENDENCIES.FILE.PACKAGE_JSON} does not list: remove it from SKILL_SOURCES`,
+        ),
     ),
     ...names.flatMap((name) => versionProblem({ current: current[name], name, recorded: recorded[name] })),
   ]
@@ -182,21 +176,21 @@ export const packageProblems = ({
 
 const holdsNestedSkills = ({ directory, name }: { readonly directory: string; readonly name: string }): boolean =>
   statSync(join(directory, name)).isDirectory() &&
-  readdirSync(join(directory, name)).some((child) => existsSync(join(directory, name, child, SKILL_FILE)))
+  readdirSync(join(directory, name)).some((child) => existsSync(join(directory, name, child, AGENT_FILES.SKILL.FILE)))
 
 const unexpectedEntry = ({ directory, name }: { readonly directory: string; readonly name: string }): string => {
   if (holdsNestedSkills({ directory, name })) {
-    return `${AGENTS_SKILLS}/${name} holds skills a folder deeper than ${AGENTS_SKILLS}/<name>/${SKILL_FILE}, where agents do not find them: run ${SKILLS_SYNC_COMMAND}`
+    return `${AGENT_FILES.AGENTS.SKILLS}/${name} holds skills a folder deeper than ${AGENT_FILES.AGENTS.SKILLS}/<name>/${AGENT_FILES.SKILL.FILE}, where agents do not find them: run ${SKILLS.COMMAND.SYNC}`
   }
 
-  return `${AGENTS_SKILLS}/${name} is not in ${SKILLS_LOCK}: run ${SKILLS_SYNC_COMMAND}`
+  return `${AGENT_FILES.AGENTS.SKILLS}/${name} is not in ${SKILLS.LOCK_FILE}: run ${SKILLS.COMMAND.SYNC}`
 }
 
 const linksToSkill = ({ directory, name }: { readonly directory: string; readonly name: string }): boolean =>
   lstatSync(join(directory, name)).isSymbolicLink() && readlinkSync(join(directory, name)) === linkTarget(name)
 
 const isVendorEntry = ({ name, own }: { readonly name: string; readonly own: readonly string[] }): boolean =>
-  name !== IGNORE_FILE && !own.includes(name)
+  name !== SKILLS.IGNORE_FILE && !own.includes(name)
 
 const linkProblems = ({
   names,
@@ -207,7 +201,7 @@ const linkProblems = ({
   readonly own: readonly string[]
   readonly root: string
 }): string[] => {
-  const directory = join(root, CLAUDE_SKILLS)
+  const directory = join(root, SKILLS.CLAUDE_DIRECTORY)
 
   if (existsSync(directory)) {
     const locked = new Set(names)
@@ -216,14 +210,16 @@ const linkProblems = ({
     return [
       ...names
         .filter((name) => !present.has(name) || !linksToSkill({ directory, name }))
-        .map((name) => `${CLAUDE_SKILLS}/${name} does not link to ${AGENTS_SKILLS}/${name}: run ${SKILLS_SYNC_COMMAND}`),
+        .map(
+          (name) => `${SKILLS.CLAUDE_DIRECTORY}/${name} does not link to ${AGENT_FILES.AGENTS.SKILLS}/${name}: run ${SKILLS.COMMAND.SYNC}`,
+        ),
       ...[...present]
         .filter((name) => !locked.has(name) && isVendorEntry({ name, own }))
-        .map((name) => `${CLAUDE_SKILLS}/${name} is not a locked skill: run ${SKILLS_SYNC_COMMAND}`),
+        .map((name) => `${SKILLS.CLAUDE_DIRECTORY}/${name} is not a locked skill: run ${SKILLS.COMMAND.SYNC}`),
     ]
   }
 
-  return [`${CLAUDE_SKILLS} is missing: run ${SKILLS_SYNC_COMMAND}`]
+  return [`${SKILLS.CLAUDE_DIRECTORY} is missing: run ${SKILLS.COMMAND.SYNC}`]
 }
 
 const installedSkillProblem = ({
@@ -237,58 +233,58 @@ const installedSkillProblem = ({
 }): string[] => {
   const path = join(directory, name)
 
-  if (!existsSync(join(path, SKILL_FILE))) {
-    return [`${AGENTS_SKILLS}/${name}/${SKILL_FILE} is missing: run ${SKILLS_SYNC_COMMAND}`]
+  if (!existsSync(join(path, AGENT_FILES.SKILL.FILE))) {
+    return [`${AGENT_FILES.AGENTS.SKILLS}/${name}/${AGENT_FILES.SKILL.FILE} is missing: run ${SKILLS.COMMAND.SYNC}`]
   }
 
   if (skillFolderHash(path) === hash) {
     return []
   }
 
-  return [`${AGENTS_SKILLS}/${name} differs from ${SKILLS_LOCK}: run ${SKILLS_SYNC_COMMAND} to restore it`]
+  return [`${AGENT_FILES.AGENTS.SKILLS}/${name} differs from ${SKILLS.LOCK_FILE}: run ${SKILLS.COMMAND.SYNC} to restore it`]
 }
 
-interface Description {
-  readonly length: number
-  readonly problems: readonly string[]
-}
-
-const skillDescription = ({ directory, name }: { readonly directory: string; readonly name: string }): Description => {
-  const source = readFileSync(join(directory, name, SKILL_FILE), "utf8")
-  const parsed = skillFrontmatterSchema.safeParse(frontmatter(source).data)
+const skillDescription = ({ directory, name }: { readonly directory: string; readonly name: string }) => {
+  const source = readFileSync(join(directory, name, AGENT_FILES.SKILL.FILE), "utf8")
+  const parsed = checksZodSchemas.checkSkillsSkillFrontmatter.safeParse(frontmatter(source).data)
 
   if (parsed.success) {
     return { length: parsed.data["disable-model-invocation"] ? 0 : parsed.data.description.length, problems: [] }
   }
 
-  return { length: 0, problems: [`${AGENTS_SKILLS}/${name}/${SKILL_FILE} has no description, so agents cannot tell when to use it`] }
+  return {
+    length: 0,
+    problems: [`${AGENT_FILES.AGENTS.SKILLS}/${name}/${AGENT_FILES.SKILL.FILE} has no description, so agents cannot tell when to use it`],
+  }
 }
 
 export const descriptionProblems = ({ directory, names }: { readonly directory: string; readonly names: readonly string[] }): string[] => {
   const descriptions = names
-    .filter((name) => existsSync(join(directory, name, SKILL_FILE)))
+    .filter((name) => existsSync(join(directory, name, AGENT_FILES.SKILL.FILE)))
     .map((name) => skillDescription({ directory, name }))
-  const characters = descriptions.reduce((total, { length }) => total + length, 0)
+  const characters = totalOf({ rows: descriptions, value: ({ length }) => length })
   const problems = descriptions.flatMap((description) => description.problems)
 
-  if (characters <= SKILL_DESCRIPTION_BUDGET) {
+  if (characters <= SKILLS.DESCRIPTION_BUDGET) {
     return problems
   }
 
   return [
     ...problems,
-    `The skills' descriptions take ${characters} characters, more than the ${SKILL_DESCRIPTION_BUDGET} that fit in an agent's skill listing: drop skills from ${SKILLS_LOCK}`,
+    `The skills' descriptions take ${characters} characters, more than the ${SKILLS.DESCRIPTION_BUDGET} that fit in an agent's skill listing: drop skills from ${SKILLS.LOCK_FILE}`,
   ]
 }
 
-export const ignoreFileProblems = ({ root, skills }: { readonly root: string; readonly skills: SkillsLock }): string[] =>
-  [AGENTS_SKILLS, CLAUDE_SKILLS]
+export const ignoreFileProblems = ({ root, skills }: { readonly root: string; readonly skills: Dependencies["skillsLock"] }): string[] =>
+  [AGENT_FILES.AGENTS.SKILLS, SKILLS.CLAUDE_DIRECTORY]
     .filter((directory) => {
-      const path = join(root, directory, IGNORE_FILE)
+      const path = join(root, directory, SKILLS.IGNORE_FILE)
 
       return !existsSync(path) || readFileSync(path, "utf8") !== vendorIgnore(skills)
     })
-    .map((directory) => `${directory}/${IGNORE_FILE} must ignore exactly the skills in ${SKILLS_LOCK}: run ${SKILLS_SYNC_COMMAND}`)
+    .map(
+      (directory) => `${directory}/${SKILLS.IGNORE_FILE} must ignore exactly the skills in ${SKILLS.LOCK_FILE}: run ${SKILLS.COMMAND.SYNC}`,
+    )
 
 export const installProblems = ({
   own,
@@ -297,9 +293,9 @@ export const installProblems = ({
 }: {
   readonly own: readonly string[]
   readonly root: string
-  readonly skills: SkillsLock
+  readonly skills: Dependencies["skillsLock"]
 }): string[] => {
-  const directory = join(root, AGENTS_SKILLS)
+  const directory = join(root, AGENT_FILES.AGENTS.SKILLS)
   const names = Object.keys(skills).toSorted((left, right) => left.localeCompare(right))
 
   if (names.some((name) => existsSync(join(directory, name)))) {

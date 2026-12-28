@@ -2,12 +2,12 @@ import type { ComponentProps, JSX } from "react"
 
 import { Link } from "@tanstack/react-router"
 
-import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
+import type { Fumadocs } from "~/src/integrations/fumadocs/fumadocs.types"
 
 import { blogPostLink } from "~/src/lib/blog/blog-link"
 
 interface PostRailItemProps extends Omit<ComponentProps<"li">, "children"> {
-  readonly post: Pick<BlogPostSummary, "title" | "url">
+  readonly post: Pick<Fumadocs["blogPostSummary"], "title" | "url">
 }
 
 export const PostRailItem = ({ post: { title, url }, ...props }: PostRailItemProps): JSX.Element => (

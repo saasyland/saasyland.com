@@ -79,12 +79,12 @@
     "create": "Utwórz kod",
     "created": "Utworzono kod {code} w Polarze",
     "validations": {
-      "amountTooLow": "Podaj kwotę co najmniej {min}.",
-      "codeFormat": "Kod musi mieć od {min, number} do {max, number} liter i cyfr, bez spacji.",
+      "amountTooLow": "Podaj kwotę co najmniej {minimumAmount}.",
+      "codeFormat": "Kod musi mieć od {codeMinLength, number} do {codeMaxLength, number} liter i cyfr, bez spacji.",
       "codeTaken": "Inny rabat używa już tego kodu.",
       "countInvalid": "Podaj liczbę całkowitą większą od zera.",
       "nameRequired": "Nadaj rabatowi nazwę.",
-      "percentRange": "Podaj liczbę całkowitą od {min, number} do {max, number}."
+      "percentRange": "Podaj liczbę całkowitą od {percentMin, number} do {percentMax, number}."
     }
   },
   "delete": {

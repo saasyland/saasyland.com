@@ -3,9 +3,11 @@ import type { JSX } from "react"
 import { Card, CardContent, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
+import { UserOrdersPending } from "~/src/presentation/components/custom/admin/payments/user-orders-pending"
 import { RowActionPending } from "~/src/presentation/components/custom/admin/row-action-pending"
 import { UserDetailsPending } from "~/src/presentation/components/custom/admin/users/user-details-pending"
-import { UserProfileSectionsPending } from "~/src/presentation/components/custom/admin/users/user-profile-sections-pending"
+import { UserLicensePending } from "~/src/presentation/components/custom/admin/users/user-license-pending"
+import { UserWithdrawalsPending } from "~/src/presentation/components/custom/admin/users/user-withdrawals-pending"
 
 export const AdminUserProfilePending = (): JSX.Element => (
   <div aria-busy="true" className="flex min-h-0 w-full flex-1 flex-col gap-6 pb-6">
@@ -22,7 +24,9 @@ export const AdminUserProfilePending = (): JSX.Element => (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,24rem)_1fr]">
       <div className="flex min-w-0 flex-col gap-6">
         <UserDetailsPending />
-        <UserProfileSectionsPending />
+        <UserLicensePending />
+        <UserWithdrawalsPending />
+        <UserOrdersPending />
       </div>
       <Card>
         <CardHeader className="border-b">

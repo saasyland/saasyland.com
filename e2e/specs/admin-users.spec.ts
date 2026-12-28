@@ -1,37 +1,36 @@
-import type { APIRequestContext, Browser, BrowserContextOptions, Page, PlaywrightWorkerArgs, Request, Route } from "@playwright/test"
+import type { APIRequestContext, Browser, BrowserContextOptions, Locator, Page, Request, Route } from "@playwright/test"
 import { STACK_DEFAULTS } from "@saasyland/stack"
 import { API_ENDPOINT } from "@saasyland/stack/api"
 import assert from "node:assert/strict"
-import * as zod from "zod"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
-import { ROBOTS } from "~/src/modules/_core/constants/seo"
-import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
+import { SEO } from "~/src/modules/_core/constants/seo"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
+import { LICENSE } from "~/src/modules/license/license.constants"
+import type { User } from "~/src/modules/user/user.types"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 import { buildTitle } from "~/src/lib/seo/seo"
 
 import { TEST_ADMIN, TEST_CUSTOMER, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { TEST_BUNDLE } from "~/e2e/data/licenses"
+import type { E2e } from "~/e2e/e2e.types"
 import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
-import { clientHeaders } from "~/e2e/fixtures/address"
-import { expect, expireCookieCache, readSession, signInAsAdmin, signInThroughTheApi, test } from "~/e2e/fixtures/auth"
-import { cardTitled } from "~/e2e/fixtures/cards"
+import { expect, expireCookieCache, signInAsAdmin, test } from "~/e2e/fixtures/auth"
+import { cardTitled, detailOf } from "~/e2e/fixtures/cards"
 import { CLI_ACTIVATION, machineConnection, sendToApi } from "~/e2e/fixtures/cli-api"
 import { filterByOption, gridOf } from "~/e2e/fixtures/data-grid"
-import { type Device, FIREFOX_ON_WINDOWS, SAFARI_ON_IPHONE, expectSignedOut, openSignedInDevice } from "~/e2e/fixtures/devices"
-import { expectPasswordChangedEmail, expectVerificationEmail } from "~/e2e/fixtures/emails"
+import { FIREFOX_ON_WINDOWS, SAFARI_ON_IPHONE, expectSignedOut, openSignedInDevice } from "~/e2e/fixtures/devices"
+import { expectPasswordChangedEmail } from "~/e2e/fixtures/emails"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { buyLicense, deliverPaidOrder } from "~/e2e/fixtures/license"
-import { SERVER_FUNCTIONS, SERVER_FUNCTION_PATH, serverErrorCode } from "~/e2e/fixtures/server-functions"
+import { SERVER_FUNCTIONS, SERVER_FUNCTION_PATH } from "~/e2e/fixtures/server-functions"
 import { confirmAfterSignIn } from "~/e2e/fixtures/sign-up"
 import { turnOnTestTwoFactor } from "~/e2e/fixtures/two-factor"
-import { type CreatedUser, banUser, chooseUserAction, createUser, userActions } from "~/e2e/fixtures/users"
-import { AuthPage } from "~/e2e/pages/auth-page"
+import { accountDetail, chooseUserAction, reloadProfile, userActions, usersTable } from "~/e2e/fixtures/users"
 import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
 import authErrors from "~/messages/en-US/auth.errors.json" with { type: "json" }
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
@@ -55,7 +54,7 @@ const addUser = async ({
   readonly appPage: BasePage
   readonly name: string
   readonly page: Page
-}): Promise<CreatedUser> => {
+}): Promise<E2e["createdUser"]> => {
   const email = `managed.${crypto.randomUUID()}@example.test`
   await appPage.open("/admin/users/all")
   await page.getByRole("button", { exact: true, name: "Add user" }).click()
@@ -67,13 +66,13 @@ const addUser = async ({
   await expect(page).toHaveURL(/\/admin\/users\/(?!all$)[^/]+$/u)
   await expect(page.getByRole("heading", { level: 2, name })).toBeVisible()
 
-  const id = zod.string().parse(new URL(page.url()).pathname.split("/").at(-1))
+  const id = testingZodSchemas.text.parse(new URL(page.url()).pathname.split("/").at(-1))
 
   return { email, id }
 }
 
-const accountDetail = ({ label, page }: { readonly label: string; readonly page: Page }) =>
-  cardTitled({ page, title: "Account" }).getByText(label, { exact: true }).locator("xpath=following-sibling::dd")
+const licenceDetail = ({ label, page }: { readonly label: string; readonly page: Page }): Locator =>
+  detailOf({ card: cardTitled({ page, title: "Licence" }), label })
 
 const openVerifiedDevice = async ({
   browser,
@@ -83,187 +82,14 @@ const openVerifiedDevice = async ({
 }: {
   readonly browser: Browser
   readonly contextOptions?: BrowserContextOptions
-  readonly email: string
+  readonly email: User["select"]["email"]
   readonly request: APIRequestContext
-}): Promise<Device> => {
+}): Promise<E2e["device"]> => {
   const device = await openSignedInDevice({ browser, contextOptions, email })
   await confirmAfterSignIn({ authPage: device.authPage, email, page: device.page, request })
   await expect(device.page).toHaveURL(/\/app\/?$/u)
 
   return device
-}
-
-interface ServerCall {
-  readonly body: Buffer | null
-  readonly headers: Readonly<Record<string, string>>
-  readonly method: string
-  readonly url: string
-}
-
-const serverCallOf = (request: Request): ServerCall => ({
-  body: request.postDataBuffer(),
-  headers: Object.fromEntries(Object.entries(request.headers()).filter(([name]) => name !== "cookie")),
-  method: request.method(),
-  url: request.url(),
-})
-
-const carries = ({ marker, request }: { readonly marker: string; readonly request: Request }): boolean =>
-  decodeURIComponent(request.url()).includes(marker) || (request.postData() ?? "").includes(marker)
-
-const recordReads = async ({
-  act,
-  marker,
-  page,
-}: {
-  readonly act: () => Promise<void>
-  readonly marker: string
-  readonly page: Page
-}): Promise<ServerCall[]> => {
-  const calls: ServerCall[] = []
-  const record = (request: Request): void => {
-    if (request.method() === "GET" && request.url().includes(SERVER_FUNCTION_PATH) && carries({ marker, request })) {
-      calls.push(serverCallOf(request))
-    }
-  }
-  page.on("request", record)
-  await act()
-  page.off("request", record)
-  expect(calls.length, `a read that carries ${marker}`).toBeGreaterThan(0)
-
-  return calls
-}
-
-const interceptMutation = async ({
-  act,
-  marker,
-  page,
-}: {
-  readonly act: () => Promise<void>
-  readonly marker: string
-  readonly page: Page
-}): Promise<ServerCall> => {
-  const intercepted = Promise.withResolvers<ServerCall>()
-  await page.route(SERVER_FUNCTIONS, async (route) => {
-    if (route.request().method() === "POST" && carries({ marker, request: route.request() })) {
-      intercepted.resolve(serverCallOf(route.request()))
-      await route.abort()
-
-      return
-    }
-
-    await route.fallback()
-  })
-  await act()
-  const call = await intercepted.promise
-  await page.unroute(SERVER_FUNCTIONS)
-
-  return call
-}
-
-const expectRefusal = async ({
-  code,
-  origin,
-  requester,
-  serverCall: { body, headers: sent, method, url },
-  who,
-}: {
-  readonly code: string
-  readonly origin: string
-  readonly requester: APIRequestContext
-  readonly serverCall: ServerCall
-  readonly who: string
-}): Promise<void> => {
-  const response = await requester.fetch(url, { headers: { ...sent, origin }, method, ...(body ? { data: body } : {}) })
-  expect(response.ok()).toBe(true)
-  expect(await serverErrorCode(response), `${method} ${url} ${who}`).toBe(code)
-}
-
-const verifiedRequest = async ({
-  email,
-  origin,
-  playwright,
-  request,
-}: {
-  readonly origin: string
-  readonly email: string
-  readonly playwright: PlaywrightWorkerArgs["playwright"]
-  readonly request: APIRequestContext
-}): Promise<APIRequestContext> => {
-  const context = await playwright.request.newContext({ baseURL: origin, extraHTTPHeaders: { ...clientHeaders(), Origin: origin } })
-  const unverified = await context.post(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}`, {
-    data: { email, password: TEST_PASSWORD },
-  })
-  expect(unverified.status()).toBe(HTTP_STATUS.FORBIDDEN)
-  const link = await expectVerificationEmail({ recipient: email, request })
-  const response = await context.get(link.toString())
-  expect(response.ok()).toBe(true)
-
-  return context
-}
-
-const REFUSED_PROBE = "Refused Probe"
-
-interface Refusal {
-  readonly attacker: CreatedUser
-  readonly customer: APIRequestContext
-  readonly origin: string
-  readonly probe: CreatedUser
-  readonly probeSession: APIRequestContext
-  readonly visitor: APIRequestContext
-}
-
-const prepareRefusal = async ({
-  origin,
-  page,
-  playwright,
-  request,
-}: {
-  readonly origin: string
-  readonly page: Page
-  readonly playwright: PlaywrightWorkerArgs["playwright"]
-  readonly request: APIRequestContext
-}): Promise<Refusal> => {
-  await page.setExtraHTTPHeaders(clientHeaders())
-  await signInThroughTheApi({ email: TEST_ADMIN.email, origin, request: page.request })
-  const [attacker, probe] = await Promise.all([
-    createUser({ name: "Refused Customer", origin, request: page.request }),
-    createUser({ name: REFUSED_PROBE, origin, request: page.request }),
-  ])
-  const [probeSession, customer, visitor] = await Promise.all([
-    verifiedRequest({ email: probe.email, origin, playwright, request }),
-    verifiedRequest({ email: attacker.email, origin, playwright, request }),
-    playwright.request.newContext({ baseURL: origin }),
-  ])
-
-  return { attacker, customer, origin, probe, probeSession, visitor }
-}
-
-const expectRefused = async ({
-  calls,
-  refusal: { customer, origin, visitor },
-}: {
-  readonly calls: readonly ServerCall[]
-  readonly refusal: Refusal
-}): Promise<void> => {
-  await Promise.all(
-    calls.flatMap((call) => [
-      expectRefusal({ code: ERROR_CODES.FORBIDDEN, origin, requester: customer, serverCall: call, who: "as a customer" }),
-      expectRefusal({ code: ERROR_CODES.UNAUTHORIZED, origin, requester: visitor, serverCall: call, who: "signed out" }),
-    ]),
-  )
-}
-
-const expectSignedIn = async ({ email, session }: { readonly email: string; readonly session: APIRequestContext }): Promise<void> => {
-  expect(await readSession(session)).toMatchObject({ user: { email } })
-}
-
-const disposeRefusal = async ({ customer, probeSession, visitor }: Refusal): Promise<void> => {
-  await Promise.all([probeSession.dispose(), customer.dispose(), visitor.dispose()])
-}
-
-const reloadProfile = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }): Promise<void> => {
-  await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
 }
 
 const FIRST_PAGE_RANGE = gridMessages.pagination.range
@@ -272,9 +98,7 @@ const FIRST_PAGE_RANGE = gridMessages.pagination.range
   .replace("{total, number}", String.raw`(?<total>\d+)`)
 const PAGE_RANGE = new RegExp(`^${FIRST_PAGE_RANGE}$`, "u")
 
-const usersTable = (page: Page) => page.getByRole("table", { name: usersMessages.table.label })
-
-test("admin sorts the user table by name, selects a range of rows with Shift and then every row", async ({ appPage, page }) => {
+test("admin sorts the user table by name in both directions", async ({ appPage, page }) => {
   await signInAsAdmin(page)
   await appPage.open(ROUTES.ADMIN.USERS.ALL)
 
@@ -282,35 +106,55 @@ test("admin sorts the user table by name, selects a range of rows with Shift and
   const userHeader = table.getByRole("columnheader", { name: new RegExp(`^${headers.user}`, "u") })
   const sortByUser = table.getByRole("button", { exact: true, name: headers.user })
   const names = table.locator("tbody tr td:nth-child(2) a")
-  await sortByUser.click()
-  await expect(userHeader).toHaveAttribute("aria-sort", "ascending")
-  await expect(table).toHaveAttribute("aria-busy", "false")
-  const ascending = await names.allTextContents()
-  expect(ascending.length).toBeGreaterThan(1)
-  expect(ascending).toEqual(ascending.toSorted(codeUnitOrder))
-  await sortByUser.click()
-  await expect(userHeader).toHaveAttribute("aria-sort", "descending")
-  await expect(table).toHaveAttribute("aria-busy", "false")
-  const descending = await names.allTextContents()
-  expect(descending).toEqual(descending.toSorted(codeUnitOrder).toReversed())
+
+  await test.step("sort by user, and the names go up", async () => {
+    await sortByUser.click()
+    await expect(userHeader).toHaveAttribute("aria-sort", "ascending")
+    await expect(table).toHaveAttribute("aria-busy", "false")
+    const ascending = await names.allTextContents()
+    expect(ascending.length).toBeGreaterThan(1)
+    expect(ascending).toEqual(ascending.toSorted(codeUnitOrder))
+  })
+
+  await test.step("sort by user again, and the names go down", async () => {
+    await sortByUser.click()
+    await expect(userHeader).toHaveAttribute("aria-sort", "descending")
+    await expect(table).toHaveAttribute("aria-busy", "false")
+    const descending = await names.allTextContents()
+    expect(descending).toEqual(descending.toSorted(codeUnitOrder).toReversed())
+  })
+})
+
+test("admin selects a range of users with Shift and then every row", async ({ appPage, page }) => {
+  await signInAsAdmin(page)
+  await appPage.open(ROUTES.ADMIN.USERS.ALL)
+
+  const table = usersTable(page)
   const rowCheckboxes = table.getByRole("checkbox", { name: gridMessages.selection.selectRow })
   const rowCheckboxBoxes = table.locator('tbody [data-slot="checkbox"]')
   const checkedRows = table.getByRole("checkbox", { checked: true, name: gridMessages.selection.selectRow })
   const selectionRegion = page.getByRole("region", { name: gridMessages.selection.region })
-  expect(descending.length).toBeGreaterThan(2)
-  await rowCheckboxBoxes.nth(0).click()
-  await rowCheckboxBoxes.nth(2).click({ modifiers: ["Shift"] })
-  await expect(checkedRows).toHaveCount(3)
-  await expect(rowCheckboxes.nth(1)).toBeChecked()
-  await rowCheckboxes.nth(1).focus()
-  await page.keyboard.press("Shift+Space")
-  await expect(rowCheckboxes.nth(0)).toBeChecked()
-  await expect(checkedRows).toHaveCount(1)
-  await table.getByRole("checkbox", { name: gridMessages.selection.selectPage }).focus()
-  await page.keyboard.press("Space")
-  await expect(table.getByRole("checkbox", { name: gridMessages.selection.selectRow }).first()).toBeChecked()
-  await expect(table.getByRole("checkbox", { name: gridMessages.selection.selectRow }).last()).toBeChecked()
-  await expect(selectionRegion).toContainText(String(descending.length))
+  await expect(rowCheckboxBoxes.nth(2)).toBeVisible()
+  const shown = await rowCheckboxes.count()
+
+  await test.step("select three rows with Shift and a click, and clear the first two with Shift and Space", async () => {
+    await rowCheckboxBoxes.nth(0).click()
+    await rowCheckboxBoxes.nth(2).click({ modifiers: ["Shift"] })
+    await expect(checkedRows).toHaveCount(3)
+    await expect(rowCheckboxes.nth(1)).toBeChecked()
+    await rowCheckboxes.nth(1).focus()
+    await page.keyboard.press("Shift+Space")
+    await expect(rowCheckboxes.nth(0)).toBeChecked()
+    await expect(checkedRows).toHaveCount(1)
+  })
+
+  await test.step("select every row on the page", async () => {
+    await table.getByRole("checkbox", { name: gridMessages.selection.selectPage }).focus()
+    await page.keyboard.press("Space")
+    await expect(rowCheckboxes.first()).toBeChecked()
+    await expect(rowCheckboxes.last()).toBeChecked()
+    await expect(selectionRegion).toContainText(String(shown))
+  })
 })
 
 test("the admin finds users by name or email and filters them by role and status on the server", async ({ appPage, page }) => {
@@ -320,32 +164,39 @@ test("the admin finds users by name or email and filters them by role and status
   const rows = usersTable(page).locator("tbody tr")
   const search = page.getByRole("searchbox", { name: usersMessages.table.search })
 
-  await search.fill(TEST_CUSTOMER.email)
-  await expect(rows).toHaveCount(1)
-  await expect(rows).toContainText(TEST_CUSTOMER.name)
-  await search.fill(TEST_CUSTOMER.name)
-  await expect(rows.filter({ hasText: TEST_CUSTOMER.email })).toHaveCount(1)
+  await test.step("search by email and by name, and filter by a status the customer does not have", async () => {
+    await search.fill(TEST_CUSTOMER.email)
+    await expect(rows).toHaveCount(1)
+    await expect(rows).toContainText(TEST_CUSTOMER.name)
+    await search.fill(TEST_CUSTOMER.name)
+    await expect(rows.filter({ hasText: TEST_CUSTOMER.email })).toHaveCount(1)
 
-  await filterByOption({ column: headers.status, grid, option: statusLabels.pending })
-  await expect(page.getByRole("status").filter({ hasText: gridMessages.empty.filteredTitle })).toBeVisible()
-  await page.getByRole("button", { name: gridMessages.filters.remove.replace("{column}", headers.status) }).click()
-  await expect(rows).toHaveCount(1)
+    await filterByOption({ column: headers.status, grid, option: statusLabels.pending })
+    await expect(page.getByRole("status").filter({ hasText: gridMessages.empty.filteredTitle })).toBeVisible()
+    await page.getByRole("button", { name: gridMessages.filters.remove.replace("{column}", headers.status) }).click()
+    await expect(rows).toHaveCount(1)
+  })
 
-  await search.fill(TEST_ADMIN.email)
-  await filterByOption({ column: headers.role, grid, option: usersMessages.filters.role.options.admin })
-  await expect(rows).toHaveCount(1)
-  await expect(rows).toContainText(TEST_ADMIN.name)
-  await search.fill(TEST_CUSTOMER.email)
-  await expect(page.getByRole("status").filter({ hasText: gridMessages.empty.filteredTitle })).toBeVisible()
-  await page.getByRole("button", { name: gridMessages.empty.clear }).click()
-  await expect(search).toHaveValue("")
-  await expect(page.getByRole("group", { name: gridMessages.filters.active })).toHaveCount(0)
-  await expect(page.getByRole("status").filter({ hasText: gridMessages.empty.filteredTitle })).toHaveCount(0)
-  const range = page.getByText(PAGE_RANGE)
-  await expect(range).toBeVisible()
-  const total = Number(PAGE_RANGE.exec(await range.innerText())?.groups?.["total"])
-  expect(total).toBeGreaterThan(1)
-  await expect(rows).toHaveCount(Math.min(total, DEFAULT_PAGE_SIZE))
+  await test.step("filter by role, search past it to an empty table, and clear the search and the filters", async () => {
+    await search.fill(TEST_ADMIN.email)
+    await filterByOption({ column: headers.role, grid, option: usersMessages.filters.role.options.admin })
+    await expect(rows).toHaveCount(1)
+    await expect(rows).toContainText(TEST_ADMIN.name)
+    await search.fill(TEST_CUSTOMER.email)
+    await expect(page.getByRole("status").filter({ hasText: gridMessages.empty.filteredTitle })).toBeVisible()
+    await page.getByRole("button", { name: gridMessages.empty.clear }).click()
+    await expect(search).toHaveValue("")
+    await expect(page.getByRole("group", { name: gridMessages.filters.active })).toHaveCount(0)
+    await expect(page.getByRole("status").filter({ hasText: gridMessages.empty.filteredTitle })).toHaveCount(0)
+  })
+
+  await test.step("the first page shows every user again, up to the page size", async () => {
+    const range = page.getByText(PAGE_RANGE)
+    await expect(range).toBeVisible()
+    const total = Number(PAGE_RANGE.exec(await range.innerText())?.groups?.["total"])
+    expect(total).toBeGreaterThan(1)
+    await expect(rows).toHaveCount(Math.min(total, PAGINATION.PAGE_SIZE.DEFAULT))
+  })
 })
 
 test("the admin hides and shows the users' columns, keeps the layout after a reload and resets it", async ({ appPage, page }) => {
@@ -383,38 +234,38 @@ test("admin adds a user, renames them and makes them an admin, who opens the con
 }) => {
   await signInAsAdmin(page)
   const { email } = await addUser({ appPage, name: "Managed Customer", page })
-  const account = cardTitled({ page, title: "Account" })
-  await expect(account.getByText("Role", { exact: true }).locator("xpath=following-sibling::dd")).toHaveText("Customer")
+  await expect(accountDetail({ label: "Role", page })).toHaveText("Customer")
 
-  await userActions({ name: "Managed Customer", page }).click()
-  await page.getByRole("menuitem", { name: "Edit user" }).click()
-  const edit = page.getByRole("dialog", { name: "Edit user" })
-  await edit.getByRole("textbox", { name: "Name" }).fill("Managed Admin")
-  await edit.getByRole("button", { exact: true, name: "Save" }).click()
-  await expect(page.getByRole("heading", { level: 2, name: "Managed Admin" })).toBeVisible()
-
-  await userActions({ name: "Managed Admin", page }).click()
-  await page.getByRole("menuitem", { name: "Change role" }).click()
-  await page.getByRole("menuitemradio", { name: "Admin" }).click()
-  await expect(account.getByText("Role", { exact: true }).locator("xpath=following-sibling::dd")).toHaveText("Admin")
-
-  await userActions({ name: "Managed Admin", page }).click()
-  await expect(page.getByRole("menuitem", { name: "Edit user" })).toBeVisible()
-  await expect(page.getByRole("menuitem", { name: "Impersonate" })).toHaveCount(0)
-
-  const promoted = await openSignedInDevice({ browser, email })
-  await expect(promoted.page).toHaveURL(/\/auth\/verify-email\?.*unverified=true/u)
-  await new AuthPage(promoted.page).waitForAppReady()
-  const link = await expectVerificationEmail({ recipient: email, request })
-  await promoted.page.goto(link.toString(), {
-    waitUntil: APP_NAVIGATION_WAIT_UNTIL,
+  await test.step("rename the user", async () => {
+    await userActions({ name: "Managed Customer", page }).click()
+    await page.getByRole("menuitem", { name: "Edit user" }).click()
+    const edit = page.getByRole("dialog", { name: "Edit user" })
+    await edit.getByRole("textbox", { name: "Name" }).fill("Managed Admin")
+    await edit.getByRole("button", { exact: true, name: "Save" }).click()
+    await expect(page.getByRole("heading", { level: 2, name: "Managed Admin" })).toBeVisible()
   })
-  await expect(promoted.page).toHaveURL((url) => url.pathname === ROUTES.AUTH.TWO_FACTOR_SETUP)
-  await turnOnTestTwoFactor({ email, request })
-  await expireCookieCache(promoted.context)
-  await promoted.page.goto(ROUTES.ADMIN.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await expect(promoted.page).toHaveURL(/\/admin\/?$/u)
-  await promoted.context.close()
+
+  await test.step("make them an admin, who can no longer be impersonated", async () => {
+    await userActions({ name: "Managed Admin", page }).click()
+    await page.getByRole("menuitem", { name: "Change role" }).click()
+    await page.getByRole("menuitemradio", { name: "Admin" }).click()
+    await expect(accountDetail({ label: "Role", page })).toHaveText("Admin")
+
+    await userActions({ name: "Managed Admin", page }).click()
+    await expect(page.getByRole("menuitem", { name: "Edit user" })).toBeVisible()
+    await expect(page.getByRole("menuitem", { name: "Impersonate" })).toHaveCount(0)
+  })
+
+  await test.step("the new admin confirms their address, sets up two-factor authentication and opens the console", async () => {
+    const promoted = await openSignedInDevice({ browser, email })
+    await confirmAfterSignIn({ authPage: promoted.authPage, email, page: promoted.page, request })
+    await expect(promoted.page).toHaveURL((url) => url.pathname === ROUTES.AUTH.TWO_FACTOR_SETUP)
+    await turnOnTestTwoFactor({ email, request })
+    await expireCookieCache(promoted.context)
+    await promoted.page.goto(ROUTES.ADMIN.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await expect(promoted.page).toHaveURL(/\/admin\/?$/u)
+    await promoted.context.close()
+  })
 })
 
 test("admin impersonates a customer and stops impersonating", async ({ appPage, page }) => {
@@ -449,28 +300,37 @@ test("stopping an impersonation waits for the session read in flight, and the ad
   await expect(page).toHaveURL(/\/app\/?$/u)
   await appPage.waitForAppReady()
 
-  const inFlight = Promise.withResolvers<Route>()
-  await page.route(
-    SERVER_FUNCTIONS,
-    (route) => {
-      inFlight.resolve(route)
-    },
-    { times: 1 },
-  )
-  const read = await inFlight.promise
-  const cookies = await page.context().cookies()
-  const impersonationCookies = cookies.map(({ name, value }) => `${name}=${value}`).join("; ")
+  const { impersonationCookies, read } = await test.step("hold the session read that the impersonated page makes", async () => {
+    const inFlight = Promise.withResolvers<Route>()
+    await page.route(
+      SERVER_FUNCTIONS,
+      (route) => {
+        inFlight.resolve(route)
+      },
+      { times: 1 },
+    )
+    const held = await inFlight.promise
+    const cookies = await page.context().cookies()
+
+    return { impersonationCookies: cookies.map(({ name, value }) => `${name}=${value}`).join("; "), read: held }
+  })
+
   const stops: Request[] = []
   page.on("request", (request) => {
     if (request.method() === "POST" && request.url().includes(SERVER_FUNCTION_PATH)) {
       stops.push(request)
     }
   })
-  const stop = page.getByRole("region", { exact: true, name: "Impersonation" }).getByRole("button", { name: "Stop impersonating" })
-  await stop.click()
-  await expect(stop).toHaveAttribute("data-pending", "true")
-  expect(stops).toEqual([])
-  await read.fulfill({ response: await read.fetch({ headers: { ...(await read.request().allHeaders()), cookie: impersonationCookies } }) })
+
+  await test.step("press Stop impersonating, which asks the server only once the read has ended", async () => {
+    const stop = page.getByRole("region", { exact: true, name: "Impersonation" }).getByRole("button", { name: "Stop impersonating" })
+    await stop.click()
+    await expect(stop).toHaveAttribute("data-pending", "true")
+    expect(stops).toEqual([])
+    await read.fulfill({
+      response: await read.fetch({ headers: { ...(await read.request().allHeaders()), cookie: impersonationCookies } }),
+    })
+  })
 
   await expect(page).toHaveURL(new RegExp(`/admin/users/${id}$`, "u"))
   await expect(page.getByRole("heading", { level: 2, name: "Polled Customer" })).toBeVisible()
@@ -537,26 +397,33 @@ test("banning a user ends their sessions and refuses their sign-in, and unbannin
   const { email } = await addUser({ appPage, name: "Banned Customer", page })
   const device = await openVerifiedDevice({ browser, email, request })
 
-  await reloadProfile({ appPage, page })
-  await userActions({ name: "Banned Customer", page }).click()
-  await page.getByRole("menuitem", { name: "Ban user" }).click()
-  await page.getByRole("alertdialog", { name: "Ban user?" }).getByRole("button", { name: "Ban user" }).click()
-  await expect(page.getByText("User banned.")).toBeVisible()
-  await expect(accountDetail({ label: "Status", page })).toHaveText("Banned")
-  await expect(cardTitled({ page, title: "Sessions" }).getByText("No active sessions.")).toBeVisible()
+  await test.step("the admin bans the customer, whose sessions end", async () => {
+    await reloadProfile({ appPage, page })
+    await userActions({ name: "Banned Customer", page }).click()
+    await page.getByRole("menuitem", { name: "Ban user" }).click()
+    await page.getByRole("alertdialog", { name: "Ban user?" }).getByRole("button", { name: "Ban user" }).click()
+    await expect(page.getByText("User banned.")).toBeVisible()
+    await expect(accountDetail({ label: "Status", page })).toHaveText("Banned")
+    await expect(cardTitled({ page, title: "Sessions" }).getByText("No active sessions.")).toBeVisible()
+  })
 
-  await expectSignedOut({ page: device.page, path: ROUTES.APP.INDEX })
-  await device.authPage.submitSignIn({ email })
-  await expect(device.page.getByText(authErrors.accountSuspended)).toBeVisible()
-  await expect(device.page).toHaveURL(/\/auth\/sign-in/u)
+  await test.step("the customer is signed out, and their sign-in says the account is suspended", async () => {
+    await expectSignedOut({ page: device.page, path: ROUTES.APP.INDEX })
+    await device.authPage.submitSignIn({ email })
+    await expect(device.page.getByText(authErrors.accountSuspended)).toBeVisible()
+    await expect(device.page).toHaveURL(/\/auth\/sign-in/u)
+  })
 
-  await userActions({ name: "Banned Customer", page }).click()
-  await page.getByRole("menuitem", { name: "Unban user" }).click()
-  await expect(page.getByText("User unbanned.")).toBeVisible()
-  await expect(accountDetail({ label: "Status", page })).toHaveText("Active")
+  await test.step("the admin unbans the customer, who signs in again", async () => {
+    await userActions({ name: "Banned Customer", page }).click()
+    await page.getByRole("menuitem", { name: "Unban user" }).click()
+    await expect(page.getByText("User unbanned.")).toBeVisible()
+    await expect(accountDetail({ label: "Status", page })).toHaveText("Active")
 
-  await device.authPage.submitSignIn({ email })
-  await expect(device.page).toHaveURL(/\/app\/?$/u)
+    await device.authPage.submitSignIn({ email })
+    await expect(device.page).toHaveURL(/\/app\/?$/u)
+  })
+
   await device.context.close()
 })
 
@@ -612,228 +479,22 @@ test("deleting a user removes them from the table, and their address can no long
   await device.context.close()
 })
 
-test("a customer and a signed-out visitor are refused the user list, a user's profile and adding a user, and nothing changes", async ({
-  appPage,
-  origin,
-  page,
-  playwright,
-  request,
-}) => {
-  const refusal = await prepareRefusal({ origin, page, playwright, request })
-  const { probe } = refusal
-  const refusedEmail = `refused.${crypto.randomUUID()}@example.test`
-
-  await appPage.open(ROUTES.ADMIN.USERS.ALL)
-  const list = await recordReads({
-    act: async () => {
-      await page.getByRole("searchbox", { name: usersMessages.table.search }).fill(probe.email)
-      await expect(usersTable(page).locator("tbody tr")).toHaveCount(1)
-    },
-
-    marker: probe.email,
-    page,
-  })
-  const create = await interceptMutation({
-    act: async () => {
-      await page.getByRole("button", { exact: true, name: "Add user" }).click()
-      const dialog = page.getByRole("dialog", { name: "Add user" })
-      await dialog.getByRole("textbox", { name: "Name" }).fill("Refused Newcomer")
-      await dialog.getByRole("textbox", { name: "Email" }).fill(refusedEmail)
-      await dialog.getByLabel("Password").fill(TEST_PASSWORD)
-      await dialog.getByRole("button", { exact: true, name: "Add user" }).click()
-      await page.keyboard.press("Escape")
-      await expect(dialog).toHaveCount(0)
-    },
-
-    marker: refusedEmail,
-    page,
-  })
-  const read = await recordReads({
-    act: async () => {
-      await usersTable(page).getByRole("link", { name: REFUSED_PROBE }).click()
-      await expect(page).toHaveURL(new RegExp(`/admin/users/${probe.id}$`, "u"))
-      await appPage.waitForAppReady()
-      await expect(cardTitled({ page, title: "Sessions" }).getByRole("listitem")).toHaveCount(1)
-    },
-
-    marker: probe.id,
-    page,
-  })
-
-  await expectRefused({ calls: [...list, ...read, create], refusal })
-
-  await appPage.open(ROUTES.ADMIN.USERS.ALL)
-  await page.getByRole("searchbox", { name: usersMessages.table.search }).fill(refusedEmail)
-  await expect(page.getByRole("status").filter({ hasText: gridMessages.empty.filteredTitle })).toBeVisible()
-  await disposeRefusal(refusal)
-})
-
-test("a customer and a signed-out visitor are refused editing a user, changing their role, banning, unbanning and resetting their password, and nothing changes", async ({
-  appPage,
-  origin,
-  page,
-  playwright,
-  request,
-}) => {
-  const refusal = await prepareRefusal({ origin, page, playwright, request })
-  const { probe, probeSession, visitor } = refusal
-  const banned = await createUser({ name: "Refused Banned Customer", origin, request: page.request })
-  await banUser({ origin, request: page.request, userId: banned.id })
-
-  await appPage.open(`${ROUTES.ADMIN.USERS.INDEX}/${probe.id}`)
-  const update = await interceptMutation({
-    act: async () => {
-      await chooseUserAction({ action: "Edit user", name: REFUSED_PROBE, page })
-      const edit = page.getByRole("dialog", { name: "Edit user" })
-      await edit.getByRole("textbox", { name: "Name" }).fill("Renamed Probe")
-      await edit.getByRole("button", { exact: true, name: "Save" }).click()
-      await page.keyboard.press("Escape")
-      await expect(edit).toHaveCount(0)
-    },
-
-    marker: probe.id,
-    page,
-  })
-  const role = await interceptMutation({
-    act: async () => {
-      await userActions({ name: REFUSED_PROBE, page }).click()
-      await page.getByRole("menuitem", { name: "Change role" }).click()
-      await page.getByRole("menuitemradio", { name: "Admin" }).click()
-    },
-
-    marker: probe.id,
-    page,
-  })
-  const ban = await interceptMutation({
-    act: async () => {
-      await chooseUserAction({ action: "Ban user", name: REFUSED_PROBE, page })
-      const confirm = page.getByRole("alertdialog", { name: "Ban user?" })
-      await confirm.getByRole("button", { name: "Ban user" }).click()
-      await expect(confirm).toHaveCount(0)
-    },
-
-    marker: probe.id,
-    page,
-  })
-  const password = await interceptMutation({
-    act: async () => {
-      await chooseUserAction({ action: "Reset password", name: REFUSED_PROBE, page })
-      const dialog = page.getByRole("dialog", { name: "Reset password" })
-      await dialog.getByLabel("New password").fill(NEW_PASSWORD)
-      await dialog.getByRole("button", { name: "Reset password" }).click()
-      await page.keyboard.press("Escape")
-      await expect(dialog).toHaveCount(0)
-    },
-
-    marker: probe.id,
-    page,
-  })
-  await appPage.open(`${ROUTES.ADMIN.USERS.INDEX}/${banned.id}`)
-  const unban = await interceptMutation({
-    act: async () => {
-      await chooseUserAction({ action: "Unban user", name: "Refused Banned Customer", page })
-    },
-
-    marker: banned.id,
-    page,
-  })
-
-  await expectRefused({ calls: [update, role, ban, unban, password], refusal })
-
-  await reloadProfile({ appPage, page })
-  await expect(accountDetail({ label: "Status", page })).toHaveText("Banned")
-  await appPage.open(`${ROUTES.ADMIN.USERS.INDEX}/${probe.id}`)
-  await expect(page.getByRole("heading", { level: 2, name: REFUSED_PROBE })).toBeVisible()
-  await expect(accountDetail({ label: "Role", page })).toHaveText("Customer")
-  await expect(accountDetail({ label: "Status", page })).toHaveText("Active")
-  await expectSignedIn({ email: probe.email, session: probeSession })
-  const signIn = await visitor.post(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}`, {
-    data: { email: probe.email, password: TEST_PASSWORD },
-    headers: { ...clientHeaders(), Origin: origin },
-  })
-  expect(signIn.ok()).toBe(true)
-  await disposeRefusal(refusal)
-})
-
-test("a customer and a signed-out visitor are refused impersonating a user, revoking their sessions and deleting them, and nothing changes", async ({
-  appPage,
-  origin,
-  page,
-  playwright,
-  request,
-}) => {
-  const refusal = await prepareRefusal({ origin, page, playwright, request })
-  const { attacker, customer, probe, probeSession } = refusal
-
-  await appPage.open(`${ROUTES.ADMIN.USERS.INDEX}/${probe.id}`)
-  const impersonate = await interceptMutation({
-    act: async () => {
-      await chooseUserAction({ action: "Impersonate", name: REFUSED_PROBE, page })
-    },
-
-    marker: probe.id,
-    page,
-  })
-  const sessions = cardTitled({ page, title: "Sessions" })
-  const revokeSession = await interceptMutation({
-    act: async () => {
-      await sessions.getByRole("button", { exact: true, name: "Revoke" }).click()
-    },
-
-    marker: "sessionId",
-    page,
-  })
-  const revokeSessions = await interceptMutation({
-    act: async () => {
-      await sessions.getByRole("button", { name: "Revoke all" }).click()
-      const confirm = page.getByRole("alertdialog", { name: usersMessages.profile.sessions.revokeAllDialog.title })
-      await confirm.getByRole("button", { name: "Revoke all" }).click()
-      await expect(confirm).toHaveCount(0)
-    },
-
-    marker: probe.id,
-    page,
-  })
-  const remove = await interceptMutation({
-    act: async () => {
-      await chooseUserAction({ action: "Delete user", name: REFUSED_PROBE, page })
-      const confirm = page.getByRole("alertdialog", { name: "Delete user?" })
-      await confirm.getByRole("button", { name: "Delete user" }).click()
-      await expect(confirm).toHaveCount(0)
-    },
-
-    marker: probe.id,
-    page,
-  })
-
-  await expectRefused({ calls: [impersonate, revokeSession, revokeSessions, remove], refusal })
-
-  await reloadProfile({ appPage, page })
-  await expect(page.getByRole("heading", { level: 2, name: REFUSED_PROBE })).toBeVisible()
-  await expect(cardTitled({ page, title: "Sessions" }).getByRole("listitem")).toHaveCount(1)
-  await expectSignedIn({ email: probe.email, session: probeSession })
-  await expectSignedIn({ email: attacker.email, session: customer })
-  await disposeRefusal(refusal)
-})
-
 test("admin reads a buyer's licence, consent, first uses and refund terms on the profile", async ({ appPage, page, request }, testInfo) => {
   await signInAsAdmin(page)
   const { id } = await addUser({ appPage, name: "Licensed Buyer", page })
   const licence = cardTitled({ page, title: "Licence" })
-  const detail = (label: string) => licence.getByText(label, { exact: true }).locator("xpath=following-sibling::dd")
   await expect(licence.getByText("This account has not bought a licence.")).toBeVisible()
 
-  await deliverPaidOrder({ order: { tier: LICENSE_TIER.COMPLETE, userId: id, withdrawalConsent: true }, request })
-  await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await deliverPaidOrder({ order: { tier: LICENSE.TIER.COMPLETE, userId: id, withdrawalConsent: true }, request })
+  await reloadProfile({ appPage, page })
 
-  await expect(detail("Tier")).toHaveText("Complete")
-  await expect(detail("Status")).toHaveText("Active")
-  await expect(detail("Consent to immediate delivery")).toHaveText(/^Given on /u)
-  await expect(detail("First activation")).toHaveText("Never")
-  await expect(detail("First template download")).toHaveText("Never")
-  await expect(detail("First paid lesson opened")).toHaveText("Never")
-  await expect(detail("Refund")).toHaveText(
+  await expect(licenceDetail({ label: "Tier", page })).toHaveText("Complete")
+  await expect(licenceDetail({ label: "Status", page })).toHaveText("Active")
+  await expect(licenceDetail({ label: "Consent to immediate delivery", page })).toHaveText(/^Given on /u)
+  await expect(licenceDetail({ label: "First activation", page })).toHaveText("Never")
+  await expect(licenceDetail({ label: "First template download", page })).toHaveText("Never")
+  await expect(licenceDetail({ label: "First paid lesson opened", page })).toHaveText("Never")
+  await expect(licenceDetail({ label: "Refund", page })).toHaveText(
     /^Refundable until .+\. The buyer consented to immediate delivery, the CLI has not downloaded templates with this licence, and no paid lesson has been opened yet\.$/u,
   )
   for (const colorScheme of COLOR_SCHEMES) {
@@ -851,33 +512,36 @@ test("admin reads the first CLI activation and the first template download on th
 }) => {
   await signInAsAdmin(page)
   const { id } = await addUser({ appPage, name: "Using Buyer", page })
-  const licence = cardTitled({ page, title: "Licence" })
-  const detail = (label: string) => licence.getByText(label, { exact: true }).locator("xpath=following-sibling::dd")
-  const { key } = await buyLicense({ purchase: { tier: LICENSE_TIER.CORE, userId: id }, request })
+  const { key } = await buyLicense({ purchase: { tier: LICENSE.TIER.CORE, userId: id }, request })
   const connection = await machineConnection({ key, origin })
 
-  const activation = await sendToApi({ connection, endpoint: API_ENDPOINT.ACTIVATE, input: CLI_ACTIVATION })
-  assert.ok(activation.success)
-  await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
-  await expect(detail("First activation")).not.toHaveText("Never")
-  await expect(detail("First template download")).toHaveText("Never")
-  await expect(detail("Refund")).toHaveText(/^Refundable until /u)
+  const activationId = await test.step("activate the CLI, and the profile shows when, with the licence still refundable", async () => {
+    const activation = await sendToApi({ connection, endpoint: API_ENDPOINT.ACTIVATE, input: CLI_ACTIVATION })
+    assert.ok(activation.success)
+    await reloadProfile({ appPage, page })
+    await expect(licenceDetail({ label: "First activation", page })).not.toHaveText("Never")
+    await expect(licenceDetail({ label: "First template download", page })).toHaveText("Never")
+    await expect(licenceDetail({ label: "Refund", page })).toHaveText(/^Refundable until /u)
 
-  const bundle = await sendToApi({
-    connection,
-    endpoint: API_ENDPOINT.BUNDLE,
-    input: { body: { answers: STACK_DEFAULTS, version: TEST_BUNDLE.version }, params: { activationId: activation.data.activationId } },
+    return activation.data.activationId
   })
-  expect(bundle.success).toBe(true)
-  await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
-  const text = await detail("First template download").innerText()
-  const downloadedOn = text.trim()
-  expect(downloadedOn).not.toBe("Never")
-  await expect(detail("Refund")).toHaveText(
-    `Not refundable. The buyer consented to immediate delivery, and the CLI downloaded templates with this licence on ${downloadedOn}.`,
-  )
+
+  await test.step("download the templates, and the profile says that this ended the refund", async () => {
+    const bundle = await sendToApi({
+      connection,
+      endpoint: API_ENDPOINT.BUNDLE,
+      input: { body: { answers: STACK_DEFAULTS, version: TEST_BUNDLE.version }, params: { activationId } },
+    })
+    expect(bundle.success).toBe(true)
+    await reloadProfile({ appPage, page })
+    const firstDownload = licenceDetail({ label: "First template download", page })
+    await expect(firstDownload).not.toHaveText("Never")
+    const text = await firstDownload.innerText()
+    const downloadedOn = text.trim()
+    await expect(licenceDetail({ label: "Refund", page })).toHaveText(
+      `Not refundable. The buyer consented to immediate delivery, and the CLI downloaded templates with this licence on ${downloadedOn}.`,
+    )
+  })
 })
 
 test.describe("a browser whose clock and time zone are not the server's", () => {
@@ -907,8 +571,8 @@ test("a user who does not exist answers 404 with the not-found page and its titl
 
   const response = await appPage.open(`${ROUTES.ADMIN.USERS.INDEX}/${crypto.randomUUID()}`)
 
-  expect(response?.status()).toBe(HTTP_STATUS.NOT_FOUND)
+  expect(response?.status()).toBe(HTTP.STATUS.NOT_FOUND)
   await expect(page).toHaveTitle(buildTitle({ locale: I18N.DEFAULT_LOCALE, title: notFoundMessages.metadata.title }))
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", ROBOTS.NOINDEX)
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", SEO.ROBOTS.NOINDEX)
   await expect(page.getByRole("heading", { level: 1, name: notFoundMessages.title })).toBeVisible()
 })

@@ -2,29 +2,62 @@ import "@tanstack/react-start/server-only"
 
 import { eq } from "drizzle-orm"
 import type { BatchItem } from "drizzle-orm/batch"
+import type * as zod from "zod"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { nextPosition } from "~/src/modules/_core/utils/ordering"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import type { Chapter } from "~/src/modules/chapter/chapter.types"
-import { COURSE_IMPORT } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { coverObjectKeys } from "~/src/modules/course/course.cover"
 import { placeCourses } from "~/src/modules/course/course.placement"
-import { readCourseRows } from "~/src/modules/course/course.rows"
 import { course } from "~/src/modules/course/course.schema"
+import { readCourseRows } from "~/src/modules/course/course.server"
 import type { Course } from "~/src/modules/course/course.types"
-import { LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
-import { removeAttachmentObjects } from "~/src/modules/lesson-attachment/lesson-attachment.objects"
+import { courseZodSchemas } from "~/src/modules/course/course.zod"
+import { LESSON_ATTACHMENT } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
+import { attachedLinks, fileObjectKeys, removeAttachmentObjects } from "~/src/modules/lesson-attachment/lesson-attachment.server"
 import type { LessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.types"
-import { attachedLinks, fileObjectKeys } from "~/src/modules/lesson-attachment/lesson-attachment.utils"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-import { removeUploadObjects } from "~/src/modules/video-upload/video-upload.objects"
+import { removeUploadObjects } from "~/src/modules/video-upload/video-upload.server"
 import type { Video } from "~/src/modules/video/video.types"
 
 import { compareRows } from "~/src/lib/collections/compare-rows"
 import { omit } from "~/src/lib/collections/omit"
+import { attempt } from "~/src/lib/errors/result"
+
+const pathOf = (path: readonly PropertyKey[]): string => path.map(String).join(".")
+
+const problemsOf = (issue: zod.core.$ZodIssue) => {
+  if (issue.code === "unrecognized_keys") {
+    return issue.keys.map((key) => ({ message: "keyUnknown", path: pathOf([...issue.path, key]) }))
+  }
+
+  return [{ message: issue.message, path: pathOf(issue.path) }]
+}
+
+const checkCourseDocument = (json: unknown) => {
+  const result = courseZodSchemas.courseDocument.safeParse(json)
+  if (result.success) {
+    return { document: result.data, outcome: COURSE.IMPORT.VALID } as const
+  }
+
+  const problems = result.error.issues.flatMap((issue) => problemsOf(issue))
+
+  return { outcome: COURSE.IMPORT.INVALID, problemCount: problems.length, problems: problems.slice(0, COURSE.IMPORT_PROBLEMS_MAX) } as const
+}
+
+export const readCourseDocument = (text: string) => {
+  const json = attempt((): unknown => JSON.parse(text))
+
+  if (json.ok) {
+    return checkCourseDocument(json.value)
+  }
+
+  return { outcome: COURSE.IMPORT.INVALID, problemCount: 1, problems: [COURSE.DOCUMENT_INVALID] } as const
+}
 
 interface TableComparison<TRow, TWanted> {
   readonly removeMissing: boolean
@@ -86,7 +119,7 @@ const planLinks = ({ removeMissing, rows, wanted }: TableComparison<LessonAttach
     removals: changes.remove.map(({ id }) => db.delete(lessonAttachment).where(eq(lessonAttachment.id, id))),
     writes: [
       ...changes.create.map(({ fields, id, lessonId, position }) =>
-        db.insert(lessonAttachment).values({ ...fields, id, kind: LESSON_ATTACHMENT_KIND.LINK, lessonId, position }),
+        db.insert(lessonAttachment).values({ ...fields, id, kind: LESSON_ATTACHMENT.KIND.LINK, lessonId, position }),
       ),
       ...changes.update.map(({ fields, id }) => db.update(lessonAttachment).set(fields).where(eq(lessonAttachment.id, id))),
     ],
@@ -95,10 +128,12 @@ const planLinks = ({ removeMissing, rows, wanted }: TableComparison<LessonAttach
 
 const missingVideos = ({ courses, videoIds }: Pick<Course["document"], "courses"> & Pick<Course["saved"], "videoIds">) => {
   const videos = courses.flatMap((entry) =>
-    entry.chapters.flatMap(({ lessons }) => lessons.map(({ slug, videoId = "" }) => ({ course: entry.slug, lesson: slug, videoId }))),
+    entry.chapters.flatMap(({ lessons }) =>
+      lessons.flatMap(({ slug, videoId }) => (videoId ? { course: entry.slug, lesson: slug, videoId } : [])),
+    ),
   )
 
-  return videos.filter(({ videoId }) => videoId !== "" && !videoIds.has(videoId))
+  return videos.filter(({ videoId }) => !videoIds.has(videoId))
 }
 
 const withoutMissingVideos = ({
@@ -108,9 +143,9 @@ const withoutMissingVideos = ({
   readonly missingVideoIds: ReadonlySet<Video["select"]["id"]>
 }): Course["placement"]["lessons"] =>
   lessons.map((entry) => {
-    const { videoId = "" } = entry.fields
+    const { videoId } = entry.fields
 
-    return missingVideoIds.has(videoId) ? { ...entry, fields: omit({ keys: ["videoId"], object: entry.fields }) } : entry
+    return videoId && missingVideoIds.has(videoId) ? { ...entry, fields: omit({ keys: ["videoId"], object: entry.fields }) } : entry
   })
 
 const tallyOf = ({
@@ -176,9 +211,7 @@ export const planCourseImport = async ({
   }
 }
 
-type Plan = Awaited<ReturnType<typeof planCourseImport>>
-
-export const applyCourseImport = async (plan: Plan): Promise<void> => {
+export const applyCourseImport = async (plan: Awaited<ReturnType<typeof planCourseImport>>): Promise<void> => {
   const [first, ...rest]: BatchItem<"sqlite">[] = [...plan.writes, ...plan.removals]
 
   if (first) {
@@ -187,10 +220,10 @@ export const applyCourseImport = async (plan: Plan): Promise<void> => {
   }
 }
 
-export const importSummary = (plan: Plan) => ({
+export const importSummary = (plan: Awaited<ReturnType<typeof planCourseImport>>) => ({
   changes: plan.writes.length + plan.removals.length,
   files: plan.objectKeys.length + plan.uploads.length,
-  outcome: COURSE_IMPORT.VALID,
+  outcome: COURSE.IMPORT.VALID,
   tallies: plan.tallies,
   warnings: plan.warnings,
 })

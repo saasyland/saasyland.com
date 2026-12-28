@@ -1,17 +1,18 @@
 import type { JSX } from "react"
 
 import { CodeInline, Heading, Hr, Section, Text } from "react-email"
-import { createFormatter, createTranslator } from "use-intl"
+import { useLocale, useTranslations } from "use-intl"
 
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import type { CurrencyCode } from "~/src/modules/_core/constants/currency"
-import { EMAIL_DATE_TIME_FORMAT } from "~/src/modules/_core/constants/email"
+import { CLI } from "~/src/modules/_core/constants/cli"
+import { REFUND_TERMS } from "~/src/modules/_core/constants/refund-terms"
+import type { Currency } from "~/src/modules/_core/types/currency"
 
-import { CLI_SETUP_LINES } from "~/src/data/cli"
-import { REFUND_TERMS } from "~/src/data/refunds"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
-import type emailMessages from "~/messages/en-US/emails.purchase-confirmation-email.json"
+import { localizedUrl } from "~/src/lib/seo/seo"
+
 import { EmailBrandHeader } from "~/src/presentation/emails/_components/email-brand-header"
 import { EmailButton } from "~/src/presentation/emails/_components/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/_components/email-fallback-link"
@@ -20,87 +21,68 @@ import { EmailLayout } from "~/src/presentation/emails/_components/email-layout"
 import { EmailLink } from "~/src/presentation/emails/_components/email-link"
 import { CONTACT_EMAIL_TAGS, emailLinkTag } from "~/src/presentation/emails/_components/email-link-tags"
 import { EmailText } from "~/src/presentation/emails/_components/email-text"
-
-export const PURCHASE_CONFIRMATION_EMAIL_NAMESPACE = "emails.purchase-confirmation-email"
-
-export interface PurchaseConfirmationLinks {
-  readonly account: string
-  readonly docs: string
-  readonly licence: string
-  readonly refunds: string
-  readonly terms: string
-  readonly withdrawal: string
-}
-
-export interface PurchaseConfirmationStep {
-  readonly link: string
-  readonly text: string
-  readonly url: string
-}
+import { ROUTES } from "~/src/routes"
 
 interface PurchaseConfirmationEmailProps {
   readonly amount: number
-  readonly currency: CurrencyCode
-  readonly links: PurchaseConfirmationLinks
-  readonly locale: SupportedLocale
-  readonly messages: typeof emailMessages
+  readonly baseUrl: string
+  readonly currency: Currency["code"]
   readonly orderedAt: Date
   readonly reference: string
   readonly refundDeadline: Date
-  readonly steps: readonly PurchaseConfirmationStep[]
+  readonly steps: readonly { readonly link: string; readonly text: string; readonly url: string }[]
   readonly tierName: string
   readonly withdrawalConsent: boolean
 }
 
 export const PurchaseConfirmationEmail = ({
   amount,
+  baseUrl,
   currency,
-  links,
-  locale,
-  messages,
   orderedAt,
   reference,
   refundDeadline,
   steps,
   tierName,
   withdrawalConsent,
-}: Readonly<PurchaseConfirmationEmailProps>): JSX.Element => {
-  const format = createFormatter({ formats: I18N.FORMATS, locale, timeZone: I18N.DEFAULT_TIMEZONE })
-  const t = createTranslator({
-    locale,
-    messages: { emails: { "purchase-confirmation-email": messages } },
-    namespace: PURCHASE_CONFIRMATION_EMAIL_NAMESPACE,
-  })
+}: PurchaseConfirmationEmailProps): JSX.Element => {
+  const t = useTranslations("emails.purchase-confirmation-email")
+  const format = useFormat()
+  const locale = useLocale()
 
-  const date = format.dateTime(orderedAt, "calendarDate")
+  const date = format.date({ format: I18N.FORMATS.dateTime.calendarDate, value: orderedAt })
   const days = REFUND_TERMS.WITHDRAWAL_DAYS
-  const withdrawalTags = { ...CONTACT_EMAIL_TAGS, days, withdrawal: emailLinkTag(links.withdrawal) }
+  const licenseUrl = localizedUrl({ baseUrl, locale, pathname: ROUTES.APP.LICENSE })
+  const withdrawalTags = {
+    ...CONTACT_EMAIL_TAGS,
+    withdrawal: emailLinkTag(localizedUrl({ baseUrl, locale, pathname: ROUTES.WITHDRAWAL })),
+  }
 
   return (
-    <EmailLayout lang={locale} preview={t("heading", { tier: tierName })}>
+    <EmailLayout preview={t("heading", { tier: tierName })}>
       <EmailBrandHeader />
       <Section>
         <EmailHeading>{t("heading", { tier: tierName })}</EmailHeading>
         <EmailText>{t("intro")}</EmailText>
-        <EmailText>
-          {t("details", { amount: format.number(amount, { currency, style: "currency" }), date, reference, tier: tierName })}
-        </EmailText>
+        <EmailText>{t("details", { amount: format.currency({ amount, currency }), date, reference, tier: tierName })}</EmailText>
       </Section>
       <Section className="my-6 rounded-lg border border-solid border-neutral-200 px-5 py-4">
         <Heading as="h2" className="m-0 mb-3 text-lg font-bold text-neutral-900">
           {t("getStarted.title")}
         </Heading>
         <EmailText>{t("getStarted.key")}</EmailText>
-        <EmailButton href={links.account}>{t("getStarted.button")}</EmailButton>
-        <EmailFallbackLink url={links.account}>{t("getStarted.fallback")}</EmailFallbackLink>
-        {CLI_SETUP_LINES.map(({ command, id }) => (
+        <EmailButton href={licenseUrl}>{t("getStarted.button")}</EmailButton>
+        <EmailFallbackLink url={licenseUrl}>{t("getStarted.fallback")}</EmailFallbackLink>
+        {CLI.SETUP_LINES.map(({ command, id }) => (
           <Text className="m-0 mt-4 text-base text-neutral-600" key={id}>
             {t(`getStarted.${id}`, { days })}
             <br />
             <CodeInline className="rounded-sm bg-neutral-100 px-1.5 py-0.5 font-mono text-sm text-neutral-900">{command}</CodeInline>
           </Text>
         ))}
-        <Text className="m-0 mt-4 text-base text-neutral-600">{t.rich("getStarted.docs", { docs: emailLinkTag(links.docs) })}</Text>
+        <Text className="m-0 mt-4 text-base text-neutral-600">
+          {t.rich("getStarted.docs", { docs: emailLinkTag(localizedUrl({ baseUrl, locale, pathname: ROUTES.DOCS.CLI })) })}
+        </Text>
         {steps.map(({ link, text, url }) => (
           <Text className="m-0 mt-4 text-base text-neutral-600" key={url}>
             {text} <EmailLink href={url}>{link}</EmailLink>
@@ -108,21 +90,22 @@ export const PurchaseConfirmationEmail = ({
         ))}
       </Section>
       <Section>
-        <EmailText>{withdrawalConsent ? t("withdrawal.waived", { days }) : t.rich("withdrawal.open", withdrawalTags)}</EmailText>
+        <EmailText>
+          {withdrawalConsent ? t("withdrawal.waived", { days }) : t.rich("withdrawal.open", { ...withdrawalTags, days })}
+        </EmailText>
         <EmailText>
           {t.rich("refund", {
-            ...CONTACT_EMAIL_TAGS,
-            deadline: format.dateTime(refundDeadline, EMAIL_DATE_TIME_FORMAT),
-            withdrawal: emailLinkTag(links.withdrawal),
+            ...withdrawalTags,
+            deadline: format.date({ value: refundDeadline }),
           })}
         </EmailText>
         <Hr className="my-6 border-neutral-200" />
         <Text className="m-0 text-sm text-neutral-500">
           {t.rich("terms", {
             date,
-            licence: emailLinkTag(links.licence),
-            refunds: emailLinkTag(links.refunds),
-            terms: emailLinkTag(links.terms),
+            licence: emailLinkTag(localizedUrl({ baseUrl, locale, pathname: ROUTES.LICENCE })),
+            refunds: emailLinkTag(localizedUrl({ baseUrl, locale, pathname: ROUTES.REFUNDS })),
+            terms: emailLinkTag(localizedUrl({ baseUrl, locale, pathname: ROUTES.TERMS })),
           })}
         </Text>
       </Section>

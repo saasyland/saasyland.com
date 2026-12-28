@@ -1,15 +1,19 @@
 import { eq } from "drizzle-orm"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { chapter } from "~/src/modules/chapter/chapter.schema"
-import { COURSE_KIND, COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
 import { lessonProgress } from "~/src/modules/lesson-progress/lesson-progress.schema"
-import { LESSON_ACCESS, LESSON_FORMAT, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
+import type { LessonProgress } from "~/src/modules/lesson-progress/lesson-progress.types"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
+import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import { user } from "~/src/modules/user/user.schema"
 import { video } from "~/src/modules/video/video.schema"
+import type { Video } from "~/src/modules/video/video.types"
 
 export const IDS = {
   CHAPTER_ONE: "01960000-0000-7000-8000-00000000c101",
@@ -44,7 +48,15 @@ export const seedCatalogue = async (): Promise<void> => {
 
   await db.insert(user).values(Object.values(USERS).map((id) => ({ email: `${id}@example.test`, id, name: "Learner" })))
   await db.insert(video).values([
-    { captionLocales: ["en-US"], durationMs: DURATION_MS, height: 1080, id: IDS.VIDEO, sizeBytes: 1, title: "Lesson", width: 1920 },
+    {
+      captionLocales: [I18N.SUPPORTED_LOCALE.EN_US],
+      durationMs: DURATION_MS,
+      height: 1080,
+      id: IDS.VIDEO,
+      sizeBytes: 1,
+      title: "Lesson",
+      width: 1920,
+    },
     {
       durationMs: SPARE_DURATION_MS,
       height: 1080,
@@ -59,72 +71,82 @@ export const seedCatalogue = async (): Promise<void> => {
       id: IDS.COURSE,
       position: 1,
       slug: "the-walkthrough",
-      status: COURSE_STATUS.PUBLISHED,
-      summary: { "en-US": "How it works.", "pl-PL": "Jak to działa." },
-      title: { "en-US": "The walkthrough", "pl-PL": "Przewodnik" },
+      status: COURSE.STATUS.PUBLISHED,
+      summary: { [I18N.SUPPORTED_LOCALE.EN_US]: "How it works.", [I18N.SUPPORTED_LOCALE.PL_PL]: "Jak to działa." },
+      title: { [I18N.SUPPORTED_LOCALE.EN_US]: "The walkthrough", [I18N.SUPPORTED_LOCALE.PL_PL]: "Przewodnik" },
     },
-    { id: IDS.DRAFT_COURSE, slug: "unreleased", summary: { "en-US": "Soon." }, title: { "en-US": "Unreleased" } },
+    {
+      id: IDS.DRAFT_COURSE,
+      slug: "unreleased",
+      summary: { [I18N.SUPPORTED_LOCALE.EN_US]: "Soon." },
+      title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Unreleased" },
+    },
     {
       id: IDS.TUTORIAL,
-      kind: COURSE_KIND.TUTORIAL,
+      kind: COURSE.KIND.TUTORIAL,
       position: 2,
       slug: "one-off",
-      status: COURSE_STATUS.PUBLISHED,
-      summary: { "en-US": "A short one." },
-      title: { "en-US": "One-off tutorial" },
+      status: COURSE.STATUS.PUBLISHED,
+      summary: { [I18N.SUPPORTED_LOCALE.EN_US]: "A short one." },
+      title: { [I18N.SUPPORTED_LOCALE.EN_US]: "One-off tutorial" },
     },
   ])
   await db.insert(chapter).values([
-    { courseId: IDS.COURSE, id: IDS.CHAPTER_TWO, position: 2, title: { "en-US": "Second" } },
-    { courseId: IDS.COURSE, id: IDS.CHAPTER_ONE, position: 1, title: { "en-US": "First", "pl-PL": "Pierwszy" } },
+    { courseId: IDS.COURSE, id: IDS.CHAPTER_TWO, position: 2, title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Second" } },
+    {
+      courseId: IDS.COURSE,
+      id: IDS.CHAPTER_ONE,
+      position: 1,
+      title: { [I18N.SUPPORTED_LOCALE.EN_US]: "First", [I18N.SUPPORTED_LOCALE.PL_PL]: "Pierwszy" },
+    },
   ])
   await db.insert(lesson).values([
     {
-      access: LESSON_ACCESS.PREVIEW,
+      access: LESSON.ACCESS.PREVIEW,
       chapterId: IDS.CHAPTER_ONE,
       courseId: IDS.COURSE,
       id: LESSON_IDS.PREVIEW,
       position: 1,
       slug: "boundaries",
-      status: LESSON_STATUS.PUBLISHED,
-      summary: { "en-US": "Start here." },
-      title: { "en-US": "Boundaries", "pl-PL": "Granice" },
+      status: LESSON.STATUS.PUBLISHED,
+      summary: { [I18N.SUPPORTED_LOCALE.EN_US]: "Start here." },
+      title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Boundaries", [I18N.SUPPORTED_LOCALE.PL_PL]: "Granice" },
       videoId: IDS.VIDEO,
     },
     {
-      access: LESSON_ACCESS.ACCOUNT,
+      access: LESSON.ACCESS.ACCOUNT,
       chapterId: IDS.CHAPTER_ONE,
       courseId: IDS.COURSE,
       id: LESSON_IDS.ACCOUNT,
       position: 2,
       slug: "sessions",
-      status: LESSON_STATUS.PUBLISHED,
-      summary: { "en-US": "Sessions." },
-      title: { "en-US": "Sessions" },
+      status: LESSON.STATUS.PUBLISHED,
+      summary: { [I18N.SUPPORTED_LOCALE.EN_US]: "Sessions." },
+      title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Sessions" },
       videoId: IDS.VIDEO,
     },
     {
-      access: LESSON_ACCESS.PAID,
+      access: LESSON.ACCESS.PAID,
       chapterId: IDS.CHAPTER_TWO,
       courseId: IDS.COURSE,
       id: LESSON_IDS.PAID,
       position: 1,
       slug: "billing",
-      status: LESSON_STATUS.PUBLISHED,
-      summary: { "en-US": "Billing." },
-      title: { "en-US": "Billing" },
+      status: LESSON.STATUS.PUBLISHED,
+      summary: { [I18N.SUPPORTED_LOCALE.EN_US]: "Billing." },
+      title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Billing" },
       videoId: IDS.VIDEO,
     },
     {
-      access: LESSON_ACCESS.PAID,
+      access: LESSON.ACCESS.PAID,
       chapterId: IDS.CHAPTER_TWO,
       courseId: IDS.COURSE,
       id: LESSON_IDS.PAID_WITHOUT_VIDEO,
       position: 2,
       slug: "coverage",
-      status: LESSON_STATUS.PUBLISHED,
-      summary: { "en-US": "Coverage." },
-      title: { "en-US": "Coverage" },
+      status: LESSON.STATUS.PUBLISHED,
+      summary: { [I18N.SUPPORTED_LOCALE.EN_US]: "Coverage." },
+      title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Coverage" },
     },
     {
       chapterId: IDS.CHAPTER_TWO,
@@ -132,20 +154,24 @@ export const seedCatalogue = async (): Promise<void> => {
       id: LESSON_IDS.DRAFT,
       position: 3,
       slug: "unfinished",
-      summary: { "en-US": "Not yet." },
-      title: { "en-US": "Unfinished" },
+      summary: { [I18N.SUPPORTED_LOCALE.EN_US]: "Not yet." },
+      title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Unfinished" },
       videoId: IDS.VIDEO,
     },
   ])
 }
 
-export const recordProgress = (values: { completedAt?: Date; lessonId: string; positionMs: number; userId: string }) =>
-  db.insert(lessonProgress).values(values)
+export const recordProgress = (values: LessonProgress["insert"]) => db.insert(lessonProgress).values(values)
 
-export const playLessonOn = ({ lessonId, videoId }: { readonly lessonId: string; readonly videoId: string }) =>
-  db.update(lesson).set({ videoId }).where(eq(lesson.id, lessonId))
+export const playLessonOn = ({
+  lessonId,
+  videoId,
+}: {
+  readonly lessonId: Lesson["select"]["id"]
+  readonly videoId: Video["select"]["id"]
+}) => db.update(lesson).set({ videoId }).where(eq(lesson.id, lessonId))
 
 export const takeVideoOff = (lessonId: string) => db.update(lesson).set({ videoId: null }).where(eq(lesson.id, lessonId))
 
 export const makeTextLesson = (lessonId: string) =>
-  db.update(lesson).set({ format: LESSON_FORMAT.TEXT, videoId: null }).where(eq(lesson.id, lessonId))
+  db.update(lesson).set({ format: LESSON.FORMAT.TEXT, videoId: null }).where(eq(lesson.id, lessonId))

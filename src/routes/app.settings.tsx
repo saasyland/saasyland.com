@@ -3,18 +3,16 @@ import type { JSX } from "react"
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { settingsSearchSchema } from "~/src/integrations/better-auth/auth.zod"
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
+import { SETTINGS } from "~/src/modules/_core/constants/settings"
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
 import { getNewsletterSubscriptionQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscription"
 import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
 
-import { SETTINGS_TAB } from "~/src/data/auth"
-
 import { onlyDeclaredSearch } from "~/src/lib/http/search-params"
-import { pageHead } from "~/src/lib/seo/seo"
+import { pageHead } from "~/src/lib/seo/page-head"
 
 import { AppSettingsPending } from "~/src/presentation/components/custom/app/app-settings-pending"
 import { NewsletterCard } from "~/src/presentation/components/custom/newsletter/newsletter-card"
@@ -43,25 +41,25 @@ const SettingsPage = (): JSX.Element => {
     <div className="flex w-full flex-col gap-8 pb-8">
       <PageHeader description={t("pages.app.settings.metadata.description")} title={t("pages.app.settings.metadata.title")} />
       <SettingsTabs selectedKey={tab} to={ROUTES.APP.SETTINGS.INDEX}>
-        <SettingsSection id={SETTINGS_TAB.PROFILE}>
+        <SettingsSection id={SETTINGS.TAB.PROFILE}>
           <NameCard />
           <EmailCard />
         </SettingsSection>
-        <SettingsSection id={SETTINGS_TAB.PREFERENCES}>
+        <SettingsSection id={SETTINGS.TAB.PREFERENCES}>
           <PreferencesCard />
           <NewsletterCard />
         </SettingsSection>
-        <SettingsSection id={SETTINGS_TAB.SECURITY}>
+        <SettingsSection id={SETTINGS.TAB.SECURITY}>
           <PasswordCard />
           <TwoFactorCard />
         </SettingsSection>
-        <SettingsSection id={SETTINGS_TAB.SESSIONS}>
+        <SettingsSection id={SETTINGS.TAB.SESSIONS}>
           <SessionsCard />
         </SettingsSection>
-        <SettingsSection id={SETTINGS_TAB.CONNECTED_ACCOUNTS}>
+        <SettingsSection id={SETTINGS.TAB.CONNECTED_ACCOUNTS}>
           <ConnectedAccountsCard />
         </SettingsSection>
-        <SettingsSection id={SETTINGS_TAB.ACCOUNT}>
+        <SettingsSection id={SETTINGS.TAB.ACCOUNT}>
           <AccountSummary to={ROUTES.APP.SETTINGS.INDEX} />
           <DeleteAccountCard />
         </SettingsSection>
@@ -70,28 +68,21 @@ const SettingsPage = (): JSX.Element => {
   )
 }
 
-const NAMESPACE = "pages.app.settings"
-
 export const Route = createFileRoute("/app/settings")({
-  validateSearch: settingsSearchSchema,
-  search: { middlewares: [onlyDeclaredSearch(settingsSearchSchema), stripSearchParams({ tab: SETTINGS_TAB.PROFILE })] },
+  validateSearch: authZodSchemas.settingsSearch,
+  search: { middlewares: [onlyDeclaredSearch(authZodSchemas.settingsSearch), stripSearchParams({ tab: SETTINGS.TAB.PROFILE })] },
   component: SettingsPage,
 
   loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
+    await Promise.all([
       context.queryClient.query({ ...getActiveSessionsQuery, staleTime: "static" }),
       context.queryClient.query({ ...listAccountsQuery, staleTime: "static" }),
       context.queryClient.query({ ...getNewsletterSubscriptionQuery, staleTime: "static" }),
       ...ACCOUNT_DELETION_NOTICES.map(({ load }) => load({ queryClient: context.queryClient })),
     ])
-
-    return { locale, metadata }
   },
 
-  head: pageHead(ROUTES.APP.SETTINGS.INDEX),
+  head: pageHead,
   pendingComponent: AppSettingsPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.APP.SETTINGS },
 })

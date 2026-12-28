@@ -18,7 +18,7 @@ Una inexactitud en código que el cambio no toca lleva una pull request propia.
 
 ## Los números salen del código [#numbers-come-from-the-code]
 
-La documentación nunca escribe a mano un número, un límite o una lista que define el código. `<RepositoryFact>` imprime un valor y `<RepositoryTable>` una tabla, ambos desde `REPOSITORY_FACTS`, que `bun run generate:repository-facts` recoge del código, o desde las constantes que importan. Una página que menciona el umbral de cobertura imprime <RepositoryFact name="coverageThreshold" unit="percent" /> de esta forma, así que cambiar el umbral en el código cambia la página. Los textos del sitio toman sus números de los mismos datos o de `src/data`, mediante argumentos de los mensajes.
+La documentación nunca escribe a mano un número, un límite o una lista que define el código. `<RepositoryFact>` imprime un valor y `<RepositoryTable>` una tabla, ambos desde `REPOSITORY_FACTS`, que `bun run generate:repository-facts` recoge del código, o desde las constantes que importan. Una página que menciona el umbral de cobertura imprime <RepositoryFact name="coverageThreshold" unit="percent" /> de esta forma, así que cambiar el umbral en el código cambia la página. Los textos del sitio toman sus números de los mismos datos o de un archivo de constantes, mediante argumentos de los mensajes.
 
 ## Qué detectan las comprobaciones [#what-the-checks-catch]
 

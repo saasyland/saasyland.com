@@ -1,22 +1,20 @@
-import { cleanup, render } from "@testing-library/react"
+import { render } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
-import { afterEach, describe, expect, it } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { AUTHOR_PROFILE } from "~/src/data/blog"
+import { BLOG } from "~/src/modules/_core/constants/blog"
 
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 import { busyMarkup, markupOf } from "~/src/lib/testing/lib/skeleton"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { AuthorPending } from "~/src/presentation/components/custom/blog/author-pending"
 import { BlogArchivePending } from "~/src/presentation/components/custom/blog/blog-archive-pending"
 import { BlogIndexPending } from "~/src/presentation/components/custom/blog/blog-index-pending"
 import { BlogPending } from "~/src/presentation/components/custom/blog/blog-pending"
 import { BlogPostPending } from "~/src/presentation/components/custom/blog/blog-post-pending"
-
-afterEach(cleanup)
 
 describe("path-aware skeletons", () => {
   it.each([
@@ -30,7 +28,7 @@ describe("path-aware skeletons", () => {
     const { container } = renderWithRouter({
       router: createTestRouter({ path }),
       ui: (
-        <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
+        <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone={I18N.DEFAULT_TIMEZONE}>
           <BlogPending />
         </IntlProvider>
       ),
@@ -47,6 +45,6 @@ describe("the author page skeleton", () => {
 
     expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1)
     expect(container.querySelectorAll(".rounded-full")).toHaveLength(1)
-    expect(container.querySelectorAll(".size-4")).toHaveLength(Object.values(AUTHOR_PROFILE).length)
+    expect(container.querySelectorAll(".size-4")).toHaveLength(Object.values(BLOG.AUTHOR_PROFILE).length)
   })
 })

@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { ANALYTICS_RANGES } from "~/src/data/admin-analytics"
+import { ANALYTICS } from "~/src/modules/_core/constants/analytics"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
@@ -18,7 +18,7 @@ export const AdminAnalyticsPending = (): JSX.Element => (
       <Skeleton className="h-lh w-96 max-w-full scale-y-70 text-body-sm" />
     </PageHeaderPending>
     <div className="flex">
-      {ANALYTICS_RANGES.map((range) => (
+      {ANALYTICS.RANGES.map((range) => (
         <Skeleton className="h-7 w-18 rounded-none first:rounded-l-md last:rounded-r-md" key={range} />
       ))}
     </div>

@@ -5,12 +5,12 @@ import { getRouteApi } from "@tanstack/react-router"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
+import { SESSION } from "~/src/modules/session/session.constants"
 import { listUserSessionsQuery } from "~/src/modules/session/use-cases/list-user-sessions"
 import { revokeUserSessionsMutation } from "~/src/modules/session/use-cases/revoke-user-sessions"
 import { getUserQuery } from "~/src/modules/user/use-cases/get-user"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { AlertDialogTrigger } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
@@ -38,7 +38,7 @@ export const UserSessions = (): JSX.Element => {
     },
 
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEYS.USER })
+      await queryClient.invalidateQueries({ queryKey: SESSION.QUERY_KEYS.USER })
       toast.success(t("feedback.revokeAllSuccess", { name: user.name }))
     },
   })

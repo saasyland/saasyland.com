@@ -7,12 +7,13 @@ import { useTranslations } from "use-intl/react"
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
-import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
+import { SESSION } from "~/src/modules/session/session.constants"
+import type { TwoFactor } from "~/src/modules/two-factor/two-factor.types"
 import { extractTotpSecret, totpKeyBlocks } from "~/src/modules/two-factor/two-factor.utils"
 import { twoFactorZodSchemas } from "~/src/modules/two-factor/two-factor.zod"
 import { verifyTotpMutation } from "~/src/modules/two-factor/use-cases/verify-totp"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
@@ -26,12 +27,11 @@ const SCAN_STEP = 1
 
 const CODE_STEP = 2
 
-interface TwoFactorVerifyStepProps {
+interface TwoFactorVerifyStepProps extends Pick<TwoFactor["setup"], "totpURI"> {
   readonly onVerified: () => void
-  readonly totpUri: string
 }
 
-export const TwoFactorVerifyStep = ({ onVerified, totpUri }: TwoFactorVerifyStepProps): JSX.Element => {
+export const TwoFactorVerifyStep = ({ onVerified, totpURI }: TwoFactorVerifyStepProps): JSX.Element => {
   const t = useTranslations("auth.security.twoFactor")
   const keyId = useId()
 
@@ -41,7 +41,7 @@ export const TwoFactorVerifyStep = ({ onVerified, totpUri }: TwoFactorVerifyStep
   const verifyTotp = useMutation({
     ...verifyTotpMutation,
 
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEYS.ALL }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: SESSION.QUERY_KEYS.ALL }),
   })
 
   const form = useForm({
@@ -57,7 +57,7 @@ export const TwoFactorVerifyStep = ({ onVerified, totpUri }: TwoFactorVerifyStep
     validators: { onChange: twoFactorZodSchemas.verifyTotp },
   })
 
-  const setupKey = extractTotpSecret(totpUri)
+  const setupKey = extractTotpSecret(totpURI)
 
   return (
     <form
@@ -72,7 +72,7 @@ export const TwoFactorVerifyStep = ({ onVerified, totpUri }: TwoFactorVerifyStep
           <TwoFactorStepNumber>{SCAN_STEP}</TwoFactorStepNumber>
           <div className="flex min-w-0 flex-1 flex-col gap-4">
             <p className="text-sm text-pretty text-foreground">{t("scan")}</p>
-            <TwoFactorQrCode aria-label={t("qrCode")} value={totpUri} />
+            <TwoFactorQrCode aria-label={t("qrCode")} value={totpURI} />
             <div className="flex flex-col gap-1.5">
               <p className="text-sm text-muted-foreground" id={keyId}>
                 {t("manualKey")}

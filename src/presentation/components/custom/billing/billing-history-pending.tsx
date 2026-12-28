@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { usePendingBilling } from "~/src/hooks/use-pending-billing"
+import { usePendingBilling } from "~/src/hooks/license/use-pending-billing"
 
 import { BillingCardPending } from "~/src/presentation/components/custom/billing/billing-card-pending"
 

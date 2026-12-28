@@ -1,13 +1,13 @@
 import { globSync, readFileSync } from "node:fs"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { getRequestSession } from "~/src/integrations/better-auth/auth.session"
-import { starCountQuery } from "~/src/integrations/github/github.star-query"
-import { refreshStarCount } from "~/src/integrations/github/github.stars"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
-import { messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
+import { readRefreshedStarCount } from "~/src/integrations/github/__test__/fixtures/star-count"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { messagesQuery } from "~/src/integrations/use-intl/i18n.messages"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { comparedPostsQuery } from "~/src/lib/blog/compared-posts"
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
@@ -19,18 +19,16 @@ const UNSCANNED_SOURCES = /\/__test__\/|^src\/lib\/testing\//u
 const PUBLIC_QUERY = "meta: { public: true"
 
 const PUBLIC_QUERIES: Readonly<Record<string, () => Promise<unknown>>> = {
-  "src/integrations/github/github.star-query.ts": () => refreshStarCount().then(() => executeQuery(starCountQuery)),
+  "src/integrations/github/github.star-query.ts": readRefreshedStarCount,
 
   "src/integrations/use-intl/i18n.messages.ts": () =>
-    executeQuery(messagesQueryOptions({ locale: I18N.DEFAULT_LOCALE, namespace: "common" })),
+    executeQuery(messagesQuery({ locale: I18N.DEFAULT_LOCALE, namespace: NAMESPACES.COMMON })),
 
   "src/lib/blog/compared-posts.ts": () => executeQuery(comparedPostsQuery(I18N.DEFAULT_LOCALE)),
   "src/lib/landing/landing-notes.ts": () => executeQuery(landingNotesQuery(I18N.DEFAULT_LOCALE)),
 }
 
 vi.mock(import("virtual:content-indexes"), () => ({ loadBlogIndex: () => Promise.resolve([]) }))
-
-afterEach(() => vi.restoreAllMocks())
 
 describe("request session lookup", () => {
   it("shares concurrent and sequential reads in one request", async () => {
@@ -91,7 +89,7 @@ describe("request session lookup", () => {
 
   it("keeps simultaneous users separate when their lookups finish out of order", async () => {
     const firstSession = createAuthSessionFixture()
-    const secondSession = createAuthSessionFixture({ userId: "another-user" })
+    const secondSession = createAuthSessionFixture({ id: "another-user" })
     const firstPending = Promise.withResolvers<typeof firstSession>()
     const secondPending = Promise.withResolvers<typeof secondSession>()
     const getSession = vi.spyOn(auth.api, "getSession").mockReturnValueOnce(firstPending.promise).mockReturnValueOnce(secondPending.promise)

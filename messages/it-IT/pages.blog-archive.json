@@ -1,0 +1,6 @@
+{
+  "metadata": {
+    "title": "Articoli meno recenti del blog, pagina {page, number}",
+    "description": "Pagina {page, number} di {pages, number} dell’archivio del blog, dal più recente: {total, plural, one {# articolo} other {# articoli}} su come costruire un SaaS con TypeScript, Cloudflare e agenti AI."
+  }
+}

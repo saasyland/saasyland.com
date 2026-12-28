@@ -7,7 +7,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { saveUnique } from "~/src/integrations/drizzle-orm/drizzle.errors"
 
 import { nextPosition } from "~/src/modules/_core/utils/ordering"
-import { COURSE_MUTATION_KEYS } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
@@ -29,5 +29,5 @@ export const createCourse = createServerFn({ method: "POST" })
 
 export const createCourseMutation = mutationOptions({
   mutationFn: (data: Course["createCourse"]) => createCourse({ data }),
-  mutationKey: COURSE_MUTATION_KEYS.CREATE,
+  mutationKey: COURSE.MUTATION_KEYS.CREATE,
 })

@@ -4,20 +4,20 @@ import { renderToString } from "react-dom/server"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { RouterProvider, createMemoryHistory, createRoute, createRouter } from "@tanstack/react-router"
 import { act, render, screen, waitFor } from "@testing-library/react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { TranslationsProvider } from "~/src/providers/translations-provider"
 
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
 import { getAffonsoProgramId } from "~/src/integrations/affonso/affonso.program"
 
+import { FEATURE } from "~/src/modules/_core/constants/feature"
+import type { Feature } from "~/src/modules/_core/types/feature"
+
 import { Route as RootRoute } from "~/src/routes/__root"
 
-import { AFFILIATE_TERMS } from "~/src/data/affiliates"
-import { FEATURE_STATUS, type FeatureStatus } from "~/src/data/navigation.constants"
-
 import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
-import { TestProviders, createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { TestProviders, createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { AffiliateReferral } from "~/src/presentation/components/custom/affiliates/affiliate-referral"
 
@@ -25,15 +25,13 @@ import { ROUTES } from "~/src/routes"
 
 vi.mock(import("~/src/integrations/affonso/affonso.program"), { spy: true })
 
-const affiliateProgram = vi.hoisted(() => vi.fn<() => FeatureStatus>())
+const affiliateProgram = vi.hoisted(() => vi.fn<() => Feature["status"]>())
 
-vi.mock(import("~/src/data/affiliates"), async (importOriginal) => ({
-  ...(await importOriginal()),
+vi.mock(import("~/src/integrations/affonso/affonso.constants"), async (importOriginal) => {
+  const constants = await importOriginal()
 
-  get AFFILIATE_PROGRAM() {
-    return affiliateProgram()
-  },
-}))
+  return { AFFONSO: Object.defineProperty(constants.AFFONSO, "PROGRAM", { get: affiliateProgram }) }
+})
 
 const PROGRAM_ID = "cmh7q6ayf0000jz08program"
 const PIXEL_SELECTOR = `script[src="${AFFONSO.PIXEL_URL}"]`
@@ -73,12 +71,7 @@ const renderRoot = async (path: string): Promise<void> => {
 }
 
 beforeEach(() => {
-  affiliateProgram.mockReturnValue(FEATURE_STATUS.AVAILABLE)
-})
-
-afterEach(() => {
-  vi.restoreAllMocks()
-  vi.unstubAllGlobals()
+  affiliateProgram.mockReturnValue(FEATURE.STATUS.AVAILABLE)
 })
 
 describe("affiliate referral", () => {
@@ -102,7 +95,7 @@ describe("affiliate referral", () => {
   })
 
   it("asks the server nothing and loads no script while the programme is arriving, even on a referral", () => {
-    affiliateProgram.mockReturnValue(FEATURE_STATUS.ARRIVING)
+    affiliateProgram.mockReturnValue(FEATURE.STATUS.ARRIVING)
     const getProgramId = programId(PROGRAM_ID)
     visit("/?via=jane")
 
@@ -161,7 +154,7 @@ describe("affiliate referral", () => {
     const script = document.querySelector(PIXEL_SELECTOR)
 
     expect(script).toHaveAttribute("data-affonso", PROGRAM_ID)
-    expect(script).toHaveAttribute("data-cookie_duration", String(AFFILIATE_TERMS.COOKIE_DAYS))
+    expect(script).toHaveAttribute("data-cookie_duration", String(AFFONSO.TERMS.COOKIE_DAYS))
     expect(script).toHaveAttribute("async")
   })
 

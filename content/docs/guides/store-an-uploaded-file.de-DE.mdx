@@ -13,7 +13,7 @@ Diese Anleitung passt zu einer Datei, die in eine einzige Anfrage passt. Eine gr
 Die Konstanten des Moduls enthalten die Dateiendungen, die hochgeladen werden dürfen, jede mit ihrem Medientyp, dazu die maximale Größe und die erlaubten Uploads pro Minute:
 
 ```ts title="src/modules/lesson-attachment/lesson-attachment.constants.ts"
-export const LESSON_ATTACHMENT_FORMATS = fileFormats(LESSON_ATTACHMENT_FILE_TYPES)
+  FORMATS: fileFormats(FILE_TYPES),
 ```
 
 Die Dateiauswahl, die Prüfung auf dem Server und die Antwort des Workers lesen alle diese eine Liste. Lass jeden Typ weg, den ein Browser als Seite oder Skript ausführen kann, etwa HTML und SVG.
@@ -22,14 +22,14 @@ Die Dateiauswahl, die Prüfung auf dem Server und die Antwort des Workers lesen 
 
 Setze in den Schlüssel jeder Datei eine neue ID. So geraten zwei Dateien mit demselben Namen nie aneinander, und eine ersetzte Datei bekommt eine neue Adresse, sodass kein Cache die alte ausliefert:
 
-```ts title="src/modules/lesson-attachment/lesson-attachment.files.ts"
+```ts title="src/modules/lesson-attachment/lesson-attachment.utils.ts"
 export const attachmentObjectKey = ({
   attachmentId,
   fileName,
 }: {
   readonly attachmentId: LessonAttachment["select"]["id"]
   readonly fileName: string
-}): string => `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
+}): string => `${LESSON_ATTACHMENT.KEY_PREFIX}/${attachmentId}/${fileName}`
 ```
 
 Wenn der Schlüssel den Namen der hochgeladenen Datei behält, reduziere ihn zuerst auf sichere Zeichen, wie es `attachmentFileName` in derselben Datei tut.
@@ -39,10 +39,18 @@ Wenn der Schlüssel den Namen der hochgeladenen Datei behält, reduziere ihn zue
 Das Formular sendet `FormData`, und das Zod-Schema der Serverfunktion prüft die Datei erneut, denn eine Anfrage kann auch von etwas anderem als deinem Formular kommen:
 
 ```ts title="src/modules/lesson-attachment/lesson-attachment.zod.ts"
-const fileField = zod
-  .file({ error: "fileRequired" })
-  .min(MIN_FIELD_LENGTH, { error: "fileRequired" })
-  .max(LESSON_ATTACHMENT_MAX_BYTES, { error: "fileTooLarge" })
+const fileField = fieldsZodSchemas.requiredFile
+  .max(LESSON_ATTACHMENT.MAX_MEGABYTES * FILE_SIZE.BYTES_PER_MEGABYTE, { error: "fileTooLarge" })
+  .transform((file, context) => {
+    const format = formatOfFile({ formats: LESSON_ATTACHMENT.FORMATS, name: file.name })
+    if (format) {
+      return { contentType: format.contentType, file, fileName: attachmentFileName(file.name) }
+    }
+
+    context.addIssue({ code: "custom", input: file, message: "fileTypeUnsupported" })
+
+    return zod.NEVER
+  })
 ```
 
 Danach sucht das Schema die Dateiendung in der Liste aus Schritt 1 und nimmt den Medientyp von dort, nie den Typ, den die Anfrage nennt.
@@ -69,7 +77,7 @@ Um eine Datei zu ersetzen, speichere die neue, lass die Zeile auf sie zeigen und
 
 Füge das Pfadpräfix in `src/modules/_core/constants/static-files.ts` hinzu und eine [Server-Route](https://tanstack.com/start/latest/docs/framework/react/guide/server-routes), die nach dem Pfad benannt ist. Unter `/media/` braucht sie weder eine Locale noch einen Eintrag in einer Liste, und der Router zieht sie der Route für alle übrigen Pfade unter `/media/` vor, weil sie spezifischer ist:
 
-```ts title="src/routes/media.downloads.$.ts"
+```ts title="src/routes/media/downloads.$.ts"
 import { createFileRoute } from "@tanstack/react-router"
 
 import { serveAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.delivery"

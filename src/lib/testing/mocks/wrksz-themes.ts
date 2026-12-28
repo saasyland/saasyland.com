@@ -2,9 +2,10 @@ import { type PropsWithChildren, type ReactElement, createElement } from "react"
 
 import { vi } from "vite-plus/test"
 
-export type DefaultTheme = "light" | "dark" | "system"
+import { THEME } from "~/src/modules/_core/constants/theme"
+import type { Theme } from "~/src/modules/_core/types/theme"
 
-export interface ThemeProviderProps<Themes extends string = DefaultTheme> extends PropsWithChildren {
+interface ThemeProviderProps<Themes extends string = Theme["name"]> extends PropsWithChildren {
   defaultTheme?: Themes
   disableTransitionOnChange?: boolean
   enableSameDocumentSync?: boolean
@@ -12,7 +13,7 @@ export interface ThemeProviderProps<Themes extends string = DefaultTheme> extend
   storageKey?: string
 }
 
-export const ThemeProvider = <Themes extends string = DefaultTheme>(props: Readonly<ThemeProviderProps<Themes>>): ReactElement => {
+export const ThemeProvider = <Themes extends string = Theme["name"]>(props: Readonly<ThemeProviderProps<Themes>>): ReactElement => {
   const { children, ...rest } = props
 
   return createElement("div", { "data-props": JSON.stringify(rest), "data-testid": "theme-provider" }, children)
@@ -20,10 +21,10 @@ export const ThemeProvider = <Themes extends string = DefaultTheme>(props: Reado
 
 export { ThemeProvider as ClientThemeProvider }
 
-export const setThemeMock = vi.fn<(theme: DefaultTheme) => void>()
-export const themeState: { value: DefaultTheme | undefined } = { value: "system" }
+export const setThemeMock = vi.fn<(theme: Theme["name"]) => void>()
+export const themeState: { value: Theme["name"] | undefined } = { value: THEME.DEFAULT_THEME }
 
-export const useTheme = (): { setTheme: (theme: DefaultTheme) => void; theme: DefaultTheme | undefined } => ({
+export const useTheme = (): { setTheme: (theme: Theme["name"]) => void; theme: Theme["name"] | undefined } => ({
   setTheme: setThemeMock,
   theme: themeState.value,
 })

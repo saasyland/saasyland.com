@@ -1,8 +1,7 @@
 import { canonicalizePathname, deLocalizePathname, localeOfPath, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-
-import { MOVED_PAGES } from "~/src/data/moved-pages"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { MOVED_PAGES } from "~/src/modules/_core/constants/moved-pages"
 
 type MovedPage = keyof typeof MOVED_PAGES
 
@@ -18,5 +17,5 @@ export const redirectToSuccessor = ({ page, url }: { readonly page: MovedPage; r
   location.search = url.search
   location.hash = hash
 
-  return Response.redirect(location.href, HTTP_STATUS.MOVED_PERMANENTLY)
+  return Response.redirect(location.href, HTTP.STATUS.MOVED_PERMANENTLY)
 }

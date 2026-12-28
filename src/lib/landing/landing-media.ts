@@ -1,16 +1,10 @@
 import { noop } from "@tanstack/react-query"
-import * as zod from "zod"
 
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { REDUCED_MOTION_QUERY } from "~/src/modules/_core/constants/motion"
-
-import {
-  LANDING_LOOP_VISIBLE_PERCENT,
-  LANDING_VIDEO_POSTER_WIDTHS,
-  LANDING_VIDEO_SIZES,
-  type LandingVideoId,
-} from "~/src/data/landing-videos"
+import { LANDING_VIDEOS } from "~/src/modules/_core/constants/landing-videos"
+import { PAGE_MOTION } from "~/src/modules/_core/constants/page-motion"
+import type { LandingVideos } from "~/src/modules/_core/types/landing-videos"
 
 import { attemptAsync } from "~/src/lib/errors/result"
 
@@ -23,10 +17,17 @@ const LANDING_MEDIA = import.meta.glob<string>("./*/*.{avif,mp4,webm,webp}", {
 
 const PERCENT = 100
 
-const VISIBLE_FRACTION = LANDING_LOOP_VISIBLE_PERCENT / PERCENT
+const VISIBLE_FRACTION = LANDING_VIDEOS.LOOP_VISIBLE_PERCENT / PERCENT
 
-export const landingMedia = ({ file, locale }: { readonly file: string; readonly locale: SupportedLocale }): string =>
-  zod.string().parse(LANDING_MEDIA[`./${locale}/${file}`])
+export const landingMedia = ({ file, locale }: { readonly file: string; readonly locale: I18n["locale"] }): string => {
+  const url = LANDING_MEDIA[`./${locale}/${file}`]
+
+  if (url) {
+    return url
+  }
+
+  throw new Error(`The landing page has no media file ${locale}/${file}`)
+}
 
 const posterCandidate = ({
   file,
@@ -34,7 +35,7 @@ const posterCandidate = ({
   width,
 }: {
   readonly file: string
-  readonly locale: SupportedLocale
+  readonly locale: I18n["locale"]
   readonly width: number
 }): string => `${landingMedia({ file, locale })} ${width}w`
 
@@ -43,13 +44,13 @@ export const landingPosterSrcSet = ({
   locale,
   name,
 }: {
-  readonly format: string
-  readonly locale: SupportedLocale
-  readonly name: LandingVideoId
+  readonly format: LandingVideos["posterFormat"]
+  readonly locale: I18n["locale"]
+  readonly name: LandingVideos["id"]
 }): string =>
   [
-    ...LANDING_VIDEO_POSTER_WIDTHS[name].map((width) => posterCandidate({ file: `${name}-${width}.${format}`, locale, width })),
-    posterCandidate({ file: `${name}.${format}`, locale, width: LANDING_VIDEO_SIZES[name].width }),
+    ...LANDING_VIDEOS.POSTER_WIDTHS[name].map((width) => posterCandidate({ file: `${name}-${width}.${format}`, locale, width })),
+    posterCandidate({ file: `${name}.${format}`, locale, width: LANDING_VIDEOS.SIZES[name].width }),
   ].join(", ")
 
 const play = ({ offsetSeconds, video }: { readonly offsetSeconds: number; readonly video: HTMLVideoElement }): void => {
@@ -67,7 +68,7 @@ export const playWhileVisible = ({
   readonly offsetSeconds: number
   readonly video: HTMLVideoElement
 }): (() => void) => {
-  if (globalThis.matchMedia(REDUCED_MOTION_QUERY).matches) {
+  if (globalThis.matchMedia(PAGE_MOTION.REDUCED_QUERY).matches) {
     return noop
   }
 

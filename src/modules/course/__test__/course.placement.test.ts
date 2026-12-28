@@ -1,16 +1,16 @@
 import { assert, beforeEach, describe, expect, it } from "vite-plus/test"
 
 import { IDS, LESSON_IDS, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
-import { COURSE_IMPORT } from "~/src/modules/course/course.constants"
-import { readCourseDocument } from "~/src/modules/course/course.document"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { exportCourseDocument } from "~/src/modules/course/course.export"
+import { readCourseDocument } from "~/src/modules/course/course.import"
 import { placeCourses } from "~/src/modules/course/course.placement"
-import { readCourseRows } from "~/src/modules/course/course.rows"
+import { readCourseRows } from "~/src/modules/course/course.server"
 import type { Course } from "~/src/modules/course/course.types"
 
 const readWalkthrough = async () => {
   const read = readCourseDocument(JSON.stringify(await exportCourseDocument({ courseId: IDS.COURSE })))
-  assert(read.outcome === COURSE_IMPORT.VALID, "The exported file does not read back")
+  assert(read.outcome === COURSE.IMPORT.VALID, "The exported file does not read back")
   const saved = await readCourseRows()
 
   return { courses: read.document.courses, rows: saved.courses }

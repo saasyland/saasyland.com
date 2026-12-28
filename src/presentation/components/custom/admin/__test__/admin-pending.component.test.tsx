@@ -1,8 +1,8 @@
 import { cleanup } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 import { busyMarkup } from "~/src/lib/testing/lib/skeleton"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { adminQueryClient, breadcrumbDividers } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"

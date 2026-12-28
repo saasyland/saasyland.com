@@ -4,14 +4,14 @@ import { pathToFileURL } from "node:url"
 import sharp from "sharp"
 import { createBuilder, createServer } from "vite-plus"
 import { describe, expect, it, onTestFinished } from "vite-plus/test"
-import * as zod from "zod"
 
 import { contentIndexes } from "~/src/integrations/fumadocs/fumadocs.indexes.vite"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { CONTENT_TYPE, HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { BUILD_FILES_DIRECTORY } from "~/src/modules/_core/constants/static-files"
-
-import { BLOG_COVER } from "~/src/data/blog"
+import { BLOG } from "~/src/modules/_core/constants/blog"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
 import { listenLocally } from "~/src/lib/testing/lib/local-http-server"
@@ -20,9 +20,8 @@ const MODULE = "virtual:content-indexes"
 const SEARCH_MODULE = "virtual:docs-search"
 const LOCALES_FILE = "content/locales.json"
 const DOCS_PAGE = "content/docs/index.en-US.mdx"
-const LOCALES = ["en-US", "de-DE"]
-const [LOCALE = "", SECOND_LOCALE = ""] = LOCALES
-const ADDED_LOCALE = "fr-FR"
+const LOCALES = [I18N.SUPPORTED_LOCALE.EN_US, I18N.SUPPORTED_LOCALE.DE_DE]
+const ADDED_LOCALE = I18N.SUPPORTED_LOCALE.FR_FR
 const UNKNOWN_LOCALE = "xx-XX"
 const BASE = "/base/"
 const SEARCH_ROUTE = "/@content-indexes/search-index-"
@@ -51,10 +50,6 @@ export const createContentIndexes = async ({ dated, root }) => {
   }
 }
 `
-
-const loaderSchema = zod.custom<(locale: string) => Promise<unknown>>((value) => typeof value === "function")
-const loadersSchema = zod.object({ loadBlogIndex: loaderSchema, loadDocsIndex: loaderSchema, loadDocsPages: loaderSchema })
-const searchSchema = zod.object({ SEARCH_INDEXES: zod.record(zod.string(), zod.string()) })
 
 const project = (): string =>
   createContentDirectory({
@@ -103,13 +98,13 @@ const build = async ({ entry, root }: { readonly entry: string; readonly root: s
 describe("the content index modules", () => {
   it("load each locale's docs navigation, docs pages and blog index on demand", async () => {
     const { server } = await serve()
-    const indexes = loadersSchema.parse(await server.ssrLoadModule(MODULE))
+    const indexes = testingZodSchemas.contentLoaders.parse(await server.ssrLoadModule(MODULE))
 
-    await expect(indexes.loadDocsIndex(LOCALE)).resolves.toStrictEqual({ tree: { name: LOCALE } })
-    await expect(indexes.loadDocsPages(SECOND_LOCALE)).resolves.toStrictEqual({ [SECOND_LOCALE]: "Page" })
-    await expect(indexes.loadBlogIndex(LOCALE)).resolves.toStrictEqual([
-      { imageSrcSet: "", locale: LOCALE, title: "Post" },
-      { imageSrcSet: "", locale: LOCALE, title: "Post without a cover" },
+    await expect(indexes.loadDocsIndex(I18N.SUPPORTED_LOCALE.EN_US)).resolves.toStrictEqual({ tree: { name: I18N.SUPPORTED_LOCALE.EN_US } })
+    await expect(indexes.loadDocsPages(I18N.SUPPORTED_LOCALE.DE_DE)).resolves.toStrictEqual({ [I18N.SUPPORTED_LOCALE.DE_DE]: "Page" })
+    await expect(indexes.loadBlogIndex(I18N.SUPPORTED_LOCALE.EN_US)).resolves.toStrictEqual([
+      { imageSrcSet: "", locale: I18N.SUPPORTED_LOCALE.EN_US, title: "Post" },
+      { imageSrcSet: "", locale: I18N.SUPPORTED_LOCALE.EN_US, title: "Post without a cover" },
     ])
   })
 
@@ -118,7 +113,7 @@ describe("the content index modules", () => {
 
     expect(existsSync(join(root, BUILDS_FILE))).toBe(false)
 
-    await loadersSchema.parse(await server.ssrLoadModule(MODULE)).loadDocsIndex(LOCALE)
+    await testingZodSchemas.contentLoaders.parse(await server.ssrLoadModule(MODULE)).loadDocsIndex(I18N.SUPPORTED_LOCALE.EN_US)
     await server.ssrLoadModule(SEARCH_MODULE)
 
     expect(readFileSync(join(root, BUILDS_FILE), "utf8")).toBe(BUILT)
@@ -131,7 +126,9 @@ describe("the content index modules", () => {
     await expect(pluginContainer.load(`\0${MODULE}/docs-index-${UNKNOWN_LOCALE}`)).rejects.toThrow(
       `No content index for the locale ${UNKNOWN_LOCALE}`,
     )
-    await expect(pluginContainer.load(`\0${MODULE}/search-${LOCALE}`)).rejects.toThrow("No content index for the locale undefined")
+    await expect(pluginContainer.load(`\0${MODULE}/search-${I18N.SUPPORTED_LOCALE.EN_US}`)).rejects.toThrow(
+      "No content index for the locale undefined",
+    )
     await expect(pluginContainer.resolveId(`${MODULE}x`)).resolves.toBeNull()
   })
 })
@@ -139,24 +136,24 @@ describe("the content index modules", () => {
 describe("the docs search in development", () => {
   it("points each locale at the dev server, which answers with the locale's undated search index", async () => {
     const { request, server } = await serve()
-    const { SEARCH_INDEXES } = searchSchema.parse(await server.ssrLoadModule(SEARCH_MODULE))
+    const { SEARCH_INDEXES } = testingZodSchemas.searchIndexes.parse(await server.ssrLoadModule(SEARCH_MODULE))
 
     expect(SEARCH_INDEXES).toStrictEqual({
-      [LOCALE]: `${SEARCH_ROUTE}${LOCALE}.json`,
-      [SECOND_LOCALE]: `${SEARCH_ROUTE}${SECOND_LOCALE}.json`,
+      [I18N.SUPPORTED_LOCALE.EN_US]: `${SEARCH_ROUTE}${I18N.SUPPORTED_LOCALE.EN_US}.json`,
+      [I18N.SUPPORTED_LOCALE.DE_DE]: `${SEARCH_ROUTE}${I18N.SUPPORTED_LOCALE.DE_DE}.json`,
     })
-    await expect(request(`${SEARCH_ROUTE}${LOCALE}.json`)).resolves.toStrictEqual({
-      body: JSON.stringify({ dated: false, locale: LOCALE }),
-      status: HTTP_STATUS.OK,
-      type: CONTENT_TYPE.JSON,
+    await expect(request(`${SEARCH_ROUTE}${I18N.SUPPORTED_LOCALE.EN_US}.json`)).resolves.toStrictEqual({
+      body: JSON.stringify({ dated: false, locale: I18N.SUPPORTED_LOCALE.EN_US }),
+      status: HTTP.STATUS.OK,
+      type: HTTP.CONTENT_TYPE.JSON,
     })
   })
 
   it("passes a request for a locale without content, or for another file, to the dev server's error handler", async () => {
     const { request } = await serve()
 
-    await expect(request(`${SEARCH_ROUTE}${UNKNOWN_LOCALE}.json`)).resolves.toMatchObject({ status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
-    await expect(request("/@content-indexes/other.json")).resolves.toMatchObject({ status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
+    await expect(request(`${SEARCH_ROUTE}${UNKNOWN_LOCALE}.json`)).resolves.toMatchObject({ status: HTTP.STATUS.INTERNAL_SERVER_ERROR })
+    await expect(request("/@content-indexes/other.json")).resolves.toMatchObject({ status: HTTP.STATUS.INTERNAL_SERVER_ERROR })
   })
 
   it("watches every content file, and builds the indexes again only when one of them changes", async () => {
@@ -184,9 +181,13 @@ describe("the docs search in a production build", () => {
     const root = project()
     await build({ entry: ENTRY, root })
 
-    const [searchIndex = ""] = globSync(`${BUILD_FILES_DIRECTORY}/search-index-${LOCALE}-*.json`, { cwd: join(root, OUT_DIR.CLIENT) })
+    const [searchIndex = ""] = globSync(`${STATIC_FILES.DIRECTORY.BUILD}/search-index-${I18N.SUPPORTED_LOCALE.EN_US}-*.json`, {
+      cwd: join(root, OUT_DIR.CLIENT),
+    })
 
-    expect(readFileSync(join(root, OUT_DIR.CLIENT, searchIndex), "utf8")).toBe(JSON.stringify({ dated: true, locale: LOCALE }))
+    expect(readFileSync(join(root, OUT_DIR.CLIENT, searchIndex), "utf8")).toBe(
+      JSON.stringify({ dated: true, locale: I18N.SUPPORTED_LOCALE.EN_US }),
+    )
     expect(globSync(`${OUT_DIR.SERVER}/**/*.json`, { cwd: root })).toStrictEqual([])
 
     const bundles = globSync(`{${OUT_DIR.CLIENT},${OUT_DIR.SERVER}}/**/*.{js,mjs}`, { cwd: root })
@@ -202,7 +203,7 @@ describe("the docs search in a production build", () => {
 describe("the blog covers in a production build", () => {
   it("writes each cover, and copies of it 480, 640 and 960 pixels wide, as hashed client files that the post's srcset lists", async () => {
     const root = project()
-    const cover = await sharp({ create: { background: "#101820", channels: 3, height: BLOG_COVER.HEIGHT, width: BLOG_COVER.WIDTH } })
+    const cover = await sharp({ create: { background: "#101820", channels: 3, height: BLOG.COVER.HEIGHT, width: BLOG.COVER.WIDTH } })
       .webp()
       .toBuffer()
     mkdirSync(dirname(join(root, "public", COVER)), { recursive: true })
@@ -210,7 +211,7 @@ describe("the blog covers in a production build", () => {
 
     await build({ entry: BLOG_ENTRY, root })
 
-    const copies = globSync(`${BUILD_FILES_DIRECTORY}/cover-*.webp`, { cwd: join(root, OUT_DIR.CLIENT) })
+    const copies = globSync(`${STATIC_FILES.DIRECTORY.BUILD}/cover-*.webp`, { cwd: join(root, OUT_DIR.CLIENT) })
       .map((file) => ({ file, width: Number(COVER_COPY.exec(file)?.groups?.["width"]) }))
       .toSorted((first, second) => first.width - second.width)
     const sizes = await Promise.all(
@@ -222,15 +223,19 @@ describe("the blog covers in a production build", () => {
     )
     const [largest = ""] = copies.toReversed().map(({ file }) => join(root, OUT_DIR.CLIENT, file))
     const [serverEntry = ""] = globSync(`${OUT_DIR.SERVER}/blog.*`, { cwd: root })
-    const { loadBlogIndex } = loadersSchema.pick({ loadBlogIndex: true }).parse(await import(pathToFileURL(join(root, serverEntry)).href))
+    const { loadBlogIndex } = testingZodSchemas.blogLoader.parse(await import(pathToFileURL(join(root, serverEntry)).href))
 
-    expect(sizes).toStrictEqual([...BLOG_COVER.COPY_WIDTHS, BLOG_COVER.WIDTH])
+    expect(sizes).toStrictEqual([...BLOG.COVER.COPY_WIDTHS, BLOG.COVER.WIDTH])
     expect(copies.map(({ width }) => width)).toStrictEqual(sizes)
     expect(readFileSync(largest)).toStrictEqual(cover)
-    expect(globSync(`${OUT_DIR.SERVER}/${BUILD_FILES_DIRECTORY}/*.webp`, { cwd: root })).toStrictEqual([])
-    await expect(loadBlogIndex(LOCALE)).resolves.toStrictEqual([
-      { imageSrcSet: copies.map(({ file, width }) => `${BASE}${file} ${width}w`).join(", "), locale: LOCALE, title: "Post" },
-      { imageSrcSet: "", locale: LOCALE, title: "Post without a cover" },
+    expect(globSync(`${OUT_DIR.SERVER}/${STATIC_FILES.DIRECTORY.BUILD}/*.webp`, { cwd: root })).toStrictEqual([])
+    await expect(loadBlogIndex(I18N.SUPPORTED_LOCALE.EN_US)).resolves.toStrictEqual([
+      {
+        imageSrcSet: copies.map(({ file, width }) => `${BASE}${file} ${width}w`).join(", "),
+        locale: I18N.SUPPORTED_LOCALE.EN_US,
+        title: "Post",
+      },
+      { imageSrcSet: "", locale: I18N.SUPPORTED_LOCALE.EN_US, title: "Post without a cover" },
     ])
   })
 })

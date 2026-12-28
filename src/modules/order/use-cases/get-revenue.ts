@@ -1,39 +1,25 @@
 import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
-import { and, count, gte, inArray, sum } from "drizzle-orm"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
-import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { bucketOf } from "~/src/integrations/drizzle-orm/drizzle.time-series"
 
-import type { CurrencyCode } from "~/src/modules/_core/constants/currency"
+import type { Currency } from "~/src/modules/_core/types/currency"
+import type { TimeSeries } from "~/src/modules/_core/types/time-series"
 import { fromMinorUnits } from "~/src/modules/_core/utils/currency"
-import { type TimeSeries, bucketKey, pointsOf, previousTimeSeries, timeSeries } from "~/src/modules/_core/utils/time-series"
-import { currencyCodeField } from "~/src/modules/_core/utils/zod-fields"
-import { ORDER_QUERY_KEYS, REVENUE_ORDER_STATUSES } from "~/src/modules/order/order.constants"
-import { order } from "~/src/modules/order/order.schema"
+import { pointsOf, previousTimeSeries, timeSeries } from "~/src/modules/_core/utils/time-series"
+import { fieldsZodSchemas } from "~/src/modules/_core/zod/fields"
+import { timeSeriesZodSchemas } from "~/src/modules/_core/zod/time-series"
+import { ORDER } from "~/src/modules/order/order.constants"
+import { revenueRows } from "~/src/modules/order/order.server"
 import type { Order } from "~/src/modules/order/order.types"
-import { orderZodSchemas } from "~/src/modules/order/order.zod"
 
 import { firstDifference } from "~/src/lib/collections/sort-order"
 import { totalOf } from "~/src/lib/collections/total"
+import { isoDate } from "~/src/lib/time/iso-date"
 
-interface RevenueRow {
-  readonly bucket: string
-  readonly currency: string
-  readonly orders: number
-  readonly refunded: number
-  readonly total: number
-}
+const netOf = ({ refunded, total }: Order["revenueRow"]): number => total - refunded
 
-interface RevenueSeries {
-  readonly current: TimeSeries
-  readonly previous: TimeSeries
-}
-
-const netOf = ({ refunded, total }: RevenueRow): number => total - refunded
-
-const netByBucket = (rows: readonly RevenueRow[]): Map<string, number> =>
+const netByBucket = (rows: readonly Order["revenueRow"][]): Map<string, number> =>
   new Map(
     [...Map.groupBy(rows, ({ bucket }) => bucket)].map(([bucket, bucketRows]) => [bucket, totalOf({ rows: bucketRows, value: netOf })]),
   )
@@ -43,9 +29,9 @@ const netPoints = ({
   rows,
   series,
 }: {
-  readonly currency: CurrencyCode
-  readonly rows: readonly RevenueRow[]
-  readonly series: TimeSeries
+  readonly currency: Currency["code"]
+  readonly rows: readonly Order["revenueRow"][]
+  readonly series: TimeSeries["series"]
 }) =>
   pointsOf({ series, values: netByBucket(rows) }).map(({ start, value }) => ({
     start,
@@ -57,11 +43,14 @@ const revenueIn = ({
   rows,
   series: { current, previous },
 }: {
-  readonly currency: CurrencyCode
-  readonly rows: readonly RevenueRow[]
-  readonly series: RevenueSeries
+  readonly currency: Currency["code"]
+  readonly rows: readonly Order["revenueRow"][]
+  readonly series: {
+    readonly current: TimeSeries["series"]
+    readonly previous: TimeSeries["series"]
+  }
 }) => {
-  const since = bucketKey({ bucket: current.bucket, start: current.since })
+  const since = isoDate(current.since)
   const currentRows = rows.filter(({ bucket }) => bucket >= since)
   const previousRows = rows.filter(({ bucket }) => bucket < since)
 
@@ -82,24 +71,13 @@ const revenueIn = ({
 
 export const getRevenue = createServerFn({ method: "GET" })
   .middleware([authorized({ order: ["read"] })])
-  .validator((input: Order["getRevenue"]) => orderZodSchemas.getRevenue.parse(input))
+  .validator((input: Order["getRevenue"]) => timeSeriesZodSchemas.period.parse(input))
   .handler(async ({ data }) => {
     const now = new Date()
     const series = { current: timeSeries({ now, range: data.period }), previous: previousTimeSeries({ now, range: data.period }) }
-    const bucket = bucketOf({ bucket: series.current.bucket, column: order.placedAt })
-    const rows = await db
-      .select({
-        bucket,
-        currency: order.currency,
-        orders: count(),
-        refunded: sum(order.refundedAmount).mapWith(Number),
-        total: sum(order.totalAmount).mapWith(Number),
-      })
-      .from(order)
-      .where(and(inArray(order.status, REVENUE_ORDER_STATUSES), gte(order.placedAt, series.previous.since)))
-      .groupBy(bucket, order.currency)
+    const rows = await revenueRows({ ...series.previous, bucket: series.current.bucket })
 
-    const currencies = [...Map.groupBy(rows, ({ currency }) => currencyCodeField.parse(currency))]
+    const currencies = [...Map.groupBy(rows, ({ currency }) => fieldsZodSchemas.currencyCode.parse(currency))]
       .map(([currency, currencyRows]) => revenueIn({ currency, rows: currencyRows, series }))
       .toSorted((first, second) =>
         firstDifference(
@@ -115,5 +93,5 @@ export const getRevenue = createServerFn({ method: "GET" })
 export const revenueQuery = (input: Order["getRevenue"] = {}) =>
   queryOptions({
     queryFn: () => getRevenue({ data: input }),
-    queryKey: [...ORDER_QUERY_KEYS.REVENUE, orderZodSchemas.getRevenue.parse(input)],
+    queryKey: [...ORDER.QUERY_KEYS.REVENUE, timeSeriesZodSchemas.period.parse(input)],
   })

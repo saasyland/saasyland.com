@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 import { parse } from "yaml"
-import * as zod from "zod"
+
+import { workflowsZodSchemas } from "~/src/modules/_core/zod/workflows"
 
 const WORKFLOW_FILE = ".github/workflows/human-review.yml"
 const WORKFLOW = readFileSync(WORKFLOW_FILE, "utf8")
@@ -12,25 +13,7 @@ const MERGE_GROUP_EVENT = "github.event_name == 'merge_group'"
 
 const VERIFY_COMMAND = 'bun src/lib/ci/verify-human-review.ts "$RUNNER_TEMP/changed-files.txt"'
 
-const stepSchema = zod.looseObject({
-  env: zod.record(zod.string(), zod.string()).optional(),
-  if: zod.string(),
-  run: zod.string().optional(),
-  uses: zod.string().optional(),
-  with: zod.record(zod.string(), zod.unknown()).optional(),
-})
-const jobSchema = zod.looseObject({
-  name: zod.string(),
-  permissions: zod.record(zod.string(), zod.string()),
-  steps: zod.array(stepSchema),
-})
-const workflowSchema = zod.object({
-  jobs: zod.object({ label: jobSchema }),
-  on: zod.record(zod.string(), zod.unknown()),
-  permissions: zod.record(zod.string(), zod.string()),
-})
-
-const { jobs, on, permissions } = workflowSchema.parse(parse(WORKFLOW))
+const { jobs, on, permissions } = workflowsZodSchemas.humanReviewWorkflow.parse(parse(WORKFLOW))
 const { steps } = jobs.label
 
 describe(WORKFLOW_FILE, () => {

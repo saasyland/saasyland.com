@@ -4,7 +4,7 @@ import { createServerFn } from "@tanstack/react-start"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
-import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
+import { ACCOUNT } from "~/src/modules/account/account.constants"
 
 export const signOutUser = createServerFn({ method: "POST" })
   .middleware([authorized()])
@@ -12,5 +12,5 @@ export const signOutUser = createServerFn({ method: "POST" })
 
 export const signOutUserMutation = mutationOptions({
   mutationFn: () => signOutUser(),
-  mutationKey: ACCOUNT_MUTATION_KEYS.SIGN_OUT,
+  mutationKey: ACCOUNT.MUTATION_KEYS.SIGN_OUT,
 })

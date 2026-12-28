@@ -1,14 +1,11 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import {
-  NEWSLETTER_ISSUE_BODY_MAX_LENGTH,
-  NEWSLETTER_ISSUE_SUBJECT_MAX_LENGTH,
-} from "~/src/modules/newsletter-issue/newsletter-issue.constants"
+import { NEWSLETTER_ISSUE } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 import { newsletterIssueZodSchemas } from "~/src/modules/newsletter-issue/newsletter-issue.zod"
 
-const POLISH = "pl-PL"
+const POLISH = I18N.SUPPORTED_LOCALE.PL_PL
 
 const issuesOf = (texts: unknown) =>
   newsletterIssueZodSchemas.issueTexts.safeParse(texts).error?.issues.map(({ message, path }) => ({ message, path })) ?? []
@@ -18,11 +15,11 @@ describe("newsletter issue texts", () => {
     expect(
       newsletterIssueZodSchemas.issueTexts.parse({
         body: { [I18N.DEFAULT_LOCALE]: " Body ", [POLISH]: "Treść" },
-        subject: { [I18N.DEFAULT_LOCALE]: "Subject", [POLISH]: "Temat", "uk-UA": " " },
+        subject: { [I18N.DEFAULT_LOCALE]: "Subject", [POLISH]: "Temat", [I18N.SUPPORTED_LOCALE.UK_UA]: " " },
       }),
     ).toStrictEqual({
       body: { [I18N.DEFAULT_LOCALE]: "Body", [POLISH]: "Treść" },
-      subject: { [I18N.DEFAULT_LOCALE]: "Subject", [POLISH]: "Temat", "uk-UA": "" },
+      subject: { [I18N.DEFAULT_LOCALE]: "Subject", [POLISH]: "Temat", [I18N.SUPPORTED_LOCALE.UK_UA]: "" },
     })
   })
 
@@ -42,8 +39,8 @@ describe("newsletter issue texts", () => {
   it("limits the subject and the body", () => {
     expect(
       issuesOf({
-        body: { [I18N.DEFAULT_LOCALE]: "b".repeat(NEWSLETTER_ISSUE_BODY_MAX_LENGTH + 1) },
-        subject: { [I18N.DEFAULT_LOCALE]: "s".repeat(NEWSLETTER_ISSUE_SUBJECT_MAX_LENGTH + 1) },
+        body: { [I18N.DEFAULT_LOCALE]: "b".repeat(NEWSLETTER_ISSUE.LIMITS.bodyMaxLength + 1) },
+        subject: { [I18N.DEFAULT_LOCALE]: "s".repeat(NEWSLETTER_ISSUE.LIMITS.subjectMaxLength + 1) },
       }),
     ).toStrictEqual([
       { message: "bodyTooLong", path: ["body", I18N.DEFAULT_LOCALE] },

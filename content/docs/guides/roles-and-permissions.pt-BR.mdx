@@ -28,8 +28,8 @@ export const APP_STATEMENTS = {
 export const ac = createAccessControl({ ...defaultStatements, ...APP_STATEMENTS })
 
 export const ROLES = {
-  [ROLE_CODES.ADMIN]: ac.newRole({ ...APP_STATEMENTS, ...adminAc.statements }),
-  [ROLE_CODES.EDITOR]: ac.newRole({
+  [AUTH.ROLE.ADMIN]: ac.newRole({ ...APP_STATEMENTS, ...adminAc.statements }),
+  [AUTH.ROLE.EDITOR]: ac.newRole({
     admin: APP_STATEMENTS.admin,
     blog: APP_STATEMENTS.blog,
     category: APP_STATEMENTS.category,
@@ -38,15 +38,15 @@ export const ROLES = {
     page: APP_STATEMENTS.page,
     video: APP_STATEMENTS.video,
   }),
-  [ROLE_CODES.CUSTOMER]: ac.newRole({}),
+  [AUTH.ROLE.CUSTOMER]: ac.newRole({}),
 }
 ```
 
 - `APP_STATEMENTS` lista uma declaração por recurso, em ordem de recurso: `admin` e `settings` para o console de administração e as suas configurações, `auditLog` para o seu [registro de auditoria](/docs/features/users-admin#audit-log), `blog` para os posts do blog (`read` para a lista e o editor, `update` para salvar um rascunho e `publish` para abrir o pull request dele), `newsletter` para os assinantes e as edições, `page` para a prévia da página inicial em `/preview`, `product` para a página de produtos, que lista o catálogo da Polar, e para o módulo de produtos, `category` para os casos de uso do módulo de categorias, que nenhuma tela usa, `course` e `video` para os cursos, `order` para os pedidos, e `analytics` para o tráfego e as contagens de licenças. `license` cobre as [ferramentas de licença](/docs/features/licences#licence-tools-in-the-admin) do painel administrativo: atribuir um pedido a uma conta, reenviar uma confirmação de compra e revogar uma licença.
 - Os `defaultStatements` do Better Auth adicionam os recursos `user` e `session` (como `user: ["list", "set-role", "ban", "impersonate", "delete"]` e `session: ["list", "revoke"]`).
 - `admin` recebe todas as declarações e as declarações de administração do Better Auth. `editor` recebe `admin`, `blog`, `category`, `course`, `newsletter`, `page` e `video`: um editor cuida do blog, dos cursos e da newsletter no console de administração, abre a prévia da página inicial e nunca chega aos usuários, aos pedidos, aos produtos nem ao perfil da empresa. `customer`, o papel padrão de novos usuários, não recebe nenhuma.
-- Uma funcionalidade que um projeto deixa de fora leva junto as suas declarações: `src/lib/features/features.ts` as nomeia, como `APP_STATEMENTS.course`, e a regra de poda as apaga do objeto ([Testes](/docs/conventions/testing#tests-follow-the-features)).
-- `ROLE_VALUES` tipa a coluna `user.role` e os schemas de papel em `user.zod.ts`, e `enforceInputPolicy` (`auth.hooks.ts`) aceita só um desses papéis em `/admin/create-user`, `/admin/set-role` e `/admin/update-user` do Better Auth, então uma requisição enviada direto para `/api/auth` não consegue gravar outro papel nem vários de uma vez.
+- Uma funcionalidade que um projeto deixa de fora leva junto as suas declarações: `src/modules/_core/constants/optional-feature.ts` as nomeia, como `APP_STATEMENTS.course`, e a regra de poda as apaga do objeto ([Testes](/docs/conventions/testing#tests-follow-the-features)).
+- `AUTH.ROLES` tipa a coluna `user.role` e os schemas de papel em `user.zod.ts`, e `enforceInputPolicy` (`auth.hooks.ts`) aceita só um desses papéis em `/admin/create-user`, `/admin/set-role` e `/admin/update-user` do Better Auth, então uma requisição enviada direto para `/api/auth` não consegue gravar outro papel nem vários de uma vez.
 - `Permission`, o tipo que `authorized` e `hasPermission` recebem, é montado a partir de `APP_STATEMENTS`, então uma declaração ou ação que ele não declara não compila.
 
 ## Os papéis são globais [#roles-are-global]
@@ -67,7 +67,7 @@ Para adicionar organizações, comece pelo plugin de organizações do Better Au
 | Guard de página         | `requirePermission({ course: ["read"] })` no `beforeLoad` de uma página administrativa exige a declaração própria dessa página                                                       |
 | Função de servidor      | `authorized({ product: ["update"] })` em toda operação protegida                                                                                                                     |
 | Apenas logado           | `authorized()` para operações sobre os dados de quem chama                                                                                                                           |
-| Menus                   | `hasPermission({ permission, role })`, com o papel de `useRole()` (`src/hooks/use-role.ts`), esconde o que o papel não pode abrir nem ler                                            |
+| Menus                   | `hasPermission({ permission, role })`, com o papel de `usePermission()` (`src/hooks/auth/use-permission.ts`), esconde o que o papel não pode abrir nem ler                           |
 | Em qualquer outro lugar | `hasPermission({ permission, role })` retorna um booleano                                                                                                                            |
 
 Os guards de rota e de página só decidem quais páginas são renderizadas. As funções de servidor podem ser chamadas diretamente por RPC, então cada uma precisa verificar sua própria permissão. Esconder um botão é apresentação, não autorização.
@@ -77,30 +77,27 @@ Os guards de rota e de página só decidem quais páginas são renderizadas. As 
 Toda página administrativa que precisa de mais do que `admin: ["access"]` exige a sua própria declaração com `requirePermission` no `beforeLoad`, que manda para `/admin` um membro da equipe logado que não a tenha:
 
 ```tsx title="src/routes/admin.courses.tsx"
-const NAMESPACES = ["course.validations", "pages.admin.courses"] as const
-
 export const Route = createFileRoute("/admin/courses")({
   beforeLoad: requirePermission({ course: ["read"] }),
-  loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
   pendingComponent: AdminCourseSectionPending,
-  staticData: { namespaces: NAMESPACES },
+  staticData: { sharedNamespaces: [NAMESPACES.COURSE.VALIDATIONS, NAMESPACES.PAGES.ADMIN.COURSES.INDEX] },
 })
 ```
 
 - A permissão de um layout cobre as suas páginas: `admin.users.tsx` exige `user: ["list"]`, e `admin.users.audit-log.tsx` acrescenta `auditLog: ["read"]` para a própria página. O painel e as configurações precisam apenas de `admin: ["access"]`.
-- Um item de menu indica a mesma declaração como `permission` em `src/data/navigation.ts` e só aparece quando o papel da conta logada a tem: na barra lateral (`useAdminNavigation`), nas páginas, ações rápidas e itens recentes da paleta de comandos e nas ações do painel. O esqueleto da barra lateral desenha os mesmos itens. `admin-editor-loaders.test.ts` abre cada item com o papel `editor` e falha quando um menu e a sua página não concordam.
+- Um item de menu indica a mesma declaração como `permission` em `src/modules/_core/constants/admin-navigation.ts` e só aparece quando o papel da conta logada a tem: na barra lateral (`useAdminNavigation`), nas páginas, ações rápidas e itens recentes da paleta de comandos e nas ações do painel. O esqueleto da barra lateral desenha os mesmos itens. `admin-editor-loaders.test.tsx` abre cada item com o papel `editor` e falha quando um menu e a sua página não concordam.
 - As listas cujos itens leem dados em vez de abrir uma página indicam a permissão de que a sua query precisa: `COMMAND_SEARCHES`, `DASHBOARD_STATS`, `DASHBOARD_CHARTS` e `DASHBOARD_PANELS`. O loader do painel pré-carrega apenas os itens cuja permissão o papel tem, e a página e o seu esqueleto mostram só esses. Os usuários mais recentes do painel precisam de `user: ["list"]` e a atividade recente dele, de `auditLog: ["read"]`, e os cards de perfil da empresa e de logo das configurações precisam de `settings: ["manage"]`.
 
 ## Adicione uma permissão
 
-1. Adicione a ação à declaração do recurso em `APP_STATEMENTS`, ou adicione o recurso na posição que lhe cabe na ordem, por exemplo `report: ["read", "export"]`. Uma funcionalidade que pode ficar de fora nomeia um recurso novo nos seus `names` em `src/lib/features/features.ts`, como `APP_STATEMENTS.report`.
+1. Adicione a ação à declaração do recurso em `APP_STATEMENTS`, ou adicione o recurso na posição que lhe cabe na ordem, por exemplo `report: ["read", "export"]`. Uma funcionalidade que pode ficar de fora nomeia um recurso novo nos seus `names` em `src/modules/_core/constants/optional-feature.ts`, como `APP_STATEMENTS.report`.
 2. Conceda-a em `ROLES`: `admin` recebe todo o `APP_STATEMENTS`, e um papel que deve receber menos ganha um subconjunto.
 3. Exija-a na função de servidor: `.middleware([authorized({ report: ["export"] })])`.
 4. Teste tanto o caso permitido quanto o caso `FORBIDDEN`, em `src/integrations/better-auth/__test__/auth.access.<feature>.test.ts` e nos testes do caso de uso.
 
 ## Adicione um papel
 
-1. Adicione o código a `ROLE_CODES` e `ROLE_VALUES` em `auth.access.ts`.
+1. Adicione o código a `AUTH.ROLE` e `AUTH.ROLES` em `auth.constants.ts`.
 2. Adicione-o a `ROLES` em `auth.access.ts` com as declarações que ele pode usar.
 3. Adicione o rótulo do papel em todos os idiomas: `filters.role.options` em `pages.admin.users.json`, `account.roles` em `components.custom.settings.json` e `roles` em `emails.invitation-email.json` e `pages.auth.invite.json`, que nomeiam o papel dentro de uma frase.
 

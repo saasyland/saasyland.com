@@ -7,11 +7,5 @@
     "docs": "Documentação",
     "blog": "Blog",
     "about": "Sobre"
-  },
-  "appResources": {
-    "docs": "Documentação"
-  },
-  "command": {
-    "docs": "Abrir a documentação"
   }
 }

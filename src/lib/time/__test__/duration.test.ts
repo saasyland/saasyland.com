@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { TIME } from "~/src/modules/_core/constants/time"
 
 import { formatClock, parseClock, wait, wholeMinutes } from "~/src/lib/time/duration"
 
-describe("formatClock", () => {
+describe(formatClock, () => {
   it.each([
     { clock: "0:00", milliseconds: 0 },
     { clock: "0:01", milliseconds: 1499 },
@@ -18,7 +18,7 @@ describe("formatClock", () => {
   })
 })
 
-describe("parseClock", () => {
+describe(parseClock, () => {
   it.each([
     { clock: "0:00", seconds: 0 },
     { clock: "2:15", seconds: 135 },
@@ -35,12 +35,12 @@ describe("parseClock", () => {
 
   it("reads every clock that formatClock writes", () => {
     for (const milliseconds of [0, 59_000, 3_599_000, 3_600_000, 7_384_000]) {
-      expect(parseClock(formatClock(milliseconds))).toBe(milliseconds / MILLISECONDS_PER_SECOND)
+      expect(parseClock(formatClock(milliseconds))).toBe(milliseconds / TIME.MILLISECONDS_PER_SECOND)
     }
   })
 })
 
-describe("wholeMinutes", () => {
+describe(wholeMinutes, () => {
   it.each([
     [0, 0],
     [2000, 1],
@@ -51,21 +51,19 @@ describe("wholeMinutes", () => {
   })
 })
 
-describe("wait", () => {
+describe(wait, () => {
   it("resolves after the given time and not before", async () => {
     vi.useFakeTimers()
-    const settled = vi.fn<() => void>()
-    const waiting = wait(MILLISECONDS_PER_SECOND).then(settled)
+    const waited = vi.fn<typeof wait>(wait)
+    const waiting = waited(TIME.MILLISECONDS_PER_SECOND)
 
-    await vi.advanceTimersByTimeAsync(999)
+    await vi.advanceTimersByTimeAsync(TIME.MILLISECONDS_PER_SECOND - 1)
 
-    expect(settled).not.toHaveBeenCalled()
+    expect(waited).not.toHaveResolved()
 
     await vi.advanceTimersByTimeAsync(1)
     await waiting
 
-    expect(settled).toHaveBeenCalledOnce()
-
-    vi.useRealTimers()
+    expect(waited).toHaveResolved()
   })
 })

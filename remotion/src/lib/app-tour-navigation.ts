@@ -1,4 +1,4 @@
-import { ADMIN_NAVIGATION } from "../../../src/data/navigation"
+import { ADMIN_NAVIGATION } from "../../../src/modules/_core/constants/admin-navigation"
 
 const BAR_HEIGHT = 56
 const LIST_TOP = 12
@@ -15,7 +15,7 @@ const GENERATED_ITEMS = new Set([
   "navigation.auth.admin.settings",
 ])
 
-export const SIDEBAR_NAVIGATION = ADMIN_NAVIGATION.map((group) => ({
+export const SIDEBAR_NAVIGATION = ADMIN_NAVIGATION.GROUPS.map((group) => ({
   ...group,
   items: group.items.filter((item) => GENERATED_ITEMS.has(item.label)),
 })).filter(({ items }) => items.length > 0)

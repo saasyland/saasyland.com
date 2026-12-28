@@ -1,7 +1,7 @@
 import { globSync, readFileSync, statSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
-import { ANALYTICS_DATASET } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.constants"
+import { ANALYTICS_ENGINE } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.constants"
 import {
   bucketName,
   databaseId,
@@ -11,12 +11,12 @@ import {
   secretNames,
   textValues,
 } from "~/src/integrations/cloudflare-workers/workers.config"
-import { BINDING_TYPE } from "~/src/integrations/cloudflare-workers/workers.constants"
-import { D1_HTTP_VARIABLES } from "~/src/integrations/drizzle-orm/drizzle.constants"
+import { WORKERS } from "~/src/integrations/cloudflare-workers/workers.constants"
+import { DRIZZLE } from "~/src/integrations/drizzle-orm/drizzle.constants"
 
-import { DEPLOYED_HOSTS, ENVIRONMENT, PREVIEW_WORKER } from "~/src/modules/_core/constants/api"
-import { DOCUMENT_FILE_NAME, IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/modules/_core/constants/static-files"
-import { MEDIA_BINDING } from "~/src/modules/video/video.constants"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
+import { VIDEO } from "~/src/modules/video/video.constants"
 
 import { present } from "~/src/lib/testing/lib/present"
 
@@ -26,9 +26,9 @@ import { ROUTES } from "~/src/routes"
 const VARIABLE_NAME = /^[A-Z][A-Z0-9_]*(?==)/gmu
 const AFFONSO_PROGRAM_ID = "AFFONSO_PROGRAM_ID"
 const UNKNOWN_MODE = "staging"
-const DEPLOYED_MODES = [ENVIRONMENT.PREVIEW, ENVIRONMENT.PRODUCTION] as const
-const LOCAL_MODES = [ENVIRONMENT.DEVELOPMENT, ENVIRONMENT.TEST] as const
-const RESOURCE_TYPES = new Set<string>([BINDING_TYPE.D1, BINDING_TYPE.KV, BINDING_TYPE.R2])
+const DEPLOYED_MODES = [ENVIRONMENT.NAME.PREVIEW, ENVIRONMENT.NAME.PRODUCTION] as const
+const LOCAL_MODES = [ENVIRONMENT.NAME.DEVELOPMENT, ENVIRONMENT.NAME.TEST] as const
+const RESOURCE_TYPES = new Set<string>([WORKERS.BINDING_TYPE.D1, WORKERS.BINDING_TYPE.KV, WORKERS.BINDING_TYPE.R2])
 const REGULAR_EXPRESSION_CHARACTER = /[-/\\^$*+?.()|[\]{}]/gu
 const UNDERSCORED_RESOURCE_NAME = new RegExp(String.raw`\b${APP_SLUG}(?:_[a-z]+)+\b`, "gu")
 const CODE_SPAN_MARK = "`"
@@ -66,7 +66,7 @@ const readsOf = ({ files, pattern }: { readonly files: readonly string[]; readon
     ),
   ])
 
-const DECLARED_BINDINGS = sorted([...new Set(Object.values(ENVIRONMENT).flatMap((mode) => Object.keys(readWorker(mode).env)))])
+const DECLARED_BINDINGS = sorted([...new Set(Object.values(ENVIRONMENT.NAME).flatMap((mode) => Object.keys(readWorker(mode).env)))])
 const WORKER_TEXT = WORKER_SOURCES.map((file) => readFileSync(file, "utf8")).join("\n")
 const DECLARED_BUILD_VARIABLES = sorted(
   [...readFileSync("src/types/vite-env.d.ts", "utf8").matchAll(BUILD_VARIABLE_DECLARATION)].map(({ groups }) => groups?.["name"] ?? ""),
@@ -87,7 +87,7 @@ const resourcesOf = (mode: string): string[] => resourceIds(mode).map(({ resourc
 
 const devOptionsOf = (mode: string): unknown[] => Object.values(readWorker(mode).env).filter((binding) => "dev" in binding)
 
-const { htmlHandling: HTML_HANDLING, runWorkerFirst: WORKER_FIRST } = readWorker(ENVIRONMENT.PRODUCTION).assets
+const { assets } = readWorker(ENVIRONMENT.NAME.PRODUCTION)
 
 const matchesRule = ({ pathname, rule }: { readonly pathname: string; readonly rule: string }): boolean =>
   new RegExp(
@@ -99,10 +99,10 @@ const matchesRule = ({ pathname, rule }: { readonly pathname: string; readonly r
     "u",
   ).test(pathname)
 
-const rulesFor = (pathname: string): string[] => WORKER_FIRST.filter((rule) => matchesRule({ pathname, rule }))
+const rulesFor = (pathname: string): string[] => assets.runWorkerFirst.filter((rule) => matchesRule({ pathname, rule }))
 
-const STATIC_FILES = [
-  ...IMMUTABLE_FILE_PATH_PREFIXES.map((prefix) => `${prefix}index-D6V8qOfL.js`),
+const SERVED_FILES = [
+  ...STATIC_FILES.IMMUTABLE_PATH_PREFIXES.map((prefix) => `${prefix}index-D6V8qOfL.js`),
   ROUTES.ROBOTS_TXT,
   ROUTES.LLMS_TXT,
   "/favicon.ico",
@@ -124,10 +124,10 @@ describe("the bindings cloudflare.config.ts declares", () => {
 describe("the resource names the docs type", () => {
   it("are only D1 databases and the Analytics Engine dataset that cloudflare.config.ts binds", () => {
     const bound = new Set([
-      ANALYTICS_DATASET,
-      ...Object.values(ENVIRONMENT).flatMap((mode) =>
+      ANALYTICS_ENGINE.DATASET,
+      ...Object.values(ENVIRONMENT.NAME).flatMap((mode) =>
         Object.values(readWorker(mode).env)
-          .filter((binding) => binding.type === BINDING_TYPE.D1)
+          .filter((binding) => binding.type === WORKERS.BINDING_TYPE.D1)
           .map(({ name }) => name),
       ),
     ])
@@ -137,18 +137,18 @@ describe("the resource names the docs type", () => {
   })
 
   it("are only R2 buckets and Workers that cloudflare.config.ts names, where a hyphenated name is a code span or follows --name", () => {
-    const modes = Object.values(ENVIRONMENT)
+    const modes = Object.values(ENVIRONMENT.NAME)
     const named = new Set([
       ...modes.map((mode) => readWorker(mode).name),
       ...modes.flatMap((mode) =>
         Object.values(readWorker(mode).env)
-          .filter((binding) => binding.type === BINDING_TYPE.R2)
+          .filter((binding) => binding.type === WORKERS.BINDING_TYPE.R2)
           .map(({ name }) => name),
       ),
     ])
     const typed = new Set(DOCS_TEXT.match(HYPHENATED_RESOURCE_NAME))
 
-    expect(typed).toContain(PREVIEW_WORKER)
+    expect(typed).toContain(ENVIRONMENT.PREVIEW.WORKER)
     expect(sorted([...typed].filter((name) => !named.has(name)))).toStrictEqual([])
   })
 })
@@ -164,31 +164,34 @@ describe("cloudflare.config.ts", () => {
     expect(modules.filter((specifier) => !WORKER_TEXT.includes(`"~/${specifier.slice(2).replace(MODULE_SUFFIX, "")}"`))).toStrictEqual([])
   })
 
-  it.each([ENVIRONMENT.DEVELOPMENT, ...DEPLOYED_MODES])(
+  it.each([ENVIRONMENT.NAME.DEVELOPMENT, ...DEPLOYED_MODES])(
     "declares in %s the secrets of .env.example that Drizzle Kit's D1 HTTP driver alone does not read",
     (mode) => {
-      const declared = new Set([...secretNames(mode), ...Object.values(D1_HTTP_VARIABLES)])
+      const declared = new Set([...secretNames(mode), ...Object.values(DRIZZLE.D1_HTTP_VARIABLES)])
 
       expect(sorted([...declared])).toStrictEqual(variableNames(".env.example"))
     },
   )
 
   it("declares the secrets of .env.test in the test Worker", () => {
-    expect(sorted(secretNames(ENVIRONMENT.TEST))).toStrictEqual(variableNames(".env.test"))
+    expect(sorted(secretNames(ENVIRONMENT.NAME.TEST))).toStrictEqual(variableNames(".env.test"))
   })
 
-  it.each([...DEPLOYED_MODES, ENVIRONMENT.TEST])("binds the D1 databases, KV namespaces and R2 buckets of development in %s", (mode) => {
-    expect(resourceBindings(mode)).toStrictEqual(resourceBindings(ENVIRONMENT.DEVELOPMENT))
-  })
+  it.each([...DEPLOYED_MODES, ENVIRONMENT.NAME.TEST])(
+    "binds the D1 databases, KV namespaces and R2 buckets of development in %s",
+    (mode) => {
+      expect(resourceBindings(mode)).toStrictEqual(resourceBindings(ENVIRONMENT.NAME.DEVELOPMENT))
+    },
+  )
 
   it("gives every mode a Worker of its own", () => {
-    const names = Object.values(ENVIRONMENT).map((mode) => readWorker(mode).name)
+    const names = Object.values(ENVIRONMENT.NAME).map((mode) => readWorker(mode).name)
 
     expect(new Set(names).size).toBe(names.length)
   })
 
   it("names the preview Worker as the preview build expects, so its pull request aliases are trusted there, with version URLs on", () => {
-    expect(readWorker(ENVIRONMENT.PREVIEW)).toMatchObject({ name: PREVIEW_WORKER, previewUrls: true })
+    expect(readWorker(ENVIRONMENT.NAME.PREVIEW)).toMatchObject({ name: ENVIRONMENT.PREVIEW.WORKER, previewUrls: true })
   })
 
   it.each(DEPLOYED_MODES)("names every resource of %s, so cf deploy --no-provision never creates one", (mode) => {
@@ -206,24 +209,27 @@ describe("cloudflare.config.ts", () => {
   })
 
   it("shares no database, namespace or bucket between preview and production", () => {
-    const preview = new Set(resourcesOf(ENVIRONMENT.PREVIEW))
+    const preview = new Set(resourcesOf(ENVIRONMENT.NAME.PREVIEW))
 
-    expect(resourcesOf(ENVIRONMENT.PRODUCTION).filter((resource) => preview.has(resource))).toStrictEqual([])
+    expect(resourcesOf(ENVIRONMENT.NAME.PRODUCTION).filter((resource) => preview.has(resource))).toStrictEqual([])
   })
 
-  it.each([ENVIRONMENT.DEVELOPMENT, ENVIRONMENT.PREVIEW])("leaves affiliate tracking off in %s, which takes no real payments", (mode) => {
-    expect(textValues(mode)).not.toHaveProperty(AFFONSO_PROGRAM_ID)
-  })
+  it.each([ENVIRONMENT.NAME.DEVELOPMENT, ENVIRONMENT.NAME.PREVIEW])(
+    "leaves affiliate tracking off in %s, which takes no real payments",
+    (mode) => {
+      expect(textValues(mode)).not.toHaveProperty(AFFONSO_PROGRAM_ID)
+    },
+  )
 
   it("tracks affiliate referrals in production with a programme ID of its own, not the browser tests' dummy", () => {
-    const production = textValues(ENVIRONMENT.PRODUCTION)[AFFONSO_PROGRAM_ID]
+    const production = textValues(ENVIRONMENT.NAME.PRODUCTION)[AFFONSO_PROGRAM_ID]
 
     expect(production).toStrictEqual(expect.any(String))
-    expect(production).not.toBe(textValues(ENVIRONMENT.TEST)[AFFONSO_PROGRAM_ID])
+    expect(production).not.toBe(textValues(ENVIRONMENT.NAME.TEST)[AFFONSO_PROGRAM_ID])
   })
 
-  it.each(DEPLOYED_MODES)("serves %s on its host in DEPLOYED_HOSTS", (mode) => {
-    expect(readWorker(mode)).toMatchObject({ domains: [DEPLOYED_HOSTS[mode]] })
+  it.each(DEPLOYED_MODES)("serves %s on its host in ENVIRONMENT.DEPLOYED_HOSTS", (mode) => {
+    expect(readWorker(mode)).toMatchObject({ domains: [ENVIRONMENT.DEPLOYED_HOSTS[mode]] })
   })
 
   it.each(LOCAL_MODES)("serves %s on no domain", (mode) => {
@@ -234,11 +240,11 @@ describe("cloudflare.config.ts", () => {
     expect(() => readWorker(UNKNOWN_MODE)).toThrow(UNKNOWN_MODE)
   })
 
-  it.each(Object.values(ENVIRONMENT))("serves the same assets in %s", (mode) => {
-    expect(readWorker(mode).assets).toStrictEqual(readWorker(ENVIRONMENT.PRODUCTION).assets)
+  it.each(Object.values(ENVIRONMENT.NAME))("serves the same assets in %s", (mode) => {
+    expect(readWorker(mode).assets).toStrictEqual(readWorker(ENVIRONMENT.NAME.PRODUCTION).assets)
   })
 
-  it.each(STATIC_FILES)(
+  it.each(SERVED_FILES)(
     "names %s in no runWorkerFirst rule, so Cloudflare serves the file when this version has it and asks the Worker when it does not",
     (pathname) => {
       expect(rulesFor(pathname)).toStrictEqual([])
@@ -246,15 +252,15 @@ describe("cloudflare.config.ts", () => {
   )
 
   it("writes no negative runWorkerFirst rule, under which Cloudflare answers a missing file itself with the caching of its _headers rule", () => {
-    expect(WORKER_FIRST.filter((rule) => rule.startsWith("!"))).toStrictEqual([])
+    expect(assets.runWorkerFirst.filter((rule) => rule.startsWith("!"))).toStrictEqual([])
   })
 
   it.each(PAGES)("serves no HTML file at the address of %s, so the Worker answers every page", (pathname) => {
-    expect(HTML_HANDLING).toBe("none")
+    expect(assets.htmlHandling).toBe("none")
     expect(rulesFor(pathname)).toStrictEqual([])
   })
 
-  it.each([`/${DOCUMENT_FILE_NAME}`, `${ROUTES.DOCS.INDEX}/${DOCUMENT_FILE_NAME}`, "/pl-PL/terms.html"])(
+  it.each([`/${STATIC_FILES.DOCUMENT_FILE_NAME}`, `${ROUTES.DOCS.INDEX}/${STATIC_FILES.DOCUMENT_FILE_NAME}`, "/pl-PL/terms.html"])(
     "runs the Worker first for %s, so a prerendered page's file is never served under its own name without the Worker's headers",
     (pathname) => {
       expect(rulesFor(pathname)).not.toStrictEqual([])
@@ -263,22 +269,22 @@ describe("cloudflare.config.ts", () => {
 })
 
 describe("the resources a script reaches", () => {
-  it.each(Object.values(ENVIRONMENT))("are the database and buckets that %s binds, found by their binding", (mode) => {
+  it.each(Object.values(ENVIRONMENT.NAME))("are the database and buckets that %s binds, found by their binding", (mode) => {
     const resources = new Map(resourceIds(mode).map(({ binding, resource }) => [binding, resource]))
 
     expect(databaseId(mode)).toBe(resources.get("DB"))
-    expect(bucketName({ binding: MEDIA_BINDING, mode })).toBe(resources.get(MEDIA_BINDING))
+    expect(bucketName({ binding: VIDEO.MEDIA.BINDING, mode })).toBe(resources.get(VIDEO.MEDIA.BINDING))
   })
 
   it("include a database's name in every mode, a different one in each, which ends in the mode", () => {
-    const databases = Object.values(ENVIRONMENT).map((mode) => [mode, databaseName(mode)] as const)
+    const databases = Object.values(ENVIRONMENT.NAME).map((mode) => [mode, databaseName(mode)] as const)
 
     expect(new Set(databases.map(([, database]) => database)).size).toBe(databases.length)
     expect(databases.filter(([mode, database]) => !database.endsWith(mode))).toStrictEqual([])
   })
 
   it("include a bucket's name in every mode, a different one in each", () => {
-    const buckets = Object.values(ENVIRONMENT).map((mode) => bucketName({ binding: MEDIA_BINDING, mode }))
+    const buckets = Object.values(ENVIRONMENT.NAME).map((mode) => bucketName({ binding: VIDEO.MEDIA.BINDING, mode }))
 
     expect(new Set(buckets).size).toBe(buckets.length)
   })

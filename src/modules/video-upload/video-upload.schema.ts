@@ -3,16 +3,16 @@ import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core"
 
 import { timestamps } from "~/src/integrations/drizzle-orm/drizzle.columns"
 
-import { LESSON_ATTACHMENT_FILE_NAME_MAX_LENGTH } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
+import { LESSON_ATTACHMENT } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-import { VIDEO_UPLOAD_FAILURES, VIDEO_UPLOAD_STATUS, VIDEO_UPLOAD_STATUSES } from "~/src/modules/video-upload/video-upload.constants"
+import { VIDEO_UPLOAD } from "~/src/modules/video-upload/video-upload.constants"
 
 export const videoUpload = sqliteTable(
   "video_upload",
   {
     contentType: text("content_type").notNull(),
-    failure: text("failure", { enum: VIDEO_UPLOAD_FAILURES }),
-    fileName: text("file_name", { length: LESSON_ATTACHMENT_FILE_NAME_MAX_LENGTH }).notNull(),
+    failure: text("failure", { enum: VIDEO_UPLOAD.FAILURES }),
+    fileName: text("file_name", { length: LESSON_ATTACHMENT.FILE_NAME_MAX_LENGTH }).notNull(),
     id: text("id").primaryKey(),
     lastModified: integer("last_modified").notNull(),
     lessonId: text("lesson_id")
@@ -27,7 +27,7 @@ export const videoUpload = sqliteTable(
       .notNull()
       .default(sql`'{}'`),
     sizeBytes: integer("size_bytes").notNull(),
-    status: text("status", { enum: VIDEO_UPLOAD_STATUSES }).notNull().default(VIDEO_UPLOAD_STATUS.UPLOADING),
+    status: text("status", { enum: VIDEO_UPLOAD.STATUSES }).notNull().default(VIDEO_UPLOAD.STATUS.UPLOADING),
     ...timestamps(),
   },
   (table) => [index("video_upload_status_idx").on(table.status, table.createdAt)],

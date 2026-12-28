@@ -2,7 +2,9 @@ import type { Page } from "@playwright/test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 
-import { COURSE_CURRICULUM_FILE } from "~/src/modules/course/course.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { COURSE } from "~/src/modules/course/course.constants"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
@@ -13,7 +15,7 @@ import type { BasePage } from "~/e2e/pages/base-page"
 const PLAN_TITLE = "Importing this file will make these changes:"
 const NO_CHANGES = "Nothing to import: the courses here already match the file."
 
-const curriculum = courseZodSchemas.courseDocument.parse(JSON.parse(readFileSync(COURSE_CURRICULUM_FILE, "utf8")))
+const curriculum = courseZodSchemas.courseDocument.parse(JSON.parse(readFileSync(COURSE.CURRICULUM_FILE, "utf8")))
 const [firstCourse] = curriculum.courses
 const DELETE_CURRICULUM = `Delete ${curriculum.courses.length} courses`
 
@@ -22,7 +24,7 @@ const checkCurriculum = async ({ appPage, page }: { readonly appPage: BasePage; 
   await page.getByRole("button", { exact: true, name: "Import" }).click()
   const dialog = page.getByRole("dialog", { name: "Import courses" })
   await expect(dialog.getByText("Uploaded materials do not travel in it", { exact: false })).toBeVisible()
-  await dialog.locator("input[type=file]").setInputFiles(COURSE_CURRICULUM_FILE)
+  await dialog.locator("input[type=file]").setInputFiles(COURSE.CURRICULUM_FILE)
   await expect(dialog.getByText("saasy-land-courses.json")).toBeVisible()
   await dialog.getByRole("button", { name: "Check file" }).click()
   await expect(dialog.getByText(PLAN_TITLE).or(dialog.getByText(NO_CHANGES))).toBeVisible()
@@ -73,20 +75,24 @@ test("an administrator imports the curriculum, visitors see it being recorded, a
     await expect(dialog).toBeHidden()
   }
 
-  await appPage.open("/courses")
-  for (const course of curriculum.courses) {
-    await expect(page.getByRole("link", { name: new RegExp(course.title["en-US"] ?? "", "u") })).toBeVisible()
-  }
+  await test.step("visitors see the imported courses, the first of them still being recorded", async () => {
+    await appPage.open("/courses")
+    for (const course of curriculum.courses) {
+      await expect(page.getByRole("link", { name: new RegExp(course.title[I18N.SUPPORTED_LOCALE.EN_US] ?? "", "u") })).toBeVisible()
+    }
 
-  await page.getByRole("link", { name: new RegExp(firstCourse.title["en-US"] ?? "", "u") }).click()
-  await expect(page).toHaveURL(`/courses/${firstCourse.slug}`)
-  await expect(page.getByText("This course is being recorded.", { exact: false })).toBeVisible()
-  await expect(page.getByRole("link", { name: "Start the course" })).toHaveCount(0)
-  await expect(page.getByText(/free lesson/iu)).toHaveCount(0)
-  await expect(page.getByText("Free preview", { exact: true })).toHaveCount(0)
-  await expect(page.getByRole("link", { name: "Get Complete" })).toHaveCount(0)
+    await page.getByRole("link", { name: new RegExp(firstCourse.title[I18N.SUPPORTED_LOCALE.EN_US] ?? "", "u") }).click()
+    await expect(page).toHaveURL(`/courses/${firstCourse.slug}`)
+    await expect(page.getByText("This course is being recorded.", { exact: false })).toBeVisible()
+    await expect(page.getByRole("link", { name: "Start the course" })).toHaveCount(0)
+    await expect(page.getByText(/free lesson/iu)).toHaveCount(0)
+    await expect(page.getByText("Free preview", { exact: true })).toHaveCount(0)
+    await expect(page.getByRole("link", { name: "Get Complete" })).toHaveCount(0)
+  })
 
-  const again = await checkCurriculum({ appPage, page })
-  await expect(again.getByText(NO_CHANGES)).toBeVisible()
-  await expect(again.getByRole("button", { exact: true, name: "Import" })).toBeDisabled()
+  await test.step("check the same file again, which has nothing left to import", async () => {
+    const again = await checkCurriculum({ appPage, page })
+    await expect(again.getByText(NO_CHANGES)).toBeVisible()
+    await expect(again.getByRole("button", { exact: true, name: "Import" })).toBeDisabled()
+  })
 })

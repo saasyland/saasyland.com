@@ -16,7 +16,7 @@ Przeglądarka nie dostaje żadnej z nich. Wartość, której potrzebuje klient, 
 
 ## 2. Zadeklaruj ją
 
-Dodaj sekret do `SECRETS` w `cloudflare.config.ts`, w jego miejscu w porządku alfabetycznym. Każdą zmianę tego pliku sprawdza człowiek ([Uprawnienia i przegląd przez człowieka](/docs/agents/human-review)):
+Dodaj sekret do bindingów w `cloudflare.config.ts`, w jego miejscu w porządku alfabetycznym. Każdą zmianę tego pliku sprawdza człowiek ([Uprawnienia i przegląd przez człowieka](/docs/agents/human-review)):
 
 ```ts title="cloudflare.config.ts"
   RESEND_API_KEY: bindings.secret(),

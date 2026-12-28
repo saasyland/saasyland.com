@@ -6,7 +6,7 @@ metaDescription: "Come fermare la deriva della documentazione con agenti AI: mis
 excerpt: "Un numero scritto a mano in una pagina è una copia di qualcosa che il codice sa, e ogni copia va alla deriva. Con gli agenti che scrivono documentazione, articoli e traduzioni, va alla deriva in ogni lingua nello stesso momento. Questa guida divide ogni tipo di affermazione di un sito in base a dove sta la sua verità, e mostra il passaggio di build, i componenti, i controlli e gli stati che impediscono a saasyland.com di affermare qualcosa che il codice non fa."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-13
+updated: 2026-12-28
 image: /images/blog/documentation-drift-numbers-from-code.webp
 imageAlt: "Un quadrato ciano alimenta cinque file di quadrati bianchi attraverso linee che si diramano: ogni numero del sito viene da un’unica fonte."
 tags:
@@ -55,8 +55,8 @@ faq:
       impostarlo a mano.
   - question: Come restano d’accordo due repository sui valori condivisi?
     answer: >-
-      Metti i valori condivisi in un unico pacchetto che entrambi importano, collega il resto a livello
-      di tipi così che una modifica da una parte faccia fallire la compilazione dall’altra, e testa end-to-end la coppia
+      Metti i valori condivisi in un unico pacchetto che entrambi importano, confronta in un test le copie
+      che tieni così che una modifica da una parte faccia fallire l’altra, e testa end-to-end la coppia
       pubblicata. Un pacchetto di contratto elimina la maggior parte della deriva tra repository; non
       elimina il disallineamento di versione tra i deploy che lo usano.
   - question: Che cos’è un registro delle affermazioni?
@@ -152,7 +152,7 @@ Noi facciamo lo stesso un passo prima: `src/lib/build/generate-repository-facts.
     e2eTests: browserTests.length,
 ```
 
-Il generatore in sé è una sessantina di righe. Scrive ogni gruppo, i dati e le tabelle che stampa solo la documentazione, come un modulo il cui tipo è il valore esatto che contiene, così una pagina che legge un dato che il generatore non scrive più non supera il controllo dei tipi, e un modulo mancante fa fallire la build invece di stampare un valore predefinito:
+Il generatore in sé è un centinaio di righe. Scrive ogni gruppo, i dati e le tabelle che stampa solo la documentazione, come un modulo il cui tipo è il valore esatto che contiene, così una pagina che legge un dato che il generatore non scrive più non supera il controllo dei tipi, e un modulo mancante fa fallire la build invece di stampare un valore predefinito:
 
 ```ts title="src/lib/build/generate-repository-facts.ts"
 export const literalType = (value: unknown): string => {
@@ -176,8 +176,8 @@ Tre scelte di design lo rendono affidabile.
 
 **Rifiuta una configurazione che la documentazione non sa descrivere.** Una pagina che dice «la copertura è mantenuta al 100%» presuppone un’unica soglia. Se qualcuno imposta i branch a 95 e le righe a 100, la frase diventa ambigua. Il nostro generatore valida con uno schema la configurazione che legge, e lo schema rifiuta quattro soglie diverse:
 
-```ts title="src/lib/build/repository-facts-collector.ts"
-const thresholdsSchema = zod
+```ts title="src/modules/_core/zod/build.ts"
+const thresholds = zod
   .object({ branches: zod.number(), functions: zod.number(), lines: zod.number(), statements: zod.number() })
   .refine(
     ({ branches, functions, lines, statements }) => [branches, functions, statements].every((threshold) => threshold === lines),
@@ -194,12 +194,12 @@ La build fallisce con quel messaggio, e la persona o l’agente che ha cambiato 
 Quando un valore esiste nel codice, stampalo tramite un unico componente, e non scriverne mai a mano il risultato. Nella nostra documentazione e nel nostro blog quel componente è `<RepositoryFact>`. In MDX, `<RepositoryFact name="testFiles" />` stampa <RepositoryFact name="testFiles" />, `<RepositoryFact name="e2eTests" />` stampa <RepositoryFact name="e2eTests" />, e `<RepositoryFact name="coverageThreshold" unit="percent" />` stampa <RepositoryFact name="coverageThreshold" unit="percent" />, formattati per la lingua della pagina che stai leggendo. L’intera regola di formattazione sta in una dozzina di righe:
 
 ```tsx title="src/presentation/components/custom/repository-fact/repository-fact.tsx"
-export const RepositoryFact = ({ name, unit = "count" }: RepositoryFactProps): JSX.Element => {
-  const format = useFormatter()
-  const fact = useLoadedEntry<Fact>({ cache: loadedFacts, entry: FACTS[name], name })
+export const RepositoryFact = ({ name, unit }: RepositoryFactProps): JSX.Element => {
+  const format = useFormat()
+  const fact = useLoadedEntry<RepositoryFacts["fact"]>({ cache: loadedFacts, entry: FACTS[name], name })
 
   if (typeof fact === "number") {
-    return <span className="whitespace-nowrap">{format.number(fact, UNIT_FORMATS[unit])}</span>
+    return <span className="whitespace-nowrap">{format.number(fact, unit && UNIT_FORMATS[unit])}</span>
   }
 
   if (typeof fact === "string") {
@@ -229,12 +229,12 @@ Alcuni testi devono contenere il valore stesso: un estratto di codice, una tabel
 **Esegui gli esempi, o confrontali con il sorgente.** Rust lo integra nel suo strumento per la documentazione: «rustdoc supporta l’esecuzione degli esempi della tua documentazione come test. Questo garantisce che gli esempi nella tua documentazione siano aggiornati e funzionanti.» Per un sito TypeScript eseguire ogni snippet è più difficile, quindi confrontiamo. Un blocco di codice il cui titolo è un percorso del repository deve essere un estratto esatto di quel file:
 
 ```ts title="src/lib/checks/check-content.ts"
-const isExcerpt = ({ code, path }: zod.infer<typeof quotedSourceGroupsSchema>): boolean =>
+const isExcerpt = ({ code, path }: zod.infer<typeof checksZodSchemas.quotedSourceGroups>): boolean =>
   existsSync(path) && readFileSync(path, "utf8").includes(code)
 
 const quotedSourceProblems = ({ label, target }: Translation): string[] =>
   [...target.matchAll(QUOTED_SOURCE_PATTERN)]
-    .map(({ groups }) => quotedSourceGroupsSchema.parse(groups))
+    .map(({ groups }) => checksZodSchemas.quotedSourceGroups.parse(groups))
     .filter((quote) => !isExcerpt(quote))
     .map(({ path }) => `A code block in ${label} is not an excerpt of ${path}`)
 ```
@@ -245,7 +245,7 @@ Ogni blocco di codice con un titolo in questo articolo viene controllato in ques
 
 **Vincola le traduzioni alla struttura della pagina inglese.** Una traduzione deve avere gli stessi span di codice inline, gli stessi componenti con le stesse prop, gli stessi link e lo stesso numero di righe di tabella della pagina inglese. È il controllo che ha messo fine per sempre a comandi e percorsi tradotti: un traduttore, umano o agente, può riformulare ogni frase, ma non può cambiare un solo carattere tra i backtick.
 
-**Lascia che il sistema esterno sia il padrone dei suoi numeri, e controlla ogni copia prima di un deploy.** I prezzi vivono nel catalogo prodotti del fornitore dei pagamenti, e le pagine li leggono da lì: il Worker scrive ogni prezzo nella pagina a partire da uno snapshot del catalogo che i webhook del fornitore aggiornano, così un prezzo cambia in un solo punto. Il checkout delle licenze tiene ancora una propria copia in `TIER_PRICES`, e una discrepanza lì addebiterebbe un prezzo mentre la pagina ne mostra un altro. Il nostro script di deploy, `bun run deploy:<environment>`, esegue `polar:verify` prima della build, e fallisce quando il prezzo di un prodotto Polar differisce da quella copia o quando le sue chiavi di licenza consentono un numero di dispositivi diverso da `LICENSE_ACTIVATION_LIMITS`. Il deploy che la CI esegue a ogni push su `main` non lo esegue, perché la CI non ha nessun `.env.<environment>` da leggere, quindi lo eseguiamo anche a mano dopo ogni modifica in Polar. Il messaggio di errore nomina la costante, così chi lo legge sa quale lato è la fonte.
+**Lascia che il sistema esterno sia il padrone dei suoi numeri, e controlla ogni copia prima di un deploy.** I prezzi vivono nel catalogo prodotti del fornitore dei pagamenti, e le pagine li leggono da lì: il Worker scrive ogni prezzo nella pagina a partire da uno snapshot del catalogo che i webhook del fornitore aggiornano, così un prezzo cambia in un solo punto. Il checkout delle licenze tiene ancora una propria copia in `PRICING.TIER_PRICES`, e una discrepanza lì addebiterebbe un prezzo mentre la pagina ne mostra un altro. Il nostro script di deploy, `bun run deploy:<environment>`, esegue `polar:verify` prima della build, e fallisce quando il prezzo di un prodotto Polar differisce da quella copia o quando le sue chiavi di licenza consentono un numero di dispositivi diverso da `LICENSE.ACTIVATION_LIMITS`. Il deploy che la CI esegue a ogni push su `main` non lo esegue, perché la CI non ha nessun `.env.<environment>` da leggere, quindi lo eseguiamo anche a mano dopo ogni modifica in Polar. Il messaggio di errore nomina la costante, così chi lo legge sa quale lato è la fonte.
 
 ## Stati, non tempi verbali
 
@@ -253,7 +253,7 @@ Le affermazioni più difficili da mantenere vere sono quelle sul futuro. «Gener
 
 La soluzione è fare della disponibilità un valore nel codice. Ogni funzionalità riceve uno stato, e ogni frase che ne dipende è un messaggio con una versione per stato.
 
-Il nostro sistema ha due stati, `FEATURE_STATUS.AVAILABLE` e `FEATURE_STATUS.ARRIVING`. Le funzionalità di ogni pacchetto sono elencate in `TIER_FEATURES` con il loro stato, e le schede dei prezzi le raggruppano sotto **Disponibile ora** e **In arrivo**, così nessuna lingua scrive a mano uno stato. Quando la CLI non poteva ancora generare progetti, quel fatto viveva nella prosa: undici messaggi, in nove lingue. La #189 lo ha spostato in un’unica costante, `CLI_GENERATION`, e ha trasformato ognuno di quei messaggi in una select ICU:
+Il nostro sistema ha due stati, `FEATURE.STATUS.AVAILABLE` e `FEATURE.STATUS.ARRIVING`. Le funzionalità di ogni pacchetto sono elencate in `PRICING.TIER_FEATURES` con il loro stato, e le schede dei prezzi le raggruppano sotto **Disponibile ora** e **In arrivo**, così nessuna lingua scrive a mano uno stato. Quando la CLI non poteva ancora generare progetti, quel fatto viveva nella prosa: undici messaggi, in nove lingue. La #189 lo ha spostato in un’unica costante, `CLI.GENERATION_VALUES.generation`, e ha trasformato ognuno di quei messaggi in una select ICU:
 
 ```json title="messages/en-US/components.custom.pricing.json"
       "tagline": "{generation, select, available {The CLI and the generated source with its tests.} other {The CLI now, the generated source and tests as they arrive.}}",
@@ -267,13 +267,11 @@ Il 20 novembre la CLI ha rilasciato la generazione dei progetti, e la #251 ha po
 
 Uno stato impostato a mano può comunque essere impostato in anticipo. Dove il codice stesso sa se una funzionalità funziona, ricava lo stato da quella conoscenza. La nostra CLI pubblica quali risposte supportano i suoi template, e il sito ne ricava lo stato della fatturazione:
 
-```ts title="src/data/marketing.ts"
-const TEMPLATES_GENERATE_BILLING = CLI_TEMPLATE_SUPPORT.choices.billing.some((option) => option !== NONE)
-
-export const BILLING_GENERATION: FeatureStatus = TEMPLATES_GENERATE_BILLING ? CLI_GENERATION : FEATURE_STATUS.ARRIVING
+```ts title="src/modules/_core/constants/cli.ts"
+  BILLING_GENERATION: generationStatus(TEMPLATE_SUPPORT.choices.billing.some((option) => option !== NONE)),
 ```
 
-Quando `CLI_GENERATION` è cambiata, la fatturazione è rimasta sotto **In arrivo**, perché nessun template generava ancora la fatturazione (#233). Nessuno ha dovuto ricordarsi che la fatturazione era un’eccezione, né spostarla in seguito: la `saasyland` 0.1.0-beta.6, la prima release i cui template generano la fatturazione, l’ha portata sotto **Disponibile ora** senza che nessuno modificasse una pagina.
+Quando `CLI.GENERATION_VALUES.generation` è cambiata, la fatturazione è rimasta sotto **In arrivo**, perché nessun template generava ancora la fatturazione (#233). Nessuno ha dovuto ricordarsi che la fatturazione era un’eccezione, né spostarla in seguito: la `saasyland` 0.1.0-beta.6, la prima release i cui template generano la fatturazione, l’ha portata sotto **Disponibile ora** senza che nessuno modificasse una pagina.
 
 ### Scrivi frasi che rimandano alla fonte
 
@@ -287,18 +285,21 @@ I numeri del marketing sono spesso derivati: ore risparmiate, denaro risparmiato
 2. **Arrotonda a tuo sfavore**, e metti un tetto alla cifra in evidenza, così l’affermazione non può crescere da sola quando si aggiunge una riga.
 3. **Pubblica le righe** ovunque la cifra in evidenza compaia in forma estesa.
 
-La nostra affermazione sul «vantaggio iniziale», le ore di lavoro senior che fa risparmiare un progetto generato, segue tutte e tre le regole dalla #184. `HEAD_START_ROWS` in `src/data/head-start.ts` elenca ogni parte del progetto predefinito che generano i template, il livello dei template in cui viene rilasciata e una stima bassa e una alta delle ore che richiederebbe a mano. La fatturazione ha una riga da quando i template la generano, nei livelli `billing.any` e `billing.polar`, perché il progetto predefinito usa Polar. Organizzazioni, multi-tenancy e commercio di esempio non hanno una riga, perché nessun template li genera ancora. Oggi le righe sommano da <RepositoryFact name="headStartLowHours" /> a <RepositoryFact name="headStartHighHours" /> ore, e la cifra in evidenza prende l’estremo inferiore:
+La nostra affermazione sul «vantaggio iniziale», le ore di lavoro senior che fa risparmiare un progetto generato, segue tutte e tre le regole dalla #184. `HEAD_START.ROWS` in `src/modules/_core/constants/head-start.ts` elenca ogni parte del progetto predefinito che generano i template, il livello dei template in cui viene rilasciata e una stima bassa e una alta delle ore che richiederebbe a mano. La fatturazione ha una riga da quando i template la generano, nei livelli `billing.any` e `billing.polar`, perché il progetto predefinito usa Polar. Organizzazioni, multi-tenancy e commercio di esempio non hanno una riga, perché nessun template li genera ancora. Oggi le righe sommano da <RepositoryFact name="headStartLowHours" /> a <RepositoryFact name="headStartHighHours" /> ore, e la cifra in evidenza prende l’estremo inferiore:
 
-```ts title="src/data/head-start.ts"
-export const HEAD_START_HOURS = Math.min(
-  HEAD_START_CLAIM_MAX_HOURS,
-  Math.floor(HEAD_START_LOW_HOURS / HEAD_START_ROUNDING_HOURS) * HEAD_START_ROUNDING_HOURS,
-)
+```ts title="src/modules/_core/utils/head-start.ts"
+export const headStartHours = (): Record<"headStartHighHours" | "headStartHours" | "headStartLowHours", number> => {
+  const headStartHighHours = totalOf({ rows: HEAD_START.ROWS, value: ({ high }) => high })
+  const headStartLowHours = totalOf({ rows: HEAD_START.ROWS, value: ({ low }) => low })
+  const roundedHours = Math.floor(headStartLowHours / HEAD_START.ROUNDING_HOURS) * HEAD_START.ROUNDING_HOURS
+
+  return { headStartHighHours, headStartHours: Math.min(HEAD_START.CLAIM_MAX_HOURS, roundedHours), headStartLowHours }
+}
 ```
 
 La cifra in evidenza stampa <RepositoryFact name="headStartHours" />. Il tetto è il numero che il sito dichiarava già prima che esistessero le righe, quindi dettagliare le voci poteva solo confermare l’affermazione o abbassarla. Se si toglie una riga, la cifra scende senza che nessuno modifichi una pagina. Gli articoli che ne parlano stampano ogni riga con la sua stima, così un lettore che non è d’accordo con una stima può vedere quale e di quanto.
 
-Lo stesso vale per qualsiasi cifra derivata da un prezzo. L’affermazione che Core costa meno di <TierPriceInHours tier="core" /> del tempo di un ingegnere senior viene calcolata dal prezzo e da una tariffa oraria indicativa ovunque compaia: il Worker divide il prezzo che scrive nella pagina per `ILLUSTRATIVE_HOURLY_RATE` e arrotonda per eccesso, così il numero di ore segue il prezzo. La #132 ha eliminato ogni somma derivata dai prezzi che era scritta a mano nella prosa, come la differenza tra due pacchetti, perché una differenza scritta a mano è sbagliata il giorno in cui cambia uno dei due prezzi.
+Lo stesso vale per qualsiasi cifra derivata da un prezzo. L’affermazione che Core costa meno di <TierPriceInHours tier="core" /> del tempo di un ingegnere senior viene calcolata dal prezzo e da una tariffa oraria indicativa ovunque compaia: il Worker divide il prezzo che scrive nella pagina per `LICENSE.ILLUSTRATIVE_HOURLY_RATE` e arrotonda per eccesso, così il numero di ore segue il prezzo. La #132 ha eliminato ogni somma derivata dai prezzi che era scritta a mano nella prosa, come la differenza tra due pacchetti, perché una differenza scritta a mano è sbagliata il giorno in cui cambia uno dei due prezzi.
 
 ## Un unico contratto tra due repository
 
@@ -306,17 +307,21 @@ La deriva tra due repository è lo stesso problema a una distanza maggiore. _The
 
 SaaSy Land ha due repository: questo sito, che vende licenze e fornisce un’API delle licenze, e una CLI privata che eseguono i clienti. Entrambi hanno bisogno degli stessi pacchetti di licenza, delle stesse route dell’API, degli stessi codici di errore, limiti e codici di uscita e dello stesso elenco delle opzioni dello stack. Questa conoscenza vive in un unico pacchetto, `@saasyland/stack`, pubblicato su npm con licenza MIT. La CLI lo costruisce; il sito lo importa.
 
-Quanto importare è un compromesso, e a deciderlo per noi è stata una misura. Riesportare a runtime dal pacchetto le costanti dei pacchetti di licenza avrebbe messo nel JavaScript della landing page un chunk di 12.072 byte, 4.493 byte compressi con gzip, perché il pacchetto non dichiarava nulla sui propri side effect e niente poteva essere eliminato con il tree-shaking (#160). Il sito tiene i propri nomi dei pacchetti di licenza e li collega al contratto a livello di tipi, il che a runtime non costa nulla:
+Quanto importare è un compromesso, e a deciderlo per noi è stata una misura. Riesportare a runtime dal pacchetto le costanti dei pacchetti di licenza avrebbe messo nel JavaScript della landing page un chunk di 12.072 byte, 4.493 byte compressi con gzip, perché il pacchetto non dichiarava nulla sui propri side effect e niente poteva essere eliminato con il tree-shaking (#160). Il sito tiene i propri nomi dei pacchetti di licenza e un test li confronta con il contratto, il che a runtime non costa nulla:
 
-```ts title="src/modules/license/license.constants.ts"
-export const LICENSE_TIER = {
-  AGENCY: "agency",
-  COMPLETE: "complete",
-  CORE: "core",
-} as const satisfies Record<string, Api["tier"]>
+```ts title="src/modules/license/__test__/license.constants.test.ts"
+describe("the licence tiers", () => {
+  it("names exactly the tiers of the CLI licence API contract", () => {
+    expect(LICENSE.TIER).toStrictEqual(contract.LICENSE_TIER)
+    expect(LICENSE.TIERS.toSorted(codeUnitOrder)).toStrictEqual(Object.values(contract.LICENSE_TIER).toSorted(codeUnitOrder))
+    expect(Object.keys(LICENSE.ACTIVATION_LIMITS).toSorted(codeUnitOrder)).toStrictEqual(
+      Object.values(contract.LICENSE_TIER).toSorted(codeUnitOrder),
+    )
+  })
+})
 ```
 
-Un pacchetto di licenza aggiunto o rimosso da una delle due parti fa fallire la compilazione del sito, e un test confronta i valori. Dalla #244 anche il configuratore della landing page legge dal pacchetto le domande, le opzioni e le regole dello stack, così il sito non tiene alcuna copia della matrice.
+Un pacchetto di licenza aggiunto, rimosso o rinominato da una delle due parti fa fallire quel test. Dalla #244 anche il configuratore della landing page legge dal pacchetto le domande, le opzioni e le regole dello stack, così il sito non tiene alcuna copia della matrice.
 
 Un contratto condiviso elimina la conoscenza duplicata. Non elimina il disallineamento di versione tra i deploy. Il 20 novembre la CLI pubblicata ha inviato un campo che il sito di produzione, ancora sulla versione precedente del contratto, ha rifiutato. Entrambi i repository superavano ogni test contro la versione che fissavano. [Il primo articolo di questa serie](/blog/ai-coding-agent-guardrails) racconta questa storia; la regola che ne è nata è che una modifica al contratto è attiva sul server prima che venga rilasciato il client che la usa.
 
@@ -368,7 +373,7 @@ Niente di tutto questo è gratis, e vale la pena conoscere i costi prima di comi
 
 **Un passaggio di build e componenti da mantenere.** Il plugin dei dati, i componenti, le regole di formattazione e i loro test sono codice come qualsiasi altro. Hanno bisogno di revisione, e falliscono in modi in cui il testo scritto a mano non fallisce: un dato che legge un file che la build non trova ferma la build.
 
-**La dimensione del bundle, se non stai attento.** Importare un valore può importare il suo intero modulo. Due volte, il modo ovvio di condividere un valore avrebbe portato nella landing page codice di cui non aveva bisogno: 3,7 KB di codice dell’admin per contare le sezioni dell’admin (#115), e 12 KB della matrice dello stack e degli schemi del contratto per condividere tre nomi di pacchetti di licenza (#160). Misura il bundle quando importi un valore in una pagina pubblica, e preferisci i collegamenti a livello di tipi o i moduli ristretti.
+**La dimensione del bundle, se non stai attento.** Importare un valore può importare il suo intero modulo. Due volte, il modo ovvio di condividere un valore avrebbe portato nella landing page codice di cui non aveva bisogno: 3,7 KB di codice dell’admin per contare le sezioni dell’admin (#115), e 12 KB della matrice dello stack e degli schemi del contratto per condividere tre nomi di pacchetti di licenza (#160). Misura il bundle quando importi un valore in una pagina pubblica, e preferisci un test che confronta due copie, o un modulo ristretto.
 
 **Una prosa che tollera il cambiamento.** Una frase che stampa un numero deve leggersi correttamente con qualsiasi numero: «1 test file» e «221 test files» in inglese, e in polacco, i cui plurali hanno più forme dell’inglese. Scriviamo queste frasi con i plurali ICU o le riformuliamo in modo che il numero stia da solo, e alcune grammatiche resistono: un numero stampato non può sempre prendere il caso che una frase richiede in tedesco o in polacco, quindi la frase viene riscritta attorno al numero.
 
@@ -429,9 +434,9 @@ export const Fact = ({ name, locale }: { name: keyof typeof facts; locale: strin
 **Uno stato e un messaggio con entrambe le versioni**, più un test che le mostra entrambe:
 
 ```ts
-export const FEATURE_STATUS = { ARRIVING: "arriving", AVAILABLE: "available" } as const
+export const FEATURE.STATUS = { ARRIVING: "arriving", AVAILABLE: "available" } as const
 
-export const BILLING = FEATURE_STATUS.ARRIVING
+export const BILLING = FEATURE.STATUS.ARRIVING
 ```
 
 ```json

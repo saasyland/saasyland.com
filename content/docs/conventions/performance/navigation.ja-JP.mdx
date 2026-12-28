@@ -6,7 +6,7 @@ metaTitle: "パフォーマンス：ナビゲーションとプリロード"
 
 ## 遅いナビゲーションはすぐにスケルトンを表示する [#a-slow-navigation-shows-its-skeleton-at-once]
 
-`src/router.tsx` は、`src/modules/_core/constants/navigation.ts` の値を使って、`defaultPendingMs` を <RepositoryFact name="navigationPendingMs" unit="millisecond" /> に、`defaultPendingMinMs` を <RepositoryFact name="navigationPendingMinMs" unit="millisecond" /> に設定します。TanStack Router のデフォルトである 1 秒と 0.5 秒のままでは、遅いナビゲーションは丸 1 秒間、新しいアドレス以外に何も表示しませんでした。新しいアイソレートで **ドキュメント** を最初にクリックすると約 1.6 秒かかり、ドキュメントのスケルトンは 1 秒後にようやく表示されるか、まったく表示されませんでした。また、ルートに `pendingMs: Number.POSITIVE_INFINITY` が設定されていたドキュメントページ間のクリックでは、待っている間ずっと前のページが表示されたままでした。
+`src/router.ts` は、`src/modules/_core/constants/page-transitions.ts` の値を使って、`defaultPendingMs` を <RepositoryFact name="navigationPendingMs" unit="millisecond" /> に、`defaultPendingMinMs` を <RepositoryFact name="navigationPendingMinMs" unit="millisecond" /> に設定します。TanStack Router のデフォルトである 1 秒と 0.5 秒のままでは、遅いナビゲーションは丸 1 秒間、新しいアドレス以外に何も表示しませんでした。新しいアイソレートで **ドキュメント** を最初にクリックすると約 1.6 秒かかり、ドキュメントのスケルトンは 1 秒後にようやく表示されるか、まったく表示されませんでした。また、ルートに `pendingMs: Number.POSITIVE_INFINITY` が設定されていたドキュメントページ間のクリックでは、待っている間ずっと前のページが表示されたままでした。
 
 - 遅延時間内に完了するナビゲーションは、次のページの準備ができるまで前のページを表示し続け、スケルトンを表示することはありません。saasyland.com では、ルーターがホバー時にプリロードしたページや、すでに読み込んだページへのナビゲーションは、クリックから 40〜115 ms で完了しました。ウォーム状態の Worker でセクションを初めて訪れる場合は、リクエストごとに 40 ms のレイテンシを加え、リンクにホバーせずにローカルで測定すると 184〜314 ms でした。遅延時間はどちらよりも長いため、どちらのナビゲーションでもスケルトンは表示されません。
 - 遅延時間を過ぎてもまだ読み込み中のナビゲーションは、読み込みが続いている間だけルートのスケルトンを表示します。`defaultPendingMinMs` は <RepositoryFact name="navigationPendingMinMs" unit="millisecond" /> なので、ルーターはスケルトンを画面に留めておくことはせず、ページの準備ができた時点で取り除きます。
@@ -21,7 +21,7 @@ metaTitle: "パフォーマンス：ナビゲーションとプリロード"
 `NavigationProgress`（`src/presentation/components/custom/document/navigation-progress.tsx`）は、ルーターのステータスが `pending` の間、ウィンドウの上端に高さ 2 px のバーを描きます。リンク、フォーム、リダイレクト、`router.navigate` のどれがナビゲーションを始めたかは問いません。
 
 - ステータスは `useRouterState` で読み取り、ルーターがアイドルの間は何も描画しません。
-- バーは表示までに <RepositoryFact name="navigationProgressDelayMs" unit="millisecond" />（`NAVIGATION_PROGRESS_DELAY_MS`、その `animation-delay`）待つので、ホバーでルーターがプリロードしたナビゲーションのように、それより早く終わるナビゲーションでちらつくことはありません。
+- バーは表示までに <RepositoryFact name="navigationProgressDelayMs" unit="millisecond" />（`PAGE_TRANSITIONS.PROGRESS_DELAY_MS`、その `animation-delay`）待つので、ホバーでルーターがプリロードしたナビゲーションのように、それより早く終わるナビゲーションでちらつくことはありません。
 - `scale` で伸び、`opacity` でフェードインします。どちらもコンポジターがアニメーションするプロパティです。視差効果を減らす設定では全幅でフェードインするだけで、動きません。
 - `RootDocument` はこれを `TranslationsProvider` の中ではなく横に描画します。プロバイダーは次のルートのメッセージを読み込む間サスペンドするので、中に置いたバーはそれと一緒に待つことになります。
 - `aria-hidden` です。ページが届くと、`moveFocusAfterNavigation` がその `main` にフォーカスを移します。
@@ -47,13 +47,13 @@ metaTitle: "パフォーマンス：ナビゲーションとプリロード"
 
 ## ヘッダーのページはクリックの前に読み込む [#the-headers-pages-load-before-a-click]
 
-`defaultPreload: "intent"` は、ポインターがリンクの上に `defaultPreloadDelay`（<RepositoryFact name="navigationPreloadDelayMs" unit="millisecond" />、`src/modules/_core/constants/navigation.ts` の `NAVIGATION_PRELOAD_DELAY_MS`）のあいだ留まって初めて、そのリンクのコードとデータを読み込みます。素早いクリック、スマートフォンでのタップ、キーボード操作では、その時間は決して得られません。ルートツリーを軽くした後、saasyland.com で `/` から `/docs` の見出しまでのクライアントナビゲーションは、温まった Worker の isolate では 255〜283 ms、新しい isolate では 1.3〜2.0 秒かかっていました。ドキュメントの 2 つのサーバー関数が、isolate の起動を 1.1〜2.0 秒待っていたためです。
+`defaultPreload: "intent"` は、ポインターがリンクの上に `defaultPreloadDelay`（<RepositoryFact name="navigationPreloadDelayMs" unit="millisecond" />、`src/modules/_core/constants/page-transitions.ts` の `PAGE_TRANSITIONS.PRELOAD_DELAY_MS`）のあいだ留まって初めて、そのリンクのコードとデータを読み込みます。素早いクリック、スマートフォンでのタップ、キーボード操作では、その時間は決して得られません。ルートツリーを軽くした後、saasyland.com で `/` から `/docs` の見出しまでのクライアントナビゲーションは、温まった Worker の isolate では 255〜283 ms、新しい isolate では 1.3〜2.0 秒かかっていました。ドキュメントの 2 つのサーバー関数が、isolate の起動を 1.1〜2.0 秒待っていたためです。
 
-そこで `Navigation` は、訪問者が表示中のページを操作し、そのページがアイドルになると、`HEADER_NAVIGATION` の各項目のページを TanStack Router を通じてプリロードします。新しい isolate はクリックの前に起動し、クリック時にはページのコードとデータがルーターのキャッシュにあります。`useHeaderPreload`（`src/hooks/use-header-preload.ts`）のエフェクトが各項目について `router.preloadRoute` を呼び出し、その呼び出しを `preloadAfterInteraction` でスケジュールします。
+そこで `Navigation` は、訪問者が表示中のページを操作し、そのページがアイドルになると、`SITE_NAVIGATION.HEADER` の各項目のページを TanStack Router を通じてプリロードします。新しい isolate はクリックの前に起動し、クリック時にはページのコードとデータがルーターのキャッシュにあります。`useHeaderPreload`（`src/hooks/site/use-header-preload.ts`）のエフェクトが各項目について `router.preloadRoute` を呼び出し、その呼び出しを `preloadAfterInteraction` でスケジュールします。
 
 ```ts title="src/lib/browser/interaction-preload.ts"
 const schedule = ({ preload, signal }: { readonly preload: () => void; readonly signal: AbortSignal }): void => {
-  if (dataSaverSchema.safeParse(navigator).success) {
+  if (browserZodSchemas.dataSaver.safeParse(navigator).success) {
     return
   }
 
@@ -73,7 +73,7 @@ const schedule = ({ preload, signal }: { readonly preload: () => void; readonly 
 }
 ```
 
-- `preloadAfterInteraction`（`src/lib/browser/interaction-preload.ts`）はまず、<RepositoryFact name="preloadInteractionEvents" />（`PRELOAD_INTERACTION_EVENTS`）のうち最初に起きたものを待ちます。要素へのフォーカスの移動、キー、マウスボタンや画面に触れた指の押下、そしてポインターの移動です。人はクリックの前にこのどれかを送ります。ポインターはリンクへ向かって動き、指はスクロールやメニューを開くために画面に触れ、Tab キーはフォーカスを動かします。リスナーはパッシブで、キャプチャフェーズで `window` に登録し、どれか一つに最初のイベントが届くとすべてを外します。
+- `preloadAfterInteraction`（`src/lib/browser/interaction-preload.ts`）はまず、<RepositoryFact name="preloadInteractionEvents" />（`PRELOAD.INTERACTION_EVENTS`）のうち最初に起きたものを待ちます。要素へのフォーカスの移動、キー、マウスボタンや画面に触れた指の押下、そしてポインターの移動です。人はクリックの前にこのどれかを送ります。ポインターはリンクへ向かって動き、指はスクロールやメニューを開くために画面に触れ、Tab キーはフォーカスを動かします。リスナーはパッシブで、キャプチャフェーズで `window` に登録し、どれか一つに最初のイベントが届くとすべてを外します。
 - 次に `load` イベントを待ち、さらに `requestIdleCallback` を待つので、プリロードがページ自身のリクエスト、Largest Contentful Paint、ハイドレーションと競合することはありません。Safari には `requestIdleCallback` がないため、そこでは `load` の <RepositoryFact name="idleFallbackDelayMs" unit="millisecond" /> 後まで待ちます。待機を取り消す関数を返し、その前にヘッダーがアンマウントされたりページが変わったりすると、エフェクトがそれを呼び出します。
 - データセーバー（`navigator.connection.saveData`）を有効にした訪問者には何もプリロードしません。
 - すべての訪問者が操作を待つのは、アイドル時に始まるプリロードが、誰も触れていないページの Total Blocking Time を押し上げていたからです。2026 年 12 月 7 日に saasyland.com を PageSpeed Insights で計測したとき、Lighthouse のユーザーエージェントはクローラーを名乗っておらず（モバイルでは Moto G Power 上の Chrome 157 のもの）、プリロードはすべての実行で動いていました。モバイルで 1.6 秒の `load` イベントの後、約 2.5 秒からさらに 84 件のリクエストを送りました。ドキュメント、ブログ、検索、サインインのルート向けの 413 KB の JavaScript で、`mdx`（61 KB）、Fumadocs、ドキュメントとブログの検索インデックス、`Dialog`、`auth.oauth`、`checkout-activation` などと、2 件のサーバー関数の呼び出しです。そのコードの評価で 3.1〜3.4 秒に 123 ms、56 ms、55 ms の長いタスクが生じ、モバイルの Total Blocking Time 120 ms のうち約 85 ms を占め、Time to Interactive を 3.4 秒まで遅らせました。デスクトップでは同じ時間帯に約 1.2 MB を読み込んでいました。Lighthouse は操作しないので、今はページそのものだけを計測します。
@@ -82,9 +82,9 @@ const schedule = ({ preload, signal }: { readonly preload: () => void; readonly 
 - エフェクトは `shownPath`、つまりルーターの `resolvedLocation` から得た表示中のページのパスに依存するので、ナビゲーションのたびにヘッダーは次の操作とアイドルをもう一度待ち、サイトを見て回るあいだ自分のページを新しいまま保ちます。データがまだ新しいページは読み込み直しません。表示中のページは読み込んだばかりなので対象外です。訪問の最初のページはビルド時にレンダリングされたものなので、ルーターはそのデータを古いとみなし、ヘッダーが別のページから初めてそれをプリロードするときに読み込み直します。
 - ヘッダーのリンクに TanStack Router の `preload="viewport"` を付けると、リンクがビューポートに入った時点で始まります。固定ヘッダーは常にビューポート内にあるので、ハイドレーションと競合してしまいます。またスマートフォンではリンクがメニューの中にあり、メニューは開いたときに初めてリンクをレンダリングします。
 - この方法でプリロードするのはヘッダーのリンクだけです。ドキュメントのサイドバーにある何百ものリンクをはじめ、ほかのリンクはすべて `defaultPreload: "intent"` のままです。
-- セッションによってアカウントリンクの行き先が訪問者のワークスペース（`/admin` または `/app`）になると、そのエントリーはコードだけを読み込みます。一致する各ルートに `router.loadRouteChunk` を使います。以前はページをプリロードすると、そのワークスペースのガードとローダーが実行されていました。管理者の場合は、表示するすべてのページで、Polar のカタログを含むダッシュボード全体が読み込まれていました。**ログイン** を含め、`HEADER_NAVIGATION` が宣言するページを開くエントリーは、引き続きデータも読み込みます。`bun run build:test` のビルドで計測すると、サインイン済みのページがアイドルになるまでに送ったサーバー関数のリクエストは、`/` で管理者の場合 12 から 2 に、顧客の場合 4 から 2 に減りました。
+- セッションによってアカウントリンクの行き先が訪問者のワークスペース（`/admin` または `/app`）になると、そのエントリーはコードだけを読み込みます。一致する各ルートに `router.loadRouteChunk` を使います。以前はページをプリロードすると、そのワークスペースのガードとローダーが実行されていました。管理者の場合は、表示するすべてのページで、Polar のカタログを含むダッシュボード全体が読み込まれていました。**ログイン** を含め、`SITE_NAVIGATION.HEADER` が宣言するページを開くエントリーは、引き続きデータも読み込みます。`bun run build:test` のビルドで計測すると、サインイン済みのページがアイドルになるまでに送ったサーバー関数のリクエストは、`/` で管理者の場合 12 から 2 に、顧客の場合 4 から 2 に減りました。
 
-`src/router.tsx` は `defaultPreloadStaleTime` を TanStack Router の TanStack Query ガイドが示す値 <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" /> にし、`defaultStaleTime` はルーターの既定値のままにしています。そのため何が新しいかを決めるのは TanStack Query だけで、プリロード後のクリックはページの loader をもう一度実行し、loader はプリロードがクエリキャッシュに入れたものを読みます。以前はドキュメントとブログの loader が TanStack Query の外でサーバー関数を呼んでいたので、ルーターはプリロードしたページをクエリの stale time のあいだ保持していました。今はこれらの loader がビルド時のインデックスを読み込み、ブラウザーは一度読み込んだインデックスを保持するので、その必要はありません。`bun run build:test` のビルドでリンクにホバーしてからクリックしたところ、コース、ブログ、ドキュメント、管理コンソールのどのページでも、サーバー関数の呼び出しはどちらの設定でも同じでした。最初のホバーではページのクエリに応じて 1 回か 2 回、2 回目のホバー、クリック、戻る操作では 0 回です。
+`src/router.ts` は `defaultPreloadStaleTime` を TanStack Router の TanStack Query ガイドが示す値 <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" /> にし、`defaultStaleTime` はルーターの既定値のままにしています。そのため何が新しいかを決めるのは TanStack Query だけで、プリロード後のクリックはページの loader をもう一度実行し、loader はプリロードがクエリキャッシュに入れたものを読みます。以前はドキュメントとブログの loader が TanStack Query の外でサーバー関数を呼んでいたので、ルーターはプリロードしたページをクエリの stale time のあいだ保持していました。今はこれらの loader がビルド時のインデックスを読み込み、ブラウザーは一度読み込んだインデックスを保持するので、その必要はありません。`bun run build:test` のビルドでリンクにホバーしてからクリックしたところ、コース、ブログ、ドキュメント、管理コンソールのどのページでも、サーバー関数の呼び出しはどちらの設定でも同じでした。最初のホバーではページのクエリに応じて 1 回か 2 回、2 回目のホバー、クリック、戻る操作では 0 回です。
 
 プリロードがアイドル時に始まっていたころに、preview.saasyland.com で、実行ごとに新しいブラウザーを使って計測しました。各実行は `/` を読み込み、ネットワークが静かになってからさらに 2 秒待ち、**ドキュメント** をクリックします。Cloudflare は 1 つのブラウザーのリクエストを複数の isolate に振り分けるため、プリロードがないときはほとんどの実行が新しい isolate に当たりました。各セルは中央値と、括弧内に範囲を示します。
 
@@ -131,7 +131,7 @@ TanStack Router 自体のデフォルトの遅延は 50 ms です。40 ms の遅
 
 `build.modulePreload` はオフなので（[ページは CSS とフォントを先に読み込む](/docs/conventions/performance/css-fonts-media#pages-load-css-and-fonts-first)）、ブラウザーは遅延読み込みするチャンクの import をそのチャンクを解析して初めて見つけます。まだ何も読み込んでいないコンソールのページは、ルートのチャンクを取得したあと、ローダーが始められるまでにさらに最大 4 段の import を取得し、そのうえ `vite.config.ts` がコンポーネントから分けていたローダー自身のチャンクも取得していました。リクエストごとに 40 ms の遅延を加えた `bun run build:test` のビルドでは、**ダッシュボード**のクリックが最初のサーバー関数より前にスクリプトだけで 340 ms を使い、ページは必要以上に長くスケルトンを表示していました。
 
-- 管理画面のレイアウトが `/admin` で、顧客アプリのレイアウトが `/app` で呼び出す `useWorkspacePreload`（`src/hooks/use-workspace-preload.ts`）は、訪問者がページを操作し、ブラウザーがアイドルになった時点で（[ヘッダー](#the-headers-pages-load-before-a-click)と同じ `preloadAfterInteraction`）、ルートのルートと、パスパラメーターのないその領域のすべてのページのコードを `router.loadRouteChunk` で、そのメッセージを `preloadNamespaces` で読み込みます。データは読み込まないので、ガードもローダーもサーバー関数も実行されません。注文、ユーザー、コースのようにパスパラメーターのあるページは、これまでどおりリンクにポインターが留まったときに読み込みます。
+- 管理画面のレイアウトが `/admin` で、顧客アプリのレイアウトが `/app` で呼び出す `useWorkspacePreload`（`src/hooks/site/use-workspace-preload.ts`）は、訪問者がページを操作し、ブラウザーがアイドルになった時点で（[ヘッダー](#the-headers-pages-load-before-a-click)と同じ `preloadAfterInteraction`）、ルートのルートと、パスパラメーターのないその領域のすべてのページのコードを `router.loadRouteChunk` で、そのメッセージを `preloadNamespaces` で読み込みます。データは読み込まないので、ガードもローダーもサーバー関数も実行されません。注文、ユーザー、コースのようにパスパラメーターのあるページは、これまでどおりリンクにポインターが留まったときに読み込みます。
 - `vite.config.ts` は `/admin` と `/app` の下の各ルートのローダーをコンポーネントのチャンクに置きます（`src/lib/account/workspace-routes.ts` の `isWorkspaceRoute` を `splitBehavior` で使用）。ページのコードを先に読み込むとローダーも読み込まれ、クリックするとすぐにサーバー関数が始まります。それ以外のルートは、ローダーを独立したチャンクに置いたままです。
 - エントリースクリプトは変わりません。パスパラメーターのないコンソールのページで、gzip 後に約 330 KiB の JavaScript が増えます。管理者のブラウザーはこれをポインターが最初に動いたあとに一度だけ読み込み、次のデプロイまで保持します。
 - ワークスペースのルートだけで `modulePreload` を再び有効にし、そのチャンクだけを挙げる `resolveDependencies` を使う方法も計測しましたが採用しませんでした。Vite はすべての遅延 import の依存リストをエントリースクリプトに書き込むため、公開ページを含むすべてのページでエントリースクリプトが 27 KB（gzip 後 8.2 KB）増えました。
@@ -158,7 +158,7 @@ TanStack Router 自体のデフォルトの遅延は 50 ms です。40 ms の遅
 
 TanStack Router は、レイアウトの `beforeLoad` をその配下へのナビゲーションのたびに実行し、それが終わってからローダーを開始します。`requireSignedIn` と `requireAdmin` はこれまで `getCurrentSessionQuery` を `staleTime: 0` で読んでいたため、`/app` と `/admin` でのクリックはすべて、すでに開いたページに戻るときでさえ、ページ自身のリクエストが始まる前にセッションのリクエストを待っていました。saasyland.com では、管理画面のサイドバーでの 190〜300 ms のクリックのうち 60〜70 ms がこのリクエストでした。
 
-いまのガードは、セッション自身の stale time である `SESSION_STALE_TIME_MS`（<RepositoryFact name="sessionStaleTimeMinutes" unit="minute" />）でセッションを読みます。新しいセッションならリクエストなしでナビゲーションを通し、古いセッションでも通したうえでガードがバックグラウンドで再取得し、次のナビゲーションはその結果に従います。サーバー関数が拒否したセッション、サインイン後の確認、リンクのプリロードでは、引き続き先に進む前にセッションを取得します。ガードが決めるのは訪問者に何を見せるかだけで、各サーバー関数は引き続き自分のリクエストのセッションを確認します（[認証とセキュリティ](/docs/features/security) を参照）。終了したセッションにもすぐ気づけるよう、`getRouter` は `QueryCache` と `MutationCache` に共通の `onError` を渡し、この `onError` が失敗をすべて `QUERY_ERROR_HANDLERS` の各ハンドラーに渡します。ハンドラーは認証機能の `recheckRefusedSession` だけです。サーバー関数が `UNAUTHORIZED` または `FORBIDDEN` を返すと、`recheckRefusedSession` がセッションを専用のキャッシュエントリに取得し、ユーザーまたはロールが変わっていれば、キャッシュ済みのセッションを古いものとして印を付け、`router.invalidate()` でガードを再実行します。ガードは訪問者を、セッションが終了したことを伝えてサインインへ、元管理者なら `/app` へ送ります。セッションが変わっていなければページはそのままなので、拒否がループすることはありません。
+いまのガードは、セッション自身の stale time である `SESSION.STALE_TIME_MS`（<RepositoryFact name="sessionStaleTimeMinutes" unit="minute" />）でセッションを読みます。新しいセッションならリクエストなしでナビゲーションを通し、古いセッションでも通したうえでガードがバックグラウンドで再取得し、次のナビゲーションはその結果に従います。サーバー関数が拒否したセッション、サインイン後の確認、リンクのプリロードでは、引き続き先に進む前にセッションを取得します。ガードが決めるのは訪問者に何を見せるかだけで、各サーバー関数は引き続き自分のリクエストのセッションを確認します（[認証とセキュリティ](/docs/features/security) を参照）。終了したセッションにもすぐ気づけるよう、`getRouter` は `QueryCache` と `MutationCache` に共通の `onError` を渡し、この `onError` が失敗をすべて `QUERY_ERROR_HANDLERS` の各ハンドラーに渡します。ハンドラーは認証機能の `recheckRefusedSession` だけです。サーバー関数が `UNAUTHORIZED` または `FORBIDDEN` を返すと、`recheckRefusedSession` がセッションを専用のキャッシュエントリに取得し、ユーザーまたはロールが変わっていれば、キャッシュ済みのセッションを古いものとして印を付け、`router.invalidate()` でガードを再実行します。ガードは訪問者を、セッションが終了したことを伝えてサインインへ、元管理者なら `/app` へ送ります。セッションが変わっていなければページはそのままなので、拒否がループすることはありません。
 
 `bun run start:test` で配信した `bun run build:test` のビルドで、Chromium でリクエストごとに 40 ms の遅延を加え、シードの管理者としてサインインし、ビルドごとに 5 回の実行を 2 ラウンド交互に行って計測しました。各実行は `/admin` を開き、サイドバーの各項目を 2 回ずつ開きました。押す前にポインターを項目上に 250 ms 置き、クリックは押してから、ルーターがページをレンダリングした後の最初のフレームまでを計りました。各セルはすべての項目の中央値と、括弧内に範囲を示します。
 

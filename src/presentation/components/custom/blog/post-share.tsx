@@ -7,7 +7,7 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { useTransientFlag } from "~/src/hooks/use-transient-flag"
+import { useCopied } from "~/src/hooks/browser/use-copied"
 
 import { isShareCancelled, postShareLinks } from "~/src/lib/blog/post-share"
 import { copyText } from "~/src/lib/browser/copy-text"
@@ -22,8 +22,6 @@ import { XLogo } from "~/src/presentation/components/custom/icons/x-logo"
 import { APP_URL } from "~/src/presentation/branding"
 
 const route = getRouteApi("/_site/_marketing/blog/$")
-
-const CONFIRMATION_MS = 2000
 
 const ICON_STROKE = 1.75
 
@@ -51,7 +49,7 @@ export const PostShare = (): JSX.Element => {
   const hydrated = useHydrated()
 
   const { post } = route.useLoaderData()
-  const [hasCopied, showCopied] = useTransientFlag(CONFIRMATION_MS)
+  const { hasCopied, showCopied } = useCopied()
 
   const CopyIcon = hasCopied ? Check : Link2
   const canShare = hydrated && "share" in navigator

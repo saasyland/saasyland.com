@@ -1,29 +1,48 @@
+import { act } from "react"
+
 import { vi } from "vite-plus/test"
 
-interface ElementSize {
-  readonly height: number
-  readonly width: number
+type Size = Pick<DOMRectReadOnly, "height" | "width">
+
+type Report = (entries: readonly { readonly contentRect: Partial<Size> }[]) => void
+
+const observers = new Set<FakeResizeObserver>()
+
+export const resizeObserver = {
+  disconnect: vi.fn<() => void>(),
+  observe: vi.fn<(element: Element) => void>(),
 }
 
-type ResizeReport = (entries: readonly { readonly contentRect: ElementSize }[]) => void
+export class FakeResizeObserver {
+  public readonly report: Report
+  public readonly targets = new Set<Element>()
 
-export const reportElementSize = (contentRect: ElementSize): void => {
-  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(contentRect.width)
-  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(contentRect.height)
-  vi.stubGlobal(
-    "ResizeObserver",
-    class SizedResizeObserver {
-      public readonly disconnect = vi.fn<() => void>()
+  public constructor(report: Report) {
+    this.report = report
+    observers.add(this)
+  }
 
-      public readonly observe = vi.fn<(target: Element) => void>(() => {
-        this.#report([{ contentRect }])
-      })
+  public disconnect(): void {
+    observers.delete(this)
+    resizeObserver.disconnect()
+  }
 
-      readonly #report: ResizeReport
+  public observe(element: Element): void {
+    this.targets.add(element)
+    resizeObserver.observe(element)
+  }
 
-      public constructor(report: ResizeReport) {
-        this.#report = report
+  public unobserve(element: Element): void {
+    this.targets.delete(element)
+  }
+}
+
+export const reportSizes = ({ sizes, target }: { readonly sizes: readonly Partial<Size>[]; readonly target: Element }): void => {
+  act(() => {
+    for (const { report, targets } of observers) {
+      if (targets.has(target)) {
+        report(sizes.map((contentRect) => ({ contentRect })))
       }
-    },
-  )
+    }
+  })
 }

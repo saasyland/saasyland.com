@@ -90,9 +90,9 @@ Per passare a un nuovo client, esegui di nuovo `auth:setup`: sostituisce entramb
 
 Better Auth supporta [molti altri provider](https://better-auth.com/docs/concepts/oauth). Per aggiungerne uno:
 
-1. Aggiungi il suo ID ad `AUTH_PROVIDER` in `src/integrations/better-auth/auth.constants.ts` e configuralo in `socialProviders`, in `auth.server.ts`. Entrambi i file richiedono [una revisione umana](/docs/agents/human-review).
+1. Aggiungi il suo ID ad `AUTH.PROVIDER` in `src/integrations/better-auth/auth.constants.ts` e configuralo in `socialProviders`, in `auth.server.ts`. Entrambi i file richiedono [una revisione umana](/docs/agents/human-review).
 2. Dichiara il suo ID client e il suo secret in `cloudflare.config.ts`, che richiede anch’esso una revisione, e aggiungili a `.env.example`, vuoti, e a `.env.test`, con valori fittizi.
-3. Aggiungilo a `OAUTH_PROVIDERS` in `src/data/auth.ts`, nel punto in cui deve stare il suo pulsante, e descrivilo in `OAUTH_CLIENTS`: l’host della sua pagina di autorizzazione, l’host dei suoi avatar, il formato dei suoi ID client e le sue due variabili.
+3. Aggiungilo a `AUTH.OAUTH.PROVIDERS` in `src/integrations/better-auth/auth.constants.ts`, nel punto in cui deve stare il suo pulsante, e descrivilo in `AUTH.OAUTH.CLIENTS`: l’host della sua pagina di autorizzazione, l’host dei suoi avatar, il formato dei suoi ID client e le sue due variabili.
 4. Esegui `bunx tsc --noEmit`. Il compilatore nomina ogni altro punto che elenca i provider, come le icone dei pulsanti di accesso e degli account collegati.
 5. Registra l’indirizzo di ritorno `/api/auth/callback/<provider>` presso il provider e scrivi le chiavi in ogni file di ambiente. `auth:setup` conosce solo GitHub e Google.
 

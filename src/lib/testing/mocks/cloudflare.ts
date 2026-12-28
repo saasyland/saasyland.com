@@ -2,15 +2,18 @@ import { readFileSync, readdirSync } from "node:fs"
 import { resolve } from "node:path"
 import { DatabaseSync, type SQLInputValue } from "node:sqlite"
 
-import { R2_DELETE_KEYS_MAX, R2_LIST_LIMIT } from "~/src/integrations/cloudflare-r2/r2.constants"
+import { R2 } from "~/src/integrations/cloudflare-r2/r2.constants"
 import { readWorker } from "~/src/integrations/cloudflare-workers/workers.config"
-import { BINDING_TYPE } from "~/src/integrations/cloudflare-workers/workers.constants"
+import { WORKERS } from "~/src/integrations/cloudflare-workers/workers.constants"
 
-import { ENVIRONMENT, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import type { VendorCall } from "~/src/modules/_core/types/vendor-call"
+import type { VendorDouble } from "~/src/modules/_core/types/vendor-double"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
+import { totalOf } from "~/src/lib/collections/total"
 import { attempt } from "~/src/lib/errors/result"
-import type { VendorCall, VendorDouble } from "~/src/lib/testing/lib/vendor-double"
 
 const database = new DatabaseSync(":memory:")
 const migrations = resolve("src/integrations/drizzle-orm/migrations")
@@ -42,11 +45,11 @@ const boundStatement = ({ query, values }: { readonly query: string; readonly va
     return { meta: {}, results: database.prepare(query).all(...values), success: true }
   },
 
-  first(column = "") {
+  first(column?: string) {
     return Promise.try(() => {
       const row = database.prepare(query).get(...values)
 
-      return (column === "" ? row : row?.[column]) ?? null
+      return (column ? row?.[column] : row) ?? null
     })
   },
 
@@ -88,8 +91,8 @@ interface PendingUpload {
   readonly parts: Map<number, UploadedPart>
 }
 
-const testBuckets = Object.entries(readWorker(ENVIRONMENT.TEST).env).flatMap(([binding, { type }]) =>
-  type === BINDING_TYPE.R2 ? [binding] : [],
+const testBuckets = Object.entries(readWorker(ENVIRONMENT.NAME.TEST).env).flatMap(([binding, { type }]) =>
+  type === WORKERS.BINDING_TYPE.R2 ? [binding] : [],
 )
 
 const buckets = new Map(testBuckets.map((binding) => [binding, new Map<string, StoredObject>()]))
@@ -133,7 +136,7 @@ const pendingUpload = ({ key, uploadId }: { readonly key: string; readonly uploa
 }
 
 const joinParts = (parts: readonly UploadedPart[]): Uint8Array<ArrayBuffer> => {
-  const body = new Uint8Array(parts.reduce((total, part) => total + part.body.byteLength, 0))
+  const body = new Uint8Array(totalOf({ rows: parts, value: (part) => part.body.byteLength }))
   let offset = 0
   for (const part of parts) {
     body.set(part.body, offset)
@@ -207,8 +210,8 @@ const createBucket = (
   },
 
   delete: (keys) => {
-    if ([keys].flat().length > R2_DELETE_KEYS_MAX) {
-      return Promise.reject(new RangeError(`R2 deletes at most ${R2_DELETE_KEYS_MAX} keys in one call`))
+    if ([keys].flat().length > R2.DELETE_KEYS_MAX) {
+      return Promise.reject(new RangeError(`R2 deletes at most ${R2.DELETE_KEYS_MAX} keys in one call`))
     }
 
     for (const key of [keys].flat()) {
@@ -238,7 +241,7 @@ const createBucket = (
     return Promise.resolve(null)
   },
 
-  list: ({ cursor = "", limit = R2_LIST_LIMIT, prefix = "" } = {}) => {
+  list: ({ cursor = "", limit = R2.LIST_LIMIT, prefix = "" } = {}) => {
     const keys = [...objects.keys()].filter((key) => key.startsWith(prefix) && key > cursor).toSorted(codeUnitOrder)
     const page = keys.slice(0, limit)
     const listed = page.map((key) => ({ key }))
@@ -277,7 +280,7 @@ export const env = {
       analyticsDataPoints.push(point)
     },
   },
-  ASSETS: { fetch: () => Promise.resolve(new Response("Not found", { status: HTTP_STATUS.NOT_FOUND })) },
+  ASSETS: { fetch: () => Promise.resolve(new Response("Not found", { status: HTTP.STATUS.NOT_FOUND })) },
   CACHE: {
     delete: (key: string) => {
       cache.delete(key)
@@ -334,9 +337,14 @@ export const env = {
   ...Object.fromEntries([...buckets].map(([binding, objects]) => [binding, createBucket(objects)] as const)),
 }
 
-export const waitUntil = (promise: Promise<unknown>): void => {
+const followTask = async (promise: Promise<unknown>): Promise<void> => {
   pendingTasks.add(promise)
-  void Promise.allSettled([promise]).then(() => pendingTasks.delete(promise))
+  await Promise.allSettled([promise])
+  pendingTasks.delete(promise)
+}
+
+export const waitUntil = (promise: Promise<unknown>): void => {
+  void followTask(promise)
 }
 
 export const flushWaitUntil = async (): Promise<void> => {

@@ -3,9 +3,9 @@ import type { JSX } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
-import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
+import type { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
-import type { OAUTH_PROVIDERS } from "~/src/data/auth"
+import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
 
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
@@ -15,7 +15,7 @@ import { ConnectedAccountActions } from "~/src/presentation/components/custom/se
 import { SETTINGS_ROW_CLASS } from "~/src/presentation/styles/classes/settings"
 
 interface ConnectedAccountRowProps {
-  readonly provider: (typeof OAUTH_PROVIDERS)[number]
+  readonly provider: (typeof AUTH.OAUTH.PROVIDERS)[number]
 }
 
 export const ConnectedAccountRow = ({ provider }: ConnectedAccountRowProps): JSX.Element => {

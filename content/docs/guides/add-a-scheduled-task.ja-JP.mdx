@@ -19,7 +19,7 @@ Worker は、Cloudflare の [Cron Trigger](https://developers.cloudflare.com/wor
 Worker はコールドスタートのたびに `workers.scheduled-tasks.ts` を読み込みます。その起動に Drizzle または Resend の SDK が含まれるとビルドが失敗するため、タスクがどちらかを必要とする場合は、先に計測してください（[Worker の起動グラフを小さく保つ](/docs/conventions/performance/worker#keep-the-workers-boot-graph-small)）。ファイルの先頭で関数をインポートし、`SCHEDULED_TASKS` に要素を追加します。
 
 ```ts title="src/integrations/cloudflare-workers/workers.scheduled-tasks.ts"
-  { run: refreshStarCount, schedule: REFRESH_SCHEDULE },
+  { run: refreshStarCount, schedule: SCHEDULE.REFRESH.CRON },
 ```
 
 同じスケジュールのタスクは同時に実行されます。1 つが失敗しても、ほかのタスクは最後まで実行されます。そのうえで実行全体が失敗になります。
@@ -27,17 +27,21 @@ Worker はコールドスタートのたびに `workers.scheduled-tasks.ts` を�
 ## 3. スケジュールを決める
 
 <RepositoryFact name="refreshScheduleHours" unit="hour" />
-ごとの実行でよいタスクには `REFRESH_SCHEDULE` を使います。別の間隔にするときは、`src/modules/_core/constants/schedule.ts`
+ごとの実行でよいタスクには `SCHEDULE.REFRESH` を使います。別の間隔にするときは、`src/modules/_core/constants/schedule.ts`
 でその隣に定数を追加します。
 
 ```ts title="src/modules/_core/constants/schedule.ts"
-export const REFRESH_SCHEDULE = `0 */${REFRESH_SCHEDULE_HOURS} * * *`
+const REFRESH_HOURS = 1
+
+export const SCHEDULE = {
+  REFRESH: { CRON: `0 */${REFRESH_HOURS} * * *`, HOURS: REFRESH_HOURS },
+} as const
 ```
 
 続けて、人がレビューする `cloudflare.config.ts` の `triggers` に追加します（[権限と人によるレビュー](/docs/agents/human-review)）。
 
 ```ts title="cloudflare.config.ts"
-  triggers: [triggers.scheduled({ schedule: REFRESH_SCHEDULE })],
+  triggers: [triggers.scheduled({ schedule: SCHEDULE.REFRESH.CRON })],
 ```
 
 Cloudflare はスケジュールを UTC で読みます。変更したスケジュールがすべての拠点に届くまで、最大 15 分かかることがあります。どのトリガーにも書かれていないスケジュールのタスクは、決して実行されません。

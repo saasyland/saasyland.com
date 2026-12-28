@@ -1,4 +1,4 @@
-import { LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
 
 export const licenseRow = (overrides: Partial<License["select"]> = {}): License["select"] => ({
@@ -13,8 +13,8 @@ export const licenseRow = (overrides: Partial<License["select"]> = {}): License[
   polarLicenseKeyId: "polar-license-1",
   polarOrderId: "order-1",
   purchaseCreatedAt: new Date(0),
-  status: LICENSE_STATUS.ACTIVE,
-  tier: LICENSE_TIER.CORE,
+  status: LICENSE.STATUS.ACTIVE,
+  tier: LICENSE.TIER.CORE,
   updatedAt: new Date("2026-09-08T10:00:00Z"),
   userId: "user-1",
   withdrawalConsentAt: null,

@@ -4,11 +4,12 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import type { AUDIT_LOG_TARGET, AuditLogTarget } from "~/src/modules/audit-log/audit-log.constants"
+import type { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
+import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
 
 interface AuditLogItemProps extends Omit<ComponentProps<"div">, "children"> {
-  readonly itemId: string
-  readonly kind: Exclude<AuditLogTarget, typeof AUDIT_LOG_TARGET.ACCOUNT>
+  readonly itemId: AuditLog["select"]["targetId"]
+  readonly kind: Exclude<AuditLog["target"], typeof AUDIT_LOG.TARGET.ACCOUNT>
 }
 
 export const AuditLogItem = ({ className, itemId, kind, ...props }: AuditLogItemProps): JSX.Element => {

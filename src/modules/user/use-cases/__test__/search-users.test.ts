@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { SEARCH_HITS_LIMIT } from "~/src/modules/_core/constants/search"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { SEARCH } from "~/src/modules/_core/constants/search"
 import { searchUsersQuery } from "~/src/modules/user/use-cases/search-users"
 import { user } from "~/src/modules/user/user.schema"
 
@@ -16,7 +16,7 @@ import { ROUTES } from "~/src/routes"
 const ADMIN_ID = "01900000-0000-7000-8000-000000000061"
 const ADA = { email: "ada.lovelace@example.test", id: "01900000-0000-7000-8000-000000000062", name: "Ada Lovelace" }
 const GRACE = { email: "grace@navy.example.test", id: "01900000-0000-7000-8000-000000000063", name: "Grace Hopper" }
-const MANY = Array.from({ length: SEARCH_HITS_LIMIT + 2 }, (_, index) => ({
+const MANY = Array.from({ length: SEARCH.HITS_LIMIT + 2 }, (_, index) => ({
   createdAt: new Date(Date.UTC(2026, 0, index + 1)),
   email: `member${index}@crowd.example.test`,
   id: `01900000-0000-7000-8000-0000000001${String(index).padStart(2, "0")}`,
@@ -28,13 +28,9 @@ beforeEach(async () => {
   await db.insert(user).values([ADA, GRACE, ...MANY])
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe("search-users", () => {
+describe("searchUsers", () => {
   it("finds users by any part of their name or email, ignoring case, and links each to its profile", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID })
+    signInAs({ id: ADMIN_ID, role: AUTH.ROLE.ADMIN })
 
     await expect(executeQuery(searchUsersQuery({ text: "LOVE" }))).resolves.toStrictEqual([
       { detail: ADA.email, id: ADA.id, title: ADA.name, to: `${ROUTES.ADMIN.USERS.INDEX}/${ADA.id}` },
@@ -45,19 +41,19 @@ describe("search-users", () => {
   })
 
   it("returns at most a handful of matches, the newest accounts first", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID })
+    signInAs({ id: ADMIN_ID, role: AUTH.ROLE.ADMIN })
 
     const hits = await executeQuery(searchUsersQuery({ text: "crowd" }))
 
     expect(hits.map(({ id }) => id)).toStrictEqual(
       MANY.toReversed()
-        .slice(0, SEARCH_HITS_LIMIT)
+        .slice(0, SEARCH.HITS_LIMIT)
         .map(({ id }) => id),
     )
   })
 
   it("waits for two letters before it searches", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID })
+    signInAs({ id: ADMIN_ID, role: AUTH.ROLE.ADMIN })
 
     expect(searchUsersQuery({ text: " a " }).enabled).toBe(false)
     expect(searchUsersQuery({ text: "ad" }).enabled).toBe(true)
@@ -65,7 +61,7 @@ describe("search-users", () => {
   })
 
   it("refuses a caller who may not list users", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER, userId: ADMIN_ID })
+    signInAs({ id: ADMIN_ID, role: AUTH.ROLE.CUSTOMER })
 
     await expect(executeQuery(searchUsersQuery({ text: "ada" }))).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })

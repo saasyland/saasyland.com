@@ -8,10 +8,10 @@ Serwis, e-maile i dokumentacja istnieją w <RepositoryFact name="languages" /> j
 
 ## 1. Nazwij język
 
-Dodaj go do `LOCALE` i do `SUPPORTED_LOCALES` w `src/integrations/use-intl/i18n.config.ts`:
+Dodaj go do `LOCALE` i do `I18N.SUPPORTED_LOCALES` w `src/integrations/use-intl/i18n.constants.ts`:
 
-```ts title="src/integrations/use-intl/i18n.config.ts"
-export const LOCALE = {
+```ts title="src/integrations/use-intl/i18n.constants.ts"
+const SUPPORTED_LOCALE = {
   DE_DE: "de-DE",
   EN_US: "en-US",
 ```
@@ -23,7 +23,7 @@ Nazwa składa się z języka i regionu, np. `de-DE`, i jest zarazem pierwszą cz
 `bun run check:types` zgłasza błąd w każdym pliku, który musi coś określić dla każdego języka:
 
 - `TITLE_SEPARATORS` w `src/lib/seo/seo.ts`: co stoi między tytułem strony a nazwą serwisu
-- `LOCALE_FONTS` w `src/modules/_core/constants/fonts.ts`: pliki fontów, których potrzebują litery tego języka i które strona wczytuje najpierw
+- `FONTS.LOCALE_FONTS` w `src/modules/_core/constants/fonts.ts`: pliki fontów, których potrzebują litery tego języka i które strona wczytuje najpierw
 - `src/lib/translations/`: forma zwracania się do czytelnika, znak kończący nagłówek, twarde spacje i słowa wokół wersji pakietu, z którymi sprawdzenia porównują potem każdy tekst
 - `src/presentation/components/custom/locale/locale-suggestion.tsx`: komunikaty i klasy paska, który proponuje odwiedzającemu jego własny język
 
@@ -48,7 +48,7 @@ Pisz w tym języku osobny tekst, a nie słowo w słowo ([Tłumaczenia i treści]
 `bun run test` wymienia listy i pliki, których nie obejmuje żaden typ:
 
 - filmy na stronie głównej i ich plakaty, które `bun run video:landing:render` renderuje w każdym języku
-- `POLAR_CHECKOUT_LANGUAGES` w `src/integrations/polar/polar.constants.ts`, jeśli strona płatności Polar obsługuje ten język; każdą zmianę w tym folderze sprawdza człowiek ([Uprawnienia i przegląd przez człowieka](/docs/agents/human-review))
+- `POLAR.CHECKOUT.LANGUAGES` w `src/integrations/polar/polar.constants.ts`, jeśli strona płatności Polar obsługuje ten język; każdą zmianę w tym folderze sprawdza człowiek ([Uprawnienia i przegląd przez człowieka](/docs/agents/human-review))
 - języki wymienione w `README.md`
 
 ## 5. Obejrzyj wynik

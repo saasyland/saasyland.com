@@ -1,14 +1,14 @@
 import { type QueryClient, type UseMutationOptions, mutationOptions } from "@tanstack/react-query"
 
-import { COURSE_EDITOR_SCOPE_ID, COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
 
 import { ROUTES } from "~/src/routes"
 
 const refreshAfterLastChange = async (client: QueryClient): Promise<void> => {
-  if (client.isMutating({ predicate: ({ options }) => options.scope?.id === COURSE_EDITOR_SCOPE_ID }) === 1) {
-    await client.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
+  if (client.isMutating({ predicate: ({ options }) => options.scope?.id === COURSE.EDITOR_SCOPE_ID }) === 1) {
+    await client.invalidateQueries({ queryKey: COURSE.QUERY_KEYS.ALL })
   }
 }
 
@@ -34,9 +34,9 @@ export const courseEditorMutation = <TData, TVariables, TOnMutateResult = unknow
       if (applySaved) {
         const [, saved] = settled
 
-        await queryClient.cancelQueries({ queryKey: COURSE_QUERY_KEYS.EDITOR })
+        await queryClient.cancelQueries({ queryKey: COURSE.QUERY_KEYS.EDITOR })
         queryClient.setQueriesData<Course["editor"]>(
-          { queryKey: COURSE_QUERY_KEYS.EDITOR },
+          { queryKey: COURSE.QUERY_KEYS.EDITOR },
           (editor) => editor && applySaved({ editor, saved }),
         )
       }
@@ -45,7 +45,7 @@ export const courseEditorMutation = <TData, TVariables, TOnMutateResult = unknow
       await onSuccess?.(...settled)
     },
 
-    scope: { id: COURSE_EDITOR_SCOPE_ID },
+    scope: { id: COURSE.EDITOR_SCOPE_ID },
   })
 
 export const courseLessons = (page: Course["page"]): Course["pageLesson"][] => page.chapters.flatMap(({ lessons }) => lessons)
@@ -67,3 +67,11 @@ export const lessonPath = ({
   readonly course: Course["select"]["slug"]
   readonly lesson: Lesson["select"]["slug"]
 }): string => `${coursePath(course)}/${lesson}`
+
+export const lastOpenedCourse = (courses: readonly Course["currentCourse"][]) => {
+  const [latest] = courses
+    .flatMap((course) => (course.lastOpenedAt ? [{ course, openedAt: course.lastOpenedAt }] : []))
+    .toSorted((first, second) => second.openedAt.getTime() - first.openedAt.getTime())
+
+  return latest
+}

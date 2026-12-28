@@ -1,7 +1,7 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthUserMutationResult } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { setUserRoleMutation } from "~/src/modules/user/use-cases/set-user-role"
@@ -12,19 +12,15 @@ import { signInAs } from "~/src/lib/testing/lib/session"
 const HEADERS = new Headers()
 const TARGET_USER_ID = "01900000-0000-7000-8000-000000000002"
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe("set-user-role", () => {
+describe("setUserRole", () => {
   it("sets a user role when the caller is an admin, and answers with nothing", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN })
-    const mutationResult = createAuthUserMutationResult({ role: ROLE_CODES.CUSTOMER, userId: TARGET_USER_ID })
+    signInAs({ role: AUTH.ROLE.ADMIN })
+    const mutationResult = createAuthUserMutationResult({ id: TARGET_USER_ID, role: AUTH.ROLE.CUSTOMER })
     const setRole = vi.spyOn(auth.api, "setRole").mockResolvedValue(mutationResult)
 
     await expect(
-      executeMutation({ options: setUserRoleMutation, variables: { role: ROLE_CODES.CUSTOMER, userId: TARGET_USER_ID } }),
+      executeMutation({ options: setUserRoleMutation, variables: { role: AUTH.ROLE.CUSTOMER, userId: TARGET_USER_ID } }),
     ).resolves.toBeUndefined()
-    expect(setRole).toHaveBeenCalledWith({ body: { role: ROLE_CODES.CUSTOMER, userId: TARGET_USER_ID }, headers: HEADERS })
+    expect(setRole).toHaveBeenCalledWith({ body: { role: AUTH.ROLE.CUSTOMER, userId: TARGET_USER_ID }, headers: HEADERS })
   })
 })

@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 const ENTRY_MODULES = [
   { load: () => import("~/src/lib/seo/seo"), name: "src/lib/seo/seo.ts" },
@@ -6,10 +6,6 @@ const ENTRY_MODULES = [
 ] as const
 
 const REACT_ARIA_COLD_LOAD_TIMEOUT_MS = 20_000
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
 
 const intlReadsWhileLoading = async (load: () => Promise<unknown>) => {
   const reads: string[] = []
@@ -33,14 +29,16 @@ const intlReadsWhileLoading = async (load: () => Promise<unknown>) => {
   return reads
 }
 
-it.each(ENTRY_MODULES)("loading $name creates no Intl object", async ({ load }) => {
-  await expect(intlReadsWhileLoading(load)).resolves.toStrictEqual([])
-})
+describe("the entry modules", () => {
+  it.each(ENTRY_MODULES)("loading $name creates no Intl object", async ({ load }) => {
+    await expect(intlReadsWhileLoading(load)).resolves.toStrictEqual([])
+  })
 
-it(
-  "loading react-aria-components creates no Intl object",
-  async () => {
-    await expect(intlReadsWhileLoading(() => import("react-aria-components"))).resolves.toStrictEqual([])
-  },
-  REACT_ARIA_COLD_LOAD_TIMEOUT_MS,
-)
+  it(
+    "loading react-aria-components creates no Intl object",
+    async () => {
+      await expect(intlReadsWhileLoading(() => import("react-aria-components"))).resolves.toStrictEqual([])
+    },
+    REACT_ARIA_COLD_LOAD_TIMEOUT_MS,
+  )
+})

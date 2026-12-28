@@ -3,9 +3,9 @@ import type { JSX } from "react"
 import { AlignLeft } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { LESSON_SECTION_IDS } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 
-import { useLessonPage } from "~/src/hooks/use-lesson-page"
+import { useLessonPage } from "~/src/hooks/courses/use-lesson-page"
 
 const TOC_MIN_ENTRIES = 2
 
@@ -14,9 +14,9 @@ export const LessonOnThisPage = (): JSX.Element | undefined => {
   const { lesson } = useLessonPage()
 
   const entries = [
-    { id: LESSON_SECTION_IDS.DESCRIPTION, isShown: lesson.description !== "", label: t("about") },
-    { id: LESSON_SECTION_IDS.KEY_MOMENTS, isShown: lesson.keyMoments.length > 0, label: t("keyMoments") },
-    { id: LESSON_SECTION_IDS.MATERIALS, isShown: lesson.attachments.length > 0, label: t("materials.title") },
+    { id: LESSON.SECTION_IDS.DESCRIPTION, isShown: Boolean(lesson.description), label: t("about") },
+    { id: LESSON.SECTION_IDS.KEY_MOMENTS, isShown: lesson.keyMoments.some(Boolean), label: t("keyMoments") },
+    { id: LESSON.SECTION_IDS.MATERIALS, isShown: lesson.attachments.some(Boolean), label: t("materials.title") },
   ].filter(({ isShown }) => isShown)
 
   if (entries.length < TOC_MIN_ENTRIES) {

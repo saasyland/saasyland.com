@@ -90,9 +90,9 @@ bun run auth:setup:local google ~/Downloads/client_secret.json
 
 Better Auth は[ほかにも多くのプロバイダー](https://better-auth.com/docs/concepts/oauth)に対応しています。追加する手順は次のとおりです。
 
-1. `src/integrations/better-auth/auth.constants.ts` の `AUTH_PROVIDER` に ID を追加し、`auth.server.ts` の `socialProviders` で設定します。どちらのファイルも[人によるレビュー](/docs/agents/human-review)が必要です。
+1. `src/integrations/better-auth/auth.constants.ts` の `AUTH.PROVIDER` に ID を追加し、`auth.server.ts` の `socialProviders` で設定します。どちらのファイルも[人によるレビュー](/docs/agents/human-review)が必要です。
 2. クライアント ID とシークレットを、同じくレビューが必要な `cloudflare.config.ts` で宣言し、`.env.example` には空で、`.env.test` にはダミー値で追加します。
-3. `src/data/auth.ts` の `OAUTH_PROVIDERS` に、ボタンを置きたい位置で追加し、`OAUTH_CLIENTS` に認可ページのホスト、アバターのホスト、クライアント ID の形式、2 つの変数を記述します。
+3. `src/integrations/better-auth/auth.constants.ts` の `AUTH.OAUTH.PROVIDERS` に、ボタンを置きたい位置で追加し、`AUTH.OAUTH.CLIENTS` に認可ページのホスト、アバターのホスト、クライアント ID の形式、2 つの変数を記述します。
 4. `bunx tsc --noEmit` を実行します。サインインボタンや連携済みアカウントのアイコンなど、プロバイダーを列挙しているほかの場所をコンパイラーがすべて示します。
 5. 戻り先のアドレス `/api/auth/callback/<provider>` をプロバイダーに登録し、各環境ファイルにキーを書き込みます。`auth:setup` が扱うのは GitHub と Google だけです。
 

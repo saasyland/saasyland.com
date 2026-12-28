@@ -5,21 +5,22 @@ import { eq } from "drizzle-orm"
 import { describe, expect, it } from "vite-plus/test"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { POLAR_RECURRING_INTERVAL, POLAR_SUBSCRIPTION_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import type { Testing } from "~/src/modules/_core/types/testing"
 import { subscription } from "~/src/modules/subscription/subscription.schema"
 import { recordSubscription } from "~/src/modules/subscription/use-cases/record-subscription"
 import { user } from "~/src/modules/user/user.schema"
 
-import { type PolarProduct, polarCustomer, polarSubscription } from "~/src/lib/testing/lib/polar"
+import { polarCustomer, polarSubscription } from "~/src/lib/testing/lib/polar"
 
 const PRODUCT = {
   id: "product-monthly",
   name: "Monthly plan",
-  price: { amount: 2900, currency: DEFAULT_CURRENCY_CODE },
-  recurringInterval: POLAR_RECURRING_INTERVAL.MONTH,
-} as const satisfies PolarProduct
+  price: { amount: 2900, currency: DEFAULT_CURRENCY.CODE },
+  recurringInterval: POLAR.RECURRING_INTERVAL.MONTH,
+} as const satisfies Testing["polarProduct"]
 
 const STARTED_AT = "2026-11-16T10:00:00.000Z"
 const PERIOD_END = "2026-12-16T10:00:00.000Z"
@@ -37,7 +38,7 @@ const startedSubscription = (externalId: string | null): models.Subscription => 
   ...polarSubscription({
     customer: { ...polarCustomer({ externalId: "subscriber", organizationId: env.POLAR_ORGANIZATION_ID }), external_id: externalId },
     product: PRODUCT,
-    status: POLAR_SUBSCRIPTION_STATUS.ACTIVE,
+    status: POLAR.SUBSCRIPTION_STATUS.ACTIVE,
   }),
   created_at: STARTED_AT,
   current_period_end: PERIOD_END,
@@ -57,7 +58,7 @@ const ended = (started: models.Subscription): models.Subscription => ({
   ...canceled(started),
   ended_at: ENDED_AT,
   modified_at: ENDED_AT,
-  status: POLAR_SUBSCRIPTION_STATUS.CANCELED,
+  status: POLAR.SUBSCRIPTION_STATUS.CANCELED,
 })
 
 const storedSubscription = async (id: string) => {
@@ -80,17 +81,17 @@ describe("recording a Polar subscription", () => {
       cancelAtPeriodEnd: false,
       changedAt: new Date(STARTED_AT),
       createdAt: stored?.createdAt,
-      currency: DEFAULT_CURRENCY_CODE.toLowerCase(),
+      currency: DEFAULT_CURRENCY.CODE.toLowerCase(),
       currentPeriodEnd: new Date(PERIOD_END),
       customerId: started.customer_id,
       endedAt: null,
       id: started.id,
       productId: PRODUCT.id,
       productName: PRODUCT.name,
-      recurringInterval: POLAR_RECURRING_INTERVAL.MONTH,
+      recurringInterval: POLAR.RECURRING_INTERVAL.MONTH,
       recurringIntervalCount: 1,
       startedAt: new Date(STARTED_AT),
-      status: POLAR_SUBSCRIPTION_STATUS.ACTIVE,
+      status: POLAR.SUBSCRIPTION_STATUS.ACTIVE,
       updatedAt: stored?.updatedAt,
       userId: subscriber,
     })
@@ -106,7 +107,7 @@ describe("recording a Polar subscription", () => {
       cancelAtPeriodEnd: true,
       changedAt: new Date(CANCELED_AT),
       endedAt: null,
-      status: POLAR_SUBSCRIPTION_STATUS.ACTIVE,
+      status: POLAR.SUBSCRIPTION_STATUS.ACTIVE,
     })
 
     await recordSubscription(ended(started))
@@ -115,7 +116,7 @@ describe("recording a Polar subscription", () => {
       changedAt: new Date(ENDED_AT),
       endedAt: new Date(ENDED_AT),
       startedAt: new Date(STARTED_AT),
-      status: POLAR_SUBSCRIPTION_STATUS.CANCELED,
+      status: POLAR.SUBSCRIPTION_STATUS.CANCELED,
     })
   })
 
@@ -146,26 +147,26 @@ describe("recording a Polar subscription", () => {
     const incomplete = {
       ...startedSubscription(await createAccount()),
       started_at: null,
-      status: POLAR_SUBSCRIPTION_STATUS.INCOMPLETE,
+      status: POLAR.SUBSCRIPTION_STATUS.INCOMPLETE,
     }
 
     await recordSubscription(incomplete)
 
     await expect(storedSubscription(incomplete.id)).resolves.toMatchObject({
       startedAt: null,
-      status: POLAR_SUBSCRIPTION_STATUS.INCOMPLETE,
+      status: POLAR.SUBSCRIPTION_STATUS.INCOMPLETE,
     })
   })
 
   it("records a trial that ends without a payment as trial_ended, so it is never read as trialing or active", async () => {
     const started = startedSubscription(await createAccount())
 
-    await recordSubscription({ ...started, status: POLAR_SUBSCRIPTION_STATUS.TRIALING })
-    await recordSubscription({ ...started, modified_at: PERIOD_END, status: POLAR_SUBSCRIPTION_STATUS.TRIAL_ENDED })
+    await recordSubscription({ ...started, status: POLAR.SUBSCRIPTION_STATUS.TRIALING })
+    await recordSubscription({ ...started, modified_at: PERIOD_END, status: POLAR.SUBSCRIPTION_STATUS.TRIAL_ENDED })
 
     await expect(storedSubscription(started.id)).resolves.toMatchObject({
       changedAt: new Date(PERIOD_END),
-      status: POLAR_SUBSCRIPTION_STATUS.TRIAL_ENDED,
+      status: POLAR.SUBSCRIPTION_STATUS.TRIAL_ENDED,
     })
   })
 })

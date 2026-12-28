@@ -2,7 +2,9 @@ import { mkdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import process from "node:process"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { BUILD } from "~/src/modules/_core/constants/build"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
+import { GIT_HOOKS } from "~/src/modules/_core/constants/git-hooks"
 
 import {
   collectCliApiTables,
@@ -21,12 +23,9 @@ import {
 } from "~/src/lib/build/repository-facts-collector"
 import { parseBrowserTests, readBrowserTestList } from "~/src/lib/checks/flow-inventory"
 import { toScriptJson } from "~/src/lib/encoding/script-json"
-import { COMMIT_EMOJIS } from "~/src/lib/git-hooks/commit-rules"
 import { runProgramAsync } from "~/src/lib/programs/executables"
 
 import viteConfig from "~/vite.config"
-
-export const REPOSITORY_FACTS_DIRECTORY = ".source/repository-facts"
 
 const PARSED_MODULES: ReadonlySet<string> = new Set(["flows", "glossary", "skills"])
 
@@ -56,7 +55,7 @@ export const repositoryFactsSources = (
   modules: Readonly<Record<string, Readonly<Record<string, unknown>>>>,
 ): [file: string, source: string][] =>
   Object.entries(modules).map(([name, exports]) => [
-    join(REPOSITORY_FACTS_DIRECTORY, `${name}.ts`),
+    join(BUILD.REPOSITORY_FACTS_DIRECTORY, `${name}.ts`),
     Object.entries(exports)
       .map(([exportName, value]) => {
         const json = JSON.stringify(value)
@@ -78,7 +77,7 @@ const collectRepositoryModules = async (config: unknown) => {
     tables: {
       checkSteps: readCheckSteps(),
       cliApiTables: collectCliApiTables(),
-      commitEmojis: COMMIT_EMOJIS,
+      commitEmojis: GIT_HOOKS.COMMIT_EMOJIS,
       coverageScope: collectCoverageScope(config),
       moduleTables: collectModuleTables(),
       seededAccounts: collectSeededAccounts(),
@@ -91,9 +90,9 @@ const collectRepositoryModules = async (config: unknown) => {
 }
 
 export const generateRepositoryFacts = async (destination = process.cwd()): Promise<void> => {
-  const modules = await collectRepositoryModules(viteConfig({ command: "build", mode: ENVIRONMENT.DEVELOPMENT }))
+  const modules = await collectRepositoryModules(viteConfig({ command: "build", mode: ENVIRONMENT.NAME.DEVELOPMENT }))
 
-  mkdirSync(join(destination, REPOSITORY_FACTS_DIRECTORY), { recursive: true })
+  mkdirSync(join(destination, BUILD.REPOSITORY_FACTS_DIRECTORY), { recursive: true })
   for (const [file, source] of repositoryFactsSources(modules)) {
     writeFileSync(join(destination, file), source)
   }

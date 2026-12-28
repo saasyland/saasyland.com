@@ -1,8 +1,9 @@
 import { PLATFORM } from "@saasyland/stack/api"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
-import { LICENSE_STATUS, LICENSE_TIER, type LicenseStatus, type LicenseTier } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
+import type { License } from "~/src/modules/license/license.types"
 
 const PARALLEL_WORKERS = 8
 const UUID_NODE_DIGITS = 12
@@ -11,7 +12,7 @@ export const TEST_LICENSED_ACCOUNT = {
   email: "licensed@example.test",
   id: "test-licensed",
   name: "Test Licensee",
-  role: ROLE_CODES.CUSTOMER,
+  role: AUTH.ROLE.CUSTOMER,
 } as const
 
 export const TEST_PURCHASE_CREATED_AT = "2025-01-01T09:00:00.000Z"
@@ -32,8 +33,8 @@ export const TEST_LICENSE = {
   polarLicenseKeyId: "lk_test-licensed",
   polarOrderId: LICENSED_ORDER.id,
   purchaseCreatedAt: TEST_PURCHASE_CREATED_AT,
-  status: LICENSE_STATUS.ACTIVE,
-  tier: LICENSE_TIER.CORE,
+  status: LICENSE.STATUS.ACTIVE,
+  tier: LICENSE.TIER.CORE,
   user: TEST_LICENSED_ACCOUNT,
 } as const
 
@@ -41,7 +42,7 @@ export const TEST_COURSE_LEARNER = {
   email: "learner@example.test",
   id: "test-learner",
   name: "Test Learner",
-  role: ROLE_CODES.CUSTOMER,
+  role: AUTH.ROLE.CUSTOMER,
 } as const
 
 const LEARNER_ORDER = { id: "ord_test-learner", placedAt: TEST_PURCHASE_CREATED_AT } as const
@@ -55,7 +56,7 @@ export const TEST_COURSE_LICENSE = {
   polarCustomerId: "cus_test-learner",
   polarLicenseKeyId: "lk_test-learner",
   polarOrderId: LEARNER_ORDER.id,
-  tier: LICENSE_TIER.COMPLETE,
+  tier: LICENSE.TIER.COMPLETE,
   user: TEST_COURSE_LEARNER,
 } as const
 
@@ -70,9 +71,9 @@ const cliTestLicense = (parallelIndex: number) => {
     polarLicenseKeyId: `lk_${id}`,
     polarOrderId: `ord_${id}`,
     purchaseCreatedAt: TEST_PURCHASE_CREATED_AT,
-    status: LICENSE_STATUS.ACTIVE,
-    tier: LICENSE_TIER.CORE,
-    user: { email: `${id}@example.test`, id, name: `Test CLI Licensee ${parallelIndex}`, role: ROLE_CODES.CUSTOMER },
+    status: LICENSE.STATUS.ACTIVE,
+    tier: LICENSE.TIER.CORE,
+    user: { email: `${id}@example.test`, id, name: `Test CLI Licensee ${parallelIndex}`, role: AUTH.ROLE.CUSTOMER },
   } as const
 }
 
@@ -100,12 +101,12 @@ export const TEST_MACHINES_LICENSE = {
   polarLicenseKeyId: "lk_test-machines",
   polarOrderId: MACHINES_ORDER.id,
   purchaseCreatedAt: MACHINES_ORDER.placedAt,
-  status: LICENSE_STATUS.ACTIVE,
-  tier: LICENSE_TIER.COMPLETE,
-  user: { email: "machines@example.test", id: "test-machines", name: "Test Machines Licensee", role: ROLE_CODES.CUSTOMER },
+  status: LICENSE.STATUS.ACTIVE,
+  tier: LICENSE.TIER.COMPLETE,
+  user: { email: "machines@example.test", id: "test-machines", name: "Test Machines Licensee", role: AUTH.ROLE.CUSTOMER },
 } as const
 
-const tierTestLicense = ({ status, tier }: { readonly status: LicenseStatus; readonly tier: LicenseTier }) => {
+const tierTestLicense = ({ status, tier }: { readonly status: License["select"]["status"]; readonly tier: License["select"]["tier"] }) => {
   const id = `test-${tier}-${status}`
 
   return {
@@ -117,23 +118,23 @@ const tierTestLicense = ({ status, tier }: { readonly status: LicenseStatus; rea
     purchaseCreatedAt: TEST_PURCHASE_CREATED_AT,
     status,
     tier,
-    user: { email: `${id}@example.test`, id, name: `Test ${tier} ${status} licensee`, role: ROLE_CODES.CUSTOMER },
+    user: { email: `${id}@example.test`, id, name: `Test ${tier} ${status} licensee`, role: AUTH.ROLE.CUSTOMER },
   } as const
 }
 
 export const TEST_TIER_LICENSES = [
-  tierTestLicense({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.AGENCY }),
-  tierTestLicense({ status: LICENSE_STATUS.REFUNDED, tier: LICENSE_TIER.AGENCY }),
-  tierTestLicense({ status: LICENSE_STATUS.REVOKED, tier: LICENSE_TIER.AGENCY }),
-  tierTestLicense({ status: LICENSE_STATUS.REFUNDED, tier: LICENSE_TIER.COMPLETE }),
-  tierTestLicense({ status: LICENSE_STATUS.REVOKED, tier: LICENSE_TIER.CORE }),
+  tierTestLicense({ status: LICENSE.STATUS.ACTIVE, tier: LICENSE.TIER.AGENCY }),
+  tierTestLicense({ status: LICENSE.STATUS.REFUNDED, tier: LICENSE.TIER.AGENCY }),
+  tierTestLicense({ status: LICENSE.STATUS.REVOKED, tier: LICENSE.TIER.AGENCY }),
+  tierTestLicense({ status: LICENSE.STATUS.REFUNDED, tier: LICENSE.TIER.COMPLETE }),
+  tierTestLicense({ status: LICENSE.STATUS.REVOKED, tier: LICENSE.TIER.CORE }),
 ] as const
 
 export const TEST_UNLICENSED_ORDER = {
   customerId: "cus_test-unlicensed",
   id: "ord_test-unlicensed",
   placedAt: "2025-11-16T09:30:00.000Z",
-  tier: LICENSE_TIER.AGENCY,
+  tier: LICENSE.TIER.AGENCY,
 } as const
 
 export const TEST_CHECKOUT_ID = "4b1f1a63-6d4e-4c3f-9d8e-2f6a0b7c9d10"

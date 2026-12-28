@@ -4,13 +4,13 @@ import { IntlProvider } from "use-intl/react"
 import { assert, describe, expect, it } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { LICENSE_STATUS, LICENSE_TIER, type LicenseTier } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { SupportPerks } from "~/src/presentation/components/custom/app/overview/support-perks"
 
@@ -21,11 +21,11 @@ import { ROUTES } from "~/src/routes"
 const { supportPerks } = licenseMessages
 
 const licenseOf = ({
-  status = LICENSE_STATUS.ACTIVE,
+  status = LICENSE.STATUS.ACTIVE,
   tier,
 }: {
   readonly status?: License["select"]["status"]
-  readonly tier: LicenseTier
+  readonly tier: License["select"]["tier"]
 }) => ({
   activatedAt: new Date("2026-11-20T10:00:00.000Z"),
   createdAt: new Date("2026-11-20T09:00:00.000Z"),
@@ -52,7 +52,12 @@ const renderPerks = (license: ReturnType<typeof licenseOf> | undefined) => {
     queryClient,
     router: createTestRouter({ path: ROUTES.APP.INDEX }),
     ui: (
-      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
+      <IntlProvider
+        formats={I18N.FORMATS}
+        locale={I18N.SUPPORTED_LOCALE.EN_US}
+        messages={getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)}
+        timeZone={I18N.DEFAULT_TIMEZONE}
+      >
         <SupportPerks />
       </IntlProvider>
     ),
@@ -61,7 +66,7 @@ const renderPerks = (license: ReturnType<typeof licenseOf> | undefined) => {
 
 describe("support perks", () => {
   it("shows a Complete licence priority support, answered within one business day, with the address and a mail button", async () => {
-    renderPerks(licenseOf({ tier: LICENSE_TIER.COMPLETE }))
+    renderPerks(licenseOf({ tier: LICENSE.TIER.COMPLETE }))
 
     const heading = await screen.findByRole("heading", { name: supportPerks.title })
 
@@ -78,7 +83,7 @@ describe("support perks", () => {
   })
 
   it("shows an Agency licence how to book the 60-minute architecture call, with the subject the copy names", async () => {
-    renderPerks(licenseOf({ tier: LICENSE_TIER.AGENCY }))
+    renderPerks(licenseOf({ tier: LICENSE.TIER.AGENCY }))
 
     await expect(screen.findByRole("heading", { name: supportPerks.priority.title })).resolves.toBeVisible()
     expect(screen.getByRole("heading", { name: supportPerks.call.title }).closest("li")).toHaveTextContent(
@@ -91,8 +96,8 @@ describe("support perks", () => {
   })
 
   it.each([
-    ["a Core licence", licenseOf({ tier: LICENSE_TIER.CORE })],
-    ["a refunded Agency licence", licenseOf({ status: LICENSE_STATUS.REFUNDED, tier: LICENSE_TIER.AGENCY })],
+    ["a Core licence", licenseOf({ tier: LICENSE.TIER.CORE })],
+    ["a refunded Agency licence", licenseOf({ status: LICENSE.STATUS.REFUNDED, tier: LICENSE.TIER.AGENCY })],
     ["an account without a licence", undefined],
   ])("shows nothing for %s", (_case, license) => {
     expect(renderPerks(license).textContent).toBe("")

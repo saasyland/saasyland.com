@@ -14,7 +14,7 @@ metaDescription: "Кожна сторінка відповідає WCAG 2.2 AA �
 ```ts title="e2e/fixtures/accessibility.ts"
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
 
-export const COLOR_SCHEMES = ["light", "dark"] as const
+export const COLOR_SCHEMES = [THEME.NAME.LIGHT, THEME.NAME.DARK] as const
 ```
 
 Перед скануванням `accessibilityViolations` прокручує всю сторінку, щоб розділи, які з’являються під час прокручування, стали видимими, і чекає завершення скінченних анімацій, щоб контраст вимірювався на сторінці в усталеному стані. Нову сторінку додають до списку її можливості в `e2e/data/<feature>.pages.ts`, який сканує `accessibility.spec.ts`, у тій самій зміні, що додає маршрут, а кожна сторінка має завантажитися з успішним статусом перед скануванням, тож перейменована сторінка спричиняє помилку тесту, а не сканування сторінки 404.

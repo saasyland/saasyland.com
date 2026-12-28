@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { KeyRound } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 
 import { LinkButton } from "~/src/presentation/components/shadcn/button/link-button"
 import { Card, CardContent } from "~/src/presentation/components/shadcn/card"
@@ -23,7 +23,7 @@ export const LicenseSummaryEmpty = (): JSX.Element => {
           <h2 className="text-body font-medium text-foreground">{t("none.title")}</h2>
           <p className="text-body-sm text-pretty text-muted-foreground">{t("none.description")}</p>
         </div>
-        <LinkButton hash={MARKETING_SECTION_IDS.PRICING} size="sm" to={ROUTES.HOME}>
+        <LinkButton hash={ELEMENT_IDS.MARKETING_SECTION.PRICING} size="sm" to={ROUTES.HOME}>
           {t("none.action")}
         </LinkButton>
       </CardContent>

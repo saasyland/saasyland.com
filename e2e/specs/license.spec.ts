@@ -3,22 +3,21 @@ import { API_ENDPOINT, API_ERROR } from "@saasyland/stack/api"
 import assert from "node:assert/strict"
 
 import { POLAR_DASHBOARD_HOSTS } from "~/src/integrations/polar/polar.boot"
-import { POLAR_ORGANIZATION_SLUG } from "~/src/integrations/polar/polar.constants"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { COUNTRY_HEADER } from "~/src/modules/_core/constants/api"
-import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { SETTINGS } from "~/src/modules/_core/constants/settings"
 import { LICENSE_TEST_PRICES, testRegionalPrice } from "~/src/modules/license/__test__/fixtures/polar-product"
-import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIER, LICENSE_TIERS } from "~/src/modules/license/license.constants"
-import { SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
-
-import { SETTINGS_TAB } from "~/src/data/auth"
+import { LICENSE } from "~/src/modules/license/license.constants"
+import { SESSION } from "~/src/modules/session/session.constants"
 
 import { TEST_CUSTOMER, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { TEST_LICENSE, TEST_LICENSED_ACCOUNT, TEST_UNLICENSED_ORDER } from "~/e2e/data/licenses"
 import { TEST_POLAR } from "~/e2e/data/polar-settings"
 import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
-import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
+import { expectAccessibleInEveryColorScheme } from "~/e2e/fixtures/accessibility"
 import { clientHeaders } from "~/e2e/fixtures/address"
 import { expect, signInAsAdmin, signInThroughTheApi, test } from "~/e2e/fixtures/auth"
 import { signUpVerifiedBuyer } from "~/e2e/fixtures/buyer"
@@ -38,6 +37,7 @@ const BROWSER_TIMEZONE = "Asia/Tokyo"
 const REGIONAL_COUNTRY = "IN"
 const KEPT_MACHINE = "Kept laptop"
 const FREED_MACHINE = "Old desktop"
+const PREFERENCES = `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS.TAB.PREFERENCES}`
 
 const timeZoneField = (page: Page) => page.getByRole("combobox", { exact: true, name: "Time zone" })
 
@@ -48,6 +48,34 @@ const saveAndWait = async (page: Page): Promise<void> => {
 
 const activation = (page: Page) => page.getByRole("row").filter({ hasText: TEST_LICENSE.activation.label })
 
+const appNavigation = (page: Page) => page.getByRole("navigation", { exact: true, name: "App navigation" })
+
+const signInToLicence = async ({
+  authPage,
+  email,
+  page,
+}: {
+  readonly authPage: AuthPage
+  readonly email: string
+  readonly page: Page
+}): Promise<void> => {
+  await authPage.emailField().fill(email)
+  await authPage.passwordField().fill(TEST_PASSWORD)
+  await authPage.signInSubmitButton().click()
+  await expect(page).toHaveURL("/app")
+  await authPage.waitForAppReady()
+  await appNavigation(page).getByRole("link", { exact: true, name: "Licence" }).click()
+  await expect(page).toHaveURL("/app/license")
+  await authPage.waitForAppReady()
+}
+
+const expectOnlyTheCustomersData = async (page: Page): Promise<void> => {
+  await expect(page.getByRole("heading", { exact: true, name: "Get your licence" })).toBeVisible()
+  await expect(page.getByText(TEST_CUSTOMER.email, { exact: true })).toBeVisible()
+  await expect(page.getByText(TEST_LICENSE.key, { exact: true })).toHaveCount(0)
+  await expect(page.getByText(TEST_LICENSED_ACCOUNT.email, { exact: true })).toHaveCount(0)
+}
+
 test("customer opens the licence from the app navigation in English and Polish", async ({ appPage, authPage, page }, testInfo) => {
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
@@ -56,26 +84,31 @@ test("customer opens the licence from the app navigation in English and Polish",
   await appPage.waitForAppReady()
   await waitForHydration(page.getByRole("main"))
 
-  const navigation = page.getByRole("navigation", { exact: true, name: "App navigation" })
-  await navigation.getByRole("link", { exact: true, name: "Licence" }).click()
-  await expect(page).toHaveURL(/\/app\/license$/u)
-  await expect(navigation.getByRole("link", { exact: true, name: "Licence" })).toHaveAttribute("aria-current", "page")
-  await expect(page.getByRole("heading", { exact: true, level: 1, name: "Licence" })).toBeVisible()
-  await expect(page.getByRole("button", { exact: true, name: "Get Core" })).toBeVisible()
-  await page.screenshot({ animations: "disabled", fullPage: true, path: testInfo.outputPath("app-license-desktop.png") })
+  await test.step("open the licence from the navigation and go back to the overview", async () => {
+    const navigation = appNavigation(page)
+    await navigation.getByRole("link", { exact: true, name: "Licence" }).click()
+    await expect(page).toHaveURL(/\/app\/license$/u)
+    await expect(navigation.getByRole("link", { exact: true, name: "Licence" })).toHaveAttribute("aria-current", "page")
+    await expect(page.getByRole("heading", { exact: true, level: 1, name: "Licence" })).toBeVisible()
+    await expect(page.getByRole("button", { exact: true, name: "Get Core" })).toBeVisible()
+    await page.screenshot({ animations: "disabled", fullPage: true, path: testInfo.outputPath("app-license-desktop.png") })
 
-  await navigation.getByRole("link", { exact: true, name: "Overview" }).click()
-  await expect(page).toHaveURL(/\/app\/?$/u)
-  await expect(navigation.getByRole("link", { exact: true, name: "Overview" })).toHaveAttribute("aria-current", "page")
+    await navigation.getByRole("link", { exact: true, name: "Overview" }).click()
+    await expect(page).toHaveURL(/\/app\/?$/u)
+    await expect(navigation.getByRole("link", { exact: true, name: "Overview" })).toHaveAttribute("aria-current", "page")
+  })
 
-  await appPage.open("/pl-PL/app")
-  await waitForHydration(page.getByRole("main"))
-  const polishNavigation = page.getByRole("navigation", { exact: true, name: "Nawigacja aplikacji" })
-  await polishNavigation.getByRole("link", { exact: true, name: "Licencja" }).click()
-  await expect(page).toHaveURL(/\/pl-PL\/app\/license$/u)
-  await expect(polishNavigation.getByRole("link", { exact: true, name: "Licencja" })).toHaveAttribute("aria-current", "page")
-  await expect(page.getByRole("heading", { exact: true, level: 1, name: "Licencja" })).toBeVisible()
-  await page.screenshot({ animations: "disabled", fullPage: true, path: testInfo.outputPath("app-license-polish.png") })
+  await test.step("open it from the Polish navigation", async () => {
+    await appPage.open("/pl-PL/app")
+    await waitForHydration(page.getByRole("main"))
+    const navigation = page.getByRole("navigation", { exact: true, name: "Nawigacja aplikacji" })
+    await navigation.getByRole("link", { exact: true, name: "Licencja" }).click()
+    await expect(page).toHaveURL(/\/pl-PL\/app\/license$/u)
+    await expect(navigation.getByRole("link", { exact: true, name: "Licencja" })).toHaveAttribute("aria-current", "page")
+    await expect(page.getByRole("heading", { exact: true, level: 1, name: "Licencja" })).toBeVisible()
+    await page.screenshot({ animations: "disabled", fullPage: true, path: testInfo.outputPath("app-license-polish.png") })
+  })
+
   expect(errors).toEqual([])
 })
 
@@ -93,23 +126,29 @@ test("customer opens the licence from the mobile app sidebar and signing out pro
 
   const sidebar = page.getByRole("dialog", { exact: true, name: "Sidebar" })
   const trigger = page.getByRole("button", { exact: true, name: "Toggle Sidebar" })
-  await trigger.click()
-  await expect(sidebar).toBeVisible()
-  await sidebar.getByRole("link", { exact: true, name: "Licence" }).click()
-  await expect(page).toHaveURL(/\/app\/license$/u)
-  await expect(sidebar).not.toBeVisible()
-  await expect(page.getByRole("heading", { exact: true, level: 1, name: "Licence" })).toBeVisible()
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-  await page.screenshot({ animations: "disabled", fullPage: true, path: testInfo.outputPath("app-license-mobile.png") })
 
-  await trigger.click()
-  await sidebar.getByRole("button", { exact: true, name: "Sign out" }).click()
-  await expect(page).toHaveURL(/\/auth\/sign-in$/u)
-  await appPage.waitForAppReady()
-  await page.goto("/app/license", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await expect(page).toHaveURL(`/auth/sign-in?redirect=${encodeURIComponent("/app/license")}`)
-  await appPage.waitForAppReady()
-  await expect(authPage.signInSubmitButton()).toBeEnabled()
+  await test.step("open the licence from the sidebar, which closes, on a page that fits the phone", async () => {
+    await trigger.click()
+    await expect(sidebar).toBeVisible()
+    await sidebar.getByRole("link", { exact: true, name: "Licence" }).click()
+    await expect(page).toHaveURL(/\/app\/license$/u)
+    await expect(sidebar).not.toBeVisible()
+    await expect(page.getByRole("heading", { exact: true, level: 1, name: "Licence" })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    await page.screenshot({ animations: "disabled", fullPage: true, path: testInfo.outputPath("app-license-mobile.png") })
+  })
+
+  await test.step("sign out from the sidebar, after which the licence page asks to sign in", async () => {
+    await trigger.click()
+    await sidebar.getByRole("button", { exact: true, name: "Sign out" }).click()
+    await expect(page).toHaveURL(/\/auth\/sign-in$/u)
+    await appPage.waitForAppReady()
+    await page.goto("/app/license", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await expect(page).toHaveURL(`/auth/sign-in?redirect=${encodeURIComponent("/app/license")}`)
+    await appPage.waitForAppReady()
+    await expect(authPage.signInSubmitButton()).toBeEnabled()
+  })
+
   expect(errors).toEqual([])
 })
 
@@ -124,13 +163,13 @@ test("admin finds a paid licence order without a licence on the dashboard, linke
   const link = panel.locator(orderLink)
   await expect(link).toHaveAttribute(
     "href",
-    `https://${POLAR_DASHBOARD_HOSTS[TEST_POLAR.POLAR_SERVER]}/dashboard/${POLAR_ORGANIZATION_SLUG}/sales/${TEST_UNLICENSED_ORDER.id}`,
+    `https://${POLAR_DASHBOARD_HOSTS[TEST_POLAR.POLAR_SERVER]}/dashboard/${POLAR.ORGANIZATION_SLUG}/sales/${TEST_UNLICENSED_ORDER.id}`,
   )
   await expect(link).toHaveAttribute("target", "_blank")
   const row = panel.getByRole("listitem").filter({ has: orderLink })
   await expect(row).toContainText(TEST_UNLICENSED_ORDER.customerId)
   await expect(row).toContainText(
-    new Intl.NumberFormat(I18N.DEFAULT_LOCALE, { currency: DEFAULT_CURRENCY_CODE, style: "currency" }).format(
+    new Intl.NumberFormat(I18N.DEFAULT_LOCALE, { currency: DEFAULT_CURRENCY.CODE, style: "currency" }).format(
       LICENSE_TEST_PRICES[TEST_UNLICENSED_ORDER.tier],
     ),
   )
@@ -144,7 +183,7 @@ test("a buyer's new email reaches their customer record in Polar once the new ad
   request,
 }) => {
   const { email, userId } = await signUpVerifiedBuyer({ origin, page, request })
-  await buyLicense({ purchase: { tier: LICENSE_TIER.CORE, userId }, request })
+  await buyLicense({ purchase: { tier: LICENSE.TIER.CORE, userId }, request })
   const newEmail = `buyer-moved.${crypto.randomUUID()}@example.test`
 
   await authPage.open(ROUTES.APP.SETTINGS.INDEX)
@@ -169,7 +208,7 @@ test.describe("cached data when the account changes", () => {
     origin,
     page,
   }) => {
-    const navigation = page.getByRole("navigation", { exact: true, name: "App navigation" })
+    const navigation = appNavigation(page)
     await page.clock.install()
     await signInThroughTheApi({ email: TEST_LICENSED_ACCOUNT.email, origin, request: page.request })
     await appPage.open("/app/license")
@@ -180,48 +219,27 @@ test.describe("cached data when the account changes", () => {
     await appPage.waitForAppReady()
 
     await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: page.request })
-    await page.clock.fastForward(SESSION_STALE_TIME_MS)
+    await page.clock.fastForward(SESSION.STALE_TIME_MS)
     await navigation.getByRole("link", { exact: true, name: "Licence" }).click()
     await expect(page).toHaveURL("/app/license")
     await appPage.waitForAppReady()
 
-    await expect(page.getByRole("heading", { exact: true, name: "Get your licence" })).toBeVisible()
-    await expect(page.getByText(TEST_CUSTOMER.email, { exact: true })).toBeVisible()
-    await expect(page.getByText(TEST_LICENSE.key, { exact: true })).toHaveCount(0)
-    await expect(page.getByText(TEST_LICENSED_ACCOUNT.email, { exact: true })).toHaveCount(0)
+    await expectOnlyTheCustomersData(page)
   })
 
-  test("signing out and signing in as another account leaves none of the first account's data", async ({ appPage, authPage, page }) => {
-    const navigation = page.getByRole("navigation", { exact: true, name: "App navigation" })
+  test("signing out and signing in as another account leaves none of the first account's data", async ({ authPage, page }) => {
     await page.setExtraHTTPHeaders(clientHeaders())
     await authPage.gotoSignIn()
-    await authPage.emailField().fill(TEST_LICENSED_ACCOUNT.email)
-    await authPage.passwordField().fill(TEST_PASSWORD)
-    await authPage.signInSubmitButton().click()
-    await expect(page).toHaveURL("/app")
-    await appPage.waitForAppReady()
-    await navigation.getByRole("link", { exact: true, name: "Licence" }).click()
-    await expect(page).toHaveURL("/app/license")
-    await appPage.waitForAppReady()
+    await signInToLicence({ authPage, email: TEST_LICENSED_ACCOUNT.email, page })
     await showLicenseKey(page)
     await expect(page.getByText(TEST_LICENSE.key, { exact: true })).toBeVisible()
 
     await page.getByRole("button", { exact: true, name: "Sign out" }).click()
     await expect(page).toHaveURL("/auth/sign-in")
     await authPage.waitForAppReady()
-    await authPage.emailField().fill(TEST_CUSTOMER.email)
-    await authPage.passwordField().fill(TEST_PASSWORD)
-    await authPage.signInSubmitButton().click()
-    await expect(page).toHaveURL("/app")
-    await appPage.waitForAppReady()
-    await navigation.getByRole("link", { exact: true, name: "Licence" }).click()
-    await expect(page).toHaveURL("/app/license")
-    await appPage.waitForAppReady()
+    await signInToLicence({ authPage, email: TEST_CUSTOMER.email, page })
 
-    await expect(page.getByRole("heading", { exact: true, name: "Get your licence" })).toBeVisible()
-    await expect(page.getByText(TEST_CUSTOMER.email, { exact: true })).toBeVisible()
-    await expect(page.getByText(TEST_LICENSE.key, { exact: true })).toHaveCount(0)
-    await expect(page.getByText(TEST_LICENSED_ACCOUNT.email, { exact: true })).toHaveCount(0)
+    await expectOnlyTheCustomersData(page)
   })
 })
 
@@ -238,34 +256,34 @@ test.describe("display preferences", () => {
     await authPage.signInSubmitButton().click()
     await expect(page).toHaveURL("/app")
 
-    const { tab: settings } = await openInNewTab({ context, path: `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.PREFERENCES}` })
-    await timeZoneField(settings).fill("New York")
-    await settings.getByRole("option", { exact: true, name: "New York (Eastern Time)" }).click()
-    await expect(timeZoneField(settings)).toHaveValue("New York (Eastern Time)")
-    await saveAndWait(settings)
-    await settings.close()
+    await test.step("save New York as the time zone", async () => {
+      const { tab } = await openInNewTab({ context, path: PREFERENCES })
+      await timeZoneField(tab).fill("New York")
+      await tab.getByRole("option", { exact: true, name: "New York (Eastern Time)" }).click()
+      await expect(timeZoneField(tab)).toHaveValue("New York (Eastern Time)")
+      await saveAndWait(tab)
+      await tab.close()
+    })
 
-    const { tab: license } = await openInNewTab({ context, path: "/app/license" })
-    await expect(activation(license)).toContainText("Jan 1, 2025, 7:00 AM EST")
-    await license.close()
+    await test.step("the licence page shows its times in New York", async () => {
+      const { tab } = await openInNewTab({ context, path: "/app/license" })
+      await expect(activation(tab)).toContainText("Jan 1, 2025, 7:00 AM EST")
+      await tab.close()
+    })
 
-    const { tab: settingsAgain } = await openInNewTab({ context, path: `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.PREFERENCES}` })
-    await expect(timeZoneField(settingsAgain)).toHaveValue("New York (Eastern Time)")
-    await settingsAgain.getByRole("button", { exact: true, name: "Detect from this browser" }).click()
-    await expect(timeZoneField(settingsAgain)).toHaveValue("Tokyo (Japan Standard Time)")
-    for (const colorScheme of COLOR_SCHEMES) {
-      await settingsAgain.emulateMedia({ colorScheme })
-      expect(await accessibilityViolations(settingsAgain)).toEqual([])
-    }
+    await test.step("detect the time zone from the browser again, and the licence page follows", async () => {
+      const { tab } = await openInNewTab({ context, path: PREFERENCES })
+      await expect(timeZoneField(tab)).toHaveValue("New York (Eastern Time)")
+      await tab.getByRole("button", { exact: true, name: "Detect from this browser" }).click()
+      await expect(timeZoneField(tab)).toHaveValue("Tokyo (Japan Standard Time)")
+      await expectAccessibleInEveryColorScheme(tab)
+      await saveAndWait(tab)
 
-    await saveAndWait(settingsAgain)
+      await appNavigation(tab).getByRole("link", { exact: true, name: "Licence" }).click()
+      await expect(tab).toHaveURL("/app/license")
+      await expect(activation(tab)).toContainText("Jan 1, 2025, 9:00 PM GMT+9")
+    })
 
-    await settingsAgain
-      .getByRole("navigation", { exact: true, name: "App navigation" })
-      .getByRole("link", { exact: true, name: "Licence" })
-      .click()
-    await expect(settingsAgain).toHaveURL("/app/license")
-    await expect(activation(settingsAgain)).toContainText("Jan 1, 2025, 9:00 PM GMT+9")
     expect(errors).toEqual([])
   })
 
@@ -301,7 +319,7 @@ test.describe("a licence holder", () => {
     request,
   }) => {
     const { userId } = await signUpVerifiedBuyer({ origin, page, request })
-    const { refund } = await buyLicense({ purchase: { tier: LICENSE_TIER.COMPLETE, userId }, request })
+    const { refund } = await buyLicense({ purchase: { tier: LICENSE.TIER.COMPLETE, userId }, request })
     await appPage.open(ROUTES.APP.INDEX)
 
     const status = cardTitled({ page, title: "Licence" })
@@ -324,7 +342,7 @@ test.describe("a licence holder", () => {
     request,
   }) => {
     const { email, userId } = await signUpVerifiedBuyer({ origin, page, request })
-    await buyLicense({ purchase: { tier: LICENSE_TIER.AGENCY, userId }, request })
+    await buyLicense({ purchase: { tier: LICENSE.TIER.AGENCY, userId }, request })
     await appPage.open(ROUTES.APP.INDEX)
 
     const support = cardTitled({ page, title: licenseMessages.supportPerks.title })
@@ -349,8 +367,8 @@ test.describe("a licence holder", () => {
     request,
   }) => {
     const { userId } = await signUpVerifiedBuyer({ origin, page, request })
-    const { key } = await buyLicense({ purchase: { tier: LICENSE_TIER.CORE, userId }, request })
-    const limit = LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE]
+    const { key } = await buyLicense({ purchase: { tier: LICENSE.TIER.CORE, userId }, request })
+    const limit = LICENSE.ACTIVATION_LIMITS[LICENSE.TIER.CORE]
     const kept = await machineConnection({ key, origin })
     const freed = await machineConnection({ key, origin })
     const keptActivation = await sendToApi({
@@ -404,7 +422,7 @@ test("a licence holder keeps the licence page, with the tier, the key and the ma
   request,
 }) => {
   const { userId } = await signUpVerifiedBuyer({ origin, page, request })
-  const { key } = await buyLicense({ purchase: { tier: LICENSE_TIER.CORE, userId }, request })
+  const { key } = await buyLicense({ purchase: { tier: LICENSE.TIER.CORE, userId }, request })
   await cutOffPolar({ key, request })
   await appPage.open(ROUTES.APP.LICENSE)
 
@@ -412,7 +430,7 @@ test("a licence holder keeps the licence page, with the tier, the key and the ma
   await showLicenseKey(page)
   await expect(page.getByText(key, { exact: true })).toBeVisible()
   const machines = page.getByRole("status").filter({ hasText: "Polar could not be reached" })
-  await expect(machines).toContainText(`limit of ${LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE]}`)
+  await expect(machines).toContainText(`limit of ${LICENSE.ACTIVATION_LIMITS[LICENSE.TIER.CORE]}`)
   await expect(page.getByText("No machines have used this key yet.")).toHaveCount(0)
 })
 
@@ -423,7 +441,7 @@ test("a licence holder replaces a leaked key on the licence page: the old key is
   request,
 }) => {
   const { userId } = await signUpVerifiedBuyer({ origin, page, request })
-  const { key } = await buyLicense({ purchase: { tier: LICENSE_TIER.CORE, userId }, request })
+  const { key } = await buyLicense({ purchase: { tier: LICENSE.TIER.CORE, userId }, request })
   const machine = await machineConnection({ key, origin })
   const activated = await sendToApi({ connection: machine, endpoint: API_ENDPOINT.ACTIVATE, input: CLI_ACTIVATION })
   assert.ok(activated.success)
@@ -486,7 +504,7 @@ test.describe("the licence offer", () => {
   test("shows each tier's full price outside the regional-pricing countries", async ({ appPage, authPage, page }) => {
     await openOffer({ appPage, authPage, page })
 
-    for (const tier of LICENSE_TIERS) {
+    for (const tier of LICENSE.TIERS) {
       await expect(price({ amount: LICENSE_TEST_PRICES[tier], page })).toHaveCount(1)
     }
 
@@ -494,7 +512,7 @@ test.describe("the licence offer", () => {
   })
 
   test.describe("in a regional-pricing country", () => {
-    test.use({ extraHTTPHeaders: { [COUNTRY_HEADER]: REGIONAL_COUNTRY } })
+    test.use({ extraHTTPHeaders: { [HTTP.HEADER.COUNTRY]: REGIONAL_COUNTRY } })
 
     test("shows each tier's regional price beside a regional pricing label, with nothing struck through", async ({
       appPage,
@@ -503,7 +521,7 @@ test.describe("the licence offer", () => {
     }) => {
       await openOffer({ appPage, authPage, page })
 
-      for (const tier of LICENSE_TIERS) {
+      for (const tier of LICENSE.TIERS) {
         const regional = `$${testRegionalPrice({ country: REGIONAL_COUNTRY, price: LICENSE_TEST_PRICES[tier] })}`
         await expect.poll(() => offer(page).ariaSnapshot()).toContain(`- paragraph: ${regional} one-time Regional pricing`)
       }

@@ -6,11 +6,14 @@ import type { lessonAttachmentZodSchemas } from "~/src/modules/lesson-attachment
 export interface LessonAttachment {
   select: typeof lessonAttachment.$inferSelect
   insert: typeof lessonAttachment.$inferInsert
-  target: zod.output<typeof lessonAttachmentZodSchemas.storedTarget>
-  createLessonAttachment: zod.input<typeof lessonAttachmentZodSchemas.createLessonAttachment>
-  deleteLessonAttachment: zod.input<typeof lessonAttachmentZodSchemas.deleteLessonAttachment>
   fileForm: Omit<zod.input<typeof lessonAttachmentZodSchemas.fileForm>, "file"> & { file?: File }
+  attachmentIdInput: zod.input<typeof lessonAttachmentZodSchemas.attachmentIdInput>
+  createLessonAttachment: zod.input<typeof lessonAttachmentZodSchemas.createLessonAttachment>
+  linkForm: zod.input<typeof lessonAttachmentZodSchemas.linkForm>
   reorderLessonAttachments: zod.input<typeof lessonAttachmentZodSchemas.reorderLessonAttachments>
+  signedDownload: zod.output<typeof lessonAttachmentZodSchemas.signedDownload>
+  storedTarget: zod.output<typeof lessonAttachmentZodSchemas.storedTarget>
+  titleForm: zod.input<typeof lessonAttachmentZodSchemas.titleForm>
   updateLessonAttachment: zod.input<typeof lessonAttachmentZodSchemas.updateLessonAttachment>
   uploadLessonAttachment: zod.input<typeof lessonAttachmentZodSchemas.uploadLessonAttachment>
 }

@@ -21,7 +21,7 @@ Tutto ciò che si trova in `src/integrations/polar/` è soggetto a revisione uma
 Poi elenca gli eventi che il tuo codice gestisce nelle costanti del modulo che modifica:
 
 ```ts title="src/modules/subscription/subscription.constants.ts"
-export const SUBSCRIPTION_WEBHOOK_EVENTS = [POLAR_WEBHOOK_EVENT.SUBSCRIPTION_CREATED, POLAR_WEBHOOK_EVENT.SUBSCRIPTION_UPDATED] as const
+  WEBHOOK_EVENTS: [POLAR_WEBHOOK_EVENT.SUBSCRIPTION_CREATED, POLAR_WEBHOOK_EVENT.SUBSCRIPTION_UPDATED],
 ```
 
 ## 2. Scrivi un caso d’uso che può essere eseguito due volte
@@ -41,10 +41,10 @@ Il lavoro va in un caso d’uso di quel modulo, che riceve il record di Polar, c
 
 ```ts title="src/integrations/polar/polar.webhooks.ts"
   {
-    events: SUBSCRIPTION_WEBHOOK_EVENTS,
+    events: SUBSCRIPTION.WEBHOOK_EVENTS,
 
     handle: async (event) => {
-      if (isOneOf(SUBSCRIPTION_WEBHOOK_EVENTS, event)) {
+      if (isOneOf(SUBSCRIPTION.WEBHOOK_EVENTS, event)) {
         await recordSubscription(event.data)
       }
     },

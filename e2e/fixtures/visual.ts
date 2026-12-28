@@ -1,19 +1,14 @@
 import type { Locator, Page } from "@playwright/test"
-import assert from "node:assert/strict"
 import { globSync, readFileSync } from "node:fs"
 
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { VISUAL_COUNTS, VISUAL_COUNT_PLACEHOLDER, type VisualLocale, type VisualViewport } from "~/e2e/data/visual"
+import { VISUAL_COUNTS, VISUAL_COUNT_PLACEHOLDER } from "~/e2e/data/visual"
+import type { E2e } from "~/e2e/e2e.types"
+import { boxOf } from "~/e2e/fixtures/box"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { expect } from "~/e2e/fixtures/test"
 import { BasePage } from "~/e2e/pages/base-page"
-
-interface Visit {
-  readonly locale: VisualLocale
-  readonly path: string
-  readonly viewport: VisualViewport
-}
 
 const loadEveryImage = async (page: Page): Promise<void> => {
   await page.evaluate(async () => {
@@ -32,7 +27,11 @@ export const openForScreenshots = async ({
   visit: { locale, path, viewport },
 }: {
   readonly page: Page
-  readonly visit: Visit
+  readonly visit: {
+    readonly locale: E2e["visualLocale"]
+    readonly path: string
+    readonly viewport: E2e["visualViewport"]
+  }
 }): Promise<void> => {
   const app = new BasePage(page)
   await page.setViewportSize(viewport)
@@ -97,7 +96,7 @@ const messagesOf = (value: unknown): string[] => {
   return []
 }
 
-const countedPatterns = (locale: VisualLocale): string[] =>
+const countedPatterns = (locale: E2e["visualLocale"]): string[] =>
   globSync(`messages/${locale}/pages.landing*.json`)
     .map((file): unknown => JSON.parse(readFileSync(file, "utf8")))
     .flatMap((messages) => messagesOf(messages))
@@ -114,7 +113,7 @@ export const fixCounts = async ({
   page,
 }: {
   readonly elements?: readonly Locator[]
-  readonly locale: VisualLocale
+  readonly locale: E2e["visualLocale"]
   readonly page: Page
 }): Promise<void> => {
   await page.evaluate(
@@ -166,10 +165,7 @@ export const expectRegion = async ({
   const top = await placeOnWholePixel(region)
   expect(Number.isInteger(top), `${name} starts at ${top} px, and its margin cannot move it onto a whole pixel`).toBe(true)
 
-  const clip = await region.boundingBox()
-  assert.ok(clip, `${name} has no box on the page`)
-
-  await expect.soft(page).toHaveScreenshot(name, { clip, fullPage: true, mask: [...mask] })
+  await expect.soft(page).toHaveScreenshot(name, { clip: await boxOf(region), fullPage: true, mask: [...mask] })
 }
 
 export const expectScreen = async ({

@@ -1,98 +1,79 @@
 import type { JSX, ReactNode } from "react"
 
 import { createFileRoute } from "@tanstack/react-router"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { AFFILIATE_PORTAL_URL, AFFILIATE_PROGRAM, AFFILIATE_TERMS } from "~/src/data/affiliates"
-import { CLI_GENERATION_VALUES } from "~/src/data/cli"
+import { CLI } from "~/src/modules/_core/constants/cli"
 
-import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo/seo"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
-import { StructuredData } from "~/src/presentation/components/custom/document/structured-data"
+import { pageHead } from "~/src/lib/seo/page-head"
+
+import { LegalPage } from "~/src/presentation/components/custom/legal/legal-page"
 import { LegalPending } from "~/src/presentation/components/custom/legal/legal-pending"
-import { LegalSection } from "~/src/presentation/components/custom/legal/legal-section"
-import { LegalSections } from "~/src/presentation/components/custom/legal/legal-sections"
-import { ContentPage } from "~/src/presentation/components/custom/page/content-page"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
-import { ROUTES } from "~/src/routes"
-
-const SECTIONS = ["commission", "attribution", "verification", "payouts", "refunds", "rules", "buyers", "changes", "join"] as const
 
 const PORTAL_TAGS = {
   link: (chunks: ReactNode) => (
     <a
       className="text-foreground underline underline-offset-4 hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      href={AFFILIATE_PORTAL_URL}
+      href={AFFONSO.PORTAL_URL}
     >
       {chunks}
     </a>
   ),
 
-  portal: new URL(AFFILIATE_PORTAL_URL).host,
+  portal: new URL(AFFONSO.PORTAL_URL).host,
 }
 
 const AffiliatesPage = (): JSX.Element => {
   const t = useTranslations("pages.legal.affiliates")
-  const format = useFormatter()
+  const format = useFormat()
 
   const terms = {
-    ...CLI_GENERATION_VALUES,
-    commission: AFFILIATE_TERMS.COMMISSION_PERCENT,
-    cookieDays: AFFILIATE_TERMS.COOKIE_DAYS,
+    ...CLI.GENERATION_VALUES,
+    commission: AFFONSO.TERMS.COMMISSION_PERCENT,
+    cookieDays: AFFONSO.TERMS.COOKIE_DAYS,
     email: CONTACT_EMAIL,
-    holdDays: AFFILIATE_TERMS.HOLD_DAYS,
-    minimumPayout: format.number(AFFILIATE_TERMS.MINIMUM_PAYOUT, {
-      currency: AFFILIATE_TERMS.PAYOUT_CURRENCY,
-      maximumFractionDigits: 0,
-      style: "currency",
+    holdDays: AFFONSO.TERMS.HOLD_DAYS,
+    minimumPayout: format.currency({
+      amount: AFFONSO.TERMS.MINIMUM_PAYOUT,
+      currency: AFFONSO.TERMS.PAYOUT_CURRENCY,
+      format: I18N.FORMATS.number.price,
     }),
-    program: AFFILIATE_PROGRAM,
+    program: AFFONSO.PROGRAM,
   }
 
   return (
-    <>
-      <StructuredData
-        data={buildWebPageStructuredData({
-          breadcrumb: t("breadcrumb"),
-          description: t("metadata.description"),
-          locale: getCurrentLocale(),
-          pathname: ROUTES.AFFILIATES,
-          title: t("metadata.title"),
-        })}
-      />
-      <ContentPage lead={t("description", terms)} title={t("title")}>
-        <LegalSections lastUpdated={t("lastUpdated")}>
-          {SECTIONS.map((section) => (
-            <LegalSection key={section} title={t(`sections.${section}.title`)}>
-              {t.rich(`sections.${section}.body`, { ...terms, ...PORTAL_TAGS })}
-            </LegalSection>
-          ))}
-        </LegalSections>
-      </ContentPage>
-    </>
+    <LegalPage
+      lastUpdated={t("lastUpdated")}
+      lead={t("description", terms)}
+      page={{ breadcrumb: t("breadcrumb"), description: t("metadata.description"), title: t("metadata.title") }}
+      sections={[
+        { text: t("sections.commission.body", terms), title: t("sections.commission.title") },
+        { text: t("sections.attribution.body", terms), title: t("sections.attribution.title") },
+        { text: t("sections.verification.body"), title: t("sections.verification.title") },
+        { text: t("sections.payouts.body", terms), title: t("sections.payouts.title") },
+        { text: t("sections.refunds.body"), title: t("sections.refunds.title") },
+        { text: t("sections.rules.body"), title: t("sections.rules.title") },
+        { text: t("sections.buyers.body"), title: t("sections.buyers.title") },
+        { text: t("sections.changes.body"), title: t("sections.changes.title") },
+        { text: t.rich("sections.join.body", { ...terms, ...PORTAL_TAGS }), title: t("sections.join.title") },
+      ]}
+      title={t("title")}
+    />
   )
 }
-
-const NAMESPACE = "pages.legal.affiliates"
 
 export const Route = createFileRoute("/_site/_marketing/affiliates")({
   component: AffiliatesPage,
 
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-
-    return { locale, metadata }
-  },
-
-  head: pageHead(ROUTES.AFFILIATES),
+  head: pageHead,
   pendingComponent: LegalPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.LEGAL.AFFILIATES },
 })

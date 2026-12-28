@@ -3,14 +3,17 @@ import type { JSX } from "react"
 import { getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { type SignUpIntroKey, signUpIntroFor } from "~/src/lib/account/sign-up-intro"
+import { ACCOUNT } from "~/src/modules/account/account.constants"
+import type { Account } from "~/src/modules/account/account.types"
+
+import { signUpIntroFor } from "~/src/lib/account/sign-up-intro"
 
 import { SignUpOrderSummary } from "~/src/presentation/components/custom/auth/sign-up-order-summary"
 
 type IntroComponent = (props: Readonly<{ redirect: string }>) => JSX.Element
 
-const INTROS: Readonly<Record<SignUpIntroKey, IntroComponent>> = {
-  orderSummary: SignUpOrderSummary,
+const INTROS: Readonly<Record<Account["signUpIntro"], IntroComponent>> = {
+  [ACCOUNT.SIGN_UP_INTRO.ORDER_SUMMARY]: SignUpOrderSummary,
 }
 
 const route = getRouteApi("/auth/sign-up")

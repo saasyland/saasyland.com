@@ -5,19 +5,16 @@ import { useTranslations } from "use-intl/react"
 
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { dataGridPageSize } from "~/src/integrations/tanstack-table/table.preferences"
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { auditLogZodSchemas } from "~/src/modules/audit-log/audit-log.zod"
 import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
 
-import { pageHead } from "~/src/lib/seo/seo"
+import { pageHead } from "~/src/lib/seo/page-head"
 
 import { AdminUsersAuditLogPending } from "~/src/presentation/components/custom/admin/users/admin-users-audit-log-pending"
 import { AUDIT_LOG_GRID_ID, useAuditLogColumns } from "~/src/presentation/components/custom/admin/users/audit-log-columns"
 import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
-
-import { ROUTES } from "~/src/routes"
 
 const AuditLogPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.users.audit-log")
@@ -45,26 +42,19 @@ const AuditLogPage = (): JSX.Element => {
   )
 }
 
-const NAMESPACE = "pages.admin.users"
-const NAMESPACES = [NAMESPACE, "pages.admin.users.audit-log", "countries"] as const
-
 export const Route = createFileRoute("/admin/users/audit-log")({
   beforeLoad: requirePermission({ auditLog: ["read"] }),
   component: AuditLogPage,
 
   loader: async ({ context }) => {
-    const locale = getCurrentLocale()
     const pageSize = dataGridPageSize(AUDIT_LOG_GRID_ID)
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: NAMESPACES, queryClient: context.queryClient }),
-      context.queryClient.query({ ...getAuditLogPageQuery({ pageSize }), staleTime: "static" }),
-    ])
-
-    return { locale, metadata }
+    await context.queryClient.query({ ...getAuditLogPageQuery({ pageSize }), staleTime: "static" })
   },
 
-  head: pageHead(ROUTES.ADMIN.USERS.AUDIT_LOG),
+  head: pageHead,
   pendingComponent: AdminUsersAuditLogPending,
-  staticData: { namespaces: NAMESPACES },
+  staticData: {
+    namespace: NAMESPACES.PAGES.ADMIN.USERS.INDEX,
+    sharedNamespaces: [NAMESPACES.PAGES.ADMIN.USERS.AUDIT_LOG, NAMESPACES.COUNTRIES],
+  },
 })

@@ -3,14 +3,13 @@ import type { JSX, ReactNode } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
-import { LICENSE_STATUS } from "~/src/modules/license/license.constants"
+import { PRICING } from "~/src/modules/_core/constants/pricing"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
-
-import { TIER_SUPPORT, TIER_SUPPORT_PERKS } from "~/src/data/license"
 
 import { mailtoUrl } from "~/src/lib/browser/mailto"
 
-import { AnchorButton } from "~/src/presentation/components/shadcn/button/anchor-button"
+import { AnchorButton } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
@@ -33,9 +32,9 @@ export const SupportPerks = (): JSX.Element | undefined => {
 
   const { license } = useSuspenseQuery(currentLicenseQuery).data
 
-  if (license?.status === LICENSE_STATUS.ACTIVE && TIER_SUPPORT_PERKS[license.tier].length > 0) {
+  if (license?.status === LICENSE.STATUS.ACTIVE && PRICING.TIER_SUPPORT_PERKS[license.tier].some(Boolean)) {
     const tier = t(`components.custom.pricing.tiers.${license.tier}.name`)
-    const values = { days: TIER_SUPPORT.RESPONSE_BUSINESS_DAYS, minutes: TIER_SUPPORT.CALL_MINUTES, tier }
+    const values = { days: PRICING.TIER_SUPPORT.RESPONSE_BUSINESS_DAYS, minutes: PRICING.TIER_SUPPORT.CALL_MINUTES, tier }
 
     return (
       <Card className="lg:col-span-3">
@@ -47,7 +46,7 @@ export const SupportPerks = (): JSX.Element | undefined => {
         </CardHeader>
         <CardContent>
           <ul className="grid gap-3 md:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]">
-            {TIER_SUPPORT_PERKS[license.tier].map((perk) => {
+            {PRICING.TIER_SUPPORT_PERKS[license.tier].map((perk) => {
               const subject = t(`pages.license.supportPerks.${perk}.subject`, { tier })
 
               return (

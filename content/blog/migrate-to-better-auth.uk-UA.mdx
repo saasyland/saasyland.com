@@ -279,7 +279,7 @@ export const Route = createFileRoute("/api/auth/$")({
 `handleAuthRequest` передає запит до `auth.handler`, а коли Better Auth зазнає невдачі, відповідає кодом 500 і записує в журнал невдалий запит до бази даних без значень, з якими його надіслано, бо це можуть бути токени сесій та адреси. Кожна серверна функція, якій потрібен користувач, що ввійшов, виконує middleware, який читає сесію й перевіряє дозвіл ще до запуску обробника:
 
 ```ts title="src/integrations/better-auth/auth.middleware.ts"
-export const authorized = (permission?: Permission) =>
+export const authorized = (permission?: Auth["permission"]) =>
   createMiddleware({ type: "function" })
     .middleware([withAuthErrors])
     .server(async ({ next }) => {

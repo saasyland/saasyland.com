@@ -3,11 +3,11 @@ import type { JSX } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
 import { catalogueQuery } from "~/src/modules/course/use-cases/get-catalogue"
 
-import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
+import { useCourseAccessNames } from "~/src/hooks/courses/use-course-access-names"
 
 import { CourseLicenseLink } from "~/src/presentation/components/custom/courses/course-license-link"
 import { SignInInstead } from "~/src/presentation/components/custom/courses/sign-in-instead"

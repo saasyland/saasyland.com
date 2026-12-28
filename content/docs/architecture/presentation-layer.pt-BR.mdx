@@ -21,7 +21,7 @@ Todo componente segue as regras de [Componentes e estilização](/docs/conventio
 
 ## E-mails
 
-Um template de e-mail em `presentation/emails` contém apenas markup e exporta seu namespace, por exemplo `VERIFY_EMAIL_NAMESPACE = "emails.verify-email"`. Ele traduz os textos com o `createTranslator` do use-intl. O caso de uso que envia o e-mail carrega as mensagens e as repassa ao template.
+Um template de e-mail em `presentation/emails` contém apenas markup e traduz com `useTranslations`, como qualquer outro componente. O caso de uso que envia o e-mail nomeia o namespace dele, `NAMESPACES.EMAILS.VERIFY_EMAIL`, e `sendEmail` carrega essas mensagens e renderiza o template com elas.
 
 ## Páginas relacionadas
 

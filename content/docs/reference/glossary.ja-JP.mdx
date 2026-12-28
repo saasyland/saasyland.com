@@ -9,17 +9,17 @@ metaDescription: "SaaSy Land のドキュメント全体で使われる用語。
 - **バインディング（Binding）**：Worker に渡される Cloudflare のリソース。`DB`（D1）、`CACHE`（KV）、`MEDIA` と `BUNDLES`（R2）、`ANALYTICS`（Analytics Engine）、`ASSETS`（静的アセット）があります。
 - **ガード（Guard）**：`requireAdmin` のように、ルートの読み込み前にリダイレクトを行う `beforeLoad` 関数。
 - **インテグレーション（Integration）**：Better Auth や Resend など、1 つのベンダーを設定する `src/integrations` 内のフォルダー。
-- **レイアウトルート（Layout route）**：子ルートのために `Outlet` を描画し、共有の `NAMESPACES` を宣言するルート。例：`admin.tsx`。
+- **レイアウトルート（Layout route）**：子ルートのために `Outlet` を描画し、共有の `sharedNamespaces` を宣言するルート。例：`admin.tsx`。
 - **ロケールプレフィックス（Locale prefix）**：en-US 以外のすべてのロケールに付く `/<locale>` のパスセグメント。例：`/pl-PL`。
 - **ミドルウェア（Middleware）**：サーバー関数のハンドラーより前に実行される関数。`withRequest`、`authorized`、`withRateLimit` があります。
 - **モード（Mode）**：`development`、`test`、`preview`、`production` のいずれかで、`--mode` で Vite に渡します。`cloudflare.config.ts` はモードごとに、独自のバインディングとシークレットを持つ Worker を返します。
 - **モジュール（Module）**：1 つのデータベーステーブルとそのユースケースを所有する、`src/modules` 内のフォルダー。
 - **ミューテーションオプション（Mutation options）**：データを変更するサーバー関数と一緒にエクスポートされる `mutationOptions` オブジェクト。
 - **名前空間（Namespace）**：1 つの翻訳ファイル。ファイル名がそのまま名前になります。例：`pages.admin.users`。
-- **ページルート（Page route）**：ページを描画し、`NAMESPACE` を 1 つ宣言するルート。
+- **ページルート（Page route）**：ページを描画し、`namespace` を 1 つ宣言するルート。
 - **プリレンダリング（Prerendering）**：ビルド時に公開ページを HTML にレンダリングし、Worker が静的アセットとして返せるようにすること。
 - **クエリオプション（Query options）**：データを読み取るサーバー関数と一緒にエクスポートされる `queryOptions` オブジェクト。ローダーとコンポーネントで共有します。
-- **root 名前空間（Root namespaces）**：`common`、`components.*`、`errors*`、および機能の `navigation.*` と `dashboard.*` のラベル。すべてのページでプリロードされます。
+- **root 名前空間（Root namespaces）**：`common`、`components.*`、`errors*`、`navigation.*`。すべてのページでプリロードされます。ただし `I18N.SIGNED_IN_NAMESPACES` にあるもの（`dashboard.*` のラベルなど）は除き、それらは `app` と `admin` のレイアウトが読み込みます。
 - **サーバー関数（Server function）**：`createServerFn` で作成される型付きの RPC 操作。常にサーバー上で実行されます。
 - **ユースケース（Use case）**：モジュールのテーブルに対する 1 つの操作。`use-cases/<verb>-<noun>.ts` に置きます。
 

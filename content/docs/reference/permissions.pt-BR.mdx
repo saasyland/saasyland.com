@@ -13,7 +13,7 @@ description: "Papéis, declarações de permissão e as funções de servidor qu
 | Editor  | `editor`   | <RepositoryFact name="editorStatements" />: as telas de conteúdo, sem usuários, pedidos, análise de dados, produtos, configurações nem o registro de auditoria |
 | Cliente | `customer` | Nenhuma. Clientes podem chamar funções de servidor que exigem apenas uma sessão.                                                                               |
 
-Novos usuários recebem `customer` (`DEFAULT_ROLE_CODE` em `auth.access.ts`).
+Novos usuários recebem `customer` (`AUTH.DEFAULT_ROLE` em `auth.constants.ts`).
 
 ## Declarações
 
@@ -31,7 +31,7 @@ Cada caso de uso de `src/modules/*/use-cases/`, pelo nome do arquivo, e cada out
 
 <RepositoryTable name="permissionChecks" columns={["Middleware", "Casos de uso"]} />
 
-As funções de servidor sem `authorized` executam `withRequest` ou `withRateLimit` e não precisam de sessão: <RepositoryFact name="publicUseCases" />. Fora das funções de servidor, `requireAdmin` no layout `/admin` e o redirecionamento após o login verificam `admin: ["access"]` com `hasPermission`, e `resolveViewer` (`lesson.viewer.ts`) deixa quem tem `course: ["read"]` assistir a toda aula e baixar seus materiais, seja qual for o nível de acesso da aula.
+As funções de servidor sem `authorized` executam `withRequest` ou `withRateLimit` e não precisam de sessão: <RepositoryFact name="publicUseCases" />. Fora das funções de servidor, `requireAdmin` no layout `/admin` e o redirecionamento após o login verificam `admin: ["access"]` com `hasPermission`, e `resolveViewer` (`lesson.server.ts`) deixa quem tem `course: ["read"]` assistir a toda aula e baixar seus materiais, seja qual for o nível de acesso da aula.
 
 Nenhuma função de servidor verifica <RepositoryFact name="uncheckedStatements" />; a rota `/preview/landing` verifica `page: ["update"]` com `requirePermission`.
 

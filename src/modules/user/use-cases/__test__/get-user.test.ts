@@ -1,13 +1,13 @@
 import { QueryClient } from "@tanstack/react-query"
 import { isNotFound } from "@tanstack/react-router"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { getUserQuery } from "~/src/modules/user/use-cases/get-user"
 import { user } from "~/src/modules/user/user.schema"
 
@@ -21,21 +21,19 @@ const MISSING_USER_ID = "01900000-0000-7000-8000-000000000009"
 beforeEach(async () => {
   await db.delete(user)
   await db.insert(user).values([
-    { email: "admin@example.test", id: ADMIN_USER_ID, name: "Admin", role: ROLE_CODES.ADMIN },
-    { email: "grace@example.test", id: TARGET_USER_ID, name: "Grace Hopper", role: ROLE_CODES.CUSTOMER },
+    { email: "admin@example.test", id: ADMIN_USER_ID, name: "Admin", role: AUTH.ROLE.ADMIN },
+    { email: "grace@example.test", id: TARGET_USER_ID, name: "Grace Hopper", role: AUTH.ROLE.CUSTOMER },
   ])
-  signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_USER_ID })
+  signInAs({ id: ADMIN_USER_ID, role: AUTH.ROLE.ADMIN })
 })
 
-afterEach(() => vi.restoreAllMocks())
-
-describe("get-user", () => {
+describe("getUser", () => {
   it("reads one user's row for an administrator", async () => {
     await expect(executeQuery(getUserQuery({ userId: TARGET_USER_ID }))).resolves.toMatchObject({
       email: "grace@example.test",
       id: TARGET_USER_ID,
       name: "Grace Hopper",
-      role: ROLE_CODES.CUSTOMER,
+      role: AUTH.ROLE.CUSTOMER,
     })
   })
 
@@ -54,7 +52,7 @@ describe("get-user", () => {
   })
 
   it("rejects a caller without the permission to read users", async () => {
-    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: TARGET_USER_ID }))
+    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ id: TARGET_USER_ID, role: AUTH.ROLE.CUSTOMER }))
 
     await expect(executeQuery(getUserQuery({ userId: TARGET_USER_ID }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })

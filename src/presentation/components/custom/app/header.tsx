@@ -4,7 +4,7 @@ import { Link, useLocation } from "@tanstack/react-router"
 import { ArrowUpRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { APP_NAVIGATION } from "~/src/data/navigation"
+import { APP_NAVIGATION } from "~/src/modules/_core/constants/app-navigation"
 
 import { SidebarTrigger } from "~/src/presentation/components/shadcn/sidebar"
 
@@ -16,7 +16,8 @@ import { ROUTES } from "~/src/routes"
 export const AppHeader = (): JSX.Element => {
   const t = useTranslations()
   const pathname = useLocation({ select: (location) => location.pathname })
-  const current = APP_NAVIGATION.find((item) => item.to === pathname) ?? APP_NAVIGATION.find((item) => item.to === ROUTES.APP.INDEX)
+  const current =
+    APP_NAVIGATION.PAGES.find((item) => item.to === pathname) ?? APP_NAVIGATION.PAGES.find((item) => item.to === ROUTES.APP.INDEX)
 
   return (
     <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-background/80 px-3 backdrop-blur-xl md:px-5">

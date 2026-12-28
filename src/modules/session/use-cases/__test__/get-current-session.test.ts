@@ -1,17 +1,15 @@
 import { getRequest } from "@tanstack/react-start/server"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { getCurrentSessionQuery, recheckSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { omit } from "~/src/lib/collections/omit"
 import { executeQuery } from "~/src/lib/testing/lib/query"
 import { signOut } from "~/src/lib/testing/lib/session"
-
-afterEach(() => vi.restoreAllMocks())
 
 describe("current session query", () => {
   it("validates the incoming request's session through Better Auth", async () => {
@@ -30,7 +28,7 @@ describe("current session query", () => {
     const request = new Request("http://localhost/app", { headers: { Cookie: "session-token" } })
     vi.mocked(getRequest).mockReturnValue(request)
     const stored = createAuthSessionFixture()
-    const copy = { ...stored, user: { ...stored.user, emailVerified: false } }
+    const copy = createAuthSessionFixture({ emailVerified: false })
     const getSession = vi.spyOn(auth.api, "getSession").mockResolvedValueOnce(copy).mockResolvedValueOnce(stored)
 
     await expect(executeQuery(getCurrentSessionQuery)).resolves.toMatchObject({ user: { emailVerified: true } })

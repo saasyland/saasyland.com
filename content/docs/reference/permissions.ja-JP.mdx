@@ -15,7 +15,7 @@ metaDescription: "ロールごとの権限ステートメントと、それら�
 | 編集者 | `editor`   | <RepositoryFact name="editorStatements" />。コンテンツの画面で、ユーザー、注文、アナリティクス、商品、設定、監査ログは含みません |
 | 顧客   | `customer` | なし。顧客は、セッションだけを必要とするサーバー関数を呼び出せます。                                                             |
 
-新規ユーザーには `customer`（`auth.access.ts` の `DEFAULT_ROLE_CODE`）が割り当てられます。
+新規ユーザーには `customer`（`auth.constants.ts` の `AUTH.DEFAULT_ROLE`）が割り当てられます。
 
 ## ステートメント
 
@@ -33,7 +33,7 @@ metaDescription: "ロールごとの権限ステートメントと、それら�
 
 <RepositoryTable name="permissionChecks" columns={["ミドルウェア", "ユースケース"]} />
 
-`authorized` を使わないサーバー関数は `withRequest` または `withRateLimit` を実行し、セッションを必要としません: <RepositoryFact name="publicUseCases" />。サーバー関数の外では、`/admin` レイアウトの `requireAdmin` とサインイン後のリダイレクトが `hasPermission` で `admin: ["access"]` を確認し、`resolveViewer`（`lesson.viewer.ts`）は `course: ["read"]` を持つユーザーに、レッスンのアクセスレベルにかかわらずすべてのレッスンの視聴と教材のダウンロードを許可します。
+`authorized` を使わないサーバー関数は `withRequest` または `withRateLimit` を実行し、セッションを必要としません: <RepositoryFact name="publicUseCases" />。サーバー関数の外では、`/admin` レイアウトの `requireAdmin` とサインイン後のリダイレクトが `hasPermission` で `admin: ["access"]` を確認し、`resolveViewer`（`lesson.server.ts`）は `course: ["read"]` を持つユーザーに、レッスンのアクセスレベルにかかわらずすべてのレッスンの視聴と教材のダウンロードを許可します。
 
 <RepositoryFact name="uncheckedStatements" /> をチェックするサーバー関数はありません。`/preview/landing` のルートは `requirePermission` で
 `page: ["update"]` をチェックします。

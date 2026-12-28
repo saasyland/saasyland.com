@@ -3,16 +3,16 @@ import type { JSX } from "react"
 import { getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { useBlogMatches } from "~/src/hooks/use-blog-matches"
-import { useBlogView } from "~/src/hooks/use-blog-view"
+import { BLOG } from "~/src/modules/_core/constants/blog"
 
-import { BLOG_ARCHIVE } from "~/src/data/blog"
+import { useBlogMatches } from "~/src/hooks/blog/use-blog-matches"
+import { useBlogView } from "~/src/hooks/blog/use-blog-view"
 
 import { PostArchiveList } from "~/src/presentation/components/custom/blog/post-archive-list"
 
 const route = getRouteApi("/_site/_marketing/blog/")
 
-const TITLE_ID = `${BLOG_ARCHIVE.SECTION_ID}-title`
+const TITLE_ID = `${BLOG.ARCHIVE.SECTION_ID}-title`
 
 export const PostArchive = (): JSX.Element => {
   const t = useTranslations("pages.blog.archive")
@@ -24,7 +24,7 @@ export const PostArchive = (): JSX.Element => {
     <section
       aria-labelledby={TITLE_ID}
       className="scroll-mt-6 border-t border-border pt-16 md:pt-20 lg:min-h-[calc(100dvh-1rem)] lg:-scroll-mt-12 max-lg:[:root:has([data-active-filters])_&]:scroll-mt-16"
-      id={BLOG_ARCHIVE.SECTION_ID}
+      id={BLOG.ARCHIVE.SECTION_ID}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <h2 className="text-headline-support text-balance text-foreground" id={TITLE_ID}>

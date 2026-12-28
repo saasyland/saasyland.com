@@ -4,11 +4,11 @@ import type { BetterAuthPlugin } from "better-auth"
 import { APIError, createAuthEndpoint } from "better-auth/api"
 import { setSessionCookie } from "better-auth/cookies"
 
-import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { HTTP_METHOD } from "~/src/modules/_core/constants/api"
-import { ACCOUNT_EXISTS, INVITATION_NOT_OPEN, INVITATION_PLUGIN_ID } from "~/src/modules/invitation/invitation.constants"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { INVITATION } from "~/src/modules/invitation/invitation.constants"
 import { invitation } from "~/src/modules/invitation/invitation.schema"
 import { openInvitation } from "~/src/modules/invitation/invitation.utils"
 import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
@@ -22,7 +22,7 @@ export const invitationPlugin = () =>
     endpoints: {
       acceptInvitation: createAuthEndpoint(
         ROUTES.API.AUTH.ACCEPT_INVITATION,
-        { body: invitationZodSchemas.acceptInvitation, metadata: { SERVER_ONLY: true }, method: HTTP_METHOD.POST },
+        { body: invitationZodSchemas.acceptInvitation, metadata: { SERVER_ONLY: true }, method: HTTP.METHOD.POST },
         async (ctx) => {
           const tokenHash = await sha256Hex(ctx.body.token)
 
@@ -31,22 +31,22 @@ export const invitationPlugin = () =>
             .from(invitation)
             .where(openInvitation({ now: new Date(), tokenHash }))
           if (!pending) {
-            throw APIError.from("NOT_FOUND", INVITATION_NOT_OPEN)
+            throw APIError.from("NOT_FOUND", INVITATION.NOT_OPEN)
           }
 
           if (await ctx.context.internalAdapter.findUserByEmail(pending.email)) {
-            throw APIError.from("BAD_REQUEST", ACCOUNT_EXISTS)
+            throw APIError.from("BAD_REQUEST", INVITATION.ACCOUNT_EXISTS)
           }
 
           const password = await ctx.context.password.hash(ctx.body.password)
           const created = await ctx.context.internalAdapter.createUser(
             { email: pending.email, emailVerified: true, name: ctx.body.name, role: pending.role },
-            { method: INVITATION_PLUGIN_ID },
+            { method: INVITATION.PLUGIN_ID },
           )
           await ctx.context.internalAdapter.linkAccount({
             accountId: created.id,
             password,
-            providerId: AUTH_PROVIDER.CREDENTIAL,
+            providerId: AUTH.PROVIDER.CREDENTIAL,
             userId: created.id,
           })
           const acceptedAt = new Date()
@@ -58,7 +58,7 @@ export const invitationPlugin = () =>
             .returning({ id: invitation.id })
           if (claimed.length === 0) {
             await ctx.context.internalAdapter.deleteUser(created.id)
-            throw APIError.from("NOT_FOUND", INVITATION_NOT_OPEN)
+            throw APIError.from("NOT_FOUND", INVITATION.NOT_OPEN)
           }
 
           const session = await ctx.context.internalAdapter.createSession(created.id)
@@ -68,5 +68,5 @@ export const invitationPlugin = () =>
         },
       ),
     },
-    id: INVITATION_PLUGIN_ID,
+    id: INVITATION.PLUGIN_ID,
   }) satisfies BetterAuthPlugin

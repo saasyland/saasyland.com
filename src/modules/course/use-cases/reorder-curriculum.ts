@@ -5,11 +5,11 @@ import { eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { ORDERING } from "~/src/modules/_core/constants/ordering"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
-import { COURSE_MUTATION_KEYS } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { withoutDeletedRows } from "~/src/modules/course/course.curriculum"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
@@ -54,13 +54,13 @@ export const reorderCurriculum = createServerFn({ method: "POST" })
       const storedLessonPlaces = new Set(storedLessons.map(({ chapterId, id, position }) => placeOf(id, position, chapterId)))
 
       const chapterWrites = order
-        .map(({ chapterId }, index) => ({ chapterId, position: index + FIRST_POSITION }))
+        .map(({ chapterId }, index) => ({ chapterId, position: index + ORDERING.FIRST_POSITION }))
         .filter(({ chapterId, position }) => !storedChapterPlaces.has(placeOf(chapterId, position)))
         .map(({ chapterId, position }) => db.update(chapter).set({ position }).where(eq(chapter.id, chapterId)))
 
       const lessonWrites = order
         .flatMap((entry) =>
-          entry.lessonIds.map((lessonId, index) => ({ chapterId: entry.chapterId, lessonId, position: index + FIRST_POSITION })),
+          entry.lessonIds.map((lessonId, index) => ({ chapterId: entry.chapterId, lessonId, position: index + ORDERING.FIRST_POSITION })),
         )
         .filter(({ chapterId, lessonId, position }) => !storedLessonPlaces.has(placeOf(lessonId, position, chapterId)))
         .map(({ chapterId, lessonId, position }) => db.update(lesson).set({ chapterId, position }).where(eq(lesson.id, lessonId)))
@@ -79,5 +79,5 @@ export const reorderCurriculum = createServerFn({ method: "POST" })
 
 export const reorderCurriculumMutation = mutationOptions({
   mutationFn: (data: Course["reorderCurriculum"]) => reorderCurriculum({ data }),
-  mutationKey: COURSE_MUTATION_KEYS.REORDER_CURRICULUM,
+  mutationKey: COURSE.MUTATION_KEYS.REORDER_CURRICULUM,
 })

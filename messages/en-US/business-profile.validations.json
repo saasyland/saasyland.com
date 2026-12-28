@@ -1,10 +1,10 @@
 {
   "nameRequired": "Business name is required.",
-  "nameMaxLength": "Business name cannot be longer than {max, number} characters.",
+  "nameMaxLength": "Business name cannot be longer than {nameMaxLength, number} characters.",
   "emailInvalid": "Please enter a valid email address.",
-  "emailMaxLength": "Email cannot be longer than {max, number} characters.",
-  "addressMaxLength": "Address cannot be longer than {max, number} characters.",
+  "emailMaxLength": "Email cannot be longer than {emailMaxLength, number} characters.",
+  "addressMaxLength": "Address cannot be longer than {addressMaxLength, number} characters.",
   "fileRequired": "Choose a file to upload.",
-  "logoTooLarge": "Choose an image under {max, number} MB.",
+  "logoTooLarge": "Choose an image under {logoMaxMegabytes, number} MB.",
   "logoTypeUnsupported": "This type of image cannot be a logo."
 }

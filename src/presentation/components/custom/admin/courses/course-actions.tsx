@@ -4,11 +4,11 @@ import { linkOptions } from "@tanstack/react-router"
 import { ExternalLink, Link2, Pencil, Trash2 } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 import { localizeHref } from "~/src/integrations/use-intl/i18n.paths"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { localize } from "~/src/modules/_core/utils/localized-text"
-import { COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 import { coursePath } from "~/src/modules/course/course.utils"
 
@@ -38,7 +38,7 @@ export const CourseActions = ({ course }: { readonly course: Course["listRow"] }
           <Pencil aria-hidden />
           {t("edit")}
         </DropdownMenuItem>
-        {course.status === COURSE_STATUS.PUBLISHED && (
+        {course.status === COURSE.STATUS.PUBLISHED && (
           <DropdownMenuItem href={path} target="_blank" textValue={t("view")}>
             <ExternalLink aria-hidden />
             {t("view")}

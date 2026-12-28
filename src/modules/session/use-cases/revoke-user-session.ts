@@ -6,14 +6,14 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { SESSION_MUTATION_KEYS } from "~/src/modules/session/session.constants"
+import { SESSION } from "~/src/modules/session/session.constants"
 import { session } from "~/src/modules/session/session.schema"
 import type { Session } from "~/src/modules/session/session.types"
 import { sessionZodSchemas } from "~/src/modules/session/session.zod"
 
 export const revokeUserSession = createServerFn({ method: "POST" })
   .middleware([authorized({ session: ["revoke"] })])
-  .validator((input: Session["revokeUserSession"]) => sessionZodSchemas.revokeUserSession.parse(input))
+  .validator((input: Session["sessionIdInput"]) => sessionZodSchemas.sessionIdInput.parse(input))
   .handler(async ({ context, data }) => {
     const [row] = await db.select({ token: session.token }).from(session).where(eq(session.id, data.sessionId)).limit(1)
     if (row) {
@@ -24,6 +24,6 @@ export const revokeUserSession = createServerFn({ method: "POST" })
   })
 
 export const revokeUserSessionMutation = mutationOptions({
-  mutationFn: (data: Session["revokeUserSession"]) => revokeUserSession({ data }),
-  mutationKey: SESSION_MUTATION_KEYS.REVOKE_USER,
+  mutationFn: (data: Session["sessionIdInput"]) => revokeUserSession({ data }),
+  mutationKey: SESSION.MUTATION_KEYS.REVOKE_USER,
 })

@@ -10,9 +10,7 @@ import { executeMutation } from "~/src/lib/testing/lib/query"
 const HEADERS = new Headers()
 const USER_ID = "01900000-0000-7000-8000-000000000001"
 
-type AuthApi = typeof auth.api
-
-const verifyTotpMock = vi.hoisted(() => vi.fn<AuthApi["verifyTOTP"]>())
+const verifyTotpMock = vi.hoisted(() => vi.fn<(typeof auth.api)["verifyTOTP"]>())
 
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
@@ -20,11 +18,11 @@ vi.mock(import("@tanstack/react-start/server"), () => ({
   getRequest: vi.fn<() => Request>(() => new Request("http://127.0.0.1:3000/", { headers: HEADERS })),
 }))
 
-describe("verify-totp", () => {
+describe("verifyTotp", () => {
   it("calls auth.api.verifyTOTP with the submitted code, and answers with nothing", async () => {
     verifyTotpMock.mockReset()
     vi.spyOn(auth.api, "verifyTOTP").mockImplementation(verifyTotpMock)
-    const verifyResult = { token: "session-token", user: createAuthSessionFixture({ userId: USER_ID }).user }
+    const verifyResult = { token: "session-token", user: createAuthSessionFixture({ id: USER_ID }).user }
     verifyTotpMock.mockResolvedValue(verifyResult)
 
     await expect(executeMutation({ options: verifyTotpMutation, variables: { code: "123456" } })).resolves.toBeUndefined()

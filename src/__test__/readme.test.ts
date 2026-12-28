@@ -5,29 +5,31 @@ import { execFileSync } from "node:child_process"
 import { existsSync, globSync, readFileSync } from "node:fs"
 import { basename, posix } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
-import * as zod from "zod"
 
-import { DEFAULT_ROLE_CODE, ROLE_VALUES } from "~/src/integrations/better-auth/auth.access"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { LOCAL_SERVER, TEST_SERVER_PORTS } from "~/src/modules/_core/constants/local-server"
+import { ADMIN_NAVIGATION } from "~/src/modules/_core/constants/admin-navigation"
+import { LIVE_SITE } from "~/src/modules/_core/constants/live-site"
+import { LIVE_SITE_CHECKS } from "~/src/modules/_core/constants/live-site-checks"
+import { LOCAL_SERVER } from "~/src/modules/_core/constants/local-server"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import { README } from "~/src/modules/_core/constants/readme"
+import { REFUND_TERMS } from "~/src/modules/_core/constants/refund-terms"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
-import { COURSE_COVER_PATH_PREFIX, IMMUTABLE_FILE_PATH_PREFIXES, MEDIA_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
-import { PERIODS } from "~/src/modules/_core/constants/time-series"
-import { COURSE_COVER_SIZE, COURSE_COVER_WIDTHS } from "~/src/modules/course/course.constants"
-import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
-import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
-import { LOCAL_ADMIN } from "~/src/modules/user/user.constants"
-
-import { ADMIN_NAVIGATION, FOOTER_NAVIGATION } from "~/src/data/navigation"
-import { FOOTER_COLUMN } from "~/src/data/navigation.constants"
-import { REFUND_TERMS } from "~/src/data/refunds"
+import { SITE_NAVIGATION } from "~/src/modules/_core/constants/site-navigation"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
+import { TIME_SERIES } from "~/src/modules/_core/constants/time-series"
+import { repositoryZodSchemas } from "~/src/modules/_core/zod/repository"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
+import { COURSE } from "~/src/modules/course/course.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
+import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
+import { USER } from "~/src/modules/user/user.constants"
 
 import { collectSeededAccounts } from "~/src/lib/build/repository-facts-collector"
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
-import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS } from "~/src/lib/deploy/deployment"
-import { SUCCESS_EXIT_CODE, SYSTEM_EXECUTABLE, runCommand, systemExecutable } from "~/src/lib/programs/executables"
-import { README_MEDIA } from "~/src/lib/readme/readme-tour"
+import { runCommand, systemExecutable } from "~/src/lib/programs/executables"
 import { present } from "~/src/lib/testing/lib/present"
 import { loadLocaleMessages } from "~/src/lib/translations/i18n-messages"
 
@@ -36,23 +38,16 @@ import { ROUTES } from "~/src/routes"
 
 const readJson = (path: string): unknown => JSON.parse(readFileSync(path, "utf8"))
 
-const README = readFileSync("README.md", "utf8")
-const MANIFEST = zod
-  .object({
-    dependencies: zod.record(zod.string(), zod.string()),
-    devDependencies: zod.record(zod.string(), zod.string()),
-    scripts: zod.record(zod.string(), zod.string()),
-  })
-  .parse(readJson("package.json"))
+const README_TEXT = readFileSync("README.md", "utf8")
+const MANIFEST = repositoryZodSchemas.packageManifest.parse(readJson("package.json"))
 const SCRIPTS = Object.keys(MANIFEST.scripts)
 const DEPENDENCIES = new Set([...Object.keys(MANIFEST.dependencies), ...Object.keys(MANIFEST.devDependencies)])
 const LINT_CONFIG = readFileSync("vite.config.ts", "utf8")
 const WORKFLOW_FILES = globSync(".github/workflows/*.yml").toSorted(codeUnitOrder)
 const WORKFLOWS = WORKFLOW_FILES.map((path) => readFileSync(path, "utf8"))
 const MESSAGES: unknown = loadLocaleMessages({ locale: I18N.DEFAULT_LOCALE })
-const MESSAGE_NODE = zod.record(zod.string(), zod.unknown())
 const TRACKED_NAMES = new Set(
-  execFileSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), ["ls-files"], { encoding: "utf8" })
+  execFileSync(systemExecutable({ name: PROGRAMS.SYSTEM.GIT }), ["ls-files"], { encoding: "utf8" })
     .split("\n")
     .map((path) => basename(path)),
 )
@@ -126,7 +121,7 @@ const majorIn = (version: string): string => {
 }
 
 const majorOf = (packageName: string): string =>
-  majorIn(zod.object({ version: zod.string() }).parse(readJson(`node_modules/${packageName}/package.json`)).version)
+  majorIn(testingZodSchemas.version.parse(readJson(`node_modules/${packageName}/package.json`)).version)
 
 const greatestDivisor = ({ first, second }: { readonly first: number; readonly second: number }): number =>
   second === 0 ? first : greatestDivisor({ first: second, second: first % second })
@@ -141,7 +136,7 @@ const stringsOf = (value: unknown): string[] => {
   return typeof value === "object" && value ? Object.values(value).flatMap((nested) => stringsOf(nested)) : []
 }
 
-const RATIO_DIVISOR = greatestDivisor({ first: COURSE_COVER_SIZE.width, second: COURSE_COVER_SIZE.height })
+const RATIO_DIVISOR = greatestDivisor({ first: COURSE.COVER.SIZE.width, second: COURSE.COVER.SIZE.height })
 const WCAG_VERSIONS = [
   ...new Set(
     [...readFileSync("e2e/fixtures/accessibility.ts", "utf8").matchAll(/"wcag(?<major>\d)(?<minor>\d?)a+"/gu)].map(
@@ -152,29 +147,30 @@ const WCAG_VERSIONS = [
 const SERVED_PATHS = new Set([
   ...stringsOf(ROUTES),
   ...LIVE_SITE_CHECKS.map(({ path }) => path),
-  ...IMMUTABLE_FILE_PATH_PREFIXES,
+  ...STATIC_FILES.IMMUTABLE_PATH_PREFIXES,
   API_BASE_PATH,
 ])
-const SERVED_PREFIXES: readonly string[] = [MEDIA_PATH_PREFIX, COURSE_COVER_PATH_PREFIX]
+const SERVED_PREFIXES: readonly string[] = [STATIC_FILES.PATH_PREFIX.MEDIA, STATIC_FILES.PATH_PREFIX.COURSE_COVER]
 const REMOTION_PORT = /--port=(?<port>\d+)/u.exec(readFileSync("remotion/package.json", "utf8"))?.groups?.["port"] ?? ""
 const CLOUDFLARE_CREDENTIALS = readFileSync(".env.example", "utf8").match(/^CLOUDFLARE_\w+=/gmu)?.length ?? 0
 const LOOPBACK_PORTS = new Set([
-  LOCAL_SERVER.PORT,
-  ...Array.from({ length: TEST_SERVER_PORTS.LAST - TEST_SERVER_PORTS.FIRST + 1 }, (_, index) => TEST_SERVER_PORTS.FIRST + index),
+  LOCAL_SERVER.ADDRESS.PORT,
+  ...Array.from(
+    { length: LOCAL_SERVER.TEST_PORTS.LAST - LOCAL_SERVER.TEST_PORTS.FIRST + 1 },
+    (_, index) => LOCAL_SERVER.TEST_PORTS.FIRST + index,
+  ),
 ])
-
-interface Claim {
-  readonly name: string
-  readonly pattern: RegExp
-  readonly value: (groups: Readonly<Record<string, string>>) => boolean
-}
 
 const equals =
   (expected: Readonly<Record<string, number | string>>) =>
   (groups: Readonly<Record<string, string>>): boolean =>
     Object.entries(expected).every(([group, value]) => groups[group] === String(value))
 
-const CLAIMS: readonly Claim[] = [
+const CLAIMS: readonly {
+  readonly name: string
+  readonly pattern: RegExp
+  readonly value: (groups: Readonly<Record<string, string>>) => boolean
+}[] = [
   { name: "the Bun version", pattern: /\*\*Bun (?<version>[\d.]+)\*\*/gu, value: equals({ version: REPOSITORY_FACTS.bunVersion }) },
   {
     name: "the Node.js version",
@@ -200,7 +196,7 @@ const CLAIMS: readonly Claim[] = [
   {
     name: "the ports the test build trusts",
     pattern: /trusts port (?<local>\d+) and ports (?<first>\d+) to (?<last>\d+)/gu,
-    value: equals({ first: TEST_SERVER_PORTS.FIRST, last: TEST_SERVER_PORTS.LAST, local: LOCAL_SERVER.PORT }),
+    value: equals({ first: LOCAL_SERVER.TEST_PORTS.FIRST, last: LOCAL_SERVER.TEST_PORTS.LAST, local: LOCAL_SERVER.ADDRESS.PORT }),
   },
   {
     name: "the browser suite's shards",
@@ -215,7 +211,7 @@ const CLAIMS: readonly Claim[] = [
   {
     name: "the emails per recipient and hour",
     pattern: /limited to (?<count>\w+) of each kind per hour/gu,
-    value: equals({ count: COUNT_WORDS[RATE_LIMITS.RECIPIENT_EMAILS.max] ?? "" }),
+    value: equals({ count: COUNT_WORDS[RATE_LIMIT.LIMITS.RECIPIENT_EMAILS.max] ?? "" }),
   },
   {
     name: "the coverage threshold",
@@ -228,7 +224,7 @@ const CLAIMS: readonly Claim[] = [
 
     value: ({ ranges }) =>
       ranges ===
-      PERIODS.map((range) => `${range.slice(0, -1)} ${RANGE_UNITS[range.slice(-1)] ?? ""}`)
+      TIME_SERIES.PERIODS.map((range) => `${range.slice(0, -1)} ${RANGE_UNITS[range.slice(-1)] ?? ""}`)
         .join(", ")
         .replace(/, (?<last>[^,]+)$/u, " or $<last>"),
   },
@@ -236,20 +232,20 @@ const CLAIMS: readonly Claim[] = [
     name: "the course cover",
     pattern: /cropped to (?<width>\d+):(?<height>\d+) in the browser, stored in R2 at (?<widths>\w+) widths/gu,
     value: equals({
-      height: COURSE_COVER_SIZE.height / RATIO_DIVISOR,
-      width: COURSE_COVER_SIZE.width / RATIO_DIVISOR,
-      widths: COUNT_WORDS[COURSE_COVER_WIDTHS.length] ?? "",
+      height: COURSE.COVER.SIZE.height / RATIO_DIVISOR,
+      width: COURSE.COVER.SIZE.width / RATIO_DIVISOR,
+      widths: COUNT_WORDS[COURSE.COVER.WIDTHS.length] ?? "",
     }),
   },
   {
     name: "the checkout tiers",
     pattern: /the (?<count>\w+) checkout tiers/gu,
-    value: equals({ count: COUNT_WORDS[LICENSE_TIERS.length] ?? "" }),
+    value: equals({ count: COUNT_WORDS[LICENSE.TIERS.length] ?? "" }),
   },
   {
     name: "the journey's upgrade test",
     pattern: /A (?<ordinal>\w+) test upgrades Core/gu,
-    value: equals({ ordinal: ORDINAL_WORDS[LICENSE_TIERS.length + 1] ?? "" }),
+    value: equals({ ordinal: ORDINAL_WORDS[LICENSE.TIERS.length + 1] ?? "" }),
   },
   {
     name: "the Cloudflare credentials",
@@ -259,7 +255,7 @@ const CLAIMS: readonly Claim[] = [
   {
     name: "the live check retries",
     pattern: /It retries each failing check (?<count>\w+)\./gu,
-    value: equals({ count: REPEAT_WORDS[LIVE_SITE_CHECK_RETRY_DELAYS_MS.length] ?? "" }),
+    value: equals({ count: REPEAT_WORDS[LIVE_SITE.RETRY_DELAYS_MS.length] ?? "" }),
   },
   { name: "the Remotion Studio port", pattern: /Remotion Studio runs on port (?<port>\d+)/gu, value: equals({ port: REMOTION_PORT }) },
   { name: "the React major", pattern: /React (?<major>\d+), TypeScript/gu, value: equals({ major: REPOSITORY_FACTS.reactMajor }) },
@@ -278,7 +274,7 @@ const CLAIMS: readonly Claim[] = [
     value: ({ depth = "" }) =>
       WORKFLOWS.some((workflow) => workflow.includes(depth)) && !WORKFLOWS.some((workflow) => workflow.includes("filter: tree:0")),
   },
-  { name: "the local admin", pattern: /Sign in as `(?<email>[^`]+)` and open/gu, value: equals({ email: LOCAL_ADMIN.EMAIL }) },
+  { name: "the local admin", pattern: /Sign in as `(?<email>[^`]+)` and open/gu, value: equals({ email: USER.LOCAL_ADMIN.EMAIL }) },
   { name: "the languages", pattern: /(?<!\d)(?<count>\d+) languages/gu, value: equals({ count: REPOSITORY_FACTS.languages }) },
   { name: "the languages badge", pattern: /badge\/languages-(?<count>\d+)-/gu, value: equals({ count: REPOSITORY_FACTS.languages }) },
   {
@@ -357,8 +353,8 @@ const isKeyPath = ({ name, script }: { readonly name: string; readonly script: s
   script === name || script.startsWith(`${name}:`)
 
 const isIgnored = (path: string): boolean =>
-  runCommand({ args: ["check-ignore", "--quiet", path], command: systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }) }).status ===
-  SUCCESS_EXIT_CODE
+  runCommand({ args: ["check-ignore", "--quiet", path], command: systemExecutable({ name: PROGRAMS.SYSTEM.GIT }) }).status ===
+  PROGRAMS.EXIT_CODE.SUCCESS
 
 const isServedPath = (path: string): boolean => {
   const [, locale = ""] = path.split("/")
@@ -402,7 +398,7 @@ const pathsOf = (readme: string): string[] => {
     .filter((code) => !code.includes(" ") && (code.includes("/") || FILE_EXTENSION.test(code)) && !SCRIPT_NAME.test(code))
 
   return [...linked, ...quoted].filter(
-    (path) => path !== "" && !EXTERNAL_LINK.test(path) && !PLACEHOLDER.test(path) && !ACCEPTED.includes(`\`${path}\``),
+    (path) => Boolean(path) && !EXTERNAL_LINK.test(path) && !PLACEHOLDER.test(path) && !ACCEPTED.includes(`\`${path}\``),
   )
 }
 
@@ -410,12 +406,12 @@ const structurePaths = (readme: string): string[] => {
   const parents: string[] = []
 
   return (STRUCTURE_BLOCK.exec(readme)?.groups?.["tree"] ?? "").split("\n").flatMap((line) => {
-    const { indent = "", name = "" } = STRUCTURE_LINE.exec(line)?.groups ?? {}
+    const { indent = "", name } = STRUCTURE_LINE.exec(line)?.groups ?? {}
     const depth = indent.length / STRUCTURE_INDENT
     parents.length = depth
-    parents.push(name)
+    parents.push(name ?? "")
 
-    return name === "" ? [] : [posix.join(...parents).replaceAll(/\{\w+\}/gu, "*")]
+    return name ? [posix.join(...parents).replaceAll(/\{\w+\}/gu, "*")] : []
   })
 }
 
@@ -429,10 +425,10 @@ const messageAt = (key: string): string => {
   let node: unknown = MESSAGES
 
   for (const segment of key.split(".")) {
-    node = MESSAGE_NODE.parse(node)[segment]
+    node = repositoryZodSchemas.messageNode.parse(node)[segment]
   }
 
-  return zod.string().parse(node).replaceAll(NO_BREAK_SPACE, " ")
+  return testingZodSchemas.text.parse(node).replaceAll(NO_BREAK_SPACE, " ")
 }
 
 const optionLabel = ({ choiceId, optionId }: { readonly choiceId: string; readonly optionId: string }): string =>
@@ -442,13 +438,15 @@ const adminGroupLabel = (key: string): string => messageAt(`pages.admin.sidebar.
 
 const cellOf = (labels: readonly string[]): string => (labels.length === 0 ? NOTHING_LISTED : labels.join(LIST_SEPARATOR))
 
-interface CliChoice {
+const cliRow = ({
+  choiceId,
+  generated,
+  optionIds,
+}: {
   readonly choiceId: string
   readonly generated: readonly string[]
   readonly optionIds: readonly string[]
-}
-
-const cliRow = ({ choiceId, generated, optionIds }: CliChoice): string[] => [
+}): string[] => [
   messageAt(`stack.${choiceId}.label`),
   cellOf(optionIds.filter((optionId) => generated.includes(optionId)).map((optionId) => optionLabel({ choiceId, optionId }))),
   cellOf(optionIds.filter((optionId) => !generated.includes(optionId)).map((optionId) => optionLabel({ choiceId, optionId }))),
@@ -509,44 +507,43 @@ const headingIds = (markdown: string): Set<string> =>
 
 const anchorProblems = (readme: string): string[] =>
   [...readme.matchAll(ANCHOR_LINK)].flatMap(({ groups }) => {
-    const path = groups?.["path"] ?? ""
-    const anchor = groups?.["anchor"] ?? ""
+    const { anchor = "", path } = groups ?? {}
 
-    if (EXTERNAL_LINK.test(path)) {
+    if (path && EXTERNAL_LINK.test(path)) {
       return []
     }
 
-    const target = path === "" ? readme : readFileSync(path, "utf8")
+    const target = path ? readFileSync(path, "utf8") : readme
 
     return headingIds(target).has(anchor) ? [] : [`README.md links ${path}#${anchor}, which has no such heading`]
   })
 
 const LEGAL_PATHS = [
   ROUTES.AFFILIATES,
-  ...FOOTER_NAVIGATION.filter(({ key }) => key === FOOTER_COLUMN.LEGAL).flatMap(({ links }) => links.map(({ to }) => to)),
+  ...SITE_NAVIGATION.FOOTER.filter(({ sections }) => !sections).flatMap(({ links }) => links.map(({ to }) => to)),
 ]
 
 describe("README.md", () => {
   it("states only values the code defines", () => {
-    expect(claimProblems(README)).toStrictEqual([])
+    expect(claimProblems(README_TEXT)).toStrictEqual([])
   })
 
   it("types no number that a claim does not check against the code", () => {
-    expect(unverifiedNumbers(README)).toStrictEqual([])
+    expect(unverifiedNumbers(README_TEXT)).toStrictEqual([])
   })
 
   it("runs only scripts that package.json defines", () => {
-    expect(commandProblems(README)).toStrictEqual([])
+    expect(commandProblems(README_TEXT)).toStrictEqual([])
   })
 
   it("names only files, routes and lint rules that exist", () => {
-    expect([...new Set(pathsOf(README))].flatMap((path) => pathProblem(path))).toStrictEqual([])
-    expect(structurePaths(README).filter((path) => globSync(path).length === 0)).toStrictEqual([])
+    expect([...new Set(pathsOf(README_TEXT))].flatMap((path) => pathProblem(path))).toStrictEqual([])
+    expect(structurePaths(README_TEXT).filter((path) => globSync(path).length === 0)).toStrictEqual([])
   })
 
   it("lists the seeded accounts, the locales, the legal routes and the live checks the code defines", () => {
     expect(
-      listedCodes({ pattern: /^\| Role[\s\S]*?\n\n/mu, readme: README })
+      listedCodes({ pattern: /^\| Role[\s\S]*?\n\n/mu, readme: README_TEXT })
         .filter((code) => code.includes("@"))
         .toSorted(codeUnitOrder),
     ).toStrictEqual(
@@ -554,17 +551,17 @@ describe("README.md", () => {
         .map(([email]) => email)
         .toSorted(codeUnitOrder),
     )
-    expect(listedCodes({ pattern: /The supported locales are [^\n]+/u, readme: README }).slice(0, -1)).toStrictEqual([
+    expect(listedCodes({ pattern: /The supported locales are [^\n]+/u, readme: README_TEXT }).slice(0, -1)).toStrictEqual([
       ...I18N.SUPPORTED_LOCALES,
     ])
-    expect(listedCodes({ pattern: /The public legal routes are [^.]+\./u, readme: README }).toSorted(codeUnitOrder)).toStrictEqual(
+    expect(listedCodes({ pattern: /The public legal routes are [^.]+\./u, readme: README_TEXT }).toSorted(codeUnitOrder)).toStrictEqual(
       [...new Set(LEGAL_PATHS)].toSorted(codeUnitOrder),
     )
     expect(
       new Set(
         listedCodes({
           pattern: /it requests the paths that `LIVE_SITE_CHECKS` names [^\n]+?sign-in through `[^`]+`/u,
-          readme: README,
+          readme: README_TEXT,
         }).filter((code) => code.startsWith("/")),
       ),
     ).toStrictEqual(new Set(LIVE_SITE_CHECKS.map(({ path }) => path)))
@@ -572,7 +569,7 @@ describe("README.md", () => {
 
   it("lists what the CLI's templates generate as TEMPLATE_SUPPORT in @saasyland/stack/cli says", () => {
     const generated: Readonly<Record<string, readonly string[]>> = TEMPLATE_SUPPORT.choices
-    const [table] = present(CLI_TABLE.exec(README))
+    const [table] = present(CLI_TABLE.exec(README_TEXT))
 
     expect(tableRows(table)).toStrictEqual([
       ...STACK_CHOICES.map((choice) =>
@@ -589,7 +586,7 @@ describe("README.md", () => {
       }),
     ])
     expect(
-      [...README.matchAll(ARRIVING_COMBINATIONS)].flatMap(({ groups }) => present(groups?.["combinations"]).split(LIST_SEPARATOR)),
+      [...README_TEXT.matchAll(ARRIVING_COMBINATIONS)].flatMap(({ groups }) => present(groups?.["combinations"]).split(LIST_SEPARATOR)),
     ).toStrictEqual(
       TEMPLATE_SUPPORT.arriving.map((rule) =>
         Object.entries(rule)
@@ -600,22 +597,21 @@ describe("README.md", () => {
   })
 
   it("lists the admin console's menu as ADMIN_NAVIGATION and its labels give it", () => {
-    expect(README).toContain(
-      ADMIN_NAVIGATION.map(
+    expect(README_TEXT).toContain(
+      ADMIN_NAVIGATION.GROUPS.map(
         ({ items, key }) => `**${adminGroupLabel(key)}**: ${items.map(({ label }) => messageAt(label)).join(LIST_SEPARATOR)}`,
       ).join(MENU_SEPARATOR),
     )
   })
 
   it("names the roles and the default role that auth.access.ts defines", () => {
-    expect(listedCodes({ pattern: ROLES_SENTENCE, readme: README })).toStrictEqual([...ROLE_VALUES])
-    expect(listedCodes({ pattern: DEFAULT_ROLE_SENTENCE, readme: README })).toStrictEqual([DEFAULT_ROLE_CODE])
+    expect(listedCodes({ pattern: ROLES_SENTENCE, readme: README_TEXT })).toStrictEqual([...AUTH.ROLES])
+    expect(listedCodes({ pattern: DEFAULT_ROLE_SENTENCE, readme: README_TEXT })).toStrictEqual([AUTH.DEFAULT_ROLE])
   })
 
   it("lists the steps of bun run check in the order package.json runs them", () => {
-    expect(listedCodes({ pattern: CHECK_STEPS, readme: README })).toStrictEqual(
-      zod
-        .string()
+    expect(listedCodes({ pattern: CHECK_STEPS, readme: README_TEXT })).toStrictEqual(
+      testingZodSchemas.text
         .parse(MANIFEST.scripts["check"])
         .split(SCRIPT_STEP_SEPARATOR)
         .map((step) => step.replace(BUN_RUN_PREFIX, "")),
@@ -623,15 +619,15 @@ describe("README.md", () => {
   })
 
   it("lists every workflow that runs on its own under the name GitHub shows", () => {
-    expect(workflowProblems(README)).toStrictEqual([])
+    expect(workflowProblems(README_TEXT)).toStrictEqual([])
   })
 
   it("links only to headings that exist", () => {
-    expect(anchorProblems(README)).toStrictEqual([])
+    expect(anchorProblems(README_TEXT)).toStrictEqual([])
   })
 
   it("fails a stale workflow name and an anchor without a heading", () => {
-    expect(workflowProblems(README.replace("[CI](.github/workflows/ci.yml)", "[Main CI](.github/workflows/ci.yml)"))).toStrictEqual([
+    expect(workflowProblems(README_TEXT.replace("[CI](.github/workflows/ci.yml)", "[Main CI](.github/workflows/ci.yml)"))).toStrictEqual([
       'README.md calls .github/workflows/ci.yml "Main CI", which GitHub shows as "CI"',
     ])
     expect(workflowProblems("")).toContain("README.md does not list .github/workflows/ci.yml")
@@ -645,7 +641,7 @@ describe("README.md", () => {
   })
 
   it("fails a README that types a value the code no longer has", () => {
-    const stale = README.replace(`**Bun ${REPOSITORY_FACTS.bunVersion}**`, "**Bun 1.4.4**").replace(
+    const stale = README_TEXT.replace(`**Bun ${REPOSITORY_FACTS.bunVersion}**`, "**Bun 1.4.4**").replace(
       "ten parallel shards",
       "nine parallel shards",
     )
@@ -675,8 +671,8 @@ describe("README.md", () => {
 
 describe("README pictures", () => {
   it("shows from .github/assets/ exactly the pictures that readme:media writes, so recording them again refreshes every one", () => {
-    const shown = [...README.matchAll(/\]\(\.github\/assets\/(?<file>[^/)]+)\)/gu)].map(([, file]) => file)
+    const shown = [...README_TEXT.matchAll(/\]\(\.github\/assets\/(?<file>[^/)]+)\)/gu)].map(([, file]) => file)
 
-    expect(new Set(shown)).toStrictEqual(new Set(Object.values(README_MEDIA)))
+    expect(new Set(shown)).toStrictEqual(new Set(Object.values(README.MEDIA)))
   })
 })

@@ -1,4 +1,7 @@
-import { APP_MATRIX, BLOG_CARD_MATRIX, type VisualLocale, visualName } from "~/e2e/data/visual"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { APP_MATRIX, BLOG_CARD_MATRIX, visualName } from "~/e2e/data/visual"
+import type { E2e } from "~/e2e/e2e.types"
 import { test } from "~/e2e/fixtures/test"
 import { expectRegion, expectScreen, openForScreenshots } from "~/e2e/fixtures/visual"
 import germanBlog from "~/messages/de-DE/pages.blog.json" with { type: "json" }
@@ -6,7 +9,11 @@ import englishBlog from "~/messages/en-US/pages.blog.json" with { type: "json" }
 import polishBlog from "~/messages/pl-PL/pages.blog.json" with { type: "json" }
 import { ROUTES } from "~/src/routes"
 
-const BLOG = { "de-DE": germanBlog, "en-US": englishBlog, "pl-PL": polishBlog } as const satisfies Record<VisualLocale, typeof englishBlog>
+const BLOG = {
+  [I18N.SUPPORTED_LOCALE.DE_DE]: germanBlog,
+  [I18N.SUPPORTED_LOCALE.EN_US]: englishBlog,
+  [I18N.SUPPORTED_LOCALE.PL_PL]: polishBlog,
+} as const satisfies Record<E2e["visualLocale"], typeof englishBlog>
 
 const POST = `${ROUTES.BLOG.INDEX}/ai-coding-agent-guardrails`
 

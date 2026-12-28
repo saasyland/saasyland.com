@@ -4,7 +4,7 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 import { userActivationsQuery } from "~/src/modules/license/use-cases/get-user-activations"
 
 import { LicenseMachineCount } from "~/src/presentation/components/custom/admin/users/license-machine-count"

@@ -1,12 +1,15 @@
 import type { APIRequestContext, Page } from "@playwright/test"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
 
 import { TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { TEST_PREVIEW_LESSON, TEST_WORKBOOK, testLessonPath } from "~/e2e/data/courses"
+import type { E2e } from "~/e2e/e2e.types"
 import { expect, test } from "~/e2e/fixtures/auth"
-import { type ServerFunction, builtServerFunctions, callServerFunction } from "~/e2e/fixtures/server-functions"
+import { builtServerFunctions, callServerFunction } from "~/e2e/fixtures/server-functions"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import { ROUTES } from "~/src/routes"
 
@@ -15,7 +18,7 @@ const VIDEO_MODULES = ["video", "video-upload"] as const
 const PUBLIC_READS: ReadonlySet<string> = new Set(["getCatalogue", "getCourse", "getCourseShowcase", "getLesson", "getLessonPlayback"])
 const SIGNED_IN_READS: ReadonlySet<string> = new Set(["getCurrentCourses"])
 
-const guardedServerFunctions = async (modules: readonly string[]): Promise<ServerFunction[]> => {
+const guardedServerFunctions = async (modules: readonly string[]): Promise<E2e["serverFunction"][]> => {
   const serverFunctions = await builtServerFunctions()
 
   return serverFunctions.filter(
@@ -30,7 +33,7 @@ const expectRefused = async ({
   request,
 }: {
   readonly code: string
-  readonly functions: readonly ServerFunction[]
+  readonly functions: readonly E2e["serverFunction"][]
   readonly origin: string
   readonly request: APIRequestContext
 }) => {
@@ -44,16 +47,16 @@ const expectRefused = async ({
 const expectSeededCourseIntact = async (page: Page): Promise<void> => {
   const playlist = page.waitForResponse((response) => new URL(response.url()).pathname.endsWith(".m3u8"))
   const response = await page.goto(testLessonPath(TEST_PREVIEW_LESSON.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  expect(response?.status()).toBe(HTTP_STATUS.OK)
+  expect(response?.status()).toBe(HTTP.STATUS.OK)
   const playlistResponse = await playlist
-  expect(playlistResponse.status()).toBe(HTTP_STATUS.OK)
-  await expect(page.getByRole("heading", { level: 1, name: TEST_PREVIEW_LESSON.title["en-US"] })).toBeVisible()
+  expect(playlistResponse.status()).toBe(HTTP.STATUS.OK)
+  await expect(page.getByRole("heading", { level: 1, name: TEST_PREVIEW_LESSON.title[I18N.SUPPORTED_LOCALE.EN_US] })).toBeVisible()
   const download = await page
     .getByRole("region", { name: "Materials" })
-    .getByRole("link", { name: TEST_WORKBOOK.title["en-US"] })
+    .getByRole("link", { name: TEST_WORKBOOK.title[I18N.SUPPORTED_LOCALE.EN_US] })
     .getAttribute("href")
   const workbook = await page.request.get(download ?? "")
-  expect(workbook.status()).toBe(HTTP_STATUS.OK)
+  expect(workbook.status()).toBe(HTTP.STATUS.OK)
 }
 
 for (const { area, modules } of [

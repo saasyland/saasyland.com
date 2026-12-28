@@ -1,15 +1,16 @@
 import type { Page } from "@playwright/test"
 
-import { BUILD_FILES_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
 
 import { BLOG_POST, BLOG_POST_SLUG } from "~/e2e/data/content"
 import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { boxOf } from "~/e2e/fixtures/box"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { expect, test } from "~/e2e/fixtures/test"
 import pagesBlog from "~/messages/en-US/pages.blog.json" with { type: "json" }
 import { APP_URL } from "~/src/presentation/branding"
 
-const ARTICLE_MODULE = new RegExp(`${BUILD_FILES_PATH_PREFIX}${BLOG_POST_SLUG}\\.en-US-[\\w-]+\\.js$`, "u")
+const ARTICLE_MODULE = new RegExp(`${STATIC_FILES.PATH_PREFIX.BUILD}${BLOG_POST_SLUG}\\.en-US-[\\w-]+\\.js$`, "u")
 const ARTICLE = ".typeset-article"
 const SERVER_ARTICLE = "__serverArticle"
 const CANONICAL = `${APP_URL}${BLOG_POST}`
@@ -44,11 +45,11 @@ const removeNativeShare = (): void => {
 
 const shareListPlacement = async ({ list, page }: { readonly list: number; readonly page: Page }) => {
   const [box, title] = await Promise.all([
-    page.getByRole("list", { name: share.label }).nth(list).boundingBox(),
-    page.getByRole("heading", { level: 1 }).boundingBox(),
+    boxOf(page.getByRole("list", { name: share.label }).nth(list)),
+    boxOf(page.getByRole("heading", { level: 1 })),
   ])
 
-  return { height: box?.height, left: box?.x, top: (box?.y ?? 0) - (title?.y ?? 0), width: box?.width }
+  return { height: box.height, left: box.x, top: box.y - title.y, width: box.width }
 }
 
 test("shares the post's canonical URL on every network from under the title and from the end of the article", async ({ appPage, page }) => {

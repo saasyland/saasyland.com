@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { BINDING_KIND, DEFAULT_EXPORT, analyzeModule } from "~/src/lib/features/module-bindings"
+import { SYNTAX_TREE } from "~/src/modules/_core/constants/syntax-tree"
+
+import { analyzeModule } from "~/src/lib/features/module-bindings"
 
 const FILE = "src/probe.tsx"
 
@@ -19,11 +21,11 @@ describe("analyzeModule: module bindings", () => {
     const source = 'import Default, * as Space from "./a"\nimport { named, "string name" as alias, type Shape } from "./b"\n'
 
     expect(analyzeModule({ file: FILE, source }).bindings.map(({ kind, name, path }) => ({ kind, name, path }))).toStrictEqual([
-      { kind: BINDING_KIND.IMPORT, name: "Default", path: [DEFAULT_EXPORT] },
-      { kind: BINDING_KIND.IMPORT, name: "Space", path: [] },
-      { kind: BINDING_KIND.IMPORT, name: "named", path: ["named"] },
-      { kind: BINDING_KIND.IMPORT, name: "alias", path: ["string name"] },
-      { kind: BINDING_KIND.IMPORT, name: "Shape", path: ["Shape"] },
+      { kind: SYNTAX_TREE.BINDING_KIND.IMPORT, name: "Default", path: [SYNTAX_TREE.DEFAULT_EXPORT] },
+      { kind: SYNTAX_TREE.BINDING_KIND.IMPORT, name: "Space", path: [] },
+      { kind: SYNTAX_TREE.BINDING_KIND.IMPORT, name: "named", path: ["named"] },
+      { kind: SYNTAX_TREE.BINDING_KIND.IMPORT, name: "alias", path: ["string name"] },
+      { kind: SYNTAX_TREE.BINDING_KIND.IMPORT, name: "Shape", path: ["Shape"] },
     ])
   })
 
@@ -47,7 +49,7 @@ describe("analyzeModule: module bindings", () => {
 
     expect(
       analyzeModule({ file: "src/probe.ts", source })
-        .bindings.filter((binding) => binding.kind === BINDING_KIND.LOCAL)
+        .bindings.filter((binding) => binding.kind === SYNTAX_TREE.BINDING_KIND.LOCAL)
         .map(({ name, removable }) => `${name}:${removable}`),
     ).toStrictEqual([
       "a:true",

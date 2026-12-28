@@ -11,19 +11,17 @@ import { IntlProvider } from "use-intl"
 import { describe, expect, it } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 import { markupOf } from "~/src/lib/testing/lib/skeleton"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { HomePending } from "~/src/presentation/components/custom/landing-page/home-pending"
 import {
   expectMarketingSkeleton,
   renderMarketingPending,
-  stubMarketingObservers,
 } from "~/src/presentation/components/custom/page/__test__/fixtures/marketing-pending"
 import { MarketingPending } from "~/src/presentation/components/custom/page/marketing-pending"
-
-stubMarketingObservers()
 
 const renderPendingPage = async ({ underHeader }: { readonly underHeader: boolean }) => {
   const root = createRootRoute()
@@ -33,7 +31,11 @@ const renderPendingPage = async ({ underHeader }: { readonly underHeader: boolea
 
   render(
     <RouterContextProvider router={router}>
-      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+      <IntlProvider
+        locale={I18N.SUPPORTED_LOCALE.EN_US}
+        messages={getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)}
+        timeZone={I18N.DEFAULT_TIMEZONE}
+      >
         <MarketingPending />
       </IntlProvider>
     </RouterContextProvider>,
@@ -78,7 +80,11 @@ const renderWithPageSkeletonIn = (chunk: Promise<{ readonly HomePending: typeof 
   renderWithRouter({
     router: createTestRouter({ routeTree }),
     ui: (
-      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+      <IntlProvider
+        locale={I18N.SUPPORTED_LOCALE.EN_US}
+        messages={getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)}
+        timeZone={I18N.DEFAULT_TIMEZONE}
+      >
         <MarketingPending />
       </IntlProvider>
     ),

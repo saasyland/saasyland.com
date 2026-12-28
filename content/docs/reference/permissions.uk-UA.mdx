@@ -15,7 +15,7 @@ metaDescription: "Ролі, декларації дозволів, які їм �
 | Редактор      | `editor`   | <RepositoryFact name="editorStatements" />: екрани контенту, без користувачів, замовлень, аналітики, продуктів, налаштувань і журналу аудиту |
 | Клієнт        | `customer` | Немає. Клієнти можуть викликати серверні функції, які вимагають лише сесії.                                                                  |
 
-Нові користувачі отримують роль `customer` (`DEFAULT_ROLE_CODE` в `auth.access.ts`).
+Нові користувачі отримують роль `customer` (`AUTH.DEFAULT_ROLE` в `auth.constants.ts`).
 
 ## Декларації
 
@@ -33,7 +33,7 @@ metaDescription: "Ролі, декларації дозволів, які їм �
 
 <RepositoryTable name="permissionChecks" columns={["Middleware", "Сценарії використання"]} />
 
-Серверні функції без `authorized` виконують `withRequest` або `withRateLimit` і не потребують сесії: <RepositoryFact name="publicUseCases" />. Поза серверними функціями `requireAdmin` у layout-і `/admin` і перенаправлення після входу перевіряють `admin: ["access"]` через `hasPermission`, а `resolveViewer` (`lesson.viewer.ts`) дозволяє власникам `course: ["read"]` дивитися кожен урок і завантажувати його матеріали незалежно від рівня доступу уроку.
+Серверні функції без `authorized` виконують `withRequest` або `withRateLimit` і не потребують сесії: <RepositoryFact name="publicUseCases" />. Поза серверними функціями `requireAdmin` у layout-і `/admin` і перенаправлення після входу перевіряють `admin: ["access"]` через `hasPermission`, а `resolveViewer` (`lesson.server.ts`) дозволяє власникам `course: ["read"]` дивитися кожен урок і завантажувати його матеріали незалежно від рівня доступу уроку.
 
 Жодна серверна функція не перевіряє <RepositoryFact name="uncheckedStatements" />; маршрут `/preview/landing` перевіряє `page: ["update"]` через `requirePermission`.
 

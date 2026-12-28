@@ -1,7 +1,9 @@
 import { screen } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { renderSettings, settingsSession } from "~/src/presentation/components/custom/settings/__test__/fixtures"
+import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
+
+import { renderSettings } from "~/src/presentation/components/custom/settings/__test__/fixtures"
 import { EmailCard } from "~/src/presentation/components/custom/settings/email-card"
 
 import authSecurityMessages from "~/messages/en-US/auth.security.json"
@@ -14,7 +16,7 @@ describe("email card", () => {
     { badge: labels.verified, emailVerified: true },
     { badge: labels.unverified, emailVerified: false },
   ])("shows the address marked $badge", ({ badge, emailVerified }) => {
-    const session = settingsSession({ emailVerified })
+    const session = createAuthSessionFixture({ emailVerified })
     renderSettings({ session, ui: <EmailCard /> })
 
     expect(screen.getByRole("heading", { name: labels.title })).toBeVisible()

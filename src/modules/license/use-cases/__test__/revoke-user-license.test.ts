@@ -1,24 +1,25 @@
 import { env } from "cloudflare:workers"
 
 import { eq } from "drizzle-orm"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it } from "vite-plus/test"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import { auth } from "~/src/integrations/better-auth/auth.server"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
-import { POLAR_LICENSE_KEY_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { auditEntries } from "~/src/modules/audit-log/__test__/fixtures/audit-entries"
+import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
-import { LICENSE_EMAIL_PURPOSE, LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { license, revokedLicenseOrder } from "~/src/modules/license/license.schema"
+import type { License } from "~/src/modules/license/license.types"
 import { revokeUserLicenseMutation } from "~/src/modules/license/use-cases/revoke-user-license"
 import { user } from "~/src/modules/user/user.schema"
 
 import { executeMutation } from "~/src/lib/testing/lib/query"
+import { signInAs } from "~/src/lib/testing/lib/session"
 import { createPolarOrder, grantPolarLicenseKey, polarLicenseKeyOf } from "~/src/lib/testing/mocks/polar"
 import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
@@ -30,11 +31,11 @@ const revoke = (userId = HOLDER_ID) => executeMutation({ options: revokeUserLice
 
 const paidOrder = () => createPolarOrder({ externalCustomerId: HOLDER_ID, productId: env.POLAR_PRODUCT_ID_COMPLETE })
 
-const holdLicense = (fields: Partial<typeof license.$inferInsert> = {}) =>
+const holdLicense = (fields: Partial<License["insert"]> = {}) =>
   db.insert(license).values({
     id: crypto.randomUUID(),
     polarCustomerId: "cus_holder",
-    tier: LICENSE_TIER.COMPLETE,
+    tier: LICENSE.TIER.COMPLETE,
     userId: HOLDER_ID,
     ...fields,
   })
@@ -47,13 +48,11 @@ const heldStatus = async () => {
 
 const revocationNotices = () =>
   getSentEmails(HOLDER_EMAIL).filter(
-    ({ idempotencyKey }) => idempotencyKey?.startsWith(`${LICENSE_EMAIL_PURPOSE.REVOCATION_NOTICE}/`) === true,
+    ({ idempotencyKey }) => idempotencyKey?.startsWith(`${LICENSE.EMAIL_PURPOSE.REVOCATION_NOTICE}/`) === true,
   )
 
-const auditEntries = () => db.select({ action: auditLog.action, actorId: auditLog.actorId, targetId: auditLog.targetId }).from(auditLog)
-
-const signIn = (role: string = ROLE_CODES.ADMIN): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId: ADMIN_ID }))
+const signIn = (role: string = AUTH.ROLE.ADMIN): void => {
+  signInAs({ id: ADMIN_ID, role })
 }
 
 beforeEach(async () => {
@@ -63,10 +62,6 @@ beforeEach(async () => {
   await db.delete(user)
   await db.insert(user).values({ email: HOLDER_EMAIL, id: HOLDER_ID, name: "Holder" })
   signIn()
-})
-
-afterEach(() => {
-  vi.restoreAllMocks()
 })
 
 describe("revokeUserLicense", () => {
@@ -79,12 +74,12 @@ describe("revokeUserLicense", () => {
 
     const { status } = await polar.licenseKeys.get(licenseKey.id)
 
-    expect(status).toBe(POLAR_LICENSE_KEY_STATUS.REVOKED)
-    await expect(heldStatus()).resolves.toBe(LICENSE_STATUS.REVOKED)
+    expect(status).toBe(POLAR.LICENSE_KEY_STATUS.REVOKED)
+    await expect(heldStatus()).resolves.toBe(LICENSE.STATUS.REVOKED)
     await expect(db.select().from(revokedLicenseOrder)).resolves.toStrictEqual([{ polarOrderId: order.id, userId: HOLDER_ID }])
     expect(revocationNotices()).toHaveLength(1)
     await expect(auditEntries()).resolves.toStrictEqual([
-      { action: AUDIT_LOG_ACTION.REVOKE_LICENSE, actorId: ADMIN_ID, targetId: HOLDER_ID },
+      { action: AUDIT_LOG.ACTION.REVOKE_LICENSE, actorId: ADMIN_ID, targetId: HOLDER_ID },
     ])
   })
 
@@ -94,13 +89,13 @@ describe("revokeUserLicense", () => {
 
     await revoke()
 
-    await expect(heldStatus()).resolves.toBe(LICENSE_STATUS.REVOKED)
+    await expect(heldStatus()).resolves.toBe(LICENSE.STATUS.REVOKED)
     expect(revocationNotices()).toHaveLength(1)
   })
 
   it.each([
     { arrange: () => Promise.resolve(), when: "the account holds no licence" },
-    { arrange: () => holdLicense({ polarOrderId: "ord_refunded", status: LICENSE_STATUS.REFUNDED }), when: "the licence was refunded" },
+    { arrange: () => holdLicense({ polarOrderId: "ord_refunded", status: LICENSE.STATUS.REFUNDED }), when: "the licence was refunded" },
     { arrange: () => holdLicense({ polarOrderId: null }), when: "the licence has no order" },
   ])("answers NOT_FOUND when $when", async ({ arrange }) => {
     await arrange()
@@ -110,10 +105,10 @@ describe("revokeUserLicense", () => {
   })
 
   it("refuses an editor, who may not revoke licences", async () => {
-    signIn(ROLE_CODES.EDITOR)
+    signIn(AUTH.ROLE.EDITOR)
     await holdLicense({ polarOrderId: paidOrder().id })
 
     await expect(revoke()).rejects.toThrow(ERROR_CODES.FORBIDDEN)
-    await expect(heldStatus()).resolves.toBe(LICENSE_STATUS.ACTIVE)
+    await expect(heldStatus()).resolves.toBe(LICENSE.STATUS.ACTIVE)
   })
 })

@@ -6,10 +6,10 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { useLessonPage } from "~/src/hooks/use-lesson-page"
+import { useLessonPage } from "~/src/hooks/courses/use-lesson-page"
 
 interface LessonNeighbourLinkProps {
-  readonly direction: "next" | "previous"
+  readonly direction: keyof Pick<ReturnType<typeof useLessonPage>, "next" | "previous">
 }
 
 export const LessonNeighbourLink = ({ direction }: LessonNeighbourLinkProps): JSX.Element | undefined => {

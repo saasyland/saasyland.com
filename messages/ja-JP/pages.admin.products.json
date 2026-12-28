@@ -72,9 +72,9 @@
     "created": "{product}をPolarに作成しました",
     "saved": "{product}をPolarに保存しました",
     "validations": {
-      "nameTooShort": "{min, number}文字以上で入力してください。",
+      "nameTooShort": "{nameMinLength, number}文字以上で入力してください。",
       "descriptionRequired": "購入者向けに製品の説明を入力してください。",
-      "priceTooLow": "{min}以上の価格を入力してください。"
+      "priceTooLow": "{minimumPrice}以上の価格を入力してください。"
     }
   },
   "archive": {

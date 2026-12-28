@@ -3,12 +3,12 @@ import type { JSX } from "react"
 import { Outlet, createFileRoute } from "@tanstack/react-router"
 
 import { requireSignedIn } from "~/src/integrations/better-auth/auth.routes"
-import { SIGNED_IN_NAMESPACES, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/modules/_core/constants/element-ids"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 
-import { useWorkspacePreload } from "~/src/hooks/use-workspace-preload"
+import { useWorkspacePreload } from "~/src/hooks/site/use-workspace-preload"
 
 import { SidebarInset, SidebarProvider } from "~/src/presentation/components/shadcn/sidebar"
 
@@ -35,7 +35,7 @@ const AppLayout = (): JSX.Element => {
         <Background className="z-[-1]" />
         <ImpersonationBanner />
         <AppHeader />
-        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={ELEMENT_IDS.WORKSPACE_SCROLL_RESTORATION}>
           <div className={WORKSPACE_CONTENT_CLASS}>
             <EmailVerificationBanner />
             <Outlet />
@@ -48,28 +48,26 @@ const AppLayout = (): JSX.Element => {
   )
 }
 
-const NAMESPACES = [
-  "auth.errors",
-  "auth.form",
-  "auth.layout",
-  "auth.security",
-  "auth.session",
-  "auth.validations",
-  ...SIGNED_IN_NAMESPACES,
-  "countries",
-  "dates",
-  "pages.app.sidebar",
-  "pages.billing",
-  "pages.license",
-  "pages.withdrawal",
-  "timezones",
-  "withdrawal.validations",
-] as const
-
 export const Route = createFileRoute("/app")({
   beforeLoad: requireSignedIn,
   component: AppLayout,
-  loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
   pendingComponent: AppPending,
-  staticData: { namespaces: NAMESPACES },
+  staticData: {
+    sharedNamespaces: [
+      NAMESPACES.AUTH.ERRORS,
+      NAMESPACES.AUTH.FORM,
+      NAMESPACES.AUTH.LAYOUT,
+      NAMESPACES.AUTH.SECURITY,
+      NAMESPACES.AUTH.SESSION,
+      NAMESPACES.AUTH.VALIDATIONS,
+      ...I18N.SIGNED_IN_NAMESPACES,
+      NAMESPACES.COUNTRIES,
+      NAMESPACES.PAGES.APP.SIDEBAR,
+      NAMESPACES.PAGES.BILLING,
+      NAMESPACES.PAGES.LICENSE,
+      NAMESPACES.PAGES.WITHDRAWAL,
+      NAMESPACES.TIMEZONES,
+      NAMESPACES.WITHDRAWAL.VALIDATIONS,
+    ],
+  },
 })

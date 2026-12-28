@@ -6,21 +6,29 @@ metaTitle: "TanStack Table pod komponentem DataGrid"
 
 `DataGrid` ([Siatka danych](/docs/ui/data-grid)) opiera się na konfiguracji TanStack Table w `src/integrations/tanstack-table/`:
 
-| Plik                | Zawiera                                                                                                                                                         |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `table.features.ts` | `dataGridFeatures`, rejestr `tableFeatures`; rodzaje filtrów i ich funkcje filtrów; wartości gęstości i przypięcia                                              |
-| `table.columns.ts`  | Funkcje pomocnicze kolumn: domyślna widoczność i przypięcie z `meta`, etykieta kolumny, przesunięcia sticky przypiętych kolumn, zmiana kolejności i wartość CSV |
-| `table.hook.ts`     | `useAppTable` i `useTableContext` z `createTableHook`, powiązane z `dataGridFeatures` i domyślnymi ustawieniami wspólnymi dla każdej siatki                     |
+| Plik                   | Zawiera                                                                                                                                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `table.constants.ts`   | `TABLE`: rodzaje filtrów i funkcja filtru każdego z nich, gęstości, wartości przypięcia, własne kolumny siatki, rozmiary kolumn i plik cookie układu                                              |
+| `table.types.ts`       | `Table`: opcje siatki, jej żądanie i strona wierszy, zapisany układ oraz typy TanStack Table powiązane z `dataGridFeatures`                                                                       |
+| `table.zod.ts`         | `tableZodSchemas`: zapisany układ oraz wartości filtrów tekstowych i filtrów z opcjami                                                                                                            |
+| `table.features.ts`    | `dataGridFeatures`, rejestr `tableFeatures`, oraz `isNumberInRange` i `isDateInRange`, na których opierają się jego dwa filtry zakresu                                                            |
+| `table.columns.ts`     | Funkcje pomocnicze kolumn: domyślna widoczność i przypięcie z `meta`, etykieta kolumny, przesunięcia sticky przypiętych kolumn, zmiana kolejności i wartość CSV                                   |
+| `table.filters.ts`     | To, co edytor filtru odczytuje ze swojej kolumny i zapisuje z powrotem, na przykład `valuesOf`, `dateRangeOf` i `dayRange`                                                                        |
+| `table.hook.ts`        | `useAppTable` i `useTableContext` z `createTableHook`, powiązane z `dataGridFeatures` i domyślnymi ustawieniami wspólnymi dla każdej siatki                                                       |
+| `table.pages.ts`       | `fetchEveryPage`, która pobiera z serwera stronę po stronie, aż eksport ma wszystkie wiersze                                                                                                      |
+| `table.csv.ts`         | `csvOf`, która zapisuje tekst pliku CSV                                                                                                                                                           |
+| `table.preferences.ts` | Układ siatki w jej pliku cookie: `requestPreferences` i `browserPreferences` go odczytują, `savePreferences` go zapisuje, a `dataGridPageSize` podaje trasie rozmiar strony do wstępnego pobrania |
+| `table.pinning.ts`     | `pinningMinWidth` i `narrowGridRule`, czyli zapytanie kontenera, dzięki któremu w wąskiej siatce przypięte kolumny przewijają się razem z resztą                                                  |
 
-`src/types/table.d.ts` deklaruje `ColumnMeta`, które odczytuje siatka, oraz `TableMeta` siatki.
+`src/types/table.ts` deklaruje `ColumnMeta`, które odczytuje siatka, oraz `TableMeta` siatki.
 
 ## Funkcje
 
-`dataGridFeatures` rejestruje filtrowanie, kolejność, przypinanie, rozmiary, zmianę szerokości i widoczność kolumn, filtr globalny, paginację, zaznaczanie wierszy i sortowanie, wraz z przefiltrowanym, posortowanym i stronicowanym modelem wierszy. Rejestruje je w kolejności, której wymaga TanStack Table: najpierw funkcje, każdą po tej, na której się opiera (filtrowanie kolumn przed filtrem globalnym, rozmiary kolumn przed zmianą szerokości), potem modele wierszy w kolejności, w jakiej działają, oraz funkcje filtrowania i sortowania; test sprawdza tę kolejność z `FeatureSlotPrereqs` z TanStack Table. Siatka z `query` ustawia `manualFiltering`, `manualPagination` i `manualSorting`, więc te modele wierszy działają tylko w siatce z `data`.
+`dataGridFeatures` rejestruje filtrowanie, kolejność, przypinanie, rozmiary, zmianę szerokości i widoczność kolumn, filtr globalny, paginację, zaznaczanie wierszy i sortowanie, wraz z przefiltrowanym, posortowanym i stronicowanym modelem wierszy. Rejestruje je w kolejności, której wymaga TanStack Table: najpierw funkcje, każdą po tej, na której się opiera (filtrowanie kolumn przed filtrem globalnym, rozmiary kolumn przed zmianą szerokości), potem modele wierszy w kolejności, w jakiej działają, oraz funkcje filtrowania i sortowania; `prerequisiteFeatures` trzyma razem, na początku, funkcje, na których opierają się inne, a test sprawdza tę kolejność z `FeatureSlotPrereqs` z TanStack Table. Siatka z `query` ustawia `manualFiltering`, `manualPagination` i `manualSorting`, więc te modele wierszy działają tylko w siatce z `data`.
 
 ## Funkcje filtrów
 
-Każdy rodzaj filtra odpowiada jednej zarejestrowanej funkcji w `DATA_GRID_FILTER_FNS`, którą siatka przypisuje każdej kolumnie deklarującej `meta.filter`:
+Każdy rodzaj filtra odpowiada jednej zarejestrowanej funkcji w `TABLE.FILTER_FNS`, którą siatka przypisuje każdej kolumnie deklarującej `meta.filter`:
 
 | Rodzaj        | Funkcja          |
 | ------------- | ---------------- |
@@ -30,15 +38,15 @@ Każdy rodzaj filtra odpowiada jednej zarejestrowanej funkcji w `DATA_GRID_FILTE
 | `numberRange` | `numberInRange`  |
 | `dateRange`   | `dateInRange`    |
 
-`numberInRange` i `dateInRange` są zbudowane przez `constructFilterFn` dla wartości `{ min?, max? }` i `{ from?, to? }`, które zapisują edytory siatki, i pomijają zakres bez żadnej granicy. Te same struktury opisują `numberRangeField` i `dateRangeField` w `src/modules/_core/utils/zod-fields.ts`, których schemat Zod modułu używa do odczytania żądania siatki.
+`numberInRange` i `dateInRange` są zbudowane przez `constructFilterFn` dla wartości `{ min?, max? }` i `{ from?, to? }`, które zapisują edytory siatki, i pomijają zakres bez żadnej granicy. Te same struktury opisują `fieldsZodSchemas.numberRange` i `fieldsZodSchemas.dateRange` w `src/modules/_core/zod/fields.ts`, których schemat Zod modułu używa do odczytania żądania siatki.
 
 ## Stan
 
-Siatka kontroluje każdą część stanu, której używa. Paginacja, sortowanie, filtry kolumn, wyszukiwanie i zaznaczenie są przechowywane w stanie komponentu i wracają do pierwszej strony i pustego zaznaczenia, gdy zmienia się wyszukiwanie, filtr, sortowanie lub strona. Widoczność, kolejność, przypięcie i rozmiary kolumn, razem z gęstością i rozmiarem strony, pochodzą z `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), który przechowuje je w jednym pliku cookie na siatkę i odczytuje go przez `useSyncExternalStore`: na serwerze z żądania, w przeglądarce z `document.cookie`, więc serwer renderuje zapisany układ, a hydratacja go zachowuje. Podczas przeciągania krawędzi nagłówka `onColumnSizingChange` trzyma szerokości w pamięci przez `preview`. Siatka kontroluje też `columnResizing` i zapisuje szerokości w pliku cookie przez `commit`, gdy table-core ustawia jego `isResizingColumn` z powrotem na `false`, co oznacza koniec przeciągania. Po naciśnięciu strzałki lub dwukliku `DataGridTableColumnResizer` zapisuje je od razu przez `commitSizing`, które siatka przekazuje w `meta` tabeli.
+Siatka kontroluje każdą część stanu, której używa. Paginacja, sortowanie, filtry kolumn, wyszukiwanie i zaznaczenie są przechowywane w stanie komponentu i wracają do pierwszej strony i pustego zaznaczenia, gdy zmienia się wyszukiwanie, filtr, sortowanie lub strona. Widoczność, kolejność, przypięcie i rozmiary kolumn, razem z gęstością i rozmiarem strony, pochodzą z `useDataGridPreferences` (`src/hooks/data-grid/use-data-grid-preferences.ts`), który przechowuje je w jednym pliku cookie na siatkę i odczytuje go przez `useSyncExternalStore`: na serwerze z żądania, w przeglądarce z `document.cookie`, więc serwer renderuje zapisany układ, a hydratacja go zachowuje. Podczas przeciągania krawędzi nagłówka `onColumnSizingChange` trzyma szerokości w pamięci przez `preview`. Siatka kontroluje też `columnResizing` i zapisuje szerokości w pliku cookie przez `commit`, gdy table-core ustawia jego `isResizingColumn` z powrotem na `false`, co oznacza koniec przeciągania. Po naciśnięciu strzałki lub dwukliku `DataGridTableColumnResizer` zapisuje je od razu przez `commitSizing`, które siatka przekazuje w `meta` tabeli.
 
 ## Kontekst tabeli [#table-context]
 
-`useDataGrid` tworzy tabelę przez `useAppTable`, a `DataGrid` renderuje swoje części wewnątrz `table.AppTable`. Każda część odczytuje tabelę i własne wartości siatki przez `useDataGridTable` (`src/hooks/use-data-grid-table.ts`), zamiast dostawać je w propsach. `meta` tabeli niesie to, co nie jest stanem tabeli: komunikaty dla czytników ekranu, gęstość, przeciąganie wierszy, tekst pola wyszukiwania, wiersze do eksportu i to, czy strona się wczytuje. Deklaruje je `TableMeta` w `src/types/table.d.ts`. `useDataGridTable` rzuca błąd dla tabeli bez `meta`, a taka może być tylko tabela, której nie zbudował `DataGrid`.
+`useDataGrid` tworzy tabelę przez `useAppTable`, a `DataGrid` renderuje swoje części wewnątrz `table.AppTable`. Każda część odczytuje tabelę i własne wartości siatki przez `useDataGridTable` (`src/hooks/data-grid/use-data-grid-table.ts`), zamiast dostawać je w propsach. `meta` tabeli niesie to, co nie jest stanem tabeli: komunikaty dla czytników ekranu, gęstość, przeciąganie wierszy, tekst pola wyszukiwania, wiersze do eksportu i to, czy strona się wczytuje. Deklaruje je `TableMeta` w `src/types/table.ts`. `useDataGridTable` rzuca błąd dla tabeli bez `meta`, a taka może być tylko tabela, której nie zbudował `DataGrid`.
 
 ## Powiązane strony
 

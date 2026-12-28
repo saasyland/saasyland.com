@@ -1,11 +1,11 @@
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { deLocalizePathname, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
+import { BLOG } from "~/src/modules/_core/constants/blog"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import type { Seo } from "~/src/modules/_core/types/seo"
 
-import { BLOG_ARCHIVE } from "~/src/data/blog"
-
-import type { PageHead } from "~/src/lib/build/page-head"
 import { buildTitle } from "~/src/lib/seo/seo"
 import { escapeXml, optionalLine } from "~/src/lib/seo/sitemap"
 
@@ -15,46 +15,38 @@ import { ROUTES } from "~/src/routes"
 const ATOM_NAMESPACE = "http://www.w3.org/2005/Atom"
 const DUBLIN_CORE_NAMESPACE = "http://purl.org/dc/elements/1.1/"
 const POST_PREFIX = `${ROUTES.BLOG.INDEX}/`
-const ARCHIVE_PREFIX = `${POST_PREFIX}${BLOG_ARCHIVE.PAGE_SEGMENT}/`
+const ARCHIVE_PREFIX = `${POST_PREFIX}${BLOG.ARCHIVE.PAGE_SEGMENT}/`
 
-export interface BlogFeed {
-  readonly path: string
-  readonly xml: string
-}
-
-interface FeedPost extends PageHead {
+type FeedPost = Seo["builtHead"] & {
   readonly published: string
 }
 
-export const blogFeedPath = (locale: SupportedLocale): string => localizePathname({ locale, pathname: ROUTES.BLOG.FEED })
+export const blogFeedPath = (locale: I18n["locale"]): string => localizePathname({ locale, pathname: ROUTES.BLOG.FEED })
 
-const blogFeedUrl = (locale: SupportedLocale): string => `${APP_URL}${blogFeedPath(locale)}`
+const blogFeedUrl = (locale: I18n["locale"]): string => `${APP_URL}${blogFeedPath(locale)}`
 
-export const blogFeedLinks = (blog: { readonly locale: SupportedLocale; readonly title: string } | undefined) => {
-  if (blog) {
-    const { locale, title } = blog
+export const blogFeedLink = ({ locale, title }: { readonly locale: I18n["locale"]; readonly title: string }) => ({
+  href: blogFeedUrl(locale),
+  rel: "alternate",
+  title: buildTitle({ locale, title }),
+  type: HTTP.CONTENT_TYPE.RSS,
+})
 
-    return [{ href: blogFeedUrl(locale), rel: "alternate", title: buildTitle({ locale, title }), type: CONTENT_TYPE.RSS }]
+const pathOf = ({ canonical }: Pick<Seo["builtHead"], "canonical">): string => deLocalizePathname(new URL(canonical).pathname)
+
+const toFeedPost = (page: Seo["builtHead"]): FeedPost => {
+  const { published } = page
+
+  if (published) {
+    return { ...page, published }
   }
 
-  return []
-}
-
-const pathOf = ({ canonical }: Pick<PageHead, "canonical">): string => deLocalizePathname(new URL(canonical).pathname)
-
-const toFeedPost = (page: PageHead): FeedPost => {
-  const { published = "" } = page
-
-  if (published === "") {
-    throw new Error(`${page.canonical} is a blog post without an article:published_time, so the feed cannot date it.`)
-  }
-
-  return { ...page, published }
+  throw new Error(`${page.canonical} is a blog post without an article:published_time, so the feed cannot date it.`)
 }
 
 const toRfc822 = (date: string): string => new Date(date).toUTCString()
 
-const itemXml = ({ author = "", ...post }: FeedPost): string =>
+const itemXml = ({ author, ...post }: FeedPost): string =>
   [
     "    <item>",
     `      <title>${escapeXml(post.title)}</title>`,
@@ -72,11 +64,11 @@ const buildFeed = ({
   locale,
   posts,
 }: {
-  readonly index: PageHead
-  readonly locale: SupportedLocale
+  readonly index: Seo["builtHead"]
+  readonly locale: I18n["locale"]
   readonly posts: readonly FeedPost[]
 }): string => {
-  const [newest = ""] = posts.map((post) => post.modified ?? post.published).toSorted((first, second) => second.localeCompare(first))
+  const [newest] = posts.map((post) => post.modified ?? post.published).toSorted((first, second) => second.localeCompare(first))
 
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -86,7 +78,7 @@ const buildFeed = ({
     `    <link>${escapeXml(index.canonical)}</link>`,
     `    <description>${escapeXml(index.description ?? "")}</description>`,
     `    <language>${locale}</language>`,
-    `    <atom:link href="${escapeXml(blogFeedUrl(locale))}" rel="self" type="${CONTENT_TYPE.RSS}"/>`,
+    `    <atom:link href="${escapeXml(blogFeedUrl(locale))}" rel="self" type="${HTTP.CONTENT_TYPE.RSS}"/>`,
     ...optionalLine({ line: (date) => `    <lastBuildDate>${toRfc822(date)}</lastBuildDate>`, value: newest }),
     ...posts.toSorted((first, second) => second.published.localeCompare(first.published)).map((post) => itemXml(post)),
     "  </channel>",
@@ -95,7 +87,12 @@ const buildFeed = ({
   ].join("\n")
 }
 
-export const buildBlogFeeds = (pages: readonly PageHead[]): BlogFeed[] =>
+export const buildBlogFeeds = (
+  pages: readonly Seo["builtHead"][],
+): {
+  readonly path: string
+  readonly xml: string
+}[] =>
   I18N.SUPPORTED_LOCALES.map((locale) => {
     const own = pages.filter(({ lang }) => lang === locale)
     const index = own.find((page) => pathOf(page) === ROUTES.BLOG.INDEX)

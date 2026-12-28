@@ -5,11 +5,11 @@ import process from "node:process"
 
 import { databaseId } from "~/src/integrations/cloudflare-workers/workers.config"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
-import { LOCAL_STATE, LOCAL_STATE_VERSION } from "~/src/modules/_core/constants/local-server"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
+import { LOCAL_SERVER } from "~/src/modules/_core/constants/local-server"
 
 const D1_OBJECT_CLASS = "miniflare-D1DatabaseObject"
-const LOCAL_D1_DIRECTORY = join(LOCAL_STATE.DEVELOPMENT, LOCAL_STATE_VERSION, "d1", D1_OBJECT_CLASS)
+const LOCAL_D1_DIRECTORY = join(LOCAL_SERVER.STATE.DEVELOPMENT, LOCAL_SERVER.STATE_VERSION, "d1", D1_OBJECT_CLASS)
 const OBJECT_ID_HALF_BYTES = 16
 
 const durableObjectIdFromName = ({ name, uniqueKey }: { readonly name: string; readonly uniqueKey: string }): string => {
@@ -24,7 +24,7 @@ export const databaseFile = (id: string): string =>
   join(LOCAL_D1_DIRECTORY, `${durableObjectIdFromName({ name: id, uniqueKey: D1_OBJECT_CLASS })}.sqlite`)
 
 export const localDatabaseFile = (root = process.cwd()): string => {
-  const file = databaseFile(databaseId(ENVIRONMENT.DEVELOPMENT))
+  const file = databaseFile(databaseId(ENVIRONMENT.NAME.DEVELOPMENT))
   if (existsSync(join(root, file))) {
     return file
   }

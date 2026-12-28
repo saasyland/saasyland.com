@@ -4,7 +4,7 @@ import { isWorkspacePage, isWorkspaceRoute } from "~/src/lib/account/workspace-r
 
 import { ROUTES } from "~/src/routes"
 
-describe("isWorkspaceRoute", () => {
+describe(isWorkspaceRoute, () => {
   it.each([
     { routeId: ROUTES.ADMIN.INDEX, workspace: true },
     { routeId: `${ROUTES.ADMIN.INDEX}/`, workspace: true },
@@ -20,7 +20,7 @@ describe("isWorkspaceRoute", () => {
   })
 })
 
-describe("isWorkspacePage", () => {
+describe(isWorkspacePage, () => {
   it.each([
     { fullPath: ROUTES.ADMIN.INDEX, page: true },
     { fullPath: `${ROUTES.ADMIN.INDEX}/`, page: true },

@@ -20,7 +20,7 @@ La suite del navegador no cuenta para esta cifra: Playwright maneja el Worker de
 
 ## Cobertura de flujos [#flow-coverage]
 
-El inventario de flujos enumera cada flujo del sitio, del espacio de trabajo del cliente y de la consola de administración. Cada funcionalidad declara sus flujos en `e2e/data/<feature>.flows.ts`, que importa `FLOWS` en `src/lib/checks/flow-inventory.ts`, con los tipos y las constantes en `e2e/data/flows.ts`, igual que las funcionalidades declaran sus páginas y sus datos iniciales. Un flujo tiene un id, una funcionalidad, el resultado que una prueba debe comprobar y uno de tres estados:
+El inventario de flujos enumera cada flujo del sitio, del espacio de trabajo del cliente y de la consola de administración. Cada funcionalidad declara sus flujos en `e2e/data/<feature>.flows.ts`, que importa `FLOWS` en `e2e/data/flow-list.ts`, con las constantes en `e2e/data/flows.ts` y los tipos en `e2e/e2e.types.ts`, igual que las funcionalidades declaran sus páginas y sus datos iniciales. Una funcionalidad con demasiados flujos para un solo archivo los reparte por tema en `e2e/data/<feature>.<part>.flows.ts`, por ejemplo `auth.admin.flows.ts`. Un flujo tiene un id, una funcionalidad, el resultado que una prueba debe comprobar y uno de tres estados:
 
 - **cubierto**: una prueba de Playwright realiza el flujo de principio a fin y comprueba su resultado. El flujo nombra la spec y el título completo de cada una de esas pruebas.
 - **sin cubrir**: la funcionalidad existe, pero ninguna prueba en el navegador realiza el flujo de principio a fin. El flujo dice qué falta y nombra las pruebas que hacen una parte y el paso del recorrido del cliente que lo realiza, si los hay.

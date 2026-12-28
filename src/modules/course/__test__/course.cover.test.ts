@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { COURSE_COVER_STORED_TYPES } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import {
   COURSE_COVER_FORMATS,
   COVER_SIZES,
@@ -38,11 +38,11 @@ describe("course cover keys", () => {
   })
 
   it("maps the stored image types to their extensions and back", () => {
-    const jpg = { contentType: COURSE_COVER_STORED_TYPES.jpg, extension: "jpg" }
-    const webp = { contentType: COURSE_COVER_STORED_TYPES.webp, extension: "webp" }
+    const jpg = { contentType: COURSE.COVER.STORED_TYPES.jpg, extension: "jpg" }
+    const webp = { contentType: COURSE.COVER.STORED_TYPES.webp, extension: "webp" }
 
-    expect(formatOfType({ contentType: COURSE_COVER_STORED_TYPES.webp, formats: COURSE_COVER_FORMATS })).toStrictEqual(webp)
-    expect(formatOfType({ contentType: COURSE_COVER_STORED_TYPES.jpg, formats: COURSE_COVER_FORMATS })).toStrictEqual(jpg)
+    expect(formatOfType({ contentType: COURSE.COVER.STORED_TYPES.webp, formats: COURSE_COVER_FORMATS })).toStrictEqual(webp)
+    expect(formatOfType({ contentType: COURSE.COVER.STORED_TYPES.jpg, formats: COURSE_COVER_FORMATS })).toStrictEqual(jpg)
     expect(formatOfType({ contentType: "image/png", formats: COURSE_COVER_FORMATS })).toBeUndefined()
     expect(formatOfFile({ formats: COURSE_COVER_FORMATS, name: COVER })).toStrictEqual(webp)
     expect(formatOfFile({ formats: COURSE_COVER_FORMATS, name: `covers/${COURSE_ID}/${COVER_ID}-480.jpg` })).toStrictEqual(jpg)
@@ -50,7 +50,7 @@ describe("course cover keys", () => {
   })
 })
 
-describe("courseCoverImage", () => {
+describe(courseCoverImage, () => {
   it("serves a stored cover under the media path with a source for each size", () => {
     expect(courseCoverImage(COVER)).toStrictEqual({
       src: `/media/${COVER}`,
@@ -66,7 +66,7 @@ describe("courseCoverImage", () => {
 
 describe("cover uploads", () => {
   it("reads back each size of the form it builds, and a missing size as null", () => {
-    const image = new Blob(["cover"], { type: COURSE_COVER_STORED_TYPES.webp })
+    const image = new Blob(["cover"], { type: COURSE.COVER.STORED_TYPES.webp })
     const form = coverFormData({ courseId: COURSE_ID, variants: [{ image, width: 960 }] })
 
     const entries = coverEntries(form)

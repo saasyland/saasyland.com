@@ -1,36 +1,27 @@
 import type { JSX } from "react"
 
 import { Hr, Link, Text } from "react-email"
-import { createTranslator } from "use-intl"
+import { useTranslations } from "use-intl"
 
-import type { NewsletterIssueContent } from "~/src/modules/newsletter-issue/newsletter-issue.utils"
+import type { NewsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.types"
 
-import type emailMessages from "~/messages/en-US/emails.newsletter-issue-email.json"
 import { APP_DOMAIN } from "~/src/presentation/branding"
 import { EmailHeading } from "~/src/presentation/emails/_components/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/_components/email-layout"
 
-export const NEWSLETTER_ISSUE_NAMESPACE = "emails.newsletter-issue-email"
-
-interface NewsletterIssueEmailProps {
-  readonly content: NewsletterIssueContent
-  readonly messages: typeof emailMessages
+interface NewsletterIssueEmailProps extends Pick<NewsletterIssue["content"], "paragraphs" | "subject"> {
   readonly unsubscribeUrl: string
 }
 
-export const NewsletterIssueEmail = ({ content, messages, unsubscribeUrl }: NewsletterIssueEmailProps): JSX.Element => {
-  const t = createTranslator({
-    locale: content.locale,
-    messages: { emails: { "newsletter-issue-email": messages } },
-    namespace: NEWSLETTER_ISSUE_NAMESPACE,
-  })
+export const NewsletterIssueEmail = ({ paragraphs, subject, unsubscribeUrl }: NewsletterIssueEmailProps): JSX.Element => {
+  const t = useTranslations("emails.newsletter-issue-email")
 
-  const [opening] = content.paragraphs
+  const [opening] = paragraphs
 
   return (
-    <EmailLayout lang={content.locale} preview={opening?.text ?? content.subject}>
-      <EmailHeading className="mb-6">{content.subject}</EmailHeading>
-      {content.paragraphs.map(({ offset, text }) => (
+    <EmailLayout preview={opening?.text ?? subject}>
+      <EmailHeading className="mb-6">{subject}</EmailHeading>
+      {paragraphs.map(({ offset, text }) => (
         <Text className="m-0 mb-4 text-base whitespace-pre-line text-neutral-700" key={offset}>
           {text}
         </Text>

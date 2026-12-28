@@ -1,20 +1,15 @@
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { formattedText, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import {
-  LESSON_ACCESS,
-  LESSON_FORMAT,
-  LESSON_MUTATION_KEYS,
-  LESSON_SAVED_TOAST_ID,
-  LESSON_STATUS,
-} from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
+import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import type { createLessonMutation } from "~/src/modules/lesson/use-cases/create-lesson"
-import { VIDEO_UPLOAD_FORMAT_NAMES } from "~/src/modules/video-upload/video-upload.constants"
+import { VIDEO_UPLOAD } from "~/src/modules/video-upload/video-upload.constants"
 
 import { fill } from "~/src/lib/testing/lib/fill"
 import { present } from "~/src/lib/testing/lib/present"
@@ -32,11 +27,11 @@ import adminLabels from "~/messages/en-US/pages.admin.json"
 
 const mocks = vi.hoisted(() => ({
   createLesson: vi.fn<NonNullable<typeof createLessonMutation.mutationFn>>(),
-  uploadLessonVideo: vi.fn<(options: { file: File; lessonId: string }) => Promise<void>>(),
+  uploadLessonVideo: vi.fn<(options: { file: File; lessonId: Lesson["select"]["id"] }) => Promise<void>>(),
 }))
 
 vi.mock(import("~/src/modules/lesson/use-cases/create-lesson"), () => ({
-  createLessonMutation: { mutationFn: mocks.createLesson, mutationKey: LESSON_MUTATION_KEYS.CREATE },
+  createLessonMutation: { mutationFn: mocks.createLesson, mutationKey: LESSON.MUTATION_KEYS.CREATE },
 }))
 vi.mock(import("~/src/modules/video-upload/video-upload.transfer"), async (importOriginal) => ({
   ...(await importOriginal()),
@@ -93,7 +88,7 @@ const fillPolishSummary = async ({
   await user.click(screen.getByRole("button", { name: adminLabels.components.formLanguages.panel.open }))
   const panel = await screen.findByRole("dialog", { name: adminLabels.components.formLanguages.panel.title })
   await user.click(within(panel).getByRole("tab", { name: new RegExp(`^${labels.lesson.summary}`, "u") }))
-  await user.click(within(panel).getByLabelText(locales["pl-PL"]))
+  await user.click(within(panel).getByLabelText(locales[I18N.SUPPORTED_LOCALE.PL_PL]))
   await user.paste(text)
   await user.click(within(panel).getByRole("button", { name: adminLabels.components.formLanguages.panel.done }))
 }
@@ -103,10 +98,6 @@ beforeEach(() => {
   mocks.uploadLessonVideo.mockResolvedValue()
   vi.spyOn(toast, "success").mockReturnValue(0)
   vi.spyOn(toast, "error").mockReturnValue(0)
-})
-
-afterEach(() => {
-  vi.restoreAllMocks()
 })
 
 describe("lesson dialog", () => {
@@ -126,18 +117,18 @@ describe("lesson dialog", () => {
     await user.click(within(dialog).getByRole("button", { name: labels.lesson.save }))
 
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledWith(labels.lesson.savedUploading, { id: LESSON_SAVED_TOAST_ID })
+      expect(toast.success).toHaveBeenCalledWith(labels.lesson.savedUploading, { id: LESSON.SAVED_TOAST_ID })
     })
 
     expect(mocks.createLesson).toHaveBeenCalledWith(
       {
-        access: LESSON_ACCESS.ACCOUNT,
+        access: LESSON.ACCESS.ACCOUNT,
         chapterId: CHAPTER_ID,
-        format: LESSON_FORMAT.VIDEO,
+        format: LESSON.FORMAT.VIDEO,
         slug: "checkout",
-        status: LESSON_STATUS.DRAFT,
-        summary: { "en-US": "Paying.", "pl-PL": "Płacenie." },
-        title: { "en-US": "Checkout" },
+        status: LESSON.STATUS.DRAFT,
+        summary: { [I18N.SUPPORTED_LOCALE.EN_US]: "Paying.", [I18N.SUPPORTED_LOCALE.PL_PL]: "Płacenie." },
+        title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Checkout" },
       },
       expect.anything(),
     )
@@ -167,16 +158,16 @@ describe("lesson dialog", () => {
     await user.click(within(dialog).getByRole("button", { name: labels.lesson.save }))
 
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledWith(labels.lesson.saved, { id: LESSON_SAVED_TOAST_ID })
+      expect(toast.success).toHaveBeenCalledWith(labels.lesson.saved, { id: LESSON.SAVED_TOAST_ID })
     })
 
-    expect(mocks.createLesson).toHaveBeenCalledWith(expect.objectContaining({ format: LESSON_FORMAT.TEXT }), expect.anything())
+    expect(mocks.createLesson).toHaveBeenCalledWith(expect.objectContaining({ format: LESSON.FORMAT.TEXT }), expect.anything())
     expect(mocks.uploadLessonVideo).not.toHaveBeenCalled()
   })
 
   it("uploads the recording chosen after another one was removed, and checks it like the first", async () => {
     const { dialog, user } = await renderDialog()
-    const types = new Intl.ListFormat(I18N.DEFAULT_LOCALE, { type: "disjunction" }).format(VIDEO_UPLOAD_FORMAT_NAMES)
+    const types = new Intl.ListFormat(I18N.DEFAULT_LOCALE, { type: "disjunction" }).format(VIDEO_UPLOAD.FORMAT_NAMES)
     const second = new File(["take two"], "second.mp4", { type: "video/mp4" })
 
     await fill({ field: within(dialog).getByLabelText(labels.lesson.summary), text: "Paying.", user })

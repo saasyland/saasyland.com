@@ -3,12 +3,11 @@ import { type JSX, useState } from "react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { hasPermission } from "~/src/integrations/better-auth/auth.access"
+import { TWO_FACTOR } from "~/src/modules/two-factor/two-factor.constants"
+import type { TwoFactor } from "~/src/modules/two-factor/two-factor.types"
 
-import { TWO_FACTOR_INTENT, type TwoFactorIntent } from "~/src/modules/two-factor/two-factor.constants"
-
-import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
-import { useRole } from "~/src/hooks/use-role"
+import { useAuthRedirect } from "~/src/hooks/auth/use-auth-redirect"
+import { usePermission } from "~/src/hooks/auth/use-permission"
 
 import { Dialog, DialogDescription, DialogHeader, DialogTitle } from "~/src/presentation/components/shadcn/dialog"
 
@@ -18,15 +17,14 @@ import { TwoFactorVerifyStep } from "~/src/presentation/components/custom/settin
 
 import { APP_NAME } from "~/src/presentation/branding"
 
-type TwoFactorStep =
-  | { readonly step: "password" }
-  | { readonly backupCodes: readonly string[]; readonly step: "verify"; readonly totpUri: string }
-  | { readonly backupCodes: readonly string[]; readonly step: "codes" }
-
-const PASSWORD_STEP = { step: "password" } as const
+const TWO_FACTOR_STEP = {
+  CODES: "codes",
+  PASSWORD: "password",
+  VERIFY: "verify",
+} as const
 
 interface TwoFactorDialogProps {
-  readonly intent: TwoFactorIntent
+  readonly intent: TwoFactor["intent"]
   readonly isOpen: boolean
   readonly onClose: () => void
 }
@@ -34,14 +32,18 @@ interface TwoFactorDialogProps {
 export const TwoFactorDialog = ({ intent, isOpen, onClose }: TwoFactorDialogProps): JSX.Element => {
   const t = useTranslations("auth.security.twoFactor")
 
-  const [dialog, setDialog] = useState<TwoFactorStep>(PASSWORD_STEP)
+  const [dialog, setDialog] = useState<
+    | { readonly step: typeof TWO_FACTOR_STEP.PASSWORD }
+    | (TwoFactor["setup"] & { readonly step: typeof TWO_FACTOR_STEP.VERIFY })
+    | (Pick<TwoFactor["setup"], "backupCodes"> & { readonly step: typeof TWO_FACTOR_STEP.CODES })
+  >({ step: TWO_FACTOR_STEP.PASSWORD })
 
   const { finishSignIn } = useAuthRedirect()
-  const role = useRole()
-  const opensConsole = intent === TWO_FACTOR_INTENT.ENABLE && hasPermission({ permission: { admin: ["access"] }, role })
+  const can = usePermission()
+  const opensConsole = intent === TWO_FACTOR.INTENT.ENABLE && can({ admin: ["access"] })
 
   const close = (): void => {
-    setDialog(PASSWORD_STEP)
+    setDialog({ step: TWO_FACTOR_STEP.PASSWORD })
     onClose()
   }
 
@@ -53,44 +55,44 @@ export const TwoFactorDialog = ({ intent, isOpen, onClose }: TwoFactorDialogProp
     }
   }
 
-  const isPasswordStep = dialog.step === "password"
+  const isPasswordStep = dialog.step === TWO_FACTOR_STEP.PASSWORD
 
   return (
-    <Dialog className="sm:max-w-md" isDismissable={dialog.step !== "codes"} isOpen={isOpen} onOpenChange={close}>
+    <Dialog className="sm:max-w-md" isDismissable={dialog.step !== TWO_FACTOR_STEP.CODES} isOpen={isOpen} onOpenChange={close}>
       <DialogHeader>
-        <DialogTitle>{dialog.step === "codes" ? t("backupCodesTitle") : t(`titles.${intent}`)}</DialogTitle>
+        <DialogTitle>{dialog.step === TWO_FACTOR_STEP.CODES ? t("backupCodesTitle") : t(`titles.${intent}`)}</DialogTitle>
         <DialogDescription>
           {isPasswordStep && t(`descriptions.${intent}`, { appName: APP_NAME })}
-          {dialog.step === "verify" && t("descriptions.verify", { appName: APP_NAME })}
-          {dialog.step === "codes" && t("backupCodesDescription")}
+          {dialog.step === TWO_FACTOR_STEP.VERIFY && t("descriptions.verify", { appName: APP_NAME })}
+          {dialog.step === TWO_FACTOR_STEP.CODES && t("backupCodesDescription")}
         </DialogDescription>
       </DialogHeader>
 
       {isPasswordStep && isOpen && (
         <TwoFactorPasswordStep
           intent={intent}
-          onBackupCodes={(backupCodes) => {
-            setDialog({ backupCodes, step: "codes" })
+          onBackupCodes={({ backupCodes }) => {
+            setDialog({ backupCodes, step: TWO_FACTOR_STEP.CODES })
           }}
           onDisabled={close}
-          onEnabled={({ backupCodes, totpUri }) => {
-            setDialog({ backupCodes, step: "verify", totpUri })
+          onEnabled={(setup) => {
+            setDialog({ ...setup, step: TWO_FACTOR_STEP.VERIFY })
           }}
         />
       )}
-      {dialog.step === "verify" && (
+      {dialog.step === TWO_FACTOR_STEP.VERIFY && (
         <TwoFactorVerifyStep
           onVerified={() => {
             if (!opensConsole) {
               toast.success(t("enabled"))
             }
 
-            setDialog({ backupCodes: dialog.backupCodes, step: "codes" })
+            setDialog({ backupCodes: dialog.backupCodes, step: TWO_FACTOR_STEP.CODES })
           }}
-          totpUri={dialog.totpUri}
+          totpURI={dialog.totpURI}
         />
       )}
-      {dialog.step === "codes" && <BackupCodes backupCodes={dialog.backupCodes} onDone={finish} />}
+      {dialog.step === TWO_FACTOR_STEP.CODES && <BackupCodes backupCodes={dialog.backupCodes} onDone={finish} />}
     </Dialog>
   )
 }

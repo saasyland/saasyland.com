@@ -1,33 +1,22 @@
 import { join } from "node:path"
-import * as zod from "zod"
+
+import type { Testing } from "~/src/modules/_core/types/testing"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
-import { type FakeExecutable, createFakeExecutable } from "~/src/lib/testing/lib/fake-executable"
+import { createFakeExecutable } from "~/src/lib/testing/lib/fake-executable"
 import { readJsonLines } from "~/src/lib/testing/lib/json-lines"
 
 const INPUTS_FILE = "inputs.jsonl"
 const UNEXPECTED_CALL_STATUS = 97
 
-const inputsSchema = zod.array(zod.string())
-
-export interface ScriptedAnswer {
-  readonly args: readonly string[]
-  readonly readsInput?: boolean
-  readonly status?: number
-  readonly stdout?: string
-}
-
-export interface ScriptedExecutable extends FakeExecutable {
-  readonly inputs: () => string[]
-}
-
 export const createScriptedExecutable = ({
   answers,
   name,
 }: {
-  readonly answers: readonly ScriptedAnswer[]
+  readonly answers: readonly Testing["scriptedAnswer"][]
   readonly name: string
-}): ScriptedExecutable => {
+}): Testing["scriptedExecutable"] => {
   const inputs = join(createContentDirectory({ [INPUTS_FILE]: "" }), INPUTS_FILE)
   const fake = createFakeExecutable({
     name,
@@ -47,6 +36,6 @@ process.exit(answer.status ?? 0)`,
   return {
     ...fake,
 
-    inputs: () => inputsSchema.parse(readJsonLines(inputs)),
+    inputs: () => testingZodSchemas.texts.parse(readJsonLines(inputs)),
   }
 }

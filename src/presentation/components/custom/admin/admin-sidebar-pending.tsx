@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { useAdminNavigation } from "~/src/hooks/use-admin-navigation"
+import { useAdminNavigation } from "~/src/hooks/admin/use-admin-navigation"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 

@@ -1,18 +1,18 @@
 import { screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
-import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
-import { MILLISECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
-import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
+import { TIME } from "~/src/modules/_core/constants/time"
+import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
 import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
 
 import { present } from "~/src/lib/testing/lib/present"
 
-import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixture-date"
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
+import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixtures/date"
 import { RecentActivity } from "~/src/presentation/components/custom/admin/dashboard/recent-activity"
 
 import dashboardMessages from "~/messages/en-US/pages.admin.dashboard.json"
@@ -21,12 +21,12 @@ import auditLogMessages from "~/messages/en-US/pages.admin.users.audit-log.json"
 const labels = dashboardMessages.activity
 
 const ENTRY = {
-  action: AUDIT_LOG_ACTION.BAN,
+  action: AUDIT_LOG.ACTION.BAN,
   actorId: "ada",
   banExpiresAt: null,
   banReason: null,
   country: null,
-  createdAt: new Date(fixtureDate.getTime() - 5 * MILLISECONDS_PER_MINUTE),
+  createdAt: new Date(fixtureDate.getTime() - 5 * TIME.MILLISECONDS_PER_MINUTE),
   id: "entry-ban",
   role: null,
   targetId: "grace",
@@ -38,10 +38,13 @@ const GRACE = { email: "grace@example.com", name: "Grace Hopper" }
 
 const renderPanel = (rows: readonly AuditLog["listRow"][]) => {
   const queryClient = adminQueryClient()
-  queryClient.setQueryData(getAuditLogPageQuery({ pageSize: PREVIEW_PAGE_SIZE }).queryKey, { rows: [...rows], total: rows.length })
+  queryClient.setQueryData(getAuditLogPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW }).queryKey, {
+    rows: [...rows],
+    total: rows.length,
+  })
   queryClient
     .getQueryCache()
-    .find({ queryKey: getAuditLogPageQuery({ pageSize: PREVIEW_PAGE_SIZE }).queryKey })
+    .find({ queryKey: getAuditLogPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW }).queryKey })
     ?.setState({ dataUpdatedAt: fixtureDate.getTime() })
 
   return renderAdmin({ queryClient, ui: <RecentActivity /> })
@@ -51,14 +54,14 @@ describe("recent activity", () => {
   it("lists the latest entries with their action, target, actor and time, and leads to the audit log", () => {
     renderPanel([
       { ...ENTRY, actor: ADA, target: GRACE },
-      { ...ENTRY, action: AUDIT_LOG_ACTION.REFUND, actor: ADA, id: "entry-refund", target: undefined, targetId: "ord_refunded" },
+      { ...ENTRY, action: AUDIT_LOG.ACTION.REFUND, actor: ADA, id: "entry-refund", target: undefined, targetId: "ord_refunded" },
       {
         ...ENTRY,
-        action: AUDIT_LOG_ACTION.SET_ROLE,
+        action: AUDIT_LOG.ACTION.SET_ROLE,
         actor: undefined,
         actorId: "gone",
         id: "entry-role",
-        role: ROLE_CODES.ADMIN,
+        role: AUTH.ROLE.ADMIN,
         target: undefined,
         targetId: "removed",
       },

@@ -5,7 +5,7 @@ metaDescription: "Qué hace hoy cada funcionalidad de SaaSy Land, del inicio de 
 metaTitle: "Funcionalidades: qué hace cada una y dónde está"
 ---
 
-Cada página de este capítulo describe el código de saasyland.com tal como es: el sitio, el área de clientes y la consola de administración con los que se vende SaaSy Land. Un proyecto que genera la CLI contiene lo que admiten hoy las plantillas de la CLI, que se enumeran en [CLI](/docs/cli), y en los proyectos generados la facturación depende de `BILLING_GENERATION` en `src/data/marketing.ts`, que hoy vale <RepositoryFact name="billingGeneration" />. Una funcionalidad está **activa** cuando lee o escribe datos reales mediante un caso de uso de un módulo, Better Auth o Polar. Todas las pantallas de administración están activas: una pantalla cuyos datos aún no tienen origen no se construye, y una regla de lint mantiene los datos de demostración fuera del código de administración (consulta [Panel de administración](/docs/features/admin-dashboard#real-data-only)).
+Cada página de este capítulo describe el código de saasyland.com tal como es: el sitio, el área de clientes y la consola de administración con los que se vende SaaSy Land. Un proyecto que genera la CLI contiene lo que admiten hoy las plantillas de la CLI, que se enumeran en [CLI](/docs/cli), y en los proyectos generados la facturación depende de `CLI.BILLING_GENERATION` en `src/modules/_core/constants/cli.ts`, que hoy vale <RepositoryFact name="billingGeneration" />. Una funcionalidad está **activa** cuando lee o escribe datos reales mediante un caso de uso de un módulo, Better Auth o Polar. Todas las pantallas de administración están activas: una pantalla cuyos datos aún no tienen origen no se construye, y una regla de lint mantiene los datos de demostración fuera del código de administración (consulta [Panel de administración](/docs/features/admin-dashboard#real-data-only)).
 
 ## Activas
 
@@ -19,7 +19,7 @@ Cada página de este capítulo describe el código de saasyland.com tal como es:
 
 ## En camino
 
-- Afiliados: el [Programa de afiliados](/docs/features/affiliates), cuyo estado en `AFFILIATE_PROGRAM` es <RepositoryFact name="affiliateProgram" />. Sus condiciones están publicadas en `/affiliates` y, cuando se abra, Affonso registrará los referidos y los vinculará al pedido de Polar.
+- Afiliados: el [Programa de afiliados](/docs/features/affiliates), cuyo estado en `AFFONSO.PROGRAM` es <RepositoryFact name="affiliateProgram" />. Sus condiciones están publicadas en `/affiliates` y, cuando se abra, Affonso registrará los referidos y los vinculará al pedido de Polar.
 
 ## En este capítulo
 

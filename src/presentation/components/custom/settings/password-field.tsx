@@ -1,7 +1,9 @@
-import type { ComponentProps, JSX } from "react"
+import type { JSX } from "react"
 
-import { AUTH_VALIDATION_PARAMS } from "~/src/integrations/better-auth/auth.constants"
-import { type StringField, fieldErrorMessage, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { fieldErrorMessage, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
+import type { Form } from "~/src/integrations/tanstack-form/form.types"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
 
@@ -11,39 +13,36 @@ import { ValidationFieldError } from "~/src/presentation/components/custom/feedb
 
 const REQUIREMENTS_ID = "settings-password-requirements"
 
-interface PasswordFieldProps extends ComponentProps<typeof PasswordInput> {
-  readonly autoComplete: "current-password" | "new-password"
-  readonly field: StringField & { readonly state: { readonly value: string } }
+interface PasswordFieldProps {
+  readonly field: Form["choiceField"] & Form["stringField"]
+  readonly isNew?: boolean
   readonly label: string
 }
 
-export const PasswordField = ({ autoComplete, field, id, label, ...props }: PasswordFieldProps): JSX.Element => {
-  const inputId = id ?? field.name
+export const PasswordField = ({ field, isNew = false, label }: PasswordFieldProps): JSX.Element => {
   const isInvalid = isFieldInvalid(field)
-  const isNew = autoComplete === "new-password"
 
   return (
     <Field data-invalid={isInvalid}>
-      <FieldLabel htmlFor={inputId}>{label}</FieldLabel>
+      <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
       <PasswordInput
-        aria-describedby={isNew ? `${inputId}-error ${REQUIREMENTS_ID}` : `${inputId}-error`}
+        aria-describedby={isNew ? `${field.name}-error ${REQUIREMENTS_ID}` : `${field.name}-error`}
         aria-invalid={isInvalid}
-        autoComplete={autoComplete}
-        id={inputId}
+        autoComplete={isNew ? "new-password" : "current-password"}
+        id={field.name}
         name={field.name}
         onBlur={field.handleBlur}
         onChange={(event) => {
           field.handleChange(event.target.value)
         }}
         value={field.state.value}
-        {...props}
       />
       {isInvalid && (
         <ValidationFieldError
-          id={`${inputId}-error`}
+          id={`${field.name}-error`}
           message={fieldErrorMessage(field.state.meta.errors)}
-          namespace="auth.validations"
-          params={AUTH_VALIDATION_PARAMS}
+          namespace={NAMESPACES.AUTH.VALIDATIONS}
+          values={AUTH.LIMITS}
         />
       )}
       {isNew && <PasswordRequirements id={REQUIREMENTS_ID} password={field.state.value} />}

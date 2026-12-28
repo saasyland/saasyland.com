@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { FUNNEL_STEPS } from "~/src/data/admin-analytics"
+import { ANALYTICS } from "~/src/modules/_core/constants/analytics"
 
 import { Card } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
@@ -11,7 +11,7 @@ export const SalesFunnelPending = (): JSX.Element => (
   <Card className="flex flex-col gap-5 p-5">
     <AnalyticsHeadingPending />
     <ol className="flex flex-col gap-4">
-      {FUNNEL_STEPS.map((step) => (
+      {ANALYTICS.FUNNEL_STEPS.map((step) => (
         <li className="flex flex-col gap-3" key={step}>
           <div className="flex justify-between">
             <Skeleton className="h-lh w-40 scale-y-70 text-sm" />

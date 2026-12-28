@@ -1,6 +1,4 @@
-import { GITHUB_CHECK_CONCLUSION } from "~/src/integrations/github/github.constants"
-
-import { RULE_TYPE } from "~/src/lib/ci/commit-checks"
+import { GITHUB } from "~/src/integrations/github/github.constants"
 
 export const REQUIRED_CHECK = {
   E2E: "Build and E2E / Build and E2E (chromium)",
@@ -18,8 +16,8 @@ export const BRANCH_RULES = [
       required_status_checks: REQUIRED_CHECKS.map((context) => ({ context, integration_id: 15_368 })),
       strict_required_status_checks_policy: false,
     },
-    type: RULE_TYPE.REQUIRED_STATUS_CHECKS,
+    type: GITHUB.RULE_TYPE.REQUIRED_STATUS_CHECKS,
   },
 ]
 
-export const PASSED_CHECK_RUNS = REQUIRED_CHECKS.map((name) => ({ conclusion: GITHUB_CHECK_CONCLUSION.SUCCESS, name }))
+export const PASSED_CHECK_RUNS = REQUIRED_CHECKS.map((name) => ({ conclusion: GITHUB.CHECK.CONCLUSION.SUCCESS, name }))

@@ -1,43 +1,36 @@
 import type { JSX } from "react"
 
-import { createTranslator } from "use-intl"
+import { useTranslations } from "use-intl"
 
-import { EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.constants"
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
-import type emailMessages from "~/messages/en-US/emails.reset-password-email.json"
+import type { User } from "~/src/modules/user/user.types"
+
 import { APP_NAME } from "~/src/presentation/branding"
-import { EmailActionLayout } from "~/src/presentation/emails/_components/email-action-layout"
+import { EmailBrandHeader } from "~/src/presentation/emails/_components/email-brand-header"
+import { EmailButton } from "~/src/presentation/emails/_components/email-button"
+import { EmailFallbackLink } from "~/src/presentation/emails/_components/email-fallback-link"
+import { EmailHeading } from "~/src/presentation/emails/_components/email-heading"
+import { EmailLayout } from "~/src/presentation/emails/_components/email-layout"
 import { EmailText } from "~/src/presentation/emails/_components/email-text"
 
-export const RESET_PASSWORD_NAMESPACE = "emails.reset-password-email"
-
 interface ResetPasswordEmailProps {
-  readonly locale: SupportedLocale
-  readonly messages: typeof emailMessages
-  readonly name: string
+  readonly name: User["select"]["name"]
   readonly resetPasswordUrl: string
 }
 
-export const ResetPasswordEmail = ({ messages, locale, name, resetPasswordUrl }: Readonly<ResetPasswordEmailProps>): JSX.Element => {
-  const t = createTranslator({
-    locale,
-    messages: { emails: { "reset-password-email": messages } },
-    namespace: RESET_PASSWORD_NAMESPACE,
-  })
+export const ResetPasswordEmail = ({ name, resetPasswordUrl }: ResetPasswordEmailProps): JSX.Element => {
+  const t = useTranslations("emails.reset-password-email")
 
   return (
-    <EmailActionLayout
-      action={t("button")}
-      expiry={t("expiry", { hours: EMAIL_LINK_LIFETIME_HOURS })}
-      fallback={t("fallback")}
-      footer={t("footer")}
-      heading={t("heading")}
-      lang={locale}
-      preview={t("preview", { appName: APP_NAME })}
-      url={resetPasswordUrl}
-    >
+    <EmailLayout preview={t("preview", { appName: APP_NAME })}>
+      <EmailBrandHeader />
+      <EmailHeading>{t("heading")}</EmailHeading>
       <EmailText variant="lead">{t("body", { name })}</EmailText>
-    </EmailActionLayout>
+      <EmailButton href={resetPasswordUrl}>{t("button")}</EmailButton>
+      <EmailText variant="note">{t("expiry", { hours: AUTH.EMAIL_LINK_LIFETIME_HOURS })}</EmailText>
+      <EmailFallbackLink url={resetPasswordUrl}>{t("fallback")}</EmailFallbackLink>
+      <EmailText variant="footer">{t("footer")}</EmailText>
+    </EmailLayout>
   )
 }

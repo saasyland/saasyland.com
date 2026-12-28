@@ -13,14 +13,14 @@ import {
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { COUNTRY_HEADER } from "~/src/modules/_core/constants/api"
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
-import { ACCOUNT_EMAIL_PURPOSE } from "~/src/modules/account/account.constants"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
+import { TESTING } from "~/src/modules/_core/constants/testing"
+import { ACCOUNT } from "~/src/modules/account/account.constants"
 import { session } from "~/src/modules/session/session.schema"
 import { user } from "~/src/modules/user/user.schema"
 
 import { present } from "~/src/lib/testing/lib/present"
-import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
 import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
 import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
@@ -43,8 +43,8 @@ describe("password change notice", () => {
   it("emails the account in the page's language once the password changed", async () => {
     const { account, headers } = await signUpAndVerify()
     vi.mocked(getRequest).mockReturnValue(
-      new Request(`${TEST_APP_URL}/_serverFn/change-password`, {
-        headers: { referer: `${TEST_APP_URL}/pl-PL${ROUTES.APP.SETTINGS.INDEX}` },
+      new Request(`${TESTING.APP_URL}/_serverFn/change-password`, {
+        headers: { referer: `${TESTING.APP_URL}/pl-PL${ROUTES.APP.SETTINGS.INDEX}` },
       }),
     )
 
@@ -56,7 +56,7 @@ describe("password change notice", () => {
 
     const notice = getSentEmails(account.email).at(-1)
 
-    expect(notice?.idempotencyKey?.startsWith(`${ACCOUNT_EMAIL_PURPOSE.PASSWORD_CHANGED}/`)).toBe(true)
+    expect(notice?.idempotencyKey?.startsWith(`${ACCOUNT.EMAIL_PURPOSE.PASSWORD_CHANGED}/`)).toBe(true)
     expect(notice?.html).toContain('lang="pl-PL"')
   })
 
@@ -120,7 +120,7 @@ describe("session location", () => {
     { country: "T1", expected: null },
   ])("records the country $country that Cloudflare names as $expected", async ({ country, expected }) => {
     const headers = browserHeaders()
-    headers.set(COUNTRY_HEADER, country)
+    headers.set(HTTP.HEADER.COUNTRY, country)
 
     await expect(countryAfterSignIn(headers)).resolves.toBe(expected)
   })

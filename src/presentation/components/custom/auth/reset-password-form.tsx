@@ -7,17 +7,17 @@ import { Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { AUTH_VALIDATION_PARAMS } from "~/src/integrations/better-auth/auth.constants"
-import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { showFieldError, submitForm } from "~/src/integrations/tanstack-form/form.submit"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
+import { SESSION } from "~/src/modules/session/session.constants"
 import { resetPasswordMutation } from "~/src/modules/verification/use-cases/reset-password"
 import { verificationZodSchemas } from "~/src/modules/verification/verification.zod"
 
-import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useAuthRedirect } from "~/src/hooks/auth/use-auth-redirect"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
@@ -31,9 +31,9 @@ import { AUTH_FIELD_CLASSES } from "~/src/presentation/styles/classes/auth"
 
 import { ROUTES } from "~/src/routes"
 
-const INVALID_LINK_CODE = "INVALID_TOKEN" satisfies keyof typeof AUTH_ERRORS
+const INVALID_LINK_CODE = "INVALID_TOKEN" satisfies keyof typeof AUTH.ERRORS
 
-const ERRORS_SHOWN_ELSEWHERE = new Set<string>([AUTH_ERRORS.INVALID_TOKEN, AUTH_ERRORS.PASSWORD_COMPROMISED])
+const ERRORS_SHOWN_ELSEWHERE = new Set<string>([AUTH.ERRORS.INVALID_TOKEN, AUTH.ERRORS.PASSWORD_COMPROMISED])
 
 const route = getRouteApi("/auth/reset-password")
 
@@ -50,7 +50,7 @@ export const ResetPasswordForm = (): JSX.Element => {
     ...resetPasswordMutation,
 
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEYS.ALL })
+      await queryClient.invalidateQueries({ queryKey: SESSION.QUERY_KEYS.ALL })
       toast.success(t("success"), { position: "top-center" })
       await router.navigate({ search: { redirect }, to: ROUTES.AUTH.SIGN_IN })
     },
@@ -65,13 +65,13 @@ export const ResetPasswordForm = (): JSX.Element => {
         { ...value, token },
         {
           onError: (error) => {
-            if (error.message === AUTH_ERRORS.INVALID_TOKEN) {
+            if (error.message === AUTH.ERRORS.INVALID_TOKEN) {
               void router.navigate({ replace: true, search: { error: INVALID_LINK_CODE, redirect }, to: ROUTES.AUTH.RESET_PASSWORD })
 
               return
             }
 
-            if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
+            if (error.message === AUTH.ERRORS.PASSWORD_COMPROMISED) {
               showFieldError({
                 fieldError: { controlId: "reset-password-password", field: "password", message: error.message },
                 form: formApi,
@@ -120,8 +120,8 @@ export const ResetPasswordForm = (): JSX.Element => {
                 <ValidationFieldError
                   id="reset-password-password-error"
                   message={fieldErrorMessage(field.state.meta.errors)}
-                  namespace="auth.validations"
-                  params={AUTH_VALIDATION_PARAMS}
+                  namespace={NAMESPACES.AUTH.VALIDATIONS}
+                  values={AUTH.LIMITS}
                 />
               )}
             </Field>

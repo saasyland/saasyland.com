@@ -4,9 +4,9 @@ import userEvent from "@testing-library/user-event"
 import { createTranslator } from "use-intl"
 import { describe, expect, it } from "vite-plus/test"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 import type { License } from "~/src/modules/license/license.types"
 import { userActivationsQuery } from "~/src/modules/license/use-cases/get-user-activations"
 
@@ -20,7 +20,12 @@ import labels from "~/messages/en-US/pages.admin.users.license.json"
 const ACCOUNTS = ["ada", "grace", "alan", "edsger"]
 const ACTIVATED_AT = new Date("2026-11-12T09:00:00.000Z")
 
-const t = createTranslator({ formats: I18N.FORMATS, locale: "en-US", messages: labels, timeZone: I18N.DEFAULT_TIMEZONE })
+const t = createTranslator({
+  formats: I18N.FORMATS,
+  locale: I18N.SUPPORTED_LOCALE.EN_US,
+  messages: labels,
+  timeZone: I18N.DEFAULT_TIMEZONE,
+})
 
 const MACHINES: License["userMachines"][] = [
   {

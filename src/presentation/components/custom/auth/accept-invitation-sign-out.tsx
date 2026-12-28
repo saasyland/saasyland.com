@@ -8,7 +8,7 @@ import { refreshUserData } from "~/src/integrations/better-auth/auth.session"
 
 import { signOutUserMutation } from "~/src/modules/account/use-cases/sign-out-user"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 

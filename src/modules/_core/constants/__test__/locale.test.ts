@@ -1,20 +1,16 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { LOCALES, TEXT_DIRECTION } from "~/src/modules/_core/constants/locale"
-import { getLocaleDirection, getLocaleName } from "~/src/modules/_core/utils/locale"
-
-afterEach(() => {
-  vi.restoreAllMocks()
-})
+import { COUNTRIES } from "~/src/modules/_core/constants/country"
+import { LOCALES } from "~/src/modules/_core/constants/locale"
 
 describe("locale catalog", () => {
   it("keeps locale codes unique and BCP 47 shaped", () => {
     expect(new Set(LOCALES.map(({ code }) => code)).size).toBe(LOCALES.length)
 
-    for (const locale of LOCALES) {
-      expect(locale.code).toMatch(/^[a-z]{2}-[A-Z]{2}$/u)
+    for (const { code } of LOCALES) {
+      expect(code).toMatch(/^[a-z]{2}-[A-Z]{2}$/u)
     }
   })
 
@@ -24,22 +20,9 @@ describe("locale catalog", () => {
     expect(I18N.SUPPORTED_LOCALES.filter((locale) => !codes.has(locale))).toStrictEqual([])
   })
 
-  it("resolves text direction with an ltr fallback", () => {
-    expect(getLocaleDirection("ar-SA")).toBe(TEXT_DIRECTION.RIGHT_TO_LEFT)
-    expect(getLocaleDirection("en-US")).toBe(TEXT_DIRECTION.LEFT_TO_RIGHT)
-    expect(getLocaleDirection("xx-XX")).toBe(TEXT_DIRECTION.LEFT_TO_RIGHT)
-  })
+  it("references only countries that exist in the country catalog", () => {
+    const countries = new Set<string>(COUNTRIES.map(({ alpha2 }) => alpha2))
 
-  it("names each language in its own language with a leading capital", () => {
-    expect(getLocaleName("pl-PL")).toBe("Polski")
-    expect(getLocaleName("de-DE")).toBe("Deutsch")
-    expect(getLocaleName("en-US")).toBe("English")
-  })
-
-  it("falls back to the locale code when the runtime has no display name", () => {
-    const of = vi.spyOn(Intl.DisplayNames.prototype, "of").mockReturnValue(undefined)
-
-    expect(getLocaleName("pl-PL")).toBe("Pl-PL")
-    expect(of).toHaveBeenCalledExactlyOnceWith("pl")
+    expect(LOCALES.filter(({ regionAlpha2 }) => !countries.has(regionAlpha2))).toStrictEqual([])
   })
 })

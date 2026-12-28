@@ -10,11 +10,6 @@ interface Module {
   readonly source: string
 }
 
-interface BoundaryCheck {
-  readonly at: string
-  readonly passesOn: boolean
-}
-
 type Modules = ReadonlyMap<string, Module>
 
 type Fallback = ESTree.Expression | null
@@ -139,10 +134,10 @@ const passesStaleBuildsOn = ({
   const [first] = fn.body?.type === "BlockStatement" ? fn.body.body : []
 
   return (
-    name !== "" &&
+    Boolean(name) &&
     importsCheck(module) &&
     first?.type === "IfStatement" &&
-    first.alternate === null &&
+    !first.alternate &&
     first.test.type === "CallExpression" &&
     first.test.callee.type === "Identifier" &&
     first.test.callee.name === STALE_BUILD_CHECK &&
@@ -243,13 +238,18 @@ const passesOn = ({ module, modules, node, seen }: Walk & { readonly module: Mod
   return candidates.length > 0 && candidates.every((candidate) => passesOn({ ...visited, module, node: candidate }))
 }
 
-const checkBoundaries = (sources: ReadonlyMap<string, string>): BoundaryCheck[] => {
+const checkBoundaries = (
+  sources: ReadonlyMap<string, string>,
+): {
+  readonly at: string
+  readonly passesOn: boolean
+}[] => {
   const modules: Modules = new Map([...sources].map(([file, source]) => [file, parseModule({ file, source })]))
 
   return [...modules.values()].flatMap((module) =>
     fallbacksIn(module).map(([boundary, fallback]) => ({
       at: at({ module, node: boundary }),
-      passesOn: fallback !== null && passesOn({ module, modules, node: fallback, seen: new Set() }),
+      passesOn: Boolean(fallback && passesOn({ module, modules, node: fallback, seen: new Set() })),
     })),
   )
 }
@@ -335,7 +335,7 @@ describe("error boundaries and stale builds", () => {
         "src/presentation/components/custom/admin/dashboard/charts.tsx",
         "src/presentation/components/custom/admin/dashboard/panels.tsx",
         "src/presentation/components/custom/admin/dashboard/stats.tsx",
-        "src/router.tsx",
+        "src/router.ts",
         "src/routes/_site._marketing.newsletter.confirm.tsx",
         "src/routes/_site._marketing.newsletter.unsubscribe.tsx",
       ]),

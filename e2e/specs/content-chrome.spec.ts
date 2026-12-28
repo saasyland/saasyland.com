@@ -2,23 +2,26 @@ import type { Locator, Page } from "@playwright/test"
 import { uiTranslations } from "fumadocs-ui/i18n"
 import { readFileSync, readdirSync } from "node:fs"
 import { setTimeout as delay } from "node:timers/promises"
-import * as zod from "zod"
 
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { DOCS_CONTENT_ID, SITE_CONTENT_ID } from "~/src/modules/_core/constants/element-ids"
-import { BUILD_FILES_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
 
 import { TEST_COURSE, TEST_QUALITY_CHAPTER } from "~/e2e/data/courses"
 import { DESKTOP_VIEWPORT, LAPTOP_VIEWPORT, PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
+import { boxOf } from "~/e2e/fixtures/box"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { expect, test } from "~/e2e/fixtures/test"
 import { BasePage, tabToLinksKey } from "~/e2e/pages/base-page"
 import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-const LOCALES = ["pl-PL", "de-DE"] as const satisfies readonly SupportedLocale[]
+const LOCALES = [I18N.SUPPORTED_LOCALE.PL_PL, I18N.SUPPORTED_LOCALE.DE_DE] as const satisfies readonly I18n["locale"][]
 const VIEWPORTS = [DESKTOP_VIEWPORT, PHONE_VIEWPORT] as const
 const WIDE_VIEWPORTS = [
   LAPTOP_VIEWPORT,
@@ -41,10 +44,10 @@ const DOCS_PAGE = `${ROUTES.DOCS.INDEX}/features/authentication`
 const BLOG_POST = `${ROUTES.BLOG.INDEX}/better-t-stack-vs-saas-starter-kit`
 const TAGGED_POST = "ai-coding-agents-repository-readiness"
 const LONG_HEADING_PAGES = [
-  { locale: "de-DE", path: `${ROUTES.BLOG.INDEX}/vercel-vs-cloudflare` },
-  { locale: "ja-JP", path: `${ROUTES.BLOG.INDEX}/ai-coding-agents-repository-readiness` },
-  { locale: "ja-JP", path: `${ROUTES.DOCS.INDEX}/architecture/providers` },
-] as const satisfies readonly { locale: SupportedLocale; path: string }[]
+  { locale: I18N.SUPPORTED_LOCALE.DE_DE, path: `${ROUTES.BLOG.INDEX}/vercel-vs-cloudflare` },
+  { locale: I18N.SUPPORTED_LOCALE.JA_JP, path: `${ROUTES.BLOG.INDEX}/ai-coding-agents-repository-readiness` },
+  { locale: I18N.SUPPORTED_LOCALE.JA_JP, path: `${ROUTES.DOCS.INDEX}/architecture/providers` },
+] as const
 const JAPANESE_HEADING_PAGES = [
   `${ROUTES.BLOG.INDEX}/better-auth-vs-clerk-vs-authjs`,
   `${ROUTES.BLOG.INDEX}/ai-coding-agent-guardrails`,
@@ -62,13 +65,13 @@ const CONTENT_HOLD_MS = 1500
 const REMOVED_CONTENT = "__removedContent"
 const SERVER_CONTENT = "__serverContent"
 const HYDRATING_DOCS_PAGES = [
-  { chunk: new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}authentication\.en-US-[\w-]+\.js$`, "u"), path: DOCS_PAGE },
-  { chunk: new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}index\.en-US-[\w-]+\.js$`, "u"), path: ROUTES.DOCS.INDEX },
+  { chunk: new RegExp(String.raw`${STATIC_FILES.PATH_PREFIX.BUILD}authentication\.en-US-[\w-]+\.js$`, "u"), path: DOCS_PAGE },
+  { chunk: new RegExp(String.raw`${STATIC_FILES.PATH_PREFIX.BUILD}index\.en-US-[\w-]+\.js$`, "u"), path: ROUTES.DOCS.INDEX },
 ] as const
 const SKIP_LINK_PAGES = [
-  { contentId: DOCS_CONTENT_ID, path: DOCS_PAGE },
-  { contentId: SITE_CONTENT_ID, path: BLOG_POST },
-  { contentId: SITE_CONTENT_ID, path: ROUTES.HOME },
+  { contentId: ELEMENT_IDS.DOCS_CONTENT, path: DOCS_PAGE },
+  { contentId: ELEMENT_IDS.SITE_CONTENT, path: BLOG_POST },
+  { contentId: ELEMENT_IDS.SITE_CONTENT, path: ROUTES.HOME },
 ] as const
 
 const NOTES = /(?:\([^()]*\))+$/u
@@ -79,14 +82,7 @@ const TAGS_BLOCK = /^tags:\n(?<block>(?: {2}- .+\n)+)/mu
 const TAG_ITEM = /^ {2}- /u
 const TITLE_LINE = /^title: "(?<title>.+)"$/mu
 
-const treeSchema = zod.record(zod.string(), zod.unknown())
-const blogSchema = zod.object({ tags: zod.record(zod.string(), zod.string()) })
-const contentNavigationSchema = zod.object({ header: zod.object({ docs: zod.string() }) })
-const fumadocsSchema = zod.object({ sidebar: zod.object({ close: zod.string(), collapse: zod.string(), open: zod.string() }) })
-const siteNavigationSchema = zod.object({ getStarted: zod.string(), skipToContent: zod.string() })
-const sonnerSchema = zod.object({ label: zod.string() })
-
-const readMessages = ({ locale, namespace }: { readonly locale: SupportedLocale; readonly namespace: string }): unknown =>
+const readMessages = ({ locale, namespace }: { readonly locale: I18n["locale"]; readonly namespace: string }): unknown =>
   JSON.parse(readFileSync(`messages/${locale}/${namespace}.json`, "utf8"))
 
 const valuesOf = (messages: unknown): string[] => {
@@ -94,10 +90,10 @@ const valuesOf = (messages: unknown): string[] => {
     return [messages]
   }
 
-  return Object.values(treeSchema.parse(messages)).flatMap((nested) => valuesOf(nested))
+  return Object.values(e2eZodSchemas.messageTree.parse(messages)).flatMap((nested) => valuesOf(nested))
 }
 
-const ownMessages = (locale: SupportedLocale): Set<string> =>
+const ownMessages = (locale: I18n["locale"]): Set<string> =>
   new Set(
     readdirSync(`messages/${locale}`)
       .filter((file) => file.endsWith(".json"))
@@ -107,13 +103,7 @@ const ownMessages = (locale: SupportedLocale): Set<string> =>
 const fumadocsEnglishIn = ({ name, role }: { readonly name: string; readonly role: string }): string[] =>
   FUMADOCS_ENGLISH.filter((english) => name === english || (role === "button" && name.startsWith(`${english} `)))
 
-const untranslatedFumadocsNames = async ({
-  locale,
-  page,
-}: {
-  readonly locale: SupportedLocale
-  readonly page: Page
-}): Promise<string[]> => {
+const untranslatedFumadocsNames = async ({ locale, page }: { readonly locale: I18n["locale"]; readonly page: Page }): Promise<string[]> => {
   const own = ownMessages(locale)
   const snapshot = await page.locator("body").ariaSnapshot()
 
@@ -122,7 +112,7 @@ const untranslatedFumadocsNames = async ({
     .flatMap((line) => {
       const { name = "", role = "", text = "" } = SNAPSHOT_LINE.exec(line)?.groups ?? {}
       if (NAMED_ROLES.has(role)) {
-        return [name, text].filter((value) => value !== "").map((value) => ({ name: value.trim(), role }))
+        return [name, text].filter(Boolean).map((value) => ({ name: value.trim(), role }))
       }
 
       return []
@@ -131,13 +121,13 @@ const untranslatedFumadocsNames = async ({
     .map(({ name, role }) => `${role} "${name}"`)
 }
 
-const postSource = ({ locale, slug }: { readonly locale: SupportedLocale; readonly slug: string }): string =>
+const postSource = ({ locale, slug }: { readonly locale: I18n["locale"]; readonly slug: string }): string =>
   readFileSync(`content/blog/${slug}.${locale}.mdx`, "utf8")
 
-const titleOf = ({ locale, slug }: { readonly locale: SupportedLocale; readonly slug: string }): string =>
+const titleOf = ({ locale, slug }: { readonly locale: I18n["locale"]; readonly slug: string }): string =>
   TITLE_LINE.exec(postSource({ locale, slug }))?.groups?.["title"] ?? ""
 
-const tagsOf = ({ locale, slug }: { readonly locale: SupportedLocale; readonly slug: string }): string[] =>
+const tagsOf = ({ locale, slug }: { readonly locale: I18n["locale"]; readonly slug: string }): string[] =>
   (TAGS_BLOCK.exec(postSource({ locale, slug }))?.groups?.["block"] ?? "")
     .split("\n")
     .filter((line) => TAG_ITEM.test(line))
@@ -275,7 +265,7 @@ for (const locale of LOCALES) {
           expect(await untranslatedFumadocsNames({ locale, page }), path).toEqual([])
         }
 
-        const { label } = sonnerSchema.parse(readMessages({ locale, namespace: "components.shadcn.sonner" }))
+        const { label } = e2eZodSchemas.sonnerMessages.parse(readMessages({ locale, namespace: NAMESPACES.COMPONENTS.SHADCN.SONNER }))
         await expect(page.getByRole("region", { name: `${label} ${SONNER_HOTKEY}` })).toHaveCount(1)
       })
     }
@@ -284,7 +274,9 @@ for (const locale of LOCALES) {
       browserName,
       page,
     }) => {
-      const { skipToContent } = siteNavigationSchema.parse(readMessages({ locale, namespace: "components.custom.navigation" }))
+      const { skipToContent } = e2eZodSchemas.siteNavigationMessages.parse(
+        readMessages({ locale, namespace: NAMESPACES.COMPONENTS.CUSTOM.NAVIGATION }),
+      )
       for (const { contentId, path } of SKIP_LINK_PAGES) {
         await visit({ page, path: localizePathname({ locale, pathname: path }) })
         const missing = await page
@@ -302,9 +294,9 @@ for (const locale of LOCALES) {
 
         await page.keyboard.press(tabToLinksKey(browserName))
         await expect(skipLink, path).toBeFocused()
-        const box = await skipLink.boundingBox()
-        expect(box?.width, path).toBeGreaterThan(PIXEL_TOLERANCE)
-        expect(box?.height, path).toBeGreaterThan(PIXEL_TOLERANCE)
+        const box = await boxOf(skipLink)
+        expect(box.width, path).toBeGreaterThan(PIXEL_TOLERANCE)
+        expect(box.height, path).toBeGreaterThan(PIXEL_TOLERANCE)
         await expect(skipLink, path).toHaveCSS("padding", SKIP_LINK_PADDING)
 
         await page.keyboard.press("Enter")
@@ -315,7 +307,7 @@ for (const locale of LOCALES) {
     })
 
     test(`show ${locale} blog tags in the page's language`, async ({ page }) => {
-      const { tags } = blogSchema.parse(readMessages({ locale, namespace: "pages.blog" }))
+      const { tags } = e2eZodSchemas.blogMessages.parse(readMessages({ locale, namespace: NAMESPACES.PAGES.BLOG }))
       const labels = tagsOf({ locale, slug: TAGGED_POST }).map((tag) => tags[tag])
       expect(labels.length).toBeGreaterThan(0)
       const search = new URLSearchParams({ q: titleOf({ locale, slug: TAGGED_POST }) })
@@ -373,37 +365,41 @@ test.describe("docs on a wide screen", () => {
     test(`give the docs the site's frame, line the sidebar and the table of contents up with the header, and fill the space between them with a readable article at ${viewport.width} px`, async ({
       page,
     }) => {
-      const { sidebar } = fumadocsSchema.parse(readMessages({ locale: I18N.DEFAULT_LOCALE, namespace: "fumadocs" }))
-      const { getStarted } = siteNavigationSchema.parse(
-        readMessages({ locale: I18N.DEFAULT_LOCALE, namespace: "components.custom.navigation" }),
+      const { sidebar } = e2eZodSchemas.fumadocsMessages.parse(
+        readMessages({ locale: I18N.DEFAULT_LOCALE, namespace: NAMESPACES.FUMADOCS }),
+      )
+      const { getStarted } = e2eZodSchemas.siteNavigationMessages.parse(
+        readMessages({ locale: I18N.DEFAULT_LOCALE, namespace: NAMESPACES.COMPONENTS.CUSTOM.NAVIGATION }),
       )
       await page.setViewportSize(viewport)
       await visit({ page, path: DOCS_PAGE })
       const banner = page.getByRole("banner")
       const logo = await edgesOf(banner.getByRole("link", { exact: true, name: APP_NAME }))
       const callToAction = await edgesOf(banner.getByRole("link", { exact: true, name: getStarted }))
-
       const header = await edgesOf(banner)
-      const navigation = await edgesOf(banner.getByRole("navigation"))
-      const frame = await edgesOf(page.locator(DOCS_FRAME))
-      const siteWidth = await tokenWidth({ page, token: SITE_WIDTH })
-      const headerWidth = header.right - header.left
-      const navigationWidth = navigation.right - navigation.left
-      const measure = await measureOf(page)
-      expect(Math.abs(frame.left - navigation.left)).toBeLessThanOrEqual(PIXEL_TOLERANCE)
-      expect(Math.abs(frame.right - navigation.right)).toBeLessThanOrEqual(PIXEL_TOLERANCE)
-      expect(Math.abs(navigationWidth - Math.min(siteWidth, headerWidth))).toBeLessThanOrEqual(PIXEL_TOLERANCE)
-      expect(measure).toBeGreaterThanOrEqual(READING_MEASURE.MIN)
-      expect(measure).toBeLessThanOrEqual(READING_MEASURE.MAX)
+
+      await test.step("the docs share the header's frame, and the article has a readable measure", async () => {
+        const navigation = await edgesOf(banner.getByRole("navigation"))
+        const frame = await edgesOf(page.locator(DOCS_FRAME))
+        const siteWidth = await tokenWidth({ page, token: SITE_WIDTH })
+        const measure = await measureOf(page)
+        expect(Math.abs(frame.left - navigation.left)).toBeLessThanOrEqual(PIXEL_TOLERANCE)
+        expect(Math.abs(frame.right - navigation.right)).toBeLessThanOrEqual(PIXEL_TOLERANCE)
+        expect(Math.abs(navigation.right - navigation.left - Math.min(siteWidth, header.right - header.left))).toBeLessThanOrEqual(
+          PIXEL_TOLERANCE,
+        )
+        expect(measure).toBeGreaterThanOrEqual(READING_MEASURE.MIN)
+        expect(measure).toBeLessThanOrEqual(READING_MEASURE.MAX)
+      })
 
       const expectLinedUp = async (moment: string): Promise<void> => {
         const docsSidebar = await edgesOf(page.locator(DOCS_SIDEBAR))
         const tableOfContents = await edgesOf(page.locator(DOCS_TABLE_OF_CONTENTS))
+        const article = await edgesOf(page.locator(DOCS_ARTICLE))
         await expect(page.locator(DOCS_SIDEBAR), moment).toBeInViewport()
         expect(Math.abs(docsSidebar.left - logo.left), moment).toBeLessThanOrEqual(PIXEL_TOLERANCE)
         expect(Math.abs(tableOfContents.right - callToAction.right), moment).toBeLessThanOrEqual(PIXEL_TOLERANCE)
         expect(Math.abs(docsSidebar.top - header.bottom), moment).toBeLessThanOrEqual(PIXEL_TOLERANCE)
-        const article = await edgesOf(page.locator(DOCS_ARTICLE))
         expect(Math.abs(article.left - docsSidebar.right), moment).toBeLessThanOrEqual(PIXEL_TOLERANCE)
         expect(Math.abs(tableOfContents.left - article.right), moment).toBeLessThanOrEqual(PIXEL_TOLERANCE)
       }
@@ -425,22 +421,24 @@ test.describe("docs on a phone", () => {
   })
 
   test("keep the site header and one docs bar on screen, with one button for the docs navigation", async ({ page }) => {
-    const { sidebar } = fumadocsSchema.parse(readMessages({ locale: I18N.DEFAULT_LOCALE, namespace: "fumadocs" }))
-    const { header } = contentNavigationSchema.parse(readMessages({ locale: I18N.DEFAULT_LOCALE, namespace: "navigation.content" }))
+    const { sidebar } = e2eZodSchemas.fumadocsMessages.parse(readMessages({ locale: I18N.DEFAULT_LOCALE, namespace: NAMESPACES.FUMADOCS }))
+    const { header } = e2eZodSchemas.contentNavigationMessages.parse(
+      readMessages({ locale: I18N.DEFAULT_LOCALE, namespace: NAMESPACES.NAVIGATION.CONTENT }),
+    )
     await visit({ page, path: DOCS_PAGE })
-    await page.locator(`#${DOCS_CONTENT_ID} h2`).nth(1).scrollIntoViewIfNeeded()
-    const banner = await page.getByRole("banner").boundingBox()
-    const docsBar = await page.getByRole("navigation", { exact: true, name: header.docs }).locator("header").boundingBox()
+    await page.locator(`#${ELEMENT_IDS.DOCS_CONTENT} h2`).nth(1).scrollIntoViewIfNeeded()
+    const banner = await boxOf(page.getByRole("banner"))
+    const docsBar = await boxOf(page.getByRole("navigation", { exact: true, name: header.docs }).locator("header"))
     const { count, covered } = await stickyBars(page)
     expect(count).toBe(STICKY_BARS)
-    expect(covered).toBeLessThanOrEqual((banner?.height ?? 0) + (docsBar?.height ?? 0))
+    expect(covered).toBeLessThanOrEqual(banner.height + docsBar.height)
     await expect(page.locator(`[aria-controls="${DOCS_MENU}"]:visible`)).toHaveCount(1)
     await page.getByRole("button", { exact: true, name: sidebar.open }).click()
     await expect(page.locator(`#${DOCS_MENU}`)).toBeVisible()
   })
 
   test("build the docs menu only while it is open", async ({ page }) => {
-    const { sidebar } = fumadocsSchema.parse(readMessages({ locale: I18N.DEFAULT_LOCALE, namespace: "fumadocs" }))
+    const { sidebar } = e2eZodSchemas.fumadocsMessages.parse(readMessages({ locale: I18N.DEFAULT_LOCALE, namespace: NAMESPACES.FUMADOCS }))
     await visit({ page, path: DOCS_PAGE })
     await expect(page.locator(DOCS_SIDEBAR)).toHaveCount(0)
     await expect(page.locator(`#${DOCS_MENU}`)).toHaveCount(0)
@@ -461,7 +459,7 @@ test.describe("docs on a phone", () => {
   test("break no Japanese heading of a post or docs page inside a word", async ({ browserName, page }) => {
     test.info().skip(browserName !== "chromium", "Only Chromium breaks Japanese between phrases, with word-break: auto-phrase")
     for (const path of JAPANESE_HEADING_PAGES) {
-      const pathname = localizePathname({ locale: "ja-JP", pathname: path })
+      const pathname = localizePathname({ locale: I18N.SUPPORTED_LOCALE.JA_JP, pathname: path })
       await new BasePage(page).open(pathname)
       await page.evaluate(async () => {
         await document.fonts.ready
@@ -504,19 +502,19 @@ test.describe("course titles on a phone", () => {
         await document.fonts.ready
       })
 
-    await visit({ page, path: localizePathname({ locale: "ja-JP", pathname: ROUTES.HOME }) })
+    await visit({ page, path: localizePathname({ locale: I18N.SUPPORTED_LOCALE.JA_JP, pathname: ROUTES.HOME }) })
     await page.locator(COURSE_BLOCK).nth(1).scrollIntoViewIfNeeded()
     const tile = page
       .locator(COURSE_BLOCK)
       .getByRole("listitem")
-      .filter({ has: page.getByRole("link", { exact: true, name: TEST_COURSE.title["ja-JP"] }) })
+      .filter({ has: page.getByRole("link", { exact: true, name: TEST_COURSE.title[I18N.SUPPORTED_LOCALE.JA_JP] }) })
     await expect(tile.locator(JAPANESE_TITLES).first()).toBeVisible()
     await fontsReady()
     expect(await japaneseWordBreaks({ scope: tile, selector: JAPANESE_TITLES }), "the landing page's course block").toStrictEqual([])
 
-    const coursePath = localizePathname({ locale: "ja-JP", pathname: `${ROUTES.COURSES}/${TEST_COURSE.slug}` })
+    const coursePath = localizePathname({ locale: I18N.SUPPORTED_LOCALE.JA_JP, pathname: `${ROUTES.COURSES}/${TEST_COURSE.slug}` })
     await visit({ page, path: coursePath })
-    await page.getByRole("button", { name: TEST_QUALITY_CHAPTER.title["ja-JP"] }).click()
+    await page.getByRole("button", { name: TEST_QUALITY_CHAPTER.title[I18N.SUPPORTED_LOCALE.JA_JP] }).click()
     await expect(page.getByRole("main").locator(JAPANESE_TITLES).last()).toBeVisible()
     await fontsReady()
     expect(await japaneseWordBreaks({ scope: page.getByRole("main"), selector: JAPANESE_TITLES }), coursePath).toStrictEqual([])

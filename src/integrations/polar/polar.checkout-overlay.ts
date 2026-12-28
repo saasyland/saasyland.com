@@ -1,8 +1,7 @@
 import type { PolarEmbedCheckout } from "@polar-sh/checkout/embed"
 
-import { CHECKOUT_THEME } from "~/src/integrations/polar/polar.constants"
-
-import { CHECKOUT_OVERLAY_GRACE_MS } from "~/src/modules/order/order.constants"
+import { THEME } from "~/src/modules/_core/constants/theme"
+import { ORDER } from "~/src/modules/order/order.constants"
 
 import { hideOutside } from "~/src/lib/browser/hide-outside"
 import { attemptAsync } from "~/src/lib/errors/result"
@@ -15,7 +14,7 @@ interface CheckoutOverlay {
   readonly url: string
 }
 
-const siteTheme = () => (document.documentElement.classList.contains(CHECKOUT_THEME.DARK) ? CHECKOUT_THEME.DARK : CHECKOUT_THEME.LIGHT)
+const siteTheme = () => (document.documentElement.classList.contains(THEME.NAME.DARK) ? THEME.NAME.DARK : THEME.NAME.LIGHT)
 
 const checkoutFrame = (url: string): HTMLIFrameElement | undefined => {
   const { origin, pathname } = new URL(url)
@@ -29,7 +28,7 @@ const watchForRefusal = ({ frame, onRefused }: { readonly frame: HTMLIFrameEleme
   frame.addEventListener(
     "load",
     () => {
-      const grace = globalThis.setTimeout(onRefused, CHECKOUT_OVERLAY_GRACE_MS)
+      const grace = globalThis.setTimeout(onRefused, ORDER.CHECKOUT.OVERLAY_GRACE_MS)
       watching.signal.addEventListener("abort", () => {
         globalThis.clearTimeout(grace)
       })

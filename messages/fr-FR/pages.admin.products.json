@@ -72,9 +72,9 @@
     "created": "{product} est créé dans Polar",
     "saved": "{product} est enregistré dans Polar",
     "validations": {
-      "nameTooShort": "Saisissez au moins {min, number} caractères.",
+      "nameTooShort": "Saisissez au moins {nameMinLength, number} caractères.",
       "descriptionRequired": "Décrivez le produit pour les acheteurs.",
-      "priceTooLow": "Saisissez un prix d’au moins {min}."
+      "priceTooLow": "Saisissez un prix d’au moins {minimumPrice}."
     }
   },
   "archive": {

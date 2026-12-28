@@ -5,8 +5,8 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { useBlogMatches } from "~/src/hooks/use-blog-matches"
-import { useBlogView } from "~/src/hooks/use-blog-view"
+import { useBlogMatches } from "~/src/hooks/blog/use-blog-matches"
+import { useBlogView } from "~/src/hooks/blog/use-blog-view"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Sheet, SheetClose, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "~/src/presentation/components/shadcn/sheet"

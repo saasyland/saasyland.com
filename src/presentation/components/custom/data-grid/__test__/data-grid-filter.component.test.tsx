@@ -1,21 +1,20 @@
 import { createColumnHelper } from "@tanstack/react-table"
 import { screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
-import { DATA_GRID_FILTER, DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.constants"
-import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 import { nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
+import { TIME_SERIES } from "~/src/modules/_core/constants/time-series"
+import type { Testing } from "~/src/modules/_core/types/testing"
 
 import { controlTimers, passTime } from "~/src/lib/testing/lib/clock"
 import { presetLabel } from "~/src/lib/testing/lib/time-range-labels"
 
 import {
-  type Person,
   TEAMS,
-  clearStoredLayouts,
   closePopover,
   columnTexts,
   gridMessages,
@@ -26,11 +25,11 @@ const { filters } = gridMessages
 
 const NOW = new Date("2026-11-22T12:00:00.000Z")
 
-const helper = createColumnHelper<DataGridFeatures, Person>()
+const helper = createColumnHelper<Table["features"], Testing["gridRow"]>()
 
 const TEAM_CHOICES = helper.columns([
   helper.accessor("name", { header: "Name" }),
-  helper.accessor("team", { header: "Team", meta: { filter: { kind: DATA_GRID_FILTER.MULTI_SELECT, options: TEAMS } } }),
+  helper.accessor("team", { header: "Team", meta: { filter: { kind: TABLE.FILTER.MULTI_SELECT, options: TEAMS } } }),
 ])
 
 const openFilter = async ({
@@ -47,11 +46,6 @@ const openFilter = async ({
 }
 
 const chip = (column: string): HTMLElement => screen.getByRole("group", { hidden: true, name: column })
-
-afterEach(() => {
-  vi.useRealTimers()
-  clearStoredLayouts()
-})
 
 describe("data grid filters", () => {
   it("lists every column with a filter, the hidden ones too", async () => {
@@ -75,7 +69,7 @@ describe("data grid filters", () => {
 
     await user.paste(" ad ")
 
-    await passTime(DATA_GRID_TYPING_DELAY_MS)
+    await passTime(TABLE.TYPING_DELAY_MS)
 
     expect(columnTexts("Name")).toStrictEqual(["Ada"])
     expect(screen.getByRole("button", { hidden: true, name: /^Filter1/u })).toBeInTheDocument()
@@ -91,7 +85,7 @@ describe("data grid filters", () => {
 
     await openFilter({ column: "Name", user })
     await user.paste("ad")
-    await passTime(DATA_GRID_TYPING_DELAY_MS)
+    await passTime(TABLE.TYPING_DELAY_MS)
 
     expect(columnTexts("Name")).toStrictEqual(["Ada"])
 
@@ -103,7 +97,7 @@ describe("data grid filters", () => {
     expect(field).toHaveValue("ad")
 
     await user.clear(field)
-    await passTime(DATA_GRID_TYPING_DELAY_MS)
+    await passTime(TABLE.TYPING_DELAY_MS)
 
     expect(columnTexts("Name")).toHaveLength(3)
   })
@@ -191,8 +185,13 @@ describe("data grid filters with many options", () => {
 
     const dialog = await openFilter({ column: "Role", user })
     await user.click(within(dialog).getByRole("option", { name: "Lead" }))
+
+    expect(columnTexts("Name")).toStrictEqual(["Grace"])
+    expect(chip("Role")).toBeInTheDocument()
+
     await user.click(within(dialog).getByRole("option", { name: "Lead" }))
 
+    expect(columnTexts("Name")).toHaveLength(3)
     expect(screen.queryByRole("group", { hidden: true, name: "Role" })).not.toBeInTheDocument()
   })
 
@@ -250,15 +249,15 @@ describe("data grid range filters", () => {
     renderGrid()
 
     const dialog = await openFilter({ column: "Joined", user })
-    await user.click(within(dialog).getByRole("button", { name: presetLabel(TIME_RANGE.LAST_12_MONTHS) }))
+    await user.click(within(dialog).getByRole("button", { name: presetLabel(TIME_SERIES.RANGE.LAST_12_MONTHS) }))
 
     expect(columnTexts("Name")).toStrictEqual(["Ada", "Grace"])
 
-    await user.click(within(dialog).getByRole("button", { name: presetLabel(TIME_RANGE.LAST_30_DAYS) }))
+    await user.click(within(dialog).getByRole("button", { name: presetLabel(TIME_SERIES.RANGE.LAST_30_DAYS) }))
 
     expect(columnTexts("Name")).toStrictEqual(["Ada", "Grace"])
 
-    await user.click(within(dialog).getByRole("button", { name: presetLabel(TIME_RANGE.LAST_7_DAYS) }))
+    await user.click(within(dialog).getByRole("button", { name: presetLabel(TIME_SERIES.RANGE.LAST_7_DAYS) }))
 
     expect(columnTexts("Name")).toStrictEqual(["Ada"])
     expect(
@@ -272,7 +271,7 @@ describe("data grid range filters", () => {
     renderGrid()
 
     const dialog = await openFilter({ column: "Joined", user })
-    await user.click(within(dialog).getByRole("button", { name: presetLabel(TIME_RANGE.LAST_7_DAYS) }))
+    await user.click(within(dialog).getByRole("button", { name: presetLabel(TIME_SERIES.RANGE.LAST_7_DAYS) }))
     const calendar = within(dialog).getByRole("application", { name: /Joined/u })
     await user.click(within(calendar).getByRole("button", { name: /November 1, 2026/u }))
     await user.click(within(calendar).getByRole("button", { name: /November 2, 2026/u }))
@@ -289,7 +288,7 @@ describe("data grid range filters", () => {
     renderGrid({ props: {}, withoutTimeZone: true })
 
     await user.click(
-      within(await openFilter({ column: "Joined", user })).getByRole("button", { name: presetLabel(TIME_RANGE.LAST_7_DAYS) }),
+      within(await openFilter({ column: "Joined", user })).getByRole("button", { name: presetLabel(TIME_SERIES.RANGE.LAST_7_DAYS) }),
     )
 
     expect(columnTexts("Name")).toStrictEqual(["Ada"])

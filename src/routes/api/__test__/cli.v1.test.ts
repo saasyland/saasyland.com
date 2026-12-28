@@ -1,8 +1,8 @@
 import { API_BASE_PATH, API_ENDPOINT, LICENSE_PAGE_PATH, ROUTE_PARAMETER } from "@saasyland/stack/api"
-import { expect, it } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
 import { licenseApiHandlers } from "~/src/modules/license/license.api"
-import { LICENSE_API_ENDPOINTS } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
 import { Route as UnknownPathRoute } from "~/src/routes/api/cli.v1.$"
 import { Route as ActivationsRoute } from "~/src/routes/api/cli.v1.activations"
@@ -38,45 +38,47 @@ const requestPath = (route: string): string => `${API_BASE_PATH}${route}`.replac
 
 const fileRoutePath = (route: string): string => `${API_BASE_PATH}${route}`.replace(CONTRACT_SEGMENT, FILE_ROUTE_SEGMENT)
 
-it.each(CONTRACT_ROUTES)(
-  "routes the contract's $name path to its route file with the contract's parameters",
-  ({ endpoint, params, route }) => {
-    const [, routeParams, foundRoute] = getRouter().getMatchedRoutes(requestPath(endpoint.route))
+describe("the CLI licence API", () => {
+  it.each(CONTRACT_ROUTES)(
+    "routes the contract's $name path to its route file with the contract's parameters",
+    ({ endpoint, params, route }) => {
+      const [, routeParams, foundRoute] = getRouter().getMatchedRoutes(requestPath(endpoint.route))
 
-    expect(foundRoute).toBe(route)
-    expect(foundRoute?.fullPath).toBe(fileRoutePath(endpoint.route))
-    expect({ ...routeParams }).toStrictEqual(params)
-  },
-)
+      expect(foundRoute).toBe(route)
+      expect(foundRoute?.fullPath).toBe(fileRoutePath(endpoint.route))
+      expect({ ...routeParams }).toStrictEqual(params)
+    },
+  )
 
-it("serves exactly the endpoints that LICENSE_API_ENDPOINTS lists for the docs", () => {
-  expect(CONTRACT_ROUTES.map(({ name }) => name)).toStrictEqual([...LICENSE_API_ENDPOINTS])
-})
-
-it("serves every endpoint of the contract", () => {
-  expect([...LICENSE_API_ENDPOINTS].toSorted(codeUnitOrder)).toStrictEqual(Object.keys(API_ENDPOINT).toSorted(codeUnitOrder))
-})
-
-it("answers each contract method with its licence API handler and no other method", () => {
-  expect(LicenseRoute.options.server?.handlers).toStrictEqual({ [API_ENDPOINT.LICENSE.method]: licenseApiHandlers.license })
-  expect(ActivationsRoute.options.server?.handlers).toStrictEqual({ [API_ENDPOINT.ACTIVATE.method]: licenseApiHandlers.activate })
-  expect(ActivationRoute.options.server?.handlers).toStrictEqual({
-    [API_ENDPOINT.DEACTIVATE.method]: licenseApiHandlers.deactivate,
-    [API_ENDPOINT.VALIDATE.method]: licenseApiHandlers.validate,
+  it("serves exactly the endpoints that LICENSE.API.ENDPOINTS lists for the docs", () => {
+    expect(CONTRACT_ROUTES.map(({ name }) => name)).toStrictEqual([...LICENSE.API.ENDPOINTS])
   })
-  expect(BundlesRoute.options.server?.handlers).toStrictEqual({ [API_ENDPOINT.BUNDLE.method]: licenseApiHandlers.bundle })
-})
 
-it.each(UNKNOWN_PATHS)("routes %s, a path the contract does not name, to the route that answers the contract's error", (path) => {
-  const [matchedRoutes] = getRouter().getMatchedRoutes(`${API_BASE_PATH}${path}`)
+  it("serves every endpoint of the contract", () => {
+    expect([...LICENSE.API.ENDPOINTS].toSorted(codeUnitOrder)).toStrictEqual(Object.keys(API_ENDPOINT).toSorted(codeUnitOrder))
+  })
 
-  expect(matchedRoutes.at(-1)).toBe(UnknownPathRoute)
-})
+  it("answers each contract method with its licence API handler and no other method", () => {
+    expect(LicenseRoute.options.server?.handlers).toStrictEqual({ [API_ENDPOINT.LICENSE.method]: licenseApiHandlers.license })
+    expect(ActivationsRoute.options.server?.handlers).toStrictEqual({ [API_ENDPOINT.ACTIVATE.method]: licenseApiHandlers.activate })
+    expect(ActivationRoute.options.server?.handlers).toStrictEqual({
+      [API_ENDPOINT.DEACTIVATE.method]: licenseApiHandlers.deactivate,
+      [API_ENDPOINT.VALIDATE.method]: licenseApiHandlers.validate,
+    })
+    expect(BundlesRoute.options.server?.handlers).toStrictEqual({ [API_ENDPOINT.BUNDLE.method]: licenseApiHandlers.bundle })
+  })
 
-it("answers every method on a path the contract does not name with the licence API's error", () => {
-  expect(UnknownPathRoute.options.server?.handlers).toStrictEqual({ ANY: licenseApiHandlers.unknown })
-})
+  it.each(UNKNOWN_PATHS)("routes %s, a path the contract does not name, to the route that answers the contract's error", (path) => {
+    const [matchedRoutes] = getRouter().getMatchedRoutes(`${API_BASE_PATH}${path}`)
 
-it("sends the CLI to the licence page this app serves", () => {
-  expect(LICENSE_PAGE_PATH).toBe(ROUTES.APP.LICENSE)
+    expect(matchedRoutes.at(-1)).toBe(UnknownPathRoute)
+  })
+
+  it("answers every method on a path the contract does not name with the licence API's error", () => {
+    expect(UnknownPathRoute.options.server?.handlers).toStrictEqual({ ANY: licenseApiHandlers.unknown })
+  })
+
+  it("sends the CLI to the licence page this app serves", () => {
+    expect(LICENSE_PAGE_PATH).toBe(ROUTES.APP.LICENSE)
+  })
 })

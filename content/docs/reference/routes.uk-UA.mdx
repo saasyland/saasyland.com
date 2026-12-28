@@ -98,7 +98,7 @@ metaTitle: "Довідник маршрутів: сторінки, шляхи AP
 | `/app/settings`                | `APP.SETTINGS.INDEX`          | `app.settings.tsx`                 |
 | `/app/settings/delete-account` | `APP.SETTINGS.DELETE_ACCOUNT` | `app.settings_.delete-account.tsx` |
 
-`/app/settings` і `/admin/settings` відкривають по одному розділу через параметр пошуку `tab`, значення якого — `SETTINGS_TABS` у `src/data/auth.ts`; типовий розділ «Профіль» не має параметра, а `business` є лише на `/admin/settings`. Див. [Налаштування облікового запису](/docs/features/settings).
+`/app/settings` і `/admin/settings` відкривають по одному розділу через параметр пошуку `tab`, значення якого — `SETTINGS.TABS` у `src/modules/_core/constants/settings.ts`; типовий розділ «Профіль» не має параметра, а `business` є лише на `/admin/settings`. Див. [Налаштування облікового запису](/docs/features/settings).
 
 ## Адмін-панель
 
@@ -141,16 +141,16 @@ metaTitle: "Довідник маршрутів: сторінки, шляхи AP
 
 Шляхи API ліцензій для CLI беруться з його контракту, `API_BASE_PATH` і `API_ROUTE` у `@saasyland/stack/api`, а `src/routes/api/__test__/cli.v1.test.ts` перевіряє, що маршрутизатор передає кожен із них до його файлу маршруту (див. [API ліцензій для CLI](/docs/features/cli-licence-api)). Будь-який інший шлях під ним потрапляє до `api/cli.v1.$.ts`, що відповідає `invalidRequest` у JSON контракту.
 
-`ROUTES.API.AUTH` перелічує шляхи власних ендпоінтів Better Auth і ендпоінтів його плагінів admin і двофакторної автентифікації відносно `/api/auth`; `auth.server.ts` використовує їх, щоб обмежувати частоту запитів до ендпоінтів або звільняти їх від обмеження, а `INPUT_POLICY` в `auth.hooks.ts` — щоб перевіряти ендпоінти, які встановлюють пароль, ім’я, адресу пошти, зображення чи роль. `ROUTES.API.AUTH.POLAR` перелічує вебхуки плагіна Polar, які `auth.server.ts` звільняє від обмеження частоти запитів, і зникає разом із можливістю Polar, як і `API.AUTH.CUSTOMER_PORTAL`. `API.AUTH.CUSTOMER_PORTAL` і `API.AUTH.VERIFY_EMAIL` — це повні шляхи до ендпоінтів Better Auth, побудовані з `API.AUTH.BASE`. `AUTH.BASE`, `NEWSLETTER.BASE` і `PREVIEW.BASE` не мають власної сторінки; разом з `ADMIN.INDEX`, `APP.INDEX`, `API.INDEX` і `COURSES` вони позначають частини сайту, які ніколи не проходять пререндеринг (`REQUEST_RENDERED_ROUTES` у `src/routes.ts`, який читає `isRequestRenderedRoute`), а `verify-build.ts` провалює збірку, яка попередньо відрендерила сторінку під будь-яким із них.
+`ROUTES.API.AUTH` перелічує шляхи власних ендпоінтів Better Auth і ендпоінтів його плагінів admin і двофакторної автентифікації відносно `/api/auth`; `auth.server.ts` використовує їх, щоб обмежувати частоту запитів до ендпоінтів або звільняти їх від обмеження, а `authZodSchemas.requestBodies` в `auth.zod.ts` — щоб перевіряти ендпоінти, які встановлюють пароль, ім’я, адресу пошти, зображення чи роль. `ROUTES.API.AUTH.POLAR` перелічує вебхуки плагіна Polar, які `auth.server.ts` звільняє від обмеження частоти запитів, і зникає разом із можливістю Polar, як і `API.AUTH.CUSTOMER_PORTAL`. `API.AUTH.CUSTOMER_PORTAL` і `API.AUTH.VERIFY_EMAIL` — це повні шляхи до ендпоінтів Better Auth, побудовані з `API.AUTH.BASE`. `AUTH.BASE`, `NEWSLETTER.BASE` і `PREVIEW.BASE` не мають власної сторінки; разом з `ADMIN.INDEX`, `APP.INDEX`, `API.INDEX` і `COURSES` вони позначають частини сайту, які ніколи не проходять пререндеринг (`REQUEST_RENDERED_ROUTES` у `src/routes.ts`, який читає `isRequestRenderedRoute`), а `verify-build.ts` провалює збірку, яка попередньо відрендерила сторінку під будь-яким із них.
 
 ## Медіафайли
 
-`/media/<expiry>.<signature>/<videoId>/<file>` віддає підписані відеофайли. Для цього шляху немає константи `ROUTES`: на нього відповідає серверний маршрут `media.$.ts` через `serveMedia`, а адреса під `/media/` ніколи не локалізується. Див. [Cloudflare R2](/docs/integrations/cloudflare-r2).
+`/media/<expiry>.<signature>/<videoId>/<file>` віддає підписані відеофайли. Для цього шляху немає константи `ROUTES`: на нього відповідає серверний маршрут `$.ts` через `serveMedia`, а адреса під `/media/` ніколи не локалізується. Див. [Cloudflare R2](/docs/integrations/cloudflare-r2).
 
-Ще три серверні маршрути відповідають на адреси під ним: `media.covers.$.ts` — на публічні обкладинки курсів за `/media/covers/<courseId>/<file>` через `serveCover` ([Обкладинки курсів](/docs/features/courses#course-covers)), `media.downloads.$.ts` — на підписані матеріали уроків за `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>` через `serveAttachment`, а `media.logos.$.ts` — на логотип компанії за `/media/logos/<file>` через `serveBusinessLogo` (`src/modules/business-profile/business-profile.delivery.ts`). `bundles.$.ts` відповідає на бандли шаблонів CLI під `/bundles/` через `serveBundle` ([API ліцензій для CLI](/docs/features/cli-licence-api#template-bundles)).
+Ще три серверні маршрути відповідають на адреси під ним: `covers.$.ts` — на публічні обкладинки курсів за `/media/covers/<courseId>/<file>` через `serveCover` ([Обкладинки курсів](/docs/features/courses#course-covers)), `downloads.$.ts` — на підписані матеріали уроків за `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>` через `serveAttachment`, а `logos.$.ts` — на логотип компанії за `/media/logos/<file>` через `serveBusinessLogo` (`src/modules/business-profile/business-profile.delivery.ts`). `bundles/$.ts` відповідає на бандли шаблонів CLI під `/bundles/` через `serveBundle` ([API ліцензій для CLI](/docs/features/cli-licence-api#template-bundles)).
 
 <RepositoryFact name="cliBundleUrlPath" /> так само віддає підписані бандли шаблонів CLI через `serveBundle` і бере свій префікс із
-`BUNDLE_PATH_PREFIX` у `src/modules/_core/constants/static-files.ts`. Див. [API ліцензій для
+`STATIC_FILES.PATH_PREFIX.BUNDLE` у `src/modules/_core/constants/static-files.ts`. Див. [API ліцензій для
 CLI](/docs/features/cli-licence-api#template-bundles).
 
 ## Пов’язані сторінки

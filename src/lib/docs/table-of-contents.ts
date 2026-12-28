@@ -1,24 +1,4 @@
-interface Span {
-  readonly height: number
-  readonly top: number
-}
-
-export interface ReadingSection {
-  readonly entry: Span
-  readonly heading: number
-  readonly url: string
-}
-
-export interface ReadingLayout {
-  readonly glide: number
-  readonly line: number
-  readonly sections: readonly ReadingSection[]
-}
-
-interface ReadingFrame {
-  readonly active: number
-  readonly thumb: Span
-}
+import type { TableOfContents } from "~/src/modules/_core/types/table-of-contents"
 
 const clampUnit = (value: number): number => Math.min(Math.max(value, 0), 1)
 
@@ -31,9 +11,9 @@ export const readingFrame = ({
   scroll,
 }: {
   readonly glides: boolean
-  readonly readingLayout: ReadingLayout
+  readonly readingLayout: TableOfContents["layout"]
   readonly scroll: number
-}): ReadingFrame => {
+}) => {
   const position = scroll + line
   const next = sections.filter(({ heading }) => heading <= position).length
   const active = next - 1

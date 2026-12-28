@@ -1,13 +1,14 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { ACCOUNT_EMAIL_PURPOSE } from "~/src/modules/account/account.constants"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { ACCOUNT } from "~/src/modules/account/account.constants"
 import { account } from "~/src/modules/account/account.schema"
+import type { Account } from "~/src/modules/account/account.types"
 import { changePasswordMutation } from "~/src/modules/account/use-cases/change-password"
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
 import { setPasswordMutation } from "~/src/modules/account/use-cases/set-password"
@@ -38,9 +39,9 @@ const linkedAccount = ({
   overrides = {},
   providerId,
 }: {
-  readonly overrides?: Partial<typeof account.$inferInsert>
+  readonly overrides?: Partial<Account["insert"]>
   readonly providerId: string
-}): typeof account.$inferInsert => ({
+}): Account["insert"] => ({
   accountId: `${providerId}-account`,
   createdAt: CREATED_AT,
   id: `${providerId}-row`,
@@ -53,10 +54,6 @@ const linkedAccount = ({
 beforeEach(() => {
   request.headers = new Headers({ referer: `${ORIGIN}/pl-PL/app/settings?tab=security` })
   signInAs()
-})
-
-afterEach(() => {
-  vi.restoreAllMocks()
 })
 
 describe("changePassword", () => {
@@ -90,7 +87,7 @@ describe("setPassword", () => {
 
     const [email] = getSentEmails(createAuthSessionFixture().user.email)
 
-    expect(email?.idempotencyKey?.startsWith(`${ACCOUNT_EMAIL_PURPOSE.PASSWORD_CHANGED}/`)).toBe(true)
+    expect(email?.idempotencyKey?.startsWith(`${ACCOUNT.EMAIL_PURPOSE.PASSWORD_CHANGED}/`)).toBe(true)
     expect(email?.html).toContain('lang="pl-PL"')
   })
 
@@ -115,14 +112,14 @@ describe("listAccounts", () => {
     await db
       .insert(account)
       .values([
-        linkedAccount({ overrides: { createdAt: LINKED_LATER_AT, password: null }, providerId: AUTH_PROVIDER.GITHUB }),
-        linkedAccount({ overrides: { password: "hashed-password" }, providerId: AUTH_PROVIDER.CREDENTIAL }),
-        linkedAccount({ overrides: { id: "someone-else-row", userId: OTHER_USER_ID }, providerId: AUTH_PROVIDER.GOOGLE }),
+        linkedAccount({ overrides: { createdAt: LINKED_LATER_AT, password: null }, providerId: AUTH.PROVIDER.GITHUB }),
+        linkedAccount({ overrides: { password: "hashed-password" }, providerId: AUTH.PROVIDER.CREDENTIAL }),
+        linkedAccount({ overrides: { id: "someone-else-row", userId: OTHER_USER_ID }, providerId: AUTH.PROVIDER.GOOGLE }),
       ])
 
     await expect(executeQuery(listAccountsQuery)).resolves.toStrictEqual([
-      { createdAt: CREATED_AT, id: `${AUTH_PROVIDER.CREDENTIAL}-row`, providerId: AUTH_PROVIDER.CREDENTIAL },
-      { createdAt: LINKED_LATER_AT, id: `${AUTH_PROVIDER.GITHUB}-row`, providerId: AUTH_PROVIDER.GITHUB },
+      { createdAt: CREATED_AT, id: `${AUTH.PROVIDER.CREDENTIAL}-row`, providerId: AUTH.PROVIDER.CREDENTIAL },
+      { createdAt: LINKED_LATER_AT, id: `${AUTH.PROVIDER.GITHUB}-row`, providerId: AUTH.PROVIDER.GITHUB },
     ])
   })
 

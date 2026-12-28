@@ -44,12 +44,12 @@ Funkcja przekazana do `attempt` zawiera tylko to, co może zawieść. To, co nas
   const placeBranch = typeof current === "string" ? moveBranch : createBranch
 
   const placed = await attemptExpected({
-    expected: [{ matches: isRefused, reason: POST_SAVE.CONFLICT }],
+    expected: [{ matches: isRefused, reason: GITHUB.POST_SAVE.CONFLICT }],
     run: () => placeBranch({ branch, credentials, sha }),
   })
 
   if (placed.ok) {
-    return { head: sha, outcome: POST_SAVE.SAVED } as const
+    return { head: sha, outcome: GITHUB.POST_SAVE.SAVED } as const
   }
 
   return { outcome: placed.reason } as const
@@ -65,7 +65,7 @@ Gdy tego samego błędu spodziewa się wiele miejsc, za wszystkie odpowiada na n
 Skrypt, program i test otwierają folder tymczasowy, plik, bazę danych albo przeglądarkę przez `using`, a gdy zamknięcie zwraca obietnicę, przez `await using`. JavaScript zamyka je na końcu bloku, bez względu na to, czy w bloku coś zawiodło:
 
 ```ts title="e2e/fixtures/buyer.ts"
-export const signUpBuyer = async (origin: string): Promise<Buyer> => {
+export const signUpBuyer = async (origin: string): Promise<E2e["buyer"]> => {
   await using request = await requests.newContext({ baseURL: origin })
 
   return await signUp({ origin, request })
@@ -102,10 +102,10 @@ Błąd nadal więc rzuca się tam, gdzie tak dowiaduje się o nim biblioteka: Ta
 
 ## Loguj raz, w jednym formacie [#logging]
 
-Każdy wpis w logach aplikacji przechodzi przez `logger` z `src/lib/errors/logger.ts`, a reguła lintera `no-console` zabrania używania konsoli wszędzie indziej. `logger.warn` i `logger.info` zapisują zdarzenie z jego szczegółami, a `logger.error` zapisuje każdy błąd tak samo: zdarzenie o nazwie `<area>.<what>.failed`, wartości pozwalające znaleźć rekord oraz błąd z przyczyną i stosem wywołań. `LOG_EVENT` w `src/modules/_core/constants/log-events.ts` to jedyna lista zdarzeń, pogrupowana według obszarów, a `logger` nie przyjmuje żadnej innej nazwy. Zdarzenie znajdziesz, wyszukując je w Workers Logs. Wartości powiązane z nieudanym zapytaniem są pomijane, bo mogą zawierać dane osobowe. Błąd zapisuje w logach tylko kod, który na niego odpowiada, więc każdy trafia do logów raz.
+Każdy wpis w logach aplikacji przechodzi przez `logger` z `src/lib/errors/logger.ts`, a reguła lintera `no-console` zabrania używania konsoli wszędzie indziej. `logger.warn` i `logger.info` zapisują zdarzenie z jego szczegółami, a `logger.error` zapisuje każdy błąd tak samo: zdarzenie o nazwie `<area>.<what>.failed`, wartości pozwalające znaleźć rekord oraz błąd z przyczyną i stosem wywołań. `LOG_EVENT` w `src/modules/_core/constants/log-event.ts` to jedyna lista zdarzeń, pogrupowana według obszarów, a `logger` nie przyjmuje żadnej innej nazwy. Zdarzenie znajdziesz, wyszukując je w Workers Logs. Wartości powiązane z nieudanym zapytaniem są pomijane, bo mogą zawierać dane osobowe. Błąd zapisuje w logach tylko kod, który na niego odpowiada, więc każdy trafia do logów raz.
 
 ```ts title="src/integrations/cloudflare-analytics-engine/analytics-engine.traffic.ts"
-  .handler(async ({ data }): Promise<Traffic> => {
+  .handler(async ({ data }): Promise<AnalyticsEngine["traffic"]> => {
     const credentials = analyticsCredentials()
     if (!credentials) {
       return { outcome: READ_OUTCOME.UNCONFIGURED }
@@ -128,19 +128,19 @@ Każdy wpis w logach aplikacji przechodzi przez `logger` z `src/lib/errors/logge
 ## Co czyta człowiek [#messages]
 
 - Logi i komunikaty rzuconych błędów są dla programistów, więc są po angielsku i nigdy się ich nie tłumaczy ani nie pokazuje.
-- Do przeglądarki trafia tylko kod. `useErrorMessage()` z `src/hooks/use-error-message.ts` zamienia go na tekst w języku odwiedzającego, z `errors.codes` albo `auth.errors`. Nowy kod potrzebuje komunikatu w każdej wersji językowej.
+- Do przeglądarki trafia tylko kod. `useErrorMessage()` z `src/hooks/intl/use-error-message.ts` zamienia go na tekst w języku odwiedzającego, z `errors.codes` albo `auth.errors`. Nowy kod potrzebuje komunikatu w każdej wersji językowej.
 - Formularz, przycisk i każda inna mutacja pokazują go przez `toast.error(errorMessage(error))`. Żaden komponent nie pokazuje `error.message`. Przycisk, który coś kopiuje, wywołuje `copyText` z `src/lib/browser/copy-text.ts`, a ta funkcja pokazuje, czy się udało.
-- `Result` przechowuje oryginalny błąd, więc żadna funkcja serwerowa go nie zwraca. Odmowa to `AppError`, który strona pokazuje tak, jak opisano wyżej. Odpowiedź, która ma kilka stanów, nazywa swój stan w jednym polu, `outcome`, za pomocą stałej: `READ_OUTCOME` dla tego, czego dostawca może nie podać, `POST_SAVE` dla zapisanego wpisu. Strona porównuje to pole i nigdy nie szuka właściwości, którą mają tylko niektóre odpowiedzi.
+- `Result` przechowuje oryginalny błąd, więc żadna funkcja serwerowa go nie zwraca. Odmowa to `AppError`, który strona pokazuje tak, jak opisano wyżej. Odpowiedź, która ma kilka stanów, nazywa swój stan w jednym polu, `outcome`, za pomocą stałej: `READ_OUTCOME` dla tego, czego dostawca może nie podać, `GITHUB.POST_SAVE` dla zapisanego wpisu. Strona porównuje to pole i nigdy nie szuka właściwości, którą mają tylko niektóre odpowiedzi.
 
 ## Wybieraj obiektem [#choices]
 
 `switch` potrafi się skompilować mimo brakującego przypadku. Obiekt zakończony `satisfies Record<Union, …>` nie:
 
-```ts title="src/modules/_core/utils/time-series.ts"
-const BUCKET_KEY_LENGTHS = {
-  [TIME_BUCKET.DAY]: "YYYY-MM-DD".length,
-  [TIME_BUCKET.MONTH]: "YYYY-MM".length,
-} as const satisfies Record<TimeBucket, number>
+```tsx title="src/presentation/components/custom/data-grid/data-grid-filter-date-range-filter.tsx"
+const PRESET_SPANS = {
+  [TIME_SERIES.BUCKET.DAY]: (days: number) => ({ days }),
+  [TIME_SERIES.BUCKET.MONTH]: (months: number) => ({ months }),
+} as const satisfies Record<TimeSeries["bucket"], (count: number) => DateDuration>
 ```
 
 ## Dlaczego bez biblioteki [#why-no-library]

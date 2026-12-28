@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { TRAFFIC_FIGURES } from "~/src/data/admin-analytics"
+import { ANALYTICS } from "~/src/modules/_core/constants/analytics"
 
 import { Card } from "~/src/presentation/components/shadcn/card"
 
@@ -12,7 +12,7 @@ export const TrafficOverviewPending = (): JSX.Element => (
   <Card className="flex flex-col gap-5 p-5">
     <AnalyticsHeadingPending />
     <div className="grid grid-cols-2 gap-4">
-      {TRAFFIC_FIGURES.map((figure) => (
+      {ANALYTICS.TRAFFIC.FIGURES.map((figure) => (
         <AnalyticsFigurePending key={figure} />
       ))}
     </div>

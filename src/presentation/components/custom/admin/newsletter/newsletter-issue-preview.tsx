@@ -2,15 +2,16 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { type NewsletterIssueTexts, issueContent } from "~/src/modules/newsletter-issue/newsletter-issue.utils"
+import type { NewsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.types"
+import { issueContent } from "~/src/modules/newsletter-issue/newsletter-issue.utils"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
 interface NewsletterIssuePreviewProps {
-  readonly locale: SupportedLocale
-  readonly texts: NewsletterIssueTexts
+  readonly locale: I18n["locale"]
+  readonly texts: NewsletterIssue["texts"]
 }
 
 export const NewsletterIssuePreview = ({ locale, texts }: NewsletterIssuePreviewProps): JSX.Element => {
@@ -34,7 +35,7 @@ export const NewsletterIssuePreview = ({ locale, texts }: NewsletterIssuePreview
         </CardHeader>
         <CardContent className="flex flex-col gap-4" lang={content.locale}>
           <p className="text-title font-semibold text-balance text-foreground">
-            {content.subject === "" ? t("pages.admin.newsletter.compose.preview.noSubject") : content.subject}
+            {content.subject.length === 0 ? t("pages.admin.newsletter.compose.preview.noSubject") : content.subject}
           </p>
           {content.paragraphs.map(({ offset, text }) => (
             <p className="text-body-sm whitespace-pre-line text-foreground" key={offset}>

@@ -1,19 +1,21 @@
 import type { Page } from "@playwright/test"
 
-import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
-import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
-import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { REFUND_TERMS } from "~/src/data/refunds"
+import { REFUND_TERMS } from "~/src/modules/_core/constants/refund-terms"
+import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
 import { expect, test } from "~/e2e/fixtures/auth"
 import pricing from "~/messages/en-US/components.custom.pricing.json" with { type: "json" }
 import signUp from "~/messages/en-US/pages.auth.sign-up.json" with { type: "json" }
 import { ROUTES } from "~/src/routes"
 
-const COMPLETE_PRICE = new Intl.NumberFormat("en-US", CURRENCY_FORMAT).format(LICENSE_TEST_PRICES[LICENSE_TIER.COMPLETE])
+const COMPLETE_PRICE = new Intl.NumberFormat(I18N.SUPPORTED_LOCALE.EN_US, I18N.FORMATS.number.price).format(
+  LICENSE_TEST_PRICES[LICENSE.TIER.COMPLETE],
+)
 
-const COMPLETE_CHECKOUT = `${ROUTES.APP.INDEX}?tier=${LICENSE_TIER.COMPLETE}`
+const COMPLETE_CHECKOUT = `${ROUTES.APP.INDEX}?tier=${LICENSE.TIER.COMPLETE}`
 const COMPLETE_SIGN_UP = `${ROUTES.AUTH.SIGN_UP}?redirect=${encodeURIComponent(COMPLETE_CHECKOUT)}`
 
 const orderSummary = (page: Page) => page.getByRole("region", { name: new RegExp(`^${pricing.tiers.complete.name}`, "u") })

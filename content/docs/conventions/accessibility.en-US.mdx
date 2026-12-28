@@ -13,7 +13,7 @@ The spec runs axe-core through `@axe-core/playwright` with the WCAG 2.0, 2.1 and
 ```ts title="e2e/fixtures/accessibility.ts"
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
 
-export const COLOR_SCHEMES = ["light", "dark"] as const
+export const COLOR_SCHEMES = [THEME.NAME.LIGHT, THEME.NAME.DARK] as const
 ```
 
 Before scanning, `accessibilityViolations` scrolls through the whole page, so sections that fade in on scroll are visible, and waits for finite animations to finish, so contrast is measured on the settled page. A new page is added to its feature's list in `e2e/data/<feature>.pages.ts`, which `accessibility.spec.ts` scans, in the same change that adds the route, and each page must load with a successful status before it is scanned, so a renamed page fails instead of scanning the not-found page.

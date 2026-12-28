@@ -3,10 +3,10 @@ import type { JSX, MouseEvent } from "react"
 import { getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { useBlogMatches } from "~/src/hooks/use-blog-matches"
-import { useBlogView } from "~/src/hooks/use-blog-view"
+import { BLOG } from "~/src/modules/_core/constants/blog"
 
-import { BLOG_ARCHIVE, BLOG_SORT } from "~/src/data/blog"
+import { useBlogMatches } from "~/src/hooks/blog/use-blog-matches"
+import { useBlogView } from "~/src/hooks/blog/use-blog-view"
 
 import { opensElsewhere } from "~/src/lib/navigation/opens-elsewhere"
 
@@ -28,7 +28,7 @@ export const PostArchiveList = (): JSX.Element => {
     return <PostArchiveEmpty />
   }
 
-  const shown = matches.slice(0, page * BLOG_ARCHIVE.PAGE_SIZE)
+  const shown = matches.slice(0, page * BLOG.ARCHIVE.PAGE_SIZE)
 
   const loadMore = (event: MouseEvent<HTMLAnchorElement>): void => {
     if (opensElsewhere(event)) {
@@ -43,7 +43,7 @@ export const PostArchiveList = (): JSX.Element => {
     <>
       <HighlightGroup className="-mx-4 mt-10 divide-y divide-border border-y border-border md:-mx-6" name="blog-highlight">
         {shown.map((post) => (
-          <PostRow isUpdated={filters.sort === BLOG_SORT.UPDATED} key={post.url} post={post} />
+          <PostRow isUpdated={filters.sort === BLOG.SORT.UPDATED} key={post.url} post={post} />
         ))}
       </HighlightGroup>
 

@@ -3,47 +3,39 @@ import { waitUntil } from "cloudflare:workers"
 import { eq } from "drizzle-orm"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import {
-  AUTH_COOKIES,
-  AUTH_PROVIDER,
-  EMAIL_LINK_LIFETIME_HOURS,
-  EMAIL_LINK_LIFETIME_SECONDS,
-  SESSION_COOKIE_CACHE_SECONDS,
-} from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { appHostsForMode } from "~/src/integrations/cloudflare-workers/workers.hosts"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ENVIRONMENT, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { SECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { TIME } from "~/src/modules/_core/constants/time"
 import { rateLimit } from "~/src/modules/rate-limit/rate-limit.schema"
-import { SESSION_LIFETIME } from "~/src/modules/session/session.constants"
+import { SESSION } from "~/src/modules/session/session.constants"
 
 import { APP_SLUG } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 afterEach(() => {
-  vi.restoreAllMocks()
-  vi.unstubAllEnvs()
-  vi.useRealTimers()
   vi.resetModules()
 })
 
 describe("Cloudflare auth configuration", () => {
-  it("keeps sessions in D1 with the lifetimes of SESSION_LIFETIME and serves them from a signed cookie for SESSION_COOKIE_CACHE_SECONDS", async () => {
+  it("keeps sessions in D1 with the lifetimes of SESSION.LIFETIME and serves them from a signed cookie for AUTH.SESSION.COOKIE_CACHE_SECONDS", async () => {
     const { sessionConfig } = await auth.$context
 
     expect(auth.options.session).toStrictEqual({
       additionalFields: { country: { input: false, required: false, type: "string" } },
-      cookieCache: { enabled: true, maxAge: SESSION_COOKIE_CACHE_SECONDS },
-      expiresIn: SESSION_LIFETIME.IDLE_SECONDS,
-      freshAge: SESSION_LIFETIME.FRESH_SECONDS,
-      updateAge: SESSION_LIFETIME.REFRESH_SECONDS,
+      cookieCache: { enabled: true, maxAge: AUTH.SESSION.COOKIE_CACHE_SECONDS },
+      expiresIn: SESSION.LIFETIME.IDLE_SECONDS,
+      freshAge: SESSION.LIFETIME.FRESH_SECONDS,
+      updateAge: SESSION.LIFETIME.REFRESH_SECONDS,
     })
     expect(sessionConfig).toMatchObject({
-      expiresIn: SESSION_LIFETIME.IDLE_SECONDS,
-      freshAge: SESSION_LIFETIME.FRESH_SECONDS,
-      updateAge: SESSION_LIFETIME.REFRESH_SECONDS,
+      expiresIn: SESSION.LIFETIME.IDLE_SECONDS,
+      freshAge: SESSION.LIFETIME.FRESH_SECONDS,
+      updateAge: SESSION.LIFETIME.REFRESH_SECONDS,
     })
   })
 
@@ -83,13 +75,12 @@ describe("Cloudflare auth configuration", () => {
   })
 
   it("gives verification and reset links the lifetime the emails state", () => {
-    expect(auth.options.emailVerification.expiresIn).toBe(EMAIL_LINK_LIFETIME_SECONDS)
-    expect(auth.options.emailAndPassword.resetPasswordTokenExpiresIn).toBe(EMAIL_LINK_LIFETIME_SECONDS)
-    expect(EMAIL_LINK_LIFETIME_SECONDS).toBe(EMAIL_LINK_LIFETIME_HOURS * SECONDS_PER_HOUR)
+    expect(auth.options.emailVerification.expiresIn).toBe(AUTH.EMAIL_LINK_LIFETIME_HOURS * TIME.SECONDS_PER_HOUR)
+    expect(auth.options.emailAndPassword.resetPasswordTokenExpiresIn).toBe(AUTH.EMAIL_LINK_LIFETIME_HOURS * TIME.SECONDS_PER_HOUR)
   })
 
   it("retains both OAuth providers and encrypted tokens", () => {
-    expect(Object.keys(auth.options.socialProviders)).toStrictEqual([AUTH_PROVIDER.GITHUB, AUTH_PROVIDER.GOOGLE])
+    expect(Object.keys(auth.options.socialProviders)).toStrictEqual([AUTH.PROVIDER.GITHUB, AUTH.PROVIDER.GOOGLE])
     expect(auth.options.account.encryptOAuthTokens).toBe(true)
   })
 
@@ -98,7 +89,7 @@ describe("Cloudflare auth configuration", () => {
   })
 
   it("uses only Cloudflare's connecting IP for request attribution", () => {
-    expect(auth.options.advanced.ipAddress.ipAddressHeaders).toStrictEqual([IP_ADDRESS_HEADER])
+    expect(auth.options.advanced.ipAddress.ipAddressHeaders).toStrictEqual([HTTP.HEADER.IP_ADDRESS])
   })
 
   it("generates UUIDv7 identifiers", () => {
@@ -112,12 +103,12 @@ describe("Cloudflare auth configuration", () => {
   it("names cookies after the app, without a prefix in the test build", async () => {
     const { authCookies } = await auth.$context
 
-    expect(auth.options.advanced).toMatchObject(AUTH_COOKIES.LOCAL)
+    expect(auth.options.advanced).toMatchObject(AUTH.COOKIES.LOCAL)
     expect(authCookies.sessionToken.name).toBe(`${APP_SLUG}.session_token`)
   })
 
   it("trusts only the local hosts in test mode", () => {
-    expect(auth.options.baseURL.allowedHosts).toStrictEqual(appHostsForMode(ENVIRONMENT.TEST))
+    expect(auth.options.baseURL.allowedHosts).toStrictEqual(appHostsForMode(ENVIRONMENT.NAME.TEST))
     expect(auth.options.baseURL.allowedHosts.filter((host) => /\*|workers\.dev/u.test(host))).toStrictEqual([])
   })
 
@@ -172,9 +163,9 @@ describe("Better Auth rate-limit storage", () => {
   it("admits the rule's maximum, then refuses with the seconds left in the window", async () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date("2026-09-24T10:00:00Z"))
-    for (let attempt = 0; attempt < rule.max; attempt++) {
-      await expect(customStorage.consume(key, rule)).resolves.toStrictEqual({ allowed: true, retryAfter: rule.window })
-    }
+    await Array.fromAsync({ length: rule.max }, () =>
+      expect(customStorage.consume(key, rule)).resolves.toStrictEqual({ allowed: true, retryAfter: rule.window }),
+    )
 
     vi.setSystemTime(new Date("2026-09-24T10:00:04Z"))
 

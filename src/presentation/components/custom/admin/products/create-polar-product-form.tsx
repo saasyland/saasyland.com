@@ -1,38 +1,34 @@
-import type { JSX } from "react"
+import { type JSX, use } from "react"
 
 import { useForm } from "@tanstack/react-form"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { OverlayTriggerStateContext } from "react-aria-components"
 import { toast } from "sonner"
 import { useLocale, useTranslations } from "use-intl/react"
 
-import { POLAR_PRODUCTS_QUERY_KEY, POLAR_PRODUCT_VISIBILITY } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 import { createPolarProductMutation } from "~/src/integrations/polar/polar.products"
-import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
-import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
+import { fieldErrorsOf, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 
-import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
-import { type NewPolarProductValues, newPolarProductSchema } from "~/src/modules/product/product.form"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { newProductValues, productTerms } from "~/src/modules/product/product.form"
+import { productZodSchemas } from "~/src/modules/product/product.zod"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { LocalizedTextAreaField } from "~/src/presentation/components/custom/admin/localized-text-area-field"
+import { OptionField } from "~/src/presentation/components/custom/admin/option-field"
 import { PolarProductFieldError } from "~/src/presentation/components/custom/admin/products/polar-product-field-error"
-import { PolarProductForm } from "~/src/presentation/components/custom/admin/products/polar-product-form"
 import { PolarProductTextField } from "~/src/presentation/components/custom/admin/products/polar-product-text-field"
-import { PolarProductVisibilityField } from "~/src/presentation/components/custom/admin/products/polar-product-visibility-field"
+import { DialogForm } from "~/src/presentation/components/custom/feedback/dialog-form"
 
-const NEW_PRODUCT: NewPolarProductValues = {
-  description: "",
-  name: "",
-  price: "",
-  visibility: POLAR_PRODUCT_VISIBILITY.PUBLIC,
-}
-
-export const CreatePolarProductForm = ({ onCreated }: { readonly onCreated: () => void }): JSX.Element => {
+export const CreatePolarProductForm = (): JSX.Element => {
   const t = useTranslations("pages.admin.products.form")
-  const productSchema = newPolarProductSchema(useLocale())
+  const tStatus = useTranslations("pages.admin.products.table.statusLabels")
+  const locale = useLocale()
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
+  const dialog = use(OverlayTriggerStateContext)
 
   const create = useMutation({
     ...createPolarProductMutation,
@@ -42,31 +38,32 @@ export const CreatePolarProductForm = ({ onCreated }: { readonly onCreated: () =
     },
 
     onSuccess: async (_, { name }) => {
-      await queryClient.invalidateQueries({ queryKey: POLAR_PRODUCTS_QUERY_KEY })
+      await queryClient.invalidateQueries({ queryKey: POLAR.PRODUCT.QUERY_KEY })
       toast.success(t("created", { product: name.trim() }))
-      onCreated()
+      dialog?.close()
     },
   })
 
   const form = useForm({
-    defaultValues: NEW_PRODUCT,
+    defaultValues: newProductValues(),
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ value }) => {
-      create.mutate(productSchema.parse(value))
+      create.mutate(productTerms({ locale, productForm: value }))
     },
 
-    validators: { onChange: productSchema },
+    validators: {
+      onChange: ({ value }) => fieldErrorsOf(productZodSchemas.createProduct.safeParse(productTerms({ locale, productForm: value }))),
+    },
   })
 
   return (
-    <PolarProductForm
+    <DialogForm
+      cancel={t("cancel")}
+      confirm={t("create")}
       description={t("createDescription")}
+      form={form}
       isPending={create.isPending}
-      onSubmit={(event) => {
-        void submitForm({ event, form })
-      }}
-      submitLabel={t("create")}
       title={t("createTitle")}
     >
       <form.Field name="name">{(field) => <PolarProductTextField field={field} label={t("name")} />}</form.Field>
@@ -81,7 +78,7 @@ export const CreatePolarProductForm = ({ onCreated }: { readonly onCreated: () =
         {(field) => (
           <PolarProductTextField
             field={field}
-            hint={t("priceHint", { currency: DEFAULT_CURRENCY_CODE })}
+            hint={t("priceHint", { currency: DEFAULT_CURRENCY.CODE })}
             inputMode="decimal"
             label={t("price")}
             spellCheck={false}
@@ -89,8 +86,10 @@ export const CreatePolarProductForm = ({ onCreated }: { readonly onCreated: () =
         )}
       </form.Field>
       <form.Field name="visibility">
-        {(field) => <PolarProductVisibilityField onChange={field.handleChange} value={field.state.value} />}
+        {(field) => (
+          <OptionField field={field} label={t("status")} options={POLAR.PRODUCT.VISIBILITIES.map((id) => ({ id, label: tStatus(id) }))} />
+        )}
       </form.Field>
-    </PolarProductForm>
+    </DialogForm>
   )
 }

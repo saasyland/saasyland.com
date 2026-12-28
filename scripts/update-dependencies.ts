@@ -1,11 +1,11 @@
 import process from "node:process"
 
-import { type ActionChange, type LatestRelease, latestRelease, updateActions } from "~/src/lib/dependencies/github-actions"
+import { DEPENDENCIES } from "~/src/modules/_core/constants/dependencies"
+import { SKILLS } from "~/src/modules/_core/constants/skills"
+import type { Dependencies } from "~/src/modules/_core/types/dependencies"
+
+import { latestRelease, updateActions } from "~/src/lib/dependencies/github-actions"
 import {
-  type Dependency,
-  type LatestVersion,
-  type OutdatedDependency,
-  VITE_PLUS,
   isRange,
   isUpdatedByCommand,
   latestVersion,
@@ -13,30 +13,25 @@ import {
   readDependencies,
   readMinimumReleaseAge,
 } from "~/src/lib/dependencies/packages"
-import { SKILLS_UPDATE_SCRIPT } from "~/src/lib/dependencies/skills"
 import { runCommand, runProgramAsync } from "~/src/lib/programs/executables"
 
 const SUCCESS_EXIT_CODE = 0
-
-export const MIGRATE_OPTIONS: readonly string[] = ["--no-interactive", "--no-agent", "--no-editor", "--no-hooks"]
-
-export type Run = (args: readonly string[]) => number
 
 const migrateCommands = ({
   dependencies,
   latestVitePlus,
 }: {
-  readonly dependencies: readonly Dependency[]
+  readonly dependencies: readonly Dependencies["dependency"][]
   readonly latestVitePlus: string
 }): string[][] => {
-  if (dependencies.every(({ name, version }) => name !== VITE_PLUS || version === latestVitePlus)) {
+  if (dependencies.every(({ name, version }) => name !== DEPENDENCIES.VITE_PLUS || version === latestVitePlus)) {
     return []
   }
 
-  return [["x", `--package=${VITE_PLUS}@${latestVitePlus}`, "vp", "migrate", ...MIGRATE_OPTIONS]]
+  return [["x", `--package=${DEPENDENCIES.VITE_PLUS}@${latestVitePlus}`, "vp", "migrate", ...DEPENDENCIES.MIGRATE_OPTIONS]]
 }
 
-const rangeUpdateCommands = (dependencies: readonly Dependency[]): string[][] => {
+const rangeUpdateCommands = (dependencies: readonly Dependencies["dependency"][]): string[][] => {
   const ranges = dependencies.filter(({ spec }) => isRange(spec)).map(({ name }) => name)
 
   return ranges.length === 0 ? [] : [["update", "--latest", ...ranges]]
@@ -46,11 +41,11 @@ export const updateCommands = ({
   dependencies,
   latestVitePlus,
 }: {
-  readonly dependencies: readonly Dependency[]
+  readonly dependencies: readonly Dependencies["dependency"][]
   readonly latestVitePlus: string
-}): string[][] => [...migrateCommands({ dependencies, latestVitePlus }), ...rangeUpdateCommands(dependencies), [...SKILLS_UPDATE_SCRIPT]]
+}): string[][] => [...migrateCommands({ dependencies, latestVitePlus }), ...rangeUpdateCommands(dependencies), [...SKILLS.UPDATE_SCRIPT]]
 
-export const pinnedReport = (outdated: readonly OutdatedDependency[]): string[] =>
+export const pinnedReport = (outdated: readonly Dependencies["outdatedDependency"][]): string[] =>
   outdated
     .filter((dependency) => !isUpdatedByCommand(dependency))
     .map(
@@ -58,23 +53,18 @@ export const pinnedReport = (outdated: readonly OutdatedDependency[]): string[] 
         `${name} is pinned to ${spec}; ${latest} is out. Read why it is pinned in the Dependencies docs before moving it.`,
     )
 
-export interface UpdateReport {
-  readonly actions: readonly ActionChange[]
-  readonly pinned: readonly string[]
-}
-
 export const updateDependencies = async ({
   latestOf,
   releaseOf,
   root,
   run,
 }: {
-  latestOf: LatestVersion
-  releaseOf: LatestRelease
+  latestOf: Dependencies["latestVersion"]
+  releaseOf: Dependencies["latestRelease"]
   root: string
-  run: Run
-}): Promise<UpdateReport> => {
-  const commands = updateCommands({ dependencies: readDependencies(root), latestVitePlus: await latestOf(VITE_PLUS) })
+  run: (args: readonly string[]) => number
+}) => {
+  const commands = updateCommands({ dependencies: readDependencies(root), latestVitePlus: await latestOf(DEPENDENCIES.VITE_PLUS) })
   const failed = commands.find((args) => run(args) !== SUCCESS_EXIT_CODE)
 
   if (failed) {

@@ -1,19 +1,15 @@
-import * as zod from "zod"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
 
-import { PROCESS_OUTPUT, SUCCESS_EXIT_CODE, SYSTEM_EXECUTABLE, runProcess, systemExecutable } from "~/src/lib/programs/executables"
-
-export const repositoryNameSchema = zod.string().regex(/^[\w.-]+\/[\w.-]+$/u)
-
-export const issueNumberSchema = zod.string().regex(/^[1-9]\d*$/u)
+import { runProcess, systemExecutable } from "~/src/lib/programs/executables"
 
 export const githubApi = async (args: readonly string[]): Promise<unknown> => {
   const { status, stdout } = await runProcess({
     args: ["api", ...args],
-    command: systemExecutable({ name: SYSTEM_EXECUTABLE.GH }),
-    stdout: PROCESS_OUTPUT.CAPTURE,
+    command: systemExecutable({ name: PROGRAMS.SYSTEM.GH }),
+    stdout: PROGRAMS.OUTPUT.CAPTURE,
   })
 
-  if (status === SUCCESS_EXIT_CODE) {
+  if (status === PROGRAMS.EXIT_CODE.SUCCESS) {
     return JSON.parse(stdout)
   }
 

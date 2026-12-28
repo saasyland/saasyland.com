@@ -23,9 +23,13 @@ export const POLAR_DASHBOARD_HOSTS = {
 } as const satisfies Record<Environment, string>
 
 export const POLAR_WEBHOOK_EVENT = {
+  BENEFIT_GRANT_CREATED: "benefit_grant.created",
+  BENEFIT_GRANT_REVOKED: "benefit_grant.revoked",
   DISCOUNT_CREATED: "discount.created",
   DISCOUNT_DELETED: "discount.deleted",
   DISCOUNT_UPDATED: "discount.updated",
+  DISPUTE_CREATED: "dispute.created",
+  DISPUTE_UPDATED: "dispute.updated",
   ORDER_CREATED: "order.created",
   ORDER_PAID: "order.paid",
   ORDER_REFUNDED: "order.refunded",

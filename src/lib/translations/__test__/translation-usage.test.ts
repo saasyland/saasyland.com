@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { DEFAULT_EXPORT } from "~/src/lib/features/module-bindings"
+import { SYNTAX_TREE } from "~/src/modules/_core/constants/syntax-tree"
+import { TRANSLATIONS } from "~/src/modules/_core/constants/translations"
+
 import { present } from "~/src/lib/testing/lib/present"
-import { TRANSLATOR_METHOD, analyzeTranslations } from "~/src/lib/translations/translation-usage"
+import { analyzeTranslations } from "~/src/lib/translations/translation-usage"
 
 const USE = 'import { useTranslations } from "use-intl/react"'
 const CREATE = 'import { createTranslator } from "use-intl"'
@@ -22,6 +24,7 @@ const KEYS = { "title": "heading", 1: "one", plain: "body" } as const
 const WORD = "word"
 const [first, second] = ["alpha", "beta"]
 const [fromCall] = makeList()
+const [, awaited] = await Promise.all(["gamma", "delta"])
 const [hole] = [, "x"]
 const [spread] = [...LIST]
 let mutable = "changing"
@@ -34,7 +37,7 @@ export const Keys = ({ flag }: { flag: boolean }) => {
   for (const [entry] of LIST) {
     t(entry)
   }
-  return [t(KEYS.title), t(WORD.length), t(first), t(second), t(fromCall), t(hole), t(spread), t(mutable), t(loose), t(A), t(flag && "yes" || "no"), read]
+  return [t(KEYS.title), t(WORD.length), t(first), t(second), t(fromCall), t(awaited), t(hole), t(spread), t(mutable), t(loose), t(A), t(flag && "yes" || "no"), read]
 }`,
       }),
     ).toStrictEqual([
@@ -45,6 +48,7 @@ export const Keys = ({ flag }: { flag: boolean }) => {
       ["page.alpha"],
       ["page.beta"],
       ["page.", ""],
+      ["page.delta"],
       ["page.", ""],
       ["page.", ""],
       ["page.", ""],
@@ -73,6 +77,23 @@ export const send = (messages: unknown, locale: string) => {
     ).toStrictEqual([["emails.steps.sent"]])
   })
 
+  it("follows a translator that is loaded beside other values to the variable that holds it", () => {
+    expect(
+      partsOf({
+        "src/send.ts": `import { loadTranslator } from "~/src/integrations/use-intl/i18n.messages"
+export const send = async (locale: string) => {
+  const [name, t] = await Promise.all([loadName(), loadTranslator({ locale, namespace: "emails.steps" })])
+  const [first] = await Promise.all([loadName(), loadTranslator({ locale, namespace: "emails.unnamed" })])
+  const [, last] = await Promise.all([loadTranslator({ locale, namespace: "emails.skipped" }), loadName()])
+  const [raced] = await Promise.race([loadTranslator({ locale, namespace: "emails.raced" })])
+  const all = await Promise.all([loadTranslator({ locale, namespace: "emails.all" })])
+  const list = [loadTranslator({ locale, namespace: "emails.list" })]
+  return [t("sent", { name }), first("first"), last("last"), raced("raced"), all, list]
+}`,
+      }),
+    ).toStrictEqual([["emails.steps.sent"]])
+  })
+
   it("reads the whole namespace wherever a translator escapes, and a key wherever a wrapped translator is called", () => {
     const usage = usageOf({
       "src/escape.tsx": `${USE}
@@ -90,14 +111,14 @@ export function Named() {
     })
 
     expect(usage.reads.map(({ method, owner, parts }) => ({ method, owner, parts }))).toStrictEqual([
-      { method: TRANSLATOR_METHOD.CALL, owner: "Escape", parts: ["escape.", ""] },
-      { method: TRANSLATOR_METHOD.CALL, owner: "Escape", parts: ["escape.", ""] },
-      { method: TRANSLATOR_METHOD.CALL, owner: "Escape", parts: ["escape.", ""] },
-      { method: TRANSLATOR_METHOD.CALL, owner: "Escape", parts: ["escape.", ""] },
-      { method: TRANSLATOR_METHOD.CALL, owner: "Escape", parts: ["escape.", ""] },
-      { method: TRANSLATOR_METHOD.MARKUP, owner: "Escape", parts: ["escape.bold"] },
-      { method: TRANSLATOR_METHOD.CALL, owner: "Direct", parts: ["direct.now"] },
-      { method: TRANSLATOR_METHOD.CALL, owner: "Named", parts: ["named.title"] },
+      { method: TRANSLATIONS.TRANSLATOR_METHOD.CALL, owner: "Escape", parts: ["escape.", ""] },
+      { method: TRANSLATIONS.TRANSLATOR_METHOD.CALL, owner: "Escape", parts: ["escape.", ""] },
+      { method: TRANSLATIONS.TRANSLATOR_METHOD.CALL, owner: "Escape", parts: ["escape.", ""] },
+      { method: TRANSLATIONS.TRANSLATOR_METHOD.CALL, owner: "Escape", parts: ["escape.", ""] },
+      { method: TRANSLATIONS.TRANSLATOR_METHOD.CALL, owner: "Escape", parts: ["escape.", ""] },
+      { method: TRANSLATIONS.TRANSLATOR_METHOD.MARKUP, owner: "Escape", parts: ["escape.bold"] },
+      { method: TRANSLATIONS.TRANSLATOR_METHOD.CALL, owner: "Direct", parts: ["direct.now"] },
+      { method: TRANSLATIONS.TRANSLATOR_METHOD.CALL, owner: "Named", parts: ["named.title"] },
     ])
   })
 
@@ -113,7 +134,7 @@ export const { label } = { label: createTranslator({ locale: "en-US", messages: 
     })
 
     expect(usage.reads.map(({ owner, parts }) => ({ owner, parts }))).toStrictEqual([
-      { owner: DEFAULT_EXPORT, parts: ["default.title"] },
+      { owner: SYNTAX_TREE.DEFAULT_EXPORT, parts: ["default.title"] },
       { owner: "", parts: ["pattern.label"] },
     ])
   })

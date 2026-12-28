@@ -7,12 +7,13 @@ Messages use `use-intl` with ICU syntax. Each namespace is one JSON file per loc
 
 ## Namespace types
 
-| Namespace                                                          | Loaded by                                                                                                        |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `common`, `components.*`, `dashboard.*`, `errors*`, `navigation.*` | The root route's `beforeLoad`, on every page                                                                     |
-| `pages.*`                                                          | The page route that declares it                                                                                  |
-| Layout namespaces, such as `auth.validations`                      | The layout route (`src/routes/auth.tsx`, `admin.tsx`, `app.tsx`, …), which lists those of other features as well |
-| `emails.*`                                                         | The use case that sends the email, on the server only                                                            |
+| Namespace                                               | Loaded by                                                                                                        |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `common`, `components.*`, `errors*`, `navigation.*`     | The root route's `beforeLoad`, on every page, except those in `I18N.SIGNED_IN_NAMESPACES`                        |
+| `dashboard.*` and the other `I18N.SIGNED_IN_NAMESPACES` | The `app` and `admin` layout routes                                                                              |
+| `pages.*`                                               | The page route that declares it                                                                                  |
+| Layout namespaces, such as `auth.validations`           | The layout route (`src/routes/auth.tsx`, `admin.tsx`, `app.tsx`, …), which lists those of other features as well |
+| `emails.*`                                              | The use case that sends the email, on the server only                                                            |
 
 ## Add a key
 
@@ -20,32 +21,20 @@ Add the key to the same file in every locale with the same structure. `bun run c
 
 ## Add a page namespace
 
-1. Create `messages/<locale>/pages.<feature>.<page>.json` in every locale. Every page namespace has `metadata.title` and `metadata.description`; `loadPageMetadata` reads them for the document head and formats them with the app's name as `{appName}`.
+1. Create `messages/<locale>/pages.<feature>.<page>.json` in every locale. Every page namespace has `metadata.title` and `metadata.description`; `pageHead` reads them for the document head and formats them with the app's name as `{appName}`.
 2. Declare and load it in the route:
 
 ```tsx title="src/routes/_site._marketing.terms.tsx"
-const NAMESPACE = "pages.legal.terms"
-
 export const Route = createFileRoute("/_site/_marketing/terms")({
   component: TermsPage,
 
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-
-    return { locale, metadata }
-  },
-
-  head: pageHead(ROUTES.TERMS),
+  head: pageHead,
   pendingComponent: LegalPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.LEGAL.TERMS },
 })
 ```
 
-Layout routes declare `const NAMESPACES = [...] as const`, preload them in the loader and list them in `staticData`. A declared namespace without a file throws `No messages/<locale>/<namespace>.json`.
+A layout route lists the namespaces that the pages below it share in `staticData.sharedNamespaces`. A declared namespace without a file throws `messages/<locale>/<namespace>.json does not exist.`
 
 ## Use messages in components
 
@@ -53,7 +42,7 @@ Layout routes declare `const NAMESPACES = [...] as const`, preload them in the l
 - When a component needs keys from two unrelated namespaces, scope `t` to their common parent or call `useTranslations()` and use full keys, as `sign-in-form.tsx` does.
 - Components read their own messages; parents never pass labels as props.
 - Rich text uses `t.rich("key", TAGS)` with the tag map defined as a module-level constant, like `LEGAL_TAGS` in `src/presentation/components/custom/auth/sign-up-consent.tsx`.
-- `getCurrentLocale()` returns the locale on the server and in the browser. `useFormatter` formats dates and numbers for it, in the signed-in user's time zone, with the named date formats of `I18N.FORMATS`.
+- `getCurrentLocale()` returns the locale on the server and in the browser. `useFormat` formats dates and numbers for it, in the signed-in user's time zone, with the named date formats of `I18N.FORMATS`.
 
 ## Check
 

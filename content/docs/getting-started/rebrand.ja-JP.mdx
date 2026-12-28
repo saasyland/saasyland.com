@@ -9,24 +9,24 @@ metaDescription: "手元のコピーに独自の名前、ドメイン、ロゴ�
 
 ## 名前
 
-`APP_NAME` は製品の名前です。ページタイトル、Better Auth のアプリ名、二段階認証の発行者名は、ここから導出されます。一部のメッセージは製品名を引数として受け取るため、アプリ名を変えるとこれらも変わります。認証ページ、二段階認証の設定、変更履歴ページのメタデータ、アカウントのメール（メールアドレスの確認、パスワードの再設定、パスワード変更の通知、メールアドレスの変更、アカウントの削除、既存アカウント、招待）は `{appName}` を受け取り、ページのメタデータは `loadPageMetadata` を通して受け取ります。ニュースレターのメールは `{appDomain}` を受け取ります。SaaSy Land の名前を含むそれ以外のメッセージは SaaSy Land そのものの製品を説明しており、名前を文字列として書いています。ランディングページ、ライセンスのメール、[法務ページ](/docs/features/legal-pages)がその例です。名前の 2 語はノーブレークスペースで、ドイツ語の複合語ではハイフンでつながっているため、`messages/<locale>/` で `SaaSy` を検索してそれぞれを見つけ、自分の製品に合わせて書き直してください。
+`APP_NAME` は製品の名前です。ページタイトル、Better Auth のアプリ名、二段階認証の発行者名は、ここから導出されます。一部のメッセージは製品名を引数として受け取るため、アプリ名を変えるとこれらも変わります。認証ページ、二段階認証の設定、変更履歴ページのメタデータ、アカウントのメール（メールアドレスの確認、パスワードの再設定、パスワード変更の通知、メールアドレスの変更、アカウントの削除、既存アカウント、招待）は `{appName}` を受け取り、ページのメタデータは `pageHead` を通して受け取ります。ニュースレターのメールは `{appDomain}` を受け取ります。SaaSy Land の名前を含むそれ以外のメッセージは SaaSy Land そのものの製品を説明しており、名前を文字列として書いています。ランディングページ、ライセンスのメール、[法務ページ](/docs/features/legal-pages)がその例です。名前の 2 語はノーブレークスペースで、ドイツ語の複合語ではハイフンでつながっているため、`messages/<locale>/` で `SaaSy` を検索してそれぞれを見つけ、自分の製品に合わせて書き直してください。
 
 ## ドメイン
 
-`APP_DOMAIN` は本番のホストです。すべてのページの正規アドレスである `APP_URL` はここから組み立てられ、`CONTACT_EMAIL` と `NOTIFICATIONS_EMAIL` はこのドメインのアドレスで、テーマとロケールの Cookie もこのドメインから名前が付けられます。`cloudflare.config.ts` は各モードの D1 データベースに、このドメインのドットをアンダースコアに替えて末尾にモードを付けた名前を付けます。`APP_PREVIEW_DOMAIN` はプレビューのホスト `preview.<APP_DOMAIN>` です。これを変更するのは、プレビューのホスト名が異なる場合だけです。
+`APP_DOMAIN` は本番のホストです。すべてのページの正規アドレスである `APP_URL` はここから組み立てられ、`CONTACT_EMAIL` と `NOTIFICATIONS_EMAIL` はこのドメインのアドレスで、テーマとロケールの Cookie もこのドメインから名前が付けられます。`src/integrations/cloudflare-workers/workers.constants.ts` は各モードの D1 データベースに、このドメインのドットをアンダースコアに替えて末尾にモードを付けた名前を付けます。`APP_PREVIEW_DOMAIN` はプレビューのホスト `preview.<APP_DOMAIN>` です。これを変更するのは、プレビューのホスト名が異なる場合だけです。
 
-`src/modules/_core/constants/api.ts` の `DEPLOYED_HOSTS` は両方のドメインを受け取り、コードの中でデプロイ先のホストを指定しているのはここだけです。`cloudflare.config.ts` はこれらのホストをカスタムドメインとしてプレビューと本番の Worker に渡し、`requestHostsForMode` は Better Auth とサイトのフォームが受け付けるホストとしてこれを読み取り、`scripts/verify-deployment.ts` はデプロイ後にこれらのホストへリクエストを送ります。ローカルでは、`requestHostsForMode` は開発で <RepositoryFact name="localHosts" /> を、テストではそれらに加えて、ポート <RepositoryFact name="testServerFirstPort" /> から <RepositoryFact name="testServerLastPort" /> までの `localhost` と `127.0.0.1` を受け付けます。`.github/workflows/deploy-reusable.yml` の環境 URL も同じホストを指定しているため、合わせて更新してください。
+`src/modules/_core/constants/environment.ts` の `ENVIRONMENT.DEPLOYED_HOSTS` は両方のドメインを受け取り、コードの中でデプロイ先のホストを指定しているのはここだけです。`cloudflare.config.ts` はこれらのホストをカスタムドメインとしてプレビューと本番の Worker に渡し、`requestHostsForMode` は Better Auth とサイトのフォームが受け付けるホストとしてこれを読み取り、`scripts/verify-deployment.ts` はデプロイ後にこれらのホストへリクエストを送ります。ローカルでは、`requestHostsForMode` は開発で <RepositoryFact name="localHosts" /> を、テストではそれらに加えて、ポート <RepositoryFact name="testServerFirstPort" /> から <RepositoryFact name="testServerLastPort" /> までの `localhost` と `127.0.0.1` を受け付けます。`.github/workflows/deploy-reusable.yml` の環境 URL も同じホストを指定しているため、合わせて更新してください。
 
 プレビュービルドが各プルリクエストのプレビューのアドレスを信頼するように、`APP_WORKERS_DEV_DOMAIN` をアカウントの `workers.dev` サブドメインに設定してください（[CI とマージキュー](/docs/testing/ci)）。
 
-同意のチェックボックスのラベル `WITHDRAWAL_CONSENT_FIELD.label` には `APP_NAME` が含まれ、`APP_DOMAIN` 上の返金ポリシーへのリンクがあります。`polar:verify` はこれを Polar 上のラベルと比較します。どちらかの定数を変えたら、Polar のチェックボックスに新しいラベルを設定してください（[同意のチェックボックス](/docs/getting-started/polar-setup#consent-checkbox)）。設定するまで、`deploy:preview` と `deploy:production` は `polar:verify` で止まります。
+同意のチェックボックスのラベル `WITHDRAWAL.CONSENT_FIELD.label` には `APP_NAME` が含まれ、`APP_DOMAIN` 上の返金ポリシーへのリンクがあります。`polar:verify` はこれを Polar 上のラベルと比較します。どちらかの定数を変えたら、Polar のチェックボックスに新しいラベルを設定してください（[同意のチェックボックス](/docs/getting-started/polar-setup#consent-checkbox)）。設定するまで、`deploy:preview` と `deploy:production` は `polar:verify` で止まります。
 
 ## スラッグ [#the-slug]
 
 `APP_SLUG` は手元のコピーの短い名前で、次の用途に使われます。
 
 - セッション Cookie を含む認証 Cookie のプレフィックスになります。そのため、公開中のサイトで変更すると全員がサインアウトされます。
-- `cloudflare.config.ts` の各モードの Worker と R2 バケット（本番の Worker と `PREVIEW_WORKER` を含む）の名前になります。
+- `WORKERS`（`src/integrations/cloudflare-workers/workers.constants.ts`）の各モードの Worker と R2 バケット（本番の Worker と、プレビュー Worker の `ENVIRONMENT.PREVIEW.WORKER` を含む）の名前になります。
 - アカウントがダウンロードするバックアップコードのファイルの名前になります。
 - `bun run db:seed:local` がアカウントを作成するローカル管理者のアドレス <RepositoryFact name="localAdminEmail" /> のドメインになります。
 

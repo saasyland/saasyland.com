@@ -5,9 +5,8 @@ import { type Messages, createTranslator } from "use-intl"
 import { build } from "vite-plus"
 import { describe, expect, it } from "vite-plus/test"
 import { exactRegex } from "vite/rolldown/pluginutils"
-import * as zod from "zod"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { MESSAGE_LOADERS } from "~/src/integrations/use-intl/i18n.loaders"
 import {
   compileMessageFile,
@@ -17,48 +16,18 @@ import {
   workerMessageLoaders,
 } from "~/src/integrations/use-intl/i18n.vite"
 
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
+
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 const LOADERS_MODULE = resolve(import.meta.dirname, "../i18n.loaders.ts")
 const MESSAGES_DIRECTORY = resolve(import.meta.dirname, "../../../../messages")
 
-const isFunction = (value: unknown): boolean => typeof value === "function"
-
-const handlerSchema = zod.custom<(id: string) => string>(isFunction)
-
-const patternSchema = zod.instanceof(RegExp)
-
-const loadFilterSchema = zod.object({ id: zod.array(patternSchema) })
-
-const resolveFilterSchema = zod.object({ id: patternSchema })
-
-const pluginSchema = zod.object({
-  apply: zod.literal("build"),
-  applyToEnvironment: zod.custom<(environment: { readonly config: { readonly consumer: string } }) => boolean>(isFunction),
-  enforce: zod.literal("pre"),
-  load: zod.object({ filter: loadFilterSchema, handler: handlerSchema }),
-  name: zod.literal("saasyland:worker-locale-messages"),
-  resolveId: zod.object({ filter: resolveFilterSchema, handler: handlerSchema }),
-})
-
-const aliasSchema = zod.object({ find: patternSchema, replacement: zod.string() })
-
-const aliasConfigSchema = zod.object({ resolve: zod.object({ alias: zod.tuple([aliasSchema]) }) })
-
-const precompiledMessagesSchema = zod.object({
-  config: zod.custom<() => unknown>(isFunction),
-  enforce: zod.literal("pre"),
-  name: zod.literal("saasyland:precompiled-messages"),
-  transform: zod.object({ filter: resolveFilterSchema, handler: zod.custom<(code: string, id: string) => string>(isFunction) }),
-})
-
-const pluginsSchema = zod.tuple([pluginSchema, precompiledMessagesSchema])
-
 const LOADER_KEY = /^"(?<key>[^"]+)": \(\) => import\(/gmu
 
 const loaderKeys = (code: string): string[] => [...code.matchAll(LOADER_KEY)].map(({ groups }) => groups?.["key"] ?? "")
 
-const [plugin, precompiled] = pluginsSchema.parse(i18nVitePlugins())
+const [plugin, precompiled] = testingZodSchemas.messagesPlugins.parse(i18nVitePlugins())
 
 const MESSAGE_FILE = resolve(MESSAGES_DIRECTORY, "en-US/common.json")
 
@@ -95,7 +64,7 @@ describe("the Worker's locale messages", () => {
     expect(plugin.load.filter.id.map((pattern) => pattern.test(LOADERS_MODULE))).toStrictEqual([true, false])
     expect(plugin.load.handler(LOADERS_MODULE)).toBe(workerMessageLoaders())
     expect(plugin.resolveId.handler("virtual:locale-messages/pl-PL")).toBe("\0virtual:locale-messages/pl-PL")
-    expect(plugin.load.handler("\0virtual:locale-messages/pl-PL")).toBe(localeMessagesModule("pl-PL"))
+    expect(plugin.load.handler("\0virtual:locale-messages/pl-PL")).toBe(localeMessagesModule(I18N.SUPPORTED_LOCALE.PL_PL))
   })
 })
 
@@ -105,7 +74,7 @@ describe("the precompiled messages", () => {
       resolve: {
         alias: [alias],
       },
-    } = aliasConfigSchema.parse(precompiled.config())
+    } = testingZodSchemas.pathAliasConfig.parse(precompiled.config())
 
     expect(alias.find.test("use-intl/format-message")).toBe(true)
     expect(alias.find.test("use-intl/format-message/format-only")).toBe(false)
@@ -129,7 +98,7 @@ describe("the precompiled messages", () => {
 
   it("compiles a message into one that formats as the source reads", () => {
     const compiled = compileMessageFile({ code: JSON.stringify({ count: PLURAL_MESSAGE }) })
-    const messages = zod.record(zod.string(), zod.unknown()).parse(JSON.parse(compiled))
+    const messages = testingZodSchemas.record.parse(JSON.parse(compiled))
     const t = createTranslator<Messages>({ locale: I18N.DEFAULT_LOCALE, messages })
 
     expect(t("count", { count: 1 })).toBe("1 file")

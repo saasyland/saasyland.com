@@ -5,34 +5,35 @@ import { and, eq } from "drizzle-orm"
 import { serveStoredImage } from "~/src/integrations/cloudflare-r2/r2.delivery"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { CACHE_CONTROL, CACHE_CONTROL_HEADER, HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { SITEMAP_CONTENT_TYPE } from "~/src/modules/_core/constants/seo"
-import { COURSE_COVER_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { SEO } from "~/src/modules/_core/constants/seo"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
+import type { Seo } from "~/src/modules/_core/types/seo"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
-import { COURSE_COVER_EDGE_CACHE_NAME, COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { COURSE_COVER_FORMATS } from "~/src/modules/course/course.cover"
 import { course } from "~/src/modules/course/course.schema"
 import { coursePath, lessonPath } from "~/src/modules/course/course.utils"
-import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
-import { isBeingRecorded, playableVideo } from "~/src/modules/lesson/lesson.playable"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
+import { isBeingRecorded, playableVideo } from "~/src/modules/lesson/lesson.server"
 import { isFreePreview } from "~/src/modules/lesson/lesson.utils"
 import { video } from "~/src/modules/video/video.schema"
 
 import { emptyResponse } from "~/src/lib/http/http"
-import { type SitemapPage, buildSitemap, localizedSitemapPages, newestModified } from "~/src/lib/seo/sitemap"
+import { buildSitemap, localizedSitemapPages, newestModified } from "~/src/lib/seo/sitemap"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 const COVER_PATH = new URLPattern({
-  pathname: String.raw`${COURSE_COVER_PATH_PREFIX}/:courseId([0-9a-f\-]{36})/:file([0-9a-f\-]{36}(?:-\d{1,4})?\.[a-z]{3,4})`,
+  pathname: String.raw`${STATIC_FILES.PATH_PREFIX.COURSE_COVER}/:courseId([0-9a-f\-]{36})/:file([0-9a-f\-]{36}(?:-\d{1,4})?\.[a-z]{3,4})`,
 })
 
 export const serveCover = ({ request }: { readonly request: Request }): Promise<Response> =>
-  serveStoredImage({ cacheName: COURSE_COVER_EDGE_CACHE_NAME, formats: COURSE_COVER_FORMATS, pattern: COVER_PATH, request })
+  serveStoredImage({ cacheName: COURSE.COVER.EDGE_CACHE_NAME, formats: COURSE_COVER_FORMATS, pattern: COVER_PATH, request })
 
-const publishedCourse = eq(course.status, COURSE_STATUS.PUBLISHED)
+const publishedCourse = eq(course.status, COURSE.STATUS.PUBLISHED)
 
 const readPublishedCourses = () =>
   db.select({ id: course.id, slug: course.slug, updatedAt: course.updatedAt }).from(course).where(publishedCourse)
@@ -58,14 +59,14 @@ const readPublishedLessons = () =>
     .from(lesson)
     .innerJoin(course, eq(course.id, lesson.courseId))
     .leftJoin(video, playableVideo)
-    .where(and(publishedCourse, eq(lesson.status, LESSON_STATUS.PUBLISHED)))
+    .where(and(publishedCourse, eq(lesson.status, LESSON.STATUS.PUBLISHED)))
 
 const latest = (dates: readonly Date[]): Date => new Date(Math.max(...dates.map((date) => date.getTime())))
 
 const lessonModified = ({ updatedAt, videoUpdatedAt }: Awaited<ReturnType<typeof readPublishedLessons>>[number]): Date =>
   latest([updatedAt, videoUpdatedAt ?? updatedAt])
 
-const listCoursePages = async (): Promise<SitemapPage[]> => {
+const listCoursePages = async (): Promise<Seo["sitemapPage"][]> => {
   const [courses, chapters, lessons] = await Promise.all([readPublishedCourses(), readPublishedChapters(), readPublishedLessons()])
   const chaptersByCourse = Map.groupBy(chapters, (entry) => entry.courseId)
   const lessonsByCourse = Map.groupBy(lessons, (entry) => entry.courseId)
@@ -106,12 +107,12 @@ const listCoursePages = async (): Promise<SitemapPage[]> => {
   ]
 }
 
-export const coursePagesModified = async (): Promise<string> => newestModified(await listCoursePages())
+export const coursePagesModified = async (): Promise<string | undefined> => newestModified(await listCoursePages())
 
 export const serveCourseSitemap = async ({ request }: { readonly request: Request }): Promise<Response> => {
-  const headers = { [CACHE_CONTROL_HEADER]: CACHE_CONTROL.HOURLY, "Content-Type": SITEMAP_CONTENT_TYPE }
-  if (request.method === HTTP_METHOD.HEAD) {
-    return emptyResponse({ headers, status: HTTP_STATUS.OK })
+  const headers = { [HTTP.HEADER.CACHE_CONTROL]: HTTP.CACHE_CONTROL.HOURLY, "Content-Type": SEO.SITEMAP_CONTENT_TYPE }
+  if (request.method === HTTP.METHOD.HEAD) {
+    return emptyResponse({ headers, status: HTTP.STATUS.OK })
   }
 
   return new Response(buildSitemap(await listCoursePages()), { headers })

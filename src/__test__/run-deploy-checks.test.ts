@@ -1,18 +1,18 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
-import * as zod from "zod"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
+import { checksZodSchemas } from "~/src/modules/_core/zod/checks"
 
 import { present } from "~/src/lib/testing/lib/present"
 
 import { deployChecks } from "~/scripts/run-deploy-checks"
 
-const DEPLOYED_ENVIRONMENTS = [ENVIRONMENT.PREVIEW, ENVIRONMENT.PRODUCTION]
+const DEPLOYED_ENVIRONMENTS = [ENVIRONMENT.NAME.PREVIEW, ENVIRONMENT.NAME.PRODUCTION]
 
-const { scripts } = zod.object({ scripts: zod.record(zod.string(), zod.string()) }).parse(JSON.parse(readFileSync("package.json", "utf8")))
+const { scripts } = checksZodSchemas.packageManifest.parse(JSON.parse(readFileSync("package.json", "utf8")))
 
-describe("deployChecks", () => {
+describe(deployChecks, () => {
   it("runs every package script named <name>:verify:<environment> for that environment and nothing else", () => {
     const declared = {
       "build:preview": "vp build",
@@ -23,11 +23,11 @@ describe("deployChecks", () => {
       "verify:preview": "bun scripts/verify.ts preview",
     }
 
-    expect(deployChecks({ environment: ENVIRONMENT.PREVIEW, scripts: declared })).toStrictEqual([
+    expect(deployChecks({ environment: ENVIRONMENT.NAME.PREVIEW, scripts: declared })).toStrictEqual([
       "polar:verify:preview",
       "reports:verify:preview",
     ])
-    expect(deployChecks({ environment: ENVIRONMENT.PRODUCTION, scripts: declared })).toStrictEqual(["reports:verify:production"])
+    expect(deployChecks({ environment: ENVIRONMENT.NAME.PRODUCTION, scripts: declared })).toStrictEqual(["reports:verify:production"])
   })
 
   it.each(DEPLOYED_ENVIRONMENTS)("finds at least one check for %s among the project's scripts", (environment) => {

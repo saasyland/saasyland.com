@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { usePendingLicenseView } from "~/src/hooks/use-pending-license-view"
+import { usePendingLicenseView } from "~/src/hooks/license/use-pending-license-view"
 
 import { CheckoutActivationPending } from "~/src/presentation/components/custom/app/license/checkout-activation-pending"
 import { ChosenTierPending } from "~/src/presentation/components/custom/app/license/chosen-tier-pending"
@@ -14,7 +14,7 @@ import { UpgradeOfferPending } from "~/src/presentation/components/custom/app/li
 import { WithdrawalCardPending } from "~/src/presentation/components/custom/app/license/withdrawal-card-pending"
 import { PageHeaderPending } from "~/src/presentation/components/custom/page/page-header-pending"
 
-export const LICENSE_PAGE_GRID_CLASS = "grid items-start gap-6 lg:grid-cols-3"
+import { LICENSE_PAGE_GRID_CLASS } from "~/src/presentation/styles/classes/license"
 
 export const AppLicensePending = (): JSX.Element => {
   const view = usePendingLicenseView()

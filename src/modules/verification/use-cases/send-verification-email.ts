@@ -4,13 +4,13 @@ import { createServerFn } from "@tanstack/react-start"
 import { withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
-import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
-import { VERIFICATION_MUTATION_KEYS } from "~/src/modules/verification/verification.constants"
+import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
+import { VERIFICATION } from "~/src/modules/verification/verification.constants"
 import type { Verification } from "~/src/modules/verification/verification.types"
 import { verificationZodSchemas } from "~/src/modules/verification/verification.zod"
 
 export const sendVerificationEmail = createServerFn({ method: "POST" })
-  .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "send-verification-email" })])
+  .middleware([withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: VERIFICATION.MUTATION_KEYS.SEND_EMAIL })])
   .validator((input: Verification["sendVerificationEmail"]) => verificationZodSchemas.sendVerificationEmail.parse(input))
   .handler(async ({ context, data }) => {
     await auth.api.sendVerificationEmail({ body: data, headers: context.requestHeaders })
@@ -20,5 +20,5 @@ export const sendVerificationEmail = createServerFn({ method: "POST" })
 
 export const sendVerificationEmailMutation = mutationOptions({
   mutationFn: (data: Verification["sendVerificationEmail"]) => sendVerificationEmail({ data }),
-  mutationKey: VERIFICATION_MUTATION_KEYS.SEND_EMAIL,
+  mutationKey: VERIFICATION.MUTATION_KEYS.SEND_EMAIL,
 })

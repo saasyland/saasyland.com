@@ -1,11 +1,11 @@
 import { plugin } from "bun"
 import process from "node:process"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
 
 import { localPlatform } from "~/src/lib/local/local-platform"
 
-await using platform = await localPlatform({ mode: ENVIRONMENT.TEST })
+await using platform = await localPlatform({ mode: ENVIRONMENT.NAME.TEST })
 
 plugin({
   name: "cloudflare-workers",

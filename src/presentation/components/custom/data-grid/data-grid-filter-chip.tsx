@@ -6,12 +6,10 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { columnLabel } from "~/src/integrations/tanstack-table/table.columns"
-import { DATA_GRID_FILTER } from "~/src/integrations/tanstack-table/table.constants"
-import type { DataGridFilter } from "~/src/integrations/tanstack-table/table.features"
-import type { DataGridFilterColumn } from "~/src/integrations/tanstack-table/table.filters"
-import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
-import { useDataGridFilterSummary } from "~/src/hooks/use-data-grid-filter-summary"
+import { useDataGridFilterSummary } from "~/src/hooks/data-grid/use-data-grid-filter-summary"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { ButtonGroup } from "~/src/presentation/components/shadcn/button-group"
@@ -19,12 +17,12 @@ import { Popover, PopoverTrigger } from "~/src/presentation/components/shadcn/po
 
 import { DataGridFilterEditor } from "~/src/presentation/components/custom/data-grid/data-grid-filter-editor"
 
-export const DataGridFilterChip = <TData extends DataGridRow>({
+export const DataGridFilterChip = <TData extends Table["row"]>({
   column,
   filter,
 }: {
-  readonly column: DataGridFilterColumn<TData>
-  readonly filter: DataGridFilter
+  readonly column: Table<TData>["column"]
+  readonly filter: Table["filter"]
 }): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.filters")
   const summary = useDataGridFilterSummary()
@@ -38,7 +36,7 @@ export const DataGridFilterChip = <TData extends DataGridRow>({
           <span className="shrink-0 text-muted-foreground">{label}</span>
           <span className="truncate">{value}</span>
         </Button>
-        <Popover className={cn("w-72 p-2", { "sm:w-auto": filter.kind === DATA_GRID_FILTER.DATE_RANGE })} placement="bottom start">
+        <Popover className={cn("w-72 p-2", { "sm:w-auto": filter.kind === TABLE.FILTER.DATE_RANGE })} placement="bottom start">
           <Dialog aria-label={label} className="outline-hidden">
             <DataGridFilterEditor column={column} filter={filter} />
           </Dialog>

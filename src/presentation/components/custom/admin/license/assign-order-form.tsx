@@ -1,38 +1,28 @@
-import type { JSX } from "react"
+import { type JSX, use } from "react"
 
 import { useForm } from "@tanstack/react-form"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { OverlayTriggerStateContext } from "react-aria-components"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
-import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
-import { LICENSE_QUERY_KEYS } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 import { assignUnlicensedOrderMutation } from "~/src/modules/license/use-cases/assign-unlicensed-order"
 import type { Order } from "~/src/modules/order/order.types"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
-
-import { Button } from "~/src/presentation/components/shadcn/button"
-import { DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "~/src/presentation/components/shadcn/dialog"
-import { FieldGroup } from "~/src/presentation/components/shadcn/field"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { AssignOrderAccountField } from "~/src/presentation/components/custom/admin/license/assign-order-account-field"
+import { DialogForm } from "~/src/presentation/components/custom/feedback/dialog-form"
 
-const accountSchema = licenseZodSchemas.assignUnlicensedOrder.pick({ userId: true })
-
-export const AssignOrderForm = ({
-  onAssigned,
-  orderId,
-}: {
-  readonly onAssigned: () => void
-  readonly orderId: Order["select"]["id"]
-}): JSX.Element => {
+export const AssignOrderForm = ({ orderId }: { readonly orderId: Order["select"]["id"] }): JSX.Element => {
   const t = useTranslations("dashboard.license.unlicensedOrders.assign")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
+  const dialog = use(OverlayTriggerStateContext)
 
   const assign = useMutation({
     ...assignUnlicensedOrderMutation,
@@ -42,9 +32,9 @@ export const AssignOrderForm = ({
     },
 
     onSuccess: async (account) => {
-      await queryClient.invalidateQueries({ queryKey: LICENSE_QUERY_KEYS.ALL })
+      await queryClient.invalidateQueries({ queryKey: LICENSE.QUERY_KEYS.ALL })
       toast.success(t("success", account))
-      onAssigned()
+      dialog?.close()
     },
   })
 
@@ -56,31 +46,19 @@ export const AssignOrderForm = ({
       assign.mutate({ orderId, userId: value.userId })
     },
 
-    validators: { onChange: accountSchema },
+    validators: { onChange: licenseZodSchemas.assignOrderForm },
   })
 
   return (
-    <form
-      className="flex flex-col gap-4"
-      method="post"
-      noValidate
-      onSubmit={(event) => {
-        void submitForm({ event, form })
-      }}
+    <DialogForm
+      cancel={t("cancel")}
+      confirm={t("confirm")}
+      description={t("description", { order: orderId })}
+      form={form}
+      isPending={assign.isPending}
+      title={t("title")}
     >
-      <DialogHeader>
-        <DialogTitle>{t("title")}</DialogTitle>
-        <DialogDescription>{t("description", { order: orderId })}</DialogDescription>
-      </DialogHeader>
-      <FieldGroup>
-        <form.Field name="userId">{(field) => <AssignOrderAccountField field={field} />}</form.Field>
-      </FieldGroup>
-      <DialogFooter>
-        <DialogClose>{t("cancel")}</DialogClose>
-        <Button isPending={assign.isPending} type="submit">
-          {t("confirm")}
-        </Button>
-      </DialogFooter>
-    </form>
+      <form.Field name="userId">{(field) => <AssignOrderAccountField field={field} />}</form.Field>
+    </DialogForm>
   )
 }

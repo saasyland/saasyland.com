@@ -1,9 +1,9 @@
 import type { Locator, Page } from "@playwright/test"
 
-import { LAST_LOGIN_METHOD_COOKIE } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
-import { CACHE_CONTROL, HTTP_METHOD } from "~/src/modules/_core/constants/api"
-import { SESSION_ATTRIBUTE, SESSION_COOKIE_NAMES } from "~/src/modules/session/session.constants"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { SESSION } from "~/src/modules/session/session.constants"
 
 import { TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { DESKTOP_VIEWPORT } from "~/e2e/data/viewports"
@@ -17,7 +17,7 @@ import polishNavigationMessages from "~/messages/pl-PL/components.custom.navigat
 import polishAuthNavigation from "~/messages/pl-PL/navigation.auth.json" with { type: "json" }
 import { ROUTES } from "~/src/routes"
 
-const [SESSION_COOKIE] = SESSION_COOKIE_NAMES
+const [SESSION_COOKIE] = SESSION.COOKIE_NAMES
 const PIXEL_DIGITS = 1
 const POLISH_HOME = "/pl-PL"
 
@@ -120,7 +120,7 @@ test.describe("the header's account link", () => {
     await pageWithoutJavaScript.setViewportSize(DESKTOP_VIEWPORT)
     for (const path of [ROUTES.HOME, ROUTES.COURSES]) {
       const response = await pageWithoutJavaScript.goto(path)
-      expect(response?.headers()["cache-control"]).toBe(CACHE_CONTROL.REVALIDATE)
+      expect(response?.headers()["cache-control"]).toBe(HTTP.CACHE_CONTROL.REVALIDATE)
       await expect(
         headerOf({ page: pageWithoutJavaScript }).getByRole("link", { exact: true, name: authNavigation.header.signIn }),
       ).toBeVisible()
@@ -133,9 +133,9 @@ test.describe("the header's account link", () => {
 
     for (const path of [ROUTES.HOME, ROUTES.COURSES]) {
       const response = await pageWithoutJavaScript.goto(path)
-      expect(response?.headers()["cache-control"]).toBe(CACHE_CONTROL.PRIVATE)
+      expect(response?.headers()["cache-control"]).toBe(HTTP.CACHE_CONTROL.PRIVATE)
       expect(response?.headers()["vary"]).toContain("Cookie")
-      await expect(pageWithoutJavaScript.locator("html")).toHaveAttribute(SESSION_ATTRIBUTE, "")
+      await expect(pageWithoutJavaScript.locator("html")).toHaveAttribute(SESSION.ATTRIBUTE, "")
       await expect(
         headerOf({ page: pageWithoutJavaScript }).getByRole("link", { exact: true, name: authNavigation.header.account }),
       ).toBeVisible()
@@ -177,6 +177,12 @@ test.describe("the header's account link", () => {
       expectSameBoxes({ actual: await linkBoxes({ name: locale.navigation, page }), expected: firstPaint })
     })
   }
+})
+
+test.describe("the header's session check", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize(DESKTOP_VIEWPORT)
+  })
 
   test("asks for its session with a reply that no cache may store", async ({ appPage, origin, page }) => {
     await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: page.request })
@@ -184,8 +190,8 @@ test.describe("the header's account link", () => {
     await openQuietly({ appPage, page, path: ROUTES.HOME })
     const response = await sessionCheck
 
-    expect(response.request().method()).toBe(HTTP_METHOD.GET)
-    expect(response.headers()["cache-control"]).toBe(CACHE_CONTROL.PRIVATE)
+    expect(response.request().method()).toBe(HTTP.METHOD.GET)
+    expect(response.headers()["cache-control"]).toBe(HTTP.CACHE_CONTROL.PRIVATE)
   })
 
   test("asks for no session after sign-out, though the browser keeps the last sign-in method, and asks once while signed in", async ({
@@ -202,7 +208,7 @@ test.describe("the header's account link", () => {
 
     await signOutThroughTheApi({ origin, request: page.request })
     const cookies = await page.context().cookies()
-    expect(cookies.map(({ name }) => name)).toContain(LAST_LOGIN_METHOD_COOKIE)
+    expect(cookies.map(({ name }) => name)).toContain(AUTH.LAST_LOGIN_METHOD_COOKIE)
     requests.length = 0
     for (const path of [ROUTES.HOME, ROUTES.DOCS.INDEX, ROUTES.BLOG.INDEX]) {
       await openQuietly({ appPage, page, path })
@@ -226,7 +232,7 @@ test.describe("the header's account link", () => {
 
     await openQuietly({ appPage, page, path: ROUTES.HOME })
 
-    await expect(page.locator("html")).not.toHaveAttribute(SESSION_ATTRIBUTE)
+    await expect(page.locator("html")).not.toHaveAttribute(SESSION.ATTRIBUTE)
     await expect(headerOf({ page }).getByRole("link", { exact: true, name: authNavigation.header.signIn })).toHaveAttribute(
       "href",
       ROUTES.AUTH.SIGN_IN,
@@ -240,12 +246,18 @@ test.describe("the header's account link", () => {
     await openQuietly({ appPage, page, path: ROUTES.DOCS.INDEX })
     expect(requests).toHaveLength(1)
   })
+})
+
+test.describe("the header's account link, pressed early", () => {
+  test.beforeEach(async ({ page, pageWithoutJavaScript }) => {
+    await page.setViewportSize(DESKTOP_VIEWPORT)
+    await pageWithoutJavaScript.setViewportSize(DESKTOP_VIEWPORT)
+  })
 
   test("leads a visitor whose session has ended from Your account, pressed before any script runs, to the sign-in form, which clears the cookie", async ({
     origin,
     pageWithoutJavaScript,
   }) => {
-    await pageWithoutJavaScript.setViewportSize(DESKTOP_VIEWPORT)
     await keepCookieOfEndedSession({ origin, page: pageWithoutJavaScript })
     await pageWithoutJavaScript.goto(ROUTES.HOME)
 
@@ -263,7 +275,6 @@ test.describe("the header's account link", () => {
     origin,
     pageWithoutJavaScript,
   }) => {
-    await pageWithoutJavaScript.setViewportSize(DESKTOP_VIEWPORT)
     await signInThroughTheApi({ email: TEST_ADMIN.email, origin, request: pageWithoutJavaScript.request })
     await pageWithoutJavaScript.goto(ROUTES.HOME)
 

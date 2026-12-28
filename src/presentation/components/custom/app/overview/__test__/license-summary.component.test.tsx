@@ -4,17 +4,16 @@ import { IntlProvider } from "use-intl/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
-import { LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 import type { getCurrentLicenseActivations } from "~/src/modules/license/use-cases/get-current-license-activations"
 
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { LicenseSummary } from "~/src/presentation/components/custom/app/overview/license-summary"
 
@@ -53,8 +52,8 @@ const licenseOf = (overrides: Partial<Pick<License["select"], "polarLicenseKeyId
   polarLicenseKeyId: "key-1",
   polarOrderId: "order-1",
   purchaseCreatedAt: new Date("2026-11-20T09:00:00.000Z"),
-  status: LICENSE_STATUS.ACTIVE,
-  tier: LICENSE_TIER.COMPLETE,
+  status: LICENSE.STATUS.ACTIVE,
+  tier: LICENSE.TIER.COMPLETE,
   updatedAt: new Date("2026-11-20T09:00:00.000Z"),
   userId: "user-1",
   withdrawalConsentAt: null,
@@ -69,7 +68,12 @@ const renderSummary = (license: ReturnType<typeof licenseOf> | undefined) => {
     queryClient,
     router: createTestRouter({ path: ROUTES.APP.INDEX }),
     ui: (
-      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
+      <IntlProvider
+        formats={I18N.FORMATS}
+        locale={I18N.SUPPORTED_LOCALE.EN_US}
+        messages={getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)}
+        timeZone={I18N.DEFAULT_TIMEZONE}
+      >
         <LicenseSummary />
       </IntlProvider>
     ),
@@ -102,7 +106,7 @@ describe("licence summary", () => {
 
     unmount()
 
-    activationsMock.mockResolvedValueOnce({ activations: [], limitActivations: LIMIT, outcome: READ_OUTCOME.UNAVAILABLE })
+    activationsMock.mockResolvedValueOnce({ limitActivations: LIMIT, outcome: READ_OUTCOME.UNAVAILABLE })
     renderSummary(licenseOf())
 
     await expect(screen.findByText(summary.machinesUnavailable)).resolves.toBeVisible()
@@ -116,7 +120,7 @@ describe("licence summary", () => {
 
     unmount()
 
-    renderSummary(licenseOf({ status: LICENSE_STATUS.REFUNDED }))
+    renderSummary(licenseOf({ status: LICENSE.STATUS.REFUNDED }))
 
     expect(screen.getByText(statusCard.refunded)).toBeVisible()
     expect(screen.getByText(licenseMessages.refunded)).toBeVisible()
@@ -129,7 +133,7 @@ describe("licence summary", () => {
     expect(screen.getByRole("heading", { level: 2, name: summary.none.title })).toBeVisible()
     expect(screen.getByRole("link", { name: summary.none.action })).toHaveAttribute(
       "href",
-      `${ROUTES.HOME}#${MARKETING_SECTION_IDS.PRICING}`,
+      `${ROUTES.HOME}#${ELEMENT_IDS.MARKETING_SECTION.PRICING}`,
     )
   })
 })

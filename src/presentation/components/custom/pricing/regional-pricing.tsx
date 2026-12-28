@@ -6,9 +6,9 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { chooseRegionalPricing } from "~/src/modules/license/license.regional-pricing"
+import { chooseRegionalPricing } from "~/src/modules/license/license.pricing"
 
-import { useRegionalPricingDeclined } from "~/src/hooks/use-regional-pricing"
+import { useRegionalPricingDeclined } from "~/src/hooks/license/use-regional-pricing-declined"
 
 import { RegionName } from "~/src/presentation/components/custom/pricing/region-name"
 import { RegionalCopy } from "~/src/presentation/components/custom/pricing/regional-copy"

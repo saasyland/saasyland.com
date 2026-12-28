@@ -1,15 +1,15 @@
 import type { Locator, Page } from "@playwright/test"
 import { CHOICE, DEPLOYMENT, ORM, STACK_CHOICES, STACK_EXTRAS, stackArguments, stackZodSchemas } from "@saasyland/stack"
-import assert from "node:assert/strict"
 import { createTranslator } from "use-intl"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { CLI_EXEC } from "~/src/data/cli"
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { CLI } from "~/src/modules/_core/constants/cli"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 
 import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
+import { boxOf } from "~/e2e/fixtures/box"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { expect, test } from "~/e2e/fixtures/test"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
@@ -40,10 +40,13 @@ const PRESS_POINTS: readonly { readonly name: string; readonly point: PressPoint
   { name: "right edge", point: ({ height, width, x, y }) => ({ x: x + width - EDGE_INSET_PX, y: y + height / 2 }) },
 ]
 
-const configurator = (page: Page): Locator => page.locator(`#${MARKETING_SECTION_IDS.CLI}`)
+const configurator = (page: Page): Locator => page.locator(`#${ELEMENT_IDS.MARKETING_SECTION.CLI}`)
 
 const question = ({ label, page }: { readonly label: string; readonly page: Page }): Locator =>
   configurator(page).getByRole("radiogroup", { exact: true, name: label })
+
+const answer = ({ label, option, page }: { readonly label: string; readonly option: string; readonly page: Page }): Locator =>
+  question({ label, page }).getByRole("radio", { exact: true, name: option })
 
 const extras = (page: Page): Locator => configurator(page).getByRole("toolbar", { exact: true, name: choices.extras.label })
 
@@ -76,11 +79,28 @@ const press = async ({
     element.scrollIntoView({ behavior: "instant", block: "center" })
   })
 
-  const box = await option.boundingBox()
-  assert.ok(box)
-
-  const { x, y } = point(box)
+  const { x, y } = point(await boxOf(option))
   await page.mouse.click(x, y, { delay: PRESS_MS })
+}
+
+const expectAnsweredInPlace = async ({
+  flag,
+  option,
+  page,
+  point,
+  state,
+}: {
+  readonly flag: string
+  readonly option: Locator
+  readonly page: Page
+  readonly point: PressPoint
+  readonly state: "aria-checked" | "aria-pressed"
+}): Promise<void> => {
+  const before = await optionBoxes(page)
+  await press({ option, page, point })
+  await expect(option).toHaveAttribute(state, "true")
+  await expect(command(page)).toContainText(flag)
+  expect(await optionBoxes(page)).toStrictEqual(before)
 }
 
 for (const { name, point } of PRESS_POINTS) {
@@ -95,11 +115,7 @@ for (const { name, point } of PRESS_POINTS) {
 
         const option = options.nth(index)
         if (await option.isEnabled()) {
-          const before = await optionBoxes(page)
-          await press({ option, page, point })
-          expect(await option.getAttribute("aria-checked")).toBe("true")
-          await expect(command(page)).toContainText(flag)
-          expect(await optionBoxes(page)).toStrictEqual(before)
+          await expectAnsweredInPlace({ flag, option, page, point, state: "aria-checked" })
         }
       }
     }
@@ -109,11 +125,7 @@ for (const { name, point } of PRESS_POINTS) {
 
       const option = extras(page).getByRole("button").nth(index)
       if (await option.isEnabled()) {
-        const before = await optionBoxes(page)
-        await press({ option, page, point })
-        expect(await option.getAttribute("aria-pressed")).toBe("true")
-        await expect(command(page)).toContainText(flag)
-        expect(await optionBoxes(page)).toStrictEqual(before)
+        await expectAnsweredInPlace({ flag, option, page, point, state: "aria-pressed" })
       }
     }
   })
@@ -124,66 +136,70 @@ test("pressing an option the templates do not generate yet changes nothing, and 
   page,
 }) => {
   await landingPage.goto()
-  const library = question({ label: choices.library.label, page })
   const framework = question({ label: choices.framework.label, page })
-  const angular = library.getByRole("radio", { exact: true, name: choices.library.options.angular })
-  const next = framework.getByRole("radio", { exact: true, name: choices.framework.options.next })
-  const analog = framework.getByRole("radio", { exact: true, name: choices.framework.options.analog })
-  const vercel = question({ label: choices.deployment.label, page }).getByRole("radio", {
-    exact: true,
-    name: choices.deployment.options.vercel,
-  })
+  const tanstack = answer({ label: choices.framework.label, option: choices.framework.options.tanstack, page })
+  const next = answer({ label: choices.framework.label, option: choices.framework.options.next, page })
   const builder = extras(page).getByRole("button", { exact: true, name: choices.extras.options["page-builder"] })
   await expect(command(page)).toContainText("--library react")
   await expect(command(page)).toContainText("--billing polar")
-  const before = await command(page).textContent()
+  const before = (await command(page).textContent()) ?? ""
   const boxes = await optionBoxes(page)
 
-  for (const option of [angular, next, vercel, builder]) {
-    await press({ option, page })
-    await expect(option).toBeDisabled()
-    await expect(option).toHaveAccessibleDescription(coming)
-  }
+  await test.step("press options that are coming, each of which says so", async () => {
+    const angular = answer({ label: choices.library.label, option: choices.library.options.angular, page })
+    const vercel = answer({ label: choices.deployment.label, option: choices.deployment.options.vercel, page })
+    for (const option of [angular, next, vercel, builder]) {
+      await press({ option, page })
+      await expect(option).toBeDisabled()
+      await expect(option).toHaveAccessibleDescription(coming)
+    }
 
-  await press({ option: analog, page })
-  await expect(analog).toBeDisabled()
-  await expect(analog).toHaveAccessibleDescription(`${coming} ${choices.framework.note}`)
-  await expect(library).toMatchAriaSnapshot(`
-    - radiogroup "${choices.library.label}":
-      - radio "${choices.library.options.react}" [checked]
-      - radio "${choices.library.options.angular}" [disabled]
-      - radio "${choices.library.options.vue}" [disabled]
-      - radio "${choices.library.options.svelte}" [disabled]
-      - radio "${choices.library.options.solid}" [disabled]
-  `)
-  await expect(framework).toMatchAriaSnapshot(`
-    - radiogroup "${choices.framework.label}":
-      - group "${choices.library.options.react}":
-        - radio "${choices.framework.options.tanstack}" [checked]
-        - radio "${choices.framework.options.next}" [disabled]
-        - radio "${choices.framework.options["react-router"]}" [disabled]
-      - group "${choices.library.options.angular}":
-        - radio "${choices.framework.options.analog}" [disabled]
-        - radio "${choices.framework.options["angular-ssr"]}" [disabled]
-      - group "${choices.library.options.vue}":
-        - radio "${choices.framework.options.nuxt}" [disabled]
-      - group "${choices.library.options.svelte}":
-        - radio "${choices.framework.options.sveltekit}" [disabled]
-      - group "${choices.library.options.solid}":
-        - radio "${choices.framework.options["solid-start"]}" [disabled]
-        - text: ${landing.cli.shared.replace("{option}", choices.framework.options.tanstack)}
-  `)
-  await expect(builder).toHaveAttribute("aria-pressed", "false")
-  await expect(command(page)).toHaveText(before ?? "")
-  expect(await optionBoxes(page)).toStrictEqual(boxes)
-  await expect(configurator(page).getByText(coming, { exact: true })).toBeVisible()
+    const analog = answer({ label: choices.framework.label, option: choices.framework.options.analog, page })
+    await press({ option: analog, page })
+    await expect(analog).toBeDisabled()
+    await expect(analog).toHaveAccessibleDescription(`${coming} ${choices.framework.note}`)
+  })
 
-  await framework.getByRole("radio", { exact: true, name: choices.framework.options.tanstack }).focus()
-  await page.keyboard.press("ArrowRight")
-  await page.keyboard.press("Space")
-  await expect(framework.getByRole("radio", { exact: true, name: choices.framework.options.tanstack })).toBeFocused()
-  await expect(next).not.toBeChecked()
-  await expect(command(page)).toHaveText(before ?? "")
+  await test.step("the answers, the command and the place of every option are as before", async () => {
+    await expect(question({ label: choices.library.label, page })).toMatchAriaSnapshot(`
+      - radiogroup "${choices.library.label}":
+        - radio "${choices.library.options.react}" [checked]
+        - radio "${choices.library.options.angular}" [disabled]
+        - radio "${choices.library.options.vue}" [disabled]
+        - radio "${choices.library.options.svelte}" [disabled]
+        - radio "${choices.library.options.solid}" [disabled]
+    `)
+    await expect(framework).toMatchAriaSnapshot(`
+      - radiogroup "${choices.framework.label}":
+        - group "${choices.library.options.react}":
+          - radio "${choices.framework.options.tanstack}" [checked]
+          - radio "${choices.framework.options.next}" [disabled]
+          - radio "${choices.framework.options["react-router"]}" [disabled]
+        - group "${choices.library.options.angular}":
+          - radio "${choices.framework.options.analog}" [disabled]
+          - radio "${choices.framework.options["angular-ssr"]}" [disabled]
+        - group "${choices.library.options.vue}":
+          - radio "${choices.framework.options.nuxt}" [disabled]
+        - group "${choices.library.options.svelte}":
+          - radio "${choices.framework.options.sveltekit}" [disabled]
+        - group "${choices.library.options.solid}":
+          - radio "${choices.framework.options["solid-start"]}" [disabled]
+          - text: ${landing.cli.shared.replace("{option}", choices.framework.options.tanstack)}
+    `)
+    await expect(builder).toHaveAttribute("aria-pressed", "false")
+    await expect(command(page)).toHaveText(before)
+    expect(await optionBoxes(page)).toStrictEqual(boxes)
+    await expect(configurator(page).getByText(coming, { exact: true })).toBeVisible()
+  })
+
+  await test.step("the arrow keys and Space do not reach a disabled option either", async () => {
+    await tanstack.focus()
+    await page.keyboard.press("ArrowRight")
+    await page.keyboard.press("Space")
+    await expect(tanstack).toBeFocused()
+    await expect(next).not.toBeChecked()
+    await expect(command(page)).toHaveText(before)
+  })
 })
 
 test("an answer the templates do not generate with the chosen answers yet stays in place, disabled, and names the answer it waits for", async ({
@@ -276,7 +292,7 @@ test("an option answers the first press right after the landing page hydrates", 
   await waitForHydration(configurator(page).locator("dl").first())
 
   await press({ option: noAuth, page })
-  expect(await noAuth.getAttribute("aria-checked")).toBe("true")
+  await expect(noAuth).toHaveAttribute("aria-checked", "true")
   await expect(command(page)).toContainText("--no-auth")
 })
 
@@ -293,28 +309,32 @@ test("the command, the output and the clipboard follow every answer", async ({ l
   await landingPage.goto()
   const cli = configurator(page)
   await expect(command(page)).toContainText("--provider d1")
-  await expect(
-    question({ label: choices.provider.label, page }).getByRole("radio", { exact: true, name: choices.provider.options.d1 }),
-  ).toBeChecked()
+  await expect(answer({ label: choices.provider.label, option: choices.provider.options.d1, page })).toBeChecked()
 
-  await cli.getByRole("radio", { exact: true, name: "npm" }).click()
-  await expect(command(page)).toContainText(CLI_EXEC)
-  await expect(command(page)).toContainText("--billing polar")
-  await expect(command(page)).not.toContainText("--api")
-  await question({ label: choices.auth.label, page }).getByRole("radio", { exact: true, name: choices.auth.options.none }).click()
-  await expect(command(page)).toContainText("--no-auth")
-  await expect(command(page)).not.toContainText("--auth better-auth")
+  await test.step("choose npm and no sign-in, and the command follows", async () => {
+    await cli.getByRole("radio", { exact: true, name: "npm" }).click()
+    await expect(command(page)).toContainText(CLI.RELEASE.EXEC)
+    await expect(command(page)).toContainText("--billing polar")
+    await expect(command(page)).not.toContainText("--api")
+    await answer({ label: choices.auth.label, option: choices.auth.options.none, page }).click()
+    await expect(command(page)).toContainText("--no-auth")
+    await expect(command(page)).not.toContainText("--auth better-auth")
+  })
 
-  await cli.getByRole("button", { exact: true, name: landing.cli.copy }).click()
-  await expect(cli.getByRole("button", { exact: true, name: landing.cli.copied })).toBeVisible()
-  const copied = await page.locator("html").getAttribute("data-copied-command")
-  expect(copied).toContain(CLI_EXEC)
-  expect(copied).toContain("--provider d1")
-  expect(copied).toContain("--no-auth")
-  expect(copied).toContain("--no-billing")
-  expect(copied).not.toContain("--with")
-  expect(copied).not.toContain("--api")
-  await expect(cli.getByRole("button", { exact: true, name: landing.cli.copy })).toBeVisible()
+  await test.step("copy the command with those answers", async () => {
+    await cli.getByRole("button", { exact: true, name: landing.cli.copy }).click()
+    await expect(cli.getByRole("button", { exact: true, name: landing.cli.copied })).toBeVisible()
+    const copied = await page.locator("html").getAttribute("data-copied-command")
+    for (const written of [CLI.RELEASE.EXEC, "--provider d1", "--no-auth", "--no-billing"]) {
+      expect(copied).toContain(written)
+    }
+
+    for (const leftOut of ["--with", "--api"]) {
+      expect(copied).not.toContain(leftOut)
+    }
+
+    await expect(cli.getByRole("button", { exact: true, name: landing.cli.copy })).toBeVisible()
+  })
 })
 
 for (const colorScheme of COLOR_SCHEMES) {

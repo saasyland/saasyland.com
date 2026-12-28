@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vite-plus/test"
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
 import { affonsoReferralMetadata } from "~/src/integrations/affonso/affonso.referral"
 
-import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
+import { TESTING } from "~/src/modules/_core/constants/testing"
 
 const REFERRAL_ID = "cmh7q6ayf0001jz08referral"
 const LONGEST_REFERRAL_ID = "a".repeat(128)
@@ -12,7 +12,7 @@ const LONGEST_REFERRAL_ID = "a".repeat(128)
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
 const receiveCookie = (cookie: string): void => {
-  vi.mocked(getRequest).mockReturnValue(new Request(TEST_APP_URL, { headers: { cookie } }))
+  vi.mocked(getRequest).mockReturnValue(new Request(TESTING.APP_URL, { headers: { cookie } }))
 }
 
 const receiveReferral = (value: string): void => {

@@ -4,22 +4,20 @@ import type { Column } from "@tanstack/react-table"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { isDataColumn, pinningOf } from "~/src/integrations/tanstack-table/table.columns"
-import { ACTIONS_COLUMN_ID, REORDER_COLUMN_ID, SELECT_COLUMN_ID } from "~/src/integrations/tanstack-table/table.constants"
-import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
-import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
-import { DATA_GRID_PINNED_CELL } from "~/src/modules/_core/constants/data-grid"
-import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 import { TableCell, TableRow } from "~/src/presentation/components/shadcn/table"
 
-const SKELETON_ROWS = Array.from({ length: DEFAULT_PAGE_SIZE }, (_, index) => index)
+const SKELETON_ROWS = Array.from({ length: PAGINATION.PAGE_SIZE.DEFAULT }, (_, index) => index)
 
-export const DataGridTableSkeletonRows = <TData extends DataGridRow>({
+export const DataGridTableSkeletonRows = <TData extends Table["row"]>({
   columns,
 }: {
-  readonly columns: readonly Column<DataGridFeatures, TData>[]
+  readonly columns: readonly Column<Table["features"], TData>[]
 }): JSX.Element[] =>
   SKELETON_ROWS.map((row) => (
     <TableRow className="hover:bg-transparent" key={row}>
@@ -32,14 +30,14 @@ export const DataGridTableSkeletonRows = <TData extends DataGridRow>({
               "z-10 bg-card": pinning.isPinned,
             })}
             key={column.id}
-            {...(pinning.isPinned && DATA_GRID_PINNED_CELL)}
+            {...(pinning.isPinned && TABLE.PINNED_CELL)}
             style={pinning.style}
           >
             <Skeleton
               className={cn("h-lh scale-y-70", {
-                "ml-auto size-7 scale-y-100 rounded-md": column.id === ACTIONS_COLUMN_ID,
-                "mx-auto size-4 scale-y-100 rounded-sm": column.id === REORDER_COLUMN_ID,
-                "size-4 scale-y-100 rounded-sm": column.id === SELECT_COLUMN_ID,
+                "ml-auto size-7 scale-y-100 rounded-md": column.id === TABLE.ACTIONS_COLUMN_ID,
+                "mx-auto size-4 scale-y-100 rounded-sm": column.id === TABLE.REORDER_COLUMN_ID,
+                "size-4 scale-y-100 rounded-sm": column.id === TABLE.SELECT_COLUMN_ID,
                 "w-3/4": isDataColumn(column.id),
               })}
             />

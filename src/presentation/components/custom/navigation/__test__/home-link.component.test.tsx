@@ -1,12 +1,12 @@
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react"
+import { fireEvent, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { REDUCED_MOTION_QUERY } from "~/src/modules/_core/constants/motion"
+import { PAGE_MOTION } from "~/src/modules/_core/constants/page-motion"
 
 import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 import { endScroll, scrollAnchoring } from "~/src/lib/testing/lib/scroll-anchoring"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { HomeLink } from "~/src/presentation/components/custom/navigation/home-link"
 
@@ -18,7 +18,7 @@ const MODIFIERS = ["altKey", "ctrlKey", "metaKey", "shiftKey"] as const
 const scrollTo = vi.fn<(options: ScrollToOptions) => void>()
 
 const prefersReducedMotion = (matches: boolean) => {
-  stubMatchMedia((query) => matches && query === REDUCED_MOTION_QUERY)
+  stubMatchMedia((query) => matches && query === PAGE_MOTION.REDUCED_QUERY)
 }
 
 const renderHomeLink = (path: string) => renderWithRouter({ router: createTestRouter({ path }), ui: <HomeLink /> })
@@ -44,9 +44,6 @@ beforeEach(() => {
 
 afterEach(() => {
   endScroll()
-  cleanup()
-  vi.clearAllMocks()
-  vi.unstubAllGlobals()
 })
 
 describe("logo on the landing page", () => {

@@ -14,7 +14,7 @@ metaDescription: "両方のテーマの全ページで満たす WCAG 2.2 AA、�
 ```ts title="e2e/fixtures/accessibility.ts"
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
 
-export const COLOR_SCHEMES = ["light", "dark"] as const
+export const COLOR_SCHEMES = [THEME.NAME.LIGHT, THEME.NAME.DARK] as const
 ```
 
 `accessibilityViolations` はスキャンの前にページ全体をスクロールして、スクロールでフェードインするセクションを表示させ、有限のアニメーションが終わるのを待って、落ち着いた状態のページでコントラストを計測します。新しいページは、ルートを追加するのと同じ変更で、その機能の `e2e/data/<feature>.pages.ts` の一覧に追加します。`accessibility.spec.ts` はこの一覧のページをスキャンします。各ページはスキャンの前に成功ステータスで読み込まれる必要があるため、名前が変わったページは 404 ページをスキャンするのではなく失敗になります。

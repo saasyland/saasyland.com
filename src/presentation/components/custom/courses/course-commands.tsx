@@ -5,9 +5,9 @@ import { linkOptions } from "@tanstack/react-router"
 import { GraduationCap } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
-import { lastOpenedCourse } from "~/src/modules/course/course.continue-learning"
+import { lastOpenedCourse } from "~/src/modules/course/course.utils"
 import { currentCoursesQuery } from "~/src/modules/course/use-cases/get-current-courses"
 
 import { PaletteGroup } from "~/src/presentation/components/custom/command-palette/palette-group"

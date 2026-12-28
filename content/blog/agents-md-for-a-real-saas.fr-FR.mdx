@@ -181,7 +181,7 @@ Une règle d’un fichier d’instructions est lue au milieu d’une tâche, à 
 
 **Rendez-la assez concrète pour être vérifiée.** La documentation d’Anthropic illustre le principe par trois paires : « Utilisez une indentation de 2 espaces » au lieu de « Formatez correctement le code », « Lancez npm test avant de committer » au lieu de « Testez vos modifications », et « Les gestionnaires d’API se trouvent dans src/api/handlers/ » au lieu de « Gardez les fichiers bien rangés ». Si vous ne pouvez pas dire, à partir d’un diff, si la règle a été suivie, l’agent ne le peut pas non plus.
 
-**Nommez la chose.** « Utilisez des constantes pour les valeurs du domaine » laisse un agent inventer une nouvelle constante pour chaque chaîne. Notre règle 5 nomme la forme qu’elle attend, `COURSE_STATUS.DRAFT` et `HTTP_STATUS.NOT_FOUND`, ainsi que les endroits que les agents oublient : « dans les tests, les données e2e et le seed aussi ».
+**Nommez la chose.** « Utilisez des constantes pour les valeurs du domaine » laisse un agent inventer une nouvelle constante pour chaque chaîne. Notre règle 5 nomme la forme qu’elle attend, `COURSE.STATUS.DRAFT` et `HTTP.STATUS.NOT_FOUND`, ainsi que les endroits que les agents oublient : « dans les tests et les seeds aussi ».
 
 **Dites quoi faire à la place.** « Pas de commentaires » dit à un agent ce qu’il ne doit pas écrire et le laisse choisir où mettre l’explication. Notre règle 1 nomme la destination : « une ligne qui renvoie à l’endroit où se trouve la raison (une page de la documentation, le README, la feuille de route ou une issue en amont) ».
 
@@ -284,16 +284,16 @@ describe("the source layout", () => {
     expect(importsOf(ROUTES_FILE)).toStrictEqual([])
   })
 
-  it(`lets ${NAVIGATION_FILE} import only what the Remotion project can load`, () => {
-    expect(importsOf(NAVIGATION_FILE).filter((source) => !NAVIGATION_IMPORTS.has(source))).toStrictEqual([])
+  it.each(NAVIGATION_FILES)("lets %s import only what the Remotion project can load", (file) => {
+    expect(importsOf(file).filter((source) => !NAVIGATION_IMPORTS.has(source))).toStrictEqual([])
   })
 
-  it(`has no ${AREAS_FOLDER}, because each list lives in the file that renders or runs it`, () => {
-    expect(existsSync(AREAS_FOLDER)).toBe(false)
+  it.each(REMOVED_FOLDERS)("has no %s: a list lives with the table, the vendor or the file that owns it", (folder) => {
+    expect(existsSync(folder)).toBe(false)
   })
 ```
 
-Le même fichier échoue aussi sur tout barrel `*.entries.ts` et sur toute fonction placée dans `src/data/`, et `src/__test__/module-tables.test.ts` échoue sur un dossier de module qui ne possède aucune table. La section reste la plus longue de notre fichier, et elle est trop longue : certaines de ses phrases listent des fichiers qu’un agent trouverait en lisant le code. La règle de décision que nous suivons, et que nous recommandons, est simple. Si une règle d’organisation peut devenir un test, faites-en un, et gardez une ligne qui nomme le test. Si elle demande du jugement, comme « les composants lisent eux-mêmes leurs traductions et leurs données », gardez-la, avec le chemin d’un exemple.
+Le même fichier échoue aussi sur tout barrel `*.entries.ts` et sur toute fonction placée dans un fichier de constantes, et `src/__test__/module-tables.test.ts` échoue sur un dossier de module qui ne possède aucune table. La section reste la plus longue de notre fichier, et elle est trop longue : certaines de ses phrases listent des fichiers qu’un agent trouverait en lisant le code. La règle de décision que nous suivons, et que nous recommandons, est simple. Si une règle d’organisation peut devenir un test, faites-en un, et gardez une ligne qui nomme le test. Si elle demande du jugement, comme « les composants lisent eux-mêmes leurs traductions et leurs données », gardez-la, avec le chemin d’un exemple.
 
 Pour un monorepo ou une base de code aux parties bien distinctes, servez-vous des mécanismes de portée qu’offrent les outils plutôt que d’allonger le fichier racine : un `AGENTS.md` imbriqué dans chaque paquet, des règles Cursor ou des instructions Copilot qui s’appliquent à un glob, ou des règles Claude Code dans `.claude/rules/` avec un filtre `paths:`, qui « ne sont chargées dans le contexte que lorsque Claude travaille sur des fichiers correspondants ». Nous gardons un seul fichier racine et une [section de conventions](/docs/conventions) distincte dans la documentation, publiée dans toutes les langues, et le fichier dit à l’agent de lire la page qui correspond au type de code qu’il s’apprête à écrire. Le fichier est le résumé ; la documentation est la référence.
 

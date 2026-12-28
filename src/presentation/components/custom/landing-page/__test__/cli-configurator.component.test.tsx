@@ -1,15 +1,15 @@
 import { CHOICE, DEPLOYMENT, ORM, STACK_CHOICES, STACK_EXTRAS, stackArguments, stackZodSchemas } from "@saasyland/stack"
-import { cleanup, render, screen, within } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import userEvent, { type UserEvent } from "@testing-library/user-event"
 import { IntlProvider, type Messages, createTranslator } from "use-intl"
-import { afterEach, describe, expect, it } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
 import { MotionProvider } from "~/src/providers/motion-provider"
 
 import { formattedText, getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { CLI_TEMPLATE_SUPPORT, PACKAGE_MANAGER, SCAFFOLD_TARGET } from "~/src/data/cli"
+import { CLI } from "~/src/modules/_core/constants/cli"
 
 import { CliConfigurator } from "~/src/presentation/components/custom/landing-page/cli-configurator"
 
@@ -38,7 +38,7 @@ const answerArgument = ({ choiceId, optionId }: { readonly choiceId: string; rea
   stackArguments(stackZodSchemas.flags.out.parse({ [choiceId]: optionId })).join(" ")
 
 const COMING_OPTIONS = STACK_CHOICES.flatMap((choice) => {
-  const supported: readonly string[] = CLI_TEMPLATE_SUPPORT.choices[choice.id]
+  const supported: readonly string[] = CLI.TEMPLATE_SUPPORT.choices[choice.id]
   const names: Readonly<Record<string, string>> = choices[choice.id].options
 
   return choice.options
@@ -48,7 +48,7 @@ const COMING_OPTIONS = STACK_CHOICES.flatMap((choice) => {
 
 const EXTRA_NAMES: Readonly<Record<string, string>> = choices.extras.options
 
-const GENERATED_EXTRAS: readonly string[] = CLI_TEMPLATE_SUPPORT.extras
+const GENERATED_EXTRAS: readonly string[] = CLI.TEMPLATE_SUPPORT.extras
 
 const COMING_EXTRAS = STACK_EXTRAS.filter(({ id }) => !GENERATED_EXTRAS.includes(id)).map(({ id }) => EXTRA_NAMES[id])
 
@@ -68,7 +68,7 @@ const isComing = (description: string): boolean => description.startsWith(coming
 
 const renderConfigurator = (): UserEvent => {
   render(
-    <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
+    <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone={I18N.DEFAULT_TIMEZONE}>
       <MotionProvider>
         <CliConfigurator />
       </MotionProvider>
@@ -89,11 +89,8 @@ const extra = (name: string): HTMLElement =>
   within(screen.getByRole("toolbar", { name: choices.extras.label })).getByRole("button", { name })
 
 const command = (): string =>
-  screen.getByText(SCAFFOLD_TARGET, { exact: false, selector: "code > span" }).closest("code")?.textContent ?? ""
-
-afterEach(() => {
-  cleanup()
-})
+  screen.getByText(`${CLI.RELEASE.SPEC} ${CLI.COMMAND.INIT} ${CLI.SCAFFOLD.DIR}`, { exact: false, selector: "code > span" }).closest("code")
+    ?.textContent ?? ""
 
 describe("CLI configurator", () => {
   it("opens on the answers init --yes resolves from what the templates generate, and its command holds only those", () => {
@@ -247,14 +244,14 @@ describe("answering the CLI configurator", () => {
   it("copies the selected runner with matching development instructions", async () => {
     const user = renderConfigurator()
 
-    await user.click(screen.getByRole("radio", { name: PACKAGE_MANAGER.PNPM.id }))
+    await user.click(screen.getByRole("radio", { name: CLI.PACKAGE_MANAGER.PNPM.id }))
     await user.click(screen.getByRole("button", { name: english.cli.copy }))
     const copied = await navigator.clipboard.readText()
 
-    expect(copied).toContain(`${PACKAGE_MANAGER.PNPM.exec} ${SCAFFOLD_TARGET}`)
+    expect(copied).toContain(`${CLI.PACKAGE_MANAGER.PNPM.exec} ${CLI.RELEASE.SPEC} ${CLI.COMMAND.INIT} ${CLI.SCAFFOLD.DIR}`)
     expect(copied).toContain("--billing polar")
     expect(copied).not.toContain("--with")
-    expect(screen.getByText(PACKAGE_MANAGER.PNPM.dev)).toBeVisible()
+    expect(screen.getByText(CLI.PACKAGE_MANAGER.PNPM.dev)).toBeVisible()
   })
 })
 

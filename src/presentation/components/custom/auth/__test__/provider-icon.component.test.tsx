@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
 import { markupOf } from "~/src/lib/testing/lib/skeleton"
 
@@ -11,8 +11,8 @@ import { Google } from "~/src/presentation/components/custom/icons/google"
 
 describe("the icon of a sign-in provider", () => {
   it.each([
-    { Mark: Github, provider: AUTH_PROVIDER.GITHUB },
-    { Mark: Google, provider: AUTH_PROVIDER.GOOGLE },
+    { Mark: Github, provider: AUTH.PROVIDER.GITHUB },
+    { Mark: Google, provider: AUTH.PROVIDER.GOOGLE },
   ])("draws the mark of $provider with the props it is given", ({ Mark, provider }) => {
     const { container } = render(<ProviderIcon className="size-4" provider={provider} />)
 

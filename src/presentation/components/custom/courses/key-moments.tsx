@@ -2,10 +2,10 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { LESSON_SECTION_IDS } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { isPlayable } from "~/src/modules/lesson/lesson.utils"
 
-import { useLessonPage } from "~/src/hooks/use-lesson-page"
+import { useLessonPage } from "~/src/hooks/courses/use-lesson-page"
 
 import { KeyMomentsList } from "~/src/presentation/components/custom/courses/key-moments-list"
 import { KeyMomentsSeekable } from "~/src/presentation/components/custom/courses/key-moments-seekable"
@@ -19,8 +19,8 @@ export const KeyMoments = (): JSX.Element | undefined => {
   }
 
   return (
-    <section aria-labelledby={LESSON_SECTION_IDS.KEY_MOMENTS} className="mt-10">
-      <h2 className="text-title text-foreground" id={LESSON_SECTION_IDS.KEY_MOMENTS}>
+    <section aria-labelledby={LESSON.SECTION_IDS.KEY_MOMENTS} className="mt-10">
+      <h2 className="text-title text-foreground" id={LESSON.SECTION_IDS.KEY_MOMENTS}>
         {t("keyMoments")}
       </h2>
       {isPlayable(lesson) ? <KeyMomentsSeekable /> : <KeyMomentsList />}

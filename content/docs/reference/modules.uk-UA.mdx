@@ -9,86 +9,61 @@ metaDescription: "Усі модулі в src/modules: таблиці бази д
 
 <RepositoryTable name="moduleUseCases" columns={["Модуль", "Таблиці", "Сценарії використання"]} />
 
-`_core` не володіє жодною таблицею. Він містить коди помилок, константи HTTP, каталоги, поля Zod і вхідні дані сценаріїв використання, описані на сторінці [Спільне ядро core](/docs/architecture/core).
+`_core` не володіє жодною таблицею. Він містить константи, типи, Zod-схеми та функції, що не належать жодній окремій таблиці, описані на сторінці [Спільне ядро core](/docs/architecture/core).
 
 ## Файли поза стандартним набором
 
-Більшість модулів містять лише `<table>.schema.ts`, `.zod.ts`, `.constants.ts`, `.types.ts`, `.utils.ts` і `use-cases/`. Деякі модулі мають більше файлів:
+Більшість модулів містять лише `<table>.schema.ts`, `.zod.ts`, `.constants.ts`, `.types.ts`, `.utils.ts` і `use-cases/`. Деякі мають також `<table>.form.ts` зі значеннями, з яких починаються їхні форми, `<table>.server.ts` з функціями, які їхні сценарії використання спільно використовують на сервері, або файл для однієї великої теми:
 
-- `course/course.outline.ts`: `readCourseOutline`, розділи й уроки опублікованого курсу для глядача, спільні для `get-course` і `get-lesson`
-- `course/course.continue-learning.ts`: `loadContinueLearning`, що запускає запит курсів, які клієнт почав, і `lastOpenedCourse`, той, що відкритий останнім
-- `course/course.sync.ts`: `syncCourses`, яку `scripts/sync-courses.ts` виконує, щоб скопіювати опубліковані курси з однієї бази D1 в іншу
+- `account/account.server.ts`: `accountEmailLinks`, посилання для входу й скидання пароля в локалі callback-адреси листа облікового запису
+- `audit-log/audit-log.plugin.ts`: `auditLogPlugin`, серверні хуки Better Auth, що виконуються після ендпоінтів і записують блокування, розблокування, зміни ролей, початок і завершення входу від імені та видалення облікових записів
+- `audit-log/audit-log.security.ts`: `logSecurityEvent`, що записує в логи Worker один структурований запис про вхід, двофакторний код, відхилену перевірку дозволів або адміністративну дію, і `securityLogPlugin`, серверні хуки Better Auth, що виконуються після ендпоінтів і викликають його для входів, двофакторних кодів та адміністративних дій
+- `business-profile/business-profile.delivery.ts`: `serveBusinessLogo`, що відповідає на запити `/media/logos/` з edge-кешу або з R2
+- `course/course.cover.ts`: ключі R2, розміри й формати обкладинки, її форма завантаження та зображення, яке показує сторінка курсу (`courseCoverImage`)
 - `course/course.curriculum.ts`: програма курсу як один список рядків розділів і уроків, місця, куди можна перетягнути розділ або урок, і порядок після переміщення (`curriculumRows`, `canDropInCurriculum`, `moveInCurriculum`, `curriculumOrder`, `curriculumInOrder`, `withoutDeletedRows`); чистий
-- `course/course.search.ts`: `titleOrSlugContains`, умова пошуку за назвою курсу всіма мовами та за його слагом, спільна для таблиці в адмінці та пошуку в її палітрі команд
+- `course/course.delivery.ts`: `serveCover`, що відповідає на запити `/media/covers/` з edge-кешу або з R2, і `serveCourseSitemap`, що записує `/sitemap-courses.xml` з D1
+- `course/course.export.ts`: `exportCourseDocument`, що записує всі курси або один як документ курсів
 - `course/course.form.ts`: початкові значення форми курсу, для нового курсу (`newCourseValues`) і для збереженого (`courseFormValues`)
+- `course/course.import.ts`: `readCourseDocument`, яка перевіряє текст документа курсу й перелічує його проблеми, пробний прогін імпорту, сам імпорт і кількість змін, яку повідомляють обидва (`planCourseImport`, `applyCourseImport`, `importSummary`)
+- `course/course.placement.ts`: `placeCourses`, що знаходить збережений рядок кожного курсу, розділу, уроку й посилання документа, а також позицію його розділів, уроків і посилань
 - `course/course.seo.ts`: структуровані дані, зображення для поширення та заголовки сторінок курсів і уроків
-- `lesson/lesson.access.ts`: `hasLessonAccess`, тобто хто може відкрити урок, `opensPurchase`, тобто чи є його відкриття першим використанням ліцензії, і тип `Viewer`
-- `lesson/lesson.form.ts`: початкові значення форм уроку, для нового уроку (`newLessonValues`) і для збереженого (`lessonFormValues`)
-- `lesson/lesson.playable.ts`: `playableVideo`, з’єднання з відео відеоуроку, та `isBeingRecorded`, що відрізняє відеоурок без відео від текстового уроку
-- `lesson-attachment/lesson-attachment.files.ts`: ключі об’єктів R2 для завантажених файлів, їхні безпечні назви й типи вмісту, які можна завантажувати й віддавати
-- `lesson-attachment/lesson-attachment.download.ts`: підписані шляхи для завантаження (`signDownload`, `verifyDownload`)
+- `course/course.server.ts`: `readCourseOutline`, розділи й уроки опублікованого курсу для глядача, спільні для `get-course` і `get-lesson`; `readCourseRows`, усі курси з їхніми розділами, уроками, матеріалами та завантаженнями; `titleOrSlugContains`, умова пошуку за назвою курсу кожною мовою та за його slug; і `removeCoverObjects`, яка видаляє з R2 замінену або прибрану обкладинку
+- `course/course.sync.ts`: `syncCourses`, яку `scripts/sync-courses.ts` виконує, щоб скопіювати опубліковані курси з однієї бази D1 в іншу
+- `invitation/invitation.plugin.ts`: `invitationPlugin`, серверний ендпоінт Better Auth, який створює запрошений обліковий запис, використовує запрошення й починає сесію
 - `lesson-attachment/lesson-attachment.delivery.ts`: `serveAttachment`, який відповідає на запити `/media/downloads/` з R2
-- `lesson-attachment/lesson-attachment.objects.ts`: завантажені файли уроків, які видаляються, і їхнє видалення з R2
-- `lesson/lesson.viewer.ts`: `resolveViewer`, який будує глядача із сесії, ролі та ліцензії, і `resolveStoredViewer`, який будує його із сесії в D1 для `getLesson` і `getLessonPlayback`
-- `license/license.webhooks.ts`: обробники подій Polar для ліцензії, які викликає `POLAR_EVENT_HANDLERS` (`src/integrations/polar/polar.webhooks.ts`)
-- `license/license.api.constants.ts`: лічильники, помилки та відхилені статуси API ліцензій для CLI
+- `lesson-attachment/lesson-attachment.download.ts`: підписані шляхи для завантаження (`signDownload`, `verifyDownload`)
+- `lesson-attachment/lesson-attachment.server.ts`: урок, до якого потрапляє новий файл чи посилання (`attachmentTarget`), посилання й файли уроку та видалення з R2 файлів видалених уроків
+- `lesson/lesson.access.ts`: `hasLessonAccess`, тобто хто може відкрити урок, `mustConfirmEmail`, тобто чи мусить глядач спершу підтвердити свою адресу, і `opensPurchase`, тобто чи є його відкриття першим використанням ліцензії
+- `lesson/lesson.form.ts`: початкові значення форм уроку, для нового уроку (`newLessonValues`) і для збереженого (`lessonFormValues`)
+- `lesson/lesson.server.ts`: `resolveViewer`, який будує глядача із сесії, ролі та ліцензії, `resolveStoredViewer`, який будує його із сесії в D1 для `getLesson` і `getLessonPlayback`, `playableVideo`, приєднання відео до відеоуроку, і `isBeingRecorded`, яка відрізняє відеоурок без відео від текстового уроку
 - `license/license.api.ts`: `licenseApiHandlers`, API ліцензій для CLI, який обслуговують `src/routes/api/cli.v1.*.ts`
 - `license/license.bundles.ts`: ключ R2 і підписана URL-адреса бандла шаблонів випуску (`bundleObjectKey`, `signBundle`, `verifyBundle`)
-- `license/license.features.ts`: `tierFeaturesWith` і `tierFeatureStatuses`, можливості рівня за їхнім станом: доступні, майбутні чи заплановані
-- `license/license.key-mask.ts`: `maskLicenseKey`, ліцензійний ключ, у якому приховано все, крім кінця
-- `license/license.quick-start.ts`: `quickStartStep`, команда CLI, яку клієнт виконує далі: активувати, згенерувати проєкт чи згенерувати ще один
-- `license/license.regional-pricing.ts`: вибір відвідувача платити повну ціну, який зберігається в cookie відмови, та його слухачі
-- `license/license.summary.ts`: стан ліцензії, яким його показує кабінет клієнта, з ключем, який Polar ще не видав, і `loadLicenseSummary`, що запускає його запити
+- `license/license.checkout.ts`: скільки платить покупець поточного запиту: `buyerTierPrice`, ціна, яку стягує оплата ліцензії, `buyerTierAmount`, ціна вищого плану зі знімка цін Polar, і `upgradePrice`, ціна вищого плану за вирахуванням того, що клієнт уже заплатив за ліцензії
 - `license/license.delivery.ts`: `serveBundle`, який відповідає на запити `/bundles/` з R2
-- `license/license.buyer.ts`: скільки платить покупець поточного запиту: `buyerTierPrice`, ціна з `TIER_PRICES`, яку стягує оплата ліцензії, і `buyerTierAmount`, ціна вищого плану зі знімка цін Polar
-- `license/license.ppp.ts`: ціни планів у країні зі знімка цін Polar (`tierPricesFor`, `tierAmount`, `regionalAmount`)
-- `license/license.pricing.ts`: слоти цін і штамп із цінами, які Worker вписує в сторінку (`TIER_PRICE_SLOT`, `parseTierPrices`), їхні числові формати, cookie відмови та регіональні групи, за якими стягує оплата ліцензії (`PPP_TIERS`)
-- `license/license.rewrite.ts`: `rewriteTierPrices`, перезапис документа, який вписує ціни планів у кожну HTML-сторінку
-- `license/license.upgrade-price.ts`: `upgradePrice`, ціна вищого плану мінус те, що клієнт уже заплатив за ліцензії
-- `license/license.search.ts`: `holdsLicenseKey`, умова, що знаходить обліковий запис із повним ліцензійним ключем і яку читає пошук користувачів адмінпанелі в `get-users.ts`
+- `license/license.pricing.ts`: регіональні ціни, які стягує оплата ліцензії (`regionalPrice`), ціни, які Worker записує на сторінку, і те, як браузер їх читає (`parseTierPrices`), вибір відвідувача платити повну ціну разом із його слухачами та функції плану за їхнім станом (`tierFeaturesWith`, `tierFeatureStatuses`)
 - `license/license.refunds.ts`: `refundEligibility`, що визначає, чи можна зараз повернути кошти за покупку, за її згодою та першим використанням: першим завантаженням шаблонів або першим платним уроком
-- `withdrawal/withdrawal.contracts.ts`: `matchContract` і `accountContract`, активна ліцензія, яку називає заява про відмову від договору, та її умови повернення коштів на той момент
-- `video/video.files.ts`: ключі об’єктів R2 і файли, які можна зберігати й віддавати, разом із їхніми медіатипами
-- `video/video.playback.ts`: підписані шляхи відтворення (`createPlayback`, `verifyPlayback`)
+- `license/license.rewrite.ts`: `rewriteTierPrices`, перезапис документа, який вписує ціни планів у кожну HTML-сторінку
+- `license/license.server.ts`: продукт Polar кожного плану й навпаки (`POLAR_PRODUCT_IDS`, `licenseTierForProduct`), надання та підвищення ліцензії, які несе замовлення, згода на негайний початок і ціни планів у країні зі знімка цін Polar (`tierPricesFor`, `tierAmount`, `regionalAmount`)
+- `license/license.webhooks.ts`: обробники подій Polar для ліцензії, які викликає `POLAR_EVENT_HANDLERS` (`src/integrations/polar/polar.webhooks.ts`)
+- `newsletter-issue/newsletter-issue.server.ts`: `issueAudience` і `afterRecipient`, підтверджені підписники, яким іде випуск, і ті, що після останнього, до кого він дійшов
+- `order/order.checkout.ts`: `createCheckout`, що створює кожен сеанс оплати Polar, який запускає сайт, і `hasOwnCheckout`, що визначає, чи продає якась можливість продукт через власну оплату
+- `order/order.form.ts`: форма повернення коштів в адмінпанелі: її початкові значення і повернення, яке описує введений текст (`newRefund`, `refundTerms`)
+- `order/order.server.ts`: те, що сервер читає із замовлення: його мову, суму без податку, платіжну країну, знижку та адресу в панелі Polar; рядки виторгу та їхню суму в кожній валюті; `orderDisputes`, платіжні спори, які Polar фіксує щодо замовлення, від найновіших; і `ownedOrderInvoice`, яка відповідає `NOT_FOUND` на замовлення, що не належить обліковому запису, а інакше читає з Polar, чи виставлено до нього рахунок-фактуру
+- `product/product.form.ts`: форма продукту в адмінпанелі: її початкові значення і продукт, який описує введений текст (`newProductValues`, `productTerms`)
+- `rate-limit/rate-limit.server.ts`: обмежувач частоти запитів у D1: `withinRateLimit`, `consumeRateLimit`, `countRequest` і `rateLimitBatch` рахують запити відносно `RATE_LIMIT.LIMITS`, `releaseRateLimit` звільняє ключ, а `withinRecipientRateLimit` обмежує кількість листів, які одна адреса отримує за годину; і `holdLock`, який дає працювати над записом лише одному запиту за раз і потім знімає блокування, разом із `lockCounter`, лічильником у таблиці `rate_limit`, що утримує це блокування
+- `session/session.document.ts`: `isMarkedSignedIn`, який читає позначку в браузері, `subscribeToSessionMark`, який повідомляє `useVisitorWorkspace`, коли позначка з’являється чи зникає, і `markSessionOnDocument`, слухач кешу запитів у `getRouter`, що ставить позначку, коли запит сесії отримує сесію, і знімає її, коли не отримує жодної
+- `session/session.server.ts`: `capSessionExpiry`, яка завершує кожну сесію через сталий час після входу, `markSession`, перезапис документа, який встановлює `data-session` (`SESSION.ATTRIBUTE`) на `<html>` для запиту з cookie сесії та надсилає цю сторінку з <RepositoryFact name="cacheControlPrivate" />, `carriesSessionCookie`, яка шукає cookie, не читаючи бази даних; `SESSION.ATTRIBUTE` і назви cookie в тому вигляді, у якому їх задає Better Auth (`SESSION.COOKIE_NAMES`), лежать у `session.constants.ts`, тож код браузера й браузерні тести імпортують їх без типів Worker
+- `verification/verification.server.ts`: `verifyEmailLink`, лише серверне посилання на сторінку підтвердження, яке містять лист підтвердження та лист повторної реєстрації, мовою сторінки, на яку воно повертає
+- `video-upload/video-upload.encoder.ts`: запити, які кодувальник виконує для завантаження (`queuedUploadsQuery`, `startEncodingQuery`, `failEncodingQuery`, `finishEncodingQueries`), спільні для `scripts/encode-videos.ts` і тестового Worker браузерних тестів
+- `video-upload/video-upload.server.ts`: завантаження уроків, що видаляються, і їх видалення з R2 зі скасуванням незавершених багатокомпонентних завантажень
+- `video-upload/video-upload.transfer.ts`: завантаження запису з браузера частина за частиною, з поступом, повторною спробою та скасуванням, що зберігається поза компонентами
 - `video/video.delivery.ts`: `serveMedia`, який відповідає на запити `/media/` з кешу Workers або з R2
 - `video/video.encoding.ts`: план FFmpeg (рендиції, аргументи, storyboard), який виконують `scripts/publish-video.ts` і `scripts/encode-videos.ts`
 - `video/video.pipeline.ts`: спільне для `scripts/publish-video.ts` і `scripts/encode-videos.ts`: читає запис, виконує план FFmpeg і завантажує файли в R2
-- `video/video.objects.ts`: `removeVideoObjects`, що видаляє з R2 усі файли відео
-- `video-upload/video-upload.files.ts`: ключ R2 вихідного файлу завантаження, типи записів, які воно приймає, його частини та їхні дані форми
-- `video-upload/video-upload.objects.ts`: завантаження уроків, що видаляються, і їх видалення з R2 зі скасуванням незавершених багатокомпонентних завантажень
-- `video-upload/video-upload.transfer.ts`: завантаження запису з браузера частина за частиною, з поступом, повторною спробою та скасуванням, що зберігається поза компонентами
-- `video-upload/video-upload.encoder.ts`: запити, які кодувальник виконує для завантаження (`queuedUploadsQuery`, `startEncodingQuery`, `failEncodingQuery`, `finishEncodingQueries`), спільні для `scripts/encode-videos.ts` і тестового Worker браузерних тестів
-- `account/account.links.ts`: `accountEmailLinks`, посилання для входу й скидання пароля в локалі callback-адреси листа облікового запису
-- `business-profile/business-profile.logo.ts`: ключ R2 логотипа, найдовша сторона, до якої його зменшують, типи, у яких його можна завантажити й зберегти, і його форма завантаження; чистий
-- `business-profile/business-profile.delivery.ts`: `serveBusinessLogo`, що відповідає на запити `/media/logos/` з edge-кешу або з R2
-- `course/course.cover.ts`: ключі R2, розміри й ширини обкладинки, її форма завантаження та зображення, яке показує сторінка курсу (`courseCoverImage`)
-- `course/course.delivery.ts`: `serveCover`, що відповідає на запити `/media/covers/` з edge-кешу або з R2, і `serveCourseSitemap`, що записує `/sitemap-courses.xml` з D1
-- `course/course.objects.ts`: `removeCoverObjects`, що видаляє з R2 замінену або прибрану обкладинку
-- `course/course.document.ts`: `readCourseDocument`, що перевіряє текст документа курсів і перелічує його проблеми
-- `course/course.export.ts`: `exportCourseDocument`, що записує всі курси або один як документ курсів
-- `course/course.import.ts`: пробний прогін імпорту, сам імпорт і кількість змін, яку повідомляють обидва (`planCourseImport`, `applyCourseImport`, `importSummary`)
-- `course/course.placement.ts`: `placeCourses`, що знаходить збережений рядок кожного курсу, розділу, уроку й посилання документа, а також позицію його розділів, уроків і посилань
-- `course/course.rows.ts`: `readCourseRows`, що читає всі курси з розділами, уроками, матеріалами й завантаженнями
-- `license/license.upgrades.ts`: рівні, вищі за рівень ліцензії, і метадані checkout-а оновлення (`higherTiers`, `upgradeMetadata`)
-- `order/order.checkout.ts`: `createCheckout`, що створює кожен сеанс оплати Polar, який запускає сайт, і `hasOwnCheckout`, що визначає, чи продає якась можливість продукт через власну оплату
-- `order/order.accounts.ts`: `customerAccountIds`, облікові записи клієнтів зі списку в адмінпанелі
-- `order/order.recent.ts`: `loadRecentOrders`, що запускає запит останніх замовлень на панелі керування
-- `order/order.refund-form.ts`: форма повернення коштів в адмінпанелі: її початкові значення, умови та помилки
-- `order/order.revenue-trends.ts`: `netRevenueTrend` і `paidOrdersTrend`, показник періоду поруч із попереднім
-- `product/product.form.ts`: `newPolarProductSchema`, значення форми продукту в адмінпанелі
-- `order/order.disputes.ts`: `orderDisputes`, платіжні спори, які Polar записує щодо замовлення, від найновішого
-- `order/order.invoice.ts`: `ownedOrderInvoice`, яка для замовлення, що не належить обліковому запису, відповідає `NOT_FOUND`, а інакше читає в Polar, чи виставлено рахунок замовлення, і, якщо так, його адресу
-- `order/order.polar.ts`: `polarOrderTerms`, знижка й країна оплати замовлення Polar, і `polarOrderAmounts`, його проміжна сума, сума нетто та повернений податок
-- `newsletter-issue/newsletter-issue.audience.ts`: `issueAudience` і `afterRecipient`, підтверджені підписники, яким іде випуск, і ті, що після останнього, до кого він дійшов
-- `session/session.document.ts`: `isMarkedSignedIn`, який читає позначку в браузері, `subscribeToSessionMark`, який повідомляє `useVisitorWorkspace`, коли позначка з’являється чи зникає, і `markSessionOnDocument`, слухач кешу запитів у `getRouter`, що ставить позначку, коли запит сесії отримує сесію, і знімає її, коли не отримує жодної
-- `session/session.email-confirmation.ts`: `awaitsConfirmation`, чи чекає сторінка, доки відвідувач підтвердить свою адресу електронної пошти в іншій вкладці
-- `session/session.rewrite.ts`: `markSession`, перезапис документа, який встановлює `data-session` (`SESSION_ATTRIBUTE`) на `<html>` для запиту з cookie сесії та надсилає цю сторінку з <RepositoryFact name="cacheControlPrivate" />, `carriesSessionCookie`, яка шукає cookie, не читаючи бази даних; `SESSION_ATTRIBUTE` і назви cookie в тому вигляді, у якому їх задає Better Auth (`SESSION_COOKIE_NAMES`), лежать у `session.constants.ts`, тож код браузера й браузерні тести імпортують їх без типів Worker
-- `verification/verification.links.ts`: `verifyEmailLink`, лише серверне посилання на сторінку підтвердження, яке містять лист підтвердження та лист повторної реєстрації, мовою сторінки, на яку воно повертає.
-- `audit-log/audit-log.plugin.ts`: `auditLogPlugin`, серверні хуки Better Auth, що виконуються після ендпоінтів і записують блокування, розблокування, зміни ролей, початок і завершення входу від імені та видалення облікових записів
-- `audit-log/audit-log.security.ts`: `logSecurityEvent`, що записує в логи Worker один структурований запис про вхід, двофакторний код, відхилену перевірку дозволів або адміністративну дію, і `securityLogPlugin`, серверні хуки Better Auth, що виконуються після ендпоінтів і викликають його для входів, двофакторних кодів та адміністративних дій
-- `invitation/invitation.plugin.ts`: `invitationPlugin`, серверний ендпоінт Better Auth, який створює запрошений обліковий запис, використовує запрошення й починає сесію
-- `rate-limit/rate-limit.limiter.ts`: обмежувач запитів у D1: `withinRateLimit`, `consumeRateLimit`, `countRequest` і `rateLimitBatch` рахують запити відносно `RATE_LIMITS`, `releaseRateLimit` звільняє ключ, а `withinRecipientRateLimit` обмежує листи, які одна адреса отримує за годину
-- `rate-limit/rate-limit.lock.ts`: `holdLock`, який дає працювати над записом лише одному запиту за раз і потім знімає блокування, разом із `lockCounter`, лічильником у таблиці `rate_limit`, що утримує це блокування
+- `video/video.playback.ts`: підписані шляхи відтворення (`createPlayback`, `verifyPlayback`)
+- `video/video.server.ts`: `removeVideoObjects`, що видаляє з R2 усі файли відео
+- `withdrawal/withdrawal.form.ts`: `newWithdrawalValues`, значення, з яких починається форма відмови від договору
+- `withdrawal/withdrawal.server.ts`: `matchContract` і `accountContract`, активна ліцензія, яку називає заява про відмову від договору, та її умови повернення коштів на той момент
 
 ## Звичайні серверні сценарії використання
 

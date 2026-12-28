@@ -9,86 +9,61 @@ Un modulo esiste solo per una tabella reale del database. Ogni tabella è regist
 
 <RepositoryTable name="moduleUseCases" columns={["Modulo", "Tabelle", "Casi d'uso"]} />
 
-`_core` non possiede alcuna tabella. Contiene i codici di errore, le costanti HTTP, i cataloghi, i campi Zod e gli input dei casi d’uso descritti in [Kernel condiviso core](/docs/architecture/core).
+`_core` non possiede alcuna tabella. Contiene le costanti, i tipi, gli schemi Zod e le funzioni che non appartengono a una singola tabella, descritti in [Kernel condiviso core](/docs/architecture/core).
 
 ## File oltre al set standard
 
-La maggior parte dei moduli contiene solo `<table>.schema.ts`, `.zod.ts`, `.constants.ts`, `.types.ts`, `.utils.ts` e `use-cases/`. Alcuni ne hanno altri:
+La maggior parte dei moduli contiene solo `<table>.schema.ts`, `.zod.ts`, `.constants.ts`, `.types.ts`, `.utils.ts` e `use-cases/`. Alcuni hanno anche `<table>.form.ts`, i valori con cui iniziano i loro form, `<table>.server.ts`, le funzioni che i loro casi d’uso condividono sul server, o un file per un argomento corposo:
 
-- `course/course.outline.ts`: `readCourseOutline`, i capitoli e le lezioni di un corso pubblicato per uno spettatore, condivisi da `get-course` e `get-lesson`
-- `course/course.continue-learning.ts`: `loadContinueLearning`, che avvia la query dei corsi che un cliente ha iniziato, e `lastOpenedCourse`, quello aperto per ultimo
-- `course/course.sync.ts`: `syncCourses`, che `scripts/sync-courses.ts` esegue per copiare i corsi pubblicati da un database D1 a un altro
-- `course/course.curriculum.ts`: il programma come un’unica lista di righe di capitoli e lezioni, le posizioni in cui può andare un capitolo o una lezione trascinati e l’ordine che risulta da uno spostamento (`curriculumRows`, `canDropInCurriculum`, `moveInCurriculum`, `curriculumOrder`, `curriculumInOrder`, `withoutDeletedRows`); puro
-- `course/course.search.ts`: `titleOrSlugContains`, la condizione di ricerca sul titolo di un corso in ogni lingua e sul suo slug, condivisa dalla tabella di amministrazione e dalla ricerca della sua palette dei comandi
-- `course/course.form.ts`: i valori con cui si apre il form del corso, per un corso nuovo (`newCourseValues`) e per uno salvato (`courseFormValues`)
+- `account/account.server.ts`: `accountEmailLinks`, i link di accesso e di reimpostazione della password nel locale della callback di un’email dell’account
+- `audit-log/audit-log.plugin.ts`: `auditLogPlugin`, gli hook «after» di Better Auth, solo server, che registrano ban, revoche dei ban, cambi di ruolo, inizio e fine di un’impersonificazione ed eliminazioni degli account
+- `audit-log/audit-log.security.ts`: `logSecurityEvent`, che scrive una voce strutturata nei log del Worker per un accesso, un codice a due fattori, un controllo dei permessi rifiutato o un’azione di amministrazione, e `securityLogPlugin`, gli hook «after» di Better Auth, solo server, che lo chiamano per accessi, codici a due fattori e azioni di amministrazione
+- `business-profile/business-profile.delivery.ts`: `serveBusinessLogo`, che risponde alle richieste `/media/logos/` dalla cache edge o da R2
+- `course/course.cover.ts`: le chiavi R2, le dimensioni e i formati della copertina, il suo form di caricamento e l’immagine mostrata da una pagina del corso (`courseCoverImage`)
+- `course/course.curriculum.ts`: il programma come un unico elenco di righe di capitoli e lezioni, i punti in cui possono andare un capitolo o una lezione trascinati e l’ordine che risulta da uno spostamento (`curriculumRows`, `canDropInCurriculum`, `moveInCurriculum`, `curriculumOrder`, `curriculumInOrder`, `withoutDeletedRows`); puro
+- `course/course.delivery.ts`: `serveCover`, che risponde alle richieste `/media/covers/` dalla cache edge o da R2, e `serveCourseSitemap`, che scrive `/sitemap-courses.xml` da D1
+- `course/course.export.ts`: `exportCourseDocument`, che scrive tutti i corsi, o uno solo, come documento dei corsi
+- `course/course.form.ts`: i valori con cui inizia il form del corso, per un corso nuovo (`newCourseValues`) e uno salvato (`courseFormValues`)
+- `course/course.import.ts`: `readCourseDocument`, che controlla il testo di un documento dei corsi e ne elenca i problemi, la simulazione di un’importazione, l’importazione e i conteggi che entrambe riportano (`planCourseImport`, `applyCourseImport`, `importSummary`)
+- `course/course.placement.ts`: `placeCourses`, che trova la riga salvata di ogni corso, capitolo, lezione e link di un documento e la posizione dei suoi capitoli, lezioni e link
 - `course/course.seo.ts`: i dati strutturati, l’immagine di condivisione e i titoli di pagina dei corsi e delle lezioni
-- `lesson/lesson.access.ts`: `hasLessonAccess`, chi può aprire una lezione, `opensPurchase`, se aprirla è il primo utilizzo di una licenza, e il tipo `Viewer`
-- `lesson/lesson.form.ts`: i valori con cui si aprono i form delle lezioni, per una lezione nuova (`newLessonValues`) e per una salvata (`lessonFormValues`)
-- `lesson/lesson.playable.ts`: `playableVideo`, l’unione con il video di una lezione video, e `isBeingRecorded`, che distingue una lezione video senza video da una lezione di testo
-- `lesson-attachment/lesson-attachment.files.ts`: le chiavi degli oggetti R2 dei file caricati, i loro nomi sicuri e i content type che possono essere caricati e serviti
-- `lesson-attachment/lesson-attachment.download.ts`: i percorsi di download firmati (`signDownload`, `verifyDownload`)
+- `course/course.server.ts`: `readCourseOutline`, i capitoli e le lezioni di un corso pubblicato per un visitatore, condivisi da `get-course` e `get-lesson`; `readCourseRows`, ogni corso con i suoi capitoli, lezioni, materiali e caricamenti; `titleOrSlugContains`, la condizione di ricerca sul titolo di un corso in tutte le lingue e sul suo slug; e `removeCoverObjects`, che elimina da R2 una copertina sostituita o rimossa
+- `course/course.sync.ts`: `syncCourses`, che `scripts/sync-courses.ts` esegue per copiare i corsi pubblicati da un database D1 a un altro
+- `invitation/invitation.plugin.ts`: `invitationPlugin`, l’endpoint di Better Auth, solo server, che crea l’account invitato, consuma l’invito e avvia la sessione
 - `lesson-attachment/lesson-attachment.delivery.ts`: `serveAttachment`, che risponde alle richieste `/media/downloads/` da R2
-- `lesson-attachment/lesson-attachment.objects.ts`: i file caricati delle lezioni in eliminazione e la loro rimozione da R2
-- `lesson/lesson.viewer.ts`: `resolveViewer`, che costruisce lo spettatore da sessione, ruolo e licenza, e `resolveStoredViewer`, che lo costruisce dalla sessione in D1 per `getLesson` e `getLessonPlayback`
-- `license/license.webhooks.ts`: gli handler degli eventi Polar della licenza, che `POLAR_EVENT_HANDLERS` (`src/integrations/polar/polar.webhooks.ts`) richiama
-- `license/license.api.constants.ts`: i contatori, gli errori e gli stati rifiutati dell’API delle licenze della CLI
-- `license/license.api.ts`: `licenseApiHandlers`, l’API delle licenze della CLI servita da `src/routes/api/cli.v1.*.ts`
+- `lesson-attachment/lesson-attachment.download.ts`: percorsi di download firmati (`signDownload`, `verifyDownload`)
+- `lesson-attachment/lesson-attachment.server.ts`: la lezione a cui va un nuovo file o link (`attachmentTarget`), i link e i file di una lezione e la rimozione da R2 dei file delle lezioni eliminate
+- `lesson/lesson.access.ts`: `hasLessonAccess`, chi può aprire una lezione, `mustConfirmEmail`, se il visitatore deve prima confermare il suo indirizzo, e `opensPurchase`, se aprirla è il primo utilizzo di una licenza
+- `lesson/lesson.form.ts`: i valori con cui iniziano i form delle lezioni, per una lezione nuova (`newLessonValues`) e una salvata (`lessonFormValues`)
+- `lesson/lesson.server.ts`: `resolveViewer`, che compone il visitatore da sessione, ruolo e licenza, `resolveStoredViewer`, che lo compone dalla sessione in D1 per `getLesson` e `getLessonPlayback`, `playableVideo`, il collegamento con il video di una lezione video, e `isBeingRecorded`, che distingue una lezione video senza video da una lezione di testo
+- `license/license.api.ts`: `licenseApiHandlers`, l’API delle licenze della CLI che servono `src/routes/api/cli.v1.*.ts`
 - `license/license.bundles.ts`: la chiave R2 e l’URL firmato del bundle di template di una release (`bundleObjectKey`, `signBundle`, `verifyBundle`)
-- `license/license.features.ts`: `tierFeaturesWith` e `tierFeatureStatuses`, le funzionalità di un piano in base al loro stato: disponibili, in arrivo o pianificate
-- `license/license.key-mask.ts`: `maskLicenseKey`, una chiave di licenza di cui si vede solo la parte finale
-- `license/license.quick-start.ts`: `quickStartStep`, il comando della CLI che un cliente esegue ora: attivare, generare un progetto o generarne un altro
-- `license/license.regional-pricing.ts`: la scelta del visitatore di pagare il prezzo pieno, conservata nel cookie di rinuncia, e i suoi listener
-- `license/license.summary.ts`: lo stato di una licenza come lo mostra l’area clienti, con una chiave che Polar non ha ancora emesso, e `loadLicenseSummary`, che ne avvia le query
+- `license/license.checkout.ts`: ciò che paga l’acquirente della richiesta corrente: `buyerTierPrice`, il prezzo addebitato dal checkout delle licenze, `buyerTierAmount`, il prezzo del pacchetto di un upgrade dallo snapshot dei prezzi di Polar, e `upgradePrice`, il prezzo del pacchetto superiore meno quanto il cliente ha pagato per le licenze
 - `license/license.delivery.ts`: `serveBundle`, che risponde alle richieste `/bundles/` da R2
-- `license/license.buyer.ts`: quanto paga l’acquirente della richiesta in corso: `buyerTierPrice`, il prezzo che il checkout delle licenze addebita a partire da `TIER_PRICES`, e `buyerTierAmount`, il prezzo del piano di un upgrade a partire dallo snapshot dei prezzi di Polar
-- `license/license.ppp.ts`: i prezzi dei piani in un paese a partire dallo snapshot dei prezzi di Polar (`tierPricesFor`, `tierAmount`, `regionalAmount`)
-- `license/license.pricing.ts`: gli slot dei prezzi e il timbro che il Worker scrive in una pagina (`TIER_PRICE_SLOT`, `parseTierPrices`), i loro formati numerici, il cookie di rinuncia e le fasce regionali che addebita il checkout delle licenze (`PPP_TIERS`)
-- `license/license.rewrite.ts`: `rewriteTierPrices`, la riscrittura dei documenti che scrive i prezzi dei piani in ogni pagina HTML
-- `license/license.upgrade-price.ts`: `upgradePrice`, il prezzo del piano superiore meno quanto il cliente ha pagato per le licenze
-- `license/license.search.ts`: `holdsLicenseKey`, la condizione che trova l’account con una chiave di licenza intera, che la ricerca degli utenti della console di amministrazione in `get-users.ts` legge
-- `license/license.refunds.ts`: `refundEligibility`, se un acquisto può essere rimborsato ora, in base al consenso e al primo utilizzo: il primo download dei template o la prima lezione a pagamento
-- `withdrawal/withdrawal.contracts.ts`: `matchContract` e `accountContract`, la licenza attiva indicata da una dichiarazione di recesso e le sue condizioni di rimborso in quel momento
-- `video/video.files.ts`: le chiavi degli oggetti R2 e i file che possono essere memorizzati e serviti, con i relativi media type
-- `video/video.playback.ts`: i percorsi di riproduzione firmati (`createPlayback`, `verifyPlayback`)
+- `license/license.pricing.ts`: i prezzi regionali addebitati dal checkout delle licenze (`regionalPrice`), i prezzi che il Worker scrive in una pagina e come il browser li legge (`parseTierPrices`), la scelta del visitatore di pagare il prezzo pieno con i suoi listener, e le funzionalità di un pacchetto in base al loro stato (`tierFeaturesWith`, `tierFeatureStatuses`)
+- `license/license.refunds.ts`: `refundEligibility`, se un acquisto può essere rimborsato ora, in base al consenso e al primo utilizzo: il primo download di un template o la prima lezione a pagamento
+- `license/license.rewrite.ts`: `rewriteTierPrices`, la riscrittura dei documenti che scrive i prezzi dei pacchetti in ogni pagina HTML
+- `license/license.server.ts`: il prodotto Polar di ogni pacchetto e viceversa (`POLAR_PRODUCT_IDS`, `licenseTierForProduct`), la concessione e l’upgrade portati da un ordine, il consenso a iniziare subito e i prezzi dei pacchetti in un paese dallo snapshot dei prezzi di Polar (`tierPricesFor`, `tierAmount`, `regionalAmount`)
+- `license/license.webhooks.ts`: gli handler degli eventi di Polar della licenza, raggiunti da `POLAR_EVENT_HANDLERS` (`src/integrations/polar/polar.webhooks.ts`)
+- `newsletter-issue/newsletter-issue.server.ts`: `issueAudience` e `afterRecipient`, gli iscritti confermati a cui va un numero e quelli dopo l’ultimo che ha raggiunto
+- `order/order.checkout.ts`: `createCheckout`, che crea ogni checkout di Polar avviato dal sito, e `hasOwnCheckout`, se una funzionalità vende un prodotto con un checkout proprio
+- `order/order.form.ts`: il form dei rimborsi dell’amministrazione: i suoi valori iniziali e il rimborso indicato dal testo digitato (`newRefund`, `refundTerms`)
+- `order/order.server.ts`: ciò che il server legge da un ordine: il suo locale, l’importo netto, il paese di fatturazione, lo sconto e l’indirizzo nella dashboard di Polar; le righe dei ricavi e la loro somma per valuta; `orderDisputes`, le contestazioni di pagamento che Polar registra su di esso, dalla più recente; e `ownedOrderInvoice`, che risponde `NOT_FOUND` per un ordine che l’account non possiede e altrimenti legge da Polar se la sua fattura è stata emessa
+- `product/product.form.ts`: il form dei prodotti dell’amministrazione: i suoi valori iniziali e il prodotto indicato dal testo digitato (`newProductValues`, `productTerms`)
+- `rate-limit/rate-limit.server.ts`: il rate limiter in D1: `withinRateLimit`, `consumeRateLimit`, `countRequest` e `rateLimitBatch` contano le richieste rispetto a `RATE_LIMIT.LIMITS`, `releaseRateLimit` libera una chiave e `withinRecipientRateLimit` limita le email che un indirizzo riceve in un’ora; e `holdLock`, che lascia lavorare su un record una sola richiesta alla volta e poi libera il blocco, con `lockCounter`, il contatore nella tabella `rate_limit` che lo detiene
+- `session/session.document.ts`: `isMarkedSignedIn`, che legge il contrassegno nel browser, `subscribeToSessionMark`, che avvisa `useVisitorWorkspace` quando il contrassegno compare o scompare, e `markSessionOnDocument`, il listener della cache delle query di `getRouter` che imposta il contrassegno quando la query di sessione riceve una sessione e lo rimuove quando non ne riceve
+- `session/session.server.ts`: `capSessionExpiry`, che chiude ogni sessione un tempo fisso dopo l’accesso, `markSession`, la riscrittura dei documenti che imposta `data-session` (`SESSION.ATTRIBUTE`) su `<html>` per una richiesta che porta il cookie di sessione e invia quella pagina con <RepositoryFact name="cacheControlPrivate" />, `carriesSessionCookie`, che cerca il cookie senza leggere il database; `SESSION.ATTRIBUTE` e i nomi del cookie come li imposta Better Auth (`SESSION.COOKIE_NAMES`) stanno in `session.constants.ts`, così il codice del browser e i test nel browser li importano senza i tipi del Worker
+- `verification/verification.server.ts`: `verifyEmailLink`, il link solo server alla pagina di verifica contenuto in un’email di verifica e nell’email di una registrazione ripetuta, con il locale della pagina a cui riporta
+- `video-upload/video-upload.encoder.ts`: le query che l’encoder esegue su un caricamento (`queuedUploadsQuery`, `startEncodingQuery`, `failEncodingQuery`, `finishEncodingQueries`), condivise da `scripts/encode-videos.ts` e dal Worker di test dei test nel browser
+- `video-upload/video-upload.server.ts`: i caricamenti delle lezioni in corso di eliminazione e la loro rimozione da R2, con l’interruzione dei caricamenti multipart non completati
+- `video-upload/video-upload.transfer.ts`: il caricamento di una registrazione dal browser, parte per parte, con avanzamento, nuovo tentativo e annullamento, tenuto fuori dai componenti
 - `video/video.delivery.ts`: `serveMedia`, che risponde alle richieste `/media/` dalla cache di Workers o da R2
 - `video/video.encoding.ts`: il piano FFmpeg (rendition, argomenti, storyboard) eseguito da `scripts/publish-video.ts` e `scripts/encode-videos.ts`
-- `video/video.pipeline.ts`: ciò che `scripts/publish-video.ts` e `scripts/encode-videos.ts` hanno in comune: legge una registrazione, esegue il piano FFmpeg e carica i file su R2
-- `video/video.objects.ts`: `removeVideoObjects`, che elimina da R2 tutti i file di un video
-- `video-upload/video-upload.files.ts`: la chiave R2 del file originale di un caricamento, i tipi di registrazione accettati, le sue parti e i loro dati di modulo
-- `video-upload/video-upload.objects.ts`: i caricamenti delle lezioni eliminate e la loro rimozione da R2, con i caricamenti multipart incompleti annullati
-- `video-upload/video-upload.transfer.ts`: il caricamento di una registrazione dal browser, parte per parte, con avanzamento, nuovo tentativo e annullamento, tenuto fuori dai componenti
-- `video-upload/video-upload.encoder.ts`: le query che l’encoder esegue su un caricamento (`queuedUploadsQuery`, `startEncodingQuery`, `failEncodingQuery`, `finishEncodingQueries`), condivise da `scripts/encode-videos.ts` e dal Worker di test della suite del browser
-- `account/account.links.ts`: `accountEmailLinks`, i link di accesso e di reimpostazione della password nel locale del callback di un’email dell’account
-- `business-profile/business-profile.logo.ts`: la chiave R2 del logo, il lato più lungo a cui viene ridotto, i tipi in cui può essere caricato e salvato e il suo modulo di caricamento; puro
-- `business-profile/business-profile.delivery.ts`: `serveBusinessLogo`, che risponde alle richieste `/media/logos/` dalla cache edge o da R2
-- `course/course.cover.ts`: le chiavi R2, le dimensioni e le larghezze della copertina, il suo modulo di caricamento e l’immagine che una pagina del corso mostra (`courseCoverImage`)
-- `course/course.delivery.ts`: `serveCover`, che risponde alle richieste `/media/covers/` dalla cache edge o da R2, e `serveCourseSitemap`, che scrive `/sitemap-courses.xml` a partire da D1
-- `course/course.objects.ts`: `removeCoverObjects`, che elimina da R2 una copertina sostituita o rimossa
-- `course/course.document.ts`: `readCourseDocument`, che verifica il testo di un documento dei corsi e ne elenca i problemi
-- `course/course.export.ts`: `exportCourseDocument`, che scrive tutti i corsi, o uno solo, come documento dei corsi
-- `course/course.import.ts`: la prova di un’importazione, l’importazione e i conteggi che entrambe riportano (`planCourseImport`, `applyCourseImport`, `importSummary`)
-- `course/course.placement.ts`: `placeCourses`, che trova la riga salvata di ogni corso, capitolo, lezione e link di un documento, e la posizione dei suoi capitoli, lezioni e link
-- `course/course.rows.ts`: `readCourseRows`, che legge ogni corso con i suoi capitoli, lezioni, materiali e caricamenti
-- `license/license.upgrades.ts`: i livelli sopra quello di una licenza e i metadati di un checkout di upgrade (`higherTiers`, `upgradeMetadata`)
-- `order/order.checkout.ts`: `createCheckout`, che crea ogni checkout di Polar avviato dal sito, e `hasOwnCheckout`, che indica se una funzionalità vende un prodotto con un checkout proprio
-- `order/order.accounts.ts`: `customerAccountIds`, gli account dei clienti nell’elenco dell’amministrazione
-- `order/order.recent.ts`: `loadRecentOrders`, che avvia la query degli ultimi ordini della dashboard
-- `order/order.refund-form.ts`: il form di rimborso dell’amministrazione: i suoi valori iniziali, le sue condizioni e i suoi errori
-- `order/order.revenue-trends.ts`: `netRevenueTrend` e `paidOrdersTrend`, il dato di un periodo accanto a quello precedente
-- `product/product.form.ts`: `newPolarProductSchema`, i valori del form dei prodotti dell’amministrazione
-- `order/order.disputes.ts`: `orderDisputes`, le contestazioni di pagamento che Polar registra su un ordine, la più recente per prima
-- `order/order.invoice.ts`: `ownedOrderInvoice`, che risponde `NOT_FOUND` per un ordine che non appartiene all’account e altrimenti legge su Polar se la fattura dell’ordine è emessa, con il suo indirizzo quando lo è
-- `order/order.polar.ts`: `polarOrderTerms`, lo sconto e il paese di fatturazione di un ordine Polar, e `polarOrderAmounts`, il suo subtotale, l’importo netto e le imposte rimborsate
-- `newsletter-issue/newsletter-issue.audience.ts`: `issueAudience` e `afterRecipient`, gli iscritti confermati a cui va un numero e quelli dopo l’ultimo raggiunto
-- `session/session.document.ts`: `isMarkedSignedIn`, che legge il contrassegno nel browser, `subscribeToSessionMark`, che avvisa `useVisitorWorkspace` quando il contrassegno compare o scompare, e `markSessionOnDocument`, il listener della cache delle query di `getRouter` che imposta il contrassegno quando la query della sessione riceve una sessione e lo rimuove quando non ne riceve nessuna
-- `session/session.email-confirmation.ts`: `awaitsConfirmation`, se una pagina aspetta che il visitatore confermi il suo indirizzo email in un’altra scheda
-- `session/session.rewrite.ts`: `markSession`, la riscrittura dei documenti che aggiunge `data-session` (`SESSION_ATTRIBUTE`) a `<html>` per una richiesta che porta il cookie di sessione e invia quella pagina con <RepositoryFact name="cacheControlPrivate" />, `carriesSessionCookie`, che cerca il cookie senza leggere il database; `SESSION_ATTRIBUTE` e i nomi del cookie così come li imposta Better Auth (`SESSION_COOKIE_NAMES`) sono in `session.constants.ts`, così il codice del browser e i test nel browser li importano senza i tipi del Worker
-- `verification/verification.links.ts`: `verifyEmailLink`, il link, solo lato server, alla pagina di verifica contenuto nell’email di verifica e in quella di una registrazione ripetuta, con la lingua della pagina a cui riporta.
-- `audit-log/audit-log.plugin.ts`: `auditLogPlugin`, gli hook Better Auth solo lato server, eseguiti dopo gli endpoint, che registrano blocchi, sblocchi, cambi di ruolo, inizio e fine di un accesso come utente ed eliminazioni di account
-- `audit-log/audit-log.security.ts`: `logSecurityEvent`, che scrive una voce strutturata nei log del Worker per un accesso, un codice a due fattori, un controllo dei permessi rifiutato o un’azione di amministrazione, e `securityLogPlugin`, gli hook Better Auth solo lato server, eseguiti dopo gli endpoint, che lo chiamano per gli accessi, i codici a due fattori e le azioni di amministrazione
-- `invitation/invitation.plugin.ts`: `invitationPlugin`, l’endpoint Better Auth solo lato server che crea l’account invitato, consuma l’invito e avvia la sessione
-- `rate-limit/rate-limit.limiter.ts`: il limitatore delle richieste in D1: `withinRateLimit`, `consumeRateLimit`, `countRequest` e `rateLimitBatch` contano le richieste rispetto a `RATE_LIMITS`, `releaseRateLimit` libera una chiave, e `withinRecipientRateLimit` limita le email che un indirizzo riceve ogni ora
-- `rate-limit/rate-limit.lock.ts`: `holdLock`, che lascia lavorare su un record una sola richiesta alla volta e poi libera il lock, con `lockCounter`, il contatore della tabella `rate_limit` che lo detiene
+- `video/video.pipeline.ts`: ciò che condividono `scripts/publish-video.ts` e `scripts/encode-videos.ts`: legge una registrazione, esegue il piano FFmpeg e carica i file su R2
+- `video/video.playback.ts`: percorsi di riproduzione firmati (`createPlayback`, `verifyPlayback`)
+- `video/video.server.ts`: `removeVideoObjects`, che elimina da R2 tutti i file di un video
+- `withdrawal/withdrawal.form.ts`: `newWithdrawalValues`, i valori con cui inizia il form di recesso
+- `withdrawal/withdrawal.server.ts`: `matchContract` e `accountContract`, la licenza attiva indicata da una dichiarazione di recesso e le sue condizioni di rimborso in quel momento
 
 ## Casi d’uso semplici lato server
 

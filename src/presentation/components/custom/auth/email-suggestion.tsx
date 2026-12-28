@@ -5,6 +5,8 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
+import type { User } from "~/src/modules/user/user.types"
+
 import { suggestEmail } from "~/src/lib/forms/email-suggestion"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
@@ -21,7 +23,7 @@ const SUGGESTION_TAGS = {
 }
 
 interface EmailSuggestionProps extends Omit<ComponentProps<"output">, "children"> {
-  readonly email: string
+  readonly email: User["select"]["email"]
   readonly isShown: boolean
   readonly onAccept: (email: string) => void
 }
@@ -40,7 +42,7 @@ export const EmailSuggestion = ({ className, email, isShown, onAccept, ...props 
   return (
     <output className={cn("block text-body-sm text-pretty text-muted-foreground empty:sr-only", className)} {...props}>
       <ButtonContext value={button}>
-        {isShown && suggestion !== "" && t.rich("emailSuggestion", { ...SUGGESTION_TAGS, email: suggestion })}
+        {isShown && Boolean(suggestion) && t.rich("emailSuggestion", { ...SUGGESTION_TAGS, email: suggestion })}
       </ButtonContext>
     </output>
   )

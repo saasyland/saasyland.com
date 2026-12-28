@@ -1,5 +1,4 @@
-import type { LandingVideoCourse, LandingVideoValues } from "../../../../src/data/landing-videos"
-
+import type { LandingVideos } from "../../../../src/modules/_core/types/landing-videos"
 import { ArrowLeft } from "lucide-react"
 import { Interactive, useCurrentFrame } from "remotion"
 import { useTranslations } from "use-intl/react"
@@ -12,8 +11,8 @@ import { LockedPanel } from "./locked-panel"
 
 const PRESSED = 0.004
 
-interface LessonPageProps extends Pick<LandingVideoValues, "offerTier"> {
-  readonly course: LandingVideoCourse
+interface LessonPageProps extends Pick<LandingVideos["values"], "offerTier"> {
+  readonly course: LandingVideos["course"]
 }
 
 export function LessonPage({ course, offerTier }: LessonPageProps) {

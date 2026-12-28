@@ -2,19 +2,17 @@ import type { JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { ImageUp } from "lucide-react"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
 import { isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import {
-  BUSINESS_LOGO_MAX_MEGABYTES,
-  BUSINESS_LOGO_MAX_SIDE,
-  BUSINESS_LOGO_SOURCE_TYPES,
-} from "~/src/modules/business-profile/business-profile.constants"
+import { BUSINESS_PROFILE } from "~/src/modules/business-profile/business-profile.constants"
 import { businessProfileQuery } from "~/src/modules/business-profile/use-cases/get-business-profile"
 
-import { useBusinessLogoForm } from "~/src/hooks/use-business-logo-form"
+import { useBusinessLogoForm } from "~/src/hooks/admin/use-business-logo-form"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
@@ -27,14 +25,14 @@ import { BusinessLogoRemoveButton } from "~/src/presentation/components/custom/a
 
 import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/styles/classes/settings"
 
-const SOURCE_EXTENSIONS = Object.keys(BUSINESS_LOGO_SOURCE_TYPES)
+const SOURCE_EXTENSIONS = Object.keys(BUSINESS_PROFILE.LOGO.SOURCE_TYPES)
 const SOURCE_NAMES = SOURCE_EXTENSIONS.map((extension) => extension.toUpperCase())
-const ACCEPTED_TYPES = [...SOURCE_EXTENSIONS.map((extension) => `.${extension}`), ...Object.values(BUSINESS_LOGO_SOURCE_TYPES)]
+const ACCEPTED_TYPES = [...SOURCE_EXTENSIONS.map((extension) => `.${extension}`), ...Object.values(BUSINESS_PROFILE.LOGO.SOURCE_TYPES)]
 const LOGO_FILE_ID = "business-logo-file"
 
 export const BusinessLogoCard = (): JSX.Element => {
   const t = useTranslations("pages.admin.settings.logo")
-  const format = useFormatter()
+  const format = useFormat()
 
   const { logo } = useSuspenseQuery(businessProfileQuery).data
   const { form, isUploading } = useBusinessLogoForm()
@@ -56,9 +54,9 @@ export const BusinessLogoCard = (): JSX.Element => {
               </FieldTitle>
               <FieldDescription>
                 {t("description", {
-                  max: BUSINESS_LOGO_MAX_MEGABYTES,
-                  side: BUSINESS_LOGO_MAX_SIDE,
-                  types: format.list(SOURCE_NAMES, { type: "disjunction" }),
+                  max: BUSINESS_PROFILE.LIMITS.logoMaxMegabytes,
+                  side: BUSINESS_PROFILE.LOGO.MAX_SIDE,
+                  types: format.list(SOURCE_NAMES, I18N.FORMATS.list.disjunction),
                 })}
               </FieldDescription>
             </FieldContent>

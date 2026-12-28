@@ -4,11 +4,13 @@ import { Check, CircleDashed } from "lucide-react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { FEATURE_STATUS, type FeatureStatus } from "~/src/data/navigation.constants"
+import { FEATURE } from "~/src/modules/_core/constants/feature"
+import type { Feature } from "~/src/modules/_core/types/feature"
+import { isAvailable } from "~/src/modules/_core/utils/feature"
 
-const FEATURE_ICONS = { [FEATURE_STATUS.ARRIVING]: CircleDashed, [FEATURE_STATUS.AVAILABLE]: Check } as const
+const FEATURE_ICONS = { [FEATURE.STATUS.ARRIVING]: CircleDashed, [FEATURE.STATUS.AVAILABLE]: Check } as const
 
-export const TierFeature = ({ children, status }: PropsWithChildren<{ readonly status: FeatureStatus }>): JSX.Element => {
+export const TierFeature = ({ children, status }: PropsWithChildren<{ readonly status: Feature["status"] }>): JSX.Element => {
   const Icon = FEATURE_ICONS[status]
 
   return (
@@ -16,8 +18,8 @@ export const TierFeature = ({ children, status }: PropsWithChildren<{ readonly s
       <Icon
         aria-hidden
         className={cn("mt-0.5 size-3.5 shrink-0", {
-          "text-muted-foreground/70": status === FEATURE_STATUS.ARRIVING,
-          "text-ring": status === FEATURE_STATUS.AVAILABLE,
+          "text-muted-foreground/70": !isAvailable(status),
+          "text-ring": isAvailable(status),
         })}
         strokeWidth={2.25}
       />

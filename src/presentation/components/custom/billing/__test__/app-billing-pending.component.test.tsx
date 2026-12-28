@@ -2,17 +2,18 @@ import type { ReactElement } from "react"
 
 import { QueryClient } from "@tanstack/react-query"
 import { cleanup } from "@testing-library/react"
-import { afterEach, describe, expect, it } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
-import { POLAR_ORDER_STATUS, POLAR_RECURRING_INTERVAL, POLAR_SUBSCRIPTION_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
 import type { Order } from "~/src/modules/order/order.types"
 import { currentOrdersQuery } from "~/src/modules/order/use-cases/get-current-orders"
 import type { Subscription } from "~/src/modules/subscription/subscription.types"
 import { currentSubscriptionsQuery } from "~/src/modules/subscription/use-cases/get-current-subscriptions"
 
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 import { busyMarkup } from "~/src/lib/testing/lib/skeleton"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { AppPending } from "~/src/presentation/components/custom/app/app-pending"
 import { AppBillingPending } from "~/src/presentation/components/custom/billing/app-billing-pending"
@@ -26,20 +27,15 @@ const SELECTORS = {
   ROW: String.raw`.divide-y > div`,
 } as const
 
-interface Cache {
-  readonly orders: readonly string[]
-  readonly subscriptions: readonly string[]
-}
-
 const orderOf = (id: string): Order["currentOrder"] => ({
   checkoutId: null,
   description: "Starter kit",
   id,
   invoiceNumber: null,
   placedAt: new Date("2026-11-19T09:00:00.000Z"),
-  refunded: { amount: 0, currency: "USD" },
-  status: POLAR_ORDER_STATUS.PAID,
-  total: { amount: 49, currency: "USD" },
+  refunded: { amount: 0, currency: DEFAULT_CURRENCY.CODE },
+  status: POLAR.ORDER_STATUS.PAID,
+  total: { amount: 49, currency: DEFAULT_CURRENCY.CODE },
 })
 
 const subscriptionOf = (id: string): Subscription["current"] => ({
@@ -47,14 +43,25 @@ const subscriptionOf = (id: string): Subscription["current"] => ({
   currentPeriodEnd: new Date("2026-12-16T10:00:00.000Z"),
   endedAt: null,
   id,
-  price: { amount: 19, currency: "USD" },
+  price: { amount: 19, currency: DEFAULT_CURRENCY.CODE },
   productName: "Team plan",
-  recurringInterval: POLAR_RECURRING_INTERVAL.MONTH,
+  recurringInterval: POLAR.RECURRING_INTERVAL.MONTH,
   recurringIntervalCount: 1,
-  status: POLAR_SUBSCRIPTION_STATUS.ACTIVE,
+  status: POLAR.SUBSCRIPTION_STATUS.ACTIVE,
 })
 
-const renderAt = ({ cache, path, ui }: { readonly cache?: Cache; readonly path: string; readonly ui: ReactElement }) => {
+const renderAt = ({
+  cache,
+  path,
+  ui,
+}: {
+  readonly cache?: {
+    readonly orders: readonly string[]
+    readonly subscriptions: readonly string[]
+  }
+  readonly path: string
+  readonly ui: ReactElement
+}) => {
   const queryClient = new QueryClient()
   if (cache) {
     queryClient.setQueryData(currentOrdersQuery.queryKey, { orders: cache.orders.map((id) => orderOf(id)) })
@@ -63,8 +70,6 @@ const renderAt = ({ cache, path, ui }: { readonly cache?: Cache; readonly path: 
 
   return renderWithRouter({ queryClient, router: createTestRouter({ path, routeTree }), ui }).container
 }
-
-afterEach(cleanup)
 
 describe("billing skeleton", () => {
   it.each(["/app/billing", "/pl-PL/app/billing"])("is the skeleton the app layout shows at %s", (path) => {

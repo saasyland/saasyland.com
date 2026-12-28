@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { useLessonPage } from "~/src/hooks/use-lesson-page"
+import { useLessonPage } from "~/src/hooks/courses/use-lesson-page"
 
 export const LessonUpNext = (): JSX.Element | undefined => {
   const t = useTranslations("pages.courses.lesson")

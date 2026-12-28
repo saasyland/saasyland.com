@@ -6,10 +6,12 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { anyContains, oneOf, sortedBy, withinDates } from "~/src/integrations/drizzle-orm/drizzle.search"
 
-import { NEWSLETTER_SUBSCRIBER_QUERY_KEYS } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
 import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.types"
 import { newsletterSubscriberZodSchemas } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.zod"
+
+import { totalOf } from "~/src/lib/collections/total"
 
 const sortColumns = {
   createdAt: newsletterSubscriber.createdAt,
@@ -24,7 +26,7 @@ const matching = ({
   search,
 }: {
   readonly filters: NewsletterSubscriber["subscriberFilters"]
-  readonly search: string
+  readonly search: string | undefined
 }): SQL | undefined =>
   and(
     ...anyContains({ columns: [newsletterSubscriber.email], text: search }),
@@ -66,11 +68,11 @@ export const listNewsletterSubscribers = createServerFn({ method: "GET" })
       db.select({ total: count() }).from(newsletterSubscriber).where(where),
     ])
 
-    return { rows, total: totals.reduce((sum, { total }) => sum + total, 0) }
+    return { rows, total: totalOf({ rows: totals, value: ({ total }) => total }) }
   })
 
 export const listNewsletterSubscribersPageQuery = (input: NewsletterSubscriber["listNewsletterSubscribers"] = {}) =>
   queryOptions<Awaited<ReturnType<typeof listNewsletterSubscribers>>>({
     queryFn: ({ signal }) => listNewsletterSubscribers({ data: input, signal }),
-    queryKey: [...NEWSLETTER_SUBSCRIBER_QUERY_KEYS.LIST, newsletterSubscriberZodSchemas.listNewsletterSubscribers.parse(input)],
+    queryKey: [...NEWSLETTER_SUBSCRIBER.QUERY_KEYS.LIST, newsletterSubscriberZodSchemas.listNewsletterSubscribers.parse(input)],
   })

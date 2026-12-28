@@ -4,12 +4,15 @@ import { useTranslations } from "use-intl/react"
 
 import type { License } from "~/src/modules/license/license.types"
 
+import { useFormat } from "~/src/hooks/intl/use-format"
+
 export const LicenseMachineList = ({
   machines,
 }: {
   readonly machines: Extract<License["userMachines"], { activations: unknown }>
 }): JSX.Element => {
   const t = useTranslations()
+  const format = useFormat()
 
   if (machines.activations.length === 0) {
     return <p className="text-sm text-muted-foreground">{t("pages.admin.users.license.activations.none")}</p>
@@ -22,7 +25,7 @@ export const LicenseMachineList = ({
           <span className="text-sm font-medium wrap-anywhere text-foreground">{machine.label}</span>
           <span className="flex flex-wrap gap-x-3 text-spec text-muted-foreground">
             <span>{t(`pages.admin.users.license.activations.platforms.${machine.platform ?? "unknown"}`)}</span>
-            <span>{t("pages.admin.users.license.activations.activated", { date: t("dates.dateTime", { value: machine.createdAt }) })}</span>
+            <span>{t("pages.admin.users.license.activations.activated", { date: format.date({ value: machine.createdAt }) })}</span>
           </span>
         </li>
       ))}

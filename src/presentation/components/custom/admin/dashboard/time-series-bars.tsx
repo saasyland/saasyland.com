@@ -1,10 +1,14 @@
 import type { ComponentProps, JSX } from "react"
 
 import { Bar, CartesianGrid, ComposedChart, Line, Tooltip, XAxis, YAxis } from "recharts"
-import { useFormatter } from "use-intl/react"
 
-import { TIME_BUCKET, type TimeBucket } from "~/src/modules/_core/constants/time-series"
-import type { TimePoint } from "~/src/modules/_core/utils/time-series"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { TIME_SERIES } from "~/src/modules/_core/constants/time-series"
+import type { Currency } from "~/src/modules/_core/types/currency"
+import type { TimeSeries } from "~/src/modules/_core/types/time-series"
+
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { ChartContainer } from "~/src/presentation/components/shadcn/chart"
 
@@ -23,25 +27,28 @@ const PREVIOUS_DASH = "4 4"
 const PREVIOUS_STROKE_WIDTH = 1.5
 
 const BUCKET_TICKS = {
-  [TIME_BUCKET.DAY]: { day: "numeric" },
-  [TIME_BUCKET.MONTH]: { year: "numeric" },
-} as const satisfies Record<TimeBucket, Intl.DateTimeFormatOptions>
+  [TIME_SERIES.BUCKET.DAY]: I18N.FORMATS.dateTime.calendarDay,
+  [TIME_SERIES.BUCKET.MONTH]: I18N.FORMATS.dateTime.calendarMonth,
+} as const
 
-export interface TimeSeriesBarsProps extends Readonly<Required<Pick<ComponentProps<typeof Tooltip>, "content">>> {
-  readonly bucket: TimeBucket
-  readonly formatTick: (value: number) => string
+interface TimeSeriesBarsProps extends Readonly<Required<Pick<ComponentProps<typeof Tooltip>, "content">>> {
+  readonly bucket: TimeSeries["bucket"]
+  readonly currency?: Currency["code"]
   readonly label: string
-  readonly points: readonly TimePoint[]
-  readonly previous?: { readonly label: string; readonly points: readonly TimePoint[] }
+  readonly points: readonly TimeSeries["point"][]
+  readonly previous?: { readonly label: string; readonly points: readonly TimeSeries["point"][] }
 }
 
-export const TimeSeriesBars = ({ bucket, content, formatTick, label, points, previous }: TimeSeriesBarsProps): JSX.Element => {
-  const format = useFormatter()
+export const TimeSeriesBars = ({ bucket, content, currency, label, points, previous }: TimeSeriesBarsProps): JSX.Element => {
+  const format = useFormat()
   const data = points.map(({ start, value }, index) => ({
     [PREVIOUS_KEY]: previous?.points[index]?.value,
     [SERIES_KEY]: value,
-    tick: format.dateTime(start, "calendarMonth", BUCKET_TICKS[bucket]),
+    tick: format.date({ format: BUCKET_TICKS[bucket], value: start }),
   }))
+
+  const formatTick = (amount: number): string =>
+    currency ? format.currency({ amount, currency, format: I18N.FORMATS.number.compactCurrency }) : format.number(amount)
 
   return (
     <ChartContainer aria-hidden className="aspect-auto h-56 w-full">

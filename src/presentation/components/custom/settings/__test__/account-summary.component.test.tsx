@@ -2,10 +2,12 @@ import { screen, within } from "@testing-library/react"
 import { createTranslator } from "use-intl"
 import { describe, expect, it } from "vite-plus/test"
 
-import { ROLES, ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
+import { ROLES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { SETTINGS_TAB } from "~/src/data/auth"
+import { SETTINGS } from "~/src/modules/_core/constants/settings"
 
 import { present } from "~/src/lib/testing/lib/present"
 
@@ -14,13 +16,12 @@ import {
   GITHUB_ACCOUNT,
   GOOGLE_ACCOUNT,
   renderSettings,
-  settingsSession,
 } from "~/src/presentation/components/custom/settings/__test__/fixtures"
 import { AccountSummary } from "~/src/presentation/components/custom/settings/account-summary"
 
 import authSecurityMessages from "~/messages/en-US/auth.security.json"
+import commonMessages from "~/messages/en-US/common.json"
 import settingsMessages from "~/messages/en-US/components.custom.settings.json"
-import datesMessages from "~/messages/en-US/dates.json"
 import { ROUTES } from "~/src/routes"
 
 const labels = settingsMessages.account
@@ -33,7 +34,7 @@ const rowOf = (title: string): HTMLElement => {
 
 describe("account summary", () => {
   it("shows the name, the address as verified and a link to Profile", () => {
-    const session = settingsSession()
+    const session = createAuthSessionFixture()
     renderSettings({ session, ui: <AccountSummary to={ROUTES.APP.SETTINGS.INDEX} /> })
     const holder = rowOf(labels.holder.title)
 
@@ -45,7 +46,7 @@ describe("account summary", () => {
   })
 
   it("marks an address that is not verified", () => {
-    renderSettings({ session: settingsSession({ emailVerified: false }), ui: <AccountSummary to={ROUTES.APP.SETTINGS.INDEX} /> })
+    renderSettings({ session: createAuthSessionFixture({ emailVerified: false }), ui: <AccountSummary to={ROUTES.APP.SETTINGS.INDEX} /> })
 
     expect(within(rowOf(labels.holder.title)).getByText(authSecurityMessages.email.unverified)).toBeVisible()
   })
@@ -53,15 +54,15 @@ describe("account summary", () => {
   it("lists every resource an admin's role grants, with its actions as code", () => {
     renderSettings({
       path: ROUTES.ADMIN.SETTINGS,
-      session: settingsSession({ role: ROLE_CODES.ADMIN }),
+      session: createAuthSessionFixture({ role: AUTH.ROLE.ADMIN, twoFactorEnabled: false }),
       ui: <AccountSummary to={ROUTES.ADMIN.SETTINGS} />,
     })
     const role = rowOf(labels.role.title)
     const permissions = rowOf(labels.permissions.title)
-    const statements = Object.entries(ROLES[ROLE_CODES.ADMIN].statements)
+    const statements = Object.entries(ROLES[AUTH.ROLE.ADMIN].statements)
 
     expect(within(role).getByText(labels.roles.admin)).toBeVisible()
-    expect(within(role).getByText(ROLE_CODES.ADMIN, { selector: "code" })).toBeVisible()
+    expect(within(role).getByText(AUTH.ROLE.ADMIN, { selector: "code" })).toBeVisible()
     expect(within(permissions).getAllByRole("listitem")).toHaveLength(statements.length)
 
     for (const [resource, actions] of statements) {
@@ -74,11 +75,14 @@ describe("account summary", () => {
   })
 
   it("lists only what an editor's role grants", () => {
-    renderSettings({ session: settingsSession({ role: ROLE_CODES.EDITOR }), ui: <AccountSummary to={ROUTES.APP.SETTINGS.INDEX} /> })
+    renderSettings({
+      session: createAuthSessionFixture({ role: AUTH.ROLE.EDITOR, twoFactorEnabled: false }),
+      ui: <AccountSummary to={ROUTES.APP.SETTINGS.INDEX} />,
+    })
 
     expect(within(rowOf(labels.role.title)).getByText(labels.roles.editor)).toBeVisible()
     expect(within(rowOf(labels.permissions.title)).getAllByRole("listitem")).toHaveLength(
-      Object.keys(ROLES[ROLE_CODES.EDITOR].statements).length,
+      Object.keys(ROLES[AUTH.ROLE.EDITOR].statements).length,
     )
   })
 
@@ -92,13 +96,13 @@ describe("account summary", () => {
   })
 
   it("treats a role the site does not define as a customer", () => {
-    const session = settingsSession()
+    const session = createAuthSessionFixture()
     renderSettings({
       session: { ...session, user: { ...session.user, role: "owner" } },
       ui: <AccountSummary to={ROUTES.APP.SETTINGS.INDEX} />,
     })
 
-    expect(within(rowOf(labels.role.title)).getByText(ROLE_CODES.CUSTOMER, { selector: "code" })).toBeVisible()
+    expect(within(rowOf(labels.role.title)).getByText(AUTH.ROLE.CUSTOMER, { selector: "code" })).toBeVisible()
     expect(within(rowOf(labels.permissions.title)).getByText(labels.permissions.none)).toBeVisible()
   })
 
@@ -112,14 +116,19 @@ describe("account summary", () => {
     expect(within(methods).getByText(`${labels.methods.credential}, GitHub, and Google`)).toBeVisible()
     expect(within(methods).getByRole("link", { name: labels.methods.manage })).toHaveAttribute(
       "href",
-      `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.CONNECTED_ACCOUNTS}`,
+      `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS.TAB.CONNECTED_ACCOUNTS}`,
     )
   })
 
   it("shows when the account was created, in the date and time format of the site", () => {
-    const session = settingsSession()
+    const session = createAuthSessionFixture()
     renderSettings({ session, ui: <AccountSummary to={ROUTES.APP.SETTINGS.INDEX} /> })
-    const t = createTranslator({ formats: I18N.FORMATS, locale: "en-US", messages: datesMessages, timeZone: I18N.DEFAULT_TIMEZONE })
+    const t = createTranslator({
+      formats: I18N.FORMATS,
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
+      messages: commonMessages,
+      timeZone: I18N.DEFAULT_TIMEZONE,
+    })
     const created = within(rowOf(labels.created.title)).getByText(t("dateTime", { value: session.user.createdAt }))
 
     expect(created).toHaveAttribute("dateTime", session.user.createdAt.toISOString())

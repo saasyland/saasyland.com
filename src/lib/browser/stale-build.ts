@@ -1,7 +1,7 @@
 import { isModuleNotFoundError } from "@tanstack/router-core"
 
-import { PAGE_LEAVING } from "~/src/modules/_core/constants/navigation"
-import { WEB_STORAGE } from "~/src/modules/_core/constants/web-storage"
+import { PAGE_TRANSITIONS } from "~/src/modules/_core/constants/page-transitions"
+import { STORAGE } from "~/src/modules/_core/constants/storage"
 
 import { isPageLeaving } from "~/src/lib/browser/page-leaving"
 import { withWebStorage } from "~/src/lib/browser/web-storage"
@@ -41,7 +41,7 @@ export const whenPageStays = (run: () => void): (() => void) => {
     run()
   }
 
-  for (const event of [PAGE_LEAVING.returnEvent, ...PAGE_LEAVING.stayEvents]) {
+  for (const event of [PAGE_TRANSITIONS.LEAVING.returnEvent, ...PAGE_TRANSITIONS.LEAVING.stayEvents]) {
     globalThis.addEventListener(event, runWhenStaying, { capture: true, signal: waiting.signal })
   }
 
@@ -69,7 +69,7 @@ export const claimReload = (destination: string): boolean => {
       return true
     },
 
-    storage: WEB_STORAGE.SESSION,
+    storage: STORAGE.SESSION,
     unavailable: false,
   })
 }

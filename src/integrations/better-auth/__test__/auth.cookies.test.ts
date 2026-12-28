@@ -1,32 +1,32 @@
 import { createCookieGetter, getCookies, getSessionCookie } from "better-auth/cookies"
 import { describe, expect, it } from "vite-plus/test"
 
-import { AUTH_COOKIES, TWO_FACTOR_CHALLENGE } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { authCookiesForMode } from "~/src/integrations/better-auth/auth.cookies"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
 
 import { APP_SLUG } from "~/src/presentation/branding"
 
 const SESSION_TOKEN = `${APP_SLUG}.session_token`
 
-const deployedOptions = { ...auth.options, advanced: { ...auth.options.advanced, ...AUTH_COOKIES.DEPLOYED } }
+const deployedOptions = { ...auth.options, advanced: { ...auth.options.advanced, ...AUTH.COOKIES.DEPLOYED } }
 
 const deployedCookies = [
   ...Object.values(getCookies(deployedOptions)),
-  createCookieGetter(deployedOptions)(TWO_FACTOR_CHALLENGE.COOKIE, { maxAge: TWO_FACTOR_CHALLENGE.SECONDS }),
+  createCookieGetter(deployedOptions)(AUTH.TWO_FACTOR_CHALLENGE.COOKIE, { maxAge: AUTH.TWO_FACTOR_CHALLENGE.SECONDS }),
 ]
 
 const sessionCookieIn = (cookie: string): string | null =>
-  getSessionCookie(new Headers({ cookie }), { cookiePrefix: AUTH_COOKIES.DEPLOYED.cookiePrefix })
+  getSessionCookie(new Headers({ cookie }), { cookiePrefix: AUTH.COOKIES.DEPLOYED.cookiePrefix })
 
 describe("the auth cookies", () => {
   it.each([
-    { cookies: AUTH_COOKIES.LOCAL, mode: ENVIRONMENT.DEVELOPMENT },
-    { cookies: AUTH_COOKIES.LOCAL, mode: ENVIRONMENT.TEST },
-    { cookies: AUTH_COOKIES.DEPLOYED, mode: ENVIRONMENT.PREVIEW },
-    { cookies: AUTH_COOKIES.DEPLOYED, mode: ENVIRONMENT.PRODUCTION },
+    { cookies: AUTH.COOKIES.LOCAL, mode: ENVIRONMENT.NAME.DEVELOPMENT },
+    { cookies: AUTH.COOKIES.LOCAL, mode: ENVIRONMENT.NAME.TEST },
+    { cookies: AUTH.COOKIES.DEPLOYED, mode: ENVIRONMENT.NAME.PREVIEW },
+    { cookies: AUTH.COOKIES.DEPLOYED, mode: ENVIRONMENT.NAME.PRODUCTION },
   ])("take the prefix $cookies.cookiePrefix in $mode builds", ({ cookies, mode }) => {
     expect(authCookiesForMode(mode)).toBe(cookies)
   })

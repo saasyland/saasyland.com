@@ -9,7 +9,7 @@ import { deleteVideoMutation } from "~/src/modules/video/use-cases/delete-video"
 import type { Video } from "~/src/modules/video/video.types"
 import { refreshVideoLibrary } from "~/src/modules/video/video.utils"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { AlertDialogTrigger } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"

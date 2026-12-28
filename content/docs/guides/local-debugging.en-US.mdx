@@ -35,6 +35,7 @@ bun run dev
 - `license.order.no-account` and `license.benefit-grant.no-account` name a paid order or a licence grant from Polar that matches no account, `license.disputes.failed` an order whose disputes `POLAR_ACCESS_TOKEN` may not list, and `polar.discounts.failed`, `polar.products.failed`, `polar.price-snapshot.failed` and `polar.customer-email.failed` a Polar request that failed, with its error.
 - `rate-limit.storage.failed` means D1 was unreachable during a rate-limit check; the request was rejected.
 - `license.api.failed` means that a CLI licence API request failed on the server, for example because D1 or Polar did, and the CLI got `serviceUnavailable`. The entry holds the error with its cause and its stack, and `[licence key]` in place of the caller's key.
+- The other event names are in `src/modules/_core/constants/log-event.ts`. Each one begins with the part that failed, as in `auth.email.failed`, `email.batch.refused`, `r2.delete.failed` and `page.render.failed`.
 - `No messages/<locale>/<namespace>.json` means a route declares a namespace that has no file for that locale.
 
 ## Inspect data

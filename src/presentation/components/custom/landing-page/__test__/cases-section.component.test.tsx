@@ -1,38 +1,30 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { IntlProvider, createTranslator } from "use-intl"
-import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { assert, beforeEach, describe, expect, it } from "vite-plus/test"
 
 import { MotionProvider } from "~/src/providers/motion-provider"
 
 import { getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import {
-  ANGULARPROJECTS_FACTS,
-  ANGULARPROJECTS_URL,
-  COURSE_PLATFORM_VALUES,
-  PRODUCT_CASES,
-  PRODUCT_CASE_STATUS,
-  REACTPROJECTS_FACTS,
-  REACTPROJECTS_URL,
-} from "~/src/data/marketing"
+import { COURSE_PLATFORMS } from "~/src/modules/_core/constants/course-platforms"
+import { LANDING } from "~/src/modules/_core/constants/landing"
 
-import { stubIdleObservers } from "~/src/lib/testing/lib/idle-observers"
 import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
 import { present } from "~/src/lib/testing/lib/present"
-import { renderWithRouter } from "~/src/lib/testing/lib/render"
+import { renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { CasesSection } from "~/src/presentation/components/custom/landing-page/cases-section"
 
 import english from "~/messages/en-US/pages.landing.json"
 
 const caseText = (message: string): string =>
-  matchedText(createTranslator({ locale: I18N.DEFAULT_LOCALE, messages: { message } }).markup("message", COURSE_PLATFORM_VALUES))
+  matchedText(createTranslator({ locale: I18N.DEFAULT_LOCALE, messages: { message } }).markup("message", COURSE_PLATFORMS))
 
 const renderCases = () =>
   renderWithRouter({
     ui: (
-      <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
+      <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone={I18N.DEFAULT_TIMEZONE}>
         <MotionProvider>
           <CasesSection />
         </MotionProvider>
@@ -45,13 +37,7 @@ const glowOf = (item: Element): Element | null => item.querySelector(":scope > [
 const caseCard = (name: string): HTMLElement => present(screen.getByRole("heading", { level: 3, name }).parentElement)
 
 beforeEach(() => {
-  stubIdleObservers()
   stubMatchMedia(() => true)
-})
-
-afterEach(() => {
-  vi.restoreAllMocks()
-  vi.unstubAllGlobals()
 })
 
 describe("customer cases", () => {
@@ -60,10 +46,10 @@ describe("customer cases", () => {
 
     expect(screen.getByRole("heading", { level: 2, name: english.cases.title })).toBeVisible()
     expect(screen.getAllByRole("heading", { level: 3 }).map(({ textContent }) => textContent)).toStrictEqual(
-      PRODUCT_CASES.map(({ name }) => name),
+      LANDING.PRODUCT_CASES.map(({ name }) => name),
     )
 
-    for (const product of PRODUCT_CASES) {
+    for (const product of LANDING.PRODUCT_CASES) {
       const card = caseCard(product.name)
       const item = english.cases.items[product.id]
 
@@ -77,12 +63,12 @@ describe("customer cases", () => {
 
   it("links each product whose waitlist is open to its site in a new tab, and leaves products that are not live unlinked", () => {
     renderCases()
-    const linked = PRODUCT_CASES.filter((product) => product.status === PRODUCT_CASE_STATUS.WAITLIST)
-    const unlinked = PRODUCT_CASES.filter((product) => product.status === PRODUCT_CASE_STATUS.LATER)
+    const linked = LANDING.PRODUCT_CASES.filter((product) => product.status === LANDING.PRODUCT_CASE_STATUS.WAITLIST)
+    const unlinked = LANDING.PRODUCT_CASES.filter((product) => product.status === LANDING.PRODUCT_CASE_STATUS.LATER)
 
     expect(linked.map(({ name, url }) => [name, url])).toStrictEqual([
-      [REACTPROJECTS_FACTS.reactprojects, REACTPROJECTS_URL],
-      [ANGULARPROJECTS_FACTS.angularprojects, ANGULARPROJECTS_URL],
+      [COURSE_PLATFORMS.reactprojects, `https://${COURSE_PLATFORMS.reactprojects}`],
+      [COURSE_PLATFORMS.angularprojects, `https://${COURSE_PLATFORMS.angularprojects}`],
     ])
 
     for (const product of linked) {
@@ -110,7 +96,7 @@ describe("customer cases", () => {
 
     const grid = present(container.querySelector(".grid.gap-px"))
 
-    const [first, second] = PRODUCT_CASES.map(({ name }) => caseCard(name).parentElement)
+    const [first, second] = LANDING.PRODUCT_CASES.map(({ name }) => caseCard(name).parentElement)
     assert(first, "Case cards are missing")
     assert(second, "Case cards are missing")
 

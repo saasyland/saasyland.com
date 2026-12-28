@@ -1,80 +1,64 @@
-import type { TranslationValues } from "use-intl"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-
-import type { LicenseTier } from "~/src/modules/license/license.constants"
-import { tierFeaturesWith } from "~/src/modules/license/license.features"
-
-import { FEATURE_STATUSES } from "~/src/data/navigation.constants"
-import { TIER_FEATURE_VALUES } from "~/src/data/tier-feature-values"
-
-import type { Fact } from "~/src/lib/docs/repository-facts"
-import type { SentenceEndings } from "~/src/lib/translations/heading-punctuation"
+import { FEATURE } from "~/src/modules/_core/constants/feature"
+import { TIER_FEATURE_VALUES } from "~/src/modules/_core/constants/tier-feature-values"
+import type { RepositoryFacts } from "~/src/modules/_core/types/repository-facts"
+import type { Translations } from "~/src/modules/_core/types/translations"
+import { tierFeaturesWith } from "~/src/modules/license/license.pricing"
+import type { License } from "~/src/modules/license/license.types"
 
 import type { FlowTables } from "~/.source/repository-facts/flows"
 import type { GlossaryTables } from "~/.source/repository-facts/glossary"
 
-export interface CellLabel {
-  readonly label: string
-  readonly namespace: string
-  readonly values?: TranslationValues
-}
+export const flowFeature = (feature: string): RepositoryFacts["cellLabel"] => ({ label: feature, namespace: NAMESPACES.FLOW_FEATURES })
 
-interface CellText {
-  readonly text: string
-}
+export const flowRows =
+  (rows: (tables: FlowTables) => readonly RepositoryFacts["row"][]) => async (): Promise<readonly RepositoryFacts["row"][]> => {
+    const { flowTables } = await import("~/.source/repository-facts/flows")
 
-export type Cell = CellLabel | CellText | Fact
+    return rows(flowTables)
+  }
 
-export type Row = readonly [Cell, ...Cell[]]
-
-interface RowGroup {
-  readonly heading: Cell
-  readonly rows: readonly (readonly Cell[])[]
-}
-
-const PRICING_NAMESPACE = "components.custom.pricing"
-
-export const flowFeature = (feature: string): CellLabel => ({ label: feature, namespace: "flow-features" })
-
-export const flowRows = (rows: (tables: FlowTables) => readonly Row[]) => async (): Promise<readonly Row[]> => {
-  const { flowTables } = await import("~/.source/repository-facts/flows")
-
-  return rows(flowTables)
-}
-
-export const glossaryRows = (table: keyof GlossaryTables) => async (): Promise<readonly Row[]> => {
+export const glossaryRows = (table: keyof GlossaryTables) => async (): Promise<readonly RepositoryFacts["row"][]> => {
   const { glossaryTables } = await import("~/.source/repository-facts/glossary")
 
   return glossaryTables[table]
 }
 
-export const tierFeatureRows = (tier: LicenseTier): Row[] =>
-  FEATURE_STATUSES.flatMap((status) =>
+export const tierFeatureRows = (tier: License["select"]["tier"]): RepositoryFacts["row"][] =>
+  FEATURE.STATUSES.flatMap((status) =>
     tierFeaturesWith({ status, tier }).map(({ id }) => [
-      { label: `tiers.${tier}.name`, namespace: PRICING_NAMESPACE },
-      { label: `tiers.${tier}.features.${id}`, namespace: PRICING_NAMESPACE, values: TIER_FEATURE_VALUES },
-      { label: `status.${status}`, namespace: PRICING_NAMESPACE },
+      { label: `tiers.${tier}.name`, namespace: NAMESPACES.COMPONENTS.CUSTOM.PRICING },
+      { label: `tiers.${tier}.features.${id}`, namespace: NAMESPACES.COMPONENTS.CUSTOM.PRICING, values: TIER_FEATURE_VALUES },
+      { label: `status.${status}`, namespace: NAMESPACES.COMPONENTS.CUSTOM.PRICING },
     ]),
   )
 
-interface SentenceEndingOptions {
-  readonly endings: SentenceEndings
-  readonly locales: readonly SupportedLocale[]
-}
-
-export const sentenceEndingRow = ({ endings, locales }: SentenceEndingOptions): Row => {
+export const sentenceEndingRow = ({
+  endings,
+  locales,
+}: {
+  readonly endings: Translations["sentenceEndings"]
+  readonly locales: readonly I18n["locale"][]
+}): RepositoryFacts["row"] => {
   const written = new Set(locales)
 
   return [I18N.SUPPORTED_LOCALES.filter((locale) => written.has(locale)), endings.statement, endings.question, endings.exclamation]
 }
 
-export const rowNamespaces = (rows: readonly Row[]): string[] => [
+export const rowNamespaces = (rows: readonly RepositoryFacts["row"][]): string[] => [
   ...new Set(rows.flat().flatMap((cell) => (typeof cell === "object" && "namespace" in cell ? [cell.namespace] : []))),
 ]
 
-export const groupRows = (rows: readonly Row[]): RowGroup[] => {
-  const groups = new Map<string, { readonly heading: Cell; readonly rows: (readonly Cell[])[] }>()
+export const groupRows = (
+  rows: readonly RepositoryFacts["row"][],
+): {
+  readonly heading: RepositoryFacts["cell"]
+  readonly rows: readonly (readonly RepositoryFacts["cell"][])[]
+}[] => {
+  const groups = new Map<string, { readonly heading: RepositoryFacts["cell"]; readonly rows: (readonly RepositoryFacts["cell"][])[] }>()
 
   for (const [heading, ...cells] of rows) {
     const key = JSON.stringify(heading)

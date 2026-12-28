@@ -1,16 +1,15 @@
 import type { JSX } from "react"
 
 import { createFileRoute, redirect } from "@tanstack/react-router"
-import * as zod from "zod"
 
 import { redirectIfVerified } from "~/src/integrations/better-auth/auth.routes"
-import { authSearchSchema } from "~/src/integrations/better-auth/auth.zod"
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
+
+import { searchParamsZodSchemas } from "~/src/modules/_core/zod/search-params"
 
 import { readUnverifiedJwtPayload } from "~/src/lib/crypto/jwt"
-import { searchFlag, searchText } from "~/src/lib/http/search-params"
-import { pageHead } from "~/src/lib/seo/seo"
+import { pageHead } from "~/src/lib/seo/page-head"
 
 import { VerifyEmailForm } from "~/src/presentation/components/custom/auth/verify-email-form"
 import { VerifyEmailHeading } from "~/src/presentation/components/custom/auth/verify-email-heading"
@@ -25,17 +24,13 @@ const VerifyEmailPage = (): JSX.Element => (
   </>
 )
 
-const NAMESPACE = "pages.auth.verify-email"
-
-const tokenPayloadSchema = zod.object({ email: zod.email() })
-
 export const Route = createFileRoute("/auth/verify-email")({
-  validateSearch: authSearchSchema.extend({
-    email: searchText(),
-    error: searchText(),
-    token: searchText(),
-    unverified: searchFlag(),
-    verified: searchFlag(),
+  validateSearch: authZodSchemas.authSearch.extend({
+    email: searchParamsZodSchemas.text(),
+    error: searchParamsZodSchemas.text(),
+    token: searchParamsZodSchemas.text(),
+    unverified: searchParamsZodSchemas.flag(),
+    verified: searchParamsZodSchemas.flag(),
   }),
 
   beforeLoad: async (context) => {
@@ -44,9 +39,9 @@ export const Route = createFileRoute("/auth/verify-email")({
       return
     }
 
-    const { token = "" } = search
-    if (token !== "") {
-      const email = readUnverifiedJwtPayload({ token, schema: tokenPayloadSchema })?.email
+    const { token } = search
+    if (token) {
+      const email = readUnverifiedJwtPayload({ token, schema: authZodSchemas.emailForm })?.email
       const verified = buildLocation({
         search: { email, redirect: search.redirect, verified: true },
         to: ROUTES.AUTH.VERIFY_EMAIL,
@@ -60,17 +55,7 @@ export const Route = createFileRoute("/auth/verify-email")({
 
   component: VerifyEmailPage,
 
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-
-    return { locale, metadata }
-  },
-
-  head: pageHead(ROUTES.AUTH.VERIFY_EMAIL),
+  head: pageHead,
   pendingComponent: VerifyEmailPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.AUTH.VERIFY_EMAIL },
 })

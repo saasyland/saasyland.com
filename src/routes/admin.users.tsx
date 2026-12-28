@@ -4,10 +4,9 @@ import { Outlet, createFileRoute, useLocation } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
-import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { USER_TABS } from "~/src/data/navigation"
+import { ADMIN_NAVIGATION } from "~/src/modules/_core/constants/admin-navigation"
 
 import { Tabs, TabsContent } from "~/src/presentation/components/shadcn/tabs"
 
@@ -20,13 +19,13 @@ import { ROUTES } from "~/src/routes"
 const AdminUsersLayout = (): JSX.Element => {
   const t = useTranslations()
   const pathname = useLocation({ select: (location) => location.pathname })
-  const selectedTab = USER_TABS.find((tab) => tab.to === pathname)?.to ?? ROUTES.ADMIN.USERS.ALL
+  const selectedTab = ADMIN_NAVIGATION.USER_TABS.find((tab) => tab.to === pathname)?.to ?? ROUTES.ADMIN.USERS.ALL
 
   return (
     <Tabs className="min-h-0 w-full flex-1 animate-in gap-0 duration-500 fade-in-50" selectedKey={selectedTab}>
       <PageHeader
         description={t("pages.admin.users.description")}
-        tabs={<PageHeaderTabs tabs={USER_TABS} />}
+        tabs={<PageHeaderTabs tabs={ADMIN_NAVIGATION.USER_TABS} />}
         title={t("pages.admin.users.title")}
       />
 
@@ -37,12 +36,16 @@ const AdminUsersLayout = (): JSX.Element => {
   )
 }
 
-const NAMESPACES = ["pages.admin.customers", "pages.admin.orders", "pages.admin.users", "pages.admin.users.license"] as const
-
 export const Route = createFileRoute("/admin/users")({
   beforeLoad: requirePermission({ user: ["list"] }),
   component: AdminUsersLayout,
-  loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
   pendingComponent: AdminUsersPending,
-  staticData: { namespaces: NAMESPACES },
+  staticData: {
+    sharedNamespaces: [
+      NAMESPACES.PAGES.ADMIN.CUSTOMERS,
+      NAMESPACES.PAGES.ADMIN.ORDERS,
+      NAMESPACES.PAGES.ADMIN.USERS.INDEX,
+      NAMESPACES.PAGES.ADMIN.USERS.LICENSE,
+    ],
+  },
 })

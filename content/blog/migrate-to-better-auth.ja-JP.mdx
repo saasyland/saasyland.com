@@ -253,7 +253,7 @@ export const Route = createFileRoute("/api/auth/$")({
 `handleAuthRequest` はリクエストを `auth.handler` に渡し、Better Auth が失敗した場合は 500 を返して、失敗したデータベースのクエリを渡した値を除いてログに記録します。値はセッショントークンやアドレスである可能性があるためです。ログイン済みのユーザーを必要とするすべてのサーバー関数は、ハンドラーが始まる前にセッションを読み取って権限を確認するミドルウェアを実行します。
 
 ```ts title="src/integrations/better-auth/auth.middleware.ts"
-export const authorized = (permission?: Permission) =>
+export const authorized = (permission?: Auth["permission"]) =>
   createMiddleware({ type: "function" })
     .middleware([withAuthErrors])
     .server(async ({ next }) => {

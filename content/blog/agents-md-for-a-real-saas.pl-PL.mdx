@@ -176,7 +176,7 @@ Regułę z pliku instrukcji agent czyta w środku zadania, obok kodu, komunikatu
 
 **Pisz na tyle konkretnie, żeby dało się to sprawdzić.** Dokumentacja Anthropic pokazuje ten wzorzec w trzech parach: „Stosuj wcięcia na dwie spacje” zamiast „Formatuj kod porządnie”, „Uruchom npm test przed commitem” zamiast „Testuj swoje zmiany” i „Funkcje obsługi API są w src/api/handlers/” zamiast „Utrzymuj porządek w plikach”. Jeśli z diffu nie da się poznać, czy reguły przestrzegano, agent też tego nie pozna.
 
-**Nazywaj rzeczy po imieniu.** „Używaj stałych dla wartości domenowych” pozwala agentowi wymyślić nową stałą dla każdego ciągu znaków. Nasza reguła 5 podaje kształt, o który chodzi, `COURSE_STATUS.DRAFT` i `HTTP_STATUS.NOT_FOUND`, oraz miejsca, które agenci pomijają: „także w testach, danych e2e i danych początkowych”.
+**Nazywaj rzeczy po imieniu.** „Używaj stałych dla wartości domenowych” pozwala agentowi wymyślić nową stałą dla każdego ciągu znaków. Nasza reguła 5 podaje kształt, o który chodzi, `COURSE.STATUS.DRAFT` i `HTTP.STATUS.NOT_FOUND`, oraz miejsca, które agenci pomijają: „także w testach i danych początkowych”.
 
 **Mów, co robić zamiast tego.** „Bez komentarzy” mówi agentowi, czego nie pisać, i zostawia mu wybór, gdzie trafią wyjaśnienia. Nasza reguła 1 wskazuje to miejsce: „jeden wiersz z linkiem tam, gdzie opisano powód (strona dokumentacji, README, plan rozwoju albo zgłoszenie w projekcie źródłowym)”.
 
@@ -279,16 +279,16 @@ describe("the source layout", () => {
     expect(importsOf(ROUTES_FILE)).toStrictEqual([])
   })
 
-  it(`lets ${NAVIGATION_FILE} import only what the Remotion project can load`, () => {
-    expect(importsOf(NAVIGATION_FILE).filter((source) => !NAVIGATION_IMPORTS.has(source))).toStrictEqual([])
+  it.each(NAVIGATION_FILES)("lets %s import only what the Remotion project can load", (file) => {
+    expect(importsOf(file).filter((source) => !NAVIGATION_IMPORTS.has(source))).toStrictEqual([])
   })
 
-  it(`has no ${AREAS_FOLDER}, because each list lives in the file that renders or runs it`, () => {
-    expect(existsSync(AREAS_FOLDER)).toBe(false)
+  it.each(REMOVED_FOLDERS)("has no %s: a list lives with the table, the vendor or the file that owns it", (folder) => {
+    expect(existsSync(folder)).toBe(false)
   })
 ```
 
-Ten sam plik kończy się błędem także przy każdym pliku zbiorczym `*.entries.ts` i każdej funkcji w `src/data/`, a `src/__test__/module-tables.test.ts` przy folderze modułu, do którego nie należy żadna tabela. Sekcja wciąż jest najdłuższa w naszym pliku i za długa: część jej zdań wymienia pliki, które agent znalazłby, czytając kod. Zasada, której przestrzegamy i którą polecamy, jest prosta. Jeśli regułę układu da się zamienić w test, zrób to i zostaw jeden wiersz z nazwą testu. Jeśli wymaga osądu, jak „komponenty same wczytują swoje tłumaczenia i dane”, zostaw ją, ze ścieżką do przykładu.
+Ten sam plik kończy się błędem także przy każdym pliku zbiorczym `*.entries.ts` i każdej funkcji w pliku ze stałymi, a `src/__test__/module-tables.test.ts` przy folderze modułu, do którego nie należy żadna tabela. Sekcja wciąż jest najdłuższa w naszym pliku i za długa: część jej zdań wymienia pliki, które agent znalazłby, czytając kod. Zasada, której przestrzegamy i którą polecamy, jest prosta. Jeśli regułę układu da się zamienić w test, zrób to i zostaw jeden wiersz z nazwą testu. Jeśli wymaga osądu, jak „komponenty same wczytują swoje tłumaczenia i dane”, zostaw ją, ze ścieżką do przykładu.
 
 W monorepo albo w bazie kodu z wyraźnie odrębnymi częściami użyj zawężania, które oferują narzędzia, zamiast wydłużać plik główny: zagnieżdżonego `AGENTS.md` w każdym pakiecie, reguł Cursora lub instrukcji Copilota przypisanych do wzorca glob albo reguł Claude Code w `.claude/rules/` z filtrem `paths:`, które „trafiają do kontekstu tylko wtedy, gdy Claude pracuje z pasującymi plikami”. My trzymamy jeden plik główny i osobną [sekcję konwencji](/docs/conventions) w dokumentacji, opublikowaną w każdym języku, a plik każe agentowi przeczytać stronę o tym rodzaju kodu, który zamierza napisać. Plik jest streszczeniem; szczegóły są w dokumentacji.
 

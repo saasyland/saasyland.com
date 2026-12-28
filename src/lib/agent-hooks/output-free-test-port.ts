@@ -1,24 +1,26 @@
-import { LOCAL_SERVER, TEST_SERVER_PORTS, TEST_SERVER_PORT_LIST } from "~/src/modules/_core/constants/local-server"
+import { AGENT_HOOKS } from "~/src/modules/_core/constants/agent-hooks"
+import { LOCAL_SERVER } from "~/src/modules/_core/constants/local-server"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
 
-import { SYSTEM_EXECUTABLE, runCommand, runProgram, systemExecutable } from "~/src/lib/programs/executables"
-
-export const ALL_PORTS_TAKEN = `Every browser test port from ${TEST_SERVER_PORTS.FIRST} to ${TEST_SERVER_PORTS.LAST} is in use: run browser tests once one is free, and never stop a server you did not start.`
+import { runCommand, runProgram, systemExecutable } from "~/src/lib/programs/executables"
 
 const portMessage = (port: number): string =>
-  `Free browser test port: ${port}. Run browser tests with PLAYWRIGHT_BASE_URL=http://${LOCAL_SERVER.HOST}:${port}.`
+  `Free browser test port: ${port}. Run browser tests with PLAYWRIGHT_BASE_URL=http://${LOCAL_SERVER.ADDRESS.HOST}:${port}.`
 
 export const listenArguments = (port: number): string[] => ["-nP", `-iTCP:${port}`, "-sTCP:LISTEN"]
 
 export const freePortMessage = (isListening: (port: number) => boolean): string => {
-  const [message = ALL_PORTS_TAKEN] = TEST_SERVER_PORT_LIST.filter((port) => !isListening(port)).map((port) => portMessage(port))
+  const [message = AGENT_HOOKS.ALL_TEST_PORTS_TAKEN] = LOCAL_SERVER.TEST_PORT_LIST.filter((port) => !isListening(port)).map((port) =>
+    portMessage(port),
+  )
 
   return message
 }
 
 export const outputFreeTestPort = (): void => {
-  const command = systemExecutable({ name: SYSTEM_EXECUTABLE.LSOF })
+  const command = systemExecutable({ name: PROGRAMS.SYSTEM.LSOF })
 
-  console.log(freePortMessage((port) => runCommand({ args: listenArguments(port), capture: true, command }).stdout !== ""))
+  console.log(freePortMessage((port) => Boolean(runCommand({ args: listenArguments(port), capture: true, command }).stdout)))
 }
 
 runProgram({ main: outputFreeTestPort, meta: import.meta })

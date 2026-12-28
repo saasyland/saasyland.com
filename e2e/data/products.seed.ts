@@ -1,10 +1,11 @@
-import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
+import { TIME } from "~/src/modules/_core/constants/time"
 
 import { TEST_CATALOGUE_CUSTOMER_ID, TEST_CATALOGUE_ORDERS, TEST_CATALOGUE_ORDERS_DAYS_AGO } from "~/e2e/data/products"
-import { type TestSeed, literal } from "~/e2e/data/seed"
+import { literal } from "~/e2e/data/seed"
+import type { E2e } from "~/e2e/e2e.types"
 
-export const productsSeed = (): Promise<TestSeed> => {
-  const placed = String(Date.now() - TEST_CATALOGUE_ORDERS_DAYS_AGO * MILLISECONDS_PER_DAY)
+export const productsSeed = (): Promise<E2e["seed"]> => {
+  const placed = String(Date.now() - TEST_CATALOGUE_ORDERS_DAYS_AGO * TIME.MILLISECONDS_PER_DAY)
 
   return Promise.resolve({
     objects: [],

@@ -3,7 +3,10 @@ import { readFileSync } from "node:fs"
 import { join, posix } from "node:path"
 import process from "node:process"
 
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
+
+import { CHECKS } from "~/src/modules/_core/constants/checks"
 
 import { codeBlocksOf, trackedFiles } from "~/src/lib/checks/docs-checks"
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
@@ -14,7 +17,7 @@ import { reportProblems } from "~/src/lib/programs/report-problems"
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-export interface AnchorLink {
+interface AnchorLink {
   readonly anchor: string
   readonly href: string
   readonly line: number
@@ -50,7 +53,7 @@ const HEADING = /^#{1,6}[ \t]+/u
 const STEP = /^\d+\.\s/u
 const LINK_DESTINATION = /\]\([^)]*\)/gu
 
-const localeOf = (file: string): SupportedLocale =>
+const localeOf = (file: string): I18n["locale"] =>
   I18N.SUPPORTED_LOCALES.find((locale) => file.endsWith(`.${locale}${MDX}`) || file.includes(`/${locale}/`)) ?? I18N.DEFAULT_LOCALE
 
 const withoutInlineCode = (text: string): string => text.replaceAll(INLINE_CODE, (code) => " ".repeat(code.length))
@@ -73,14 +76,11 @@ export const docsPageOf = ({
   pages,
 }: {
   href: string
-  locale: SupportedLocale
+  locale: I18n["locale"]
   pages: ReadonlyMap<string, unknown>
 }): string => {
   const path = href.slice(href.indexOf(ROUTES.DOCS.INDEX) + ROUTES.DOCS.INDEX.length, href.indexOf(HASH))
-  const candidates = [
-    ...(path === "" ? [] : [`${DOCS_FOLDER}${path}.${locale}${MDX}`]),
-    `${DOCS_FOLDER}${path}/${INDEX_PAGE}.${locale}${MDX}`,
-  ]
+  const candidates = [`${DOCS_FOLDER}${path}.${locale}${MDX}`, `${DOCS_FOLDER}${path}/${INDEX_PAGE}.${locale}${MDX}`]
 
   return candidates.find((page) => pages.has(page)) ?? ""
 }
@@ -140,11 +140,6 @@ export const anchorLinksOf = ({
   source: string
 }): AnchorLink[] => linesOf({ file, source }).flatMap((line) => linksOnLine({ ...line, file, pages }))
 
-interface Heading {
-  readonly custom: boolean
-  readonly text: string
-}
-
 const flattened = (text: string): string => text.replaceAll(LINK_DESTINATION, "").replaceAll("[", "").replaceAll("`", "")
 
 const stepText = (text: string): string => {
@@ -155,7 +150,7 @@ const stepText = (text: string): string => {
   return text.replace(STEP_TAG, "")
 }
 
-const headingOf = ({ steps, text }: { readonly steps: boolean; readonly text: string }): Heading => {
+const headingOf = ({ steps, text }: { readonly steps: boolean; readonly text: string }) => {
   const content = (steps ? stepText(text) : text).trim()
 
   if (content.includes(CUSTOM_ID_START) && content.endsWith(CUSTOM_ID_END)) {
@@ -217,10 +212,8 @@ export const docsAnchorProblems = (root: string): string[] => {
   return sources.flatMap(({ file, source }) => anchorProblems({ file, headings, source }))
 }
 
-export const PASSED = "✅ Every link to a docs page with an anchor names a heading of that page in its locale."
-
 export const checkDocsAnchors = (root = process.cwd()): void => {
-  reportProblems({ passed: PASSED, problems: docsAnchorProblems(root) })
+  reportProblems({ passed: CHECKS.PASSED.DOCS_ANCHORS, problems: docsAnchorProblems(root) })
 }
 
 runProgram({ main: checkDocsAnchors, meta: import.meta })

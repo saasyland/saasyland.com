@@ -11,22 +11,10 @@ import { haveIBeenPwned } from "better-auth/plugins/haveibeenpwned"
 import { twoFactor } from "better-auth/plugins/two-factor"
 import { tanstackStartCookies } from "better-auth/tanstack-start"
 import { v7 as uuidv7 } from "uuid"
-import * as zod from "zod"
 
-import { DEFAULT_ROLE_CODE, ROLES, ROLE_VALUES, ac, hasPermission } from "~/src/integrations/better-auth/auth.access"
+import { ROLES, ac, hasPermission } from "~/src/integrations/better-auth/auth.access"
 import { pageCallbackURL } from "~/src/integrations/better-auth/auth.callbacks"
-import {
-  AUTH_PROVIDER,
-  AUTH_RATE_LIMIT_KEY_PREFIX,
-  EMAIL_LINK_LIFETIME_SECONDS,
-  FAILED_QUERY_VALUES,
-  LAST_LOGIN_METHOD_COOKIE,
-  NEW_PASSWORD_PATHS,
-  PASSWORD_MAX_LENGTH,
-  PASSWORD_MIN_LENGTH,
-  SESSION_COOKIE_CACHE_SECONDS,
-  TWO_FACTOR_CHALLENGE,
-} from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { authCookiesForMode } from "~/src/integrations/better-auth/auth.cookies"
 import {
   applyRepeatedSignUp,
@@ -43,16 +31,19 @@ import {
   requireVerifiedEmail,
   restartUnconfirmedSignUp,
 } from "~/src/integrations/better-auth/auth.hooks"
+import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 import { requestHostsForMode } from "~/src/integrations/cloudflare-workers/workers.hosts"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import * as schema from "~/src/integrations/drizzle-orm/drizzle.schemas"
 import { polarCore } from "~/src/integrations/polar/polar.config"
 import { updatePolarCustomerEmail } from "~/src/integrations/polar/polar.customers"
 import { handlePolarEvent } from "~/src/integrations/polar/polar.webhooks"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { CONTENT_TYPE, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
+import { TIME } from "~/src/modules/_core/constants/time"
+import { TIMEZONES } from "~/src/modules/_core/constants/timezone"
 import { requestCountry } from "~/src/modules/_core/utils/country"
 import { sendChangeEmailConfirmationEmail } from "~/src/modules/account/use-cases/send-change-email-confirmation-email"
 import { sendExistingAccountEmail } from "~/src/modules/account/use-cases/send-existing-account-email"
@@ -61,12 +52,12 @@ import { auditLogPlugin } from "~/src/modules/audit-log/audit-log.plugin"
 import { securityLogPlugin } from "~/src/modules/audit-log/audit-log.security"
 import { invitationPlugin } from "~/src/modules/invitation/invitation.plugin"
 import { revokeAccountLicense } from "~/src/modules/license/use-cases/revoke-account-license"
-import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
-import { consumeRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
-import { SESSION_LIFETIME } from "~/src/modules/session/session.constants"
-import { capSessionExpiry } from "~/src/modules/session/session.utils"
+import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
+import { consumeRateLimit } from "~/src/modules/rate-limit/rate-limit.server"
+import { SESSION } from "~/src/modules/session/session.constants"
+import { capSessionExpiry } from "~/src/modules/session/session.server"
 import { sendDeleteAccountEmail } from "~/src/modules/user/use-cases/send-delete-account-email"
-import { TIMEZONE_CODES } from "~/src/modules/user/user.constants"
+import { userZodSchemas } from "~/src/modules/user/user.zod"
 import { sendResetPasswordEmail } from "~/src/modules/verification/use-cases/send-reset-password-email"
 import { sendVerifyEmail } from "~/src/modules/verification/use-cases/send-verify-email"
 
@@ -76,16 +67,14 @@ import { attemptAsync } from "~/src/lib/errors/result"
 import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-const signUpCallbackSchema = zod.object({ callbackURL: zod.string() })
-
 const emailChanges = new WeakSet<object>()
 
 const readSignUpCallbackURL = async (request: Request | undefined): Promise<string> => {
   if (request?.body) {
-    const isForm = request.headers.get("content-type")?.toLowerCase().includes(CONTENT_TYPE.FORM) === true
+    const isForm = request.headers.get("content-type")?.toLowerCase().includes(HTTP.CONTENT_TYPE.FORM) === true
     const body: unknown = isForm ? Object.fromEntries(await request.formData()) : await request.json()
 
-    return signUpCallbackSchema.safeParse(body).data?.callbackURL ?? pageCallbackURL()
+    return authZodSchemas.signUpCallback.safeParse(body).data?.callbackURL ?? pageCallbackURL()
   }
 
   return pageCallbackURL()
@@ -122,7 +111,7 @@ export const auth = betterAuth({
     ...authCookiesForMode(import.meta.env.MODE),
     backgroundTasks: { handler: waitUntil },
     database: { generateId: () => uuidv7(), joins: true },
-    ipAddress: { ipAddressHeaders: [IP_ADDRESS_HEADER] },
+    ipAddress: { ipAddressHeaders: [HTTP.HEADER.IP_ADDRESS] },
   },
   appName: APP_NAME,
   basePath: ROUTES.API.AUTH.BASE,
@@ -140,8 +129,8 @@ export const auth = betterAuth({
   },
   emailAndPassword: {
     enabled: true,
-    maxPasswordLength: PASSWORD_MAX_LENGTH,
-    minPasswordLength: PASSWORD_MIN_LENGTH,
+    maxPasswordLength: AUTH.LIMITS.passwordMaxLength,
+    minPasswordLength: AUTH.LIMITS.passwordMinLength,
 
     onExistingUserSignUp: async ({ user }, request) => {
       if (user.emailVerified) {
@@ -151,13 +140,13 @@ export const auth = betterAuth({
 
     onPasswordReset: ({ user }) => sendInBackground(sendPasswordChangedEmail({ callbackURL: pageCallbackURL(), user })),
     requireEmailVerification: true,
-    resetPasswordTokenExpiresIn: EMAIL_LINK_LIFETIME_SECONDS,
+    resetPasswordTokenExpiresIn: AUTH.EMAIL_LINK_LIFETIME_HOURS * TIME.SECONDS_PER_HOUR,
     revokeSessionsOnPasswordReset: true,
     sendResetPassword: sendResetPasswordEmail,
   },
   emailVerification: {
     autoSignInAfterVerification: true,
-    expiresIn: EMAIL_LINK_LIFETIME_SECONDS,
+    expiresIn: AUTH.EMAIL_LINK_LIFETIME_HOURS * TIME.SECONDS_PER_HOUR,
     sendOnSignIn: true,
     sendOnSignUp: true,
     sendVerificationEmail: ({ token, url, user }) => sendVerifyEmail({ callbackURL: readVerificationCallbackURL(url), token, user }),
@@ -165,7 +154,7 @@ export const auth = betterAuth({
   hooks: { before: enforceInputPolicy },
   logger: {
     log: (level, message, error: unknown) => {
-      logger[level]({ details: { message: message.split(FAILED_QUERY_VALUES, 1).join("") }, error, event: LOG_EVENT.AUTH.LIBRARY })
+      logger[level]({ details: { message: message.split(AUTH.FAILED_QUERY_VALUES, 1).join("") }, error, event: LOG_EVENT.AUTH.LIBRARY })
     },
   },
   onAPIError: { errorURL: ROUTES.AUTH.SIGN_IN, throw: true },
@@ -173,12 +162,12 @@ export const auth = betterAuth({
     { hooks: { before: [{ handler: ignoreShortcutCookiesOnWrites, matcher: isWriteRequest }] }, id: "write-session" },
     admin({
       ac,
-      adminRoles: ROLE_VALUES.filter((role) => hasPermission({ permission: { admin: ["access"] }, role })),
-      defaultRole: DEFAULT_ROLE_CODE,
+      adminRoles: AUTH.ROLES.filter((role) => hasPermission({ permission: { admin: ["access"] }, role })),
+      defaultRole: AUTH.DEFAULT_ROLE,
       roles: ROLES,
     }),
-    twoFactor({ issuer: APP_NAME, twoFactorCookieMaxAge: TWO_FACTOR_CHALLENGE.SECONDS }),
-    lastLoginMethod({ cookieName: LAST_LOGIN_METHOD_COOKIE }),
+    twoFactor({ issuer: APP_NAME, twoFactorCookieMaxAge: AUTH.TWO_FACTOR_CHALLENGE.SECONDS }),
+    lastLoginMethod({ cookieName: AUTH.LAST_LOGIN_METHOD_COOKIE }),
     {
       hooks: {
         after: [{ handler: challengeSocialSignIn, matcher: ({ path }) => path?.startsWith(ROUTES.API.AUTH.CALLBACK) === true }],
@@ -208,7 +197,7 @@ export const auth = betterAuth({
     invitationPlugin(),
     auditLogPlugin(),
     securityLogPlugin(),
-    haveIBeenPwned({ paths: NEW_PASSWORD_PATHS }),
+    haveIBeenPwned({ paths: [...AUTH.NEW_PASSWORD_PATHS] }),
     {
       hooks: {
         before: [
@@ -277,15 +266,15 @@ export const auth = betterAuth({
   ],
   rateLimit: {
     customRules: {
-      [ROUTES.API.AUTH.DELETE_USER]: RATE_LIMITS.SENSITIVE,
+      [ROUTES.API.AUTH.DELETE_USER]: RATE_LIMIT.LIMITS.SENSITIVE,
       [ROUTES.API.AUTH.GET_SESSION]: false,
       [ROUTES.API.AUTH.SIGN_OUT]: false,
       [ROUTES.API.AUTH.POLAR.WEBHOOKS]: false,
-      [`${ROUTES.API.AUTH.POLAR.CUSTOMER}**`]: RATE_LIMITS.BILLING,
+      [`${ROUTES.API.AUTH.POLAR.CUSTOMER}**`]: RATE_LIMIT.LIMITS.BILLING,
     },
     customStorage: {
       consume: (key, { max, window }) =>
-        consumeRateLimit({ key: `${AUTH_RATE_LIMIT_KEY_PREFIX}${key}`, limit: max, windowSeconds: window }),
+        consumeRateLimit({ key: `${AUTH.RATE_LIMIT_KEY_PREFIX}${key}`, limit: max, windowSeconds: window }),
     },
     enabled: true,
   },
@@ -294,14 +283,14 @@ export const auth = betterAuth({
     additionalFields: {
       country: { input: false, required: false, type: "string" },
     },
-    cookieCache: { enabled: true, maxAge: SESSION_COOKIE_CACHE_SECONDS },
-    expiresIn: SESSION_LIFETIME.IDLE_SECONDS,
-    freshAge: SESSION_LIFETIME.FRESH_SECONDS,
-    updateAge: SESSION_LIFETIME.REFRESH_SECONDS,
+    cookieCache: { enabled: true, maxAge: AUTH.SESSION.COOKIE_CACHE_SECONDS },
+    expiresIn: SESSION.LIFETIME.IDLE_SECONDS,
+    freshAge: SESSION.LIFETIME.FRESH_SECONDS,
+    updateAge: SESSION.LIFETIME.REFRESH_SECONDS,
   },
   socialProviders: {
-    [AUTH_PROVIDER.GITHUB]: { clientId: env.AUTH_GITHUB_CLIENT_ID, clientSecret: env.AUTH_GITHUB_CLIENT_SECRET },
-    [AUTH_PROVIDER.GOOGLE]: {
+    [AUTH.PROVIDER.GITHUB]: { clientId: env.AUTH_GITHUB_CLIENT_ID, clientSecret: env.AUTH_GITHUB_CLIENT_SECRET },
+    [AUTH.PROVIDER.GOOGLE]: {
       clientId: env.AUTH_GOOGLE_CLIENT_ID,
       clientSecret: env.AUTH_GOOGLE_CLIENT_SECRET,
       disableIdTokenSignIn: true,
@@ -313,8 +302,8 @@ export const auth = betterAuth({
         defaultValue: I18N.DEFAULT_TIMEZONE,
         input: true,
         required: false,
-        type: [...TIMEZONE_CODES],
-        validator: { input: zod.enum(TIMEZONE_CODES) },
+        type: TIMEZONES.map(({ iana }) => iana),
+        validator: { input: userZodSchemas.updatePreferences.shape.timezone },
       },
     },
     changeEmail: {
@@ -323,7 +312,7 @@ export const auth = betterAuth({
       updateEmailWithoutVerification: true,
     },
     deleteUser: {
-      deleteTokenExpiresIn: EMAIL_LINK_LIFETIME_SECONDS,
+      deleteTokenExpiresIn: AUTH.EMAIL_LINK_LIFETIME_HOURS * TIME.SECONDS_PER_HOUR,
       enabled: true,
       sendDeleteAccountVerification: ({ token, url, user }) => sendDeleteAccountEmail({ token, url, user }),
     },

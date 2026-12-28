@@ -2,34 +2,29 @@ import { readFileSync } from "node:fs"
 import { delimiter, dirname } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 import { parse } from "yaml"
-import * as zod from "zod"
 
-import { GITHUB_CHECK_CONCLUSION, GITHUB_REPOSITORY } from "~/src/integrations/github/github.constants"
+import { GITHUB } from "~/src/integrations/github/github.constants"
 
-import { ISSUE_TEMPLATES } from "~/src/modules/_core/constants/template-sections"
+import { ISSUE_TEMPLATES } from "~/src/modules/_core/constants/issue-templates"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import type { Programs } from "~/src/modules/_core/types/programs"
+import type { Testing } from "~/src/modules/_core/types/testing"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
+import { workflowsZodSchemas } from "~/src/modules/_core/zod/workflows"
 
 import { sectionProblems } from "~/src/lib/ci/issue-templates"
 import { workflowPaths } from "~/src/lib/dependencies/github-actions"
-import {
-  type CommandResult,
-  SUCCESS_EXIT_CODE,
-  SYSTEM_DIRECTORIES,
-  SYSTEM_EXECUTABLE,
-  runCommand,
-  systemExecutable,
-} from "~/src/lib/programs/executables"
-import { type ScriptedAnswer, createScriptedExecutable } from "~/src/lib/testing/lib/scripted-executable"
+import { runCommand, systemExecutable } from "~/src/lib/programs/executables"
+import { createScriptedExecutable } from "~/src/lib/testing/lib/scripted-executable"
 
 const WORKFLOW = readFileSync(".github/workflows/nightly-failure.yml", "utf8")
-const REPOSITORY = `${GITHUB_REPOSITORY.OWNER}/${GITHUB_REPOSITORY.NAME}`
-const SCHEDULE_EVENT = "schedule"
-const MANUAL_EVENT = "workflow_dispatch"
+const REPOSITORY = `${GITHUB.REPOSITORY.OWNER}/${GITHUB.REPOSITORY.NAME}`
 const RUN_ID = "51324620203"
 const RUN_URL = `https://github.com/${REPOSITORY}/actions/runs/${RUN_ID}`
-const FAILED_JOB = { conclusion: GITHUB_CHECK_CONCLUSION.FAILURE, name: "Journey on preview", url: `${RUN_URL}/job/2` }
-const PASSED_JOB = { conclusion: GITHUB_CHECK_CONCLUSION.SUCCESS, name: "Name the Playwright image", url: `${RUN_URL}/job/1` }
-const SKIPPED_JOB = { conclusion: GITHUB_CHECK_CONCLUSION.SKIPPED, name: "Compare the screenshots", url: `${RUN_URL}/job/3` }
-const STOPPED_JOB = { ...FAILED_JOB, conclusion: GITHUB_CHECK_CONCLUSION.CANCELLED }
+const FAILED_JOB = { conclusion: GITHUB.CHECK.CONCLUSION.FAILURE, name: "Journey on preview", url: `${RUN_URL}/job/2` }
+const PASSED_JOB = { conclusion: GITHUB.CHECK.CONCLUSION.SUCCESS, name: "Name the Playwright image", url: `${RUN_URL}/job/1` }
+const SKIPPED_JOB = { conclusion: GITHUB.CHECK.CONCLUSION.SKIPPED, name: "Compare the screenshots", url: `${RUN_URL}/job/3` }
+const STOPPED_JOB = { ...FAILED_JOB, conclusion: GITHUB.CHECK.CONCLUSION.CANCELLED }
 const CANCELLED_ANNOTATION = "ANNOTATIONS\nX The operation was canceled.\n"
 const TIME_LIMIT_ANNOTATION = `${CANCELLED_ANNOTATION}X The job has exceeded the maximum execution time of 30m0s\n`
 const JOURNEY_BUG = { number: 1200, title: "The scheduled run of Journey fails" }
@@ -38,45 +33,30 @@ const NEW_BUG = 1202
 const ASSIGNEE = "pjborowiecki"
 const EXTRA_SECTIONS = ["Scope of work", "Technical notes"]
 
-const scheduledWorkflowSchema = zod.object({ name: zod.string(), on: zod.looseObject({ [SCHEDULE_EVENT]: zod.unknown() }) })
-const reportStepSchema = zod.object({ env: zod.record(zod.string(), zod.coerce.string()), run: zod.string() })
-const jobSchema = zod.object({ steps: zod.tuple([reportStepSchema]) })
-const manualInputSchema = zod.looseObject({ required: zod.boolean() })
-const manualStartSchema = zod.object({ inputs: zod.object({ run: manualInputSchema }) })
-const runEndSchema = zod.object({ types: zod.array(zod.string()), workflows: zod.array(zod.string()) })
-const workflowSchema = zod.object({
-  concurrency: zod.record(zod.string(), zod.unknown()),
-  jobs: zod.object({ report: jobSchema }),
-  on: zod.strictObject({ [MANUAL_EVENT]: manualStartSchema, workflow_run: runEndSchema }),
-  permissions: zod.record(zod.string(), zod.string()),
-})
-
-const NIGHTLY_FAILURE = workflowSchema.parse(parse(WORKFLOW))
+const NIGHTLY_FAILURE = workflowsZodSchemas.nightlyFailureWorkflow.parse(parse(WORKFLOW))
 const [REPORT_STEP] = NIGHTLY_FAILURE.jobs.report.steps
 
 const scheduledWorkflows = (): string[] =>
   workflowPaths(".").flatMap((file) => {
-    const workflow = scheduledWorkflowSchema.safeParse(parse(readFileSync(file, "utf8")))
+    const workflow = workflowsZodSchemas.scheduledWorkflow.safeParse(parse(readFileSync(file, "utf8")))
 
-    return workflow.success && SCHEDULE_EVENT in workflow.data.on ? [workflow.data.name] : []
+    return workflow.success && GITHUB.WORKFLOW_EVENT.SCHEDULE in workflow.data.on ? [workflow.data.name] : []
   })
-
-interface ReportedRun {
-  readonly annotations?: string
-  readonly bugs?: readonly { readonly number: number; readonly title: string }[]
-  readonly conclusion: string
-  readonly event?: string
-  readonly jobs?: readonly { readonly conclusion: string; readonly name: string; readonly url: string }[]
-}
 
 const reportRun = ({
   annotations = "",
   bugs = [],
   conclusion,
-  event = SCHEDULE_EVENT,
+  event = GITHUB.WORKFLOW_EVENT.SCHEDULE,
   jobs = [PASSED_JOB, FAILED_JOB, SKIPPED_JOB],
-}: ReportedRun): CommandResult & { readonly calls: string[][] } => {
-  const answers: readonly ScriptedAnswer[] = [
+}: {
+  readonly annotations?: string
+  readonly bugs?: readonly { readonly number: number; readonly title: string }[]
+  readonly conclusion: string
+  readonly event?: string
+  readonly jobs?: readonly { readonly conclusion: string; readonly name: string; readonly url: string }[]
+}): Programs["commandResult"] & { readonly calls: string[][] } => {
+  const answers: readonly Testing["scriptedAnswer"][] = [
     {
       args: ["run", "view", RUN_ID, "--json"],
       stdout: JSON.stringify({ conclusion, event, jobs, url: RUN_URL, workflowName: "Journey" }),
@@ -90,7 +70,7 @@ const reportRun = ({
     { args: ["issue", "comment"] },
     { args: ["api"] },
   ]
-  const gh = createScriptedExecutable({ answers, name: SYSTEM_EXECUTABLE.GH })
+  const gh = createScriptedExecutable({ answers, name: PROGRAMS.SYSTEM.GH })
   const result = runCommand({
     args: ["-e", "-c", REPORT_STEP.run],
     capture: true,
@@ -98,7 +78,7 @@ const reportRun = ({
     env: {
       ...REPORT_STEP.env,
       GH_REPO: REPOSITORY,
-      PATH: [dirname(gh.path), ...SYSTEM_DIRECTORIES].join(delimiter),
+      PATH: [dirname(gh.path), ...PROGRAMS.DIRECTORIES].join(delimiter),
       RUN: RUN_ID,
     },
   })
@@ -109,13 +89,11 @@ const reportRun = ({
 const writesOf = (calls: readonly string[][]): string[][] =>
   calls.filter(([command, action]) => command === "api" || action === "create" || action === "comment")
 
-const createdBugSchema = zod.tuple([zod.array(zod.string()), zod.array(zod.string())])
-
 describe("the nightly failure workflow", () => {
   it("starts when a run of any workflow with a schedule ends, and by hand with the number of a run", () => {
     expect(NIGHTLY_FAILURE.on.workflow_run.types).toStrictEqual(["completed"])
     expect(new Set(NIGHTLY_FAILURE.on.workflow_run.workflows)).toStrictEqual(new Set(scheduledWorkflows()))
-    expect(NIGHTLY_FAILURE.on[MANUAL_EVENT].inputs.run.required).toBe(true)
+    expect(NIGHTLY_FAILURE.on[GITHUB.WORKFLOW_EVENT.MANUAL].inputs.run.required).toBe(true)
     expect(REPORT_STEP.env["RUN"]).toBe(`\${{ inputs.run || github.event.workflow_run.id }}`)
   })
 
@@ -126,11 +104,11 @@ describe("the nightly failure workflow", () => {
   })
 
   it("opens a bug that names the workflow and the failed jobs, links the run and has the sections of a bug, then sets its priority", () => {
-    const { calls, status } = reportRun({ bugs: [UPDATES_BUG], conclusion: GITHUB_CHECK_CONCLUSION.FAILURE })
-    const [created, prioritised] = createdBugSchema.parse(writesOf(calls))
-    const body = zod.string().parse(created.at(-1))
+    const { calls, status } = reportRun({ bugs: [UPDATES_BUG], conclusion: GITHUB.CHECK.CONCLUSION.FAILURE })
+    const [created, prioritised] = workflowsZodSchemas.createdBug.parse(writesOf(calls))
+    const body = testingZodSchemas.text.parse(created.at(-1))
 
-    expect(status).toBe(SUCCESS_EXIT_CODE)
+    expect(status).toBe(PROGRAMS.EXIT_CODE.SUCCESS)
     expect(created.slice(0, -1)).toStrictEqual([
       "issue",
       "create",
@@ -172,9 +150,9 @@ describe("the nightly failure workflow", () => {
   })
 
   it("adds the next failed run of the workflow to its open bug and opens no second one", () => {
-    const { calls, status } = reportRun({ bugs: [UPDATES_BUG, JOURNEY_BUG], conclusion: GITHUB_CHECK_CONCLUSION.FAILURE })
+    const { calls, status } = reportRun({ bugs: [UPDATES_BUG, JOURNEY_BUG], conclusion: GITHUB.CHECK.CONCLUSION.FAILURE })
 
-    expect(status).toBe(SUCCESS_EXIT_CODE)
+    expect(status).toBe(PROGRAMS.EXIT_CODE.SUCCESS)
     expect(writesOf(calls)).toStrictEqual([
       [
         "issue",
@@ -189,33 +167,33 @@ describe("the nightly failure workflow", () => {
   it("reports a run that reached its time limit, which GitHub records as cancelled", () => {
     const { calls } = reportRun({
       annotations: TIME_LIMIT_ANNOTATION,
-      conclusion: GITHUB_CHECK_CONCLUSION.CANCELLED,
+      conclusion: GITHUB.CHECK.CONCLUSION.CANCELLED,
       jobs: [PASSED_JOB, STOPPED_JOB],
     })
-    const [created] = createdBugSchema.parse(writesOf(calls))
+    const [created] = workflowsZodSchemas.createdBug.parse(writesOf(calls))
 
     expect(created.at(-1)).toContain(`- [${STOPPED_JOB.name}](${STOPPED_JOB.url})`)
   })
 
   it("reports a run that GitHub could not start, which has no jobs", () => {
     const { calls } = reportRun({ conclusion: "startup_failure", jobs: [] })
-    const [created] = createdBugSchema.parse(writesOf(calls))
+    const [created] = workflowsZodSchemas.createdBug.parse(writesOf(calls))
 
     expect(created.at(-1)).toContain("- None: the run stopped before its first job.")
   })
 
   it.each([
-    { name: "passed", run: { conclusion: GITHUB_CHECK_CONCLUSION.SUCCESS } },
-    { name: "a person cancelled", run: { annotations: CANCELLED_ANNOTATION, conclusion: GITHUB_CHECK_CONCLUSION.CANCELLED } },
-    { name: "was started by hand and failed", run: { conclusion: GITHUB_CHECK_CONCLUSION.FAILURE, event: MANUAL_EVENT } },
+    { name: "passed", run: { conclusion: GITHUB.CHECK.CONCLUSION.SUCCESS } },
+    { name: "a person cancelled", run: { annotations: CANCELLED_ANNOTATION, conclusion: GITHUB.CHECK.CONCLUSION.CANCELLED } },
+    { name: "was started by hand and failed", run: { conclusion: GITHUB.CHECK.CONCLUSION.FAILURE, event: GITHUB.WORKFLOW_EVENT.MANUAL } },
     {
       name: "was started by hand and reached its time limit",
-      run: { annotations: TIME_LIMIT_ANNOTATION, conclusion: GITHUB_CHECK_CONCLUSION.CANCELLED, event: MANUAL_EVENT },
+      run: { annotations: TIME_LIMIT_ANNOTATION, conclusion: GITHUB.CHECK.CONCLUSION.CANCELLED, event: GITHUB.WORKFLOW_EVENT.MANUAL },
     },
   ])("writes nothing for a run that $name, and says so in the log", ({ run }) => {
     const { calls, status, stdout } = reportRun(run)
 
-    expect(status).toBe(SUCCESS_EXIT_CODE)
+    expect(status).toBe(PROGRAMS.EXIT_CODE.SUCCESS)
     expect(writesOf(calls)).toStrictEqual([])
     expect(stdout).toContain(`Nothing to report: the outcome of run ${RUN_ID} is`)
   })

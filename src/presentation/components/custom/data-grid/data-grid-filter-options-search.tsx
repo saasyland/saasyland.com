@@ -3,7 +3,7 @@ import type { PropsWithChildren, ReactNode } from "react"
 import { Autocomplete, useFilter } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import { DATA_GRID_OPTION_SEARCH_MIN } from "~/src/modules/_core/constants/data-grid"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
 
 import { SelectInput } from "~/src/presentation/components/shadcn/select"
 
@@ -11,7 +11,7 @@ export const DataGridFilterOptionsSearch = ({ children, options }: PropsWithChil
   const t = useTranslations("components.custom.data-grid.filters.options")
   const { contains } = useFilter({ sensitivity: "base" })
 
-  if (options < DATA_GRID_OPTION_SEARCH_MIN) {
+  if (options < TABLE.OPTION_SEARCH_MIN) {
     return children
   }
 

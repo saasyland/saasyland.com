@@ -1,12 +1,12 @@
 {
   "metadata": {
-    "title": "Blog",
+    "title": "Blog: SaaS mit KI-Agenten bauen",
     "description": "Notizen aus dem Bau von SaaSy Land: was sich geändert hat, warum und was es gekostet hat, zu SaaS-Stacks, KI-Coding-Agenten, Zahlungen und Tests."
   },
+  "name": "Blog",
   "index": {
     "title": "Notizen zum Bauprozess",
     "description": "Was sich geändert hat, warum und was es gekostet hat. Geschrieben während der Arbeit an dem Produkt, das diese Website verkauft: Jeder Artikel beschreibt Code, der ausgeliefert ist, und sagt klar, was noch kommt.",
-    "metaTitle": "Blog: SaaS mit KI-Agenten bauen",
     "empty": "Noch keine Veröffentlichungen.",
     "feed": "RSS-Feed",
     "featured": "Empfohlen",
@@ -42,31 +42,24 @@
     "indexCount": "{shown, number} von {total, number}",
     "showing": "{shown, number} von {total, number} angezeigt",
     "loadMore": "Weitere Beiträge laden",
-    "pageTitle": "Ältere Beiträge aus dem Blog, Seite {page, number}",
     "pageHeading": "Alle Beiträge, Seite {page, number}",
     "pageLead": "Seite {page, number} von {pages, number} des Archivs, die neuesten zuerst: insgesamt {total, plural, one {# Beitrag} other {# Beiträge}}.",
-    "pageDescription": "Seite {page, number} von {pages, number} des Blogarchivs, die neuesten zuerst: {total, plural, one {# Beitrag} other {# Beiträge}} über den Bau von SaaS mit TypeScript, Cloudflare und KI-Agenten.",
     "pagination": "Archivseiten",
     "pageOf": "Seite {page, number} von {pages, number}",
     "newer": "Neuere Beiträge",
     "older": "Ältere Beiträge"
   },
   "author": {
-    "label": "Autor",
-    "metaTitle": "{name}: Beiträge und Profil",
     "writtenBy": "Geschrieben von",
     "profiles": {
       "github": "{name} auf GitHub",
       "linkedin": "{name} auf LinkedIn"
-    },
-    "posts": "Beiträge von {name}",
-    "disclaimer": "Die hier geäußerten Ansichten sind meine eigenen."
+    }
   },
   "authors": {
     "piotr-borowiecki": {
       "role": "Gründer von SaaSy Land · Full-Stack-Softwareentwickler",
-      "bio": "Piotr ist Full-Stack-Softwareentwickler im Bereich Zahlungssysteme (ISO 20022) und Gründer von SaaSy Land, wo er das Starterkit entwickelt und darüber schreibt, wie man SaaS-Produkte mit TypeScript, React und Cloudflare in Produktion bringt. BSc (Hons) Computer Science, Durham University.",
-      "description": "Piotr J. Borowiecki, Gründer von SaaSy Land und Full-Stack-Entwickler, schreibt darüber, wie SaaS mit TypeScript, React und Cloudflare in Produktion geht."
+      "bio": "Piotr ist Full-Stack-Softwareentwickler im Bereich Zahlungssysteme (ISO 20022) und Gründer von SaaSy Land, wo er das Starterkit entwickelt und darüber schreibt, wie man SaaS-Produkte mit TypeScript, React und Cloudflare in Produktion bringt. BSc (Hons) Computer Science, Durham University."
     }
   },
   "post": {

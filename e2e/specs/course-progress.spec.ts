@@ -1,6 +1,10 @@
 import type { Locator, Page, Request } from "@playwright/test"
 
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { TIME } from "~/src/modules/_core/constants/time"
+import type { Lesson } from "~/src/modules/lesson/lesson.types"
+import type { User } from "~/src/modules/user/user.types"
 
 import { TEST_ACCOUNT_LESSON, TEST_COURSE, TEST_PREVIEW_LESSON, testLessonPath } from "~/e2e/data/courses"
 import { TEST_VIDEO } from "~/e2e/data/videos"
@@ -18,12 +22,12 @@ const ONE_LESSON_COMPLETED = /^1\sof \d+\slessons completed$/u
 
 const mediaTime = (page: Page): Promise<number> => page.locator("video").evaluate((video: HTMLVideoElement) => video.currentTime)
 
-const isProgressSave = ({ lessonId, request }: { readonly lessonId: string; readonly request: Request }): boolean =>
+const isProgressSave = ({ lessonId, request }: { readonly lessonId: Lesson["select"]["id"]; readonly request: Request }): boolean =>
   request.method() === "POST" &&
   new URL(request.url()).pathname.startsWith(SERVER_FUNCTION_PATH) &&
   (request.postData() ?? "").includes(lessonId)
 
-const trackSaves = ({ lessonId, page }: { readonly lessonId: string; readonly page: Page }): (() => boolean) => {
+const trackSaves = ({ lessonId, page }: { readonly lessonId: Lesson["select"]["id"]; readonly page: Page }): (() => boolean) => {
   const pending = new Set<Request>()
   let started = 0
   page.on("request", (sent) => {
@@ -43,12 +47,7 @@ const completedNote = (page: Page): Locator => page.getByRole("paragraph").filte
 const headerAccount = (page: Page): Locator =>
   page.getByRole("navigation", { exact: true, name: "Primary" }).getByRole("link", { exact: true, name: authNavigation.header.account })
 
-interface SessionChecks {
-  readonly path: string
-  readonly resume: () => void
-}
-
-const dropSessionChecks = async (page: Page): Promise<SessionChecks> => {
+const dropSessionChecks = async (page: Page) => {
   const serverFunction = await builtServerFunction(SESSION_FUNCTION)
   const path = `${SERVER_FUNCTION_PATH}${serverFunction.id}`
   let dropping = true
@@ -87,7 +86,7 @@ const signInWithForm = async ({
   page,
 }: {
   readonly authPage: AuthPage
-  readonly email: string
+  readonly email: User["select"]["email"]
   readonly page: Page
 }): Promise<void> => {
   await authPage.emailField().fill(email)
@@ -129,7 +128,9 @@ test.describe("lesson progress", () => {
     await expect(completedNote(page)).toBeVisible()
     await expect(markComplete).toHaveCount(0)
     await expect(
-      page.getByRole("link", { name: new RegExp(TEST_ACCOUNT_LESSON.title["en-US"], "u") }).getByText("Completed", { exact: true }),
+      page
+        .getByRole("link", { name: new RegExp(TEST_ACCOUNT_LESSON.title[I18N.SUPPORTED_LOCALE.EN_US], "u") })
+        .getByText("Completed", { exact: true }),
     ).toBeAttached()
 
     await appPage.open(`${ROUTES.COURSES}/${TEST_COURSE.slug}`)
@@ -174,32 +175,41 @@ test.describe("lesson progress", () => {
     await signUpAndVerify({ authPage, page, request })
     await markLessonComplete({ appPage, page })
 
-    await headerAccount(page).click()
-    await expect(page).toHaveURL(ROUTES.APP.INDEX)
-    await appPage.waitForAppReady()
-    await page.getByRole("button", { exact: true, name: "Sign out" }).click()
-    await expect(page).toHaveURL(ROUTES.AUTH.SIGN_IN)
-    await authPage.waitForAppReady()
-    await signInWithForm({ authPage, email: other.email, page })
+    await test.step("the first learner signs out, and the other one signs in", async () => {
+      await headerAccount(page).click()
+      await expect(page).toHaveURL(ROUTES.APP.INDEX)
+      await appPage.waitForAppReady()
+      await page.getByRole("button", { exact: true, name: "Sign out" }).click()
+      await expect(page).toHaveURL(ROUTES.AUTH.SIGN_IN)
+      await authPage.waitForAppReady()
+      await signInWithForm({ authPage, email: other.email, page })
+    })
 
-    await page.getByRole("navigation", { exact: true, name: "App navigation" }).getByRole("link", { exact: true, name: "Courses" }).click()
-    await expect(page).toHaveURL(ROUTES.COURSES)
-    await page
-      .getByRole("link", { name: new RegExp(TEST_COURSE.title["en-US"], "u") })
-      .first()
-      .click()
-    await expect(page).toHaveURL(`${ROUTES.COURSES}/${TEST_COURSE.slug}`)
-    await expect(page.getByText(NO_LESSON_COMPLETED)).toBeVisible()
-    await expect(page.getByText(ONE_LESSON_COMPLETED)).toHaveCount(0)
+    await test.step("the course shows the other learner no completed lesson", async () => {
+      await page
+        .getByRole("navigation", { exact: true, name: "App navigation" })
+        .getByRole("link", { exact: true, name: "Courses" })
+        .click()
+      await expect(page).toHaveURL(ROUTES.COURSES)
+      await page
+        .getByRole("link", { name: new RegExp(TEST_COURSE.title[I18N.SUPPORTED_LOCALE.EN_US], "u") })
+        .first()
+        .click()
+      await expect(page).toHaveURL(`${ROUTES.COURSES}/${TEST_COURSE.slug}`)
+      await expect(page.getByText(NO_LESSON_COMPLETED)).toBeVisible()
+      await expect(page.getByText(ONE_LESSON_COMPLETED)).toHaveCount(0)
+    })
 
-    await page
-      .getByRole("link", { name: new RegExp(TEST_ACCOUNT_LESSON.title["en-US"], "u") })
-      .first()
-      .click()
-    await expect(page).toHaveURL(testLessonPath(TEST_ACCOUNT_LESSON.slug))
-    await expect(page.getByRole("button", { name: "Mark as complete" })).toBeVisible()
-    await expect(completedNote(page)).toHaveCount(0)
-    await expect(page.getByText(ONE_LESSON_COMPLETED)).toHaveCount(0)
+    await test.step("the lesson is still to be completed", async () => {
+      await page
+        .getByRole("link", { name: new RegExp(TEST_ACCOUNT_LESSON.title[I18N.SUPPORTED_LOCALE.EN_US], "u") })
+        .first()
+        .click()
+      await expect(page).toHaveURL(testLessonPath(TEST_ACCOUNT_LESSON.slug))
+      await expect(page.getByRole("button", { name: "Mark as complete" })).toBeVisible()
+      await expect(completedNote(page)).toHaveCount(0)
+      await expect(page.getByText(ONE_LESSON_COMPLETED)).toHaveCount(0)
+    })
   })
 
   test("the position where a signed-in learner pauses is saved, and the lesson resumes there", async ({
@@ -214,7 +224,7 @@ test.describe("lesson progress", () => {
     await expect.poll(() => page.locator("video").evaluate((video: HTMLVideoElement) => video.readyState)).toBeGreaterThan(0)
     await page
       .getByRole("region", { name: "Key moments" })
-      .getByRole("button", { name: `0:01 ${moment.label["en-US"]}` })
+      .getByRole("button", { name: `0:01 ${moment.label[I18N.SUPPORTED_LOCALE.EN_US]}` })
       .click()
     await expect.poll(() => mediaTime(page)).toBeGreaterThanOrEqual(moment.seconds)
 
@@ -225,6 +235,6 @@ test.describe("lesson progress", () => {
 
     await appPage.open(testLessonPath(TEST_PREVIEW_LESSON.slug))
     await expect.poll(() => mediaTime(page)).toBeGreaterThanOrEqual(moment.seconds)
-    expect(await mediaTime(page)).toBeLessThan(TEST_VIDEO.durationMs / MILLISECONDS_PER_SECOND)
+    expect(await mediaTime(page)).toBeLessThan(TEST_VIDEO.durationMs / TIME.MILLISECONDS_PER_SECOND)
   })
 })

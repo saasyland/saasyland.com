@@ -2,36 +2,49 @@ import { type Context, type ESTree, type Visitor, definePlugin, defineRule } fro
 
 import { nameOf } from "../../lib/lint/ast.ts"
 import { isTestTitle } from "../../lib/lint/class-text.ts"
-import { CLASS_PROP, QUOTE_LENGTH, TAILWIND_STYLESHEET } from "./tailwindcss.constants.ts"
-import { type ClassToken, classListsIn, classTokensIn, loadTailwindDesign } from "./tailwindcss.design.ts"
+import { TAILWINDCSS } from "./tailwindcss.constants.ts"
+import { classListsIn, classTokensIn, loadTailwindDesign } from "./tailwindcss.design.ts"
+import type { Tailwindcss } from "./tailwindcss.types.ts"
 
-const design = await loadTailwindDesign(TAILWIND_STYLESHEET)
-
-interface ClassList {
-  readonly node: ESTree.Node
-  readonly start: number
-  readonly tokens: readonly ClassToken[]
-}
+const design = await loadTailwindDesign(TAILWINDCSS.STYLESHEET)
 
 const isInClassProp = ({ parent }: ESTree.Node): boolean => {
   if (parent?.type === "JSXAttribute") {
-    return CLASS_PROP.test(nameOf(parent.name))
+    return TAILWINDCSS.CLASS.PROP.test(nameOf(parent.name))
   }
 
   return parent ? isInClassProp(parent) : false
 }
 
-const wholeTokens = ({ isFirst, raw, tail }: { readonly isFirst: boolean; readonly raw: string; readonly tail: boolean }): ClassToken[] =>
+const wholeTokens = ({
+  isFirst,
+  raw,
+  tail,
+}: {
+  readonly isFirst: boolean
+  readonly raw: string
+  readonly tail: boolean
+}): Tailwindcss["classToken"][] =>
   classTokensIn(raw).filter(({ index, text }) => (isFirst || index > 0) && (tail || index + text.length < raw.length))
 
-const classListVisitor = ({ check, context }: { readonly check: (list: ClassList) => void; readonly context: Context }): Visitor => ({
+const classListVisitor = ({
+  check,
+  context,
+}: {
+  readonly check: (list: {
+    readonly node: ESTree.Node
+    readonly start: number
+    readonly tokens: readonly Tailwindcss["classToken"][]
+  }) => void
+  readonly context: Context
+}): Visitor => ({
   Literal: (node) => {
     if (typeof node.value !== "string" || isTestTitle(node)) {
       return
     }
 
-    for (const tokens of classListsIn(context.sourceCode.getText(node).slice(QUOTE_LENGTH, -QUOTE_LENGTH))) {
-      check({ node, start: node.start + QUOTE_LENGTH, tokens })
+    for (const tokens of classListsIn(context.sourceCode.getText(node).slice(TAILWINDCSS.QUOTE_LENGTH, -TAILWINDCSS.QUOTE_LENGTH))) {
+      check({ node, start: node.start + TAILWINDCSS.QUOTE_LENGTH, tokens })
     }
   },
 

@@ -64,7 +64,6 @@
         "@pierre/highlights": "^0.7.0",
         "@playwright/test": "1.66.1",
         "@react-aria/live-announcer": "^3.5.1",
-        "@react-types/shared": "^3.37.1",
         "@tailwindcss/node": "^4.3.5",
         "@tailwindcss/vite": "^4.3.5",
         "@takumi-rs/core": "^2.23.2",

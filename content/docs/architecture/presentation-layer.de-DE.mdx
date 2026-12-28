@@ -21,7 +21,7 @@ Jede Komponente folgt den Regeln unter [Komponenten und Styling](/docs/conventio
 
 ## E-Mails
 
-Ein E-Mail-Template in `presentation/emails` enthält nur Markup und exportiert seinen Namespace, zum Beispiel `VERIFY_EMAIL_NAMESPACE = "emails.verify-email"`. Es übersetzt mit `createTranslator` von use-intl. Der Use-Case, der die E-Mail versendet, lädt die Nachrichten und übergibt sie an das Template.
+Ein E-Mail-Template in `presentation/emails` enthält nur Markup und übersetzt mit `useTranslations`, wie jede andere Komponente. Der Use-Case, der die E-Mail versendet, nennt ihren Namespace, `NAMESPACES.EMAILS.VERIFY_EMAIL`, und `sendEmail` lädt diese Nachrichten und rendert das Template damit.
 
 ## Verwandte Seiten
 

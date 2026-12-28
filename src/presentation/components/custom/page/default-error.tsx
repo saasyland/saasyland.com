@@ -6,10 +6,11 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { useStaleBuildReload } from "~/src/hooks/use-stale-build-reload"
+import { useStaleBuildReload } from "~/src/hooks/browser/use-stale-build-reload"
 
-import { ctaVariants } from "~/src/presentation/components/custom/navigation/cta-link"
 import { ContentPage } from "~/src/presentation/components/custom/page/content-page"
+
+import { ctaVariants } from "~/src/presentation/styles/classes/cta"
 
 export const DefaultError = ({ error }: ErrorComponentProps): JSX.Element => {
   const t = useTranslations("errors.global")

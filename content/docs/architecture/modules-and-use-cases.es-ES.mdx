@@ -9,9 +9,11 @@ Un módulo en `src/modules/<table>` existe solo para una tabla real de la base d
 
 - `<table>.schema.ts`: la tabla de Drizzle, reexportada por `src/integrations/drizzle-orm/drizzle.schemas.ts`
 - `<table>.zod.ts`: los esquemas de entrada, que usan tanto los formularios como las funciones de servidor
-- `<table>.constants.ts`: valores de dominio con nombre como `COURSE_STATUS`, límites de columnas, claves de consulta y de mutación
+- `<table>.constants.ts`: valores de dominio con nombre como `COURSE.STATUS`, límites de columnas, claves de consulta y de mutación
 - `<table>.types.ts`: una interfaz con el nombre del módulo, con los tipos de fila y el tipo de entrada de cada operación, como `Course["createCourse"]`
 - `<table>.utils.ts`: cuando la tabla los necesita
+- `<table>.form.ts` y `<table>.server.ts`, opcionales: los valores con los que empiezan sus formularios y las funciones que sus casos de uso comparten en el servidor
+- `<table>.<topic>.ts`, opcional: un tema grande, como los webhooks, la reproducción o la transferencia
 - `use-cases/<operation>.ts`: una operación por archivo
 
 Los módulos son <RepositoryFact name="modules" />. `license` es dueño de dos tablas, `license` y `revoked_license_order`. Las constantes y utilidades compartidas viven en [`_core`](/docs/architecture/core). Una función de servidor que no trabaja sobre una tabla va en `src/lib` o en la única ruta que la usa.
@@ -30,7 +32,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { saveUnique } from "~/src/integrations/drizzle-orm/drizzle.errors"
 
 import { nextPosition } from "~/src/modules/_core/utils/ordering"
-import { COURSE_MUTATION_KEYS } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
@@ -52,11 +54,11 @@ export const createCourse = createServerFn({ method: "POST" })
 
 export const createCourseMutation = mutationOptions({
   mutationFn: (data: Course["createCourse"]) => createCourse({ data }),
-  mutationKey: COURSE_MUTATION_KEYS.CREATE,
+  mutationKey: COURSE.MUTATION_KEYS.CREATE,
 })
 ```
 
-- **El middleware** viene de `src/integrations/better-auth/auth.middleware.ts`. `authorized()` exige una sesión, `authorized({ course: ["create"] })` además comprueba un permiso, y `withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind })` limita las operaciones públicas.
+- **El middleware** viene de `src/integrations/better-auth/auth.middleware.ts`. `authorized()` exige una sesión, `authorized({ course: ["create"] })` además comprueba un permiso, y `withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey })` limita las operaciones públicas.
 - **La validación** parsea la entrada con el esquema Zod del módulo antes de que se ejecute el handler.
 - **La propiedad de los datos** se determina a partir de la sesión. Las operaciones sobre los datos del propio usuario filtran por `context.auth.user.id` y nunca se fían de un ID de usuario que llegue en la entrada.
 - **Los errores** se lanzan como `new AppError(ERROR_CODES.X)`. `saveUnique` convierte un error de restricción única, como el slug de un curso que ya está ocupado, en `CONFLICT`. `authorized` y `withRateLimit` convierten un error de la API de Better Auth en `AUTH_API_ERROR` con la clave de mensaje del error, y `withRequest` convierte un error de Zod en `VALIDATION`; cualquier otro error se registra y llega al cliente como `INTERNAL_ERROR`.
@@ -88,7 +90,7 @@ export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDia
         await router.navigate({ replace: true, to: ROUTES.ADMIN.USERS.ALL })
       }
 
-      await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
+      await queryClient.invalidateQueries({ queryKey: USER.QUERY_KEYS.ALL })
       toast.success(t("feedback.deleteSuccess"))
     },
   })

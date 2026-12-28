@@ -2,9 +2,10 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 
-import type { Dependency } from "~/src/lib/dependencies/packages"
+import { SKILLS } from "~/src/modules/_core/constants/skills"
+import type { Dependencies } from "~/src/modules/_core/types/dependencies"
+
 import {
-  SKILL_PACKAGES,
   documentedDependencies,
   ownSkills,
   readRecordedVersions,
@@ -21,7 +22,7 @@ const SDK = "@polar-sh/sdk"
 const ZOD = "zod"
 const SKILL = { commit: "063246e", computedHash: "a1", skillPath: "skills/resend/SKILL.md", source: "resend/resend-skills" }
 
-const dependency = ({ name, version }: { readonly name: string; readonly version: string }): Dependency => ({
+const dependency = ({ name, version }: { readonly name: string; readonly version: string }): Dependencies["dependency"] => ({
   name,
   package: name,
   spec: `^${version}`,
@@ -34,13 +35,13 @@ const DEPENDENCIES = [
   dependency({ name: RESEND, version: "6.39.0" }),
 ]
 
-describe("readSkillsLock", () => {
+describe(readSkillsLock, () => {
   it("reads the locked skills", () => {
     expect(readSkillsLock(createSkillsRepository({ skills: { [RESEND]: SKILL } }))).toStrictEqual({ [RESEND]: SKILL })
   })
 })
 
-describe("ownSkills", () => {
+describe(ownSkills, () => {
   const OWN = "fix-bug"
 
   it("names each skill in .agents/skills that the lock does not hold", () => {
@@ -62,13 +63,13 @@ describe("ownSkills", () => {
   })
 })
 
-describe("vendorIgnore", () => {
+describe(vendorIgnore, () => {
   it("ignores every locked skill by its folder, in order", () => {
     expect(vendorIgnore({ [RESEND]: SKILL, [SDK]: SKILL, [ZOD]: SKILL })).toBe(`/${SDK}\n/${RESEND}\n/${ZOD}\n`)
   })
 })
 
-describe("documentedDependencies", () => {
+describe(documentedDependencies, () => {
   it("picks the dependencies that match a package name or a scope", () => {
     expect(documentedDependencies({ dependencies: DEPENDENCIES, patterns: [RESEND] })).toStrictEqual([
       dependency({ name: RESEND, version: "6.39.0" }),
@@ -88,7 +89,7 @@ describe("documentedDependencies", () => {
   })
 })
 
-describe("skillPackageVersions", () => {
+describe(skillPackageVersions, () => {
   it("names the version of every dependency a skill source documents, sorted by name", () => {
     expect(skillPackageVersions(DEPENDENCIES)).toStrictEqual({ [RESEND]: "6.39.0", [SDK]: "1.3.2" })
     expect(Object.keys(skillPackageVersions(DEPENDENCIES))).toStrictEqual([SDK, RESEND])
@@ -104,7 +105,7 @@ describe("recorded versions", () => {
     const root = createSkillsRepository({})
     writeRecordedVersions({ root, versions: { [RESEND]: "6.39.0" } })
 
-    expect(readFileSync(join(root, SKILL_PACKAGES), "utf8")).toBe('{\n  "resend": "6.39.0"\n}\n')
+    expect(readFileSync(join(root, SKILLS.PACKAGES_FILE), "utf8")).toBe('{\n  "resend": "6.39.0"\n}\n')
     expect(readRecordedVersions(root)).toStrictEqual({ [RESEND]: "6.39.0" })
   })
 })

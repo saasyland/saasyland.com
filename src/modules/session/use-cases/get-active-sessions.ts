@@ -5,7 +5,7 @@ import { and, desc, eq, gt, isNull } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
+import { SESSION } from "~/src/modules/session/session.constants"
 import { session } from "~/src/modules/session/session.schema"
 
 export const getActiveSessions = createServerFn({ method: "GET" })
@@ -28,4 +28,4 @@ export const getActiveSessions = createServerFn({ method: "GET" })
       .orderBy(desc(session.createdAt))
   })
 
-export const getActiveSessionsQuery = queryOptions({ queryFn: () => getActiveSessions(), queryKey: SESSION_QUERY_KEYS.ACTIVE })
+export const getActiveSessionsQuery = queryOptions({ queryFn: () => getActiveSessions(), queryKey: SESSION.QUERY_KEYS.ACTIVE })

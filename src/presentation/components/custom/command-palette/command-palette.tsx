@@ -3,9 +3,9 @@ import { type ComponentProps, type JSX, type PropsWithChildren, useState } from 
 import { Search } from "lucide-react"
 import { Button, MenuContext } from "react-aria-components"
 
-import { useKeyboardShortcut } from "~/src/hooks/use-keyboard-shortcut"
+import { KEYBOARD_SHORTCUTS } from "~/src/modules/_core/constants/keyboard-shortcuts"
 
-import { PALETTE_KEY } from "~/src/data/navigation.constants"
+import { useKeyboardShortcut } from "~/src/hooks/browser/use-keyboard-shortcut"
 
 import { isPaletteKey } from "~/src/lib/navigation/keyboard-shortcuts"
 
@@ -46,7 +46,7 @@ export const CommandPalette = ({
           <Kbd>
             <ModifierKey />
           </Kbd>
-          <Kbd>{PALETTE_KEY}</Kbd>
+          <Kbd>{KEYBOARD_SHORTCUTS.KEY.PALETTE}</Kbd>
         </KbdGroup>
       </Button>
 

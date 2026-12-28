@@ -143,7 +143,7 @@ La soglia nella configurazione di saasyland.com è al massimo su tutte e quattro
 
 A luglio la soglia passava al massimo misurando un file sorgente su cinque. Dopo il passaggio a TanStack Start ne misurava uno su tre, perché i nuovi file delle route e cinque cartelle di componenti UI erano stati esclusi invece che testati. Il 12 settembre un solo commit ha rimosso quattordici esclusioni e aggiunto 32 file di test. In nessuno di quei mesi è cambiato qualcosa nella soglia. Il numero nel report era vero ogni giorno, e voleva dire tre cose diverse.
 
-Oggi la soglia misura <RepositoryFact name="coverageFiles" /> file sorgente e lascia fuori <RepositoryFact name="coverageExclude" />. Ogni esclusione è una categoria, non una cartella di codice difficile: i test stessi, i file di dichiarazione, l’albero delle route generato, i tipi generati dei messaggi, le primitive shadcn copiate nel repository, la piattaforma di test e il punto d’ingresso delle collection di Fumadocs, che solo la build MDX di Vite può caricare. La documentazione stampa quell’elenco dalla configurazione, quindi una sua modifica compare nella [pagina sulla copertura dei test](/docs/testing/coverage) senza che qualcuno debba ricordarsi di aggiornare la pagina.
+Oggi la soglia misura <RepositoryFact name="coverageFiles" /> file sorgente e lascia fuori <RepositoryFact name="coverageExclude" />. Ogni esclusione è una categoria, non una cartella di codice difficile: i test stessi, i file di dichiarazione, l’albero delle route generato, i tipi generati dei messaggi, le primitive shadcn copiate nel repository, gli helper dei test e il punto d’ingresso delle collection di Fumadocs, che solo la build MDX di Vite può caricare. La documentazione stampa quell’elenco dalla configurazione, quindi una sua modifica compare nella [pagina sulla copertura dei test](/docs/testing/coverage) senza che qualcuno debba ricordarsi di aggiornare la pagina.
 
 ### Regole per il denominatore
 
@@ -196,17 +196,21 @@ Per ogni ramo scoperto, fai una sola domanda: **quale input fa eseguire questo r
 
 ### Come appare nel nostro codice
 
-**Un selettore che ha sempre un valore.** La #302 ha messo ogni modulo localizzato dell’amministrazione su un unico selettore della lingua con ricerca. Il `Select` di React Aria passa al suo handler `onChange` una chiave che può essere `null`, per le select che si possono svuotare; questa ha sempre un valore. La prima esecuzione della copertura si è fermata al 99,97% dei rami, sul ramo della chiave `null`, e la soglia unita della CI al 99,96%. Nessun test poteva scegliere una chiave che non esiste senza falsare il componente. La correzione fa il parsing della chiave con lo stesso schema che valida ogni locale, e dice in un’unica espressione cosa farebbe una chiave impossibile: niente.
+**Un selettore che ha sempre un valore.** La #302 ha messo ogni modulo localizzato dell’amministrazione su un unico selettore della lingua con ricerca. Il `Select` di React Aria passa al suo handler `onChange` una chiave che può essere `null`, per le select che si possono svuotare; questa ha sempre un valore. La prima esecuzione della copertura si è fermata al 99,97% dei rami, sul ramo della chiave `null`, e la soglia unita della CI al 99,96%. Nessun test poteva scegliere una chiave che non esiste senza falsare il componente. La correzione cerca la chiave tra le lingue che il selettore elenca e mostra quella che trova, così una chiave impossibile non ne trova nessuna e non fa niente.
 
 ```tsx title="src/presentation/components/custom/admin/form-languages-picker.tsx"
-languages.setLocale(localeField.catch(languages.locale).parse(key))
+      onChange={(key) => {
+        for (const { id } of languages.statuses.filter((status) => status.id === key)) {
+          languages.showLocale(id)
+        }
+      }}
 ```
 
 **Un prezzo che esiste sempre.** Fino alla #346, il prezzo dell’upgrade restituiva `undefined` da due controlli, uno per una licenza non attiva o senza ordine e uno per un livello che non è superiore, ed entrambi i suoi chiamanti si portavano dietro quell’`undefined` con un ramo tutto loro:
 
 ```ts
 export const upgradePrice = async (license: License["select"] | undefined, tier: LicenseTier, headers: Headers): Promise<UpgradePrice | undefined> => {
-  if (license?.status !== LICENSE_STATUS.ACTIVE || license.polarOrderId === null || license.polarLicenseKeyId === null) {
+  if (license?.status !== LICENSE.STATUS.ACTIVE || license.polarOrderId === null || license.polarLicenseKeyId === null) {
     return undefined
   }
   if (!isUpgrade(license.tier, tier)) {
@@ -214,11 +218,11 @@ export const upgradePrice = async (license: License["select"] | undefined, tier:
   }
 ```
 
-Ora un unico type guard dice quando un upgrade esiste, i chiamanti decidono una volta sola, e `upgradePrice` riceve una `UpgradableLicense` e restituisce sempre un prezzo. I rami `undefined` nei chiamanti sono spariti, perché il tipo non li consente più:
+Ora un unico type guard dice quando un upgrade esiste, i chiamanti decidono una volta sola, e `upgradePrice` riceve una `License["upgradable"]` e restituisce sempre un prezzo. I rami `undefined` nei chiamanti sono spariti, perché il tipo non li consente più:
 
-```ts title="src/modules/license/license.upgrades.ts"
-export const canUpgrade = (license: License["select"] | undefined, tier: LicenseTier): license is UpgradableLicense =>
-  license?.status === LICENSE_STATUS.ACTIVE &&
+```ts title="src/modules/license/license.utils.ts"
+export const canUpgrade = (license: License["select"] | undefined, tier: License["select"]["tier"]): license is License["upgradable"] =>
+  license?.status === LICENSE.STATUS.ACTIVE &&
   Boolean(license.polarOrderId) &&
   Boolean(license.polarLicenseKeyId) &&
   isUpgrade({ from: license.tier, to: tier })
@@ -251,14 +255,12 @@ Uno stub sostituisce qualcosa di reale con qualcosa che risponde come serve al t
 Al posto degli stub permissivi ora c’è, per ogni provider, un test double che controlla ciò che controlla il provider. Ogni test Vitest sostituisce `fetch` con un router verso questi double. Il double di Resend valida ogni richiesta con uno schema rigoroso tipizzato a partire dal modello di richiesta dello stesso SDK, rifiuta una chiave di idempotenza fuori dall’intervallo da 1 a 256 caratteri, e risponde 409 quando una chiave viene riusata per un’email diversa, come fa Resend. Il double di Polar rifiuta un prodotto o uno sconto che l’organizzazione non ha. Un host che nessun double serve fallisce come una rete offline. E una richiesta che il provider rifiuterebbe fa fallire il test, anche quando il codice sotto test ha ingoiato l’errore, come succede con un’email in background:
 
 ```ts title="src/lib/testing/setup.ts"
-afterEach(() => {
-  destroyAnnouncer()
-
+const expectNoProviderRefusals = (): void => {
   expect(takeProviderRefusals(), "requests a provider would refuse").toStrictEqual([])
-})
+}
 ```
 
-Quell’ultima riga è la parte che vale la pena copiare. Un mock permissivo lascia che il codice invii qualsiasi cosa e ne certifica il risultato. Un double rigoroso fa fallire il test sulla stessa richiesta su cui fallirebbe la produzione, che il test abbia pensato o no a verificarla.
+Quel controllo viene eseguito dopo ogni test ed è la parte che vale la pena copiare. Un mock permissivo lascia che il codice invii qualsiasi cosa e ne certifica il risultato. Un double rigoroso fa fallire il test sulla stessa richiesta su cui fallirebbe la produzione, che il test abbia pensato o no a verificarla.
 
 Le regole che seguiamo, valide per qualsiasi stack:
 
@@ -309,7 +311,7 @@ La prima strada è meccanica, quindi la chiude un controllo. La seconda è visib
 
 **La correzione di un bug parte da un test che fallisce.** La guida di Anthropic a Claude Code dà il prompt da copiare: «scrivi un test che fallisce e che lo riproduce, poi correggilo». Le nostre pull request riportano la metà rossa come prova: la #95 ha verificato che i suoi test «falliscono con il vecchio formato della chiave», la #201 elenca i fallimenti esatti dei suoi due nuovi test nel browser su una build senza la correzione, e la #141 ha trattenuto i chunk della documentazione per riprodurre ogni volta una navigazione instabile, poi ha mostrato il test che falliva senza la correzione e passava tre volte su tre con la correzione. Un test che non è mai fallito non ha mai dimostrato niente.
 
-**Verifica con i nomi del codice, e fissa ciò che viene salvato.** I nostri test verificano con le costanti che usa il codice, `COURSE_STATUS.DRAFT` invece di `"draft"`, così un valore rinominato non può lasciare un test a verificare quello vecchio. C’è una trappola: un test che calcola il valore atteso come lo calcola il codice passa qualunque cosa faccia il codice. Per questo i valori che escono dal codice, quelli salvati nel database, sono scritti per esteso una sola volta, nei test degli schemi: `expect(LICENSE_STATUSES).toStrictEqual(["active", "revoked", "refunded"])` fallisce quando uno stato cambia senza una migrazione.
+**Verifica con i nomi del codice, e fissa ciò che viene salvato.** I nostri test verificano con le costanti che usa il codice, `COURSE.STATUS.DRAFT` invece di `"draft"`, così un valore rinominato non può lasciare un test a verificare quello vecchio. C’è una trappola: un test che calcola il valore atteso come lo calcola il codice passa qualunque cosa faccia il codice. Per questo i valori che escono dal codice, quelli salvati nel database, sono scritti per esteso una sola volta, nei test degli schemi: `expect(LICENSE.STATUSES).toStrictEqual(["active", "revoked", "refunded"])` fallisce quando uno stato cambia senza una migrazione.
 
 **Testa il lato che deve essere rifiutato.** Ogni permesso è testato dall’account che non deve passare oltre che da quello che deve, in test con nomi come `it("is for staff only")`. Un test del solo percorso consentito copre il controllo e non dimostra niente su di esso.
 
@@ -323,18 +325,18 @@ La copertura dice che una riga è stata eseguita. Il mutation testing fa la doma
 
 Non eseguiamo ancora il mutation testing nella CI; la nostra [pagina sulla copertura dei test](/docs/testing/coverage) lo elenca tra le cose in programma. Per questo articolo abbiamo eseguito una prova a mano il 1º dicembre 2026, su quattro moduli i cui errori costerebbero denaro a un cliente o una pagina a un visitatore: un breve script applica a un modulo una modifica di un operatore alla volta, esegue il file di test del modulo stesso, registra se un test è fallito e ripristina il file. Cambia i confronti, `&&` e `||`, l’aritmetica, gli arrotondamenti di `Math`, `??` e la scelta del primo o dell’ultimo elemento di una lista, e lascia stare gli import e le dichiarazioni di tipo. Tutti e quattro i moduli erano coperti al massimo prima che la prova cominciasse.
 
-| Modulo                     | Cosa decide                                                       | Mutanti | Uccisi | Sopravvissuti |
-| -------------------------- | ----------------------------------------------------------------- | ------- | ------ | ------------- |
-| `license.refunds.ts`       | Se un acquisto si può ancora rimborsare, e se no, perché          | 10      | 10     | 0             |
-| `license.upgrade-price.ts` | Quanto costa un upgrade dopo il credito per gli ordini precedenti | 9       | 8      | 1             |
-| `robots.ts`                | Quale regola di un file `robots.txt` vince per un percorso        | 10      | 10     | 0             |
-| `license.pricing.ts`       | I prezzi regionali e l’offerta mostrata a un visitatore           | 18      | 16     | 2             |
+| Modulo                | Cosa decide                                                       | Mutanti | Uccisi | Sopravvissuti |
+| --------------------- | ----------------------------------------------------------------- | ------- | ------ | ------------- |
+| `license.refunds.ts`  | Se un acquisto si può ancora rimborsare, e se no, perché          | 10      | 10     | 0             |
+| `license.checkout.ts` | Quanto costa un upgrade dopo il credito per gli ordini precedenti | 9       | 8      | 1             |
+| `robots.ts`           | Quale regola di un file `robots.txt` vince per un percorso        | 10      | 10     | 0             |
+| `license.pricing.ts`  | I prezzi regionali e l’offerta mostrata a un visitatore           | 18      | 16     | 2             |
 
 I test hanno ucciso 44 mutanti su 47, circa il 94%. I tre sopravvissuti sono la parte interessante, perché sono le due cose che un mutante sopravvissuto può essere.
 
-**Un’asserzione mancante.** Nel prezzo dell’upgrade è sopravvissuto il mutante che cambia `remaining < POLAR_MINIMUM_PRICE_AMOUNT` in `<=`. Polar rifiuta un prezzo sotto il suo minimo, quindi un upgrade che lascia da pagare meno del minimo è gratuito, e un test lo verificava: un centesimo sotto il minimo, l’importo è zero. Niente verificava il limite stesso, quando resta da pagare esattamente il minimo e il cliente dovrebbe pagarlo. Con il mutante, quel cliente avrebbe fatto l’upgrade gratis, e ogni riga e ogni ramo della funzione erano coperti per tutto il tempo. La pull request che pubblica questo articolo aggiunge il test mancante, «addebita il prezzo minimo di Polar quando resta da pagare esattamente quella cifra», e abbiamo verificato che fallisce con il mutante e passa senza.
+**Un’asserzione mancante.** Nel prezzo dell’upgrade è sopravvissuto il mutante che cambia `remaining < POLAR.PRICE.MINIMUM_AMOUNT` in `<=`. Polar rifiuta un prezzo sotto il suo minimo, quindi un upgrade che lascia da pagare meno del minimo è gratuito, e un test lo verificava: un centesimo sotto il minimo, l’importo è zero. Niente verificava il limite stesso, quando resta da pagare esattamente il minimo e il cliente dovrebbe pagarlo. Con il mutante, quel cliente avrebbe fatto l’upgrade gratis, e ogni riga e ogni ramo della funzione erano coperti per tutto il tempo. La pull request che pubblica questo articolo aggiunge il test mancante, «addebita il prezzo minimo di Polar quando resta da pagare esattamente quella cifra», e abbiamo verificato che fallisce con il mutante e passa senza.
 
-**Una modifica che oggi non fa differenza.** Nei prezzi regionali, `Math.round(multiplier * PPP_PERCENT)` è sopravvissuto alla sostituzione con `Math.floor`, in due punti. Con i moltiplicatori che la tabella contiene oggi, ogni moltiplicazione dà un numero intero, quindi entrambe le funzioni restituiscono lo stesso valore e nessun test può distinguerle. L’arrotondamento c’è per la virgola mobile: in JavaScript `0.57 * 100` vale `56.99999999999999`, che `Math.floor` trasforma in 56. Il mutante è equivalente per i dati di oggi e sbagliato per un moltiplicatore che qualcuno potrebbe aggiungere domani. La correzione più pulita è quella che questo articolo raccomanda per i rami irraggiungibili: tenere la tabella in percentuali intere, così che non ci sia niente da arrotondare. Non abbiamo ancora fatto questa modifica.
+**Una modifica che oggi non fa differenza.** Nei prezzi regionali, `Math.round(multiplier * LICENSE.PPP.PERCENT)` è sopravvissuto alla sostituzione con `Math.floor`, in due punti. Con i moltiplicatori che la tabella contiene oggi, ogni moltiplicazione dà un numero intero, quindi entrambe le funzioni restituiscono lo stesso valore e nessun test può distinguerle. L’arrotondamento c’è per la virgola mobile: in JavaScript `0.57 * 100` vale `56.99999999999999`, che `Math.floor` trasforma in 56. Il mutante è equivalente per i dati di oggi e sbagliato per un moltiplicatore che qualcuno potrebbe aggiungere domani. La correzione più pulita è quella che questo articolo raccomanda per i rami irraggiungibili: tenere la tabella in percentuali intere, così che non ci sia niente da arrotondare. Non abbiamo ancora fatto questa modifica.
 
 Due cose valgono per qualsiasi base di codice. La prova ha richiesto pochi minuti, su un portatile che altri agenti tenevano occupato, quindi non c’è motivo di aspettare una configurazione completa del mutation testing prima di porsi la domanda sul codice che conta di più. E la lacuna che ha trovato è un valore limite, il tipo di test che la copertura non può mai chiedere, perché la riga con il `<` viene eseguita che qualcuno testi il limite o no.
 

@@ -5,12 +5,12 @@ import { Send, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { INVITATION_QUERY_KEYS } from "~/src/modules/invitation/invitation.constants"
+import { INVITATION } from "~/src/modules/invitation/invitation.constants"
 import type { Invitation } from "~/src/modules/invitation/invitation.types"
 import { resendInvitationMutation } from "~/src/modules/invitation/use-cases/resend-invitation"
 import { revokeInvitationMutation } from "~/src/modules/invitation/use-cases/revoke-invitation"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/components/shadcn/dropdown-menu"
 
@@ -31,7 +31,7 @@ export const InvitationActions = ({ invitation }: { readonly invitation: Invitat
     onError,
 
     onSuccess: async ({ email }) => {
-      await queryClient.invalidateQueries({ queryKey: INVITATION_QUERY_KEYS.ALL })
+      await queryClient.invalidateQueries({ queryKey: INVITATION.QUERY_KEYS.ALL })
       toast.success(t("feedback.resent", { email }))
     },
   })
@@ -40,7 +40,7 @@ export const InvitationActions = ({ invitation }: { readonly invitation: Invitat
     onError,
 
     onSuccess: async ({ email }) => {
-      await queryClient.invalidateQueries({ queryKey: INVITATION_QUERY_KEYS.ALL })
+      await queryClient.invalidateQueries({ queryKey: INVITATION.QUERY_KEYS.ALL })
       toast.success(t("feedback.revoked", { email }))
     },
   })

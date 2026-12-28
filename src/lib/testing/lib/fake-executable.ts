@@ -1,33 +1,48 @@
-import { chmodSync, writeFileSync } from "node:fs"
-import { join } from "node:path"
+import { randomUUID } from "node:crypto"
+import { existsSync, mkdirSync, renameSync, symlinkSync, writeFileSync } from "node:fs"
+import { join, resolve } from "node:path"
 import process from "node:process"
-import * as zod from "zod"
+
+import type { Testing } from "~/src/modules/_core/types/testing"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
 import { readJsonLines } from "~/src/lib/testing/lib/json-lines"
 
 const EXECUTABLE_MODE = 0o755
 const CALLS_FILE = "calls.jsonl"
+const PROGRAM_FILE = "program.cjs"
+const LAUNCHERS = resolve("node_modules", ".cache", "fake-executables")
+const LAUNCHER = `#!${process.execPath}
+const { dirname, join } = require("node:path")
+require(join(dirname(process.argv[1]), ${JSON.stringify(PROGRAM_FILE)}))
+`
 
-const callsSchema = zod.array(zod.array(zod.string()))
+const launcherPath = (): string => {
+  const path = join(LAUNCHERS, encodeURIComponent(process.execPath))
 
-export interface FakeExecutable {
-  readonly calls: () => string[][]
-  readonly path: string
+  if (!existsSync(path)) {
+    const draft = `${path}.${randomUUID()}`
+    mkdirSync(LAUNCHERS, { recursive: true })
+    writeFileSync(draft, LAUNCHER, { mode: EXECUTABLE_MODE })
+    renameSync(draft, path)
+  }
+
+  return path
 }
 
-export const createFakeExecutable = ({ name, source }: { readonly name: string; readonly source: string }): FakeExecutable => {
+export const createFakeExecutable = ({ name, source }: { readonly name: string; readonly source: string }): Testing["fakeExecutable"] => {
   const directory = createContentDirectory({ [CALLS_FILE]: "" })
   const calls = join(directory, CALLS_FILE)
   const path = join(directory, name)
   writeFileSync(
-    path,
-    `#!${process.execPath}\nconst args = process.argv.slice(2)\nrequire("node:fs").appendFileSync(${JSON.stringify(calls)}, JSON.stringify(args) + "\\n")\n${source}\n`,
+    join(directory, PROGRAM_FILE),
+    `const args = process.argv.slice(2)\nrequire("node:fs").appendFileSync(${JSON.stringify(calls)}, JSON.stringify(args) + "\\n")\n${source}\n`,
   )
-  chmodSync(path, EXECUTABLE_MODE)
+  symlinkSync(launcherPath(), path)
 
   return {
-    calls: () => callsSchema.parse(readJsonLines(calls)),
+    calls: () => testingZodSchemas.calls.parse(readJsonLines(calls)),
 
     path,
   }

@@ -1,12 +1,12 @@
 import { eq } from "drizzle-orm"
-import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, expectTypeOf, it } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { CATEGORY_KIND, CATEGORY_QUERY_KEYS, CATEGORY_VISIBILITY } from "~/src/modules/category/category.constants"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { CATEGORY } from "~/src/modules/category/category.constants"
 import { category } from "~/src/modules/category/category.schema"
 import type { Category } from "~/src/modules/category/category.types"
 import { getCategoriesPageQuery, getCategoriesQuery } from "~/src/modules/category/use-cases/get-categories"
@@ -23,31 +23,27 @@ const idsOf = async (input: Category["getCategories"]): Promise<string[]> => {
 beforeEach(async () => {
   await db.delete(category)
   await db.insert(category).values(
-    Array.from({ length: 12 }, (_, index): typeof category.$inferInsert => ({
+    Array.from({ length: 12 }, (_, index): Category["insert"] => ({
       createdAt: new Date("2026-09-24T12:00:00Z"),
       id: `row-${String(index).padStart(2, "0")}`,
-      kind: index % 2 === 0 ? CATEGORY_KIND.CATEGORY : CATEGORY_KIND.COLLECTION,
+      kind: index % 2 === 0 ? CATEGORY.KIND.CATEGORY : CATEGORY.KIND.COLLECTION,
       name: `Member ${String(index).padStart(2, "0")}`,
     })),
   )
-  signInAs({ role: ROLE_CODES.ADMIN })
+  signInAs({ role: AUTH.ROLE.ADMIN })
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe("list-categories", () => {
+describe("getCategories", () => {
   it("starts its query key with the module's prefix and keeps the type of each part", () => {
     const { queryKey } = getCategoriesPageQuery()
 
     expectTypeOf(queryKey).items.not.toBeUnknown()
 
-    expect(queryKey.slice(0, CATEGORY_QUERY_KEYS.LIST.length)).toStrictEqual(CATEGORY_QUERY_KEYS.LIST)
+    expect(queryKey.slice(0, CATEGORY.QUERY_KEYS.LIST.length)).toStrictEqual(CATEGORY.QUERY_KEYS.LIST)
   })
 
   it("lists categories for admins", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN })
+    signInAs({ role: AUTH.ROLE.ADMIN })
 
     const result = await executeQuery(getCategoriesQuery)
 
@@ -69,7 +65,7 @@ describe("list-categories", () => {
   })
 
   it("rejects when the caller is not an admin", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER })
+    signInAs({ role: AUTH.ROLE.CUSTOMER })
 
     await expect(executeQuery(getCategoriesQuery)).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })
@@ -95,14 +91,14 @@ describe("list-categories", () => {
   })
 
   it("filters categories before paging and counts only matching records", async () => {
-    const result = await executeQuery(getCategoriesPageQuery({ kind: CATEGORY_KIND.COLLECTION, pageIndex: 1, pageSize: 2 }))
+    const result = await executeQuery(getCategoriesPageQuery({ kind: CATEGORY.KIND.COLLECTION, pageIndex: 1, pageSize: 2 }))
 
     expect(result.rows.map((row) => row.id)).toStrictEqual(["row-07", "row-05"])
     expect(result.total).toBe(6)
   })
 
   it("searches names and descriptions, filters by visibility and dates, and sorts on the server", async () => {
-    await db.update(category).set({ description: "Hand-picked", visibility: CATEGORY_VISIBILITY.HIDDEN }).where(eq(category.id, "row-03"))
+    await db.update(category).set({ description: "Hand-picked", visibility: CATEGORY.VISIBILITY.HIDDEN }).where(eq(category.id, "row-03"))
     await db
       .update(category)
       .set({ updatedAt: new Date("2026-11-01T12:00:00Z") })
@@ -110,10 +106,10 @@ describe("list-categories", () => {
 
     await expect(idsOf({ search: "hand-picked" })).resolves.toStrictEqual(["row-03"])
     await expect(idsOf({ filters: { name: "member 1" } })).resolves.toStrictEqual(["row-11", "row-10"])
-    await expect(idsOf({ filters: { visibility: [CATEGORY_VISIBILITY.HIDDEN] } })).resolves.toStrictEqual(["row-03"])
+    await expect(idsOf({ filters: { visibility: [CATEGORY.VISIBILITY.HIDDEN] } })).resolves.toStrictEqual(["row-03"])
     await expect(idsOf({ filters: { updatedAt: { to: new Date("2026-11-02T00:00:00Z").getTime() } } })).resolves.toStrictEqual(["row-05"])
     await expect(idsOf({ filters: { createdAt: { to: new Date("2026-09-01T00:00:00Z").getTime() } } })).resolves.toStrictEqual([])
-    await expect(idsOf({ kind: CATEGORY_KIND.COLLECTION, pageSize: 3, sorting: [{ desc: false, id: "name" }] })).resolves.toStrictEqual([
+    await expect(idsOf({ kind: CATEGORY.KIND.COLLECTION, pageSize: 3, sorting: [{ desc: false, id: "name" }] })).resolves.toStrictEqual([
       "row-01",
       "row-03",
       "row-05",

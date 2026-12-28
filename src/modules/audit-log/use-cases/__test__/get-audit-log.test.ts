@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
 import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
 import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
@@ -18,7 +18,7 @@ const CUSTOMER = { email: "ada@example.test", id: "01900000-0000-7000-8000-00000
 const DELETED_ID = "01900000-0000-7000-8000-00000000d001"
 
 const BANNED = {
-  action: AUDIT_LOG_ACTION.BAN,
+  action: AUDIT_LOG.ACTION.BAN,
   actorId: ADMIN.id,
   banExpiresAt: new Date("2026-12-01T10:00:00.000Z"),
   banReason: "Card testing",
@@ -28,15 +28,15 @@ const BANNED = {
   targetId: CUSTOMER.id,
 } satisfies AuditLog["insert"]
 const PROMOTED = {
-  action: AUDIT_LOG_ACTION.SET_ROLE,
+  action: AUDIT_LOG.ACTION.SET_ROLE,
   actorId: ADMIN.id,
   createdAt: new Date("2026-11-21T10:00:00.000Z"),
   id: "01900000-0000-7000-8000-0000000000e2",
-  role: ROLE_CODES.ADMIN,
+  role: AUTH.ROLE.ADMIN,
   targetId: CUSTOMER.id,
 } satisfies AuditLog["insert"]
 const DELETED = {
-  action: AUDIT_LOG_ACTION.DELETE,
+  action: AUDIT_LOG.ACTION.DELETE,
   actorId: DELETED_ID,
   createdAt: new Date("2026-11-22T10:00:00.000Z"),
   id: "01900000-0000-7000-8000-0000000000e3",
@@ -54,21 +54,17 @@ beforeEach(async () => {
   await db.delete(user)
   await db.insert(user).values([ADMIN, CUSTOMER])
   await db.insert(auditLog).values([BANNED, PROMOTED, DELETED])
-  signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN.id })
+  signInAs({ id: ADMIN.id, role: AUTH.ROLE.ADMIN })
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe("get-audit-log", () => {
+describe("getAuditLog", () => {
   it("lists every entry newest first with the accounts that still exist, the details and the country", async () => {
     const { rows, total } = await executeQuery(getAuditLogPageQuery())
 
     expect(total).toBe(3)
     expect(rows).toStrictEqual([
       {
-        action: AUDIT_LOG_ACTION.DELETE,
+        action: AUDIT_LOG.ACTION.DELETE,
         actor: undefined,
         actorId: DELETED_ID,
         banExpiresAt: null,
@@ -81,7 +77,7 @@ describe("get-audit-log", () => {
         targetId: DELETED_ID,
       },
       {
-        action: AUDIT_LOG_ACTION.SET_ROLE,
+        action: AUDIT_LOG.ACTION.SET_ROLE,
         actor: { email: ADMIN.email, name: ADMIN.name },
         actorId: ADMIN.id,
         banExpiresAt: null,
@@ -89,12 +85,12 @@ describe("get-audit-log", () => {
         country: null,
         createdAt: PROMOTED.createdAt,
         id: PROMOTED.id,
-        role: ROLE_CODES.ADMIN,
+        role: AUTH.ROLE.ADMIN,
         target: { email: CUSTOMER.email, name: CUSTOMER.name },
         targetId: CUSTOMER.id,
       },
       {
-        action: AUDIT_LOG_ACTION.BAN,
+        action: AUDIT_LOG.ACTION.BAN,
         actor: { email: ADMIN.email, name: ADMIN.name },
         actorId: ADMIN.id,
         banExpiresAt: BANNED.banExpiresAt,
@@ -110,7 +106,7 @@ describe("get-audit-log", () => {
   })
 
   it("filters by action, actor, target and time, searches every text, sorts and pages on the server", async () => {
-    await expect(idsOf({ filters: { action: [AUDIT_LOG_ACTION.BAN, AUDIT_LOG_ACTION.DELETE] } })).resolves.toStrictEqual([
+    await expect(idsOf({ filters: { action: [AUDIT_LOG.ACTION.BAN, AUDIT_LOG.ACTION.DELETE] } })).resolves.toStrictEqual([
       DELETED.id,
       BANNED.id,
     ])
@@ -128,11 +124,11 @@ describe("get-audit-log", () => {
   })
 
   it("refuses an account without the audit log permission", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER, userId: CUSTOMER.id })
+    signInAs({ id: CUSTOMER.id, role: AUTH.ROLE.CUSTOMER })
 
     await expect(executeQuery(getAuditLogPageQuery())).rejects.toThrow(ERROR_CODES.FORBIDDEN)
 
-    signInAs({ role: ROLE_CODES.EDITOR, userId: CUSTOMER.id })
+    signInAs({ id: CUSTOMER.id, role: AUTH.ROLE.EDITOR })
 
     await expect(executeQuery(getAuditLogPageQuery())).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })

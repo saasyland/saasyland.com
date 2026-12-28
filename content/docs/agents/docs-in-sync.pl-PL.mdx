@@ -17,7 +17,7 @@ Nieścisłość znaleziona w kodzie, którego zmiana nie dotyczy, dostaje własn
 
 ## Liczby pochodzą z kodu [#numbers-come-from-the-code]
 
-Dokumentacja nigdy nie wpisuje ręcznie liczby, limitu ani listy, które definiuje kod. `<RepositoryFact>` wyświetla jedną wartość, a `<RepositoryTable>` tabelę, obie z `REPOSITORY_FACTS`, które `bun run generate:repository-facts` zbiera z kodu, albo ze stałych, które importują. Strona, która podaje próg pokrycia, wyświetla w ten sposób <RepositoryFact name="coverageThreshold" unit="percent" />, więc zmiana progu w kodzie zmienia stronę. Teksty serwisu biorą liczby z tych samych faktów albo z `src/data`, przez argumenty komunikatów.
+Dokumentacja nigdy nie wpisuje ręcznie liczby, limitu ani listy, które definiuje kod. `<RepositoryFact>` wyświetla jedną wartość, a `<RepositoryTable>` tabelę, obie z `REPOSITORY_FACTS`, które `bun run generate:repository-facts` zbiera z kodu, albo ze stałych, które importują. Strona, która podaje próg pokrycia, wyświetla w ten sposób <RepositoryFact name="coverageThreshold" unit="percent" />, więc zmiana progu w kodzie zmienia stronę. Teksty serwisu biorą liczby z tych samych faktów albo z pliku ze stałymi, przez argumenty komunikatów.
 
 ## Co wyłapują kontrole [#what-the-checks-catch]
 

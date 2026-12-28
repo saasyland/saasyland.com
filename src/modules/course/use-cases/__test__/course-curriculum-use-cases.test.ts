@@ -1,10 +1,10 @@
 import { asc, eq } from "drizzle-orm"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { IDS, LESSON_IDS, USERS, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
 import type { Course } from "~/src/modules/course/course.types"
@@ -29,7 +29,7 @@ const reorder = ({
   courseId = IDS.COURSE,
 }: {
   readonly chapters: Course["reorderCurriculum"]["chapters"]
-  readonly courseId?: string
+  readonly courseId?: Course["select"]["id"]
 }) => executeMutation({ options: reorderCurriculumMutation, variables: { chapters, courseId } })
 
 const storedOrder = async () => {
@@ -52,13 +52,9 @@ beforeEach(async () => {
   await seedCatalogue()
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
 describe("reorderCurriculum", () => {
   it("moves a lesson into another chapter and renumbers both chapters", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
     const order = [
       { chapterId: IDS.CHAPTER_ONE, lessonIds: [LESSON_IDS.PREVIEW, LESSON_IDS.PAID, LESSON_IDS.ACCOUNT] },
       { chapterId: IDS.CHAPTER_TWO, lessonIds: [LESSON_IDS.PAID_WITHOUT_VIDEO, LESSON_IDS.DRAFT] },
@@ -70,7 +66,7 @@ describe("reorderCurriculum", () => {
   })
 
   it("moves a chapter with its lessons and writes only what changed", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
     const order = [SECOND, FIRST]
 
     await expect(reorder({ chapters: order })).resolves.toStrictEqual({ courseId: IDS.COURSE, moved: 2 })
@@ -79,7 +75,7 @@ describe("reorderCurriculum", () => {
   })
 
   it("saves an order that still names a chapter and a lesson that were deleted, without them", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
     const chapters = [
       { chapterId: MISSING_ID, lessonIds: [MISSING_LESSON_ID] },
@@ -104,20 +100,20 @@ describe("reorderCurriculum", () => {
       name: "a lesson of another course",
     },
   ])("refuses an order with $name, which means the curriculum changed elsewhere", async ({ chapters }) => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
     await expect(reorder({ chapters })).rejects.toThrow(ERROR_CODES.CONFLICT)
     await expect(storedOrder()).resolves.toStrictEqual(CURRENT)
   })
 
   it("rejects a course without a curriculum", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
     await expect(reorder({ chapters: CURRENT, courseId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
   })
 
   it("is for staff only", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
     await expect(reorder({ chapters: CURRENT })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })

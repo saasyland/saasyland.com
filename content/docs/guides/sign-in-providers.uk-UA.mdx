@@ -90,9 +90,9 @@ bun run auth:setup:local google ~/Downloads/client_secret.json
 
 Better Auth підтримує [багато інших провайдерів](https://better-auth.com/docs/concepts/oauth). Щоб додати одного з них:
 
-1. Додайте його ідентифікатор до `AUTH_PROVIDER` у `src/integrations/better-auth/auth.constants.ts` і налаштуйте його в `socialProviders` у `auth.server.ts`. Обидва файли потребують [перевірки людиною](/docs/agents/human-review).
+1. Додайте його ідентифікатор до `AUTH.PROVIDER` у `src/integrations/better-auth/auth.constants.ts` і налаштуйте його в `socialProviders` у `auth.server.ts`. Обидва файли потребують [перевірки людиною](/docs/agents/human-review).
 2. Оголосіть його ідентифікатор клієнта та секрет у `cloudflare.config.ts`, який теж потребує перевірки, і додайте їх до `.env.example` порожніми, а до `.env.test` із фіктивними значеннями.
-3. Додайте його до `OAUTH_PROVIDERS` у `src/data/auth.ts` там, де має стояти його кнопка, і опишіть його в `OAUTH_CLIENTS`: хост сторінки авторизації, хост аватарів, формат ідентифікаторів клієнта та дві його змінні.
+3. Додайте його до `AUTH.OAUTH.PROVIDERS` у `src/integrations/better-auth/auth.constants.ts` там, де має стояти його кнопка, і опишіть його в `AUTH.OAUTH.CLIENTS`: хост сторінки авторизації, хост аватарів, формат ідентифікаторів клієнта та дві його змінні.
 4. Запустіть `bunx tsc --noEmit`. Компілятор назве решту місць, де перелічено провайдерів, наприклад іконки кнопок входу та під’єднаних облікових записів.
 5. Зареєструйте в провайдера адресу повернення `/api/auth/callback/<provider>` і впишіть ключі у файл кожного середовища. `auth:setup` знає лише GitHub і Google.
 

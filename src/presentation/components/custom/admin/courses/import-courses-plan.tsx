@@ -2,11 +2,11 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { COURSE_DOCUMENT_ENTITIES, type COURSE_IMPORT } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 
 interface ImportCoursesPlanProps {
-  readonly plan: Extract<Course["importResult"], { outcome: typeof COURSE_IMPORT.VALID }>
+  readonly plan: Extract<Course["importResult"], { outcome: typeof COURSE.IMPORT.VALID }>
 }
 
 export const ImportCoursesPlan = ({ plan }: ImportCoursesPlanProps): JSX.Element => {
@@ -20,7 +20,7 @@ export const ImportCoursesPlan = ({ plan }: ImportCoursesPlanProps): JSX.Element
     <div className="rounded-lg border border-border bg-muted/40 p-4 text-sm">
       <output className="block font-medium text-foreground">{t("title")}</output>
       <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
-        {COURSE_DOCUMENT_ENTITIES.map((entity) => (
+        {COURSE.DOCUMENT_ENTITIES.map((entity) => (
           <div className="contents" key={entity}>
             <dt className="font-medium text-foreground">{t(`entities.${entity}`)}</dt>
             <dd className="text-muted-foreground tabular-nums">{t("tally", { ...plan.tallies[entity] })}</dd>

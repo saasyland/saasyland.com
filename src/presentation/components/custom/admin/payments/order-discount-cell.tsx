@@ -4,7 +4,7 @@ import { useTranslations } from "use-intl/react"
 
 import type { Order } from "~/src/modules/order/order.types"
 
-import { useDiscountLabel } from "~/src/hooks/use-discount-label"
+import { useDiscountLabel } from "~/src/hooks/admin/use-discount-label"
 
 import { MoneyAmount } from "~/src/presentation/components/custom/billing/money-amount"
 

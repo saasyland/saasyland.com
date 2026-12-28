@@ -1,63 +1,33 @@
 import type { APIRequestContext, Page } from "@playwright/test"
 import type { models } from "@polar-sh/sdk/2026-10"
-import * as zod from "zod"
 
-import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
 import { licensePolarProduct } from "~/src/modules/license/__test__/fixtures/polar-product"
-import { LICENSE_CHECKOUT_FIELD, LICENSE_WEBHOOK_EVENTS, type LicenseTier } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
+import type { License } from "~/src/modules/license/license.types"
+import type { Order } from "~/src/modules/order/order.types"
+import type { User } from "~/src/modules/user/user.types"
 
 import { polarCustomer, polarOrder, signedPolarWebhook } from "~/src/lib/testing/lib/polar"
 
 import { TEST_POLAR, TEST_PRODUCT_IDS } from "~/e2e/data/polar-settings"
+import type { E2e } from "~/e2e/e2e.types"
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
-import { type SignedWebhook, deliverAcceptedWebhook, signedWebhookSchema } from "~/e2e/fixtures/polar-webhooks"
+import { deliverAcceptedWebhook } from "~/e2e/fixtures/polar-webhooks"
 import { expect } from "~/e2e/fixtures/test"
 import licenseMessages from "~/messages/en-US/pages.license.json" with { type: "json" }
 
 interface Purchase {
-  readonly tier: LicenseTier
-  readonly userId: string
+  readonly tier: License["select"]["tier"]
+  readonly userId: User["select"]["id"]
 }
 
 interface PaidOrder extends Purchase {
-  readonly productId?: string
+  readonly productId?: models.Product["id"]
   readonly withdrawalConsent?: boolean
 }
-
-interface GuestPurchase {
-  readonly email: string
-  readonly name: string
-  readonly tier: LicenseTier
-}
-
-const checkoutSchema = zod.object({
-  allow_discount_codes: zod.boolean(),
-  custom_field_data: zod.record(zod.string(), zod.unknown()),
-  customer_email: zod.string(),
-  discount_id: zod.string().nullable(),
-  embed_origin: zod.string().nullable(),
-  external_customer_id: zod.string(),
-  id: zod.string(),
-  locale: zod.string(),
-  metadata: zod.record(zod.string(), zod.unknown()),
-  product_id: zod.string(),
-  return_url: zod.string(),
-  total_amount: zod.int(),
-})
-
-const checkoutsSchema = zod.array(checkoutSchema)
-
-const paymentSchema = zod.object({
-  grantCreated: signedWebhookSchema,
-  key: zod.string(),
-  orderId: zod.string(),
-  orderPaid: signedWebhookSchema,
-})
-
-const purchaseSchema = paymentSchema.extend({ orderRefunded: signedWebhookSchema })
-
-const customerSchema = zod.object({ email: zod.string() })
 
 const signedWebhookFrom = async ({
   params,
@@ -67,14 +37,14 @@ const signedWebhookFrom = async ({
   readonly params: Record<string, string>
   readonly path: string
   readonly request: APIRequestContext
-}): Promise<SignedWebhook> => {
+}): Promise<E2e["signedWebhook"]> => {
   const response = await request.get(path, { params })
   expect(response.ok()).toBe(true)
 
-  return signedWebhookSchema.parse(await response.json())
+  return e2eZodSchemas.signedWebhook.parse(await response.json())
 }
 
-const consentFields = (withdrawalConsent: boolean) => ({ [LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT]: withdrawalConsent })
+const consentFields = (withdrawalConsent: boolean) => ({ [LICENSE.CHECKOUT_FIELD.WITHDRAWAL_CONSENT]: withdrawalConsent })
 
 export const signPaidOrder = ({
   paidOrder: { productId, tier, userId, withdrawalConsent = false },
@@ -82,17 +52,17 @@ export const signPaidOrder = ({
 }: {
   readonly paidOrder: PaidOrder
   readonly secret?: string
-}): SignedWebhook => {
+}): E2e["signedWebhook"] => {
   const paid = polarOrder({
     checkoutId: null,
     customer: polarCustomer({ externalId: userId, organizationId: TEST_POLAR.POLAR_ORGANIZATION_ID }),
     metadata: {},
     product: licensePolarProduct({ id: productId ?? TEST_PRODUCT_IDS[tier], tier }),
-    status: POLAR_ORDER_STATUS.PAID,
+    status: POLAR.ORDER_STATUS.PAID,
   })
   const order = { ...paid, custom_field_data: consentFields(withdrawalConsent) }
 
-  return signedPolarWebhook({ data: order, secret, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })
+  return signedPolarWebhook({ data: order, secret, type: LICENSE.WEBHOOK_EVENTS.onOrderPaid })
 }
 
 export const deliverPaidOrder = async ({
@@ -115,14 +85,14 @@ export const signedPurchase = async ({
   const response = await request.get("/__test/polar/purchase", { params: { customer: userId, tier } })
   expect(response.ok()).toBe(true)
 
-  return purchaseSchema.parse(await response.json())
+  return e2eZodSchemas.refundedPurchase.parse(await response.json())
 }
 
 export const refundOrder = async ({
   orderId,
   request,
 }: {
-  readonly orderId: string
+  readonly orderId: Order["select"]["id"]
   readonly request: APIRequestContext
 }): Promise<void> => {
   await deliverAcceptedWebhook({
@@ -137,7 +107,7 @@ export const refundPartOfOrder = async ({
   request,
 }: {
   readonly amount: number
-  readonly orderId: string
+  readonly orderId: Order["select"]["id"]
   readonly request: APIRequestContext
 }): Promise<void> => {
   await deliverAcceptedWebhook({
@@ -150,7 +120,7 @@ export const deliverOrderRefunded = async ({
   orderId,
   request,
 }: {
-  readonly orderId: string
+  readonly orderId: Order["select"]["id"]
   readonly request: APIRequestContext
 }): Promise<void> => {
   await deliverAcceptedWebhook({
@@ -163,42 +133,40 @@ export const signRevocation = ({
   orderId,
   request,
 }: {
-  readonly orderId: string
+  readonly orderId: Order["select"]["id"]
   readonly request: APIRequestContext
-}): Promise<SignedWebhook> => signedWebhookFrom({ params: { order: orderId }, path: "/__test/polar/revoke", request })
+}): Promise<E2e["signedWebhook"]> => signedWebhookFrom({ params: { order: orderId }, path: "/__test/polar/revoke", request })
 
 export const signRefund = ({
   orderId,
   request,
 }: {
-  readonly orderId: string
+  readonly orderId: Order["select"]["id"]
   readonly request: APIRequestContext
-}): Promise<SignedWebhook> => signedWebhookFrom({ params: { order: orderId }, path: "/__test/polar/refund", request })
+}): Promise<E2e["signedWebhook"]> => signedWebhookFrom({ params: { order: orderId }, path: "/__test/polar/refund", request })
 
 export const revokeLicenseKey = async ({
   orderId,
   request,
 }: {
-  readonly orderId: string
+  readonly orderId: Order["select"]["id"]
   readonly request: APIRequestContext
 }): Promise<void> => {
   await deliverAcceptedWebhook({ request, signedWebhook: await signRevocation({ orderId, request }) })
 }
-
-const closedDisputeSchema = zod.object({ disputeUpdated: signedWebhookSchema, grantRevoked: signedWebhookSchema })
 
 export const closeDispute = async ({
   orderId,
   request,
   status,
 }: {
-  readonly orderId: string
+  readonly orderId: Order["select"]["id"]
   readonly request: APIRequestContext
   readonly status: models.DisputeStatus
 }): Promise<void> => {
   const response = await request.get("/__test/polar/dispute", { params: { order: orderId, status } })
   expect(response.ok()).toBe(true)
-  const { disputeUpdated, grantRevoked } = closedDisputeSchema.parse(await response.json())
+  const { disputeUpdated, grantRevoked } = e2eZodSchemas.closedDispute.parse(await response.json())
   await deliverAcceptedWebhook({ request, signedWebhook: disputeUpdated })
   await deliverAcceptedWebhook({ request, signedWebhook: grantRevoked })
 }
@@ -213,12 +181,12 @@ export const polarCustomerEmail = async ({
   userId,
 }: {
   readonly request: APIRequestContext
-  readonly userId: string
+  readonly userId: User["select"]["id"]
 }): Promise<string> => {
   const response = await request.get("/__test/polar/customer", { params: { customer: userId } })
   expect(response.ok()).toBe(true)
 
-  return customerSchema.parse(await response.json()).email
+  return e2eZodSchemas.customer.parse(await response.json()).email
 }
 
 export const orderLicense = async ({ purchase, request }: { readonly purchase: Purchase; readonly request: APIRequestContext }) => {
@@ -255,12 +223,12 @@ export const deliverGuestOrder = async ({
   guestPurchase: { email, name, tier },
   request,
 }: {
-  readonly guestPurchase: GuestPurchase
+  readonly guestPurchase: Pick<License["select"], "tier"> & Pick<User["select"], "email" | "name">
   readonly request: APIRequestContext
 }) => {
   const response = await request.get("/__test/polar/guest-purchase", { params: { email, name, tier } })
   expect(response.ok()).toBe(true)
-  const { grantCreated, key, orderId, orderPaid } = paymentSchema.parse(await response.json())
+  const { grantCreated, key, orderId, orderPaid } = e2eZodSchemas.payment.parse(await response.json())
   await deliverAcceptedWebhook({ request, signedWebhook: orderPaid })
   await deliverAcceptedWebhook({ request, signedWebhook: grantCreated })
 
@@ -271,13 +239,13 @@ export const startedCheckouts = async ({ customer, request }: { readonly custome
   const response = await request.get("/__test/polar/checkouts", { params: { customer } })
   expect(response.ok()).toBe(true)
 
-  return checkoutsSchema.parse(await response.json())
+  return e2eZodSchemas.checkouts.parse(await response.json())
 }
 
 export const payCheckout = async ({ checkout, request }: { readonly checkout: string; readonly request: APIRequestContext }) => {
   const response = await request.get("/__test/polar/pay", { params: { checkout } })
   expect(response.ok()).toBe(true)
-  const { grantCreated, key, orderId, orderPaid } = paymentSchema.parse(await response.json())
+  const { grantCreated, key, orderId, orderPaid } = e2eZodSchemas.payment.parse(await response.json())
 
   await deliverAcceptedWebhook({ request, signedWebhook: orderPaid })
   await deliverAcceptedWebhook({ request, signedWebhook: grantCreated })

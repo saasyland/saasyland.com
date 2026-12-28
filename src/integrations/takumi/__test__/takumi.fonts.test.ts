@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { FONT_FAMILY } from "~/src/integrations/takumi/takumi.constants"
+import { TAKUMI } from "~/src/integrations/takumi/takumi.constants"
 import { SOCIAL_CARD_FONT_VARIABLES, loadFontFaces, parseUnicodeRange, readFontFaces } from "~/src/integrations/takumi/takumi.fonts"
 
 import { present } from "~/src/lib/testing/lib/present"
@@ -33,7 +33,7 @@ const FIRST_FONT_URL = /url\("(?<url>[^"]+)"\)/u
 
 const codePoint = (digits: string): number => Number.parseInt(digits, 16)
 
-describe("parseUnicodeRange", () => {
+describe(parseUnicodeRange, () => {
   it("reads single code points, ranges and wildcards", () => {
     expect(parseUnicodeRange("U+??, U+131, U+2000-206F, U+4??")).toStrictEqual([
       [codePoint("00"), codePoint("FF")],
@@ -48,7 +48,7 @@ describe("parseUnicodeRange", () => {
   })
 })
 
-describe("readFontFaces", () => {
+describe(readFontFaces, () => {
   it("registers every face with a file under the site's own family name, with its unicode range", () => {
     const faces = readFontFaces({ directory: "fixtures", stylesheet: STYLESHEET })
 
@@ -72,12 +72,12 @@ describe("readFontFaces", () => {
   })
 })
 
-describe("loadFontFaces", () => {
+describe(loadFontFaces, () => {
   it("loads the faces the site serves and the Japanese faces for every family the cards name", async () => {
     const faces = await loadFontFaces()
     const names = new Set(faces.map(({ name }) => name))
 
-    expect(Object.values(FONT_FAMILY).filter((family) => !names.has(`${APP_NAME} ${family}`))).toStrictEqual([])
+    expect(Object.values(TAKUMI.FONT_FAMILY).filter((family) => !names.has(`${APP_NAME} ${family}`))).toStrictEqual([])
   })
 
   it("reads the site's faces from public/, where the site serves them", async () => {
@@ -88,9 +88,11 @@ describe("loadFontFaces", () => {
   })
 })
 
-it("stacks the Japanese face behind both card families", () => {
-  expect(SOCIAL_CARD_FONT_VARIABLES.style).toStrictEqual({
-    "--font-geist-mono": `"${APP_NAME} Geist Mono", "${APP_NAME} Noto Sans JP Variable"`,
-    "--font-geist-sans": `"${APP_NAME} Geist", "${APP_NAME} Noto Sans JP Variable"`,
+describe("the fonts of a social card", () => {
+  it("stacks the Japanese face behind both card families", () => {
+    expect(SOCIAL_CARD_FONT_VARIABLES.style).toStrictEqual({
+      "--font-geist-mono": `"${APP_NAME} Geist Mono", "${APP_NAME} Noto Sans JP Variable"`,
+      "--font-geist-sans": `"${APP_NAME} Geist", "${APP_NAME} Noto Sans JP Variable"`,
+    })
   })
 })

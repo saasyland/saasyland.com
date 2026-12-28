@@ -5,16 +5,16 @@ import { useMutation } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { showFieldError, submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
 import { accountZodSchemas } from "~/src/modules/account/account.zod"
 import { setPasswordMutation } from "~/src/modules/account/use-cases/set-password"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
-import type { useFormConfirmation } from "~/src/hooks/use-form-confirmation"
-import { useRefreshAfterPasswordSaved } from "~/src/hooks/use-refresh-after-password-saved"
+import { useRefreshAfterPasswordSaved } from "~/src/hooks/auth/use-refresh-after-password-saved"
+import type { useFormConfirmation } from "~/src/hooks/forms/use-form-confirmation"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
@@ -44,7 +44,7 @@ export const SetPasswordForm = ({ confirmation }: { readonly confirmation: Retur
       confirmation.clear()
       setPassword.mutate(value, {
         onError: (error) => {
-          if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
+          if (error.message === AUTH.ERRORS.PASSWORD_COMPROMISED) {
             showFieldError({ fieldError: { controlId: "newPassword", field: "newPassword", message: error.message }, form: formApi })
 
             return
@@ -71,7 +71,7 @@ export const SetPasswordForm = ({ confirmation }: { readonly confirmation: Retur
         void submitForm({ event, form })
       }}
     >
-      <form.Field name="newPassword">{(field) => <PasswordField autoComplete="new-password" field={field} label={t("new")} />}</form.Field>
+      <form.Field name="newPassword">{(field) => <PasswordField field={field} isNew label={t("new")} />}</form.Field>
       <Button className="self-end" isPending={setPassword.isPending} size="sm" type="submit">
         {t("set")}
       </Button>

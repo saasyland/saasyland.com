@@ -14,7 +14,7 @@ Specyfikacja uruchamia axe-core przez `@axe-core/playwright` z regułami WCAG 2.
 ```ts title="e2e/fixtures/accessibility.ts"
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
 
-export const COLOR_SCHEMES = ["light", "dark"] as const
+export const COLOR_SCHEMES = [THEME.NAME.LIGHT, THEME.NAME.DARK] as const
 ```
 
 Przed skanem `accessibilityViolations` przewija całą stronę, aby widoczne były sekcje pojawiające się przy przewijaniu, i czeka na zakończenie skończonych animacji, aby mierzyć kontrast na stronie, która już się nie zmienia. Nową stronę dodaje się do listy jej funkcji w `e2e/data/<feature>.pages.ts`, którą skanuje `accessibility.spec.ts`, w tej samej zmianie, która dodaje trasę, a każda strona musi się przed skanem wczytać ze statusem sukcesu, więc strona po zmianie nazwy oblewa test, zamiast skanować stronę 404.

@@ -1,26 +1,26 @@
 import type { DropTarget } from "react-aria-components"
 
-import { DROP_POSITION, DROP_TARGET } from "~/src/modules/_core/constants/drag-and-drop"
-import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
+import { DRAG_AND_DROP } from "~/src/modules/_core/constants/drag-and-drop"
+import { ORDERING } from "~/src/modules/_core/constants/ordering"
 import { itemsInOrder } from "~/src/modules/_core/utils/ordering"
-import { CURRICULUM_ROW } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 
 export const curriculumRows = (chapters: readonly Course["editorChapter"][]): Course["curriculumRow"][] =>
   chapters.flatMap((chapter): Course["curriculumRow"][] => [
-    { chapter, id: chapter.id, kind: CURRICULUM_ROW.CHAPTER },
+    { chapter, id: chapter.id, kind: COURSE.CURRICULUM_ROW.CHAPTER },
     ...chapter.lessons.map((lesson, index): Course["curriculumRow"] => ({
       id: lesson.id,
-      kind: CURRICULUM_ROW.LESSON,
+      kind: COURSE.CURRICULUM_ROW.LESSON,
       lesson,
-      number: index + FIRST_POSITION,
+      number: index + ORDERING.FIRST_POSITION,
     })),
   ])
 
 const gapOf = ({ dropPosition, id, rows }: Course["curriculumDrop"] & { readonly rows: readonly Course["curriculumRow"][] }): number => {
   const index = rows.findIndex((row) => row.id === id)
 
-  return dropPosition === DROP_POSITION.BEFORE ? index : index + 1
+  return dropPosition === DRAG_AND_DROP.POSITION.BEFORE ? index : index + 1
 }
 
 export const canDropInCurriculum = ({
@@ -32,20 +32,21 @@ export const canDropInCurriculum = ({
   readonly rows: readonly Course["curriculumRow"][]
   readonly target: DropTarget
 }): boolean => {
-  if (target.type !== DROP_TARGET.ITEM || target.dropPosition === DROP_POSITION.ON) {
+  if (target.type !== DRAG_AND_DROP.TARGET.ITEM || target.dropPosition === DRAG_AND_DROP.POSITION.ON) {
     return false
   }
 
   const gap = gapOf({ dropPosition: target.dropPosition, id: String(target.key), rows })
-  if (kind === CURRICULUM_ROW.LESSON) {
+  if (kind === COURSE.CURRICULUM_ROW.LESSON) {
     return gap > 0
   }
 
-  return gap === rows.length || rows[gap]?.kind === CURRICULUM_ROW.CHAPTER
+  return gap === rows.length || rows[gap]?.kind === COURSE.CURRICULUM_ROW.CHAPTER
 }
 
-const isLessonRow = (row: Course["curriculumRow"]): row is Extract<Course["curriculumRow"], { kind: typeof CURRICULUM_ROW.LESSON }> =>
-  row.kind === CURRICULUM_ROW.LESSON
+const isLessonRow = (
+  row: Course["curriculumRow"],
+): row is Extract<Course["curriculumRow"], { kind: typeof COURSE.CURRICULUM_ROW.LESSON }> => row.kind === COURSE.CURRICULUM_ROW.LESSON
 
 const lessonAt = ({
   chapterId,
@@ -55,12 +56,12 @@ const lessonAt = ({
   readonly chapterId: Course["editorChapter"]["id"]
   readonly index: number
   readonly lesson: Course["editorLesson"]
-}): Course["editorLesson"] => ({ ...lesson, chapterId, position: index + FIRST_POSITION })
+}): Course["editorLesson"] => ({ ...lesson, chapterId, position: index + ORDERING.FIRST_POSITION })
 
 const chapterAt = ({ chapter, index }: { readonly chapter: Course["editorChapter"]; readonly index: number }): Course["editorChapter"] => ({
   ...chapter,
   lessons: chapter.lessons.map((lesson, lessonIndex) => lessonAt({ chapterId: chapter.id, index: lessonIndex, lesson })),
-  position: index + FIRST_POSITION,
+  position: index + ORDERING.FIRST_POSITION,
 })
 
 const regroup = (rows: readonly Course["curriculumRow"][]): Course["editorChapter"][] => {
@@ -68,7 +69,7 @@ const regroup = (rows: readonly Course["curriculumRow"][]): Course["editorChapte
   let lessons: Course["editorLesson"][] = []
 
   for (const row of rows) {
-    if (row.kind === CURRICULUM_ROW.CHAPTER) {
+    if (row.kind === COURSE.CURRICULUM_ROW.CHAPTER) {
       lessons = []
       chapters.push({ ...row.chapter, lessons })
     } else {

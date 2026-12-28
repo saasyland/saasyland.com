@@ -1,33 +1,33 @@
 import { getRequest } from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { DATA_GRID_DENSITY } from "~/src/integrations/tanstack-table/table.constants"
-import { type DataGridPreferences, dataGridPageSize } from "~/src/integrations/tanstack-table/table.preferences"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
+import { dataGridPageSize } from "~/src/integrations/tanstack-table/table.preferences"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
-import { DATA_GRID_COOKIE } from "~/src/modules/_core/constants/data-grid"
-import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 
 const GRID = "loader"
 
-const requestWith = (preferences: DataGridPreferences): void => {
-  const cookie = `${DATA_GRID_COOKIE.PREFIX}${GRID}=${encodeURIComponent(JSON.stringify(preferences))}`
+const requestWith = (preferences: Table["preferences"]): void => {
+  const cookie = `${TABLE.COOKIE.PREFIX}${GRID}=${encodeURIComponent(JSON.stringify(preferences))}`
   vi.mocked(getRequest).mockReturnValue(new Request("http://127.0.0.1:3000/", { headers: { cookie } }))
 }
 
 describe("the page size a loader asks for", () => {
   it("is the one stored in the request's cookie", () => {
-    requestWith({ pageSize: MAX_PAGE_SIZE })
+    requestWith({ pageSize: PAGINATION.PAGE_SIZE.MAX })
 
-    expect(dataGridPageSize(GRID)).toBe(MAX_PAGE_SIZE)
+    expect(dataGridPageSize(GRID)).toBe(PAGINATION.PAGE_SIZE.MAX)
   })
 
   it("is the default one without the grid's cookie", () => {
-    expect(dataGridPageSize(GRID)).toBe(DEFAULT_PAGE_SIZE)
+    expect(dataGridPageSize(GRID)).toBe(PAGINATION.PAGE_SIZE.DEFAULT)
   })
 
   it("is the default one when the stored layout names none", () => {
-    requestWith({ density: DATA_GRID_DENSITY.COMPACT })
+    requestWith({ density: TABLE.DENSITY.COMPACT })
 
-    expect(dataGridPageSize(GRID)).toBe(DEFAULT_PAGE_SIZE)
+    expect(dataGridPageSize(GRID)).toBe(PAGINATION.PAGE_SIZE.DEFAULT)
   })
 })

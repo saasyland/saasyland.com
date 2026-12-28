@@ -2,7 +2,5 @@ import type { JSX } from "react"
 
 import { Button as ButtonPrimitive, type ButtonProps, Link as LinkPrimitive, type LinkProps } from "react-aria-components"
 
-export type SidebarButtonProps = (LinkProps & { href: string }) | ButtonProps
-
-export const SidebarButton = (props: SidebarButtonProps): JSX.Element =>
+export const SidebarButton = (props: (LinkProps & { href: string }) | ButtonProps): JSX.Element =>
   "href" in props ? <LinkPrimitive {...props} /> : <ButtonPrimitive {...props} />

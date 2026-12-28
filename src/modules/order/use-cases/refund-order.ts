@@ -6,18 +6,18 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { polar } from "~/src/integrations/polar/polar.config"
 import { askPolar, isPolarStatus } from "~/src/integrations/polar/polar.errors"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 import { toMinorUnits } from "~/src/modules/_core/utils/currency"
 import { AppError } from "~/src/modules/_core/utils/errors"
-import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
+import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import { recordRequestAuditEvent } from "~/src/modules/audit-log/use-cases/record-audit-event"
-import { ORDER_MUTATION_KEYS, ORDER_REFUNDS_PER_PAGE, ORDER_REFUND_LOCK, ORDER_REFUND_METADATA } from "~/src/modules/order/order.constants"
+import { ORDER } from "~/src/modules/order/order.constants"
+import { moneyOf } from "~/src/modules/order/order.server"
 import type { Order } from "~/src/modules/order/order.types"
-import { moneyOf } from "~/src/modules/order/order.utils"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
-import { holdLock } from "~/src/modules/rate-limit/rate-limit.lock"
+import { holdLock } from "~/src/modules/rate-limit/rate-limit.server"
 import type { User } from "~/src/modules/user/user.types"
 
 import { logger } from "~/src/lib/errors/logger"
@@ -36,9 +36,9 @@ const earlierRefund = async ({
   readonly idempotencyKey: string
   readonly orderId: Order["select"]["id"]
 }): Promise<models.Refund | undefined> => {
-  const { items } = await polar.refunds.list({ limit: ORDER_REFUNDS_PER_PAGE, order_id: orderId })
+  const { items } = await polar.refunds.list({ limit: ORDER.REFUND.PER_PAGE, order_id: orderId })
 
-  return items.find(({ metadata }) => metadata[ORDER_REFUND_METADATA.IDEMPOTENCY_KEY] === idempotencyKey)
+  return items.find(({ metadata }) => metadata[ORDER.REFUND.METADATA.IDEMPOTENCY_KEY] === idempotencyKey)
 }
 
 const createRefund = async ({
@@ -63,7 +63,7 @@ const createRefund = async ({
   const refund = await attemptExpected({
     expected: [
       {
-        matches: (error) => isPolarStatus(error, HTTP_STATUS.BAD_REQUEST, HTTP_STATUS.UNPROCESSABLE_CONTENT),
+        matches: (error) => isPolarStatus(error, HTTP.STATUS.BAD_REQUEST, HTTP.STATUS.UNPROCESSABLE_CONTENT),
         reason: ERROR_CODES.VALIDATION,
       },
     ],
@@ -72,13 +72,13 @@ const createRefund = async ({
       polar.refunds.create({
         ...details,
         amount: minorUnits,
-        metadata: { [ORDER_REFUND_METADATA.IDEMPOTENCY_KEY]: idempotencyKey },
+        metadata: { [ORDER.REFUND.METADATA.IDEMPOTENCY_KEY]: idempotencyKey },
         order_id: orderId,
       }),
   })
 
   if (refund.ok) {
-    await recordRequestAuditEvent({ action: AUDIT_LOG_ACTION.REFUND, actorId, targetId: orderId })
+    await recordRequestAuditEvent({ action: AUDIT_LOG.ACTION.REFUND, actorId, targetId: orderId })
 
     return refundOf(refund.value)
   }
@@ -93,7 +93,7 @@ export const refundOrder = createServerFn({ method: "POST" })
   .handler(async ({ context: { auth }, data }) => {
     const refunded = await holdLock({
       id: data.orderId,
-      lock: ORDER_REFUND_LOCK,
+      lock: ORDER.REFUND.LOCK,
       run: () => createRefund({ actorId: auth.user.id, options: data }),
     })
 
@@ -106,5 +106,5 @@ export const refundOrder = createServerFn({ method: "POST" })
 
 export const refundOrderMutation = mutationOptions({
   mutationFn: (data: Order["refundOrder"]) => refundOrder({ data }),
-  mutationKey: ORDER_MUTATION_KEYS.REFUND,
+  mutationKey: ORDER.MUTATION_KEYS.REFUND,
 })

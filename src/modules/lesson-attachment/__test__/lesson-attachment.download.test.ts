@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
-import { LESSON_ATTACHMENT_DOWNLOAD_TTL_SECONDS } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
+import { TIME } from "~/src/modules/_core/constants/time"
+import { LESSON_ATTACHMENT } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { SIGNED_DOWNLOAD_PATH, signDownload, verifyDownload } from "~/src/modules/lesson-attachment/lesson-attachment.download"
-import { attachmentObjectKey } from "~/src/modules/lesson-attachment/lesson-attachment.files"
+import { attachmentObjectKey } from "~/src/modules/lesson-attachment/lesson-attachment.utils"
 
 const SECRET = "a-test-secret-that-is-long-enough"
 const ATTACHMENT_ID = "0195a2b4-6c8d-7e9f-8a0b-00000000a0a1"
@@ -27,15 +27,17 @@ describe("attachment downloads", () => {
   it("signs a path to the file under the downloads prefix", async () => {
     const { path } = await signed()
 
-    expect(path).toMatch(new RegExp(`^${LESSON_ATTACHMENT_PATH_PREFIX}/[\\da-z]+\\.[\\da-f]{64}/${ATTACHMENT_ID}/${FILE_NAME}$`, "u"))
+    expect(path).toMatch(
+      new RegExp(`^${STATIC_FILES.PATH_PREFIX.LESSON_ATTACHMENT}/[\\da-z]+\\.[\\da-f]{64}/${ATTACHMENT_ID}/${FILE_NAME}$`, "u"),
+    )
   })
 
   it("expires at least the time to live later and accepts its own signature until then", async () => {
     const { expires, signature } = await signed()
-    const expiresAt = Number.parseInt(expires, 36) * MILLISECONDS_PER_SECOND
+    const expiresAt = Number.parseInt(expires, 36) * TIME.MILLISECONDS_PER_SECOND
     const claim = { attachmentId: ATTACHMENT_ID, expires, fileName: FILE_NAME, secret: SECRET, signature }
 
-    expect(expiresAt).toBeGreaterThanOrEqual(NOW + LESSON_ATTACHMENT_DOWNLOAD_TTL_SECONDS * MILLISECONDS_PER_SECOND)
+    expect(expiresAt).toBeGreaterThanOrEqual(NOW + LESSON_ATTACHMENT.DOWNLOAD_TTL_SECONDS * TIME.MILLISECONDS_PER_SECOND)
     await expect(verifyDownload({ ...claim, now: expiresAt - 1 })).resolves.toBe(true)
     await expect(verifyDownload({ ...claim, now: expiresAt })).resolves.toBe(false)
   })

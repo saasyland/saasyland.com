@@ -7,18 +7,18 @@ import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 import { licenseRow } from "~/src/modules/license/__test__/fixtures/license-row"
-import { LICENSE_MUTATION_KEYS, LICENSE_QUERY_KEYS, LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import type { deactivateLicenseMutation } from "~/src/modules/license/use-cases/deactivate-license"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 import type { getCurrentLicenseActivations } from "~/src/modules/license/use-cases/get-current-license-activations"
 
+import { reportElementSize } from "~/src/lib/testing/lib/element-size"
 import { present } from "~/src/lib/testing/lib/present"
-import { renderWithRouter } from "~/src/lib/testing/lib/render"
-import { reportElementSize } from "~/src/lib/testing/lib/resize-observer"
+import { renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { LicenseActivations } from "~/src/presentation/components/custom/app/license/license-activations"
 
@@ -34,7 +34,7 @@ vi.mock(import("~/src/modules/license/use-cases/get-current-license-activations"
   return { ...actual, licenseActivationsQuery: (input) => ({ ...actual.licenseActivationsQuery(input), queryFn: activationsMock }) }
 })
 vi.mock(import("~/src/modules/license/use-cases/deactivate-license"), () => ({
-  deactivateLicenseMutation: { mutationFn: deactivateMock, mutationKey: LICENSE_MUTATION_KEYS.DEACTIVATE },
+  deactivateLicenseMutation: { mutationFn: deactivateMock, mutationKey: LICENSE.MUTATION_KEYS.DEACTIVATE },
 }))
 
 const { activations: copy } = pagesLicenseMessages
@@ -59,13 +59,18 @@ const machine = ({ id, label }: { readonly id: string; readonly label: string })
 const renderActivations = () => {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } })
   queryClient.setQueryData(currentLicenseQuery.queryKey, {
-    license: licenseRow({ polarLicenseKeyId: POLAR_LICENSE_KEY_ID, tier: LICENSE_TIER.CORE }),
+    license: licenseRow({ polarLicenseKeyId: POLAR_LICENSE_KEY_ID, tier: LICENSE.TIER.CORE }),
   })
   const view = renderWithRouter({
     queryClient,
     ui: (
-      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
-        <LicenseActivations polarLicenseKeyId={POLAR_LICENSE_KEY_ID} tier={LICENSE_TIER.CORE} />
+      <IntlProvider
+        formats={I18N.FORMATS}
+        locale={I18N.SUPPORTED_LOCALE.EN_US}
+        messages={getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)}
+        timeZone={I18N.DEFAULT_TIMEZONE}
+      >
+        <LicenseActivations polarLicenseKeyId={POLAR_LICENSE_KEY_ID} tier={LICENSE.TIER.CORE} />
       </IntlProvider>
     ),
   })
@@ -74,7 +79,7 @@ const renderActivations = () => {
 }
 
 const freeSlotOf = (label: string): HTMLElement => {
-  const [row, ...others] = screen.getAllByRole("row").filter((item) => within(item).queryByText(label) !== null)
+  const [row, ...others] = screen.getAllByRole("row").filter((item) => within(item).queryByText(label))
 
   expect(others).toStrictEqual([])
 
@@ -91,10 +96,6 @@ beforeEach(() => {
   })
   deactivateMock.mockReset().mockResolvedValue({ deactivated: true })
   vi.spyOn(toast, "success").mockReturnValue(0)
-})
-
-afterEach(() => {
-  vi.restoreAllMocks()
 })
 
 describe("the machines on a narrow screen", () => {
@@ -129,7 +130,7 @@ describe("a licence whose key is gone while its machines show", () => {
   it("offers no slot to free", async () => {
     const { queryClient } = renderActivations()
     queryClient.setQueryData(currentLicenseQuery.queryKey, {
-      license: licenseRow({ polarLicenseKeyId: null, tier: LICENSE_TIER.CORE }),
+      license: licenseRow({ polarLicenseKeyId: null, tier: LICENSE.TIER.CORE }),
     })
 
     await expect(screen.findByText(LAPTOP)).resolves.toBeVisible()
@@ -253,7 +254,7 @@ describe("a read of the key that is still running when a slot is freed", () => {
     await user.click(confirmIn(copy.confirm.action))
     const replicaRead = Promise.withResolvers<Awaited<ReturnType<typeof getCurrentLicenseActivations>>>()
     activationsMock.mockReturnValueOnce(replicaRead.promise)
-    const refetch = queryClient.refetchQueries({ queryKey: LICENSE_QUERY_KEYS.ACTIVATIONS })
+    const refetch = queryClient.refetchQueries({ queryKey: LICENSE.QUERY_KEYS.ACTIVATIONS })
     await act(async () => {
       deactivation.resolve({ deactivated: true })
       await deactivation.promise
@@ -270,9 +271,9 @@ describe("a read of the key that is still running when a slot is freed", () => {
       await refetch
     })
 
-    expect(queryClient.getQueriesData({ queryKey: LICENSE_QUERY_KEYS.ACTIVATIONS })).toStrictEqual([
+    expect(queryClient.getQueriesData({ queryKey: LICENSE.QUERY_KEYS.ACTIVATIONS })).toStrictEqual([
       [
-        [...LICENSE_QUERY_KEYS.ACTIVATIONS, POLAR_LICENSE_KEY_ID, LICENSE_TIER.CORE],
+        [...LICENSE.QUERY_KEYS.ACTIVATIONS, POLAR_LICENSE_KEY_ID, LICENSE.TIER.CORE],
         { activations: [machine({ id: "activation-2", label: WORKSTATION })], limitActivations: LIMIT, outcome: READ_OUTCOME.READY },
       ],
     ])
@@ -284,7 +285,7 @@ describe("a read of the key that is still running when a slot is freed", () => {
 
 describe("when Polar does not answer", () => {
   it("says the machines could not be read and keeps the tier's machine limit, with nothing to free", async () => {
-    activationsMock.mockReset().mockResolvedValue({ activations: [], limitActivations: LIMIT, outcome: READ_OUTCOME.UNAVAILABLE })
+    activationsMock.mockReset().mockResolvedValue({ limitActivations: LIMIT, outcome: READ_OUTCOME.UNAVAILABLE })
     renderActivations()
 
     const status = await screen.findByRole("status")

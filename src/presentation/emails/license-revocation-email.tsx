@@ -1,14 +1,16 @@
 import type { JSX } from "react"
 
-import { Section } from "react-email"
-import { createFormatter, createTranslator } from "use-intl"
+import { useLocale, useTranslations } from "use-intl"
 
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import type { CurrencyCode } from "~/src/modules/_core/constants/currency"
-import type { LicenseUpgradeNotice, RevokedLicenseStatus } from "~/src/modules/license/license.constants"
+import type { Currency } from "~/src/modules/_core/types/currency"
+import type { License } from "~/src/modules/license/license.types"
 
-import type emailMessages from "~/messages/en-US/emails.license-revocation-email.json"
+import { useFormat } from "~/src/hooks/intl/use-format"
+
+import { localizedUrl } from "~/src/lib/seo/seo"
+
 import { EmailBrandHeader } from "~/src/presentation/emails/_components/email-brand-header"
 import { EmailButton } from "~/src/presentation/emails/_components/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/_components/email-fallback-link"
@@ -16,70 +18,56 @@ import { EmailHeading } from "~/src/presentation/emails/_components/email-headin
 import { EmailLayout } from "~/src/presentation/emails/_components/email-layout"
 import { CONTACT_EMAIL_TAGS, emailLinkTag } from "~/src/presentation/emails/_components/email-link-tags"
 import { EmailText } from "~/src/presentation/emails/_components/email-text"
+import { ROUTES } from "~/src/routes"
 
-export const LICENSE_REVOCATION_EMAIL_NAMESPACE = "emails.license-revocation-email"
-
-export interface LicenseRevocationLinks {
-  readonly account: string
-  readonly licence: string
-  readonly refunds: string
-}
-
-export interface KeptLicense {
-  readonly machines: number
-  readonly tierName: string
-}
-
-type LicenseNotice = { readonly status: RevokedLicenseStatus } | { readonly kept: KeptLicense; readonly status: LicenseUpgradeNotice }
-
-type LicenseRevocationEmailProps = LicenseNotice & {
-  readonly links: LicenseRevocationLinks
-  readonly locale: SupportedLocale
-  readonly messages: typeof emailMessages
+interface LicenseRevocationEmailProps {
+  readonly amount: number
+  readonly baseUrl: string
+  readonly currency: Currency["code"]
+  readonly kept?: { readonly fromTier: string; readonly machines: number }
   readonly orderedAt: Date
   readonly reference: string
-  readonly refunded: Readonly<{ amount: number; currency: CurrencyCode }>
+  readonly status: License["revokedStatus"] | License["upgradeNotice"]
   readonly tierName: string
 }
 
 export const LicenseRevocationEmail = ({
-  links,
-  locale,
-  messages,
+  amount,
+  baseUrl,
+  currency,
+  kept,
   orderedAt,
   reference,
-  refunded,
+  status,
   tierName,
-  ...notice
-}: Readonly<LicenseRevocationEmailProps>): JSX.Element => {
-  const { status } = notice
-  const format = createFormatter({ formats: I18N.FORMATS, locale, timeZone: I18N.DEFAULT_TIMEZONE })
-  const t = createTranslator({
-    locale,
-    messages: { emails: { "license-revocation-email": messages } },
-    namespace: LICENSE_REVOCATION_EMAIL_NAMESPACE,
-  })
+}: LicenseRevocationEmailProps): JSX.Element => {
+  const t = useTranslations("emails.license-revocation-email")
+  const format = useFormat()
+  const locale = useLocale()
 
-  const heading = t(`${status}.heading`, { tier: tierName })
-  const amount = format.number(refunded.amount, { currency: refunded.currency, style: "currency" })
+  const licenseUrl = localizedUrl({ baseUrl, locale, pathname: ROUTES.APP.LICENSE })
 
   return (
-    <EmailLayout lang={locale} preview={heading}>
+    <EmailLayout preview={t(`${status}.heading`, { tier: tierName })}>
       <EmailBrandHeader />
-      <Section>
-        <EmailHeading>{heading}</EmailHeading>
-        <EmailText>{t(`${status}.details`, { amount, date: format.dateTime(orderedAt, "calendarDate"), reference })}</EmailText>
-        <EmailText variant="lead">
-          {t.rich(`${status}.effect`, {
-            ...("kept" in notice && { fromTier: notice.kept.tierName, machines: notice.kept.machines }),
-            licence: emailLinkTag(links.licence),
-            refunds: emailLinkTag(links.refunds),
-          })}
-        </EmailText>
-        <EmailButton href={links.account}>{t("button")}</EmailButton>
-        <EmailFallbackLink url={links.account}>{t("fallback")}</EmailFallbackLink>
-        <EmailText variant="note">{t.rich("contact", CONTACT_EMAIL_TAGS)}</EmailText>
-      </Section>
+      <EmailHeading>{t(`${status}.heading`, { tier: tierName })}</EmailHeading>
+      <EmailText>
+        {t(`${status}.details`, {
+          amount: format.currency({ amount, currency }),
+          date: format.date({ format: I18N.FORMATS.dateTime.calendarDate, value: orderedAt }),
+          reference,
+        })}
+      </EmailText>
+      <EmailText variant="lead">
+        {t.rich(`${status}.effect`, {
+          ...kept,
+          licence: emailLinkTag(localizedUrl({ baseUrl, locale, pathname: ROUTES.LICENCE })),
+          refunds: emailLinkTag(localizedUrl({ baseUrl, locale, pathname: ROUTES.REFUNDS })),
+        })}
+      </EmailText>
+      <EmailButton href={licenseUrl}>{t("button")}</EmailButton>
+      <EmailFallbackLink url={licenseUrl}>{t("fallback")}</EmailFallbackLink>
+      <EmailText variant="note">{t.rich("contact", CONTACT_EMAIL_TAGS)}</EmailText>
     </EmailLayout>
   )
 }

@@ -1,19 +1,20 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { GITHUB_MAIN_BRANCH, GITHUB_REPOSITORY } from "~/src/integrations/github/github.constants"
+import { GITHUB } from "~/src/integrations/github/github.constants"
 
-import { COMMIT_EMOJIS } from "~/src/lib/git-hooks/commit-rules"
+import { GIT_HOOKS } from "~/src/modules/_core/constants/git-hooks"
+
 import { branchCommand, footerReferences, namedBranch, referenceText, titleReference } from "~/src/lib/git-hooks/issue-links"
 
 const ISSUE = 1043
 const OTHER_ISSUE = 129
 const OTHER_REPOSITORY = "cli"
 const TITLE = "🐛 fix(auth): keep the locale"
-const HERE = { issue: ISSUE, repository: GITHUB_REPOSITORY.NAME }
+const HERE = { issue: ISSUE, repository: GITHUB.REPOSITORY.NAME }
 const ELSEWHERE = { issue: OTHER_ISSUE, repository: OTHER_REPOSITORY }
-const ELSEWHERE_TEXT = `${GITHUB_REPOSITORY.OWNER}/${OTHER_REPOSITORY}#${OTHER_ISSUE}`
+const ELSEWHERE_TEXT = `${GITHUB.REPOSITORY.OWNER}/${OTHER_REPOSITORY}#${OTHER_ISSUE}`
 
-describe("titleReference", () => {
+describe(titleReference, () => {
   it("reads the issue at the end of a title, of this repository or of another one of its owner", () => {
     expect(titleReference(`${TITLE} (#${ISSUE})`)).toStrictEqual(HERE)
     expect(titleReference(`${TITLE} (${ELSEWHERE_TEXT})`)).toStrictEqual(ELSEWHERE)
@@ -32,7 +33,7 @@ describe("titleReference", () => {
   })
 })
 
-describe("footerReferences", () => {
+describe(footerReferences, () => {
   it("reads each Refs footer line, for an issue of this repository or of another one of its owner", () => {
     expect(footerReferences(`${TITLE}\n\nThe link carries the locale.\n\nRefs #${ISSUE}\nRefs ${ELSEWHERE_TEXT}  \n`)).toStrictEqual([
       HERE,
@@ -63,7 +64,7 @@ describe("footerReferences", () => {
   })
 })
 
-describe("referenceText", () => {
+describe(referenceText, () => {
   it("writes an issue of this repository as #<issue>, one of another repository with its full name, and an unknown one as a placeholder", () => {
     expect(referenceText(HERE)).toBe(`#${ISSUE}`)
     expect(referenceText(ELSEWHERE)).toBe(ELSEWHERE_TEXT)
@@ -71,13 +72,13 @@ describe("referenceText", () => {
   })
 })
 
-describe("namedBranch", () => {
-  it.each(Object.keys(COMMIT_EMOJIS))("reads the issue of a branch of the type %s", (type) => {
+describe(namedBranch, () => {
+  it.each(Object.keys(GIT_HOOKS.COMMIT_EMOJIS))("reads the issue of a branch of the type %s", (type) => {
     expect(namedBranch(`${type}/${ISSUE}-sonarqube-link-2`)).toStrictEqual({ issue: ISSUE, type })
   })
 
   it.each([
-    GITHUB_MAIN_BRANCH,
+    GITHUB.MAIN_BRANCH,
     "",
     "fix/sonarqube-link",
     "fix/1043",
@@ -94,7 +95,7 @@ describe("namedBranch", () => {
   })
 })
 
-describe("branchCommand", () => {
+describe(branchCommand, () => {
   it.each([
     ["fix/editor-link", "git branch -m fix/editor-link fix/1043-editor-link"],
     ["docs/1042-editor-link", "git branch -m docs/1042-editor-link docs/1043-editor-link"],
@@ -106,7 +107,7 @@ describe("branchCommand", () => {
   })
 
   it("starts a new branch from main, which nobody renames", () => {
-    expect(branchCommand({ branch: GITHUB_MAIN_BRANCH, reference: HERE, title: TITLE })).toBe("git switch -c fix/1043-<short-name>")
+    expect(branchCommand({ branch: GITHUB.MAIN_BRANCH, reference: HERE, title: TITLE })).toBe("git switch -c fix/1043-<short-name>")
   })
 
   it("leaves a placeholder for a type and an issue that neither the branch nor the title names", () => {

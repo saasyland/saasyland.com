@@ -3,7 +3,7 @@ import { createServerFn } from "@tanstack/react-start"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 
-import { LICENSE_POLL_MS, LICENSE_QUERY_KEYS, LICENSE_STATUS } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 
@@ -21,20 +21,20 @@ export const getCurrentLicense = createServerFn({ method: "GET" })
     return { license: undefined }
   })
 
-export const currentLicenseQuery = queryOptions({ queryFn: () => getCurrentLicense(), queryKey: LICENSE_QUERY_KEYS.CURRENT })
+export const currentLicenseQuery = queryOptions({ queryFn: () => getCurrentLicense(), queryKey: LICENSE.QUERY_KEYS.CURRENT })
 
 const setupPollInterval = (
   license: Pick<License["select"], "activatedAt" | "deliveredAt" | "polarLicenseKeyId" | "status"> | undefined,
 ): number | false => {
-  if (license?.status !== LICENSE_STATUS.ACTIVE) {
+  if (license?.status !== LICENSE.STATUS.ACTIVE) {
     return false
   }
 
   if (license.polarLicenseKeyId) {
-    return license.activatedAt && license.deliveredAt ? false : LICENSE_POLL_MS.SETUP
+    return license.activatedAt && license.deliveredAt ? false : LICENSE.POLL_MS.SETUP
   }
 
-  return LICENSE_POLL_MS.KEY
+  return LICENSE.POLL_MS.KEY
 }
 
 export const licenseSetupQuery = queryOptions({

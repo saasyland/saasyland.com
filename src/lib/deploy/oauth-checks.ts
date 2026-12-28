@@ -1,28 +1,24 @@
-import * as zod from "zod"
-
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { oauthCallbackPath } from "~/src/integrations/better-auth/auth.oauth"
 
-import { OAUTH_CLIENTS, OAUTH_PROVIDERS } from "~/src/data/auth"
-
-import type { LiveSitePost } from "~/src/lib/deploy/deployment"
+import type { LiveSite } from "~/src/modules/_core/types/live-site"
+import { liveSiteZodSchemas } from "~/src/modules/_core/zod/live-site"
 
 import { ROUTES } from "~/src/routes"
 
-type OAuthProvider = (typeof OAUTH_PROVIDERS)[number]
+type OAuthProvider = (typeof AUTH.OAUTH.PROVIDERS)[number]
 
 const AUTHORIZE_PARAM = {
   CLIENT_ID: "client_id",
   REDIRECT_URI: "redirect_uri",
 } as const
 
-const signInResponseSchema = zod.object({ url: zod.url() })
-
 const findSignInProblems =
   ({ id, name }: OAuthProvider) =>
   ({ answer, origin }: { readonly answer: unknown; readonly origin: string }): readonly string[] => {
-    const signIn = signInResponseSchema.safeParse(answer)
+    const signIn = liveSiteZodSchemas.signInResponse.safeParse(answer)
     if (signIn.success) {
-      const { authorizeOrigin, clientIdFormat } = OAUTH_CLIENTS[id]
+      const { authorizeOrigin, clientIdFormat } = AUTH.OAUTH.CLIENTS[id]
       const authorize = new URL(signIn.data.url)
       const redirectUri = `${origin}${oauthCallbackPath(id)}`
 
@@ -44,7 +40,7 @@ const findSignInProblems =
     return ["the answer carries no authorize URL"]
   }
 
-export const signInPost = (provider: OAuthProvider): LiveSitePost => ({
+export const signInPost = (provider: OAuthProvider): LiveSite["post"] => ({
   body: { callbackURL: ROUTES.AUTH.CALLBACK, errorCallbackURL: ROUTES.AUTH.SIGN_IN, provider: provider.id },
   findProblems: findSignInProblems(provider),
   name: `${provider.name} sign-in`,
@@ -57,18 +53,18 @@ export const verifyAuth = ({
   readonly file: string
   readonly values: Readonly<Record<string, string | undefined>>
 }): string => {
-  const clients = OAUTH_PROVIDERS.map(({ id, name }) => {
-    const { clientIdFormat, clientIdVariable } = OAUTH_CLIENTS[id]
+  const clients = AUTH.OAUTH.PROVIDERS.map(({ id, name }) => {
+    const { clientIdFormat, clientIdVariable } = AUTH.OAUTH.CLIENTS[id]
 
     return { name, valid: clientIdFormat.test(values[clientIdVariable] ?? ""), variable: clientIdVariable }
   })
   const problems = clients
     .filter(({ valid }) => !valid)
     .map(({ name, variable }) => `${variable} in ${file} is not a ${name} OAuth client ID.`)
-    .join("\n")
+  const [problem] = problems
 
-  if (problems !== "") {
-    throw new Error(problems)
+  if (problem) {
+    throw new Error(problems.join("\n"))
   }
 
   return clients.map(({ name, variable }) => `${variable} in ${file} is a ${name} OAuth client ID.`).join("\n")

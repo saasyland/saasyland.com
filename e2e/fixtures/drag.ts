@@ -1,6 +1,6 @@
 import type { Locator } from "@playwright/test"
-import assert from "node:assert/strict"
 
+import { boxOf } from "~/e2e/fixtures/box"
 import { expect } from "~/e2e/fixtures/test"
 
 interface Point {
@@ -8,14 +8,8 @@ interface Point {
   readonly y: number
 }
 
-interface DragPoints {
-  readonly from: Point
-  readonly to: Point
-}
-
 const centreInScroller = async ({ source, target }: { readonly source: Locator; readonly target: Locator }): Promise<void> => {
-  const [first, second] = await Promise.all([source.boundingBox(), target.boundingBox()])
-  assert.ok(first && second)
+  const [first, second] = await Promise.all([boxOf(source), boxOf(target)])
 
   const middle = (Math.min(first.y, second.y) + Math.max(first.y + first.height, second.y + second.height)) / 2
   await source.evaluate((element, centre) => {
@@ -36,7 +30,10 @@ export const dragOnto = async ({
   source,
   target,
 }: {
-  readonly dragPoints: DragPoints
+  readonly dragPoints: {
+    readonly from: Point
+    readonly to: Point
+  }
   readonly source: Locator
   readonly target: Locator
 }): Promise<void> => {

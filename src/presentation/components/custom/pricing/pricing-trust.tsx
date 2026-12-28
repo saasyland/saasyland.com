@@ -4,8 +4,8 @@ import { Link } from "@tanstack/react-router"
 import { BadgeCheck, FlaskConical, Receipt, RotateCcw } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { PRICING_TRUST_ITEMS } from "~/src/data/license"
-import { REFUND_TERMS } from "~/src/data/refunds"
+import { PRICING } from "~/src/modules/_core/constants/pricing"
+import { REFUND_TERMS } from "~/src/modules/_core/constants/refund-terms"
 
 import { ROUTES } from "~/src/routes"
 
@@ -29,7 +29,7 @@ export const PricingTrust = (): JSX.Element => {
 
   return (
     <ul className="mt-6 grid gap-x-8 gap-y-4 sm:grid-cols-2">
-      {PRICING_TRUST_ITEMS.map((id) => {
+      {PRICING.TRUST_ITEMS.map((id) => {
         const Icon = TRUST_ICONS[id]
 
         return (

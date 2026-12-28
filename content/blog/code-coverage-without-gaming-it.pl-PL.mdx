@@ -144,7 +144,7 @@ Próg w konfiguracji saasyland.com jest ustawiony na maksimum we wszystkich czte
 
 W lipcu próg przechodził na maksimum, choć mierzył jeden plik źródłowy na pięć. Po przejściu na TanStack Start mierzył jeden na trzy, bo nowe pliki tras i pięć folderów komponentów UI wykluczono, zamiast je przetestować. 12 września jeden commit usunął czternaście wykluczeń i dodał 32 pliki testów. W żadnym z tych miesięcy próg się nie zmienił. Liczba w raporcie każdego dnia była prawdziwa, a znaczyła trzy różne rzeczy.
 
-Dziś próg mierzy pokrycie w <RepositoryFact name="coverageFiles" /> plikach źródłowych i pomija <RepositoryFact name="coverageExclude" />. Każde wykluczenie to kategoria, a nie folder trudnego kodu: same testy, pliki deklaracji, wygenerowane drzewo tras, wygenerowane typy komunikatów, prymitywy shadcn skopiowane do repozytorium, platforma testowa i punkt wejścia kolekcji Fumadocs, który wczyta tylko build MDX w Vite. Dokumentacja wyświetla tę listę prosto z konfiguracji, więc jej zmiana pojawia się na [stronie o pokryciu testami](/docs/testing/coverage) bez potrzeby pamiętania o edycji strony.
+Dziś próg mierzy pokrycie w <RepositoryFact name="coverageFiles" /> plikach źródłowych i pomija <RepositoryFact name="coverageExclude" />. Każde wykluczenie to kategoria, a nie folder trudnego kodu: same testy, pliki deklaracji, wygenerowane drzewo tras, wygenerowane typy komunikatów, prymitywy shadcn skopiowane do repozytorium, pliki pomocnicze testów i punkt wejścia kolekcji Fumadocs, który wczyta tylko build MDX w Vite. Dokumentacja wyświetla tę listę prosto z konfiguracji, więc jej zmiana pojawia się na [stronie o pokryciu testami](/docs/testing/coverage) bez potrzeby pamiętania o edycji strony.
 
 ### Zasady dla mianownika
 
@@ -197,17 +197,21 @@ Przy każdej niepokrytej gałęzi zadaj jedno pytanie: **jakie dane wejściowe s
 
 ### Jak to wygląda w naszym kodzie
 
-**Pole wyboru, które zawsze ma wartość.** #302 przeniósł każdy formularz panelu administracyjnego z treścią w wielu językach na jedno pole wyboru języka z wyszukiwaniem. `Select` z React Aria przekazuje swojej funkcji obsługi `onChange` klucz, który może być `null`, z myślą o polach wyboru, które da się wyczyścić; to pole zawsze ma wartość. Pierwszy przebieg pokrycia zatrzymał się na 99,97% gałęzi, na gałęzi dla klucza `null`, a scalona kontrola pokrycia w CI na 99,96%. Żaden test nie mógł wybrać klucza, którego nie ma, bez podrabiania komponentu. Poprawka parsuje klucz tym samym schematem, który waliduje każdy język, i jednym wyrażeniem mówi, co zrobiłby niemożliwy klucz: nic.
+**Pole wyboru, które zawsze ma wartość.** #302 przeniósł każdy formularz panelu administracyjnego z treścią w wielu językach na jedno pole wyboru języka z wyszukiwaniem. `Select` z React Aria przekazuje swojej funkcji obsługi `onChange` klucz, który może być `null`, z myślą o polach wyboru, które da się wyczyścić; to pole zawsze ma wartość. Pierwszy przebieg pokrycia zatrzymał się na 99,97% gałęzi, na gałęzi dla klucza `null`, a scalona kontrola pokrycia w CI na 99,96%. Żaden test nie mógł wybrać klucza, którego nie ma, bez podrabiania komponentu. Poprawka szuka klucza wśród języków, które pokazuje to pole, i wyświetla znaleziony, więc niemożliwy klucz nie pasuje do żadnego i nic nie robi.
 
 ```tsx title="src/presentation/components/custom/admin/form-languages-picker.tsx"
-languages.setLocale(localeField.catch(languages.locale).parse(key))
+      onChange={(key) => {
+        for (const { id } of languages.statuses.filter((status) => status.id === key)) {
+          languages.showLocale(id)
+        }
+      }}
 ```
 
 **Cena, która zawsze istnieje.** Do #346 cena przejścia na wyższy pakiet zwracała `undefined` w dwóch wczesnych powrotach, jednym dla licencji, która nie jest aktywna albo nie ma zamówienia, i drugim dla pakietu, który nie jest wyższy, a obie funkcje, które ją wywoływały, niosły to `undefined` dalej, każda z własną gałęzią:
 
 ```ts
 export const upgradePrice = async (license: License["select"] | undefined, tier: LicenseTier, headers: Headers): Promise<UpgradePrice | undefined> => {
-  if (license?.status !== LICENSE_STATUS.ACTIVE || license.polarOrderId === null || license.polarLicenseKeyId === null) {
+  if (license?.status !== LICENSE.STATUS.ACTIVE || license.polarOrderId === null || license.polarLicenseKeyId === null) {
     return undefined
   }
   if (!isUpgrade(license.tier, tier)) {
@@ -215,11 +219,11 @@ export const upgradePrice = async (license: License["select"] | undefined, tier:
   }
 ```
 
-Teraz jeden strażnik typu mówi, kiedy przejście na wyższy pakiet jest możliwe, funkcje wywołujące rozstrzygają to raz, a `upgradePrice` przyjmuje `UpgradableLicense` i zawsze zwraca cenę. Gałęzie z `undefined` w funkcjach wywołujących zniknęły, bo typ już na nie nie pozwala:
+Teraz jeden strażnik typu mówi, kiedy przejście na wyższy pakiet jest możliwe, funkcje wywołujące rozstrzygają to raz, a `upgradePrice` przyjmuje `License["upgradable"]` i zawsze zwraca cenę. Gałęzie z `undefined` w funkcjach wywołujących zniknęły, bo typ już na nie nie pozwala:
 
-```ts title="src/modules/license/license.upgrades.ts"
-export const canUpgrade = (license: License["select"] | undefined, tier: LicenseTier): license is UpgradableLicense =>
-  license?.status === LICENSE_STATUS.ACTIVE &&
+```ts title="src/modules/license/license.utils.ts"
+export const canUpgrade = (license: License["select"] | undefined, tier: License["select"]["tier"]): license is License["upgradable"] =>
+  license?.status === LICENSE.STATUS.ACTIVE &&
   Boolean(license.polarOrderId) &&
   Boolean(license.polarLicenseKeyId) &&
   isUpgrade({ from: license.tier, to: tier })
@@ -252,14 +256,12 @@ Zaślepka zastępuje coś prawdziwego czymś, co odpowiada tak, jak potrzebuje t
 Pobłażliwe zaślepki zastąpiła atrapa każdego dostawcy, która sprawdza to, co sprawdza dostawca. Każdy test Vitest zastępuje `fetch` routerem, który kieruje żądania do tych atrap. Atrapa Resend waliduje każde żądanie ścisłym schematem, którego typy pochodzą z modelu żądania z SDK Resend, odrzuca klucz idempotencji spoza zakresu od 1 do 256 znaków i odpowiada kodem 409, gdy ten sam klucz zostaje użyty dla innego e-maila, tak jak Resend. Atrapa Polara odrzuca produkt albo rabat, którego organizacja nie ma. Host, którego nie obsługuje żadna atrapa, zawodzi tak jak sieć bez połączenia. A żądanie, które dostawca by odrzucił, oblewa test, nawet jeśli testowany kod połknął błąd, jak robi to e-mail wysyłany w tle:
 
 ```ts title="src/lib/testing/setup.ts"
-afterEach(() => {
-  destroyAnnouncer()
-
+const expectNoProviderRefusals = (): void => {
   expect(takeProviderRefusals(), "requests a provider would refuse").toStrictEqual([])
-})
+}
 ```
 
-Ten ostatni wiersz najbardziej warto skopiować. Pobłażliwy mock pozwala kodowi wysłać cokolwiek i poświadcza wynik. Ścisła atrapa sprawia, że test nie przechodzi na tym samym żądaniu, na którym nie przeszłaby produkcja, niezależnie od tego, czy autor testu pomyślał, żeby to sprawdzić.
+To sprawdzenie działa po każdym teście i właśnie je najbardziej warto skopiować. Pobłażliwy mock pozwala kodowi wysłać cokolwiek i poświadcza wynik. Ścisła atrapa sprawia, że test nie przechodzi na tym samym żądaniu, na którym nie przeszłaby produkcja, niezależnie od tego, czy autor testu pomyślał, żeby to sprawdzić.
 
 Zasady, których się trzymamy i które da się przenieść na każdy stack:
 
@@ -310,7 +312,7 @@ Pierwsza droga jest mechaniczna, więc zamyka ją kontrola. Druga jest widoczna,
 
 **Poprawka błędu zaczyna się od testu, który nie przechodzi.** Własny przewodnik Anthropic po Claude Code podaje prompt do skopiowania: „napisz test, który odtwarza błąd i nie przechodzi, a potem napraw błąd”. Nasze pull requesty podają czerwoną połowę jako dowód: #95 sprawdził, że jego testy „nie przechodzą przy starym formacie klucza”, #201 wymienia dokładne niepowodzenia swoich dwóch nowych testów przeglądarkowych na buildzie bez poprawki, a #141 wstrzymał ładowanie chunków dokumentacji, żeby za każdym razem odtworzyć niestabilną nawigację, a potem pokazał, że test bez poprawki nie przechodzi, a z nią przechodzi trzy razy na trzy. Test, który nigdy nie zawiódł, nigdy niczego nie udowodnił.
 
-**Sprawdzaj nazwami z kodu, a to, co trafia do bazy, zapisuj wprost.** Nasze testy sprawdzają wyniki stałymi, których używa kod, `COURSE_STATUS.DRAFT` zamiast `"draft"`, więc zmieniona wartość nie może zostawić testu, który sprawdza starą. Jest w tym pułapka: test, który wylicza oczekiwaną wartość tak samo jak kod, przechodzi bez względu na to, co robi kod. Dlatego wartości, które opuszczają kod, czyli te zapisywane w bazie danych, są wpisane wprost raz, w testach schematów: `expect(LICENSE_STATUSES).toStrictEqual(["active", "revoked", "refunded"])` nie przechodzi, gdy status zmienia się bez migracji.
+**Sprawdzaj nazwami z kodu, a to, co trafia do bazy, zapisuj wprost.** Nasze testy sprawdzają wyniki stałymi, których używa kod, `COURSE.STATUS.DRAFT` zamiast `"draft"`, więc zmieniona wartość nie może zostawić testu, który sprawdza starą. Jest w tym pułapka: test, który wylicza oczekiwaną wartość tak samo jak kod, przechodzi bez względu na to, co robi kod. Dlatego wartości, które opuszczają kod, czyli te zapisywane w bazie danych, są wpisane wprost raz, w testach schematów: `expect(LICENSE.STATUSES).toStrictEqual(["active", "revoked", "refunded"])` nie przechodzi, gdy status zmienia się bez migracji.
 
 **Testuj stronę, która musi zostać odrzucona.** Każde uprawnienie jest testowane zarówno z konta, które musi zostać zatrzymane, jak i z tego, które musi przejść, w testach nazwanych na przykład `it("is for staff only")`. Test samej dozwolonej ścieżki pokrywa sprawdzenie i niczego o nim nie dowodzi.
 
@@ -324,18 +326,18 @@ Pokrycie mówi, że linia się wykonała. Testy mutacyjne zadają pytanie, któr
 
 Testów mutacyjnych nie uruchamiamy jeszcze w CI; nasza [strona o pokryciu testami](/docs/testing/coverage) wymienia je jako planowane. Na potrzeby tego wpisu 1 grudnia 2026 przeprowadziliśmy ręczną próbę na czterech modułach, których błędy kosztowałyby klienta pieniądze albo pozbawiłyby odwiedzającego strony: krótki skrypt wprowadza do modułu po jednej zmianie operatora, uruchamia własny plik testów tego modułu, zapisuje, czy któryś test nie przeszedł, i przywraca plik. Zmienia porównania, `&&` i `||`, arytmetykę, zaokrąglanie przez `Math`, `??` oraz branie pierwszego albo ostatniego elementu listy, a importy i deklaracje typów zostawia w spokoju. Przed próbą wszystkie cztery moduły były pokryte na maksimum.
 
-| Moduł                      | Co rozstrzyga                                                                 | Mutanty | Zabite | Przeżyły |
-| -------------------------- | ----------------------------------------------------------------------------- | ------- | ------ | -------- |
-| `license.refunds.ts`       | Czy za zakup można jeszcze zwrócić pieniądze, a jeśli nie, to dlaczego        | 10      | 10     | 0        |
-| `license.upgrade-price.ts` | Ile kosztuje przejście na wyższy pakiet po odliczeniu wcześniejszych zamówień | 9       | 8      | 1        |
-| `robots.ts`                | Która reguła pliku `robots.txt` wygrywa dla danej ścieżki                     | 10      | 10     | 0        |
-| `license.pricing.ts`       | Ceny regionalne i oferta pokazywana odwiedzającemu                            | 18      | 16     | 2        |
+| Moduł                 | Co rozstrzyga                                                                 | Mutanty | Zabite | Przeżyły |
+| --------------------- | ----------------------------------------------------------------------------- | ------- | ------ | -------- |
+| `license.refunds.ts`  | Czy za zakup można jeszcze zwrócić pieniądze, a jeśli nie, to dlaczego        | 10      | 10     | 0        |
+| `license.checkout.ts` | Ile kosztuje przejście na wyższy pakiet po odliczeniu wcześniejszych zamówień | 9       | 8      | 1        |
+| `robots.ts`           | Która reguła pliku `robots.txt` wygrywa dla danej ścieżki                     | 10      | 10     | 0        |
+| `license.pricing.ts`  | Ceny regionalne i oferta pokazywana odwiedzającemu                            | 18      | 16     | 2        |
 
 Testy zabiły 44 z 47 mutantów, czyli około 94%. Najciekawsze są trzy, które przeżyły, bo to dokładnie dwie rzeczy, którymi może okazać się mutant, który przeżył.
 
-**Brakująca asercja.** W cenie przejścia na wyższy pakiet przeżyła zamiana `remaining < POLAR_MINIMUM_PRICE_AMOUNT` na `<=`. Polar odrzuca cenę poniżej swojego minimum, więc przejście na wyższy pakiet, przy którym do zapłaty zostaje mniej niż minimum, jest darmowe, i test to sprawdzał: gdy do zapłaty zostaje o jeden cent mniej niż minimum, kwota wynosi zero. Nic nie sprawdzało samej granicy, przy której do zapłaty zostaje dokładnie minimum, a klient powinien je zapłacić. Z tym mutantem taki klient przeszedłby na wyższy pakiet za darmo, a przez cały czas każda linia i gałąź funkcji była pokryta. Pull request, który publikuje ten wpis, dodaje brakujący test, „charges Polar's minimum price when exactly that much is left to pay”, a my sprawdziliśmy, że z mutantem test nie przechodzi, a bez niego przechodzi.
+**Brakująca asercja.** W cenie przejścia na wyższy pakiet przeżyła zamiana `remaining < POLAR.PRICE.MINIMUM_AMOUNT` na `<=`. Polar odrzuca cenę poniżej swojego minimum, więc przejście na wyższy pakiet, przy którym do zapłaty zostaje mniej niż minimum, jest darmowe, i test to sprawdzał: gdy do zapłaty zostaje o jeden cent mniej niż minimum, kwota wynosi zero. Nic nie sprawdzało samej granicy, przy której do zapłaty zostaje dokładnie minimum, a klient powinien je zapłacić. Z tym mutantem taki klient przeszedłby na wyższy pakiet za darmo, a przez cały czas każda linia i gałąź funkcji była pokryta. Pull request, który publikuje ten wpis, dodaje brakujący test, „charges Polar's minimum price when exactly that much is left to pay”, a my sprawdziliśmy, że z mutantem test nie przechodzi, a bez niego przechodzi.
 
-**Zmiana, która na dziś nie ma znaczenia.** W cenach regionalnych `Math.round(multiplier * PPP_PERCENT)` przetrwało zamianę na `Math.floor`, w dwóch miejscach. Przy mnożnikach, które tabela ma dziś, każdy iloczyn jest liczbą całkowitą, więc obie funkcje zwracają tę samą wartość i żaden test nie może ich odróżnić. Zaokrąglenie jest tam ze względu na arytmetykę zmiennoprzecinkową: w JavaScripcie `0.57 * 100` to `56.99999999999999`, co `Math.floor` zamienia na 56. Mutant jest równoważny dla dzisiejszych danych i błędny dla mnożnika, który ktoś może dodać jutro. Czystsza poprawka to ta, którą ten wpis zaleca dla nieosiągalnych gałęzi: trzymać tabelę w pełnych procentach, żeby nie było czego zaokrąglać. Tej zmiany jeszcze nie wprowadziliśmy.
+**Zmiana, która na dziś nie ma znaczenia.** W cenach regionalnych `Math.round(multiplier * LICENSE.PPP.PERCENT)` przetrwało zamianę na `Math.floor`, w dwóch miejscach. Przy mnożnikach, które tabela ma dziś, każdy iloczyn jest liczbą całkowitą, więc obie funkcje zwracają tę samą wartość i żaden test nie może ich odróżnić. Zaokrąglenie jest tam ze względu na arytmetykę zmiennoprzecinkową: w JavaScripcie `0.57 * 100` to `56.99999999999999`, co `Math.floor` zamienia na 56. Mutant jest równoważny dla dzisiejszych danych i błędny dla mnożnika, który ktoś może dodać jutro. Czystsza poprawka to ta, którą ten wpis zaleca dla nieosiągalnych gałęzi: trzymać tabelę w pełnych procentach, żeby nie było czego zaokrąglać. Tej zmiany jeszcze nie wprowadziliśmy.
 
 Dwie rzeczy da się przenieść na każdą bazę kodu. Próba zajęła kilka minut, na laptopie, który inni agenci cały czas obciążali, więc nie ma powodu czekać na pełną konfigurację testów mutacyjnych, zanim zada się to pytanie kodowi, który ma największe znaczenie. A luka, którą wykryła, to wartość graniczna, czyli rodzaj testu, o który pokrycie nigdy nie poprosi, bo linia z `<` wykonuje się bez względu na to, czy ktoś testuje granicę.
 

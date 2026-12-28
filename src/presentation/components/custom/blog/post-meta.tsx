@@ -1,42 +1,35 @@
 import type { JSX } from "react"
 
 import { getRouteApi } from "@tanstack/react-router"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
-import { BLOG_AUTHORS } from "~/src/data/blog"
+import { useBlogAuthor } from "~/src/hooks/blog/use-blog-author"
 
-import { postTimeTag } from "~/src/lib/blog/post-time-tag"
+import { PostMetaDate } from "~/src/presentation/components/custom/blog/post-meta-date"
 
 const route = getRouteApi("/_site/_marketing/blog/$")
 
 const META_ITEM = "flex items-center gap-3 after:text-border after:content-['·'/''] last:after:hidden"
 
 export const PostMeta = (): JSX.Element => {
-  const { post } = route.useLoaderData()
   const t = useTranslations("pages.blog")
-  const format = useFormatter()
 
-  const published = new Date(post.date)
-  const updated = new Date(post.updated ?? post.date)
-  const dateOf = (value: Date): string => format.dateTime(value, "calendarDate", { month: "long" })
+  const { post } = route.useLoaderData()
+  const { name } = useBlogAuthor()
   const tags = post.tags.map((tag) => t(`tags.${tag}`)).join(", ")
-  const details = [BLOG_AUTHORS[post.author].name, t("post.readingTime", { minutes: post.readingTimeMinutes }), tags].filter(
-    (item) => item.trim() !== "",
-  )
+  const details = [name, t("post.readingTime", { minutes: post.readingTimeMinutes }), tags].filter(Boolean)
 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 py-1 text-body-sm text-muted-foreground tabular-nums">
       <span className={META_ITEM}>
         <span className="flex items-center gap-2.5">
           <span aria-hidden className="size-1.25 shrink-0 rounded-full bg-ring" />
-          <span>
-            {t.rich("post.published", { date: dateOf(published), time: postTimeTag({ className: "tabular-nums", value: published }) })}
-          </span>
+          <PostMetaDate value={post.date} />
         </span>
       </span>
-      {updated.getTime() > published.getTime() && (
+      {post.updated && post.updated > post.date && (
         <span className={META_ITEM}>
-          <span>{t.rich("post.updated", { date: dateOf(updated), time: postTimeTag({ className: "tabular-nums", value: updated }) })}</span>
+          <PostMetaDate isUpdated value={post.updated} />
         </span>
       )}
       {details.map((item) => (

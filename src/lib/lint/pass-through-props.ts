@@ -1,6 +1,8 @@
 import { type ESTree, type SourceCode, defineRule } from "vite-plus/lint/plugins"
 
-import { type FunctionNode, definitionOf, isFunctionValue } from "./ast.ts"
+import type { Lint } from "~/src/modules/_core/types/lint"
+
+import { definitionOf, isFunctionValue, isVendoredFile } from "./ast.ts"
 
 const COMPONENT_NAME = /^[A-Z]/u
 
@@ -10,13 +12,11 @@ const OWN_SOURCE = /^(?:~\/|\.{1,2}\/)/u
 
 const VENDORED_SOURCE = "~/src/presentation/components/shadcn/"
 
-const VENDORED_FILES = "src/presentation/components/shadcn/"
-
 const LOCAL_SOURCE = "./"
 
 const TREE_SOURCES = new Set([
   "getCurrentLocale",
-  "useFormatter",
+  "useFormat",
   "useLocale",
   "useLocation",
   "useMatches",
@@ -98,7 +98,7 @@ const isConstant = ({ node, sourceCode }: NodeInSource): boolean => {
   return false
 }
 
-const componentFunctions = (node: ESTree.Node): readonly FunctionNode[] => {
+const componentFunctions = (node: ESTree.Node): readonly Lint["functionNode"][] => {
   if (node.type === "FunctionDeclaration" && node.id && COMPONENT_NAME.test(node.id.name)) {
     return [node]
   }
@@ -201,15 +201,15 @@ export const noPassThroughProps = defineRule({
       )
     }
 
-    const isVendoredFile = context.filename.includes(VENDORED_FILES)
+    const isVendored = isVendoredFile(context.filename)
 
-    const checkProps = ({ fn, props }: { readonly fn: FunctionNode; readonly props: ESTree.ObjectPattern }): void => {
+    const checkProps = ({ fn, props }: { readonly fn: Lint["functionNode"]; readonly props: ESTree.ObjectPattern }): void => {
       const [propsStart, propsEnd] = props.range
       const isProp = ({ range: [start, end] }: ESTree.Node): boolean => start >= propsStart && end <= propsEnd
       const primitiveDefaults = new Set(
         props.properties.flatMap((property) => {
           if (
-            isVendoredFile &&
+            isVendored &&
             property.type === "Property" &&
             property.value.type === "AssignmentPattern" &&
             property.value.left.type === "Identifier" &&

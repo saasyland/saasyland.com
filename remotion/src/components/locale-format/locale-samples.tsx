@@ -1,4 +1,4 @@
-import { I18N } from "../../../../src/integrations/use-intl/i18n.config"
+import { I18N } from "../../../../src/integrations/use-intl/i18n.constants"
 
 import { AbsoluteFill, Interactive, interpolate, useCurrentFrame } from "remotion"
 import { useTranslations } from "use-intl/react"

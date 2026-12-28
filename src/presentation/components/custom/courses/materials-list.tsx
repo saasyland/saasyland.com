@@ -2,9 +2,9 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { LESSON_SECTION_IDS } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 
-import { useLessonPage } from "~/src/hooks/use-lesson-page"
+import { useLessonPage } from "~/src/hooks/courses/use-lesson-page"
 
 import { MaterialItem } from "~/src/presentation/components/custom/courses/material-item"
 
@@ -17,8 +17,8 @@ export const MaterialsList = (): JSX.Element | undefined => {
   }
 
   return (
-    <section aria-labelledby={LESSON_SECTION_IDS.MATERIALS} className="mt-10">
-      <h2 className="text-title text-foreground" id={LESSON_SECTION_IDS.MATERIALS}>
+    <section aria-labelledby={LESSON.SECTION_IDS.MATERIALS} className="mt-10">
+      <h2 className="text-title text-foreground" id={LESSON.SECTION_IDS.MATERIALS}>
         {t("title")}
       </h2>
       <ul className="mt-4 border-t border-border">

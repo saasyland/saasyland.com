@@ -3,7 +3,7 @@ import { env } from "cloudflare:workers"
 import { eq } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/d1"
 
-import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
+import { TIME } from "~/src/modules/_core/constants/time"
 import { order } from "~/src/modules/order/order.schema"
 
 import { polarOrderDiscount } from "~/src/lib/testing/lib/polar"
@@ -18,7 +18,8 @@ import {
   TEST_ORDER_PRODUCTS,
   TEST_REVENUE_ORDERS,
 } from "~/e2e/data/payments"
-import { TEST_WORKER_KIND, type TestWorkerEntry } from "~/e2e/data/worker"
+import { TEST_WORKER_KIND } from "~/e2e/data/worker"
+import type { E2e } from "~/e2e/e2e.types"
 
 export const PAYMENTS_TEST_WORKER = [
   {
@@ -45,7 +46,7 @@ export const PAYMENTS_TEST_WORKER = [
           overrides: {
             billing_address: { country },
             billing_name: TEST_ORDER_BILLING.name,
-            created_at: new Date(now - daysAgo * MILLISECONDS_PER_DAY).toISOString(),
+            created_at: new Date(now - daysAgo * TIME.MILLISECONDS_PER_DAY).toISOString(),
             currency,
             ...(discounted ? { discount, discount_id: discount.id } : {}),
             discount_amount: discountAmount,
@@ -63,7 +64,7 @@ export const PAYMENTS_TEST_WORKER = [
 
       const { daysAgo, orderId, reason, status } = TEST_ORDER_DISPUTE
       createPolarDispute({
-        fields: { created_at: new Date(now - daysAgo * MILLISECONDS_PER_DAY).toISOString(), reason },
+        fields: { created_at: new Date(now - daysAgo * TIME.MILLISECONDS_PER_DAY).toISOString(), reason },
         orderId,
         status,
       })
@@ -78,7 +79,7 @@ export const PAYMENTS_TEST_WORKER = [
       const database = drizzle(env.DB)
       const dated = await Promise.all(
         [...TEST_REVENUE_ORDERS, ...TEST_BUYER_ORDERS].map(({ daysAgo, id }) => {
-          const placedAt = new Date(now - daysAgo * MILLISECONDS_PER_DAY)
+          const placedAt = new Date(now - daysAgo * TIME.MILLISECONDS_PER_DAY)
 
           return database.update(order).set({ changedAt: placedAt, placedAt }).where(eq(order.id, id)).returning({ id: order.id })
         }),
@@ -87,4 +88,4 @@ export const PAYMENTS_TEST_WORKER = [
       return Response.json({ dated: dated.flat().length })
     },
   },
-] as const satisfies readonly TestWorkerEntry[]
+] as const satisfies readonly E2e["workerEntry"][]

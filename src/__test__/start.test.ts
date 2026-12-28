@@ -1,7 +1,7 @@
 import { setResponseHeader } from "@tanstack/react-start/server"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { CACHE_CONTROL, CACHE_CONTROL_HEADER, HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
 
 import { present } from "~/src/lib/testing/lib/present"
 
@@ -37,7 +37,7 @@ const run = async ({
   const server = present(requestMiddleware?.[middleware]?.options.server)
 
   const next = vi.fn<() => Response>(() => PASSED)
-  const request = new Request(`${APP_ORIGIN}${SERVER_FUNCTION_PATH}`, { headers, method: HTTP_METHOD.POST })
+  const request = new Request(`${APP_ORIGIN}${SERVER_FUNCTION_PATH}`, { headers, method: HTTP.METHOD.POST })
   const context = { context: { nonce: "nonce" }, handlerType, next, pathname: SERVER_FUNCTION_PATH, request }
   const response: unknown = await Reflect.apply(server, undefined, [context])
 
@@ -66,7 +66,7 @@ describe("server function requests", () => {
 
     expect(next).not.toHaveBeenCalled()
     expect(response).toBeInstanceOf(Response)
-    expect(response).toMatchObject({ status: HTTP_STATUS.FORBIDDEN })
+    expect(response).toMatchObject({ status: HTTP.STATUS.FORBIDDEN })
   })
 
   it("leaves page, API and webhook requests to their own checks", async () => {
@@ -81,7 +81,7 @@ describe("server function replies", () => {
   it("tell every cache not to store them, so a private answer stays with the browser that asked", async () => {
     const { next, response } = await run({ headers: { "Sec-Fetch-Site": "same-origin" }, middleware: PRIVATE_RESPONSES })
 
-    expect(setResponseHeader).toHaveBeenCalledExactlyOnceWith(CACHE_CONTROL_HEADER, CACHE_CONTROL.PRIVATE)
+    expect(setResponseHeader).toHaveBeenCalledExactlyOnceWith(HTTP.HEADER.CACHE_CONTROL, HTTP.CACHE_CONTROL.PRIVATE)
     expect(next).toHaveBeenCalledOnce()
     expect(response).toBe(PASSED)
   })

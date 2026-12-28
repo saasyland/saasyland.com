@@ -1,15 +1,15 @@
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
 import { TEST_CUSTOMER } from "~/e2e/data/accounts"
-import type { PageEntry } from "~/e2e/data/pages"
+import type { E2e } from "~/e2e/e2e.types"
 
 export const AUTH_PAGES = [
   { path: "/auth/sign-in" },
   { path: "/auth/sign-up" },
   { path: "/auth/forgot-password" },
-  { path: "/admin", role: ROLE_CODES.ADMIN },
-  { path: "/admin/settings", role: ROLE_CODES.ADMIN },
-  { path: "/admin/users/all", role: ROLE_CODES.ADMIN },
-  { path: `/admin/users/${TEST_CUSTOMER.id}`, role: ROLE_CODES.ADMIN },
-  { path: "/app/settings", role: ROLE_CODES.CUSTOMER },
-] as const satisfies readonly PageEntry[]
+  { path: "/admin", role: AUTH.ROLE.ADMIN },
+  { path: "/admin/settings", role: AUTH.ROLE.ADMIN },
+  { path: "/admin/users/all", role: AUTH.ROLE.ADMIN },
+  { path: `/admin/users/${TEST_CUSTOMER.id}`, role: AUTH.ROLE.ADMIN },
+  { path: "/app/settings", role: AUTH.ROLE.CUSTOMER },
+] as const satisfies readonly E2e["page"][]

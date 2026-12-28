@@ -3,12 +3,12 @@ import type userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { COMMAND_SEARCH_DEBOUNCE_MS, RECENT_COMMANDS } from "~/src/modules/_core/constants/search"
-import type { SearchHit } from "~/src/modules/_core/utils/search"
+import { SEARCH } from "~/src/modules/_core/constants/search"
+import type { Search } from "~/src/modules/_core/types/search"
 import { searchCoursesQuery } from "~/src/modules/course/use-cases/search-courses"
 import { searchLessonsQuery } from "~/src/modules/lesson/use-cases/search-lessons"
 import { searchOrdersQuery } from "~/src/modules/order/use-cases/search-orders"
@@ -27,13 +27,13 @@ import coursesNavigation from "~/messages/en-US/navigation.courses.json"
 import paymentsNavigation from "~/messages/en-US/navigation.payments.json"
 import { ROUTES } from "~/src/routes"
 
-const ADA: SearchHit = { detail: "ada@example.test", id: "user-ada", title: "Ada Lovelace", to: `${ROUTES.ADMIN.USERS.INDEX}/user-ada` }
+const ADA: Search["hit"] = { detail: "ada@example.test", id: "user-ada", title: "Ada Lovelace", to: `${ROUTES.ADMIN.USERS.INDEX}/user-ada` }
 
 const seedSearch = ({
   hits,
   text,
 }: {
-  readonly hits: { readonly courses?: SearchHit[]; readonly orders?: SearchHit[]; readonly users?: SearchHit[] }
+  readonly hits: { readonly courses?: Search["hit"][]; readonly orders?: Search["hit"][]; readonly users?: Search["hit"][] }
   readonly text: string
 }) => {
   const queryClient = adminQueryClient()
@@ -61,7 +61,7 @@ const renderPalette = (queryClient = adminQueryClient()) => {
 
 const searchFor = async ({ text, user }: { readonly text: string; readonly user: ReturnType<typeof userEvent.setup> }): Promise<void> => {
   await user.paste(text)
-  await passTime(COMMAND_SEARCH_DEBOUNCE_MS)
+  await passTime(SEARCH.DEBOUNCE_MS)
 }
 
 const openPalette = async (user: ReturnType<typeof userEvent.setup>): Promise<HTMLElement> => {
@@ -72,7 +72,6 @@ const openPalette = async (user: ReturnType<typeof userEvent.setup>): Promise<HT
 
 afterEach(() => {
   globalThis.localStorage.clear()
-  vi.restoreAllMocks()
 })
 
 describe("admin command palette", () => {
@@ -134,7 +133,7 @@ describe("admin command palette", () => {
   })
 
   it("moves through results with the arrow keys and opens an order with Enter", async () => {
-    const order: SearchHit = { detail: "ord_ada · Core", id: "ord_ada", title: "Ada Lovelace", to: `${ROUTES.ADMIN.ORDERS}/ord_ada` }
+    const order: Search["hit"] = { detail: "ord_ada · Core", id: "ord_ada", title: "Ada Lovelace", to: `${ROUTES.ADMIN.ORDERS}/ord_ada` }
     const { navigate, user } = renderPalette(seedSearch({ hits: { orders: [order] }, text: "ord_ada" }))
 
     const dialog = await openPalette(user)
@@ -150,7 +149,7 @@ describe("admin command palette", () => {
   })
 
   it("loads a result's page when the pointer rests on it", async () => {
-    const order: SearchHit = { detail: "ord_ada · Core", id: "ord_ada", title: "Ada Lovelace", to: `${ROUTES.ADMIN.ORDERS}/ord_ada` }
+    const order: Search["hit"] = { detail: "ord_ada · Core", id: "ord_ada", title: "Ada Lovelace", to: `${ROUTES.ADMIN.ORDERS}/ord_ada` }
     const { preloadRoute, user } = renderPalette(seedSearch({ hits: { orders: [order] }, text: "ord_ada" }))
 
     const dialog = await openPalette(user)
@@ -161,7 +160,7 @@ describe("admin command palette", () => {
   })
 
   it("keeps the pages and actions that match beside the records, and drops the records below two letters", async () => {
-    const course: SearchHit = { detail: "shipping", id: "course-1", title: "Shipping", to: `${ROUTES.ADMIN.COURSES.INDEX}/course-1` }
+    const course: Search["hit"] = { detail: "shipping", id: "course-1", title: "Shipping", to: `${ROUTES.ADMIN.COURSES.INDEX}/course-1` }
     const { user } = renderPalette(seedSearch({ hits: { courses: [course] }, text: "sh" }))
 
     const dialog = await openPalette(user)
@@ -171,7 +170,7 @@ describe("admin command palette", () => {
     expect(within(dialog).getByText(coursesNavigation.search.courses)).toBeVisible()
 
     await user.keyboard("{Backspace}")
-    await passTime(COMMAND_SEARCH_DEBOUNCE_MS)
+    await passTime(SEARCH.DEBOUNCE_MS)
 
     expect(within(dialog).queryByRole("menuitem", { name: /Shipping/u })).toBeNull()
   })
@@ -184,7 +183,7 @@ describe("admin command palette", () => {
 
     expect(within(dialog).getAllByText(copy.searching).length).toBeGreaterThan(0)
 
-    await passTime(COMMAND_SEARCH_DEBOUNCE_MS)
+    await passTime(SEARCH.DEBOUNCE_MS)
 
     await expect(within(dialog).findByText(formattedText({ message: copy.empty, values: { query: "zz-nothing" } }))).resolves.toBeVisible()
     expect(within(dialog).getByText(copy.admin.emptyHint)).toBeVisible()
@@ -192,7 +191,7 @@ describe("admin command palette", () => {
 
   it("searches no records the signed-in role may not read", async () => {
     const queryClient = seedSearch({ hits: { users: [ADA] }, text: "ada" })
-    queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER }))
+    queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: AUTH.ROLE.CUSTOMER }))
     const { user } = renderPalette(queryClient)
 
     const dialog = await openPalette(user)
@@ -205,7 +204,7 @@ describe("admin command palette", () => {
 describe("admin command palette history", () => {
   it("lists recent pages and records, leaves out a page that no longer exists, and ignores a damaged or foreign history", async () => {
     globalThis.localStorage.setItem(
-      RECENT_COMMANDS.STORAGE_KEY,
+      SEARCH.RECENT_COMMANDS.STORAGE_KEY,
       JSON.stringify([
         { detail: "", group: "pages", title: "Settings", to: ROUTES.ADMIN.SETTINGS },
         { detail: ADA.detail, group: "navigation.auth.search.users", title: ADA.title, to: ADA.to },
@@ -224,7 +223,7 @@ describe("admin command palette history", () => {
 
     expect(navigate).toHaveBeenCalledExactlyOnceWith({ href: ADA.to })
 
-    const stored = present(globalThis.localStorage.getItem(RECENT_COMMANDS.STORAGE_KEY))
+    const stored = present(globalThis.localStorage.getItem(SEARCH.RECENT_COMMANDS.STORAGE_KEY))
 
     expect(JSON.parse(stored)).toMatchObject([{ to: ADA.to }, { to: ROUTES.ADMIN.SETTINGS }, { to: "/admin/retired" }])
 
@@ -232,14 +231,14 @@ describe("admin command palette history", () => {
       expect(screen.queryByRole("dialog")).toBeNull()
     })
 
-    globalThis.localStorage.setItem(RECENT_COMMANDS.STORAGE_KEY, "{")
+    globalThis.localStorage.setItem(SEARCH.RECENT_COMMANDS.STORAGE_KEY, "{")
     const reopened = await openPalette(user)
 
     expect(within(reopened).queryByText(copy.groups.recent)).toBeNull()
 
     await user.keyboard("{Escape}")
 
-    globalThis.localStorage.setItem(RECENT_COMMANDS.STORAGE_KEY, JSON.stringify([{ title: "No path" }]))
+    globalThis.localStorage.setItem(SEARCH.RECENT_COMMANDS.STORAGE_KEY, JSON.stringify([{ title: "No path" }]))
     const again = await openPalette(user)
 
     expect(within(again).queryByText(copy.groups.recent)).toBeNull()
@@ -261,7 +260,6 @@ describe("admin command palette history", () => {
 describe("admin command palette sessions", () => {
   afterEach(() => {
     Reflect.deleteProperty(HTMLElement.prototype, "getAnimations")
-    vi.unstubAllGlobals()
   })
 
   it("opens a fresh palette when the shortcut comes while the last one is still animating out", async () => {

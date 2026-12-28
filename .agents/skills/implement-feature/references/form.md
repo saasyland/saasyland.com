@@ -6,18 +6,19 @@ Build or change a form on the shadcn TanStack Form pattern, with the module's Zo
 
 - `content/docs/conventions/forms-and-tables.en-US.mdx`, section "Forms", for the rules and for when errors show.
 - `content/docs/guides/forms-and-validation.en-US.mdx` for building a form step by step.
-- `src/presentation/components/custom/newsletter/newsletter-form.tsx` as the smallest form to copy, and `src/presentation/components/custom/admin/courses/course-form.tsx` with `course-fields.tsx` for fields that several forms share.
+- `src/presentation/components/custom/newsletter/newsletter-form.tsx` as the smallest form to copy, and `src/presentation/components/custom/admin/courses/course-form.tsx` with `course-text-fields.tsx` for fields that several forms share.
 
 ## Steps
 
-- Call `useForm` from `@tanstack/react-form` with the module's own Zod schema, or a `.pick(...)` of it, as the one `onChange` validator. The server parses the same schema, so write no second, form-only schema and no `onSubmit` copy.
-- Add `listeners: { onBlur: validateOnBlur }` from `src/integrations/tanstack-form/form.fields.ts`, and type the default values through the module interface, as `NEW_COURSE: Course["createCourse"]` does.
-- Render `<form noValidate>` and submit with `submitForm({ event, form })` from `src/integrations/tanstack-form/form.submit.ts`, which shows every error and focuses the first invalid control.
+- Call `useForm` from `@tanstack/react-form` with a schema of the module's `<table>.zod.ts` as the one `onChange` validator, and build no schema in a component or hook. The server parses the same schema, so write no `onSubmit` copy.
+- When the reader types a number or a date in their own language, turn the texts into the server function's input in `<table>.form.ts`, as `refundTerms` does, and validate that input with `fieldErrorsOf(schema.safeParse(…))`. A `.zod.ts` file never imports the parsers of `@internationalized`.
+- Add `listeners: { onBlur: validateOnBlur }` from `src/integrations/tanstack-form/form.fields.ts`, and type the default values through the module interface, as `newCourseValues` in `src/modules/course/course.form.ts` does.
+- Render `<form noValidate>` and submit with `submitForm({ event, form })` from `src/integrations/tanstack-form/form.submit.ts`, which shows every error and focuses the first invalid control. In a dialog, `DialogForm` does both: give it the `form`.
 - Build each field as a shadcn `Field` with `FieldLabel` and `Input`, `Textarea` or `Select`. Read `isFieldInvalid(field)` for `data-invalid`, `aria-invalid` and the error element, call `field.handleBlur` in `onBlur`, and point `aria-describedby` at the error's ID.
-- Show errors with `ValidationFieldError` in the module's `<table>.validations` namespace, with the numbers from `<MODULE>_VALIDATION_PARAMS`, and make sure the route's layout preloads that namespace.
+- Show errors with `ValidationFieldError` in the module's `<table>.validations` namespace, with the numbers from `<TABLE>.LIMITS`, and make sure the route's layout preloads that namespace.
 - Keep the submit button enabled while the form is incomplete; only the mutation's `isPending` disables it.
 - In `onSubmit`, call `mutate` from the use case's mutation options. Show a server error with `toast.error(errorMessage(error))`, or under its field with `showFieldError`, and success with a translated `toast.success`.
-- Use shadcn or React Aria controls instead of hand-written `<input>`, `<label>` or `<button>` elements, and keep a field that several forms of one area share in one file, as `course-fields.tsx` does.
+- Use shadcn or React Aria controls instead of hand-written `<input>`, `<label>` or `<button>` elements, and keep a field that several forms of one area share in one file, as `course-text-fields.tsx` does.
 - Keep the form out of skeletons: a `*-pending.tsx` file imports neither the form nor the file that holds it.
 - Put every label, placeholder, hint and message in `messages/<locale>/` for all nine locales.
 - Add a component test, and list the flow in `e2e/data/<feature>.flows.ts` with the Playwright test that submits the form and asserts the outcome.

@@ -5,11 +5,11 @@ metaTitle: "リンターとチェックが強制するコードスタイル"
 metaDescription: "フォーマッター、リンター、コンパイラー、コメントチェックが強制するルール。リンクだけのコメント、抜け道の禁止、1 行の三項演算子、名前付きの定数。"
 ---
 
-`bun run check` は <RepositoryFact name="checkSteps" /> をこの順序で実行します。各ステップが失敗する条件は[各チェックが強制すること](/docs/testing/checks)で説明しています。`vp check` は `vite.config.ts` と `tsconfig.json` の設定に従い、oxfmt によるフォーマット、oxlint によるリント、TypeScript による型チェックを一度に行います。CI も同じコマンドを実行します。`vp check` が型をチェックするのはリンターが読むファイルだけで、`e2e` のブラウザーテストは含まれません。そのため `check:types` が、`tsconfig.json` に含まれるすべてのファイルに対して `tsc --noEmit` を実行します。また `tsc --noEmit -p e2e` も実行します。Worker の `HTMLRewriter` の型は `Element` の DOM の `append`、`before`、`prepend` を置き換えてしまうため、`e2e/tsconfig.json` はブラウザーテストを DOM の型だけでチェックします。`remotion/` の Remotion プロジェクトは独自のパッケージをインストールし、`remotion.yml` で自身の型をチェックします。ここに好みの問題は何もありません。このページのルールに反するコードをツールが受け入れたとしても、レビューで却下されます。
+`bun run check` は <RepositoryFact name="checkSteps" /> をこの順序で実行します。各ステップが失敗する条件は[各チェックが強制すること](/docs/testing/checks)で説明しています。`vp check` は `vite.config.ts` と `tsconfig.json` の設定に従い、oxfmt によるフォーマット、oxlint によるリント、TypeScript による型チェックを一度に行います。CI も同じコマンドを実行します。`vp check` が型をチェックするのはリンターが読むファイルだけで、`src/routeTree.gen.ts` のような生成されたファイルは含まれません。そのため `check:types` が、`tsconfig.json` に含まれるすべてのファイルに対して `tsc --noEmit` を実行します。この 1 つのファイルが、アプリケーション、スクリプト、テスト、ブラウザーテストを対象にしています。`remotion/` の Remotion プロジェクトは独自のパッケージをインストールし、`remotion.yml` で自身の型をチェックします。ここに好みの問題は何もありません。このページのルールに反するコードをツールが受け入れたとしても、レビューで却下されます。
 
 ## ツールが強制すること
 
-oxlint は `correctness`、`nursery`、`pedantic`、`perf`、`style`、`suspicious` の各カテゴリーをエラーとして実行し、型情報を使うルールと型チェックも有効にしています。カテゴリーは、プラグイン `unicorn`、`typescript`、`oxc`、`react`、`jsx-a11y`、`import`、`promise` のルールと、ユニットテストでは `vitest` のルールにも適用されます（[リントとフォーマット](/docs/testing/lint-and-format#plugins)）。コードの形に最も大きく影響する制限は次のとおりです。
+oxlint は `correctness`、`nursery`、`pedantic`、`perf`、`restriction`、`style`、`suspicious` の各カテゴリーをエラーとして実行し、型情報を使うルールと型チェックも有効にしています。カテゴリーは、プラグイン `unicorn`、`typescript`、`oxc`、`react`、`jsx-a11y`、`import`、`promise` のルールと、ユニットテストでは `vitest` のルールにも適用されます（[リントとフォーマット](/docs/testing/lint-and-format#plugins)）。コードの形に最も大きく影響する制限は次のとおりです。
 
 | ルール                                      | 設定                                                            | 効果                                                                                                                              |
 | ------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -26,20 +26,25 @@ oxlint は `correctness`、`nursery`、`pedantic`、`perf`、`style`、`suspicio
 | `code-style/dom-only-refs`                  | `error`                                                         | コンポーネントの ref は DOM 要素を保持し、その要素として型付けする                                                                |
 | `code-style/effect-external-system`         | `error`                                                         | エフェクトは `EFFECT_SYSTEMS` に載ったファイルでだけ動き、設定したものを元に戻す                                                  |
 | `code-style/errors-as-results`              | `error`                                                         | `try`、`.catch()`、読まれない結果を書かない（[エラーと結果](/docs/conventions/errors)）                                           |
+| `code-style/ids-from-tables`                | `error`                                                         | ID の型は `string` ではなくテーブルの列から取る                                                                                   |
 | `code-style/always-a-promise`               | `error`                                                         | 関数は、すべての経路で promise を返すか、どの経路でも返さない。待つものがなければ `async` にせず、`Promise.resolve(value)` を返す |
 | `code-style/asserts-in-tests`               | `src/**/__test__` で `error`                                    | テストは値を `present` で読み、条件を `assert` で確かめる                                                                         |
 | `code-style/named-arguments`                | `error`                                                         | 2 つ以上の引数を取る関数は 1 つのオブジェクトを受け取る                                                                           |
-| `code-style/no-absence-comparison`          | テスト以外で `error`                                            | 何も `null` や `undefined` と比較しません                                                                                         |
+| `code-style/no-absence-comparison`          | `error`                                                         | 何も `null`、`undefined`、空文字列と比較しません                                                                                  |
 | `code-style/no-comments`                    | `error`                                                         | 1 行のリンク以外のコメントを書かず、ディレクティブは決して書かない                                                                |
 | `code-style/no-conditional-message-key`     | `error`                                                         | `t` の呼び出しの中に三項演算子を書かず、2 つのメッセージから選ぶ                                                                  |
 | `code-style/no-hand-typed-dom-props`        | `error`                                                         | children、クラス、DOM 属性を受け取るコンポーネントは、レンダリングするものから props の型を取る                                   |
 | `code-style/no-multiline-ternary`           | `error`                                                         | 三項演算子は 1 行に収める                                                                                                         |
 | `code-style/no-pass-through-props`          | `error`                                                         | コンポーネントは props を自分で使い、フックの値も自分で読む                                                                       |
+| `code-style/no-renaming-alias`              | `error`                                                         | 型に 2 つ目の名前を付けない                                                                                                       |
+| `code-style/no-single-use-type`             | `error`                                                         | 1 か所だけで使う名前付きの型は、使う場所に直接書く                                                                                |
 | `code-style/no-undefined-branch`            | `error`                                                         | `undefined` や `null` の分岐を持つ三項演算子と `return undefined` を書かない                                                      |
 | `code-style/no-switch`                      | `error`                                                         | ユニオンの値による分岐はオブジェクトで書く                                                                                        |
 | `code-style/no-undefined-fallback`          | `error`                                                         | `?? undefined` を書かない                                                                                                         |
+| `code-style/one-formatter`                  | `e2e`、`scripts`、`src` で `error`                              | 日付・金額・数値・リストの書式設定は共有のフォーマッターだけが行う                                                                |
 | `code-style/positive-first`                 | `error`                                                         | `if` は関数が必要とするものを問い、フォールバックはその後に置く                                                                   |
 | `code-style/statement-spacing`              | `error`                                                         | 空行が関数の手順を区切る                                                                                                          |
+| `code-style/zod-in-zod-files`               | `e2e`、`scripts`、`src` で `error`                              | Zod スキーマは `.zod.ts` ファイルに置く。例外はルートの `validateSearch`                                                          |
 | `code-style/zod-namespace-import`           | `error`                                                         | Zod は `zod` から `* as zod` としてインポートする                                                                                 |
 | `@tanstack/query/*` と `@tanstack/router/*` | `error`                                                         | TanStack が Query と Router 向けに公開しているプラグインのすべてのルール                                                          |
 | `performance/no-inert`                      | `error`                                                         | ページを `inert` にしない                                                                                                         |
@@ -52,9 +57,9 @@ oxlint は `correctness`、`nursery`、`pedantic`、`perf`、`style`、`suspicio
 | `type/no-off-scale`                         | `error`                                                         | 文字サイズはタイプスケールのいずれかの段階                                                                                        |
 | `type/mono-for-code`                        | `error`                                                         | 等幅フォントはコードにだけ使う                                                                                                    |
 
-オーバーライドは限定的で、ファイル単位で適用されます。テストと `src/lib/testing` の共有テストヘルパーは `no-magic-numbers`、`no-await-in-loop`、`unicorn/no-null`、`hydration/no-clock-or-locale-in-render`、`admin-data/no-literal-data` を緩和し、`src/presentation` と `src/hooks` は `typescript/consistent-return` をを緩和します。ルートファイルでは `sort-keys` を無効にしています。ルートのオプションは独自の順序に従うためです（[ルートファイル](/docs/conventions/routes)を参照）。`src/integrations/tanstack-table/table.features.ts` でも `sort-keys` を無効にしています。TanStack Table は各機能を、それを必要とするスロットより前に登録するよう求めているためです（[TanStack Table](/docs/integrations/tanstack-table)を参照）。また、管理画面のルート、コンポーネント、データファイルでは `admin-data/no-literal-data` を有効にしています（[管理ダッシュボード](/docs/features/admin-dashboard#real-data-only)を参照）。`src` 全体では `radius/no-off-scale`、`type/no-off-scale`、`type/mono-for-code` を有効にしています。`page-card.tsx`、`site-card.tsx`、`social-card-frame.tsx`（`src/presentation/components/custom/social-cards/`）では `type/no-off-scale` を無効にしています。Takumi はソーシャルカードを固定サイズの画像として描画し、その文字サイズはページのタイプスケールの値ではなく任意の値で指定するためです（[テーマ](/docs/ui/theme#type-scale)を参照）。 3 つの `performance/` ルールも `src` 全体で有効です。クラスのルールを無効にするのは、そのルールが報告するクラスを持つファイルだけです。入力として持つこれらのルールと `cn` のテスト、そして自身のデータとして持つ角丸とタイプのプラグインです（[パフォーマンス](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)と[無効または設定を変えたルール](/docs/testing/lint-and-format#lint-exceptions)を参照）。
+オーバーライドは、ルールの対象となるファイルでそのルールを有効にするか、例外そのものが役割であるファイルで無効にします。管理画面のルート、コンポーネント、データファイルでは `admin-data/no-literal-data` を有効にしています（[管理ダッシュボード](/docs/features/admin-dashboard#real-data-only)を参照）。`src` 全体ではクラス名のルールを有効にしています。`radius/no-off-scale`、`type/no-off-scale`、`type/mono-for-code`（[テーマ](/docs/ui/theme#type-scale)を参照）と、3 つの `performance/` ルール（[パフォーマンス](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)を参照）です。無効にしたルールの理由は、すべて[無効または設定を変えたルール](/docs/testing/lint-and-format#lint-exceptions)にあります。
 
-`tsconfig.json` は、コードの書き方を左右する厳格なフラグを追加しています。`strict`、`exactOptionalPropertyTypes`、`noUncheckedIndexedAccess`、`noPropertyAccessFromIndexSignature`、`noFallthroughCasesInSwitch`、`noUnusedLocals`、`noUnusedParameters`、`erasableSyntaxOnly`、`noImplicitOverride` です。インデックスによる読み取りは `undefined` の可能性があり、省略可能なプロパティに明示的に `undefined` を設定することはできず、インデックスシグネチャは `record["key"]` の形で読み取ります。どのファイルも型を取り除けば消える構文だけを使うため、`enum`、`namespace`、パラメータープロパティはなく、継承したメソッドを置き換えるクラスメソッドには `override` を付けます。TanStack Start 自身のガイドに従い、`verbatimModuleSyntax` は無効のままです。有効にすると、サーバーのコードがクライアントのバンドルに漏れ出すためです。
+`tsconfig.json` は、コードの書き方を左右する厳格なフラグを追加しています。`strict`、`exactOptionalPropertyTypes`、`noUncheckedIndexedAccess`、`noPropertyAccessFromIndexSignature`、`noFallthroughCasesInSwitch`、`noUnusedLocals`、`noUnusedParameters`、`erasableSyntaxOnly`、`noImplicitOverride`、`noUncheckedSideEffectImports` です。`allowUnreachableCode` と `allowUnusedLabels` は `false` なので、決して実行されないコードはエディターのヒントではなくエラーになります。インデックスによる読み取りは `undefined` の可能性があり、省略可能なプロパティに明示的に `undefined` を設定することはできず、インデックスシグネチャは `record["key"]` の形で読み取ります。どのファイルも型を取り除けば消える構文だけを使うため、`enum`、`namespace`、パラメータープロパティはなく、継承したメソッドを置き換えるクラスメソッドには `override` を付けます。TanStack Start 自身のガイドに従い、`verbatimModuleSyntax` は無効のままです。有効にすると、サーバーのコードがクライアントのバンドルに漏れ出すためです。
 
 フォーマッターは、セミコロンなし、ダブルクォート、末尾カンマあり、行幅 <RepositoryFact name="printWidth" /> で出力します。また、インポートを固定のグループに並べ替え、`className` と `cn` の呼び出し内の Tailwind のクラスも並べ替え、`package.json` のスクリプトを名前順に並べ替えます（`sortPackageJson: { sortScripts: true }`）。そのため、いずれも手作業で並べないでください。1 つでも順序が乱れていると `vp check` が失敗します。コマンドについては[リントとフォーマット](/docs/testing/lint-and-format)を参照してください。
 
@@ -64,7 +69,7 @@ oxlint は `correctness`、`nursery`、`pedantic`、`perf`、`style`、`suspicio
 
 - 相対時間は、そのデータを読み込んだクエリの `dataUpdatedAt` から数えます（[国際化とロケール](/docs/features/internationalization)を参照）。
 - サイトが出力する年はビルドから取ります。フッターの著作権表示は、サイトをビルドした UTC の年である `REPOSITORY_FACTS.buildYear` で終わります。
-- 数値と日付は use-intl の `useFormatter` を通し、ページのロケールとユーザーのタイムゾーンでフォーマットします。
+- 数値と日付は `useFormat` を通し、ページのロケールとユーザーのタイムゾーンでフォーマットします。
 - `CheckoutActivation` の有効化タイムアウトのようなブラウザでの待ち時間は `useEffect` で開始するタイマーにするので、最初のレンダリングはサーバーと同じになります。
 
 `hydration/no-clock-or-locale-in-render` は、リポジトリ独自の oxlint プラグイン `src/lib/lint/hydration-plugin.ts` のルールで、これを `src/hooks`、`src/presentation`、`src/providers`、`src/routes/*.tsx` で強制します。そこではすべてがレンダリングのコードとみなされますが、後で実行される関数は例外です。JSX の prop、オブジェクトのプロパティ、変数としての `on…` イベントハンドラー、`queryFn` と `mutationFn`、そして `useEffect`、`useLayoutEffect`、`useCallback`、`setTimeout`、`setInterval`、`requestAnimationFrame`、`addEventListener` に渡すコールバックです。コンポーネントやフックの中で宣言した関数も、レンダリングが呼び出さない限り後で実行される関数とみなされます。本体で直接呼び出す場合や、`map`、`useMemo`、`useState` に渡すコールバックのようにレンダリング中に実行されるコールバックの中で呼び出す場合は、レンダリングのコードです。プラグインのこれらのリストが許可リストです。別の種類の遅延コールバックは `src/lib/lint/__test__/hydration-plugin.test.ts` にケースを加えてそこへ追加し、無効化コメントは決して使いません。
@@ -98,28 +103,28 @@ export const READABLE_MEMBER = { color: "#c55300" }
 
 ルールを通すために `oxlint-disable`、`eslint-disable`、`@ts-expect-error`、`@ts-ignore`、`@ts-nocheck`、`/* v8 ignore next */` のようなカバレッジの ignore ヒント、`as` によるキャスト、`any` を書いてはいけません。ルールが反応するのは設計に問題があるということです。設計を変えてください。チェックはそのどれも拒否します。`typescript/ban-ts-comment` は 3 つのコンパイラーディレクティブを説明付きであっても、`typescript/consistent-type-assertions` は `as const` 以外のすべてのアサーションを、`typescript/no-explicit-any` は `any` を、`code-style/no-comments` と `bun run check:comments` はすべての無効化コメントと、`v8`、`c8`、`istanbul`、`node:coverage` のすべての ignore ヒントを拒否します。そもそも `eslint-disable` コメントは何も無効にしません（`respectEslintDisableDirectives: false`）。
 
-- **アサーションではなくバリデーションを使う。** ストレージ、ネットワーク、リクエストから来るデータは Zod でパースします。`src/integrations/github/github.stars.ts` は、キャッシュされたスター数を `cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data?.count` で読み取ります。結果は数値か `undefined` のどちらかで、推測ではありません。
+- **アサーションではなくバリデーションを使う。** ストレージ、ネットワーク、リクエストから来るデータは Zod でパースします。`src/integrations/github/github.stars.ts` は、キャッシュされたスター数を `githubZodSchemas.cachedStarCount.safeParse(await env.CACHE.get(STAR_COUNT.CACHE_KEY, "json")).data?.count` で読み取ります。結果は数値か `undefined` のどちらかで、推測ではありません。
 - **型ガードで絞り込む。** `src/integrations/better-auth/auth.access.ts` の `isRole` と `src/integrations/use-intl/i18n.paths.ts` の `isSupportedLocale` は、実際のチェックによって `string` をユニオン型に絞り込みます。
-- **アサーションではなく型注釈を付ける。** 値には、宣言する場所で必要な型を与えます。shadcn のグラフは `--color-bg` と `--color-border` を設定するため、オブジェクトリテラルをキャストせずに、CSS プロパティに `--` で始まるカスタムプロパティを加えた型を `indicatorStyle` に付けています。
-- **変換せずにチェックする。** `as const` と `satisfies` は型を変えないため使用できます。`POLAR_ORDER_STATUS` の末尾は `as const satisfies Record<string, models.OrderStatus>` なので、Polar のステータスのスペルを間違えるとコンパイルに失敗します。
+- **アサーションではなく型注釈を付ける。** 値には、宣言する場所で必要な型を与えます。`polar.form.ts` の `newDiscount` は割引フォームの初期値を `Polar["discountForm"]` として返すため、最初の値をキャストしなくても、`amountType` はどの割引の種類にも変えられます。
+- **変換せずにチェックする。** `as const` と `satisfies` は型を変えないため使用できます。`src/integrations/polar/polar.boot.ts` の `POLAR_WEBHOOK_EVENT` の末尾は `as const satisfies Record<string, models.WebhookEventType>` なので、Polar のイベントのスペルを間違えるとコンパイルに失敗します。
 - **ライブラリの型の制約とぶつかったら構造を変える。** キャストするのではなく、値をオブジェクトで包む、関数を分割する、型付きのソースから読み取る、といった方法を取ります。
 
 ## null と undefined
 
-テストと `src/lib/testing` 以外では、値がないことは `undefined` で表し、`null` を値として書くことはありません。リンターが `null` を許すのは、API がそれを決めている箇所だけです。たとえば React の DOM ref で、React は `ref` を `RefObject<T | null>` として型付けし、アンマウント時に `null` に戻すため、`useRef<HTMLElement>(null)` から始めます（`course-showcase.tsx`）。クエリは値の欠けを Drizzle の `isNull` で問い合わせ、カラムは `sql` (`remove-business-logo.ts`) で空にします。`null` を返す API を `?? undefined` で橋渡ししてはいけません。`code-style/no-undefined-fallback` がそれを失敗させます。先に入力をバリデーションして呼び出しが失敗しないようにするか、最初から `undefined` を返すパーサーを使います。よくあるのは検索パラメーターで、`src/lib/http/search-params.ts` の `searchParam(schema)` は、値がない場合や不正な場合に `undefined` を返します。
+テストと `src/lib/testing` 以外では、値がないことは `undefined` で表し、`null` を値として書くことはありません。リンターが `null` を許すのは、API がそれを決めている箇所だけです。たとえば React の DOM ref で、React は `ref` を `RefObject<T | null>` として型付けし、アンマウント時に `null` に戻すため、`useRef<HTMLElement>(null)` から始めます（`course-showcase.tsx`）。クエリは値の欠けを Drizzle の `isNull` で問い合わせ、カラムは `sql` (`remove-business-logo.ts`) で空にします。`null` を返す API を `?? undefined` で橋渡ししてはいけません。`code-style/no-undefined-fallback` がそれを失敗させます。先に入力をバリデーションして呼び出しが失敗しないようにするか、最初から `undefined` を返すパーサーを使います。よくあるのは検索パラメーターで、`src/modules/_core/zod/search-params.ts` の `searchParamsZodSchemas.param(schema)` は、値がない場合や不正な場合に `undefined` を返します。
 
 ```ts title="src/integrations/better-auth/auth.zod.ts"
-export const authSearchSchema = zod.object({
-  redirect: searchParam(callbackPathSchema),
+const authSearch = zod.object({
+  redirect: searchParamsZodSchemas.param(callbackPath),
 })
 ```
 
 ### null や undefined と比較しない [#never-compare-with-undefined]
 
-条件、三項演算子、JSX のどこでも、値を `null` や `undefined` と比較しません。`typeof value !== "undefined"` も同じ比較で、テスト以外ではどれも `code-style/no-absence-comparison` が失敗させます。ないものではなく、あるものを確かめてください。値が欠けうるかどうかは、コードがその値を読む場所で一度だけ決めます。代わりに何を書くかは、値の種類によって変わります。
+条件、三項演算子、JSX のどこでも、値を `null`、`undefined`、空文字列と比較しません。`typeof value !== "undefined"` も同じ比較で、テストでも、どれも `code-style/no-absence-comparison` が失敗させます。ないものではなく、あるものを確かめてください。値が欠けうるかどうかは、コードがその値を読む場所で一度だけ決めます。代わりに何を書くかは、値の種類によって変わります。
 
 - **オブジェクト、要素、日付、関数**は真偽で判定し、値がある場合を先に書きます。`src/integrations/cloudflare-workers/workers.app-response.ts` の `if (redirect)`、フォームの `course ? courseFormValues(course) : newCourseValues()`、JSX の `{icon && <Icon />}` がその例です。
-- **値がない可能性のある文字列**も真偽で調べ、空文字列はないものとして扱います。`if (user.image)`、`{logo && <Logo />}` のように書きます。常に存在する文字列は条件にせず、`typescript/strict-boolean-expressions` がこれを失敗させます。`search === ""` のように値と比較します。`typeof` は、文字列かリストかのように、型が本当に定まらない値にだけ使います。
+- **値がない可能性のある文字列**も真偽で調べ、空文字列はないものとして扱います。`if (user.image)`、`{logo && <Logo />}` のように書きます。常に存在する文字列は条件にせず、`typescript/strict-boolean-expressions` がこれを失敗させます。リストと同じように `search.length === 0` で空かどうかを確かめ、式の中では `{Boolean(summary) && <p>{summary}</p>}` と書きます。`typeof` は、文字列かリストかのように、型が本当に定まらない値にだけ使います。
 - **数値**も真偽では判定しません。`0` は値だからです。コードが読む場所でデフォルト値を与えるか、実際の境界値と比較するか、`typeof count === "number"` で確かめます。
 - **リスト**に何か入っているかを知るために、長さを尋ねることはしません。`src/integrations/polar/polar.webhooks.ts` の `handlePolarEvent` のように、`const [failure] = failures` として最初の項目を取り出し、`if (failure)` でそれを確かめるか、`failures.length === 0` で空かどうかを確かめて関数を抜けます。
 - **欠けうる真偽値**、たとえば null 許容のカラムは、値で確かめます：`user.banned === true`。
@@ -131,7 +136,7 @@ export const authSearchSchema = zod.object({
 `serializeCookie` は、オプションを読むと同時にそれぞれのデフォルト値を与えます。そのため、後の行で、呼び出し側がどのオプションを渡したかを確かめることはありません。
 
 ```ts title="src/lib/http/cookie.ts"
-const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sameSite = DEFAULT_SAME_SITE } = options
+const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sameSite = HTTP.SAME_SITE.LAX } = options
 ```
 
 ## 手続き型のコード [#procedural-code]
@@ -140,15 +145,16 @@ const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sam
 
 - **仕掛けではなく、関数と単純なデータを使う。** 関数で足りるところに、クラス、ファクトリー、ビルダーは置きません。クラスを書くのは API が求める場合だけです。たとえば `src/modules/_core/utils/errors.ts` の `AppError` は `Error` を継承します。
 - **結果のある手順には名前を付ける。** 結果は、入れ子になった呼び出しの連鎖ではなく、中身を表す名前の定数に入れます。`reduce` は数値の合計にだけ使い、それ以外のものを組み立てるときは手順に分けて書きます。
-- **位置にも名前を付ける。** `rows[0]` や `rows.at(-1)` では、その項目が何なのかわかりません。`const [row] = rows` や、最後の項目なら `const [latest] = commits.toReversed()` のように分割代入で受け取るか、その項目を選ぶ条件を `find` に渡して探します。ライブラリが所有するリスト内の位置はさらに悪いです。`src/hooks/use-page-time-zone.ts` の `usePageTimeZone` は、タイムゾーンを持つルートを探し、ルーターのマッチの最後は読みません。明日には別のルートになるからです。
+- **位置にも名前を付ける。** `rows[0]` や `rows.at(-1)` では、その項目が何なのかわかりません。`const [row] = rows` や、最後の項目なら `const [latest] = commits.toReversed()` のように分割代入で受け取るか、その項目を選ぶ条件を `find` に渡して探します。`curriculum.tsx` は、現在のレッスンを含むチャプターを `chapters.find(({ lessons }) => lessons.some(({ slug }) => slug === currentSlug))` で開きます。これはチャプターの並びが変わっても正しいままです。
 - **条件は一度に 1 つ。** `if` の中のループの中の `if` は、コードがどの場合にいるのかを隠します。早めに抜けるか、先に項目を選んでから処理します。`src/integrations/cloudflare-workers/workers.scheduled-tasks.ts` の `runScheduledTasks` は、あるスケジュールのタスクを絞り込み、実行し、失敗を 1 件ずつログに記録して、例外を投げます。1 ステップずつ順に行います。
+- **順番に待つ処理は `Array.fromAsync` で実行する。** `no-await-in-loop` はユニットテストでも有効です。同時に実行できる処理は 1 つの `Promise.all` にまとめ、順序が重要な処理は `Array.fromAsync(items, async (item) => …)` に渡します。`src/integrations/cloudflare-d1/d1.database.ts` は、この方法で文をバッチごとに送ります。ループ内で待つのはブラウザーのテストスイートだけです。ページは 1 ステップずつしか進まないためです。
 - **別のリストの項目ごとに、リストを読み直さない。** ループ内の `find`、`filter`、`includes` は、2 つのリストの長さを掛け合わせた回数だけ走ります。`Map` か `Set` を一度だけ作り、各項目をそこから引きます。
 
 ```ts title="src/integrations/fumadocs/fumadocs.blog.ts"
-export const featuredBlogPosts = (posts: BlogIndex): BlogIndex => {
+export const featuredBlogPosts = (posts: Fumadocs["blogIndex"]): Fumadocs["blogIndex"] => {
   const byUrl = new Map(posts.map((post) => [post.url, post]))
 
-  return FEATURED_BLOG_POSTS.flatMap((slug) => byUrl.get(`${ROUTES.BLOG.INDEX}/${slug}`) ?? [])
+  return BLOG.FEATURED_POSTS.flatMap((slug) => byUrl.get(`${ROUTES.BLOG.INDEX}/${slug}`) ?? [])
 }
 ```
 
@@ -169,16 +175,16 @@ export const featuredBlogPosts = (posts: BlogIndex): BlogIndex => {
 `if` は、欠けているものではなく、あるものを問います。本来の処理はそのブロックの中に置き、フォールバックはその後に置きます。`src/modules/user/user.utils.ts` の `getUserStatus` がその例です。
 
 ```ts title="src/modules/user/user.utils.ts"
-export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerified">): UserStatus => {
+export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerified">): User["status"] => {
   if (row.banned) {
-    return USER_STATUS.BANNED
+    return USER.STATUS.BANNED
   }
 
   if (row.emailVerified) {
-    return USER_STATUS.ACTIVE
+    return USER.STATUS.ACTIVE
   }
 
-  return USER_STATUS.PENDING
+  return USER.STATUS.PENDING
 }
 ```
 
@@ -193,30 +199,30 @@ export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerifie
 ```ts title="src/integrations/fumadocs/fumadocs.changelog.vite.ts"
     name: `${APP_SLUG}:changelog-pages`,
     resolveId: {
-      filter: { id: CHANGELOG_MODULE_IDS },
-      handler: (id) => `${RESOLVED_MODULE_PREFIX}${id}`,
+      filter: { id: FUMADOCS.CHANGELOG.MODULE_IDS },
+      handler: (id) => `${FUMADOCS.RESOLVED_MODULE_PREFIX}${id}`,
     },
 ```
 
 ## 名前付きの定数
 
-`0` と `1` 以外の数値には名前を付けます（`COURSE_STALE_MS = 60_000`、`LESSON_PROGRESS_SAVE_INTERVAL_MS = 15_000`）。`0` と `1` は `.limit(1)`、`index + 1`、`toHaveBeenCalledTimes(1)` のようにリテラルで書きます。ただし、それ自体に意味がある場合は名前を付けます。プロセスの終了コードは `FAILURE_EXIT_CODE` です。ステータス、種別、アクセスレベル、ティア、ロール、プロバイダーのイベント値など、ドメインに属する値は `as const` オブジェクトとして一度だけ宣言し、テストやフィクスチャを含むあらゆる場所で名前で参照します。
+`0` と `1` 以外の数値には名前を付けます（`COURSE.STALE_MS = 60_000`、`LESSON_PROGRESS.SAVE_INTERVAL_MS = 15_000`）。`0` と `1` は `.limit(1)`、`index + 1`、`toHaveBeenCalledTimes(1)` のようにリテラルで書きます。ただし、それ自体に意味がある場合は名前を付けます。プロセスの終了コードは `PROGRAMS.EXIT_CODE.FAILURE` です。ステータス、種別、アクセスレベル、ティア、ロール、プロバイダーのイベント値など、ドメインに属する値は `as const` オブジェクトとして一度だけ宣言し、テストやフィクスチャを含むあらゆる場所で名前で参照します。
 
 ```ts title="src/modules/course/course.constants.ts"
-export const COURSE_STATUS = {
+const STATUS = {
   DRAFT: "draft",
   PUBLISHED: "published",
 } as const
 ```
 
-カラムや enum スキーマが必要とするタプルは、値を打ち直さずにこのオブジェクトから組み立て、オブジェクトと並べてモジュールの定数ファイルに置きます。定数ファイルは Drizzle から何もインポートしません。`course.constants.ts` は `COURSE_STATUSES = [COURSE_STATUS.DRAFT, COURSE_STATUS.PUBLISHED] as const` を宣言し、これを `course.schema.ts` の `text("status", { enum: COURSE_STATUSES })` と `course.zod.ts` の `zod.enum(COURSE_STATUSES)` の両方に渡しています。ブラウザー側のコードもタプルをここから読みます。料金表は `license.constants.ts` の `LICENSE_TIERS` を順に処理します。
+カラムや enum スキーマが必要とするタプルは、値を打ち直さずにこのオブジェクトから組み立て、オブジェクトと並べてモジュールの定数ファイルに置きます。定数ファイルは Drizzle から何もインポートしません。`course.constants.ts` は `COURSE.STATUSES = [COURSE.STATUS.DRAFT, COURSE.STATUS.PUBLISHED] as const` を宣言し、これを `course.schema.ts` の `text("status", { enum: COURSE.STATUSES })` と `course.zod.ts` の `zod.enum(COURSE.STATUSES)` の両方に渡しています。ブラウザー側のコードもタプルをここから読みます。料金表は `license.constants.ts` の `LICENSE.TIERS` を順に処理します。
 
-- モジュールの定数はそのモジュールの `<module>.constants.ts` に置き（`LESSON_ACCESS`、`LICENSE_TIER`）、プロバイダーの値は連携の `*.constants.ts` に置きます（`polar.constants.ts` の `POLAR_ORDER_STATUS`、`auth.constants.ts` の `AUTH_PROVIDER`）。
-- カラムと入力の長さは、モジュールの定数で一度だけ名前を付け、Drizzle のスキーマと Zod スキーマの両方がそれを読み取ります（`video.constants.ts` の `VIDEO_TITLE_MAX_LENGTH`）。
-- 定数ファイルは、そのオブジェクト内のキーと同じくアルファベット順に並べます。名前は探した場所で見つかり、新しい名前を置く場所も 1 つに決まります。名前はトピックで始め（`PASSWORD_MAX_LENGTH`、`PASSWORD_MIN_LENGTH`）、関連するものがまとまるようにします。ファイル内のほかの定数から組み立てる定数はそのうち最後のものの直後に置き、型はその定数の直後に置きます。この順序は `src/__test__/source-layout.test.ts` が確認します。
-- 1 つの概念には、表記を統一したマップを 1 つだけ用意します。サーバーのエラーには `ERROR_CODES`、Better Auth のエラーキーには `AUTH_ERRORS`、ロールには `ROLE_CODES` を使います。
-- 環境名と HTTP ステータスコードは `src/modules/_core/constants/api.ts` で一度だけ宣言します。`src/lib/seo/seo.ts` とデプロイ用スクリプトは `ENVIRONMENT.PRODUCTION` を、Worker のメディアハンドラーは `HTTP_STATUS.PARTIAL_CONTENT` を使います。どちらについても、ファイルごとに独自のマップを宣言することはありません。`vite.config.ts` もこれを読み込み、`mode` を `ENVIRONMENT.TEST` と比較します。Vite は `~` エイリアスを解決する前にこのファイルを読み込むため、相対パスでインポートします。
-- 1 つのファイルだけで使う定数は、そのファイルのインポートの下に置きます。複数のファイルで使う定数は、そのモジュール、`src/data`（[ファイルと命名](/docs/conventions/files-and-naming)を参照）、または `src/modules/_core/constants` に置きます。1 つの定数のためだけにファイルを作ってはいけません。
+- モジュールの定数はそのモジュールの `<module>.constants.ts` に置き（`LESSON.ACCESS`、`LICENSE.TIER`）、プロバイダーの値は連携の `*.constants.ts` に置きます（`polar.constants.ts` の `POLAR.ORDER_STATUS`、`auth.constants.ts` の `AUTH.PROVIDER`）。
+- カラムと入力の長さは、モジュールの定数で一度だけ名前を付け、Drizzle のスキーマと Zod スキーマの両方がそれを読み取ります（`video.constants.ts` の `VIDEO.TITLE_MAX_LENGTH`）。
+- 定数ファイルは、そのオブジェクト内のキーと同じくアルファベット順に並べます。名前は探した場所で見つかり、新しい名前を置く場所も 1 つに決まります。名前はトピックで始め（`AUTH.LIMITS.passwordMaxLength`、`AUTH.LIMITS.passwordMinLength`）、関連するものがまとまるようにします。ファイル内のほかの定数から組み立てる定数はそのうち最後のものの直後に置き、型はその定数の直後に置きます。この順序は `src/__test__/source-layout.test.ts` が確認します。
+- 1 つの概念には、表記を統一したマップを 1 つだけ用意します。サーバーのエラーには `ERROR_CODES`、Better Auth のエラーキーには `AUTH.ERRORS`、ロールには `AUTH.ROLE` を使います。
+- 環境名と HTTP ステータスコードは `src/modules/_core/constants/environment.ts` と `src/modules/_core/constants/http.ts` で一度だけ宣言します。`src/lib/seo/seo.ts` とデプロイ用スクリプトは `ENVIRONMENT.NAME.PRODUCTION` を、Worker のメディアハンドラーは `HTTP.STATUS.PARTIAL_CONTENT` を使います。どちらについても、ファイルごとに独自のマップを宣言することはありません。`vite.config.ts` もこれを読み込み、`mode` を `ENVIRONMENT.NAME.TEST` と比較します。Vite は `~` エイリアスを解決する前にこのファイルを読み込むため、相対パスでインポートします。
+- 1 つのファイルだけで使う定数は、そのファイルのインポートの下に置きます。複数のファイルで使う定数は、テーブル、ベンダー、または `src/modules/_core/constants` のトピックの唯一のオブジェクトに置きます（[ファイルと命名](/docs/conventions/modules#constants)）。1 つの定数のためだけにファイルを作ってはいけません。
 - プロジェクト自体の名前はコードに直接書きません。プラグイン、クッキー、ビルドのファイルの名前は `src/presentation/branding/index.ts` の `APP_SLUG` から取るため、このコードから始めるプロジェクトは自分の名前を持ちます。
 - `license_key_id` のような型付き API のフィールド名は値ではなくプロパティなので、プロパティアクセスのままにします。
 
@@ -228,13 +234,13 @@ export const COURSE_STATUS = {
 
 ## 空行 [#blank-lines]
 
-空行は関数の手順を区切ります。`code-style/statement-spacing` は、複数行にまたがるブロックの後、ほかの文に続く `return` の前、直後の `if` が確認する宣言の前、そしてオブジェクトやクラスのメンバーのうち一方が複数行のメソッドまたは関数であるときのメンバー間に、空行を求めます。`vp lint --fix` が空行を追加します。`src/server.ts`:
+空行は関数の手順を区切ります。`code-style/statement-spacing` は、複数行にまたがるブロックの後、ほかの文に続く `return` の前、直後の `if` が確認する宣言の前、そしてオブジェクトやクラスのメンバーのうち一方が複数行のメソッドまたは関数であるときのメンバー間に、空行を求めます。`vp lint --fix` が空行を追加します。`src/integrations/cloudflare-workers/workers.app-response.ts`:
 
 ```ts title="src/integrations/cloudflare-workers/workers.app-response.ts"
 const serveRequest = async (request: Request): Promise<Response> => {
   const url = new URL(request.url)
 
-  if (IMMUTABLE_FILE_PATH_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
+  if (STATIC_FILES.IMMUTABLE_PATH_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
     return serveImmutableFile(request)
   }
 
@@ -272,7 +278,7 @@ export const SignInForm = (): JSX.Element => {
   const t = useTranslations()
   const prefilledEmail = usePrefilledEmail()
 
-  const { isLastUsed } = useLastLoginMethod()
+  const isLastUsed = useLastLoginMethod()
   const { failure, request } = useSignInRequest()
 ```
 

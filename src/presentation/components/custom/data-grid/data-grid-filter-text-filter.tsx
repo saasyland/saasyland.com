@@ -1,45 +1,36 @@
-import { type JSX, useState } from "react"
+import type { JSX } from "react"
 
 import { TextField } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
 import { columnLabel } from "~/src/integrations/tanstack-table/table.columns"
-import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.constants"
-import { type DataGridFilterColumn, textOf } from "~/src/integrations/tanstack-table/table.filters"
-import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
+import { textOf } from "~/src/integrations/tanstack-table/table.filters"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
-import { SEARCH_MAX_LENGTH } from "~/src/modules/_core/constants/pagination"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 
-import { useDebouncedCallback } from "~/src/hooks/use-debounced-callback"
+import { useDebouncedCallback } from "~/src/hooks/browser/use-debounced-callback"
 
 import { Input } from "~/src/presentation/components/shadcn/input"
 
-export const DataGridFilterTextFilter = <TData extends DataGridRow>({
+export const DataGridFilterTextFilter = <TData extends Table["row"]>({
   column,
 }: {
-  readonly column: DataGridFilterColumn<TData>
+  readonly column: Table<TData>["column"]
 }): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.filters.text")
-  const [text, setText] = useState(() => textOf(column))
-  const applying = useDebouncedCallback({
-    callback: (value: string) => {
+  const { schedule } = useDebouncedCallback({
+    delay: TABLE.TYPING_DELAY_MS,
+
+    onSettled: (value: string) => {
       column.setFilterValue(value.trim())
     },
-
-    delay: DATA_GRID_TYPING_DELAY_MS,
   })
 
   return (
-    <TextField
-      aria-label={columnLabel(column)}
-      autoFocus
-      onChange={(value) => {
-        setText(value)
-        applying.schedule(value)
-      }}
-      value={text}
-    >
-      <Input maxLength={SEARCH_MAX_LENGTH} placeholder={t("placeholder")} />
+    <TextField aria-label={columnLabel(column)} autoFocus defaultValue={textOf(column)} onChange={schedule}>
+      <Input maxLength={PAGINATION.SEARCH_MAX_LENGTH} placeholder={t("placeholder")} />
     </TextField>
   )
 }

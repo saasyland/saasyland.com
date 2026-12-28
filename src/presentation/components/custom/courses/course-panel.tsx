@@ -2,7 +2,7 @@ import type { ComponentProps, JSX } from "react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { useCoursePage } from "~/src/hooks/use-course-page"
+import { useCoursePage } from "~/src/hooks/courses/use-course-page"
 
 import { CourseCover } from "~/src/presentation/components/custom/courses/course-cover"
 import { CoursePanelActions } from "~/src/presentation/components/custom/courses/course-panel-actions"

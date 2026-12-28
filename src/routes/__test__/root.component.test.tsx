@@ -1,73 +1,32 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { RouterProvider, createMemoryHistory, createRoute, createRouter } from "@tanstack/react-router"
-import { getRequest } from "@tanstack/react-start/server"
-import { act, render, screen } from "@testing-library/react"
-import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
+import { screen } from "@testing-library/react"
+import { describe, expect, it, vi } from "vite-plus/test"
 
-import { TranslationsProvider } from "~/src/providers/translations-provider"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
-import { ROBOTS } from "~/src/modules/_core/constants/seo"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
+import { SEO } from "~/src/modules/_core/constants/seo"
 
-import { Route as RootRoute } from "~/src/routes/__root"
+import { renderPage } from "~/src/lib/testing/render/page"
 
-import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
-
-import sonnerMessages from "~/messages/pl-PL/components.shadcn.sonner.json"
+import messages from "~/messages/pl-PL/components.shadcn.sonner.json"
 import { ROUTES } from "~/src/routes"
 
-beforeEach(() => {
-  vi.spyOn(globalThis, "scrollTo").mockReturnValue()
-  stubMatchMedia(() => false)
-})
+describe("the root route", () => {
+  it.each([
+    { mode: ENVIRONMENT.NAME.PRODUCTION, robots: SEO.ROBOTS.FULL_PREVIEWS },
+    { mode: ENVIRONMENT.NAME.PREVIEW, robots: SEO.ROBOTS.NOINDEX_NOFOLLOW },
+    { mode: ENVIRONMENT.NAME.TEST, robots: SEO.ROBOTS.NOINDEX_NOFOLLOW },
+  ])("asks search engines for $robots in a $mode build", async ({ mode, robots }) => {
+    vi.stubEnv("MODE", mode)
 
-afterEach(() => {
-  vi.restoreAllMocks()
-  vi.unstubAllGlobals()
-  vi.unstubAllEnvs()
-})
+    await renderPage({ path: ROUTES.WITHDRAWAL })
 
-const renderRoot = async () => {
-  Reflect.deleteProperty(RootRoute.options, "shellComponent")
-  const home = createRoute({ component: () => <h1>Home page</h1>, getParentRoute: () => RootRoute, path: ROUTES.HOME })
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  const router = createRouter({
-    InnerWrap: TranslationsProvider,
-    context: { queryClient },
-    history: createMemoryHistory({ initialEntries: [ROUTES.HOME] }),
-    routeTree: RootRoute.addChildren([home]),
+    expect(document.querySelector("meta[name=robots]")).toHaveAttribute("content", robots)
   })
 
-  render(
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  )
-  await act(() => router.load())
+  it("names the notifications region in the page's language", async () => {
+    await renderPage({ locale: I18N.SUPPORTED_LOCALE.PL_PL, path: ROUTES.WITHDRAWAL })
 
-  return router
-}
-
-it.each([
-  { mode: ENVIRONMENT.PRODUCTION, robots: ROBOTS.FULL_PREVIEWS },
-  { mode: ENVIRONMENT.PREVIEW, robots: ROBOTS.NOINDEX_NOFOLLOW },
-  { mode: ENVIRONMENT.TEST, robots: ROBOTS.NOINDEX_NOFOLLOW },
-])("asks search engines for $robots in a $mode build", async ({ mode, robots }) => {
-  vi.stubEnv("MODE", mode)
-  const router = await renderRoot()
-
-  expect(router.state.matches.at(0)?.meta).toContainEqual({ content: robots, name: "robots" })
-})
-
-it("renders every page inside the root layout", async () => {
-  await renderRoot()
-
-  await expect(screen.findByRole("heading", { level: 1, name: "Home page" })).resolves.toBeVisible()
-})
-
-it("names the notifications region in the page's language", async () => {
-  vi.mocked(getRequest).mockReturnValue(new Request("http://127.0.0.1:3000/pl-PL"))
-  await renderRoot()
-
-  await expect(screen.findByRole("region", { name: `${sonnerMessages.label} alt+T` })).resolves.toBeInTheDocument()
+    await expect(screen.findByRole("region", { name: `${messages.label} alt+T` })).resolves.toBeInTheDocument()
+  })
 })

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { watchScrollDirection } from "~/src/lib/browser/scroll-direction"
 
@@ -10,11 +10,6 @@ const scrollTo = (top: number): void => {
   vi.stubGlobal("scrollY", top)
   globalThis.dispatchEvent(new Event("scroll"))
 }
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-  vi.restoreAllMocks()
-})
 
 describe("scroll direction", () => {
   it("reports a turn upwards and back down once the visitor travels past the threshold, ignoring jitter", () => {

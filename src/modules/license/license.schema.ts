@@ -3,9 +3,9 @@ import { relations, sql } from "drizzle-orm"
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core"
 
 import { timestamps } from "~/src/integrations/drizzle-orm/drizzle.columns"
-import { POLAR_ID_MAX_LENGTH } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { LICENSE_STATUS, LICENSE_STATUSES, LICENSE_TIERS } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { user } from "~/src/modules/user/user.schema"
 
 export const license = sqliteTable(
@@ -17,14 +17,14 @@ export const license = sqliteTable(
     key: text("key", { length: API_LIMIT.LICENSE_KEY_MAX_LENGTH }).unique(),
     lessonOpenedAt: integer("lesson_opened_at", { mode: "timestamp_ms" }),
     openedLessonId: text("opened_lesson_id"),
-    polarCustomerId: text("polar_customer_id", { length: POLAR_ID_MAX_LENGTH }).notNull(),
-    polarLicenseKeyId: text("polar_license_key_id", { length: POLAR_ID_MAX_LENGTH }).unique(),
-    polarOrderId: text("polar_order_id", { length: POLAR_ID_MAX_LENGTH }),
+    polarCustomerId: text("polar_customer_id", { length: POLAR.ID_MAX_LENGTH }).notNull(),
+    polarLicenseKeyId: text("polar_license_key_id", { length: POLAR.ID_MAX_LENGTH }).unique(),
+    polarOrderId: text("polar_order_id", { length: POLAR.ID_MAX_LENGTH }),
     purchaseCreatedAt: integer("purchase_created_at", { mode: "timestamp_ms" })
       .notNull()
       .default(sql`0`),
-    status: text("status", { enum: LICENSE_STATUSES }).notNull().default(LICENSE_STATUS.ACTIVE),
-    tier: text("tier", { enum: LICENSE_TIERS }).notNull(),
+    status: text("status", { enum: LICENSE.STATUSES }).notNull().default(LICENSE.STATUS.ACTIVE),
+    tier: text("tier", { enum: LICENSE.TIERS }).notNull(),
     userId: text("user_id")
       .unique()
       .references(() => user.id, { onDelete: "set null" }),
@@ -37,7 +37,7 @@ export const license = sqliteTable(
 export const revokedLicenseOrder = sqliteTable(
   "revoked_license_order",
   {
-    polarOrderId: text("polar_order_id", { length: POLAR_ID_MAX_LENGTH }).primaryKey(),
+    polarOrderId: text("polar_order_id", { length: POLAR.ID_MAX_LENGTH }).primaryKey(),
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),

@@ -1,8 +1,14 @@
-import { MISSING_FILE_RECOVERY } from "~/src/modules/_core/constants/static-files"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
 
 import { toScriptJson } from "~/src/lib/encoding/script-json"
 
-export const recoverMissingFiles = ({ keyPrefix, retries, retryDelay, scripts, stylesheets }: typeof MISSING_FILE_RECOVERY): void => {
+export const recoverMissingFiles = ({
+  keyPrefix,
+  retries,
+  retryDelay,
+  scripts,
+  stylesheets,
+}: typeof STATIC_FILES.MISSING_FILE_RECOVERY): void => {
   let pending = 0
   let recovered = false
 
@@ -65,4 +71,5 @@ export const recoverMissingFiles = ({ keyPrefix, retries, retryDelay, scripts, s
   }
 }
 
-export const missingFileRecoveryScript = (): string => `(${recoverMissingFiles.toString()})(${toScriptJson(MISSING_FILE_RECOVERY)})`
+export const missingFileRecoveryScript = (): string =>
+  `(${recoverMissingFiles.toString()})(${toScriptJson(STATIC_FILES.MISSING_FILE_RECOVERY)})`

@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
-import * as zod from "zod"
+
+import { repositoryZodSchemas } from "~/src/modules/_core/zod/repository"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
@@ -10,7 +11,6 @@ const SOURCE_ROOT = "src/"
 const TEST_FOLDER = "__test__"
 const LEVEL_WIDTH = 4
 const TREE_LINE = /^(?<indent>[│ ]*)[├└]── (?<name>[\w./-]+)/u
-const treeLineSchema = zod.object({ indent: zod.string(), name: zod.string() })
 
 const LISTED_IN_FULL = ["src", "src/lib", "src/presentation", "src/presentation/components/custom"]
 
@@ -22,7 +22,7 @@ const listedFolders = (): string[] => {
   const folders: string[] = []
 
   for (const line of sourceTree.split("\n")) {
-    const { data, success } = treeLineSchema.safeParse(TREE_LINE.exec(line)?.groups)
+    const { data, success } = repositoryZodSchemas.treeLine.safeParse(TREE_LINE.exec(line)?.groups)
     if (success && data.name.endsWith("/")) {
       path.length = data.indent.length / LEVEL_WIDTH + 1
       path.push(data.name.slice(0, -1))

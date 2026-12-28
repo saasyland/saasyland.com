@@ -11,10 +11,12 @@ Moduł to jedna tabela bazy danych. `src/modules/<table>/` istnieje wyłącznie 
 | Plik                       | Zawartość                                                                                                                                          |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `<table>.schema.ts`        | Tabela Drizzle, indeksy i relacje                                                                                                                  |
-| `<table>.zod.ts`           | Schemat wejścia dla każdej operacji, wszystkie eksportowane jako `<table>ZodSchemas`                                                               |
-| `<table>.constants.ts`     | Nazwane wartości domenowe, takie jak `CATEGORY_KIND`, zbudowane z nich krotki dla enumów, limity kolumn oraz krotki kluczy zapytań i mutacji       |
+| `<table>.zod.ts`           | Wszystkie schematy Zod tabeli, eksportowane jako `<table>ZodSchemas`                                                                               |
+| `<table>.constants.ts`     | Nazwane wartości domenowe, takie jak `CATEGORY.KIND`, zbudowane z nich krotki dla enumów, limity kolumn oraz krotki kluczy zapytań i mutacji       |
 | `<table>.types.ts`         | Jeden interfejs z typami wierszy i typem wejścia każdej operacji                                                                                   |
-| `<table>.utils.ts`         | Opcjonalne funkcje pomocnicze; `license.utils.ts` odczytuje środowisko Workera, więc działa tylko na serwerze                                      |
+| `<table>.form.ts`          | Opcjonalne wartości początkowe formularzy tabeli i to, co oznacza wpisany w nich tekst, jak w `course.form.ts`                                     |
+| `<table>.server.ts`        | Opcjonalne funkcje działające tylko na serwerze, wspólne dla kilku przypadków użycia                                                               |
+| `<table>.utils.ts`         | Opcjonalne funkcje na wartościach tabeli, czyste i bezpieczne w przeglądarce                                                                       |
 | `<table>.<concern>.ts`     | Opcjonalny kod, który nie jest pojedynczą operacją, np. `license.webhooks.ts` lub `video.playback.ts` ([Katalog modułów](/docs/reference/modules)) |
 | `use-cases/<operation>.ts` | Jedna funkcja serwerowa na plik wraz z opcjami zapytania lub mutacji                                                                               |
 | `__test__/`                | Testy nazwane od pliku źródłowego, np. `category.schema.test.ts` i `category.zod.test.ts`                                                          |
@@ -26,20 +28,27 @@ Każdy plik poza stałymi, schematem, typami, narzędziami i Zod wpisz na stroni
 Nazwij wartości tabeli raz, w `category.constants.ts`, razem z krotką, którą przyjmuje kolumna wyliczeniowa. Schemat, schematy Zod, przypadki użycia, komponenty, testy i dane e2e importują je stamtąd, zamiast powtarzać napis taki jak `"collection"`:
 
 ```ts title="src/modules/category/category.constants.ts"
-export const CATEGORY_ICON = {
+const ICON = {
   ARCHIVE: "Archive",
   FOLDER_OPEN: "FolderOpen",
   PUZZLE: "Puzzle",
 } as const
 
-export const CATEGORY_ICONS = [CATEGORY_ICON.ARCHIVE, CATEGORY_ICON.FOLDER_OPEN, CATEGORY_ICON.PUZZLE] as const
-
-export const CATEGORY_KIND = {
+const KIND = {
   CATEGORY: "category",
   COLLECTION: "collection",
 } as const
 
-export const CATEGORY_KINDS = [CATEGORY_KIND.CATEGORY, CATEGORY_KIND.COLLECTION] as const
+const VISIBILITY = {
+  HIDDEN: "hidden",
+  PUBLIC: "public",
+} as const
+
+export const CATEGORY = {
+  ICON,
+  ICONS: [ICON.ARCHIVE, ICON.FOLDER_OPEN, ICON.PUZZLE],
+  KIND,
+  KINDS: [KIND.CATEGORY, KIND.COLLECTION],
 ```
 
 Zbuduj tabelę z tych nazw:
@@ -49,25 +58,17 @@ import { index, sqliteTable, text } from "drizzle-orm/sqlite-core"
 
 import { timestamps } from "~/src/integrations/drizzle-orm/drizzle.columns"
 
-import {
-  CATEGORY_ICON,
-  CATEGORY_ICONS,
-  CATEGORY_KIND,
-  CATEGORY_KINDS,
-  CATEGORY_NAME_MAX_LENGTH,
-  CATEGORY_VISIBILITIES,
-  CATEGORY_VISIBILITY,
-} from "~/src/modules/category/category.constants"
+import { CATEGORY } from "~/src/modules/category/category.constants"
 
 export const category = sqliteTable(
   "category",
   {
     description: text("description").notNull().default(""),
-    icon: text("icon", { enum: CATEGORY_ICONS }).notNull().default(CATEGORY_ICON.FOLDER_OPEN),
+    icon: text("icon", { enum: CATEGORY.ICONS }).notNull().default(CATEGORY.ICON.FOLDER_OPEN),
     id: text("id").primaryKey(),
-    kind: text("kind", { enum: CATEGORY_KINDS }).notNull().default(CATEGORY_KIND.CATEGORY),
-    name: text("name", { length: CATEGORY_NAME_MAX_LENGTH }).notNull(),
-    visibility: text("visibility", { enum: CATEGORY_VISIBILITIES }).notNull().default(CATEGORY_VISIBILITY.PUBLIC),
+    kind: text("kind", { enum: CATEGORY.KINDS }).notNull().default(CATEGORY.KIND.CATEGORY),
+    name: text("name", { length: CATEGORY.NAME_MAX_LENGTH }).notNull(),
+    visibility: text("visibility", { enum: CATEGORY.VISIBILITIES }).notNull().default(CATEGORY.VISIBILITY.PUBLIC),
     ...timestamps(),
   },
   (table) => [index("category_createdAt_idx").on(table.createdAt)],
@@ -77,7 +78,7 @@ export const category = sqliteTable(
 - Nazwy kolumn zapisujemy w snake_case, a właściwości w camelCase.
 - Identyfikatory to klucze główne typu `text`, wypełniane przez `v7()` z pakietu `uuid` w przypadku użycia, który wstawia wiersz.
 - `...timestamps()` z `src/integrations/drizzle-orm/drizzle.columns.ts` dodaje `createdAt` i `updatedAt`: znaczniki czasu w milisekundach, domyślnie ustawiane na chwilę wstawienia; `updatedAt` jest odświeżany przy każdej aktualizacji. Pozostałe daty to `integer(..., { mode: "timestamp_ms" })`, a wartości logiczne to `integer(..., { mode: "boolean" })`.
-- Kolumna wyliczeniowa dostaje krotkę zbudowaną z obiektu stałych, a jej wartością domyślną jest stała, np. `CATEGORY_KIND.CATEGORY`, nigdy literał tekstowy.
+- Kolumna wyliczeniowa dostaje krotkę zbudowaną z obiektu stałych, a jej wartością domyślną jest stała, np. `CATEGORY.KIND.CATEGORY`, nigdy literał tekstowy.
 - Klucze obce używają `.references(() => user.id, { onDelete: "cascade" })`, a `relations(...)` deklaruje złączenia (zobacz `session.schema.ts`). Schemat dziecka deklaruje oba końce złączenia: własne `one(...)` i `many(...)` rodzica, tak jak robi to `sessionsOfUser`. Schemat rodzica nigdy nie importuje swoich dzieci, więc `import/no-cycle` jest spełniona.
 - Każdy klucz obcy dostaje indeks zaczynający się od jego kolumny, tak jak `lesson_video_id_idx` w `lesson.schema.ts`. Przez ten indeks SQLite wyszukuje wiersze zależne, gdy usuwa wiersz, do którego się odnoszą, a `migrations.test.ts` nie przechodzi, gdy klucz obcy nie ma indeksu.
 
@@ -102,55 +103,50 @@ Przejrzyj wygenerowany SQL w `src/integrations/drizzle-orm/migrations/` i dodaj 
 
 ## 4. Dodaj schematy Zod
 
-Każda operacja ma własny schemat wejścia. Komunikaty walidacji są kluczami tłumaczeń; formularz wyświetla je przez `ValidationFieldError` w przestrzeni nazw, którą wskazuje.
+Każda operacja waliduje wejście schematem z tego pliku, a operacje o takim samym wejściu dzielą jeden schemat, tak jak `deleteCategory` i `getCategory` dzielą `categoryIdInput`. Komunikaty walidacji są kluczami tłumaczeń; formularz wyświetla je przez `ValidationFieldError` w przestrzeni nazw, którą wskazuje.
 
 ```ts title="src/modules/category/category.zod.ts"
-const categoryIconSchema = zod.enum(CATEGORY_ICONS)
-const categoryKindSchema = zod.enum(CATEGORY_KINDS)
-const categoryVisibilitySchema = zod.enum(CATEGORY_VISIBILITIES)
+const categoryKind = zod.enum(CATEGORY.KINDS)
 
 const categoryIdInput = zod.object({
-  categoryId: idField,
+  categoryId: fieldsZodSchemas.id,
 })
 
 const createCategory = zod.object({
   description: zod.string().exactOptional(),
-  icon: categoryIconSchema.exactOptional(),
-  kind: categoryKindSchema,
-  name: zod.string().min(MIN_FIELD_LENGTH, { error: "nameRequired" }).max(CATEGORY_NAME_MAX_LENGTH, { error: "nameMaxLength" }),
-  visibility: categoryVisibilitySchema.exactOptional(),
-})
+  icon: zod.enum(CATEGORY.ICONS).exactOptional(),
+  kind: categoryKind,
+  name: zod.string().min(ZOD_FIELDS.MIN_LENGTH, { error: "nameRequired" }).max(CATEGORY.NAME_MAX_LENGTH, { error: "nameMaxLength" }),
+  visibility: zod.enum(CATEGORY.VISIBILITIES).exactOptional(),
+} satisfies ColumnFields<typeof category>)
 ```
 
 ```ts title="src/modules/category/category.zod.ts"
 export const categoryZodSchemas = {
+  categoryIdInput,
   createCategory,
-  deleteCategory: categoryIdInput,
   getCategories,
-  getCategory: categoryIdInput,
   updateCategory,
 }
 ```
 
 Formularze walidują dane tymi schematami w przeglądarce, więc plik bierze krotki i limity z `category.constants.ts` i nie importuje niczego z Drizzle ani z `category.schema.ts`. Build, w którym `drizzle-orm` trafia do przeglądarki, kończy się błędem; zobacz [ORM poza przeglądarką](/docs/conventions/performance/entry-script#keep-the-orm-out-of-the-browser).
 
-Dodaj `messages/<locale>/<table>.validations.json` w każdym języku, ze wszystkimi kluczami używanymi przez schematy. Formularz, który waliduje dane tymi schematami, przekazuje przestrzeń nazw `<table>.validations` do `ValidationFieldError`, a layout lub trasa, które renderują formularz, wymieniają tę przestrzeń nazw w `NAMESPACES`.
+Dodaj `messages/<locale>/<table>.validations.json` w każdym języku, ze wszystkimi kluczami używanymi przez schematy. Formularz, który waliduje dane tymi schematami, przekazuje przestrzeń nazw `<table>.validations` do `ValidationFieldError`, a layout lub trasa, które renderują formularz, wymieniają tę przestrzeń nazw w `staticData.sharedNamespaces`.
 
 ## 5. Dodaj stałe i typy
 
 ```ts title="src/modules/category/category.constants.ts"
-export const CATEGORY_MUTATION_KEYS = {
-  CREATE: ["category", "createCategory"],
-  DELETE: ["category", "deleteCategory"],
-  UPDATE: ["category", "updateCategory"],
-} as const
-
-export const CATEGORY_NAME_MAX_LENGTH = 255
-
-export const CATEGORY_QUERY_KEYS = {
-  ALL: ["category"],
-  LIST: ["category", "getCategories"],
-} as const
+  MUTATION_KEYS: {
+    CREATE: ["category", "createCategory"],
+    DELETE: ["category", "deleteCategory"],
+    UPDATE: ["category", "updateCategory"],
+  },
+  NAME_MAX_LENGTH: 255,
+  QUERY_KEYS: {
+    ALL: ["category"],
+    LIST: ["category", "getCategories"],
+  },
 ```
 
 ```ts title="src/modules/category/category.types.ts"
@@ -162,24 +158,23 @@ import type { categoryZodSchemas } from "~/src/modules/category/category.zod"
 export interface Category {
   select: typeof category.$inferSelect
   insert: typeof category.$inferInsert
-  createCategory: zod.input<typeof categoryZodSchemas.createCategory>
-  deleteCategory: zod.input<typeof categoryZodSchemas.deleteCategory>
-  getCategories: zod.input<typeof categoryZodSchemas.getCategories>
+  categoryIdInput: zod.input<typeof categoryZodSchemas.categoryIdInput>
   categoryList: zod.output<typeof categoryZodSchemas.getCategories>
-  getCategory: zod.input<typeof categoryZodSchemas.getCategory>
+  createCategory: zod.input<typeof categoryZodSchemas.createCategory>
+  getCategories: zod.input<typeof categoryZodSchemas.getCategories>
   updateCategory: zod.input<typeof categoryZodSchemas.updateCategory>
 }
 ```
 
 Każdy klucz zaczyna się od nazwy modułu, więc unieważnienie `ALL` odświeża wszystkie zapytania modułu.
 
-`Category` ma jeden klucz na każdy schemat operacji; pełny moduł `category` ma też `getCategories`, `getCategory` i `updateCategory`. Funkcja serwerowa typuje wejście walidatora jako `Category["createCategory"]`, a jej opcje mutacji lub zapytania używają tego samego typu. Dodając schemat, dodaj też klucz.
+`Category` ma po jednym kluczu na każdy schemat z `categoryZodSchemas` oraz `categoryList` na to, co parsuje `getCategories`. Funkcja serwerowa typuje wejście walidatora jako `Category["createCategory"]`, a jej opcje mutacji lub zapytania używają tego samego typu. Dodając schemat, dodaj też klucz.
 
 ## 6. Dodaj uprawnienia i przypadki użycia
 
 - Dodaj akcje tabeli do `APP_STATEMENTS` w `src/integrations/better-auth/auth.access.ts`, jeśli operacje wymagają uprawnień, i przypisz je do ról w `ROLES`. Zobacz [Role i uprawnienia](/docs/guides/roles-and-permissions).
 - Dodaj po jednym pliku na operację w `use-cases/`. Zobacz [Dodawanie przypadku użycia](/docs/guides/add-a-use-case).
-- Jeśli tabela należy do funkcji, którą projekt może pominąć, dodaj `src/modules/<table>/**` i jej komunikaty do `files` tej funkcji w `src/lib/features/features.ts`, tak jak funkcja produktów robi to z `src/modules/{category,product}/**`.
+- Jeśli tabela należy do funkcji, którą projekt może pominąć, dodaj `src/modules/<table>/**` i jej komunikaty do `files` tej funkcji w `src/modules/_core/constants/optional-feature.ts`, tak jak funkcja produktów robi to z `src/modules/{category,product}/**`.
 
 ## 7. Przetestuj
 

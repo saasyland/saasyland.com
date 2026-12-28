@@ -1,8 +1,8 @@
 import { getTableConfig } from "drizzle-orm/sqlite-core"
 import { describe, expect, it } from "vite-plus/test"
 
-import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
-import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
+import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
 import { auditLogZodSchemas } from "~/src/modules/audit-log/audit-log.zod"
 
@@ -12,7 +12,7 @@ describe("audit log schema", () => {
   })
 
   it("names the actions with these values", () => {
-    expect(AUDIT_LOG_ACTION).toStrictEqual({
+    expect(AUDIT_LOG.ACTION).toStrictEqual({
       ASSIGN_LICENSE: "assign-licence",
       BAN: "ban",
       CREATE: "create",
@@ -40,8 +40,8 @@ describe("audit log schema", () => {
     expect(auditLogZodSchemas.getAuditLog.parse({})).toStrictEqual({
       filters: {},
       pageIndex: 0,
-      pageSize: DEFAULT_PAGE_SIZE,
-      search: "",
+      pageSize: PAGINATION.PAGE_SIZE.DEFAULT,
+
       sorting: [],
     })
     expect(auditLogZodSchemas.getAuditLog.safeParse({ filters: { action: ["ban", "unban"] } }).success).toBe(true)

@@ -1,24 +1,18 @@
 import { globSync } from "node:fs"
 import process from "node:process"
 
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { deLocalizePathname, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import { TIME } from "~/src/modules/_core/constants/time"
+import type { Seo } from "~/src/modules/_core/types/seo"
 
-import type { PageHead } from "~/src/lib/build/page-head"
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 import { isUnderPath } from "~/src/lib/navigation/under-path"
-import { PROCESS_OUTPUT, SUCCESS_EXIT_CODE, SYSTEM_EXECUTABLE, runProcess, systemExecutable } from "~/src/lib/programs/executables"
+import { runProcess, systemExecutable } from "~/src/lib/programs/executables"
 
 import { ROUTES } from "~/src/routes"
-
-export interface PageSources {
-  readonly pathname: string
-  readonly sources: readonly string[]
-}
-
-export type DatedPage<TPage> = TPage & { readonly modified: string }
 
 const LOCALE = "{locale}"
 const PATH = "{path}"
@@ -41,7 +35,10 @@ const COMMITS_WITH_CHANGED_FILES = [
 const BLOG_POSTS = `content/blog/*.${LOCALE}.mdx`
 const BLOG_MESSAGES = `messages/${LOCALE}/pages.blog.json`
 
-const PAGE_SOURCES: readonly PageSources[] = [
+const PAGE_SOURCES: readonly {
+  readonly pathname: string
+  readonly sources: readonly string[]
+}[] = [
   {
     pathname: ROUTES.HOME,
     sources: [
@@ -49,19 +46,30 @@ const PAGE_SOURCES: readonly PageSources[] = [
       `messages/${LOCALE}/stack.json`,
       `messages/${LOCALE}/components.custom.pricing.json`,
       `messages/${LOCALE}/feature-catalogue.json`,
-      "src/data/feature-catalogue.ts",
-      "src/data/license.ts",
+      "src/modules/_core/constants/feature-catalogue.ts",
+      "src/modules/_core/constants/pricing.ts",
       BLOG_POSTS,
     ],
   },
-  { pathname: ROUTES.AFFILIATES, sources: [`messages/${LOCALE}/pages.legal.affiliates.json`, "src/data/affiliates.ts", "src/data/cli.ts"] },
-  { pathname: ROUTES.AUTHORS, sources: [BLOG_MESSAGES, "src/data/blog.ts", BLOG_POSTS] },
-  { pathname: ROUTES.BLOG.INDEX, sources: [BLOG_MESSAGES, "src/data/blog.ts", BLOG_POSTS] },
+  {
+    pathname: ROUTES.AFFILIATES,
+    sources: [
+      `messages/${LOCALE}/pages.legal.affiliates.json`,
+      "src/integrations/affonso/affonso.constants.ts",
+      "src/modules/_core/constants/cli.ts",
+    ],
+  },
+  { pathname: ROUTES.AUTHORS, sources: [BLOG_MESSAGES, "src/modules/_core/constants/blog.ts", BLOG_POSTS] },
+  { pathname: ROUTES.BLOG.INDEX, sources: [BLOG_MESSAGES, "src/modules/_core/constants/blog.ts", BLOG_POSTS] },
   { pathname: ROUTES.DOCS.INDEX, sources: [`content/docs${PATH}.${LOCALE}.mdx`, `content/docs${PATH}/index.${LOCALE}.mdx`] },
   { pathname: ROUTES.DOCS.PROJECT.CHANGELOG.INDEX, sources: [`content/changelog/*.${LOCALE}.mdx`] },
   {
     pathname: ROUTES.FEATURES,
-    sources: [`messages/${LOCALE}/pages.features.json`, `messages/${LOCALE}/feature-catalogue.json`, "src/data/feature-catalogue.ts"],
+    sources: [
+      `messages/${LOCALE}/pages.features.json`,
+      `messages/${LOCALE}/feature-catalogue.json`,
+      "src/modules/_core/constants/feature-catalogue.ts",
+    ],
   },
   { pathname: ROUTES.LICENCE, sources: [`messages/${LOCALE}/pages.legal.licence.json`] },
   {
@@ -70,7 +78,11 @@ const PAGE_SOURCES: readonly PageSources[] = [
   },
   {
     pathname: ROUTES.PRIVACY,
-    sources: [`messages/${LOCALE}/pages.legal.privacy.json`, "src/data/affiliates.ts", "src/modules/_core/constants/sidebar.ts"],
+    sources: [
+      `messages/${LOCALE}/pages.legal.privacy.json`,
+      "src/integrations/affonso/affonso.constants.ts",
+      "src/modules/_core/constants/sidebar.ts",
+    ],
   },
   { pathname: ROUTES.REFUNDS, sources: [`messages/${LOCALE}/pages.legal.refunds.json`] },
   {
@@ -78,25 +90,25 @@ const PAGE_SOURCES: readonly PageSources[] = [
     sources: [
       `messages/${LOCALE}/pages.tanstack-start.json`,
       `messages/${LOCALE}/stack.repository-facts.json`,
-      "src/data/cli.ts",
-      "src/data/compared-kits.ts",
+      "src/modules/_core/constants/cli.ts",
+      "src/modules/_core/constants/compared-kits.ts",
       "src/presentation/components/custom/product-pages/{generated-tree,kit-comparison}.tsx",
     ],
   },
   { pathname: ROUTES.TERMS, sources: [`messages/${LOCALE}/pages.legal.terms.json`] },
-  { pathname: ROUTES.WITHDRAWAL, sources: [`messages/${LOCALE}/pages.withdrawal.json`, "src/data/refunds.ts"] },
+  { pathname: ROUTES.WITHDRAWAL, sources: [`messages/${LOCALE}/pages.withdrawal.json`, "src/modules/withdrawal/withdrawal.constants.ts"] },
 ]
 
 const git = async ({ args, cwd }: { readonly args: readonly string[]; readonly cwd: string }): Promise<string> => {
   const { status, stdout } = await runProcess({
     args,
-    command: systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }),
+    command: systemExecutable({ name: PROGRAMS.SYSTEM.GIT }),
     cwd,
     env: { ...process.env, GIT_NO_LAZY_FETCH: "1" },
-    stdout: PROCESS_OUTPUT.CAPTURE,
+    stdout: PROGRAMS.OUTPUT.CAPTURE,
   })
 
-  if (status === SUCCESS_EXIT_CODE) {
+  if (status === PROGRAMS.EXIT_CODE.SUCCESS) {
     return stdout.trim()
   }
 
@@ -118,7 +130,7 @@ const readCommitTimes = async (cwd: string): Promise<ReadonlyMap<string, number>
 
       return changes.map((change): [string, number] => [
         change.slice(change.lastIndexOf(COLUMN_SEPARATOR) + 1),
-        Number(seconds) * MILLISECONDS_PER_SECOND,
+        Number(seconds) * TIME.MILLISECONDS_PER_SECOND,
       ])
     }),
   )
@@ -130,7 +142,7 @@ export const sourcesOf = ({
   pathname,
 }: {
   readonly cwd: string
-  readonly locale: SupportedLocale
+  readonly locale: I18n["locale"]
   readonly pathname: string
 }): string[] =>
   PAGE_SOURCES.filter((page) => isUnderPath({ parent: page.pathname, path: pathname }))
@@ -141,16 +153,7 @@ export const sourcesOf = ({
     )
     .toSorted(codeUnitOrder)
 
-interface PageLocation {
-  readonly locale: SupportedLocale
-  readonly pathname: string
-}
-
-export interface PageDates {
-  readonly dateOf: (page: PageLocation) => string
-}
-
-export const pageDates = async (cwd: string): Promise<PageDates> => {
+export const pageDates = async (cwd: string): Promise<Seo["pageDates"]> => {
   const times = await readCommitTimes(cwd)
 
   return {
@@ -174,13 +177,13 @@ export const pageDates = async (cwd: string): Promise<PageDates> => {
   }
 }
 
-export const datePages = async <TPage extends Pick<PageHead, "canonical" | "lang" | "modified">>({
+export const datePages = async <TPage extends Pick<Seo["builtHead"], "canonical" | "lang" | "modified">>({
   cwd,
   pages,
 }: {
   readonly cwd: string
   readonly pages: readonly TPage[]
-}): Promise<DatedPage<TPage>[]> => {
+}): Promise<(TPage & { readonly modified: string })[]> => {
   const { dateOf } = await pageDates(cwd)
 
   return pages.map((page) => ({

@@ -1,39 +1,29 @@
 import { execFileSync } from "node:child_process"
 import process from "node:process"
-import * as zod from "zod"
 
-import { RELEASE_TAG } from "~/src/integrations/github/github.constants"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { readChangelog, releaseNotes } from "~/src/lib/build/changelog"
-import {
-  SUCCESS_EXIT_CODE,
-  SYSTEM_EXECUTABLE,
-  runCommand,
-  runProgramAsync,
-  scriptArguments,
-  systemExecutable,
-} from "~/src/lib/programs/executables"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import { ciZodSchemas } from "~/src/modules/_core/zod/ci"
 
-interface ReleaseNotesSource {
-  readonly root: string
-  readonly tag: string
-}
+import { readChangelog, readMerges, releaseNotes } from "~/src/lib/build/changelog"
+import { runCommand, runProgramAsync, scriptArguments, systemExecutable } from "~/src/lib/programs/executables"
 
-const RELEASE_NOTES: readonly ((source: ReleaseNotesSource) => Promise<string>)[] = [
-  async ({ root, tag }) =>
-    releaseNotes({ changelog: await readChangelog({ cwd: root, locale: I18N.DEFAULT_LOCALE, upcomingRelease: tag }), tag }),
+const RELEASE_NOTES: readonly ((source: { readonly root: string; readonly tag: string }) => Promise<string>)[] = [
+  async ({ root, tag }) => {
+    const merges = readMerges({ cwd: root, upcomingRelease: tag })
+
+    return releaseNotes({ changelog: await readChangelog({ cwd: root, locale: I18N.DEFAULT_LOCALE, merges }), tag })
+  },
 ]
 
 const NOTES_SEPARATOR = "\n\n"
 
-const argumentsSchema = zod.tuple([zod.string().min(1), zod.string().regex(RELEASE_TAG)])
-
 export const publishRelease = async (root = process.cwd()): Promise<void> => {
-  const [commit, tag] = argumentsSchema.parse(scriptArguments())
-  const gh = systemExecutable({ name: SYSTEM_EXECUTABLE.GH })
+  const [commit, tag] = ciZodSchemas.publishReleaseArguments.parse(scriptArguments())
+  const gh = systemExecutable({ name: PROGRAMS.SYSTEM.GH })
 
-  if (runCommand({ args: ["release", "view", tag], capture: true, command: gh, cwd: root }).status === SUCCESS_EXIT_CODE) {
+  if (runCommand({ args: ["release", "view", tag], capture: true, command: gh, cwd: root }).status === PROGRAMS.EXIT_CODE.SUCCESS) {
     process.stdout.write(`${tag} is already released.\n`)
 
     return

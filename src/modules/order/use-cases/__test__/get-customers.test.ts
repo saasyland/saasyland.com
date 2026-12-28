@@ -1,12 +1,14 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { FLAG_FILTER, MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
+import { TESTING } from "~/src/modules/_core/constants/testing"
 import {
   ADMIN_ID,
   BUYER_ID,
@@ -40,14 +42,10 @@ beforeEach(async () => {
   await db.delete(user)
   await db.insert(user).values(ORDER_USERS)
   await db.insert(order).values(ORDERS)
-  signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID })
+  signInAs({ id: ADMIN_ID, role: AUTH.ROLE.ADMIN })
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe("get-customers", () => {
+describe("getCustomers", () => {
   it("groups the orders by Polar customer, with the account, the order count and what was paid after refunds per currency", async () => {
     const { rows, total } = await executeQuery(getCustomersPageQuery())
 
@@ -59,8 +57,8 @@ describe("get-customers", () => {
         lastOrderAt: PAID_CORE.placedAt,
         orders: 2,
         revenue: [
-          { amount: 519.2, currency: "EUR" },
-          { amount: 199, currency: "USD" },
+          { amount: 519.2, currency: TESTING.CURRENCY.EURO },
+          { amount: 199, currency: DEFAULT_CURRENCY.CODE },
         ],
         user: {
           createdAt: new Date("2026-01-05T08:00:00.000Z"),
@@ -89,7 +87,7 @@ describe("get-customers", () => {
         id: REFUNDED_GUEST.customerId,
         lastOrderAt: REFUNDED_GUEST.placedAt,
         orders: 1,
-        revenue: [{ amount: 0, currency: "USD" }],
+        revenue: [{ amount: 0, currency: DEFAULT_CURRENCY.CODE }],
         user: null,
       },
     ])
@@ -134,8 +132,8 @@ describe("get-customers", () => {
 
   it("searches every customer and filters them by account, verification, order count, last order and sign-up", async () => {
     await expect(customerIdsOf({ search: "grace" })).resolves.toStrictEqual(["cus_grace"])
-    await expect(customerIdsOf({ filters: { emailVerified: FLAG_FILTER.YES } })).resolves.toStrictEqual(["cus_ada"])
-    await expect(customerIdsOf({ filters: { emailVerified: FLAG_FILTER.NO } })).resolves.toStrictEqual(["cus_grace"])
+    await expect(customerIdsOf({ filters: { emailVerified: PAGINATION.FLAG_FILTER.YES } })).resolves.toStrictEqual(["cus_ada"])
+    await expect(customerIdsOf({ filters: { emailVerified: PAGINATION.FLAG_FILTER.NO } })).resolves.toStrictEqual(["cus_grace"])
     await expect(customerIdsOf({ filters: { orders: { min: 2 } } })).resolves.toStrictEqual(["cus_ada"])
     await expect(customerIdsOf({ filters: { orders: { max: 1 } } })).resolves.toStrictEqual(["cus_grace", "cus_guest"])
     await expect(customerIdsOf({ filters: { signedUpAt: { from: day("2026-03-01T00:00:00.000Z") } } })).resolves.toStrictEqual([
@@ -155,7 +153,7 @@ describe("get-customers", () => {
   })
 
   it("rejects a caller without the permission to read orders", async () => {
-    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: BUYER_ID }))
+    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ id: BUYER_ID, role: AUTH.ROLE.CUSTOMER }))
 
     await expect(executeQuery(getCustomersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })
@@ -163,14 +161,14 @@ describe("get-customers", () => {
 
 describe("get-customers on a full page", () => {
   it("reads the revenue of a page of the largest size, which binding each customer would push past D1's 100 parameters", async () => {
-    const bulkCustomerIds = Array.from({ length: MAX_PAGE_SIZE }, (_, index) => `cus_bulk_${String(index).padStart(3, "0")}`)
-    for (const customerId of bulkCustomerIds) {
-      await db.insert(order).values({ ...PAID_CORE, customerId, id: `ord_${customerId}`, placedAt: LATEST_ORDER_AT, userId: null })
-    }
+    const bulkCustomerIds = Array.from({ length: PAGINATION.PAGE_SIZE.MAX }, (_, index) => `cus_bulk_${String(index).padStart(3, "0")}`)
+    await Array.fromAsync(bulkCustomerIds, (customerId) =>
+      db.insert(order).values({ ...PAID_CORE, customerId, id: `ord_${customerId}`, placedAt: LATEST_ORDER_AT, userId: null }),
+    )
 
-    const { rows } = await executeQuery(getCustomersPageQuery({ pageSize: MAX_PAGE_SIZE }))
+    const { rows } = await executeQuery(getCustomersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.MAX }))
 
     expect(rows.map(({ customerId }) => customerId)).toStrictEqual(bulkCustomerIds)
-    expect(rows.map(({ revenue }) => revenue)).toStrictEqual(bulkCustomerIds.map(() => [{ amount: 199, currency: "USD" }]))
+    expect(rows.map(({ revenue }) => revenue)).toStrictEqual(bulkCustomerIds.map(() => [{ amount: 199, currency: DEFAULT_CURRENCY.CODE }]))
   })
 })

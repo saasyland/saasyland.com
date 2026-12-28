@@ -6,34 +6,34 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { anyContains } from "~/src/integrations/drizzle-orm/drizzle.search"
 
-import { SEARCH_HITS_LIMIT, SEARCH_STALE_MS } from "~/src/modules/_core/constants/search"
-import type { SearchHit } from "~/src/modules/_core/utils/search"
-import { USER_QUERY_KEYS } from "~/src/modules/user/user.constants"
+import { SEARCH } from "~/src/modules/_core/constants/search"
+import type { Search } from "~/src/modules/_core/types/search"
+import { searchZodSchemas } from "~/src/modules/_core/zod/search"
+import { USER } from "~/src/modules/user/user.constants"
 import { user } from "~/src/modules/user/user.schema"
 import type { User } from "~/src/modules/user/user.types"
-import { userZodSchemas } from "~/src/modules/user/user.zod"
 
 import { ROUTES } from "~/src/routes"
 
 export const searchUsers = createServerFn({ method: "GET" })
   .middleware([authorized({ user: ["list"] })])
-  .validator((input: User["searchUsers"]) => userZodSchemas.searchUsers.parse(input))
-  .handler(async ({ data }): Promise<readonly SearchHit[]> => {
+  .validator((input: User["searchUsers"]) => searchZodSchemas.search.parse(input))
+  .handler(async ({ data }): Promise<readonly Search["hit"][]> => {
     const rows = await db
       .select({ email: user.email, id: user.id, name: user.name })
       .from(user)
       .where(and(...anyContains({ columns: [user.name, user.email], text: data.text })))
       .orderBy(desc(user.createdAt), desc(user.id))
-      .limit(SEARCH_HITS_LIMIT)
+      .limit(SEARCH.HITS_LIMIT)
 
     return rows.map(({ email, id, name }) => ({ detail: email, id, title: name, to: `${ROUTES.ADMIN.USERS.INDEX}/${id}` }))
   })
 
 export const searchUsersQuery = ({ text }: User["searchUsers"]) =>
   queryOptions({
-    enabled: userZodSchemas.searchUsers.safeParse({ text }).success,
+    enabled: searchZodSchemas.search.safeParse({ text }).success,
     placeholderData: keepPreviousData,
     queryFn: ({ signal }) => searchUsers({ data: { text }, signal }),
-    queryKey: [...USER_QUERY_KEYS.SEARCH, text],
-    staleTime: SEARCH_STALE_MS,
+    queryKey: [...USER.QUERY_KEYS.SEARCH, text],
+    staleTime: SEARCH.STALE_MS,
   })

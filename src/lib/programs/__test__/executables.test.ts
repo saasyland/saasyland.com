@@ -2,17 +2,13 @@ import { chmodSync, mkdirSync, readFileSync, realpathSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { basename, join } from "node:path"
 import process from "node:process"
-import { afterEach, describe, expect, it, onTestFinished, vi } from "vite-plus/test"
-import * as zod from "zod"
+import { describe, expect, it, onTestFinished, vi } from "vite-plus/test"
+
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 import { attempt } from "~/src/lib/errors/result"
 import {
-  EXECUTABLE_VARIABLE,
-  FAILURE_EXIT_CODE,
-  PACKAGE_EXECUTABLE,
-  PROCESS_OUTPUT,
-  SYSTEM_DIRECTORIES,
-  SYSTEM_EXECUTABLE,
   configuredExecutable,
   isExecutable,
   packageExecutable,
@@ -41,7 +37,7 @@ const directories = (): { readonly first: string; readonly second: string } => {
   return { first: join(root, "first"), second: join(root, "second") }
 }
 
-describe("systemExecutable", () => {
+describe(systemExecutable, () => {
   it("takes the first executable file of that name in the fixed directories, in their order", () => {
     const { first, second } = directories()
 
@@ -59,12 +55,12 @@ describe("systemExecutable", () => {
   })
 
   it("searches only directories the operating system or its package manager owns, never the inherited PATH", () => {
-    expect(SYSTEM_DIRECTORIES).toStrictEqual(["/usr/bin", "/bin", "/usr/sbin", "/sbin", "/usr/local/bin", "/opt/homebrew/bin"])
-    expect(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT })).toMatch(/^\/(?:usr|bin|sbin|opt)\//u)
+    expect(PROGRAMS.DIRECTORIES).toStrictEqual(["/usr/bin", "/bin", "/usr/sbin", "/sbin", "/usr/local/bin", "/opt/homebrew/bin"])
+    expect(systemExecutable({ name: PROGRAMS.SYSTEM.GIT })).toMatch(/^\/(?:usr|bin|sbin|opt)\//u)
   })
 })
 
-describe("isExecutable", () => {
+describe(isExecutable, () => {
   it("accepts an executable file and refuses a directory, a file without an execute bit and a missing path", () => {
     const { first, second } = directories()
     const folder = join(second, "folder")
@@ -78,14 +74,14 @@ describe("isExecutable", () => {
   })
 })
 
-describe("packageExecutable", () => {
+describe(packageExecutable, () => {
   it("runs a package's binary from the project's own node_modules, which bun.lock installs", () => {
-    expect(packageExecutable({ name: PACKAGE_EXECUTABLE.VP, root: "/project" })).toBe("/project/node_modules/.bin/vp")
-    expect(packageExecutable({ name: PACKAGE_EXECUTABLE.VP })).toBe(join(process.cwd(), "node_modules", ".bin", PACKAGE_EXECUTABLE.VP))
+    expect(packageExecutable({ name: PROGRAMS.PACKAGE.VP, root: "/project" })).toBe("/project/node_modules/.bin/vp")
+    expect(packageExecutable({ name: PROGRAMS.PACKAGE.VP })).toBe(join(process.cwd(), "node_modules", ".bin", PROGRAMS.PACKAGE.VP))
   })
 })
 
-describe("packageManagerExecutable", () => {
+describe(packageManagerExecutable, () => {
   it("names the Bun that started the package script, which bun run sets in npm_execpath", () => {
     expect(packageManagerExecutable({ npm_execpath: "/home/runner/.bun/bin/bun" })).toBe("/home/runner/.bun/bin/bun")
     expect(() => packageManagerExecutable({})).toThrow("npm_execpath is not set")
@@ -94,7 +90,7 @@ describe("packageManagerExecutable", () => {
 
 const EXIT_CODE = 3
 
-describe("runCommand", () => {
+describe(runCommand, () => {
   it("returns the exit status and, when asked to capture it, the output", () => {
     expect(
       runCommand({
@@ -135,12 +131,12 @@ describe("runCommand", () => {
 
   it("reports a command killed by a signal as a failure", () => {
     expect(runCommand({ args: ["-e", 'process.kill(process.pid, "SIGKILL")'], capture: true, command: process.execPath }).status).toBe(
-      FAILURE_EXIT_CODE,
+      PROGRAMS.EXIT_CODE.FAILURE,
     )
   })
 })
 
-describe("scriptArguments", () => {
+describe(scriptArguments, () => {
   it("returns the arguments after the runtime and the script", () => {
     const { argv } = process
     onTestFinished(() => {
@@ -152,8 +148,8 @@ describe("scriptArguments", () => {
   })
 })
 
-describe("parsedArguments", () => {
-  const schema = zod.tuple([zod.enum(["local", "preview"]), zod.email()])
+describe(parsedArguments, () => {
+  const schema = testingZodSchemas.programArguments
   const usage = "admin:grant <environment> <email>"
 
   it("returns the arguments of the script as its schema reads them", () => {
@@ -177,7 +173,7 @@ describe("parsedArguments", () => {
   })
 })
 
-describe("runProgram", () => {
+describe(runProgram, () => {
   it("runs the program's main when the runtime started the file, and only then, so its test can import it", () => {
     const main = vi.fn<() => void>()
 
@@ -202,7 +198,7 @@ describe("runProgram", () => {
   })
 })
 
-describe("runProgramAsync", () => {
+describe(runProgramAsync, () => {
   it("waits for the main of a program that the runtime started, and runs no other", async () => {
     const main = vi.fn<() => Promise<void>>().mockResolvedValue()
 
@@ -222,45 +218,41 @@ describe("runProgramAsync", () => {
   })
 })
 
-describe("configuredExecutable", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs()
-  })
-
+describe(configuredExecutable, () => {
   it("takes the path set in the program's variable", () => {
-    vi.stubEnv(EXECUTABLE_VARIABLE.FFMPEG, "/opt/ffmpeg/bin/ffmpeg")
+    vi.stubEnv(PROGRAMS.VARIABLE.FFMPEG, "/opt/ffmpeg/bin/ffmpeg")
 
-    expect(configuredExecutable(EXECUTABLE_VARIABLE.FFMPEG)).toBe("/opt/ffmpeg/bin/ffmpeg")
+    expect(configuredExecutable(PROGRAMS.VARIABLE.FFMPEG)).toBe("/opt/ffmpeg/bin/ffmpeg")
   })
 
   it("falls back to FFmpeg in the system directories and to Vite+ in the project's node_modules when the variable is unset", () => {
-    vi.stubEnv(EXECUTABLE_VARIABLE.FFMPEG, undefined)
-    vi.stubEnv(EXECUTABLE_VARIABLE.FFPROBE, undefined)
-    vi.stubEnv(EXECUTABLE_VARIABLE.VP, undefined)
+    vi.stubEnv(PROGRAMS.VARIABLE.FFMPEG, undefined)
+    vi.stubEnv(PROGRAMS.VARIABLE.FFPROBE, undefined)
+    vi.stubEnv(PROGRAMS.VARIABLE.VP, undefined)
 
-    expect(attempt(() => configuredExecutable(EXECUTABLE_VARIABLE.FFMPEG))).toStrictEqual(
-      attempt(() => systemExecutable({ name: SYSTEM_EXECUTABLE.FFMPEG })),
+    expect(attempt(() => configuredExecutable(PROGRAMS.VARIABLE.FFMPEG))).toStrictEqual(
+      attempt(() => systemExecutable({ name: PROGRAMS.SYSTEM.FFMPEG })),
     )
-    expect(attempt(() => configuredExecutable(EXECUTABLE_VARIABLE.FFPROBE))).toStrictEqual(
-      attempt(() => systemExecutable({ name: SYSTEM_EXECUTABLE.FFPROBE })),
+    expect(attempt(() => configuredExecutable(PROGRAMS.VARIABLE.FFPROBE))).toStrictEqual(
+      attempt(() => systemExecutable({ name: PROGRAMS.SYSTEM.FFPROBE })),
     )
-    expect(configuredExecutable(EXECUTABLE_VARIABLE.VP)).toBe(packageExecutable({ name: PACKAGE_EXECUTABLE.VP }))
+    expect(configuredExecutable(PROGRAMS.VARIABLE.VP)).toBe(packageExecutable({ name: PROGRAMS.PACKAGE.VP }))
   })
 
   it("refuses an empty variable", () => {
-    vi.stubEnv(EXECUTABLE_VARIABLE.VP, "")
+    vi.stubEnv(PROGRAMS.VARIABLE.VP, "")
 
-    expect(() => configuredExecutable(EXECUTABLE_VARIABLE.VP)).toThrow("Too small")
+    expect(() => configuredExecutable(PROGRAMS.VARIABLE.VP)).toThrow("Too small")
   })
 })
 
-describe("runProcess", () => {
+describe(runProcess, () => {
   it("returns the exit status and, when asked to capture it, the output", async () => {
     await expect(
       runProcess({
         args: ["-e", `process.stdout.write("out"); process.exit(${EXIT_CODE})`],
         command: process.execPath,
-        stdout: PROCESS_OUTPUT.CAPTURE,
+        stdout: PROGRAMS.OUTPUT.CAPTURE,
       }),
     ).resolves.toStrictEqual({ status: EXIT_CODE, stdout: "out" })
   })
@@ -282,7 +274,7 @@ describe("runProcess", () => {
         command: process.execPath,
         cwd,
         env: { GREETING: "hello" },
-        stdout: PROCESS_OUTPUT.CAPTURE,
+        stdout: PROGRAMS.OUTPUT.CAPTURE,
       }),
     ).resolves.toStrictEqual({ status: 0, stdout: `${cwd},hello` })
   })
@@ -301,13 +293,13 @@ describe("runProcess", () => {
 
   it("reports a command killed by a signal as a failure and rejects when the program does not exist", async () => {
     await expect(
-      runProcess({ args: ["-e", 'process.kill(process.pid, "SIGKILL")'], command: process.execPath, stdout: PROCESS_OUTPUT.CAPTURE }),
-    ).resolves.toStrictEqual({ status: FAILURE_EXIT_CODE, stdout: "" })
+      runProcess({ args: ["-e", 'process.kill(process.pid, "SIGKILL")'], command: process.execPath, stdout: PROGRAMS.OUTPUT.CAPTURE }),
+    ).resolves.toStrictEqual({ status: PROGRAMS.EXIT_CODE.FAILURE, stdout: "" })
     await expect(runProcess({ args: [], command: "/missing/program" })).rejects.toThrow("spawn /missing/program ENOENT")
   })
 })
 
-describe("runOrThrow", () => {
+describe(runOrThrow, () => {
   it("resolves when the program succeeds and names the program and its arguments when it fails", async () => {
     await expect(runOrThrow({ args: ["-e", ""], program: process.execPath })).resolves.toBeUndefined()
     await expect(runOrThrow({ args: ["-e", `process.exit(${EXIT_CODE})`], program: process.execPath })).rejects.toThrow(

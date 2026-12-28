@@ -1,44 +1,26 @@
-import * as zod from "zod"
+import type { Testing } from "~/src/modules/_core/types/testing"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 const D1_STATEMENT_METHODS = ["all", "first", "raw", "run"] as const
 
 const D1_STATEMENT_PROBE = "SELECT 1"
 
-export interface D1Binding {
-  readonly prepare: (query: string) => object
-}
+type WrapCall = (call: { readonly call: () => Promise<unknown>; readonly sql: readonly string[] }) => Promise<unknown>
 
-export interface D1Call {
-  readonly call: () => Promise<unknown>
-  readonly sql: readonly string[]
-}
+const sqlOf = (value: unknown): string => testingZodSchemas.sql.safeParse(value).data ?? ""
 
-type WrapCall = (call: D1Call) => Promise<unknown>
-
-interface MethodCall {
-  readonly args: readonly unknown[]
-  readonly self: unknown
-}
-
-interface WrappedMethod {
+const wrapMethod = ({
+  method,
+  readSql,
+  target,
+  wrap,
+}: {
   readonly method: string
-  readonly readSql: (call: MethodCall) => readonly string[]
+  readonly readSql: (call: { readonly args: readonly unknown[]; readonly self: unknown }) => readonly string[]
   readonly target: object
   readonly wrap: WrapCall
-}
-
-const sqlSchema = zod.union([zod.object({ statement: zod.string() }).transform(({ statement }) => statement), zod.string()])
-
-const batchSchema = zod.array(zod.unknown())
-
-const methodSchema = zod.custom<(...args: unknown[]) => unknown>((value) => typeof value === "function")
-
-const prototypeSchema = zod.instanceof(Object)
-
-const sqlOf = (value: unknown): string => sqlSchema.safeParse(value).data ?? ""
-
-const wrapMethod = ({ method, readSql, target, wrap }: WrappedMethod): void => {
-  const original = methodSchema.parse(Reflect.get(target, method))
+}): void => {
+  const original = testingZodSchemas.method.parse(Reflect.get(target, method))
 
   const wrapped = new Proxy(original, {
     apply: (callee, self: unknown, args: unknown[]) =>
@@ -47,9 +29,9 @@ const wrapMethod = ({ method, readSql, target, wrap }: WrappedMethod): void => {
   Reflect.set(target, method, wrapped)
 }
 
-export const wrapD1 = ({ database, wrap }: { readonly database: D1Binding; readonly wrap: WrapCall }): void => {
-  const statement = prototypeSchema.parse(Reflect.getPrototypeOf(database.prepare(D1_STATEMENT_PROBE)))
-  const binding = prototypeSchema.parse(Reflect.getPrototypeOf(database))
+export const wrapD1 = ({ database, wrap }: { readonly database: Testing["d1Binding"]; readonly wrap: WrapCall }): void => {
+  const statement = testingZodSchemas.prototype.parse(Reflect.getPrototypeOf(database.prepare(D1_STATEMENT_PROBE)))
+  const binding = testingZodSchemas.prototype.parse(Reflect.getPrototypeOf(database))
 
   for (const method of D1_STATEMENT_METHODS) {
     wrapMethod({ method, readSql: ({ self }) => [sqlOf(self)], target: statement, wrap })
@@ -57,7 +39,7 @@ export const wrapD1 = ({ database, wrap }: { readonly database: D1Binding; reado
 
   wrapMethod({
     method: "batch",
-    readSql: ({ args: [statements] }) => batchSchema.parse(statements).map((prepared) => sqlOf(prepared)),
+    readSql: ({ args: [statements] }) => testingZodSchemas.batch.parse(statements).map((prepared) => sqlOf(prepared)),
     target: binding,
     wrap,
   })

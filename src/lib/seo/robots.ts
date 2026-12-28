@@ -1,6 +1,7 @@
-import * as zod from "zod"
+import type * as zod from "zod"
 
-import { ROBOTS_ANY_AGENT } from "~/src/modules/_core/constants/seo"
+import { ROBOTS_TXT } from "~/src/modules/_core/constants/robots-txt"
+import { seoZodSchemas } from "~/src/modules/_core/zod/seo"
 
 import { firstDifference } from "~/src/lib/collections/sort-order"
 
@@ -17,14 +18,12 @@ const FIELD = {
   USER_AGENT: "user-agent",
 } as const
 
-export interface RobotsRule {
+interface RobotsRule {
   readonly allow: boolean
   readonly path: string
 }
 
-const directiveSchema = zod.object({ field: zod.string().toLowerCase(), value: zod.string() })
-
-type Directive = zod.infer<typeof directiveSchema>
+type Directive = zod.infer<typeof seoZodSchemas.directive>
 
 interface Group {
   readonly agents: string[]
@@ -32,7 +31,7 @@ interface Group {
 }
 
 const readDirective = (line: string): Directive[] => {
-  const directive = directiveSchema.safeParse(DIRECTIVE.exec(line.replace(COMMENT, ""))?.groups)
+  const directive = seoZodSchemas.directive.safeParse(DIRECTIVE.exec(line.replace(COMMENT, ""))?.groups)
 
   return directive.success ? [directive.data] : []
 }
@@ -62,9 +61,9 @@ const groupsOf = (directives: readonly Directive[]): Group[] => {
 
 export const parseRobotsRules = (robotsTxt: string): RobotsRule[] =>
   groupsOf(robotsTxt.split(LINE_BREAK).flatMap((line) => readDirective(line)))
-    .filter(({ agents }) => agents.includes(ROBOTS_ANY_AGENT))
+    .filter(({ agents }) => agents.includes(ROBOTS_TXT.ANY_AGENT))
     .flatMap(({ rules }) => rules)
-    .filter(({ path }) => path !== "")
+    .filter(({ path }) => Boolean(path))
 
 const toPattern = (path: string): RegExp => {
   const anchored = path.endsWith(END_ANCHOR)

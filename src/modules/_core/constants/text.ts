@@ -1,2 +1,5 @@
-export const RICH_TEXT_CODE_MARK = "`"
-export const TEXT_SEPARATOR = "\u00A0· "
+export const TEXT = {
+  CODE_MARK: "`",
+  LINE_BREAK: "\n",
+  SEPARATOR: "\u00A0· ",
+} as const

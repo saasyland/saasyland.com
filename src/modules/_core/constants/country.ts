@@ -1,12 +1,3 @@
-import type { CurrencyCode } from "~/src/modules/_core/constants/currency"
-
-interface IsoCountry {
-  readonly alpha2: string
-  readonly alpha3: string
-  readonly numeric: string
-  readonly currency: CurrencyCode
-}
-
 export const COUNTRIES = [
   { alpha2: "AD", alpha3: "AND", currency: "EUR", numeric: "020" },
   { alpha2: "AE", alpha3: "ARE", currency: "AED", numeric: "784" },
@@ -256,9 +247,4 @@ export const COUNTRIES = [
   { alpha2: "ZA", alpha3: "ZAF", currency: "ZAR", numeric: "710" },
   { alpha2: "ZM", alpha3: "ZMB", currency: "ZMW", numeric: "894" },
   { alpha2: "ZW", alpha3: "ZWE", currency: "ZWG", numeric: "716" },
-] as const satisfies readonly IsoCountry[]
-
-export type CountryCode = (typeof COUNTRIES)[number]["alpha2"]
-
-export const COUNTRY_CODES: CountryCode[] = COUNTRIES.map(({ alpha2 }) => alpha2)
-export const COUNTRY_CODE_LENGTH = 2
+] as const

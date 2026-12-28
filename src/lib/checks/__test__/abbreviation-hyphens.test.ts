@@ -5,7 +5,7 @@ import { abbreviationHyphenProblems } from "~/src/lib/checks/abbreviation-hyphen
 const joined = (compound: string): string =>
   `joins the abbreviations “${compound}” with an ordinary hyphen, where a line can break inside the term; use its longer form`
 
-describe("abbreviationHyphenProblems", () => {
+describe(abbreviationHyphenProblems, () => {
   it.each([
     { compound: "USt-IdNr", text: "Gib beim Checkout deine USt-IdNr. an." },
     { compound: "NIF-IVA", text: "Añade tu NIF-IVA al pagar." },

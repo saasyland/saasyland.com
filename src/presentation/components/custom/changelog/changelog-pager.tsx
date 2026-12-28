@@ -3,8 +3,7 @@ import { Fragment, type JSX } from "react"
 import { useTranslations } from "use-intl/react"
 
 import { changelogPagePath, changelogPagerPages } from "~/src/integrations/fumadocs/fumadocs.changelog-page"
-
-import { CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
+import { FUMADOCS } from "~/src/integrations/fumadocs/fumadocs.constants"
 
 import {
   Pagination,
@@ -28,7 +27,7 @@ export const ChangelogPager = ({ page, pages }: ChangelogPagerProps): JSX.Elemen
   return (
     <Pagination ariaLabel={t("label")} className="not-prose mt-12">
       <PaginationContent>
-        {page > CHANGELOG_FIRST_PAGE && (
+        {page > FUMADOCS.CHANGELOG.FIRST_PAGE && (
           <PaginationItem>
             <PaginationPrevious ariaLabel={t("newer")} href={changelogPagePath(page - 1)} rel="prev" text={t("newer")} />
           </PaginationItem>

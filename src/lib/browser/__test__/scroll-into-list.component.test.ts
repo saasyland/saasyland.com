@@ -24,7 +24,7 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-describe("scrollIntoList", () => {
+describe(scrollIntoList, () => {
   it("scrolls the list so the item sits a third of the way down it", () => {
     const { item, list } = listWithItem()
 

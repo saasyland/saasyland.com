@@ -1,33 +1,24 @@
 import type { QueryClient } from "@tanstack/react-query"
 
-import { POST_PUBLISH_STEP, type PostPublishStep } from "~/src/integrations/github/github.constants"
+import { GITHUB } from "~/src/integrations/github/github.constants"
+import type { Github } from "~/src/integrations/github/github.types"
 
-import type { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
+import type { Blog } from "~/src/modules/_core/types/blog"
 
-import {
-  type PostEditorData,
-  type PostEditorInput,
-  type PublishStatus,
-  postEditorQuery,
-  publishStatusQuery,
-} from "~/src/lib/blog/post-editor"
+import { postEditorQuery, publishStatusQuery } from "~/src/lib/blog/post-editor"
 
-export type EditablePost = Extract<PostEditorData, { outcome: typeof READ_OUTCOME.READY }>
-
-export type PublishPullRequest = NonNullable<PublishStatus["pullRequest"]>
-
-export const refreshPost = ({ queryClient, slug }: PostEditorInput & { readonly queryClient: QueryClient }) =>
+export const refreshPost = ({ queryClient, slug }: Blog["postSlug"] & { readonly queryClient: QueryClient }) =>
   Promise.all([
     queryClient.invalidateQueries({ queryKey: postEditorQuery({ slug }).queryKey }),
     queryClient.invalidateQueries({ queryKey: publishStatusQuery({ slug }).queryKey }),
   ])
 
-export const publishChecksStep = ({ failed, pending }: PublishPullRequest["checks"]): PostPublishStep => {
+export const publishChecksStep = ({ failed, pending }: Blog["publishPullRequest"]["checks"]): Github["postPublishStep"] => {
   const [failedCheck] = failed
 
   if (failedCheck) {
-    return POST_PUBLISH_STEP.FAILED
+    return GITHUB.POST_PUBLISH_STEP.FAILED
   }
 
-  return pending > 0 ? POST_PUBLISH_STEP.RUNNING : POST_PUBLISH_STEP.DONE
+  return pending > 0 ? GITHUB.POST_PUBLISH_STEP.RUNNING : GITHUB.POST_PUBLISH_STEP.DONE
 }

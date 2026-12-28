@@ -180,7 +180,7 @@ Una regola in un file di istruzioni viene letta nel mezzo di un compito, accanto
 
 **Rendila abbastanza concreta da poterla verificare.** La documentazione di Anthropic dà lo schema in tre coppie: «Usa un’indentazione di 2 spazi» invece di «Formatta bene il codice», «Esegui npm test prima di fare commit» invece di «Testa le tue modifiche», e «Gli handler delle API stanno in src/api/handlers/» invece di «Tieni i file in ordine». Se da un diff non riesci a capire se la regola è stata seguita, non ci riesce nemmeno l’agente.
 
-**Chiama le cose con il loro nome.** «Usa costanti per i valori di dominio» lascia che un agente inventi una costante nuova per ogni stringa. La nostra regola 5 nomina la forma che vuole, `COURSE_STATUS.DRAFT` e `HTTP_STATUS.NOT_FOUND`, e i posti che gli agenti saltano: «anche nei test, nei dati e2e e nel seed».
+**Chiama le cose con il loro nome.** «Usa costanti per i valori di dominio» lascia che un agente inventi una costante nuova per ogni stringa. La nostra regola 5 nomina la forma che vuole, `COURSE.STATUS.DRAFT` e `HTTP.STATUS.NOT_FOUND`, e i posti che gli agenti saltano: «anche nei test e nei seed».
 
 **Di’ cosa fare invece.** «Niente commenti» dice a un agente cosa non scrivere e gli lascia decidere dove mettere la spiegazione. La nostra regola 1 nomina la destinazione: «una riga che rimanda a dove sta il motivo (una pagina della documentazione, il README, la roadmap o una issue upstream)».
 
@@ -283,16 +283,16 @@ describe("the source layout", () => {
     expect(importsOf(ROUTES_FILE)).toStrictEqual([])
   })
 
-  it(`lets ${NAVIGATION_FILE} import only what the Remotion project can load`, () => {
-    expect(importsOf(NAVIGATION_FILE).filter((source) => !NAVIGATION_IMPORTS.has(source))).toStrictEqual([])
+  it.each(NAVIGATION_FILES)("lets %s import only what the Remotion project can load", (file) => {
+    expect(importsOf(file).filter((source) => !NAVIGATION_IMPORTS.has(source))).toStrictEqual([])
   })
 
-  it(`has no ${AREAS_FOLDER}, because each list lives in the file that renders or runs it`, () => {
-    expect(existsSync(AREAS_FOLDER)).toBe(false)
+  it.each(REMOVED_FOLDERS)("has no %s: a list lives with the table, the vendor or the file that owns it", (folder) => {
+    expect(existsSync(folder)).toBe(false)
   })
 ```
 
-Lo stesso file fallisce anche su qualsiasi barrel `*.entries.ts` e su qualsiasi funzione in `src/data/`, e `src/__test__/module-tables.test.ts` fallisce su una cartella di modulo che non possiede alcuna tabella. La sezione resta la più lunga del nostro file, e troppo lunga: alcune frasi elencano file che un agente troverebbe leggendo il codice. Il criterio che seguiamo, e che consigliamo, è semplice. Se una regola sulla struttura può diventare un test, rendila un test e tieni una riga che lo nomina. Se richiede giudizio, come «i componenti leggono da sé le proprie traduzioni e i propri dati», tienila, con il percorso di un esempio.
+Lo stesso file fallisce anche su qualsiasi barrel `*.entries.ts` e su qualsiasi funzione in un file di costanti, e `src/__test__/module-tables.test.ts` fallisce su una cartella di modulo che non possiede alcuna tabella. La sezione resta la più lunga del nostro file, e troppo lunga: alcune frasi elencano file che un agente troverebbe leggendo il codice. Il criterio che seguiamo, e che consigliamo, è semplice. Se una regola sulla struttura può diventare un test, rendila un test e tieni una riga che lo nomina. Se richiede giudizio, come «i componenti leggono da sé le proprie traduzioni e i propri dati», tienila, con il percorso di un esempio.
 
 Per un monorepo o una base di codice con parti distinte, usa gli ambiti che gli strumenti offrono invece di allungare il file nella root: un `AGENTS.md` annidato in ogni pacchetto, regole di Cursor o istruzioni di Copilot che valgono per un glob, oppure regole di Claude Code in `.claude/rules/` con un filtro `paths:`, che «vengono caricate nel contesto solo quando Claude lavora con file corrispondenti». Noi teniamo un solo file nella root e una [sezione di convenzioni](/docs/conventions) separata nella documentazione, pubblicata in ogni lingua, e il file dice all’agente di leggere la pagina dedicata al tipo di codice che sta per scrivere. Il file è il riassunto; la documentazione è il riferimento.
 

@@ -18,13 +18,13 @@ Parcourez la liste pour chaque changement qui ajoute une page, une opération, u
 
 - [ ] Chaque fonction serveur a un `.validator` qui analyse le schéma Zod du module.
 - [ ] Les handlers d’API valident leur query et leur corps avant de les utiliser.
-- [ ] Les cibles de redirection sont des chemins internes : `callbackPathSchema` dans `auth.zod.ts` n’accepte que des chemins commençant par un seul `/` (pas `//` ni `/\`). Le paramètre de recherche `redirect` des pages d’authentification, l’inscription et le changement d’e-mail l’utilisent. Il refuse aussi un caractère de contrôle ou une barre oblique inverse n’importe où dans le chemin, qu’un analyseur d’URL supprimerait ou lirait comme `/`.
-- [ ] Les règles des formulaires s’appliquent aussi aux endpoints de Better Auth : ajoutez un schéma à `INPUT_POLICY` dans `auth.hooks.ts` pour chaque endpoint qui définit un mot de passe, un nom, un e-mail, une image ou un rôle.
+- [ ] Les cibles de redirection sont des chemins internes : `authZodSchemas.callbackPath` dans `auth.zod.ts` n’accepte que des chemins commençant par un seul `/` (pas `//` ni `/\`). Le paramètre de recherche `redirect` des pages d’authentification, l’inscription et le changement d’e-mail l’utilisent. Il refuse aussi un caractère de contrôle ou une barre oblique inverse n’importe où dans le chemin, qu’un analyseur d’URL supprimerait ou lirait comme `/`.
+- [ ] Les règles des formulaires s’appliquent aussi aux endpoints de Better Auth : ajoutez un schéma à `authZodSchemas.requestBodies` dans `auth.zod.ts` pour chaque endpoint qui définit un mot de passe, un nom, un e-mail, une image ou un rôle.
 
 ## Abus
 
-- [ ] Les opérations qui envoient un e-mail, vérifient un code ou consomment un jeton utilisent `withRateLimit` avec une limite nommée : `RATE_LIMITS.SENSITIVE`, `RATE_LIMITS.TOKEN` ou la constante propre au module pour une opération qui a sa propre limite, comme `INVITATION_RATE_LIMIT`.
-- [ ] Chaque e-mail que le site envoie à une adresse sur demande, comme un lien de vérification, une réinitialisation du mot de passe, une confirmation de la newsletter ou une invitation, passe d’abord par la limite par destinataire de `rate-limit.limiter.ts` : au plus <RepositoryFact name="recipientEmailsPerHour" /> par type, par adresse et par heure, comptés sous un hash de l’adresse. Chaque envoi vérifie `withinRecipientRateLimit` et, au-delà de la limite, donne sa réponse habituelle sans rien envoyer, pour que la réponse ne révèle jamais si une adresse a un compte ; les formulaires de renvoi et de réinitialisation n’indiquent quand réessayer qu’à partir de leurs propres demandes.
+- [ ] Les opérations qui envoient un e-mail, vérifient un code ou consomment un jeton utilisent `withRateLimit` avec une limite nommée : `RATE_LIMIT.LIMITS.SENSITIVE`, `RATE_LIMIT.LIMITS.TOKEN` ou la constante propre au module pour une opération qui a sa propre limite, comme `INVITATION.RATE_LIMIT`.
+- [ ] Chaque e-mail que le site envoie à une adresse sur demande, comme un lien de vérification, une réinitialisation du mot de passe, une confirmation de la newsletter ou une invitation, passe d’abord par la limite par destinataire de `rate-limit.server.ts` : au plus <RepositoryFact name="recipientEmailsPerHour" /> par type, par adresse et par heure, comptés sous un hash de l’adresse. Chaque envoi vérifie `withinRecipientRateLimit` et, au-delà de la limite, donne sa réponse habituelle sans rien envoyer, pour que la réponse ne révèle jamais si une adresse a un compte ; les formulaires de renvoi et de réinitialisation n’indiquent quand réessayer qu’à partir de leurs propres demandes.
 - [ ] Le limiteur stocke les compteurs dans D1 par opération et par IP cliente (`cf-connecting-ip`) et rejette la requête lorsque son stockage est indisponible. Les endpoints propres à Better Auth utilisent le même stockage.
 - [ ] Les e-mails sont envoyés avec une clé d’idempotence.
 
@@ -46,7 +46,7 @@ Parcourez la liste pour chaque changement qui ajoute une page, une opération, u
 Ces réglages se trouvent dans `auth.server.ts` ; conservez-les lorsque vous modifiez la configuration :
 
 - [ ] `requireEmailVerification: true` et `revokeSessionsOnPasswordReset: true`.
-- [ ] `AUTH_COOKIES.DEPLOYED` utilisé hors des modes locaux (`authCookiesForMode`) et `baseURL.allowedHosts` limité aux hôtes de l’environnement.
+- [ ] `AUTH.COOKIES.DEPLOYED` utilisé hors des modes locaux (`authCookiesForMode`) et `baseURL.allowedHosts` limité aux hôtes de l’environnement.
 - [ ] `encryptOAuthTokens: true` et `verification.storeIdentifier: "hashed"`.
 - [ ] La connexion, la déconnexion et, lorsque l’utilisateur change, les gardes suppriment toutes les queries non marquées `meta: { public: true }` et toutes les mutations, et aucune query publique ne lit la session.
 
@@ -56,7 +56,7 @@ Ces réglages se trouvent dans `auth.server.ts` ; conservez-les lorsque vous mo
 - [ ] Les pages privées et celles qui consomment des jetons restent hors du prérendu : <RepositoryFact name="requestRenderedRoutes" /> sont exclus.
 - [ ] Les liens à jeton qui modifient ou suppriment quelque chose n’agissent qu’après une action explicite, jamais dans un loader : les pages de confirmation et de désinscription de la newsletter demandent avant d’agir, et une invitation ou une suppression de compte se confirme sur sa page. Le lien de vérification de l’adresse e-mail, qui ne fait que confirmer l’adresse à laquelle il a été envoyé, est traité au chargement de la page.
 - [ ] Les buckets R2 restent privés, sans accès public ni URL `r2.dev` ; les fichiers vidéo n’atteignent le navigateur que par des chemins `/media/` signés, et les bundles de modèles de la CLI n’atteignent la CLI que par des URL `/bundles/` signées.
-- [ ] Les réponses conservent les en-têtes de sécurité : `src/server.ts` applique `SECURITY_HEADERS`, et `HTTPS_SECURITY_HEADERS` en HTTPS, à chaque réponse du Worker, et la règle `/*` de `_headers`, que le build écrit à partir des mêmes constantes, donne les mêmes en-têtes aux fichiers servis sans le Worker. Modifiez un en-tête uniquement dans `src/modules/_core/constants/api.ts`.
+- [ ] Les réponses conservent les en-têtes de sécurité : `src/server.ts` applique `SECURITY.HEADERS`, et `SECURITY.HTTPS_HEADERS` en HTTPS, à chaque réponse du Worker, et la règle `/*` de `_headers`, que le build écrit à partir des mêmes constantes, donne les mêmes en-têtes aux fichiers servis sans le Worker. Modifiez un en-tête uniquement dans `src/modules/_core/constants/security.ts`.
 - [ ] Les pages n’exécutent que leurs propres scripts : aucune spec de la suite de tests dans le navigateur ne signale de violation de la Content Security Policy. Chargez un script tiers depuis le code de l’application, comme `AffiliateReferral` charge le pixel de recommandation d’Affonso, pour que `'strict-dynamic'` le laisse s’exécuter ; un `<script>` écrit dans une page reçoit le nonce de la réponse : n’en ajoutez donc un que là où vous exécuteriez vous-même son code.
 
 ## Pages associées

@@ -2,9 +2,10 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
+import { REFUND_TERMS } from "~/src/modules/_core/constants/refund-terms"
 import type { Withdrawal } from "~/src/modules/withdrawal/withdrawal.types"
 
-import { REFUND_TERMS } from "~/src/data/refunds"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { focusElement } from "~/src/lib/browser/focus-element"
 
@@ -12,6 +13,7 @@ const RECEIPT_DETAILS = ["name", "reference", "email"] as const
 
 export const WithdrawalReceipt = ({ receipt }: { readonly receipt: Withdrawal["receipt"] }): JSX.Element => {
   const t = useTranslations()
+  const format = useFormat()
 
   const { acknowledged, email } = receipt
 
@@ -21,7 +23,7 @@ export const WithdrawalReceipt = ({ receipt }: { readonly receipt: Withdrawal["r
         {t("pages.withdrawal.receipt.title")}
       </h3>
       <p className="text-sm text-foreground">
-        {t("pages.withdrawal.receipt.submittedAt", { submittedAt: t("dates.dateTime", { value: receipt.submittedAt }) })}
+        {t("pages.withdrawal.receipt.submittedAt", { submittedAt: format.date({ value: receipt.submittedAt }) })}
       </p>
       <div className="flex flex-col gap-3 rounded-lg border border-border bg-muted/40 p-4">
         <p className="text-sm font-medium text-foreground">{t("pages.withdrawal.receipt.content")}</p>

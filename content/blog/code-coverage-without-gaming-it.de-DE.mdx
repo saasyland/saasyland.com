@@ -148,7 +148,7 @@ Die Schwelle in der Konfiguration von saasyland.com steht seit dem ersten Commit
 
 Im Juli bestand das Gate am Maximum, während es eine von fünf Quelldateien maß. Nach dem Umstieg auf TanStack Start maß es eine von drei, weil die neuen Routendateien und fünf Ordner mit UI-Komponenten ausgeschlossen statt getestet wurden. Am 12. September entfernte ein einziger Commit vierzehn Ausschlüsse und fügte 32 Testdateien hinzu. An der Schwelle änderte sich in all diesen Monaten nichts. Die Zahl im Bericht stimmte an jedem Tag, und sie bedeutete drei verschiedene Dinge.
 
-Heute misst das Gate <RepositoryFact name="coverageFiles" /> Quelldateien und lässt <RepositoryFact name="coverageExclude" /> aus. Jeder Ausschluss ist eine Kategorie, kein Ordner mit schwierigem Code: die Tests selbst, Deklarationsdateien, der generierte Routenbaum, die generierten Nachrichtentypen, die ins Repository kopierten shadcn-Primitive, die Testplattform und der Einstiegspunkt der Fumadocs-Collections, den nur der MDX-Build von Vite laden kann. Die Dokumentation gibt diese Liste aus der Konfiguration aus, sodass eine Änderung daran auf der [Seite zur Testabdeckung](/docs/testing/coverage) erscheint, ohne dass jemand daran denken muss, die Seite zu bearbeiten.
+Heute misst das Gate <RepositoryFact name="coverageFiles" /> Quelldateien und lässt <RepositoryFact name="coverageExclude" /> aus. Jeder Ausschluss ist eine Kategorie, kein Ordner mit schwierigem Code: die Tests selbst, Deklarationsdateien, der generierte Routenbaum, die generierten Nachrichtentypen, die ins Repository kopierten shadcn-Primitive, die Testhelfer und der Einstiegspunkt der Fumadocs-Collections, den nur der MDX-Build von Vite laden kann. Die Dokumentation gibt diese Liste aus der Konfiguration aus, sodass eine Änderung daran auf der [Seite zur Testabdeckung](/docs/testing/coverage) erscheint, ohne dass jemand daran denken muss, die Seite zu bearbeiten.
 
 ### Regeln für den Nenner
 
@@ -201,17 +201,21 @@ Stell bei jeder nicht abgedeckten Verzweigung eine einzige Frage: **Welche Einga
 
 ### Wie das in unserem Code aussieht
 
-**Eine Auswahl, die immer einen Wert hat.** #302 stellte jedes mehrsprachige Formular des Adminbereichs auf eine einzige durchsuchbare Sprachauswahl um. Das `Select` von React Aria übergibt seinem `onChange`-Handler einen Schlüssel, der `null` sein kann, für Auswahlfelder, die sich leeren lassen; dieses hier hat immer einen Wert. Der erste Coverage-Lauf blieb bei 99,97 % der Verzweigungen stehen, an der Verzweigung für den Schlüssel `null`, und das zusammengeführte Gate der CI bei 99,96 %. Kein Test konnte einen Schlüssel auswählen, den es nicht gibt, ohne die Komponente zu fälschen. Die Korrektur parst den Schlüssel mit demselben Schema, das jede Locale validiert, und sagt in einem einzigen Ausdruck, was ein unmöglicher Schlüssel bewirken würde: nichts.
+**Eine Auswahl, die immer einen Wert hat.** #302 stellte jedes mehrsprachige Formular des Adminbereichs auf eine einzige durchsuchbare Sprachauswahl um. Das `Select` von React Aria übergibt seinem `onChange`-Handler einen Schlüssel, der `null` sein kann, für Auswahlfelder, die sich leeren lassen; dieses hier hat immer einen Wert. Der erste Coverage-Lauf blieb bei 99,97 % der Verzweigungen stehen, an der Verzweigung für den Schlüssel `null`, und das zusammengeführte Gate der CI bei 99,96 %. Kein Test konnte einen Schlüssel auswählen, den es nicht gibt, ohne die Komponente zu fälschen. Die Korrektur sucht den Schlüssel unter den Sprachen, die die Auswahl auflistet, und zeigt die gefundene an; ein unmöglicher Schlüssel findet keine und bewirkt nichts.
 
 ```tsx title="src/presentation/components/custom/admin/form-languages-picker.tsx"
-languages.setLocale(localeField.catch(languages.locale).parse(key))
+      onChange={(key) => {
+        for (const { id } of languages.statuses.filter((status) => status.id === key)) {
+          languages.showLocale(id)
+        }
+      }}
 ```
 
 **Ein Preis, den es immer gibt.** Bis #346 gab die Funktion für den Upgrade-Preis aus zwei Guards `undefined` zurück, aus einem für eine Lizenz, die nicht aktiv ist oder keine Bestellung hat, und aus einem für ein Paket, das nicht höher ist, und beide Aufrufer trugen dieses `undefined` mit einer eigenen Verzweigung weiter:
 
 ```ts
 export const upgradePrice = async (license: License["select"] | undefined, tier: LicenseTier, headers: Headers): Promise<UpgradePrice | undefined> => {
-  if (license?.status !== LICENSE_STATUS.ACTIVE || license.polarOrderId === null || license.polarLicenseKeyId === null) {
+  if (license?.status !== LICENSE.STATUS.ACTIVE || license.polarOrderId === null || license.polarLicenseKeyId === null) {
     return undefined
   }
   if (!isUpgrade(license.tier, tier)) {
@@ -219,11 +223,11 @@ export const upgradePrice = async (license: License["select"] | undefined, tier:
   }
 ```
 
-Jetzt sagt ein einziger Type-Guard, wann es ein Upgrade gibt, die Aufrufer entscheiden einmal, und `upgradePrice` nimmt eine `UpgradableLicense` und gibt immer einen Preis zurück. Die `undefined`-Verzweigungen in den Aufrufern sind weg, weil der Typ sie nicht mehr zulässt:
+Jetzt sagt ein einziger Type-Guard, wann es ein Upgrade gibt, die Aufrufer entscheiden einmal, und `upgradePrice` nimmt eine `License["upgradable"]` und gibt immer einen Preis zurück. Die `undefined`-Verzweigungen in den Aufrufern sind weg, weil der Typ sie nicht mehr zulässt:
 
-```ts title="src/modules/license/license.upgrades.ts"
-export const canUpgrade = (license: License["select"] | undefined, tier: LicenseTier): license is UpgradableLicense =>
-  license?.status === LICENSE_STATUS.ACTIVE &&
+```ts title="src/modules/license/license.utils.ts"
+export const canUpgrade = (license: License["select"] | undefined, tier: License["select"]["tier"]): license is License["upgradable"] =>
+  license?.status === LICENSE.STATUS.ACTIVE &&
   Boolean(license.polarOrderId) &&
   Boolean(license.polarLicenseKeyId) &&
   isUpgrade({ from: license.tier, to: tier })
@@ -256,14 +260,12 @@ Ein Stub ersetzt etwas Echtes durch etwas, das so antwortet, wie der Test es bra
 An die Stelle der nachgiebigen Stubs trat ein Double pro Anbieter, das prüft, was der Anbieter prüft. Jeder Vitest-Test ersetzt `fetch` durch einen Router zu diesen Doubles. Das Resend-Double validiert jede Anfrage gegen ein strenges Schema, typisiert aus dem eigenen Request-Modell des SDK, lehnt einen Idempotenzschlüssel außerhalb von 1 bis 256 Zeichen ab und antwortet mit 409, wenn ein Schlüssel für eine andere E-Mail wiederverwendet wird, wie Resend es tut. Das Polar-Double lehnt ein Produkt oder einen Rabatt ab, den die Organisation nicht hat. Ein Host, den kein Double bedient, scheitert wie ein Netzwerk ohne Verbindung. Und eine Anfrage, die der Anbieter ablehnen würde, lässt den Test scheitern, selbst wenn der getestete Code den Fehler verschluckt hat, wie es eine E-Mail im Hintergrund tut:
 
 ```ts title="src/lib/testing/setup.ts"
-afterEach(() => {
-  destroyAnnouncer()
-
+const expectNoProviderRefusals = (): void => {
   expect(takeProviderRefusals(), "requests a provider would refuse").toStrictEqual([])
-})
+}
 ```
 
-Diese letzte Zeile ist der Teil, der sich zu kopieren lohnt. Ein nachgiebiger Mock lässt den Code alles schicken und beglaubigt das Ergebnis. Ein strenges Double lässt den Test an derselben Anfrage scheitern, an der die Produktion scheitern würde, ob der Test daran gedacht hat, das zu prüfen, oder nicht.
+Diese Prüfung läuft nach jedem Test und ist der Teil, der sich zu kopieren lohnt. Ein nachgiebiger Mock lässt den Code alles schicken und beglaubigt das Ergebnis. Ein strenges Double lässt den Test an derselben Anfrage scheitern, an der die Produktion scheitern würde, ob der Test daran gedacht hat, das zu prüfen, oder nicht.
 
 Die Regeln, nach denen wir arbeiten und die sich auf jeden Stack übertragen lassen:
 
@@ -314,7 +316,7 @@ Der erste Weg ist mechanisch, also schließt ihn eine Prüfung. Der zweite ist s
 
 **Eine Bugkorrektur beginnt mit einem fehlschlagenden Test.** Der Leitfaden von Anthropic für Claude Code liefert den Prompt zum Kopieren: „Schreib einen fehlschlagenden Test, der ihn reproduziert, und behebe ihn dann“ („write a failing test that reproduces it, then fix it“). Unsere Pull-Requests melden die rote Hälfte als Beleg: #95 prüfte, dass seine Tests mit dem alten Schlüsselformat fehlschlagen („fail with the old key format“), #201 listet die genauen Fehlschläge seiner beiden neuen Browsertests auf einem Build ohne die Korrektur auf, und #141 hielt die Chunks der Dokumentation zurück, um eine instabile Navigation jedes Mal zu reproduzieren, und zeigte dann, dass der Test ohne die Korrektur fehlschlägt und mit ihr in drei von drei Läufen besteht. Ein Test, der nie fehlgeschlagen ist, hat nie etwas bewiesen.
 
-**Prüfe mit den Namen des Codes, und schreib aus, was gespeichert wird.** Unsere Tests prüfen mit den Konstanten, die der Code verwendet, `COURSE_STATUS.DRAFT` statt `"draft"`, sodass ein umbenannter Wert keinen Test zurücklassen kann, der noch den alten prüft. Das hat eine Falle: Ein Test, der seine Erwartung so berechnet wie der Code, besteht, was auch immer der Code tut. Deshalb werden die Werte, die den Code verlassen, also die, die in der Datenbank gespeichert werden, einmal ausgeschrieben, in den Schematests: `expect(LICENSE_STATUSES).toStrictEqual(["active", "revoked", "refunded"])` schlägt fehl, wenn sich ein Status ohne Migration ändert.
+**Prüfe mit den Namen des Codes, und schreib aus, was gespeichert wird.** Unsere Tests prüfen mit den Konstanten, die der Code verwendet, `COURSE.STATUS.DRAFT` statt `"draft"`, sodass ein umbenannter Wert keinen Test zurücklassen kann, der noch den alten prüft. Das hat eine Falle: Ein Test, der seine Erwartung so berechnet wie der Code, besteht, was auch immer der Code tut. Deshalb werden die Werte, die den Code verlassen, also die, die in der Datenbank gespeichert werden, einmal ausgeschrieben, in den Schematests: `expect(LICENSE.STATUSES).toStrictEqual(["active", "revoked", "refunded"])` schlägt fehl, wenn sich ein Status ohne Migration ändert.
 
 **Teste die Seite, die abgewiesen werden muss.** Jede Berechtigung wird sowohl mit dem Konto getestet, das nicht durchkommen darf, als auch mit dem, das durchkommen muss, in Tests mit Namen wie `it("is for staff only")`. Ein Test nur des erlaubten Wegs deckt die Prüfung ab und beweist nichts über sie.
 
@@ -328,18 +330,18 @@ Coverage sagt, dass eine Zeile gelaufen ist. Mutationstests stellen die Frage, a
 
 Wir führen in der CI noch keine Mutationstests aus; unsere [Seite zur Testabdeckung](/docs/testing/coverage) führt sie als geplant. Für diesen Beitrag haben wir am 1. Dezember 2026 von Hand eine Probe gemacht, an vier Modulen, deren Fehler einen Kunden Geld oder einen Besucher eine Seite kosten würden: Ein kurzes Skript wendet jeweils eine Operatoränderung auf ein Modul an, führt die eigene Testdatei des Moduls aus, hält fest, ob ein Test fehlschlug, und stellt die Datei wieder her. Es ändert Vergleiche, `&&` und `||`, Arithmetik, Rundung mit `Math`, `??` und das Nehmen des ersten oder letzten Elements einer Liste und lässt Importe und Typdeklarationen in Ruhe. Alle vier Module waren vor Beginn der Probe am Maximum abgedeckt.
 
-| Modul                      | Was es entscheidet                                                  | Mutanten | Getötet | Überlebt |
-| -------------------------- | ------------------------------------------------------------------- | -------- | ------- | -------- |
-| `license.refunds.ts`       | Ob ein Kauf noch erstattet werden kann, und wenn nicht, warum       | 10       | 10      | 0        |
-| `license.upgrade-price.ts` | Was ein Upgrade nach der Gutschrift für frühere Bestellungen kostet | 9        | 8       | 1        |
-| `robots.ts`                | Welche Regel einer `robots.txt` für einen Pfad greift               | 10       | 10      | 0        |
-| `license.pricing.ts`       | Regionale Preise und das Angebot, das ein Besucher sieht            | 18       | 16      | 2        |
+| Modul                 | Was es entscheidet                                                  | Mutanten | Getötet | Überlebt |
+| --------------------- | ------------------------------------------------------------------- | -------- | ------- | -------- |
+| `license.refunds.ts`  | Ob ein Kauf noch erstattet werden kann, und wenn nicht, warum       | 10       | 10      | 0        |
+| `license.checkout.ts` | Was ein Upgrade nach der Gutschrift für frühere Bestellungen kostet | 9        | 8       | 1        |
+| `robots.ts`           | Welche Regel einer `robots.txt` für einen Pfad greift               | 10       | 10      | 0        |
+| `license.pricing.ts`  | Regionale Preise und das Angebot, das ein Besucher sieht            | 18       | 16      | 2        |
 
 Die Tests töteten 44 von 47 Mutanten, etwa 94 %. Die drei Überlebenden sind der interessante Teil, denn an ihnen sieht man die beiden Dinge, die ein überlebender Mutant sein kann.
 
-**Eine fehlende Assertion.** Im Upgrade-Preis überlebte die Änderung von `remaining < POLAR_MINIMUM_PRICE_AMOUNT` zu `<=`. Polar lehnt einen Preis unter seinem Minimum ab, also ist ein Upgrade, bei dem weniger als das Minimum zu zahlen bleibt, kostenlos, und ein Test prüfte das: Einen Cent unter dem Minimum ist der Betrag null. Nichts prüfte die Grenze selbst, an der genau das Minimum zu zahlen bleibt und der Kunde es zahlen sollte. Mit dem Mutanten hätte dieser Kunde das Upgrade kostenlos bekommen, und jede Zeile und jede Verzweigung der Funktion war die ganze Zeit abgedeckt. Der Pull-Request, der diesen Beitrag veröffentlicht, fügt den fehlenden Test hinzu, „charges Polar's minimum price when exactly that much is left to pay“, der den Mindestpreis von Polar verlangt, wenn genau so viel zu zahlen bleibt, und wir haben geprüft, dass er mit dem Mutanten fehlschlägt und ohne ihn besteht.
+**Eine fehlende Assertion.** Im Upgrade-Preis überlebte die Änderung von `remaining < POLAR.PRICE.MINIMUM_AMOUNT` zu `<=`. Polar lehnt einen Preis unter seinem Minimum ab, also ist ein Upgrade, bei dem weniger als das Minimum zu zahlen bleibt, kostenlos, und ein Test prüfte das: Einen Cent unter dem Minimum ist der Betrag null. Nichts prüfte die Grenze selbst, an der genau das Minimum zu zahlen bleibt und der Kunde es zahlen sollte. Mit dem Mutanten hätte dieser Kunde das Upgrade kostenlos bekommen, und jede Zeile und jede Verzweigung der Funktion war die ganze Zeit abgedeckt. Der Pull-Request, der diesen Beitrag veröffentlicht, fügt den fehlenden Test hinzu, „charges Polar's minimum price when exactly that much is left to pay“, der den Mindestpreis von Polar verlangt, wenn genau so viel zu zahlen bleibt, und wir haben geprüft, dass er mit dem Mutanten fehlschlägt und ohne ihn besteht.
 
-**Eine Änderung, die heute nichts bewirkt.** In den regionalen Preisen überlebte `Math.round(multiplier * PPP_PERCENT)` an zwei Stellen die Umwandlung in `Math.floor`. Mit den Multiplikatoren, die die Tabelle heute enthält, ist jedes Ergebnis der Multiplikation eine ganze Zahl, also liefern beide Funktionen denselben Wert, und kein Test kann sie unterscheiden. Die Rundung ist für Gleitkommazahlen da: In JavaScript ergibt `0.57 * 100` den Wert `56.99999999999999`, den `Math.floor` zu 56 macht. Der Mutant ist für die heutigen Daten äquivalent und falsch für einen Multiplikator, den jemand morgen hinzufügen könnte. Die sauberere Korrektur ist die, die dieser Beitrag für unerreichbare Verzweigungen empfiehlt: die Tabelle in ganzen Prozent führen, damit es nichts zu runden gibt. Diese Änderung haben wir noch nicht gemacht.
+**Eine Änderung, die heute nichts bewirkt.** In den regionalen Preisen überlebte `Math.round(multiplier * LICENSE.PPP.PERCENT)` an zwei Stellen die Umwandlung in `Math.floor`. Mit den Multiplikatoren, die die Tabelle heute enthält, ist jedes Ergebnis der Multiplikation eine ganze Zahl, also liefern beide Funktionen denselben Wert, und kein Test kann sie unterscheiden. Die Rundung ist für Gleitkommazahlen da: In JavaScript ergibt `0.57 * 100` den Wert `56.99999999999999`, den `Math.floor` zu 56 macht. Der Mutant ist für die heutigen Daten äquivalent und falsch für einen Multiplikator, den jemand morgen hinzufügen könnte. Die sauberere Korrektur ist die, die dieser Beitrag für unerreichbare Verzweigungen empfiehlt: die Tabelle in ganzen Prozent führen, damit es nichts zu runden gibt. Diese Änderung haben wir noch nicht gemacht.
 
 Zwei Dinge lassen sich auf jede Codebasis übertragen. Die Probe dauerte Minuten, auf einem Laptop, den andere Agenten ausgelastet hielten, es gibt also keinen Grund, auf ein vollständiges Setup für Mutationstests zu warten, bevor man die Frage für den wichtigsten Code stellt. Und die Lücke, die sie fand, ist ein Grenzwert, also die Art Test, nach der Coverage nie fragen kann, weil die Zeile mit dem `<` läuft, ob jemand die Grenze testet oder nicht.
 

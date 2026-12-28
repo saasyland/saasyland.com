@@ -6,11 +6,12 @@ import { useTranslations } from "use-intl/react"
 
 import { deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { ADMIN_NAVIGATION, APP_NAVIGATION } from "~/src/data/navigation"
+import { ADMIN_NAVIGATION } from "~/src/modules/_core/constants/admin-navigation"
+import { APP_NAVIGATION } from "~/src/modules/_core/constants/app-navigation"
 
 import { Alert, AlertTitle } from "~/src/presentation/components/shadcn/alert"
 
-const SIGNED_IN_PAGES = [...APP_NAVIGATION, ...ADMIN_NAVIGATION.flatMap(({ items }) => items)]
+const SIGNED_IN_PAGES = [...APP_NAVIGATION.PAGES, ...ADMIN_NAVIGATION.GROUPS.flatMap(({ items }) => items)]
 
 const QUERY_OR_HASH = /[?#]/u
 

@@ -1,99 +1,25 @@
-import {
-  CACHE_CONTROL,
-  CACHE_CONTROL_HEADER,
-  CONTENT_TYPE,
-  DEPLOYED_HOSTS,
-  HTTP_METHOD,
-  HTTP_STATUS,
-} from "~/src/modules/_core/constants/api"
-import { ORGANIZATION_LOGO, SITE_ICONS, SOCIAL_IMAGE, WEB_MANIFEST } from "~/src/modules/_core/constants/seo"
-import { IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/modules/_core/constants/static-files"
-import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { LIVE_SITE } from "~/src/modules/_core/constants/live-site"
+import { LIVE_SITE_CHECKS } from "~/src/modules/_core/constants/live-site-checks"
+import type { LiveSite } from "~/src/modules/_core/types/live-site"
 
-import { OAUTH_PROVIDERS, SOCIAL_SIGN_IN_PATH } from "~/src/data/auth"
-
-import { signInPost } from "~/src/lib/deploy/oauth-checks"
 import { attemptAsync } from "~/src/lib/errors/result"
 import { wait } from "~/src/lib/time/duration"
 
-import { ROUTES } from "~/src/routes"
+const describeCheck = ({ path, post }: LiveSite["check"]): string => (post ? `${path} (${post.name})` : path)
 
-export interface LiveSitePost {
-  readonly body: Readonly<Record<string, string>>
-  readonly findProblems: (received: { readonly answer: unknown; readonly origin: string }) => readonly string[]
-  readonly name: string
-}
+const describeRequest = ({ check, url }: { readonly check: LiveSite["check"]; readonly url: URL }): string =>
+  `${check.post ? HTTP.METHOD.POST : HTTP.METHOD.GET} ${url.origin}${describeCheck(check)}`
 
-export interface LiveSiteFile {
-  readonly contentType: string
-  readonly name: string
-  readonly reference: RegExp
-}
-
-export interface LiveSiteCheck {
-  readonly cacheControl?: string
-  readonly contentType: string
-  readonly file?: LiveSiteFile
-  readonly path: string
-  readonly post?: LiveSitePost
-  readonly status?: number
-}
-
-export const ENTRY_SCRIPT: LiveSiteFile = {
-  contentType: CONTENT_TYPE.JAVASCRIPT,
-  name: "entry script",
-  reference: /<script\b(?=[^>]*\btype="module")[^>]*\bsrc="(?<path>[^"]+)"/u,
-}
-
-export const MISSING_FILE_NAME = "missing"
-
-export const LIVE_SITE_CHECK_RETRY_DELAY_MS = 5000
-
-export const LIVE_SITE_CHECK_RETRY_DELAYS_MS = [LIVE_SITE_CHECK_RETRY_DELAY_MS, LIVE_SITE_CHECK_RETRY_DELAY_MS]
-
-export const LIVE_SITE_CHECK_TIMEOUT_MS = 15_000
-
-export const LIVE_SITE_CHECKS: readonly LiveSiteCheck[] = [
-  { contentType: withUtf8Charset(CONTENT_TYPE.HTML), file: ENTRY_SCRIPT, path: ROUTES.HOME },
-  { contentType: CONTENT_TYPE.PLAIN_TEXT, path: ROUTES.ROBOTS_TXT },
-  { contentType: CONTENT_TYPE.PLAIN_TEXT, path: ROUTES.WELL_KNOWN.SECURITY_TXT },
-  { contentType: CONTENT_TYPE.XML, path: ROUTES.SITEMAPS.INDEX },
-  { contentType: CONTENT_TYPE.XML, path: ROUTES.SITEMAPS.PAGES },
-  { contentType: SOCIAL_IMAGE.TYPE, path: SOCIAL_IMAGE.SITE_PATH },
-  { contentType: SOCIAL_IMAGE.TYPE, path: ORGANIZATION_LOGO.PATH },
-  { contentType: SITE_ICONS.FAVICON.TYPE, path: SITE_ICONS.FAVICON.PATH },
-  { contentType: SITE_ICONS.SVG.TYPE, path: SITE_ICONS.SVG.PATH },
-  { contentType: SOCIAL_IMAGE.TYPE, path: SITE_ICONS.APPLE_TOUCH.PATH },
-  { contentType: WEB_MANIFEST.TYPE, path: WEB_MANIFEST.PATH },
-  { contentType: CONTENT_TYPE.JSON, path: ROUTES.API.INDEX },
-  { contentType: CONTENT_TYPE.JSON, path: `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.GET_SESSION}` },
-  ...OAUTH_PROVIDERS.map((provider) => ({ contentType: CONTENT_TYPE.JSON, path: SOCIAL_SIGN_IN_PATH, post: signInPost(provider) })),
-  { contentType: CONTENT_TYPE.XML, path: ROUTES.BLOG.FEED },
-  { contentType: withUtf8Charset(CONTENT_TYPE.HTML), path: ROUTES.COURSES },
-  { contentType: CONTENT_TYPE.XML, path: ROUTES.SITEMAPS.COURSES },
-  ...IMMUTABLE_FILE_PATH_PREFIXES.map((prefix) => ({
-    cacheControl: CACHE_CONTROL.NO_STORE,
-    contentType: CONTENT_TYPE.PLAIN_TEXT,
-    path: `${prefix}${MISSING_FILE_NAME}`,
-    status: HTTP_STATUS.NOT_FOUND,
-  })),
-]
-
-type DeployedEnvironment = keyof typeof DEPLOYED_HOSTS
-
-const describeCheck = ({ path, post }: LiveSiteCheck): string => (post ? `${path} (${post.name})` : path)
-
-const describeRequest = ({ check, url }: { readonly check: LiveSiteCheck; readonly url: URL }): string =>
-  `${check.post ? HTTP_METHOD.POST : HTTP_METHOD.GET} ${url.origin}${describeCheck(check)}`
-
-const requestInit = ({ liveSiteCheck: { post }, url }: { readonly liveSiteCheck: LiveSiteCheck; readonly url: URL }): RequestInit => {
-  const init: RequestInit = { redirect: "manual", signal: AbortSignal.timeout(LIVE_SITE_CHECK_TIMEOUT_MS) }
+const requestInit = ({ liveSiteCheck: { post }, url }: { readonly liveSiteCheck: LiveSite["check"]; readonly url: URL }): RequestInit => {
+  const init: RequestInit = { redirect: "manual", signal: AbortSignal.timeout(LIVE_SITE.TIMEOUT_MS) }
   if (post) {
     return {
       ...init,
       body: JSON.stringify(post.body),
-      headers: { "content-type": CONTENT_TYPE.JSON, origin: url.origin },
-      method: HTTP_METHOD.POST,
+      headers: { "content-type": HTTP.CONTENT_TYPE.JSON, origin: url.origin },
+      method: HTTP.METHOD.POST,
     }
   }
 
@@ -102,9 +28,9 @@ const requestInit = ({ liveSiteCheck: { post }, url }: { readonly liveSiteCheck:
 
 const UNSET = "unset"
 
-const expectedStatus = ({ status }: LiveSiteCheck): number => status ?? HTTP_STATUS.OK
+const expectedStatus = ({ status }: LiveSite["check"]): number => status ?? HTTP.STATUS.OK
 
-const expectedCaching = ({ cacheControl = "" }: LiveSiteCheck): string[] => [cacheControl].filter((value) => value !== "")
+const expectedCaching = ({ cacheControl }: LiveSite["check"]): string[] => (cacheControl ? [cacheControl] : [])
 
 const describeResponse = ({
   caching,
@@ -116,9 +42,9 @@ const describeResponse = ({
   readonly status: number
 }): string => [String(status), contentType, ...caching.map((value) => `with Cache-Control ${value}`)].filter(Boolean).join(" ")
 
-const describeDifference = ({ check, response }: { readonly check: LiveSiteCheck; readonly response: Response }): string => {
+const describeDifference = ({ check, response }: { readonly check: LiveSite["check"]; readonly response: Response }): string => {
   const caching = expectedCaching(check)
-  const answeredCaching = caching.map(() => response.headers.get(CACHE_CONTROL_HEADER) ?? UNSET)
+  const answeredCaching = caching.map(() => response.headers.get(HTTP.HEADER.CACHE_CONTROL) ?? UNSET)
   const received = describeResponse({
     caching: answeredCaching,
     contentType: response.headers.get("content-type"),
@@ -128,26 +54,26 @@ const describeDifference = ({ check, response }: { readonly check: LiveSiteCheck
   return `answered ${received} instead of ${describeResponse({ caching, contentType: check.contentType, status: expectedStatus(check) })}`
 }
 
-const respondsAsExpected = ({ check, response }: { readonly check: LiveSiteCheck; readonly response: Response }): boolean =>
+const respondsAsExpected = ({ check, response }: { readonly check: LiveSite["check"]; readonly response: Response }): boolean =>
   response.status === expectedStatus(check) &&
   response.headers.get("content-type")?.startsWith(check.contentType) === true &&
-  expectedCaching(check).every((value) => response.headers.get(CACHE_CONTROL_HEADER) === value)
+  expectedCaching(check).every((value) => response.headers.get(HTTP.HEADER.CACHE_CONTROL) === value)
 
 const findFileProblems = async ({
   liveSiteFile: { contentType, name, reference },
   page,
   url,
 }: {
-  readonly liveSiteFile: LiveSiteFile
+  readonly liveSiteFile: LiveSite["file"]
   readonly page: Response
   readonly url: URL
 }): Promise<string[]> => {
-  const path = reference.exec(await page.text())?.groups?.["path"] ?? ""
-  if (path === "") {
+  const path = reference.exec(await page.text())?.groups?.["path"]
+  if (!path) {
     return [`names no ${name}`]
   }
 
-  const file: LiveSiteCheck = { contentType, path }
+  const file: LiveSite["check"] = { contentType, path }
 
   const response = await attemptAsync(() => fetch(new URL(path, url), requestInit({ liveSiteCheck: file, url })))
 
@@ -165,7 +91,7 @@ const findAnswerProblems = async ({
   response,
   url,
 }: {
-  readonly liveSiteCheck: LiveSiteCheck
+  readonly liveSiteCheck: LiveSite["check"]
   readonly response: Response
   readonly url: URL
 }): Promise<readonly string[]> => {
@@ -176,7 +102,7 @@ const findAnswerProblems = async ({
   return file ? findFileProblems({ liveSiteFile: file, page: response, url }) : []
 }
 
-const requestProblems = async ({ check, url }: { readonly check: LiveSiteCheck; readonly url: URL }): Promise<string[]> => {
+const requestProblems = async ({ check, url }: { readonly check: LiveSite["check"]; readonly url: URL }): Promise<string[]> => {
   const request = describeRequest({ check, url })
 
   const response = await fetch(url, requestInit({ liveSiteCheck: check, url }))
@@ -189,7 +115,7 @@ const requestProblems = async ({ check, url }: { readonly check: LiveSiteCheck; 
   return [`${request} ${describeDifference({ check, response })}.`]
 }
 
-const findProblems = async ({ check, url }: { readonly check: LiveSiteCheck; readonly url: URL }): Promise<string[]> => {
+const findProblems = async ({ check, url }: { readonly check: LiveSite["check"]; readonly url: URL }): Promise<string[]> => {
   const problems = await attemptAsync(() => requestProblems({ check, url }))
 
   return problems.ok ? problems.value : [`${describeRequest({ check, url })} did not answer: ${problems.error.message}`]
@@ -197,10 +123,10 @@ const findProblems = async ({ check, url }: { readonly check: LiveSiteCheck; rea
 
 const checkUntilResponse = async ({
   check,
-  delays = LIVE_SITE_CHECK_RETRY_DELAYS_MS,
+  delays = LIVE_SITE.RETRY_DELAYS_MS,
   url,
 }: {
-  readonly check: LiveSiteCheck
+  readonly check: LiveSite["check"]
   readonly delays?: readonly number[]
   readonly url: URL
 }): Promise<string[]> => {
@@ -219,15 +145,16 @@ export const verifyDeployment = async ({
   checks = LIVE_SITE_CHECKS,
   environment,
 }: {
-  readonly checks?: readonly LiveSiteCheck[]
-  readonly environment: DeployedEnvironment
+  readonly checks?: readonly LiveSite["check"][]
+  readonly environment: keyof typeof ENVIRONMENT.DEPLOYED_HOSTS
 }): Promise<string> => {
-  const origin = `https://${DEPLOYED_HOSTS[environment]}`
+  const origin = `https://${ENVIRONMENT.DEPLOYED_HOSTS[environment]}`
   const problems = await Promise.all(checks.map((check) => checkUntilResponse({ check, url: new URL(check.path, origin) })))
-  const failures = problems.flat().join("\n")
+  const failures = problems.flat()
+  const [failure] = failures
 
-  if (failures !== "") {
-    throw new Error(`The ${environment} Worker at ${origin} is deployed but does not answer as expected:\n${failures}`)
+  if (failure) {
+    throw new Error(`The ${environment} Worker at ${origin} is deployed but does not answer as expected:\n${failures.join("\n")}`)
   }
 
   return `The ${environment} Worker at ${origin} answered ${checks.map((check) => describeCheck(check)).join(", ")} as expected.`

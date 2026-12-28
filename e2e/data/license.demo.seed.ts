@@ -2,37 +2,31 @@ import type { models } from "@polar-sh/sdk/2026-10"
 import { PLATFORM } from "@saasyland/stack/api"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { PRICING } from "~/src/modules/_core/constants/pricing"
+import { TESTING } from "~/src/modules/_core/constants/testing"
 import { toMinorUnits } from "~/src/modules/_core/utils/currency"
-import { LICENSE_STATUS, LICENSE_TIER, type LicenseTier } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
-import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
+import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.server"
+import type { License } from "~/src/modules/license/license.types"
 import { order } from "~/src/modules/order/order.schema"
-
-import { TIER_PRICES } from "~/src/data/license"
+import type { Order } from "~/src/modules/order/order.types"
 
 import { createGuestPolarOrder, createPolarOrder, namePolarCustomer, seedPolarLicenseKey } from "~/src/lib/testing/mocks/polar"
 
-import { DEMO_LEARNER, type DemoPerson, type DemoSeed, daysBefore, demoEmail, demoId } from "~/e2e/data/demo"
-import {
-  DEMO_GUEST_ORDERS,
-  DEMO_LEARNER_ORDER,
-  DEMO_LEARNER_ORDER_ID,
-  DEMO_ORDERS,
-  type DemoOrder,
-  EURO,
-  POUND,
-  demoOrderId,
-} from "~/e2e/data/license.demo"
+import { DEMO_LEARNER, daysBefore, demoEmail, demoId } from "~/e2e/data/demo"
+import { DEMO_GUEST_ORDERS, DEMO_LEARNER_ORDER, DEMO_LEARNER_ORDER_ID, DEMO_ORDERS, demoOrderId } from "~/e2e/data/license.demo"
+import type { E2e } from "~/e2e/e2e.types"
 import pricingMessages from "~/messages/en-US/components.custom.pricing.json" with { type: "json" }
 
 const POUND_PRICES = {
-  [LICENSE_TIER.AGENCY]: 789,
-  [LICENSE_TIER.COMPLETE]: 349,
-  [LICENSE_TIER.CORE]: 219,
-} as const satisfies Record<LicenseTier, number>
+  [LICENSE.TIER.AGENCY]: 789,
+  [LICENSE.TIER.COMPLETE]: 349,
+  [LICENSE.TIER.CORE]: 219,
+} as const satisfies Record<License["select"]["tier"], number>
 
 const DAYS_TO_REFUND = 2
 
@@ -54,15 +48,13 @@ const licenseKey = (id: string): string => {
   return [KEY_PREFIX, ...groups].join("-")
 }
 
-const price = ({ currency, tier }: DemoOrder): number => {
-  if (currency === POUND) {
+const price = ({ currency, tier }: E2e["demoGuestOrder"]): number => {
+  if (currency === TESTING.CURRENCY.POUND) {
     return toMinorUnits({ amount: POUND_PRICES[tier], currency })
   }
 
-  return toMinorUnits({ amount: TIER_PRICES[tier], currency })
+  return toMinorUnits({ amount: PRICING.TIER_PRICES[tier], currency })
 }
-
-type PlaceOrder = (input: { readonly overrides: Partial<models.Order>; readonly productId: string }) => models.Order
 
 const writeOrder = async ({
   now,
@@ -71,16 +63,16 @@ const writeOrder = async ({
   userId,
 }: {
   readonly now: number
-  readonly order: DemoOrder
-  readonly place: PlaceOrder
-  readonly userId: string | null
-}): Promise<{ readonly customerId: string; readonly id: string; readonly placedAt: Date }> => {
+  readonly order: E2e["demoGuestOrder"]
+  readonly place: (input: { readonly overrides: Partial<models.Order>; readonly productId: models.Product["id"] }) => models.Order
+  readonly userId: Order["select"]["userId"]
+}) => {
   const { country, currency, daysAgo, isRefunded = false, tier } = demoOrder
   const id = demoOrderId(demoOrder)
   const placedAt = daysBefore({ days: daysAgo, now })
   const totalAmount = price(demoOrder)
-  const refunded = { refundedAmount: totalAmount, status: POLAR_ORDER_STATUS.REFUNDED }
-  const paid = { refundedAmount: 0, status: POLAR_ORDER_STATUS.PAID }
+  const refunded = { refundedAmount: totalAmount, status: POLAR.ORDER_STATUS.REFUNDED }
+  const paid = { refundedAmount: 0, status: POLAR.ORDER_STATUS.PAID }
   const { refundedAmount, status } = isRefunded ? refunded : paid
   const productId = POLAR_PRODUCT_IDS[tier]
   const placed = place({
@@ -123,8 +115,11 @@ const writeOrder = async ({
   return { customerId: placed.customer_id, id, placedAt }
 }
 
-const writeLicense = async ({ now, order: demoOrder }: { readonly now: number; readonly order: DemoOrder<DemoPerson> }): Promise<void> => {
-  const { email, id: userId, name } = demoOrder.buyer
+const writeLicense = async ({ now, order: demoOrder }: { readonly now: number; readonly order: E2e["demoOrder"] }): Promise<void> => {
+  const {
+    buyer: { email, id: userId, name },
+    isRefunded = false,
+  } = demoOrder
   const { customerId, id, placedAt } = await writeOrder({
     now,
     order: demoOrder,
@@ -144,7 +139,7 @@ const writeLicense = async ({ now, order: demoOrder }: { readonly now: number; r
     polarLicenseKeyId: demoId(`license-key:${id}`),
     polarOrderId: id,
     purchaseCreatedAt: placedAt,
-    status: demoOrder.isRefunded === true ? LICENSE_STATUS.REFUNDED : LICENSE_STATUS.ACTIVE,
+    status: isRefunded ? LICENSE.STATUS.REFUNDED : LICENSE.STATUS.ACTIVE,
     tier: demoOrder.tier,
     userId,
   }
@@ -152,7 +147,13 @@ const writeLicense = async ({ now, order: demoOrder }: { readonly now: number; r
   await db.insert(license).values(row).onConflictDoUpdate({ set: row, target: license.id })
 }
 
-const writeGuestOrder = async ({ now, order: demoOrder }: { readonly now: number; readonly order: DemoOrder }): Promise<void> => {
+const writeGuestOrder = async ({
+  now,
+  order: demoOrder,
+}: {
+  readonly now: number
+  readonly order: E2e["demoGuestOrder"]
+}): Promise<void> => {
   await writeOrder({
     now,
     order: demoOrder,
@@ -161,7 +162,7 @@ const writeGuestOrder = async ({ now, order: demoOrder }: { readonly now: number
   })
 }
 
-export const seedDemoLicenses: DemoSeed = async (now) => {
+export const seedDemoLicenses: E2e["demoSeed"] = async (now) => {
   await Promise.all([
     ...DEMO_ORDERS.map((demoOrder) => writeLicense({ now, order: demoOrder })),
     ...DEMO_GUEST_ORDERS.map((demoOrder) => writeGuestOrder({ now, order: demoOrder })),
@@ -179,5 +180,5 @@ export const seedDemoLicenses: DemoSeed = async (now) => {
     productId: POLAR_PRODUCT_IDS[DEMO_LEARNER_ORDER.tier],
   })
 
-  return `Demo orders in ${[DEFAULT_CURRENCY_CODE, EURO, POUND].join(", ")}, one of them refunded, ${DEMO_GUEST_ORDERS.length} without an account and the licences of the others: ${DEMO_ORDERS.length + DEMO_GUEST_ORDERS.length}`
+  return `Demo orders in ${[DEFAULT_CURRENCY.CODE, TESTING.CURRENCY.EURO, TESTING.CURRENCY.POUND].join(", ")}, one of them refunded, ${DEMO_GUEST_ORDERS.length} without an account and the licences of the others: ${DEMO_ORDERS.length + DEMO_GUEST_ORDERS.length}`
 }

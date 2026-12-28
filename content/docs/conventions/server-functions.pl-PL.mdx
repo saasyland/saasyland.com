@@ -21,7 +21,7 @@ export const updateCourse = createServerFn({ method: "POST" })
 
 export const updateCourseMutation = mutationOptions({
   mutationFn: (data: Course["updateCourse"]) => updateCourse({ data }),
-  mutationKey: COURSE_MUTATION_KEYS.UPDATE,
+  mutationKey: COURSE.MUTATION_KEYS.UPDATE,
 })
 ```
 
@@ -44,17 +44,17 @@ Ten sam plik eksportuje opcje, których używają wywołujący: `<name>Mutation`
 
 ## Middleware
 
-`authorized` i `withRateLimit` pochodzą z `src/integrations/better-auth/auth.middleware.ts`, a `withRequest` z `src/lib/http/with-request.ts`, dzięki czemu uruchamia go także kod spoza funkcji uwierzytelniania, na przykład liczba gwiazdek na GitHubie. `RATE_LIMITS` pochodzi z `src/modules/rate-limit/rate-limit.constants.ts`.
+`authorized` i `withRateLimit` pochodzą z `src/integrations/better-auth/auth.middleware.ts`, a `withRequest` z `src/lib/http/with-request.ts`, dzięki czemu uruchamia go także kod spoza funkcji uwierzytelniania, na przykład liczba gwiazdek na GitHubie. `RATE_LIMIT.LIMITS` pochodzi z `src/modules/rate-limit/rate-limit.constants.ts`.
 
-| Middleware                                          | Do czego służy                                                                | Dodaje do `context`       |
-| --------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------- |
-| `withRequest`                                       | Publiczne odczyty, takie jak `getCatalogue` i `getCourse`                     | `requestHeaders`          |
-| `authorized()`                                      | Wszystko, co wymaga zalogowanego użytkownika                                  | `requestHeaders` i `auth` |
-| `authorized({ course: ["update"] })`                | Wszystko, co wymaga uprawnienia                                               | `requestHeaders` i `auth` |
-| `withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind })` | Operacje, które wysyłają e-mail lub zmieniają dane logowania, np. rejestracja | `requestHeaders`          |
-| `withRateLimit({ ...RATE_LIMITS.TOKEN, kind })`     | Publiczne operacje, które przyjmują token z linku                             | `requestHeaders`          |
+| Middleware                                                       | Do czego służy                                                                | Dodaje do `context`       |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------- |
+| `withRequest`                                                    | Publiczne odczyty, takie jak `getCatalogue` i `getCourse`                     | `requestHeaders`          |
+| `authorized()`                                                   | Wszystko, co wymaga zalogowanego użytkownika                                  | `requestHeaders` i `auth` |
+| `authorized({ course: ["update"] })`                             | Wszystko, co wymaga uprawnienia                                               | `requestHeaders` i `auth` |
+| `withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey })` | Operacje, które wysyłają e-mail lub zmieniają dane logowania, np. rejestracja | `requestHeaders`          |
+| `withRateLimit({ ...RATE_LIMIT.LIMITS.TOKEN, mutationKey })`     | Publiczne operacje, które przyjmują token z linku                             | `requestHeaders`          |
 
-Wrażliwa operacja zalogowanego użytkownika łączy jedno i drugie: `change-password.ts` używa `[withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "change-password" }), authorized()]`. `kind` nazywa operację w kebab-case i jest kluczem jej licznika.
+Wrażliwa operacja zalogowanego użytkownika łączy jedno i drugie: `change-password.ts` używa `[withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: ACCOUNT.MUTATION_KEYS.CHANGE_PASSWORD }), authorized()]`. Klucz mutacji tej operacji jest też kluczem jej licznika.
 
 `authorized` i `withRateLimit` najpierw uruchamiają `withRequest`, więc każda funkcja serwerowa ma tę samą obsługę błędów. `src/__test__/server-function-middleware.test.ts` zgłasza błąd dla łańcucha `createServerFn` w `src`, który przed `.handler(` nie uruchamia żadnego z trzech.
 
@@ -66,8 +66,8 @@ Każdą deklarację uprawnień definiuje się raz, w `APP_STATEMENTS` w `src/int
 
 ```ts title="src/integrations/better-auth/auth.access.ts"
 export const ROLES = {
-  [ROLE_CODES.ADMIN]: ac.newRole({ ...APP_STATEMENTS, ...adminAc.statements }),
-  [ROLE_CODES.EDITOR]: ac.newRole({
+  [AUTH.ROLE.ADMIN]: ac.newRole({ ...APP_STATEMENTS, ...adminAc.statements }),
+  [AUTH.ROLE.EDITOR]: ac.newRole({
     admin: APP_STATEMENTS.admin,
     blog: APP_STATEMENTS.blog,
     category: APP_STATEMENTS.category,
@@ -76,12 +76,12 @@ export const ROLES = {
     page: APP_STATEMENTS.page,
     video: APP_STATEMENTS.video,
   }),
-  [ROLE_CODES.CUSTOMER]: ac.newRole({}),
+  [AUTH.ROLE.CUSTOMER]: ac.newRole({}),
 }
 ```
 
 - Nowy zasób dodaje swoją deklarację do `APP_STATEMENTS`, w miejscu wynikającym z sortowania, a zmianę przegląda człowiek (zobacz [Role i uprawnienia](/docs/guides/roles-and-permissions)).
-- Funkcje serwerowe przekazują deklarację do `authorized`. Pozostały kod serwerowy sprawdza `hasPermission({ permission, role })` bezpośrednio w miejscu użycia, tak jak `resolveViewer` w `lesson.viewer.ts` przy dostępie dla personelu. Nie ma wokół tego żadnego opakowania w rodzaju `canEditCourses()`.
+- Funkcje serwerowe przekazują deklarację do `authorized`. Pozostały kod serwerowy sprawdza `hasPermission({ permission, role })` bezpośrednio w miejscu użycia, tak jak `resolveViewer` w `lesson.server.ts` przy dostępie dla personelu. Nie ma wokół tego żadnego opakowania w rodzaju `canEditCourses()`.
 - Uprawnienie, które sprawdza funkcja serwerowa, jest wymienione w [macierzy uprawnień](/docs/reference/permissions).
 
 ## Własność danych
@@ -92,7 +92,7 @@ Operacja na własnych danych wywołującego odczytuje użytkownika z sesji, nigd
 
 Ta sekcja opisuje, co funkcja serwerowa mówi swojemu wywołującemu. O tym, jak dowolny kod obsługuje błąd, mówi strona [Błędy i wyniki](/docs/conventions/errors).
 
-Kod serwerowy rzuca `AppError` z kodem z `ERROR_CODES` w `src/modules/_core/constants/errors.ts`:
+Kod serwerowy rzuca `AppError` z kodem z `ERROR_CODES` w `src/modules/_core/constants/error-codes.ts`:
 
 | Kod                   | Kiedy                                                                                                       |
 | --------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -113,7 +113,7 @@ Kod serwerowy rzuca `AppError` z kodem z `ERROR_CODES` w `src/modules/_core/cons
 - Brakujący wiersz wykrywaj na podstawie wyniku, a nie drugim zapytaniem: `foundRow(await ... .returning(...))` z `src/modules/_core/utils/rows.ts` zwraca wiersz albo odpowiada `NOT_FOUND`.
 - Naruszenie unikalności zamieniaj na `CONFLICT` przez `saveUnique` z `src/integrations/drizzle-orm/drizzle.errors.ts`, tak jak robią to `create-course.ts` i `update-course.ts`.
 - `withRequest` ponownie rzuca `AppError` tylko z jego kodem, a przy `AUTH_API_ERROR` także z kluczem błędu uwierzytelniania, zamienia błędy Zod na `VALIDATION`, a wszystko inne loguje przed odpowiedzią `INTERNAL_ERROR`, więc żaden ślad stosu ani SQL nie trafia do przeglądarki. `authorized` i `withRateLimit` wcześniej zamieniają błąd API Better Auth na `AUTH_API_ERROR`; przy samym `withRequest` taki błąd jest logowany i zwracany jako `INTERNAL_ERROR`. `redirect()` albo `notFound()` rzucone przez handler przechodzi bez zmian, przed tym wszystkim, więc reaguje na nie router, a w zapytaniu lub mutacji `setupRouterSsrQueryIntegration`: TanStack Router wymaga, by kod, który przechwytuje błędy wokół przekierowania, rzucał je dalej.
-- W przeglądarce `useErrorMessage()` z `src/hooks/use-error-message.ts` zamienia każdy błąd na przetłumaczony tekst `errors.codes.<CODE>` lub `auth.errors.<key>`. Formularze pokazują go przez `toast.error(errorMessage(error))`.
+- W przeglądarce `useErrorMessage()` z `src/hooks/intl/use-error-message.ts` zamienia każdy błąd na przetłumaczony tekst `errors.codes.<CODE>` lub `auth.errors.<key>`. Formularze pokazują go przez `toast.error(errorMessage(error))`.
 - Funkcja serwerowa, która odczytuje rekord strony, rzuca `notFound()` z TanStack Router, gdy go nie ma, tak jak `get-course.ts`. Błąd przechodzi przez zapytanie i loader, a router pokazuje stronę „nie znaleziono”. Funkcja serwerowa, która zmienia nieistniejący rekord, rzuca `NOT_FOUND`, którego komunikat pokazuje toast.
 - Funkcja serwerowa zgłasza brak rekordu albo odmowę kodem `AppError`, nigdy przez `redirect()` lub `notFound()` routera, a o tym, co zrobi strona, decyduje loader, który na nią czeka. Dziś żadna funkcja serwerowa nie rzuca żadnego z nich, dlatego nic nie wywołuje `useServerFn`. Funkcja, która musi przekierować, jest wywoływana przez zapytanie lub mutację, których przekierowania obsługuje `setupRouterSsrQueryIntegration`, albo przez `useServerFn`; `notFound()` tylko przez zapytanie, na które czeka loader. `src/__test__/server-function-control-flow.test.ts` nie przechodzi, gdy funkcja serwerowa rzucająca któreś z nich jest wywoływana inaczej.
 
@@ -143,7 +143,7 @@ Komponenty nigdy nie importują `db`, `env` z `cloudflare:workers` ani klienta d
 
 ## Wywoływanie funkcji serwerowej
 
-Komponenty przekazują wyeksportowane opcje do `useQuery`, `useSuspenseQuery` lub `useMutation` operatorem spread, tłumaczą błędy za pomocą `useErrorMessage()` z `src/hooks/use-error-message.ts` i po udanej mutacji unieważniają klucze zapytań modułu:
+Komponenty przekazują wyeksportowane opcje do `useQuery`, `useSuspenseQuery` lub `useMutation` operatorem spread, tłumaczą błędy za pomocą `useErrorMessage()` z `src/hooks/intl/use-error-message.ts` i po udanej mutacji unieważniają klucze zapytań modułu:
 
 ```tsx title="src/presentation/components/custom/admin/users/delete-user-dialog.tsx"
 export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDialogProps): JSX.Element => {
@@ -165,7 +165,7 @@ export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDia
         await router.navigate({ replace: true, to: ROUTES.ADMIN.USERS.ALL })
       }
 
-      await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
+      await queryClient.invalidateQueries({ queryKey: USER.QUERY_KEYS.ALL })
       toast.success(t("feedback.deleteSuccess"))
     },
   })

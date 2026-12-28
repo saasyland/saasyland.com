@@ -9,17 +9,17 @@ metaDescription: "Les termes employés dans toute la documentation de SaaSy Land
 - **Binding** : une ressource Cloudflare transmise au Worker, à savoir `DB` (D1), `CACHE` (KV), `MEDIA` et `BUNDLES` (R2), `ANALYTICS` (Analytics Engine) ou `ASSETS` (ressources statiques).
 - **Guard** : une fonction `beforeLoad`, comme `requireAdmin`, qui redirige avant le chargement d’une route.
 - **Intégration** : un dossier de `src/integrations` qui configure un fournisseur, comme Better Auth ou Resend.
-- **Route de layout** : une route qui rend un `Outlet` pour ses routes enfants et déclare des `NAMESPACES` partagés, par exemple `admin.tsx`.
+- **Route de layout** : une route qui rend un `Outlet` pour ses routes enfants et déclare des `sharedNamespaces` partagés, par exemple `admin.tsx`.
 - **Préfixe de locale** : le segment de chemin `/<locale>` présent pour toutes les locales sauf en-US, par exemple `/pl-PL`.
 - **Middleware** : une fonction qui s’exécute avant le handler d’une fonction serveur, à savoir `withRequest`, `authorized` ou `withRateLimit`.
 - **Mode** : l’un des modes `development`, `test`, `preview` ou `production`, transmis à Vite avec `--mode` ; `cloudflare.config.ts` renvoie pour chacun un Worker avec ses propres bindings et secrets.
 - **Module** : un dossier de `src/modules` qui possède une table de la base de données et ses cas d’usage.
 - **Options de mutation** : l’objet `mutationOptions` exporté à côté d’une fonction serveur qui modifie des données.
 - **Namespace** : un fichier de traduction, désigné par son nom de fichier, par exemple `pages.admin.users`.
-- **Route de page** : une route qui rend une page et déclare un seul `NAMESPACE`.
+- **Route de page** : une route qui rend une page et déclare un seul `namespace`.
 - **Prérendu** : le rendu des pages publiques en HTML au moment du build, afin que le Worker puisse les servir comme ressources statiques.
 - **Options de query** : l’objet `queryOptions` exporté à côté d’une fonction serveur qui lit des données. Les loaders et les composants le partagent.
-- **Namespaces racine** : `common`, `components.*`, `errors*`, ainsi que les libellés `navigation.*` et `dashboard.*` des fonctionnalités, préchargés pour chaque page.
+- **Namespaces racine** : `common`, `components.*`, `errors*` et `navigation.*`, préchargés pour chaque page, sauf ceux de `I18N.SIGNED_IN_NAMESPACES`, comme les libellés `dashboard.*`, que chargent les layouts `app` et `admin`.
 - **Fonction serveur** : une opération RPC typée, créée avec `createServerFn`, qui s’exécute toujours sur le serveur.
 - **Cas d’usage** : une opération sur la table d’un module, dans `use-cases/<verb>-<noun>.ts`.
 

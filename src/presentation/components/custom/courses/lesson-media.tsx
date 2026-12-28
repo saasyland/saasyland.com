@@ -6,7 +6,7 @@ import { VideoPlayer } from "@videojs/react/video"
 import { isPlayable } from "~/src/modules/lesson/lesson.utils"
 import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-playback"
 
-import { useLessonPage } from "~/src/hooks/use-lesson-page"
+import { useLessonPage } from "~/src/hooks/courses/use-lesson-page"
 
 export const LessonMedia = ({ children }: PropsWithChildren): JSX.Element => {
   const { course, lesson } = useLessonPage()

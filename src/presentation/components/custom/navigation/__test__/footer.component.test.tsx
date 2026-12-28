@@ -1,19 +1,19 @@
-import { cleanup, screen, waitFor, within } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import { getNavigationLabel, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { getNavigationLabel, getTestMessages, testTranslator } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { SESSION_ATTRIBUTE } from "~/src/modules/session/session.constants"
+import { SITE_NAVIGATION } from "~/src/modules/_core/constants/site-navigation"
+import { SESSION } from "~/src/modules/session/session.constants"
 import type { getCurrentSession } from "~/src/modules/session/use-cases/get-current-session"
 
-import { FOOTER_NAVIGATION, FOOTER_SECTIONS } from "~/src/data/navigation"
-import { FOOTER_COLUMN } from "~/src/data/navigation.constants"
-
 import { present } from "~/src/lib/testing/lib/present"
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { Footer } from "~/src/presentation/components/custom/navigation/footer"
 
@@ -23,7 +23,7 @@ import navigationAuthMessages from "~/messages/en-US/navigation.auth.json"
 import { APP_FOUNDED_YEAR, APP_GITHUB_URL, APP_INSTAGRAM_URL, CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-const pageLabel = getNavigationLabel("en-US")
+const pageLabel = getNavigationLabel(I18N.SUPPORTED_LOCALE.EN_US)
 
 const facts = vi.hoisted(() => ({ buildYear: 0 }))
 
@@ -45,7 +45,11 @@ const renderFooter = (path: string = ROUTES.HOME) =>
   renderWithRouter({
     router: createTestRouter({ path }),
     ui: (
-      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+      <IntlProvider
+        locale={I18N.SUPPORTED_LOCALE.EN_US}
+        messages={getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)}
+        timeZone={I18N.DEFAULT_TIMEZONE}
+      >
         <Footer />
       </IntlProvider>
     ),
@@ -59,15 +63,12 @@ const columnLinks = (name: string): (string | null)[] => {
     .map((link) => link.getAttribute("href"))
 }
 
+const footerText = testTranslator({ locale: I18N.SUPPORTED_LOCALE.EN_US, namespace: NAMESPACES.COMPONENTS.CUSTOM.FOOTER })
+
 const currentPages = (): string[] =>
   within(screen.getByRole("contentinfo"))
     .queryAllByRole("link", { current: "page" })
     .map((link) => link.textContent)
-
-afterEach(() => {
-  cleanup()
-  vi.restoreAllMocks()
-})
 
 describe("marketing footer", () => {
   it("links landing sections, pages, every legal document, contact and language selection", () => {
@@ -94,7 +95,7 @@ describe("marketing footer", () => {
     )
     expect(within(footer).getByRole("link", { name: CONTACT_EMAIL })).toHaveAttribute("href", `mailto:${CONTACT_EMAIL}`)
     expect(within(footer).getByRole("textbox", { name: newsletterFormMessages.label })).toHaveAttribute("type", "email")
-    expect(within(footer).getByRole("link", { hidden: true, name: "Polski" })).toHaveAttribute("hreflang", "pl-PL")
+    expect(within(footer).getByRole("link", { hidden: true, name: "Polski" })).toHaveAttribute("hreflang", I18N.SUPPORTED_LOCALE.PL_PL)
   })
 
   it.each([
@@ -109,22 +110,23 @@ describe("marketing footer", () => {
     expect(link).toHaveAttribute("rel", "noreferrer")
   })
 
-  it.each(FOOTER_NAVIGATION.filter(({ key }) => key !== FOOTER_COLUMN.PRODUCT))(
+  it.each(SITE_NAVIGATION.FOOTER.filter(({ sections }) => !sections))(
     "lists the $key links under their heading in their order",
     ({ key, links }) => {
       renderFooter()
 
-      expect(columnLinks(footerMessages.columns[key])).toStrictEqual(links.map(({ to }) => to))
+      expect(columnLinks(footerText(`columns.${key}`))).toStrictEqual(links.map(({ to }) => to))
     },
   )
 
   it("lists the sections of the home page above the other links of the product column", () => {
     renderFooter()
-    const { links } = present(FOOTER_NAVIGATION.find(({ key }) => key === FOOTER_COLUMN.PRODUCT))
 
     expect(columnLinks(footerMessages.columns.product)).toStrictEqual([
-      ...FOOTER_SECTIONS.map((section) => `/#${section}`),
-      ...links.map(({ to }) => to),
+      "/#foundation",
+      "/#pricing",
+      "/#faq",
+      ...SITE_NAVIGATION.FOOTER.filter(({ sections }) => sections).flatMap(({ links }) => links.map(({ to }) => to)),
     ])
   })
 
@@ -134,15 +136,18 @@ describe("marketing footer", () => {
     expect(currentPages()).toStrictEqual([])
   })
 
-  it.each(FOOTER_SECTIONS)("marks only the %s link current on its own section", (section) => {
-    renderFooter(`${ROUTES.HOME}#${section}`)
+  it.each(SITE_NAVIGATION.FOOTER.flatMap(({ sections = [] }) => sections))(
+    "marks only the %s link current on its own section",
+    (section) => {
+      renderFooter(`${ROUTES.HOME}#${section}`)
 
-    expect(currentPages()).toStrictEqual([footerMessages.links[section]])
-  })
+      expect(currentPages()).toStrictEqual([footerText(`links.${section}`)])
+    },
+  )
 
   it("marks the page the visitor is on", () => {
     renderFooter(ROUTES.LICENCE)
-    const licence = FOOTER_NAVIGATION.flatMap(({ links }) => links).filter(({ to }) => to === ROUTES.LICENCE)
+    const licence = SITE_NAVIGATION.FOOTER.flatMap(({ links }) => links).filter(({ to }) => to === ROUTES.LICENCE)
 
     expect(currentPages()).toStrictEqual(licence.map((link) => pageLabel(link)))
   })
@@ -165,14 +170,14 @@ const footerLink = (href: string): HTMLElement | undefined =>
 
 describe("the footer for a signed-in visitor", () => {
   afterEach(() => {
-    document.documentElement.removeAttribute(SESSION_ATTRIBUTE)
+    document.documentElement.removeAttribute(SESSION.ATTRIBUTE)
   })
 
   it.each([
-    { role: ROLE_CODES.CUSTOMER, workspace: ROUTES.APP.INDEX },
-    { role: ROLE_CODES.ADMIN, workspace: ROUTES.ADMIN.INDEX },
+    { role: AUTH.ROLE.CUSTOMER, workspace: ROUTES.APP.INDEX },
+    { role: AUTH.ROLE.ADMIN, workspace: ROUTES.ADMIN.INDEX },
   ])("leads a $role from its account link to $workspace instead of sign-in", async ({ role, workspace }) => {
-    document.documentElement.setAttribute(SESSION_ATTRIBUTE, "")
+    document.documentElement.setAttribute(SESSION.ATTRIBUTE, "")
     sessionRequest.mockResolvedValue(createAuthSessionFixture({ role }))
     renderFooter()
 
@@ -184,7 +189,7 @@ describe("the footer for a signed-in visitor", () => {
   })
 
   it("keeps the same link while the session loads, so a press that starts on it still lands on it", async () => {
-    document.documentElement.setAttribute(SESSION_ATTRIBUTE, "")
+    document.documentElement.setAttribute(SESSION.ATTRIBUTE, "")
     const session = Promise.withResolvers<ReturnType<typeof createAuthSessionFixture>>()
     sessionRequest.mockReturnValue(session.promise)
     renderFooter()

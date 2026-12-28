@@ -3,14 +3,17 @@ import type { ReactNode } from "react"
 import { act, cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl"
-import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { REDUCED_MOTION_QUERY } from "~/src/modules/_core/constants/motion"
+import { PAGE_MOTION } from "~/src/modules/_core/constants/page-motion"
 
+import { intersectionObserver, observersOf, reportIntersection } from "~/src/lib/testing/lib/intersection-observer"
 import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
+import { present } from "~/src/lib/testing/lib/present"
 import { endScroll, scrollAnchoring } from "~/src/lib/testing/lib/scroll-anchoring"
 
 import { BackToTop } from "~/src/presentation/components/custom/navigation/back-to-top"
@@ -33,48 +36,13 @@ const browserWindow: Window = globalThis.window
 const scrollToTop = vi.fn<(options: ScrollToOptions) => void>()
 
 const prefersReducedMotion = (matches: boolean) => {
-  stubMatchMedia((query) => matches && query === REDUCED_MOTION_QUERY)
+  stubMatchMedia((query) => matches && query === PAGE_MOTION.REDUCED_QUERY)
 }
 
-const observers: TestIntersectionObserver[] = []
-
-class TestIntersectionObserver {
-  public readonly callback: IntersectionObserverCallback
-  public readonly disconnect = vi.fn<() => void>()
-  public readonly observe = vi.fn<(element: Element) => void>()
-  public readonly options: IntersectionObserverInit | undefined
-
-  public constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
-    this.callback = callback
-    this.options = options
-    observers.push(this)
-  }
-}
-
-const sentinelObserver = (): TestIntersectionObserver => {
-  const [observer] = observers
-  assert(observer, "The back-to-top sentinel observer is missing")
-
-  return observer
-}
+const sentinel = (): Element => present(document.querySelector('[aria-hidden="true"]'))
 
 const scrollPastHalfScreen = (isPast: boolean) => {
-  act(() => {
-    sentinelObserver().callback(
-      [
-        {
-          boundingClientRect: new DOMRect(),
-          intersectionRatio: Number(!isPast),
-          intersectionRect: new DOMRect(),
-          isIntersecting: !isPast,
-          rootBounds: null,
-          target: document.body,
-          time: 0,
-        },
-      ],
-      new IntersectionObserver(vi.fn<IntersectionObserverCallback>()),
-    )
-  })
+  reportIntersection({ isIntersecting: !isPast, target: sentinel() })
 }
 
 const scrollTo = (top: number) => {
@@ -84,9 +52,9 @@ const scrollTo = (top: number) => {
   })
 }
 
-const renderBackToTop = ({ children, locale = "en-US" }: { children?: ReactNode; locale?: SupportedLocale } = {}) =>
+const renderBackToTop = ({ children, locale = I18N.SUPPORTED_LOCALE.EN_US }: { children?: ReactNode; locale?: I18n["locale"] } = {}) =>
   render(
-    <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone="UTC">
+    <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone={I18N.DEFAULT_TIMEZONE}>
       {children}
       <BackToTop />
     </IntlProvider>,
@@ -95,8 +63,6 @@ const renderBackToTop = ({ children, locale = "en-US" }: { children?: ReactNode;
 const backToTop = () => screen.getByRole("button", { name: backToTopMessages.label })
 
 beforeEach(() => {
-  observers.length = 0
-  vi.stubGlobal("IntersectionObserver", TestIntersectionObserver)
   vi.stubGlobal("scrollTo", scrollToTop)
   vi.stubGlobal("scrollY", 0)
   prefersReducedMotion(false)
@@ -104,10 +70,6 @@ beforeEach(() => {
 
 afterEach(() => {
   endScroll()
-  cleanup()
-  vi.clearAllMocks()
-  vi.restoreAllMocks()
-  vi.unstubAllGlobals()
 })
 
 describe("back to top visibility", () => {
@@ -116,9 +78,8 @@ describe("back to top visibility", () => {
     const { container } = renderBackToTop()
 
     expect(backToTop()).toHaveClass(...HIDDEN_CLASSES)
-    expect(sentinelObserver().options).toStrictEqual({ rootMargin: HALF_SCREEN })
-    expect(sentinelObserver().observe).toHaveBeenCalledExactlyOnceWith(container.firstElementChild)
-    expect(container.firstElementChild).toHaveAttribute("aria-hidden", "true")
+    expect(sentinel()).toBe(container.firstElementChild)
+    expect(observersOf(sentinel()).map(({ options }) => options)).toStrictEqual([{ rootMargin: HALF_SCREEN }])
     expect(addListener.mock.calls.filter(([type]) => type === "scroll")).toStrictEqual([
       ["scroll", expect.any(Function), { passive: true }],
     ])
@@ -180,7 +141,7 @@ describe("back to top visibility", () => {
 
     unmount()
 
-    expect(sentinelObserver().disconnect).toHaveBeenCalledOnce()
+    expect(intersectionObserver.disconnect).toHaveBeenCalledOnce()
     expect(removeListener.mock.calls.filter(([type]) => type === "scroll")).toHaveLength(1)
   })
 })

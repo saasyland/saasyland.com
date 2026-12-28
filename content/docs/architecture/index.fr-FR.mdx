@@ -12,7 +12,7 @@ Le dépôt de saasyland.com est une seule application TanStack Start qui s’ex�
 - Les **intégrations** (`src/integrations/<vendor>`) configurent les bibliothèques et services tiers.
 - La **présentation** (`src/presentation`) regroupe les primitives shadcn, les composants de l’application, les modèles React Email, les styles, le thème et l’identité visuelle.
 - La **plateforme** (`src/integrations/cloudflare-workers`, `src/lib`) est ce sur quoi l’application est construite, vérifiée et exécutée : le traitement des requêtes du Worker, les plugins de build et de développement, l’environnement d’exécution des tests et les plugins de lint.
-- Le **code partagé** se trouve dans `src/lib` (fonctions), `src/hooks` et `src/providers`, et le **contenu du produit**, comme les menus, les niveaux de licence et les conditions, dans `src/data`.
+- Le **code partagé** se trouve dans `src/lib` (fonctions), `src/hooks` et `src/providers`, et les valeurs, types et schémas Zod qui n’appartiennent à aucune table ni à aucun fournisseur, comme les menus, les prix et les unités de temps, dans `src/modules/_core`.
 
 ## Règles qui façonnent le code
 
@@ -20,7 +20,7 @@ Le dépôt de saasyland.com est une seule application TanStack Start qui s’ex�
 - Les composants lisent eux-mêmes leurs traductions et leurs données avec `useTranslations`, `useSuspenseQuery` ou les données du loader de la route. Les routes ne leur transmettent ni libellés ni données sous forme de props.
 - Une fonction serveur qui travaille sur une table est un cas d’usage dans le module de cette table. Une fonction serveur utilisée par une seule route peut être définie dans le fichier de route. Tout le reste va dans `src/lib`.
 - Il n’y a ni conteneur d’injection de dépendances ni couche de wrappers. Importez la fonction concrète depuis le dossier qui la possède.
-- Une constante utilisée par un seul fichier reste dans ce fichier. Une constante partagée va dans un fichier de constantes, et le contenu du produit dans `src/data` (voir [Structure des dossiers](/docs/architecture/directory-structure)).
+- Une constante utilisée par un seul fichier reste dans ce fichier. Une constante partagée est une entrée de l’unique objet de sa table, de son fournisseur ou de son sujet dans `_core` (voir [Fichiers et nommage](/docs/conventions/files-and-naming)).
 
 ## Dans cette section
 

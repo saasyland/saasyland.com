@@ -3,10 +3,11 @@ import { SQLiteTable } from "drizzle-orm/sqlite-core"
 import { globSync, readFileSync, readdirSync } from "node:fs"
 import { basename, dirname, relative } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
-import * as zod from "zod"
 
 import { APP_STATEMENTS } from "~/src/integrations/better-auth/auth.access"
 import * as SCHEMAS from "~/src/integrations/drizzle-orm/drizzle.schemas"
+
+import { repositoryZodSchemas } from "~/src/modules/_core/zod/repository"
 
 import { collectModuleTables } from "~/src/lib/build/repository-facts-collector"
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
@@ -22,14 +23,12 @@ const CORE_FILE = /^(?:\| |- )`(?<path>[\w-]+\/[\w.-]+\.ts)`/gmu
 const GUARDED_OUTSIDE_SERVER_FUNCTIONS = ["admin.access", "page.update"]
 const ANALYTICS_READS = ["get-license-counts", "getTraffic"]
 
-const listedFileSchema = zod.object({ path: zod.string() })
-
 const TABLES = collectModuleTables()
 const USE_CASES = globSync("src/modules/*/use-cases/*.ts").map((path) => basename(path, ".ts"))
 
 const useCasesOf = (rows: readonly (readonly [string, readonly string[]])[]): string[] => rows.flatMap(([, names]) => names)
 
-describe("collectModuleTables", () => {
+describe(collectModuleTables, () => {
   it("lists the tables of drizzle.schemas.ts under the modules that declare them", () => {
     expect(TABLES.modules.flatMap(([, tables]) => tables).toSorted(codeUnitOrder)).toStrictEqual(
       Object.values(SCHEMAS)
@@ -86,9 +85,9 @@ describe("the module catalog", () => {
       })
       .map((path) => `${basename(dirname(path))}/${basename(path)}`)
 
-    expect([...page.matchAll(LISTED_FILE)].map(({ groups }) => listedFileSchema.parse(groups).path).toSorted(codeUnitOrder)).toStrictEqual(
-      files.toSorted(codeUnitOrder),
-    )
+    expect(
+      [...page.matchAll(LISTED_FILE)].map(({ groups }) => repositoryZodSchemas.listedPath.parse(groups).path).toSorted(codeUnitOrder),
+    ).toStrictEqual(files.toSorted(codeUnitOrder))
   })
 })
 
@@ -107,9 +106,9 @@ describe("the modules folder", () => {
       .filter((path) => !path.includes("__test__"))
       .map((path) => relative(CORE_DIRECTORY, path))
 
-    expect([...page.matchAll(CORE_FILE)].map(({ groups }) => listedFileSchema.parse(groups).path).toSorted(codeUnitOrder)).toStrictEqual(
-      files.toSorted(codeUnitOrder),
-    )
+    expect(
+      [...page.matchAll(CORE_FILE)].map(({ groups }) => repositoryZodSchemas.listedPath.parse(groups).path).toSorted(codeUnitOrder),
+    ).toStrictEqual(files.toSorted(codeUnitOrder))
   })
 })
 

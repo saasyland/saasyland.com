@@ -1,15 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { sonarQubeReport } from "~/src/integrations/sonarqube/sonarqube"
-import {
-  SONARQUBE_API_URL,
-  SONARQUBE_FAILED_GATE,
-  SONARQUBE_PAGE_SIZE,
-  SONARQUBE_PROJECT_KEY,
-  SONARQUBE_WAIT,
-} from "~/src/integrations/sonarqube/sonarqube.constants"
+import { SONARQUBE } from "~/src/integrations/sonarqube/sonarqube.constants"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
 
 import connectedMode from "~/.sonarlint/connectedMode.json"
 import editorSettings from "~/.vscode/settings.json"
@@ -33,17 +27,17 @@ const NO_FINDINGS = {
   "issues/search": { issues: [], paging: { total: 0 } },
 }
 
-const component = (file: string): string => `${SONARQUBE_PROJECT_KEY}:${file}`
+const component = (file: string): string => `${SONARQUBE.PROJECT_KEY}:${file}`
 
 const issuesOnPage = (file: string) => ({
   issues: [{ component: component(file), line: 2, message: "Fix this.", rule: "typescript:S1" }],
-  paging: { total: SONARQUBE_PAGE_SIZE + 1 },
+  paging: { total: SONARQUBE.PAGE_SIZE + 1 },
 })
 
 const respondWith = (answers: Readonly<Record<string, unknown>>) => {
   const fetcher = vi.fn<(url: string) => Promise<Response>>((url) => {
     const { pathname, searchParams } = new URL(url)
-    const path = pathname.slice(new URL(`${SONARQUBE_API_URL}/`).pathname.length)
+    const path = pathname.slice(new URL(`${SONARQUBE.API_URL}/`).pathname.length)
     const page = `${path}?p=${searchParams.get("p") ?? ""}`
 
     return Promise.resolve(Response.json(answers[page] ?? answers[path]))
@@ -58,12 +52,7 @@ beforeEach(() => {
   vi.useFakeTimers()
 })
 
-afterEach(() => {
-  vi.unstubAllGlobals()
-  vi.useRealTimers()
-})
-
-describe("sonarQubeReport", () => {
+describe(sonarQubeReport, () => {
   it("passes when SonarQube Cloud read the pushed commit and found nothing", async () => {
     const fetcher = respondWith({ ...ANALYSES, ...NO_FINDINGS })
 
@@ -103,7 +92,7 @@ describe("sonarQubeReport", () => {
   })
 
   it("fails when the quality gate failed, even without a finding", async () => {
-    respondWith({ ...analyses(SONARQUBE_FAILED_GATE), ...NO_FINDINGS })
+    respondWith({ ...analyses(SONARQUBE.FAILED_GATE), ...NO_FINDINGS })
 
     await expect(sonarQubeReport(PULL_REQUEST)).resolves.toStrictEqual({
       passed: false,
@@ -130,7 +119,7 @@ describe("sonarQubeReport", () => {
 
     const report = sonarQubeReport(PULL_REQUEST)
 
-    await vi.advanceTimersByTimeAsync(SONARQUBE_WAIT.INTERVAL_MS)
+    await vi.advanceTimersByTimeAsync(SONARQUBE.WAIT.INTERVAL_MS)
 
     await expect(report).resolves.toMatchObject({ passed: true })
   })
@@ -144,7 +133,7 @@ describe("sonarQubeReport", () => {
 
     const report = sonarQubeReport({ ...PULL_REQUEST, commit, ref })
 
-    await vi.advanceTimersByTimeAsync(SONARQUBE_WAIT.INTERVAL_MS * (SONARQUBE_WAIT.ATTEMPTS - 1))
+    await vi.advanceTimersByTimeAsync(SONARQUBE.WAIT.INTERVAL_MS * (SONARQUBE.WAIT.ATTEMPTS - 1))
 
     await expect(report).resolves.toStrictEqual({
       passed: false,
@@ -155,16 +144,16 @@ describe("sonarQubeReport", () => {
   it("throws when SonarQube Cloud answers with an error", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn<() => Promise<Response>>(() => Promise.resolve(new Response("", { status: HTTP_STATUS.NOT_FOUND }))),
+      vi.fn<() => Promise<Response>>(() => Promise.resolve(new Response("", { status: HTTP.STATUS.NOT_FOUND }))),
     )
 
-    await expect(sonarQubeReport(MAIN)).rejects.toThrow(`answered ${HTTP_STATUS.NOT_FOUND} to project_`)
+    await expect(sonarQubeReport(MAIN)).rejects.toThrow(`answered ${HTTP.STATUS.NOT_FOUND} to project_`)
   })
 })
 
 describe(".sonarlint/connectedMode.json", () => {
   it("connects the editor to the project whose findings the command reads", () => {
-    expect(connectedMode).toStrictEqual({ projectKey: SONARQUBE_PROJECT_KEY, region: "EU", sonarCloudOrganization: APP_GITHUB_OWNER })
+    expect(connectedMode).toStrictEqual({ projectKey: SONARQUBE.PROJECT_KEY, region: "EU", sonarCloudOrganization: APP_GITHUB_OWNER })
   })
 })
 
@@ -172,7 +161,7 @@ describe(".vscode/settings.json", () => {
   it("links the folder to the same project through a connection named after the organization", () => {
     expect(editorSettings["sonarlint.connectedMode.project"]).toStrictEqual({
       connectionId: APP_GITHUB_OWNER,
-      projectKey: SONARQUBE_PROJECT_KEY,
+      projectKey: SONARQUBE.PROJECT_KEY,
     })
   })
 })

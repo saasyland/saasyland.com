@@ -5,16 +5,16 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { AUDIT_LOG_ACTION_TARGETS, AUDIT_LOG_TARGET } from "~/src/modules/audit-log/audit-log.constants"
+import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
 
 import { TEXT_LINK_CLASS } from "~/src/presentation/styles/classes/links"
 
 export const ActivityTarget = ({ entry }: { readonly entry: AuditLog["listRow"] }): JSX.Element => {
   const t = useTranslations("pages.admin.users.audit-log.table")
-  const kind = AUDIT_LOG_ACTION_TARGETS[entry.action]
+  const kind = AUDIT_LOG.ACTION_TARGETS[entry.action]
 
-  if (kind !== AUDIT_LOG_TARGET.ACCOUNT) {
+  if (kind !== AUDIT_LOG.TARGET.ACCOUNT) {
     return (
       <span className="flex min-w-0 items-baseline gap-1.5">
         <span className="shrink-0 font-medium text-foreground">{t(`targets.${kind}`)}</span>

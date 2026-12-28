@@ -27,7 +27,7 @@ Non mettere mai un token, un ID di organizzazione o un ID di prodotto di produzi
 
 Nella sandbox, poi in produzione:
 
-1. Crea un’organizzazione e copia il suo ID dalle impostazioni dell’organizzazione in `POLAR_ORGANIZATION_ID`. Assegna a entrambe le organizzazioni lo slug indicato in `POLAR_ORGANIZATION_SLUG` (`src/integrations/polar/polar.constants.ts`), oppure sostituisci il valore della costante con il loro slug: l’[avviso e l’elenco, nella console di amministrazione, degli ordini che non corrispondono a nessun account](/docs/features/licences#orders-that-match-no-account) collegano ogni ordine alla dashboard di Polar con quello slug.
+1. Crea un’organizzazione e copia il suo ID dalle impostazioni dell’organizzazione in `POLAR_ORGANIZATION_ID`. Assegna a entrambe le organizzazioni lo slug indicato in `POLAR.ORGANIZATION_SLUG` (`src/integrations/polar/polar.constants.ts`), oppure sostituisci il valore della costante con il loro slug: l’[avviso e l’elenco, nella console di amministrazione, degli ordini che non corrispondono a nessun account](/docs/features/licences#orders-that-match-no-account) collegano ogni ordine alla dashboard di Polar con quello slug.
 2. Nelle impostazioni dell’organizzazione, crea un token di accesso dell’organizzazione con questi scope, e nessun altro, e copialo in `POLAR_ACCESS_TOKEN`.
 
 | Scope                     | Necessario per                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -54,7 +54,7 @@ Un token creato prima che il sito inviasse a Polar gli indirizzi cambiati non ha
 
 ## Prodotti
 
-Crea un prodotto per ogni pacchetto: un acquisto una tantum, non un abbonamento, con un prezzo fisso in `DEFAULT_CURRENCY_CODE` (dollari statunitensi). Il prezzo che imposti è il prezzo che mostra il sito. Copia l’ID di ogni prodotto nella chiave corrispondente.
+Crea un prodotto per ogni pacchetto: un acquisto una tantum, non un abbonamento, con un prezzo fisso in `DEFAULT_CURRENCY.CODE` (dollari statunitensi). Il prezzo che imposti è il prezzo che mostra il sito. Copia l’ID di ogni prodotto nella chiave corrispondente.
 
 | Pacchetto | Chiave                      | Prezzo                        | Attivazioni per chiave              |
 | --------- | --------------------------- | ----------------------------- | ----------------------------------- |
@@ -62,13 +62,13 @@ Crea un prodotto per ogni pacchetto: un acquisto una tantum, non un abbonamento,
 | Complete  | `POLAR_PRODUCT_ID_COMPLETE` | <TierPrice tier="complete" /> | <ActivationLimit tier="complete" /> |
 | Agency    | `POLAR_PRODUCT_ID_AGENCY`   | <TierPrice tier="agency" />   | <ActivationLimit tier="agency" />   |
 
-Polar memorizza un prezzo nell’unità minore della valuta, i centesimi per i dollari statunitensi. Il sito mostra il primo prezzo fisso di ogni prodotto non archiviato. Il checkout delle licenze addebita i prezzi di `TIER_PRICES` (`src/data/license.ts`), quindi `polar:verify` li converte nell’unità minore e fallisce finché differiscono da quelli di Polar. Ignora i prezzi archiviati.
+Polar memorizza un prezzo nell’unità minore della valuta, i centesimi per i dollari statunitensi. Il sito mostra il primo prezzo fisso di ogni prodotto non archiviato. Il checkout delle licenze addebita i prezzi di `PRICING.TIER_PRICES` (`src/modules/_core/constants/pricing.ts`), quindi `polar:verify` li converte nell’unità minore e fallisce finché differiscono da quelli di Polar. Ignora i prezzi archiviati.
 
 ## Chiavi di licenza
 
 Crea per ogni pacchetto un benefit di tipo **License Keys** e collegalo solo al prodotto di quel pacchetto:
 
-- **Attivazioni**: limitate al numero indicato nella tabella qui sopra, `LICENSE_ACTIVATION_LIMITS` in `src/modules/license/license.constants.ts`. Permettere ai clienti di gestire le proprie attivazioni in Polar è facoltativo, perché `/app/license` le elenca e le rimuove da sé.
+- **Attivazioni**: limitate al numero indicato nella tabella qui sopra, `LICENSE.ACTIVATION_LIMITS` in `src/modules/license/license.constants.ts`. Permettere ai clienti di gestire le proprie attivazioni in Polar è facoltativo, perché `/app/license` le elenca e le rimuove da sé.
 - **Scadenza**: nessuna. Le chiavi non scadono mai, dato che l’acquisto è un pagamento una tantum.
 - **Limite di utilizzo**: nessuno.
 - **Prefisso**: a tua scelta; `polar:verify` non lo controlla.
@@ -80,9 +80,9 @@ Ogni prodotto deve avere esattamente un benefit di chiave di licenza; altri bene
 L’acquirente dà il consenso alla fornitura immediata nel checkout di Polar, e questo campo è l’unico punto in cui viene chiesto (vedi [Licenze](/docs/features/licences#consent-to-immediate-supply)); Polar lo registra sull’ordine. Crea un campo personalizzato nell’organizzazione e collegalo ai tre prodotti:
 
 - **Tipo**: casella di controllo.
-- **Slug**: <RepositoryFact name="licenseWithdrawalConsentField" />, `LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT` in `src/modules/license/license.constants.ts`. L’ordine salva la casella spuntata sotto questa chiave in `custom_field_data`.
-- **Etichetta**: esattamente `WITHDRAWAL_CONSENT_FIELD.label` di `src/integrations/polar/polar.verify.ts`, la frase in inglese costruita a partire da `REFUND_TERMS.WITHDRAWAL_DAYS` che termina con un link Markdown alla Politica sui rimborsi di produzione.
-- **Nome**: a tua scelta; `WITHDRAWAL_CONSENT_FIELD.name` è quello che suggerisce il codice, e `polar:verify` non lo controlla.
+- **Slug**: <RepositoryFact name="licenseWithdrawalConsentField" />, `LICENSE.CHECKOUT_FIELD.WITHDRAWAL_CONSENT` in `src/modules/license/license.constants.ts`. L’ordine salva la casella spuntata sotto questa chiave in `custom_field_data`.
+- **Etichetta**: esattamente `WITHDRAWAL.CONSENT_FIELD.label` di `src/modules/withdrawal/withdrawal.constants.ts`, la frase in inglese costruita a partire da `REFUND_TERMS.WITHDRAWAL_DAYS` che termina con un link Markdown alla Politica sui rimborsi di produzione.
+- **Nome**: a tua scelta; `WITHDRAWAL.CONSENT_FIELD.name` è quello che suggerisce il codice, e `polar:verify` non lo controlla.
 - **Obbligatorio** su ciascuno dei tre prodotti. Gli altri campi che i prodotti richiedono possono restare.
 
 Lo `startCheckout` (`src/modules/license/use-cases/start-checkout.ts`) della licenza, che avvia il checkout dei tre pacchetti, non invia alcun valore per il campo, quindi la casella parte vuota e la spunta l’acquirente; Polar non accetta il pagamento finché una casella obbligatoria è vuota. Polar conserva solo i valori dei campi che il prodotto richiede: prima che il campo sia collegato un checkout funziona comunque, ma l’ordine non registra alcun consenso e la [conferma dell’acquisto](/docs/features/licences#purchase-confirmation) indica invece il diritto di recesso previsto dalla legge.
@@ -91,11 +91,11 @@ Per creare il campo serve lo scope `custom_fields:write`, che il token descritto
 
 ## Lingua del checkout [#checkout-language]
 
-Polar mostra il suo checkout nella lingua richiesta da `createCheckout` solo se la localizzazione del checkout è attiva per l’organizzazione; altrimenti ogni checkout si apre in inglese. Attivala nelle impostazioni dell’organizzazione. La [guida alla localizzazione del checkout](https://polar.sh/docs/features/checkout/localization) di Polar la chiama feature flag, e l’API la restituisce come `feature_settings.checkout_localization_enabled` sull’organizzazione. `POLAR_CHECKOUT_LANGUAGES` in `src/integrations/polar/polar.constants.ts` elenca le lingue che il codice richiede, e `polar:verify` fallisce finché la localizzazione è disattivata.
+Polar mostra il suo checkout nella lingua richiesta da `createCheckout` solo se la localizzazione del checkout è attiva per l’organizzazione; altrimenti ogni checkout si apre in inglese. Attivala nelle impostazioni dell’organizzazione. La [guida alla localizzazione del checkout](https://polar.sh/docs/features/checkout/localization) di Polar la chiama feature flag, e l’API la restituisce come `feature_settings.checkout_localization_enabled` sull’organizzazione. `POLAR.CHECKOUT.LANGUAGES` in `src/integrations/polar/polar.constants.ts` elenca le lingue che il codice richiede, e `polar:verify` fallisce finché la localizzazione è disattivata.
 
 ## Comportamento fiscale [#tax-behaviour]
 
-Le card dei prezzi dicono che i prezzi sono in dollari statunitensi, che nell’UE l’IVA è inclusa e che negli Stati Uniti, in Canada e in India l’imposta sulle vendite si aggiunge al checkout. Polar applica le imposte in questo modo quando il comportamento fiscale predefinito dell’organizzazione è basato sulla località, quindi impostalo così nelle impostazioni dell’organizzazione. L’API lo restituisce come `default_tax_behavior` sull’organizzazione, e `polar:verify` fallisce finché non è `location` (`POLAR_TAX_BEHAVIOR.LOCATION` in `src/integrations/polar/polar.constants.ts`).
+Le card dei prezzi dicono che i prezzi sono in dollari statunitensi, che nell’UE l’IVA è inclusa e che negli Stati Uniti, in Canada e in India l’imposta sulle vendite si aggiunge al checkout. Polar applica le imposte in questo modo quando il comportamento fiscale predefinito dell’organizzazione è basato sulla località, quindi impostalo così nelle impostazioni dell’organizzazione. L’API lo restituisce come `default_tax_behavior` sull’organizzazione, e `polar:verify` fallisce finché non è `location` (`POLAR.TAX_BEHAVIOR.LOCATION` in `src/integrations/polar/polar.constants.ts`).
 
 ## Incorporamento [#embedding]
 
@@ -111,9 +111,9 @@ Una voce `*.example.com` copre `preview.example.com` ma non `example.com`. Polar
 
 ## Prezzi regionali [#regional-prices]
 
-Ogni fascia regionale è uno sconto in Polar. Crea uno sconto percentuale per ogni fascia, senza codice, valido per tutti i prodotti dei pacchetti, e assegnagli la chiave di metadati `regional_pricing_countries` (`POLAR_DISCOUNT_METADATA.REGIONAL_COUNTRIES` in `src/integrations/polar/polar.constants.ts`) con i codici paese ISO 3166-1 della fascia separati da virgole, per esempio `PL, CZ, BR`. Un paese appartiene al massimo a una fascia. Gli sconti senza questa chiave restano come sono.
+Ogni fascia regionale è uno sconto in Polar. Crea uno sconto percentuale per ogni fascia, senza codice, valido per tutti i prodotti dei pacchetti, e assegnagli la chiave di metadati `regional_pricing_countries` (`POLAR.DISCOUNT.METADATA.REGIONAL_COUNTRIES` in `src/integrations/polar/polar.constants.ts`) con i codici paese ISO 3166-1 della fascia separati da virgole, per esempio `PL, CZ, BR`. Un paese appartiene al massimo a una fascia. Gli sconti senza questa chiave restano come sono.
 
-Il sito legge le fasce insieme ai prezzi: un acquirente in un paese di una fascia vede il prezzo di ogni pacchetto meno la percentuale della fascia, arrotondato per difetto ai dollari interi, accanto all’etichetta **Prezzo regionale** ([Prezzi e prezzi regionali](/docs/features/pricing-models)). Polar non applica mai lo sconto da sé. Lo `startCheckout` della licenza invia il prezzo: il checkout lo trasmette in `prices` come prezzo fisso per il prodotto del pacchetto, valido solo per quel checkout, così il prodotto mantiene il proprio prezzo. Un [upgrade](/docs/features/licences#upgrades) invia il suo prezzo allo stesso modo. Il checkout delle licenze addebita le fasce di `PPP_TIERS` (`src/modules/license/license.pricing.ts`), e `polar:verify` fallisce finché una di queste fasce non ha in Polar uno sconto con gli stessi paesi e la stessa percentuale.
+Il sito legge le fasce insieme ai prezzi: un acquirente in un paese di una fascia vede il prezzo di ogni pacchetto meno la percentuale della fascia, arrotondato per difetto ai dollari interi, accanto all’etichetta **Prezzo regionale** ([Prezzi e prezzi regionali](/docs/features/pricing-models)). Polar non applica mai lo sconto da sé. Lo `startCheckout` della licenza invia il prezzo: il checkout lo trasmette in `prices` come prezzo fisso per il prodotto del pacchetto, valido solo per quel checkout, così il prodotto mantiene il proprio prezzo. Un [upgrade](/docs/features/licences#upgrades) invia il suo prezzo allo stesso modo. Il checkout delle licenze addebita le fasce di `LICENSE.PPP.TIERS` (`src/modules/license/license.pricing.ts`), e `polar:verify` fallisce finché una di queste fasce non ha in Polar uno sconto con gli stessi paesi e la stessa percentuale.
 
 ## Webhook
 
@@ -124,7 +124,7 @@ Crea un endpoint del webhook per ogni ambiente online, nell’organizzazione che
 | `preview`    | Sandbox        | <RepositoryFact name="previewPolarWebhookUrl" />    |
 | `production` | Produzione     | <RepositoryFact name="productionPolarWebhookUrl" /> |
 
-L’host viene da `DEPLOYED_HOSTS` e il percorso da `ROUTES`. Scegli il formato raw, mantieni l’endpoint abilitato e iscrivilo esattamente agli eventi di `POLAR_EVENTS` (`src/integrations/polar/polar.verify.ts`), che riunisce gli eventi di tutti gli handler di `POLAR_EVENT_HANDLERS` (vedi [Pagamenti](/docs/features/payments#webhooks)). Oggi la licenza gestisce gli eventi di `LICENSE_WEBHOOK_EVENTS` (`src/modules/license/license.constants.ts`), le copie degli ordini e degli abbonamenti quelli di `ORDER_WEBHOOK_EVENTS` e `SUBSCRIPTION_WEBHOOK_EVENTS`, e lo snapshot dei prezzi quelli dei prodotti e degli sconti, che cambiano un prezzo:
+L’host viene da `ENVIRONMENT.DEPLOYED_HOSTS` e il percorso da `ROUTES`. Scegli il formato raw, mantieni l’endpoint abilitato e iscrivilo esattamente agli eventi di `POLAR_EVENTS` (`src/integrations/polar/polar.verify.ts`), che riunisce gli eventi di tutti gli handler di `POLAR_EVENT_HANDLERS` (vedi [Pagamenti](/docs/features/payments#webhooks)). Oggi la licenza gestisce gli eventi di `LICENSE.WEBHOOK_EVENTS` (`src/modules/license/license.constants.ts`), le copie degli ordini e degli abbonamenti quelli di `ORDER.WEBHOOK_EVENTS` e `SUBSCRIPTION.WEBHOOK_EVENTS`, e lo snapshot dei prezzi quelli dei prodotti e degli sconti, che cambiano un prezzo:
 
 | Evento                  | Funzionalità delle licenze                                                                     | Funzionalità di fatturazione       |
 | ----------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------- |
@@ -162,10 +162,10 @@ Ogni script legge le chiavi Polar da `.env.<environment>` e invia solo richieste
 
 - il file di ambiente imposti ogni chiave Polar, con `POLAR_SERVER=sandbox` per sviluppo e preview e `POLAR_SERVER=production` per la produzione;
 - la localizzazione del checkout sia attiva per l’organizzazione, il suo comportamento fiscale predefinito sia basato sulla località e l’organizzazione permetta a ogni host dell’ambiente di incorporare il suo checkout;
-- ogni `POLAR_PRODUCT_ID_*` indichi un prodotto dell’organizzazione che non sia né archiviato né un abbonamento, i cui prezzi siano fissi, in `DEFAULT_CURRENCY_CODE` e pari a `TIER_PRICES`, che il checkout delle licenze addebita;
-- ogni prodotto abbia esattamente un benefit di chiave di licenza con il limite del pacchetto preso da `LICENSE_ACTIVATION_LIMITS`, senza scadenza e senza limite di utilizzo;
-- ogni prodotto richieda il campo di tipo casella di controllo <RepositoryFact name="licenseWithdrawalConsentField" /> con l’etichetta di `WITHDRAWAL_CONSENT_FIELD`;
-- ogni sconto regionale tolga una percentuale da tutti i prodotti dei pacchetti, elenchi solo codici paese ISO e non condivida alcun paese con un altro, e ogni fascia di `PPP_TIERS` abbia uno sconto regionale con i suoi paesi e la sua percentuale;
+- ogni `POLAR_PRODUCT_ID_*` indichi un prodotto dell’organizzazione che non sia né archiviato né un abbonamento, i cui prezzi siano fissi, in `DEFAULT_CURRENCY.CODE` e pari a `PRICING.TIER_PRICES`, che il checkout delle licenze addebita;
+- ogni prodotto abbia esattamente un benefit di chiave di licenza con il limite del pacchetto preso da `LICENSE.ACTIVATION_LIMITS`, senza scadenza e senza limite di utilizzo;
+- ogni prodotto richieda il campo di tipo casella di controllo <RepositoryFact name="licenseWithdrawalConsentField" /> con l’etichetta di `WITHDRAWAL.CONSENT_FIELD`;
+- ogni sconto regionale tolga una percentuale da tutti i prodotti dei pacchetti, elenchi solo codici paese ISO e non condivida alcun paese con un altro, e ogni fascia di `LICENSE.PPP.TIERS` abbia uno sconto regionale con i suoi paesi e la sua percentuale;
 - preview e produzione abbiano un endpoint raw abilitato al loro URL del webhook, firmato con `POLAR_WEBHOOK_SECRET` e iscritto esattamente a `POLAR_EVENTS`;
 - nessun endpoint invii eventi all’host di un ambiente che usa l’altro servizio Polar.
 
@@ -187,9 +187,9 @@ Un errore interrompe il deploy prima di qualsiasi build, migrazione o caricament
 - **`rejects POLAR_ACCESS_TOKEN`**: il token non è valido, è stato revocato o appartiene all’altro servizio, come un token di produzione in `.env.preview`.
 - **`lacks the … scope`**: crea un token con gli scope indicati sopra. Per `products:read` o `discounts:read`, il messaggio aggiunge che anche il sito online ha bisogno dello scope: senza di esso, il sito non può leggere i suoi prezzi da Polar, e `/admin/products` e il conteggio dei prodotti nella dashboard non ricevono alcun prodotto.
 - **`names no product of the organisation`**: l’ID del prodotto o `POLAR_ORGANIZATION_ID` è sbagliato, oppure appartiene all’altro servizio.
-- **Un prezzo o una chiave di licenza**: quando un prezzo cambia di proposito, modificalo contemporaneamente in Polar e in `TIER_PRICES`; quando cambia un limite, modifica prima `LICENSE_ACTIVATION_LIMITS`, poi Polar.
-- **Uno sconto regionale**: correggi lo sconto indicato dal messaggio. Una fascia che manca in Polar prende i paesi e la percentuale della sua fascia in `PPP_TIERS`.
-- **`does not ask for the … checkout field`, `without requiring it`, `instead of a checkbox` o `label differs`**: crea, collega o correggi la [casella del consenso](#consent-checkbox). Quando il testo cambia di proposito, modifica prima `WITHDRAWAL_CONSENT_FIELD.label`, poi l’etichetta in Polar.
+- **Un prezzo o una chiave di licenza**: quando un prezzo cambia di proposito, modificalo contemporaneamente in Polar e in `PRICING.TIER_PRICES`; quando cambia un limite, modifica prima `LICENSE.ACTIVATION_LIMITS`, poi Polar.
+- **Uno sconto regionale**: correggi lo sconto indicato dal messaggio. Una fascia che manca in Polar prende i paesi e la percentuale della sua fascia in `LICENSE.PPP.TIERS`.
+- **`does not ask for the … checkout field`, `without requiring it`, `instead of a checkbox` o `label differs`**: crea, collega o correggi la [casella del consenso](#consent-checkbox). Quando il testo cambia di proposito, modifica prima `WITHDRAWAL.CONSENT_FIELD.label`, poi l’etichetta in Polar.
 - **`Checkout localization is off`**: attiva la [localizzazione del checkout](#checkout-language) per l’organizzazione.
 - **`default tax behaviour is not location`**: imposta il [comportamento fiscale](#tax-behaviour) dell’organizzazione in modo che sia basato sulla località.
 - **`does not let … embed its checkout`**: aggiungi l’host indicato dal messaggio in [Settings > Embedding](#embedding).

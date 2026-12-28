@@ -1,42 +1,46 @@
-import type { JSX } from "react"
+import { type JSX, use } from "react"
 
 import { useForm } from "@tanstack/react-form"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { getRouteApi } from "@tanstack/react-router"
+import { OverlayTriggerStateContext } from "react-aria-components"
 import { toast } from "sonner"
-import { useFormatter, useLocale, useTranslations } from "use-intl/react"
+import { useLocale, useTranslations } from "use-intl/react"
 
-import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
-import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
+import { fieldErrorsOf, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { ORDER_QUERY_KEYS } from "~/src/modules/order/order.constants"
-import { newRefund, refundErrors, refundTerms } from "~/src/modules/order/order.refund-form"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { ORDER } from "~/src/modules/order/order.constants"
+import { newRefund, refundTerms } from "~/src/modules/order/order.form"
 import type { Order } from "~/src/modules/order/order.types"
+import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { refundOrderMutation } from "~/src/modules/order/use-cases/refund-order"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
-import { Button } from "~/src/presentation/components/shadcn/button"
-import { DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "~/src/presentation/components/shadcn/dialog"
-import { FieldGroup } from "~/src/presentation/components/shadcn/field"
-
+import { OptionField } from "~/src/presentation/components/custom/admin/option-field"
 import { RefundAmountField } from "~/src/presentation/components/custom/admin/payments/refund-amount-field"
 import { RefundCommentField } from "~/src/presentation/components/custom/admin/payments/refund-comment-field"
-import { RefundReasonField } from "~/src/presentation/components/custom/admin/payments/refund-reason-field"
+import { DialogForm } from "~/src/presentation/components/custom/feedback/dialog-form"
 
-interface RefundOrderFormProps {
-  readonly idempotencyKey: string
-  readonly onRefunded: () => void
-  readonly orderId: Order["select"]["id"]
+const route = getRouteApi("/admin/orders/$orderId")
+
+interface RefundOrderFormProps extends Pick<Order["refundOrder"], "idempotencyKey"> {
   readonly refundable: Order["money"]
 }
 
-export const RefundOrderForm = ({ idempotencyKey, onRefunded, orderId, refundable }: RefundOrderFormProps): JSX.Element => {
+export const RefundOrderForm = ({ idempotencyKey, refundable }: RefundOrderFormProps): JSX.Element => {
   const t = useTranslations("pages.admin.orders.detail.refund")
-  const format = useFormatter()
+  const format = useFormat()
   const locale = useLocale()
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
+  const dialog = use(OverlayTriggerStateContext)
+
+  const { orderId } = route.useParams()
+  const refundSchema = orderZodSchemas.refundTerms(refundable.amount)
 
   const refusals: Readonly<Record<string, string>> = {
     [ERROR_CODES.CONFLICT]: t("inProgress"),
@@ -52,12 +56,12 @@ export const RefundOrderForm = ({ idempotencyKey, onRefunded, orderId, refundabl
 
     onSuccess: async ({ amount }) => {
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.DETAIL }),
-        queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.POLAR_DETAIL }),
-        queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.LIST }),
+        queryClient.invalidateQueries({ queryKey: ORDER.QUERY_KEYS.DETAIL }),
+        queryClient.invalidateQueries({ queryKey: ORDER.QUERY_KEYS.POLAR_DETAIL }),
+        queryClient.invalidateQueries({ queryKey: ORDER.QUERY_KEYS.LIST }),
       ])
-      toast.success(t("success", { amount: format.number(amount.amount, { currency: amount.currency, style: "currency" }) }))
-      onRefunded()
+      toast.success(t("success", { amount: format.currency(amount) }))
+      dialog?.close()
     },
   })
 
@@ -66,42 +70,31 @@ export const RefundOrderForm = ({ idempotencyKey, onRefunded, orderId, refundabl
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ value }) => {
-      refund.mutate({
-        ...refundTerms({ locale, refundForm: value, refundable }),
-        idempotencyKey,
-        orderId,
-      })
+      refund.mutate({ ...refundTerms({ locale, refundForm: value, refundable }), idempotencyKey, orderId })
     },
 
-    validators: { onChange: ({ value }) => ({ fields: refundErrors({ locale, refundForm: value, refundable }) }) },
+    validators: {
+      onChange: ({ value }) => fieldErrorsOf(refundSchema.safeParse(refundTerms({ locale, refundForm: value, refundable }))),
+    },
   })
 
   return (
-    <form
-      className="flex flex-col gap-4"
-      method="post"
-      noValidate
-      onSubmit={(event) => {
-        void submitForm({ event, form })
-      }}
+    <DialogForm
+      cancel={t("cancel")}
+      confirm={t("confirm")}
+      description={t("description", { refundable: format.currency(refundable) })}
+      form={form}
+      isPending={refund.isPending}
+      title={t("title")}
+      variant="destructive"
     >
-      <DialogHeader>
-        <DialogTitle>{t("title")}</DialogTitle>
-        <DialogDescription>
-          {t("description", { refundable: format.number(refundable.amount, { currency: refundable.currency, style: "currency" }) })}
-        </DialogDescription>
-      </DialogHeader>
-      <FieldGroup>
-        <form.Field name="amount">{(field) => <RefundAmountField field={field} refundable={refundable} />}</form.Field>
-        <form.Field name="reason">{(field) => <RefundReasonField field={field} />}</form.Field>
-        <form.Field name="comment">{(field) => <RefundCommentField field={field} />}</form.Field>
-      </FieldGroup>
-      <DialogFooter>
-        <DialogClose>{t("cancel")}</DialogClose>
-        <Button isPending={refund.isPending} type="submit" variant="destructive">
-          {t("confirm")}
-        </Button>
-      </DialogFooter>
-    </form>
+      <form.Field name="amount">{(field) => <RefundAmountField field={field} refundable={refundable} />}</form.Field>
+      <form.Field name="reason">
+        {(field) => (
+          <OptionField field={field} label={t("reason")} options={POLAR.REFUND.REASONS.map((id) => ({ id, label: t(`reasons.${id}`) }))} />
+        )}
+      </form.Field>
+      <form.Field name="comment">{(field) => <RefundCommentField field={field} />}</form.Field>
+    </DialogForm>
   )
 }

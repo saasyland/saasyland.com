@@ -2,9 +2,10 @@ import { renderToString } from "react-dom/server"
 
 import { VideoPlayer } from "@videojs/react/video"
 import { IntlProvider } from "use-intl/react"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import type { Video } from "~/src/modules/video/video.types"
 
@@ -20,16 +21,16 @@ const PLAYBACK: Video["playback"] = {
   storyboard: `${BASE}/storyboard.vtt`,
 }
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
 describe("RecordingPlayer on the server", () => {
   it("renders the poster without starting the stream", () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch")
 
     const html = renderToString(
-      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+      <IntlProvider
+        locale={I18N.SUPPORTED_LOCALE.EN_US}
+        messages={getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)}
+        timeZone={I18N.DEFAULT_TIMEZONE}
+      >
         <VideoPlayer poster={PLAYBACK.poster} title="Module boundaries">
           <RecordingPlayer playback={PLAYBACK} sizes="100vw" title="Lesson" />
         </VideoPlayer>

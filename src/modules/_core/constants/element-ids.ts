@@ -1,8 +1,28 @@
-export const DOCS_CONTENT_ID = "nd-page"
-export const DOCS_PAGE_ASSISTANTS_ID = "docs-page-assistants"
-export const FEATURE_SOURCE_ICON_ID = "feature-source"
-export const SITE_CONTENT_ID = "content"
-export const SITE_HEADER_ID = "site-header"
-export const SITE_MENU_BUTTON_ID = "site-menu-button"
-export const SITE_MENU_ID = "site-menu"
-export const WORKSPACE_SCROLL_RESTORATION_ID = "workspace"
+export const ELEMENT_IDS = {
+  CLI_ARRIVING: "cli-arriving",
+  CLI_COMING: "cli-coming",
+  CLI_COMING_MARK: "cli-coming-mark",
+  CLI_NOTE: "cli-note",
+  DOCS_CONTENT: "nd-page",
+  DOCS_PAGE_ASSISTANTS: "docs-page-assistants",
+  FEATURE_SOURCE_ICON: "feature-source",
+  LICENSE_OFFER: "license-offer",
+  LICENSE_SETUP: "license-setup",
+  MARKETING_SECTION: {
+    CLI: "cli",
+    FAQ: "faq",
+    FEATURES: "features",
+    FLOOR: "floor",
+    FOUNDATION: "foundation",
+    GATE: "gate",
+    MANIFESTO: "manifesto",
+    PRICING: "pricing",
+    QUALITY: "quality",
+    TOOLKIT: "toolkit",
+  },
+  SITE_CONTENT: "content",
+  SITE_HEADER: "site-header",
+  SITE_MENU: "site-menu",
+  SITE_MENU_BUTTON: "site-menu-button",
+  WORKSPACE_SCROLL_RESTORATION: "workspace",
+} as const

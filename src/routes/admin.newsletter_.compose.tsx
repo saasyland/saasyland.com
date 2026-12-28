@@ -4,12 +4,11 @@ import { createFileRoute, linkOptions } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { newsletterSubscribersQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscribers"
 
-import { pageHead } from "~/src/lib/seo/seo"
+import { pageHead } from "~/src/lib/seo/page-head"
 
 import { AdminNewsletterComposePending } from "~/src/presentation/components/custom/admin/newsletter/admin-newsletter-compose-pending"
 import { NewsletterIssueForm } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-form"
@@ -34,25 +33,18 @@ const NewsletterComposePage = (): JSX.Element => {
   )
 }
 
-const COMPOSE_NAMESPACE = "pages.admin.newsletter.compose"
-const NAMESPACES = [COMPOSE_NAMESPACE, "pages.admin.newsletter", "newsletter-issue.validations"] as const
-
 export const Route = createFileRoute("/admin/newsletter_/compose")({
   beforeLoad: requirePermission({ newsletter: ["create"] }),
   component: NewsletterComposePage,
 
   loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: COMPOSE_NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: NAMESPACES, queryClient: context.queryClient }),
-      context.queryClient.query({ ...newsletterSubscribersQuery, staleTime: "static" }),
-    ])
-
-    return { locale, metadata }
+    await context.queryClient.query({ ...newsletterSubscribersQuery, staleTime: "static" })
   },
 
-  head: pageHead(ROUTES.ADMIN.NEWSLETTER.COMPOSE),
+  head: pageHead,
   pendingComponent: AdminNewsletterComposePending,
-  staticData: { namespaces: NAMESPACES },
+  staticData: {
+    namespace: NAMESPACES.PAGES.ADMIN.NEWSLETTER.COMPOSE,
+    sharedNamespaces: [NAMESPACES.PAGES.ADMIN.NEWSLETTER.INDEX, NAMESPACES.NEWSLETTER_ISSUE.VALIDATIONS],
+  },
 })

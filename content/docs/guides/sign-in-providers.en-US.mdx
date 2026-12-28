@@ -90,9 +90,9 @@ To move to a new client, run `auth:setup` again: it replaces both keys in the fi
 
 Better Auth supports [many more providers](https://better-auth.com/docs/concepts/oauth). To add one:
 
-1. Add its ID to `AUTH_PROVIDER` in `src/integrations/better-auth/auth.constants.ts` and configure it under `socialProviders` in `auth.server.ts`. Both files need [a human review](/docs/agents/human-review).
+1. Add its ID to `AUTH.PROVIDER` in `src/integrations/better-auth/auth.constants.ts` and configure it under `socialProviders` in `auth.server.ts`. Both files need [a human review](/docs/agents/human-review).
 2. Declare its client ID and secret in `cloudflare.config.ts`, which needs a review too, and add them to `.env.example`, empty, and to `.env.test`, with dummy values.
-3. Add it to `OAUTH_PROVIDERS` in `src/data/auth.ts`, in the place its button should have, and describe it in `OAUTH_CLIENTS`: the host of its authorize page, the host of its avatars, the format of its client IDs and its two variables.
+3. Add it to `AUTH.OAUTH.PROVIDERS` in `src/integrations/better-auth/auth.constants.ts`, in the place its button should have, and describe it in `AUTH.OAUTH.CLIENTS`: the host of its authorize page, the host of its avatars, the format of its client IDs and its two variables.
 4. Run `bunx tsc --noEmit`. It names every other place that lists the providers, such as the icons of the sign-in buttons and of the connected accounts.
 5. Register the return address `/api/auth/callback/<provider>` with the provider and put the keys in each environment file. `auth:setup` knows only GitHub and Google.
 

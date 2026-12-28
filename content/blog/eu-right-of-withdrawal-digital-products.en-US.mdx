@@ -252,7 +252,7 @@ The footer of every page links **Withdraw from contract here** to [`/withdrawal`
 
 A course on this topic, "Selling software in the EU", is being recorded; join the build log at the foot of this page to hear when it is published. Until then, the [Licences](/docs/features/licences) documentation describes every piece of the flow above, and the [Polar setup](/docs/getting-started/polar-setup#consent-checkbox) page shows how to configure the consent checkbox in Polar.
 
-SaaSy Land's licence starts at <TierPrice tier="core" />, one payment with lifetime core updates; the [pricing cards](/#pricing) say what each tier includes now and what is arriving. Billing generation through the CLI has a status of its own: `BILLING_GENERATION` in `src/data/marketing.ts` is <RepositoryFact name="billingGeneration" /> today, and the [configurator](/#cli) asks the billing question: Polar, Stripe or no billing.
+SaaSy Land's licence starts at <TierPrice tier="core" />, one payment with lifetime core updates; the [pricing cards](/#pricing) say what each tier includes now and what is arriving. Billing generation through the CLI has a status of its own: `CLI.BILLING_GENERATION` in `src/modules/_core/constants/cli.ts` is <RepositoryFact name="billingGeneration" /> today, and the [configurator](/#cli) asks the billing question: Polar, Stripe or no billing.
 
 ## Related reading
 

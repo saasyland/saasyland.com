@@ -41,7 +41,7 @@ Die Aktualisierung stellt die fixierten Skills wieder her und führt `bunx skill
 
 ### Quellen und ihre Pakete [#sources]
 
-`SKILL_SOURCES` in `src/lib/dependencies/skills.ts` ist die einzige Liste der Skill-Quellen und der Pakete, die ihre Skills beschreiben. `@polar-sh/*` steht für jedes Paket dieses Scopes in `package.json`. `remotion-dev/skills` beschreibt kein Paket aus der `package.json` im Wurzelverzeichnis: Sein Skill dient dem Projekt der Videos der Landingpage in `remotion/`, das eine eigene hat.
+`SKILLS.SOURCES` in `src/modules/_core/constants/skills.ts` ist die einzige Liste der Skill-Quellen und der Pakete, die ihre Skills beschreiben. `@polar-sh/*` steht für jedes Paket dieses Scopes in `package.json`. `remotion-dev/skills` beschreibt kein Paket aus der `package.json` im Wurzelverzeichnis: Sein Skill dient dem Projekt der Videos der Landingpage in `remotion/`, das eine eigene hat.
 
 Ein Agent führt in jeder Sitzung die Beschreibung jedes installierten Skills auf, deshalb enthält der Lock nur die Skills für Bibliotheken, die der Code nutzt. Allgemeine Pakete, etwa Skills für Marketing, Arbeitsabläufe oder Design, gehören zu deinen eigenen Skills auf Benutzerebene.
 
@@ -53,8 +53,8 @@ TanStack Start, Router und Table liefern außerdem Skills in ihren npm-Paketen m
 
 `bun run check` führt `bun run check:skills` (`src/lib/checks/check-skills.ts`) aus. Die Prüfung schlägt fehl, wenn:
 
-- eine Quelle aus `skills-lock.json` in `SKILL_SOURCES` fehlt oder eine Quelle in `SKILL_SOURCES` keinen fixierten Skill hat;
-- ein Paket in `SKILL_SOURCES` zu keiner Abhängigkeit in `package.json` passt;
+- eine Quelle aus `skills-lock.json` in `SKILLS.SOURCES` fehlt oder eine Quelle in `SKILLS.SOURCES` keinen fixierten Skill hat;
+- ein Paket in `SKILLS.SOURCES` zu keiner Abhängigkeit in `package.json` passt;
 - `bun.lock` ein beschriebenes Paket zu einer anderen Version auflöst als der in `src/lib/dependencies/skills-packages.json`, sodass eine Änderung, die `resend`, `better-auth` oder `cf` ohne `bun run skills:update` bewegt, fehlschlägt, in CI wie lokal;
 - die `.gitignore` von `.agents/skills` oder `.claude/skills` nicht genau die fixierten Skills nennt;
 - ein Anbieter-Skill installiert ist und ein fixierter Skill fehlt, seine Dateien nicht mehr zu seinem `computedHash` passen, in `.agents/skills` eine Datei oder ein Verzeichnis liegt, das weder im Lock steht noch ein eigener Skill ist, ein Skill einen Ordner tiefer als `.agents/skills/<name>/SKILL.md` liegt oder `.claude/skills/<name>` fehlt oder woandershin verlinkt. Eine lokale Änderung, eine abgebrochene Synchronisierung oder die Ordnerstruktur einer älteren Synchronisierung schlägt so fehl, und `bun run skills:sync` behebt sie. Ohne installierten Anbieter-Skill, wie in CI, gibt es nichts Installiertes zu vergleichen;

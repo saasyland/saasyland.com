@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { SCAFFOLD_CHANGE_DIRECTORY, SCAFFOLD_DEV_URL } from "~/src/data/cli"
+import { CLI } from "~/src/modules/_core/constants/cli"
 
 import { CliPaneLabel } from "~/src/presentation/components/custom/landing-page/cli-pane-label"
 import { ShellPrompt } from "~/src/presentation/components/custom/landing-page/shell-prompt"
@@ -16,7 +16,7 @@ export const CliNextSteps = ({ dev }: Readonly<{ dev: string }>): JSX.Element =>
       <code className="mt-4 block font-mono text-spec leading-relaxed text-muted-foreground">
         <span className="block">
           <ShellPrompt />
-          {SCAFFOLD_CHANGE_DIRECTORY}
+          {`cd ${CLI.SCAFFOLD.DIR}`}
         </span>
         <span className="block">
           <ShellPrompt />
@@ -26,7 +26,7 @@ export const CliNextSteps = ({ dev }: Readonly<{ dev: string }>): JSX.Element =>
           <span aria-hidden className="mr-2 select-none">
             →
           </span>
-          {SCAFFOLD_DEV_URL}
+          {CLI.SCAFFOLD.DEV_URL}
         </span>
       </code>
     </div>

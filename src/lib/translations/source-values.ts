@@ -1,40 +1,16 @@
 import type { ESTree } from "vite/rolldown/utils"
 
-import { BINDING_KIND, type SourceModule, analyzeModule, childNodes, nameOf, resolveSourceFile } from "~/src/lib/features/module-bindings"
+import { SYNTAX_TREE } from "~/src/modules/_core/constants/syntax-tree"
+import { TRANSLATIONS } from "~/src/modules/_core/constants/translations"
+import type { Translations } from "~/src/modules/_core/types/translations"
 
-interface Target {
-  readonly declaration?: ESTree.Node
-  readonly path?: readonly string[]
-  readonly source?: string
-}
-
-export interface IndexedModule {
-  readonly file: string
-  readonly module: SourceModule
-  readonly references: ReadonlyMap<ESTree.Node, readonly ESTree.Node[]>
-  readonly source: string
-  readonly targets: ReadonlyMap<ESTree.Node, Target>
-}
-
-export interface Project {
-  readonly files: ReadonlySet<string>
-  readonly modules: Map<string, IndexedModule>
-  readonly read: (file: string) => string
-}
-
-export interface Located {
-  readonly file: string
-  readonly node: ESTree.Node
-}
+import { analyzeModule, childNodes, nameOf, resolveSourceFile } from "~/src/lib/features/module-bindings"
 
 type Shape = readonly string[]
 
 const PROMISE_ALL = { METHOD: "all", OWNER: "Promise" } as const
 const CONSTANT = "const"
-export const WHOLE_KEY: Shape = ["", ""]
 const LAST = -1
-export const TYPE_DECLARATIONS: ReadonlySet<string> = new Set(["TSEnumDeclaration", "TSInterfaceDeclaration", "TSTypeAliasDeclaration"])
-
 export const unwrapped = (node: ESTree.Node): ESTree.Node => {
   if (node.type === "AwaitExpression") {
     return unwrapped(node.argument)
@@ -65,12 +41,19 @@ export const referencesOf = ({
   indexedModule: { references },
 }: {
   readonly declaration: ESTree.Node
-  readonly indexedModule: IndexedModule
+  readonly indexedModule: Translations["indexedModule"]
 }): readonly ESTree.Node[] => references.get(declaration) ?? []
 
-const isType = ({ declaration }: { readonly declaration: ESTree.Node }): number => Number(TYPE_DECLARATIONS.has(declaration.type))
+const isType = ({ declaration }: { readonly declaration: ESTree.Node }): number =>
+  Number(SYNTAX_TREE.TYPE_DECLARATIONS.has(declaration.type))
 
-export const indexOf = ({ file, project }: { readonly file: string; readonly project: Project }): IndexedModule => {
+export const indexOf = ({
+  file,
+  project,
+}: {
+  readonly file: string
+  readonly project: Translations["project"]
+}): Translations["indexedModule"] => {
   const known = project.modules.get(file)
 
   if (known) {
@@ -83,9 +66,10 @@ export const indexOf = ({ file, project }: { readonly file: string; readonly pro
   const references = new Map(bindings.map((binding) => [binding.declaration, binding.references]))
   const targets = new Map(
     bindings.toReversed().flatMap((binding) => {
-      const target: Target = "source" in binding ? { path: binding.path, source: binding.source } : { declaration: binding.declaration }
+      const target: Translations["target"] =
+        "source" in binding ? { path: binding.path, source: binding.source } : { declaration: binding.declaration }
 
-      return binding.references.map((reference): [ESTree.Node, Target] => [reference, target])
+      return binding.references.map((reference): [ESTree.Node, Translations["target"]] => [reference, target])
     }),
   )
   const indexed = { file, module, references, source, targets }
@@ -103,7 +87,13 @@ export const propertyName = (key: ESTree.PropertyKey): string => {
   return key.type === "Literal" && typeof key.value === "string" ? key.value : ""
 }
 
-export const propertyOf = ({ located: { file, node }, name }: { readonly located: Located; readonly name: string }): Located[] => {
+export const propertyOf = ({
+  located: { file, node },
+  name,
+}: {
+  readonly located: Translations["located"]
+  readonly name: string
+}): Translations["located"][] => {
   if (node.type === "ObjectExpression") {
     return node.properties.flatMap((property) =>
       property.type === "Property" && !property.computed && propertyName(property.key) === name ? [{ file, node: property.value }] : [],
@@ -113,20 +103,32 @@ export const propertyOf = ({ located: { file, node }, name }: { readonly located
   return []
 }
 
-const isConstant = ({ declarator, indexed }: { readonly declarator: ESTree.Node; readonly indexed: IndexedModule }): boolean => {
+const isConstant = ({
+  declarator,
+  indexed,
+}: {
+  readonly declarator: ESTree.Node
+  readonly indexed: Translations["indexedModule"]
+}): boolean => {
   const statement = indexed.module.parents.get(declarator)
 
   return statement?.type === "VariableDeclaration" && statement.kind === CONSTANT
 }
 
-const isPromiseAll = (node: ESTree.Node): boolean =>
+export const isPromiseAll = (node: ESTree.Node): boolean =>
   node.type === "MemberExpression" &&
   node.object.type === "Identifier" &&
   node.object.name === PROMISE_ALL.OWNER &&
   node.property.type === "Identifier" &&
   node.property.name === PROMISE_ALL.METHOD
 
-const elementAt = ({ index, located: { file, node } }: { readonly index: number; readonly located: Located }): Located[] => {
+const elementAt = ({
+  index,
+  located: { file, node },
+}: {
+  readonly index: number
+  readonly located: Translations["located"]
+}): Translations["located"][] => {
   const value = unwrapped(node)
 
   if (value.type === "CallExpression" && isPromiseAll(value.callee)) {
@@ -138,7 +140,13 @@ const elementAt = ({ index, located: { file, node } }: { readonly index: number;
   return elements.flatMap((element) => (!element || element.type === "SpreadElement" ? [] : [{ file, node: element }]))
 }
 
-const declaredValue = ({ declaration, indexed }: { readonly declaration: ESTree.Node; readonly indexed: IndexedModule }): Located[] => {
+const declaredValue = ({
+  declaration,
+  indexed,
+}: {
+  readonly declaration: ESTree.Node
+  readonly indexed: Translations["indexedModule"]
+}): Translations["located"][] => {
   if (declaration.type === "VariableDeclarator") {
     const { id, init } = declaration
 
@@ -172,24 +180,33 @@ const reexportedValue = ({
   name,
   project,
 }: {
-  readonly located: Located
+  readonly located: Translations["located"]
   readonly name: string
-  readonly project: Project
-}): Located[] => {
+  readonly project: Translations["project"]
+}): Translations["located"][] => {
   if (node.type === "ExportNamedDeclaration" && node.source) {
-    const origin = resolveSourceFile({ files: project.files, from: file, specifier: node.source.value }) ?? ""
+    const origin = resolveSourceFile({ files: project.files, from: file, specifier: node.source.value })
     const specifiers = node.specifiers.filter(({ exported }) => nameOf(exported) === name)
 
-    return origin === "" ? [] : specifiers.flatMap(({ local }) => exportedValue({ file: origin, name: nameOf(local), project }))
+    return origin ? specifiers.flatMap(({ local }) => exportedValue({ file: origin, name: nameOf(local), project })) : []
   }
 
   return []
 }
 
-const exportedValue = ({ file, name, project }: { readonly file: string; readonly name: string; readonly project: Project }): Located[] => {
+const exportedValue = ({
+  file,
+  name,
+  project,
+}: {
+  readonly file: string
+  readonly name: string
+  readonly project: Translations["project"]
+}): Translations["located"][] => {
   const indexed = indexOf({ file, project })
   const local = indexed.module.bindings.find(
-    (binding) => binding.kind === BINDING_KIND.LOCAL && binding.name === name && binding.declaration.type === "VariableDeclarator",
+    (binding) =>
+      binding.kind === SYNTAX_TREE.BINDING_KIND.LOCAL && binding.name === name && binding.declaration.type === "VariableDeclarator",
   )
 
   if (local) {
@@ -201,7 +218,13 @@ const exportedValue = ({ file, name, project }: { readonly file: string; readonl
     .slice(0, 1)
 }
 
-export const definitionOf = ({ located: { file, node }, project }: { readonly located: Located; readonly project: Project }): Located[] => {
+export const definitionOf = ({
+  located: { file, node },
+  project,
+}: {
+  readonly located: Translations["located"]
+  readonly project: Translations["project"]
+}): Translations["located"][] => {
   const indexed = indexOf({ file, project })
   const target = indexed.targets.get(node)
 
@@ -209,10 +232,10 @@ export const definitionOf = ({ located: { file, node }, project }: { readonly lo
     return declaredValue({ declaration: target.declaration, indexed })
   }
 
-  const [name = ""] = target?.path ?? []
-  const origin = resolveSourceFile({ files: project.files, from: file, specifier: target?.source ?? "" }) ?? ""
+  const [name] = target?.path ?? []
+  const origin = resolveSourceFile({ files: project.files, from: file, specifier: target?.source ?? "" })
 
-  return origin !== "" && name !== "" ? exportedValue({ file: origin, name, project }) : []
+  return origin && name ? exportedValue({ file: origin, name, project }) : []
 }
 
 export const valueOf = ({
@@ -220,10 +243,10 @@ export const valueOf = ({
   project,
   seen,
 }: {
-  readonly located: Located
-  readonly project: Project
+  readonly located: Translations["located"]
+  readonly project: Translations["project"]
   readonly seen: Set<ESTree.Node>
-}): Located[] => {
+}): Translations["located"][] => {
   const node = unwrapped(located.node)
 
   if (seen.has(node)) {
@@ -262,8 +285,8 @@ const templateShapes = ({
   project,
   seen,
 }: {
-  readonly located: Located
-  readonly project: Project
+  readonly located: Translations["located"]
+  readonly project: Translations["project"]
   readonly seen: ReadonlySet<ESTree.Node>
 }): Shape[] => {
   if (node.type === "TemplateLiteral") {
@@ -283,7 +306,7 @@ const templateShapes = ({
     return shapes
   }
 
-  return [WHOLE_KEY]
+  return [TRANSLATIONS.WHOLE_KEY]
 }
 
 export const shapesOf = ({
@@ -291,14 +314,14 @@ export const shapesOf = ({
   project,
   seen = new Set(),
 }: {
-  readonly located: Located
-  readonly project: Project
+  readonly located: Translations["located"]
+  readonly project: Translations["project"]
   readonly seen?: ReadonlySet<ESTree.Node>
 }): Shape[] => {
   const [value] = valueOf({ located, project, seen: new Set(seen) })
 
   if (!value || seen.has(value.node)) {
-    return [WHOLE_KEY]
+    return [TRANSLATIONS.WHOLE_KEY]
   }
 
   const { file, node } = value
@@ -319,7 +342,13 @@ export const shapesOf = ({
   return templateShapes({ located: value, project, seen: inner })
 }
 
-export const stringsOf = ({ located, project }: { readonly located: Located; readonly project: Project }): string[] => {
+export const stringsOf = ({
+  located,
+  project,
+}: {
+  readonly located: Translations["located"]
+  readonly project: Translations["project"]
+}): string[] => {
   const shapes = shapesOf({ located, project })
 
   return shapes.every((shape) => shape.length === 1) ? shapes.flat() : []
@@ -332,5 +361,6 @@ export const optionsOf = ({
 }: {
   readonly call: ESTree.CallExpression
   readonly file: string
-  readonly project: Project
-}): Located[] => call.arguments.slice(0, 1).flatMap((option) => valueOf({ located: { file, node: option }, project, seen: new Set() }))
+  readonly project: Translations["project"]
+}): Translations["located"][] =>
+  call.arguments.slice(0, 1).flatMap((option) => valueOf({ located: { file, node: option }, project, seen: new Set() }))

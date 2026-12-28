@@ -2,39 +2,41 @@ import { createMiddleware, createServerOnlyFn } from "@tanstack/react-start"
 import { getRequest } from "@tanstack/react-start/server"
 import { getIP, isAPIError } from "better-auth/api"
 
-import { type Permission, hasPermission } from "~/src/integrations/better-auth/auth.access"
-import { UNKNOWN_CLIENT } from "~/src/integrations/better-auth/auth.constants"
+import { hasPermission } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { authErrorKey } from "~/src/integrations/better-auth/auth.errors"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { getRequestSession, getStoredRequestSession } from "~/src/integrations/better-auth/auth.session"
+import type { Auth } from "~/src/integrations/better-auth/auth.types"
 
-import { ERROR_CODES, type ErrorCode } from "~/src/modules/_core/constants/errors"
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
+import type { ErrorCodes } from "~/src/modules/_core/types/error-codes"
 import { requestCountry } from "~/src/modules/_core/utils/country"
 import { AppError } from "~/src/modules/_core/utils/errors"
-import { SECURITY_OUTCOME } from "~/src/modules/audit-log/audit-log.constants"
+import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import { logSecurityEvent } from "~/src/modules/audit-log/audit-log.security"
-import { withinRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
+import { withinRateLimit } from "~/src/modules/rate-limit/rate-limit.server"
 import type { User } from "~/src/modules/user/user.types"
 
 import { attemptAsync } from "~/src/lib/errors/result"
 import { withRequest } from "~/src/lib/http/with-request"
 
-export const clientAddress = createServerOnlyFn((headers: Headers): string => getIP(headers, auth.options) ?? UNKNOWN_CLIENT)
+export const clientAddress = createServerOnlyFn((headers: Headers): string => getIP(headers, auth.options) ?? AUTH.UNKNOWN_CLIENT)
 
 const permissionRefusal = ({
   code,
   request,
   userId,
 }: {
-  readonly code: ErrorCode
+  readonly code: ErrorCodes["code"]
   readonly request: Request
   readonly userId: User["select"]["id"]
 }): AppError => {
   logSecurityEvent({
     country: requestCountry(request.headers),
     event: LOG_EVENT.SECURITY.PERMISSION_REFUSED,
-    outcome: SECURITY_OUTCOME.REFUSED,
+    outcome: AUDIT_LOG.SECURITY_OUTCOME.REFUSED,
     reason: code,
     userId,
   })
@@ -54,7 +56,7 @@ const withAuthErrors = createMiddleware({ type: "function" })
     throw isAPIError(result.error) ? new AppError(ERROR_CODES.AUTH_API_ERROR, authErrorKey(result.error)) : result.error
   })
 
-export const authorized = (permission?: Permission) =>
+export const authorized = (permission?: Auth["permission"]) =>
   createMiddleware({ type: "function" })
     .middleware([withAuthErrors])
     .server(async ({ next }) => {
@@ -79,11 +81,21 @@ export const authorized = (permission?: Permission) =>
       return next({ context: { auth: session } })
     })
 
-export const withRateLimit = ({ kind, max, window }: { readonly kind: string; readonly max: number; readonly window: number }) =>
+export const withRateLimit = ({
+  max,
+  mutationKey,
+  window,
+}: {
+  readonly max: number
+  readonly mutationKey: readonly string[]
+  readonly window: number
+}) =>
   createMiddleware({ type: "function" })
     .middleware([withAuthErrors])
     .server(async ({ context, next }) => {
-      if (await withinRateLimit({ key: `${kind}:${clientAddress(context.requestHeaders)}`, limit: max, windowSeconds: window })) {
+      if (
+        await withinRateLimit({ key: [...mutationKey, clientAddress(context.requestHeaders)].join(":"), limit: max, windowSeconds: window })
+      ) {
         return next()
       }
 

@@ -41,7 +41,7 @@ bun run skills:update
 
 ### ソースと対応するパッケージ [#sources]
 
-`src/lib/dependencies/skills.ts` の `SKILL_SOURCES` が、スキルのソースの唯一の一覧です。各ソースのスキルが説明するパッケージも定めます。`@polar-sh/*` は `package.json` にあるそのスコープのすべてのパッケージを表します。`remotion-dev/skills` はルートの `package.json` のパッケージを説明しません。そのスキルは、独自の `package.json` を持つ `remotion/` のランディングページ動画プロジェクトのためのものです。
+`src/modules/_core/constants/skills.ts` の `SKILLS.SOURCES` が、スキルのソースの唯一の一覧です。各ソースのスキルが説明するパッケージも定めます。`@polar-sh/*` は `package.json` にあるそのスコープのすべてのパッケージを表します。`remotion-dev/skills` はルートの `package.json` のパッケージを説明しません。そのスキルは、独自の `package.json` を持つ `remotion/` のランディングページ動画プロジェクトのためのものです。
 
 エージェントはセッションごとにインストール済みのすべてのスキルの説明を一覧にするため、ロックにはコードが使うライブラリのスキルだけを置きます。マーケティング、進め方、デザインのスキルのような汎用のパックは、各自のユーザーレベルのスキルに入れてください。
 
@@ -53,8 +53,8 @@ TanStack Start、Router、Table は npm パッケージの中にもスキルを�
 
 `bun run check` は `bun run check:skills`（`src/lib/checks/check-skills.ts`）を実行します。次の場合に失敗します。
 
-- `skills-lock.json` のソースが `SKILL_SOURCES` にない、または `SKILL_SOURCES` のソースにロックされたスキルがない。
-- `SKILL_SOURCES` のパッケージが `package.json` のどの依存関係とも一致しない。
+- `skills-lock.json` のソースが `SKILLS.SOURCES` にない、または `SKILLS.SOURCES` のソースにロックされたスキルがない。
+- `SKILLS.SOURCES` のパッケージが `package.json` のどの依存関係とも一致しない。
 - 説明対象のパッケージを `bun.lock` が `src/lib/dependencies/skills-packages.json` と異なるバージョンに解決している。そのため `resend`、`better-auth`、`cf` を `bun run skills:update` なしで動かす変更は、CI でもローカルでも失敗します。
 - `.agents/skills` または `.claude/skills` の `.gitignore` が、ロックされたスキルを過不足なく挙げていない。
 - ベンダーのスキルがインストールされていて、ロックされたスキルが欠けている、ファイルが `computedHash` と一致しない、`.agents/skills` にロックにも独自のスキルにもないファイルやディレクトリがある、スキルが `.agents/skills/<name>/SKILL.md` より 1 階層深い、または `.claude/skills/<name>` がないか別の場所にリンクしている。ローカルでの編集、中断された同期、古い同期の配置はこれで失敗し、`bun run skills:sync` で直ります。CI のようにベンダーのスキルがインストールされていない場合は、比較するインストール済みのスキルがありません。

@@ -3,12 +3,11 @@ import type { JSX, PropsWithChildren } from "react"
 import { linkOptions } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { hasPermission } from "~/src/integrations/better-auth/auth.access"
+import { SETTINGS } from "~/src/modules/_core/constants/settings"
+import type { Settings } from "~/src/modules/_core/types/settings"
 
-import { useMediaQuery } from "~/src/hooks/use-media-query"
-import { useRole } from "~/src/hooks/use-role"
-
-import { SETTINGS_TAB, type SettingsTab } from "~/src/data/auth"
+import { usePermission } from "~/src/hooks/auth/use-permission"
+import { useMediaQuery } from "~/src/hooks/browser/use-media-query"
 
 import { settingsSections } from "~/src/lib/account/settings-sections"
 
@@ -23,18 +22,18 @@ import { ROUTES } from "~/src/routes"
 const WIDE_VIEWPORT = "(min-width: 64rem)"
 
 interface SettingsTabsProps extends PropsWithChildren {
-  readonly selectedKey: SettingsTab
+  readonly selectedKey: Settings["tab"]
   readonly to: typeof ROUTES.ADMIN.SETTINGS | typeof ROUTES.APP.SETTINGS.INDEX
 }
 
 export const SettingsTabs = ({ children, selectedKey, to }: SettingsTabsProps): JSX.Element => {
   const t = useTranslations("components.custom.settings.sections")
-  const role = useRole()
-  const canManageBusiness = hasPermission({ permission: { settings: ["manage"] }, role })
+  const can = usePermission()
+  const canManageBusiness = can({ settings: ["manage"] })
   const isWide = useMediaQuery(WIDE_VIEWPORT)
 
   const sections = settingsSections(to === ROUTES.ADMIN.SETTINGS && canManageBusiness)
-  const selected = sections.includes(selectedKey) ? selectedKey : SETTINGS_TAB.PROFILE
+  const selected = sections.includes(selectedKey) ? selectedKey : SETTINGS.TAB.PROFILE
 
   return (
     <Tabs className={SETTINGS_LAYOUT_CLASS} orientation={isWide ? "vertical" : "horizontal"} selectedKey={selected}>

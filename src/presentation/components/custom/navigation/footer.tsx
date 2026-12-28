@@ -3,10 +3,9 @@ import type { JSX } from "react"
 import { useTranslations } from "use-intl/react"
 
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
+import { NEWSLETTER_ISSUE } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 
-import { useSiteNavigation } from "~/src/hooks/use-site-navigation"
-
-import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
+import { useSiteNavigation } from "~/src/hooks/site/use-site-navigation"
 
 import { LocaleSwitcher } from "~/src/presentation/components/custom/locale/locale-switcher"
 import { FooterColumn } from "~/src/presentation/components/custom/navigation/footer-column"
@@ -33,7 +32,7 @@ export const Footer = (): JSX.Element => {
           <div>
             <h2 className="text-headline-support text-foreground">{t("components.custom.footer.buildLog.title")}</h2>
             <p className="mt-3 max-w-136 text-body text-pretty text-muted-foreground">
-              {t("components.custom.footer.buildLog.body", { sending: NEWSLETTER_SENDING })}
+              {t("components.custom.footer.buildLog.body", { sending: NEWSLETTER_ISSUE.SENDING })}
             </p>
           </div>
           <NewsletterForm />

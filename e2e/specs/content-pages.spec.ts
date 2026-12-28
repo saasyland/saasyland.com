@@ -1,6 +1,6 @@
 import type { Locator } from "@playwright/test"
 
-import { NEWSLETTER_TOKEN_LENGTH } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 
 import { expect, test } from "~/e2e/fixtures/test"
 import { BasePage } from "~/e2e/pages/base-page"
@@ -24,7 +24,7 @@ const CONTENT_PAGES = [
   "/this-page-does-not-exist",
 ]
 
-const TOKEN = "a".repeat(NEWSLETTER_TOKEN_LENGTH)
+const TOKEN = "a".repeat(NEWSLETTER_SUBSCRIBER.TOKEN_LENGTH)
 
 const typeAndPlace = (heading: Locator) =>
   heading.evaluate((element) => {

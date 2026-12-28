@@ -1,40 +1,27 @@
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { isSupportedLocale } from "~/src/integrations/use-intl/i18n.paths"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { LOCALE_STATE } from "~/src/modules/_core/constants/locale"
-import type { EditableListItem } from "~/src/modules/_core/utils/localized-text"
-
-export type LocaleState = (typeof LOCALE_STATE)[keyof typeof LOCALE_STATE]
-
-export type LocalizedValue = Partial<Record<SupportedLocale, string | readonly EditableListItem[]>>
-
-export interface LocaleStatus {
-  readonly id: SupportedLocale
-  readonly state: LocaleState
-}
-
-export interface FormErrors {
-  readonly errorMap: { readonly onChange?: unknown }
-  readonly fieldMeta: Readonly<Partial<Record<string, { readonly isBlurred: boolean }>>>
-}
+import { LOCALIZED_TEXT } from "~/src/modules/_core/constants/localized-text"
+import type { LocalizedText } from "~/src/modules/_core/types/localized-text"
 
 const PATH_SEPARATOR = /[.[\]]/u
 
-export const isFilled = ({ locale, value }: { readonly locale: SupportedLocale; readonly value: LocalizedValue }): boolean => {
+export const isFilled = ({ locale, value }: { readonly locale: I18n["locale"]; readonly value: LocalizedText["formValue"] }): boolean => {
   const text = value[locale]
   if (typeof text === "string") {
-    return text.trim() !== ""
+    return Boolean(text.trim())
   }
 
-  return text?.some((item) => item.text.trim() !== "") ?? false
+  return text?.some((item) => Boolean(item.text.trim())) ?? false
 }
 
-export const localeOfPath = (path: string): SupportedLocale | undefined =>
-  path.split(PATH_SEPARATOR).find((segment): segment is SupportedLocale => isSupportedLocale(segment))
+export const localeOfField = (path: string): I18n["locale"] | undefined =>
+  path.split(PATH_SEPARATOR).find((segment): segment is I18n["locale"] => isSupportedLocale(segment))
 
-export const invalidLocales = ({ errorMap, fieldMeta }: FormErrors): readonly SupportedLocale[] => {
+export const invalidLocales = ({ errorMap, fieldMeta }: LocalizedText["formErrors"]): readonly I18n["locale"][] => {
   const paths = errorMap.onChange instanceof Object ? Object.keys(errorMap.onChange) : []
-  const invalid = new Set(paths.filter((path) => fieldMeta[path]?.isBlurred === true).map((path) => localeOfPath(path)))
+  const invalid = new Set(paths.filter((path) => fieldMeta[path]?.isBlurred === true).map((path) => localeOfField(path)))
 
   return I18N.SUPPORTED_LOCALES.filter((locale) => invalid.has(locale))
 }
@@ -44,29 +31,29 @@ const stateOf = ({
   locale,
   sources,
 }: {
-  readonly invalid: readonly SupportedLocale[]
-  readonly locale: SupportedLocale
-  readonly sources: readonly LocalizedValue[]
-}): LocaleState => {
+  readonly invalid: readonly I18n["locale"][]
+  readonly locale: I18n["locale"]
+  readonly sources: readonly LocalizedText["formValue"][]
+}): LocalizedText["localeState"] => {
   if (invalid.includes(locale)) {
-    return LOCALE_STATE.INVALID
+    return LOCALIZED_TEXT.STATE.INVALID
   }
 
   const filled = sources.filter((value) => isFilled({ locale, value })).length
   if (filled === 0) {
-    return LOCALE_STATE.MISSING
+    return LOCALIZED_TEXT.STATE.MISSING
   }
 
-  return filled === sources.length ? LOCALE_STATE.COMPLETE : LOCALE_STATE.PARTIAL
+  return filled === sources.length ? LOCALIZED_TEXT.STATE.COMPLETE : LOCALIZED_TEXT.STATE.PARTIAL
 }
 
 export const localeStatuses = ({
   invalid,
   values,
 }: {
-  readonly invalid: readonly SupportedLocale[]
-  readonly values: readonly LocalizedValue[]
-}): readonly LocaleStatus[] => {
+  readonly invalid: readonly I18n["locale"][]
+  readonly values: readonly LocalizedText["formValue"][]
+}): readonly LocalizedText["localeStatus"][] => {
   const sources = values.filter((value) => isFilled({ locale: I18N.DEFAULT_LOCALE, value }))
 
   return I18N.SUPPORTED_LOCALES.map((id) => ({ id, state: stateOf({ invalid, locale: id, sources }) }))

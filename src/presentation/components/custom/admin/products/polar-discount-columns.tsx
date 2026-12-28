@@ -1,18 +1,15 @@
 import { useMemo } from "react"
 
 import { createColumnHelper } from "@tanstack/react-table"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
-import {
-  POLAR_DISCOUNT_STATUS,
-  POLAR_DISCOUNT_STATUSES,
-  POLAR_DISCOUNT_TYPE,
-  type PolarDiscountStatus,
-} from "~/src/integrations/polar/polar.constants"
-import type { PolarDiscountCode } from "~/src/integrations/polar/polar.discounts"
-import { ACTIONS_COLUMN_ID, DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
-import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
-import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
+import type { Polar } from "~/src/integrations/polar/polar.types"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/badge"
 
@@ -20,11 +17,11 @@ import { PolarDiscountActions } from "~/src/presentation/components/custom/admin
 
 import { POLAR_DISCOUNT_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/products"
 
-const POLAR_DISCOUNT_STATUS_BADGES: Record<PolarDiscountStatus, BadgeVariant> = {
-  [POLAR_DISCOUNT_STATUS.ACTIVE]: "accent",
-  [POLAR_DISCOUNT_STATUS.EXPIRED]: "destructive",
-  [POLAR_DISCOUNT_STATUS.SCHEDULED]: "neutral",
-  [POLAR_DISCOUNT_STATUS.USED_UP]: "warning",
+const POLAR_DISCOUNT_STATUS_BADGES: Record<Polar["discountStatus"], BadgeVariant> = {
+  [POLAR.DISCOUNT.STATUS.ACTIVE]: "accent",
+  [POLAR.DISCOUNT.STATUS.EXPIRED]: "destructive",
+  [POLAR.DISCOUNT.STATUS.SCHEDULED]: "neutral",
+  [POLAR.DISCOUNT.STATUS.USED_UP]: "warning",
 }
 
 export const POLAR_DISCOUNT_GRID_ID = "polar-discounts"
@@ -33,27 +30,25 @@ const LIST_SEPARATOR = "; "
 
 const PERCENT_PER_WHOLE = 100
 
-const columnHelper = createColumnHelper<DataGridFeatures, PolarDiscountCode>()
+const columnHelper = createColumnHelper<Table["features"], Polar["discountCode"]>()
 
-export const usePolarDiscountColumns = (): DataGridColumn<PolarDiscountCode>[] => {
+export const usePolarDiscountColumns = (): Table<Polar["discountCode"]>["columnDef"][] => {
   const t = useTranslations("pages.admin.discounts.table")
-  const format = useFormatter()
+  const format = useFormat()
 
   return useMemo(() => {
-    const amountText = ({ amount }: PolarDiscountCode): string => {
-      if (amount.type === POLAR_DISCOUNT_TYPE.PERCENTAGE) {
-        return format.number(amount.percent / PERCENT_PER_WHOLE, { style: "percent" })
+    const amountText = ({ amount }: Polar["discountCode"]): string => {
+      if (amount.type === POLAR.DISCOUNT.TYPE.PERCENTAGE) {
+        return format.number(amount.percent / PERCENT_PER_WHOLE, I18N.FORMATS.number.percent)
       }
 
-      return amount.amounts
-        .map((money) => format.number(money.amount, { currency: money.currency, style: "currency" }))
-        .join(LIST_SEPARATOR)
+      return amount.amounts.map((money) => format.currency(money)).join(LIST_SEPARATOR)
     }
 
-    const durationText = ({ duration, months }: PolarDiscountCode): string =>
+    const durationText = ({ duration, months }: Polar["discountCode"]): string =>
       typeof months === "number" ? t("durations.repeating", { count: months }) : t(`durations.${duration}`)
 
-    const redemptionsText = ({ maxRedemptions, redemptions }: PolarDiscountCode): string => {
+    const redemptionsText = ({ maxRedemptions, redemptions }: Polar["discountCode"]): string => {
       if (typeof maxRedemptions === "number") {
         return t("redemptions.limited", { count: redemptions, max: maxRedemptions })
       }
@@ -61,7 +56,7 @@ export const usePolarDiscountColumns = (): DataGridColumn<PolarDiscountCode>[] =
       return t("redemptions.unlimited", { count: redemptions })
     }
 
-    const endsAtText = ({ endsAt }: PolarDiscountCode): string => (endsAt ? t("endsAt", { date: new Date(endsAt) }) : t("noEnd"))
+    const endsAtText = ({ endsAt }: Polar["discountCode"]): string => (endsAt ? t("endsAt", { date: new Date(endsAt) }) : t("noEnd"))
 
     return columnHelper.columns([
       columnHelper.accessor((discount) => `${discount.code} ${discount.name}`, {
@@ -74,7 +69,7 @@ export const usePolarDiscountColumns = (): DataGridColumn<PolarDiscountCode>[] =
 
         header: t("headers.code"),
         id: "code",
-        meta: { export: ({ code }) => code, filter: { kind: DATA_GRID_FILTER.TEXT }, pinned: DATA_GRID_PIN.START },
+        meta: { export: ({ code }) => code, filter: { kind: TABLE.FILTER.TEXT }, pinned: TABLE.PIN.START },
         size: POLAR_DISCOUNT_COLUMN_SIZES.code,
         sortFn: "text",
       }),
@@ -95,7 +90,7 @@ export const usePolarDiscountColumns = (): DataGridColumn<PolarDiscountCode>[] =
       columnHelper.accessor("redemptions", {
         cell: ({ row }) => <span className="text-sm text-foreground tabular-nums">{redemptionsText(row.original)}</span>,
         header: t("headers.redemptions"),
-        meta: { export: redemptionsText, filter: { kind: DATA_GRID_FILTER.NUMBER_RANGE } },
+        meta: { export: redemptionsText, filter: { kind: TABLE.FILTER.NUMBER_RANGE } },
         size: POLAR_DISCOUNT_COLUMN_SIZES.redemptions,
         sortFn: "basic",
       }),
@@ -113,14 +108,14 @@ export const usePolarDiscountColumns = (): DataGridColumn<PolarDiscountCode>[] =
           export: ({ status }) => t(`statusLabels.${status}`),
 
           filter: {
-            kind: DATA_GRID_FILTER.MULTI_SELECT,
-            options: POLAR_DISCOUNT_STATUSES.map((value) => ({ label: t(`statusLabels.${value}`), value })),
+            kind: TABLE.FILTER.MULTI_SELECT,
+            options: POLAR.DISCOUNT.STATUSES.map((value) => ({ label: t(`statusLabels.${value}`), value })),
           },
         },
         size: POLAR_DISCOUNT_COLUMN_SIZES.status,
         sortFn: "text",
       }),
-      columnHelper.display({ cell: ({ row }) => <PolarDiscountActions discount={row.original} />, id: ACTIONS_COLUMN_ID }),
+      columnHelper.display({ cell: ({ row }) => <PolarDiscountActions discount={row.original} />, id: TABLE.ACTIONS_COLUMN_ID }),
     ])
   }, [format, t])
 }

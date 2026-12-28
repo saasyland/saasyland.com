@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { TEXT_SEPARATOR } from "~/src/modules/_core/constants/text"
+import { TEXT } from "~/src/modules/_core/constants/text"
 import type { Video } from "~/src/modules/video/video.types"
 
 import { formatClock } from "~/src/lib/time/duration"
@@ -28,7 +28,7 @@ export const VideoPickerItem = ({ isCurrent, isPending, onUse, video }: VideoPic
         <p className="truncate text-sm font-medium text-foreground">{video.title}</p>
         <p className="text-spec text-muted-foreground tabular-nums">
           {formatClock(video.durationMs)}
-          {TEXT_SEPARATOR}
+          {TEXT.SEPARATOR}
           {video.width}×{video.height}
         </p>
       </div>

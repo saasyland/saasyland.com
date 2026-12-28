@@ -8,11 +8,11 @@ import {
   signUp,
   verifyEmail,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
-import { DEFAULT_ROLE_CODE } from "~/src/integrations/better-auth/auth.access"
-import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
-import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
+import { TESTING } from "~/src/modules/_core/constants/testing"
+
 import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
 import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
@@ -25,7 +25,7 @@ describe("auth email and password credentials", () => {
     const result = await auth.api.signUpEmail({ body: account, headers: browserHeaders() })
     await flushWaitUntil()
 
-    expect(result.user).toMatchObject({ email: account.email, emailVerified: false, role: DEFAULT_ROLE_CODE })
+    expect(result.user).toMatchObject({ email: account.email, emailVerified: false, role: AUTH.DEFAULT_ROLE })
     expect(result.token).toBeNull()
     expect(getSentEmails(account.email)).toHaveLength(1)
   })
@@ -78,11 +78,11 @@ describe("auth email and password credentials", () => {
 
 describe("auth social providers", () => {
   it.each([
-    [AUTH_PROVIDER.GITHUB, "https://github.com/login/oauth/authorize"],
-    [AUTH_PROVIDER.GOOGLE, "https://accounts.google.com/o/oauth2/v2/auth"],
+    [AUTH.PROVIDER.GITHUB, "https://github.com/login/oauth/authorize"],
+    [AUTH.PROVIDER.GOOGLE, "https://accounts.google.com/o/oauth2/v2/auth"],
   ])("starts %s OAuth with a redirect to the provider", async (provider, authorizationUrl) => {
     const response = await auth.api.signInSocial({
-      body: { callbackURL: `${TEST_APP_URL}${ROUTES.AUTH.CALLBACK}`, provider },
+      body: { callbackURL: `${TESTING.APP_URL}${ROUTES.AUTH.CALLBACK}`, provider },
       headers: browserHeaders(),
     })
 

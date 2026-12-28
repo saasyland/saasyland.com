@@ -5,16 +5,16 @@ import { parseEnv } from "node:util"
 
 import { secretNames } from "~/src/integrations/cloudflare-workers/workers.config"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { DEPLOY_SECRETS } from "~/src/modules/_core/constants/deploy-secrets"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
 
 import { readDeploySecrets } from "~/src/lib/deploy/deploy-secrets"
-import { OWNER_ONLY } from "~/src/lib/deploy/environment-file"
 import { scriptArguments } from "~/src/lib/programs/executables"
 
 const [environment] = scriptArguments()
 
-if (environment !== ENVIRONMENT.PREVIEW && environment !== ENVIRONMENT.PRODUCTION) {
-  throw new Error(`Expected ${ENVIRONMENT.PREVIEW} or ${ENVIRONMENT.PRODUCTION}`)
+if (environment !== ENVIRONMENT.NAME.PREVIEW && environment !== ENVIRONMENT.NAME.PRODUCTION) {
+  throw new Error(`Expected ${ENVIRONMENT.NAME.PREVIEW} or ${ENVIRONMENT.NAME.PRODUCTION}`)
 }
 
 const environmentFile = `.env.${environment}`
@@ -25,6 +25,6 @@ const values = parseEnv(await readFile(environmentFile, "utf8"))
 const deploySecrets = readDeploySecrets({ file: environmentFile, names, values })
 
 await mkdir(dirname(secretsFile), { recursive: true })
-await writeFile(secretsFile, JSON.stringify(deploySecrets), { mode: OWNER_ONLY })
+await writeFile(secretsFile, JSON.stringify(deploySecrets), { mode: DEPLOY_SECRETS.FILE_MODE })
 
 process.stdout.write(`Wrote the ${names.length} secrets cloudflare.config.ts declares for ${environment} to ${secretsFile}.\n`)

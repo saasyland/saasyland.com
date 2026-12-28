@@ -1,12 +1,12 @@
 import { getRequest } from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { TIME } from "~/src/modules/_core/constants/time"
 import { session } from "~/src/modules/session/session.schema"
 import { revokeSessionMutation } from "~/src/modules/session/use-cases/revoke-session"
 import { user } from "~/src/modules/user/user.schema"
@@ -16,8 +16,7 @@ import { signInAs } from "~/src/lib/testing/lib/session"
 
 const USER_ID = "01900000-0000-7000-8000-000000000001"
 const OTHER_USER_ID = "01900000-0000-7000-8000-000000000002"
-const EXPIRES_AT = new Date(Date.now() + MILLISECONDS_PER_DAY)
-let request = new Request("http://127.0.0.1:3000/")
+const EXPIRES_AT = new Date(Date.now() + TIME.MILLISECONDS_PER_DAY)
 
 beforeEach(async () => {
   await db.delete(user)
@@ -29,21 +28,17 @@ beforeEach(async () => {
     { expiresAt: EXPIRES_AT, id: "own-session", token: "own-token", userId: USER_ID },
     { expiresAt: EXPIRES_AT, id: "foreign-session", token: "foreign-token", userId: OTHER_USER_ID },
   ])
-  request = new Request("http://127.0.0.1:3000/")
-  vi.mocked(getRequest).mockReturnValue(request)
-  signInAs({ userId: USER_ID })
+  signInAs({ id: USER_ID })
 })
 
-afterEach(() => vi.restoreAllMocks())
-
-describe("revoke-session", () => {
+describe("revokeSession", () => {
   it("revokes the caller's session by id, resolving its token on the server", async () => {
     const revokeSession = vi.spyOn(auth.api, "revokeSession").mockResolvedValue({ status: true })
 
     await expect(executeMutation({ options: revokeSessionMutation, variables: { sessionId: "own-session" } })).resolves.toStrictEqual({
       status: true,
     })
-    expect(revokeSession).toHaveBeenCalledExactlyOnceWith({ body: { token: "own-token" }, headers: request.headers })
+    expect(revokeSession).toHaveBeenCalledExactlyOnceWith({ body: { token: "own-token" }, headers: getRequest().headers })
   })
 
   it.each(["foreign-session", "missing-session"])("treats %s as already revoked without touching it", async (sessionId) => {

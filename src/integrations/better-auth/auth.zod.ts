@@ -1,65 +1,184 @@
 import * as zod from "zod"
 
-import {
-  EMAIL_MAX_LENGTH,
-  IMAGE_URL_MAX_LENGTH,
-  INTERNAL_PATH_PATTERN,
-  NAME_MAX_LENGTH,
-  PASSWORD_MAX_LENGTH,
-  PASSWORD_MIN_LENGTH,
-} from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
-import { MIN_FIELD_LENGTH } from "~/src/modules/_core/constants/zod-fields"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { SETTINGS } from "~/src/modules/_core/constants/settings"
+import { ZOD_FIELDS } from "~/src/modules/_core/constants/zod-fields"
+import { searchParamsZodSchemas } from "~/src/modules/_core/zod/search-params"
 
-import { OAUTH_CLIENTS, SETTINGS_TAB, SETTINGS_TABS } from "~/src/data/auth"
+import { ROUTES } from "~/src/routes"
 
-import { searchChoice, searchParam, searchText } from "~/src/lib/http/search-params"
+const callbackPath = zod.string().regex(AUTH.INTERNAL_PATH_PATTERN)
 
-export const callbackPathSchema = zod.string().regex(INTERNAL_PATH_PATTERN)
-
-export const authSearchSchema = zod.object({
-  redirect: searchParam(callbackPathSchema),
+const authSearch = zod.object({
+  redirect: searchParamsZodSchemas.param(callbackPath),
 })
 
-export type AuthSearch = zod.infer<typeof authSearchSchema>
+const tokenSearch = zod.object({ token: searchParamsZodSchemas.text() })
 
-export const settingsSearchSchema = zod.object({
-  error: searchText(),
-  tab: searchChoice({ choices: SETTINGS_TABS, fallback: SETTINGS_TAB.PROFILE }),
+const settingsSearch = zod.object({
+  error: searchParamsZodSchemas.text(),
+  tab: searchParamsZodSchemas.choice({ choices: SETTINGS.TABS, fallback: SETTINGS.TAB.PROFILE }),
 })
 
-export const emailSchema = zod.email({ error: "emailInvalid" }).max(EMAIL_MAX_LENGTH, {
+const email = zod.email({ error: "emailInvalid" }).max(AUTH.LIMITS.emailMaxLength, {
   error: "emailMaxLength",
 })
 
-const AVATAR_HOSTS: ReadonlySet<string> = new Set(Object.values(OAUTH_CLIENTS).map(({ avatarHost }) => avatarHost))
+const AVATAR_HOSTS: ReadonlySet<string> = new Set(Object.values(AUTH.OAUTH.CLIENTS).map(({ avatarHost }) => avatarHost))
 
-export const imageUrlSchema = zod
+const imageUrl = zod
   .url({ protocol: /^https$/u })
-  .max(IMAGE_URL_MAX_LENGTH)
+  .max(AUTH.IMAGE_URL_MAX_LENGTH)
   .refine((url) => AVATAR_HOSTS.has(URL.parse(url)?.hostname ?? ""))
 
-export const nameSchema = zod.string().min(MIN_FIELD_LENGTH, { error: "nameRequired" }).max(NAME_MAX_LENGTH, { error: "nameMaxLength" })
+const name = zod.string().min(ZOD_FIELDS.MIN_LENGTH, { error: "nameRequired" }).max(AUTH.LIMITS.nameMaxLength, { error: "nameMaxLength" })
 
-export const signInPasswordSchema = zod.string().min(MIN_FIELD_LENGTH, { error: "passwordRequired" })
+const signInPassword = zod.string().min(ZOD_FIELDS.MIN_LENGTH, { error: "passwordRequired" })
 
-export const strictPasswordSchema = zod
+const strictPassword = zod
   .string()
-  .min(MIN_FIELD_LENGTH, { error: "passwordRequired" })
-  .min(PASSWORD_MIN_LENGTH, { error: "passwordMinLength" })
-  .max(PASSWORD_MAX_LENGTH, { error: "passwordMaxLength" })
+  .min(ZOD_FIELDS.MIN_LENGTH, { error: "passwordRequired" })
+  .min(AUTH.LIMITS.passwordMinLength, { error: "passwordMinLength" })
+  .max(AUTH.LIMITS.passwordMaxLength, { error: "passwordMaxLength" })
 
-const emailFormSchema = zod.object({
-  email: emailSchema,
+const emailForm = zod.object({
+  email,
 })
 
-export const signUpWithPasswordSchema = zod.object({
-  callbackURL: callbackPathSchema.optional(),
-  email: emailSchema,
-  name: nameSchema,
-  password: strictPasswordSchema,
+const adminPasswordResetResponse = zod.object({ status: zod.literal(true) })
+
+const app = zod
+  .object({ client_id: zod.string(), client_secret: zod.string() })
+  .transform((credentials) => ({ clientId: credentials.client_id, clientSecret: credentials.client_secret }))
+
+const clientId = zod.string().regex(AUTH.OAUTH.CLIENTS[AUTH.PROVIDER.GOOGLE].clientIdFormat)
+
+const redirectUris = zod.array(zod.string()).default([])
+
+const clientFile = zod.object({
+  web: zod.object({ client_id: clientId, client_secret: zod.string(), redirect_uris: redirectUris }),
 })
 
-export const signInWithPasswordSchema = emailFormSchema.extend({
-  password: signInPasswordSchema,
+const errorFields = zod.object({ body: zod.unknown(), code: zod.unknown(), status: zod.unknown(), statusCode: zod.unknown() }).partial()
+
+const linkedAccount = zod.object({ providerId: zod.string() })
+
+const location = zod.string()
+
+const passwordChange = zod.object({ newPassword: strictPassword })
+
+const passwordChangeResponse = zod.object({ user: zod.object({ email: zod.string(), name: zod.string() }) })
+
+const passwordOnlySession = zod.object({ user: zod.object({ twoFactorEnabled: zod.literal(false) }) })
+
+const refusal = zod.object({ message: zod.enum([ERROR_CODES.FORBIDDEN, ERROR_CODES.UNAUTHORIZED]) })
+
+const repeatedSignUp = zod.object({ name: zod.string(), password: zod.string(), userId: zod.string() })
+
+const repeatedSignUpValue = zod
+  .string()
+  .transform((value): unknown => JSON.parse(value))
+  .pipe(repeatedSignUp)
+
+const role = zod.enum(AUTH.ROLES)
+
+const requestBodies: Readonly<Record<string, zod.ZodType>> = {
+  [ROUTES.API.AUTH.ADMIN_CREATE_USER]: zod.object({
+    data: zod.object({ role: role.optional(), twoFactorEnabled: zod.never().optional() }).optional(),
+    email,
+    name,
+    password: strictPassword,
+    role: role.optional(),
+  }),
+  [ROUTES.API.AUTH.ADMIN_SET_ROLE]: zod.object({ role, userId: zod.string() }),
+  [ROUTES.API.AUTH.ADMIN_SET_USER_PASSWORD]: passwordChange,
+  [ROUTES.API.AUTH.ADMIN_UPDATE_USER]: zod.object({
+    data: zod.object({
+      email: email.optional(),
+      image: imageUrl.nullish(),
+      name: name.optional(),
+      role: role.optional(),
+      twoFactorEnabled: zod.never().optional(),
+    }),
+    userId: zod.string(),
+  }),
+  [ROUTES.API.AUTH.CHANGE_EMAIL]: zod.object({ newEmail: email }),
+  [ROUTES.API.AUTH.CHANGE_PASSWORD]: passwordChange,
+  [ROUTES.API.AUTH.RESET_PASSWORD]: passwordChange,
+  [ROUTES.API.AUTH.SET_PASSWORD]: passwordChange,
+  [ROUTES.API.AUTH.SIGN_UP_EMAIL]: zod.object({
+    email,
+    image: imageUrl.optional(),
+    name,
+    password: strictPassword,
+  }),
+  [ROUTES.API.AUTH.UPDATE_USER]: zod.object({ image: imageUrl.nullish(), name: name.optional() }),
+}
+
+const signUp = zod.object({ callbackURL: zod.string().optional(), email: zod.string(), name: zod.string(), password: zod.string() })
+
+const signUpCallback = zod.object({ callbackURL: zod.string() })
+
+const staffSession = zod.object({
+  user: zod.object({ id: zod.string(), role: zod.string().nullish(), twoFactorEnabled: zod.boolean().nullish() }),
 })
+
+const twoFactorSignIn = zod.object({
+  session: zod.object({ id: zod.string(), token: zod.string(), userId: zod.string() }),
+  user: zod.object({ id: zod.string(), twoFactorEnabled: zod.literal(true) }),
+})
+
+const twoFactorTurnedOn = zod.object({ newSession: twoFactorSignIn, session: passwordOnlySession })
+
+const unconfirmedAccount = zod.object({
+  accounts: zod.array(linkedAccount),
+  user: zod.object({
+    email: zod.string(),
+    emailVerified: zod.literal(false),
+    id: zod.string(),
+    name: zod.string(),
+    role: zod.string().nullish(),
+    twoFactorEnabled: zod.boolean().nullish(),
+  }),
+})
+
+const updatedRole = zod.object({ data: zod.object({ role }) })
+
+const userTarget = zod.object({ userId: zod.string() })
+
+const verifyEmailQuery = zod.object({ token: zod.string() })
+
+export const authZodSchemas = {
+  adminPasswordResetResponse,
+  app,
+  authSearch,
+  callbackPath,
+  clientFile,
+  email,
+  emailForm,
+  errorFields,
+  imageUrl,
+  location,
+  name,
+  passwordChangeResponse,
+  refusal,
+  repeatedSignUp,
+  repeatedSignUpValue,
+  requestBodies,
+  role,
+  settingsSearch,
+  signInPassword,
+  signUp,
+  signUpCallback,
+  staffSession,
+  strictPassword,
+  tokenSearch,
+  twoFactorSignIn,
+  twoFactorTurnedOn,
+  unconfirmedAccount,
+  updatedRole,
+  userTarget,
+  verifyEmailQuery,
+}

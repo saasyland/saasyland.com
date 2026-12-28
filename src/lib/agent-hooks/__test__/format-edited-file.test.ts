@@ -1,12 +1,15 @@
 import { join } from "node:path"
-import { describe, expect, it, onTestFinished, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { FEEDBACK_EXIT_CODE, editedProjectFiles, formatCommands, formatEditedFile } from "~/src/lib/agent-hooks/format-edited-file"
-import { PACKAGE_EXECUTABLE, packageExecutable } from "~/src/lib/programs/executables"
+import { AGENT_HOOKS } from "~/src/modules/_core/constants/agent-hooks"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+
+import { editedProjectFiles, formatCommands, formatEditedFile } from "~/src/lib/agent-hooks/format-edited-file"
+import { packageExecutable } from "~/src/lib/programs/executables"
 import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
 import { captureProgramOutput, withScriptArguments } from "~/src/lib/testing/lib/program-output"
-import { type ScriptedExecutable, createScriptedExecutable } from "~/src/lib/testing/lib/scripted-executable"
+import { createScriptedExecutable } from "~/src/lib/testing/lib/scripted-executable"
 
 vi.mock(import("~/src/lib/programs/executables"), async (importOriginal) => {
   const actual = await importOriginal()
@@ -28,22 +31,14 @@ const input = ({ cwd, path }: { readonly cwd: string; readonly path: string }): 
   tool_name: "Edit",
 })
 
-interface HookRun {
-  readonly root: string
-  readonly vp: ScriptedExecutable
-}
-
-const runHook = ({ lintStatus, path }: { readonly lintStatus: number; readonly path: string }): HookRun => {
+const runHook = ({ lintStatus, path }: { readonly lintStatus: number; readonly path: string }) => {
   const root = createContentDirectory({})
   const hookInput = createContentDirectory({ [HOOK_INPUT]: JSON.stringify(input({ cwd: root, path })) })
   const vp = createScriptedExecutable({
     answers: [{ args: ["fmt"] }, { args: ["lint"], status: lintStatus, stdout: LINT_ERRORS }],
-    name: PACKAGE_EXECUTABLE.VP,
+    name: PROGRAMS.PACKAGE.VP,
   })
 
-  onTestFinished(() => {
-    vi.unstubAllEnvs()
-  })
   vi.stubEnv("CLAUDE_PROJECT_DIR", root)
   vi.mocked(packageExecutable).mockReturnValue(vp.path)
   withScriptArguments([join(hookInput, HOOK_INPUT)])
@@ -52,7 +47,7 @@ const runHook = ({ lintStatus, path }: { readonly lintStatus: number; readonly p
   return { root, vp }
 }
 
-describe("editedProjectFiles", () => {
+describe(editedProjectFiles, () => {
   it("names an edited file relative to the project, from an absolute path or one relative to the session's directory", () => {
     expect(editedProjectFiles({ input: input({ cwd: ROOT, path: `${ROOT}/${CODE_FILE}` }), root: ROOT })).toStrictEqual([CODE_FILE])
     expect(editedProjectFiles({ input: input({ cwd: `${ROOT}/src`, path: "lib/forms/email-suggestion.ts" }), root: ROOT })).toStrictEqual([
@@ -70,7 +65,7 @@ describe("editedProjectFiles", () => {
   })
 })
 
-describe("formatCommands", () => {
+describe(formatCommands, () => {
   it("formats every edited file and lints the code files, without failing on a file the configuration ignores", () => {
     expect(formatCommands(CODE_FILE)).toStrictEqual([
       ["fmt", UNMATCHED, CODE_FILE],
@@ -80,15 +75,15 @@ describe("formatCommands", () => {
   })
 })
 
-describe("formatEditedFile", () => {
+describe(formatEditedFile, () => {
   it("formats and lints an edited code file and hands the lint errors back to the agent with the feedback exit code", () => {
     const output = captureProgramOutput()
     const { root, vp } = runHook({ lintStatus: LINT_FAILURE, path: CODE_FILE })
 
-    expect(vi.mocked(packageExecutable)).toHaveBeenCalledWith({ name: PACKAGE_EXECUTABLE.VP, root })
+    expect(vi.mocked(packageExecutable)).toHaveBeenCalledWith({ name: PROGRAMS.PACKAGE.VP, root })
     expect(vp.calls()).toStrictEqual(formatCommands(CODE_FILE))
     expect(output.stderr()).toBe(`${LINT_ERRORS}\n`)
-    expect(output.exitCode()).toBe(FEEDBACK_EXIT_CODE)
+    expect(output.exitCode()).toBe(AGENT_HOOKS.FEEDBACK_EXIT_CODE)
   })
 
   it("only formats an edited file that is not code, and stays silent when the formatter passes", () => {
@@ -109,9 +104,6 @@ describe("formatEditedFile", () => {
   })
 
   it("refuses to run without the hook input file or the project folder that Claude Code passes to its hooks", () => {
-    onTestFinished(() => {
-      vi.unstubAllEnvs()
-    })
     withScriptArguments([])
 
     expect(() => {

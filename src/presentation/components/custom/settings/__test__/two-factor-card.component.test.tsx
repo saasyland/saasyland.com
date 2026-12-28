@@ -4,12 +4,12 @@ import { toast } from "sonner"
 import { encode } from "uqr"
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import { TWO_FACTOR_CODE_LENGTH } from "~/src/integrations/better-auth/auth.constants"
+import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
-import { TWO_FACTOR_MUTATION_KEYS } from "~/src/modules/two-factor/two-factor.constants"
+import { SESSION } from "~/src/modules/session/session.constants"
+import { TWO_FACTOR } from "~/src/modules/two-factor/two-factor.constants"
 import type { disableTwoFactorMutation } from "~/src/modules/two-factor/use-cases/disable-two-factor"
 import type { enableTwoFactorMutation } from "~/src/modules/two-factor/use-cases/enable-two-factor"
 import type { generateBackupCodesMutation } from "~/src/modules/two-factor/use-cases/generate-backup-codes"
@@ -17,7 +17,7 @@ import type { verifyTotpMutation } from "~/src/modules/two-factor/use-cases/veri
 
 import { fill } from "~/src/lib/testing/lib/fill"
 
-import { GITHUB_ACCOUNT, renderSettings, settingsSession } from "~/src/presentation/components/custom/settings/__test__/fixtures"
+import { GITHUB_ACCOUNT, renderSettings } from "~/src/presentation/components/custom/settings/__test__/fixtures"
 import { TwoFactorCard } from "~/src/presentation/components/custom/settings/two-factor-card"
 import { TwoFactorQrCode } from "~/src/presentation/components/custom/settings/two-factor-qr-code"
 
@@ -39,24 +39,24 @@ const disableMock = vi.hoisted(() => vi.fn<NonNullable<typeof disableTwoFactorMu
 const regenerateMock = vi.hoisted(() => vi.fn<NonNullable<typeof generateBackupCodesMutation.mutationFn>>())
 const verifyMock = vi.hoisted(() => vi.fn<NonNullable<typeof verifyTotpMutation.mutationFn>>())
 
-vi.mock(import("~/src/hooks/use-auth-redirect"), () => ({
+vi.mock(import("~/src/hooks/auth/use-auth-redirect"), () => ({
   useAuthRedirect: () => ({ finishSignIn, hrefWithRedirect: () => ROUTES.AUTH.CALLBACK, redirect: undefined }),
 }))
 vi.mock(import("~/src/modules/two-factor/use-cases/enable-two-factor"), () => ({
-  enableTwoFactorMutation: { mutationFn: enableMock, mutationKey: TWO_FACTOR_MUTATION_KEYS.ENABLE },
+  enableTwoFactorMutation: { mutationFn: enableMock, mutationKey: TWO_FACTOR.MUTATION_KEYS.ENABLE },
 }))
 vi.mock(import("~/src/modules/two-factor/use-cases/disable-two-factor"), () => ({
-  disableTwoFactorMutation: { mutationFn: disableMock, mutationKey: TWO_FACTOR_MUTATION_KEYS.DISABLE },
+  disableTwoFactorMutation: { mutationFn: disableMock, mutationKey: TWO_FACTOR.MUTATION_KEYS.DISABLE },
 }))
 vi.mock(import("~/src/modules/two-factor/use-cases/generate-backup-codes"), () => ({
-  generateBackupCodesMutation: { mutationFn: regenerateMock, mutationKey: TWO_FACTOR_MUTATION_KEYS.GENERATE_BACKUP_CODES },
+  generateBackupCodesMutation: { mutationFn: regenerateMock, mutationKey: TWO_FACTOR.MUTATION_KEYS.GENERATE_BACKUP_CODES },
 }))
 vi.mock(import("~/src/modules/two-factor/use-cases/verify-totp"), () => ({
-  verifyTotpMutation: { mutationFn: verifyMock, mutationKey: TWO_FACTOR_MUTATION_KEYS.VERIFY_TOTP },
+  verifyTotpMutation: { mutationFn: verifyMock, mutationKey: TWO_FACTOR.MUTATION_KEYS.VERIFY_TOTP },
 }))
 
 const labels = authSecurityMessages.twoFactor
-const CODE_LABEL = `Enter the code the app shows (${TWO_FACTOR_CODE_LENGTH} digits)`
+const CODE_LABEL = `Enter the code the app shows (${AUTH.LIMITS.twoFactorCodeLength} digits)`
 const PASSWORD = "SecretPass1!"
 const CODE = "123456"
 const SETUP_KEY = "TESTSECRET"
@@ -70,7 +70,8 @@ const ENABLED: Enabled = { backupCodes: [FIRST_BACKUP_CODE, "second-backup-code"
 const DISABLED: Disabled = { status: true }
 const REGENERATED: Regenerated = { backupCodes: [NEW_BACKUP_CODE], status: true }
 
-const renderCard = (twoFactorEnabled = false) => renderSettings({ session: settingsSession({ twoFactorEnabled }), ui: <TwoFactorCard /> })
+const renderCard = (twoFactorEnabled = false) =>
+  renderSettings({ session: createAuthSessionFixture({ twoFactorEnabled }), ui: <TwoFactorCard /> })
 
 const dialog = (): HTMLElement => screen.getByRole("dialog")
 
@@ -123,11 +124,11 @@ const expectLockedUntil = async ({
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
 
   await act(settle)
-  for (const launcher of launchers) {
-    await waitFor(() => {
+  await Array.fromAsync(launchers, (launcher) =>
+    waitFor(() => {
       expect(screen.getByRole("button", { name: launcher })).toBeEnabled()
-    })
-  }
+    }),
+  )
 }
 
 const expectBothLaunchersLocked = async ({
@@ -192,8 +193,8 @@ describe("two-factor card", () => {
     expect(screen.getByText(labels.off)).toBeVisible()
   })
 
-  it.each([ROLE_CODES.ADMIN, ROLE_CODES.EDITOR])("tells a %s without two-factor authentication that the console needs it", (role) => {
-    renderSettings({ session: settingsSession({ role }), ui: <TwoFactorCard /> })
+  it.each([AUTH.ROLE.ADMIN, AUTH.ROLE.EDITOR])("tells a %s without two-factor authentication that the console needs it", (role) => {
+    renderSettings({ session: createAuthSessionFixture({ role, twoFactorEnabled: false }), ui: <TwoFactorCard /> })
 
     expect(screen.getByRole("alert")).toHaveTextContent(labels.staffRequired)
     expect(screen.getByRole("button", { name: labels.enable })).toBeVisible()
@@ -201,7 +202,7 @@ describe("two-factor card", () => {
 
   it("says nothing about the console once a staff member has turned two-factor authentication on, or to a customer", () => {
     const { unmount } = renderSettings({
-      session: settingsSession({ role: ROLE_CODES.ADMIN, twoFactorEnabled: true }),
+      session: createAuthSessionFixture({ role: AUTH.ROLE.ADMIN, twoFactorEnabled: true }),
       ui: <TwoFactorCard />,
     })
 
@@ -215,7 +216,11 @@ describe("two-factor card", () => {
   })
 
   it("asks a staff member without a password to set one first, under the console notice", () => {
-    renderSettings({ accounts: [GITHUB_ACCOUNT], session: settingsSession({ role: ROLE_CODES.EDITOR }), ui: <TwoFactorCard /> })
+    renderSettings({
+      accounts: [GITHUB_ACCOUNT],
+      session: createAuthSessionFixture({ role: AUTH.ROLE.EDITOR, twoFactorEnabled: false }),
+      ui: <TwoFactorCard />,
+    })
 
     expect(screen.getByRole("alert")).toHaveTextContent(labels.staffRequired)
     expect(screen.getByText(labels.needsPassword)).toBeVisible()
@@ -326,7 +331,7 @@ describe("turning two-factor on", () => {
     await fill({ field: input, text: CODE, user })
     await user.click(verify)
     await waitFor(() => {
-      expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: SESSION_QUERY_KEYS.ALL })
+      expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: SESSION.QUERY_KEYS.ALL })
     })
 
     expect(verify).toHaveAttribute("aria-disabled", "true")
@@ -360,10 +365,10 @@ describe("turning two-factor on", () => {
     expect(toast.success).not.toHaveBeenCalledWith(labels.consoleOpen)
   })
 
-  it.each([ROLE_CODES.ADMIN, ROLE_CODES.EDITOR])(
+  it.each([AUTH.ROLE.ADMIN, AUTH.ROLE.EDITOR])(
     "sends a %s on to the console once the backup codes are saved, saying the console is open",
     async (role) => {
-      const { user } = renderSettings({ session: settingsSession({ role }), ui: <TwoFactorCard /> })
+      const { user } = renderSettings({ session: createAuthSessionFixture({ role, twoFactorEnabled: false }), ui: <TwoFactorCard /> })
       await fill({ field: await startSetup(user), text: CODE, user })
       await user.click(within(dialog()).getByRole("button", { name: labels.verify }))
       await user.click(await within(dialog()).findByRole("button", { name: labels.saved }))
@@ -426,7 +431,7 @@ describe("turning two-factor off and replacing backup codes", () => {
 
     expect(disableMock).toHaveBeenCalledExactlyOnceWith({ password: PASSWORD }, expect.anything())
     expect(toast.success).toHaveBeenCalledWith(labels.disabled)
-    expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: SESSION_QUERY_KEYS.ALL })
+    expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: SESSION.QUERY_KEYS.ALL })
   })
 
   it("creates new backup codes after the password and shows them until they are saved", async () => {
@@ -505,7 +510,7 @@ describe("two-factor requests that outlive their dialog", () => {
       user,
     })
 
-    expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: SESSION_QUERY_KEYS.ALL })
+    expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: SESSION.QUERY_KEYS.ALL })
     expect(screen.queryByText(FIRST_BACKUP_CODE)).not.toBeInTheDocument()
     expect(toast.success).not.toHaveBeenCalled()
   })

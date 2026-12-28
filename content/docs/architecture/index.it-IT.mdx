@@ -11,7 +11,7 @@ Il repository di saasyland.com è un’unica applicazione TanStack Start eseguit
 - Le **integrazioni** (`src/integrations/<vendor>`) configurano librerie e servizi di terze parti.
 - La **presentazione** (`src/presentation`) contiene le primitive shadcn, i componenti dell’applicazione, i template React Email, gli stili, il tema e il branding.
 - La **piattaforma** (`src/integrations/cloudflare-workers`, `src/lib`) è ciò su cui l’app viene compilata, controllata ed eseguita: il flusso delle richieste del Worker, i plugin di build e di sviluppo, il runtime dei test e i plugin di lint.
-- Il **codice condiviso** si trova in `src/lib` (funzioni), `src/hooks` e `src/providers`, e i **contenuti del prodotto**, come i menu, i piani di licenza e le condizioni, in `src/data`.
+- Il **codice condiviso** si trova in `src/lib` (funzioni), `src/hooks` e `src/providers`, e i valori, i tipi e gli schemi Zod che non appartengono a nessuna tabella né a nessun fornitore, come i menu, i prezzi e le unità di tempo, in `src/modules/_core`.
 
 ## Regole che danno forma al codice
 
@@ -19,7 +19,7 @@ Il repository di saasyland.com è un’unica applicazione TanStack Start eseguit
 - I componenti leggono le proprie traduzioni e i propri dati con `useTranslations`, `useSuspenseQuery` o i dati del loader della route. Le route non passano etichette o dati come props.
 - Una server function che lavora su una tabella è un caso d’uso nel modulo di quella tabella. Una server function usata da una sola route può essere definita nel file di quella route. Tutto il resto va in `src/lib`.
 - Non esistono container di dependency injection né livelli di wrapper. Importa la funzione concreta dalla cartella che la possiede.
-- Una costante usata da un solo file resta in quel file. Una costante condivisa va in un file di costanti, e i contenuti del prodotto in `src/data` (vedi [Struttura delle directory](/docs/architecture/directory-structure)).
+- Una costante usata da un solo file resta in quel file. Una costante condivisa è una voce dell’unico oggetto della sua tabella, del suo fornitore o del suo argomento in `_core` (vedi [File e nomi](/docs/conventions/files-and-naming)).
 
 ## In questa sezione
 

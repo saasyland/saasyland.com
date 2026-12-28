@@ -4,20 +4,19 @@ import { ChevronRight } from "lucide-react"
 import { Heading } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import { FOCUS_STRATEGY } from "~/src/integrations/react-aria/react-aria.constants"
+import { REACT_ARIA } from "~/src/integrations/react-aria/react-aria.constants"
 import { columnLabel } from "~/src/integrations/tanstack-table/table.columns"
-import type { DataGridFilterableColumn } from "~/src/integrations/tanstack-table/table.filters"
-import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
-import { useDataGridFilterSummary } from "~/src/hooks/use-data-grid-filter-summary"
+import { useDataGridFilterSummary } from "~/src/hooks/data-grid/use-data-grid-filter-summary"
 
 import { SelectItem, SelectList } from "~/src/presentation/components/shadcn/select"
 
-export const DataGridFilterColumnChooser = <TData extends DataGridRow>({
+export const DataGridFilterColumnChooser = <TData extends Table["row"]>({
   filterable,
   onChoose,
 }: {
-  readonly filterable: readonly DataGridFilterableColumn<TData>[]
+  readonly filterable: readonly Table<TData>["filterableColumn"][]
   readonly onChoose: (columnId: string) => void
 }): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.filters")
@@ -30,7 +29,7 @@ export const DataGridFilterColumnChooser = <TData extends DataGridRow>({
       </Heading>
       <SelectList
         aria-label={t("choose")}
-        autoFocus={FOCUS_STRATEGY.FIRST}
+        autoFocus={REACT_ARIA.FOCUS_STRATEGY.FIRST}
         onAction={(key) => {
           onChoose(String(key))
         }}

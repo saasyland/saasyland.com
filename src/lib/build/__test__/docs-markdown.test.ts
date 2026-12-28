@@ -4,11 +4,12 @@ import { dirname, join } from "node:path"
 import { afterEach, describe, expect, it } from "vite-plus/test"
 
 import { docsMarkdownPath } from "~/src/integrations/fumadocs/fumadocs.markdown-path"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { LICENSE_TIER, TIER_PRICE_SLOT } from "~/src/modules/license/license.constants"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { PRICING } from "~/src/modules/_core/constants/pricing"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { priceInHours } from "~/src/modules/license/license.pricing"
-
-import { TIER_PRICES } from "~/src/data/license"
 
 import { docsMarkdown, llmsFullText, llmsText, writeDocsMarkdown } from "~/src/lib/build/docs-markdown"
 
@@ -21,12 +22,22 @@ const page = ({ body, title = "<h1>Add a feature</h1><p>Build one end to end.</p
 const docsPage = ({ description, title }: { readonly description: string; readonly title: string }) =>
   page({ body: `<p>${title} body.</p>`, title: `<h1>${title}</h1><p>${description}</p>` })
 
-const markdownOf = ({ body, locale = "en-US" }: { readonly body: string; readonly locale?: "en-US" | "pl-PL" }) =>
-  docsMarkdown({ html: page({ body }), locale, origin: ORIGIN, pathname: PATHNAME }).markdown
+const markdownOf = ({
+  body,
+  locale = I18N.SUPPORTED_LOCALE.EN_US,
+}: {
+  readonly body: string
+  readonly locale?: typeof I18N.SUPPORTED_LOCALE.EN_US | typeof I18N.SUPPORTED_LOCALE.PL_PL
+}) => docsMarkdown({ html: page({ body }), locale, origin: ORIGIN, pathname: PATHNAME }).markdown
 
-describe("docsMarkdown", () => {
+describe(docsMarkdown, () => {
   it("writes the title and description, then the body, and leaves out the breadcrumb, the table of contents and the pager", () => {
-    const result = docsMarkdown({ html: page({ body: "<p>Start here.</p>" }), locale: "en-US", origin: ORIGIN, pathname: PATHNAME })
+    const result = docsMarkdown({
+      html: page({ body: "<p>Start here.</p>" }),
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
+      origin: ORIGIN,
+      pathname: PATHNAME,
+    })
 
     expect(result).toStrictEqual({
       description: "Build one end to end.",
@@ -37,7 +48,12 @@ describe("docsMarkdown", () => {
   })
 
   it("addresses a page of another locale at its localized URL", () => {
-    const result = docsMarkdown({ html: page({ body: "<p>Tekst.</p>" }), locale: "pl-PL", origin: ORIGIN, pathname: PATHNAME })
+    const result = docsMarkdown({
+      html: page({ body: "<p>Tekst.</p>" }),
+      locale: I18N.SUPPORTED_LOCALE.PL_PL,
+      origin: ORIGIN,
+      pathname: PATHNAME,
+    })
 
     expect(result.url).toBe(`${ORIGIN}/pl-PL${PATHNAME}`)
   })
@@ -103,12 +119,14 @@ describe("docsMarkdown", () => {
   })
 
   it("writes a tier's price and hours from the declared prices into their slots, in the page's language", () => {
-    const body = `<p>Core costs <span ${TIER_PRICE_SLOT.PRICE}="${LICENSE_TIER.CORE}"></span>, about <span ${TIER_PRICE_SLOT.HOURS}="${LICENSE_TIER.CORE}"></span> of work.</p>`
+    const body = `<p>Core costs <span ${LICENSE.TIER_PRICE_SLOT.PRICE}="${LICENSE.TIER.CORE}"></span>, about <span ${LICENSE.TIER_PRICE_SLOT.HOURS}="${LICENSE.TIER.CORE}"></span> of work.</p>`
 
     expect(markdownOf({ body })).toContain(
-      `Core costs ${new Intl.NumberFormat("en-US", { currency: "USD", style: "currency", trailingZeroDisplay: "stripIfInteger" }).format(TIER_PRICES[LICENSE_TIER.CORE])}, about ${new Intl.NumberFormat("en-US", { style: "unit", unit: "hour", unitDisplay: "long" }).format(priceInHours(TIER_PRICES[LICENSE_TIER.CORE]))} of work.`,
+      `Core costs ${new Intl.NumberFormat(I18N.SUPPORTED_LOCALE.EN_US, { currency: DEFAULT_CURRENCY.CODE, style: "currency", trailingZeroDisplay: "stripIfInteger" }).format(PRICING.TIER_PRICES[LICENSE.TIER.CORE])}, about ${new Intl.NumberFormat(I18N.SUPPORTED_LOCALE.EN_US, { style: "unit", unit: "hour", unitDisplay: "long" }).format(priceInHours(PRICING.TIER_PRICES[LICENSE.TIER.CORE]))} of work.`,
     )
-    expect(markdownOf({ body: `<p><span ${TIER_PRICE_SLOT.PRICE}="unknown">text</span></p>`, locale: "pl-PL" })).toContain("text")
+    expect(
+      markdownOf({ body: `<p><span ${LICENSE.TIER_PRICE_SLOT.PRICE}="unknown">text</span></p>`, locale: I18N.SUPPORTED_LOCALE.PL_PL }),
+    ).toContain("text")
   })
 
   it("runs a step's text and blocks together, as they read", () => {
@@ -120,13 +138,13 @@ describe("docsMarkdown", () => {
   })
 
   it("fails on a page without a docs article", () => {
-    expect(() => docsMarkdown({ html: "<p>Not a docs page</p>", locale: "en-US", origin: ORIGIN, pathname: PATHNAME })).toThrow(
-      `${ORIGIN}${PATHNAME} has no docs article with a title, a description and a body`,
-    )
+    expect(() =>
+      docsMarkdown({ html: "<p>Not a docs page</p>", locale: I18N.SUPPORTED_LOCALE.EN_US, origin: ORIGIN, pathname: PATHNAME }),
+    ).toThrow(`${ORIGIN}${PATHNAME} has no docs article with a title, a description and a body`)
     expect(() =>
       docsMarkdown({
         html: page({ body: "<p>x</p>", title: "<h1>Title</h1><div>No description</div>" }),
-        locale: "en-US",
+        locale: I18N.SUPPORTED_LOCALE.EN_US,
         origin: ORIGIN,
         pathname: PATHNAME,
       }),
@@ -151,14 +169,14 @@ describe("llms files", () => {
   })
 })
 
-describe("docsMarkdownPath", () => {
+describe(docsMarkdownPath, () => {
   it("names the Markdown file of a docs page after its localized path", () => {
-    expect(docsMarkdownPath({ locale: "en-US", pathname: PATHNAME })).toBe(`${PATHNAME}.md`)
-    expect(docsMarkdownPath({ locale: "uk-UA", pathname: "/docs" })).toBe("/uk-UA/docs.md")
+    expect(docsMarkdownPath({ locale: I18N.SUPPORTED_LOCALE.EN_US, pathname: PATHNAME })).toBe(`${PATHNAME}.md`)
+    expect(docsMarkdownPath({ locale: I18N.SUPPORTED_LOCALE.UK_UA, pathname: "/docs" })).toBe("/uk-UA/docs.md")
   })
 })
 
-describe("writeDocsMarkdown", () => {
+describe(writeDocsMarkdown, () => {
   const directories: string[] = []
 
   afterEach(async () => {
@@ -188,13 +206,13 @@ describe("writeDocsMarkdown", () => {
     })
     const listed = ["/docs/guides/add-a-feature", "/docs", "/docs/project/changelog/page/2", "/blog"].map((pathname) => ({
       canonical: `${ORIGIN}${pathname}`,
-      lang: "en-US" as const,
+      lang: I18N.SUPPORTED_LOCALE.EN_US,
     }))
 
     await writeDocsMarkdown({
       directory,
       origin: ORIGIN,
-      pages: [...listed, { canonical: `${ORIGIN}/pl-PL/docs/guides/add-a-feature`, lang: "pl-PL" }],
+      pages: [...listed, { canonical: `${ORIGIN}/pl-PL/docs/guides/add-a-feature`, lang: I18N.SUPPORTED_LOCALE.PL_PL }],
     })
     const read = (path: string) => readFile(join(directory, path), "utf8")
 

@@ -12,8 +12,8 @@ Add a database table as a src/modules/<table> folder with its Drizzle schema, co
 
 - Confirm the data needs a table of its own. Code that owns no table goes to `src/lib/<topic>/<name>.ts` or the one route that uses it, not to a new module folder.
 - Create `src/modules/<table>/` named after the table, with `<table>.constants.ts`, `<table>.schema.ts`, `<table>.zod.ts` and `<table>.types.ts` copied from `src/modules/category`.
-- Name every status, kind and column length once in `<table>.constants.ts`, together with the tuple an enum column takes and the `<TABLE>_QUERY_KEYS` and `<TABLE>_MUTATION_KEYS` that start with the module name. Keep the constants in alphabetical order, one built from others right after the last of them; `src/__test__/source-layout.test.ts` checks it.
-- Build the table from those constants: snake_case column names, a `text` primary key filled with `v7()` in the insert use case, an enum default such as `CATEGORY_KIND.CATEGORY` instead of a string, and `...timestamps()` from `src/integrations/drizzle-orm/drizzle.columns.ts` as the last entry; the modules page names the few tables that take less.
+- Name every status, kind and column length once in the one object of `<table>.constants.ts`, with the tuple an enum column takes and the `QUERY_KEYS` and `MUTATION_KEYS` entries, such as `COURSE.QUERY_KEYS`, whose keys start with the module name. The file holds no type, function or `satisfies` (`src/__test__/constants-files.test.ts`), and its entries stay in alphabetical order, one built from others right after the last of them (`src/__test__/source-layout.test.ts`).
+- Build the table from those constants: snake_case column names, a `text` primary key filled with `v7()` in the insert use case, an enum default such as `CATEGORY.KIND.CATEGORY` instead of a string, and `...timestamps()` from `src/integrations/drizzle-orm/drizzle.columns.ts` as the last entry; the modules page names the few tables that take less.
 - Export the table, and its relations if it has any, from `src/integrations/drizzle-orm/drizzle.schemas.ts`; a table missing there gets no migration.
 - Generate and apply the migration as `database-schema.md` describes; the migrations folder is under human review.
 - Write one input schema per operation in `<table>.zod.ts`, imported as `import * as zod from "zod"`, with its limits from the constants and its messages as keys of `messages/<locale>/<table>.validations.json` in every locale. Take tuples and limits from the constants file and import nothing from Drizzle or `<table>.schema.ts`, because forms load this file in the browser.
@@ -21,7 +21,7 @@ Add a database table as a src/modules/<table> folder with its Drizzle schema, co
 - Add each operation as `use-cases/<verb>-<noun>.ts` as `server-function.md` describes.
 - When the operations need a permission, add its statement to `APP_STATEMENTS` and its grants to `ROLES` in `src/integrations/better-auth/auth.access.ts`. That folder is under human review: name it, with the reason, in the commit message and the pull request, because a person reads it before the merge.
 - Describe every file beyond the standard set, such as `<table>.<concern>.ts`, on the Module catalog page, `content/docs/reference/modules.<locale>.mdx`, in every locale.
-- When the table belongs to an optional feature, name its folder in `src/lib/features/features.ts` beside the feature's other modules.
+- When the table belongs to an optional feature, name its folder in `src/modules/_core/constants/optional-feature.ts` beside the feature's other modules.
 - Add `__test__/<table>.schema.test.ts`, `<table>.zod.test.ts` and `<table>.types.test.ts`, and a test for every use case in `use-cases/__test__/`. Seed scripts, tests and e2e data import the named constants instead of repeating a stored value.
 
 ## Done when

@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 import { parse } from "yaml"
-import * as zod from "zod"
+import type * as zod from "zod"
+
+import { workflowsZodSchemas } from "~/src/modules/_core/zod/workflows"
 
 const CI_WORKFLOW = ".github/workflows/ci.yml"
 const E2E_WORKFLOW = ".github/workflows/e2e-reusable.yml"
@@ -19,21 +21,17 @@ const UNLESS_TESTED = `\${{ !${CANCELLED} && ${TESTED} != 'true' }}`
 const PASS_TESTED = 'if [[ "$TESTED" == "true" ]]; then'
 const READ_RESULTS = '"$CHECK_RESULT" != "success"'
 const UPLOADS_NOTHING = /!inputs\.already-uploaded|!inputs\.upload\b|inputs\.target == 'production'|github\.event\.pull_request\.number/u
-const WEIGHTS = /^[1-9]\d*(?::[1-9]\d*)*$/u
 
-const stepSchema = zod.looseObject({ if: zod.string().default(""), run: zod.string().default("") })
-const stepsSchema = zod.array(stepSchema).default([])
-const jobSchema = zod.looseObject({ steps: stepsSchema })
-const workflowSchema = zod.object({ jobs: zod.record(zod.string(), jobSchema) })
-const matrixSchema = zod.object({ shard: zod.array(zod.number()) })
-const shardsSchema = zod.object({ matrix: matrixSchema })
-const weightsSchema = zod.object({ PWTEST_SHARD_WEIGHTS: zod.string().regex(WEIGHTS) })
-const weightedStepSchema = zod.object({ env: weightsSchema })
+const jobOf = ({
+  id,
+  workflow,
+}: {
+  readonly id: string
+  readonly workflow: string
+}): zod.infer<typeof workflowsZodSchemas.mergeQueueJob> => {
+  const { jobs } = workflowsZodSchemas.mergeQueueWorkflow.parse(parse(readFileSync(workflow, "utf8")))
 
-const jobOf = ({ id, workflow }: { readonly id: string; readonly workflow: string }): zod.infer<typeof jobSchema> => {
-  const { jobs } = workflowSchema.parse(parse(readFileSync(workflow, "utf8")))
-
-  return jobSchema.parse(jobs[id])
+  return workflowsZodSchemas.mergeQueueJob.parse(jobs[id])
 }
 
 describe("code that the pull request already tested", () => {
@@ -91,8 +89,8 @@ describe("code that the pull request already tested", () => {
 describe("the browser test shards", () => {
   it("each have a weight, so that they take about the same time instead of holding the same number of tests", () => {
     const { steps, strategy } = jobOf({ id: "shard", workflow: E2E_WORKFLOW })
-    const { matrix } = shardsSchema.parse(strategy)
-    const { env } = weightedStepSchema.parse(steps.find(({ run }) => run.includes("playwright test")))
+    const { matrix } = workflowsZodSchemas.shards.parse(strategy)
+    const { env } = workflowsZodSchemas.weightedStep.parse(steps.find(({ run }) => run.includes("playwright test")))
 
     expect(env.PWTEST_SHARD_WEIGHTS.split(":")).toHaveLength(matrix.shard.length)
   })

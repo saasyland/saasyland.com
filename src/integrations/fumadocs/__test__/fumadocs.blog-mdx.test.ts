@@ -8,7 +8,7 @@ import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 const POSTS = globSync("content/blog/*.mdx").toSorted(codeUnitOrder)
 
-describe("postMdxProblems", () => {
+describe(postMdxProblems, () => {
   it.each(POSTS)("accepts %s", (file) => {
     const { content } = frontmatter(readFileSync(file, "utf8"))
 

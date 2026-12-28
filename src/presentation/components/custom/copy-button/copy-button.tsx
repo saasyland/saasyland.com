@@ -3,16 +3,14 @@ import type { JSX } from "react"
 import { AnimatePresence } from "motion/react"
 import * as m from "motion/react-m"
 
-import { PRESS, SWAP } from "~/src/integrations/motion/motion.constants"
+import { MOTION } from "~/src/integrations/motion/motion.constants"
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { useTransientFlag } from "~/src/hooks/use-transient-flag"
+import { useCopied } from "~/src/hooks/browser/use-copied"
 
 import { attemptAsync } from "~/src/lib/errors/result"
 
 import { CopyButtonLabel } from "~/src/presentation/components/custom/copy-button/copy-button-label"
-
-const CONFIRMATION_MS = 2000
 
 const SWAP_HIDDEN = { filter: "blur(4px)", opacity: 0 }
 const SWAP_SHOWN = { filter: "blur(0px)", opacity: 1 }
@@ -25,7 +23,7 @@ interface CopyButtonProps {
 }
 
 export const CopyButton = ({ copiedLabel, copyLabel, onCopy, value }: CopyButtonProps): JSX.Element => {
-  const [hasCopied, showCopied, hideCopied] = useTransientFlag(CONFIRMATION_MS)
+  const { hasCopied, hideCopied, showCopied } = useCopied()
 
   const copy = async (): Promise<void> => {
     const written = await attemptAsync(() => navigator.clipboard.writeText(value))
@@ -48,7 +46,7 @@ export const CopyButton = ({ copiedLabel, copyLabel, onCopy, value }: CopyButton
       onClick={() => {
         void copy()
       }}
-      transition={PRESS}
+      transition={MOTION.PRESS}
       type="button"
     >
       <AnimatePresence initial={false} mode="popLayout">
@@ -59,7 +57,7 @@ export const CopyButton = ({ copiedLabel, copyLabel, onCopy, value }: CopyButton
           initial={SWAP_HIDDEN}
           key={hasCopied ? "copied" : "copy"}
           layout="position"
-          transition={SWAP}
+          transition={MOTION.SWAP}
         >
           <CopyButtonLabel copiedLabel={copiedLabel} hasCopied={hasCopied} />
         </m.span>

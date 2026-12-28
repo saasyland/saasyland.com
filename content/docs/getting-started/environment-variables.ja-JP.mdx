@@ -25,8 +25,8 @@ openssl rand -base64 48
 一部の設定は環境変数ではなく、コードで定義されています。
 
 - `src/presentation/branding/index.ts`: アプリケーション名、`APP_DOMAIN`（正規 URL は `https://` にこのドメインを付けたもの）、プレビューのホスト `APP_PREVIEW_DOMAIN`、`workers.dev` のサブドメイン `APP_WORKERS_DEV_DOMAIN`、スラッグ `APP_SLUG`、連絡先アドレス、GitHub リポジトリ。それぞれが何の名前になるかは[自分のブランドに変更する](/docs/getting-started/rebrand)で説明しています。
-- `src/modules/_core/constants/api.ts`: プレビューと本番のホスト（`DEPLOYED_HOSTS`。`APP_PREVIEW_DOMAIN` と `APP_DOMAIN` から読み取り）。Better Auth とニュースレターのリンクがこれらのホストを受け付け（`requestHostsForMode`、`src/integrations/cloudflare-workers/workers.hosts.ts`）、デプロイスクリプトがデプロイ後に確認します。
-- `cloudflare.config.ts`: 各モードの Worker とその名前、カスタムドメイン（`src/integrations/cloudflare-workers/__test__/workers.config.test.ts` が `DEPLOYED_HOSTS` と一致することを確認）、D1 と KV の ID、R2 のバケット名。
+- `src/modules/_core/constants/environment.ts`: プレビューと本番のホスト（`ENVIRONMENT.DEPLOYED_HOSTS`。`APP_PREVIEW_DOMAIN` と `APP_DOMAIN` から読み取り）。Better Auth とニュースレターのリンクがこれらのホストを受け付け（`requestHostsForMode`、`src/integrations/cloudflare-workers/workers.hosts.ts`）、デプロイスクリプトがデプロイ後に確認します。
+- `src/integrations/cloudflare-workers/workers.constants.ts`: 各モードの Worker の名前、D1 と KV の ID、R2 のバケット名。`cloudflare.config.ts` はこれらから各モードの Worker とそのカスタムドメインを組み立て、`src/integrations/cloudflare-workers/__test__/workers.config.test.ts` がドメインを `ENVIRONMENT.DEPLOYED_HOSTS` と一致させます。
 
 ## プロバイダーのコールバック
 

@@ -16,6 +16,7 @@
       "@saasyland/stack": ["./node_modules/@saasyland/stack/dist/index.d.mts"],
       "@saasyland/stack/cli": ["./node_modules/@saasyland/stack/dist/cli.d.mts"],
       "lucide-react": ["./node_modules/lucide-react"],
+      "use-intl": ["./node_modules/use-intl"],
       "~/*": ["../*"]
     },
     "allowImportingTsExtensions": true

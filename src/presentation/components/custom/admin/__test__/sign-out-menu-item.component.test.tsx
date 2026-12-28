@@ -3,15 +3,16 @@ import userEvent from "@testing-library/user-event"
 import { Menu } from "react-aria-components"
 import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
+import { ACCOUNT } from "~/src/modules/account/account.constants"
 import type { signOutUserMutation } from "~/src/modules/account/use-cases/sign-out-user"
 
 import { present } from "~/src/lib/testing/lib/present"
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { SignOutMenuItem } from "~/src/presentation/components/custom/admin/sign-out-menu-item"
 
@@ -22,10 +23,10 @@ type SignOut = NonNullable<typeof signOutUserMutation.mutationFn>
 
 const signOut = vi.hoisted(() => vi.fn<SignOut>())
 vi.mock(import("~/src/modules/account/use-cases/sign-out-user"), () => ({
-  signOutUserMutation: { mutationFn: signOut, mutationKey: ACCOUNT_MUTATION_KEYS.SIGN_OUT },
+  signOutUserMutation: { mutationFn: signOut, mutationKey: ACCOUNT.MUTATION_KEYS.SIGN_OUT },
 }))
 
-const messages = getTestMessages("en-US")
+const messages = getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)
 const labels = authSessionMessages
 
 beforeEach(() => {
@@ -35,8 +36,6 @@ beforeEach(() => {
   vi.spyOn(toast, "dismiss").mockReturnValue(0)
 })
 
-afterEach(() => vi.restoreAllMocks())
-
 const renderSignOut = () => {
   const router = createTestRouter()
   const navigate = vi.spyOn(router, "navigate").mockResolvedValue()
@@ -44,7 +43,7 @@ const renderSignOut = () => {
   const result = renderWithRouter({
     router,
     ui: (
-      <IntlProvider locale="en-US" messages={messages}>
+      <IntlProvider locale={I18N.SUPPORTED_LOCALE.EN_US} messages={messages}>
         <Menu aria-label="Account">
           <SignOutMenuItem />
         </Menu>
@@ -75,13 +74,13 @@ describe("sign out", () => {
       await pending.promise
     })
     await waitFor(() => {
-      expect(navigate).toHaveBeenCalledExactlyOnceWith({ replace: true, to: ROUTES.AUTH.SIGN_IN })
+      expect(toast.success).toHaveBeenCalledWith(labels.signedOut)
     })
 
+    expect(navigate).toHaveBeenCalledExactlyOnceWith({ replace: true, to: ROUTES.AUTH.SIGN_IN })
     expect(queryClient.getQueryCache().getAll()).toHaveLength(0)
     expect(clearCache).toHaveBeenCalledOnce()
     expect(toast.dismiss).toHaveBeenCalledOnce()
-    expect(toast.success).toHaveBeenCalledWith(labels.signedOut)
     expect(vi.mocked(toast.dismiss).mock.invocationCallOrder[0]).toBeLessThan(present(vi.mocked(toast.success).mock.invocationCallOrder[0]))
   })
 

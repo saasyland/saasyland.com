@@ -5,14 +5,14 @@ import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
-import { COMPARISON_GROUP } from "~/src/data/blog"
+import { BLOG } from "~/src/modules/_core/constants/blog"
 
 import { blogPostLink } from "~/src/lib/blog/blog-link"
 import { comparedPostsQuery } from "~/src/lib/blog/compared-posts"
 
-const COMPARISON_GROUPS = [COMPARISON_GROUP.KITS, COMPARISON_GROUP.STACK] as const
+const COMPARISON_GROUPS = [BLOG.COMPARISON_GROUP.KITS, BLOG.COMPARISON_GROUP.STACK] as const
 
 export const ComparedPosts = (): JSX.Element | undefined => {
   const t = useTranslations("pages.landing.compare.content")

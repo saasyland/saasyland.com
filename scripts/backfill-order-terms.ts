@@ -4,26 +4,25 @@ import { and, asc, eq, isNull } from "drizzle-orm"
 import { readFile } from "node:fs/promises"
 import process from "node:process"
 import { parseEnv } from "node:util"
-import * as zod from "zod"
 
 import { d1Database } from "~/src/integrations/cloudflare-d1/d1.database"
-import { POLAR_SERVER } from "~/src/integrations/polar/polar.boot"
 import { askPolarWithinLimit } from "~/src/integrations/polar/polar.rate-limit"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
-import { polarOrderTerms } from "~/src/modules/order/order.polar"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
 import { order } from "~/src/modules/order/order.schema"
+import { polarOrderTerms } from "~/src/modules/order/order.utils"
 
 import { attemptAsync } from "~/src/lib/errors/result"
-import { FAILURE_EXIT_CODE, parsedArguments } from "~/src/lib/programs/executables"
+import { parsedArguments } from "~/src/lib/programs/executables"
+
+import { scriptsZodSchemas } from "~/scripts/scripts.zod"
 
 const [environment] = parsedArguments({
-  schema: zod.tuple([zod.enum(ENVIRONMENT)]),
+  schema: scriptsZodSchemas.environmentArgument,
   usage: "orders:backfill:<local|preview|production>",
 })
 
-const settingsSchema = zod.object({ POLAR_ACCESS_TOKEN: zod.string().trim().nonempty(), POLAR_SERVER: zod.enum(POLAR_SERVER) })
-const settings = settingsSchema.parse(parseEnv(await readFile(`.env.${environment}`, "utf8")))
+const settings = scriptsZodSchemas.polarSettings.parse(parseEnv(await readFile(`.env.${environment}`, "utf8")))
 
 const orders = createOrdersService(createPolarCore({ accessToken: settings.POLAR_ACCESS_TOKEN, environment: settings.POLAR_SERVER }))
 const database = d1Database(environment)
@@ -61,7 +60,7 @@ const backfill = async (): Promise<void> => {
   process.stdout.write(`Copied ${pending.length - remaining} of ${pending.length} orders. ${remaining} still have no copy.\n`)
 
   if (remaining > 0) {
-    process.exitCode = FAILURE_EXIT_CODE
+    process.exitCode = PROGRAMS.EXIT_CODE.FAILURE
   }
 }
 

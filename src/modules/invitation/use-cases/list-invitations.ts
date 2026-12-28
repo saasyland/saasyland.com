@@ -6,7 +6,7 @@ import { alias } from "drizzle-orm/sqlite-core"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { INVITATION_QUERY_KEYS } from "~/src/modules/invitation/invitation.constants"
+import { INVITATION } from "~/src/modules/invitation/invitation.constants"
 import { invitation } from "~/src/modules/invitation/invitation.schema"
 import { invitationStatus, unansweredInvitation } from "~/src/modules/invitation/invitation.utils"
 import { user } from "~/src/modules/user/user.schema"
@@ -45,4 +45,4 @@ export const listInvitations = createServerFn({ method: "GET" })
     }))
   })
 
-export const listInvitationsQuery = queryOptions({ queryFn: () => listInvitations(), queryKey: INVITATION_QUERY_KEYS.LIST })
+export const listInvitationsQuery = queryOptions({ queryFn: () => listInvitations(), queryKey: INVITATION.QUERY_KEYS.LIST })

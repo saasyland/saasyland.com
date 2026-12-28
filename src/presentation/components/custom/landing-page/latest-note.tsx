@@ -1,13 +1,13 @@
 import type { JSX } from "react"
 
-import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
+import type { Fumadocs } from "~/src/integrations/fumadocs/fumadocs.types"
 
 import { HighlightContent } from "~/src/presentation/components/custom/highlight/highlight-content"
 import { HighlightItem } from "~/src/presentation/components/custom/highlight/highlight-item"
 import { NoteFacts } from "~/src/presentation/components/custom/landing-page/note-facts"
 import { NoteTitleLink } from "~/src/presentation/components/custom/landing-page/note-title-link"
 
-export const LatestNote = ({ post }: { readonly post: BlogPostSummary }): JSX.Element => (
+export const LatestNote = ({ post }: { readonly post: Fumadocs["blogPostSummary"] }): JSX.Element => (
   <HighlightItem className="group" id={post.url}>
     <HighlightContent className="px-4 py-6 lg:px-5">
       <NoteFacts post={post} />

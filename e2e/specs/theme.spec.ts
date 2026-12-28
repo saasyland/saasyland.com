@@ -3,7 +3,7 @@ import { THEME } from "~/src/modules/_core/constants/theme"
 import { expect, test } from "~/e2e/fixtures/test"
 
 test("documentation theme selector changes and persists the selected theme", async ({ appPage, origin, page }) => {
-  await page.context().addCookies([{ name: THEME.COOKIE_NAME, url: origin, value: "dark" }])
+  await page.context().addCookies([{ name: THEME.COOKIE_NAME, url: origin, value: THEME.NAME.DARK }])
   await page.goto("/docs/getting-started")
   await appPage.waitForAppReady()
   await page.getByRole("button", { name: /Dark/u }).click()
@@ -15,7 +15,7 @@ test("documentation theme selector changes and persists the selected theme", asy
 
       return cookies.find(({ name }) => name === THEME.COOKIE_NAME)?.value
     })
-    .toBe("light")
+    .toBe(THEME.NAME.LIGHT)
   await page.reload()
   await appPage.waitForAppReady()
   await expect(page.getByRole("button", { name: /Light/u })).toBeVisible()

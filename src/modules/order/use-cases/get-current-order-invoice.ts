@@ -3,19 +3,19 @@ import { createServerFn } from "@tanstack/react-start"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 
-import { ORDER_QUERY_KEYS } from "~/src/modules/order/order.constants"
-import { ownedOrderInvoice } from "~/src/modules/order/order.invoice"
+import { ORDER } from "~/src/modules/order/order.constants"
+import { ownedOrderInvoice } from "~/src/modules/order/order.server"
 import type { Order } from "~/src/modules/order/order.types"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 
 export const getCurrentOrderInvoice = createServerFn({ method: "GET" })
   .middleware([authorized()])
-  .validator((input: Order["getCurrentOrderInvoice"]) => orderZodSchemas.getCurrentOrderInvoice.parse(input))
+  .validator((input: Order["orderIdInput"]) => orderZodSchemas.orderIdInput.parse(input))
   .handler(({ context, data: { orderId } }) => ownedOrderInvoice({ orderId, userId: context.auth.user.id }))
 
-export const currentOrderInvoiceQuery = (input: Order["getCurrentOrderInvoice"]) =>
+export const currentOrderInvoiceQuery = (input: Order["orderIdInput"]) =>
   queryOptions({
     gcTime: 0,
     queryFn: () => getCurrentOrderInvoice({ data: input }),
-    queryKey: [...ORDER_QUERY_KEYS.CURRENT_INVOICE, input],
+    queryKey: [...ORDER.QUERY_KEYS.CURRENT_INVOICE, input],
   })

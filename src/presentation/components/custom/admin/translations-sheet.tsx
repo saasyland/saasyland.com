@@ -4,9 +4,10 @@ import { Filter, Languages, Search } from "lucide-react"
 import { useFilter } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import type { FormLocale } from "~/src/hooks/use-form-locale"
+import type { FormLanguagesState } from "~/src/modules/_core/types/form-languages-state"
 
 import { isFilled } from "~/src/lib/forms/localized-form"
 
@@ -28,28 +29,22 @@ import { TranslationState } from "~/src/presentation/components/custom/admin/tra
 
 const SOURCE_FIRST = [I18N.DEFAULT_LOCALE, ...I18N.SUPPORTED_LOCALES.filter((locale) => locale !== I18N.DEFAULT_LOCALE)]
 
-interface Translation<TText extends string> {
-  readonly label: string
-  readonly language: SupportedLocale
-  readonly text: TText
-}
-
 interface TranslationsSheetProps<TText extends string> {
-  readonly children: (translation: Translation<TText>) => ReactNode
+  readonly children: (translation: { readonly label: string; readonly language: I18n["locale"]; readonly text: TText }) => ReactNode
   readonly fields: readonly { readonly id: TText; readonly label: string }[]
-  readonly languages: FormLocale<TText>
+  readonly languages: FormLanguagesState<TText>
 }
 
 export const TranslationsSheet = <TText extends string>({ children, fields, languages }: TranslationsSheetProps<TText>): JSX.Element => {
   const t = useTranslations()
   const [query, setQuery] = useState("")
-  const [shown, setShown] = useState<ReadonlyMap<TText, ReadonlySet<SupportedLocale>>>()
+  const [shown, setShown] = useState<ReadonlyMap<TText, ReadonlySet<I18n["locale"]>>>()
 
   const { contains } = useFilter({ sensitivity: "base" })
 
-  const missingIn = (field: TText): readonly SupportedLocale[] =>
+  const missingIn = (field: TText): readonly I18n["locale"][] =>
     I18N.SUPPORTED_LOCALES.filter((locale) => !isFilled({ locale, value: languages.texts[field] }))
-  const rowsOf = (field: TText): readonly SupportedLocale[] =>
+  const rowsOf = (field: TText): readonly I18n["locale"][] =>
     SOURCE_FIRST.filter(
       (locale) => (shown?.get(field)?.has(locale) ?? true) && (contains(t(`locales.${locale}`), query) || contains(locale, query)),
     )

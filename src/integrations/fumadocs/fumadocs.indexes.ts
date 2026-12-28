@@ -11,35 +11,25 @@ import { globSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 import remarkMdx from "remark-mdx"
-import * as zod from "zod"
+import type * as zod from "zod"
 
 import { listChangelogEntries } from "~/src/integrations/fumadocs/fumadocs.changelog"
-import {
-  BLOG_DIRECTORY,
-  BLOG_FILES,
-  DOCS_DIRECTORY,
-  DOCS_FILES,
-  META_FILE_EXTENSION,
-  SLUG_SEPARATOR,
-  WORDS_PER_MINUTE,
-} from "~/src/integrations/fumadocs/fumadocs.constants"
+import { FUMADOCS } from "~/src/integrations/fumadocs/fumadocs.constants"
 import { i18n } from "~/src/integrations/fumadocs/fumadocs.i18n"
 import { docsIcon } from "~/src/integrations/fumadocs/fumadocs.icons"
-import { blogSchema, docsSchema } from "~/src/integrations/fumadocs/fumadocs.schema"
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { fumadocsZodSchemas } from "~/src/integrations/fumadocs/fumadocs.zod"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { type PageDates, pageDates } from "~/src/lib/build/page-dates"
+import type { Seo } from "~/src/modules/_core/types/seo"
+
+import { pageDates } from "~/src/lib/build/page-dates"
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 import { ROUTES } from "~/src/routes"
 
 const MDX_PLUGINS = [remarkMdx]
 const DOCS_MDX_PLUGINS = [remarkMdx, remarkSteps]
-
-const sectionSchema = zod.string().optional()
-const breadcrumbsSchema = zod.array(zod.object({ name: zod.string(), url: zod.string() }))
-const isoDateSchema = zod.union([zod.string(), zod.date().transform((date) => date.toISOString())])
-const tocSchema = zod.array(zod.object({ depth: zod.number(), title: zod.string(), url: zod.string() }))
 
 interface ContentFile {
   readonly path: string
@@ -51,10 +41,6 @@ interface Content {
 }
 
 type MetaFileData = zod.infer<typeof metaSchema>
-
-interface DocsPageData extends Content, zod.infer<typeof docsSchema> {}
-
-interface BlogPageData extends Content, zod.infer<typeof blogSchema> {}
 
 const readContent = ({
   directory,
@@ -71,46 +57,58 @@ const readContent = ({
       .map(async (path) => ({ path, source: await readFile(join(root, directory, path), "utf8") })),
   )
 
-const toDocsFile = ({ path, source }: ContentFile): StaticSource<{ metaData: MetaFileData; pageData: DocsPageData }>["files"][number] => {
-  if (path.endsWith(META_FILE_EXTENSION)) {
+const toDocsFile = ({
+  path,
+  source,
+}: ContentFile): StaticSource<{
+  metaData: MetaFileData
+  pageData: Content & zod.infer<typeof fumadocsZodSchemas.docs>
+}>["files"][number] => {
+  if (path.endsWith(FUMADOCS.META_FILE_EXTENSION)) {
     return { data: metaSchema.parse(JSON.parse(source)), path, type: "meta" }
   }
 
   const { content, data } = frontmatter(source)
 
-  return { data: { ...docsSchema.parse(data), content }, path, type: "page" }
+  return { data: { ...fumadocsZodSchemas.docs.parse(data), content }, path, type: "page" }
 }
 
-const toBlogFile = ({ path, source }: ContentFile): StaticSource<{ metaData: MetaFileData; pageData: BlogPageData }>["files"][number] => {
+const toBlogFile = ({
+  path,
+  source,
+}: ContentFile): StaticSource<{
+  metaData: MetaFileData
+  pageData: Content & zod.infer<typeof fumadocsZodSchemas.blog>
+}>["files"][number] => {
   const { content, data } = frontmatter(source)
 
-  return { data: { ...blogSchema.parse(data), content }, path, type: "page" }
+  return { data: { ...fumadocsZodSchemas.blog.parse(data), content }, path, type: "page" }
 }
 
 const createDocsSource = async (root: string) => {
-  const files = await readContent({ directory: DOCS_DIRECTORY, pattern: DOCS_FILES, root })
+  const files = await readContent({ directory: FUMADOCS.DOCS.DIRECTORY, pattern: FUMADOCS.DOCS.FILES, root })
 
   return loader({ baseUrl: ROUTES.DOCS.INDEX, i18n, icon: docsIcon, source: { files: files.map((file) => toDocsFile(file)) } })
 }
 
 const createBlogSource = async (root: string) => {
-  const files = await readContent({ directory: BLOG_DIRECTORY, pattern: BLOG_FILES, root })
+  const files = await readContent({ directory: FUMADOCS.BLOG.DIRECTORY, pattern: FUMADOCS.BLOG.FILES, root })
 
   return loader({ baseUrl: ROUTES.BLOG.INDEX, i18n, source: { files: files.map((file) => toBlogFile(file)) } })
 }
 
 type DocsSource = Awaited<ReturnType<typeof createDocsSource>>
 
-export const readingTimeMinutes = ({ content, locale }: { readonly content: string; readonly locale: SupportedLocale }): number => {
+export const readingTimeMinutes = ({ content, locale }: { readonly content: string; readonly locale: I18n["locale"] }): number => {
   const segmenter = new Intl.Segmenter(locale, { granularity: "word" })
   const words = structure(content, MDX_PLUGINS)
     .contents.flatMap((record) => Array.from(segmenter.segment(record.content), ({ isWordLike }) => isWordLike))
     .filter((isWordLike) => isWordLike === true)
 
-  return Math.max(1, Math.round(words.length / WORDS_PER_MINUTE))
+  return Math.max(1, Math.round(words.length / FUMADOCS.WORDS_PER_MINUTE))
 }
 
-export const tableOfContents = async (content: string) => tocSchema.parse(await getTableOfContents(content, MDX_PLUGINS))
+export const tableOfContents = async (content: string) => fumadocsZodSchemas.toc.parse(await getTableOfContents(content, MDX_PLUGINS))
 
 const placeOf = ({ title, tree, url }: { readonly title: string; readonly tree: Root; readonly url: string }) => {
   const folders = getBreadcrumbItems(url, tree)
@@ -118,13 +116,13 @@ const placeOf = ({ title, tree, url }: { readonly title: string; readonly tree: 
   const trail = [{ name: tree.name, url: ROUTES.DOCS.INDEX }, ...folders, { name: title, url }]
   const names = new Map<string, string>()
 
-  for (const crumb of breadcrumbsSchema.parse(trail.filter((item) => typeof item.url === "string"))) {
+  for (const crumb of fumadocsZodSchemas.breadcrumbs.parse(trail.filter((item) => typeof item.url === "string"))) {
     names.set(crumb.url, names.get(crumb.url) ?? crumb.name)
   }
 
   return {
     breadcrumbs: Array.from(names, ([pathname, name]) => ({ name, pathname })),
-    section: sectionSchema.parse(parent?.name),
+    section: fumadocsZodSchemas.section.parse(parent?.name),
   }
 }
 
@@ -132,8 +130,8 @@ const buildDocsIndex = async ({
   dateOf,
   locale,
   source,
-}: Partial<PageDates> & {
-  readonly locale: SupportedLocale
+}: Partial<Seo["pageDates"]> & {
+  readonly locale: I18n["locale"]
   readonly source: DocsSource
 }) => {
   const tree = source.getPageTree(locale)
@@ -141,7 +139,7 @@ const buildDocsIndex = async ({
   return {
     pages: Object.fromEntries(
       source.getPages(locale).map((page) => [
-        page.slugs.join(SLUG_SEPARATOR),
+        page.slugs.join(FUMADOCS.SLUG_SEPARATOR),
         {
           ...placeOf({ title: page.data.title, tree, url: page.url }),
           description: page.data.description ?? "",
@@ -159,17 +157,9 @@ const buildDocsIndex = async ({
   }
 }
 
-export type DocsIndex = Awaited<ReturnType<typeof buildDocsIndex>>
-
-export type DocsPages = DocsIndex["pages"]
-
-export type DocsPage = DocsPages[string]
-
-export type DocsNavigation = Pick<DocsIndex, "tree">
-
 interface BlogIndexOptions {
   readonly coverSrcSet: (image?: string) => Promise<string>
-  readonly locale: SupportedLocale
+  readonly locale: I18n["locale"]
 }
 
 const buildBlogIndex = ({
@@ -186,7 +176,7 @@ const buildBlogIndex = ({
       .toSorted((first, second) => new Date(second.data.date).getTime() - new Date(first.data.date).getTime())
       .map(async ({ data, path, url }) => ({
         author: data.author,
-        date: isoDateSchema.parse(data.date),
+        date: fumadocsZodSchemas.isoDate.parse(data.date),
         description: data.description,
         image: data.image,
         imageAlt: data.imageAlt,
@@ -196,20 +186,16 @@ const buildBlogIndex = ({
         path,
         readingTimeMinutes: readingTimeMinutes({ content: data.content, locale }),
         summary: data.excerpt ?? data.description,
-        tags: data.tags ?? [],
+        tags: data.tags,
         title: data.title,
         toc: await tableOfContents(data.content),
-        updated: isoDateSchema.optional().parse(data.updated),
+        updated: fumadocsZodSchemas.isoDate.optional().parse(data.updated),
         url,
       })),
   )
 
-export type BlogIndex = Awaited<ReturnType<typeof buildBlogIndex>>
-
-export type BlogPost = BlogIndex[number]
-
 const withName = ({ name, path }: { readonly name: unknown; readonly path: readonly string[] }): readonly string[] =>
-  typeof name === "string" && name !== "" ? [...path, name] : path
+  typeof name === "string" ? [...path, name].filter(Boolean) : path
 
 export const collectBreadcrumbs = ({
   breadcrumbs = new Map<string, readonly string[]>(),
@@ -244,7 +230,7 @@ const buildSearchIndex = async ({
   root,
   source,
 }: {
-  readonly locale: SupportedLocale
+  readonly locale: I18n["locale"]
   readonly root: string
   readonly source: DocsSource
 }) => {
@@ -268,10 +254,8 @@ export const createContentIndexes = async ({ dated = false, root }: { readonly d
 
   return {
     blog: (options: BlogIndexOptions) => buildBlogIndex({ ...options, source: blogSource }),
-    docs: (locale: SupportedLocale) => buildDocsIndex({ ...dating, locale, source: docsSource }),
+    docs: (locale: I18n["locale"]) => buildDocsIndex({ ...dating, locale, source: docsSource }),
     locales: I18N.SUPPORTED_LOCALES,
-    search: (locale: SupportedLocale) => buildSearchIndex({ locale, root, source: docsSource }),
+    search: (locale: I18n["locale"]) => buildSearchIndex({ locale, root, source: docsSource }),
   }
 }
-
-export type ContentIndexes = Awaited<ReturnType<typeof createContentIndexes>>

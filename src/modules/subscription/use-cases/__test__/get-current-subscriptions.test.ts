@@ -1,10 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { POLAR_RECURRING_INTERVAL, POLAR_SUBSCRIPTION_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { TESTING } from "~/src/modules/_core/constants/testing"
 import { subscriptionRow } from "~/src/modules/subscription/__test__/fixtures/subscription"
 import { subscription } from "~/src/modules/subscription/subscription.schema"
 import { currentSubscriptionsQuery } from "~/src/modules/subscription/use-cases/get-current-subscriptions"
@@ -21,13 +23,13 @@ const MONTHLY = subscriptionRow({ currentPeriodEnd: new Date("2026-12-16T10:00:0
 const YEARLY_ENDED = subscriptionRow({
   amount: 19_000,
   cancelAtPeriodEnd: true,
-  currency: "eur",
+  currency: TESTING.POLAR_CURRENCY.EURO,
   currentPeriodEnd: new Date("2026-05-01T10:00:00.000Z"),
   endedAt: new Date("2026-05-01T10:00:00.000Z"),
   id: "sub_yearly",
   productName: "Yearly plan",
-  recurringInterval: POLAR_RECURRING_INTERVAL.YEAR,
-  status: POLAR_SUBSCRIPTION_STATUS.CANCELED,
+  recurringInterval: POLAR.RECURRING_INTERVAL.YEAR,
+  status: POLAR.SUBSCRIPTION_STATUS.CANCELED,
   userId: BUYER_ID,
 })
 
@@ -43,13 +45,9 @@ beforeEach(async () => {
   await db.insert(subscription).values([YEARLY_ENDED, OTHER, MONTHLY])
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe("get-current-subscriptions", () => {
+describe("getCurrentSubscriptions", () => {
   it("lists the signed-in account's own subscriptions, the latest period first, with their price per interval", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER, userId: BUYER_ID })
+    signInAs({ id: BUYER_ID, role: AUTH.ROLE.CUSTOMER })
 
     await expect(executeQuery(currentSubscriptionsQuery)).resolves.toStrictEqual({
       subscriptions: [
@@ -58,22 +56,22 @@ describe("get-current-subscriptions", () => {
           currentPeriodEnd: MONTHLY.currentPeriodEnd,
           endedAt: null,
           id: MONTHLY.id,
-          price: { amount: 29, currency: "USD" },
+          price: { amount: 29, currency: DEFAULT_CURRENCY.CODE },
           productName: MONTHLY.productName,
-          recurringInterval: POLAR_RECURRING_INTERVAL.MONTH,
+          recurringInterval: POLAR.RECURRING_INTERVAL.MONTH,
           recurringIntervalCount: 1,
-          status: POLAR_SUBSCRIPTION_STATUS.ACTIVE,
+          status: POLAR.SUBSCRIPTION_STATUS.ACTIVE,
         },
         {
           cancelAtPeriodEnd: true,
           currentPeriodEnd: YEARLY_ENDED.currentPeriodEnd,
           endedAt: YEARLY_ENDED.endedAt,
           id: YEARLY_ENDED.id,
-          price: { amount: 190, currency: "EUR" },
+          price: { amount: 190, currency: TESTING.CURRENCY.EURO },
           productName: "Yearly plan",
-          recurringInterval: POLAR_RECURRING_INTERVAL.YEAR,
+          recurringInterval: POLAR.RECURRING_INTERVAL.YEAR,
           recurringIntervalCount: 1,
-          status: POLAR_SUBSCRIPTION_STATUS.CANCELED,
+          status: POLAR.SUBSCRIPTION_STATUS.CANCELED,
         },
       ],
     })

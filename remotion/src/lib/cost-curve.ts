@@ -1,10 +1,10 @@
-import { LANDING_VIDEO_SIZES } from "../../../src/data/landing-videos"
+import { LANDING_VIDEOS } from "../../../src/modules/_core/constants/landing-videos"
 
 import { interpolate } from "remotion"
 
 import { CLAMP, EASE, FPS } from "../timing"
 
-const SIZE = LANDING_VIDEO_SIZES["cost-curve"]
+const SIZE = LANDING_VIDEOS.SIZES["cost-curve"]
 const PADDING = 52
 
 export const CHART = { BOTTOM: SIZE.height - PADDING - 46, LEFT: PADDING, RIGHT: SIZE.width - PADDING, TOP: 214 } as const

@@ -2,25 +2,32 @@ import type { ComponentProps, JSX } from "react"
 
 import { Link } from "@tanstack/react-router"
 
-import { useHashScroll } from "~/src/hooks/use-hash-scroll"
+import type { SiteNavigation } from "~/src/modules/_core/types/site-navigation"
 
-import type { SiteEntry } from "~/src/data/navigation.constants"
+import { useHashScroll } from "~/src/hooks/site/use-hash-scroll"
 
 import { followAttributes } from "~/src/lib/seo/seo"
 
 import { SiteEntryLabel } from "~/src/presentation/components/custom/navigation/site-entry-label"
 
 interface SiteEntryLinkProps extends Omit<ComponentProps<typeof Link>, "activeOptions" | "hash" | "to"> {
-  readonly entry: SiteEntry
+  readonly entry: SiteNavigation["link"]
 }
 
 export const SiteEntryLink = ({ children, entry, ...props }: SiteEntryLinkProps): JSX.Element => {
   const hashScroll = useHashScroll()
 
-  const { hash = "", to } = entry
+  const { hash, to } = entry
 
   return (
-    <Link {...followAttributes(to)} {...hashScroll(to)} {...props} activeOptions={{ includeHash: hash !== "" }} hash={hash} to={to}>
+    <Link
+      {...followAttributes(to)}
+      {...hashScroll(to)}
+      {...props}
+      {...(hash && { hash })}
+      activeOptions={{ includeHash: Boolean(hash) }}
+      to={to}
+    >
       {(state) => (
         <>
           <SiteEntryLabel entry={entry} />

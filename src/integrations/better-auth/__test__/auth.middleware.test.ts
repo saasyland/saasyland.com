@@ -1,33 +1,34 @@
 import { createServerFn } from "@tanstack/react-start"
 import { getRequest } from "@tanstack/react-start/server"
 import { APIError } from "better-auth/api"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
-import * as zod from "zod"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import type * as zod from "zod"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { authorized, clientAddress, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { COUNTRY_HEADER, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 import { AppError } from "~/src/modules/_core/utils/errors"
-import { SECURITY_OUTCOME } from "~/src/modules/audit-log/audit-log.constants"
-import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
-import { withinRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
+import { ACCOUNT } from "~/src/modules/account/account.constants"
+import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
+import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
+import { withinRateLimit } from "~/src/modules/rate-limit/rate-limit.server"
 import { getCurrentSession } from "~/src/modules/session/use-cases/get-current-session"
 import { getUser } from "~/src/modules/user/use-cases/get-user"
 import { getUsers } from "~/src/modules/user/use-cases/get-users"
 
 import { withRequest } from "~/src/lib/http/with-request"
+import { signInAs, signOut } from "~/src/lib/testing/lib/session"
 
 beforeEach(() => {
-  vi.mocked(getRequest).mockImplementation(() => new Request("http://localhost/app"))
+  vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/app"))
 })
-
-afterEach(() => vi.restoreAllMocks())
 
 describe("server function request middleware", () => {
   it("returns data on success", async () => {
@@ -49,7 +50,7 @@ describe("server function request middleware", () => {
   })
 
   it("maps Better Auth errors to their translation key behind authorized and withRateLimit", async () => {
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture())
+    signInAs()
     const action = createServerFn()
       .middleware([authorized()])
       .handler(() => {
@@ -93,7 +94,7 @@ describe("server function request middleware", () => {
 
   it("rejects invalid input before the handler runs", async () => {
     const handler = vi.fn<() => string>(() => "done")
-    const schema = zod.object({ email: zod.email() })
+    const schema = testingZodSchemas.emailForm
     const action = createServerFn()
       .middleware([withRequest])
       .validator((input: zod.input<typeof schema>) => schema.parse(input))
@@ -107,7 +108,7 @@ describe("server function request middleware", () => {
 describe("authorization middleware", () => {
   it("reads the route's session from the cookie and shares one read from session storage across a request's permission checks", async () => {
     vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/admin"))
-    const session = createAuthSessionFixture({ role: ROLE_CODES.ADMIN })
+    const session = createAuthSessionFixture({ role: AUTH.ROLE.ADMIN })
     const getSession = vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
     await getCurrentSession()
     const action = createServerFn()
@@ -121,7 +122,7 @@ describe("authorization middleware", () => {
   })
 
   it("rejects signed-out callers", async () => {
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(null)
+    signOut()
 
     await expect(
       createServerFn()
@@ -131,7 +132,7 @@ describe("authorization middleware", () => {
   })
 
   it("rejects roles without permission", async () => {
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER }))
+    signInAs({ role: AUTH.ROLE.CUSTOMER })
 
     await expect(
       createServerFn()
@@ -141,12 +142,12 @@ describe("authorization middleware", () => {
   })
 
   it.each([
-    { code: ERROR_CODES.FORBIDDEN, role: ROLE_CODES.CUSTOMER, twoFactorEnabled: false },
-    { code: ERROR_CODES.TWO_FACTOR_REQUIRED, role: ROLE_CODES.EDITOR, twoFactorEnabled: false },
+    { code: ERROR_CODES.FORBIDDEN, role: AUTH.ROLE.CUSTOMER, twoFactorEnabled: false },
+    { code: ERROR_CODES.TWO_FACTOR_REQUIRED, role: AUTH.ROLE.EDITOR, twoFactorEnabled: false },
   ])("logs the account and the country of a $role whom a permission check refuses with $code", async ({ code, role, twoFactorEnabled }) => {
-    vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/admin", { headers: { [COUNTRY_HEADER]: "de" } }))
+    vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/admin", { headers: { [HTTP.HEADER.COUNTRY]: "de" } }))
     const session = createAuthSessionFixture({ role, twoFactorEnabled })
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
+    signInAs(session.user)
     const warn = vi.spyOn(console, "warn").mockReturnValue()
 
     await expect(
@@ -157,15 +158,15 @@ describe("authorization middleware", () => {
     expect(warn).toHaveBeenCalledExactlyOnceWith({
       country: "DE",
       event: LOG_EVENT.SECURITY.PERMISSION_REFUSED,
-      outcome: SECURITY_OUTCOME.REFUSED,
+      outcome: AUDIT_LOG.SECURITY_OUTCOME.REFUSED,
       reason: code,
       userId: session.user.id,
     })
   })
 
   it("provides the authenticated session to permitted handlers", async () => {
-    const session = createAuthSessionFixture({ role: ROLE_CODES.ADMIN })
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
+    const session = createAuthSessionFixture({ role: AUTH.ROLE.ADMIN })
+    signInAs(session.user)
     const action = createServerFn()
       .middleware([authorized({ user: ["list"] })])
       .handler(({ context }) => context.auth.user.id)
@@ -173,21 +174,18 @@ describe("authorization middleware", () => {
     await expect(action()).resolves.toBe(session.user.id)
   })
 
-  it.each([ROLE_CODES.ADMIN, ROLE_CODES.EDITOR])(
-    "refuses a %s without two-factor authentication every permission it holds",
-    async (role) => {
-      vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, twoFactorEnabled: false }))
+  it.each([AUTH.ROLE.ADMIN, AUTH.ROLE.EDITOR])("refuses a %s without two-factor authentication every permission it holds", async (role) => {
+    signInAs({ role, twoFactorEnabled: false })
 
-      await expect(
-        createServerFn()
-          .middleware([authorized({ admin: ["access"] })])
-          .handler(() => "secret")(),
-      ).rejects.toThrow(ERROR_CODES.TWO_FACTOR_REQUIRED)
-    },
-  )
+    await expect(
+      createServerFn()
+        .middleware([authorized({ admin: ["access"] })])
+        .handler(() => "secret")(),
+    ).rejects.toThrow(ERROR_CODES.TWO_FACTOR_REQUIRED)
+  })
 
   it("lets staff without two-factor authentication use their own account", async () => {
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, twoFactorEnabled: false }))
+    signInAs({ role: AUTH.ROLE.ADMIN, twoFactorEnabled: false })
 
     await expect(
       createServerFn()
@@ -197,7 +195,7 @@ describe("authorization middleware", () => {
   })
 
   it("only requires a session when permission is omitted", async () => {
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER }))
+    signInAs({ role: AUTH.ROLE.CUSTOMER })
 
     await expect(
       createServerFn()
@@ -209,38 +207,40 @@ describe("authorization middleware", () => {
 
 describe("rate limiting middleware", () => {
   it("uses Cloudflare's client IP and a separate action key", async () => {
-    vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/", { headers: { [IP_ADDRESS_HEADER]: "203.0.113.1" } }))
+    vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/", { headers: { [HTTP.HEADER.IP_ADDRESS]: "203.0.113.1" } }))
     const action = createServerFn()
-      .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "test" })])
+      .middleware([withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: ACCOUNT.MUTATION_KEYS.CHANGE_EMAIL })])
       .handler(() => "done")
 
     await expect(action()).resolves.toBe("done")
-    await expect(withinRateLimit({ key: "test:203.0.113.1", limit: 1, windowSeconds: 60 })).resolves.toBe(false)
+    await expect(
+      withinRateLimit({ key: [...ACCOUNT.MUTATION_KEYS.CHANGE_EMAIL, "203.0.113.1"].join(":"), limit: 1, windowSeconds: 60 }),
+    ).resolves.toBe(false)
   })
 
   it("rejects attempts over the configured limit", async () => {
     const action = createServerFn()
-      .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "test" })])
+      .middleware([withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: ACCOUNT.MUTATION_KEYS.CHANGE_EMAIL })])
       .handler(() => "done")
-    for (let count = 0; count < RATE_LIMITS.SENSITIVE.max; count++) {
-      await action()
-    }
+    await Array.fromAsync({ length: RATE_LIMIT.LIMITS.SENSITIVE.max }, () => action())
 
     await expect(action()).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
   })
 
   it("counts every address in one IPv6 /64 against the same limit", async () => {
     const action = createServerFn()
-      .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "test" })])
+      .middleware([withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: ACCOUNT.MUTATION_KEYS.CHANGE_EMAIL })])
       .handler(() => "done")
-    for (let count = 1; count <= RATE_LIMITS.SENSITIVE.max; count++) {
+    await Array.fromAsync({ length: RATE_LIMIT.LIMITS.SENSITIVE.max }, async (_, count) => {
       vi.mocked(getRequest).mockReturnValue(
-        new Request("http://localhost/", { headers: { [IP_ADDRESS_HEADER]: `2001:db8:1:2::${count}` } }),
+        new Request("http://localhost/", { headers: { [HTTP.HEADER.IP_ADDRESS]: `2001:db8:1:2::${count + 1}` } }),
       )
       await action()
-    }
+    })
 
-    vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/", { headers: { [IP_ADDRESS_HEADER]: "2001:db8:1:2:ffff::1" } }))
+    vi.mocked(getRequest).mockReturnValue(
+      new Request("http://localhost/", { headers: { [HTTP.HEADER.IP_ADDRESS]: "2001:db8:1:2:ffff::1" } }),
+    )
 
     await expect(action()).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
   })
@@ -249,7 +249,7 @@ describe("rate limiting middleware", () => {
     vi.spyOn(db, "batch").mockRejectedValueOnce(new Error("offline"))
     vi.spyOn(console, "error").mockReturnValue()
     const action = createServerFn()
-      .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "test" })])
+      .middleware([withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: ACCOUNT.MUTATION_KEYS.CHANGE_EMAIL })])
       .handler(() => "done")
 
     await expect(action()).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
@@ -258,27 +258,27 @@ describe("rate limiting middleware", () => {
 
 describe("client address", () => {
   it("passes a single IPv4 address through", () => {
-    expect(clientAddress(new Headers({ [IP_ADDRESS_HEADER]: "203.0.113.1" }))).toBe("203.0.113.1")
+    expect(clientAddress(new Headers({ [HTTP.HEADER.IP_ADDRESS]: "203.0.113.1" }))).toBe("203.0.113.1")
   })
 
   it("groups IPv6 clients by their /64 prefix", () => {
     const prefix = "2001:0db8:0001:0002:0000:0000:0000:0000"
 
-    expect(clientAddress(new Headers({ [IP_ADDRESS_HEADER]: "2001:db8:1:2:3:4:5:6" }))).toBe(prefix)
-    expect(clientAddress(new Headers({ [IP_ADDRESS_HEADER]: "2001:db8:1:2:ffff::1" }))).toBe(prefix)
+    expect(clientAddress(new Headers({ [HTTP.HEADER.IP_ADDRESS]: "2001:db8:1:2:3:4:5:6" }))).toBe(prefix)
+    expect(clientAddress(new Headers({ [HTTP.HEADER.IP_ADDRESS]: "2001:db8:1:2:ffff::1" }))).toBe(prefix)
   })
 
   it("ignores multi-hop and missing headers like Better Auth's limiter", () => {
-    expect(clientAddress(new Headers({ [IP_ADDRESS_HEADER]: "203.0.113.1, 198.51.100.2" }))).toBe("127.0.0.1")
+    expect(clientAddress(new Headers({ [HTTP.HEADER.IP_ADDRESS]: "203.0.113.1, 198.51.100.2" }))).toBe("127.0.0.1")
     expect(clientAddress(new Headers({ "X-Forwarded-For": "203.0.113.1" }))).toBe("127.0.0.1")
   })
 })
 
 describe("RPC input boundaries", () => {
   it("rejects an invalid record identifier before a permission-checked handler reads storage", async () => {
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN }))
+    signInAs({ role: AUTH.ROLE.ADMIN })
     const readStorage = vi.fn<() => string>(() => "record")
-    const schema = zod.object({ recordId: zod.string().min(1) })
+    const schema = testingZodSchemas.recordInput
     const readRecord = createServerFn()
       .middleware([authorized({ user: ["get"] })])
       .validator((input: zod.input<typeof schema>) => schema.parse(input))
@@ -289,13 +289,13 @@ describe("RPC input boundaries", () => {
   })
 
   it("getUser rejects an invalid user identifier before storage access", async () => {
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN }))
+    signInAs({ role: AUTH.ROLE.ADMIN })
 
     await expect(getUser({ data: { userId: "" } })).rejects.toMatchObject({ code: ERROR_CODES.VALIDATION })
   })
 
   it("returns a localized validation code for invalid page sizes", async () => {
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN }))
+    signInAs({ role: AUTH.ROLE.ADMIN })
 
     await expect(getUsers({ data: { pageSize: 101 } })).rejects.toMatchObject({ code: ERROR_CODES.VALIDATION })
   })

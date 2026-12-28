@@ -1,8 +1,8 @@
-import { POLAR_DISPUTE_STATUSES } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { ORDER_DISPUTE_DETAILS } from "~/src/modules/order/order.constants"
+import { ORDER } from "~/src/modules/order/order.constants"
 
 export const PAYMENTS_LABELS = [
-  { keys: POLAR_DISPUTE_STATUSES, labels: "pages.admin.orders.detail.disputes.status" },
-  { keys: ORDER_DISPUTE_DETAILS, labels: "pages.admin.orders.detail.disputes.fields" },
+  { keys: POLAR.DISPUTE.STATUSES, labels: "pages.admin.orders.detail.disputes.status" },
+  { keys: ORDER.DISPUTE_DETAILS, labels: "pages.admin.orders.detail.disputes.fields" },
 ]

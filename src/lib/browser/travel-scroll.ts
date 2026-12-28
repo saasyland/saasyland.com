@@ -1,13 +1,12 @@
-import { REDUCED_MOTION_QUERY, STEP_SCROLL, TRAVEL_SCROLL } from "~/src/modules/_core/constants/motion"
-
-type TravelScroll = typeof STEP_SCROLL | typeof TRAVEL_SCROLL
+import { PAGE_MOTION } from "~/src/modules/_core/constants/page-motion"
 
 const ANCHORING = "overflow-anchor"
 
-export const travelScroll = (): TravelScroll => (globalThis.matchMedia(REDUCED_MOTION_QUERY).matches ? STEP_SCROLL : TRAVEL_SCROLL)
+export const travelScroll = () =>
+  globalThis.matchMedia(PAGE_MOTION.REDUCED_QUERY).matches ? PAGE_MOTION.STEP_SCROLL : PAGE_MOTION.TRAVEL_SCROLL
 
 export const watchTravelScroll = (onChange: () => void): (() => void) => {
-  const motion = globalThis.matchMedia(REDUCED_MOTION_QUERY)
+  const motion = globalThis.matchMedia(PAGE_MOTION.REDUCED_QUERY)
   motion.addEventListener("change", onChange)
 
   return () => {

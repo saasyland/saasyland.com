@@ -2,9 +2,9 @@ import { isNotFound, isRedirect, notFound, redirect } from "@tanstack/react-rout
 import { createServerFn } from "@tanstack/react-start"
 import { DrizzleQueryError } from "drizzle-orm/errors"
 import { inspect } from "node:util"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 
 import { withRequest } from "~/src/lib/http/with-request"
 
@@ -17,9 +17,7 @@ const THROWN = [
   { is: isNotFound, kind: "a not found", thrown: (): unknown => notFound() },
 ]
 
-afterEach(() => vi.restoreAllMocks())
-
-describe("withRequest", () => {
+describe("the request middleware", () => {
   it.each(THROWN)("passes $kind that a handler throws to the caller unchanged and logs nothing", async ({ is, thrown }) => {
     const logged = vi.spyOn(console, "error").mockReturnValue()
     const action = createServerFn()

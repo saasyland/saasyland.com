@@ -1,12 +1,12 @@
 import { getRequest } from "@tanstack/react-start/server"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
-import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
 import { setUserPasswordMutation } from "~/src/modules/user/use-cases/set-user-password"
 
 import { executeMutation } from "~/src/lib/testing/lib/query"
@@ -16,27 +16,23 @@ const TARGET_USER_ID = "01900000-0000-7000-8000-000000000002"
 
 const RESET = { newPassword: "SecretPass1!", userId: TARGET_USER_ID }
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe("set-user-password", () => {
+describe("setUserPassword", () => {
   it("sets a user password when the caller is an admin", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN })
+    signInAs({ role: AUTH.ROLE.ADMIN })
     vi.spyOn(auth.api, "setUserPassword").mockResolvedValue({ status: true })
 
     await expect(executeMutation({ options: setUserPasswordMutation, variables: RESET })).resolves.toMatchObject({ status: true })
   })
 
   it("limits how often one address sets passwords", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN })
+    signInAs({ role: AUTH.ROLE.ADMIN })
     const setUserPassword = vi.spyOn(auth.api, "setUserPassword").mockResolvedValue({ status: true })
-    vi.mocked(getRequest).mockReturnValue(new Request("http://127.0.0.1:3000/", { headers: { [IP_ADDRESS_HEADER]: "203.0.113.77" } }))
-    for (let count = 0; count < RATE_LIMITS.SENSITIVE.max; count++) {
-      await executeMutation({ options: setUserPasswordMutation, variables: RESET })
-    }
+    vi.mocked(getRequest).mockReturnValue(new Request("http://127.0.0.1:3000/", { headers: { [HTTP.HEADER.IP_ADDRESS]: "203.0.113.77" } }))
+    await Array.fromAsync({ length: RATE_LIMIT.LIMITS.SENSITIVE.max }, () =>
+      executeMutation({ options: setUserPasswordMutation, variables: RESET }),
+    )
 
     await expect(executeMutation({ options: setUserPasswordMutation, variables: RESET })).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
-    expect(setUserPassword).toHaveBeenCalledTimes(RATE_LIMITS.SENSITIVE.max)
+    expect(setUserPassword).toHaveBeenCalledTimes(RATE_LIMIT.LIMITS.SENSITIVE.max)
   })
 })

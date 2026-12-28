@@ -1,21 +1,16 @@
 import { type ParseError, parse } from "jsonc-parser"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import * as zod from "zod"
+import type * as zod from "zod"
 
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { DEPENDENCIES } from "~/src/modules/_core/constants/dependencies"
+import { TIME } from "~/src/modules/_core/constants/time"
+import type { Dependencies } from "~/src/modules/_core/types/dependencies"
+import { dependenciesZodSchemas } from "~/src/modules/_core/zod/dependencies"
 
 import { firstDifference } from "~/src/lib/collections/sort-order"
 
-export const BUNFIG = "bunfig.toml"
-export const PACKAGE_JSON = "package.json"
-export const BUN_LOCK = "bun.lock"
-export const NPM_REGISTRY = "https://registry.npmjs.org"
-export const VITE_PLUS = "vite-plus"
-export const VITE_PLUS_BUNDLED: readonly string[] = ["vite", "vitest"]
-export const UPDATES_ISSUE_TITLE = "Dependency and skills updates available"
-export const UPDATES_REPORT_MODE = { FIND: "find", ISSUE: "issue" } as const
-
+const VITE_PLUS_BUNDLED: ReadonlySet<string> = new Set(["vite", "vitest"])
 const RANGE_SPEC = /^[\^~]/u
 const SCRIPT_TOOL = /\bbunx (?:--bun )?(?<name>@?[\w.-]+(?:\/[\w.-]+)?)@(?<version>\d+\.\d+\.\d+[\w.-]*)/gu
 const VERSION_SEPARATOR = "@"
@@ -23,97 +18,60 @@ const SEMVER = /^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)(?<prerelease>-.+)?$
 const MINIMUM_RELEASE_AGE = /^\[install\][^[]*?^minimumReleaseAge = (?<seconds>\d+)$/mu
 const RELEASE_AGE_EXCLUDES = /^minimumReleaseAgeExcludes = (?<names>\[[^\]]*\])$/mu
 
-const specsSchema = zod.record(zod.string(), zod.string()).default({})
-const manifestSchema = zod.object({ dependencies: specsSchema, devDependencies: specsSchema, scripts: specsSchema })
-const scriptToolSchema = zod.object({ name: zod.string(), version: zod.string() })
-const lockedPackageSchema = zod.tuple([zod.string()], zod.unknown())
-const bunLockSchema = zod.object({ packages: zod.record(zod.string(), lockedPackageSchema) })
-const packumentSchema = zod.object({
-  "dist-tags": zod.object({ latest: zod.string() }),
-  time: zod.record(zod.string(), zod.string()),
-})
-const packageNamesSchema = zod.array(zod.string())
-const releaseAgeSchema = zod.object({ seconds: zod.coerce.number().int().positive() })
-const semverSchema = zod.object({
-  major: zod.coerce.number(),
-  minor: zod.coerce.number(),
-  patch: zod.coerce.number(),
-  prerelease: zod.string().default(""),
-})
-
-export interface Dependency {
-  readonly name: string
-  readonly package: string
-  readonly spec: string
-  readonly version: string
-}
-
-export interface OutdatedDependency extends Dependency {
-  readonly latest: string
-}
-
-export interface PackageRelease {
-  readonly name: string
-  readonly published: string
-  readonly resolved: string
-}
-
-export type LatestVersion = (name: string) => Promise<string>
-
-const parseManifest = (source: string): zod.infer<typeof manifestSchema> => {
+const parseManifest = (source: string): zod.infer<typeof dependenciesZodSchemas.manifest> => {
   const manifest: unknown = JSON.parse(source)
 
-  return manifestSchema.parse(manifest)
+  return dependenciesZodSchemas.manifest.parse(manifest)
 }
 
-export const readManifest = (root: string): zod.infer<typeof manifestSchema> =>
-  parseManifest(readFileSync(join(root, PACKAGE_JSON), "utf8"))
+export const readManifest = (root: string): zod.infer<typeof dependenciesZodSchemas.manifest> =>
+  parseManifest(readFileSync(join(root, DEPENDENCIES.FILE.PACKAGE_JSON), "utf8"))
 
-const parseBunLock = (source: string): zod.infer<typeof bunLockSchema> => {
+const parseBunLock = (source: string): zod.infer<typeof dependenciesZodSchemas.bunLock> => {
   const errors: ParseError[] = []
   const value: unknown = parse(source, errors, { allowTrailingComma: true })
 
   const [error] = errors
 
   if (error) {
-    throw new Error(`${BUN_LOCK} is not valid JSONC`)
+    throw new Error(`${DEPENDENCIES.FILE.BUN_LOCK} is not valid JSONC`)
   }
 
-  return bunLockSchema.parse(value)
+  return dependenciesZodSchemas.bunLock.parse(value)
 }
 
 export const lockedPackages = (source: string): string[] => [
   ...new Set(Object.values(parseBunLock(source).packages).map(([resolved]) => resolved)),
 ]
 
-const readResolved = (resolved: string): Pick<Dependency, "package" | "version"> => {
+const readResolved = (resolved: string): Pick<Dependencies["dependency"], "package" | "version"> => {
   const separator = resolved.lastIndexOf(VERSION_SEPARATOR)
 
   return { package: resolved.slice(0, separator), version: resolved.slice(separator + 1) }
 }
 
-export const readScriptTools = (scripts: Readonly<Record<string, string>>): Dependency[] =>
+export const readScriptTools = (scripts: Readonly<Record<string, string>>): Dependencies["dependency"][] =>
   Object.values(scripts)
-    .flatMap((script) => Array.from(script.matchAll(SCRIPT_TOOL), (match) => scriptToolSchema.parse(match.groups)))
+    .flatMap((script) => Array.from(script.matchAll(SCRIPT_TOOL), (match) => dependenciesZodSchemas.scriptTool.parse(match.groups)))
     .map(({ name, version }) => ({ name, package: name, spec: version, version }))
 
 export const scriptReleases = (manifest: string): string[] =>
   readScriptTools(parseManifest(manifest).scripts).map(({ name, version }) => `${name}${VERSION_SEPARATOR}${version}`)
 
-export const readDependencies = (root: string): Dependency[] => {
+export const readDependencies = (root: string): Dependencies["dependency"][] => {
   const { dependencies, devDependencies, scripts } = readManifest(root)
-  const { packages } = parseBunLock(readFileSync(join(root, BUN_LOCK), "utf8"))
+  const { packages } = parseBunLock(readFileSync(join(root, DEPENDENCIES.FILE.BUN_LOCK), "utf8"))
 
   const installed = Object.entries({ ...dependencies, ...devDependencies }).map(([name, spec]) => {
-    const [resolved = ""] = packages[name] ?? []
+    const [resolved] = packages[name] ?? []
 
-    if (resolved === "") {
-      throw new Error(`${BUN_LOCK} has no entry for ${name}; run bun install`)
+    if (resolved) {
+      const locked = readResolved(resolved)
+
+      return { name, package: locked.package, spec, version: locked.version }
     }
 
-    const locked = readResolved(resolved)
-
-    return { name, package: locked.package, spec, version: locked.version }
+    throw new Error(`${DEPENDENCIES.FILE.BUN_LOCK} has no entry for ${name}; run bun install`)
   })
 
   return [...installed, ...readScriptTools(scripts)].toSorted((left, right) => left.name.localeCompare(right.name))
@@ -121,11 +79,12 @@ export const readDependencies = (root: string): Dependency[] => {
 
 export const isRange = (spec: string): boolean => RANGE_SPEC.test(spec)
 
-export const isUpdatedByCommand = ({ name, spec }: Pick<Dependency, "name" | "spec">): boolean => isRange(spec) || name === VITE_PLUS
+export const isUpdatedByCommand = ({ name, spec }: Pick<Dependencies["dependency"], "name" | "spec">): boolean =>
+  isRange(spec) || name === DEPENDENCIES.VITE_PLUS
 
 export const isNewer = ({ candidate, current }: { readonly candidate: string; readonly current: string }): boolean => {
-  const next = semverSchema.safeParse(SEMVER.exec(candidate)?.groups)
-  const now = semverSchema.safeParse(SEMVER.exec(current)?.groups)
+  const next = dependenciesZodSchemas.semver.safeParse(SEMVER.exec(candidate)?.groups)
+  const now = dependenciesZodSchemas.semver.safeParse(SEMVER.exec(current)?.groups)
 
   if (!next.success || !now.success) {
     return candidate !== current
@@ -137,7 +96,7 @@ export const isNewer = ({ candidate, current }: { readonly candidate: string; re
     return order > 0
   }
 
-  return now.data.prerelease !== "" && next.data.prerelease === ""
+  return Boolean(now.data.prerelease) && !next.data.prerelease
 }
 
 export const newestVersion = ([first = "", ...rest]: readonly string[]): string => {
@@ -153,20 +112,20 @@ export const newestVersion = ([first = "", ...rest]: readonly string[]): string 
 }
 
 export const readMinimumReleaseAge = (root: string): number => {
-  const source = readFileSync(join(root, BUNFIG), "utf8")
-  const age = releaseAgeSchema.safeParse(MINIMUM_RELEASE_AGE.exec(source)?.groups)
+  const source = readFileSync(join(root, DEPENDENCIES.FILE.BUNFIG), "utf8")
+  const age = dependenciesZodSchemas.releaseAge.safeParse(MINIMUM_RELEASE_AGE.exec(source)?.groups)
 
   if (age.success) {
     return age.data.seconds
   }
 
-  throw new Error(`${BUNFIG} sets no minimumReleaseAge in seconds under [install]`)
+  throw new Error(`${DEPENDENCIES.FILE.BUNFIG} sets no minimumReleaseAge in seconds under [install]`)
 }
 
 export const readReleaseAgeExcludes = (root: string): string[] => {
-  const { names = "[]" } = RELEASE_AGE_EXCLUDES.exec(readFileSync(join(root, BUNFIG), "utf8"))?.groups ?? {}
+  const { names = "[]" } = RELEASE_AGE_EXCLUDES.exec(readFileSync(join(root, DEPENDENCIES.FILE.BUNFIG), "utf8"))?.groups ?? {}
 
-  return packageNamesSchema.parse(JSON.parse(names))
+  return dependenciesZodSchemas.packageNames.parse(JSON.parse(names))
 }
 
 const isStable = (version: string): boolean => (SEMVER.exec(version)?.groups?.["prerelease"] ?? "").length === 0
@@ -177,7 +136,7 @@ export const settledVersion = ({
   releasedBy,
 }: {
   readonly name: string
-  readonly packument: zod.infer<typeof packumentSchema>
+  readonly packument: zod.infer<typeof dependenciesZodSchemas.packument>
   readonly releasedBy: number
 }): string => {
   const { latest } = packument["dist-tags"]
@@ -195,38 +154,44 @@ export const settledVersion = ({
   return newestVersion(released)
 }
 
-const readPackument = async (name: string): Promise<zod.infer<typeof packumentSchema>> => {
-  const response = await fetch(`${NPM_REGISTRY}/${name}`)
+const readPackument = async (name: string): Promise<zod.infer<typeof dependenciesZodSchemas.packument>> => {
+  const response = await fetch(`${DEPENDENCIES.NPM_REGISTRY}/${name}`)
 
   if (response.ok) {
-    return packumentSchema.parse(await response.json())
+    return dependenciesZodSchemas.packument.parse(await response.json())
   }
 
-  throw new Error(`${NPM_REGISTRY} answered ${response.status} for ${name}`)
+  throw new Error(`${DEPENDENCIES.NPM_REGISTRY} answered ${response.status} for ${name}`)
 }
 
 export const latestVersion =
-  (minimumReleaseAge: number): LatestVersion =>
+  (minimumReleaseAge: number): Dependencies["latestVersion"] =>
   async (name) =>
     settledVersion({
       name,
       packument: await readPackument(name),
-      releasedBy: Date.now() - minimumReleaseAge * MILLISECONDS_PER_SECOND,
+      releasedBy: Date.now() - minimumReleaseAge * TIME.MILLISECONDS_PER_SECOND,
     })
 
-export const packageRelease = async (resolved: string): Promise<PackageRelease> => {
+export const packageRelease = async (resolved: string) => {
   const locked = readResolved(resolved)
   const { time } = await readPackument(locked.package)
-  const published = time[locked.version] ?? ""
+  const published = time[locked.version]
 
-  if (published === "") {
-    throw new Error(`${NPM_REGISTRY} does not say when ${resolved} was published`)
+  if (published) {
+    return { name: locked.package, published, resolved }
   }
 
-  return { name: locked.package, published, resolved }
+  throw new Error(`${DEPENDENCIES.NPM_REGISTRY} does not say when ${resolved} was published`)
 }
 
-const withLatest = ({ dependency, latest }: { readonly dependency: Dependency; readonly latest: string }): OutdatedDependency => ({
+const withLatest = ({
+  dependency,
+  latest,
+}: {
+  readonly dependency: Dependencies["dependency"]
+  readonly latest: string
+}): Dependencies["outdatedDependency"] => ({
   ...dependency,
   latest,
 })
@@ -235,12 +200,12 @@ export const outdatedDependencies = async ({
   dependencies,
   latestOf,
 }: {
-  readonly dependencies: readonly Dependency[]
-  readonly latestOf: LatestVersion
-}): Promise<OutdatedDependency[]> => {
+  readonly dependencies: readonly Dependencies["dependency"][]
+  readonly latestOf: Dependencies["latestVersion"]
+}): Promise<Dependencies["outdatedDependency"][]> => {
   const checked = await Promise.all(
     dependencies
-      .filter(({ name }) => !VITE_PLUS_BUNDLED.includes(name))
+      .filter(({ name }) => !VITE_PLUS_BUNDLED.has(name))
       .map(async (dependency) => withLatest({ dependency, latest: await latestOf(dependency.package) })),
   )
 

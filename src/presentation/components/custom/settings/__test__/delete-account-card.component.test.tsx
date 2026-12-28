@@ -4,14 +4,15 @@ import { toast } from "sonner"
 import { createTranslator } from "use-intl"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.constants"
+import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import type { requestAccountDeletionMutation } from "~/src/modules/user/use-cases/request-account-deletion"
-import { USER_MUTATION_KEYS } from "~/src/modules/user/user.constants"
+import { USER } from "~/src/modules/user/user.constants"
 
-import { GITHUB_ACCOUNT, renderSettings, settingsSession } from "~/src/presentation/components/custom/settings/__test__/fixtures"
+import { GITHUB_ACCOUNT, renderSettings } from "~/src/presentation/components/custom/settings/__test__/fixtures"
 import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/account-deletion-consequences"
 import { DeleteAccountCard } from "~/src/presentation/components/custom/settings/delete-account-card"
 
@@ -25,7 +26,7 @@ type Requested = Awaited<ReturnType<NonNullable<typeof requestAccountDeletionMut
 const requestDeletionMock = vi.hoisted(() => vi.fn<NonNullable<typeof requestAccountDeletionMutation.mutationFn>>())
 
 vi.mock(import("~/src/modules/user/use-cases/request-account-deletion"), () => ({
-  requestAccountDeletionMutation: { mutationFn: requestDeletionMock, mutationKey: USER_MUTATION_KEYS.REQUEST_ACCOUNT_DELETION },
+  requestAccountDeletionMutation: { mutationFn: requestDeletionMock, mutationKey: USER.MUTATION_KEYS.REQUEST_ACCOUNT_DELETION },
 }))
 
 const labels = authSecurityMessages.delete
@@ -33,7 +34,7 @@ const PASSWORD = "SecretPass1!"
 const REQUESTED: Requested = { message: "Verification email sent", success: true }
 
 const t = createTranslator({
-  locale: "en-US",
+  locale: I18N.SUPPORTED_LOCALE.EN_US,
   messages: { auth: { security: authSecurityMessages } },
   namespace: "auth.security.delete",
   timeZone: I18N.DEFAULT_TIMEZONE,
@@ -41,7 +42,7 @@ const t = createTranslator({
 
 const noticeText = (key: string): string => `What the ${key} notice says`
 
-const sentMessage = (email: string): string => matchedText(t("sent", { email, hours: EMAIL_LINK_LIFETIME_HOURS }))
+const sentMessage = (email: string): string => matchedText(t("sent", { email, hours: AUTH.EMAIL_LINK_LIFETIME_HOURS }))
 
 const openDialog = async (user: ReturnType<typeof userEvent.setup>): Promise<HTMLElement> => {
   await user.click(screen.getByRole("button", { name: labels.start }))
@@ -62,7 +63,7 @@ beforeEach(() => {
   requestDeletionMock.mockReset().mockResolvedValue(REQUESTED)
   vi.spyOn(toast, "error").mockReturnValue(0)
   for (const notice of ACCOUNT_DELETION_NOTICES) {
-    vi.spyOn(notice, "Notice").mockImplementation(() => <li>{noticeText(notice.key)}</li>)
+    vi.spyOn(notice, "Notice").mockReturnValue(<li>{noticeText(notice.key)}</li>)
   }
 })
 
@@ -79,7 +80,7 @@ describe("delete account card", () => {
   })
 
   it("asks for the password of an account that has one and emails the confirmation link", async () => {
-    const session = settingsSession()
+    const session = createAuthSessionFixture()
     const { user } = renderSettings({ session, ui: <DeleteAccountCard /> })
     const dialog = await openDialog(user)
 

@@ -1,6 +1,8 @@
-import { afterEach, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { hasSessionCookie } from "~/src/integrations/better-auth/auth.session"
+
+import { writeCookie } from "~/src/lib/browser/write-cookie"
 
 import { APP_SLUG } from "~/src/presentation/branding"
 
@@ -15,12 +17,10 @@ vi.mock(import("@tanstack/react-start"), async (importOriginal) => {
   }
 })
 
-afterEach(() => {
-  document.cookie = `${SESSION_COOKIE}=; Max-Age=0; Path=/`
-})
+describe("the session cookie in the browser", () => {
+  it("leaves the session cookie to the server in the browser, which never sees the real one", () => {
+    writeCookie({ name: SESSION_COOKIE, value: "readable" })
 
-it("leaves the session cookie to the server in the browser, which never sees the real one", () => {
-  document.cookie = `${SESSION_COOKIE}=readable; Path=/`
-
-  expect(hasSessionCookie()).toBe(false)
+    expect(hasSessionCookie()).toBe(false)
+  })
 })

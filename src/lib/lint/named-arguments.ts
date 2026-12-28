@@ -1,6 +1,8 @@
 import { type ESTree, type SourceCode, defineRule } from "vite-plus/lint/plugins"
 
-import { type FunctionNode, definitionOf, isFunctionNode, isFunctionValue } from "./ast.ts"
+import type { Lint } from "~/src/modules/_core/types/lint"
+
+import { definitionOf, isFunctionNode, isFunctionValue } from "./ast.ts"
 
 const POSITIONAL_PARAMETERS = 1
 
@@ -18,8 +20,6 @@ const TYPES_WRITTEN_HERE = new Set(["TSConstructorType", "TSFunctionType"])
 
 const FUNCTION_MEMBERS = new Set(["TSCallSignatureDeclaration", "TSConstructSignatureDeclaration", "TSMethodSignature"])
 
-type ContextNode = ESTree.ArrayExpression | ESTree.ObjectExpression | ESTree.ObjectPropertyKind
-
 const unwrapped = (node: ESTree.Node): ESTree.Node => {
   if (node.type === "TSSatisfiesExpression" || node.type === "TSAsExpression") {
     return unwrapped(node.expression)
@@ -28,19 +28,20 @@ const unwrapped = (node: ESTree.Node): ESTree.Node => {
   return node
 }
 
-const takesPositionalArguments = (fn: FunctionNode): boolean =>
+const takesPositionalArguments = (fn: Lint["functionNode"]): boolean =>
   fn.params.filter((param) => param.type !== "Identifier" || param.name !== "this").length > POSITIONAL_PARAMETERS
 
-const isPlaywrightFixture = ({ params: [, runner] }: FunctionNode): boolean =>
+const isPlaywrightFixture = ({ params: [, runner] }: Lint["functionNode"]): boolean =>
   runner?.type === "Identifier" && runner.name === PLAYWRIGHT_FIXTURE_RUNNER
 
-const isTypeGuard = (fn: FunctionNode): boolean => fn.returnType?.typeAnnotation.type === "TSTypePredicate"
+const isTypeGuard = (fn: Lint["functionNode"]): boolean => fn.returnType?.typeAnnotation.type === "TSTypePredicate"
 
-const passesContext = (node: ESTree.Node): node is ContextNode => PASSES_CONTEXT.has(node.type)
+const passesContext = (node: ESTree.Node): node is ESTree.ArrayExpression | ESTree.ObjectExpression | ESTree.ObjectPropertyKind =>
+  PASSES_CONTEXT.has(node.type)
 
 const isOwnSource = (source: string): boolean => OWN_SOURCE.test(source) && !source.startsWith(VENDORED_SOURCE)
 
-const enclosingFunction = (node: ESTree.Node): FunctionNode | null => {
+const enclosingFunction = (node: ESTree.Node): Lint["functionNode"] | null => {
   const { parent } = node
   if (!parent || isFunctionNode(parent)) {
     return parent
@@ -227,7 +228,7 @@ const isExternalElement = ({ attribute, names }: { readonly attribute: ESTree.No
   return isExternalValue({ names, node: name })
 }
 
-const returnsExternally = ({ fn, names }: { readonly fn: FunctionNode; readonly names: FileNames }): boolean => {
+const returnsExternally = ({ fn, names }: { readonly fn: Lint["functionNode"]; readonly names: FileNames }): boolean => {
   if (fn.returnType) {
     return isExternalType({ names, type: fn.returnType.typeAnnotation })
   }
@@ -307,7 +308,7 @@ export const namedArguments = defineRule({
           ),
         )
 
-    const check = ({ fn, name }: { readonly fn: FunctionNode; readonly name: ESTree.Node }): void => {
+    const check = ({ fn, name }: { readonly fn: Lint["functionNode"]; readonly name: ESTree.Node }): void => {
       if (takesPositionalArguments(fn) && !isTypeGuard(fn) && !isPlaywrightFixture(fn)) {
         context.report({ messageId: "named", node: name })
       }

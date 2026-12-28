@@ -6,10 +6,9 @@ import type { categoryZodSchemas } from "~/src/modules/category/category.zod"
 export interface Category {
   select: typeof category.$inferSelect
   insert: typeof category.$inferInsert
-  createCategory: zod.input<typeof categoryZodSchemas.createCategory>
-  deleteCategory: zod.input<typeof categoryZodSchemas.deleteCategory>
-  getCategories: zod.input<typeof categoryZodSchemas.getCategories>
+  categoryIdInput: zod.input<typeof categoryZodSchemas.categoryIdInput>
   categoryList: zod.output<typeof categoryZodSchemas.getCategories>
-  getCategory: zod.input<typeof categoryZodSchemas.getCategory>
+  createCategory: zod.input<typeof categoryZodSchemas.createCategory>
+  getCategories: zod.input<typeof categoryZodSchemas.getCategories>
   updateCategory: zod.input<typeof categoryZodSchemas.updateCategory>
 }

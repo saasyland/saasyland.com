@@ -7,19 +7,19 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { chapter } from "~/src/modules/chapter/chapter.schema"
-import { COURSE_QUERY_KEYS, COURSE_STALE_MS } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
-import { LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
-import { attachmentFileNameOf } from "~/src/modules/lesson-attachment/lesson-attachment.files"
+import { LESSON_ATTACHMENT } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
+import { attachmentTarget } from "~/src/modules/lesson-attachment/lesson-attachment.server"
 import type { LessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.types"
-import { attachmentTarget } from "~/src/modules/lesson-attachment/lesson-attachment.utils"
+import { attachmentFileNameOf } from "~/src/modules/lesson-attachment/lesson-attachment.utils"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-import { VIDEO_UPLOAD_POLL_MS, VIDEO_UPLOAD_STATUS } from "~/src/modules/video-upload/video-upload.constants"
-import { uploadedBytes } from "~/src/modules/video-upload/video-upload.files"
+import { VIDEO_UPLOAD } from "~/src/modules/video-upload/video-upload.constants"
 import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
+import { uploadedBytes } from "~/src/modules/video-upload/video-upload.utils"
 import { video } from "~/src/modules/video/video.schema"
 
 const readLessons = (courseId: Course["select"]["id"]) =>
@@ -86,7 +86,7 @@ const editorAttachment = (attachment: LessonAttachment["select"]) => {
   const target = attachmentTarget(attachment)
   const fields = { id: attachment.id, lessonId: attachment.lessonId, position: attachment.position, title: attachment.title }
 
-  if (target.kind === LESSON_ATTACHMENT_KIND.LINK) {
+  if (target.kind === LESSON_ATTACHMENT.KIND.LINK) {
     return { ...fields, kind: target.kind, url: target.url }
   }
 
@@ -95,7 +95,7 @@ const editorAttachment = (attachment: LessonAttachment["select"]) => {
 
 export const getCourseEditor = createServerFn({ method: "GET" })
   .middleware([authorized({ course: ["read"] })])
-  .validator((input: Course["getCourseEditor"]) => courseZodSchemas.getCourseEditor.parse(input))
+  .validator((input: Course["courseIdInput"]) => courseZodSchemas.courseIdInput.parse(input))
   .handler(async ({ data: { courseId } }) => {
     const [row] = await db.select().from(course).where(eq(course.id, courseId)).limit(1)
 
@@ -136,15 +136,15 @@ export const getCourseEditor = createServerFn({ method: "GET" })
     throw notFound()
   })
 
-const ENCODER_STATUSES = new Set<string>([VIDEO_UPLOAD_STATUS.QUEUED, VIDEO_UPLOAD_STATUS.ENCODING])
+const ENCODER_STATUSES = new Set<string>([VIDEO_UPLOAD.STATUS.QUEUED, VIDEO_UPLOAD.STATUS.ENCODING])
 
 const awaitsEncoder = (editor: Awaited<ReturnType<typeof getCourseEditor>> | undefined): boolean =>
   editor?.chapters.some(({ lessons }) => lessons.some(({ upload }) => (upload ? ENCODER_STATUSES.has(upload.status) : false))) ?? false
 
-export const courseEditorQuery = ({ courseId }: Course["getCourseEditor"]) =>
+export const courseEditorQuery = ({ courseId }: Course["courseIdInput"]) =>
   queryOptions({
     queryFn: () => getCourseEditor({ data: { courseId } }),
-    queryKey: [...COURSE_QUERY_KEYS.EDITOR, courseId],
-    refetchInterval: (query) => (awaitsEncoder(query.state.data) ? VIDEO_UPLOAD_POLL_MS : false),
-    staleTime: COURSE_STALE_MS,
+    queryKey: [...COURSE.QUERY_KEYS.EDITOR, courseId],
+    refetchInterval: (query) => (awaitsEncoder(query.state.data) ? VIDEO_UPLOAD.POLL_MS : false),
+    staleTime: COURSE.STALE_MS,
   })

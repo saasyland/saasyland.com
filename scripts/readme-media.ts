@@ -5,36 +5,22 @@ import { join, parse } from "node:path"
 import process from "node:process"
 import { parseArgs } from "node:util"
 import sharp from "sharp"
-import * as zod from "zod"
 
-import { BYTES_PER_MEBIBYTE } from "~/src/modules/_core/constants/file-size"
-import { LOCAL_SERVER_ORIGIN } from "~/src/modules/_core/constants/local-server"
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
-
-import { SETTINGS_TAB } from "~/src/data/auth"
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+import { FILE_SIZE } from "~/src/modules/_core/constants/file-size"
+import { LOCAL_SERVER } from "~/src/modules/_core/constants/local-server"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import { README } from "~/src/modules/_core/constants/readme"
+import { SETTINGS } from "~/src/modules/_core/constants/settings"
+import { THEME } from "~/src/modules/_core/constants/theme"
+import { TIME } from "~/src/modules/_core/constants/time"
+import type { Readme } from "~/src/modules/_core/types/readme"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 import { attemptAsync } from "~/src/lib/errors/result"
-import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, runCommand, scriptArguments, systemExecutable } from "~/src/lib/programs/executables"
+import { runCommand, scriptArguments, systemExecutable } from "~/src/lib/programs/executables"
 import { gitHubStarCount, seedDemoData, wholeGridCookies } from "~/src/lib/readme/readme-staging"
-import {
-  CURSOR,
-  HALF,
-  type Point,
-  README_MEDIA,
-  README_MEDIA_DIRECTORY,
-  type ShotSession,
-  type SignIn,
-  TOUR,
-  type View,
-  type WorkspaceStop,
-  type WorkspaceTour,
-  between,
-  cursorOverlay,
-  easeInOutSine,
-  travelSeconds,
-} from "~/src/lib/readme/readme-tour"
+import { between, cursorOverlay, easeInOutSine, halfOf, travelSeconds } from "~/src/lib/readme/readme-tour"
 import { foldInSequence } from "~/src/lib/readme/sequence"
 
 import { TEST_PASSWORD, TEST_TWO_FACTOR_SECRET } from "~/e2e/data/accounts"
@@ -43,11 +29,11 @@ import { DEMO_LEARNER_ORDER_ID } from "~/e2e/data/license.demo"
 import { totpCode } from "~/e2e/fixtures/totp"
 import blogMessages from "~/messages/en-US/pages.admin.blog.json" with { type: "json" }
 import ordersMessages from "~/messages/en-US/pages.admin.orders.json" with { type: "json" }
+import { scriptsZodSchemas } from "~/scripts/scripts.zod"
 import { APP_GITHUB_STARGAZERS_URL, APP_SLUG } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 const WORK_PREFIX = `${APP_SLUG}-readme-media-`
-const THEME = "dark"
 const WARM_UP = { RENDERED_FRAMES: 2, STEP_PX: 700 } as const
 const FRAME_NAME_DIGITS = 5
 const SIZE_DECIMALS = 2
@@ -59,15 +45,15 @@ const TWO_FACTOR_FORM = { CODE: "#two-factor-code", SUBMIT: "two-factor-form-sub
 const TOUR_ENCODING = ["-loop", "0", "-lossy", "-m", "4", "-kmin", "6", "-kmax", "10"] as const
 
 const TOUR_STOPS = [
-  { hold: 2, offset: 560, section: MARKETING_SECTION_IDS.FLOOR },
-  { hold: 0.8, offset: TOUR.SECTION_OFFSET_PX, section: MARKETING_SECTION_IDS.MANIFESTO },
-  { hold: 1.4, offset: TOUR.SECTION_OFFSET_PX, section: MARKETING_SECTION_IDS.CLI },
-  { hold: 0.8, offset: TOUR.SECTION_OFFSET_PX, section: MARKETING_SECTION_IDS.FOUNDATION },
-  { hold: 1.2, offset: TOUR.SECTION_OFFSET_PX, section: MARKETING_SECTION_IDS.FEATURES },
-  { hold: 1.2, offset: TOUR.SECTION_OFFSET_PX, section: MARKETING_SECTION_IDS.QUALITY },
-  { hold: 1.2, offset: TOUR.SECTION_OFFSET_PX, section: MARKETING_SECTION_IDS.TOOLKIT },
-  { hold: 2, offset: TOUR.SECTION_OFFSET_PX, section: MARKETING_SECTION_IDS.PRICING },
-  { hold: 1, offset: TOUR.SECTION_OFFSET_PX, section: MARKETING_SECTION_IDS.GATE },
+  { hold: 2, offset: 560, section: ELEMENT_IDS.MARKETING_SECTION.FLOOR },
+  { hold: 0.8, offset: README.TOUR.SECTION_OFFSET_PX, section: ELEMENT_IDS.MARKETING_SECTION.MANIFESTO },
+  { hold: 1.4, offset: README.TOUR.SECTION_OFFSET_PX, section: ELEMENT_IDS.MARKETING_SECTION.CLI },
+  { hold: 0.8, offset: README.TOUR.SECTION_OFFSET_PX, section: ELEMENT_IDS.MARKETING_SECTION.FOUNDATION },
+  { hold: 1.2, offset: README.TOUR.SECTION_OFFSET_PX, section: ELEMENT_IDS.MARKETING_SECTION.FEATURES },
+  { hold: 1.2, offset: README.TOUR.SECTION_OFFSET_PX, section: ELEMENT_IDS.MARKETING_SECTION.QUALITY },
+  { hold: 1.2, offset: README.TOUR.SECTION_OFFSET_PX, section: ELEMENT_IDS.MARKETING_SECTION.TOOLKIT },
+  { hold: 2, offset: README.TOUR.SECTION_OFFSET_PX, section: ELEMENT_IDS.MARKETING_SECTION.PRICING },
+  { hold: 1, offset: README.TOUR.SECTION_OFFSET_PX, section: ELEMENT_IDS.MARKETING_SECTION.GATE },
 ] as const
 
 const FULL_PAGE = { QUALITY: 55, VIEWPORT: { height: 900, width: 1440 } } as const
@@ -79,8 +65,6 @@ const USAGE = "Usage: bun run readme:media [--base-url <url of a running test bu
 const STAR_COUNT_VARIABLE = "VITE_GITHUB_TEST_STAR_COUNT"
 
 const SHOWN_STAR_COUNT = `a[href="${APP_GITHUB_STARGAZERS_URL}"]`
-
-const shownStarCountSchema = zod.string().transform((shown) => Number(shown.replaceAll(/\D/gu, "")))
 
 interface Segment {
   readonly end: number
@@ -107,7 +91,7 @@ interface Reel {
   readonly clicked: number
   readonly clock: number
   readonly frame: number
-  readonly pointer: Point
+  readonly pointer: Readme["point"]
   readonly top: number
 }
 
@@ -120,12 +104,6 @@ interface Camera {
   readonly frames: string
   readonly page: Page
   readonly session: CDPSession
-}
-
-interface Shot {
-  readonly pressed: boolean
-  readonly seconds: number
-  readonly to: Pick<Reel, "pointer" | "top">
 }
 
 const inSidebar =
@@ -143,14 +121,14 @@ const firstOnPage =
   (page) =>
     page.locator(`${PAGE_SCROLLER} [href^="${parent}/"]`).first()
 
-const LEARNER_SIGN_IN: SignIn = {
+const LEARNER_SIGN_IN: Readme["signIn"] = {
   email: DEMO_LEARNER.email,
   from: ROUTES.AUTH.SIGN_IN,
   password: TEST_PASSWORD,
   to: ROUTES.APP.INDEX,
 }
 
-const ADMIN_SIGN_IN: SignIn = {
+const ADMIN_SIGN_IN: Readme["signIn"] = {
   email: DEMO_ADMIN.email,
   from: ROUTES.AUTH.SIGN_IN,
   password: TEST_PASSWORD,
@@ -179,39 +157,39 @@ const writeDraft = async (page: Page): Promise<void> => {
   await body.blur()
 }
 
-const SHOT_SESSIONS: readonly ShotSession[] = [
+const SHOT_SESSIONS: readonly Readme["shotSession"][] = [
   {
     shots: [
-      { file: README_MEDIA.FEATURES_PAGE, path: ROUTES.FEATURES },
-      { file: README_MEDIA.DOCS_PAGE, path: ROUTES.DOCS.GETTING_STARTED },
-      { file: README_MEDIA.BLOG, path: ROUTES.BLOG.INDEX },
+      { file: README.MEDIA.FEATURES_PAGE, path: ROUTES.FEATURES },
+      { file: README.MEDIA.DOCS_PAGE, path: ROUTES.DOCS.GETTING_STARTED },
+      { file: README.MEDIA.BLOG, path: ROUTES.BLOG.INDEX },
     ],
   },
   {
     shots: [
-      { file: README_MEDIA.WORKSPACE_OVERVIEW, path: ROUTES.APP.INDEX },
-      { file: README_MEDIA.WORKSPACE_LICENSE, path: ROUTES.APP.LICENSE },
-      { file: README_MEDIA.WORKSPACE_BILLING, path: ROUTES.APP.BILLING },
-      { file: README_MEDIA.WORKSPACE_SETTINGS, path: ROUTES.APP.SETTINGS.INDEX },
+      { file: README.MEDIA.WORKSPACE_OVERVIEW, path: ROUTES.APP.INDEX },
+      { file: README.MEDIA.WORKSPACE_LICENSE, path: ROUTES.APP.LICENSE },
+      { file: README.MEDIA.WORKSPACE_BILLING, path: ROUTES.APP.BILLING },
+      { file: README.MEDIA.WORKSPACE_SETTINGS, path: ROUTES.APP.SETTINGS.INDEX },
     ],
     signIn: LEARNER_SIGN_IN,
   },
   {
     shots: [
-      { file: README_MEDIA.ADMIN_DASHBOARD, path: ROUTES.ADMIN.INDEX },
-      { file: README_MEDIA.ADMIN_DASHBOARD_CHARTS, height: 1010, path: ROUTES.ADMIN.INDEX, top: 356 },
-      { file: README_MEDIA.ADMIN_USERS, path: ROUTES.ADMIN.USERS.INDEX },
-      { file: README_MEDIA.ADMIN_ORDER_REFUND, path: `${ROUTES.ADMIN.ORDERS}/${DEMO_LEARNER_ORDER_ID}`, ready: openRefund },
-      { file: README_MEDIA.ADMIN_COURSES, path: ROUTES.ADMIN.COURSES.INDEX },
-      { file: README_MEDIA.ADMIN_BLOG_EDITOR, path: `${ROUTES.ADMIN.BLOG}/${BLOG_DRAFT.SLUG}`, ready: writeDraft },
+      { file: README.MEDIA.ADMIN_DASHBOARD, path: ROUTES.ADMIN.INDEX },
+      { file: README.MEDIA.ADMIN_DASHBOARD_CHARTS, height: 1010, path: ROUTES.ADMIN.INDEX, top: 356 },
+      { file: README.MEDIA.ADMIN_USERS, path: ROUTES.ADMIN.USERS.INDEX },
+      { file: README.MEDIA.ADMIN_ORDER_REFUND, path: `${ROUTES.ADMIN.ORDERS}/${DEMO_LEARNER_ORDER_ID}`, ready: openRefund },
+      { file: README.MEDIA.ADMIN_COURSES, path: ROUTES.ADMIN.COURSES.INDEX },
+      { file: README.MEDIA.ADMIN_BLOG_EDITOR, path: `${ROUTES.ADMIN.BLOG}/${BLOG_DRAFT.SLUG}`, ready: writeDraft },
     ],
     signIn: ADMIN_SIGN_IN,
   },
 ]
 
-const WORKSPACE_TOURS: readonly WorkspaceTour[] = [
+const WORKSPACE_TOURS: readonly Readme["workspaceTour"][] = [
   {
-    file: README_MEDIA.WORKSPACE_TOUR,
+    file: README.MEDIA.WORKSPACE_TOUR,
     signIn: LEARNER_SIGN_IN,
     stops: [
       {
@@ -229,7 +207,7 @@ const WORKSPACE_TOURS: readonly WorkspaceTour[] = [
       },
       { open: inSidebar(ROUTES.APP.SETTINGS.INDEX), views: [{ hold: 1.4, top: 0 }] },
       {
-        open: onPage(`${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.SECURITY}`),
+        open: onPage(`${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS.TAB.SECURITY}`),
         views: [
           { hold: 1.4, top: 0 },
           { hold: 2, top: 440 },
@@ -238,7 +216,7 @@ const WORKSPACE_TOURS: readonly WorkspaceTour[] = [
     ],
   },
   {
-    file: README_MEDIA.ADMIN_CONSOLE_TOUR,
+    file: README.MEDIA.ADMIN_CONSOLE_TOUR,
     signIn: ADMIN_SIGN_IN,
     stops: [
       {
@@ -360,7 +338,7 @@ const saveFrame = async ({
   readonly shot: Buffer
 }): Promise<void> => {
   await sharp(shot)
-    .resize({ kernel: "lanczos3", width: TOUR.WIDTH })
+    .resize({ kernel: "lanczos3", width: README.TOUR.WIDTH })
     .composite(overlay.map((input) => ({ input })))
     .png()
     .toFile(path)
@@ -384,8 +362,8 @@ const tourPlan = async (page: Page): Promise<TourPlan> => {
     }),
     TOUR_STOPS.map(({ section }) => section),
   )
-  const segments: Segment[] = [{ end: TOUR.HERO_HOLD_SECONDS, from: 0, start: 0, to: 0 }]
-  let clock = TOUR.HERO_HOLD_SECONDS
+  const segments: Segment[] = [{ end: README.TOUR.HERO_HOLD_SECONDS, from: 0, start: 0, to: 0 }]
+  let clock = README.TOUR.HERO_HOLD_SECONDS
   let at = 0
 
   for (const { hold, offset, section } of TOUR_STOPS.filter((stop) => stop.section in tops)) {
@@ -419,7 +397,7 @@ const slowDown = async (page: Page): Promise<void> => {
   const session = await page.context().newCDPSession(page)
 
   await session.send("Animation.enable")
-  await session.send("Animation.setPlaybackRate", { playbackRate: 1 / TOUR.SLOW_MOTION })
+  await session.send("Animation.setPlaybackRate", { playbackRate: 1 / README.TOUR.SLOW_MOTION })
   await page.evaluate((slowMotion) => {
     const slow = (video: HTMLVideoElement): void => {
       video.playbackRate = 1 / slowMotion
@@ -437,7 +415,7 @@ const slowDown = async (page: Page): Promise<void> => {
         slow(video)
       })
     }
-  }, TOUR.SLOW_MOTION)
+  }, README.TOUR.SLOW_MOTION)
 }
 
 const recordTour = async ({
@@ -449,7 +427,7 @@ const recordTour = async ({
   readonly browser: Browser
   readonly frames: string
 }): Promise<void> => {
-  const page = await browser.newPage({ colorScheme: THEME, viewport: TOUR.VIEWPORT })
+  const page = await browser.newPage({ colorScheme: THEME.NAME.DARK, viewport: README.TOUR.VIEWPORT })
 
   await page.goto(new URL(ROUTES.HOME, baseUrl).href)
   await settle(page)
@@ -457,10 +435,10 @@ const recordTour = async ({
   await slowDown(page)
   const started = await pageClock(page)
 
-  await Array.fromAsync(range(Math.round(plan.duration * TOUR.FPS)), async (frame) => {
-    const time = frame / TOUR.FPS
+  await Array.fromAsync(range(Math.round(plan.duration * README.TOUR.FPS)), async (frame) => {
+    const time = frame / README.TOUR.FPS
     await scrollTo({ page, top: scrollAt({ time, tourPlan: plan }) })
-    await frameAt({ deadline: started + time * MILLISECONDS_PER_SECOND, page })
+    await frameAt({ deadline: started + time * TIME.MILLISECONDS_PER_SECOND, page })
     await saveFrame({ overlay: [], path: framePath({ frame, frames }), shot: await page.screenshot() })
   })
   await page.close()
@@ -473,11 +451,15 @@ const film = async ({
 }: {
   readonly camera: Camera
   readonly reel: Reel
-  readonly shot: Shot
+  readonly shot: {
+    readonly pressed: boolean
+    readonly seconds: number
+    readonly to: Pick<Reel, "pointer" | "top">
+  }
 }): Promise<Reel> => {
-  const count = Math.round(seconds * TOUR.FPS)
+  const count = Math.round(seconds * README.TOUR.FPS)
 
-  await session.send("Animation.setPlaybackRate", { playbackRate: 1 / TOUR.SLOW_MOTION })
+  await session.send("Animation.setPlaybackRate", { playbackRate: 1 / README.TOUR.SLOW_MOTION })
   const started = await pageClock(page)
 
   await Array.fromAsync(range(count), async (index) => {
@@ -486,11 +468,11 @@ const film = async ({
       x: between({ from: reel.pointer.x, progress, to: to.pointer.x }),
       y: between({ from: reel.pointer.y, progress, to: to.pointer.y }),
     }
-    const time = index / TOUR.FPS
+    const time = index / README.TOUR.FPS
     await page.mouse.move(pointer.x, pointer.y)
     await scrollTo({ page, top: between({ from: reel.top, progress, to: to.top }) })
-    await frameAt({ deadline: started + time * MILLISECONDS_PER_SECOND, page })
-    const ripple = (reel.clock + time - reel.clicked) / CURSOR.RIPPLE.SECONDS
+    await frameAt({ deadline: started + time * TIME.MILLISECONDS_PER_SECOND, page })
+    const ripple = (reel.clock + time - reel.clicked) / README.CURSOR.RIPPLE.SECONDS
     await saveFrame({
       overlay: [cursorOverlay({ pointer, pressed, ripple })],
       path: framePath({ frame: reel.frame + index, frames }),
@@ -499,7 +481,7 @@ const film = async ({
   })
   await session.send("Animation.setPlaybackRate", { playbackRate: 1 })
 
-  return { ...reel, clock: reel.clock + count / TOUR.FPS, frame: reel.frame + count, pointer: to.pointer, top: to.top }
+  return { ...reel, clock: reel.clock + count / README.TOUR.FPS, frame: reel.frame + count, pointer: to.pointer, top: to.top }
 }
 
 const click = async ({
@@ -515,13 +497,13 @@ const click = async ({
   const box = await target.boundingBox()
 
   if (box) {
-    const pointer = { x: Math.round(box.x + box.width * HALF), y: Math.round(box.y + box.height * HALF) }
+    const pointer = { x: Math.round(box.x + halfOf(box.width)), y: Math.round(box.y + halfOf(box.height)) }
     const distance = Math.hypot(pointer.x - reel.pointer.x, pointer.y - reel.pointer.y)
     const glided = await film({ camera, reel, shot: { pressed: false, seconds: travelSeconds(distance), to: { pointer, top: reel.top } } })
     const pressed = await film({
       camera,
       reel: glided,
-      shot: { pressed: true, seconds: CURSOR.PRESS.SECONDS, to: { pointer, top: reel.top } },
+      shot: { pressed: true, seconds: README.CURSOR.PRESS.SECONDS, to: { pointer, top: reel.top } },
     })
     const from = camera.page.url()
 
@@ -543,7 +525,7 @@ const look = async ({
 }: {
   readonly camera: Camera
   readonly reel: Reel
-  readonly view: View
+  readonly view: Readme["view"]
 }): Promise<Reel> => {
   const target = Math.min(top, await maxScroll(camera.page))
   const travel = { pressed: false, seconds: travelSeconds(Math.abs(target - reel.top)), to: { pointer: reel.pointer, top: target } }
@@ -559,7 +541,7 @@ const visit = async ({
 }: {
   readonly camera: Camera
   readonly reel: Reel
-  readonly workspaceStop: WorkspaceStop
+  readonly workspaceStop: Readme["workspaceStop"]
 }): Promise<Reel> => {
   const arrived = open ? await click({ camera, reel, target: open(camera.page) }) : reel
 
@@ -573,7 +555,7 @@ const signInAs = async ({
 }: {
   readonly baseUrl: string
   readonly page: Page
-  readonly signIn: SignIn
+  readonly signIn: Readme["signIn"]
 }): Promise<void> => {
   await page.goto(new URL(from, baseUrl).href, { waitUntil: "networkidle" })
   await page.locator(SIGN_IN_FORM.EMAIL).fill(email)
@@ -597,11 +579,11 @@ const recordWorkspaceTour = async ({
 }: {
   readonly frames: string
   readonly studio: Studio
-  readonly workspaceTour: WorkspaceTour
+  readonly workspaceTour: Readme["workspaceTour"]
 }): Promise<void> => {
-  const page = await browser.newPage({ colorScheme: THEME, viewport: TOUR.VIEWPORT })
+  const page = await browser.newPage({ colorScheme: THEME.NAME.DARK, viewport: README.TOUR.VIEWPORT })
   const session = await page.context().newCDPSession(page)
-  const start: Reel = { clicked: Number.NEGATIVE_INFINITY, clock: 0, frame: 0, pointer: CURSOR.REST, top: 0 }
+  const start: Reel = { clicked: Number.NEGATIVE_INFINITY, clock: 0, frame: 0, pointer: README.CURSOR.REST, top: 0 }
 
   await signInAs({ baseUrl, page, signIn })
   await settle(page)
@@ -615,29 +597,29 @@ const recordWorkspaceTour = async ({
 }
 
 const encodeTour = ({ file, frames }: { readonly file: string; readonly frames: string }): void => {
-  const destination = join(README_MEDIA_DIRECTORY, file)
+  const destination = join(README.MEDIA_DIRECTORY, file)
   const files = readdirSync(frames)
     .toSorted(codeUnitOrder)
     .map((frame) => join(frames, frame))
-  const delay = String(Math.round(MILLISECONDS_PER_SECOND / TOUR.FPS))
+  const delay = String(Math.round(TIME.MILLISECONDS_PER_SECOND / README.TOUR.FPS))
 
-  for (let quality: number = TOUR.QUALITY.MAX; quality >= TOUR.QUALITY.MIN; quality -= TOUR.QUALITY.STEP) {
+  for (let quality: number = README.TOUR.QUALITY.MAX; quality >= README.TOUR.QUALITY.MIN; quality -= README.TOUR.QUALITY.STEP) {
     const { status } = runCommand({
       args: [...TOUR_ENCODING, "-q", String(quality), "-d", delay, ...files, "-o", destination],
       capture: true,
-      command: systemExecutable({ name: SYSTEM_EXECUTABLE.IMG2WEBP }),
+      command: systemExecutable({ name: PROGRAMS.SYSTEM.IMG2WEBP }),
     })
 
     if (status !== 0) {
       throw new Error("img2webp failed; it comes with libwebp (brew install webp)")
     }
 
-    if (statSync(destination).size <= TOUR.MAX_MEBIBYTES * BYTES_PER_MEBIBYTE) {
+    if (statSync(destination).size <= README.TOUR.MAX_MEBIBYTES * FILE_SIZE.BYTES_PER_MEBIBYTE) {
       return
     }
   }
 
-  throw new Error(`${destination} stays above ${TOUR.MAX_MEBIBYTES} MiB at every quality down to ${TOUR.QUALITY.MIN}`)
+  throw new Error(`${destination} stays above ${README.TOUR.MAX_MEBIBYTES} MiB at every quality down to ${README.TOUR.QUALITY.MIN}`)
 }
 
 const recordAndEncode = async ({
@@ -657,13 +639,13 @@ const recordAndEncode = async ({
 }
 
 const shootFullPage = async ({ baseUrl, browser }: { readonly baseUrl: string; readonly browser: Browser }): Promise<void> => {
-  const page = await browser.newPage({ colorScheme: THEME, reducedMotion: "reduce", viewport: FULL_PAGE.VIEWPORT })
+  const page = await browser.newPage({ colorScheme: THEME.NAME.DARK, reducedMotion: "reduce", viewport: FULL_PAGE.VIEWPORT })
 
   await page.goto(new URL(ROUTES.HOME, baseUrl).href)
   await settle(page)
   await page.screenshot({
     fullPage: true,
-    path: join(README_MEDIA_DIRECTORY, README_MEDIA.LANDING_PAGE),
+    path: join(README.MEDIA_DIRECTORY, README.MEDIA.LANDING_PAGE),
     quality: FULL_PAGE.QUALITY,
     type: "jpeg",
   })
@@ -674,11 +656,11 @@ const shootSession = async ({
   shotSession: { shots, signIn },
   studio: { baseUrl, browser },
 }: {
-  readonly shotSession: ShotSession
+  readonly shotSession: Readme["shotSession"]
   readonly studio: Studio
 }): Promise<void> => {
   const page = await browser.newPage({
-    colorScheme: THEME,
+    colorScheme: THEME.NAME.DARK,
     deviceScaleFactor: PAGE_SHOT.SCALE,
     reducedMotion: "reduce",
     viewport: PAGE_SHOT.VIEWPORT,
@@ -698,7 +680,7 @@ const shootSession = async ({
     await sharp(await page.screenshot())
       .resize({ kernel: "lanczos3", width: PAGE_SHOT.WIDTH })
       .webp({ effort: PAGE_SHOT.EFFORT, quality: PAGE_SHOT.QUALITY, smartSubsample: true })
-      .toFile(join(README_MEDIA_DIRECTORY, file))
+      .toFile(join(README.MEDIA_DIRECTORY, file))
   })
   await page.close()
 }
@@ -708,7 +690,7 @@ const checkStarCount = async ({ baseUrl, browser }: { readonly baseUrl: string; 
   const page = await browser.newPage()
 
   await page.goto(new URL(ROUTES.HOME, baseUrl).href)
-  const shown = shownStarCountSchema.parse(await page.locator(SHOWN_STAR_COUNT).first().textContent())
+  const shown = scriptsZodSchemas.shownStarCount.parse(await page.locator(SHOWN_STAR_COUNT).first().textContent())
   await page.close()
 
   if (shown === stars) {
@@ -728,14 +710,14 @@ const stageTestBuild = async ({ baseUrl, browser }: { readonly baseUrl: string; 
 
 const main = async (): Promise<void> => {
   const { values } = parseArgs({ args: scriptArguments(), options: { "base-url": { type: "string" } } })
-  const baseUrl = values["base-url"] ?? process.env["PLAYWRIGHT_BASE_URL"] ?? LOCAL_SERVER_ORIGIN
+  const baseUrl = values["base-url"] ?? process.env["PLAYWRIGHT_BASE_URL"] ?? LOCAL_SERVER.ORIGIN
   const started = Date.now()
   using directory = mkdtempDisposableSync(join(tmpdir(), WORK_PREFIX))
   const work = directory.path
   await using browser = await chromium.launch()
 
   await stageTestBuild({ baseUrl, browser })
-  await recordAndEncode({ file: README_MEDIA.LANDING_PAGE_TOUR, record: (frames) => recordTour({ baseUrl, browser, frames }), work })
+  await recordAndEncode({ file: README.MEDIA.LANDING_PAGE_TOUR, record: (frames) => recordTour({ baseUrl, browser, frames }), work })
   await Array.fromAsync(WORKSPACE_TOURS, (tour) =>
     recordAndEncode({
       file: tour.file,
@@ -746,15 +728,15 @@ const main = async (): Promise<void> => {
   await shootFullPage({ baseUrl, browser })
   await Array.fromAsync(SHOT_SESSIONS, (shotSession) => shootSession({ shotSession, studio: { baseUrl, browser } }))
 
-  for (const file of Object.values(README_MEDIA).toSorted(codeUnitOrder)) {
-    const path = join(README_MEDIA_DIRECTORY, file)
+  for (const file of Object.values(README.MEDIA).toSorted(codeUnitOrder)) {
+    const path = join(README.MEDIA_DIRECTORY, file)
     const { mtimeMs, size } = statSync(path)
 
     if (mtimeMs < started) {
       throw new Error(`${path} is in README_MEDIA, but this run did not write it`)
     }
 
-    console.log(`${path}: ${(size / BYTES_PER_MEBIBYTE).toFixed(SIZE_DECIMALS)} MiB`)
+    console.log(`${path}: ${(size / FILE_SIZE.BYTES_PER_MEBIBYTE).toFixed(SIZE_DECIMALS)} MiB`)
   }
 }
 
@@ -763,5 +745,5 @@ const recorded = await attemptAsync(main)
 if (!recorded.ok) {
   console.error(recorded.error.message)
   console.error(USAGE)
-  process.exitCode = FAILURE_EXIT_CODE
+  process.exitCode = PROGRAMS.EXIT_CODE.FAILURE
 }

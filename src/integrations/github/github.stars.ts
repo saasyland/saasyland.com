@@ -2,36 +2,31 @@ import "@tanstack/react-start/server-only"
 
 import { env } from "cloudflare:workers"
 
-import * as zod from "zod"
+import { GITHUB } from "~/src/integrations/github/github.constants"
+import { githubZodSchemas } from "~/src/integrations/github/github.zod"
 
-import { GITHUB_API_HEADERS, GITHUB_REPOSITORY_API_URL, GITHUB_STARS_CACHE_KEY } from "~/src/integrations/github/github.constants"
-
-import { STAR_COUNT_FETCH_TIMEOUT_MS } from "~/src/data/repository-stars"
-
-const starCountSchema = zod.int().nonnegative()
-const cachedStarCountSchema = zod.object({ count: starCountSchema })
-const repositorySchema = zod.object({ stargazers_count: starCountSchema })
+import { STAR_COUNT } from "~/src/modules/_core/constants/star-count"
 
 const fetchStarCount = async (): Promise<number> => {
   const credentials = btoa(`${env.AUTH_GITHUB_CLIENT_ID}:${env.AUTH_GITHUB_CLIENT_SECRET}`)
 
-  const response = await fetch(GITHUB_REPOSITORY_API_URL, {
-    headers: { ...GITHUB_API_HEADERS, authorization: `Basic ${credentials}` },
-    signal: AbortSignal.timeout(STAR_COUNT_FETCH_TIMEOUT_MS),
+  const response = await fetch(`${GITHUB.API.ORIGIN}${GITHUB.API.REPOSITORY_PATH}`, {
+    headers: { ...GITHUB.API.HEADERS, authorization: `Basic ${credentials}` },
+    signal: AbortSignal.timeout(STAR_COUNT.FETCH_TIMEOUT_MS),
   })
 
   if (response.ok) {
-    return repositorySchema.parse(await response.json()).stargazers_count
+    return githubZodSchemas.repository.parse(await response.json()).stargazers_count
   }
 
   throw new Error(`GitHub repository request failed (${response.status})`)
 }
 
-const storeStarCount = (count: number): Promise<void> => env.CACHE.put(GITHUB_STARS_CACHE_KEY, JSON.stringify({ count }))
+const storeStarCount = (count: number): Promise<void> => env.CACHE.put(STAR_COUNT.CACHE_KEY, JSON.stringify({ count }))
 
 export const refreshStarCount = async (): Promise<void> => {
   await storeStarCount(await fetchStarCount())
 }
 
 export const readStarCount = async (): Promise<number | undefined> =>
-  cachedStarCountSchema.safeParse(await env.CACHE.get(GITHUB_STARS_CACHE_KEY, "json")).data?.count
+  githubZodSchemas.cachedStarCount.safeParse(await env.CACHE.get(STAR_COUNT.CACHE_KEY, "json")).data?.count

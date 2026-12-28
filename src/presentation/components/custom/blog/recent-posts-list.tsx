@@ -11,7 +11,7 @@ import { PostFacts } from "~/src/presentation/components/custom/blog/post-facts"
 const route = getRouteApi("/_site/_marketing/blog/")
 
 interface RecentPostsListProps {
-  readonly list: "latest" | "updated"
+  readonly list: keyof Pick<ReturnType<typeof route.useLoaderData>, "latest" | "updated">
 }
 
 export const RecentPostsList = ({ list }: RecentPostsListProps): JSX.Element | undefined => {
@@ -33,7 +33,7 @@ export const RecentPostsList = ({ list }: RecentPostsListProps): JSX.Element | u
       <ol className="mt-6 divide-y divide-border border-t border-border">
         {posts.map((post) => (
           <li className="group relative py-5" key={post.url}>
-            <PostFacts readingTimeMinutes={post.readingTimeMinutes}>
+            <PostFacts post={post}>
               <PostDate isUpdated={isUpdated} post={post} />
             </PostFacts>
             <h3 className="mt-2 text-title text-balance text-foreground decoration-border underline-offset-4 group-hover:underline">

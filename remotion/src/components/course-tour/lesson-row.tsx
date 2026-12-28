@@ -1,8 +1,9 @@
+import type { Remotion } from "../../remotion.types"
 import { Lock, Play } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { cn } from "../../lib/cn"
-import { LESSON_ACCESS, type Lesson, ringColor } from "../../lib/course-tour"
+import { LESSON_ACCESS, ringColor } from "../../lib/course-tour"
 
 const NUMBER_DIGITS = 2
 
@@ -10,7 +11,7 @@ interface LessonRowProps {
   readonly focus: number
   readonly isActive: boolean
   readonly isCompact: boolean
-  readonly lesson: Lesson
+  readonly lesson: Remotion["lesson"]
   readonly number: number
 }
 

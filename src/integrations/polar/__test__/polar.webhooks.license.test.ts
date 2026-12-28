@@ -1,23 +1,26 @@
 import type { webhooks } from "@polar-sh/sdk/2026-10"
 import { execFileSync } from "node:child_process"
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.boot"
-import { POLAR_DISPUTE_STATUS, POLAR_ORDER_STATUS, POLAR_RECURRING_INTERVAL } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 import { POLAR_EVENTS } from "~/src/integrations/polar/polar.verify"
 import { POLAR_EVENT_HANDLERS, handlePolarEvent } from "~/src/integrations/polar/polar.webhooks"
 
-import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
-import { LICENSE_TIER, LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
-import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { TESTING } from "~/src/modules/_core/constants/testing"
+import type { Result } from "~/src/modules/_core/types/result"
+import type { Testing } from "~/src/modules/_core/types/testing"
+import { LICENSE } from "~/src/modules/license/license.constants"
+import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.server"
 import type { licenseWebhookHandlers } from "~/src/modules/license/license.webhooks"
 import type { recordOrder } from "~/src/modules/order/use-cases/record-order"
 import type { recordSubscription } from "~/src/modules/subscription/use-cases/record-subscription"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
-import { type Result, attemptAsync } from "~/src/lib/errors/result"
+import { attemptAsync } from "~/src/lib/errors/result"
 import { packageManagerExecutable } from "~/src/lib/programs/executables"
-import { POLAR_API_VERSION, type PolarProduct, polarCustomer, polarOrder } from "~/src/lib/testing/lib/polar"
+import { polarCustomer, polarOrder } from "~/src/lib/testing/lib/polar"
 import { createPolarDispute, createPolarOrder, grantPolarLicenseKey } from "~/src/lib/testing/mocks/polar"
 
 const recorders = vi.hoisted(() => ({
@@ -41,53 +44,49 @@ vi.mock(import("~/src/modules/license/license.webhooks"), () => ({ licenseWebhoo
 const PRODUCT = {
   id: "product-billing",
   name: "Billing",
-  price: { amount: 1500, currency: DEFAULT_CURRENCY_CODE },
-  recurringInterval: POLAR_RECURRING_INTERVAL.YEAR,
-} as const satisfies PolarProduct
+  price: { amount: 1500, currency: DEFAULT_CURRENCY.CODE },
+  recurringInterval: POLAR.RECURRING_INTERVAL.YEAR,
+} as const satisfies Testing["polarProduct"]
 
 const ORDER = polarOrder({
   checkoutId: null,
   customer: polarCustomer({ externalId: "billing-customer", organizationId: "organization-billing" }),
   metadata: {},
   product: PRODUCT,
-  status: POLAR_ORDER_STATUS.PAID,
+  status: POLAR.ORDER_STATUS.PAID,
 })
 
-const SENT = { api_version: POLAR_API_VERSION, timestamp: "2026-11-16T12:00:00.000Z" }
+const SENT = { api_version: TESTING.POLAR_API_VERSION, timestamp: "2026-11-16T12:00:00.000Z" }
 
 const PAID: webhooks.WebhookPayload = { ...SENT, data: ORDER, type: POLAR_WEBHOOK_EVENT.ORDER_PAID }
 
 const [ORDERS, , LICENSE_EVENTS] = POLAR_EVENT_HANDLERS
 
 const deliveries = () => {
-  const order = createPolarOrder({ externalCustomerId: "license-buyer", productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] })
+  const order = createPolarOrder({ externalCustomerId: "license-buyer", productId: POLAR_PRODUCT_IDS[LICENSE.TIER.CORE] })
   const grant = grantPolarLicenseKey({ order })
-  const dispute = createPolarDispute({ orderId: order.id, status: POLAR_DISPUTE_STATUS.LOST })
+  const dispute = createPolarDispute({ orderId: order.id, status: POLAR.DISPUTE.STATUS.LOST })
 
   return [
-    { event: { ...SENT, data: grant, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated }, handler: handlers.onBenefitGrantCreated },
-    { event: { ...SENT, data: grant, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantRevoked }, handler: handlers.onBenefitGrantRevoked },
-    { event: { ...SENT, data: dispute, type: LICENSE_WEBHOOK_EVENTS.onDisputeCreated }, handler: handlers.onDisputeCreated },
-    { event: { ...SENT, data: dispute, type: LICENSE_WEBHOOK_EVENTS.onDisputeUpdated }, handler: handlers.onDisputeUpdated },
-    { event: { ...SENT, data: order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid }, handler: handlers.onOrderPaid },
-    { event: { ...SENT, data: order, type: LICENSE_WEBHOOK_EVENTS.onOrderRefunded }, handler: handlers.onOrderRefunded },
+    { event: { ...SENT, data: grant, type: LICENSE.WEBHOOK_EVENTS.onBenefitGrantCreated }, handler: handlers.onBenefitGrantCreated },
+    { event: { ...SENT, data: grant, type: LICENSE.WEBHOOK_EVENTS.onBenefitGrantRevoked }, handler: handlers.onBenefitGrantRevoked },
+    { event: { ...SENT, data: dispute, type: LICENSE.WEBHOOK_EVENTS.onDisputeCreated }, handler: handlers.onDisputeCreated },
+    { event: { ...SENT, data: dispute, type: LICENSE.WEBHOOK_EVENTS.onDisputeUpdated }, handler: handlers.onDisputeUpdated },
+    { event: { ...SENT, data: order, type: LICENSE.WEBHOOK_EVENTS.onOrderPaid }, handler: handlers.onOrderPaid },
+    { event: { ...SENT, data: order, type: LICENSE.WEBHOOK_EVENTS.onOrderRefunded }, handler: handlers.onOrderRefunded },
   ] as const
 }
-
-beforeEach(() => {
-  vi.clearAllMocks()
-})
 
 describe("the licence's Polar events", () => {
   it("subscribes Polar to the licence's events, to those of the order and subscription copies and to those that change a price", () => {
     expect(POLAR_EVENTS).toStrictEqual([
-      LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated,
-      LICENSE_WEBHOOK_EVENTS.onBenefitGrantRevoked,
+      LICENSE.WEBHOOK_EVENTS.onBenefitGrantCreated,
+      LICENSE.WEBHOOK_EVENTS.onBenefitGrantRevoked,
       POLAR_WEBHOOK_EVENT.DISCOUNT_CREATED,
       POLAR_WEBHOOK_EVENT.DISCOUNT_DELETED,
       POLAR_WEBHOOK_EVENT.DISCOUNT_UPDATED,
-      LICENSE_WEBHOOK_EVENTS.onDisputeCreated,
-      LICENSE_WEBHOOK_EVENTS.onDisputeUpdated,
+      LICENSE.WEBHOOK_EVENTS.onDisputeCreated,
+      LICENSE.WEBHOOK_EVENTS.onDisputeUpdated,
       POLAR_WEBHOOK_EVENT.ORDER_CREATED,
       POLAR_WEBHOOK_EVENT.ORDER_PAID,
       POLAR_WEBHOOK_EVENT.ORDER_REFUNDED,
@@ -114,24 +113,24 @@ describe("the licence's Polar events", () => {
   })
 
   it("listens to exactly the events the licence webhook handlers handle", () => {
-    expect(LICENSE_EVENTS.events).toStrictEqual(Object.values(LICENSE_WEBHOOK_EVENTS))
+    expect(LICENSE_EVENTS.events).toStrictEqual(Object.values(LICENSE.WEBHOOK_EVENTS))
     expect(deliveries().map(({ event }) => event.type)).toStrictEqual(LICENSE_EVENTS.events)
   })
 
   it("hands each event to its own handler and to no other", async () => {
-    for (const { event, handler } of deliveries()) {
+    await Array.fromAsync(deliveries(), async ({ event, handler }) => {
       vi.clearAllMocks()
 
       await LICENSE_EVENTS.handle(event)
 
       expect(handler).toHaveBeenCalledExactlyOnceWith(event)
       expect(Object.values(handlers).filter(({ mock }) => mock.calls.length > 0)).toStrictEqual([handler])
-    }
+    })
   })
 
   it("hands a payment to the licence and to the copy of the order, and to no subscription", async () => {
     expect(ORDERS.events).toStrictEqual(
-      expect.arrayContaining([LICENSE_WEBHOOK_EVENTS.onOrderPaid, LICENSE_WEBHOOK_EVENTS.onOrderRefunded]),
+      expect.arrayContaining([LICENSE.WEBHOOK_EVENTS.onOrderPaid, LICENSE.WEBHOOK_EVENTS.onOrderRefunded]),
     )
 
     await handlePolarEvent(PAID)
@@ -145,18 +144,18 @@ describe("the licence's Polar events", () => {
     const slow = Promise.withResolvers<undefined>()
     recorders.recordOrder.mockReturnValueOnce(slow.promise)
 
-    const settled = vi.fn<() => void>()
-    const dispatch = handlePolarEvent(PAID).then(settled)
+    const dispatch = vi.fn<typeof handlePolarEvent>(handlePolarEvent)
+    const dispatched = dispatch(PAID)
     await vi.waitFor(() => {
       expect(handlers.onOrderPaid).toHaveBeenCalledExactlyOnceWith(PAID)
     })
 
-    expect(settled).not.toHaveBeenCalled()
+    expect(dispatch).not.toHaveResolved()
 
     slow.resolve(undefined)
-    await dispatch
+    await dispatched
 
-    expect(settled).toHaveBeenCalledOnce()
+    expect(dispatch).toHaveResolved()
   })
 
   it("waits for both before it rejects with every failure, so the plugin answers 500 and Polar retries", async () => {
@@ -166,18 +165,18 @@ describe("the licence's Polar events", () => {
     recorders.recordOrder.mockRejectedValueOnce(mirror)
     handlers.onOrderPaid.mockReturnValueOnce(slow.promise)
 
-    const settled = vi.fn<(dispatched: Result<unknown>) => void>()
-    const dispatch = attemptAsync(() => handlePolarEvent(PAID)).then(settled)
+    const dispatch = vi.fn<() => Promise<Result<unknown>>>(() => attemptAsync(() => handlePolarEvent(PAID)))
+    const dispatched = dispatch()
     await vi.waitFor(() => {
       expect(handlers.onOrderPaid).toHaveBeenCalledExactlyOnceWith(PAID)
     })
 
-    expect(settled).not.toHaveBeenCalled()
+    expect(dispatch).not.toHaveResolved()
 
     slow.reject(licence)
-    await dispatch
+    await dispatched
 
-    expect(settled).toHaveBeenCalledExactlyOnceWith(
+    expect(dispatch).toHaveResolvedWith(
       expect.objectContaining({
         error: new AggregateError([mirror, licence], `2 of 2 handlers failed on ${POLAR_WEBHOOK_EVENT.ORDER_PAID}`),
         ok: false,

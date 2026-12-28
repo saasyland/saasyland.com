@@ -1,30 +1,34 @@
 import type { models } from "@polar-sh/sdk/2026-10"
-import * as zod from "zod"
 
-import { POLAR_DISPUTE_NEWEST_FIRST, POLAR_DISPUTE_STATUS, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { HTTP_METHOD } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import type { Testing } from "~/src/modules/_core/types/testing"
+import { polarDoubleZodSchemas } from "~/src/modules/_core/zod/polar-double"
 
-import { type Endpoint, MAX_PAGE_SIZE, readsQuery, respondPage } from "~/src/lib/testing/mocks/polar-http"
+import { readsQuery, respondPage } from "~/src/lib/testing/mocks/polar-http"
 
 export const POLAR_DISPUTES_API = {
   DISPUTES: "/v1/disputes/",
 } as const
 
 const DISPUTE_REASON = "fraudulent"
-const RESOLVED_DISPUTE_STATUSES: ReadonlySet<models.DisputeStatus> = new Set([POLAR_DISPUTE_STATUS.WON, POLAR_DISPUTE_STATUS.LOST])
-const CLOSED_DISPUTE_STATUSES: ReadonlySet<models.DisputeStatus> = new Set([POLAR_DISPUTE_STATUS.PREVENTED, ...RESOLVED_DISPUTE_STATUSES])
+const RESOLVED_DISPUTE_STATUSES: ReadonlySet<models.DisputeStatus> = new Set([POLAR.DISPUTE.STATUS.WON, POLAR.DISPUTE.STATUS.LOST])
+const CLOSED_DISPUTE_STATUSES: ReadonlySet<models.DisputeStatus> = new Set([POLAR.DISPUTE.STATUS.PREVENTED, ...RESOLVED_DISPUTE_STATUSES])
 
 const disputes = new Map<string, models.Dispute>()
 
-interface DisputeSeed {
+export const seedPolarDispute = ({
+  customer,
+  fields,
+  order,
+  status,
+}: {
   readonly customer: models.Dispute["customer"]
   readonly fields: Partial<models.Dispute>
   readonly order: models.Order
   readonly status: models.DisputeStatus
-}
-
-export const seedPolarDispute = ({ customer, fields, order, status }: DisputeSeed): models.Dispute => {
+}): models.Dispute => {
   const dispute = {
     amount: order.net_amount,
     case_id: null,
@@ -53,13 +57,6 @@ export const resetPolarDisputes = (): void => {
   disputes.clear()
 }
 
-const disputesQuerySchema = zod.strictObject({
-  limit: zod.coerce.number().int().min(1).max(MAX_PAGE_SIZE),
-  order_id: zod.string().min(1),
-  page: zod.coerce.number().int().min(1),
-  sorting: zod.literal(POLAR_DISPUTE_NEWEST_FIRST),
-})
-
 const listDisputes = readsQuery({
   answer: ({ data: { limit, order_id: orderId, page } }) => {
     const items = [...disputes.values()]
@@ -69,14 +66,14 @@ const listDisputes = readsQuery({
     return respondPage({ items, limit, page })
   },
 
-  schema: disputesQuerySchema,
+  schema: polarDoubleZodSchemas.disputesQuery,
 })
 
-export const POLAR_DISPUTE_ENDPOINTS: readonly Endpoint[] = [
+export const POLAR_DISPUTE_ENDPOINTS: readonly Testing["endpoint"][] = [
   {
-    method: HTTP_METHOD.GET,
+    method: HTTP.METHOD.GET,
     pattern: new URLPattern({ pathname: POLAR_DISPUTES_API.DISPUTES }),
     respond: listDisputes,
-    scope: POLAR_SCOPE.DISPUTES,
+    scope: POLAR.SCOPE.DISPUTES,
   },
 ]

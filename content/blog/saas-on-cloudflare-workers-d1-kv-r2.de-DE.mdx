@@ -251,8 +251,26 @@ Die Regeln, die daraus folgen:
 `src/server.ts` importiert am Anfang der Datei alles, was es ausführt, auch den Handler von TanStack Start und das Polar-SDK der geplanten Aufgaben. Eine frühere Version lud beides mit `await import()`, wenn ein Request es brauchte. Dann haben wir von jeder Version 26 Kaltstarts auf der Laufzeitumgebung von Cloudflare gemessen: Mit 46.913 Bytes beim Start brauchte die Startseite 321 ms und mit 1.524.523 Bytes 329 ms, während eine Seite, die die App rendert, 415 und 409 ms brauchte. Der Unterschied ist Rauschen, also sind die einfachen Importe geblieben. Die Datenbank und der E-Mail-Client bleiben draußen, und der Build erzwingt das. `src/lib/build/verify-build.ts` verfolgt die statischen Importe des Einstiegspunkts des deployten Workers und schlägt fehl, wenn sie Drizzle oder Resend erreichen oder zusammen mehr als sein Limit ergeben:
 
 ```ts title="src/lib/build/verify-build.ts"
-export const BOOT_CLOSURE_MAX_BYTES = 1_600_000
-const HEAVY_PACKAGE_MODULE = /^\/\/ node_modules\/(?:\.bun\/[^/\n]+\/node_modules\/)?(?<name>drizzle-orm|resend)\//gmu
+const verifyBootClosure = ({ entry, scans, serverChunks }: { entry: string; scans: Scans; serverChunks: readonly string[] }): number => {
+  if (heavyPackagesOf(serverChunks).size === 0) {
+    throw new Error("The Worker holds no module of drizzle-orm or resend, so this check no longer recognises one")
+  }
+
+  const bootClosure = staticClosureOf({ entry, scans })
+  const bootBytes = bytesOf(bootClosure)
+  const bootPackages = heavyPackagesOf(bootClosure)
+
+  refuseAny({
+    found: bootPackages,
+    message: (packages) => `The Worker loads ${packages} on every cold start; import it where a request needs it`,
+  })
+
+  if (bootBytes > PERFORMANCE.BOOT_CLOSURE_MAX_BYTES) {
+    throw new Error(`The Worker loads ${bootBytes} bytes on every cold start, more than BOOT_CLOSURE_MAX_BYTES`)
+  }
+
+  return bootBytes
+}
 ```
 
 Den Check gibt es wegen eines Fehlers. Ein einziger statischer Import eines Header-Namens aus einem Modul, das auch den Polar-Client importierte, zog einmal etwa 1,4 MB SDK in jeden Kaltstart, und das erste Byte der Landingpage brauchte bis zu 1,4 Sekunden, wie die [Performance-Konvention](/docs/conventions/performance) seit [#122](https://github.com/saasyland/saasyland.com/pull/122), gemergt am 13. November 2026, festhält. Die Header-Namen liegen jetzt in einer Datei, die nichts Schweres importiert.
@@ -297,13 +315,13 @@ Vermeide das Muster, das sich von anderen Datenbanken her natürlich anfühlt: e
 
 **Ein Zähler, der nicht überschießen kann.** Das Rate-Limiting zählt einen Request mit einem Upsert pro Limit. Die Bedingung `setWhere` lässt die Datenbank das Zählen eines Requests verweigern, der bereits über seinem Limit liegt, sodass zwei Isolates, die denselben Client im selben Moment zählen, nicht beide durchrutschen können:
 
-```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
+```ts title="src/modules/rate-limit/rate-limit.server.ts"
 const upsertCounter = ({
   input,
   insert,
   now,
 }: {
-  readonly input: RateLimitInput
+  readonly input: RateLimit["input"]
   readonly insert: SQLiteInsertBase<typeof rateLimit, "async", D1Result>
   readonly now: Date
 }) => {
@@ -354,8 +372,16 @@ export const recordOrder = async (polarOrder: models.Order): Promise<void> => {
 **Eine Erstattung, die eine verspätete Freischaltung nicht rückgängig machen kann.** Wenn eine Bestellung erstattet wird, wird die Lizenz widerrufen und die Bestellung in einer Tabelle vermerkt, in die nur eingefügt wird, beides in einem Batch. Kommt das Ereignis, das die Lizenz freischaltet, erst nach der Erstattung an, findet die Freischaltung diese Zeile und tut nichts:
 
 ```ts title="src/modules/license/use-cases/revoke-license.ts"
-export const revokeLicense = async ({ polarOrderId, status, userId }: RevokeLicenseInput): Promise<void> => {
-  const matchingOrder = and(eq(license.userId, userId), eq(license.polarOrderId, polarOrderId), ne(license.status, LICENSE_STATUS.REFUNDED))
+export const revokeLicense = async ({
+  polarOrderId,
+  status,
+  userId,
+}: {
+  readonly polarOrderId: Order["select"]["id"]
+  readonly status: License["revokedStatus"]
+  readonly userId: User["select"]["id"]
+}): Promise<void> => {
+  const matchingOrder = and(eq(license.userId, userId), eq(license.polarOrderId, polarOrderId), ne(license.status, LICENSE.STATUS.REFUNDED))
   await db.batch([
     db.insert(revokedLicenseOrder).values({ polarOrderId, userId }).onConflictDoNothing(),
     db.update(license).set({ status }).where(matchingOrder),
@@ -415,7 +441,7 @@ Auf Workers ist ein Deploy für den Code atomar, für die Daten aber nicht: Der 
 Bei saasyland.com liegen die Schemas in den Tabellenmodulen. `bun run db:generate` macht aus einer Schemaänderung eine SQL-Datei mit Zeitstempel-Präfix in `src/integrations/drizzle-orm/migrations/`, die zusammen mit der Änderung committet wird, und Vitest wendet jede Migration auf eine In-Memory-SQLite-Datenbank an, bevor die Integrationstests laufen. `cf d1 migrations apply` wendet sie auf D1 an und hält jede angewendete Datei in der Tabelle `d1_migrations` fest, sodass ein Deploy nur die neuen ausführt. `bun run db:migrate:production` startet `scripts/d1-migrations.ts`, das dem Befehl die Datenbank-ID übergibt, die `cloudflare.config.ts` für den Modus festlegt:
 
 ```ts title="scripts/d1-migrations.ts"
-export const migrationsArguments = ({ command, mode }: { readonly command: string; readonly mode: Environment }): string[] => [
+export const migrationsArguments = ({ command, mode }: { readonly command: string; readonly mode: Environment["name"] }): string[] => [
   "exec",
   "cf",
   "d1",
@@ -424,7 +450,7 @@ export const migrationsArguments = ({ command, mode }: { readonly command: strin
   databaseId(mode),
   "--dir",
   DRIZZLE_PROJECT.out,
-  ...LOCAL_STATE_ARGUMENTS[mode],
+  ...WORKERS.LOCAL_STATE_ARGUMENTS[mode],
 ]
 ```
 
@@ -462,14 +488,14 @@ Der Namespace `CACHE` von saasyland.com enthält drei Einträge, und jeder davon
 Der Leser validiert den Eintrag mit Zod und ruft ihn nie selbst ab: Ein fehlender oder fehlerhafter Eintrag ergibt keine Anzahl, und die Seite behält ihren Platzhalter bis zur nächsten Aktualisierung. Der `scheduled`-Handler des Workers ruft `refreshStarCount` nach dem Zeitplan auf, und eine gescheiterte Aktualisierung lässt die letzte Anzahl stehen:
 
 ```ts title="src/integrations/github/github.stars.ts"
-const storeStarCount = (count: number): Promise<void> => env.CACHE.put(GITHUB_STARS_CACHE_KEY, JSON.stringify({ count }))
+const storeStarCount = (count: number): Promise<void> => env.CACHE.put(STAR_COUNT.CACHE_KEY, JSON.stringify({ count }))
 
 export const refreshStarCount = async (): Promise<void> => {
   await storeStarCount(await fetchStarCount())
 }
 
 export const readStarCount = async (): Promise<number | undefined> =>
-  cachedStarCountSchema.safeParse(await env.CACHE.get(GITHUB_STARS_CACHE_KEY, "json")).data?.count
+  githubZodSchemas.cachedStarCount.safeParse(await env.CACHE.get(STAR_COUNT.CACHE_KEY, "json")).data?.count
 ```
 
 Sitzungen, Rate-Limits, Lizenzen und alles andere, was über den Zugriff entscheidet, liegen in D1.
@@ -522,16 +548,16 @@ export const createPlayback = async ({
   readonly secret: string
   readonly video: Pick<Video["select"], "captionLocales" | "id">
 }) => {
-  const expires = signedExpiry({ now, ttlSeconds: PLAYBACK_TTL_SECONDS })
-  const signature = await signHmac({ info: PLAYBACK_SIGNING_INFO, message: signedMessage({ expires, videoId: video.id }), secret })
-  const base = `${MEDIA_PATH_PREFIX}/${expires}.${signature}/${video.id}`
+  const expires = signedExpiry({ now, ttlSeconds: VIDEO.PLAYBACK.TTL_SECONDS })
+  const signature = await signHmac({ info: VIDEO.PLAYBACK.SIGNING_INFO, message: signedMessage({ expires, videoId: video.id }), secret })
+  const base = `${STATIC_FILES.PATH_PREFIX.MEDIA}/${expires}.${signature}/${video.id}`
 
   return {
     captions: video.captionLocales.map((locale) => ({ locale, src: `${base}/captions/${locale}.vtt` })),
-    poster: `${base}/${VIDEO_FILES.POSTER}`,
-    posterSmall: `${base}/${VIDEO_FILES.POSTER_SMALL}`,
-    src: `${base}/${VIDEO_FILES.MASTER_PLAYLIST}`,
-    storyboard: `${base}/${VIDEO_FILES.STORYBOARD_TRACK}`,
+    poster: `${base}/${VIDEO.FILES.POSTER}`,
+    posterSmall: `${base}/${VIDEO.FILES.POSTER_SMALL}`,
+    src: `${base}/${VIDEO.FILES.MASTER_PLAYLIST}`,
+    storyboard: `${base}/${VIDEO.FILES.STORYBOARD_TRACK}`,
   }
 }
 ```
@@ -563,8 +589,8 @@ Ein Rate-Limit ist nur so gut wie sein Zähler. Requests eines Clients landen au
 
 saasyland.com hält jeden Zähler in einer einzigen Tabelle `rate_limit`, die sich der Limiter von Better Auth, die Middleware seiner Serverfunktionen und die CLI-Lizenz-API teilen. Sensible Operationen erlauben <RepositoryFact name="sensitiveRateLimit" /> Aufrufe und Token-Einlösungen <RepositoryFact name="tokenRateLimit" /> pro <RepositoryFact name="rateLimitWindowSeconds" unit="second" /> je Client und Aktion, und Bestätigungs- und Zurücksetzungs-E-Mails sind auf <RepositoryFact name="recipientEmailsPerHour" /> je Art, Adresse und Stunde begrenzt, mit einem SHA-256-Hash der Adresse als Schlüssel. Jeder gezählte Request ist der oben gezeigte Upsert, in einem Batch gesendet zusammen mit der Abfrage, die eine Ablehnung findet, und einem begrenzten Aufräumen abgelaufener Zähler. Wenn D1 nicht erreichbar ist, lehnt der Limiter ab:
 
-```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
-export const consumeRateLimit = async (input: RateLimitInput): Promise<RateLimitDecision> => {
+```ts title="src/modules/rate-limit/rate-limit.server.ts"
+export const consumeRateLimit = async (input: RateLimit["input"]) => {
   const counted = await attemptAsync(() => countRequest(input))
 
   if (counted.ok) {

@@ -3,22 +3,22 @@ import type { JSX } from "react"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { useSectionLink } from "~/src/hooks/use-section-link"
+import { CLI } from "~/src/modules/_core/constants/cli"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 
-import { BILLING_GENERATION } from "~/src/data/marketing"
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { useSectionLink } from "~/src/hooks/site/use-section-link"
 
 import { Reveal } from "~/src/presentation/components/custom/landing-page/reveal"
-import { ctaVariants } from "~/src/presentation/components/custom/navigation/cta-link"
 
+import { ctaVariants } from "~/src/presentation/styles/classes/cta"
 import { SECTION_CLASSES } from "~/src/presentation/styles/classes/page"
 
 import { ROUTES } from "~/src/routes"
 
 export const RallySection = (): JSX.Element => {
   const t = useTranslations("pages.landing.rally")
-  const cli = useSectionLink({ hash: MARKETING_SECTION_IDS.CLI, to: ROUTES.HOME })
-  const pricing = useSectionLink({ hash: MARKETING_SECTION_IDS.PRICING, to: ROUTES.HOME })
+  const cli = useSectionLink({ hash: ELEMENT_IDS.MARKETING_SECTION.CLI, to: ROUTES.HOME })
+  const pricing = useSectionLink({ hash: ELEMENT_IDS.MARKETING_SECTION.PRICING, to: ROUTES.HOME })
 
   return (
     <section className="relative overflow-hidden border-t border-border">
@@ -28,7 +28,7 @@ export const RallySection = (): JSX.Element => {
       <div className="relative mx-auto grid w-full max-w-site gap-x-16 gap-y-8 px-6 py-section md:grid-cols-[1.2fr_auto] md:items-end md:px-10 md:py-24">
         <Reveal variant="heading">
           <h2 className="max-w-[20ch] text-headline-peak text-balance text-foreground">{t("title")}</h2>
-          <p className={SECTION_CLASSES.LEAD}>{t("body", { billing: BILLING_GENERATION })}</p>
+          <p className={SECTION_CLASSES.LEAD}>{t("body", { billing: CLI.BILLING_GENERATION })}</p>
         </Reveal>
 
         <Reveal className="flex flex-wrap items-center gap-x-3 gap-y-4 [--rise-delay:100ms] md:pb-1" variant="quiet">

@@ -1,14 +1,9 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { TESTING } from "~/src/modules/_core/constants/testing"
 
-import {
-  FAILED_TABLE_HEADER,
-  FAILING_TABLE_HEADER,
-  failTables,
-  failingTableMessage,
-  withFailingTable,
-} from "~/src/lib/testing/failing-tables"
+import { failTables, failingTableMessage, withFailingTable } from "~/src/lib/testing/failing-tables"
 
 import { APP_URL } from "~/src/presentation/branding"
 
@@ -75,12 +70,12 @@ const ANSWER = "answer"
 
 const RESPONSE_HEADER = { name: "x-answer", value: "kept" } as const
 
-const requestFailing = (table: string): Request => new Request(APP_URL, { headers: { [FAILING_TABLE_HEADER]: table } })
+const requestFailing = (table: string): Request => new Request(APP_URL, { headers: { [TESTING.FAILING_TABLE_HEADER]: table } })
 
 const answer = (): Response =>
-  new Response(ANSWER, { headers: { [RESPONSE_HEADER.name]: RESPONSE_HEADER.value }, status: HTTP_STATUS.CREATED })
+  new Response(ANSWER, { headers: { [RESPONSE_HEADER.name]: RESPONSE_HEADER.value }, status: HTTP.STATUS.CREATED })
 
-describe("failTables", () => {
+describe(failTables, () => {
   it("fails every D1 call on the table that the request's header names and marks the answer with that table", async () => {
     const database = createDatabase()
     const statement = database.prepare(SUBSCRIBER_SQL)
@@ -106,9 +101,9 @@ describe("failTables", () => {
 
     expect(settled).toStrictEqual(calls.map(() => ({ reason: new Error(failingTableMessage(FAILING_TABLE)), status: "rejected" })))
     expect(database.executed).toStrictEqual([])
-    expect(response.status).toBe(HTTP_STATUS.CREATED)
+    expect(response.status).toBe(HTTP.STATUS.CREATED)
     expect(response.headers.get(RESPONSE_HEADER.name)).toBe(RESPONSE_HEADER.value)
-    expect(response.headers.get(FAILED_TABLE_HEADER)).toBe(FAILING_TABLE)
+    expect(response.headers.get(TESTING.FAILED_TABLE_HEADER)).toBe(FAILING_TABLE)
     await expect(response.text()).resolves.toBe(ANSWER)
   })
 
@@ -134,7 +129,7 @@ describe("failTables", () => {
     expect(results).toStrictEqual([USER_SQL, { results: [SIMILAR_TABLE_SQL] }, [USER_SQL]])
     expect(database.executed).toStrictEqual([USER_SQL, SIMILAR_TABLE_SQL, USER_SQL])
     expect(response).toBe(unmarked)
-    expect(response.headers.has(FAILED_TABLE_HEADER)).toBe(false)
+    expect(response.headers.has(TESTING.FAILED_TABLE_HEADER)).toBe(false)
   })
 
   it("runs every call in a request without the header, in one whose header is empty and outside any request", async () => {
@@ -153,6 +148,6 @@ describe("failTables", () => {
     results.push(await database.prepare(SUBSCRIBER_SQL).first())
 
     expect(results).toStrictEqual([SUBSCRIBER_SQL, SUBSCRIBER_SQL, SUBSCRIBER_SQL])
-    expect(responses.map(({ headers }) => headers.has(FAILED_TABLE_HEADER))).toStrictEqual([false, false])
+    expect(responses.map(({ headers }) => headers.has(TESTING.FAILED_TABLE_HEADER))).toStrictEqual([false, false])
   })
 })

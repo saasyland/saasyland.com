@@ -1,6 +1,6 @@
-import { expect, it } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
-import { PAGE_LEAVING } from "~/src/modules/_core/constants/navigation"
+import { PAGE_TRANSITIONS } from "~/src/modules/_core/constants/page-transitions"
 
 import { leavePage, restorePage, showPage, startPageLeaving } from "~/src/lib/browser/__test__/fixtures/page-leaving"
 import { isPageLeaving, pageLeavingScript, trackPageLeaving } from "~/src/lib/browser/page-leaving"
@@ -13,54 +13,56 @@ const pressKey = (): void => {
   globalThis.dispatchEvent(new Event("keydown"))
 }
 
-it("knows from the page's beforeunload that the visitor is leaving it", () => {
-  startPageLeaving()
+describe("a visitor who leaves the page", () => {
+  it("knows from the page's beforeunload that the visitor is leaving it", () => {
+    startPageLeaving()
 
-  expect(isPageLeaving()).toBe(false)
+    expect(isPageLeaving()).toBe(false)
 
-  leavePage()
+    leavePage()
 
-  expect(isPageLeaving()).toBe(true)
-})
-
-it.each([
-  ["the page comes back from the back-forward cache", restorePage],
-  ["the visitor presses a pointer", pressPointer],
-  ["the visitor presses a key", pressKey],
-])("knows the visitor stayed when %s", (_, stay) => {
-  startPageLeaving()
-  leavePage()
-
-  stay()
-
-  expect(isPageLeaving()).toBe(false)
-})
-
-it("still knows the visitor is leaving when the page shows itself after beforeunload without the back-forward cache, as Safari can", () => {
-  startPageLeaving()
-  leavePage()
-
-  showPage()
-
-  expect(isPageLeaving()).toBe(true)
-})
-
-it("sees a press that a control keeps from bubbling, because it listens before the page's own code", () => {
-  startPageLeaving()
-  const button = document.createElement("button")
-  button.addEventListener("pointerdown", (event) => {
-    event.stopPropagation()
+    expect(isPageLeaving()).toBe(true)
   })
-  document.body.replaceChildren(button)
-  leavePage()
 
-  button.dispatchEvent(new Event("pointerdown", { bubbles: true }))
+  it.each([
+    ["the page comes back from the back-forward cache", restorePage],
+    ["the visitor presses a pointer", pressPointer],
+    ["the visitor presses a key", pressKey],
+  ])("knows the visitor stayed when %s", (_, stay) => {
+    startPageLeaving()
+    leavePage()
 
-  expect(isPageLeaving()).toBe(false)
+    stay()
 
-  document.body.replaceChildren()
-})
+    expect(isPageLeaving()).toBe(false)
+  })
 
-it("is written into the page as a call of the function with its settings", () => {
-  expect(pageLeavingScript()).toBe(`(${trackPageLeaving.toString()})(${JSON.stringify(PAGE_LEAVING)})`)
+  it("still knows the visitor is leaving when the page shows itself after beforeunload without the back-forward cache, as Safari can", () => {
+    startPageLeaving()
+    leavePage()
+
+    showPage()
+
+    expect(isPageLeaving()).toBe(true)
+  })
+
+  it("sees a press that a control keeps from bubbling, because it listens before the page's own code", () => {
+    startPageLeaving()
+    const button = document.createElement("button")
+    button.addEventListener("pointerdown", (event) => {
+      event.stopPropagation()
+    })
+    document.body.replaceChildren(button)
+    leavePage()
+
+    button.dispatchEvent(new Event("pointerdown", { bubbles: true }))
+
+    expect(isPageLeaving()).toBe(false)
+
+    document.body.replaceChildren()
+  })
+
+  it("is written into the page as a call of the function with its settings", () => {
+    expect(pageLeavingScript()).toBe(`(${trackPageLeaving.toString()})(${JSON.stringify(PAGE_TRANSITIONS.LEAVING)})`)
+  })
 })

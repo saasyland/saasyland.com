@@ -4,18 +4,19 @@ import { createTranslator } from "use-intl"
 import { assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import type { AuthActiveSession } from "~/src/integrations/better-auth/auth.types"
+import type { Auth } from "~/src/integrations/better-auth/auth.types"
 import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { SESSION_MUTATION_KEYS, SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
+import type { Testing } from "~/src/modules/_core/types/testing"
+import { SESSION } from "~/src/modules/session/session.constants"
 import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
 import type { revokeOtherSessionsMutation } from "~/src/modules/session/use-cases/revoke-other-sessions"
 import type { revokeSessionMutation } from "~/src/modules/session/use-cases/revoke-session"
 
 import { present } from "~/src/lib/testing/lib/present"
 
-import { SETTINGS_DATE, type SettingsRenderOptions, renderSettings } from "~/src/presentation/components/custom/settings/__test__/fixtures"
+import { SETTINGS_DATE, renderSettings } from "~/src/presentation/components/custom/settings/__test__/fixtures"
 import { SessionsCard } from "~/src/presentation/components/custom/settings/sessions-card"
 
 import authSecurityMessages from "~/messages/en-US/auth.security.json"
@@ -31,10 +32,10 @@ const revokeMock = vi.hoisted(() => vi.fn<NonNullable<typeof revokeSessionMutati
 const revokeOthersMock = vi.hoisted(() => vi.fn<NonNullable<typeof revokeOtherSessionsMutation.mutationFn>>())
 
 vi.mock(import("~/src/modules/session/use-cases/revoke-session"), () => ({
-  revokeSessionMutation: { mutationFn: revokeMock, mutationKey: SESSION_MUTATION_KEYS.REVOKE },
+  revokeSessionMutation: { mutationFn: revokeMock, mutationKey: SESSION.MUTATION_KEYS.REVOKE },
 }))
 vi.mock(import("~/src/modules/session/use-cases/revoke-other-sessions"), () => ({
-  revokeOtherSessionsMutation: { mutationFn: revokeOthersMock, mutationKey: SESSION_MUTATION_KEYS.REVOKE_OTHER },
+  revokeOtherSessionsMutation: { mutationFn: revokeOthersMock, mutationKey: SESSION.MUTATION_KEYS.REVOKE_OTHER },
 }))
 
 const labels = authSecurityMessages.sessions
@@ -51,7 +52,7 @@ const COUNTRY = "PL"
 const IP_ADDRESS = "192.0.2.1"
 const CURRENT_SESSION_ID = createAuthSessionFixture().session.id
 
-const activeSession = (fields: Partial<AuthActiveSession> = {}): AuthActiveSession => ({
+const activeSession = (fields: Partial<Auth["activeSession"]> = {}): Auth["activeSession"] => ({
   country: COUNTRY,
   createdAt: SETTINGS_DATE,
   expiresAt: SETTINGS_DATE,
@@ -65,7 +66,7 @@ const activeSession = (fields: Partial<AuthActiveSession> = {}): AuthActiveSessi
 const OTHER_SESSION = activeSession()
 const CURRENT_SESSION = activeSession({ id: CURRENT_SESSION_ID, userAgent: EDGE_ON_WINDOWS })
 
-const renderSessions = ({ sessions, ...options }: SettingsRenderOptions & { readonly sessions: readonly AuthActiveSession[] }) =>
+const renderSessions = ({ sessions, ...options }: Testing["settingsPage"] & { readonly sessions: readonly Auth["activeSession"][] }) =>
   renderSettings({
     ...options,
 
@@ -77,7 +78,7 @@ const renderSessions = ({ sessions, ...options }: SettingsRenderOptions & { read
   })
 
 const rowOf = (device: string): HTMLElement => {
-  const rows = screen.getAllByRole("listitem").filter((row) => within(row).queryByText(device) !== null)
+  const rows = screen.getAllByRole("listitem").filter((row) => within(row).queryByText(device))
 
   expect(rows).toHaveLength(1)
 
@@ -144,7 +145,7 @@ describe("the sessions list", () => {
     renderSessions({ sessions: [CURRENT_SESSION] })
     const t = createTranslator({
       formats: I18N.FORMATS,
-      locale: "en-US",
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
       messages: { auth: { security: authSecurityMessages } },
       namespace: "auth.security.sessions",
       timeZone: I18N.DEFAULT_TIMEZONE,
@@ -166,8 +167,8 @@ describe("naming a session's device", () => {
     const { user } = renderSessions({ sessions: [CURRENT_SESSION, activeSession({ userAgent })] })
     const row = rowOf(device)
 
-    expect(row.querySelector(".lucide-smartphone") !== null).toBe(isMobile)
-    expect(row.querySelector(".lucide-laptop") !== null).toBe(!isMobile)
+    expect(row.querySelectorAll(".lucide-smartphone")).toHaveLength(Number(isMobile))
+    expect(row.querySelectorAll(".lucide-laptop")).toHaveLength(Number(!isMobile))
 
     await user.click(within(row).getByRole("button", { name: signOutLabel(device) }))
     await confirmIn({ action: labels.revokeDialog.confirm, user })
@@ -202,7 +203,7 @@ describe("a session's location and activity", () => {
 
   it("localizes the device, the country and the activity in Polish", () => {
     const sessions = [activeSession({ ipAddress: null, userAgent: null }), activeSession({ id: CURRENT_SESSION_ID })]
-    renderSessions({ locale: "pl-PL", messages: getTestMessages("pl-PL"), sessions })
+    renderSessions({ locale: I18N.SUPPORTED_LOCALE.PL_PL, messages: getTestMessages(I18N.SUPPORTED_LOCALE.PL_PL), sessions })
     const polish = plAuthSecurityMessages.sessions
 
     expect(screen.getByText(polish.unknownDevice)).toBeVisible()
@@ -249,7 +250,7 @@ describe("signing out a device", () => {
 
     expect(revokeMock).toHaveBeenCalledWith({ sessionId: OTHER_SESSION.id }, expect.anything())
     expect(revokeOthersMock).not.toHaveBeenCalled()
-    expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: SESSION_QUERY_KEYS.ALL })
+    expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: SESSION.QUERY_KEYS.ALL })
   })
 
   it("marks the sign-out as pending and blocks repeats until the request settles", async () => {
@@ -303,7 +304,7 @@ describe("signing out a device", () => {
       expect(toast.success).toHaveBeenCalledWith(labels.othersRevoked)
     })
 
-    expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: SESSION_QUERY_KEYS.ALL })
+    expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: SESSION.QUERY_KEYS.ALL })
   })
 
   it.each([

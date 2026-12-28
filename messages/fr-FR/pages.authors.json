@@ -1,0 +1,9 @@
+{
+  "metadata": {
+    "title": "Piotr J. Borowiecki : articles et profil",
+    "description": "Piotr J. Borowiecki, fondateur de SaaSy Land, ingénieur logiciel full-stack, écrit sur la mise en production de SaaS avec TypeScript, React et Cloudflare."
+  },
+  "label": "Auteur",
+  "posts": "Articles de {name}",
+  "disclaimer": "Les opinions exprimées ici n’engagent que moi."
+}

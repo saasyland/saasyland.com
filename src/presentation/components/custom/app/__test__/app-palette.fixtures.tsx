@@ -4,13 +4,13 @@ import { IntlProvider } from "use-intl/react"
 import { vi } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { currentCoursesQuery } from "~/src/modules/course/use-cases/get-current-courses"
 import { currentLicenseKeyQuery } from "~/src/modules/license/use-cases/get-current-license-key"
 
 import { controlTimers } from "~/src/lib/testing/lib/clock"
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { AppCommandPalette } from "~/src/presentation/components/custom/app/app-command-palette"
 

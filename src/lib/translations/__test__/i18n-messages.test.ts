@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
 import { loadLocaleMessages } from "~/src/lib/translations/i18n-messages"
 
 const LOCALE = I18N.DEFAULT_LOCALE
 
-describe("loadLocaleMessages", () => {
+describe(loadLocaleMessages, () => {
   it("builds one message tree from a locale's message files, a dotted file name nesting its namespace", () => {
     const directory = createContentDirectory({
       [`${LOCALE}/common.json`]: JSON.stringify({ save: "Save" }),

@@ -5,12 +5,12 @@ import { and, eq } from "drizzle-orm"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { COURSE_QUERY_KEYS, COURSE_STALE_MS, COURSE_STATUS } from "~/src/modules/course/course.constants"
-import { readCourseOutline } from "~/src/modules/course/course.outline"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
+import { readCourseOutline } from "~/src/modules/course/course.server"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
-import { resolveViewer } from "~/src/modules/lesson/lesson.viewer"
+import { resolveViewer } from "~/src/modules/lesson/lesson.server"
 
 import { withRequest } from "~/src/lib/http/with-request"
 
@@ -21,11 +21,11 @@ export const getCourse = createServerFn({ method: "GET" })
     const [row] = await db
       .select()
       .from(course)
-      .where(and(eq(course.slug, slug), eq(course.status, COURSE_STATUS.PUBLISHED)))
+      .where(and(eq(course.slug, slug), eq(course.status, COURSE.STATUS.PUBLISHED)))
       .limit(1)
 
     if (row) {
-      return readCourseOutline({ course: row, locale, viewer: await resolveViewer() })
+      return readCourseOutline({ locale, row, viewer: await resolveViewer() })
     }
 
     throw notFound()
@@ -34,6 +34,6 @@ export const getCourse = createServerFn({ method: "GET" })
 export const courseQuery = ({ locale, slug }: Course["getCourse"]) =>
   queryOptions({
     queryFn: () => getCourse({ data: { locale, slug } }),
-    queryKey: [...COURSE_QUERY_KEYS.DETAIL, locale, slug],
-    staleTime: COURSE_STALE_MS,
+    queryKey: [...COURSE.QUERY_KEYS.DETAIL, locale, slug],
+    staleTime: COURSE.STALE_MS,
   })

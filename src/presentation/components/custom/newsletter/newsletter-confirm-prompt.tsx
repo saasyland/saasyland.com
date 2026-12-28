@@ -7,17 +7,17 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { CONFIRMATION_STATUS } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import { NEWSLETTER_ISSUE } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
+import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { confirmNewsletterSubscriptionMutation } from "~/src/modules/newsletter-subscriber/use-cases/confirm-newsletter-subscription"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
-
-import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Spinner } from "~/src/presentation/components/shadcn/spinner"
 
-import { ctaVariants } from "~/src/presentation/components/custom/navigation/cta-link"
 import { ContentPage } from "~/src/presentation/components/custom/page/content-page"
+
+import { ctaVariants } from "~/src/presentation/styles/classes/cta"
 
 const route = getRouteApi("/_site/_marketing/newsletter/confirm")
 
@@ -32,12 +32,17 @@ export const NewsletterConfirmPrompt = (): JSX.Element => {
     ...confirmNewsletterSubscriptionMutation,
 
     onSuccess: async ({ confirmed }) => {
-      await navigate({ replace: true, search: { status: confirmed ? CONFIRMATION_STATUS.CONFIRMED : CONFIRMATION_STATUS.EXPIRED } })
+      await navigate({
+        replace: true,
+        search: {
+          status: confirmed ? NEWSLETTER_SUBSCRIBER.CONFIRMATION_STATUS.CONFIRMED : NEWSLETTER_SUBSCRIBER.CONFIRMATION_STATUS.EXPIRED,
+        },
+      })
     },
   })
 
   return (
-    <ContentPage lead={t("prompt.body", { sending: NEWSLETTER_SENDING })} title={t("prompt.title")}>
+    <ContentPage lead={t("prompt.body", { sending: NEWSLETTER_ISSUE.SENDING })} title={t("prompt.title")}>
       <Button
         className={cn("mt-10", ctaVariants({ variant: "primary" }))}
         isPending={confirm.isPending}

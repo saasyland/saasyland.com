@@ -5,17 +5,17 @@ import { createFileRoute, linkOptions, notFound } from "@tanstack/react-router"
 import { ExternalLink } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
 import { localize } from "~/src/modules/_core/utils/localized-text"
-import { COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { findEditorLesson } from "~/src/modules/course/course.utils"
 import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
-import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 
-import { useEditorLesson } from "~/src/hooks/use-editor-lesson"
+import { useEditorLesson } from "~/src/hooks/courses/use-editor-lesson"
 
-import { recordHead } from "~/src/lib/seo/not-found"
+import { pageHead } from "~/src/lib/seo/page-head"
 
 import { LinkButton } from "~/src/presentation/components/shadcn/button/link-button"
 
@@ -28,8 +28,6 @@ import { PageHeader } from "~/src/presentation/components/custom/page/page-heade
 
 import { ADMIN_PAGE_CLASS } from "~/src/presentation/styles/classes/page"
 
-import { ROUTES } from "~/src/routes"
-
 const LessonEditorPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.lessonEditor")
   const locale = getCurrentLocale()
@@ -40,7 +38,7 @@ const LessonEditorPage = (): JSX.Element => {
 
   const { course } = useSuspenseQuery(courseEditorQuery({ courseId })).data
 
-  const isPublic = course.status === COURSE_STATUS.PUBLISHED && lesson.status === LESSON_STATUS.PUBLISHED
+  const isPublic = course.status === COURSE.STATUS.PUBLISHED && lesson.status === LESSON.STATUS.PUBLISHED
 
   return (
     <div className={ADMIN_PAGE_CLASS}>
@@ -88,16 +86,16 @@ export const Route = createFileRoute("/admin/courses/$courseId_/lessons/$lessonI
     const lesson = findEditorLesson({ editor: data, lessonId: params.lessonId })
     if (lesson) {
       return {
-        locale,
-        pathname: `${ROUTES.ADMIN.COURSES.INDEX}/${data.course.id}/lessons/${lesson.id}`,
-        title: `${localize({ text: lesson.title, locale })} · ${localize({ text: data.course.title, locale })}`,
+        metadata: {
+          title: `${localize({ text: lesson.title, locale })} · ${localize({ text: data.course.title, locale })}`,
+        },
       }
     }
 
     throw notFound()
   },
 
-  head: recordHead(ROUTES.ADMIN.COURSES.INDEX),
+  head: pageHead,
   notFoundComponent: DefaultNotFound,
   pendingComponent: AdminLessonEditorPending,
 })

@@ -1,4 +1,5 @@
-import { FLOW_FEATURE, FLOW_STATUS, type Flow } from "~/e2e/data/flows"
+import { FLOW_FEATURE, FLOW_STATUS } from "~/e2e/data/flows"
+import type { E2e } from "~/e2e/e2e.types"
 
 export const LEGAL_FLOWS = [
   {
@@ -34,4 +35,4 @@ export const LEGAL_FLOWS = [
       { spec: "legal.spec.ts", title: "the sign-up consent links /privacy" },
     ],
   },
-] as const satisfies readonly Flow[]
+] as const satisfies readonly E2e["flow"][]

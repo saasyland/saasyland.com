@@ -4,15 +4,16 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { POLAR_DISCOUNTS_QUERY_KEY } from "~/src/integrations/polar/polar.constants"
-import { type PolarDiscountCode, deletePolarDiscountMutation } from "~/src/integrations/polar/polar.discounts"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
+import { deletePolarDiscountMutation } from "~/src/integrations/polar/polar.discounts"
+import type { Polar } from "~/src/integrations/polar/polar.types"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { ConfirmDialog } from "~/src/presentation/components/custom/feedback/confirm-dialog"
 
 interface DeletePolarDiscountDialogProps extends Pick<ComponentProps<typeof ConfirmDialog>, "isOpen" | "onOpenChange"> {
-  readonly discount: PolarDiscountCode
+  readonly discount: Polar["discountCode"]
 }
 
 export const DeletePolarDiscountDialog = ({ discount, ...props }: DeletePolarDiscountDialogProps): JSX.Element => {
@@ -28,7 +29,7 @@ export const DeletePolarDiscountDialog = ({ discount, ...props }: DeletePolarDis
     },
 
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: POLAR_DISCOUNTS_QUERY_KEY })
+      await queryClient.invalidateQueries({ queryKey: POLAR.DISCOUNT.QUERY_KEY })
       toast.success(t("success", { code: discount.code }))
     },
   })

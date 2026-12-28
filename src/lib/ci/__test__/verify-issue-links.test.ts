@@ -1,21 +1,18 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { GITHUB_REPOSITORY } from "~/src/integrations/github/github.constants"
+import { GITHUB } from "~/src/integrations/github/github.constants"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { CI } from "~/src/modules/_core/constants/ci"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import type { Ci } from "~/src/modules/_core/types/ci"
+import type { Testing } from "~/src/modules/_core/types/testing"
 
-import {
-  type LinkedCommit,
-  type LinkedPullRequest,
-  REFERENCE_KIND,
-  type ResolvedReference,
-  checkIssueLinks,
-  verifyIssueLinks,
-} from "~/src/lib/ci/verify-issue-links"
-import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/programs/executables"
+import { checkIssueLinks, verifyIssueLinks } from "~/src/lib/ci/verify-issue-links"
+import { systemExecutable } from "~/src/lib/programs/executables"
 import { captureProgramOutput } from "~/src/lib/testing/lib/program-output"
-import { type ScriptedAnswer, createScriptedExecutable } from "~/src/lib/testing/lib/scripted-executable"
+import { createScriptedExecutable } from "~/src/lib/testing/lib/scripted-executable"
 
 vi.mock(import("~/src/lib/programs/executables"), async (importOriginal) => {
   const actual = await importOriginal()
@@ -41,19 +38,19 @@ const MERGE_GROUP_REF = `refs/heads/gh-readonly-queue/main/pr-${PULL_REQUEST}-${
 const resolved = ({
   issue,
   kind,
-  repository = GITHUB_REPOSITORY.NAME,
+  repository = GITHUB.REPOSITORY.NAME,
 }: {
   readonly issue: number
-  readonly kind: ResolvedReference["kind"]
+  readonly kind: Ci["resolvedReference"]["kind"]
   readonly repository?: string
-}): ResolvedReference => ({ kind, reference: { issue, repository } })
+}): Ci["resolvedReference"] => ({ kind, reference: { issue, repository } })
 
-const issue = resolved({ issue: ISSUE, kind: REFERENCE_KIND.ISSUE })
-const unreadable = resolved({ issue: OTHER_ISSUE, kind: REFERENCE_KIND.UNREADABLE, repository: OTHER_REPOSITORY })
+const issue = resolved({ issue: ISSUE, kind: CI.REFERENCE_KIND.ISSUE })
+const unreadable = resolved({ issue: OTHER_ISSUE, kind: CI.REFERENCE_KIND.UNREADABLE, repository: OTHER_REPOSITORY })
 
-const commit: LinkedCommit = { footers: [issue], oid: OID, title: TITLE }
+const commit: Ci["linkedCommit"] = { footers: [issue], oid: OID, title: TITLE }
 
-const linked: LinkedPullRequest = {
+const linked: Ci["linkedPullRequest"] = {
   branch: BRANCH,
   closingIssues: [issue.reference],
   commits: [commit],
@@ -68,7 +65,7 @@ const report = (...problems: readonly string[]): string =>
     "See https://saasyland.com/docs/conventions/git-workflow#issue-links",
   ].join("\n")
 
-const problemsOf = (change: Partial<LinkedPullRequest>): string => {
+const problemsOf = (change: Partial<Ci["linkedPullRequest"]>): string => {
   const { message, passed } = checkIssueLinks({ ...linked, ...change })
 
   expect(passed).toBe(false)
@@ -76,12 +73,12 @@ const problemsOf = (change: Partial<LinkedPullRequest>): string => {
   return message
 }
 
-describe("checkIssueLinks", () => {
+describe(checkIssueLinks, () => {
   it("passes a pull request whose branch, title and commits name an issue that it closes", () => {
     const crossRepository = {
       footers: [unreadable, issue],
       oid: OID,
-      title: `✨ feat: add a locale (${GITHUB_REPOSITORY.OWNER}/${OTHER_REPOSITORY}#${OTHER_ISSUE})`,
+      title: `✨ feat: add a locale (${GITHUB.REPOSITORY.OWNER}/${OTHER_REPOSITORY}#${OTHER_ISSUE})`,
     }
 
     expect(checkIssueLinks({ ...linked, commits: [commit, crossRepository], totalCommits: 2 })).toStrictEqual({
@@ -124,7 +121,7 @@ describe("checkIssueLinks", () => {
 
   it.each([
     ["another issue", "#1000"],
-    ["an issue of another repository with the same number", `${GITHUB_REPOSITORY.OWNER}/${OTHER_REPOSITORY}#${ISSUE}`],
+    ["an issue of another repository with the same number", `${GITHUB.REPOSITORY.OWNER}/${OTHER_REPOSITORY}#${ISSUE}`],
   ])("names a title that ends with %s", (_case, reference) => {
     expect(problemsOf({ title: `${UNLINKED_TITLE} (${reference})` })).toBe(
       report(`The title ends with (${reference}) instead of the issue of this pull request, (#${ISSUE}).`),
@@ -141,7 +138,7 @@ describe("checkIssueLinks", () => {
 
   it("names the footer that is missing when every commit is for another issue than the pull request", () => {
     const otherCommit = {
-      footers: [resolved({ issue: OTHER_ISSUE, kind: REFERENCE_KIND.ISSUE })],
+      footers: [resolved({ issue: OTHER_ISSUE, kind: CI.REFERENCE_KIND.ISSUE })],
       oid: OID,
       title: `${UNLINKED_TITLE} (#${OTHER_ISSUE})`,
     }
@@ -153,7 +150,7 @@ describe("checkIssueLinks", () => {
 
   it("names a commit whose title has no issue, and one without a footer for the issue of its title", () => {
     const unlinked = `Commit 0123456 "${UNLINKED_TITLE}"`
-    const otherFooter = resolved({ issue: 1000, kind: REFERENCE_KIND.ISSUE })
+    const otherFooter = resolved({ issue: 1000, kind: CI.REFERENCE_KIND.ISSUE })
 
     expect(problemsOf({ commits: [{ ...commit, title: UNLINKED_TITLE }] })).toBe(
       report(`${unlinked} does not end its title with the number of its issue, (#${ISSUE}).`),
@@ -175,8 +172,8 @@ describe("checkIssueLinks", () => {
   it("names a commit whose footer names a pull request, and one whose footer names no issue of this repository", () => {
     const footers = [
       issue,
-      resolved({ issue: MERGED_PULL_REQUEST, kind: REFERENCE_KIND.PULL_REQUEST }),
-      resolved({ issue: MISSING_ISSUE, kind: REFERENCE_KIND.UNREADABLE }),
+      resolved({ issue: MERGED_PULL_REQUEST, kind: CI.REFERENCE_KIND.PULL_REQUEST }),
+      resolved({ issue: MISSING_ISSUE, kind: CI.REFERENCE_KIND.UNREADABLE }),
     ]
 
     expect(problemsOf({ commits: [{ ...commit, footers }] })).toBe(
@@ -188,7 +185,7 @@ describe("checkIssueLinks", () => {
   })
 
   it("names a commit that references only issues of repositories this check cannot read", () => {
-    const reference = `${GITHUB_REPOSITORY.OWNER}/${OTHER_REPOSITORY}#${OTHER_ISSUE}`
+    const reference = `${GITHUB.REPOSITORY.OWNER}/${OTHER_REPOSITORY}#${OTHER_ISSUE}`
     const title = `✨ feat: add a locale (${reference})`
 
     expect(problemsOf({ commits: [{ footers: [unreadable], oid: OID, title }] })).toBe(
@@ -205,7 +202,7 @@ describe("checkIssueLinks", () => {
 
 const lookup = ({ number, repository }: { readonly number: number; readonly repository: string }): string[] => [
   "api",
-  `repos/${GITHUB_REPOSITORY.OWNER}/${repository}/issues/${number}`,
+  `repos/${GITHUB.REPOSITORY.OWNER}/${repository}/issues/${number}`,
   "--jq",
   'has("pull_request")',
 ]
@@ -216,20 +213,20 @@ const runCheck = async ({
   ref = PULL_REQUEST_REF,
   state = "OPEN",
 }: {
-  readonly answers: readonly ScriptedAnswer[]
+  readonly answers: readonly Testing["scriptedAnswer"][]
   readonly message: string
   readonly ref?: string
   readonly state?: string
 }): Promise<string[][]> => {
   const pullRequest = {
-    closingIssuesReferences: { nodes: [{ number: ISSUE, repository: { name: GITHUB_REPOSITORY.NAME }, state }] },
+    closingIssuesReferences: { nodes: [{ number: ISSUE, repository: { name: GITHUB.REPOSITORY.NAME }, state }] },
     commits: { nodes: [{ commit: { message, oid: OID } }], totalCount: 1 },
     headRefName: BRANCH,
     title: TITLE,
   }
   const gh = createScriptedExecutable({
     answers: [{ args: ["api", "graphql"], stdout: JSON.stringify({ data: { repository: { pullRequest } } }) }, ...answers],
-    name: SYSTEM_EXECUTABLE.GH,
+    name: PROGRAMS.SYSTEM.GH,
   })
 
   vi.mocked(systemExecutable).mockReturnValue(gh.path)
@@ -239,31 +236,27 @@ const runCheck = async ({
   return gh.calls()
 }
 
-describe("verifyIssueLinks", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs()
-  })
-
+describe(verifyIssueLinks, () => {
   it.each([
     ["of a pull request", PULL_REQUEST_REF],
     ["of its group in the merge queue", MERGE_GROUP_REF],
   ])("reads the pull request %s, looks up each Refs footer and passes linked work", async (_run, ref) => {
     const output = captureProgramOutput()
-    const issueLookup = lookup({ number: ISSUE, repository: GITHUB_REPOSITORY.NAME })
+    const issueLookup = lookup({ number: ISSUE, repository: GITHUB.REPOSITORY.NAME })
     const otherLookup = lookup({ number: OTHER_ISSUE, repository: OTHER_REPOSITORY })
 
     const [query, ...lookups] = await runCheck({
       answers: [
         { args: issueLookup, stdout: "false\n" },
-        { args: otherLookup, status: FAILURE_EXIT_CODE, stdout: `{"message":"Not Found","status":"${HTTP_STATUS.NOT_FOUND}"}` },
+        { args: otherLookup, status: PROGRAMS.EXIT_CODE.FAILURE, stdout: `{"message":"Not Found","status":"${HTTP.STATUS.NOT_FOUND}"}` },
       ],
-      message: `${TITLE}\n\nThe check runs on every pull request.\n\nRefs #${ISSUE}\nRefs ${GITHUB_REPOSITORY.OWNER}/${OTHER_REPOSITORY}#${OTHER_ISSUE}`,
+      message: `${TITLE}\n\nThe check runs on every pull request.\n\nRefs #${ISSUE}\nRefs ${GITHUB.REPOSITORY.OWNER}/${OTHER_REPOSITORY}#${OTHER_ISSUE}`,
       ref,
     })
 
-    expect(vi.mocked(systemExecutable)).toHaveBeenCalledWith({ name: SYSTEM_EXECUTABLE.GH })
+    expect(vi.mocked(systemExecutable)).toHaveBeenCalledWith({ name: PROGRAMS.SYSTEM.GH })
     expect(query).toStrictEqual(
-      expect.arrayContaining([`owner=${GITHUB_REPOSITORY.OWNER}`, `name=${GITHUB_REPOSITORY.NAME}`, `number=${PULL_REQUEST}`]),
+      expect.arrayContaining([`owner=${GITHUB.REPOSITORY.OWNER}`, `name=${GITHUB.REPOSITORY.NAME}`, `number=${PULL_REQUEST}`]),
     )
     expect(lookups).toStrictEqual([issueLookup, otherLookup])
     expect(output.stdout()).toBe(`${PASSED}\n`)
@@ -272,7 +265,7 @@ describe("verifyIssueLinks", () => {
 
   it("fails a pull request that closes only a closed issue and whose commit names a pull request", async () => {
     const output = captureProgramOutput()
-    const pullRequestLookup = lookup({ number: ISSUE, repository: GITHUB_REPOSITORY.NAME })
+    const pullRequestLookup = lookup({ number: ISSUE, repository: GITHUB.REPOSITORY.NAME })
 
     await runCheck({ answers: [{ args: pullRequestLookup, stdout: "true\n" }], message: `${TITLE}\n\nRefs #${ISSUE}`, state: "CLOSED" })
 
@@ -282,13 +275,22 @@ describe("verifyIssueLinks", () => {
         `${COMMIT} names #${ISSUE} in a Refs footer, a pull request: name the issue it works on instead.`,
       )}\n`,
     )
-    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+    expect(output.exitCode()).toBe(PROGRAMS.EXIT_CODE.FAILURE)
   })
 
-  it.each([`{"message":"Server Error","status":"${HTTP_STATUS.SERVICE_UNAVAILABLE}"}`, "<html>Bad gateway</html>", ""])(
+  it("fails a pull request whose commit has only lines that Git leaves out", async () => {
+    const output = captureProgramOutput()
+
+    await runCheck({ answers: [], message: "# On branch main" })
+
+    expect(output.stdout()).toContain('Commit 0123456 "" does not end its title with the number of its issue')
+    expect(output.exitCode()).toBe(PROGRAMS.EXIT_CODE.FAILURE)
+  })
+
+  it.each([`{"message":"Server Error","status":"${HTTP.STATUS.SERVICE_UNAVAILABLE}"}`, "<html>Bad gateway</html>", ""])(
     "stops when GitHub answers a lookup with %j, which does not say that the issue is missing",
     async (stdout) => {
-      const failed = { args: lookup({ number: ISSUE, repository: GITHUB_REPOSITORY.NAME }), status: FAILURE_EXIT_CODE, stdout }
+      const failed = { args: lookup({ number: ISSUE, repository: GITHUB.REPOSITORY.NAME }), status: PROGRAMS.EXIT_CODE.FAILURE, stdout }
 
       await expect(runCheck({ answers: [failed], message: `${TITLE}\n\nRefs #${ISSUE}` })).rejects.toThrow(
         `GitHub did not say whether #${ISSUE} is an issue. Run this check again.`,

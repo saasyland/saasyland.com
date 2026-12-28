@@ -17,7 +17,7 @@ Uma imprecisão encontrada em código que a mudança não toca ganha um pull req
 
 ## Os números vêm do código [#numbers-come-from-the-code]
 
-A documentação nunca digita um número, um limite ou uma lista que o código define. `<RepositoryFact>` imprime um valor e `<RepositoryTable>` uma tabela, ambos a partir de `REPOSITORY_FACTS`, que `bun run generate:repository-facts` coleta do código, ou das constantes que eles importam. Uma página que cita o limite de cobertura imprime <RepositoryFact name="coverageThreshold" unit="percent" /> dessa forma, então mudar o limite no código muda a página. Os textos do site tiram os números dos mesmos fatos ou de `src/data`, por meio de argumentos das mensagens.
+A documentação nunca digita um número, um limite ou uma lista que o código define. `<RepositoryFact>` imprime um valor e `<RepositoryTable>` uma tabela, ambos a partir de `REPOSITORY_FACTS`, que `bun run generate:repository-facts` coleta do código, ou das constantes que eles importam. Uma página que cita o limite de cobertura imprime <RepositoryFact name="coverageThreshold" unit="percent" /> dessa forma, então mudar o limite no código muda a página. Os textos do site tiram os números dos mesmos fatos ou de um arquivo de constantes, por meio de argumentos das mensagens.
 
 ## O que as verificações pegam [#what-the-checks-catch]
 

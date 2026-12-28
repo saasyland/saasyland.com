@@ -1,30 +1,29 @@
-import { LOCAL_STATE_ARGUMENTS } from "~/src/integrations/cloudflare-workers/workers.constants"
+import { WORKERS } from "~/src/integrations/cloudflare-workers/workers.constants"
 
-import type { Environment } from "~/src/modules/_core/constants/api"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import type { Environment } from "~/src/modules/_core/types/environment"
+import type { Programs } from "~/src/modules/_core/types/programs"
 
-import {
-  EXECUTABLE_VARIABLE,
-  type ProcessOptions,
-  SUCCESS_EXIT_CODE,
-  configuredExecutable,
-  runProcess,
-} from "~/src/lib/programs/executables"
+import { configuredExecutable, runProcess } from "~/src/lib/programs/executables"
 
-interface CfCommand extends Pick<ProcessOptions, "stdout"> {
+export const runCf = async ({
+  command,
+  environment,
+  options,
+  ...output
+}: Pick<Programs["processOptions"], "stdout"> & {
   readonly command: readonly string[]
-  readonly environment: Environment
+  readonly environment: Environment["name"]
   readonly options: readonly string[]
-}
-
-export const runCf = async ({ command, environment, options, ...output }: CfCommand): Promise<string> => {
+}): Promise<string> => {
   const { status, stdout } = await runProcess({
     ...output,
-    args: ["exec", "cf", ...command, ...options, ...LOCAL_STATE_ARGUMENTS[environment]],
-    command: configuredExecutable(EXECUTABLE_VARIABLE.VP),
+    args: ["exec", "cf", ...command, ...options, ...WORKERS.LOCAL_STATE_ARGUMENTS[environment]],
+    command: configuredExecutable(PROGRAMS.VARIABLE.VP),
     stdin: "inherit",
   })
 
-  if (status === SUCCESS_EXIT_CODE) {
+  if (status === PROGRAMS.EXIT_CODE.SUCCESS) {
     return stdout
   }
 

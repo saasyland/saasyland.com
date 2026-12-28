@@ -260,7 +260,7 @@ saasyland.com продає ліцензії на CLI SaaSy Land через Polar
 
 Курс на цю тему, «Selling software in the EU», зараз записується; підпишіться на «Щоденник розробки» внизу цієї сторінки, щоб дізнатися, коли його опублікують. Доти документація [Ліцензії](/docs/features/licences) описує кожну частину наведеного вище процесу, а сторінка [Налаштування Polar](/docs/getting-started/polar-setup#consent-checkbox) показує, як налаштувати прапорець згоди в Polar.
 
-Ліцензія SaaSy Land коштує від <TierPrice tier="core" /> — один платіж із довічними оновленнями основи; [картки пакетів](/#pricing) показують, що кожен пакет містить зараз, а що готується. Генерування модуля платежів через CLI має власний статус: `BILLING_GENERATION` у `src/data/marketing.ts` сьогодні має значення <RepositoryFact name="billingGeneration" />, а [конфігуратор](/#cli) ставить запитання про платежі: Polar, Stripe або без платежів.
+Ліцензія SaaSy Land коштує від <TierPrice tier="core" /> — один платіж із довічними оновленнями основи; [картки пакетів](/#pricing) показують, що кожен пакет містить зараз, а що готується. Генерування модуля платежів через CLI має власний статус: `CLI.BILLING_GENERATION` у `src/modules/_core/constants/cli.ts` сьогодні має значення <RepositoryFact name="billingGeneration" />, а [конфігуратор](/#cli) ставить запитання про платежі: Polar, Stripe або без платежів.
 
 ## Що ще почитати
 

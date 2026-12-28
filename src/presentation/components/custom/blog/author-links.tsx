@@ -2,20 +2,23 @@ import type { ComponentProps, JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { AUTHOR_PROFILE, type AuthorProfile, BLOG_AUTHORS, type BlogAuthor } from "~/src/data/blog"
+import { BLOG } from "~/src/modules/_core/constants/blog"
+import type { Blog } from "~/src/modules/_core/types/blog"
+
+import { useBlogAuthor } from "~/src/hooks/blog/use-blog-author"
 
 import { Github } from "~/src/presentation/components/custom/icons/github"
 import { LinkedIn } from "~/src/presentation/components/custom/icons/linked-in"
 
-const PROFILE_ICONS: Record<AuthorProfile, (props: ComponentProps<"svg">) => JSX.Element> = {
-  [AUTHOR_PROFILE.GITHUB]: Github,
-  [AUTHOR_PROFILE.LINKEDIN]: LinkedIn,
+const PROFILE_ICONS: Record<Blog["authorProfile"], (props: ComponentProps<"svg">) => JSX.Element> = {
+  [BLOG.AUTHOR_PROFILE.GITHUB]: Github,
+  [BLOG.AUTHOR_PROFILE.LINKEDIN]: LinkedIn,
 }
 
-export const AuthorLinks = ({ author }: { readonly author: BlogAuthor }): JSX.Element => {
+export const AuthorLinks = (): JSX.Element => {
   const t = useTranslations("pages.blog.author.profiles")
 
-  const { name, profiles } = BLOG_AUTHORS[author]
+  const { name, profiles } = useBlogAuthor()
 
   return (
     <ul className="flex items-center">

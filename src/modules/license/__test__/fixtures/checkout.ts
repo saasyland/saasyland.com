@@ -2,50 +2,46 @@ import type { models } from "@polar-sh/sdk/2026-10"
 import { getRequest } from "@tanstack/react-start/server"
 import { vi } from "vite-plus/test"
 
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { COUNTRY_HEADER } from "~/src/modules/_core/constants/api"
-import type { LicenseTier } from "~/src/modules/license/license.constants"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { TESTING } from "~/src/modules/_core/constants/testing"
+import type { Testing } from "~/src/modules/_core/types/testing"
+import type { License } from "~/src/modules/license/license.types"
 import { startCheckoutMutation } from "~/src/modules/license/use-cases/start-checkout"
 
 import { present } from "~/src/lib/testing/lib/present"
 import { executeMutation } from "~/src/lib/testing/lib/query"
-import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
 import { polarCheckouts } from "~/src/lib/testing/mocks/polar-checkouts"
 
 export const RETURN_PATH = "/pl-PL/app/license?tier=complete"
 
-export interface Buyer {
-  readonly headers: Headers
-  readonly userId: string
-}
-
-export interface BrowserState {
-  readonly cookie?: string
-  readonly country?: string
-}
-
-export const actAs = ({ buyer: { headers }, cookie = "", country = "US" }: BrowserState & { readonly buyer: Buyer }): void => {
+export const actAs = ({
+  buyer: { headers },
+  cookie,
+  country = "US",
+}: Testing["browserState"] & { readonly buyer: Testing["checkoutBuyer"] }): void => {
   const requestHeaders = new Headers(headers)
-  requestHeaders.set(COUNTRY_HEADER, country)
-  if (cookie !== "") {
+  requestHeaders.set(HTTP.HEADER.COUNTRY, country)
+  if (cookie) {
     requestHeaders.set("cookie", `${requestHeaders.get("cookie") ?? ""}; ${cookie}`)
   }
 
-  vi.mocked(getRequest).mockReturnValue(new Request(`${TEST_APP_URL}/_serverFn/license`, { headers: requestHeaders, method: "POST" }))
+  vi.mocked(getRequest).mockReturnValue(new Request(`${TESTING.APP_URL}/_serverFn/license`, { headers: requestHeaders, method: "POST" }))
 }
 
 export const startCheckout = async ({
   buyer,
-  locale = "en-US",
+  locale = I18N.SUPPORTED_LOCALE.EN_US,
   redirect,
   tier,
   ...browser
-}: BrowserState & {
-  readonly buyer: Buyer
-  readonly locale?: SupportedLocale
+}: Testing["browserState"] & {
+  readonly buyer: Testing["checkoutBuyer"]
+  readonly locale?: I18n["locale"]
   readonly redirect?: string
-  readonly tier: LicenseTier
+  readonly tier: License["select"]["tier"]
 }): Promise<models.Checkout> => {
   actAs({ ...browser, buyer })
 

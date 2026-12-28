@@ -1,17 +1,18 @@
 import type { JSX } from "react"
 
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
-import { useStackNames } from "~/src/hooks/use-stack-names"
+import { useFormat } from "~/src/hooks/intl/use-format"
+import { useStackNames } from "~/src/hooks/site/use-stack-names"
 
 import { cliArrivingPairs } from "~/src/lib/cli/cli"
 
 export const CliRoadmapWorkingOn = (): JSX.Element => {
   const t = useTranslations("stack.repository-facts.roadmap")
-  const format = useFormatter()
-  const { list } = useStackNames()
+  const format = useFormat()
+  const { names } = useStackNames()
 
-  const pairs = cliArrivingPairs().map((answers) => list({ answers, type: "conjunction" }))
+  const pairs = cliArrivingPairs().map((answers) => format.list(names(answers)))
 
   return <>{t("workingOn", { pairs: format.list(pairs) })}</>
 }

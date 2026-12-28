@@ -5,7 +5,7 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import type { AdminNavigationGroup } from "~/src/data/navigation"
+import type { AdminNavigation } from "~/src/modules/_core/types/admin-navigation"
 
 import { isUnderPath } from "~/src/lib/navigation/under-path"
 
@@ -14,7 +14,7 @@ import { SidebarMenuLink } from "~/src/presentation/components/shadcn/sidebar/si
 
 import { ROUTES } from "~/src/routes"
 
-export const AdminSidebarGroup = ({ group }: { readonly group: AdminNavigationGroup }): JSX.Element => {
+export const AdminSidebarGroup = ({ group }: { readonly group: AdminNavigation["group"] }): JSX.Element => {
   const t = useTranslations()
   const pathname = useLocation({ select: (location) => location.pathname })
 

@@ -2,14 +2,14 @@ import { type JSX, useId } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import type { LicenseTier } from "~/src/modules/license/license.constants"
+import type { License } from "~/src/modules/license/license.types"
 
 import { CheckoutButton } from "~/src/presentation/components/custom/app/license/checkout-button"
 import { CheckoutNotice } from "~/src/presentation/components/custom/app/license/checkout-notice"
 import { Price } from "~/src/presentation/components/custom/pricing/price"
 import { RegionalLabel } from "~/src/presentation/components/custom/pricing/regional-label"
 
-export const ChosenTier = ({ tier }: Readonly<{ tier: LicenseTier }>): JSX.Element => {
+export const ChosenTier = ({ tier }: Readonly<{ tier: License["select"]["tier"] }>): JSX.Element => {
   const tTier = useTranslations("components.custom.pricing")
   const t = useTranslations("pages.license.chosen")
   const headingId = useId()

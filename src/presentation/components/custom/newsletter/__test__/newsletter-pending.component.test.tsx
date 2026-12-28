@@ -4,12 +4,9 @@ import { NewsletterPending } from "~/src/presentation/components/custom/newslett
 import {
   expectMarketingSkeleton,
   renderMarketingPending,
-  stubMarketingObservers,
 } from "~/src/presentation/components/custom/page/__test__/fixtures/marketing-pending"
 
 import { ROUTES } from "~/src/routes"
-
-stubMarketingObservers()
 
 describe("newsletter skeletons", () => {
   it("renders only the layout chrome at /newsletter, which has no page skeleton", () => {

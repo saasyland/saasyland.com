@@ -1,83 +1,85 @@
-import { BUILD_FILES_DIRECTORY } from "../../modules/_core/constants/static-files.ts"
+import { STATIC_FILES } from "../../modules/_core/constants/static-files.ts"
 
-export const ASSETS_DIRECTORY = `${BUILD_FILES_DIRECTORY}/`
-export const BLOG_DIRECTORY = "content/blog"
-export const BLOG_FILES = "*.mdx"
-export const BLOG_INDEX = "blog-index"
-export const CHANGELOG_DAYS_ELEMENT = { CLOSE: "</ChangelogDays>", OPEN: "<ChangelogDays>" } as const
-export const CHANGELOG_DIRECTORY = "content/changelog"
-export const CHANGELOG_ENTRIES_ELEMENT = /^<ChangelogEntries unreleased="(?<unreleased>[^"]+)" \/>$/mu
-export const CHANGELOG_MODULE_IDS = /^virtual:changelog-pages(?:\/|$)/u
-export const CHANGELOG_NAMESPACE = "pages.changelog"
-export const CHANGELOG_NEIGHBOUR_PAGES = 1
-export const CHANGELOG_PAGES_MODULE = "virtual:changelog-pages"
-export const CHANGELOG_PAGE_FILES = "content/docs/project/changelog.*.mdx"
-export const CHANGELOG_PAGE_NUMBER = /^[1-9]\d*$/u
-export const CHANGELOG_PAGE_PATH = /\/content\/docs\/project\/changelog\.[\w-]+\.mdx$/u
-export const CHANGELOG_SECTION_SEPARATOR = "\n\n"
-export const CHANGELOG_TOC_DEPTH = { DAY: 3, MONTH: 2 } as const
-export const CONTENT_DIRECTORY = "content"
-export const CONTENT_FILES = "content/**/*.{json,mdx}"
-export const CONTENT_INDEXES_MODULE = "virtual:content-indexes"
-export const CONTENT_INDEX_BUILDER = "src/integrations/fumadocs/fumadocs.indexes.ts"
-export const CONTENT_MODULE_IDS = /^virtual:(?:content-indexes|docs-search)(?:\/|$)/u
-export const COVER_EXTENSION = ".webp"
-export const DARK_TEXT = { color: "#e1e4e8" }
-export const DOCS_DIRECTORY = "content/docs"
-export const DOCS_FILES = "**/*.{json,mdx}"
-export const DOCS_INDEX = "docs-index"
-export const DOCS_MARKDOWN_EXTENSION = ".md"
-export const DOCS_PAGES = "docs-pages"
-export const DOCS_PAGES_PATH = "/content/docs/"
-export const DOCS_SEARCH_MODULE = "virtual:docs-search"
-export const ENTRY_KEY = /^(?:[1-9]\d*|[\da-f]{40})$/u
-export const ENTRY_ORIGIN = { COMMIT: "commit", PULL_REQUEST: "pullRequest" } as const
-export const FRONTMATTER_FIELD = "faq"
-export const FRONTMATTER_SCOPE = "frontmatter"
-export const ISO_MONTH_LENGTH = "YYYY-MM".length
-export const LIGHT_TEXT = { color: "#24292e" }
-export const MDX_FILE_LOCALE = /\.(?<locale>[\w-]+)\.mdx$/u
-export const META_FILE_EXTENSION = ".json"
-
-export const POST_COMPONENTS = [
-  "ActivationLimit",
-  "Callout",
-  "Card",
-  "Cards",
-  "HeadStartTable",
-  "PostFaq",
-  "RepositoryFact",
-  "RepositoryTable",
-  "ScaffoldCommand",
-  "Step",
-  "Steps",
-  "TierPrice",
-  "TierPriceInHours",
-] as const
-
-export const POST_IMAGE = /^\/images\/(?:[\w-]+\/)*[\w-]+\.[a-z]+$/u
-export const READABLE_COMMENT = { color: "#78828c" }
-export const READABLE_MEMBER = { color: "#c55300" }
-export const RELATED_POSTS_COUNT = 3
-export const RESOLVED_CHANGELOG_MODULE_IDS = /^\0virtual:changelog-pages(?:\/|$)/u
-export const RESOLVED_CONTENT_MODULE_IDS = /^\0virtual:(?:content-indexes|docs-search)(?:\/|$)/u
-export const RESOLVED_MODULE_PREFIX = "\0"
-export const SEARCH_INDEX_EXTENSION = ".json"
-export const SEARCH_INDEX_HASH_LENGTH = 8
-export const SEARCH_INDEX_PREFIX = "search-index-"
-export const SEARCH_INDEX_REQUEST = /^\/search-index-(?<locale>[\w-]+)\.json$/u
-export const SEARCH_INDEX_ROUTE = "/@content-indexes/"
-export const SEARCH_PAGE_RESULT = "page"
-export const SEARCH_PASSAGES_PER_PAGE = 8
-export const SEARCH_RESULT_LIMIT = 60
-export const SLUG_SEPARATOR = "/"
-
-const UTC = "UTC"
-
-export const CHANGELOG_DATE_FORMAT = {
-  DAY: { day: "numeric", month: "long", timeZone: UTC, weekday: "long", year: "numeric" },
-  DAY_OF_MONTH: { day: "numeric", month: "long", timeZone: UTC, weekday: "long" },
-  MONTH: { month: "long", timeZone: UTC, year: "numeric" },
-} as const satisfies Record<string, Intl.DateTimeFormatOptions>
-
-export const WORDS_PER_MINUTE = 220
+export const FUMADOCS = {
+  ASSETS_DIRECTORY: `${STATIC_FILES.DIRECTORY.BUILD}/`,
+  BLOG: {
+    DIRECTORY: "content/blog",
+    FILES: "*.mdx",
+    INDEX: "blog-index",
+  },
+  CHANGELOG: {
+    DAYS_ELEMENT: { CLOSE: "</ChangelogDays>", OPEN: "<ChangelogDays>" },
+    DAYS_PER_PAGE: 3,
+    DIRECTORY: "content/changelog",
+    ENTRIES_ELEMENT: /^<ChangelogEntries unreleased="(?<unreleased>[^"]+)" \/>$/mu,
+    FIRST_PAGE: 1,
+    MODULE_IDS: /^virtual:changelog-pages(?:\/|$)/u,
+    NEIGHBOUR_PAGES: 1,
+    PAGES_MODULE: "virtual:changelog-pages",
+    PAGE_FILES: "content/docs/project/changelog.*.mdx",
+    PAGE_PATH: /\/content\/docs\/project\/changelog\.[\w-]+\.mdx$/u,
+    RESOLVED_MODULE_IDS: /^\0virtual:changelog-pages(?:\/|$)/u,
+    SECTION_SEPARATOR: "\n\n",
+    TOC_DEPTH: { DAY: 3, MONTH: 2 },
+  },
+  CONTENT: {
+    DIRECTORY: "content",
+    FILES: "content/**/*.{json,mdx}",
+    INDEXES_MODULE: "virtual:content-indexes",
+    INDEX_BUILDER: "src/integrations/fumadocs/fumadocs.indexes.ts",
+    MODULE_IDS: /^virtual:(?:content-indexes|docs-search)(?:\/|$)/u,
+    RESOLVED_MODULE_IDS: /^\0virtual:(?:content-indexes|docs-search)(?:\/|$)/u,
+  },
+  COVER_EXTENSION: ".webp",
+  DARK_TEXT: { color: "#e1e4e8" },
+  DOCS: {
+    DIRECTORY: "content/docs",
+    FILES: "**/*.{json,mdx}",
+    INDEX: "docs-index",
+    MARKDOWN_EXTENSION: ".md",
+    PAGES: "docs-pages",
+    PAGES_PATH: "/content/docs/",
+    SEARCH_MODULE: "virtual:docs-search",
+  },
+  ENTRY_KEY: /^(?:[1-9]\d*|[\da-f]{40})$/u,
+  ENTRY_ORIGIN: { COMMIT: "commit", PULL_REQUEST: "pullRequest" },
+  FRONTMATTER_FIELD: "faq",
+  FRONTMATTER_SCOPE: "frontmatter",
+  ISO_MONTH_LENGTH: "YYYY-MM".length,
+  LIGHT_TEXT: { color: "#24292e" },
+  MDX_EXTENSION: ".mdx",
+  MDX_FILE_LOCALE: /\.(?<locale>[\w-]+)\.mdx$/u,
+  META_FILE_EXTENSION: ".json",
+  POST_COMPONENTS: [
+    "ActivationLimit",
+    "Callout",
+    "Card",
+    "Cards",
+    "HeadStartTable",
+    "PostFaq",
+    "RepositoryFact",
+    "RepositoryTable",
+    "ScaffoldCommand",
+    "Step",
+    "Steps",
+    "TierPrice",
+    "TierPriceInHours",
+  ],
+  POST_IMAGE: /^\/images\/(?:[\w-]+\/)*[\w-]+\.[a-z]+$/u,
+  READABLE_COMMENT: { color: "#78828c" },
+  READABLE_MEMBER: { color: "#c55300" },
+  RELATED_POSTS_COUNT: 3,
+  RESOLVED_MODULE_PREFIX: "\0",
+  SEARCH: {
+    INDEX_EXTENSION: ".json",
+    INDEX_HASH_LENGTH: 8,
+    INDEX_PREFIX: "search-index-",
+    INDEX_REQUEST: /^\/search-index-(?<locale>[\w-]+)\.json$/u,
+    INDEX_ROUTE: "/@content-indexes/",
+    PAGE_RESULT: "page",
+    PASSAGES_PER_PAGE: 8,
+    RESULT_LIMIT: 60,
+  },
+  SLUG_SEPARATOR: "/",
+  WORDS_PER_MINUTE: 220,
+} as const

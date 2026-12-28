@@ -4,33 +4,33 @@ import { tmpdir } from "node:os"
 import { join, posix } from "node:path"
 import process from "node:process"
 import sharp from "sharp"
-import * as zod from "zod"
 
 import { d1Database } from "~/src/integrations/cloudflare-d1/d1.database"
 import { downloadObject, listObjects, uploadObject } from "~/src/integrations/cloudflare-r2/r2.objects"
 import { bucketName } from "~/src/integrations/cloudflare-workers/workers.config"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
-import { COURSE_COVER_QUALITY, COURSE_COVER_WIDTHS } from "~/src/modules/course/course.constants"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { COURSE_COVER_FORMATS, coverVariantKey } from "~/src/modules/course/course.cover"
 import { course } from "~/src/modules/course/course.schema"
-import { MEDIA_BINDING } from "~/src/modules/video/video.constants"
+import { VIDEO } from "~/src/modules/video/video.constants"
 
 import { attemptAsync } from "~/src/lib/errors/result"
 import { formatOfFile } from "~/src/lib/files/file-format"
-import { APPLY_ARGUMENT, FAILURE_EXIT_CODE, parsedArguments } from "~/src/lib/programs/executables"
+import { parsedArguments } from "~/src/lib/programs/executables"
 
+import { scriptsZodSchemas } from "~/scripts/scripts.zod"
 import { APP_SLUG } from "~/src/presentation/branding"
 
 const PERCENT = 100
 
 const [environment, apply] = parsedArguments({
-  schema: zod.tuple([zod.enum(ENVIRONMENT), zod.literal(APPLY_ARGUMENT).optional()]),
-  usage: `covers:backfill:<local|preview|production> [${APPLY_ARGUMENT}]`,
+  schema: scriptsZodSchemas.backfillArguments,
+  usage: `covers:backfill:<local|preview|production> [${PROGRAMS.APPLY_ARGUMENT}]`,
 })
 
-const bucket = bucketName({ binding: MEDIA_BINDING, mode: environment })
-const quality = Math.round(COURSE_COVER_QUALITY * PERCENT)
+const bucket = bucketName({ binding: VIDEO.MEDIA.BINDING, mode: environment })
+const quality = Math.round(COURSE.COVER.QUALITY * PERCENT)
 
 interface CoverCopy {
   readonly key: string
@@ -52,7 +52,7 @@ const missingCopies = async (cover: string): Promise<CoverCopy[]> => {
 
   const stored = new Set(listed.map(({ key }) => key))
   if (stored.has(cover)) {
-    return COURSE_COVER_WIDTHS.map((width) => ({ key: coverVariantKey({ cover, width }), width })).filter(({ key }) => !stored.has(key))
+    return COURSE.COVER.WIDTHS.map((width) => ({ key: coverVariantKey({ cover, width }), width })).filter(({ key }) => !stored.has(key))
   }
 
   throw new Error(`the full size is not in the ${bucket} bucket`)
@@ -93,7 +93,7 @@ const copyCover = async (cover: string): Promise<number> => {
     return 0
   }
 
-  if (apply === APPLY_ARGUMENT) {
+  if (apply === PROGRAMS.APPLY_ARGUMENT) {
     await writeCopies({ copies, cover, type: format.contentType })
 
     return copies.length
@@ -114,28 +114,28 @@ const backfillCover = async (cover: string): Promise<number> => {
   }
 
   process.stdout.write(`${cover}: ${copied.error.message}\n`)
-  process.exitCode = FAILURE_EXIT_CODE
+  process.exitCode = PROGRAMS.EXIT_CODE.FAILURE
 
   return 0
 }
 
 const backfill = async (): Promise<void> => {
   process.stdout.write(
-    `Looking for the ${COURSE_COVER_WIDTHS.join(", ")} px objects of every course cover in the ${bucket} bucket (${environment}); a missing copy is made from the full size at quality ${quality}\n`,
+    `Looking for the ${COURSE.COVER.WIDTHS.join(", ")} px objects of every course cover in the ${bucket} bucket (${environment}); a missing copy is made from the full size at quality ${quality}\n`,
   )
 
   const covers = await storedCovers()
   const written = await Array.fromAsync(covers, (cover) => backfillCover(cover))
   const copies = written.reduce((total, count) => total + count, 0)
 
-  if (apply === APPLY_ARGUMENT) {
+  if (apply === PROGRAMS.APPLY_ARGUMENT) {
     process.stdout.write(`Wrote ${copies} copies of ${covers.length} covers. Every object that was already stored is left as it was.\n`)
 
     return
   }
 
   process.stdout.write(
-    `Dry run: ${copies} copies of ${covers.length} covers would be written. Run it again with ${APPLY_ARGUMENT} to write them.\n`,
+    `Dry run: ${copies} copies of ${covers.length} covers would be written. Run it again with ${PROGRAMS.APPLY_ARGUMENT} to write them.\n`,
   )
 }
 

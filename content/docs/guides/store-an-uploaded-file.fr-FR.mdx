@@ -13,7 +13,7 @@ Ce guide convient à un fichier qui tient dans une seule requête. Un fichier pl
 Les constantes du module contiennent les extensions que l’on peut téléverser, chacune avec son type de média, ainsi que la taille maximale et le nombre de téléversements autorisés par minute :
 
 ```ts title="src/modules/lesson-attachment/lesson-attachment.constants.ts"
-export const LESSON_ATTACHMENT_FORMATS = fileFormats(LESSON_ATTACHMENT_FILE_TYPES)
+  FORMATS: fileFormats(FILE_TYPES),
 ```
 
 Le sélecteur de fichiers, la vérification sur le serveur et la réponse du Worker lisent tous cette seule liste. Écartez tout type qu’un navigateur peut exécuter comme une page ou un script, par exemple HTML et SVG.
@@ -22,14 +22,14 @@ Le sélecteur de fichiers, la vérification sur le serveur et la réponse du Wor
 
 Mettez un nouvel identifiant dans la clé de chaque fichier. Deux fichiers du même nom n’entrent alors jamais en conflit, et un fichier remplacé reçoit une nouvelle adresse, si bien qu’aucun cache ne sert l’ancien :
 
-```ts title="src/modules/lesson-attachment/lesson-attachment.files.ts"
+```ts title="src/modules/lesson-attachment/lesson-attachment.utils.ts"
 export const attachmentObjectKey = ({
   attachmentId,
   fileName,
 }: {
   readonly attachmentId: LessonAttachment["select"]["id"]
   readonly fileName: string
-}): string => `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
+}): string => `${LESSON_ATTACHMENT.KEY_PREFIX}/${attachmentId}/${fileName}`
 ```
 
 Si la clé garde le nom du fichier téléversé, réduisez-le d’abord à des caractères sûrs, comme le fait `attachmentFileName` dans le même fichier.
@@ -39,10 +39,18 @@ Si la clé garde le nom du fichier téléversé, réduisez-le d’abord à des c
 Le formulaire envoie `FormData`, et le schéma Zod de la fonction serveur vérifie de nouveau le fichier, car une requête peut venir d’ailleurs que de votre formulaire :
 
 ```ts title="src/modules/lesson-attachment/lesson-attachment.zod.ts"
-const fileField = zod
-  .file({ error: "fileRequired" })
-  .min(MIN_FIELD_LENGTH, { error: "fileRequired" })
-  .max(LESSON_ATTACHMENT_MAX_BYTES, { error: "fileTooLarge" })
+const fileField = fieldsZodSchemas.requiredFile
+  .max(LESSON_ATTACHMENT.MAX_MEGABYTES * FILE_SIZE.BYTES_PER_MEGABYTE, { error: "fileTooLarge" })
+  .transform((file, context) => {
+    const format = formatOfFile({ formats: LESSON_ATTACHMENT.FORMATS, name: file.name })
+    if (format) {
+      return { contentType: format.contentType, file, fileName: attachmentFileName(file.name) }
+    }
+
+    context.addIssue({ code: "custom", input: file, message: "fileTypeUnsupported" })
+
+    return zod.NEVER
+  })
 ```
 
 Le schéma cherche ensuite l’extension dans la liste de l’étape 1 et y prend le type de média, jamais le type que la requête annonce.
@@ -69,7 +77,7 @@ Pour remplacer un fichier, stockez le nouveau, faites pointer la ligne vers lui,
 
 Ajoutez son préfixe de chemin à `src/modules/_core/constants/static-files.ts`, ainsi qu’une [route serveur](https://tanstack.com/start/latest/docs/framework/react/guide/server-routes) nommée d’après le chemin. Sous `/media/`, elle n’a besoin ni de locale ni d’une entrée dans une liste, et le routeur la préfère à la route de tous les autres chemins `/media/` parce qu’elle est plus spécifique :
 
-```ts title="src/routes/media.downloads.$.ts"
+```ts title="src/routes/media/downloads.$.ts"
 import { createFileRoute } from "@tanstack/react-router"
 
 import { serveAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.delivery"

@@ -1,8 +1,9 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
+
+import { DEPENDENCIES } from "~/src/modules/_core/constants/dependencies"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
 
 import { verifyReleaseAge } from "~/src/lib/ci/verify-release-age"
-import { BUNFIG, BUN_LOCK, NPM_REGISTRY, PACKAGE_JSON } from "~/src/lib/dependencies/packages"
-import { FAILURE_EXIT_CODE } from "~/src/lib/programs/executables"
 import { createGitRepository } from "~/src/lib/testing/lib/git-repository"
 import { captureProgramOutput, withScriptArguments } from "~/src/lib/testing/lib/program-output"
 
@@ -21,28 +22,23 @@ const manifest = (tool: string): string => JSON.stringify({ scripts: { "deps:sbo
 
 const repositoryThatAdds = (added: readonly string[]) => {
   const repository = createGitRepository()
-  repository.writeFile({ file: BUNFIG, source: COOLDOWN })
-  repository.writeFile({ file: BUN_LOCK, source: lockfile(`${RESEND}@6.40.0`) })
-  repository.writeFile({ file: PACKAGE_JSON, source: manifest(`${SBOM}@13.1.0`) })
+  repository.writeFile({ file: DEPENDENCIES.FILE.BUNFIG, source: COOLDOWN })
+  repository.writeFile({ file: DEPENDENCIES.FILE.BUN_LOCK, source: lockfile(`${RESEND}@6.40.0`) })
+  repository.writeFile({ file: DEPENDENCIES.FILE.PACKAGE_JSON, source: manifest(`${SBOM}@13.1.0`) })
   const base = repository.commit({ committedAt: SETTLED, subject: "The base" })
-  repository.writeFile({ file: BUN_LOCK, source: lockfile(`${RESEND}@6.40.0`, ...added) })
+  repository.writeFile({ file: DEPENDENCIES.FILE.BUN_LOCK, source: lockfile(`${RESEND}@6.40.0`, ...added) })
 
   return { base, repository }
 }
 
 const mockReleases = (published: Readonly<Record<string, Readonly<Record<string, string>>>>) =>
   vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
-    const name = new Request(input).url.slice(`${NPM_REGISTRY}/`.length)
+    const name = new Request(input).url.slice(`${DEPENDENCIES.NPM_REGISTRY}/`.length)
 
     return Promise.resolve(Response.json({ "dist-tags": { latest: "1.0.0" }, time: published[name] }))
   })
 
-afterEach(() => {
-  vi.useRealTimers()
-  vi.restoreAllMocks()
-})
-
-describe("verifyReleaseAge", () => {
+describe(verifyReleaseAge, () => {
   it("passes releases that are old enough, and asks the registry only about the ones the lockfile adds", async () => {
     vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
     const output = captureProgramOutput()
@@ -52,7 +48,9 @@ describe("verifyReleaseAge", () => {
 
     await verifyReleaseAge(repository.path)
 
-    expect(output.stdout()).toBe(`Every one of the 1 releases new since ${base} is old enough or excluded in ${BUNFIG}.\n`)
+    expect(output.stdout()).toBe(
+      `Every one of the 1 releases new since ${base} is old enough or excluded in ${DEPENDENCIES.FILE.BUNFIG}.\n`,
+    )
     expect(output.exitCode()).toBeUndefined()
     expect(fetch).toHaveBeenCalledOnce()
   })
@@ -66,10 +64,10 @@ describe("verifyReleaseAge", () => {
 
     await verifyReleaseAge(repository.path)
 
-    expect(output.stderr()).toContain(`These new releases are younger than the minimumReleaseAge of ${BUNFIG}:`)
+    expect(output.stderr()).toContain(`These new releases are younger than the minimumReleaseAge of ${DEPENDENCIES.FILE.BUNFIG}:`)
     expect(output.stderr()).toContain(`${RESEND}@6.41.0, published ${FRESH}`)
     expect(output.stderr()).not.toContain(SDK)
-    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+    expect(output.exitCode()).toBe(PROGRAMS.EXIT_CODE.FAILURE)
   })
 
   it("names a tool that a script of package.json runs in a release that is too young", async () => {
@@ -77,13 +75,13 @@ describe("verifyReleaseAge", () => {
     const output = captureProgramOutput()
     mockReleases({ [SBOM]: { "13.2.0": FRESH } })
     const { base, repository } = repositoryThatAdds([])
-    repository.writeFile({ file: PACKAGE_JSON, source: manifest(`${SBOM}@13.2.0`) })
+    repository.writeFile({ file: DEPENDENCIES.FILE.PACKAGE_JSON, source: manifest(`${SBOM}@13.2.0`) })
     withScriptArguments([base])
 
     await verifyReleaseAge(repository.path)
 
     expect(output.stderr()).toContain(`${SBOM}@13.2.0, published ${FRESH}`)
-    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+    expect(output.exitCode()).toBe(PROGRAMS.EXIT_CODE.FAILURE)
   })
 
   it("lets a package named in minimumReleaseAgeExcludes be younger", async () => {
@@ -91,7 +89,7 @@ describe("verifyReleaseAge", () => {
     const output = captureProgramOutput()
     mockReleases({ [RESEND]: { "6.41.0": FRESH } })
     const { base, repository } = repositoryThatAdds([`${RESEND}@6.41.0`])
-    repository.writeFile({ file: BUNFIG, source: `${COOLDOWN}minimumReleaseAgeExcludes = ["${RESEND}"]\n` })
+    repository.writeFile({ file: DEPENDENCIES.FILE.BUNFIG, source: `${COOLDOWN}minimumReleaseAgeExcludes = ["${RESEND}"]\n` })
     withScriptArguments([base])
 
     await verifyReleaseAge(repository.path)
@@ -106,6 +104,8 @@ describe("verifyReleaseAge", () => {
 
     await verifyReleaseAge(repository.cloneShallow())
 
-    expect(output.stdout()).toBe(`Every one of the 0 releases new since origin/main is old enough or excluded in ${BUNFIG}.\n`)
+    expect(output.stdout()).toBe(
+      `Every one of the 0 releases new since origin/main is old enough or excluded in ${DEPENDENCIES.FILE.BUNFIG}.\n`,
+    )
   })
 })

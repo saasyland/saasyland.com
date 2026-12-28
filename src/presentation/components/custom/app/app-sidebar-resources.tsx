@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { Keyboard, Mail } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { APP_RESOURCE_NAVIGATION } from "~/src/data/navigation"
+import { APP_NAVIGATION } from "~/src/modules/_core/constants/app-navigation"
 
 import { SidebarGroup, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "~/src/presentation/components/shadcn/sidebar"
 import { SidebarMenuLink } from "~/src/presentation/components/shadcn/sidebar/sidebar-menu-link"
@@ -23,7 +23,7 @@ export const AppSidebarResources = ({ onOpenShortcuts }: { readonly onOpenShortc
       <SidebarGroup className="p-0">
         <p className="mb-1.5 px-2 text-label text-muted-foreground uppercase">{t("pages.app.sidebar.navigation.resources")}</p>
         <SidebarMenu className="gap-1">
-          {APP_RESOURCE_NAVIGATION.map((item) => (
+          {APP_NAVIGATION.RESOURCES.map((item) => (
             <SidebarMenuItem key={item.to}>
               <SidebarMenuLink className="h-9 gap-2.5 text-body-sm text-muted-foreground" to={item.to} onPress={closeMobile}>
                 <item.icon aria-hidden strokeWidth={1.5} />

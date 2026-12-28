@@ -1,13 +1,15 @@
 import type { JSX } from "react"
 
+import type { PendingGrid } from "~/src/modules/_core/types/pending-grid"
+
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { AuditLogAccountPending } from "~/src/presentation/components/custom/admin/users/audit-log-account-pending"
-import { DataGridPending, type DataGridPendingColumn } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
+import { DataGridPending } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 
 import { AUDIT_LOG_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/users"
 
-const COLUMNS: readonly DataGridPendingColumn[] = [
+const COLUMNS: readonly PendingGrid["column"][] = [
   { cell: <Skeleton className="h-lh w-36 scale-y-70 text-sm" />, id: "createdAt", width: AUDIT_LOG_COLUMN_SIZES.createdAt },
   { cell: <Skeleton className="h-5.5 w-24 rounded-md" />, id: "action", width: AUDIT_LOG_COLUMN_SIZES.action },
   { cell: <AuditLogAccountPending />, id: "actor", width: AUDIT_LOG_COLUMN_SIZES.account },

@@ -1,14 +1,19 @@
 import type { Page } from "@playwright/test"
 
-import { ROLES, ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { ROLES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { SETTINGS_TAB, SETTINGS_TABS, type SettingsTab } from "~/src/data/auth"
+import { SETTINGS } from "~/src/modules/_core/constants/settings"
+import type { Settings } from "~/src/modules/_core/types/settings"
+import type { User } from "~/src/modules/user/user.types"
 
 import { TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { expect, test } from "~/e2e/fixtures/auth"
+import { boxOf } from "~/e2e/fixtures/box"
 import { cardTitled } from "~/e2e/fixtures/cards"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { sidewaysOverflow } from "~/e2e/fixtures/sideways-overflow"
@@ -18,26 +23,30 @@ import authSecurityMessages from "~/messages/en-US/auth.security.json" with { ty
 import settingsMessages from "~/messages/en-US/components.custom.settings.json" with { type: "json" }
 import { ROUTES } from "~/src/routes"
 
-const SMALL_PHONE_LOCALES = ["en-US", "de-DE", "pl-PL"] as const satisfies readonly SupportedLocale[]
+const SMALL_PHONE_LOCALES = [
+  I18N.SUPPORTED_LOCALE.EN_US,
+  I18N.SUPPORTED_LOCALE.DE_DE,
+  I18N.SUPPORTED_LOCALE.PL_PL,
+] as const satisfies readonly I18n["locale"][]
 
-const WORKSPACE_SECTIONS = SETTINGS_TABS.filter((section) => section !== SETTINGS_TAB.BUSINESS)
+const WORKSPACE_SECTIONS = SETTINGS.TABS.filter((section) => section !== SETTINGS.TAB.BUSINESS)
 
 const SMALL_PHONE_PAGES = [
   { account: TEST_CUSTOMER, address: ROUTES.APP.SETTINGS.INDEX, sections: WORKSPACE_SECTIONS },
-  { account: TEST_ADMIN, address: ROUTES.ADMIN.SETTINGS, sections: SETTINGS_TABS },
+  { account: TEST_ADMIN, address: ROUTES.ADMIN.SETTINGS, sections: SETTINGS.TABS },
 ] as const
 
 const CARD_EDGE_TOLERANCE_PX = 1
 
-const titleOf = (section: SettingsTab): string => settingsMessages.sections[section].title
+const titleOf = (section: Settings["tab"]): string => settingsMessages.sections[section].title
 
-const sectionCard = ({ page, section }: { readonly page: Page; readonly section: SettingsTab }) =>
+const sectionCard = ({ page, section }: { readonly page: Page; readonly section: Settings["tab"] }) =>
   cardTitled({ page, title: titleOf(section) })
 
-const addressOf = ({ page, section }: { readonly page: string; readonly section: SettingsTab }): string =>
-  section === SETTINGS_TAB.PROFILE ? page : `${page}?tab=${section}`
+const addressOf = ({ page, section }: { readonly page: string; readonly section: Settings["tab"] }): string =>
+  section === SETTINGS.TAB.PROFILE ? page : `${page}?tab=${section}`
 
-const expectSection = async ({ page, section }: { readonly page: Page; readonly section: SettingsTab }): Promise<void> => {
+const expectSection = async ({ page, section }: { readonly page: Page; readonly section: Settings["tab"] }): Promise<void> => {
   await expect(page.getByRole("heading", { exact: true, level: 2, name: titleOf(section) })).toBeVisible()
   await expect(page.getByRole("tab", { exact: true, name: titleOf(section) })).toHaveAttribute("aria-selected", "true")
 }
@@ -48,7 +57,7 @@ const signInAs = async ({
   page,
 }: {
   readonly authPage: AuthPage
-  readonly email: string
+  readonly email: User["select"]["email"]
   readonly page: Page
 }): Promise<void> => {
   await authPage.signIn(email)
@@ -58,12 +67,10 @@ const signInAs = async ({
 const expectFitsSmallPhone = async (page: Page): Promise<void> => {
   expect(await sidewaysOverflow(page)).toEqual([])
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
-  const overhang = await page.getByRole("tabpanel").evaluate((panel) => {
-    const card = panel.querySelector("[data-slot=card]")
-
-    return (card?.getBoundingClientRect().right ?? 0) - panel.getBoundingClientRect().right
-  })
-  expect(overhang).toBeLessThanOrEqual(CARD_EDGE_TOLERANCE_PX)
+  const panel = page.getByRole("tabpanel")
+  const panelBox = await boxOf(panel)
+  const cardBox = await boxOf(panel.locator("[data-slot=card]").first())
+  expect(cardBox.x + cardBox.width).toBeLessThanOrEqual(panelBox.x + panelBox.width + CARD_EDGE_TOLERANCE_PX)
   const clipped = await page.getByRole("tablist").evaluate((menu, tolerance) => {
     const edges = menu.getBoundingClientRect()
 
@@ -89,15 +96,15 @@ test.describe("settings sections", () => {
     await appPage.open(ROUTES.APP.SETTINGS.INDEX)
 
     await expect(page.getByRole("tab")).toHaveText(WORKSPACE_SECTIONS.map((section) => titleOf(section)))
-    await expectSection({ page, section: SETTINGS_TAB.PROFILE })
+    await expectSection({ page, section: SETTINGS.TAB.PROFILE })
   })
 
   test("the console lists Business before Account for an admin", async ({ appPage, authPage, page }) => {
     await signInAs({ authPage, email: TEST_ADMIN.email, page })
     await appPage.open(ROUTES.ADMIN.SETTINGS)
 
-    await expect(page.getByRole("tab")).toHaveText(SETTINGS_TABS.map((section) => titleOf(section)))
-    await expectSection({ page, section: SETTINGS_TAB.PROFILE })
+    await expect(page.getByRole("tab")).toHaveText(SETTINGS.TABS.map((section) => titleOf(section)))
+    await expectSection({ page, section: SETTINGS.TAB.PROFILE })
   })
 
   test("each section opens at its own address, and Back and Forward move between them", async ({ appPage, authPage, page }) => {
@@ -114,16 +121,16 @@ test.describe("settings sections", () => {
     }
 
     await page.goForward({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await expect(page).toHaveURL(addressOf({ page: ROUTES.APP.SETTINGS.INDEX, section: SETTINGS_TAB.PREFERENCES }))
-    await expectSection({ page, section: SETTINGS_TAB.PREFERENCES })
+    await expect(page).toHaveURL(addressOf({ page: ROUTES.APP.SETTINGS.INDEX, section: SETTINGS.TAB.PREFERENCES }))
+    await expectSection({ page, section: SETTINGS.TAB.PREFERENCES })
 
     await waitForHydration(page.getByRole("tablist"))
-    await page.getByRole("tab", { exact: true, name: titleOf(SETTINGS_TAB.SESSIONS) }).click()
-    await expect(page).toHaveURL(addressOf({ page: ROUTES.APP.SETTINGS.INDEX, section: SETTINGS_TAB.SESSIONS }))
-    await expectSection({ page, section: SETTINGS_TAB.SESSIONS })
+    await page.getByRole("tab", { exact: true, name: titleOf(SETTINGS.TAB.SESSIONS) }).click()
+    await expect(page).toHaveURL(addressOf({ page: ROUTES.APP.SETTINGS.INDEX, section: SETTINGS.TAB.SESSIONS }))
+    await expectSection({ page, section: SETTINGS.TAB.SESSIONS })
     await page.goBack()
-    await expect(page).toHaveURL(addressOf({ page: ROUTES.APP.SETTINGS.INDEX, section: SETTINGS_TAB.PREFERENCES }))
-    await expectSection({ page, section: SETTINGS_TAB.PREFERENCES })
+    await expect(page).toHaveURL(addressOf({ page: ROUTES.APP.SETTINGS.INDEX, section: SETTINGS.TAB.PREFERENCES }))
+    await expectSection({ page, section: SETTINGS.TAB.PREFERENCES })
   })
 
   test("a customer's Account section says the role opens no console permissions and leads to Connected accounts", async ({
@@ -132,20 +139,20 @@ test.describe("settings sections", () => {
     page,
   }) => {
     await signInAs({ authPage, email: TEST_CUSTOMER.email, page })
-    await appPage.open(addressOf({ page: ROUTES.APP.SETTINGS.INDEX, section: SETTINGS_TAB.ACCOUNT }))
-    const account = sectionCard({ page, section: SETTINGS_TAB.ACCOUNT })
+    await appPage.open(addressOf({ page: ROUTES.APP.SETTINGS.INDEX, section: SETTINGS.TAB.ACCOUNT }))
+    const account = sectionCard({ page, section: SETTINGS.TAB.ACCOUNT })
 
     await expect(account.getByText(TEST_CUSTOMER.email, { exact: true })).toBeVisible()
     await expect(account.getByText(settingsMessages.account.roles.customer, { exact: true })).toBeVisible()
-    await expect(account.locator("code").filter({ hasText: ROLE_CODES.CUSTOMER })).toBeVisible()
+    await expect(account.locator("code").filter({ hasText: AUTH.ROLE.CUSTOMER })).toBeVisible()
     await expect(account.getByText(settingsMessages.account.permissions.none, { exact: true })).toBeVisible()
     await expect(account.getByText(settingsMessages.account.methods.credential, { exact: true })).toBeVisible()
     await expect(account.getByRole("button", { exact: true, name: authSecurityMessages.delete.start })).toBeVisible()
 
     await waitForHydration(account)
     await account.getByRole("link", { exact: true, name: settingsMessages.account.methods.manage }).click()
-    await expect(page).toHaveURL(addressOf({ page: ROUTES.APP.SETTINGS.INDEX, section: SETTINGS_TAB.CONNECTED_ACCOUNTS }))
-    await expectSection({ page, section: SETTINGS_TAB.CONNECTED_ACCOUNTS })
+    await expect(page).toHaveURL(addressOf({ page: ROUTES.APP.SETTINGS.INDEX, section: SETTINGS.TAB.CONNECTED_ACCOUNTS }))
+    await expectSection({ page, section: SETTINGS.TAB.CONNECTED_ACCOUNTS })
   })
 
   test("an admin's Account section lists every resource the admin role grants, and offers no deletion", async ({
@@ -154,9 +161,9 @@ test.describe("settings sections", () => {
     page,
   }) => {
     await signInAs({ authPage, email: TEST_ADMIN.email, page })
-    await appPage.open(addressOf({ page: ROUTES.ADMIN.SETTINGS, section: SETTINGS_TAB.ACCOUNT }))
-    const account = sectionCard({ page, section: SETTINGS_TAB.ACCOUNT })
-    const statements = Object.entries(ROLES[ROLE_CODES.ADMIN].statements)
+    await appPage.open(addressOf({ page: ROUTES.ADMIN.SETTINGS, section: SETTINGS.TAB.ACCOUNT }))
+    const account = sectionCard({ page, section: SETTINGS.TAB.ACCOUNT })
+    const statements = Object.entries(ROLES[AUTH.ROLE.ADMIN].statements)
 
     await expect(account.getByText(settingsMessages.account.roles.admin, { exact: true })).toBeVisible()
     await expect(account.getByRole("listitem")).toHaveCount(statements.length)

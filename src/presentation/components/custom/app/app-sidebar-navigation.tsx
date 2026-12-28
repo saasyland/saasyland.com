@@ -1,13 +1,14 @@
 import type { JSX } from "react"
 
-import { getRouteApi, useLocation } from "@tanstack/react-router"
+import { useLocation } from "@tanstack/react-router"
 import { ShieldCheck } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { hasPermission } from "~/src/integrations/better-auth/auth.access"
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { APP_NAVIGATION } from "~/src/data/navigation"
+import { APP_NAVIGATION } from "~/src/modules/_core/constants/app-navigation"
+
+import { usePermission } from "~/src/hooks/auth/use-permission"
 
 import { isUnderPath } from "~/src/lib/navigation/under-path"
 
@@ -18,12 +19,10 @@ import { CourseProgressBadge } from "~/src/presentation/components/custom/course
 
 import { ROUTES } from "~/src/routes"
 
-const route = getRouteApi("/app")
-
 export const AppSidebarNavigation = (): JSX.Element => {
   const t = useTranslations()
   const pathname = useLocation({ select: (location) => location.pathname })
-  const { role } = route.useRouteContext().session.user
+  const can = usePermission()
   const { setOpenMobile } = useSidebar()
 
   const closeMobile = (): void => {
@@ -34,7 +33,7 @@ export const AppSidebarNavigation = (): JSX.Element => {
     <nav aria-label={t("pages.app.sidebar.navigation.label")}>
       <SidebarGroup className="p-0">
         <SidebarMenu className="gap-1">
-          {APP_NAVIGATION.map((item) => {
+          {APP_NAVIGATION.PAGES.map((item) => {
             const isActive = item.to === ROUTES.APP.INDEX ? pathname === item.to : isUnderPath({ parent: item.to, path: pathname })
 
             return (
@@ -57,7 +56,7 @@ export const AppSidebarNavigation = (): JSX.Element => {
               </SidebarMenuItem>
             )
           })}
-          {hasPermission({ permission: { admin: ["access"] }, role }) && (
+          {can({ admin: ["access"] }) && (
             <SidebarMenuItem>
               <SidebarMenuLink className="h-9 gap-2.5 rounded-md px-2 text-body-sm" onPress={closeMobile} to={ROUTES.ADMIN.INDEX}>
                 <ShieldCheck aria-hidden className="text-muted-foreground" strokeWidth={1.5} />

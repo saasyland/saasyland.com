@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { usePendingLicenseView } from "~/src/hooks/use-pending-license-view"
+import { usePendingLicenseView } from "~/src/hooks/license/use-pending-license-view"
 
 import { CheckoutActivationPending } from "~/src/presentation/components/custom/app/license/checkout-activation-pending"
 import { ChosenTierPending } from "~/src/presentation/components/custom/app/license/chosen-tier-pending"

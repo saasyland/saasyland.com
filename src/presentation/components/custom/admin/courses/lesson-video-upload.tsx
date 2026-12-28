@@ -2,8 +2,8 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { useEditorLesson } from "~/src/hooks/use-editor-lesson"
-import { useVideoUpload } from "~/src/hooks/use-video-upload"
+import { useEditorLesson } from "~/src/hooks/courses/use-editor-lesson"
+import { useVideoUpload } from "~/src/hooks/courses/use-video-upload"
 
 import { LessonVideoLocalUpload } from "~/src/presentation/components/custom/admin/courses/lesson-video-local-upload"
 import { LessonVideoStoredUpload } from "~/src/presentation/components/custom/admin/courses/lesson-video-stored-upload"

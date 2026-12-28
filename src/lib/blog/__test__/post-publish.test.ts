@@ -1,7 +1,7 @@
 import { QueryClient } from "@tanstack/react-query"
 import { describe, expect, it } from "vite-plus/test"
 
-import { POST_PUBLISH_STEP } from "~/src/integrations/github/github.constants"
+import { GITHUB } from "~/src/integrations/github/github.constants"
 
 import { postEditorQuery, publishStatusQuery } from "~/src/lib/blog/post-editor"
 import { publishChecksStep, refreshPost } from "~/src/lib/blog/post-publish"
@@ -13,7 +13,7 @@ const OTHER_SLUG = "release"
 
 const keysOf = (slug: string) => [postEditorQuery({ slug }).queryKey, publishStatusQuery({ slug }).queryKey]
 
-describe("refreshPost", () => {
+describe(refreshPost, () => {
   it("reads the post and its publish status again, and no other post", async () => {
     const queryClient = new QueryClient()
     for (const queryKey of [...keysOf(SLUG), ...keysOf(OTHER_SLUG)]) {
@@ -29,13 +29,13 @@ describe("refreshPost", () => {
   })
 })
 
-describe("publishChecksStep", () => {
+describe(publishChecksStep, () => {
   const FAILED_CHECK = { name: "e2e", url: `${APP_GITHUB_URL}/runs/e2e` }
 
   it.each([
-    [POST_PUBLISH_STEP.FAILED, { failed: [FAILED_CHECK], passed: 3, pending: 2 }],
-    [POST_PUBLISH_STEP.RUNNING, { failed: [], passed: 3, pending: 2 }],
-    [POST_PUBLISH_STEP.DONE, { failed: [], passed: 3, pending: 0 }],
+    [GITHUB.POST_PUBLISH_STEP.FAILED, { failed: [FAILED_CHECK], passed: 3, pending: 2 }],
+    [GITHUB.POST_PUBLISH_STEP.RUNNING, { failed: [], passed: 3, pending: 2 }],
+    [GITHUB.POST_PUBLISH_STEP.DONE, { failed: [], passed: 3, pending: 0 }],
   ])("shows the checks as %s", (step, checks) => {
     expect(publishChecksStep(checks)).toBe(step)
   })

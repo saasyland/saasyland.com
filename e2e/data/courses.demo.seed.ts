@@ -2,15 +2,16 @@ import { and, asc, eq } from "drizzle-orm"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { MILLISECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
+import { TIME } from "~/src/modules/_core/constants/time"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
-import { COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
 import { lessonProgress } from "~/src/modules/lesson-progress/lesson-progress.schema"
-import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 
-import { DEMO_PEOPLE, type DemoSeed, daysBefore } from "~/e2e/data/demo"
+import { DEMO_PEOPLE, daysBefore } from "~/e2e/data/demo"
+import type { E2e } from "~/e2e/e2e.types"
 
 const DAYS_BETWEEN_LESSONS = 2
 
@@ -34,13 +35,13 @@ const DEMO_PROGRESS = [
 const lessonDay = ({ daysAgo, index }: { readonly daysAgo: number; readonly index: number }): number =>
   Math.max(0, daysAgo - (index + 1) * DAYS_BETWEEN_LESSONS)
 
-export const seedDemoProgress: DemoSeed = async (now) => {
+export const seedDemoProgress: E2e["demoSeed"] = async (now) => {
   const lessons = await db
     .select({ id: lesson.id })
     .from(lesson)
     .innerJoin(chapter, eq(chapter.id, lesson.chapterId))
     .innerJoin(course, eq(course.id, lesson.courseId))
-    .where(and(eq(lesson.status, LESSON_STATUS.PUBLISHED), eq(course.status, COURSE_STATUS.PUBLISHED)))
+    .where(and(eq(lesson.status, LESSON.STATUS.PUBLISHED), eq(course.status, COURSE.STATUS.PUBLISHED)))
     .orderBy(asc(course.position), asc(chapter.position), asc(lesson.position))
   const rows = DEMO_PROGRESS.flatMap(({ completed, isWatching, learner: { daysAgo, id: userId } }) => {
     const watched = isWatching ? 1 : 0
@@ -52,7 +53,7 @@ export const seedDemoProgress: DemoSeed = async (now) => {
         return { completedAt: updatedAt, lessonId, positionMs: 0, updatedAt, userId }
       }
 
-      return { completedAt: null, lessonId, positionMs: WATCHED_MINUTES * MILLISECONDS_PER_MINUTE, updatedAt, userId }
+      return { completedAt: null, lessonId, positionMs: WATCHED_MINUTES * TIME.MILLISECONDS_PER_MINUTE, updatedAt, userId }
     })
   })
 

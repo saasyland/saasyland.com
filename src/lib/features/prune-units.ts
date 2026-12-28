@@ -1,21 +1,20 @@
 import type { ESTree } from "vite/rolldown/utils"
 
-import type { SourceModule } from "~/src/lib/features/module-bindings"
-import { TEST_KIND, type TestCall, type TestKind } from "~/src/lib/features/test-cases"
+import { SYNTAX_TREE } from "~/src/modules/_core/constants/syntax-tree"
+import type { SyntaxTree } from "~/src/modules/_core/types/syntax-tree"
 
-export interface UnitScope {
-  readonly callbacks: ReadonlyMap<ESTree.Node, TestCall>
+interface UnitScope {
+  readonly callbacks: ReadonlyMap<ESTree.Node, SyntaxTree["testCall"]>
   readonly guarded: ReadonlySet<ESTree.Node>
   readonly isDerived: (node: ESTree.Node) => boolean
-  readonly module: Pick<SourceModule, "parents">
+  readonly module: Pick<SyntaxTree["module"], "parents">
 }
 
 const STATEMENT = /(?:Declaration|Statement)$/u
 const STATEMENT_LISTS: ReadonlySet<string> = new Set(["BlockStatement", "Program", "StaticBlock", "SwitchCase", "TSModuleBlock"])
-export const FUNCTIONS: ReadonlySet<string> = new Set(["ArrowFunctionExpression", "FunctionDeclaration", "FunctionExpression"])
 const FUNCTION_VALUES: ReadonlySet<string> = new Set(["ArrowFunctionExpression", "ClassExpression", "FunctionExpression"])
-const CASE_KINDS: ReadonlySet<TestKind> = new Set([TEST_KIND.CASE, TEST_KIND.STEP])
-const SETUP_KINDS: ReadonlySet<TestKind> = new Set([TEST_KIND.GROUP, TEST_KIND.HOOK])
+const CASE_KINDS: ReadonlySet<SyntaxTree["testKind"]> = new Set([SYNTAX_TREE.TEST_KIND.CASE, SYNTAX_TREE.TEST_KIND.STEP])
+const SETUP_KINDS: ReadonlySet<SyntaxTree["testKind"]> = new Set([SYNTAX_TREE.TEST_KIND.GROUP, SYNTAX_TREE.TEST_KIND.HOOK])
 const LOOPS: ReadonlySet<string> = new Set(["DoWhileStatement", "ForInStatement", "ForOfStatement", "ForStatement", "WhileStatement"])
 
 export const ancestorsOf = ({
@@ -108,7 +107,7 @@ export const isRemovableDeclarator = ({
 }
 
 const isSetup = ({ scope, statement }: { readonly scope: UnitScope; readonly statement: ESTree.Node }): boolean => {
-  const owner = ancestorsOf({ node: statement, parents: scope.module.parents }).find((ancestor) => FUNCTIONS.has(ancestor.type))
+  const owner = ancestorsOf({ node: statement, parents: scope.module.parents }).find((ancestor) => SYNTAX_TREE.FUNCTIONS.has(ancestor.type))
 
   return !owner || scope.callbacks.has(owner)
 }
@@ -136,10 +135,10 @@ const enclosingTest = ({
   path,
   scope,
 }: {
-  readonly kinds: ReadonlySet<TestKind>
+  readonly kinds: ReadonlySet<SyntaxTree["testKind"]>
   readonly path: readonly ESTree.Node[]
   readonly scope: UnitScope
-}): TestCall[] =>
+}): SyntaxTree["testCall"][] =>
   path
     .flatMap((node) => scope.callbacks.get(node) ?? [])
     .filter(({ kind }) => kinds.has(kind))
@@ -159,10 +158,13 @@ export const unitOf = ({ node, scope }: { readonly node: ESTree.Node; readonly s
   return [...arrayElement({ scope, steps }), ...nearestItem(steps), ...statementUnit({ scope, steps }), ...setups]
 }
 
-export const callUnit = ({ scope, testCall: { call } }: { readonly scope: UnitScope; readonly testCall: TestCall }): ESTree.Node[] => [
-  ...statementUnit({ scope, steps: stepsUp({ node: call, scope }) }),
-  ...unitOf({ node: call, scope }),
-]
+export const callUnit = ({
+  scope,
+  testCall: { call },
+}: {
+  readonly scope: UnitScope
+  readonly testCall: SyntaxTree["testCall"]
+}): ESTree.Node[] => [...statementUnit({ scope, steps: stepsUp({ node: call, scope }) }), ...unitOf({ node: call, scope })]
 
 export const emptiedUnit = ({ owner, scope }: { readonly owner: ESTree.Node; readonly scope: UnitScope }): ESTree.Node[] => {
   const parent = scope.module.parents.get(owner)

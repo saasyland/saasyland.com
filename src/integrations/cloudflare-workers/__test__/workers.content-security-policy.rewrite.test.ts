@@ -1,8 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { withNonce } from "~/src/integrations/cloudflare-workers/workers.content-security-policy.rewrite"
 
-import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
 
 import { runElementHandler } from "~/src/lib/testing/lib/run-element-handler"
 
@@ -38,24 +38,20 @@ beforeEach(() => {
   vi.stubGlobal("HTMLRewriter", TestHTMLRewriter)
 })
 
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
-
-describe("withNonce", () => {
+describe(withNonce, () => {
   it("streams the page through the rewriter", async () => {
     const page = withNonce({ nonce: NONCE, page: new Response("<html></html>") })
 
     await expect(page.text()).resolves.toBe("rewritten 200")
     expect(rewriteHandlers.mock.calls.map(([selector]) => selector)).toStrictEqual([
-      `script:not([type="${CONTENT_TYPE.LD_JSON}"])`,
+      `script:not([type="${HTTP.CONTENT_TYPE.LD_JSON}"])`,
       'link[rel="modulepreload"]',
       "[nonce]",
       'meta[property="csp-nonce"]',
     ])
   })
 
-  it.each([`script:not([type="${CONTENT_TYPE.LD_JSON}"])`, 'link[rel="modulepreload"]', "[nonce]"])(
+  it.each([`script:not([type="${HTTP.CONTENT_TYPE.LD_JSON}"])`, 'link[rel="modulepreload"]', "[nonce]"])(
     "gives %s the nonce of this response, replacing the one prerendering baked in",
     async (selector) => {
       withNonce({ nonce: NONCE, page: new Response("<html></html>") })

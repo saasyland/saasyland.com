@@ -1,18 +1,13 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
-import * as zod from "zod"
 
-import {
-  SOURCE_PATTERNS,
-  YAML_COMMENT_MESSAGE,
-  checkComments,
-  commentProblems,
-  commentsOf,
-  sourceFiles,
-} from "~/src/lib/checks/check-comments"
+import { CHECKS } from "~/src/modules/_core/constants/checks"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import { checksZodSchemas } from "~/src/modules/_core/zod/checks"
+
+import { checkComments, commentProblems, commentsOf, sourceFiles } from "~/src/lib/checks/check-comments"
 import { COMMENT_MESSAGES } from "~/src/lib/lint/code-style-plugin"
-import { FAILURE_EXIT_CODE } from "~/src/lib/programs/executables"
 import { createTrackedDirectory } from "~/src/lib/testing/lib/content-directory"
 import { captureProgramOutput } from "~/src/lib/testing/lib/program-output"
 
@@ -23,9 +18,9 @@ const COMPONENT = "src/presentation/components/custom/probe.tsx"
 const WORKFLOW = ".github/workflows/probe.yml"
 const SHA = "0123456789abcdef0123456789abcdef01234567"
 
-const { scripts } = zod.object({ scripts: zod.record(zod.string(), zod.string()) }).parse(JSON.parse(readFileSync("package.json", "utf8")))
+const { scripts } = checksZodSchemas.packageManifest.parse(JSON.parse(readFileSync("package.json", "utf8")))
 
-describe("commentsOf", () => {
+describe(commentsOf, () => {
   it("reads every comment of a TypeScript file with its line and column", () => {
     expect(commentsOf({ path: SPEC, source: "const first = 1\n  // A capitalised line\nconst second = 2 /* trailing */\n" })).toStrictEqual(
       [
@@ -88,7 +83,7 @@ describe("commentsOf", () => {
   })
 })
 
-describe("commentProblems", () => {
+describe(commentProblems, () => {
   it("names the file, the line and the fix of each comment", () => {
     expect(commentProblems({ path: SPEC, source: "const first = 1 // Why\n" })).toStrictEqual([`${SPEC}:1:17: ${COMMENT_MESSAGES.comment}`])
   })
@@ -173,11 +168,11 @@ describe("commentProblems", () => {
     ["a link on a YAML line", `steps:\n  - run: bun run check # https://saasyland.com/docs\n`, "2:24"],
     ["a comment on a line of its own", "# Runs on every pull request\non: pull_request\n", "1:1"],
   ])("reports %s in YAML", (_case, source, position) => {
-    expect(commentProblems({ path: WORKFLOW, source })).toStrictEqual([`${WORKFLOW}:${position}: ${YAML_COMMENT_MESSAGE}`])
+    expect(commentProblems({ path: WORKFLOW, source })).toStrictEqual([`${WORKFLOW}:${position}: ${CHECKS.COMMENTS.YAML_MESSAGE}`])
   })
 })
 
-describe("sourceFiles", () => {
+describe(sourceFiles, () => {
   const files = sourceFiles()
 
   it("reads the browser suite, the scripts, the configuration, the stylesheets and the workflows, which the linter does not all read", () => {
@@ -197,7 +192,7 @@ describe("sourceFiles", () => {
   })
 
   it("lists every kind of source and style file", () => {
-    expect(SOURCE_PATTERNS).toStrictEqual(expect.arrayContaining(["*.css", "*.js", "*.mjs", "*.ts", "*.tsx", "*.yml"]))
+    expect(CHECKS.COMMENTS.SOURCE_PATTERNS).toStrictEqual(expect.arrayContaining(["*.css", "*.js", "*.mjs", "*.ts", "*.tsx", "*.yml"]))
   })
 
   it("runs before the linter in the check and in the pre-commit hook", () => {
@@ -207,7 +202,7 @@ describe("sourceFiles", () => {
   })
 })
 
-describe("checkComments", () => {
+describe(checkComments, () => {
   it("prints each comment of the tracked and untracked source files of a repository, skips a deleted one and fails", () => {
     const output = captureProgramOutput()
     const root = createTrackedDirectory({ [SPEC]: "const first = 1 // Why\n", [STYLES]: ".cover { color: red; }\n", [WORKFLOW]: "" })
@@ -218,7 +213,7 @@ describe("checkComments", () => {
     checkComments(root)
 
     expect(output.stderr()).toBe(`${COMPONENT}:1:1: ${COMMENT_MESSAGES.comment}\n${SPEC}:1:17: ${COMMENT_MESSAGES.comment}\n`)
-    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+    expect(output.exitCode()).toBe(PROGRAMS.EXIT_CODE.FAILURE)
   })
 
   it("prints nothing and leaves the exit code alone when no source file has a comment", () => {

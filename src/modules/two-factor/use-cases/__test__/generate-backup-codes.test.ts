@@ -1,18 +1,14 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { generateBackupCodesMutation } from "~/src/modules/two-factor/use-cases/generate-backup-codes"
 
 import { executeMutation } from "~/src/lib/testing/lib/query"
 import { signInAs, signOut } from "~/src/lib/testing/lib/session"
 
 const CODES = { backupCodes: ["first-code", "second-code"], status: true as const }
-
-afterEach(() => {
-  vi.restoreAllMocks()
-})
 
 describe("generateBackupCodes", () => {
   it("replaces the backup codes after the password is confirmed", async () => {

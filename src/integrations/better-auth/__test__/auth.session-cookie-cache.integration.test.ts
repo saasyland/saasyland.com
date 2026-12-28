@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import {
   browserHeaders,
@@ -13,15 +13,14 @@ import {
   signUpAndVerify,
   withoutCookieCache,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
-import { DEFAULT_ROLE_CODE } from "~/src/integrations/better-auth/auth.access"
-import { SESSION_COOKIE_CACHE_SECONDS } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { getRequestSession } from "~/src/integrations/better-auth/auth.session"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { TIME } from "~/src/modules/_core/constants/time"
 import { session } from "~/src/modules/session/session.schema"
 import { getCurrentSession } from "~/src/modules/session/use-cases/get-current-session"
 import { banUser } from "~/src/modules/user/use-cases/ban-user"
@@ -76,11 +75,6 @@ const signInAsCachedAdmin = async () => {
   return { cookie: [headers.get("cookie"), sessionCookie({ cookieCache: true, response: cached })].join("; "), userId }
 }
 
-afterEach(() => {
-  vi.useRealTimers()
-  vi.restoreAllMocks()
-})
-
 describe("session cookie cache", () => {
   it("reads a signed-in request's session from its signed cookie, without session storage", async () => {
     const { headers, userId } = await signUpWithCookieCache()
@@ -102,10 +96,10 @@ describe("session cookie cache", () => {
     await expect(getRequestSession(expired)).resolves.toBeNull()
   })
 
-  it(`reads session storage again once the cookie is ${SESSION_COOKIE_CACHE_SECONDS} seconds old, so a revoked session ends then`, async () => {
+  it(`reads session storage again once the cookie is ${AUTH.SESSION.COOKIE_CACHE_SECONDS} seconds old, so a revoked session ends then`, async () => {
     const { headers } = await signUpWithCookieCache()
     await db.delete(session)
-    vi.useFakeTimers({ now: Date.now() + (SESSION_COOKIE_CACHE_SECONDS + 1) * MILLISECONDS_PER_SECOND, toFake: ["Date"] })
+    vi.useFakeTimers({ now: Date.now() + (AUTH.SESSION.COOKIE_CACHE_SECONDS + 1) * TIME.MILLISECONDS_PER_SECOND, toFake: ["Date"] })
 
     await expect(getRequestSession(requestWith({ headers }))).resolves.toBeNull()
   })
@@ -116,7 +110,7 @@ describe("session cookie cache for writes", () => {
     const { cookie, userId } = await signInAsCachedAdmin()
     const { email } = await signUp()
     const target = await findUser(email)
-    await db.update(user).set({ role: DEFAULT_ROLE_CODE }).where(eq(user.id, userId))
+    await db.update(user).set({ role: AUTH.DEFAULT_ROLE }).where(eq(user.id, userId))
 
     asRead(browserHeaders({ cookie }))
 
@@ -165,7 +159,7 @@ describe("session cookie cache for writes", () => {
       postJson({ body: { name: "Revoked Writer" }, browser: { cookie }, pathname: authPath(ROUTES.API.AUTH.UPDATE_USER) }),
     )
 
-    expect(write.status).toBe(HTTP_STATUS.UNAUTHORIZED)
+    expect(write.status).toBe(HTTP.STATUS.UNAUTHORIZED)
   })
 
   it("refuses a revoked session's write to the customer portal at once, through the verified-address check before it", async () => {
@@ -175,31 +169,31 @@ describe("session cookie cache for writes", () => {
 
     const write = await auth.handler(postJson({ body: {}, browser: { cookie }, pathname: authPath(ROUTES.API.AUTH.POLAR.CUSTOMER_PORTAL) }))
 
-    expect(write.status).toBe(HTTP_STATUS.UNAUTHORIZED)
+    expect(write.status).toBe(HTTP.STATUS.UNAUTHORIZED)
   })
 
   it("refuses a demoted admin's write to Better Auth's admin endpoints at once", async () => {
     const { cookie, userId } = await signInAsCachedAdmin()
     const { email } = await signUp()
     const target = await findUser(email)
-    await db.update(user).set({ role: DEFAULT_ROLE_CODE }).where(eq(user.id, userId))
+    await db.update(user).set({ role: AUTH.DEFAULT_ROLE }).where(eq(user.id, userId))
 
     const write = await auth.handler(
       postJson({ body: { userId: target.id }, browser: { cookie }, pathname: authPath(ROUTES.API.AUTH.ADMIN_BAN_USER) }),
     )
 
-    expect(write.status).toBe(HTTP_STATUS.FORBIDDEN)
+    expect(write.status).toBe(HTTP.STATUS.FORBIDDEN)
     await expect(findUser(target.email)).resolves.toMatchObject({ banned: false })
   })
 
   it("refuses a demoted admin's read of Better Auth's admin endpoints at once", async () => {
     const { cookie, userId } = await signInAsCachedAdmin()
-    await db.update(user).set({ role: DEFAULT_ROLE_CODE }).where(eq(user.id, userId))
+    await db.update(user).set({ role: AUTH.DEFAULT_ROLE }).where(eq(user.id, userId))
 
     const read = await auth.handler(
       browserRequest({ init: { headers: browserHeaders({ cookie }) }, pathname: authPath(ROUTES.API.AUTH.ADMIN_LIST_USERS) }),
     )
 
-    expect(read.status).toBe(HTTP_STATUS.FORBIDDEN)
+    expect(read.status).toBe(HTTP.STATUS.FORBIDDEN)
   })
 })

@@ -2,9 +2,11 @@ import type { Locator, Page } from "@playwright/test"
 import assert from "node:assert/strict"
 import { readFile, writeFile } from "node:fs/promises"
 
-import { COURSE_DOCUMENT, COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { COURSE } from "~/src/modules/course/course.constants"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
-import { LESSON_ACCESS, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 
 import { BUILT_COURSE_SLUG_PREFIX } from "~/e2e/data/courses"
 import { chooseRowAction, gridMessages, gridOf, showLargestPage } from "~/e2e/fixtures/data-grid"
@@ -26,14 +28,7 @@ const COURSE_TEMPLATE_PATH = "content/courses/saasy-land-courses.json"
 
 export const COURSE_EDITOR_PATH = /\/admin\/courses\/(?<courseId>[\da-f-]{36})$/u
 
-export interface DraftCourse {
-  readonly slug: string
-  readonly status?: string
-  readonly title: string
-}
-
-export interface DraftLesson {
-  readonly access?: string
+interface DraftCourse {
   readonly slug: string
   readonly status?: string
   readonly title: string
@@ -92,21 +87,39 @@ const openDialog = async ({ dialog, trigger }: { readonly dialog: Locator; reado
   await expect(dialog).toBeVisible()
 }
 
-export const addChapter = async ({ page, title }: { readonly page: Page; readonly title: string }): Promise<void> => {
+export const addChapter = async ({
+  page,
+  summary,
+  title,
+}: {
+  readonly page: Page
+  readonly summary?: string
+  readonly title: string
+}): Promise<void> => {
   const dialog = page.getByRole("dialog", { name: "Add chapter" })
   await openDialog({ dialog, trigger: page.getByRole("button", { exact: true, name: "Add chapter" }) })
   await dialog.getByLabel("Chapter title").fill(title)
+  if (summary) {
+    await dialog.getByLabel("Summary", { exact: true }).fill(summary)
+  }
+
   await dialog.getByRole("button", { name: "Save chapter" }).click()
   await expect(dialog).toBeHidden()
 }
 
 export const addLesson = async ({
   chapter,
-  draftLesson: { access = "Everyone (free preview)", slug, status = "Published", title },
+  draftLesson: { access = "Everyone (free preview)", slug, status = "Published", title, type },
   page,
 }: {
   readonly chapter: string
-  readonly draftLesson: DraftLesson
+  readonly draftLesson: {
+    readonly access?: string
+    readonly slug: string
+    readonly status?: string
+    readonly title: string
+    readonly type?: string
+  }
   readonly page: Page
 }): Promise<Locator> => {
   const dialog = page.getByRole("dialog", { name: "Add lesson" })
@@ -116,12 +129,16 @@ export const addLesson = async ({
   await dialog.getByLabel("URL slug").fill(slug)
   await choose({ label: "Who can watch", option: access, scope: dialog })
   await choose({ label: "Status", option: status, scope: dialog })
+  if (type) {
+    await choose({ label: "Lesson type", option: type, scope: dialog })
+  }
+
   await dialog.getByRole("button", { name: "Save lesson" }).click()
 
   return dialog
 }
 
-export interface ImportedCourse {
+interface ImportedCourse {
   readonly chapters: readonly { readonly lessons: readonly string[]; readonly title: string }[]
   readonly slug: string
   readonly title: string
@@ -143,23 +160,23 @@ const courseDocument = async ({ chapters, slug, title }: ImportedCourse) => {
           ...chapterTemplate,
           lessons: chapter.lessons.map((lesson) => ({
             ...lessonTemplate,
-            access: LESSON_ACCESS.PREVIEW,
+            access: LESSON.ACCESS.PREVIEW,
             slug: lesson.toLowerCase().replaceAll(" ", "-"),
-            status: LESSON_STATUS.PUBLISHED,
-            summary: { "en-US": `${lesson} summary.` },
-            title: { "en-US": lesson },
+            status: LESSON.STATUS.PUBLISHED,
+            summary: { [I18N.SUPPORTED_LOCALE.EN_US]: `${lesson} summary.` },
+            title: { [I18N.SUPPORTED_LOCALE.EN_US]: lesson },
           })),
           summary: {},
-          title: { "en-US": chapter.title },
+          title: { [I18N.SUPPORTED_LOCALE.EN_US]: chapter.title },
         })),
         slug,
-        status: COURSE_STATUS.PUBLISHED,
-        summary: { "en-US": "A course the end-to-end suite imports and removes." },
-        title: { "en-US": title },
+        status: COURSE.STATUS.PUBLISHED,
+        summary: { [I18N.SUPPORTED_LOCALE.EN_US]: "A course the end-to-end suite imports and removes." },
+        title: { [I18N.SUPPORTED_LOCALE.EN_US]: title },
       },
     ],
-    format: COURSE_DOCUMENT.FORMAT,
-    version: COURSE_DOCUMENT.VERSION,
+    format: COURSE.DOCUMENT.FORMAT,
+    version: COURSE.DOCUMENT.VERSION,
   })
 }
 

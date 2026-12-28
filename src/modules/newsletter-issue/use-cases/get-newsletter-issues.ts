@@ -5,13 +5,15 @@ import { type SQL, and, count, desc } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { anyTranslationContains, oneOf, sortedBy, withinDates } from "~/src/integrations/drizzle-orm/drizzle.search"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { NEWSLETTER_ISSUE_QUERY_KEYS } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
+import { NEWSLETTER_ISSUE } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 import { newsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.schema"
 import type { NewsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.types"
 import { issueContent, issueLocale } from "~/src/modules/newsletter-issue/newsletter-issue.utils"
 import { newsletterIssueZodSchemas } from "~/src/modules/newsletter-issue/newsletter-issue.zod"
+
+import { totalOf } from "~/src/lib/collections/total"
 
 const sortColumns = {
   createdAt: newsletterIssue.createdAt,
@@ -20,15 +22,15 @@ const sortColumns = {
   status: newsletterIssue.status,
 }
 
-const searched = (search: string): SQL[] =>
-  search === "" ? [] : [anyTranslationContains({ column: newsletterIssue.subject, text: search })]
+const searched = (search: string | undefined): SQL[] =>
+  search ? [anyTranslationContains({ column: newsletterIssue.subject, text: search })] : []
 
 const matching = ({
   filters: { createdAt, status },
   search,
 }: {
   readonly filters: NewsletterIssue["issueFilters"]
-  readonly search: string
+  readonly search: string | undefined
 }): SQL | undefined =>
   and(
     ...searched(search),
@@ -72,12 +74,12 @@ export const getNewsletterIssues = createServerFn({ method: "GET" })
         status,
         subject: issueContent({ locale: I18N.DEFAULT_LOCALE, texts: { body, subject } }).subject,
       })),
-      total: totals.reduce((sum, { total }) => sum + total, 0),
+      total: totalOf({ rows: totals, value: ({ total }) => total }),
     }
   })
 
 export const getNewsletterIssuesPageQuery = (input: NewsletterIssue["getNewsletterIssues"] = {}) =>
   queryOptions<Awaited<ReturnType<typeof getNewsletterIssues>>>({
     queryFn: ({ signal }) => getNewsletterIssues({ data: input, signal }),
-    queryKey: [...NEWSLETTER_ISSUE_QUERY_KEYS.LIST, newsletterIssueZodSchemas.getNewsletterIssues.parse(input)],
+    queryKey: [...NEWSLETTER_ISSUE.QUERY_KEYS.LIST, newsletterIssueZodSchemas.getNewsletterIssues.parse(input)],
   })

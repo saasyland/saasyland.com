@@ -1,17 +1,17 @@
-import type { LandingVideoCourse } from "../../../../src/data/landing-videos"
+import type { Remotion } from "../../remotion.types"
 
+import type { LandingVideos } from "../../../../src/modules/_core/types/landing-videos"
 import type { ComponentProps } from "react"
 
 import { cn } from "../../lib/cn"
-import type { Lesson } from "../../lib/course-tour"
 import { Eyebrow } from "./eyebrow"
 import { LessonRow } from "./lesson-row"
 
 interface CurriculumProps extends ComponentProps<"div"> {
-  readonly active: Lesson | false
-  readonly course: LandingVideoCourse
+  readonly active: Remotion["lesson"] | false
+  readonly course: LandingVideos["course"]
   readonly focus: number
-  readonly focused: Lesson
+  readonly focused: Remotion["lesson"]
   readonly isCompact?: boolean
 }
 

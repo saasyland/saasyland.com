@@ -7,14 +7,11 @@ import { IntlProvider, useMessages } from "use-intl/react"
 import { MotionProvider } from "~/src/providers/motion-provider"
 
 import { requireAdmin, requirePermission } from "~/src/integrations/better-auth/auth.routes"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
-import { messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
-import { overlayMessages } from "~/src/integrations/use-intl/i18n.tree"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
+import { combineMessages, messagesQuery, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 
-import { useLandingPreviewDraft } from "~/src/hooks/use-landing-preview-draft"
-
-import { LANDING_NAMESPACES } from "~/src/data/landing"
+import { useLandingPreviewDraft } from "~/src/hooks/site/use-landing-preview-draft"
 
 import { preloadLandingSections } from "~/src/lib/landing/landing-sections"
 
@@ -24,16 +21,16 @@ import { LandingSections } from "~/src/presentation/components/custom/landing-pa
 const LandingPreviewPage = (): JSX.Element => {
   const locale = getCurrentLocale()
   const messages = useMessages()
-  const landingMessages = useSuspenseQueries({
-    combine: (results) => results.map((result) => result.data),
-    queries: LANDING_NAMESPACES.map((namespace) => messagesQueryOptions({ locale, namespace })),
-  })
-
+  const landing = useSuspenseQueries({ queries: I18N.LANDING_NAMESPACES.map((namespace) => messagesQuery({ locale, namespace })) })
   const draft = useLandingPreviewDraft()
-  const previewMessages = overlayMessages({ base: messages, entries: [landingMessages, draft.messages].flat() })
 
   return (
-    <IntlProvider formats={I18N.FORMATS} locale={locale} messages={previewMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
+    <IntlProvider
+      formats={I18N.FORMATS}
+      locale={locale}
+      messages={combineMessages({ base: messages, files: [...landing.map(({ data }) => data), ...draft.messages] })}
+      timeZone={I18N.DEFAULT_TIMEZONE}
+    >
       <MotionProvider>
         <LandingSections sections={draft.sections} />
       </MotionProvider>
@@ -50,7 +47,12 @@ export const Route = createFileRoute("/_site/_marketing/preview/landing")({
   },
 
   component: LandingPreviewPage,
-  loader: ({ context }) => preloadLandingSections({ locale: getCurrentLocale(), queryClient: context.queryClient }),
+
+  loader: async ({ context }) => {
+    const page = { locale: getCurrentLocale(), queryClient: context.queryClient }
+    await Promise.all([preloadLandingSections(page), preloadNamespaces({ ...page, namespaces: I18N.LANDING_NAMESPACES })])
+  },
+
   pendingComponent: HomePending,
   staticData: { underHeader: true },
 })

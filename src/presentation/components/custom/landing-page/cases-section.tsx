@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { PRODUCT_CASES } from "~/src/data/marketing"
+import { LANDING } from "~/src/modules/_core/constants/landing"
 
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
 import { ProductCase } from "~/src/presentation/components/custom/landing-page/product-case"
@@ -26,7 +26,7 @@ export const CasesSection = (): JSX.Element => {
 
         <Reveal className="mt-14 [--rise-delay:100ms] md:mt-20">
           <HighlightGroup className="grid gap-px border-y border-border bg-border lg:grid-cols-3" name="cases-highlight">
-            {PRODUCT_CASES.map((product) => (
+            {LANDING.PRODUCT_CASES.map((product) => (
               <ProductCase key={product.id} product={product} />
             ))}
           </HighlightGroup>

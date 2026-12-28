@@ -1,6 +1,9 @@
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { COPY_MATRIX, type VisualLocale, visualName } from "~/e2e/data/visual"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+
+import { COPY_MATRIX, visualName } from "~/e2e/data/visual"
+import type { E2e } from "~/e2e/e2e.types"
 import { test } from "~/e2e/fixtures/test"
 import { expectRegion, fixCounts, openForScreenshots, sectionWith } from "~/e2e/fixtures/visual"
 import { countedFacts } from "~/e2e/fixtures/visual-facts"
@@ -10,10 +13,11 @@ import polishLanding from "~/messages/pl-PL/pages.landing.json" with { type: "js
 import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-const LANDING = { "de-DE": germanLanding, "en-US": englishLanding, "pl-PL": polishLanding } as const satisfies Record<
-  VisualLocale,
-  typeof englishLanding
->
+const LANDING = {
+  [I18N.SUPPORTED_LOCALE.DE_DE]: germanLanding,
+  [I18N.SUPPORTED_LOCALE.EN_US]: englishLanding,
+  [I18N.SUPPORTED_LOCALE.PL_PL]: polishLanding,
+} as const satisfies Record<E2e["visualLocale"], typeof englishLanding>
 
 for (const target of COPY_MATRIX) {
   const { locale, viewport } = target
@@ -30,12 +34,12 @@ for (const target of COPY_MATRIX) {
     await expectRegion({
       name: visualName({ locale, target: "hero", viewport }),
       page,
-      region: page.locator(`#${MARKETING_SECTION_IDS.FLOOR}`),
+      region: page.locator(`#${ELEMENT_IDS.MARKETING_SECTION.FLOOR}`),
     })
     await expectRegion({
       name: visualName({ locale, target: "pricing", viewport }),
       page,
-      region: page.locator(`#${MARKETING_SECTION_IDS.PRICING}`),
+      region: page.locator(`#${ELEMENT_IDS.MARKETING_SECTION.PRICING}`),
     })
     await expectRegion({
       name: visualName({ locale, target: "cases", viewport }),
@@ -45,12 +49,12 @@ for (const target of COPY_MATRIX) {
     await expectRegion({
       name: visualName({ locale, target: "manifesto", viewport }),
       page,
-      region: page.locator(`#${MARKETING_SECTION_IDS.MANIFESTO}`),
+      region: page.locator(`#${ELEMENT_IDS.MARKETING_SECTION.MANIFESTO}`),
     })
     await expectRegion({
       name: visualName({ locale, target: "closing", viewport }),
       page,
-      region: page.locator(`#${MARKETING_SECTION_IDS.GATE}`),
+      region: page.locator(`#${ELEMENT_IDS.MARKETING_SECTION.GATE}`),
     })
     await expectRegion({
       mask: [footer.locator("p").filter({ has: page.getByText(APP_NAME, { exact: true }) })],

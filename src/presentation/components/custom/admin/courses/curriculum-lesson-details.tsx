@@ -1,15 +1,15 @@
 import type { JSX } from "react"
 
-import { TEXT_SEPARATOR } from "~/src/modules/_core/constants/text"
+import { TEXT } from "~/src/modules/_core/constants/text"
 import type { Course } from "~/src/modules/course/course.types"
-import { LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 
 import { formatClock } from "~/src/lib/time/duration"
 
 export const CurriculumLessonDetails = ({ lesson }: { readonly lesson: Course["editorLesson"] }): JSX.Element => {
   const { format, slug, video } = lesson
 
-  if (format === LESSON_FORMAT.TEXT || !video) {
+  if (format === LESSON.FORMAT.TEXT || !video) {
     return <span className="font-mono wrap-anywhere">{slug}</span>
   }
 
@@ -21,7 +21,7 @@ export const CurriculumLessonDetails = ({ lesson }: { readonly lesson: Course["e
       </span>
       <span className="min-w-0 wrap-anywhere tabular-nums">
         {video.title}
-        {TEXT_SEPARATOR}
+        {TEXT.SEPARATOR}
         {formatClock(video.durationMs)}
       </span>
     </>

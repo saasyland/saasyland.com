@@ -3,10 +3,8 @@ import { env } from "cloudflare:workers"
 import { eq, sql } from "drizzle-orm"
 import { inspect } from "node:util"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
-import * as zod from "zod"
 
 import {
-  type TestAccount,
   browserHeaders,
   findUser,
   postJson,
@@ -15,16 +13,19 @@ import {
   signIn,
   signUpAndVerify,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { TIME } from "~/src/modules/_core/constants/time"
+import type { Testing } from "~/src/modules/_core/types/testing"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 import { session } from "~/src/modules/session/session.schema"
 import { twoFactor } from "~/src/modules/two-factor/two-factor.schema"
 import { extractTotpSecret } from "~/src/modules/two-factor/two-factor.utils"
 import { user } from "~/src/modules/user/user.schema"
+import type { User } from "~/src/modules/user/user.types"
 
 import { TEST_TWO_FACTOR_SECRET } from "~/e2e/data/accounts"
 import { encryptedTestTwoFactor } from "~/e2e/data/two-factor"
@@ -35,11 +36,9 @@ const SIGN_IN = `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}`
 const VERIFY_TOTP = `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.TWO_FACTOR_VERIFY_TOTP}`
 const WRONG_CODE = "000000"
 const MANY_SESSIONS = 120
-const NEXT_YEAR = new Date(Date.now() + 365 * MILLISECONDS_PER_DAY)
+const NEXT_YEAR = new Date(Date.now() + 365 * TIME.MILLISECONDS_PER_DAY)
 const SESSION_GUARD = "session_guard"
 const D1_OUTAGE = "D1 cannot delete the session"
-
-const totpSetupSchema = zod.object({ totpURI: zod.string() })
 
 const cookieOf = (headers: Headers): string => headers.get("cookie") ?? ""
 
@@ -49,7 +48,13 @@ const sessionTokens = async (userId: string): Promise<string[]> => {
   return rows.map(({ token }) => token)
 }
 
-const otherTokens = async ({ headers, userId }: { readonly headers: Headers; readonly userId: string }): Promise<string[]> => {
+const otherTokens = async ({
+  headers,
+  userId,
+}: {
+  readonly headers: Headers
+  readonly userId: User["select"]["id"]
+}): Promise<string[]> => {
   const current = await auth.api.getSession({ headers })
   const tokens = await sessionTokens(userId)
 
@@ -66,7 +71,7 @@ const signedInTwice = async () => {
 }
 
 const authenticatorCode = async ({ headers, password }: { readonly headers: Headers; readonly password: string }): Promise<string> => {
-  const { totpURI } = totpSetupSchema.parse(await auth.api.enableTwoFactor({ body: { password }, headers }))
+  const { totpURI } = testingZodSchemas.totpSetup.parse(await auth.api.enableTwoFactor({ body: { password }, headers }))
 
   return totpCode({ secret: extractTotpSecret(totpURI) })
 }
@@ -81,7 +86,7 @@ const sendPassword = ({
   account: { email, password },
   cookie = "",
 }: {
-  readonly account: TestAccount
+  readonly account: Testing["account"]
   readonly cookie?: string
 }): Promise<Response> => auth.handler(postJson({ body: { email, password }, browser: { cookie }, pathname: SIGN_IN }))
 
@@ -89,7 +94,6 @@ const sendCode = ({ body, cookie }: { readonly body: Record<string, unknown>; re
   auth.handler(postJson({ body, browser: { cookie }, pathname: VERIFY_TOTP }))
 
 afterEach(async () => {
-  vi.restoreAllMocks()
   await db.run(sql.raw(`drop trigger if exists ${SESSION_GUARD}`))
 })
 
@@ -138,7 +142,7 @@ describe("turning two-factor authentication on", () => {
     const response = await sendCode({ body: { code }, cookie: cookieOf(headers) })
     const turnedOn = browserHeaders({ cookie: sessionCookie({ response: response.headers }) })
 
-    expect(response.status).toBe(HTTP_STATUS.OK)
+    expect(response.status).toBe(HTTP.STATUS.OK)
     await expect(storedSession(turnedOn)).resolves.toMatchObject({ user: { id: userId, twoFactorEnabled: true } })
     await expect(storedSession(elsewhere)).resolves.toMatchObject({ user: { id: userId } })
     expect(inspect(logged.mock.calls, { depth: null })).toContain(D1_OUTAGE)
@@ -150,7 +154,7 @@ describe("turning two-factor authentication on", () => {
 
     const response = await sendCode({ body: { code: WRONG_CODE }, cookie: cookieOf(headers) })
 
-    expect(response.status).toBe(HTTP_STATUS.UNAUTHORIZED)
+    expect(response.status).toBe(HTTP.STATUS.UNAUTHORIZED)
     await expect(findUser(account.email)).resolves.toMatchObject({ twoFactorEnabled: false })
     await expect(storedSession(elsewhere)).resolves.toMatchObject({ user: { id: userId } })
     await expect(sessionTokens(userId)).resolves.toStrictEqual(tokens)
@@ -160,7 +164,7 @@ describe("turning two-factor authentication on", () => {
     const admin = await signUpAndVerify()
     await promoteToAdmin({ userId: admin.userId })
     const editor = await signUpAndVerify()
-    await db.update(user).set({ role: ROLE_CODES.EDITOR }).where(eq(user.id, editor.userId))
+    await db.update(user).set({ role: AUTH.ROLE.EDITOR }).where(eq(user.id, editor.userId))
 
     const response = await auth.handler(
       postJson({
@@ -170,8 +174,8 @@ describe("turning two-factor authentication on", () => {
       }),
     )
 
-    expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST)
-    await expect(findUser(editor.account.email)).resolves.toMatchObject({ role: ROLE_CODES.EDITOR, twoFactorEnabled: false })
+    expect(response.status).toBe(HTTP.STATUS.BAD_REQUEST)
+    await expect(findUser(editor.account.email)).resolves.toMatchObject({ role: AUTH.ROLE.EDITOR, twoFactorEnabled: false })
   })
 })
 
@@ -186,7 +190,7 @@ describe("signing in with a code", () => {
       cookie: sessionCookie({ response: challenged.headers }),
     })
 
-    expect(signedIn.status).toBe(HTTP_STATUS.OK)
+    expect(signedIn.status).toBe(HTTP.STATUS.OK)
     await expect(storedSession(elsewhere)).resolves.toMatchObject({ user: { id: userId } })
     await expect(sessionTokens(userId)).resolves.toHaveLength(3)
   })
@@ -200,7 +204,7 @@ describe("signing in with a code", () => {
       cookie: sessionCookie({ response: challenged.headers }),
     })
 
-    expect(trusted.status).toBe(HTTP_STATUS.OK)
+    expect(trusted.status).toBe(HTTP.STATUS.OK)
 
     const next = await sendPassword({ account, cookie: sessionCookie({ response: trusted.headers }) })
 

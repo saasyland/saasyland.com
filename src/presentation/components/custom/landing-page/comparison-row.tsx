@@ -1,18 +1,20 @@
 import type { JSX } from "react"
 
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
-import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { LANDING } from "~/src/modules/_core/constants/landing"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
-import { AUTH_COST_PER_USER, type COMPARISON_DIMENSIONS } from "~/src/data/marketing"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { HighlightItem } from "~/src/presentation/components/custom/highlight/highlight-item"
-import { PRICE_TAGS } from "~/src/presentation/components/custom/pricing/price"
+import { PRICE_TAGS } from "~/src/presentation/components/custom/pricing/price-tags"
 
-export const ComparisonRow = ({ dimension }: { readonly dimension: (typeof COMPARISON_DIMENSIONS)[number] }): JSX.Element => {
+export const ComparisonRow = ({ dimension }: { readonly dimension: (typeof LANDING.COMPARISON_DIMENSIONS)[number] }): JSX.Element => {
   const t = useTranslations("pages.landing.compare")
-  const format = useFormatter()
+  const format = useFormat()
 
   return (
     <HighlightItem
@@ -29,7 +31,7 @@ export const ComparisonRow = ({ dimension }: { readonly dimension: (typeof COMPA
         {t.rich(`dimensions.${dimension}.ours`, {
           ...PRICE_TAGS,
           ...REPOSITORY_FACTS,
-          authCost: format.number(AUTH_COST_PER_USER, CURRENCY_FORMAT),
+          authCost: format.currency({ amount: LANDING.AUTH_COST_PER_USER, format: I18N.FORMATS.number.price }),
         })}
       </dd>
     </HighlightItem>

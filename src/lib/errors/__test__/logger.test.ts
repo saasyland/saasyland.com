@@ -1,8 +1,8 @@
 import { DrizzleQueryError } from "drizzle-orm/errors"
 import { inspect } from "node:util"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 
 import { loggableError, logger } from "~/src/lib/errors/logger"
 
@@ -12,9 +12,7 @@ const EVENT = LOG_EVENT.ORDER.REFUND
 
 const QUERY = "select * from user where email = ?"
 
-afterEach(() => vi.restoreAllMocks())
-
-describe("loggableError", () => {
+describe(loggableError, () => {
   it("keeps the query and the cause of a query that Drizzle could not run, and leaves its values out", () => {
     const cause = new Error("D1 is down")
 
@@ -28,7 +26,7 @@ describe("loggableError", () => {
   })
 })
 
-describe("logger", () => {
+describe("the server log", () => {
   it.each(["debug", "error", "info", "warn"] as const)("writes an event with its details at the level %s", (level) => {
     const logged = vi.spyOn(console, level).mockReturnValue()
 

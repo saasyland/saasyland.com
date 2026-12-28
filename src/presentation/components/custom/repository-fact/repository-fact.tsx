@@ -1,360 +1,158 @@
 import type { JSX } from "react"
 
-import { CI_PROVIDER, CI_PROVIDERS, CI_REPOSITORY_VARIABLE } from "@saasyland/stack/api"
-import { CLI_VARIABLE, CREDENTIALS_STORE, EXIT_CODE, TESTED_STACKS } from "@saasyland/stack/cli"
-import { useFormatter } from "use-intl/react"
-
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
-import { APP_STATEMENTS, ROLES, ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import {
-  BACKUP_CODE_MAX_LENGTH,
-  BACKUP_CODE_MIN_LENGTH,
-  DECLARED_COLUMN_LENGTH,
-  EMAIL_LINK_LIFETIME_HOURS,
-  EMAIL_MAX_LENGTH,
-  NAME_MAX_LENGTH,
-  PASSWORD_MAX_LENGTH,
-  PASSWORD_MIN_LENGTH,
-  SESSION_COOKIE_CACHE_SECONDS,
-  TWO_FACTOR_CODE_LENGTH,
-} from "~/src/integrations/better-auth/auth.constants"
-import { oauthCallbackPath } from "~/src/integrations/better-auth/auth.oauth"
-import { ANALYTICS_TEXT_MAX_LENGTH } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.constants"
-import { R2_DELETE_KEYS_MAX } from "~/src/integrations/cloudflare-r2/r2.constants"
-import { RESEND_BATCH_LIMIT } from "~/src/integrations/resend/resend.constants"
-import { QUERY_GC_TIME_MS, QUERY_STALE_TIME_MS, ROUTER_PRELOAD_STALE_TIME_MS } from "~/src/integrations/tanstack-query/query.constants"
-import { DATA_GRID_DENSITIES, DATA_GRID_FILTER, DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.constants"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { ANALYTICS_ENGINE } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.constants"
+import { R2 } from "~/src/integrations/cloudflare-r2/r2.constants"
+import { appHostsForMode } from "~/src/integrations/cloudflare-workers/workers.hosts"
+import { RESEND } from "~/src/integrations/resend/resend.constants"
+import { QUERY } from "~/src/integrations/tanstack-query/query.constants"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { CACHE_CONTROL, CONTENT_TYPE, DEPLOYED_HOSTS, ENVIRONMENT, SITE_ORIGINS } from "~/src/modules/_core/constants/api"
-import { DATA_GRID_ACTIONS_SIZE, DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/modules/_core/constants/data-grid"
-import { HUMAN_REVIEW_PATHS } from "~/src/modules/_core/constants/human-review"
-import { DEV_SERVER_ORIGIN, LOCAL_HOSTS, LOCAL_SERVER_ORIGIN, TEST_SERVER_PORTS } from "~/src/modules/_core/constants/local-server"
-import {
-  LOCALIZED_LIST_ITEM_MAX_LENGTH,
-  LOCALIZED_LIST_MAX_ITEMS,
-  LOCALIZED_TEXT_MAX_LENGTH,
-} from "~/src/modules/_core/constants/localized-text"
-import {
-  NAVIGATION_PENDING_MIN_MS,
-  NAVIGATION_PENDING_MS,
-  NAVIGATION_PRELOAD_DELAY_MS,
-  NAVIGATION_PROGRESS_DELAY_MS,
-} from "~/src/modules/_core/constants/navigation"
-import {
-  DEFAULT_PAGE_SIZE,
-  MAX_PAGE_SIZE,
-  MAX_SORTED_COLUMNS,
-  PAGE_SIZES,
-  PREVIEW_PAGE_SIZE,
-  SEARCH_MAX_LENGTH,
-} from "~/src/modules/_core/constants/pagination"
-import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/modules/_core/constants/preload"
-import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { ACCOUNT_FACTS } from "~/src/modules/_core/constants/account-facts"
+import { ANALYTICS } from "~/src/modules/_core/constants/analytics"
+import { BLOG } from "~/src/modules/_core/constants/blog"
+import { CLI_FACTS } from "~/src/modules/_core/constants/cli-facts"
+import { COURSE_FACTS } from "~/src/modules/_core/constants/course-facts"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
+import { HEAD_START } from "~/src/modules/_core/constants/head-start"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { HUMAN_REVIEW } from "~/src/modules/_core/constants/human-review"
+import { LANDING_VIDEOS } from "~/src/modules/_core/constants/landing-videos"
+import { LOCAL_SERVER } from "~/src/modules/_core/constants/local-server"
+import { LOCALIZED_TEXT } from "~/src/modules/_core/constants/localized-text"
+import { PAGE_TRANSITIONS } from "~/src/modules/_core/constants/page-transitions"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
+import { PRELOAD } from "~/src/modules/_core/constants/preload"
+import { PRICING } from "~/src/modules/_core/constants/pricing"
+import { REFUND_TERMS } from "~/src/modules/_core/constants/refund-terms"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
-import { REFRESH_SCHEDULE_HOURS } from "~/src/modules/_core/constants/schedule"
-import { SECURITY_RESPONSE_WORKING_DAYS, SECURITY_TXT_LANGUAGES } from "~/src/modules/_core/constants/security-txt"
-import { SEARCH_SNIPPET_COLUMNS, SITE_ICONS, SOCIAL_IMAGE } from "~/src/modules/_core/constants/seo"
-import { BUNDLE_PATH_PREFIX, MISSING_FILE_RECOVERY } from "~/src/modules/_core/constants/static-files"
-import {
-  MILLISECONDS_PER_HOUR,
-  MILLISECONDS_PER_MINUTE,
-  MILLISECONDS_PER_SECOND,
-  SECONDS_PER_DAY,
-  SECONDS_PER_HOUR,
-} from "~/src/modules/_core/constants/time"
-import { DEFAULT_PERIOD, MONTHS_IN_RANGE, PERIODS, TIME_RANGES } from "~/src/modules/_core/constants/time-series"
-import { SLUG_MAX_LENGTH } from "~/src/modules/_core/constants/zod-fields"
+import { SCHEDULE } from "~/src/modules/_core/constants/schedule"
+import { SECURITY_TXT } from "~/src/modules/_core/constants/security-txt"
+import { SEO } from "~/src/modules/_core/constants/seo"
+import { SITE_ICONS } from "~/src/modules/_core/constants/site-icons"
+import { STAR_COUNT } from "~/src/modules/_core/constants/star-count"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
+import { TIME } from "~/src/modules/_core/constants/time"
+import { TIME_SERIES } from "~/src/modules/_core/constants/time-series"
+import { WEB_MANIFEST } from "~/src/modules/_core/constants/web-manifest"
+import { ZOD_FIELDS } from "~/src/modules/_core/constants/zod-fields"
+import type { RepositoryFacts } from "~/src/modules/_core/types/repository-facts"
 import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
-import {
-  COURSE_COVER_MAX_MEGABYTES,
-  COURSE_COVER_SIZE,
-  COURSE_COVER_SOURCE_TYPES,
-  COURSE_COVER_UPLOADS_PER_MINUTE,
-  COURSE_COVER_WIDTHS,
-  COURSE_DOCUMENT,
-  COURSE_DOCUMENT_MAX_LENGTH,
-  COURSE_ICONS,
-  COURSE_IMPORTS_PER_MINUTE,
-  COURSE_IMPORT_PROBLEMS_MAX,
-  COURSE_LEVELS,
-  COURSE_SHOWCASE,
-  COURSE_STALE_MS,
-} from "~/src/modules/course/course.constants"
-import {
-  LESSON_ATTACHMENT_DOWNLOAD_TTL_SECONDS,
-  LESSON_ATTACHMENT_EXTENSIONS,
-  LESSON_ATTACHMENT_MAX_MEGABYTES,
-  LESSON_ATTACHMENT_UPLOADS_PER_MINUTE,
-} from "~/src/modules/lesson-attachment/lesson-attachment.constants"
-import { LESSON_PROGRESS_SAVE_INTERVAL_MS } from "~/src/modules/lesson-progress/lesson-progress.constants"
-import {
-  LESSON_DESCRIPTION_MAX_LENGTH,
-  LESSON_FORMATS,
-  LESSON_KEY_MOMENTS_MAX_ITEMS,
-  LESSON_PLAYBACK_STALE_MS,
-} from "~/src/modules/lesson/lesson.constants"
-import {
-  BUNDLE_ARCHIVE_EXTENSION,
-  BUNDLE_BINDING,
-  BUNDLE_CONTENT_TYPE,
-  BUNDLE_METADATA,
-  ILLUSTRATIVE_HOURLY_RATE,
-  LICENSE_ACTIVATIONS_STALE_MS,
-  LICENSE_ACTIVATIONS_TIMEOUT_SECONDS,
-  LICENSE_API_BODY_MAX_BYTES,
-  LICENSE_API_RETRY_AFTER_SECONDS,
-  LICENSE_CHECKOUT_FIELD,
-  LICENSE_KEY_WAIT_MS,
-  LICENSE_POLL_MS,
-} from "~/src/modules/license/license.constants"
-import {
-  NEWSLETTER_ISSUE_BATCHES_PER_STEP,
-  NEWSLETTER_ISSUE_BODY_MAX_LENGTH,
-  NEWSLETTER_ISSUE_LEASE_SECONDS,
-  NEWSLETTER_ISSUE_RATE_LIMIT,
-  NEWSLETTER_ISSUE_SUBJECT_MAX_LENGTH,
-} from "~/src/modules/newsletter-issue/newsletter-issue.constants"
-import { CONFIRMATION_WINDOW_IN_HOURS } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
-import { CHECKOUT_OVERLAY_GRACE_MS, CHECKOUT_RATE_LIMIT, REVENUE_ORDER_STATUSES } from "~/src/modules/order/order.constants"
-import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
-import { SESSION_LIFETIME, SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
-import { RESEND_COOLDOWN_SECONDS, VERIFICATION_POLL_MS } from "~/src/modules/verification/verification.constants"
-import {
-  VIDEO_UPLOADS_PER_MINUTE,
-  VIDEO_UPLOAD_CONCURRENCY,
-  VIDEO_UPLOAD_EXTENSIONS,
-  VIDEO_UPLOAD_MAX_GIGABYTES,
-  VIDEO_UPLOAD_PART_ATTEMPTS,
-  VIDEO_UPLOAD_PART_MEGABYTES,
-  VIDEO_UPLOAD_POLL_MS,
-} from "~/src/modules/video-upload/video-upload.constants"
-import {
-  AUDIO_BITRATE,
-  AUDIO_SAMPLE_RATE,
-  KEYFRAME_SECONDS,
-  LOWER_RENDITION_HEIGHTS,
-  MAX_RENDITION_HEIGHT,
-  PLAYBACK_TTL_SECONDS,
-  POSTER_SMALL_WIDTH,
-  POSTER_WIDTH,
-  SEGMENT_SECONDS,
-  STORYBOARD_MAX_FRAMES,
-  STORYBOARD_MIN_INTERVAL_SECONDS,
-  VIDEO_LIBRARY_PAGE_SIZE,
-  VIDEO_QUALITY_CRF,
-} from "~/src/modules/video/video.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
+import { NEWSLETTER_ISSUE } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
+import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import { ORDER } from "~/src/modules/order/order.constants"
+import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
 
-import { useLoadedEntry } from "~/src/hooks/use-loaded-entry"
+import { useFormat } from "~/src/hooks/intl/use-format"
+import { useLoadedEntry } from "~/src/hooks/site/use-loaded-entry"
 
-import { ANALYTICS_RANGES, ANALYTICS_TOP_ROWS } from "~/src/data/admin-analytics"
-import { AFFILIATE_PORTAL_URL, AFFILIATE_PROGRAM, AFFILIATE_TERMS } from "~/src/data/affiliates"
-import { OAUTH_CLIENTS, OAUTH_PROVIDERS, SOCIAL_SIGN_IN_PATH } from "~/src/data/auth"
-import { BLOG_COVER } from "~/src/data/blog"
-import {
-  CLI_COMMAND,
-  CLI_EXEC,
-  CLI_INIT_COMMAND,
-  CLI_KEY_LINES,
-  CLI_PACKAGE_SPEC,
-  CLI_RELEASE_CHANNEL,
-  CLI_SETUP_LINES,
-  SCAFFOLD_TARGET,
-} from "~/src/data/cli"
-import { HEAD_START_CLAIM_MAX_HOURS } from "~/src/data/head-start"
-import { LANDING_LOOP_VISIBLE_PERCENT } from "~/src/data/landing-videos"
-import { TIER_SUPPORT_VALUES } from "~/src/data/license"
-import { ANGULARPROJECTS_ACCESS, BILLING_GENERATION, REACTPROJECTS_ACCESS, TEAM_SEATS_ACCESS } from "~/src/data/marketing"
-import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
-import { REFUND_TERMS } from "~/src/data/refunds"
-import { STAR_COUNT_FETCH_TIMEOUT_MS } from "~/src/data/repository-stars"
+import { cacheControlLine, polarWebhookUrl } from "~/src/lib/docs/repository-facts"
 
-import { cliCommand } from "~/src/lib/cli/cli"
-import { type Fact, cacheControlLine, polarWebhookUrl, renditionName, uncheckedStatements } from "~/src/lib/docs/repository-facts"
-
-import { ACTIVATION_POLL_MS, ACTIVATION_TIMEOUT_MS } from "~/src/presentation/components/custom/app/license/checkout-activation"
 import { InlineCode } from "~/src/presentation/components/custom/mdx/inline-code"
 
 import { checkSteps, coverageScope, moduleTables, testViewports, toolingTables } from "~/.source/repository-facts/tables"
-import { CONTACT_EMAIL } from "~/src/presentation/branding"
+import { APP_DOMAIN, APP_PREVIEW_DOMAIN, CONTACT_EMAIL } from "~/src/presentation/branding"
 import { REQUEST_RENDERED_ROUTES, ROUTES } from "~/src/routes"
 
-const OCTAL_RADIX = 8
-const FILE_MODE_DIGITS = 4
-
 const FACTS = {
+  ...ACCOUNT_FACTS,
+  ...CLI_FACTS,
+  ...COURSE_FACTS,
+  ...PRICING.TIER_SUPPORT_VALUES,
   ...REPOSITORY_FACTS,
-  ...TIER_SUPPORT_VALUES,
   ...testViewports,
-  activationPollSeconds: ACTIVATION_POLL_MS / MILLISECONDS_PER_SECOND,
-  activationTimeoutSeconds: ACTIVATION_TIMEOUT_MS / MILLISECONDS_PER_SECOND,
-  adminPreviewPageSize: PREVIEW_PAGE_SIZE,
-  affiliateCommissionPercent: AFFILIATE_TERMS.COMMISSION_PERCENT,
-  affiliateCookieDays: AFFILIATE_TERMS.COOKIE_DAYS,
-  affiliateHoldDays: AFFILIATE_TERMS.HOLD_DAYS,
-  affiliateMinimumPayout: AFFILIATE_TERMS.MINIMUM_PAYOUT,
-  affiliatePayoutCurrency: AFFILIATE_TERMS.PAYOUT_CURRENCY,
-  affiliatePortalUrl: AFFILIATE_PORTAL_URL,
-  affiliateProgram: AFFILIATE_PROGRAM,
+  activationPollSeconds: LICENSE.POLL_MS.ACTIVATION / TIME.MILLISECONDS_PER_SECOND,
+  activationTimeoutSeconds: LICENSE.ACTIVATION_TIMEOUT_MS / TIME.MILLISECONDS_PER_SECOND,
+  adminPreviewPageSize: PAGINATION.PAGE_SIZE.PREVIEW,
+  affiliateCommissionPercent: AFFONSO.TERMS.COMMISSION_PERCENT,
+  affiliateCookieDays: AFFONSO.TERMS.COOKIE_DAYS,
+  affiliateHoldDays: AFFONSO.TERMS.HOLD_DAYS,
+  affiliateMinimumPayout: AFFONSO.TERMS.MINIMUM_PAYOUT,
+  affiliatePayoutCurrency: AFFONSO.TERMS.PAYOUT_CURRENCY,
+  affiliatePortalUrl: AFFONSO.PORTAL_URL,
+  affiliateProgram: AFFONSO.PROGRAM,
   affonsoReferralParams: AFFONSO.REFERRAL_PARAMS,
-  analyticsRanges: ANALYTICS_RANGES,
-  analyticsTextMaxLength: ANALYTICS_TEXT_MAX_LENGTH,
-  analyticsTopRows: ANALYTICS_TOP_ROWS,
-  angularprojectsAccess: ANGULARPROJECTS_ACCESS,
+  analyticsRanges: ANALYTICS.RANGES,
+  analyticsTextMaxLength: ANALYTICS_ENGINE.TEXT_MAX_LENGTH,
+  analyticsTopRows: ANALYTICS.TOP_ROWS,
   appleTouchIconSize: SITE_ICONS.APPLE_TOUCH.SIZE,
-  attachmentFileTypes: LESSON_ATTACHMENT_EXTENSIONS,
-  attachmentMaxMegabytes: LESSON_ATTACHMENT_MAX_MEGABYTES,
-  attachmentUploadsPerMinute: LESSON_ATTACHMENT_UPLOADS_PER_MINUTE,
-  audioBitrate: AUDIO_BITRATE,
-  audioSampleRate: AUDIO_SAMPLE_RATE,
-  backupCodeMaxLength: BACKUP_CODE_MAX_LENGTH,
-  backupCodeMinLength: BACKUP_CODE_MIN_LENGTH,
-  billingGeneration: BILLING_GENERATION,
-  billingRateLimit: RATE_LIMITS.BILLING.max,
-  blogCoverCopyWidths: BLOG_COVER.COPY_WIDTHS.map(String),
-  buyerRetentionMonths: MONTHS_IN_RANGE,
-  cacheControlHourly: cacheControlLine(CACHE_CONTROL.HOURLY),
-  cacheControlImmutable: cacheControlLine(CACHE_CONTROL.IMMUTABLE),
-  cacheControlNoStore: cacheControlLine(CACHE_CONTROL.NO_STORE),
-  cacheControlPrivate: cacheControlLine(CACHE_CONTROL.PRIVATE),
-  cacheControlPrivateImmutable: cacheControlLine(CACHE_CONTROL.PRIVATE_IMMUTABLE),
-  cacheControlRevalidate: cacheControlLine(CACHE_CONTROL.REVALIDATE),
+  billingRateLimit: RATE_LIMIT.LIMITS.BILLING.max,
+  blogCoverCopyWidths: BLOG.COVER.COPY_WIDTHS.map(String),
+  buyerRetentionMonths: TIME_SERIES.RANGE_BUCKETS[TIME_SERIES.RANGE.LAST_12_MONTHS].count,
+  cacheControlHourly: cacheControlLine(HTTP.CACHE_CONTROL.HOURLY),
+  cacheControlImmutable: cacheControlLine(HTTP.CACHE_CONTROL.IMMUTABLE),
+  cacheControlNoStore: cacheControlLine(HTTP.CACHE_CONTROL.NO_STORE),
+  cacheControlPrivate: cacheControlLine(HTTP.CACHE_CONTROL.PRIVATE),
+  cacheControlPrivateImmutable: cacheControlLine(HTTP.CACHE_CONTROL.PRIVATE_IMMUTABLE),
+  cacheControlRevalidate: cacheControlLine(HTTP.CACHE_CONTROL.REVALIDATE),
   checkSteps,
-  checkoutOverlayGraceSeconds: CHECKOUT_OVERLAY_GRACE_MS / MILLISECONDS_PER_SECOND,
-  checkoutsPerMinute: CHECKOUT_RATE_LIMIT.max,
-  cliActivate: cliCommand(CLI_COMMAND.ACTIVATE),
-  cliApiBodyMaxBytes: LICENSE_API_BODY_MAX_BYTES,
-  cliApiRetryAfterSeconds: LICENSE_API_RETRY_AFTER_SECONDS,
-  cliApiUrlVariable: CLI_VARIABLE.API_URL,
-  cliBundleBinding: BUNDLE_BINDING,
-  cliBundleContentType: BUNDLE_CONTENT_TYPE,
-  cliBundleDigestMetadata: BUNDLE_METADATA.SHA256,
-  cliBundleKey: `<version>${BUNDLE_ARCHIVE_EXTENSION}`,
-  cliBundleUrlPath: `${BUNDLE_PATH_PREFIX}/<expiry>.<signature>/<version>${BUNDLE_ARCHIVE_EXTENSION}`,
-  cliCiProviders: CI_PROVIDERS.filter(({ id }) => id !== CI_PROVIDER.CUSTOM).map(({ id }) => id),
-  cliCiRepositoryVariable: CI_REPOSITORY_VARIABLE,
-  cliCredentialsFile: CREDENTIALS_STORE.FILE,
-  cliCredentialsFileMode: CREDENTIALS_STORE.FILE_MODE.toString(OCTAL_RADIX).padStart(FILE_MODE_DIGITS, "0"),
-  cliCredentialsLinuxFallback: CREDENTIALS_STORE.DIRECTORY.LINUX_FALLBACK,
-  cliDeactivate: cliCommand(CLI_COMMAND.DEACTIVATE),
-  cliExec: CLI_EXEC,
-  cliExitCancelled: EXIT_CODE.CANCELLED,
-  cliExitFailure: EXIT_CODE.FAILURE,
-  cliExitNoPermission: EXIT_CODE.NO_PERMISSION,
-  cliExitNotAvailable: EXIT_CODE.NOT_AVAILABLE,
-  cliExitProtocol: EXIT_CODE.PROTOCOL,
-  cliExitSuccess: EXIT_CODE.SUCCESS,
-  cliExitTemporaryFailure: EXIT_CODE.TEMPORARY_FAILURE,
-  cliExitUsage: EXIT_CODE.USAGE,
-  cliInit: cliCommand(CLI_COMMAND.INIT),
-  cliInitCommand: CLI_INIT_COMMAND,
-  cliLicenseCommands: CLI_KEY_LINES.map(({ command }) => command),
-  cliLicenseKeyVariable: CLI_VARIABLE.LICENSE_KEY,
-  cliLocaleVariable: CLI_VARIABLE.LOCALE,
-  cliPackageSpec: CLI_PACKAGE_SPEC,
-  cliReleaseChannel: CLI_RELEASE_CHANNEL,
-  cliSetupCommands: CLI_SETUP_LINES.map(({ command }) => command),
-  cliStatus: cliCommand(CLI_COMMAND.STATUS),
-  cliTestedStacks: Object.keys(TESTED_STACKS).length,
-  cliWhoami: cliCommand(CLI_COMMAND.WHOAMI),
+  checkoutOverlayGraceSeconds: ORDER.CHECKOUT.OVERLAY_GRACE_MS / TIME.MILLISECONDS_PER_SECOND,
+  checkoutsPerMinute: ORDER.CHECKOUT.RATE_LIMIT.max,
   contactEmail: CONTACT_EMAIL,
-  courseCoverHeight: COURSE_COVER_SIZE.height,
-  courseCoverMaxMegabytes: COURSE_COVER_MAX_MEGABYTES,
-  courseCoverSourceTypes: Object.keys(COURSE_COVER_SOURCE_TYPES),
-  courseCoverUploadsPerMinute: COURSE_COVER_UPLOADS_PER_MINUTE,
-  courseCoverWidth: COURSE_COVER_SIZE.width,
-  courseCoverWidths: COURSE_COVER_WIDTHS.map(String),
-  courseDocumentFormat: COURSE_DOCUMENT.FORMAT,
-  courseDocumentMaxLength: COURSE_DOCUMENT_MAX_LENGTH,
-  courseDocumentVersion: COURSE_DOCUMENT.VERSION,
-  courseIcons: COURSE_ICONS,
-  courseImportProblemsMax: COURSE_IMPORT_PROBLEMS_MAX,
-  courseImportsPerMinute: COURSE_IMPORTS_PER_MINUTE,
-  courseLevels: COURSE_LEVELS,
-  courseShowcaseCourses: COURSE_SHOWCASE.COURSES,
-  courseShowcaseLessons: COURSE_SHOWCASE.LESSONS,
-  courseShowcasePhoneLessons: COURSE_SHOWCASE.PHONE_LESSONS,
-  courseStaleMinutes: COURSE_STALE_MS / MILLISECONDS_PER_MINUTE,
   coverageExclude: coverageScope.exclude,
   coverageExclusions: coverageScope.exclude.length,
   coverageInclude: coverageScope.include,
-  dashboardRanges: PERIODS,
-  dataGridActionsSize: DATA_GRID_ACTIONS_SIZE,
-  dataGridDatePresets: TIME_RANGES,
-  dataGridDensities: DATA_GRID_DENSITIES,
-  dataGridExportPageSize: MAX_PAGE_SIZE,
-  dataGridFilterKinds: Object.values(DATA_GRID_FILTER),
-  dataGridMaxSortedColumns: MAX_SORTED_COLUMNS,
-  dataGridMinScrollWidth: DATA_GRID_MIN_SCROLL_WIDTH,
-  dataGridPageSizes: PAGE_SIZES.map(String),
-  dataGridSearchMaxLength: SEARCH_MAX_LENGTH,
-  dataGridTypingDelayMs: DATA_GRID_TYPING_DELAY_MS,
-  declaredEmailColumnLength: DECLARED_COLUMN_LENGTH.EMAIL,
-  declaredNameColumnLength: DECLARED_COLUMN_LENGTH.NAME,
-  defaultDashboardRange: DEFAULT_PERIOD,
-  defaultPageSize: DEFAULT_PAGE_SIZE,
-  devServerHost: new URL(DEV_SERVER_ORIGIN).host,
-  devServerOrigin: DEV_SERVER_ORIGIN,
-  editorStatements: Object.keys(ROLES[ROLE_CODES.EDITOR].statements),
-  emailLinkHours: EMAIL_LINK_LIFETIME_HOURS,
-  emailMaxLength: EMAIL_MAX_LENGTH,
-  faviconSizes: SITE_ICONS.FAVICON.SIZES.map(String),
-  headStartClaimMaxHours: HEAD_START_CLAIM_MAX_HOURS,
+  dashboardRanges: TIME_SERIES.PERIODS,
+  dataGridActionsSize: TABLE.ACTIONS_SIZE,
+  dataGridDatePresets: TIME_SERIES.RANGES,
+  dataGridDensities: TABLE.DENSITIES,
+  dataGridExportPageSize: PAGINATION.PAGE_SIZE.MAX,
+  dataGridFilterKinds: Object.values(TABLE.FILTER),
+  dataGridMaxSortedColumns: PAGINATION.MAX_SORTED_COLUMNS,
+  dataGridMinScrollWidth: TABLE.MIN_SCROLL_WIDTH,
+  dataGridPageSizes: PAGINATION.PAGE_SIZES.map(String),
+  dataGridSearchMaxLength: PAGINATION.SEARCH_MAX_LENGTH,
+  dataGridTypingDelayMs: TABLE.TYPING_DELAY_MS,
+  defaultDashboardRange: TIME_SERIES.DEFAULT_PERIOD,
+  defaultPageSize: PAGINATION.PAGE_SIZE.DEFAULT,
+  devServerHost: new URL(LOCAL_SERVER.DEV_ORIGIN).host,
+  devServerOrigin: LOCAL_SERVER.DEV_ORIGIN,
+  faviconSizes: Object.values(SITE_ICONS.FAVICON.SIZE).map(String),
+  headStartClaimMaxHours: HEAD_START.CLAIM_MAX_HOURS,
   headingElements: toolingTables.headingElements,
   headingStyles: toolingTables.headingStyles,
-  htmlContentType: withUtf8Charset(CONTENT_TYPE.HTML),
-  humanReviewPaths: HUMAN_REVIEW_PATHS,
-  idleFallbackDelayMs: IDLE_FALLBACK_DELAY_MS,
-  illustrativeHourlyRate: ILLUSTRATIVE_HOURLY_RATE,
+  htmlContentType: withUtf8Charset(HTTP.CONTENT_TYPE.HTML),
+  humanReviewPaths: HUMAN_REVIEW.PATHS,
+  idleFallbackDelayMs: PRELOAD.IDLE_FALLBACK_DELAY_MS,
+  illustrativeHourlyRate: LICENSE.ILLUSTRATIVE_HOURLY_RATE,
   labelElements: toolingTables.controlElements,
   labelStyle: toolingTables.labelStyle,
-  landingLoopVisiblePercent: LANDING_LOOP_VISIBLE_PERCENT,
-  lessonDescriptionMaxLength: LESSON_DESCRIPTION_MAX_LENGTH,
-  lessonFormats: LESSON_FORMATS,
-  lessonKeyMomentsMaxItems: LESSON_KEY_MOMENTS_MAX_ITEMS,
-  lessonPlaybackStaleHours: LESSON_PLAYBACK_STALE_MS / MILLISECONDS_PER_HOUR,
-  lessonProgressSaveSeconds: LESSON_PROGRESS_SAVE_INTERVAL_MS / MILLISECONDS_PER_SECOND,
-  licenseActivationsStaleMinutes: LICENSE_ACTIVATIONS_STALE_MS / MILLISECONDS_PER_MINUTE,
-  licenseActivationsTimeoutSeconds: LICENSE_ACTIVATIONS_TIMEOUT_SECONDS,
-  licenseKeyPollSeconds: LICENSE_POLL_MS.KEY / MILLISECONDS_PER_SECOND,
-  licenseKeyWaitSeconds: LICENSE_KEY_WAIT_MS / MILLISECONDS_PER_SECOND,
-  licenseSetupPollSeconds: LICENSE_POLL_MS.SETUP / MILLISECONDS_PER_SECOND,
-  licenseWithdrawalConsentField: LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT,
+  landingLoopVisiblePercent: LANDING_VIDEOS.LOOP_VISIBLE_PERCENT,
+  licenseActivationsStaleMinutes: LICENSE.ACTIVATIONS_STALE_MS / TIME.MILLISECONDS_PER_MINUTE,
+  licenseActivationsTimeoutSeconds: LICENSE.ACTIVATIONS_TIMEOUT_SECONDS,
+  licenseKeyPollSeconds: LICENSE.POLL_MS.KEY / TIME.MILLISECONDS_PER_SECOND,
+  licenseKeyWaitSeconds: LICENSE.KEY.WAIT_MS / TIME.MILLISECONDS_PER_SECOND,
+  licenseSetupPollSeconds: LICENSE.POLL_MS.SETUP / TIME.MILLISECONDS_PER_SECOND,
+  licenseWithdrawalConsentField: LICENSE.CHECKOUT_FIELD.WITHDRAWAL_CONSENT,
   liveSiteCheckPaths: toolingTables.liveSiteCheckPaths,
   liveSiteCheckRetries: toolingTables.liveSiteCheckRetries,
   liveSiteCheckRetrySeconds: toolingTables.liveSiteCheckRetrySeconds,
   liveSiteMissingFilePaths: toolingTables.liveSiteMissingFilePaths,
-  localHosts: LOCAL_HOSTS,
-  localServerHost: new URL(LOCAL_SERVER_ORIGIN).host,
-  localServerOrigin: LOCAL_SERVER_ORIGIN,
-  localizedListItemMaxLength: LOCALIZED_LIST_ITEM_MAX_LENGTH,
-  localizedListMaxItems: LOCALIZED_LIST_MAX_ITEMS,
-  localizedTextMaxLength: LOCALIZED_TEXT_MAX_LENGTH,
-  manifestIconSizes: SITE_ICONS.MANIFEST.map(({ SIZE }) => String(SIZE)),
-  missingFileRecoveryRetries: MISSING_FILE_RECOVERY.retries,
-  missingFileRecoverySeconds: MISSING_FILE_RECOVERY.retryDelay / MILLISECONDS_PER_SECOND,
+  localHosts: appHostsForMode(ENVIRONMENT.NAME.DEVELOPMENT),
+  localServerHost: new URL(LOCAL_SERVER.ORIGIN).host,
+  localServerOrigin: LOCAL_SERVER.ORIGIN,
+  localizedListItemMaxLength: LOCALIZED_TEXT.LIST_ITEM_MAX_LENGTH,
+  localizedListMaxItems: LOCALIZED_TEXT.LIST_MAX_ITEMS,
+  localizedTextMaxLength: LOCALIZED_TEXT.MAX_LENGTH,
+  manifestIconSizes: WEB_MANIFEST.ICONS.map(({ SIZE }) => String(SIZE)),
+  missingFileRecoveryRetries: STATIC_FILES.MISSING_FILE_RECOVERY.retries,
+  missingFileRecoverySeconds: STATIC_FILES.MISSING_FILE_RECOVERY.retryDelay / TIME.MILLISECONDS_PER_SECOND,
   modules: moduleTables.modules.map(([module]) => module),
-  nameMaxLength: NAME_MAX_LENGTH,
-  navigationPendingMinMs: NAVIGATION_PENDING_MIN_MS,
-  navigationPendingMs: NAVIGATION_PENDING_MS,
-  navigationPreloadDelayMs: NAVIGATION_PRELOAD_DELAY_MS,
-  navigationProgressDelayMs: NAVIGATION_PROGRESS_DELAY_MS,
-  newsletterBatchSize: RESEND_BATCH_LIMIT,
-  newsletterBatchesPerStep: NEWSLETTER_ISSUE_BATCHES_PER_STEP,
-  newsletterBodyMaxLength: NEWSLETTER_ISSUE_BODY_MAX_LENGTH,
-  newsletterConfirmationHours: CONFIRMATION_WINDOW_IN_HOURS,
-  newsletterLeaseSeconds: NEWSLETTER_ISSUE_LEASE_SECONDS,
-  newsletterRateLimit: NEWSLETTER_ISSUE_RATE_LIMIT.max,
-  newsletterSending: NEWSLETTER_SENDING,
-  newsletterStepRecipients: NEWSLETTER_ISSUE_BATCHES_PER_STEP * RESEND_BATCH_LIMIT,
-  newsletterSubjectMaxLength: NEWSLETTER_ISSUE_SUBJECT_MAX_LENGTH,
-  oauthCallbackPath: oauthCallbackPath("<provider>"),
-  oauthCallbackPaths: OAUTH_PROVIDERS.map(({ id }) => oauthCallbackPath(id)),
-  oauthCallbackUrls: OAUTH_PROVIDERS.map(({ id }) => `https://<host>${oauthCallbackPath(id)}`),
-  oauthClientIdVariables: OAUTH_PROVIDERS.map(({ id }) => OAUTH_CLIENTS[id].clientIdVariable),
-  oauthProviderIds: OAUTH_PROVIDERS.map(({ id }) => id),
-  passwordMaxLength: PASSWORD_MAX_LENGTH,
-  passwordMinLength: PASSWORD_MIN_LENGTH,
+  navigationPendingMinMs: PAGE_TRANSITIONS.PENDING_MIN_MS,
+  navigationPendingMs: PAGE_TRANSITIONS.PENDING_MS,
+  navigationPreloadDelayMs: PAGE_TRANSITIONS.PRELOAD_DELAY_MS,
+  navigationProgressDelayMs: PAGE_TRANSITIONS.PROGRESS_DELAY_MS,
+  newsletterBatchSize: RESEND.BATCH_LIMIT,
+  newsletterBatchesPerStep: NEWSLETTER_ISSUE.BATCHES_PER_STEP,
+  newsletterBodyMaxLength: NEWSLETTER_ISSUE.LIMITS.bodyMaxLength,
+  newsletterConfirmationHours: NEWSLETTER_SUBSCRIBER.CONFIRMATION_WINDOW_IN_HOURS,
+  newsletterLeaseSeconds: NEWSLETTER_ISSUE.LEASE_SECONDS,
+  newsletterRateLimit: NEWSLETTER_ISSUE.RATE_LIMIT.max,
+  newsletterSending: NEWSLETTER_ISSUE.SENDING,
+  newsletterStepRecipients: NEWSLETTER_ISSUE.BATCHES_PER_STEP * RESEND.BATCH_LIMIT,
+  newsletterSubjectMaxLength: NEWSLETTER_ISSUE.LIMITS.subjectMaxLength,
   plainUseCases: moduleTables.plainUseCases,
   polarWebhookUrl: polarWebhookUrl("<host>"),
 
@@ -364,107 +162,73 @@ const FACTS = {
     return polishContextTerms
   },
 
-  posterSmallWidth: POSTER_SMALL_WIDTH,
-  posterWidth: POSTER_WIDTH,
-  preloadInteractionEvents: PRELOAD_INTERACTION_EVENTS,
-  previewHost: DEPLOYED_HOSTS[ENVIRONMENT.PREVIEW],
-  previewOrigin: SITE_ORIGINS[ENVIRONMENT.PREVIEW],
-  previewPolarWebhookUrl: polarWebhookUrl(DEPLOYED_HOSTS[ENVIRONMENT.PREVIEW]),
-  productionHost: DEPLOYED_HOSTS[ENVIRONMENT.PRODUCTION],
-  productionOrigin: SITE_ORIGINS[ENVIRONMENT.PRODUCTION],
-  productionPolarWebhookUrl: polarWebhookUrl(DEPLOYED_HOSTS[ENVIRONMENT.PRODUCTION]),
+  preloadInteractionEvents: PRELOAD.INTERACTION_EVENTS,
+  previewHost: APP_PREVIEW_DOMAIN,
+  previewOrigin: ENVIRONMENT.SITE_ORIGINS[ENVIRONMENT.NAME.PREVIEW],
+  previewPolarWebhookUrl: polarWebhookUrl(APP_PREVIEW_DOMAIN),
+  productionHost: APP_DOMAIN,
+  productionOrigin: ENVIRONMENT.SITE_ORIGINS[ENVIRONMENT.NAME.PRODUCTION],
+  productionPolarWebhookUrl: polarWebhookUrl(APP_DOMAIN),
   publicUseCases: moduleTables.publicUseCases,
-  queryGcTimeMinutes: QUERY_GC_TIME_MS / MILLISECONDS_PER_MINUTE,
-  queryStaleTimeMinutes: QUERY_STALE_TIME_MS / MILLISECONDS_PER_MINUTE,
-  r2DeleteKeysMax: R2_DELETE_KEYS_MAX,
-  rateLimitWindowSeconds: RATE_LIMITS.SENSITIVE.window,
-  reactprojectsAccess: REACTPROJECTS_ACCESS,
-  recipientEmailsPerHour: RATE_LIMITS.RECIPIENT_EMAILS.max,
-  refreshScheduleHours: REFRESH_SCHEDULE_HOURS,
+  queryGcTimeMinutes: QUERY.GC_TIME_MS / TIME.MILLISECONDS_PER_MINUTE,
+  queryStaleTimeMinutes: QUERY.STALE_TIME_MS / TIME.MILLISECONDS_PER_MINUTE,
+  r2DeleteKeysMax: R2.DELETE_KEYS_MAX,
+  rateLimitWindowSeconds: RATE_LIMIT.LIMITS.SENSITIVE.window,
+  recipientEmailsPerHour: RATE_LIMIT.LIMITS.RECIPIENT_EMAILS.max,
+  refreshScheduleHours: SCHEDULE.REFRESH.HOURS,
   refundReimbursementDays: REFUND_TERMS.REIMBURSEMENT_DAYS,
   refundWithdrawalDays: REFUND_TERMS.WITHDRAWAL_DAYS,
   requestRenderedRoutes: REQUEST_RENDERED_ROUTES,
-  resendCooldownSeconds: RESEND_COOLDOWN_SECONDS,
-  revenueOrderStatuses: REVENUE_ORDER_STATUSES,
-  routerPreloadStaleTimeMs: ROUTER_PRELOAD_STALE_TIME_MS,
-  scaffoldTarget: SCAFFOLD_TARGET,
-  searchDescriptionColumns: SEARCH_SNIPPET_COLUMNS.DESCRIPTION,
-  searchDescriptionMinColumns: SEARCH_SNIPPET_COLUMNS.MIN_DESCRIPTION,
-  searchTitleColumns: SEARCH_SNIPPET_COLUMNS.TITLE,
-  searchTitleMinColumns: SEARCH_SNIPPET_COLUMNS.MIN_TITLE,
+  revenueOrderStatuses: ORDER.REVENUE_STATUSES,
+  routerPreloadStaleTimeMs: QUERY.ROUTER_PRELOAD_STALE_TIME_MS,
+  searchDescriptionColumns: SEO.SEARCH_SNIPPET_COLUMNS.DESCRIPTION,
+  searchDescriptionMinColumns: SEO.SEARCH_SNIPPET_COLUMNS.MIN_DESCRIPTION,
+  searchTitleColumns: SEO.SEARCH_SNIPPET_COLUMNS.TITLE,
+  searchTitleMinColumns: SEO.SEARCH_SNIPPET_COLUMNS.MIN_TITLE,
   secretPlaceholderBrackets: toolingTables.secretPlaceholderBrackets.map(([open, close]) => `${open}…${close}`),
   secretPlaceholderWords: toolingTables.secretPlaceholderWords,
-  securityAcknowledgeWorkingDays: SECURITY_RESPONSE_WORKING_DAYS.ACKNOWLEDGE,
-  securityAssessWorkingDays: SECURITY_RESPONSE_WORKING_DAYS.ASSESS,
-  securityTxtLanguages: SECURITY_TXT_LANGUAGES,
+  securityAcknowledgeWorkingDays: SECURITY_TXT.RESPONSE_WORKING_DAYS.ACKNOWLEDGE,
+  securityAssessWorkingDays: SECURITY_TXT.RESPONSE_WORKING_DAYS.ASSESS,
+  securityTxtLanguages: SECURITY_TXT.LANGUAGES,
   securityTxtPath: ROUTES.WELL_KNOWN.SECURITY_TXT,
-  sensitiveRateLimit: RATE_LIMITS.SENSITIVE.max,
-  sessionAbsoluteDays: SESSION_LIFETIME.ABSOLUTE_SECONDS / SECONDS_PER_DAY,
-  sessionCookieCacheSeconds: SESSION_COOKIE_CACHE_SECONDS,
-  sessionFreshHours: SESSION_LIFETIME.FRESH_SECONDS / SECONDS_PER_HOUR,
-  sessionIdleDays: SESSION_LIFETIME.IDLE_SECONDS / SECONDS_PER_DAY,
-  sessionRefreshHours: SESSION_LIFETIME.REFRESH_SECONDS / SECONDS_PER_HOUR,
-  sessionStaleTimeMinutes: SESSION_STALE_TIME_MS / MILLISECONDS_PER_MINUTE,
-  signedDownloadHours: LESSON_ATTACHMENT_DOWNLOAD_TTL_SECONDS / SECONDS_PER_HOUR,
-  signedMediaHours: PLAYBACK_TTL_SECONDS / SECONDS_PER_HOUR,
-  slugMaxLength: SLUG_MAX_LENGTH,
-  socialImageHeight: SOCIAL_IMAGE.HEIGHT,
-  socialImageWidth: SOCIAL_IMAGE.WIDTH,
-  socialSignInPath: SOCIAL_SIGN_IN_PATH,
-  starCountFetchTimeoutSeconds: STAR_COUNT_FETCH_TIMEOUT_MS / MILLISECONDS_PER_SECOND,
-  storyboardIntervalSeconds: STORYBOARD_MIN_INTERVAL_SECONDS,
-  storyboardMaxTiles: STORYBOARD_MAX_FRAMES,
+  sensitiveRateLimit: RATE_LIMIT.LIMITS.SENSITIVE.max,
+  slugMaxLength: ZOD_FIELDS.SLUG_MAX_LENGTH,
+  socialImageHeight: SEO.SOCIAL_IMAGE.HEIGHT,
+  socialImageWidth: SEO.SOCIAL_IMAGE.WIDTH,
+  starCountFetchTimeoutSeconds: STAR_COUNT.FETCH_TIMEOUT_MS / TIME.MILLISECONDS_PER_SECOND,
   supportedLocales: I18N.SUPPORTED_LOCALES,
   systemDirectories: toolingTables.systemDirectories,
-  teamSeatsAccess: TEAM_SEATS_ACCESS,
-  testServerFirstPort: String(TEST_SERVER_PORTS.FIRST),
-  testServerLastPort: String(TEST_SERVER_PORTS.LAST),
-  tokenRateLimit: RATE_LIMITS.TOKEN.max,
-  twoFactorCodeLength: TWO_FACTOR_CODE_LENGTH,
-  uncheckedStatements: uncheckedStatements({ checked: moduleTables.checkedPermissions, statements: APP_STATEMENTS }),
+  testServerFirstPort: String(LOCAL_SERVER.TEST_PORTS.FIRST),
+  testServerLastPort: String(LOCAL_SERVER.TEST_PORTS.LAST),
+  tokenRateLimit: RATE_LIMIT.LIMITS.TOKEN.max,
   valueElement: toolingTables.valueElement,
-  verificationPollSeconds: VERIFICATION_POLL_MS / MILLISECONDS_PER_SECOND,
-  videoKeyframeSeconds: KEYFRAME_SECONDS,
-  videoLibraryPageSize: VIDEO_LIBRARY_PAGE_SIZE,
-  videoLowerRenditions: LOWER_RENDITION_HEIGHTS.map((height) => renditionName(height)),
-  videoQualityCrf: VIDEO_QUALITY_CRF,
-  videoSegmentSeconds: SEGMENT_SECONDS,
-  videoTopRendition: renditionName(MAX_RENDITION_HEIGHT),
-  videoUploadConcurrency: VIDEO_UPLOAD_CONCURRENCY,
-  videoUploadFileTypes: VIDEO_UPLOAD_EXTENSIONS,
-  videoUploadMaxGigabytes: VIDEO_UPLOAD_MAX_GIGABYTES,
-  videoUploadPartAttempts: VIDEO_UPLOAD_PART_ATTEMPTS,
-  videoUploadPartMegabytes: VIDEO_UPLOAD_PART_MEGABYTES,
-  videoUploadPollSeconds: VIDEO_UPLOAD_POLL_MS / MILLISECONDS_PER_SECOND,
-  videoUploadsPerMinute: VIDEO_UPLOADS_PER_MINUTE,
   vitestProjects: coverageScope.projects,
-} satisfies Record<string, Fact | (() => Promise<Fact>)>
+} satisfies Record<string, RepositoryFacts["fact"] | (() => Promise<RepositoryFacts["fact"]>)>
 
 const UNIT_FORMATS = {
-  count: {},
-  currency: CURRENCY_FORMAT,
-  day: { style: "unit", unit: "day", unitDisplay: "long" },
-  hour: { style: "unit", unit: "hour", unitDisplay: "long" },
-  millisecond: { style: "unit", unit: "millisecond", unitDisplay: "short" },
-  minute: { style: "unit", unit: "minute", unitDisplay: "long" },
-  payout: { currency: AFFILIATE_TERMS.PAYOUT_CURRENCY, style: "currency", trailingZeroDisplay: "stripIfInteger" },
-  percent: { style: "unit", unit: "percent" },
-  second: { style: "unit", unit: "second", unitDisplay: "long" },
-} as const satisfies Record<string, Intl.NumberFormatOptions>
+  currency: I18N.FORMATS.number.price,
+  day: I18N.FORMATS.number.days,
+  hour: I18N.FORMATS.number.hours,
+  millisecond: I18N.FORMATS.number.milliseconds,
+  minute: I18N.FORMATS.number.minutes,
+  payout: I18N.FORMATS.number.price,
+  percent: I18N.FORMATS.number.percentPoints,
+  second: I18N.FORMATS.number.seconds,
+} as const
 
-const loadedFacts = new Map<string, Promise<Fact>>()
+const loadedFacts = new Map<string, Promise<RepositoryFacts["fact"]>>()
 
 interface RepositoryFactProps {
   readonly name: keyof typeof FACTS
   readonly unit?: keyof typeof UNIT_FORMATS
 }
 
-export const RepositoryFact = ({ name, unit = "count" }: RepositoryFactProps): JSX.Element => {
-  const format = useFormatter()
-  const fact = useLoadedEntry<Fact>({ cache: loadedFacts, entry: FACTS[name], name })
+export const RepositoryFact = ({ name, unit }: RepositoryFactProps): JSX.Element => {
+  const format = useFormat()
+  const fact = useLoadedEntry<RepositoryFacts["fact"]>({ cache: loadedFacts, entry: FACTS[name], name })
 
   if (typeof fact === "number") {
-    return <span className="whitespace-nowrap">{format.number(fact, UNIT_FORMATS[unit])}</span>
+    return <span className="whitespace-nowrap">{format.number(fact, unit && UNIT_FORMATS[unit])}</span>
   }
 
   if (typeof fact === "string") {

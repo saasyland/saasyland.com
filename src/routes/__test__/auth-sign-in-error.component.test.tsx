@@ -1,70 +1,13 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { RouterProvider, createMemoryHistory, createRouter } from "@tanstack/react-router"
-import { getRequest } from "@tanstack/react-start/server"
-import { act, render, screen } from "@testing-library/react"
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { screen } from "@testing-library/react"
+import { describe, expect, it } from "vite-plus/test"
 
-import { TranslationsProvider } from "~/src/providers/translations-provider"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import type { getCurrentSession } from "~/src/modules/session/use-cases/get-current-session"
-
-import { Route as RootRoute } from "~/src/routes/__root"
-import { Route as AuthRoute } from "~/src/routes/auth"
-import { Route as SignInRoute } from "~/src/routes/auth.sign-in"
-
-import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
+import { renderPage } from "~/src/lib/testing/render/page"
 
 import authErrorsMessages from "~/messages/en-US/auth.errors.json"
-import pagesAuthSignInMessages from "~/messages/en-US/pages.auth.sign-in.json"
 import plAuthErrorsMessages from "~/messages/pl-PL/auth.errors.json"
-import plPagesAuthSignInMessages from "~/messages/pl-PL/pages.auth.sign-in.json"
 import { ROUTES } from "~/src/routes"
-
-const SIGN_IN_SEGMENT = ROUTES.AUTH.SIGN_IN.slice(ROUTES.AUTH.BASE.length)
-
-const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
-
-vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
-})
-
-const renderSignIn = async ({
-  search,
-  title = pagesAuthSignInMessages.form.title,
-}: {
-  readonly search: string
-  readonly title?: string
-}) => {
-  Reflect.deleteProperty(RootRoute.options, "shellComponent")
-  Object.assign(AuthRoute.options, { getParentRoute: () => RootRoute, id: ROUTES.AUTH.BASE, path: ROUTES.AUTH.BASE })
-  Object.assign(SignInRoute.options, { getParentRoute: () => AuthRoute, id: SIGN_IN_SEGMENT, path: SIGN_IN_SEGMENT })
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  const router = createRouter({
-    InnerWrap: TranslationsProvider,
-    context: { queryClient },
-    defaultPendingMinMs: 0,
-    history: createMemoryHistory({ initialEntries: [`${ROUTES.AUTH.SIGN_IN}${search}`] }),
-    routeTree: RootRoute.addChildren([AuthRoute.addChildren([SignInRoute])]),
-  })
-  render(
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  )
-  await act(() => router.load())
-
-  await expect(screen.findByRole("heading", { level: 1, name: title })).resolves.toBeVisible()
-
-  return router
-}
-
-beforeEach(() => {
-  sessionRequest.mockReset().mockResolvedValue(null)
-  vi.spyOn(globalThis, "scrollTo").mockReturnValue()
-  stubMatchMedia(() => false)
-})
 
 describe("sign-in redirect errors", () => {
   it.each([
@@ -72,46 +15,37 @@ describe("sign-in redirect errors", () => {
     ["state_mismatch", authErrorsMessages.socialSignInFailed],
     ["BANNED_USER", authErrorsMessages.accountSuspended],
     ["account_not_linked", authErrorsMessages.accountNotLinked],
-  ])("announces %s as translated copy", async (error, message) => {
-    await renderSignIn({ search: `?error=${error}` })
+  ])("announces %s as translated copy", async (code, message) => {
+    await renderPage({ path: `${ROUTES.AUTH.SIGN_IN}?error=${code}` })
 
     expect(screen.getByRole("alert")).toHaveTextContent(message)
   })
 
-  it("maps an API code forwarded by the OAuth callback and ignores the provider description", async () => {
-    await renderSignIn({ search: "?error=BANNED_USER&error_description=Call%20%2B1%20555%200100" })
+  it.each([
+    ["BANNED_USER&error_description=Call%20%2B1%20555%200100", authErrorsMessages.accountSuspended],
+    ["Your%20account%20is%20locked.%20Call%20%2B1%20555%200100", authErrorsMessages.unknownError],
+  ])("never shows the words of the address %s, which anyone can write", async (code, message) => {
+    await renderPage({ path: `${ROUTES.AUTH.SIGN_IN}?error=${code}` })
 
-    expect(screen.getByRole("alert")).toHaveTextContent(authErrorsMessages.accountSuspended)
+    expect(screen.getByRole("alert")).toHaveTextContent(message)
     expect(screen.queryByText(/555 0100/u)).not.toBeInTheDocument()
   })
 
-  it("never echoes an unrecognised code from the URL", async () => {
-    await renderSignIn({ search: "?error=Your%20account%20is%20locked.%20Call%20%2B1%20555%200100" })
-
-    expect(screen.getByRole("alert")).toHaveTextContent(authErrorsMessages.unknownError)
-    expect(screen.queryByText(/555 0100/u)).not.toBeInTheDocument()
-  })
-
-  it.each(["", "?error="])("shows no alert without a redirect error: %j", async (search) => {
-    await renderSignIn({ search })
+  it.each(["", "?error=", "?error=%5B%22access_denied%22%5D"])("shows no alert without an error code: %j", async (search) => {
+    await renderPage({ path: `${ROUTES.AUTH.SIGN_IN}${search}` })
 
     expect(screen.queryByRole("alert")).not.toBeInTheDocument()
   })
 
   it("uses the visitor's locale", async () => {
-    vi.mocked(getRequest).mockReturnValue(new Request(`http://127.0.0.1:3000/pl-PL${ROUTES.AUTH.SIGN_IN}`))
-    await renderSignIn({ search: "?error=access_denied", title: plPagesAuthSignInMessages.form.title })
+    await renderPage({ locale: I18N.SUPPORTED_LOCALE.PL_PL, path: `${ROUTES.AUTH.SIGN_IN}?error=access_denied` })
 
     expect(screen.getByRole("alert")).toHaveTextContent(plAuthErrorsMessages.signInCancelled)
   })
 
-  it.each([
-    { expected: { error: "state_mismatch", source: "launch" }, search: "?error=state_mismatch&source=launch" },
-    { expected: {}, search: "?error=%5B%22access_denied%22%5D" },
-    { expected: {}, search: "" },
-  ])("keeps only a string error from the URL and leaves other params alone: $search", async ({ expected, search }) => {
-    const router = await renderSignIn({ search })
+  it("leaves the other parameters of the address alone", async () => {
+    const { router } = await renderPage({ path: `${ROUTES.AUTH.SIGN_IN}?error=state_mismatch&source=launch` })
 
-    expect(router.state.matches.at(-1)?.search).toStrictEqual(expected)
+    expect(router.state.location.searchStr).toBe("?error=state_mismatch&source=launch")
   })
 })

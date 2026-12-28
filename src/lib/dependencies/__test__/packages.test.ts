@@ -1,15 +1,11 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
-import * as zod from "zod"
+import { describe, expect, it, vi } from "vite-plus/test"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { DEPENDENCIES } from "~/src/modules/_core/constants/dependencies"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import type { Dependencies } from "~/src/modules/_core/types/dependencies"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 import {
-  BUNFIG,
-  BUN_LOCK,
-  type Dependency,
-  NPM_REGISTRY,
-  PACKAGE_JSON,
-  VITE_PLUS,
   isNewer,
   isRange,
   isUpdatedByCommand,
@@ -44,7 +40,7 @@ const packument = ({ latest, time }: { readonly latest: string; readonly time: R
   time: { created: "2020-01-01T00:00:00.000Z", modified: FRESH, ...time },
 })
 
-const dependency = (overrides: Partial<Dependency>): Dependency => ({
+const dependency = (overrides: Partial<Dependencies["dependency"]>): Dependencies["dependency"] => ({
   name: RESEND,
   package: RESEND,
   spec: "^6.39.0",
@@ -52,7 +48,7 @@ const dependency = (overrides: Partial<Dependency>): Dependency => ({
   ...overrides,
 })
 
-describe("readDependencies", () => {
+describe(readDependencies, () => {
   it("lists every direct dependency with the version bun.lock resolves it to, under the name an alias points at", () => {
     const root = createSkillsRepository({
       dependencies: { [RESEND]: "^6.39.0" },
@@ -68,15 +64,15 @@ describe("readDependencies", () => {
   })
 
   it("reads a manifest without dependency lists", () => {
-    const root = createContentDirectory({ [BUN_LOCK]: '{ "packages": {} }', [PACKAGE_JSON]: "{}" })
+    const root = createContentDirectory({ [DEPENDENCIES.FILE.BUN_LOCK]: '{ "packages": {} }', [DEPENDENCIES.FILE.PACKAGE_JSON]: "{}" })
 
     expect(readDependencies(root)).toStrictEqual([])
   })
 
   it("lists a tool a script runs with bunx at an exact version as a pinned dependency", () => {
     const root = createContentDirectory({
-      [BUN_LOCK]: '{ "packages": {} }',
-      [PACKAGE_JSON]: JSON.stringify({ scripts: { sbom: `bunx --bun ${CDXGEN}@${CDXGEN_VERSION} --type js .` } }),
+      [DEPENDENCIES.FILE.BUN_LOCK]: '{ "packages": {} }',
+      [DEPENDENCIES.FILE.PACKAGE_JSON]: JSON.stringify({ scripts: { sbom: `bunx --bun ${CDXGEN}@${CDXGEN_VERSION} --type js .` } }),
     })
 
     expect(readDependencies(root)).toStrictEqual([{ name: CDXGEN, package: CDXGEN, spec: CDXGEN_VERSION, version: CDXGEN_VERSION }])
@@ -85,17 +81,17 @@ describe("readDependencies", () => {
   it("asks for an install when bun.lock has not resolved a dependency", () => {
     const root = createSkillsRepository({ dependencies: { [RESEND]: "^6.39.0" } })
 
-    expect(() => readDependencies(root)).toThrow(`${BUN_LOCK} has no entry for ${RESEND}; run bun install`)
+    expect(() => readDependencies(root)).toThrow(`${DEPENDENCIES.FILE.BUN_LOCK} has no entry for ${RESEND}; run bun install`)
   })
 
   it("refuses a bun.lock that is not JSONC", () => {
-    const root = createContentDirectory({ [BUN_LOCK]: "{ packages: [", [PACKAGE_JSON]: "{}" })
+    const root = createContentDirectory({ [DEPENDENCIES.FILE.BUN_LOCK]: "{ packages: [", [DEPENDENCIES.FILE.PACKAGE_JSON]: "{}" })
 
-    expect(() => readDependencies(root)).toThrow(`${BUN_LOCK} is not valid JSONC`)
+    expect(() => readDependencies(root)).toThrow(`${DEPENDENCIES.FILE.BUN_LOCK} is not valid JSONC`)
   })
 })
 
-describe("readScriptTools", () => {
+describe(readScriptTools, () => {
   it("reads every bunx call with an exact version, scoped or not, and skips one that runs an installed binary", () => {
     expect(
       readScriptTools({
@@ -120,12 +116,12 @@ describe("isRange and isUpdatedByCommand", () => {
 
   it("lets the update command move a range and Vite+ itself, and leaves every other pin to a person", () => {
     expect(isUpdatedByCommand({ name: RESEND, spec: "^6.39.0" })).toBe(true)
-    expect(isUpdatedByCommand({ name: VITE_PLUS, spec: "1.7.0" })).toBe(true)
+    expect(isUpdatedByCommand({ name: DEPENDENCIES.VITE_PLUS, spec: "1.7.0" })).toBe(true)
     expect(isUpdatedByCommand({ name: "better-auth", spec: "1.7.27" })).toBe(false)
   })
 })
 
-describe("isNewer", () => {
+describe(isNewer, () => {
   it("compares the major, minor and patch numbers in turn", () => {
     expect(isNewer({ candidate: "2.0.0", current: "1.9.9" })).toBe(true)
     expect(isNewer({ candidate: "1.10.0", current: "1.9.9" })).toBe(true)
@@ -146,17 +142,19 @@ describe("isNewer", () => {
   })
 })
 
-describe("readMinimumReleaseAge", () => {
+describe(readMinimumReleaseAge, () => {
   it("reads the minimum release age in seconds from the install table of bunfig.toml", () => {
-    const root = createContentDirectory({ [BUNFIG]: `[install]\nfrozenLockfile = false\nminimumReleaseAge = ${THREE_DAYS}\n` })
+    const root = createContentDirectory({
+      [DEPENDENCIES.FILE.BUNFIG]: `[install]\nfrozenLockfile = false\nminimumReleaseAge = ${THREE_DAYS}\n`,
+    })
 
     expect(readMinimumReleaseAge(root)).toBe(THREE_DAYS)
   })
 
   it("fails when bunfig.toml sets no minimum release age under [install]", () => {
-    const root = createContentDirectory({ [BUNFIG]: `[test]\nminimumReleaseAge = ${THREE_DAYS}\n` })
+    const root = createContentDirectory({ [DEPENDENCIES.FILE.BUNFIG]: `[test]\nminimumReleaseAge = ${THREE_DAYS}\n` })
 
-    expect(() => readMinimumReleaseAge(root)).toThrow(`${BUNFIG} sets no minimumReleaseAge in seconds under [install]`)
+    expect(() => readMinimumReleaseAge(root)).toThrow(`${DEPENDENCIES.FILE.BUNFIG} sets no minimumReleaseAge in seconds under [install]`)
   })
 
   it("reads the repository's own bunfig.toml", () => {
@@ -164,7 +162,7 @@ describe("readMinimumReleaseAge", () => {
   })
 })
 
-describe("settledVersion", () => {
+describe(settledVersion, () => {
   it("returns the latest version once it is older than the minimum release age", () => {
     expect(
       settledVersion({
@@ -209,11 +207,7 @@ describe("settledVersion", () => {
   })
 })
 
-describe("latestVersion", () => {
-  afterEach(() => {
-    vi.useRealTimers()
-  })
-
+describe(latestVersion, () => {
   it("reads the newest version of a package older than the minimum release age from the npm registry", async () => {
     vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
     const fetch = vi
@@ -221,7 +215,7 @@ describe("latestVersion", () => {
       .mockResolvedValue(Response.json(packument({ latest: "1.4.0", time: { "1.3.0": SETTLED, "1.4.0": FRESH } })))
 
     await expect(latestVersion(THREE_DAYS)(SDK)).resolves.toBe("1.3.0")
-    expect(fetch).toHaveBeenCalledWith(`${NPM_REGISTRY}/${SDK}`)
+    expect(fetch).toHaveBeenCalledWith(`${DEPENDENCIES.NPM_REGISTRY}/${SDK}`)
   })
 
   it("fails when no release of the package is old enough", async () => {
@@ -232,13 +226,15 @@ describe("latestVersion", () => {
   })
 
   it("fails when the registry does not answer with the package", async () => {
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("", { status: HTTP_STATUS.NOT_FOUND }))
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("", { status: HTTP.STATUS.NOT_FOUND }))
 
-    await expect(latestVersion(THREE_DAYS)(SDK)).rejects.toThrow(`${NPM_REGISTRY} answered ${HTTP_STATUS.NOT_FOUND} for ${SDK}`)
+    await expect(latestVersion(THREE_DAYS)(SDK)).rejects.toThrow(
+      `${DEPENDENCIES.NPM_REGISTRY} answered ${HTTP.STATUS.NOT_FOUND} for ${SDK}`,
+    )
   })
 })
 
-describe("packageRelease", () => {
+describe(packageRelease, () => {
   it("reads when a locked version was published, under the package's own name", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       Response.json(packument({ latest: "1.4.0", time: { "1.3.0": SETTLED, "1.4.0": FRESH } })),
@@ -250,11 +246,13 @@ describe("packageRelease", () => {
   it("refuses a version that the registry does not list", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json(packument({ latest: "1.4.0", time: { "1.4.0": FRESH } })))
 
-    await expect(packageRelease(`${SDK}@1.3.0`)).rejects.toThrow(`${NPM_REGISTRY} does not say when ${SDK}@1.3.0 was published`)
+    await expect(packageRelease(`${SDK}@1.3.0`)).rejects.toThrow(
+      `${DEPENDENCIES.NPM_REGISTRY} does not say when ${SDK}@1.3.0 was published`,
+    )
   })
 })
 
-describe("lockedPackages", () => {
+describe(lockedPackages, () => {
   it("lists every locked version once, however many packages need it", () => {
     const source = `{ "packages": { "${RESEND}": ["${RESEND}@6.40.1", ""], "${SDK}/${RESEND}": ["${RESEND}@6.40.1", ""], "${SDK}": ["${SDK}@1.3.2", ""], } }`
 
@@ -262,39 +260,42 @@ describe("lockedPackages", () => {
   })
 })
 
-describe("readReleaseAgeExcludes", () => {
+describe(readReleaseAgeExcludes, () => {
   it("reads the packages that may be younger than the minimum release age", () => {
     const root = createContentDirectory({
-      [BUNFIG]: `[install]\nminimumReleaseAge = ${THREE_DAYS}\nminimumReleaseAgeExcludes = ["${RESEND}", "${SDK}"]\n`,
+      [DEPENDENCIES.FILE.BUNFIG]: `[install]\nminimumReleaseAge = ${THREE_DAYS}\nminimumReleaseAgeExcludes = ["${RESEND}", "${SDK}"]\n`,
     })
 
     expect(readReleaseAgeExcludes(root)).toStrictEqual([RESEND, SDK])
   })
 
   it("reads none when bunfig.toml names none", () => {
-    expect(readReleaseAgeExcludes(createContentDirectory({ [BUNFIG]: "[install]\n" }))).toStrictEqual([])
+    expect(readReleaseAgeExcludes(createContentDirectory({ [DEPENDENCIES.FILE.BUNFIG]: "[install]\n" }))).toStrictEqual([])
   })
 })
 
-describe("outdatedDependencies", () => {
+describe(outdatedDependencies, () => {
   it("returns the dependencies with a newer release, asking the registry under each real package name", async () => {
     const latest = new Map([
       [RESEND, "6.41.0"],
       [SDK, "1.3.2"],
       [VITE_CORE, "8.4.0000"],
-      [VITE_PLUS, "1.8.0"],
+      [DEPENDENCIES.VITE_PLUS, "1.8.0"],
     ])
-    const latestOf = vi.fn<(name: string) => Promise<string>>((name) => Promise.resolve(zod.string().parse(latest.get(name))))
+    const latestOf = vi.fn<(name: string) => Promise<string>>((name) => Promise.resolve(testingZodSchemas.text.parse(latest.get(name))))
     const dependencies = [
       dependency({}),
       dependency({ name: SDK, package: SDK, spec: "1.3.2", version: "1.3.2" }),
       dependency({ name: VITE, package: VITE_CORE, spec: `npm:${VITE_CORE}@8.3.8000`, version: "8.3.8000" }),
-      dependency({ name: VITE_PLUS, package: VITE_PLUS, spec: "1.7.0", version: "1.7.0" }),
+      dependency({ name: DEPENDENCIES.VITE_PLUS, package: DEPENDENCIES.VITE_PLUS, spec: "1.7.0", version: "1.7.0" }),
     ]
 
     await expect(outdatedDependencies({ dependencies, latestOf })).resolves.toStrictEqual([
       { ...dependency({}), latest: "6.41.0" },
-      { ...dependency({ name: VITE_PLUS, package: VITE_PLUS, spec: "1.7.0", version: "1.7.0" }), latest: "1.8.0" },
+      {
+        ...dependency({ name: DEPENDENCIES.VITE_PLUS, package: DEPENDENCIES.VITE_PLUS, spec: "1.7.0", version: "1.7.0" }),
+        latest: "1.8.0",
+      },
     ])
     expect(latestOf).not.toHaveBeenCalledWith(VITE_CORE)
   })

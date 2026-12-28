@@ -1,12 +1,11 @@
 import { once } from "node:events"
-import { Server } from "node:http"
 import { join } from "node:path"
 import { createLogger, createServer } from "vite-plus"
 import { describe, expect, it, onTestFinished, vi } from "vite-plus/test"
-import * as zod from "zod"
 
 import { devWarmup, moduleUrlsOf, originOf } from "~/src/lib/build/dev-warmup.vite"
 import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
+import { present } from "~/src/lib/testing/lib/present"
 
 import { ROUTES } from "~/src/routes"
 
@@ -33,7 +32,7 @@ const startDevServer = async ({ socket }: { readonly socket: boolean }) => {
   onTestFinished(async () => {
     await server.close()
   })
-  const httpServer = zod.instanceof(Server).parse(server.httpServer)
+  const httpServer = present(server.httpServer)
   if (socket) {
     httpServer.listen(join(root, SOCKET))
   } else {
@@ -43,7 +42,7 @@ const startDevServer = async ({ socket }: { readonly socket: boolean }) => {
   return { info, listening: once(httpServer, "listening"), warn }
 }
 
-describe("moduleUrlsOf", () => {
+describe(moduleUrlsOf, () => {
   it("lists the module scripts and module preloads of a page, whatever the order of their attributes", () => {
     const html = [
       `<link rel="modulepreload" href="${CLIENT_ENTRY}" fetchPriority="low"/>`,
@@ -68,7 +67,7 @@ describe("moduleUrlsOf", () => {
   })
 })
 
-describe("originOf", () => {
+describe(originOf, () => {
   it("puts an IPv6 address in brackets", () => {
     expect(originOf({ address: "::1", family: "IPv6", port: PORT })).toBe(`http://[::1]:${PORT}`)
   })
@@ -78,7 +77,7 @@ describe("originOf", () => {
   })
 })
 
-describe("devWarmup", () => {
+describe(devWarmup, () => {
   it("runs only in the dev server", () => {
     expect(devWarmup()).toMatchObject({ apply: "serve", name: "saasyland:dev-warmup" })
   })

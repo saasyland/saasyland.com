@@ -1,12 +1,11 @@
-import { COUNTRY_HEADER } from "~/src/modules/_core/constants/api"
-import { COUNTRY_CODES, type CountryCode } from "~/src/modules/_core/constants/country"
+import { COUNTRIES } from "~/src/modules/_core/constants/country"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import type { Country } from "~/src/modules/_core/types/country"
 
-const COUNTRY_CODE_SET: ReadonlySet<string> = new Set(COUNTRY_CODES)
+export const isCountryCode = (value?: string): value is Country["code"] => COUNTRIES.some(({ alpha2 }) => alpha2 === value)
 
-export const isCountryCode = (value = ""): value is CountryCode => COUNTRY_CODE_SET.has(value)
+export const requestCountry = (headers: Headers | undefined): Country["code"] | undefined => {
+  const code = headers?.get(HTTP.HEADER.COUNTRY)?.toUpperCase()
 
-export const requestCountry = (headers: Headers | undefined): CountryCode | undefined => {
-  const code = headers?.get(COUNTRY_HEADER)?.toUpperCase()
-
-  return COUNTRY_CODES.find((country) => country === code)
+  return COUNTRIES.find(({ alpha2 }) => alpha2 === code)?.alpha2
 }

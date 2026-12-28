@@ -3,9 +3,9 @@ import type { JSX } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
-import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 import { localize } from "~/src/modules/_core/utils/localized-text"
 import { courseProgressQuery } from "~/src/modules/lesson-progress/use-cases/get-course-progress"
 
@@ -23,7 +23,7 @@ export const CourseProgress = (): JSX.Element => {
   const t = useTranslations("dashboard.courses.progress")
   const locale = getCurrentLocale()
 
-  const rows = useSuspenseQuery(courseProgressQuery).data.rows.slice(0, PREVIEW_PAGE_SIZE)
+  const rows = useSuspenseQuery(courseProgressQuery).data.rows.slice(0, PAGINATION.PAGE_SIZE.PREVIEW)
 
   return (
     <Card>

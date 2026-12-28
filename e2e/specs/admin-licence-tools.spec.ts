@@ -1,7 +1,7 @@
 import type { APIRequestContext, Page } from "@playwright/test"
 import { API_ENDPOINT, API_ERROR } from "@saasyland/stack/api"
 
-import { LICENSE_EMAIL_PURPOSE, LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
 import { TEST_ADMIN } from "~/e2e/data/accounts"
 import { licenceStatus, openLicenceCard, revokeLicence } from "~/e2e/fixtures/admin-licence"
@@ -63,35 +63,39 @@ test("the admin assigns a paid order that matches no account to the buyer's acco
   request,
 }) => {
   const { email, userId } = await signUpBuyer(origin)
-  const guest = { email: `guest.${crypto.randomUUID()}@example.test`, name: "Guest Buyer", tier: LICENSE_TIER.CORE }
+  const guest = { email: `guest.${crypto.randomUUID()}@example.test`, name: "Guest Buyer", tier: LICENSE.TIER.CORE }
   const { key, orderId } = await deliverGuestOrder({ guestPurchase: guest, request })
 
-  await signInAsAdmin(page)
-  await appPage.waitForAppReady()
-  const row = page.getByRole("listitem").filter({ has: page.getByRole("link", { exact: true, name: `Open order ${orderId} in Polar` }) })
-  const menu = row.getByRole("button", { name: assignCopy.menu.replace("{order}", orderId) })
-  await waitForHydration(menu)
-  await menu.click()
-  await page.getByRole("menuitem", { name: assignCopy.open }).click()
-  const dialog = page.getByRole("dialog", { name: assignCopy.title })
-  await dialog.getByRole("combobox", { name: assignCopy.account }).fill(email)
-  await page.getByRole("option").filter({ hasText: email }).click()
-  await dialog.getByRole("button", { exact: true, name: assignCopy.confirm }).click()
-  await expect(page.getByText(assignCopy.success.replace("{name}", BUYER_NAME).replace("{email}", email))).toBeVisible()
-  await expect(dialog).toBeHidden()
-  await expect(row).toHaveCount(0)
-
-  expect(
-    await sendToApi({ connection: await machineConnection({ key, origin }), endpoint: API_ENDPOINT.LICENSE, input: {} }),
-  ).toMatchObject({
-    data: { license: { tier: LICENSE_TIER.CORE } },
-    success: true,
+  await test.step("assign the order to the buyer's account from the dashboard", async () => {
+    await signInAsAdmin(page)
+    await appPage.waitForAppReady()
+    const row = page.getByRole("listitem").filter({ has: page.getByRole("link", { exact: true, name: `Open order ${orderId} in Polar` }) })
+    const menu = row.getByRole("button", { name: assignCopy.menu.replace("{order}", orderId) })
+    await waitForHydration(menu)
+    await menu.click()
+    await page.getByRole("menuitem", { name: assignCopy.open }).click()
+    const dialog = page.getByRole("dialog", { name: assignCopy.title })
+    await dialog.getByRole("combobox", { name: assignCopy.account }).fill(email)
+    await page.getByRole("option").filter({ hasText: email }).click()
+    await dialog.getByRole("button", { exact: true, name: assignCopy.confirm }).click()
+    await expect(page.getByText(assignCopy.success.replace("{name}", BUYER_NAME).replace("{email}", email))).toBeVisible()
+    await expect(dialog).toBeHidden()
+    await expect(row).toHaveCount(0)
   })
-  await expectPurchaseConfirmation({ recipient: email, request })
-  const card = await openLicenceCard({ appPage, page, userId })
-  await expect(licenceStatus({ card, page })).toHaveText(licenseMessages.status.active)
-  const assigned = await auditRow({ action: auditLogMessages.actions["assign-licence"], appPage, page, search: orderId })
-  await expect(assigned).toContainText(`${auditLogMessages.table.targets.order}${orderId}`)
+
+  await test.step("the key works, the buyer has the confirmation, and the profile and the audit log show the licence", async () => {
+    expect(
+      await sendToApi({ connection: await machineConnection({ key, origin }), endpoint: API_ENDPOINT.LICENSE, input: {} }),
+    ).toMatchObject({
+      data: { license: { tier: LICENSE.TIER.CORE } },
+      success: true,
+    })
+    await expectPurchaseConfirmation({ recipient: email, request })
+    const card = await openLicenceCard({ appPage, page, userId })
+    await expect(licenceStatus({ card, page })).toHaveText(licenseMessages.status.active)
+    const assigned = await auditRow({ action: auditLogMessages.actions["assign-licence"], appPage, page, search: orderId })
+    await expect(assigned).toContainText(`${auditLogMessages.table.targets.order}${orderId}`)
+  })
 })
 
 test("the admin finds the account that holds a licence key by pasting the whole key into the users search", async ({
@@ -101,7 +105,7 @@ test("the admin finds the account that holds a licence key by pasting the whole 
   request,
 }) => {
   const { email, userId } = await signUpBuyer(origin)
-  const { key } = await buyLicense({ purchase: { tier: LICENSE_TIER.COMPLETE, userId }, request })
+  const { key } = await buyLicense({ purchase: { tier: LICENSE.TIER.COMPLETE, userId }, request })
 
   await signInAsAdmin(page)
   await appPage.open(ROUTES.ADMIN.USERS.ALL)
@@ -119,7 +123,7 @@ test("the admin sends the purchase confirmation again from the buyer's profile, 
   request,
 }) => {
   const { email, userId } = await signUpBuyer(origin)
-  await buyLicense({ purchase: { tier: LICENSE_TIER.CORE, userId }, request })
+  await buyLicense({ purchase: { tier: LICENSE.TIER.CORE, userId }, request })
   await expectPurchaseConfirmation({ recipient: email, request })
 
   await signInAsAdmin(page)
@@ -129,7 +133,7 @@ test("the admin sends the purchase confirmation again from the buyer's profile, 
   await resend.click()
   await expect(page.getByText(actionCopy.resent.replace("{email}", email))).toBeVisible()
 
-  await expect.poll(() => sentWith({ purpose: LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION, recipient: email, request })).toBe(2)
+  await expect.poll(() => sentWith({ purpose: LICENSE.EMAIL_PURPOSE.PURCHASE_CONFIRMATION, recipient: email, request })).toBe(2)
   await auditRow({ action: auditLogMessages.actions["resend-purchase-confirmation"], appPage, page, search: email })
 })
 
@@ -140,7 +144,7 @@ test("the admin revokes a licence from the buyer's profile: the card says it is 
   request,
 }) => {
   const { email, userId } = await signUpBuyer(origin)
-  const { key } = await buyLicense({ purchase: { tier: LICENSE_TIER.AGENCY, userId }, request })
+  const { key } = await buyLicense({ purchase: { tier: LICENSE.TIER.AGENCY, userId }, request })
   const connection = await machineConnection({ key, origin })
   expect(await sendToApi({ connection, endpoint: API_ENDPOINT.ACTIVATE, input: CLI_ACTIVATION })).toMatchObject({ success: true })
 
@@ -155,6 +159,6 @@ test("the admin revokes a licence from the buyer's profile: the card says it is 
     failure: { code: API_ERROR.LICENSE_REVOKED },
     success: false,
   })
-  await expect.poll(() => sentWith({ purpose: LICENSE_EMAIL_PURPOSE.REVOCATION_NOTICE, recipient: email, request })).toBe(1)
+  await expect.poll(() => sentWith({ purpose: LICENSE.EMAIL_PURPOSE.REVOCATION_NOTICE, recipient: email, request })).toBe(1)
   await auditRow({ action: auditLogMessages.actions["revoke-licence"], appPage, page, search: email })
 })

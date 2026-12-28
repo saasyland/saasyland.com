@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { MILLISECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { TIME } from "~/src/modules/_core/constants/time"
 import type { Course } from "~/src/modules/course/course.types"
+import { editorLesson } from "~/src/modules/lesson/__test__/fixtures/editor-lesson"
 import { pageLesson } from "~/src/modules/lesson/__test__/fixtures/page-lesson"
-import { LESSON_ACCESS, LESSON_FORMAT, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lessonFormValues } from "~/src/modules/lesson/lesson.form"
 import {
   isAvailable,
@@ -14,22 +17,6 @@ import {
   locateLesson,
   nextLessonToWatch,
 } from "~/src/modules/lesson/lesson.utils"
-
-const editorLesson = (id: string): Course["editorLesson"] => ({
-  access: LESSON_ACCESS.PAID,
-  attachments: [],
-  chapterId: "chapter",
-  description: {},
-  format: LESSON_FORMAT.VIDEO,
-  id,
-  keyMoments: [],
-  position: 1,
-  slug: id,
-  status: LESSON_STATUS.DRAFT,
-  summary: { "en-US": id },
-  title: { "en-US": id },
-  video: null,
-})
 
 describe("lesson utils", () => {
   it("continues with the first unlocked lesson that is not completed", () => {
@@ -57,13 +44,13 @@ describe("lesson utils", () => {
   })
 
   it("offers a text lesson as the next one to take", () => {
-    const text = pageLesson({ overrides: { durationMs: null, format: LESSON_FORMAT.TEXT }, slug: "a" })
+    const text = pageLesson({ overrides: { durationMs: null, format: LESSON.FORMAT.TEXT }, slug: "a" })
 
     expect(nextLessonToWatch([pageLesson({ overrides: { locked: true }, slug: "b" }), text])?.slug).toBe("a")
   })
 
   it("plays only an open video lesson that is not being recorded", () => {
-    const text = pageLesson({ overrides: { durationMs: null, format: LESSON_FORMAT.TEXT }, slug: "a" })
+    const text = pageLesson({ overrides: { durationMs: null, format: LESSON.FORMAT.TEXT }, slug: "a" })
 
     expect(isAvailable(text)).toBe(true)
     expect(isPlayable(text)).toBe(false)
@@ -91,20 +78,20 @@ describe("lesson utils", () => {
   })
 })
 
-describe("isFreePreview", () => {
+describe(isFreePreview, () => {
   it("counts as a free preview only a preview lesson that is not being recorded", () => {
     expect(isFreePreview(pageLesson({ slug: "a" }))).toBe(true)
     expect(isFreePreview(pageLesson({ overrides: { recording: true }, slug: "b" }))).toBe(false)
-    expect(isFreePreview(pageLesson({ overrides: { access: LESSON_ACCESS.ACCOUNT }, slug: "c" }))).toBe(false)
-    expect(isFreePreview(pageLesson({ overrides: { access: LESSON_ACCESS.PAID }, slug: "d" }))).toBe(false)
+    expect(isFreePreview(pageLesson({ overrides: { access: LESSON.ACCESS.ACCOUNT }, slug: "c" }))).toBe(false)
+    expect(isFreePreview(pageLesson({ overrides: { access: LESSON.ACCESS.PAID }, slug: "d" }))).toBe(false)
   })
 })
 
-describe("lessonTotals", () => {
+describe(lessonTotals, () => {
   it("adds up the lengths and counts the lessons, the recorded ones and the free previews", () => {
     const lessons = [
-      pageLesson({ overrides: { durationMs: MILLISECONDS_PER_MINUTE }, slug: "a" }),
-      pageLesson({ overrides: { access: LESSON_ACCESS.PAID, durationMs: 30_000 }, slug: "b" }),
+      pageLesson({ overrides: { durationMs: TIME.MILLISECONDS_PER_MINUTE }, slug: "a" }),
+      pageLesson({ overrides: { access: LESSON.ACCESS.PAID, durationMs: 30_000 }, slug: "b" }),
       pageLesson({ overrides: { durationMs: null, recording: true }, slug: "c" }),
     ]
 
@@ -116,10 +103,10 @@ describe("lessonTotals", () => {
   })
 })
 
-describe("lessonFormValues", () => {
+describe(lessonFormValues, () => {
   it("writes each key moment of a lesson as a clock time with an id by its place", () => {
-    const install = { "en-US": "Install" }
-    const deploy = { "en-US": "Deploy" }
+    const install = { [I18N.SUPPORTED_LOCALE.EN_US]: "Install" }
+    const deploy = { [I18N.SUPPORTED_LOCALE.EN_US]: "Deploy" }
     const setup: Course["editorLesson"] = {
       ...editorLesson("setup"),
       keyMoments: [
@@ -129,16 +116,16 @@ describe("lessonFormValues", () => {
     }
 
     expect(lessonFormValues(setup)).toStrictEqual({
-      access: LESSON_ACCESS.PAID,
+      access: LESSON.ACCESS.PAID,
       description: {},
       keyMoments: [
         { at: "1:15", id: "0", label: install },
         { at: "1:02:05", id: "1", label: deploy },
       ],
       slug: "setup",
-      status: LESSON_STATUS.DRAFT,
-      summary: { "en-US": "setup" },
-      title: { "en-US": "setup" },
+      status: LESSON.STATUS.DRAFT,
+      summary: { [I18N.SUPPORTED_LOCALE.EN_US]: "setup" },
+      title: { [I18N.SUPPORTED_LOCALE.EN_US]: "setup" },
     })
   })
 })

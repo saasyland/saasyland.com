@@ -1,4 +1,4 @@
-import { isNotFound, notFound } from "@tanstack/react-router"
+import { notFound } from "@tanstack/react-router"
 import { loadDocsPages } from "virtual:content-indexes"
 
 import {
@@ -9,39 +9,37 @@ import {
   changelogPagePath,
   startsChangelogMonth,
 } from "~/src/integrations/fumadocs/fumadocs.changelog-page"
-import {
-  CHANGELOG_DATE_FORMAT,
-  CHANGELOG_NAMESPACE,
-  CHANGELOG_PAGE_NUMBER,
-  CHANGELOG_TOC_DEPTH,
-} from "~/src/integrations/fumadocs/fumadocs.constants"
-import type { DocsPage } from "~/src/integrations/fumadocs/fumadocs.indexes"
+import { FUMADOCS } from "~/src/integrations/fumadocs/fumadocs.constants"
 import { docsMarkdownPath } from "~/src/integrations/fumadocs/fumadocs.markdown-path"
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-import { loadPageMetadata } from "~/src/integrations/use-intl/i18n.messages"
+import type { Fumadocs } from "~/src/integrations/fumadocs/fumadocs.types"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
+import { loadTranslator } from "~/src/integrations/use-intl/i18n.messages"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
-import {
-  HOME_BREADCRUMB,
-  OPEN_GRAPH_TYPE,
-  ORGANIZATION,
-  ORGANIZATION_REFERENCE,
-  SCHEMA_CONTEXT,
-  type StructuredDataNode,
-  WEBSITE_ID,
-} from "~/src/modules/_core/constants/seo"
+import { SEO } from "~/src/modules/_core/constants/seo"
+import type { Seo } from "~/src/modules/_core/types/seo"
+import { fieldsZodSchemas } from "~/src/modules/_core/zod/fields"
 
-import { CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
+import { breadcrumbList, localizedUrl } from "~/src/lib/seo/seo"
 
-import { notFoundHead } from "~/src/lib/seo/not-found"
-import { type PageHead, type RouteHeadContext, breadcrumbList, buildPageHead, localizedUrl } from "~/src/lib/seo/seo"
-
-import { APP_URL } from "~/src/presentation/branding"
+import { APP_NAME, APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-export const loadDocsPage = async (splat = ""): Promise<DocsPage> => {
+const withMetadata = <Page extends Fumadocs["docsPage"]>({ metaDescription, metaTitle, section, ...page }: Page) => ({
+  ...page,
+  metadata: {
+    description: metaDescription ?? page.description,
+    markdown: docsMarkdownPath(page),
+    ...(section && { section }),
+    title: metaTitle ?? page.title,
+    type: SEO.OPEN_GRAPH_TYPE.ARTICLE,
+  },
+})
+
+export const loadDocsPage = async (splat = "") => {
   const [{ preloadDocsContent }, pages] = await Promise.all([
     import("~/src/integrations/fumadocs/fumadocs.docs-content"),
     loadDocsPages(getCurrentLocale()),
@@ -51,7 +49,7 @@ export const loadDocsPage = async (splat = ""): Promise<DocsPage> => {
   if (page) {
     await preloadDocsContent(page.path)
 
-    return page
+    return withMetadata(page)
   }
 
   throw notFound()
@@ -59,25 +57,15 @@ export const loadDocsPage = async (splat = ""): Promise<DocsPage> => {
 
 export const CHANGELOG_SPLAT = ROUTES.DOCS.PROJECT.CHANGELOG.INDEX.slice(`${ROUTES.DOCS.INDEX}/`.length)
 
-export interface ChangelogTocItem {
-  readonly depth: number
-  readonly title: string
-  readonly url: string
-}
-
-export interface ChangelogPage extends DocsPage {
-  readonly toc: ChangelogTocItem[]
-}
-
 const changelogToc = ({
   days,
   locale,
   page,
 }: {
   readonly days: readonly string[]
-  readonly locale: SupportedLocale
+  readonly locale: I18n["locale"]
   readonly page: number
-}): ChangelogTocItem[] => {
+}): Fumadocs["changelogTocItem"][] => {
   const anchor = ({ id, index }: { readonly id: string; readonly index: number }): string => {
     const holder = changelogPageOf(index)
 
@@ -86,8 +74,8 @@ const changelogToc = ({
 
   return days.flatMap((date, index) => {
     const day = {
-      depth: CHANGELOG_TOC_DEPTH.DAY,
-      title: changelogDateName({ date, format: CHANGELOG_DATE_FORMAT.DAY_OF_MONTH, locale }),
+      depth: FUMADOCS.CHANGELOG.TOC_DEPTH.DAY,
+      title: changelogDateName({ date, format: I18N.FORMATS.dateTime.calendarWeekday, locale }),
       url: anchor({ id: date, index }),
     }
 
@@ -96,8 +84,8 @@ const changelogToc = ({
 
       return [
         {
-          depth: CHANGELOG_TOC_DEPTH.MONTH,
-          title: changelogDateName({ date: month, format: CHANGELOG_DATE_FORMAT.MONTH, locale }),
+          depth: FUMADOCS.CHANGELOG.TOC_DEPTH.MONTH,
+          title: changelogDateName({ date: month, format: I18N.FORMATS.dateTime.calendarMonthLong, locale }),
           url: anchor({ id: month, index }),
         },
         day,
@@ -108,102 +96,77 @@ const changelogToc = ({
   })
 }
 
-export const loadChangelog = async (): Promise<ChangelogPage> => {
+export const loadChangelog = async () => {
   const locale = getCurrentLocale()
   const [{ CHANGELOG_DAYS }, page] = await Promise.all([import("virtual:changelog-pages"), loadDocsPage(CHANGELOG_SPLAT)])
 
-  return { ...page, toc: changelogToc({ days: CHANGELOG_DAYS[locale], locale, page: CHANGELOG_FIRST_PAGE }) }
+  return { ...page, toc: changelogToc({ days: CHANGELOG_DAYS[locale], locale, page: FUMADOCS.CHANGELOG.FIRST_PAGE }) }
 }
 
-export const loadChangelogPage = async (pageParam: string): Promise<ChangelogPage> => {
+export const loadChangelogPage = async (address: string) => {
   const locale = getCurrentLocale()
   const [{ CHANGELOG_DAYS }, { preloadChangelogContent }, docsPages] = await Promise.all([
     import("virtual:changelog-pages"),
     import("~/src/integrations/fumadocs/fumadocs.changelog-content"),
     loadDocsPages(locale),
   ])
-  const page = Number(pageParam)
-  const pages = changelogPageCount(CHANGELOG_DAYS[locale].length)
+  const days = CHANGELOG_DAYS[locale]
+  const pages = changelogPageCount(days.length)
+  const requested = fieldsZodSchemas.laterPage.safeParse(address)
   const changelog = new Map(Object.entries(docsPages)).get(CHANGELOG_SPLAT)
 
-  if (!CHANGELOG_PAGE_NUMBER.test(pageParam) || page <= CHANGELOG_FIRST_PAGE || page > pages || !changelog) {
-    throw notFound()
+  if (changelog && requested.success && requested.data <= pages) {
+    const page = requested.data
+    const path = `${locale}/${page}.mdx`
+    const pathname = changelogPagePath(page)
+    const t = await loadTranslator({ locale, namespace: NAMESPACES.PAGES.CHANGELOG })
+    const description = t("metadata.description", { appName: APP_NAME, page, pages })
+    const title = t("metadata.title", { page })
+    await preloadChangelogContent(path)
+
+    return withMetadata({
+      ...changelog,
+      breadcrumbs: [...changelog.breadcrumbs, { name: title, pathname }],
+      description,
+      metaDescription: description,
+      metaTitle: title,
+      path,
+      pathname,
+      title,
+      toc: changelogToc({ days, locale, page }),
+    })
   }
 
-  const path = `${locale}/${pageParam}.mdx`
-  const pathname = changelogPagePath(page)
-  const [{ description, title }] = await Promise.all([
-    loadPageMetadata({ locale, namespace: CHANGELOG_NAMESPACE, values: { page, pages } }),
-    preloadChangelogContent(path),
-  ])
-
-  return {
-    ...changelog,
-    breadcrumbs: [...changelog.breadcrumbs, { name: title, pathname }],
-    description,
-    metaDescription: description,
-    metaTitle: title,
-    path,
-    pathname,
-    title,
-    toc: changelogToc({ days: CHANGELOG_DAYS[locale], locale, page }),
-  }
-}
-
-const articleHead = ({ locale, pathname, ...page }: PageHead & Pick<DocsPage, "locale">) => {
-  const head = buildPageHead({ ...page, locale, pathname, type: OPEN_GRAPH_TYPE.ARTICLE })
-
-  return {
-    ...head,
-    links: [...head.links, { href: `${APP_URL}${docsMarkdownPath({ locale, pathname })}`, rel: "alternate", type: CONTENT_TYPE.MARKDOWN }],
-  }
-}
-
-interface DocsHeadContext extends RouteHeadContext<DocsPage | undefined> {
-  readonly match: { readonly error: unknown }
-}
-
-export const docsHead = async ({ loaderData, match }: DocsHeadContext) => {
-  if (isNotFound(match.error)) {
-    return notFoundHead(getCurrentLocale())
-  }
-
-  if (loaderData) {
-    const { description, locale, metaDescription, metaTitle, pathname, section = "", title } = loaderData
-
-    return articleHead({ description: metaDescription ?? description, locale, pathname, section, title: metaTitle ?? title })
-  }
-
-  return articleHead({ locale: I18N.DEFAULT_LOCALE, pathname: ROUTES.DOCS.INDEX })
+  throw notFound()
 }
 
 export const docsStructuredData = ({
   breadcrumbs,
   description,
   locale,
-  modified = "",
+  modified,
   pathname,
   title,
-}: Pick<DocsPage, "breadcrumbs" | "description" | "locale" | "modified" | "pathname" | "title">): StructuredDataNode => {
+}: Pick<Fumadocs["docsPage"], "breadcrumbs" | "description" | "locale" | "modified" | "pathname" | "title">): Seo["structuredData"] => {
   const url = localizedUrl({ baseUrl: APP_URL, locale, pathname })
 
   return {
-    "@context": SCHEMA_CONTEXT,
+    "@context": SEO.SCHEMA.CONTEXT,
     "@graph": [
       {
         "@id": `${url}#article`,
         "@type": "TechArticle",
-        author: ORGANIZATION_REFERENCE,
-        ...(modified !== "" && { dateModified: modified }),
+        author: SEO.ORGANIZATION_REFERENCE,
+        ...(modified && { dateModified: modified }),
         description,
         headline: title,
         inLanguage: locale,
-        isPartOf: { "@id": WEBSITE_ID },
+        isPartOf: { "@id": SEO.NODE_ID.WEBSITE },
         mainEntityOfPage: url,
-        publisher: ORGANIZATION,
+        publisher: SEO.ORGANIZATION,
         url,
       },
-      breadcrumbList({ baseUrl: APP_URL, items: [HOME_BREADCRUMB, ...breadcrumbs], locale }),
+      breadcrumbList({ baseUrl: APP_URL, items: [SEO.HOME_BREADCRUMB, ...breadcrumbs], locale }),
     ],
   }
 }

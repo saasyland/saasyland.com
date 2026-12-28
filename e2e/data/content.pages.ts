@@ -1,4 +1,4 @@
-import type { PageEntry } from "~/e2e/data/pages"
+import type { E2e } from "~/e2e/e2e.types"
 
 export const CONTENT_PAGES = [
   { path: "/docs" },
@@ -33,4 +33,4 @@ export const CONTENT_PAGES = [
   { path: "/blog/page/2" },
   { path: "/blog/ai-coding-agents-repository-readiness" },
   { path: "/authors/piotr-borowiecki" },
-] as const satisfies readonly PageEntry[]
+] as const satisfies readonly E2e["page"][]

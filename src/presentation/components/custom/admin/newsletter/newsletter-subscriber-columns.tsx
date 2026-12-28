@@ -3,12 +3,11 @@ import { useMemo } from "react"
 import { createColumnHelper } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
-import { DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
-import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
-import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { NEWSLETTER_SOURCES, NEWSLETTER_STATUSES } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.types"
 
 import { NewsletterSubscriberLocaleCell } from "~/src/presentation/components/custom/admin/newsletter/newsletter-subscriber-locale-cell"
@@ -18,13 +17,11 @@ import { DataGridDateCell } from "~/src/presentation/components/custom/data-grid
 
 import { NEWSLETTER_SUBSCRIBER_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/newsletter"
 
-type SubscriberRow = NewsletterSubscriber["listRow"]
-
 export const NEWSLETTER_SUBSCRIBER_GRID_ID = "newsletter-subscribers"
 
-const columnHelper = createColumnHelper<DataGridFeatures, SubscriberRow>()
+const columnHelper = createColumnHelper<Table["features"], NewsletterSubscriber["listRow"]>()
 
-export const useNewsletterSubscriberColumns = (): DataGridColumn<SubscriberRow>[] => {
+export const useNewsletterSubscriberColumns = (): Table<NewsletterSubscriber["listRow"]>["columnDef"][] => {
   const t = useTranslations()
 
   return useMemo(
@@ -38,7 +35,7 @@ export const useNewsletterSubscriberColumns = (): DataGridColumn<SubscriberRow>[
           ),
 
           header: t("pages.admin.newsletter.subscribers.table.email"),
-          meta: { pinned: DATA_GRID_PIN.START },
+          meta: { pinned: TABLE.PIN.START },
           size: NEWSLETTER_SUBSCRIBER_COLUMN_SIZES.email,
         }),
         columnHelper.accessor("status", {
@@ -48,8 +45,11 @@ export const useNewsletterSubscriberColumns = (): DataGridColumn<SubscriberRow>[
             export: ({ status }) => t(`pages.admin.newsletter.subscribers.status.${status}`),
 
             filter: {
-              kind: DATA_GRID_FILTER.MULTI_SELECT,
-              options: NEWSLETTER_STATUSES.map((value) => ({ label: t(`pages.admin.newsletter.subscribers.status.${value}`), value })),
+              kind: TABLE.FILTER.MULTI_SELECT,
+              options: NEWSLETTER_SUBSCRIBER.STATUSES.map((value) => ({
+                label: t(`pages.admin.newsletter.subscribers.status.${value}`),
+                value,
+              })),
             },
           },
           size: NEWSLETTER_SUBSCRIBER_COLUMN_SIZES.status,
@@ -57,13 +57,13 @@ export const useNewsletterSubscriberColumns = (): DataGridColumn<SubscriberRow>[
         columnHelper.accessor("createdAt", {
           cell: ({ getValue }) => <DataGridDateCell date={getValue()} />,
           header: t("pages.admin.newsletter.subscribers.table.createdAt"),
-          meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE } },
+          meta: { filter: { kind: TABLE.FILTER.DATE_RANGE } },
           size: NEWSLETTER_SUBSCRIBER_COLUMN_SIZES.createdAt,
         }),
         columnHelper.accessor("subscribedAt", {
           cell: ({ getValue }) => <DataGridDateCell date={getValue()} fallback={t("pages.admin.newsletter.subscribers.notConfirmed")} />,
           header: t("pages.admin.newsletter.subscribers.table.subscribedAt"),
-          meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE } },
+          meta: { filter: { kind: TABLE.FILTER.DATE_RANGE } },
           size: NEWSLETTER_SUBSCRIBER_COLUMN_SIZES.subscribedAt,
         }),
         columnHelper.accessor("locale", {
@@ -71,7 +71,7 @@ export const useNewsletterSubscriberColumns = (): DataGridColumn<SubscriberRow>[
           header: t("pages.admin.newsletter.subscribers.table.locale"),
           meta: {
             filter: {
-              kind: DATA_GRID_FILTER.MULTI_SELECT,
+              kind: TABLE.FILTER.MULTI_SELECT,
               options: I18N.SUPPORTED_LOCALES.map((value) => ({ label: t(`locales.${value}`), value })),
             },
           },
@@ -85,8 +85,11 @@ export const useNewsletterSubscriberColumns = (): DataGridColumn<SubscriberRow>[
             export: ({ source }) => t(`pages.admin.newsletter.subscribers.source.${source}`),
 
             filter: {
-              kind: DATA_GRID_FILTER.MULTI_SELECT,
-              options: NEWSLETTER_SOURCES.map((value) => ({ label: t(`pages.admin.newsletter.subscribers.source.${value}`), value })),
+              kind: TABLE.FILTER.MULTI_SELECT,
+              options: NEWSLETTER_SUBSCRIBER.SOURCES.map((value) => ({
+                label: t(`pages.admin.newsletter.subscribers.source.${value}`),
+                value,
+              })),
             },
             hidden: true,
           },

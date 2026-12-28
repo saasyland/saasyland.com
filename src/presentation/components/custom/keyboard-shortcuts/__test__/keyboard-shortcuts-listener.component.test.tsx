@@ -1,12 +1,11 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { KEYBOARD_SHORTCUTS } from "~/src/data/navigation"
-import { SHORTCUT_SCOPE } from "~/src/data/navigation.constants"
+import { KEYBOARD_SHORTCUTS } from "~/src/modules/_core/constants/keyboard-shortcuts"
 
 import { KeyboardShortcutsListener } from "~/src/presentation/components/custom/keyboard-shortcuts/keyboard-shortcuts-listener"
 
@@ -23,8 +22,6 @@ const renderListener = () =>
       <div contentEditable aria-label="Editor" suppressContentEditableWarning />
     </IntlProvider>,
   )
-
-afterEach(() => vi.restoreAllMocks())
 
 describe("keyboard shortcuts", () => {
   it("opens on ? with every shortcut of both areas, grouped by where it works, with both modifiers for the platform's stylesheet variant to choose from", async () => {
@@ -47,7 +44,7 @@ describe("keyboard shortcuts", () => {
       authNavigation.shortcuts.dismiss,
     ])
     expect(within(palette).getAllByRole("term")).toHaveLength(
-      KEYBOARD_SHORTCUTS.filter(({ scope }) => scope === SHORTCUT_SCOPE.PALETTE).length,
+      KEYBOARD_SHORTCUTS.LIST.filter(({ scope }) => scope === KEYBOARD_SHORTCUTS.SCOPE.PALETTE).length,
     )
     expect(within(anywhere).getAllByRole("definition").at(0)).toHaveTextContent("⌘CtrlK")
   })
@@ -81,8 +78,8 @@ describe("keyboard shortcuts", () => {
     const localeMessages = getTestMessages(locale)
 
     for (const key of [
-      ...KEYBOARD_SHORTCUTS.map(({ label }) => label),
-      ...Object.values(SHORTCUT_SCOPE).map((scope) => `components.custom.keyboard-shortcuts.scopes.${scope}`),
+      ...KEYBOARD_SHORTCUTS.LIST.map(({ label }) => label),
+      ...Object.values(KEYBOARD_SHORTCUTS.SCOPE).map((scope) => `components.custom.keyboard-shortcuts.scopes.${scope}`),
     ]) {
       expect(localeMessages).toHaveProperty(key.split("."), expect.stringMatching(/\S/u))
     }

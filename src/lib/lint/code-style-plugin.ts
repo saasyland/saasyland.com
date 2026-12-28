@@ -1,13 +1,17 @@
 import { type ESTree, definePlugin, defineRule } from "vite-plus/lint/plugins"
 
+import type { Lint } from "~/src/modules/_core/types/lint"
+
 import { isAbsent, isFunctionValue, isUndefined, nameOf } from "./ast.ts"
 import { domOnlyRefs } from "./dom-refs.ts"
 import { effectExternalSystem } from "./effect-systems.ts"
+import { oneFormatter } from "./formatters.ts"
 import { noHandTypedDomProps } from "./hand-typed-props.ts"
 import { noConditionalMessageKey } from "./message-keys.ts"
 import { namedArguments } from "./named-arguments.ts"
 import { noPassThroughProps } from "./pass-through-props.ts"
 import { positiveFirst } from "./positive-first.ts"
+import { idsFromTables, noRenamingAlias, noSingleUseType, zodInZodFiles } from "./type-sources.ts"
 
 const SHEBANG = "Shebang"
 
@@ -26,23 +30,22 @@ export const COMMENT_MESSAGES = {
     "Remove this directive comment, which switches a check off, and fix the cause the rule, the compiler or the coverage report shows instead.",
 } as const
 
-export interface CommentSpan {
-  readonly endLine: number
-  readonly line: number
-  readonly text: string
-}
-
 export const commentMessageId = (text: string): keyof typeof COMMENT_MESSAGES => (DIRECTIVE.test(text) ? "directive" : "comment")
 
-const standsAlone = ({ comment, comments }: { readonly comment: CommentSpan; readonly comments: readonly CommentSpan[] }): boolean =>
-  comments.every((other) => other === comment || other.endLine < comment.line - 1 || other.line > comment.endLine + 1)
+const standsAlone = ({
+  comment,
+  comments,
+}: {
+  readonly comment: Lint["commentSpan"]
+  readonly comments: readonly Lint["commentSpan"][]
+}): boolean => comments.every((other) => other === comment || other.endLine < comment.line - 1 || other.line > comment.endLine + 1)
 
 export const isLinkComment = ({
   comment,
   comments,
 }: {
-  readonly comment: CommentSpan
-  readonly comments: readonly CommentSpan[]
+  readonly comment: Lint["commentSpan"]
+  readonly comments: readonly Lint["commentSpan"][]
 }): boolean =>
   comment.line === comment.endLine &&
   commentMessageId(comment.text) === "comment" &&
@@ -101,15 +104,27 @@ export const noMultilineTernary = defineRule({
 
 const EQUALITY = new Set(["!=", "!==", "==", "==="])
 
+const isEmptyText = (node: ESTree.Node): boolean => node.type === "Literal" && typeof node.value === "string" && node.value.length === 0
+
 const isTypeof = (node: ESTree.Node): boolean => node.type === "UnaryExpression" && node.operator === "typeof"
 
 const comparesAbsence = ({ left, right }: Pick<ESTree.BinaryExpression, "left" | "right">): boolean => {
   const sides = [left, right]
 
   return (
-    sides.some((side) => isAbsent(side)) || (sides.some((side) => isTypeof(side)) && sides.some((side) => nameOf(side) === "undefined"))
+    sides.some((side) => isAbsent(side) || isEmptyText(side)) ||
+    (sides.some((side) => isTypeof(side)) && sides.some((side) => nameOf(side) === "undefined"))
   )
 }
+
+const ANY_CHARACTER = new Set([".", String.raw`\S`])
+
+const findsAnyCharacter = ({ callee }: ESTree.CallExpression): boolean =>
+  callee.type === "MemberExpression" &&
+  nameOf(callee.property) === "test" &&
+  callee.object.type === "Literal" &&
+  "regex" in callee.object &&
+  ANY_CHARACTER.has(callee.object.regex.pattern)
 
 export const noAbsenceComparison = defineRule({
   create: (context) => ({
@@ -118,15 +133,23 @@ export const noAbsenceComparison = defineRule({
         context.report({ messageId: "comparison", node })
       }
     },
+
+    CallExpression: (node) => {
+      if (findsAnyCharacter(node)) {
+        context.report({ messageId: "character", node })
+      }
+    },
   }),
 
   meta: {
     docs: {
-      description: "A condition asks for the value it needs; nothing is compared with null or undefined.",
+      description: "A condition asks for the value it needs; nothing is compared with null, undefined or an empty string.",
     },
     messages: {
+      character:
+        "A regular expression that looks for any character only asks whether there is text. Ask `text.length === 0` in a condition, and write `Boolean(text)` inside an expression.",
       comparison:
-        'Ask for what is there instead of what is not: `if (user)` for an object, `typeof name === "string"` for text, `typeof count === "number"` for a number and `isOpen === true` for a flag. Better still, give the value a default or parse it with Zod, so it is never missing.',
+        'Ask for what is there instead of what is not: `if (user)` for an object, `if (name)` for text that may be missing, `name.length === 0` for text that is always there, `typeof name === "string"` for any text, `typeof count === "number"` for a number and `isOpen === true` for a flag. Better still, give the value a default or parse it with Zod, so it is never missing.',
     },
     type: "problem",
   },
@@ -147,7 +170,7 @@ export const noUndefinedFallback = defineRule({
     },
     messages: {
       fallback:
-        "`?? undefined` turns null into undefined by hand. Validate the value with the module's Zod schema first, or read it with a parser that returns undefined, such as searchParam in src/lib/http/search-params.ts.",
+        "`?? undefined` turns null into undefined by hand. Validate the value with the module's Zod schema first, or read it with a parser that returns undefined, such as the entries of searchParamsZodSchemas in src/modules/_core/zod/search-params.ts.",
     },
     type: "problem",
   },
@@ -502,6 +525,7 @@ export default definePlugin({
     "dom-only-refs": domOnlyRefs,
     "effect-external-system": effectExternalSystem,
     "errors-as-results": errorsAsResults,
+    "ids-from-tables": idsFromTables,
     "named-arguments": namedArguments,
     "no-absence-comparison": noAbsenceComparison,
     "no-comments": noComments,
@@ -509,11 +533,15 @@ export default definePlugin({
     "no-hand-typed-dom-props": noHandTypedDomProps,
     "no-multiline-ternary": noMultilineTernary,
     "no-pass-through-props": noPassThroughProps,
+    "no-renaming-alias": noRenamingAlias,
+    "no-single-use-type": noSingleUseType,
     "no-switch": noSwitch,
     "no-undefined-branch": noUndefinedBranch,
     "no-undefined-fallback": noUndefinedFallback,
+    "one-formatter": oneFormatter,
     "positive-first": positiveFirst,
     "statement-spacing": statementSpacing,
+    "zod-in-zod-files": zodInZodFiles,
     "zod-namespace-import": zodNamespaceImport,
   },
 })

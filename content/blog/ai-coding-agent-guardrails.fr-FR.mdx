@@ -255,8 +255,10 @@ Notre vérification du journal des modifications illustre l’étape 4. L’exé
 export const pullRequestEntryProblems = ({ ref, root = process.cwd() }: { ref: string; root?: string }): string[] => {
   const pullRequest = pullRequestOf(ref)
 
-  if (pullRequest && !existsSync(join(root, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
-    return [`Pull request #${pullRequest} has no changelog entry: add ${CHANGELOG_DIRECTORY}/${pullRequest}.<locale>.mdx in every locale`]
+  if (pullRequest && !existsSync(join(root, FUMADOCS.CHANGELOG.DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
+    return [
+      `Pull request #${pullRequest} has no changelog entry: add ${FUMADOCS.CHANGELOG.DIRECTORY}/${pullRequest}.<locale>.mdx in every locale`,
+    ]
   }
 
   return []
@@ -280,7 +282,7 @@ Les vérifications ne concernent pas que le code. Notre site, notre documentatio
 
 Un audit de cohérence mené le 15 novembre a trouvé des chemins de fichiers et des commandes traduits dans la liste de preuves de la page d’accueil : `bun run テスト` en japonais, `src/intégrations/` en français et `copertura/copertura-riepilogo.json` en italien. La cause était du code placé dans du texte traduisible. La pull request #169 a déplacé les chemins et les commandes dans des valeurs que fournit le code, et a fait échouer la vérification du contenu sur toute traduction qui ajoute, retire ou modifie un extrait de code en ligne, un composant, un lien ou une ligne de tableau par rapport à la page anglaise. Un traducteur, humain ou agent, ne peut plus traduire une commande, car la vérification compare chaque extrait de code octet par octet.
 
-Le lendemain, #220 a fait de même pour le tutoiement et le vouvoiement. Chaque locale s’adresse au lecteur d’une seule façon, `du` en allemand et `vous` en français, et les agents passaient d’une forme à l’autre au sein d’une même page. Avant la modification, les messages allemands employaient les formes de politesse `Sie`, `Ihr` et `Ihnen` 363 fois, et la documentation, les articles et les autres contenus allemands 1 041 fois ; après, plus aucune. La règle se trouve désormais dans `src/lib/translations/forms-of-address.ts`, avec les mots que chaque locale ne doit pas employer, et les vérifications des messages et du contenu font échouer tout texte qui en contient un. La vérification a trouvé son premier vrai cas dans l’heure, dans une phrase de dépannage allemande, et #222 l’a corrigé. Elle a aussi dû apprendre ce qu’elle ne doit pas signaler : en français, « ton » reste hors de la liste, car c’est aussi un nom, comme dans « le ton d’un texte ».
+Le lendemain, #220 a fait de même pour le tutoiement et le vouvoiement. Chaque locale s’adresse au lecteur d’une seule façon, `du` en allemand et `vous` en français, et les agents passaient d’une forme à l’autre au sein d’une même page. Avant la modification, les messages allemands employaient les formes de politesse `Sie`, `Ihr` et `Ihnen` 363 fois, et la documentation, les articles et les autres contenus allemands 1 041 fois ; après, plus aucune. La règle se trouve désormais dans `src/modules/_core/constants/forms-of-address.ts`, avec les mots que chaque locale ne doit pas employer, et les vérifications des messages et du contenu font échouer tout texte qui en contient un. La vérification a trouvé son premier vrai cas dans l’heure, dans une phrase de dépannage allemande, et #222 l’a corrigé. Elle a aussi dû apprendre ce qu’elle ne doit pas signaler : en français, « ton » reste hors de la liste, car c’est aussi un nom, comme dans « le ton d’un texte ».
 
 ### Exemple concret : pas de commentaires, imposé par un parseur
 
@@ -291,8 +293,8 @@ export const isLinkComment = ({
   comment,
   comments,
 }: {
-  readonly comment: CommentSpan
-  readonly comments: readonly CommentSpan[]
+  readonly comment: Lint["commentSpan"]
+  readonly comments: readonly Lint["commentSpan"][]
 }): boolean =>
   comment.line === comment.endLine &&
   commentMessageId(comment.text) === "comment" &&
@@ -331,7 +333,7 @@ Nous l’avons exécutée avec notre configuration existante sur chaque fichier 
 
 L’autre constat compte tout autant : hormis cette ligne, le code linté ne contenait aucun commentaire. La revue avait fait tenir la règle. Elle avait aussi coûté à un relecteur l’attention nécessaire pour la faire tenir, à chaque fois, et c’est précisément l’arbitrage dont traite cet article.
 
-Une règle de lint garde pourtant deux angles morts. Elle ne voit pas les fichiers que le linter ignore, chez nous la suite de tests dans le navigateur, les fichiers de déclaration et les feuilles de style, et elle ne peut pas signaler un `/* oxlint-disable */` qui la nomme, car le linter obéit d’abord à la directive. C’est pourquoi `bun run check:comments` analyse chaque fichier TypeScript, JavaScript, CSS et YAML que Git suit, en dehors du linter, avec oxc pour le code et PostCSS pour les styles, et échoue, avant que le linter ne s’exécute, sur tout commentaire autre qu’un lien d’une ligne vers l’endroit où se trouve la raison ou, dans un workflow, que le tag de version placé après une action épinglée sur un commit. Sa première exécution en a trouvé un de plus : une ligne `/// <reference types>` dans un fichier de déclaration, dont la référence de type a été déplacée dans `types` de `tsconfig.json`.
+Une règle de lint garde pourtant deux angles morts. Elle ne voit pas les fichiers que le linter ignore, chez nous les fichiers de déclaration, le projet des vidéos et les feuilles de style, et elle ne peut pas signaler un `/* oxlint-disable */` qui la nomme, car le linter obéit d’abord à la directive. C’est pourquoi `bun run check:comments` analyse chaque fichier TypeScript, JavaScript, CSS et YAML que Git suit, en dehors du linter, avec oxc pour le code et PostCSS pour les styles, et échoue, avant que le linter ne s’exécute, sur tout commentaire autre qu’un lien d’une ligne vers l’endroit où se trouve la raison ou, dans un workflow, que le tag de version placé après une action épinglée sur un commit. Sa première exécution en a trouvé un de plus : une ligne `/// <reference types>` dans un fichier de déclaration, dont la référence de type a été déplacée dans `types` de `tsconfig.json`.
 
 ### Quand une règle produit du cérémonial, corrigez la règle
 
@@ -428,14 +430,42 @@ La même suite exécute des analyses d’accessibilité axe dans les deux thème
 `src/lib/build/verify-build.ts` vérifie des propriétés du résultat du build qu’aucun test unitaire ne peut voir : chaque page de documentation et chaque article publiés ont été prérendus, aucun module réservé au serveur n’a atteint un script du navigateur, chaque locale a son index de recherche, et le code que le Worker charge lors d’un démarrage à froid reste sous un budget en octets, sans paquets propres à certaines requêtes :
 
 ```ts title="src/lib/build/verify-build.ts"
-export const BOOT_CLOSURE_MAX_BYTES = 1_600_000
-const HEAVY_PACKAGE_MODULE = /^\/\/ node_modules\/(?:\.bun\/[^/\n]+\/node_modules\/)?(?<name>drizzle-orm|resend)\//gmu
+const verifyBootClosure = ({ entry, scans, serverChunks }: { entry: string; scans: Scans; serverChunks: readonly string[] }): number => {
+  if (heavyPackagesOf(serverChunks).size === 0) {
+    throw new Error("The Worker holds no module of drizzle-orm or resend, so this check no longer recognises one")
+  }
+
+  const bootClosure = staticClosureOf({ entry, scans })
+  const bootBytes = bytesOf(bootClosure)
+  const bootPackages = heavyPackagesOf(bootClosure)
+
+  refuseAny({
+    found: bootPackages,
+    message: (packages) => `The Worker loads ${packages} on every cold start; import it where a request needs it`,
+  })
+
+  if (bootBytes > PERFORMANCE.BOOT_CLOSURE_MAX_BYTES) {
+    throw new Error(`The Worker loads ${bootBytes} bytes on every cold start, more than BOOT_CLOSURE_MAX_BYTES`)
+  }
+
+  return bootBytes
+}
 ```
 
 Le déploiement a ses propres contrôles. En novembre, un fichier d’environnement de production contenait encore `AUTH_GOOGLE_CLIENT_ID="[UPDATE]"`, le déploiement l’a envoyé parce qu’il ne refusait que les valeurs vides, et la connexion Google a échoué avec `invalid_client`. La pull request #223 a fait refuser par le déploiement les valeurs factices avant le build : une valeur entre crochets, ou l’un des mots d’une courte liste, quelle que soit la casse.
 
-```ts title="src/lib/deploy/deploy-secrets.ts"
-export const SECRET_PLACEHOLDER_WORDS = ["changeme", "placeholder", "replaceme", "tbd", "todo", "update"] as const
+```ts title="src/modules/_core/constants/deploy-secrets.ts"
+export const DEPLOY_SECRETS = {
+  FILE_MODE: 0o600,
+  PLACEHOLDER: {
+    BRACKETS: [
+      ["[", "]"],
+      ["<", ">"],
+      ["{{", "}}"],
+    ],
+    WORDS: ["changeme", "placeholder", "replaceme", "tbd", "todo", "update"],
+  },
+} as const
 ```
 
 ### Ce que les contrôles ont refusé en trois mois

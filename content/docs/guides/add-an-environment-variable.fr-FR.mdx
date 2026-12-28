@@ -16,7 +16,7 @@ Le navigateur n’en reçoit aucun. Une valeur dont le client a besoin est renvo
 
 ## 2. Déclarez-la
 
-Ajoutez un secret à `SECRETS` dans `cloudflare.config.ts`, à sa place alphabétique. Une personne relit chaque modification de ce fichier ([Permissions et relecture humaine](/docs/agents/human-review)) :
+Ajoutez un secret aux bindings dans `cloudflare.config.ts`, à sa place alphabétique. Une personne relit chaque modification de ce fichier ([Permissions et relecture humaine](/docs/agents/human-review)) :
 
 ```ts title="cloudflare.config.ts"
   RESEND_API_KEY: bindings.secret(),

@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { INVITATION_QUERY_KEYS } from "~/src/modules/invitation/invitation.constants"
+import { INVITATION } from "~/src/modules/invitation/invitation.constants"
 import { invitation } from "~/src/modules/invitation/invitation.schema"
 import type { Invitation } from "~/src/modules/invitation/invitation.types"
 import { invitationStatus } from "~/src/modules/invitation/invitation.utils"
@@ -15,7 +15,7 @@ import { withRequest } from "~/src/lib/http/with-request"
 
 export const getInvitation = createServerFn({ method: "GET" })
   .middleware([withRequest])
-  .validator((input: Invitation["getInvitation"]) => invitationZodSchemas.getInvitation.parse(input))
+  .validator((input: Invitation["tokenInput"]) => invitationZodSchemas.tokenInput.parse(input))
   .handler(async ({ data }) => {
     const [row] = await db
       .select({
@@ -34,5 +34,5 @@ export const getInvitation = createServerFn({ method: "GET" })
     return { invitation: undefined }
   })
 
-export const invitationQuery = ({ token }: Invitation["getInvitation"]) =>
-  queryOptions({ queryFn: () => getInvitation({ data: { token } }), queryKey: [...INVITATION_QUERY_KEYS.DETAIL, token] })
+export const invitationQuery = ({ token }: Invitation["tokenInput"]) =>
+  queryOptions({ queryFn: () => getInvitation({ data: { token } }), queryKey: [...INVITATION.QUERY_KEYS.DETAIL, token] })

@@ -11,8 +11,6 @@ Formularze stosują wzorzec shadcn dla TanStack Form: `useForm` ze schematem Zod
 Z `src/presentation/components/custom/newsletter/newsletter-form.tsx`:
 
 ```tsx title="src/presentation/components/custom/newsletter/newsletter-form.tsx"
-const emailSchema = newsletterSubscriberZodSchemas.subscribeToNewsletter.pick({ email: true })
-
 export const NewsletterForm = (): JSX.Element => {
   const t = useTranslations("components.custom.newsletter-form")
   const inputId = useId()
@@ -30,7 +28,7 @@ export const NewsletterForm = (): JSX.Element => {
     onSuccess: ({ status }) => {
       confirmation.confirm(t(status))
 
-      return queryClient.invalidateQueries({ queryKey: NEWSLETTER_SUBSCRIBER_QUERY_KEYS.ALL })
+      return queryClient.invalidateQueries({ queryKey: NEWSLETTER_SUBSCRIBER.QUERY_KEYS.ALL })
     },
   })
 
@@ -50,7 +48,7 @@ export const NewsletterForm = (): JSX.Element => {
       )
     },
 
-    validators: { onChange: emailSchema },
+    validators: { onChange: authZodSchemas.emailForm },
   })
 
   return (
@@ -107,8 +105,8 @@ export const NewsletterForm = (): JSX.Element => {
                   <ValidationFieldError
                     id={`${inputId}-error`}
                     message={fieldErrorMessage(field.state.meta.errors)}
-                    namespace="auth.validations"
-                    params={AUTH_VALIDATION_PARAMS}
+                    namespace={NAMESPACES.AUTH.VALIDATIONS}
+                    values={AUTH.LIMITS}
                   />
                 )}
                 <FormConfirmation ref={confirmation.ref}>{confirmation.message}</FormConfirmation>
@@ -125,7 +123,7 @@ export const NewsletterForm = (): JSX.Element => {
 ## Schemat
 
 - Używaj schematu z `<table>.zod.ts` modułu, a w formularzach uwierzytelniania z `src/integrations/better-auth/auth.zod.ts`. `.pick(...)` wybiera pola widoczne w formularzu; wartości, których użytkownik nie wpisuje, np. język, są dodawane w `onSubmit`.
-- `validators: { onChange: emailSchema }` to jedyny walidator. TanStack Form uruchamia go przy każdej zmianie i ponownie przy wysyłce; osobna kopia w `onSubmit` zostawiłaby błąd z chwili wysyłki czerwony, dopóki nie zmieniłoby się jego własne pole.
+- `validators: { onChange: … }` ze schematem z pliku `.zod.ts` modułu to jedyny walidator. TanStack Form uruchamia go przy każdej zmianie i ponownie przy wysyłce; osobna kopia w `onSubmit` zostawiłaby błąd z chwili wysyłki czerwony, dopóki nie zmieniłoby się jego własne pole.
 - `listeners: { onBlur: validateOnBlur }` uruchamia ten sam walidator, gdy pole traci fokus, więc pole pominięte klawiszem Tab pokazuje swój błąd, gdy tylko fokus z niego zejdzie.
 - `noValidate` wyłącza walidację przeglądarki, więc jedynymi błędami są komunikaty Zod.
 
@@ -136,7 +134,7 @@ export const NewsletterForm = (): JSX.Element => {
 - Informacja zwrotna na żywo, która nagradza postęp, np. `PasswordRequirements`, odczytuje wartości bezpośrednio i aktualizuje się od pierwszego naciśnięcia klawisza.
 - Pole zawsze ustawia `aria-describedby` na id swojego błędu, `<input id>-error`. Komponent pola przekazuje to id do `ValidationFieldError`, który renderuje się tylko wtedy, gdy pole jest nieprawidłowe, tak jak robi to `UserTextField` w `src/presentation/components/custom/admin/users/user-text-field.tsx`. Przeglądarki ignorują odwołanie do nieistniejącego elementu, więc prawidłowe pole nie ma opisu. Formularz newslettera powyżej trzyma zamiast tego pod swoim jednowierszowym polem pusty element z tym id, aby wiersz nie zmieniał wysokości, gdy pojawi się błąd.
 - Komunikaty Zod są kluczami tłumaczeń, np. `emailInvalid`. `fieldErrorMessage` bierze pierwszy z nich, a `ValidationFieldError` renderuje `<namespace>.<key>` z pasującym wpisem z `params`, np. `max` (<RepositoryFact name="emailMaxLength" />) dla `emailMaxLength`. Nieistniejący klucz zastępuje `errors.codes.VALIDATION`.
-- Formularz przekazuje do `ValidationFieldError` przestrzeń nazw z komunikatami swojego schematu, np. `course.validations` dla schematów kursów albo `auth.validations` dla schematów z `auth.zod.ts`. Layout lub trasa, które renderują formularz, wymieniają tę przestrzeń nazw w `NAMESPACES`, więc komunikaty są wczytane, zanim pojawi się pierwszy błąd.
+- Formularz przekazuje do `ValidationFieldError` przestrzeń nazw z komunikatami swojego schematu, np. `course.validations` dla schematów kursów albo `auth.validations` dla schematów z `auth.zod.ts`. Layout lub trasa, które renderują formularz, wymieniają tę przestrzeń nazw w `staticData.sharedNamespaces`, więc komunikaty są wczytane, zanim pojawi się pierwszy błąd.
 - Błędy serwera przechodzą przez `useErrorMessage()`: w `onError` mutacji, gdy pokazuje je toast, albo podczas renderowania, gdy formularz pokazuje `error` mutacji nad przyciskiem, bez kopiowania go do stanu.
 
 ## Wysyłka

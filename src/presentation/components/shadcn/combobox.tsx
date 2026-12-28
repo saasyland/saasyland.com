@@ -68,7 +68,7 @@ const ComboboxClear = ({ "aria-label": ariaLabel, className, ...props }: Compone
     }
   }, [state])
 
-  if (state && state.inputValue !== "") {
+  if (state?.inputValue) {
     return (
       <InputGroupButton
         aria-label={ariaLabel ?? t("clear")}
@@ -266,7 +266,13 @@ const ComboboxChipsInput = ({ className, onKeyDown, ...props }: Readonly<InputPr
 
   const handleKeyDown = useCallback<NonNullable<InputProps["onKeyDown"]>>(
     (event) => {
-      if (event.key === "Backspace" && event.currentTarget.value === "" && state && Array.isArray(state.value) && state.value.length > 0) {
+      if (
+        event.key === "Backspace" &&
+        event.currentTarget.value.length === 0 &&
+        state &&
+        Array.isArray(state.value) &&
+        state.value.length > 0
+      ) {
         event.preventDefault()
         state.setValue(state.value.slice(0, DROP_LAST_CHIP_INDEX))
       }

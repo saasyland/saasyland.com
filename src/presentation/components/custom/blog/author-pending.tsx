@@ -1,13 +1,13 @@
 import type { JSX } from "react"
 
-import { AUTHOR_PROFILE } from "~/src/data/blog"
+import { BLOG } from "~/src/modules/_core/constants/blog"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { BlogLabelPending } from "~/src/presentation/components/custom/blog/blog-label-pending"
 import { PostRowsPending } from "~/src/presentation/components/custom/blog/post-rows-pending"
 
-const AUTHOR_PROFILES = Object.values(AUTHOR_PROFILE)
+const AUTHOR_PROFILES = Object.values(BLOG.AUTHOR_PROFILE)
 
 export const AuthorPending = (): JSX.Element => (
   <section aria-busy="true" className="relative">

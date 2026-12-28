@@ -1,25 +1,13 @@
-import { I18N, LOCALE, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { deLocalizePathname, localeLinks, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
-import {
-  type BreadcrumbItem,
-  HOME_BREADCRUMB,
-  NOFOLLOW,
-  OPEN_GRAPH_TYPE,
-  type OpenGraphType,
-  ROBOTS,
-  SCHEMA_CONTEXT,
-  SEARCH_SNIPPET_COLUMNS,
-  SOCIAL_IMAGE,
-  SOCIAL_IMAGE_DIRECTORY,
-  SOCIAL_IMAGE_FORMAT,
-  type StructuredDataNode,
-  WEBSITE_ID,
-  WEB_PAGE_TYPE,
-  type WebPageType,
-} from "~/src/modules/_core/constants/seo"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { SEO } from "~/src/modules/_core/constants/seo"
+import type { Seo } from "~/src/modules/_core/types/seo"
 
+import { totalOf } from "~/src/lib/collections/total"
 import { isUnderPath } from "~/src/lib/navigation/under-path"
 
 import { APP_NAME, APP_URL } from "~/src/presentation/branding"
@@ -40,25 +28,26 @@ const isUnder = ({ href, routes }: { readonly href: string; readonly routes: rea
 export const isNoindexRoute = (href: string): boolean => isUnder({ href, routes: NOINDEX_ROUTES })
 
 export const documentRobots = ({ mode, pathnames }: { readonly mode: string; readonly pathnames: readonly string[] }): string => {
-  if (mode !== ENVIRONMENT.PRODUCTION || pathnames.some((pathname) => isUnder({ href: pathname, routes: HIDDEN_ROUTES }))) {
-    return ROBOTS.NOINDEX_NOFOLLOW
+  if (mode !== ENVIRONMENT.NAME.PRODUCTION || pathnames.some((pathname) => isUnder({ href: pathname, routes: HIDDEN_ROUTES }))) {
+    return SEO.ROBOTS.NOINDEX_NOFOLLOW
   }
 
-  return pathnames.some((pathname) => isNoindexRoute(pathname)) ? ROBOTS.NOINDEX : ROBOTS.FULL_PREVIEWS
+  return pathnames.some((pathname) => isNoindexRoute(pathname)) ? SEO.ROBOTS.NOINDEX : SEO.ROBOTS.FULL_PREVIEWS
 }
 
-export const followAttributes = (href: string): { readonly rel?: typeof NOFOLLOW } => (isNoindexRoute(href) ? { rel: NOFOLLOW } : {})
+export const followAttributes = (href: string): { readonly rel?: typeof SEO.NOFOLLOW } =>
+  isNoindexRoute(href) ? { rel: SEO.NOFOLLOW } : {}
 
-const TITLE_SEPARATORS: Record<SupportedLocale, string> = {
-  [LOCALE.DE_DE]: " – ",
-  [LOCALE.EN_US]: " — ",
-  [LOCALE.ES_ES]: " – ",
-  [LOCALE.FR_FR]: " – ",
-  [LOCALE.IT_IT]: " – ",
-  [LOCALE.JA_JP]: "｜",
-  [LOCALE.PL_PL]: " – ",
-  [LOCALE.PT_BR]: " – ",
-  [LOCALE.UK_UA]: " – ",
+const TITLE_SEPARATORS: Record<I18n["locale"], string> = {
+  [I18N.SUPPORTED_LOCALE.DE_DE]: " – ",
+  [I18N.SUPPORTED_LOCALE.EN_US]: " — ",
+  [I18N.SUPPORTED_LOCALE.ES_ES]: " – ",
+  [I18N.SUPPORTED_LOCALE.FR_FR]: " – ",
+  [I18N.SUPPORTED_LOCALE.IT_IT]: " – ",
+  [I18N.SUPPORTED_LOCALE.JA_JP]: "｜",
+  [I18N.SUPPORTED_LOCALE.PL_PL]: " – ",
+  [I18N.SUPPORTED_LOCALE.PT_BR]: " – ",
+  [I18N.SUPPORTED_LOCALE.UK_UA]: " – ",
 }
 
 const WIDE_CHARACTER = /[\p{Script=Han}\p{Script=Hangul}\u3000-\u30FF\uFF00-\uFF60]/u
@@ -66,20 +55,10 @@ const WIDE_CHARACTER = /[\p{Script=Han}\p{Script=Hangul}\u3000-\u30FF\uFF00-\uFF
 const WIDE_CHARACTER_COLUMNS = 2
 
 export const snippetColumns = (text: string): number =>
-  Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text), ({ segment }) =>
-    WIDE_CHARACTER.test(segment) ? WIDE_CHARACTER_COLUMNS : 1,
-  ).reduce((columns, width) => columns + width, 0)
-
-export interface SearchSnippet {
-  readonly description: string
-  readonly label: string
-  readonly locale: string
-  readonly title: string
-}
-
-export interface LocalizedSnippet extends SearchSnippet {
-  readonly page: string
-}
+  totalOf({
+    rows: [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)],
+    value: ({ segment }) => (WIDE_CHARACTER.test(segment) ? WIDE_CHARACTER_COLUMNS : 1),
+  })
 
 const SNIPPET_FIELDS = ["title", "description"] as const
 
@@ -105,26 +84,32 @@ const columnProblems = ({
   return columns < min && columns > 0 ? [`${label} has a search ${field} of ${columns} columns, fewer than ${min}`] : []
 }
 
-export const snippetLengthProblems = ({ description, label, title }: SearchSnippet): string[] => [
-  ...(description === "" ? [`${label} has no search description`] : []),
-  ...columnProblems({ field: "title", label, max: SEARCH_SNIPPET_COLUMNS.TITLE, min: SEARCH_SNIPPET_COLUMNS.MIN_TITLE, text: title }),
+export const snippetLengthProblems = ({ description, label, title }: Seo["searchSnippet"]): string[] => [
+  ...(description ? [] : [`${label} has no search description`]),
+  ...columnProblems({
+    field: "title",
+    label,
+    max: SEO.SEARCH_SNIPPET_COLUMNS.TITLE,
+    min: SEO.SEARCH_SNIPPET_COLUMNS.MIN_TITLE,
+    text: title,
+  }),
   ...columnProblems({
     field: "description",
     label,
-    max: SEARCH_SNIPPET_COLUMNS.DESCRIPTION,
-    min: SEARCH_SNIPPET_COLUMNS.MIN_DESCRIPTION,
-    text: description,
+    max: SEO.SEARCH_SNIPPET_COLUMNS.DESCRIPTION,
+    min: SEO.SEARCH_SNIPPET_COLUMNS.MIN_DESCRIPTION,
+    text: description ?? "",
   }),
 ]
 
-export const sharedSnippetProblems = (snippets: readonly SearchSnippet[]): string[] =>
+export const sharedSnippetProblems = (snippets: readonly Seo["searchSnippet"][]): string[] =>
   SNIPPET_FIELDS.flatMap((field) =>
     [...Map.groupBy(snippets, (snippet) => `${snippet.locale} ${snippet[field]}`).values()]
       .filter((group) => group.length > 1)
       .map((group) => `${group.map(({ label }) => label).join(", ")} share one search ${field}`),
   )
 
-export const untranslatedSnippetProblems = (snippets: readonly LocalizedSnippet[]): string[] => {
+export const untranslatedSnippetProblems = (snippets: readonly Seo["pageSnippet"][]): string[] => {
   const sources = new Map(snippets.filter(({ locale }) => locale === I18N.DEFAULT_LOCALE).map((snippet) => [snippet.page, snippet]))
 
   return snippets
@@ -138,11 +123,11 @@ export const untranslatedSnippetProblems = (snippets: readonly LocalizedSnippet[
     })
 }
 
-export const toOpenGraphLocale = (locale: SupportedLocale): string => locale.replace("-", "_")
+export const toOpenGraphLocale = (locale: I18n["locale"]): string => locale.replace("-", "_")
 
-const fitsSearchTitle = (title: string): boolean => snippetColumns(title) <= SEARCH_SNIPPET_COLUMNS.TITLE
+const fitsSearchTitle = (title: string): boolean => snippetColumns(title) <= SEO.SEARCH_SNIPPET_COLUMNS.TITLE
 
-export const buildTitle = ({ locale, title }: { readonly locale: SupportedLocale; readonly title: string }): string => {
+export const buildTitle = ({ locale, title }: { readonly locale: I18n["locale"]; readonly title: string }): string => {
   const branded = `${title}${TITLE_SEPARATORS[locale]}${APP_NAME}`
 
   return fitsSearchTitle(branded) ? branded : title
@@ -154,15 +139,7 @@ export const fittingTitle = ({ full, short }: { readonly full: string; readonly 
 export const socialImagePath = (canonicalPath: string): string => {
   const name = canonicalPath === ROUTES.HOME ? HOME_IMAGE_NAME : canonicalPath
 
-  return `${SOCIAL_IMAGE_DIRECTORY}${name}.${SOCIAL_IMAGE_FORMAT}`
-}
-
-export interface ShareImage {
-  readonly alt: string
-  readonly height: number
-  readonly path: string
-  readonly type: string
-  readonly width: number
+  return `${SEO.SOCIAL_IMAGE.DIRECTORY}${name}.${SEO.SOCIAL_IMAGE.FORMAT}`
 }
 
 const socialImage = ({
@@ -172,33 +149,28 @@ const socialImage = ({
   title,
 }: {
   readonly canonicalPath: string
-  readonly locale: SupportedLocale
-  readonly section: string
-  readonly title: string
-}): ShareImage => {
-  const card = { height: SOCIAL_IMAGE.HEIGHT, type: SOCIAL_IMAGE.TYPE, width: SOCIAL_IMAGE.WIDTH }
+  readonly locale: I18n["locale"]
+  readonly section: string | undefined
+  readonly title: string | undefined
+}): Seo["shareImage"] => {
+  const card = { height: SEO.SOCIAL_IMAGE.HEIGHT, type: SEO.SOCIAL_IMAGE.TYPE, width: SEO.SOCIAL_IMAGE.WIDTH }
   if (isRequestRenderedRoute(deLocalizePathname(canonicalPath))) {
-    return { ...card, alt: APP_NAME, path: SOCIAL_IMAGE.SITE_PATH }
+    return { ...card, alt: APP_NAME, path: SEO.SOCIAL_IMAGE.SITE_PATH }
   }
 
-  const text = [title, section, APP_NAME].filter((part) => part !== "")
+  const text = [title, section, APP_NAME].filter(Boolean)
 
   return { ...card, alt: text.join(TITLE_SEPARATORS[locale]), path: socialImagePath(canonicalPath) }
 }
 
-export type PostDates = Readonly<{
-  date: string | Date
-  updated?: string | Date
-}>
-
 export const toIsoDate = (value: string | Date): string => new Date(value).toISOString()
 
-export const postDates = ({ date, updated = date }: PostDates): { readonly modified: string; readonly published: string } => ({
+export const postDates = ({ date, updated = date }: Seo["postDates"]): { readonly modified: string; readonly published: string } => ({
   modified: toIsoDate(updated),
   published: toIsoDate(date),
 })
 
-const articleTimes = (dates: PostDates): { readonly content: string; readonly property: string }[] => {
+const articleTimes = (dates: Seo["postDates"]): { readonly content: string; readonly property: string }[] => {
   const { modified, published } = postDates(dates)
 
   return [
@@ -216,53 +188,29 @@ export const localizedUrl = ({
   pathname,
 }: {
   readonly baseUrl: string
-  readonly locale: SupportedLocale
+  readonly locale: I18n["locale"]
   readonly pathname: string
 }): string => absoluteUrl({ baseUrl, path: localizePathname({ locale, pathname }) })
 
-export interface PageAuthor {
-  readonly name: string
-  readonly pathname: string
-}
-
-const authorMeta = ({ author, locale }: { readonly author: PageAuthor; readonly locale: SupportedLocale }) => [
+const authorMeta = ({ author, locale }: { readonly author: Seo["pageAuthor"]; readonly locale: I18n["locale"] }) => [
   { content: author.name, name: "author" },
   { content: localizedUrl({ baseUrl: APP_URL, locale, pathname: author.pathname }), property: "article:author" },
 ]
 
-export interface PageSequence {
-  readonly next?: string
-  readonly previous?: string
-}
-
-interface SequenceLink {
+const sequenceLinks = ({
+  locale,
+  next,
+  previous,
+}: Seo["pageSequence"] & { readonly locale: I18n["locale"] }): {
   readonly href: string
   readonly rel: "next" | "prev"
-}
-
-const sequenceLinks = ({ locale, next = "", previous = "" }: PageSequence & { readonly locale: SupportedLocale }): SequenceLink[] => {
+}[] => {
   const neighbours = [
     { pathname: previous, rel: "prev" },
     { pathname: next, rel: "next" },
   ] as const
 
-  return neighbours
-    .filter(({ pathname }) => pathname !== "")
-    .map(({ pathname, rel }) => ({ href: `${APP_URL}${localizePathname({ locale, pathname })}`, rel }))
-}
-
-export interface PageHead {
-  readonly author?: PageAuthor
-  readonly dates?: PostDates
-  readonly description?: string
-  readonly image?: ShareImage
-  readonly locale?: SupportedLocale
-  readonly pathname: string
-  readonly robots?: string
-  readonly section?: string
-  readonly sequence?: PageSequence
-  readonly title?: string
-  readonly type?: OpenGraphType
+  return neighbours.flatMap(({ pathname, rel }) => (pathname ? [{ href: `${APP_URL}${localizePathname({ locale, pathname })}`, rel }] : []))
 }
 
 export const buildPageHead = ({
@@ -270,33 +218,38 @@ export const buildPageHead = ({
   dates,
   description = "",
   image,
+  isNoindex = false,
   locale = I18N.DEFAULT_LOCALE,
+  markdown,
   pathname,
-  robots = "",
-  section = "",
+  section,
   sequence = {},
-  title = "",
-  type = OPEN_GRAPH_TYPE.WEBSITE,
-}: PageHead) => {
+  title,
+  type = SEO.OPEN_GRAPH_TYPE.WEBSITE,
+}: Seo["pageHead"]) => {
   const canonicalPath = localizePathname({ locale, pathname })
-  const pageTitle = title === "" ? APP_NAME : buildTitle({ locale, title })
-  const shareTitle = title === "" ? APP_NAME : title
+  const pageTitle = title ? buildTitle({ locale, title }) : APP_NAME
+  const shareTitle = title ?? APP_NAME
   const shareImage = image ?? socialImage({ canonicalPath, locale, section, title })
   const imageUrl = `${APP_URL}${shareImage.path}`
 
   return {
-    links: [...localeLinks({ origin: APP_URL, pathname: canonicalPath }), ...sequenceLinks({ ...sequence, locale })],
+    links: [
+      ...localeLinks({ origin: APP_URL, pathname: canonicalPath }),
+      ...sequenceLinks({ ...sequence, locale }),
+      ...(markdown ? [{ href: `${APP_URL}${markdown}`, rel: "alternate", type: HTTP.CONTENT_TYPE.MARKDOWN }] : []),
+    ],
     meta: [
       { title: pageTitle },
       { content: description, name: "description" },
-      ...(robots === "" ? [] : [{ content: robots, name: "robots" }]),
+      ...(isNoindex ? [{ content: SEO.ROBOTS.NOINDEX, name: "robots" }] : []),
       { content: APP_NAME, property: "og:site_name" },
       { content: shareTitle, property: "og:title" },
       { content: description, property: "og:description" },
       { content: type, property: "og:type" },
       { content: `${APP_URL}${canonicalPath}`, property: "og:url" },
       { content: toOpenGraphLocale(locale), property: "og:locale" },
-      ...(section === "" ? [] : [{ content: section, property: "article:section" }]),
+      ...(section ? [{ content: section, property: "article:section" }] : []),
       ...(dates ? articleTimes(dates) : []),
       ...(author ? authorMeta({ author, locale }) : []),
       { content: imageUrl, property: "og:image" },
@@ -304,7 +257,7 @@ export const buildPageHead = ({
       { content: String(shareImage.width), property: "og:image:width" },
       { content: String(shareImage.height), property: "og:image:height" },
       { content: shareImage.alt, property: "og:image:alt" },
-      { content: SOCIAL_IMAGE.TWITTER_CARD, name: "twitter:card" },
+      { content: SEO.SOCIAL_IMAGE.TWITTER_CARD, name: "twitter:card" },
       { content: shareTitle, name: "twitter:title" },
       { content: description, name: "twitter:description" },
       { content: imageUrl, name: "twitter:image" },
@@ -313,37 +266,15 @@ export const buildPageHead = ({
   }
 }
 
-export interface PageLoaderData {
-  readonly locale: SupportedLocale
-  readonly metadata: { readonly description: string; readonly title: string }
-  readonly robots?: string
-}
-
-export interface RouteHeadContext<LoaderData> {
-  readonly loaderData?: LoaderData
-}
-
-export const pageHead =
-  (pathname: string) =>
-  ({ loaderData }: RouteHeadContext<PageLoaderData | undefined>) => {
-    if (loaderData) {
-      const { locale, metadata, robots = "" } = loaderData
-
-      return buildPageHead({ ...metadata, locale, pathname, robots })
-    }
-
-    return buildPageHead({ pathname })
-  }
-
 export const breadcrumbList = ({
   baseUrl,
   items,
   locale,
 }: {
   readonly baseUrl: string
-  readonly items: readonly BreadcrumbItem[]
-  readonly locale: SupportedLocale
-}): StructuredDataNode => ({
+  readonly items: readonly Seo["breadcrumb"][]
+  readonly locale: I18n["locale"]
+}): Seo["structuredData"] => ({
   "@type": "BreadcrumbList",
   itemListElement: items.map(({ name, pathname }, index) => ({
     "@type": "ListItem",
@@ -352,18 +283,6 @@ export const breadcrumbList = ({
     position: index + 1,
   })),
 })
-
-interface WebPageStructuredDataInput {
-  readonly about?: readonly StructuredDataNode[]
-  readonly breadcrumb: string
-  readonly description: string
-  readonly locale: SupportedLocale
-  readonly mainEntity?: StructuredDataNode
-  readonly parents?: readonly BreadcrumbItem[]
-  readonly pathname: string
-  readonly title: string
-  readonly type?: WebPageType
-}
 
 export const buildWebPageStructuredData = ({
   about = [],
@@ -374,24 +293,24 @@ export const buildWebPageStructuredData = ({
   parents = [],
   pathname,
   title,
-  type = WEB_PAGE_TYPE.WEB_PAGE,
-}: WebPageStructuredDataInput): StructuredDataNode => {
+  type = SEO.WEB_PAGE_TYPE.WEB_PAGE,
+}: Seo["webPage"]): Seo["structuredData"] => {
   const url = localizedUrl({ baseUrl: APP_URL, locale, pathname })
 
   return {
-    "@context": SCHEMA_CONTEXT,
+    "@context": SEO.SCHEMA.CONTEXT,
     "@graph": [
       {
         "@id": url,
         "@type": type,
         description,
         inLanguage: locale,
-        isPartOf: { "@id": WEBSITE_ID },
+        isPartOf: { "@id": SEO.NODE_ID.WEBSITE },
         ...(mainEntity && { mainEntity }),
         name: title,
         url,
       },
-      breadcrumbList({ baseUrl: APP_URL, items: [HOME_BREADCRUMB, ...parents, { name: breadcrumb, pathname }], locale }),
+      breadcrumbList({ baseUrl: APP_URL, items: [SEO.HOME_BREADCRUMB, ...parents, { name: breadcrumb, pathname }], locale }),
       ...about,
     ],
   }

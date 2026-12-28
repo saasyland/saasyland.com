@@ -16,7 +16,7 @@ Füge den Pfad in `src/routes.ts` an seiner alphabetischen Stelle zu `ROUTES` hi
 
 Der Build rendert jeden Pfad vor, außer denen unter `REQUEST_RENDERED_ROUTES` in derselben Datei. Trage den Pfad dort nur ein, wenn die Seite Daten zeigt, die sich zwischen zwei Deployments ändern, wie es bei den Kursseiten der Fall ist.
 
-Gehört die Seite zu einem Feature, das ein Projekt weglassen kann, trage ihre Dateien in `files` dieses Features in `src/lib/features/features.ts` ein und ihren Pfad, etwa `ROUTES.TERMS`, in dessen `names` ([Feature hinzufügen](/docs/guides/add-a-feature)).
+Gehört die Seite zu einem Feature, das ein Projekt weglassen kann, trage ihre Dateien in `files` dieses Features in `src/modules/_core/constants/optional-feature.ts` ein und ihren Pfad, etwa `ROUTES.TERMS`, in dessen `names` ([Feature hinzufügen](/docs/guides/add-a-feature)).
 
 ## 2. Nachrichten schreiben
 
@@ -35,27 +35,15 @@ Lege `messages/<locale>/pages.legal.terms.json` in jeder Sprache an. `metadata` 
 
 ## 3. Routendatei anlegen
 
-Lege `src/routes/_site._marketing.terms.tsx` an. Die Namen, die mit einem Unterstrich beginnen, sind die Layouts und stehen nicht in der Adresse. Die Route enthält die Seitenkomponente, ihren `NAMESPACE`, den Loader, `head` und `pendingComponent`:
+Lege `src/routes/_site._marketing.terms.tsx` an. Die Namen, die mit einem Unterstrich beginnen, sind die Layouts und stehen nicht in der Adresse. Die Route enthält die Seitenkomponente, ihren `staticData`, den Loader, `head` und `pendingComponent`:
 
 ```tsx title="src/routes/_site._marketing.terms.tsx"
-const NAMESPACE = "pages.legal.terms"
-
 export const Route = createFileRoute("/_site/_marketing/terms")({
   component: TermsPage,
 
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-
-    return { locale, metadata }
-  },
-
-  head: pageHead(ROUTES.TERMS),
+  head: pageHead,
   pendingComponent: LegalPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.LEGAL.TERMS },
 })
 ```
 
@@ -65,13 +53,13 @@ export const Route = createFileRoute("/_site/_marketing/terms")({
 
 ## 4. Seite verlinken
 
-Füge die Seite in `src/data/navigation.ts` zu einem Menü hinzu, hier zur rechtlichen Spalte der Fußzeile, und ihre Beschriftung in jeder Sprache zu `messages/<locale>/navigation.legal.json`:
+Füge die Seite in `src/modules/_core/constants/site-navigation.ts` zu einem Menü hinzu, hier zur rechtlichen Spalte der Fußzeile, und ihre Beschriftung in jeder Sprache zu `messages/<locale>/navigation.legal.json`:
 
-```ts title="src/data/navigation.ts"
-      { label: "navigation.legal.footer.terms", to: ROUTES.TERMS },
+```ts title="src/modules/_core/constants/site-navigation.ts"
+        { label: "navigation.legal.footer.terms", to: ROUTES.TERMS },
 ```
 
-Ergänze den Pfad im erwarteten Menü in `src/data/__test__/navigation.website.test.ts`. Ersetzt die Seite eine alte Adresse, trage diese in `MOVED_PAGES` in `src/data/moved-pages.ts` ein.
+Ergänze den Pfad im erwarteten Menü in `src/modules/_core/constants/__test__/navigation.website.test.ts`. Ersetzt die Seite eine alte Adresse, trage diese in `MOVED_PAGES` in `src/modules/_core/constants/moved-pages.ts` ein.
 
 ## 5. Datum für die Sitemap angeben
 
@@ -85,7 +73,7 @@ Der Build schlägt fehl, wenn eine vorgerenderte Seite keinen Eintrag hat und we
 
 ## 6. Seite testen
 
-- Rendere die Route in einem Test, so wie es `src/routes/__test__/marketing-routes.component.test.tsx` für die Seiten in `DOCUMENT_ROUTES` tut.
+- Rendere die Route in einem Test, so wie es `src/routes/__test__/marketing-routes.component.test.tsx` für die Marketingseiten tut.
 - Trage den Pfad in `e2e/data/<feature>.pages.ts` ein. Die Specs für Barrierefreiheit und Navigation öffnen jede Seite, die dort steht.
 - Trage ihn in `CONTENT_PAGES` in `e2e/specs/content-pages.spec.ts` ein, das Position und Schrift der Titel vergleicht, und in `PAGES` in `e2e/specs/small-phone.spec.ts`, das ihn in jeder Sprache auf einem kleinen Smartphone öffnet.
 - Führe `bun run check`, `bun run test:coverage` und `bun run build:test` aus, danach diese Browser-Specs.

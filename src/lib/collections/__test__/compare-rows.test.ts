@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
 import { compareRows } from "~/src/lib/collections/compare-rows"
 
-const FIRST = { id: "first", position: 1, title: { "en-US": "First", "pl-PL": "Pierwszy" } }
-const SECOND = { id: "second", position: 2, title: { "en-US": "Second" } }
-const THIRD = { id: "third", position: 3, title: { "en-US": "Third" } }
+const FIRST = { id: "first", position: 1, title: { [I18N.SUPPORTED_LOCALE.EN_US]: "First", [I18N.SUPPORTED_LOCALE.PL_PL]: "Pierwszy" } }
+const SECOND = { id: "second", position: 2, title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Second" } }
+const THIRD = { id: "third", position: 3, title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Third" } }
 
-const SAME = { fields: { title: { "en-US": "First", "pl-PL": "Pierwszy" } }, id: "first" }
-const EDITED = { fields: { title: { "en-US": "Second, revised" } }, id: "second" }
-const ADDED = { fields: { title: { "en-US": "Fourth" } }, id: "fourth" }
+const SAME = { fields: { title: { [I18N.SUPPORTED_LOCALE.EN_US]: "First", [I18N.SUPPORTED_LOCALE.PL_PL]: "Pierwszy" } }, id: "first" }
+const EDITED = { fields: { title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Second, revised" } }, id: "second" }
+const ADDED = { fields: { title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Fourth" } }, id: "fourth" }
 
 describe(compareRows, () => {
   it("answers what to create, update and leave alone, and keeps the rows nobody asked for", () => {

@@ -3,14 +3,14 @@ import { createServerFn } from "@tanstack/react-start"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
-import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
-import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 import { fromMinorUnits } from "~/src/modules/_core/utils/currency"
-import { LICENSE_QUERY_KEYS } from "~/src/modules/license/license.constants"
+import { upgradePrice } from "~/src/modules/license/license.checkout"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
-import { upgradePrice } from "~/src/modules/license/license.upgrade-price"
-import { canUpgrade } from "~/src/modules/license/license.upgrades"
+import { canUpgrade } from "~/src/modules/license/license.utils"
 import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 
@@ -35,10 +35,10 @@ export const getUpgradePrice = createServerFn({ method: "GET" })
       return {
         outcome: READ_OUTCOME.READY,
         upgrade: {
-          amount: fromMinorUnits({ currency: DEFAULT_CURRENCY_CODE, minorUnits: amount }),
-          credit: fromMinorUnits({ currency: DEFAULT_CURRENCY_CODE, minorUnits: credit }),
+          amount: fromMinorUnits({ currency: DEFAULT_CURRENCY.CODE, minorUnits: amount }),
+          credit: fromMinorUnits({ currency: DEFAULT_CURRENCY.CODE, minorUnits: credit }),
           fromTier,
-          price: fromMinorUnits({ currency: DEFAULT_CURRENCY_CODE, minorUnits: price }),
+          price: fromMinorUnits({ currency: DEFAULT_CURRENCY.CODE, minorUnits: price }),
         },
       } as const
     }
@@ -49,4 +49,4 @@ export const getUpgradePrice = createServerFn({ method: "GET" })
   })
 
 export const upgradePriceQuery = ({ tier }: License["getUpgradePrice"]) =>
-  queryOptions({ queryFn: () => getUpgradePrice({ data: { tier } }), queryKey: [...LICENSE_QUERY_KEYS.UPGRADE_PRICE, tier] })
+  queryOptions({ queryFn: () => getUpgradePrice({ data: { tier } }), queryKey: [...LICENSE.QUERY_KEYS.UPGRADE_PRICE, tier] })

@@ -1,11 +1,12 @@
-import { LOCALE, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { GERMAN_GLOSSARY } from "~/src/modules/_core/constants/german-glossary"
+import { POLISH_GLOSSARY } from "~/src/modules/_core/constants/polish-glossary"
+import { TRANSLATIONS } from "~/src/modules/_core/constants/translations"
+import type { Translations } from "~/src/modules/_core/types/translations"
 
 import { firstDifference } from "~/src/lib/collections/sort-order"
 import { capitalized } from "~/src/lib/translations/capitalized"
-import { GERMAN_NAMES, GERMAN_PHRASES, GERMAN_TERMS } from "~/src/lib/translations/german-glossary"
-import { POLISH_NAMES, POLISH_PHRASES, POLISH_TERMS } from "~/src/lib/translations/polish-glossary"
-
-export const STEM_MARK = "|"
 
 const WORD_SEPARATOR = " "
 const ENDING = String.raw`[\p{Ll}\p{M}']*`
@@ -18,37 +19,15 @@ const LOWERCASE_START = /^\p{Ll}/u
 const UPPERCASE_START = /^\p{Lu}/u
 const COMPOUND_JOINER = "-"
 
-type GlossaryRow = readonly [meaning: string, preferred: readonly string[], never: readonly string[]]
+export const neverTermText = (term: string): string => term.replaceAll(TRANSLATIONS.STEM_MARK, "")
 
-type Quotation = readonly [open: string, close: string]
+const wordPattern = (word: string): string => {
+  if (word.includes(TRANSLATIONS.STEM_MARK)) {
+    return `${RegExp.escape(word.slice(0, word.indexOf(TRANSLATIONS.STEM_MARK)))}${ENDING}`
+  }
 
-export interface GlossaryTerm {
-  readonly meaning: string
-  readonly never: string
-  readonly pattern: RegExp
-  readonly preferred: readonly string[]
+  return RegExp.escape(word)
 }
-
-export interface GlossaryMatch {
-  readonly index: number
-  readonly term: GlossaryTerm
-  readonly word: string
-}
-
-export interface Glossary {
-  readonly checkedTerms: readonly GlossaryTerm[]
-  readonly contextTerms: readonly string[]
-  readonly englishNote: string
-  readonly language: string
-  readonly locale: SupportedLocale
-  readonly quotations: readonly Quotation[]
-  readonly rows: readonly GlossaryRow[]
-}
-
-export const neverTermText = (term: string): string => term.replaceAll(STEM_MARK, "")
-
-const wordPattern = (word: string): string =>
-  word.includes(STEM_MARK) ? `${RegExp.escape(word.slice(0, word.indexOf(STEM_MARK)))}${ENDING}` : RegExp.escape(word)
 
 const wordsPattern = (term: string): string =>
   term
@@ -85,12 +64,13 @@ const neverPattern = ({ preferred, term }: { readonly preferred: readonly string
   return termPattern({ term })
 }
 
-const glossary = ({ rows, ...language }: Omit<Glossary, "checkedTerms" | "contextTerms">): Glossary => {
+const glossary = ({ rows, ...language }: Omit<Translations["glossary"], "checkedTerms" | "contextTerms">): Translations["glossary"] => {
   const preferredTerms = rows.flatMap(([, preferred]) => preferred)
   const neverTerms = rows.flatMap(([meaning, preferred, never]) =>
     never.map((term) => ({ meaning, never: neverTermText(term), pattern: neverPattern({ preferred: preferredTerms, term }), preferred })),
   )
-  const isPreferredElsewhere = ({ pattern }: GlossaryTerm): boolean => preferredTerms.some((text) => text.search(pattern) >= 0)
+  const isPreferredElsewhere = ({ pattern }: Translations["glossaryTerm"]): boolean =>
+    preferredTerms.some((text) => text.search(pattern) >= 0)
 
   return {
     ...language,
@@ -100,34 +80,38 @@ const glossary = ({ rows, ...language }: Omit<Glossary, "checkedTerms" | "contex
   }
 }
 
-export const GERMAN_GLOSSARY = glossary({
+export const germanGlossary = glossary({
   englishNote: "engl.",
   language: "German",
-  locale: LOCALE.DE_DE,
+  locale: I18N.SUPPORTED_LOCALE.DE_DE,
   quotations: [
     ["„", "“"],
     ["‚", "‘"],
   ],
-  rows: [...GERMAN_TERMS, ...GERMAN_NAMES, ...GERMAN_PHRASES],
+  rows: [...GERMAN_GLOSSARY.TERMS, ...GERMAN_GLOSSARY.NAMES, ...GERMAN_GLOSSARY.PHRASES],
 })
 
-export const POLISH_GLOSSARY = glossary({
+export const polishGlossary = glossary({
   englishNote: "ang.",
   language: "Polish",
-  locale: LOCALE.PL_PL,
+  locale: I18N.SUPPORTED_LOCALE.PL_PL,
   quotations: [["„", "”"]],
-  rows: [...POLISH_TERMS, ...POLISH_NAMES, ...POLISH_PHRASES],
+  rows: [...POLISH_GLOSSARY.TERMS, ...POLISH_GLOSSARY.NAMES, ...POLISH_GLOSSARY.PHRASES],
 })
 
-export const GLOSSARIES = [GERMAN_GLOSSARY, POLISH_GLOSSARY]
+export const glossaries = [germanGlossary, polishGlossary]
 
 export const glossaryMatches = ({
   glossary: { checkedTerms },
   text,
 }: {
-  readonly glossary: Glossary
+  readonly glossary: Translations["glossary"]
   readonly text: string
-}): GlossaryMatch[] => {
+}): {
+  readonly index: number
+  readonly term: Translations["glossaryTerm"]
+  readonly word: string
+}[] => {
   const readable = text.replaceAll(TYPOGRAPHIC_APOSTROPHE, "'")
   const matches = checkedTerms
     .flatMap((term) =>

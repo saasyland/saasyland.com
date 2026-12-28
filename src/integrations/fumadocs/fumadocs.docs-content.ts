@@ -1,10 +1,9 @@
 import { docsPages } from "~/src/integrations/fumadocs/fumadocs.collections"
+import type { Fumadocs } from "~/src/integrations/fumadocs/fumadocs.types"
 
-export type CompiledDocsContent = Awaited<ReturnType<NonNullable<ReturnType<typeof docsPages.getPage>>["load"]>>
+const loaded = new Map<string, Fumadocs["docsContent"]>()
 
-const loaded = new Map<string, CompiledDocsContent>()
-
-export const loadDocsContent = (path: string): Promise<CompiledDocsContent> => {
+export const loadDocsContent = (path: string): Promise<Fumadocs["docsContent"]> => {
   const page = docsPages.getPage(path)
   if (page) {
     return page.load()
@@ -13,7 +12,7 @@ export const loadDocsContent = (path: string): Promise<CompiledDocsContent> => {
   throw new Error(`No compiled docs page at ${path}`)
 }
 
-export const loadedDocsContent = (path: string): CompiledDocsContent | undefined => loaded.get(path)
+export const loadedDocsContent = (path: string): Fumadocs["docsContent"] | undefined => loaded.get(path)
 
 export const preloadDocsContent = async (path: string): Promise<void> => {
   loaded.set(path, await loadDocsContent(path))

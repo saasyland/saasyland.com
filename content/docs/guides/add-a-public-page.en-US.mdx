@@ -16,7 +16,7 @@ Add the path to `ROUTES` in `src/routes.ts`, in its alphabetical place:
 
 The build prerenders every path except those under `REQUEST_RENDERED_ROUTES` in the same file. Add the path there only when the page shows data that changes between two deploys, as the course pages do.
 
-When the page belongs to a feature that a project can leave out, add its files to that feature's `files` in `src/lib/features/features.ts` and its path, such as `ROUTES.TERMS`, to its `names` ([Add a feature](/docs/guides/add-a-feature)).
+When the page belongs to a feature that a project can leave out, add its files to that feature's `files` in `src/modules/_core/constants/optional-feature.ts` and its path, such as `ROUTES.TERMS`, to its `names` ([Add a feature](/docs/guides/add-a-feature)).
 
 ## 2. Write the messages
 
@@ -35,27 +35,15 @@ Create `messages/<locale>/pages.legal.terms.json` in every locale. `metadata` is
 
 ## 3. Create the route file
 
-Create `src/routes/_site._marketing.terms.tsx`. The names that start with an underscore are the layouts and do not appear in the address. The route holds the page component, its `NAMESPACE`, the loader, `head` and `pendingComponent`:
+Create `src/routes/_site._marketing.terms.tsx`. The names that start with an underscore are the layouts and do not appear in the address. The route holds the page component, its `staticData`, the loader, `head` and `pendingComponent`:
 
 ```tsx title="src/routes/_site._marketing.terms.tsx"
-const NAMESPACE = "pages.legal.terms"
-
 export const Route = createFileRoute("/_site/_marketing/terms")({
   component: TermsPage,
 
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-
-    return { locale, metadata }
-  },
-
-  head: pageHead(ROUTES.TERMS),
+  head: pageHead,
   pendingComponent: LegalPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.LEGAL.TERMS },
 })
 ```
 
@@ -65,13 +53,13 @@ export const Route = createFileRoute("/_site/_marketing/terms")({
 
 ## 4. Link the page
 
-Add the page to a menu in `src/data/navigation.ts`, here to the footer's legal column, and its label to `messages/<locale>/navigation.legal.json` in every locale:
+Add the page to a menu in `src/modules/_core/constants/site-navigation.ts`, here to the footer's legal column, and its label to `messages/<locale>/navigation.legal.json` in every locale:
 
-```ts title="src/data/navigation.ts"
-      { label: "navigation.legal.footer.terms", to: ROUTES.TERMS },
+```ts title="src/modules/_core/constants/site-navigation.ts"
+        { label: "navigation.legal.footer.terms", to: ROUTES.TERMS },
 ```
 
-Add the path to the expected menu in `src/data/__test__/navigation.website.test.ts`. When the page replaces an old address, add that address to `MOVED_PAGES` in `src/data/moved-pages.ts`.
+Add the path to the expected menu in `src/modules/_core/constants/__test__/navigation.website.test.ts`. When the page replaces an old address, add that address to `MOVED_PAGES` in `src/modules/_core/constants/moved-pages.ts`.
 
 ## 5. Date it in the sitemap
 
@@ -85,7 +73,7 @@ The build fails when a prerendered page has no entry, and when no commit has cha
 
 ## 6. Test it
 
-- Render the route in a test, as `src/routes/__test__/marketing-routes.component.test.tsx` does for the pages in `DOCUMENT_ROUTES`.
+- Render the route in a test, as `src/routes/__test__/marketing-routes.component.test.tsx` does for the marketing pages.
 - Add the path to `e2e/data/<feature>.pages.ts`. The accessibility and navigation specs open every page listed there.
 - Add it to `CONTENT_PAGES` in `e2e/specs/content-pages.spec.ts`, which compares the place and type of the titles, and to `PAGES` in `e2e/specs/small-phone.spec.ts`, which opens it on a small phone in every locale.
 - Run `bun run check`, `bun run test:coverage` and `bun run build:test`, then these browser specs.

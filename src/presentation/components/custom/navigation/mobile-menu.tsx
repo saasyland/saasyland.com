@@ -5,24 +5,25 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { useSectionLink } from "~/src/hooks/use-section-link"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { useSectionLink } from "~/src/hooks/site/use-section-link"
 
 import { closeMobileMenu } from "~/src/lib/navigation/mobile-menu"
 
 import { LocaleSelect } from "~/src/presentation/components/custom/locale/locale-select"
-import { ctaVariants } from "~/src/presentation/components/custom/navigation/cta-link"
 import { HomeLink } from "~/src/presentation/components/custom/navigation/home-link"
 import { MobileMenuButton } from "~/src/presentation/components/custom/navigation/mobile-menu-button"
 import { MobileMenuLinks } from "~/src/presentation/components/custom/navigation/mobile-menu-links"
 import { MobileMenuPanel } from "~/src/presentation/components/custom/navigation/mobile-menu-panel"
 
+import { ctaVariants } from "~/src/presentation/styles/classes/cta"
+
 import { ROUTES } from "~/src/routes"
 
 export const MobileMenu = (): JSX.Element => {
   const t = useTranslations("components.custom.navigation")
-  const startBuilding = useSectionLink({ hash: MARKETING_SECTION_IDS.PRICING, onClick: closeMobileMenu, to: ROUTES.HOME })
+  const startBuilding = useSectionLink({ hash: ELEMENT_IDS.MARKETING_SECTION.PRICING, onClick: closeMobileMenu, to: ROUTES.HOME })
 
   return (
     <MobileMenuPanel>

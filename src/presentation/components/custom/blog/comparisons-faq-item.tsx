@@ -3,6 +3,8 @@ import type { JSX, ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import { BLOG } from "~/src/modules/_core/constants/blog"
+
 import { blogPostLink } from "~/src/lib/blog/blog-link"
 
 import { FaqItem } from "~/src/presentation/components/custom/faq/faq-item"
@@ -11,22 +13,8 @@ import { ROUTES } from "~/src/routes"
 
 const FAQ_ID = "compare"
 
-export const COMPARISON_FAQ_POSTS = {
-  auth: "better-auth-vs-clerk-vs-authjs",
-  betterTStack: "better-t-stack-vs-saas-starter-kit",
-  boilerplates: "best-saas-boilerplates-and-starter-kits",
-  framework: "tanstack-start-vs-nextjs-for-saas",
-  hosting: "vercel-vs-cloudflare",
-  kits: "best-tanstack-start-saas-starter-kits",
-  makerkit: "makerkit-alternative-for-engineers",
-  openSaas: "saasy-land-vs-open-saas",
-  payments: "polar-vs-stripe-vs-lemon-squeezy",
-  shipfast: "shipfast-alternative-for-engineers",
-  supastarter: "supastarter-alternative",
-} as const
-
 const POST_LINKS = Object.fromEntries(
-  Object.entries(COMPARISON_FAQ_POSTS).map(([tag, slug]) => [
+  Object.entries(BLOG.COMPARISON_FAQ_POSTS).map(([tag, slug]) => [
     tag,
     (chunks: ReactNode) => (
       <Link

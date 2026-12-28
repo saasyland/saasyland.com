@@ -16,12 +16,12 @@ import {
 } from "@saasyland/stack"
 import { describe, expect, it } from "vite-plus/test"
 
-import { CLI_TEMPLATE_SUPPORT } from "~/src/data/cli"
+import { CLI } from "~/src/modules/_core/constants/cli"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 
 import { resolveCliAnswers } from "~/src/lib/cli/cli"
 import {
   cliArrivingOptions,
-  cliComingMarkId,
   cliOptionGroups,
   cliOptionState,
   cliParentChoice,
@@ -30,9 +30,7 @@ import {
 } from "~/src/lib/cli/cli-configurator"
 import { present } from "~/src/lib/testing/lib/present"
 
-const IDS = { arriving: "arriving", coming: "coming", note: "note" }
-
-const OPENING_ANSWERS = resolveCliAnswers({ selection: {}, supported: CLI_TEMPLATE_SUPPORT.choices })
+const OPENING_ANSWERS = resolveCliAnswers({ selection: {}, supported: CLI.TEMPLATE_SUPPORT.choices })
 
 const choiceOf = (choiceId: string): Stack["choice"] => {
   const choice = present(STACK_CHOICES.find((candidate) => candidate.id === choiceId))
@@ -59,7 +57,7 @@ const stateOf = ({
   readonly answers?: Stack["partialAnswers"]
   readonly choiceId: string
   readonly optionId: string
-}): ReturnType<typeof cliOptionState> => cliOptionState({ answers, choiceId, ids: IDS, option: optionOf({ choiceId, optionId }) })
+}): ReturnType<typeof cliOptionState> => cliOptionState({ answers, choiceId, option: optionOf({ choiceId, optionId }) })
 
 describe("CLI configurator helpers", () => {
   it("keeps only the extras the templates generate and the answers allow", () => {
@@ -67,10 +65,6 @@ describe("CLI configurator helpers", () => {
 
     expect(keepCliExtras({ answers: OPENING_ANSWERS, extras: STACK_EXTRAS })).toStrictEqual(generated)
     expect(keepCliExtras({ answers: { ...OPENING_ANSWERS, auth: AUTH.NONE }, extras: STACK_EXTRAS })).toStrictEqual([])
-  })
-
-  it("names the coming mark after the coming legend", () => {
-    expect(cliComingMarkId(IDS.coming)).toBe(`${IDS.coming}-mark`)
   })
 
   it("lists the frameworks under the UI library and no other question under another", () => {
@@ -116,7 +110,7 @@ describe("CLI configurator option state", () => {
 
   it("disables an option the templates do not generate yet and points it at the coming legend", () => {
     expect(stateOf({ choiceId: CHOICE.FRAMEWORK, optionId: FRAMEWORK.NEXT })).toStrictEqual({
-      describedBy: IDS.coming,
+      describedBy: ELEMENT_IDS.CLI_COMING,
       isComing: true,
       isDisabled: true,
       isRuledOut: false,
@@ -128,15 +122,20 @@ describe("CLI configurator option state", () => {
   it("disables an option whose combination with the current answers is arriving, without striking it through", () => {
     expect(
       stateOf({ answers: { ...OPENING_ANSWERS, deployment: DEPLOYMENT.SELF }, choiceId: CHOICE.ORM, optionId: ORM.PRISMA }),
-    ).toStrictEqual({ describedBy: IDS.arriving, isComing: false, isDisabled: true, isRuledOut: false })
+    ).toStrictEqual({
+      describedBy: `${ELEMENT_IDS.CLI_ARRIVING}-${CHOICE.ORM}-${ORM.PRISMA}`,
+      isComing: false,
+      isDisabled: true,
+      isRuledOut: false,
+    })
   })
 
   it("strikes through an option an answer rules out and points it at the question's note after the coming legend", () => {
     expect(
       stateOf({ answers: { ...OPENING_ANSWERS, architecture: ARCHITECTURE.MONOLITH }, choiceId: CHOICE.API, optionId: API.HONO }),
-    ).toStrictEqual({ describedBy: IDS.note, isComing: false, isDisabled: true, isRuledOut: true })
+    ).toStrictEqual({ describedBy: `${ELEMENT_IDS.CLI_NOTE}-${CHOICE.API}`, isComing: false, isDisabled: true, isRuledOut: true })
     expect(stateOf({ choiceId: CHOICE.RUNTIME, optionId: RUNTIME.BUN })).toStrictEqual({
-      describedBy: `${IDS.coming} ${IDS.note}`,
+      describedBy: `${ELEMENT_IDS.CLI_COMING} ${ELEMENT_IDS.CLI_NOTE}-${CHOICE.RUNTIME}`,
       isComing: true,
       isDisabled: true,
       isRuledOut: true,
@@ -145,7 +144,7 @@ describe("CLI configurator option state", () => {
 
   it("disables a framework of another library without striking it through, since its group says why", () => {
     expect(stateOf({ choiceId: CHOICE.FRAMEWORK, optionId: FRAMEWORK.NUXT })).toStrictEqual({
-      describedBy: `${IDS.coming} ${IDS.note}`,
+      describedBy: `${ELEMENT_IDS.CLI_COMING} ${ELEMENT_IDS.CLI_NOTE}-${CHOICE.FRAMEWORK}`,
       isComing: true,
       isDisabled: true,
       isRuledOut: false,

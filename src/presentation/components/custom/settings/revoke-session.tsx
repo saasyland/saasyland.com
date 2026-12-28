@@ -4,13 +4,13 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import type { AuthActiveSession } from "~/src/integrations/better-auth/auth.types"
+import type { Auth } from "~/src/integrations/better-auth/auth.types"
 
-import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
+import { SESSION } from "~/src/modules/session/session.constants"
 import { revokeSessionMutation } from "~/src/modules/session/use-cases/revoke-session"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
-import { useSessionDeviceName } from "~/src/hooks/use-session-device-name"
+import { useSessionDeviceName } from "~/src/hooks/auth/use-session-device-name"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { AlertDialogTrigger } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
@@ -20,7 +20,7 @@ import { ConfirmDialog } from "~/src/presentation/components/custom/feedback/con
 import { SETTINGS_ACTIONS_CLASS } from "~/src/presentation/styles/classes/settings"
 
 interface RevokeSessionProps {
-  readonly session: AuthActiveSession
+  readonly session: Auth["activeSession"]
 }
 
 export const RevokeSession = ({ session }: RevokeSessionProps): JSX.Element => {
@@ -40,7 +40,7 @@ export const RevokeSession = ({ session }: RevokeSessionProps): JSX.Element => {
     },
 
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEYS.ALL })
+      await queryClient.invalidateQueries({ queryKey: SESSION.QUERY_KEYS.ALL })
       toast.success(t("revoked"))
     },
   })

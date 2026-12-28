@@ -4,9 +4,9 @@ import { X } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { useEditorLesson } from "~/src/hooks/use-editor-lesson"
-import { useErrorMessage } from "~/src/hooks/use-error-message"
-import { useVideoUpload } from "~/src/hooks/use-video-upload"
+import { useEditorLesson } from "~/src/hooks/courses/use-editor-lesson"
+import { useVideoUpload } from "~/src/hooks/courses/use-video-upload"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { attemptAsync } from "~/src/lib/errors/result"
 

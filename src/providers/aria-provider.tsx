@@ -3,8 +3,8 @@ import { type JSX, type PropsWithChildren, useCallback } from "react"
 import { useRouter } from "@tanstack/react-router"
 import { I18nProvider, type RouterConfig, RouterProvider } from "react-aria-components"
 
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 import { localizeHref } from "~/src/integrations/use-intl/i18n.paths"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 export const AriaProvider = ({ children }: PropsWithChildren): JSX.Element => {
   const router = useRouter()

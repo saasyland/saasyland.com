@@ -6,9 +6,9 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
-import { USER_STATUS } from "~/src/modules/user/user.constants"
+import { USER } from "~/src/modules/user/user.constants"
 import { getUserInitials, getUserStatus } from "~/src/modules/user/user.utils"
 
 import { Avatar, AvatarFallback, AvatarImage } from "~/src/presentation/components/shadcn/avatar"
@@ -27,7 +27,7 @@ import { ROUTES } from "~/src/routes"
 export const NewestUsers = (): JSX.Element => {
   const t = useTranslations("pages.admin.dashboard.users")
 
-  const { data, dataUpdatedAt } = useSuspenseQuery(getUsersPageQuery({ pageSize: PREVIEW_PAGE_SIZE }))
+  const { data, dataUpdatedAt } = useSuspenseQuery(getUsersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW }))
 
   return (
     <Card>
@@ -53,7 +53,7 @@ export const NewestUsers = (): JSX.Element => {
                   <span className="truncate text-spec text-muted-foreground">{user.email}</span>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1">
-                  {status !== USER_STATUS.ACTIVE && <UserStatusBadge status={status} />}
+                  {status !== USER.STATUS.ACTIVE && <UserStatusBadge status={status} />}
                   <RelativeTime className="text-spec text-muted-foreground" date={user.createdAt} now={dataUpdatedAt} />
                 </div>
               </li>

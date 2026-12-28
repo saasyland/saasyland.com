@@ -3,19 +3,20 @@ import { act, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { AppError } from "~/src/modules/_core/utils/errors"
-import { NEWSLETTER_SUBSCRIBER_MUTATION_KEYS } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { getNewsletterSubscriptionQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscription"
 import type { setNewsletterSubscriptionMutation } from "~/src/modules/newsletter-subscriber/use-cases/set-newsletter-subscription"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-import { renderWithRouter } from "~/src/lib/testing/lib/render"
+import { renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { NewsletterCard } from "~/src/presentation/components/custom/newsletter/newsletter-card"
 
@@ -23,17 +24,11 @@ import labels from "~/messages/en-US/components.custom.newsletter-card.json"
 import errorsMessages from "~/messages/en-US/errors.json"
 
 const setSubscription = vi.hoisted(() => vi.fn<NonNullable<typeof setNewsletterSubscriptionMutation.mutationFn>>())
-const messages = getTestMessages("en-US")
+const messages = getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)
 
 vi.mock(import("~/src/modules/newsletter-subscriber/use-cases/set-newsletter-subscription"), () => ({
-  setNewsletterSubscriptionMutation: { mutationFn: setSubscription, mutationKey: NEWSLETTER_SUBSCRIBER_MUTATION_KEYS.SET_SUBSCRIPTION },
+  setNewsletterSubscriptionMutation: { mutationFn: setSubscription, mutationKey: NEWSLETTER_SUBSCRIBER.MUTATION_KEYS.SET_SUBSCRIPTION },
 }))
-
-const unconfirmedSession = () => {
-  const session = createAuthSessionFixture()
-
-  return { ...session, user: { ...session.user, emailVerified: false } }
-}
 
 const renderCard = ({ isSubscribed = false, session = createAuthSessionFixture() } = {}) => {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } })
@@ -44,7 +39,7 @@ const renderCard = ({ isSubscribed = false, session = createAuthSessionFixture()
   renderWithRouter({
     queryClient,
     ui: (
-      <IntlProvider locale="en-US" messages={messages}>
+      <IntlProvider locale={I18N.SUPPORTED_LOCALE.EN_US} messages={messages}>
         <NewsletterCard />
       </IntlProvider>
     ),
@@ -59,10 +54,6 @@ beforeEach(() => {
   setSubscription.mockReset()
   vi.spyOn(toast, "success").mockReturnValue(0)
   vi.spyOn(toast, "error").mockReturnValue(0)
-})
-
-afterEach(() => {
-  vi.restoreAllMocks()
 })
 
 describe("newsletter card", () => {
@@ -83,7 +74,7 @@ describe("newsletter card", () => {
       expect(toast.success).toHaveBeenCalledWith(labels.subscribed)
     })
 
-    expect(setSubscription).toHaveBeenCalledExactlyOnceWith({ isSubscribed: true, locale: "en-US" }, expect.anything())
+    expect(setSubscription).toHaveBeenCalledExactlyOnceWith({ isSubscribed: true, locale: I18N.SUPPORTED_LOCALE.EN_US }, expect.anything())
     expect(subscriptionRequest).toHaveBeenCalledWith(expect.objectContaining({ queryKey: getNewsletterSubscriptionQuery.queryKey }))
     expect(buildLogSwitch()).toBeChecked()
     expect(buildLogSwitch()).toBeEnabled()
@@ -129,7 +120,7 @@ describe("newsletter card", () => {
   })
 
   it("asks an account with an unconfirmed address to confirm it before the build log can be turned on", () => {
-    renderCard({ session: unconfirmedSession() })
+    renderCard({ session: createAuthSessionFixture({ emailVerified: false }) })
 
     expect(buildLogSwitch()).toBeDisabled()
     expect(buildLogSwitch()).not.toBeChecked()
@@ -138,7 +129,7 @@ describe("newsletter card", () => {
 
   it("lets an account with an unconfirmed address that is on the list turn the build log off", async () => {
     setSubscription.mockResolvedValue({ isSubscribed: false })
-    const { user } = renderCard({ isSubscribed: true, session: unconfirmedSession() })
+    const { user } = renderCard({ isSubscribed: true, session: createAuthSessionFixture({ emailVerified: false }) })
 
     expect(buildLogSwitch()).toHaveAccessibleDescription(labels.delivery)
 
@@ -148,6 +139,6 @@ describe("newsletter card", () => {
       expect(toast.success).toHaveBeenCalledWith(labels.unsubscribed)
     })
 
-    expect(setSubscription).toHaveBeenCalledExactlyOnceWith({ isSubscribed: false, locale: "en-US" }, expect.anything())
+    expect(setSubscription).toHaveBeenCalledExactlyOnceWith({ isSubscribed: false, locale: I18N.SUPPORTED_LOCALE.EN_US }, expect.anything())
   })
 })

@@ -12,9 +12,12 @@ import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import process from "node:process"
 import { isDeepStrictEqual } from "node:util"
-import * as zod from "zod"
 
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
+
+import { CHECKS } from "~/src/modules/_core/constants/checks"
+import { checksZodSchemas } from "~/src/modules/_core/zod/checks"
 
 import { abbreviationHyphenProblems } from "~/src/lib/checks/abbreviation-hyphens"
 import { numberHyphenProblems } from "~/src/lib/checks/number-hyphens"
@@ -41,16 +44,12 @@ const TRANSLATION_MARKER_PATTERN = /ZXQ\d+QXZ|<ph\d+|▁|\{"translation":/u
 const PATH_PATTERN = /(?<![\w./-])\.?[a-z0-9][\w.@-]*\/[\w.@/-]*/gu
 const COMMAND_PATTERN = /\b(?:bun run|bunx|npx|vp) [\w@][\w:@./-]*[\w/]/gu
 
-const messageTreeSchema = zod.record(zod.string(), zod.unknown())
-
-const flatten = ({ node, prefix = "" }: { readonly node: unknown; readonly prefix?: string }): [string, string][] => {
+const flatten = ({ node, path }: { readonly node: unknown; readonly path: readonly string[] }): [string, string][] => {
   if (typeof node === "string") {
-    return [[prefix, node]]
+    return [[path.join("."), node]]
   }
 
-  return Object.entries(messageTreeSchema.parse(node)).flatMap(([key, value]) =>
-    flatten({ node: value, prefix: prefix === "" ? key : `${prefix}.${key}` }),
-  )
+  return Object.entries(checksZodSchemas.messageTree.parse(node)).flatMap(([key, value]) => flatten({ node: value, path: [...path, key] }))
 }
 
 const readMessages = ({
@@ -59,12 +58,12 @@ const readMessages = ({
   root,
 }: {
   readonly file: string
-  readonly locale: string
+  readonly locale: I18n["locale"]
   readonly root: string
 }): [string, string][] => {
   const path = join(root, MESSAGES_DIR, locale, file)
 
-  return flatten({ node: JSON.parse(readFileSync(path, "utf8")) })
+  return flatten({ node: JSON.parse(readFileSync(path, "utf8")), path: [] })
 }
 
 const nestedIn = (node: MessageFormatElement): (readonly MessageFormatElement[])[] => {
@@ -118,7 +117,7 @@ const numberProbesOf = (nodes: readonly MessageFormatElement[]): string[] => {
 const codeOf = (text: string): string[] => [...(text.match(PATH_PATTERN) ?? []), ...(text.match(COMMAND_PATTERN) ?? [])]
 
 interface TranslatedMessage {
-  readonly locale: SupportedLocale
+  readonly locale: I18n["locale"]
   readonly original: string
   readonly value: string
 }
@@ -178,11 +177,8 @@ export const messageFormatProblems = (root = process.cwd()): string[] =>
       )
     })
 
-export const MESSAGE_FORMATS_PASSED =
-  "✅ Every translated message parses, preserves its ICU arguments, rich-text tags, paths and commands, puts a no-break space wherever its locale needs one, wherever a number, a separator or a dash must not start or end a line apart from its word and inside every product name, puts no space before a percent sign where its locale writes none, and joins no number to its word, and no abbreviation to another, with an ordinary hyphen."
-
 export const checkMessageFormats = (root = process.cwd()): void => {
-  reportProblems({ passed: MESSAGE_FORMATS_PASSED, problems: messageFormatProblems(root) })
+  reportProblems({ passed: CHECKS.PASSED.MESSAGE_FORMATS, problems: messageFormatProblems(root) })
 }
 
 runProgram({ main: checkMessageFormats, meta: import.meta })

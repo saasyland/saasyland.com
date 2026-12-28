@@ -1,3 +1,3 @@
-import { BLOG_TAGS } from "~/src/data/blog"
+import { BLOG } from "~/src/modules/_core/constants/blog"
 
-export const CONTENT_LABELS = [{ keys: BLOG_TAGS, labels: "pages.blog.tags" }]
+export const CONTENT_LABELS = [{ keys: BLOG.TAGS, labels: "pages.blog.tags" }]

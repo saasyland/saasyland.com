@@ -1,9 +1,3 @@
-import type { LucideIcon } from "lucide-react"
+import type { CommandPalette } from "~/src/modules/_core/types/command-palette"
 
-export interface PaletteEntry {
-  readonly detail: string
-  readonly icon: LucideIcon
-  readonly title: string
-}
-
-export const paletteText = ({ detail, title }: Pick<PaletteEntry, "detail" | "title">): string => `${title} ${detail}`
+export const paletteText = ({ detail, title }: Pick<CommandPalette["entry"], "detail" | "title">): string => `${title} ${detail}`

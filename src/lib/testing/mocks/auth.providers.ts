@@ -1,16 +1,16 @@
 import { env } from "cloudflare:workers"
 
-import * as zod from "zod"
-
-import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { TIME } from "~/src/modules/_core/constants/time"
+import type { Testing } from "~/src/modules/_core/types/testing"
+import { githubDoubleZodSchemas } from "~/src/modules/_core/zod/github-double"
 
 import { refuse } from "~/src/lib/testing/mocks/provider-response"
-import type { ProviderDouble } from "~/src/lib/testing/mocks/providers"
 
 import { BREACHED_SHA1 } from "~/e2e/data/accounts"
 import { githubTestIdentity } from "~/e2e/data/github"
-import { GOOGLE_CALLBACK_PATH, type GoogleGrant, googleTestGrant } from "~/e2e/data/google"
+import { GOOGLE_CALLBACK_PATH, googleTestGrant } from "~/e2e/data/google"
+import type { E2e } from "~/e2e/e2e.types"
 import { APP_GITHUB_OWNER, APP_GITHUB_REPO } from "~/src/presentation/branding"
 
 const RANGE_PATH = /^\/range\/(?<prefix>[\dA-F]{5})$/u
@@ -30,37 +30,30 @@ export const haveIBeenPwnedApi = {
   origin: "https://api.pwnedpasswords.com",
 
   respond: (request: Request) => {
-    const prefix = RANGE_PATH.exec(new URL(request.url).pathname)?.groups?.["prefix"] ?? ""
-    if (request.method === HTTP_METHOD.GET && prefix !== "") {
+    const prefix = RANGE_PATH.exec(new URL(request.url).pathname)?.groups?.["prefix"]
+    if (request.method === HTTP.METHOD.GET && prefix) {
       const lines = BREACHED_SHA1.startsWith(prefix) ? [BREACHED_RANGE_LINE] : []
 
       return Promise.resolve(new Response([...lines, PADDING_LINE].join(LINE_BREAK)))
     }
 
-    return Promise.resolve(refuseRequest({ request, status: HTTP_STATUS.NOT_FOUND }))
+    return Promise.resolve(refuseRequest({ request, status: HTTP.STATUS.NOT_FOUND }))
   },
-} satisfies ProviderDouble
+} satisfies Testing["providerDouble"]
 
 const GITHUB_TOKEN_PATH = "/login/oauth/access_token"
 const GITHUB_SCOPES = "read:user,user:email"
 const BEARER_PREFIX = "Bearer "
 const REPOSITORY_PATH = `/repos/${APP_GITHUB_OWNER}/${APP_GITHUB_REPO}`
 
-const GITHUB_DEFAULT_TEST_STAR_COUNT = 42
-
-const GITHUB_TEST_STAR_COUNT = zod
-  .string()
-  .regex(/^\d+$/u)
-  .transform(Number)
-  .default(GITHUB_DEFAULT_TEST_STAR_COUNT)
-  .parse(import.meta.env.VITE_GITHUB_TEST_STAR_COUNT)
+const GITHUB_TEST_STAR_COUNT = githubDoubleZodSchemas.starCount.parse(import.meta.env.VITE_GITHUB_TEST_STAR_COUNT)
 
 export const githubLogin = {
   origin: "https://github.com",
 
   respond: async (request: Request) => {
-    if (request.method !== HTTP_METHOD.POST || new URL(request.url).pathname !== GITHUB_TOKEN_PATH) {
-      return refuseRequest({ request, status: HTTP_STATUS.NOT_FOUND })
+    if (request.method !== HTTP.METHOD.POST || new URL(request.url).pathname !== GITHUB_TOKEN_PATH) {
+      return refuseRequest({ request, status: HTTP.STATUS.NOT_FOUND })
     }
 
     const body = new URLSearchParams(await request.text())
@@ -72,19 +65,19 @@ export const githubLogin = {
 
     return Response.json({ error: "bad_verification_code" })
   },
-} satisfies ProviderDouble
+} satisfies Testing["providerDouble"]
 
 export const githubApi = {
   origin: "https://api.github.com",
 
   respond: (request: Request) => {
-    if (request.method === HTTP_METHOD.GET && new URL(request.url).pathname === REPOSITORY_PATH) {
+    if (request.method === HTTP.METHOD.GET && new URL(request.url).pathname === REPOSITORY_PATH) {
       return Promise.resolve(Response.json({ stargazers_count: GITHUB_TEST_STAR_COUNT }))
     }
 
     const identity = githubTestIdentity(request.headers.get("authorization")?.replace(BEARER_PREFIX, "") ?? "")
-    if (request.method !== HTTP_METHOD.GET || !identity) {
-      return Promise.resolve(refuseRequest({ request, status: HTTP_STATUS.UNAUTHORIZED }))
+    if (request.method !== HTTP.METHOD.GET || !identity) {
+      return Promise.resolve(refuseRequest({ request, status: HTTP.STATUS.UNAUTHORIZED }))
     }
 
     const { pathname } = new URL(request.url)
@@ -104,9 +97,9 @@ export const githubApi = {
       return Promise.resolve(Response.json([{ email: identity.email, primary: true, verified: identity.verified, visibility: "public" }]))
     }
 
-    return Promise.resolve(refuseRequest({ request, status: HTTP_STATUS.NOT_FOUND }))
+    return Promise.resolve(refuseRequest({ request, status: HTTP.STATUS.NOT_FOUND }))
   },
-} satisfies ProviderDouble
+} satisfies Testing["providerDouble"]
 
 const GOOGLE_TOKEN_PATH = "/token"
 const GOOGLE_ISSUER = "https://accounts.google.com"
@@ -125,8 +118,8 @@ const codeChallengeOf = async (verifier: string): Promise<string> => {
   return base64Url(new Uint8Array(digest))
 }
 
-const googleIdToken = ({ email, name, sub }: GoogleGrant): string => {
-  const issuedAt = Math.floor(Date.now() / MILLISECONDS_PER_SECOND)
+const googleIdToken = ({ email, name, sub }: E2e["googleGrant"]): string => {
+  const issuedAt = Math.floor(Date.now() / TIME.MILLISECONDS_PER_SECOND)
   const claims = {
     aud: env.AUTH_GOOGLE_CLIENT_ID,
     azp: env.AUTH_GOOGLE_CLIENT_ID,
@@ -145,7 +138,7 @@ const googleIdToken = ({ email, name, sub }: GoogleGrant): string => {
 const isGoogleClient = (body: URLSearchParams): boolean =>
   body.get("client_id") === env.AUTH_GOOGLE_CLIENT_ID && body.get("client_secret") === env.AUTH_GOOGLE_CLIENT_SECRET
 
-const answersGrant = async ({ body, grant }: { readonly body: URLSearchParams; readonly grant: GoogleGrant }): Promise<boolean> =>
+const answersGrant = async ({ body, grant }: { readonly body: URLSearchParams; readonly grant: E2e["googleGrant"] }): Promise<boolean> =>
   body.get("grant_type") === GOOGLE_GRANT_TYPE &&
   URL.parse(body.get("redirect_uri") ?? "")?.pathname === GOOGLE_CALLBACK_PATH &&
   (await codeChallengeOf(body.get("code_verifier") ?? "")) === grant.codeChallenge
@@ -154,8 +147,8 @@ export const googleOAuth = {
   origin: "https://oauth2.googleapis.com",
 
   respond: async (request: Request) => {
-    if (request.method !== HTTP_METHOD.POST || new URL(request.url).pathname !== GOOGLE_TOKEN_PATH) {
-      return refuseRequest({ request, status: HTTP_STATUS.NOT_FOUND })
+    if (request.method !== HTTP.METHOD.POST || new URL(request.url).pathname !== GOOGLE_TOKEN_PATH) {
+      return refuseRequest({ request, status: HTTP.STATUS.NOT_FOUND })
     }
 
     const body = new URLSearchParams(await request.text())
@@ -163,7 +156,7 @@ export const googleOAuth = {
       return refuse({
         body: { error: "invalid_client" },
         reason: "The client is not the app's Google client",
-        status: HTTP_STATUS.UNAUTHORIZED,
+        status: HTTP.STATUS.UNAUTHORIZED,
       })
     }
 
@@ -181,9 +174,14 @@ export const googleOAuth = {
     return refuse({
       body: { error: "invalid_grant" },
       reason: "The code, its PKCE verifier or the redirect_uri does not match the authorization",
-      status: HTTP_STATUS.BAD_REQUEST,
+      status: HTTP.STATUS.BAD_REQUEST,
     })
   },
-} satisfies ProviderDouble
+} satisfies Testing["providerDouble"]
 
-export const AUTH_PROVIDER_DOUBLES = [githubApi, githubLogin, googleOAuth, haveIBeenPwnedApi] as const satisfies readonly ProviderDouble[]
+export const AUTH_PROVIDER_DOUBLES = [
+  githubApi,
+  githubLogin,
+  googleOAuth,
+  haveIBeenPwnedApi,
+] as const satisfies readonly Testing["providerDouble"][]

@@ -11,9 +11,9 @@ metaTitle: "絞り込みと CSV 出力付きのデータグリッドを追加"
 ページの他のウィジェットの隣に `<entity>-columns.tsx` を作成します。翻訳と、絞り込みが選択肢として示すデータを読み込み、カラムをメモ化して返すフックをエクスポートします。各セルはカラムの隣にある専用ファイル `<entity>-<column>-cell.tsx` のコンポーネントで、表示する値を受け取り、自分の翻訳を読み込みます。カラムはアロー関数からそれをレンダリングし、フックを使わない数行のマークアップはそのアロー関数の中に書きます。`order-columns.tsx` からの抜粋です。
 
 ```tsx title="src/presentation/components/custom/admin/payments/order-columns.tsx"
-const columnHelper = createColumnHelper<DataGridFeatures, OrderRow>()
+const columnHelper = createColumnHelper<Table["features"], Order["listRow"]>()
 
-export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
+export const useOrderColumns = (): Table<Order["listRow"]>["columnDef"][] => {
   const t = useTranslations()
   const discountLabel = useDiscountLabel()
 
@@ -25,7 +25,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
         columnHelper.accessor("placedAt", {
           cell: ({ getValue, row }) => <OrderPlacedCell id={row.original.id} placedAt={getValue()} />,
           header: t("pages.admin.orders.table.headers.placedAt"),
-          meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE }, pinned: DATA_GRID_PIN.START },
+          meta: { filter: { kind: TABLE.FILTER.DATE_RANGE }, pinned: TABLE.PIN.START },
           size: ORDER_COLUMN_SIZES.placedAt,
         }),
         columnHelper.accessor("customerId", {
@@ -35,7 +35,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           id: "customer",
           meta: {
             export: ({ customerId, user }) => (user ? accountText(user) : customerId),
-            filter: { kind: DATA_GRID_FILTER.TEXT },
+            filter: { kind: TABLE.FILTER.TEXT },
           },
           size: ORDER_COLUMN_SIZES.customer,
         }),
@@ -44,7 +44,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           enableSorting: false,
           header: t("pages.admin.orders.table.headers.product"),
           id: "product",
-          meta: { filter: { kind: DATA_GRID_FILTER.MULTI_SELECT, options: products.map(({ id, name }) => ({ label: name, value: id })) } },
+          meta: { filter: { kind: TABLE.FILTER.MULTI_SELECT, options: products.map(({ id, name }) => ({ label: name, value: id })) } },
           size: ORDER_COLUMN_SIZES.product,
         }),
 ```
@@ -54,7 +54,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           cell: ({ getValue }) => <OrderRefundedCell refunded={getValue()} />,
           header: t("pages.admin.orders.table.headers.refundedAmount"),
           id: "refundedAmount",
-          meta: { align: DATA_GRID_ALIGN.END, export: ({ refunded }) => amountWithCode(refunded), hidden: true },
+          meta: { align: TABLE.ALIGN.END, export: ({ refunded }) => amountWithCode(refunded), hidden: true },
           size: ORDER_COLUMN_SIZES.refundedAmount,
         }),
 ```
@@ -102,25 +102,24 @@ const OrdersPage = (): JSX.Element => {
 
 ```ts title="src/modules/order/order.zod.ts"
 const orderFilters = zod.object({
-  country: zod.array(countryCodeField).max(COUNTRY_CODES.length).optional(),
-  customer: searchTextField.optional(),
-  discount: idField.optional(),
-  placedAt: dateRangeField.optional(),
-  product: zod.array(idField).max(MAX_FILTER_VALUES).optional(),
-  status: zod.array(choiceOf(ORDER_STATUSES)).max(ORDER_STATUSES.length).optional(),
-  totalAmount: numberRangeField.optional(),
+  country: zod.array(fieldsZodSchemas.countryCode).max(COUNTRIES.length).optional(),
+  customer: paginationZodSchemas.searchText.optional(),
+  discount: fieldsZodSchemas.id.optional(),
+  placedAt: fieldsZodSchemas.dateRange.optional(),
+  product: zod.array(fieldsZodSchemas.id).max(PAGINATION.MAX_FILTER_VALUES).optional(),
+  status: paginationZodSchemas.choicesFilter(ORDER.STATUSES).optional(),
+  totalAmount: fieldsZodSchemas.numberRange.optional(),
 })
 ```
 
 ```ts title="src/modules/order/order.zod.ts"
-const getOrders = paginationSchema.extend({
+const getOrders = paginationZodSchemas.gridRequest.extend({
   filters: orderFilters.default({}),
-  search: searchTextField.default(""),
-  sorting: sortingOf(ORDER_SORT_COLUMNS),
+  sorting: paginationZodSchemas.sorting(ORDER.SORT_COLUMNS),
 })
 ```
 
-`paginationSchema`、`searchTextField`、`choiceOf`、`sortingOf` は `src/modules/_core/utils/pagination.ts` に、上限の `SEARCH_MAX_LENGTH`、`MAX_SORTED_COLUMNS`、`MAX_FILTER_VALUES` は `src/modules/_core/constants/pagination.ts` に、`idField`、`countryCodeField`、`numberRangeField`、`dateRangeField` は `src/modules/_core/utils/zod-fields.ts` にあります。グリッドも同じ上限を使うため、検索ボックスには <RepositoryFact name="dataGridSearchMaxLength" /> 文字まで入力でき、グリッドは最大 <RepositoryFact name="dataGridMaxSortedColumns" /> カラムで並べ替えます。`getOrders` は各絞り込みを SQL に変換します。金額の範囲は、`inMinorUnits` を使って各注文をその注文自身の通貨で比較します。
+`paginationZodSchemas.pagination`、`paginationZodSchemas.searchText`、`paginationZodSchemas.choicesFilter`、`paginationZodSchemas.sorting` は `src/modules/_core/zod/pagination.ts` に、上限の `PAGINATION.SEARCH_MAX_LENGTH`、`PAGINATION.MAX_SORTED_COLUMNS`、`PAGINATION.MAX_FILTER_VALUES` は `src/modules/_core/constants/pagination.ts` に、`fieldsZodSchemas.id`、`fieldsZodSchemas.countryCode`、`fieldsZodSchemas.numberRange`、`fieldsZodSchemas.dateRange` は `src/modules/_core/zod/fields.ts` にあります。グリッドも同じ上限を使うため、検索ボックスには <RepositoryFact name="dataGridSearchMaxLength" /> 文字まで入力でき、グリッドは最大 <RepositoryFact name="dataGridMaxSortedColumns" /> カラムで並べ替えます。`getOrders` は各絞り込みを SQL に変換します。金額の範囲は、`inMinorUnits` を使って各注文をその注文自身の通貨で比較します。
 
 ルートのローダーで `context.queryClient.query({ ...getOrdersPageQuery({ pageSize: dataGridPageSize(ORDER_GRID_ID) }), staleTime: "static" })` を使い、最初のページをプリフェッチします。グリッドの最初のリクエストはパースすると同じクエリキーになります。
 

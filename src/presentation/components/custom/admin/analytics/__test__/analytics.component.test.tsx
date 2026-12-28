@@ -7,24 +7,25 @@ import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl/react"
 import { beforeAll, describe, expect, it } from "vite-plus/test"
 
-import { type Traffic, trafficQuery } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.traffic"
+import { trafficQuery } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.traffic"
+import type { AnalyticsEngine } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.types"
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
-import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
+import { TIME_SERIES } from "~/src/modules/_core/constants/time-series"
 import { churnQuery } from "~/src/modules/order/use-cases/get-churn"
 import { salesFunnelQuery } from "~/src/modules/order/use-cases/get-sales-funnel"
 
 import { present } from "~/src/lib/testing/lib/present"
-import { createTestRouter } from "~/src/lib/testing/lib/render"
+import { createTestRouter } from "~/src/lib/testing/render/render"
 
 import { adminMessages, adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import {
   analyticsChurn,
   analyticsSalesFunnel,
   analyticsTraffic,
-} from "~/src/presentation/components/custom/admin/analytics/__test__/analytics.fixtures"
+} from "~/src/presentation/components/custom/admin/analytics/__test__/fixtures/analytics"
 import { BuyerRetention } from "~/src/presentation/components/custom/admin/analytics/buyer-retention"
 import { ChurnFigures } from "~/src/presentation/components/custom/admin/analytics/churn-figures"
 import { SalesFunnel } from "~/src/presentation/components/custom/admin/analytics/sales-funnel"
@@ -38,7 +39,7 @@ import { ROUTES } from "~/src/routes"
 
 beforeAll(() => TimeSeriesBars.preload?.())
 
-const RANGE = TIME_RANGE.LAST_30_DAYS
+const RANGE = TIME_SERIES.RANGE.LAST_30_DAYS
 
 const renderAnalytics = async ({
   queryClient = adminQueryClient(),
@@ -52,7 +53,7 @@ const renderAnalytics = async ({
   const router = createTestRouter({ path: `${ROUTES.ADMIN.ANALYTICS}?range=${RANGE}`, routeTree: root.addChildren([analytics]) })
   const view = render(
     <QueryClientProvider client={queryClient}>
-      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={adminMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
+      <IntlProvider formats={I18N.FORMATS} locale={I18N.SUPPORTED_LOCALE.EN_US} messages={adminMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
         <RouterProvider router={router} />
       </IntlProvider>
     </QueryClientProvider>,
@@ -62,7 +63,7 @@ const renderAnalytics = async ({
   return view
 }
 
-const withTraffic = (traffic: Traffic) => {
+const withTraffic = (traffic: AnalyticsEngine["traffic"]) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(trafficQuery({ range: RANGE }).queryKey, traffic)
 
@@ -205,7 +206,7 @@ describe("buyer retention", () => {
   })
 })
 
-describe("churn", () => {
+describe("subscription churn", () => {
   it("shows the subscription churn, the subscriptions set to cancel and the refund rate of the period", async () => {
     await renderAnalytics({ ui: <ChurnFigures /> })
 

@@ -1,16 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
-
-import { DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { present } from "~/src/lib/testing/lib/present"
+
+import { APP_PREVIEW_DOMAIN } from "~/src/presentation/branding"
 
 describe("flaky browser tests", () => {
   beforeEach(() => {
     vi.resetModules()
-  })
-
-  afterEach(() => {
-    vi.unstubAllEnvs()
   })
 
   it("fail the run in CI, where a test that passes only on a retry is flaky", async () => {
@@ -37,10 +33,6 @@ describe("the tests against the deployed preview", () => {
     vi.resetModules()
   })
 
-  afterEach(() => {
-    vi.unstubAllEnvs()
-  })
-
   it("run alone, against preview, one at a time, without retries, browser doubles or a local server", async () => {
     vi.stubEnv("CI", "true")
 
@@ -56,7 +48,10 @@ describe("the tests against the deployed preview", () => {
 
     expect(otherProjects).toStrictEqual([])
     expect(project).toMatchObject({ fullyParallel: false, name: DEPLOYED_PROJECT, retries: 0, testDir: "./deployed", workers: 1 })
-    expect(project?.use).toMatchObject({ baseURL: `https://${DEPLOYED_HOSTS[ENVIRONMENT.PREVIEW]}`, browserDoublesEnabled: false })
+    expect(project?.use).toMatchObject({
+      baseURL: `https://${APP_PREVIEW_DOMAIN}`,
+      browserDoublesEnabled: false,
+    })
   })
 
   it("stay out of the local run, which starts the test server", async () => {

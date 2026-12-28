@@ -1,6 +1,8 @@
 import type { Locator, Page } from "@playwright/test"
 
 import { DESKTOP_VIEWPORT } from "~/e2e/data/viewports"
+import { COLOR_SCHEMES } from "~/e2e/fixtures/accessibility"
+import { boxOf, topOf } from "~/e2e/fixtures/box"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { expect, test } from "~/e2e/fixtures/test"
 import { BasePage } from "~/e2e/pages/base-page"
@@ -18,11 +20,6 @@ const PAGES = [
   { name: "a docs page", path: `${ROUTES.DOCS.INDEX}/features/authentication`, toc: "#nd-toc" },
 ] as const
 
-interface Box {
-  readonly height: number
-  readonly y: number
-}
-
 const visit = async ({ page, path, toc }: { readonly page: Page; readonly path: string; readonly toc: string }): Promise<Locator> => {
   const app = new BasePage(page)
   await app.open(path)
@@ -30,12 +27,6 @@ const visit = async ({ page, path, toc }: { readonly page: Page; readonly path: 
   await waitForHydration(contents)
 
   return contents
-}
-
-const boxOf = async (locator: Locator): Promise<Box> => {
-  const box = await locator.boundingBox()
-
-  return { height: box?.height ?? 0, y: box?.y ?? 0 }
 }
 
 const headingOf = (link: Locator): Promise<string> =>
@@ -64,17 +55,10 @@ const longSectionIndex = (links: Locator): Promise<number> =>
   }, LONG_SECTION)
 
 const MINIMUM_CONTRAST = 4.5
-const COLOR_SCHEMES = ["light", "dark"] as const
 const PROGRESS_LINE = ".scroll-progress"
 const CURRENT_POST = 'nav[aria-labelledby="post-rail-title"] a[aria-current="page"]'
 
-interface Mark {
-  readonly color: string
-  readonly contrast: number
-  readonly thickness: number
-}
-
-const markOf = ({ horizontal, line }: { readonly horizontal: boolean; readonly line: Locator }): Promise<Mark> =>
+const markOf = ({ horizontal, line }: { readonly horizontal: boolean; readonly line: Locator }) =>
   line.evaluate((element, isHorizontal) => {
     const canvas = document.createElement("canvas")
     const context = canvas.getContext("2d", { willReadFrequently: true })
@@ -125,6 +109,7 @@ const accentOf = (page: Page): Promise<{ readonly color: string; readonly thickn
   })
 
 const expectThumbOn = async ({ link, thumb }: { readonly link: Locator; readonly thumb: Locator }): Promise<void> => {
+  await expect(thumb).toBeVisible()
   await expect
     .poll(async () => {
       const thumbBox = await boxOf(thumb)
@@ -161,38 +146,28 @@ test.describe("the table of contents beside an article", () => {
       expect(index, `a section of ${name} longer than ${LONG_SECTION} px`).toBeGreaterThanOrEqual(0)
       await expect(contents.locator(CURRENT)).toHaveCount(0)
 
-      await scrollHeadingTo({ id: await headingOf(section), page, top: ABOVE_READING_LINE })
-      await expect(section).toHaveAttribute("aria-current", "location")
-      await expect(contents.locator(CURRENT)).toHaveCount(1)
-      await expectThumbOn({ link: section, thumb })
+      await test.step("read a long section, and the line stands beside its entry", async () => {
+        await scrollHeadingTo({ id: await headingOf(section), page, top: ABOVE_READING_LINE })
+        await expect(section).toHaveAttribute("aria-current", "location")
+        await expect(contents.locator(CURRENT)).toHaveCount(1)
+        await expectThumbOn({ link: section, thumb })
+      })
 
-      await scrollHeadingTo({ id: await headingOf(next), page, top: BELOW_READING_LINE })
-      await expect(section).toHaveAttribute("aria-current", "location")
-      const box = await boxOf(section)
-      await expect
-        .poll(async () => {
-          const { y } = await boxOf(thumb)
+      await test.step("the next heading rises into view, and the line stands between the two entries", async () => {
+        await scrollHeadingTo({ id: await headingOf(next), page, top: BELOW_READING_LINE })
+        await expect(section).toHaveAttribute("aria-current", "location")
+        await expect.poll(() => topOf(thumb)).toBeGreaterThan((await topOf(section)) + PIXEL_TOLERANCE)
+        expect(await topOf(thumb)).toBeLessThan((await topOf(next)) - PIXEL_TOLERANCE)
+      })
 
-          return y
-        })
-        .toBeGreaterThan(box.y + PIXEL_TOLERANCE)
-      const thumbBox = await boxOf(thumb)
-      const nextBox = await boxOf(next)
-      expect(thumbBox.y).toBeLessThan(nextBox.y - PIXEL_TOLERANCE)
-
-      await scrollHeadingTo({ id: await headingOf(next), page, top: ABOVE_READING_LINE })
-      await expect(next).toHaveAttribute("aria-current", "location")
-      await expect(section).not.toHaveAttribute("aria-current")
-      const entry = await boxOf(next)
-      await expect
-        .poll(async () => {
-          const { y } = await boxOf(thumb)
-
-          return y
-        })
-        .toBeGreaterThanOrEqual(entry.y - PIXEL_TOLERANCE)
-      const thumbAfterwards = await boxOf(thumb)
-      expect(thumbAfterwards.y).toBeLessThanOrEqual(entry.y + entry.height)
+      await test.step("read the next section, and the line stands within its entry", async () => {
+        await scrollHeadingTo({ id: await headingOf(next), page, top: ABOVE_READING_LINE })
+        await expect(next).toHaveAttribute("aria-current", "location")
+        await expect(section).not.toHaveAttribute("aria-current")
+        const entry = await boxOf(next)
+        await expect.poll(() => topOf(thumb)).toBeGreaterThanOrEqual(entry.y - PIXEL_TOLERANCE)
+        expect(await topOf(thumb)).toBeLessThanOrEqual(entry.y + entry.height)
+      })
     })
   }
 

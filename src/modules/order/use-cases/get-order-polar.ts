@@ -4,12 +4,11 @@ import { createServerFn } from "@tanstack/react-start"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { polar } from "~/src/integrations/polar/polar.config"
 
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
-import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
-import { ORDER_QUERY_KEYS } from "~/src/modules/order/order.constants"
-import { orderDisputes } from "~/src/modules/order/order.disputes"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
+import { ORDER } from "~/src/modules/order/order.constants"
+import { billingCountryOf, moneyOf, orderDisputes } from "~/src/modules/order/order.server"
 import type { Order } from "~/src/modules/order/order.types"
-import { billingCountryOf, moneyOf } from "~/src/modules/order/order.utils"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 
 import { logger } from "~/src/lib/errors/logger"
@@ -81,15 +80,15 @@ const readDisputes = async (orderId: Order["select"]["id"]) => {
 
 export const getOrderPolar = createServerFn({ method: "GET" })
   .middleware([authorized({ order: ["read"] })])
-  .validator((input: Order["getOrderPolar"]) => orderZodSchemas.getOrderPolar.parse(input))
+  .validator((input: Order["orderIdInput"]) => orderZodSchemas.orderIdInput.parse(input))
   .handler(async ({ data: { orderId } }) => {
     const [live, disputes] = await Promise.all([readPolarOrder(orderId), readDisputes(orderId)])
 
     return { disputes, polar: live }
   })
 
-export const orderPolarQuery = (input: Order["getOrderPolar"]) =>
+export const orderPolarQuery = (input: Order["orderIdInput"]) =>
   queryOptions({
     queryFn: () => getOrderPolar({ data: input }),
-    queryKey: [...ORDER_QUERY_KEYS.POLAR_DETAIL, input],
+    queryKey: [...ORDER.QUERY_KEYS.POLAR_DETAIL, input],
   })

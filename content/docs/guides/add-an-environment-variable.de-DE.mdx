@@ -16,7 +16,7 @@ Der Browser bekommt nichts davon. Einen Wert, den der Client braucht, gibt eine 
 
 ## 2. Deklarieren
 
-Füge ein Secret an seiner alphabetischen Stelle zu `SECRETS` in `cloudflare.config.ts` hinzu. Jede Änderung an dieser Datei prüft ein Mensch ([Berechtigungen und menschliche Prüfung](/docs/agents/human-review)):
+Füge ein Secret an seiner alphabetischen Stelle zu den Bindings in `cloudflare.config.ts` hinzu. Jede Änderung an dieser Datei prüft ein Mensch ([Berechtigungen und menschliche Prüfung](/docs/agents/human-review)):
 
 ```ts title="cloudflare.config.ts"
   RESEND_API_KEY: bindings.secret(),

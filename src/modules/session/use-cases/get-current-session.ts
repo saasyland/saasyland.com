@@ -4,7 +4,7 @@ import { getRequest } from "@tanstack/react-start/server"
 
 import { getRequestSession, getStoredRequestSession } from "~/src/integrations/better-auth/auth.session"
 
-import { SESSION_QUERY_KEYS, SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
+import { SESSION } from "~/src/modules/session/session.constants"
 
 import { omit } from "~/src/lib/collections/omit"
 import { withRequest } from "~/src/lib/http/with-request"
@@ -26,17 +26,17 @@ export const getCurrentSession = createServerFn({ method: "GET" })
 
 export const getCurrentSessionQuery = queryOptions({
   queryFn: () => getCurrentSession(),
-  queryKey: SESSION_QUERY_KEYS.CURRENT,
+  queryKey: SESSION.QUERY_KEYS.CURRENT,
   refetchOnReconnect: false,
   refetchOnWindowFocus: false,
   retry: false,
-  staleTime: SESSION_STALE_TIME_MS,
+  staleTime: SESSION.STALE_TIME_MS,
 })
 
 export const recheckSessionQuery = queryOptions({
   gcTime: 0,
   queryFn: () => getCurrentSession(),
-  queryKey: SESSION_QUERY_KEYS.RECHECK,
+  queryKey: SESSION.QUERY_KEYS.RECHECK,
   retry: false,
   staleTime: 0,
 })

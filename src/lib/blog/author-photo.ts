@@ -1,13 +1,13 @@
-import { AUTHOR_IMAGE_COPY_WIDTHS, AUTHOR_IMAGE_SIZE } from "~/src/data/blog"
+import { BLOG } from "~/src/modules/_core/constants/blog"
 
 const PHOTO_EXTENSION = ".webp"
 
 export const authorPhotoFiles = (image: string) => [
-  ...AUTHOR_IMAGE_COPY_WIDTHS.map((width) => ({
+  ...BLOG.AUTHOR_IMAGE.COPY_WIDTHS.map((width) => ({
     path: image.replace(PHOTO_EXTENSION, `-${width}${PHOTO_EXTENSION}`),
     width,
   })),
-  { path: image, width: AUTHOR_IMAGE_SIZE },
+  { path: image, width: BLOG.AUTHOR_IMAGE.SIZE },
 ]
 
 export const authorPhotoSrcSet = (image: string): string =>

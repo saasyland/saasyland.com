@@ -1,41 +1,42 @@
-import { CACHE_CONTROL_HEADER, HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
 
 import { emptyResponse } from "~/src/lib/http/http"
-
-interface ObjectHeaders {
-  readonly cacheControl: string
-  readonly contentType: string
-}
 
 export const objectHeaders = ({
   object,
   objectHeaders: { cacheControl, contentType },
 }: {
   readonly object: R2Object
-  readonly objectHeaders: ObjectHeaders
+  readonly objectHeaders: {
+    readonly cacheControl: string
+    readonly contentType: string
+  }
 }): Headers =>
   new Headers({
-    [CACHE_CONTROL_HEADER]: cacheControl,
+    [HTTP.HEADER.CACHE_CONTROL]: cacheControl,
     "Content-Length": String(object.size),
     "Content-Type": contentType,
     ETag: object.httpEtag,
   })
 
-interface StoredObject {
+export const serveObject = async ({
+  bucket,
+  headers,
+  key,
+  method,
+}: {
   readonly bucket: R2Bucket
   readonly headers: (object: R2Object) => Headers
   readonly key: string
   readonly method: string
-}
-
-export const serveObject = async ({ bucket, headers, key, method }: StoredObject): Promise<Response> => {
-  if (method === HTTP_METHOD.HEAD) {
+}): Promise<Response> => {
+  if (method === HTTP.METHOD.HEAD) {
     const head = await bucket.head(key)
 
-    return emptyResponse(head ? { headers: headers(head), status: HTTP_STATUS.OK } : { status: HTTP_STATUS.NOT_FOUND })
+    return emptyResponse(head ? { headers: headers(head), status: HTTP.STATUS.OK } : { status: HTTP.STATUS.NOT_FOUND })
   }
 
   const object = await bucket.get(key)
 
-  return object ? new Response(object.body, { headers: headers(object) }) : emptyResponse({ status: HTTP_STATUS.NOT_FOUND })
+  return object ? new Response(object.body, { headers: headers(object) }) : emptyResponse({ status: HTTP.STATUS.NOT_FOUND })
 }

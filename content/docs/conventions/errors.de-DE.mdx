@@ -43,12 +43,12 @@ Die Funktion, die du an `attempt` übergibst, enthält nur, was fehlschlagen kan
   const placeBranch = typeof current === "string" ? moveBranch : createBranch
 
   const placed = await attemptExpected({
-    expected: [{ matches: isRefused, reason: POST_SAVE.CONFLICT }],
+    expected: [{ matches: isRefused, reason: GITHUB.POST_SAVE.CONFLICT }],
     run: () => placeBranch({ branch, credentials, sha }),
   })
 
   if (placed.ok) {
-    return { head: sha, outcome: POST_SAVE.SAVED } as const
+    return { head: sha, outcome: GITHUB.POST_SAVE.SAVED } as const
   }
 
   return { outcome: placed.reason } as const
@@ -64,7 +64,7 @@ Wo viele Stellen denselben Fehler erwarten, beantwortet ihn eine Funktion für a
 Ein Skript, ein Programm oder ein Test öffnet einen temporären Ordner, eine Datei, eine Datenbank oder einen Browser mit `using`, oder mit `await using`, wenn das Schließen ein Promise liefert. JavaScript schließt sie am Ende des Blocks, ob der Block fehlgeschlagen ist oder nicht:
 
 ```ts title="e2e/fixtures/buyer.ts"
-export const signUpBuyer = async (origin: string): Promise<Buyer> => {
+export const signUpBuyer = async (origin: string): Promise<E2e["buyer"]> => {
   await using request = await requests.newContext({ baseURL: origin })
 
   return await signUp({ origin, request })
@@ -101,10 +101,10 @@ Ein Fehler wird also weiterhin dort geworfen, wo eine Bibliothek so davon erfäh
 
 ## Einmal protokollieren, in einem Format [#logging]
 
-Jeder Logeintrag der App läuft über `logger` aus `src/lib/errors/logger.ts`, und die Lint-Regel `no-console` verbietet die Konsole überall sonst. `logger.warn` und `logger.info` schreiben ein Ereignis mit seinen Details, und `logger.error` schreibt jeden Fehler gleich: ein Ereignis mit dem Namen `<area>.<what>.failed`, die Werte, mit denen sich der Datensatz finden lässt, und den Fehler mit Ursache und Stack. `LOG_EVENT` in `src/modules/_core/constants/log-events.ts` ist die einzige Liste der Ereignisse, nach Bereichen gruppiert, und `logger` akzeptiert keinen anderen Namen. Suche in den Workers Logs nach dem Ereignis. Die an eine fehlgeschlagene Query gebundenen Werte werden weggelassen, weil sie personenbezogene Daten enthalten können. Nur der Code, der auf einen Fehler antwortet, protokolliert ihn, daher wird jeder genau einmal protokolliert.
+Jeder Logeintrag der App läuft über `logger` aus `src/lib/errors/logger.ts`, und die Lint-Regel `no-console` verbietet die Konsole überall sonst. `logger.warn` und `logger.info` schreiben ein Ereignis mit seinen Details, und `logger.error` schreibt jeden Fehler gleich: ein Ereignis mit dem Namen `<area>.<what>.failed`, die Werte, mit denen sich der Datensatz finden lässt, und den Fehler mit Ursache und Stack. `LOG_EVENT` in `src/modules/_core/constants/log-event.ts` ist die einzige Liste der Ereignisse, nach Bereichen gruppiert, und `logger` akzeptiert keinen anderen Namen. Suche in den Workers Logs nach dem Ereignis. Die an eine fehlgeschlagene Query gebundenen Werte werden weggelassen, weil sie personenbezogene Daten enthalten können. Nur der Code, der auf einen Fehler antwortet, protokolliert ihn, daher wird jeder genau einmal protokolliert.
 
 ```ts title="src/integrations/cloudflare-analytics-engine/analytics-engine.traffic.ts"
-  .handler(async ({ data }): Promise<Traffic> => {
+  .handler(async ({ data }): Promise<AnalyticsEngine["traffic"]> => {
     const credentials = analyticsCredentials()
     if (!credentials) {
       return { outcome: READ_OUTCOME.UNCONFIGURED }
@@ -127,19 +127,19 @@ Jeder Logeintrag der App läuft über `logger` aus `src/lib/errors/logger.ts`, u
 ## Was ein Mensch liest [#messages]
 
 - Logs und die Meldungen geworfener Fehler sind für Entwickler, daher sind sie englisch und werden nie übersetzt oder angezeigt.
-- Nur ein Code erreicht den Browser. `useErrorMessage()` aus `src/hooks/use-error-message.ts` übersetzt ihn in die Sprache des Besuchers, aus `errors.codes` oder `auth.errors`. Ein neuer Code braucht seine Meldung in jeder Locale.
+- Nur ein Code erreicht den Browser. `useErrorMessage()` aus `src/hooks/intl/use-error-message.ts` übersetzt ihn in die Sprache des Besuchers, aus `errors.codes` oder `auth.errors`. Ein neuer Code braucht seine Meldung in jeder Locale.
 - Ein Formular, ein Button oder jede andere Mutation zeigt ihn mit `toast.error(errorMessage(error))`. Keine Komponente zeigt `error.message`. Ein Button, der etwas kopiert, ruft `copyText` aus `src/lib/browser/copy-text.ts` auf, das den Erfolg oder den Fehler anzeigt.
-- Ein `Result` enthält den ursprünglichen Fehler, daher gibt keine Serverfunktion eines zurück. Eine Ablehnung ist ein `AppError`, den die Seite wie oben anzeigt. Eine Antwort mit mehreren Zuständen nennt ihren Zustand in einem Feld, `outcome`, mit einer Konstante: `READ_OUTCOME` für das, was ein Anbieter womöglich nicht liefert, `POST_SAVE` für einen gespeicherten Beitrag. Die Seite vergleicht dieses Feld und sucht nie nach einer Eigenschaft, die nur manche Antworten haben.
+- Ein `Result` enthält den ursprünglichen Fehler, daher gibt keine Serverfunktion eines zurück. Eine Ablehnung ist ein `AppError`, den die Seite wie oben anzeigt. Eine Antwort mit mehreren Zuständen nennt ihren Zustand in einem Feld, `outcome`, mit einer Konstante: `READ_OUTCOME` für das, was ein Anbieter womöglich nicht liefert, `GITHUB.POST_SAVE` für einen gespeicherten Beitrag. Die Seite vergleicht dieses Feld und sucht nie nach einer Eigenschaft, die nur manche Antworten haben.
 
 ## Mit einem Objekt auswählen [#choices]
 
 Ein `switch` kann kompilieren, obwohl ein Fall fehlt. Ein Objekt, das auf `satisfies Record<Union, …>` endet, kann das nicht:
 
-```ts title="src/modules/_core/utils/time-series.ts"
-const BUCKET_KEY_LENGTHS = {
-  [TIME_BUCKET.DAY]: "YYYY-MM-DD".length,
-  [TIME_BUCKET.MONTH]: "YYYY-MM".length,
-} as const satisfies Record<TimeBucket, number>
+```tsx title="src/presentation/components/custom/data-grid/data-grid-filter-date-range-filter.tsx"
+const PRESET_SPANS = {
+  [TIME_SERIES.BUCKET.DAY]: (days: number) => ({ days }),
+  [TIME_SERIES.BUCKET.MONTH]: (months: number) => ({ months }),
+} as const satisfies Record<TimeSeries["bucket"], (count: number) => DateDuration>
 ```
 
 ## Warum keine Bibliothek [#why-no-library]

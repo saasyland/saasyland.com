@@ -2,11 +2,11 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import type { PolarCatalogueProduct } from "~/src/integrations/polar/polar.products"
+import type { Polar } from "~/src/integrations/polar/polar.types"
 
-import { usePolarProductText } from "~/src/hooks/use-polar-product-text"
+import { usePolarProductText } from "~/src/hooks/admin/use-polar-product-text"
 
-export const PolarProductLicenseKeys = ({ licenseKeys }: Readonly<Pick<PolarCatalogueProduct, "licenseKeys">>): JSX.Element => {
+export const PolarProductLicenseKeys = ({ licenseKeys }: Readonly<Pick<Polar["catalogueProduct"], "licenseKeys">>): JSX.Element => {
   const t = useTranslations("pages.admin.products.table")
 
   const { licenseKeyText } = usePolarProductText()

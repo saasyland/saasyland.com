@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query"
 import { createMemoryHistory, createRootRoute, createRoute, createRouter } from "@tanstack/react-router"
-import { cleanup, screen, waitFor, within } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { frontmatter } from "fumadocs-core/content/md/frontmatter"
 import { existsSync, globSync, readFileSync } from "node:fs"
@@ -9,31 +9,32 @@ import { IntlProvider } from "use-intl"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { relatedBlogPosts } from "~/src/integrations/fumadocs/fumadocs.blog"
-import type { BlogIndex } from "~/src/integrations/fumadocs/fumadocs.indexes"
-import { blogSchema } from "~/src/integrations/fumadocs/fumadocs.schema"
+import type { Fumadocs } from "~/src/integrations/fumadocs/fumadocs.types"
+import { fumadocsZodSchemas } from "~/src/integrations/fumadocs/fumadocs.zod"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { localeRewrite } from "~/src/integrations/use-intl/i18n.locale"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
-import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { indexedPost } from "~/src/routes/__test__/fixtures/blog-notes"
+import { BLOG } from "~/src/modules/_core/constants/blog"
 
-import { BLOG_TAG } from "~/src/data/blog"
+import { indexedPost } from "~/src/routes/__test__/data/blog-notes"
 
 import { comparedPostsQuery } from "~/src/lib/blog/compared-posts"
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 import { present } from "~/src/lib/testing/lib/present"
-import { renderWithRouter } from "~/src/lib/testing/lib/render"
+import { renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { Accordion } from "~/src/presentation/components/shadcn/accordion"
 
 import { ComparedPosts } from "~/src/presentation/components/custom/blog/compared-posts"
-import { COMPARISON_FAQ_POSTS, ComparisonsFaqItem } from "~/src/presentation/components/custom/blog/comparisons-faq-item"
+import { ComparisonsFaqItem } from "~/src/presentation/components/custom/blog/comparisons-faq-item"
 
 import faqContent from "~/messages/en-US/pages.landing.faq.content.json"
 import { ROUTES } from "~/src/routes"
 
-const { loadBlogIndex } = vi.hoisted(() => ({ loadBlogIndex: vi.fn<(locale: SupportedLocale) => Promise<BlogIndex>>() }))
+const { loadBlogIndex } = vi.hoisted(() => ({ loadBlogIndex: vi.fn<(locale: I18n["locale"]) => Promise<Fumadocs["blogIndex"]>>() }))
 const page = vi.hoisted(() => ({ url: globalThis.location.href }))
 
 vi.mock(import("virtual:content-indexes"), () => ({ loadBlogIndex }))
@@ -44,12 +45,10 @@ vi.mock(import("@tanstack/react-start/server"), async (importOriginal) => ({
 }))
 
 afterEach(() => {
-  cleanup()
-  vi.clearAllMocks()
   page.url = globalThis.location.href
 })
 
-const GERMAN: SupportedLocale = "de-DE"
+const GERMAN: I18n["locale"] = I18N.SUPPORTED_LOCALE.DE_DE
 const NO_PRELOAD_DELAY_MS = 0
 
 interface SplatLoaderContext {
@@ -59,7 +58,7 @@ interface SplatLoaderContext {
 const blogPostLoader = vi.fn<(context: SplatLoaderContext) => void>()
 const catchAllLoader = vi.fn<(context: SplatLoaderContext) => void>()
 
-const routerIn = (locale: SupportedLocale) => {
+const routerIn = (locale: I18n["locale"]) => {
   const pathname = localizePathname({ locale, pathname: "/" })
   page.url = new URL(pathname, globalThis.location.origin).href
   const rootRoute = createRootRoute()
@@ -68,7 +67,7 @@ const routerIn = (locale: SupportedLocale) => {
     defaultPreload: "intent",
     defaultPreloadDelay: NO_PRELOAD_DELAY_MS,
     history: createMemoryHistory({ initialEntries: [pathname] }),
-    rewrite: LOCALE_REWRITE,
+    rewrite: localeRewrite,
     routeTree: rootRoute.addChildren([
       createRoute({ getParentRoute: () => rootRoute, loader: blogPostLoader, path: "/blog/$" }),
       createRoute({ getParentRoute: () => rootRoute, loader: catchAllLoader, path: "$" }),
@@ -85,15 +84,15 @@ const expectPostPreloaded = async (slug: string): Promise<void> => {
 }
 
 const ENGLISH_POSTS = globSync(`content/blog/*.${I18N.DEFAULT_LOCALE}.mdx`).map((file) => ({
-  data: blogSchema.parse(frontmatter(readFileSync(file, "utf8")).data),
+  data: fumadocsZodSchemas.blog.parse(frontmatter(readFileSync(file, "utf8")).data),
   slug: basename(file, `.${I18N.DEFAULT_LOCALE}.mdx`),
 }))
 
-const COMPARISON_SLUGS = ENGLISH_POSTS.filter(({ data }) => data.published && data.tags?.includes(BLOG_TAG.COMPARISON) === true)
+const COMPARISON_SLUGS = ENGLISH_POSTS.filter(({ data }) => data.published && data.tags.includes(BLOG.TAG.COMPARISON))
   .map(({ slug }) => slug)
   .toSorted(codeUnitOrder)
 
-const englishIndex = (): BlogIndex =>
+const englishIndex = (): Fumadocs["blogIndex"] =>
   ENGLISH_POSTS.filter(({ data }) => data.published)
     .map(({ data, slug }) => ({
       author: data.author,
@@ -107,7 +106,7 @@ const englishIndex = (): BlogIndex =>
       path: `${slug}.${I18N.DEFAULT_LOCALE}.mdx`,
       readingTimeMinutes: 1,
       summary: data.excerpt ?? data.description,
-      tags: data.tags ?? [],
+      tags: data.tags,
       title: data.title,
       toc: [],
       updated: undefined,
@@ -118,7 +117,7 @@ const englishIndex = (): BlogIndex =>
 describe("compared posts on the landing page", () => {
   it("links each post by its own route in another locale, so hovering it preloads the post", async () => {
     loadBlogIndex.mockResolvedValue([
-      indexedPost({ slug: "vercel", tags: [BLOG_TAG.COMPARISON, BLOG_TAG.STACK], title: "Vercel vs Cloudflare" }),
+      indexedPost({ slug: "vercel", tags: [BLOG.TAG.COMPARISON, BLOG.TAG.STACK], title: "Vercel vs Cloudflare" }),
     ])
     const router = routerIn(GERMAN)
     const queryClient = new QueryClient()
@@ -127,7 +126,7 @@ describe("compared posts on the landing page", () => {
       queryClient,
       router,
       ui: (
-        <IntlProvider locale={GERMAN} messages={getTestMessages(GERMAN)} timeZone="UTC">
+        <IntlProvider locale={GERMAN} messages={getTestMessages(GERMAN)} timeZone={I18N.DEFAULT_TIMEZONE}>
           <ComparedPosts />
         </IntlProvider>
       ),
@@ -147,7 +146,7 @@ describe("the comparisons question of the landing page's FAQ", () => {
   it("answers with a link to every comparison post", async () => {
     renderWithRouter({
       ui: (
-        <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
+        <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone={I18N.DEFAULT_TIMEZONE}>
           <Accordion defaultExpandedKeys={["compare"]}>
             <ComparisonsFaqItem />
           </Accordion>
@@ -160,7 +159,7 @@ describe("the comparisons question of the landing page's FAQ", () => {
 
     expect(answer.getByRole("link", { name: "the ShipFast alternative" })).toHaveAttribute(
       "href",
-      `${ROUTES.BLOG.INDEX}/${COMPARISON_FAQ_POSTS.shipfast}`,
+      `${ROUTES.BLOG.INDEX}/${BLOG.COMPARISON_FAQ_POSTS.shipfast}`,
     )
     expect(
       answer
@@ -174,7 +173,7 @@ describe("the comparisons question of the landing page's FAQ", () => {
     renderWithRouter({
       router: routerIn(GERMAN),
       ui: (
-        <IntlProvider locale={GERMAN} messages={getTestMessages(GERMAN)} timeZone="UTC">
+        <IntlProvider locale={GERMAN} messages={getTestMessages(GERMAN)} timeZone={I18N.DEFAULT_TIMEZONE}>
           <Accordion defaultExpandedKeys={["compare"]}>
             <ComparisonsFaqItem />
           </Accordion>
@@ -182,22 +181,24 @@ describe("the comparisons question of the landing page's FAQ", () => {
       ),
     })
 
-    const link = screen.getAllByRole("link").find((anchor) => anchor.getAttribute("href")?.endsWith(COMPARISON_FAQ_POSTS.shipfast) === true)
+    const link = screen
+      .getAllByRole("link")
+      .find((anchor) => anchor.getAttribute("href")?.endsWith(BLOG.COMPARISON_FAQ_POSTS.shipfast) === true)
 
     expect(link).toHaveAttribute(
       "href",
-      localizePathname({ locale: GERMAN, pathname: `${ROUTES.BLOG.INDEX}/${COMPARISON_FAQ_POSTS.shipfast}` }),
+      localizePathname({ locale: GERMAN, pathname: `${ROUTES.BLOG.INDEX}/${BLOG.COMPARISON_FAQ_POSTS.shipfast}` }),
     )
 
     await userEvent.hover(present(link))
 
-    await expectPostPreloaded(COMPARISON_FAQ_POSTS.shipfast)
+    await expectPostPreloaded(BLOG.COMPARISON_FAQ_POSTS.shipfast)
   })
 })
 
 describe("links to the comparison posts", () => {
   it("names every published comparison post in the FAQ, and each one exists in every locale", () => {
-    expect(Object.values(COMPARISON_FAQ_POSTS).toSorted(codeUnitOrder)).toStrictEqual(COMPARISON_SLUGS)
+    expect(Object.values(BLOG.COMPARISON_FAQ_POSTS).toSorted(codeUnitOrder)).toStrictEqual(COMPARISON_SLUGS)
     expect(
       COMPARISON_SLUGS.flatMap((slug) => I18N.SUPPORTED_LOCALES.map((locale) => `content/blog/${slug}.${locale}.mdx`)).filter(
         (file) => !existsSync(file),

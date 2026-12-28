@@ -5,7 +5,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { IDS, LESSON_IDS, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-import { VIDEO_UPLOAD_FAILURE, VIDEO_UPLOAD_PART_BYTES, VIDEO_UPLOAD_STATUS } from "~/src/modules/video-upload/video-upload.constants"
+import { VIDEO_UPLOAD } from "~/src/modules/video-upload/video-upload.constants"
 import {
   encodingStatusQuery,
   failEncodingQuery,
@@ -37,9 +37,9 @@ const queue = (lessonId: string = LESSON_IDS.PAID) =>
     lessonId,
     multipartId: "multipart",
     objectKey: `uploads/${UPLOAD_ID}/source.mp4`,
-    partBytes: VIDEO_UPLOAD_PART_BYTES,
+    partBytes: VIDEO_UPLOAD.PART.BYTES,
     sizeBytes: 9_000_000,
-    status: VIDEO_UPLOAD_STATUS.QUEUED,
+    status: VIDEO_UPLOAD.STATUS.QUEUED,
   })
 
 const statusOf = async (): Promise<string | undefined> => {
@@ -73,13 +73,13 @@ describe("video encoder queries", () => {
 
     await startEncodingQuery({ database: db, uploadId: UPLOAD_ID })
 
-    await expect(statusOf()).resolves.toBe(VIDEO_UPLOAD_STATUS.ENCODING)
+    await expect(statusOf()).resolves.toBe(VIDEO_UPLOAD.STATUS.ENCODING)
     await expect(queuedUploadsQuery(db)).resolves.toStrictEqual([])
 
-    await failEncodingQuery({ database: db, failure: VIDEO_UPLOAD_FAILURE.UNREADABLE, uploadId: UPLOAD_ID })
+    await failEncodingQuery({ database: db, failure: VIDEO_UPLOAD.FAILURE.UNREADABLE, uploadId: UPLOAD_ID })
     const [row] = await db.select().from(videoUpload).where(eq(videoUpload.id, UPLOAD_ID))
 
-    expect(row).toMatchObject({ failure: VIDEO_UPLOAD_FAILURE.UNREADABLE, status: VIDEO_UPLOAD_STATUS.FAILED })
+    expect(row).toMatchObject({ failure: VIDEO_UPLOAD.FAILURE.UNREADABLE, status: VIDEO_UPLOAD.STATUS.FAILED })
   })
 
   it("registers the encoded video, puts it on the lesson in place of the old one and forgets the upload", async () => {

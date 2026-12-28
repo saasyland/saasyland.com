@@ -3,10 +3,10 @@ import type { JSX } from "react"
 import { Loader2 } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { useLastLoginMethod } from "~/src/hooks/use-last-login-method"
-import { useSocialSignIn } from "~/src/hooks/use-social-sign-in"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
-import { OAUTH_PROVIDERS } from "~/src/data/auth"
+import { useLastLoginMethod } from "~/src/hooks/auth/use-last-login-method"
+import { useSocialSignIn } from "~/src/hooks/auth/use-social-sign-in"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
@@ -17,11 +17,11 @@ export const OAuthButtons = ({ returnsToPage = false }: { readonly returnsToPage
   const t = useTranslations("auth")
   const signInWithProvider = useSocialSignIn({ returnsToPage })
 
-  const { isLastUsed } = useLastLoginMethod()
+  const isLastUsed = useLastLoginMethod()
 
   return (
     <div className="flex flex-col gap-3">
-      {OAUTH_PROVIDERS.map(({ id, name }) => {
+      {AUTH.OAUTH.PROVIDERS.map(({ id, name }) => {
         const isPending = signInWithProvider.isPending && signInWithProvider.variables === id
 
         return (

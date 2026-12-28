@@ -1,21 +1,17 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { changeNameMutation } from "~/src/modules/account/use-cases/change-name"
 
 import { executeMutation } from "~/src/lib/testing/lib/query"
 import { signInAs, signOut } from "~/src/lib/testing/lib/session"
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe("change-name", () => {
+describe("changeName", () => {
   it("updates the signed-in admin profile", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN })
+    signInAs({ role: AUTH.ROLE.ADMIN })
     vi.spyOn(auth.api, "updateUser").mockResolvedValue({ status: true })
 
     await expect(executeMutation({ options: changeNameMutation, variables: { name: "Ada" } })).resolves.toMatchObject({ status: true })

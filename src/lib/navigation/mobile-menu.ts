@@ -1,10 +1,10 @@
 import { noop } from "@tanstack/react-query"
 
-import { SITE_MENU_BUTTON_ID, SITE_MENU_ID } from "~/src/modules/_core/constants/element-ids"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 
 import { hideOutside } from "~/src/lib/browser/hide-outside"
 
-export const mobileMenuPanel = (): HTMLElement | null => document.querySelector(`#${SITE_MENU_ID}`)
+export const mobileMenuPanel = (): HTMLElement | null => document.querySelector(`#${ELEMENT_IDS.SITE_MENU}`)
 
 export const closeMobileMenu = (): void => {
   mobileMenuPanel()?.hidePopover()
@@ -32,6 +32,6 @@ export const hideOutsideWhileOpen = (panel: HTMLDialogElement): (() => void) => 
 export const returnFocusToMenuButton = (panel: HTMLElement): void => {
   const focused = document.activeElement
   if (focused === document.body || panel.contains(focused)) {
-    document.querySelector<HTMLElement>(`#${SITE_MENU_BUTTON_ID}`)?.focus()
+    document.querySelector<HTMLElement>(`#${ELEMENT_IDS.SITE_MENU_BUTTON}`)?.focus()
   }
 }

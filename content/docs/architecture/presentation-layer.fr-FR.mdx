@@ -21,7 +21,7 @@ Chaque composant suit les règles de [Composants et styles](/docs/conventions/co
 
 ## E-mails
 
-Un modèle d’e-mail dans `presentation/emails` ne contient que du balisage et exporte son namespace, par exemple `VERIFY_EMAIL_NAMESPACE = "emails.verify-email"`. Il traduit ses textes avec `createTranslator` de use-intl. Le cas d’usage qui envoie l’e-mail charge les messages et les lui transmet.
+Un modèle d’e-mail dans `presentation/emails` ne contient que du balisage et traduit ses textes avec `useTranslations`, comme tout autre composant. Le cas d’usage qui envoie l’e-mail nomme son namespace, `NAMESPACES.EMAILS.VERIFY_EMAIL`, et `sendEmail` charge ces messages et rend le modèle avec.
 
 ## Pages associées
 

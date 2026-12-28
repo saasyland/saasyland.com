@@ -5,18 +5,17 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { NOFOLLOW } from "~/src/modules/_core/constants/seo"
-import type { LicenseTier } from "~/src/modules/license/license.constants"
-
-import { FEATURED_TIER } from "~/src/data/license"
+import { PRICING } from "~/src/modules/_core/constants/pricing"
+import { SEO } from "~/src/modules/_core/constants/seo"
+import type { License } from "~/src/modules/license/license.types"
 
 import { ROUTES } from "~/src/routes"
 
-export const TierSignUpLink = ({ tier }: { readonly tier: LicenseTier }): JSX.Element => {
+export const TierSignUpLink = ({ tier }: { readonly tier: License["select"]["tier"] }): JSX.Element => {
   const t = useTranslations("components.custom.pricing")
   const router = useRouter()
 
-  const isFeatured = tier === FEATURED_TIER
+  const isFeatured = tier === PRICING.FEATURED_TIER
 
   const checkout = router.buildLocation({ search: { tier }, to: ROUTES.APP.INDEX })
 
@@ -29,7 +28,7 @@ export const TierSignUpLink = ({ tier }: { readonly tier: LicenseTier }): JSX.El
           "border border-border text-foreground hover:bg-muted": !isFeatured,
         },
       )}
-      rel={NOFOLLOW}
+      rel={SEO.NOFOLLOW}
       search={{ redirect: checkout.publicHref }}
       to={ROUTES.AUTH.SIGN_UP}
     >

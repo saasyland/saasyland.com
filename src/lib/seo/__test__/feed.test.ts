@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import type { Seo } from "~/src/modules/_core/types/seo"
 
 import { blogArchivePath } from "~/src/lib/blog/blog-archive"
-import type { PageHead } from "~/src/lib/build/page-head"
-import { blogFeedLinks, blogFeedPath, buildBlogFeeds } from "~/src/lib/seo/feed"
+import { blogFeedLink, blogFeedPath, buildBlogFeeds } from "~/src/lib/seo/feed"
 
 import { APP_NAME, APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -17,10 +18,10 @@ const page = ({
   locale,
   pathname,
 }: {
-  readonly head?: Partial<PageHead>
-  readonly locale: SupportedLocale
+  readonly head?: Partial<Seo["builtHead"]>
+  readonly locale: I18n["locale"]
   readonly pathname: string
-}): PageHead => {
+}): Seo["builtHead"] => {
   const canonical = `${APP_URL}${localizePathname({ locale, pathname })}`
 
   return {
@@ -39,7 +40,7 @@ const blogIndexes = I18N.SUPPORTED_LOCALES.map((locale) =>
   page({ head: { description: "Notes", title: "Blog" }, locale, pathname: ROUTES.BLOG.INDEX }),
 )
 
-const feedFor = ({ locale, pages }: { readonly locale: SupportedLocale; readonly pages: readonly PageHead[] }): string =>
+const feedFor = ({ locale, pages }: { readonly locale: I18n["locale"]; readonly pages: readonly Seo["builtHead"][] }): string =>
   buildBlogFeeds(pages).find(({ path }) => path === blogFeedPath(locale))?.xml ?? ""
 
 const OLDER = page({
@@ -50,7 +51,7 @@ const OLDER = page({
     tags: ["Testing", "Tooling"],
     title: "Older & wiser",
   },
-  locale: "en-US",
+  locale: I18N.SUPPORTED_LOCALE.EN_US,
   pathname: `${ROUTES.BLOG.INDEX}/older`,
 })
 
@@ -61,7 +62,7 @@ const NEWER = page({
     published: "2026-11-17T00:00:00.000Z",
     title: "Newer",
   },
-  locale: "en-US",
+  locale: I18N.SUPPORTED_LOCALE.EN_US,
   pathname: `${ROUTES.BLOG.INDEX}/newer`,
 })
 
@@ -70,29 +71,33 @@ describe("blog feeds", () => {
     expect(buildBlogFeeds(blogIndexes).map(({ path }) => path)).toStrictEqual(
       I18N.SUPPORTED_LOCALES.map((locale) => localizePathname({ locale, pathname: ROUTES.BLOG.FEED })),
     )
-    expect(blogFeedPath("de-DE")).toBe(`/de-DE${ROUTES.BLOG.FEED}`)
+    expect(blogFeedPath(I18N.SUPPORTED_LOCALE.DE_DE)).toBe(`/de-DE${ROUTES.BLOG.FEED}`)
   })
 
   it("describes the channel with the blog index of its locale and links to itself", () => {
-    const xml = feedFor({ locale: "pl-PL", pages: blogIndexes })
+    const xml = feedFor({ locale: I18N.SUPPORTED_LOCALE.PL_PL, pages: blogIndexes })
 
     expect(xml).toContain(`<title>Blog – ${APP_NAME}</title>`)
     expect(xml).toContain(`<link>${APP_URL}/pl-PL${ROUTES.BLOG.INDEX}</link>`)
     expect(xml).toContain("<description>Notes</description>")
     expect(xml).toContain("<language>pl-PL</language>")
-    expect(xml).toContain(`<atom:link href="${APP_URL}/pl-PL${ROUTES.BLOG.FEED}" rel="self" type="${CONTENT_TYPE.RSS}"/>`)
+    expect(xml).toContain(`<atom:link href="${APP_URL}/pl-PL${ROUTES.BLOG.FEED}" rel="self" type="${HTTP.CONTENT_TYPE.RSS}"/>`)
     expect(xml).not.toContain("<item>")
     expect(xml).not.toContain("<lastBuildDate>")
   })
 
   it("lists the posts of its locale newest first with their publication dates, authors and tags", () => {
     const xml = feedFor({
-      locale: "en-US",
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
       pages: [
         ...blogIndexes,
         OLDER,
         NEWER,
-        page({ head: { published: "2026-11-19T00:00:00.000Z" }, locale: "de-DE", pathname: `${ROUTES.BLOG.INDEX}/fremd` }),
+        page({
+          head: { published: "2026-11-19T00:00:00.000Z" },
+          locale: I18N.SUPPORTED_LOCALE.DE_DE,
+          pathname: `${ROUTES.BLOG.INDEX}/fremd`,
+        }),
       ],
     })
 
@@ -110,8 +115,8 @@ describe("blog feeds", () => {
 
   it("leaves the later pages of the blog's archive out of the feed", () => {
     const xml = feedFor({
-      locale: "en-US",
-      pages: [...blogIndexes, page({ head: { title: "Blog, page 2" }, locale: "en-US", pathname: blogArchivePath(2) })],
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
+      pages: [...blogIndexes, page({ head: { title: "Blog, page 2" }, locale: I18N.SUPPORTED_LOCALE.EN_US, pathname: blogArchivePath(2) })],
     })
 
     expect(xml).not.toContain("<item>")
@@ -119,8 +124,11 @@ describe("blog feeds", () => {
 
   it("leaves pages outside the blog out of the feed", () => {
     const xml = feedFor({
-      locale: "en-US",
-      pages: [...blogIndexes, page({ head: { published: "2026-11-17T00:00:00.000Z" }, locale: "en-US", pathname: ROUTES.DOCS.INDEX })],
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
+      pages: [
+        ...blogIndexes,
+        page({ head: { published: "2026-11-17T00:00:00.000Z" }, locale: I18N.SUPPORTED_LOCALE.EN_US, pathname: ROUTES.DOCS.INDEX }),
+      ],
     })
 
     expect(xml).not.toContain("<item>")
@@ -128,30 +136,29 @@ describe("blog feeds", () => {
 
   it("writes an empty description for a channel or post without one", () => {
     const indexes = blogIndexes.map((index) => ({ ...index, description: undefined }))
-    const xml = feedFor({ locale: "en-US", pages: [...indexes, { ...OLDER, description: undefined }] })
+    const xml = feedFor({ locale: I18N.SUPPORTED_LOCALE.EN_US, pages: [...indexes, { ...OLDER, description: undefined }] })
 
     expect(xml.match(/<description><\/description>/gu)).toHaveLength(2)
   })
 
   it("refuses a post it cannot date", () => {
-    expect(() => buildBlogFeeds([...blogIndexes, page({ locale: "en-US", pathname: `${ROUTES.BLOG.INDEX}/undated` })])).toThrow(
-      /article:published_time/u,
-    )
+    expect(() =>
+      buildBlogFeeds([...blogIndexes, page({ locale: I18N.SUPPORTED_LOCALE.EN_US, pathname: `${ROUTES.BLOG.INDEX}/undated` })]),
+    ).toThrow(/article:published_time/u)
   })
 
   it("refuses a locale without a blog index", () => {
-    expect(() => buildBlogFeeds(blogIndexes.filter(({ lang }) => lang !== "ja-JP"))).toThrow(/ja-JP blog index/u)
+    expect(() => buildBlogFeeds(blogIndexes.filter(({ lang }) => lang !== I18N.SUPPORTED_LOCALE.JA_JP))).toThrow(/ja-JP blog index/u)
   })
 })
 
-describe("blog feed links", () => {
-  it("names the feed of the page's locale under the blog's title", () => {
-    expect(blogFeedLinks({ locale: "ja-JP", title: "ブログ" })).toStrictEqual([
-      { href: `${APP_URL}/ja-JP${ROUTES.BLOG.FEED}`, rel: "alternate", title: `ブログ｜${APP_NAME}`, type: CONTENT_TYPE.RSS },
-    ])
-  })
-
-  it("names no feed before the blog has loaded", () => {
-    expect(blogFeedLinks(undefined)).toStrictEqual([])
+describe("the feed of a language", () => {
+  it("links the feed of the page's language under the blog's title", () => {
+    expect(blogFeedLink({ locale: I18N.SUPPORTED_LOCALE.JA_JP, title: "ブログ" })).toStrictEqual({
+      href: `${APP_URL}/ja-JP${ROUTES.BLOG.FEED}`,
+      rel: "alternate",
+      title: `ブログ｜${APP_NAME}`,
+      type: HTTP.CONTENT_TYPE.RSS,
+    })
   })
 })

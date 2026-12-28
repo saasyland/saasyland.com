@@ -1,10 +1,4 @@
-import {
-  MILLISECONDS_PER_MINUTE,
-  MILLISECONDS_PER_SECOND,
-  MINUTES_PER_HOUR,
-  SECONDS_PER_HOUR,
-  SECONDS_PER_MINUTE,
-} from "~/src/modules/_core/constants/time"
+import { TIME } from "~/src/modules/_core/constants/time"
 
 export const wait = (milliseconds: number): Promise<void> => {
   const { promise, resolve } = Promise.withResolvers<void>()
@@ -18,10 +12,10 @@ const CLOCK_PAD = 2
 const pad = (value: number): string => String(value).padStart(CLOCK_PAD, "0")
 
 export const formatClock = (milliseconds: number): string => {
-  const totalSeconds = Math.round(milliseconds / MILLISECONDS_PER_SECOND)
-  const hours = Math.floor(totalSeconds / SECONDS_PER_HOUR)
-  const minutes = Math.floor(totalSeconds / SECONDS_PER_MINUTE) % MINUTES_PER_HOUR
-  const seconds = totalSeconds % SECONDS_PER_MINUTE
+  const totalSeconds = Math.round(milliseconds / TIME.MILLISECONDS_PER_SECOND)
+  const hours = Math.floor(totalSeconds / TIME.SECONDS_PER_HOUR)
+  const minutes = Math.floor(totalSeconds / TIME.SECONDS_PER_MINUTE) % TIME.MINUTES_PER_HOUR
+  const seconds = totalSeconds % TIME.SECONDS_PER_MINUTE
 
   if (hours > 0) {
     return `${hours}:${pad(minutes)}:${pad(seconds)}`
@@ -35,7 +29,10 @@ const CLOCK = /^(?:(?<hours>\d+):(?=[0-5]\d:))?(?<minutes>\d+):(?<seconds>[0-5]\
 export const parseClock = (clock: string): number | undefined => {
   const parts = CLOCK.exec(clock.trim())?.groups
 
-  return parts && Number(parts["hours"] ?? 0) * SECONDS_PER_HOUR + Number(parts["minutes"]) * SECONDS_PER_MINUTE + Number(parts["seconds"])
+  return (
+    parts &&
+    Number(parts["hours"] ?? 0) * TIME.SECONDS_PER_HOUR + Number(parts["minutes"]) * TIME.SECONDS_PER_MINUTE + Number(parts["seconds"])
+  )
 }
 
-export const wholeMinutes = (milliseconds: number): number => Math.ceil(milliseconds / MILLISECONDS_PER_MINUTE)
+export const wholeMinutes = (milliseconds: number): number => Math.ceil(milliseconds / TIME.MILLISECONDS_PER_MINUTE)

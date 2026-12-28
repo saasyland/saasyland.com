@@ -5,10 +5,15 @@ import process from "node:process"
 import { parse as parseStylesheet } from "postcss"
 import { parseSync } from "vite/rolldown/utils"
 import { Parser } from "yaml"
-import * as zod from "zod"
+import type * as zod from "zod"
 
-import { COMMENT_MESSAGES, type CommentSpan, commentMessageId, isLinkComment } from "~/src/lib/lint/code-style-plugin"
-import { SYSTEM_EXECUTABLE, runProgram, systemExecutable } from "~/src/lib/programs/executables"
+import { CHECKS } from "~/src/modules/_core/constants/checks"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import type { Lint } from "~/src/modules/_core/types/lint"
+import { checksZodSchemas } from "~/src/modules/_core/zod/checks"
+
+import { COMMENT_MESSAGES, commentMessageId, isLinkComment } from "~/src/lib/lint/code-style-plugin"
+import { runProgram, systemExecutable } from "~/src/lib/programs/executables"
 import { reportProblems } from "~/src/lib/programs/report-problems"
 
 const STYLE_EXTENSION = ".css"
@@ -16,21 +21,9 @@ const YAML_EXTENSION = /\.ya?ml$/u
 const NOT_GENERATED = ":(attr:!linguist-generated)"
 const PINNED_ACTION = /^ *(?:- )?uses: [\w.-]+\/[\w./-]+@[\da-f]{40} # v\d+(?:\.\d+){0,2}$/u
 
-export const YAML_COMMENT_MESSAGE =
-  "Remove this comment. A workflow takes one comment only, the version tag of an action pinned to a commit, as in uses: owner/repo@<40-character SHA> # v4."
-
-export const SOURCE_PATTERNS = ["*.cjs", "*.css", "*.cts", "*.js", "*.jsx", "*.mjs", "*.mts", "*.ts", "*.tsx", "*.yaml", "*.yml"] as const
-
-export interface SourceComment extends CommentSpan {
+type SourceComment = Lint["commentSpan"] & {
   readonly column: number
 }
-
-const YAML_COMMENT = zod.object({ offset: zod.number(), source: zod.string(), type: zod.literal("comment") })
-
-const YAML_CHILDREN = zod.union([
-  zod.array(zod.unknown()),
-  zod.record(zod.string(), zod.unknown()).transform((token) => Object.values(token)),
-])
 
 const positionAt = ({ offset, source }: { readonly offset: number; readonly source: string }): Pick<SourceComment, "column" | "line"> => ({
   column: offset - source.lastIndexOf("\n", offset - 1),
@@ -40,10 +33,10 @@ const positionAt = ({ offset, source }: { readonly offset: number; readonly sour
 const codeComments = ({ path, source }: { readonly path: string; readonly source: string }): SourceComment[] => {
   const { comments, errors } = parseSync(path, source)
 
-  const problem = errors.map(({ message }) => message).join("; ")
+  const [error] = errors
 
-  if (problem !== "") {
-    throw new Error(`${path} does not parse, so its comments cannot be read: ${problem}`)
+  if (error) {
+    throw new Error(`${path} does not parse, so its comments cannot be read: ${errors.map(({ message }) => message).join("; ")}`)
   }
 
   return comments.map(({ end, start, value }) => {
@@ -65,14 +58,14 @@ const styleComments = ({ path, source }: { readonly path: string; readonly sourc
   return comments
 }
 
-const yamlTokens = (token: unknown): zod.infer<typeof YAML_COMMENT>[] => {
-  const comment = YAML_COMMENT.safeParse(token)
+const yamlTokens = (token: unknown): zod.infer<typeof checksZodSchemas.yamlComment>[] => {
+  const comment = checksZodSchemas.yamlComment.safeParse(token)
 
   if (comment.success) {
     return [comment.data]
   }
 
-  const children = YAML_CHILDREN.safeParse(token)
+  const children = checksZodSchemas.yamlChildren.safeParse(token)
 
   return children.success ? children.data.flatMap(yamlTokens) : []
 }
@@ -103,7 +96,7 @@ export const commentProblems = ({ path, source }: { readonly path: string; reado
   const pinned = pinnedActionLines(source)
   const problemOf = (comment: SourceComment): string[] => {
     if (YAML_EXTENSION.test(path)) {
-      return pinned.has(comment.line) ? [] : [YAML_COMMENT_MESSAGE]
+      return pinned.has(comment.line) ? [] : [CHECKS.COMMENTS.YAML_MESSAGE]
     }
 
     return codeProblem({ comment, comments })
@@ -114,7 +107,7 @@ export const commentProblems = ({ path, source }: { readonly path: string; reado
 
 export const sourceFiles = (root = process.cwd()): string[] => {
   const { stdout } = spawnSync(
-    systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }),
+    systemExecutable({ name: PROGRAMS.SYSTEM.GIT }),
     [
       "ls-files",
       "-z",
@@ -123,12 +116,12 @@ export const sourceFiles = (root = process.cwd()): string[] => {
       "--exclude-standard",
       "--deduplicate",
       "--",
-      ...SOURCE_PATTERNS.map((pattern) => `${NOT_GENERATED}${pattern}`),
+      ...CHECKS.COMMENTS.SOURCE_PATTERNS.map((pattern) => `${NOT_GENERATED}${pattern}`),
     ],
     { cwd: root, encoding: "utf8" },
   )
 
-  return stdout.split("\0").filter((path) => path !== "" && existsSync(join(root, path)))
+  return stdout.split("\0").filter((path) => Boolean(path) && existsSync(join(root, path)))
 }
 
 const PASSED = "✅ Every comment is one line that links to where its reason lives."

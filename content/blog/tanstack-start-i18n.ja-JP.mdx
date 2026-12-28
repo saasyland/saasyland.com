@@ -6,7 +6,7 @@ metaDescription: "TanStack Start アプリの国際化：ルーターの rewrite
 excerpt: "TanStack Start には i18n のレイヤーがないため、どのアプリもルーターのプリミティブとメッセージライブラリを組み合わせて自分で作ることになります。このガイドでは、多言語で配信している本番環境の構成を紹介します。URL の設計とデフォルトロケールにプレフィックスを付けない理由、すべてのルートにロケールのパラメーターを持たせる代わりに使うルーターの rewrite、ルートごとに読み込んで HTML と一緒に送るメッセージ、ハイドレーションの不一致を起こさない日付とタイムゾーン、hreflang とサイトマップ、そして翻訳が欠けると失敗する CI チェックです。"
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-20
+updated: 2026-12-28
 image: /images/blog/tanstack-start-i18n.webp
 imageAlt: "左にある 1 つのシアンの正方形が、3 本の線で右の 9 つの白い正方形のブロックにつながっています。白い正方形は 3 つずつ 3 列に並んでいます。"
 tags:
@@ -58,7 +58,7 @@ _最終確認日：2026年12月4日。TanStack Router と Google が推奨して
 
 ## 結論から
 
-TanStack Start には独自の i18n レイヤーがないので、4 つの部品から組み立てます。**URL：** ロケールごとに専用の URL を用意し、デフォルトロケールにはプレフィックスを付けず、それ以外のロケールは完全なタグの下に置き（`/pl-PL/docs`）、ほかの書き方はすべてその正規の URL にリダイレクトします。**ルーティング：** ルートからロケールを外したまま、入ってくるときにプレフィックスを取り除き、出ていくときに付け直す `rewrite` をルーターに渡します。こうすれば、どの `<Link>` もそのままで済みます。**メッセージ：** ページごとに 1 つの名前空間に分け、ページの名前空間をそのローダーで読み込み、クエリキャッシュにメッセージを HTML と一緒にブラウザーへ運ばせます。**保証：** `<html>` に `lang` を設定し、サーバーとブラウザーが共有するタイムゾーンで日付をフォーマットし、head とサイトマップに hreflang の alternate を出力し、キーの欠落、壊れたメッセージ、翻訳されていないページで CI が失敗するようにします。ブラウザーの言語でリダイレクトしてはいけません。Google は別々の URL を推奨しており、リダイレクトは勧めていません。
+TanStack Start には独自の i18n レイヤーがないので、4 つの部品から組み立てます。**URL：** ロケールごとに専用の URL を用意し、デフォルトロケールにはプレフィックスを付けず、それ以外のロケールは完全なタグの下に置き（`/pl-PL/docs`）、ほかの書き方はすべてその正規の URL にリダイレクトします。**ルーティング：** ルートからロケールを外したまま、入ってくるときにプレフィックスを取り除き、出ていくときに付け直す `rewrite` をルーターに渡します。こうすれば、どの `<Link>` もそのままで済みます。**メッセージ：** ページごとに 1 つの名前空間に分け、各ルートに自分の名前空間を指定させ、ナビゲーションの開始時に読み込み、クエリキャッシュにメッセージを HTML と一緒にブラウザーへ運ばせます。**保証：** `<html>` に `lang` を設定し、サーバーとブラウザーが共有するタイムゾーンで日付をフォーマットし、head とサイトマップに hreflang の alternate を出力し、キーの欠落、壊れたメッセージ、翻訳されていないページで CI が失敗するようにします。ブラウザーの言語でリダイレクトしてはいけません。Google は別々の URL を推奨しており、リダイレクトは勧めていません。
 
 ## TanStack Start が提供するものと、任されるもの
 
@@ -96,14 +96,14 @@ URL はここで扱うほかのどの決定よりも長く残ります。検索�
 
 すべてのルートに `{-$locale}` を加えることもできますし、ルートには手を付けず、ブラウザーの URL とルートが見る URL のあいだをルーターに変換させることもできます。saasyland.com は後者です。ルートツリーはロケールなしで書かれ、rewrite が入ってくるときにプレフィックスを取り除き、出ていくときに現在のロケールを付けます。
 
-```ts title="src/integrations/use-intl/i18n.utils.ts"
-export const LOCALE_REWRITE: LocationRewrite = {
+```ts title="src/integrations/use-intl/i18n.locale.ts"
+export const localeRewrite: LocationRewrite = {
   input: ({ url }) => deLocalizeUrl(url),
   output: ({ url }) => localizeUrl(url),
 }
 ```
 
-ルーターはこれを `createRouter` の中で `rewrite: LOCALE_REWRITE` として受け取ります。この方式の価値は、次のような結果にあります。
+ルーターはこれを `createRouter` の中で `rewrite: localeRewrite` として受け取ります。この方式の価値は、次のような結果にあります。
 
 - **どのルートファイルもロケールに触れない。** `/pl-PL/docs` と `/docs` は同じルートにマッチします。
 - **リンクでロケールを扱う必要がない。** `<Link to={ROUTES.AUTH.SIGN_IN}>` には rewrite がプレフィックスを付けるので、ポーランド語のページは何も渡さなくてもポーランド語のページにリンクします。
@@ -111,10 +111,10 @@ export const LOCALE_REWRITE: LocationRewrite = {
 
 ルートがデータのためにロケールを必要とする場合、たとえばローダーでロケールに応じたコンテンツを読み込み、ルートのパラメーターとして型付けしたい場合は、省略可能なパラメーターのほうが合っています。rewrite を使う場合は、代わりに 1 つのアイソモーフィックな関数で URL からロケールを読み取ります。
 
-```ts title="src/integrations/use-intl/i18n.utils.ts"
+```ts title="src/integrations/use-intl/i18n.locale.ts"
 export const getCurrentLocale = createIsomorphicFn()
-  .server((): SupportedLocale => localeOfPath(new URL(getRequest().url).pathname))
-  .client((): SupportedLocale => localeOfPath(globalThis.location.pathname))
+  .server((): I18n["locale"] => localeOfPath(new URL(getRequest().url).pathname))
+  .client((): I18n["locale"] => localeOfPath(globalThis.location.pathname))
 ```
 
 サーバーはリクエストの URL を読み、ブラウザーは `location` を読み、どちらもプレフィックスのないパスではデフォルトロケールにフォールバックします。信頼できる情報源は URL の 1 つだけで、同期を保たなければならない状態はありません。
@@ -124,9 +124,7 @@ export const getCurrentLocale = createIsomorphicFn()
 正規の URL へのリダイレクトはページのレンダリングより前に行う必要があるので、ルートではなくサーバーのエントリーに置きます。saasyland.com では、Cloudflare Worker が `GET` と `HEAD` のリクエストごとに `resolveLocale` を呼び出します。
 
 ```ts title="src/integrations/use-intl/i18n.middleware.ts"
-export const resolveLocale = (
-  request: Request,
-): { readonly redirect?: Response; readonly setCookie?: { readonly name: string; readonly value: string } } => {
+export const resolveLocale = (request: Request): { readonly redirect?: Response; readonly setCookie?: Http["cookie"] } => {
   const url = new URL(request.url)
   const { pathname } = url
 
@@ -136,7 +134,7 @@ export const resolveLocale = (
   if (isPage && canonical !== pathname) {
     url.pathname = canonical
 
-    return { redirect: Response.redirect(url.href, HTTP_STATUS.PERMANENT_REDIRECT) }
+    return { redirect: Response.redirect(url.href, HTTP.STATUS.PERMANENT_REDIRECT) }
   }
 
   const urlLocale = localeOfPath(pathname)
@@ -156,60 +154,58 @@ export const resolveLocale = (
 
 ## メッセージをルートごとに読み込み、HTML と一緒に送る
 
-SaaS には大量の文章があり、すべてのページのすべてのメッセージをすべての訪問者に送れば、どの言語でもバイトが無駄になります。saasyland.com はメッセージを名前空間に分け、ロケールごと、名前空間ごとに 1 つの JSON ファイルにしています。`messages/pl-PL/pages.admin.users.json`、`messages/de-DE/emails.verify-email.json`、`messages/ja-JP/common.json` といった具合です。`common`、コンポーネントのメッセージ、ナビゲーションのラベルのような共有の名前空間は root で読み込みます。各ページは自分の名前空間を、データやメタデータと並べてローダーで読み込みます。
+SaaS には大量の文章があり、すべてのページのすべてのメッセージをすべての訪問者に送れば、どの言語でもバイトが無駄になります。saasyland.com はメッセージを名前空間に分け、ロケールごと、名前空間ごとに 1 つの JSON ファイルにしています。`messages/pl-PL/pages.admin.users.json`、`messages/de-DE/emails.verify-email.json`、`messages/ja-JP/common.json` といった具合です。`common`、コンポーネントのメッセージ、ナビゲーションのラベルのような共有の名前空間は root で読み込みます。各ページは自分の名前空間をルートで指定し、root ルートがページのローダーより先にその読み込みを始めるので、ローダーが取得するのはページのデータだけです。
 
 ```tsx title="src/routes/admin.courses.index.tsx"
-const NAMESPACE = "pages.admin.courses"
-
 export const Route = createFileRoute("/admin/courses/")({
   component: CoursesPage,
 
   loader: async ({ context }) => {
-    const locale = getCurrentLocale()
     const pageSize = dataGridPageSize(COURSE_GRID_ID)
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      context.queryClient.query({ ...getCoursesPageQuery({ pageSize }), staleTime: "static" }),
-    ])
-
-    return { locale, metadata }
+    await context.queryClient.query({ ...getCoursesPageQuery({ pageSize }), staleTime: "static" })
   },
+
+  head: pageHead,
+  pendingComponent: AdminCoursesPending,
+  staticData: { namespace: NAMESPACES.PAGES.ADMIN.COURSES.INDEX },
+})
 ```
 
 これを機能させているのは 3 つの部品です。
 
 - **メッセージはクエリ。** `preloadNamespaces` は各名前空間を TanStack Query のキャッシュに入れます。キーはロケールと名前空間で、古くなることはありません。サーバーレンダリングでは、キャッシュが HTML と一緒にブラウザーへ渡るので、最初のページはメッセージのためのリクエストを必要としません。その後のナビゲーションでは、クリックが届く前にルーターのプリロードが次のページの名前空間を取得します。
-- **ルートが使うものを宣言する。** `staticData: { namespaces: [NAMESPACE] }` が、マッチしたルートに必要な名前空間をプロバイダーに伝えます。
+- **ルートは使うものを宣言します。** `staticData` の `namespace` はページのテキストを指定し、`sharedNamespaces` はレイアウトが下位のページと共有するテキストを指定します。root ルートは一致したすべてのルートの名前空間を読み込み、プロバイダーは同じ一覧を読みます。
 - **1 つのプロバイダーがそれらをマージする。** 翻訳のプロバイダーは、root の名前空間とマッチしたすべてのルートの名前空間を集め、use-intl に 1 つのメッセージツリーを渡します。
 
 ```tsx title="src/providers/translations-provider.tsx"
 export const TranslationsProvider = ({ children }: PropsWithChildren): JSX.Element => {
-  const messages = usePageMessages()
-  const timeZone = usePageTimeZone()
+  const messages = useNamespaceMessages(useMatches({ select: pageNamespaces, structuralSharing: true }))
+  const signedInTimeZone = useMatches({ select: (matches) => matches.map(({ context }) => context.timeZone).find(Boolean) })
 
   return (
-    <IntlProvider formats={I18N.FORMATS} locale={getCurrentLocale()} messages={messages} timeZone={timeZone}>
+    <IntlProvider
+      formats={I18N.FORMATS}
+      locale={getCurrentLocale()}
+      messages={messages}
+      timeZone={signedInTimeZone ?? I18N.DEFAULT_TIMEZONE}
+    >
       {children}
     </IntlProvider>
   )
 }
 ```
 
-`usePageMessages` は、次のフックを使ってメッセージをキャッシュから読みます。一部のページだけがメッセージを必要とするコンポーネントは、そのフックを自分で呼び出すため、ほかのページがそのメッセージを読み込むことはありません。
+プロバイダーは、次のフックを使ってメッセージをキャッシュから読みます。一部のページだけがメッセージを必要とするコンポーネントは、そのフックを自分で呼び出すため、ほかのページがそのメッセージを読み込むことはありません。
 
-```ts title="src/hooks/use-namespace-messages.ts"
+```ts title="src/hooks/intl/use-namespace-messages.ts"
 export const useNamespaceMessages = (namespaces: readonly string[]) => {
   const locale = getCurrentLocale()
 
-  return useSuspenseQueries({
-    combine: combineMessages,
-    queries: namespaces.map((namespace) => messagesQueryOptions({ locale, namespace })),
-  })
+  return useSuspenseQueries({ combine, queries: namespaces.map((namespace) => messagesQuery({ locale, namespace })) })
 }
 ```
 
-すべてのメッセージファイルのローダーは 1 つの `import.meta.glob` から作られ、キャッシュにまだない名前空間がナビゲーションで必要になったときにだけインポートされるので、ページが求めるまでバンドルにはメッセージが入りません。各ページの名前空間は自分の `metadata.title` と `metadata.description` から始まり、ローダーがそれをページの翻訳された `<title>` と説明文にします。 Vite はファイルをインポートするときに、各メッセージを `@eloqnt/icu-minify` でコンパイルします。use-intl はコンパイル済みのメッセージをフォーマット専用の `format-only` ビルドで整形するので、ブラウザーはメッセージを表示するのに ICU パーサーを必要としません。これらのファイルにないテキスト、たとえば記事のタイトルは、使う場所でコンパイルします。
+すべてのメッセージファイルのローダーは 1 つの `import.meta.glob` から作られ、キャッシュにまだない名前空間がナビゲーションで必要になったときにだけインポートされるので、ページが求めるまでバンドルにはメッセージが入りません。各ページの名前空間は自分の `metadata.title` と `metadata.description` から始まり、ルートの `head` がそれをページの翻訳された `<title>` と説明文にします。 Vite はファイルをインポートするときに、各メッセージを `@eloqnt/icu-minify` でコンパイルします。use-intl はコンパイル済みのメッセージをフォーマット専用の `format-only` ビルドで整形するので、ブラウザーはメッセージを表示するのに ICU パーサーを必要としません。これらのファイルにないテキスト、たとえば記事のタイトルは、使う場所でコンパイルします。
 
 コンポーネントでのルールは、1 つのコンポーネントに 1 つの翻訳関数です。`const t = useTranslations("pages.admin.courses")` として、`t("title")` を呼び出します。2 つの名前空間が必要なコンポーネントは、それらに共通する親を使います。このルールは人のためだけでなくツールのためにもあります。チェックがすべての `t()` の呼び出しをキーに解決できるようになり、後述の CI のセクションはそれに頼っています。
 
@@ -217,19 +213,25 @@ export const useNamespaceMessages = (namespaces: readonly string[]) => {
 
 数値、通貨、日付をロケールごとにフォーマットする難しい部分は `Intl` がこなしてくれます。`Intl` にできないのはタイムゾーンを選ぶことで、サーバーレンダリングするアプリがつまずくのはそこです。サーバーは自分のタイムゾーンで日付をフォーマットし、ブラウザーはユーザーのタイムゾーンでもう一度フォーマットするので、テキストが食い違い、React がハイドレーションの不一致を報告します。
 
-解決策は、タイムゾーンを明示的に選んで i18n のプロバイダーに渡し、サーバーとブラウザーが同じタイムゾーンでフォーマットするようにすることです。saasyland.com は各アカウントにタイムゾーンを保存しています。ログイン後の画面のルートガードは、描画前にセッションを読み込んでそのタイムゾーンをルートのコンテキストに入れ、`usePageTimeZone` がプロバイダーにそのタイムゾーンを渡します。タイムゾーンのないページでは UTC です。そのため、プリレンダリングされた公開ページはどの訪問者にも同じ内容になり、1 つのプロバイダーがアプリ全体を受け持ちます。名前付きのフォーマットを使います。
+解決策は、タイムゾーンを明示的に選んで i18n のプロバイダーに渡し、サーバーとブラウザーが同じタイムゾーンでフォーマットするようにすることです。saasyland.com は各アカウントにタイムゾーンを保存しています。ログイン後の画面のルートガードは、描画前にセッションを読み込んでそのタイムゾーンをルートのコンテキストに入れ、上のプロバイダーがそのタイムゾーンを受け取ります。タイムゾーンのないページでは UTC です。そのため、プリレンダリングされた公開ページはどの訪問者にも同じ内容になり、1 つのプロバイダーがアプリ全体を受け持ちます。名前付きのフォーマットを使います。
 
-```ts title="src/integrations/use-intl/i18n.config.ts"
-const FORMATS = {
-  dateTime: {
-    calendarDate: { day: "numeric", month: "short", timeZone: CALENDAR_TIMEZONE, year: "numeric" },
-    calendarMonth: { month: "short", timeZone: CALENDAR_TIMEZONE },
-    date: { day: "numeric", month: "short", year: "numeric" },
-    time: { hour: "numeric", minute: "2-digit", timeZoneName: "short" },
-  },
+```ts title="src/integrations/use-intl/i18n.constants.ts"
+  FORMATS: {
+    dateTime: {
+      calendarDate: { day: "numeric", month: "short", timeZone: DEFAULT_TIMEZONE, year: "numeric" },
+      calendarDateLong: { day: "numeric", month: "long", timeZone: DEFAULT_TIMEZONE, year: "numeric" },
+      calendarDay: { day: "numeric", month: "short", timeZone: DEFAULT_TIMEZONE },
+      calendarMonth: { month: "short", timeZone: DEFAULT_TIMEZONE, year: "numeric" },
+      calendarMonthLong: { month: "long", timeZone: DEFAULT_TIMEZONE, year: "numeric" },
+      calendarWeekday: { day: "numeric", month: "long", timeZone: DEFAULT_TIMEZONE, weekday: "long" },
+      calendarWeekdayLong: { day: "numeric", month: "long", timeZone: DEFAULT_TIMEZONE, weekday: "long", year: "numeric" },
+      clock: { hour: "numeric", minute: "2-digit" },
+      date: { day: "numeric", month: "short", year: "numeric" },
+      time: { hour: "numeric", minute: "2-digit", timeZoneName: "short" },
+    },
 ```
 
-どこでも同じ日になる公開日のような暦の上の日付は、ユーザーのタイムゾーンにかかわらず UTC でフォーマットするので、カリフォルニアの読者にとって 12月4日が 12月3日になることはありません。出来事の時刻はユーザーのタイムゾーンを使い、それがどのタイムゾーンかを示します。コンポーネントはオプションを渡すのではなく、名前付きのフォーマットで `format.dateTime(date, "date")` を呼び出すので、同じ種類の日付はどのページでも同じ見た目になります。
+どこでも同じ日になる公開日のような暦の上の日付は、ユーザーのタイムゾーンにかかわらず UTC でフォーマットするので、カリフォルニアの読者にとって 12月4日が 12月3日になることはありません。出来事の時刻はユーザーのタイムゾーンを使い、それがどのタイムゾーンかを示します。コンポーネントはオプションを渡すのではなく、`format.date({ format: I18N.FORMATS.dateTime.date, value })` のように名前付きのフォーマットを指定して 1 つのフック `useFormat` でフォーマットするので、同じ種類の日付はどのページでも同じ見た目になります。
 
 こうしたフォーマットの裏には、国際的な SaaS ならいずれ必要になるカタログがあります。saasyland.com には、設定と課金のフォームのために、すべての言語に名前が翻訳された <RepositoryFact name="timezones" /> 個のタイムゾーン、<RepositoryFact name="currencies" /> 個の通貨、<RepositoryFact name="countries" /> か国の国があります。
 
@@ -251,17 +253,17 @@ const FORMATS = {
 saasyland.com はこれらすべてを、すべてのルートの head とサイトマップが使う 1 つの関数から作っているので、両者が食い違うことはありません。
 
 ```ts title="src/integrations/use-intl/i18n.paths.ts"
-export const localeLinks = ({ origin, pathname }: { origin: string; pathname: string }): LocaleLink[] => {
+export const localeLinks = ({ origin, pathname }: { readonly origin: string; readonly pathname: string }) => {
   const basePath = deLocalizePathname(pathname)
 
   return [
-    { href: `${origin}${pathname}`, rel: "canonical" },
+    { href: `${origin}${pathname}`, rel: "canonical" as const },
     ...I18N.SUPPORTED_LOCALES.map((locale) => ({
       href: `${origin}${localizePathname({ locale, pathname: basePath })}`,
       hrefLang: locale,
       rel: "alternate" as const,
     })),
-    { href: `${origin}${basePath}`, hrefLang: X_DEFAULT_HREFLANG, rel: "alternate" },
+    { href: `${origin}${basePath}`, hrefLang: I18N.X_DEFAULT_HREFLANG, rel: "alternate" as const },
   ]
 }
 ```
@@ -319,7 +321,7 @@ export const localeLinks = ({ origin, pathname }: { origin: string; pathname: st
 - サーバーでもブラウザーでも、1 つの関数で URL からロケールを読み取る。
 - 正規の URL へのリダイレクトは、レンダリングの前にサーバーのエントリーで行う。ブラウザーの言語では決してリダイレクトしない。
 - `<html>` に `lang` と `dir` を設定する。
-- メッセージをページごとに分け、ローダーで読み込み、クエリキャッシュに HTML と一緒に送らせる。
+- メッセージをページごとに分け、各ページの名前空間をルートで指定し、1 か所で読み込み、クエリキャッシュに HTML と一緒に送らせる。
 - 各ページのタイトルと説明文を翻訳する。
 - 共有された明示的なタイムゾーンで日付をフォーマットする。暦の上の日付は UTC で。
 - メール内のリンクなど、サーバーで組み立てる URL は意図してローカライズする。

@@ -8,15 +8,15 @@ metaTitle: "Affonso と Polar のアフィリエイトプログラム"
 
 ## プログラムの開始 [#opening-the-programme]
 
-プログラムが開始しているかどうかは、`src/data/affiliates.ts` の `AFFILIATE_PROGRAM` で決まります。これは `CLI_GENERATION` と同じく `FEATURE_STATUS` の値です。現在の値は <RepositoryFact name="affiliateProgram" /> です。Affonso は有料プランでしかプログラムを運用できません。このステータスは次の 2 点を決めます。
+プログラムが開始しているかどうかは、`src/integrations/affonso/affonso.constants.ts` の `AFFONSO.PROGRAM` で決まります。これは `CLI.GENERATION_VALUES.generation` と同じく `FEATURE.STATUS` の値です。現在の値は <RepositoryFact name="affiliateProgram" /> です。Affonso は有料プランでしかプログラムを運用できません。このステータスは次の 2 点を決めます。
 
-- **紹介のトラッキング。** 最上位のルートはすべてのページで `AffiliateReferral` を描画しますが、これが動作するのはステータスが `FEATURE_STATUS.AVAILABLE` の間だけです。`FEATURE_STATUS.ARRIVING` の間は何も描画しないため、紹介パラメーター付きの訪問であっても、Affonso のスクリプトの読み込みも、Affonso へのリクエストも、`affonso_referral` Cookie の保存も行われません。そのため決済時には Cookie が見つからず、Polar には紹介情報を送らず、購入者の言語だけを送ります。
+- **紹介のトラッキング。** 最上位のルートはすべてのページで `AffiliateReferral` を描画しますが、これが動作するのはステータスが `FEATURE.STATUS.AVAILABLE` の間だけです。`FEATURE.STATUS.ARRIVING` の間は何も描画しないため、紹介パラメーター付きの訪問であっても、Affonso のスクリプトの読み込みも、Affonso へのリクエストも、`affonso_referral` Cookie の保存も行われません。そのため決済時には Cookie が見つからず、Polar には紹介情報を送らず、購入者の言語だけを送ります。
 - **参加方法。** ページの `description` と `sections.join.body` のメッセージは、`program` に対する ICU の select で、`available` のバリアントと開始前のバリアント（`other`）を持ちます。開始後のバリアントはパートナーポータルにリンクし、開始前のバリアントは連絡先アドレスへのメールを案内します。開始前のバリアントの最初の文は `generation` に対する select です（[ランディングページ](/docs/features/landing-page)を参照）。CLI がプロジェクトの生成を開始した時点でプログラムが開始することを伝え、生成機能の提供後は、まもなく開始することを伝えます。報酬、保留期間、支払いなどの条件はすべて、どちらの状態でもページに残ります。いずれも今後適用される条件です。
 
 プログラムを開始する手順は次のとおりです。
 
 1. Affonso で有料プランを開始します。それまでは、パートナーポータルはすべての訪問者に、プログラムがまだ有効ではないと表示します。
-2. `AFFILIATE_PROGRAM` を `FEATURE_STATUS.AVAILABLE` に変更し、リリースします。ページは再びポータルにリンクし、紹介パラメーター付きの訪問でスクリプトが読み込まれます。
+2. `AFFONSO.PROGRAM` を `FEATURE.STATUS.AVAILABLE` に変更し、リリースします。ページは再びポータルにリンクし、紹介パラメーター付きの訪問でスクリプトが読み込まれます。
 3. 下記の設定の手順 4 でテストします。
 
 シークレットは関係しません。Worker が読み込む Affonso の値は、`bindings.text` で宣言した公開のプログラム ID である `AFFONSO_PROGRAM_ID` だけで、プログラムの開始前も設定されたままです。`.env.example` にも `bindings.secret()` で宣言したシークレットにも Affonso の値はなく、注文と返金は Polar が Affonso に直接送るため、サイトが Affonso の API を呼び出すことはありません。
@@ -24,7 +24,7 @@ metaTitle: "Affonso と Polar のアフィリエイトプログラム"
 ## 紹介が計上されるまでの流れ
 
 1. アフィリエイトは、紹介パラメーター付きで任意のページを共有します（例: `/?via=jane`）。Affonso が読み取るパラメーターは `AFFONSO.REFERRAL_PARAMS`（`src/integrations/affonso/affonso.constants.ts`）に定義されており、<RepositoryFact name="affonsoReferralParams" /> です。
-2. `src/routes/__root.tsx` がアウトレットの隣に一度だけ描画する `AffiliateReferral`（`src/presentation/components/custom/affiliates/affiliate-referral.tsx`）は、プログラムが開始している間、ルーターの `useLocation` と `AFFONSO.REFERRAL_PARAMS`（`src/integrations/affonso/affonso.constants.ts`） で URL を読みます。これらのパラメーターのいずれかがある場合に限り、`AffiliatePixel`（`src/presentation/components/custom/affiliates/affiliate-pixel.tsx`）をレンダリングします。このコンポーネントは TanStack Query のクエリでサーバーにプログラム ID を一度だけ問い合わせ（`getAffonsoProgramId`、`src/integrations/affonso/affonso.program.ts`）、`data-cookie_duration` を `AFFILIATE_TERMS.COOKIE_DAYS`（<RepositoryFact name="affiliateCookieDays" unit="day" />）に設定した Affonso のスクリプトをレンダリングします。紹介パラメーターのない訪問では、サードパーティのスクリプトを一切読み込みません。
+2. `src/routes/__root.tsx` がアウトレットの隣に一度だけ描画する `AffiliateReferral`（`src/presentation/components/custom/affiliates/affiliate-referral.tsx`）は、プログラムが開始している間、ルーターの `useLocation` と `AFFONSO.REFERRAL_PARAMS`（`src/integrations/affonso/affonso.constants.ts`） で URL を読みます。これらのパラメーターのいずれかがある場合に限り、`AffiliatePixel`（`src/presentation/components/custom/affiliates/affiliate-pixel.tsx`）をレンダリングします。このコンポーネントは TanStack Query のクエリでサーバーにプログラム ID を一度だけ問い合わせ（`getAffonsoProgramId`、`src/integrations/affonso/affonso.program.ts`）、`data-cookie_duration` を `AFFONSO.TERMS.COOKIE_DAYS`（<RepositoryFact name="affiliateCookieDays" unit="day" />）に設定した Affonso のスクリプトをレンダリングします。紹介パラメーターのない訪問では、サードパーティのスクリプトを一切読み込みません。
 3. スクリプトは Affonso にクリックを記録し、クリック ID をファーストパーティの `affonso_referral` Cookie に保存します。
 4. 訪問者が決済を開始すると、`createCheckout`（`src/modules/order/order.checkout.ts`）は `affonsoReferralMetadata()`（`src/integrations/affonso/affonso.referral.ts`）を、購入者の言語と並べて決済セッションの `metadata` に加えます。この関数は Cookie を読み取り、英字、数字、`_`、`-` からなる一定の長さ以内の値だけを受け入れて `{ affonso_referral: <click ID> }` を返します。有効な紹介がない場合は空のオブジェクトを返します。
 5. Polar は決済セッションのメタデータを注文にコピーし、`order.created` と `order.refunded` を Affonso に送信します。Affonso はそれに応じて報酬を計上または取り消します。
@@ -45,7 +45,7 @@ SaaSy Land 自身の本番 Worker は `cloudflare.config.ts` でこの値を設�
 
 1. Affonso でプログラムを作成し、有効期限のない組織アクセストークンで Polar を接続します。必要なスコープは Affonso の Polar ガイドに記載されています。
 2. Polar で、Affonso に表示される Webhook エンドポイントを追加します。形式は **Raw**、イベントは `order.created`、`order.refunded`、`subscription.canceled` です。
-3. プログラムを、公開ページに記載した規約どおりに設定します。数値は `AFFILIATE_TERMS`（`src/data/affiliates.ts`）から取得されるため、ページ、スクリプト、Affonso の値が一致します。
+3. プログラムを、公開ページに記載した規約どおりに設定します。数値は `AFFONSO.TERMS`（`src/integrations/affonso/affonso.constants.ts`）から取得されるため、ページ、スクリプト、Affonso の値が一致します。
    - 報酬率：すべての製品で、各売上の <RepositoryFact name="affiliateCommissionPercent" unit="percent" />。
    - 保留期間：<RepositoryFact name="affiliateHoldDays" unit="day" />。返金期間の <RepositoryFact name="refundWithdrawalDays" unit="day" /> より長いため、報酬が承認される前に返金とほとんどの決済の異議申し立てが確定します。
    - Cookie の有効期間：<RepositoryFact name="affiliateCookieDays" unit="day" />。ラストクリックアトリビューションのため、購入者が最後に開いたアフィリエイトリンクに報酬が付きます。
@@ -56,16 +56,17 @@ SaaSy Land 自身の本番 Worker は `cloudflare.config.ts` でこの値を設�
 
 ## 規約ページ
 
-`/affiliates`（`src/routes/_site._marketing.affiliates.tsx`、メッセージは `pages.legal.affiliates`）は、すべてのロケールで規約を公開し、`navigation.affiliates.json` のラベルでフッターからリンクされています。プログラムの開始後、「参加方法」セクションは `AFFILIATE_PORTAL_URL`（`src/data/affiliates.ts`）からパートナーポータルにリンクします。メッセージはポータルのホスト名である `{portal}` を `<link>` タグで囲み、ルートがそれをポータルへのリンクとしてレンダリングします。開始前は、このセクションがメールでの連絡を案内し、ルートはステータスを `program` として `CLI_GENERATION_VALUES` とともに渡します。ページ上の数字はすべて `AFFILIATE_TERMS` から差し込まれ、最低支払額は訪問者のロケールに合わせて `AFFILIATE_TERMS.PAYOUT_CURRENCY` で表示されます。これは Affonso がアフィリエイトに支払う通貨で、ストアがどの通貨で課金していても米ドルのままです。プライバシーポリシーでは、紹介 Cookie、Affonso が受け取る情報、法的根拠を説明しています。
+`/affiliates`（`src/routes/_site._marketing.affiliates.tsx`、メッセージは `pages.legal.affiliates`）は、すべてのロケールで規約を公開し、`navigation.affiliates.json` のラベルでフッターからリンクされています。プログラムの開始後、「参加方法」セクションは `AFFONSO.PORTAL_URL`（`src/integrations/affonso/affonso.constants.ts`）からパートナーポータルにリンクします。メッセージはポータルのホスト名である `{portal}` を `<link>` タグで囲み、ルートがそれをポータルへのリンクとしてレンダリングします。開始前は、このセクションがメールでの連絡を案内し、ルートはステータスを `program` として `CLI.GENERATION_VALUES` とともに渡します。ページ上の数字はすべて `AFFONSO.TERMS` から差し込まれ、最低支払額は訪問者のロケールに合わせて `AFFONSO.TERMS.PAYOUT_CURRENCY` で表示されます。これは Affonso がアフィリエイトに支払う通貨で、ストアがどの通貨で課金していても米ドルのままです。プライバシーポリシーでは、紹介 Cookie、Affonso が受け取る情報、法的根拠を説明しています。
 
 ## テスト
 
 - `affonso.referral.test.ts`: 有効な Cookie はメタデータになり、欠落した値、不正な形式の値、長すぎる値は無視されます。
 - `license-purchase.integration.test.ts`: 紹介情報が Polar の決済セッションに届き、支払い済みの注文に残ります。Cookie がない場合、決済セッションには購入者の言語だけが含まれます。
+- `e2e/specs/affiliate-checkout.spec.ts`: 紹介 Cookie を持つ登録済みの購入者が決済を始めると、Polar の決済セッションのメタデータに紹介情報が含まれます。
 - `affiliate-referral.component.test.tsx`: 最上位のルートがすべてのページの横に `AffiliateReferral` をマウントします。スクリプトは、紹介パラメーターがあり、プログラム ID が設定されている場合にのみレンダリングされ、プログラムの開始前は何も読み込まれません。
 - `legal-routes.component.test.tsx`: 規約ページがすべてのロケールで完全にレンダリングされます。各ロケールで、開始後はパートナーポータルにリンクし、開始前はすべての条件を残したまま、ポータルなしでメールでの連絡を案内します。
 - `cli-generation.test.ts`: 開始前の「参加方法」の文が、すべてのロケールで生成機能の両方のバリアントでレンダリングされます。
-- `affiliates.test.ts`: 保留期間が返金期間より長いことを確認します。
+- `affonso.constants.test.ts`: 保留期間が返金期間より長いことを確認します。
 - `workers.config.test.ts`: production には専用のプログラム ID があり、development と preview にはないことを確認します。
-- `e2e/specs/affiliates.spec.ts`: 期待値は `AFFILIATE_PROGRAM` に従います。通常の訪問ではスクリプトを読み込みません。開始後は、`?via=` 付きの訪問で `cloudflare.config.ts` が `test` に設定したプログラム ID でスクリプトを読み込み、紹介 Cookie を保持します（スクリプトは `page.route` で差し替えます）。開始前は、同じ訪問で Affonso にリクエストを送らず、Cookie も設定しません。規約ページが `AFFILIATE_TERMS` の報酬率と最低支払額、ステータスに応じた「参加方法」の文を表示し、開始後に限りパートナーポータルにリンクすることも確認します。
+- `e2e/specs/affiliates.spec.ts`: 期待値は `AFFONSO.PROGRAM` に従います。通常の訪問ではスクリプトを読み込みません。開始後は、`?via=` 付きの訪問で `cloudflare.config.ts` が `test` に設定したプログラム ID でスクリプトを読み込み、紹介 Cookie を保持します（スクリプトは `page.route` で差し替えます）。開始前は、同じ訪問で Affonso にリクエストを送らず、Cookie も設定しません。規約ページが `AFFONSO.TERMS` の報酬率と最低支払額、ステータスに応じた「参加方法」の文を表示し、開始後に限りパートナーポータルにリンクすることも確認します。
 - `e2e/specs/accessibility.spec.ts`: `/affiliates` をライトモードとダークモードで axe によりスキャンします。

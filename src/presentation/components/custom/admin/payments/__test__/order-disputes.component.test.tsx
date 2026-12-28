@@ -5,21 +5,22 @@ import { createTranslator } from "use-intl"
 import { IntlProvider } from "use-intl/react"
 import { assert, describe, expect, it } from "vite-plus/test"
 
-import { POLAR_DISPUTE_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 import type { Order } from "~/src/modules/order/order.types"
 import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 
 import { present } from "~/src/lib/testing/lib/present"
-import { createTestRouter } from "~/src/lib/testing/lib/render"
+import { createTestRouter } from "~/src/lib/testing/render/render"
 
 import { adminMessages, adminQueryClient } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { OrderDisputes } from "~/src/presentation/components/custom/admin/payments/order-disputes"
 
-import datesMessages from "~/messages/en-US/dates.json"
+import commonMessages from "~/messages/en-US/common.json"
 import ordersMessages from "~/messages/en-US/pages.admin.orders.json"
 import { ROUTES } from "~/src/routes"
 
@@ -28,16 +29,21 @@ const OPENED_AT = new Date("2026-11-20T10:00:00.000Z")
 const EVIDENCE_DUE_BY = "2026-11-27T10:00:00.000Z"
 const EVIDENCE_DUE_AT = new Date(EVIDENCE_DUE_BY)
 
-const dates = createTranslator({ formats: I18N.FORMATS, locale: "en-US", messages: datesMessages, timeZone: I18N.DEFAULT_TIMEZONE })
+const dates = createTranslator({
+  formats: I18N.FORMATS,
+  locale: I18N.SUPPORTED_LOCALE.EN_US,
+  messages: commonMessages,
+  timeZone: I18N.DEFAULT_TIMEZONE,
+})
 const dateTime = (value: Date): string => dates("dateTime", { value })
 
 const dispute = (overrides: Partial<Order["dispute"]> = {}): Order["dispute"] => ({
-  amount: { amount: 236.81, currency: "USD" },
+  amount: { amount: 236.81, currency: DEFAULT_CURRENCY.CODE },
   evidenceDueBy: null,
   id: "dsp_lost",
   openedAt: OPENED_AT,
   reason: "product_not_received",
-  status: POLAR_DISPUTE_STATUS.LOST,
+  status: POLAR.DISPUTE.STATUS.LOST,
   ...overrides,
 })
 
@@ -51,7 +57,7 @@ const renderDisputes = async (disputes: Order["polarDetail"]["disputes"]) => {
   const router = createTestRouter({ path: `${ROUTES.ADMIN.ORDERS}/${ORDER_ID}`, routeTree: root.addChildren([order]) })
   render(
     <QueryClientProvider client={queryClient}>
-      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={adminMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
+      <IntlProvider formats={I18N.FORMATS} locale={I18N.SUPPORTED_LOCALE.EN_US} messages={adminMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
         <RouterProvider router={router} />
       </IntlProvider>
     </QueryClientProvider>,
@@ -78,7 +84,7 @@ describe("payment disputes on the order page", () => {
   it("lists each dispute with its status, amount, opening time, reason in words and evidence deadline, and what it means for a licence", async () => {
     await renderDisputes({
       disputes: [
-        dispute({ evidenceDueBy: EVIDENCE_DUE_BY, id: "dsp_open", reason: null, status: POLAR_DISPUTE_STATUS.NEEDS_RESPONSE }),
+        dispute({ evidenceDueBy: EVIDENCE_DUE_BY, id: "dsp_open", reason: null, status: POLAR.DISPUTE.STATUS.NEEDS_RESPONSE }),
         dispute(),
       ],
       outcome: READ_OUTCOME.READY,

@@ -3,8 +3,8 @@ import type { JSX } from "react"
 import { Check } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { useLessonPage } from "~/src/hooks/use-lesson-page"
-import { useLessonProgress } from "~/src/hooks/use-lesson-progress"
+import { useLessonPage } from "~/src/hooks/courses/use-lesson-page"
+import { useLessonProgress } from "~/src/hooks/courses/use-lesson-progress"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 

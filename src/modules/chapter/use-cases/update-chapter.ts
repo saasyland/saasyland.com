@@ -6,7 +6,7 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { foundRow } from "~/src/modules/_core/utils/rows"
-import { CHAPTER_MUTATION_KEYS } from "~/src/modules/chapter/chapter.constants"
+import { CHAPTER } from "~/src/modules/chapter/chapter.constants"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import type { Chapter } from "~/src/modules/chapter/chapter.types"
 import { chapterZodSchemas } from "~/src/modules/chapter/chapter.zod"
@@ -26,5 +26,5 @@ export const updateChapter = createServerFn({ method: "POST" })
 
 export const updateChapterMutation = mutationOptions({
   mutationFn: (data: Chapter["updateChapter"]) => updateChapter({ data }),
-  mutationKey: CHAPTER_MUTATION_KEYS.UPDATE,
+  mutationKey: CHAPTER.MUTATION_KEYS.UPDATE,
 })

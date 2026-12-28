@@ -1,21 +1,18 @@
 import { hashPassword } from "better-auth/crypto"
-import * as zod from "zod"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import type { User } from "~/src/modules/user/user.types"
 
 import { TEST_ACCOUNTS, TEST_ADMIN, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
-import { type TestSeed, literal } from "~/e2e/data/seed"
+import { literal } from "~/e2e/data/seed"
 import { testEnvironment } from "~/e2e/data/test-environment"
 import { encryptedTestTwoFactor } from "~/e2e/data/two-factor"
+import type { E2e } from "~/e2e/e2e.types"
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
 
-interface TestAccount {
-  readonly email: string
-  readonly id: string
-  readonly name: string
-  readonly role: string
-}
+type TestAccount = Pick<User["select"], "email" | "id" | "name" | "role">
 
 export const userStatement = ({ email, id, name, role }: TestAccount): string =>
   `INSERT INTO user (id, email, name, role, email_verified) VALUES (${literal(id)}, ${literal(email)}, ${literal(name)}, ${literal(role)}, 1) ON CONFLICT(id) DO UPDATE SET email_verified = 1, role = excluded.role;`
@@ -29,12 +26,12 @@ export const accountStatements = async (accounts: readonly TestAccount[]): Promi
     return [
       `DELETE FROM session WHERE user_id = ${literal(account.id)};`,
       userStatement(account),
-      `INSERT INTO account (id, account_id, provider_id, user_id, password) VALUES (${literal(credentialId)}, ${literal(account.id)}, ${literal(AUTH_PROVIDER.CREDENTIAL)}, ${literal(account.id)}, ${literal(password)}) ON CONFLICT(id) DO UPDATE SET password = excluded.password;`,
+      `INSERT INTO account (id, account_id, provider_id, user_id, password) VALUES (${literal(credentialId)}, ${literal(account.id)}, ${literal(AUTH.PROVIDER.CREDENTIAL)}, ${literal(account.id)}, ${literal(password)}) ON CONFLICT(id) DO UPDATE SET password = excluded.password;`,
     ]
   })
 }
 
-const { AUTH_SECRET } = zod.object({ AUTH_SECRET: zod.string() }).parse(testEnvironment())
+const { AUTH_SECRET } = e2eZodSchemas.authEnvironment.parse(testEnvironment())
 
 const twoFactorStatements = async (): Promise<string[]> => {
   const { backupCodes, secret } = await encryptedTestTwoFactor(AUTH_SECRET)
@@ -58,9 +55,9 @@ const SEEDED_INVITATION = {
 }
 
 const invitationStatement = (): string =>
-  `INSERT INTO invitation (id, email, role, locale, token_hash, invited_by, sent_at, expires_at) VALUES (${literal(SEEDED_INVITATION.id)}, ${literal(SEEDED_INVITATION.email)}, ${literal(ROLE_CODES.CUSTOMER)}, ${literal(I18N.DEFAULT_LOCALE)}, ${literal(SEEDED_INVITATION.tokenHash)}, ${literal(TEST_ADMIN.id)}, ${SEEDED_INVITATION.sentAt}, ${SEEDED_INVITATION.expiresAt}) ON CONFLICT(id) DO NOTHING;`
+  `INSERT INTO invitation (id, email, role, locale, token_hash, invited_by, sent_at, expires_at) VALUES (${literal(SEEDED_INVITATION.id)}, ${literal(SEEDED_INVITATION.email)}, ${literal(AUTH.ROLE.CUSTOMER)}, ${literal(I18N.DEFAULT_LOCALE)}, ${literal(SEEDED_INVITATION.tokenHash)}, ${literal(TEST_ADMIN.id)}, ${SEEDED_INVITATION.sentAt}, ${SEEDED_INVITATION.expiresAt}) ON CONFLICT(id) DO NOTHING;`
 
-export const authSeed = async (): Promise<TestSeed> => ({
+export const authSeed = async (): Promise<E2e["seed"]> => ({
   objects: [],
   statements: [...(await accountStatements(TEST_ACCOUNTS)), ...(await twoFactorStatements()), invitationStatement()],
 })

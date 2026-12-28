@@ -3,8 +3,9 @@ import type { JSX } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
-import { LICENSE_KEY_PENDING, LICENSE_STATUS } from "~/src/modules/license/license.constants"
-import { type LicenseSummaryStatus, licenseSummaryStatus } from "~/src/modules/license/license.summary"
+import { LICENSE } from "~/src/modules/license/license.constants"
+import type { License } from "~/src/modules/license/license.types"
+import { licenseSummaryStatus } from "~/src/modules/license/license.utils"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 
 import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/badge"
@@ -24,11 +25,11 @@ import { LicenseSummaryUsage } from "~/src/presentation/components/custom/app/ov
 
 import { ROUTES } from "~/src/routes"
 
-const STATUS_BADGES: Record<LicenseSummaryStatus, BadgeVariant> = {
-  [LICENSE_STATUS.ACTIVE]: "accent",
-  [LICENSE_STATUS.REFUNDED]: "destructive",
-  [LICENSE_STATUS.REVOKED]: "destructive",
-  [LICENSE_KEY_PENDING]: "warning",
+const STATUS_BADGES: Record<License["summaryStatus"], BadgeVariant> = {
+  [LICENSE.STATUS.ACTIVE]: "accent",
+  [LICENSE.STATUS.REFUNDED]: "destructive",
+  [LICENSE.STATUS.REVOKED]: "destructive",
+  [LICENSE.KEY.PENDING]: "warning",
 }
 
 export const LicenseSummary = (): JSX.Element => {

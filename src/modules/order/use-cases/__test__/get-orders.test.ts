@@ -1,15 +1,17 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { COUNTRY_CODES } from "~/src/modules/_core/constants/country"
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { MAX_FILTER_VALUES } from "~/src/modules/_core/constants/pagination"
+import { COUNTRIES } from "~/src/modules/_core/constants/country"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
+import { TESTING } from "~/src/modules/_core/constants/testing"
 import { orderRow } from "~/src/modules/order/__test__/fixtures/order"
 import {
   ADMIN_ID,
@@ -24,7 +26,7 @@ import {
   PENDING_CORE,
   REFUNDED_GUEST,
 } from "~/src/modules/order/__test__/fixtures/order-buyers"
-import { ORDER_DISCOUNT_FILTER, ORDER_STATUSES } from "~/src/modules/order/order.constants"
+import { ORDER } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
 import type { Order } from "~/src/modules/order/order.types"
 import { getOrdersPageQuery } from "~/src/modules/order/use-cases/get-orders"
@@ -47,15 +49,10 @@ beforeEach(async () => {
   await db.delete(user)
   await db.insert(user).values(ORDER_USERS)
   await db.insert(order).values(ORDERS)
-  signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID })
+  signInAs({ id: ADMIN_ID, role: AUTH.ROLE.ADMIN })
 })
 
-afterEach(() => {
-  vi.useRealTimers()
-  vi.restoreAllMocks()
-})
-
-describe("get-orders", () => {
+describe("getOrders", () => {
   it("lists every order newest first with its account, amounts in major units and the total", async () => {
     const { rows, total } = await executeQuery(getOrdersPageQuery())
 
@@ -68,16 +65,16 @@ describe("get-orders", () => {
       discount: undefined,
       id: PARTLY_REFUNDED_AGENCY.id,
       placedAt: PARTLY_REFUNDED_AGENCY.placedAt,
-      refunded: { amount: 200, currency: "EUR" },
-      status: POLAR_ORDER_STATUS.PARTIALLY_REFUNDED,
-      total: { amount: 719.2, currency: "EUR" },
+      refunded: { amount: 200, currency: TESTING.CURRENCY.EURO },
+      status: POLAR.ORDER_STATUS.PARTIALLY_REFUNDED,
+      total: { amount: 719.2, currency: TESTING.CURRENCY.EURO },
       user: { email: "ada@example.test", id: BUYER_ID, name: "Ada Buyer" },
     })
     expect(rows[3]?.user).toBeNull()
     expect(rows[0]).toMatchObject({
       billingCountry: "DE",
       discount: {
-        amount: { amount: 49.75, currency: "USD" },
+        amount: { amount: 49.75, currency: DEFAULT_CURRENCY.CODE },
         code: LAUNCH_DISCOUNT.code,
         id: LAUNCH_DISCOUNT.id,
         name: LAUNCH_DISCOUNT.name,
@@ -132,8 +129,8 @@ describe("get-orders", () => {
   })
 
   it("filters by any of several statuses, products and countries, and counts only the matching orders", async () => {
-    await expect(idsOf({ filters: { status: [POLAR_ORDER_STATUS.PENDING] } })).resolves.toStrictEqual([PENDING_CORE.id])
-    await expect(idsOf({ filters: { status: [POLAR_ORDER_STATUS.PENDING, POLAR_ORDER_STATUS.REFUNDED] } })).resolves.toStrictEqual([
+    await expect(idsOf({ filters: { status: [POLAR.ORDER_STATUS.PENDING] } })).resolves.toStrictEqual([PENDING_CORE.id])
+    await expect(idsOf({ filters: { status: [POLAR.ORDER_STATUS.PENDING, POLAR.ORDER_STATUS.REFUNDED] } })).resolves.toStrictEqual([
       PENDING_CORE.id,
       REFUNDED_GUEST.id,
     ])
@@ -145,16 +142,18 @@ describe("get-orders", () => {
     ])
     await expect(idsOf({ filters: { country: [], product: [], status: [] } })).resolves.toHaveLength(ORDERS.length)
 
-    const { total } = await executeQuery(getOrdersPageQuery({ filters: { product: [CORE_PRODUCT_ID], status: [POLAR_ORDER_STATUS.PAID] } }))
+    const { total } = await executeQuery(getOrdersPageQuery({ filters: { product: [CORE_PRODUCT_ID], status: [POLAR.ORDER_STATUS.PAID] } }))
 
     expect(total).toBe(1)
   })
 
   it("filters by every country, every status and as many products as the grid allows at once", async () => {
-    const unsold = Array.from({ length: MAX_FILTER_VALUES - 1 }, (_, index) => `prod_unsold_${index}`)
+    const unsold = Array.from({ length: PAGINATION.MAX_FILTER_VALUES - 1 }, (_, index) => `prod_unsold_${index}`)
 
     await expect(
-      idsOf({ filters: { country: [...COUNTRY_CODES], product: [CORE_PRODUCT_ID, ...unsold], status: [...ORDER_STATUSES] } }),
+      idsOf({
+        filters: { country: COUNTRIES.map(({ alpha2 }) => alpha2), product: [CORE_PRODUCT_ID, ...unsold], status: [...ORDER.STATUSES] },
+      }),
     ).resolves.toStrictEqual([PAID_CORE.id])
   })
 })
@@ -196,14 +195,14 @@ describe("get-orders ranges and choices", () => {
   })
 
   it("filters by whether a discount applied, by one discount and by the billing country", async () => {
-    await expect(idsOf({ filters: { discount: ORDER_DISCOUNT_FILTER.ANY } })).resolves.toStrictEqual([PAID_CORE.id, REFUNDED_GUEST.id])
-    await expect(idsOf({ filters: { discount: ORDER_DISCOUNT_FILTER.NONE } })).resolves.toStrictEqual([
+    await expect(idsOf({ filters: { discount: ORDER.DISCOUNT_FILTER.ANY } })).resolves.toStrictEqual([PAID_CORE.id, REFUNDED_GUEST.id])
+    await expect(idsOf({ filters: { discount: ORDER.DISCOUNT_FILTER.NONE } })).resolves.toStrictEqual([
       PENDING_CORE.id,
       PARTLY_REFUNDED_AGENCY.id,
     ])
     await expect(idsOf({ filters: { discount: PARTNER_DISCOUNT.id } })).resolves.toStrictEqual([REFUNDED_GUEST.id])
     await expect(
-      idsOf({ filters: { country: ["DE"], discount: ORDER_DISCOUNT_FILTER.ANY, status: [POLAR_ORDER_STATUS.PAID] } }),
+      idsOf({ filters: { country: ["DE"], discount: ORDER.DISCOUNT_FILTER.ANY, status: [POLAR.ORDER_STATUS.PAID] } }),
     ).resolves.toStrictEqual([PAID_CORE.id])
   })
 
@@ -216,13 +215,13 @@ describe("get-orders ranges and choices", () => {
   })
 
   it("rejects a caller without the permission to read orders", async () => {
-    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: BUYER_ID }))
+    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ id: BUYER_ID, role: AUTH.ROLE.CUSTOMER }))
 
     await expect(executeQuery(getOrdersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })
 
   it("rejects an editor", async () => {
-    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.EDITOR, userId: ADMIN_ID }))
+    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ id: ADMIN_ID, role: AUTH.ROLE.EDITOR }))
 
     await expect(executeQuery(getOrdersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })

@@ -1,9 +1,11 @@
-import { act, cleanup, render, screen } from "@testing-library/react"
+import { act, render, screen } from "@testing-library/react"
 import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, describe, expect, it } from "vite-plus/test"
 
-import { LESSON_SAVED_TOAST_ID } from "~/src/modules/lesson/lesson.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 
 import { Toaster } from "~/src/presentation/components/shadcn/sonner"
 
@@ -12,7 +14,7 @@ import coursesMessages from "~/messages/en-US/pages.admin.courses.json"
 
 const renderToaster = (): void => {
   render(
-    <IntlProvider locale="en-US" messages={{ components: { shadcn: { sonner: sonnerMessages } } }}>
+    <IntlProvider locale={I18N.SUPPORTED_LOCALE.EN_US} messages={{ components: { shadcn: { sonner: sonnerMessages } } }}>
       <Toaster />
     </IntlProvider>,
   )
@@ -28,10 +30,9 @@ afterEach(() => {
   act(() => {
     toast.dismiss()
   })
-  cleanup()
 })
 
-describe("Toaster", () => {
+describe(Toaster, () => {
   it("stacks two toasts without an id, even when they say the same", async () => {
     renderToaster()
 
@@ -47,8 +48,8 @@ describe("Toaster", () => {
     renderToaster()
 
     act(() => {
-      toast.success(coursesMessages.lesson.savedUploading, { id: LESSON_SAVED_TOAST_ID })
-      toast.success(coursesMessages.lessonEditor.saved, { id: LESSON_SAVED_TOAST_ID })
+      toast.success(coursesMessages.lesson.savedUploading, { id: LESSON.SAVED_TOAST_ID })
+      toast.success(coursesMessages.lessonEditor.saved, { id: LESSON.SAVED_TOAST_ID })
     })
 
     await expect(toastsReading(coursesMessages.lessonEditor.saved)).resolves.toHaveLength(1)

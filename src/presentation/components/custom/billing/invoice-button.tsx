@@ -4,12 +4,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { ORDER_INVOICE_POLL_ATTEMPTS, ORDER_INVOICE_POLL_MS, ORDER_INVOICE_STATUS } from "~/src/modules/order/order.constants"
+import { ORDER } from "~/src/modules/order/order.constants"
 import type { Order } from "~/src/modules/order/order.types"
 import { currentOrderInvoiceQuery, type getCurrentOrderInvoice } from "~/src/modules/order/use-cases/get-current-order-invoice"
 import { requestCurrentOrderInvoiceMutation } from "~/src/modules/order/use-cases/request-current-order-invoice"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { wait } from "~/src/lib/time/duration"
 
@@ -22,10 +22,10 @@ export const InvoiceButton = ({ order }: { readonly order: Pick<Order["currentOr
   const queryClient = useQueryClient()
 
   const readUntilIssued = async (attemptsLeft: number): ReturnType<typeof getCurrentOrderInvoice> => {
-    await wait(ORDER_INVOICE_POLL_MS)
+    await wait(ORDER.INVOICE.POLL_MS)
     const invoice = await queryClient.query(currentOrderInvoiceQuery({ orderId: order.id }))
 
-    return invoice.status === ORDER_INVOICE_STATUS.ISSUED || attemptsLeft === 1 ? invoice : readUntilIssued(attemptsLeft - 1)
+    return invoice.status === ORDER.INVOICE.STATUS.ISSUED || attemptsLeft === 1 ? invoice : readUntilIssued(attemptsLeft - 1)
   }
 
   const { isPending, mutate } = useMutation({
@@ -36,14 +36,14 @@ export const InvoiceButton = ({ order }: { readonly order: Pick<Order["currentOr
     },
 
     onSuccess: async (requested) => {
-      if (requested.status === ORDER_INVOICE_STATUS.MISSING_DETAILS) {
+      if (requested.status === ORDER.INVOICE.STATUS.MISSING_DETAILS) {
         toast.info(t("invoiceNeedsDetails"))
 
         return
       }
 
-      const invoice = requested.status === ORDER_INVOICE_STATUS.GENERATING ? await readUntilIssued(ORDER_INVOICE_POLL_ATTEMPTS) : requested
-      if (invoice.status === ORDER_INVOICE_STATUS.ISSUED) {
+      const invoice = requested.status === ORDER.INVOICE.STATUS.GENERATING ? await readUntilIssued(ORDER.INVOICE.POLL_ATTEMPTS) : requested
+      if (invoice.status === ORDER.INVOICE.STATUS.ISSUED) {
         globalThis.location.href = invoice.url
 
         return

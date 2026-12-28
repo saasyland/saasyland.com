@@ -1,58 +1,12 @@
 import { posix } from "node:path"
 import { type ESTree, parseSync } from "vite/rolldown/utils"
 
-export const BINDING_KIND = { IMPORT: "import", LOCAL: "local" } as const
-
-export const DEFAULT_EXPORT = "default"
-
-type Statement = ESTree.Program["body"][number]
-
-interface Declared {
-  readonly declaration: ESTree.Node
-  readonly name: string
-  readonly removable: boolean
-}
-
-interface ImportSite {
-  readonly declaration: ESTree.ImportDeclarationSpecifier
-  readonly kind: typeof BINDING_KIND.IMPORT
-  readonly name: string
-  readonly path: readonly string[]
-  readonly source: string
-  readonly statement: ESTree.ImportDeclaration
-}
-
-interface LocalSite extends Declared {
-  readonly kind: typeof BINDING_KIND.LOCAL
-  readonly path: readonly string[]
-  readonly statement: Statement
-}
-
-export type ModuleBinding = (ImportSite | LocalSite) & { readonly references: readonly ESTree.Node[] }
-
-export interface LocalDeclaration extends Declared {
-  readonly references: readonly ESTree.Node[]
-}
-
-export interface DynamicImport {
-  readonly node: ESTree.ImportExpression | ESTree.TSImportType
-  readonly source: string
-}
-
-export interface SourceModule {
-  readonly ambientModules: readonly string[]
-  readonly arrays: readonly ESTree.ArrayExpression[]
-  readonly bindings: readonly ModuleBinding[]
-  readonly blocks: readonly ESTree.BlockStatement[]
-  readonly imports: readonly DynamicImport[]
-  readonly locals: readonly LocalDeclaration[]
-  readonly parents: ReadonlyMap<ESTree.Node, ESTree.Node>
-  readonly program: ESTree.Program
-}
+import { SYNTAX_TREE } from "~/src/modules/_core/constants/syntax-tree"
+import type { SyntaxTree } from "~/src/modules/_core/types/syntax-tree"
 
 type Pattern = ESTree.BindingPattern | ESTree.BindingProperty | ESTree.BindingRestElement | ESTree.ParamPattern
 
-interface Tracked extends Declared {
+type Tracked = SyntaxTree["declared"] & {
   readonly references: ESTree.Node[]
 }
 
@@ -60,17 +14,10 @@ type Scopes = readonly ReadonlyMap<string, Tracked>[]
 
 type Role = "binding" | "jsxName" | "skip" | "visit"
 
-type NamedReference = Extract<ESTree.Node, { readonly type: "Identifier" | "JSXIdentifier" }>
-
-interface Frame {
-  readonly binding: boolean
-  readonly scopes: Scopes
-}
-
 interface Walk {
   readonly arrays: ESTree.ArrayExpression[]
   readonly blocks: ESTree.BlockStatement[]
-  readonly imports: DynamicImport[]
+  readonly imports: SyntaxTree["dynamicImport"][]
   readonly locals: Tracked[]
   readonly parents: Map<ESTree.Node, ESTree.Node>
   readonly references: ReadonlyMap<string, ESTree.Node[]>
@@ -191,7 +138,7 @@ const patternDeclarations = ({
   readonly node: Pattern
   readonly owner: ESTree.Node
   readonly removable: boolean
-}): Declared[] => {
+}): SyntaxTree["declared"][] => {
   if (node.type === "Identifier") {
     return [{ declaration: owner, name: node.name, removable }]
   }
@@ -215,7 +162,7 @@ const patternDeclarations = ({
   return patternDeclarations({ node: node.type === "RestElement" ? node.argument : node.parameter, owner, removable })
 }
 
-const shadows = (node: Pattern): Declared[] => patternDeclarations({ node, owner: node, removable: false })
+const shadows = (node: Pattern): SyntaxTree["declared"][] => patternDeclarations({ node, owner: node, removable: false })
 
 const named = ({
   name,
@@ -225,9 +172,15 @@ const named = ({
   readonly name: string
   readonly node: ESTree.Node
   readonly removable: boolean
-}): Declared[] => [{ declaration: node, name, removable }]
+}): SyntaxTree["declared"][] => [{ declaration: node, name, removable }]
 
-const statementDeclarations = ({ node, removable }: { readonly node: ESTree.Node; readonly removable: boolean }): Declared[] => {
+const statementDeclarations = ({
+  node,
+  removable,
+}: {
+  readonly node: ESTree.Node
+  readonly removable: boolean
+}): SyntaxTree["declared"][] => {
   if (node.type === "VariableDeclaration") {
     return node.declarations.flatMap((declarator) => patternDeclarations({ node: declarator.id, owner: declarator, removable }))
   }
@@ -256,13 +209,13 @@ const statementDeclarations = ({ node, removable }: { readonly node: ESTree.Node
   return node.type === "TSModuleDeclaration" && node.id.type === "Identifier" ? named({ name: node.id.name, node, removable: false }) : []
 }
 
-const ownName = (node: { readonly id: ESTree.BindingIdentifier | null }): Declared[] =>
+const ownName = (node: { readonly id: ESTree.BindingIdentifier | null }): SyntaxTree["declared"][] =>
   node.id ? named({ name: node.id.name, node: node.id, removable: false }) : []
 
-const typeParameters = (declaration?: ESTree.TSTypeParameterDeclaration | null): Declared[] =>
+const typeParameters = (declaration?: ESTree.TSTypeParameterDeclaration | null): SyntaxTree["declared"][] =>
   declaration?.params.flatMap(({ name }) => named({ name: name.name, node: name, removable: false })) ?? []
 
-const inferred = (node: ESTree.Node): Declared[] => {
+const inferred = (node: ESTree.Node): SyntaxTree["declared"][] => {
   if (node.type === "TSInferType") {
     return named({ name: node.typeParameter.name.name, node, removable: false })
   }
@@ -273,9 +226,9 @@ const inferred = (node: ESTree.Node): Declared[] => {
 const signature = (node: {
   readonly params: readonly Pattern[]
   readonly typeParameters?: ESTree.TSTypeParameterDeclaration | null
-}): Declared[] => [...node.params.flatMap((parameter) => shadows(parameter)), ...typeParameters(node.typeParameters)]
+}): SyntaxTree["declared"][] => [...node.params.flatMap((parameter) => shadows(parameter)), ...typeParameters(node.typeParameters)]
 
-const blockDeclarations = (node: ESTree.Node): Declared[] => {
+const blockDeclarations = (node: ESTree.Node): SyntaxTree["declared"][] => {
   if (node.type === "BlockStatement" || node.type === "StaticBlock" || node.type === "TSModuleBlock") {
     return node.body.flatMap((statement) => statementDeclarations({ node: statement, removable: true }))
   }
@@ -297,7 +250,7 @@ const blockDeclarations = (node: ESTree.Node): Declared[] => {
   return node.type === "CatchClause" && node.param ? shadows(node.param) : []
 }
 
-const signatureDeclarations = (node: ESTree.Node): Declared[] => {
+const signatureDeclarations = (node: ESTree.Node): SyntaxTree["declared"][] => {
   if (node.type === "FunctionExpression") {
     return [...ownName(node), ...signature(node)]
   }
@@ -351,7 +304,15 @@ const roleOf = ({ binding, key, node }: { readonly binding: boolean; readonly ke
   return node.type === "JSXOpeningElement" && key === "name" ? "jsxName" : "visit"
 }
 
-const addReference = ({ node, scopes, walk }: { readonly node: NamedReference; readonly scopes: Scopes; readonly walk: Walk }): void => {
+const addReference = ({
+  node,
+  scopes,
+  walk,
+}: {
+  readonly node: Extract<ESTree.Node, { readonly type: "Identifier" | "JSXIdentifier" }>
+  readonly scopes: Scopes
+  readonly walk: Walk
+}): void => {
   const local = scopes.findLast((scope) => scope.has(node.name))?.get(node.name)
   const references = local ? local.references : walk.references.get(node.name)
 
@@ -408,7 +369,18 @@ const scopeOf = ({ node, walk }: { readonly node: ESTree.Node; readonly walk: Wa
   return tracked.length === 0 ? [] : [new Map(tracked.map((entry) => [entry.name, entry]))]
 }
 
-const visitChildren = ({ frame, node, walk }: { readonly frame: Frame; readonly node: ESTree.Node; readonly walk: Walk }): void => {
+const visitChildren = ({
+  frame,
+  node,
+  walk,
+}: {
+  readonly frame: {
+    readonly binding: boolean
+    readonly scopes: Scopes
+  }
+  readonly node: ESTree.Node
+  readonly walk: Walk
+}): void => {
   const scopes = [...frame.scopes, ...scopeOf({ node, walk })]
 
   for (const [key, child] of childNodes(node)) {
@@ -444,14 +416,14 @@ const importedPath = (specifier: ESTree.ImportDeclarationSpecifier): string[] =>
     return [nameOf(specifier.imported)]
   }
 
-  return specifier.type === "ImportDefaultSpecifier" ? [DEFAULT_EXPORT] : []
+  return specifier.type === "ImportDefaultSpecifier" ? [SYNTAX_TREE.DEFAULT_EXPORT] : []
 }
 
-const bindingSites = (statement: Statement): (ImportSite | LocalSite)[] => {
+const bindingSites = (statement: SyntaxTree["statement"]): (SyntaxTree["importSite"] | SyntaxTree["localSite"])[] => {
   if (statement.type === "ImportDeclaration") {
     return statement.specifiers.map((specifier) => ({
       declaration: specifier,
-      kind: BINDING_KIND.IMPORT,
+      kind: SYNTAX_TREE.BINDING_KIND.IMPORT,
       name: specifier.local.name,
       path: importedPath(specifier),
       source: statement.source.value,
@@ -460,11 +432,11 @@ const bindingSites = (statement: Statement): (ImportSite | LocalSite)[] => {
   }
 
   return statementDeclarations({ node: statement, removable: true }).map((declared) =>
-    Object.assign(declared, { kind: BINDING_KIND.LOCAL, path: [declared.name], statement }),
+    Object.assign(declared, { kind: SYNTAX_TREE.BINDING_KIND.LOCAL, path: [declared.name], statement }),
   )
 }
 
-const isModuleStatement = (statement: Statement): boolean =>
+const isModuleStatement = (statement: SyntaxTree["statement"]): boolean =>
   statement.type === "ImportDeclaration" ||
   statement.type === "ExportAllDeclaration" ||
   statement.type === "ExportDefaultDeclaration" ||
@@ -480,13 +452,13 @@ const ambientModules = (program: ESTree.Program): string[] => {
   )
 }
 
-export const analyzeModule = ({ file, source }: { readonly file: string; readonly source: string }): SourceModule => {
+export const analyzeModule = ({ file, source }: { readonly file: string; readonly source: string }): SyntaxTree["module"] => {
   const { errors, program } = parseSync(file, source)
 
-  const problem = errors.map(({ message }) => message).join("; ")
+  const [error] = errors
 
-  if (problem !== "") {
-    throw new Error(`${file} does not parse, so its references cannot be pruned: ${problem}`)
+  if (error) {
+    throw new Error(`${file} does not parse, so its references cannot be pruned: ${errors.map(({ message }) => message).join("; ")}`)
   }
 
   const references = new Map<string, ESTree.Node[]>()

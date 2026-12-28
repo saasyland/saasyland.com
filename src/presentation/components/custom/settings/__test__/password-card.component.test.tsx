@@ -2,14 +2,13 @@ import { act, screen, waitFor } from "@testing-library/react"
 import { toast } from "sonner"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constants"
-import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { formattedText, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { ACCOUNT_MUTATION_KEYS, ACCOUNT_QUERY_KEYS } from "~/src/modules/account/account.constants"
+import { ACCOUNT } from "~/src/modules/account/account.constants"
 import type { changePasswordMutation } from "~/src/modules/account/use-cases/change-password"
 import type { setPasswordMutation } from "~/src/modules/account/use-cases/set-password"
-import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
+import { SESSION } from "~/src/modules/session/session.constants"
 
 import { fill } from "~/src/lib/testing/lib/fill"
 
@@ -29,10 +28,10 @@ const changePasswordMock = vi.hoisted(() => vi.fn<NonNullable<typeof changePassw
 const setPasswordMock = vi.hoisted(() => vi.fn<NonNullable<typeof setPasswordMutation.mutationFn>>())
 
 vi.mock(import("~/src/modules/account/use-cases/change-password"), () => ({
-  changePasswordMutation: { mutationFn: changePasswordMock, mutationKey: ACCOUNT_MUTATION_KEYS.CHANGE_PASSWORD },
+  changePasswordMutation: { mutationFn: changePasswordMock, mutationKey: ACCOUNT.MUTATION_KEYS.CHANGE_PASSWORD },
 }))
 vi.mock(import("~/src/modules/account/use-cases/set-password"), () => ({
-  setPasswordMutation: { mutationFn: setPasswordMock, mutationKey: ACCOUNT_MUTATION_KEYS.SET_PASSWORD },
+  setPasswordMutation: { mutationFn: setPasswordMock, mutationKey: ACCOUNT.MUTATION_KEYS.SET_PASSWORD },
 }))
 
 const labels = authSecurityMessages.password
@@ -40,20 +39,21 @@ const CURRENT_PASSWORD = "OldPassword1!"
 const NEW_PASSWORD = "NewPassword1!"
 const PASSWORD_SAVED = { status: true } satisfies Awaited<ReturnType<typeof setPasswordMock>>
 
-interface PasswordsToFill {
+const fillPasswords = async ({
+  newPassword = NEW_PASSWORD,
+  user,
+}: {
   readonly newPassword?: string
   readonly user: ReturnType<typeof renderSettings>["user"]
-}
-
-const fillPasswords = async ({ newPassword = NEW_PASSWORD, user }: PasswordsToFill): Promise<void> => {
+}): Promise<void> => {
   await fill({ field: screen.getByLabelText(labels.current), text: CURRENT_PASSWORD, user })
   await fill({ field: screen.getByLabelText(labels.new), text: newPassword, user })
 }
 
 const expectPasswordsRefreshed = (invalidate: ReturnType<typeof renderSettings>["invalidate"]): void => {
   expect(invalidate).toHaveBeenCalledTimes(2)
-  expect(invalidate).toHaveBeenCalledWith({ queryKey: SESSION_QUERY_KEYS.ALL })
-  expect(invalidate).toHaveBeenCalledWith({ queryKey: ACCOUNT_QUERY_KEYS.ALL })
+  expect(invalidate).toHaveBeenCalledWith({ queryKey: SESSION.QUERY_KEYS.ALL })
+  expect(invalidate).toHaveBeenCalledWith({ queryKey: ACCOUNT.QUERY_KEYS.ALL })
 }
 
 beforeEach(() => {
@@ -139,14 +139,17 @@ describe("changing the password of an account that has one", () => {
 
     expect(newPassword).toHaveFocus()
 
-    const tooShort = matchableText({ message: authValidationsMessages.passwordMinLength, values: { min: PASSWORD_MIN_LENGTH } })
+    const tooShort = matchableText({
+      message: authValidationsMessages.passwordMinLength,
+      values: { passwordMinLength: AUTH.LIMITS.passwordMinLength },
+    })
 
     expect(screen.getByText(tooShort)).toHaveAttribute("id", "newPassword-error")
     expect(changePasswordMock).not.toHaveBeenCalled()
   })
 
   it("shows a password found in a known data breach on the new password field and focuses it", async () => {
-    changePasswordMock.mockRejectedValueOnce(new Error(AUTH_ERRORS.PASSWORD_COMPROMISED))
+    changePasswordMock.mockRejectedValueOnce(new Error(AUTH.ERRORS.PASSWORD_COMPROMISED))
     const { user } = renderSettings({ ui: <PasswordCard /> })
     await fillPasswords({ user })
     await user.click(screen.getByRole("button", { name: labels.update }))
@@ -220,7 +223,7 @@ describe("setting a password on an account that signs in with a provider", () =>
   })
 
   it("shows a breached password on the field instead of a toast", async () => {
-    setPasswordMock.mockRejectedValueOnce(new Error(AUTH_ERRORS.PASSWORD_COMPROMISED))
+    setPasswordMock.mockRejectedValueOnce(new Error(AUTH.ERRORS.PASSWORD_COMPROMISED))
     const { user } = renderSettings({ accounts: [GITHUB_ACCOUNT], ui: <PasswordCard /> })
     await fill({ field: screen.getByLabelText(labels.new), text: NEW_PASSWORD, user })
     await user.click(screen.getByRole("button", { name: labels.set }))

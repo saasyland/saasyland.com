@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
-import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
 
 import { Card, CardContent } from "~/src/presentation/components/shadcn/card"
@@ -22,7 +22,7 @@ export const RecentActivity = (): JSX.Element => {
   const t = useTranslations("pages.admin.dashboard.activity")
   const tLog = useTranslations("pages.admin.users.audit-log")
 
-  const { data, dataUpdatedAt } = useSuspenseQuery(getAuditLogPageQuery({ pageSize: PREVIEW_PAGE_SIZE }))
+  const { data, dataUpdatedAt } = useSuspenseQuery(getAuditLogPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW }))
 
   return (
     <Card>

@@ -9,20 +9,21 @@ import {
   createAuthSessionFixture,
   createMissingAuthSessionResult,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { getNavigationLabel, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { SITE_CONTENT_ID, SITE_MENU_ID } from "~/src/modules/_core/constants/element-ids"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+import { SITE_NAVIGATION } from "~/src/modules/_core/constants/site-navigation"
 import { createMarkingQueryClient } from "~/src/modules/session/__test__/fixtures/marking-query-client"
-import { SESSION_ATTRIBUTE } from "~/src/modules/session/session.constants"
+import { SESSION } from "~/src/modules/session/session.constants"
 import type { getCurrentSession } from "~/src/modules/session/use-cases/get-current-session"
 
-import { HEADER_NAVIGATION } from "~/src/data/navigation"
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-
+import { becomeIdle, cancelIdle, stubIdleCallback } from "~/src/lib/testing/lib/idle-callback"
 import { getHeaderHref } from "~/src/lib/testing/lib/navigation"
 import { present } from "~/src/lib/testing/lib/present"
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { reportSizes, resizeObserver } from "~/src/lib/testing/lib/resize-observer"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { Navigation } from "~/src/presentation/components/custom/navigation/navigation"
 
@@ -31,11 +32,7 @@ import navigationAuthMessages from "~/messages/en-US/navigation.auth.json"
 import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-interface ResizeEntry {
-  readonly contentRect: Pick<DOMRectReadOnly, "height">
-}
-
-const pageLabel = getNavigationLabel("en-US")
+const pageLabel = getNavigationLabel(I18N.SUPPORTED_LOCALE.EN_US)
 
 const sessionRequest = vi.hoisted(() => vi.fn<typeof getCurrentSession>())
 
@@ -46,25 +43,10 @@ vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (im
 })
 
 const browserWindow: Window = globalThis.window
-const resizeCallbacks: ((entries: ResizeEntry[]) => void)[] = []
-const observeSize = vi.fn<(element: Element) => void>()
-const disconnectSize = vi.fn<() => void>()
 const supports = vi.fn<(value: string) => boolean>()
 
-class TestResizeObserver {
-  public readonly disconnect = disconnectSize
-  public readonly observe = observeSize
-
-  public constructor(callback: (entries: ResizeEntry[]) => void) {
-    resizeCallbacks.push(callback)
-  }
-}
-
 const resizeBody = (...heights: readonly number[]) => {
-  const [onResize] = resizeCallbacks
-  act(() => {
-    onResize?.(heights.map((height) => ({ contentRect: { height } })))
-  })
+  reportSizes({ sizes: heights.map((height) => ({ height })), target: document.body })
 }
 
 const renderNavigation = ({
@@ -79,16 +61,20 @@ const renderNavigation = ({
   renderWithRouter({
     ...options,
     ui: (
-      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+      <IntlProvider
+        locale={I18N.SUPPORTED_LOCALE.EN_US}
+        messages={getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)}
+        timeZone={I18N.DEFAULT_TIMEZONE}
+      >
         {ui}
       </IntlProvider>
     ),
   })
 
-const hrefOf = getHeaderHref("en-US")
+const hrefOf = getHeaderHref(I18N.SUPPORTED_LOCALE.EN_US)
 
 const entryLinks = (container: HTMLElement): string[][] =>
-  HEADER_NAVIGATION.map((entry) => {
+  SITE_NAVIGATION.HEADER.map((entry) => {
     const link = within(container).getByRole("link", { hidden: true, name: pageLabel(entry) })
 
     return [pageLabel(entry), link.getAttribute("href") ?? ""]
@@ -112,28 +98,21 @@ const toggleMenu = (newState: "closed" | "open") => {
 const callToAction = (scope: HTMLElement): HTMLElement =>
   within(scope).getByRole("link", { hidden: true, name: navigationMessages.getStarted })
 
-const PRICING_PATH = `${ROUTES.HOME}#${MARKETING_SECTION_IDS.PRICING}`
+const PRICING_PATH = `${ROUTES.HOME}#${ELEMENT_IDS.MARKETING_SECTION.PRICING}`
 
-const PRICING_LABELS = HEADER_NAVIGATION.filter(({ hash }) => hash === MARKETING_SECTION_IDS.PRICING).map((entry) => pageLabel(entry))
+const PRICING_LABELS = SITE_NAVIGATION.HEADER.filter(({ hash }) => hash === ELEMENT_IDS.MARKETING_SECTION.PRICING).map((entry) =>
+  pageLabel(entry),
+)
 
-const MENU_LINKS = [APP_NAME, ...HEADER_NAVIGATION.map((entry) => pageLabel(entry)), navigationMessages.getStarted]
+const MENU_LINKS = [APP_NAME, ...SITE_NAVIGATION.HEADER.map((entry) => pageLabel(entry)), navigationMessages.getStarted]
 
 const progressBar = (container: HTMLElement) => container.querySelector<HTMLDivElement>(".scroll-progress")
 
 beforeEach(() => {
-  resizeCallbacks.length = 0
-  vi.clearAllMocks()
   supports.mockReturnValue(false)
   vi.spyOn(CSS, "supports").mockImplementation(supports)
-  vi.stubGlobal("ResizeObserver", TestResizeObserver)
   vi.stubGlobal("innerHeight", 800)
   vi.stubGlobal("scrollY", 0)
-})
-
-afterEach(() => {
-  cleanup()
-  vi.restoreAllMocks()
-  vi.unstubAllGlobals()
 })
 
 describe("public navigation links", () => {
@@ -143,17 +122,17 @@ describe("public navigation links", () => {
 
     expect(within(nav).getByRole("link", { name: APP_NAME })).toHaveAttribute("href", "/")
     expect(within(nav).getByRole("link", { name: navigationMessages.getStarted })).toHaveAttribute("href", "/#pricing")
-    expect(entryLinks(nav)).toStrictEqual(HEADER_NAVIGATION.map((entry) => [pageLabel(entry), hrefOf(entry)]))
+    expect(entryLinks(nav)).toStrictEqual(SITE_NAVIGATION.HEADER.map((entry) => [pageLabel(entry), hrefOf(entry)]))
   })
 
   it("opens with a link that skips the header to the page content", () => {
     const { container } = renderNavigation()
 
     expect(container.firstElementChild).toBe(screen.getByRole("link", { name: navigationMessages.skipToContent }))
-    expect(container.firstElementChild).toHaveAttribute("href", `#${SITE_CONTENT_ID}`)
+    expect(container.firstElementChild).toHaveAttribute("href", `#${ELEMENT_IDS.SITE_CONTENT}`)
   })
 
-  it.each(HEADER_NAVIGATION)("marks $key as the current page with a dot only where the visitor is", (entry) => {
+  it.each(SITE_NAVIGATION.HEADER)("marks $key as the current page with a dot only where the visitor is", (entry) => {
     const { container } = renderNavigation({ router: createTestRouter({ path: hrefOf(entry) }) })
     const current = within(screen.getByRole("navigation", { name: navigationMessages.ariaLabel })).getByRole("link", {
       current: "page",
@@ -201,15 +180,15 @@ describe("mobile menu", () => {
     renderNavigation()
 
     expect(menuButton()).toHaveAttribute("type", "button")
-    expect(menuButton()).toHaveAttribute("popovertarget", SITE_MENU_ID)
-    expect(menu()).toHaveAttribute("id", SITE_MENU_ID)
+    expect(menuButton()).toHaveAttribute("popovertarget", ELEMENT_IDS.SITE_MENU)
+    expect(menu()).toHaveAttribute("id", ELEMENT_IDS.SITE_MENU)
     expect(menu()).toHaveAttribute("aria-label", navigationMessages.menu)
     expect(menu()).toHaveAttribute("popover", "auto")
     expect(menu()).toHaveAttribute("aria-modal", "true")
     expect(menu().closest("header")).toBeNull()
     expect(within(menu()).getByRole("button", { hidden: true, name: navigationMessages.closeMenu })).toHaveAttribute(
       "popovertarget",
-      SITE_MENU_ID,
+      ELEMENT_IDS.SITE_MENU,
     )
     expect(within(menu()).getByRole("button", { hidden: true, name: navigationMessages.closeMenu })).toHaveAttribute(
       "popovertargetaction",
@@ -271,7 +250,7 @@ describe("mobile menu", () => {
     renderNavigation({ router: createTestRouter({ path: ROUTES.LICENCE }) })
     toggleMenu("open")
 
-    expect(entryLinks(menu())).toStrictEqual(HEADER_NAVIGATION.map((entry) => [pageLabel(entry), hrefOf(entry)]))
+    expect(entryLinks(menu())).toStrictEqual(SITE_NAVIGATION.HEADER.map((entry) => [pageLabel(entry), hrefOf(entry)]))
     expect(callToAction(menu())).toHaveAttribute("href", PRICING_PATH)
     expect(
       within(menu())
@@ -319,13 +298,12 @@ describe("navigation scroll progress", () => {
 
     expect(progressBar(container)).toHaveAttribute("aria-hidden", "true")
     expect(supports).toHaveBeenCalledWith("animation-timeline: scroll(root)")
-    expect(resizeCallbacks).toHaveLength(0)
-    expect(observeSize).not.toHaveBeenCalled()
+    expect(resizeObserver.observe).not.toHaveBeenCalled()
     expect(addListener.mock.calls.filter(([type]) => ["resize", "scroll"].includes(type))).toStrictEqual([])
 
     unmount()
 
-    expect(disconnectSize).not.toHaveBeenCalled()
+    expect(resizeObserver.disconnect).not.toHaveBeenCalled()
   })
 
   it.each([
@@ -340,7 +318,7 @@ describe("navigation scroll progress", () => {
     vi.stubGlobal("scrollY", scrollY)
     globalThis.dispatchEvent(new Event("scroll"))
 
-    expect(observeSize).toHaveBeenCalledExactlyOnceWith(document.body)
+    expect(resizeObserver.observe).toHaveBeenCalledExactlyOnceWith(document.body)
     expect(progressBar(container)?.style.transform).toBe(transform)
   })
 
@@ -389,7 +367,7 @@ describe("navigation scroll progress", () => {
 
     unmount()
 
-    expect(disconnectSize).toHaveBeenCalledOnce()
+    expect(resizeObserver.disconnect).toHaveBeenCalledOnce()
     expect(removeListener).toHaveBeenCalledWith("scroll", scrollListener)
     expect(removeListener).toHaveBeenCalledWith("resize", resizeListener)
 
@@ -419,52 +397,26 @@ describe("navigation scroll progress", () => {
   it("disconnects and reattaches the progress fallback safely in Strict Mode", () => {
     const { unmount } = renderNavigation({ wrapper: StrictMode })
 
-    expect(observeSize).toHaveBeenCalledTimes(2)
-    expect(disconnectSize).toHaveBeenCalledOnce()
+    expect(resizeObserver.observe).toHaveBeenCalledTimes(2)
+    expect(resizeObserver.disconnect).toHaveBeenCalledOnce()
     expect(screen.getByRole("banner")).toBeInTheDocument()
 
     unmount()
 
-    expect(disconnectSize).toHaveBeenCalledTimes(2)
+    expect(resizeObserver.disconnect).toHaveBeenCalledTimes(2)
   })
 })
 
 const preloadedPaths = (preloadRoute: { mock: { calls: unknown[][] } }) => preloadRoute.mock.calls.map(([options]) => options)
 
-const PAGE_ENTRIES = HEADER_NAVIGATION.filter(({ signedIn }) => !signedIn)
+const PAGE_ENTRIES = SITE_NAVIGATION.HEADER.filter(({ signedIn }) => !signedIn)
 
 const interact = () => {
   fireEvent.pointerMove(document.body)
 }
 
 describe("header preloading", () => {
-  const idleCallbacks = new Map<number, IdleRequestCallback>()
-  let lastHandle = 0
-  const cancelIdle = vi.fn<(handle: number) => void>()
-
-  const becomeIdle = () => {
-    const callbacks = [...idleCallbacks.values()]
-    idleCallbacks.clear()
-    act(() => {
-      for (const callback of callbacks) {
-        callback({ didTimeout: false, timeRemaining: () => 0 })
-      }
-    })
-  }
-
-  beforeEach(() => {
-    idleCallbacks.clear()
-    cancelIdle.mockImplementation((handle) => {
-      idleCallbacks.delete(handle)
-    })
-    vi.stubGlobal("requestIdleCallback", (callback: IdleRequestCallback) => {
-      lastHandle += 1
-      idleCallbacks.set(lastHandle, callback)
-
-      return lastHandle
-    })
-    vi.stubGlobal("cancelIdleCallback", cancelIdle)
-  })
+  beforeEach(stubIdleCallback)
 
   it("loads the page of every header entry through the router once a visitor has interacted and the browser is idle, and not before", () => {
     const router = createTestRouter({ path: ROUTES.LICENCE })
@@ -481,12 +433,12 @@ describe("header preloading", () => {
 
     becomeIdle()
 
-    expect(preloadedPaths(preloadRoute)).toStrictEqual(HEADER_NAVIGATION.map(({ to }) => ({ to })))
+    expect(preloadedPaths(preloadRoute)).toStrictEqual(SITE_NAVIGATION.HEADER.map(({ to }) => ({ to })))
   })
 
   it("loads only the code of the workspace the account link leads to, so a marketing page never runs the console's guard or loaders", async () => {
-    document.documentElement.setAttribute(SESSION_ATTRIBUTE, "")
-    sessionRequest.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN }))
+    document.documentElement.setAttribute(SESSION.ATTRIBUTE, "")
+    sessionRequest.mockResolvedValue(createAuthSessionFixture({ role: AUTH.ROLE.ADMIN }))
     const router = createTestRouter({ path: ROUTES.LICENCE })
     const preloadRoute = vi.spyOn(router, "preloadRoute").mockResolvedValue(undefined)
     const loadRouteChunk = vi.spyOn(router, "loadRouteChunk").mockResolvedValue(undefined)
@@ -499,7 +451,7 @@ describe("header preloading", () => {
 
     interact()
     becomeIdle()
-    document.documentElement.removeAttribute(SESSION_ATTRIBUTE)
+    document.documentElement.removeAttribute(SESSION.ATTRIBUTE)
 
     const [workspaceRoutes] = router.getMatchedRoutes(ROUTES.ADMIN.INDEX)
 
@@ -519,7 +471,7 @@ describe("header preloading", () => {
     becomeIdle()
 
     expect(preloadedPaths(preloadRoute)).toStrictEqual(
-      [...HEADER_NAVIGATION, ...HEADER_NAVIGATION.filter(({ to }) => to !== ROUTES.BLOG.INDEX)].map(({ to }) => ({ to })),
+      [...SITE_NAVIGATION.HEADER, ...SITE_NAVIGATION.HEADER.filter(({ to }) => to !== ROUTES.BLOG.INDEX)].map(({ to }) => ({ to })),
     )
   })
 
@@ -546,7 +498,7 @@ describe("signed-in visitors", () => {
   const signInLabel = navigationAuthMessages.header.signIn
 
   afterEach(() => {
-    document.documentElement.removeAttribute(SESSION_ATTRIBUTE)
+    document.documentElement.removeAttribute(SESSION.ATTRIBUTE)
   })
 
   it("shows only the label the page's mark selects, so the link is as wide as the label it shows", () => {
@@ -560,12 +512,12 @@ describe("signed-in visitors", () => {
   })
 
   it.each([
-    { role: ROLE_CODES.CUSTOMER, workspace: ROUTES.APP.INDEX },
-    { role: ROLE_CODES.ADMIN, workspace: ROUTES.ADMIN.INDEX },
+    { role: AUTH.ROLE.CUSTOMER, workspace: ROUTES.APP.INDEX },
+    { role: AUTH.ROLE.ADMIN, workspace: ROUTES.ADMIN.INDEX },
   ])(
     "asks a page the Worker marked as signed in for its session, and leads a $role from its account link to $workspace",
     async ({ role, workspace }) => {
-      document.documentElement.setAttribute(SESSION_ATTRIBUTE, "")
+      document.documentElement.setAttribute(SESSION.ATTRIBUTE, "")
       sessionRequest.mockResolvedValue(createAuthSessionFixture({ role }))
       renderNavigation()
       const nav = screen.getByRole("navigation", { name: navigationMessages.ariaLabel })
@@ -576,12 +528,12 @@ describe("signed-in visitors", () => {
 
       expect(accountLink({ href: ROUTES.AUTH.SIGN_IN, scope: nav })).toBeUndefined()
       expect(accountLink({ href: workspace, scope: menu() })).toHaveTextContent(accountLabel)
-      expect(document.documentElement).toHaveAttribute(SESSION_ATTRIBUTE)
+      expect(document.documentElement).toHaveAttribute(SESSION.ATTRIBUTE)
     },
   )
 
   it("keeps the same link while the session loads, so a press that starts on it still lands on it", async () => {
-    document.documentElement.setAttribute(SESSION_ATTRIBUTE, "")
+    document.documentElement.setAttribute(SESSION.ATTRIBUTE, "")
     const session = Promise.withResolvers<ReturnType<typeof createAuthSessionFixture>>()
     sessionRequest.mockReturnValue(session.promise)
     renderNavigation()
@@ -598,12 +550,12 @@ describe("signed-in visitors", () => {
   })
 
   it("removes the mark of a page whose session has ended, and keeps its link on sign-in", async () => {
-    document.documentElement.setAttribute(SESSION_ATTRIBUTE, "")
+    document.documentElement.setAttribute(SESSION.ATTRIBUTE, "")
     sessionRequest.mockResolvedValue(createMissingAuthSessionResult())
     renderNavigation({ queryClient: createMarkingQueryClient() })
 
     await waitFor(() => {
-      expect(document.documentElement).not.toHaveAttribute(SESSION_ATTRIBUTE)
+      expect(document.documentElement).not.toHaveAttribute(SESSION.ATTRIBUTE)
     })
 
     expect(sessionRequest).toHaveBeenCalledOnce()

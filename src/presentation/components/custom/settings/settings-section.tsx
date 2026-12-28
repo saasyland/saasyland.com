@@ -2,14 +2,14 @@ import type { ComponentProps, JSX, PropsWithChildren } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import type { SettingsTab } from "~/src/data/auth"
+import type { Settings } from "~/src/modules/_core/types/settings"
 
 import { Card, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 import { FieldGroup } from "~/src/presentation/components/shadcn/field"
 import { TabsContent } from "~/src/presentation/components/shadcn/tabs"
 
 interface SettingsSectionProps extends PropsWithChildren<Omit<ComponentProps<typeof TabsContent>, "children" | "id">> {
-  readonly id: SettingsTab
+  readonly id: Settings["tab"]
 }
 
 export const SettingsSection = ({ children, id, ...props }: SettingsSectionProps): JSX.Element => {

@@ -35,6 +35,7 @@ bun run dev
 - `license.order.no-account` i `license.benefit-grant.no-account` wskazują opłacone zamówienie albo przyznanie licencji z Polar, które nie pasuje do żadnego konta, `license.disputes.failed` zamówienie, którego sporów `POLAR_ACCESS_TOKEN` nie może wyświetlić, a `polar.discounts.failed`, `polar.products.failed`, `polar.price-snapshot.failed` i `polar.customer-email.failed` nieudane żądanie do Polar wraz z błędem.
 - `rate-limit.storage.failed` oznacza, że D1 było nieosiągalne podczas sprawdzania limitu żądań; żądanie zostało odrzucone.
 - `license.api.failed` oznacza, że żądanie do API licencji CLI zakończyło się błędem na serwerze, na przykład z powodu awarii D1 albo Polara, a CLI otrzymało `serviceUnavailable`. Wpis zawiera błąd z przyczyną i stosem wywołań, a w miejscu klucza wywołującego `[licence key]`.
+- Pozostałe nazwy zdarzeń są w `src/modules/_core/constants/log-event.ts`. Każda zaczyna się od części, która zawiodła, np. `auth.email.failed`, `email.batch.refused`, `r2.delete.failed` i `page.render.failed`.
 - `No messages/<locale>/<namespace>.json` oznacza, że trasa deklaruje przestrzeń nazw bez pliku dla danego języka.
 
 ## Przeglądaj dane

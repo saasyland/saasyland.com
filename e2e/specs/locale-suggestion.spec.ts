@@ -1,20 +1,21 @@
 import type { Locator, Page } from "@playwright/test"
-import * as zod from "zod"
+import type * as zod from "zod"
 
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-
-import { LOCALE_SUGGESTION_ATTRIBUTE, LOCALE_SUGGESTION_STORAGE } from "~/src/modules/_core/constants/locale"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
 import { DESKTOP_VIEWPORT, PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import type { E2e } from "~/e2e/e2e.types"
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
+import { boxOf, topOf } from "~/e2e/fixtures/box"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
-import type { LayoutShift } from "~/e2e/fixtures/layout-shift"
 import { expect, test } from "~/e2e/fixtures/test"
 import germanSuggestion from "~/messages/de-DE/locale-suggestion.json" with { type: "json" }
 import navigation from "~/messages/en-US/components.custom.navigation.json" with { type: "json" }
 import { ROUTES } from "~/src/routes"
 
-const GERMAN: SupportedLocale = "de-DE"
+const GERMAN: I18n["locale"] = I18N.SUPPORTED_LOCALE.DE_DE
 const PATH = "/docs/getting-started/installation"
 const IDLE_WAIT_MS = 2000
 const BANNER_HEIGHT = 36
@@ -22,39 +23,23 @@ const PHONE = { hasTouch: true, isMobile: true, viewport: PHONE_VIEWPORT }
 const ALIGNED_VIEWPORTS = [PHONE_VIEWPORT, DESKTOP_VIEWPORT, { height: 1080, width: 1920 }] as const
 const LOAD_RECORD = "__localeSuggestionLoad"
 
-const movedElementSchema = zod.object({ down: zod.number(), element: zod.string() })
-
-const loadRecordSchema = zod.object({
-  moved: zod.array(movedElementSchema),
-  suggestedBeforeHeader: zod.string().nullish(),
-})
-
-type LoadRecord = zod.infer<typeof loadRecordSchema>
-
 test.use({ locale: GERMAN, localeSuggestionEnabled: true })
 
 const suggestion = (page: Page): Locator => page.getByRole("complementary", { name: germanSuggestion.label })
 
 const header = (page: Page): Locator => page.getByRole("banner")
 
-const storedChoice = (page: Page): Promise<string | null> =>
-  page.evaluate((key) => localStorage.getItem(key), LOCALE_SUGGESTION_STORAGE.KEY)
+const storedChoice = (page: Page): Promise<string | null> => page.evaluate((key) => localStorage.getItem(key), I18N.SUGGESTION.STORAGE.KEY)
 
 const suggested = (page: Page): Promise<string | null> =>
-  page.evaluate((attribute) => document.documentElement.getAttribute(attribute), LOCALE_SUGGESTION_ATTRIBUTE)
+  page.evaluate((attribute) => document.documentElement.getAttribute(attribute), I18N.SUGGESTION.ATTRIBUTE)
 
 const waitPastIdle = async (page: Page): Promise<void> => {
   await page.waitForFunction((openFor) => performance.now() >= openFor, IDLE_WAIT_MS)
 }
 
-const top = async (locator: Locator): Promise<number> => {
-  const box = await locator.boundingBox()
-
-  return box?.y ?? Number.NaN
-}
-
 const recordLoad = ({ attribute, key }: { readonly attribute: string; readonly key: string }): void => {
-  const record: LoadRecord = { moved: [] }
+  const record: zod.infer<typeof e2eZodSchemas.loadRecord> = { moved: [] }
   Reflect.set(globalThis, key, record)
   const describe = (node: Node | null): string => {
     const element = node instanceof Text ? node.parentElement : node
@@ -62,7 +47,7 @@ const recordLoad = ({ attribute, key }: { readonly attribute: string; readonly k
     return element instanceof Element ? element.outerHTML.slice(0, 160) : (element?.nodeName ?? "a removed node")
   }
   new PerformanceObserver((list) => {
-    for (const { sources } of list.getEntries().filter((entry): entry is LayoutShift => entry.entryType === "layout-shift")) {
+    for (const { sources } of list.getEntries().filter((entry): entry is E2e["layoutShift"] => entry.entryType === "layout-shift")) {
       for (const { currentRect, node, previousRect } of sources) {
         record.moved.push({ down: currentRect.y - previousRect.y, element: describe(node) })
       }
@@ -85,18 +70,18 @@ for (const path of [ROUTES.HOME, PATH]) {
   }) => {
     test.info().skip(browserName !== "chromium", "Layout shift entries are a Chromium API")
     await page.setViewportSize(DESKTOP_VIEWPORT)
-    await page.addInitScript(recordLoad, { attribute: LOCALE_SUGGESTION_ATTRIBUTE, key: LOAD_RECORD })
+    await page.addInitScript(recordLoad, { attribute: I18N.SUGGESTION.ATTRIBUTE, key: LOAD_RECORD })
 
     await page.goto(path)
     await appPage.waitForAppReady()
     await waitForHydration(header(page))
     await waitPastIdle(page)
 
-    const record = loadRecordSchema.parse(await page.evaluate((key): unknown => Reflect.get(globalThis, key), LOAD_RECORD))
+    const record = e2eZodSchemas.loadRecord.parse(await page.evaluate((key): unknown => Reflect.get(globalThis, key), LOAD_RECORD))
     expect(record.suggestedBeforeHeader).toBe(GERMAN)
     await expect(suggestion(page)).toBeVisible()
-    expect(await top(suggestion(page))).toBe(0)
-    expect(await top(header(page))).toBe(BANNER_HEIGHT)
+    expect(await topOf(suggestion(page))).toBe(0)
+    expect(await topOf(header(page))).toBe(BANNER_HEIGHT)
     expect(record.moved.filter(({ down }) => down !== 0)).toEqual([])
   })
 }
@@ -118,7 +103,7 @@ test("a browser that prefers German is offered the English page in German, and t
 
   await expect(page).toHaveURL(`/${GERMAN}${PATH}`)
   await expect(page.locator("html")).toHaveAttribute("lang", GERMAN)
-  expect(await storedChoice(page)).toBe(LOCALE_SUGGESTION_STORAGE.SETTLED)
+  expect(await storedChoice(page)).toBe(I18N.SUGGESTION.STORAGE.SETTLED)
   expect(await suggested(page)).toBeNull()
   await expect(suggestion(page)).toHaveCount(0)
 })
@@ -130,8 +115,8 @@ test("a dismissed offer stays away after a reload", async ({ appPage, page }) =>
 
   await suggestion(page).getByRole("button", { name: germanSuggestion.close }).click()
   await expect(suggestion(page)).toHaveCount(0)
-  expect(await top(header(page))).toBe(0)
-  expect(await storedChoice(page)).toBe(LOCALE_SUGGESTION_STORAGE.SETTLED)
+  expect(await topOf(header(page))).toBe(0)
+  expect(await storedChoice(page)).toBe(I18N.SUGGESTION.STORAGE.SETTLED)
 
   await page.reload()
   await appPage.waitForAppReady()
@@ -151,7 +136,7 @@ test("Escape closes the offer from the keyboard", async ({ appPage, page }) => {
   await page.keyboard.press("Escape")
 
   await expect(offer).toHaveCount(0)
-  expect(await storedChoice(page)).toBe(LOCALE_SUGGESTION_STORAGE.SETTLED)
+  expect(await storedChoice(page)).toBe(I18N.SUGGESTION.STORAGE.SETTLED)
 })
 
 test("a browser that prefers the page's language is offered nothing", async ({ appPage, page }) => {
@@ -162,7 +147,7 @@ test("a browser that prefers the page's language is offered nothing", async ({ a
 
   await expect(suggestion(page)).toHaveCount(0)
   expect(await suggested(page)).toBeNull()
-  expect(await top(header(page))).toBe(0)
+  expect(await topOf(header(page))).toBe(0)
   expect(await storedChoice(page)).toBeNull()
 })
 
@@ -171,10 +156,10 @@ test("on a desktop the offer's close button ends where the header's last control
   await page.goto(ROUTES.HOME)
   await appPage.waitForAppReady()
 
-  const close = await suggestion(page).getByRole("button", { name: germanSuggestion.close }).locator("svg").boundingBox()
-  const startBuilding = await header(page).getByRole("link", { name: navigation.getStarted }).boundingBox()
+  const close = await boxOf(suggestion(page).getByRole("button", { name: germanSuggestion.close }).locator("svg"))
+  const startBuilding = await boxOf(header(page).getByRole("link", { name: navigation.getStarted }))
 
-  expect((close?.x ?? 0) + (close?.width ?? 0)).toBeCloseTo((startBuilding?.x ?? 0) + (startBuilding?.width ?? 0), 0)
+  expect(close.x + close.width).toBeCloseTo(startBuilding.x + startBuilding.width, 0)
   await expect(suggestion(page).getByText(germanSuggestion.message)).toBeVisible()
 })
 
@@ -184,10 +169,10 @@ for (const viewport of ALIGNED_VIEWPORTS) {
     await page.goto(ROUTES.HOME)
     await appPage.waitForAppReady()
 
-    const icon = await suggestion(page).locator("p svg").first().boundingBox()
-    const logo = await header(page).getByRole("link").first().boundingBox()
+    const icon = await boxOf(suggestion(page).locator("p svg").first())
+    const logo = await boxOf(header(page).getByRole("link").first())
 
-    expect(icon?.x ?? 0).toBeCloseTo(logo?.x ?? 0, 0)
+    expect(icon.x).toBeCloseTo(logo.x, 0)
   })
 }
 
@@ -202,19 +187,19 @@ test.describe("on a phone", () => {
     await appPage.waitForAppReady()
     await waitForHydration(header(page))
 
-    const close = await suggestion(page).getByRole("button", { name: germanSuggestion.close }).locator("svg").boundingBox()
-    const menu = await header(page).getByRole("button", { name: navigation.openMenu }).locator("svg").boundingBox()
+    const close = await boxOf(suggestion(page).getByRole("button", { name: germanSuggestion.close }).locator("svg"))
+    const menu = await boxOf(header(page).getByRole("button", { name: navigation.openMenu }).locator("svg"))
 
-    expect((close?.x ?? 0) + (close?.width ?? 0) / 2).toBeCloseTo((menu?.x ?? 0) + (menu?.width ?? 0) / 2, 0)
-    expect(await top(suggestion(page))).toBe(0)
-    expect(await top(header(page))).toBe(BANNER_HEIGHT)
+    expect(close.x + close.width / 2).toBeCloseTo(menu.x + menu.width / 2, 0)
+    expect(await topOf(suggestion(page))).toBe(0)
+    expect(await topOf(header(page))).toBe(BANNER_HEIGHT)
     await expect(suggestion(page).getByRole("link", { name: germanSuggestion.switch })).toBeVisible()
     await expect(suggestion(page).getByText(germanSuggestion.message)).toBeHidden()
 
     await suggestion(page).getByRole("button", { name: germanSuggestion.close }).tap()
     await expect(suggestion(page)).toHaveCount(0)
-    expect(await top(header(page))).toBe(0)
-    expect(await storedChoice(page)).toBe(LOCALE_SUGGESTION_STORAGE.SETTLED)
+    expect(await topOf(header(page))).toBe(0)
+    expect(await storedChoice(page)).toBe(I18N.SUGGESTION.STORAGE.SETTLED)
   })
 })
 

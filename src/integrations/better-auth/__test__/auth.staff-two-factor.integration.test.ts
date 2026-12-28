@@ -2,12 +2,12 @@ import { eq } from "drizzle-orm"
 import { describe, expect, it } from "vite-plus/test"
 
 import { browserHeaders, findUser, promoteToAdmin, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { user } from "~/src/modules/user/user.schema"
 
 const setCookies = (headers: Headers): string =>
@@ -18,7 +18,7 @@ const setCookies = (headers: Headers): string =>
     .join("; ")
 
 const makeEditor = async (userId: string): Promise<void> => {
-  await db.update(user).set({ role: ROLE_CODES.EDITOR }).where(eq(user.id, userId))
+  await db.update(user).set({ role: AUTH.ROLE.EDITOR }).where(eq(user.id, userId))
 }
 
 describe("two-factor authentication for Better Auth's admin endpoints", () => {
@@ -56,7 +56,7 @@ describe("two-factor authentication for Better Auth's admin endpoints", () => {
     const target = await signUpAndVerify()
 
     await expect(auth.api.banUser({ body: { userId: target.userId }, headers: browserHeaders() })).rejects.toMatchObject({
-      statusCode: HTTP_STATUS.UNAUTHORIZED,
+      statusCode: HTTP.STATUS.UNAUTHORIZED,
     })
   })
 

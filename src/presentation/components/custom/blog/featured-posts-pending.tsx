@@ -1,12 +1,12 @@
 import type { JSX } from "react"
 
-import { FEATURED_BLOG_POSTS } from "~/src/data/blog"
+import { BLOG } from "~/src/modules/_core/constants/blog"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { PostFactsPending } from "~/src/presentation/components/custom/blog/post-facts-pending"
 
-const SIDE_POSTS = FEATURED_BLOG_POSTS.slice(1)
+const SIDE_POSTS = BLOG.FEATURED_POSTS.slice(1)
 
 export const FeaturedPostsPending = (): JSX.Element => (
   <div>

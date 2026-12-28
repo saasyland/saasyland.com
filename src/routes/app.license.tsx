@@ -3,25 +3,23 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { catalogueQuery } from "~/src/modules/course/use-cases/get-catalogue"
-import { licenseSearchSchema } from "~/src/modules/license/license.zod"
+import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 import { currentLicenseKeyQuery } from "~/src/modules/license/use-cases/get-current-license-key"
 import { loadLicenseSummary } from "~/src/modules/license/use-cases/load-license-summary"
 import { withdrawalContractQuery } from "~/src/modules/withdrawal/use-cases/get-withdrawal-contract"
 
 import { attemptAsync } from "~/src/lib/errors/result"
 import { onlyDeclaredSearch } from "~/src/lib/http/search-params"
-import { pageHead } from "~/src/lib/seo/seo"
+import { pageHead } from "~/src/lib/seo/page-head"
 
 import { AppLicensePending } from "~/src/presentation/components/custom/app/license/app-license-pending"
 import { LicenseOverview } from "~/src/presentation/components/custom/app/license/license-overview"
 import { LicensePlan } from "~/src/presentation/components/custom/app/license/license-plan"
 import { PageHeader } from "~/src/presentation/components/custom/page/page-header"
-
-import { ROUTES } from "~/src/routes"
 
 const LicensePage = (): JSX.Element => {
   const t = useTranslations("pages.license")
@@ -35,28 +33,22 @@ const LicensePage = (): JSX.Element => {
   )
 }
 
-const NAMESPACE = "pages.license"
-
 export const Route = createFileRoute("/app/license")({
-  validateSearch: licenseSearchSchema,
-  search: { middlewares: [onlyDeclaredSearch(licenseSearchSchema)] },
+  validateSearch: licenseZodSchemas.licenseSearch,
+  search: { middlewares: [onlyDeclaredSearch(licenseZodSchemas.licenseSearch)] },
   component: LicensePage,
 
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     void attemptAsync(() => context.queryClient.query({ ...withdrawalContractQuery, staleTime: "static" }))
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
+    await Promise.all([
       loadLicenseSummary({ queryClient: context.queryClient }),
       context.queryClient.query({ ...currentLicenseKeyQuery, staleTime: "static" }),
       context.queryClient.query(catalogueQuery({ locale })),
     ])
-
-    return { locale, metadata }
   },
 
-  head: pageHead(ROUTES.APP.LICENSE),
+  head: pageHead,
   pendingComponent: AppLicensePending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.LICENSE },
 })

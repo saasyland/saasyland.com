@@ -3,7 +3,8 @@ import type { JSX } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { type BlogPostSummary, isRevised } from "~/src/integrations/fumadocs/fumadocs.blog"
+import { isRevised } from "~/src/integrations/fumadocs/fumadocs.blog"
+import type { Fumadocs } from "~/src/integrations/fumadocs/fumadocs.types"
 
 import { blogPostLink } from "~/src/lib/blog/blog-link"
 
@@ -15,7 +16,7 @@ import { HighlightItem } from "~/src/presentation/components/custom/highlight/hi
 
 interface PostRowProps {
   readonly isUpdated?: boolean
-  readonly post: BlogPostSummary
+  readonly post: Fumadocs["blogPostSummary"]
 }
 
 export const PostRow = ({ isUpdated = false, post }: PostRowProps): JSX.Element => {

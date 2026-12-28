@@ -1,5 +1,7 @@
 import { globSync, readFileSync } from "node:fs"
-import { expect, it } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
+
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 const FEMININE_UNITS = ["hour", "minute", "second"] as const
 const EVERY_UNIT = ["day", ...FEMININE_UNITS] as const
@@ -59,35 +61,37 @@ const contentFacts = ({ locale, patterns }: { readonly locale: string; readonly 
     factsAfter({ patterns, text: readFileSync(file, "utf8") }).map((fact) => `${file}: ${fact}`),
   )
 
-it("finds a German day fact after a preposition that takes the dative, and none after a verb that takes the nominative", () => {
-  expect(german('innerhalb von <RepositoryFact name="refundWithdrawalDays" unit="day" /> zurück')).toHaveLength(1)
-  expect(german('vor weniger als <RepositoryFact name="minimumReleaseAgeDays" unit="day" /> veröffentlicht')).toHaveLength(1)
-  expect(german('die Frist beträgt <RepositoryFact name="refundWithdrawalDays" unit="day" />')).toStrictEqual([])
-})
+describe("the grammatical case of a fact with a unit", () => {
+  it("finds a German day fact after a preposition that takes the dative, and none after a verb that takes the nominative", () => {
+    expect(german('innerhalb von <RepositoryFact name="refundWithdrawalDays" unit="day" /> zurück')).toHaveLength(1)
+    expect(german('vor weniger als <RepositoryFact name="minimumReleaseAgeDays" unit="day" /> veröffentlicht')).toHaveLength(1)
+    expect(german('die Frist beträgt <RepositoryFact name="refundWithdrawalDays" unit="day" />')).toStrictEqual([])
+  })
 
-it("finds a Polish unit fact after a preposition whose case the formatter cannot print, and none where it prints the right case", () => {
-  expect(polish('gdy po <RepositoryFact name="activationTimeoutSeconds" unit="second" /> licencji')).toHaveLength(1)
-  expect(polish('dopiero po maksymalnie <RepositoryFact name="sessionCookieCacheSeconds" unit="second" />;')).toHaveLength(1)
-  expect(polish('w ciągu <RepositoryFact name="checkoutOverlayGraceSeconds" unit="second" />')).toHaveLength(1)
-  expect(polish('od <RepositoryFact name="headStartLowHours" /> do <RepositoryFact name="headStartHighHours" unit="hour" />')).toHaveLength(
-    1,
-  )
-  expect(polish('pełny zwrot w ciągu <RepositoryFact name="refundWithdrawalDays" unit="day" />')).toStrictEqual([])
-  expect(polish('sprawdza sesję co <RepositoryFact name="verificationPollSeconds" unit="second" />')).toStrictEqual([])
-  expect(polish('okno czasowe to <RepositoryFact name="rateLimitWindowSeconds" unit="second" />')).toStrictEqual([])
-})
+  it("finds a Polish unit fact after a preposition whose case the formatter cannot print, and none where it prints the right case", () => {
+    expect(polish('gdy po <RepositoryFact name="activationTimeoutSeconds" unit="second" /> licencji')).toHaveLength(1)
+    expect(polish('dopiero po maksymalnie <RepositoryFact name="sessionCookieCacheSeconds" unit="second" />;')).toHaveLength(1)
+    expect(polish('w ciągu <RepositoryFact name="checkoutOverlayGraceSeconds" unit="second" />')).toHaveLength(1)
+    expect(
+      polish('od <RepositoryFact name="headStartLowHours" /> do <RepositoryFact name="headStartHighHours" unit="hour" />'),
+    ).toHaveLength(1)
+    expect(polish('pełny zwrot w ciągu <RepositoryFact name="refundWithdrawalDays" unit="day" />')).toStrictEqual([])
+    expect(polish('sprawdza sesję co <RepositoryFact name="verificationPollSeconds" unit="second" />')).toStrictEqual([])
+    expect(polish('okno czasowe to <RepositoryFact name="rateLimitWindowSeconds" unit="second" />')).toStrictEqual([])
+  })
 
-it("finds a Ukrainian unit fact after a preposition whose case the formatter cannot print, and none where it prints the right case", () => {
-  expect(ukrainian('повернення коштів протягом <RepositoryFact name="refundWithdrawalDays" unit="day" />')).toHaveLength(1)
-  expect(ukrainian('лише через до <RepositoryFact name="sessionCookieCacheSeconds" unit="second" />;')).toHaveLength(1)
-  expect(ukrainian('повторити спробу через <RepositoryFact name="cliApiRetryAfterSeconds" unit="second" />')).toStrictEqual([])
-  expect(ukrainian('з терміном дії <RepositoryFact name="cliApiBundleUrlTtlSeconds" unit="second" />')).toStrictEqual([])
-})
+  it("finds a Ukrainian unit fact after a preposition whose case the formatter cannot print, and none where it prints the right case", () => {
+    expect(ukrainian('повернення коштів протягом <RepositoryFact name="refundWithdrawalDays" unit="day" />')).toHaveLength(1)
+    expect(ukrainian('лише через до <RepositoryFact name="sessionCookieCacheSeconds" unit="second" />;')).toHaveLength(1)
+    expect(ukrainian('повторити спробу через <RepositoryFact name="cliApiRetryAfterSeconds" unit="second" />')).toStrictEqual([])
+    expect(ukrainian('з терміном дії <RepositoryFact name="cliApiBundleUrlTtlSeconds" unit="second" />')).toStrictEqual([])
+  })
 
-it("puts no unit fact in German, Polish or Ukrainian content after a preposition whose case the formatter's nominative cannot print", () => {
-  expect([
-    ...contentFacts({ locale: "de-DE", patterns: GERMAN_UNIT_FACT_AFTER_PREPOSITION }),
-    ...contentFacts({ locale: "pl-PL", patterns: POLISH_UNIT_FACT_AFTER_PREPOSITION }),
-    ...contentFacts({ locale: "uk-UA", patterns: UKRAINIAN_UNIT_FACT_AFTER_PREPOSITION }),
-  ]).toStrictEqual([])
+  it("puts no unit fact in German, Polish or Ukrainian content after a preposition whose case the formatter's nominative cannot print", () => {
+    expect([
+      ...contentFacts({ locale: I18N.SUPPORTED_LOCALE.DE_DE, patterns: GERMAN_UNIT_FACT_AFTER_PREPOSITION }),
+      ...contentFacts({ locale: I18N.SUPPORTED_LOCALE.PL_PL, patterns: POLISH_UNIT_FACT_AFTER_PREPOSITION }),
+      ...contentFacts({ locale: I18N.SUPPORTED_LOCALE.UK_UA, patterns: UKRAINIAN_UNIT_FACT_AFTER_PREPOSITION }),
+    ]).toStrictEqual([])
+  })
 })

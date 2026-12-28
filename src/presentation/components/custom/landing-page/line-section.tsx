@@ -2,8 +2,8 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { LINE_STATIONS } from "~/src/data/marketing"
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+import { LANDING } from "~/src/modules/_core/constants/landing"
 
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
 import { LineStation } from "~/src/presentation/components/custom/landing-page/line-station"
@@ -15,7 +15,7 @@ export const LineSection = (): JSX.Element => {
   const t = useTranslations("pages.landing.line")
 
   return (
-    <section className="relative border-t border-border" id={MARKETING_SECTION_IDS.FOUNDATION}>
+    <section className="relative border-t border-border" id={ELEMENT_IDS.MARKETING_SECTION.FOUNDATION}>
       <div className={SECTION_CLASSES.CONTAINER}>
         <Reveal variant="heading">
           <h2 className="max-w-[16ch] text-headline-peak text-balance text-foreground">{t("title")}</h2>
@@ -27,7 +27,7 @@ export const LineSection = (): JSX.Element => {
             className="grid gap-px overflow-hidden rounded-lg border border-border bg-border lg:grid-cols-2"
             name="line-station-highlight"
           >
-            {LINE_STATIONS.map((station) => (
+            {LANDING.LINE_STATIONS.map((station) => (
               <LineStation key={station.id} station={station} />
             ))}
           </HighlightGroup>

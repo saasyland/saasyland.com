@@ -1,37 +1,38 @@
 import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { INDEXNOW_ENDPOINT, INDEXNOW_KEY, INDEXNOW_KEY_FILE } from "~/src/integrations/indexnow/indexnow.constants"
+import { INDEXNOW } from "~/src/integrations/indexnow/indexnow.constants"
 
-import { DEPLOYED_HOSTS, ENVIRONMENT, HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 import { submitChangedPages } from "~/src/lib/ci/submit-indexnow"
 import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
 import { captureProgramOutput, withScriptArguments } from "~/src/lib/testing/lib/program-output"
 
-const HOST = DEPLOYED_HOSTS[ENVIRONMENT.PRODUCTION]
+import { APP_DOMAIN } from "~/src/presentation/branding"
+
+const HOST = APP_DOMAIN
 const ORIGIN = `https://${HOST}`
 const HOME = `${ORIGIN}/`
 const DOCS = `${ORIGIN}/docs`
 const SITEMAP_FILE = "sitemap-before.json"
 
-const submissionSchema = zod.object({ host: zod.string(), key: zod.string(), keyLocation: zod.string(), urlList: zod.array(zod.string()) })
-
 const SITE: Readonly<Record<string, string>> = {
-  [`${ORIGIN}/${INDEXNOW_KEY_FILE}`]: `${INDEXNOW_KEY}\n`,
+  [`${ORIGIN}/${INDEXNOW.KEY_FILE}`]: `${INDEXNOW.KEY}\n`,
   [`${ORIGIN}/sitemap-pages.xml`]: `<urlset><url><loc>${HOME}</loc><lastmod>2026-12-10</lastmod></url><url><loc>${DOCS}</loc><lastmod>2026-12-11</lastmod></url></urlset>`,
   [`${ORIGIN}/sitemap.xml`]: `<sitemapindex><sitemap><loc>${ORIGIN}/sitemap-pages.xml</loc></sitemap></sitemapindex>`,
 }
 
 const useSite = () => {
   const fetcher = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>((url, init) => {
-    if (url === INDEXNOW_ENDPOINT && init?.method === HTTP_METHOD.POST) {
-      return Promise.resolve(new Response("", { status: HTTP_STATUS.ACCEPTED }))
+    if (url === INDEXNOW.ENDPOINT && init?.method === HTTP.METHOD.POST) {
+      return Promise.resolve(new Response("", { status: HTTP.STATUS.ACCEPTED }))
     }
 
-    return Promise.resolve(url in SITE ? new Response(SITE[url]) : new Response("", { status: HTTP_STATUS.NOT_FOUND }))
+    return Promise.resolve(url in SITE ? new Response(SITE[url]) : new Response("", { status: HTTP.STATUS.NOT_FOUND }))
   })
 
   vi.stubGlobal("fetch", fetcher)
@@ -51,14 +52,10 @@ const sitemapFile = (pages?: Readonly<Record<string, string>>): string => {
 
 const submittedUrls = (fetcher: ReturnType<typeof useSite>): string[] =>
   fetcher.mock.calls
-    .filter(([url]) => url === INDEXNOW_ENDPOINT)
-    .flatMap(([, init]) => submissionSchema.parse(JSON.parse(zod.string().parse(init?.body))).urlList)
+    .filter(([url]) => url === INDEXNOW.ENDPOINT)
+    .flatMap(([, init]) => testingZodSchemas.indexNowSubmission.parse(JSON.parse(testingZodSchemas.text.parse(init?.body))).urlList)
 
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
-
-describe("submitChangedPages", () => {
+describe(submitChangedPages, () => {
   it("records the pages of the production sitemap before the deploy", async () => {
     const output = captureProgramOutput()
     const file = sitemapFile()

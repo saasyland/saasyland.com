@@ -1,43 +1,20 @@
 import { existsSync, lstatSync, readFileSync, readdirSync } from "node:fs"
 import { join, posix } from "node:path"
 import process from "node:process"
-import * as zod from "zod"
 
-import { type CodeBlock, type ProseLine, codeBlocksOf, gitOutput, trackedFiles } from "~/src/lib/checks/docs-checks"
+import { CHECKS } from "~/src/modules/_core/constants/checks"
+import type { Checks } from "~/src/modules/_core/types/checks"
+import { checksZodSchemas } from "~/src/modules/_core/zod/checks"
+
+import { codeBlocksOf, gitOutput, trackedFiles } from "~/src/lib/checks/docs-checks"
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 import { decodeUri } from "~/src/lib/encoding/decode-uri"
 import { runProgram } from "~/src/lib/programs/executables"
 import { reportProblems } from "~/src/lib/programs/report-problems"
 
 import { APP_GITHUB_OWNER, APP_GITHUB_URL } from "~/src/presentation/branding"
-import { ROUTES } from "~/src/routes"
 
-export const REFERENCE_KIND = { CONSTANT: "constant", PATH: "path", SCRIPT: "script" } as const
-
-export type ReferenceKind = (typeof REFERENCE_KIND)[keyof typeof REFERENCE_KIND]
-
-export const PATH_CONTEXT = { IMPORT: "import", LINK: "link", TEXT: "text" } as const
-
-export type PathContext = (typeof PATH_CONTEXT)[keyof typeof PATH_CONTEXT]
-
-export interface Reference {
-  readonly context: PathContext
-  readonly kind: ReferenceKind
-  readonly line: number
-  readonly name: string
-}
-
-export interface Repository {
-  readonly entries: readonly string[]
-  readonly entrySet: ReadonlySet<string>
-  readonly folders: ReadonlySet<string>
-  readonly ignored: ReadonlySet<string>
-  readonly names: ReadonlySet<string>
-  readonly scripts: readonly string[]
-  readonly words: ReadonlySet<string>
-}
-
-export interface ProseFile {
+interface ProseFile {
   readonly file: string
   readonly source: string
 }
@@ -53,8 +30,6 @@ const PARENT_PREFIX = "../"
 const TEMPLATE = "${"
 const IGNORE_PROBE = "probe"
 const FOLDER_PREFIX_SEGMENTS = 2
-
-export const LINKS_ONLY_PREFIXES: readonly string[] = [`${CONTENT}${ROUTES.BLOG.INDEX}/`, `${CONTENT}${ROUTES.DOCS.CLI}/`]
 
 const PROSE_FILE = new RegExp(String.raw`^${CONTENT}\/(?:docs|blog)\/.+\.mdx$|\.md$`, "u")
 const NOT_CODE_FOLDER = new RegExp(String.raw`^(?:${CONTENT}|messages|public)\/`, "u")
@@ -131,7 +106,7 @@ export const repositoryOf = ({
   ignored: ReadonlySet<string>
   scripts: readonly string[]
   words: ReadonlySet<string>
-}): Repository => {
+}): Checks["repository"] => {
   const folders = new Set(files.flatMap((file) => foldersOf(file)))
   const entries = [...new Set([...files, ...folders, ...files.flatMap((file) => stemsOf(file))])]
 
@@ -175,10 +150,10 @@ const patternOf = ({ pattern, rooted }: { readonly pattern: string; readonly roo
 
 const topFolderOf = (path: string): string => path.split(SEPARATOR, 1).join("")
 
-const isRooted = ({ path, repository }: { readonly path: string; readonly repository: Repository }): boolean =>
+const isRooted = ({ path, repository }: { readonly path: string; readonly repository: Checks["repository"] }): boolean =>
   repository.folders.has(topFolderOf(path))
 
-const exists = ({ path, repository }: { readonly path: string; readonly repository: Repository }): boolean => {
+const exists = ({ path, repository }: { readonly path: string; readonly repository: Checks["repository"] }): boolean => {
   const rooted = isRooted({ path, repository })
 
   if (PATTERN.test(path)) {
@@ -190,37 +165,39 @@ const exists = ({ path, repository }: { readonly path: string; readonly reposito
   return rooted ? repository.entrySet.has(path) : repository.names.has(path)
 }
 
-const resolvedFrom = ({ file, path }: { readonly file: string; readonly path: string }): string[] => {
-  const folder = folderOf(file)
+const resolvedFrom = ({ file, path }: { readonly file: string; readonly path: string }): string[] =>
+  file.endsWith(MARKDOWN) && file.includes(SEPARATOR) ? [path, posix.join(folderOf(file), path)] : [path]
 
-  return file.endsWith(MARKDOWN) && folder !== "" ? [path, posix.join(folder, path)] : [path]
-}
-
-const isReadable = ({ name, repository }: { readonly name: string; readonly repository: Repository }): boolean =>
+const isReadable = ({ name, repository }: { readonly name: string; readonly repository: Checks["repository"] }): boolean =>
   ASCII.test(name) && !name.includes(TEMPLATE) && !ELLIPSIS.test(name) && !repository.ignored.has(name)
 
 const isRepositoryPath = ({
   pick: { context, name },
   repository,
 }: {
-  readonly pick: Pick<Reference, "context" | "name">
-  readonly repository: Repository
+  readonly pick: Pick<Checks["reference"], "context" | "name">
+  readonly repository: Checks["repository"]
 }): boolean => {
-  if (context === PATH_CONTEXT.LINK) {
+  if (context === CHECKS.PATH_CONTEXT.LINK) {
     return true
   }
 
   if (isRooted({ path: name, repository })) {
-    return context === PATH_CONTEXT.IMPORT || exists({ path: folderOf(name), repository })
+    return context === CHECKS.PATH_CONTEXT.IMPORT || exists({ path: folderOf(name), repository })
   }
 
   const segments = segmentsOf(name)
   const prefix = segments.slice(0, FOLDER_PREFIX_SEGMENTS).join(SEPARATOR)
 
-  return context === PATH_CONTEXT.TEXT && segments.length > FOLDER_PREFIX_SEGMENTS && !PATTERN.test(prefix) && repository.names.has(prefix)
+  return (
+    context === CHECKS.PATH_CONTEXT.TEXT &&
+    segments.length > FOLDER_PREFIX_SEGMENTS &&
+    !PATTERN.test(prefix) &&
+    repository.names.has(prefix)
+  )
 }
 
-const scriptExists = ({ name, repository }: { readonly name: string; readonly repository: Repository }): boolean => {
+const scriptExists = ({ name, repository }: { readonly name: string; readonly repository: Checks["repository"] }): boolean => {
   const [prefix = ""] = name.split(SCRIPT_PATTERN)
 
   return name === prefix ? repository.scripts.includes(name) : repository.scripts.some((script) => script.startsWith(prefix))
@@ -232,14 +209,14 @@ export const isMissing = ({
   repository,
 }: {
   readonly file: string
-  readonly reference: Reference
-  readonly repository: Repository
+  readonly reference: Checks["reference"]
+  readonly repository: Checks["repository"]
 }): boolean => {
-  if (reference.kind === REFERENCE_KIND.SCRIPT) {
+  if (reference.kind === CHECKS.REFERENCE_KIND.SCRIPT) {
     return !scriptExists({ name: reference.name, repository })
   }
 
-  if (reference.kind === REFERENCE_KIND.CONSTANT) {
+  if (reference.kind === CHECKS.REFERENCE_KIND.CONSTANT) {
     return !repository.words.has(reference.name)
   }
 
@@ -263,40 +240,56 @@ const pathName = (token: string): string => {
   return path.startsWith(CURRENT_FOLDER) ? path.slice(CURRENT_FOLDER.length) : path
 }
 
-const pathReferences = ({ line, text }: ProseLine): Reference[] =>
+const pathReferences = ({ line, text }: Checks["proseLine"]): Checks["reference"][] =>
   text
     .split(TOKEN_SEPARATOR)
     .map((token) => tokenOf(token))
     .filter((token) => PATH.test(token))
     .map((token) => ({
-      context: token.startsWith(IMPORT_PREFIX) ? PATH_CONTEXT.IMPORT : PATH_CONTEXT.TEXT,
-      kind: REFERENCE_KIND.PATH,
+      context: token.startsWith(IMPORT_PREFIX) ? CHECKS.PATH_CONTEXT.IMPORT : CHECKS.PATH_CONTEXT.TEXT,
+      kind: CHECKS.REFERENCE_KIND.PATH,
       line,
       name: pathName(token),
     }))
 
-const scriptReferences = ({ line, text }: ProseLine): Reference[] =>
-  [...text.matchAll(SCRIPT)].map(([name]) => ({ context: PATH_CONTEXT.TEXT, kind: REFERENCE_KIND.SCRIPT, line, name }))
+const scriptReferences = ({ line, text }: Checks["proseLine"]): Checks["reference"][] =>
+  [...text.matchAll(SCRIPT)].map(([name]) => ({ context: CHECKS.PATH_CONTEXT.TEXT, kind: CHECKS.REFERENCE_KIND.SCRIPT, line, name }))
 
-const constantReferences = ({ line, text }: ProseLine): Reference[] => {
+const constantReferences = ({ line, text }: Checks["proseLine"]): Checks["reference"][] => {
   const code = text.trim()
 
   if (FILE_NAME_ENDING.test(code)) {
     return []
   }
 
-  return [...(CONSTANT.exec(code) ?? [])].map((name) => ({ context: PATH_CONTEXT.TEXT, kind: REFERENCE_KIND.CONSTANT, line, name }))
+  return [...(CONSTANT.exec(code) ?? [])].map((name) => ({
+    context: CHECKS.PATH_CONTEXT.TEXT,
+    kind: CHECKS.REFERENCE_KIND.CONSTANT,
+    line,
+    name,
+  }))
 }
 
-const bodyReferences = ({ bodyLine, shell }: { readonly bodyLine: ProseLine; readonly shell: boolean }): Reference[] => {
-  const paths = pathReferences(bodyLine).filter((reference) => shell || reference.context === PATH_CONTEXT.IMPORT)
+const bodyReferences = ({
+  bodyLine,
+  shell,
+}: {
+  readonly bodyLine: Checks["proseLine"]
+  readonly shell: boolean
+}): Checks["reference"][] => {
+  const paths = pathReferences(bodyLine).filter((reference) => shell || reference.context === CHECKS.PATH_CONTEXT.IMPORT)
 
   return [...paths, ...scriptReferences(bodyLine)]
 }
 
-const codeBlockReferences = ({ info, line, lines }: CodeBlock): Reference[] => {
+const codeBlockReferences = ({ info, line, lines }: Checks["codeBlock"]): Checks["reference"][] => {
   const [language = ""] = info.split(/\s/u)
-  const titled = [...(TITLE.exec(info) ?? [])].map((name) => ({ context: PATH_CONTEXT.LINK, kind: REFERENCE_KIND.PATH, line, name }))
+  const titled = [...(TITLE.exec(info) ?? [])].map((name) => ({
+    context: CHECKS.PATH_CONTEXT.LINK,
+    kind: CHECKS.REFERENCE_KIND.PATH,
+    line,
+    name,
+  }))
 
   if (OUTPUT_LANGUAGES.has(language)) {
     return titled
@@ -308,29 +301,40 @@ const codeBlockReferences = ({ info, line, lines }: CodeBlock): Reference[] => {
   return [...titled, ...body]
 }
 
-const codeReferences = (code: ProseLine): Reference[] => [...constantReferences(code), ...pathReferences(code), ...scriptReferences(code)]
+const codeReferences = (code: Checks["proseLine"]): Checks["reference"][] => [
+  ...constantReferences(code),
+  ...pathReferences(code),
+  ...scriptReferences(code),
+]
 
-const inlineReferences = ({ line, text }: ProseLine): Reference[] =>
+const inlineReferences = ({ line, text }: Checks["proseLine"]): Checks["reference"][] =>
   [...text.matchAll(INLINE_CODE)].flatMap(([code]) => codeReferences({ line, text: code.slice(BACKTICK.length, -BACKTICK.length) }))
 
 const relativeLinks = ({ file, text }: { readonly file: string; readonly text: string }): string[] =>
   [...text.matchAll(RELATIVE_LINK)].flatMap(([target]) => (LINK_SCHEME.test(target) ? [] : [posix.join(folderOf(file), target)]))
 
-const linkReferences = ({ file, proseLine: { line, text } }: { readonly file: string; readonly proseLine: ProseLine }): Reference[] => {
+const linkReferences = ({
+  file,
+  proseLine: { line, text },
+}: {
+  readonly file: string
+  readonly proseLine: Checks["proseLine"]
+}): Checks["reference"][] => {
   const relative = file.endsWith(MARKDOWN) ? relativeLinks({ file, text }) : []
   const linked = [...text.matchAll(REPOSITORY_LINK)].map(([path]) => path)
 
   return [...relative, ...linked].map((path) => ({
-    context: PATH_CONTEXT.LINK,
-    kind: REFERENCE_KIND.PATH,
+    context: CHECKS.PATH_CONTEXT.LINK,
+    kind: CHECKS.REFERENCE_KIND.PATH,
     line,
     name: withoutTrailing({ characters: SEPARATOR, text: decodeUri(path) }),
   }))
 }
 
-const isLink = ({ context, kind }: Reference): boolean => kind === REFERENCE_KIND.PATH && context !== PATH_CONTEXT.TEXT
+const isLink = ({ context, kind }: Checks["reference"]): boolean =>
+  kind === CHECKS.REFERENCE_KIND.PATH && context !== CHECKS.PATH_CONTEXT.TEXT
 
-export const referencesOf = ({ file, source }: ProseFile): Reference[] => {
+export const referencesOf = ({ file, source }: ProseFile): Checks["reference"][] => {
   const { blocks, prose } = codeBlocksOf(source)
   const references = [
     ...blocks.flatMap((block) => codeBlockReferences(block)),
@@ -338,13 +342,17 @@ export const referencesOf = ({ file, source }: ProseFile): Reference[] => {
     ...prose.flatMap((line) => linkReferences({ file, proseLine: line })),
   ]
 
-  return LINKS_ONLY_PREFIXES.some((prefix) => file.startsWith(prefix)) ? references.filter((reference) => isLink(reference)) : references
+  if (CHECKS.LINKS_ONLY_PREFIXES.some((prefix) => file.startsWith(prefix))) {
+    return references.filter((reference) => isLink(reference))
+  }
+
+  return references
 }
 
-const MISSING: Readonly<Record<ReferenceKind, string>> = {
-  [REFERENCE_KIND.CONSTANT]: "which the code does not define",
-  [REFERENCE_KIND.PATH]: "which the repository does not have",
-  [REFERENCE_KIND.SCRIPT]: "which package.json does not define",
+const MISSING: Readonly<Record<Checks["referenceKind"], string>> = {
+  [CHECKS.REFERENCE_KIND.CONSTANT]: "which the code does not define",
+  [CHECKS.REFERENCE_KIND.PATH]: "which the repository does not have",
+  [CHECKS.REFERENCE_KIND.SCRIPT]: "which package.json does not define",
 }
 
 const problemsIn = ({
@@ -353,25 +361,30 @@ const problemsIn = ({
   repository,
 }: {
   readonly file: string
-  readonly references: readonly Reference[]
-  readonly repository: Repository
+  readonly references: readonly Checks["reference"][]
+  readonly repository: Checks["repository"]
 }): string[] =>
   references
     .filter((reference) => isMissing({ file, reference, repository }))
     .map(({ kind, line, name }) => `${file}:${line} names the ${kind} ${name}, ${MISSING[kind]}`)
 
-export const referenceProblems = ({ prose, repository }: { readonly prose: ProseFile; readonly repository: Repository }): string[] =>
-  problemsIn({ file: prose.file, references: referencesOf(prose), repository })
+export const referenceProblems = ({
+  prose,
+  repository,
+}: {
+  readonly prose: ProseFile
+  readonly repository: Checks["repository"]
+}): string[] => problemsIn({ file: prose.file, references: referencesOf(prose), repository })
 
 export const ignoreProbes = ({
   folders,
   references,
 }: {
   readonly folders: ReadonlySet<string>
-  readonly references: readonly Reference[]
+  readonly references: readonly Checks["reference"][]
 }): string[] => {
   const names = references
-    .filter(({ kind, name }) => kind === REFERENCE_KIND.PATH && ASCII.test(name) && !leavesItsFolder(name))
+    .filter(({ kind, name }) => kind === CHECKS.REFERENCE_KIND.PATH && ASCII.test(name) && !leavesItsFolder(name))
     .map(({ name }) => name)
     .filter((name) => folders.has(topFolderOf(name)))
 
@@ -382,7 +395,7 @@ export const ignoredPaths = (output: string): Set<string> =>
   new Set(
     output
       .split("\n")
-      .filter((line) => line !== "")
+      .filter(Boolean)
       .map((line) => (line.endsWith(`${SEPARATOR}${IGNORE_PROBE}`) ? folderOf(line) : line)),
   )
 
@@ -410,12 +423,10 @@ export const ownPackageDeclarations = (root: string): string[] => {
   return existsSync(scope) ? readdirSync(scope).flatMap((name) => declarationsIn(join(scope, name))) : []
 }
 
-const MANIFEST = zod.object({ scripts: zod.record(zod.string(), zod.string()) })
-
 export const packageScripts = (root: string): string[] => {
   const manifest: unknown = JSON.parse(textOf(join(root, "package.json")))
 
-  return Object.keys(MANIFEST.parse(manifest).scripts)
+  return Object.keys(checksZodSchemas.packageManifest.parse(manifest).scripts)
 }
 
 export const proseFiles = ({ files, root }: { readonly files: readonly string[]; readonly root: string }): ProseFile[] =>
@@ -441,10 +452,8 @@ export const docsReferenceProblems = (root: string): string[] => {
   return prose.flatMap(({ file, references }) => problemsIn({ file, references, repository }))
 }
 
-export const PASSED = "✅ Docs pages, blog posts and Markdown files name only paths, scripts and constants that the repository has."
-
 export const checkDocsReferences = (root = process.cwd()): void => {
-  reportProblems({ passed: PASSED, problems: docsReferenceProblems(root) })
+  reportProblems({ passed: CHECKS.PASSED.DOCS_REFERENCES, problems: docsReferenceProblems(root) })
 }
 
 runProgram({ main: checkDocsReferences, meta: import.meta })

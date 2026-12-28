@@ -11,7 +11,7 @@ O repositório do saasyland.com é uma única aplicação TanStack Start que rod
 - **Integrações** (`src/integrations/<vendor>`) configuram bibliotecas e serviços de terceiros.
 - **Apresentação** (`src/presentation`) reúne os primitivos do shadcn, os componentes da aplicação, os templates do React Email, os estilos, o tema e a identidade visual.
 - A **plataforma** (`src/integrations/cloudflare-workers`, `src/lib`) é aquilo sobre o que o app é construído, verificado e executado: o fluxo de requisições do Worker, os plugins de build e de desenvolvimento, o runtime dos testes e os plugins de lint.
-- O **código compartilhado** fica em `src/lib` (funções), `src/hooks` e `src/providers`, e o **conteúdo do produto**, como os menus, os níveis de licença e os termos, em `src/data`.
+- O **código compartilhado** fica em `src/lib` (funções), `src/hooks` e `src/providers`, e os valores, tipos e schemas Zod que não pertencem a nenhuma tabela nem a nenhum fornecedor, como os menus, os preços e as unidades de tempo, em `src/modules/_core`.
 
 ## Regras que moldam o código
 
@@ -19,7 +19,7 @@ O repositório do saasyland.com é uma única aplicação TanStack Start que rod
 - Os componentes leem suas próprias traduções e dados com `useTranslations`, `useSuspenseQuery` ou os dados do loader da rota. As rotas não repassam rótulos nem dados como props.
 - Uma função de servidor que trabalha com uma tabela é um caso de uso no módulo dessa tabela. Uma função de servidor usada por uma única rota pode ser definida no arquivo da rota. Todo o resto vai para `src/lib`.
 - Não há contêiner de injeção de dependência nem camada de wrappers. Importe a função concreta da pasta à qual ela pertence.
-- Uma constante usada por um único arquivo permanece nesse arquivo. Uma constante compartilhada vai para um arquivo de constantes, e o conteúdo do produto para `src/data` (veja [Estrutura de diretórios](/docs/architecture/directory-structure)).
+- Uma constante usada por um único arquivo permanece nesse arquivo. Uma constante compartilhada é uma entrada do único objeto da sua tabela, do seu fornecedor ou do seu assunto em `_core` (veja [Arquivos e nomenclatura](/docs/conventions/files-and-naming)).
 
 ## Nesta seção
 

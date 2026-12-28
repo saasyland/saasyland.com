@@ -8,10 +8,10 @@ metaTitle: "サイトとコンテンツに言語を追加する手順"
 
 ## 1. 言語に名前を付ける
 
-`src/integrations/use-intl/i18n.config.ts` の `LOCALE` と `SUPPORTED_LOCALES` に追加します。
+`src/integrations/use-intl/i18n.constants.ts` の `LOCALE` と `I18N.SUPPORTED_LOCALES` に追加します。
 
-```ts title="src/integrations/use-intl/i18n.config.ts"
-export const LOCALE = {
+```ts title="src/integrations/use-intl/i18n.constants.ts"
+const SUPPORTED_LOCALE = {
   DE_DE: "de-DE",
   EN_US: "en-US",
 ```
@@ -23,7 +23,7 @@ export const LOCALE = {
 言語ごとに何かを定める必要があるファイルでは、`bun run check:types` が失敗します。
 
 - `src/lib/seo/seo.ts` の `TITLE_SEPARATORS`: ページのタイトルとサイト名の間に置く記号
-- `src/modules/_core/constants/fonts.ts` の `LOCALE_FONTS`: その言語の文字に必要で、ページが最初に読み込むフォントファイル
+- `src/modules/_core/constants/fonts.ts` の `FONTS.LOCALE_FONTS`: その言語の文字に必要で、ページが最初に読み込むフォントファイル
 - `src/lib/translations/`: 読み手への呼びかけ方、見出しの末尾の記号、改行しない空白、パッケージのバージョンの前後に置く語。この後の確認は、すべての文章をこれらと照らし合わせます
 - `src/presentation/components/custom/locale/locale-suggestion.tsx`: 訪問者に自分の言語を勧めるバーのメッセージとクラス
 
@@ -48,7 +48,7 @@ export const LOCALE = {
 型では確認できない一覧とファイルは、`bun run test` が名前を挙げて知らせます。
 
 - トップページの動画とそのポスター画像。`bun run video:landing:render` が言語ごとにレンダリングします
-- `src/integrations/polar/polar.constants.ts` の `POLAR_CHECKOUT_LANGUAGES`。Polar のチェックアウトがその言語に対応している場合に追加します。このフォルダーの変更は、すべて人がレビューします（[権限と人によるレビュー](/docs/agents/human-review)）
+- `src/integrations/polar/polar.constants.ts` の `POLAR.CHECKOUT.LANGUAGES`。Polar のチェックアウトがその言語に対応している場合に追加します。このフォルダーの変更は、すべて人がレビューします（[権限と人によるレビュー](/docs/agents/human-review)）
 - `README.md` に書かれた言語の一覧
 
 ## 5. 仕上がりを見る

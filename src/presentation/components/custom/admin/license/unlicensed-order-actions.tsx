@@ -29,12 +29,7 @@ export const UnlicensedOrderActions = ({ orderId }: { readonly orderId: Order["s
         </DropdownMenuItem>
       </RowMenu>
       <Dialog className="sm:max-w-lg" isOpen={isOpen} onOpenChange={setIsOpen}>
-        <AssignOrderForm
-          onAssigned={() => {
-            setIsOpen(false)
-          }}
-          orderId={orderId}
-        />
+        <AssignOrderForm orderId={orderId} />
       </Dialog>
     </div>
   )

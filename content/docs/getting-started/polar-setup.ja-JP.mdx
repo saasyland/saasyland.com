@@ -27,7 +27,7 @@ Polar は 2 つの独立したサービスを運営しています。本番（`p
 
 サンドボックスで、次に本番で、以下を行います。
 
-1. 組織を作成し、組織の設定からその ID を `POLAR_ORGANIZATION_ID` にコピーします。両方の組織のスラッグを `POLAR_ORGANIZATION_SLUG`（`src/integrations/polar/polar.constants.ts`）の値にするか、この定数を組織のスラッグに変更します。[アカウントに対応しない注文のアラートと管理画面の一覧](/docs/features/licences#orders-that-match-no-account)は、このスラッグを使って各注文を Polar のダッシュボードにリンクします。
+1. 組織を作成し、組織の設定からその ID を `POLAR_ORGANIZATION_ID` にコピーします。両方の組織のスラッグを `POLAR.ORGANIZATION_SLUG`（`src/integrations/polar/polar.constants.ts`）の値にするか、この定数を組織のスラッグに変更します。[アカウントに対応しない注文のアラートと管理画面の一覧](/docs/features/licences#orders-that-match-no-account)は、このスラッグを使って各注文を Polar のダッシュボードにリンクします。
 2. 組織の設定で、次のスコープだけを付けた組織アクセストークンを作成し、`POLAR_ACCESS_TOKEN` にコピーします。
 
 | スコープ                  | 必要とする箇所                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -54,7 +54,7 @@ Polar は 2 つの独立したサービスを運営しています。本番（`p
 
 ## 製品
 
-プランごとに 1 つの製品を作成します。サブスクリプションではなく買い切りの製品とし、価格は `DEFAULT_CURRENCY_CODE`（米ドル）建ての固定価格にします。ここで設定した価格が、そのままサイトに表示される価格です。各製品の ID を対応するキーにコピーします。
+プランごとに 1 つの製品を作成します。サブスクリプションではなく買い切りの製品とし、価格は `DEFAULT_CURRENCY.CODE`（米ドル）建ての固定価格にします。ここで設定した価格が、そのままサイトに表示される価格です。各製品の ID を対応するキーにコピーします。
 
 | プラン   | キー                        | 価格                          | キーあたりの有効化数                |
 | -------- | --------------------------- | ----------------------------- | ----------------------------------- |
@@ -62,13 +62,13 @@ Polar は 2 つの独立したサービスを運営しています。本番（`p
 | Complete | `POLAR_PRODUCT_ID_COMPLETE` | <TierPrice tier="complete" /> | <ActivationLimit tier="complete" /> |
 | Agency   | `POLAR_PRODUCT_ID_AGENCY`   | <TierPrice tier="agency" />   | <ActivationLimit tier="agency" />   |
 
-Polar は価格を通貨の補助単位（米ドルではセント）で保存します。サイトは、アーカイブされていない各製品の最初の固定価格を表示します。ライセンスの決済は `TIER_PRICES`（`src/data/license.ts`）の価格で課金するため、`polar:verify` はそれを補助単位に変換して、Polar の価格と異なる間は失敗します。アーカイブ済みの価格は無視します。
+Polar は価格を通貨の補助単位（米ドルではセント）で保存します。サイトは、アーカイブされていない各製品の最初の固定価格を表示します。ライセンスの決済は `PRICING.TIER_PRICES`（`src/modules/_core/constants/pricing.ts`）の価格で課金するため、`polar:verify` はそれを補助単位に変換して、Polar の価格と異なる間は失敗します。アーカイブ済みの価格は無視します。
 
 ## ライセンスキー
 
 プランごとに **License Keys** タイプの特典を 1 つ作成し、そのプランの製品だけに付けて、次のように設定します。
 
-- **アクティベーション**: 上の表の数（`src/modules/license/license.constants.ts` の `LICENSE_ACTIVATION_LIMITS`）に制限します。`/app/license` 自体が有効化を一覧表示して解除できるため、顧客が Polar で有効化を管理できるようにするかどうかは任意です。
+- **アクティベーション**: 上の表の数（`src/modules/license/license.constants.ts` の `LICENSE.ACTIVATION_LIMITS`）に制限します。`/app/license` 自体が有効化を一覧表示して解除できるため、顧客が Polar で有効化を管理できるようにするかどうかは任意です。
 - **有効期限**: なし。購入は 1 回限りの支払いなので、キーは失効しません。
 - **使用回数の上限**: なし。
 - **プレフィックス**: 任意です。`polar:verify` はチェックしません。
@@ -80,9 +80,9 @@ Polar は価格を通貨の補助単位（米ドルではセント）で保存�
 購入者は Polar の決済画面で即時提供に同意します。同意を求めるのはこのフィールドだけです（[ライセンス](/docs/features/licences#consent-to-immediate-supply)を参照）。Polar はその同意を注文に記録します。組織にカスタムフィールドを 1 つ作成し、3 つの製品に付けてください。
 
 - **タイプ**: チェックボックス。
-- **スラッグ**: <RepositoryFact name="licenseWithdrawalConsentField" />。`src/modules/license/license.constants.ts` の `LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT` です。注文は、チェックされたボックスを `custom_field_data` のこのキーに保存します。
-- **ラベル**: `src/integrations/polar/polar.verify.ts` の `WITHDRAWAL_CONSENT_FIELD.label` と完全に同じにします。これは `REFUND_TERMS.WITHDRAWAL_DAYS` から組み立てる英語の文で、本番の返金ポリシーへの Markdown リンクで終わります。
-- **名前**: 任意です。コードが提案するのは `WITHDRAWAL_CONSENT_FIELD.name` で、`polar:verify` はチェックしません。
+- **スラッグ**: <RepositoryFact name="licenseWithdrawalConsentField" />。`src/modules/license/license.constants.ts` の `LICENSE.CHECKOUT_FIELD.WITHDRAWAL_CONSENT` です。注文は、チェックされたボックスを `custom_field_data` のこのキーに保存します。
+- **ラベル**: `src/modules/withdrawal/withdrawal.constants.ts` の `WITHDRAWAL.CONSENT_FIELD.label` と完全に同じにします。これは `REFUND_TERMS.WITHDRAWAL_DAYS` から組み立てる英語の文で、本番の返金ポリシーへの Markdown リンクで終わります。
+- **名前**: 任意です。コードが提案するのは `WITHDRAWAL.CONSENT_FIELD.name` で、`polar:verify` はチェックしません。
 - **必須**: 3 つの製品のそれぞれで必須にします。製品が求めるほかのフィールドは残しておいてかまいません。
 
 3 つのプランの決済を開始するライセンスの `startCheckout` (`src/modules/license/use-cases/start-checkout.ts`) はこのフィールドに値を送らないため、ボックスは空の状態で始まり、購入者がチェックを入れます。必須のボックスが空のままでは Polar は支払いを受け付けません。Polar は、製品が求めるフィールドの値しか保持しません。そのため、フィールドを付ける前でも決済はできますが、注文には同意が記録されず、[購入確認メール](/docs/features/licences#purchase-confirmation)では代わりに法定の撤回権が案内されます。
@@ -91,11 +91,11 @@ Polar は価格を通貨の補助単位（米ドルではセント）で保存�
 
 ## 決済画面の言語 [#checkout-language]
 
-Polar が `createCheckout` の指定した言語で決済画面を表示するのは、組織で決済画面のローカライズがオンになっている間だけです。オフの場合、決済画面はすべて英語で開きます。組織の設定でオンにしてください。Polar の[決済画面のローカライズに関するガイド](https://polar.sh/docs/features/checkout/localization)はこれを機能フラグと呼び、API は組織の `feature_settings.checkout_localization_enabled` として返します。コードが求める言語は `src/integrations/polar/polar.constants.ts` の `POLAR_CHECKOUT_LANGUAGES` にあり、ローカライズがオフの間は `polar:verify` が失敗します。
+Polar が `createCheckout` の指定した言語で決済画面を表示するのは、組織で決済画面のローカライズがオンになっている間だけです。オフの場合、決済画面はすべて英語で開きます。組織の設定でオンにしてください。Polar の[決済画面のローカライズに関するガイド](https://polar.sh/docs/features/checkout/localization)はこれを機能フラグと呼び、API は組織の `feature_settings.checkout_localization_enabled` として返します。コードが求める言語は `src/integrations/polar/polar.constants.ts` の `POLAR.CHECKOUT.LANGUAGES` にあり、ローカライズがオフの間は `polar:verify` が失敗します。
 
 ## 税の扱い [#tax-behaviour]
 
-プランのカードには、価格が米ドル表示であること、EU では付加価値税込みであること、米国、カナダ、インドでは決済時に売上税が加算されることが書かれています。Polar がそのとおりに税を課すのは、組織のデフォルトの税の扱いが所在地に基づく設定になっている場合なので、組織の設定でそのように設定してください。API はこれを組織の `default_tax_behavior` として返し、これが `location` でない間は `polar:verify` が失敗します（`src/integrations/polar/polar.constants.ts` の `POLAR_TAX_BEHAVIOR.LOCATION`）。
+プランのカードには、価格が米ドル表示であること、EU では付加価値税込みであること、米国、カナダ、インドでは決済時に売上税が加算されることが書かれています。Polar がそのとおりに税を課すのは、組織のデフォルトの税の扱いが所在地に基づく設定になっている場合なので、組織の設定でそのように設定してください。API はこれを組織の `default_tax_behavior` として返し、これが `location` でない間は `polar:verify` が失敗します（`src/integrations/polar/polar.constants.ts` の `POLAR.TAX_BEHAVIOR.LOCATION`）。
 
 ## 埋め込み [#embedding]
 
@@ -111,9 +111,9 @@ Polar が `createCheckout` の指定した言語で決済画面を表示する�
 
 ## 地域価格 [#regional-prices]
 
-地域の区分は、それぞれが Polar の割引です。区分ごとに、コードなしで、すべてのプランの製品に適用されるパーセント割引を 1 つ作成し、メタデータのキー `regional_pricing_countries`（`src/integrations/polar/polar.constants.ts` の `POLAR_DISCOUNT_METADATA.REGIONAL_COUNTRIES`）に、その区分の ISO 3166-1 の国コードを `PL, CZ, BR` のようにカンマ区切りで設定します。1 つの国が属せる区分は 1 つまでです。このキーのない割引は対象になりません。
+地域の区分は、それぞれが Polar の割引です。区分ごとに、コードなしで、すべてのプランの製品に適用されるパーセント割引を 1 つ作成し、メタデータのキー `regional_pricing_countries`（`src/integrations/polar/polar.constants.ts` の `POLAR.DISCOUNT.METADATA.REGIONAL_COUNTRIES`）に、その区分の ISO 3166-1 の国コードを `PL, CZ, BR` のようにカンマ区切りで設定します。1 つの国が属せる区分は 1 つまでです。このキーのない割引は対象になりません。
 
-サイトは価格と一緒に区分を読み取ります。区分の国の購入者には、各プランの価格から区分の割合を差し引き、ドル未満を切り捨てた価格が、**地域価格** のラベルとともに表示されます（[価格と地域別価格](/docs/features/pricing-models)）。Polar 自身が割引を適用することはありません。価格を送るのはライセンスの `startCheckout` です。決済セッションはこの価格を `prices` に、そのセッションでだけ有効なプランの製品の固定価格として持つため、製品自体の価格は変わりません。[アップグレード](/docs/features/licences#upgrades)も同じ方法で価格を送ります。ライセンスの決済は `PPP_TIERS`（`src/modules/license/license.pricing.ts`）の区分で課金し、そこにある区分と国も割合も同じ割引が Polar にない間は `polar:verify` が失敗します。
+サイトは価格と一緒に区分を読み取ります。区分の国の購入者には、各プランの価格から区分の割合を差し引き、ドル未満を切り捨てた価格が、**地域価格** のラベルとともに表示されます（[価格と地域別価格](/docs/features/pricing-models)）。Polar 自身が割引を適用することはありません。価格を送るのはライセンスの `startCheckout` です。決済セッションはこの価格を `prices` に、そのセッションでだけ有効なプランの製品の固定価格として持つため、製品自体の価格は変わりません。[アップグレード](/docs/features/licences#upgrades)も同じ方法で価格を送ります。ライセンスの決済は `LICENSE.PPP.TIERS`（`src/modules/license/license.pricing.ts`）の区分で課金し、そこにある区分と国も割合も同じ割引が Polar にない間は `polar:verify` が失敗します。
 
 ## Webhook
 
@@ -124,7 +124,7 @@ Polar が `createCheckout` の指定した言語で決済画面を表示する�
 | `preview`    | サンドボックス | <RepositoryFact name="previewPolarWebhookUrl" />    |
 | `production` | 本番           | <RepositoryFact name="productionPolarWebhookUrl" /> |
 
-ホストは `DEPLOYED_HOSTS` から、パスは `ROUTES` から取得されます。形式は Raw を選び、エンドポイントを有効のままにして、`POLAR_EVENTS`（`src/integrations/polar/polar.verify.ts`）のイベントだけを過不足なく購読させます。`POLAR_EVENTS` は、`POLAR_EVENT_HANDLERS` のすべてのハンドラーのイベントをまとめたものです（[決済](/docs/features/payments#webhooks)を参照）。現在は、ライセンスが `LICENSE_WEBHOOK_EVENTS`（`src/modules/license/license.constants.ts`）のイベントを、注文とサブスクリプションのコピーが `ORDER_WEBHOOK_EVENTS` と `SUBSCRIPTION_WEBHOOK_EVENTS` のイベントを、価格のスナップショットが価格を変える製品と割引のイベントを処理します。
+ホストは `ENVIRONMENT.DEPLOYED_HOSTS` から、パスは `ROUTES` から取得されます。形式は Raw を選び、エンドポイントを有効のままにして、`POLAR_EVENTS`（`src/integrations/polar/polar.verify.ts`）のイベントだけを過不足なく購読させます。`POLAR_EVENTS` は、`POLAR_EVENT_HANDLERS` のすべてのハンドラーのイベントをまとめたものです（[決済](/docs/features/payments#webhooks)を参照）。現在は、ライセンスが `LICENSE.WEBHOOK_EVENTS`（`src/modules/license/license.constants.ts`）のイベントを、注文とサブスクリプションのコピーが `ORDER.WEBHOOK_EVENTS` と `SUBSCRIPTION.WEBHOOK_EVENTS` のイベントを、価格のスナップショットが価格を変える製品と割引のイベントを処理します。
 
 | イベント                | ライセンス機能                                                         | 請求機能                               |
 | ----------------------- | ---------------------------------------------------------------------- | -------------------------------------- |
@@ -162,10 +162,10 @@ bun run polar:verify:production
 
 - 環境ファイルにすべての Polar のキーが設定されており、開発とプレビューでは `POLAR_SERVER=sandbox`、本番では `POLAR_SERVER=production` になっていること。
 - 組織で決済画面のローカライズがオンになっており、デフォルトの税の扱いが所在地に基づく設定になっていて、環境のすべてのホストに決済画面の埋め込みを許可していること。
-- 各 `POLAR_PRODUCT_ID_*` が、アーカイブ済みでもサブスクリプションでもない組織の製品を指し、その価格が固定価格で、`DEFAULT_CURRENCY_CODE` 建てで、ライセンスの決済が課金に使う `TIER_PRICES` と等しいこと。
-- 各製品にライセンスキーの特典がちょうど 1 つあり、その特典が `LICENSE_ACTIVATION_LIMITS` にあるプランの上限を持ち、有効期限も使用回数の上限もないこと。
-- 各製品が、`WITHDRAWAL_CONSENT_FIELD` のラベルを持つチェックボックスのフィールド <RepositoryFact name="licenseWithdrawalConsentField" /> を必須にしていること。
-- 各地域割引がすべてのプランの製品からパーセントを差し引き、ISO の国コードだけを挙げ、ほかの割引と国が重ならないこと。また、`PPP_TIERS` の各区分に、その国と割合を持つ地域割引があること。
+- 各 `POLAR_PRODUCT_ID_*` が、アーカイブ済みでもサブスクリプションでもない組織の製品を指し、その価格が固定価格で、`DEFAULT_CURRENCY.CODE` 建てで、ライセンスの決済が課金に使う `PRICING.TIER_PRICES` と等しいこと。
+- 各製品にライセンスキーの特典がちょうど 1 つあり、その特典が `LICENSE.ACTIVATION_LIMITS` にあるプランの上限を持ち、有効期限も使用回数の上限もないこと。
+- 各製品が、`WITHDRAWAL.CONSENT_FIELD` のラベルを持つチェックボックスのフィールド <RepositoryFact name="licenseWithdrawalConsentField" /> を必須にしていること。
+- 各地域割引がすべてのプランの製品からパーセントを差し引き、ISO の国コードだけを挙げ、ほかの割引と国が重ならないこと。また、`LICENSE.PPP.TIERS` の各区分に、その国と割合を持つ地域割引があること。
 - プレビューと本番の Webhook URL に、有効な Raw 形式のエンドポイントがあり、`POLAR_WEBHOOK_SECRET` で署名され、`POLAR_EVENTS` だけを過不足なく購読していること。
 - もう一方の Polar サービスを使う環境のホストに送信するエンドポイントがないこと。
 
@@ -187,9 +187,9 @@ A webhook endpoint posts to https://preview.saasyland.com/api/auth/polar/webhook
 - **`rejects POLAR_ACCESS_TOKEN`**: トークンが無効か、取り消されているか、`.env.preview` に入れた本番のトークンのように、もう一方のサービスのものです。
 - **`lacks the … scope`**: 上記のスコープを持つトークンを作成してください。`products:read` か `discounts:read` の場合は、デプロイ済みのサイトにもこのスコープが必要であることがメッセージに加わります。このスコープがないと、サイトは Polar から価格を読み取れず、`/admin/products` とダッシュボードの製品数も製品を取得できません。
 - **`names no product of the organisation`**: 製品 ID または `POLAR_ORGANIZATION_ID` が間違っているか、もう一方のサービスのものです。
-- **価格またはライセンスキー**: 価格を意図的に変える場合は、Polar と `TIER_PRICES` を同時に変更してください。上限を変える場合は、先に `LICENSE_ACTIVATION_LIMITS` を変更し、その後で Polar を変更します。
-- **地域割引**: メッセージが示す割引を修正してください。Polar にない区分は、`PPP_TIERS` の対応する区分と同じ国と割合で作成します。
-- **`does not ask for the … checkout field`、`without requiring it`、`instead of a checkbox`、`label differs`**: [同意のチェックボックス](#consent-checkbox)を作成するか、製品に付けるか、修正してください。文言を意図的に変える場合は、先に `WITHDRAWAL_CONSENT_FIELD.label` を変更し、その後で Polar のラベルを変更します。
+- **価格またはライセンスキー**: 価格を意図的に変える場合は、Polar と `PRICING.TIER_PRICES` を同時に変更してください。上限を変える場合は、先に `LICENSE.ACTIVATION_LIMITS` を変更し、その後で Polar を変更します。
+- **地域割引**: メッセージが示す割引を修正してください。Polar にない区分は、`LICENSE.PPP.TIERS` の対応する区分と同じ国と割合で作成します。
+- **`does not ask for the … checkout field`、`without requiring it`、`instead of a checkbox`、`label differs`**: [同意のチェックボックス](#consent-checkbox)を作成するか、製品に付けるか、修正してください。文言を意図的に変える場合は、先に `WITHDRAWAL.CONSENT_FIELD.label` を変更し、その後で Polar のラベルを変更します。
 - **`Checkout localization is off`**: 組織で[決済画面のローカライズ](#checkout-language)をオンにしてください。
 - **`default tax behaviour is not location`**: 組織の[税の扱い](#tax-behaviour)を所在地に基づく設定にしてください。
 - **`does not let … embed its checkout`**: メッセージが示すホストを [Settings > Embedding](#embedding) に追加してください。

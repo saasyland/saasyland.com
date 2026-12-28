@@ -5,10 +5,9 @@ import { ArrowDown, ArrowUp, X } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { columnLabel } from "~/src/integrations/tanstack-table/table.columns"
-import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
-import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
-import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
+import { useDataGridTable } from "~/src/hooks/data-grid/use-data-grid-table"
 
 import { DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/components/shadcn/dropdown-menu"
 
@@ -18,7 +17,7 @@ const SORT_ACTION = {
   DESCENDING: "sort-descending",
 } as const
 
-export const DataGridColumnMenuSortItems = ({ column }: { readonly column: Column<DataGridFeatures, DataGridRow> }): JSX.Element => {
+export const DataGridColumnMenuSortItems = ({ column }: { readonly column: Column<Table["features"], Table["row"]> }): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.column")
   const {
     meta: { announce },

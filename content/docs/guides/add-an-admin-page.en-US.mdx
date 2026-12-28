@@ -13,11 +13,11 @@ Add the path to `ROUTES.ADMIN` in `src/routes.ts`, in its alphabetical place:
     ANALYTICS: "/admin/analytics",
 ```
 
-When the page belongs to a feature that a project can leave out, add the route file, its components, messages, tests and e2e data to that feature's `files` in `src/lib/features/features.ts`, and the path, such as `ROUTES.ADMIN.ANALYTICS`, to its `names`, so that `bun run check:features` removes them, and every entry that names the path, together with the feature.
+When the page belongs to a feature that a project can leave out, add the route file, its components, messages, tests and e2e data to that feature's `files` in `src/modules/_core/constants/optional-feature.ts`, and the path, such as `ROUTES.ADMIN.ANALYTICS`, to its `names`, so that `bun run check:features` removes them, and every entry that names the path, together with the feature.
 
 ## 2. Create the route file
 
-Create `src/routes/admin.analytics.tsx`. The route defines only the page component, `NAMESPACE`, the loader, `head` and `pendingComponent`, and this one also its permission and the range it keeps in the address ([Keep page state in the URL](/docs/guides/url-state)); the router generator registers the file in `src/routeTree.gen.ts`.
+Create `src/routes/admin.analytics.tsx`. The route defines only the page component, `staticData`, the loader, `head` and `pendingComponent`, and this one also its permission and the range it keeps in the address ([Keep page state in the URL](/docs/guides/url-state)); the router generator registers the file in `src/routeTree.gen.ts`.
 
 ```tsx title="src/routes/admin.analytics.tsx"
 const AnalyticsPage = (): JSX.Element => {
@@ -52,35 +52,26 @@ const AnalyticsPage = (): JSX.Element => {
   )
 }
 
-const NAMESPACE = "pages.admin.analytics"
-
-const SEARCH_DEFAULTS = { range: TIME_RANGE.LAST_30_DAYS }
+const SEARCH_DEFAULTS = { range: TIME_SERIES.RANGE.LAST_30_DAYS }
 
 export const Route = createFileRoute("/admin/analytics")({
-  validateSearch: zod.object({ range: searchChoice({ choices: ANALYTICS_RANGES, fallback: SEARCH_DEFAULTS.range }) }),
+  validateSearch: zod.object({ range: searchParamsZodSchemas.choice({ choices: ANALYTICS.RANGES, fallback: SEARCH_DEFAULTS.range }) }),
   search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },
   loaderDeps: ({ search: { range } }) => ({ range }),
   beforeLoad: requirePermission({ analytics: ["read"], order: ["read"] }),
   component: AnalyticsPage,
 
   loader: async ({ context, deps: { range } }) => {
-    const locale = getCurrentLocale()
     void attemptAsync(() => context.queryClient.query({ ...trafficQuery({ range }), staleTime: "static" }))
     void attemptAsync(() => context.queryClient.query({ ...salesFunnelQuery({ range }), staleTime: "static" }))
     void attemptAsync(() => context.queryClient.query({ ...buyerRetentionQuery, staleTime: "static" }))
     void attemptAsync(() => context.queryClient.query({ ...churnQuery({ range }), staleTime: "static" }))
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE, queryClient: context.queryClient }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      TimeSeriesBars.preload?.(),
-    ])
-
-    return { locale, metadata }
+    await TimeSeriesBars.preload?.()
   },
 
-  head: pageHead(ROUTES.ADMIN.ANALYTICS),
+  head: pageHead,
   pendingComponent: AdminAnalyticsPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.ADMIN.ANALYTICS },
 })
 ```
 
@@ -92,18 +83,18 @@ See [Skeletons](/docs/conventions/routes#skeletons).
 
 ## 3. Add the sidebar entry
 
-Add an entry to the `items` of its sidebar group in `ADMIN_NAVIGATION` (`src/data/navigation.ts`), where it should appear: after Dashboard in the overview group, for example. The entry names its `lucide-react` icon, the full key of its label, the statement the page requires and its path:
+Add an entry to the `items` of its sidebar group in `ADMIN_NAVIGATION` (`src/modules/_core/constants/admin-navigation.ts`), where it should appear: after Dashboard in the overview group, for example. The entry names its `lucide-react` icon, the full key of its label, the statement the page requires and its path:
 
-```ts title="src/data/navigation.ts"
-      {
-        icon: ChartLine,
-        label: "navigation.analytics.admin.analytics",
-        permission: { analytics: ["read"], order: ["read"] },
-        to: ROUTES.ADMIN.ANALYTICS,
-      },
+```ts title="src/modules/_core/constants/admin-navigation.ts"
+        {
+          icon: ChartLine,
+          label: "navigation.analytics.admin.analytics",
+          permission: { analytics: ["read"], order: ["read"] },
+          to: ROUTES.ADMIN.ANALYTICS,
+        },
 ```
 
-Add the label as `admin.analytics` to `messages/<locale>/navigation.analytics.json`, in every locale. A new group also needs a value in `ADMIN_NAVIGATION_GROUP`, a place among the groups of `ADMIN_NAVIGATION` and `groups.<group>` in `pages.admin.sidebar`. The sidebar, the breadcrumbs and the ⌘K command palette all read `ADMIN_NAVIGATION` (`src/data/navigation.ts`), so the page appears in all three. Add the path to the expected menu in `src/data/__test__/navigation.website.test.ts`, and the label to the admin console row of `README.md`, which `src/__test__/readme.test.ts` checks. The landing page and the open-source page count the admin sections, so record the README media again with `bun run readme:media`. The `app-tour` landing video does not show it, because it shows only the admin console the CLI writes (see `remotion/README.md`). A third URL segment, such as `/admin/courses/create`, shows a breadcrumb when the entry's `breadcrumbs` names a label for it, such as `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, and no third crumb when it does not.
+Add the label as `admin.analytics` to `messages/<locale>/navigation.analytics.json`, in every locale. A new group also needs its key in `NAVIGATION_GROUP.ADMIN`, an entry in `ADMIN_NAVIGATION.GROUPS` and `groups.<group>` in `pages.admin.sidebar`. The sidebar, the breadcrumbs and the ⌘K command palette all read `ADMIN_NAVIGATION` (`src/modules/_core/constants/admin-navigation.ts`), so the page appears in all three. Add the path to the expected menu in `src/modules/_core/constants/__test__/navigation.website.test.ts`, and the label to the admin console row of `README.md`, which `src/__test__/readme.test.ts` checks. The landing page and the open-source page count the admin sections, so record the README media again with `bun run readme:media`. The `app-tour` landing video does not show it, because it shows only the admin console the CLI writes (see `remotion/README.md`). A third URL segment, such as `/admin/courses/create`, shows a breadcrumb when the entry's `breadcrumbs` names a label for it, such as `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, and no third crumb when it does not.
 
 ## 4. Add the page messages
 
@@ -126,4 +117,4 @@ Put each widget, dialog, form and table column set in its own file under `src/pr
 
 - The layout guard covers page access. Every server function the page calls still needs `authorized(permission)`; see [Roles and permissions](/docs/guides/roles-and-permissions).
 - `/admin` is excluded from prerendering.
-- Add the feature's route tests in `src/routes/__test__/admin-<feature>-routes.component.test.tsx` and `admin-<feature>-loaders.test.ts`, widget tests in `src/presentation/components/custom/admin/<feature>/__test__/` and the page to `e2e/data/<feature>.pages.ts`. List each flow the page adds in `e2e/data/<feature>.flows.ts` with the test that performs it, which `bun run check:flows` checks, then run `bun run check:i18n`, `bun run test:coverage` and `bun run check:features`.
+- Add the feature's route tests in `src/routes/__test__/admin-<feature>-routes.component.test.tsx` and `admin-<feature>-loaders.test.tsx`, widget tests in `src/presentation/components/custom/admin/<feature>/__test__/` and the page to `e2e/data/<feature>.pages.ts`. List each flow the page adds in `e2e/data/<feature>.flows.ts` with the test that performs it, which `bun run check:flows` checks, then run `bun run check:i18n`, `bun run test:coverage` and `bun run check:features`.

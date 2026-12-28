@@ -1,10 +1,12 @@
-interface Download {
+export const downloadFile = ({
+  content,
+  fileName,
+  type,
+}: {
   readonly content: string
   readonly fileName: string
   readonly type: string
-}
-
-export const downloadFile = ({ content, fileName, type }: Download): void => {
+}): void => {
   const href = URL.createObjectURL(new Blob([content], { type }))
   const link = document.createElement("a")
 

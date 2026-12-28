@@ -1,28 +1,22 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
-import { WEB_STORAGE } from "~/src/modules/_core/constants/web-storage"
+import { STORAGE } from "~/src/modules/_core/constants/storage"
 
 import { subscribeToWebStorage, withWebStorage } from "~/src/lib/browser/web-storage"
 
 const KEY = "web-storage-test"
 
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
-
-describe("withWebStorage", () => {
+describe(withWebStorage, () => {
   it("hands the chosen storage area to the callback and answers with its result", () => {
     const area = { getItem: vi.fn<() => string>(() => "stored") }
-    vi.stubGlobal(WEB_STORAGE.SESSION, area)
+    vi.stubGlobal(STORAGE.SESSION, area)
 
-    expect(withWebStorage({ read: (storage) => storage.getItem(KEY), storage: WEB_STORAGE.SESSION, unavailable: "unavailable" })).toBe(
-      "stored",
-    )
+    expect(withWebStorage({ read: (storage) => storage.getItem(KEY), storage: STORAGE.SESSION, unavailable: "unavailable" })).toBe("stored")
     expect(area.getItem).toHaveBeenCalledWith(KEY)
   })
 
   it("answers with the fallback when the browser refuses the storage", () => {
-    vi.stubGlobal(WEB_STORAGE.LOCAL, {
+    vi.stubGlobal(STORAGE.LOCAL, {
       setItem: () => {
         throw new DOMException("Blocked", "SecurityError")
       },
@@ -36,14 +30,14 @@ describe("withWebStorage", () => {
           return true
         },
 
-        storage: WEB_STORAGE.LOCAL,
+        storage: STORAGE.LOCAL,
         unavailable: false,
       }),
     ).toBe(false)
   })
 })
 
-describe("subscribeToWebStorage", () => {
+describe(subscribeToWebStorage, () => {
   it("calls back on each storage event until it is unsubscribed", () => {
     const target = new EventTarget()
     vi.stubGlobal("addEventListener", target.addEventListener.bind(target))

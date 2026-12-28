@@ -4,17 +4,20 @@ import { createServerFn } from "@tanstack/react-start"
 import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
-import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
-import { TWO_FACTOR_MUTATION_KEYS } from "~/src/modules/two-factor/two-factor.constants"
-import type { TwoFactor } from "~/src/modules/two-factor/two-factor.types"
-import { twoFactorZodSchemas } from "~/src/modules/two-factor/two-factor.zod"
+import type { Account } from "~/src/modules/account/account.types"
+import { accountZodSchemas } from "~/src/modules/account/account.zod"
+import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
+import { TWO_FACTOR } from "~/src/modules/two-factor/two-factor.constants"
 
 export const generateBackupCodes = createServerFn({ method: "POST" })
-  .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "generate-backup-codes" }), authorized()])
-  .validator((input: TwoFactor["generateBackupCodes"]) => twoFactorZodSchemas.generateBackupCodes.parse(input))
+  .middleware([
+    withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: TWO_FACTOR.MUTATION_KEYS.GENERATE_BACKUP_CODES }),
+    authorized(),
+  ])
+  .validator((input: Account["passwordInput"]) => accountZodSchemas.passwordInput.parse(input))
   .handler(({ context, data }) => auth.api.generateBackupCodes({ body: data, headers: context.requestHeaders }))
 
 export const generateBackupCodesMutation = mutationOptions({
-  mutationFn: (data: TwoFactor["generateBackupCodes"]) => generateBackupCodes({ data }),
-  mutationKey: TWO_FACTOR_MUTATION_KEYS.GENERATE_BACKUP_CODES,
+  mutationFn: (data: Account["passwordInput"]) => generateBackupCodes({ data }),
+  mutationKey: TWO_FACTOR.MUTATION_KEYS.GENERATE_BACKUP_CODES,
 })

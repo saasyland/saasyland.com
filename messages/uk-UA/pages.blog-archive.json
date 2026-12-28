@@ -1,0 +1,6 @@
+{
+  "metadata": {
+    "title": "Старіші записи блогу, сторінка {page, number}",
+    "description": "Блог, сторінка {page, number} з {pages, number}: {total, plural, one {# запис} few {# записи} many {# записів} other {# запису}} про SaaS на TypeScript, Cloudflare і ШІ-агентів."
+  }
+}

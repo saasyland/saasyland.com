@@ -5,13 +5,13 @@ import { describe, expect, it, vi } from "vite-plus/test"
 import { promoteToAdmin, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { TESTING } from "~/src/modules/_core/constants/testing"
 import { subscriptionRow } from "~/src/modules/subscription/__test__/fixtures/subscription"
 import { subscription } from "~/src/modules/subscription/subscription.schema"
 import { deleteUserMutation } from "~/src/modules/user/use-cases/delete-user"
 import { user } from "~/src/modules/user/user.schema"
 
 import { executeMutation } from "~/src/lib/testing/lib/query"
-import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
 
 const FOREIGN_KEY_VIOLATION = "FOREIGN KEY constraint failed"
 
@@ -24,7 +24,7 @@ describe("subscription table in D1", () => {
     const subscriber = await signUpAndVerify()
     const row = subscriptionRow({ userId: subscriber.userId })
     const [started] = await db.insert(subscription).values(row).returning()
-    vi.mocked(getRequest).mockReturnValue(new Request(TEST_APP_URL, { headers: admin.headers }))
+    vi.mocked(getRequest).mockReturnValue(new Request(TESTING.APP_URL, { headers: admin.headers }))
 
     await expect(executeMutation({ options: deleteUserMutation, variables: { userId: subscriber.userId } })).resolves.toStrictEqual({
       success: true,

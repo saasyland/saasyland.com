@@ -1,11 +1,13 @@
 import { act, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
-import { SETTINGS_TAB, SETTINGS_TABS, type SettingsTab } from "~/src/data/auth"
+import { SETTINGS } from "~/src/modules/_core/constants/settings"
+import type { Settings } from "~/src/modules/_core/types/settings"
 
-import { renderSettings, settingsSession } from "~/src/presentation/components/custom/settings/__test__/fixtures"
+import { renderSettings } from "~/src/presentation/components/custom/settings/__test__/fixtures"
 import { SettingsSection } from "~/src/presentation/components/custom/settings/settings-section"
 import { SettingsTabs } from "~/src/presentation/components/custom/settings/settings-tabs"
 
@@ -16,25 +18,25 @@ const ROW = "A setting"
 
 const viewport = { listeners: new Set<() => void>(), matches: false }
 
-const titlesOf = (sections: readonly SettingsTab[]): string[] => sections.map((section) => settingsMessages.sections[section].title)
+const titlesOf = (sections: readonly Settings["tab"][]): string[] => sections.map((section) => settingsMessages.sections[section].title)
 
 const renderTabs = ({
   path = ROUTES.APP.SETTINGS.INDEX,
-  role = ROLE_CODES.CUSTOMER,
-  selectedKey = SETTINGS_TAB.PROFILE,
+  role = AUTH.ROLE.CUSTOMER,
+  selectedKey = SETTINGS.TAB.PROFILE,
   to = ROUTES.APP.SETTINGS.INDEX,
 }: {
   readonly path?: string
-  readonly role?: (typeof ROLE_CODES)[keyof typeof ROLE_CODES]
-  readonly selectedKey?: SettingsTab
+  readonly role?: (typeof AUTH.ROLE)[keyof typeof AUTH.ROLE]
+  readonly selectedKey?: Settings["tab"]
   readonly to?: typeof ROUTES.ADMIN.SETTINGS | typeof ROUTES.APP.SETTINGS.INDEX
 } = {}) =>
   renderSettings({
     path,
-    session: settingsSession({ role }),
+    session: createAuthSessionFixture({ role, twoFactorEnabled: false }),
     ui: (
       <SettingsTabs selectedKey={selectedKey} to={to}>
-        {SETTINGS_TABS.map((section) => (
+        {SETTINGS.TABS.map((section) => (
           <SettingsSection id={section} key={section}>
             <p>{ROW}</p>
           </SettingsSection>
@@ -63,22 +65,22 @@ describe("settings menu", () => {
     renderTabs()
     const tabs = screen.getAllByRole("tab")
 
-    expect(tabs.map((tab) => tab.textContent)).toStrictEqual(titlesOf(SETTINGS_TABS.filter((section) => section !== SETTINGS_TAB.BUSINESS)))
+    expect(tabs.map((tab) => tab.textContent)).toStrictEqual(titlesOf(SETTINGS.TABS.filter((section) => section !== SETTINGS.TAB.BUSINESS)))
     expect(screen.getByRole("tab", { name: settingsMessages.sections.profile.title })).toHaveAttribute("href", ROUTES.APP.SETTINGS.INDEX)
     expect(screen.getByRole("tab", { name: settingsMessages.sections.sessions.title })).toHaveAttribute(
       "href",
-      `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.SESSIONS}`,
+      `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS.TAB.SESSIONS}`,
     )
     expect(screen.getByRole("tab", { name: settingsMessages.sections.profile.title })).toHaveAttribute("aria-selected", "true")
   })
 
   it("adds Business before Account in the console for a role that manages the settings", () => {
-    renderTabs({ path: ROUTES.ADMIN.SETTINGS, role: ROLE_CODES.ADMIN, to: ROUTES.ADMIN.SETTINGS })
+    renderTabs({ path: ROUTES.ADMIN.SETTINGS, role: AUTH.ROLE.ADMIN, to: ROUTES.ADMIN.SETTINGS })
 
-    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toStrictEqual(titlesOf(SETTINGS_TABS))
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toStrictEqual(titlesOf(SETTINGS.TABS))
     expect(screen.getByRole("tab", { name: settingsMessages.sections.business.title })).toHaveAttribute(
       "href",
-      `${ROUTES.ADMIN.SETTINGS}?tab=${SETTINGS_TAB.BUSINESS}`,
+      `${ROUTES.ADMIN.SETTINGS}?tab=${SETTINGS.TAB.BUSINESS}`,
     )
   })
 
@@ -88,11 +90,11 @@ describe("settings menu", () => {
 
     await user.hover(screen.getByRole("tab", { name: settingsMessages.sections.security.title }))
 
-    expect(preloadRoute).toHaveBeenCalledExactlyOnceWith({ search: { tab: SETTINGS_TAB.SECURITY }, to: ROUTES.APP.SETTINGS.INDEX })
+    expect(preloadRoute).toHaveBeenCalledExactlyOnceWith({ search: { tab: SETTINGS.TAB.SECURITY }, to: ROUTES.APP.SETTINGS.INDEX })
   })
 
   it("leaves Business out of the console for an editor and opens Profile in its place", () => {
-    renderTabs({ path: ROUTES.ADMIN.SETTINGS, role: ROLE_CODES.EDITOR, selectedKey: SETTINGS_TAB.BUSINESS, to: ROUTES.ADMIN.SETTINGS })
+    renderTabs({ path: ROUTES.ADMIN.SETTINGS, role: AUTH.ROLE.EDITOR, selectedKey: SETTINGS.TAB.BUSINESS, to: ROUTES.ADMIN.SETTINGS })
 
     expect(screen.queryByRole("tab", { name: settingsMessages.sections.business.title })).not.toBeInTheDocument()
     expect(screen.getByRole("tab", { name: settingsMessages.sections.profile.title })).toHaveAttribute("aria-selected", "true")
@@ -100,7 +102,7 @@ describe("settings menu", () => {
   })
 
   it("shows only the selected section, as one card with its title, its description and its rows", () => {
-    renderTabs({ selectedKey: SETTINGS_TAB.SECURITY })
+    renderTabs({ selectedKey: SETTINGS.TAB.SECURITY })
     const panel = screen.getByRole("tabpanel")
 
     expect(screen.getByRole("tab", { name: settingsMessages.sections.security.title })).toHaveAttribute("aria-selected", "true")

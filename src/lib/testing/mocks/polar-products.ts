@@ -1,47 +1,29 @@
 import { env } from "cloudflare:workers"
 
 import type { models } from "@polar-sh/sdk/2026-10"
-import * as zod from "zod"
 
-import {
-  POLAR_MINIMUM_PRICE_AMOUNT,
-  POLAR_PRODUCT_NAME_MIN_LENGTH,
-  POLAR_PRODUCT_SORTING,
-  POLAR_PRODUCT_VISIBILITY,
-  POLAR_SCOPE,
-} from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import type { Testing } from "~/src/modules/_core/types/testing"
+import { polarDoubleZodSchemas } from "~/src/modules/_core/zod/polar-double"
 
-import { type PolarLicenseKeyBenefit, type PolarProduct, polarProduct } from "~/src/lib/testing/lib/polar"
-import {
-  type Endpoint,
-  MAX_PAGE_SIZE,
-  type RequestSchema,
-  missing,
-  notFound,
-  readsBody,
-  readsQuery,
-  resourceId,
-  respond,
-  respondPage,
-} from "~/src/lib/testing/mocks/polar-http"
-
-const AD_HOC_CURRENCY = "usd" satisfies models.PresentmentCurrency
+import { polarProduct } from "~/src/lib/testing/lib/polar"
+import { missing, notFound, readsBody, readsQuery, resourceId, respond, respondPage } from "~/src/lib/testing/mocks/polar-http"
 
 export const POLAR_PRODUCTS_API = {
   PRODUCT: "/v1/products/:id",
   PRODUCTS: "/v1/products/",
 } as const
 
-const products = new Map<string, PolarProduct>()
-const licenseKeyBenefits = new Map<string, PolarLicenseKeyBenefit>()
+const products = new Map<string, Testing["polarProduct"]>()
+const licenseKeyBenefits = new Map<string, Testing["polarLicenseKeyBenefit"]>()
 
-export const seedPolarProduct = (product: PolarProduct): void => {
+export const seedPolarProduct = (product: Testing["polarProduct"]): void => {
   products.set(product.id, product)
 }
 
-export const seedPolarLicenseKeyBenefit = (benefit: PolarLicenseKeyBenefit): void => {
+export const seedPolarLicenseKeyBenefit = (benefit: Testing["polarLicenseKeyBenefit"]): void => {
   for (const { id } of benefit.products) {
     licenseKeyBenefits.set(id, benefit)
   }
@@ -52,44 +34,15 @@ export const resetPolarProducts = (): void => {
   licenseKeyBenefits.clear()
 }
 
-export const findPolarProduct = (productId: string): PolarProduct | undefined => products.get(productId)
+export const findPolarProduct = (productId: string): Testing["polarProduct"] | undefined => products.get(productId)
 
-export const polarProductOf = (productId: string): PolarProduct => products.get(productId) ?? missing({ id: productId, kind: "product" })
+export const polarProductOf = (productId: string): Testing["polarProduct"] =>
+  products.get(productId) ?? missing({ id: productId, kind: "product" })
 
-export const polarLicenseKeyBenefitOf = (productId: string): PolarLicenseKeyBenefit =>
+export const polarLicenseKeyBenefitOf = (productId: string): Testing["polarLicenseKeyBenefit"] =>
   licenseKeyBenefits.get(productId) ?? missing({ id: productId, kind: "licence-key benefit of product" })
 
-export const adHocPriceSchema = zod.strictObject({
-  amount_type: zod.literal("fixed"),
-  price_amount: zod.int().refine((amount) => amount === 0 || amount >= POLAR_MINIMUM_PRICE_AMOUNT, "below the minimum price"),
-  price_currency: zod.literal(AD_HOC_CURRENCY),
-})
-
-const productsQuerySchema = zod.strictObject({
-  is_archived: zod.stringbool().optional(),
-  limit: zod.coerce.number().int().min(1).max(MAX_PAGE_SIZE),
-  organization_id: zod.literal(env.POLAR_ORGANIZATION_ID),
-  page: zod.coerce.number().int().min(1),
-  sorting: zod.literal(POLAR_PRODUCT_SORTING.NAME),
-})
-
-const productNameSchema = zod.string().min(POLAR_PRODUCT_NAME_MIN_LENGTH)
-
-const productCreateSchema = zod.strictObject({
-  description: zod.string().nullable().exactOptional(),
-  name: productNameSchema,
-  prices: zod.tuple([adHocPriceSchema]),
-  visibility: zod.enum(POLAR_PRODUCT_VISIBILITY).exactOptional(),
-} satisfies RequestSchema<models.ProductCreateOneTime>)
-
-const productUpdateSchema = zod.strictObject({
-  description: zod.string().nullable().optional(),
-  is_archived: zod.boolean().nullable().optional(),
-  name: productNameSchema.nullable().optional(),
-  visibility: zod.enum(POLAR_PRODUCT_VISIBILITY).nullable().optional(),
-} satisfies RequestSchema<models.ProductUpdate>)
-
-const withBenefit = (product: PolarProduct): models.Product => {
+const withBenefit = (product: Testing["polarProduct"]): models.Product => {
   const benefit = licenseKeyBenefits.get(product.id)
 
   return polarProduct({ benefits: benefit ? [benefit] : [], organizationId: env.POLAR_ORGANIZATION_ID, product })
@@ -105,10 +58,10 @@ const listProducts = readsQuery({
     return respondPage({ items, limit, page })
   },
 
-  schema: productsQuerySchema,
+  schema: polarDoubleZodSchemas.productsQuery,
 })
 
-const productResponse = ({ product, status }: { readonly product: PolarProduct; readonly status: number }): Response =>
+const productResponse = ({ product, status }: { readonly product: Testing["polarProduct"]; readonly status: number }): Response =>
   respond({ body: withBenefit(product), status })
 
 const createProduct = readsBody({
@@ -118,7 +71,7 @@ const createProduct = readsBody({
       ...details
     },
   }) => {
-    const product: PolarProduct = {
+    const product: Testing["polarProduct"] = {
       ...details,
       id: crypto.randomUUID(),
       price: { amount: price.price_amount, currency: price.price_currency },
@@ -126,10 +79,10 @@ const createProduct = readsBody({
     }
     products.set(product.id, product)
 
-    return productResponse({ product, status: HTTP_STATUS.CREATED })
+    return productResponse({ product, status: HTTP.STATUS.CREATED })
   },
 
-  schema: productCreateSchema,
+  schema: polarDoubleZodSchemas.productCreate,
 })
 
 const updateProduct = readsBody({
@@ -138,41 +91,41 @@ const updateProduct = readsBody({
 
     const product = products.get(productId)
     if (product) {
-      const updated: PolarProduct = {
+      const updated: Testing["polarProduct"] = {
         ...product,
         description: description ?? product.description ?? null,
         isArchived: isArchived ?? product.isArchived ?? false,
         name: name ?? product.name,
-        visibility: visibility ?? product.visibility ?? POLAR_PRODUCT_VISIBILITY.PUBLIC,
+        visibility: visibility ?? product.visibility ?? POLAR.PRODUCT.STATUS.PUBLIC,
       }
       products.set(productId, updated)
 
-      return productResponse({ product: updated, status: HTTP_STATUS.OK })
+      return productResponse({ product: updated, status: HTTP.STATUS.OK })
     }
 
     return notFound()
   },
 
-  schema: productUpdateSchema,
+  schema: polarDoubleZodSchemas.productUpdate,
 })
 
-export const POLAR_PRODUCT_ENDPOINTS: readonly Endpoint[] = [
+export const POLAR_PRODUCT_ENDPOINTS: readonly Testing["endpoint"][] = [
   {
-    method: HTTP_METHOD.GET,
+    method: HTTP.METHOD.GET,
     pattern: new URLPattern({ pathname: POLAR_PRODUCTS_API.PRODUCTS }),
     respond: listProducts,
-    scope: POLAR_SCOPE.PRODUCTS,
+    scope: POLAR.SCOPE.PRODUCTS,
   },
   {
-    method: HTTP_METHOD.POST,
+    method: HTTP.METHOD.POST,
     pattern: new URLPattern({ pathname: POLAR_PRODUCTS_API.PRODUCTS }),
     respond: createProduct,
-    scope: POLAR_SCOPE.PRODUCTS_WRITE,
+    scope: POLAR.SCOPE.PRODUCTS_WRITE,
   },
   {
-    method: HTTP_METHOD.PATCH,
+    method: HTTP.METHOD.PATCH,
     pattern: new URLPattern({ pathname: POLAR_PRODUCTS_API.PRODUCT }),
     respond: updateProduct,
-    scope: POLAR_SCOPE.PRODUCTS_WRITE,
+    scope: POLAR.SCOPE.PRODUCTS_WRITE,
   },
 ]

@@ -6,16 +6,17 @@ import { Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { AUTH_VALIDATION_PARAMS, TWO_FACTOR_CODE_LENGTH } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { createOtpSlotIndices } from "~/src/modules/two-factor/two-factor.utils"
 import { twoFactorZodSchemas } from "~/src/modules/two-factor/two-factor.zod"
 import { verifyTotpMutation } from "~/src/modules/two-factor/use-cases/verify-totp"
 
-import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useAuthRedirect } from "~/src/hooks/auth/use-auth-redirect"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
@@ -76,14 +77,14 @@ export const TwoFactorTotpForm = (): JSX.Element => {
                 aria-invalid={isInvalid}
                 containerClassName="w-full"
                 id="two-factor-code"
-                maxLength={TWO_FACTOR_CODE_LENGTH}
+                maxLength={AUTH.LIMITS.twoFactorCodeLength}
                 name={field.name}
                 onBlur={field.handleBlur}
                 onChange={field.handleChange}
                 value={field.state.value}
               >
                 <InputOTPGroup className="w-full">
-                  {createOtpSlotIndices(TWO_FACTOR_CODE_LENGTH).map((index) => (
+                  {createOtpSlotIndices(AUTH.LIMITS.twoFactorCodeLength).map((index) => (
                     <InputOTPSlot
                       className="h-12 flex-1 border-input text-lead tabular-nums transition-[border-color,box-shadow] duration-200 ease-exp data-[active=true]:border-ring data-[active=true]:ring-3 data-[active=true]:ring-ring/50"
                       index={index}
@@ -96,8 +97,8 @@ export const TwoFactorTotpForm = (): JSX.Element => {
                 <ValidationFieldError
                   id="two-factor-code-error"
                   message={fieldErrorMessage(field.state.meta.errors)}
-                  namespace="auth.validations"
-                  params={AUTH_VALIDATION_PARAMS}
+                  namespace={NAMESPACES.AUTH.VALIDATIONS}
+                  values={AUTH.LIMITS}
                 />
               )}
             </Field>

@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { DocsIndexPending } from "~/src/presentation/components/custom/docs/docs-index-pending"
 import { DocsPagePending } from "~/src/presentation/components/custom/docs/docs-page-pending"

@@ -1,5 +1,5 @@
 import { getRequest } from "@tanstack/react-start/server"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import {
   browserHeaders,
@@ -14,17 +14,24 @@ import {
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { MILLISECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { TESTING } from "~/src/modules/_core/constants/testing"
+import { TIME } from "~/src/modules/_core/constants/time"
+import type { User } from "~/src/modules/user/user.types"
 
 import { present } from "~/src/lib/testing/lib/present"
-import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
 import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
 import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import { ROUTES } from "~/src/routes"
 
-const verificationRequest = ({ callbackURL, email }: { readonly callbackURL: string; readonly email: string }): Request => {
+const verificationRequest = ({
+  callbackURL,
+  email,
+}: {
+  readonly callbackURL: string
+  readonly email: User["select"]["email"]
+}): Request => {
   const query = new URLSearchParams({ callbackURL, token: emailToken({ path: ROUTES.AUTH.VERIFY_EMAIL, recipient: email }) })
 
   return browserRequest({ pathname: `${ROUTES.API.AUTH.VERIFY_EMAIL}?${query}` })
@@ -50,11 +57,11 @@ describe("auth email verification", () => {
 
   it("sets a usable session cookie before redirecting the verification link to its localized callback", async () => {
     const { email } = await signUp()
-    const callbackURL = `${TEST_APP_URL}/pl-PL${ROUTES.AUTH.VERIFY_EMAIL}?verified=true`
+    const callbackURL = `${TESTING.APP_URL}/pl-PL${ROUTES.AUTH.VERIFY_EMAIL}?verified=true`
 
     const response = await auth.handler(verificationRequest({ callbackURL, email }))
 
-    expect(response.status).toBe(HTTP_STATUS.FOUND)
+    expect(response.status).toBe(HTTP.STATUS.FOUND)
     expect(response.headers.get("location")).toBe(callbackURL)
     expect(response.headers.getSetCookie().join("; ")).toContain("HttpOnly")
 
@@ -65,23 +72,23 @@ describe("auth email verification", () => {
 
   it("does not create another session when a signed-out user reopens an already-used verification link", async () => {
     const { email } = await signUp()
-    const callbackURL = `${TEST_APP_URL}${ROUTES.AUTH.VERIFY_EMAIL}?verified=true`
+    const callbackURL = `${TESTING.APP_URL}${ROUTES.AUTH.VERIFY_EMAIL}?verified=true`
     await auth.handler(verificationRequest({ callbackURL, email }))
 
     const response = await auth.handler(verificationRequest({ callbackURL, email }))
 
-    expect(response.status).toBe(HTTP_STATUS.FOUND)
+    expect(response.status).toBe(HTTP.STATUS.FOUND)
     expect(response.headers.get("location")).toBe(callbackURL)
     expect(response.headers.getSetCookie()).toStrictEqual([])
   })
 
   it("redirects an invalid token to the localized error page without setting a session cookie", async () => {
-    const callbackURL = `${TEST_APP_URL}/pl-PL${ROUTES.AUTH.VERIFY_EMAIL}?verified=true`
+    const callbackURL = `${TESTING.APP_URL}/pl-PL${ROUTES.AUTH.VERIFY_EMAIL}?verified=true`
     const query = new URLSearchParams({ callbackURL, token: "invalid-token" })
 
     const response = await auth.handler(browserRequest({ pathname: `${ROUTES.API.AUTH.VERIFY_EMAIL}?${query}` }))
 
-    expect(response.status).toBe(HTTP_STATUS.FOUND)
+    expect(response.status).toBe(HTTP.STATUS.FOUND)
     expect(response.headers.get("location")).toBe(`${callbackURL}&error=INVALID_TOKEN`)
     expect(response.headers.getSetCookie()).toStrictEqual([])
   })
@@ -95,11 +102,11 @@ const signInFrom = async ({
   account,
   referer,
 }: {
-  readonly account: { email: string; password: string }
+  readonly account: { email: User["select"]["email"]; password: string }
   readonly referer: string | undefined
 }) => {
   const request = postJson({ body: account, pathname: `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}` })
-  if (referer !== undefined) {
+  if (referer) {
     request.headers.set("referer", referer)
   }
 
@@ -111,36 +118,32 @@ const signInFrom = async ({
 }
 
 describe("signing in before verifying", () => {
-  afterEach(() => {
-    vi.useRealTimers()
-  })
-
   it.each([
     {
-      link: `${TEST_APP_URL}/pl-PL${ROUTES.AUTH.VERIFY_EMAIL}?redirect=%2Fpl-PL%2Fapp%3Ftier%3Dcomplete&amp;token=`,
-      referer: `${TEST_APP_URL}/pl-PL${ROUTES.AUTH.SIGN_IN}?redirect=%2Fpl-PL%2Fapp%3Ftier%3Dcomplete`,
+      link: `${TESTING.APP_URL}/pl-PL${ROUTES.AUTH.VERIFY_EMAIL}?redirect=%2Fpl-PL%2Fapp%3Ftier%3Dcomplete&amp;token=`,
+      referer: `${TESTING.APP_URL}/pl-PL${ROUTES.AUTH.SIGN_IN}?redirect=%2Fpl-PL%2Fapp%3Ftier%3Dcomplete`,
       subject: "Potwierdź adres e-mail",
     },
     {
-      link: `${TEST_APP_URL}${ROUTES.AUTH.VERIFY_EMAIL}?token=`,
-      referer: `${TEST_APP_URL}${ROUTES.AUTH.SIGN_IN}`,
+      link: `${TESTING.APP_URL}${ROUTES.AUTH.VERIFY_EMAIL}?token=`,
+      referer: `${TESTING.APP_URL}${ROUTES.AUTH.SIGN_IN}`,
       subject: "Verify your email address",
     },
     {
-      link: `${TEST_APP_URL}${ROUTES.AUTH.VERIFY_EMAIL}?token=`,
+      link: `${TESTING.APP_URL}${ROUTES.AUTH.VERIFY_EMAIL}?token=`,
       referer: `https://example.org/pl-PL${ROUTES.AUTH.SIGN_IN}?redirect=%2Fpl-PL%2Fapp`,
       subject: "Verify your email address",
     },
-    { link: `${TEST_APP_URL}${ROUTES.AUTH.VERIFY_EMAIL}?token=`, referer: undefined, subject: "Verify your email address" },
+    { link: `${TESTING.APP_URL}${ROUTES.AUTH.VERIFY_EMAIL}?token=`, referer: undefined, subject: "Verify your email address" },
   ])(
     "refuses the session and sends a fresh link in the language and with the return path of the sign-in page $referer",
     async ({ link, referer, subject }) => {
       const account = await signUp()
-      vi.useFakeTimers({ now: Date.now() + MILLISECONDS_PER_MINUTE, toFake: ["Date"] })
+      vi.useFakeTimers({ now: Date.now() + TIME.MILLISECONDS_PER_MINUTE, toFake: ["Date"] })
 
       const response = await signInFrom({ account, referer })
 
-      expect(response.status).toBe(HTTP_STATUS.FORBIDDEN)
+      expect(response.status).toBe(HTTP.STATUS.FORBIDDEN)
       expect(response.headers.getSetCookie()).toStrictEqual([])
 
       const deliveries = getSentEmails(account.email)
@@ -157,7 +160,7 @@ describe("signing in before verifying", () => {
 
     const response = await signInFrom({ account, referer: undefined })
 
-    expect(response.status).toBe(HTTP_STATUS.FORBIDDEN)
+    expect(response.status).toBe(HTTP.STATUS.FORBIDDEN)
 
     const deliveries = getSentEmails(account.email)
 
@@ -175,7 +178,7 @@ describe("signing in before verifying", () => {
 
     const response = await signInFrom({ account: { ...account, password: "Wrong-Password1!" }, referer: undefined })
 
-    expect(response.status).toBe(HTTP_STATUS.UNAUTHORIZED)
+    expect(response.status).toBe(HTTP.STATUS.UNAUTHORIZED)
     expect(getSentEmails(account.email)).toHaveLength(1)
   })
 })

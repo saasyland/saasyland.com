@@ -3,24 +3,17 @@ import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqli
 
 import { timestamps } from "~/src/integrations/drizzle-orm/drizzle.columns"
 
-import { SLUG_MAX_LENGTH } from "~/src/modules/_core/constants/zod-fields"
-import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
+import { ZOD_FIELDS } from "~/src/modules/_core/constants/zod-fields"
+import type { LocalizedText } from "~/src/modules/_core/types/localized-text"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { course } from "~/src/modules/course/course.schema"
-import {
-  LESSON_ACCESS,
-  LESSON_ACCESS_LEVELS,
-  LESSON_FORMAT,
-  LESSON_FORMATS,
-  LESSON_STATUS,
-  LESSON_STATUSES,
-} from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { video } from "~/src/modules/video/video.schema"
 
 export const lesson = sqliteTable(
   "lesson",
   {
-    access: text("access", { enum: LESSON_ACCESS_LEVELS }).notNull().default(LESSON_ACCESS.PAID),
+    access: text("access", { enum: LESSON.ACCESS_LEVELS }).notNull().default(LESSON.ACCESS.PAID),
     chapterId: text("chapter_id")
       .notNull()
       .references(() => chapter.id, { onDelete: "cascade" }),
@@ -28,20 +21,20 @@ export const lesson = sqliteTable(
       .notNull()
       .references(() => course.id, { onDelete: "cascade" }),
     description: text("description", { mode: "json" })
-      .$type<LocalizedText>()
+      .$type<LocalizedText["localizedText"]>()
       .notNull()
       .default(sql`'{}'`),
-    format: text("format", { enum: LESSON_FORMATS }).notNull().default(LESSON_FORMAT.VIDEO),
+    format: text("format", { enum: LESSON.FORMATS }).notNull().default(LESSON.FORMAT.VIDEO),
     id: text("id").primaryKey(),
     keyMoments: text("key_moments", { mode: "json" })
-      .$type<{ label: LocalizedText; seconds: number }[]>()
+      .$type<{ label: LocalizedText["localizedText"]; seconds: number }[]>()
       .notNull()
       .default(sql`'[]'`),
     position: integer("position").notNull().default(0),
-    slug: text("slug", { length: SLUG_MAX_LENGTH }).notNull(),
-    status: text("status", { enum: LESSON_STATUSES }).notNull().default(LESSON_STATUS.DRAFT),
-    summary: text("summary", { mode: "json" }).$type<LocalizedText>().notNull(),
-    title: text("title", { mode: "json" }).$type<LocalizedText>().notNull(),
+    slug: text("slug", { length: ZOD_FIELDS.SLUG_MAX_LENGTH }).notNull(),
+    status: text("status", { enum: LESSON.STATUSES }).notNull().default(LESSON.STATUS.DRAFT),
+    summary: text("summary", { mode: "json" }).$type<LocalizedText["localizedText"]>().notNull(),
+    title: text("title", { mode: "json" }).$type<LocalizedText["localizedText"]>().notNull(),
     videoId: text("video_id").references(() => video.id, { onDelete: "set null" }),
     ...timestamps(),
   },

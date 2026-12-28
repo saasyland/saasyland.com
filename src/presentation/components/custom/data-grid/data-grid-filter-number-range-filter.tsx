@@ -3,16 +3,16 @@ import type { JSX } from "react"
 import { NumberField } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import { type DataGridFilterColumn, numberRangeOf, withBound } from "~/src/integrations/tanstack-table/table.filters"
-import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
+import { numberRangeOf, withBound } from "~/src/integrations/tanstack-table/table.filters"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
 import { Input } from "~/src/presentation/components/shadcn/input"
 import { Label } from "~/src/presentation/components/shadcn/label"
 
-export const DataGridFilterNumberRangeFilter = <TData extends DataGridRow>({
+export const DataGridFilterNumberRangeFilter = <TData extends Table["row"]>({
   column,
 }: {
-  readonly column: DataGridFilterColumn<TData>
+  readonly column: Table<TData>["column"]
 }): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.filters.range")
   const range = numberRangeOf(column)

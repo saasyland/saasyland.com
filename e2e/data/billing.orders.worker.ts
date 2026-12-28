@@ -1,13 +1,12 @@
 import { eq, sql } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/d1"
-import * as zod from "zod"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { order } from "~/src/modules/order/order.schema"
 
-import { TEST_WORKER_KIND, type TestWorkerEntry } from "~/e2e/data/worker"
-
-const copySchema = zod.object({ order: zod.string().min(1) })
+import { TEST_WORKER_KIND } from "~/e2e/data/worker"
+import type { E2e } from "~/e2e/e2e.types"
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
 
 export const BILLING_ORDERS_TEST_WORKER = [
   {
@@ -15,7 +14,7 @@ export const BILLING_ORDERS_TEST_WORKER = [
     path: "/__test/orders/drop-amounts",
 
     respond: async ({ env, url }) => {
-      const copy = copySchema.safeParse(Object.fromEntries(url.searchParams))
+      const copy = e2eZodSchemas.placedOrder.safeParse(Object.fromEntries(url.searchParams))
       if (copy.success) {
         const dropped = await drizzle(env.DB)
           .update(order)
@@ -26,7 +25,7 @@ export const BILLING_ORDERS_TEST_WORKER = [
         return Response.json({ dropped: dropped.length })
       }
 
-      return Response.json({ error: "An order ID is required" }, { status: HTTP_STATUS.BAD_REQUEST })
+      return Response.json({ error: "An order ID is required" }, { status: HTTP.STATUS.BAD_REQUEST })
     },
   },
-] as const satisfies readonly TestWorkerEntry[]
+] as const satisfies readonly E2e["workerEntry"][]

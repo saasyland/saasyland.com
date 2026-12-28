@@ -1,15 +1,16 @@
 import { eq } from "drizzle-orm"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { ROLE_CODES, ROLE_VALUES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { FLAG_FILTER, MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
+import { TIMEZONES } from "~/src/modules/_core/constants/timezone"
 import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
-import { TIMEZONE_CODES, USER_STATUS, USER_STATUSES } from "~/src/modules/user/user.constants"
+import { USER } from "~/src/modules/user/user.constants"
 import { user } from "~/src/modules/user/user.schema"
 import type { User } from "~/src/modules/user/user.types"
 import { getUserStatus } from "~/src/modules/user/user.utils"
@@ -36,16 +37,12 @@ beforeEach(async () => {
     })),
     table: user,
   })
-  signInAs({ role: ROLE_CODES.ADMIN })
+  signInAs({ role: AUTH.ROLE.ADMIN })
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe("list-users", () => {
+describe("getUsers", () => {
   it("lists users for admins", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN })
+    signInAs({ role: AUTH.ROLE.ADMIN })
 
     const result = await executeQuery(getUsersPageQuery())
 
@@ -67,13 +64,13 @@ describe("list-users", () => {
   })
 
   it("rejects when the caller is not an admin", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER })
+    signInAs({ role: AUTH.ROLE.CUSTOMER })
 
     await expect(executeQuery(getUsersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })
 
   it("rejects an editor", async () => {
-    signInAs({ role: ROLE_CODES.EDITOR })
+    signInAs({ role: AUTH.ROLE.EDITOR })
 
     await expect(executeQuery(getUsersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })
@@ -114,16 +111,16 @@ describe("list-users", () => {
     const result = await executeQuery(getUsersPageQuery({ pageSize: 12, sorting: [{ desc: false, id: "status" }] }))
 
     expect(result.rows.map(getUserStatus)).toStrictEqual([
-      ...Array.from({ length: 6 }, () => USER_STATUS.ACTIVE),
-      USER_STATUS.BANNED,
-      ...Array.from({ length: 5 }, () => USER_STATUS.PENDING),
+      ...Array.from({ length: 6 }, () => USER.STATUS.ACTIVE),
+      USER.STATUS.BANNED,
+      ...Array.from({ length: 5 }, () => USER.STATUS.PENDING),
     ])
   })
 
   it("searches names and emails and filters by every column the grid offers", async () => {
     await db
       .update(user)
-      .set({ banned: true, role: ROLE_CODES.ADMIN, timezone: "Europe/Warsaw", twoFactorEnabled: true })
+      .set({ banned: true, role: AUTH.ROLE.ADMIN, timezone: "Europe/Warsaw", twoFactorEnabled: true })
       .where(eq(user.id, "row-11"))
     await db
       .update(user)
@@ -133,34 +130,37 @@ describe("list-users", () => {
 
     await expect(idsOf({ search: "member 1" })).resolves.toStrictEqual(["row-11", "row-10"])
     await expect(idsOf({ filters: { user: "member0@" } })).resolves.toStrictEqual(["row-00"])
-    await expect(idsOf({ filters: { role: [ROLE_CODES.ADMIN] } })).resolves.toStrictEqual(["row-11"])
-    await expect(idsOf({ filters: { status: [USER_STATUS.BANNED] } })).resolves.toStrictEqual(["row-11"])
-    await expect(idsOf({ filters: { status: [USER_STATUS.PENDING] } })).resolves.toStrictEqual([
+    await expect(idsOf({ filters: { role: [AUTH.ROLE.ADMIN] } })).resolves.toStrictEqual(["row-11"])
+    await expect(idsOf({ filters: { status: [USER.STATUS.BANNED] } })).resolves.toStrictEqual(["row-11"])
+    await expect(idsOf({ filters: { status: [USER.STATUS.PENDING] } })).resolves.toStrictEqual([
       "row-03",
       "row-09",
       "row-07",
       "row-05",
       "row-01",
     ])
-    await expect(idsOf({ filters: { emailVerified: FLAG_FILTER.YES, user: "member1" } })).resolves.toStrictEqual(["row-10"])
-    await expect(idsOf({ filters: { twoFactorEnabled: FLAG_FILTER.YES } })).resolves.toStrictEqual(["row-11"])
+    await expect(idsOf({ filters: { emailVerified: PAGINATION.FLAG_FILTER.YES, user: "member1" } })).resolves.toStrictEqual(["row-10"])
+    await expect(idsOf({ filters: { twoFactorEnabled: PAGINATION.FLAG_FILTER.YES } })).resolves.toStrictEqual(["row-11"])
     await expect(idsOf({ filters: { timezone: ["Europe/Warsaw"] } })).resolves.toStrictEqual(["row-11"])
     await expect(idsOf({ filters: { createdAt: { from: november } } })).resolves.toStrictEqual(["row-03"])
     await expect(
       idsOf({ filters: { updatedAt: { from: november, to: new Date("2026-11-03T00:00:00Z").getTime() } } }),
     ).resolves.toStrictEqual(["row-03"])
 
-    const filtered = await executeQuery(getUsersPageQuery({ filters: { emailVerified: FLAG_FILTER.NO } }))
+    const filtered = await executeQuery(getUsersPageQuery({ filters: { emailVerified: PAGINATION.FLAG_FILTER.NO } }))
 
     expect(filtered.total).toBe(6)
     expect(filtered.pendingVerification).toBe(5)
   })
 
   it("filters by every role, status and time zone at once", async () => {
-    const everyone = await idsOf({ pageSize: MAX_PAGE_SIZE })
+    const everyone = await idsOf({ pageSize: PAGINATION.PAGE_SIZE.MAX })
 
     await expect(
-      idsOf({ filters: { role: [...ROLE_VALUES], status: [...USER_STATUSES], timezone: [...TIMEZONE_CODES] }, pageSize: MAX_PAGE_SIZE }),
+      idsOf({
+        filters: { role: [...AUTH.ROLES], status: [...USER.STATUSES], timezone: TIMEZONES.map(({ iana }) => iana) },
+        pageSize: PAGINATION.PAGE_SIZE.MAX,
+      }),
     ).resolves.toStrictEqual(everyone)
   })
 

@@ -3,8 +3,8 @@ import type { JSX } from "react"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { FEATURE_CATALOGUE } from "~/src/data/feature-catalogue"
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+import { FEATURE_CATALOGUE } from "~/src/modules/_core/constants/feature-catalogue"
 
 import { FeatureLegend } from "~/src/presentation/components/custom/features/feature-legend"
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
@@ -20,7 +20,7 @@ export const FeaturesSection = (): JSX.Element => {
   const t = useTranslations("pages.landing.features")
 
   return (
-    <section className="relative border-t border-border" id={MARKETING_SECTION_IDS.FEATURES}>
+    <section className="relative border-t border-border" id={ELEMENT_IDS.MARKETING_SECTION.FEATURES}>
       <div className={SECTION_CLASSES.CONTAINER}>
         <Reveal variant="heading">
           <h2 className="max-w-[16ch] text-headline-peak text-balance text-foreground">{t("title")}</h2>

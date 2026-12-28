@@ -1,17 +1,11 @@
 import type { APIRequestContext, Page, Request, Route } from "@playwright/test"
 import assert from "node:assert/strict"
 import { readdir } from "node:fs/promises"
-import * as zod from "zod"
 
-import { CACHE_CONTROL, HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import {
-  BUILD_FILES_PATH_PREFIX,
-  FONTS_PATH_PREFIX,
-  IMMUTABLE_FILE_PATH_PREFIXES,
-  MISSING_FILE_RECOVERY,
-} from "~/src/modules/_core/constants/static-files"
-
-import { ENTRY_SCRIPT, MISSING_FILE_NAME } from "~/src/lib/deploy/deployment"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { LIVE_SITE } from "~/src/modules/_core/constants/live-site"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { expect, test } from "~/e2e/fixtures/test"
@@ -20,11 +14,11 @@ import { ROUTES } from "~/src/routes"
 
 const IMMUTABLE = "public, max-age=31536000, immutable"
 
-const FONTS = `public${FONTS_PATH_PREFIX}`
+const FONTS = `public${STATIC_FILES.PATH_PREFIX.FONTS}`
 
-const ENTRY_CODE = new RegExp(`${BUILD_FILES_PATH_PREFIX}index-[\\w-]+\\.js$`, "u")
+const ENTRY_CODE = new RegExp(`${STATIC_FILES.PATH_PREFIX.BUILD}index-[\\w-]+\\.js$`, "u")
 
-const PAGE_STYLES = new RegExp(`${BUILD_FILES_PATH_PREFIX}globals-[\\w-]+\\.css$`, "u")
+const PAGE_STYLES = new RegExp(`${STATIC_FILES.PATH_PREFIX.BUILD}globals-[\\w-]+\\.css$`, "u")
 
 const PAGE_STYLESHEET = 'link[rel="stylesheet"][data-precedence]'
 
@@ -34,12 +28,12 @@ const PAST_THE_CACHE = "reload"
 
 const FETCH_RECORDER = "__e2eRecordFetch"
 
-const RECOVERY_TIMEOUT_MS = (MISSING_FILE_RECOVERY.retries + 2) * MISSING_FILE_RECOVERY.retryDelay
+const RECOVERY_TIMEOUT_MS = (STATIC_FILES.MISSING_FILE_RECOVERY.retries + 2) * STATIC_FILES.MISSING_FILE_RECOVERY.retryDelay
 
 const entryScriptOf = async (request: APIRequestContext): Promise<string> => {
   const home = await request.get(ROUTES.HOME)
 
-  return zod.string().parse(ENTRY_SCRIPT.reference.exec(await home.text())?.groups?.["path"])
+  return testingZodSchemas.text.parse(LIVE_SITE.ENTRY_SCRIPT.reference.exec(await home.text())?.groups?.["path"])
 }
 
 const recordDocuments = (page: Page): Request[] => {
@@ -64,17 +58,18 @@ interface PageFetch {
 }
 
 const reportFetches = (recorder: string): void => {
-  const nativeFetch = globalThis.fetch
-  globalThis.fetch = async (...request: Parameters<typeof fetch>) => {
-    const { cache, url } = new Request(...request)
+  globalThis.fetch = new Proxy(globalThis.fetch, {
+    apply: async (nativeFetch, page, request: Parameters<typeof fetch>) => {
+      const { cache, url } = new Request(...request)
 
-    const record: unknown = Reflect.get(globalThis, recorder)
-    if (typeof record === "function") {
-      await Reflect.apply(record, globalThis, [url, cache])
-    }
+      const record: unknown = Reflect.get(globalThis, recorder)
+      if (typeof record === "function") {
+        await Reflect.apply(record, page, [url, cache])
+      }
 
-    return nativeFetch(...request)
-  }
+      return nativeFetch(...request)
+    },
+  })
 }
 
 const recordFetches = async (page: Page): Promise<PageFetch[]> => {
@@ -107,7 +102,7 @@ const holdAsMissing = async ({
     held &&= forGood || kind !== RECOVERY_REQUEST
     requests.push({ kind, served: !held })
     if (held) {
-      await route.fulfill({ headers: { "cache-control": IMMUTABLE }, status: HTTP_STATUS.NOT_FOUND })
+      await route.fulfill({ headers: { "cache-control": IMMUTABLE }, status: HTTP.STATUS.NOT_FOUND })
 
       return
     }
@@ -168,22 +163,22 @@ const expectWorkingPage = async ({ appPage, page }: { readonly appPage: BasePage
 test.describe("a file under a path whose files browsers keep for a year", () => {
   test("is served with that year when the build has it", async ({ request }) => {
     const [font] = await readdir(FONTS)
-    const files = [await entryScriptOf(request), `${FONTS_PATH_PREFIX}${zod.string().parse(font)}`]
+    const files = [await entryScriptOf(request), `${STATIC_FILES.PATH_PREFIX.FONTS}${testingZodSchemas.text.parse(font)}`]
 
     for (const file of files) {
       const response = await request.get(file)
 
-      expect(response.status(), file).toBe(HTTP_STATUS.OK)
+      expect(response.status(), file).toBe(HTTP.STATUS.OK)
       expect(response.headers()["cache-control"], file).toBe(IMMUTABLE)
     }
   })
 
-  for (const prefix of IMMUTABLE_FILE_PATH_PREFIXES) {
-    test(`answers 404 that no browser or cache may keep when ${prefix}${MISSING_FILE_NAME} is missing`, async ({ request }) => {
-      const response = await request.get(`${prefix}${MISSING_FILE_NAME}`)
+  for (const prefix of STATIC_FILES.IMMUTABLE_PATH_PREFIXES) {
+    test(`answers 404 that no browser or cache may keep when ${prefix}${LIVE_SITE.MISSING_FILE_NAME} is missing`, async ({ request }) => {
+      const response = await request.get(`${prefix}${LIVE_SITE.MISSING_FILE_NAME}`)
 
-      expect(response.status()).toBe(HTTP_STATUS.NOT_FOUND)
-      expect(response.headers()["cache-control"]).toBe(CACHE_CONTROL.NO_STORE)
+      expect(response.status()).toBe(HTTP.STATUS.NOT_FOUND)
+      expect(response.headers()["cache-control"]).toBe(HTTP.CACHE_CONTROL.NO_STORE)
       expect(await response.text()).toBe("")
     })
   }
@@ -196,13 +191,13 @@ test.describe("a prerendered page", () => {
     const byFileName = await request.get(`${ROUTES.DOCS.INDEX}/index.html`, { maxRedirects: 0 })
     const homeByFileName = await request.get("/index.html", { maxRedirects: 0 })
 
-    expect(page.status()).toBe(HTTP_STATUS.OK)
+    expect(page.status()).toBe(HTTP.STATUS.OK)
     expect(page.headers()["content-security-policy"]).toContain("'nonce-")
     expect([withSlash.status(), new URL(withSlash.headers()["location"] ?? "", withSlash.url()).pathname]).toStrictEqual([
-      HTTP_STATUS.PERMANENT_REDIRECT,
+      HTTP.STATUS.PERMANENT_REDIRECT,
       ROUTES.DOCS.INDEX,
     ])
-    expect([byFileName.status(), homeByFileName.status()]).toStrictEqual([HTTP_STATUS.NOT_FOUND, HTTP_STATUS.NOT_FOUND])
+    expect([byFileName.status(), homeByFileName.status()]).toStrictEqual([HTTP.STATUS.NOT_FOUND, HTTP.STATUS.NOT_FOUND])
   })
 })
 
@@ -263,7 +258,9 @@ test.describe("a browser that holds a file of the page as missing, as one that a
 
     await openHome(page)
 
-    await expect.poll(() => recoveriesOf(entryRequests).length, { timeout: RECOVERY_TIMEOUT_MS }).toBe(MISSING_FILE_RECOVERY.retries + 1)
+    await expect
+      .poll(() => recoveriesOf(entryRequests).length, { timeout: RECOVERY_TIMEOUT_MS })
+      .toBe(STATIC_FILES.MISSING_FILE_RECOVERY.retries + 1)
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
     expect(documents).toHaveLength(1)
   })

@@ -3,18 +3,17 @@ import { eq } from "drizzle-orm"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { findUser, postJson, promoteToAdmin, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
-import { DEFAULT_ROLE_CODE, ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import { AUTH_ERRORS, OWN_ROLE_CHANGE } from "~/src/integrations/better-auth/auth.errors"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { TESTING } from "~/src/modules/_core/constants/testing"
 import { setUserRoleMutation } from "~/src/modules/user/use-cases/set-user-role"
 import { user } from "~/src/modules/user/user.schema"
 
 import { executeMutation } from "~/src/lib/testing/lib/query"
-import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
 
 import { ROUTES } from "~/src/routes"
 
@@ -29,15 +28,15 @@ const signedInAdmin = async () => {
 }
 
 const ownRoleChanges = (userId: string) => [
-  { body: { role: ROLE_CODES.CUSTOMER, userId }, path: SET_ROLE },
-  { body: { data: { role: ROLE_CODES.EDITOR }, userId }, path: UPDATE_USER },
+  { body: { role: AUTH.ROLE.CUSTOMER, userId }, path: SET_ROLE },
+  { body: { data: { role: AUTH.ROLE.EDITOR }, userId }, path: UPDATE_USER },
 ]
 
 const UNKNOWN_ROLE = "owner"
-const SEVERAL_ROLES = [ROLE_CODES.ADMIN, ROLE_CODES.CUSTOMER]
+const SEVERAL_ROLES = [AUTH.ROLE.ADMIN, AUTH.ROLE.CUSTOMER]
 
 const admins = async (): Promise<string[]> => {
-  const rows = await db.select({ id: user.id }).from(user).where(eq(user.role, ROLE_CODES.ADMIN))
+  const rows = await db.select({ id: user.id }).from(user).where(eq(user.role, AUTH.ROLE.ADMIN))
 
   return rows.map(({ id }) => id)
 }
@@ -46,38 +45,38 @@ describe("an admin's own role", () => {
   it("refuses a change to the caller's own role sent straight to set-role or update-user, and keeps the role", async () => {
     const admin = await signedInAdmin()
 
-    for (const { body, path } of ownRoleChanges(admin.userId)) {
+    await Array.fromAsync(ownRoleChanges(admin.userId), async ({ body, path }) => {
       const response = await auth.handler(postJson({ body, browser: { cookie: admin.cookie }, pathname: path }))
 
-      expect(response.status, path).toBe(HTTP_STATUS.BAD_REQUEST)
-      await expect(response.json()).resolves.toMatchObject({ code: OWN_ROLE_CHANGE.code })
-    }
+      expect(response.status, path).toBe(HTTP.STATUS.BAD_REQUEST)
+      await expect(response.json()).resolves.toMatchObject({ code: AUTH.OWN_ROLE_CHANGE.code })
+    })
 
-    await expect(findUser(admin.account.email)).resolves.toMatchObject({ role: ROLE_CODES.ADMIN })
+    await expect(findUser(admin.account.email)).resolves.toMatchObject({ role: AUTH.ROLE.ADMIN })
   })
 
   it("refuses it through the setUserRole server function as well", async () => {
     const admin = await signedInAdmin()
-    vi.mocked(getRequest).mockReturnValue(new Request(`${TEST_APP_URL}/_serverFn`, { headers: admin.headers }))
+    vi.mocked(getRequest).mockReturnValue(new Request(`${TESTING.APP_URL}/_serverFn`, { headers: admin.headers }))
 
     await expect(
-      executeMutation({ options: setUserRoleMutation, variables: { role: ROLE_CODES.CUSTOMER, userId: admin.userId } }),
+      executeMutation({ options: setUserRoleMutation, variables: { role: AUTH.ROLE.CUSTOMER, userId: admin.userId } }),
     ).rejects.toMatchObject({
       code: ERROR_CODES.AUTH_API_ERROR,
-      message: AUTH_ERRORS[OWN_ROLE_CHANGE.code],
+      message: AUTH.ERRORS[AUTH.OWN_ROLE_CHANGE.code],
     })
-    await expect(findUser(admin.account.email)).resolves.toMatchObject({ role: ROLE_CODES.ADMIN })
+    await expect(findUser(admin.account.email)).resolves.toMatchObject({ role: AUTH.ROLE.ADMIN })
   })
 
   it("keeps the last admin, who is the only account that could demote them", async () => {
-    await db.update(user).set({ role: DEFAULT_ROLE_CODE }).where(eq(user.role, ROLE_CODES.ADMIN))
+    await db.update(user).set({ role: AUTH.DEFAULT_ROLE }).where(eq(user.role, AUTH.ROLE.ADMIN))
     const admin = await signedInAdmin()
 
-    for (const { body, path } of ownRoleChanges(admin.userId)) {
+    await Array.fromAsync(ownRoleChanges(admin.userId), async ({ body, path }) => {
       const response = await auth.handler(postJson({ body, browser: { cookie: admin.cookie }, pathname: path }))
 
-      expect(response.status, path).toBe(HTTP_STATUS.BAD_REQUEST)
-    }
+      expect(response.status, path).toBe(HTTP.STATUS.BAD_REQUEST)
+    })
 
     await expect(admins()).resolves.toStrictEqual([admin.userId])
   })
@@ -87,7 +86,7 @@ describe("an admin's own role", () => {
     const other = await signedInAdmin()
 
     const demoted = await auth.handler(
-      postJson({ body: { role: ROLE_CODES.EDITOR, userId: other.userId }, browser: { cookie: admin.cookie }, pathname: SET_ROLE }),
+      postJson({ body: { role: AUTH.ROLE.EDITOR, userId: other.userId }, browser: { cookie: admin.cookie }, pathname: SET_ROLE }),
     )
     const renamed = await auth.handler(
       postJson({
@@ -97,18 +96,18 @@ describe("an admin's own role", () => {
       }),
     )
 
-    expect([demoted.status, renamed.status]).toStrictEqual([HTTP_STATUS.OK, HTTP_STATUS.OK])
-    await expect(findUser(other.account.email)).resolves.toMatchObject({ role: ROLE_CODES.EDITOR })
-    await expect(findUser(admin.account.email)).resolves.toMatchObject({ name: "Renamed Admin", role: ROLE_CODES.ADMIN })
+    expect([demoted.status, renamed.status]).toStrictEqual([HTTP.STATUS.OK, HTTP.STATUS.OK])
+    await expect(findUser(other.account.email)).resolves.toMatchObject({ role: AUTH.ROLE.EDITOR })
+    await expect(findUser(admin.account.email)).resolves.toMatchObject({ name: "Renamed Admin", role: AUTH.ROLE.ADMIN })
   })
 
   it("leaves a signed-out request to Better Auth, which refuses it", async () => {
     const target = await signUpAndVerify()
 
-    const response = await auth.handler(postJson({ body: { role: ROLE_CODES.ADMIN, userId: target.userId }, pathname: SET_ROLE }))
+    const response = await auth.handler(postJson({ body: { role: AUTH.ROLE.ADMIN, userId: target.userId }, pathname: SET_ROLE }))
 
-    expect(response.status).toBe(HTTP_STATUS.UNAUTHORIZED)
-    await expect(findUser(target.account.email)).resolves.toMatchObject({ role: DEFAULT_ROLE_CODE })
+    expect(response.status).toBe(HTTP.STATUS.UNAUTHORIZED)
+    await expect(findUser(target.account.email)).resolves.toMatchObject({ role: AUTH.DEFAULT_ROLE })
   })
 })
 
@@ -126,8 +125,8 @@ describe("the role an admin sets", () => {
       postJson({ body: { ...body, userId: target.userId }, browser: { cookie: admin.cookie }, pathname: path }),
     )
 
-    expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST)
+    expect(response.status).toBe(HTTP.STATUS.BAD_REQUEST)
     await expect(response.json()).resolves.toMatchObject({ code: "VALIDATION_ERROR" })
-    await expect(findUser(target.account.email)).resolves.toMatchObject({ role: DEFAULT_ROLE_CODE })
+    await expect(findUser(target.account.email)).resolves.toMatchObject({ role: AUTH.DEFAULT_ROLE })
   })
 })

@@ -2,15 +2,15 @@ import { readFileSync, readdirSync } from "node:fs"
 import { resolve } from "node:path"
 import { DatabaseSync } from "node:sqlite"
 import { describe, expect, it } from "vite-plus/test"
-import * as zod from "zod"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { BUSINESS_PROFILE_ID } from "~/src/modules/business-profile/business-profile.constants"
-import { COURSE_ICON, COURSE_LEVEL } from "~/src/modules/course/course.constants"
-import { LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
-import { LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
-import { WITHDRAWAL_CHANNEL, WITHDRAWAL_ELIGIBILITY } from "~/src/modules/withdrawal/withdrawal.constants"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
+import { BUSINESS_PROFILE } from "~/src/modules/business-profile/business-profile.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
+import { LESSON_ATTACHMENT } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
+import { WITHDRAWAL } from "~/src/modules/withdrawal/withdrawal.constants"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 import { present } from "~/src/lib/testing/lib/present"
@@ -35,7 +35,7 @@ const statements = (file: string): string[] =>
   migrationSql(file)
     .split(STATEMENT_BREAKPOINT)
     .map((statement) => statement.trim())
-    .filter((statement) => statement !== "")
+    .filter(Boolean)
 
 const schemaOf = (database: DatabaseSync) =>
   database.prepare("SELECT type, name, tbl_name, sql FROM sqlite_master ORDER BY tbl_name, type, name").all()
@@ -118,7 +118,7 @@ describe("the migration that adds the licence records", () => {
       .prepare(
         "INSERT INTO license (id, polar_customer_id, polar_order_id, purchase_created_at, status, tier, user_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
       )
-      .run("migrated-license", "cus_migrated", "ord_migrated", PURCHASED_AT, LICENSE_STATUS.ACTIVE, LICENSE_TIER.COMPLETE, BUYER.id)
+      .run("migrated-license", "cus_migrated", "ord_migrated", PURCHASED_AT, LICENSE.STATUS.ACTIVE, LICENSE.TIER.COMPLETE, BUYER.id)
     const before = schemaOf(database)
     const columnsBefore = columnsOf({ database, table: LICENSE_TABLE })
     const [licenseBefore] = licenseRows(database)
@@ -249,8 +249,8 @@ describe("the migration that adds the course content", () => {
 
     expect(rowOf({ database, id: EXISTING_COURSE.id, table: "course" })).toStrictEqual({
       ...rowsBefore.course,
-      icon: COURSE_ICON.BOOK_OPEN,
-      level: COURSE_LEVEL.BEGINNER,
+      icon: COURSE.ICON.BOOK_OPEN,
+      level: COURSE.LEVEL.BEGINNER,
       outcomes: "{}",
       prerequisites: "{}",
     })
@@ -270,7 +270,7 @@ describe("the migration that adds the course content", () => {
     seedCourseContent(database)
     database
       .prepare("INSERT INTO lesson_attachment (id, kind, lesson_id, title, url) VALUES (?, ?, ?, ?, ?)")
-      .run("migrated-attachment", LESSON_ATTACHMENT_KIND.LINK, EXISTING_LESSON.id, '{"en-US":"Docs"}', "/docs")
+      .run("migrated-attachment", LESSON_ATTACHMENT.KIND.LINK, EXISTING_LESSON.id, '{"en-US":"Docs"}', "/docs")
 
     database.prepare("DELETE FROM lesson WHERE id = ?").run(EXISTING_LESSON.id)
 
@@ -311,15 +311,15 @@ describe("the migration that adds the withdrawal statements", () => {
     database.prepare("INSERT INTO user (id, email, name) VALUES (?, ?, ?)").run(BUYER.id, BUYER.email, BUYER.name)
     database
       .prepare("INSERT INTO license (id, polar_customer_id, tier, user_id) VALUES (?, ?, ?, ?)")
-      .run("migrated-license", "cus_migrated", LICENSE_TIER.CORE, BUYER.id)
+      .run("migrated-license", "cus_migrated", LICENSE.TIER.CORE, BUYER.id)
     database
       .prepare(
         "INSERT INTO withdrawal (id, channel, eligibility, email, license_id, locale, name, reference, user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
       )
       .run(
         "migrated-withdrawal",
-        WITHDRAWAL_CHANNEL.PUBLIC,
-        WITHDRAWAL_ELIGIBILITY.REFUNDABLE,
+        WITHDRAWAL.CHANNEL.PUBLIC,
+        WITHDRAWAL.ELIGIBILITY.REFUNDABLE,
         BUYER.email,
         "migrated-license",
         I18N.DEFAULT_LOCALE,
@@ -354,7 +354,7 @@ describe("the migration that records the first paid lesson", () => {
     database.prepare("INSERT INTO user (id, name, email) VALUES (?, ?, ?)").run(BUYER.id, BUYER.name, BUYER.email)
     database
       .prepare("INSERT INTO license (id, polar_customer_id, delivered_at, tier, user_id) VALUES (?, ?, ?, ?, ?)")
-      .run("migrated-license", "cus_migrated", PURCHASED_AT, LICENSE_TIER.COMPLETE, BUYER.id)
+      .run("migrated-license", "cus_migrated", PURCHASED_AT, LICENSE.TIER.COMPLETE, BUYER.id)
     const before = schemaOf(database)
     const columnsBefore = columnsOf({ database, table: LICENSE_TABLE })
     const [licenseBefore] = licenseRows(database)
@@ -438,14 +438,14 @@ describe("the migration that copies the discount and billing country of orders",
   })
 })
 
-const BUSINESS_PROFILE = "20261125223438_sturdy_leech.sql"
+const BUSINESS_PROFILE_MIGRATION = "20261125223438_sturdy_leech.sql"
 const BUSINESS_PROFILE_TABLE = "business_profile"
 
 const isBusinessProfileEntry = (entry: Record<string, unknown>): boolean => entry["tbl_name"] === BUSINESS_PROFILE_TABLE
 
 describe("the migration that adds the business profile", () => {
   it("creates the business profile table and its one row, and nothing else", () => {
-    const created = statements(BUSINESS_PROFILE)
+    const created = statements(BUSINESS_PROFILE_MIGRATION)
 
     expect(created.map((statement) => STATEMENT_HEAD.exec(statement)?.[0].trim())).toStrictEqual([
       "CREATE TABLE `business_profile`",
@@ -454,29 +454,25 @@ describe("the migration that adds the business profile", () => {
   })
 
   it("leaves every table and index that existed before it as it was", () => {
-    const database = databaseBefore(BUSINESS_PROFILE)
+    const database = databaseBefore(BUSINESS_PROFILE_MIGRATION)
     const before = schemaOf(database)
 
-    database.exec(migrationSql(BUSINESS_PROFILE))
+    database.exec(migrationSql(BUSINESS_PROFILE_MIGRATION))
 
     expect(before.filter((entry) => isBusinessProfileEntry(entry))).toStrictEqual([])
     expect(schemaOf(database).filter((entry) => !isBusinessProfileEntry(entry))).toStrictEqual(before)
   })
 
   it("starts the profile from the site's name and contact address, with no postal address and no logo", () => {
-    const database = databaseBefore(BUSINESS_PROFILE)
+    const database = databaseBefore(BUSINESS_PROFILE_MIGRATION)
 
-    database.exec(migrationSql(BUSINESS_PROFILE))
+    database.exec(migrationSql(BUSINESS_PROFILE_MIGRATION))
 
     expect(plain(database.prepare(`SELECT id, name, support_email, address, logo FROM ${BUSINESS_PROFILE_TABLE}`).all())).toStrictEqual([
-      { address: "", id: BUSINESS_PROFILE_ID, logo: null, name: APP_NAME, support_email: CONTACT_EMAIL },
+      { address: "", id: BUSINESS_PROFILE.ID, logo: null, name: APP_NAME, support_email: CONTACT_EMAIL },
     ])
   })
 })
-
-const tableNamesSchema = zod.array(zod.object({ name: zod.string() }))
-const groupKeySchema = zod.union([zod.int(), zod.string()])
-const groupedColumnsSchema = zod.array(zod.object({ column: zod.string(), group: groupKeySchema }))
 
 const TABLE_NAMES_QUERY = String.raw`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite\_%' ESCAPE '\' ORDER BY name`
 const FOREIGN_KEY_COLUMNS_QUERY = 'SELECT id AS "group", "from" AS "column" FROM pragma_foreign_key_list(?) ORDER BY id, seq'
@@ -484,14 +480,14 @@ const INDEX_COLUMNS_QUERY =
   'SELECT list.name AS "group", info.name AS "column" FROM pragma_index_list(?) AS list JOIN pragma_index_info(list.name) AS info WHERE list.partial = 0 ORDER BY list.name, info.seqno'
 
 const columnGroups = ({ database, query, table }: { readonly database: DatabaseSync; readonly query: string; readonly table: string }) => {
-  const rows = groupedColumnsSchema.parse(database.prepare(query).all(table))
+  const rows = testingZodSchemas.groupedColumns.parse(database.prepare(query).all(table))
   const groups = [...Map.groupBy(rows, ({ group }) => group).values()]
 
   return groups.map((members) => members.map(({ column }) => column))
 }
 
 const foreignKeysWithoutIndex = (database: DatabaseSync): string[] =>
-  tableNamesSchema.parse(database.prepare(TABLE_NAMES_QUERY).all()).flatMap(({ name: table }) => {
+  testingZodSchemas.tableNames.parse(database.prepare(TABLE_NAMES_QUERY).all()).flatMap(({ name: table }) => {
     const indexes = columnGroups({ database, query: INDEX_COLUMNS_QUERY, table })
     const leads = (columns: readonly string[]): boolean =>
       indexes.some((indexed) => columns.every((column, position) => indexed[position] === column))

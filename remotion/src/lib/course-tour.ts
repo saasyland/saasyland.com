@@ -1,5 +1,6 @@
-import type { LandingVideoCourse } from "../../../src/data/landing-videos"
+import type { Remotion } from "../remotion.types"
 
+import type { LandingVideos } from "../../../src/modules/_core/types/landing-videos"
 import { interpolate } from "remotion"
 
 import { CLAMP, EASE, FPS } from "../timing"
@@ -31,8 +32,6 @@ export const CUE = {
   TYPE_TO: 13.3 * FPS,
 } as const
 
-export type Lesson = LandingVideoCourse["chapters"][number]["lessons"][number]
-
 export const fadeAt = ({ frame, from, length = FADE }: Readonly<{ frame: number; from: number; length?: number }>): number =>
   interpolate(frame, [from, from + length], [0, 1], { easing: EASE.GLIDE, ...CLAMP })
 
@@ -45,7 +44,7 @@ export const pressAt = ({ frame, from }: Readonly<{ frame: number; from: number 
 export const ringColor = (focus: number): string =>
   `color-mix(in oklch, var(--color-ring) ${String(Math.round(focus * 100))}%, transparent)`
 
-export const lessonWith = ({ access, course }: Readonly<{ access: string; course: LandingVideoCourse }>): Lesson => {
+export const lessonWith = ({ access, course }: Readonly<{ access: string; course: LandingVideos["course"] }>): Remotion["lesson"] => {
   const lesson = course.chapters.flatMap(({ lessons }) => lessons).find((candidate) => candidate.access === access)
 
   if (!lesson) {

@@ -1,10 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it } from "vite-plus/test"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { MILLISECONDS_PER_DAY, MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { TIME } from "~/src/modules/_core/constants/time"
 import { session } from "~/src/modules/session/session.schema"
+import type { Session } from "~/src/modules/session/session.types"
 import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
 import { user } from "~/src/modules/user/user.schema"
 
@@ -20,13 +21,13 @@ const createSessionRow = ({
   overrides = {},
 }: {
   readonly id: string
-  readonly overrides?: Partial<typeof session.$inferInsert>
-}): typeof session.$inferInsert => ({
-  createdAt: new Date(NOW - MILLISECONDS_PER_DAY),
-  expiresAt: new Date(NOW + MILLISECONDS_PER_DAY),
+  readonly overrides?: Partial<Session["insert"]>
+}): Session["insert"] => ({
+  createdAt: new Date(NOW - TIME.MILLISECONDS_PER_DAY),
+  expiresAt: new Date(NOW + TIME.MILLISECONDS_PER_DAY),
   id,
   token: `${id}-token`,
-  updatedAt: new Date(NOW - MILLISECONDS_PER_DAY),
+  updatedAt: new Date(NOW - TIME.MILLISECONDS_PER_DAY),
   userId: USER_ID,
   ...overrides,
 })
@@ -39,15 +40,13 @@ beforeEach(async () => {
   ])
 })
 
-afterEach(() => vi.restoreAllMocks())
-
-describe("get-active-sessions", () => {
+describe("getActiveSessions", () => {
   it("lists the caller's live sessions newest first, including sign-ins older than a day, without tokens", async () => {
     const signedInLongAgo = createSessionRow({
       id: "long-ago",
       overrides: {
         country: "PL",
-        createdAt: new Date(NOW - 3 * MILLISECONDS_PER_DAY),
+        createdAt: new Date(NOW - 3 * TIME.MILLISECONDS_PER_DAY),
         ipAddress: "192.0.2.1",
         userAgent: "Firefox",
       },
@@ -56,12 +55,12 @@ describe("get-active-sessions", () => {
       .insert(session)
       .values([
         signedInLongAgo,
-        createSessionRow({ id: "recent", overrides: { createdAt: new Date(NOW - MILLISECONDS_PER_MINUTE) } }),
-        createSessionRow({ id: "expired", overrides: { expiresAt: new Date(NOW - MILLISECONDS_PER_SECOND) } }),
+        createSessionRow({ id: "recent", overrides: { createdAt: new Date(NOW - TIME.MILLISECONDS_PER_MINUTE) } }),
+        createSessionRow({ id: "expired", overrides: { expiresAt: new Date(NOW - TIME.MILLISECONDS_PER_SECOND) } }),
         createSessionRow({ id: "impersonated", overrides: { impersonatedBy: OTHER_USER_ID } }),
         createSessionRow({ id: "someone-else", overrides: { userId: OTHER_USER_ID } }),
       ])
-    signInAs({ userId: USER_ID })
+    signInAs({ id: USER_ID })
 
     const sessions = await executeQuery(getActiveSessionsQuery)
 

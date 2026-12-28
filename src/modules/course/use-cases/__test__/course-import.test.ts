@@ -2,39 +2,45 @@ import { env } from "cloudflare:workers"
 
 import { asc, eq, isNull } from "drizzle-orm"
 import { readFileSync } from "node:fs"
-import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { assert, beforeEach, describe, expect, it } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { IDS, LESSON_IDS, USERS, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
-import { COURSE_CURRICULUM_FILE, COURSE_IMPORT, COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
 import type { Course } from "~/src/modules/course/course.types"
 import { exportCoursesMutation } from "~/src/modules/course/use-cases/export-courses"
 import { importCoursesMutation } from "~/src/modules/course/use-cases/import-courses"
-import { LESSON_ATTACHMENT_FILE_TYPES, LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
+import { LESSON_ATTACHMENT } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
-import { LESSON_FORMAT, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-import { VIDEO_UPLOAD_PART_BYTES, VIDEO_UPLOAD_STATUS } from "~/src/modules/video-upload/video-upload.constants"
+import { VIDEO_UPLOAD } from "~/src/modules/video-upload/video-upload.constants"
 import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
 
 import { executeMutation } from "~/src/lib/testing/lib/query"
 import { signInAs } from "~/src/lib/testing/lib/session"
 
-const CURRICULUM = readFileSync(COURSE_CURRICULUM_FILE, "utf8")
+const CURRICULUM = readFileSync(COURSE.CURRICULUM_FILE, "utf8")
 const MISSING_ID = "01960000-0000-7000-8000-00000000dead"
 const OBJECT_KEY = "attachments/attachment-file/notes.pdf"
 const UPLOAD_ID = "01960000-0000-7000-8000-00000000e001"
 const UPLOAD_KEY = `uploads/${UPLOAD_ID}/source.mp4`
 
-type Document = Course["courseDocument"]
-
-type Tally = Extract<Course["importResult"], { outcome: typeof COURSE_IMPORT.VALID }>["tallies"]["courses"]
-
-const tally = (counts: Partial<Tally>): Tally => ({ create: 0, keep: 0, remove: 0, unchanged: 0, update: 0, ...counts })
+const tally = (
+  counts: Partial<Extract<Course["importResult"], { outcome: typeof COURSE.IMPORT.VALID }>["tallies"]["courses"]>,
+): Extract<Course["importResult"], { outcome: typeof COURSE.IMPORT.VALID }>["tallies"]["courses"] => ({
+  create: 0,
+  keep: 0,
+  remove: 0,
+  unchanged: 0,
+  update: 0,
+  ...counts,
+})
 
 const required = <Value extends object>(value: Value | undefined): Value => {
   assert(value, "The document lacks an entry the test edits")
@@ -42,7 +48,7 @@ const required = <Value extends object>(value: Value | undefined): Value => {
   return value
 }
 
-const exported = (): Promise<Document> => executeMutation({ options: exportCoursesMutation, variables: {} })
+const exported = (): Promise<Course["courseDocument"]> => executeMutation({ options: exportCoursesMutation, variables: {} })
 
 interface ImportOptions {
   readonly dryRun?: boolean
@@ -51,17 +57,17 @@ interface ImportOptions {
 
 const importText = async ({ document, dryRun = false, removeMissing = false }: ImportOptions & { readonly document: string }) => {
   const result = await executeMutation({ options: importCoursesMutation, variables: { document, dryRun, removeMissing } })
-  assert(result.outcome === COURSE_IMPORT.VALID, "The file has problems")
+  assert(result.outcome === COURSE.IMPORT.VALID, "The file has problems")
 
   return result
 }
 
-const importDocument = ({ document, ...options }: ImportOptions & { readonly document: Document }) =>
+const importDocument = ({ document, ...options }: ImportOptions & { readonly document: Course["courseDocument"] }) =>
   importText({ ...options, document: JSON.stringify(document) })
 
-const walkthroughOf = (document: Document) => required(document.courses.find(({ slug }) => slug === "the-walkthrough"))
+const walkthroughOf = (document: Course["courseDocument"]) => required(document.courses.find(({ slug }) => slug === "the-walkthrough"))
 
-const lessonOf = ({ document, slug }: { readonly document: Document; readonly slug: string }) =>
+const lessonOf = ({ document, slug }: { readonly document: Course["courseDocument"]; readonly slug: string }) =>
   required(
     walkthroughOf(document)
       .chapters.flatMap(({ lessons }) => lessons)
@@ -82,39 +88,35 @@ const addAttachments = () =>
   db.insert(lessonAttachment).values([
     {
       id: "link-one",
-      kind: LESSON_ATTACHMENT_KIND.LINK,
+      kind: LESSON_ATTACHMENT.KIND.LINK,
       lessonId: LESSON_IDS.PREVIEW,
       position: 1,
-      title: { "en-US": "Docs" },
+      title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Docs" },
       url: "/docs",
     },
     {
       id: "link-two",
-      kind: LESSON_ATTACHMENT_KIND.LINK,
+      kind: LESSON_ATTACHMENT.KIND.LINK,
       lessonId: LESSON_IDS.PREVIEW,
       position: 2,
-      title: { "en-US": "Code" },
+      title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Code" },
       url: "https://github.com/saasyland/cli",
     },
     {
-      contentType: LESSON_ATTACHMENT_FILE_TYPES.pdf,
+      contentType: LESSON_ATTACHMENT.FILE_TYPES.pdf,
       id: "attachment-file",
-      kind: LESSON_ATTACHMENT_KIND.FILE,
+      kind: LESSON_ATTACHMENT.KIND.FILE,
       lessonId: LESSON_IDS.PAID_WITHOUT_VIDEO,
       objectKey: OBJECT_KEY,
       position: 1,
       sizeBytes: 1,
-      title: { "en-US": "Notes" },
+      title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Notes" },
     },
   ])
 
 beforeEach(async () => {
   await seedCatalogue()
-  signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
-})
-
-afterEach(() => {
-  vi.restoreAllMocks()
+  signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 })
 
 describe("importing the approved curriculum", () => {
@@ -144,9 +146,9 @@ describe("importing the approved curriculum", () => {
 
     const courses = await db.select({ position: course.position, status: course.status }).from(course).orderBy(asc(course.position))
 
-    expect(courses).toStrictEqual([1, 2, 3, 4, 5].map((position) => ({ position, status: COURSE_STATUS.PUBLISHED })))
+    expect(courses).toStrictEqual([1, 2, 3, 4, 5].map((position) => ({ position, status: COURSE.STATUS.PUBLISHED })))
     await expect(db.select({ id: lesson.id }).from(lesson).where(isNull(lesson.videoId))).resolves.toHaveLength(74)
-    await expect(db.select({ id: lesson.id }).from(lesson).where(eq(lesson.status, LESSON_STATUS.PUBLISHED))).resolves.toHaveLength(74)
+    await expect(db.select({ id: lesson.id }).from(lesson).where(eq(lesson.status, LESSON.STATUS.PUBLISHED))).resolves.toHaveLength(74)
   })
 
   it("exports the same document it imported, key for key and in order", async () => {
@@ -185,14 +187,17 @@ describe("importing an edited export", () => {
   it("updates, moves and adds what changed, and keeps what the file leaves out", async () => {
     const document = await exported()
     const walkthrough = walkthroughOf(document)
-    walkthrough.title = { "en-US": "The walkthrough, revised" }
+    walkthrough.title = { [I18N.SUPPORTED_LOCALE.EN_US]: "The walkthrough, revised" }
     const fresh = { ...lessonOf({ document, slug: "sessions" }), slug: "fresh", videoId: IDS.VIDEO }
-    const boundaries = { ...lessonOf({ document, slug: "boundaries" }), links: [{ title: { "en-US": "Docs" }, url: "/docs" }] }
+    const boundaries = {
+      ...lessonOf({ document, slug: "boundaries" }),
+      links: [{ title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Docs" }, url: "/docs" }],
+    }
     walkthrough.chapters = [
       {
         ...required(walkthrough.chapters[0]),
         lessons: [lessonOf({ document, slug: "billing" }), lessonOf({ document, slug: "sessions" }), boundaries, fresh],
-        title: { "en-US": "First steps" },
+        title: { [I18N.SUPPORTED_LOCALE.EN_US]: "First steps" },
       },
     ]
     document.courses = document.courses.filter(({ slug }) => slug !== "unreleased")
@@ -220,9 +225,13 @@ describe("importing an edited export", () => {
     const walkthrough = walkthroughOf(document)
     const second = required(walkthrough.chapters[1])
     const boundaries = lessonOf({ document, slug: "boundaries" })
-    boundaries.links = [{ title: { "en-US": "Read the docs" }, url: "/docs" }]
+    boundaries.links = [{ title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Read the docs" }, url: "/docs" }]
     second.lessons = [lessonOf({ document, slug: "unfinished" }), lessonOf({ document, slug: "billing" })]
-    walkthrough.chapters.push({ lessons: [{ ...boundaries, links: [], slug: "extra" }], summary: {}, title: { "en-US": "Third" } })
+    walkthrough.chapters.push({
+      lessons: [{ ...boundaries, links: [], slug: "extra" }],
+      summary: {},
+      title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Third" },
+    })
 
     const plan = await importDocument({ document })
 
@@ -238,7 +247,7 @@ describe("importing an edited export", () => {
       .from(chapter)
       .where(eq(chapter.courseId, IDS.COURSE))
 
-    expect(chapters).toContainEqual({ position: 3, title: { "en-US": "Third" } })
+    expect(chapters).toContainEqual({ position: 3, title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Third" } })
 
     const again = await importDocument({ document })
 
@@ -284,9 +293,9 @@ describe("removing what the file does not contain", () => {
       lessonId: LESSON_IDS.PAID_WITHOUT_VIDEO,
       multipartId: "multipart",
       objectKey: UPLOAD_KEY,
-      partBytes: VIDEO_UPLOAD_PART_BYTES,
+      partBytes: VIDEO_UPLOAD.PART.BYTES,
       sizeBytes: 1,
-      status: VIDEO_UPLOAD_STATUS.QUEUED,
+      status: VIDEO_UPLOAD.STATUS.QUEUED,
     })
     await env.MEDIA.put(UPLOAD_KEY, "take")
     const document = await exported()
@@ -309,23 +318,23 @@ describe("removing what the file does not contain", () => {
 
 describe("lesson formats", () => {
   it("exports a text lesson as one and imports it back without changes", async () => {
-    await db.update(lesson).set({ format: LESSON_FORMAT.TEXT, videoId: null }).where(eq(lesson.id, LESSON_IDS.PAID_WITHOUT_VIDEO))
+    await db.update(lesson).set({ format: LESSON.FORMAT.TEXT, videoId: null }).where(eq(lesson.id, LESSON_IDS.PAID_WITHOUT_VIDEO))
     const document = await exported()
 
-    expect(lessonOf({ document, slug: "coverage" })).toMatchObject({ format: LESSON_FORMAT.TEXT })
+    expect(lessonOf({ document, slug: "coverage" })).toMatchObject({ format: LESSON.FORMAT.TEXT })
     expect(lessonOf({ document, slug: "billing" })).not.toHaveProperty("format")
     await expect(importDocument({ document })).resolves.toMatchObject({ changes: 0 })
   })
 
   it("turns a lesson into a text lesson when the file says so", async () => {
     const document = await exported()
-    lessonOf({ document, slug: "coverage" }).format = LESSON_FORMAT.TEXT
+    lessonOf({ document, slug: "coverage" }).format = LESSON.FORMAT.TEXT
 
     await importDocument({ document })
 
     const [row] = await db.select({ format: lesson.format }).from(lesson).where(eq(lesson.id, LESSON_IDS.PAID_WITHOUT_VIDEO))
 
-    expect(row).toStrictEqual({ format: LESSON_FORMAT.TEXT })
+    expect(row).toStrictEqual({ format: LESSON.FORMAT.TEXT })
   })
 })
 

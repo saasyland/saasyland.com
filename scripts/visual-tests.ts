@@ -1,24 +1,17 @@
 import { readFileSync } from "node:fs"
 import process from "node:process"
 import { setTimeout as sleep } from "node:timers/promises"
-import * as zod from "zod"
 
-import { PLAYWRIGHT_DISTRIBUTION, PLAYWRIGHT_IMAGE, playwrightImage } from "~/src/lib/dependencies/playwright-image"
+import { PLAYWRIGHT_IMAGE } from "~/src/modules/_core/constants/playwright-image"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+
+import { playwrightImage } from "~/src/lib/dependencies/playwright-image"
 import { attemptAsync } from "~/src/lib/errors/result"
-import {
-  FAILURE_EXIT_CODE,
-  PACKAGE_EXECUTABLE,
-  SUCCESS_EXIT_CODE,
-  SYSTEM_EXECUTABLE,
-  packageExecutable,
-  runCommand,
-  runProgramAsync,
-  scriptArguments,
-  systemExecutable,
-} from "~/src/lib/programs/executables"
+import { packageExecutable, runCommand, runProgramAsync, scriptArguments, systemExecutable } from "~/src/lib/programs/executables"
 
 import { VISUAL_BROWSER_VARIABLE, VISUAL_PROJECT } from "~/e2e/data/visual"
 import { PLAYWRIGHT_CONFIG_DIRECTORY, SERVER_URL } from "~/e2e/playwright.config"
+import { scriptsZodSchemas } from "~/scripts/scripts.zod"
 
 const VISUAL_BROWSER = {
   PORT: 3000,
@@ -31,12 +24,9 @@ const START_TIMEOUT_MS = 300_000
 const READY_LINE = "Listening on ws://"
 const PLAYWRIGHT_PACKAGE = "node_modules/@playwright/test/package.json"
 
-const packageSchema = zod.object({ version: zod.string().regex(/^\d+\.\d+\.\d+$/u) })
-const addressSchema = zod.string().regex(/^127\.0\.0\.1:\d+$/u)
-
 const docker = (args: readonly string[]): string => {
-  const { status, stdout } = runCommand({ args, capture: true, command: systemExecutable({ name: SYSTEM_EXECUTABLE.DOCKER }) })
-  if (status === SUCCESS_EXIT_CODE) {
+  const { status, stdout } = runCommand({ args, capture: true, command: systemExecutable({ name: PROGRAMS.SYSTEM.DOCKER }) })
+  if (status === PROGRAMS.EXIT_CODE.SUCCESS) {
     return stdout.trim()
   }
 
@@ -44,12 +34,12 @@ const docker = (args: readonly string[]): string => {
 }
 
 const startBrowser = (version: string): string => {
-  const image = playwrightImage({ distribution: PLAYWRIGHT_DISTRIBUTION.VISUAL, version })
+  const image = playwrightImage({ distribution: PLAYWRIGHT_IMAGE.DISTRIBUTION.VISUAL, version })
   if (
     runCommand({
       args: ["pull", "--quiet", "--platform", PLAYWRIGHT_IMAGE.PLATFORM, image],
-      command: systemExecutable({ name: SYSTEM_EXECUTABLE.DOCKER }),
-    }).status === SUCCESS_EXIT_CODE
+      command: systemExecutable({ name: PROGRAMS.SYSTEM.DOCKER }),
+    }).status === PROGRAMS.EXIT_CODE.SUCCESS
   ) {
     return docker([
       "run",
@@ -103,7 +93,7 @@ const refuseRunningServer = async (): Promise<void> => {
 
 const runVisualTests = async (): Promise<number> => {
   await refuseRunningServer()
-  const { version } = packageSchema.parse(JSON.parse(readFileSync(PLAYWRIGHT_PACKAGE, "utf8")))
+  const { version } = scriptsZodSchemas.installedPackage.parse(JSON.parse(readFileSync(PLAYWRIGHT_PACKAGE, "utf8")))
   const container = startBrowser(version)
 
   using cleanUp = new DisposableStack()
@@ -113,12 +103,12 @@ const runVisualTests = async (): Promise<number> => {
 
   await waitUntilListening({ container, deadline: Date.now() + START_TIMEOUT_MS })
   const [published] = docker(["port", container, `${VISUAL_BROWSER.PORT}/tcp`]).split("\n")
-  const address = addressSchema.parse(published)
+  const address = scriptsZodSchemas.localAddress.parse(published)
   const env = { ...process.env, [VISUAL_BROWSER_VARIABLE]: `ws://${address}/` }
 
   return runCommand({
     args: ["test", "--config", PLAYWRIGHT_CONFIG_DIRECTORY, `--project=${VISUAL_PROJECT}`, ...scriptArguments()],
-    command: packageExecutable({ name: PACKAGE_EXECUTABLE.PLAYWRIGHT }),
+    command: packageExecutable({ name: PROGRAMS.PACKAGE.PLAYWRIGHT }),
     env,
   }).status
 }
@@ -133,7 +123,7 @@ const main = async (): Promise<void> => {
     process.exitCode = tested.value
   } else {
     console.error(tested.error)
-    process.exitCode = FAILURE_EXIT_CODE
+    process.exitCode = PROGRAMS.EXIT_CODE.FAILURE
   }
 }
 

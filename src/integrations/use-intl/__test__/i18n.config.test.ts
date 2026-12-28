@@ -1,12 +1,11 @@
-import { createTranslator } from "use-intl"
+import { type Messages, createTranslator } from "use-intl"
 import { describe, expect, it } from "vite-plus/test"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
-import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
+import { getTestNamespace } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { TIMEZONES } from "~/src/modules/_core/constants/timezone"
-
-import type datesMessages from "~/messages/en-US/dates.json"
 
 const DATE_FIELDS = new Set(["dateStyle", "day", "era", "month", "weekday", "year"])
 const TIME_FIELDS = new Set(["dayPeriod", "fractionalSecondDigits", "hour", "minute", "second", "timeStyle"])
@@ -22,19 +21,14 @@ describe("I18N.FORMATS", () => {
     },
   )
 
-  it.each(I18N.SUPPORTED_LOCALES)(
-    "dates.dateTime in %s prints the date and the time in every time zone as the server engine joins them",
-    async (locale) => {
-      const messages = await loadNamespace<typeof datesMessages>({ locale, namespace: "dates" })
+  it.each(I18N.SUPPORTED_LOCALES)("common.dateTime in %s joins the date and the time in every time zone as the engine does", (locale) => {
+    const messages = getTestNamespace({ locale, namespace: NAMESPACES.COMMON })
 
-      for (const { iana: timeZone } of TIMEZONES) {
-        const t = createTranslator({ formats: I18N.FORMATS, locale, messages, timeZone })
-        const joined = new Intl.DateTimeFormat(locale, { ...I18N.FORMATS.dateTime.date, ...I18N.FORMATS.dateTime.time, timeZone }).format(
-          INSTANT,
-        )
+    for (const { iana: timeZone } of TIMEZONES) {
+      const t = createTranslator<Messages>({ formats: I18N.FORMATS, locale, messages, timeZone })
+      const engine = new Intl.DateTimeFormat(locale, { ...I18N.FORMATS.dateTime.date, ...I18N.FORMATS.dateTime.time, timeZone })
 
-        expect(t("dateTime", { value: INSTANT })).toBe(joined)
-      }
-    },
-  )
+      expect(t("dateTime", { value: INSTANT })).toBe(engine.format(INSTANT))
+    }
+  })
 })

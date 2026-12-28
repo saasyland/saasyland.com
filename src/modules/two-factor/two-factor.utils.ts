@@ -1,4 +1,4 @@
-import { TOTP_KEY_BLOCK } from "~/src/modules/two-factor/two-factor.constants"
+import { TWO_FACTOR } from "~/src/modules/two-factor/two-factor.constants"
 
 import { attempt } from "~/src/lib/errors/result"
 
@@ -10,4 +10,4 @@ export const extractTotpSecret = (totpUri: string): string => {
 
 export const createOtpSlotIndices = (length: number): number[] => Array.from({ length }, (_, index) => index)
 
-export const totpKeyBlocks = (key: string): string => key.replaceAll(TOTP_KEY_BLOCK, "$<block> ")
+export const totpKeyBlocks = (key: string): string => key.replaceAll(TWO_FACTOR.TOTP_KEY_BLOCK, "$<block> ")

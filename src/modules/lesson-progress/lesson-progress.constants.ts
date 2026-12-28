@@ -1,12 +1,12 @@
-export const LESSON_PROGRESS_MUTATION_KEYS = {
-  SAVE: ["lessonProgress", "saveLessonProgress"],
+export const LESSON_PROGRESS = {
+  MUTATION_KEYS: {
+    SAVE: ["lessonProgress", "saveLessonProgress"],
+  },
+  QUERY_KEYS: {
+    ALL: ["lessonProgress"],
+    COMPLETED_LESSONS: ["lessonProgress", "getCompletedLessons"],
+    COURSE_PROGRESS: ["lessonProgress", "getCourseProgress"],
+    NEW_LEARNERS: ["lessonProgress", "getNewLearners"],
+  },
+  SAVE_INTERVAL_MS: 15_000,
 } as const
-
-export const LESSON_PROGRESS_QUERY_KEYS = {
-  ALL: ["lessonProgress"],
-  COMPLETED_LESSONS: ["lessonProgress", "getCompletedLessons"],
-  COURSE_PROGRESS: ["lessonProgress", "getCourseProgress"],
-  NEW_LEARNERS: ["lessonProgress", "getNewLearners"],
-} as const
-
-export const LESSON_PROGRESS_SAVE_INTERVAL_MS = 15_000

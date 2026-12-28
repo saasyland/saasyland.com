@@ -8,7 +8,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { nextPosition } from "~/src/modules/_core/utils/ordering"
 import { foundRow } from "~/src/modules/_core/utils/rows"
-import { CHAPTER_MUTATION_KEYS } from "~/src/modules/chapter/chapter.constants"
+import { CHAPTER } from "~/src/modules/chapter/chapter.constants"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import type { Chapter } from "~/src/modules/chapter/chapter.types"
 import { chapterZodSchemas } from "~/src/modules/chapter/chapter.zod"
@@ -31,5 +31,5 @@ export const createChapter = createServerFn({ method: "POST" })
 
 export const createChapterMutation = mutationOptions({
   mutationFn: (data: Chapter["createChapter"]) => createChapter({ data }),
-  mutationKey: CHAPTER_MUTATION_KEYS.CREATE,
+  mutationKey: CHAPTER.MUTATION_KEYS.CREATE,
 })

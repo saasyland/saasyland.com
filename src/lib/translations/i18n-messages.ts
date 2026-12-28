@@ -1,19 +1,16 @@
 import { readFileSync, readdirSync } from "node:fs"
-import { join } from "node:path"
+import { basename, join } from "node:path"
 import type { AbstractIntlMessages } from "use-intl"
-import * as zod from "zod"
 
-import { type NamespaceEntry, buildMessageTree, toNamespace } from "~/src/integrations/use-intl/i18n.tree"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { combineMessages } from "~/src/integrations/use-intl/i18n.messages"
+
+import { translationsZodSchemas } from "~/src/modules/_core/zod/translations"
 
 const MESSAGES_DIR = join(import.meta.dirname, "../../../messages")
 
-const messagesSchema: zod.ZodType<AbstractIntlMessages> = zod.record(
-  zod.string(),
-  zod.union([zod.string(), zod.lazy(() => messagesSchema)]),
-)
-
 const parseMessageFile = (filePath: string): AbstractIntlMessages =>
-  messagesSchema.parse(JSON.parse(readFileSync(filePath, "utf8")), { error: () => `Invalid message file: ${filePath}` })
+  translationsZodSchemas.messages.parse(JSON.parse(readFileSync(filePath, "utf8")), { error: () => `Invalid message file: ${filePath}` })
 
 export const loadLocaleMessages = ({
   locale,
@@ -23,10 +20,10 @@ export const loadLocaleMessages = ({
   readonly messagesDirectory?: string
 }): AbstractIntlMessages => {
   const localeDir = join(messagesDirectory, locale)
-  const entries = readdirSync(localeDir)
-    .filter((file) => file.endsWith(".json"))
+  const files = readdirSync(localeDir)
+    .filter((file) => file.endsWith(I18N.MESSAGES.FILE_EXTENSION))
     .toSorted((left, right) => left.localeCompare(right))
-    .map((file): NamespaceEntry => [toNamespace(file), parseMessageFile(join(localeDir, file))])
+    .map((file) => ({ messages: parseMessageFile(join(localeDir, file)), namespace: basename(file, I18N.MESSAGES.FILE_EXTENSION) }))
 
-  return buildMessageTree(entries)
+  return combineMessages({ files })
 }

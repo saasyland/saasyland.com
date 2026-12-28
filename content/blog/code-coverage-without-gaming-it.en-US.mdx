@@ -139,7 +139,7 @@ The threshold in saasyland.com’s configuration has been the maximum on all fou
 
 In July the gate passed at the maximum while it measured one source file in five. After the move to TanStack Start it measured one in three, because the new route files and five folders of UI components were excluded rather than tested. On 12 September a single commit removed fourteen exclusions and added 32 test files. Nothing in the threshold changed in any of those months. The number in the report was true every day, and it meant three different things.
 
-Today the gate measures <RepositoryFact name="coverageFiles" /> source files and leaves out <RepositoryFact name="coverageExclude" />. Each exclusion is a category, not a folder of hard code: tests themselves, declaration files, the generated route tree, the generated message types, the vendored shadcn primitives, the test platform and the Fumadocs collection entry, which only Vite's MDX build can load. The docs print that list from the configuration, so a change to it shows on the [test coverage page](/docs/testing/coverage) without anyone remembering to edit the page.
+Today the gate measures <RepositoryFact name="coverageFiles" /> source files and leaves out <RepositoryFact name="coverageExclude" />. Each exclusion is a category, not a folder of hard code: tests themselves, declaration files, the generated route tree, the generated message types, the vendored shadcn primitives, the test helpers and the Fumadocs collection entry, which only Vite's MDX build can load. The docs print that list from the configuration, so a change to it shows on the [test coverage page](/docs/testing/coverage) without anyone remembering to edit the page.
 
 ### Rules for the denominator
 
@@ -192,17 +192,21 @@ For every uncovered branch, ask one question: **what input makes this branch run
 
 ### What it looks like in our code
 
-**A picker that always has a value.** #302 put every localized admin form on one searchable language picker. React Aria’s `Select` passes its `onChange` handler a key that may be `null`, for selects that can be cleared; this one always has a value. The first coverage run stopped at 99.97% of branches, on the branch for the `null` key, and CI’s merged gate stopped at 99.96%. No test could press a key that does not exist without faking the component. The fix parses the key with the same schema that validates every locale, and says in one expression what an impossible key would do: nothing.
+**A picker that always has a value.** #302 put every localized admin form on one searchable language picker. React Aria’s `Select` passes its `onChange` handler a key that may be `null`, for selects that can be cleared; this one always has a value. The first coverage run stopped at 99.97% of branches, on the branch for the `null` key, and CI’s merged gate stopped at 99.96%. No test could press a key that does not exist without faking the component. The fix looks the key up among the languages the picker lists and shows the one it finds, so an impossible key finds none and does nothing.
 
 ```tsx title="src/presentation/components/custom/admin/form-languages-picker.tsx"
-languages.setLocale(localeField.catch(languages.locale).parse(key))
+      onChange={(key) => {
+        for (const { id } of languages.statuses.filter((status) => status.id === key)) {
+          languages.showLocale(id)
+        }
+      }}
 ```
 
 **A price that always exists.** Until #346, the upgrade price returned `undefined` from two guards, one for a licence that is not active or has no order and one for a tier that is not higher, and both of its callers carried that `undefined` along with a branch of their own:
 
 ```ts
 export const upgradePrice = async (license: License["select"] | undefined, tier: LicenseTier, headers: Headers): Promise<UpgradePrice | undefined> => {
-  if (license?.status !== LICENSE_STATUS.ACTIVE || license.polarOrderId === null || license.polarLicenseKeyId === null) {
+  if (license?.status !== LICENSE.STATUS.ACTIVE || license.polarOrderId === null || license.polarLicenseKeyId === null) {
     return undefined
   }
   if (!isUpgrade(license.tier, tier)) {
@@ -210,11 +214,11 @@ export const upgradePrice = async (license: License["select"] | undefined, tier:
   }
 ```
 
-Now one type guard says when an upgrade exists, the callers decide once, and `upgradePrice` takes an `UpgradableLicense` and always returns a price. The `undefined` branches in the callers are gone, because the type no longer allows them:
+Now one type guard says when an upgrade exists, the callers decide once, and `upgradePrice` takes a `License["upgradable"]` and always returns a price. The `undefined` branches in the callers are gone, because the type no longer allows them:
 
-```ts title="src/modules/license/license.upgrades.ts"
-export const canUpgrade = (license: License["select"] | undefined, tier: LicenseTier): license is UpgradableLicense =>
-  license?.status === LICENSE_STATUS.ACTIVE &&
+```ts title="src/modules/license/license.utils.ts"
+export const canUpgrade = (license: License["select"] | undefined, tier: License["select"]["tier"]): license is License["upgradable"] =>
+  license?.status === LICENSE.STATUS.ACTIVE &&
   Boolean(license.polarOrderId) &&
   Boolean(license.polarLicenseKeyId) &&
   isUpgrade({ from: license.tier, to: tier })
@@ -247,14 +251,12 @@ A stub replaces something real with something that answers the way the test need
 What replaced the permissive stubs is a double for each provider that checks what the provider checks. Every Vitest test replaces `fetch` with a router to these doubles. The Resend double validates every request against a strict schema typed from the SDK’s own request model, refuses an idempotency key outside 1 to 256 characters, and answers 409 when a key is reused for a different email, as Resend does. The Polar double refuses a product or discount the organisation does not have. A host that no double serves fails like an offline network. And a request that the provider would refuse fails the test, even when the code under test swallowed the error, as a background email does:
 
 ```ts title="src/lib/testing/setup.ts"
-afterEach(() => {
-  destroyAnnouncer()
-
+const expectNoProviderRefusals = (): void => {
   expect(takeProviderRefusals(), "requests a provider would refuse").toStrictEqual([])
-})
+}
 ```
 
-That last line is the part worth copying. A permissive mock lets the code send anything and certifies the result. A strict double makes the test fail on the same request production would fail on, whether or not the test thought to assert it.
+That check runs after every test, and it is the part worth copying. A permissive mock lets the code send anything and certifies the result. A strict double makes the test fail on the same request production would fail on, whether or not the test thought to assert it.
 
 The rules we follow, which carry over to any stack:
 
@@ -305,7 +307,7 @@ The first route is mechanical, so a check closes it. The second is visible, beca
 
 **A bug fix starts with a failing test.** Anthropic’s own guide for Claude Code gives the prompt to copy: "write a failing test that reproduces it, then fix it". Our pull requests report the red half as evidence: #95 checked that its tests "fail with the old key format", #201 lists the exact failures of its two new browser tests on a build without the fix, and #141 held the docs chunks back to reproduce a flaky navigation every time, then showed the test failing without the fix and passing three times out of three with it. A test that has never failed has never proved anything.
 
-**Assert with the code’s names, and pin what is stored.** Our tests assert with the constants the code uses, `COURSE_STATUS.DRAFT` rather than `"draft"`, so a renamed value cannot leave a test asserting the old one. That has a trap: a test that computes its expectation the way the code does passes whatever the code does. So the values that leave the code, those stored in the database, are written out once, in the schema tests: `expect(LICENSE_STATUSES).toStrictEqual(["active", "revoked", "refunded"])` fails when a status changes without a migration.
+**Assert with the code’s names, and pin what is stored.** Our tests assert with the constants the code uses, `COURSE.STATUS.DRAFT` rather than `"draft"`, so a renamed value cannot leave a test asserting the old one. That has a trap: a test that computes its expectation the way the code does passes whatever the code does. So the values that leave the code, those stored in the database, are written out once, in the schema tests: `expect(LICENSE.STATUSES).toStrictEqual(["active", "revoked", "refunded"])` fails when a status changes without a migration.
 
 **Test the side that must be refused.** Every permission is tested from the account that must not pass as well as from the one that must, in tests named like `it("is for staff only")`. A test of the allowed path alone covers the check and proves nothing about it.
 
@@ -319,18 +321,18 @@ Coverage says that a line ran. Mutation testing asks the question that matters: 
 
 We do not run mutation testing in CI yet; our [test coverage page](/docs/testing/coverage) lists it as planned. For this post we ran a probe by hand on 1 December 2026, on four modules whose mistakes would cost a customer money or a visitor a page: a short script applies one operator change at a time to a module, runs the module’s own test file, records whether a test failed, and restores the file. It changes comparisons, `&&` and `||`, arithmetic, `Math` rounding, `??` and taking the first or the last element of a list, and leaves imports and type declarations alone. All four modules were covered at the maximum before the probe started.
 
-| Module                     | What it decides                                           | Mutants | Killed | Survived |
-| -------------------------- | --------------------------------------------------------- | ------- | ------ | -------- |
-| `license.refunds.ts`       | Whether a purchase can still be refunded, and if not, why | 10      | 10     | 0        |
-| `license.upgrade-price.ts` | What an upgrade costs after the credit for earlier orders | 9       | 8      | 1        |
-| `robots.ts`                | Which rule of a `robots.txt` file wins for a path         | 10      | 10     | 0        |
-| `license.pricing.ts`       | Regional prices and the offer shown to a visitor          | 18      | 16     | 2        |
+| Module                | What it decides                                           | Mutants | Killed | Survived |
+| --------------------- | --------------------------------------------------------- | ------- | ------ | -------- |
+| `license.refunds.ts`  | Whether a purchase can still be refunded, and if not, why | 10      | 10     | 0        |
+| `license.checkout.ts` | What an upgrade costs after the credit for earlier orders | 9       | 8      | 1        |
+| `robots.ts`           | Which rule of a `robots.txt` file wins for a path         | 10      | 10     | 0        |
+| `license.pricing.ts`  | Regional prices and the offer shown to a visitor          | 18      | 16     | 2        |
 
 The tests killed 44 of 47 mutants, about 94%. The three that survived are the interesting part, because they are the two things a surviving mutant can be.
 
-**A missing assertion.** In the upgrade price, changing `remaining < POLAR_MINIMUM_PRICE_AMOUNT` to `<=` survived. Polar refuses a price below its minimum, so an upgrade that leaves less than the minimum to pay is free, and a test checked that: one cent below the minimum, the amount is zero. Nothing checked the edge itself, where exactly the minimum is left to pay and the customer should pay it. With the mutant, that customer would have upgraded for free, and every line and branch of the function was covered the whole time. The pull request that publishes this post adds the missing test, "charges Polar's minimum price when exactly that much is left to pay", and we checked that it fails with the mutant and passes without it.
+**A missing assertion.** In the upgrade price, changing `remaining < POLAR.PRICE.MINIMUM_AMOUNT` to `<=` survived. Polar refuses a price below its minimum, so an upgrade that leaves less than the minimum to pay is free, and a test checked that: one cent below the minimum, the amount is zero. Nothing checked the edge itself, where exactly the minimum is left to pay and the customer should pay it. With the mutant, that customer would have upgraded for free, and every line and branch of the function was covered the whole time. The pull request that publishes this post adds the missing test, "charges Polar's minimum price when exactly that much is left to pay", and we checked that it fails with the mutant and passes without it.
 
-**A change that makes no difference, today.** In the regional pricing, `Math.round(multiplier * PPP_PERCENT)` survived being turned into `Math.floor`, in two places. With the multipliers the table holds today, every product is a whole number, so both functions return the same value and no test can tell them apart. The rounding is there for floating point: in JavaScript `0.57 * 100` is `56.99999999999999`, which `Math.floor` turns into 56. The mutant is equivalent for today’s data and wrong for a multiplier someone might add tomorrow. The cleaner fix is the one this post recommends for unreachable branches: keep the table in whole percents, so that there is nothing to round. We have not made that change yet.
+**A change that makes no difference, today.** In the regional pricing, `Math.round(multiplier * LICENSE.PPP.PERCENT)` survived being turned into `Math.floor`, in two places. With the multipliers the table holds today, every product is a whole number, so both functions return the same value and no test can tell them apart. The rounding is there for floating point: in JavaScript `0.57 * 100` is `56.99999999999999`, which `Math.floor` turns into 56. The mutant is equivalent for today’s data and wrong for a multiplier someone might add tomorrow. The cleaner fix is the one this post recommends for unreachable branches: keep the table in whole percents, so that there is nothing to round. We have not made that change yet.
 
 Two things carry over to any codebase. The probe took minutes, on a laptop that other agents kept busy, so there is no reason to wait for a full mutation setup before asking the question on the code that matters most. And the gap it found is a boundary value, the kind of test that coverage can never ask for, because the line with the `<` runs whether or not anyone tests the edge.
 

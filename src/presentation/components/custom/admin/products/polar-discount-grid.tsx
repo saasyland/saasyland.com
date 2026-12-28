@@ -5,7 +5,7 @@ import { useTranslations } from "use-intl/react"
 
 import { polarDiscountsQuery } from "~/src/integrations/polar/polar.discounts"
 
-import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 
 import { POLAR_DISCOUNT_GRID_ID, usePolarDiscountColumns } from "~/src/presentation/components/custom/admin/products/polar-discount-columns"
 import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"

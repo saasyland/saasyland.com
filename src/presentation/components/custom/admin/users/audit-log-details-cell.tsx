@@ -4,7 +4,7 @@ import { useTranslations } from "use-intl/react"
 
 import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
 
-import { useAuditLogDetails } from "~/src/hooks/use-audit-log-details"
+import { useAuditLogDetails } from "~/src/hooks/admin/use-audit-log-details"
 
 export const AuditLogDetailsCell = ({
   action,
@@ -15,18 +15,18 @@ export const AuditLogDetailsCell = ({
   const t = useTranslations("pages.admin.users.audit-log.table")
   const auditLogDetails = useAuditLogDetails()
 
-  const [summary = "", note = ""] = auditLogDetails({ action, banExpiresAt, banReason, role })
+  const [summary, note] = auditLogDetails({ action, banExpiresAt, banReason, role })
 
-  if (summary === "") {
-    return <span className="text-sm text-muted-foreground">{t("none")}</span>
+  if (summary) {
+    return (
+      <div className="flex max-w-64 min-w-0 flex-col text-sm">
+        <span className="truncate text-foreground" title={summary}>
+          {summary}
+        </span>
+        {note && <span className="truncate text-spec text-muted-foreground">{note}</span>}
+      </div>
+    )
   }
 
-  return (
-    <div className="flex max-w-64 min-w-0 flex-col text-sm">
-      <span className="truncate text-foreground" title={summary}>
-        {summary}
-      </span>
-      {note !== "" && <span className="truncate text-spec text-muted-foreground">{note}</span>}
-    </div>
-  )
+  return <span className="text-sm text-muted-foreground">{t("none")}</span>
 }

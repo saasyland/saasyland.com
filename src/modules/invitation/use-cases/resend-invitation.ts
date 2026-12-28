@@ -6,7 +6,7 @@ import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.m
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { foundRow } from "~/src/modules/_core/utils/rows"
-import { INVITATION_MUTATION_KEYS, INVITATION_RATE_LIMIT } from "~/src/modules/invitation/invitation.constants"
+import { INVITATION } from "~/src/modules/invitation/invitation.constants"
 import { invitation } from "~/src/modules/invitation/invitation.schema"
 import type { Invitation } from "~/src/modules/invitation/invitation.types"
 import { invitationExpiry, issueInvitationToken, unansweredInvitation } from "~/src/modules/invitation/invitation.utils"
@@ -14,8 +14,8 @@ import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
 import { sendInvitationEmail } from "~/src/modules/invitation/use-cases/send-invitation-email"
 
 export const resendInvitation = createServerFn({ method: "POST" })
-  .middleware([withRateLimit({ ...INVITATION_RATE_LIMIT, kind: "resend-invitation" }), authorized({ user: ["create"] })])
-  .validator((input: Invitation["resendInvitation"]) => invitationZodSchemas.resendInvitation.parse(input))
+  .middleware([withRateLimit({ ...INVITATION.RATE_LIMIT, mutationKey: INVITATION.MUTATION_KEYS.RESEND }), authorized({ user: ["create"] })])
+  .validator((input: Invitation["invitationIdInput"]) => invitationZodSchemas.invitationIdInput.parse(input))
   .handler(async ({ context, data }) => {
     const isOpen = and(eq(invitation.id, data.id), unansweredInvitation)
 
@@ -35,6 +35,6 @@ export const resendInvitation = createServerFn({ method: "POST" })
   })
 
 export const resendInvitationMutation = mutationOptions({
-  mutationFn: (data: Invitation["resendInvitation"]) => resendInvitation({ data }),
-  mutationKey: INVITATION_MUTATION_KEYS.RESEND,
+  mutationFn: (data: Invitation["invitationIdInput"]) => resendInvitation({ data }),
+  mutationKey: INVITATION.MUTATION_KEYS.RESEND,
 })

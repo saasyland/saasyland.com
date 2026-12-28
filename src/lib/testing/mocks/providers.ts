@@ -1,3 +1,5 @@
+import type { Testing } from "~/src/modules/_core/types/testing"
+
 import { ANALYTICS_ENGINE_PROVIDER_DOUBLES } from "~/src/lib/testing/mocks/analytics-engine"
 import { AUTH_PROVIDER_DOUBLES } from "~/src/lib/testing/mocks/auth.providers"
 import { GITHUB_PROVIDER_DOUBLES } from "~/src/lib/testing/mocks/github"
@@ -5,13 +7,7 @@ import { POLAR_PROVIDER_DOUBLES } from "~/src/lib/testing/mocks/polar"
 import { refusalReason } from "~/src/lib/testing/mocks/provider-response"
 import { RESEND_PROVIDER_DOUBLES } from "~/src/lib/testing/mocks/resend"
 
-export interface ProviderDouble {
-  readonly origin: string
-  readonly reset?: () => void
-  readonly respond: (request: Request) => Promise<Response>
-}
-
-const DOUBLES: readonly ProviderDouble[] = [
+const DOUBLES: readonly Testing["providerDouble"][] = [
   ...ANALYTICS_ENGINE_PROVIDER_DOUBLES,
   ...AUTH_PROVIDER_DOUBLES,
   ...GITHUB_PROVIDER_DOUBLES,

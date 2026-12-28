@@ -5,8 +5,8 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { TEXT_SEPARATOR } from "~/src/modules/_core/constants/text"
-import { COURSE_SHOWCASE } from "~/src/modules/course/course.constants"
+import { TEXT } from "~/src/modules/_core/constants/text"
+import { COURSE } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 
 import { showcaseLessonItem, showcaseLessonList } from "~/src/lib/landing/showcase-lessons"
@@ -25,7 +25,7 @@ import { COURSE_SHOWCASE_CLASSES } from "~/src/presentation/styles/classes/landi
 export const ShowcaseCourse = ({ course }: { readonly course: Course["showcase"][number] }): JSX.Element => {
   const t = useTranslations("pages.landing.studio.masterclass")
   const more = course.lessonCount - course.lessons.length
-  const phoneMore = course.lessonCount - Math.min(course.lessons.length, COURSE_SHOWCASE.PHONE_LESSONS)
+  const phoneMore = course.lessonCount - Math.min(course.lessons.length, COURSE.SHOWCASE.PHONE_LESSONS)
 
   return (
     <HighlightItem className={COURSE_SHOWCASE_CLASSES.TILE} id={course.id}>
@@ -37,7 +37,7 @@ export const ShowcaseCourse = ({ course }: { readonly course: Course["showcase"]
           <p className={cn(COURSE_SHOWCASE_CLASSES.KICKER, "text-muted-foreground uppercase")}>
             <span className="max-md:line-clamp-(--kicker-lines)">
               {t(`kinds.${course.kind}`)}
-              {TEXT_SEPARATOR}
+              {TEXT.SEPARATOR}
               {t(`levels.${course.level}`)}
             </span>
           </p>

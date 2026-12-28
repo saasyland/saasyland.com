@@ -12,9 +12,9 @@ metaDescription: "Напишіть хук колонок із фільтрами
 Створіть `<entity>-columns.tsx` поруч з іншими віджетами сторінки. Експортуйте хук, який читає переклади й дані, що їх пропонують фільтри, і повертає мемоізовані колонки. Кожна клітинка — компонент в окремому файлі поруч зі стовпцями, `<entity>-<column>-cell.tsx`, який отримує показуване значення й сам читає свої переклади; стовпець рендерить його зі стрілкової функції, а кілька рядків розмітки без хуків лишаються просто в цій стрілковій функції. З `order-columns.tsx`:
 
 ```tsx title="src/presentation/components/custom/admin/payments/order-columns.tsx"
-const columnHelper = createColumnHelper<DataGridFeatures, OrderRow>()
+const columnHelper = createColumnHelper<Table["features"], Order["listRow"]>()
 
-export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
+export const useOrderColumns = (): Table<Order["listRow"]>["columnDef"][] => {
   const t = useTranslations()
   const discountLabel = useDiscountLabel()
 
@@ -26,7 +26,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
         columnHelper.accessor("placedAt", {
           cell: ({ getValue, row }) => <OrderPlacedCell id={row.original.id} placedAt={getValue()} />,
           header: t("pages.admin.orders.table.headers.placedAt"),
-          meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE }, pinned: DATA_GRID_PIN.START },
+          meta: { filter: { kind: TABLE.FILTER.DATE_RANGE }, pinned: TABLE.PIN.START },
           size: ORDER_COLUMN_SIZES.placedAt,
         }),
         columnHelper.accessor("customerId", {
@@ -36,7 +36,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           id: "customer",
           meta: {
             export: ({ customerId, user }) => (user ? accountText(user) : customerId),
-            filter: { kind: DATA_GRID_FILTER.TEXT },
+            filter: { kind: TABLE.FILTER.TEXT },
           },
           size: ORDER_COLUMN_SIZES.customer,
         }),
@@ -45,7 +45,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           enableSorting: false,
           header: t("pages.admin.orders.table.headers.product"),
           id: "product",
-          meta: { filter: { kind: DATA_GRID_FILTER.MULTI_SELECT, options: products.map(({ id, name }) => ({ label: name, value: id })) } },
+          meta: { filter: { kind: TABLE.FILTER.MULTI_SELECT, options: products.map(({ id, name }) => ({ label: name, value: id })) } },
           size: ORDER_COLUMN_SIZES.product,
         }),
 ```
@@ -55,7 +55,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           cell: ({ getValue }) => <OrderRefundedCell refunded={getValue()} />,
           header: t("pages.admin.orders.table.headers.refundedAmount"),
           id: "refundedAmount",
-          meta: { align: DATA_GRID_ALIGN.END, export: ({ refunded }) => amountWithCode(refunded), hidden: true },
+          meta: { align: TABLE.ALIGN.END, export: ({ refunded }) => amountWithCode(refunded), hidden: true },
           size: ORDER_COLUMN_SIZES.refundedAmount,
         }),
 ```
@@ -103,25 +103,24 @@ const OrdersPage = (): JSX.Element => {
 
 ```ts title="src/modules/order/order.zod.ts"
 const orderFilters = zod.object({
-  country: zod.array(countryCodeField).max(COUNTRY_CODES.length).optional(),
-  customer: searchTextField.optional(),
-  discount: idField.optional(),
-  placedAt: dateRangeField.optional(),
-  product: zod.array(idField).max(MAX_FILTER_VALUES).optional(),
-  status: zod.array(choiceOf(ORDER_STATUSES)).max(ORDER_STATUSES.length).optional(),
-  totalAmount: numberRangeField.optional(),
+  country: zod.array(fieldsZodSchemas.countryCode).max(COUNTRIES.length).optional(),
+  customer: paginationZodSchemas.searchText.optional(),
+  discount: fieldsZodSchemas.id.optional(),
+  placedAt: fieldsZodSchemas.dateRange.optional(),
+  product: zod.array(fieldsZodSchemas.id).max(PAGINATION.MAX_FILTER_VALUES).optional(),
+  status: paginationZodSchemas.choicesFilter(ORDER.STATUSES).optional(),
+  totalAmount: fieldsZodSchemas.numberRange.optional(),
 })
 ```
 
 ```ts title="src/modules/order/order.zod.ts"
-const getOrders = paginationSchema.extend({
+const getOrders = paginationZodSchemas.gridRequest.extend({
   filters: orderFilters.default({}),
-  search: searchTextField.default(""),
-  sorting: sortingOf(ORDER_SORT_COLUMNS),
+  sorting: paginationZodSchemas.sorting(ORDER.SORT_COLUMNS),
 })
 ```
 
-`paginationSchema`, `searchTextField`, `choiceOf` і `sortingOf` беруться з `src/modules/_core/utils/pagination.ts`, обмеження `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` та `MAX_FILTER_VALUES` — з `src/modules/_core/constants/pagination.ts`, а `idField`, `countryCodeField`, `numberRangeField` і `dateRangeField` — з `src/modules/_core/utils/zod-fields.ts`. Сітка використовує ті самі обмеження, тож поле пошуку приймає <RepositoryFact name="dataGridSearchMaxLength" /> символів, а сітка сортує щонайбільше за <RepositoryFact name="dataGridMaxSortedColumns" /> колонками. `getOrders` перетворює кожен фільтр на SQL; діапазон грошових сум порівнює кожне замовлення в його власній валюті через `inMinorUnits`.
+`paginationZodSchemas.pagination`, `paginationZodSchemas.searchText`, `paginationZodSchemas.choicesFilter` і `paginationZodSchemas.sorting` беруться з `src/modules/_core/zod/pagination.ts`, обмеження `PAGINATION.SEARCH_MAX_LENGTH`, `PAGINATION.MAX_SORTED_COLUMNS` та `PAGINATION.MAX_FILTER_VALUES` — з `src/modules/_core/constants/pagination.ts`, а `fieldsZodSchemas.id`, `fieldsZodSchemas.countryCode`, `fieldsZodSchemas.numberRange` і `fieldsZodSchemas.dateRange` — з `src/modules/_core/zod/fields.ts`. Сітка використовує ті самі обмеження, тож поле пошуку приймає <RepositoryFact name="dataGridSearchMaxLength" /> символів, а сітка сортує щонайбільше за <RepositoryFact name="dataGridMaxSortedColumns" /> колонками. `getOrders` перетворює кожен фільтр на SQL; діапазон грошових сум порівнює кожне замовлення в його власній валюті через `inMinorUnits`.
 
 Завантажте першу сторінку заздалегідь у loader маршруту через `context.queryClient.query({ ...getOrdersPageQuery({ pageSize: dataGridPageSize(ORDER_GRID_ID) }), staleTime: "static" })`; перший запит сітки після парсингу дає той самий ключ запиту.
 

@@ -6,32 +6,22 @@ import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
 import { openCheckoutOverlay } from "~/src/integrations/polar/polar.checkout-overlay"
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import type { StartedCheckout } from "~/src/modules/order/order.checkout"
+import type { Order } from "~/src/modules/order/order.types"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Spinner } from "~/src/presentation/components/shadcn/spinner"
 
-interface CheckoutPlace {
-  readonly locale: SupportedLocale
-  readonly returnPath: string
-}
-
-interface CheckoutMutation<Variables> extends Pick<
-  UseMutationOptions<StartedCheckout, Error, Variables>,
-  "mutationFn" | "onError" | "onSuccess"
-> {
-  readonly mutationKey: MutationKey
-}
-
 interface PolarCheckoutButtonProps<Variables> extends PropsWithChildren<Pick<ComponentProps<typeof Button>, "className" | "variant">> {
-  readonly checkout: CheckoutMutation<Variables>
+  readonly checkout: Pick<UseMutationOptions<Order["startedCheckout"], Error, Variables>, "mutationFn" | "onError" | "onSuccess"> & {
+    readonly mutationKey: MutationKey
+  }
   readonly onPaid: (checkoutId: string) => void
-  readonly variables: (place: CheckoutPlace) => Variables
+  readonly variables: (place: { readonly locale: I18n["locale"]; readonly returnPath: string }) => Variables
 }
 
 export const PolarCheckoutButton = <Variables,>({

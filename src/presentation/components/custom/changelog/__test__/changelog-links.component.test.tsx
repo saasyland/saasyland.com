@@ -5,7 +5,8 @@ import { IntlProvider } from "use-intl"
 import { describe, expect, it } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
@@ -23,16 +24,16 @@ const renderLinks = ({
   locale = I18N.DEFAULT_LOCALE,
   props,
 }: {
-  readonly locale?: SupportedLocale
+  readonly locale?: I18n["locale"]
   readonly props: ComponentProps<typeof ChangelogLinks>
 }) =>
   render(
-    <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone="UTC">
+    <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone={I18N.DEFAULT_TIMEZONE}>
       <ChangelogLinks {...props} />
     </IntlProvider>,
   )
 
-describe("ChangelogLinks", () => {
+describe(ChangelogLinks, () => {
   it("links an entry to the pull request it came from, named for screen readers", () => {
     renderLinks({ props: { pullRequest: PULL_REQUEST } })
 
@@ -74,7 +75,7 @@ describe("ChangelogLinks", () => {
 
   it("renders each link bare, with only its address and its name, and leaves the styling to the list of days around it", () => {
     render(
-      <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
+      <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone={I18N.DEFAULT_TIMEZONE}>
         <ChangelogDays>
           <ul>
             <li>

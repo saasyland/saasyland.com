@@ -63,9 +63,7 @@ const builderOf = ({ clientInput, root }: { readonly clientInput: string; readon
     build: { assetsInlineLimit: 0 },
     builder: {
       buildApp: async (builder) => {
-        for (const environment of Object.values(builder.environments)) {
-          await builder.build(environment)
-        }
+        await Array.fromAsync(Object.values(builder.environments), (environment) => builder.build(environment))
       },
 
       sharedPlugins: true,

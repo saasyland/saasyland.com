@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm"
 import { describe, expect, it } from "vite-plus/test"
 
 import { browserHeaders, signIn, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
-import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -46,7 +46,7 @@ describe("auth account linking", () => {
 
     const accounts = await auth.api.listUserAccounts({ headers })
 
-    expect(accounts.map(({ providerId }) => providerId)).toStrictEqual([AUTH_PROVIDER.CREDENTIAL])
+    expect(accounts.map(({ providerId }) => providerId)).toStrictEqual([AUTH.PROVIDER.CREDENTIAL])
   })
 
   it("requires a session before listing linked accounts", async () => {

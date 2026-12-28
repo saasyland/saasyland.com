@@ -1,12 +1,12 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router"
 
 import { changelogPageOf, changelogPagePath } from "~/src/integrations/fumadocs/fumadocs.changelog-page"
-import { docsHead } from "~/src/integrations/fumadocs/fumadocs.docs"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
 
 import { docsPageLink } from "~/src/lib/docs/docs-link"
+import { pageHead } from "~/src/lib/seo/page-head"
 
 import { DocsNotFound } from "~/src/presentation/components/custom/docs/docs-not-found"
 
@@ -18,12 +18,12 @@ export const Route = createFileRoute("/_site/docs/project/changelog/$day")({
     if (days.includes(params.day)) {
       const page = changelogPageOf(days.indexOf(params.day))
 
-      throw redirect({ ...docsPageLink(changelogPagePath(page)), hash: params.day, statusCode: HTTP_STATUS.MOVED_PERMANENTLY })
+      throw redirect({ ...docsPageLink(changelogPagePath(page)), hash: params.day, statusCode: HTTP.STATUS.MOVED_PERMANENTLY })
     }
 
     throw notFound()
   },
 
-  head: docsHead,
+  head: pageHead,
   notFoundComponent: DocsNotFound,
 })

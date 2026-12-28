@@ -4,20 +4,20 @@ import { QueryClient } from "@tanstack/react-query"
 import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl/react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { licenseRow } from "~/src/modules/license/__test__/fixtures/license-row"
-import { LICENSE_KEY_WAIT_MS, LICENSE_QUERY_KEYS, LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { controlTimers, passTime } from "~/src/lib/testing/lib/clock"
-import { renderWithRouter } from "~/src/lib/testing/lib/render"
+import { renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { LicenseCard } from "~/src/presentation/components/custom/app/license/license-card"
 import { LicenseCommands } from "~/src/presentation/components/custom/app/license/license-commands"
@@ -56,13 +56,18 @@ const renderCard = ({
 }) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   queryClient.setQueryData(currentLicenseQuery.queryKey, { license })
-  queryClient.setQueryData(LICENSE_QUERY_KEYS.KEY, { isPending, key })
+  queryClient.setQueryData(LICENSE.QUERY_KEYS.KEY, { isPending, key })
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture())
 
   return renderWithRouter({
     queryClient,
     ui: (
-      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+      <IntlProvider
+        formats={I18N.FORMATS}
+        locale={I18N.SUPPORTED_LOCALE.EN_US}
+        messages={getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)}
+        timeZone={I18N.DEFAULT_TIMEZONE}
+      >
         {ui}
       </IntlProvider>
     ),
@@ -72,10 +77,6 @@ const renderCard = ({
 beforeEach(() => {
   currentLicenseMock.mockReset().mockResolvedValue({ license: licenseRow() })
   licenseKeyMock.mockReset().mockResolvedValue({ isPending: false, key: LICENSE_KEY })
-})
-
-afterEach(() => {
-  vi.useRealTimers()
 })
 
 describe("licence cards", () => {
@@ -106,7 +107,7 @@ describe("licence cards", () => {
   })
 
   it("names the tier and its machine limit beside the invoices", () => {
-    renderCard({ key: LICENSE_KEY, license: licenseRow({ tier: LICENSE_TIER.CORE }), ui: <LicenseDetails /> })
+    renderCard({ key: LICENSE_KEY, license: licenseRow({ tier: LICENSE.TIER.CORE }), ui: <LicenseDetails /> })
 
     expect(screen.getByText(pagesLicenseMessages.details.limit)).toBeVisible()
     expect(screen.getByText(pricingMessages.tiers.core.name)).toBeVisible()
@@ -114,7 +115,7 @@ describe("licence cards", () => {
   })
 
   it("leaves the commands out of a refunded licence", () => {
-    const { container } = renderCard({ isPending: true, license: licenseRow({ status: LICENSE_STATUS.REFUNDED }), ui: <LicenseCommands /> })
+    const { container } = renderCard({ isPending: true, license: licenseRow({ status: LICENSE.STATUS.REFUNDED }), ui: <LicenseCommands /> })
 
     expect(container).toBeEmptyDOMElement()
   })
@@ -127,7 +128,7 @@ describe("licence cards", () => {
 
     await expect(screen.findByText(pagesLicenseMessages.pending)).resolves.toBeVisible()
 
-    await passTime(LICENSE_KEY_WAIT_MS)
+    await passTime(LICENSE.KEY.WAIT_MS)
 
     await expect(screen.findByRole("button", { name: pagesLicenseMessages.keyDelayed.retry })).resolves.toBeVisible()
   })

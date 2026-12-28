@@ -1,50 +1,37 @@
 import type { JSX } from "react"
 
-import { createTranslator } from "use-intl"
+import { useTranslations } from "use-intl"
 
-import { EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.constants"
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
-import type emailMessages from "~/messages/en-US/emails.change-email-confirmation-email.json"
+import type { User } from "~/src/modules/user/user.types"
+
 import { APP_NAME } from "~/src/presentation/branding"
-import { EmailActionLayout } from "~/src/presentation/emails/_components/email-action-layout"
+import { EmailBrandHeader } from "~/src/presentation/emails/_components/email-brand-header"
+import { EmailButton } from "~/src/presentation/emails/_components/email-button"
+import { EmailFallbackLink } from "~/src/presentation/emails/_components/email-fallback-link"
+import { EmailHeading } from "~/src/presentation/emails/_components/email-heading"
+import { EmailLayout } from "~/src/presentation/emails/_components/email-layout"
 import { EmailText } from "~/src/presentation/emails/_components/email-text"
-
-export const CHANGE_EMAIL_CONFIRMATION_NAMESPACE = "emails.change-email-confirmation-email"
 
 interface ChangeEmailConfirmationEmailProps {
   readonly confirmUrl: string
-  readonly locale: SupportedLocale
-  readonly messages: typeof emailMessages
-  readonly name: string
-  readonly newEmail: string
+  readonly name: User["select"]["name"]
+  readonly newEmail: User["select"]["email"]
 }
 
-export const ChangeEmailConfirmationEmail = ({
-  messages,
-  confirmUrl,
-  locale,
-  name,
-  newEmail,
-}: Readonly<ChangeEmailConfirmationEmailProps>): JSX.Element => {
-  const t = createTranslator({
-    locale,
-    messages: { emails: { "change-email-confirmation-email": messages } },
-    namespace: CHANGE_EMAIL_CONFIRMATION_NAMESPACE,
-  })
+export const ChangeEmailConfirmationEmail = ({ confirmUrl, name, newEmail }: ChangeEmailConfirmationEmailProps): JSX.Element => {
+  const t = useTranslations("emails.change-email-confirmation-email")
 
   return (
-    <EmailActionLayout
-      action={t("button")}
-      expiry={t("expiry", { hours: EMAIL_LINK_LIFETIME_HOURS })}
-      fallback={t("fallback")}
-      footer={t("footer")}
-      heading={t("heading")}
-      lang={locale}
-      preview={t("preview", { appName: APP_NAME })}
-      url={confirmUrl}
-    >
+    <EmailLayout preview={t("preview", { appName: APP_NAME })}>
+      <EmailBrandHeader />
+      <EmailHeading>{t("heading")}</EmailHeading>
       <EmailText variant="lead">{t("body", { name, newEmail })}</EmailText>
-    </EmailActionLayout>
+      <EmailButton href={confirmUrl}>{t("button")}</EmailButton>
+      <EmailText variant="note">{t("expiry", { hours: AUTH.EMAIL_LINK_LIFETIME_HOURS })}</EmailText>
+      <EmailFallbackLink url={confirmUrl}>{t("fallback")}</EmailFallbackLink>
+      <EmailText variant="footer">{t("footer")}</EmailText>
+    </EmailLayout>
   )
 }

@@ -60,6 +60,4 @@ export const ORDERS = [
   },
 ] as const
 
-export type Order = (typeof ORDERS)[number]
-
 export const ORDERS_TOTAL = 486

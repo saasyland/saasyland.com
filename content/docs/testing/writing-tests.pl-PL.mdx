@@ -17,27 +17,23 @@ beforeEach(async () => {
   await db.delete(category)
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe("create-category", () => {
+describe("createCategory", () => {
   it("stores the category an admin creates, with the table's defaults", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN })
+    signInAs({ role: AUTH.ROLE.ADMIN })
 
     const created = await executeMutation({ options: createCategoryMutation, variables: VARIABLES })
 
     expect(created).toMatchObject({
       ...VARIABLES,
       description: "",
-      icon: CATEGORY_ICON.FOLDER_OPEN,
-      visibility: CATEGORY_VISIBILITY.PUBLIC,
+      icon: CATEGORY.ICON.FOLDER_OPEN,
+      visibility: CATEGORY.VISIBILITY.PUBLIC,
     })
     await expect(db.select().from(category)).resolves.toStrictEqual([created])
   })
 
   it("refuses a customer and stores nothing", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER })
+    signInAs({ role: AUTH.ROLE.CUSTOMER })
 
     await expect(executeMutation({ options: createCategoryMutation, variables: VARIABLES })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
     await expect(db.select().from(category)).resolves.toStrictEqual([])
@@ -53,7 +49,7 @@ describe("create-category", () => {
 
 Przypadek użycia wykonuje swoje instrukcje na bazie D1 w pamięci. Test najpierw opróżnia tabelę, bo wiersze zostają między testami, wstawia przez `db` to, czego potrzebuje, i odczytuje wiersze z powrotem, więc nie przechodzi, gdy instrukcja zapisze złe wartości albo trafi w niewłaściwe wiersze. Zamockowane `db` pokazuje tylko, które metody wywołano, a `src/__test__/database-mocks.test.ts` kończy się błędem, gdy test je zawiera. Aby sprawdzić awarię, spraw, by jedno wywołanie się nie powiodło: `vi.spyOn(db, "batch").mockRejectedValueOnce(new Error("D1 unavailable"))`.
 
-Testuj każdy wynik przypadku użycia: sukces, każdy kod `AppError`, brak sesji i brak uprawnienia. Wartości domenowe i kody błędów pochodzą z ich stałych (`ROLE_CODES`, `ERROR_CODES`), nigdy z powtarzanych napisów.
+Testuj każdy wynik przypadku użycia: sukces, każdy kod `AppError`, brak sesji i brak uprawnienia. Wartości domenowe i kody błędów pochodzą z ich stałych (`AUTH.ROLE`, `ERROR_CODES`), nigdy z powtarzanych napisów.
 
 ## Przetestuj wywołania Resend i Polara
 
@@ -61,10 +57,10 @@ Nie mockuj SDK Resend ani Polara. Wywołaj kod, który wysyła żądanie, i spra
 
 ```ts
 const buyer = await signUpAndVerify()
-const order = await paidOrder({ buyer, tier: LICENSE_TIER.COMPLETE })
+const order = await paidOrder({ buyer, tier: LICENSE.TIER.COMPLETE })
 
-expect(await deliver({ data: order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })).toBe(HTTP_STATUS.OK)
-expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.COMPLETE })
+expect(await deliver({ data: order, type: LICENSE.WEBHOOK_EVENTS.onOrderPaid })).toBe(HTTP.STATUS.OK)
+expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE.STATUS.ACTIVE, tier: LICENSE.TIER.COMPLETE })
 ```
 
 `paidOrder` tworzy sesję płatności przez prawdziwe `startCheckout` i opłaca ją w atrapie. `deliver` podpisuje zdarzenie przez `signedPolarWebhook` z `lib/polar.ts`, wysyła je do endpointu Polara w Better Auth i zwraca status odpowiedzi, więc wykonują się weryfikacja podpisu, wtyczka i handlery z `license.webhooks.ts`. Aby sprawdzić, jak aplikacja radzi sobie z awarią dostawcy, odpowiedz na pojedyncze żądanie błędem dostawcy, tak jak robi to `resend.utils.test.ts`: `vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(Response.json(error, { status }))`.
@@ -77,7 +73,7 @@ Zestawy testów uwierzytelniania działają na prawdziwym `auth` z `auth.server.
 
 ## Przetestuj komponent
 
-Testy komponentów renderują z prawdziwymi komunikatami z `messages/en-US`, mockują moduł przypadku użycia, który dostarcza opcje mutacji, i sterują interfejsem przez Testing Library oraz `userEvent`. W stanach oczekiwania wstrzymaj mockowane żądanie przez `Promise.withResolvers()`, sprawdź interfejs oczekiwania, a potem rozwiąż żądanie wewnątrz `act` i sprawdź interfejs spoczynkowy. Komponent, który zmienia się po upływie czasu, testuje się za pomocą `controlTimers()` z `src/lib/testing/lib/clock.ts`, które podmienia timery na czas tego jednego testu i zwraca `userEvent`, który je przesuwa, oraz `passTime(ms)`, które przesuwa zegar wewnątrz `act`, a nigdy czekając w czasie rzeczywistym. Pola wypełnia się przez `fill` z `src/lib/testing/lib/fill.ts`. `QueryClient` w teście trasy utrzymuje dane pobrane przez loader jako świeże (`staleTime: Infinity`), więc szybkość renderowania na danym komputerze nigdy nie wpływa na to, ile razy wykona się zapytanie. Kompletnym przykładem jest `src/presentation/components/custom/newsletter/__test__/newsletter-form.component.test.tsx`. Test trasy przekazuje trasie dane loadera, a test `node` pokrywa loader przez `getRouter()`: `src/routes/__test__/marketing-routes.component.test.tsx` i `marketing-loaders.test.ts` to dwie połowy.
+Testy komponentów renderują z prawdziwymi komunikatami z `messages/en-US`, mockują moduł przypadku użycia, który dostarcza opcje mutacji, i sterują interfejsem przez Testing Library oraz `userEvent`. W stanach oczekiwania wstrzymaj mockowane żądanie przez `Promise.withResolvers()`, sprawdź interfejs oczekiwania, a potem rozwiąż żądanie wewnątrz `act` i sprawdź interfejs spoczynkowy. Komponent, który zmienia się po upływie czasu, testuje się za pomocą `controlTimers()` z `src/lib/testing/lib/clock.ts`, które podmienia timery na czas tego jednego testu i zwraca `userEvent`, który je przesuwa, oraz `passTime(ms)`, które przesuwa zegar wewnątrz `act`, a nigdy czekając w czasie rzeczywistym. Pola wypełnia się przez `fill` z `src/lib/testing/lib/fill.ts`. `QueryClient` w teście trasy utrzymuje dane pobrane przez loader jako świeże (`staleTime: Infinity`), więc szybkość renderowania na danym komputerze nigdy nie wpływa na to, ile razy wykona się zapytanie. Kompletnym przykładem jest `src/presentation/components/custom/newsletter/__test__/newsletter-form.component.test.tsx`. Test trasy otwiera stronę na prawdziwym drzewie tras przez `renderPage` z `src/lib/testing/render/page.tsx`, a test `node` pokrywa jej loader i head przez `openPage` z `src/lib/testing/lib/page.ts`: `src/routes/__test__/marketing-routes.component.test.tsx` i `public-pages.test.tsx` to dwie połowy.
 
 ## Testy na obciążonej maszynie
 
@@ -85,10 +81,11 @@ Limit czasu Vitest i jednosekundowy limit `waitFor` i `findBy*` liczą czas rzec
 
 - **Sprawdzenie wielu plików to jeden test na plik.** `check-content.test.ts` uruchamia `pageProblems` dla każdej angielskiej strony przez `it.each(sourcePages())`, a każda rozbieżność wskazuje swoją stronę.
 - **To, na co komponent czeka w Suspense, ładuje się przed jego renderowaniem**, tak jak robią to `preloadNamespaces` z tłumaczeniami i `TimeSeriesBars.preload()` z wykresem ładowanym na żądanie w `revenue-chart.component.test.tsx`. Gdy test dotyczy samego ładowania, rozwiązuje je wewnątrz `act`, jak `translations-provider.component.test.tsx`: treść wznowiona poza `act` pojawia się dopiero po opóźnieniu, z jakim React ją odsłania, na prawdziwym zegarze, a test musi na nią czekać, odpytując DOM.
-- **Test podmienia moduł raz, zamiast ponownie importować komponent.** `affiliate-referral.component.test.tsx` raz mockuje `AFFILIATE_PROGRAM` i ustawia go w każdym teście. Ponowny import komponentu po `vi.resetModules()` wykonuje od nowa cały jego graf importów wewnątrz testu.
+- **Test podmienia moduł raz, zamiast ponownie importować komponent.** `affiliate-referral.component.test.tsx` raz mockuje `AFFONSO.PROGRAM` i ustawia go w każdym teście. Ponowny import komponentu po `vi.resetModules()` wykonuje od nowa cały jego graf importów wewnątrz testu.
 - **Fixtury, które czyta każdy test, tworzy się raz na plik**, jak komunikaty z `getTestMessages`.
 - **Formularz wypełnia się przez `user.paste`, chyba że testowanym zachowaniem są naciśnięcia klawiszy.** `fill` z `src/lib/testing/lib/fill.ts` klika pole i wkleja tekst; `user.type` uruchamia walidację i renderowanie formularza dla każdego znaku.
-- **Test, który czeka na opóźnienie po wpisaniu tekstu albo na kolejne odpytanie serwera, przesuwa zegar, zamiast czekać.** `controlTimers()` z `src/lib/testing/lib/clock.ts` podmienia timery na czas tego jednego testu, a one dalej biegną razem z czasem rzeczywistym; `passTime(ms)` przesuwa zegar wewnątrz `act` o stałą samego komponentu, tak jak robią to wyszukiwanie w `DataGrid` z `DATA_GRID_TYPING_DELAY_MS` i strona licencji z `LICENSE_POLL_MS.KEY`. Test, który czeka na prawdziwe opóźnienie, spędza ten czas bezczynnie, a obciążona maszyna jeszcze go wydłuża.
+- **Test, który czeka na opóźnienie po wpisaniu tekstu albo na kolejne odpytanie serwera, przesuwa zegar, zamiast czekać.** `controlTimers()` z `src/lib/testing/lib/clock.ts` podmienia timery na czas tego jednego testu, a one dalej biegną razem z czasem rzeczywistym; `passTime(ms)` przesuwa zegar wewnątrz `act` o stałą samego komponentu, tak jak robią to wyszukiwanie w `DataGrid` z `TABLE.TYPING_DELAY_MS` i strona licencji z `LICENSE.POLL_MS.KEY`. Test, który czeka na prawdziwe opóźnienie, spędza ten czas bezczynnie, a obciążona maszyna jeszcze go wydłuża.
+- **Test czeka na ostatni krok akcji, a resztę sprawdza po nim.** Akcja, która otwiera inną stronę, a potem pokazuje komunikat, kończy się wraz z pojawieniem się komunikatu; tak czeka na niego `app-layout.component.test.tsx` po wylogowaniu. Test, który czeka na nowy adres, na obciążonej maszynie odczytuje komunikat za wcześnie.
 - **Długą listę opcji da się tanio renderować ponownie.** Combobox stref czasowych w `preferences-card.tsx` przekazuje swoje opcje do `ComboboxList` jako zmemoizowane `items`, więc React Aria używa ich ponownie, gdy formularz renderuje się od nowa.
 
 ## Testy w przeglądarce
@@ -103,6 +100,41 @@ bun run test:e2e:ui
 ```
 
 Testowy Worker instaluje te same atrapy dostawców i zapisuje wysłane e-maile, więc test może odczytać link weryfikacyjny z `/__test/emails?to=<address>`. `deliverPaidOrder` z `e2e/fixtures/license.ts` wysyła kompletne zdarzenie `order.paid`, podpisane tak jak zdarzenia w testach integracyjnych. [Testy w przeglądarce](/docs/testing/browser-tests) opisują konfigurację, porty, strukturę plików i testy wizualne.
+
+## Wspólne funkcje pomocnicze [#shared-helpers]
+
+Użyj ich, zanim napiszesz własną. Funkcja pomocnicza potrzebna tylko jednemu modułowi zostaje w `__test__/fixtures/` tego modułu.
+
+| Funkcja dla Vitest                                         | Plik w `src/lib/testing/`                                                       | Do czego służy                                                                          |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `executeQuery`, `executeMutation`                          | `lib/query.ts`                                                                  | uruchamia opcje zapytania lub mutacji w nowym `QueryClient`                             |
+| `signInAs`, `signOut`, `visitAs`                           | `lib/session.ts`                                                                | ustawia sesję testu                                                                     |
+| `openPage`, `createPage`, `leafMatch`                      | `lib/page.ts`                                                                   | wczytuje trasę prawdziwego drzewa tras bez renderowania                                 |
+| `renderPage`                                               | `render/page.tsx`                                                               | renderuje taką trasę                                                                    |
+| `renderWithRouter`                                         | `render/render.tsx`                                                             | renderuje komponent z routerem i `QueryClient`                                          |
+| `TestMessages`                                             | `render/test-messages.tsx`                                                      | daje komponentowi jego teksty                                                           |
+| `controlTimers`, `passTime`                                | `lib/clock.ts`                                                                  | przesuwa zegar                                                                          |
+| `fill`                                                     | `lib/fill.ts`                                                                   | wypełnia pole przez wklejenie                                                           |
+| `present`                                                  | `lib/present.ts`                                                                | kończy test błędem, gdy brakuje potrzebnej wartości                                     |
+| `insertEach`                                               | `lib/d1.ts`                                                                     | wstawia wiersze startowe, po jednej instrukcji na wiersz, w ramach limitu parametrów D1 |
+| `flushWaitUntil`                                           | `mocks/cloudflare.ts`                                                           | czeka na pracę, którą żądanie zostawiło w tle                                           |
+| `reportIntersection`, `reportSizes`, `reportElementSize`   | `lib/intersection-observer.ts`, `lib/resize-observer.ts`, `lib/element-size.ts` | zgłasza to, czego jsdom nie potrafi zmierzyć                                            |
+| `stubMatchMedia`, `stubIdleCallback`, `stubAnimationFrame` | `lib/match-media.ts`, `lib/idle-callback.ts`, `lib/animation-frame.ts`          | steruje media queries, wywołaniami w czasie bezczynności i klatkami animacji            |
+| `markupOf`, `busyMarkup`                                   | `lib/skeleton.ts`                                                               | odczytuje znaczniki stanu oczekiwania                                                   |
+
+| Funkcja dla przeglądarki                   | Plik w `e2e/`                                                | Do czego służy                                                                                    |
+| ------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `test`, `expect`                           | `fixtures/test.ts`                                           | start od podstawowego testu z `appPage`, `landingPage`, `pageWithoutJavaScript` i `readClipboard` |
+| `test` + `authPage`                        | `fixtures/auth.ts`                                           | logowanie przez stronę logowania                                                                  |
+| `signUpBuyer`                              | `fixtures/buyer.ts`                                          | utworzenie klienta należącego tylko do testu                                                      |
+| `getSentEmails`, `latestEmail`, `linkTo`   | `fixtures/emails.ts`                                         | odczyt e-maili przechwyconych przez testowego Workera                                             |
+| `buyLicense`, `deliverPaidOrder`           | `fixtures/license.ts`                                        | zakup licencji podpisanymi webhookami                                                             |
+| `waitForHydration`                         | `fixtures/hydration.ts`                                      | czekanie, aż React zhydratuje element                                                             |
+| `holdServerFunctions`, `holdClientScripts` | `fixtures/server-functions.ts`, `fixtures/client-scripts.ts` | wstrzymywanie żądań, żeby zobaczyć stan oczekiwania                                               |
+| `openDevice`                               | `fixtures/devices.ts`                                        | otwarcie drugiego urządzenia                                                                      |
+| `boxOf`                                    | `fixtures/box.ts`                                            | pomiar położenia elementu                                                                         |
+
+Każdy test korzystający z podstawowego `test` kończy się też błędem, bez dodatkowego kodu, gdy strona łamie swoją Content Security Policy, wysyła Permissions-Policy, której przeglądarka nie rozpoznaje, albo zapisuje w logu błąd tłumaczenia.
 
 ## Powiązane strony
 

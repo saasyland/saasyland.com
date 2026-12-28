@@ -1,14 +1,12 @@
 import { mkdtempDisposable } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { extname, join } from "node:path"
-import * as zod from "zod"
 
 import { d1Database } from "~/src/integrations/cloudflare-d1/d1.database"
 import { deleteObject, downloadObject } from "~/src/integrations/cloudflare-r2/r2.objects"
 import { bucketName } from "~/src/integrations/cloudflare-workers/workers.config"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
-import { VIDEO_UPLOAD_FAILURE, VIDEO_UPLOAD_STATUS } from "~/src/modules/video-upload/video-upload.constants"
+import { VIDEO_UPLOAD } from "~/src/modules/video-upload/video-upload.constants"
 import {
   encodingStatusQuery,
   failEncodingQuery,
@@ -16,11 +14,10 @@ import {
   queuedUploadsQuery,
   startEncodingQuery,
 } from "~/src/modules/video-upload/video-upload.encoder"
-import { videoTitle } from "~/src/modules/video-upload/video-upload.files"
 import type { VideoUpload } from "~/src/modules/video-upload/video-upload.types"
-import { MEDIA_BINDING } from "~/src/modules/video/video.constants"
+import { videoTitle } from "~/src/modules/video-upload/video-upload.utils"
+import { VIDEO } from "~/src/modules/video/video.constants"
 import {
-  type EncodingPlan,
   UnreadableVideoError,
   encodeRecording,
   encodingSummary,
@@ -28,19 +25,21 @@ import {
   removeVideoFiles,
   uploadVideoFiles,
 } from "~/src/modules/video/video.pipeline"
+import type { Video } from "~/src/modules/video/video.types"
 import { videoZodSchemas } from "~/src/modules/video/video.zod"
 
 import { attemptAsync } from "~/src/lib/errors/result"
 import { scriptArguments } from "~/src/lib/programs/executables"
 
+import { scriptsZodSchemas } from "~/scripts/scripts.zod"
 import { APP_SLUG } from "~/src/presentation/branding"
 
-const [environment] = zod.tuple([zod.enum(ENVIRONMENT)]).parse(scriptArguments())
-const bucket = bucketName({ binding: MEDIA_BINDING, mode: environment })
+const [environment] = scriptsZodSchemas.environmentArgument.parse(scriptArguments())
+const bucket = bucketName({ binding: VIDEO.MEDIA.BINDING, mode: environment })
 const database = d1Database(environment)
 const uploads = await queuedUploadsQuery(database)
 
-const plannedEncoding = async (input: string): Promise<EncodingPlan> => {
+const plannedEncoding = async (input: string): Promise<Video["encodingPlan"]> => {
   const plan = await planEncoding(input)
   console.log(encodingSummary(plan))
 
@@ -50,7 +49,7 @@ const plannedEncoding = async (input: string): Promise<EncodingPlan> => {
 const isStillWanted = async (uploadId: VideoUpload["select"]["id"]): Promise<boolean> => {
   const [upload] = await encodingStatusQuery({ database, uploadId })
 
-  return upload?.status === VIDEO_UPLOAD_STATUS.ENCODING
+  return upload?.status === VIDEO_UPLOAD.STATUS.ENCODING
 }
 
 const encodeUpload = async (upload: (typeof uploads)[number]): Promise<void> => {
@@ -95,7 +94,7 @@ const encode = async (upload: (typeof uploads)[number]): Promise<void> => {
     return
   }
 
-  const failure = encoded.error instanceof UnreadableVideoError ? VIDEO_UPLOAD_FAILURE.UNREADABLE : VIDEO_UPLOAD_FAILURE.ENCODING
+  const failure = encoded.error instanceof UnreadableVideoError ? VIDEO_UPLOAD.FAILURE.UNREADABLE : VIDEO_UPLOAD.FAILURE.ENCODING
   console.error(`Could not encode ${upload.fileName}`, encoded.error)
   await failEncodingQuery({ database, failure, uploadId: upload.id })
 }

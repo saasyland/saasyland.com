@@ -4,16 +4,16 @@ import { createServerFn } from "@tanstack/react-start"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
-import { USER_MUTATION_KEYS } from "~/src/modules/user/user.constants"
+import { USER } from "~/src/modules/user/user.constants"
 import type { User } from "~/src/modules/user/user.types"
 import { userZodSchemas } from "~/src/modules/user/user.zod"
 
 export const deleteUser = createServerFn({ method: "POST" })
   .middleware([authorized({ user: ["delete"] })])
-  .validator((input: User["deleteUser"]) => userZodSchemas.deleteUser.parse(input))
+  .validator((input: User["userIdInput"]) => userZodSchemas.userIdInput.parse(input))
   .handler(({ context, data }) => auth.api.removeUser({ body: data, headers: context.requestHeaders }))
 
 export const deleteUserMutation = mutationOptions({
-  mutationFn: (data: User["deleteUser"]) => deleteUser({ data }),
-  mutationKey: USER_MUTATION_KEYS.DELETE,
+  mutationFn: (data: User["userIdInput"]) => deleteUser({ data }),
+  mutationKey: USER.MUTATION_KEYS.DELETE,
 })

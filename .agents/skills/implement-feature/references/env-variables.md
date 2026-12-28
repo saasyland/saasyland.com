@@ -14,8 +14,8 @@ Prepare a new secret or Worker variable in `cloudflare.config.ts`, the environme
 ## Steps
 
 - Add a variable only when the task needs one. `cloudflare.config.ts`, `.env*` and anything that reads a secret are under human review, so a person reads them, and the server code that reads the new secret, before the merge.
-- Decide what the value is. A value that must stay private is a secret, `bindings.secret()`; a public value that only some modes set, such as `AFFONSO_PROGRAM_ID`, is a text value; a value that is the same everywhere is code, in `src/presentation/branding/index.ts` or `src/data/`, not a variable.
-- Add a secret to `SECRETS` in `cloudflare.config.ts`, which the Worker of every mode spreads, the same key with an empty value to `.env.example`, and a dummy value to `.env.test`, which is committed and must hold every secret of the test Worker; a real value never goes there.
+- Decide what the value is. A value that must stay private is a secret, `bindings.secret()`; a public value that only some modes set, such as `AFFONSO_PROGRAM_ID`, is a text value; a value that is the same everywhere is code, in `src/presentation/branding/index.ts` or a constants file, not a variable.
+- Add a secret to the bindings in `cloudflare.config.ts`, which every mode declares, the same key with an empty value to `.env.example`, and a dummy value to `.env.test`, which is committed and must hold every secret of the test Worker; a real value never goes there.
 - Run `bun run typegen`, which writes the Worker's types to `.cloudflare/types/` (ignored by Git), so `env` knows the new key.
 - Read the value only in server code, with `import { env } from "cloudflare:workers"` in a file that imports `@tanstack/react-start/server-only`, as `resend.config.ts` does. Give it no `VITE_` prefix: Vite ships those values to the browser.
 - Describe the key in the Variables section of `content/docs/reference/environment.<locale>.mdx` in every locale, whose table prints itself from `cloudflare.config.ts`, and add it to the README's "Environment files" table.

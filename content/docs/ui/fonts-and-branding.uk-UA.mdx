@@ -10,22 +10,24 @@ Geist і Geist Mono розміщено в `public/fonts` як змінні пі�
 
 ## Попереднє завантаження
 
-`LOCALE_FONTS` у `src/modules/_core/constants/fonts.ts` називає файли шрифтів, потрібні сторінці кожною мовою від самого початку:
+`FONTS.LOCALE_FONTS` у `src/modules/_core/constants/fonts.ts` називає файли шрифтів, потрібні сторінці кожною мовою від самого початку:
 
 ```ts title="src/modules/_core/constants/fonts.ts"
-const LATIN_FONTS = [FONT_FILES.GEIST_LATIN, FONT_FILES.GEIST_MONO_LATIN] as const
+const LATIN_FONTS = [FILES.GEIST_LATIN, FILES.GEIST_MONO_LATIN] as const
 
-export const LOCALE_FONTS: Record<SupportedLocale, readonly string[]> = {
-  [LOCALE.DE_DE]: LATIN_FONTS,
-  [LOCALE.EN_US]: LATIN_FONTS,
-  [LOCALE.ES_ES]: LATIN_FONTS,
-  [LOCALE.FR_FR]: LATIN_FONTS,
-  [LOCALE.IT_IT]: LATIN_FONTS,
-  [LOCALE.JA_JP]: LATIN_FONTS,
-  [LOCALE.PL_PL]: [...LATIN_FONTS, FONT_FILES.GEIST_LATIN_EXT],
-  [LOCALE.PT_BR]: LATIN_FONTS,
-  [LOCALE.UK_UA]: [...LATIN_FONTS, FONT_FILES.GEIST_CYRILLIC],
-}
+export const FONTS = {
+  FILES,
+  LOCALE_FONTS: {
+    [I18N.SUPPORTED_LOCALE.DE_DE]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.EN_US]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.ES_ES]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.FR_FR]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.IT_IT]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.JA_JP]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.PL_PL]: [...LATIN_FONTS, FILES.GEIST_LATIN_EXT],
+    [I18N.SUPPORTED_LOCALE.PT_BR]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.UK_UA]: [...LATIN_FONTS, FILES.GEIST_CYRILLIC],
+  },
 ```
 
 `fontPreloads` у `src/lib/seo/font-preloads.ts` перетворює їх на попередні завантаження. Кореневий маршрут додає їх як теги `link` після таблиці стилів `globals.css`, а Worker (`src/server.ts`) надсилає ті самі шрифти в заголовку попереднього завантаження `Link` у кожній HTML-відповіді, який Cloudflare повторює як Early Hints. Назви файлів шрифтів — це хеші їхнього вмісту: замінивши шрифт, оновіть і `fonts.css`, і `constants/fonts.ts`.

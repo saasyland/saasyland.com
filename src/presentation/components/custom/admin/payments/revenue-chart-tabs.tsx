@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import type { Period } from "~/src/modules/_core/constants/time-series"
+import type { TimeSeries } from "~/src/modules/_core/types/time-series"
 import type { Order } from "~/src/modules/order/order.types"
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/src/presentation/components/shadcn/tabs"
@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/src/presentation/com
 import { RevenueChartCurrency } from "~/src/presentation/components/custom/admin/payments/revenue-chart-currency"
 
 interface RevenueChartTabsProps extends Pick<Order["revenue"], "currencies"> {
-  readonly period: Period
+  readonly period: TimeSeries["period"]
 }
 
 export const RevenueChartTabs = ({ currencies, period }: RevenueChartTabsProps): JSX.Element => {

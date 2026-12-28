@@ -5,13 +5,11 @@ import { useLocation } from "@tanstack/react-router"
 import { CircleAlert } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { authErrorKey } from "~/src/integrations/better-auth/auth.errors"
-import { settingsSearchSchema } from "~/src/integrations/better-auth/auth.zod"
+import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
-
-import { OAUTH_PROVIDERS } from "~/src/data/auth"
 
 import { Alert, AlertDescription } from "~/src/presentation/components/shadcn/alert"
 
@@ -21,13 +19,13 @@ export const ConnectedAccountsCard = (): JSX.Element => {
   const t = useTranslations("auth")
 
   const accounts = useSuspenseQuery(listAccountsQuery).data
-  const linkError = useLocation({ select: (location) => settingsSearchSchema.parse(location.search).error ?? "" })
+  const linkError = useLocation({ select: (location) => authZodSchemas.settingsSearch.parse(location.search).error })
 
   const isLastMethod = accounts.length === 1
 
   return (
     <>
-      {linkError !== "" && (
+      {linkError && (
         <div className="px-(--card-spacing) py-4">
           <Alert variant="destructive">
             <CircleAlert aria-hidden />
@@ -36,11 +34,11 @@ export const ConnectedAccountsCard = (): JSX.Element => {
         </div>
       )}
       <ul className="divide-y divide-border">
-        {OAUTH_PROVIDERS.map((provider) => (
+        {AUTH.OAUTH.PROVIDERS.map((provider) => (
           <ConnectedAccountRow key={provider.id} provider={provider} />
         ))}
       </ul>
-      {isLastMethod && accounts.some(({ providerId }) => providerId !== AUTH_PROVIDER.CREDENTIAL) && (
+      {isLastMethod && accounts.some(({ providerId }) => providerId !== AUTH.PROVIDER.CREDENTIAL) && (
         <p className="px-(--card-spacing) py-4 text-sm text-pretty text-muted-foreground">{t("security.accounts.lastMethod")}</p>
       )}
     </>

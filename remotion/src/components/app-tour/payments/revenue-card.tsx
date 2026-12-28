@@ -1,3 +1,4 @@
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import { cn } from "../../../lib/cn"
@@ -12,7 +13,7 @@ const REVENUE = [
   0.34, 0.41, 0.38, 0.47, 0.44, 0.52, 0.49, 0.58, 0.55, 0.63, 0.6, 0.71, 0.66, 0.74, 0.7, 0.82, 0.76, 0.85, 0.8, 0.88, 0.84, 0.93, 0.89, 1,
 ] as const
 
-const MONEY = { currency: "USD", style: "currency" } as const
+const MONEY = { currency: DEFAULT_CURRENCY.CODE, style: "currency" } as const
 
 export function RevenueCard() {
   const t = useTranslations()

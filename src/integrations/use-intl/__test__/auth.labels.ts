@@ -1,15 +1,14 @@
-import { ROLE_VALUES } from "~/src/integrations/better-auth/auth.access"
-import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { USER_STATUS } from "~/src/modules/user/user.constants"
-
-import { SETTINGS_TABS } from "~/src/data/auth"
+import { SETTINGS } from "~/src/modules/_core/constants/settings"
+import { USER } from "~/src/modules/user/user.constants"
 
 export const AUTH_LABELS = [
-  { keys: Object.values(AUTH_ERRORS), labels: "auth.errors" },
-  { keys: ROLE_VALUES, labels: "components.custom.settings.account.roles" },
-  { keys: SETTINGS_TABS.map((section) => `${section}.title`), labels: "components.custom.settings.sections" },
-  { keys: SETTINGS_TABS.map((section) => `${section}.description`), labels: "components.custom.settings.sections" },
-  { keys: ROLE_VALUES, labels: "pages.admin.users.filters.role.options" },
-  { keys: Object.values(USER_STATUS), labels: "components.custom.user-status-badge" },
+  { keys: Object.values(AUTH.ERRORS), labels: NAMESPACES.AUTH.ERRORS },
+  { keys: AUTH.ROLES, labels: "components.custom.settings.account.roles" },
+  { keys: SETTINGS.TABS.map((section) => `${section}.title`), labels: "components.custom.settings.sections" },
+  { keys: SETTINGS.TABS.map((section) => `${section}.description`), labels: "components.custom.settings.sections" },
+  { keys: AUTH.ROLES, labels: "pages.admin.users.filters.role.options" },
+  { keys: Object.values(USER.STATUS), labels: NAMESPACES.COMPONENTS.CUSTOM.USER_STATUS_BADGE },
 ]

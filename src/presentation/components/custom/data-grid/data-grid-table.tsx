@@ -4,7 +4,7 @@ import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { isDataColumn } from "~/src/integrations/tanstack-table/table.columns"
 import { narrowGridRule, pinningMinWidth } from "~/src/integrations/tanstack-table/table.pinning"
 
-import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
+import { useDataGridTable } from "~/src/hooks/data-grid/use-data-grid-table"
 
 import { Table, TableBody, TableHeader, TableRow } from "~/src/presentation/components/shadcn/table"
 

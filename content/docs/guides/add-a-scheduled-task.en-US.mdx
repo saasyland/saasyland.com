@@ -19,23 +19,27 @@ Put the work in a function without arguments, beside the code it belongs to, suc
 The Worker loads `workers.scheduled-tasks.ts` on every cold start, and the build fails when that start holds Drizzle or the Resend SDK, so measure first when a task needs one of them ([Keep the Worker's boot graph small](/docs/conventions/performance/worker#keep-the-workers-boot-graph-small)). Import the function at the top of the file and add an element to `SCHEDULED_TASKS`:
 
 ```ts title="src/integrations/cloudflare-workers/workers.scheduled-tasks.ts"
-  { run: refreshStarCount, schedule: REFRESH_SCHEDULE },
+  { run: refreshStarCount, schedule: SCHEDULE.REFRESH.CRON },
 ```
 
 Tasks with the same schedule run at the same time. When one fails, the others still finish, and the run then fails.
 
 ## 3. Give it a schedule
 
-`REFRESH_SCHEDULE` suits a task that can use the same interval (<RepositoryFact name="refreshScheduleHours" unit="hour" />). For another rhythm, add a constant beside it in `src/modules/_core/constants/schedule.ts`:
+`SCHEDULE.REFRESH` suits a task that can use the same interval (<RepositoryFact name="refreshScheduleHours" unit="hour" />). For another rhythm, add a constant beside it in `src/modules/_core/constants/schedule.ts`:
 
 ```ts title="src/modules/_core/constants/schedule.ts"
-export const REFRESH_SCHEDULE = `0 */${REFRESH_SCHEDULE_HOURS} * * *`
+const REFRESH_HOURS = 1
+
+export const SCHEDULE = {
+  REFRESH: { CRON: `0 */${REFRESH_HOURS} * * *`, HOURS: REFRESH_HOURS },
+} as const
 ```
 
 Then add it to `triggers` in `cloudflare.config.ts`, which a person reviews ([Permissions and human review](/docs/agents/human-review)):
 
 ```ts title="cloudflare.config.ts"
-  triggers: [triggers.scheduled({ schedule: REFRESH_SCHEDULE })],
+  triggers: [triggers.scheduled({ schedule: SCHEDULE.REFRESH.CRON })],
 ```
 
 Cloudflare reads a schedule in UTC, and a changed one can take up to 15 minutes to reach every location. A task whose schedule no trigger names never runs.

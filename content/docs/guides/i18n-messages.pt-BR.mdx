@@ -7,12 +7,13 @@ As mensagens usam `use-intl` com sintaxe ICU. Cada namespace é um arquivo JSON 
 
 ## Tipos de namespace
 
-| Namespace                                                          | Carregado por                                                                                                      |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `common`, `components.*`, `dashboard.*`, `errors*`, `navigation.*` | O `beforeLoad` da rota raiz, em todas as páginas                                                                   |
-| `pages.*`                                                          | A rota de página que o declara                                                                                     |
-| Namespaces de layout, como `auth.validations`                      | A rota de layout (`src/routes/auth.tsx`, `admin.tsx`, `app.tsx`, …), que também lista os de outras funcionalidades |
-| `emails.*`                                                         | O caso de uso que envia o e-mail, apenas no servidor                                                               |
+| Namespace                                             | Carregado por                                                                                                      |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `common`, `components.*`, `errors*`, `navigation.*`   | O `beforeLoad` da rota raiz, em todas as páginas, exceto os de `I18N.SIGNED_IN_NAMESPACES`                         |
+| `dashboard.*` e os demais `I18N.SIGNED_IN_NAMESPACES` | As rotas de layout `app` e `admin`                                                                                 |
+| `pages.*`                                             | A rota de página que o declara                                                                                     |
+| Namespaces de layout, como `auth.validations`         | A rota de layout (`src/routes/auth.tsx`, `admin.tsx`, `app.tsx`, …), que também lista os de outras funcionalidades |
+| `emails.*`                                            | O caso de uso que envia o e-mail, apenas no servidor                                                               |
 
 ## Adicione uma chave
 
@@ -20,32 +21,20 @@ Adicione a chave ao mesmo arquivo em todos os idiomas, com a mesma estrutura. `b
 
 ## Adicione um namespace de página
 
-1. Crie `messages/<locale>/pages.<feature>.<page>.json` em todos os idiomas. Todo namespace de página tem `metadata.title` e `metadata.description`; `loadPageMetadata` os lê para o cabeçalho do documento e os formata com o nome da aplicação como `{appName}`.
+1. Crie `messages/<locale>/pages.<feature>.<page>.json` em todos os idiomas. Todo namespace de página tem `metadata.title` e `metadata.description`; `pageHead` os lê para o cabeçalho do documento e os formata com o nome da aplicação como `{appName}`.
 2. Declare-o e carregue-o na rota:
 
 ```tsx title="src/routes/_site._marketing.terms.tsx"
-const NAMESPACE = "pages.legal.terms"
-
 export const Route = createFileRoute("/_site/_marketing/terms")({
   component: TermsPage,
 
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-
-    return { locale, metadata }
-  },
-
-  head: pageHead(ROUTES.TERMS),
+  head: pageHead,
   pendingComponent: LegalPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.LEGAL.TERMS },
 })
 ```
 
-Rotas de layout declaram `const NAMESPACES = [...] as const`, pré-carregam os namespaces no loader e os listam em `staticData`. Um namespace declarado sem arquivo lança `No messages/<locale>/<namespace>.json`.
+Uma rota de layout lista em `staticData.sharedNamespaces` os namespaces que as páginas abaixo dela compartilham. Um namespace declarado sem arquivo lança `messages/<locale>/<namespace>.json does not exist.`
 
 ## Use as mensagens nos componentes
 
@@ -53,7 +42,7 @@ Rotas de layout declaram `const NAMESPACES = [...] as const`, pré-carregam os n
 - Quando um componente precisa de chaves de dois namespaces sem relação, limite `t` ao pai comum deles ou chame `useTranslations()` e use chaves completas, como faz `sign-in-form.tsx`.
 - Os componentes leem suas próprias mensagens; os pais nunca passam rótulos como props.
 - Texto formatado usa `t.rich("key", TAGS)` com o mapa de tags definido como constante no nível do módulo, como `LEGAL_TAGS` em `src/presentation/components/custom/auth/sign-up-consent.tsx`.
-- `getCurrentLocale()` retorna o idioma tanto no servidor quanto no navegador. `useFormatter` formata datas e números para esse idioma, no fuso horário do usuário logado, com os formatos de data nomeados de `I18N.FORMATS`.
+- `getCurrentLocale()` retorna o idioma tanto no servidor quanto no navegador. `useFormat` formata datas e números para esse idioma, no fuso horário do usuário logado, com os formatos de data nomeados de `I18N.FORMATS`.
 
 ## Verifique
 

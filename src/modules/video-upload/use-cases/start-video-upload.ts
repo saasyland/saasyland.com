@@ -9,21 +9,16 @@ import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.m
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { saveUnique } from "~/src/integrations/drizzle-orm/drizzle.errors"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { foundRow } from "~/src/modules/_core/utils/rows"
-import { LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-import {
-  VIDEO_UPLOAD_MUTATION_KEYS,
-  VIDEO_UPLOAD_PART_BYTES,
-  VIDEO_UPLOAD_RATE_LIMIT,
-  VIDEO_UPLOAD_STATUS,
-} from "~/src/modules/video-upload/video-upload.constants"
-import { videoUploadObjectKey } from "~/src/modules/video-upload/video-upload.files"
-import { removeUploadObjects } from "~/src/modules/video-upload/video-upload.objects"
+import { VIDEO_UPLOAD } from "~/src/modules/video-upload/video-upload.constants"
 import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
+import { removeUploadObjects } from "~/src/modules/video-upload/video-upload.server"
 import type { VideoUpload } from "~/src/modules/video-upload/video-upload.types"
+import { videoUploadObjectKey } from "~/src/modules/video-upload/video-upload.utils"
 import { videoUploadZodSchemas } from "~/src/modules/video-upload/video-upload.zod"
 
 const uploadedParts = (parts: VideoUpload["select"]["parts"]): number[] => Object.keys(parts).map(Number)
@@ -35,13 +30,16 @@ const isSameFile = ({
   readonly file: Pick<VideoUpload["select"], "fileName" | "lastModified" | "sizeBytes">
   readonly upload: VideoUpload["select"]
 }): boolean =>
-  upload.status === VIDEO_UPLOAD_STATUS.UPLOADING &&
+  upload.status === VIDEO_UPLOAD.STATUS.UPLOADING &&
   upload.fileName === file.fileName &&
   upload.sizeBytes === file.sizeBytes &&
   upload.lastModified === file.lastModified
 
 export const startVideoUpload = createServerFn({ method: "POST" })
-  .middleware([withRateLimit({ ...VIDEO_UPLOAD_RATE_LIMIT, kind: "start-video-upload" }), authorized({ course: ["update"] })])
+  .middleware([
+    withRateLimit({ ...VIDEO_UPLOAD.RATE_LIMIT, mutationKey: VIDEO_UPLOAD.MUTATION_KEYS.START }),
+    authorized({ course: ["update"] }),
+  ])
   .validator((input: VideoUpload["startVideoUpload"]) => videoUploadZodSchemas.startVideoUpload.parse(input))
   .handler(
     async ({
@@ -54,7 +52,7 @@ export const startVideoUpload = createServerFn({ method: "POST" })
     }) => {
       const owner = foundRow(await db.select({ format: lesson.format }).from(lesson).where(eq(lesson.id, lessonId)).limit(1))
 
-      if (owner.format !== LESSON_FORMAT.VIDEO) {
+      if (owner.format !== LESSON.FORMAT.VIDEO) {
         throw new AppError(ERROR_CODES.CONFLICT)
       }
 
@@ -82,15 +80,15 @@ export const startVideoUpload = createServerFn({ method: "POST" })
           lessonId,
           multipartId: multipart.uploadId,
           objectKey,
-          partBytes: VIDEO_UPLOAD_PART_BYTES,
+          partBytes: VIDEO_UPLOAD.PART.BYTES,
         }),
       )
 
-      return { partBytes: VIDEO_UPLOAD_PART_BYTES, parts: [], uploadId: id }
+      return { partBytes: VIDEO_UPLOAD.PART.BYTES, parts: [], uploadId: id }
     },
   )
 
 export const startVideoUploadMutation = mutationOptions({
   mutationFn: (data: VideoUpload["startVideoUpload"]) => startVideoUpload({ data }),
-  mutationKey: VIDEO_UPLOAD_MUTATION_KEYS.START,
+  mutationKey: VIDEO_UPLOAD.MUTATION_KEYS.START,
 })

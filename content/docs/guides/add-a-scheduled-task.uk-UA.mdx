@@ -19,23 +19,27 @@ Worker запускає код за розкладом через [Cron Trigger]
 Worker завантажує `workers.scheduled-tasks.ts` під час кожного холодного старту, і збірка завершується помилкою, коли цей старт містить Drizzle або SDK Resend, тож спершу виміряйте, якщо завдання потребує одного з них ([Тримайте стартовий граф Worker малим](/docs/conventions/performance/worker#keep-the-workers-boot-graph-small)). Імпортуйте функцію на початку файлу й додайте елемент до `SCHEDULED_TASKS`:
 
 ```ts title="src/integrations/cloudflare-workers/workers.scheduled-tasks.ts"
-  { run: refreshStarCount, schedule: REFRESH_SCHEDULE },
+  { run: refreshStarCount, schedule: SCHEDULE.REFRESH.CRON },
 ```
 
 Завдання з однаковим розкладом виконуються одночасно. Коли одне завершується помилкою, решта все одно доходить до кінця, а запуск після цього завершується помилкою.
 
 ## 3. Дайте їй розклад
 
-`REFRESH_SCHEDULE` підходить для завдання, якому досить такого самого інтервалу (<RepositoryFact name="refreshScheduleHours" unit="hour" />). Для іншого ритму додайте поруч константу в `src/modules/_core/constants/schedule.ts`:
+`SCHEDULE.REFRESH` підходить для завдання, якому досить такого самого інтервалу (<RepositoryFact name="refreshScheduleHours" unit="hour" />). Для іншого ритму додайте поруч константу в `src/modules/_core/constants/schedule.ts`:
 
 ```ts title="src/modules/_core/constants/schedule.ts"
-export const REFRESH_SCHEDULE = `0 */${REFRESH_SCHEDULE_HOURS} * * *`
+const REFRESH_HOURS = 1
+
+export const SCHEDULE = {
+  REFRESH: { CRON: `0 */${REFRESH_HOURS} * * *`, HOURS: REFRESH_HOURS },
+} as const
 ```
 
 Потім додайте її до `triggers` у `cloudflare.config.ts`, зміни якого перевіряє людина ([Дозволи та рев’ю людиною](/docs/agents/human-review)):
 
 ```ts title="cloudflare.config.ts"
-  triggers: [triggers.scheduled({ schedule: REFRESH_SCHEDULE })],
+  triggers: [triggers.scheduled({ schedule: SCHEDULE.REFRESH.CRON })],
 ```
 
 Cloudflare читає розклад за UTC, а змінений може доходити до всіх локацій до 15 хвилин. Завдання, розкладу якого не називає жоден тригер, ніколи не запускається.

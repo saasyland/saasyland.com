@@ -8,7 +8,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { nextPosition } from "~/src/modules/_core/utils/ordering"
 import { foundRow } from "~/src/modules/_core/utils/rows"
-import { LESSON_ATTACHMENT_KIND, LESSON_ATTACHMENT_MUTATION_KEYS } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
+import { LESSON_ATTACHMENT } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
 import type { LessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.types"
 import { lessonAttachmentZodSchemas } from "~/src/modules/lesson-attachment/lesson-attachment.zod"
@@ -27,12 +27,12 @@ export const createLessonAttachment = createServerFn({ method: "POST" })
 
     return db
       .insert(lessonAttachment)
-      .values({ id: v7(), kind: LESSON_ATTACHMENT_KIND.LINK, lessonId, position: nextPosition(siblings), title, url })
+      .values({ id: v7(), kind: LESSON_ATTACHMENT.KIND.LINK, lessonId, position: nextPosition(siblings), title, url })
       .returning({ id: lessonAttachment.id })
       .get()
   })
 
 export const createLessonAttachmentMutation = mutationOptions({
   mutationFn: (data: LessonAttachment["createLessonAttachment"]) => createLessonAttachment({ data }),
-  mutationKey: LESSON_ATTACHMENT_MUTATION_KEYS.CREATE,
+  mutationKey: LESSON_ATTACHMENT.MUTATION_KEYS.CREATE,
 })

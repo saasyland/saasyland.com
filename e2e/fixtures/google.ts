@@ -1,21 +1,20 @@
 import type { Page } from "@playwright/test"
 
-import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
-import { OAUTH_CLIENTS } from "~/src/data/auth"
-
-import {
-  GOOGLE_AUTHORIZE_PATH,
-  GOOGLE_AUTHORIZE_TEST_PATH,
-  GOOGLE_IDENTITY_PARAM,
-  type GoogleIdentity,
-  googleTestIdentityParam,
-} from "~/e2e/data/google"
+import { GOOGLE_AUTHORIZE_PATH, GOOGLE_AUTHORIZE_TEST_PATH, GOOGLE_IDENTITY_PARAM, googleTestIdentityParam } from "~/e2e/data/google"
+import type { E2e } from "~/e2e/e2e.types"
 import { serveAuthorization } from "~/e2e/fixtures/oauth"
 
-const AUTHORIZE_URL = `${OAUTH_CLIENTS[AUTH_PROVIDER.GOOGLE].authorizeOrigin}${GOOGLE_AUTHORIZE_PATH}**`
+const AUTHORIZE_URL = `${AUTH.OAUTH.CLIENTS[AUTH.PROVIDER.GOOGLE].authorizeOrigin}${GOOGLE_AUTHORIZE_PATH}**`
 
-export const approveGoogle = async ({ identity, page }: { readonly identity: GoogleIdentity; readonly page: Page }): Promise<void> => {
+export const approveGoogle = async ({
+  identity,
+  page,
+}: {
+  readonly identity: E2e["googleIdentity"]
+  readonly page: Page
+}): Promise<void> => {
   await serveAuthorization({
     approve: (authorize) => {
       const approval = new URL(GOOGLE_AUTHORIZE_TEST_PATH, authorize.searchParams.get("redirect_uri") ?? "")

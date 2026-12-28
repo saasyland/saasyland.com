@@ -7,15 +7,15 @@ import { v7 } from "uuid"
 
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { NEWSLETTER_ISSUE_TEXT } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
+import { NEWSLETTER_ISSUE } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 import type { NewsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.types"
 import { newsletterIssueZodSchemas } from "~/src/modules/newsletter-issue/newsletter-issue.zod"
 import { newsletterSubscribersQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscribers"
 
-import { useFormLocale } from "~/src/hooks/use-form-locale"
-import { useNewIssueSending } from "~/src/hooks/use-new-issue-sending"
+import { useNewIssueSending } from "~/src/hooks/admin/use-new-issue-sending"
+import { useFormLanguages } from "~/src/hooks/forms/use-form-languages"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
@@ -42,7 +42,7 @@ export const NewsletterIssueForm = (): JSX.Element => {
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: () => {
-      if (issueId === "") {
+      if (issueId.length === 0) {
         setIssueId(v7())
       }
 
@@ -52,7 +52,7 @@ export const NewsletterIssueForm = (): JSX.Element => {
     validators: { onChange: newsletterIssueZodSchemas.issueTexts },
   })
 
-  const languages = useFormLocale({ form, texts: ["body", "subject"] })
+  const languages = useFormLanguages({ form, texts: ["body", "subject"] })
   const { locale, texts } = languages
 
   return (
@@ -76,10 +76,10 @@ export const NewsletterIssueForm = (): JSX.Element => {
             <FieldGroup>
               <FormLanguages languages={languages} />
               <form.Field key={`subject-${locale}`} name={`subject.${locale}`}>
-                {(field) => <NewsletterIssueField field={field} locale={locale} text={NEWSLETTER_ISSUE_TEXT.SUBJECT} />}
+                {(field) => <NewsletterIssueField field={field} locale={locale} text={NEWSLETTER_ISSUE.TEXT.SUBJECT} />}
               </form.Field>
               <form.Field key={`body-${locale}`} name={`body.${locale}`}>
-                {(field) => <NewsletterIssueField field={field} locale={locale} text={NEWSLETTER_ISSUE_TEXT.BODY} />}
+                {(field) => <NewsletterIssueField field={field} locale={locale} text={NEWSLETTER_ISSUE.TEXT.BODY} />}
               </form.Field>
               <p className="text-spec text-muted-foreground">{t("form.hint")}</p>
             </FieldGroup>

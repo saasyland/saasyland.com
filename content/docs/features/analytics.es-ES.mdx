@@ -6,10 +6,10 @@ metaTitle: "Analítica sin cookies: páginas vistas y embudo"
 
 ## En la consola de administración
 
-`/admin/analytics`, en **Analítica** dentro del menú de administración, muestra la última semana o el último mes, los periodos <RepositoryFact name="analyticsRanges" /> de `ANALYTICS_RANGES` (`src/data/admin-analytics.ts`). El periodo se elige arriba de la página y queda en la dirección como `?range=7d`:
+`/admin/analytics`, en **Analítica** dentro del menú de administración, muestra la última semana o el último mes, los periodos <RepositoryFact name="analyticsRanges" /> de `ANALYTICS.RANGES` (`src/modules/_core/constants/analytics.ts`). El periodo se elige arriba de la página y queda en la dirección como `?range=7d`:
 
 - **Tráfico**: las páginas vistas y las visitas del periodo, y las páginas vistas por día.
-- **Páginas más vistas**, **Fuentes** y **Países**: las <RepositoryFact name="analyticsTopRows" /> páginas más vistas (`ANALYTICS_TOP_ROWS`), de dónde vinieron las visitas, por la etiqueta de campaña o, si no la hay, por el sitio que enlazó aquí, y el país de cada visita.
+- **Páginas más vistas**, **Fuentes** y **Países**: las <RepositoryFact name="analyticsTopRows" /> páginas más vistas (`ANALYTICS.TOP_ROWS`), de dónde vinieron las visitas, por la etiqueta de campaña o, si no la hay, por el sitio que enlazó aquí, y el país de cada visita.
 - **Embudo de registro y pago**: cuántas veces se alcanzó cada paso en el periodo, desde las visitas hasta los proyectos generados, con la proporción de cada paso respecto al anterior.
 - **Retención de compradores**: las licencias compradas en cada uno de los últimos <RepositoryFact name="buyerRetentionMonths" /> meses y cuántas de ellas se activaron, se usaron para generar un proyecto y siguen activas.
 - **Pérdida de clientes**: la proporción de suscripciones activas al inicio del periodo que terminaron, las suscripciones activas con la cancelación programada y la proporción de pedidos del periodo que se reembolsaron.
@@ -72,7 +72,7 @@ Ambas salen de la base de datos, sin rastreo. `getBuyerRetention` agrupa las lic
 
 Mientras falte el token, las secciones de tráfico lo indican y enlazan aquí, y el embudo marca los pasos que no puede contar; la retención y la pérdida de clientes se siguen mostrando. El modo `test` declara ambos secretos, y `.env.test` guarda valores ficticios que comprueba el doble del proveedor en `src/lib/testing/mocks/analytics-engine.ts`, así que ninguna prueba llega a Cloudflare.
 
-`cloudflare.config.ts` también activa la `observability` de Workers, de modo que los registros del Worker, incluida la salida de `console.error` de las funciones de servidor que fallan y de una consulta fallida a Analytics Engine, aparecen en el panel de Cloudflare. También activa las trazas de Workers, que miden sin código cada llamada a D1, KV, R2 y `fetch` de una petición, para la proporción de peticiones que fija `TRACES_HEAD_SAMPLING_RATE`, y Workers Issues, que agrupa en incidencias las excepciones no capturadas, las invocaciones fallidas, las respuestas `5xx` y los errores registrados ([Traces](https://developers.cloudflare.com/workers/observability/traces/), [Issues](https://developers.cloudflare.com/workers/observability/issues/)).
+`cloudflare.config.ts` también activa la `observability` de Workers, de modo que los registros del Worker, incluida la salida de `console.error` de las funciones de servidor que fallan y de una consulta fallida a Analytics Engine, aparecen en el panel de Cloudflare. También activa las trazas de Workers, que miden sin código cada llamada a D1, KV, R2 y `fetch` de una petición, para la proporción de peticiones que fija `WORKERS.TRACES_SAMPLING_RATE`, y Workers Issues, que agrupa en incidencias las excepciones no capturadas, las invocaciones fallidas, las respuestas `5xx` y los errores registrados ([Traces](https://developers.cloudflare.com/workers/observability/traces/), [Issues](https://developers.cloudflare.com/workers/observability/issues/)).
 
 ## Páginas relacionadas
 

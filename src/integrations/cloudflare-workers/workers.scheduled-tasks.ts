@@ -1,20 +1,18 @@
 import { refreshStarCount } from "~/src/integrations/github/github.stars"
 import { refreshPriceSnapshot } from "~/src/integrations/polar/polar.prices"
 
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
-import { REFRESH_SCHEDULE } from "~/src/modules/_core/constants/schedule"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
+import { SCHEDULE } from "~/src/modules/_core/constants/schedule"
 
 import { logger } from "~/src/lib/errors/logger"
 import { attemptAsync } from "~/src/lib/errors/result"
 
-interface ScheduledTask {
+const SCHEDULED_TASKS: readonly {
   readonly run: () => Promise<unknown>
   readonly schedule: string
-}
-
-const SCHEDULED_TASKS: readonly ScheduledTask[] = [
-  { run: refreshStarCount, schedule: REFRESH_SCHEDULE },
-  { run: refreshPriceSnapshot, schedule: REFRESH_SCHEDULE },
+}[] = [
+  { run: refreshStarCount, schedule: SCHEDULE.REFRESH.CRON },
+  { run: refreshPriceSnapshot, schedule: SCHEDULE.REFRESH.CRON },
 ]
 
 export const runScheduledTasks = async (cron: string): Promise<void> => {

@@ -5,9 +5,10 @@ import { ArrowRight, Languages, X } from "lucide-react"
 import { createTranslator } from "use-intl"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
-import { I18N, LOCALE, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 import { deLocalizePathname, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
 import { dismissLocaleSuggestion, dismissOnEscape, settleLocaleSuggestion } from "~/src/lib/browser/locale-suggestion"
 
@@ -23,34 +24,32 @@ import polishMessages from "~/messages/pl-PL/locale-suggestion.json"
 import portugueseMessages from "~/messages/pt-BR/locale-suggestion.json"
 import ukrainianMessages from "~/messages/uk-UA/locale-suggestion.json"
 
-const NAMESPACE = "locale-suggestion"
-
-const MESSAGES: Record<SupportedLocale, typeof englishMessages> = {
-  [LOCALE.DE_DE]: germanMessages,
-  [LOCALE.EN_US]: englishMessages,
-  [LOCALE.ES_ES]: spanishMessages,
-  [LOCALE.FR_FR]: frenchMessages,
-  [LOCALE.IT_IT]: italianMessages,
-  [LOCALE.JA_JP]: japaneseMessages,
-  [LOCALE.PL_PL]: polishMessages,
-  [LOCALE.PT_BR]: portugueseMessages,
-  [LOCALE.UK_UA]: ukrainianMessages,
+const MESSAGES: Record<I18n["locale"], typeof englishMessages> = {
+  [I18N.SUPPORTED_LOCALE.DE_DE]: germanMessages,
+  [I18N.SUPPORTED_LOCALE.EN_US]: englishMessages,
+  [I18N.SUPPORTED_LOCALE.ES_ES]: spanishMessages,
+  [I18N.SUPPORTED_LOCALE.FR_FR]: frenchMessages,
+  [I18N.SUPPORTED_LOCALE.IT_IT]: italianMessages,
+  [I18N.SUPPORTED_LOCALE.JA_JP]: japaneseMessages,
+  [I18N.SUPPORTED_LOCALE.PL_PL]: polishMessages,
+  [I18N.SUPPORTED_LOCALE.PT_BR]: portugueseMessages,
+  [I18N.SUPPORTED_LOCALE.UK_UA]: ukrainianMessages,
 }
 
-const SHOWN_WHEN_SUGGESTED: Record<SupportedLocale, string> = {
-  [LOCALE.DE_DE]: "[html[data-locale-suggestion=de-DE]_&]:flex",
-  [LOCALE.EN_US]: "[html[data-locale-suggestion=en-US]_&]:flex",
-  [LOCALE.ES_ES]: "[html[data-locale-suggestion=es-ES]_&]:flex",
-  [LOCALE.FR_FR]: "[html[data-locale-suggestion=fr-FR]_&]:flex",
-  [LOCALE.IT_IT]: "[html[data-locale-suggestion=it-IT]_&]:flex",
-  [LOCALE.JA_JP]: "[html[data-locale-suggestion=ja-JP]_&]:flex",
-  [LOCALE.PL_PL]: "[html[data-locale-suggestion=pl-PL]_&]:flex",
-  [LOCALE.PT_BR]: "[html[data-locale-suggestion=pt-BR]_&]:flex",
-  [LOCALE.UK_UA]: "[html[data-locale-suggestion=uk-UA]_&]:flex",
+const SHOWN_WHEN_SUGGESTED: Record<I18n["locale"], string> = {
+  [I18N.SUPPORTED_LOCALE.DE_DE]: "[html[data-locale-suggestion=de-DE]_&]:flex",
+  [I18N.SUPPORTED_LOCALE.EN_US]: "[html[data-locale-suggestion=en-US]_&]:flex",
+  [I18N.SUPPORTED_LOCALE.ES_ES]: "[html[data-locale-suggestion=es-ES]_&]:flex",
+  [I18N.SUPPORTED_LOCALE.FR_FR]: "[html[data-locale-suggestion=fr-FR]_&]:flex",
+  [I18N.SUPPORTED_LOCALE.IT_IT]: "[html[data-locale-suggestion=it-IT]_&]:flex",
+  [I18N.SUPPORTED_LOCALE.JA_JP]: "[html[data-locale-suggestion=ja-JP]_&]:flex",
+  [I18N.SUPPORTED_LOCALE.PL_PL]: "[html[data-locale-suggestion=pl-PL]_&]:flex",
+  [I18N.SUPPORTED_LOCALE.PT_BR]: "[html[data-locale-suggestion=pt-BR]_&]:flex",
+  [I18N.SUPPORTED_LOCALE.UK_UA]: "[html[data-locale-suggestion=uk-UA]_&]:flex",
 }
 
 const SUGGESTIONS = I18N.SUPPORTED_LOCALES.map((locale) => {
-  const t = createTranslator({ locale, messages: { [NAMESPACE]: MESSAGES[locale] }, namespace: NAMESPACE })
+  const t = createTranslator({ locale, messages: MESSAGES[locale] })
 
   return { close: t("close"), label: t("label"), locale, message: t("message"), switch: t("switch") }
 })

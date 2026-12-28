@@ -6,21 +6,29 @@ metaTitle: "TanStack Table behind the DataGrid"
 
 `DataGrid` ([Data grid](/docs/ui/data-grid)) builds on the TanStack Table setup in `src/integrations/tanstack-table/`:
 
-| File                | Holds                                                                                                                                                |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `table.features.ts` | `dataGridFeatures`, the `tableFeatures` registry; the filter kinds and their filter functions; the density and pin values                            |
-| `table.columns.ts`  | Column helpers: the default visibility and pinning from `meta`, the column label, the sticky offsets of pinned columns, reordering and the CSV value |
-| `table.hook.ts`     | `useAppTable` and `useTableContext` from `createTableHook`, bound to `dataGridFeatures` and the defaults every grid shares                           |
+| File                   | Holds                                                                                                                                                                               |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `table.constants.ts`   | `TABLE`: the filter kinds and the filter function of each, the densities, the pin values, the grid's own columns, the column sizes and the layout cookie                            |
+| `table.types.ts`       | `Table`: the grid's options, its request and its page of rows, the stored layout, and TanStack Table's types bound to `dataGridFeatures`                                            |
+| `table.zod.ts`         | `tableZodSchemas`: the stored layout and the values of the text and option filters                                                                                                  |
+| `table.features.ts`    | `dataGridFeatures`, the `tableFeatures` registry, with `isNumberInRange` and `isDateInRange`, on which its two range filters rest                                                   |
+| `table.columns.ts`     | Column helpers: the default visibility and pinning from `meta`, the column label, the sticky offsets of pinned columns, reordering and the CSV value                                |
+| `table.filters.ts`     | What a filter's editor reads from its column and writes back, such as `valuesOf`, `dateRangeOf` and `dayRange`                                                                      |
+| `table.hook.ts`        | `useAppTable` and `useTableContext` from `createTableHook`, bound to `dataGridFeatures` and the defaults every grid shares                                                          |
+| `table.pages.ts`       | `fetchEveryPage`, which asks the server for page after page until the export has every row                                                                                          |
+| `table.csv.ts`         | `csvOf`, which writes the text of the CSV file                                                                                                                                      |
+| `table.preferences.ts` | The grid's layout in its cookie: `requestPreferences` and `browserPreferences` read it, `savePreferences` writes it, and `dataGridPageSize` gives a route the page size to prefetch |
+| `table.pinning.ts`     | `pinningMinWidth` and `narrowGridRule`, the container query that lets the pinned columns scroll in a narrow grid                                                                    |
 
-`src/types/table.d.ts` declares the `ColumnMeta` the grid reads and the grid's `TableMeta`.
+`src/types/table.ts` declares the `ColumnMeta` the grid reads and the grid's `TableMeta`.
 
 ## Features
 
-`dataGridFeatures` registers column filtering, ordering, pinning, sizing, resizing and visibility, the global filter, pagination, row selection and sorting, with the filtered, sorted and paginated row models. It lists them in the order TanStack Table asks for: the features first, each after the feature it builds on (column filtering before the global filter, column sizing before resizing), then the row models in the order they run and the filter and sort functions; a test checks the order against TanStack Table's `FeatureSlotPrereqs`. A grid with `query` sets `manualFiltering`, `manualPagination` and `manualSorting`, so those row models only run for a grid with `data`.
+`dataGridFeatures` registers column filtering, ordering, pinning, sizing, resizing and visibility, the global filter, pagination, row selection and sorting, with the filtered, sorted and paginated row models. It lists them in the order TanStack Table asks for: the features first, each after the feature it builds on (column filtering before the global filter, column sizing before resizing), then the row models in the order they run and the filter and sort functions; `prerequisiteFeatures` keeps the features that others build on together at the start, and a test checks the order against TanStack Table's `FeatureSlotPrereqs`. A grid with `query` sets `manualFiltering`, `manualPagination` and `manualSorting`, so those row models only run for a grid with `data`.
 
 ## Filter functions
 
-Each filter kind maps to one registered function in `DATA_GRID_FILTER_FNS`, which the grid gives every column that declares `meta.filter`:
+Each filter kind maps to one registered function in `TABLE.FILTER_FNS`, which the grid gives every column that declares `meta.filter`:
 
 | Kind          | Function         |
 | ------------- | ---------------- |
@@ -30,15 +38,15 @@ Each filter kind maps to one registered function in `DATA_GRID_FILTER_FNS`, whic
 | `numberRange` | `numberInRange`  |
 | `dateRange`   | `dateInRange`    |
 
-`numberInRange` and `dateInRange` are built with `constructFilterFn` for the `{ min?, max? }` and `{ from?, to? }` values the grid's editors write, and drop a range that has neither bound. The same shapes are `numberRangeField` and `dateRangeField` in `src/modules/_core/utils/zod-fields.ts`, which a module's Zod schema uses to read the grid's request.
+`numberInRange` and `dateInRange` are built with `constructFilterFn` for the `{ min?, max? }` and `{ from?, to? }` values the grid's editors write, and drop a range that has neither bound. The same shapes are `fieldsZodSchemas.numberRange` and `fieldsZodSchemas.dateRange` in `src/modules/_core/zod/fields.ts`, which a module's Zod schema uses to read the grid's request.
 
 ## State
 
-The grid controls every slice it uses. Pagination, sorting, column filters, the search and the selection live in component state and go back to the first page and an empty selection when the search, a filter, the sorting or the page changes. Column visibility, order, pinning and sizing, with the density and the page size, come from `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), which keeps them in one cookie per grid and reads it through `useSyncExternalStore`: from the request on the server and from `document.cookie` in the browser, so the server renders the stored layout and hydration keeps it. While a header's edge is dragged, `onColumnSizingChange` keeps the widths in memory with `preview`. The grid also controls `columnResizing` and writes the widths to the cookie with `commit` when table-core sets its `isResizingColumn` back to `false`, which marks the end of the drag. After an arrow key or a double click, `DataGridTableColumnResizer` writes them at once with `commitSizing`, which the grid passes in the table's `meta`.
+The grid controls every slice it uses. Pagination, sorting, column filters, the search and the selection live in component state and go back to the first page and an empty selection when the search, a filter, the sorting or the page changes. Column visibility, order, pinning and sizing, with the density and the page size, come from `useDataGridPreferences` (`src/hooks/data-grid/use-data-grid-preferences.ts`), which keeps them in one cookie per grid and reads it through `useSyncExternalStore`: from the request on the server and from `document.cookie` in the browser, so the server renders the stored layout and hydration keeps it. While a header's edge is dragged, `onColumnSizingChange` keeps the widths in memory with `preview`. The grid also controls `columnResizing` and writes the widths to the cookie with `commit` when table-core sets its `isResizingColumn` back to `false`, which marks the end of the drag. After an arrow key or a double click, `DataGridTableColumnResizer` writes them at once with `commitSizing`, which the grid passes in the table's `meta`.
 
 ## Table context
 
-`useDataGrid` builds the table with `useAppTable`, and `DataGrid` renders its parts inside `table.AppTable`. Each part reads the table and the grid's own values with `useDataGridTable` (`src/hooks/use-data-grid-table.ts`) instead of taking them as props. The table's `meta` carries what is not table state: what to announce to screen readers, the density, the row drag, the text of the search box, the rows to export and whether a page is loading. `TableMeta` in `src/types/table.d.ts` declares it. `useDataGridTable` throws for a table without `meta`, which only a table that `DataGrid` did not build can be.
+`useDataGrid` builds the table with `useAppTable`, and `DataGrid` renders its parts inside `table.AppTable`. Each part reads the table and the grid's own values with `useDataGridTable` (`src/hooks/data-grid/use-data-grid-table.ts`) instead of taking them as props. The table's `meta` carries what is not table state: what to announce to screen readers, the density, the row drag, the text of the search box, the rows to export and whether a page is loading. `TableMeta` in `src/types/table.ts` declares it. `useDataGridTable` throws for a table without `meta`, which only a table that `DataGrid` did not build can be.
 
 ## Related pages
 

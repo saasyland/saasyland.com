@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 import { parse } from "yaml"
-import * as zod from "zod"
 
-import { GITHUB_MAIN_BRANCH } from "~/src/integrations/github/github.constants"
+import { GITHUB } from "~/src/integrations/github/github.constants"
+
+import { workflowsZodSchemas } from "~/src/modules/_core/zod/workflows"
 
 const WORKFLOW_FILE = ".github/workflows/issue-links.yml"
 const CHECK_NAME = "Issue links"
@@ -11,34 +12,14 @@ const CHECKOUT_ACTION = "actions/checkout@"
 const VERIFY_COMMAND = "bun src/lib/ci/verify-issue-links.ts"
 const READ = "read"
 
-const stepSchema = zod.looseObject({
-  env: zod.record(zod.string(), zod.string()).optional(),
-  if: zod.string().optional(),
-  run: zod.string().optional(),
-  uses: zod.string().optional(),
-  with: zod.record(zod.string(), zod.unknown()).optional(),
-})
-const jobSchema = zod.looseObject({
-  if: zod.string().optional(),
-  name: zod.string(),
-  permissions: zod.record(zod.string(), zod.string()),
-  steps: zod.array(stepSchema),
-})
-const pullRequestTriggerSchema = zod.object({ branches: zod.array(zod.string()), types: zod.array(zod.string()) })
-const workflowSchema = zod.object({
-  jobs: zod.object({ links: jobSchema }),
-  on: zod.object({ merge_group: zod.null(), pull_request: pullRequestTriggerSchema }),
-  permissions: zod.record(zod.string(), zod.string()),
-})
-
-const { jobs, on, permissions } = workflowSchema.parse(parse(readFileSync(WORKFLOW_FILE, "utf8")))
+const { jobs, on, permissions } = workflowsZodSchemas.issueLinksWorkflow.parse(parse(readFileSync(WORKFLOW_FILE, "utf8")))
 const { links } = jobs
 
 describe("the Issue links workflow", () => {
   it("runs under the name of the required check whenever the title, description, base or commits of a pull request into main change", () => {
     expect(links.name).toBe(CHECK_NAME)
     expect(on.pull_request).toStrictEqual({
-      branches: [GITHUB_MAIN_BRANCH],
+      branches: [GITHUB.MAIN_BRANCH],
       types: ["opened", "edited", "synchronize", "reopened", "ready_for_review"],
     })
   })

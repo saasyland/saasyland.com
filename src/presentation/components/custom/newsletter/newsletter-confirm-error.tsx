@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import type { ErrorComponentProps } from "@tanstack/react-router"
 
-import { CONFIRMATION_STATUS } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 
 import { isStaleBuildError } from "~/src/lib/browser/stale-build"
 
@@ -13,5 +13,5 @@ export const NewsletterConfirmError = ({ error }: ErrorComponentProps): JSX.Elem
     throw error
   }
 
-  return <NewsletterConfirmResult status={CONFIRMATION_STATUS.ERROR} />
+  return <NewsletterConfirmResult status={NEWSLETTER_SUBSCRIBER.CONFIRMATION_STATUS.ERROR} />
 }

@@ -7,16 +7,17 @@ import { Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { AUTH_VALIDATION_PARAMS } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { accountZodSchemas } from "~/src/modules/account/account.zod"
 import { changeEmailMutation } from "~/src/modules/account/use-cases/change-email"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useAuthRedirect } from "~/src/hooks/auth/use-auth-redirect"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
@@ -27,8 +28,6 @@ import { ValidationFieldError } from "~/src/presentation/components/custom/feedb
 import { AUTH_FIELD_CLASSES } from "~/src/presentation/styles/classes/auth"
 
 import { ROUTES } from "~/src/routes"
-
-const newEmailSchema = accountZodSchemas.changeEmail.pick({ newEmail: true })
 
 export const ChangeEmailForm = ({ onDone }: { readonly onDone: () => void }): JSX.Element => {
   const t = useTranslations("components.custom.change-email-form")
@@ -81,7 +80,7 @@ export const ChangeEmailForm = ({ onDone }: { readonly onDone: () => void }): JS
       changeEmail.mutate({ callbackURL, newEmail: value.newEmail })
     },
 
-    validators: { onChange: newEmailSchema },
+    validators: { onChange: accountZodSchemas.changeEmailForm },
   })
 
   return (
@@ -121,8 +120,8 @@ export const ChangeEmailForm = ({ onDone }: { readonly onDone: () => void }): JS
                 <ValidationFieldError
                   id="change-email-new-email-error"
                   message={fieldErrorMessage(field.state.meta.errors)}
-                  namespace="auth.validations"
-                  params={AUTH_VALIDATION_PARAMS}
+                  namespace={NAMESPACES.AUTH.VALIDATIONS}
+                  values={AUTH.LIMITS}
                 />
               )}
             </Field>

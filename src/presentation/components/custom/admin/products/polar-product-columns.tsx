@@ -1,18 +1,17 @@
 import { useMemo } from "react"
 
 import { createColumnHelper } from "@tanstack/react-table"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
-import { POLAR_PRODUCT_STATUS, POLAR_PRODUCT_STATUSES, type PolarProductStatus } from "~/src/integrations/polar/polar.constants"
-import type { PolarCatalogueProduct } from "~/src/integrations/polar/polar.products"
-import { ACTIONS_COLUMN_ID, DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
-import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
-import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
+import type { Polar } from "~/src/integrations/polar/polar.types"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
 import { amountWithCode } from "~/src/modules/_core/utils/currency"
-import type { Order } from "~/src/modules/order/order.types"
 
-import { usePolarProductText } from "~/src/hooks/use-polar-product-text"
+import { usePolarProductText } from "~/src/hooks/admin/use-polar-product-text"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/badge"
 
@@ -24,24 +23,22 @@ import { PolarProductRevenue } from "~/src/presentation/components/custom/admin/
 
 import { POLAR_PRODUCT_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/products"
 
-const POLAR_PRODUCT_STATUS_BADGES: Record<PolarProductStatus, BadgeVariant> = {
-  [POLAR_PRODUCT_STATUS.ARCHIVED]: "destructive",
-  [POLAR_PRODUCT_STATUS.DRAFT]: "warning",
-  [POLAR_PRODUCT_STATUS.PRIVATE]: "neutral",
-  [POLAR_PRODUCT_STATUS.PUBLIC]: "accent",
+const POLAR_PRODUCT_STATUS_BADGES: Record<(typeof POLAR.PRODUCT.STATUSES)[number], BadgeVariant> = {
+  [POLAR.PRODUCT.STATUS.ARCHIVED]: "destructive",
+  [POLAR.PRODUCT.STATUS.DRAFT]: "warning",
+  [POLAR.PRODUCT.STATUS.PRIVATE]: "neutral",
+  [POLAR.PRODUCT.STATUS.PUBLIC]: "accent",
 }
-
-export interface PolarProductRow extends PolarCatalogueProduct, Pick<Order["productSales"], "revenue" | "sales"> {}
 
 export const POLAR_PRODUCT_GRID_ID = "polar-products"
 
 const LIST_SEPARATOR = "; "
 
-const columnHelper = createColumnHelper<DataGridFeatures, PolarProductRow>()
+const columnHelper = createColumnHelper<Table["features"], Polar["productRow"]>()
 
-export const usePolarProductColumns = (): DataGridColumn<PolarProductRow>[] => {
+export const usePolarProductColumns = (): Table<Polar["productRow"]>["columnDef"][] => {
   const t = useTranslations("pages.admin.products.table")
-  const format = useFormatter()
+  const format = useFormat()
 
   const { licenseKeyText, priceText } = usePolarProductText()
 
@@ -58,7 +55,7 @@ export const usePolarProductColumns = (): DataGridColumn<PolarProductRow>[] => {
 
           header: t("headers.product"),
           id: "product",
-          meta: { filter: { kind: DATA_GRID_FILTER.TEXT }, pinned: DATA_GRID_PIN.START },
+          meta: { filter: { kind: TABLE.FILTER.TEXT }, pinned: TABLE.PIN.START },
           size: POLAR_PRODUCT_COLUMN_SIZES.product,
           sortFn: "text",
         }),
@@ -86,8 +83,8 @@ export const usePolarProductColumns = (): DataGridColumn<PolarProductRow>[] => {
             export: ({ status }) => t(`statusLabels.${status}`),
 
             filter: {
-              kind: DATA_GRID_FILTER.MULTI_SELECT,
-              options: POLAR_PRODUCT_STATUSES.map((value) => ({ label: t(`statusLabels.${value}`), value })),
+              kind: TABLE.FILTER.MULTI_SELECT,
+              options: POLAR.PRODUCT.STATUSES.map((value) => ({ label: t(`statusLabels.${value}`), value })),
             },
           },
           size: POLAR_PRODUCT_COLUMN_SIZES.status,
@@ -96,7 +93,7 @@ export const usePolarProductColumns = (): DataGridColumn<PolarProductRow>[] => {
         columnHelper.accessor("sales", {
           cell: ({ getValue }) => <span className="text-sm text-foreground tabular-nums">{format.number(getValue())}</span>,
           header: t("headers.sales"),
-          meta: { align: DATA_GRID_ALIGN.END, filter: { kind: DATA_GRID_FILTER.NUMBER_RANGE } },
+          meta: { align: TABLE.ALIGN.END, filter: { kind: TABLE.FILTER.NUMBER_RANGE } },
           size: POLAR_PRODUCT_COLUMN_SIZES.sales,
           sortFn: "basic",
         }),
@@ -105,7 +102,7 @@ export const usePolarProductColumns = (): DataGridColumn<PolarProductRow>[] => {
           enableSorting: false,
           header: t("headers.revenue"),
           meta: {
-            align: DATA_GRID_ALIGN.END,
+            align: TABLE.ALIGN.END,
             export: ({ revenue }) => revenue.map((money) => amountWithCode(money)).join(LIST_SEPARATOR),
           },
           size: POLAR_PRODUCT_COLUMN_SIZES.revenue,
@@ -118,7 +115,7 @@ export const usePolarProductColumns = (): DataGridColumn<PolarProductRow>[] => {
           meta: { export: ({ polarUrl }) => polarUrl },
           size: POLAR_PRODUCT_COLUMN_SIZES.polar,
         }),
-        columnHelper.display({ cell: ({ row }) => <PolarProductActions product={row.original} />, id: ACTIONS_COLUMN_ID }),
+        columnHelper.display({ cell: ({ row }) => <PolarProductActions product={row.original} />, id: TABLE.ACTIONS_COLUMN_ID }),
       ]),
     [format, licenseKeyText, priceText, t],
   )

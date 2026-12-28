@@ -1,18 +1,17 @@
 import sonarjs from "eslint-plugin-sonarjs"
-import { expect, it } from "vite-plus/test"
-import * as zod from "zod"
+import { describe, expect, it } from "vite-plus/test"
 
-import { SONAR_PLUGIN, SONAR_RULES, SONAR_STAND_INS } from "~/src/integrations/sonarqube/sonarqube.constants"
+import { SONARQUBE } from "~/src/integrations/sonarqube/sonarqube.constants"
 
-const severitiesSchema = zod.record(zod.string(), zod.string())
-const recommendedSchema = zod.object({ rules: severitiesSchema })
-const pluginSchema = zod.object({ configs: zod.object({ recommended: recommendedSchema }) })
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
-it("lists every rule that the installed eslint-plugin-sonarjs recommends, and no other", () => {
-  const { rules } = pluginSchema.parse(sonarjs).configs.recommended
-  const recommended = Object.keys(rules).filter((rule) => rules[rule] === "error")
-  const listed = [...SONAR_RULES, ...Object.keys(SONAR_STAND_INS)].map((rule) => `${SONAR_PLUGIN}/${rule}`)
+describe("the SonarSource rules", () => {
+  it("lists every rule that the installed eslint-plugin-sonarjs recommends, and no other", () => {
+    const { rules } = testingZodSchemas.lintPlugin.parse(sonarjs).configs.recommended
+    const recommended = Object.keys(rules).filter((rule) => rules[rule] === "error")
+    const listed = [...SONARQUBE.RULES, ...Object.keys(SONARQUBE.STAND_INS)].map((rule) => `${SONARQUBE.PLUGIN}/${rule}`)
 
-  expect(new Set(listed)).toStrictEqual(new Set(recommended))
-  expect(listed).toHaveLength(recommended.length)
+    expect(new Set(listed)).toStrictEqual(new Set(recommended))
+    expect(listed).toHaveLength(recommended.length)
+  })
 })

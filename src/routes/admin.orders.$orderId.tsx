@@ -5,20 +5,18 @@ import { createFileRoute, linkOptions } from "@tanstack/react-router"
 import { ExternalLink } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { hasPermission } from "~/src/integrations/better-auth/auth.access"
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
-import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
 import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 
-import { useRole } from "~/src/hooks/use-role"
+import { usePermission } from "~/src/hooks/auth/use-permission"
 
 import { attemptAsync } from "~/src/lib/errors/result"
-import { recordHead } from "~/src/lib/seo/not-found"
+import { pageHead } from "~/src/lib/seo/page-head"
 
-import { AnchorButton } from "~/src/presentation/components/shadcn/button/anchor-button"
+import { AnchorButton } from "~/src/presentation/components/shadcn/button"
 
 import { AdminOrderPending } from "~/src/presentation/components/custom/admin/payments/admin-order-pending"
 import { OrderAccount } from "~/src/presentation/components/custom/admin/payments/order-account"
@@ -35,8 +33,8 @@ import { ROUTES } from "~/src/routes"
 
 const OrderPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.orders.detail")
-  const role = useRole()
-  const canRefund = hasPermission({ permission: { order: ["refund"] }, role })
+  const can = usePermission()
+  const canRefund = can({ order: ["refund"] })
 
   const { orderId } = Route.useParams()
 
@@ -49,7 +47,7 @@ const OrderPage = (): JSX.Element => {
           <>
             {canRefund && (
               <Suspense>
-                <RefundOrderButton orderId={order.id} />
+                <RefundOrderButton />
               </Suspense>
             )}
             <AnchorButton className="h-9 gap-2" href={polarUrl} rel="noreferrer" size="sm" target="_blank" variant="outline">
@@ -90,24 +88,18 @@ const OrderPage = (): JSX.Element => {
   )
 }
 
-const NAMESPACES = ["pages.admin.orders", "countries"] as const
-
 export const Route = createFileRoute("/admin/orders/$orderId")({
   beforeLoad: requirePermission({ order: ["read"] }),
   component: OrderPage,
 
   loader: async ({ context, params }) => {
-    const locale = getCurrentLocale()
     void attemptAsync(() => context.queryClient.query(orderPolarQuery({ orderId: params.orderId })))
-    const [{ order }] = await Promise.all([
-      context.queryClient.query(getOrderQuery({ orderId: params.orderId })),
-      preloadNamespaces({ locale, namespaces: NAMESPACES, queryClient: context.queryClient }),
-    ])
+    const { order } = await context.queryClient.query(getOrderQuery({ orderId: params.orderId }))
 
-    return { locale, pathname: `${ROUTES.ADMIN.ORDERS}/${order.id}`, title: order.description }
+    return { metadata: { title: order.description } }
   },
 
-  head: recordHead(ROUTES.ADMIN.ORDERS),
+  head: pageHead,
   pendingComponent: AdminOrderPending,
-  staticData: { namespaces: NAMESPACES },
+  staticData: { sharedNamespaces: [NAMESPACES.PAGES.ADMIN.ORDERS] },
 })

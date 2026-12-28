@@ -3,13 +3,13 @@ import type { JSX } from "react"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import type { BlogPostCard } from "~/src/integrations/fumadocs/fumadocs.blog"
+import type { Fumadocs } from "~/src/integrations/fumadocs/fumadocs.types"
 
 import { PostCover } from "~/src/presentation/components/custom/blog/post-cover"
 import { NoteFacts } from "~/src/presentation/components/custom/landing-page/note-facts"
 import { NoteTitleLink } from "~/src/presentation/components/custom/landing-page/note-title-link"
 
-export const LeadNote = ({ post }: { readonly post: BlogPostCard }): JSX.Element => {
+export const LeadNote = ({ post }: { readonly post: Fumadocs["blogPostCard"] }): JSX.Element => {
   const t = useTranslations("pages.landing.notes")
 
   return (

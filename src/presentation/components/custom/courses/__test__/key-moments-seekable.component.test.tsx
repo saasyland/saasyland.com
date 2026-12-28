@@ -4,21 +4,21 @@ import { IntlProvider } from "use-intl/react"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { LESSON_ACCESS, LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import { locateLesson } from "~/src/modules/lesson/lesson.utils"
 import type { Video } from "~/src/modules/video/video.types"
 
-import { page } from "~/src/routes/__test__/fixtures/course-pages"
+import { page } from "~/src/routes/__test__/data/course-pages"
 
 import { KeyMomentsSeekable } from "~/src/presentation/components/custom/courses/key-moments-seekable"
 import { RecordingPlayer } from "~/src/presentation/components/custom/courses/recording-player"
 
 const lessonPage = vi.hoisted(() => vi.fn<() => Lesson["page"]>())
 
-vi.mock(import("~/src/hooks/use-lesson-page"), () => ({ useLessonPage: lessonPage }))
+vi.mock(import("~/src/hooks/courses/use-lesson-page"), () => ({ useLessonPage: lessonPage }))
 
 const BASE = "/media/a.b/video"
 
@@ -30,8 +30,8 @@ const PLAYBACK: Video["playback"] = {
   storyboard: `${BASE}/storyboard.vtt`,
 }
 
-const LESSON: Lesson["detail"] = {
-  access: LESSON_ACCESS.PREVIEW,
+const VIDEO_LESSON: Lesson["detail"] = {
+  access: LESSON.ACCESS.PREVIEW,
   attachments: [],
   captionLocales: [],
   captioned: false,
@@ -39,7 +39,7 @@ const LESSON: Lesson["detail"] = {
   completed: false,
   description: "",
   durationMs: 125_000,
-  format: LESSON_FORMAT.VIDEO,
+  format: LESSON.FORMAT.VIDEO,
   id: "boundaries",
   keyMoments: [{ label: "The modules folder", seconds: 75 }],
   locked: false,
@@ -51,7 +51,7 @@ const LESSON: Lesson["detail"] = {
 }
 
 const NEXT_LESSON: Lesson["detail"] = {
-  ...LESSON,
+  ...VIDEO_LESSON,
   id: "billing",
   keyMoments: [{ label: "The checkout", seconds: 30 }],
   slug: "billing",
@@ -68,7 +68,7 @@ const lessonPlayer = (lesson: Lesson["detail"]) => {
   })
 
   return (
-    <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
+    <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone={I18N.DEFAULT_TIMEZONE}>
       <VideoPlayer title={lesson.title}>
         <RecordingPlayer key={lesson.id} playback={PLAYBACK} title={lesson.title} />
         <KeyMomentsSeekable />
@@ -77,9 +77,9 @@ const lessonPlayer = (lesson: Lesson["detail"]) => {
   )
 }
 
-describe("KeyMomentsSeekable", () => {
+describe(KeyMomentsSeekable, () => {
   it("replaces its chapters when the page moves to another lesson and the player stays", () => {
-    const { rerender } = render(lessonPlayer(LESSON))
+    const { rerender } = render(lessonPlayer(VIDEO_LESSON))
 
     expect(screen.getByRole("button", { name: "1:15 The modules folder" })).toBeVisible()
 

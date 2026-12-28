@@ -200,8 +200,26 @@ Worker はアイソレートの中で動きます。Cloudflare によれば、�
 `src/server.ts` は、TanStack Start のハンドラーや定期タスクの Polar SDK を含め、実行するものをすべてファイルの先頭でインポートします。以前のバージョンでは、リクエストが必要としたときに `await import()` で読み込んでいました。その後、各バージョンのコールドスタートを Cloudflare のランタイムで 26 回ずつ計測しました。起動時に 46,913 バイトのときはホームページが 321 ms、1,524,523 バイトのときは 329 ms で、アプリがレンダリングするページは 415 ms と 409 ms でした。この差はノイズなので、通常のインポートを残しました。データベースとメールクライアントは起動に含めず、ビルドがそれを強制します。`src/lib/build/verify-build.ts` は、デプロイされる Worker のエントリーの静的インポートをたどり、それらが Drizzle や Resend に到達した場合や、合計が上限を超えた場合に失敗します。
 
 ```ts title="src/lib/build/verify-build.ts"
-export const BOOT_CLOSURE_MAX_BYTES = 1_600_000
-const HEAVY_PACKAGE_MODULE = /^\/\/ node_modules\/(?:\.bun\/[^/\n]+\/node_modules\/)?(?<name>drizzle-orm|resend)\//gmu
+const verifyBootClosure = ({ entry, scans, serverChunks }: { entry: string; scans: Scans; serverChunks: readonly string[] }): number => {
+  if (heavyPackagesOf(serverChunks).size === 0) {
+    throw new Error("The Worker holds no module of drizzle-orm or resend, so this check no longer recognises one")
+  }
+
+  const bootClosure = staticClosureOf({ entry, scans })
+  const bootBytes = bytesOf(bootClosure)
+  const bootPackages = heavyPackagesOf(bootClosure)
+
+  refuseAny({
+    found: bootPackages,
+    message: (packages) => `The Worker loads ${packages} on every cold start; import it where a request needs it`,
+  })
+
+  if (bootBytes > PERFORMANCE.BOOT_CLOSURE_MAX_BYTES) {
+    throw new Error(`The Worker loads ${bootBytes} bytes on every cold start, more than BOOT_CLOSURE_MAX_BYTES`)
+  }
+
+  return bootBytes
+}
 ```
 
 このチェックは、あるミスがきっかけで生まれました。2026年11月13日にマージされた [#122](https://github.com/saasyland/saasyland.com/pull/122) 以来、[パフォーマンスの規約](/docs/conventions/performance)に記録しているとおり、Polar のクライアントもインポートしていたモジュールからヘッダー名を 1 つ静的にインポートしただけで、約 1.4 MB の SDK がすべてのコールドスタートに読み込まれ、ランディングページの最初の 1 バイトが届くまでに最大 1.4 秒かかったことがあります。現在、ヘッダー名は重いものを何もインポートしないファイルに置かれています。
@@ -246,13 +264,13 @@ D1 はステートメントを自動コミットモードで実行し、「バ�
 
 **上限を超えられないカウンター。** レートリミッターは、リクエストを上限ごとに 1 つのアップサートで数えます。`setWhere` の条件によって、すでに上限を超えたリクエストはデータベースが数えることを拒否するので、同じクライアントを同じ瞬間に数える 2 つのアイソレートが、両方とも上限をすり抜けることはありません。
 
-```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
+```ts title="src/modules/rate-limit/rate-limit.server.ts"
 const upsertCounter = ({
   input,
   insert,
   now,
 }: {
-  readonly input: RateLimitInput
+  readonly input: RateLimit["input"]
   readonly insert: SQLiteInsertBase<typeof rateLimit, "async", D1Result>
   readonly now: Date
 }) => {
@@ -303,8 +321,16 @@ export const recordOrder = async (polarOrder: models.Order): Promise<void> => {
 **遅れて届いた付与では取り消せない返金。** 注文が返金されると、1 つのバッチの中で、ライセンスが取り消され、その注文が挿入専用のテーブルに記録されます。ライセンスを付与するイベントが返金の後に届いた場合、付与の処理はその行を見つけて何もしません。
 
 ```ts title="src/modules/license/use-cases/revoke-license.ts"
-export const revokeLicense = async ({ polarOrderId, status, userId }: RevokeLicenseInput): Promise<void> => {
-  const matchingOrder = and(eq(license.userId, userId), eq(license.polarOrderId, polarOrderId), ne(license.status, LICENSE_STATUS.REFUNDED))
+export const revokeLicense = async ({
+  polarOrderId,
+  status,
+  userId,
+}: {
+  readonly polarOrderId: Order["select"]["id"]
+  readonly status: License["revokedStatus"]
+  readonly userId: User["select"]["id"]
+}): Promise<void> => {
+  const matchingOrder = and(eq(license.userId, userId), eq(license.polarOrderId, polarOrderId), ne(license.status, LICENSE.STATUS.REFUNDED))
   await db.batch([
     db.insert(revokedLicenseOrder).values({ polarOrderId, userId }).onConflictDoNothing(),
     db.update(license).set({ status }).where(matchingOrder),
@@ -364,7 +390,7 @@ Workers では、デプロイはコードについてはアトミックですが
 saasyland.com では、スキーマはテーブルのモジュールにあります。`bun run db:generate` はスキーマの変更を `src/integrations/drizzle-orm/migrations/` 内のタイムスタンプで始まる SQL ファイルに変換し、このファイルは変更と一緒にコミットされます。Vitest は、統合テストを実行する前に、すべてのマイグレーションをインメモリの SQLite データベースに適用します。`cf d1 migrations apply` はそれらを D1 に適用し、適用した各ファイルを `d1_migrations` テーブルに記録するので、デプロイは新しいものだけを実行します。`bun run db:migrate:production` は `scripts/d1-migrations.ts` を実行し、このスクリプトが、`cloudflare.config.ts` がそのモードに割り当てたデータベース ID をコマンドに渡します。
 
 ```ts title="scripts/d1-migrations.ts"
-export const migrationsArguments = ({ command, mode }: { readonly command: string; readonly mode: Environment }): string[] => [
+export const migrationsArguments = ({ command, mode }: { readonly command: string; readonly mode: Environment["name"] }): string[] => [
   "exec",
   "cf",
   "d1",
@@ -373,7 +399,7 @@ export const migrationsArguments = ({ command, mode }: { readonly command: strin
   databaseId(mode),
   "--dir",
   DRIZZLE_PROJECT.out,
-  ...LOCAL_STATE_ARGUMENTS[mode],
+  ...WORKERS.LOCAL_STATE_ARGUMENTS[mode],
 ]
 ```
 
@@ -411,14 +437,14 @@ saasyland.com の `CACHE` 名前空間が保持するエントリーは 3 つで
 読み手はエントリーを Zod で検証し、自分では取得しません。エントリーがないか壊れていればスター数はなく、次の更新までページはプレースホルダーのままです。Worker の `scheduled` ハンドラーがスケジュールどおりに `refreshStarCount` を呼び、更新に失敗しても直前のスター数はそのまま残ります。
 
 ```ts title="src/integrations/github/github.stars.ts"
-const storeStarCount = (count: number): Promise<void> => env.CACHE.put(GITHUB_STARS_CACHE_KEY, JSON.stringify({ count }))
+const storeStarCount = (count: number): Promise<void> => env.CACHE.put(STAR_COUNT.CACHE_KEY, JSON.stringify({ count }))
 
 export const refreshStarCount = async (): Promise<void> => {
   await storeStarCount(await fetchStarCount())
 }
 
 export const readStarCount = async (): Promise<number | undefined> =>
-  cachedStarCountSchema.safeParse(await env.CACHE.get(GITHUB_STARS_CACHE_KEY, "json")).data?.count
+  githubZodSchemas.cachedStarCount.safeParse(await env.CACHE.get(STAR_COUNT.CACHE_KEY, "json")).data?.count
 ```
 
 セッション、レート制限、ライセンス、そのほかアクセスを決めるものはすべて D1 にあります。
@@ -471,16 +497,16 @@ export const createPlayback = async ({
   readonly secret: string
   readonly video: Pick<Video["select"], "captionLocales" | "id">
 }) => {
-  const expires = signedExpiry({ now, ttlSeconds: PLAYBACK_TTL_SECONDS })
-  const signature = await signHmac({ info: PLAYBACK_SIGNING_INFO, message: signedMessage({ expires, videoId: video.id }), secret })
-  const base = `${MEDIA_PATH_PREFIX}/${expires}.${signature}/${video.id}`
+  const expires = signedExpiry({ now, ttlSeconds: VIDEO.PLAYBACK.TTL_SECONDS })
+  const signature = await signHmac({ info: VIDEO.PLAYBACK.SIGNING_INFO, message: signedMessage({ expires, videoId: video.id }), secret })
+  const base = `${STATIC_FILES.PATH_PREFIX.MEDIA}/${expires}.${signature}/${video.id}`
 
   return {
     captions: video.captionLocales.map((locale) => ({ locale, src: `${base}/captions/${locale}.vtt` })),
-    poster: `${base}/${VIDEO_FILES.POSTER}`,
-    posterSmall: `${base}/${VIDEO_FILES.POSTER_SMALL}`,
-    src: `${base}/${VIDEO_FILES.MASTER_PLAYLIST}`,
-    storyboard: `${base}/${VIDEO_FILES.STORYBOARD_TRACK}`,
+    poster: `${base}/${VIDEO.FILES.POSTER}`,
+    posterSmall: `${base}/${VIDEO.FILES.POSTER_SMALL}`,
+    src: `${base}/${VIDEO.FILES.MASTER_PLAYLIST}`,
+    storyboard: `${base}/${VIDEO.FILES.STORYBOARD_TRACK}`,
   }
 }
 ```
@@ -512,8 +538,8 @@ export const createPlayback = async ({
 
 saasyland.com は、すべてのカウンターを 1 つの `rate_limit` テーブルに置いており、これを Better Auth のリミッター、サーバー関数のミドルウェア、CLI ライセンス API が共有しています。クライアントとアクションごとに <RepositoryFact name="rateLimitWindowSeconds" unit="second" />あたり、機密性の高い操作は <RepositoryFact name="sensitiveRateLimit" /> 回、トークンの引き換えは <RepositoryFact name="tokenRateLimit" /> 回まで許可され、確認メールとリセットメールは、アドレスの SHA-256 ハッシュをキーとして、種類ごとにアドレスあたり 1 時間に <RepositoryFact name="recipientEmailsPerHour" /> 通までに制限されます。数える各リクエストは上で示したアップサートで、拒否を見つける読み取りと、上限のある件数の期限切れカウンターの削除と一緒に 1 つのバッチとして送られます。D1 に到達できない場合、リミッターは拒否します。
 
-```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
-export const consumeRateLimit = async (input: RateLimitInput): Promise<RateLimitDecision> => {
+```ts title="src/modules/rate-limit/rate-limit.server.ts"
+export const consumeRateLimit = async (input: RateLimit["input"]) => {
   const counted = await attemptAsync(() => countRequest(input))
 
   if (counted.ok) {

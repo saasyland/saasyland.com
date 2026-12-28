@@ -1,12 +1,14 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { TESTING } from "~/src/modules/_core/constants/testing"
 import {
   ADMIN_ID,
   BUYER_ID,
@@ -28,14 +30,10 @@ beforeEach(async () => {
   await db.delete(user)
   await db.insert(user).values(ORDER_USERS)
   await db.insert(order).values(ORDERS)
-  signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID })
+  signInAs({ id: ADMIN_ID, role: AUTH.ROLE.ADMIN })
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe("get-user-orders", () => {
+describe("getUserOrders", () => {
   it("lists an account's orders newest first with what it paid after refunds per currency", async () => {
     await expect(executeQuery(userOrdersQuery({ userId: BUYER_ID }))).resolves.toStrictEqual({
       orders: [
@@ -43,22 +41,22 @@ describe("get-user-orders", () => {
           description: "Core",
           id: PAID_CORE.id,
           placedAt: PAID_CORE.placedAt,
-          refunded: { amount: 0, currency: "USD" },
-          status: POLAR_ORDER_STATUS.PAID,
-          total: { amount: 199, currency: "USD" },
+          refunded: { amount: 0, currency: DEFAULT_CURRENCY.CODE },
+          status: POLAR.ORDER_STATUS.PAID,
+          total: { amount: 199, currency: DEFAULT_CURRENCY.CODE },
         },
         {
           description: "Agency",
           id: PARTLY_REFUNDED_AGENCY.id,
           placedAt: PARTLY_REFUNDED_AGENCY.placedAt,
-          refunded: { amount: 200, currency: "EUR" },
-          status: POLAR_ORDER_STATUS.PARTIALLY_REFUNDED,
-          total: { amount: 719.2, currency: "EUR" },
+          refunded: { amount: 200, currency: TESTING.CURRENCY.EURO },
+          status: POLAR.ORDER_STATUS.PARTIALLY_REFUNDED,
+          total: { amount: 719.2, currency: TESTING.CURRENCY.EURO },
         },
       ],
       revenue: [
-        { amount: 519.2, currency: "EUR" },
-        { amount: 199, currency: "USD" },
+        { amount: 519.2, currency: TESTING.CURRENCY.EURO },
+        { amount: 199, currency: DEFAULT_CURRENCY.CODE },
       ],
     })
   })
@@ -71,7 +69,7 @@ describe("get-user-orders", () => {
   })
 
   it("rejects a caller without the permission to read orders", async () => {
-    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: BUYER_ID }))
+    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ id: BUYER_ID, role: AUTH.ROLE.CUSTOMER }))
 
     await expect(executeQuery(userOrdersQuery({ userId: BUYER_ID }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })

@@ -1,61 +1,51 @@
 import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { loadBlogIndex } from "virtual:content-indexes"
-import * as zod from "zod"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
-import type { BlogPost } from "~/src/integrations/fumadocs/fumadocs.indexes"
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { FUMADOCS } from "~/src/integrations/fumadocs/fumadocs.constants"
+import type { Fumadocs } from "~/src/integrations/fumadocs/fumadocs.types"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
+import type { Blog } from "~/src/modules/_core/types/blog"
+import { blogZodSchemas } from "~/src/modules/_core/zod/blog"
 
 import { formatPostText } from "~/src/lib/blog/post-text"
 
 import { ROUTES } from "~/src/routes"
 
-const MDX_EXTENSION = ".mdx"
-
 const POST_PATH_PREFIX = `${ROUTES.BLOG.INDEX}/`
 
-const postDateSchema = zod.coerce.date()
-
-export interface BlogPostRow {
-  readonly date: Date
-  readonly id: string
-  readonly locales: readonly SupportedLocale[]
-  readonly title: LocalizedText
-  readonly updated: Date | undefined
-}
-
 interface Translation {
-  readonly locale: SupportedLocale
-  readonly post: BlogPost
+  readonly locale: I18n["locale"]
+  readonly post: Fumadocs["blogPost"]
   readonly slug: string
 }
 
-const translationsOf = async (locale: SupportedLocale): Promise<Translation[]> => {
+const translationsOf = async (locale: I18n["locale"]): Promise<Translation[]> => {
   const posts = await loadBlogIndex(locale)
 
   return posts
     .map((post) => ({ locale, post, slug: post.url.slice(POST_PATH_PREFIX.length) }))
-    .filter(({ post, slug }) => post.path === `${slug}.${locale}${MDX_EXTENSION}`)
+    .filter(({ post, slug }) => post.path === `${slug}.${locale}${FUMADOCS.MDX_EXTENSION}`)
 }
 
-const firstRow = ({ post, slug }: Pick<Translation, "post" | "slug">): BlogPostRow => {
-  const date = postDateSchema.parse(post.date)
+const firstRow = ({ post, slug }: Pick<Translation, "post" | "slug">): Blog["postRow"] => {
+  const date = blogZodSchemas.postDate.parse(post.date)
 
   return {
     date,
     id: slug,
     locales: [],
     title: {},
-    updated: postDateSchema.refine((updated) => updated.getTime() > date.getTime()).safeParse(post.updated).data,
+    updated: blogZodSchemas.postDate.refine((updated) => updated.getTime() > date.getTime()).safeParse(post.updated).data,
   }
 }
 
-const readBlogPosts = async (): Promise<BlogPostRow[]> => {
+const readBlogPosts = async (): Promise<Blog["postRow"][]> => {
   const locales = await Promise.all(I18N.SUPPORTED_LOCALES.map((locale) => translationsOf(locale)))
-  const rows = new Map<string, BlogPostRow>()
+  const rows = new Map<string, Blog["postRow"]>()
 
   for (const { locale, post, slug } of locales.flat()) {
     const row = rows.get(slug) ?? firstRow({ post, slug })

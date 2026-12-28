@@ -1,33 +1,37 @@
 import { eq } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/d1"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
-import { MILLISECONDS_PER_SECOND, SECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
-import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
+import { ORDERING } from "~/src/modules/_core/constants/ordering"
+import { TIME } from "~/src/modules/_core/constants/time"
+import type { LocalizedText } from "~/src/modules/_core/types/localized-text"
 import { nextPosition } from "~/src/modules/_core/utils/ordering"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { course } from "~/src/modules/course/course.schema"
-import { LESSON_ATTACHMENT_DOWNLOAD_TTL_SECONDS, LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
+import { LESSON_ATTACHMENT } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { signDownload } from "~/src/modules/lesson-attachment/lesson-attachment.download"
-import { attachmentContentType, attachmentObjectKey } from "~/src/modules/lesson-attachment/lesson-attachment.files"
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
-import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
+import type { LessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.types"
+import { attachmentContentType, attachmentObjectKey } from "~/src/modules/lesson-attachment/lesson-attachment.utils"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { finishEncodingQueries, queuedUploadsQuery } from "~/src/modules/video-upload/video-upload.encoder"
-import { videoTitle } from "~/src/modules/video-upload/video-upload.files"
-import { PLAYBACK_TTL_SECONDS } from "~/src/modules/video/video.constants"
-import { videoDirectory } from "~/src/modules/video/video.files"
+import { videoTitle } from "~/src/modules/video-upload/video-upload.utils"
+import { VIDEO } from "~/src/modules/video/video.constants"
 import { createPlayback } from "~/src/modules/video/video.playback"
+import type { Video } from "~/src/modules/video/video.types"
+import { videoDirectory } from "~/src/modules/video/video.utils"
 import { videoZodSchemas } from "~/src/modules/video/video.zod"
 
-import { BUILT_COURSE_PATH, type BuiltCourse, TEST_WORKBOOK, builtCourseSchema, builtCourseSlugSchema } from "~/e2e/data/courses"
+import { BUILT_COURSE_PATH, TEST_WORKBOOK } from "~/e2e/data/courses"
 import { TEST_VIDEO } from "~/e2e/data/videos"
-import { TEST_WORKER_KIND, type TestWorkerEntry } from "~/e2e/data/worker"
+import { TEST_WORKER_KIND } from "~/e2e/data/worker"
+import type { E2e } from "~/e2e/e2e.types"
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
 
 const signedBefore = ({ now, ttlSeconds }: { readonly now: number; readonly ttlSeconds: number }): number =>
-  now - (ttlSeconds + SECONDS_PER_HOUR) * MILLISECONDS_PER_SECOND
+  now - (ttlSeconds + TIME.SECONDS_PER_HOUR) * TIME.MILLISECONDS_PER_SECOND
 
 const signedPaths = async ({
   download,
@@ -76,7 +80,13 @@ const copyObject = async ({
   throw new Error(`The test bucket has no object at ${from}`)
 }
 
-const copyFixture = async ({ bucket, videoId }: { readonly bucket: R2Bucket; readonly videoId: string }): Promise<number> => {
+const copyFixture = async ({
+  bucket,
+  videoId,
+}: {
+  readonly bucket: R2Bucket
+  readonly videoId: Video["select"]["id"]
+}): Promise<number> => {
   const source = videoDirectory(TEST_VIDEO.id)
   const { objects } = await bucket.list({ prefix: source })
   const copies = objects.map(({ key }) => copyObject({ bucket, from: key, to: `${videoDirectory(videoId)}${key.slice(source.length)}` }))
@@ -86,19 +96,14 @@ const copyFixture = async ({ bucket, videoId }: { readonly bucket: R2Bucket; rea
   return sizes.reduce((total, size) => total + size, 0)
 }
 
-const localized = (text: string): LocalizedText => ({ [I18N.DEFAULT_LOCALE]: text })
+const localized = (text: string): LocalizedText["localizedText"] => ({ [I18N.DEFAULT_LOCALE]: text })
 
 const buildMaterial = async ({
   bucket,
   lessonId,
   position,
   title,
-}: {
-  readonly bucket: R2Bucket
-  readonly lessonId: string
-  readonly position: number
-  readonly title: string
-}) => {
+}: Pick<LessonAttachment["select"], "lessonId" | "position"> & { readonly bucket: R2Bucket; readonly title: string }) => {
   const id = crypto.randomUUID()
   const objectKey = attachmentObjectKey({ attachmentId: id, fileName: TEST_WORKBOOK.fileName })
   const sizeBytes = await copyObject({
@@ -110,7 +115,7 @@ const buildMaterial = async ({
   return {
     contentType: attachmentContentType(TEST_WORKBOOK.fileName),
     id,
-    kind: LESSON_ATTACHMENT_KIND.FILE,
+    kind: LESSON_ATTACHMENT.KIND.FILE,
     lessonId,
     objectKey,
     position,
@@ -119,18 +124,24 @@ const buildMaterial = async ({
   }
 }
 
-const buildCourse = async ({ built, env: { DB, MEDIA } }: { readonly built: BuiltCourse; readonly env: Cloudflare.Env }): Promise<void> => {
+const buildCourse = async ({
+  built,
+  env: { DB, MEDIA },
+}: {
+  readonly built: E2e["builtCourse"]
+  readonly env: Cloudflare.Env
+}): Promise<void> => {
   const database = drizzle(DB)
   const { chapters, id: courseId, slug, status, title } = built
   const lessons = chapters.flatMap((parent) =>
-    parent.lessons.map((entry, index) => ({ ...entry, chapterId: parent.id, position: index + FIRST_POSITION })),
+    parent.lessons.map((entry, index) => ({ ...entry, chapterId: parent.id, position: index + ORDERING.FIRST_POSITION })),
   )
   const [positions, materials] = await Promise.all([
     database.select({ position: course.position }).from(course),
     Promise.all(
       lessons.flatMap((entry) =>
         entry.materials.map((material, index) =>
-          buildMaterial({ bucket: MEDIA, lessonId: entry.id, position: index + FIRST_POSITION, title: material }),
+          buildMaterial({ bucket: MEDIA, lessonId: entry.id, position: index + ORDERING.FIRST_POSITION, title: material }),
         ),
       ),
     ),
@@ -141,11 +152,11 @@ const buildCourse = async ({ built, env: { DB, MEDIA } }: { readonly built: Buil
       .insert(course)
       .values({ id: courseId, position: nextPosition(positions), slug, status, summary: localized(title), title: localized(title) }),
     ...chapters.map((entry, index) =>
-      database.insert(chapter).values({ courseId, id: entry.id, position: index + FIRST_POSITION, title: localized(entry.title) }),
+      database.insert(chapter).values({ courseId, id: entry.id, position: index + ORDERING.FIRST_POSITION, title: localized(entry.title) }),
     ),
     ...lessons.map((entry) =>
       database.insert(lesson).values({
-        access: LESSON_ACCESS.PREVIEW,
+        access: LESSON.ACCESS.PREVIEW,
         chapterId: entry.chapterId,
         courseId,
         id: entry.id,
@@ -180,7 +191,7 @@ export const COURSES_TEST_WORKER = [
     path: BUILT_COURSE_PATH.BUILD,
 
     respond: async ({ env, url: { searchParams } }) => {
-      const built = builtCourseSchema.parse(JSON.parse(searchParams.get("course") ?? ""))
+      const built = e2eZodSchemas.builtCourse.parse(JSON.parse(searchParams.get("course") ?? ""))
       await buildCourse({ built, env })
 
       return Response.json({ id: built.id })
@@ -191,7 +202,7 @@ export const COURSES_TEST_WORKER = [
     path: BUILT_COURSE_PATH.REMOVE,
 
     respond: async ({ env, url: { searchParams } }) => {
-      const slug = builtCourseSlugSchema.parse(searchParams.get("slug"))
+      const slug = e2eZodSchemas.builtCourse.shape.slug.parse(searchParams.get("slug"))
       await removeCourse({ env, slug })
 
       return Response.json({ slug })
@@ -208,8 +219,8 @@ export const COURSES_TEST_WORKER = [
       return Response.json({
         current: await signedPaths({ download: now, playback: now, secret }),
         expired: await signedPaths({
-          download: signedBefore({ now, ttlSeconds: LESSON_ATTACHMENT_DOWNLOAD_TTL_SECONDS }),
-          playback: signedBefore({ now, ttlSeconds: PLAYBACK_TTL_SECONDS }),
+          download: signedBefore({ now, ttlSeconds: LESSON_ATTACHMENT.DOWNLOAD_TTL_SECONDS }),
+          playback: signedBefore({ now, ttlSeconds: VIDEO.PLAYBACK.TTL_SECONDS }),
           secret,
         }),
       })
@@ -236,4 +247,4 @@ export const COURSES_TEST_WORKER = [
       return Response.json({ encoded })
     },
   },
-] as const satisfies readonly TestWorkerEntry[]
+] as const satisfies readonly E2e["workerEntry"][]

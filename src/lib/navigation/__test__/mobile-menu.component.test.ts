@@ -1,13 +1,13 @@
 import { screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { SITE_MENU_BUTTON_ID, SITE_MENU_ID } from "~/src/modules/_core/constants/element-ids"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 
 import { closeMobileMenu, hideOutsideWhileOpen, mobileMenuPanel, returnFocusToMenuButton } from "~/src/lib/navigation/mobile-menu"
 
 const PAGE = `
-  <header><button id="${SITE_MENU_BUTTON_ID}">Open</button></header>
-  <main><dialog id="${SITE_MENU_ID}"><a href="/">Home</a></dialog><p>Content</p></main>
+  <header><button id="${ELEMENT_IDS.SITE_MENU_BUTTON}">Open</button></header>
+  <main><dialog id="${ELEMENT_IDS.SITE_MENU}"><a href="/">Home</a></dialog><p>Content</p></main>
   <footer aria-hidden="true"><a href="/blog">Blog</a></footer>
 `
 

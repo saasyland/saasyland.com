@@ -8,8 +8,8 @@ import { useTranslations } from "use-intl/react"
 import { refreshUserData } from "~/src/integrations/better-auth/auth.session"
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { useEmailConfirmed } from "~/src/hooks/use-email-confirmed"
-import { useEmailVerification } from "~/src/hooks/use-email-verification"
+import { useEmailConfirmed } from "~/src/hooks/auth/use-email-confirmed"
+import { useEmailVerification } from "~/src/hooks/auth/use-email-verification"
 
 import { ADDRESS_TAGS } from "~/src/presentation/components/custom/auth/address-tags"
 import { LockedLessonPanel } from "~/src/presentation/components/custom/courses/locked-lesson-panel"
@@ -24,8 +24,7 @@ export const LockedLessonConfirm = (): JSX.Element => {
   const queryClient = useQueryClient()
   const redirect = useLocation({ select: (location) => location.publicHref })
 
-  const { unconfirmedEmail = "" } = useEmailVerification()
-  const hasEmail = unconfirmedEmail !== ""
+  const { unconfirmedEmail } = useEmailVerification()
 
   useEmailConfirmed({
     isUnconfirmed: true,
@@ -37,11 +36,11 @@ export const LockedLessonConfirm = (): JSX.Element => {
 
   return (
     <LockedLessonPanel
-      body={hasEmail ? t.rich("body", { ...ADDRESS_TAGS, email: unconfirmedEmail }) : t("bodyWithoutEmail")}
+      body={unconfirmedEmail ? t.rich("body", { ...ADDRESS_TAGS, email: unconfirmedEmail }) : t("bodyWithoutEmail")}
       icon={<MailWarning className="size-4" strokeWidth={2.25} />}
       title={t("title")}
     >
-      {hasEmail && <LockedLessonResend email={unconfirmedEmail} />}
+      {unconfirmedEmail && <LockedLessonResend email={unconfirmedEmail} />}
       <Link className={cn("mt-2 text-body-sm", LOCKED_LESSON_LINK_CLASS)} search={{ redirect }} to={ROUTES.AUTH.VERIFY_EMAIL}>
         {t("change")}
       </Link>

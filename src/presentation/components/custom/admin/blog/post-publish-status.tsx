@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query"
 import { getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { POST_PUBLISH_STEP } from "~/src/integrations/github/github.constants"
+import { GITHUB } from "~/src/integrations/github/github.constants"
 
 import { branchUrl, publishStatusQuery } from "~/src/lib/blog/post-editor"
 
@@ -39,7 +39,7 @@ export const PostPublishStatus = ({ hasDraft }: { readonly hasDraft: boolean }):
       </CardHeader>
       <CardContent>
         <ol aria-busy={isPending} className="flex flex-col gap-4">
-          <PostPublishStep label={t("draft")} state={hasDraft ? POST_PUBLISH_STEP.DONE : POST_PUBLISH_STEP.WAITING}>
+          <PostPublishStep label={t("draft")} state={hasDraft ? GITHUB.POST_PUBLISH_STEP.DONE : GITHUB.POST_PUBLISH_STEP.WAITING}>
             <span>{hasDraft ? t("draftSaved") : t("draftNone")}</span>
             {hasDraft && <PostPublishLink href={branchUrl(slug)}>{t("openBranch")}</PostPublishLink>}
           </PostPublishStep>

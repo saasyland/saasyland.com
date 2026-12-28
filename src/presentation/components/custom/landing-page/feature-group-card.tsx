@@ -20,9 +20,10 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
+import { FEATURE } from "~/src/modules/_core/constants/feature"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
-
-import { type CatalogueGroup, FEATURE_GROUP, FEATURE_GROUP_ANCHOR_PREFIX, type FeatureGroup } from "~/src/data/feature-catalogue"
+import type { Feature } from "~/src/modules/_core/types/feature"
+import type { FeatureCatalogue } from "~/src/modules/_core/types/feature-catalogue"
 
 import { FeatureCheck } from "~/src/presentation/components/custom/features/feature-check"
 import { FeatureNotOpen } from "~/src/presentation/components/custom/features/feature-not-open"
@@ -34,23 +35,23 @@ import { ROUTES } from "~/src/routes"
 
 const CARD_HIGHLIGHTS = 4
 
-const GROUP_ICONS: Record<FeatureGroup, LucideIcon> = {
-  [FEATURE_GROUP.ACCOUNTS]: LockKeyhole,
-  [FEATURE_GROUP.ADMIN]: LayoutDashboard,
-  [FEATURE_GROUP.COMPLIANCE]: ShieldCheck,
-  [FEATURE_GROUP.CONTENT]: BookOpen,
-  [FEATURE_GROUP.COURSES]: MonitorPlay,
-  [FEATURE_GROUP.EDITORS]: TableProperties,
-  [FEATURE_GROUP.GROWTH]: TrendingUp,
-  [FEATURE_GROUP.LANGUAGES]: Languages,
-  [FEATURE_GROUP.LICENCES]: KeyRound,
-  [FEATURE_GROUP.PAYMENTS]: CreditCard,
-  [FEATURE_GROUP.QUALITY]: BadgeCheck,
-  [FEATURE_GROUP.SEO]: Search,
-  [FEATURE_GROUP.WORKSPACE]: UserRound,
+const GROUP_ICONS: Record<Feature["group"], LucideIcon> = {
+  [FEATURE.GROUP.ACCOUNTS]: LockKeyhole,
+  [FEATURE.GROUP.ADMIN]: LayoutDashboard,
+  [FEATURE.GROUP.COMPLIANCE]: ShieldCheck,
+  [FEATURE.GROUP.CONTENT]: BookOpen,
+  [FEATURE.GROUP.COURSES]: MonitorPlay,
+  [FEATURE.GROUP.EDITORS]: TableProperties,
+  [FEATURE.GROUP.GROWTH]: TrendingUp,
+  [FEATURE.GROUP.LANGUAGES]: Languages,
+  [FEATURE.GROUP.LICENCES]: KeyRound,
+  [FEATURE.GROUP.PAYMENTS]: CreditCard,
+  [FEATURE.GROUP.QUALITY]: BadgeCheck,
+  [FEATURE.GROUP.SEO]: Search,
+  [FEATURE.GROUP.WORKSPACE]: UserRound,
 }
 
-export const FeatureGroupCard = ({ group }: { readonly group: CatalogueGroup }): JSX.Element => {
+export const FeatureGroupCard = ({ group }: { readonly group: FeatureCatalogue["group"] }): JSX.Element => {
   const t = useTranslations("feature-catalogue.groups")
   const Icon = GROUP_ICONS[group.id]
   const highlights = group.features.filter(({ highlight }) => highlight)
@@ -79,7 +80,7 @@ export const FeatureGroupCard = ({ group }: { readonly group: CatalogueGroup }):
           <h3 className="text-title text-balance text-foreground">
             <RouterLink
               className="rounded-sm outline-none after:absolute after:inset-0 data-focus-visible:outline-2 data-focus-visible:outline-offset-4 data-focus-visible:outline-ring data-focus-visible:outline-solid"
-              hash={`${FEATURE_GROUP_ANCHOR_PREFIX}${group.id}`}
+              hash={`${FEATURE.GROUP_ANCHOR_PREFIX}${group.id}`}
               to={ROUTES.FEATURES}
             >
               {t(`${group.id}.title`)}

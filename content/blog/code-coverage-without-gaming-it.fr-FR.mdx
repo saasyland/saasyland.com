@@ -146,7 +146,7 @@ Le seuil de la configuration de saasyland.com est au maximum sur les quatre mét
 
 En juillet, le contrôle réussissait au maximum alors qu’il mesurait un fichier source sur cinq. Après le passage à TanStack Start, il en mesurait un sur trois, parce que les nouveaux fichiers de routes et cinq dossiers de composants d’interface avaient été exclus au lieu d’être testés. Le 12 septembre, un seul commit a supprimé quatorze exclusions et ajouté 32 fichiers de tests. Rien n’a changé dans le seuil pendant tous ces mois. Le chiffre du rapport était vrai chaque jour, et il signifiait trois choses différentes.
 
-Aujourd’hui, le contrôle mesure <RepositoryFact name="coverageFiles" /> fichiers source et laisse de côté <RepositoryFact name="coverageExclude" />. Chaque exclusion est une catégorie, pas un dossier de code difficile : les tests eux-mêmes, les fichiers de déclaration, l’arbre des routes généré, les types de messages générés, les primitives shadcn copiées dans le dépôt, la plateforme de test et le point d’entrée des collections Fumadocs, que seul le build MDX de Vite peut charger. La documentation affiche cette liste à partir de la configuration : une modification de la liste apparaît donc sur la [page sur la couverture des tests](/docs/testing/coverage) sans que personne ait à penser à modifier la page.
+Aujourd’hui, le contrôle mesure <RepositoryFact name="coverageFiles" /> fichiers source et laisse de côté <RepositoryFact name="coverageExclude" />. Chaque exclusion est une catégorie, pas un dossier de code difficile : les tests eux-mêmes, les fichiers de déclaration, l’arbre des routes généré, les types de messages générés, les primitives shadcn copiées dans le dépôt, les utilitaires de test et le point d’entrée des collections Fumadocs, que seul le build MDX de Vite peut charger. La documentation affiche cette liste à partir de la configuration : une modification de la liste apparaît donc sur la [page sur la couverture des tests](/docs/testing/coverage) sans que personne ait à penser à modifier la page.
 
 ### Les règles du dénominateur
 
@@ -199,17 +199,21 @@ Pour chaque branche non couverte, posez une seule question : **quelle entrée f
 
 ### À quoi cela ressemble dans notre code
 
-**Un sélecteur qui a toujours une valeur.** #302 a placé chaque formulaire localisé de l’administration sur un même sélecteur de langue avec recherche. Le `Select` de React Aria passe à son gestionnaire `onChange` une clé qui peut être `null`, pour les sélecteurs que l’on peut vider ; celui-ci a toujours une valeur. La première exécution de la couverture s’est arrêtée à 99,97 % des branches, sur la branche de la clé `null`, et le contrôle fusionné de la CI s’est arrêté à 99,96 %. Aucun test ne pouvait choisir une clé qui n’existe pas sans truquer le composant. Le correctif analyse la clé avec le même schéma que celui qui valide chaque locale, et dit en une seule expression ce que ferait une clé impossible : rien.
+**Un sélecteur qui a toujours une valeur.** #302 a placé chaque formulaire localisé de l’administration sur un même sélecteur de langue avec recherche. Le `Select` de React Aria passe à son gestionnaire `onChange` une clé qui peut être `null`, pour les sélecteurs que l’on peut vider ; celui-ci a toujours une valeur. La première exécution de la couverture s’est arrêtée à 99,97 % des branches, sur la branche de la clé `null`, et le contrôle fusionné de la CI s’est arrêté à 99,96 %. Aucun test ne pouvait choisir une clé qui n’existe pas sans truquer le composant. Le correctif cherche la clé parmi les langues que propose le sélecteur et affiche celle qu’il trouve, si bien qu’une clé impossible n’en trouve aucune et ne fait rien.
 
 ```tsx title="src/presentation/components/custom/admin/form-languages-picker.tsx"
-languages.setLocale(localeField.catch(languages.locale).parse(key))
+      onChange={(key) => {
+        for (const { id } of languages.statuses.filter((status) => status.id === key)) {
+          languages.showLocale(id)
+        }
+      }}
 ```
 
 **Un prix qui existe toujours.** Jusqu’à #346, le prix de la mise à niveau renvoyait `undefined` depuis deux gardes, l’une pour une licence qui n’est pas active ou n’a pas de commande, l’autre pour un forfait qui n’est pas supérieur, et ses deux appelants traînaient ce `undefined` avec une branche à eux :
 
 ```ts
 export const upgradePrice = async (license: License["select"] | undefined, tier: LicenseTier, headers: Headers): Promise<UpgradePrice | undefined> => {
-  if (license?.status !== LICENSE_STATUS.ACTIVE || license.polarOrderId === null || license.polarLicenseKeyId === null) {
+  if (license?.status !== LICENSE.STATUS.ACTIVE || license.polarOrderId === null || license.polarLicenseKeyId === null) {
     return undefined
   }
   if (!isUpgrade(license.tier, tier)) {
@@ -217,11 +221,11 @@ export const upgradePrice = async (license: License["select"] | undefined, tier:
   }
 ```
 
-Désormais, une seule garde de type dit quand une mise à niveau existe, les appelants décident une seule fois, et `upgradePrice` prend une `UpgradableLicense` et renvoie toujours un prix. Les branches `undefined` des appelants ont disparu, car le type ne les autorise plus :
+Désormais, une seule garde de type dit quand une mise à niveau existe, les appelants décident une seule fois, et `upgradePrice` prend une `License["upgradable"]` et renvoie toujours un prix. Les branches `undefined` des appelants ont disparu, car le type ne les autorise plus :
 
-```ts title="src/modules/license/license.upgrades.ts"
-export const canUpgrade = (license: License["select"] | undefined, tier: LicenseTier): license is UpgradableLicense =>
-  license?.status === LICENSE_STATUS.ACTIVE &&
+```ts title="src/modules/license/license.utils.ts"
+export const canUpgrade = (license: License["select"] | undefined, tier: License["select"]["tier"]): license is License["upgradable"] =>
+  license?.status === LICENSE.STATUS.ACTIVE &&
   Boolean(license.polarOrderId) &&
   Boolean(license.polarLicenseKeyId) &&
   isUpgrade({ from: license.tier, to: tier })
@@ -254,14 +258,12 @@ Un stub remplace quelque chose de réel par quelque chose qui répond comme le t
 Ce qui a remplacé les stubs permissifs, c’est une doublure pour chaque fournisseur, qui vérifie ce que vérifie le fournisseur. Chaque test Vitest remplace `fetch` par un routeur vers ces doublures. La doublure de Resend valide chaque requête avec un schéma strict typé d’après le propre modèle de requête du SDK, refuse une clé d’idempotence hors de 1 à 256 caractères et répond 409 quand une clé est réutilisée pour un autre e-mail, comme le fait Resend. La doublure de Polar refuse un produit ou une remise que l’organisation n’a pas. Un hôte qu’aucune doublure ne sert échoue comme un réseau hors ligne. Et une requête que le fournisseur refuserait fait échouer le test, même quand le code testé a avalé l’erreur, comme le fait un e-mail envoyé en arrière-plan :
 
 ```ts title="src/lib/testing/setup.ts"
-afterEach(() => {
-  destroyAnnouncer()
-
+const expectNoProviderRefusals = (): void => {
   expect(takeProviderRefusals(), "requests a provider would refuse").toStrictEqual([])
-})
+}
 ```
 
-C’est cette dernière ligne qui mérite d’être copiée. Un mock permissif laisse le code envoyer n’importe quoi et certifie le résultat. Une doublure stricte fait échouer le test sur la même requête que celle sur laquelle la production échouerait, que le test ait pensé ou non à la vérifier.
+Cette vérification s’exécute après chaque test, et c’est elle qui mérite d’être copiée. Un mock permissif laisse le code envoyer n’importe quoi et certifie le résultat. Une doublure stricte fait échouer le test sur la même requête que celle sur laquelle la production échouerait, que le test ait pensé ou non à la vérifier.
 
 Les règles que nous suivons, et qui valent pour toute stack :
 
@@ -312,7 +314,7 @@ Le premier raccourci est mécanique : une vérification le ferme donc. Le deuxi
 
 **Un correctif de bug commence par un test qui échoue.** Le propre guide d’Anthropic pour Claude Code donne le prompt à copier : « écrivez un test qui échoue et qui le reproduit, puis corrigez-le ». Nos pull requests présentent la moitié rouge comme preuve : #95 a vérifié que ses tests « échouent avec l’ancien format de clé », #201 liste les échecs exacts de ses deux nouveaux tests dans le navigateur sur un build sans le correctif, et #141 a retardé le chargement des chunks de la documentation pour reproduire à chaque fois une navigation instable, puis a montré le test échouant sans le correctif et réussissant trois fois sur trois avec. Un test qui n’a jamais échoué n’a jamais rien prouvé.
 
-**Écrivez les assertions avec les noms du code, et figez ce qui est stocké.** Nos tests vérifient avec les constantes qu’utilise le code, `COURSE_STATUS.DRAFT` plutôt que `"draft"`, si bien qu’une valeur renommée ne peut pas laisser un test vérifier l’ancienne. Il y a un piège : un test qui calcule ce qu’il attend de la même façon que le code réussit quoi que fasse le code. Les valeurs qui sortent du code, celles qui sont stockées dans la base de données, sont donc écrites en toutes lettres une seule fois, dans les tests du schéma : `expect(LICENSE_STATUSES).toStrictEqual(["active", "revoked", "refunded"])` échoue quand un statut change sans migration.
+**Écrivez les assertions avec les noms du code, et figez ce qui est stocké.** Nos tests vérifient avec les constantes qu’utilise le code, `COURSE.STATUS.DRAFT` plutôt que `"draft"`, si bien qu’une valeur renommée ne peut pas laisser un test vérifier l’ancienne. Il y a un piège : un test qui calcule ce qu’il attend de la même façon que le code réussit quoi que fasse le code. Les valeurs qui sortent du code, celles qui sont stockées dans la base de données, sont donc écrites en toutes lettres une seule fois, dans les tests du schéma : `expect(LICENSE.STATUSES).toStrictEqual(["active", "revoked", "refunded"])` échoue quand un statut change sans migration.
 
 **Testez le côté qui doit être refusé.** Chaque permission est testée depuis le compte qui ne doit pas passer autant que depuis celui qui doit passer, dans des tests nommés comme `it("is for staff only")`. Un test du seul chemin autorisé couvre la vérification et ne prouve rien à son sujet.
 
@@ -326,18 +328,18 @@ La couverture dit qu’une ligne s’est exécutée. Les tests de mutation posen
 
 Nous n’exécutons pas encore de tests de mutation dans la CI ; notre [page sur la couverture des tests](/docs/testing/coverage) les liste comme prévus. Pour cet article, nous avons lancé une sonde à la main le 1er décembre 2026, sur quatre modules dont les erreurs coûteraient de l’argent à un client ou une page à un visiteur : un court script applique une modification d’opérateur à la fois à un module, exécute le propre fichier de tests du module, note si un test a échoué, puis restaure le fichier. Il modifie les comparaisons, `&&` et `||`, l’arithmétique, l’arrondi de `Math`, `??` et le choix du premier ou du dernier élément d’une liste, et ne touche ni aux imports ni aux déclarations de types. Les quatre modules étaient couverts au maximum avant le début de la sonde.
 
-| Module                     | Ce qu’il décide                                                          | Mutants | Tués | Survivants |
-| -------------------------- | ------------------------------------------------------------------------ | ------- | ---- | ---------- |
-| `license.refunds.ts`       | Si un achat peut encore être remboursé et, sinon, pourquoi               | 10      | 10   | 0          |
-| `license.upgrade-price.ts` | Ce que coûte une mise à niveau après le crédit des commandes précédentes | 9       | 8    | 1          |
-| `robots.ts`                | Quelle règle d’un fichier `robots.txt` l’emporte pour un chemin          | 10      | 10   | 0          |
-| `license.pricing.ts`       | Les prix régionaux et l’offre présentée à un visiteur                    | 18      | 16   | 2          |
+| Module                | Ce qu’il décide                                                          | Mutants | Tués | Survivants |
+| --------------------- | ------------------------------------------------------------------------ | ------- | ---- | ---------- |
+| `license.refunds.ts`  | Si un achat peut encore être remboursé et, sinon, pourquoi               | 10      | 10   | 0          |
+| `license.checkout.ts` | Ce que coûte une mise à niveau après le crédit des commandes précédentes | 9       | 8    | 1          |
+| `robots.ts`           | Quelle règle d’un fichier `robots.txt` l’emporte pour un chemin          | 10      | 10   | 0          |
+| `license.pricing.ts`  | Les prix régionaux et l’offre présentée à un visiteur                    | 18      | 16   | 2          |
 
 Les tests ont tué 44 des 47 mutants, soit environ 94 %. Les trois survivants sont la partie intéressante, car ils illustrent les deux choses que peut être un mutant survivant.
 
-**Une assertion manquante.** Dans le prix de la mise à niveau, le remplacement de `remaining < POLAR_MINIMUM_PRICE_AMOUNT` par `<=` a survécu. Polar refuse un prix inférieur à son minimum, si bien qu’une mise à niveau qui laisse moins que le minimum à payer est gratuite, et un test le vérifiait : un centime sous le minimum, le montant est nul. Rien ne vérifiait la limite elle-même, où il reste exactement le minimum à payer et où le client doit le payer. Avec le mutant, ce client aurait obtenu sa mise à niveau gratuitement, et chaque ligne et chaque branche de la fonction étaient couvertes pendant tout ce temps. La pull request qui publie cet article ajoute le test manquant, « charges Polar's minimum price when exactly that much is left to pay », c’est-à-dire « facture le prix minimum de Polar quand il reste exactement ce montant à payer », et nous avons vérifié qu’il échoue avec le mutant et réussit sans lui.
+**Une assertion manquante.** Dans le prix de la mise à niveau, le remplacement de `remaining < POLAR.PRICE.MINIMUM_AMOUNT` par `<=` a survécu. Polar refuse un prix inférieur à son minimum, si bien qu’une mise à niveau qui laisse moins que le minimum à payer est gratuite, et un test le vérifiait : un centime sous le minimum, le montant est nul. Rien ne vérifiait la limite elle-même, où il reste exactement le minimum à payer et où le client doit le payer. Avec le mutant, ce client aurait obtenu sa mise à niveau gratuitement, et chaque ligne et chaque branche de la fonction étaient couvertes pendant tout ce temps. La pull request qui publie cet article ajoute le test manquant, « charges Polar's minimum price when exactly that much is left to pay », c’est-à-dire « facture le prix minimum de Polar quand il reste exactement ce montant à payer », et nous avons vérifié qu’il échoue avec le mutant et réussit sans lui.
 
-**Une modification sans effet, aujourd’hui.** Dans les prix régionaux, `Math.round(multiplier * PPP_PERCENT)` a survécu à son remplacement par `Math.floor`, à deux endroits. Avec les multiplicateurs que contient la table aujourd’hui, chaque multiplication donne un nombre entier : les deux fonctions renvoient donc la même valeur et aucun test ne peut les distinguer. L’arrondi est là pour les nombres à virgule flottante : en JavaScript, `0.57 * 100` vaut `56.99999999999999`, que `Math.floor` transforme en 56. Le mutant est équivalent pour les données d’aujourd’hui et faux pour un multiplicateur que quelqu’un pourrait ajouter demain. Le correctif le plus propre est celui que cet article recommande pour les branches inaccessibles : garder la table en pourcentages entiers, pour qu’il n’y ait rien à arrondir. Nous n’avons pas encore fait cette modification.
+**Une modification sans effet, aujourd’hui.** Dans les prix régionaux, `Math.round(multiplier * LICENSE.PPP.PERCENT)` a survécu à son remplacement par `Math.floor`, à deux endroits. Avec les multiplicateurs que contient la table aujourd’hui, chaque multiplication donne un nombre entier : les deux fonctions renvoient donc la même valeur et aucun test ne peut les distinguer. L’arrondi est là pour les nombres à virgule flottante : en JavaScript, `0.57 * 100` vaut `56.99999999999999`, que `Math.floor` transforme en 56. Le mutant est équivalent pour les données d’aujourd’hui et faux pour un multiplicateur que quelqu’un pourrait ajouter demain. Le correctif le plus propre est celui que cet article recommande pour les branches inaccessibles : garder la table en pourcentages entiers, pour qu’il n’y ait rien à arrondir. Nous n’avons pas encore fait cette modification.
 
 Deux choses valent pour n’importe quelle base de code. La sonde a pris quelques minutes, sur un ordinateur portable que d’autres agents occupaient : il n’y a donc aucune raison d’attendre une installation complète de tests de mutation pour poser la question sur le code qui compte le plus. Et la lacune qu’elle a trouvée est une valeur limite, le genre de test que la couverture ne peut jamais réclamer, car la ligne qui contient le `<` s’exécute, que quelqu’un teste la limite ou non.
 

@@ -1,16 +1,18 @@
 import type { JSX } from "react"
 
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import type { models } from "@polar-sh/sdk/2026-10"
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
 import { Unplug } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import type { LicenseTier } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
+import { hasIssuedKey } from "~/src/modules/license/license.utils"
 import { deactivateLicenseMutation } from "~/src/modules/license/use-cases/deactivate-license"
-import { licenseActivationsQuery } from "~/src/modules/license/use-cases/get-current-license-activations"
+import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { AlertDialogTrigger } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
@@ -19,18 +21,15 @@ import { Tooltip, TooltipTrigger } from "~/src/presentation/components/shadcn/to
 
 import { ConfirmDialog } from "~/src/presentation/components/custom/feedback/confirm-dialog"
 
-interface DeactivateActivationButtonProps {
-  readonly activationId: string
-  readonly machine: string
-  readonly polarLicenseKeyId: NonNullable<License["select"]["polarLicenseKeyId"]>
-  readonly tier: LicenseTier
-}
-
-export const DeactivateActivationButton = ({ activationId, machine, ...issued }: DeactivateActivationButtonProps): JSX.Element => {
+export const DeactivateActivationButton = ({
+  activation,
+}: {
+  readonly activation: models.LicenseKeyActivationBase
+}): JSX.Element | undefined => {
   const t = useTranslations("pages.license.activations")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
-  const activationsQuery = licenseActivationsQuery(issued)
+  const { license } = useSuspenseQuery(currentLicenseQuery).data
 
   const { isPending, mutate } = useMutation({
     ...deactivateLicenseMutation,
@@ -40,38 +39,42 @@ export const DeactivateActivationButton = ({ activationId, machine, ...issued }:
     },
 
     onSuccess: async () => {
-      await queryClient.cancelQueries({ queryKey: activationsQuery.queryKey })
-      queryClient.setQueryData(
-        activationsQuery.queryKey,
-        (current) => current && { ...current, activations: current.activations.filter(({ id }) => id !== activationId) },
+      await queryClient.cancelQueries({ queryKey: LICENSE.QUERY_KEYS.ACTIVATIONS })
+      queryClient.setQueriesData<License["currentMachines"]>(
+        { queryKey: LICENSE.QUERY_KEYS.ACTIVATIONS },
+        (current) => current?.activations && { ...current, activations: current.activations.filter(({ id }) => id !== activation.id) },
       )
       toast.success(t("success"))
     },
   })
 
-  return (
-    <AlertDialogTrigger>
-      <TooltipTrigger>
-        <Button
-          aria-label={t("deactivateLabel", { machine })}
-          className="size-8 text-muted-foreground"
-          isDisabled={isPending}
-          size="icon"
-          variant="ghost"
-        >
-          {isPending ? <Spinner /> : <Unplug aria-hidden className="size-4" />}
-        </Button>
-        <Tooltip>{isPending ? t("deactivating") : t("deactivate")}</Tooltip>
-      </TooltipTrigger>
-      <ConfirmDialog
-        cancel={t("confirm.cancel")}
-        confirm={t("confirm.action")}
-        description={t("confirm.description", { machine })}
-        onPress={() => {
-          mutate({ activationId })
-        }}
-        title={t("confirm.title")}
-      />
-    </AlertDialogTrigger>
-  )
+  if (hasIssuedKey(license)) {
+    return (
+      <div className="flex justify-end">
+        <AlertDialogTrigger>
+          <TooltipTrigger>
+            <Button
+              aria-label={t("deactivateLabel", { machine: activation.label })}
+              className="size-8 text-muted-foreground"
+              isDisabled={isPending}
+              size="icon"
+              variant="ghost"
+            >
+              {isPending ? <Spinner /> : <Unplug aria-hidden className="size-4" />}
+            </Button>
+            <Tooltip>{isPending ? t("deactivating") : t("deactivate")}</Tooltip>
+          </TooltipTrigger>
+          <ConfirmDialog
+            cancel={t("confirm.cancel")}
+            confirm={t("confirm.action")}
+            description={t("confirm.description", { machine: activation.label })}
+            onPress={() => {
+              mutate({ activationId: activation.id })
+            }}
+            title={t("confirm.title")}
+          />
+        </AlertDialogTrigger>
+      </div>
+    )
+  }
 }

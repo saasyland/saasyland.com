@@ -1,12 +1,13 @@
 import type { JSX } from "react"
 
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
 import type { Course } from "~/src/modules/course/course.types"
 
-import { useEditorLesson } from "~/src/hooks/use-editor-lesson"
-import { useFileSize } from "~/src/hooks/use-file-size"
-import { useVideoUpload } from "~/src/hooks/use-video-upload"
+import { useEditorLesson } from "~/src/hooks/courses/use-editor-lesson"
+import { useVideoUpload } from "~/src/hooks/courses/use-video-upload"
+import { useFileSize } from "~/src/hooks/intl/use-file-size"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { formatClock } from "~/src/lib/time/duration"
 
@@ -22,7 +23,7 @@ interface LessonVideoCurrentProps {
 
 export const LessonVideoCurrent = ({ video }: LessonVideoCurrentProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.lessonEditor.video")
-  const format = useFormatter()
+  const format = useFormat()
   const fileSize = useFileSize()
   const lesson = useEditorLesson()
 

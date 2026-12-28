@@ -10,12 +10,12 @@ import { loadDocsIndex } from "virtual:content-indexes"
 
 import { ThemeProvider } from "~/src/providers/theme-provider"
 
-import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { DOCS_CONTENT_ID } from "~/src/modules/_core/constants/element-ids"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 
-import { useFumadocsI18n } from "~/src/hooks/use-fumadocs-i18n"
+import { useFumadocsI18n } from "~/src/hooks/intl/use-fumadocs-i18n"
 
 import { DocsFramework } from "~/src/presentation/components/custom/docs/docs-framework"
 import { DocsFullSearchTrigger } from "~/src/presentation/components/custom/docs/docs-full-search-trigger"
@@ -108,22 +108,19 @@ const DocumentationLayout = (): JSX.Element => {
   )
 }
 
-const NAMESPACES = ["auth.validations", "fumadocs", "stack", "stack.repository-facts"] as const
-
 export const Route = createFileRoute("/_site/docs")({
   component: DocumentationLayout,
 
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [{ tree }] = await Promise.all([
-      loadDocsIndex(locale),
-      preloadNamespaces({ locale, namespaces: NAMESPACES, queryClient: context.queryClient }),
-    ])
+  loader: async () => {
+    const { tree } = await loadDocsIndex(getCurrentLocale())
 
     return { tree }
   },
 
   head: () => ({ links: [{ href: docsCss, rel: "stylesheet" }] }),
   pendingComponent: DocsPending,
-  staticData: { contentId: DOCS_CONTENT_ID, namespaces: NAMESPACES },
+  staticData: {
+    contentId: ELEMENT_IDS.DOCS_CONTENT,
+    sharedNamespaces: [NAMESPACES.AUTH.VALIDATIONS, NAMESPACES.FUMADOCS, NAMESPACES.STACK.INDEX, NAMESPACES.STACK.REPOSITORY_FACTS],
+  },
 })

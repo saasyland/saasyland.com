@@ -3,24 +3,24 @@ import type { JSX } from "react"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
+import { FEATURE } from "~/src/modules/_core/constants/feature"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
-
-import { type CatalogueGroup, FEATURE_GROUP_ANCHOR_PREFIX } from "~/src/data/feature-catalogue"
+import type { FeatureCatalogue } from "~/src/modules/_core/types/feature-catalogue"
 
 import { FeatureCheck } from "~/src/presentation/components/custom/features/feature-check"
 import { FeatureNotOpen } from "~/src/presentation/components/custom/features/feature-not-open"
 import { RouterLink } from "~/src/presentation/components/custom/navigation/router-link"
 
-export const FeatureCatalogueGroup = ({ group }: { readonly group: CatalogueGroup }): JSX.Element => {
+export const FeatureCatalogueGroup = ({ group }: { readonly group: FeatureCatalogue["group"] }): JSX.Element => {
   const t = useTranslations()
 
   const values = { ...REPOSITORY_FACTS, withdrawal: t("navigation.license.footer.withdrawal") }
 
   return (
-    <section aria-labelledby={`${FEATURE_GROUP_ANCHOR_PREFIX}${group.id}`} className="grid gap-x-16 gap-y-8 lg:grid-cols-[16rem_1fr]">
+    <section aria-labelledby={`${FEATURE.GROUP_ANCHOR_PREFIX}${group.id}`} className="grid gap-x-16 gap-y-8 lg:grid-cols-[16rem_1fr]">
       <h2
         className="text-headline-support text-balance text-foreground lg:sticky lg:top-24 lg:self-start"
-        id={`${FEATURE_GROUP_ANCHOR_PREFIX}${group.id}`}
+        id={`${FEATURE.GROUP_ANCHOR_PREFIX}${group.id}`}
       >
         {t(`feature-catalogue.groups.${group.id}.title`)}
       </h2>

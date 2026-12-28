@@ -1,33 +1,31 @@
 import { globSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-import * as zod from "zod"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-
-import { BLOG_AUTHOR, BLOG_AUTHORS } from "~/src/data/blog"
+import { BLOG } from "~/src/modules/_core/constants/blog"
+import { BUILD } from "~/src/modules/_core/constants/build"
+import { HTTP } from "~/src/modules/_core/constants/http"
 
 import { blogAuthorPath } from "~/src/lib/blog/blog-archive"
-import { CLIENT_DIR } from "~/src/lib/build/build-output"
 import { readPageHead } from "~/src/lib/build/page-head"
 
 import { BLOG_POST } from "~/e2e/data/content"
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { nodesOf, structuredDataNodes } from "~/e2e/fixtures/structured-data"
 import { expect, test } from "~/e2e/fixtures/test"
+import pagesAuthors from "~/messages/en-US/pages.authors.json" with { type: "json" }
 import pagesBlog from "~/messages/en-US/pages.blog.json" with { type: "json" }
 import plPagesBlog from "~/messages/pl-PL/pages.blog.json" with { type: "json" }
 import { APP_URL } from "~/src/presentation/branding"
 
-const AUTHOR = BLOG_AUTHOR.PIOTR_BOROWIECKI
-const { name, profiles } = BLOG_AUTHORS[AUTHOR]
+const AUTHOR = BLOG.AUTHOR.PIOTR_BOROWIECKI
+const { name, profiles } = BLOG.AUTHORS[AUTHOR]
 const AUTHOR_PAGE = blogAuthorPath(AUTHOR)
 const MARKUP = /<[^<>]*>/gu
 const EMPLOYER = /\bIBM\b/u
 
-const nodeSchema = zod.record(zod.string(), zod.unknown())
-
-const graphNodes = (html: string) => nodesOf({ nodes: structuredDataNodes(html), schema: nodeSchema })
+const graphNodes = (html: string) => nodesOf({ nodes: structuredDataNodes(html), schema: e2eZodSchemas.record })
 
 test("follows the byline at the end of a post to the author page, which lists the post", async ({ page }) => {
   await page.goto(BLOG_POST)
@@ -39,7 +37,7 @@ test("follows the byline at the end of a post to the author page, which lists th
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible()
   await expect(page.getByText(pagesBlog.authors[AUTHOR].bio)).toBeVisible()
   await expect(page.getByRole("link", { exact: true, name: title ?? "" })).toHaveAttribute("href", BLOG_POST)
-  await expect(page.getByText(pagesBlog.author.disclaimer)).toBeVisible()
+  await expect(page.getByText(pagesAuthors.disclaimer)).toBeVisible()
   for (const { network, url } of profiles) {
     await expect(page.getByRole("link", { name: pagesBlog.author.profiles[network].replace("{name}", name) })).toHaveAttribute("href", url)
   }
@@ -58,7 +56,7 @@ test("prerenders the author page in every language with its canonical address an
   const response = await request.get(`/ja-JP${AUTHOR_PAGE}`)
   const head = readPageHead(await response.text())
 
-  expect(response.status()).toBe(HTTP_STATUS.OK)
+  expect(response.status()).toBe(HTTP.STATUS.OK)
   expect(head.canonical).toBe(`${APP_URL}/ja-JP${AUTHOR_PAGE}`)
   expect(head.alternates.map(({ hreflang }) => hreflang)).toStrictEqual(expect.arrayContaining([...I18N.SUPPORTED_LOCALES]))
 })
@@ -87,9 +85,9 @@ test("describes the author of a post as a Person that the author page describes 
 })
 
 test("names no employer of the author on any rendered page or in any message", () => {
-  const pages = globSync("**/*.html", { cwd: CLIENT_DIR }).map((file) => [
+  const pages = globSync("**/*.html", { cwd: BUILD.CLIENT_DIRECTORY }).map((file) => [
     file,
-    readFileSync(join(CLIENT_DIR, file), "utf8").replaceAll(MARKUP, " "),
+    readFileSync(join(BUILD.CLIENT_DIRECTORY, file), "utf8").replaceAll(MARKUP, " "),
   ])
   const messages = globSync("messages/**/*.json").map((file) => [file, readFileSync(file, "utf8")])
 

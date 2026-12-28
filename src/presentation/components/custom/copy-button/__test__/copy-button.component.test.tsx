@@ -1,3 +1,5 @@
+import type { ComponentProps } from "react"
+
 import { act, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
@@ -10,17 +12,15 @@ const CONFIRMATION_MS = 2000
 const writeText = vi.fn<(value: string) => Promise<void>>()
 
 afterEach(() => {
-  vi.useRealTimers()
-  vi.unstubAllGlobals()
   writeText.mockReset()
 })
 
-const renderButton = (onCopy?: () => void) => {
+const renderButton = (props: Pick<ComponentProps<typeof CopyButton>, "onCopy"> = {}) => {
   vi.stubGlobal("navigator", { clipboard: { writeText } })
 
   return render(
     <MotionProvider>
-      <CopyButton copiedLabel="Copied" copyLabel="Copy command" value="bunx saasyland init" {...(onCopy === undefined ? {} : { onCopy })} />
+      <CopyButton copiedLabel="Copied" copyLabel="Copy command" value="bunx saasyland init" {...props} />
     </MotionProvider>,
   )
 }
@@ -50,7 +50,7 @@ describe("copy command", () => {
   it("tells its owner once the value is on the clipboard, and not when the copy fails", async () => {
     const onCopy = vi.fn<() => void>()
     writeText.mockRejectedValueOnce(new Error("Permission denied")).mockResolvedValueOnce(undefined)
-    renderButton(onCopy)
+    renderButton({ onCopy })
 
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Copy command" }))

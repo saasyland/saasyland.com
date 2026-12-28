@@ -11,23 +11,26 @@ import { readWorker } from "~/src/integrations/cloudflare-workers/workers.config
 import { DRIZZLE_PROJECT } from "~/src/integrations/drizzle-orm/drizzle.config"
 import { readMigrations } from "~/src/integrations/drizzle-orm/drizzle.migrations"
 import { changelogPagePath } from "~/src/integrations/fumadocs/fumadocs.changelog-page"
-import { BLOG_DIRECTORY, DOCS_DIRECTORY } from "~/src/integrations/fumadocs/fumadocs.constants"
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { FUMADOCS } from "~/src/integrations/fumadocs/fumadocs.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { ENVIRONMENT, type Environment } from "~/src/modules/_core/constants/api"
-import { BYTES_PER_KILOBYTE, BYTES_PER_MEBIBYTE } from "~/src/modules/_core/constants/file-size"
-import { PAGE_HTML_MAX_KILOBYTES, WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "~/src/modules/_core/constants/performance"
-import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD } from "~/src/modules/_core/constants/preload"
-import { BUILD_FILES_DIRECTORY } from "~/src/modules/_core/constants/static-files"
+import { BUILD } from "~/src/modules/_core/constants/build"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
+import { FILE_SIZE } from "~/src/modules/_core/constants/file-size"
+import { PERFORMANCE } from "~/src/modules/_core/constants/performance"
+import { PRELOAD } from "~/src/modules/_core/constants/preload"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
+import type { Environment } from "~/src/modules/_core/types/environment"
+import type { Performance } from "~/src/modules/_core/types/performance"
 
-import { CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
-
-import { CLIENT_DIR, SERVER_DIR } from "~/src/lib/build/build-output"
-import { type PageBudgetReport, describeBudgets, verifyPageBudgets } from "~/src/lib/build/page-budgets"
-import { BOOT_CLOSURE_MAX_BYTES, IMPORT_KIND, LOCALIZED_PAGES, scanImports, verifyBuild } from "~/src/lib/build/verify-build"
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/programs/executables"
-import { CHANGELOG_DAYS, changelogFiles } from "~/src/lib/testing/lib/changelog-days"
+import { describeBudgets, verifyPageBudgets } from "~/src/lib/build/page-budgets"
+import { scanImports, verifyBuild } from "~/src/lib/build/verify-build"
+import { totalOf } from "~/src/lib/collections/total"
+import { systemExecutable } from "~/src/lib/programs/executables"
+import { changelogDays, changelogFiles } from "~/src/lib/testing/lib/changelog-days"
 import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
 import { localeLinkTags } from "~/src/lib/testing/lib/locale-link-tags"
 import { captureProgramOutput, withScriptArguments } from "~/src/lib/testing/lib/program-output"
@@ -43,12 +46,12 @@ interface SearchPage {
 const PROJECT = process.cwd()
 const ROOT_CONFIG = relative(PROJECT, getRootConfigPath(PROJECT))
 const WORKER_CONFIG = relative(PROJECT, getWorkerConfigPath(PROJECT))
-const ASSETS_DIR = join(CLIENT_DIR, BUILD_FILES_DIRECTORY)
-const ENTRY = `/${BUILD_FILES_DIRECTORY}/entry.js`
-const ENTRY_HINT = `<link rel="${MODULE_PRELOAD}" href="${ENTRY}" fetchpriority="${ENTRY_PRELOAD_PRIORITY}">`
+const ASSETS_DIR = join(BUILD.CLIENT_DIRECTORY, STATIC_FILES.DIRECTORY.BUILD)
+const ENTRY = `/${STATIC_FILES.DIRECTORY.BUILD}/entry.js`
+const ENTRY_HINT = `<link rel="${PRELOAD.MODULE_PRELOAD}" href="${ENTRY}" fetchpriority="${PRELOAD.ENTRY_PRIORITY}">`
 const ENTRY_SCRIPT = `<script type="module" src="${ENTRY}"></script>`
 const HASH = "0a1b2c"
-const SECOND_CHANGELOG_PAGE = CHANGELOG_FIRST_PAGE + 1
+const SECOND_CHANGELOG_PAGE = FUMADOCS.CHANGELOG.FIRST_PAGE + 1
 const GIT_SETTINGS = [
   "-c",
   "user.name=SaaSy Land",
@@ -63,7 +66,7 @@ const DOCS_TITLE = "Documentation"
 const DOCS_PAGES: readonly SearchPage[] = [{ title: DOCS_TITLE, url: ROUTES.DOCS.INDEX }]
 const PUBLISHED_POST = "launch"
 const DRAFT_POST = "draft"
-const SECOND_LOCALE: SupportedLocale = "de-DE"
+const SECOND_LOCALE: I18n["locale"] = I18N.SUPPORTED_LOCALE.DE_DE
 const LOCALIZED_HOME = localizePathname({ locale: SECOND_LOCALE, pathname: ROUTES.HOME })
 const DEFAULT_HOME = localizePathname({ locale: I18N.DEFAULT_LOCALE, pathname: ROUTES.HOME })
 const LOCALE_ALIAS = `/${I18N.DEFAULT_LOCALE}`
@@ -73,12 +76,12 @@ const GLOSSARY = "export default JSON.parse('{\"germanTerms\":[]}')\n"
 const EMPTY_MODULE = "export {}\n"
 const DOCS_BODY = `<main>${"Documentation. ".repeat(100)}</main>`
 
-const clientFile = (path: string): string => join(CLIENT_DIR, path)
+const clientFile = (path: string): string => join(BUILD.CLIENT_DIRECTORY, path)
 const assetFile = (name: string): string => join(ASSETS_DIR, name)
-const serverFile = (name: string): string => join(SERVER_DIR, name)
+const serverFile = (name: string): string => join(BUILD.SERVER_DIRECTORY, name)
 const pageFile = (pathname: string): string => clientFile(join(pathname, "index.html"))
-const docsPagesFile = (locale: SupportedLocale): string => assetFile(`docs-pages-${locale}-${HASH}.js`)
-const searchIndexFile = (locale: SupportedLocale): string => assetFile(`search-index-${locale}-${HASH}.json`)
+const docsPagesFile = (locale: string): string => assetFile(`docs-pages-${locale}-${HASH}.js`)
+const searchIndexFile = (locale: string): string => assetFile(`search-index-${locale}-${HASH}.json`)
 
 const document = ({
   body = "",
@@ -106,30 +109,25 @@ const searchIndex = async (pages: readonly SearchPage[]): Promise<string> =>
     }).export(),
   )
 
-const localizedPageFiles = (): [string, string][] =>
-  I18N.SUPPORTED_LOCALES.flatMap((locale) =>
-    LOCALIZED_PAGES.map((pathname): [string, string] => {
-      const localized = localizePathname({ locale, pathname })
+const LOCALIZED_FILES = I18N.SUPPORTED_LOCALES.flatMap((locale) =>
+  BUILD.LOCALIZED_PAGES.map((pathname) => {
+    const localized = localizePathname({ locale, pathname })
 
-      return [pageFile(localized), localizedPage({ locale, pathname: localized })]
-    }),
-  )
+    return [pageFile(localized), localizedPage({ locale, pathname: localized })] as const
+  }),
+)
 
-const localeFiles = async (): Promise<[string, string][]> => {
-  const files = await Promise.all(
-    I18N.SUPPORTED_LOCALES.map(async (locale): Promise<[string, string][]> => {
-      const pages = DOCS_PAGES.filter(() => locale === I18N.DEFAULT_LOCALE)
-      const records = Object.fromEntries(pages.map(({ url }) => [url, { pathname: url }]))
+const DOCS_FILES = await Promise.all(
+  I18N.SUPPORTED_LOCALES.map(async (locale) => {
+    const pages = DOCS_PAGES.filter(() => locale === I18N.DEFAULT_LOCALE)
+    const records = Object.fromEntries(pages.map(({ url }) => [url, { pathname: url }]))
 
-      return [
-        [docsPagesFile(locale), `export default ${JSON.stringify(records)}\n`],
-        [searchIndexFile(locale), await searchIndex(pages)],
-      ]
-    }),
-  )
-
-  return files.flat()
-}
+    return {
+      [docsPagesFile(locale)]: `export default ${JSON.stringify(records)}\n`,
+      [searchIndexFile(locale)]: await searchIndex(pages),
+    }
+  }),
+)
 
 const SERVER_ENTRY = 'export { default } from "./server.js"\n'
 const SERVER_MODULE =
@@ -150,8 +148,8 @@ const CLIENT_ENTRY = [
   "",
 ].join("\n")
 
-const testWorkerFiles = (environment: Environment): Record<string, string> => {
-  if (environment === ENVIRONMENT.TEST) {
+const testWorkerFiles = (environment: Environment["name"]): Record<string, string> => {
+  if (environment === ENVIRONMENT.NAME.TEST) {
     return { [serverFile("test-doubles.js")]: TEST_DOUBLES }
   }
 
@@ -161,14 +159,14 @@ const testWorkerFiles = (environment: Environment): Record<string, string> => {
 const workerConfig = (name: string): string =>
   JSON.stringify({ compatibilityDate: "2026-12-01", manifest: { mainModule: "index.js", modules: {}, type: "partial" }, name })
 
-const buildFiles = async ({ environment, mode }: { environment: Environment; mode: string }): Promise<Record<string, string>> => ({
+const buildFiles = ({ environment, mode }: { environment: Environment["name"]; mode: string }): Record<string, string> => ({
   [ROOT_CONFIG]: JSON.stringify({ buildContext: { isPreview: false, mode } }),
   [WORKER_CONFIG]: workerConfig(readWorker(environment).name),
   ...changelogFiles(),
-  [join(DOCS_DIRECTORY, `index.${I18N.DEFAULT_LOCALE}.mdx`)]: mdx(`title: ${DOCS_TITLE}`),
-  [join(BLOG_DIRECTORY, `${PUBLISHED_POST}.${I18N.DEFAULT_LOCALE}.mdx`)]: mdx("title: Launch"),
-  [join(BLOG_DIRECTORY, `${DRAFT_POST}.${I18N.DEFAULT_LOCALE}.mdx`)]: mdx("title: Draft\npublished: false"),
-  ...Object.fromEntries(localizedPageFiles()),
+  [join(FUMADOCS.DOCS.DIRECTORY, `index.${I18N.DEFAULT_LOCALE}.mdx`)]: mdx(`title: ${DOCS_TITLE}`),
+  [join(FUMADOCS.BLOG.DIRECTORY, `${PUBLISHED_POST}.${I18N.DEFAULT_LOCALE}.mdx`)]: mdx("title: Launch"),
+  [join(FUMADOCS.BLOG.DIRECTORY, `${DRAFT_POST}.${I18N.DEFAULT_LOCALE}.mdx`)]: mdx("title: Draft\npublished: false"),
+  ...Object.fromEntries(LOCALIZED_FILES),
   [pageFile(ROUTES.DOCS.INDEX)]: document({ body: DOCS_BODY }),
   [pageFile(`${ROUTES.BLOG.INDEX}/${PUBLISHED_POST}`)]: document(),
   [pageFile(changelogPagePath(SECOND_CHANGELOG_PAGE))]: document(),
@@ -180,7 +178,7 @@ const buildFiles = async ({ environment, mode }: { environment: Environment; mod
   [assetFile("glossary.js")]: GLOSSARY,
   [assetFile("flows.js")]: "export default JSON.parse('{\"toBuild\":[]}')\n",
   [assetFile("editor.js")]: 'export const editor = "mdxeditor-root-contenteditable"\n',
-  ...Object.fromEntries(await localeFiles()),
+  ...Object.fromEntries(DOCS_FILES.flatMap((files) => Object.entries(files))),
   [serverFile("index.js")]: SERVER_ENTRY,
   [serverFile("server.js")]: SERVER_MODULE,
   [serverFile("route-tree.js")]: ROUTE_TREE,
@@ -190,7 +188,7 @@ const buildFiles = async ({ environment, mode }: { environment: Environment; mod
 })
 
 interface BuildFixture {
-  readonly environment?: Environment
+  readonly environment?: Environment["name"]
   readonly files?: Readonly<Record<string, string>>
   readonly mode?: string
   readonly omit?: readonly string[]
@@ -199,19 +197,14 @@ interface BuildFixture {
 const history = mkdtempSync(join(tmpdir(), "verify-build-history-"))
 
 const git = ({ args, env = {} }: { args: readonly string[]; env?: Readonly<Record<string, string>> }): void => {
-  execFileSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), [...GIT_SETTINGS, ...args], {
+  execFileSync(systemExecutable({ name: PROGRAMS.SYSTEM.GIT }), [...GIT_SETTINGS, ...args], {
     cwd: history,
     env: { ...process.env, ...env },
   })
 }
 
-const createBuild = async ({
-  environment = ENVIRONMENT.TEST,
-  files = {},
-  mode = environment,
-  omit = [],
-}: BuildFixture = {}): Promise<string> => {
-  const sources = Object.entries({ ...(await buildFiles({ environment, mode })), ...files }).filter(([path]) => !omit.includes(path))
+const createBuild = ({ environment = ENVIRONMENT.NAME.TEST, files = {}, mode = environment, omit = [] }: BuildFixture = {}): string => {
+  const sources = Object.entries({ ...buildFiles({ environment, mode }), ...files }).filter(([path]) => !omit.includes(path))
 
   withScriptArguments([environment])
 
@@ -226,7 +219,7 @@ const fetchFile = (input: RequestInfo | URL): Promise<Response> => {
 
 const bytes = (source: string): number => Buffer.byteLength(source)
 
-const sizeOf = (sources: readonly string[]): number => sources.reduce((total, source) => total + bytes(source), 0)
+const sizeOf = (sources: readonly string[]): number => totalOf({ rows: sources, value: (source) => bytes(source) })
 
 const verifiedMessage = ({
   boot,
@@ -236,15 +229,15 @@ const verifiedMessage = ({
   testChunks,
 }: {
   boot: readonly string[]
-  budgets: PageBudgetReport
-  environment: Environment
+  budgets: Performance["budgetReport"]
+  environment: Environment["name"]
   server: readonly string[]
   testChunks: number
 }): string =>
   `Verified the ${environment} Worker deployment config, prerendered locales and content pages, one entry script hint per prerendered page, fonts, client assets, an entry script without the page messages or the repository tables, Polar's checkout embed loaded only when a checkout starts, the ${sizeOf(boot)} bytes the Worker loads on a cold start, the ${bytes(ROUTE_TREE)} bytes of the route tree, a heaviest prerendered page of ${bytes(document({ body: DOCS_BODY }))} bytes in docs/index.html, ${budgets.pages} prerendered pages within the budgets of their kind (${describeBudgets(budgets)}), a Worker of ${server.length} files and ${sizeOf(server)} bytes without any docs or blog content or docs page records, ${testChunks} of them with test doubles or /__test/ endpoints, and one docs search index per locale with every docs page of that locale.\n`
 
 const expectFailure = async ({ fixture, message }: { fixture: BuildFixture; message: string }): Promise<void> => {
-  const root = await createBuild(fixture)
+  const root = createBuild(fixture)
 
   await expect(verifyBuild(root)).rejects.toThrow(message)
 }
@@ -252,7 +245,7 @@ const expectFailure = async ({ fixture, message }: { fixture: BuildFixture; mess
 beforeAll(() => {
   git({ args: ["init", "--quiet", "--initial-branch=main"] })
 
-  for (const { committedAt, key } of CHANGELOG_DAYS) {
+  for (const { committedAt, key } of changelogDays()) {
     git({
       args: ["commit", "--quiet", "--allow-empty", `--message=fix: an entry (#${key})`],
       env: { GIT_AUTHOR_DATE: committedAt, GIT_COMMITTER_DATE: committedAt },
@@ -268,7 +261,7 @@ afterAll(() => {
   rmSync(history, { force: true, recursive: true })
 })
 
-describe("scanImports", () => {
+describe(scanImports, () => {
   it("lists the import statements in source order and then the dynamic imports of a constant path, as Bun's Transpiler.scan does", () => {
     const code = [
       'import first from "./first.js"',
@@ -289,14 +282,14 @@ describe("scanImports", () => {
     ].join("\n")
 
     expect(scanImports({ code, file: "chunk.js" })).toStrictEqual([
-      { kind: IMPORT_KIND.STATIC, path: "./first.js" },
-      { kind: IMPORT_KIND.STATIC, path: "./side-effect.js" },
-      { kind: IMPORT_KIND.STATIC, path: "./named.js" },
-      { kind: IMPORT_KIND.STATIC, path: "./all.js" },
-      { kind: IMPORT_KIND.STATIC, path: "./namespace.js" },
-      { kind: IMPORT_KIND.STATIC, path: "cloudflare:workers" },
-      { kind: IMPORT_KIND.DYNAMIC, path: "./lazy.js" },
-      { kind: IMPORT_KIND.DYNAMIC, path: "./template.js" },
+      { kind: BUILD.IMPORT_KIND.STATIC, path: "./first.js" },
+      { kind: BUILD.IMPORT_KIND.STATIC, path: "./side-effect.js" },
+      { kind: BUILD.IMPORT_KIND.STATIC, path: "./named.js" },
+      { kind: BUILD.IMPORT_KIND.STATIC, path: "./all.js" },
+      { kind: BUILD.IMPORT_KIND.STATIC, path: "./namespace.js" },
+      { kind: BUILD.IMPORT_KIND.STATIC, path: "cloudflare:workers" },
+      { kind: BUILD.IMPORT_KIND.DYNAMIC, path: "./lazy.js" },
+      { kind: BUILD.IMPORT_KIND.DYNAMIC, path: "./template.js" },
     ])
   })
 
@@ -309,17 +302,17 @@ describe("verifyBuild on a whole build", () => {
   it("verifies a test build and reports its sizes", async () => {
     const output = captureProgramOutput()
 
-    const root = await createBuild()
+    const root = createBuild()
 
     await verifyBuild(root)
 
-    const budgets = verifyPageBudgets(join(root, CLIENT_DIR))
+    const budgets = verifyPageBudgets(join(root, BUILD.CLIENT_DIRECTORY))
 
     expect(output.stdout()).toBe(
       verifiedMessage({
         boot: [SERVER_MODULE],
         budgets,
-        environment: ENVIRONMENT.TEST,
+        environment: ENVIRONMENT.NAME.TEST,
         server: TEST_WORKER,
         testChunks: 1,
       }),
@@ -329,17 +322,17 @@ describe("verifyBuild on a whole build", () => {
   it("verifies a preview build from the Worker's main module", async () => {
     const output = captureProgramOutput()
 
-    const root = await createBuild({ environment: ENVIRONMENT.PREVIEW })
+    const root = createBuild({ environment: ENVIRONMENT.NAME.PREVIEW })
 
     await verifyBuild(root)
 
-    const budgets = verifyPageBudgets(join(root, CLIENT_DIR))
+    const budgets = verifyPageBudgets(join(root, BUILD.CLIENT_DIRECTORY))
 
     expect(output.stdout()).toBe(
       verifiedMessage({
         boot: [SERVER_ENTRY, SERVER_MODULE],
         budgets,
-        environment: ENVIRONMENT.PREVIEW,
+        environment: ENVIRONMENT.NAME.PREVIEW,
         server: PREVIEW_WORKER,
         testChunks: 0,
       }),
@@ -349,7 +342,7 @@ describe("verifyBuild on a whole build", () => {
 
 describe("verifyBuild on the Build Output and the prerendered pages", () => {
   it("refuses a Build Output made in another mode", async () => {
-    await expectFailure({ fixture: { mode: ENVIRONMENT.PREVIEW }, message: "The Build Output records the preview mode, not test" })
+    await expectFailure({ fixture: { mode: ENVIRONMENT.NAME.PREVIEW }, message: "The Build Output records the preview mode, not test" })
   })
 
   it("refuses the build of another Worker", async () => {
@@ -402,22 +395,22 @@ describe("verifyBuild on the Build Output and the prerendered pages", () => {
     })
   })
 
-  it("refuses a page with more HTML than PAGE_HTML_MAX_KILOBYTES", async () => {
-    const page = document({ body: "x".repeat(PAGE_HTML_MAX_KILOBYTES * BYTES_PER_KILOBYTE) })
+  it("refuses a page with more HTML than PERFORMANCE.PAGE.HTML_MAX_KILOBYTES", async () => {
+    const page = document({ body: "x".repeat(PERFORMANCE.PAGE.HTML_MAX_KILOBYTES * FILE_SIZE.BYTES_PER_KILOBYTE) })
 
     await expectFailure({
       fixture: { files: { [pageFile(ROUTES.DOCS.INDEX)]: page } },
-      message: `Prerendered pages with more HTML than PAGE_HTML_MAX_KILOBYTES: docs/index.html (${bytes(page)} bytes); style a repeated element from its container or paginate the list that grows`,
+      message: `Prerendered pages with more HTML than PERFORMANCE.PAGE.HTML_MAX_KILOBYTES: docs/index.html (${bytes(page)} bytes); style a repeated element from its container or paginate the list that grows`,
     })
   })
 
   it.each([
     { head: ENTRY_SCRIPT, hint: "no modulepreload hint" },
     {
-      head: `<link rel="${MODULE_PRELOAD}" href="/${BUILD_FILES_DIRECTORY}/other.js" fetchpriority="${ENTRY_PRELOAD_PRIORITY}">${ENTRY_SCRIPT}`,
+      head: `<link rel="${PRELOAD.MODULE_PRELOAD}" href="/${STATIC_FILES.DIRECTORY.BUILD}/other.js" fetchpriority="${PRELOAD.ENTRY_PRIORITY}">${ENTRY_SCRIPT}`,
       hint: "a hint for another script",
     },
-    { head: `<link rel="${MODULE_PRELOAD}" href="${ENTRY}">${ENTRY_SCRIPT}`, hint: "an entry hint at the default priority" },
+    { head: `<link rel="${PRELOAD.MODULE_PRELOAD}" href="${ENTRY}">${ENTRY_SCRIPT}`, hint: "an entry hint at the default priority" },
   ])("refuses a page with $hint", async ({ head }) => {
     await expectFailure({
       fixture: { files: { [pageFile(`${ROUTES.BLOG.INDEX}/${PUBLISHED_POST}`)]: document({ head }) } },
@@ -427,7 +420,7 @@ describe("verifyBuild on the Build Output and the prerendered pages", () => {
 
   it("refuses a published post that was not prerendered", async () => {
     await expectFailure({
-      fixture: { files: { [join(BLOG_DIRECTORY, `missing.${I18N.DEFAULT_LOCALE}.mdx`)]: mdx("title: Missing") } },
+      fixture: { files: { [join(FUMADOCS.BLOG.DIRECTORY, `missing.${I18N.DEFAULT_LOCALE}.mdx`)]: mdx("title: Missing") } },
       message: `Content page was not prerendered, and the deployed Worker cannot render it: ${ROUTES.BLOG.INDEX}/missing`,
     })
   })
@@ -456,7 +449,7 @@ describe("verifyBuild on the client assets", () => {
   })
 
   it("refuses a home page without a module script", async () => {
-    const head = `${localeLinkTags(ROUTES.HOME)}<link rel="${MODULE_PRELOAD}" href="/undefined" fetchpriority="${ENTRY_PRELOAD_PRIORITY}">`
+    const head = `${localeLinkTags(ROUTES.HOME)}<link rel="${PRELOAD.MODULE_PRELOAD}" href="/undefined" fetchpriority="${PRELOAD.ENTRY_PRIORITY}">`
 
     await expectFailure({
       fixture: { files: { [pageFile(ROUTES.HOME)]: document({ head }) } },
@@ -544,7 +537,7 @@ describe("verifyBuild on the Worker and the search indexes", () => {
   ])("refuses a Worker without $source", async ({ file, source }) => {
     await expectFailure({
       fixture: { files: { [serverFile(file)]: EMPTY_MODULE } },
-      message: `No file in ${SERVER_DIR} holds ${source}`,
+      message: `No file in ${BUILD.SERVER_DIRECTORY} holds ${source}`,
     })
   })
 
@@ -567,7 +560,7 @@ describe("verifyBuild on the Worker and the search indexes", () => {
   })
 
   it("refuses a Worker that loads more than BOOT_CLOSURE_MAX_BYTES on every cold start", async () => {
-    const server = `${SERVER_MODULE}export const padding = "${"x".repeat(BOOT_CLOSURE_MAX_BYTES)}"\n`
+    const server = `${SERVER_MODULE}export const padding = "${"x".repeat(PERFORMANCE.BOOT_CLOSURE_MAX_BYTES)}"\n`
 
     await expectFailure({
       fixture: { files: { [serverFile("server.js")]: server } },
@@ -591,7 +584,7 @@ describe("verifyBuild on the Worker and the search indexes", () => {
 
   it("refuses a preview Worker with test doubles", async () => {
     await expectFailure({
-      fixture: { environment: ENVIRONMENT.PREVIEW, files: { [serverFile("test-doubles.js")]: TEST_DOUBLES } },
+      fixture: { environment: ENVIRONMENT.NAME.PREVIEW, files: { [serverFile("test-doubles.js")]: TEST_DOUBLES } },
       message: `The preview Worker holds test doubles or /__test/ endpoints in ${serverFile("test-doubles.js")}; only the test Worker may import e2e/ or src/lib/testing/`,
     })
   })
@@ -613,25 +606,28 @@ describe("verifyBuild on the Worker and the search indexes", () => {
   it("refuses a search index without a docs page", async () => {
     await expectFailure({
       fixture: { files: { [searchIndexFile(I18N.DEFAULT_LOCALE)]: await searchIndex([]) } },
-      message: `The ${I18N.DEFAULT_LOCALE} search index does not hold exactly the 1 pages of ${DOCS_DIRECTORY} under their ${I18N.DEFAULT_LOCALE} titles`,
+      message: `The ${I18N.DEFAULT_LOCALE} search index does not hold exactly the 1 pages of ${FUMADOCS.DOCS.DIRECTORY} under their ${I18N.DEFAULT_LOCALE} titles`,
     })
   })
 
-  it("refuses a Worker with more than WORKER_MAX_FILES files", async () => {
-    const chunks = Array.from({ length: WORKER_MAX_FILES }, (_, index): [string, string] => [serverFile(`chunk-${index}.js`), EMPTY_MODULE])
+  it("refuses a Worker with more than PERFORMANCE.WORKER.MAX_FILES files", async () => {
+    const chunks = Array.from({ length: PERFORMANCE.WORKER.MAX_FILES }, (_, index): [string, string] => [
+      serverFile(`chunk-${index}.js`),
+      EMPTY_MODULE,
+    ])
 
     await expectFailure({
       fixture: { files: Object.fromEntries(chunks) },
-      message: `The deployed Worker has ${TEST_WORKER.length + WORKER_MAX_FILES} files and ${sizeOf(TEST_WORKER) + WORKER_MAX_FILES * bytes(EMPTY_MODULE)} bytes, more than WORKER_MAX_FILES or WORKER_MAX_MEBIBYTES; a new isolate holds the source of every module of the Worker`,
+      message: `The deployed Worker has ${TEST_WORKER.length + PERFORMANCE.WORKER.MAX_FILES} files and ${sizeOf(TEST_WORKER) + PERFORMANCE.WORKER.MAX_FILES * bytes(EMPTY_MODULE)} bytes, more than PERFORMANCE.WORKER.MAX_FILES or PERFORMANCE.WORKER.MAX_MEBIBYTES; a new isolate holds the source of every module of the Worker`,
     })
   })
 
-  it("refuses a Worker with more than WORKER_MAX_MEBIBYTES", async () => {
-    const chunk = `export const padding = "${"x".repeat(WORKER_MAX_MEBIBYTES * BYTES_PER_MEBIBYTE)}"\n`
+  it("refuses a Worker with more than PERFORMANCE.WORKER.MAX_MEBIBYTES", async () => {
+    const chunk = `export const padding = "${"x".repeat(PERFORMANCE.WORKER.MAX_MEBIBYTES * FILE_SIZE.BYTES_PER_MEBIBYTE)}"\n`
 
     await expectFailure({
       fixture: { files: { [serverFile("padding.js")]: chunk } },
-      message: `The deployed Worker has ${TEST_WORKER.length + 1} files and ${sizeOf([...TEST_WORKER, chunk])} bytes, more than WORKER_MAX_FILES or WORKER_MAX_MEBIBYTES; a new isolate holds the source of every module of the Worker`,
+      message: `The deployed Worker has ${TEST_WORKER.length + 1} files and ${sizeOf([...TEST_WORKER, chunk])} bytes, more than PERFORMANCE.WORKER.MAX_FILES or PERFORMANCE.WORKER.MAX_MEBIBYTES; a new isolate holds the source of every module of the Worker`,
     })
   })
 })

@@ -4,16 +4,15 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { createColumnHelper } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
-import { DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
-import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
-import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
 import { amountWithCode } from "~/src/modules/_core/utils/currency"
-import { ORDER_DISCOUNT_FILTERS, ORDER_STATUSES } from "~/src/modules/order/order.constants"
+import { ORDER } from "~/src/modules/order/order.constants"
 import type { Order } from "~/src/modules/order/order.types"
 import { orderFiltersQuery } from "~/src/modules/order/use-cases/get-order-filters"
 
-import { useDiscountLabel } from "~/src/hooks/use-discount-label"
+import { useDiscountLabel } from "~/src/hooks/admin/use-discount-label"
 
 import { accountText } from "~/src/lib/admin/account-text"
 
@@ -27,13 +26,11 @@ import { DataGridCountryCell } from "~/src/presentation/components/custom/data-g
 
 import { ORDER_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/payments"
 
-type OrderRow = Order["listRow"]
-
 export const ORDER_GRID_ID = "orders"
 
-const columnHelper = createColumnHelper<DataGridFeatures, OrderRow>()
+const columnHelper = createColumnHelper<Table["features"], Order["listRow"]>()
 
-export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
+export const useOrderColumns = (): Table<Order["listRow"]>["columnDef"][] => {
   const t = useTranslations()
   const discountLabel = useDiscountLabel()
 
@@ -45,7 +42,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
         columnHelper.accessor("placedAt", {
           cell: ({ getValue, row }) => <OrderPlacedCell id={row.original.id} placedAt={getValue()} />,
           header: t("pages.admin.orders.table.headers.placedAt"),
-          meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE }, pinned: DATA_GRID_PIN.START },
+          meta: { filter: { kind: TABLE.FILTER.DATE_RANGE }, pinned: TABLE.PIN.START },
           size: ORDER_COLUMN_SIZES.placedAt,
         }),
         columnHelper.accessor("customerId", {
@@ -55,7 +52,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           id: "customer",
           meta: {
             export: ({ customerId, user }) => (user ? accountText(user) : customerId),
-            filter: { kind: DATA_GRID_FILTER.TEXT },
+            filter: { kind: TABLE.FILTER.TEXT },
           },
           size: ORDER_COLUMN_SIZES.customer,
         }),
@@ -64,7 +61,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           enableSorting: false,
           header: t("pages.admin.orders.table.headers.product"),
           id: "product",
-          meta: { filter: { kind: DATA_GRID_FILTER.MULTI_SELECT, options: products.map(({ id, name }) => ({ label: name, value: id })) } },
+          meta: { filter: { kind: TABLE.FILTER.MULTI_SELECT, options: products.map(({ id, name }) => ({ label: name, value: id })) } },
           size: ORDER_COLUMN_SIZES.product,
         }),
         columnHelper.accessor("total", {
@@ -72,9 +69,9 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           header: t("pages.admin.orders.table.headers.totalAmount"),
           id: "totalAmount",
           meta: {
-            align: DATA_GRID_ALIGN.END,
+            align: TABLE.ALIGN.END,
             export: ({ total }) => amountWithCode(total),
-            filter: { kind: DATA_GRID_FILTER.NUMBER_RANGE },
+            filter: { kind: TABLE.FILTER.NUMBER_RANGE },
           },
           size: ORDER_COLUMN_SIZES.totalAmount,
         }),
@@ -82,7 +79,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           cell: ({ getValue }) => <OrderRefundedCell refunded={getValue()} />,
           header: t("pages.admin.orders.table.headers.refundedAmount"),
           id: "refundedAmount",
-          meta: { align: DATA_GRID_ALIGN.END, export: ({ refunded }) => amountWithCode(refunded), hidden: true },
+          meta: { align: TABLE.ALIGN.END, export: ({ refunded }) => amountWithCode(refunded), hidden: true },
           size: ORDER_COLUMN_SIZES.refundedAmount,
         }),
         columnHelper.accessor("discount", {
@@ -93,9 +90,9 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
             export: ({ discount }) => (discount ? discountLabel(discount) : ""),
 
             filter: {
-              kind: DATA_GRID_FILTER.SELECT,
+              kind: TABLE.FILTER.SELECT,
               options: [
-                ...ORDER_DISCOUNT_FILTERS.map((value) => ({ label: t(`pages.admin.orders.filters.discounts.${value}`), value })),
+                ...ORDER.DISCOUNT_FILTERS.map((value) => ({ label: t(`pages.admin.orders.filters.discounts.${value}`), value })),
                 ...discounts.map((discount) => ({ label: discountLabel(discount), value: discount.id })),
               ],
             },
@@ -109,7 +106,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           id: "country",
           meta: {
             export: ({ billingCountry }) => billingCountry ?? "",
-            filter: { kind: DATA_GRID_FILTER.MULTI_SELECT, options: countries.map((value) => ({ label: t(`countries.${value}`), value })) },
+            filter: { kind: TABLE.FILTER.MULTI_SELECT, options: countries.map((value) => ({ label: t(`countries.${value}`), value })) },
           },
           size: ORDER_COLUMN_SIZES.country,
         }),
@@ -120,8 +117,8 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
             export: ({ status }) => t(`pages.admin.orders.status.${status}`),
 
             filter: {
-              kind: DATA_GRID_FILTER.MULTI_SELECT,
-              options: ORDER_STATUSES.map((value) => ({ label: t(`pages.admin.orders.status.${value}`), value })),
+              kind: TABLE.FILTER.MULTI_SELECT,
+              options: ORDER.STATUSES.map((value) => ({ label: t(`pages.admin.orders.status.${value}`), value })),
             },
           },
           size: ORDER_COLUMN_SIZES.status,

@@ -4,14 +4,14 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
 import { localize } from "~/src/modules/_core/utils/localized-text"
-import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 import { deleteCoursesMutation } from "~/src/modules/course/use-cases/delete-courses"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { ConfirmDialog } from "~/src/presentation/components/custom/feedback/confirm-dialog"
 
@@ -34,7 +34,7 @@ export const DeleteCoursesDialog = ({ courses, ...props }: DeleteCoursesDialogPr
     },
 
     onSuccess: async ({ ids }) => {
-      await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
+      await queryClient.invalidateQueries({ queryKey: COURSE.QUERY_KEYS.ALL })
       toast.success(t("success", { count: ids.length, title }))
     },
   })

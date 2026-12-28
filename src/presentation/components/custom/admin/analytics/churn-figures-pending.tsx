@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { CHURN_FIGURES } from "~/src/data/admin-analytics"
+import { ANALYTICS } from "~/src/modules/_core/constants/analytics"
 
 import { Card } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
@@ -12,7 +12,7 @@ export const ChurnFiguresPending = (): JSX.Element => (
   <Card className="flex flex-col gap-5 p-5">
     <AnalyticsHeadingPending />
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-      {CHURN_FIGURES.map((figure) => (
+      {ANALYTICS.CHURN_FIGURES.map((figure) => (
         <div key={figure}>
           <AnalyticsFigurePending />
           <Skeleton className="mt-1 h-lh w-48 scale-y-70 text-spec" />

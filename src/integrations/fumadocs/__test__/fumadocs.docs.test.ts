@@ -1,23 +1,20 @@
-import { notFound } from "@tanstack/react-router"
 import { getRequest } from "@tanstack/react-start/server"
 import { CHANGELOG_DAYS } from "virtual:changelog-pages"
-import { afterEach, assert, describe, expect, it, vi } from "vite-plus/test"
-import * as zod from "zod"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { changelogPagePath } from "~/src/integrations/fumadocs/fumadocs.changelog-page"
-import { docsHead, docsStructuredData, loadChangelog, loadChangelogPage, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
-import type { DocsPage, DocsPages } from "~/src/integrations/fumadocs/fumadocs.indexes"
+import { FUMADOCS } from "~/src/integrations/fumadocs/fumadocs.constants"
+import { docsStructuredData, loadChangelog, loadChangelogPage, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
+import type { Fumadocs } from "~/src/integrations/fumadocs/fumadocs.types"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { ORGANIZATION, ORGANIZATION_ID, ROBOTS, WEBSITE_ID } from "~/src/modules/_core/constants/seo"
+import { SEO } from "~/src/modules/_core/constants/seo"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
-import { CHANGELOG_DAYS_PER_PAGE, CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
-
-import { buildTitle } from "~/src/lib/seo/seo"
 import { present } from "~/src/lib/testing/lib/present"
 
-import notFoundMessages from "~/messages/en-US/errors.not-found.json"
 import changelogMessages from "~/messages/en-US/pages.changelog.json"
 import { APP_NAME, APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -35,25 +32,26 @@ const { loadDocsPages, preload } = vi.hoisted(() => {
   }
 
   return {
-    loadDocsPages: vi.fn<(locale: SupportedLocale) => Promise<DocsPages>>((locale): Promise<DocsPages> =>
-      Promise.resolve({
-        "": { ...page, description: "", locale, path: `index.${locale}.mdx`, pathname: "/docs", section: undefined, title: "Docs" },
-        "getting-started": { ...page, locale },
-        "project/changelog": {
-          ...page,
-          breadcrumbs: [
-            { name: "Docs", pathname: "/docs" },
-            { name: "Changelog", pathname: "/docs/project/changelog" },
-          ],
-          description: "Notable changes",
-          locale,
-          modified: "2026-12-01T10:00:00.000Z",
-          path: `project/changelog.${locale}.mdx`,
-          pathname: "/docs/project/changelog",
-          section: "Project",
-          title: "Changelog",
-        },
-      }),
+    loadDocsPages: vi.fn<(locale: I18n["locale"]) => Promise<Fumadocs["docsIndex"]["pages"]>>(
+      (locale): Promise<Fumadocs["docsIndex"]["pages"]> =>
+        Promise.resolve({
+          "": { ...page, description: "", locale, path: `index.${locale}.mdx`, pathname: "/docs", section: undefined, title: "Docs" },
+          "getting-started": { ...page, locale },
+          "project/changelog": {
+            ...page,
+            breadcrumbs: [
+              { name: "Docs", pathname: "/docs" },
+              { name: "Changelog", pathname: "/docs/project/changelog" },
+            ],
+            description: "Notable changes",
+            locale,
+            modified: "2026-12-01T10:00:00.000Z",
+            path: `project/changelog.${locale}.mdx`,
+            pathname: "/docs/project/changelog",
+            section: "Project",
+            title: "Changelog",
+          },
+        }),
     ),
     preload: vi.fn<(path: string) => Promise<void>>(() => Promise.resolve()),
   }
@@ -63,29 +61,34 @@ vi.mock(import("virtual:content-indexes"), () => ({ loadDocsPages }))
 vi.mock(import("~/src/integrations/fumadocs/fumadocs.docs-content"), () => ({ preloadDocsContent: preload }))
 vi.mock(import("~/src/integrations/fumadocs/fumadocs.changelog-content"), () => ({ preloadChangelogContent: preload }))
 
-afterEach(() => {
-  vi.clearAllMocks()
-})
-
 describe("documentation loader", () => {
   it("finds the requested page in the locale's docs page records and preloads its MDX content", async () => {
     await expect(loadDocsPage("getting-started")).resolves.toStrictEqual({
       breadcrumbs: [],
       description: "Start your project",
-      locale: "en-US",
-      metaDescription: undefined,
-      metaTitle: undefined,
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
+
+      metadata: {
+        description: "Start your project",
+        markdown: "/docs/getting-started.md",
+        section: "Basics",
+        title: "Getting started",
+        type: SEO.OPEN_GRAPH_TYPE.ARTICLE,
+      },
+
       path: "getting-started.en-US.mdx",
       pathname: "/docs/getting-started",
-      section: "Basics",
       title: "Getting started",
     })
-    expect(loadDocsPages).toHaveBeenCalledExactlyOnceWith("en-US")
+    expect(loadDocsPages).toHaveBeenCalledExactlyOnceWith(I18N.SUPPORTED_LOCALE.EN_US)
     expect(preload).toHaveBeenCalledExactlyOnceWith("getting-started.en-US.mdx")
   })
 
   it("loads the docs home without a splat", async () => {
-    await expect(loadDocsPage()).resolves.toMatchObject({ description: "", pathname: "/docs", section: undefined, title: "Docs" })
+    await expect(loadDocsPage()).resolves.toMatchObject({
+      metadata: { description: "", markdown: "/docs.md", title: "Docs" },
+      pathname: "/docs",
+    })
     expect(preload).toHaveBeenCalledExactlyOnceWith("index.en-US.mdx")
   })
 
@@ -104,12 +107,12 @@ describe("documentation loader", () => {
   it("loads the docs page records of the page's locale", async () => {
     vi.mocked(getRequest).mockReturnValueOnce(new Request("http://127.0.0.1:3000/pl-PL/docs/getting-started"))
 
-    await expect(loadDocsPage("getting-started")).resolves.toMatchObject({ locale: "pl-PL" })
-    expect(loadDocsPages).toHaveBeenCalledExactlyOnceWith("pl-PL")
+    await expect(loadDocsPage("getting-started")).resolves.toMatchObject({ locale: I18N.SUPPORTED_LOCALE.PL_PL })
+    expect(loadDocsPages).toHaveBeenCalledExactlyOnceWith(I18N.SUPPORTED_LOCALE.PL_PL)
   })
 })
 
-const SECOND_PAGE = CHANGELOG_FIRST_PAGE + 1
+const SECOND_PAGE = FUMADOCS.CHANGELOG.FIRST_PAGE + 1
 const LAST_PAGE = 3
 
 describe("changelog page loader", () => {
@@ -130,13 +133,19 @@ describe("changelog page loader", () => {
         { name: title, pathname: changelogPagePath(SECOND_PAGE) },
       ],
       description,
-      locale: "en-US",
-      metaDescription: description,
-      metaTitle: title,
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
+
+      metadata: {
+        description,
+        markdown: `${changelogPagePath(SECOND_PAGE)}.md`,
+        section: "Project",
+        title,
+        type: SEO.OPEN_GRAPH_TYPE.ARTICLE,
+      },
+
       modified: "2026-12-01T10:00:00.000Z",
       path: `en-US/${SECOND_PAGE}.mdx`,
       pathname: changelogPagePath(SECOND_PAGE),
-      section: "Project",
       title,
     })
     expect(preload).toHaveBeenCalledExactlyOnceWith(`en-US/${SECOND_PAGE}.mdx`)
@@ -147,10 +156,10 @@ describe("changelog page loader", () => {
     const { toc } = await loadChangelogPage(String(SECOND_PAGE))
 
     expect(toc.slice(0, 2)).toStrictEqual([
-      { depth: 2, title: "November 2026", url: `${changelogPagePath(CHANGELOG_FIRST_PAGE)}#2026-11` },
-      { depth: 3, title: "Monday, November 30", url: `${changelogPagePath(CHANGELOG_FIRST_PAGE)}#2026-11-30` },
+      { depth: 2, title: "November 2026", url: `${changelogPagePath(FUMADOCS.CHANGELOG.FIRST_PAGE)}#2026-11` },
+      { depth: 3, title: "Monday, November 30", url: `${changelogPagePath(FUMADOCS.CHANGELOG.FIRST_PAGE)}#2026-11-30` },
     ])
-    expect(toc.find(({ url }) => url === `#${present(days[CHANGELOG_DAYS_PER_PAGE])}`)?.depth).toBe(3)
+    expect(toc.find(({ url }) => url === `#${present(days[FUMADOCS.CHANGELOG.DAYS_PER_PAGE])}`)?.depth).toBe(3)
     expect(toc.at(-1)?.url).toBe(`${changelogPagePath(LAST_PAGE)}#${present(days.at(-1))}`)
   })
 
@@ -175,13 +184,11 @@ describe("changelog page loader", () => {
     expect(preload).toHaveBeenCalledExactlyOnceWith("project/changelog.en-US.mdx")
   })
 
-  it("loads the page in the request's locale and leaves it in search results with its own canonical address and language alternates", async () => {
-    vi.mocked(getRequest).mockReturnValueOnce(new Request(`http://127.0.0.1:3000/pl-PL${changelogPagePath(LAST_PAGE)}`))
-    const head = await docsHead({ loaderData: await loadChangelogPage(String(LAST_PAGE)), match: { error: undefined } })
+  it("loads the page in the request's locale", async () => {
+    vi.mocked(getRequest).mockReturnValue(new Request(`http://127.0.0.1:3000/pl-PL${changelogPagePath(LAST_PAGE)}`))
+    const { metadata } = await loadChangelogPage(String(LAST_PAGE))
 
-    expect(head.meta).not.toContainEqual(expect.objectContaining({ name: "robots" }))
-    expect(JSON.stringify(head)).toContain(`"href":"${APP_URL}/pl-PL${changelogPagePath(LAST_PAGE)}"`)
-    expect(JSON.stringify(head)).toContain('"hrefLang":"de-DE"')
+    expect(metadata.markdown).toBe(`/pl-PL${changelogPagePath(LAST_PAGE)}.md`)
     expect(preload).toHaveBeenCalledWith(`pl-PL/${LAST_PAGE}.mdx`)
   })
 
@@ -215,21 +222,17 @@ describe("changelog page loader", () => {
   })
 })
 
-const nodeSchema = zod.record(zod.string(), zod.unknown())
-
-const graphSchema = zod.object({ "@graph": zod.array(nodeSchema) })
-
-const graphOf = (data: unknown): Record<string, unknown>[] => graphSchema.parse(data)["@graph"]
+const graphOf = (data: unknown): Record<string, unknown>[] => testingZodSchemas.structuredDataRecords.parse(data)["@graph"]
 
 describe("documentation structured data", () => {
-  const page: Pick<DocsPage, "breadcrumbs" | "description" | "locale" | "pathname" | "title"> = {
+  const page: Pick<Fumadocs["docsPage"], "breadcrumbs" | "description" | "locale" | "pathname" | "title"> = {
     breadcrumbs: [
       { name: "Dokumentacja", pathname: ROUTES.DOCS.INDEX },
       { name: "Testy i CI", pathname: "/docs/testing" },
       { name: "Testy jednostkowe, integracyjne i komponentów", pathname: "/docs/testing/unit-tests" },
     ],
     description: "Jak testujemy aplikację.",
-    locale: "pl-PL",
+    locale: I18N.SUPPORTED_LOCALE.PL_PL,
     pathname: "/pl-PL/docs/testing/unit-tests",
     title: "Testy jednostkowe, integracyjne i komponentów",
   }
@@ -242,14 +245,14 @@ describe("documentation structured data", () => {
     expect(article).toStrictEqual({
       "@id": `${url}#article`,
       "@type": "TechArticle",
-      author: { "@id": ORGANIZATION_ID, "@type": "Organization", name: APP_NAME, url: APP_URL },
+      author: { "@id": SEO.NODE_ID.ORGANIZATION, "@type": "Organization", name: APP_NAME, url: APP_URL },
       dateModified: "2026-12-01T10:00:00.000Z",
       description: page.description,
       headline: page.title,
-      inLanguage: "pl-PL",
-      isPartOf: { "@id": WEBSITE_ID },
+      inLanguage: I18N.SUPPORTED_LOCALE.PL_PL,
+      isPartOf: { "@id": SEO.NODE_ID.WEBSITE },
       mainEntityOfPage: url,
-      publisher: ORGANIZATION,
+      publisher: SEO.ORGANIZATION,
       url,
     })
   })
@@ -280,64 +283,15 @@ describe("documentation structured data", () => {
   })
 })
 
-describe("documentation head", () => {
-  it("describes the docs index before any page data has loaded", async () => {
-    const { meta } = await docsHead({ loaderData: undefined, match: { error: undefined } })
-
-    expect(meta).toContainEqual({ title: APP_NAME })
-    expect(meta).toContainEqual({ content: "", name: "description" })
-    expect(meta).toContainEqual({ content: "article", property: "og:type" })
-    expect(meta).toContainEqual({ content: `${APP_URL}${ROUTES.DOCS.INDEX}`, property: "og:url" })
-    expect(meta).toContainEqual({ content: "en_US", property: "og:locale" })
-  })
-
-  it("names the section of a docs page beside its title", async () => {
-    const { meta } = await docsHead({ loaderData: await loadDocsPage("getting-started"), match: { error: undefined } })
-
-    expect(meta).toContainEqual({ content: "Basics", property: "article:section" })
-    expect(meta).toContainEqual({ content: "Getting started", property: "og:title" })
-  })
-
-  it("points agents at the Markdown file of the page in its locale", async () => {
-    const page = await loadDocsPage("getting-started")
-    const [english, polish] = await Promise.all([
-      docsHead({ loaderData: page, match: { error: undefined } }),
-      docsHead({ loaderData: { ...page, locale: "pl-PL" }, match: { error: undefined } }),
-    ])
-
-    assert("links" in english)
-    assert("links" in polish)
-
-    expect(english.links).toContainEqual({ href: `${APP_URL}${page.pathname}.md`, rel: "alternate", type: "text/markdown" })
-    expect(polish.links).toContainEqual({ href: `${APP_URL}/pl-PL${page.pathname}.md`, rel: "alternate", type: "text/markdown" })
-  })
-
-  it("gives search engines the page's metaDescription in place of the longer lead the page shows", async () => {
-    const page = await loadDocsPage("getting-started")
-    const { meta } = await docsHead({ loaderData: { ...page, metaDescription: "Run it in five minutes" }, match: { error: undefined } })
-
-    expect(meta).toContainEqual({ content: "Run it in five minutes", name: "description" })
-    expect(meta).toContainEqual({ content: "Run it in five minutes", property: "og:description" })
-    expect(meta).not.toContainEqual({ content: page.description, name: "description" })
-  })
-
-  it("gives search engines the page's metaTitle in place of the shorter title its sidebar and heading show", async () => {
-    const page = await loadDocsPage("getting-started")
-    const { meta } = await docsHead({ loaderData: { ...page, metaTitle: "Getting started with the kit" }, match: { error: undefined } })
-
-    expect(meta).toContainEqual({ title: buildTitle({ locale: I18N.DEFAULT_LOCALE, title: "Getting started with the kit" }) })
-    expect(meta).toContainEqual({ content: "Getting started with the kit", property: "og:title" })
-  })
-
-  it("titles a missing docs page as not found and keeps it out of search results", async () => {
-    const head = await docsHead({ loaderData: undefined, match: { error: notFound() } })
-
-    expect(head).toStrictEqual({
-      meta: [
-        { title: buildTitle({ locale: I18N.DEFAULT_LOCALE, title: notFoundMessages.metadata.title }) },
-        { content: notFoundMessages.metadata.description, name: "description" },
-        { content: ROBOTS.NOINDEX, name: "robots" },
-      ],
+describe("the head of a docs page", () => {
+  it("gives search engines the shorter description and the longer title of a page that has them", async () => {
+    const pages = await loadDocsPages(I18N.SUPPORTED_LOCALE.EN_US)
+    const page = present(pages["getting-started"])
+    loadDocsPages.mockResolvedValueOnce({
+      "getting-started": { ...page, metaDescription: "Run it in five minutes", metaTitle: "Getting started with the kit" },
     })
+    const { metadata } = await loadDocsPage("getting-started")
+
+    expect(metadata).toMatchObject({ description: "Run it in five minutes", title: "Getting started with the kit" })
   })
 })

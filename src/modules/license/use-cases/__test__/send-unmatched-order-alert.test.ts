@@ -2,14 +2,15 @@ import { env } from "cloudflare:workers"
 
 import type { models } from "@polar-sh/sdk/2026-10"
 import { createHash } from "node:crypto"
-import { afterEach, assert, describe, expect, it, vi } from "vite-plus/test"
+import { assert, describe, expect, it, vi } from "vite-plus/test"
 
 import { POLAR_DASHBOARD_HOSTS, polarServerOf } from "~/src/integrations/polar/polar.boot"
-import { POLAR_ORGANIZATION_SLUG } from "~/src/integrations/polar/polar.constants"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { LICENSE_EMAIL_PURPOSE, LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { TESTING } from "~/src/modules/_core/constants/testing"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { sendUnmatchedOrderAlert } from "~/src/modules/license/use-cases/send-unmatched-order-alert"
 
 import { getSentEmails } from "~/src/lib/testing/mocks/resend"
@@ -25,7 +26,7 @@ const GUEST = { email: "guest@example.test", name: "Grace Hopper" }
 
 const order = (customer: Pick<models.OrderCustomer, "email" | "name"> = GUEST) => ({
   created_at: "2026-11-16T09:30:00.000Z",
-  currency: "eur",
+  currency: TESTING.POLAR_CURRENCY.EURO,
   customer,
   id: ORDER_ID,
   total_amount: 71_920,
@@ -43,20 +44,16 @@ const onlyAlert = () => {
   return { ...email, text: spaced(email.html) }
 }
 
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
-
 describe("the unmatched order alert", () => {
   it("tells the site's contact address in the default language what was paid, by whom, and links the order in Polar, once per order, and a reply reaches the buyer", async () => {
-    await sendUnmatchedOrderAlert({ order: order(), tier: LICENSE_TIER.AGENCY })
-    await sendUnmatchedOrderAlert({ order: order(), tier: LICENSE_TIER.AGENCY })
+    await sendUnmatchedOrderAlert({ order: order(), tier: LICENSE.TIER.AGENCY })
+    await sendUnmatchedOrderAlert({ order: order(), tier: LICENSE.TIER.AGENCY })
 
     const alert = onlyAlert()
 
     expect(alert).toMatchObject({
       from: NOTIFICATIONS_EMAIL,
-      idempotencyKey: `${LICENSE_EMAIL_PURPOSE.UNMATCHED_ORDER_ALERT}/${createHash("sha256").update(ORDER_ID).digest("hex")}`,
+      idempotencyKey: `${LICENSE.EMAIL_PURPOSE.UNMATCHED_ORDER_ALERT}/${createHash("sha256").update(ORDER_ID).digest("hex")}`,
       replyTo: [GUEST.email],
       subject: "Paid Agency order without a licence",
       to: [CONTACT_EMAIL],
@@ -70,7 +67,7 @@ describe("the unmatched order alert", () => {
     }
 
     expect(alert.html).toContain(
-      `href="https://${POLAR_DASHBOARD_HOSTS[polarServerOf(env.POLAR_SERVER)]}/dashboard/${POLAR_ORGANIZATION_SLUG}/sales/${ORDER_ID}"`,
+      `href="https://${POLAR_DASHBOARD_HOSTS[polarServerOf(env.POLAR_SERVER)]}/dashboard/${POLAR.ORGANIZATION_SLUG}/sales/${ORDER_ID}"`,
     )
     expect(alert.text).toContain(
       "open the order’s menu under Paid orders without a licence on the admin dashboard and choose Assign to account",
@@ -78,7 +75,7 @@ describe("the unmatched order alert", () => {
   })
 
   it("says so when the order carries no customer email or name, and a reply goes to the support address", async () => {
-    await sendUnmatchedOrderAlert({ order: order({ email: null, name: null }), tier: LICENSE_TIER.CORE })
+    await sendUnmatchedOrderAlert({ order: order({ email: null, name: null }), tier: LICENSE.TIER.CORE })
 
     const { replyTo, text } = onlyAlert()
 
@@ -92,15 +89,15 @@ describe("the unmatched order alert", () => {
       vi.fn<() => Promise<Response>>(() =>
         Promise.resolve(
           Response.json(
-            { message: "Resend is unavailable", name: "application_error", statusCode: HTTP_STATUS.INTERNAL_SERVER_ERROR },
-            { status: HTTP_STATUS.INTERNAL_SERVER_ERROR },
+            { message: "Resend is unavailable", name: "application_error", statusCode: HTTP.STATUS.INTERNAL_SERVER_ERROR },
+            { status: HTTP.STATUS.INTERNAL_SERVER_ERROR },
           ),
         ),
       ),
     )
 
-    await expect(sendUnmatchedOrderAlert({ order: order(), tier: LICENSE_TIER.CORE })).rejects.toThrow(
-      `Failed to send "Paid Core order without a licence" for ${LICENSE_EMAIL_PURPOSE.UNMATCHED_ORDER_ALERT}`,
+    await expect(sendUnmatchedOrderAlert({ order: order(), tier: LICENSE.TIER.CORE })).rejects.toThrow(
+      `Failed to send "Paid Core order without a licence" for ${LICENSE.EMAIL_PURPOSE.UNMATCHED_ORDER_ALERT}`,
     )
   })
 })

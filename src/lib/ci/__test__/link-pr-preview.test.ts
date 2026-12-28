@@ -1,23 +1,19 @@
 import { readFileSync } from "node:fs"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { isRequestHost } from "~/src/integrations/cloudflare-workers/workers.hosts"
 
-import { ENVIRONMENT, HTTP_METHOD } from "~/src/modules/_core/constants/api"
-import { PREVIEW_PENDING } from "~/src/modules/_core/constants/template-sections"
+import { CI } from "~/src/modules/_core/constants/ci"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import { TEMPLATE_SECTIONS } from "~/src/modules/_core/constants/template-sections"
+import type { Testing } from "~/src/modules/_core/types/testing"
 
-import {
-  PREVIEWS_NOT_CONFIGURED,
-  PREVIEW_LINK_END,
-  PREVIEW_LINK_START,
-  linkPrPreview,
-  previewAliasUrl,
-  previewBlock,
-  withPreview,
-} from "~/src/lib/ci/link-pr-preview"
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/programs/executables"
+import { linkPrPreview, previewAliasUrl, previewBlock, withPreview } from "~/src/lib/ci/link-pr-preview"
+import { systemExecutable } from "~/src/lib/programs/executables"
 import { captureProgramOutput, withScriptArguments } from "~/src/lib/testing/lib/program-output"
-import { type ScriptedExecutable, createScriptedExecutable } from "~/src/lib/testing/lib/scripted-executable"
+import { createScriptedExecutable } from "~/src/lib/testing/lib/scripted-executable"
 
 vi.mock(import("~/src/lib/programs/executables"), async (importOriginal) => {
   const actual = await importOriginal()
@@ -30,29 +26,29 @@ const OTHER_URL = "https://pr-578-saasyland-preview.example.workers.dev"
 const PULL_REQUEST_TEMPLATE = ".github/pull_request_template.md"
 const BODY = "## Summary\n\n- Gives each pull request a preview URL."
 
-describe("previewAliasUrl", () => {
+describe(previewAliasUrl, () => {
   it("names the alias that cf workers versions create gives the pull request, on a host the preview build trusts", () => {
     const { host, protocol } = new globalThis.URL(previewAliasUrl("577"))
 
     expect(protocol).toBe("https:")
     expect(host.startsWith("pr-577-")).toBe(true)
-    expect(isRequestHost({ host, mode: ENVIRONMENT.PREVIEW })).toBe(true)
+    expect(isRequestHost({ host, mode: ENVIRONMENT.NAME.PREVIEW })).toBe(true)
   })
 })
 
-describe("previewBlock", () => {
+describe(previewBlock, () => {
   it("writes the preview between the markers that find it again", () => {
-    expect(previewBlock(URL)).toBe(`${PREVIEW_LINK_START}\n${URL}\n${PREVIEW_LINK_END}`)
+    expect(previewBlock(URL)).toBe(`${CI.PREVIEW_LINK.START}\n${URL}\n${CI.PREVIEW_LINK.END}`)
   })
 })
 
-describe("withPreview", () => {
+describe(withPreview, () => {
   it("replaces the text that waits for the link in the pull request template", () => {
     const template = readFileSync(PULL_REQUEST_TEMPLATE, "utf8")
     const described = withPreview({ body: template, preview: URL })
 
-    expect(template).toContain(PREVIEW_PENDING)
-    expect(described).not.toContain(PREVIEW_PENDING)
+    expect(template).toContain(TEMPLATE_SECTIONS.PREVIEW_PENDING)
+    expect(described).not.toContain(TEMPLATE_SECTIONS.PREVIEW_PENDING)
     expect(described).toContain(`${previewBlock(URL)}\n\n## Changes`)
   })
 
@@ -66,7 +62,7 @@ describe("withPreview", () => {
   })
 
   it("replaces the link it wrote before and keeps the text around it, line endings included", () => {
-    const body = `Intro\r\n\r\n${PREVIEW_LINK_START}\r\n${OTHER_URL}\r\n${PREVIEW_LINK_END}\r\n\r\n${BODY}`
+    const body = `Intro\r\n\r\n${CI.PREVIEW_LINK.START}\r\n${OTHER_URL}\r\n${CI.PREVIEW_LINK.END}\r\n\r\n${BODY}`
 
     expect(withPreview({ body, preview: URL })).toBe(`Intro\r\n\r\n${previewBlock(URL)}\r\n\r\n${BODY}`)
   })
@@ -89,13 +85,13 @@ describe("withPreview", () => {
 const REPOSITORY = "saasyland/saasyland.com"
 const PULL_REQUEST = "577"
 
-const useGh = ({ body, configured = "true" }: { readonly body: string; readonly configured?: string }): ScriptedExecutable => {
+const useGh = ({ body, configured = "true" }: { readonly body: string; readonly configured?: string }): Testing["scriptedExecutable"] => {
   const gh = createScriptedExecutable({
     answers: [
       { args: ["pr", "view"], stdout: `${JSON.stringify({ body })}\n` },
       { args: ["api"], readsInput: true },
     ],
-    name: SYSTEM_EXECUTABLE.GH,
+    name: PROGRAMS.SYSTEM.GH,
   })
 
   vi.mocked(systemExecutable).mockReturnValue(gh.path)
@@ -108,24 +104,20 @@ const useGh = ({ body, configured = "true" }: { readonly body: string; readonly 
 
 const VIEW = ["pr", "view", PULL_REQUEST, "--repo", REPOSITORY, "--json", "body"]
 
-describe("linkPrPreview", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs()
-  })
-
+describe(linkPrPreview, () => {
   it.each([
     ["the link to the preview", "true", previewAliasUrl(PULL_REQUEST)],
-    ["the reason that a repository without Cloudflare credentials has none", "false", PREVIEWS_NOT_CONFIGURED],
+    ["the reason that a repository without Cloudflare credentials has none", "false", CI.PREVIEW_LINK.NOT_CONFIGURED],
   ])("writes %s into the pull request's description", (_text, configured, preview) => {
     const output = captureProgramOutput()
     const gh = useGh({ body: BODY, configured })
 
     linkPrPreview()
 
-    expect(vi.mocked(systemExecutable)).toHaveBeenCalledWith({ name: SYSTEM_EXECUTABLE.GH })
+    expect(vi.mocked(systemExecutable)).toHaveBeenCalledWith({ name: PROGRAMS.SYSTEM.GH })
     expect(gh.calls()).toStrictEqual([
       VIEW,
-      ["api", "--method", HTTP_METHOD.PATCH, `repos/${REPOSITORY}/pulls/${PULL_REQUEST}`, "--input", "-", "--silent"],
+      ["api", "--method", HTTP.METHOD.PATCH, `repos/${REPOSITORY}/pulls/${PULL_REQUEST}`, "--input", "-", "--silent"],
     ])
     expect(gh.inputs()).toStrictEqual([JSON.stringify({ body: withPreview({ body: BODY, preview }) })])
     expect(output.stdout()).toBe(`The section "Preview" of #${PULL_REQUEST} says: ${preview}\n`)

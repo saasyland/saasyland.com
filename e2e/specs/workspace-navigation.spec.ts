@@ -1,19 +1,18 @@
 import type { Page } from "@playwright/test"
-import assert from "node:assert/strict"
 
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { NAVIGATION_PENDING_MS } from "~/src/modules/_core/constants/navigation"
-
-import { SETTINGS_TAB } from "~/src/data/auth"
-import { APP_NAVIGATION } from "~/src/data/navigation"
+import { APP_NAVIGATION } from "~/src/modules/_core/constants/app-navigation"
+import { PAGE_TRANSITIONS } from "~/src/modules/_core/constants/page-transitions"
+import { SETTINGS } from "~/src/modules/_core/constants/settings"
 
 import { TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { TEST_COURSE } from "~/e2e/data/courses"
 import { TEST_LICENSE, TEST_LICENSED_ACCOUNT } from "~/e2e/data/licenses"
 import { SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { expect, signInAsAdmin, signInThroughTheApi, test } from "~/e2e/fixtures/auth"
+import { boxOf } from "~/e2e/fixtures/box"
 import { holdClientScripts } from "~/e2e/fixtures/client-scripts"
 import { pressShortcut } from "~/e2e/fixtures/shortcuts"
 import { sidewaysOverflow } from "~/e2e/fixtures/sideways-overflow"
@@ -33,12 +32,12 @@ import plSidebarMessages from "~/messages/pl-PL/pages.app.sidebar.json" with { t
 import { ROUTES } from "~/src/routes"
 
 const PHONE_LOCALES = [
-  { locale: "en-US", sections: enSidebarMessages.navigation.sections },
-  { locale: "de-DE", sections: deSidebarMessages.navigation.sections },
-  { locale: "pl-PL", sections: plSidebarMessages.navigation.sections },
-] as const satisfies readonly { readonly locale: SupportedLocale; readonly sections: string }[]
+  { locale: I18N.SUPPORTED_LOCALE.EN_US, sections: enSidebarMessages.navigation.sections },
+  { locale: I18N.SUPPORTED_LOCALE.DE_DE, sections: deSidebarMessages.navigation.sections },
+  { locale: I18N.SUPPORTED_LOCALE.PL_PL, sections: plSidebarMessages.navigation.sections },
+]
 
-const PHONE_ENTRIES = APP_NAVIGATION.filter(({ to }) => to !== ROUTES.APP.SETTINGS.INDEX)
+const PHONE_ENTRIES = APP_NAVIGATION.PAGES.filter(({ to }) => to !== ROUTES.APP.SETTINGS.INDEX)
 
 const openPalette = async (page: Page) => {
   await pressShortcut({ keys: "ControlOrMeta+k", page })
@@ -63,16 +62,16 @@ test("⌘K in the workspace finds a page, a course and a settings section, and c
   await expect(palette.getByRole("group", { name: paletteMessages.groups.pages }).getByRole("menuitem")).toHaveText([
     authNavigationMessages.app.overview,
   ])
-  await search.fill(TEST_COURSE.title["en-US"])
+  await search.fill(TEST_COURSE.title[I18N.SUPPORTED_LOCALE.EN_US])
   await expect(palette.getByRole("group", { name: courseCommandsMessages.courses }).getByRole("menuitem").first()).toContainText(
-    TEST_COURSE.title["en-US"],
+    TEST_COURSE.title[I18N.SUPPORTED_LOCALE.EN_US],
   )
   await search.fill(settingsMessages.sections.security.title)
   const security = palette.getByRole("group", { name: paletteMessages.groups.settings }).getByRole("menuitem", {
     name: new RegExp(`^${settingsMessages.sections.security.title}`, "u"),
   })
   await security.click()
-  await expect(page).toHaveURL(`${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.SECURITY}`)
+  await expect(page).toHaveURL(`${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS.TAB.SECURITY}`)
   await appPage.waitForAppReady()
 
   const reopened = await openPalette(page)
@@ -125,7 +124,7 @@ test("a workspace page whose code has not loaded yet keeps the current page, the
   await pressShortcut({ keys: "ControlOrMeta+k", page })
   const palette = page.getByRole("dialog", { name: paletteMessages.app.title })
   await expect(palette).toBeVisible()
-  await page.clock.fastForward(NAVIGATION_PENDING_MS)
+  await page.clock.fastForward(PAGE_TRANSITIONS.PENDING_MS)
 
   await expect(palette).toBeVisible()
   await page.keyboard.press("Escape")
@@ -152,10 +151,8 @@ test.describe("on a 360 px phone", () => {
       const links = bar.getByRole("link")
       await expect(links).toHaveCount(PHONE_ENTRIES.length)
       expect(await sidewaysOverflow(page)).toStrictEqual([])
-      const barBox = await bar.boundingBox()
-
-      const scrollerBox = await page.locator("[data-page-scroller]").boundingBox()
-      assert.ok(barBox && scrollerBox)
+      const barBox = await boxOf(bar)
+      const scrollerBox = await boxOf(page.locator("[data-page-scroller]"))
 
       expect(Math.round(barBox.y + barBox.height)).toBe(SMALL_PHONE_VIEWPORT.height)
       expect(scrollerBox.y + scrollerBox.height).toBeLessThanOrEqual(barBox.y + 1)

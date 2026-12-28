@@ -5,7 +5,7 @@ import { asc, eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ACCOUNT_QUERY_KEYS } from "~/src/modules/account/account.constants"
+import { ACCOUNT } from "~/src/modules/account/account.constants"
 import { account } from "~/src/modules/account/account.schema"
 
 export const listAccounts = createServerFn({ method: "GET" })
@@ -18,4 +18,4 @@ export const listAccounts = createServerFn({ method: "GET" })
       .orderBy(asc(account.createdAt), asc(account.id)),
   )
 
-export const listAccountsQuery = queryOptions({ queryFn: () => listAccounts(), queryKey: ACCOUNT_QUERY_KEYS.LIST })
+export const listAccountsQuery = queryOptions({ queryFn: () => listAccounts(), queryKey: ACCOUNT.QUERY_KEYS.LIST })

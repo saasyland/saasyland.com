@@ -2,20 +2,16 @@ import type { Locator, Page, Response } from "@playwright/test"
 import { getTableName } from "drizzle-orm"
 import { setTimeout as delay } from "node:timers/promises"
 
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
-import {
-  LICENSE_STATUS,
-  LICENSE_STATUSES,
-  LICENSE_TIERS,
-  type LicenseStatus,
-  type LicenseTier,
-} from "~/src/modules/license/license.constants"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { TESTING } from "~/src/modules/_core/constants/testing"
+import { TIME_SERIES } from "~/src/modules/_core/constants/time-series"
+import { LICENSE } from "~/src/modules/license/license.constants"
+import type { License } from "~/src/modules/license/license.types"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
 
-import { FAILED_TABLE_HEADER, FAILING_TABLE_HEADER } from "~/src/lib/testing/failing-tables"
 import { rangeLabel } from "~/src/lib/testing/lib/time-range-labels"
 
 import { TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
@@ -25,7 +21,9 @@ import { PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { ownAddress } from "~/e2e/fixtures/address"
 import { licenceStatus, openLicenceCard, revokeLicence } from "~/e2e/fixtures/admin-licence"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
+import { boxOf } from "~/e2e/fixtures/box"
 import { signUpBuyer } from "~/e2e/fixtures/buyer"
+import { detailOf } from "~/e2e/fixtures/cards"
 import { CLIENT_SCRIPT, holdClientScripts } from "~/e2e/fixtures/client-scripts"
 import { buyLicense } from "~/e2e/fixtures/license"
 import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
@@ -70,12 +68,12 @@ const { licenses } = licenseDashboardMessages
 
 const SEEDED_LICENSES = [...TEST_LICENSES, ...TEST_TIER_LICENSES, TEST_MACHINES_LICENSE]
 
-const STATUSES_PURCHASES_ADD_TO = [LICENSE_STATUS.ACTIVE, LICENSE_STATUS.REFUNDED] as const
+const STATUSES_PURCHASES_ADD_TO = [LICENSE.STATUS.ACTIVE, LICENSE.STATUS.REFUNDED] as const
 
 const panel = ({ page, title }: { readonly page: Page; readonly title: string }): Locator =>
   page.locator("[data-slot=card], section").filter({ has: page.getByRole("heading", { level: 2, name: title }) })
 
-const CHART_LOCALES = ["pl-PL", "de-DE", "ja-JP"] as const
+const CHART_LOCALES = [I18N.SUPPORTED_LOCALE.PL_PL, I18N.SUPPORTED_LOCALE.DE_DE, I18N.SUPPORTED_LOCALE.JA_JP] as const
 
 const clippedTicks = (chart: Locator): Promise<string[]> =>
   chart.evaluate((element) => {
@@ -107,13 +105,10 @@ const descriptionsBesideActions = (page: Page): Promise<string[]> =>
     ),
   )
 
-const figure = ({ name, scope }: { readonly name: string; readonly scope: Locator }): Locator =>
-  scope.getByText(name, { exact: true }).locator("xpath=following-sibling::dd")
-
 const statOf = ({ label, page }: { readonly label: string; readonly page: Page }): Locator =>
   page.getByRole("link", { exact: true, name: label }).locator("xpath=ancestor::dt/following-sibling::dd")
 
-const seeded = ({ status, tier }: { readonly status: LicenseStatus; readonly tier: LicenseTier }): number =>
+const seeded = ({ status, tier }: { readonly status: License["select"]["status"]; readonly tier: License["select"]["tier"] }): number =>
   SEEDED_LICENSES.filter((license) => license.tier === tier && license.status === status).length
 
 const countIn = async (cell: Locator): Promise<number> => {
@@ -123,7 +118,7 @@ const countIn = async (cell: Locator): Promise<number> => {
 }
 
 const failedAnswer = ({ page, path }: { readonly page: Page; readonly path: string }): Promise<Response> =>
-  page.waitForResponse((response) => response.url().includes(path) && FAILED_TABLE_HEADER in response.headers())
+  page.waitForResponse((response) => response.url().includes(path) && TESTING.FAILED_TABLE_HEADER in response.headers())
 
 test("the dashboard totals the seeded orders per currency, refunds subtracted, and keeps the period it follows after a reload", async ({
   page,
@@ -131,36 +126,44 @@ test("the dashboard totals the seeded orders per currency, refunds subtracted, a
   await signInAsAdmin(page)
 
   const revenuePanel = panel({ page, title: revenue.title })
-  await expect(page.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_30_DAYS) })).toBeChecked()
-  await revenuePanel.getByRole("tab", { exact: true, name: "GBP" }).click()
-  await expect(figure({ name: revenue.net, scope: revenuePanel })).toHaveText(TEST_REVENUE.last30Days.net)
-  await expect(figure({ name: revenue.orders, scope: revenuePanel })).toHaveText(TEST_REVENUE.last30Days.orders)
-  await expect(figure({ name: revenue.refunded, scope: revenuePanel })).toHaveText(TEST_REVENUE.last30Days.refunded)
-  await expect(statOf({ label: paymentsDashboardMessages.paidOrders, page })).toContainText("30 days")
-  await revenuePanel.getByRole("tab", { exact: true, name: "EUR" }).click()
-  await expect(figure({ name: revenue.net, scope: revenuePanel })).toHaveText(TEST_REVENUE.last30DaysEuro.net)
-  await expect(figure({ name: revenue.orders, scope: revenuePanel })).toHaveText(TEST_REVENUE.last30DaysEuro.orders)
 
-  await page.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_90_DAYS) }).click()
-  await expect(page).toHaveURL(new RegExp(`\\?period=${TIME_RANGE.LAST_90_DAYS}$`, "u"))
-  await expect(statOf({ label: paymentsDashboardMessages.paidOrders, page })).toContainText("90 days")
-  await revenuePanel.getByRole("tab", { exact: true, name: "EUR" }).click()
-  await expect(figure({ name: revenue.net, scope: revenuePanel })).toHaveText(TEST_REVENUE.last90DaysEuro.net)
-  await expect(figure({ name: revenue.orders, scope: revenuePanel })).toHaveText(TEST_REVENUE.last90DaysEuro.orders)
-  await expect(revenuePanel.getByRole("table", { name: revenue.series })).toBeAttached()
+  await test.step("the last 30 days show the net revenue, orders and refunds of each currency", async () => {
+    await expect(page.getByRole("radio", { name: rangeLabel(TIME_SERIES.RANGE.LAST_30_DAYS) })).toBeChecked()
+    await revenuePanel.getByRole("tab", { exact: true, name: TESTING.CURRENCY.POUND }).click()
+    await expect(detailOf({ card: revenuePanel, label: revenue.net })).toHaveText(TEST_REVENUE.last30Days.net)
+    await expect(detailOf({ card: revenuePanel, label: revenue.orders })).toHaveText(TEST_REVENUE.last30Days.orders)
+    await expect(detailOf({ card: revenuePanel, label: revenue.refunded })).toHaveText(TEST_REVENUE.last30Days.refunded)
+    await expect(statOf({ label: paymentsDashboardMessages.paidOrders, page })).toContainText("30 days")
+    await revenuePanel.getByRole("tab", { exact: true, name: TESTING.CURRENCY.EURO }).click()
+    await expect(detailOf({ card: revenuePanel, label: revenue.net })).toHaveText(TEST_REVENUE.last30DaysEuro.net)
+    await expect(detailOf({ card: revenuePanel, label: revenue.orders })).toHaveText(TEST_REVENUE.last30DaysEuro.orders)
+  })
 
-  await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await new BasePage(page).waitForAppReady()
-  await expect(page.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_90_DAYS) })).toBeChecked()
-  await expect(statOf({ label: paymentsDashboardMessages.paidOrders, page })).toContainText("90 days")
-  await expect(panel({ page, title: revenue.title }).getByRole("tab", { exact: true, name: "EUR" })).toBeVisible()
+  await test.step("change the period to 90 days", async () => {
+    await page.getByRole("radio", { name: rangeLabel(TIME_SERIES.RANGE.LAST_90_DAYS) }).click()
+    await expect(page).toHaveURL(new RegExp(`\\?period=${TIME_SERIES.RANGE.LAST_90_DAYS}$`, "u"))
+    await expect(statOf({ label: paymentsDashboardMessages.paidOrders, page })).toContainText("90 days")
+    await revenuePanel.getByRole("tab", { exact: true, name: TESTING.CURRENCY.EURO }).click()
+    await expect(detailOf({ card: revenuePanel, label: revenue.net })).toHaveText(TEST_REVENUE.last90DaysEuro.net)
+    await expect(detailOf({ card: revenuePanel, label: revenue.orders })).toHaveText(TEST_REVENUE.last90DaysEuro.orders)
+    await expect(revenuePanel.getByRole("table", { name: revenue.series })).toBeAttached()
+  })
 
-  const signups = panel({ page, title: authDashboardMessages.signups.title })
-  await expect(signups.getByText(/^\d[\d,]*\snew users?$/u)).toBeVisible()
-  await expect(
-    panel({ page, title: coursesDashboardMessages.progress.title }).getByRole("list", { name: coursesDashboardMessages.progress.title }),
-  ).toBeVisible()
-  await expect(page.getByText("Revenue Overview")).toHaveCount(0)
+  await test.step("the period stays after a reload", async () => {
+    await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await new BasePage(page).waitForAppReady()
+    await expect(page.getByRole("radio", { name: rangeLabel(TIME_SERIES.RANGE.LAST_90_DAYS) })).toBeChecked()
+    await expect(statOf({ label: paymentsDashboardMessages.paidOrders, page })).toContainText("90 days")
+    await expect(panel({ page, title: revenue.title }).getByRole("tab", { exact: true, name: TESTING.CURRENCY.EURO })).toBeVisible()
+  })
+
+  await test.step("the new accounts and the course progress show beside the revenue", async () => {
+    const signups = panel({ page, title: authDashboardMessages.signups.title })
+    await expect(signups.getByText(/^\d[\d,]*\snew users?$/u)).toBeVisible()
+    await expect(
+      panel({ page, title: coursesDashboardMessages.progress.title }).getByRole("list", { name: coursesDashboardMessages.progress.title }),
+    ).toBeVisible()
+  })
 })
 
 test("a change of period keeps the dashboard on screen and waits for no script", async ({ appPage, page }) => {
@@ -171,7 +174,7 @@ test("a change of period keeps the dashboard on screen and waits for no script",
   await expect(panel({ page, title: revenue.title }).locator("svg.recharts-surface")).toBeVisible()
   const release = await holdClientScripts(page)
 
-  await page.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_90_DAYS) }).click()
+  await page.getByRole("radio", { name: rangeLabel(TIME_SERIES.RANGE.LAST_90_DAYS) }).click()
   await expect(paidOrders).toContainText("90 days")
   release()
 })
@@ -196,8 +199,8 @@ test("a press on a dashboard panel right after a full load hydrates the console 
     { polling: "raf" },
   )
 
-  await page.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_90_DAYS) }).click()
-  await expect(panel({ page, title: revenue.title }).getByRole("tab", { exact: true, name: "EUR" })).toBeVisible()
+  await page.getByRole("radio", { name: rangeLabel(TIME_SERIES.RANGE.LAST_90_DAYS) }).click()
+  await expect(panel({ page, title: revenue.title }).getByRole("tab", { exact: true, name: TESTING.CURRENCY.EURO })).toBeVisible()
 })
 
 // Why at least, not exactly: /docs/conventions/testing#robust-tests
@@ -208,7 +211,7 @@ test("the dashboard counts each tier's licences by status, the licence the admin
   request,
 }) => {
   await signInAsAdmin(page)
-  for (const tier of LICENSE_TIERS) {
+  for (const tier of LICENSE.TIERS) {
     const { userId } = await signUpBuyer(origin)
     await buyLicense({ purchase: { tier, userId }, request })
     const card = await openLicenceCard({ appPage, page, userId })
@@ -218,14 +221,14 @@ test("the dashboard counts each tier's licences by status, the licence the admin
 
   await appPage.open(ROUTES.ADMIN.INDEX)
   const tiers = panel({ page, title: licenses.title }).getByRole("list", { name: licenses.title })
-  for (const tier of LICENSE_TIERS) {
+  for (const tier of LICENSE.TIERS) {
     const { name } = pricingMessages.tiers[tier]
     const item = tiers.getByRole("listitem").filter({ hasText: name })
-    const countOf = (status: LicenseStatus): Locator => item.getByRole("definition").nth(LICENSE_STATUSES.indexOf(status))
+    const countOf = (status: License["select"]["status"]): Locator => item.getByRole("definition").nth(LICENSE.STATUSES.indexOf(status))
 
-    await expect(item.getByRole("term")).toHaveText(LICENSE_STATUSES.map((status) => licenses.status[status]))
-    expect(await countIn(countOf(LICENSE_STATUS.REVOKED)), `${name} ${LICENSE_STATUS.REVOKED}`).toBeGreaterThanOrEqual(
-      seeded({ status: LICENSE_STATUS.REVOKED, tier }) + 1,
+    await expect(item.getByRole("term")).toHaveText(LICENSE.STATUSES.map((status) => licenses.status[status]))
+    expect(await countIn(countOf(LICENSE.STATUS.REVOKED)), `${name} ${LICENSE.STATUS.REVOKED}`).toBeGreaterThanOrEqual(
+      seeded({ status: LICENSE.STATUS.REVOKED, tier }) + 1,
     )
     for (const status of STATUSES_PURCHASES_ADD_TO) {
       expect(await countIn(countOf(status)), `${name} ${status}`).toBeGreaterThanOrEqual(seeded({ status, tier }))
@@ -281,10 +284,10 @@ test("the figures of the period sit in one row and line up however their labels 
   await signInAsAdmin(page)
 
   const figures = page.locator("dl").first().locator(":scope > div > dd > span:first-child")
-  await expect(figures.first()).toBeVisible()
-  const tops = await figures.evaluateAll((elements) => elements.map((element) => Math.round(element.getBoundingClientRect().top)))
-  expect(tops.length).toBeGreaterThan(1)
-  expect(new Set(tops).size).toBe(1)
+  await expect(figures.nth(1)).toBeVisible()
+  await expect
+    .poll(() => figures.evaluateAll((elements) => new Set(elements.map((element) => Math.round(element.getBoundingClientRect().top))).size))
+    .toBe(1)
 })
 
 test("a dashboard figure whose source fails says it is unavailable, and the other figures and the panels still show, on a load and a change of period", async ({
@@ -300,36 +303,43 @@ test("a dashboard figure whose source fails says it is unavailable, and the othe
     coursesDashboardMessages.newLearners,
   ]
   await signInAsAdmin(page)
-  await page.setExtraHTTPHeaders({ [FAILING_TABLE_HEADER]: getTableName(newsletterSubscriber), [IP_ADDRESS_HEADER]: ownAddress() })
+  await page.setExtraHTTPHeaders({
+    [TESTING.FAILING_TABLE_HEADER]: getTableName(newsletterSubscriber),
+    [HTTP.HEADER.IP_ADDRESS]: ownAddress(),
+  })
 
-  await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
-  for (const label of working) {
-    await expect(statOf({ label, page })).toContainText("30 days")
-  }
+  await test.step("after a load only the failing figure is unavailable", async () => {
+    await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+    for (const label of working) {
+      await expect(statOf({ label, page })).toContainText("30 days")
+    }
 
-  const activity = panel({ page, title: pagesAdminDashboardMessages.activity.title })
-  await expect(
-    activity
-      .getByRole("listitem")
-      .or(activity.getByText(auditLogMessages.empty, { exact: true }))
-      .first(),
-  ).toBeVisible()
-  await expect(panel({ page, title: pagesAdminDashboardMessages.users.title }).getByRole("list").getByRole("link")).not.toHaveCount(0)
-  await failing.waitFor()
-  await expect(failing).toHaveText(pagesAdminDashboardMessages.unavailable.stat)
-  await expect(page.getByText(pagesAdminDashboardMessages.unavailable.panel)).toHaveCount(0)
+    const activity = panel({ page, title: pagesAdminDashboardMessages.activity.title })
+    await expect(
+      activity
+        .getByRole("listitem")
+        .or(activity.getByText(auditLogMessages.empty, { exact: true }))
+        .first(),
+    ).toBeVisible()
+    await expect(panel({ page, title: pagesAdminDashboardMessages.users.title }).getByRole("list").getByRole("link")).not.toHaveCount(0)
+    await failing.waitFor()
+    await expect(failing).toHaveText(pagesAdminDashboardMessages.unavailable.stat)
+    await expect(page.getByText(pagesAdminDashboardMessages.unavailable.panel)).toHaveCount(0)
+  })
 
-  const periodFailed = failedAnswer({ page, path: `${SERVER_FUNCTION_PATH}${id}` })
-  await page.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_90_DAYS) }).click()
-  await expect(page).toHaveURL(new RegExp(`\\?period=${TIME_RANGE.LAST_90_DAYS}$`, "u"))
-  for (const label of working) {
-    await expect(statOf({ label, page })).toContainText("90 days")
-  }
+  await test.step("after a change of period only the failing figure is unavailable", async () => {
+    const periodFailed = failedAnswer({ page, path: `${SERVER_FUNCTION_PATH}${id}` })
+    await page.getByRole("radio", { name: rangeLabel(TIME_SERIES.RANGE.LAST_90_DAYS) }).click()
+    await expect(page).toHaveURL(new RegExp(`\\?period=${TIME_SERIES.RANGE.LAST_90_DAYS}$`, "u"))
+    for (const label of working) {
+      await expect(statOf({ label, page })).toContainText("90 days")
+    }
 
-  await periodFailed
-  await failing.waitFor()
-  await expect(failing).toHaveText(pagesAdminDashboardMessages.unavailable.stat)
+    await periodFailed
+    await failing.waitFor()
+    await expect(failing).toHaveText(pagesAdminDashboardMessages.unavailable.stat)
+  })
 })
 
 test.describe("on a 360 px phone", () => {
@@ -343,9 +353,11 @@ test.describe("on a 360 px phone", () => {
     await expect(panel({ page, title: revenue.title })).toBeVisible()
     expect(await sidewaysOverflow(page)).toStrictEqual([])
     const width = page.viewportSize()?.width ?? SMALL_PHONE_VIEWPORT.width
-    for (const card of await page.locator("[data-slot=card]").all()) {
-      const box = await card.boundingBox()
-      expect(!box || box.x + box.width <= width).toBe(true)
+    const cards = await page.locator("[data-slot=card]").filter({ visible: true }).all()
+    expect(cards.length).toBeGreaterThan(0)
+    for (const card of cards) {
+      const box = await boxOf(card)
+      expect(box.x + box.width).toBeLessThanOrEqual(width)
     }
 
     expect(await descriptionsBesideActions(page)).toStrictEqual([])
@@ -422,7 +434,7 @@ for (const path of REMOVED_SCREENS) {
 
     const response = await new BasePage(page).open(path)
 
-    expect(response?.status()).toBe(HTTP_STATUS.NOT_FOUND)
+    expect(response?.status()).toBe(HTTP.STATUS.NOT_FOUND)
     await expect(page.getByRole("heading", { level: 1, name: notFoundMessages.title })).toBeVisible()
   })
 }

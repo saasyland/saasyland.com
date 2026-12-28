@@ -66,7 +66,7 @@ export const monoForCode = defineRule({
     },
     messages: {
       label:
-        "font-mono with {{utility}} sets a label or a figure in the monospaced face. Keep font-mono for code, commands, keys and identifiers, and use the sans with tabular-nums for figures that must line up.",
+        "{{utility}} on monospaced text sets a label or a figure in the monospaced face. Keep that face for code, commands, keys and identifiers, and use the sans with tabular-nums for figures that must line up.",
     },
     type: "problem",
   },

@@ -1,21 +1,20 @@
 import type { APIRequestContext, BrowserContext, Page } from "@playwright/test"
-import * as zod from "zod"
 
 import { POLAR_DASHBOARD_HOSTS } from "~/src/integrations/polar/polar.boot"
-import { POLAR_CUSTOMER_SESSION_TOKEN_PARAM } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-
-import { POLAR_CUSTOMER_PORTAL_PATH } from "~/src/lib/testing/lib/polar"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { TESTING } from "~/src/modules/_core/constants/testing"
 
 import { TEST_PASSWORD } from "~/e2e/data/accounts"
 import { TEST_BILLING_PRODUCTS, TEST_BILLING_SHOWN, TEST_INVOICE, type TEST_INVOICES } from "~/e2e/data/billing"
-import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
+import { expectAccessibleInEveryColorScheme } from "~/e2e/fixtures/accessibility"
 import { clientHeaders } from "~/e2e/fixtures/address"
 import { expect, signedInUserId, test } from "~/e2e/fixtures/auth"
 import { expectVerificationEmail } from "~/e2e/fixtures/emails"
 import { signInWithUnconfirmedGitHub } from "~/e2e/fixtures/github"
-import { deliverAcceptedWebhook, signedWebhookSchema } from "~/e2e/fixtures/polar-webhooks"
+import { deliverAcceptedWebhook } from "~/e2e/fixtures/polar-webhooks"
 import type { AuthPage } from "~/e2e/pages/auth-page"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import billingMessages from "~/messages/en-US/pages.billing.json" with { type: "json" }
@@ -29,15 +28,6 @@ const isPolarPage = ({ path, url }: { readonly path: string; readonly url: URL }
 const invoicePath = (orderId: string): string => `/invoices/${orderId}.pdf`
 const PORTAL_HEADING = "Polar customer portal test double"
 const INVOICE_HEADING = "Polar invoice test double"
-
-const purchaseSchema = zod.object({
-  invoiceNumber: zod.string(),
-  orderCreated: signedWebhookSchema,
-  orderId: zod.string(),
-  orderUpdated: signedWebhookSchema,
-  subscriptionsCreated: zod.array(signedWebhookSchema),
-  subscriptionsUpdated: zod.array(signedWebhookSchema),
-})
 
 interface Purchase {
   readonly invoice?: (typeof TEST_INVOICES)[number]
@@ -57,7 +47,7 @@ const placeOrder = async ({
   })
   expect(response.ok()).toBe(true)
 
-  return purchaseSchema.parse(await response.json())
+  return e2eZodSchemas.billingPurchase.parse(await response.json())
 }
 
 const buy = async ({ purchase, request }: { readonly purchase: Purchase; readonly request: APIRequestContext }) => {
@@ -102,10 +92,10 @@ const signUp = async ({
 
 const servePolarPages = async (context: BrowserContext): Promise<void> => {
   await context.route(
-    (url) => POLAR_HOSTS.has(url.host) && (url.pathname === POLAR_CUSTOMER_PORTAL_PATH || url.pathname.startsWith("/invoices/")),
+    (url) => POLAR_HOSTS.has(url.host) && (url.pathname === TESTING.POLAR_CUSTOMER_PORTAL_PATH || url.pathname.startsWith("/invoices/")),
     async (route) => {
       const { pathname } = new URL(route.request().url())
-      const heading = pathname === POLAR_CUSTOMER_PORTAL_PATH ? PORTAL_HEADING : INVOICE_HEADING
+      const heading = pathname === TESTING.POLAR_CUSTOMER_PORTAL_PATH ? PORTAL_HEADING : INVOICE_HEADING
       await route.fulfill({
         body: `<!doctype html><html lang="en"><title>${heading}</title><h1>${heading}</h1></html>`,
         contentType: "text/html",
@@ -130,34 +120,40 @@ test.describe("billing", () => {
     const kit = await buy({ purchase: { customer, product: TEST_BILLING_PRODUCTS.KIT.id }, request })
     await buy({ purchase: { customer, product: TEST_BILLING_PRODUCTS.PLAN.id }, request })
 
-    const navigation = page.getByRole("navigation", { exact: true, name: "App navigation" })
-    await navigation.getByRole("link", { exact: true, name: "Billing" }).click()
-    await expect(page).toHaveURL(/\/app\/billing$/u)
-    await authPage.waitForAppReady()
-    await expect(navigation.getByRole("link", { exact: true, name: "Billing" })).toHaveAttribute("aria-current", "page")
-    await expect(page.getByRole("heading", { exact: true, level: 1, name: "Billing" })).toBeVisible()
-    const plan = listItem({ page, text: TEST_BILLING_PRODUCTS.PLAN.name })
-    await expect(plan.getByText(TEST_BILLING_SHOWN.planPrice, { exact: true })).toBeVisible()
-    await expect(plan.getByText("Active", { exact: true })).toBeVisible()
-    await expect(plan.getByText(/^Renews on /u)).toBeVisible()
-    const order = listItem({ page, text: TEST_BILLING_PRODUCTS.KIT.name })
-    await expect(order.getByText(kit.invoiceNumber, { exact: true })).toBeVisible()
-    await expect(order.getByText(TEST_BILLING_SHOWN.kitTotal, { exact: true })).toBeVisible()
-    await expect(order.getByText("Paid", { exact: true })).toBeVisible()
-    for (const colorScheme of COLOR_SCHEMES) {
-      await page.emulateMedia({ colorScheme })
-      expect(await accessibilityViolations(page)).toEqual([])
-    }
+    await test.step("open Billing from the navigation and see the plan and the order", async () => {
+      const link = page.getByRole("navigation", { exact: true, name: "App navigation" }).getByRole("link", { exact: true, name: "Billing" })
+      await link.click()
+      await expect(page).toHaveURL(/\/app\/billing$/u)
+      await authPage.waitForAppReady()
+      await expect(link).toHaveAttribute("aria-current", "page")
+      await expect(page.getByRole("heading", { exact: true, level: 1, name: "Billing" })).toBeVisible()
+      const plan = listItem({ page, text: TEST_BILLING_PRODUCTS.PLAN.name })
+      await expect(plan.getByText(TEST_BILLING_SHOWN.planPrice, { exact: true })).toBeVisible()
+      await expect(plan.getByText("Active", { exact: true })).toBeVisible()
+      await expect(plan.getByText(/^Renews on /u)).toBeVisible()
+      const order = listItem({ page, text: TEST_BILLING_PRODUCTS.KIT.name })
+      await expect(order.getByText(kit.invoiceNumber, { exact: true })).toBeVisible()
+      await expect(order.getByText(TEST_BILLING_SHOWN.kitTotal, { exact: true })).toBeVisible()
+      await expect(order.getByText("Paid", { exact: true })).toBeVisible()
+      await expectAccessibleInEveryColorScheme(page)
+    })
 
-    await order.getByRole("button", { exact: true, name: `Invoice ${kit.invoiceNumber}` }).click()
-    await expect(page).toHaveURL((url) => isPolarPage({ path: invoicePath(kit.orderId), url }))
-    await expect(page.getByRole("heading", { name: INVOICE_HEADING })).toBeVisible()
+    await test.step("open the order's invoice", async () => {
+      await listItem({ page, text: TEST_BILLING_PRODUCTS.KIT.name })
+        .getByRole("button", { exact: true, name: `Invoice ${kit.invoiceNumber}` })
+        .click()
+      await expect(page).toHaveURL((url) => isPolarPage({ path: invoicePath(kit.orderId), url }))
+      await expect(page.getByRole("heading", { name: INVOICE_HEADING })).toBeVisible()
+    })
 
-    await authPage.open(ROUTES.APP.BILLING)
-    await page.getByRole("button", { exact: true, name: "Manage billing" }).click()
-    await expect(page).toHaveURL((url) => isPolarPage({ path: POLAR_CUSTOMER_PORTAL_PATH, url }))
-    expect(new URL(page.url()).searchParams.get(POLAR_CUSTOMER_SESSION_TOKEN_PARAM)).toMatch(/^polar_cst_/u)
-    await expect(page.getByRole("heading", { name: PORTAL_HEADING })).toBeVisible()
+    await test.step("manage billing in Polar's customer portal", async () => {
+      await authPage.open(ROUTES.APP.BILLING)
+      await page.getByRole("button", { exact: true, name: "Manage billing" }).click()
+      await expect(page).toHaveURL((url) => isPolarPage({ path: TESTING.POLAR_CUSTOMER_PORTAL_PATH, url }))
+      expect(new URL(page.url()).searchParams.get(POLAR.CUSTOMER_SESSION_TOKEN_PARAM)).toMatch(/^polar_cst_/u)
+      await expect(page.getByRole("heading", { name: PORTAL_HEADING })).toBeVisible()
+    })
+
     expect(errors).toEqual([])
   })
 
@@ -203,7 +199,7 @@ test.describe("billing", () => {
     ).toBeVisible()
     await expect(page.getByRole("button", { name: "Manage billing" })).toHaveCount(0)
     const response = await page.request.get(ROUTES.API.AUTH.CUSTOMER_PORTAL)
-    expect(response.status()).toBe(HTTP_STATUS.FORBIDDEN)
+    expect(response.status()).toBe(HTTP.STATUS.FORBIDDEN)
   })
 
   test("a later subscription event changes the one copy of the subscription, and an older one delivered after it changes nothing", async ({

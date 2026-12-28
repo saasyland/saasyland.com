@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { useLessonPage } from "~/src/hooks/use-lesson-page"
+import { useLessonPage } from "~/src/hooks/courses/use-lesson-page"
 
 import { KeyMomentTime } from "~/src/presentation/components/custom/courses/key-moment-time"
 

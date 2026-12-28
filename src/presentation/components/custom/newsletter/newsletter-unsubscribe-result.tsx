@@ -3,13 +3,13 @@ import type { JSX } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import type { UnsubscribeStatus } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.types"
 
 import { ContentPage } from "~/src/presentation/components/custom/page/content-page"
 
 import { ROUTES } from "~/src/routes"
 
-export const NewsletterUnsubscribeResult = ({ status }: { readonly status: UnsubscribeStatus }): JSX.Element => {
+export const NewsletterUnsubscribeResult = ({ status }: { readonly status: NewsletterSubscriber["unsubscribeStatus"] }): JSX.Element => {
   const t = useTranslations("pages.newsletter.unsubscribe")
 
   return (

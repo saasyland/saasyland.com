@@ -90,9 +90,9 @@ Aby przejść na nowego klienta, uruchom `auth:setup` jeszcze raz: zastępuje ob
 
 Better Auth obsługuje [wielu innych dostawców](https://better-auth.com/docs/concepts/oauth). Aby dodać jednego z nich:
 
-1. Dopisz jego identyfikator do `AUTH_PROVIDER` w `src/integrations/better-auth/auth.constants.ts` i skonfiguruj go w `socialProviders` w `auth.server.ts`. Oba pliki wymagają [przeglądu przez człowieka](/docs/agents/human-review).
+1. Dopisz jego identyfikator do `AUTH.PROVIDER` w `src/integrations/better-auth/auth.constants.ts` i skonfiguruj go w `socialProviders` w `auth.server.ts`. Oba pliki wymagają [przeglądu przez człowieka](/docs/agents/human-review).
 2. Zadeklaruj jego identyfikator klienta i sekret w `cloudflare.config.ts`, który także wymaga przeglądu, i dodaj je do `.env.example`, puste, oraz do `.env.test`, z wartościami zastępczymi.
-3. Dodaj go do `OAUTH_PROVIDERS` w `src/data/auth.ts`, w miejscu, w którym ma stać jego przycisk, i opisz go w `OAUTH_CLIENTS`: host strony autoryzacji, host awatarów, format identyfikatorów klienta i jego dwie zmienne.
+3. Dodaj go do `AUTH.OAUTH.PROVIDERS` w `src/integrations/better-auth/auth.constants.ts`, w miejscu, w którym ma stać jego przycisk, i opisz go w `AUTH.OAUTH.CLIENTS`: host strony autoryzacji, host awatarów, format identyfikatorów klienta i jego dwie zmienne.
 4. Uruchom `bunx tsc --noEmit`. Kompilator wskaże każde inne miejsce, które wymienia dostawców, na przykład ikony przycisków logowania i połączonych kont.
 5. Zarejestruj u dostawcy adres zwrotny `/api/auth/callback/<provider>` i wpisz klucze do pliku każdego środowiska. `auth:setup` zna tylko GitHuba i Google.
 

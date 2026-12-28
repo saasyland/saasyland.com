@@ -6,8 +6,8 @@ import { useTranslations } from "use-intl/react"
 
 import { refreshUserData } from "~/src/integrations/better-auth/auth.session"
 
-import { useEmailConfirmed } from "~/src/hooks/use-email-confirmed"
-import { useEmailVerification } from "~/src/hooks/use-email-verification"
+import { useEmailConfirmed } from "~/src/hooks/auth/use-email-confirmed"
+import { useEmailVerification } from "~/src/hooks/auth/use-email-verification"
 
 import { EmailVerificationRequest } from "~/src/presentation/components/custom/app/email-verification-request"
 
@@ -17,7 +17,7 @@ export const EmailVerificationBanner = (): JSX.Element | undefined => {
 
   const [confirmedHere, setConfirmedHere] = useState(false)
 
-  const { unconfirmedEmail = "" } = useEmailVerification()
+  const { unconfirmedEmail } = useEmailVerification()
   useEmailConfirmed({
     onConfirmed: () => {
       setConfirmedHere(true)
@@ -25,7 +25,7 @@ export const EmailVerificationBanner = (): JSX.Element | undefined => {
     },
   })
 
-  if (unconfirmedEmail !== "") {
+  if (unconfirmedEmail) {
     return <EmailVerificationRequest email={unconfirmedEmail} />
   }
 

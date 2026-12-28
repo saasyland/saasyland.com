@@ -1,18 +1,19 @@
 import type { JSX } from "react"
 
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
-import { LOCALE_STATE } from "~/src/modules/_core/constants/locale"
+import { LOCALIZED_TEXT } from "~/src/modules/_core/constants/localized-text"
+import type { FormLanguagesState } from "~/src/modules/_core/types/form-languages-state"
 
-import type { FormLocale } from "~/src/hooks/use-form-locale"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
-export const FormLanguagesInvalid = ({ languages }: { readonly languages: FormLocale }): JSX.Element | undefined => {
+export const FormLanguagesInvalid = ({ languages }: { readonly languages: FormLanguagesState }): JSX.Element | undefined => {
   const t = useTranslations()
-  const format = useFormatter()
+  const format = useFormat()
 
-  const invalid = languages.statuses.filter((status) => status.state === LOCALE_STATE.INVALID && status.id !== languages.locale)
+  const invalid = languages.statuses.filter((status) => status.state === LOCALIZED_TEXT.STATE.INVALID && status.id !== languages.locale)
 
   const [first] = invalid
   if (first) {
@@ -25,7 +26,7 @@ export const FormLanguagesInvalid = ({ languages }: { readonly languages: FormLo
         <Button
           className="h-auto p-0 text-body-sm text-destructive underline underline-offset-4"
           onPress={() => {
-            languages.setLocale(first.id)
+            languages.showLocale(first.id)
           }}
           variant="link"
         >

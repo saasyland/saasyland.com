@@ -4,6 +4,7 @@ import { IntlProvider } from "use-intl/react"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import type { Video } from "~/src/modules/video/video.types"
 
@@ -15,8 +16,8 @@ const BASE = "/media/abc.0123/0195a2b4-6c8d-7e9f-8a0b-1c2d3e4f5a6b"
 
 const PLAYBACK: Video["playback"] = {
   captions: [
-    { locale: "en-US", src: `${BASE}/captions/en-US.vtt` },
-    { locale: "pl-PL", src: `${BASE}/captions/pl-PL.vtt` },
+    { locale: I18N.SUPPORTED_LOCALE.EN_US, src: `${BASE}/captions/en-US.vtt` },
+    { locale: I18N.SUPPORTED_LOCALE.PL_PL, src: `${BASE}/captions/pl-PL.vtt` },
   ],
   poster: `${BASE}/poster.webp`,
   posterSmall: `${BASE}/poster-960.webp`,
@@ -26,18 +27,18 @@ const PLAYBACK: Video["playback"] = {
 
 const PLAYER_TITLE = "Middleware"
 
-const renderPlayer = (locale: "en-US" | "pl-PL") =>
+const renderPlayer = (locale: typeof I18N.SUPPORTED_LOCALE.EN_US | typeof I18N.SUPPORTED_LOCALE.PL_PL) =>
   render(
-    <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone="UTC">
+    <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone={I18N.DEFAULT_TIMEZONE}>
       <VideoPlayer poster={PLAYBACK.poster} title="Module boundaries">
         <RecordingPlayer className="max-w-4xl" playback={PLAYBACK} sizes="100vw" title={PLAYER_TITLE} />
       </VideoPlayer>
     </IntlProvider>,
   )
 
-describe("RecordingPlayer", () => {
+describe(RecordingPlayer, () => {
   it("loads the storyboard for seek previews and every caption track", () => {
-    const { container } = renderPlayer("en-US")
+    const { container } = renderPlayer(I18N.SUPPORTED_LOCALE.EN_US)
     const tracks = [...container.querySelectorAll("track")].map((track) => ({
       default: track.default,
       kind: track.kind,
@@ -48,20 +49,20 @@ describe("RecordingPlayer", () => {
 
     expect(tracks).toStrictEqual([
       { default: true, kind: "metadata", label: "thumbnails", language: "", src: PLAYBACK.storyboard },
-      { default: true, kind: "captions", label: "English", language: "en-US", src: PLAYBACK.captions[0]?.src },
-      { default: false, kind: "captions", label: "Polski", language: "pl-PL", src: PLAYBACK.captions[1]?.src },
+      { default: true, kind: "captions", label: "English", language: I18N.SUPPORTED_LOCALE.EN_US, src: PLAYBACK.captions[0]?.src },
+      { default: false, kind: "captions", label: "Polski", language: I18N.SUPPORTED_LOCALE.PL_PL, src: PLAYBACK.captions[1]?.src },
     ])
   })
 
   it("turns on the captions in the page's language", () => {
-    const { container } = renderPlayer("pl-PL")
+    const { container } = renderPlayer(I18N.SUPPORTED_LOCALE.PL_PL)
 
     expect(container.querySelector('track[srclang="pl-PL"]')).toHaveProperty("default", true)
     expect(container.querySelector('track[srclang="en-US"]')).toHaveProperty("default", false)
   })
 
   it("offers the poster at two widths and fills the frame", () => {
-    const { container } = renderPlayer("en-US")
+    const { container } = renderPlayer(I18N.SUPPORTED_LOCALE.EN_US)
     const poster = container.querySelector(`img[src="${PLAYBACK.poster}"]`)
 
     expect(poster).toHaveAttribute("srcset", `${PLAYBACK.posterSmall} 960w, ${PLAYBACK.poster} 1920w`)
@@ -77,7 +78,11 @@ describe("RecordingPlayer", () => {
     const onPause = vi.fn<(seconds: number) => void>()
     const onProgress = vi.fn<(seconds: number) => void>()
     const { container } = render(
-      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+      <IntlProvider
+        locale={I18N.SUPPORTED_LOCALE.EN_US}
+        messages={getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)}
+        timeZone={I18N.DEFAULT_TIMEZONE}
+      >
         <VideoPlayer poster={PLAYBACK.poster} title="Module boundaries">
           <RecordingPlayer
             onEnded={onEnded}
@@ -111,7 +116,7 @@ describe("RecordingPlayer", () => {
   })
 
   it("starts from the beginning and ignores events without listeners", () => {
-    const { container } = renderPlayer("en-US")
+    const { container } = renderPlayer(I18N.SUPPORTED_LOCALE.EN_US)
 
     const video = present(container.querySelector("video"))
 

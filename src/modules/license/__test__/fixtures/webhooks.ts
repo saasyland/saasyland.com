@@ -6,22 +6,25 @@ import { signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixture
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { type BrowserState, type Buyer, actAs, startCheckout } from "~/src/modules/license/__test__/fixtures/checkout"
-import { LICENSE_CHECKOUT_FIELD, LICENSE_TIER, LICENSE_WEBHOOK_EVENTS, type LicenseTier } from "~/src/modules/license/license.constants"
+import { TESTING } from "~/src/modules/_core/constants/testing"
+import type { Testing } from "~/src/modules/_core/types/testing"
+import { actAs, startCheckout } from "~/src/modules/license/__test__/fixtures/checkout"
+import { LICENSE } from "~/src/modules/license/license.constants"
+import type { License } from "~/src/modules/license/license.types"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 import { currentLicenseKeyQuery } from "~/src/modules/license/use-cases/get-current-license-key"
+import type { User } from "~/src/modules/user/user.types"
 
 import { signedPolarWebhook } from "~/src/lib/testing/lib/polar"
 import { executeQuery } from "~/src/lib/testing/lib/query"
-import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
 import { grantPolarLicenseKey, payPolarCheckout } from "~/src/lib/testing/mocks/polar"
 import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import { ROUTES } from "~/src/routes"
 
-export const CONSENT = { [LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT]: true }
+export const CONSENT = { [LICENSE.CHECKOUT_FIELD.WITHDRAWAL_CONSENT]: true }
 
-const WEBHOOKS_URL = new URL(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.POLAR.WEBHOOKS}`, TEST_APP_URL)
+const WEBHOOKS_URL = new URL(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.POLAR.WEBHOOKS}`, TESTING.APP_URL)
 
 export const postWebhook = async ({
   body,
@@ -52,38 +55,38 @@ export const deliver = ({
 export const paidOrder = async ({
   browser = {},
   buyer,
-  tier = LICENSE_TIER.CORE,
+  tier = LICENSE.TIER.CORE,
 }: {
-  readonly browser?: BrowserState
-  readonly buyer: Buyer
-  readonly tier?: LicenseTier
+  readonly browser?: Testing["browserState"]
+  readonly buyer: Testing["checkoutBuyer"]
+  readonly tier?: License["select"]["tier"]
 }): Promise<models.Order> => {
   const checkout = await startCheckout({ ...browser, buyer, tier })
 
   return payPolarCheckout({ checkoutId: checkout.id, customFieldData: CONSENT })
 }
 
-export const currentLicense = async (buyer: Buyer) => {
+export const currentLicense = async (buyer: Testing["checkoutBuyer"]) => {
   actAs({ buyer })
   const [{ license }, licenseKey] = await Promise.all([executeQuery(currentLicenseQuery), executeQuery(currentLicenseKeyQuery)])
 
   return license && { ...license, ...licenseKey }
 }
 
-export const emailSubjects = ({ email, purpose }: { readonly email: string; readonly purpose: string }): string[] =>
+export const emailSubjects = ({ email, purpose }: { readonly email: User["select"]["email"]; readonly purpose: string }): string[] =>
   getSentEmails(email)
     .filter(({ idempotencyKey }) => idempotencyKey?.startsWith(`${purpose}/`) === true)
     .map(({ subject }) => matchedText(subject))
 
 export const buyLicense = async ({
   browser = {},
-  tier = LICENSE_TIER.CORE,
-}: { readonly browser?: BrowserState; readonly tier?: LicenseTier } = {}) => {
+  tier = LICENSE.TIER.CORE,
+}: { readonly browser?: Testing["browserState"]; readonly tier?: License["select"]["tier"] } = {}) => {
   const buyer = await signUpAndVerify()
   const order = await paidOrder({ browser, buyer, tier })
-  await deliver({ data: order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })
+  await deliver({ data: order, type: LICENSE.WEBHOOK_EVENTS.onOrderPaid })
   const grant = grantPolarLicenseKey({ order })
-  await deliver({ data: grant, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated })
+  await deliver({ data: grant, type: LICENSE.WEBHOOK_EVENTS.onBenefitGrantCreated })
 
   return { buyer, grant, order }
 }
@@ -93,9 +96,9 @@ export const upgradeTo = async ({
   buyer,
   tier,
 }: {
-  readonly browser?: BrowserState
-  readonly buyer: Buyer
-  readonly tier: LicenseTier
+  readonly browser?: Testing["browserState"]
+  readonly buyer: Testing["checkoutBuyer"]
+  readonly tier: License["select"]["tier"]
 }) => {
   const checkout = await startCheckout({ ...browser, buyer, tier })
 

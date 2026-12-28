@@ -1,6 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { IDS, LESSON_IDS, USERS, recordProgress, seedCatalogue, takeVideoOff } from "~/src/modules/course/__test__/fixtures/catalogue"
 import { currentCoursesQuery } from "~/src/modules/course/use-cases/get-current-courses"
@@ -8,7 +9,7 @@ import { currentCoursesQuery } from "~/src/modules/course/use-cases/get-current-
 import { executeQuery } from "~/src/lib/testing/lib/query"
 import { signInAs } from "~/src/lib/testing/lib/session"
 
-vi.mock(import("~/src/modules/lesson/lesson.viewer"), async (importOriginal) => {
+vi.mock(import("~/src/modules/lesson/lesson.server"), async (importOriginal) => {
   const { withTestCourseAccess } = await import("~/src/modules/course/__test__/fixtures/course-access")
 
   return withTestCourseAccess(importOriginal)
@@ -17,19 +18,15 @@ vi.mock(import("~/src/modules/lesson/lesson.viewer"), async (importOriginal) => 
 const EARLIER = new Date("2026-12-01T09:00:00.000Z")
 const LATER = new Date("2026-12-03T09:00:00.000Z")
 
-const currentCourses = () => executeQuery(currentCoursesQuery({ locale: "en-US" }))
+const currentCourses = () => executeQuery(currentCoursesQuery({ locale: I18N.SUPPORTED_LOCALE.EN_US }))
 
 beforeEach(async () => {
   await seedCatalogue()
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
 describe("getCurrentCourses", () => {
   it("lists the published courses the account can open, in curriculum order, with nothing started", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
     const { courses } = await currentCourses()
 
@@ -48,7 +45,7 @@ describe("getCurrentCourses", () => {
   })
 
   it("counts finished lessons, takes the latest activity and points to the first unfinished lesson the account can open", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.ENTITLED })
+    signInAs({ id: USERS.ENTITLED, role: AUTH.ROLE.CUSTOMER })
     await recordProgress({ completedAt: EARLIER, lessonId: LESSON_IDS.PREVIEW, positionMs: 0, userId: USERS.ENTITLED })
     await recordProgress({ lessonId: LESSON_IDS.ACCOUNT, positionMs: 1000, userId: USERS.ENTITLED })
 
@@ -61,11 +58,11 @@ describe("getCurrentCourses", () => {
   })
 
   it("skips a lesson that is still being recorded and has no next lesson once every open lesson is finished", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.ENTITLED })
+    signInAs({ id: USERS.ENTITLED, role: AUTH.ROLE.CUSTOMER })
     await takeVideoOff(LESSON_IDS.PAID)
-    for (const lessonId of [LESSON_IDS.PREVIEW, LESSON_IDS.ACCOUNT]) {
-      await recordProgress({ completedAt: LATER, lessonId, positionMs: 0, userId: USERS.ENTITLED })
-    }
+    await Array.fromAsync([LESSON_IDS.PREVIEW, LESSON_IDS.ACCOUNT], (lessonId) =>
+      recordProgress({ completedAt: LATER, lessonId, positionMs: 0, userId: USERS.ENTITLED }),
+    )
 
     const {
       courses: [walkthrough],
@@ -75,9 +72,9 @@ describe("getCurrentCourses", () => {
   })
 
   it("localizes the course and the next lesson", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
-    const { courses } = await executeQuery(currentCoursesQuery({ locale: "pl-PL" }))
+    const { courses } = await executeQuery(currentCoursesQuery({ locale: I18N.SUPPORTED_LOCALE.PL_PL }))
 
     expect(courses.map(({ next, title }) => [title, next?.title])).toStrictEqual([["Przewodnik", "Granice"]])
   })

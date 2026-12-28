@@ -28,8 +28,8 @@ export const APP_STATEMENTS = {
 export const ac = createAccessControl({ ...defaultStatements, ...APP_STATEMENTS })
 
 export const ROLES = {
-  [ROLE_CODES.ADMIN]: ac.newRole({ ...APP_STATEMENTS, ...adminAc.statements }),
-  [ROLE_CODES.EDITOR]: ac.newRole({
+  [AUTH.ROLE.ADMIN]: ac.newRole({ ...APP_STATEMENTS, ...adminAc.statements }),
+  [AUTH.ROLE.EDITOR]: ac.newRole({
     admin: APP_STATEMENTS.admin,
     blog: APP_STATEMENTS.blog,
     category: APP_STATEMENTS.category,
@@ -38,15 +38,15 @@ export const ROLES = {
     page: APP_STATEMENTS.page,
     video: APP_STATEMENTS.video,
   }),
-  [ROLE_CODES.CUSTOMER]: ac.newRole({}),
+  [AUTH.ROLE.CUSTOMER]: ac.newRole({}),
 }
 ```
 
 - `APP_STATEMENTS` перелічує по одній декларації на ресурс, відсортовані за ресурсом: `admin` і `settings` для адмінпанелі та її налаштувань, `auditLog` для її [журналу аудиту](/docs/features/users-admin#audit-log), `blog` для дописів блогу (`read` для списку й редактора, `update`, щоб зберегти чернетку, і `publish`, щоб відкрити її pull request), `newsletter` для підписників і випусків, `page` для попереднього перегляду головної сторінки в `/preview`, `product` для сторінки продуктів, яка показує каталог Polar, і для модуля продуктів, `category` для сценаріїв використання модуля категорій, яких не використовує жоден екран, `course` і `video` для курсів, `order` — для замовлень, а `analytics` — для трафіку й кількості ліцензій. `license` охоплює [інструменти ліцензій](/docs/features/licences#licence-tools-in-the-admin) адмінпанелі: призначення замовлення обліковому запису, повторне надсилання підтвердження покупки й відкликання ліцензії.
 - `defaultStatements` з Better Auth додають ресурси `user` і `session` (наприклад, `user: ["list", "set-role", "ban", "impersonate", "delete"]` і `session: ["list", "revoke"]`).
 - Роль `admin` отримує всі декларації та адміністративні декларації Better Auth. Роль `editor` отримує `admin`, `blog`, `category`, `course`, `newsletter`, `page` і `video`: редактор працює з блогом, курсами й розсилкою в адмінпанелі, відкриває попередній перегляд головної сторінки та ніколи не потрапляє до користувачів, замовлень, продуктів чи профілю компанії. Ролі `customer`, типовій для нових користувачів, не надано жодної.
-- Можливість, яку проєкт пропускає, забирає свої декларації з собою: `src/lib/features/features.ts` їх називає, як-от `APP_STATEMENTS.course`, а правило очищення видаляє їх з об’єкта ([Тестування](/docs/conventions/testing#tests-follow-the-features)).
-- `ROLE_VALUES` типізує колонку `user.role` і схеми ролей у `user.zod.ts`, а `enforceInputPolicy` (`auth.hooks.ts`) приймає на `/admin/create-user`, `/admin/set-role` і `/admin/update-user` Better Auth лише одну з цих ролей, тож запит, надісланий безпосередньо на `/api/auth`, не збереже іншу роль чи кілька ролей одразу.
+- Можливість, яку проєкт пропускає, забирає свої декларації з собою: `src/modules/_core/constants/optional-feature.ts` їх називає, як-от `APP_STATEMENTS.course`, а правило очищення видаляє їх з об’єкта ([Тестування](/docs/conventions/testing#tests-follow-the-features)).
+- `AUTH.ROLES` типізує колонку `user.role` і схеми ролей у `user.zod.ts`, а `enforceInputPolicy` (`auth.hooks.ts`) приймає на `/admin/create-user`, `/admin/set-role` і `/admin/update-user` Better Auth лише одну з цих ролей, тож запит, надісланий безпосередньо на `/api/auth`, не збереже іншу роль чи кілька ролей одразу.
 - `Permission`, тип, який приймають `authorized` і `hasPermission`, будується з `APP_STATEMENTS`, тож декларація чи дія, якої там не оголошено, не компілюється.
 
 ## Ролі глобальні [#roles-are-global]
@@ -67,7 +67,7 @@ export const ROLES = {
 | Guard сторінки            | `requirePermission({ course: ["read"] })` у `beforeLoad` сторінки адмінпанелі вимагає власну декларацію цієї сторінки                                                                 |
 | Серверна функція          | `authorized({ product: ["update"] })` у кожній захищеній операції                                                                                                                     |
 | Лише для тих, хто увійшов | `authorized()` для операцій із власними даними того, хто викликає                                                                                                                     |
-| Меню                      | `hasPermission({ permission, role })` з роллю з `useRole()` (`src/hooks/use-role.ts`) приховує те, чого роль не може відкрити чи прочитати                                            |
+| Меню                      | `hasPermission({ permission, role })` з роллю з `usePermission()` (`src/hooks/auth/use-permission.ts`) приховує те, чого роль не може відкрити чи прочитати                           |
 | Будь-де ще                | `hasPermission({ permission, role })` повертає булеве значення                                                                                                                        |
 
 Guard-функції маршрутів і сторінок лише визначають, які сторінки рендеряться. Серверні функції можна викликати напряму через RPC, тож кожна має сама перевіряти свій дозвіл. Приховати кнопку — це питання представлення, а не авторизації.
@@ -77,30 +77,27 @@ Guard-функції маршрутів і сторінок лише визна�
 Кожна сторінка адмінпанелі, якій потрібно більше, ніж `admin: ["access"]`, вимагає власну декларацію через `requirePermission` у `beforeLoad`, що повертає на `/admin` співробітника, який увійшов, але не має цієї декларації:
 
 ```tsx title="src/routes/admin.courses.tsx"
-const NAMESPACES = ["course.validations", "pages.admin.courses"] as const
-
 export const Route = createFileRoute("/admin/courses")({
   beforeLoad: requirePermission({ course: ["read"] }),
-  loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
   pendingComponent: AdminCourseSectionPending,
-  staticData: { namespaces: NAMESPACES },
+  staticData: { sharedNamespaces: [NAMESPACES.COURSE.VALIDATIONS, NAMESPACES.PAGES.ADMIN.COURSES.INDEX] },
 })
 ```
 
 - Дозвіл макета поширюється на його сторінки: `admin.users.tsx` вимагає `user: ["list"]`, а `admin.users.audit-log.tsx` додає `auditLog: ["read"]` для власної сторінки. Панелі керування й налаштуванням потрібен лише `admin: ["access"]`.
-- Пункт меню називає ту саму декларацію як `permission` у `src/data/navigation.ts` і з’являється лише тоді, коли її має роль, яка ввійшла: на бічній панелі (`useAdminNavigation`), серед сторінок, швидких дій і нещодавніх пунктів палітри команд та серед дій панелі керування. Скелетон бічної панелі малює ті самі пункти. `admin-editor-loaders.test.ts` відкриває кожен пункт із роллю `editor` і завершується помилкою, коли меню та сторінка не збігаються.
+- Пункт меню називає ту саму декларацію як `permission` у `src/modules/_core/constants/admin-navigation.ts` і з’являється лише тоді, коли її має роль, яка ввійшла: на бічній панелі (`useAdminNavigation`), серед сторінок, швидких дій і нещодавніх пунктів палітри команд та серед дій панелі керування. Скелетон бічної панелі малює ті самі пункти. `admin-editor-loaders.test.tsx` відкриває кожен пункт із роллю `editor` і завершується помилкою, коли меню та сторінка не збігаються.
 - Списки, пункти яких читають дані, а не відкривають сторінку, називають дозвіл, потрібний їхньому запиту: `COMMAND_SEARCHES`, `DASHBOARD_STATS`, `DASHBOARD_CHARTS` і `DASHBOARD_PANELS`. Loader панелі керування заздалегідь завантажує лише пункти, дозвіл на які має роль, а сторінка та її скелетон показують лише їх. Найновішим користувачам на панелі керування потрібен `user: ["list"]`, останній активності — `auditLog: ["read"]`, а карткам профілю компанії й логотипа в налаштуваннях — `settings: ["manage"]`.
 
 ## Додайте дозвіл
 
-1. Додайте дію до декларації ресурсу в `APP_STATEMENTS` або додайте ресурс на його місце в порядку сортування, наприклад `report: ["read", "export"]`. Можливість, яку можна пропустити, називає новий ресурс у своїх `names` у `src/lib/features/features.ts`, як-от `APP_STATEMENTS.report`.
+1. Додайте дію до декларації ресурсу в `APP_STATEMENTS` або додайте ресурс на його місце в порядку сортування, наприклад `report: ["read", "export"]`. Можливість, яку можна пропустити, називає новий ресурс у своїх `names` у `src/modules/_core/constants/optional-feature.ts`, як-от `APP_STATEMENTS.report`.
 2. Надайте її в `ROLES`: `admin` отримує весь `APP_STATEMENTS`, а ролі, яка має отримати менше, надають лише частину декларацій.
 3. Вимагайте її в серверній функції: `.middleware([authorized({ report: ["export"] })])`.
 4. Протестуйте і дозволений випадок, і випадок `FORBIDDEN` — у `src/integrations/better-auth/__test__/auth.access.<feature>.test.ts` та в тестах сценарію використання.
 
 ## Додайте роль
 
-1. Додайте код до `ROLE_CODES` і `ROLE_VALUES` в `auth.access.ts`.
+1. Додайте код до `AUTH.ROLE` і `AUTH.ROLES` в `auth.constants.ts`.
 2. Додайте її до `ROLES` в `auth.access.ts` разом із деклараціями, якими вона може користуватися.
 3. Додайте мітку ролі для кожної мови: `filters.role.options` у `pages.admin.users.json`, `account.roles` у `components.custom.settings.json`, а також `roles` в `emails.invitation-email.json` і `pages.auth.invite.json`, які називають роль усередині речення.
 

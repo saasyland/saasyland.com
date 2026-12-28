@@ -10,14 +10,9 @@ import { NEWSLETTER_PAGES } from "~/e2e/data/newsletter.pages"
 import { PAYMENTS_PAGES } from "~/e2e/data/payments.pages"
 import { POST_EDITOR_PAGES } from "~/e2e/data/post-editor.pages"
 import { PRODUCTS_PAGES } from "~/e2e/data/products.pages"
+import type { E2e } from "~/e2e/e2e.types"
 
-export interface PageEntry {
-  readonly heading?: string
-  readonly path: string
-  readonly role?: string
-}
-
-const ENTRIES: readonly PageEntry[] = [
+const ENTRIES: readonly E2e["page"][] = [
   { path: "/" },
   { path: "/pl-PL" },
   ...ANALYTICS_PAGES,
@@ -34,6 +29,6 @@ const ENTRIES: readonly PageEntry[] = [
   ...PRODUCTS_PAGES,
 ]
 
-export const PUBLIC_PAGES = ENTRIES.filter(({ role = "" }) => role.length === 0).map(({ path }) => path)
+export const PUBLIC_PAGES = ENTRIES.filter(({ role }) => !role).map(({ path }) => path)
 
-export const workspacePages = (role: string): readonly PageEntry[] => ENTRIES.filter((entry) => entry.role === role)
+export const workspacePages = (role: string): readonly E2e["page"][] => ENTRIES.filter((entry) => entry.role === role)

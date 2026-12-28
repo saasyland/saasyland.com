@@ -8,9 +8,7 @@ import { executeMutation } from "~/src/lib/testing/lib/query"
 
 const HEADERS = new Headers()
 
-type AuthApi = typeof auth.api
-
-const sendVerificationEmailMock = vi.hoisted(() => vi.fn<AuthApi["sendVerificationEmail"]>())
+const sendVerificationEmailMock = vi.hoisted(() => vi.fn<(typeof auth.api)["sendVerificationEmail"]>())
 
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
@@ -18,7 +16,7 @@ vi.mock(import("@tanstack/react-start/server"), () => ({
   getRequest: vi.fn<() => Request>(() => new Request("http://127.0.0.1:3000/", { headers: HEADERS })),
 }))
 
-describe("send-verification-email", () => {
+describe("sendVerificationEmail", () => {
   it("calls auth.api.sendVerificationEmail", async () => {
     sendVerificationEmailMock.mockReset()
     sendVerificationEmailMock.mockResolvedValue({ status: true })

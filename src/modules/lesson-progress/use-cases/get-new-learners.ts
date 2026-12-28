@@ -7,17 +7,19 @@ import { countWhere } from "~/src/integrations/drizzle-orm/drizzle.aggregates"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { previousTimeSeries, timeSeries } from "~/src/modules/_core/utils/time-series"
-import { LESSON_PROGRESS_QUERY_KEYS } from "~/src/modules/lesson-progress/lesson-progress.constants"
+import { timeSeriesZodSchemas } from "~/src/modules/_core/zod/time-series"
+import { LESSON_PROGRESS } from "~/src/modules/lesson-progress/lesson-progress.constants"
 import { lessonProgress } from "~/src/modules/lesson-progress/lesson-progress.schema"
 import type { LessonProgress } from "~/src/modules/lesson-progress/lesson-progress.types"
-import { lessonProgressZodSchemas } from "~/src/modules/lesson-progress/lesson-progress.zod"
-import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { user } from "~/src/modules/user/user.schema"
 
+import { totalOf } from "~/src/lib/collections/total"
+
 export const getNewLearners = createServerFn({ method: "GET" })
   .middleware([authorized({ course: ["read"] })])
-  .validator((input: LessonProgress["getNewLearners"]) => lessonProgressZodSchemas.getNewLearners.parse(input))
+  .validator((input: LessonProgress["getNewLearners"]) => timeSeriesZodSchemas.period.parse(input))
   .handler(async ({ data }) => {
     const now = new Date()
     const { since } = timeSeries({ now, range: data.period })
@@ -25,7 +27,7 @@ export const getNewLearners = createServerFn({ method: "GET" })
     const startedLearning = db
       .select({ userId: lessonProgress.userId })
       .from(lessonProgress)
-      .innerJoin(lesson, and(eq(lesson.id, lessonProgress.lessonId), eq(lesson.status, LESSON_STATUS.PUBLISHED)))
+      .innerJoin(lesson, and(eq(lesson.id, lessonProgress.lessonId), eq(lesson.status, LESSON.STATUS.PUBLISHED)))
       .where(eq(lessonProgress.userId, user.id))
     const totals = await db
       .select({ current: countWhere(gte(user.createdAt, since)), previous: countWhere(lt(user.createdAt, since)) })
@@ -33,13 +35,13 @@ export const getNewLearners = createServerFn({ method: "GET" })
       .where(and(gte(user.createdAt, previousSince), exists(startedLearning)))
 
     return {
-      current: totals.reduce((sum, row) => sum + row.current, 0),
-      previous: totals.reduce((sum, row) => sum + row.previous, 0),
+      current: totalOf({ rows: totals, value: (row) => row.current }),
+      previous: totalOf({ rows: totals, value: (row) => row.previous }),
     }
   })
 
 export const newLearnersQuery = (input: LessonProgress["getNewLearners"] = {}) =>
   queryOptions({
     queryFn: () => getNewLearners({ data: input }),
-    queryKey: [...LESSON_PROGRESS_QUERY_KEYS.NEW_LEARNERS, lessonProgressZodSchemas.getNewLearners.parse(input)],
+    queryKey: [...LESSON_PROGRESS.QUERY_KEYS.NEW_LEARNERS, timeSeriesZodSchemas.period.parse(input)],
   })

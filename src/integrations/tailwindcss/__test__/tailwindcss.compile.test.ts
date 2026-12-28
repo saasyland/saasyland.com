@@ -5,7 +5,7 @@ import { compileStylesheet } from "~/src/integrations/tailwindcss/tailwindcss.co
 const STYLESHEET = "src/presentation/styles/globals.css"
 const TRACKING = { CLASS: "tracking-[0.08em]", RULE: "letter-spacing: 0.08em" } as const
 
-describe("compileStylesheet", () => {
+describe(compileStylesheet, () => {
   it("builds the rules of the classes it is given on top of the stylesheet's own theme", async () => {
     const stylesheet = await compileStylesheet(STYLESHEET)
 

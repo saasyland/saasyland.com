@@ -3,13 +3,14 @@ import type { JSX } from "react"
 import { Plus } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { LOCALIZED_LIST_MAX_ITEMS } from "~/src/modules/_core/constants/localized-text"
-import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
+import { LOCALIZED_TEXT } from "~/src/modules/_core/constants/localized-text"
+import { ORDERING } from "~/src/modules/_core/constants/ordering"
+import type { Course } from "~/src/modules/course/course.types"
 
-import type { useCourseForm } from "~/src/hooks/use-course-form"
-import { useEditableList } from "~/src/hooks/use-editable-list"
+import type { useCourseForm } from "~/src/hooks/courses/use-course-form"
+import { useEditableList } from "~/src/hooks/forms/use-editable-list"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { FieldLegend, FieldSet } from "~/src/presentation/components/shadcn/field"
@@ -19,8 +20,8 @@ import { RemoveItemButton } from "~/src/presentation/components/custom/admin/cou
 
 interface CourseFormListProps {
   readonly form: ReturnType<typeof useCourseForm>["form"]
-  readonly list: "outcomes" | "prerequisites"
-  readonly locale: SupportedLocale
+  readonly list: keyof Pick<Course["select"], "outcomes" | "prerequisites">
+  readonly locale: I18n["locale"]
 }
 
 export const CourseFormList = ({ form, list, locale }: CourseFormListProps): JSX.Element => {
@@ -50,14 +51,13 @@ export const CourseFormList = ({ form, list, locale }: CourseFormListProps): JSX
                         {(item) => (
                           <CourseCompactField
                             field={item}
-                            id={`course-${list}-${locale}-${index}`}
-                            label={t(`${list}.item`, { number: index + FIRST_POSITION })}
+                            label={t(`${list}.item`, { number: index + ORDERING.FIRST_POSITION })}
                             lang={locale}
                           />
                         )}
                       </form.Field>
                       <RemoveItemButton
-                        aria-label={t(`${list}.remove`, { number: index + FIRST_POSITION })}
+                        aria-label={t(`${list}.remove`, { number: index + ORDERING.FIRST_POSITION })}
                         onPress={() => {
                           focusNeighbour(index)
                           field.removeValue(index)
@@ -70,7 +70,7 @@ export const CourseFormList = ({ form, list, locale }: CourseFormListProps): JSX
             )}
             <Button
               className="self-start"
-              isDisabled={items.length >= LOCALIZED_LIST_MAX_ITEMS}
+              isDisabled={items.length >= LOCALIZED_TEXT.LIST_MAX_ITEMS}
               onPress={() => {
                 field.pushValue({ id: crypto.randomUUID(), text: "" })
               }}

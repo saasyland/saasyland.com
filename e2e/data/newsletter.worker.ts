@@ -1,6 +1,7 @@
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
 
-import { TEST_WORKER_KIND, type TestWorkerEntry } from "~/e2e/data/worker"
+import { TEST_WORKER_KIND } from "~/e2e/data/worker"
+import type { E2e } from "~/e2e/e2e.types"
 
 export const NEWSLETTER_TEST_WORKER = [
   {
@@ -19,7 +20,7 @@ export const NEWSLETTER_TEST_WORKER = [
         return Response.json(subscriber)
       }
 
-      return Response.json({ error: "A test email address is required" }, { status: HTTP_STATUS.BAD_REQUEST })
+      return Response.json({ error: "A test email address is required" }, { status: HTTP.STATUS.BAD_REQUEST })
     },
   },
-] as const satisfies readonly TestWorkerEntry[]
+] as const satisfies readonly E2e["workerEntry"][]

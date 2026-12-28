@@ -1,5 +1,5 @@
 import { getRequest } from "@tanstack/react-start/server"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import {
   browserHeaders,
@@ -9,12 +9,13 @@ import {
   signUpAndVerify,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
-import { ACCOUNT_EMAIL_PURPOSE } from "~/src/modules/account/account.constants"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
+import { TESTING } from "~/src/modules/_core/constants/testing"
+import { ACCOUNT } from "~/src/modules/account/account.constants"
 
 import { failNextResendDelivery } from "~/src/lib/testing/lib/resend"
-import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
 import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
 import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
@@ -33,10 +34,6 @@ const resetToken = (email: string): string => {
 
   return RESET_TOKEN.exec(link.pathname)?.groups?.["token"] ?? ""
 }
-
-afterEach(() => {
-  vi.restoreAllMocks()
-})
 
 describe("auth password reset", () => {
   it("emails a reset link that returns to the reset page", async () => {
@@ -86,23 +83,28 @@ describe("auth password reset", () => {
 
   it.each([
     {
-      headers: new Headers({ referer: `${TEST_APP_URL}/pl-PL${ROUTES.AUTH.RESET_PASSWORD}?token=reset` }),
-      locale: "pl-PL",
+      headers: new Headers({ referer: `${TESTING.APP_URL}/pl-PL${ROUTES.AUTH.RESET_PASSWORD}?token=reset` }),
+      locale: I18N.SUPPORTED_LOCALE.PL_PL,
       page: "is the Polish one",
-      signIn: `${TEST_APP_URL}/pl-PL${ROUTES.AUTH.SIGN_IN}`,
+      signIn: `${TESTING.APP_URL}/pl-PL${ROUTES.AUTH.SIGN_IN}`,
     },
-    { headers: new Headers(), locale: "en-US", page: "is not named", signIn: `${TEST_APP_URL}${ROUTES.AUTH.SIGN_IN}` },
+    {
+      headers: new Headers(),
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
+      page: "is not named",
+      signIn: `${TESTING.APP_URL}${ROUTES.AUTH.SIGN_IN}`,
+    },
   ])("tells the account its password changed, in $locale when the reset page $page", async ({ headers, locale, signIn: signInUrl }) => {
     const { account } = await signUpAndVerify()
     await requestPasswordReset(account.email)
-    vi.mocked(getRequest).mockReturnValue(new Request(`${TEST_APP_URL}/_serverFn/reset-password`, { headers }))
+    vi.mocked(getRequest).mockReturnValue(new Request(`${TESTING.APP_URL}/_serverFn/reset-password`, { headers }))
 
     await auth.api.resetPassword({ body: { newPassword: NEW_PASSWORD, token: resetToken(account.email) }, headers: browserHeaders() })
     await flushWaitUntil()
 
     const notice = getSentEmails(account.email).at(-1)
 
-    expect(notice?.idempotencyKey?.startsWith(`${ACCOUNT_EMAIL_PURPOSE.PASSWORD_CHANGED}/`)).toBe(true)
+    expect(notice?.idempotencyKey?.startsWith(`${ACCOUNT.EMAIL_PURPOSE.PASSWORD_CHANGED}/`)).toBe(true)
     expect(notice?.html).toContain(`lang="${locale}"`)
     expect(notice?.html).toContain(`href="${signInUrl}"`)
   })

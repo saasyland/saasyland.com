@@ -250,13 +250,13 @@ The website answers a bundle request with a short-lived signed URL, valid for <R
 
 ```ts title="src/modules/license/license.api.ts"
 const bundleFile = ({ customMetadata, key, size }: R2Object): Pick<Api["bundleResponse"], "sha256" | "size"> => {
-  const metadata = bundleMetadataSchema.safeParse(customMetadata)
+  const metadata = licenseZodSchemas.bundleMetadata.safeParse(customMetadata)
 
   if (metadata.success) {
-    return { sha256: metadata.data[BUNDLE_METADATA.SHA256], size }
+    return { sha256: metadata.data[LICENSE.BUNDLE.METADATA.SHA256], size }
   }
 
-  throw new Error(`${key} has no ${BUNDLE_METADATA.SHA256} digest in its custom metadata`, { cause: metadata.error })
+  throw new Error(`${key} has no ${LICENSE.BUNDLE.METADATA.SHA256} digest in its custom metadata`, { cause: metadata.error })
 }
 ```
 
@@ -410,7 +410,7 @@ The release workflow, the Changesets configuration and the package fields that d
 Verification does not end at the release. The website’s journey suite runs on the schedule <RepositoryFact name="journeySchedule" /> in UTC: it buys each tier in Polar’s sandbox on the preview deployment, then drives the published CLI, straight from npm, through activation, the machine limits, deactivation and the refund that ends the licence:
 
 ```ts title="e2e/deployed/cli.ts"
-export const publishedCliSpec = (project: string): string => (project === DEPLOYED_PROJECT ? CLI_PACKAGE_SPEC : PINNED_CLI_SPEC)
+export const publishedCliSpec = (project: string): string => (project === DEPLOYED_PROJECT ? CLI.RELEASE.SPEC : PINNED_CLI_SPEC)
 ```
 
 The journey, the `deployed` project, takes the release on the beta tag, the one a visitor installs. The browser tests of every pull request run the release that `package.json` pins instead, so a new release cannot change their result.

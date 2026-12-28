@@ -1,15 +1,16 @@
 import type { ReactElement } from "react"
 
 import { QueryClient } from "@tanstack/react-query"
-import { cleanup, screen } from "@testing-library/react"
+import { screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { STAR_COUNT_SLOT, STAR_COUNT_STAMP } from "~/src/data/repository-stars"
+import { STAR_COUNT } from "~/src/modules/_core/constants/star-count"
 
-import { renderWithRouter } from "~/src/lib/testing/lib/render"
+import { renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { OpenSourceLink } from "~/src/presentation/components/custom/landing-page/open-source-link"
 
@@ -27,37 +28,50 @@ vi.mock(import("~/src/integrations/github/github.star-query"), async (importOrig
   return { ...actual, starCountQuery: { ...actual.starCountQuery, queryFn: fetchStarsMock } }
 })
 
-const MESSAGES = { "de-DE": german, "en-US": english, "pl-PL": polish } as const satisfies Partial<Record<SupportedLocale, typeof english>>
+const MESSAGES = {
+  [I18N.SUPPORTED_LOCALE.DE_DE]: german,
+  [I18N.SUPPORTED_LOCALE.EN_US]: english,
+  [I18N.SUPPORTED_LOCALE.PL_PL]: polish,
+} as const satisfies Partial<Record<I18n["locale"], typeof english>>
 
 const STARS = 54_321
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
-const renderStars = ({ locale = "en-US", ui }: { readonly locale?: keyof typeof MESSAGES; readonly ui: ReactElement }) =>
+const renderStars = ({
+  locale = I18N.SUPPORTED_LOCALE.EN_US,
+  ui,
+}: {
+  readonly locale?: keyof typeof MESSAGES
+  readonly ui: ReactElement
+}) =>
   renderWithRouter({
     queryClient,
     ui: (
-      <IntlProvider locale={locale} messages={{ components: { custom: { "repository-stars": MESSAGES[locale] } } }} timeZone="UTC">
+      <IntlProvider
+        locale={locale}
+        messages={{ components: { custom: { "repository-stars": MESSAGES[locale] } } }}
+        timeZone={I18N.DEFAULT_TIMEZONE}
+      >
         {ui}
       </IntlProvider>
     ),
   })
 
-const slotOf = (container: HTMLElement): Element | null => container.querySelector(`[${STAR_COUNT_SLOT}]`)
+const slotOf = (container: HTMLElement): Element | null => container.querySelector(`[${STAR_COUNT.SLOT}]`)
 
 afterEach(() => {
-  cleanup()
   queryClient.clear()
   fetchStarsMock.mockReset()
-  document.body.removeAttribute(STAR_COUNT_STAMP)
+  document.body.removeAttribute(STAR_COUNT.STAMP)
 })
 
 describe("repository stars", () => {
-  it.each(["en-US", "de-DE", "pl-PL"] as const)(
+  it.each([I18N.SUPPORTED_LOCALE.EN_US, I18N.SUPPORTED_LOCALE.DE_DE, I18N.SUPPORTED_LOCALE.PL_PL] as const)(
     "shows the count the edge stamped on the page, formatted for %s, links it to the stargazers and names it for screen readers, without asking the server",
     async (locale) => {
       const shown = new Intl.NumberFormat(locale).format(STARS)
-      document.body.setAttribute(STAR_COUNT_STAMP, String(STARS))
+      document.body.setAttribute(STAR_COUNT.STAMP, String(STARS))
 
       const { container } = renderStars({ locale, ui: <OpenSourceLink /> })
 
@@ -99,7 +113,7 @@ describe("repository stars", () => {
   })
 
   it("ignores a stamp that is not a count", async () => {
-    document.body.setAttribute(STAR_COUNT_STAMP, "many")
+    document.body.setAttribute(STAR_COUNT.STAMP, "many")
     fetchStarsMock.mockResolvedValue(7)
 
     const { container } = renderStars({ ui: <OpenSourceLink /> })
@@ -110,7 +124,7 @@ describe("repository stars", () => {
   })
 
   it("links the hero's open-source note to the open-source page, beside the star count", () => {
-    document.body.setAttribute(STAR_COUNT_STAMP, "442")
+    document.body.setAttribute(STAR_COUNT.STAMP, "442")
 
     const { container } = renderStars({ ui: <OpenSourceLink /> })
 

@@ -5,13 +5,13 @@ import { createServer } from "node:net"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { describe, expect, it, onTestFinished } from "vite-plus/test"
-import * as zod from "zod"
 
 import { LOCAL_SERVER } from "~/src/modules/_core/constants/local-server"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 import { foreignListeners } from "~/e2e/global-setup"
 
-const LISTENER_SCRIPT = `require("node:net").createServer().listen(0, "${LOCAL_SERVER.HOST}", function () { console.log(this.address().port) })`
+const LISTENER_SCRIPT = `require("node:net").createServer().listen(0, "${LOCAL_SERVER.ADDRESS.HOST}", function () { console.log(this.address().port) })`
 
 const listenHere = async (): Promise<string> => {
   const server = createServer()
@@ -19,10 +19,10 @@ const listenHere = async (): Promise<string> => {
   onTestFinished(() => {
     server.close()
   })
-  server.listen(0, LOCAL_SERVER.HOST)
+  server.listen(0, LOCAL_SERVER.ADDRESS.HOST)
   await once(server, "listening")
 
-  return String(zod.object({ port: zod.number() }).parse(server.address()).port)
+  return String(testingZodSchemas.localHttpServerAddress.parse(server.address()).port)
 }
 
 const listenIn = async (directory: string): Promise<string> => {
@@ -32,7 +32,7 @@ const listenIn = async (directory: string): Promise<string> => {
     listener.kill()
   })
 
-  const [chunk] = zod.array(zod.instanceof(Buffer)).parse(await once(listener.stdout, "data"))
+  const [chunk] = testingZodSchemas.chunk.parse(await once(listener.stdout, "data"))
 
   return String(chunk).trim()
 }

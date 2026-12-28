@@ -3,42 +3,48 @@ import "@tanstack/react-start/server-only"
 import { createElement } from "react"
 
 import { getRequest } from "@tanstack/react-start/server"
-import { createTranslator } from "use-intl"
 
-import type { Role } from "~/src/integrations/better-auth/auth.access"
+import type { Auth } from "~/src/integrations/better-auth/auth.types"
 import { sendEmail } from "~/src/integrations/resend/resend.utils"
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
+import { loadTranslator } from "~/src/integrations/use-intl/i18n.messages"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { AppError } from "~/src/modules/_core/utils/errors"
-import { INVITATION_EMAIL_PURPOSE } from "~/src/modules/invitation/invitation.constants"
-import { withinRecipientRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
+import { INVITATION } from "~/src/modules/invitation/invitation.constants"
+import { withinRecipientRateLimit } from "~/src/modules/rate-limit/rate-limit.server"
+import type { User } from "~/src/modules/user/user.types"
 
-import type invitationMessages from "~/messages/en-US/emails.invitation-email.json"
 import { APP_NAME } from "~/src/presentation/branding"
-import { INVITATION_EMAIL_NAMESPACE, InvitationEmail } from "~/src/presentation/emails/invitation-email"
+import { InvitationEmail } from "~/src/presentation/emails/invitation-email"
 import { ROUTES } from "~/src/routes"
 
-interface InvitationEmailInput {
-  readonly email: string
+export const sendInvitationEmail = async ({
+  email,
+  inviter,
+  locale,
+  role,
+  token,
+}: {
+  readonly email: User["select"]["email"]
   readonly inviter: string
-  readonly locale: SupportedLocale
-  readonly role: Role
+  readonly locale: I18n["locale"]
+  readonly role: Auth["role"]
   readonly token: string
-}
-
-export const sendInvitationEmail = async ({ email, inviter, locale, role, token }: InvitationEmailInput): Promise<void> => {
-  if (await withinRecipientRateLimit({ kind: INVITATION_EMAIL_PURPOSE.INVITATION, recipient: email })) {
+}): Promise<void> => {
+  if (await withinRecipientRateLimit({ kind: INVITATION.EMAIL_PURPOSE.INVITATION, recipient: email })) {
     const acceptUrl = new URL(localizePathname({ locale, pathname: ROUTES.AUTH.INVITE }), getRequest().url)
     acceptUrl.searchParams.set("token", token)
-    const messages = await loadNamespace<typeof invitationMessages>({ locale, namespace: INVITATION_EMAIL_NAMESPACE })
+    const t = await loadTranslator({ locale, namespace: NAMESPACES.EMAILS.INVITATION_EMAIL })
 
     await sendEmail({
-      idempotency: { purpose: INVITATION_EMAIL_PURPOSE.INVITATION, token },
-      react: createElement(InvitationEmail, { acceptUrl: acceptUrl.toString(), inviter, locale, messages, role }),
-      subject: createTranslator({ locale, messages })("subject", { appName: APP_NAME }),
+      idempotency: { purpose: INVITATION.EMAIL_PURPOSE.INVITATION, token },
+      locale,
+      namespace: NAMESPACES.EMAILS.INVITATION_EMAIL,
+      react: createElement(InvitationEmail, { acceptUrl: acceptUrl.toString(), inviter, role }),
+      subject: t("subject", { appName: APP_NAME }),
       to: email,
     })
 

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { CURSOR, TOUR, between, cursorOverlay, easeInOutSine, travelSeconds } from "~/src/lib/readme/readme-tour"
+import { README } from "~/src/modules/_core/constants/readme"
+
+import { between, cursorOverlay, easeInOutSine, travelSeconds } from "~/src/lib/readme/readme-tour"
 
 const POINTER = { x: 10, y: 20 }
 
@@ -20,9 +22,9 @@ describe("README tour motion", () => {
   })
 
   it("travels at a set speed, but never faster or slower than the tour allows", () => {
-    expect(travelSeconds(TOUR.TRAVEL_PX_PER_SECOND)).toBe(1)
-    expect(travelSeconds(0)).toBe(TOUR.TRAVEL_SECONDS.MIN)
-    expect(travelSeconds(TOUR.TRAVEL_PX_PER_SECOND * TOUR.TRAVEL_SECONDS.MAX * 2)).toBe(TOUR.TRAVEL_SECONDS.MAX)
+    expect(travelSeconds(README.TOUR.TRAVEL_PX_PER_SECOND)).toBe(1)
+    expect(travelSeconds(0)).toBe(README.TOUR.TRAVEL_SECONDS.MIN)
+    expect(travelSeconds(README.TOUR.TRAVEL_PX_PER_SECOND * README.TOUR.TRAVEL_SECONDS.MAX * 2)).toBe(README.TOUR.TRAVEL_SECONDS.MAX)
   })
 })
 
@@ -30,13 +32,13 @@ describe("README tour cursor", () => {
   it("draws the arrow at the pointer on a canvas the size of a tour frame", () => {
     const svg = overlay({})
 
-    expect(svg).toContain(`width="${TOUR.WIDTH}"`)
-    expect(svg).toContain(`viewBox="0 0 ${TOUR.VIEWPORT.width} ${TOUR.VIEWPORT.height}"`)
-    expect(svg).toContain(`translate(${POINTER.x} ${POINTER.y}) scale(${CURSOR.SCALE})`)
+    expect(svg).toContain(`width="${README.TOUR.WIDTH}"`)
+    expect(svg).toContain(`viewBox="0 0 ${README.TOUR.VIEWPORT.width} ${README.TOUR.VIEWPORT.height}"`)
+    expect(svg).toContain(`translate(${POINTER.x} ${POINTER.y}) scale(${README.CURSOR.SCALE})`)
   })
 
   it("shrinks the arrow while the button is pressed", () => {
-    expect(overlay({ pressed: true })).toContain(`scale(${CURSOR.SCALE * CURSOR.PRESS.SCALE})`)
+    expect(overlay({ pressed: true })).toContain(`scale(${README.CURSOR.SCALE * README.CURSOR.PRESS.SCALE})`)
   })
 
   it("draws the click ripple only while it is spreading", () => {

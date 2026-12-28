@@ -1,0 +1,6 @@
+{
+  "metadata": {
+    "title": "ブログの過去の記事（{page, number}ページ目）",
+    "description": "ブログのアーカイブ{pages, number}ページ中{page, number}ページ目。TypeScript、Cloudflare、AIエージェントによるSaaS開発の記事全{total, plural, other {#件}}を新しい順に掲載しています。"
+  }
+}

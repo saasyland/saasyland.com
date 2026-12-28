@@ -5,9 +5,9 @@ import { desc, eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ORDER_QUERY_KEYS } from "~/src/modules/order/order.constants"
+import { ORDER } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
-import { moneyOf } from "~/src/modules/order/order.utils"
+import { moneyOf } from "~/src/modules/order/order.server"
 
 export const getCurrentOrders = createServerFn({ method: "GET" })
   .middleware([authorized()])
@@ -44,6 +44,6 @@ export const getCurrentOrders = createServerFn({ method: "GET" })
 
 const fetchCurrentOrders = () => getCurrentOrders()
 
-export const currentOrdersQuery = queryOptions({ queryFn: fetchCurrentOrders, queryKey: ORDER_QUERY_KEYS.CURRENT })
+export const currentOrdersQuery = queryOptions({ queryFn: fetchCurrentOrders, queryKey: ORDER.QUERY_KEYS.CURRENT })
 
-export const recentOrdersQuery = queryOptions({ queryFn: fetchCurrentOrders, queryKey: ORDER_QUERY_KEYS.CURRENT_RECENT })
+export const recentOrdersQuery = queryOptions({ queryFn: fetchCurrentOrders, queryKey: ORDER.QUERY_KEYS.CURRENT_RECENT })

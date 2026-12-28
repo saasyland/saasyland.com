@@ -1,15 +1,12 @@
 import { mutationOptions, queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { frontmatter } from "fumadocs-core/content/md/frontmatter"
-import { createTranslator } from "use-intl"
-import * as zod from "zod"
+import type * as zod from "zod"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { postMdxProblems } from "~/src/integrations/fumadocs/fumadocs.blog-mdx"
-import { blogSchema } from "~/src/integrations/fumadocs/fumadocs.schema"
+import { fumadocsZodSchemas } from "~/src/integrations/fumadocs/fumadocs.zod"
 import {
-  type GitHubCheckRun,
-  type GitHubPullRequest,
   GitHubRequestError,
   branchHead,
   checkRuns,
@@ -21,57 +18,34 @@ import {
   moveBranch,
   readRepositoryFile,
 } from "~/src/integrations/github/github.api"
-import { type GitHubAppCredentials, githubAppCredentials } from "~/src/integrations/github/github.config"
-import {
-  GITHUB_MAIN_BRANCH,
-  GITHUB_PASSING_CONCLUSIONS,
-  GITHUB_PULL_REQUEST_STATE,
-  POST_PUBLISH,
-  POST_SAVE,
-} from "~/src/integrations/github/github.constants"
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
+import { githubAppCredentials } from "~/src/integrations/github/github.config"
+import { GITHUB } from "~/src/integrations/github/github.constants"
+import type { Github } from "~/src/integrations/github/github.types"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { loadTranslator } from "~/src/integrations/use-intl/i18n.messages"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
-import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
-import { localeField, slugField } from "~/src/modules/_core/utils/zod-fields"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
+import type { Blog } from "~/src/modules/_core/types/blog"
+import type { LocalizedText } from "~/src/modules/_core/types/localized-text"
+import { blogZodSchemas } from "~/src/modules/_core/zod/blog"
 
 import { postUrl } from "~/src/lib/blog/blog-link"
 import { changelogFilePath, postFilePath } from "~/src/lib/blog/post-mdx"
 import { formatPostText } from "~/src/lib/blog/post-text"
 import { attempt, attemptExpected } from "~/src/lib/errors/result"
 
-import type changelogMessages from "~/messages/en-US/post-editor.changelog.json"
 import { APP_GITHUB_URL } from "~/src/presentation/branding"
 
 const POST_DRAFT_BRANCH_PREFIX = "blog/"
 
-const POST_FILE_MAX_LENGTH = 200_000
-
-const CHANGELOG_NAMESPACE = "post-editor.changelog"
+const PASSING_CONCLUSIONS = new Set<string>(GITHUB.CHECK.PASSING_CONCLUSIONS)
 
 const CHANGELOG_BULLET = "- "
 
 const MARKDOWN_SPECIAL = /[[\]<>{}*_\\`]/gu
-
-const shaSchema = zod.string().regex(/^[\da-f]{40}$/u)
-
-const slugInputSchema = zod.object({ slug: slugField })
-
-const saveInputSchema = zod.object({
-  files: zod.partialRecord(localeField, zod.string().min(1).max(POST_FILE_MAX_LENGTH)).refine((files) => Object.keys(files).length > 0),
-  head: shaSchema.optional(),
-  slug: slugField,
-})
-
-const publishInputSchema = zod.object({ head: shaSchema, slug: slugField })
-
-export type PostEditorInput = zod.input<typeof slugInputSchema>
-
-export type SavePostDraftInput = zod.input<typeof saveInputSchema>
-
-export type PublishPostInput = zod.input<typeof publishInputSchema>
 
 export const draftBranch = (slug: string): string => `${POST_DRAFT_BRANCH_PREFIX}${slug}`
 
@@ -82,7 +56,7 @@ const readPostFiles = async ({
   ref,
   slug,
 }: {
-  readonly credentials: GitHubAppCredentials
+  readonly credentials: Github["appCredentials"]
   readonly ref: string
   readonly slug: string
 }) => {
@@ -94,10 +68,10 @@ const readPostFiles = async ({
     }),
   )
 
-  return Object.fromEntries(entries.flat()) satisfies LocalizedText
+  return Object.fromEntries(entries.flat()) satisfies LocalizedText["localizedText"]
 }
 
-const sourcesOf = (files: LocalizedText) =>
+const sourcesOf = (files: LocalizedText["localizedText"]) =>
   I18N.SUPPORTED_LOCALES.flatMap((locale) => {
     const source = files[locale]
 
@@ -107,7 +81,7 @@ const sourcesOf = (files: LocalizedText) =>
 export const isValidPostSource = (source: string): boolean => {
   const post = attempt(() => frontmatter(source))
 
-  return post.ok && blogSchema.safeParse(post.value.data).success && postMdxProblems(post.value.content).length === 0
+  return post.ok && fumadocsZodSchemas.blog.safeParse(post.value.data).success && postMdxProblems(post.value.content).length === 0
 }
 
 const readPostEditor = async (slug: string) => {
@@ -117,7 +91,7 @@ const readPostEditor = async (slug: string) => {
     const [head, pullRequest, published] = await Promise.all([
       branchHead({ branch, credentials }),
       findPullRequest({ branch, credentials }),
-      readPostFiles({ credentials, ref: GITHUB_MAIN_BRANCH, slug }),
+      readPostFiles({ credentials, ref: GITHUB.MAIN_BRANCH, slug }),
     ])
     const files = typeof head === "string" ? await readPostFiles({ credentials, ref: head, slug }) : published
 
@@ -129,10 +103,10 @@ const readPostEditor = async (slug: string) => {
 
 export const getPostEditor = createServerFn({ method: "GET" })
   .middleware([authorized({ blog: ["read"] })])
-  .validator((input: PostEditorInput) => slugInputSchema.parse(input))
+  .validator((input: Blog["postSlug"]) => blogZodSchemas.postSlug.parse(input))
   .handler(({ data }) => readPostEditor(data.slug))
 
-export const postEditorQuery = ({ slug }: PostEditorInput) =>
+export const postEditorQuery = ({ slug }: Blog["postSlug"]) =>
   queryOptions({
     queryFn: () => getPostEditor({ data: { slug } }),
     queryKey: ["post-editor", "getPostEditor", slug],
@@ -140,12 +114,12 @@ export const postEditorQuery = ({ slug }: PostEditorInput) =>
     refetchOnWindowFocus: false,
   })
 
-const isRefused = (error: Error): boolean => error instanceof GitHubRequestError && error.status === HTTP_STATUS.UNPROCESSABLE_CONTENT
+const isRefused = (error: Error): boolean => error instanceof GitHubRequestError && error.status === HTTP.STATUS.UNPROCESSABLE_CONTENT
 
-const savePost = async ({ files, head, slug }: zod.output<typeof saveInputSchema>) => {
+const savePost = async ({ files, head, slug }: zod.output<typeof blogZodSchemas.savePostDraft>) => {
   const credentials = githubAppCredentials()
   if (!credentials) {
-    return { outcome: POST_SAVE.UNCONFIGURED } as const
+    return { outcome: GITHUB.POST_SAVE.UNCONFIGURED } as const
   }
 
   const entries = sourcesOf(files)
@@ -154,14 +128,14 @@ const savePost = async ({ files, head, slug }: zod.output<typeof saveInputSchema
 
   const [invalidEntry] = invalid
   if (invalidEntry) {
-    return { locales: invalid.map(({ locale }) => locale), outcome: POST_SAVE.INVALID } as const
+    return { locales: invalid.map(({ locale }) => locale), outcome: GITHUB.POST_SAVE.INVALID } as const
   }
 
   const branch = draftBranch(slug)
 
   const current = await branchHead({ branch, credentials })
   if (current !== head) {
-    return { outcome: POST_SAVE.CONFLICT } as const
+    return { outcome: GITHUB.POST_SAVE.CONFLICT } as const
   }
 
   const sha = await commitFiles({
@@ -173,12 +147,12 @@ const savePost = async ({ files, head, slug }: zod.output<typeof saveInputSchema
   const placeBranch = typeof current === "string" ? moveBranch : createBranch
 
   const placed = await attemptExpected({
-    expected: [{ matches: isRefused, reason: POST_SAVE.CONFLICT }],
+    expected: [{ matches: isRefused, reason: GITHUB.POST_SAVE.CONFLICT }],
     run: () => placeBranch({ branch, credentials, sha }),
   })
 
   if (placed.ok) {
-    return { head: sha, outcome: POST_SAVE.SAVED } as const
+    return { head: sha, outcome: GITHUB.POST_SAVE.SAVED } as const
   }
 
   return { outcome: placed.reason } as const
@@ -186,11 +160,11 @@ const savePost = async ({ files, head, slug }: zod.output<typeof saveInputSchema
 
 export const savePostDraft = createServerFn({ method: "POST" })
   .middleware([authorized({ blog: ["update"] })])
-  .validator((input: SavePostDraftInput) => saveInputSchema.parse(input))
+  .validator((input: Blog["savePostDraft"]) => blogZodSchemas.savePostDraft.parse(input))
   .handler(({ data }) => savePost(data))
 
 export const savePostDraftMutation = mutationOptions({
-  mutationFn: (data: SavePostDraftInput) => savePostDraft({ data }),
+  mutationFn: (data: Blog["savePostDraft"]) => savePostDraft({ data }),
   mutationKey: ["post-editor", "savePostDraft"],
 })
 
@@ -201,13 +175,12 @@ const changelogEntry = async ({
   source,
 }: {
   readonly isNew: boolean
-  readonly locale: SupportedLocale
+  readonly locale: I18n["locale"]
   readonly slug: string
   readonly source: string
 }) => {
-  const messages = await loadNamespace<typeof changelogMessages>({ locale, namespace: CHANGELOG_NAMESPACE })
-  const t = createTranslator({ locale, messages })
-  const title = formatPostText({ locale, text: blogSchema.parse(frontmatter(source).data).title }).replaceAll(
+  const t = await loadTranslator({ locale, namespace: NAMESPACES.POST_EDITOR.CHANGELOG })
+  const title = formatPostText({ locale, text: fumadocsZodSchemas.blog.parse(frontmatter(source).data).title }).replaceAll(
     MARKDOWN_SPECIAL,
     String.raw`\$&`,
   )
@@ -223,11 +196,11 @@ const openPullRequest = async ({
   existing,
   slug,
 }: {
-  readonly credentials: GitHubAppCredentials
-  readonly existing: GitHubPullRequest | undefined
+  readonly credentials: Github["appCredentials"]
+  readonly existing: Github["pullRequest"] | undefined
   readonly slug: string
-}): Promise<GitHubPullRequest> => {
-  if (existing?.state === GITHUB_PULL_REQUEST_STATE.OPEN) {
+}): Promise<Github["pullRequest"]> => {
+  if (existing?.state === GITHUB.PULL_REQUEST.STATE.OPEN) {
     return existing
   }
 
@@ -239,33 +212,36 @@ const openPullRequest = async ({
   })
 }
 
-const publish = async ({ head, slug }: zod.output<typeof publishInputSchema>) => {
+const publish = async ({ head, slug }: zod.output<typeof blogZodSchemas.publishPost>) => {
   const credentials = githubAppCredentials()
   if (!credentials) {
-    return { outcome: POST_PUBLISH.UNCONFIGURED } as const
+    return { outcome: GITHUB.POST_PUBLISH.UNCONFIGURED } as const
   }
 
   const branch = draftBranch(slug)
   if ((await branchHead({ branch, credentials })) !== head) {
-    return { outcome: POST_PUBLISH.CONFLICT } as const
+    return { outcome: GITHUB.POST_PUBLISH.CONFLICT } as const
   }
 
   const files = await readPostFiles({ credentials, ref: head, slug })
   const sources = sourcesOf(files)
 
   if (sources.length < I18N.SUPPORTED_LOCALES.length) {
-    return { locales: I18N.SUPPORTED_LOCALES.filter((locale) => !Object.hasOwn(files, locale)), outcome: POST_PUBLISH.INCOMPLETE } as const
+    return {
+      locales: I18N.SUPPORTED_LOCALES.filter((locale) => !Object.hasOwn(files, locale)),
+      outcome: GITHUB.POST_PUBLISH.INCOMPLETE,
+    } as const
   }
 
   const [existing, published] = await Promise.all([
     findPullRequest({ branch, credentials }),
-    readRepositoryFile({ credentials, path: postFilePath({ locale: I18N.DEFAULT_LOCALE, slug }), ref: GITHUB_MAIN_BRANCH }),
+    readRepositoryFile({ credentials, path: postFilePath({ locale: I18N.DEFAULT_LOCALE, slug }), ref: GITHUB.MAIN_BRANCH }),
   ])
   const pullRequest = await openPullRequest({ credentials, existing, slug })
 
   const changelogPath = changelogFilePath({ locale: I18N.DEFAULT_LOCALE, number: pullRequest.number })
   if (typeof (await readRepositoryFile({ credentials, path: changelogPath, ref: head })) === "string") {
-    return { outcome: POST_PUBLISH.PUBLISHED, pullRequest } as const
+    return { outcome: GITHUB.POST_PUBLISH.PUBLISHED, pullRequest } as const
   }
 
   const changelog = await Promise.all(
@@ -282,26 +258,18 @@ const publish = async ({ head, slug }: zod.output<typeof publishInputSchema>) =>
   })
   await moveBranch({ branch, credentials, sha })
 
-  return { outcome: POST_PUBLISH.PUBLISHED, pullRequest: { ...pullRequest, head: sha } } as const
+  return { outcome: GITHUB.POST_PUBLISH.PUBLISHED, pullRequest: { ...pullRequest, head: sha } } as const
 }
 
 export const publishPost = createServerFn({ method: "POST" })
   .middleware([authorized({ blog: ["publish"] })])
-  .validator((input: PublishPostInput) => publishInputSchema.parse(input))
+  .validator((input: Blog["publishPost"]) => blogZodSchemas.publishPost.parse(input))
   .handler(({ data }) => publish(data))
 
 export const publishPostMutation = mutationOptions({
-  mutationFn: (data: PublishPostInput) => publishPost({ data }),
+  mutationFn: (data: Blog["publishPost"]) => publishPost({ data }),
   mutationKey: ["post-editor", "publishPost"],
 })
-
-const checkState = ({ conclusion }: GitHubCheckRun): "failed" | "passed" | "pending" => {
-  if (typeof conclusion === "string") {
-    return GITHUB_PASSING_CONCLUSIONS.includes(conclusion) ? "passed" : "failed"
-  }
-
-  return "pending"
-}
 
 const readPublishStatus = async (slug: string) => {
   const credentials = githubAppCredentials()
@@ -309,15 +277,16 @@ const readPublishStatus = async (slug: string) => {
   const pullRequest = credentials && (await findPullRequest({ branch: draftBranch(slug), credentials }))
   if (credentials && pullRequest) {
     const runs = await checkRuns({ credentials, sha: pullRequest.head })
-    const { failed = [], passed = [], pending = [] } = Object.groupBy(runs, (run) => checkState(run))
+    const finished = runs.flatMap(({ conclusion, html_url: url, name }) => (conclusion ? [{ conclusion, name, url }] : []))
+    const failed = finished.filter(({ conclusion }) => !PASSING_CONCLUSIONS.has(conclusion))
 
     return {
       pullRequest: {
         ...pullRequest,
         checks: {
-          failed: failed.map(({ html_url: url, name }) => ({ name, url })),
-          passed: passed.length,
-          pending: pending.length,
+          failed: failed.map(({ name, url }) => ({ name, url })),
+          passed: finished.length - failed.length,
+          pending: runs.length - finished.length,
         },
       },
     }
@@ -328,15 +297,11 @@ const readPublishStatus = async (slug: string) => {
 
 export const getPublishStatus = createServerFn({ method: "GET" })
   .middleware([authorized({ blog: ["read"] })])
-  .validator((input: PostEditorInput) => slugInputSchema.parse(input))
+  .validator((input: Blog["postSlug"]) => blogZodSchemas.postSlug.parse(input))
   .handler(({ data }) => readPublishStatus(data.slug))
 
-export const publishStatusQuery = ({ slug }: PostEditorInput) =>
+export const publishStatusQuery = ({ slug }: Blog["postSlug"]) =>
   queryOptions({
     queryFn: () => getPublishStatus({ data: { slug } }),
     queryKey: ["post-editor", "getPublishStatus", slug],
   })
-
-export type PostEditorData = Awaited<ReturnType<typeof readPostEditor>>
-
-export type PublishStatus = Awaited<ReturnType<typeof readPublishStatus>>

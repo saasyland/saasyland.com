@@ -15,7 +15,7 @@ const SPARSE = [
   { id: "c", position: 9 },
 ]
 
-describe("ordering", () => {
+describe("the order of a list", () => {
   it("moves an item to any place and returns only the items whose position changes", () => {
     expect(reorder({ id: "d", items: ITEMS, position: 1 })).toStrictEqual([
       { id: "d", position: 1 },

@@ -3,63 +3,48 @@ import { env } from "cloudflare:workers"
 import type { models } from "@polar-sh/sdk/2026-10"
 import { mutationOptions, queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
-import * as zod from "zod"
+import type * as zod from "zod"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { polar } from "~/src/integrations/polar/polar.config"
-import {
-  POLAR_BASIS_POINTS_PER_PERCENT,
-  POLAR_DISCOUNTS_QUERY_KEY,
-  POLAR_DISCOUNT_CODE_MAX_LENGTH,
-  POLAR_DISCOUNT_CODE_MIN_LENGTH,
-  POLAR_DISCOUNT_DURATION,
-  POLAR_DISCOUNT_MUTATION_KEYS,
-  POLAR_DISCOUNT_PERCENT_RANGE,
-  POLAR_DISCOUNT_SORTING,
-  POLAR_DISCOUNT_STATUS,
-  POLAR_DISCOUNT_TYPE,
-  POLAR_DISCOUNT_VALIDATION,
-  POLAR_PAGE_SIZE,
-  POLAR_PRICE_CURRENCY,
-  type PolarDiscountStatus,
-} from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 import { askPolar } from "~/src/integrations/polar/polar.errors"
+import type { Polar } from "~/src/integrations/polar/polar.types"
+import { polarZodSchemas } from "~/src/integrations/polar/polar.zod"
 
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
-import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
-import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
-import { fromMinorUnits, toMinorUnits } from "~/src/modules/_core/utils/currency"
-import { moneyOf } from "~/src/modules/order/order.utils"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
+import { toMinorUnits } from "~/src/modules/_core/utils/currency"
+import { moneyOf } from "~/src/modules/order/order.server"
 
 import { logger } from "~/src/lib/errors/logger"
 import { attemptAsync } from "~/src/lib/errors/result"
 
-export const POLAR_DISCOUNT_MINIMUM_AMOUNT = fromMinorUnits({ currency: DEFAULT_CURRENCY_CODE, minorUnits: 1 })
-
-const discountStatus = ({ discount, now }: { readonly discount: models.Discount; readonly now: number }): PolarDiscountStatus => {
+const discountStatus = ({ discount, now }: { readonly discount: models.Discount; readonly now: number }): Polar["discountStatus"] => {
   if (discount.ends_at && Date.parse(discount.ends_at) <= now) {
-    return POLAR_DISCOUNT_STATUS.EXPIRED
+    return POLAR.DISCOUNT.STATUS.EXPIRED
   }
 
   if (discount.redemptions_count >= (discount.max_redemptions ?? Infinity)) {
-    return POLAR_DISCOUNT_STATUS.USED_UP
+    return POLAR.DISCOUNT.STATUS.USED_UP
   }
 
   if (discount.starts_at && Date.parse(discount.starts_at) > now) {
-    return POLAR_DISCOUNT_STATUS.SCHEDULED
+    return POLAR.DISCOUNT.STATUS.SCHEDULED
   }
 
-  return POLAR_DISCOUNT_STATUS.ACTIVE
+  return POLAR.DISCOUNT.STATUS.ACTIVE
 }
 
 const discountAmount = (discount: models.Discount) => {
   if ("basis_points" in discount) {
-    return { percent: discount.basis_points / POLAR_BASIS_POINTS_PER_PERCENT, type: POLAR_DISCOUNT_TYPE.PERCENTAGE }
+    return { percent: discount.basis_points / POLAR.BASIS_POINTS.PER_PERCENT, type: POLAR.DISCOUNT.TYPE.PERCENTAGE }
   }
 
   return {
     amounts: Object.entries(discount.amounts).map(([currency, amount]) => moneyOf({ code: currency, minorUnits: amount })),
-    type: POLAR_DISCOUNT_TYPE.FIXED,
+    type: POLAR.DISCOUNT.TYPE.FIXED,
   }
 }
 
@@ -81,9 +66,9 @@ const readDiscountCodes = async () => {
   const listed = await attemptAsync(() =>
     Array.fromAsync(
       polar.discounts.iterList({
-        limit: POLAR_PAGE_SIZE,
+        limit: POLAR.PAGE_SIZE,
         organization_id: env.POLAR_ORGANIZATION_ID,
-        sorting: [POLAR_DISCOUNT_SORTING.NAME],
+        sorting: [POLAR.DISCOUNT.SORTING.NAME],
       }),
     ),
   )
@@ -108,74 +93,25 @@ export const getPolarDiscounts = createServerFn({ method: "GET" })
 
 export const polarDiscountsQuery = queryOptions({
   queryFn: () => getPolarDiscounts(),
-  queryKey: POLAR_DISCOUNTS_QUERY_KEY,
+  queryKey: POLAR.DISCOUNT.QUERY_KEY,
 })
-
-export type PolarDiscountCodes = Awaited<ReturnType<typeof getPolarDiscounts>>
-
-export type PolarDiscountCode = PolarDiscountCodes["discounts"][number]
-
-const countSchema = zod.int(POLAR_DISCOUNT_VALIDATION.COUNT_INVALID).positive(POLAR_DISCOUNT_VALIDATION.COUNT_INVALID)
-
-export const polarDiscountCodeSchema = zod
-  .string()
-  .trim()
-  .min(POLAR_DISCOUNT_CODE_MIN_LENGTH, POLAR_DISCOUNT_VALIDATION.CODE_FORMAT)
-  .max(POLAR_DISCOUNT_CODE_MAX_LENGTH, POLAR_DISCOUNT_VALIDATION.CODE_FORMAT)
-  .regex(/^[\dA-Za-z]+$/u, POLAR_DISCOUNT_VALIDATION.CODE_FORMAT)
-
-const isPercent = (amount: number): boolean =>
-  Number.isInteger(amount) && amount >= POLAR_DISCOUNT_PERCENT_RANGE.MIN && amount <= POLAR_DISCOUNT_PERCENT_RANGE.MAX
-
-export const polarDiscountZodSchemas = {
-  createDiscount: zod
-    .object({
-      amount: zod.number().or(zod.nan()),
-      amountType: zod.enum(POLAR_DISCOUNT_TYPE),
-      code: polarDiscountCodeSchema,
-      duration: zod.enum(POLAR_DISCOUNT_DURATION),
-      endsAt: zod.iso.datetime({ offset: true }).optional(),
-      maxRedemptions: countSchema.optional(),
-      months: countSchema.optional(),
-      name: zod.string().trim().nonempty(POLAR_DISCOUNT_VALIDATION.NAME_REQUIRED),
-    })
-    .superRefine(({ amount, amountType, duration, months }, context) => {
-      if (amountType === POLAR_DISCOUNT_TYPE.PERCENTAGE && !isPercent(amount)) {
-        context.addIssue({ code: "custom", message: POLAR_DISCOUNT_VALIDATION.PERCENT_RANGE, path: ["amount"] })
-      }
-
-      if (amountType === POLAR_DISCOUNT_TYPE.FIXED && (Number.isNaN(amount) || amount < POLAR_DISCOUNT_MINIMUM_AMOUNT)) {
-        context.addIssue({ code: "custom", message: POLAR_DISCOUNT_VALIDATION.AMOUNT_TOO_LOW, path: ["amount"] })
-      }
-
-      if (duration === POLAR_DISCOUNT_DURATION.REPEATING && !Number.isInteger(months)) {
-        context.addIssue({ code: "custom", message: POLAR_DISCOUNT_VALIDATION.COUNT_INVALID, path: ["months"] })
-      }
-    }),
-  deleteDiscount: zod.object({ discountId: zod.string().trim().nonempty() }),
-}
-
-export interface PolarDiscounts {
-  readonly createDiscount: zod.input<typeof polarDiscountZodSchemas.createDiscount>
-  readonly deleteDiscount: zod.input<typeof polarDiscountZodSchemas.deleteDiscount>
-}
 
 const polarAmount = ({
   amount,
   amountType,
-}: zod.output<typeof polarDiscountZodSchemas.createDiscount>):
+}: zod.output<typeof polarZodSchemas.createDiscount>):
   | Pick<models.DiscountFixedCreate, "amounts" | "type">
   | Pick<models.DiscountPercentageCreate, "basis_points" | "type"> => {
-  if (amountType === POLAR_DISCOUNT_TYPE.PERCENTAGE) {
-    return { basis_points: amount * POLAR_BASIS_POINTS_PER_PERCENT, type: amountType }
+  if (amountType === POLAR.DISCOUNT.TYPE.PERCENTAGE) {
+    return { basis_points: amount * POLAR.BASIS_POINTS.PER_PERCENT, type: amountType }
   }
 
-  return { amounts: { [POLAR_PRICE_CURRENCY]: toMinorUnits({ amount, currency: DEFAULT_CURRENCY_CODE }) }, type: amountType }
+  return { amounts: { [POLAR.PRICE.CURRENCY]: toMinorUnits({ amount, currency: DEFAULT_CURRENCY.CODE }) }, type: amountType }
 }
 
 export const createPolarDiscount = createServerFn({ method: "POST" })
   .middleware([authorized({ product: ["create"] })])
-  .validator((input: PolarDiscounts["createDiscount"]) => polarDiscountZodSchemas.createDiscount.parse(input))
+  .validator((input: Polar["createDiscount"]) => polarZodSchemas.createDiscount.parse(input))
   .handler(async ({ data }) => {
     const discount = await polar.discounts.create({
       ...polarAmount(data),
@@ -192,7 +128,7 @@ export const createPolarDiscount = createServerFn({ method: "POST" })
 
 export const deletePolarDiscount = createServerFn({ method: "POST" })
   .middleware([authorized({ product: ["delete"] })])
-  .validator((input: PolarDiscounts["deleteDiscount"]) => polarDiscountZodSchemas.deleteDiscount.parse(input))
+  .validator((input: Polar["deleteDiscount"]) => polarZodSchemas.deleteDiscount.parse(input))
   .handler(async ({ data: { discountId } }) => {
     await askPolar(() => polar.discounts.delete(discountId))
 
@@ -200,11 +136,11 @@ export const deletePolarDiscount = createServerFn({ method: "POST" })
   })
 
 export const createPolarDiscountMutation = mutationOptions({
-  mutationFn: (data: PolarDiscounts["createDiscount"]) => createPolarDiscount({ data }),
-  mutationKey: POLAR_DISCOUNT_MUTATION_KEYS.CREATE,
+  mutationFn: (data: Polar["createDiscount"]) => createPolarDiscount({ data }),
+  mutationKey: POLAR.DISCOUNT.MUTATION_KEYS.CREATE,
 })
 
 export const deletePolarDiscountMutation = mutationOptions({
-  mutationFn: (data: PolarDiscounts["deleteDiscount"]) => deletePolarDiscount({ data }),
-  mutationKey: POLAR_DISCOUNT_MUTATION_KEYS.DELETE,
+  mutationFn: (data: Polar["deleteDiscount"]) => deletePolarDiscount({ data }),
+  mutationKey: POLAR.DISCOUNT.MUTATION_KEYS.DELETE,
 })

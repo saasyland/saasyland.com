@@ -5,7 +5,7 @@ metaTitle: "Cuadrícula de datos: la tabla de administración"
 metaDescription: "La tabla de administración: búsqueda, filtros por columna, ordenación, diseño guardado por administrador, selección, filas arrastrables, acciones y CSV."
 ---
 
-`DataGrid` (`src/presentation/components/custom/data-grid/data-grid.tsx`) es el componente de tabla. Construye una instancia de TanStack Table a partir de las funcionalidades de `src/integrations/tanstack-table/table.features.ts` y la renderiza con las primitivas de tabla de shadcn y controles de React Aria. Una página le da sus columnas y, o bien sus filas, o bien una query; todo lo demás, desde la barra de herramientas hasta la barra de paginación, vive dentro de él. Sus partes están en la misma carpeta, un componente por archivo; su estado vive en `useDataGrid` (`src/hooks/use-data-grid.ts`) y en los hooks que llama, y sus tipos, en `src/integrations/tanstack-table/table.types.ts`. Sus partes leen la tabla y los valores propios de la cuadrícula del contexto de la tabla, como describe [TanStack Table](/docs/integrations/tanstack-table#table-context).
+`DataGrid` (`src/presentation/components/custom/data-grid/data-grid.tsx`) es el componente de tabla. Construye una instancia de TanStack Table a partir de las funcionalidades de `src/integrations/tanstack-table/table.features.ts` y la renderiza con las primitivas de tabla de shadcn y controles de React Aria. Una página le da sus columnas y, o bien sus filas, o bien una query; todo lo demás, desde la barra de herramientas hasta la barra de paginación, vive dentro de él. Sus partes están en la misma carpeta, un componente por archivo; su estado vive en `useDataGrid` (`src/hooks/data-grid/use-data-grid.ts`) y en los hooks que llama, y sus tipos, en `src/integrations/tanstack-table/table.types.ts`. Sus partes leen la tabla y los valores propios de la cuadrícula del contexto de la tabla, como describe [TanStack Table](/docs/integrations/tanstack-table#table-context).
 
 ```tsx title="src/routes/admin.orders.index.tsx"
 const OrdersPage = (): JSX.Element => {
@@ -60,8 +60,8 @@ Un conjunto de columnas es un hook en `custom/<feature>/<entity>-columns.tsx`, c
             export: ({ status }) => t(`pages.admin.orders.status.${status}`),
 
             filter: {
-              kind: DATA_GRID_FILTER.MULTI_SELECT,
-              options: ORDER_STATUSES.map((value) => ({ label: t(`pages.admin.orders.status.${value}`), value })),
+              kind: TABLE.FILTER.MULTI_SELECT,
+              options: ORDER.STATUSES.map((value) => ({ label: t(`pages.admin.orders.status.${value}`), value })),
             },
           },
           size: ORDER_COLUMN_SIZES.status,
@@ -100,20 +100,20 @@ Los días se convierten en instantes en la zona horaria del administrador, desde
 Con `query`, la cuadrícula pagina, ordena, busca y filtra en el servidor. Llama a `query` con:
 
 ```ts title="src/integrations/tanstack-table/table.types.ts"
-export interface DataGridRequest {
-  readonly filters: Readonly<Record<string, unknown>>
-  readonly pageIndex: number
-  readonly pageSize: number
-  readonly search: string
-  readonly sorting: SortingState
-}
+  request: {
+    readonly filters: Readonly<Record<string, unknown>>
+    readonly pageIndex: number
+    readonly pageSize: number
+    readonly search?: string
+    readonly sorting: SortingState
+  }
 ```
 
 `filters` contiene el id de cada columna filtrada con su valor. La ruta valida la petición con el esquema Zod del módulo antes de que llegue a la función de servidor, como hace `/admin/orders` con `orderZodSchemas.getOrders.parse(request)`. Hasta que llega la primera página, la cuadrícula muestra filas esqueleto; mientras carga una página posterior, mantiene atenuadas las filas anteriores, marca la tabla como ocupada y desactiva la paginación. Los errores de la query llegan al error boundary de la ruta.
 
 ## Diseño
 
-El administrador reorganiza la cuadrícula, y el navegador la guarda en una cookie por cuadrícula, con el nombre del `id` de la cuadrícula (`src/integrations/tanstack-table/table.preferences.ts`): qué columnas se muestran, su orden, cuáles están fijadas, sus anchos, la densidad de las filas y el tamaño de página. El servidor lee esa cookie, así que el primer renderizado ya muestra la disposición guardada y la hidratación no cambia nada. Una ruta cuya cuadrícula pagina en el servidor precarga la primera página con `dataGridPageSize(id)`, como hace `/admin/courses`, así que el navegador no vuelve a pedir las filas después de cargar la página. La búsqueda, los filtros, la ordenación y la selección no se guardan. Restablecer disposición vuelve a los valores por defecto y borra la cookie. Una disposición cuyo valor de cookie pasaría de `DATA_GRID_COOKIE.MAX_VALUE_LENGTH` caracteres, o que el navegador se niega a guardar, dura lo que dura la visita.
+El administrador reorganiza la cuadrícula, y el navegador la guarda en una cookie por cuadrícula, con el nombre del `id` de la cuadrícula (`src/integrations/tanstack-table/table.preferences.ts`): qué columnas se muestran, su orden, cuáles están fijadas, sus anchos, la densidad de las filas y el tamaño de página. El servidor lee esa cookie, así que el primer renderizado ya muestra la disposición guardada y la hidratación no cambia nada. Una ruta cuya cuadrícula pagina en el servidor precarga la primera página con `dataGridPageSize(id)`, como hace `/admin/courses`, así que el navegador no vuelve a pedir las filas después de cargar la página. La búsqueda, los filtros, la ordenación y la selección no se guardan. Restablecer disposición vuelve a los valores por defecto y borra la cookie. Una disposición cuyo valor de cookie pasaría de `TABLE.COOKIE.MAX_VALUE_LENGTH` caracteres, o que el navegador se niega a guardar, dura lo que dura la visita.
 
 - **Menú Columnas.** Muestra y oculta cada columna que se puede ocultar.
 - **Menú de columna.** El botón ⋮ de cada cabecera ordena de forma ascendente o descendente, quita la ordenación, fija la columna a la izquierda o a la derecha, la desfija, la mueve un puesto a la izquierda o a la derecha dentro de su lado y la oculta.
@@ -121,13 +121,13 @@ El administrador reorganiza la cuadrícula, y el navegador la guarda en una cook
 - **Redimensionar.** El borde de una cabecera se arrastra para cambiar el ancho; también es un separador que las flechas del teclado ensanchan o estrechan, y un doble clic devuelve el ancho inicial. La columna sigue al puntero mientras se arrastra, y la cookie se escribe una sola vez, cuando termina el arrastre.
 - **Ordenación.** Pulsar una cabecera ordena por ella; con Mayús añade la columna a la ordenación, hasta <RepositoryFact name="dataGridMaxSortedColumns" /> columnas, numeradas en la cabecera.
 - **Densidad.** Filas holgadas o compactas.
-- **Tamaño de página.** <RepositoryFact name="dataGridPageSizes" /> filas por página. Una cuadrícula empieza con `DEFAULT_PAGE_SIZE`, <RepositoryFact name="defaultPageSize" />, hasta que el administrador elige un tamaño, que la cuadrícula recuerda.
+- **Tamaño de página.** <RepositoryFact name="dataGridPageSizes" /> filas por página. Una cuadrícula empieza con `PAGINATION.PAGE_SIZE.DEFAULT`, <RepositoryFact name="defaultPageSize" />, hasta que el administrador elige un tamaño, que la cuadrícula recuerda.
 
 La cuadrícula es una sola tarjeta: la barra de herramientas arriba, la tabla y la paginación abajo, separadas por líneas finas. La barra de herramientas tiene dos filas: en la primera, la búsqueda y los controles de la vista; en la segunda, debajo, el botón Filtrar y los chips de los filtros activos. Todos los controles de la barra de herramientas y los chips de filtro tienen la misma altura; las cabeceras van con mayúscula solo inicial, en el tamaño spec sobre una franja atenuada, las celdas en el tamaño body, y la última columna de datos ocupa el ancho que queda mientras la columna de acciones conserva el suyo. En cada lista de la cuadrícula, la opción bajo el puntero se resalta igual que aquella en la que está el teclado. El campo de búsqueda ocupa el ancho libre de la barra de herramientas, así que su texto de ejemplo nunca se corta. Un encabezado más largo que su columna pasa a una segunda línea entre dos palabras y nunca se parte dentro de una: el ancho inicial de cada columna da cabida a su contenido y a su encabezado en dos líneas como máximo, con las flechas de ordenación y el menú de columna, en cada locale, y `e2e/specs/text-layout.spec.ts` falla cuando la etiqueta de un encabezado desborda su celda o necesita una tercera línea en cualquier cuadrícula de la administración. En una cuadrícula de menos de 64rem, Columnas, Exportar CSV y Restablecer diseño muestran solo su icono, y la búsqueda conserva su espacio.
 
 La fila de cabecera sigue a la vista mientras las filas se desplazan dentro de la cuadrícula, y las columnas fijadas siguen a la vista mientras la cuadrícula se desplaza en horizontal, siempre que dejen al resto de columnas al menos <RepositoryFact name="dataGridMinScrollWidth" /> píxeles. En una cuadrícula más estrecha, como en un móvil, todas las columnas se desplazan, así que las fijadas nunca tapan las demás; lo decide una consulta de contenedor que `DataGridTable` escribe junto a la tabla a partir del ancho de sus columnas (`pinningMinWidth`, en `src/integrations/tanstack-table/table.pinning.ts`), así que el HTML del servidor ya muestra las columnas donde quedan tras la hidratación, y `e2e/specs/text-layout.spec.ts` falla cuando una cuadrícula de la administración deja en un móvil menos espacio a las columnas que se desplazan. Una sombra en el lado que tiene más columnas fuera de la vista, y en el borde de las columnas fijadas cuando otras pasan por debajo, indica que la cuadrícula se desplaza (`.grid-scroller` en `globals.css`).
 
-La columna de acciones de fila mide <RepositoryFact name="dataGridActionsSize" /> píxeles de ancho y contiene un único botón ⋯, `RowMenu` (`src/presentation/components/custom/data-grid/row-menu.tsx`), que abre las acciones de la fila como un menú: primero las habituales y, tras un separador, las destructivas, que piden confirmación en un cuadro de diálogo de alerta. Todas las cuadrículas de la administración y todas las listas reordenables, como el temario, terminan sus filas con él, nunca con una hilera de iconos. La columna no tiene menú de columna: no se ordena, no se oculta, no se mueve, no se redimensiona ni aparece en el CSV, y se queda la última a la derecha. Las acciones son una columna como cualquier otra: la última de `<entity>-columns.tsx`, con `ACTIONS_COLUMN_ID` como `id` y `cell: ({ row }) => <UserActions user={row.original} />` como celda. La cuadrícula añade la cabecera y el ancho, fija la columna a la derecha y la deja fuera de los menús y del CSV.
+La columna de acciones de fila mide <RepositoryFact name="dataGridActionsSize" /> píxeles de ancho y contiene un único botón ⋯, `RowMenu` (`src/presentation/components/custom/data-grid/row-menu.tsx`), que abre las acciones de la fila como un menú: primero las habituales y, tras un separador, las destructivas, que piden confirmación en un cuadro de diálogo de alerta. Todas las cuadrículas de la administración y todas las listas reordenables, como el temario, terminan sus filas con él, nunca con una hilera de iconos. La columna no tiene menú de columna: no se ordena, no se oculta, no se mueve, no se redimensiona ni aparece en el CSV, y se queda la última a la derecha. Las acciones son una columna como cualquier otra: la última de `<entity>-columns.tsx`, con `TABLE.ACTIONS_COLUMN_ID` como `id` y `cell: ({ row }) => <UserActions user={row.original} />` como celda. La cuadrícula añade la cabecera y el ancho, fija la columna a la derecha y la deja fuera de los menús y del CSV.
 
 ## Orden de las filas [#row-order]
 
@@ -159,7 +159,7 @@ Los textos propios de la cuadrícula están en `messages/<locale>/components.cus
 
 ## Pruebas
 
-`src/presentation/components/custom/data-grid/__test__/` cubre la cuadrícula en memoria (`data-grid.component.test.tsx`), sus filtros (`data-grid-filter.component.test.tsx`), su diseño (`data-grid-layout.component.test.tsx`) y el modo servidor (`data-grid-query.component.test.tsx`), incluido el orden de las filas. `e2e/specs/admin-orders.spec.ts` la usa en `/admin/orders` en un navegador, y `e2e/specs/course-catalogue.spec.ts` reordena, selecciona y elimina cursos en `/admin/courses`.
+`src/presentation/components/custom/data-grid/__test__/` cubre la cuadrícula en memoria (`data-grid.component.test.tsx`), sus filtros (`data-grid-filter.component.test.tsx`), su diseño (`data-grid-layout.component.test.tsx`), su esqueleto (`data-grid-pending.component.test.tsx`) y el modo servidor (`data-grid-query.component.test.tsx`), incluido el orden de las filas. `e2e/specs/admin-orders.spec.ts` la usa en `/admin/orders` en un navegador, y `e2e/specs/course-catalogue.spec.ts` reordena, selecciona y elimina cursos en `/admin/courses`.
 
 ## Páginas relacionadas
 

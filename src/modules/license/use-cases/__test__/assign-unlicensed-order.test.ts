@@ -1,25 +1,28 @@
 import { env } from "cloudflare:workers"
 
 import { eq } from "drizzle-orm"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import { auth } from "~/src/integrations/better-auth/auth.server"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
-import { POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import type { Testing } from "~/src/modules/_core/types/testing"
+import { auditEntries } from "~/src/modules/audit-log/__test__/fixtures/audit-entries"
+import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
-import { LICENSE_EMAIL_PURPOSE, LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { license, revokedLicenseOrder } from "~/src/modules/license/license.schema"
+import type { License } from "~/src/modules/license/license.types"
 import { assignUnlicensedOrderMutation } from "~/src/modules/license/use-cases/assign-unlicensed-order"
+import type { Order } from "~/src/modules/order/order.types"
 import { user } from "~/src/modules/user/user.schema"
+import type { User } from "~/src/modules/user/user.types"
 
-import type { PolarProduct } from "~/src/lib/testing/lib/polar"
 import { executeMutation } from "~/src/lib/testing/lib/query"
+import { signInAs } from "~/src/lib/testing/lib/session"
 import {
   createGuestPolarOrder,
   createPolarOrder,
@@ -41,14 +44,14 @@ const GUEST = { email: "guest@example.test", name: "Guest Buyer" }
 const EARLIER = new Date("2026-01-01T00:00:00.000Z")
 const LATER = new Date("2099-01-01T00:00:00.000Z")
 
-const KIT: PolarProduct = {
+const KIT: Testing["polarProduct"] = {
   id: "00000000-0000-4000-8000-0000000000a9",
   name: "Starter kit",
-  price: { amount: 4900, currency: "usd" },
+  price: { amount: 4900, currency: POLAR.PRICE.CURRENCY },
   recurringInterval: null,
 }
 
-const assign = ({ orderId, userId = BUYER_ID }: { readonly orderId: string; readonly userId?: string }) =>
+const assign = ({ orderId, userId = BUYER_ID }: { readonly orderId: Order["select"]["id"]; readonly userId?: User["select"]["id"] }) =>
   executeMutation({ options: assignUnlicensedOrderMutation, variables: { orderId, userId } })
 
 const guestOrder = (productId: string = env.POLAR_PRODUCT_ID_CORE) => createGuestPolarOrder({ ...GUEST, productId })
@@ -59,20 +62,20 @@ const heldLicense = async (userId = BUYER_ID) => {
   return row
 }
 
-const holdLicense = (fields: Partial<typeof license.$inferInsert>) =>
+const holdLicense = (fields: Partial<License["insert"]>) =>
   db.insert(license).values({
     id: crypto.randomUUID(),
     polarCustomerId: "cus_held",
     polarOrderId: "ord_held",
     purchaseCreatedAt: EARLIER,
-    tier: LICENSE_TIER.COMPLETE,
+    tier: LICENSE.TIER.COMPLETE,
     userId: BUYER_ID,
     ...fields,
   })
 
 const confirmations = (recipient: string) =>
   getSentEmails(recipient).filter(
-    ({ idempotencyKey }) => idempotencyKey?.startsWith(`${LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION}/`) === true,
+    ({ idempotencyKey }) => idempotencyKey?.startsWith(`${LICENSE.EMAIL_PURPOSE.PURCHASE_CONFIRMATION}/`) === true,
   )
 
 const linkedAccount = async (orderId: string) => {
@@ -81,10 +84,8 @@ const linkedAccount = async (orderId: string) => {
   return customer.external_id
 }
 
-const auditEntries = () => db.select({ action: auditLog.action, actorId: auditLog.actorId, targetId: auditLog.targetId }).from(auditLog)
-
-const signIn = (role: string = ROLE_CODES.ADMIN): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId: ADMIN_ID }))
+const signIn = (role: string = AUTH.ROLE.ADMIN): void => {
+  signInAs({ id: ADMIN_ID, role })
 }
 
 beforeEach(async () => {
@@ -97,10 +98,6 @@ beforeEach(async () => {
     { email: "other@example.test", id: OTHER_ID, name: "Other" },
   ])
   signIn()
-})
-
-afterEach(() => {
-  vi.restoreAllMocks()
 })
 
 describe("assignUnlicensedOrder", () => {
@@ -117,14 +114,14 @@ describe("assignUnlicensedOrder", () => {
       polarLicenseKeyId: licenseKeyId,
       polarOrderId: order.id,
       purchaseCreatedAt: new Date(order.created_at),
-      status: LICENSE_STATUS.ACTIVE,
-      tier: LICENSE_TIER.CORE,
+      status: LICENSE.STATUS.ACTIVE,
+      tier: LICENSE.TIER.CORE,
       withdrawalConsentAt: null,
     })
     expect(confirmations(BUYER.email)).toHaveLength(1)
     expect(getSentEmails(GUEST.email)).toStrictEqual([])
     await expect(auditEntries()).resolves.toStrictEqual([
-      { action: AUDIT_LOG_ACTION.ASSIGN_LICENSE, actorId: ADMIN_ID, targetId: order.id },
+      { action: AUDIT_LOG.ACTION.ASSIGN_LICENSE, actorId: ADMIN_ID, targetId: order.id },
     ])
   })
 
@@ -137,7 +134,7 @@ describe("assignUnlicensedOrder", () => {
       key: null,
       polarLicenseKeyId: null,
       polarOrderId: order.id,
-      status: LICENSE_STATUS.ACTIVE,
+      status: LICENSE.STATUS.ACTIVE,
     })
   })
 
@@ -149,16 +146,16 @@ describe("assignUnlicensedOrder", () => {
 
     await assign({ orderId: order.id })
 
-    await expect(heldLicense()).resolves.toMatchObject({ key, polarOrderId: order.id, tier: LICENSE_TIER.COMPLETE })
+    await expect(heldLicense()).resolves.toMatchObject({ key, polarOrderId: order.id, tier: LICENSE.TIER.COMPLETE })
   })
 
   it("replaces an older licence that is no longer active", async () => {
-    await holdLicense({ status: LICENSE_STATUS.REFUNDED })
+    await holdLicense({ status: LICENSE.STATUS.REFUNDED })
     const order = guestOrder()
 
     await assign({ orderId: order.id })
 
-    await expect(heldLicense()).resolves.toMatchObject({ polarOrderId: order.id, status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.CORE })
+    await expect(heldLicense()).resolves.toMatchObject({ polarOrderId: order.id, status: LICENSE.STATUS.ACTIVE, tier: LICENSE.TIER.CORE })
   })
 
   it("finishes an assignment that stopped half way, without a second confirmation", async () => {
@@ -169,12 +166,12 @@ describe("assignUnlicensedOrder", () => {
     await assign({ orderId: order.id })
 
     expect(confirmations(BUYER.email)).toHaveLength(1)
-    await expect(heldLicense()).resolves.toMatchObject({ polarOrderId: order.id, status: LICENSE_STATUS.ACTIVE })
+    await expect(heldLicense()).resolves.toMatchObject({ polarOrderId: order.id, status: LICENSE.STATUS.ACTIVE })
   })
 
   it.each([
-    { held: { status: LICENSE_STATUS.ACTIVE }, when: "the account holds an active licence from another order" },
-    { held: { purchaseCreatedAt: LATER, status: LICENSE_STATUS.REVOKED }, when: "the account holds a newer licence" },
+    { held: { status: LICENSE.STATUS.ACTIVE }, when: "the account holds an active licence from another order" },
+    { held: { purchaseCreatedAt: LATER, status: LICENSE.STATUS.REVOKED }, when: "the account holds a newer licence" },
   ])("refuses, and leaves Polar and the licence alone, when $when", async ({ held }) => {
     await holdLicense(held)
     const order = guestOrder()
@@ -233,8 +230,8 @@ describe("assignUnlicensedOrder", () => {
   })
 
   it.each([
-    { scope: POLAR_SCOPE.ORDERS, what: "the order" },
-    { scope: POLAR_SCOPE.CUSTOMERS_WRITE, what: "the customer" },
+    { scope: POLAR.SCOPE.ORDERS, what: "the order" },
+    { scope: POLAR.SCOPE.CUSTOMERS_WRITE, what: "the customer" },
   ])("passes on any other refusal from Polar about $what", async ({ scope }) => {
     vi.spyOn(console, "error").mockReturnValue()
     const order = guestOrder()
@@ -245,7 +242,7 @@ describe("assignUnlicensedOrder", () => {
   })
 
   it("refuses an editor, who may not assign licences", async () => {
-    signIn(ROLE_CODES.EDITOR)
+    signIn(AUTH.ROLE.EDITOR)
 
     await expect(assign({ orderId: guestOrder().id })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })

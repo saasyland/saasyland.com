@@ -2,7 +2,7 @@ import type { ComponentProps, FocusEvent, JSX } from "react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { useHighlight } from "~/src/hooks/use-highlight"
+import { useHighlight } from "~/src/hooks/site/use-highlight"
 
 import { HighlightGlow } from "~/src/presentation/components/custom/highlight/highlight-glow"
 
@@ -18,7 +18,7 @@ export const HighlightItem = ({ children, className, id, isDisabled = false }: H
 
   const enter = (): void => {
     if (isDisabled) {
-      setHovered("")
+      setHovered(undefined)
 
       return
     }
@@ -28,7 +28,7 @@ export const HighlightItem = ({ children, className, id, isDisabled = false }: H
 
   const focus = (event: FocusEvent<HTMLElement>): void => {
     if (isDisabled || !event.currentTarget.querySelector(":focus-visible")) {
-      setFocused("")
+      setFocused(undefined)
 
       return
     }

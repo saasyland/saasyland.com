@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { useVerifyEmailState } from "~/src/hooks/use-verify-email-state"
+import { useVerifyEmailState } from "~/src/hooks/auth/use-verify-email-state"
 
 import { VerifyEmailDescription } from "~/src/presentation/components/custom/auth/verify-email-description"
 

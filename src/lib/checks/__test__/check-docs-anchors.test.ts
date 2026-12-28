@@ -1,9 +1,13 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
-import * as zod from "zod"
+
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { CHECKS } from "~/src/modules/_core/constants/checks"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import { checksZodSchemas } from "~/src/modules/_core/zod/checks"
 
 import {
-  PASSED,
   anchorLinksOf,
   anchorProblems,
   checkDocsAnchors,
@@ -12,7 +16,6 @@ import {
   headingIdsOf,
   isAnchorSource,
 } from "~/src/lib/checks/check-docs-anchors"
-import { FAILURE_EXIT_CODE } from "~/src/lib/programs/executables"
 import { createTrackedDirectory } from "~/src/lib/testing/lib/content-directory"
 import { captureProgramOutput } from "~/src/lib/testing/lib/program-output"
 
@@ -37,24 +40,26 @@ const HEADINGS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   [POST, new Set(["sources"])],
 ])
 
-const { scripts } = zod.object({ scripts: zod.record(zod.string(), zod.string()) }).parse(JSON.parse(readFileSync("package.json", "utf8")))
+const { scripts } = checksZodSchemas.packageManifest.parse(JSON.parse(readFileSync("package.json", "utf8")))
 
 const linksOf = ({ file, source }: { readonly file: string; readonly source: string }): string[] =>
   anchorLinksOf({ file, pages: PAGES, source }).map(({ anchor, line, page }) => `${line} ${page}#${anchor}`)
 
-describe("docsPageOf", () => {
+describe(docsPageOf, () => {
   it("finds a docs page, a section's index page and the docs home in the link's locale", () => {
-    expect(docsPageOf({ href: "/docs/conventions/routes#skeletons", locale: "de-DE", pages: PAGES })).toBe(GERMAN_ROUTES_PAGE)
-    expect(docsPageOf({ href: "/docs/conventions#rules", locale: "en-US", pages: PAGES })).toBe(CONVENTIONS_INDEX)
-    expect(docsPageOf({ href: `${APP_URL}/docs#start`, locale: "en-US", pages: PAGES })).toBe(DOCS_INDEX)
+    expect(docsPageOf({ href: "/docs/conventions/routes#skeletons", locale: I18N.SUPPORTED_LOCALE.DE_DE, pages: PAGES })).toBe(
+      GERMAN_ROUTES_PAGE,
+    )
+    expect(docsPageOf({ href: "/docs/conventions#rules", locale: I18N.SUPPORTED_LOCALE.EN_US, pages: PAGES })).toBe(CONVENTIONS_INDEX)
+    expect(docsPageOf({ href: `${APP_URL}/docs#start`, locale: I18N.SUPPORTED_LOCALE.EN_US, pages: PAGES })).toBe(DOCS_INDEX)
   })
 
   it("finds no page for a path the docs do not have", () => {
-    expect(docsPageOf({ href: "/docs/conventions/gone#x", locale: "en-US", pages: PAGES })).toBe("")
+    expect(docsPageOf({ href: "/docs/conventions/gone#x", locale: I18N.SUPPORTED_LOCALE.EN_US, pages: PAGES })).toBe("")
   })
 })
 
-describe("anchorLinksOf", () => {
+describe(anchorLinksOf, () => {
   it("reads links to docs pages with an anchor, in Markdown links, href attributes and site URLs, with the line of each", () => {
     const source = [
       "See [routes](/docs/conventions/routes#streamed-sections) and [the docs](/docs/conventions/routes).",
@@ -119,7 +124,7 @@ describe("anchorLinksOf", () => {
   })
 })
 
-describe("headingIdsOf", () => {
+describe(headingIdsOf, () => {
   it("names each heading by its explicit id, or else by the slug of its text, and counts repeated headings", () => {
     const source = [
       "---",
@@ -150,7 +155,7 @@ describe("headingIdsOf", () => {
   })
 })
 
-describe("anchorProblems", () => {
+describe(anchorProblems, () => {
   it("names a link to a heading that the page in its locale does not have", () => {
     expect(
       anchorProblems({
@@ -176,7 +181,7 @@ describe("anchorProblems", () => {
   })
 })
 
-describe("docsAnchorProblems", () => {
+describe(docsAnchorProblems, () => {
   it("prints the problems and fails, as the check of a repository", () => {
     const output = captureProgramOutput()
 
@@ -185,7 +190,7 @@ describe("docsAnchorProblems", () => {
     expect(output.stderr()).toBe(
       `${ENTRY}:1 links to /docs/conventions/routes#gone, but ${ROUTES_PAGE} has no heading or [#id] named gone\n`,
     )
-    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+    expect(output.exitCode()).toBe(PROGRAMS.EXIT_CODE.FAILURE)
   })
 
   it("prints that it passed, as the check of a repository", () => {
@@ -193,7 +198,7 @@ describe("docsAnchorProblems", () => {
 
     checkDocsAnchors(createTrackedDirectory({ [ENTRY]: "- [a](/docs/conventions/routes#skeletons)\n", [ROUTES_PAGE]: "## 1. Skeletons\n" }))
 
-    expect(output.stdout()).toBe(`${PASSED}\n`)
+    expect(output.stdout()).toBe(`${CHECKS.PASSED.DOCS_ANCHORS}\n`)
     expect(output.exitCode()).toBeUndefined()
   })
 

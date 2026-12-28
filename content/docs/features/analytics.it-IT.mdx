@@ -6,10 +6,10 @@ metaTitle: "Statistiche senza cookie: pagine viste e funnel"
 
 ## Nella console di amministrazione
 
-`/admin/analytics`, alla voce **Statistiche** del menu di amministrazione, mostra l’ultima settimana o l’ultimo mese, i periodi <RepositoryFact name="analyticsRanges" /> di `ANALYTICS_RANGES` (`src/data/admin-analytics.ts`): il periodo si sceglie in cima alla pagina e resta nell’indirizzo come `?range=7d`.
+`/admin/analytics`, alla voce **Statistiche** del menu di amministrazione, mostra l’ultima settimana o l’ultimo mese, i periodi <RepositoryFact name="analyticsRanges" /> di `ANALYTICS.RANGES` (`src/modules/_core/constants/analytics.ts`): il periodo si sceglie in cima alla pagina e resta nell’indirizzo come `?range=7d`.
 
 - **Traffico**: le pagine viste e le visite del periodo, e le pagine viste al giorno.
-- **Pagine più viste**, **Sorgenti** e **Paesi**: le <RepositoryFact name="analyticsTopRows" /> pagine viste più spesso (`ANALYTICS_TOP_ROWS`), da dove sono arrivate le visite, in base al tag della campagna o, se manca, al sito che ha portato qui, e il paese di ogni visita.
+- **Pagine più viste**, **Sorgenti** e **Paesi**: le <RepositoryFact name="analyticsTopRows" /> pagine viste più spesso (`ANALYTICS.TOP_ROWS`), da dove sono arrivate le visite, in base al tag della campagna o, se manca, al sito che ha portato qui, e il paese di ogni visita.
 - **Funnel dalla registrazione al pagamento**: quante volte ogni passaggio è stato raggiunto nel periodo, dalle visite ai progetti generati, con la quota di ogni passaggio rispetto al precedente.
 - **Fidelizzazione degli acquirenti**: le licenze acquistate in ciascuno degli ultimi <RepositoryFact name="buyerRetentionMonths" /> mesi e quante di loro sono state attivate, usate per generare un progetto e sono ancora attive.
 - **Abbandono**: la quota degli abbonamenti attivi all’inizio del periodo che sono terminati, gli abbonamenti attivi con disdetta programmata e la quota degli ordini del periodo che sono stati rimborsati.
@@ -72,7 +72,7 @@ Entrambi vengono dal database, senza tracciamento. `getBuyerRetention` raggruppa
 
 Finché il token non è impostato, le sezioni sul traffico lo segnalano e rimandano qui, e il funnel contrassegna i passaggi che non può contare; fidelizzazione e abbandono restano visibili. La modalità `test` dichiara entrambi i secret, e `.env.test` contiene valori fittizi che il test double del provider in `src/lib/testing/mocks/analytics-engine.ts` verifica, quindi nessun test raggiunge Cloudflare.
 
-`cloudflare.config.ts` attiva anche l’`observability` dei Workers, quindi i log del Worker, compreso l’output di `console.error` delle funzioni server che falliscono e di una query ad Analytics Engine non riuscita, compaiono nella dashboard di Cloudflare. Attiva anche le tracce dei Workers, che misurano senza codice ogni chiamata a D1, KV, R2 e `fetch` di una richiesta, per la quota di richieste che fissa `TRACES_HEAD_SAMPLING_RATE`, e Workers Issues, che raggruppa in problemi le eccezioni non gestite, le invocazioni fallite, le risposte `5xx` e gli errori registrati ([Traces](https://developers.cloudflare.com/workers/observability/traces/), [Issues](https://developers.cloudflare.com/workers/observability/issues/)).
+`cloudflare.config.ts` attiva anche l’`observability` dei Workers, quindi i log del Worker, compreso l’output di `console.error` delle funzioni server che falliscono e di una query ad Analytics Engine non riuscita, compaiono nella dashboard di Cloudflare. Attiva anche le tracce dei Workers, che misurano senza codice ogni chiamata a D1, KV, R2 e `fetch` di una richiesta, per la quota di richieste che fissa `WORKERS.TRACES_SAMPLING_RATE`, e Workers Issues, che raggruppa in problemi le eccezioni non gestite, le invocazioni fallite, le risposte `5xx` e gli errori registrati ([Traces](https://developers.cloudflare.com/workers/observability/traces/), [Issues](https://developers.cloudflare.com/workers/observability/issues/)).
 
 ## Pagine correlate
 

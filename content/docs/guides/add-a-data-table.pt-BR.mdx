@@ -12,9 +12,9 @@ Toda tabela nova é renderizada pelo `DataGrid` em `src/presentation/components/
 Crie `<entity>-columns.tsx` ao lado dos outros widgets da página. Exporte um hook que lê as traduções e os dados que os filtros oferecem e retorna as colunas memoizadas. Cada célula é um componente em um arquivo próprio ao lado das colunas, `<entity>-<column>-cell.tsx`, que recebe o valor que mostra e lê as suas próprias traduções; a coluna o renderiza a partir de uma arrow function, e poucas linhas de marcação sem hooks ficam dentro dessa arrow function. De `order-columns.tsx`:
 
 ```tsx title="src/presentation/components/custom/admin/payments/order-columns.tsx"
-const columnHelper = createColumnHelper<DataGridFeatures, OrderRow>()
+const columnHelper = createColumnHelper<Table["features"], Order["listRow"]>()
 
-export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
+export const useOrderColumns = (): Table<Order["listRow"]>["columnDef"][] => {
   const t = useTranslations()
   const discountLabel = useDiscountLabel()
 
@@ -26,7 +26,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
         columnHelper.accessor("placedAt", {
           cell: ({ getValue, row }) => <OrderPlacedCell id={row.original.id} placedAt={getValue()} />,
           header: t("pages.admin.orders.table.headers.placedAt"),
-          meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE }, pinned: DATA_GRID_PIN.START },
+          meta: { filter: { kind: TABLE.FILTER.DATE_RANGE }, pinned: TABLE.PIN.START },
           size: ORDER_COLUMN_SIZES.placedAt,
         }),
         columnHelper.accessor("customerId", {
@@ -36,7 +36,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           id: "customer",
           meta: {
             export: ({ customerId, user }) => (user ? accountText(user) : customerId),
-            filter: { kind: DATA_GRID_FILTER.TEXT },
+            filter: { kind: TABLE.FILTER.TEXT },
           },
           size: ORDER_COLUMN_SIZES.customer,
         }),
@@ -45,7 +45,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           enableSorting: false,
           header: t("pages.admin.orders.table.headers.product"),
           id: "product",
-          meta: { filter: { kind: DATA_GRID_FILTER.MULTI_SELECT, options: products.map(({ id, name }) => ({ label: name, value: id })) } },
+          meta: { filter: { kind: TABLE.FILTER.MULTI_SELECT, options: products.map(({ id, name }) => ({ label: name, value: id })) } },
           size: ORDER_COLUMN_SIZES.product,
         }),
 ```
@@ -55,7 +55,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           cell: ({ getValue }) => <OrderRefundedCell refunded={getValue()} />,
           header: t("pages.admin.orders.table.headers.refundedAmount"),
           id: "refundedAmount",
-          meta: { align: DATA_GRID_ALIGN.END, export: ({ refunded }) => amountWithCode(refunded), hidden: true },
+          meta: { align: TABLE.ALIGN.END, export: ({ refunded }) => amountWithCode(refunded), hidden: true },
           size: ORDER_COLUMN_SIZES.refundedAmount,
         }),
 ```
@@ -103,25 +103,24 @@ O schema Zod do módulo recebe a requisição como ela chega. `filters` guarda a
 
 ```ts title="src/modules/order/order.zod.ts"
 const orderFilters = zod.object({
-  country: zod.array(countryCodeField).max(COUNTRY_CODES.length).optional(),
-  customer: searchTextField.optional(),
-  discount: idField.optional(),
-  placedAt: dateRangeField.optional(),
-  product: zod.array(idField).max(MAX_FILTER_VALUES).optional(),
-  status: zod.array(choiceOf(ORDER_STATUSES)).max(ORDER_STATUSES.length).optional(),
-  totalAmount: numberRangeField.optional(),
+  country: zod.array(fieldsZodSchemas.countryCode).max(COUNTRIES.length).optional(),
+  customer: paginationZodSchemas.searchText.optional(),
+  discount: fieldsZodSchemas.id.optional(),
+  placedAt: fieldsZodSchemas.dateRange.optional(),
+  product: zod.array(fieldsZodSchemas.id).max(PAGINATION.MAX_FILTER_VALUES).optional(),
+  status: paginationZodSchemas.choicesFilter(ORDER.STATUSES).optional(),
+  totalAmount: fieldsZodSchemas.numberRange.optional(),
 })
 ```
 
 ```ts title="src/modules/order/order.zod.ts"
-const getOrders = paginationSchema.extend({
+const getOrders = paginationZodSchemas.gridRequest.extend({
   filters: orderFilters.default({}),
-  search: searchTextField.default(""),
-  sorting: sortingOf(ORDER_SORT_COLUMNS),
+  sorting: paginationZodSchemas.sorting(ORDER.SORT_COLUMNS),
 })
 ```
 
-`paginationSchema`, `searchTextField`, `choiceOf` e `sortingOf` vêm de `src/modules/_core/utils/pagination.ts`; os limites `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` e `MAX_FILTER_VALUES`, de `src/modules/_core/constants/pagination.ts`, e `idField`, `countryCodeField`, `numberRangeField` e `dateRangeField`, de `src/modules/_core/utils/zod-fields.ts`. A grade usa os mesmos limites, de modo que a caixa de busca aceita <RepositoryFact name="dataGridSearchMaxLength" /> caracteres e a grade ordena por até <RepositoryFact name="dataGridMaxSortedColumns" /> colunas. `getOrders` transforma cada filtro em SQL; um intervalo de valores em dinheiro compara cada pedido na sua própria moeda com `inMinorUnits`.
+`paginationZodSchemas.pagination`, `paginationZodSchemas.searchText`, `paginationZodSchemas.choicesFilter` e `paginationZodSchemas.sorting` vêm de `src/modules/_core/zod/pagination.ts`; os limites `PAGINATION.SEARCH_MAX_LENGTH`, `PAGINATION.MAX_SORTED_COLUMNS` e `PAGINATION.MAX_FILTER_VALUES`, de `src/modules/_core/constants/pagination.ts`, e `fieldsZodSchemas.id`, `fieldsZodSchemas.countryCode`, `fieldsZodSchemas.numberRange` e `fieldsZodSchemas.dateRange`, de `src/modules/_core/zod/fields.ts`. A grade usa os mesmos limites, de modo que a caixa de busca aceita <RepositoryFact name="dataGridSearchMaxLength" /> caracteres e a grade ordena por até <RepositoryFact name="dataGridMaxSortedColumns" /> colunas. `getOrders` transforma cada filtro em SQL; um intervalo de valores em dinheiro compara cada pedido na sua própria moeda com `inMinorUnits`.
 
 Pré-carregue a primeira página no loader da rota com `context.queryClient.query({ ...getOrdersPageQuery({ pageSize: dataGridPageSize(ORDER_GRID_ID) }), staleTime: "static" })`; a primeira requisição da grade gera a mesma chave de query.
 

@@ -18,7 +18,7 @@ Eine Ungenauigkeit in Code, den die Änderung nicht berührt, bekommt einen eige
 
 ## Zahlen kommen aus dem Code [#numbers-come-from-the-code]
 
-Die Doku tippt nie eine Zahl, ein Limit oder eine Liste, die der Code festlegt. `<RepositoryFact>` gibt einen Wert aus und `<RepositoryTable>` eine Tabelle, beide aus `REPOSITORY_FACTS`, das `bun run generate:repository-facts` aus dem Code sammelt, oder aus den Konstanten, die sie importieren. Eine Seite, die die Abdeckungsschwelle nennt, gibt <RepositoryFact name="coverageThreshold" unit="percent" /> auf diese Weise aus, sodass eine Änderung der Schwelle im Code die Seite ändert. Die Texte der Website nehmen ihre Zahlen aus denselben Fakten oder aus `src/data`, über Argumente der Nachrichten.
+Die Doku tippt nie eine Zahl, ein Limit oder eine Liste, die der Code festlegt. `<RepositoryFact>` gibt einen Wert aus und `<RepositoryTable>` eine Tabelle, beide aus `REPOSITORY_FACTS`, das `bun run generate:repository-facts` aus dem Code sammelt, oder aus den Konstanten, die sie importieren. Eine Seite, die die Abdeckungsschwelle nennt, gibt <RepositoryFact name="coverageThreshold" unit="percent" /> auf diese Weise aus, sodass eine Änderung der Schwelle im Code die Seite ändert. Die Texte der Website nehmen ihre Zahlen aus denselben Fakten oder aus einer Konstantendatei, über Argumente der Nachrichten.
 
 ## Was die Prüfungen finden [#what-the-checks-catch]
 

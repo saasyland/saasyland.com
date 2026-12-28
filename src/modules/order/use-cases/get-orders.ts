@@ -6,12 +6,14 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { anyContains, oneOf, sortedBy, withinAmounts, withinDates } from "~/src/integrations/drizzle-orm/drizzle.search"
 
-import { ORDER_DISCOUNT_FILTER, ORDER_QUERY_KEYS } from "~/src/modules/order/order.constants"
+import { ORDER } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
+import { accountId, billingCountryOf, moneyOf, orderDiscountOf } from "~/src/modules/order/order.server"
 import type { Order } from "~/src/modules/order/order.types"
-import { accountId, billingCountryOf, moneyOf, orderDiscountOf } from "~/src/modules/order/order.utils"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { user } from "~/src/modules/user/user.schema"
+
+import { totalOf } from "~/src/lib/collections/total"
 
 const sortColumns = {
   placedAt: order.placedAt,
@@ -25,16 +27,16 @@ const SEARCHED = [order.id, order.customerId, order.description, user.name, user
 const CUSTOMER_TEXT = [order.customerId, user.name, user.email]
 
 const DISCOUNT_PRESENCE: Readonly<Record<string, SQL>> = {
-  [ORDER_DISCOUNT_FILTER.ANY]: isNotNull(order.discountId),
-  [ORDER_DISCOUNT_FILTER.NONE]: isNull(order.discountId),
+  [ORDER.DISCOUNT_FILTER.ANY]: isNotNull(order.discountId),
+  [ORDER.DISCOUNT_FILTER.NONE]: isNull(order.discountId),
 }
 
-const discounted = (discount = ""): SQL[] => {
-  if (discount === "") {
-    return []
+const discounted = (discount: Order["orderFilters"]["discount"]): SQL[] => {
+  if (discount) {
+    return [DISCOUNT_PRESENCE[discount] ?? eq(order.discountId, discount)]
   }
 
-  return [DISCOUNT_PRESENCE[discount] ?? eq(order.discountId, discount)]
+  return []
 }
 
 const matching = ({
@@ -42,7 +44,7 @@ const matching = ({
   search,
 }: {
   readonly filters: Order["orderFilters"]
-  readonly search: string
+  readonly search: string | undefined
 }): SQL | undefined =>
   and(
     ...anyContains({ columns: SEARCHED, text: search }),
@@ -100,12 +102,12 @@ export const getOrders = createServerFn({ method: "GET" })
         total: moneyOf({ code: row.currency, minorUnits: row.totalAmount }),
         user: row.user,
       })),
-      total: totals.reduce((sum, { total }) => sum + total, 0),
+      total: totalOf({ rows: totals, value: ({ total }) => total }),
     }
   })
 
 export const getOrdersPageQuery = (input: Order["getOrders"] = {}) =>
   queryOptions<Awaited<ReturnType<typeof getOrders>>>({
     queryFn: ({ signal }) => getOrders({ data: input, signal }),
-    queryKey: [...ORDER_QUERY_KEYS.LIST, orderZodSchemas.getOrders.parse(input)],
+    queryKey: [...ORDER.QUERY_KEYS.LIST, orderZodSchemas.getOrders.parse(input)],
   })

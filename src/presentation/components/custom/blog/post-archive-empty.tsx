@@ -5,11 +5,11 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { useBlogView } from "~/src/hooks/use-blog-view"
+import { useBlogView } from "~/src/hooks/blog/use-blog-view"
 
 import { omit } from "~/src/lib/collections/omit"
 
-import { ctaVariants } from "~/src/presentation/components/custom/navigation/cta-link"
+import { ctaVariants } from "~/src/presentation/styles/classes/cta"
 
 export const PostArchiveEmpty = (): JSX.Element => {
   const t = useTranslations("pages.blog.archive")

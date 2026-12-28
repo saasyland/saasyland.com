@@ -2,16 +2,24 @@ import { QueryClient } from "@tanstack/react-query"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { fetchEveryPage } from "~/src/integrations/tanstack-table/table.pages"
-import type { DataGridPage, DataGridRequest, DataGridRow } from "~/src/integrations/tanstack-table/table.types"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
-import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 
-const REQUEST: DataGridRequest = { filters: { status: "paid" }, pageIndex: 0, pageSize: DEFAULT_PAGE_SIZE, search: "ada", sorting: [] }
+const REQUEST: Table["request"] = {
+  filters: { status: "paid" },
+  pageIndex: 0,
+  pageSize: PAGINATION.PAGE_SIZE.DEFAULT,
+  search: "ada",
+  sorting: [],
+}
 
-const gridRow = (id: string): DataGridRow => ({ id })
+const gridRow = (id: string): Table["row"] => ({ id })
 
-const everyPageOf = async (pages: readonly DataGridPage<DataGridRow>[]) => {
-  const load = vi.fn<(request: DataGridRequest) => DataGridPage<DataGridRow>>(({ pageIndex }) => pages[pageIndex] ?? { rows: [], total: 0 })
+const everyPageOf = async (pages: readonly Table<Table["row"]>["page"][]) => {
+  const load = vi.fn<(request: Table["request"]) => Table<Table["row"]>["page"]>(
+    ({ pageIndex }) => pages[pageIndex] ?? { rows: [], total: 0 },
+  )
   const rows = await fetchEveryPage({
     query: (request) => ({ queryFn: () => load(request), queryKey: ["rows", request.pageIndex] }),
     queryClient: new QueryClient(),
@@ -21,7 +29,7 @@ const everyPageOf = async (pages: readonly DataGridPage<DataGridRow>[]) => {
   return { requests: load.mock.calls.map(([request]) => request), rows }
 }
 
-describe("fetchEveryPage", () => {
+describe(fetchEveryPage, () => {
   it("asks for the largest pages, with the filters and the search unchanged, until it has every row", async () => {
     const { requests, rows } = await everyPageOf([
       { rows: [gridRow("a"), gridRow("b")], total: 3 },
@@ -30,8 +38,8 @@ describe("fetchEveryPage", () => {
 
     expect(rows).toStrictEqual([gridRow("a"), gridRow("b"), gridRow("c")])
     expect(requests).toStrictEqual([
-      { ...REQUEST, pageSize: MAX_PAGE_SIZE },
-      { ...REQUEST, pageIndex: 1, pageSize: MAX_PAGE_SIZE },
+      { ...REQUEST, pageSize: PAGINATION.PAGE_SIZE.MAX },
+      { ...REQUEST, pageIndex: 1, pageSize: PAGINATION.PAGE_SIZE.MAX },
     ])
   })
 

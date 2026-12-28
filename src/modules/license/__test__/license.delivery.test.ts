@@ -2,14 +2,14 @@ import { env } from "cloudflare:workers"
 
 import { API_LIMIT } from "@saasyland/stack/api"
 import { gzipSync } from "node:zlib"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { BUNDLE_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
-import { signedClaimSchema } from "~/src/modules/license/__test__/fixtures/signed-claim"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
+import { TIME } from "~/src/modules/_core/constants/time"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 import { SIGNED_BUNDLE_PATH, bundleObjectKey, signBundle } from "~/src/modules/license/license.bundles"
-import { BUNDLE_ARCHIVE_EXTENSION, BUNDLE_CONTENT_TYPE } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { serveBundle } from "~/src/modules/license/license.delivery"
 
 import { changedSignature } from "~/src/lib/testing/lib/changed-signature"
@@ -35,21 +35,17 @@ beforeEach(async () => {
   await env.BUNDLES.put(bundleObjectKey(VERSION), ARCHIVE)
 })
 
-afterEach(() => {
-  vi.useRealTimers()
-})
-
-describe("serveBundle", () => {
+describe(serveBundle, () => {
   it("streams the signed release's archive as gzip that no cache keeps", async () => {
     const stored = await env.BUNDLES.head(bundleObjectKey(VERSION))
     const response = await download()
 
-    expect(response.status).toBe(HTTP_STATUS.OK)
+    expect(response.status).toBe(HTTP.STATUS.OK)
     expect(new Uint8Array(await response.arrayBuffer())).toStrictEqual(new Uint8Array(ARCHIVE))
     expect(Object.fromEntries(response.headers)).toMatchObject({
       "cache-control": "private, no-store",
       "content-length": String(ARCHIVE.byteLength),
-      "content-type": BUNDLE_CONTENT_TYPE,
+      "content-type": LICENSE.BUNDLE.CONTENT_TYPE,
       etag: present(stored).httpEtag,
     })
   })
@@ -59,7 +55,7 @@ describe("serveBundle", () => {
 
     const response = await download({ init: { method: "HEAD" } })
 
-    expect(response.status).toBe(HTTP_STATUS.OK)
+    expect(response.status).toBe(HTTP.STATUS.OK)
     expect(response.headers.get("content-length")).toBe(String(ARCHIVE.byteLength))
     await expect(response.text()).resolves.toBe("")
     expect(get).not.toHaveBeenCalled()
@@ -67,41 +63,44 @@ describe("serveBundle", () => {
 
   it("serves the URL until it expires and refuses it from then on", async () => {
     const url = await signedUrl()
-    const expiresAt = NOW.getTime() + API_LIMIT.BUNDLE_URL_TTL_SECONDS * MILLISECONDS_PER_SECOND
+    const expiresAt = NOW.getTime() + API_LIMIT.BUNDLE_URL_TTL_SECONDS * TIME.MILLISECONDS_PER_SECOND
 
     vi.setSystemTime(expiresAt - 1)
     const lastMoment = await serveBundle({ request: new Request(url) })
     vi.setSystemTime(expiresAt)
     const expired = await serveBundle({ request: new Request(url) })
 
-    expect(lastMoment.status).toBe(HTTP_STATUS.OK)
-    expect(expired.status).toBe(HTTP_STATUS.FORBIDDEN)
+    expect(lastMoment.status).toBe(HTTP.STATUS.OK)
+    expect(expired.status).toBe(HTTP.STATUS.FORBIDDEN)
   })
 
   it("refuses a URL whose signature was changed or signed for another release", async () => {
     const url = new URL(await signedUrl())
-    const { expiry, signature } = signedClaimSchema.parse(SIGNED_BUNDLE_PATH.exec(url)?.pathname.groups)
+    const { expiry, signature } = testingZodSchemas.signedClaim.parse(SIGNED_BUNDLE_PATH.exec(url)?.pathname.groups)
     const changed = changedSignature(signature)
     await env.BUNDLES.put(bundleObjectKey(OTHER_VERSION), ARCHIVE)
 
     const responses = await Promise.all(
       [
-        `${BUNDLE_PATH_PREFIX}/${expiry}.${changed}/${bundleObjectKey(VERSION)}`,
-        `${BUNDLE_PATH_PREFIX}/${expiry}.${signature}/${bundleObjectKey(OTHER_VERSION)}`,
+        `${STATIC_FILES.PATH_PREFIX.BUNDLE}/${expiry}.${changed}/${bundleObjectKey(VERSION)}`,
+        `${STATIC_FILES.PATH_PREFIX.BUNDLE}/${expiry}.${signature}/${bundleObjectKey(OTHER_VERSION)}`,
       ].map((pathname) => serveBundle({ request: new Request(new URL(pathname, url)) })),
     )
 
-    expect(responses.map(({ status }) => status)).toStrictEqual([HTTP_STATUS.FORBIDDEN, HTTP_STATUS.FORBIDDEN])
+    expect(responses.map(({ status }) => status)).toStrictEqual([HTTP.STATUS.FORBIDDEN, HTTP.STATUS.FORBIDDEN])
   })
 
   it.each([
-    ["no signature", `${BUNDLE_PATH_PREFIX}/${VERSION}${BUNDLE_ARCHIVE_EXTENSION}`],
-    ["a version that is not a release", `${BUNDLE_PATH_PREFIX}/mabc12.${"0".repeat(64)}/latest${BUNDLE_ARCHIVE_EXTENSION}`],
-    ["another file", `${BUNDLE_PATH_PREFIX}/mabc12.${"0".repeat(64)}/${VERSION}.zip`],
+    ["no signature", `${STATIC_FILES.PATH_PREFIX.BUNDLE}/${VERSION}${LICENSE.BUNDLE.ARCHIVE_EXTENSION}`],
+    [
+      "a version that is not a release",
+      `${STATIC_FILES.PATH_PREFIX.BUNDLE}/mabc12.${"0".repeat(64)}/latest${LICENSE.BUNDLE.ARCHIVE_EXTENSION}`,
+    ],
+    ["another file", `${STATIC_FILES.PATH_PREFIX.BUNDLE}/mabc12.${"0".repeat(64)}/${VERSION}.zip`],
   ])("answers a path with %s with 404", async (_case, pathname) => {
     const response = await serveBundle({ request: new Request(new URL(pathname, `https://${HOST}`)) })
 
-    expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)
+    expect(response.status).toBe(HTTP.STATUS.NOT_FOUND)
   })
 
   it("answers 404 when the signed release has no archive in the bucket", async () => {
@@ -109,6 +108,6 @@ describe("serveBundle", () => {
 
     const responses = await Promise.all([download(), download({ init: { method: "HEAD" } })])
 
-    expect(responses.map(({ status }) => status)).toStrictEqual([HTTP_STATUS.NOT_FOUND, HTTP_STATUS.NOT_FOUND])
+    expect(responses.map(({ status }) => status)).toStrictEqual([HTTP.STATUS.NOT_FOUND, HTTP.STATUS.NOT_FOUND])
   })
 })

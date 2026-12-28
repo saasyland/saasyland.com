@@ -10,9 +10,9 @@ import {
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { polar } from "~/src/integrations/polar/polar.config"
-import { POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 
 import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
 import { polarCustomerOf, revokePolarScope, seedPolarCustomer } from "~/src/lib/testing/mocks/polar"
@@ -92,7 +92,7 @@ describe("email change sent to Polar", () => {
     const { email: newEmail } = createTestAccount()
     buyFrom(userId)
     const previous = polarCustomerOf(userId)?.email
-    revokePolarScope(POLAR_SCOPE.CUSTOMERS_WRITE)
+    revokePolarScope(POLAR.SCOPE.CUSTOMERS_WRITE)
     const failure = vi.spyOn(console, "error").mockReturnValue()
 
     await confirmFromCurrentAddress({ currentEmail: account.email, headers, newEmail })
@@ -101,7 +101,7 @@ describe("email change sent to Polar", () => {
     await expect(findUser(newEmail)).resolves.toMatchObject({ id: userId })
     expect(polarCustomerOf(userId)?.email).toBe(previous)
     expect(failure).toHaveBeenCalledWith({ event: LOG_EVENT.POLAR.CUSTOMER_EMAIL, userId }, expect.any(Error))
-    expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR_SCOPE.CUSTOMERS_WRITE} scope`)])
+    expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR.SCOPE.CUSTOMERS_WRITE} scope`)])
   })
 
   it("asks nothing of Polar for an update that keeps the address", async () => {

@@ -1,0 +1,22 @@
+import { useSuspenseQuery } from "@tanstack/react-query"
+
+import { LICENSE } from "~/src/modules/license/license.constants"
+import { licenseKeySetupQuery } from "~/src/modules/license/use-cases/get-current-license-key"
+
+import { useDeadline } from "~/src/hooks/browser/use-deadline"
+
+export const useLicenseKey = () => {
+  const hasWaited = useDeadline(LICENSE.KEY.WAIT_MS)
+
+  const { data, isRefetching, refetch } = useSuspenseQuery({ ...licenseKeySetupQuery, ...(hasWaited && { refetchInterval: false }) })
+
+  return {
+    isDelayed: hasWaited && data.isPending,
+    isRefetching,
+    key: data.key,
+
+    retry: () => {
+      void refetch()
+    },
+  }
+}

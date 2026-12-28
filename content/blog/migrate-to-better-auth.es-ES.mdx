@@ -281,7 +281,7 @@ export const Route = createFileRoute("/api/auth/$")({
 `handleAuthRequest` pasa la petición a `auth.handler` y, cuando Better Auth falla, responde con un 500 y registra la consulta fallida sin los valores con los que se envió, porque pueden ser tokens de sesión y direcciones. Cada función de servidor que necesita un usuario con la sesión iniciada ejecuta un middleware que lee la sesión y comprueba el permiso antes de que empiece el handler:
 
 ```ts title="src/integrations/better-auth/auth.middleware.ts"
-export const authorized = (permission?: Permission) =>
+export const authorized = (permission?: Auth["permission"]) =>
   createMiddleware({ type: "function" })
     .middleware([withAuthErrors])
     .server(async ({ next }) => {

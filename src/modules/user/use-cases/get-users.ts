@@ -1,32 +1,37 @@
 import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
-import { type SQL, and, count, desc, or, sql } from "drizzle-orm"
+import { type SQL, and, count, desc, eq, inArray, or, sql } from "drizzle-orm"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { anyContains, flagIs, oneOf, sortedBy, withinDates } from "~/src/integrations/drizzle-orm/drizzle.search"
 
-import { holdsLicenseKey } from "~/src/modules/license/license.search"
-import { USER_QUERY_KEYS, USER_STATUS } from "~/src/modules/user/user.constants"
+import { license } from "~/src/modules/license/license.schema"
+import { USER } from "~/src/modules/user/user.constants"
 import { user } from "~/src/modules/user/user.schema"
 import type { User } from "~/src/modules/user/user.types"
 import { userZodSchemas } from "~/src/modules/user/user.zod"
 
-const statusOf = sql<string>`case when ${user.banned} then ${USER_STATUS.BANNED} when ${user.emailVerified} then ${USER_STATUS.ACTIVE} else ${USER_STATUS.PENDING} end`
+import { totalOf } from "~/src/lib/collections/total"
+
+const statusOf = sql<string>`case when ${user.banned} then ${USER.STATUS.BANNED} when ${user.emailVerified} then ${USER.STATUS.ACTIVE} else ${USER.STATUS.PENDING} end`
 
 const PERSON = [user.name, user.email]
 
-const personOrLicenseContains = (text: string) => {
-  if (text === "") {
-    return []
+const personOrLicenseContains = (text: string | undefined) => {
+  if (text) {
+    const matches = [
+      ...anyContains({ columns: PERSON, text }),
+      inArray(user.id, db.select({ userId: license.userId }).from(license).where(eq(license.key, text))),
+    ]
+
+    return [or(...matches)]
   }
 
-  const matches = [...anyContains({ columns: PERSON, text }), holdsLicenseKey(text)]
-
-  return [or(...matches)]
+  return []
 }
 
-const matching = ({ filters, search }: { readonly filters: User["userFilters"]; readonly search: string }): SQL | undefined =>
+const matching = ({ filters, search }: { readonly filters: User["userFilters"]; readonly search: string | undefined }): SQL | undefined =>
   and(
     ...personOrLicenseContains(search),
     ...anyContains({ columns: PERSON, text: filters.user }),
@@ -73,14 +78,14 @@ export const getUsers = createServerFn({ method: "GET" })
     ])
 
     return {
-      pendingVerification: totals.reduce((sum, row) => sum + row.pendingVerification, 0),
+      pendingVerification: totalOf({ rows: totals, value: (row) => row.pendingVerification }),
       rows,
-      total: totals.reduce((sum, row) => sum + row.total, 0),
+      total: totalOf({ rows: totals, value: (row) => row.total }),
     }
   })
 
 export const getUsersPageQuery = (input: User["getUsers"] = {}) =>
   queryOptions<Awaited<ReturnType<typeof getUsers>>>({
     queryFn: ({ signal }) => getUsers({ data: input, signal }),
-    queryKey: [...USER_QUERY_KEYS.LIST, userZodSchemas.getUsers.parse(input)],
+    queryKey: [...USER.QUERY_KEYS.LIST, userZodSchemas.getUsers.parse(input)],
   })

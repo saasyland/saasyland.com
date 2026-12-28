@@ -18,7 +18,7 @@ Un’inesattezza trovata in codice che la modifica non tocca riceve una pull req
 
 ## I numeri vengono dal codice [#numbers-come-from-the-code]
 
-La documentazione non scrive mai a mano un numero, un limite o un elenco che il codice definisce. `<RepositoryFact>` stampa un valore e `<RepositoryTable>` una tabella, entrambi da `REPOSITORY_FACTS`, che `bun run generate:repository-facts` raccoglie dal codice, o dalle costanti che importano. Una pagina che indica la soglia di copertura stampa così <RepositoryFact name="coverageThreshold" unit="percent" />, e cambiare la soglia nel codice cambia la pagina. I testi del sito prendono i loro numeri dagli stessi dati o da `src/data`, tramite gli argomenti dei messaggi.
+La documentazione non scrive mai a mano un numero, un limite o un elenco che il codice definisce. `<RepositoryFact>` stampa un valore e `<RepositoryTable>` una tabella, entrambi da `REPOSITORY_FACTS`, che `bun run generate:repository-facts` raccoglie dal codice, o dalle costanti che importano. Una pagina che indica la soglia di copertura stampa così <RepositoryFact name="coverageThreshold" unit="percent" />, e cambiare la soglia nel codice cambia la pagina. I testi del sito prendono i loro numeri dagli stessi dati o da un file di costanti, tramite gli argomenti dei messaggi.
 
 ## Che cosa trovano i controlli [#what-the-checks-catch]
 

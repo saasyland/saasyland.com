@@ -1,13 +1,12 @@
-import { cleanup, screen, within } from "@testing-library/react"
+import { screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-
-import { LOCALE_SUGGESTION_ATTRIBUTE, LOCALE_SUGGESTION_STORAGE } from "~/src/modules/_core/constants/locale"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
 import { present } from "~/src/lib/testing/lib/present"
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { LocaleSuggestion } from "~/src/presentation/components/custom/locale/locale-suggestion"
 
@@ -15,21 +14,21 @@ import germanSuggestion from "~/messages/de-DE/locale-suggestion.json"
 import englishSuggestion from "~/messages/en-US/locale-suggestion.json"
 import japaneseSuggestion from "~/messages/ja-JP/locale-suggestion.json"
 
-const page = vi.hoisted(() => ({ locale: "en-US" }))
+const page = vi.hoisted((): { locale?: I18n["locale"] } => ({}))
 
-vi.mock(import("~/src/integrations/use-intl/i18n.utils"), async (importOriginal) => ({
+vi.mock(import("~/src/integrations/use-intl/i18n.locale"), async (importOriginal) => ({
   ...(await importOriginal()),
-  getCurrentLocale: () => I18N.SUPPORTED_LOCALES.find((locale) => locale === page.locale) ?? I18N.DEFAULT_LOCALE,
+  getCurrentLocale: () => page.locale ?? I18N.DEFAULT_LOCALE,
 }))
 
-const GERMAN: SupportedLocale = "de-DE"
-const POLISH: SupportedLocale = "pl-PL"
+const GERMAN: I18n["locale"] = I18N.SUPPORTED_LOCALE.DE_DE
+const POLISH: I18n["locale"] = I18N.SUPPORTED_LOCALE.PL_PL
 
 const root = document.documentElement
 
-const visit = ({ locale = I18N.DEFAULT_LOCALE, path }: { locale?: SupportedLocale; path: string }) => {
+const visit = ({ locale = I18N.DEFAULT_LOCALE, path }: { locale?: I18n["locale"]; path: string }) => {
   page.locale = locale
-  root.setAttribute(LOCALE_SUGGESTION_ATTRIBUTE, GERMAN)
+  root.setAttribute(I18N.SUGGESTION.ATTRIBUTE, GERMAN)
   renderWithRouter({ router: createTestRouter({ path }), ui: <LocaleSuggestion /> })
 
   return userEvent.setup({ delay: null })
@@ -40,8 +39,7 @@ const keepPage = (event: MouseEvent): void => {
 }
 
 const isDismissed = (): boolean =>
-  !root.hasAttribute(LOCALE_SUGGESTION_ATTRIBUTE) &&
-  localStorage.getItem(LOCALE_SUGGESTION_STORAGE.KEY) === LOCALE_SUGGESTION_STORAGE.SETTLED
+  !root.hasAttribute(I18N.SUGGESTION.ATTRIBUTE) && localStorage.getItem(I18N.SUGGESTION.STORAGE.KEY) === I18N.SUGGESTION.STORAGE.SETTLED
 
 describe("language suggestion banner", () => {
   beforeEach(() => {
@@ -51,9 +49,7 @@ describe("language suggestion banner", () => {
 
   afterEach(() => {
     document.removeEventListener("click", keepPage)
-    root.removeAttribute(LOCALE_SUGGESTION_ATTRIBUTE)
-    cleanup()
-    vi.restoreAllMocks()
+    root.removeAttribute(I18N.SUGGESTION.ATTRIBUTE)
   })
 
   it("renders the offer of every other language, each worded in its own language, and shows only the one the page is marked with", async () => {
@@ -65,13 +61,13 @@ describe("language suggestion banner", () => {
       I18N.SUPPORTED_LOCALES.filter((locale) => locale !== I18N.DEFAULT_LOCALE),
     )
     expect(screen.queryByRole("complementary", { name: englishSuggestion.label })).toBeNull()
-    expect(offers[0]?.parentElement).toHaveClass("hidden", `[html[${LOCALE_SUGGESTION_ATTRIBUTE}]_&]:block`)
+    expect(offers[0]?.parentElement).toHaveClass("hidden", `[html[${I18N.SUGGESTION.ATTRIBUTE}]_&]:block`)
     expect(offers[0]?.parentElement).toHaveAttribute("data-nosnippet")
 
     for (const offer of offers) {
       const locale = present(offer.getAttribute("lang"))
 
-      expect(offer).toHaveClass("hidden", `[html[${LOCALE_SUGGESTION_ATTRIBUTE}=${locale}]_&]:flex`)
+      expect(offer).toHaveClass("hidden", `[html[${I18N.SUGGESTION.ATTRIBUTE}=${locale}]_&]:flex`)
       expect(within(offer).getByRole("link")).toHaveAttribute("hreflang", locale)
     }
 
@@ -96,7 +92,7 @@ describe("language suggestion banner", () => {
 
     await user.click(link)
 
-    expect(localStorage.getItem(LOCALE_SUGGESTION_STORAGE.KEY)).toBe(LOCALE_SUGGESTION_STORAGE.SETTLED)
+    expect(localStorage.getItem(I18N.SUGGESTION.STORAGE.KEY)).toBe(I18N.SUGGESTION.STORAGE.SETTLED)
   })
 
   it("closes for good from its close button", async () => {
@@ -116,7 +112,7 @@ describe("language suggestion banner", () => {
 
     await user.keyboard("{ArrowDown}")
 
-    expect(root).toHaveAttribute(LOCALE_SUGGESTION_ATTRIBUTE, GERMAN)
+    expect(root).toHaveAttribute(I18N.SUGGESTION.ATTRIBUTE, GERMAN)
 
     await user.keyboard("{Escape}")
 

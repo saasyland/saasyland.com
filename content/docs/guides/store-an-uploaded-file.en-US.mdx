@@ -13,7 +13,7 @@ This guide suits a file that fits in one request. A larger one, such as the reco
 The module's constants hold the extensions a visitor may upload, each with its media type, the largest size and the uploads allowed per minute:
 
 ```ts title="src/modules/lesson-attachment/lesson-attachment.constants.ts"
-export const LESSON_ATTACHMENT_FORMATS = fileFormats(LESSON_ATTACHMENT_FILE_TYPES)
+  FORMATS: fileFormats(FILE_TYPES),
 ```
 
 The file picker, the check on the server and the Worker's answer all read this one list. Leave out every type that a browser can run as a page or a script, such as HTML and SVG.
@@ -22,14 +22,14 @@ The file picker, the check on the server and the Worker's answer all read this o
 
 Put a new ID into the key of every file. Two files with the same name then never collide, and a replaced file gets a new address, so no cache serves the old one:
 
-```ts title="src/modules/lesson-attachment/lesson-attachment.files.ts"
+```ts title="src/modules/lesson-attachment/lesson-attachment.utils.ts"
 export const attachmentObjectKey = ({
   attachmentId,
   fileName,
 }: {
   readonly attachmentId: LessonAttachment["select"]["id"]
   readonly fileName: string
-}): string => `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
+}): string => `${LESSON_ATTACHMENT.KEY_PREFIX}/${attachmentId}/${fileName}`
 ```
 
 When the key keeps the name of the uploaded file, reduce it to safe characters first, as `attachmentFileName` in the same file does.
@@ -39,10 +39,18 @@ When the key keeps the name of the uploaded file, reduce it to safe characters f
 The form sends `FormData`, and the Zod schema of the server function checks the file again, because a request can come from something other than your form:
 
 ```ts title="src/modules/lesson-attachment/lesson-attachment.zod.ts"
-const fileField = zod
-  .file({ error: "fileRequired" })
-  .min(MIN_FIELD_LENGTH, { error: "fileRequired" })
-  .max(LESSON_ATTACHMENT_MAX_BYTES, { error: "fileTooLarge" })
+const fileField = fieldsZodSchemas.requiredFile
+  .max(LESSON_ATTACHMENT.MAX_MEGABYTES * FILE_SIZE.BYTES_PER_MEGABYTE, { error: "fileTooLarge" })
+  .transform((file, context) => {
+    const format = formatOfFile({ formats: LESSON_ATTACHMENT.FORMATS, name: file.name })
+    if (format) {
+      return { contentType: format.contentType, file, fileName: attachmentFileName(file.name) }
+    }
+
+    context.addIssue({ code: "custom", input: file, message: "fileTypeUnsupported" })
+
+    return zod.NEVER
+  })
 ```
 
 The schema then looks up the extension in the list from step 1 and takes the media type from there, never from the type the request names.
@@ -69,7 +77,7 @@ To replace a file, store the new one, point the row at it, and only then delete 
 
 Add its path prefix to `src/modules/_core/constants/static-files.ts`, and a [server route](https://tanstack.com/start/latest/docs/framework/react/guide/server-routes) named after the path. Under `/media/` it needs no locale and no entry in a list, and the router prefers it to the route of every other `/media/` path because it is more specific:
 
-```ts title="src/routes/media.downloads.$.ts"
+```ts title="src/routes/media/downloads.$.ts"
 import { createFileRoute } from "@tanstack/react-router"
 
 import { serveAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.delivery"

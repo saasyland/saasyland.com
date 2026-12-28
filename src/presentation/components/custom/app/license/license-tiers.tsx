@@ -4,9 +4,8 @@ import { useTranslations } from "use-intl/react"
 
 import { MotionProvider } from "~/src/providers/motion-provider"
 
-import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
-
-import { FEATURED_TIER } from "~/src/data/license"
+import { PRICING } from "~/src/modules/_core/constants/pricing"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
 import { CheckoutButton } from "~/src/presentation/components/custom/app/license/checkout-button"
 import { PricingTiers } from "~/src/presentation/components/custom/pricing/pricing-tiers"
@@ -22,9 +21,9 @@ export const LicenseTiers = (): JSX.Element => {
       <div className="@container">
         <RegionalPricing className="top-3" />
         <PricingTiers>
-          {LICENSE_TIERS.map((tier) => (
+          {LICENSE.TIERS.map((tier) => (
             <TierColumn key={tier} tier={tier}>
-              <CheckoutButton featured={tier === FEATURED_TIER} tier={tier}>
+              <CheckoutButton featured={tier === PRICING.FEATURED_TIER} tier={tier}>
                 {t(`tiers.${tier}.cta`)}
               </CheckoutButton>
             </TierColumn>

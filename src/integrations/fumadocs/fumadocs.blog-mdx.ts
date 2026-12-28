@@ -1,62 +1,19 @@
 import remarkMdx from "remark-mdx"
 import remarkParse from "remark-parse"
 import { unified } from "unified"
-import * as zod from "zod"
 
-import { FRONTMATTER_FIELD, FRONTMATTER_SCOPE, POST_COMPONENTS, POST_IMAGE } from "~/src/integrations/fumadocs/fumadocs.constants"
+import { FUMADOCS } from "~/src/integrations/fumadocs/fumadocs.constants"
+import { fumadocsZodSchemas } from "~/src/integrations/fumadocs/fumadocs.zod"
 
 import { attempt } from "~/src/lib/errors/result"
 
-const lineSchema = zod.object({ line: zod.number() })
-
-const treeNodeSchema = zod.object({
-  children: zod.array(zod.unknown()).default([]),
-  position: zod.object({ start: lineSchema }),
-  type: zod.string(),
-})
-
-const elementSchema = zod.object({
-  attributes: zod.array(zod.unknown()),
-  name: zod
-    .string()
-    .nullable()
-    .transform((name) => name ?? ""),
-})
-
-const imageSchema = zod.object({ url: zod.string().regex(POST_IMAGE) })
-
-const textAttributeSchema = zod.object({ type: zod.literal("mdxJsxAttribute"), value: zod.string().nullable() })
-
-const identifierSchema = zod.object({ type: zod.literal("Identifier") })
-
-const frontmatterFieldSchema = zod.object({
-  computed: zod.literal(false),
-  object: identifierSchema.extend({ name: zod.literal(FRONTMATTER_SCOPE) }),
-  property: identifierSchema.extend({ name: zod.literal(FRONTMATTER_FIELD) }),
-  type: zod.literal("MemberExpression"),
-})
-
-const literalSchema = zod.object({ type: zod.literal("Literal") })
-
-const dataStatementSchema = zod.object({
-  expression: zod.union([literalSchema, frontmatterFieldSchema]),
-  type: zod.literal("ExpressionStatement"),
-})
-
-const dataProgramSchema = zod.object({ body: zod.tuple([dataStatementSchema]) })
-
-const dataAttributeSchema = zod.object({
-  type: zod.literal("mdxJsxAttribute"),
-  value: zod.object({ data: zod.object({ estree: dataProgramSchema }) }),
-})
-
-const postComponents: ReadonlySet<string> = new Set(POST_COMPONENTS)
+const postComponents: ReadonlySet<string> = new Set(FUMADOCS.POST_COMPONENTS)
 
 const isData = (attribute: unknown): boolean =>
-  textAttributeSchema.safeParse(attribute).success || dataAttributeSchema.safeParse(attribute).success
+  fumadocsZodSchemas.textAttribute.safeParse(attribute).success || fumadocsZodSchemas.dataAttribute.safeParse(attribute).success
 
 const elementProblems = (node: unknown): readonly string[] => {
-  const { attributes, name } = elementSchema.parse(node)
+  const { attributes, name } = fumadocsZodSchemas.blogMdxElement.parse(node)
   const tag = `<${name}>`
 
   const isPlain = attributes.every((attribute) => isData(attribute))
@@ -69,7 +26,7 @@ const elementProblems = (node: unknown): readonly string[] => {
 }
 
 const imageProblems = (node: unknown): readonly string[] =>
-  imageSchema.safeParse(node).success ? [] : ["an image is not a file under /images/"]
+  fumadocsZodSchemas.image.safeParse(node).success ? [] : ["an image is not a file under /images/"]
 
 const expressionProblems = (): readonly string[] => ["an expression in braces runs code"]
 
@@ -84,7 +41,7 @@ const PROBLEMS_BY_NODE: Readonly<Record<string, (node: unknown) => readonly stri
 }
 
 const nodeProblems = (node: unknown): readonly string[] => {
-  const { children, position, type } = treeNodeSchema.parse(node)
+  const { children, position, type } = fumadocsZodSchemas.treeNode.parse(node)
   const problems = PROBLEMS_BY_NODE[type]?.(node) ?? []
   const own = problems.map((problem) => `line ${position.start.line}: ${problem}`)
 

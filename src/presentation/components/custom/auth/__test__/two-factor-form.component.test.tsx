@@ -5,12 +5,13 @@ import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { TWO_FACTOR_MUTATION_KEYS } from "~/src/modules/two-factor/two-factor.constants"
+import { TWO_FACTOR } from "~/src/modules/two-factor/two-factor.constants"
 import type { verifyBackupCodeMutation } from "~/src/modules/two-factor/use-cases/verify-backup-code"
 import type { verifyTotpMutation } from "~/src/modules/two-factor/use-cases/verify-totp"
 
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { TwoFactorForm } from "~/src/presentation/components/custom/auth/two-factor-form"
 
@@ -22,13 +23,13 @@ const verifyTotp = vi.hoisted(() => vi.fn<NonNullable<typeof verifyTotpMutation.
 const verifyBackupCode = vi.hoisted(() => vi.fn<NonNullable<typeof verifyBackupCodeMutation.mutationFn>>())
 
 vi.mock(import("~/src/modules/two-factor/use-cases/verify-totp"), () => ({
-  verifyTotpMutation: { mutationFn: verifyTotp, mutationKey: TWO_FACTOR_MUTATION_KEYS.VERIFY_TOTP },
+  verifyTotpMutation: { mutationFn: verifyTotp, mutationKey: TWO_FACTOR.MUTATION_KEYS.VERIFY_TOTP },
 }))
 vi.mock(import("~/src/modules/two-factor/use-cases/verify-backup-code"), () => ({
-  verifyBackupCodeMutation: { mutationFn: verifyBackupCode, mutationKey: TWO_FACTOR_MUTATION_KEYS.VERIFY_BACKUP_CODE },
+  verifyBackupCodeMutation: { mutationFn: verifyBackupCode, mutationKey: TWO_FACTOR.MUTATION_KEYS.VERIFY_BACKUP_CODE },
 }))
 
-const messages = getTestMessages("en-US")
+const messages = getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)
 const labels = pagesAuthTwoFactorMessages.form
 const code = "123456"
 const backupCode = "recover123"
@@ -40,7 +41,7 @@ const setup = () => {
   const result = renderWithRouter({
     router,
     ui: (
-      <IntlProvider locale="en-US" messages={messages}>
+      <IntlProvider locale={I18N.SUPPORTED_LOCALE.EN_US} messages={messages}>
         <TwoFactorForm />
       </IntlProvider>
     ),
@@ -51,7 +52,6 @@ const setup = () => {
 }
 
 beforeEach(() => {
-  vi.clearAllMocks()
   Object.defineProperty(document, "elementFromPoint", { configurable: true, value: () => null })
   vi.spyOn(toast, "error").mockReturnValue(0)
   vi.spyOn(toast, "success").mockReturnValue(0)

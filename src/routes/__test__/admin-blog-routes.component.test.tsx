@@ -1,22 +1,25 @@
-import { screen, waitFor, within } from "@testing-library/react"
-import userEvent from "@testing-library/user-event"
+import { screen, waitFor } from "@testing-library/react"
 import { toast } from "sonner"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { Route as BlogRoute } from "~/src/routes/admin.blog.index"
+import type { Blog } from "~/src/modules/_core/types/blog"
 
-import { type BlogPostRow, blogPostsQuery } from "~/src/lib/blog/blog-posts"
+import { exportedLines } from "~/src/routes/__test__/fixtures/admin-grid"
+
+import { blogPostsQuery } from "~/src/lib/blog/blog-posts"
 import { downloadFile } from "~/src/lib/files/download"
 import { controlTimers, passTime } from "~/src/lib/testing/lib/clock"
 import { fill } from "~/src/lib/testing/lib/fill"
 import { present } from "~/src/lib/testing/lib/present"
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 import { busyMarkup, markupOf } from "~/src/lib/testing/lib/skeleton"
+import { renderPage } from "~/src/lib/testing/render/page"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
-import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
 import { AdminBlogPending } from "~/src/presentation/components/custom/admin/blog/admin-blog-pending"
 import { AdminPostEditorPending } from "~/src/presentation/components/custom/admin/blog/admin-post-editor-pending"
@@ -24,53 +27,44 @@ import { AdminPostEditorPending } from "~/src/presentation/components/custom/adm
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
 import locales from "~/messages/en-US/locales.json"
 import labels from "~/messages/en-US/pages.admin.blog.json"
+import { ROUTES } from "~/src/routes"
 import { routeTree } from "~/src/routeTree.gen"
 
 vi.mock(import("~/src/lib/files/download"), { spy: true })
 
 const { headers } = labels.table
 
-const BYTE_ORDER_MARK = "\uFEFF"
-
-const PRICING: BlogPostRow = {
+const PRICING: Blog["postRow"] = {
   date: new Date("2026-11-02"),
   id: "pricing",
-  locales: ["en-US", "de-DE", "pl-PL"],
-  title: { "de-DE": "Preise", "en-US": "Pricing", "pl-PL": "Ceny" },
+  locales: [I18N.SUPPORTED_LOCALE.EN_US, I18N.SUPPORTED_LOCALE.DE_DE, I18N.SUPPORTED_LOCALE.PL_PL],
+  title: { [I18N.SUPPORTED_LOCALE.DE_DE]: "Preise", [I18N.SUPPORTED_LOCALE.EN_US]: "Pricing", [I18N.SUPPORTED_LOCALE.PL_PL]: "Ceny" },
   updated: new Date("2026-11-20"),
 }
 
-const LAUNCH: BlogPostRow = {
+const LAUNCH: Blog["postRow"] = {
   date: new Date("2026-10-01"),
   id: "launch",
-  locales: ["en-US"],
-  title: { "en-US": "Launch notes" },
+  locales: [I18N.SUPPORTED_LOCALE.EN_US],
+  title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Launch notes" },
   updated: undefined,
 }
 
-const renderBlog = (posts: readonly BlogPostRow[] = [PRICING, LAUNCH]) => {
-  const queryClient = adminQueryClient()
-  queryClient.setQueryData(blogPostsQuery.queryKey, [...posts])
+const renderBlog = (posts: Blog["postRow"][] = [PRICING, LAUNCH]) =>
+  renderPage({
+    account: { role: AUTH.ROLE.ADMIN },
+    path: ROUTES.ADMIN.BLOG,
 
-  return renderAdminPage({ Page: BlogRoute.options.component, path: "/admin/blog", queryClient })
-}
+    seed: (queryClient) => {
+      queryClient.setQueryData(blogPostsQuery.queryKey, posts)
+    },
+  })
 
-const rowOf = (title: string): HTMLElement => {
-  const row = present(screen.getByText(title, { selector: "span" }).closest("tr"))
+const rowOf = (title: string): HTMLElement => present(screen.getByText(title, { selector: "span" }).closest("tr"))
 
-  return row
-}
-
-const openMenu = async ({
-  title,
-  user,
-}: {
-  readonly title: string
-  readonly user: ReturnType<typeof userEvent.setup>
-}): Promise<HTMLElement> => {
+const openMenu = async ({ title, user }: Pick<Awaited<ReturnType<typeof renderBlog>>, "user"> & { readonly title: string }) => {
   await user.click(screen.getByRole("button", { name: formattedText({ message: labels.actions.menu, values: { title } }) }))
-
-  return screen.findByRole("menu")
+  await screen.findByRole("menu")
 }
 
 beforeEach(() => {
@@ -78,35 +72,40 @@ beforeEach(() => {
   vi.spyOn(toast, "error").mockReturnValue(0)
 })
 
-afterEach(() => vi.restoreAllMocks())
-
 describe("admin blog", () => {
-  it("lists each published post with its title, its address, the languages it is written in and its dates", () => {
-    renderBlog()
+  it("lists each published post with its title, its address, the languages it is written in and its dates", async () => {
+    await renderBlog()
 
     expect(screen.getByRole("heading", { level: 1, name: labels.title })).toBeVisible()
     expect(screen.getByRole("button", { name: labels.newPost.open })).toBeVisible()
     expect(rowOf("Pricing")).toHaveTextContent(
       [
         "Pricing",
-        "/blog/pricing",
+        `${ROUTES.BLOG.INDEX}/pricing`,
         "en",
-        locales["en-US"],
+        locales[I18N.SUPPORTED_LOCALE.EN_US],
         "de",
-        locales["de-DE"],
+        locales[I18N.SUPPORTED_LOCALE.DE_DE],
         "pl",
-        locales["pl-PL"],
+        locales[I18N.SUPPORTED_LOCALE.PL_PL],
         "Nov 2, 2026",
         "Nov 20, 2026",
       ].join(""),
     )
     expect(rowOf("Launch notes")).toHaveTextContent(
-      ["Launch notes", "/blog/launch", "en", locales["en-US"], "Oct 1, 2026", labels.table.notUpdated].join(""),
+      [
+        "Launch notes",
+        `${ROUTES.BLOG.INDEX}/launch`,
+        "en",
+        locales[I18N.SUPPORTED_LOCALE.EN_US],
+        "Oct 1, 2026",
+        labels.table.notUpdated,
+      ].join(""),
     )
   })
 
-  it("names its columns in order, without a selection column", () => {
-    renderBlog()
+  it("names its columns in order, without a selection column", async () => {
+    await renderBlog()
 
     expect(screen.getAllByRole("columnheader").map((header) => header.textContent)).toStrictEqual([
       headers.post,
@@ -117,8 +116,8 @@ describe("admin blog", () => {
     ])
   })
 
-  it("says when no post is published yet", () => {
-    renderBlog([])
+  it("says when no post is published yet", async () => {
+    await renderBlog([])
 
     expect(screen.getByText(labels.table.empty)).toBeVisible()
     expect(screen.getByText(labels.table.emptyDescription)).toBeVisible()
@@ -126,45 +125,45 @@ describe("admin blog", () => {
 
   it("narrows the list to the posts whose title matches the search", async () => {
     const user = controlTimers()
-    renderBlog()
+    await renderBlog()
 
     await fill({ field: screen.getByRole("searchbox", { name: labels.table.search }), text: "launch", user })
-    await passTime(DATA_GRID_TYPING_DELAY_MS)
+    await passTime(TABLE.TYPING_DELAY_MS)
 
     expect(screen.getAllByRole("row")).toHaveLength(2)
     expect(rowOf("Launch notes")).toBeVisible()
   })
 
   it("opens a menu per post that edits it or shows it on the site in a new tab", async () => {
-    const user = userEvent.setup()
-    renderBlog()
+    const { user } = await renderBlog()
 
-    const menu = await openMenu({ title: "Pricing", user })
+    await openMenu({ title: "Pricing", user })
 
-    expect(
-      within(menu)
-        .getAllByRole("menuitem")
-        .map((item) => item.textContent),
-    ).toStrictEqual([labels.actions.edit, labels.actions.view, labels.actions.copyLink])
-    expect(within(menu).getByRole("menuitem", { name: labels.actions.edit })).toHaveAttribute("href", "/admin/blog/pricing")
-    expect(within(menu).getByRole("menuitem", { name: labels.actions.view })).toHaveAttribute("href", "/blog/pricing")
-    expect(within(menu).getByRole("menuitem", { name: labels.actions.view })).toHaveAttribute("target", "_blank")
+    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toStrictEqual([
+      labels.actions.edit,
+      labels.actions.view,
+      labels.actions.copyLink,
+    ])
+    expect(screen.getByRole("menuitem", { name: labels.actions.edit })).toHaveAttribute("href", `${ROUTES.ADMIN.BLOG}/pricing`)
+    expect(screen.getByRole("menuitem", { name: labels.actions.view })).toHaveAttribute("href", `${ROUTES.BLOG.INDEX}/pricing`)
+    expect(screen.getByRole("menuitem", { name: labels.actions.view })).toHaveAttribute("target", "_blank")
   })
 
   it("copies a post's link and says when the browser refuses", async () => {
     const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValueOnce().mockRejectedValueOnce(new Error("denied"))
-    const user = userEvent.setup()
-    renderBlog()
+    const { user } = await renderBlog()
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } })
 
-    await user.click(within(await openMenu({ title: "Launch notes", user })).getByRole("menuitem", { name: labels.actions.copyLink }))
+    await openMenu({ title: "Launch notes", user })
+    await user.click(screen.getByRole("menuitem", { name: labels.actions.copyLink }))
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(labels.actions.copied)
     })
 
-    expect(writeText).toHaveBeenCalledWith(new URL("/blog/launch", globalThis.location.origin).href)
+    expect(writeText).toHaveBeenCalledWith(new URL(`${ROUTES.BLOG.INDEX}/launch`, globalThis.location.origin).href)
 
-    await user.click(within(await openMenu({ title: "Launch notes", user })).getByRole("menuitem", { name: labels.actions.copyLink }))
+    await openMenu({ title: "Launch notes", user })
+    await user.click(screen.getByRole("menuitem", { name: labels.actions.copyLink }))
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(labels.actions.copyFailed)
     })
@@ -173,19 +172,13 @@ describe("admin blog", () => {
 
 describe("admin blog export", () => {
   it("exports the posts with their title, languages and dates as the table names them", async () => {
-    vi.mocked(downloadFile).mockReset().mockReturnValue()
-    renderBlog()
+    vi.mocked(downloadFile).mockReturnValue()
+    const { user } = await renderBlog()
 
-    await userEvent.click(screen.getByRole("button", { name: gridMessages.toolbar.export }))
-
-    await waitFor(() => {
-      expect(downloadFile).toHaveBeenCalledOnce()
-    })
-
-    expect(vi.mocked(downloadFile).mock.calls[0]?.[0].content.split("\r\n").slice(0, 3)).toStrictEqual([
-      `${BYTE_ORDER_MARK}${[headers.post, headers.languages, headers.published, headers.updated].join(",")}`,
+    await expect(exportedLines(user)).resolves.toStrictEqual([
+      [headers.post, headers.languages, headers.published, headers.updated].join(","),
       ["Pricing", "en-US de-DE pl-PL", PRICING.date.toISOString(), "2026-11-20T00:00:00.000Z"].join(","),
-      ["Launch notes", "en-US", LAUNCH.date.toISOString(), ""].join(","),
+      ["Launch notes", I18N.SUPPORTED_LOCALE.EN_US, LAUNCH.date.toISOString(), ""].join(","),
     ])
   })
 })
@@ -193,7 +186,7 @@ describe("admin blog export", () => {
 describe("admin blog skeleton", () => {
   it("renders the skeleton of the blog page", () => {
     const page = markupOf(<AdminBlogPending />)
-    const { container } = renderWithRouter({ router: createTestRouter({ path: "/admin/blog", routeTree }), ui: <AdminPending /> })
+    const { container } = renderWithRouter({ router: createTestRouter({ path: ROUTES.ADMIN.BLOG, routeTree }), ui: <AdminPending /> })
 
     expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1)
     expect(busyMarkup(container)).toBe(page)
@@ -201,7 +194,10 @@ describe("admin blog skeleton", () => {
 
   it("renders the skeleton of the post editor", () => {
     const page = markupOf(<AdminPostEditorPending />)
-    const { container } = renderWithRouter({ router: createTestRouter({ path: "/admin/blog/notes", routeTree }), ui: <AdminPending /> })
+    const { container } = renderWithRouter({
+      router: createTestRouter({ path: `${ROUTES.ADMIN.BLOG}/notes`, routeTree }),
+      ui: <AdminPending />,
+    })
 
     expect(busyMarkup(container)).toBe(page)
   })

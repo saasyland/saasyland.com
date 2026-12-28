@@ -1,23 +1,24 @@
 import { globSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
-import { TAILWIND_STYLESHEET } from "~/src/integrations/tailwindcss/tailwindcss.constants"
-import { type ClassToken, type TailwindDesign, classTokensIn, loadTailwindDesign } from "~/src/integrations/tailwindcss/tailwindcss.design"
+import { TAILWINDCSS } from "~/src/integrations/tailwindcss/tailwindcss.constants"
+import { classTokensIn, loadTailwindDesign } from "~/src/integrations/tailwindcss/tailwindcss.design"
+import type { Tailwindcss } from "~/src/integrations/tailwindcss/tailwindcss.types"
 
-const siteDesign = await loadTailwindDesign(TAILWIND_STYLESHEET)
+const siteDesign = await loadTailwindDesign(TAILWINDCSS.STYLESHEET)
 const videoDesign = await loadTailwindDesign("./remotion/src/styles.css")
 
 const APPLY_RULE = /@apply\s(?<classes>[^;]*);/gu
 const MDX_CLASS_NAME = /className="(?<classes>[^"]*)"/gu
 const STRING = /"(?<classes>[^"\n]*)"/gu
 
-interface ClassSource {
-  readonly design: TailwindDesign
-  readonly files: string
-  readonly pattern: RegExp
-}
-
-const problemsOf = ({ design, tokens }: { readonly design: TailwindDesign; readonly tokens: readonly ClassToken[] }): string[] => {
+const problemsOf = ({
+  design,
+  tokens,
+}: {
+  readonly design: Tailwindcss["design"]
+  readonly tokens: readonly Tailwindcss["classToken"][]
+}): string[] => {
   const fixes = design.fixesIn(tokens).map(({ canonical, text }) => `write ${text} as ${canonical}`)
 
   if (design.isClassList(tokens)) {
@@ -27,7 +28,15 @@ const problemsOf = ({ design, tokens }: { readonly design: TailwindDesign; reado
   return fixes
 }
 
-const problemsIn = ({ design, files, pattern }: ClassSource): string[] =>
+const problemsIn = ({
+  design,
+  files,
+  pattern,
+}: {
+  readonly design: Tailwindcss["design"]
+  readonly files: string
+  readonly pattern: RegExp
+}): string[] =>
   globSync(files).flatMap((file) =>
     Array.from(readFileSync(file, "utf8").matchAll(pattern), ({ groups }) => classTokensIn(groups?.["classes"] ?? ""))
       .flatMap((tokens) => problemsOf({ design, tokens }))

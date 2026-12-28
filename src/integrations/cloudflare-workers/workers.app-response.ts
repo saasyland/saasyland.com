@@ -12,15 +12,9 @@ import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
 import { resolveLocale } from "~/src/integrations/use-intl/i18n.middleware"
 import { isPagePath, localeOfPath } from "~/src/integrations/use-intl/i18n.paths"
 
-import {
-  CACHE_CONTROL,
-  CACHE_CONTROL_HEADER,
-  CONTENT_TYPE,
-  HTTP_METHOD,
-  HTTP_STATUS,
-  SECURITY_HEADER,
-} from "~/src/modules/_core/constants/api"
-import { DOCUMENT_FILE_NAME, IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/modules/_core/constants/static-files"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { SECURITY } from "~/src/modules/_core/constants/security"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
 import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
 
 import { attemptAsync } from "~/src/lib/errors/result"
@@ -33,15 +27,15 @@ const startHandler = createStartHandler(defaultStreamHandler)
 
 const serveImmutableFile = async (request: Request): Promise<Response> => {
   const file = await env.ASSETS.fetch(request)
-  if (file.status === HTTP_STATUS.NOT_FOUND) {
+  if (file.status === HTTP.STATUS.NOT_FOUND) {
     return emptyResponse({
-      headers: { [CACHE_CONTROL_HEADER]: CACHE_CONTROL.NO_STORE, "Content-Type": withUtf8Charset(CONTENT_TYPE.PLAIN_TEXT) },
-      status: HTTP_STATUS.NOT_FOUND,
+      headers: { [HTTP.HEADER.CACHE_CONTROL]: HTTP.CACHE_CONTROL.NO_STORE, "Content-Type": withUtf8Charset(HTTP.CONTENT_TYPE.PLAIN_TEXT) },
+      status: HTTP.STATUS.NOT_FOUND,
     })
   }
 
   const response = new Response(file.body, file)
-  response.headers.delete(SECURITY_HEADER.CONTENT_SECURITY_POLICY)
+  response.headers.delete(SECURITY.HEADER.CONTENT_SECURITY_POLICY)
 
   return response
 }
@@ -50,19 +44,19 @@ const findPrerenderedPage = (request: Request): Promise<Response> => {
   const url = new URL(request.url)
 
   if (isPagePath(url.pathname) && shouldPrerender({ path: url.pathname })) {
-    const method = isReadRequest(request) ? request.method : HTTP_METHOD.GET
-    url.pathname = `${url.pathname === ROUTES.HOME ? "" : url.pathname}/${DOCUMENT_FILE_NAME}`
+    const method = isReadRequest(request) ? request.method : HTTP.METHOD.GET
+    url.pathname = `${url.pathname === ROUTES.HOME ? "" : url.pathname}/${STATIC_FILES.DOCUMENT_FILE_NAME}`
 
     return env.ASSETS.fetch(new Request(url, { headers: request.headers, method }))
   }
 
-  return Promise.resolve(emptyResponse({ status: HTTP_STATUS.NOT_FOUND }))
+  return Promise.resolve(emptyResponse({ status: HTTP.STATUS.NOT_FOUND }))
 }
 
 const render = async (request: Request): Promise<Response> => {
   const page = await findPrerenderedPage(request)
   if (isHtmlDocument(page) && !isReadRequest(request)) {
-    return emptyResponse({ headers: { Location: request.url }, status: HTTP_STATUS.SEE_OTHER })
+    return emptyResponse({ headers: { Location: request.url }, status: HTTP.STATUS.SEE_OTHER })
   }
 
   const nonce = createNonce()
@@ -73,7 +67,7 @@ const render = async (request: Request): Promise<Response> => {
   }
 
   const policy = documentPolicy({ frameSources: [polarCheckoutOrigin(env.POLAR_SERVER)], nonce })
-  response.headers.set(SECURITY_HEADER.CONTENT_SECURITY_POLICY, policy)
+  response.headers.set(SECURITY.HEADER.CONTENT_SECURITY_POLICY, policy)
 
   return response
 }
@@ -81,7 +75,7 @@ const render = async (request: Request): Promise<Response> => {
 const serveRequest = async (request: Request): Promise<Response> => {
   const url = new URL(request.url)
 
-  if (IMMUTABLE_FILE_PATH_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
+  if (STATIC_FILES.IMMUTABLE_PATH_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
     return serveImmutableFile(request)
   }
 

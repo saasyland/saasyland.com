@@ -9,7 +9,7 @@ import { LicenseTiers } from "~/src/presentation/components/custom/app/license/l
 const route = getRouteApi("/app/license")
 
 export const OfferedTiers = (): JSX.Element => {
-  const hasChosenTier = route.useSearch({ select: ({ tier = "" }) => tier !== "" })
+  const hasChosenTier = route.useSearch({ select: ({ tier }) => Boolean(tier) })
 
   if (hasChosenTier) {
     return <ComparedTiers />

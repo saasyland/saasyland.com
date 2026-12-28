@@ -2,29 +2,24 @@ import type { JSX, ReactNode } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { LICENSE_ACTIVATION_LIMITS } from "~/src/modules/license/license.constants"
+import { REFUND_TERMS } from "~/src/modules/_core/constants/refund-terms"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { refundEligibilityValues } from "~/src/modules/license/license.refunds"
 import type { License } from "~/src/modules/license/license.types"
 
-import { USER_LICENSE_DETAILS } from "~/src/data/license"
-import { REFUND_TERMS } from "~/src/data/refunds"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { OpenedLessonName } from "~/src/presentation/components/custom/admin/courses/opened-lesson-name"
 import { DetailRow } from "~/src/presentation/components/custom/admin/detail-row"
 import { LicenseMachines } from "~/src/presentation/components/custom/admin/users/license-machines"
 
-type UserLicenseDetail = (typeof USER_LICENSE_DETAILS)[number]
-
-type LicenseView = NonNullable<License["userLicense"]>
-
-export const UserLicenseDetails = ({ license }: { readonly license: LicenseView }): JSX.Element => {
+export const UserLicenseDetails = ({ license }: { readonly license: NonNullable<License["userLicense"]> }): JSX.Element => {
   const t = useTranslations()
-
-  const dateTime = (value: Date): string => t("dates.dateTime", { value })
+  const format = useFormat()
 
   const firstTime = (value: License["select"]["activatedAt"]): string => {
     if (value) {
-      return dateTime(value)
+      return format.date({ value })
     }
 
     return t("pages.admin.users.license.never")
@@ -32,17 +27,21 @@ export const UserLicenseDetails = ({ license }: { readonly license: LicenseView 
 
   const consent = (value: License["select"]["withdrawalConsentAt"]): string => {
     if (value) {
-      return t("pages.admin.users.license.consent.given", { date: dateTime(value) })
+      return t("pages.admin.users.license.consent.given", { date: format.date({ value }) })
     }
 
     return t("pages.admin.users.license.consent.notRecorded")
   }
 
-  const refundTerms = (refund: LicenseView["refund"]): string => {
+  const refundTerms = (refund: NonNullable<License["userLicense"]>["refund"]): string => {
     if (refund) {
       const { date, ...use } = refundEligibilityValues(refund)
 
-      return t(`pages.admin.users.license.refund.${refund.kind}`, { ...use, date: dateTime(date), days: REFUND_TERMS.WITHDRAWAL_DAYS })
+      return t(`pages.admin.users.license.refund.${refund.kind}`, {
+        ...use,
+        date: format.date({ value: date }),
+        days: REFUND_TERMS.WITHDRAWAL_DAYS,
+      })
     }
 
     return t("pages.admin.users.license.refund.inactive")
@@ -52,7 +51,7 @@ export const UserLicenseDetails = ({ license }: { readonly license: LicenseView 
     if (license.lessonOpenedAt && license.openedLessonId) {
       return (
         <span className="flex flex-col items-end gap-0.5">
-          <span>{dateTime(license.lessonOpenedAt)}</span>
+          <span>{format.date({ value: license.lessonOpenedAt })}</span>
           <OpenedLessonName lessonId={license.openedLessonId} />
         </span>
       )
@@ -61,12 +60,12 @@ export const UserLicenseDetails = ({ license }: { readonly license: LicenseView 
     return firstTime(license.lessonOpenedAt)
   }
 
-  const values: Record<UserLicenseDetail, ReactNode> = {
+  const values: Record<(typeof LICENSE.USER_DETAILS)[number], ReactNode> = {
     firstActivation: firstTime(license.activatedAt),
     firstDownload: firstTime(license.deliveredAt),
     firstLesson: firstLesson(),
-    machineLimit: t("pages.admin.users.license.machines", { count: LICENSE_ACTIVATION_LIMITS[license.tier] }),
-    purchasedAt: dateTime(license.purchaseCreatedAt),
+    machineLimit: t("pages.admin.users.license.machines", { count: LICENSE.ACTIVATION_LIMITS[license.tier] }),
+    purchasedAt: format.date({ value: license.purchaseCreatedAt }),
     status: t(`pages.admin.users.license.status.${license.status}`),
     tier: t(`components.custom.pricing.tiers.${license.tier}.name`),
     withdrawalConsent: consent(license.withdrawalConsentAt),
@@ -75,7 +74,7 @@ export const UserLicenseDetails = ({ license }: { readonly license: LicenseView 
   return (
     <div className="flex flex-col gap-4">
       <dl className="divide-y divide-border text-sm">
-        {USER_LICENSE_DETAILS.map((detail) => (
+        {LICENSE.USER_DETAILS.map((detail) => (
           <DetailRow key={detail} term={t(`pages.admin.users.license.details.${detail}`)}>
             {values[detail]}
           </DetailRow>

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { DEPENDENCIES } from "~/src/modules/_core/constants/dependencies"
+
 import { pruneProject } from "~/src/lib/features/prune-references"
-import { PACKAGE_FILE, pruneScripts, referencesOf, scriptsOf } from "~/src/lib/features/prune-scripts"
+import { pruneScripts, referencesOf, scriptsOf } from "~/src/lib/features/prune-scripts"
 
 const CONFIG = "src/integrations/fumadocs/fumadocs.config.ts"
 const CHECK = "src/lib/checks/check-content.ts"
@@ -28,7 +30,7 @@ const prunedProject = (sources: Readonly<Record<string, string>>): ReturnType<ty
     read: (file) => sources[file] ?? "",
   })
 
-describe("referencesOf", () => {
+describe(referencesOf, () => {
   it("names every word as a file of the package's directory, reading the value of an option or an assignment", () => {
     expect(referencesOf({ directory: ".", step: `fumadocs-mdx ./${CONFIG} --out=.source` }).files).toStrictEqual([
       "fumadocs-mdx",
@@ -53,7 +55,7 @@ describe("referencesOf", () => {
   })
 })
 
-describe("pruneScripts", () => {
+describe(pruneScripts, () => {
   it("deletes the steps that name a deleted file and keeps the others in their order", () => {
     expect(prunedScripts({ scripts: { check: `bun run lint && bun ${CHECK} && vp check`, lint: "vp lint" } })).toStrictEqual({
       check: "bun run lint && vp check",
@@ -111,16 +113,16 @@ describe("pruneScripts", () => {
 describe("pruneProject: package scripts", () => {
   it("prunes the scripts of every package.json it keeps, and only the ones that change", () => {
     const { sources } = prunedProject({
-      [PACKAGE_FILE]: manifest({ check: `bun ${CHECK}`, lint: "vp lint" }),
-      [`remotion/${PACKAGE_FILE}`]: manifest({ check: `bun ${CHECK}` }),
+      [DEPENDENCIES.FILE.PACKAGE_JSON]: manifest({ check: `bun ${CHECK}`, lint: "vp lint" }),
+      [`remotion/${DEPENDENCIES.FILE.PACKAGE_JSON}`]: manifest({ check: `bun ${CHECK}` }),
     })
 
-    expect(sources).toStrictEqual(new Map([[PACKAGE_FILE, manifest({ lint: "vp lint" })]]))
+    expect(sources).toStrictEqual(new Map([[DEPENDENCIES.FILE.PACKAGE_JSON, manifest({ lint: "vp lint" })]]))
   })
 
   it("reports a step it cannot prune at the line and column of its script", () => {
-    const { problems } = prunedProject({ [PACKAGE_FILE]: manifest({ check: `bun ${CHECK} || true` }) })
+    const { problems } = prunedProject({ [DEPENDENCIES.FILE.PACKAGE_JSON]: manifest({ check: `bun ${CHECK} || true` }) })
 
-    expect(problems.map(({ column, file, line }) => `${file}:${line}:${column}`)).toStrictEqual([`${PACKAGE_FILE}:4:5`])
+    expect(problems.map(({ column, file, line }) => `${file}:${line}:${column}`)).toStrictEqual([`${DEPENDENCIES.FILE.PACKAGE_JSON}:4:5`])
   })
 })

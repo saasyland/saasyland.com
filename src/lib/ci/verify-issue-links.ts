@@ -1,31 +1,18 @@
 import process from "node:process"
-import * as zod from "zod"
 
-import { GITHUB_REPOSITORY } from "~/src/integrations/github/github.constants"
-import { openPullRequestOf, queuedPullRequestOf } from "~/src/integrations/github/github.refs"
+import { GITHUB } from "~/src/integrations/github/github.constants"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { CI } from "~/src/modules/_core/constants/ci"
+import { GIT_HOOKS } from "~/src/modules/_core/constants/git-hooks"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import type { Ci } from "~/src/modules/_core/types/ci"
+import { ciZodSchemas } from "~/src/modules/_core/zod/ci"
 
 import { queryRepository } from "~/src/lib/ci/github-api"
 import { decodeJson } from "~/src/lib/encoding/decode-json"
 import { subjectOf } from "~/src/lib/git-hooks/commit-rules"
-import {
-  BRANCH_FORMAT,
-  ISSUE_LINKS_DOCS,
-  type IssueReference,
-  footerReferences,
-  namedBranch,
-  referenceText,
-  titleReference,
-} from "~/src/lib/git-hooks/issue-links"
-import {
-  FAILURE_EXIT_CODE,
-  SUCCESS_EXIT_CODE,
-  SYSTEM_EXECUTABLE,
-  runCommand,
-  runProgramAsync,
-  systemExecutable,
-} from "~/src/lib/programs/executables"
+import { footerReferences, namedBranch, referenceText, titleReference } from "~/src/lib/git-hooks/issue-links"
+import { runCommand, runProgramAsync, systemExecutable } from "~/src/lib/programs/executables"
 
 const SHORT_COMMIT_LENGTH = 7
 const OPEN = "OPEN"
@@ -41,70 +28,26 @@ const PULL_REQUEST_QUERY = `query ($owner: String!, $name: String!, $number: Int
   }
 }`
 
-const environmentSchema = zod.object({
-  GITHUB_REF: zod
-    .string()
-    .transform((ref) => openPullRequestOf(ref) ?? queuedPullRequestOf(ref))
-    .pipe(zod.string()),
-})
-const closingIssueSchema = zod.object({ number: zod.number(), repository: zod.object({ name: zod.string() }), state: zod.string() })
-const commitSchema = zod.object({ commit: zod.object({ message: zod.string(), oid: zod.string() }) })
-const pullRequestSchema = zod.object({
-  closingIssuesReferences: zod.object({ nodes: zod.array(closingIssueSchema) }),
-  commits: zod.object({ nodes: zod.array(commitSchema), totalCount: zod.number() }),
-  headRefName: zod.string(),
-  title: zod.string(),
-})
-const responseSchema = zod.object({ data: zod.object({ repository: zod.object({ pullRequest: pullRequestSchema }) }) })
-const isPullRequestSchema = zod.stringbool()
-const noIssueSchema = zod.object({ status: zod.coerce.number().pipe(zod.literal([HTTP_STATUS.NOT_FOUND, HTTP_STATUS.GONE])) })
+const textOf = (footers: readonly Ci["resolvedReference"][]): string => footers.map(({ reference }) => referenceText(reference)).join(", ")
 
-export const REFERENCE_KIND = { ISSUE: "issue", PULL_REQUEST: "pull-request", UNREADABLE: "unreadable" } as const
-
-export type ReferenceKind = (typeof REFERENCE_KIND)[keyof typeof REFERENCE_KIND]
-
-export interface ResolvedReference {
-  readonly kind: ReferenceKind
-  readonly reference: IssueReference
-}
-
-export interface LinkedCommit {
-  readonly footers: readonly ResolvedReference[]
-  readonly oid: string
-  readonly title: string
-}
-
-export interface LinkedPullRequest {
-  readonly branch: string
-  readonly closingIssues: readonly IssueReference[]
-  readonly commits: readonly LinkedCommit[]
-  readonly title: string
-  readonly totalCommits: number
-}
-
-export interface IssueLinksResult {
-  readonly message: string
-  readonly passed: boolean
-}
-
-const textOf = (footers: readonly ResolvedReference[]): string => footers.map(({ reference }) => referenceText(reference)).join(", ")
-
-const footerProblems = ({ footers, name }: { readonly footers: readonly ResolvedReference[]; readonly name: string }): string[] => {
+const footerProblems = ({ footers, name }: { readonly footers: readonly Ci["resolvedReference"][]; readonly name: string }): string[] => {
   const problems: string[] = []
-  const pullRequests = textOf(footers.filter(({ kind }) => kind === REFERENCE_KIND.PULL_REQUEST))
-  const missing = textOf(
-    footers.filter(({ kind, reference }) => kind === REFERENCE_KIND.UNREADABLE && reference.repository === GITHUB_REPOSITORY.NAME),
+  const pullRequests = footers.filter(({ kind }) => kind === CI.REFERENCE_KIND.PULL_REQUEST)
+  const [pullRequest] = pullRequests
+  const missing = footers.filter(
+    ({ kind, reference }) => kind === CI.REFERENCE_KIND.UNREADABLE && reference.repository === GITHUB.REPOSITORY.NAME,
   )
+  const [missingIssue] = missing
 
-  if (pullRequests !== "") {
-    problems.push(`${name} names ${pullRequests} in a Refs footer, a pull request: name the issue it works on instead.`)
+  if (pullRequest) {
+    problems.push(`${name} names ${textOf(pullRequests)} in a Refs footer, a pull request: name the issue it works on instead.`)
   }
 
-  if (missing !== "") {
-    problems.push(`${name} names ${missing} in a Refs footer, which is no issue of this repository.`)
+  if (missingIssue) {
+    problems.push(`${name} names ${textOf(missing)} in a Refs footer, which is no issue of this repository.`)
   }
 
-  if (problems.length === 0 && !footers.some(({ kind }) => kind === REFERENCE_KIND.ISSUE)) {
+  if (problems.length === 0 && !footers.some(({ kind }) => kind === CI.REFERENCE_KIND.ISSUE)) {
     problems.push(
       `${name} names only ${textOf(footers)}, in repositories this check cannot read: add a Refs footer for an issue of this repository too.`,
     )
@@ -113,7 +56,7 @@ const footerProblems = ({ footers, name }: { readonly footers: readonly Resolved
   return problems
 }
 
-const commitProblems = ({ footers, oid, title }: LinkedCommit): string[] => {
+const commitProblems = ({ footers, oid, title }: Ci["linkedCommit"]): string[] => {
   const name = `Commit ${oid.slice(0, SHORT_COMMIT_LENGTH)} "${title}"`
   const [firstFooter] = footers
   const titled = titleReference(title)
@@ -135,7 +78,7 @@ const commitProblems = ({ footers, oid, title }: LinkedCommit): string[] => {
   return problems
 }
 
-const issueOf = ({ branch, closingIssues, title }: LinkedPullRequest): IssueReference | undefined => {
+const issueOf = ({ branch, closingIssues, title }: Ci["linkedPullRequest"]): Ci["issueReference"] | undefined => {
   const named = namedBranch(branch)
   const titled = titleReference(title)
   const [firstIssue] = closingIssues
@@ -144,12 +87,12 @@ const issueOf = ({ branch, closingIssues, title }: LinkedPullRequest): IssueRefe
     closingIssues.find(({ issue }) => issue === named?.issue) ??
     closingIssues.find((closed) => referenceText(closed) === referenceText(titled)) ??
     firstIssue ??
-    (named && { issue: named.issue, repository: GITHUB_REPOSITORY.NAME }) ??
+    (named && { issue: named.issue, repository: GITHUB.REPOSITORY.NAME }) ??
     titled
   )
 }
 
-const descriptionProblems = (pullRequest: LinkedPullRequest): string[] => {
+const descriptionProblems = (pullRequest: Ci["linkedPullRequest"]): string[] => {
   const { branch, closingIssues, title } = pullRequest
   const [firstIssue] = closingIssues
   const named = namedBranch(branch)
@@ -163,7 +106,7 @@ const descriptionProblems = (pullRequest: LinkedPullRequest): string[] => {
 
   if (!named) {
     problems.push(
-      `The branch ${branch} is not named ${BRANCH_FORMAT}, such as fix/1113-sonarqube-link: rename it and open the pull request again, because GitHub closes one whose branch is renamed.`,
+      `The branch ${branch} is not named ${GIT_HOOKS.BRANCH_FORMAT}, such as fix/1113-sonarqube-link: rename it and open the pull request again, because GitHub closes one whose branch is renamed.`,
     )
   }
 
@@ -182,7 +125,7 @@ const descriptionProblems = (pullRequest: LinkedPullRequest): string[] => {
   return problems
 }
 
-export const checkIssueLinks = (pullRequest: LinkedPullRequest): IssueLinksResult => {
+export const checkIssueLinks = (pullRequest: Ci["linkedPullRequest"]) => {
   const { commits, totalCommits } = pullRequest
   const unlinkedCommits = commits.flatMap((commit) => commitProblems(commit))
   const problems = [...descriptionProblems(pullRequest), ...unlinkedCommits]
@@ -197,41 +140,44 @@ export const checkIssueLinks = (pullRequest: LinkedPullRequest): IssueLinksResul
     problems.push(`It has ${totalCommits} commits, and this check reads ${commits.length}: squash the branch into one commit.`)
   }
 
-  const listed = problems.map((problem) => `  - ${problem}`).join("\n")
+  const [firstProblem] = problems
 
-  if (listed !== "") {
-    return { message: `This pull request is not linked to its issue:\n${listed}\nSee ${ISSUE_LINKS_DOCS}`, passed: false }
+  if (firstProblem) {
+    const listed = problems.map((problem) => `  - ${problem}`).join("\n")
+
+    return { message: `This pull request is not linked to its issue:\n${listed}\nSee ${GIT_HOOKS.ISSUE_LINKS_DOCS}`, passed: false }
   }
 
   return { message: "This pull request, its branch and each of its commits name the issue that it closes.", passed: true }
 }
 
-const kindOf = ({ issue, repository }: IssueReference): ReferenceKind => {
+const kindOf = ({ issue, repository }: Ci["issueReference"]): Ci["referenceKind"] => {
   const { status, stdout } = runCommand({
-    args: ["api", `repos/${GITHUB_REPOSITORY.OWNER}/${repository}/issues/${issue}`, "--jq", 'has("pull_request")'],
+    args: ["api", `repos/${GITHUB.REPOSITORY.OWNER}/${repository}/issues/${issue}`, "--jq", 'has("pull_request")'],
     capture: true,
-    command: systemExecutable({ name: SYSTEM_EXECUTABLE.GH }),
+    command: systemExecutable({ name: PROGRAMS.SYSTEM.GH }),
   })
 
-  if (status === SUCCESS_EXIT_CODE) {
-    return isPullRequestSchema.parse(stdout.trim()) ? REFERENCE_KIND.PULL_REQUEST : REFERENCE_KIND.ISSUE
+  if (status === PROGRAMS.EXIT_CODE.SUCCESS) {
+    return ciZodSchemas.isPullRequest.parse(stdout.trim()) ? CI.REFERENCE_KIND.PULL_REQUEST : CI.REFERENCE_KIND.ISSUE
   }
 
   const [answer] = decodeJson(stdout)
-  if (noIssueSchema.safeParse(answer).success) {
-    return REFERENCE_KIND.UNREADABLE
+  if (ciZodSchemas.noIssue.safeParse(answer).success) {
+    return CI.REFERENCE_KIND.UNREADABLE
   }
 
   throw new Error(`GitHub did not say whether ${referenceText({ issue, repository })} is an issue. Run this check again.`)
 }
 
-const readPullRequest = async (number: string): Promise<LinkedPullRequest> => {
+const readPullRequest = async (number: string): Promise<Ci["linkedPullRequest"]> => {
   const answer = await queryRepository({
     number,
     query: PULL_REQUEST_QUERY,
-    repository: `${GITHUB_REPOSITORY.OWNER}/${GITHUB_REPOSITORY.NAME}`,
+    repository: `${GITHUB.REPOSITORY.OWNER}/${GITHUB.REPOSITORY.NAME}`,
   })
-  const { closingIssuesReferences, commits, headRefName, title } = responseSchema.parse(answer).data.repository.pullRequest
+  const { closingIssuesReferences, commits, headRefName, title } =
+    ciZodSchemas.verifyIssueLinksResponse.parse(answer).data.repository.pullRequest
 
   return {
     branch: headRefName,
@@ -241,7 +187,7 @@ const readPullRequest = async (number: string): Promise<LinkedPullRequest> => {
     commits: commits.nodes.map(({ commit: { message, oid } }) => ({
       footers: footerReferences(message).map((reference) => ({ kind: kindOf(reference), reference })),
       oid,
-      title: subjectOf(message),
+      title: subjectOf(message) ?? "",
     })),
     title,
     totalCommits: commits.totalCount,
@@ -249,7 +195,7 @@ const readPullRequest = async (number: string): Promise<LinkedPullRequest> => {
 }
 
 export const verifyIssueLinks = async (): Promise<void> => {
-  const environment = environmentSchema.parse(process.env)
+  const environment = ciZodSchemas.verifyIssueLinksEnvironment.parse(process.env)
   const { message, passed } = checkIssueLinks(await readPullRequest(environment.GITHUB_REF))
 
   console.log(message)
@@ -258,7 +204,7 @@ export const verifyIssueLinks = async (): Promise<void> => {
     return
   }
 
-  process.exitCode = FAILURE_EXIT_CODE
+  process.exitCode = PROGRAMS.EXIT_CODE.FAILURE
 }
 
 await runProgramAsync({ main: verifyIssueLinks, meta: import.meta })

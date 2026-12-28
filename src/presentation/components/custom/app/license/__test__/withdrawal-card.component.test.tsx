@@ -3,26 +3,25 @@ import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { createTranslator } from "use-intl"
 import { IntlProvider } from "use-intl/react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { FIRST_USE, LICENSE_TIER, REFUND_ELIGIBILITY } from "~/src/modules/license/license.constants"
+import { REFUND_TERMS } from "~/src/modules/_core/constants/refund-terms"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { type getWithdrawalContract, withdrawalContractQuery } from "~/src/modules/withdrawal/use-cases/get-withdrawal-contract"
 import type { submitWithdrawalMutation } from "~/src/modules/withdrawal/use-cases/submit-withdrawal"
-import { WITHDRAWAL_MUTATION_KEYS, WITHDRAWAL_QUERY_KEYS } from "~/src/modules/withdrawal/withdrawal.constants"
+import { WITHDRAWAL } from "~/src/modules/withdrawal/withdrawal.constants"
 import type { Withdrawal } from "~/src/modules/withdrawal/withdrawal.types"
 
-import { REFUND_TERMS } from "~/src/data/refunds"
-
 import { present } from "~/src/lib/testing/lib/present"
-import { renderWithRouter } from "~/src/lib/testing/lib/render"
+import { renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { WithdrawalCard } from "~/src/presentation/components/custom/app/license/withdrawal-card"
 
+import commonMessages from "~/messages/en-US/common.json"
 import pricingMessages from "~/messages/en-US/components.custom.pricing.json"
-import datesMessages from "~/messages/en-US/dates.json"
 import pageMessages from "~/messages/en-US/pages.withdrawal.json"
 
 const contractMock = vi.hoisted(() => vi.fn<() => ReturnType<typeof getWithdrawalContract>>())
@@ -34,28 +33,38 @@ vi.mock(import("~/src/modules/withdrawal/use-cases/get-withdrawal-contract"), as
   return { ...actual, withdrawalContractQuery: { ...actual.withdrawalContractQuery, queryFn: contractMock } }
 })
 vi.mock(import("~/src/modules/withdrawal/use-cases/submit-withdrawal"), () => ({
-  submitWithdrawalMutation: { mutationFn: submitMock, mutationKey: WITHDRAWAL_MUTATION_KEYS.SUBMIT },
+  submitWithdrawalMutation: { mutationFn: submitMock, mutationKey: WITHDRAWAL.MUTATION_KEYS.SUBMIT },
 }))
 
-const messages = getTestMessages("en-US")
+const messages = getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)
 const { card, form, receipt } = pageMessages
 const PURCHASED_AT = new Date("2026-11-10T09:30:00.000Z")
 const UNTIL = new Date("2026-11-24T09:30:00.000Z")
 const DELIVERED_AT = new Date("2026-11-11T16:20:00.000Z")
 const RECEIVED_AT = new Date("2026-11-12T12:00:00.000Z")
 
-const t = createTranslator({ formats: I18N.FORMATS, locale: "en-US", messages: pageMessages, timeZone: I18N.DEFAULT_TIMEZONE })
-const dates = createTranslator({ formats: I18N.FORMATS, locale: "en-US", messages: datesMessages, timeZone: I18N.DEFAULT_TIMEZONE })
+const t = createTranslator({
+  formats: I18N.FORMATS,
+  locale: I18N.SUPPORTED_LOCALE.EN_US,
+  messages: pageMessages,
+  timeZone: I18N.DEFAULT_TIMEZONE,
+})
+const dates = createTranslator({
+  formats: I18N.FORMATS,
+  locale: I18N.SUPPORTED_LOCALE.EN_US,
+  messages: commonMessages,
+  timeZone: I18N.DEFAULT_TIMEZONE,
+})
 const dateTime = (value: Date): string => dates("dateTime", { value })
 
 const contract = (overrides: Partial<Withdrawal["contract"]> = {}): Withdrawal["contract"] => ({
-  eligibility: { kind: REFUND_ELIGIBILITY.STATUTORY_WITHDRAWAL, until: UNTIL },
+  eligibility: { kind: LICENSE.REFUND_ELIGIBILITY.STATUTORY_WITHDRAWAL, until: UNTIL },
   email: "ada@example.test",
   name: "Ada Buyer",
   purchasedAt: PURCHASED_AT,
   receivedAt: undefined,
   reference: "SAASY-0042",
-  tier: LICENSE_TIER.CORE,
+  tier: LICENSE.TIER.CORE,
   ...overrides,
 })
 
@@ -65,7 +74,7 @@ const renderCard = (value: Withdrawal["contract"] | undefined) => {
   const view = renderWithRouter({
     queryClient,
     ui: (
-      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
+      <IntlProvider formats={I18N.FORMATS} locale={I18N.SUPPORTED_LOCALE.EN_US} messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
         <WithdrawalCard />
       </IntlProvider>
     ),
@@ -83,24 +92,23 @@ beforeEach(() => {
   submitMock.mockReset()
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
 describe("withdrawal card", () => {
   it.each([
     {
-      eligibility: { kind: REFUND_ELIGIBILITY.STATUTORY_WITHDRAWAL, until: UNTIL },
+      eligibility: { kind: LICENSE.REFUND_ELIGIBILITY.STATUTORY_WITHDRAWAL, until: UNTIL },
       text: t("card.terms.statutoryWithdrawal", { date: dateTime(UNTIL) }),
     },
-    { eligibility: { kind: REFUND_ELIGIBILITY.REFUNDABLE, until: UNTIL }, text: t("card.terms.refundable", { date: dateTime(UNTIL) }) },
     {
-      eligibility: { kind: REFUND_ELIGIBILITY.USED, usedAt: DELIVERED_AT, via: FIRST_USE.TEMPLATES },
-      text: t("card.terms.used", { date: dateTime(DELIVERED_AT), via: FIRST_USE.TEMPLATES }),
+      eligibility: { kind: LICENSE.REFUND_ELIGIBILITY.REFUNDABLE, until: UNTIL },
+      text: t("card.terms.refundable", { date: dateTime(UNTIL) }),
+    },
+    {
+      eligibility: { kind: LICENSE.REFUND_ELIGIBILITY.USED, usedAt: DELIVERED_AT, via: LICENSE.FIRST_USE.TEMPLATES },
+      text: t("card.terms.used", { date: dateTime(DELIVERED_AT), via: LICENSE.FIRST_USE.TEMPLATES }),
     },
 
     {
-      eligibility: { endedAt: UNTIL, kind: REFUND_ELIGIBILITY.EXPIRED },
+      eligibility: { endedAt: UNTIL, kind: LICENSE.REFUND_ELIGIBILITY.EXPIRED },
       text: t("card.terms.expired", { date: dateTime(UNTIL), days: REFUND_TERMS.WITHDRAWAL_DAYS }),
     },
   ] as const)("names the purchase and says what a withdrawal does now: $eligibility.kind", ({ eligibility, text }) => {
@@ -117,7 +125,7 @@ describe("withdrawal card", () => {
   })
 
   it("says that opening a paid lesson was the first use of the purchase", () => {
-    renderCard(contract({ eligibility: { kind: REFUND_ELIGIBILITY.USED, usedAt: DELIVERED_AT, via: FIRST_USE.LESSON } }))
+    renderCard(contract({ eligibility: { kind: LICENSE.REFUND_ELIGIBILITY.USED, usedAt: DELIVERED_AT, via: LICENSE.FIRST_USE.LESSON } }))
 
     expect(
       screen.getByText(
@@ -149,7 +157,7 @@ describe("withdrawal card", () => {
     await user.click(within(dialog).getByRole("button", { name: form.confirm }))
 
     await expect(within(dialog).findByRole("heading", { level: 3, name: receipt.title })).resolves.toBeInTheDocument()
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: WITHDRAWAL_QUERY_KEYS.ALL })
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: WITHDRAWAL.QUERY_KEYS.ALL })
 
     await waitFor(() => {
       expect(screen.getByRole("status", { hidden: true })).toHaveTextContent(t("card.received", { submittedAt: dateTime(RECEIVED_AT) }))

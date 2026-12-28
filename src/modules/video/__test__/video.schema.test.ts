@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { paginationZodSchemas } from "~/src/modules/_core/zod/pagination"
 import type { Video } from "~/src/modules/video/video.types"
 import { videoZodSchemas } from "~/src/modules/video/video.zod"
 
 const VIDEO_ID = "0195a2b4-6c8d-7e9f-8a0b-1c2d3e4f5a6b"
 
 const registration = (overrides: Partial<Video["registerVideo"]> = {}): Video["registerVideo"] => ({
-  captionLocales: ["en-US"],
+  captionLocales: [I18N.SUPPORTED_LOCALE.EN_US],
   durationMs: 754_000,
   height: 1080,
   id: VIDEO_ID,
@@ -32,8 +35,8 @@ describe("video schema", () => {
   })
 
   it("validates admin inputs", () => {
-    expect(videoZodSchemas.getVideos.parse({})).toStrictEqual({ pageIndex: 0, pageSize: 10 })
-    expect(videoZodSchemas.deleteVideo.safeParse({ videoId: "" }).success).toBe(false)
-    expect(videoZodSchemas.getVideoPlayback.safeParse({ videoId: VIDEO_ID }).success).toBe(true)
+    expect(paginationZodSchemas.pagination.parse({})).toStrictEqual({ pageIndex: 0, pageSize: 10 })
+    expect(videoZodSchemas.videoIdInput.safeParse({ videoId: "" }).success).toBe(false)
+    expect(videoZodSchemas.videoIdInput.safeParse({ videoId: VIDEO_ID }).success).toBe(true)
   })
 })

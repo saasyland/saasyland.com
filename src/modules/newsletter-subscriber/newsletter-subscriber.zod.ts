@@ -1,54 +1,43 @@
 import * as zod from "zod"
 
-import { emailSchema } from "~/src/integrations/better-auth/auth.zod"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { choiceOf, paginationSchema, searchTextField, sortingOf } from "~/src/modules/_core/utils/pagination"
-import { periodSchema } from "~/src/modules/_core/utils/time-series"
-import { dateRangeField, localeField } from "~/src/modules/_core/utils/zod-fields"
-import {
-  NEWSLETTER_SOURCES,
-  NEWSLETTER_STATUSES,
-  NEWSLETTER_SUBSCRIBER_SORT_COLUMNS,
-  NEWSLETTER_TOKEN_LENGTH,
-} from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import type { ColumnFields } from "~/src/modules/_core/types/column-fields"
+import { fieldsZodSchemas } from "~/src/modules/_core/zod/fields"
+import { paginationZodSchemas } from "~/src/modules/_core/zod/pagination"
+import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import type { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
 
-const tokenField = zod.string().length(NEWSLETTER_TOKEN_LENGTH, { error: "tokenInvalid" })
-
-const subscribeToNewsletter = zod.object({
-  email: emailSchema,
-  locale: localeField,
-  source: zod.enum(NEWSLETTER_SOURCES).optional(),
-})
+const subscribeToNewsletter = authZodSchemas.emailForm.extend({
+  locale: fieldsZodSchemas.locale,
+  source: zod.enum(NEWSLETTER_SUBSCRIBER.SOURCES).optional(),
+} satisfies ColumnFields<typeof newsletterSubscriber>)
 
 const tokenInput = zod.object({
-  token: tokenField,
+  token: zod.string().length(NEWSLETTER_SUBSCRIBER.TOKEN_LENGTH, { error: "tokenInvalid" }),
 })
 
-const setNewsletterSubscription = zod.object({
-  isSubscribed: zod.boolean(),
-  locale: localeField,
-})
+const setNewsletterSubscription = zod
+  .object({ locale: fieldsZodSchemas.locale } satisfies ColumnFields<typeof newsletterSubscriber>)
+  .extend({ isSubscribed: zod.boolean() })
 
 const subscriberFilters = zod.object({
-  createdAt: dateRangeField.optional(),
-  locale: zod.array(choiceOf(I18N.SUPPORTED_LOCALES)).max(I18N.SUPPORTED_LOCALES.length).optional(),
-  source: zod.array(choiceOf(NEWSLETTER_SOURCES)).max(NEWSLETTER_SOURCES.length).optional(),
-  status: zod.array(choiceOf(NEWSLETTER_STATUSES)).max(NEWSLETTER_STATUSES.length).optional(),
-  subscribedAt: dateRangeField.optional(),
+  createdAt: fieldsZodSchemas.dateRange.optional(),
+  locale: paginationZodSchemas.choicesFilter(I18N.SUPPORTED_LOCALES).optional(),
+  source: paginationZodSchemas.choicesFilter(NEWSLETTER_SUBSCRIBER.SOURCES).optional(),
+  status: paginationZodSchemas.choicesFilter(NEWSLETTER_SUBSCRIBER.STATUSES).optional(),
+  subscribedAt: fieldsZodSchemas.dateRange.optional(),
 })
 
-const listNewsletterSubscribers = paginationSchema.extend({
+const listNewsletterSubscribers = paginationZodSchemas.gridRequest.extend({
   filters: subscriberFilters.default({}),
-  search: searchTextField.default(""),
-  sorting: sortingOf(NEWSLETTER_SUBSCRIBER_SORT_COLUMNS),
+  sorting: paginationZodSchemas.sorting(NEWSLETTER_SUBSCRIBER.SORT_COLUMNS),
 })
 
 export const newsletterSubscriberZodSchemas = {
-  confirmNewsletterSubscription: tokenInput,
-  getNewSubscribers: periodSchema,
   listNewsletterSubscribers,
   setNewsletterSubscription,
   subscribeToNewsletter,
-  unsubscribeFromNewsletter: tokenInput,
+  tokenInput,
 }

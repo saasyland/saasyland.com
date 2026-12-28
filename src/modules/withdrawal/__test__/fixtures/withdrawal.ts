@@ -1,7 +1,7 @@
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import { orderRow } from "~/src/modules/order/__test__/fixtures/order"
 import { order } from "~/src/modules/order/order.schema"
@@ -36,11 +36,11 @@ export const seedWithdrawalBuyers = async (): Promise<void> => {
   await db.delete(license)
   await db.delete(user)
   await db.insert(user).values([
-    { ...WITHDRAWAL_USERS.ADMIN, role: ROLE_CODES.ADMIN },
-    { ...WITHDRAWAL_USERS.BUYER, role: ROLE_CODES.CUSTOMER },
-    { ...WITHDRAWAL_USERS.NO_CONSENT, role: ROLE_CODES.CUSTOMER },
-    { ...WITHDRAWAL_USERS.REFUNDED, role: ROLE_CODES.CUSTOMER },
-    { ...WITHDRAWAL_USERS.VISITOR, role: ROLE_CODES.CUSTOMER },
+    { ...WITHDRAWAL_USERS.ADMIN, role: AUTH.ROLE.ADMIN },
+    { ...WITHDRAWAL_USERS.BUYER, role: AUTH.ROLE.CUSTOMER },
+    { ...WITHDRAWAL_USERS.NO_CONSENT, role: AUTH.ROLE.CUSTOMER },
+    { ...WITHDRAWAL_USERS.REFUNDED, role: AUTH.ROLE.CUSTOMER },
+    { ...WITHDRAWAL_USERS.VISITOR, role: AUTH.ROLE.CUSTOMER },
   ])
   await db.insert(license).values([
     {
@@ -48,7 +48,7 @@ export const seedWithdrawalBuyers = async (): Promise<void> => {
       polarCustomerId: "cus_buyer",
       polarOrderId: WITHDRAWAL_ORDERS.BUYER.id,
       purchaseCreatedAt: PURCHASED_AT,
-      tier: LICENSE_TIER.COMPLETE,
+      tier: LICENSE.TIER.COMPLETE,
       userId: WITHDRAWAL_USERS.BUYER.id,
       withdrawalConsentAt: PURCHASED_AT,
     },
@@ -57,7 +57,7 @@ export const seedWithdrawalBuyers = async (): Promise<void> => {
       polarCustomerId: "cus_no-consent",
       polarOrderId: WITHDRAWAL_ORDERS.NO_CONSENT.id,
       purchaseCreatedAt: PURCHASED_AT,
-      tier: LICENSE_TIER.CORE,
+      tier: LICENSE.TIER.CORE,
       userId: WITHDRAWAL_USERS.NO_CONSENT.id,
     },
     {
@@ -65,8 +65,8 @@ export const seedWithdrawalBuyers = async (): Promise<void> => {
       polarCustomerId: "cus_refunded",
       polarOrderId: WITHDRAWAL_ORDERS.REFUNDED.id,
       purchaseCreatedAt: PURCHASED_AT,
-      status: LICENSE_STATUS.REFUNDED,
-      tier: LICENSE_TIER.AGENCY,
+      status: LICENSE.STATUS.REFUNDED,
+      tier: LICENSE.TIER.AGENCY,
       userId: WITHDRAWAL_USERS.REFUNDED.id,
       withdrawalConsentAt: PURCHASED_AT,
     },

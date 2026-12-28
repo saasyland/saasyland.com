@@ -2,14 +2,14 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { useFileSize } from "~/src/hooks/use-file-size"
+import type { VideoUpload } from "~/src/modules/video-upload/video-upload.types"
+
+import { useFileSize } from "~/src/hooks/intl/use-file-size"
 
 import { Progress, ProgressLabel, ProgressValue } from "~/src/presentation/components/shadcn/progress"
 
-interface LessonVideoProgressProps {
+interface LessonVideoProgressProps extends Pick<VideoUpload["select"], "sizeBytes">, Pick<VideoUpload["local"], "uploadedBytes"> {
   readonly label: string
-  readonly sizeBytes: number
-  readonly uploadedBytes: number
 }
 
 export const LessonVideoProgress = ({ label, sizeBytes, uploadedBytes }: LessonVideoProgressProps): JSX.Element => {

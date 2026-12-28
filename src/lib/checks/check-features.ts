@@ -3,67 +3,63 @@ import { cpSync, existsSync, mkdirSync, mkdtempDisposableSync, readFileSync, sym
 import { tmpdir } from "node:os"
 import { join, posix } from "node:path"
 import process from "node:process"
-import * as zod from "zod"
+
+import { DEPENDENCIES } from "~/src/modules/_core/constants/dependencies"
+import { OPTIONAL_FEATURE } from "~/src/modules/_core/constants/optional-feature"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import type { Checks } from "~/src/modules/_core/types/checks"
+import type { OptionalFeature } from "~/src/modules/_core/types/optional-feature"
+import { checksZodSchemas } from "~/src/modules/_core/zod/checks"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
-import { FEATURE, FEATURES, FEATURE_SCENARIO, FEATURE_SCENARIOS, type Feature, type FeatureScenario } from "~/src/lib/features/features"
-import { type PruneProblem, pruneProject } from "~/src/lib/features/prune-references"
-import { PACKAGE_FILE, type ScriptReferences, referencesOf, scriptsOf, stepsOf } from "~/src/lib/features/prune-scripts"
-import {
-  FAILURE_EXIT_CODE,
-  SYSTEM_EXECUTABLE,
-  runCommand,
-  runProgram,
-  scriptArguments,
-  systemExecutable,
-} from "~/src/lib/programs/executables"
+import { pruneProject } from "~/src/lib/features/prune-references"
+import { referencesOf, scriptsOf, stepsOf } from "~/src/lib/features/prune-scripts"
+import { runCommand, runProgram, scriptArguments, systemExecutable } from "~/src/lib/programs/executables"
 
 const MESSAGES = "messages"
 const MESSAGE_EXTENSION = ".json"
 const GENERATED = ":(attr:linguist-generated)"
-const DEPENDENCIES = "node_modules"
+const INSTALLED_PACKAGES = "node_modules"
 const BINARIES = ".bin"
 const DERIVED_SCRIPTS = ["generate:cn", "generate:routes"]
 const TYPE_CHECK = ["run", "check:types"]
 const FORMAT = ["x", "vp", "fmt"]
 const TRANSLATION_CHECK = ["run", "check:i18n"]
 
-const scenarioSchema = zod.enum(FEATURE_SCENARIO)
-
-export interface FeatureRemoval {
+interface FeatureRemoval {
   readonly kept: readonly string[]
-  readonly problems: readonly PruneProblem[]
-  readonly removed: readonly Feature[]
+  readonly problems: readonly OptionalFeature["pruneProblem"][]
+  readonly removed: readonly OptionalFeature["name"][]
   readonly sources: ReadonlyMap<string, string>
 }
 
-export interface ProjectSource {
+interface ProjectSource {
   readonly generated: ReadonlySet<string>
   readonly read: (file: string) => string
 }
 
-export interface ScriptTargets {
-  readonly isBinary: (name: string) => boolean
-  readonly isGone: (file: string) => boolean
-}
-
-export const removedFeatures = (features: readonly Feature[]): Feature[] => {
+export const removedFeatures = (features: readonly OptionalFeature["name"][]): OptionalFeature["name"][] => {
   const removed = new Set(features)
-  const dependents = Object.values(FEATURE).filter(
-    (feature) => !removed.has(feature) && FEATURES[feature].requires.some((required) => removed.has(required)),
+  const dependents = Object.values(OPTIONAL_FEATURE.NAME).filter(
+    (feature) => !removed.has(feature) && OPTIONAL_FEATURE.LIST[feature].requires.some((required) => removed.has(required)),
   )
 
   return dependents.length === 0 ? features.toSorted(codeUnitOrder) : removedFeatures([...features, ...dependents])
 }
 
-export const isInFootprint = ({ features, file }: { readonly features: readonly Feature[]; readonly file: string }): boolean =>
-  features.some((feature) => FEATURES[feature].files.some((glob) => posix.matchesGlob(file, glob)))
+export const isInFootprint = ({
+  features,
+  file,
+}: {
+  readonly features: readonly OptionalFeature["name"][]
+  readonly file: string
+}): boolean => features.some((feature) => OPTIONAL_FEATURE.LIST[feature].files.some((glob) => posix.matchesGlob(file, glob)))
 
-export const removedNames = (features: readonly Feature[]): Map<string, string[]> =>
+export const removedNames = (features: readonly OptionalFeature["name"][]): Map<string, string[]> =>
   new Map(
     [
       ...Map.groupBy(
-        features.flatMap((feature) => Object.entries(FEATURES[feature].names ?? {})),
+        features.flatMap((feature) => Object.entries<readonly string[]>(OPTIONAL_FEATURE.LIST[feature].names)),
         ([file]) => file,
       ),
     ].map(([file, entries]) => [file, entries.flatMap(([, names]) => names)]),
@@ -93,7 +89,7 @@ export const featureRemoval = ({
   files,
   projectSource: { generated, read },
 }: {
-  readonly features: readonly Feature[]
+  readonly features: readonly OptionalFeature["name"][]
   readonly files: readonly string[]
   readonly projectSource: ProjectSource
 }): FeatureRemoval => {
@@ -112,27 +108,32 @@ export const featureRemoval = ({
   return { kept: kept.filter((file) => !pruned.deleted.has(file)), problems: pruned.problems, removed, sources: pruned.sources }
 }
 
-export const problemLines = (problems: readonly PruneProblem[]): string[] =>
+export const problemLines = (problems: readonly OptionalFeature["pruneProblem"][]): string[] =>
   problems.map(({ column, file, line, reason }) => `${file}:${line}:${column}: ${reason}`)
 
 export const danglingScripts = ({
   scriptTargets: { isBinary, isGone },
   source,
 }: {
-  readonly scriptTargets: ScriptTargets
+  readonly scriptTargets: Checks["scriptTargets"]
   readonly source: string
 }): string[] => {
   const scripts = scriptsOf(source)
   const steps = Object.entries(scripts).flatMap(([name, command]) =>
-    stepsOf(command).map((step): [string, ScriptReferences] => [name, referencesOf({ directory: ".", step })]),
+    stepsOf(command).map((step): [string, OptionalFeature["scriptReferences"]] => [name, referencesOf({ directory: ".", step })]),
   )
   const goneFiles = steps.flatMap(([name, { files }]) =>
-    files.filter((file) => isGone(file)).map((file) => `${PACKAGE_FILE}: \`${name}\` names ${file}, which the removed features delete`),
+    files
+      .filter((file) => isGone(file))
+      .map((file) => `${DEPENDENCIES.FILE.PACKAGE_JSON}: \`${name}\` names ${file}, which the removed features delete`),
   )
   const unknownRuns = steps.flatMap(([name, { runs }]) =>
     runs
       .filter((script) => !Object.hasOwn(scripts, script) && !isBinary(script))
-      .map((script) => `${PACKAGE_FILE}: \`${name}\` runs \`${script}\`, which is neither one of its scripts nor an installed binary`),
+      .map(
+        (script) =>
+          `${DEPENDENCIES.FILE.PACKAGE_JSON}: \`${name}\` runs \`${script}\`, which is neither one of its scripts nor an installed binary`,
+      ),
   )
 
   return [...goneFiles, ...unknownRuns]
@@ -140,7 +141,7 @@ export const danglingScripts = ({
 
 const gitFiles = ({ pathspecs, root }: { pathspecs: readonly string[]; root: string }): string[] => {
   const { stdout } = spawnSync(
-    systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }),
+    systemExecutable({ name: PROGRAMS.SYSTEM.GIT }),
     ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--deduplicate", "--", ...pathspecs],
     {
       cwd: root,
@@ -148,7 +149,7 @@ const gitFiles = ({ pathspecs, root }: { pathspecs: readonly string[]; root: str
     },
   )
 
-  return stdout.split("\0").filter((file) => file !== "" && existsSync(join(root, file)))
+  return stdout.split("\0").filter((file) => Boolean(file) && existsSync(join(root, file)))
 }
 
 interface ProjectCopy {
@@ -167,7 +168,7 @@ const copyProject = ({ copy, removal: { kept, sources }, root }: ProjectCopy): v
     writeFileSync(join(copy, file), source)
   }
 
-  symlinkSync(join(root, DEPENDENCIES), join(copy, DEPENDENCIES))
+  symlinkSync(join(root, INSTALLED_PACKAGES), join(copy, INSTALLED_PACKAGES))
 }
 
 const siteChecks = ({ copy, removal }: Omit<ProjectCopy, "root">): boolean =>
@@ -176,15 +177,18 @@ const siteChecks = ({ copy, removal }: Omit<ProjectCopy, "root">): boolean =>
   runCommand({ args: TYPE_CHECK, command: process.execPath, cwd: copy }).status === 0 &&
   runCommand({ args: TRANSLATION_CHECK, command: process.execPath, cwd: copy }).status === 0
 
-interface ScenarioCheck {
+const checkScenario = ({
+  files,
+  project,
+  root,
+  scenario,
+}: {
   readonly files: readonly string[]
   readonly project: ProjectSource
   readonly root: string
-  readonly scenario: FeatureScenario
-}
-
-const checkScenario = ({ files, project, root, scenario }: ScenarioCheck): boolean => {
-  const removal = featureRemoval({ features: FEATURE_SCENARIOS[scenario], files, projectSource: project })
+  readonly scenario: OptionalFeature["scenario"]
+}): boolean => {
+  const removal = featureRemoval({ features: OPTIONAL_FEATURE.SCENARIO_FEATURES[scenario], files, projectSource: project })
 
   console.log(
     `check:features ${scenario}: without ${removal.removed.join(", ")}; ${files.length - removal.kept.length} files deleted, ${removal.sources.size} files pruned, ${removal.problems.length} references left that cannot be pruned`,
@@ -194,40 +198,39 @@ const checkScenario = ({ files, project, root, scenario }: ScenarioCheck): boole
   const kept = new Set(removal.kept)
   const dangling = danglingScripts({
     scriptTargets: {
-      isBinary: (name) => existsSync(join(root, DEPENDENCIES, BINARIES, name)),
+      isBinary: (name) => existsSync(join(root, INSTALLED_PACKAGES, BINARIES, name)),
       isGone: (file) => projectFiles.has(file) && !kept.has(file),
     },
-    source: removal.sources.get(PACKAGE_FILE) ?? project.read(PACKAGE_FILE),
+    source: removal.sources.get(DEPENDENCIES.FILE.PACKAGE_JSON) ?? project.read(DEPENDENCIES.FILE.PACKAGE_JSON),
   })
 
-  const problems = [...problemLines(removal.problems), ...dangling].join("\n")
+  const problems = [...problemLines(removal.problems), ...dangling]
+  const [problem] = problems
 
-  if (problems !== "") {
-    console.error(problems)
+  if (problem) {
+    console.error(problems.join("\n"))
   }
 
   using copy = mkdtempDisposableSync(join(tmpdir(), `check-features-${scenario}-`))
   copyProject({ copy: copy.path, removal, root })
 
-  return siteChecks({ copy: copy.path, removal }) && problems === ""
+  return siteChecks({ copy: copy.path, removal }) && problems.length === 0
 }
 
 export const checkFeatures = (root = process.cwd()): void => {
-  const requested = scriptArguments().map((scenario) => scenarioSchema.parse(scenario))
+  const requested = scriptArguments().map((scenario) => checksZodSchemas.scenario.parse(scenario))
   const files = gitFiles({ pathspecs: [], root })
   const project: ProjectSource = {
     generated: new Set(gitFiles({ pathspecs: [GENERATED], root })),
     read: (file) => readFileSync(join(root, file), "utf8"),
   }
-  const scenarios = requested.length === 0 ? Object.values(FEATURE_SCENARIO) : requested
-  const failures = scenarios
-    .filter((scenario) => !checkScenario({ files, project, root, scenario }))
-    .map((scenario) => `in ${scenario}`)
-    .join(", ")
+  const scenarios = requested.length === 0 ? Object.values(OPTIONAL_FEATURE.SCENARIO) : requested
+  const failures = scenarios.filter((scenario) => !checkScenario({ files, project, root, scenario })).map((scenario) => `in ${scenario}`)
+  const [failure] = failures
 
-  if (failures !== "") {
-    console.error(`check:features: the site does not check ${failures}`)
-    process.exitCode = FAILURE_EXIT_CODE
+  if (failure) {
+    console.error(`check:features: the site does not check ${failures.join(", ")}`)
+    process.exitCode = PROGRAMS.EXIT_CODE.FAILURE
   }
 }
 

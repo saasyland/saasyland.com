@@ -1,10 +1,12 @@
 import { execFileSync } from "node:child_process"
 
-import { RELEASE_TAG } from "~/src/integrations/github/github.constants"
+import { GITHUB } from "~/src/integrations/github/github.constants"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/programs/executables"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
 
-export interface GitTag {
+import { systemExecutable } from "~/src/lib/programs/executables"
+
+interface GitTag {
   readonly commit: string
   readonly name: string
 }
@@ -18,7 +20,7 @@ const TAG_FIELD_SEPARATOR = "\t"
 const FIRST_SEQUENCE = 1
 
 const sequenceOn = ({ firstTag, name }: { readonly firstTag: string; readonly name: string }): number => {
-  const release = RELEASE_TAG.exec(name)?.groups
+  const release = GITHUB.RELEASE_TAG.exec(name)?.groups
 
   if (release?.["firstTag"] === firstTag) {
     return Number(release["sequence"] ?? FIRST_SEQUENCE)
@@ -28,9 +30,9 @@ const sequenceOn = ({ firstTag, name }: { readonly firstTag: string; readonly na
 }
 
 export const readTags = (cwd: string): GitTag[] =>
-  execFileSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), ["for-each-ref", TAG_FORMAT, TAG_REFS], { cwd, encoding: "utf8" })
+  execFileSync(systemExecutable({ name: PROGRAMS.SYSTEM.GIT }), ["for-each-ref", TAG_FORMAT, TAG_REFS], { cwd, encoding: "utf8" })
     .split("\n")
-    .filter((line) => line !== "")
+    .filter(Boolean)
     .map((line) => {
       const [commit = "", name = ""] = line.split(TAG_FIELD_SEPARATOR)
 
@@ -46,7 +48,7 @@ export const releaseTag = ({
   readonly deployedAt: Date
   readonly tags: readonly GitTag[]
 }): string => {
-  const released = tags.find((tag) => tag.commit === commit && RELEASE_TAG.test(tag.name))
+  const released = tags.find((tag) => tag.commit === commit && GITHUB.RELEASE_TAG.test(tag.name))
 
   if (released) {
     return released.name

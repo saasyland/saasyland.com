@@ -6,19 +6,20 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { bucketOf } from "~/src/integrations/drizzle-orm/drizzle.time-series"
 
-import { type TimePoint, pointsOf, previousTimeSeries, timeSeries } from "~/src/modules/_core/utils/time-series"
-import { USER_QUERY_KEYS } from "~/src/modules/user/user.constants"
+import type { TimeSeries } from "~/src/modules/_core/types/time-series"
+import { pointsOf, previousTimeSeries, timeSeries } from "~/src/modules/_core/utils/time-series"
+import { timeSeriesZodSchemas } from "~/src/modules/_core/zod/time-series"
+import { USER } from "~/src/modules/user/user.constants"
 import { user } from "~/src/modules/user/user.schema"
 import type { User } from "~/src/modules/user/user.types"
-import { userZodSchemas } from "~/src/modules/user/user.zod"
 
 import { totalOf } from "~/src/lib/collections/total"
 
-const signupsIn = (points: readonly TimePoint[]): number => totalOf({ rows: points, value: ({ value }) => value })
+const signupsIn = (points: readonly TimeSeries["point"][]): number => totalOf({ rows: points, value: ({ value }) => value })
 
 export const getUserSignups = createServerFn({ method: "GET" })
   .middleware([authorized({ user: ["list"] })])
-  .validator((input: User["getUserSignups"]) => userZodSchemas.getUserSignups.parse(input))
+  .validator((input: User["getUserSignups"]) => timeSeriesZodSchemas.period.parse(input))
   .handler(async ({ data }) => {
     const now = new Date()
     const series = timeSeries({ now, range: data.period })
@@ -40,5 +41,5 @@ export const getUserSignups = createServerFn({ method: "GET" })
 export const userSignupsQuery = (input: User["getUserSignups"] = {}) =>
   queryOptions({
     queryFn: () => getUserSignups({ data: input }),
-    queryKey: [...USER_QUERY_KEYS.SIGNUPS, userZodSchemas.getUserSignups.parse(input)],
+    queryKey: [...USER.QUERY_KEYS.SIGNUPS, timeSeriesZodSchemas.period.parse(input)],
   })

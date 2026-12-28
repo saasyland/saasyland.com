@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { slugField } from "~/src/modules/_core/utils/zod-fields"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { fieldsZodSchemas } from "~/src/modules/_core/zod/fields"
 import { chapter, chapterRelations, chaptersOfCourse } from "~/src/modules/chapter/chapter.schema"
 import { course } from "~/src/modules/course/course.schema"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
@@ -61,12 +63,12 @@ describe("course schemas", () => {
     ["", false],
     ["a".repeat(97), false],
   ])("accepts the slug %s: %s", (slug, valid) => {
-    expect(slugField.safeParse(slug).success).toBe(valid)
+    expect(fieldsZodSchemas.slug.safeParse(slug).success).toBe(valid)
   })
 
   it("validates the public inputs", () => {
-    expect(courseZodSchemas.getCourse.safeParse({ locale: "pl-PL", slug: "the-walkthrough" }).success).toBe(true)
-    expect(courseZodSchemas.getCatalogue.safeParse({ locale: "en-GB" }).success).toBe(false)
+    expect(courseZodSchemas.getCourse.safeParse({ locale: I18N.SUPPORTED_LOCALE.PL_PL, slug: "the-walkthrough" }).success).toBe(true)
+    expect(courseZodSchemas.localeInput.safeParse({ locale: "en-GB" }).success).toBe(false)
     expect(lessonZodSchemas.getLessonPlayback.safeParse({ courseSlug: "a", lessonSlug: "B" }).success).toBe(false)
     expect(lessonProgressZodSchemas.saveLessonProgress.safeParse({ completed: false, lessonId: "lesson", positionMs: -1 }).success).toBe(
       false,

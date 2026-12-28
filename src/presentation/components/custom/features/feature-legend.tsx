@@ -5,18 +5,18 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { FEATURE_SOURCE_ICON_ID } from "~/src/modules/_core/constants/element-ids"
-
-import { FEATURE_SOURCE, FEATURE_SOURCES, type FeatureSource } from "~/src/data/feature-catalogue"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+import { FEATURE } from "~/src/modules/_core/constants/feature"
+import type { Feature } from "~/src/modules/_core/types/feature"
 
 import { FeatureSourceIcon } from "~/src/presentation/components/custom/features/feature-source-icon"
 import { IconSymbol } from "~/src/presentation/components/custom/icons/icon-symbol"
 
 import { FEATURE_SOURCE_ICON_CLASSES } from "~/src/presentation/styles/classes/features"
 
-const SOURCE_ICONS: Record<FeatureSource, LucideIcon> = {
-  [FEATURE_SOURCE.CLI]: Check,
-  [FEATURE_SOURCE.SITE]: CodeXml,
+const SOURCE_ICONS: Record<Feature["source"], LucideIcon> = {
+  [FEATURE.SOURCE.CLI]: Check,
+  [FEATURE.SOURCE.SITE]: CodeXml,
 }
 
 const SOURCE_ICON_STROKE = 2.5
@@ -32,13 +32,13 @@ export const FeatureLegend = ({ className, ...props }: ComponentProps<"ul">): JS
       )}
       {...props}
     >
-      {FEATURE_SOURCES.map((source) => {
+      {FEATURE.SOURCES.map((source) => {
         const Icon = SOURCE_ICONS[source]
 
         return (
           <li className="flex gap-2.5" key={source}>
             <FeatureSourceIcon>
-              <IconSymbol className={FEATURE_SOURCE_ICON_CLASSES[source]} symbolId={`${FEATURE_SOURCE_ICON_ID}-${source}`}>
+              <IconSymbol className={FEATURE_SOURCE_ICON_CLASSES[source]} symbolId={`${ELEMENT_IDS.FEATURE_SOURCE_ICON}-${source}`}>
                 <Icon strokeWidth={SOURCE_ICON_STROKE} />
               </IconSymbol>
             </FeatureSourceIcon>

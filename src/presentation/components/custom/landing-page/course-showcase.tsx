@@ -7,7 +7,7 @@ import { useInView } from "motion/react"
 import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
 import { courseShowcaseQuery } from "~/src/modules/course/use-cases/get-course-showcase"
 
@@ -52,7 +52,7 @@ export const CourseShowcase = (): JSX.Element => {
               <ShowcasePending />
             </div>
           )}
-          {isError && <ShowcaseMessage message="error" />}
+          {isError && <ShowcaseMessage>{t("error")}</ShowcaseMessage>}
           {data && <ShowcaseCourses courses={data} />}
         </div>
 

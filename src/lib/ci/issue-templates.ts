@@ -1,25 +1,15 @@
 import remarkParse from "remark-parse"
 import { unified } from "unified"
-import * as zod from "zod"
+import type * as zod from "zod"
 
-import { ISSUE_LABEL, ISSUE_TEMPLATES, type IssueTemplate } from "~/src/modules/_core/constants/template-sections"
+import { DEPENDENCIES } from "~/src/modules/_core/constants/dependencies"
+import { ISSUE_TEMPLATES } from "~/src/modules/_core/constants/issue-templates"
+import { TEMPLATE_SECTIONS } from "~/src/modules/_core/constants/template-sections"
+import type { Ci } from "~/src/modules/_core/types/ci"
+import type { IssueTemplates } from "~/src/modules/_core/types/issue-templates"
+import type { ciZodSchemas } from "~/src/modules/_core/zod/ci"
 
-import { UPDATES_ISSUE_TITLE } from "~/src/lib/dependencies/packages"
-
-import { APP_URL } from "~/src/presentation/branding"
-
-export const TEMPLATES_DOCS = `${APP_URL}/docs/conventions/issues-and-pull-requests`
-
-export const TEMPLATE_ISSUE_FRAGMENT = `fragment templateIssue on Issue {
-  body
-  issueType { name }
-  labels(first: 100) { nodes { name } }
-  number
-  parent { body issueType { name } labels(first: 100) { nodes { name } } number title }
-  title
-}`
-
-const KIND_LABELS = `${ISSUE_LABEL.EPIC}, ${ISSUE_LABEL.STORY}, ${ISSUE_LABEL.TASK}, ${ISSUE_LABEL.BUG} or ${ISSUE_LABEL.UPSTREAM}`
+const KIND_LABELS = `${TEMPLATE_SECTIONS.ISSUE_LABEL.EPIC}, ${TEMPLATE_SECTIONS.ISSUE_LABEL.STORY}, ${TEMPLATE_SECTIONS.ISSUE_LABEL.TASK}, ${TEMPLATE_SECTIONS.ISSUE_LABEL.BUG} or ${TEMPLATE_SECTIONS.ISSUE_LABEL.UPSTREAM}`
 const SECTION_DEPTH = 2
 const TEXT_DEPTH = Number.POSITIVE_INFINITY
 const COMMENT_START = "<!--"
@@ -27,35 +17,9 @@ const COMMENT_END = "-->"
 const UNANSWERED = /^(?:_No response_|Closes #)?$/u
 const NOT_APPLICABLE_ALONE = /^not applicable\W*$/iu
 
-const namedSchema = zod.object({ name: zod.string() })
-const nodesSchema = zod.object({ nodes: zod.array(namedSchema) })
-const labelsSchema = nodesSchema.transform(({ nodes }) => nodes.map(({ name }) => name.toLowerCase()))
-
-const parentSchema = zod.object({
-  body: zod.string(),
-  issueType: namedSchema.nullable(),
-  labels: labelsSchema,
-  number: zod.int(),
-  title: zod.string(),
-})
-
-export const templateIssueSchema = parentSchema.extend({ parent: parentSchema.nullable() })
-
-export const issueTypesSchema = nodesSchema.nullable().transform((types) => (types?.nodes ?? []).map(({ name }) => name))
-
-export type TemplateIssue = zod.infer<typeof templateIssueSchema>
-
-export type ParentIssue = zod.infer<typeof parentSchema>
-
 interface Block {
   readonly source: string
   readonly title: string
-}
-
-interface MarkdownPart {
-  readonly depth: number
-  readonly heading: string
-  readonly source: string
 }
 
 const withoutComments = (markdown: string): string =>
@@ -64,7 +28,13 @@ const withoutComments = (markdown: string): string =>
     .map((part, index) => (index === 0 ? part : part.split(COMMENT_END).slice(1).join(COMMENT_END)))
     .join("")
 
-const partsOf = (markdown: string): MarkdownPart[] =>
+const partsOf = (
+  markdown: string,
+): {
+  readonly depth: number
+  readonly heading: string
+  readonly source: string
+}[] =>
   unified()
     .use(remarkParse)
     .parse(markdown)
@@ -103,7 +73,13 @@ const blocksOf = ({ markdown, titles }: { readonly markdown: string; readonly ti
   return blocks
 }
 
-const hasEverySection = ({ body, template: { sections } }: { readonly body: string; readonly template: IssueTemplate }): boolean => {
+const hasEverySection = ({
+  body,
+  template: { sections },
+}: {
+  readonly body: string
+  readonly template: IssueTemplates["template"]
+}): boolean => {
   const written = blocksOf({ markdown: body, titles: sections }).map(({ title }) => title)
 
   return new Set(sections).isSubsetOf(new Set(written))
@@ -135,11 +111,15 @@ export const sectionProblems = ({ markdown, titles }: { readonly markdown: strin
   })
 }
 
-export const issueTemplateOf = ({ body, issueType, labels }: ParentIssue): IssueTemplate | undefined => {
+export const issueTemplateOf = ({
+  body,
+  issueType,
+  labels,
+}: zod.infer<typeof ciZodSchemas.parent>): IssueTemplates["template"] | undefined => {
   const templates = Object.values(ISSUE_TEMPLATES)
   const ownLabels = new Set(labels)
 
-  if (ownLabels.has(ISSUE_LABEL.UPSTREAM) || hasEverySection({ body, template: ISSUE_TEMPLATES.UPSTREAM_BUG })) {
+  if (ownLabels.has(TEMPLATE_SECTIONS.ISSUE_LABEL.UPSTREAM) || hasEverySection({ body, template: ISSUE_TEMPLATES.UPSTREAM_BUG })) {
     return ISSUE_TEMPLATES.UPSTREAM_BUG
   }
 
@@ -150,7 +130,7 @@ export const issueTemplateOf = ({ body, issueType, labels }: ParentIssue): Issue
   )
 }
 
-const typeProblems = ({ issue, type }: { readonly issue: TemplateIssue; readonly type: string }): string[] => {
+const typeProblems = ({ issue, type }: { readonly issue: Ci["templateIssue"]; readonly type: string }): string[] => {
   if (issue.issueType?.name === type) {
     return []
   }
@@ -158,7 +138,7 @@ const typeProblems = ({ issue, type }: { readonly issue: TemplateIssue; readonly
   return [`Its issue type is not ${type}: set it in the sidebar, or with \`gh issue edit ${issue.number} --type ${type}\`.`]
 }
 
-const parentProblems = ({ issue, parentType }: { readonly issue: TemplateIssue; readonly parentType: string }): string[] => {
+const parentProblems = ({ issue, parentType }: { readonly issue: Ci["templateIssue"]; readonly parentType: string }): string[] => {
   const name = parentType.toLowerCase()
   const correction = `set it under "Relationships", or with \`gh issue edit ${issue.number} --parent <number of the ${name}>\`.`
 
@@ -173,20 +153,20 @@ const parentProblems = ({ issue, parentType }: { readonly issue: TemplateIssue; 
   return [`Its parent, #${issue.parent.number}, is not a ${name}: ${correction}`]
 }
 
-export const issueProblems = ({ issue, types }: { readonly issue: TemplateIssue; readonly types: readonly string[] }): string[] => {
-  if (issue.labels.includes(ISSUE_LABEL.NEEDS_TRIAGE) || issue.title === UPDATES_ISSUE_TITLE) {
+export const issueProblems = ({ issue, types }: { readonly issue: Ci["templateIssue"]; readonly types: readonly string[] }): string[] => {
+  if (issue.labels.includes(TEMPLATE_SECTIONS.ISSUE_LABEL.NEEDS_TRIAGE) || issue.title === DEPENDENCIES.UPDATES.ISSUE_TITLE) {
     return []
   }
 
   const template = issueTemplateOf(issue)
 
   if (template) {
-    const { acceptedSections = [], parent = "", sections, type = "" } = template
+    const { acceptedSections = [], parent, sections, type } = template
 
     return [
       ...sectionProblems({ markdown: issue.body, titles: [...sections, ...acceptedSections] }),
-      ...(types.includes(type) ? typeProblems({ issue, type }) : []),
-      ...(parent === "" ? [] : parentProblems({ issue, parentType: parent })),
+      ...(type && types.includes(type) ? typeProblems({ issue, type }) : []),
+      ...(parent ? parentProblems({ issue, parentType: parent }) : []),
     ]
   }
 

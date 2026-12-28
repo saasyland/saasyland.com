@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { APP_NAVIGATION, APP_RESOURCE_NAVIGATION } from "~/src/data/navigation"
+import { APP_NAVIGATION } from "~/src/modules/_core/constants/app-navigation"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
@@ -16,7 +16,7 @@ export const AppSidebarPending = (): JSX.Element => (
     </div>
     <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-hidden px-2 pt-4">
       <div className="flex flex-col gap-1">
-        {APP_NAVIGATION.map((item) => (
+        {APP_NAVIGATION.PAGES.map((item) => (
           <AppSidebarLinkPending key={item.to} />
         ))}
       </div>
@@ -25,7 +25,7 @@ export const AppSidebarPending = (): JSX.Element => (
           <Skeleton className="h-lh w-18 scale-y-70" />
         </div>
         <div className="flex flex-col gap-1">
-          {APP_RESOURCE_NAVIGATION.map((item) => (
+          {APP_NAVIGATION.RESOURCES.map((item) => (
             <AppSidebarLinkPending key={item.to} />
           ))}
           <AppSidebarLinkPending />

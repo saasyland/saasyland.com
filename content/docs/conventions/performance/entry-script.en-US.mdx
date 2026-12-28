@@ -51,7 +51,7 @@ The first page a visitor opens loads no message file in the browser: the root ro
 const { MESSAGE_LOADERS } = await import("~/src/integrations/use-intl/i18n.loaders")
 ```
 
-`loadPageMetadata` reads `metadata` from the page's namespace instead of from a second map, so a page's head and its messages come from one chunk. The browser fetches `i18n.loaders.ts`, about 11 KiB gzipped, with the first namespace it loads, on a navigation or on the hover that preloads one. The root namespaces are still found by file name in `i18n.messages.ts`, and that glob's keys cost about 2 KiB gzipped. Every script each page loads, gzipped, from the `bun run build:test` output:
+`pageHead` reads `metadata` from the page's namespace instead of from a second map, so a page's head and its messages come from one chunk. The browser fetches `i18n.loaders.ts`, about 11 KiB gzipped, with the first namespace it loads, on a navigation or on the hover that preloads one. The root namespaces are still found by file name in `i18n.messages.ts`, and that glob's keys cost about 2 KiB gzipped. Every script each page loads, gzipped, from the `bun run build:test` output:
 
 | Page           | Before    | After     |
 | -------------- | --------- | --------- |
@@ -73,7 +73,7 @@ Read a message only through `t`, `t.rich` or `t.markup`, never with `t.raw`, whi
 
 `REPOSITORY_FACTS` (`src/modules/_core/constants/repository-facts.ts`) is in every page's entry script, because the landing page prints its counts. The `repositoryFacts` plugin used to serve those counts and every table the docs print with `<RepositoryTable>`, such as the endpoints of the CLI licence API, the seeded accounts and the user flows, as one module, `virtual:repository-facts`. Rolldown puts a whole module into one chunk, so every page loaded the tables too. The counts and the tables are now two modules that `src/lib/build/generate-repository-facts.ts` writes, `.source/repository-facts/facts.ts` and `.source/repository-facts/tables.ts`, and only `repository-fact.tsx` and `repository-table.tsx`, the MDX components of the docs, import the tables. `src/lib/build/verify-build.ts` fails the build when the static imports of the browser's entry script reach them. That took 26.0 KiB gzipped out of the entry script, but Lighthouse measured no change on `/`, because the header then preloaded the docs' code once the page was idle (see [The header's pages load before a click](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click)).
 
-That preload is where the cost was. `repository-fact.tsx` printed the Polish terms that the glossary check leaves to the reader from `POLISH_GLOSSARY` in `src/lib/translations/glossary-terms.ts`, which compiles a pattern for every term of both glossaries when it loads and searches every preferred term with each. Every page ran that when the header preloaded the docs: under Lighthouse's mobile throttling it was one task of about two seconds right after the page loaded. `src/lib/build/generate-repository-facts.ts` now builds the glossary tables and those terms before the build starts, so no browser loads `glossary-terms.ts`.
+That preload is where the cost was. `repository-fact.tsx` printed the Polish terms that the glossary check leaves to the reader from `polishGlossary` in `src/lib/translations/glossary-terms.ts`, which compiles a pattern for every term of both glossaries when it loads and searches every preferred term with each. Every page ran that when the header preloaded the docs: under Lighthouse's mobile throttling it was one task of about two seconds right after the page loaded. `src/lib/build/generate-repository-facts.ts` now builds the glossary tables and those terms before the build starts, so no browser loads `glossary-terms.ts`.
 
 Below are the entry script with its static imports, from the `bun run build:test` output, and Lighthouse's mobile preset on `/` (4× CPU, simulated slow 4G) on the same build behind an HTTP/2 proxy with compression, medians of five interleaved runs:
 
@@ -101,6 +101,23 @@ Within the docs, the German and Polish glossary tables and the user-flow invento
 | The docs' MDX components                                       | 70.1 KiB | 42.1 KiB |
 | The glossary tables, on the style guides only                  |  —       | 5.6 KiB  |
 | The user flows, on the test coverage page and the roadmap only |  —       | 22.5 KiB |
+
+## Shared constants load in one file
+
+Rolldown gives each set of modules that the entry script shares with the lazy routes a chunk of its own, so our constants and small functions came in about fifty files of a few hundred bytes, and a file that small hardly compresses. `entryChunkOf` (`src/lib/build/entry-chunk.vite.ts`), a chunk group in `vite.config.ts`, puts the modules of `src/` that the entry script loads and that import no package, directly or through another module, into one chunk, `shared`. Every page loads these modules anyway, so none gets code that it did not load before.
+
+A module that imports a package stays out. The shared chunk would import the chunk of the package, which imports the shared chunk back, and a page built that way stopped with `is not a function` before it hydrated.
+
+Every script a page loads, compressed with Brotli, from `bun run build:test` with and without the group:
+
+| Page        | Files before | Files after | Size before | Size after |
+| ----------- | ------------ | ----------- | ----------- | ---------- |
+| `/`         | 229          | 180         | 477.1 KiB   | 466.2 KiB  |
+| `/features` | 162          | 113         | 354.8 KiB   | 344.2 KiB  |
+| `/blog`     | 193          | 144         | 433.2 KiB   | 422.4 KiB  |
+| `/privacy`  | 161          | 112         | 351.6 KiB   | 341.1 KiB  |
+
+A value that a public page reads does not sit in the object of a vendor or a table that the page does not need otherwise, because a browser loads an object of constants whole. `STAR_COUNT` and `REFUND_TERMS` are files of their own in `src/modules/_core/constants/`: as parts of `GITHUB` and `WITHDRAWAL` they brought the settings of the GitHub App and the values of Polar's API to the landing page.
 
 ## No Intl object while the entry script loads
 
@@ -168,13 +185,13 @@ While every skeleton was in the entry script, these imports were cut one by one.
 
 The skeletons still reached page code through the lists and constants they shared with their sections, and so did the `head` of some routes, which the entry script carries as well, so every page loaded 180 scripts before its load event. Each of these imports was cut by giving the list, the constant or the skeleton a file of its own:
 
-- `USER_PROFILE_SECTIONS` paired each card of a user's profile with its skeleton, so every page loaded the licence card's machines dialog with React Aria's overlays and menus, and the orders and withdrawals cards. The list is now in `user-profile-sections-pending.tsx` ([Users (admin)](/docs/features/users-admin)).
-- The skeleton of the licence page took `FEATURED_TIER` and `PRICING_TRUST_ITEMS` from `pricing.tsx`, which imports Motion through `highlight/highlight-glow.tsx`, and the skeletons of the upgrade, of the courses a tier unlocks and of the sign-up order summary from the files of those sections, which import the checkout button. The constants are now in `src/data/license.ts`, `UpgradeOfferPending` in `app/license/upgrade-offer-pending.tsx`, `SignUpOrderSummaryPending` in `auth/sign-up-order-summary-pending.tsx`, `CourseUnlocksPending` in `app/license/course-unlocks-pending.tsx` and the sign-up intros in `src/lib/account/sign-up-intro.ts`.
-- `USER_TABS` and `NEWSLETTER_TABS` were declared beside the components that render them with React Aria's `Tabs`, so the skeletons that count the tabs loaded the tabs as well. They are now in `src/data/navigation.ts` and `src/data/newsletter.ts`.
+- One list paired each card of a user's profile with its skeleton, so every page loaded the licence card's machines dialog with React Aria's overlays and menus, and the orders and withdrawals cards. The cards now stand in the page's route and their skeletons in `admin-user-profile-pending.tsx` ([Users (admin)](/docs/features/users-admin)).
+- The skeleton of the licence page took the featured tier and the list of trust items from the pricing section's own file, which imports Motion through `highlight/highlight-glow.tsx`, and the skeletons of the upgrade, of the courses a tier unlocks and of the sign-up order summary from the files of those sections, which import the checkout button. The constants are now in `src/modules/_core/constants/pricing.ts`, `UpgradeOfferPending` in `app/license/upgrade-offer-pending.tsx`, `SignUpOrderSummaryPending` in `auth/sign-up-order-summary-pending.tsx`, `CourseUnlocksPending` in `app/license/course-unlocks-pending.tsx` and the sign-up intros in `src/lib/account/sign-up-intro.ts`.
+- `ADMIN_NAVIGATION.USER_TABS` and `ADMIN_NAVIGATION.NEWSLETTER_TABS` were declared beside the components that render them with React Aria's `Tabs`, so the skeletons that count the tabs loaded the tabs as well. They are now in `src/modules/_core/constants/admin-navigation.ts`.
 - The docs pages take their `head` from `fumadocs.docs.ts`, which imported the changelog's days from `virtual:changelog-pages` at its top. `loadChangelog` and `loadChangelogPage` now import them when a page of the changelog loads, and `fumadocs.docs.test.ts` fails when `fumadocs.docs.ts` imports them earlier.
 - The blog archive's `head` took the sequence of its pages from `fumadocs.blog.ts`, which also formats posts; `blogArchivePageCount`, `blogArchivePage`, `blogArchivePath` and `blogArchiveSequence` are now in `src/lib/blog/blog-archive.ts`.
 
-What then stayed in the entry script was needed there: Zod, which `router.tsx` configures and every `validateSearch` uses; the country and time zone catalogues, against which the orders' and users' search schemas check their filters; `@saasyland/stack`, which `src/data/license.ts` and the tier rows of the licence skeleton reach through `src/data/cli.ts` and `REPOSITORY_FACTS`; `auth.access.ts`, with which `beforeLoad` checks permissions; and `DASHBOARD_STATS`, whose `permission` the dashboard's skeleton reads and whose `prefetch` its loader runs, so the list holds every query of the statistics. `pending-imports.test.ts` was extended to the other packages and controls listed above. The entry script with its static imports and every script each page loads, gzipped, from the `bun run build:test` output:
+What then stayed in the entry script was needed there: Zod, which `router.ts` configures and every `validateSearch` uses; the country and time zone catalogues, against which the orders' and users' search schemas check their filters; `@saasyland/stack`, which `src/modules/_core/constants/pricing.ts` and the tier rows of the licence skeleton reach through `src/modules/_core/constants/cli.ts` and `REPOSITORY_FACTS`; `auth.access.ts`, with which `beforeLoad` checks permissions; and `DASHBOARD_STATS`, whose `permission` the dashboard's skeleton reads and whose `prefetch` its loader runs, so the list holds every query of the statistics. `pending-imports.test.ts` was extended to the other packages and controls listed above. The entry script with its static imports and every script each page loads, gzipped, from the `bun run build:test` output:
 
 | Measure                              | Before    | After     |
 | ------------------------------------ | --------- | --------- |

@@ -1,4 +1,5 @@
-import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
+import { TIME } from "~/src/modules/_core/constants/time"
+import type { Order } from "~/src/modules/order/order.types"
 
 import { userStatement } from "~/e2e/data/auth.seed"
 import {
@@ -11,7 +12,8 @@ import {
   TEST_REVENUE_PRODUCT_ID,
   TEST_REVENUE_PRODUCT_NAME,
 } from "~/e2e/data/payments"
-import { type TestSeed, literal } from "~/e2e/data/seed"
+import { SQL_NULL, literal } from "~/e2e/data/seed"
+import type { E2e } from "~/e2e/e2e.types"
 
 interface SeededTerms {
   readonly country: string
@@ -19,49 +21,29 @@ interface SeededTerms {
   readonly discounted: boolean
 }
 
-interface SeededOrder {
-  readonly currency: string
-  readonly customerId: string
-  readonly daysAgo: number
-  readonly description: string
-  readonly id: string
-  readonly productId: string
-  readonly refundedAmount: number
-  readonly status: string
-  readonly terms?: SeededTerms
-  readonly totalAmount: number
-  readonly userId?: string
+const termsColumns = ({ country, discountAmount, discounted = false }: Partial<SeededTerms> = {}): string => {
+  const { code, id, name }: Partial<typeof TEST_ORDER_DISCOUNT> = discounted ? TEST_ORDER_DISCOUNT : {}
+
+  return [literal(country), discountAmount ?? SQL_NULL, literal(id), literal(code), literal(name)].join(", ")
 }
 
-const NO_TERMS = "NULL, NULL, NULL, NULL, NULL"
+const orderStatement = ({
+  now,
+  order,
+}: {
+  readonly now: number
+  readonly order: Pick<
+    Order["select"],
+    "currency" | "customerId" | "description" | "id" | "productId" | "refundedAmount" | "status" | "totalAmount"
+  > &
+    Partial<Pick<Order["select"], "userId">> & { readonly daysAgo: number; readonly terms?: SeededTerms }
+}): string => {
+  const placed = String(now - order.daysAgo * TIME.MILLISECONDS_PER_DAY)
 
-const NO_DISCOUNT = ["NULL", "NULL", "NULL"] as const
-
-const discountColumns = (discounted: boolean): readonly string[] => {
-  if (discounted) {
-    return [literal(TEST_ORDER_DISCOUNT.id), literal(TEST_ORDER_DISCOUNT.code), literal(TEST_ORDER_DISCOUNT.name)]
-  }
-
-  return NO_DISCOUNT
+  return `INSERT INTO "order" (id, customer_id, product_id, status, currency, total_amount, refunded_amount, description, placed_at, changed_at, user_id, billing_country, discount_amount, discount_id, discount_code, discount_name) VALUES (${literal(order.id)}, ${literal(order.customerId)}, ${literal(order.productId)}, ${literal(order.status)}, ${literal(order.currency)}, ${order.totalAmount}, ${order.refundedAmount}, ${literal(order.description)}, ${placed}, ${placed}, ${literal(order.userId)}, ${termsColumns(order.terms)}) ON CONFLICT(id) DO UPDATE SET placed_at = excluded.placed_at, changed_at = excluded.changed_at, description = excluded.description, user_id = excluded.user_id, billing_country = excluded.billing_country, discount_amount = excluded.discount_amount, discount_id = excluded.discount_id, discount_code = excluded.discount_code, discount_name = excluded.discount_name;`
 }
 
-const termsColumns = (terms?: SeededTerms): string => {
-  if (terms) {
-    return [literal(terms.country), String(terms.discountAmount), ...discountColumns(terms.discounted)].join(", ")
-  }
-
-  return NO_TERMS
-}
-
-const orderStatement = ({ now, order }: { readonly now: number; readonly order: SeededOrder }): string => {
-  const placed = String(now - order.daysAgo * MILLISECONDS_PER_DAY)
-  const { userId = "" } = order
-  const owner = userId === "" ? "NULL" : literal(userId)
-
-  return `INSERT INTO "order" (id, customer_id, product_id, status, currency, total_amount, refunded_amount, description, placed_at, changed_at, user_id, billing_country, discount_amount, discount_id, discount_code, discount_name) VALUES (${literal(order.id)}, ${literal(order.customerId)}, ${literal(order.productId)}, ${literal(order.status)}, ${literal(order.currency)}, ${order.totalAmount}, ${order.refundedAmount}, ${literal(order.description)}, ${placed}, ${placed}, ${owner}, ${termsColumns(order.terms)}) ON CONFLICT(id) DO UPDATE SET placed_at = excluded.placed_at, changed_at = excluded.changed_at, description = excluded.description, user_id = excluded.user_id, billing_country = excluded.billing_country, discount_amount = excluded.discount_amount, discount_id = excluded.discount_id, discount_code = excluded.discount_code, discount_name = excluded.discount_name;`
-}
-
-export const paymentsSeed = (): Promise<TestSeed> => {
+export const paymentsSeed = (): Promise<E2e["seed"]> => {
   const now = Date.now()
 
   return Promise.resolve({

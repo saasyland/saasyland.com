@@ -5,17 +5,16 @@ import { ArrowLeft, ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { columnLabel, columnRegion, reorderColumn } from "~/src/integrations/tanstack-table/table.columns"
-import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
-import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
-import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
+import { useDataGridTable } from "~/src/hooks/data-grid/use-data-grid-table"
 
 import { DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/components/shadcn/dropdown-menu"
 
 export const DataGridColumnMenuMoveItems = ({
   column,
 }: {
-  readonly column: Column<DataGridFeatures, DataGridRow>
+  readonly column: Column<Table["features"], Table["row"]>
 }): JSX.Element | undefined => {
   const t = useTranslations("components.custom.data-grid.column")
   const {
@@ -28,7 +27,7 @@ export const DataGridColumnMenuMoveItems = ({
   const next = region[position + 1]
 
   if (previous || next) {
-    const moveOnto = (target: Column<DataGridFeatures, DataGridRow>): void => {
+    const moveOnto = (target: Column<Table["features"], Table["row"]>): void => {
       announce(t(reorderColumn({ column, table, target }), { column: columnLabel(column), target: columnLabel(target) }))
     }
 

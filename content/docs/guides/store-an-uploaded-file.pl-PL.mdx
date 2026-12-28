@@ -13,7 +13,7 @@ Ten przewodnik pasuje do pliku, który mieści się w jednym żądaniu. Większy
 Stałe modułu zawierają rozszerzenia, które wolno przesłać, każde ze swoim typem MIME, a także największy rozmiar i liczbę przesłań dozwoloną na minutę:
 
 ```ts title="src/modules/lesson-attachment/lesson-attachment.constants.ts"
-export const LESSON_ATTACHMENT_FORMATS = fileFormats(LESSON_ATTACHMENT_FILE_TYPES)
+  FORMATS: fileFormats(FILE_TYPES),
 ```
 
 Okno wyboru pliku, kontrola na serwerze i odpowiedź Workera czytają tę jedną listę. Pomiń każdy typ, który przeglądarka może uruchomić jako stronę albo skrypt, np. HTML i SVG.
@@ -22,14 +22,14 @@ Okno wyboru pliku, kontrola na serwerze i odpowiedź Workera czytają tę jedną
 
 W kluczu każdego pliku umieść nowe id. Dwa pliki o tej samej nazwie nigdy się wtedy nie zderzą, a podmieniony plik dostaje nowy adres, więc żadna pamięć podręczna nie poda starego:
 
-```ts title="src/modules/lesson-attachment/lesson-attachment.files.ts"
+```ts title="src/modules/lesson-attachment/lesson-attachment.utils.ts"
 export const attachmentObjectKey = ({
   attachmentId,
   fileName,
 }: {
   readonly attachmentId: LessonAttachment["select"]["id"]
   readonly fileName: string
-}): string => `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
+}): string => `${LESSON_ATTACHMENT.KEY_PREFIX}/${attachmentId}/${fileName}`
 ```
 
 Jeśli klucz zachowuje nazwę przesłanego pliku, najpierw ogranicz ją do bezpiecznych znaków, tak jak `attachmentFileName` w tym samym pliku.
@@ -39,10 +39,18 @@ Jeśli klucz zachowuje nazwę przesłanego pliku, najpierw ogranicz ją do bezpi
 Formularz wysyła `FormData`, a schemat Zod funkcji serwerowej sprawdza plik jeszcze raz, bo żądanie może przyjść nie tylko z Twojego formularza:
 
 ```ts title="src/modules/lesson-attachment/lesson-attachment.zod.ts"
-const fileField = zod
-  .file({ error: "fileRequired" })
-  .min(MIN_FIELD_LENGTH, { error: "fileRequired" })
-  .max(LESSON_ATTACHMENT_MAX_BYTES, { error: "fileTooLarge" })
+const fileField = fieldsZodSchemas.requiredFile
+  .max(LESSON_ATTACHMENT.MAX_MEGABYTES * FILE_SIZE.BYTES_PER_MEGABYTE, { error: "fileTooLarge" })
+  .transform((file, context) => {
+    const format = formatOfFile({ formats: LESSON_ATTACHMENT.FORMATS, name: file.name })
+    if (format) {
+      return { contentType: format.contentType, file, fileName: attachmentFileName(file.name) }
+    }
+
+    context.addIssue({ code: "custom", input: file, message: "fileTypeUnsupported" })
+
+    return zod.NEVER
+  })
 ```
 
 Potem schemat szuka rozszerzenia na liście z kroku 1 i stamtąd bierze typ MIME, nigdy typ podany w żądaniu.
@@ -69,7 +77,7 @@ Funkcja serwerowa sprawdza uprawnienie i limit żądań w swoim middleware, tak 
 
 Dodaj prefiks ścieżki do `src/modules/_core/constants/static-files.ts` oraz [trasę serwerową](https://tanstack.com/start/latest/docs/framework/react/guide/server-routes) nazwaną od ścieżki. Pod `/media/` nie potrzebuje ona języka ani wpisu na żadnej liście, a router wybiera ją przed trasą wszystkich pozostałych ścieżek `/media/`, bo jest bardziej szczegółowa:
 
-```ts title="src/routes/media.downloads.$.ts"
+```ts title="src/routes/media/downloads.$.ts"
 import { createFileRoute } from "@tanstack/react-router"
 
 import { serveAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.delivery"

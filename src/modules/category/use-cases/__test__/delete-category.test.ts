@@ -1,10 +1,10 @@
 import { asc } from "drizzle-orm"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { category } from "~/src/modules/category/category.schema"
 import { deleteCategoryMutation } from "~/src/modules/category/use-cases/delete-category"
 
@@ -24,13 +24,9 @@ beforeEach(async () => {
   ])
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe("delete-category", () => {
+describe("deleteCategory", () => {
   it("deletes the category an admin names and keeps the others", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN })
+    signInAs({ role: AUTH.ROLE.ADMIN })
 
     await expect(executeMutation({ options: deleteCategoryMutation, variables: { categoryId: CATEGORY_ID } })).resolves.toStrictEqual({
       id: CATEGORY_ID,
@@ -40,7 +36,7 @@ describe("delete-category", () => {
 
   it("answers not found when the category does not exist", async () => {
     await db.delete(category)
-    signInAs({ role: ROLE_CODES.ADMIN })
+    signInAs({ role: AUTH.ROLE.ADMIN })
 
     await expect(executeMutation({ options: deleteCategoryMutation, variables: { categoryId: CATEGORY_ID } })).rejects.toThrow(
       ERROR_CODES.NOT_FOUND,
@@ -48,7 +44,7 @@ describe("delete-category", () => {
   })
 
   it("refuses a customer and deletes nothing", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER })
+    signInAs({ role: AUTH.ROLE.CUSTOMER })
 
     await expect(executeMutation({ options: deleteCategoryMutation, variables: { categoryId: CATEGORY_ID } })).rejects.toThrow(
       ERROR_CODES.FORBIDDEN,

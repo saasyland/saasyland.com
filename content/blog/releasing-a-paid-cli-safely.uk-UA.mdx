@@ -253,13 +253,13 @@ npm error need auth This command requires you to be logged in to https://registr
 
 ```ts title="src/modules/license/license.api.ts"
 const bundleFile = ({ customMetadata, key, size }: R2Object): Pick<Api["bundleResponse"], "sha256" | "size"> => {
-  const metadata = bundleMetadataSchema.safeParse(customMetadata)
+  const metadata = licenseZodSchemas.bundleMetadata.safeParse(customMetadata)
 
   if (metadata.success) {
-    return { sha256: metadata.data[BUNDLE_METADATA.SHA256], size }
+    return { sha256: metadata.data[LICENSE.BUNDLE.METADATA.SHA256], size }
   }
 
-  throw new Error(`${key} has no ${BUNDLE_METADATA.SHA256} digest in its custom metadata`, { cause: metadata.error })
+  throw new Error(`${key} has no ${LICENSE.BUNDLE.METADATA.SHA256} digest in its custom metadata`, { cause: metadata.error })
 }
 ```
 
@@ -413,7 +413,7 @@ Workflow релізу, конфігурація Changesets і поля паке�
 Перевірка не закінчується релізом. Набір тестів шляху клієнта на вебсайті працює за розкладом <RepositoryFact name="journeySchedule" /> в UTC: він купує кожен пакет у пісочниці Polar на preview-розгортанні, а потім проводить опублікований CLI, прямо з npm, через активацію, ліміти пристроїв, деактивацію й повернення коштів, яке завершує ліцензію:
 
 ```ts title="e2e/deployed/cli.ts"
-export const publishedCliSpec = (project: string): string => (project === DEPLOYED_PROJECT ? CLI_PACKAGE_SPEC : PINNED_CLI_SPEC)
+export const publishedCliSpec = (project: string): string => (project === DEPLOYED_PROJECT ? CLI.RELEASE.SPEC : PINNED_CLI_SPEC)
 ```
 
 Шлях клієнта, тобто проєкт `deployed`, бере випуск із тегом beta, той, що встановлює відвідувач. Браузерні тести кожного pull request натомість запускають випуск, закріплений у `package.json`, тож новий випуск не змінить їхнього результату.

@@ -1,16 +1,16 @@
 import { act, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl/react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import type { openCheckoutOverlay } from "~/src/integrations/polar/polar.checkout-overlay"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { LICENSE_MUTATION_KEYS, LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import type { startCheckoutMutation } from "~/src/modules/license/use-cases/start-checkout"
 
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { CheckoutButton } from "~/src/presentation/components/custom/app/license/checkout-button"
 
@@ -27,7 +27,7 @@ const checkoutMock = vi.hoisted(() => vi.fn<NonNullable<typeof startCheckoutMuta
 const overlayMock = vi.hoisted(() => vi.fn<typeof openCheckoutOverlay>())
 
 vi.mock(import("~/src/modules/license/use-cases/start-checkout"), () => ({
-  startCheckoutMutation: { mutationFn: checkoutMock, mutationKey: LICENSE_MUTATION_KEYS.START_CHECKOUT },
+  startCheckoutMutation: { mutationFn: checkoutMock, mutationKey: LICENSE.MUTATION_KEYS.START_CHECKOUT },
 }))
 vi.mock(import("~/src/integrations/polar/polar.checkout-overlay"), () => ({ openCheckoutOverlay: overlayMock }))
 
@@ -36,11 +36,16 @@ const renderButtons = async (path: string = ROUTES.APP.LICENSE) => {
   renderWithRouter({
     router,
     ui: (
-      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
-        <CheckoutButton featured tier={LICENSE_TIER.CORE}>
+      <IntlProvider
+        formats={I18N.FORMATS}
+        locale={I18N.SUPPORTED_LOCALE.EN_US}
+        messages={getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)}
+        timeZone={I18N.DEFAULT_TIMEZONE}
+      >
+        <CheckoutButton featured tier={LICENSE.TIER.CORE}>
           {BUY_CORE}
         </CheckoutButton>
-        <CheckoutButton featured={false} tier={LICENSE_TIER.AGENCY}>
+        <CheckoutButton featured={false} tier={LICENSE.TIER.AGENCY}>
           {BUY_AGENCY}
         </CheckoutButton>
       </IntlProvider>
@@ -61,10 +66,6 @@ const pressBuy = async (path?: string) => {
 beforeEach(() => {
   checkoutMock.mockReset().mockResolvedValue(STARTED_CHECKOUT)
   overlayMock.mockReset().mockResolvedValue(undefined)
-})
-
-afterEach(() => {
-  vi.restoreAllMocks()
 })
 
 describe("opening Polar's checkout over the page", () => {
@@ -132,14 +133,14 @@ describe("leaving Polar's checkout", () => {
       return Promise.resolve()
     })
 
-    const { router } = await pressBuy(`${ROUTES.APP.LICENSE}?redirect=${encodeURIComponent(lesson)}&tier=${LICENSE_TIER.CORE}`)
+    const { router } = await pressBuy(`${ROUTES.APP.LICENSE}?redirect=${encodeURIComponent(lesson)}&tier=${LICENSE.TIER.CORE}`)
 
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(ROUTES.APP.INDEX)
     })
 
     expect(router.state.location.searchStr).toBe(
-      `?${new URLSearchParams({ checkoutId: CHECKOUT_ID, redirect: lesson, tier: LICENSE_TIER.CORE }).toString()}`,
+      `?${new URLSearchParams({ checkoutId: CHECKOUT_ID, redirect: lesson, tier: LICENSE.TIER.CORE }).toString()}`,
     )
   })
 

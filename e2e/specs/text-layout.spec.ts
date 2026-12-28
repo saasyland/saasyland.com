@@ -1,11 +1,10 @@
 import type { Page } from "@playwright/test"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/modules/_core/constants/data-grid"
-
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 
 import { TEST_COURSE, TEST_LESSON_WITHOUT_VIDEO, TEST_PREVIEW_LESSON } from "~/e2e/data/courses"
 import { TEST_MACHINES_LICENSE } from "~/e2e/data/licenses"
@@ -144,7 +143,7 @@ const cutInCells = (page: Page): Promise<string[]> =>
       const end = right - Number.parseFloat(paddingRight) + ROUNDING_PX
 
       return [...cell.querySelectorAll("*")]
-        .filter((element) => element.children.length === 0 && element.textContent !== "" && element.checkVisibility())
+        .filter((element) => element.children.length === 0 && Boolean(element.textContent) && element.checkVisibility())
         .filter((element) => {
           const shortened = shortenedBy({ cell, element })
           const box = element.getBoundingClientRect()
@@ -240,7 +239,7 @@ test("every admin grid on a phone keeps its columns pinned only while they leave
       .poll(async () => {
         const room = await scrollingRoom(page)
 
-        return room.filter((width) => width < DATA_GRID_MIN_SCROLL_WIDTH)
+        return room.filter((width) => width < TABLE.MIN_SCROLL_WIDTH)
       }, path)
       .toStrictEqual([])
   }
@@ -296,7 +295,7 @@ test("the admin course form keeps one language control, and its list reaches eve
 test("the landing page's command builder keeps every option and label whole, clear of the others and inside the window", async ({
   page,
 }) => {
-  const builder = page.locator(`#${MARKETING_SECTION_IDS.CLI}`)
+  const builder = page.locator(`#${ELEMENT_IDS.MARKETING_SECTION.CLI}`)
 
   for (const viewport of TEXT_LAYOUT_VIEWPORTS) {
     await page.setViewportSize(viewport)
@@ -310,7 +309,7 @@ test("the landing page's command builder keeps every option and label whole, cle
 })
 
 test("the landing page's command builder fits every question label in its column, in every locale", async ({ page }) => {
-  const builder = page.locator(`#${MARKETING_SECTION_IDS.CLI}`)
+  const builder = page.locator(`#${ELEMENT_IDS.MARKETING_SECTION.CLI}`)
   await page.setViewportSize(DESKTOP_VIEWPORT)
 
   for (const locale of I18N.SUPPORTED_LOCALES) {

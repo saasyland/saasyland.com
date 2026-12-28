@@ -1,8 +1,8 @@
 ---
 title: "Route files"
-description: "The one shape of a page route and a layout route: NAMESPACE or NAMESPACES, one Promise.all for what the first flush needs and streamed sections for the rest, a skeleton that mirrors the page, search schemas and links."
+description: "The one shape of a page route and a layout route: its texts in staticData, a loader for what the first flush needs and streamed sections for the rest, a skeleton that mirrors the page, search schemas and links."
 metaTitle: "Route file conventions: loaders and skeletons"
-metaDescription: "The one shape of page and layout routes: NAMESPACE or NAMESPACES, one Promise.all for the first flush, streamed sections, skeletons and search schemas."
+metaDescription: "The one shape of page and layout routes: texts in staticData, a loader for the first flush, streamed sections, skeletons and search schemas."
 ---
 
 Every file in `src/routes` has the same shape, so a reader who knows one knows all of them. A route file composes: it declares what the page needs and places components. Widgets, forms, dialogs and table columns live in `src/presentation/components/custom`.
@@ -25,7 +25,7 @@ const CoursesPage = (): JSX.Element => {
       toast.error(errorMessage(error))
     },
 
-    onSettled: () => queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: COURSE.QUERY_KEYS.ALL }),
     scope: COURSE_ORDER_SCOPE,
   })
 
@@ -62,36 +62,27 @@ const CoursesPage = (): JSX.Element => {
   )
 }
 
-const NAMESPACE = "pages.admin.courses"
-
 export const Route = createFileRoute("/admin/courses/")({
   component: CoursesPage,
 
   loader: async ({ context }) => {
-    const locale = getCurrentLocale()
     const pageSize = dataGridPageSize(COURSE_GRID_ID)
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      context.queryClient.query({ ...getCoursesPageQuery({ pageSize }), staleTime: "static" }),
-    ])
-
-    return { locale, metadata }
+    await context.queryClient.query({ ...getCoursesPageQuery({ pageSize }), staleTime: "static" })
   },
 
-  head: pageHead(ROUTES.ADMIN.COURSES.INDEX),
+  head: pageHead,
   pendingComponent: AdminCoursesPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.ADMIN.COURSES.INDEX },
 })
 ```
 
 - **The component** is a local `const` named `<Name>Page`, defined first, and the only component in the file: everything else the page renders, small markup included, is a component file in `src/presentation/components/custom`.
-- **One namespace.** `const NAMESPACE = "pages.<feature>.<page>"` sits directly above `export const Route` and is used in `loadPageMetadata`, `preloadNamespaces` and `staticData`. Anything else the page needs is declared by its layout.
-- **One `Promise.all` for the first flush.** The loader starts every piece of work at once. It awaits, in one `Promise.all`, what the server needs before it sends the first byte: the page metadata, the namespace, the data the loader itself reads and the data a component reads with `useQuery`, such as the first page of a `DataGrid`. Every other query starts without being awaited and streams into its section's skeleton (see [Streamed sections](#streamed-sections)). The loader returns `{ locale, metadata }` for `head`. Never await one piece of work before starting the next.
-- **`head: pageHead(ROUTES.X)`** builds the title, description, canonical URL and alternates from the metadata in the namespace file.
-- **Paths come from `ROUTES`** in `src/routes.ts`, the one nested object that declares every path (see [Paths and navigation](#paths-and-navigation)); never write a path literal.
+- **One namespace.** `staticData: { namespace: NAMESPACES.PAGES.<FEATURE>.<PAGE> }` names the texts of the page. The root route starts loading them before the page's own loader runs and does not wait for them, so the texts and the data load at the same time. `head` waits for them and reads the title and the description from their `metadata`, so no loader loads texts. What the page needs beyond them is declared by its layout, or in `sharedNamespaces` beside `namespace`. A route that only the browser renders (`ssr: false`) is the exception: its loader loads the texts, because the root route would load them on the server as well. The [landing preview](/docs/features/landing-page) is one.
+- **The loader returns page data and nothing else.** It awaits what the server needs before it sends the first byte: the data the loader itself reads and the data a component reads with `useQuery`, such as the first page of a `DataGrid`. Every other query starts without being awaited and streams into its section's skeleton (see [Streamed sections](#streamed-sections)). Two pieces of work that do not depend on each other run in one `Promise.all`. A page whose component reads everything from its queries has a loader that returns nothing, and a page without data has no loader.
+- **`head: pageHead`** (`src/lib/seo/page-head.ts`) builds the title, description, canonical URL and alternates of every page from its texts, its address and the `metadata` its loader returns, if any. It takes no argument.
+- **Paths come from `ROUTES`** in `src/routes.ts`, the one nested object that declares every path (see [Paths and navigation](#paths-and-navigation)); never write a path literal. The file name `createFileRoute` takes is the one exception, because the router plugin writes it.
 
-A page whose title comes from a record awaits that record and builds its head from the loader data, as `admin.courses.$courseId.tsx` does:
+A page whose title comes from a record awaits that record and returns its title as `metadata`, as `admin.courses.$courseId.tsx` does:
 
 ```tsx title="src/routes/admin.courses.$courseId.tsx"
 export const Route = createFileRoute("/admin/courses/$courseId")({
@@ -101,44 +92,41 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
     const locale = getCurrentLocale()
     const data = await context.queryClient.query(courseEditorQuery({ courseId: params.courseId }))
 
-    return { locale, pathname: `${ROUTES.ADMIN.COURSES.INDEX}/${data.course.id}`, title: localize({ text: data.course.title, locale }) }
+    return {
+      metadata: {
+        title: localize({ text: data.course.title, locale }),
+      },
+    }
   },
 
-  head: recordHead(ROUTES.ADMIN.COURSES.INDEX),
+  head: pageHead,
   pendingComponent: AdminCourseEditorPending,
 })
 ```
 
-`recordHead` (`src/lib/seo/not-found.ts`) builds that head from the loader data and falls back to the list's path while the record loads. When the loader throws `notFound`, because the server function found no record, it returns the not-found title and description with `noindex` instead, so a missing user, order, course or lesson is not titled after the site.
+`metadata` replaces only the texts it names. `metadata.values` fills in the arguments of a translated title instead, such as the number of an archive page. When the loader throws `notFound`, because the server function found no record, `pageHead` returns the not-found title and description with `noindex`, so a missing user, order, course or lesson is not titled after the site. A loader that finds its record in a list returns the data inside `if (found) { … }` and ends in `throw notFound()`.
 
 ## Streamed sections
 
-A page whose secondary sections wait on slower data, such as Polar's catalogue or the dashboard's counts, sends its first bytes without them. `src/routes/admin.index.tsx` awaits the metadata and the namespace, and starts the queries of the figures, charts and panels without awaiting them, the figures and charts for the period its `loaderDeps` read from the address:
+A page whose secondary sections wait on slower data, such as Polar's catalogue or the dashboard's counts, sends its first bytes without them. `src/routes/admin.index.tsx` starts the queries of the figures, charts and panels without awaiting them, the figures and charts for the period its `loaderDeps` read from the address:
 
 ```tsx title="src/routes/admin.index.tsx"
   loader: async ({ context, deps: { period } }) => {
-    const locale = getCurrentLocale()
     const sections = [...DASHBOARD_STATS, ...DASHBOARD_CHARTS, ...DASHBOARD_PANELS]
     const { role } = context.session.user
     for (const { prefetch } of sections.filter(({ permission }) => hasPermission({ permission, role }))) {
       void attemptAsync(() => prefetch({ period, queryClient: context.queryClient }))
     }
 
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE, queryClient: context.queryClient }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      TimeSeriesBars.preload?.(),
-    ])
-
-    return { locale, metadata }
+    await TimeSeriesBars.preload?.()
   },
 ```
 
-- A streamed query starts before the `Promise.all`, with `void attemptAsync(…)`, so a failure never becomes an unhandled rejection. The failure still reaches the component that reads the query, and from there the route's error component.
+- A streamed query starts before anything is awaited, with `void attemptAsync(…)`, so a failure never becomes an unhandled rejection. The failure still reaches the component that reads the query, and from there the route's error component.
 - The component reads it with `useSuspenseQuery` inside a `Suspense` boundary whose fallback is the section's skeleton, the one the route's `pendingComponent` draws, so the section takes the same room before and after its data arrives. `DashboardStats` wraps each figure in `<Suspense fallback={<StatFiguresPending />}>`, and `DashboardCharts` and `DashboardPanels` each chart and panel in its `Pending`; `/admin/products` wraps its grid in `PolarProductGridPending` and `/app/billing` its orders in `BillingHistoryPending`, in the route file.
 - Never stream data that a component reads with `useQuery`, such as a `DataGrid` page: the server renders the component without the data, the browser hydrates it with the data, and React throws the server's HTML away. Await it instead.
 - `head` runs once the loader has returned, so it reads only awaited data.
-- A loader with `loaderDeps` runs again while its page is on screen, and when it takes longer than `defaultPendingMs`, the router replaces the whole page with its skeleton. So the loader passes `queryClient` to `loadPageMetadata`, which reads the title and the description from the messages the page already has, and a change of period waits for no download.
+- A loader with `loaderDeps` runs again while its page is on screen, and when it takes longer than `defaultPendingMs`, the router replaces the whole page with its skeleton. So such a loader awaits nothing that a change of period has to download again: the texts of the page are in the query cache by then.
 
 On a request, TanStack Start sends the page up to its unresolved boundaries at once and each section as its query resolves, in the same response, and `@tanstack/react-router-ssr-query` sends each query's data along, so the browser does not fetch it again. A crawler, recognised by `isbot`, receives the whole page at once. On a client navigation the page appears as soon as its awaited work is done, and each section fills its skeleton. [Performance](/docs/conventions/performance/worker#request-rendered-pages-stream-their-slow-sections) has the measurements.
 
@@ -147,18 +135,15 @@ On a request, TanStack Start sends the page up to its unresolved boundaries at o
 `src/routes/admin.courses.tsx`:
 
 ```tsx title="src/routes/admin.courses.tsx"
-const NAMESPACES = ["course.validations", "pages.admin.courses"] as const
-
 export const Route = createFileRoute("/admin/courses")({
   beforeLoad: requirePermission({ course: ["read"] }),
-  loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
   pendingComponent: AdminCourseSectionPending,
-  staticData: { namespaces: NAMESPACES },
+  staticData: { sharedNamespaces: [NAMESPACES.COURSE.VALIDATIONS, NAMESPACES.PAGES.ADMIN.COURSES.INDEX] },
 })
 ```
 
-- A layout declares `const NAMESPACES = [...] as const` above `export const Route` and preloads it. When it has none, it omits the option; there is no `namespaces: []`.
-- A layout names every namespace its pages and their components need, those of other features included, as plain strings in its `NAMESPACES`. `/app` lists `pages.license`, `pages.billing`, `components.custom.continue-learning`, `components.custom.recent-orders`, `pages.withdrawal` and `withdrawal.validations`, because its overview shows the licence summary, the latest orders and the course to resume and its licence page shows the withdrawal card, and both `/app` and `/admin` list `components.custom.command-palette` and `components.custom.keyboard-shortcuts`, because their headers hold the command palette and the shortcuts dialog, and `/app` also lists `components.custom.course-commands` and `components.custom.license-key-command`, because its palette lists the courses and copies the licence key; `/admin/users` lists `pages.admin.customers`, `pages.admin.orders` and `pages.admin.users.license`; and `/_site/_marketing` and `/_site/docs` list `auth.validations`, because their footers show the newsletter form, and the marketing layout also `withdrawal.validations`. Leaving a feature out deletes its message files, and the pruning rule deletes each string that names one of them ([Testing](/docs/conventions/testing#tests-follow-the-features)).
+- A layout declares the texts that the pages below it share in `staticData.sharedNamespaces`. When it has none, it omits the option.
+- A layout names every namespace its pages and their components need, those of other features included, as entries of `sharedNamespaces`. `/app` lists `pages.license`, `pages.billing`, `pages.withdrawal` and `withdrawal.validations`, because its overview shows the licence summary and the latest orders and its licence page shows the withdrawal card. `/app` and `/admin` also spread `I18N.SIGNED_IN_NAMESPACES`, the copy of the components that only they render, such as the command palette, the shortcuts dialog, the data grid and the settings; `/admin/users` lists `pages.admin.customers`, `pages.admin.users`, `pages.admin.orders` and `pages.admin.users.license`; and `/_site/_marketing` and `/_site/docs` list `auth.validations`, because their footers show the newsletter form, and the marketing layout also `withdrawal.validations`. Leaving a feature out deletes its message files, and the pruning rule deletes each entry that names one of them ([Testing](/docs/conventions/testing#tests-follow-the-features)).
 - The component, when the layout renders one, is named `<Name>Layout` and places an `<Outlet />`.
 - A guard goes in `beforeLoad` on the layout that owns the pages: `beforeLoad: requireAdmin` in `admin.tsx`, `requireSignedIn` in `app.tsx`, and in both layouts of the auth pages. An admin page or layout that needs its own statement adds `beforeLoad: requirePermission({ course: ["read"] })`, as `admin.courses.tsx` does above, and its menu entry names the same statement ([Roles and permissions](/docs/guides/roles-and-permissions#pages-and-menus)). Guards decide navigation only; every server function still checks its own permission.
 
@@ -168,9 +153,9 @@ export const Route = createFileRoute("/admin/courses")({
 
 ```tsx title="src/routes/auth.reset-password.tsx"
 export const Route = createFileRoute("/auth/reset-password")({
-  validateSearch: authSearchSchema.extend({
-    error: searchText(),
-    token: searchText(),
+  validateSearch: authZodSchemas.authSearch.extend({
+    error: searchParamsZodSchemas.text(),
+    token: searchParamsZodSchemas.text(),
   }),
   component: ResetPasswordPage,
 ```
@@ -179,16 +164,18 @@ Never inline an array or object of data inside `createFileRoute`; declare it as 
 
 ## Search params
 
-`validateSearch` is a `zod.object` built from the helpers in `src/lib/http/search-params.ts`:
+`validateSearch` is a `zod.object` built from `searchParamsZodSchemas` (`src/modules/_core/zod/search-params.ts`). It is the one Zod schema that stands in the route file; a schema that several routes read is in the Zod file of its table or vendor:
 
-| Helper                                | Value when the param is missing or malformed | Use                              |
-| ------------------------------------- | -------------------------------------------- | -------------------------------- |
-| `searchText()`                        | `undefined`                                  | Tokens, emails, error codes      |
-| `searchFlag()`                        | `undefined`                                  | Booleans                         |
-| `searchParam(schema)`                 | `undefined`                                  | Any other schema, such as a path |
-| `searchChoice({ choices, fallback })` | `fallback`                                   | A tab or a view                  |
+| Helper                                                 | Value when the param is missing or malformed | Use                                 |
+| ------------------------------------------------------ | -------------------------------------------- | ----------------------------------- |
+| `searchParamsZodSchemas.text()`                        | `undefined`                                  | Tokens, emails, error codes         |
+| `searchParamsZodSchemas.flag()`                        | `undefined`                                  | Booleans                            |
+| `searchParamsZodSchemas.number({ min })`               | `undefined`                                  | A whole number                      |
+| `searchParamsZodSchemas.option(options)`               | `undefined`                                  | One value of a list, such as a tier |
+| `searchParamsZodSchemas.param(schema)`                 | `undefined`                                  | Any other schema, such as a path    |
+| `searchParamsZodSchemas.choice({ choices, fallback })` | `fallback`                                   | A tab or a view                     |
 
-Absent text stays `undefined`, so a default never leaks into a URL the router builds. A `searchChoice` param is paired with `search: { middlewares: [stripSearchParams({ tab: DEFAULT_TAB })] }`, which removes the default from the URL. A page another site sends visitors back to also declares `search: { middlewares: [onlyDeclaredSearch(schema)] }` with its own schema, as `/app` and `/app/license` do for Polar's checkout: the router then builds its address with only the declared params, and the server redirects an address that carries any other param to the same address without it, before a guard or the page reads it. Never hand-write `typeof search["x"] === "string"` checks; add a helper when a new kind of field is needed. A child that needs a param reads it from the route instead of taking it as a prop, as `ResetPasswordForm` reads `token` with `getRouteApi("/auth/reset-password").useSearch()`. Pages that read the same params share one schema in the `.zod.ts` of the module they read, which their skeletons parse as well, as `/app/license` and the licence feature's part of the overview do with `licenseSearchSchema` (`src/modules/license/license.zod.ts`).
+Absent text stays `undefined`, so a default never leaks into a URL the router builds. A `searchParamsZodSchemas.choice` param is paired with `search: { middlewares: [stripSearchParams({ tab: SETTINGS.TAB.PROFILE })] }`, which removes the default from the URL. A page another site sends visitors back to also declares `search: { middlewares: [onlyDeclaredSearch(schema)] }` with its own schema, as `/app` and `/app/license` do for Polar's checkout: the router then builds its address with only the declared params, and the server redirects an address that carries any other param to the same address without it, before a guard or the page reads it. Never hand-write `typeof search["x"] === "string"` checks; add a helper when a new kind of field is needed. A child that needs a param reads it from the route instead of taking it as a prop, as `ResetPasswordForm` reads `token` with `getRouteApi("/auth/reset-password").useSearch()`. Pages that read the same params share one schema in the `.zod.ts` of the module they read, which their skeletons parse as well, as `/app/license` and the licence feature's part of the overview do with `licenseZodSchemas.licenseSearch` (`src/modules/license/license.zod.ts`).
 
 ## Skeletons [#skeletons]
 
@@ -197,51 +184,51 @@ Navigation must feel instant, so every route that renders a page has a `pendingC
 - Skeletons live in the folder of their part of the site (`admin/products/admin-products-pending.tsx`, `courses/course-pending.tsx`) and use `Skeleton` from shadcn.
 - Skeletons are built into the chunk of their page's component, so they load with the page they draw ([Performance](/docs/conventions/performance/entry-script#skeletons-load-with-their-page)). A skeleton imports `Skeleton`, the shadcn primitives, other skeletons and the constants that give it its lengths, never a form or the file that holds one, because a section draws it before the code it stands for has loaded; `pending-imports.test.ts` fails when one reaches `@tanstack/react-form`.
 - A text placeholder takes the real type token plus `h-lh scale-y-70`, so it has the height of the line it replaces: `<Skeleton className="h-lh w-28 scale-y-70 text-label" />`.
-- List lengths come from the constants the page uses: `DataGridPending` in `data-grid-pending.tsx` draws `DEFAULT_PAGE_SIZE` rows by default, the page size of every admin table.
+- List lengths come from the constants the page uses: `DataGridPending` in `data-grid-pending.tsx` draws `PAGINATION.PAGE_SIZE.DEFAULT` rows by default, the page size of every admin table.
 - A layout skeleton draws the skeleton of the page being opened with `<PagePending layout="/admin" />` (`custom/page/page-pending.tsx`), which takes the first of the matched routes below that layout that has a `pendingComponent` and renders it inside a `Suspense` boundary, because that skeleton is in the page's chunk and can still be loading: `AdminPending`, `AppPending`, `AuthPending` and `MarketingPending` for their layouts, and `AdminUsersPending`, `AdminNewsletterPending` and `AdminCourseSectionPending` one level down, which draw their page the same way. A page's route is therefore the only place that names its skeleton, whichever layout shows it; `/admin/users`, which redirects to `/admin/users/all`, sets the skeleton of that page. Until a page's chunk has arrived, the router keeps the current page on screen instead of showing the page's skeleton ([Performance](/docs/conventions/performance/entry-script#skeletons-load-with-their-page)). Chrome that needs no data, such as `Wordmark` and `PageFrame`, renders for real, and the site header stays on screen, because the `_site` layout that renders it has no loader to wait for.
-- There is no router-wide `defaultPendingComponent`. `src/router.tsx` sets `defaultPendingMs` to <RepositoryFact name="navigationPendingMs" unit="millisecond" /> and `defaultPendingMinMs` to <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, both from `src/modules/_core/constants/navigation.ts`: a navigation that has not finished by then shows the route's skeleton, and the skeleton goes the moment the page is ready, never held on screen any longer. Routes keep these values; see [Performance](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-skeleton-at-once) for the measurements behind them.
+- There is no router-wide `defaultPendingComponent`. `src/router.ts` sets `defaultPendingMs` to <RepositoryFact name="navigationPendingMs" unit="millisecond" /> and `defaultPendingMinMs` to <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, both from `src/modules/_core/constants/page-transitions.ts`: a navigation that has not finished by then shows the route's skeleton, and the skeleton goes the moment the page is ready, never held on screen any longer. Routes keep these values; see [Performance](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-skeleton-at-once) for the measurements behind them.
 - The docs pages draw their skeletons inside the docs layout: `DocsIndexPending` and `DocsPagePending` fill the grid areas of Fumadocs' article and table of contents, so a navigation between docs pages keeps the sidebar on screen. The page component renders the MDX in its own `<Suspense key={path}>`, so the sidebar works before the page's MDX chunk has loaded, and a navigation replaces the previous page's server HTML instead of hydrating it with the next page's data.
 
 ## Links [#links]
 
-- Router links take a constant: `<Link to={ROUTES.COURSES}>`, `<Link hash={MARKETING_SECTION_IDS.PRICING} to={ROUTES.HOME}>`, or a route pattern with `params` for dynamic paths. shadcn `LinkButton` and `SidebarMenuLink` take `to` the same way, and `AnchorButton` takes an `href` for an address outside the route tree. A text link that keeps React Aria's press, hover and focus states is a `RouterLink` and takes `to` the same way. For a docs page, spread `docsPageLink(ROUTES.DOCS.PROJECT.ROADMAP)` (`src/lib/docs/docs-link.ts`), which gives the docs route's `to` and its `_splat`, so the route tree checks the link. A blog post's link is `blogPostLink(post.url)` (`src/lib/blog/blog-link.ts`) the same way, never its `url` as `to`.
-- A target built in code, for a tab, a menu item, a command palette entry or the back link of a `PageHeader`, is the router's options object, never a string with its params or a `?` query written into it: `linkOptions({ params: { courseId }, to: "/admin/courses/$courseId" })` or `linkOptions({ search: { tab }, to: ROUTES.APP.SETTINGS.INDEX })`. A React Aria component takes the same object in `href`, because `src/types/react-aria.d.ts` declares React Aria's [`RouterConfig`](https://react-spectrum.adobe.com/react-aria/routing.html) with TanStack Router's `ToOptions` and `AriaProvider` hands a link's `routerOptions`, such as `replace`, to the router. A string `href` is an address already built, such as a search result in the command palette, which the palette opens and preloads as `{ href }`.
+- Router links take a constant: `<Link to={ROUTES.COURSES}>`, `<Link hash={ELEMENT_IDS.MARKETING_SECTION.PRICING} to={ROUTES.HOME}>`, or a route pattern with `params` for dynamic paths. shadcn `LinkButton` and `SidebarMenuLink` take `to` the same way, and `AnchorButton` takes an `href` for an address outside the route tree. A text link that keeps React Aria's press, hover and focus states is a `RouterLink` and takes `to` the same way. For a docs page, spread `docsPageLink(ROUTES.DOCS.PROJECT.ROADMAP)` (`src/lib/docs/docs-link.ts`), which gives the docs route's `to` and its `_splat`, so the route tree checks the link. A blog post's link is `blogPostLink(post.url)` (`src/lib/blog/blog-link.ts`) the same way, never its `url` as `to`.
+- A target built in code, for a tab, a menu item, a command palette entry or the back link of a `PageHeader`, is the router's options object, never a string with its params or a `?` query written into it: `linkOptions({ params: { courseId }, to: "/admin/courses/$courseId" })` or `linkOptions({ search: { tab }, to: ROUTES.APP.SETTINGS.INDEX })`. A React Aria component takes the same object in `href`, because `src/types/react-aria.ts` declares React Aria's [`RouterConfig`](https://react-spectrum.adobe.com/react-aria/routing.html) with TanStack Router's `ToOptions` and `AriaProvider` hands a link's `routerOptions`, such as `replace`, to the router. A string `href` is an address already built, such as a search result in the command palette, which the palette opens and preloads as `{ href }`.
 - Never add the locale prefix to a router link; the router's rewrite adds it. A full URL in the current locale, for a value that leaves the router as a string, comes from `router.buildLocation({ ... }).publicHref`, as `use-auth-redirect.ts` builds its sign-in links. `localizePathname` is for URLs built outside a router context or for another locale: emails, Better Auth redirect targets, links inside MDX and the language switcher.
 
 ## Paths and navigation
 
-Each path and each menu entry is written once, in one list, and a feature that can be left out, such as the courses, the products or the legal pages, joins that list as one element that names its own path. Leaving the feature out deletes its files and its names, and with them every element that names one, so the lists need no file per feature and no barrel. This is how the `saasyland` CLI builds a project from template layers. Only `src/lib/features/features.ts`, which the application never loads, lists the optional features with their files and the paths they own, so that `bun run check:features` can check the site without each of them ([Testing](/docs/conventions/testing#tests-follow-the-features)).
+Each path and each menu entry is written once, in one list, and a feature that can be left out, such as the courses, the products or the legal pages, joins that list as one element that names its own path. Leaving the feature out deletes its files and its names, and with them every element that names one, so the lists need no file per feature and no barrel. This is how the `saasyland` CLI builds a project from template layers. Only `src/modules/_core/constants/optional-feature.ts`, which the application never loads, lists the optional features with their files and the paths they own, so that `bun run check:features` can check the site without each of them ([Testing](/docs/conventions/testing#tests-follow-the-features)).
 
-| What                      | Declared in                                                                                                                                                                                                                                                    | Read from                                                                                                  |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Paths                     | `src/routes.ts`: one `ROUTES` object, keyed like the URL                                                                                                                                                                                                       | `import { ROUTES } from "~/src/routes"`                                                                    |
-| Paths rendered on request | `REQUEST_RENDERED_ROUTES` in `src/routes.ts`                                                                                                                                                                                                                   | `isRequestRenderedRoute` in `src/routes.ts`                                                                |
-| Menu entries              | `ADMIN_NAVIGATION`, `ADMIN_COMMAND_ACTIONS`, `ADMIN_DASHBOARD_ACTIONS`, `USER_TABS`, `APP_NAVIGATION`, `APP_RESOURCE_NAVIGATION`, `APP_COMMAND_ACTIONS`, `HEADER_NAVIGATION` and `FOOTER_NAVIGATION` in `src/data/navigation.ts`, in the order they are shown  | The sidebars, the header, the footer, the command palettes, the dashboard and the user management tabs     |
-| Keyboard shortcuts        | `KEYBOARD_SHORTCUTS` in `src/data/navigation.ts`, each with its keys, label and scope                                                                                                                                                                          | The shortcuts dialog and the command palette's footer                                                      |
-| Layout namespaces         | `NAMESPACES` in the layout route                                                                                                                                                                                                                               | The layout's loader and `staticData`                                                                       |
-| Admin and workspace lists | `DASHBOARD_STATS`, `DASHBOARD_CHARTS`, `DASHBOARD_PANELS`, `COMMAND_SEARCHES`, `USER_PROFILE_SECTIONS` and `ACCOUNT_DELETION_NOTICES`, each in the component that renders it or the hook that runs it, or in its skeleton's file when a skeleton draws from it | That component, its skeleton and the route that loads its data                                             |
-| Live site checks          | `LIVE_SITE_CHECKS` in `src/lib/deploy/deployment.ts`                                                                                                                                                                                                           | `verifyDeployment` ([Platform layer](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)) |
+| What                      | Declared in                                                                                                                                                                                                                                                                     | Read from                                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Paths                     | `src/routes.ts`: one `ROUTES` object, keyed like the URL                                                                                                                                                                                                                        | `import { ROUTES } from "~/src/routes"`                                                                    |
+| Paths rendered on request | `REQUEST_RENDERED_ROUTES` in `src/routes.ts`                                                                                                                                                                                                                                    | `isRequestRenderedRoute` in `src/routes.ts`                                                                |
+| Menu entries              | `ADMIN_NAVIGATION` in `src/modules/_core/constants/admin-navigation.ts`, `APP_NAVIGATION` in `app-navigation.ts` and `SITE_NAVIGATION` in `site-navigation.ts` beside it, with the menus, tabs and command palette actions of each part of the site in the order they are shown | The sidebars, the header, the footer, the command palettes, the dashboard and the user management tabs     |
+| Keyboard shortcuts        | `KEYBOARD_SHORTCUTS` in `src/modules/_core/constants/keyboard-shortcuts.ts`, each with its keys, label and scope                                                                                                                                                                | The shortcuts dialog and the command palette's footer                                                      |
+| Texts of a page or layout | `NAMESPACES` in `src/integrations/use-intl/i18n.namespaces.ts`                                                                                                                                                                                                                  | The route's `staticData` and the emails                                                                    |
+| Admin and workspace lists | `DASHBOARD_STATS`, `DASHBOARD_CHARTS`, `DASHBOARD_PANELS`, `COMMAND_SEARCHES` and `ACCOUNT_DELETION_NOTICES`, each in the component that renders it or the hook that runs it, or in its skeleton's file when a skeleton draws from it                                           | That component, its skeleton and the route that loads its data                                             |
+| Live site checks          | `LIVE_SITE_CHECKS` in `src/modules/_core/constants/live-site-checks.ts`                                                                                                                                                                                                         | `verifyDeployment` ([Platform layer](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)) |
 
 `src/routes.ts` declares every path in one object, `ROUTES`, and imports nothing, because every runtime loads it: the browser, the Worker on each cold start, Bun scripts, Playwright, `vite.config.ts` and the Remotion project. Its keys follow the URL, so `ROUTES.ADMIN.USERS.ALL` is `/admin/users/all`; `INDEX` names a path that is both a page and the parent of others, such as `ROUTES.BLOG.INDEX`, and `BASE` a parent that is no page, such as `ROUTES.AUTH.BASE`. Every file imports it as `import { ROUTES } from "~/src/routes"`, and the object is declared `as const`, so each path keeps its literal type and `<Link to={ROUTES.COURSES}>` is still checked against the route tree. Each value is the full path, written out even when it repeats a segment such as `/admin`, and the keys are in alphabetical order, so a path reads as the address bar shows it and changing one touches no other.
 
 The Worker and the build keep their lists the same way: `DOCUMENT_REWRITES` and `SCHEDULED_TASKS` in `src/integrations/cloudflare-workers/` and `VITE_PLUGINS` in `vite.config.ts` are literal lists too, and an optional feature joins them as one element.
 
-`src/data/navigation.ts` holds every menu as a literal list, each entry with its page in `to`, the full key of its message in `label` and, in the admin console and the workspace, its `lucide-react` icon. The admin menu groups its entries under a sidebar group, `key` from `ADMIN_NAVIGATION_GROUP`, and the footer its links under a column, `key` from `FOOTER_COLUMN`. The same file holds `KEYBOARD_SHORTCUTS`, the keyboard shortcuts of the console and the workspace, each with its keys, the full key of its label and its scope from `SHORTCUT_SCOPE` ([Admin dashboard](/docs/features/admin-dashboard#keyboard-shortcuts)). The file imports only `lucide-react`, `~/src/routes` and `~/src/data/navigation.constants`, because the Remotion project reads the admin menu and its CI job installs only Remotion's own packages; `src/__test__/source-layout.test.ts` fails when it imports anything else. The admin console and the customer workspace exist only with sign-in, so their entries name the auth feature's paths and leave with it, as **Sign in** in the header and the footer does:
+The three navigation files hold every menu as a literal list, each entry with its page in `to`, the full key of its message in `label` and, in the admin console and the workspace, its `lucide-react` icon. The admin menu groups its entries under a sidebar group and the footer its links under a column, each named by its `key`. The files import only `lucide-react`, their type, `~/src/routes` and `~/src/modules/_core/constants/{element-ids,navigation-group}`, because the Remotion project reads the admin menu and its CI job installs only Remotion's own packages; `src/__test__/source-layout.test.ts` fails when one imports anything else. The admin console and the customer workspace exist only with sign-in, so their entries name the auth feature's paths and leave with it, as **Sign in** in the header and the footer does:
 
-```ts title="src/data/navigation.ts"
-export const HEADER_NAVIGATION: readonly SiteEntry[] = [
-  { hash: MARKETING_SECTION_IDS.FEATURES, label: "navigation.catalogue.header.features", to: ROUTES.HOME },
-  { hash: MARKETING_SECTION_IDS.PRICING, label: "navigation.core.header.pricing", to: ROUTES.HOME },
-  { label: "navigation.content.header.docs", to: ROUTES.DOCS.INDEX },
-  { label: "navigation.content.header.blog", to: ROUTES.BLOG.INDEX },
-  { label: "navigation.courses.header.courses", to: ROUTES.COURSES },
-  { label: "navigation.auth.header.signIn", signedIn: { label: "navigation.auth.header.account" }, to: ROUTES.AUTH.SIGN_IN },
-]
+```ts title="src/modules/_core/constants/site-navigation.ts"
+  HEADER: [
+    { hash: ELEMENT_IDS.MARKETING_SECTION.FEATURES, label: "navigation.catalogue.header.features", to: ROUTES.HOME },
+    { hash: ELEMENT_IDS.MARKETING_SECTION.PRICING, label: "navigation.core.header.pricing", to: ROUTES.HOME },
+    { label: "navigation.content.header.docs", to: ROUTES.DOCS.INDEX },
+    { label: "navigation.content.header.blog", to: ROUTES.BLOG.INDEX },
+    { label: "navigation.courses.header.courses", to: ROUTES.COURSES },
+    { label: "navigation.auth.header.signIn", signedIn: { label: "navigation.auth.header.account" }, to: ROUTES.AUTH.SIGN_IN },
+  ],
 ```
 
 A site built without the courses feature has no `ROUTES.COURSES`, so the pruning rule deletes the **Courses** entry of the header, and a group or column it empties goes with it, as the footer's legal column does in a site built without the legal pages.
 
-A header or footer entry may name a `signedIn` label that replaces its own for a signed-in visitor, and its link then leads to the visitor's workspace: `/admin` for an account with admin access, `/app` for everyone else. `Navigation`, `MobileMenu` and `Footer` read both menus from `useSiteNavigation` (`src/hooks/use-site-navigation.ts`), which points the `signedIn` entries at the workspace once it knows it and otherwise returns the lists unchanged. It takes the workspace from the one hook in its `WORKSPACE_HOOKS`, `useVisitorWorkspace` (`src/hooks/use-visitor-workspace.ts`), which decides from the role in the session with `hasPermission` and the `admin: ["access"]` permission that `requireAdmin` checks; a project without sign-in has no hook, so its menus stay unchanged.
+A header or footer entry may name a `signedIn` label that replaces its own for a signed-in visitor, and its link then leads to the visitor's workspace: `/admin` for an account with admin access, `/app` for everyone else. `Navigation`, `MobileMenu` and `Footer` read both menus from `useSiteNavigation` (`src/hooks/site/use-site-navigation.ts`), which points the `signedIn` entries at the workspace once it knows it and otherwise returns the lists unchanged. It takes the workspace from the one hook in its `WORKSPACE_HOOKS`, `useVisitorWorkspace` (`src/hooks/site/use-visitor-workspace.ts`), which decides from the role in the session with `hasPermission` and the `admin: ["access"]` permission that `requireAdmin` checks; a project without sign-in has no hook, so its menus stay unchanged.
 
 The label is chosen before any script runs. `SiteEntryLabel` (`src/presentation/components/custom/navigation/site-entry-label.tsx`) renders both labels of such an entry, and the `signed-in` variant in `globals.css` displays **Your account** instead of **Sign in** once `<html>` carries `data-session`. Only the label shown takes up room, so the link is as wide as its own text in every language and spaced like the other header links. The Worker sets that attribute on every HTML page it returns to a request that carries Better Auth's session cookie (`markSession`, see [Caching and SSR](/docs/architecture/caching-and-ssr#prerendering)), so a prerendered page arrives with the right label and no link moves while the page loads. Until the session is known, the link leads to `/auth/sign-in`, which sends a signed-in visitor on to their workspace and shows anyone else the form. After hydration, `useVisitorWorkspace` asks for the session only on a page the Worker marked and points the link at the workspace. `markSessionOnDocument` (`src/modules/session/session.document.ts`), which `getRouter` runs on every change to the query cache, keeps the mark in step with the session: it removes the mark when the session behind the cookie has ended and sets it when the visitor signs in without a reload. A signed-out browser asks for nothing, even though it keeps Better Auth's last-used sign-in method cookie, which outlives sign-out so that the sign-in page can mark the method as **Last used**. Each menu keys its links by their place in the list, so React changes the same link instead of replacing it, and a press that starts while the session loads still lands on it. Until a part of the page has hydrated, `useVisitorWorkspace` returns nothing, because it reads the mark through `useSyncExternalStore`, which answers with the server's value, no mark, while React hydrates: a footer that hydrates after the session has arrived renders the same HTML as the server and switches after it, instead of breaking hydration.
 
@@ -251,11 +238,11 @@ The customer sidebar holds the licence's **Licence** entry and the billing featu
 
 A dashboard figure in `DASHBOARD_STATS` has a `prefetch`, which the `/admin` loader starts with the period without awaiting it, and a `Value` component, which `DashboardStats` renders with the period inside the figure's own `Suspense` boundary and which reads the figure and the figure of the period before it.
 
-`APP_STATEMENTS` in `auth.access.ts` declares the permission statements, one per resource, and `src/lib/features/features.ts` names the statements of a feature that can be left out, such as `APP_STATEMENTS.course`, so that leaving it out deletes them (see [Roles and permissions](/docs/guides/roles-and-permissions)).
+`APP_STATEMENTS` in `auth.access.ts` declares the permission statements, one per resource, and `src/modules/_core/constants/optional-feature.ts` names the statements of a feature that can be left out, such as `APP_STATEMENTS.course`, so that leaving it out deletes them (see [Roles and permissions](/docs/guides/roles-and-permissions)).
 
-The lists in `src/data/navigation.ts` have a declared type, such as `IconEntry` or `SiteEntry`, so a list whose entries a project leaves out, such as the dashboard actions without the payments feature, is an empty list that still type-checks. `navigation.test.ts` checks that the `to` of every entry is a path of the route tree and that no menu names a page or a label twice.
+The menus have a declared type, such as `AppNavigation["entry"]` or `SiteNavigation["link"]`, so a list whose entries a project leaves out, such as the dashboard actions without the payments feature, is an empty list that still type-checks. `navigation.test.ts` checks that the `to` of every entry is a path of the route tree and that no menu names a page or a label twice.
 
-An entry's `label` is the full key of its message, such as `navigation.courses.admin.courses`, and the message lives in the file of the feature that owns the page, `messages/<locale>/navigation.<feature>.json`, so leaving the feature out deletes its labels with it. A component renders it with `t(entry.label)` from `useTranslations()`. An admin section labels its sub-pages for the breadcrumbs in its entry's `breadcrumbs`, from the path segment to the key, such as `create` to `navigation.courses.breadcrumbs.create`. A user management tab, a command palette search and a dashboard statistic name the full key of their label too, such as `navigation.team.userTabs.invitations`, `navigation.auth.search.users` and `dashboard.courses.newLearners`, and a dashboard panel reads its copy under its `key` in `dashboard.<feature>.json`. Both kinds of file are root namespaces, so every menu can label every entry. What belongs to a menu itself stays in its namespace: `groups.<group>` in `pages.admin.sidebar`, `columns.<column>` in `components.custom.footer` and the header's call to action, menu button and skip link in `components.custom.navigation`. `navigation.test.ts` fails when an entry, a signed-in variant, a breadcrumb, a user management tab, a command palette search or a keyboard shortcut has no message in a locale, and `dashboard-stats.component.test.tsx` when a dashboard figure has none.
+An entry's `label` is the full key of its message, such as `navigation.courses.admin.courses`, and the message lives in the file of the feature that owns the page, `messages/<locale>/navigation.<feature>.json`, so leaving the feature out deletes its labels with it. The links from the workspace to the documentation need both sign-in and the docs, so their labels are in `navigation.workspace.json`, which leaves with either. A component renders it with `t(entry.label)` from `useTranslations()`. An admin section labels its sub-pages for the breadcrumbs in its entry's `breadcrumbs`, from the path segment to the key, such as `create` to `navigation.courses.breadcrumbs.create`. A user management tab, a command palette search and a dashboard statistic name the full key of their label too, such as `navigation.team.userTabs.invitations`, `navigation.auth.search.users` and `dashboard.courses.newLearners`, and a dashboard panel reads its copy under its `key` in `dashboard.<feature>.json`. Both kinds of file are root namespaces, so every menu can label every entry. What belongs to a menu itself stays in its namespace: `groups.<group>` in `pages.admin.sidebar`, `columns.<column>` in `components.custom.footer` and the header's call to action, menu button and skip link in `components.custom.navigation`. `navigation.test.ts` fails when an entry, a signed-in variant, a breadcrumb, a user management tab, a command palette search or a keyboard shortcut has no message in a locale, and `dashboard-stats.component.test.tsx` when a dashboard figure has none.
 
 Pages that render on the Worker for each request, such as `/admin`, `/auth` or `/courses`, are listed in `REQUEST_RENDERED_ROUTES` in `src/routes.ts`. The TanStack Start plugin in `vite.config.ts` keeps them out of prerendering with `shouldPrerender` (`src/integrations/cloudflare-workers/workers.prerender.ts`), which calls `isRequestRenderedRoute`, so they are not in the pages' sitemap either, and `buildPageHead` gives them the site card unless the route passes an image of its own. Being rendered for each request does not keep a page out of search results: the course pages are listed in a sitemap the Worker writes from D1 (see [Search and social previews](/docs/features/seo#course-sitemap)). Vite does not resolve the `~` alias while it loads its own configuration, so `workers.prerender.ts` imports `src/routes.ts` by relative path.
 

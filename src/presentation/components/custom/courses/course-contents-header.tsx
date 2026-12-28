@@ -7,7 +7,7 @@ import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import { courseLessons } from "~/src/modules/course/course.utils"
 
-import { useLessonPage } from "~/src/hooks/use-lesson-page"
+import { useLessonPage } from "~/src/hooks/courses/use-lesson-page"
 
 import { ROUTES } from "~/src/routes"
 

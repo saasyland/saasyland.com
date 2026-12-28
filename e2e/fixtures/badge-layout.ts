@@ -1,20 +1,12 @@
 import type { Locator } from "@playwright/test"
 
-export interface BadgeLayout {
-  readonly badges: number
-  readonly inkOffset: number
-  readonly metaDrift: number
-  readonly metaRows: number
-  readonly titleGaps: readonly number[]
-}
-
 export const BADGE_INK_TOLERANCE_PX = 0.5
 
 export const META_ROW_TOLERANCE_PX = 1
 
 export const TITLE_GAP_TOLERANCE_PX = 0.5
 
-export const badgeLayout = (scope: Locator): Promise<BadgeLayout> =>
+export const badgeLayout = (scope: Locator) =>
   scope.evaluate(async (root) => {
     const moving = document.getAnimations().filter((animation) => {
       if (animation.effect instanceof KeyframeEffect && animation.effect.target) {
@@ -54,7 +46,7 @@ export const badgeLayout = (scope: Locator): Promise<BadgeLayout> =>
         const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
           const parent = node.parentElement
-          if (parent && isShown(parent) && (node.textContent ?? "").trim() !== "") {
+          if (parent && isShown(parent) && node.textContent?.trim()) {
             const firstBaseline = baselineAt((probe) => {
               parent.prepend(probe)
             })

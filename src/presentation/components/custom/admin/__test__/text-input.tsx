@@ -1,12 +1,13 @@
 import type { ComponentProps, JSX } from "react"
 
-import { type StringField, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
+import { isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
+import type { Form } from "~/src/integrations/tanstack-form/form.types"
 
 import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 
 interface TextInputProps extends Readonly<ComponentProps<typeof Input>> {
-  readonly field: StringField
+  readonly field: Form["stringField"]
   readonly label: string
 }
 

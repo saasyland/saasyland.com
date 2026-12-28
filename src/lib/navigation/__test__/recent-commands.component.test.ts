@@ -1,12 +1,18 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { RECENT_COMMANDS } from "~/src/modules/_core/constants/search"
-import { WEB_STORAGE } from "~/src/modules/_core/constants/web-storage"
+import { SEARCH } from "~/src/modules/_core/constants/search"
+import { STORAGE } from "~/src/modules/_core/constants/storage"
+import type { CommandPalette } from "~/src/modules/_core/types/command-palette"
 
-import { type RecentCommand, recentCommandsFrom, rememberRecentCommand, storedRecentCommands } from "~/src/lib/navigation/recent-commands"
+import { recentCommandsFrom, rememberRecentCommand, storedRecentCommands } from "~/src/lib/navigation/recent-commands"
 import { present } from "~/src/lib/testing/lib/present"
 
-const commandTo = (to: string): RecentCommand => ({ detail: `Detail of ${to}`, group: "pages", title: `Title of ${to}`, to })
+const commandTo = (to: string): CommandPalette["recentCommand"] => ({
+  detail: `Detail of ${to}`,
+  group: "pages",
+  title: `Title of ${to}`,
+  to,
+})
 
 const refusedStorage = {
   getItem: () => {
@@ -18,26 +24,25 @@ const refusedStorage = {
   },
 }
 
-afterEach(() => {
-  vi.unstubAllGlobals()
+beforeEach(() => {
   globalThis.localStorage.clear()
 })
 
-describe("storedRecentCommands", () => {
+describe(storedRecentCommands, () => {
   it("reads the stored text, or an empty list when nothing is stored or the browser refuses the storage", () => {
     expect(storedRecentCommands()).toBe("[]")
 
-    globalThis.localStorage.setItem(RECENT_COMMANDS.STORAGE_KEY, JSON.stringify([commandTo("/admin")]))
+    globalThis.localStorage.setItem(SEARCH.RECENT_COMMANDS.STORAGE_KEY, JSON.stringify([commandTo("/admin")]))
 
     expect(storedRecentCommands()).toBe(JSON.stringify([commandTo("/admin")]))
 
-    vi.stubGlobal(WEB_STORAGE.LOCAL, refusedStorage)
+    vi.stubGlobal(STORAGE.LOCAL, refusedStorage)
 
     expect(storedRecentCommands()).toBe("[]")
   })
 })
 
-describe("recentCommandsFrom", () => {
+describe(recentCommandsFrom, () => {
   it("keeps the four fields of each command", () => {
     const stored = JSON.stringify([{ ...commandTo("/admin"), icon: "History" }])
 
@@ -45,7 +50,7 @@ describe("recentCommandsFrom", () => {
   })
 
   it("reads nothing from broken JSON, a wrong shape or a list longer than the limit", () => {
-    const tooMany = Array.from({ length: RECENT_COMMANDS.LIMIT + 1 }, (_, index) => commandTo(`/admin/${index}`))
+    const tooMany = Array.from({ length: SEARCH.RECENT_COMMANDS.LIMIT + 1 }, (_, index) => commandTo(`/admin/${index}`))
 
     expect(recentCommandsFrom("{")).toStrictEqual([])
     expect(recentCommandsFrom(JSON.stringify([{ title: "No path" }]))).toStrictEqual([])
@@ -53,10 +58,10 @@ describe("recentCommandsFrom", () => {
   })
 })
 
-describe("rememberRecentCommand", () => {
+describe(rememberRecentCommand, () => {
   it("puts the command first, drops its older copy and keeps the newest up to the limit", () => {
-    const older = Array.from({ length: RECENT_COMMANDS.LIMIT }, (_, index) => commandTo(`/admin/${index}`))
-    globalThis.localStorage.setItem(RECENT_COMMANDS.STORAGE_KEY, JSON.stringify(older))
+    const older = Array.from({ length: SEARCH.RECENT_COMMANDS.LIMIT }, (_, index) => commandTo(`/admin/${index}`))
+    globalThis.localStorage.setItem(SEARCH.RECENT_COMMANDS.STORAGE_KEY, JSON.stringify(older))
 
     const repeated = present(older[1]?.to)
     const reordered = [repeated, ...older.map(({ to }) => to).filter((to) => to !== repeated)]
@@ -66,12 +71,12 @@ describe("rememberRecentCommand", () => {
 
     expect(rememberRecentCommand(commandTo("/admin/new"))).toBe(true)
     expect(recentCommandsFrom(storedRecentCommands()).map(({ to }) => to)).toStrictEqual(
-      ["/admin/new", ...reordered].slice(0, RECENT_COMMANDS.LIMIT),
+      ["/admin/new", ...reordered].slice(0, SEARCH.RECENT_COMMANDS.LIMIT),
     )
   })
 
   it("answers false when the browser refuses the storage", () => {
-    vi.stubGlobal(WEB_STORAGE.LOCAL, refusedStorage)
+    vi.stubGlobal(STORAGE.LOCAL, refusedStorage)
 
     expect(rememberRecentCommand(commandTo("/admin"))).toBe(false)
   })

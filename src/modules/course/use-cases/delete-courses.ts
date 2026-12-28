@@ -5,16 +5,16 @@ import { inArray } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { AppError } from "~/src/modules/_core/utils/errors"
-import { COURSE_MUTATION_KEYS } from "~/src/modules/course/course.constants"
-import { removeCoverObjects } from "~/src/modules/course/course.objects"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
+import { removeCoverObjects } from "~/src/modules/course/course.server"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
-import { attachmentObjectKeys, removeAttachmentObjects } from "~/src/modules/lesson-attachment/lesson-attachment.objects"
+import { attachmentObjectKeys, removeAttachmentObjects } from "~/src/modules/lesson-attachment/lesson-attachment.server"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-import { removeUploadObjects, uploadObjects } from "~/src/modules/video-upload/video-upload.objects"
+import { removeUploadObjects, uploadObjects } from "~/src/modules/video-upload/video-upload.server"
 
 export const deleteCourses = createServerFn({ method: "POST" })
   .middleware([authorized({ course: ["delete"] })])
@@ -39,5 +39,5 @@ export const deleteCourses = createServerFn({ method: "POST" })
 
 export const deleteCoursesMutation = mutationOptions({
   mutationFn: (data: Course["deleteCourses"]) => deleteCourses({ data }),
-  mutationKey: COURSE_MUTATION_KEYS.DELETE,
+  mutationKey: COURSE.MUTATION_KEYS.DELETE,
 })

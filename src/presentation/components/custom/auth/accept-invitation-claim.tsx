@@ -5,11 +5,11 @@ import { getRouteApi } from "@tanstack/react-router"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { INVITATION_QUERY_KEYS } from "~/src/modules/invitation/invitation.constants"
+import { INVITATION } from "~/src/modules/invitation/invitation.constants"
 import { claimInvitationMutation } from "~/src/modules/invitation/use-cases/claim-invitation"
 
-import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useAuthRedirect } from "~/src/hooks/auth/use-auth-redirect"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
@@ -30,7 +30,7 @@ export const AcceptInvitationClaim = (): JSX.Element => {
 
     onError: async (error) => {
       toast.error(errorMessage(error))
-      await queryClient.invalidateQueries({ queryKey: INVITATION_QUERY_KEYS.DETAIL })
+      await queryClient.invalidateQueries({ queryKey: INVITATION.QUERY_KEYS.DETAIL })
     },
 
     onSuccess: async () => {

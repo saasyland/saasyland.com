@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { RETENTION_SHARES } from "~/src/data/admin-analytics"
+import { ANALYTICS } from "~/src/modules/_core/constants/analytics"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
@@ -12,7 +12,7 @@ import { ANALYTICS_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/a
 const COLUMNS = [
   { cell: <Skeleton className="h-lh w-28 scale-y-70 text-sm" />, id: "month", width: ANALYTICS_COLUMN_SIZES.date },
   { cell: <AnalyticsCountPending />, id: "buyers", width: ANALYTICS_COLUMN_SIZES.count },
-  ...RETENTION_SHARES.map((share) => ({ cell: <AnalyticsCountPending />, id: share, width: ANALYTICS_COLUMN_SIZES.count })),
+  ...ANALYTICS.RETENTION_SHARES.map((share) => ({ cell: <AnalyticsCountPending />, id: share, width: ANALYTICS_COLUMN_SIZES.count })),
 ]
 
 export const BuyerRetentionPending = (): JSX.Element => <GridPanelPending columns={COLUMNS} hasSearch={false} />

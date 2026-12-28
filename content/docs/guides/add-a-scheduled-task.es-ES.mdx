@@ -19,23 +19,27 @@ Pon el trabajo en una función sin argumentos, junto al código al que pertenece
 El Worker carga `workers.scheduled-tasks.ts` en cada arranque en frío, y la compilación falla cuando ese arranque contiene Drizzle o el SDK de Resend, así que mide primero si una tarea necesita uno de los dos ([Mantener pequeño el grafo de arranque del Worker](/docs/conventions/performance/worker#keep-the-workers-boot-graph-small)). Importa la función al principio del archivo y añade un elemento a `SCHEDULED_TASKS`:
 
 ```ts title="src/integrations/cloudflare-workers/workers.scheduled-tasks.ts"
-  { run: refreshStarCount, schedule: REFRESH_SCHEDULE },
+  { run: refreshStarCount, schedule: SCHEDULE.REFRESH.CRON },
 ```
 
 Las tareas con el mismo horario se ejecutan a la vez. Si una falla, las demás terminan igualmente, y la ejecución falla después.
 
 ## 3. Dale un horario
 
-`REFRESH_SCHEDULE` sirve para una tarea a la que le basta el mismo intervalo (<RepositoryFact name="refreshScheduleHours" unit="hour" />). Para otro ritmo, añade una constante al lado en `src/modules/_core/constants/schedule.ts`:
+`SCHEDULE.REFRESH` sirve para una tarea a la que le basta el mismo intervalo (<RepositoryFact name="refreshScheduleHours" unit="hour" />). Para otro ritmo, añade una constante al lado en `src/modules/_core/constants/schedule.ts`:
 
 ```ts title="src/modules/_core/constants/schedule.ts"
-export const REFRESH_SCHEDULE = `0 */${REFRESH_SCHEDULE_HOURS} * * *`
+const REFRESH_HOURS = 1
+
+export const SCHEDULE = {
+  REFRESH: { CRON: `0 */${REFRESH_HOURS} * * *`, HOURS: REFRESH_HOURS },
+} as const
 ```
 
 Después añádela a `triggers` en `cloudflare.config.ts`, que revisa una persona ([Permisos y revisión humana](/docs/agents/human-review)):
 
 ```ts title="cloudflare.config.ts"
-  triggers: [triggers.scheduled({ schedule: REFRESH_SCHEDULE })],
+  triggers: [triggers.scheduled({ schedule: SCHEDULE.REFRESH.CRON })],
 ```
 
 Cloudflare lee un horario en UTC, y uno cambiado puede tardar hasta 15 minutos en llegar a todas las ubicaciones. Una tarea cuyo horario no figura en ningún trigger no se ejecuta nunca.

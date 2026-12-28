@@ -5,11 +5,11 @@ metaTitle: "Стиль коду: правила лінтера й перевір
 metaDescription: "Що забезпечують форматер, лінтер і компілятор: коментарі лише як посилання, жодних обхідних шляхів, однорядкові тернарні оператори та іменовані константи."
 ---
 
-`bun run check` запускає <RepositoryFact name="checkSteps" /> у цьому порядку; на сторінці [Що вимагає кожна перевірка](/docs/testing/checks) сказано, коли кожен крок завершується помилкою. `vp check` за один прохід форматує код через oxfmt, лінтить через oxlint і перевіряє типи через TypeScript з конфігурацією з `vite.config.ts` і `tsconfig.json`. CI запускає ту саму команду. `vp check` перевіряє типи лише у файлах, які читає його лінтер, і браузерні тести в `e2e` до них не входять, тому `check:types` запускає `tsc --noEmit` для кожного файлу, який охоплює `tsconfig.json`. Також він запускає `tsc --noEmit -p e2e`: `e2e/tsconfig.json` перевіряє браузерні тести лише з типами DOM, бо типи `HTMLRewriter` з Worker замінили б в `Element` методи DOM `append`, `before` і `prepend`. Проєкт Remotion у `remotion/` встановлює власні пакети й сам перевіряє свої типи в `remotion.yml`. Ніщо тут не є справою смаку: якщо інструменти пропускають код, що порушує правило з цієї сторінки, його відхиляють на рев’ю.
+`bun run check` запускає <RepositoryFact name="checkSteps" /> у цьому порядку; на сторінці [Що вимагає кожна перевірка](/docs/testing/checks) сказано, коли кожен крок завершується помилкою. `vp check` за один прохід форматує код через oxfmt, лінтить через oxlint і перевіряє типи через TypeScript з конфігурацією з `vite.config.ts` і `tsconfig.json`. CI запускає ту саму команду. `vp check` перевіряє типи лише у файлах, які читає його лінтер, і згенеровані файли, як-от `src/routeTree.gen.ts`, до них не входять, тому `check:types` запускає `tsc --noEmit` для кожного файлу, який охоплює `tsconfig.json`. Цей один файл охоплює застосунок, скрипти, тести й браузерні тести. Проєкт Remotion у `remotion/` встановлює власні пакети й сам перевіряє свої типи в `remotion.yml`. Ніщо тут не є справою смаку: якщо інструменти пропускають код, що порушує правило з цієї сторінки, його відхиляють на рев’ю.
 
 ## Що забезпечують інструменти
 
-oxlint запускає категорії `correctness`, `nursery`, `pedantic`, `perf`, `style` і `suspicious` як помилки, з увімкненими правилами з урахуванням типів і перевіркою типів. Категорії охоплюють правила його плагінів `unicorn`, `typescript`, `oxc`, `react`, `jsx-a11y`, `import` і `promise`, а в юніт-тестах — ще й `vitest` ([Лінтинг і форматування](/docs/testing/lint-and-format#plugins)). Обмеження, які найбільше впливають на форму коду:
+oxlint запускає категорії `correctness`, `nursery`, `pedantic`, `perf`, `restriction`, `style` і `suspicious` як помилки, з увімкненими правилами з урахуванням типів і перевіркою типів. Категорії охоплюють правила його плагінів `unicorn`, `typescript`, `oxc`, `react`, `jsx-a11y`, `import` і `promise`, а в юніт-тестах — ще й `vitest` ([Лінтинг і форматування](/docs/testing/lint-and-format#plugins)). Обмеження, які найбільше впливають на форму коду:
 
 | Правило                                    | Налаштування                                                | Наслідок                                                                                                                               |
 | ------------------------------------------ | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -26,20 +26,25 @@ oxlint запускає категорії `correctness`, `nursery`, `pedantic`,
 | `code-style/dom-only-refs`                 | `error`                                                     | Ref у компоненті тримає елемент DOM і має тип цього елемента                                                                           |
 | `code-style/effect-external-system`        | `error`                                                     | Ефект працює лише у файлі, який перелічує `EFFECT_SYSTEMS`, і скасовує те, що налаштовує                                               |
 | `code-style/errors-as-results`             | `error`                                                     | Жодного `try`, `.catch()` чи непрочитаного результату ([Помилки та результати](/docs/conventions/errors))                              |
+| `code-style/ids-from-tables`               | `error`                                                     | ID бере тип зі стовпця своєї таблиці, а не `string`                                                                                    |
 | `code-style/always-a-promise`              | `error`                                                     | Функція повертає проміс на кожному шляху або на жодному, а коли їй нічого чекати, повертає `Promise.resolve(value)`, а не стає `async` |
 | `code-style/asserts-in-tests`              | `error` у `src/**/__test__`                                 | Тест читає значення через `present`, а умову перевіряє через `assert`                                                                  |
 | `code-style/named-arguments`               | `error`                                                     | Функція з кількома параметрами приймає один об’єкт                                                                                     |
-| `code-style/no-absence-comparison`         | `error` поза тестами                                        | Ніщо не порівнюється з `null` чи `undefined`                                                                                           |
+| `code-style/no-absence-comparison`         | `error`                                                     | Ніщо не порівнюється з `null`, `undefined` чи порожнім рядком                                                                          |
 | `code-style/no-comments`                   | `error`                                                     | Жодного коментаря, крім однорядкового посилання, і жодної директиви                                                                    |
 | `code-style/no-conditional-message-key`    | `error`                                                     | Жодного тернарного оператора у виклику `t`; він вибирає між двома повідомленнями                                                       |
 | `code-style/no-hand-typed-dom-props`       | `error`                                                     | Компонент, який приймає children, клас або атрибут DOM, бере типи пропсів від того, що рендерить                                       |
 | `code-style/no-multiline-ternary`          | `error`                                                     | Тернарний оператор вміщується в один рядок                                                                                             |
 | `code-style/no-pass-through-props`         | `error`                                                     | Компонент сам використовує свої пропи й сам читає значення хуків                                                                       |
+| `code-style/no-renaming-alias`             | `error`                                                     | Тип ніколи не отримує другого імені                                                                                                    |
+| `code-style/no-single-use-type`            | `error`                                                     | Іменований тип, який використовують в одному місці, пишуть там, де його використано                                                    |
 | `code-style/no-undefined-branch`           | `error`                                                     | Жодного тернарного оператора з гілкою `undefined` чи `null` і жодного `return undefined`                                               |
 | `code-style/no-switch`                     | `error`                                                     | Вибір між значеннями об’єднання — це об’єкт                                                                                            |
 | `code-style/no-undefined-fallback`         | `error`                                                     | Жодного `?? undefined`                                                                                                                 |
+| `code-style/one-formatter`                 | `error` в `e2e`, `scripts` і `src`                          | Дати, суми, числа та списки форматує лише спільний форматер                                                                            |
 | `code-style/positive-first`                | `error`                                                     | `if` запитує те, що потрібно функції, а запасний варіант іде після нього                                                               |
 | `code-style/statement-spacing`             | `error`                                                     | Порожній рядок відокремлює кроки функції                                                                                               |
+| `code-style/zod-in-zod-files`              | `error` в `e2e`, `scripts` і `src`                          | Схема Zod міститься у файлі `.zod.ts`; виняток — `validateSearch` маршруту                                                             |
 | `code-style/zod-namespace-import`          | `error`                                                     | Zod імпортують як `* as zod` із `zod`                                                                                                  |
 | `@tanstack/query/*` і `@tanstack/router/*` | `error`                                                     | Усі правила плагінів, які TanStack публікує для Query та Router                                                                        |
 | `performance/no-inert`                     | `error`                                                     | Ніщо не робить сторінку `inert`                                                                                                        |
@@ -52,9 +57,9 @@ oxlint запускає категорії `correctness`, `nursery`, `pedantic`,
 | `type/no-off-scale`                        | `error`                                                     | Кожен розмір тексту — крок типографічної шкали                                                                                         |
 | `type/mono-for-code`                       | `error`                                                     | Моноширинний шрифт лише для коду                                                                                                       |
 
-Перевизначення вузькі й обмежені файлами: тести та спільні тестові допоміжні модулі в `src/lib/testing` послаблюють `no-magic-numbers`, `no-await-in-loop`, `unicorn/no-null`, `hydration/no-clock-or-locale-in-render` і `admin-data/no-literal-data`; `src/presentation` і `src/hooks` послаблюють `typescript/consistent-return`; файли маршрутів вимикають `sort-keys`, бо опції маршруту мають власний порядок (див. [Файли маршрутів](/docs/conventions/routes)); `src/integrations/tanstack-table/table.features.ts` теж вимикає `sort-keys`, бо TanStack Table вимагає реєструвати кожну функцію перед записами, яким вона потрібна (див. [TanStack Table](/docs/integrations/tanstack-table)); а маршрути, компоненти й файли даних адмін-панелі вмикають `admin-data/no-literal-data` (див. [Панель керування](/docs/features/admin-dashboard#real-data-only)). Увесь `src` вмикає `radius/no-off-scale`, `type/no-off-scale` і `type/mono-for-code`, а `page-card.tsx`, `site-card.tsx` і `social-card-frame.tsx` у `src/presentation/components/custom/social-cards/` вимикають `type/no-off-scale`, бо Takumi рендерить соціальну картку як зображення фіксованого розміру, розміри тексту якого — довільні значення, а не кроки типографічної шкали сторінки (див. [Тема](/docs/ui/theme#type-scale)). Три правила `performance/` теж увімкнені для всього `src`, а правило класів вимкнене лише у файлах, що містять класи, які воно позначає: у тестах цих правил і `cn` як вхідні дані та в плагінах радіуса й типографіки як їхні власні дані (див. [Продуктивність](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates) і [Вимкнені або налаштовані правила](/docs/testing/lint-and-format#lint-exceptions)).
+Перевизначення вмикає правило для файлів, яких воно стосується, або вимикає його для файлів, завданням яких і є виняток. Маршрути, компоненти й файли даних адмін-панелі вмикають `admin-data/no-literal-data` (див. [Панель керування](/docs/features/admin-dashboard#real-data-only)), а весь `src` вмикає правила для назв класів: `radius/no-off-scale`, `type/no-off-scale` і `type/mono-for-code` (див. [Тема](/docs/ui/theme#type-scale)) та три правила `performance/` (див. [Продуктивність](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)). Кожне вимкнене правило має свою причину в розділі [Вимкнені або налаштовані правила](/docs/testing/lint-and-format#lint-exceptions).
 
-`tsconfig.json` додає суворі прапорці, що змінюють спосіб написання коду: `strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature`, `noFallthroughCasesInSwitch`, `noUnusedLocals`, `noUnusedParameters`, `erasableSyntaxOnly` і `noImplicitOverride`. Читання за індексом може повернути `undefined`, необов’язковій властивості не можна явно присвоїти `undefined`, а сигнатуру індексу читають як `record["key"]`. Кожен файл використовує лише синтаксис, який зникає після видалення типів, тож немає `enum`, `namespace` чи властивостей параметрів, а метод класу, що замінює успадкований, позначено `override`. `verbatimModuleSyntax` лишається вимкненим, як радить сам TanStack Start, бо з ним код сервера потрапляє в клієнтський бандл.
+`tsconfig.json` додає суворі прапорці, що змінюють спосіб написання коду: `strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature`, `noFallthroughCasesInSwitch`, `noUnusedLocals`, `noUnusedParameters`, `erasableSyntaxOnly`, `noImplicitOverride` і `noUncheckedSideEffectImports`. `allowUnreachableCode` і `allowUnusedLabels` мають значення `false`, тому код, який ніколи не виконається, є помилкою, а не лише підказкою в редакторі. Читання за індексом може повернути `undefined`, необов’язковій властивості не можна явно присвоїти `undefined`, а сигнатуру індексу читають як `record["key"]`. Кожен файл використовує лише синтаксис, який зникає після видалення типів, тож немає `enum`, `namespace` чи властивостей параметрів, а метод класу, що замінює успадкований, позначено `override`. `verbatimModuleSyntax` лишається вимкненим, як радить сам TanStack Start, бо з ним код сервера потрапляє в клієнтський бандл.
 
 Форматер виводить код без крапок з комою, з подвійними лапками, завершальними комами й шириною рядка <RepositoryFact name="printWidth" />. Він також сортує імпорти у фіксовані групи, класи Tailwind — у `className` і викликах `cn`, а скрипти `package.json` — за назвою (`sortPackageJson: { sortScripts: true }`), тож ніколи не впорядковуйте нічого з цього вручну: `vp check` завершується помилкою, коли щось із цього стоїть не в тому порядку. Команди описано на сторінці [Лінтинг і форматування](/docs/testing/lint-and-format).
 
@@ -64,7 +69,7 @@ oxlint запускає категорії `correctness`, `nursery`, `pedantic`,
 
 - відносний час відлічується від `dataUpdatedAt` запиту, який прочитав його дані, як показано в [Інтернаціоналізація та мови](/docs/features/internationalization);
 - рік, який виводить сайт, походить зі збірки: футер закінчує копірайт на `REPOSITORY_FACTS.buildYear`, році за UTC, коли зібрали сайт;
-- числа й дати проходять через `useFormatter` з use-intl, мовою сторінки та в часовому поясі користувача;
+- числа й дати проходять через `useFormat`, мовою сторінки та в часовому поясі користувача;
 - очікування в браузері, як-от тайм-аут активації в `CheckoutActivation`, — це таймер, запущений у `useEffect`, тож перший рендер збігається із серверним.
 
 `hydration/no-clock-or-locale-in-render`, правило власного oxlint-плагіна репозиторію в `src/lib/lint/hydration-plugin.ts`, забезпечує це в `src/hooks`, `src/presentation`, `src/providers` і `src/routes/*.tsx`. Усе там вважається кодом рендерингу, крім функції, яка виконується пізніше: обробника подій `on…` як JSX-пропа, властивості об’єкта чи змінної; `queryFn` або `mutationFn`; і колбека, переданого в `useEffect`, `useLayoutEffect`, `useCallback`, `setTimeout`, `setInterval`, `requestAnimationFrame` або `addEventListener`. Функція, оголошена в компоненті чи хуку, теж виконується пізніше, якщо рендеринг її не викликає: прямо в тілі або в колбеку, який виконує рендеринг, наприклад переданому в `map`, `useMemo` чи `useState`. Ці списки в плагіні й є списком дозволених: новий вид відкладеного колбека додають туди з випадком у `src/lib/lint/__test__/hydration-plugin.test.ts`, а не коментарем, що вимикає правило.
@@ -98,28 +103,28 @@ export const READABLE_MEMBER = { color: "#c55300" }
 
 Ніколи не пишіть `oxlint-disable`, `eslint-disable`, `@ts-expect-error`, `@ts-ignore`, `@ts-nocheck`, підказку ignore для покриття на зразок `/* v8 ignore next */`, приведення `as` чи `any`, щоб правило пройшло. Правило, яке спрацьовує, вказує на проблему в дизайні; змініть дизайн. Перевірки відхиляють кожен із них: `typescript/ban-ts-comment` — три директиви компілятора навіть із поясненням, `typescript/consistent-type-assertions` — кожне твердження типу, крім `as const`, `typescript/no-explicit-any` — `any`, а `code-style/no-comments` і `bun run check:comments` — кожен коментар, що вимикає правило, і кожну підказку ignore для `v8`, `c8`, `istanbul` чи `node:coverage`. Коментар `eslint-disable` і так нічого не вимикає (`respectEslintDisableDirectives: false`).
 
-- **Валідуйте замість тверджень.** Дані зі сховища, мережі чи запиту розбираються через Zod: `src/integrations/github/github.stars.ts` читає кешовану кількість зірок як `cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data?.count`, що є числом або `undefined`, а не здогадкою.
+- **Валідуйте замість тверджень.** Дані зі сховища, мережі чи запиту розбираються через Zod: `src/integrations/github/github.stars.ts` читає кешовану кількість зірок як `githubZodSchemas.cachedStarCount.safeParse(await env.CACHE.get(STAR_COUNT.CACHE_KEY, "json")).data?.count`, що є числом або `undefined`, а не здогадкою.
 - **Звужуйте тип через type guard.** `isRole` в `src/integrations/better-auth/auth.access.ts` і `isSupportedLocale` в `src/integrations/use-intl/i18n.paths.ts` перетворюють `string` на union-тип за допомогою справжньої перевірки.
-- **Анотуйте, а не стверджуйте.** Надавайте значенню потрібний тип там, де його оголошено: графік shadcn анотує `indicatorStyle` як властивості CSS разом із будь-якою власною властивістю, що починається з `--`, бо задає `--color-bg` і `--color-border`, замість приведення об’єктного літерала.
-- **Перевіряйте, а не перетворюйте.** `as const` і `satisfies` дозволені, бо ніколи не змінюють тип: `POLAR_ORDER_STATUS` закінчується на `as const satisfies Record<string, models.OrderStatus>`, тож статус Polar з помилкою в написанні не скомпілюється.
+- **Анотуйте, а не стверджуйте.** Надавайте значенню потрібний тип там, де його оголошено: `newDiscount` у `polar.form.ts` повертає початкові значення форми знижки як `Polar["discountForm"]`, тож `amountType` може змінитися на будь-який вид знижки без приведення першого.
+- **Перевіряйте, а не перетворюйте.** `as const` і `satisfies` дозволені, бо ніколи не змінюють тип: `POLAR_WEBHOOK_EVENT` у `src/integrations/polar/polar.boot.ts` закінчується на `as const satisfies Record<string, models.WebhookEventType>`, тож подія Polar з помилкою в написанні не скомпілюється.
 - **Змінюйте структуру, коли контракт бібліотеки заважає.** Обгорніть значення в об’єкт, розділіть функцію або читайте з типізованого джерела замість приведення.
 
 ## Null і undefined
 
-Поза тестами й `src/lib/testing` відсутнє значення — це `undefined`, а `null` ніколи не записують як значення. Лінтер дозволяє його там, де його вимагає API, як-от у ref React для DOM-елемента, який починається з `useRef<HTMLElement>(null)`, бо React типізує `ref` як `RefObject<T | null>` і повертає його до `null` під час демонтування (`course-showcase.tsx`). Про відсутнє значення запит питає через `isNull` із Drizzle, а стовпець очищають через `sql` (`remove-business-logo.ts`). Ніколи не перетворюйте результат API, що повертає `null`, через `?? undefined`; `code-style/no-undefined-fallback` відхиляє такий код. Спершу валідуйте вхідні дані, щоб виклик не міг завершитися невдачею, або використайте парсер, який уже повертає `undefined`. Найчастіший випадок — параметри пошуку, і `searchParam(schema)` з `src/lib/http/search-params.ts` повертає `undefined` для відсутнього або некоректного значення:
+Поза тестами й `src/lib/testing` відсутнє значення — це `undefined`, а `null` ніколи не записують як значення. Лінтер дозволяє його там, де його вимагає API, як-от у ref React для DOM-елемента, який починається з `useRef<HTMLElement>(null)`, бо React типізує `ref` як `RefObject<T | null>` і повертає його до `null` під час демонтування (`course-showcase.tsx`). Про відсутнє значення запит питає через `isNull` із Drizzle, а стовпець очищають через `sql` (`remove-business-logo.ts`). Ніколи не перетворюйте результат API, що повертає `null`, через `?? undefined`; `code-style/no-undefined-fallback` відхиляє такий код. Спершу валідуйте вхідні дані, щоб виклик не міг завершитися невдачею, або використайте парсер, який уже повертає `undefined`. Найчастіший випадок — параметри пошуку, і `searchParamsZodSchemas.param(schema)` з `src/modules/_core/zod/search-params.ts` повертає `undefined` для відсутнього або некоректного значення:
 
 ```ts title="src/integrations/better-auth/auth.zod.ts"
-export const authSearchSchema = zod.object({
-  redirect: searchParam(callbackPathSchema),
+const authSearch = zod.object({
+  redirect: searchParamsZodSchemas.param(callbackPath),
 })
 ```
 
 ### Ніколи не порівнюйте з null чи undefined [#never-compare-with-undefined]
 
-Жодна умова, тернарний оператор чи JSX не порівнює значення з `null` чи `undefined`, а `typeof value !== "undefined"` — це таке саме порівняння; `code-style/no-absence-comparison` відхиляє кожне з них поза тестами. Запитуйте про те, що є. Чи може значення бути відсутнім, вирішують один раз, там, де код його читає. Що писати натомість, залежить від значення:
+Жодна умова, тернарний оператор чи JSX не порівнює значення з `null`, `undefined` чи порожнім рядком, а `typeof value !== "undefined"` — це таке саме порівняння; `code-style/no-absence-comparison` відхиляє кожне з них, також і в тестах. Запитуйте про те, що є. Чи може значення бути відсутнім, вирішують один раз, там, де код його читає. Що писати натомість, залежить від значення:
 
 - **Об’єкт, елемент, дату або функцію** перевіряють на істинність, починаючи з позитивного випадку: `if (redirect)` у `src/integrations/cloudflare-workers/workers.app-response.ts`, `course ? courseFormValues(course) : newCourseValues()` у формі, `{icon && <Icon />}` у JSX.
-- **Рядок, якого може не бути**, теж перевіряють за його істинністю, а порожній вважається відсутнім: `if (user.image)`, `{logo && <Logo />}`. Рядок, який є завжди, не буває умовою, і `typescript/strict-boolean-expressions` його відхиляє: порівняйте його зі значенням, як у `search === ""`. `typeof` — лише для значення, тип якого справді відкритий, наприклад рядок або список.
+- **Рядок, якого може не бути**, теж перевіряють за його істинністю, а порожній вважається відсутнім: `if (user.image)`, `{logo && <Logo />}`. Рядок, який є завжди, не буває умовою, і `typescript/strict-boolean-expressions` його відхиляє. Запитайте, чи він порожній, `search.length === 0`, як і список, а у виразі пишіть `{Boolean(summary) && <p>{summary}</p>}`. `typeof` — лише для значення, тип якого справді відкритий, наприклад рядок або список.
 - **Число** теж ніколи не перевіряють на істинність, бо `0` — це значення. Воно отримує значення за замовчуванням там, де код його читає, його порівнюють зі справжньою межею або про нього питають через `typeof count === "number"`.
 - **У списку** не питають довжину, щоб дізнатися, чи в ньому щось є. Візьміть перший елемент і запитайте про нього, `const [failure] = failures`, а потім `if (failure)`, як робить `handlePolarEvent` у `src/integrations/polar/polar.webhooks.ts`, або запитайте, чи він порожній, `failures.length === 0`, і вийдіть із функції.
 - **Про булеве значення, якого може бракувати**, як-от зі стовпця, що допускає NULL, питають за його значенням: `user.banned === true`.
@@ -131,7 +136,7 @@ export const authSearchSchema = zod.object({
 `serializeCookie` дає кожній опції значення за замовчуванням під час читання, тож жоден подальший рядок не запитує, які з них передав код, що викликає:
 
 ```ts title="src/lib/http/cookie.ts"
-const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sameSite = DEFAULT_SAME_SITE } = options
+const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sameSite = HTTP.SAME_SITE.LAX } = options
 ```
 
 ## Процедурний код [#procedural-code]
@@ -140,15 +145,16 @@ const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sam
 
 - **Функції та прості дані, а не машинерія.** Там, де досить функції, немає класу, фабрики чи будівника. Клас пишуть лише там, де його вимагає API, як-от `AppError` у `src/modules/_core/utils/errors.ts`, що розширює `Error`.
 - **Крок, який має результат, отримує ім’я.** Результат потрапляє в константу, яка каже, що в ній, а не в ланцюжок вкладених один в одного викликів. `reduce` лише додає числа; усе інше, що він міг би зібрати, записують кроками.
-- **Позиція теж отримує ім’я.** `rows[0]` і `rows.at(-1)` не кажуть, що це за елемент, тож код деструктурує його, як у `const [row] = rows` або, для останнього, `const [latest] = commits.toReversed()`, чи шукає через `find` за тим, що робить його потрібним. Місце в списку, що належить бібліотеці, ще гірше: `usePageTimeZone` у `src/hooks/use-page-time-zone.ts` знаходить маршрут, який має часовий пояс, а не читає останній зі збігів роутера, бо завтра це буде інший маршрут.
+- **Позиція теж отримує ім’я.** `rows[0]` і `rows.at(-1)` не кажуть, що це за елемент, тож код деструктурує його, як у `const [row] = rows` або, для останнього, `const [latest] = commits.toReversed()`, чи шукає через `find` за тим, що робить його потрібним. `curriculum.tsx` відкриває розділ, який містить поточний урок, через `chapters.find(({ lessons }) => lessons.some(({ slug }) => slug === currentSlug))`, і це лишається правильним, коли розділи міняються місцями.
 - **По одній умові за раз.** `if` у циклі, що всередині іншого `if`, приховує, у якому випадку перебуває код. Виходьте раніше або спершу виберіть елементи, а потім працюйте з ними: `runScheduledTasks` у `src/integrations/cloudflare-workers/workers.scheduled-tasks.ts` відбирає завдання певного розкладу, запускає їх, записує в лог кожну помилку й кидає виняток, крок за кроком.
+- **Кроки, що чекають один на одного, виконує `Array.fromAsync`.** `no-await-in-loop` увімкнене й у модульних тестах. Кроки, які можуть виконуватися разом, ідуть в один `Promise.all`, а ті, порядок яких важливий, — в `Array.fromAsync(items, async (item) => …)`, як `src/integrations/cloudflare-d1/d1.database.ts` надсилає свої інструкції пакетами. Лише набір браузерних тестів чекає в циклі, бо сторінка робить один крок за раз.
 - **Жоден список не читають заново для кожного елемента іншого.** `find`, `filter` чи `includes` усередині циклу перемножує довжини обох списків. Побудуйте `Map` або `Set` один раз, а тоді шукайте в ньому кожен елемент:
 
 ```ts title="src/integrations/fumadocs/fumadocs.blog.ts"
-export const featuredBlogPosts = (posts: BlogIndex): BlogIndex => {
+export const featuredBlogPosts = (posts: Fumadocs["blogIndex"]): Fumadocs["blogIndex"] => {
   const byUrl = new Map(posts.map((post) => [post.url, post]))
 
-  return FEATURED_BLOG_POSTS.flatMap((slug) => byUrl.get(`${ROUTES.BLOG.INDEX}/${slug}`) ?? [])
+  return BLOG.FEATURED_POSTS.flatMap((slug) => byUrl.get(`${ROUTES.BLOG.INDEX}/${slug}`) ?? [])
 }
 ```
 
@@ -169,16 +175,16 @@ export const featuredBlogPosts = (posts: BlogIndex): BlogIndex => {
 `if` запитує те, що є, а не те, чого бракує. Робота стоїть у його блоці, а запасний варіант — після нього, як показує `getUserStatus` у `src/modules/user/user.utils.ts`:
 
 ```ts title="src/modules/user/user.utils.ts"
-export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerified">): UserStatus => {
+export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerified">): User["status"] => {
   if (row.banned) {
-    return USER_STATUS.BANNED
+    return USER.STATUS.BANNED
   }
 
   if (row.emailVerified) {
-    return USER_STATUS.ACTIVE
+    return USER.STATUS.ACTIVE
   }
 
-  return USER_STATUS.PENDING
+  return USER.STATUS.PENDING
 }
 ```
 
@@ -193,30 +199,30 @@ export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerifie
 ```ts title="src/integrations/fumadocs/fumadocs.changelog.vite.ts"
     name: `${APP_SLUG}:changelog-pages`,
     resolveId: {
-      filter: { id: CHANGELOG_MODULE_IDS },
-      handler: (id) => `${RESOLVED_MODULE_PREFIX}${id}`,
+      filter: { id: FUMADOCS.CHANGELOG.MODULE_IDS },
+      handler: (id) => `${FUMADOCS.RESOLVED_MODULE_PREFIX}${id}`,
     },
 ```
 
 ## Іменовані константи
 
-Числа, крім `0` і `1`, мають назви (`COURSE_STALE_MS = 60_000`, `LESSON_PROGRESS_SAVE_INTERVAL_MS = 15_000`). `0` і `1` пишуть як літерали, як-от `.limit(1)`, `index + 1` і `toHaveBeenCalledTimes(1)`, якщо вони не мають власного значення: код виходу процесу — це `FAILURE_EXIT_CODE`. Значення, що належать до домену, як-от статуси, види, рівні доступу, тарифи, ролі та значення подій постачальників, оголошуються один раз як об’єкт `as const` і всюди використовуються за назвою, зокрема в тестах і фікстурах:
+Числа, крім `0` і `1`, мають назви (`COURSE.STALE_MS = 60_000`, `LESSON_PROGRESS.SAVE_INTERVAL_MS = 15_000`). `0` і `1` пишуть як літерали, як-от `.limit(1)`, `index + 1` і `toHaveBeenCalledTimes(1)`, якщо вони не мають власного значення: код виходу процесу — це `PROGRAMS.EXIT_CODE.FAILURE`. Значення, що належать до домену, як-от статуси, види, рівні доступу, тарифи, ролі та значення подій постачальників, оголошуються один раз як об’єкт `as const` і всюди використовуються за назвою, зокрема в тестах і фікстурах:
 
 ```ts title="src/modules/course/course.constants.ts"
-export const COURSE_STATUS = {
+const STATUS = {
   DRAFT: "draft",
   PUBLISHED: "published",
 } as const
 ```
 
-Кортеж, потрібний стовпцю чи enum-схемі, будується з об’єкта, а не набирається заново, і лежить поруч із ним у константах модуля, що нічого не імпортують із Drizzle: `course.constants.ts` оголошує `COURSE_STATUSES = [COURSE_STATUS.DRAFT, COURSE_STATUS.PUBLISHED] as const`, який використовують і `text("status", { enum: COURSE_STATUSES })` у `course.schema.ts`, і `zod.enum(COURSE_STATUSES)` у `course.zod.ts`. Код браузера теж читає кортежі звідти: таблиця цін перебирає `LICENSE_TIERS` з `license.constants.ts`.
+Кортеж, потрібний стовпцю чи enum-схемі, будується з об’єкта, а не набирається заново, і лежить поруч із ним у константах модуля, що нічого не імпортують із Drizzle: `course.constants.ts` оголошує `COURSE.STATUSES = [COURSE.STATUS.DRAFT, COURSE.STATUS.PUBLISHED] as const`, який використовують і `text("status", { enum: COURSE.STATUSES })` у `course.schema.ts`, і `zod.enum(COURSE.STATUSES)` у `course.zod.ts`. Код браузера теж читає кортежі звідти: таблиця цін перебирає `LICENSE.TIERS` з `license.constants.ts`.
 
-- Константи модуля лежать у його `<module>.constants.ts` (`LESSON_ACCESS`, `LICENSE_TIER`); значення постачальника — у `*.constants.ts` інтеграції (`POLAR_ORDER_STATUS` у `polar.constants.ts`, `AUTH_PROVIDER` в `auth.constants.ts`).
-- Довжини стовпців і вхідних даних отримують назву один раз, у константах модуля, і їх читають і схема Drizzle, і схема Zod: `VIDEO_TITLE_MAX_LENGTH` у `video.constants.ts`.
-- Файл констант упорядковано за абеткою, як і ключі всередині його об’єктів, тож назву знаходять там, де її шукають, а для нової є лише одне місце. Назва починається зі своєї теми (`PASSWORD_MAX_LENGTH`, `PASSWORD_MIN_LENGTH`), і пов’язані константи стоять разом. Константа, побудована з інших констант файлу, іде одразу після останньої з них, а тип — одразу після своєї константи. Порядок перевіряє `src/__test__/source-layout.test.ts`.
-- Одне поняття має одну мапу в одному регістрі: `ERROR_CODES` для серверних помилок, `AUTH_ERRORS` для ключів помилок Better Auth, `ROLE_CODES` для ролей.
-- Назви середовищ і коди статусу HTTP оголошують один раз, у `src/modules/_core/constants/api.ts`: `ENVIRONMENT.PRODUCTION` у `src/lib/seo/seo.ts` і в скриптах розгортання, `HTTP_STATUS.PARTIAL_CONTENT` в обробнику медіа у Worker. Жоден файл не оголошує власної мапи ні для того, ні для іншого. `vite.config.ts` теж їх читає: він порівнює `mode` з `ENVIRONMENT.TEST` та імпортує за відносним шляхом, бо Vite завантажує його до того, як розв’язує псевдонім `~`.
-- Константа, яку використовує один файл, залишається в ньому, під імпортами. Константа, яку використовують кілька файлів, переходить до свого модуля, до `src/data` (див. [Файли та іменування](/docs/conventions/files-and-naming)) або до `src/modules/_core/constants`. Ніколи не виділяйте одній константі окремий файл.
+- Константи модуля лежать у його `<module>.constants.ts` (`LESSON.ACCESS`, `LICENSE.TIER`); значення постачальника — у `*.constants.ts` інтеграції (`POLAR.ORDER_STATUS` у `polar.constants.ts`, `AUTH.PROVIDER` в `auth.constants.ts`).
+- Довжини стовпців і вхідних даних отримують назву один раз, у константах модуля, і їх читають і схема Drizzle, і схема Zod: `VIDEO.TITLE_MAX_LENGTH` у `video.constants.ts`.
+- Файл констант упорядковано за абеткою, як і ключі всередині його об’єктів, тож назву знаходять там, де її шукають, а для нової є лише одне місце. Назва починається зі своєї теми (`AUTH.LIMITS.passwordMaxLength`, `AUTH.LIMITS.passwordMinLength`), і пов’язані константи стоять разом. Константа, побудована з інших констант файлу, іде одразу після останньої з них, а тип — одразу після своєї константи. Порядок перевіряє `src/__test__/source-layout.test.ts`.
+- Одне поняття має одну мапу в одному регістрі: `ERROR_CODES` для серверних помилок, `AUTH.ERRORS` для ключів помилок Better Auth, `AUTH.ROLE` для ролей.
+- Назви середовищ і коди статусу HTTP оголошують один раз, у `src/modules/_core/constants/environment.ts` і `src/modules/_core/constants/http.ts`: `ENVIRONMENT.NAME.PRODUCTION` у `src/lib/seo/seo.ts` і в скриптах розгортання, `HTTP.STATUS.PARTIAL_CONTENT` в обробнику медіа у Worker. Жоден файл не оголошує власної мапи ні для того, ні для іншого. `vite.config.ts` теж їх читає: він порівнює `mode` з `ENVIRONMENT.NAME.TEST` та імпортує за відносним шляхом, бо Vite завантажує його до того, як розв’язує псевдонім `~`.
+- Константа, яку використовує один файл, залишається в ньому, під імпортами. Константа, яку використовують кілька файлів, переходить до єдиного об’єкта своєї таблиці, свого постачальника або своєї теми в `src/modules/_core/constants` ([Файли та іменування](/docs/conventions/modules#constants)). Ніколи не виділяйте одній константі окремий файл.
 - Назву самого проєкту ніколи не пишуть у коді. Назва плагіна, cookie чи файлу збірки бере її з `APP_SLUG` у `src/presentation/branding/index.ts`, тож проєкт, що стартує з цього коду, має власну.
 - Типізовані назви полів API, як-от `license_key_id`, — це властивості, а не значення, і до них звертаються як до властивостей.
 
@@ -228,13 +234,13 @@ export const COURSE_STATUS = {
 
 ## Порожні рядки [#blank-lines]
 
-Порожній рядок відокремлює кроки функції. `code-style/statement-spacing` вимагає його після блоку на кілька рядків, перед `return`, якому передують інші інструкції, перед оголошенням, яке перевіряє `if` одразу за ним, і між членами об’єкта чи класу, коли один із них є багаторядковим методом або функцією. `vp lint --fix` додає їх сам. `src/server.ts`:
+Порожній рядок відокремлює кроки функції. `code-style/statement-spacing` вимагає його після блоку на кілька рядків, перед `return`, якому передують інші інструкції, перед оголошенням, яке перевіряє `if` одразу за ним, і між членами об’єкта чи класу, коли один із них є багаторядковим методом або функцією. `vp lint --fix` додає їх сам. `src/integrations/cloudflare-workers/workers.app-response.ts`:
 
 ```ts title="src/integrations/cloudflare-workers/workers.app-response.ts"
 const serveRequest = async (request: Request): Promise<Response> => {
   const url = new URL(request.url)
 
-  if (IMMUTABLE_FILE_PATH_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
+  if (STATIC_FILES.IMMUTABLE_PATH_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
     return serveImmutableFile(request)
   }
 
@@ -272,7 +278,7 @@ export const SignInForm = (): JSX.Element => {
   const t = useTranslations()
   const prefilledEmail = usePrefilledEmail()
 
-  const { isLastUsed } = useLastLoginMethod()
+  const isLastUsed = useLastLoginMethod()
   const { failure, request } = useSignInRequest()
 ```
 

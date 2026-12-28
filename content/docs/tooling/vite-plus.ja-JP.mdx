@@ -24,7 +24,7 @@ Vite+ が開発サーバーを動かしてサイトをビルドし、Cloudflare 
 
 ## 設定
 
-`vite.config.ts` はプラグインを `VITE_PLUGINS` に並べて遅延読み込みし、各エントリーはそのパッケージを `load` の中でインポートします。ベンダーのプラグインは `src/integrations/<vendor>/<vendor>.vite.ts` または `<vendor>.<topic>.vite.ts` から、Worker のビルドと開発サーバーのプラグインは `src/lib/build/*.vite.ts` から読み込みます（[Worker とビルドが実行するもの](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)を参照）。Vitest の実行中は `vitest` が指定されたエントリー、つまり `contentIndexes()` と `@vitejs/plugin-react` だけが読み込まれ、それ以外のときは次の構成になります。
+`vite.config.ts` はプラグインを `VITE_PLUGINS` に並べて遅延読み込みし、各エントリーはそのパッケージを `load` の中でインポートします。ベンダーのプラグインは `src/integrations/<vendor>/<vendor>.vite.ts` または `<vendor>.<topic>.vite.ts` から、Worker のビルドと開発サーバーのプラグインは `src/lib/build/*.vite.ts` から読み込みます（[Worker とビルドが実行するもの](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)を参照）。Vitest の実行中は `vitest` が指定されたエントリー、つまり `contentIndexes()`、`@vitejs/plugin-react`、`i18nVitePlugins` だけが読み込まれ、それ以外のときは次の構成になります。
 
 - `@cloudflare/vite-plugin`: `cloudflare.config.ts` がモードごとに宣言する Worker を SSR 環境で実行し、そこから `.cloudflare/types/index.d.ts` を生成し、ビルドを `.cloudflare/output/v1/` の Build Output に書き出し、ローカルの状態を永続化します（`test` モードでは `.cloudflare/test-state` 内、それ以外では `.cloudflare/state` 内）。`remoteBindings: false` で動作するため、どのモードの開発サーバーやビルドもリモートのバインディングに接続しません。
 - `fumadocs-mdx`（`fumadocsVitePlugins`、`src/integrations/fumadocs/fumadocs.vite.ts`）: ドキュメント、ブログ、変更履歴の古いページの MDX をコンパイルします。

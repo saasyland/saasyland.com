@@ -3,9 +3,10 @@ import { renderToString } from "react-dom/server"
 
 import { act, render, screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
-import { describe, expect, it, onTestFinished, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { OfflineBanner } from "~/src/presentation/components/custom/document/offline-banner"
 
@@ -14,10 +15,10 @@ const setNavigatorOnline = (value: boolean): void => {
 }
 
 const renderBanner = (): void => {
-  const messages = getTestMessages("en-US")
+  const messages = getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)
 
   const Wrapper = ({ children }: Readonly<PropsWithChildren>): JSX.Element => (
-    <IntlProvider locale="en-US" messages={messages}>
+    <IntlProvider locale={I18N.SUPPORTED_LOCALE.EN_US} messages={messages}>
       {children}
     </IntlProvider>
   )
@@ -38,7 +39,7 @@ describe("offline banner component", () => {
     setNavigatorOnline(false)
 
     const html = renderToString(
-      <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>
+      <IntlProvider locale={I18N.SUPPORTED_LOCALE.EN_US} messages={getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)}>
         <OfflineBanner />
       </IntlProvider>,
     )
@@ -81,10 +82,6 @@ describe("offline banner component", () => {
     const cacheKeys = vi.fn<CacheStorage["keys"]>()
     vi.stubGlobal("navigator", { onLine: true, serviceWorker: { getRegistrations } })
     vi.stubGlobal("caches", { keys: cacheKeys })
-
-    onTestFinished(() => {
-      vi.unstubAllGlobals()
-    })
 
     renderBanner()
 

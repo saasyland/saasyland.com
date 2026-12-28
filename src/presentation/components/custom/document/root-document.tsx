@@ -5,11 +5,12 @@ import { ThemeScript } from "@wrksz/themes/script"
 
 import { TranslationsProvider } from "~/src/providers/translations-provider"
 
-import { PRESS_STYLE } from "~/src/integrations/react-aria/react-aria.constants"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { REACT_ARIA } from "~/src/integrations/react-aria/react-aria.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
-import { THEME_COLOR_META } from "~/src/modules/_core/constants/seo"
+import { SITE_ICONS } from "~/src/modules/_core/constants/site-icons"
+import { STORAGE } from "~/src/modules/_core/constants/storage"
 import { THEME } from "~/src/modules/_core/constants/theme"
 import { getLocaleDirection } from "~/src/modules/_core/utils/locale"
 
@@ -34,10 +35,10 @@ export const RootDocument = ({ children }: PropsWithChildren): JSX.Element => {
         <ScriptOnce>{import.meta.env.SSR ? missingFileRecoveryScript() : ""}</ScriptOnce>
         <ScriptOnce>{import.meta.env.SSR ? localeSuggestionScript() : ""}</ScriptOnce>
         <ScriptOnce>{import.meta.env.SSR ? keyboardPlatformScript() : ""}</ScriptOnce>
-        <ThemeScript {...ssr} defaultTheme={THEME.DEFAULT_THEME} storage="cookie" storageKey={THEME.COOKIE_NAME} />
-        <style id={PRESS_STYLE.id}>{PRESS_STYLE.css}</style>
+        <ThemeScript {...ssr} defaultTheme={THEME.DEFAULT_THEME} storage={STORAGE.COOKIE} storageKey={THEME.COOKIE_NAME} />
+        <style id={REACT_ARIA.PRESS_STYLE.ID}>{`@layer ${REACT_ARIA.PRESS_STYLE.LAYER}{${REACT_ARIA.PRESS_STYLE.RULE}}`}</style>
         <DocumentHead />
-        {THEME_COLOR_META.map(({ content, media, name }) => (
+        {SITE_ICONS.THEME_COLOR_META.map(({ content, media, name }) => (
           <meta content={content} key={media} media={media} name={name} />
         ))}
         {I18N.SUPPORTED_LOCALES.filter((supported) => supported !== locale).map((alternate) => (

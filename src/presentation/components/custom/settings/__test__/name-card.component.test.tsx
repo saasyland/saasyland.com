@@ -1,12 +1,14 @@
 import { screen, waitFor } from "@testing-library/react"
 import { toast } from "sonner"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
+import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
+
+import { ACCOUNT } from "~/src/modules/account/account.constants"
 import type { changeNameMutation } from "~/src/modules/account/use-cases/change-name"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-import { renderSettings, settingsSession } from "~/src/presentation/components/custom/settings/__test__/fixtures"
+import { renderSettings } from "~/src/presentation/components/custom/settings/__test__/fixtures"
 import { NameCard } from "~/src/presentation/components/custom/settings/name-card"
 
 import authSecurityMessages from "~/messages/en-US/auth.security.json"
@@ -16,7 +18,7 @@ import errorsMessages from "~/messages/en-US/errors.json"
 const changeNameMock = vi.hoisted(() => vi.fn<NonNullable<typeof changeNameMutation.mutationFn>>())
 
 vi.mock(import("~/src/modules/account/use-cases/change-name"), () => ({
-  changeNameMutation: { mutationFn: changeNameMock, mutationKey: ACCOUNT_MUTATION_KEYS.CHANGE_NAME },
+  changeNameMutation: { mutationFn: changeNameMock, mutationKey: ACCOUNT.MUTATION_KEYS.CHANGE_NAME },
 }))
 
 const labels = authSecurityMessages.name
@@ -27,13 +29,9 @@ beforeEach(() => {
   vi.spyOn(toast, "error").mockReturnValue(0)
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
 describe("name card", () => {
   it("saves a new name and refreshes the session", async () => {
-    const session = settingsSession()
+    const session = createAuthSessionFixture()
     const { invalidate, user } = renderSettings({ session, ui: <NameCard /> })
     const field = screen.getByRole("textbox", { name: labels.label })
 

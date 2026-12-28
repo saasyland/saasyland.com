@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { type PrunedProject, pruneProject, resolveModule } from "~/src/lib/features/prune-references"
+import type { OptionalFeature } from "~/src/modules/_core/types/optional-feature"
+
+import { pruneProject, resolveModule } from "~/src/lib/features/prune-references"
 
 const GONE = "src/gone.ts"
 const GONE_IMPORT = 'import { gone, Gone } from "./gone"\n'
@@ -15,7 +17,13 @@ interface Project {
   readonly namespaces?: readonly string[]
 }
 
-const prune = ({ deleted = { [GONE]: "" }, generated = [], kept, names = {}, namespaces = [] }: Project): PrunedProject => {
+const prune = ({
+  deleted = { [GONE]: "" },
+  generated = [],
+  kept,
+  names = {},
+  namespaces = [],
+}: Project): OptionalFeature["prunedProject"] => {
   const sources: Readonly<Record<string, string>> = { ...deleted, ...kept }
 
   return pruneProject({
@@ -38,7 +46,7 @@ const problemsOf = (project: Project): string[] =>
     return `${file}:${line}:${column} ${quotedName}`
   })
 
-describe("resolveModule", () => {
+describe(resolveModule, () => {
   const files = {
     deleted: new Set(["virtual:gone"]),
     files: new Set(["src/a.ts", "src/b.tsx", "src/c/index.ts", "src/d/index.tsx", "messages/en-US/a.json"]),

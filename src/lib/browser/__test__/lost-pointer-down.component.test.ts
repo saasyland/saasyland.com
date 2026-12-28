@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from "vite-plus/test"
+import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { restoreLostPointerDowns } from "~/src/lib/browser/lost-pointer-down"
 
@@ -32,48 +32,50 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-it("fires the pointerdown that WebKit reports as a move after a drag, at the same place, for the same pointer", () => {
-  const stop = restoreLostPointerDowns()
-  const button = target()
-  const pressed = pressesOf(button)
+describe(restoreLostPointerDowns, () => {
+  it("fires the pointerdown that WebKit reports as a move after a drag, at the same place, for the same pointer", () => {
+    const stop = restoreLostPointerDowns()
+    const button = target()
+    const pressed = pressesOf(button)
 
-  move({ element: button, init: { button: BUTTON.PRIMARY, buttons: BUTTONS.PRIMARY, pointerId: 1, pointerType: POINTER.MOUSE } })
-  stop()
+    move({ element: button, init: { button: BUTTON.PRIMARY, buttons: BUTTONS.PRIMARY, pointerId: 1, pointerType: POINTER.MOUSE } })
+    stop()
 
-  expect(pressed).toHaveBeenCalledOnce()
-  expect(pressed.mock.calls[0]?.[0]).toMatchObject({
-    bubbles: true,
-    button: BUTTON.PRIMARY,
-    buttons: BUTTONS.PRIMARY,
-    pointerId: 1,
-    pointerType: POINTER.MOUSE,
-    target: button,
-    ...POSITION,
+    expect(pressed).toHaveBeenCalledOnce()
+    expect(pressed.mock.calls[0]?.[0]).toMatchObject({
+      bubbles: true,
+      button: BUTTON.PRIMARY,
+      buttons: BUTTONS.PRIMARY,
+      pointerId: 1,
+      pointerType: POINTER.MOUSE,
+      target: button,
+      ...POSITION,
+    })
   })
-})
 
-it.each([
-  { button: BUTTON.NONE, buttons: BUTTONS.PRIMARY, pointerType: POINTER.MOUSE },
-  { button: BUTTON.PRIMARY, buttons: BUTTONS.PRIMARY_AND_SECONDARY, pointerType: POINTER.MOUSE },
-  { button: BUTTON.SECONDARY, buttons: BUTTONS.PRIMARY, pointerType: POINTER.MOUSE },
-  { button: BUTTON.PRIMARY, buttons: BUTTONS.PRIMARY, pointerType: POINTER.PEN },
-])("leaves a move that is not a lone press of the primary mouse button alone: %o", (init) => {
-  const stop = restoreLostPointerDowns()
-  const button = target()
-  const pressed = pressesOf(button)
+  it.each([
+    { button: BUTTON.NONE, buttons: BUTTONS.PRIMARY, pointerType: POINTER.MOUSE },
+    { button: BUTTON.PRIMARY, buttons: BUTTONS.PRIMARY_AND_SECONDARY, pointerType: POINTER.MOUSE },
+    { button: BUTTON.SECONDARY, buttons: BUTTONS.PRIMARY, pointerType: POINTER.MOUSE },
+    { button: BUTTON.PRIMARY, buttons: BUTTONS.PRIMARY, pointerType: POINTER.PEN },
+  ])("leaves a move that is not a lone press of the primary mouse button alone: %o", (init) => {
+    const stop = restoreLostPointerDowns()
+    const button = target()
+    const pressed = pressesOf(button)
 
-  move({ element: button, init })
-  stop()
+    move({ element: button, init })
+    stop()
 
-  expect(pressed).not.toHaveBeenCalled()
-})
+    expect(pressed).not.toHaveBeenCalled()
+  })
 
-it("stops restoring presses once it is cleaned up", () => {
-  restoreLostPointerDowns()()
-  const button = target()
-  const pressed = pressesOf(button)
+  it("stops restoring presses once it is cleaned up", () => {
+    restoreLostPointerDowns()()
+    const button = target()
+    const pressed = pressesOf(button)
 
-  move({ element: button, init: { button: BUTTON.PRIMARY, buttons: BUTTONS.PRIMARY, pointerType: POINTER.MOUSE } })
+    move({ element: button, init: { button: BUTTON.PRIMARY, buttons: BUTTONS.PRIMARY, pointerType: POINTER.MOUSE } })
 
-  expect(pressed).not.toHaveBeenCalled()
+    expect(pressed).not.toHaveBeenCalled()
+  })
 })

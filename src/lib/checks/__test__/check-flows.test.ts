@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { PLAYWRIGHT } from "~/src/integrations/playwright/playwright.constants"
+
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+
 import { checkFlows, flowProblems, readJourney } from "~/src/lib/checks/check-flows"
-import { type BrowserTest, EXPECTED_STATUS, FLOWS, parseBrowserTests } from "~/src/lib/checks/flow-inventory"
-import { FAILURE_EXIT_CODE } from "~/src/lib/programs/executables"
+import { parseBrowserTests } from "~/src/lib/checks/flow-inventory"
 import { captureProgramOutput } from "~/src/lib/testing/lib/program-output"
 
-import { FLOW_FEATURE, FLOW_STATUS, type Flow } from "~/e2e/data/flows"
+import { FLOWS } from "~/e2e/data/flow-list"
+import { FLOW_FEATURE, FLOW_STATUS } from "~/e2e/data/flows"
+import type { E2e } from "~/e2e/e2e.types"
 
 const SPEC = "account.spec.ts"
 const SIGN_UP = "account › signs up"
@@ -16,12 +21,12 @@ const listing = (errors: readonly { message: string }[] = []) =>
     errors,
     suites: [
       {
-        specs: [{ file: SPEC, tests: [{ expectedStatus: EXPECTED_STATUS.PASSED }], title: "signs in" }],
+        specs: [{ file: SPEC, tests: [{ expectedStatus: PLAYWRIGHT.EXPECTED_STATUS.PASSED }], title: "signs in" }],
         suites: [
           {
             specs: [
-              { file: SPEC, tests: [{ expectedStatus: EXPECTED_STATUS.PASSED }], title: "signs up" },
-              { file: SPEC, tests: [{ expectedStatus: EXPECTED_STATUS.SKIPPED }], title: "signs out" },
+              { file: SPEC, tests: [{ expectedStatus: PLAYWRIGHT.EXPECTED_STATUS.PASSED }], title: "signs up" },
+              { file: SPEC, tests: [{ expectedStatus: PLAYWRIGHT.EXPECTED_STATUS.SKIPPED }], title: "signs out" },
             ],
             title: "account",
           },
@@ -31,7 +36,7 @@ const listing = (errors: readonly { message: string }[] = []) =>
     ],
   })
 
-const covered = (title: string): Flow => ({
+const covered = (title: string): E2e["flow"] => ({
   feature: FLOW_FEATURE.ACCOUNT,
   id: "sign-up",
   outcome: "A visitor signs up",
@@ -39,9 +44,10 @@ const covered = (title: string): Flow => ({
   tests: [{ spec: SPEC, title }],
 })
 
-const problemsOf = (flows: readonly Flow[]): string[] => flowProblems({ flows, journey: JOURNEY, tests: parseBrowserTests(listing()) })
+const problemsOf = (flows: readonly E2e["flow"][]): string[] =>
+  flowProblems({ flows, journey: JOURNEY, tests: parseBrowserTests(listing()) })
 
-describe("parseBrowserTests", () => {
+describe(parseBrowserTests, () => {
   it("names each test by its describe blocks and its own title, in the file Playwright lists it in", () => {
     expect(parseBrowserTests(listing())).toStrictEqual([
       { skipped: false, spec: SPEC, title: "signs in" },
@@ -55,7 +61,7 @@ describe("parseBrowserTests", () => {
   })
 })
 
-describe("flowProblems", () => {
+describe(flowProblems, () => {
   it("accepts a flow whose test the browser suite runs", () => {
     expect(problemsOf([covered(SIGN_UP)])).toStrictEqual([])
   })
@@ -73,7 +79,7 @@ describe("flowProblems", () => {
   })
 
   it("names a missing flow or a flow to build that does not say why", () => {
-    const flows: Flow[] = [
+    const flows: E2e["flow"][] = [
       { feature: FLOW_FEATURE.ACCOUNT, id: "reset", outcome: "A user resets the password", reason: " ", status: FLOW_STATUS.MISSING },
       { feature: FLOW_FEATURE.ACCOUNT, id: "delete", outcome: "A user deletes the account", reason: "", status: FLOW_STATUS.TO_BUILD },
     ]
@@ -85,7 +91,7 @@ describe("flowProblems", () => {
   })
 
   it("checks the partial tests of a missing flow and the journey step it names", () => {
-    const flow: Flow = {
+    const flow: E2e["flow"] = {
       feature: FLOW_FEATURE.PURCHASE,
       id: "buy",
       journeySteps: ["pay with the test card"],
@@ -113,8 +119,8 @@ describe("the flow inventory", () => {
   })
 })
 
-describe("checkFlows", () => {
-  const referencedTests: BrowserTest[] = FLOWS.flatMap(({ tests = [] }) => tests).map(({ spec, title }) => ({
+describe(checkFlows, () => {
+  const referencedTests: E2e["browserTest"][] = FLOWS.flatMap(({ tests = [] }) => tests).map(({ spec, title }) => ({
     skipped: false,
     spec,
     title,
@@ -137,6 +143,6 @@ describe("checkFlows", () => {
 
     expect(output.stderr()).toContain(`: ${first?.spec} has no test "${first?.title}"\n`)
     expect(output.stderr()).toBe(`${flowProblems({ flows: FLOWS, journey: readJourney(), tests: listed }).join("\n")}\n`)
-    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+    expect(output.exitCode()).toBe(PROGRAMS.EXIT_CODE.FAILURE)
   })
 })

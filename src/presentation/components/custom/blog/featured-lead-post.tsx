@@ -4,7 +4,8 @@ import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { type BlogPostCard, isRevised } from "~/src/integrations/fumadocs/fumadocs.blog"
+import { isRevised } from "~/src/integrations/fumadocs/fumadocs.blog"
+import type { Fumadocs } from "~/src/integrations/fumadocs/fumadocs.types"
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import { blogPostLink } from "~/src/lib/blog/blog-link"
@@ -17,7 +18,7 @@ import { PostTags } from "~/src/presentation/components/custom/blog/post-tags"
 
 import { POST_CARD_CLASSES } from "~/src/presentation/styles/classes/blog"
 
-export const FeaturedLeadPost = ({ post }: { readonly post: BlogPostCard }): JSX.Element => {
+export const FeaturedLeadPost = ({ post }: { readonly post: Fumadocs["blogPostCard"] }): JSX.Element => {
   const t = useTranslations("pages.blog.index")
 
   return (
@@ -34,7 +35,7 @@ export const FeaturedLeadPost = ({ post }: { readonly post: BlogPostCard }): JSX
         <span aria-hidden className="absolute inset-0 hidden bg-linear-to-r from-transparent via-transparent to-card/80 xl:block" />
       </div>
       <div className="flex flex-col p-7 md:p-10">
-        <PostFacts readingTimeMinutes={post.readingTimeMinutes}>
+        <PostFacts post={post}>
           <PostDate isUpdated={isRevised(post)} post={post} />
         </PostFacts>
         <h3 className="mt-5 text-headline-support text-balance text-foreground">

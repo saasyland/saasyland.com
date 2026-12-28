@@ -16,7 +16,7 @@ metaTitle: "Додавання змінної середовища або сек
 
 ## 2. Оголосіть її
 
-Додайте секрет до `SECRETS` у `cloudflare.config.ts`, на його місце за абеткою. Кожну зміну цього файлу перевіряє людина ([Дозволи та рев’ю людиною](/docs/agents/human-review)):
+Додайте секрет до прив’язок у `cloudflare.config.ts`, на його місце за абеткою. Кожну зміну цього файлу перевіряє людина ([Дозволи та рев’ю людиною](/docs/agents/human-review)):
 
 ```ts title="cloudflare.config.ts"
   RESEND_API_KEY: bindings.secret(),

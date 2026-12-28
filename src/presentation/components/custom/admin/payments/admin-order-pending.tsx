@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { ORDER_MIRROR_DETAILS } from "~/src/modules/order/order.constants"
+import { ORDER } from "~/src/modules/order/order.constants"
 
 import { Card, CardContent, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
@@ -22,7 +22,7 @@ export const AdminOrderPending = (): JSX.Element => (
         <Card>
           <PaymentsCardHeaderPending />
           <CardContent>
-            <PaymentsDetailRowsPending rows={ORDER_MIRROR_DETAILS} />
+            <PaymentsDetailRowsPending rows={ORDER.MIRROR_DETAILS} />
           </CardContent>
         </Card>
         <Card>

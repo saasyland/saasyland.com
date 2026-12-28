@@ -13,11 +13,11 @@ Den Pfad in `src/routes.ts` an seiner alphabetischen Stelle in `ROUTES.ADMIN` ei
     ANALYTICS: "/admin/analytics",
 ```
 
-Gehört die Seite zu einem Feature, das ein Projekt weglassen kann, die Route-Datei, ihre Komponenten, Messages, Tests und E2E-Daten in die `files` dieses Features in `src/lib/features/features.ts` eintragen und den Pfad, etwa `ROUTES.ADMIN.ANALYTICS`, in seine `names`, damit `bun run check:features` sie und jeden Eintrag, der den Pfad nennt, zusammen mit dem Feature entfernt.
+Gehört die Seite zu einem Feature, das ein Projekt weglassen kann, die Route-Datei, ihre Komponenten, Messages, Tests und E2E-Daten in die `files` dieses Features in `src/modules/_core/constants/optional-feature.ts` eintragen und den Pfad, etwa `ROUTES.ADMIN.ANALYTICS`, in seine `names`, damit `bun run check:features` sie und jeden Eintrag, der den Pfad nennt, zusammen mit dem Feature entfernt.
 
 ## 2. Route-Datei anlegen
 
-`src/routes/admin.analytics.tsx` anlegen. Die Route definiert nur die Seitenkomponente, `NAMESPACE`, den Loader, `head` und `pendingComponent`, diese hier auch ihre Berechtigung und den Zeitraum, den sie in der Adresse hält ([Seitenzustand in der URL halten](/docs/guides/url-state)); der Router-Generator registriert die Datei in `src/routeTree.gen.ts`.
+`src/routes/admin.analytics.tsx` anlegen. Die Route definiert nur die Seitenkomponente, `staticData`, den Loader, `head` und `pendingComponent`, diese hier auch ihre Berechtigung und den Zeitraum, den sie in der Adresse hält ([Seitenzustand in der URL halten](/docs/guides/url-state)); der Router-Generator registriert die Datei in `src/routeTree.gen.ts`.
 
 ```tsx title="src/routes/admin.analytics.tsx"
 const AnalyticsPage = (): JSX.Element => {
@@ -52,35 +52,26 @@ const AnalyticsPage = (): JSX.Element => {
   )
 }
 
-const NAMESPACE = "pages.admin.analytics"
-
-const SEARCH_DEFAULTS = { range: TIME_RANGE.LAST_30_DAYS }
+const SEARCH_DEFAULTS = { range: TIME_SERIES.RANGE.LAST_30_DAYS }
 
 export const Route = createFileRoute("/admin/analytics")({
-  validateSearch: zod.object({ range: searchChoice({ choices: ANALYTICS_RANGES, fallback: SEARCH_DEFAULTS.range }) }),
+  validateSearch: zod.object({ range: searchParamsZodSchemas.choice({ choices: ANALYTICS.RANGES, fallback: SEARCH_DEFAULTS.range }) }),
   search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },
   loaderDeps: ({ search: { range } }) => ({ range }),
   beforeLoad: requirePermission({ analytics: ["read"], order: ["read"] }),
   component: AnalyticsPage,
 
   loader: async ({ context, deps: { range } }) => {
-    const locale = getCurrentLocale()
     void attemptAsync(() => context.queryClient.query({ ...trafficQuery({ range }), staleTime: "static" }))
     void attemptAsync(() => context.queryClient.query({ ...salesFunnelQuery({ range }), staleTime: "static" }))
     void attemptAsync(() => context.queryClient.query({ ...buyerRetentionQuery, staleTime: "static" }))
     void attemptAsync(() => context.queryClient.query({ ...churnQuery({ range }), staleTime: "static" }))
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE, queryClient: context.queryClient }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      TimeSeriesBars.preload?.(),
-    ])
-
-    return { locale, metadata }
+    await TimeSeriesBars.preload?.()
   },
 
-  head: pageHead(ROUTES.ADMIN.ANALYTICS),
+  head: pageHead,
   pendingComponent: AdminAnalyticsPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.ADMIN.ANALYTICS },
 })
 ```
 
@@ -92,18 +83,18 @@ Siehe [Skeletons](/docs/conventions/routes#skeletons).
 
 ## 3. Sidebar-Eintrag hinzufügen
 
-Einen Eintrag zu den `items` seiner Sidebar-Gruppe in `ADMIN_NAVIGATION` (`src/data/navigation.ts`) hinzufügen, an der Stelle, an der er erscheinen soll, etwa hinter Dashboard in der Gruppe Überblick. Der Eintrag nennt sein `lucide-react`-Icon, den vollständigen Schlüssel seiner Beschriftung, das Statement, das die Seite verlangt, und seinen Pfad:
+Einen Eintrag zu den `items` seiner Sidebar-Gruppe in `ADMIN_NAVIGATION` (`src/modules/_core/constants/admin-navigation.ts`) hinzufügen, an der Stelle, an der er erscheinen soll, etwa hinter Dashboard in der Gruppe Überblick. Der Eintrag nennt sein `lucide-react`-Icon, den vollständigen Schlüssel seiner Beschriftung, das Statement, das die Seite verlangt, und seinen Pfad:
 
-```ts title="src/data/navigation.ts"
-      {
-        icon: ChartLine,
-        label: "navigation.analytics.admin.analytics",
-        permission: { analytics: ["read"], order: ["read"] },
-        to: ROUTES.ADMIN.ANALYTICS,
-      },
+```ts title="src/modules/_core/constants/admin-navigation.ts"
+        {
+          icon: ChartLine,
+          label: "navigation.analytics.admin.analytics",
+          permission: { analytics: ["read"], order: ["read"] },
+          to: ROUTES.ADMIN.ANALYTICS,
+        },
 ```
 
-Die Beschriftung in jeder Locale als `admin.analytics` in `messages/<locale>/navigation.analytics.json` eintragen. Eine neue Gruppe benötigt zusätzlich einen Wert in `ADMIN_NAVIGATION_GROUP`, einen Platz unter den Gruppen von `ADMIN_NAVIGATION` und `groups.<group>` in `pages.admin.sidebar`. Sidebar, Breadcrumbs und die ⌘K-Befehlspalette lesen alle `ADMIN_NAVIGATION` (`src/data/navigation.ts`), sodass die Seite an allen drei Stellen erscheint. Den Pfad in das erwartete Menü in `src/data/__test__/navigation.website.test.ts` eintragen und die Beschriftung in die Zeile des Adminbereichs in `README.md`, die `src/__test__/readme.test.ts` prüft. Die Landingpage und die Open-Source-Seite zählen die Abschnitte des Adminbereichs, deshalb die README-Medien mit `bun run readme:media` neu aufnehmen. Das Landingpage-Video `app-tour` zeigt sie nicht, weil es nur den Adminbereich zeigt, den die CLI schreibt (siehe `remotion/README.md`). Ein drittes URL-Segment wie `/admin/courses/create` zeigt einen Breadcrumb, wenn die `breadcrumbs` des Eintrags eine Beschriftung dafür nennen, etwa `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, und keinen dritten Breadcrumb, wenn nicht.
+Die Beschriftung in jeder Locale als `admin.analytics` in `messages/<locale>/navigation.analytics.json` eintragen. Eine neue Gruppe benötigt zusätzlich ihren Schlüssel in `NAVIGATION_GROUP.ADMIN`, einen Eintrag in `ADMIN_NAVIGATION.GROUPS` und `groups.<group>` in `pages.admin.sidebar`. Sidebar, Breadcrumbs und die ⌘K-Befehlspalette lesen alle `ADMIN_NAVIGATION` (`src/modules/_core/constants/admin-navigation.ts`), sodass die Seite an allen drei Stellen erscheint. Den Pfad in das erwartete Menü in `src/modules/_core/constants/__test__/navigation.website.test.ts` eintragen und die Beschriftung in die Zeile des Adminbereichs in `README.md`, die `src/__test__/readme.test.ts` prüft. Die Landingpage und die Open-Source-Seite zählen die Abschnitte des Adminbereichs, deshalb die README-Medien mit `bun run readme:media` neu aufnehmen. Das Landingpage-Video `app-tour` zeigt sie nicht, weil es nur den Adminbereich zeigt, den die CLI schreibt (siehe `remotion/README.md`). Ein drittes URL-Segment wie `/admin/courses/create` zeigt einen Breadcrumb, wenn die `breadcrumbs` des Eintrags eine Beschriftung dafür nennen, etwa `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, und keinen dritten Breadcrumb, wenn nicht.
 
 ## 4. Seiten-Messages hinzufügen
 
@@ -126,4 +117,4 @@ Jedes Widget, jeden Dialog, jedes Formular und jeden Satz Tabellenspalten in ein
 
 - Der Layout-Guard regelt den Seitenzugriff. Jede Server-Funktion, die die Seite aufruft, benötigt trotzdem `authorized(permission)`; siehe [Rollen und Berechtigungen](/docs/guides/roles-and-permissions).
 - `/admin` ist vom Prerendering ausgeschlossen.
-- Route-Tests des Features in `src/routes/__test__/admin-<feature>-routes.component.test.tsx` und `admin-<feature>-loaders.test.ts`, Widget-Tests in `src/presentation/components/custom/admin/<feature>/__test__/` und die Seite in `e2e/data/<feature>.pages.ts` hinzufügen. Jeden Flow, den die Seite hinzufügt, mit dem Test, der ihn durchspielt, in `e2e/data/<feature>.flows.ts` eintragen, was `bun run check:flows` prüft, danach `bun run check:i18n`, `bun run test:coverage` und `bun run check:features` ausführen.
+- Route-Tests des Features in `src/routes/__test__/admin-<feature>-routes.component.test.tsx` und `admin-<feature>-loaders.test.tsx`, Widget-Tests in `src/presentation/components/custom/admin/<feature>/__test__/` und die Seite in `e2e/data/<feature>.pages.ts` hinzufügen. Jeden Flow, den die Seite hinzufügt, mit dem Test, der ihn durchspielt, in `e2e/data/<feature>.flows.ts` eintragen, was `bun run check:flows` prüft, danach `bun run check:i18n`, `bun run test:coverage` und `bun run check:features` ausführen.

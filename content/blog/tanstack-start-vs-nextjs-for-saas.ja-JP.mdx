@@ -65,7 +65,7 @@ _最終確認日：2026年11月20日。TanStack Start、Next.js、Vercel、Cloud
 
 ## 2026年11月時点での両フレームワークの現状
 
-**TanStack Start は安定版です。** TanStack は 2026年10月13日に「TanStack Start 1.0 がついに安定版になった」と発表しました。安定版は `@tanstack/react-start` 1.0.0 ではなくバージョン 1.169 として公開され、TanStack の移行ガイドは 1.169 を「最初の安定版リリース」と呼んでいます。そのため、それより前のバージョン番号はリリース候補です。10月より前に書かれた比較記事は、まだ安定版ではなかったフレームワークを説明しています。
+**TanStack Start は安定版です。** TanStack は 2026年10月13日に「TanStack Start 1.0 がついに安定版になった」と発表しました。安定版は `@tanstack/react-start` 1.0.0 としてではなく、`@tanstack/react-start` のバージョン 1.169 として公開され、TanStack の移行ガイドは 1.169 を「最初の安定版リリース」と呼んでいます。そのため、それより前のバージョン番号はリリース候補です。10月より前に書かれた比較記事は、まだ安定版ではなかったフレームワークを説明しています。
 
 **Next.js はバージョン 16 です。** Next.js 16 は Turbopack をデフォルトのバンドラーにし、`middleware.ts` を Node.js ランタイムで動く `proxy.ts` に置き換え、React Compiler との統合を安定版にし、`"use cache"` ディレクティブを使う Cache Components を導入しました。Next.js 16.2 は 2026年3月に Adapter API を安定版にしました。16.4 では、`create-next-app` で作成した新しいアプリで Cache Components がデフォルトで有効になり、Next.js はこのモデルが「Next.js 17 でデフォルトになる」としています。2026年12月2日に公開された Next.js 16.5 は、Vercel 自身のベンチマークで Turbopack のコールドコンパイルが約 4.2 倍速くなり、`'use cache: remote'` のエントリーをデプロイをまたいで再利用できるようにし、`next build --analyze`、リンク単位の `prefetch="navigation"`、そしてコーディングエージェントがアプリをアップグレードする定期ワークフローを設定する `next upgrade --ci` を追加しました。破壊的変更は挙げられていません。2026年12月5日時点で、npm 上の最新リリースはこの 16.5 です。
 

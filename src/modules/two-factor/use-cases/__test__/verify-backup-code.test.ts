@@ -10,9 +10,7 @@ import { executeMutation } from "~/src/lib/testing/lib/query"
 const HEADERS = new Headers()
 const USER_ID = "01900000-0000-7000-8000-000000000001"
 
-type AuthApi = typeof auth.api
-
-const verifyBackupCodeMock = vi.hoisted(() => vi.fn<AuthApi["verifyBackupCode"]>())
+const verifyBackupCodeMock = vi.hoisted(() => vi.fn<(typeof auth.api)["verifyBackupCode"]>())
 
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
@@ -20,11 +18,11 @@ vi.mock(import("@tanstack/react-start/server"), () => ({
   getRequest: vi.fn<() => Request>(() => new Request("http://127.0.0.1:3000/", { headers: HEADERS })),
 }))
 
-describe("verify-backup-code", () => {
+describe("verifyBackupCode", () => {
   it("calls auth.api.verifyBackupCode with the submitted code, and answers with nothing", async () => {
     verifyBackupCodeMock.mockReset()
     vi.spyOn(auth.api, "verifyBackupCode").mockImplementation(verifyBackupCodeMock)
-    const verifyResult = { token: "session-token", user: createAuthSessionFixture({ userId: USER_ID }).user }
+    const verifyResult = { token: "session-token", user: createAuthSessionFixture({ id: USER_ID }).user }
     verifyBackupCodeMock.mockResolvedValue(verifyResult)
 
     await expect(executeMutation({ options: verifyBackupCodeMutation, variables: { code: "backup-code" } })).resolves.toBeUndefined()

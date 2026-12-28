@@ -9,7 +9,7 @@ O plugin `admin` do Better Auth oferece o acesso como usuário (impersonation), 
 ```ts title="src/modules/user/use-cases/impersonate-user.ts"
 export const impersonateUser = createServerFn({ method: "POST" })
   .middleware([authorized({ user: ["impersonate"] })])
-  .validator((input: User["impersonateUser"]) => userZodSchemas.impersonateUser.parse(input))
+  .validator((input: User["userIdInput"]) => userZodSchemas.userIdInput.parse(input))
   .handler(async ({ context, data }) => {
     await auth.api.impersonateUser({ body: data, headers: context.requestHeaders })
   })
@@ -35,7 +35,7 @@ As duas mutações primeiro aguardam `settleQueries` (`src/integrations/tanstack
 - O card de sessões no perfil de um usuário as lista, então um administrador pode encerrar uma sessão de acesso como usuário que outro administrador deixou aberta.
 - Os guards de rota removem os dados do usuário anterior do cache de queries quando o usuário da sessão muda, então cada navegação depois de iniciar ou encerrar carrega os dados do usuário certo.
 
-Iniciar e encerrar um acesso como usuário adicionam, cada um, uma entrada ao [registro de auditoria](/docs/features/users-admin#audit-log) em nome do administrador que acessou como o usuário, seja a alteração feita pelo menu, pelo banner ou por uma requisição enviada direto aos endpoints do Better Auth. Uma sessão de acesso como usuário que expira, ou que um administrador revoga pelo card de sessões, não registra o fim.
+Iniciar e encerrar um acesso como usuário adicionam, cada um, uma entrada ao [registro de auditoria](/docs/features/users-admin#audit-log) em nome do administrador que acessou como o usuário, seja a alteração feita pelo menu, pelo banner ou por uma requisição enviada direto aos endpoints do Better Auth. Uma sessão de acesso como usuário que expira não registra o fim. A que um administrador revoga pelo card de sessões, ou que um logout exclui antes de expirar, registra.
 
 ## Guias relacionados
 

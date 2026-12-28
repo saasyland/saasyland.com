@@ -2,9 +2,9 @@ import type { JSX, PropsWithChildren } from "react"
 
 import { Link } from "@tanstack/react-router"
 
-import { NOFOLLOW } from "~/src/modules/_core/constants/seo"
+import { SEO } from "~/src/modules/_core/constants/seo"
 
-import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
+import { useAuthRedirect } from "~/src/hooks/auth/use-auth-redirect"
 
 import { AUTH_LINK_CLASS } from "~/src/presentation/styles/classes/auth"
 
@@ -18,7 +18,7 @@ export const AuthLink = ({ children, to }: Readonly<PropsWithChildren<AuthLinkPr
   const { redirect } = useAuthRedirect()
 
   return (
-    <Link className={AUTH_LINK_CLASS} rel={NOFOLLOW} search={{ redirect }} to={to}>
+    <Link className={AUTH_LINK_CLASS} rel={SEO.NOFOLLOW} search={{ redirect }} to={to}>
       {children}
     </Link>
   )

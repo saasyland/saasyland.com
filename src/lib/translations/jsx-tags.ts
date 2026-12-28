@@ -1,9 +1,6 @@
-export interface TagGrammar {
-  readonly attribute: RegExp
-  readonly opening: RegExp
-}
+import type { Translations } from "~/src/modules/_core/types/translations"
 
-export interface JsxTag {
+interface JsxTag {
   readonly attributes: string
   readonly end: number
   readonly index: number
@@ -25,7 +22,12 @@ const endAt = ({ index, pattern, text }: { readonly index: number; readonly patt
   return pattern.test(text) ? pattern.lastIndex : NOT_FOUND
 }
 
-const tagAt = ({ attribute, index, opening, text }: TagGrammar & { readonly index: number; readonly text: string }): JsxTag[] => {
+const tagAt = ({
+  attribute,
+  index,
+  opening,
+  text,
+}: Translations["tagGrammar"] & { readonly index: number; readonly text: string }): JsxTag[] => {
   const attributesStart = endAt({ index, pattern: opening, text })
 
   if (attributesStart === NOT_FOUND) {
@@ -51,7 +53,7 @@ const tagAt = ({ attribute, index, opening, text }: TagGrammar & { readonly inde
   return [{ attributes: text.slice(attributesStart, attributesEnd), end, index, opening: text.slice(index, attributesStart) }]
 }
 
-export const jsxTags = ({ grammar, text }: { readonly grammar: TagGrammar; readonly text: string }): JsxTag[] => {
+export const jsxTags = ({ grammar, text }: { readonly grammar: Translations["tagGrammar"]; readonly text: string }): JsxTag[] => {
   const tags: JsxTag[] = []
   let index = text.indexOf(TAG_START)
 
@@ -70,7 +72,7 @@ export const replaceJsxTags = ({
   replace,
   text,
 }: {
-  readonly grammar: TagGrammar
+  readonly grammar: Translations["tagGrammar"]
   readonly replace: (tag: string) => string
   readonly text: string
 }): string => {

@@ -1,16 +1,6 @@
-import * as zod from "zod"
-
-import { AUTH_PROVIDER, GOOGLE_CLIENTS_URL } from "~/src/integrations/better-auth/auth.constants"
-
-import { OAUTH_CLIENTS, type OAuthCredentials } from "~/src/data/auth"
-
-const clientIdSchema = zod.string().regex(OAUTH_CLIENTS[AUTH_PROVIDER.GOOGLE].clientIdFormat)
-
-const redirectUrisSchema = zod.array(zod.string()).default([])
-
-const clientFileSchema = zod.object({
-  web: zod.object({ client_id: clientIdSchema, client_secret: zod.string(), redirect_uris: redirectUrisSchema }),
-})
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import type { Auth } from "~/src/integrations/better-auth/auth.types"
+import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 
 export const readGoogleClient = ({
   callbackUrl,
@@ -18,8 +8,8 @@ export const readGoogleClient = ({
 }: {
   readonly callbackUrl: string
   readonly contents: string
-}): OAuthCredentials => {
-  const client = clientFileSchema.safeParse(JSON.parse(contents))
+}): Auth["oauthCredentials"] => {
+  const client = authZodSchemas.clientFile.safeParse(JSON.parse(contents))
 
   if (!client.success) {
     throw new Error("This is not the JSON file of a Google OAuth client of the type Web application.")
@@ -32,6 +22,6 @@ export const readGoogleClient = ({
   }
 
   throw new Error(
-    `Add ${callbackUrl} to the authorized redirect URIs of the client on ${GOOGLE_CLIENTS_URL}, download its JSON file again and rerun this command.`,
+    `Add ${callbackUrl} to the authorized redirect URIs of the client on ${AUTH.GOOGLE_CLIENTS_URL}, download its JSON file again and rerun this command.`,
   )
 }

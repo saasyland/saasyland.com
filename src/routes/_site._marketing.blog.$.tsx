@@ -1,19 +1,20 @@
 import type { JSX } from "react"
 
-import { createFileRoute, isNotFound, notFound } from "@tanstack/react-router"
+import { createFileRoute, notFound } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 import { loadBlogIndex } from "virtual:content-indexes"
 
-import { relatedBlogPosts, toBlogPostLink, toBlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
+import { toBlogPostLink, toBlogPostPage } from "~/src/integrations/fumadocs/fumadocs.blog"
 import { preloadBlogContent } from "~/src/integrations/fumadocs/fumadocs.blog-content"
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
+import { cachedTranslator } from "~/src/integrations/use-intl/i18n.messages"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { OPEN_GRAPH_TYPE } from "~/src/modules/_core/constants/seo"
+import { SEO } from "~/src/modules/_core/constants/seo"
 
-import { buildBlogPostStructuredData, pageAuthor } from "~/src/lib/blog/blog-seo"
-import { notFoundHead } from "~/src/lib/seo/not-found"
-import { buildPageHead } from "~/src/lib/seo/seo"
+import { pageAuthor } from "~/src/lib/blog/blog-seo"
+import { formatPostText } from "~/src/lib/blog/post-text"
+import { pageHead } from "~/src/lib/seo/page-head"
 
 import { BackToBlogLink } from "~/src/presentation/components/custom/blog/back-to-blog-link"
 import { BlogPostPending } from "~/src/presentation/components/custom/blog/blog-post-pending"
@@ -25,42 +26,24 @@ import { PostMeta } from "~/src/presentation/components/custom/blog/post-meta"
 import { PostRail } from "~/src/presentation/components/custom/blog/post-rail"
 import { PostRelated } from "~/src/presentation/components/custom/blog/post-related"
 import { PostShare } from "~/src/presentation/components/custom/blog/post-share"
+import { PostStructuredData } from "~/src/presentation/components/custom/blog/post-structured-data"
 import { PostSummary } from "~/src/presentation/components/custom/blog/post-summary"
 import { PostToc } from "~/src/presentation/components/custom/blog/post-toc"
-import { StructuredData } from "~/src/presentation/components/custom/document/structured-data"
 import { InlineTableOfContents } from "~/src/presentation/components/custom/navigation/inline-table-of-contents"
 
-import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 const BlogPostPage = (): JSX.Element => {
   const t = useTranslations("pages.blog")
 
-  const { locale, post, section } = Route.useLoaderData()
-  const { date, image = "", summary = "", updated = date } = post
-
-  const tags = post.tags.map((tag) => t(`tags.${tag}`))
-  const structuredData = buildBlogPostStructuredData({
-    author: post.author,
-    authorRole: t(`authors.${post.author}.role`),
-    baseUrl: APP_URL,
-    blogTitle: section,
-    date,
-    description: post.description ?? summary,
-    image,
-    keywords: tags,
-    locale,
-    title: post.title,
-    updated,
-    url: post.url,
-  })
+  const { post } = Route.useLoaderData()
 
   return (
     <article className="relative">
-      {tags.map((tag) => (
-        <meta content={tag} key={tag} property="article:tag" />
+      {post.tags.map((tag) => (
+        <meta content={t(`tags.${tag}`)} key={tag} property="article:tag" />
       ))}
-      <StructuredData data={structuredData} />
+      <PostStructuredData />
       <div className="mx-auto w-full max-w-site px-6 py-section md:px-10 md:py-28">
         <BackToBlogLink />
 
@@ -94,74 +77,38 @@ const BlogPostPage = (): JSX.Element => {
   )
 }
 
-const NAMESPACE = "pages.blog"
-
 export const Route = createFileRoute("/_site/_marketing/blog/$")({
   component: BlogPostPage,
 
   loader: async ({ context, params }) => {
     const locale = getCurrentLocale()
-    const [posts, blog] = await Promise.all([
-      loadBlogIndex(locale),
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
+    const posts = await loadBlogIndex(locale)
+    const post = posts.find(({ url }) => url === `${ROUTES.BLOG.INDEX}/${params._splat}`)
 
-    const post = posts.find(({ url }) => url === `${ROUTES.BLOG.INDEX}/${params._splat ?? ""}`)
     if (post) {
+      const t = await cachedTranslator({ locale, namespace: NAMESPACES.PAGES.BLOG, queryClient: context.queryClient })
       await preloadBlogContent(post.path)
 
-      const { author, description, image, imageAlt, imageSrcSet, metaDescription, metaTitle, path, toc, updated } = post
+      const { author, date, description = post.summary ?? "", metaDescription = description, title, updated = date } = post
 
       return {
-        author: pageAuthor(author),
-        locale,
-        post: {
-          ...toBlogPostSummary({ locale, post }),
-          author,
-          description,
-          image,
-          imageAlt,
-          imageSrcSet,
-          metaDescription,
-          metaTitle,
-          path,
-          related: relatedBlogPosts({ locale, post, posts }),
-          toc,
-          updated,
+        author,
+        links: posts.map((other) => toBlogPostLink({ locale, post: other })),
+        metadata: {
+          author: pageAuthor(author),
+          dates: { date, updated },
+          description: metaDescription,
+          section: t("name"),
+          title: post.metaTitle ?? formatPostText({ locale, text: title }),
+          type: SEO.OPEN_GRAPH_TYPE.ARTICLE,
         },
-        posts: posts.map((other) => toBlogPostLink({ post: other, locale })),
-        section: blog.title,
+        post: toBlogPostPage({ locale, post, posts }),
       }
     }
 
     throw notFound()
   },
 
-  head: async ({ loaderData, match }) => {
-    if (isNotFound(match.error)) {
-      return notFoundHead(getCurrentLocale())
-    }
-
-    if (loaderData) {
-      const { author, locale, post, section } = loaderData
-      const { date, summary = "", updated = date } = post
-
-      return buildPageHead({
-        author,
-        dates: { date, updated },
-        description: post.metaDescription ?? post.description ?? summary,
-        locale,
-        pathname: post.url,
-        section,
-        title: post.metaTitle ?? post.title,
-        type: OPEN_GRAPH_TYPE.ARTICLE,
-      })
-    }
-
-    return buildPageHead({ pathname: ROUTES.BLOG.INDEX, type: OPEN_GRAPH_TYPE.ARTICLE })
-  },
-
+  head: pageHead,
   pendingComponent: BlogPostPending,
-  staticData: { namespaces: [NAMESPACE] },
 })

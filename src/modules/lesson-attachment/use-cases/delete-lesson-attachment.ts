@@ -6,15 +6,15 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { foundRow } from "~/src/modules/_core/utils/rows"
-import { LESSON_ATTACHMENT_MUTATION_KEYS } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
-import { removeAttachmentObjects } from "~/src/modules/lesson-attachment/lesson-attachment.objects"
+import { LESSON_ATTACHMENT } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
+import { removeAttachmentObjects } from "~/src/modules/lesson-attachment/lesson-attachment.server"
 import type { LessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.types"
 import { lessonAttachmentZodSchemas } from "~/src/modules/lesson-attachment/lesson-attachment.zod"
 
 export const deleteLessonAttachment = createServerFn({ method: "POST" })
   .middleware([authorized({ course: ["update"] })])
-  .validator((input: LessonAttachment["deleteLessonAttachment"]) => lessonAttachmentZodSchemas.deleteLessonAttachment.parse(input))
+  .validator((input: LessonAttachment["attachmentIdInput"]) => lessonAttachmentZodSchemas.attachmentIdInput.parse(input))
   .handler(async ({ data }) => {
     const row = foundRow(
       await db
@@ -29,6 +29,6 @@ export const deleteLessonAttachment = createServerFn({ method: "POST" })
   })
 
 export const deleteLessonAttachmentMutation = mutationOptions({
-  mutationFn: (data: LessonAttachment["deleteLessonAttachment"]) => deleteLessonAttachment({ data }),
-  mutationKey: LESSON_ATTACHMENT_MUTATION_KEYS.DELETE,
+  mutationFn: (data: LessonAttachment["attachmentIdInput"]) => deleteLessonAttachment({ data }),
+  mutationKey: LESSON_ATTACHMENT.MUTATION_KEYS.DELETE,
 })

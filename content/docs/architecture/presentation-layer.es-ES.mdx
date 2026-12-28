@@ -21,7 +21,7 @@ Cada componente sigue las reglas de [Componentes y estilos](/docs/conventions/co
 
 ## Correos
 
-Una plantilla de correo en `presentation/emails` contiene solo marcado y exporta su namespace, por ejemplo `VERIFY_EMAIL_NAMESPACE = "emails.verify-email"`. Traduce con `createTranslator` de use-intl. El caso de uso que envía el correo carga los mensajes y se los pasa.
+Una plantilla de correo en `presentation/emails` contiene solo marcado y traduce con `useTranslations`, como cualquier otro componente. El caso de uso que envía el correo nombra su namespace, `NAMESPACES.EMAILS.VERIFY_EMAIL`, y `sendEmail` carga esos mensajes y renderiza la plantilla con ellos.
 
 ## Páginas relacionadas
 

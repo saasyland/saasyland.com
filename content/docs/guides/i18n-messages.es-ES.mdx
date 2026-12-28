@@ -7,12 +7,13 @@ Los mensajes usan `use-intl` con sintaxis ICU. Cada espacio de nombres es un arc
 
 ## Tipos de espacios de nombres
 
-| Espacio de nombres                                                 | Lo carga                                                                                                               |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| `common`, `components.*`, `dashboard.*`, `errors*`, `navigation.*` | El `beforeLoad` de la ruta raíz, en todas las páginas                                                                  |
-| `pages.*`                                                          | La ruta de página que lo declara                                                                                       |
-| Espacios de layout, como `auth.validations`                        | La ruta de layout (`src/routes/auth.tsx`, `admin.tsx`, `app.tsx`, …), que también enumera los de otras funcionalidades |
-| `emails.*`                                                         | El caso de uso que envía el correo, solo en el servidor                                                                |
+| Espacio de nombres                                    | Lo carga                                                                                                               |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `common`, `components.*`, `errors*`, `navigation.*`   | El `beforeLoad` de la ruta raíz, en todas las páginas, salvo los de `I18N.SIGNED_IN_NAMESPACES`                        |
+| `dashboard.*` y los demás `I18N.SIGNED_IN_NAMESPACES` | Las rutas de layout `app` y `admin`                                                                                    |
+| `pages.*`                                             | La ruta de página que lo declara                                                                                       |
+| Espacios de layout, como `auth.validations`           | La ruta de layout (`src/routes/auth.tsx`, `admin.tsx`, `app.tsx`, …), que también enumera los de otras funcionalidades |
+| `emails.*`                                            | El caso de uso que envía el correo, solo en el servidor                                                                |
 
 ## Añade una clave
 
@@ -20,32 +21,20 @@ Añade la clave al mismo archivo en todos los idiomas con la misma estructura. `
 
 ## Añade un espacio de nombres de página
 
-1. Crea `messages/<locale>/pages.<feature>.<page>.json` en todos los idiomas. Todos los espacios de nombres de página tienen `metadata.title` y `metadata.description`; `loadPageMetadata` los lee para la cabecera del documento y los formatea con el nombre de la aplicación como `{appName}`.
+1. Crea `messages/<locale>/pages.<feature>.<page>.json` en todos los idiomas. Todos los espacios de nombres de página tienen `metadata.title` y `metadata.description`; `pageHead` los lee para la cabecera del documento y los formatea con el nombre de la aplicación como `{appName}`.
 2. Decláralo y cárgalo en la ruta:
 
 ```tsx title="src/routes/_site._marketing.terms.tsx"
-const NAMESPACE = "pages.legal.terms"
-
 export const Route = createFileRoute("/_site/_marketing/terms")({
   component: TermsPage,
 
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-
-    return { locale, metadata }
-  },
-
-  head: pageHead(ROUTES.TERMS),
+  head: pageHead,
   pendingComponent: LegalPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.LEGAL.TERMS },
 })
 ```
 
-Las rutas de layout declaran `const NAMESPACES = [...] as const`, los precargan en el loader y los enumeran en `staticData`. Un espacio de nombres declarado sin archivo lanza `No messages/<locale>/<namespace>.json`.
+Una ruta de layout enumera en `staticData.sharedNamespaces` los espacios de nombres que comparten las páginas que contiene. Un espacio de nombres declarado sin archivo lanza `messages/<locale>/<namespace>.json does not exist.`
 
 ## Usa los mensajes en los componentes
 
@@ -53,7 +42,7 @@ Las rutas de layout declaran `const NAMESPACES = [...] as const`, los precargan 
 - Cuando un componente necesita claves de dos espacios de nombres sin relación, limita `t` a su padre común o llama a `useTranslations()` y usa claves completas, como hace `sign-in-form.tsx`.
 - Los componentes leen sus propios mensajes; los padres nunca pasan etiquetas como props.
 - El texto enriquecido usa `t.rich("key", TAGS)` con el mapa de etiquetas definido como constante a nivel de módulo, como `LEGAL_TAGS` en `src/presentation/components/custom/auth/sign-up-consent.tsx`.
-- `getCurrentLocale()` devuelve el idioma en el servidor y en el navegador. `useFormatter` formatea fechas y números para ese idioma, en la zona horaria del usuario con sesión iniciada, con los formatos de fecha con nombre de `I18N.FORMATS`.
+- `getCurrentLocale()` devuelve el idioma en el servidor y en el navegador. `useFormat` formatea fechas y números para ese idioma, en la zona horaria del usuario con sesión iniciada, con los formatos de fecha con nombre de `I18N.FORMATS`.
 
 ## Comprueba
 

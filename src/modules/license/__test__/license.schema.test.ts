@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { license, licenseRelations, revokedLicenseOrder } from "~/src/modules/license/license.schema"
 import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 import { user } from "~/src/modules/user/user.schema"
@@ -27,11 +29,17 @@ describe("license schema", () => {
 
   it("accepts a tier the checkout can start, with the page on the site its back button returns to", () => {
     expect(
-      licenseZodSchemas.startCheckout.safeParse({ locale: "en-US", returnPath: "/app?tier=complete", tier: LICENSE_TIER.COMPLETE }).success,
+      licenseZodSchemas.startCheckout.safeParse({
+        locale: I18N.SUPPORTED_LOCALE.EN_US,
+        returnPath: "/app?tier=complete",
+        tier: LICENSE.TIER.COMPLETE,
+      }).success,
     ).toBe(true)
-    expect(licenseZodSchemas.startCheckout.safeParse({ locale: "en-US", returnPath: "/app", tier: "enterprise" }).success).toBe(false)
-    expect(licenseZodSchemas.startCheckout.safeParse({ locale: "en-US", tier: LICENSE_TIER.COMPLETE }).error?.issues).toStrictEqual([
-      expect.objectContaining({ path: ["returnPath"] }),
-    ])
+    expect(
+      licenseZodSchemas.startCheckout.safeParse({ locale: I18N.SUPPORTED_LOCALE.EN_US, returnPath: "/app", tier: "enterprise" }).success,
+    ).toBe(false)
+    expect(
+      licenseZodSchemas.startCheckout.safeParse({ locale: I18N.SUPPORTED_LOCALE.EN_US, tier: LICENSE.TIER.COMPLETE }).error?.issues,
+    ).toStrictEqual([expect.objectContaining({ path: ["returnPath"] })])
   })
 })

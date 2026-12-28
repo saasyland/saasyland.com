@@ -1,7 +1,6 @@
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { LOCALE_SUGGESTION_ATTRIBUTE, LOCALE_SUGGESTION_STORAGE } from "~/src/modules/_core/constants/locale"
-import { WEB_STORAGE } from "~/src/modules/_core/constants/web-storage"
+import { STORAGE } from "~/src/modules/_core/constants/storage"
 
 import { withWebStorage } from "~/src/lib/browser/web-storage"
 import { toScriptJson } from "~/src/lib/encoding/script-json"
@@ -13,8 +12,8 @@ interface LocaleSuggestionOptions {
 }
 
 const LOCALE_SUGGESTION: LocaleSuggestionOptions = {
-  attribute: LOCALE_SUGGESTION_ATTRIBUTE,
-  key: LOCALE_SUGGESTION_STORAGE.KEY,
+  attribute: I18N.SUGGESTION.ATTRIBUTE,
+  key: I18N.SUGGESTION.STORAGE.KEY,
   locales: I18N.SUPPORTED_LOCALES,
 }
 
@@ -47,19 +46,19 @@ export const localeSuggestionScript = (): string => `(${suggestLocale.toString()
 export const settleLocaleSuggestion = (): void => {
   withWebStorage({
     read: (area) => {
-      area.setItem(LOCALE_SUGGESTION_STORAGE.KEY, LOCALE_SUGGESTION_STORAGE.SETTLED)
+      area.setItem(I18N.SUGGESTION.STORAGE.KEY, I18N.SUGGESTION.STORAGE.SETTLED)
 
       return true
     },
 
-    storage: WEB_STORAGE.LOCAL,
+    storage: STORAGE.LOCAL,
     unavailable: false,
   })
 }
 
 export const dismissLocaleSuggestion = (): void => {
   settleLocaleSuggestion()
-  document.documentElement.removeAttribute(LOCALE_SUGGESTION_ATTRIBUTE)
+  document.documentElement.removeAttribute(I18N.SUGGESTION.ATTRIBUTE)
 }
 
 export const dismissOnEscape = ({ key }: Pick<KeyboardEvent, "key">): void => {

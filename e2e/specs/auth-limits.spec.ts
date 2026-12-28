@@ -1,13 +1,14 @@
 import type { Page } from "@playwright/test"
-import * as zod from "zod"
 
-import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { NEWSLETTER_EMAIL_PURPOSE } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
-import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
-import { VERIFICATION_EMAIL_PURPOSE } from "~/src/modules/verification/verification.constants"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
+import type { User } from "~/src/modules/user/user.types"
+import { VERIFICATION } from "~/src/modules/verification/verification.constants"
 
 import { TEST_CUSTOMER, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { clientHeaders, ownAddress } from "~/e2e/fixtures/address"
 import { expect, readSession, test } from "~/e2e/fixtures/auth"
 import { getSentEmails } from "~/e2e/fixtures/emails"
@@ -23,8 +24,6 @@ import { ROUTES } from "~/src/routes"
 const OTHER_ORIGIN = "https://attacker.example"
 const SENSITIVE_FUNCTIONS = ["signUpWithPassword", "requestPasswordReset", "sendVerificationEmail", "verifyTotp"] as const
 const ATTEMPTS_PAST_THE_LIMIT = 10
-
-const sessionSchema = zod.object({ user: zod.object({ email: zod.string() }) }).nullable()
 
 const emailsOf = async ({
   page,
@@ -48,10 +47,10 @@ const askForResetLink = async ({
 }: {
   readonly address: string
   readonly authPage: AuthPage
-  readonly email: string
+  readonly email: User["select"]["email"]
   readonly page: Page
 }): Promise<void> => {
-  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: address })
+  await page.setExtraHTTPHeaders({ [HTTP.HEADER.IP_ADDRESS]: address })
   await authPage.gotoForgotPassword()
   await authPage.emailField().fill(email)
   await page.getByRole("button", { exact: true, name: "Send reset link" }).click()
@@ -63,7 +62,7 @@ const subscribe = async ({
   page,
 }: {
   readonly appPage: BasePage
-  readonly email: string
+  readonly email: User["select"]["email"]
   readonly page: Page
 }): Promise<void> => {
   await page.setExtraHTTPHeaders(clientHeaders())
@@ -112,21 +111,21 @@ test.describe("auth limits", () => {
   }) => {
     const { email } = await signUpAndVerify({ authPage, page, request })
     await context.clearCookies()
-    for (let attempt = 0; attempt < RATE_LIMITS.RECIPIENT_EMAILS.max; attempt += 1) {
+    for (let attempt = 0; attempt < RATE_LIMIT.LIMITS.RECIPIENT_EMAILS.max; attempt += 1) {
       await askForResetLink({ address: ownAddress(), authPage, email, page })
       await expect(page.getByText(`If an account exists for ${email}`, { exact: false })).toBeVisible()
     }
 
     await expect
-      .poll(() => emailsOf({ page, purpose: VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD, recipient: email }))
-      .toBe(RATE_LIMITS.RECIPIENT_EMAILS.max)
+      .poll(() => emailsOf({ page, purpose: VERIFICATION.EMAIL_PURPOSE.RESET_PASSWORD, recipient: email }))
+      .toBe(RATE_LIMIT.LIMITS.RECIPIENT_EMAILS.max)
 
     await askForResetLink({ address: ownAddress(), authPage, email, page })
     await expect(page.getByText(`If an account exists for ${email}`, { exact: false })).toBeVisible()
     await expect(page.getByRole("status")).toHaveText(resendMessages.sentIfAccount.replace("{email}", email))
     await expect(page.getByText(errors.codes.TOO_MANY_REQUESTS)).toHaveCount(0)
-    expect(await emailsOf({ page, purpose: VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD, recipient: email })).toBe(
-      RATE_LIMITS.RECIPIENT_EMAILS.max,
+    expect(await emailsOf({ page, purpose: VERIFICATION.EMAIL_PURPOSE.RESET_PASSWORD, recipient: email })).toBe(
+      RATE_LIMIT.LIMITS.RECIPIENT_EMAILS.max,
     )
   })
 
@@ -135,31 +134,31 @@ test.describe("auth limits", () => {
     page,
   }) => {
     const reader = `newsletter-limit.${crypto.randomUUID()}@example.test`
-    for (let attempt = 0; attempt <= RATE_LIMITS.RECIPIENT_EMAILS.max; attempt += 1) {
+    for (let attempt = 0; attempt <= RATE_LIMIT.LIMITS.RECIPIENT_EMAILS.max; attempt += 1) {
       await subscribe({ appPage, email: reader, page })
     }
 
     await expect
-      .poll(() => emailsOf({ page, purpose: NEWSLETTER_EMAIL_PURPOSE.NEWSLETTER_CONFIRMATION, recipient: reader }))
-      .toBe(RATE_LIMITS.RECIPIENT_EMAILS.max)
+      .poll(() => emailsOf({ page, purpose: NEWSLETTER_SUBSCRIBER.EMAIL_PURPOSE.NEWSLETTER_CONFIRMATION, recipient: reader }))
+      .toBe(RATE_LIMIT.LIMITS.RECIPIENT_EMAILS.max)
   })
 
   test("a sign-in or a sign-out from another origin is refused", async ({ authPage, origin, page }) => {
     const signIn = `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}`
     const credentials = { email: TEST_CUSTOMER.email, password: TEST_PASSWORD }
     const refused = await page.request.post(signIn, { data: credentials, headers: { ...clientHeaders(), Origin: OTHER_ORIGIN } })
-    expect(refused.status()).toBe(HTTP_STATUS.FORBIDDEN)
-    expect(sessionSchema.parse(await readSession(page.request))).toBeNull()
+    expect(refused.status()).toBe(HTTP.STATUS.FORBIDDEN)
+    expect(e2eZodSchemas.currentSession.parse(await readSession(page.request))).toBeNull()
 
     await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL(ROUTES.APP.INDEX)
     const signOut = await page.request.post(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_OUT}`, { headers: { Origin: OTHER_ORIGIN } })
-    expect(signOut.status()).toBe(HTTP_STATUS.FORBIDDEN)
-    const session = sessionSchema.parse(await readSession(page.request))
+    expect(signOut.status()).toBe(HTTP.STATUS.FORBIDDEN)
+    const session = e2eZodSchemas.currentSession.parse(await readSession(page.request))
     expect(session?.user.email).toBe(TEST_CUSTOMER.email)
 
     const accepted = await page.request.post(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_OUT}`, { headers: { Origin: origin } })
     expect(accepted.ok()).toBe(true)
-    expect(sessionSchema.parse(await readSession(page.request))).toBeNull()
+    expect(e2eZodSchemas.currentSession.parse(await readSession(page.request))).toBeNull()
   })
 })

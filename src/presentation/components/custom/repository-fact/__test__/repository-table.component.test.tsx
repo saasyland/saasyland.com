@@ -7,42 +7,43 @@ import { IntlProvider } from "use-intl/react"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
+import { COURSE_PLATFORMS } from "~/src/modules/_core/constants/course-platforms"
+import { PRICING } from "~/src/modules/_core/constants/pricing"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
-import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
-import { TIER_FEATURES } from "~/src/data/license"
-import { COURSE_PLATFORM_VALUES } from "~/src/data/marketing"
-
-import { FLOWS } from "~/src/lib/checks/flow-inventory"
 import { present } from "~/src/lib/testing/lib/present"
 
 import { tableRows } from "~/src/presentation/components/custom/repository-fact/__test__/fixtures/repository-table"
 import { RepositoryTable } from "~/src/presentation/components/custom/repository-fact/repository-table"
 
+import { FLOWS } from "~/e2e/data/flow-list"
 import { FLOW_FEATURE, FLOW_STATUS } from "~/e2e/data/flows"
 
-const LABEL_NAMESPACES = ["components.custom.pricing", "flow-features"]
+const LABEL_NAMESPACES = [NAMESPACES.COMPONENTS.CUSTOM.PRICING, NAMESPACES.FLOW_FEATURES]
 
-const page = vi.hoisted(() => ({ locale: "" }))
+const page = vi.hoisted((): { locale?: I18n["locale"] } => ({}))
 
-vi.mock(import("~/src/integrations/use-intl/i18n.utils"), async (importOriginal) => ({
+vi.mock(import("~/src/integrations/use-intl/i18n.locale"), async (importOriginal) => ({
   ...(await importOriginal()),
-  getCurrentLocale: () => I18N.SUPPORTED_LOCALES.find((locale) => locale === page.locale) ?? I18N.DEFAULT_LOCALE,
+  getCurrentLocale: () => page.locale ?? I18N.DEFAULT_LOCALE,
 }))
 
 const LAZY_TABLE_MODULES = Promise.all([import("~/.source/repository-facts/flows"), import("~/.source/repository-facts/glossary")])
 
-const renderTranslated = async ({ children, locale }: { readonly children: ReactNode; readonly locale: SupportedLocale }) => {
+const renderTranslated = async ({ children, locale }: { readonly children: ReactNode; readonly locale: I18n["locale"] }) => {
   page.locale = locale
   const queryClient = new QueryClient()
   await preloadNamespaces({ locale, namespaces: LABEL_NAMESPACES, queryClient })
   await act(async () => {
     render(
       <QueryClientProvider client={queryClient}>
-        <IntlProvider locale={locale} timeZone="UTC">
+        <IntlProvider locale={locale} timeZone={I18N.DEFAULT_TIMEZONE}>
           <Suspense>{children}</Suspense>
         </IntlProvider>
       </QueryClientProvider>,
@@ -51,7 +52,7 @@ const renderTranslated = async ({ children, locale }: { readonly children: React
   })
 }
 
-const translator = (locale: SupportedLocale) => createTranslator<Messages>({ locale, messages: getTestMessages(locale) })
+const translator = (locale: I18n["locale"]) => createTranslator<Messages>({ locale, messages: getTestMessages(locale) })
 
 const statusOf = ([id]: readonly (string | null)[]) => FLOWS.find((flow) => flow.id === id)?.status
 
@@ -75,10 +76,10 @@ const captionOf = (flowId: string): string | null | undefined =>
 
 describe("the flow inventory", () => {
   it("counts every feature's flows by status, formatted for the page locale", async () => {
-    const t = translator("pl-PL")
+    const t = translator(I18N.SUPPORTED_LOCALE.PL_PL)
     await renderTranslated({
       children: <RepositoryTable columns={["Obszar", "Przepływy", "Pokryte", "Brakujące", "Do zbudowania"]} name="flowFeatureTable" />,
-      locale: "pl-PL",
+      locale: I18N.SUPPORTED_LOCALE.PL_PL,
     })
 
     expect(tableRows().slice(1)).toStrictEqual(
@@ -100,7 +101,7 @@ describe("the flow inventory", () => {
   it("lists each covered flow under its feature with the spec and title of every test that proves it, one test a line", async () => {
     await renderTranslated({
       children: <RepositoryTable columns={["Flow", "Outcome", "Tests"]} grouped name="coveredFlowTable" />,
-      locale: "en-US",
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
     })
 
     const rows = groupedRows()
@@ -115,13 +116,13 @@ describe("the flow inventory", () => {
         "admin-users.spec.ts › stopping an impersonation waits for the session read in flight, and the admin stays signed in",
       ].join("\n"),
     ])
-    expect(captionOf("admin-impersonate")).toBe(translator("en-US")(`flow-features.${FLOW_FEATURE.ADMIN_USERS}`))
+    expect(captionOf("admin-impersonate")).toBe(translator(I18N.SUPPORTED_LOCALE.EN_US)(`flow-features.${FLOW_FEATURE.ADMIN_USERS}`))
   })
 
   it("lists each missing flow under its feature with what is missing and the tests or journey step that do part of it", async () => {
     await renderTranslated({
       children: <RepositoryTable columns={["Flow", "Outcome", "Missing", "Partly done by"]} grouped name="missingFlowTable" />,
-      locale: "en-US",
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
     })
 
     const rows = groupedRows()
@@ -134,13 +135,13 @@ describe("the flow inventory", () => {
       expect.stringMatching(/^The published CLI writes a project only from a bundle whose digest equals the one its release pinned/u),
       "",
     ])
-    expect(captionOf("cli-init-project")).toBe(translator("en-US")(`flow-features.${FLOW_FEATURE.CLI_API}`))
+    expect(captionOf("cli-init-project")).toBe(translator(I18N.SUPPORTED_LOCALE.EN_US)(`flow-features.${FLOW_FEATURE.CLI_API}`))
   })
 
   it("lists each flow still to build under its feature with the reason it cannot be tested yet", async () => {
     await renderTranslated({
       children: <RepositoryTable columns={["Flow", "Outcome", "Why"]} grouped name="toBuildFlowTable" />,
-      locale: "en-US",
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
     })
 
     const rows = groupedRows()
@@ -152,7 +153,7 @@ describe("the flow inventory", () => {
   it("sets an identifier in code that never wraps, a value of several words in code that wraps between them, and prose and tests as plain text", async () => {
     await renderTranslated({
       children: <RepositoryTable columns={["Flow", "Outcome", "Tests"]} grouped name="coveredFlowTable" />,
-      locale: "en-US",
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
     })
 
     const [id, outcome, tests] = within(screen.getByRole("row", { name: /^admin-impersonate /u })).getAllByRole("cell")
@@ -163,7 +164,10 @@ describe("the flow inventory", () => {
 
     cleanup()
 
-    await renderTranslated({ children: <RepositoryTable columns={["English", "Polish", "Never"]} name="polishTerms" />, locale: "en-US" })
+    await renderTranslated({
+      children: <RepositoryTable columns={["English", "Polish", "Never"]} name="polishTerms" />,
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
+    })
 
     expect(screen.getByText("admin console")).not.toHaveClass("whitespace-nowrap")
   })
@@ -174,8 +178,8 @@ describe("the flow inventory", () => {
   ] as const)(
     "groups the $name of the roadmap by feature, one captioned table per feature with each flow's outcome and reason",
     async ({ columns, name, status }) => {
-      const t = translator("pl-PL")
-      await renderTranslated({ children: <RepositoryTable columns={columns} grouped name={name} />, locale: "pl-PL" })
+      const t = translator(I18N.SUPPORTED_LOCALE.PL_PL)
+      await renderTranslated({ children: <RepositoryTable columns={columns} grouped name={name} />, locale: I18N.SUPPORTED_LOCALE.PL_PL })
 
       const flows = FLOWS.filter((flow) => flow.status === status)
       const features = Object.values(FLOW_FEATURE).filter((feature) => flows.some((flow) => flow.feature === feature))
@@ -202,7 +206,7 @@ describe("the flow inventory", () => {
 })
 
 describe("the roadmap tables", () => {
-  it.each(["en-US", "pl-PL"] as const)(
+  it.each([I18N.SUPPORTED_LOCALE.EN_US, I18N.SUPPORTED_LOCALE.PL_PL] as const)(
     "lists every tier's features in %s, available first and then arriving, as its pricing card does",
     async (locale) => {
       const t = translator(locale)
@@ -210,13 +214,13 @@ describe("the roadmap tables", () => {
 
       const rows = tableRows().slice(1)
 
-      expect(rows).toHaveLength(Object.values(TIER_FEATURES).flat().length)
-      expect(rows.slice(0, TIER_FEATURES.core.length).map(([tier]) => tier)).toStrictEqual(
-        TIER_FEATURES.core.map(() => t("components.custom.pricing.tiers.core.name")),
+      expect(rows).toHaveLength(Object.values(PRICING.TIER_FEATURES).flat().length)
+      expect(rows.slice(0, PRICING.TIER_FEATURES.core.length).map(([tier]) => tier)).toStrictEqual(
+        PRICING.TIER_FEATURES.core.map(() => t("components.custom.pricing.tiers.core.name")),
       )
       expect(rows).toContainEqual([
         t("components.custom.pricing.tiers.agency.name"),
-        t("components.custom.pricing.tiers.agency.features.seats", COURSE_PLATFORM_VALUES),
+        t("components.custom.pricing.tiers.agency.features.seats", COURSE_PLATFORMS),
         t("components.custom.pricing.status.arriving"),
       ])
       expect(rows).toContainEqual([
@@ -227,7 +231,7 @@ describe("the roadmap tables", () => {
 
       const available = t("components.custom.pricing.status.available")
       const arriving = t("components.custom.pricing.status.arriving")
-      for (const tier of LICENSE_TIERS) {
+      for (const tier of LICENSE.TIERS) {
         const statuses = rows.filter(([name]) => name === t(`components.custom.pricing.tiers.${tier}.name`)).map((row) => row.at(-1))
 
         expect(statuses).toStrictEqual([

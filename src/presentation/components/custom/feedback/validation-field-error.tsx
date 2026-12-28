@@ -5,18 +5,17 @@ import { useTranslations } from "use-intl/react"
 import { FieldError } from "~/src/presentation/components/shadcn/field"
 
 interface ValidationFieldErrorProps extends Omit<ComponentProps<typeof FieldError>, "children" | "errors"> {
-  readonly message: string
+  readonly message: string | undefined
   readonly namespace: string
-  readonly params?: Record<string, Record<string, number | string>>
+  readonly values?: Readonly<Record<string, number | string>>
 }
 
-export const ValidationFieldError = ({ message, namespace, params, ...props }: ValidationFieldErrorProps): JSX.Element | undefined => {
+export const ValidationFieldError = ({ message, namespace, values, ...props }: ValidationFieldErrorProps): JSX.Element | undefined => {
   const t = useTranslations()
-  const key = `${namespace}.${message}`
 
-  if (message === "") {
-    return
+  if (message) {
+    const key = `${namespace}.${message}`
+
+    return <FieldError {...props}>{t.has(key) ? t(key, values) : t("errors.codes.VALIDATION")}</FieldError>
   }
-
-  return <FieldError {...props}>{t.has(key) ? t(key, params?.[message]) : t("errors.codes.VALIDATION")}</FieldError>
 }

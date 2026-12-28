@@ -7,7 +7,7 @@ const NAME = "AUTH_GITHUB_CLIENT_SECRET"
 
 const VALUE = "0123456789abcdef0123456789abcdef01234567"
 
-describe("setVariable", () => {
+describe(setVariable, () => {
   it("fills in the variable on its own line and leaves every other line as it was", () => {
     const contents = `# sign-in\nAUTH_SECRET="a b#c"\n${NAME}=\n\nRESEND_API_KEY=re_1\n`
 

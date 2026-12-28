@@ -4,15 +4,16 @@ import { useForm } from "@tanstack/react-form"
 import { Loader2 } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { AUTH_VALIDATION_PARAMS } from "~/src/integrations/better-auth/auth.constants"
-import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
-import { signUpWithPasswordSchema } from "~/src/integrations/better-auth/auth.zod"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { showFieldError, submitForm } from "~/src/integrations/tanstack-form/form.submit"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
-import { useErrorMessage } from "~/src/hooks/use-error-message"
-import { useSignUp } from "~/src/hooks/use-sign-up"
+import { accountZodSchemas } from "~/src/modules/account/account.zod"
+
+import { useAuthRedirect } from "~/src/hooks/auth/use-auth-redirect"
+import { useSignUp } from "~/src/hooks/auth/use-sign-up"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"
@@ -51,7 +52,7 @@ export const SignUpForm = (): JSX.Element => {
         { ...value, callbackURL: hrefWithRedirect(ROUTES.AUTH.CALLBACK) },
         {
           onError: (error) => {
-            if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
+            if (error.message === AUTH.ERRORS.PASSWORD_COMPROMISED) {
               showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
             }
           },
@@ -59,7 +60,7 @@ export const SignUpForm = (): JSX.Element => {
       )
     },
 
-    validators: { onChange: signUpWithPasswordSchema },
+    validators: { onChange: accountZodSchemas.signUpWithPassword },
   })
 
   return (
@@ -102,8 +103,8 @@ export const SignUpForm = (): JSX.Element => {
                     <ValidationFieldError
                       id={`sign-up-${name}-error`}
                       message={fieldErrorMessage(field.state.meta.errors)}
-                      namespace="auth.validations"
-                      params={AUTH_VALIDATION_PARAMS}
+                      namespace={NAMESPACES.AUTH.VALIDATIONS}
+                      values={AUTH.LIMITS}
                     />
                   )}
                   {name === "email" && (
@@ -146,8 +147,8 @@ export const SignUpForm = (): JSX.Element => {
                   <ValidationFieldError
                     id="sign-up-password-error"
                     message={fieldErrorMessage(field.state.meta.errors)}
-                    namespace="auth.validations"
-                    params={AUTH_VALIDATION_PARAMS}
+                    namespace={NAMESPACES.AUTH.VALIDATIONS}
+                    values={AUTH.LIMITS}
                   />
                 )}
               </Field>
@@ -160,7 +161,7 @@ export const SignUpForm = (): JSX.Element => {
         {(password) => <PasswordRequirements id="sign-up-password-requirements" password={password} />}
       </form.Subscribe>
 
-      {signUp.error && signUp.error.message !== AUTH_ERRORS.PASSWORD_COMPROMISED && <AuthError message={errorMessage(signUp.error)} />}
+      {signUp.error && signUp.error.message !== AUTH.ERRORS.PASSWORD_COMPROMISED && <AuthError message={errorMessage(signUp.error)} />}
 
       <Button
         aria-label={t("pages.auth.sign-up.form.submit")}

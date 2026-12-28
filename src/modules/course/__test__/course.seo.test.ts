@@ -1,25 +1,19 @@
 import { describe, expect, it } from "vite-plus/test"
-import * as zod from "zod"
 
-import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
-import { ORGANIZATION, WEBSITE_ID } from "~/src/modules/_core/constants/seo"
-import { MILLISECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
-import {
-  COURSE_COVER_STORED_TYPES,
-  COURSE_ICON,
-  COURSE_KIND,
-  COURSE_LEVEL,
-  COURSE_MODE,
-  COURSE_OFFER_CATEGORY,
-} from "~/src/modules/course/course.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { PRICING } from "~/src/modules/_core/constants/pricing"
+import { SEO } from "~/src/modules/_core/constants/seo"
+import { TIME } from "~/src/modules/_core/constants/time"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { catalogueStructuredData, courseShareImage, courseStructuredData, lessonStructuredData } from "~/src/modules/course/course.seo"
 import type { Course } from "~/src/modules/course/course.types"
 import { lessonPath } from "~/src/modules/course/course.utils"
 import { pageLesson } from "~/src/modules/lesson/__test__/fixtures/page-lesson"
-import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
-import { OFFERED_COURSE_TIER } from "~/src/modules/license/license.constants"
-
-import { TIER_PRICES } from "~/src/data/license"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
 import { APP_NAME, APP_URL } from "~/src/presentation/branding"
 
@@ -27,13 +21,13 @@ const COURSE_ID = "0195a2b4-6c8d-7e9f-8a0b-00000000c0c0"
 const COVER_ID = "0195a2b4-6c8d-7e9f-8a0b-00000000c0e1"
 const COVER = `covers/${COURSE_ID}/${COVER_ID}.webp`
 
-describe("courseShareImage", () => {
+describe(courseShareImage, () => {
   it("shares the full-size cover with its type, size and the course title", () => {
     expect(courseShareImage({ cover: COVER, title: "The walkthrough" })).toStrictEqual({
       alt: "The walkthrough",
       height: 900,
       path: `/media/${COVER}`,
-      type: COURSE_COVER_STORED_TYPES.webp,
+      type: COURSE.COVER.STORED_TYPES.webp,
       width: 1600,
     })
   })
@@ -54,10 +48,10 @@ const coursePage = ({
   chapters: [{ id: "one", lessons: [...lessons], summary: "", title: "One" }],
   course: {
     cover: null,
-    icon: COURSE_ICON.BOOK_OPEN,
+    icon: COURSE.ICON.BOOK_OPEN,
     id: COURSE_ID,
-    kind: COURSE_KIND.COURSE,
-    level: COURSE_LEVEL.BEGINNER,
+    kind: COURSE.KIND.COURSE,
+    level: COURSE.LEVEL.BEGINNER,
     materials: 0,
     outcomes: [],
     prerequisites: [],
@@ -70,19 +64,19 @@ const coursePage = ({
 })
 
 const readGraph = (page: Course["page"]): unknown[] => {
-  const data = courseStructuredData({ catalogue: "Kursy", level: "Początkujący", locale: "pl-PL", page })
+  const data = courseStructuredData({ catalogue: "Kursy", level: "Początkujący", locale: I18N.SUPPORTED_LOCALE.PL_PL, page })
 
-  return zod.object({ "@graph": zod.array(zod.unknown()) }).parse(data)["@graph"]
+  return testingZodSchemas.structuredDataGraph.parse(data)["@graph"]
 }
 
 const readCourse = (page: Course["page"]): unknown => readGraph(page)[0]
 
-describe("courseStructuredData", () => {
+describe(courseStructuredData, () => {
   it("describes a course with free and paid lessons, its cover, what it teaches and its length in its language", () => {
     const page = coursePage({
       lessons: [
-        pageLesson({ overrides: { durationMs: MILLISECONDS_PER_MINUTE }, slug: "a" }),
-        pageLesson({ overrides: { access: LESSON_ACCESS.PAID, durationMs: 90_001 }, slug: "b" }),
+        pageLesson({ overrides: { durationMs: TIME.MILLISECONDS_PER_MINUTE }, slug: "a" }),
+        pageLesson({ overrides: { access: LESSON.ACCESS.PAID, durationMs: 90_001 }, slug: "b" }),
       ],
       overrides: {
         cover: COVER,
@@ -98,21 +92,21 @@ describe("courseStructuredData", () => {
       coursePrerequisites: ["Node"],
       description: "How it works.",
       educationalLevel: "Początkujący",
-      hasCourseInstance: [{ "@type": "CourseInstance", courseMode: COURSE_MODE.ONLINE, courseWorkload: "PT3M" }],
+      hasCourseInstance: [{ "@type": "CourseInstance", courseMode: COURSE.MODE.ONLINE, courseWorkload: "PT3M" }],
       image: `${APP_URL}/media/${COVER}`,
-      inLanguage: "pl-PL",
+      inLanguage: I18N.SUPPORTED_LOCALE.PL_PL,
       isAccessibleForFree: false,
       name: "The walkthrough",
       offers: [
         {
           "@type": "Offer",
-          category: COURSE_OFFER_CATEGORY.PARTIALLY_FREE,
-          price: TIER_PRICES[OFFERED_COURSE_TIER],
-          priceCurrency: CURRENCY_FORMAT.currency,
+          category: COURSE.OFFER_CATEGORY.PARTIALLY_FREE,
+          price: PRICING.TIER_PRICES[LICENSE.OFFERED_COURSE_TIER],
+          priceCurrency: DEFAULT_CURRENCY.CODE,
           url,
         },
       ],
-      provider: ORGANIZATION,
+      provider: SEO.ORGANIZATION,
       teaches: ["Follow a request"],
       url,
     })
@@ -122,14 +116,14 @@ describe("courseStructuredData", () => {
     const page = coursePage({
       lessons: [
         pageLesson({ overrides: { durationMs: null, recording: true }, slug: "a" }),
-        pageLesson({ overrides: { access: LESSON_ACCESS.ACCOUNT, durationMs: null, recording: true }, slug: "b" }),
+        pageLesson({ overrides: { access: LESSON.ACCESS.ACCOUNT, durationMs: null, recording: true }, slug: "b" }),
       ],
     })
 
     expect(readCourse(page)).toMatchObject({
-      hasCourseInstance: [{ "@type": "CourseInstance", courseMode: COURSE_MODE.ONLINE }],
+      hasCourseInstance: [{ "@type": "CourseInstance", courseMode: COURSE.MODE.ONLINE }],
       isAccessibleForFree: true,
-      offers: [{ category: COURSE_OFFER_CATEGORY.FREE, price: 0 }],
+      offers: [{ category: COURSE.OFFER_CATEGORY.FREE, price: 0 }],
     })
     expect(readCourse(page)).not.toHaveProperty("image")
     expect(readCourse(page)).not.toHaveProperty("teaches")
@@ -152,32 +146,32 @@ describe("courseStructuredData", () => {
     const page = coursePage({
       lessons: [
         pageLesson({ overrides: { durationMs: null, recording: true }, slug: "a" }),
-        pageLesson({ overrides: { access: LESSON_ACCESS.PAID }, slug: "b" }),
+        pageLesson({ overrides: { access: LESSON.ACCESS.PAID }, slug: "b" }),
       ],
     })
 
     expect(readCourse(page)).toMatchObject({
       isAccessibleForFree: false,
-      offers: [{ category: COURSE_OFFER_CATEGORY.PAID, price: TIER_PRICES[OFFERED_COURSE_TIER] }],
+      offers: [{ category: COURSE.OFFER_CATEGORY.PAID, price: PRICING.TIER_PRICES[LICENSE.OFFERED_COURSE_TIER] }],
     })
   })
 
   it("offers a course of paid lessons at the price of the licence that unlocks them", () => {
-    const page = coursePage({ lessons: [pageLesson({ overrides: { access: LESSON_ACCESS.PAID }, slug: "a" })] })
+    const page = coursePage({ lessons: [pageLesson({ overrides: { access: LESSON.ACCESS.PAID }, slug: "a" })] })
 
     expect(readCourse(page)).toMatchObject({
-      offers: [{ category: COURSE_OFFER_CATEGORY.PAID, price: TIER_PRICES[OFFERED_COURSE_TIER] }],
+      offers: [{ category: COURSE.OFFER_CATEGORY.PAID, price: PRICING.TIER_PRICES[LICENSE.OFFERED_COURSE_TIER] }],
     })
   })
 })
 
-describe("catalogueStructuredData", () => {
+describe(catalogueStructuredData, () => {
   it("describes the catalogue as a collection page whose main entity lists the courses in order, with its breadcrumb, in its language", () => {
     const data = catalogueStructuredData({
       breadcrumb: "Kurse",
       courses: [{ slug: "a" }, { slug: "b" }],
       description: "Alle Kurse.",
-      locale: "de-DE",
+      locale: I18N.SUPPORTED_LOCALE.DE_DE,
       title: "Kurse und Tutorials",
     })
     const url = `${APP_URL}/de-DE/courses`
@@ -189,8 +183,8 @@ describe("catalogueStructuredData", () => {
           "@id": url,
           "@type": "CollectionPage",
           description: "Alle Kurse.",
-          inLanguage: "de-DE",
-          isPartOf: { "@id": WEBSITE_ID },
+          inLanguage: I18N.SUPPORTED_LOCALE.DE_DE,
+          isPartOf: { "@id": SEO.NODE_ID.WEBSITE },
           mainEntity: { "@id": `${url}#courses` },
           name: "Kurse und Tutorials",
           url,
@@ -215,13 +209,13 @@ describe("catalogueStructuredData", () => {
   })
 })
 
-describe("lessonStructuredData", () => {
+describe(lessonStructuredData, () => {
   it("describes a lesson as a web page whose breadcrumb leads through the catalogue and its course, in its language", () => {
     const data = lessonStructuredData({
       catalogue: "Kursy",
       course: { slug: "the-walkthrough", title: "The walkthrough" },
       lesson: { slug: "module-boundaries", summary: "Where each module ends.", title: "Module boundaries" },
-      locale: "pl-PL",
+      locale: I18N.SUPPORTED_LOCALE.PL_PL,
     })
     const course = `${APP_URL}/pl-PL/courses/the-walkthrough`
     const url = `${course}/module-boundaries`
@@ -234,8 +228,8 @@ describe("lessonStructuredData", () => {
           "@id": url,
           "@type": "WebPage",
           description: "Where each module ends.",
-          inLanguage: "pl-PL",
-          isPartOf: { "@id": WEBSITE_ID },
+          inLanguage: I18N.SUPPORTED_LOCALE.PL_PL,
+          isPartOf: { "@id": SEO.NODE_ID.WEBSITE },
           name: "Module boundaries · The walkthrough",
           url,
         },

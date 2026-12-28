@@ -1,74 +1,82 @@
 import * as zod from "zod"
 
-import { POLAR_REFUND_REASON } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { COUNTRY_CODES } from "~/src/modules/_core/constants/country"
-import { MAX_FILTER_VALUES } from "~/src/modules/_core/constants/pagination"
-import { choiceOf, flagFilterField, paginationSchema, searchTextField, sortingOf } from "~/src/modules/_core/utils/pagination"
-import { searchSchema } from "~/src/modules/_core/utils/search"
-import { periodSchema, timeRangeSchema } from "~/src/modules/_core/utils/time-series"
-import { countryCodeField, dateRangeField, idField, numberRangeField } from "~/src/modules/_core/utils/zod-fields"
-import {
-  CUSTOMER_SORT_COLUMNS,
-  ORDER_REFUND_COMMENT_MAX_LENGTH,
-  ORDER_REFUND_VALIDATION,
-  ORDER_SORT_COLUMNS,
-  ORDER_STATUSES,
-} from "~/src/modules/order/order.constants"
+import { COUNTRIES } from "~/src/modules/_core/constants/country"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
+import type { ColumnFields } from "~/src/modules/_core/types/column-fields"
+import { fromMinorUnits } from "~/src/modules/_core/utils/currency"
+import { fieldsZodSchemas } from "~/src/modules/_core/zod/fields"
+import { paginationZodSchemas } from "~/src/modules/_core/zod/pagination"
+import { ORDER } from "~/src/modules/order/order.constants"
+import type { order } from "~/src/modules/order/order.schema"
 
 const orderFilters = zod.object({
-  country: zod.array(countryCodeField).max(COUNTRY_CODES.length).optional(),
-  customer: searchTextField.optional(),
-  discount: idField.optional(),
-  placedAt: dateRangeField.optional(),
-  product: zod.array(idField).max(MAX_FILTER_VALUES).optional(),
-  status: zod.array(choiceOf(ORDER_STATUSES)).max(ORDER_STATUSES.length).optional(),
-  totalAmount: numberRangeField.optional(),
+  country: zod.array(fieldsZodSchemas.countryCode).max(COUNTRIES.length).optional(),
+  customer: paginationZodSchemas.searchText.optional(),
+  discount: fieldsZodSchemas.id.optional(),
+  placedAt: fieldsZodSchemas.dateRange.optional(),
+  product: zod.array(fieldsZodSchemas.id).max(PAGINATION.MAX_FILTER_VALUES).optional(),
+  status: paginationZodSchemas.choicesFilter(ORDER.STATUSES).optional(),
+  totalAmount: fieldsZodSchemas.numberRange.optional(),
 })
 
 const customerFilters = zod.object({
-  customer: searchTextField.optional(),
-  emailVerified: flagFilterField.optional(),
-  lastOrderAt: dateRangeField.optional(),
-  orders: numberRangeField.optional(),
-  signedUpAt: dateRangeField.optional(),
+  customer: paginationZodSchemas.searchText.optional(),
+  emailVerified: paginationZodSchemas.flagFilter.optional(),
+  lastOrderAt: fieldsZodSchemas.dateRange.optional(),
+  orders: fieldsZodSchemas.numberRange.optional(),
+  signedUpAt: fieldsZodSchemas.dateRange.optional(),
 })
 
-const getOrders = paginationSchema.extend({
+const getOrders = paginationZodSchemas.gridRequest.extend({
   filters: orderFilters.default({}),
-  search: searchTextField.default(""),
-  sorting: sortingOf(ORDER_SORT_COLUMNS),
+  sorting: paginationZodSchemas.sorting(ORDER.SORT_COLUMNS),
 })
 
-const getCustomers = paginationSchema.extend({
+const getCustomers = paginationZodSchemas.gridRequest.extend({
   filters: customerFilters.default({}),
-  search: searchTextField.default(""),
-  sorting: sortingOf(CUSTOMER_SORT_COLUMNS),
+  sorting: paginationZodSchemas.sorting(ORDER.CUSTOMER_SORT_COLUMNS),
 })
 
-const orderIdInput = zod.object({ orderId: idField })
-
-const getUserOrders = zod.object({ userId: idField })
+const orderIdInput = zod.object({ orderId: fieldsZodSchemas.id })
 
 const refundOrder = zod.object({
-  amount: zod.number({ error: ORDER_REFUND_VALIDATION.AMOUNT_RANGE }).positive(ORDER_REFUND_VALIDATION.AMOUNT_RANGE),
-  comment: zod.string().trim().max(ORDER_REFUND_COMMENT_MAX_LENGTH, ORDER_REFUND_VALIDATION.COMMENT_TOO_LONG).exactOptional(),
+  amount: zod.number({ error: ORDER.REFUND.VALIDATION.AMOUNT_RANGE }).positive(ORDER.REFUND.VALIDATION.AMOUNT_RANGE),
+  comment: zod.string().trim().max(ORDER.REFUND.COMMENT_MAX_LENGTH, ORDER.REFUND.VALIDATION.COMMENT_TOO_LONG).exactOptional(),
   idempotencyKey: zod.uuid(),
-  orderId: idField,
-  reason: zod.enum(POLAR_REFUND_REASON),
+  orderId: fieldsZodSchemas.id,
+  reason: zod.enum(POLAR.REFUND.REASON),
 })
 
+const refundTerms = (refundable: number) =>
+  refundOrder
+    .omit({ idempotencyKey: true, orderId: true })
+    .extend({ amount: refundOrder.shape.amount.max(refundable, ORDER.REFUND.VALIDATION.AMOUNT_RANGE) })
+
+const mirroredDiscount = zod
+  .object({
+    currency: fieldsZodSchemas.currencyCode,
+    discountAmount: zod.number(),
+    discountCode: zod.string().nullable(),
+    discountId: zod.string(),
+    discountName: zod.string().nullable(),
+  } satisfies ColumnFields<typeof order>)
+  .transform(({ currency, discountAmount, discountCode, discountId, discountName }) => ({
+    amount: { amount: fromMinorUnits({ currency, minorUnits: discountAmount }), currency },
+    code: discountCode,
+    id: discountId,
+    name: discountName,
+  }))
+
+const orderMetadata = zod.object({ [ORDER.CHECKOUT.METADATA.LOCALE]: fieldsZodSchemas.locale })
+
 export const orderZodSchemas = {
-  getChurn: timeRangeSchema,
-  getCurrentOrderInvoice: orderIdInput,
   getCustomers,
-  getOrder: orderIdInput,
-  getOrderPolar: orderIdInput,
   getOrders,
-  getRevenue: periodSchema,
-  getSalesFunnel: timeRangeSchema,
-  getUserOrders,
+  mirroredDiscount,
+  orderIdInput,
+  orderMetadata,
   refundOrder,
-  requestCurrentOrderInvoice: orderIdInput,
-  searchOrders: searchSchema,
+  refundTerms,
 }

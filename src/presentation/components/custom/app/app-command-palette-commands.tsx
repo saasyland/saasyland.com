@@ -1,11 +1,11 @@
-import { type JSX, useState } from "react"
+import type { JSX } from "react"
 
 import { linkOptions } from "@tanstack/react-router"
 import { Settings2 } from "lucide-react"
 import { Autocomplete, useFilter } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import { APP_COMMAND_ACTIONS, APP_NAVIGATION } from "~/src/data/navigation"
+import { APP_NAVIGATION } from "~/src/modules/_core/constants/app-navigation"
 
 import { settingsSections } from "~/src/lib/account/settings-sections"
 
@@ -21,19 +21,18 @@ import { ROUTES } from "~/src/routes"
 
 export const AppCommandPaletteCommands = (): JSX.Element => {
   const t = useTranslations()
-  const [query, setQuery] = useState("")
 
   const { contains } = useFilter({ sensitivity: "base" })
 
   return (
-    <Autocomplete filter={contains} onInputChange={setQuery}>
+    <Autocomplete filter={contains}>
       <PaletteSearch label={t("components.custom.command-palette.app.placeholder")} />
       <PaletteList
         aria-label={t("components.custom.command-palette.app.title")}
-        renderEmptyState={() => <PaletteEmpty hint={t("components.custom.command-palette.app.emptyHint")} query={query} />}
+        renderEmptyState={() => <PaletteEmpty hint={t("components.custom.command-palette.app.emptyHint")} />}
       >
         <PaletteGroup heading={t("components.custom.command-palette.groups.pages")} id="pages">
-          {APP_NAVIGATION.map((page) => (
+          {APP_NAVIGATION.PAGES.map((page) => (
             <PaletteLink
               entry={{ detail: "", icon: page.icon, title: t(page.label) }}
               id={`page:${page.to}`}
@@ -59,7 +58,7 @@ export const AppCommandPaletteCommands = (): JSX.Element => {
         </PaletteGroup>
         <PaletteGroup heading={t("components.custom.command-palette.groups.actions")} id="actions">
           <LicenseKeyCommand />
-          {APP_COMMAND_ACTIONS.map((action) => (
+          {APP_NAVIGATION.COMMAND_ACTIONS.map((action) => (
             <PaletteLink
               entry={{ detail: "", icon: action.icon, title: t(action.label) }}
               id={`action:${action.to}`}

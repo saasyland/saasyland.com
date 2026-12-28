@@ -2,20 +2,18 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { NEWSLETTER_STATUS } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.types"
 
 import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/badge"
 
-type NewsletterSubscriberStatus = NewsletterSubscriber["listRow"]["status"]
-
-const NEWSLETTER_SUBSCRIBER_STATUS_BADGES: Record<NewsletterSubscriberStatus, BadgeVariant> = {
-  [NEWSLETTER_STATUS.PENDING]: "warning",
-  [NEWSLETTER_STATUS.SUBSCRIBED]: "accent",
-  [NEWSLETTER_STATUS.UNSUBSCRIBED]: "neutral",
+const NEWSLETTER_SUBSCRIBER_STATUS_BADGES: Record<NewsletterSubscriber["listRow"]["status"], BadgeVariant> = {
+  [NEWSLETTER_SUBSCRIBER.STATUS.PENDING]: "warning",
+  [NEWSLETTER_SUBSCRIBER.STATUS.SUBSCRIBED]: "accent",
+  [NEWSLETTER_SUBSCRIBER.STATUS.UNSUBSCRIBED]: "neutral",
 }
 
-export const NewsletterSubscriberStatusCell = ({ status }: { readonly status: NewsletterSubscriberStatus }): JSX.Element => {
+export const NewsletterSubscriberStatusCell = ({ status }: { readonly status: NewsletterSubscriber["listRow"]["status"] }): JSX.Element => {
   const t = useTranslations("pages.admin.newsletter.subscribers.status")
 
   return <Badge variant={NEWSLETTER_SUBSCRIBER_STATUS_BADGES[status]}>{t(status)}</Badge>

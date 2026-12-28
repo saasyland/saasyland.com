@@ -7,32 +7,33 @@ import { useTranslations } from "use-intl/react"
 import { isRole } from "~/src/integrations/better-auth/auth.access"
 
 import { getUserQuery } from "~/src/modules/user/use-cases/get-user"
-import { ADMIN_USER_DETAILS } from "~/src/modules/user/user.constants"
+import { USER } from "~/src/modules/user/user.constants"
 import { getUserStatus } from "~/src/modules/user/user.utils"
+
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { Card, CardContent, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
 import { DetailRow } from "~/src/presentation/components/custom/admin/detail-row"
 import { UserStatusBadge } from "~/src/presentation/components/custom/admin/users/user-status-badge"
 
-type UserDetail = (typeof ADMIN_USER_DETAILS)[number]
-
 const route = getRouteApi("/admin/users/$userId")
 
 export const UserDetails = (): JSX.Element => {
   const t = useTranslations()
+  const format = useFormat()
 
   const { userId } = route.useParams()
   const user = useSuspenseQuery(getUserQuery({ userId })).data
 
-  const values: Record<UserDetail, ReactNode> = {
-    createdAt: t("dates.dateTime", { value: user.createdAt }),
+  const values: Record<(typeof USER.ADMIN_USER_DETAILS)[number], ReactNode> = {
+    createdAt: format.date({ value: user.createdAt }),
     emailVerified: user.emailVerified ? t("pages.admin.users.table.booleans.yes") : t("pages.admin.users.table.booleans.no"),
     role: isRole(user.role) ? t(`pages.admin.users.filters.role.options.${user.role}`) : user.role,
     status: <UserStatusBadge status={getUserStatus(user)} />,
     timezone: user.timezone,
     twoFactorEnabled: user.twoFactorEnabled ? t("pages.admin.users.table.booleans.yes") : t("pages.admin.users.table.booleans.no"),
-    updatedAt: t("dates.dateTime", { value: user.updatedAt }),
+    updatedAt: format.date({ value: user.updatedAt }),
   }
 
   return (
@@ -44,7 +45,7 @@ export const UserDetails = (): JSX.Element => {
       </CardHeader>
       <CardContent>
         <dl className="divide-y divide-border text-sm">
-          {ADMIN_USER_DETAILS.map((detail) => (
+          {USER.ADMIN_USER_DETAILS.map((detail) => (
             <DetailRow key={detail} term={t(`pages.admin.users.table.headers.${detail}`)}>
               {values[detail]}
             </DetailRow>

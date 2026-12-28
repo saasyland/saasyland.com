@@ -1,15 +1,17 @@
 import type { JSX } from "react"
 
+import type { PendingGrid } from "~/src/modules/_core/types/pending-grid"
+
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { PaymentsNamePending } from "~/src/presentation/components/custom/admin/payments/payments-name-pending"
 import { CustomerMachinesPending } from "~/src/presentation/components/custom/admin/users/customer-machines-pending"
-import { DataGridPending, type DataGridPendingColumn } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
+import { DataGridPending } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 import { DataGridTextPending } from "~/src/presentation/components/custom/data-grid/data-grid-text-pending"
 
 import { CUSTOMER_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/payments"
 
-const COLUMNS: readonly DataGridPendingColumn[] = [
+const COLUMNS: readonly PendingGrid["column"][] = [
   { cell: <PaymentsNamePending />, id: "customer", width: CUSTOMER_COLUMN_SIZES.customer },
   { cell: <DataGridTextPending />, id: "signedUpAt", width: CUSTOMER_COLUMN_SIZES.signedUpAt },
   { cell: <Skeleton className="h-lh w-6 scale-y-70 text-sm" />, id: "orders", width: CUSTOMER_COLUMN_SIZES.orders },

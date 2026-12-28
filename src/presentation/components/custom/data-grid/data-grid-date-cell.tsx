@@ -1,19 +1,20 @@
 import type { JSX, ReactNode } from "react"
 
-import { useFormatter, useTranslations } from "use-intl/react"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 type DataGridDateCellProps =
   | { readonly date: Date; readonly fallback?: never }
   | { readonly date: Date | null; readonly fallback: ReactNode }
 
 export const DataGridDateCell = ({ date, fallback }: DataGridDateCellProps): JSX.Element => {
-  const t = useTranslations("dates")
-  const format = useFormatter()
+  const format = useFormat()
 
   if (date) {
     return (
-      <time className="text-sm text-muted-foreground" dateTime={date.toISOString()} title={t("dateTime", { value: date })}>
-        {format.dateTime(date, "date")}
+      <time className="text-sm text-muted-foreground" dateTime={date.toISOString()} title={format.date({ value: date })}>
+        {format.date({ format: I18N.FORMATS.dateTime.date, value: date })}
       </time>
     )
   }

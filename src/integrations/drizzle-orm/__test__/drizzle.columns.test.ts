@@ -6,7 +6,7 @@ import { timestamps } from "~/src/integrations/drizzle-orm/drizzle.columns"
 
 const stamped = sqliteTable("stamped", { id: text("id").primaryKey(), ...timestamps() })
 
-describe("timestamps", () => {
+describe(timestamps, () => {
   it.each([
     ["created_at", stamped.createdAt],
     ["updated_at", stamped.updatedAt],

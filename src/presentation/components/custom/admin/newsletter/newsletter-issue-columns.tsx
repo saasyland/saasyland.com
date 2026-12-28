@@ -3,11 +3,10 @@ import { useMemo } from "react"
 import { createColumnHelper } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
-import { ACTIONS_COLUMN_ID, DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
-import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
-import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
-import { NEWSLETTER_ISSUE_STATUSES } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
+import { NEWSLETTER_ISSUE } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 import type { NewsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.types"
 
 import { NewsletterIssueActions } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-actions"
@@ -18,13 +17,11 @@ import { DataGridDateCell } from "~/src/presentation/components/custom/data-grid
 
 import { NEWSLETTER_ISSUE_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/newsletter"
 
-type IssueRow = NewsletterIssue["listRow"]
-
 export const NEWSLETTER_ISSUE_GRID_ID = "newsletter-issues"
 
-const columnHelper = createColumnHelper<DataGridFeatures, IssueRow>()
+const columnHelper = createColumnHelper<Table["features"], NewsletterIssue["listRow"]>()
 
-export const useNewsletterIssueColumns = (): DataGridColumn<IssueRow>[] => {
+export const useNewsletterIssueColumns = (): Table<NewsletterIssue["listRow"]>["columnDef"][] => {
   const t = useTranslations("pages.admin.newsletter.issues")
 
   return useMemo(
@@ -39,7 +36,7 @@ export const useNewsletterIssueColumns = (): DataGridColumn<IssueRow>[] => {
 
           enableSorting: false,
           header: t("table.subject"),
-          meta: { pinned: DATA_GRID_PIN.START },
+          meta: { pinned: TABLE.PIN.START },
           size: NEWSLETTER_ISSUE_COLUMN_SIZES.subject,
         }),
         columnHelper.accessor("status", {
@@ -49,8 +46,8 @@ export const useNewsletterIssueColumns = (): DataGridColumn<IssueRow>[] => {
             export: ({ status }) => t(`status.${status}`),
 
             filter: {
-              kind: DATA_GRID_FILTER.MULTI_SELECT,
-              options: NEWSLETTER_ISSUE_STATUSES.map((value) => ({ label: t(`status.${value}`), value })),
+              kind: TABLE.FILTER.MULTI_SELECT,
+              options: NEWSLETTER_ISSUE.STATUSES.map((value) => ({ label: t(`status.${value}`), value })),
             },
           },
           size: NEWSLETTER_ISSUE_COLUMN_SIZES.status,
@@ -61,7 +58,7 @@ export const useNewsletterIssueColumns = (): DataGridColumn<IssueRow>[] => {
           ),
 
           header: t("table.recipients"),
-          meta: { align: DATA_GRID_ALIGN.END },
+          meta: { align: TABLE.ALIGN.END },
           size: NEWSLETTER_ISSUE_COLUMN_SIZES.recipients,
         }),
         columnHelper.accessor("locales", {
@@ -74,7 +71,7 @@ export const useNewsletterIssueColumns = (): DataGridColumn<IssueRow>[] => {
         columnHelper.accessor("createdAt", {
           cell: ({ getValue }) => <DataGridDateCell date={getValue()} />,
           header: t("table.createdAt"),
-          meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE } },
+          meta: { filter: { kind: TABLE.FILTER.DATE_RANGE } },
           size: NEWSLETTER_ISSUE_COLUMN_SIZES.createdAt,
         }),
         columnHelper.accessor("sentAt", {
@@ -82,7 +79,7 @@ export const useNewsletterIssueColumns = (): DataGridColumn<IssueRow>[] => {
           header: t("table.sentAt"),
           size: NEWSLETTER_ISSUE_COLUMN_SIZES.sentAt,
         }),
-        columnHelper.display({ cell: ({ row }) => <NewsletterIssueActions issue={row.original} />, id: ACTIONS_COLUMN_ID }),
+        columnHelper.display({ cell: ({ row }) => <NewsletterIssueActions issue={row.original} />, id: TABLE.ACTIONS_COLUMN_ID }),
       ]),
     [t],
   )

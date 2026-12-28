@@ -19,14 +19,14 @@ export const stripDependencyPreloads = ({
   const entryScripts = entryScriptsOf(manifest)
 
   return tags.flatMap((tag) => {
-    const preload = modulePreloadSchema.safeParse(tag.attrs)
+    const preload = seoZodSchemas.modulePreload.safeParse(tag.attrs)
 
     if (!preload.success) {
       return [tag]
     }
 
     if (entryScripts.has(preload.data.href)) {
-      return [{ ...tag, attrs: { ...tag.attrs, fetchPriority: ENTRY_PRELOAD_PRIORITY } }]
+      return [{ ...tag, attrs: { ...tag.attrs, fetchPriority: PRELOAD.ENTRY_PRIORITY } }]
     }
 
     return []
@@ -89,9 +89,9 @@ saasyland.com で Chromium を使い、3 ページでバリアントごとに 15
 
 ページが画面に出たあとに現れたスタイルシートは、ブラウザにすべての要素のスタイルを再計算させ、ページのレイアウトをやり直させます。React Aria はそれを 1 つ追加します。最初にハイドレートされた押せるコンポーネント（ボタン、リンク、トグル）が `<head>` に `<style id="react-aria-pressable-style">` を挿入します。これは `data-react-aria-pressable` を持つすべての要素に `touch-action` を設定するカスケードレイヤーで、タップがダブルタップのズームを待たないようにするためのものです。ランディングページでは、CPU を 6 倍に減速した状態で、ハイドレーションの後に約 240 ms のタスクが 1 つ発生し、そのうち 154 ms が 2,895 個の要素のスタイル再計算でした。
 
-root ルートは同じルールを、`src/integrations/react-aria/react-aria.constants.ts` の `PRESS_STYLE` から、React Aria がスタイルを挿入する前に探す id で `<head>` にレンダリングするため、React Aria は何も挿入しません。React はスタイルシートを `<head>` のほかの要素より前に移すので、この `<style>` に名前のないレイヤーを置くと Tailwind のレイヤーより後になり、それらに勝ってしまいます。そのためルールは `react-aria` という名前のレイヤーに入れ、`globals.css` がこのレイヤーをほかのどれよりも先に宣言します。こうして、React Aria 自身のコピーが `<head>` の先頭にあったときと同じく最も弱いままで、コンポーネントが `touch-none` や `touch-manipulation` を指定した場所ではそちらが勝ちます。
+root ルートは同じルールを、`src/integrations/react-aria/react-aria.constants.ts` の `REACT_ARIA.PRESS_STYLE` から、React Aria がスタイルを挿入する前に探す id で `<head>` にレンダリングするため、React Aria は何も挿入しません。React はスタイルシートを `<head>` のほかの要素より前に移すので、この `<style>` に名前のないレイヤーを置くと Tailwind のレイヤーより後になり、それらに勝ってしまいます。そのためルールは `react-aria` という名前のレイヤーに入れ、`globals.css` がこのレイヤーをほかのどれよりも先に宣言します。こうして、React Aria 自身のコピーが `<head>` の先頭にあったときと同じく最も弱いままで、コンポーネントが `touch-none` や `touch-manipulation` を指定した場所ではそちらが勝ちます。
 
-`react-aria.constants.component.test.tsx` は React Aria のボタンをレンダリングし、React Aria が挿入するルールか探す id が `PRESS_STYLE` と異なると失敗するので、それを変える React Aria の更新に気づけます。`globals.css` が `react-aria` レイヤーを最初に宣言しなくなったときも失敗します。`e2e/specs/navigation.spec.ts` は、すべての公開ページがこのスタイルを持ち、ハイドレート後もそのコピーが 1 つだけで、`touch-none` がこのスタイルに勝つことを確認します。
+`react-aria.constants.component.test.tsx` は React Aria のボタンをレンダリングし、React Aria が挿入するルールか探す id が `REACT_ARIA.PRESS_STYLE` と異なると失敗するので、それを変える React Aria の更新に気づけます。`globals.css` が `react-aria` レイヤーを最初に宣言しなくなったときも失敗します。`e2e/specs/library-styles.spec.ts` は、すべての公開ページがこのスタイルを持ち、ハイドレート後もそのコピーが 1 つだけで、`touch-none` がこのスタイルに勝つことを確認します。
 
 Lighthouse 13.7 で、`bun run build:test` のビルドを圧縮付きの HTTP/2 プロキシ越しに、CPU を 7 倍に減速して 5 回交互に実行した中央値です。このスタイルのコストはページの要素が多いほど大きくなるため、短いページはほとんど変わりません。
 
@@ -117,7 +117,7 @@ Tailwind を実行するのは `src/presentation/styles/globals.css` だけで�
 
 ## メディア [#media]
 
-- **ランディングページのループ動画。** 各 `src/presentation/assets/motion/<locale>/<name>.webm` には、動画とまったく同じ寸法のポスター `<name>.webp` があるため、ポスターから動画に切り替わるときに画像が目に見えて鮮明になることはありません。寸法は `src/data/landing-videos.ts` の `LANDING_VIDEO_SIZES` で、Remotion のコンポジションと `ConceptLoop` の両方がこれを読み取ります。より小さい幅は別ファイルの `<name>-<width>.webp` で、ポスターの `srcSet` を通して提供します。どの動画も `bun run video:landing:render` でサイトのメッセージから言語ごとにレンダリングし、`ConceptLoop` と `course-tour.tsx` はページの言語のファイルを選ぶため、訪問者が読み込むのは自分の言語の動画とポスターだけです。ポスターのサイズがそのコンポジションやファイル名の幅と異なると、`landing-videos.test.ts` が失敗します。ある言語に動画やポスターが欠けているときや、どの動画にも属さないファイルがあるときにも失敗します。フルサイズのポスターを縮小してはいけません。軽くしたい場合は、同じ寸法で再エンコードします。動画は `preload="none"` で読み込み、少なくとも <RepositoryFact name="landingLoopVisiblePercent" unit="percent" /> が表示されている間だけ再生し（ノートパソコンの画面でスクロールせずに上端しか見えないヒーローのループも再生されます）、モーションを減らす設定の読者には決して再生しません。ヒーローのループはフェードインせずにせり上がります（`animate-rise` に `--rise-opacity: 1`）。デスクトップ画面ではそのポスターがファーストビューで最大の要素であり、透明からフェードインするポスターはフェードが始まって初めて描画されたと数えられるためです。ヒーローのポスターは `loading="eager"` を持つ唯一のポスターで、デスクトップ画面では高い優先度でプリロードもします。ほかのポスターはすべて `loading="lazy"` のままです。Chrome は遅延読み込みの画像を、レイアウトでビューポートの近くに配置されてから初めてリクエストしますが、ページの Largest Contentful Paint となる画像がそれを待つべきではありません。スマートフォンではポスターはファーストビューの下にあり、Lighthouse の 5 回の計測で、即時に読み込んでも Largest Contentful Paint の中央値は変更前 1,421 ms、変更後 1,423 ms でした。
+- **ランディングページのループ動画。** 各 `src/presentation/assets/motion/<locale>/<name>.webm` には、動画とまったく同じ寸法のポスター `<name>.webp` があるため、ポスターから動画に切り替わるときに画像が目に見えて鮮明になることはありません。寸法は `src/modules/_core/constants/landing-videos.ts` の `LANDING_VIDEOS.SIZES` で、Remotion のコンポジションと `ConceptLoop` の両方がこれを読み取ります。より小さい幅は別ファイルの `<name>-<width>.webp` で、ポスターの `srcSet` を通して提供します。どの動画も `bun run video:landing:render` でサイトのメッセージから言語ごとにレンダリングし、`ConceptLoop` と `course-tour.tsx` はページの言語のファイルを選ぶため、訪問者が読み込むのは自分の言語の動画とポスターだけです。ポスターのサイズがそのコンポジションやファイル名の幅と異なると、`landing-videos.test.ts` が失敗します。ある言語に動画やポスターが欠けているときや、どの動画にも属さないファイルがあるときにも失敗します。フルサイズのポスターを縮小してはいけません。軽くしたい場合は、同じ寸法で再エンコードします。動画は `preload="none"` で読み込み、少なくとも <RepositoryFact name="landingLoopVisiblePercent" unit="percent" /> が表示されている間だけ再生し（ノートパソコンの画面でスクロールせずに上端しか見えないヒーローのループも再生されます）、モーションを減らす設定の読者には決して再生しません。ヒーローのループはフェードインせずにせり上がります（`animate-rise` に `--rise-opacity: 1`）。デスクトップ画面ではそのポスターがファーストビューで最大の要素であり、透明からフェードインするポスターはフェードが始まって初めて描画されたと数えられるためです。ヒーローのポスターは `loading="eager"` を持つ唯一のポスターで、デスクトップ画面では高い優先度でプリロードもします。ほかのポスターはすべて `loading="lazy"` のままです。Chrome は遅延読み込みの画像を、レイアウトでビューポートの近くに配置されてから初めてリクエストしますが、ページの Largest Contentful Paint となる画像がそれを待つべきではありません。スマートフォンではポスターはファーストビューの下にあり、Lighthouse の 5 回の計測で、即時に読み込んでも Largest Contentful Paint の中央値は変更前 1,421 ms、変更後 1,423 ms でした。
 - **コースツアー**（`course-tour.tsx`）はループ動画ではありません。`<video>` は訪問者が再生を押してから初めてレンダリングされるため、それまでページが読み込むのはポスターだけです。ポスターは、動画と同じ 1600 ピクセル幅と 800 ピクセル幅の AVIF と WebP のソースを持つ `<picture>` です。動画そのものは WebM で配信し、MP4 をフォールバックにしています。
 - **コースのカバー画像。** Chrome は、ページを飾るだけの画像でも、ファーストビューで最大の画像をそのページの Largest Contentful Paint として扱います。コースページとプレーヤーのないレッスンでは、その画像はコンテンツの背後にあるぼかしたカバー画像です。`CourseCover` は、カバー画像がその画像になる場所でだけ `isPriority` を付けて、すぐに高い優先度で読み込み、それ以外のカバー画像はコースページのパネルにあるものも含めて遅延して読み込みます。以前はレッスンの背景を遅延して読み込んでいたため、ブラウザはレイアウトの後、ページのスクリプトと同時にしか要求せず、PageSpeed Insights のモバイルのスコアはレッスンページで 92 と 97 でした。また、パネルのカバー画像がコースページの背景と並んで高い優先度で読み込まれ、背景を遅らせていました。Lighthouse 13.6 で、`bun run build:test` のビルドを圧縮付きの HTTP/2 プロキシ越しに、行にデスクトップとない限りモバイルのプリセットで測定し、ビルドごとに 5 回または 6 回交互に実行した中央値です。
 
@@ -140,7 +140,7 @@ Tailwind を実行するのは `src/presentation/styles/globals.css` だけで�
 
   「Improve image delivery」は、モバイルとデスクトップの `/blog` と、モバイルの記事を指摘していましたが、今はそのすべてで合格します。デスクトップの記事は、幅 1,258 ピクセルで描画するカバー画像そのものを、ハッシュ付きの名前で今も読み込みます。
 
-- **あらかじめ用意したサイズ。** コースとブログのカバー画像、ポスター、執筆者の写真は、それぞれのレイアウトが描画する数種類の幅で保存されています。コースのカバー画像の `COURSE_COVER_WIDTHS` はアップロード時に管理者のブラウザーが、ブログのカバー画像のコピーはビルドが作り、ポスターと、執筆者の写真の `AUTHOR_IMAGE_COPY_WIDTHS` のコピーはリポジトリ内のファイルです。`srcSet` と `sizes` により、どのブラウザーも、描画サイズと画面のピクセル密度で鮮明に見える最小のコピーを選びます。コースカードのためにカバー画像へ追加した幅と、執筆者の写真のコピーによる削減は次のとおりです（サイトの 5 つのコースを入れた `bun run build:test`）。
+- **あらかじめ用意したサイズ。** コースとブログのカバー画像、ポスター、執筆者の写真は、それぞれのレイアウトが描画する数種類の幅で保存されています。コースのカバー画像の `COURSE.COVER.WIDTHS` はアップロード時に管理者のブラウザーが、ブログのカバー画像のコピーはビルドが作り、ポスターと、執筆者の写真の `BLOG.AUTHOR_IMAGE.COPY_WIDTHS` のコピーはリポジトリ内のファイルです。`srcSet` と `sizes` により、どのブラウザーも、描画サイズと画面のピクセル密度で鮮明に見える最小のコピーを選びます。コースカードのためにカバー画像へ追加した幅と、執筆者の写真のコピーによる削減は次のとおりです（サイトの 5 つのコースを入れた `bun run build:test`）。
 
   | 画像のバイト数               | 変更前    | 変更後   |
   | ---------------------------- | --------- | -------- |

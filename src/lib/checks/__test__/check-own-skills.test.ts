@@ -2,62 +2,43 @@ import { mkdirSync, symlinkSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 
-import { DOCS_DIRECTORY } from "~/src/integrations/fumadocs/fumadocs.constants"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { FUMADOCS } from "~/src/integrations/fumadocs/fumadocs.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import {
-  AGENTS_FILE,
-  AGENTS_SKILLS,
-  REQUIRED_SKILL_SECTIONS,
-  SKILL_DESCRIPTION_MAX_LENGTH,
-  SKILL_DOCS_PATH,
-  SKILL_FILE,
-  SKILL_MAX_LINES,
-  SKILL_SECTION,
-  SKILL_SECTIONS,
-} from "~/src/modules/_core/constants/agent-files"
+import { AGENT_FILES } from "~/src/modules/_core/constants/agent-files"
+import { CHECKS } from "~/src/modules/_core/constants/checks"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import { SKILLS } from "~/src/modules/_core/constants/skills"
+import type { Checks } from "~/src/modules/_core/types/checks"
 
-import {
-  type OwnSkill,
-  PASSED,
-  SKILL_DOCS_DIRECTORY,
-  type SkillReference,
-  type SkillRepository,
-  checkOwnSkills,
-  ownSkillProblems,
-  parseSkill,
-  readOwnSkills,
-  sectionOf,
-  skillRepository,
-} from "~/src/lib/checks/check-own-skills"
-import { CLAUDE_SKILLS, SKILL_REFERENCES, linkTarget } from "~/src/lib/dependencies/skills"
-import { FAILURE_EXIT_CODE } from "~/src/lib/programs/executables"
+import { checkOwnSkills, ownSkillProblems, parseSkill, readOwnSkills, sectionOf, skillRepository } from "~/src/lib/checks/check-own-skills"
+import { linkTarget } from "~/src/lib/dependencies/skills"
 import { captureProgramOutput } from "~/src/lib/testing/lib/program-output"
 
 import { createSkillsRepository } from "~/src/__test__/fixtures/skills-repository"
 
 const NAME = "fix-bug"
 const VENDOR = "resend"
-const LOCALES = ["en-US", "de-DE"] as const
-const READ_FIRST_PAGE = `${DOCS_DIRECTORY}/guides/local-debugging.${I18N.DEFAULT_LOCALE}.mdx`
+const LOCALES = [I18N.SUPPORTED_LOCALE.EN_US, I18N.SUPPORTED_LOCALE.DE_DE] as const
+const READ_FIRST_PAGE = `${FUMADOCS.DOCS.DIRECTORY}/guides/local-debugging.${I18N.DEFAULT_LOCALE}.mdx`
 const REFERENCE = "tests.md"
 const LINT_RULE = "code-style/no-comments"
 const CHECK = "Human review label"
-const FILE = `${AGENTS_SKILLS}/${NAME}/${SKILL_FILE}`
+const FILE = `${AGENT_FILES.AGENTS.SKILLS}/${NAME}/${AGENT_FILES.SKILL.FILE}`
 const DESCRIPTION = "Fixes a bug at its cause. Use when something is broken."
 const SKILL_FILE_TAG = `<SkillFile name="${NAME}" />`
-const REFERENCES: readonly SkillReference[] = [{ isFile: true, name: REFERENCE, source: "# Tests\n" }]
+const REFERENCES: readonly Checks["skillReference"][] = [{ isFile: true, name: REFERENCE, source: "# Tests\n" }]
 
 const skillSource = (body: string): string =>
-  `---\nname: ${NAME}\ndescription: ${DESCRIPTION}\n---\n\nThe task's explicit instructions take precedence over this skill.\n\n## ${SKILL_SECTION.READ_FIRST}\n\n- \`${READ_FIRST_PAGE}\`\n\n## ${SKILL_SECTION.STEPS}\n\n- [ ] Write a failing test, as \`${SKILL_REFERENCES}/${REFERENCE}\` says.${body}\n\n## ${SKILL_SECTION.DONE_WHEN}\n\n- \`bun run check\` exits 0.\n\n## ${SKILL_SECTION.NOT_COVERED_BY_CHECKS}\n\n- Whether the cause is the real one.\n\n## ${SKILL_SECTION.REFERENCES}\n\n- \`${SKILL_REFERENCES}/${REFERENCE}\`\n`
+  `---\nname: ${NAME}\ndescription: ${DESCRIPTION}\n---\n\nThe task's explicit instructions take precedence over this skill.\n\n## ${AGENT_FILES.SKILL.SECTION.READ_FIRST}\n\n- \`${READ_FIRST_PAGE}\`\n\n## ${AGENT_FILES.SKILL.SECTION.STEPS}\n\n- [ ] Write a failing test, as \`${SKILLS.REFERENCES}/${REFERENCE}\` says.${body}\n\n## ${AGENT_FILES.SKILL.SECTION.DONE_WHEN}\n\n- \`bun run check\` exits 0.\n\n## ${AGENT_FILES.SKILL.SECTION.NOT_COVERED_BY_CHECKS}\n\n- Whether the cause is the real one.\n\n## ${AGENT_FILES.SKILL.SECTION.REFERENCES}\n\n- \`${SKILLS.REFERENCES}/${REFERENCE}\`\n`
 
-const page = (locale: string): string => `${SKILL_DOCS_DIRECTORY}/${NAME}.${locale}.mdx`
+const page = (locale: string): string => `${CHECKS.SKILL_DOCS_DIRECTORY}/${NAME}.${locale}.mdx`
 
-const goodRepository = (files: Readonly<Record<string, string>>): SkillRepository => {
+const goodRepository = (files: Readonly<Record<string, string>>): Checks["skillRepository"] => {
   const read: Readonly<Record<string, string>> = {
-    [page("de-DE")]: SKILL_FILE_TAG,
-    [page("en-US")]: SKILL_FILE_TAG,
-    [READ_FIRST_PAGE]: `See [the skill](${SKILL_DOCS_PATH}/${NAME}).`,
+    [page(I18N.SUPPORTED_LOCALE.DE_DE)]: SKILL_FILE_TAG,
+    [page(I18N.SUPPORTED_LOCALE.EN_US)]: SKILL_FILE_TAG,
+    [READ_FIRST_PAGE]: `See [the skill](${AGENT_FILES.SKILL.DOCS_PATH}/${NAME}).`,
     ...files,
   }
 
@@ -74,29 +55,43 @@ const goodRepository = (files: Readonly<Record<string, string>>): SkillRepositor
   }
 }
 
-const skill = ({ references, source }: { readonly references: readonly SkillReference[]; readonly source: string }): OwnSkill =>
-  parseSkill({ folder: NAME, references, source })
+const skill = ({
+  references,
+  source,
+}: {
+  readonly references: readonly Checks["skillReference"][]
+  readonly source: string
+}): Checks["ownSkill"] => parseSkill({ folder: NAME, references, source })
 
-const goodSkill = (): OwnSkill => skill({ references: REFERENCES, source: skillSource("") })
+const goodSkill = (): Checks["ownSkill"] => skill({ references: REFERENCES, source: skillSource("") })
 
-const problemsOf = ({ references, source }: { readonly references: readonly SkillReference[]; readonly source: string }): string[] =>
-  ownSkillProblems({ repository: goodRepository({}), skills: [skill({ references, source })] })
+const problemsOf = ({
+  references,
+  source,
+}: {
+  readonly references: readonly Checks["skillReference"][]
+  readonly source: string
+}): string[] => ownSkillProblems({ repository: goodRepository({}), skills: [skill({ references, source })] })
 
-describe("parseSkill", () => {
+describe(parseSkill, () => {
   it("reads the frontmatter, the sections in order and a section's text", () => {
     const parsed = goodSkill()
 
-    expect([parsed.name, parsed.description, parsed.sections]).toStrictEqual([NAME, DESCRIPTION, SKILL_SECTIONS])
-    expect(sectionOf({ skill: parsed, title: SKILL_SECTION.DONE_WHEN })).toBe("\n- `bun run check` exits 0.\n")
+    expect([parsed.name, parsed.description, parsed.sections]).toStrictEqual([NAME, DESCRIPTION, AGENT_FILES.SKILL.SECTIONS])
+    expect(sectionOf({ skill: parsed, title: AGENT_FILES.SKILL.SECTION.DONE_WHEN })).toBe("\n- `bun run check` exits 0.\n")
     expect(sectionOf({ skill: parsed, title: "Missing" })).toBe("")
   })
 
   it("reads a skill without frontmatter as one with no name and no description, which an agent may start", () => {
-    expect(skill({ references: [], source: `## ${SKILL_SECTION.STEPS}\n` })).toMatchObject({ description: "", name: "", personOnly: false })
+    expect(skill({ references: [], source: `## ${AGENT_FILES.SKILL.SECTION.STEPS}\n` })).toMatchObject({
+      description: "",
+      name: "",
+      personOnly: false,
+    })
   })
 })
 
-describe("ownSkillProblems", () => {
+describe(ownSkillProblems, () => {
   it("accepts a skill in shape, with its reference, link, pages, back-link and task index entry", () => {
     expect(ownSkillProblems({ repository: goodRepository({}), skills: [goodSkill()] })).toStrictEqual([])
   })
@@ -110,21 +105,21 @@ describe("ownSkillProblems", () => {
   })
 
   it("names a wrong name, a long description, too many lines, missing sections and an empty Done when", () => {
-    const source = `---\nname: Fix_Bug\ndescription: ${"a".repeat(SKILL_DESCRIPTION_MAX_LENGTH + 1)}\n---\n\n## ${SKILL_SECTION.STEPS}\n${"- [ ] Step.\n".repeat(SKILL_MAX_LINES)}`
+    const source = `---\nname: Fix_Bug\ndescription: ${"a".repeat(AGENT_FILES.SKILL.DESCRIPTION_MAX_LENGTH + 1)}\n---\n\n## ${AGENT_FILES.SKILL.SECTION.STEPS}\n${"- [ ] Step.\n".repeat(AGENT_FILES.SKILL.MAX_LINES)}`
 
     expect(problemsOf({ references: [], source })).toStrictEqual([
       `${FILE} must be named ${NAME}, in lowercase words and hyphens`,
-      `${FILE} needs a description of 1 to ${SKILL_DESCRIPTION_MAX_LENGTH} characters`,
-      `${FILE} has ${source.trimEnd().split("\n").length} lines, more than ${SKILL_MAX_LINES}`,
-      `${FILE} must have the sections ${REQUIRED_SKILL_SECTIONS.join(", ")}, and only the sections ${SKILL_SECTIONS.join(", ")}, in that order`,
-      `${FILE} names no command or file under ${SKILL_SECTION.DONE_WHEN}`,
+      `${FILE} needs a description of 1 to ${AGENT_FILES.SKILL.DESCRIPTION_MAX_LENGTH} characters`,
+      `${FILE} has ${source.trimEnd().split("\n").length} lines, more than ${AGENT_FILES.SKILL.MAX_LINES}`,
+      `${FILE} must have the sections ${AGENT_FILES.SKILL.REQUIRED_SECTIONS.join(", ")}, and only the sections ${AGENT_FILES.SKILL.SECTIONS.join(", ")}, in that order`,
+      `${FILE} names no command or file under ${AGENT_FILES.SKILL.SECTION.DONE_WHEN}`,
     ])
   })
 
   it("names sections out of order and a section the shape does not have", () => {
-    const sections = `---\nname: ${NAME}\ndescription: ${DESCRIPTION}\n---\n\n## ${SKILL_SECTION.DONE_WHEN}\n\n- \`bun run check\` exits 0.\n\n## ${SKILL_SECTION.STEPS}\n\n## ${SKILL_SECTION.NOT_COVERED_BY_CHECKS}\n`
-    const unknown = `---\nname: ${NAME}\ndescription: ${DESCRIPTION}\n---\n\n## ${SKILL_SECTION.STEPS}\n\n## ${SKILL_SECTION.DONE_WHEN}\n\n- \`bun run check\` exits 0.\n\n## ${SKILL_SECTION.NOT_COVERED_BY_CHECKS}\n\n## Gotchas\n`
-    const problem = `${FILE} must have the sections ${REQUIRED_SKILL_SECTIONS.join(", ")}, and only the sections ${SKILL_SECTIONS.join(", ")}, in that order`
+    const sections = `---\nname: ${NAME}\ndescription: ${DESCRIPTION}\n---\n\n## ${AGENT_FILES.SKILL.SECTION.DONE_WHEN}\n\n- \`bun run check\` exits 0.\n\n## ${AGENT_FILES.SKILL.SECTION.STEPS}\n\n## ${AGENT_FILES.SKILL.SECTION.NOT_COVERED_BY_CHECKS}\n`
+    const unknown = `---\nname: ${NAME}\ndescription: ${DESCRIPTION}\n---\n\n## ${AGENT_FILES.SKILL.SECTION.STEPS}\n\n## ${AGENT_FILES.SKILL.SECTION.DONE_WHEN}\n\n- \`bun run check\` exits 0.\n\n## ${AGENT_FILES.SKILL.SECTION.NOT_COVERED_BY_CHECKS}\n\n## Gotchas\n`
+    const problem = `${FILE} must have the sections ${AGENT_FILES.SKILL.REQUIRED_SECTIONS.join(", ")}, and only the sections ${AGENT_FILES.SKILL.SECTIONS.join(", ")}, in that order`
 
     expect(problemsOf({ references: [], source: sections })).toStrictEqual([problem])
     expect(problemsOf({ references: [], source: unknown })).toStrictEqual([problem])
@@ -137,9 +132,9 @@ describe("ownSkillProblems", () => {
     ]
 
     expect(problemsOf({ references, source: skillSource("") })).toStrictEqual([
-      `${FILE} links ${SKILL_REFERENCES}/${REFERENCE}, which the skill does not hold`,
-      `${AGENTS_SKILLS}/${NAME}/${SKILL_REFERENCES}/unlinked.md must be a file that ${SKILL_FILE} links, one folder deep`,
-      `${AGENTS_SKILLS}/${NAME}/${SKILL_REFERENCES}/nested must be a file that ${SKILL_FILE} links, one folder deep`,
+      `${FILE} links ${SKILLS.REFERENCES}/${REFERENCE}, which the skill does not hold`,
+      `${AGENT_FILES.AGENTS.SKILLS}/${NAME}/${SKILLS.REFERENCES}/unlinked.md must be a file that ${AGENT_FILES.SKILL.FILE} links, one folder deep`,
+      `${AGENT_FILES.AGENTS.SKILLS}/${NAME}/${SKILLS.REFERENCES}/nested must be a file that ${AGENT_FILES.SKILL.FILE} links, one folder deep`,
     ])
   })
 
@@ -148,8 +143,8 @@ describe("ownSkillProblems", () => {
     const references = [{ isFile: true, name: REFERENCE, source: "Then read skill `retired-skill`." }]
 
     expect(problemsOf({ references, source: skillSource(body) })).toStrictEqual([
-      `${FILE} names the skill missing-skill, which neither the lock nor ${AGENTS_SKILLS} holds`,
-      `${AGENTS_SKILLS}/${NAME}/${SKILL_REFERENCES}/${REFERENCE} names the skill retired-skill, which neither the lock nor ${AGENTS_SKILLS} holds`,
+      `${FILE} names the skill missing-skill, which neither the lock nor ${AGENT_FILES.AGENTS.SKILLS} holds`,
+      `${AGENT_FILES.AGENTS.SKILLS}/${NAME}/${SKILLS.REFERENCES}/${REFERENCE} names the skill retired-skill, which neither the lock nor ${AGENT_FILES.AGENTS.SKILLS} holds`,
     ])
   })
 
@@ -158,49 +153,49 @@ describe("ownSkillProblems", () => {
     const references = [{ isFile: true, name: REFERENCE, source: "Fix `radius/no-off-scale` first." }]
 
     expect(problemsOf({ references, source: skillSource(body) })).toStrictEqual([
-      `${AGENTS_SKILLS}/${NAME}/${SKILL_REFERENCES}/${REFERENCE} names the lint rule radius/no-off-scale, which the lint configuration does not have`,
+      `${AGENT_FILES.AGENTS.SKILLS}/${NAME}/${SKILLS.REFERENCES}/${REFERENCE} names the lint rule radius/no-off-scale, which the lint configuration does not have`,
       `${FILE} names the Missing job check, which no workflow runs`,
     ])
   })
 
   it("names a missing docs page, a page without a back-link, a wrong link, a skill AGENTS.md leaves out and a page of no skill", () => {
     const repository = {
-      ...goodRepository({ [page("de-DE")]: "", [READ_FIRST_PAGE]: "" }),
+      ...goodRepository({ [page(I18N.SUPPORTED_LOCALE.DE_DE)]: "", [READ_FIRST_PAGE]: "" }),
       agentsFile: "",
       linkOf: () => "",
       pages: [NAME, "index", "retired-skill"],
     }
 
     expect(ownSkillProblems({ repository, skills: [goodSkill()] })).toStrictEqual([
-      `${page("de-DE")} must exist and render ${SKILL_FILE_TAG}`,
-      `${READ_FIRST_PAGE} must link back to ${SKILL_DOCS_PATH}/${NAME}, the skill that reads it first`,
-      `${CLAUDE_SKILLS}/${NAME} must be a link to ${linkTarget(NAME)}, so Claude Code finds the skill`,
-      `${AGENTS_FILE} must name the skill ${NAME} in its task index, since an agent may start it`,
-      `${SKILL_DOCS_DIRECTORY}/retired-skill documents a skill that ${AGENTS_SKILLS} does not hold`,
+      `${page(I18N.SUPPORTED_LOCALE.DE_DE)} must exist and render ${SKILL_FILE_TAG}`,
+      `${READ_FIRST_PAGE} must link back to ${AGENT_FILES.SKILL.DOCS_PATH}/${NAME}, the skill that reads it first`,
+      `${SKILLS.CLAUDE_DIRECTORY}/${NAME} must be a link to ${linkTarget(NAME)}, so Claude Code finds the skill`,
+      `${AGENT_FILES.AGENTS.FILE} must name the skill ${NAME} in its task index, since an agent may start it`,
+      `${CHECKS.SKILL_DOCS_DIRECTORY}/retired-skill documents a skill that ${AGENT_FILES.AGENTS.SKILLS} does not hold`,
     ])
   })
 })
 
 const skillFiles = (): Readonly<Record<string, string>> => ({
   ".github/workflows/human-review.yml": `jobs:\n  label:\n    name: ${CHECK}\n`,
-  [AGENTS_FILE]: `- Bug: skill \`${NAME}\`.`,
+  [AGENT_FILES.AGENTS.FILE]: `- Bug: skill \`${NAME}\`.`,
   [FILE]: skillSource(""),
-  [`${AGENTS_SKILLS}/${NAME}/${SKILL_REFERENCES}/${REFERENCE}`]: "# Tests\n",
-  [READ_FIRST_PAGE]: `See [the skill](${SKILL_DOCS_PATH}/${NAME}).`,
+  [`${AGENT_FILES.AGENTS.SKILLS}/${NAME}/${SKILLS.REFERENCES}/${REFERENCE}`]: "# Tests\n",
+  [READ_FIRST_PAGE]: `See [the skill](${AGENT_FILES.SKILL.DOCS_PATH}/${NAME}).`,
   ...Object.fromEntries(I18N.SUPPORTED_LOCALES.map((locale) => [page(locale), SKILL_FILE_TAG])),
   "vite.config.ts": `"${LINT_RULE}": "error"`,
 })
 
 const linkSkill = (root: string): void => {
-  mkdirSync(join(root, CLAUDE_SKILLS), { recursive: true })
-  symlinkSync(linkTarget(NAME), join(root, CLAUDE_SKILLS, NAME))
+  mkdirSync(join(root, SKILLS.CLAUDE_DIRECTORY), { recursive: true })
+  symlinkSync(linkTarget(NAME), join(root, SKILLS.CLAUDE_DIRECTORY, NAME))
 }
 
 describe("readOwnSkills and skillRepository", () => {
   it("reads own skills with their references and the repository's pages, links, lint rules and workflow jobs", () => {
     const root = createSkillsRepository({
-      files: { ...skillFiles(), [`${AGENTS_SKILLS}/${NAME}/${SKILL_REFERENCES}/nested/steps.md`]: "# Steps\n" },
-      skills: { [VENDOR]: { computedHash: "a1", skillPath: `skills/${VENDOR}/${SKILL_FILE}`, source: "resend/resend-skills" } },
+      files: { ...skillFiles(), [`${AGENT_FILES.AGENTS.SKILLS}/${NAME}/${SKILLS.REFERENCES}/nested/steps.md`]: "# Steps\n" },
+      skills: { [VENDOR]: { computedHash: "a1", skillPath: `skills/${VENDOR}/${AGENT_FILES.SKILL.FILE}`, source: "resend/resend-skills" } },
     })
     linkSkill(root)
     const repository = skillRepository(root)
@@ -210,12 +205,12 @@ describe("readOwnSkills and skillRepository", () => {
       { isFile: false, name: "nested", source: "" },
       { isFile: true, name: REFERENCE, source: "# Tests\n" },
     ])
-    expect([repository.pages, [...repository.checkNames], repository.linkOf(NAME), repository.isPath(AGENTS_FILE)]).toStrictEqual([
-      [NAME],
-      [CHECK],
-      linkTarget(NAME),
-      true,
-    ])
+    expect([
+      repository.pages,
+      [...repository.checkNames],
+      repository.linkOf(NAME),
+      repository.isPath(AGENT_FILES.AGENTS.FILE),
+    ]).toStrictEqual([[NAME], [CHECK], linkTarget(NAME), true])
     expect([repository.read("missing.md"), repository.lintConfig.includes(LINT_RULE), repository.linkOf("missing")]).toStrictEqual([
       "",
       true,
@@ -227,7 +222,7 @@ describe("readOwnSkills and skillRepository", () => {
   it("reads skills without references in name order, and no pages where the docs folder is missing", () => {
     const other = "add-route"
     const root = createSkillsRepository({
-      files: { [FILE]: skillSource(""), [`${AGENTS_SKILLS}/${other}/${SKILL_FILE}`]: skillSource("") },
+      files: { [FILE]: skillSource(""), [`${AGENT_FILES.AGENTS.SKILLS}/${other}/${AGENT_FILES.SKILL.FILE}`]: skillSource("") },
     })
 
     expect(readOwnSkills({ own: [NAME, other], root }).map(({ folder, references }) => [folder, references])).toStrictEqual([
@@ -238,7 +233,7 @@ describe("readOwnSkills and skillRepository", () => {
   })
 })
 
-describe("checkOwnSkills", () => {
+describe(checkOwnSkills, () => {
   it("prints that the own skills passed and leaves the exit code alone", () => {
     const output = captureProgramOutput()
     const root = createSkillsRepository({ files: skillFiles(), tracked: true })
@@ -246,7 +241,7 @@ describe("checkOwnSkills", () => {
 
     checkOwnSkills(root)
 
-    expect(output.stdout()).toBe(`${PASSED}\n`)
+    expect(output.stdout()).toBe(`${CHECKS.PASSED.OWN_SKILLS}\n`)
     expect(output.stderr()).toBe("")
     expect(output.exitCode()).toBeUndefined()
   })
@@ -257,10 +252,10 @@ describe("checkOwnSkills", () => {
     checkOwnSkills(createSkillsRepository({ files: skillFiles(), tracked: true }))
 
     expect(output.stderr()).toBe(
-      `✗ The repository's own skills drifted:\n  ${CLAUDE_SKILLS}/${NAME} must be a link to ${linkTarget(NAME)}, so Claude Code finds the skill\n`,
+      `✗ The repository's own skills drifted:\n  ${SKILLS.CLAUDE_DIRECTORY}/${NAME} must be a link to ${linkTarget(NAME)}, so Claude Code finds the skill\n`,
     )
     expect(output.stdout()).toBe("")
-    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+    expect(output.exitCode()).toBe(PROGRAMS.EXIT_CODE.FAILURE)
   })
 
   it("checks the working directory, where bun run starts it, when it is given no repository", () => {
@@ -268,6 +263,6 @@ describe("checkOwnSkills", () => {
 
     checkOwnSkills()
 
-    expect(output.stdout()).toBe(`${PASSED}\n`)
+    expect(output.stdout()).toBe(`${CHECKS.PASSED.OWN_SKILLS}\n`)
   })
 })

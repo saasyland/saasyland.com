@@ -6,21 +6,29 @@ metaTitle: "TanStack Table por trás do DataGrid"
 
 O `DataGrid` ([Grade de dados](/docs/ui/data-grid)) é construído sobre a configuração do TanStack Table em `src/integrations/tanstack-table/`:
 
-| Arquivo             | Contém                                                                                                                                                                   |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `table.features.ts` | `dataGridFeatures`, o registro de `tableFeatures`; os tipos de filtro e as suas funções de filtro; os valores de densidade e de fixação                                  |
-| `table.columns.ts`  | Helpers de coluna: a visibilidade e a fixação padrão a partir de `meta`, o rótulo da coluna, os deslocamentos sticky das colunas fixadas, a reordenação e o valor do CSV |
-| `table.hook.ts`     | `useAppTable` e `useTableContext` de `createTableHook`, ligados a `dataGridFeatures` e aos padrões que toda grade compartilha                                            |
+| Arquivo                | Contém                                                                                                                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `table.constants.ts`   | `TABLE`: os tipos de filtro e a função de filtro de cada um, as densidades, os valores de fixação, as colunas próprias da grade, os tamanhos das colunas e o cookie do layout         |
+| `table.types.ts`       | `Table`: as opções da grade, a sua requisição e a sua página de linhas, o layout salvo e os tipos do TanStack Table ligados a `dataGridFeatures`                                      |
+| `table.zod.ts`         | `tableZodSchemas`: o layout salvo e os valores dos filtros de texto e de opções                                                                                                       |
+| `table.features.ts`    | `dataGridFeatures`, o registro de `tableFeatures`, com `isNumberInRange` e `isDateInRange`, em que se baseiam os seus dois filtros de intervalo                                       |
+| `table.columns.ts`     | Helpers de coluna: a visibilidade e a fixação padrão a partir de `meta`, o rótulo da coluna, os deslocamentos sticky das colunas fixadas, a reordenação e o valor do CSV              |
+| `table.filters.ts`     | O que o editor de um filtro lê da sua coluna e grava de volta, como `valuesOf`, `dateRangeOf` e `dayRange`                                                                            |
+| `table.hook.ts`        | `useAppTable` e `useTableContext` de `createTableHook`, ligados a `dataGridFeatures` e aos padrões que toda grade compartilha                                                         |
+| `table.pages.ts`       | `fetchEveryPage`, que pede ao servidor uma página após a outra até a exportação ter todas as linhas                                                                                   |
+| `table.csv.ts`         | `csvOf`, que escreve o texto do arquivo CSV                                                                                                                                           |
+| `table.preferences.ts` | O layout da grade no seu cookie: `requestPreferences` e `browserPreferences` o leem, `savePreferences` o grava, e `dataGridPageSize` dá a uma rota o tamanho de página a pré-carregar |
+| `table.pinning.ts`     | `pinningMinWidth` e `narrowGridRule`, a container query que deixa as colunas fixadas rolarem em uma grade estreita                                                                    |
 
-`src/types/table.d.ts` declara o `ColumnMeta` que a grade lê e o `TableMeta` da grade.
+`src/types/table.ts` declara o `ColumnMeta` que a grade lê e o `TableMeta` da grade.
 
 ## Recursos
 
-`dataGridFeatures` registra filtragem, ordem, fixação, dimensionamento, redimensionamento e visibilidade das colunas, o filtro global, a paginação, a seleção de linhas e a ordenação, com os modelos de linhas filtrado, ordenado e paginado. Ele os registra na ordem que o TanStack Table pede: primeiro as funcionalidades, cada uma depois daquela em que se apoia (a filtragem das colunas antes do filtro global, o dimensionamento antes do redimensionamento), depois os modelos de linhas na ordem em que rodam e as funções de filtro e de ordenação; um teste confere a ordem com o `FeatureSlotPrereqs` do TanStack Table. Uma grade com `query` define `manualFiltering`, `manualPagination` e `manualSorting`, então esses modelos de linhas só rodam em uma grade com `data`.
+`dataGridFeatures` registra filtragem, ordem, fixação, dimensionamento, redimensionamento e visibilidade das colunas, o filtro global, a paginação, a seleção de linhas e a ordenação, com os modelos de linhas filtrado, ordenado e paginado. Ele os registra na ordem que o TanStack Table pede: primeiro as funcionalidades, cada uma depois daquela em que se apoia (a filtragem das colunas antes do filtro global, o dimensionamento antes do redimensionamento), depois os modelos de linhas na ordem em que rodam e as funções de filtro e de ordenação; `prerequisiteFeatures` mantém juntas, no início, as funcionalidades em que outras se apoiam, e um teste confere a ordem com o `FeatureSlotPrereqs` do TanStack Table. Uma grade com `query` define `manualFiltering`, `manualPagination` e `manualSorting`, então esses modelos de linhas só rodam em uma grade com `data`.
 
 ## Funções de filtro
 
-Cada tipo de filtro corresponde a uma função registrada em `DATA_GRID_FILTER_FNS`, que a grade atribui a toda coluna que declara `meta.filter`:
+Cada tipo de filtro corresponde a uma função registrada em `TABLE.FILTER_FNS`, que a grade atribui a toda coluna que declara `meta.filter`:
 
 | Tipo          | Função           |
 | ------------- | ---------------- |
@@ -30,15 +38,15 @@ Cada tipo de filtro corresponde a uma função registrada em `DATA_GRID_FILTER_F
 | `numberRange` | `numberInRange`  |
 | `dateRange`   | `dateInRange`    |
 
-`numberInRange` e `dateInRange` são construídas com `constructFilterFn` para os valores `{ min?, max? }` e `{ from?, to? }` que os editores da grade escrevem, e descartam um intervalo que não tem nenhum limite. As mesmas formas são `numberRangeField` e `dateRangeField` em `src/modules/_core/utils/zod-fields.ts`, que o schema Zod de um módulo usa para ler a requisição da grade.
+`numberInRange` e `dateInRange` são construídas com `constructFilterFn` para os valores `{ min?, max? }` e `{ from?, to? }` que os editores da grade escrevem, e descartam um intervalo que não tem nenhum limite. As mesmas formas são `fieldsZodSchemas.numberRange` e `fieldsZodSchemas.dateRange` em `src/modules/_core/zod/fields.ts`, que o schema Zod de um módulo usa para ler a requisição da grade.
 
 ## Estado
 
-A grade controla cada parte do estado que usa. Paginação, ordenação, filtros de coluna, a busca e a seleção ficam no estado do componente e voltam para a primeira página e uma seleção vazia quando a busca, um filtro, a ordenação ou a página mudam. Visibilidade, ordem, fixação e dimensionamento das colunas, com a densidade e o tamanho da página, vêm de `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), que os guarda em um cookie por grade e o lê por meio de `useSyncExternalStore`: da requisição no servidor e de `document.cookie` no navegador, então o servidor renderiza o layout salvo e a hidratação o mantém. Enquanto a borda de um cabeçalho é arrastada, `onColumnSizingChange` mantém as larguras na memória com `preview`. A grade também controla `columnResizing` e grava as larguras no cookie com `commit` quando o table-core volta seu `isResizingColumn` para `false`, o que marca o fim do arraste. Depois de uma seta do teclado ou de um clique duplo, `DataGridTableColumnResizer` as grava na hora com `commitSizing`, que a grade passa no `meta` da tabela.
+A grade controla cada parte do estado que usa. Paginação, ordenação, filtros de coluna, a busca e a seleção ficam no estado do componente e voltam para a primeira página e uma seleção vazia quando a busca, um filtro, a ordenação ou a página mudam. Visibilidade, ordem, fixação e dimensionamento das colunas, com a densidade e o tamanho da página, vêm de `useDataGridPreferences` (`src/hooks/data-grid/use-data-grid-preferences.ts`), que os guarda em um cookie por grade e o lê por meio de `useSyncExternalStore`: da requisição no servidor e de `document.cookie` no navegador, então o servidor renderiza o layout salvo e a hidratação o mantém. Enquanto a borda de um cabeçalho é arrastada, `onColumnSizingChange` mantém as larguras na memória com `preview`. A grade também controla `columnResizing` e grava as larguras no cookie com `commit` quando o table-core volta seu `isResizingColumn` para `false`, o que marca o fim do arraste. Depois de uma seta do teclado ou de um clique duplo, `DataGridTableColumnResizer` as grava na hora com `commitSizing`, que a grade passa no `meta` da tabela.
 
 ## Contexto da tabela [#table-context]
 
-`useDataGrid` monta a tabela com `useAppTable`, e `DataGrid` renderiza suas partes dentro de `table.AppTable`. Cada parte lê a tabela e os valores próprios da grade com `useDataGridTable` (`src/hooks/use-data-grid-table.ts`) em vez de recebê-los como props. O `meta` da tabela leva o que não é estado da tabela: os anúncios para leitores de tela, a densidade, o arraste de linhas, o texto da caixa de busca, as linhas a exportar e se uma página está carregando. `TableMeta` em `src/types/table.d.ts` o declara. `useDataGridTable` lança um erro para uma tabela sem `meta`, que só pode ser uma tabela que o `DataGrid` não montou.
+`useDataGrid` monta a tabela com `useAppTable`, e `DataGrid` renderiza suas partes dentro de `table.AppTable`. Cada parte lê a tabela e os valores próprios da grade com `useDataGridTable` (`src/hooks/data-grid/use-data-grid-table.ts`) em vez de recebê-los como props. O `meta` da tabela leva o que não é estado da tabela: os anúncios para leitores de tela, a densidade, o arraste de linhas, o texto da caixa de busca, as linhas a exportar e se uma página está carregando. `TableMeta` em `src/types/table.ts` o declara. `useDataGridTable` lança um erro para uma tabela sem `meta`, que só pode ser uma tabela que o `DataGrid` não montou.
 
 ## Páginas relacionadas
 

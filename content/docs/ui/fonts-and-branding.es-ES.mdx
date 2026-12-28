@@ -10,22 +10,24 @@ Geist y Geist Mono se alojan en `public/fonts` como subconjuntos WOFF2 variables
 
 ## Precargas
 
-`LOCALE_FONTS`, en `src/modules/_core/constants/fonts.ts`, indica los archivos de fuente que una página en cada idioma necesita desde el principio:
+`FONTS.LOCALE_FONTS`, en `src/modules/_core/constants/fonts.ts`, indica los archivos de fuente que una página en cada idioma necesita desde el principio:
 
 ```ts title="src/modules/_core/constants/fonts.ts"
-const LATIN_FONTS = [FONT_FILES.GEIST_LATIN, FONT_FILES.GEIST_MONO_LATIN] as const
+const LATIN_FONTS = [FILES.GEIST_LATIN, FILES.GEIST_MONO_LATIN] as const
 
-export const LOCALE_FONTS: Record<SupportedLocale, readonly string[]> = {
-  [LOCALE.DE_DE]: LATIN_FONTS,
-  [LOCALE.EN_US]: LATIN_FONTS,
-  [LOCALE.ES_ES]: LATIN_FONTS,
-  [LOCALE.FR_FR]: LATIN_FONTS,
-  [LOCALE.IT_IT]: LATIN_FONTS,
-  [LOCALE.JA_JP]: LATIN_FONTS,
-  [LOCALE.PL_PL]: [...LATIN_FONTS, FONT_FILES.GEIST_LATIN_EXT],
-  [LOCALE.PT_BR]: LATIN_FONTS,
-  [LOCALE.UK_UA]: [...LATIN_FONTS, FONT_FILES.GEIST_CYRILLIC],
-}
+export const FONTS = {
+  FILES,
+  LOCALE_FONTS: {
+    [I18N.SUPPORTED_LOCALE.DE_DE]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.EN_US]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.ES_ES]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.FR_FR]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.IT_IT]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.JA_JP]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.PL_PL]: [...LATIN_FONTS, FILES.GEIST_LATIN_EXT],
+    [I18N.SUPPORTED_LOCALE.PT_BR]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.UK_UA]: [...LATIN_FONTS, FILES.GEIST_CYRILLIC],
+  },
 ```
 
 `fontPreloads`, en `src/lib/seo/font-preloads.ts`, los convierte en precargas. La ruta raíz las añade como etiquetas `link` después de la hoja de estilos `globals.css`, y el Worker (`src/server.ts`) envía las mismas fuentes en una cabecera de precarga `Link` en cada respuesta HTML, que Cloudflare repite como Early Hints. Los nombres de los archivos de fuente son hashes de su contenido: si sustituyes una fuente, actualiza tanto `fonts.css` como `constants/fonts.ts`.

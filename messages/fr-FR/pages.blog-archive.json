@@ -1,0 +1,6 @@
+{
+  "metadata": {
+    "title": "Anciens articles du blog, page {page, number}",
+    "description": "Page {page, number} sur {pages, number} des archives du blog, du plus récent au plus ancien : {total, plural, one {# article} other {# articles}} sur la création d’un SaaS avec TypeScript, Cloudflare et des agents IA."
+  }
+}

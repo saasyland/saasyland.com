@@ -1,13 +1,12 @@
 import type { Page } from "@playwright/test"
 
-import { DOCS_CONTENT_ID } from "~/src/modules/_core/constants/element-ids"
-import { BUILD_FILES_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
-
-import { FEATURE_CATALOGUE, FEATURE_GROUP, FEATURE_GROUP_ANCHOR_PREFIX } from "~/src/data/feature-catalogue"
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+import { FEATURE } from "~/src/modules/_core/constants/feature"
+import { FEATURE_CATALOGUE } from "~/src/modules/_core/constants/feature-catalogue"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
 
 import { expect, test } from "~/e2e/fixtures/test"
-import { isPreloaded, turnOnDataSaver } from "~/e2e/pages/base-page"
+import { turnOnDataSaver, watchPreloads } from "~/e2e/pages/base-page"
 import catalogue from "~/messages/en-US/feature-catalogue.json" with { type: "json" }
 import catalogueNavigation from "~/messages/en-US/navigation.catalogue.json" with { type: "json" }
 import contentNavigation from "~/messages/en-US/navigation.content.json" with { type: "json" }
@@ -28,7 +27,7 @@ test("the header's Features link opens What's in the box, whose link lists every
 
   await page.getByRole("banner").getByRole("link", { exact: true, name: catalogueNavigation.header.features }).click()
 
-  await expect(page).toHaveURL(`${ROUTES.HOME}#${MARKETING_SECTION_IDS.FEATURES}`)
+  await expect(page).toHaveURL(`${ROUTES.HOME}#${ELEMENT_IDS.MARKETING_SECTION.FEATURES}`)
   await expect(page.getByRole("heading", { level: 2, name: section.title })).toBeInViewport()
 
   await page.getByRole("link", { exact: true, name: section.all }).click()
@@ -49,7 +48,10 @@ test("the header's Features link opens What's in the box, whose link lists every
 })
 
 const FEATURE_DOCS = firstFeature?.docs ?? ROUTES.DOCS.INDEX
-const FEATURE_DOCS_CHUNK = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}${FEATURE_DOCS.split("/").at(-1) ?? ""}\.en-US-[\w-]+\.js$`, "u")
+const FEATURE_DOCS_CHUNK = new RegExp(
+  String.raw`${STATIC_FILES.PATH_PREFIX.BUILD}${FEATURE_DOCS.split("/").at(-1) ?? ""}\.en-US-[\w-]+\.js$`,
+  "u",
+)
 const NAVIGATION_PROGRESS = "[data-navigation-progress]"
 
 const featureLink = (page: Page) =>
@@ -65,12 +67,14 @@ test.describe("a feature's link to its docs page", () => {
 
   test("loads the docs page and its content while the pointer rests on it, before the click", async ({ page }) => {
     const content = page.waitForRequest(FEATURE_DOCS_CHUNK)
-    expect(await isPreloaded({ page, to: FEATURE_DOCS })).toBe(false)
+    const preloads = await watchPreloads(page)
+
+    expect(await preloads.pagesSinceOpen()).toStrictEqual([])
 
     await featureLink(page).hover()
 
     await content
-    await expect.poll(() => isPreloaded({ page, to: FEATURE_DOCS })).toBe(true)
+    await expect.poll(preloads.pagesSinceOpen).toStrictEqual([FEATURE_DOCS])
   })
 
   test("shows the navigation progress at the top of the page while the docs page loads, and removes it once the page is there", async ({
@@ -87,24 +91,24 @@ test.describe("a feature's link to its docs page", () => {
 
     await expect(page.locator(NAVIGATION_PROGRESS)).toBeVisible()
     await expect(page.locator(NAVIGATION_PROGRESS)).toHaveAttribute("aria-hidden", "true")
-    await expect(page.locator(`#${DOCS_CONTENT_ID} h1`)).toHaveCount(0)
+    await expect(page.locator(`#${ELEMENT_IDS.DOCS_CONTENT} h1`)).toHaveCount(0)
 
     loaded.resolve()
     await expect(page).toHaveURL(FEATURE_DOCS)
-    await expect(page.locator(`#${DOCS_CONTENT_ID} h1`)).toBeVisible()
+    await expect(page.locator(`#${ELEMENT_IDS.DOCS_CONTENT} h1`)).toBeVisible()
     await expect(page.locator(NAVIGATION_PROGRESS)).toHaveCount(0)
   })
 })
 
-const CARD_GROUP = FEATURE_GROUP.ADMIN
+const CARD_GROUP = FEATURE.GROUP.ADMIN
 
 test("a card in What's in the box opens its group's section of the features page", async ({ appPage, page }) => {
-  await appPage.open(`${ROUTES.HOME}#${MARKETING_SECTION_IDS.FEATURES}`)
+  await appPage.open(`${ROUTES.HOME}#${ELEMENT_IDS.MARKETING_SECTION.FEATURES}`)
 
   const { title } = catalogue.groups[CARD_GROUP]
-  await page.locator(`#${MARKETING_SECTION_IDS.FEATURES}`).getByRole("link", { exact: true, name: title }).click()
+  await page.locator(`#${ELEMENT_IDS.MARKETING_SECTION.FEATURES}`).getByRole("link", { exact: true, name: title }).click()
 
-  await expect(page).toHaveURL(`${ROUTES.FEATURES}#${FEATURE_GROUP_ANCHOR_PREFIX}${CARD_GROUP}`)
+  await expect(page).toHaveURL(`${ROUTES.FEATURES}#${FEATURE.GROUP_ANCHOR_PREFIX}${CARD_GROUP}`)
   await expect(page.getByRole("heading", { exact: true, level: 2, name: title })).toBeInViewport()
 })
 

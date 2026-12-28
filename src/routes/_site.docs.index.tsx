@@ -2,7 +2,9 @@ import { type JSX, Suspense } from "react"
 
 import { createFileRoute } from "@tanstack/react-router"
 
-import { docsHead, docsStructuredData, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
+import { docsStructuredData, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
+
+import { pageHead } from "~/src/lib/seo/page-head"
 
 import { DocsContent } from "~/src/presentation/components/custom/docs/docs-content"
 import { DocsIndexPending } from "~/src/presentation/components/custom/docs/docs-index-pending"
@@ -24,6 +26,6 @@ const DocumentationIndexPage = (): JSX.Element => {
 export const Route = createFileRoute("/_site/docs/")({
   component: DocumentationIndexPage,
   loader: () => loadDocsPage(),
-  head: docsHead,
+  head: pageHead,
   pendingComponent: DocsIndexPending,
 })

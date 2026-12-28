@@ -9,7 +9,7 @@ The Better Auth `admin` plugin provides impersonation, and `src/modules/user/use
 ```ts title="src/modules/user/use-cases/impersonate-user.ts"
 export const impersonateUser = createServerFn({ method: "POST" })
   .middleware([authorized({ user: ["impersonate"] })])
-  .validator((input: User["impersonateUser"]) => userZodSchemas.impersonateUser.parse(input))
+  .validator((input: User["userIdInput"]) => userZodSchemas.userIdInput.parse(input))
   .handler(async ({ context, data }) => {
     await auth.api.impersonateUser({ body: data, headers: context.requestHeaders })
   })
@@ -35,7 +35,7 @@ Both mutations first wait for `settleQueries` (`src/integrations/tanstack-query/
 - The sessions card on a user's profile lists them, so an admin can revoke an impersonation session that another admin left open.
 - The route guards remove the previous user's data from the query cache when the session user changes, so every navigation after starting or stopping loads the right user's data.
 
-Starting and ending an impersonation each add an entry to the [audit log](/docs/features/users-admin#audit-log) under the admin who impersonated, whether the menu, the banner or a request sent straight to Better Auth's endpoints made the change. An impersonation session that expires, or that an admin revokes from the sessions card, records no end.
+Starting and ending an impersonation each add an entry to the [audit log](/docs/features/users-admin#audit-log) under the admin who impersonated, whether the menu, the banner or a request sent straight to Better Auth's endpoints made the change. An impersonation session that expires records no end. One that an admin revokes from the sessions card, or that a sign-out deletes before it expires, records it.
 
 ## Related guides
 

@@ -1,10 +1,9 @@
 import { QueryClient, dehydrate, hydrate, queryOptions } from "@tanstack/react-query"
 import type { AnyRouteMatch } from "@tanstack/react-router"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES, type Role } from "~/src/integrations/better-auth/auth.access"
-import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import {
   recheckRefusedSession,
   recordUserDataOwner,
@@ -16,12 +15,12 @@ import {
   requireStaffTwoFactorSetup,
   rerouteRevalidatedSession,
 } from "~/src/integrations/better-auth/auth.routes"
-import type { AuthSearch } from "~/src/integrations/better-auth/auth.zod"
+import type { Auth } from "~/src/integrations/better-auth/auth.types"
 import { resolveLocale } from "~/src/integrations/use-intl/i18n.middleware"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
-import { SESSION_QUERY_KEYS, SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { ACCOUNT } from "~/src/modules/account/account.constants"
+import { SESSION } from "~/src/modules/session/session.constants"
 import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { ROUTES } from "~/src/routes"
@@ -53,20 +52,16 @@ const protectedPageContext = ({
   cause,
   location: { publicHref },
 })
-const authPageContext = (search: AuthSearch = {}) => ({ ...routeContext(), search })
+const authPageContext = (search: Auth["authSearch"] = {}) => ({ ...routeContext(), search })
 
 beforeEach(() => {
   getSession.mockReset()
 })
 
-afterEach(() => {
-  vi.useRealTimers()
-})
-
 const outliveTheCachedSession = (): void => {
-  vi.useFakeTimers({ now: Date.now() + SESSION_STALE_TIME_MS + 1 })
+  vi.useFakeTimers({ now: Date.now() + SESSION.STALE_TIME_MS + 1 })
 }
-const session = (role: Role) => getSession.mockResolvedValue(createAuthSessionFixture({ role }))
+const session = (role: Auth["role"]) => getSession.mockResolvedValue(createAuthSessionFixture({ role }))
 const signedOut = () => getSession.mockResolvedValue(null)
 
 describe("route authorization and locale handling", () => {
@@ -77,13 +72,13 @@ describe("route authorization and locale handling", () => {
   })
 
   it("redirects an admin callback to the admin area", async () => {
-    session(ROLE_CODES.ADMIN)
+    session(AUTH.ROLE.ADMIN)
 
     await expect(redirectAfterAuth(authPageContext())).rejects.toHaveProperty("options.to", "/admin")
   })
 
   it("redirects a customer callback to the app area", async () => {
-    session(ROLE_CODES.CUSTOMER)
+    session(AUTH.ROLE.CUSTOMER)
 
     await expect(redirectAfterAuth(authPageContext())).rejects.toHaveProperty("options.to", "/app")
   })
@@ -101,12 +96,12 @@ describe("route authorization and locale handling", () => {
   })
 
   it("redirects customers out of the admin area", async () => {
-    session(ROLE_CODES.CUSTOMER)
+    session(AUTH.ROLE.CUSTOMER)
 
     await expect(requireAdmin(protectedPageContext())).rejects.toHaveProperty("options.to", "/app")
   })
 
-  it.each([ROLE_CODES.ADMIN, ROLE_CODES.EDITOR])(
+  it.each([AUTH.ROLE.ADMIN, AUTH.ROLE.EDITOR])(
     "sends a %s without two-factor authentication to the two-factor step, keeping the page they opened",
     async (role) => {
       getSession.mockResolvedValue(createAuthSessionFixture({ role, twoFactorEnabled: false }))
@@ -119,7 +114,7 @@ describe("route authorization and locale handling", () => {
   )
 
   it("allows admins and supplies the route session", async () => {
-    session(ROLE_CODES.ADMIN)
+    session(AUTH.ROLE.ADMIN)
 
     await expect(requireAdmin(protectedPageContext())).resolves.toHaveProperty("session.user.role", "admin")
   })
@@ -131,8 +126,8 @@ describe("route authorization and locale handling", () => {
   })
 
   it.each([
-    [ROLE_CODES.ADMIN, "/admin"],
-    [ROLE_CODES.CUSTOMER, "/app"],
+    [AUTH.ROLE.ADMIN, "/admin"],
+    [AUTH.ROLE.CUSTOMER, "/app"],
   ] as const)("redirects signed-in %s away from guest routes", async (role, to) => {
     session(role)
 
@@ -143,7 +138,7 @@ describe("route authorization and locale handling", () => {
 describe("route guards over the cached session", () => {
   it("admits navigations on the cached session while it is fresh, without asking the server again", async () => {
     const context = protectedPageContext()
-    session(ROLE_CODES.ADMIN)
+    session(AUTH.ROLE.ADMIN)
     await requireAdmin(context)
     await requireAdmin(context)
     await requireAdmin(context)
@@ -153,12 +148,12 @@ describe("route guards over the cached session", () => {
 
   it("admits a navigation on a stale cached session while it rechecks it, and rejects the next one after revocation", async () => {
     const context = protectedPageContext()
-    session(ROLE_CODES.ADMIN)
+    session(AUTH.ROLE.ADMIN)
     await requireAdmin(context)
     signedOut()
     outliveTheCachedSession()
 
-    await expect(requireAdmin(context)).resolves.toHaveProperty("session.user.role", ROLE_CODES.ADMIN)
+    await expect(requireAdmin(context)).resolves.toHaveProperty("session.user.role", AUTH.ROLE.ADMIN)
 
     await vi.waitFor(() => {
       expect(context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toBeNull()
@@ -174,20 +169,20 @@ describe("route guards over the cached session", () => {
 
     await expect(requireSignedIn(context)).rejects.toHaveProperty(
       "options",
-      expect.objectContaining({ search: { error: SESSION_EXPIRED_CODE, redirect: "/app/settings" }, to: "/auth/sign-in" }),
+      expect.objectContaining({ search: { error: AUTH.SESSION.EXPIRED_CODE, redirect: "/app/settings" }, to: "/auth/sign-in" }),
     )
     expect(getSession).not.toHaveBeenCalled()
   })
 
   it("rechecks a stale admin role in the background and sends the next navigation of a former admin to the workspace", async () => {
     const context = protectedPageContext()
-    session(ROLE_CODES.ADMIN)
+    session(AUTH.ROLE.ADMIN)
     await requireAdmin(context)
-    session(ROLE_CODES.CUSTOMER)
+    session(AUTH.ROLE.CUSTOMER)
     outliveTheCachedSession()
     await requireAdmin(context)
     await vi.waitFor(() => {
-      expect(context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toHaveProperty("user.role", ROLE_CODES.CUSTOMER)
+      expect(context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)).toHaveProperty("user.role", AUTH.ROLE.CUSTOMER)
     })
 
     await expect(requireAdmin(context)).rejects.toHaveProperty("options.to", "/app")
@@ -211,7 +206,7 @@ describe("route guards over the cached session", () => {
     const context = authPageContext()
     signedOut()
     await redirectIfSignedIn(context)
-    session(ROLE_CODES.CUSTOMER)
+    session(AUTH.ROLE.CUSTOMER)
 
     await expect(redirectAfterAuth(context)).rejects.toHaveProperty("options.to", "/app")
     expect(getSession).toHaveBeenCalledTimes(2)
@@ -238,7 +233,7 @@ describe("route guards over the cached session", () => {
   })
 })
 
-const anotherAccount = () => createAuthSessionFixture({ userId: "another-customer" })
+const anotherAccount = () => createAuthSessionFixture({ id: "another-customer" })
 
 const fetchSessionElsewhere = async (queryClient: QueryClient): Promise<void> => {
   await queryClient.query({ ...getCurrentSessionQuery, staleTime: 0 })
@@ -250,19 +245,19 @@ const publicCountQuery = queryOptions({ meta: { public: true }, queryFn: () => P
 
 const fillCache = async (queryClient: QueryClient): Promise<void> => {
   await queryClient.query(publicCountQuery)
-  queryClient.setQueryData(SESSION_QUERY_KEYS.ACTIVE, [{ id: "previous-session" }])
-  queryClient.getMutationCache().build(queryClient, { mutationKey: ACCOUNT_MUTATION_KEYS.CHANGE_PASSWORD })
+  queryClient.setQueryData(SESSION.QUERY_KEYS.ACTIVE, [{ id: "previous-session" }])
+  queryClient.getMutationCache().build(queryClient, { mutationKey: ACCOUNT.MUTATION_KEYS.CHANGE_PASSWORD })
 }
 
 const expectOnlyPublicData = (queryClient: QueryClient): void => {
   expect(queryClient.getQueryData(publicCountQuery.queryKey)).toBe(PUBLIC_COUNT)
-  expect(queryClient.getQueryData(SESSION_QUERY_KEYS.ACTIVE)).toBeUndefined()
+  expect(queryClient.getQueryData(SESSION.QUERY_KEYS.ACTIVE)).toBeUndefined()
   expect(queryClient.getMutationCache().getAll()).toHaveLength(0)
 }
 
 const expectDataKept = (queryClient: QueryClient): void => {
   expect(queryClient.getQueryData(publicCountQuery.queryKey)).toBe(PUBLIC_COUNT)
-  expect(queryClient.getQueryData(SESSION_QUERY_KEYS.ACTIVE)).toStrictEqual([{ id: "previous-session" }])
+  expect(queryClient.getQueryData(SESSION.QUERY_KEYS.ACTIVE)).toStrictEqual([{ id: "previous-session" }])
   expect(queryClient.getMutationCache().getAll()).toHaveLength(1)
 }
 
@@ -270,7 +265,7 @@ describe("cached data when the visitor changes", () => {
   it("keeps what a page loaded before its first session check when that check finds a signed-in account", async () => {
     const context = protectedPageContext()
     await fillCache(context.context.queryClient)
-    session(ROLE_CODES.CUSTOMER)
+    session(AUTH.ROLE.CUSTOMER)
     await requireSignedIn(context)
     expectDataKept(context.context.queryClient)
   })
@@ -303,7 +298,7 @@ describe("cached data when the visitor changes", () => {
     signedOut()
     await redirectIfSignedIn(context)
     await fillCache(context.context.queryClient)
-    session(ROLE_CODES.CUSTOMER)
+    session(AUTH.ROLE.CUSTOMER)
 
     await expect(redirectAfterAuth(context)).rejects.toHaveProperty("options.to", "/app")
 
@@ -312,7 +307,7 @@ describe("cached data when the visitor changes", () => {
 
   it("removes the account's data and keeps public data when its session ends", async () => {
     const context = protectedPageContext()
-    session(ROLE_CODES.CUSTOMER)
+    session(AUTH.ROLE.CUSTOMER)
     await requireSignedIn(context)
     await fillCache(context.context.queryClient)
     signedOut()
@@ -331,7 +326,7 @@ describe("cached data when the visitor changes", () => {
 describe("cached data when another account signs in", () => {
   it("removes the previous account's data and keeps public data when another account signs in", async () => {
     const context = protectedPageContext()
-    session(ROLE_CODES.CUSTOMER)
+    session(AUTH.ROLE.CUSTOMER)
     await requireSignedIn(context)
     await fillCache(context.context.queryClient)
     const nextSession = anotherAccount()
@@ -350,7 +345,7 @@ describe("cached data when another account signs in", () => {
   it("removes the previous account's data at the next check when a component fetched the session again and found another account", async () => {
     const context = protectedPageContext()
     const { queryClient } = context.context
-    session(ROLE_CODES.CUSTOMER)
+    session(AUTH.ROLE.CUSTOMER)
     await requireSignedIn(context)
     await fillCache(queryClient)
     const nextSession = anotherAccount()
@@ -367,7 +362,7 @@ describe("cached data when another account signs in", () => {
   it("removes the previous account's data when the cached session was dropped before another account signed in", async () => {
     const context = protectedPageContext()
     const { queryClient } = context.context
-    session(ROLE_CODES.CUSTOMER)
+    session(AUTH.ROLE.CUSTOMER)
     await requireSignedIn(context)
     await fillCache(queryClient)
     queryClient.removeQueries({ exact: true, queryKey: getCurrentSessionQuery.queryKey })
@@ -378,7 +373,7 @@ describe("cached data when another account signs in", () => {
 
   it("keeps the account's data when a recheck finds the same account", async () => {
     const context = protectedPageContext()
-    session(ROLE_CODES.CUSTOMER)
+    session(AUTH.ROLE.CUSTOMER)
     await requireSignedIn(context)
     await fillCache(context.context.queryClient)
     outliveTheCachedSession()
@@ -390,7 +385,7 @@ describe("cached data when another account signs in", () => {
 
   it("treats the data of a server-rendered page as the account the server found, in the browser that receives it", async () => {
     const server = protectedPageContext()
-    session(ROLE_CODES.CUSTOMER)
+    session(AUTH.ROLE.CUSTOMER)
     await requireSignedIn(server)
     await fillCache(server.context.queryClient)
     const browser = protectedPageContext()
@@ -399,13 +394,13 @@ describe("cached data when another account signs in", () => {
     await fetchSessionElsewhere(browser.context.queryClient)
     await requireSignedIn(browser)
 
-    expect(browser.context.queryClient.getQueryData(SESSION_QUERY_KEYS.ACTIVE)).toBeUndefined()
+    expect(browser.context.queryClient.getQueryData(SESSION.QUERY_KEYS.ACTIVE)).toBeUndefined()
   })
 
   it("clears the data at the first check when nothing records whose it is", async () => {
     const context = routeContext(new QueryClient())
     await fillCache(context.context.queryClient)
-    session(ROLE_CODES.CUSTOMER)
+    session(AUTH.ROLE.CUSTOMER)
     await requireSignedIn({ ...context, cause: "enter", location: { publicHref: "/app" } })
     expectOnlyPublicData(context.context.queryClient)
   })
@@ -422,7 +417,7 @@ describe("return path through authentication", () => {
   })
 
   it("returns a signed-in visitor from a guest page to the return path instead of the workspace", async () => {
-    session(ROLE_CODES.CUSTOMER)
+    session(AUTH.ROLE.CUSTOMER)
 
     await expect(redirectIfSignedIn(authPageContext({ redirect: "/pl-PL/app/settings" }))).rejects.toHaveProperty(
       "options",
@@ -431,7 +426,7 @@ describe("return path through authentication", () => {
   })
 
   it("continues a callback to the return path", async () => {
-    session(ROLE_CODES.ADMIN)
+    session(AUTH.ROLE.ADMIN)
 
     await expect(redirectAfterAuth(authPageContext({ redirect: "/admin/users/all" }))).rejects.toHaveProperty(
       "options",
@@ -451,7 +446,7 @@ describe("return path through authentication", () => {
 
 const guardedRouter = () => ({ invalidate: vi.fn<() => Promise<void>>().mockResolvedValue(undefined), isServer: false })
 
-const signedInContext = async (role: Role) => {
+const signedInContext = async (role: Auth["role"]) => {
   const context = protectedPageContext({ publicHref: "/admin/courses" })
   session(role)
   await requireSignedIn(context)
@@ -473,7 +468,7 @@ const watchRevalidation = ({
 
 describe("the background check of a stale cached session", () => {
   it("runs the guards again when it finds that the session ended, and they send the visitor to sign in with the expired notice", async () => {
-    const context = await signedInContext(ROLE_CODES.CUSTOMER)
+    const context = await signedInContext(AUTH.ROLE.CUSTOMER)
     const watched = guardedRouter()
     watchRevalidation({ queryClient: context.context.queryClient, router: watched })
     signedOut()
@@ -485,14 +480,14 @@ describe("the background check of a stale cached session", () => {
 
     await expect(requireSignedIn({ ...context, cause: "stay" })).rejects.toHaveProperty(
       "options",
-      expect.objectContaining({ search: { error: SESSION_EXPIRED_CODE, redirect: "/admin/courses" }, to: "/auth/sign-in" }),
+      expect.objectContaining({ search: { error: AUTH.SESSION.EXPIRED_CODE, redirect: "/admin/courses" }, to: "/auth/sign-in" }),
     )
   })
 
   it("runs the guards again when it finds another account, which loses the previous account's data", async () => {
-    const context = await signedInContext(ROLE_CODES.CUSTOMER)
+    const context = await signedInContext(AUTH.ROLE.CUSTOMER)
     const { queryClient } = context.context
-    queryClient.setQueryData(SESSION_QUERY_KEYS.ACTIVE, [{ id: "previous-session" }])
+    queryClient.setQueryData(SESSION.QUERY_KEYS.ACTIVE, [{ id: "previous-session" }])
     const watched = guardedRouter()
     watchRevalidation({ queryClient, router: watched })
     const nextSession = anotherAccount()
@@ -504,11 +499,11 @@ describe("the background check of a stale cached session", () => {
     })
 
     await expect(requireSignedIn(context)).resolves.toStrictEqual({ session: nextSession, timeZone: nextSession.user.timezone })
-    expect(queryClient.getQueryData(SESSION_QUERY_KEYS.ACTIVE)).toBeUndefined()
+    expect(queryClient.getQueryData(SESSION.QUERY_KEYS.ACTIVE)).toBeUndefined()
   })
 
   it("leaves the page alone when it finds the same session, or when its request fails", async () => {
-    const context = await signedInContext(ROLE_CODES.CUSTOMER)
+    const context = await signedInContext(AUTH.ROLE.CUSTOMER)
     const watched = guardedRouter()
     watchRevalidation({ queryClient: context.context.queryClient, router: watched })
     outliveTheCachedSession()
@@ -517,7 +512,7 @@ describe("the background check of a stale cached session", () => {
       expect(getSession).toHaveBeenCalledTimes(2)
     })
     getSession.mockRejectedValue(new Error("Session service unavailable"))
-    vi.useFakeTimers({ now: Date.now() + 2 * (SESSION_STALE_TIME_MS + 1), toFake: ["Date"] })
+    vi.useFakeTimers({ now: Date.now() + 2 * (SESSION.STALE_TIME_MS + 1), toFake: ["Date"] })
     await requireSignedIn(context)
     await vi.waitFor(() => {
       expect(getSession).toHaveBeenCalledTimes(3)
@@ -527,7 +522,7 @@ describe("the background check of a stale cached session", () => {
   })
 
   it("is not left to the background when a link is preloaded: the preload reads the session first, so the click finds it ended", async () => {
-    const context = await signedInContext(ROLE_CODES.CUSTOMER)
+    const context = await signedInContext(AUTH.ROLE.CUSTOMER)
     signedOut()
     outliveTheCachedSession()
 
@@ -536,7 +531,7 @@ describe("the background check of a stale cached session", () => {
   })
 
   it("does nothing on the server, where every request starts without a cached session", async () => {
-    const context = await signedInContext(ROLE_CODES.CUSTOMER)
+    const context = await signedInContext(AUTH.ROLE.CUSTOMER)
     const server = { ...guardedRouter(), isServer: true }
     watchRevalidation({ queryClient: context.context.queryClient, router: server })
     signedOut()
@@ -552,9 +547,9 @@ describe("the background check of a stale cached session", () => {
 
 describe("a server function that refuses the cached session", () => {
   it("runs the guards again when the session has ended, and they send the visitor to sign in with the expired notice", async () => {
-    const context = await signedInContext(ROLE_CODES.ADMIN)
+    const context = await signedInContext(AUTH.ROLE.ADMIN)
     const { queryClient } = context.context
-    queryClient.setQueryData(SESSION_QUERY_KEYS.ACTIVE, [{ id: "previous-session" }])
+    queryClient.setQueryData(SESSION.QUERY_KEYS.ACTIVE, [{ id: "previous-session" }])
     const watched = guardedRouter()
     signedOut()
     await recheckRefusedSession({ error: new Error(ERROR_CODES.UNAUTHORIZED), queryClient, router: watched })
@@ -562,15 +557,15 @@ describe("a server function that refuses the cached session", () => {
     expect(watched.invalidate).toHaveBeenCalledOnce()
     await expect(requireAdmin(context)).rejects.toHaveProperty(
       "options",
-      expect.objectContaining({ search: { error: SESSION_EXPIRED_CODE, redirect: "/admin/courses" }, to: "/auth/sign-in" }),
+      expect.objectContaining({ search: { error: AUTH.SESSION.EXPIRED_CODE, redirect: "/admin/courses" }, to: "/auth/sign-in" }),
     )
-    expect(queryClient.getQueryData(SESSION_QUERY_KEYS.ACTIVE)).toBeUndefined()
+    expect(queryClient.getQueryData(SESSION.QUERY_KEYS.ACTIVE)).toBeUndefined()
   })
 
   it("runs the guards again when the account lost the role a page needs", async () => {
-    const context = await signedInContext(ROLE_CODES.ADMIN)
+    const context = await signedInContext(AUTH.ROLE.ADMIN)
     const watched = guardedRouter()
-    session(ROLE_CODES.CUSTOMER)
+    session(AUTH.ROLE.CUSTOMER)
     await recheckRefusedSession({ error: new Error(ERROR_CODES.FORBIDDEN), queryClient: context.context.queryClient, router: watched })
 
     expect(watched.invalidate).toHaveBeenCalledOnce()
@@ -578,7 +573,7 @@ describe("a server function that refuses the cached session", () => {
   })
 
   it("leaves the page alone when the session is unchanged, so a refusal can never loop", async () => {
-    const context = await signedInContext(ROLE_CODES.ADMIN)
+    const context = await signedInContext(AUTH.ROLE.ADMIN)
     const watched = guardedRouter()
     await recheckRefusedSession({ error: new Error(ERROR_CODES.FORBIDDEN), queryClient: context.context.queryClient, router: watched })
 
@@ -591,17 +586,17 @@ describe("a server function that refuses the cached session", () => {
   })
 
   it("keeps the session the page has when the recheck itself fails", async () => {
-    const context = await signedInContext(ROLE_CODES.ADMIN)
+    const context = await signedInContext(AUTH.ROLE.ADMIN)
     const watched = guardedRouter()
     getSession.mockRejectedValue(new Error("Session service unavailable"))
     await recheckRefusedSession({ error: new Error(ERROR_CODES.UNAUTHORIZED), queryClient: context.context.queryClient, router: watched })
 
     expect(watched.invalidate).not.toHaveBeenCalled()
-    await expect(requireAdmin(context)).resolves.toHaveProperty("session.user.role", ROLE_CODES.ADMIN)
+    await expect(requireAdmin(context)).resolves.toHaveProperty("session.user.role", AUTH.ROLE.ADMIN)
   })
 
   it("ignores every other error", async () => {
-    const context = await signedInContext(ROLE_CODES.ADMIN)
+    const context = await signedInContext(AUTH.ROLE.ADMIN)
     const watched = guardedRouter()
     await recheckRefusedSession({ error: new Error(ERROR_CODES.INTERNAL_ERROR), queryClient: context.context.queryClient, router: watched })
     await recheckRefusedSession({ error: "not an error", queryClient: context.context.queryClient, router: watched })
@@ -611,7 +606,7 @@ describe("a server function that refuses the cached session", () => {
   })
 
   it("does nothing while rendering on the server, where the guards have just checked the session", async () => {
-    const context = await signedInContext(ROLE_CODES.ADMIN)
+    const context = await signedInContext(AUTH.ROLE.ADMIN)
     const watched = { ...guardedRouter(), isServer: true }
     signedOut()
     await recheckRefusedSession({ error: new Error(ERROR_CODES.UNAUTHORIZED), queryClient: context.context.queryClient, router: watched })
@@ -624,30 +619,26 @@ describe("a server function that refuses the cached session", () => {
 describe("admin page permissions", () => {
   it("lets an editor into a page that needs only the console, and sends them back to the dashboard from the users, their sessions, the settings and the audit log", async () => {
     const context = protectedPageContext()
-    session(ROLE_CODES.EDITOR)
+    session(AUTH.ROLE.EDITOR)
     await requireAdmin(context)
 
     expect(() => {
       requirePermission({ admin: ["access"] })(context)
     }).not.toThrow()
 
-    for (const permission of [
-      { auditLog: ["read"] },
-      { session: ["list"] },
-      { settings: ["manage"] },
-      { user: ["list"] },
-      { user: ["get"] },
-    ] as const) {
-      await expect(Promise.try(requirePermission(permission), context), JSON.stringify(permission)).rejects.toHaveProperty(
-        "options.to",
-        ROUTES.ADMIN.INDEX,
-      )
-    }
+    await Array.fromAsync(
+      [{ auditLog: ["read"] }, { session: ["list"] }, { settings: ["manage"] }, { user: ["list"] }, { user: ["get"] }] as const,
+      (permission) =>
+        expect(Promise.try(requirePermission(permission), context), JSON.stringify(permission)).rejects.toHaveProperty(
+          "options.to",
+          ROUTES.ADMIN.INDEX,
+        ),
+    )
   })
 
   it("refuses every admin page to a customer and to a caller without a session", async () => {
     const context = protectedPageContext()
-    session(ROLE_CODES.CUSTOMER)
+    session(AUTH.ROLE.CUSTOMER)
 
     await expect(requireAdmin(context)).rejects.toHaveProperty("options.to", "/app")
     await expect(Promise.try(requirePermission({ admin: ["access"] }), context)).rejects.toHaveProperty("options.to", ROUTES.ADMIN.INDEX)
@@ -659,7 +650,7 @@ describe("admin page permissions", () => {
 })
 
 describe("the staff two-factor step", () => {
-  it.each([ROLE_CODES.ADMIN, ROLE_CODES.EDITOR])("opens the two-factor step for a %s without two-factor authentication", async (role) => {
+  it.each([AUTH.ROLE.ADMIN, AUTH.ROLE.EDITOR])("opens the two-factor step for a %s without two-factor authentication", async (role) => {
     getSession.mockResolvedValue(createAuthSessionFixture({ role, twoFactorEnabled: false }))
 
     await expect(
@@ -668,7 +659,7 @@ describe("the staff two-factor step", () => {
   })
 
   it("sends staff who already have two-factor authentication from the two-factor step to the console or the page they opened", async () => {
-    session(ROLE_CODES.EDITOR)
+    session(AUTH.ROLE.EDITOR)
 
     await expect(
       requireStaffTwoFactorSetup({ ...protectedPageContext({ publicHref: ROUTES.AUTH.TWO_FACTOR_SETUP }), search: {} }),
@@ -682,7 +673,7 @@ describe("the staff two-factor step", () => {
   })
 
   it("sends a customer from the two-factor step to their workspace and a signed-out visitor to sign in", async () => {
-    session(ROLE_CODES.CUSTOMER)
+    session(AUTH.ROLE.CUSTOMER)
 
     await expect(
       requireStaffTwoFactorSetup({ ...protectedPageContext({ publicHref: ROUTES.AUTH.TWO_FACTOR_SETUP }), search: {} }),

@@ -1,12 +1,12 @@
 import { screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { LICENSE_STATUS, LICENSE_TIER, type LicenseStatus, type LicenseTier } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
 import { licenseCountsQuery } from "~/src/modules/license/use-cases/get-license-counts"
 
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 import { busyMarkup, markupOf } from "~/src/lib/testing/lib/skeleton"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminDashboardPending } from "~/src/presentation/components/custom/admin/dashboard/admin-dashboard-pending"
@@ -22,12 +22,12 @@ const licenseCount = ({
   counts = {},
   tier,
 }: {
-  readonly counts?: Partial<Pick<License["licenseCount"], LicenseStatus>>
-  readonly tier: LicenseTier
+  readonly counts?: Partial<Pick<License["licenseCount"], License["select"]["status"]>>
+  readonly tier: License["select"]["tier"]
 }): License["licenseCount"] => ({
-  [LICENSE_STATUS.ACTIVE]: 0,
-  [LICENSE_STATUS.REFUNDED]: 0,
-  [LICENSE_STATUS.REVOKED]: 0,
+  [LICENSE.STATUS.ACTIVE]: 0,
+  [LICENSE.STATUS.REFUNDED]: 0,
+  [LICENSE.STATUS.REVOKED]: 0,
   ...counts,
   id: tier,
   tier,
@@ -48,9 +48,9 @@ const tiers = (): string[] =>
 describe("licences by tier", () => {
   it("lists each tier by its name with its active, revoked and refunded licences", () => {
     renderPanel([
-      licenseCount({ counts: { active: 1250, refunded: 7, revoked: 2 }, tier: LICENSE_TIER.CORE }),
-      licenseCount({ counts: { active: 40, refunded: 1 }, tier: LICENSE_TIER.COMPLETE }),
-      licenseCount({ counts: { active: 3, revoked: 1 }, tier: LICENSE_TIER.AGENCY }),
+      licenseCount({ counts: { active: 1250, refunded: 7, revoked: 2 }, tier: LICENSE.TIER.CORE }),
+      licenseCount({ counts: { active: 40, refunded: 1 }, tier: LICENSE.TIER.COMPLETE }),
+      licenseCount({ counts: { active: 3, revoked: 1 }, tier: LICENSE.TIER.AGENCY }),
     ])
 
     expect(screen.getByRole("heading", { level: 2, name: labels.title })).toBeVisible()
@@ -67,9 +67,9 @@ describe("licences by tier", () => {
 
   it("shows every tier with zero licences before the first sale", () => {
     renderPanel([
-      licenseCount({ tier: LICENSE_TIER.CORE }),
-      licenseCount({ tier: LICENSE_TIER.COMPLETE }),
-      licenseCount({ tier: LICENSE_TIER.AGENCY }),
+      licenseCount({ tier: LICENSE.TIER.CORE }),
+      licenseCount({ tier: LICENSE.TIER.COMPLETE }),
+      licenseCount({ tier: LICENSE.TIER.AGENCY }),
     ])
 
     expect(screen.getAllByRole("definition").map((count) => count.textContent)).toStrictEqual(Array.from({ length: 9 }, () => "0"))

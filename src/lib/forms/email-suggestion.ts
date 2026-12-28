@@ -3,20 +3,16 @@ import { EMAIL_DOMAINS } from "~/src/modules/_core/constants/email-domains"
 const EMAIL_SEPARATOR = "@"
 const MAX_TYPOS = 2
 const LETTERS_PER_TYPO = 4
+const KNOWN_DOMAINS = new Set<string>(EMAIL_DOMAINS)
 const SWAPPED_LETTERS = 2
 
-interface Spelling {
-  readonly known: string
-  readonly typed: string
-  readonly typos: number
-}
-
-const isWithinTypos = ({ known, typed, typos }: Spelling): boolean => {
+const isWithinTypos = ({ known, typed, typos }: { readonly known: string; readonly typed: string; readonly typos: number }): boolean => {
   if (typed === known) {
     return true
   }
 
-  if (known !== "" && typed.startsWith(known.charAt(0))) {
+  const [letter] = known
+  if (letter && typed.startsWith(letter)) {
     return isWithinTypos({ known: known.slice(1), typed: typed.slice(1), typos })
   }
 
@@ -33,7 +29,7 @@ export const suggestEmail = (email: string): string => {
   const separator = email.lastIndexOf(EMAIL_SEPARATOR)
   const domain = email.slice(separator + 1).toLowerCase()
 
-  if (separator < 1 || domain === "" || EMAIL_DOMAINS.includes(domain)) {
+  if (separator < 1 || KNOWN_DOMAINS.has(domain)) {
     return ""
   }
 

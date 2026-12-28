@@ -1,9 +1,9 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { changeEmailMutation } from "~/src/modules/account/use-cases/change-email"
 
 import { executeMutation } from "~/src/lib/testing/lib/query"
@@ -12,13 +12,9 @@ import { signInAs, signOut } from "~/src/lib/testing/lib/session"
 const HEADERS = new Headers()
 const CHANGE_EMAIL = { callbackURL: "/pl-PL/app", newEmail: "ada@example.com" }
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe("change-email", () => {
+describe("changeEmail", () => {
   it("changes the signed-in admin email and returns them to the page they started on", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN })
+    signInAs({ role: AUTH.ROLE.ADMIN })
     const changeEmail = vi.spyOn(auth.api, "changeEmail").mockResolvedValue({ status: true })
 
     await expect(executeMutation({ options: changeEmailMutation, variables: CHANGE_EMAIL })).resolves.toMatchObject({ status: true })

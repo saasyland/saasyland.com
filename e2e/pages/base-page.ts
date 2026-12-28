@@ -1,19 +1,24 @@
 import type { BrowserContext, Page, Response, Route } from "@playwright/test"
 import type { AnyRouter } from "@tanstack/react-router"
 
-import { IDLE_FALLBACK_DELAY_MS } from "~/src/modules/_core/constants/preload"
+import { PRELOAD } from "~/src/modules/_core/constants/preload"
 
 export const APP_NAVIGATION_WAIT_UNTIL = "domcontentloaded" as const
 
-export const RENDERED_LOCATION_KEY = "__e2eRenderedLocation"
+export const ROUTER_RECORD = {
+  LOCATION: "__e2eRenderedLocation",
+  PRELOADED_PAGES: "__e2ePreloadedPages",
+} as const
 
 const APP_READY_TIMEOUT_MS = 30_000
 
 // React's queue of boundaries to reveal: https://github.com/facebook/react/blob/v19.3.1/packages/react-dom-bindings/src/server/fizz-instruction-set/ReactDOMFizzInlineCompleteBoundary.js#L8
 const REACT_REVEAL_QUEUE = "$RB"
 
-export const recordRenderedLocations = (key: string): void => {
+export const recordRouter = ({ LOCATION, PRELOADED_PAGES }: typeof ROUTER_RECORD): void => {
   const created: { router?: AnyRouter } = {}
+  const pages: string[] = []
+  Reflect.set(globalThis, PRELOADED_PAGES, pages)
   Object.defineProperty(globalThis, "__TSR_ROUTER__", {
     configurable: true,
     get: () => created.router,
@@ -21,8 +26,19 @@ export const recordRenderedLocations = (key: string): void => {
     set: (router: AnyRouter) => {
       created.router = router
       router.subscribe("onRendered", ({ toLocation }) => {
-        Reflect.set(globalThis, key, toLocation.publicHref)
+        Reflect.set(globalThis, LOCATION, toLocation.publicHref)
       })
+      const { preloadRoute } = router
+      router.preloadRoute = async (options) => {
+        const loading = preloadRoute(options)
+        const matches = (await loading) ?? []
+
+        if (matches.every(({ status }) => status === "success")) {
+          pages.push(...matches.slice(-1).map(({ pathname }) => pathname.replace(/(?<=.)\/$/u, "")))
+        }
+
+        return loading
+      }
     },
   })
 }
@@ -32,24 +48,7 @@ const WEBKIT = "webkit"
 
 export const tabToLinksKey = (browserName: string): string => (browserName === WEBKIT && process.platform === MACOS ? "Alt+Tab" : "Tab")
 
-export const isPreloaded = ({ page, to }: { readonly page: Page; readonly to: string }): Promise<boolean> =>
-  page.evaluate((path) => {
-    const { __TSR_ROUTER__: router } = globalThis.window
-    if (router) {
-      const { pathname, search } = router.buildLocation({ to: path })
-
-      return router.matchRoutes(pathname, search).every(({ status }) => status === "success")
-    }
-
-    return false
-  }, to)
-
-interface PreloadWatch {
-  readonly count: () => Promise<number>
-  readonly finished: () => Promise<void>
-}
-
-export const watchPreloads = async (page: Page): Promise<PreloadWatch> => {
+export const watchPreloads = async (page: Page) => {
   const preloads = await page.evaluateHandle(() => {
     const { __TSR_ROUTER__: router } = globalThis.window
     if (router) {
@@ -81,6 +80,8 @@ export const watchPreloads = async (page: Page): Promise<PreloadWatch> => {
       preloads.evaluate(async (started) => {
         await Promise.all(started)
       }),
+
+    pagesSinceOpen: () => page.evaluate((key): unknown => Reflect.get(globalThis, key), ROUTER_RECORD.PRELOADED_PAGES),
   }
 }
 
@@ -98,7 +99,7 @@ export const waitUntilIdle = async (page: Page): Promise<void> => {
     }
 
     await idle.promise
-  }, IDLE_FALLBACK_DELAY_MS)
+  }, PRELOAD.IDLE_FALLBACK_DELAY_MS)
 }
 
 export const turnOnDataSaver = (): void => {
@@ -179,7 +180,7 @@ export class BasePage {
           )
         )
       },
-      { key: RENDERED_LOCATION_KEY, revealQueue: REACT_REVEAL_QUEUE },
+      { key: ROUTER_RECORD.LOCATION, revealQueue: REACT_REVEAL_QUEUE },
       { timeout: APP_READY_TIMEOUT_MS },
     )
   }

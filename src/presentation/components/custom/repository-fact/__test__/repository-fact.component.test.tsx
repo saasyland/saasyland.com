@@ -1,6 +1,6 @@
 import { type ReactNode, Suspense } from "react"
 
-import { API_BASE_PATH, API_ENDPOINT, API_ERROR_STATUS, API_LIMIT, RATE_LIMIT } from "@saasyland/stack/api"
+import { API_BASE_PATH, API_ENDPOINT, API_ERROR_STATUS, API_LIMIT, RATE_LIMIT as API_RATE_LIMIT } from "@saasyland/stack/api"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { act, render, screen } from "@testing-library/react"
 import { adminAc } from "better-auth/plugins/admin/access"
@@ -9,51 +9,38 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
 import { APP_STATEMENTS } from "~/src/integrations/better-auth/auth.access"
-import { R2_DELETE_KEYS_MAX } from "~/src/integrations/cloudflare-r2/r2.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { R2 } from "~/src/integrations/cloudflare-r2/r2.constants"
 import { appHostsForMode } from "~/src/integrations/cloudflare-workers/workers.hosts"
-import { QUERY_GC_TIME_MS, QUERY_STALE_TIME_MS, ROUTER_PRELOAD_STALE_TIME_MS } from "~/src/integrations/tanstack-query/query.constants"
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { QUERY } from "~/src/integrations/tanstack-query/query.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { CACHE_CONTROL, CACHE_CONTROL_HEADER, CONTENT_TYPE, ENVIRONMENT } from "~/src/modules/_core/constants/api"
-import { LOCAL_SERVER, TEST_SERVER_PORTS } from "~/src/modules/_core/constants/local-server"
-import { NAVIGATION_PENDING_MIN_MS, NAVIGATION_PENDING_MS } from "~/src/modules/_core/constants/navigation"
-import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/modules/_core/constants/preload"
+import { CLI } from "~/src/modules/_core/constants/cli"
+import { COURSE_PLATFORMS } from "~/src/modules/_core/constants/course-platforms"
+import { DEPLOY_SECRETS } from "~/src/modules/_core/constants/deploy-secrets"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
+import { FORMS_OF_ADDRESS } from "~/src/modules/_core/constants/forms-of-address"
+import { GIT_HOOKS } from "~/src/modules/_core/constants/git-hooks"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { LIVE_SITE } from "~/src/modules/_core/constants/live-site"
+import { LIVE_SITE_CHECKS } from "~/src/modules/_core/constants/live-site-checks"
+import { LOCAL_SERVER } from "~/src/modules/_core/constants/local-server"
+import { PAGE_TRANSITIONS } from "~/src/modules/_core/constants/page-transitions"
+import { PRELOAD } from "~/src/modules/_core/constants/preload"
+import { REFUND_TERMS } from "~/src/modules/_core/constants/refund-terms"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
-import { REFRESH_SCHEDULE_HOURS } from "~/src/modules/_core/constants/schedule"
-import { BUNDLE_PATH_PREFIX, IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_RECOVERY } from "~/src/modules/_core/constants/static-files"
-import { MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, SECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
+import { SCHEDULE } from "~/src/modules/_core/constants/schedule"
+import { STAR_COUNT } from "~/src/modules/_core/constants/star-count"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
+import { TIME } from "~/src/modules/_core/constants/time"
+import { TRANSLATIONS } from "~/src/modules/_core/constants/translations"
 import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
-import {
-  BUNDLE_ARCHIVE_EXTENSION,
-  BUNDLE_BINDING,
-  BUNDLE_CONTENT_TYPE,
-  BUNDLE_METADATA,
-  LICENSE_API_ENDPOINTS,
-  LICENSE_API_RETRY_AFTER_SECONDS,
-  LICENSE_CHECKOUT_FIELD,
-} from "~/src/modules/license/license.constants"
-import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
-import { PLAYBACK_TTL_SECONDS } from "~/src/modules/video/video.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
+import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
+import { VIDEO } from "~/src/modules/video/video.constants"
 
-import { AFFILIATE_PORTAL_URL, AFFILIATE_PROGRAM, AFFILIATE_TERMS } from "~/src/data/affiliates"
-import { OAUTH_PROVIDERS } from "~/src/data/auth"
-import { CLI_KEY_LINES, SCAFFOLD_TARGET } from "~/src/data/cli"
-import { ANGULARPROJECTS_ACCESS, REACTPROJECTS_ACCESS } from "~/src/data/marketing"
-import { REFUND_TERMS } from "~/src/data/refunds"
-import { STAR_COUNT_FETCH_TIMEOUT_MS } from "~/src/data/repository-stars"
-
-import { SECRET_PLACEHOLDER_WORDS } from "~/src/lib/deploy/deploy-secrets"
-import {
-  LIVE_SITE_CHECKS,
-  LIVE_SITE_CHECK_RETRY_DELAYS_MS,
-  LIVE_SITE_CHECK_RETRY_DELAY_MS,
-  MISSING_FILE_NAME,
-} from "~/src/lib/deploy/deployment"
-import { COMMIT_EMOJIS } from "~/src/lib/git-hooks/commit-rules"
-import { FORMS_OF_ADDRESS } from "~/src/lib/translations/forms-of-address"
-import { POLISH_GLOSSARY } from "~/src/lib/translations/glossary-terms"
-import { NO_BREAK_SPACES } from "~/src/lib/translations/no-break-spaces"
-import { VERSION_CONNECTORS } from "~/src/lib/translations/package-versions"
+import { polishGlossary } from "~/src/lib/translations/glossary-terms"
 
 import { tableRows } from "~/src/presentation/components/custom/repository-fact/__test__/fixtures/repository-table"
 import { RepositoryFact } from "~/src/presentation/components/custom/repository-fact/repository-fact"
@@ -63,19 +50,19 @@ import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
 import { TEST_COURSE_LICENSE, TEST_LICENSE, TEST_LICENSED_ACCOUNT } from "~/e2e/data/licenses"
 import { ROUTES } from "~/src/routes"
 
-const renderInLocale = ({ children, locale }: { readonly children: ReactNode; readonly locale: SupportedLocale }) =>
+const renderInLocale = ({ children, locale }: { readonly children: ReactNode; readonly locale: I18n["locale"] }) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <IntlProvider locale={locale} messages={{}} timeZone="UTC">
+      <IntlProvider locale={locale} messages={{}} timeZone={I18N.DEFAULT_TIMEZONE}>
         <div data-testid="fact">{children}</div>
       </IntlProvider>
     </QueryClientProvider>,
   )
 
 const inUnit = ({ unit, value }: { readonly unit: string; readonly value: number }): string =>
-  new Intl.NumberFormat("en-US", { style: "unit", unit, unitDisplay: "long" }).format(value)
+  new Intl.NumberFormat(I18N.SUPPORTED_LOCALE.EN_US, { style: "unit", unit, unitDisplay: "long" }).format(value)
 
-const englishList = (words: readonly string[]): string => new Intl.ListFormat("en-US").format(words)
+const englishList = (words: readonly string[]): string => new Intl.ListFormat(I18N.SUPPORTED_LOCALE.EN_US).format(words)
 
 const listItems = (): (string | null)[] => screen.getAllByRole("listitem").map((item) => item.textContent)
 
@@ -88,61 +75,69 @@ describe("RepositoryFact of a table loaded on demand", () => {
             <RepositoryFact name="polishContextTerms" />
           </Suspense>
         ),
-        locale: "en-US",
+        locale: I18N.SUPPORTED_LOCALE.EN_US,
       })
       await import("~/.source/repository-facts/glossary")
     })
 
-    expect(screen.getByTestId("fact")).toHaveTextContent(englishList(POLISH_GLOSSARY.contextTerms))
+    expect(screen.getByTestId("fact")).toHaveTextContent(englishList(polishGlossary.contextTerms))
   })
 })
 
-describe("RepositoryFact", () => {
-  it.each(["en-US", "de-DE"] as const)("prints a measured repository count formatted for %s", (locale) => {
-    renderInLocale({
-      children: (
-        <>
-          <RepositoryFact name="testFiles" /> test files
-        </>
-      ),
-      locale,
-    })
+describe(RepositoryFact, () => {
+  it.each([I18N.SUPPORTED_LOCALE.EN_US, I18N.SUPPORTED_LOCALE.DE_DE] as const)(
+    "prints a measured repository count formatted for %s",
+    (locale) => {
+      renderInLocale({
+        children: (
+          <>
+            <RepositoryFact name="testFiles" /> test files
+          </>
+        ),
+        locale,
+      })
 
-    const count = screen.getByText(new Intl.NumberFormat(locale).format(REPOSITORY_FACTS.testFiles))
+      const count = screen.getByText(new Intl.NumberFormat(locale).format(REPOSITORY_FACTS.testFiles))
 
-    expect(count).toHaveClass("whitespace-nowrap")
-    expect(count.parentElement).toHaveTextContent(`${new Intl.NumberFormat(locale).format(REPOSITORY_FACTS.testFiles)} test files`)
-  })
+      expect(count).toHaveClass("whitespace-nowrap")
+      expect(count.parentElement).toHaveTextContent(`${new Intl.NumberFormat(locale).format(REPOSITORY_FACTS.testFiles)} test files`)
+    },
+  )
 
-  it.each(["en-US", "pl-PL", "ja-JP"] as const)("prints a duration in the unit the page names for %s", (locale) => {
-    renderInLocale({ children: <RepositoryFact name="signedMediaHours" unit="hour" />, locale })
+  it.each([I18N.SUPPORTED_LOCALE.EN_US, I18N.SUPPORTED_LOCALE.PL_PL, I18N.SUPPORTED_LOCALE.JA_JP] as const)(
+    "prints a duration in the unit the page names for %s",
+    (locale) => {
+      renderInLocale({ children: <RepositoryFact name="signedMediaHours" unit="hour" />, locale })
 
-    expect(screen.getByTestId("fact")).toHaveTextContent(
-      new Intl.NumberFormat(locale, { style: "unit", unit: "hour", unitDisplay: "long" }).format(PLAYBACK_TTL_SECONDS / SECONDS_PER_HOUR),
-    )
-  })
+      expect(screen.getByTestId("fact")).toHaveTextContent(
+        new Intl.NumberFormat(locale, { style: "unit", unit: "hour", unitDisplay: "long" }).format(
+          VIDEO.PLAYBACK.TTL_SECONDS / TIME.SECONDS_PER_HOUR,
+        ),
+      )
+    },
+  )
 
   it("prints a percentage with the locale's percent sign", () => {
-    renderInLocale({ children: <RepositoryFact name="coverageThreshold" unit="percent" />, locale: "fr-FR" })
+    renderInLocale({ children: <RepositoryFact name="coverageThreshold" unit="percent" />, locale: I18N.SUPPORTED_LOCALE.FR_FR })
 
     expect(screen.getByTestId("fact").textContent).toBe(
-      new Intl.NumberFormat("fr-FR", { style: "unit", unit: "percent" }).format(REPOSITORY_FACTS.coverageThreshold),
+      new Intl.NumberFormat(I18N.SUPPORTED_LOCALE.FR_FR, { style: "unit", unit: "percent" }).format(REPOSITORY_FACTS.coverageThreshold),
     )
   })
 
   it("prints a text fact as code", () => {
-    renderInLocale({ children: <RepositoryFact name="nodeVersion" />, locale: "en-US" })
+    renderInLocale({ children: <RepositoryFact name="nodeVersion" />, locale: I18N.SUPPORTED_LOCALE.EN_US })
 
     expect(screen.getByText(REPOSITORY_FACTS.nodeVersion).tagName).toBe("CODE")
   })
 
   it("prints the content type that every HTML page is sent with, charset included", () => {
-    renderInLocale({ children: <RepositoryFact name="htmlContentType" />, locale: "en-US" })
+    renderInLocale({ children: <RepositoryFact name="htmlContentType" />, locale: I18N.SUPPORTED_LOCALE.EN_US })
 
-    expect(screen.getByTestId("fact")).toHaveTextContent(withUtf8Charset(CONTENT_TYPE.HTML))
+    expect(screen.getByTestId("fact")).toHaveTextContent(withUtf8Charset(HTTP.CONTENT_TYPE.HTML))
   })
 
-  it.each(["en-US", "ja-JP"] as const)("prints a list fact as a %s list of code", (locale) => {
+  it.each([I18N.SUPPORTED_LOCALE.EN_US, I18N.SUPPORTED_LOCALE.JA_JP] as const)("prints a list fact as a %s list of code", (locale) => {
     renderInLocale({ children: <RepositoryFact name="supportedLocales" />, locale })
 
     expect(screen.getByTestId("fact").querySelectorAll("code")).toHaveLength(I18N.SUPPORTED_LOCALES.length)
@@ -166,16 +161,18 @@ describe("RepositoryFact of limits, lifetimes and commands", () => {
           </li>
         </ul>
       ),
-      locale: "en-US",
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
     })
 
     expect(listItems()).toStrictEqual([
-      ...[QUERY_STALE_TIME_MS, QUERY_GC_TIME_MS].map((milliseconds) =>
-        new Intl.NumberFormat("en-US", { style: "unit", unit: "minute", unitDisplay: "long" }).format(
-          milliseconds / MILLISECONDS_PER_MINUTE,
+      ...[QUERY.STALE_TIME_MS, QUERY.GC_TIME_MS].map((milliseconds) =>
+        new Intl.NumberFormat(I18N.SUPPORTED_LOCALE.EN_US, { style: "unit", unit: "minute", unitDisplay: "long" }).format(
+          milliseconds / TIME.MILLISECONDS_PER_MINUTE,
         ),
       ),
-      new Intl.NumberFormat("en-US", { style: "unit", unit: "millisecond", unitDisplay: "short" }).format(ROUTER_PRELOAD_STALE_TIME_MS),
+      new Intl.NumberFormat(I18N.SUPPORTED_LOCALE.EN_US, { style: "unit", unit: "millisecond", unitDisplay: "short" }).format(
+        QUERY.ROUTER_PRELOAD_STALE_TIME_MS,
+      ),
     ])
   })
 
@@ -197,14 +194,14 @@ describe("RepositoryFact of limits, lifetimes and commands", () => {
           </li>
         </ul>
       ),
-      locale: "en-US",
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
     })
 
     expect(listItems()).toStrictEqual([
-      inUnit({ unit: "second", value: STAR_COUNT_FETCH_TIMEOUT_MS / MILLISECONDS_PER_SECOND }),
-      inUnit({ unit: "hour", value: REFRESH_SCHEDULE_HOURS }),
-      String(LIVE_SITE_CHECK_RETRY_DELAYS_MS.length),
-      inUnit({ unit: "second", value: LIVE_SITE_CHECK_RETRY_DELAY_MS / MILLISECONDS_PER_SECOND }),
+      inUnit({ unit: "second", value: STAR_COUNT.FETCH_TIMEOUT_MS / TIME.MILLISECONDS_PER_SECOND }),
+      inUnit({ unit: "hour", value: SCHEDULE.REFRESH.HOURS }),
+      String(LIVE_SITE.RETRY_DELAYS_MS.length),
+      inUnit({ unit: "second", value: LIVE_SITE.RETRY_DELAY_MS / TIME.MILLISECONDS_PER_SECOND }),
     ])
   })
 
@@ -223,13 +220,15 @@ describe("RepositoryFact of limits, lifetimes and commands", () => {
           </li>
         </ul>
       ),
-      locale: "en-US",
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
     })
 
     expect(listItems()).toStrictEqual([
-      String(RATE_LIMIT.REQUESTS_PER_ADDRESS),
-      String(RATE_LIMIT.REQUESTS_PER_LICENSE_KEY),
-      new Intl.NumberFormat("en-US", { style: "unit", unit: "second", unitDisplay: "long" }).format(LICENSE_API_RETRY_AFTER_SECONDS),
+      String(API_RATE_LIMIT.REQUESTS_PER_ADDRESS),
+      String(API_RATE_LIMIT.REQUESTS_PER_LICENSE_KEY),
+      new Intl.NumberFormat(I18N.SUPPORTED_LOCALE.EN_US, { style: "unit", unit: "second", unitDisplay: "long" }).format(
+        LICENSE.API.RETRY_AFTER_SECONDS,
+      ),
     ])
   })
 
@@ -245,22 +244,25 @@ describe("RepositoryFact of limits, lifetimes and commands", () => {
           </li>
         </ul>
       ),
-      locale: "en-US",
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
     })
 
-    expect(listItems()).toStrictEqual([new Intl.ListFormat("en-US").format(CLI_KEY_LINES.map(({ command }) => command)), SCAFFOLD_TARGET])
+    expect(listItems()).toStrictEqual([
+      new Intl.ListFormat(I18N.SUPPORTED_LOCALE.EN_US).format(CLI.KEY_LINES.map(({ command }) => command)),
+      `${CLI.RELEASE.SPEC} ${CLI.COMMAND.INIT} ${CLI.SCAFFOLD.DIR}`,
+    ])
   })
 
   it("prints the most keys one R2 delete takes, which the cleanup after a delete splits its keys by", () => {
-    renderInLocale({ children: <RepositoryFact name="r2DeleteKeysMax" />, locale: "en-US" })
+    renderInLocale({ children: <RepositoryFact name="r2DeleteKeysMax" />, locale: I18N.SUPPORTED_LOCALE.EN_US })
 
-    expect(screen.getByTestId("fact")).toHaveTextContent(new Intl.NumberFormat("en-US").format(R2_DELETE_KEYS_MAX))
+    expect(screen.getByTestId("fact")).toHaveTextContent(new Intl.NumberFormat(I18N.SUPPORTED_LOCALE.EN_US).format(R2.DELETE_KEYS_MAX))
   })
 
   it("prints the per-recipient email limit that the server-only rate limiter applies", () => {
-    renderInLocale({ children: <RepositoryFact name="recipientEmailsPerHour" />, locale: "en-US" })
+    renderInLocale({ children: <RepositoryFact name="recipientEmailsPerHour" />, locale: I18N.SUPPORTED_LOCALE.EN_US })
 
-    expect(screen.getByTestId("fact")).toHaveTextContent(String(RATE_LIMITS.RECIPIENT_EMAILS.max))
+    expect(screen.getByTestId("fact")).toHaveTextContent(String(RATE_LIMIT.LIMITS.RECIPIENT_EMAILS.max))
   })
 })
 
@@ -270,7 +272,7 @@ describe("email link facts", () => {
     { name: "resendCooldownSeconds", text: "60 seconds", unit: "second" },
     { name: "verificationPollSeconds", text: "5 seconds", unit: "second" },
   ] as const)("prints $name, which the email links and the verify page use, as $text", ({ name, text, unit }) => {
-    renderInLocale({ children: <RepositoryFact name={name} unit={unit} />, locale: "en-US" })
+    renderInLocale({ children: <RepositoryFact name={name} unit={unit} />, locale: I18N.SUPPORTED_LOCALE.EN_US })
 
     expect(screen.getByTestId("fact")).toHaveTextContent(text)
   })
@@ -278,63 +280,78 @@ describe("email link facts", () => {
 
 describe("cache policy facts", () => {
   it.each([
-    { name: "cacheControlHourly", policy: CACHE_CONTROL.HOURLY },
-    { name: "cacheControlImmutable", policy: CACHE_CONTROL.IMMUTABLE },
-    { name: "cacheControlNoStore", policy: CACHE_CONTROL.NO_STORE },
-    { name: "cacheControlPrivate", policy: CACHE_CONTROL.PRIVATE },
-    { name: "cacheControlPrivateImmutable", policy: CACHE_CONTROL.PRIVATE_IMMUTABLE },
-    { name: "cacheControlRevalidate", policy: CACHE_CONTROL.REVALIDATE },
+    { name: "cacheControlHourly", policy: HTTP.CACHE_CONTROL.HOURLY },
+    { name: "cacheControlImmutable", policy: HTTP.CACHE_CONTROL.IMMUTABLE },
+    { name: "cacheControlNoStore", policy: HTTP.CACHE_CONTROL.NO_STORE },
+    { name: "cacheControlPrivate", policy: HTTP.CACHE_CONTROL.PRIVATE },
+    { name: "cacheControlPrivateImmutable", policy: HTTP.CACHE_CONTROL.PRIVATE_IMMUTABLE },
+    { name: "cacheControlRevalidate", policy: HTTP.CACHE_CONTROL.REVALIDATE },
   ] as const)("prints $name as the header line the responses send, $policy", ({ name, policy }) => {
-    renderInLocale({ children: <RepositoryFact name={name} />, locale: "en-US" })
+    renderInLocale({ children: <RepositoryFact name={name} />, locale: I18N.SUPPORTED_LOCALE.EN_US })
 
-    expect(screen.getByTestId("fact")).toHaveTextContent(`${CACHE_CONTROL_HEADER}: ${policy}`)
+    expect(screen.getByTestId("fact")).toHaveTextContent(`${HTTP.HEADER.CACHE_CONTROL}: ${policy}`)
   })
 })
 
-describe("RepositoryTable", () => {
+describe(RepositoryTable, () => {
   it("prints the application statements under the page's column names", () => {
-    renderInLocale({ children: <RepositoryTable columns={["Resource", "Actions"]} name="appStatements" />, locale: "en-US" })
+    renderInLocale({
+      children: <RepositoryTable columns={["Resource", "Actions"]} name="appStatements" />,
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
+    })
 
     expect(screen.getAllByRole("columnheader").map((header) => header.textContent)).toStrictEqual(["Resource", "Actions"])
     expect(tableRows().slice(1)).toStrictEqual(
-      Object.entries(APP_STATEMENTS).map(([resource, actions]) => [resource, new Intl.ListFormat("en-US").format(actions)]),
+      Object.entries(APP_STATEMENTS).map(([resource, actions]) => [
+        resource,
+        new Intl.ListFormat(I18N.SUPPORTED_LOCALE.EN_US).format(actions),
+      ]),
     )
   })
 
   it("prints the Better Auth statements granted to admins", () => {
-    renderInLocale({ children: <RepositoryTable columns={["Resource", "Actions"]} name="adminStatements" />, locale: "en-US" })
+    renderInLocale({
+      children: <RepositoryTable columns={["Resource", "Actions"]} name="adminStatements" />,
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
+    })
 
     expect(tableRows().slice(1)).toStrictEqual(
-      Object.entries(adminAc.statements).map(([resource, actions]) => [resource, new Intl.ListFormat("en-US").format(actions)]),
+      Object.entries(adminAc.statements).map(([resource, actions]) => [
+        resource,
+        new Intl.ListFormat(I18N.SUPPORTED_LOCALE.EN_US).format(actions),
+      ]),
     )
   })
 
   it("prints the commit types with the emoji the commit hook adds", () => {
-    renderInLocale({ children: <RepositoryTable columns={["Type", "Emoji"]} name="commitTypes" />, locale: "en-US" })
+    renderInLocale({ children: <RepositoryTable columns={["Type", "Emoji"]} name="commitTypes" />, locale: I18N.SUPPORTED_LOCALE.EN_US })
 
-    expect(tableRows().slice(1)).toStrictEqual(Object.entries(COMMIT_EMOJIS))
+    expect(tableRows().slice(1)).toStrictEqual(Object.entries(GIT_HOOKS.COMMIT_EMOJIS))
   })
 
   it("prints every CLI licence API endpoint the site serves with its success statuses and error codes", () => {
-    renderInLocale({ children: <RepositoryTable columns={["Request", "Success", "Errors"]} name="cliApiEndpoints" />, locale: "en-US" })
+    renderInLocale({
+      children: <RepositoryTable columns={["Request", "Success", "Errors"]} name="cliApiEndpoints" />,
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
+    })
 
     expect(screen.getAllByRole("columnheader").map((header) => header.textContent)).toStrictEqual(["Request", "Success", "Errors"])
     expect(tableRows().slice(1)).toStrictEqual(
-      LICENSE_API_ENDPOINTS.map((name) => API_ENDPOINT[name]).map(({ errors, method, route, statuses }) => [
+      LICENSE.API.ENDPOINTS.map((name) => API_ENDPOINT[name]).map(({ errors, method, route, statuses }) => [
         `${method} ${API_BASE_PATH}${route}`,
-        new Intl.ListFormat("en-US").format(statuses.map(String)),
-        new Intl.ListFormat("en-US").format(errors),
+        new Intl.ListFormat(I18N.SUPPORTED_LOCALE.EN_US).format(statuses.map(String)),
+        new Intl.ListFormat(I18N.SUPPORTED_LOCALE.EN_US).format(errors),
       ]),
     )
   })
 
   it("prints the HTTP status of every error those endpoints answer with, and only those", () => {
-    renderInLocale({ children: <RepositoryTable columns={["Code", "Status"]} name="cliApiErrors" />, locale: "en-US" })
+    renderInLocale({ children: <RepositoryTable columns={["Code", "Status"]} name="cliApiErrors" />, locale: I18N.SUPPORTED_LOCALE.EN_US })
 
     const rows = tableRows().slice(1)
 
     expect(rows).toStrictEqual(
-      [...new Set(LICENSE_API_ENDPOINTS.flatMap((name) => API_ENDPOINT[name].errors))].map((code) => [
+      [...new Set(LICENSE.API.ENDPOINTS.flatMap((name) => API_ENDPOINT[name].errors))].map((code) => [
         code,
         String(API_ERROR_STATUS[code]),
       ]),
@@ -342,7 +359,10 @@ describe("RepositoryTable", () => {
   })
 
   it("prints every seeded account with its role and the tier of its licence", () => {
-    renderInLocale({ children: <RepositoryTable columns={["Email", "Role", "Licence"]} name="seededAccounts" />, locale: "en-US" })
+    renderInLocale({
+      children: <RepositoryTable columns={["Email", "Role", "Licence"]} name="seededAccounts" />,
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
+    })
 
     expect(tableRows().slice(1)).toStrictEqual([
       ...TEST_ACCOUNTS.map(({ email, role }) => [email, role, ""]),
@@ -354,31 +374,36 @@ describe("RepositoryTable", () => {
   it("prints the marks that take a no-break space in every locale", () => {
     const columns = ["Locale", "Before", "After"]
 
-    renderInLocale({ children: <RepositoryTable columns={columns} name="noBreakSpaces" />, locale: "en-US" })
+    renderInLocale({ children: <RepositoryTable columns={columns} name="noBreakSpaces" />, locale: I18N.SUPPORTED_LOCALE.EN_US })
 
     expect(tableRows().slice(1)).toStrictEqual(
       I18N.SUPPORTED_LOCALES.map((locale) => [
         locale,
-        englishList(NO_BREAK_SPACES[locale].before),
-        englishList(NO_BREAK_SPACES[locale].after),
+        englishList(TRANSLATIONS.NO_BREAK_SPACES[locale].before),
+        englishList(TRANSLATIONS.NO_BREAK_SPACES[locale].after),
       ]),
     )
   })
 
   it("prints the words that may stand between a package and its version in every locale", () => {
-    renderInLocale({ children: <RepositoryTable columns={["Locale", "Between"]} name="versionConnectors" />, locale: "en-US" })
+    renderInLocale({
+      children: <RepositoryTable columns={["Locale", "Between"]} name="versionConnectors" />,
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
+    })
 
-    expect(tableRows().slice(1)).toStrictEqual(I18N.SUPPORTED_LOCALES.map((locale) => [locale, englishList(VERSION_CONNECTORS[locale])]))
+    expect(tableRows().slice(1)).toStrictEqual(
+      I18N.SUPPORTED_LOCALES.map((locale) => [locale, englishList(TRANSLATIONS.VERSION_CONNECTORS[locale])]),
+    )
   })
 
   it("prints the sentence-final marks of each group of locales that share them", () => {
     const columns = ["Locales", "Statement", "Question", "Exclamation"]
 
-    renderInLocale({ children: <RepositoryTable columns={columns} name="sentenceEndings" />, locale: "en-US" })
+    renderInLocale({ children: <RepositoryTable columns={columns} name="sentenceEndings" />, locale: I18N.SUPPORTED_LOCALE.EN_US })
 
     expect(tableRows().slice(1)).toStrictEqual([
-      [englishList(I18N.SUPPORTED_LOCALES.filter((locale) => locale !== "ja-JP")), ".", "?", "!"],
-      ["ja-JP", "。", "？", "！"],
+      [englishList(I18N.SUPPORTED_LOCALES.filter((locale) => locale !== I18N.SUPPORTED_LOCALE.JA_JP)), ".", "?", "!"],
+      [I18N.SUPPORTED_LOCALE.JA_JP, "。", "？", "！"],
     ])
   })
 
@@ -393,7 +418,7 @@ describe("RepositoryTable", () => {
       "Clause openers",
     ]
 
-    renderInLocale({ children: <RepositoryTable columns={columns} name="formsOfAddress" />, locale: "en-US" })
+    renderInLocale({ children: <RepositoryTable columns={columns} name="formsOfAddress" />, locale: I18N.SUPPORTED_LOCALE.EN_US })
 
     expect(screen.getAllByRole("columnheader").map((header) => header.textContent)).toStrictEqual(columns)
     expect(tableRows().slice(1)).toStrictEqual(
@@ -436,26 +461,31 @@ describe("CLI template bundles", () => {
           </li>
         </ul>
       ),
-      locale: "en-US",
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
     })
 
     expect(listItems()).toStrictEqual([
-      new Intl.NumberFormat("en-US", { style: "unit", unit: "second", unitDisplay: "long" }).format(API_LIMIT.BUNDLE_URL_TTL_SECONDS),
-      `${BUNDLE_PATH_PREFIX}/<expiry>.<signature>/<version>${BUNDLE_ARCHIVE_EXTENSION}`,
-      `<version>${BUNDLE_ARCHIVE_EXTENSION}`,
-      BUNDLE_CONTENT_TYPE,
-      BUNDLE_METADATA.SHA256,
+      new Intl.NumberFormat(I18N.SUPPORTED_LOCALE.EN_US, { style: "unit", unit: "second", unitDisplay: "long" }).format(
+        API_LIMIT.BUNDLE_URL_TTL_SECONDS,
+      ),
+      `${STATIC_FILES.PATH_PREFIX.BUNDLE}/<expiry>.<signature>/<version>${LICENSE.BUNDLE.ARCHIVE_EXTENSION}`,
+      `<version>${LICENSE.BUNDLE.ARCHIVE_EXTENSION}`,
+      LICENSE.BUNDLE.CONTENT_TYPE,
+      LICENSE.BUNDLE.METADATA.SHA256,
     ])
   })
 
   it("prints the BUNDLES bucket of every environment from cloudflare.config.ts", async () => {
     const { bucketName } = await import("~/src/integrations/cloudflare-workers/workers.config")
-    renderInLocale({ children: <RepositoryTable columns={["Environment", "Bucket"]} name="cliBundleBuckets" />, locale: "en-US" })
+    renderInLocale({
+      children: <RepositoryTable columns={["Environment", "Bucket"]} name="cliBundleBuckets" />,
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
+    })
 
     const rows = tableRows().slice(1)
-    const expected = rows.map(([environment = ""]) => [environment, bucketName({ binding: BUNDLE_BINDING, mode: environment })])
+    const expected = rows.map(([environment = ""]) => [environment, bucketName({ binding: LICENSE.BUNDLE.BINDING, mode: environment })])
 
-    expect(new Set(rows.map(([environment]) => environment))).toStrictEqual(new Set(Object.values(ENVIRONMENT)))
+    expect(new Set(rows.map(([environment]) => environment))).toStrictEqual(new Set(Object.values(ENVIRONMENT.NAME)))
     expect(rows).toStrictEqual(expected)
   })
 })
@@ -476,16 +506,16 @@ describe("OAuth callbacks", () => {
           </li>
         </ul>
       ),
-      locale: "en-US",
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
     })
 
     const callback = `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.CALLBACK}`
-    const list = new Intl.ListFormat("en-US")
+    const list = new Intl.ListFormat(I18N.SUPPORTED_LOCALE.EN_US)
 
     expect(listItems()).toStrictEqual([
       `${callback}/<provider>`,
-      list.format(OAUTH_PROVIDERS.map(({ id }) => `${callback}/${id}`)),
-      list.format(OAUTH_PROVIDERS.map(({ id }) => `https://<host>${callback}/${id}`)),
+      list.format(AUTH.OAUTH.PROVIDERS.map(({ id }) => `${callback}/${id}`)),
+      list.format(AUTH.OAUTH.PROVIDERS.map(({ id }) => `https://<host>${callback}/${id}`)),
     ])
   })
 
@@ -501,11 +531,11 @@ describe("OAuth callbacks", () => {
           </li>
         </ul>
       ),
-      locale: "en-US",
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
     })
 
     expect(listItems()).toStrictEqual([
-      new Intl.ListFormat("en-US").format(OAUTH_PROVIDERS.map(({ id }) => id)),
+      new Intl.ListFormat(I18N.SUPPORTED_LOCALE.EN_US).format(AUTH.OAUTH.PROVIDERS.map(({ id }) => id)),
       `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_SOCIAL}`,
     ])
   })
@@ -527,22 +557,22 @@ describe("deploy checks", () => {
           </li>
         </ul>
       ),
-      locale: "en-US",
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
     })
 
     expect(listItems()).toStrictEqual([
       englishList(["AUTH_GITHUB_CLIENT_ID", "AUTH_GOOGLE_CLIENT_ID"]),
       englishList(["[…]", "<…>", "{{…}}"]),
-      englishList(SECRET_PLACEHOLDER_WORDS),
+      englishList(DEPLOY_SECRETS.PLACEHOLDER.WORDS),
     ])
   })
 })
 
 describe("live site checks", () => {
   it("names every path the live site check expects an answer from once, though it starts a sign-in there for each provider", () => {
-    renderInLocale({ children: <RepositoryFact name="liveSiteCheckPaths" />, locale: "en-US" })
+    renderInLocale({ children: <RepositoryFact name="liveSiteCheckPaths" />, locale: I18N.SUPPORTED_LOCALE.EN_US })
 
-    const paths = LIVE_SITE_CHECKS.filter(({ status }) => status === undefined).map(({ path }) => path)
+    const paths = LIVE_SITE_CHECKS.filter((check) => !("status" in check)).map(({ path }) => path)
     const printed = [...screen.getByTestId("fact").querySelectorAll("code")].map((code) => code.textContent)
 
     expect(printed).toStrictEqual([...new Set(paths)])
@@ -550,11 +580,11 @@ describe("live site checks", () => {
   })
 
   it("names apart the files that no build writes, which the live site check expects to be missing", () => {
-    renderInLocale({ children: <RepositoryFact name="liveSiteMissingFilePaths" />, locale: "en-US" })
+    renderInLocale({ children: <RepositoryFact name="liveSiteMissingFilePaths" />, locale: I18N.SUPPORTED_LOCALE.EN_US })
 
     const printed = [...screen.getByTestId("fact").querySelectorAll("code")].map((code) => code.textContent)
 
-    expect(printed).toStrictEqual(IMMUTABLE_FILE_PATH_PREFIXES.map((prefix) => `${prefix}${MISSING_FILE_NAME}`))
+    expect(printed).toStrictEqual(STATIC_FILES.IMMUTABLE_PATH_PREFIXES.map((prefix) => `${prefix}${LIVE_SITE.MISSING_FILE_NAME}`))
   })
 
   it("prints how often and how far apart a page asks again for a file that failed to load", () => {
@@ -569,58 +599,64 @@ describe("live site checks", () => {
           </li>
         </ul>
       ),
-      locale: "en-US",
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
     })
 
     expect(listItems()).toStrictEqual([
-      String(MISSING_FILE_RECOVERY.retries),
-      inUnit({ unit: "second", value: MISSING_FILE_RECOVERY.retryDelay / MILLISECONDS_PER_SECOND }),
+      String(STATIC_FILES.MISSING_FILE_RECOVERY.retries),
+      inUnit({ unit: "second", value: STATIC_FILES.MISSING_FILE_RECOVERY.retryDelay / TIME.MILLISECONDS_PER_SECOND }),
     ])
   })
 })
 
 describe("local test servers", () => {
   it.each([
-    { name: "testServerFirstPort", port: TEST_SERVER_PORTS.FIRST },
-    { name: "testServerLastPort", port: TEST_SERVER_PORTS.LAST },
+    { name: "testServerFirstPort", port: LOCAL_SERVER.TEST_PORTS.FIRST },
+    { name: "testServerLastPort", port: LOCAL_SERVER.TEST_PORTS.LAST },
   ] as const)("prints $name as a port, without the digit grouping of a number", ({ name, port }) => {
-    renderInLocale({ children: <RepositoryFact name={name} />, locale: "en-US" })
+    renderInLocale({ children: <RepositoryFact name={name} />, locale: I18N.SUPPORTED_LOCALE.EN_US })
 
     expect(screen.getByTestId("fact")).toContainHTML(`<code>${port}</code>`)
-    expect(appHostsForMode(ENVIRONMENT.TEST)).toContain(`${LOCAL_SERVER.HOST}:${port}`)
+    expect(appHostsForMode(ENVIRONMENT.NAME.TEST)).toContain(`${LOCAL_SERVER.ADDRESS.HOST}:${port}`)
   })
 })
 
 describe("licence refund terms", () => {
-  it.each(["en-US", "de-DE", "uk-UA"] as const)("prints the refund period in days for %s, from the refund terms", (locale) => {
-    renderInLocale({ children: <RepositoryFact name="refundWithdrawalDays" unit="day" />, locale })
+  it.each([I18N.SUPPORTED_LOCALE.EN_US, I18N.SUPPORTED_LOCALE.DE_DE, I18N.SUPPORTED_LOCALE.UK_UA] as const)(
+    "prints the refund period in days for %s, from the refund terms",
+    (locale) => {
+      renderInLocale({ children: <RepositoryFact name="refundWithdrawalDays" unit="day" />, locale })
 
-    expect(screen.getByTestId("fact")).toHaveTextContent(
-      new Intl.NumberFormat(locale, { style: "unit", unit: "day", unitDisplay: "long" }).format(REFUND_TERMS.WITHDRAWAL_DAYS),
-    )
-  })
+      expect(screen.getByTestId("fact")).toHaveTextContent(
+        new Intl.NumberFormat(locale, { style: "unit", unit: "day", unitDisplay: "long" }).format(REFUND_TERMS.WITHDRAWAL_DAYS),
+      )
+    },
+  )
 
   it("prints the days a refund for a withdrawal is due within, from the refund terms", () => {
-    renderInLocale({ children: <RepositoryFact name="refundReimbursementDays" unit="day" />, locale: "en-US" })
+    renderInLocale({ children: <RepositoryFact name="refundReimbursementDays" unit="day" />, locale: I18N.SUPPORTED_LOCALE.EN_US })
 
     expect(screen.getByTestId("fact")).toHaveTextContent(`${REFUND_TERMS.REIMBURSEMENT_DAYS} days`)
   })
 
   it("prints the slug of the checkout's consent field as code", () => {
-    renderInLocale({ children: <RepositoryFact name="licenseWithdrawalConsentField" />, locale: "en-US" })
+    renderInLocale({ children: <RepositoryFact name="licenseWithdrawalConsentField" />, locale: I18N.SUPPORTED_LOCALE.EN_US })
 
-    expect(screen.getByText(LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT).tagName).toBe("CODE")
+    expect(screen.getByText(LICENSE.CHECKOUT_FIELD.WITHDRAWAL_CONSENT).tagName).toBe("CODE")
   })
 })
 
 describe("affiliate terms", () => {
-  it.each(["en-US", "pl-PL"] as const)("prints the commission hold in days for %s, from the affiliate terms", (locale) => {
-    renderInLocale({ children: <RepositoryFact name="affiliateHoldDays" unit="day" />, locale })
+  it.each([I18N.SUPPORTED_LOCALE.EN_US, I18N.SUPPORTED_LOCALE.PL_PL] as const)(
+    "prints the commission hold in days for %s, from the affiliate terms",
+    (locale) => {
+      renderInLocale({ children: <RepositoryFact name="affiliateHoldDays" unit="day" />, locale })
 
-    expect(screen.getByTestId("fact")).toHaveTextContent(
-      new Intl.NumberFormat(locale, { style: "unit", unit: "day", unitDisplay: "long" }).format(AFFILIATE_TERMS.HOLD_DAYS),
-    )
-  })
+      expect(screen.getByTestId("fact")).toHaveTextContent(
+        new Intl.NumberFormat(locale, { style: "unit", unit: "day", unitDisplay: "long" }).format(AFFONSO.TERMS.HOLD_DAYS),
+      )
+    },
+  )
 
   it("prints the programme's status, commission, cookie duration, payout, partner portal and referral parameters, from the code", () => {
     renderInLocale({
@@ -649,35 +685,38 @@ describe("affiliate terms", () => {
           </li>
         </ul>
       ),
-      locale: "en-US",
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
     })
 
     expect(listItems()).toStrictEqual([
-      AFFILIATE_PROGRAM,
-      new Intl.NumberFormat("en-US", { style: "unit", unit: "percent" }).format(AFFILIATE_TERMS.COMMISSION_PERCENT),
-      inUnit({ unit: "day", value: AFFILIATE_TERMS.COOKIE_DAYS }),
-      new Intl.NumberFormat("en-US", {
-        currency: AFFILIATE_TERMS.PAYOUT_CURRENCY,
+      AFFONSO.PROGRAM,
+      new Intl.NumberFormat(I18N.SUPPORTED_LOCALE.EN_US, { style: "unit", unit: "percent" }).format(AFFONSO.TERMS.COMMISSION_PERCENT),
+      inUnit({ unit: "day", value: AFFONSO.TERMS.COOKIE_DAYS }),
+      new Intl.NumberFormat(I18N.SUPPORTED_LOCALE.EN_US, {
+        currency: AFFONSO.TERMS.PAYOUT_CURRENCY,
         style: "currency",
         trailingZeroDisplay: "stripIfInteger",
-      }).format(AFFILIATE_TERMS.MINIMUM_PAYOUT),
-      AFFILIATE_TERMS.PAYOUT_CURRENCY,
-      AFFILIATE_PORTAL_URL,
+      }).format(AFFONSO.TERMS.MINIMUM_PAYOUT),
+      AFFONSO.TERMS.PAYOUT_CURRENCY,
+      AFFONSO.PORTAL_URL,
       englishList(AFFONSO.REFERRAL_PARAMS),
     ])
   })
 
-  it.each(["en-US", "de-DE", "ja-JP"] as const)("prints the minimum payout in the payout currency, formatted for %s", (locale) => {
-    renderInLocale({ children: <RepositoryFact name="affiliateMinimumPayout" unit="payout" />, locale })
+  it.each([I18N.SUPPORTED_LOCALE.EN_US, I18N.SUPPORTED_LOCALE.DE_DE, I18N.SUPPORTED_LOCALE.JA_JP] as const)(
+    "prints the minimum payout in the payout currency, formatted for %s",
+    (locale) => {
+      renderInLocale({ children: <RepositoryFact name="affiliateMinimumPayout" unit="payout" />, locale })
 
-    expect(screen.getByTestId("fact").textContent).toBe(
-      new Intl.NumberFormat(locale, {
-        currency: AFFILIATE_TERMS.PAYOUT_CURRENCY,
-        style: "currency",
-        trailingZeroDisplay: "stripIfInteger",
-      }).format(AFFILIATE_TERMS.MINIMUM_PAYOUT),
-    )
-  })
+      expect(screen.getByTestId("fact").textContent).toBe(
+        new Intl.NumberFormat(locale, {
+          currency: AFFONSO.TERMS.PAYOUT_CURRENCY,
+          style: "currency",
+          trailingZeroDisplay: "stripIfInteger",
+        }).format(AFFONSO.TERMS.MINIMUM_PAYOUT),
+      )
+    },
+  )
 })
 
 describe("course platform access", () => {
@@ -693,10 +732,10 @@ describe("course platform access", () => {
           </li>
         </ul>
       ),
-      locale: "en-US",
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
     })
 
-    expect(listItems()).toStrictEqual([REACTPROJECTS_ACCESS, ANGULARPROJECTS_ACCESS])
+    expect(listItems()).toStrictEqual([COURSE_PLATFORMS.reactprojectsAccess, COURSE_PLATFORMS.angularprojectsAccess])
   })
 })
 
@@ -716,19 +755,23 @@ describe("RepositoryFact navigation timings", () => {
           </li>
         </ul>
       ),
-      locale: "en-US",
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
     })
 
     expect(listItems()).toStrictEqual(
-      [NAVIGATION_PENDING_MS, NAVIGATION_PENDING_MIN_MS, IDLE_FALLBACK_DELAY_MS].map((milliseconds) =>
-        new Intl.NumberFormat("en-US", { style: "unit", unit: "millisecond", unitDisplay: "short" }).format(milliseconds),
+      [PAGE_TRANSITIONS.PENDING_MS, PAGE_TRANSITIONS.PENDING_MIN_MS, PRELOAD.IDLE_FALLBACK_DELAY_MS].map((milliseconds) =>
+        new Intl.NumberFormat(I18N.SUPPORTED_LOCALE.EN_US, { style: "unit", unit: "millisecond", unitDisplay: "short" }).format(
+          milliseconds,
+        ),
       ),
     )
   })
 
   it("prints the interactions that start the header's preloads", () => {
-    renderInLocale({ children: <RepositoryFact name="preloadInteractionEvents" />, locale: "en-US" })
+    renderInLocale({ children: <RepositoryFact name="preloadInteractionEvents" />, locale: I18N.SUPPORTED_LOCALE.EN_US })
 
-    expect(screen.getByTestId("fact")).toHaveTextContent(new Intl.ListFormat("en-US").format(PRELOAD_INTERACTION_EVENTS))
+    expect(screen.getByTestId("fact")).toHaveTextContent(
+      new Intl.ListFormat(I18N.SUPPORTED_LOCALE.EN_US).format(PRELOAD.INTERACTION_EVENTS),
+    )
   })
 })

@@ -4,11 +4,10 @@ import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { blogPostsQuery } from "~/src/lib/blog/blog-posts"
-import { pageHead } from "~/src/lib/seo/seo"
+import { pageHead } from "~/src/lib/seo/page-head"
 
 import { AdminBlogPending } from "~/src/presentation/components/custom/admin/blog/admin-blog-pending"
 import { BlogPostGrid } from "~/src/presentation/components/custom/admin/blog/blog-post-grid"
@@ -16,8 +15,6 @@ import { NewPostDialog } from "~/src/presentation/components/custom/admin/blog/n
 import { PageHeader } from "~/src/presentation/components/custom/page/page-header"
 
 import { ADMIN_PAGE_CLASS } from "~/src/presentation/styles/classes/page"
-
-import { ROUTES } from "~/src/routes"
 
 const BlogPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.blog")
@@ -31,24 +28,15 @@ const BlogPage = (): JSX.Element => {
   )
 }
 
-const NAMESPACE = "pages.admin.blog"
-
 export const Route = createFileRoute("/admin/blog/")({
   beforeLoad: requirePermission({ blog: ["read"] }),
   component: BlogPage,
 
   loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      context.queryClient.query({ ...blogPostsQuery, staleTime: "static" }),
-    ])
-
-    return { locale, metadata }
+    await context.queryClient.query({ ...blogPostsQuery, staleTime: "static" })
   },
 
-  head: pageHead(ROUTES.ADMIN.BLOG),
+  head: pageHead,
   pendingComponent: AdminBlogPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.ADMIN.BLOG },
 })

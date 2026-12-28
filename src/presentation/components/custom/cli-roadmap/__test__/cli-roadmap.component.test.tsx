@@ -7,9 +7,10 @@ import { IntlProvider } from "use-intl/react"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { CLI_UPCOMING_OPTION } from "~/src/data/cli"
+import { CLI } from "~/src/modules/_core/constants/cli"
 
 import { cliArrivingPairs, cliDependencies } from "~/src/lib/cli/cli"
 
@@ -29,16 +30,16 @@ vi.mock(import("~/src/lib/cli/cli"), async (importOriginal) => {
   }
 })
 
-const LOCALES = ["en-US", "pl-PL", "ja-JP"] as const
+const LOCALES = [I18N.SUPPORTED_LOCALE.EN_US, I18N.SUPPORTED_LOCALE.PL_PL, I18N.SUPPORTED_LOCALE.JA_JP] as const
 
-const renderTranslated = ({ children, locale }: { readonly children: ReactNode; readonly locale: SupportedLocale }) =>
+const renderTranslated = ({ children, locale }: { readonly children: ReactNode; readonly locale: I18n["locale"] }) =>
   render(
-    <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone="UTC">
+    <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone={I18N.DEFAULT_TIMEZONE}>
       {children}
     </IntlProvider>,
   )
 
-const copyOf = (locale: SupportedLocale) => {
+const copyOf = (locale: I18n["locale"]) => {
   const t = createTranslator<Messages>({ locale, messages: getTestMessages(locale) })
   const name = ([choiceId, optionId]: Stack["answer"]): string =>
     t("stack.phrases.name", {
@@ -84,7 +85,7 @@ describe("the CLI section of the roadmap", () => {
   it("has no notes once every answer works with every other", () => {
     vi.mocked(cliArrivingPairs).mockReturnValueOnce([])
     vi.mocked(cliDependencies).mockReturnValueOnce([])
-    const { container } = renderTranslated({ children: <CliRoadmapNotes />, locale: "en-US" })
+    const { container } = renderTranslated({ children: <CliRoadmapNotes />, locale: I18N.SUPPORTED_LOCALE.EN_US })
 
     expect(container).toBeEmptyDOMElement()
   })
@@ -98,7 +99,7 @@ describe("the CLI section of the roadmap", () => {
 
     expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toStrictEqual([
       t("stack.repository-facts.roadmap.together", { answers: pair }),
-      name([CHOICE.DATABASE, CLI_UPCOMING_OPTION.MONGODB]),
+      name([CHOICE.DATABASE, CLI.UPCOMING_OPTION.MONGODB]),
       name([CHOICE_GROUP.EXTRAS, EXTRA.COURSES]),
       t("stack.repository-facts.roadmap.without", { requirements: leftOut }),
     ])

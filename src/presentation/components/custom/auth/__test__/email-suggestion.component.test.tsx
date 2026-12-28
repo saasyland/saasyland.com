@@ -6,6 +6,9 @@ import { IntlProvider } from "use-intl/react"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import type { User } from "~/src/modules/user/user.types"
 
 import { EmailSuggestion } from "~/src/presentation/components/custom/auth/email-suggestion"
 
@@ -16,12 +19,12 @@ const MISTYPED_EMAIL = "ada@gmial.com"
 const SUGGESTED_EMAIL = "ada@gmail.com"
 
 const MessagesProvider = ({ children }: PropsWithChildren) => (
-  <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>
+  <IntlProvider locale={I18N.SUPPORTED_LOCALE.EN_US} messages={getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)}>
     {children}
   </IntlProvider>
 )
 
-const renderSuggestion = ({ email, isShown }: { email: string; isShown: boolean }) => {
+const renderSuggestion = ({ email, isShown }: { email: User["select"]["email"]; isShown: boolean }) => {
   const onAccept = vi.fn<(email: string) => void>()
 
   render(<EmailSuggestion email={email} id={REGION_ID} isShown={isShown} onAccept={onAccept} />, { wrapper: MessagesProvider })

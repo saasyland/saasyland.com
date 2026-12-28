@@ -6,12 +6,12 @@ import { Trash2 } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
 import { localize } from "~/src/modules/_core/utils/localized-text"
 import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
 
-import { useCourseCoverForm } from "~/src/hooks/use-course-cover-form"
+import { useCourseCoverForm } from "~/src/hooks/courses/use-course-cover-form"
 
 import { AlertDialogTrigger } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"

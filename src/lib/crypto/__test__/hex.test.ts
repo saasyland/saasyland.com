@@ -4,7 +4,7 @@ import { fromHex, randomHex, sha256Hex } from "~/src/lib/crypto/hex"
 
 const SAMPLE_SIZE = 50
 
-describe("sha256Hex", () => {
+describe(sha256Hex, () => {
   it.each([
     { digest: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", value: "" },
     { digest: "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", value: "abc" },
@@ -13,7 +13,7 @@ describe("sha256Hex", () => {
   })
 })
 
-describe("randomHex", () => {
+describe(randomHex, () => {
   it.each([1, 2, 7, 64])("returns %i lowercase hex characters", (length) => {
     expect(randomHex(length)).toMatch(new RegExp(`^[0-9a-f]{${length}}$`, "u"))
   })
@@ -23,7 +23,7 @@ describe("randomHex", () => {
   })
 })
 
-describe("fromHex", () => {
+describe(fromHex, () => {
   it("reads bytes from lowercase hex", () => {
     expect(fromHex("00010f107f80ff")).toStrictEqual(Uint8Array.of(0, 1, 15, 16, 127, 128, 255))
   })

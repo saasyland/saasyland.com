@@ -6,7 +6,7 @@ import { Button } from "react-aria-components"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { TIME } from "~/src/modules/_core/constants/time"
 
 import { formatClock } from "~/src/lib/time/duration"
 
@@ -30,7 +30,7 @@ export const LessonTranscriptCue = ({ cue, isActive = false, ...props }: LessonT
           void player.seek(cue.startTime)
         }}
       >
-        <span className="w-12 shrink-0 text-spec tabular-nums">{formatClock(cue.startTime * MILLISECONDS_PER_SECOND)}</span>{" "}
+        <span className="w-12 shrink-0 text-spec tabular-nums">{formatClock(cue.startTime * TIME.MILLISECONDS_PER_SECOND)}</span>{" "}
         <span className="min-w-0 flex-1 text-pretty">{cue.text}</span>
       </Button>
     </li>

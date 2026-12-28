@@ -7,25 +7,31 @@ SaaSy Land serves every page in <RepositoryFact name="languages" /> locales, <Re
 
 ## Dates, numbers and time zones
 
-Dates and numbers are formatted with use-intl's `useFormatter` (`format.dateTime`, `format.number`, `format.relativeTime`, `format.list`). The locale decides the conventions: the order of day and month, the 12- or 24-hour clock and the separators. The time zone is the only display preference a user stores.
+Dates, amounts, numbers and lists are formatted with `useFormat()` (`src/hooks/intl/use-format.ts`), which builds on use-intl's formatter (`format.date`, `format.currency`, `format.number`, `format.relativeTime`, `format.list`). The locale decides the conventions: the order of day and month, the 12- or 24-hour clock and the separators. The time zone is the only display preference a user stores.
 
 `TranslationsProvider` gives `IntlProvider` two more values:
 
-- `timeZone`: `UTC` (`I18N.DEFAULT_TIMEZONE`) on public pages, so a prerendered page is the same for every visitor and hydrates unchanged. In `/app`, `/admin` and `/auth` it is the `timezone` of the signed-in user: the route guards load the session and return it as `timeZone` in the route context, where `usePageTimeZone` (`src/hooks/use-page-time-zone.ts`) finds it. When the user saves a new zone in [Account settings](/docs/features/settings), the card runs the guards again and every date on the page follows.
-- `formats`: `I18N.FORMATS`, the named date formats. `src/types/use-intl.d.ts` registers their names with use-intl, so an unknown name fails the type check.
+- `timeZone`: `UTC` (`I18N.DEFAULT_TIMEZONE`) on public pages and in `/auth`, so a prerendered page is the same for every visitor and hydrates unchanged. In `/app` and `/admin` it is the `timezone` of the signed-in user: the route guards load the session and return it as `timeZone` in the route context, where `TranslationsProvider` (`src/providers/translations-provider.tsx`) finds it. When the user saves a new zone in [Account settings](/docs/features/settings), the card runs the guards again and every date on the page follows.
+- `formats`: `I18N.FORMATS`, the named formats of dates, numbers and lists. `src/types/use-intl.ts` registers their names with use-intl, so an unknown name fails the type check.
 
-| Name            | English example | Use                                                                                                         |
-| --------------- | --------------- | ----------------------------------------------------------------------------------------------------------- |
-| `date`          | Nov 14, 2026    | The day of an instant in the reader's zone, in tables                                                       |
-| `time`          | 3:04 PM UTC     | The time of an instant with the zone abbreviation, joined to its `date` by `common.dateTime`                |
-| `calendarDate`  | Nov 14, 2026    | A date without a time, such as a blog post's date. It is formatted in UTC, so it never moves to another day |
-| `calendarMonth` | Nov             | The day and month labels of the admin dashboard charts, which add `day` or `year` to it                     |
+| Name                  | English example             | Use                                                                                                         |
+| --------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `date`                | Nov 14, 2026                | The day of an instant in the reader's zone, in tables                                                       |
+| `time`                | 3:04 PM UTC                 | The time of an instant with the zone abbreviation, joined to its `date` by `common.dateTime`                |
+| `calendarDate`        | Nov 14, 2026                | A date without a time, such as a blog post's date. It is formatted in UTC, so it never moves to another day |
+| `calendarDay`         | Nov 14                      | The day labels of the admin dashboard charts                                                                |
+| `calendarMonth`       | Nov 2026                    | The month labels of the admin dashboard charts                                                              |
+| `calendarDateLong`    | November 14, 2026           | The date in a blog post's header, a docs page's last change and the date of the kit comparisons             |
+| `calendarMonthLong`   | November 2026               | The months of the changelog, of the monthly chart buckets and of the retention table                        |
+| `calendarWeekday`     | Saturday, November 14       | A day in the changelog's table of contents                                                                  |
+| `calendarWeekdayLong` | Saturday, November 14, 2026 | The heading of a changelog day                                                                              |
+| `clock`               | 3:04 PM                     | The time from which another email link can be sent                                                          |
 
-A named format holds a date or a time, never both. Engines join the two differently: Safari prints “Nov 14, 2026 at 3:04 PM UTC” where the server prints “Nov 14, 2026, 3:04 PM UTC”, so a format with both rendered different text in Safari than the server sent, and React reported a hydration mismatch. A date with its time is the `common.dateTime` message, `{value, date, date}, {value, time, time}` (Japanese leaves out the comma), as in `t("common.dateTime", { value: createdAt })`, and every engine prints each part the same. Licence activations and the account dates in the admin use it. `i18n.config.test.ts` fails when a named format mixes date and time fields, and checks that the message prints what the server's engine prints in every locale and time zone.
+A named format holds a date or a time, never both. Engines join the two differently: Safari prints “Nov 14, 2026 at 3:04 PM UTC” where the server prints “Nov 14, 2026, 3:04 PM UTC”, so a format with both rendered different text in Safari than the server sent, and React reported a hydration mismatch. A date with its time is the `common.dateTime` message, `{value, date, date}, {value, time, time}` (Japanese leaves out the comma), as in `format.date({ value: createdAt })`, and every engine prints each part the same. Licence activations and the account dates in the admin use it. `i18n.config.test.ts` fails when a named format mixes date and time fields, and checks that the message prints what the server's engine prints in every locale and time zone.
 
 A relative time, such as a session's “active 9 seconds ago”, counts from the moment its data was read: `format.relativeTime(session.updatedAt, dataUpdatedAt)`, with the `dataUpdatedAt` of the query that returned the session. The server sends that moment to the browser with the query, so both print the same text whatever the hour, the time zone or the visitor's clock. Counted from `new Date()`, the server measured from the instant it rendered the page and the browser from a later one on its own clock, so a user's profile in the admin printed “active 9 seconds ago” on the server and “active 10 seconds ago” in the browser, and React reported a hydration mismatch.
 
-A call can override one option of a named format: `format.dateTime(new Date(post.date), "calendarDate", { month: "long" })`. Admin tables show other users' dates in the viewer's own zone with the abbreviation, so a column reads and sorts in one zone; the user's zone has a column of its own.
+A date that looks different has a named format of its own, never options at the call: `format.date({ format: I18N.FORMATS.dateTime.calendarDateLong, value: post.date })`. Admin tables show other users' dates in the viewer's own zone with the abbreviation, so a column reads and sorts in one zone; the user's zone has a column of its own.
 
 ## Switching language
 

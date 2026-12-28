@@ -1,7 +1,7 @@
-import type { TableRows } from "~/src/integrations/drizzle-orm/__test__/rows"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import type { Testing } from "~/src/modules/_core/types/testing"
 import { newsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.schema"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
 
@@ -23,4 +23,4 @@ export const NEWSLETTER_ROWS = [
         .returning(),
     ],
   },
-] as const satisfies readonly TableRows[]
+] as const satisfies readonly Testing["tableRows"][]

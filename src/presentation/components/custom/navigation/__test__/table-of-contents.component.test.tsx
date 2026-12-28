@@ -1,7 +1,9 @@
-import { act, fireEvent, render, screen } from "@testing-library/react"
+import { fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { paintFrame, requestFrame, stubAnimationFrame } from "~/src/lib/testing/lib/animation-frame"
 import { present } from "~/src/lib/testing/lib/present"
+import { reportSizes, resizeObserver } from "~/src/lib/testing/lib/resize-observer"
 
 import { TableOfContents } from "~/src/presentation/components/custom/navigation/table-of-contents"
 
@@ -24,81 +26,26 @@ const ENTRY_HEIGHTS = [20, 40, 20, 20, 20] as const
 const VIEWPORT_HEIGHT = 800
 const LIST_HEIGHT = 40
 
-const frames = new Map<number, FrameRequestCallback>()
-const resizeCallbacks: ResizeObserverCallback[] = []
-const disconnect = vi.fn<() => void>()
 const scrollList = vi.fn<(options?: ScrollToOptions) => void>()
 const motionListeners: (() => void)[] = []
 const motion = { matches: false }
-let nextFrame = 0
-
-const requestFrame = vi.fn<(callback: FrameRequestCallback) => number>((callback) => {
-  nextFrame += 1
-  frames.set(nextFrame, callback)
-
-  return nextFrame
-})
-
-const cancelFrame = vi.fn<(id: number) => void>((id) => {
-  frames.delete(id)
-})
-
-class TestResizeObserver {
-  public readonly disconnect = disconnect
-  public readonly observe = vi.fn<(element: Element) => void>()
-  public readonly unobserve = vi.fn<(element: Element) => void>()
-
-  public constructor(callback: ResizeObserverCallback) {
-    resizeCallbacks.push(callback)
-  }
-}
-
-const OBSERVER: ResizeObserver = {
-  disconnect: vi.fn<() => void>(),
-  observe: vi.fn<(target: Element) => void>(),
-  unobserve: vi.fn<(target: Element) => void>(),
-}
-
-const flushFrames = (): void => {
-  act(() => {
-    for (const [id, callback] of frames) {
-      frames.delete(id)
-      callback(0)
-    }
-  })
-}
+const list = (): HTMLElement => present(screen.getByRole("list").parentElement)
 
 const resize = (): void => {
-  for (const callback of resizeCallbacks) {
-    callback([], OBSERVER)
-  }
-
-  flushFrames()
+  reportSizes({ sizes: [], target: list() })
+  paintFrame()
 }
 
 const scrollPage = (top: number): void => {
   vi.stubGlobal("scrollY", top)
   fireEvent.scroll(globalThis.window)
-  flushFrames()
+  paintFrame()
 }
 
-interface PlacedHeading {
-  readonly height: number
-  readonly id: string
-  readonly top: number
-}
+const placeHeading = ({ height, id, top }: { readonly height: number; readonly id: string; readonly top: number }): void => {
+  const boxOnScreen = (): DOMRect => new DOMRect(0, top - globalThis.scrollY, 600, height)
 
-const placeHeading = ({ height, id, top }: PlacedHeading): void => {
-  const heading = document.querySelector(`#${id}`)
-  if (heading) {
-    vi.spyOn(heading, "getBoundingClientRect").mockImplementation(() => new DOMRect(0, top - globalThis.scrollY, 600, height))
-  }
-}
-
-const list = (): HTMLElement => {
-  const scroller = present(screen.getByRole("list").parentElement)
-
-  return scroller
+  vi.spyOn(present(document.querySelector(`#${id}`)), "getBoundingClientRect").mockImplementation(boxOnScreen)
 }
 
 const renderContents = () => {
@@ -136,15 +83,10 @@ const thumb = (): { readonly height: string; readonly top: string } => ({
 const current = (): string | null => screen.queryByRole("link", { current: "location" })?.textContent ?? null
 
 beforeEach(() => {
-  frames.clear()
-  resizeCallbacks.length = 0
   motionListeners.length = 0
   motion.matches = false
-  nextFrame = 0
   vi.stubGlobal("scrollY", 0)
-  vi.stubGlobal("requestAnimationFrame", requestFrame)
-  vi.stubGlobal("cancelAnimationFrame", cancelFrame)
-  vi.stubGlobal("ResizeObserver", TestResizeObserver)
+  stubAnimationFrame()
   vi.stubGlobal(
     "matchMedia",
     vi.fn<() => { addEventListener: (_type: string, listener: () => void) => void; readonly matches: boolean }>(() => ({
@@ -161,12 +103,10 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  vi.unstubAllGlobals()
-  vi.clearAllMocks()
   Reflect.deleteProperty(document.documentElement, "clientHeight")
 })
 
-describe("TableOfContents", () => {
+describe(TableOfContents, () => {
   it("links every heading, indents nested ones and marks none current before the page is measured", () => {
     renderContents()
 
@@ -254,7 +194,7 @@ describe("TableOfContents", () => {
       listener()
     }
 
-    flushFrames()
+    paintFrame()
 
     expect(current()).toBe("Start")
     expect(thumb()).toStrictEqual({ height: "20", top: "0px" })
@@ -270,7 +210,7 @@ describe("TableOfContents", () => {
     scrollPage(1200)
     placeHeading({ height: 30, id: "detail", top: 1300 })
     fireEvent(globalThis.window, new Event("resize"))
-    flushFrames()
+    paintFrame()
 
     expect(current()).toBe("Detail")
   })
@@ -280,13 +220,14 @@ describe("TableOfContents", () => {
     resize()
     vi.stubGlobal("scrollY", 1200)
     fireEvent.scroll(globalThis.window)
-    const [pending] = frames.keys()
+    const contents = list()
     unmount()
     requestFrame.mockClear()
     fireEvent.scroll(globalThis.window)
+    paintFrame()
 
-    expect(cancelFrame).toHaveBeenCalledWith(pending)
-    expect(disconnect).toHaveBeenCalledOnce()
+    expect(contents.style.getPropertyValue("--thumb-height")).toBe("0")
+    expect(resizeObserver.disconnect).toHaveBeenCalledOnce()
     expect(requestFrame).not.toHaveBeenCalled()
   })
 })

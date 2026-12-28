@@ -1,35 +1,25 @@
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react"
-import { createTranslator } from "use-intl"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { render, screen, within } from "@testing-library/react"
+import { describe, expect, it, vi } from "vite-plus/test"
 
-import { getNavigationLabel, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
+import { COURSE_ACCESS_TEST_NAMES } from "~/src/modules/course/__test__/fixtures/course-access.messages"
 import { courseLessons } from "~/src/modules/course/course.utils"
-import { catalogueQuery } from "~/src/modules/course/use-cases/get-catalogue"
-import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 
-import { signedInUnlock, signedOutUnlock } from "~/src/routes/__test__/fixtures/course-license-links"
+import { signedInUnlock, signedOutUnlock } from "~/src/routes/__test__/data/course-license-links"
 import {
-  CATALOGUE_COURSES,
+  COURSE_PATH,
   COVER_KEY,
   CUSTOMER_PAGE,
   GUEST_PAGE,
   LEARNER_PAGE,
-  TUTORIAL_ROW,
-  WALKTHROUGH_ROW,
   lesson,
   page,
-  resetCoursePages,
   withOffer,
   withRedirect,
-} from "~/src/routes/__test__/fixtures/course-pages"
-import { clearCourseRouters, expand, renderCourses, stubCourseGlobals } from "~/src/routes/__test__/fixtures/course-router"
-
-import { HEADER_NAVIGATION } from "~/src/data/navigation"
-import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
-
-import { getHeaderHref } from "~/src/lib/testing/lib/navigation"
-import { present } from "~/src/lib/testing/lib/present"
+} from "~/src/routes/__test__/data/course-pages"
+import { renderCourses } from "~/src/routes/__test__/fixtures/courses"
 
 import { CataloguePending } from "~/src/presentation/components/custom/courses/catalogue-pending"
 import { CoursePending } from "~/src/presentation/components/custom/courses/course-pending"
@@ -37,134 +27,13 @@ import { LessonPending } from "~/src/presentation/components/custom/courses/less
 
 import meta from "~/messages/en-US/components.custom.lesson-meta.json"
 import messages from "~/messages/en-US/pages.courses.json"
-import plNavigationMessages from "~/messages/pl-PL/components.custom.navigation.json"
-import plCoursesNavigationMessages from "~/messages/pl-PL/navigation.courses.json"
 import { ROUTES } from "~/src/routes"
 
-beforeEach(() => {
-  vi.clearAllMocks()
-  stubCourseGlobals()
-  resetCoursePages()
-})
-
-afterEach(() => {
-  cleanup()
-  clearCourseRouters()
-  vi.restoreAllMocks()
-  vi.unstubAllGlobals()
-})
-
-const unlockBand = () => {
-  const heading = screen.getByRole("heading", { level: 2, name: withOffer(messages.course.unlock.title) })
-
-  return within(present(heading.closest("aside")))
-}
-
-describe("course catalogue", () => {
-  it("features the first course and lists the others with their state, size and free lessons", async () => {
-    await renderCourses({ path: "/courses" })
-
-    const featured = screen.getByRole("link", { name: /The walkthrough/u })
-
-    expect(featured).toHaveAttribute("href", "/courses/the-walkthrough")
-    expect(within(featured).getByText(messages.kinds.course)).toBeVisible()
-    expect(within(featured).getByText(messages.levels.beginner)).toBeVisible()
-    expect(within(featured).getByText("3 of 4 lessons ready")).toBeVisible()
-    expect(within(featured).queryByText("4 lessons")).toBeNull()
-    expect(within(featured).getByText("7 min")).toBeVisible()
-    expect(within(featured).getByText("1 free lesson")).toBeVisible()
-    expect(within(featured).queryByRole("progressbar")).toBeNull()
-    expect(featured.querySelector("[data-slot=course-cover]")).toHaveAttribute("aria-hidden", "true")
-    expect(featured.querySelector("img")).toBeNull()
-  })
-
-  it("shows a course being recorded with its cover and offers what unlocks the paid lessons", async () => {
-    await renderCourses({ path: "/courses" })
-
-    const tutorial = screen.getByRole("link", { name: /One-off tutorial/u })
-
-    expect(tutorial).toHaveTextContent(`${messages.kinds.tutorial}${messages.levels.advanced}`)
-    expect(tutorial).toHaveTextContent(`${messages.catalogue.recordingNow}0 lessons`)
-    expect(tutorial).not.toHaveTextContent("min")
-    expect(tutorial.querySelector("img")).toHaveAttribute("alt", "One-off tutorial")
-    expect(tutorial.querySelector("img")).toHaveAttribute("aria-hidden", "true")
-    expect(tutorial.querySelector("img")).toHaveAttribute("loading", "lazy")
-
-    const band = unlockBand()
-
-    expect(band.getByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toHaveAttribute(
-      "href",
-      signedOutUnlock("/courses"),
-    )
-    expect(band.getByRole("link", { name: "Sign in" })).toHaveAttribute(
-      "href",
-      withRedirect({ page: ROUTES.AUTH.SIGN_IN, path: ROUTES.COURSES }),
-    )
-  })
-
-  it("offers a signed-in customer what unlocks the paid lessons, and a holder who has not confirmed their email nothing to buy", async () => {
-    const customer = await renderCourses({
-      catalogue: { courses: CATALOGUE_COURSES, viewer: { mustConfirmEmail: false, signedIn: true, unlocked: false } },
-      path: "/courses",
-    })
-
-    const band = unlockBand()
-
-    expect(band.getByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toHaveAttribute("href", signedInUnlock("/courses"))
-    expect(band.queryByRole("link", { name: "Sign in" })).toBeNull()
-
-    customer.options.context.queryClient.setQueryData(catalogueQuery({ locale: "en-US" }).queryKey, {
-      courses: CATALOGUE_COURSES,
-      viewer: { mustConfirmEmail: true, signedIn: true, unlocked: false },
-    })
-
-    await waitFor(() => {
-      expect(screen.queryByRole("heading", { level: 2, name: withOffer(messages.course.unlock.title) })).toBeNull()
-    })
-  })
-
-  it("shows a learner's progress and offers nothing to buy to someone who can open every lesson", async () => {
-    const courses = [TUTORIAL_ROW, { ...WALKTHROUGH_ROW, completed: 2 }]
-    await renderCourses({ catalogue: { courses, viewer: { mustConfirmEmail: false, signedIn: true, unlocked: true } }, path: "/courses" })
-
-    expect(screen.getByRole("progressbar", { name: nameMatching("2 of 4 completed") })).toHaveAttribute("aria-valuenow", "2")
-    expect(screen.getByRole("link", { name: /One-off tutorial/u }).querySelector("img")).toHaveAttribute("fetchpriority", "high")
-    expect(screen.queryByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toBeNull()
-  })
-
-  it("says the first courses are being recorded and points to the build log when nothing is published", async () => {
-    await renderCourses({
-      catalogue: { courses: [], viewer: { mustConfirmEmail: false, signedIn: false, unlocked: false } },
-      path: "/courses",
-    })
-
-    expect(screen.getByRole("heading", { level: 2, name: messages.catalogue.empty.title })).toBeVisible()
-    expect(
-      screen.getByText(createTranslator({ locale: "en-US", messages })("catalogue.empty.body", { sending: NEWSLETTER_SENDING })),
-    ).toBeVisible()
-    expect(screen.queryByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toBeNull()
-  })
-
-  it("keeps the courses link current in the localized navigation", async () => {
-    await renderCourses({ locale: "pl-PL", path: "/pl-PL/courses" })
-
-    const nav = within(screen.getByRole("navigation", { name: plNavigationMessages.ariaLabel }))
-    const pageLabel = getNavigationLabel("pl-PL")
-
-    expect(nav.getByRole("link", { current: "page" })).toHaveAccessibleName(plCoursesNavigationMessages.header.courses)
-
-    const headerHref = getHeaderHref("pl-PL")
-    for (const entry of HEADER_NAVIGATION) {
-      expect(nav.getByRole("link", { name: pageLabel(entry) })).toHaveAttribute("href", headerHref(entry))
-    }
-
-    expect(nav.getByRole("link", { name: plNavigationMessages.getStarted })).toHaveAttribute("href", "/pl-PL#pricing")
-  })
-})
+vi.mock(import("~/src/hooks/courses/use-course-access-names"), () => ({ useCourseAccessNames: () => COURSE_ACCESS_TEST_NAMES }))
 
 describe("course page", () => {
   it("starts a visitor on the free lesson, offers what unlocks the locked ones and opens the first chapter", async () => {
-    await renderCourses({ path: "/courses/the-walkthrough" })
+    const { user } = await renderCourses({ path: COURSE_PATH })
 
     expect(screen.getByRole("heading", { level: 1, name: "The walkthrough" })).toBeVisible()
 
@@ -174,7 +43,7 @@ describe("course page", () => {
     expect(panel.getByRole("link", { name: messages.course.start })).toHaveAttribute("href", "/courses/the-walkthrough/boundaries")
     expect(panel.getByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toHaveAttribute(
       "href",
-      signedOutUnlock("/courses/the-walkthrough"),
+      signedOutUnlock(COURSE_PATH),
     )
     expect(screen.queryByText(/lessons completed/u)).toBeNull()
 
@@ -186,7 +55,7 @@ describe("course page", () => {
     expect(screen.getByRole("link", { name: /Sessions/u })).toHaveTextContent(meta.access.account)
     expect(screen.queryByRole("link", { name: /Coverage/u })).toBeNull()
 
-    await expand(/^Product/u)
+    await user.click(screen.getByRole("button", { name: /^Product/u }))
 
     const coverage = screen.getByRole("link", { name: /Coverage/u })
 
@@ -198,8 +67,8 @@ describe("course page", () => {
   })
 
   it("numbers the chapters, and the lessons across them, with two digits", async () => {
-    await renderCourses({ path: "/courses/the-walkthrough" })
-    await expand(/^Product/u)
+    const { user } = await renderCourses({ path: COURSE_PATH })
+    await user.click(screen.getByRole("button", { name: /^Product/u }))
 
     expect(screen.getByRole("button", { name: /^Product/u })).toHaveTextContent(/^02/u)
     expect(screen.getByRole("link", { name: /Boundaries/u })).toHaveTextContent(/^01/u)
@@ -207,8 +76,8 @@ describe("course page", () => {
   })
 
   it("keeps a locked lesson's title as bright as an open one and announces the lock in place of its tag", async () => {
-    await renderCourses({ path: "/courses/the-walkthrough" })
-    await expand(/^Product/u)
+    const { user } = await renderCourses({ path: COURSE_PATH })
+    await user.click(screen.getByRole("button", { name: /^Product/u }))
 
     const coverage = screen.getByRole("link", { name: /Coverage/u })
 
@@ -218,18 +87,18 @@ describe("course page", () => {
   })
 
   it("lets a guest who already holds the offer sign in from the panel and come back to the course", async () => {
-    await renderCourses({ path: "/courses/the-walkthrough" })
+    await renderCourses({ path: COURSE_PATH })
 
     const panel = within(screen.getByRole("region", { name: "The walkthrough" }))
 
     expect(panel.getByRole("link", { name: "Sign in" })).toHaveAttribute(
       "href",
-      withRedirect({ page: ROUTES.AUTH.SIGN_IN, path: "/courses/the-walkthrough" }),
+      withRedirect({ page: ROUTES.AUTH.SIGN_IN, path: COURSE_PATH }),
     )
   })
 
   it("shows a learner's progress, per chapter too, and continues where they stopped", async () => {
-    await renderCourses({ data: LEARNER_PAGE, path: "/courses/the-walkthrough" })
+    await renderCourses({ account: {}, data: LEARNER_PAGE, path: COURSE_PATH })
 
     expect(screen.getByRole("progressbar", { name: nameMatching("1 of 4 lessons completed") })).toHaveAttribute("aria-valuenow", "1")
     expect(screen.getByRole("button", { name: /^Foundations/u })).toHaveTextContent("1/2")
@@ -240,28 +109,29 @@ describe("course page", () => {
   })
 
   it("sends a signed-in customer where an area grants course access", async () => {
-    await renderCourses({ data: CUSTOMER_PAGE, path: "/courses/the-walkthrough" })
+    await renderCourses({ account: {}, data: CUSTOMER_PAGE, path: COURSE_PATH })
 
     const panel = within(screen.getByRole("region", { name: "The walkthrough" }))
 
     expect(panel.getByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toHaveAttribute(
       "href",
-      signedInUnlock("/courses/the-walkthrough"),
+      signedInUnlock(COURSE_PATH),
     )
     expect(panel.queryByRole("link", { name: "Sign in" })).toBeNull()
   })
 
   it("asks a holder who has not confirmed their email to confirm it instead of offering what they hold", async () => {
     await renderCourses({
+      account: {},
       data: { ...CUSTOMER_PAGE, viewer: { mustConfirmEmail: true, signedIn: true } },
-      path: "/courses/the-walkthrough",
+      path: COURSE_PATH,
     })
 
     const panel = within(screen.getByRole("region", { name: "The walkthrough" }))
 
     expect(panel.getByRole("link", { name: messages.lesson.locked.confirm.title })).toHaveAttribute(
       "href",
-      withRedirect({ page: ROUTES.AUTH.VERIFY_EMAIL, path: "/courses/the-walkthrough" }),
+      withRedirect({ page: ROUTES.AUTH.VERIFY_EMAIL, path: COURSE_PATH }),
     )
     expect(panel.queryByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toBeNull()
     expect(panel.queryByText(messages.course.panel.access)).toBeNull()
@@ -269,15 +139,16 @@ describe("course page", () => {
 })
 
 describe("course page of a course that is being recorded or locked", () => {
+  const recording = page({
+    lessons: [
+      lesson({ overrides: { access: LESSON.ACCESS.PREVIEW, durationMs: null }, slug: "boundaries", title: "Boundaries" }),
+      lesson({ overrides: { durationMs: null, locked: true }, slug: "billing", title: "Billing" }),
+    ],
+    viewer: { mustConfirmEmail: false, signedIn: false },
+  })
+
   it("says a course is being recorded and offers no start link while no lesson plays", async () => {
-    const recording = page({
-      lessons: [
-        lesson({ overrides: { access: LESSON_ACCESS.PREVIEW, durationMs: null }, slug: "boundaries", title: "Boundaries" }),
-        lesson({ overrides: { durationMs: null, locked: true }, slug: "billing", title: "Billing" }),
-      ],
-      viewer: { mustConfirmEmail: false, signedIn: false },
-    })
-    await renderCourses({ data: recording, path: "/courses/the-walkthrough" })
+    await renderCourses({ data: recording, path: COURSE_PATH })
 
     expect(screen.getByText(messages.course.recording)).toBeVisible()
     expect(screen.queryByRole("link", { name: messages.course.start })).toBeNull()
@@ -287,14 +158,7 @@ describe("course page of a course that is being recorded or locked", () => {
   })
 
   it("counts no free lesson, tags no free preview and offers nothing to buy while every lesson is being recorded", async () => {
-    const recording = page({
-      lessons: [
-        lesson({ overrides: { access: LESSON_ACCESS.PREVIEW, durationMs: null }, slug: "boundaries", title: "Boundaries" }),
-        lesson({ overrides: { durationMs: null, locked: true }, slug: "billing", title: "Billing" }),
-      ],
-      viewer: { mustConfirmEmail: false, signedIn: false },
-    })
-    await renderCourses({ data: recording, path: "/courses/the-walkthrough" })
+    await renderCourses({ data: recording, path: COURSE_PATH })
 
     expect(screen.queryByText(meta.access.preview)).toBeNull()
     expect(screen.getByRole("link", { name: /Billing/u })).toHaveTextContent(withOffer(meta.access.paid))
@@ -305,12 +169,12 @@ describe("course page of a course that is being recorded or locked", () => {
   it("starts a learner on the first lesson that plays", async () => {
     const partly = page({
       lessons: [
-        lesson({ overrides: { access: LESSON_ACCESS.PREVIEW, durationMs: null }, slug: "boundaries", title: "Boundaries" }),
-        lesson({ overrides: { access: LESSON_ACCESS.ACCOUNT }, slug: "sessions", title: "Sessions" }),
+        lesson({ overrides: { access: LESSON.ACCESS.PREVIEW, durationMs: null }, slug: "boundaries", title: "Boundaries" }),
+        lesson({ overrides: { access: LESSON.ACCESS.ACCOUNT }, slug: "sessions", title: "Sessions" }),
       ],
       viewer: { mustConfirmEmail: false, signedIn: true },
     })
-    await renderCourses({ data: partly, path: "/courses/the-walkthrough" })
+    await renderCourses({ account: {}, data: partly, path: COURSE_PATH })
 
     expect(screen.getByRole("link", { name: messages.course.start })).toHaveAttribute("href", "/courses/the-walkthrough/sessions")
     expect(screen.queryByText(messages.course.recording)).toBeNull()
@@ -322,7 +186,7 @@ describe("course page of a course that is being recorded or locked", () => {
       lessons: [lesson({ overrides: { locked: true }, slug: "billing", title: "Billing" })],
       viewer: { mustConfirmEmail: false, signedIn: false },
     })
-    await renderCourses({ data: locked, path: "/courses/the-walkthrough" })
+    await renderCourses({ data: locked, path: COURSE_PATH })
 
     expect(screen.queryByRole("link", { name: messages.course.start })).toBeNull()
     expect(screen.getByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toBeVisible()
@@ -332,7 +196,7 @@ describe("course page of a course that is being recorded or locked", () => {
 describe("course page panel and lists", () => {
   it("offers no action on a course with no lesson to watch or buy", async () => {
     const empty = { ...GUEST_PAGE, chapters: [] }
-    await renderCourses({ data: empty, path: "/courses/the-walkthrough" })
+    await renderCourses({ data: empty, path: COURSE_PATH })
 
     const panel = within(screen.getByRole("region", { name: "The walkthrough" }))
 
@@ -342,7 +206,7 @@ describe("course page panel and lists", () => {
 
   it("introduces the course with its cover, level, size, outcomes, prerequisites and what it includes", async () => {
     const lessons = [
-      lesson({ overrides: { access: LESSON_ACCESS.PREVIEW, captioned: true }, slug: "boundaries", title: "Boundaries" }),
+      lesson({ overrides: { access: LESSON.ACCESS.PREVIEW, captioned: true }, slug: "boundaries", title: "Boundaries" }),
       ...courseLessons(GUEST_PAGE).slice(1),
     ]
     const data = {
@@ -359,7 +223,7 @@ describe("course page panel and lists", () => {
         prerequisites: ["Know React", "Laptop"],
       },
     }
-    await renderCourses({ data, path: "/courses/the-walkthrough" })
+    await renderCourses({ data, path: COURSE_PATH })
 
     expect(screen.getByText("Foundations in short.")).toBeVisible()
     expect(screen.getByRole("img", { name: "The walkthrough" })).toHaveAttribute("loading", "lazy")
@@ -386,7 +250,7 @@ describe("course page panel and lists", () => {
       lesson({ overrides: { durationMs: null }, slug: title.toLowerCase(), title }),
     )
     const single = { ...GUEST_PAGE, chapters: [{ id: "only", lessons, summary: "Everything.", title: "Agents" }] }
-    await renderCourses({ data: single, path: "/courses/the-walkthrough" })
+    await renderCourses({ data: single, path: COURSE_PATH })
 
     expect(screen.queryByRole("heading", { name: messages.course.outcomes })).toBeNull()
     expect(screen.queryByRole("heading", { name: messages.course.prerequisites })).toBeNull()
@@ -402,11 +266,11 @@ describe("course page panel and lists", () => {
 
 describe("course skeletons", () => {
   it.each([
-    ["catalogue", CataloguePending],
-    ["course", CoursePending],
-    ["lesson", LessonPending],
-  ])("marks the %s skeleton as busy", (_, Pending) => {
-    const { container } = render(<Pending />)
+    { name: "catalogue", skeleton: <CataloguePending /> },
+    { name: "course", skeleton: <CoursePending /> },
+    { name: "lesson", skeleton: <LessonPending /> },
+  ])("marks the $name skeleton as busy", ({ skeleton }) => {
+    const { container } = render(skeleton)
 
     expect(container.querySelector('[aria-busy="true"]')).not.toBeNull()
   })

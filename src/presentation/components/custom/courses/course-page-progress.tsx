@@ -4,7 +4,7 @@ import { useTranslations } from "use-intl/react"
 
 import { courseLessons } from "~/src/modules/course/course.utils"
 
-import { useCoursePage } from "~/src/hooks/use-course-page"
+import { useCoursePage } from "~/src/hooks/courses/use-course-page"
 
 import { Progress, ProgressLabel } from "~/src/presentation/components/shadcn/progress"
 

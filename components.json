@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema.json",
   "aliases": {
     "components": "~/src/presentation/components",
-    "hooks": "~/src/hooks",
+    "hooks": "~/src/hooks/browser",
     "ui": "~/src/presentation/components/shadcn",
     "utils": "~/src/integrations/tailwindcss/tailwindcss.utils"
   },

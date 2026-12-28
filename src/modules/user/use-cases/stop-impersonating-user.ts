@@ -5,7 +5,7 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { settleQueries } from "~/src/integrations/tanstack-query/query.settle"
 
-import { USER_MUTATION_KEYS } from "~/src/modules/user/user.constants"
+import { USER } from "~/src/modules/user/user.constants"
 
 export const stopImpersonatingUser = createServerFn({ method: "POST" })
   .middleware([authorized()])
@@ -24,5 +24,5 @@ export const stopImpersonatingUserMutation = mutationOptions({
     return stopImpersonatingUser()
   },
 
-  mutationKey: USER_MUTATION_KEYS.STOP_IMPERSONATING,
+  mutationKey: USER.MUTATION_KEYS.STOP_IMPERSONATING,
 })

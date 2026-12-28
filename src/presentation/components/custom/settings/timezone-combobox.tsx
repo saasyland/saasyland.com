@@ -2,8 +2,10 @@ import { type ComponentProps, type JSX, useMemo } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { TIMEZONE_CODES } from "~/src/modules/user/user.constants"
-import { userZodSchemas } from "~/src/modules/user/user.zod"
+import type { Form } from "~/src/integrations/tanstack-form/form.types"
+
+import { TIMEZONES } from "~/src/modules/_core/constants/timezone"
+import type { User } from "~/src/modules/user/user.types"
 
 import {
   Combobox,
@@ -15,17 +17,13 @@ import {
 } from "~/src/presentation/components/shadcn/combobox"
 import { FieldLabel } from "~/src/presentation/components/shadcn/field"
 
-type Timezone = (typeof TIMEZONE_CODES)[number]
-
 interface TimezoneComboboxProps extends Pick<ComponentProps<typeof ComboboxInput>, "aria-describedby"> {
-  readonly field: { readonly state: { readonly value: Timezone }; handleBlur: () => void; handleChange: (timezone: Timezone) => void }
+  readonly field: Form<User["select"]["timezone"]>["choiceField"]
 }
-
-const timezoneSchema = userZodSchemas.updatePreferences.shape.timezone
 
 export const TimezoneCombobox = ({ field, ...props }: TimezoneComboboxProps): JSX.Element => {
   const t = useTranslations()
-  const options = useMemo(() => TIMEZONE_CODES.map((code) => ({ id: code, name: t(`timezones.${code}`) })), [t])
+  const options = useMemo(() => TIMEZONES.map(({ iana }) => ({ id: iana, name: t(`timezones.${iana}`) })), [t])
 
   return (
     <Combobox
@@ -35,9 +33,10 @@ export const TimezoneCombobox = ({ field, ...props }: TimezoneComboboxProps): JS
       menuTrigger="focus"
       onBlur={field.handleBlur}
       onChange={(key) => {
-        const selected = timezoneSchema.safeParse(key)
-        if (selected.success) {
-          field.handleChange(selected.data)
+        const timezone = TIMEZONES.find(({ iana }) => iana === key)
+
+        if (timezone) {
+          field.handleChange(timezone.iana)
         }
       }}
       value={field.state.value}

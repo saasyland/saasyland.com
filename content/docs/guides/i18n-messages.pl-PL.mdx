@@ -7,12 +7,13 @@ Komunikaty korzystają z `use-intl` i składni ICU. Każda przestrzeń nazw to j
 
 ## Rodzaje przestrzeni nazw
 
-| Przestrzeń nazw                                                    | Wczytywana przez                                                                                                      |
-| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `common`, `components.*`, `dashboard.*`, `errors*`, `navigation.*` | `beforeLoad` trasy głównej, na każdej stronie                                                                         |
-| `pages.*`                                                          | Trasę strony, która ją deklaruje                                                                                      |
-| Przestrzenie layoutów, np. `auth.validations`                      | Trasę layoutu (`src/routes/auth.tsx`, `admin.tsx`, `app.tsx`, …), która wymienia też przestrzenie nazw innych funkcji |
-| `emails.*`                                                         | Przypadek użycia wysyłający e-mail, wyłącznie na serwerze                                                             |
+| Przestrzeń nazw                                       | Wczytywana przez                                                                                                      |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `common`, `components.*`, `errors*`, `navigation.*`   | `beforeLoad` trasy głównej, na każdej stronie, z wyjątkiem tych z `I18N.SIGNED_IN_NAMESPACES`                         |
+| `dashboard.*` i pozostałe `I18N.SIGNED_IN_NAMESPACES` | Trasy layoutów `app` i `admin`                                                                                        |
+| `pages.*`                                             | Trasę strony, która ją deklaruje                                                                                      |
+| Przestrzenie layoutów, np. `auth.validations`         | Trasę layoutu (`src/routes/auth.tsx`, `admin.tsx`, `app.tsx`, …), która wymienia też przestrzenie nazw innych funkcji |
+| `emails.*`                                            | Przypadek użycia wysyłający e-mail, wyłącznie na serwerze                                                             |
 
 ## Dodaj klucz
 
@@ -20,32 +21,20 @@ Dodaj klucz do tego samego pliku w każdym języku, z tą samą strukturą. `bun
 
 ## Dodaj przestrzeń nazw strony
 
-1. Utwórz `messages/<locale>/pages.<feature>.<page>.json` w każdym języku. Każda przestrzeń nazw strony ma `metadata.title` i `metadata.description`; `loadPageMetadata` odczytuje je na potrzeby nagłówka dokumentu i formatuje z nazwą aplikacji jako `{appName}`.
+1. Utwórz `messages/<locale>/pages.<feature>.<page>.json` w każdym języku. Każda przestrzeń nazw strony ma `metadata.title` i `metadata.description`; `pageHead` odczytuje je na potrzeby nagłówka dokumentu i formatuje z nazwą aplikacji jako `{appName}`.
 2. Zadeklaruj ją i wczytaj w trasie:
 
 ```tsx title="src/routes/_site._marketing.terms.tsx"
-const NAMESPACE = "pages.legal.terms"
-
 export const Route = createFileRoute("/_site/_marketing/terms")({
   component: TermsPage,
 
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-
-    return { locale, metadata }
-  },
-
-  head: pageHead(ROUTES.TERMS),
+  head: pageHead,
   pendingComponent: LegalPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.LEGAL.TERMS },
 })
 ```
 
-Trasy layoutów deklarują `const NAMESPACES = [...] as const`, wczytują je z wyprzedzeniem w loaderze i wymieniają w `staticData`. Zadeklarowana przestrzeń nazw bez pliku rzuca błąd `No messages/<locale>/<namespace>.json`.
+Trasa layoutu wymienia w `staticData.sharedNamespaces` przestrzenie nazw, z których wspólnie korzystają strony pod nią. Zadeklarowana przestrzeń nazw bez pliku rzuca błąd `messages/<locale>/<namespace>.json does not exist.`
 
 ## Używaj komunikatów w komponentach
 
@@ -53,7 +42,7 @@ Trasy layoutów deklarują `const NAMESPACES = [...] as const`, wczytują je z w
 - Gdy komponent potrzebuje kluczy z dwóch niepowiązanych przestrzeni nazw, zawęź `t` do ich wspólnego rodzica albo wywołaj `useTranslations()` i używaj pełnych kluczy, jak robi to `sign-in-form.tsx`.
 - Komponenty same odczytują swoje komunikaty; rodzice nigdy nie przekazują etykiet przez propsy.
 - Tekst z formatowaniem używa `t.rich("key", TAGS)` z mapą znaczników zdefiniowaną jako stała na poziomie modułu, np. `LEGAL_TAGS` w `src/presentation/components/custom/auth/sign-up-consent.tsx`.
-- `getCurrentLocale()` zwraca język zarówno na serwerze, jak i w przeglądarce. `useFormatter` formatuje dla niego daty i liczby w strefie czasowej zalogowanego użytkownika, z nazwanymi formatami dat z `I18N.FORMATS`.
+- `getCurrentLocale()` zwraca język zarówno na serwerze, jak i w przeglądarce. `useFormat` formatuje dla niego daty i liczby w strefie czasowej zalogowanego użytkownika, z nazwanymi formatami dat z `I18N.FORMATS`.
 
 ## Sprawdź
 

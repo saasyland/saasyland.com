@@ -3,13 +3,12 @@ import type { JSX } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { ExternalLink } from "lucide-react"
 import { Link } from "react-aria-components"
-import { useFormatter, useTranslations } from "use-intl/react"
-
-import { hasPermission } from "~/src/integrations/better-auth/auth.access"
+import { useTranslations } from "use-intl/react"
 
 import { unlicensedOrdersQuery } from "~/src/modules/license/use-cases/get-unlicensed-orders"
 
-import { useRole } from "~/src/hooks/use-role"
+import { usePermission } from "~/src/hooks/auth/use-permission"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
@@ -20,10 +19,9 @@ import { DASHBOARD_LIST_CLASS } from "~/src/presentation/styles/classes/dashboar
 
 export const UnlicensedOrders = (): JSX.Element => {
   const t = useTranslations("dashboard.license.unlicensedOrders")
-  const tDates = useTranslations("dates")
-  const format = useFormatter()
-  const role = useRole()
-  const canAssign = hasPermission({ permission: { license: ["assign"], user: ["list"] }, role })
+  const format = useFormat()
+  const can = usePermission()
+  const canAssign = can({ license: ["assign"], user: ["list"] })
 
   const { rows } = useSuspenseQuery(unlicensedOrdersQuery).data
 
@@ -54,12 +52,10 @@ export const UnlicensedOrders = (): JSX.Element => {
                 <span className="flex min-w-0 flex-wrap gap-x-1.5 text-spec text-muted-foreground">
                   <span className="truncate font-mono">{order.customerId}</span>
                   <span aria-hidden>·</span>
-                  <span>{tDates("dateTime", { value: order.placedAt })}</span>
+                  <span>{format.date({ value: order.placedAt })}</span>
                 </span>
               </div>
-              <span className="shrink-0 text-body-sm font-medium text-foreground tabular-nums">
-                {format.number(order.amount, { currency: order.currency, style: "currency" })}
-              </span>
+              <span className="shrink-0 text-body-sm font-medium text-foreground tabular-nums">{format.currency(order)}</span>
               {canAssign && <UnlicensedOrderActions orderId={order.id} />}
             </li>
           ))}

@@ -1,11 +1,11 @@
 import type { QueryClient } from "@tanstack/react-query"
 import { within } from "@testing-library/react"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 import { currentCoursesQuery } from "~/src/modules/course/use-cases/get-current-courses"
 
@@ -20,12 +20,12 @@ const courseOf = (overrides: Partial<Course["currentCourse"]> = {}): Course["cur
   completed: 0,
   cover: null,
   createdAt: new Date("2026-10-01T09:00:00.000Z"),
-  icon: COURSE_ICON.BOOK_OPEN,
+  icon: COURSE.ICON.BOOK_OPEN,
   id: "course-1",
-  kind: COURSE_KIND.COURSE,
+  kind: COURSE.KIND.COURSE,
   lastOpenedAt: undefined,
   lessons: 6,
-  level: COURSE_LEVEL.BEGINNER,
+  level: COURSE.LEVEL.BEGINNER,
   locked: 0,
   next: { slug: "first-lesson", title: "First lesson" },
   slug: "the-walkthrough",
@@ -46,11 +46,6 @@ const COURSES = [
   courseOf({ id: "older", lastOpenedAt: new Date("2026-12-01T09:00:00.000Z"), slug: "older", title: "Older course" }),
   courseOf({ lastOpenedAt: new Date("2026-12-11T09:00:00.000Z") }),
 ]
-
-afterEach(() => {
-  vi.restoreAllMocks()
-  vi.unstubAllGlobals()
-})
 
 describe("courses in the workspace palette", () => {
   it("resumes the course opened last at its next lesson and lists every course the account can open", async () => {

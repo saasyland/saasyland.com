@@ -1,12 +1,14 @@
 import type { JSX, ReactNode } from "react"
 
-interface ProductFaqEntry {
-  readonly answer: ReactNode
-  readonly id: string
-  readonly question: string
-}
-
-export const ProductFaqList = ({ entries }: { readonly entries: readonly ProductFaqEntry[] }): JSX.Element => (
+export const ProductFaqList = ({
+  entries,
+}: {
+  readonly entries: readonly {
+    readonly answer: ReactNode
+    readonly id: string
+    readonly question: string
+  }[]
+}): JSX.Element => (
   <div className="grid gap-x-16 gap-y-10 md:grid-cols-2">
     {entries.map(({ answer, id, question }) => (
       <div key={id}>

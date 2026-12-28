@@ -1,9 +1,9 @@
-import type { JSX } from "react"
+import { type JSX, use } from "react"
 
 import { getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { useChangelogContent } from "~/src/hooks/use-changelog-content"
+import { loadChangelogContent, loadedChangelogContent } from "~/src/integrations/fumadocs/fumadocs.changelog-content"
 
 import { DocsArticle } from "~/src/presentation/components/custom/docs/docs-article"
 import { mdxComponents } from "~/src/presentation/components/custom/mdx/mdx-components"
@@ -14,7 +14,7 @@ export const ChangelogPageContent = (): JSX.Element => {
   const t = useTranslations("components.custom.changelog-page")
 
   const { description, path, title, toc } = route.useLoaderData()
-  const content = useChangelogContent(path)
+  const content = loadedChangelogContent(path) ?? use(loadChangelogContent(path))
 
   return (
     <DocsArticle description={description} title={title} toc={toc} tocTitle={t("allDays")}>

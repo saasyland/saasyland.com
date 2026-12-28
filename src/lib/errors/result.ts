@@ -1,21 +1,10 @@
 import { isNotFound, isRedirect } from "@tanstack/router-core"
 
+import type { Result } from "~/src/modules/_core/types/result"
+
 const FAILED = "failed"
 
-interface Success<TValue> {
-  readonly ok: true
-  readonly value: TValue
-}
-
-interface Failure<TReason extends string> {
-  readonly error: Error
-  readonly ok: false
-  readonly reason: TReason
-}
-
-export type Result<TValue, TReason extends string = typeof FAILED> = Failure<TReason> | Success<TValue>
-
-const failureOf = (thrown: unknown): Failure<typeof FAILED> => ({
+const failureOf = (thrown: unknown): Extract<Result<never>, { readonly ok: false }> => ({
   error: thrown instanceof Error ? thrown : new Error(String(thrown), { cause: thrown }),
   ok: false,
   reason: FAILED,

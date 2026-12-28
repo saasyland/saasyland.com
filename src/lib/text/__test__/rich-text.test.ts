@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { RICH_TEXT_CODE_MARK } from "~/src/modules/_core/constants/text"
+import { TEXT } from "~/src/modules/_core/constants/text"
 
 import { locateParts, parseRichText, textParagraphs } from "~/src/lib/text/rich-text"
 
-const code = (text: string): string => `${RICH_TEXT_CODE_MARK}${text}${RICH_TEXT_CODE_MARK}`
+const code = (text: string): string => `${TEXT.CODE_MARK}${text}${TEXT.CODE_MARK}`
 
-describe("parseRichText", () => {
+describe(parseRichText, () => {
   it("splits paragraphs on blank lines, drops empty ones and keeps where each starts", () => {
     expect(parseRichText("First line\nstill first.\n\n  \n\nSecond.\n\n")).toStrictEqual([
       { offset: 0, segments: [{ code: false, offset: 0, text: "First line\nstill first." }] },
@@ -27,12 +27,12 @@ describe("parseRichText", () => {
         ],
       },
     ])
-    expect(parseRichText(`${code("init")} and a stray ${RICH_TEXT_CODE_MARK} mark`)).toStrictEqual([
+    expect(parseRichText(`${code("init")} and a stray ${TEXT.CODE_MARK} mark`)).toStrictEqual([
       {
         offset: 0,
         segments: [
           { code: true, offset: 1, text: "init" },
-          { code: false, offset: 6, text: ` and a stray ${RICH_TEXT_CODE_MARK} mark` },
+          { code: false, offset: 6, text: ` and a stray ${TEXT.CODE_MARK} mark` },
         ],
       },
     ])
@@ -43,7 +43,7 @@ describe("parseRichText", () => {
   })
 })
 
-describe("textParagraphs", () => {
+describe(textParagraphs, () => {
   it("keeps each trimmed paragraph with the offset it starts at", () => {
     expect(textParagraphs("  One\n\n\n  Two  ")).toStrictEqual([
       { offset: 2, text: "One" },
@@ -52,7 +52,7 @@ describe("textParagraphs", () => {
   })
 })
 
-describe("locateParts", () => {
+describe(locateParts, () => {
   it("finds repeated parts in order", () => {
     expect(locateParts({ parts: ["a", "-", "a", "-", "a"], source: "a-a-a" }).map(({ offset }) => offset)).toStrictEqual([0, 1, 2, 3, 4])
   })

@@ -4,11 +4,11 @@ import { flushSync } from "react-dom"
 import { GripVertical } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
-import { DROP_EFFECT } from "~/src/modules/_core/constants/drag-and-drop"
+import { DRAG_AND_DROP } from "~/src/modules/_core/constants/drag-and-drop"
 
-import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
+import { useDataGridTable } from "~/src/hooks/data-grid/use-data-grid-table"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
@@ -16,7 +16,7 @@ const ROW_DRAG_TYPE = "application/x-data-grid-row"
 
 const ROW_OFFSETS: Readonly<Record<string, number>> = { ArrowDown: 1, ArrowUp: -1 }
 
-export const DataGridRowHandle = ({ row }: { readonly row: DataGridRow }): JSX.Element => {
+export const DataGridRowHandle = ({ row }: { readonly row: Table["row"] }): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.rows")
   const {
     meta: { drag },
@@ -28,10 +28,10 @@ export const DataGridRowHandle = ({ row }: { readonly row: DataGridRow }): JSX.E
       className="flex justify-center"
       draggable={drag.isEnabled}
       onDragEnd={(event) => {
-        drag.onDragEnd({ isDropped: event.dataTransfer.dropEffect !== DROP_EFFECT.NONE, row })
+        drag.onDragEnd({ isDropped: event.dataTransfer.dropEffect !== DRAG_AND_DROP.EFFECT.NONE, row })
       }}
       onDragStart={(event) => {
-        event.dataTransfer.effectAllowed = DROP_EFFECT.MOVE
+        event.dataTransfer.effectAllowed = DRAG_AND_DROP.EFFECT.MOVE
         event.dataTransfer.setData(ROW_DRAG_TYPE, row.id)
         drag.onDragStart(row)
       }}

@@ -2,18 +2,18 @@ import { act, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
-import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import type { removeUserData } from "~/src/integrations/better-auth/auth.session"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 import { AppError } from "~/src/modules/_core/utils/errors"
-import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
+import { SESSION } from "~/src/modules/session/session.constants"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type { banUserMutation } from "~/src/modules/user/use-cases/ban-user"
 import type { createUserMutation } from "~/src/modules/user/use-cases/create-user"
@@ -24,7 +24,7 @@ import type { renameUserMutation } from "~/src/modules/user/use-cases/rename-use
 import type { setUserPasswordMutation } from "~/src/modules/user/use-cases/set-user-password"
 import type { setUserRoleMutation } from "~/src/modules/user/use-cases/set-user-role"
 import type { unbanUserMutation } from "~/src/modules/user/use-cases/unban-user"
-import { USER_MUTATION_KEYS, USER_QUERY_KEYS } from "~/src/modules/user/user.constants"
+import { USER } from "~/src/modules/user/user.constants"
 import type { User } from "~/src/modules/user/user.types"
 
 import { Route as UsersRoute } from "~/src/routes/admin.users.all"
@@ -33,9 +33,8 @@ import { downloadFile } from "~/src/lib/files/download"
 import { fill } from "~/src/lib/testing/lib/fill"
 import { present } from "~/src/lib/testing/lib/present"
 
-import { adminUser } from "~/src/presentation/components/custom/admin/__test__/auth.fixtures"
 import { adminMessages, adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
-import { clearStoredLayouts } from "~/src/presentation/components/custom/data-grid/__test__/fixtures/data-grid"
+import { adminUser } from "~/src/presentation/components/custom/admin/__test__/fixtures/auth"
 
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
 import statusLabels from "~/messages/en-US/components.custom.user-status-badge.json"
@@ -59,28 +58,28 @@ vi.mock(import("~/src/integrations/better-auth/auth.session"), async (importOrig
   removeUserData: removeUserDataMock,
 }))
 vi.mock(import("~/src/modules/user/use-cases/ban-user"), () => ({
-  banUserMutation: { mutationFn: ban, mutationKey: USER_MUTATION_KEYS.BAN },
+  banUserMutation: { mutationFn: ban, mutationKey: USER.MUTATION_KEYS.BAN },
 }))
 vi.mock(import("~/src/modules/user/use-cases/unban-user"), () => ({
-  unbanUserMutation: { mutationFn: unban, mutationKey: USER_MUTATION_KEYS.UNBAN },
+  unbanUserMutation: { mutationFn: unban, mutationKey: USER.MUTATION_KEYS.UNBAN },
 }))
 vi.mock(import("~/src/modules/user/use-cases/delete-user"), () => ({
-  deleteUserMutation: { mutationFn: remove, mutationKey: USER_MUTATION_KEYS.DELETE },
+  deleteUserMutation: { mutationFn: remove, mutationKey: USER.MUTATION_KEYS.DELETE },
 }))
 vi.mock(import("~/src/modules/user/use-cases/set-user-password"), () => ({
-  setUserPasswordMutation: { mutationFn: resetPassword, mutationKey: USER_MUTATION_KEYS.SET_PASSWORD },
+  setUserPasswordMutation: { mutationFn: resetPassword, mutationKey: USER.MUTATION_KEYS.SET_PASSWORD },
 }))
 vi.mock(import("~/src/modules/user/use-cases/create-user"), () => ({
-  createUserMutation: { mutationFn: create, mutationKey: USER_MUTATION_KEYS.CREATE },
+  createUserMutation: { mutationFn: create, mutationKey: USER.MUTATION_KEYS.CREATE },
 }))
 vi.mock(import("~/src/modules/user/use-cases/rename-user"), () => ({
-  renameUserMutation: { mutationFn: update, mutationKey: USER_MUTATION_KEYS.RENAME },
+  renameUserMutation: { mutationFn: update, mutationKey: USER.MUTATION_KEYS.RENAME },
 }))
 vi.mock(import("~/src/modules/user/use-cases/set-user-role"), () => ({
-  setUserRoleMutation: { mutationFn: setRole, mutationKey: USER_MUTATION_KEYS.SET_ROLE },
+  setUserRoleMutation: { mutationFn: setRole, mutationKey: USER.MUTATION_KEYS.SET_ROLE },
 }))
 vi.mock(import("~/src/modules/user/use-cases/impersonate-user"), () => ({
-  impersonateUserMutation: { mutationFn: impersonate, mutationKey: USER_MUTATION_KEYS.IMPERSONATE },
+  impersonateUserMutation: { mutationFn: impersonate, mutationKey: USER.MUTATION_KEYS.IMPERSONATE },
 }))
 
 const labels = pagesAdminUsersMessages
@@ -90,7 +89,7 @@ const FORBIDDEN = new AppError(ERROR_CODES.FORBIDDEN)
 
 const renderUsers = ({ signedInAs = "admin", users = [ada] }: { readonly signedInAs?: string; readonly users?: User["select"][] } = {}) => {
   const queryClient = adminQueryClient()
-  queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: signedInAs }))
+  queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ id: signedInAs, role: AUTH.ROLE.ADMIN }))
   queryClient.setQueryData(getUsersPageQuery().queryKey, { pendingVerification: 0, rows: users, total: users.length })
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
 
@@ -126,7 +125,6 @@ const openRoles = async (user: ReturnType<typeof userEvent.setup>) => {
 const menuItems = (): string[] => screen.getAllByRole("menuitem").map((item) => item.textContent)
 
 beforeEach(() => {
-  vi.clearAllMocks()
   ban.mockResolvedValue()
   unban.mockResolvedValue()
   remove.mockResolvedValue({ success: true })
@@ -136,10 +134,6 @@ beforeEach(() => {
   setRole.mockResolvedValue()
   vi.spyOn(toast, "success").mockReturnValue(0)
   vi.spyOn(toast, "error").mockReturnValue(0)
-})
-
-afterEach(() => {
-  clearStoredLayouts()
 })
 
 describe("admin user management", () => {
@@ -152,7 +146,7 @@ describe("admin user management", () => {
     renderAdmin({
       queryClient,
       ui: (
-        <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={adminMessages} timeZone="America/New_York">
+        <IntlProvider formats={I18N.FORMATS} locale={I18N.SUPPORTED_LOCALE.EN_US} messages={adminMessages} timeZone="America/New_York">
           <Page />
         </IntlProvider>
       ),
@@ -205,11 +199,11 @@ describe("admin user management", () => {
     vi.mocked(downloadFile).mockReset().mockReturnValue()
     const users = [
       ada,
-      adminUser({ emailVerified: false, id: "grace", name: "Grace", role: ROLE_CODES.ADMIN, twoFactorEnabled: true }),
+      adminUser({ emailVerified: false, id: "grace", name: "Grace", role: AUTH.ROLE.ADMIN, twoFactorEnabled: true }),
       Object.assign(adminUser({ id: "legacy", name: "Legacy" }), { role: "external-role" }),
     ]
     const { queryClient, user } = renderUsers({ users })
-    queryClient.setQueryData(getUsersPageQuery({ pageSize: MAX_PAGE_SIZE }).queryKey, {
+    queryClient.setQueryData(getUsersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.MAX }).queryKey, {
       pendingVerification: 0,
       rows: users,
       total: users.length,
@@ -249,15 +243,15 @@ describe("admin user management", () => {
   })
 
   it("keeps the signed-in admin from changing their own role, banning or deleting themselves", async () => {
-    const { user } = renderUsers({ signedInAs: ada.id, users: [adminUser({ role: ROLE_CODES.ADMIN })] })
+    const { user } = renderUsers({ signedInAs: ada.id, users: [adminUser({ role: AUTH.ROLE.ADMIN })] })
     await openMenu({ user })
 
     expect(menuItems()).toStrictEqual([labels.actions.row.edit, labels.actions.row.resetPassword])
   })
 
   it.each([
-    ["an admin", adminUser({ role: ROLE_CODES.ADMIN })],
-    ["an editor", adminUser({ role: ROLE_CODES.EDITOR })],
+    ["an admin", adminUser({ role: AUTH.ROLE.ADMIN })],
+    ["an editor", adminUser({ role: AUTH.ROLE.EDITOR })],
     ["a banned user", adminUser({ banned: true })],
   ])("does not offer to impersonate %s", async (_kind, target) => {
     const { user } = renderUsers({ users: [target] })
@@ -280,10 +274,10 @@ describe("adding a user", () => {
     })
 
     expect(create).toHaveBeenCalledWith(
-      { email: "grace@example.com", name: "Grace Hopper", password: "StrongerPass1!", role: ROLE_CODES.ADMIN },
+      { email: "grace@example.com", name: "Grace Hopper", password: "StrongerPass1!", role: AUTH.ROLE.ADMIN },
       expect.anything(),
     )
-    expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: USER_QUERY_KEYS.ALL })
+    expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: USER.QUERY_KEYS.ALL })
     expect(toast.success).toHaveBeenCalledWith(
       formattedText({ message: labels.actions.feedback.createSuccess, values: { name: "Test User" } }),
     )
@@ -348,7 +342,7 @@ describe("editing a user", () => {
     })
 
     expect(update).toHaveBeenCalledWith({ name: "Augusta Ada King", userId: ada.id }, expect.anything())
-    expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: USER_QUERY_KEYS.ALL })
+    expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: USER.QUERY_KEYS.ALL })
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
   })
 
@@ -409,8 +403,8 @@ describe("changing a user's role", () => {
       )
     })
 
-    expect(setRole).toHaveBeenCalledWith({ role: ROLE_CODES.ADMIN, userId: ada.id }, expect.anything())
-    expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: USER_QUERY_KEYS.ALL })
+    expect(setRole).toHaveBeenCalledWith({ role: AUTH.ROLE.ADMIN, userId: ada.id }, expect.anything())
+    expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: USER.QUERY_KEYS.ALL })
   })
 
   it.each([
@@ -445,14 +439,14 @@ describe("impersonating a user", () => {
       await pending.promise
     })
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe("/app")
+      expect(toast.success).toHaveBeenCalledWith(
+        formattedText({ message: labels.actions.feedback.impersonateSuccess, values: { name: ada.name } }),
+      )
     })
 
+    expect(router.state.location.pathname).toBe("/app")
     expect(impersonate).toHaveBeenCalledWith({ userId: ada.id }, expect.anything())
     expect(removeUserDataMock).toHaveBeenCalledExactlyOnceWith(queryClient)
-    expect(toast.success).toHaveBeenCalledWith(
-      formattedText({ message: labels.actions.feedback.impersonateSuccess, values: { name: ada.name } }),
-    )
   })
 
   it.each([
@@ -488,7 +482,7 @@ describe("banning a user", () => {
     })
 
     expect(ban).toHaveBeenCalledWith({ userId: ada.id }, expect.anything())
-    expect(invalidateQueries.mock.calls).toStrictEqual([[{ queryKey: USER_QUERY_KEYS.ALL }], [{ queryKey: SESSION_QUERY_KEYS.USER }]])
+    expect(invalidateQueries.mock.calls).toStrictEqual([[{ queryKey: USER.QUERY_KEYS.ALL }], [{ queryKey: SESSION.QUERY_KEYS.USER }]])
   })
 
   it("leaves the user alone when the ban is cancelled", async () => {
@@ -526,7 +520,7 @@ describe("banning a user", () => {
     })
 
     expect(unban).toHaveBeenCalledWith({ userId: ada.id }, expect.anything())
-    expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: USER_QUERY_KEYS.ALL })
+    expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: USER.QUERY_KEYS.ALL })
   })
 
   it("reports a failed unban", async () => {
@@ -566,7 +560,7 @@ describe("deleting a user", () => {
       expect(toast.success).toHaveBeenCalledWith(labels.actions.feedback.deleteSuccess)
     })
 
-    expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: USER_QUERY_KEYS.ALL })
+    expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: USER.QUERY_KEYS.ALL })
     expect(router.state.location.pathname).toBe("/admin")
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
   })
@@ -642,7 +636,7 @@ describe("resetting a password", () => {
       expect(toast.success).toHaveBeenCalledWith(labels.actions.feedback.resetPasswordSuccess)
     })
 
-    expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: USER_QUERY_KEYS.ALL })
+    expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({ queryKey: USER.QUERY_KEYS.ALL })
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
   })
 })

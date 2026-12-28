@@ -1,60 +1,21 @@
 import type { models } from "@polar-sh/sdk/2026-10"
 import { createHmac } from "node:crypto"
 
-import {
-  POLAR_LICENSE_KEY_STATUS,
-  POLAR_ORGANIZATION_SLUG,
-  POLAR_RECURRING_INTERVAL,
-  POLAR_REFUND_STATUS,
-} from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { TESTING } from "~/src/modules/_core/constants/testing"
+import { TIME } from "~/src/modules/_core/constants/time"
+import type { Testing } from "~/src/modules/_core/types/testing"
+import type { Order } from "~/src/modules/order/order.types"
 
-export const POLAR_API_VERSION = "2026-10"
-export const POLAR_CUSTOMER_PORTAL_PATH = `/${POLAR_ORGANIZATION_SLUG}/portal`
-export const DISPLAYED_KEY_CHARACTERS = 6
 const CATALOGUE_CREATED_AT = "2026-11-01T00:00:00.000Z"
 const RECURRING_INTERVAL_COUNT = 1
 const DAYS_PER_WEEK = 7
 
-export interface PolarProduct {
-  readonly benefits?: readonly models.Benefit[]
-  readonly description?: string | null
-  readonly id: string
-  readonly isArchived?: boolean
-  readonly name: string
-  readonly price: { readonly amount: number; readonly currency: string }
-  readonly prices?: readonly models.ProductPrice[]
-  readonly recurringInterval: models.RecurringInterval | null
-  readonly requiredCheckboxes?: readonly string[]
-  readonly visibility?: models.ProductVisibility
-}
-
-export interface PolarLicenseKeyBenefit {
-  readonly activationLimit: number | null
-  readonly id: string
-  readonly prefix: string
-  readonly products: readonly PolarProduct[]
-}
-
-export interface PolarDiscount {
-  readonly basisPoints: number
-  readonly id: string
-  readonly metadata: Readonly<Record<string, string>>
-  readonly name: string
-  readonly products: readonly PolarProduct[]
-}
-
-export interface PolarCatalogue {
-  readonly discounts?: readonly PolarDiscount[]
-  readonly licenseKeyBenefits: readonly PolarLicenseKeyBenefit[]
-  readonly products: readonly PolarProduct[]
-}
-
 const ONE_TIME = { is_recurring: false, recurring_interval: null, recurring_interval_count: null } as const
 
-const intervalFields = (recurringInterval: PolarProduct["recurringInterval"]) => {
+const intervalFields = (recurringInterval: Testing["polarProduct"]["recurringInterval"]) => {
   if (recurringInterval) {
     return { is_recurring: true, recurring_interval: recurringInterval, recurring_interval_count: RECURRING_INTERVAL_COUNT }
   }
@@ -67,7 +28,7 @@ const productFields = ({
   polarProduct: { description, id, isArchived = false, name, recurringInterval, visibility = "public" },
 }: {
   readonly organizationId: string
-  readonly polarProduct: PolarProduct
+  readonly polarProduct: Testing["polarProduct"]
 }): Omit<models.OrderProduct, "metadata"> => ({
   created_at: CATALOGUE_CREATED_AT,
   description: description ?? null,
@@ -89,30 +50,17 @@ export const polarOrderProduct = ({
   product,
 }: {
   readonly organizationId: string
-  readonly product: PolarProduct
+  readonly product: Testing["polarProduct"]
 }): models.OrderProduct => ({
   ...productFields({ organizationId, polarProduct: product }),
   metadata: {},
 })
 
-const FIXED_DISCOUNT_CURRENCY = "usd"
-
-export interface PolarDiscountRequest {
-  readonly amounts?: Readonly<Record<string, number>>
-  readonly basis_points?: number
-  readonly code: string
-  readonly duration: models.DiscountDuration
-  readonly duration_in_months?: number
-  readonly ends_at?: string
-  readonly max_redemptions?: number
-  readonly name: string
-}
-
 export const polarDiscountFrom = ({
   body,
   organizationId,
 }: {
-  readonly body: PolarDiscountRequest
+  readonly body: Testing["polarDiscountRequest"]
   readonly organizationId: string
 }): models.Discount => {
   const common = {
@@ -138,7 +86,7 @@ export const polarDiscountFrom = ({
   }
 
   const amounts = { ...body.amounts }
-  const [[currency, amount] = [FIXED_DISCOUNT_CURRENCY, 0]] = Object.entries(amounts)
+  const [[currency, amount] = [POLAR.PRICE.CURRENCY, 0]] = Object.entries(amounts)
 
   return { ...common, ...months, amount, amounts, currency, duration: body.duration, type: "fixed" }
 }
@@ -162,7 +110,7 @@ export const polarRefund = ({
   organization_id: order.customer.organization_id,
   reason,
   revoke_benefits: false,
-  status: POLAR_REFUND_STATUS.SUCCEEDED,
+  status: POLAR.REFUND.STATUS.SUCCEEDED,
   subscription_id: order.subscription_id,
   tax_amount: 0,
 })
@@ -172,7 +120,7 @@ export const polarDiscount = ({
   polarDiscount: { basisPoints, id, metadata, name, products },
 }: {
   readonly organizationId: string
-  readonly polarDiscount: PolarDiscount
+  readonly polarDiscount: Testing["polarDiscount"]
 }): models.DiscountPercentageOnceForeverDuration => ({
   basis_points: basisPoints,
   code: null,
@@ -192,7 +140,7 @@ export const polarDiscount = ({
   type: "percentage",
 })
 
-export const polarProductPrice = ({ id, price }: PolarProduct): models.ProductPriceFixed => ({
+export const polarProductPrice = ({ id, price }: Testing["polarProduct"]): models.ProductPriceFixed => ({
   amount_type: "fixed",
   created_at: CATALOGUE_CREATED_AT,
   id: `${id}-price`,
@@ -210,7 +158,7 @@ export const polarCheckoutProduct = ({
   product,
 }: {
   readonly organizationId: string
-  readonly product: PolarProduct
+  readonly product: Testing["polarProduct"]
 }): models.CheckoutProduct => ({
   ...productFields({ organizationId, polarProduct: product }),
   benefits: [],
@@ -273,15 +221,19 @@ export const polarOrderDiscount = ({
   type: "percentage",
 })
 
-interface PolarOrderInput {
+export const polarOrder = ({
+  checkoutId,
+  customer,
+  metadata,
+  product,
+  status,
+}: {
   readonly checkoutId: string | null
   readonly customer: models.CustomerIndividual
   readonly metadata: models.MetadataOutputType
-  readonly product: PolarProduct
+  readonly product: Testing["polarProduct"]
   readonly status: models.OrderStatus
-}
-
-export const polarOrder = ({ checkoutId, customer, metadata, product, status }: PolarOrderInput): models.Order => {
+}): models.Order => {
   const createdAt = new Date().toISOString()
   const { amount } = product.price
   const orderProduct = polarOrderProduct({ organizationId: customer.organization_id, product })
@@ -353,7 +305,7 @@ export const polarLicenseKeysBenefit = ({
   benefit,
   organizationId,
 }: {
-  readonly benefit: PolarLicenseKeyBenefit
+  readonly benefit: Testing["polarLicenseKeyBenefit"]
   readonly organizationId: string
 }): models.BenefitLicenseKeys => ({
   created_at: CATALOGUE_CREATED_AT,
@@ -381,9 +333,9 @@ export const polarProduct = ({
   organizationId,
   product,
 }: {
-  readonly benefits?: readonly PolarLicenseKeyBenefit[]
+  readonly benefits?: readonly Testing["polarLicenseKeyBenefit"][]
   readonly organizationId: string
-  readonly product: PolarProduct
+  readonly product: Testing["polarProduct"]
 }): models.Product => ({
   ...productFields({ organizationId, polarProduct: product }),
   attached_custom_fields: [],
@@ -397,23 +349,25 @@ export const polarProduct = ({
 const periodEnd = ({ interval, start }: { readonly interval: models.RecurringInterval; readonly start: Date }): Date => {
   const end = new Date(start)
   const advance = {
-    [POLAR_RECURRING_INTERVAL.DAY]: () => end.setUTCDate(end.getUTCDate() + RECURRING_INTERVAL_COUNT),
-    [POLAR_RECURRING_INTERVAL.WEEK]: () => end.setUTCDate(end.getUTCDate() + DAYS_PER_WEEK * RECURRING_INTERVAL_COUNT),
-    [POLAR_RECURRING_INTERVAL.MONTH]: () => end.setUTCMonth(end.getUTCMonth() + RECURRING_INTERVAL_COUNT),
-    [POLAR_RECURRING_INTERVAL.YEAR]: () => end.setUTCFullYear(end.getUTCFullYear() + RECURRING_INTERVAL_COUNT),
+    [POLAR.RECURRING_INTERVAL.DAY]: () => end.setUTCDate(end.getUTCDate() + RECURRING_INTERVAL_COUNT),
+    [POLAR.RECURRING_INTERVAL.WEEK]: () => end.setUTCDate(end.getUTCDate() + DAYS_PER_WEEK * RECURRING_INTERVAL_COUNT),
+    [POLAR.RECURRING_INTERVAL.MONTH]: () => end.setUTCMonth(end.getUTCMonth() + RECURRING_INTERVAL_COUNT),
+    [POLAR.RECURRING_INTERVAL.YEAR]: () => end.setUTCFullYear(end.getUTCFullYear() + RECURRING_INTERVAL_COUNT),
   } satisfies Record<models.RecurringInterval, () => number>
   advance[interval]()
 
   return end
 }
 
-interface PolarSubscriptionInput {
+export const polarSubscription = ({
+  customer,
+  product,
+  status,
+}: {
   readonly customer: models.CustomerIndividual
-  readonly product: PolarProduct & { readonly recurringInterval: models.RecurringInterval }
+  readonly product: Testing["polarProduct"] & { readonly recurringInterval: models.RecurringInterval }
   readonly status: models.SubscriptionStatus
-}
-
-export const polarSubscription = ({ customer, product, status }: PolarSubscriptionInput): models.Subscription => {
+}): models.Subscription => {
   const startedAt = new Date()
   const createdAt = startedAt.toISOString()
 
@@ -465,17 +419,15 @@ export const polarLicenseKey = ({
   key = `${benefit.prefix}-${crypto.randomUUID().toUpperCase()}`,
 }: {
   readonly activations?: models.LicenseKeyActivationBase[]
-  readonly benefit: PolarLicenseKeyBenefit
+  readonly benefit: Testing["polarLicenseKeyBenefit"]
   readonly customer: models.CustomerIndividual
-  readonly id?: string
-  readonly key?: string
-}): models.LicenseKeyWithActivations => ({
+} & Partial<Pick<models.LicenseKeyWithActivations, "id" | "key">>): models.LicenseKeyWithActivations => ({
   activations,
   benefit_id: benefit.id,
   created_at: new Date().toISOString(),
   customer,
   customer_id: customer.id,
-  display_key: `****-${key.slice(-DISPLAYED_KEY_CHARACTERS)}`,
+  display_key: `****-${key.slice(-TESTING.DISPLAYED_KEY_CHARACTERS)}`,
   expires_at: null,
   id,
   key,
@@ -486,7 +438,7 @@ export const polarLicenseKey = ({
   member_id: null,
   modified_at: null,
   organization_id: customer.organization_id,
-  status: POLAR_LICENSE_KEY_STATUS.GRANTED,
+  status: POLAR.LICENSE_KEY_STATUS.GRANTED,
   usage: 0,
   validations: 0,
 })
@@ -497,10 +449,10 @@ export const polarLicenseKeyGrant = ({
   licenseKey,
   orderId,
 }: {
-  readonly benefit: PolarLicenseKeyBenefit
+  readonly benefit: Testing["polarLicenseKeyBenefit"]
   readonly customer: models.CustomerIndividual
   readonly licenseKey: models.LicenseKeyWithActivations
-  readonly orderId: string
+  readonly orderId: Order["select"]["id"]
 }): models.BenefitGrantLicenseKeysWebhook => ({
   benefit: polarLicenseKeysBenefit({ benefit, organizationId: licenseKey.organization_id }),
   benefit_id: benefit.id,
@@ -529,15 +481,15 @@ export const signedPolarWebhook = ({
   readonly sentAt?: Date
   readonly type: models.WebhookEventType
 }): { body: string; headers: Record<string, string> } => {
-  const body = JSON.stringify({ api_version: POLAR_API_VERSION, data, timestamp: sentAt.toISOString(), type })
+  const body = JSON.stringify({ api_version: TESTING.POLAR_API_VERSION, data, timestamp: sentAt.toISOString(), type })
   const id = `msg_${crypto.randomUUID()}`
-  const timestamp = String(Math.floor(sentAt.getTime() / MILLISECONDS_PER_SECOND))
+  const timestamp = String(Math.floor(sentAt.getTime() / TIME.MILLISECONDS_PER_SECOND))
   const signature = createHmac("sha256", secret).update(`${id}.${timestamp}.${body}`).digest("base64")
 
   return {
     body,
     headers: {
-      "content-type": CONTENT_TYPE.JSON,
+      "content-type": HTTP.CONTENT_TYPE.JSON,
       "webhook-id": id,
       "webhook-signature": `v1,${signature}`,
       "webhook-timestamp": timestamp,

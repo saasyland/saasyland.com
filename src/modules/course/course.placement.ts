@@ -1,9 +1,9 @@
 import { v7 } from "uuid"
 
-import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
+import { ORDERING } from "~/src/modules/_core/constants/ordering"
 import { nextPosition } from "~/src/modules/_core/utils/ordering"
 import type { Course } from "~/src/modules/course/course.types"
-import { attachedLinks } from "~/src/modules/lesson-attachment/lesson-attachment.utils"
+import { attachedLinks } from "~/src/modules/lesson-attachment/lesson-attachment.server"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
 
 import { omit } from "~/src/lib/collections/omit"
@@ -54,11 +54,11 @@ const placeLessons = ({
   return {
     lessons: entries.map(({ entry: { links, ...fields }, row }, index) => {
       const { attachments, id } = row ?? { attachments: [], id: v7() }
-      const position = inPlace && row ? row.position : index + FIRST_POSITION
+      const position = inPlace && row ? row.position : index + ORDERING.FIRST_POSITION
 
       return { courseId, fields: { ...fields, chapterId, position }, id, links: placeLinks({ attachments, lessonId: id, links }) }
     }),
-    moved: inPlace ? [] : kept.map(({ id }, index) => ({ id, position: entries.length + index + FIRST_POSITION })),
+    moved: inPlace ? [] : kept.map(({ id }, index) => ({ id, position: entries.length + index + ORDERING.FIRST_POSITION })),
   }
 }
 

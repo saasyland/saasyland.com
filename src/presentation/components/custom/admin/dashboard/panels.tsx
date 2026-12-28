@@ -2,13 +2,13 @@ import { type JSX, Suspense } from "react"
 
 import { CatchBoundary } from "@tanstack/react-router"
 
-import { hasPermission } from "~/src/integrations/better-auth/auth.access"
+import { DASHBOARD } from "~/src/modules/_core/constants/dashboard"
 
-import { useRole } from "~/src/hooks/use-role"
+import { usePermission } from "~/src/hooks/auth/use-permission"
 
 import { CourseProgress } from "~/src/presentation/components/custom/admin/courses/course-progress"
 import { NewestUsers } from "~/src/presentation/components/custom/admin/dashboard/newest-users"
-import { DASHBOARD_PANELS, type DashboardPanelKey } from "~/src/presentation/components/custom/admin/dashboard/panels-pending"
+import { DASHBOARD_PANELS } from "~/src/presentation/components/custom/admin/dashboard/panels-pending"
 import { RecentActivity } from "~/src/presentation/components/custom/admin/dashboard/recent-activity"
 import { UnavailablePanel } from "~/src/presentation/components/custom/admin/dashboard/unavailable-panel"
 import { LicenseCounts } from "~/src/presentation/components/custom/admin/license/license-counts"
@@ -16,20 +16,20 @@ import { UnlicensedOrders } from "~/src/presentation/components/custom/admin/lic
 
 import { DASHBOARD_PANELS_CLASS } from "~/src/presentation/styles/classes/dashboard"
 
-const PANELS: Readonly<Record<DashboardPanelKey, () => JSX.Element>> = {
-  activity: RecentActivity,
-  licenses: LicenseCounts,
-  progress: CourseProgress,
-  unlicensedOrders: UnlicensedOrders,
-  users: NewestUsers,
+const PANELS: Readonly<Record<(typeof DASHBOARD_PANELS)[number]["key"], () => JSX.Element>> = {
+  [DASHBOARD.PANEL.ACTIVITY]: RecentActivity,
+  [DASHBOARD.PANEL.LICENSES]: LicenseCounts,
+  [DASHBOARD.PANEL.PROGRESS]: CourseProgress,
+  [DASHBOARD.PANEL.UNLICENSED_ORDERS]: UnlicensedOrders,
+  [DASHBOARD.PANEL.USERS]: NewestUsers,
 }
 
 export const DashboardPanels = (): JSX.Element => {
-  const role = useRole()
+  const can = usePermission()
 
   return (
     <div className={DASHBOARD_PANELS_CLASS}>
-      {DASHBOARD_PANELS.filter(({ permission }) => hasPermission({ permission, role })).map(({ key, Pending }) => {
+      {DASHBOARD_PANELS.filter(({ permission }) => can(permission)).map(({ key, Pending }) => {
         const Panel = PANELS[key]
 
         return (

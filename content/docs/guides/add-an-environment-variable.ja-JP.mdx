@@ -16,7 +16,7 @@ Worker がコードの外から読む値は、すべて `cloudflare.config.ts` �
 
 ## 2. 宣言する
 
-`cloudflare.config.ts` の `SECRETS` に、アルファベット順の位置でシークレットを追加します。このファイルの変更は、すべて人がレビューします（[権限と人によるレビュー](/docs/agents/human-review)）。
+`cloudflare.config.ts` のバインディングに、アルファベット順の位置でシークレットを追加します。このファイルの変更は、すべて人がレビューします（[権限と人によるレビュー](/docs/agents/human-review)）。
 
 ```ts title="cloudflare.config.ts"
   RESEND_API_KEY: bindings.secret(),

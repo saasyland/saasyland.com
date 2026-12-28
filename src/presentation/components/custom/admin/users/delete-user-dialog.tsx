@@ -6,10 +6,10 @@ import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
 import { deleteUserMutation } from "~/src/modules/user/use-cases/delete-user"
-import { USER_QUERY_KEYS } from "~/src/modules/user/user.constants"
+import { USER } from "~/src/modules/user/user.constants"
 import type { User } from "~/src/modules/user/user.types"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { ConfirmDialog } from "~/src/presentation/components/custom/feedback/confirm-dialog"
 
@@ -39,7 +39,7 @@ export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDia
         await router.navigate({ replace: true, to: ROUTES.ADMIN.USERS.ALL })
       }
 
-      await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
+      await queryClient.invalidateQueries({ queryKey: USER.QUERY_KEYS.ALL })
       toast.success(t("feedback.deleteSuccess"))
     },
   })

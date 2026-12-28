@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
-import type { Period } from "~/src/modules/_core/constants/time-series"
+import type { TimeSeries } from "~/src/modules/_core/types/time-series"
 import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"
 
 import { Card, CardContent } from "~/src/presentation/components/shadcn/card"
@@ -14,7 +14,7 @@ import { RevenueChartTabs } from "~/src/presentation/components/custom/admin/pay
 
 import { ROUTES } from "~/src/routes"
 
-export const RevenueChart = ({ period }: { readonly period: Period }): JSX.Element => {
+export const RevenueChart = ({ period }: { readonly period: TimeSeries["period"] }): JSX.Element => {
   const t = useTranslations("dashboard.payments.revenue")
 
   const { currencies } = useSuspenseQuery(revenueQuery({ period })).data

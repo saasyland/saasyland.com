@@ -5,11 +5,11 @@ metaTitle: "Estilo de código: regras que o linter garante"
 metaDescription: "Formatador, linter, compilador e checagem de comentários: comentários só como links, sem válvulas de escape, ternários de uma linha e constantes nomeadas."
 ---
 
-`bun run check` executa <RepositoryFact name="checkSteps" />, nessa ordem; [O que cada verificação garante](/docs/testing/checks) diz quando cada etapa falha. O `vp check` formata com o oxfmt, aplica o lint com o oxlint e faz a checagem de tipos com o TypeScript em uma única passada, com a configuração de `vite.config.ts` e `tsconfig.json`. A CI executa o mesmo comando. O `vp check` só checa os tipos dos arquivos que o linter dele lê, e os testes no navegador em `e2e` ficam de fora, por isso `check:types` executa `tsc --noEmit` em todos os arquivos que o `tsconfig.json` inclui. Também executa `tsc --noEmit -p e2e`: o `e2e/tsconfig.json` checa os testes no navegador só com os tipos do DOM, porque os tipos de `HTMLRewriter` do Worker substituiriam em `Element` os métodos `append`, `before` e `prepend` do DOM. O projeto Remotion em `remotion/` instala os próprios pacotes e checa os próprios tipos no `remotion.yml`. Nada aqui é questão de gosto: se as ferramentas aceitarem um código que viola uma regra desta página, a revisão o rejeita.
+`bun run check` executa <RepositoryFact name="checkSteps" />, nessa ordem; [O que cada verificação garante](/docs/testing/checks) diz quando cada etapa falha. O `vp check` formata com o oxfmt, aplica o lint com o oxlint e faz a checagem de tipos com o TypeScript em uma única passada, com a configuração de `vite.config.ts` e `tsconfig.json`. A CI executa o mesmo comando. O `vp check` só checa os tipos dos arquivos que o linter dele lê, e os gerados, como `src/routeTree.gen.ts`, ficam de fora, por isso `check:types` executa `tsc --noEmit` em todos os arquivos que o `tsconfig.json` inclui. Esse único arquivo abrange a aplicação, os scripts, os testes e os testes no navegador. O projeto Remotion em `remotion/` instala os próprios pacotes e checa os próprios tipos no `remotion.yml`. Nada aqui é questão de gosto: se as ferramentas aceitarem um código que viola uma regra desta página, a revisão o rejeita.
 
 ## O que as ferramentas garantem
 
-O oxlint executa as categorias `correctness`, `nursery`, `pedantic`, `perf`, `style` e `suspicious` como erros, com as regras com reconhecimento de tipos e a checagem de tipos ativadas. As categorias cobrem as regras dos seus plugins `unicorn`, `typescript`, `oxc`, `react`, `jsx-a11y`, `import` e `promise`, e as do `vitest` nos testes unitários ([Lint e formatação](/docs/testing/lint-and-format#plugins)). Os limites que mais moldam o código:
+O oxlint executa as categorias `correctness`, `nursery`, `pedantic`, `perf`, `restriction`, `style` e `suspicious` como erros, com as regras com reconhecimento de tipos e a checagem de tipos ativadas. As categorias cobrem as regras dos seus plugins `unicorn`, `typescript`, `oxc`, `react`, `jsx-a11y`, `import` e `promise`, e as do `vitest` nos testes unitários ([Lint e formatação](/docs/testing/lint-and-format#plugins)). Os limites que mais moldam o código:
 
 | Regra                                      | Configuração                                                 | Efeito                                                                                                                                                     |
 | ------------------------------------------ | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -26,20 +26,25 @@ O oxlint executa as categorias `correctness`, `nursery`, `pedantic`, `perf`, `st
 | `code-style/dom-only-refs`                 | `error`                                                      | Um ref de componente guarda um elemento do DOM, tipado como esse elemento                                                                                  |
 | `code-style/effect-external-system`        | `error`                                                      | Um efeito só roda num arquivo listado em `EFFECT_SYSTEMS` e desfaz o que configura                                                                         |
 | `code-style/errors-as-results`             | `error`                                                      | Nada de `try`, `.catch()` nem resultado não lido ([Erros e resultados](/docs/conventions/errors))                                                          |
+| `code-style/ids-from-tables`               | `error`                                                      | Um ID tira o tipo da coluna da sua tabela, nunca `string`                                                                                                  |
 | `code-style/always-a-promise`              | `error`                                                      | Uma função retorna uma promise em todos os caminhos ou em nenhum e, quando não tem nada a aguardar, retorna `Promise.resolve(value)` em vez de ser `async` |
 | `code-style/asserts-in-tests`              | `error` em `src/**/__test__`                                 | Um teste lê um valor com `present` e verifica uma condição com `assert`                                                                                    |
 | `code-style/named-arguments`               | `error`                                                      | Uma função com mais de um parâmetro recebe um objeto                                                                                                       |
-| `code-style/no-absence-comparison`         | `error` fora dos testes                                      | Nada é comparado com `null` ou `undefined`                                                                                                                 |
+| `code-style/no-absence-comparison`         | `error`                                                      | Nada é comparado com `null`, `undefined` ou uma string vazia                                                                                               |
 | `code-style/no-comments`                   | `error`                                                      | Nenhum comentário além de um link de uma linha, e nunca uma diretiva                                                                                       |
 | `code-style/no-conditional-message-key`    | `error`                                                      | Nenhum ternário dentro de uma chamada de `t`; ele escolhe entre duas mensagens                                                                             |
 | `code-style/no-hand-typed-dom-props`       | `error`                                                      | Um componente que recebe children, uma classe ou um atributo do DOM tipa suas props a partir do que renderiza                                              |
 | `code-style/no-multiline-ternary`          | `error`                                                      | Um ternário cabe em uma linha                                                                                                                              |
 | `code-style/no-pass-through-props`         | `error`                                                      | Um componente usa as próprias props e lê ele mesmo os valores dos hooks                                                                                    |
+| `code-style/no-renaming-alias`             | `error`                                                      | Um tipo nunca recebe um segundo nome                                                                                                                       |
+| `code-style/no-single-use-type`            | `error`                                                      | Um tipo nomeado que só um lugar usa é escrito onde é usado                                                                                                 |
 | `code-style/no-undefined-branch`           | `error`                                                      | Nada de ternário com um ramo `undefined` ou `null` nem de `return undefined`                                                                               |
 | `code-style/no-switch`                     | `error`                                                      | Uma escolha entre os valores de uma união é um objeto                                                                                                      |
 | `code-style/no-undefined-fallback`         | `error`                                                      | Nada de `?? undefined`                                                                                                                                     |
+| `code-style/one-formatter`                 | `error` em `e2e`, `scripts` e `src`                          | Só o formatador compartilhado formata datas, valores, números e listas                                                                                     |
 | `code-style/positive-first`                | `error`                                                      | Um `if` pergunta pelo que a função precisa, e a alternativa vem depois dele                                                                                |
 | `code-style/statement-spacing`             | `error`                                                      | Uma linha em branco separa os passos de uma função                                                                                                         |
+| `code-style/zod-in-zod-files`              | `error` em `e2e`, `scripts` e `src`                          | Um schema do Zod fica em um arquivo `.zod.ts`; a exceção é o `validateSearch` de uma rota                                                                  |
 | `code-style/zod-namespace-import`          | `error`                                                      | Zod é importado como `* as zod` de `zod`                                                                                                                   |
 | `@tanstack/query/*` e `@tanstack/router/*` | `error`                                                      | Todas as regras dos plugins que a TanStack publica para o Query e o Router                                                                                 |
 | `performance/no-inert`                     | `error`                                                      | Nada deixa a página `inert`                                                                                                                                |
@@ -52,9 +57,9 @@ O oxlint executa as categorias `correctness`, `nursery`, `pedantic`, `perf`, `st
 | `type/no-off-scale`                        | `error`                                                      | Cada tamanho de texto é um degrau da escala tipográfica                                                                                                    |
 | `type/mono-for-code`                       | `error`                                                      | A fonte monoespaçada é só para código                                                                                                                      |
 
-Os overrides são restritos e valem por arquivo: os testes e os helpers de teste compartilhados em `src/lib/testing` relaxam `no-magic-numbers`, `no-await-in-loop`, `unicorn/no-null`, `hydration/no-clock-or-locale-in-render` e `admin-data/no-literal-data`; `src/presentation` e `src/hooks` relaxam `typescript/consistent-return`; os arquivos de rota desativam `sort-keys`, porque as opções de rota seguem uma ordem própria (veja [Arquivos de rota](/docs/conventions/routes)); `src/integrations/tanstack-table/table.features.ts` também desativa `sort-keys`, porque o TanStack Table pede que cada funcionalidade seja registrada antes das entradas que dependem dela (veja [TanStack Table](/docs/integrations/tanstack-table)); e as rotas, os componentes e os arquivos de dados do admin ativam `admin-data/no-literal-data` (veja [Painel administrativo](/docs/features/admin-dashboard#real-data-only)). Todo o `src` ativa `radius/no-off-scale`, `type/no-off-scale` e `type/mono-for-code`, e `page-card.tsx`, `site-card.tsx` e `social-card-frame.tsx`, em `src/presentation/components/custom/social-cards/`, desativam `type/no-off-scale`, porque o Takumi renderiza o card social como uma imagem de tamanho fixo, com tamanhos de texto arbitrários e não da escala tipográfica da página (veja [Tema](/docs/ui/theme#type-scale)). As três regras `performance/` também ficam ativas em todo `src`, e uma regra de classes só fica desligada nos arquivos que contêm as classes que ela aponta: os testes dessas regras e do `cn`, como entrada, e os plugins de raio e de tipografia, como seus próprios dados (veja [Desempenho](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates) e [Regras desligadas ou configuradas](/docs/testing/lint-and-format#lint-exceptions)).
+Um override ativa uma regra nos arquivos de que ela trata, ou a desativa nos arquivos cuja função é a exceção. As rotas, os componentes e os arquivos de dados do admin ativam `admin-data/no-literal-data` (veja [Painel administrativo](/docs/features/admin-dashboard#real-data-only)), e todo o `src` ativa as regras de nomes de classes: `radius/no-off-scale`, `type/no-off-scale` e `type/mono-for-code` (veja [Tema](/docs/ui/theme#type-scale)) e as três regras `performance/` (veja [Desempenho](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)). Cada regra desligada tem seu motivo em [Regras desligadas ou configuradas](/docs/testing/lint-and-format#lint-exceptions).
 
-`tsconfig.json` adiciona as flags estritas que mudam a forma de escrever código: `strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature`, `noFallthroughCasesInSwitch`, `noUnusedLocals`, `noUnusedParameters`, `erasableSyntaxOnly` e `noImplicitOverride`. Uma leitura indexada pode ser `undefined`, uma propriedade opcional não pode receber `undefined` explicitamente, e uma assinatura de índice é lida como `record["key"]`. Cada arquivo usa só sintaxe que some ao remover os tipos, então não há `enum`, `namespace` nem propriedade de parâmetro, e um método de classe que substitui um herdado diz `override`. `verbatimModuleSyntax` continua desligado, como pede a própria orientação do TanStack Start, porque com ele código do servidor vaza para o bundle do cliente.
+`tsconfig.json` adiciona as flags estritas que mudam a forma de escrever código: `strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature`, `noFallthroughCasesInSwitch`, `noUnusedLocals`, `noUnusedParameters`, `erasableSyntaxOnly`, `noImplicitOverride` e `noUncheckedSideEffectImports`. `allowUnreachableCode` e `allowUnusedLabels` são `false`, então código que nunca pode ser executado é um erro, e não só uma dica no editor. Uma leitura indexada pode ser `undefined`, uma propriedade opcional não pode receber `undefined` explicitamente, e uma assinatura de índice é lida como `record["key"]`. Cada arquivo usa só sintaxe que some ao remover os tipos, então não há `enum`, `namespace` nem propriedade de parâmetro, e um método de classe que substitui um herdado diz `override`. `verbatimModuleSyntax` continua desligado, como pede a própria orientação do TanStack Start, porque com ele código do servidor vaza para o bundle do cliente.
 
 O formatador imprime sem ponto e vírgula, com aspas duplas, vírgulas finais e largura de <RepositoryFact name="printWidth" />. Ele também ordena os imports em grupos fixos, as classes do Tailwind em `className` e nas chamadas a `cn`, e os scripts do `package.json` pelo nome (`sortPackageJson: { sortScripts: true }`), então nunca ordene nenhum deles à mão: `vp check` falha quando um deles está fora de ordem. Veja [Lint e formatação](/docs/testing/lint-and-format) para os comandos.
 
@@ -64,7 +69,7 @@ Uma página renderiza duas vezes: no servidor e de novo no navegador, quando o R
 
 - um tempo relativo conta a partir do `dataUpdatedAt` da query que leu os dados, como mostra [Internacionalização e idiomas](/docs/features/internationalization);
 - um ano que o site imprime vem da build: o rodapé termina o copyright em `REPOSITORY_FACTS.buildYear`, o ano UTC em que o site foi construído;
-- números e datas passam por `useFormatter` do use-intl, no idioma da página e no fuso horário do usuário;
+- números e datas passam por `useFormat`, no idioma da página e no fuso horário do usuário;
 - uma espera no navegador, como o tempo limite de ativação de `CheckoutActivation`, é um timer iniciado em `useEffect`, então a primeira renderização é a do servidor.
 
 `hydration/no-clock-or-locale-in-render`, a regra do plugin próprio de oxlint do repositório em `src/lib/lint/hydration-plugin.ts`, aplica isso em `src/hooks`, `src/presentation`, `src/providers` e `src/routes/*.tsx`. Ali tudo conta como código de renderização, exceto uma função que roda depois: um handler de evento `on…`, como prop de JSX, propriedade de objeto ou variável; uma `queryFn` ou `mutationFn`; e um callback passado a `useEffect`, `useLayoutEffect`, `useCallback`, `setTimeout`, `setInterval`, `requestAnimationFrame` ou `addEventListener`. Uma função declarada dentro de um componente ou de um hook também roda depois, a menos que a renderização a chame, direto no corpo ou dentro de um callback que a renderização executa, como um passado a `map`, `useMemo` ou `useState`. Essas listas no plugin são a lista de permissões: outro tipo de callback adiado entra ali, com um caso em `src/lib/lint/__test__/hydration-plugin.test.ts`, nunca com um comentário de desativação.
@@ -98,28 +103,28 @@ As isenções são os arquivos que `.gitattributes` marca como `linguist-generat
 
 Nunca escreva `oxlint-disable`, `eslint-disable`, `@ts-expect-error`, `@ts-ignore`, `@ts-nocheck`, um comentário de ignore da cobertura, como `/* v8 ignore next */`, um cast com `as` ou `any` para fazer uma regra passar. Uma regra que dispara está apontando para um problema de design; mude o design. As verificações rejeitam cada uma delas: `typescript/ban-ts-comment` rejeita as três diretivas do compilador mesmo com uma descrição, `typescript/consistent-type-assertions` toda asserção, exceto `as const`, `typescript/no-explicit-any` o `any`, e `code-style/no-comments` e `bun run check:comments` todo comentário de desativação e todo comentário de ignore de `v8`, `c8`, `istanbul` ou `node:coverage`. Para começo de conversa, um comentário `eslint-disable` não desativa nada (`respectEslintDisableDirectives: false`).
 
-- **Valide em vez de fazer asserções.** Dados vindos do armazenamento, da rede ou de uma requisição são analisados com o Zod: `src/integrations/github/github.stars.ts` lê a contagem de estrelas em cache com `cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data?.count`, que é um número ou `undefined`, nunca um palpite.
+- **Valide em vez de fazer asserções.** Dados vindos do armazenamento, da rede ou de uma requisição são analisados com o Zod: `src/integrations/github/github.stars.ts` lê a contagem de estrelas em cache com `githubZodSchemas.cachedStarCount.safeParse(await env.CACHE.get(STAR_COUNT.CACHE_KEY, "json")).data?.count`, que é um número ou `undefined`, nunca um palpite.
 - **Restrinja com um type guard.** `isRole` em `src/integrations/better-auth/auth.access.ts` e `isSupportedLocale` em `src/integrations/use-intl/i18n.paths.ts` transformam uma `string` em uma união com uma verificação real.
-- **Anote, não faça asserções.** Dê a um valor o tipo de que ele precisa onde ele é declarado: o gráfico do shadcn anota `indicatorStyle` como as propriedades CSS mais qualquer propriedade customizada com `--`, porque define `--color-bg` e `--color-border`, em vez de fazer um cast do objeto literal.
-- **Verifique, não converta.** `as const` e `satisfies` são permitidos porque nunca mudam um tipo: `POLAR_ORDER_STATUS` termina em `as const satisfies Record<string, models.OrderStatus>`, então um status da Polar escrito errado não compila.
+- **Anote, não faça asserções.** Dê a um valor o tipo de que ele precisa onde ele é declarado: `newDiscount`, em `polar.form.ts`, devolve os valores iniciais do formulário de desconto como `Polar["discountForm"]`, então `amountType` pode mudar para qualquer tipo de desconto, em vez de fazer um cast do primeiro.
+- **Verifique, não converta.** `as const` e `satisfies` são permitidos porque nunca mudam um tipo: `POLAR_WEBHOOK_EVENT` em `src/integrations/polar/polar.boot.ts` termina em `as const satisfies Record<string, models.WebhookEventType>`, então um evento da Polar escrito errado não compila.
 - **Reestruture quando o contrato de uma biblioteca resistir.** Envolva um valor em um objeto, divida uma função ou leia de uma fonte tipada em vez de fazer um cast.
 
 ## Null e undefined
 
-Fora dos testes e de `src/lib/testing`, um valor ausente é `undefined`, e `null` nunca é escrito como valor. O linter o permite onde uma API o define, como em uma ref de DOM do React, que começa como `useRef<HTMLElement>(null)` porque o React tipa `ref` como `RefObject<T | null>` e a volta para `null` ao desmontar (`course-showcase.tsx`). Uma query pede um valor ausente com o `isNull` do Drizzle, e uma coluna é limpa com `sql` (`remove-business-logo.ts`). Nunca faça a ponte de uma API que retorna `null` com `?? undefined`; `code-style/no-undefined-fallback` faz isso falhar. Valide a entrada primeiro, para que a chamada não possa falhar, ou use um parser que já retorna `undefined`. Os search params são o caso mais comum, e `searchParam(schema)` em `src/lib/http/search-params.ts` retorna `undefined` para um valor ausente ou malformado:
+Fora dos testes e de `src/lib/testing`, um valor ausente é `undefined`, e `null` nunca é escrito como valor. O linter o permite onde uma API o define, como em uma ref de DOM do React, que começa como `useRef<HTMLElement>(null)` porque o React tipa `ref` como `RefObject<T | null>` e a volta para `null` ao desmontar (`course-showcase.tsx`). Uma query pede um valor ausente com o `isNull` do Drizzle, e uma coluna é limpa com `sql` (`remove-business-logo.ts`). Nunca faça a ponte de uma API que retorna `null` com `?? undefined`; `code-style/no-undefined-fallback` faz isso falhar. Valide a entrada primeiro, para que a chamada não possa falhar, ou use um parser que já retorna `undefined`. Os search params são o caso mais comum, e `searchParamsZodSchemas.param(schema)` em `src/modules/_core/zod/search-params.ts` retorna `undefined` para um valor ausente ou malformado:
 
 ```ts title="src/integrations/better-auth/auth.zod.ts"
-export const authSearchSchema = zod.object({
-  redirect: searchParam(callbackPathSchema),
+const authSearch = zod.object({
+  redirect: searchParamsZodSchemas.param(callbackPath),
 })
 ```
 
 ### Nunca compare com null ou undefined [#never-compare-with-undefined]
 
-Nenhuma condição, nenhum ternário e nenhum JSX compara um valor com `null` ou `undefined`, e `typeof value !== "undefined"` é a mesma comparação; `code-style/no-absence-comparison` faz falhar cada uma delas fora dos testes. Pergunte pelo que existe. Se um valor pode faltar é algo que se resolve uma única vez, onde o código o lê, e o que escrever no lugar depende do valor:
+Nenhuma condição, nenhum ternário e nenhum JSX compara um valor com `null`, `undefined` ou uma string vazia, e `typeof value !== "undefined"` é a mesma comparação; `code-style/no-absence-comparison` faz falhar cada uma delas, também nos testes. Pergunte pelo que existe. Se um valor pode faltar é algo que se resolve uma única vez, onde o código o lê, e o que escrever no lugar depende do valor:
 
 - **Um objeto, um elemento, uma data ou uma função** é testado pelo seu valor de verdade, com o caso positivo primeiro: `if (redirect)` em `src/integrations/cloudflare-workers/workers.app-response.ts`, `course ? courseFormValues(course) : newCourseValues()` em um formulário, `{icon && <Icon />}` em JSX.
-- **Uma string que pode faltar** também é testada pela sua veracidade, e uma vazia conta como ausente: `if (user.image)`, `{logo && <Logo />}`. Uma string que sempre existe não é uma condição, e `typescript/strict-boolean-expressions` a faz falhar: compare-a com um valor, como em `search === ""`. `typeof` é só para um valor cujo tipo é realmente aberto, como uma string ou uma lista.
+- **Uma string que pode faltar** também é testada pela sua veracidade, e uma vazia conta como ausente: `if (user.image)`, `{logo && <Logo />}`. Uma string que sempre existe não é uma condição, e `typescript/strict-boolean-expressions` a faz falhar. Pergunte se ela está vazia, `search.length === 0`, como em uma lista, e escreva `{Boolean(summary) && <p>{summary}</p>}` dentro de uma expressão. `typeof` é só para um valor cujo tipo é realmente aberto, como uma string ou uma lista.
 - **Um número** também nunca é testado pelo seu valor de verdade, porque `0` é um valor. Ele ganha um padrão onde o código o lê, é comparado com um limite real ou é consultado com `typeof count === "number"`.
 - **Não se pergunta o comprimento de uma lista** para saber se ela tem algo. Pegue o primeiro item e pergunte por ele, `const [failure] = failures` e então `if (failure)`, como faz `handlePolarEvent` em `src/integrations/polar/polar.webhooks.ts`, ou pergunte se ela está vazia, `failures.length === 0`, e saia da função.
 - **Um booleano que pode faltar**, como uma coluna anulável, é consultado pelo seu valor: `user.banned === true`.
@@ -131,7 +136,7 @@ Nenhuma condição, nenhum ternário e nenhum JSX compara um valor com `null` ou
 `serializeCookie` dá a cada opção o seu valor padrão ao lê-la, então nenhuma linha seguinte pergunta quais delas quem chamou passou:
 
 ```ts title="src/lib/http/cookie.ts"
-const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sameSite = DEFAULT_SAME_SITE } = options
+const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sameSite = HTTP.SAME_SITE.LAX } = options
 ```
 
 ## Código procedural [#procedural-code]
@@ -140,15 +145,16 @@ O código se lê de cima para baixo. Uma função recebe sua entrada, resolve os
 
 - **Funções e dados simples, não maquinaria.** Não existe classe, factory ou builder onde uma função basta. Uma classe só é escrita onde uma API pede, como `AppError` em `src/modules/_core/utils/errors.ts`, que estende `Error`.
 - **Um passo que tem resultado recebe um nome.** O resultado vai para uma constante que diz o que ela contém, não para uma cadeia de chamadas aninhadas umas nas outras. `reduce` só soma números; qualquer outra coisa que ele pudesse montar é escrita em passos.
-- **Uma posição também recebe um nome.** `rows[0]` e `rows.at(-1)` não dizem o que é o item, então o código o desestrutura, como em `const [row] = rows` ou, para o último, `const [latest] = commits.toReversed()`, ou o procura com `find` pelo que faz dele o certo. Um lugar em uma lista que pertence a uma biblioteca é ainda pior: `usePageTimeZone`, em `src/hooks/use-page-time-zone.ts`, encontra a rota que tem um fuso horário, e não lê o último dos matches do router, que amanhã é outra rota.
+- **Uma posição também recebe um nome.** `rows[0]` e `rows.at(-1)` não dizem o que é o item, então o código o desestrutura, como em `const [row] = rows` ou, para o último, `const [latest] = commits.toReversed()`, ou o procura com `find` pelo que faz dele o certo. `curriculum.tsx` abre o capítulo que contém a aula atual com `chapters.find(({ lessons }) => lessons.some(({ slug }) => slug === currentSlug))`, que continua certo quando os capítulos mudam de lugar.
 - **Uma condição de cada vez.** Um `if` dentro de um loop dentro de um `if` esconde em que caso o código está. Saia cedo, ou escolha os itens primeiro e depois trabalhe neles: `runScheduledTasks`, em `src/integrations/cloudflare-workers/workers.scheduled-tasks.ts`, filtra as tarefas de um agendamento, executa-as, registra cada falha e lança um erro, um passo depois do outro.
+- **Passos que esperam uns pelos outros passam por `Array.fromAsync`.** `no-await-in-loop` está ativa, também nos testes unitários. Os passos que podem rodar juntos vão em um `Promise.all`, e os que dependem da ordem, em `Array.fromAsync(items, async (item) => …)`, como `src/integrations/cloudflare-d1/d1.database.ts` envia suas instruções em lotes. Só a suíte de navegador espera dentro de um loop, porque uma página dá um passo por vez.
 - **Nenhuma lista é lida de novo para cada item de outra.** Um `find`, `filter` ou `includes` dentro de um loop multiplica os comprimentos das duas listas. Monte um `Map` ou um `Set` uma vez e depois consulte cada item:
 
 ```ts title="src/integrations/fumadocs/fumadocs.blog.ts"
-export const featuredBlogPosts = (posts: BlogIndex): BlogIndex => {
+export const featuredBlogPosts = (posts: Fumadocs["blogIndex"]): Fumadocs["blogIndex"] => {
   const byUrl = new Map(posts.map((post) => [post.url, post]))
 
-  return FEATURED_BLOG_POSTS.flatMap((slug) => byUrl.get(`${ROUTES.BLOG.INDEX}/${slug}`) ?? [])
+  return BLOG.FEATURED_POSTS.flatMap((slug) => byUrl.get(`${ROUTES.BLOG.INDEX}/${slug}`) ?? [])
 }
 ```
 
@@ -169,16 +175,16 @@ A escolha entre dois valores ou dois trechos de JSX é um ternário em uma linha
 Um `if` pergunta pelo que existe, não pelo que falta. O trabalho fica no seu bloco e a alternativa depois dele, como mostra `getUserStatus` em `src/modules/user/user.utils.ts`:
 
 ```ts title="src/modules/user/user.utils.ts"
-export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerified">): UserStatus => {
+export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerified">): User["status"] => {
   if (row.banned) {
-    return USER_STATUS.BANNED
+    return USER.STATUS.BANNED
   }
 
   if (row.emailVerified) {
-    return USER_STATUS.ACTIVE
+    return USER.STATUS.ACTIVE
   }
 
-  return USER_STATUS.PENDING
+  return USER.STATUS.PENDING
 }
 ```
 
@@ -193,30 +199,30 @@ Nenhum ramo escreve por extenso o valor ausente: `code-style/no-undefined-branch
 ```ts title="src/integrations/fumadocs/fumadocs.changelog.vite.ts"
     name: `${APP_SLUG}:changelog-pages`,
     resolveId: {
-      filter: { id: CHANGELOG_MODULE_IDS },
-      handler: (id) => `${RESOLVED_MODULE_PREFIX}${id}`,
+      filter: { id: FUMADOCS.CHANGELOG.MODULE_IDS },
+      handler: (id) => `${FUMADOCS.RESOLVED_MODULE_PREFIX}${id}`,
     },
 ```
 
 ## Constantes nomeadas
 
-Números diferentes de `0` e `1` têm nome (`COURSE_STALE_MS = 60_000`, `LESSON_PROGRESS_SAVE_INTERVAL_MS = 15_000`). `0` e `1` são escritos como literais, como em `.limit(1)`, `index + 1` e `toHaveBeenCalledTimes(1)`, a menos que tenham um significado próprio: o código de saída de um processo é `FAILURE_EXIT_CODE`. Valores que pertencem ao domínio, como status, tipos, níveis de acesso, planos, papéis e valores de eventos de provedores, são declarados uma única vez como um objeto `as const` e referenciados pelo nome em todo lugar, inclusive nos testes e nas fixtures:
+Números diferentes de `0` e `1` têm nome (`COURSE.STALE_MS = 60_000`, `LESSON_PROGRESS.SAVE_INTERVAL_MS = 15_000`). `0` e `1` são escritos como literais, como em `.limit(1)`, `index + 1` e `toHaveBeenCalledTimes(1)`, a menos que tenham um significado próprio: o código de saída de um processo é `PROGRAMS.EXIT_CODE.FAILURE`. Valores que pertencem ao domínio, como status, tipos, níveis de acesso, planos, papéis e valores de eventos de provedores, são declarados uma única vez como um objeto `as const` e referenciados pelo nome em todo lugar, inclusive nos testes e nas fixtures:
 
 ```ts title="src/modules/course/course.constants.ts"
-export const COURSE_STATUS = {
+const STATUS = {
   DRAFT: "draft",
   PUBLISHED: "published",
 } as const
 ```
 
-A tupla de que uma coluna ou um schema de enum precisa é montada a partir do objeto, não digitada de novo, e fica ao lado dele nas constantes do módulo, que não importam nada do Drizzle: `course.constants.ts` declara `COURSE_STATUSES = [COURSE_STATUS.DRAFT, COURSE_STATUS.PUBLISHED] as const`, que alimenta tanto `text("status", { enum: COURSE_STATUSES })` em `course.schema.ts` quanto `zod.enum(COURSE_STATUSES)` em `course.zod.ts`. O código do navegador também lê as tuplas de lá: a tabela de preços percorre `LICENSE_TIERS` de `license.constants.ts`.
+A tupla de que uma coluna ou um schema de enum precisa é montada a partir do objeto, não digitada de novo, e fica ao lado dele nas constantes do módulo, que não importam nada do Drizzle: `course.constants.ts` declara `COURSE.STATUSES = [COURSE.STATUS.DRAFT, COURSE.STATUS.PUBLISHED] as const`, que alimenta tanto `text("status", { enum: COURSE.STATUSES })` em `course.schema.ts` quanto `zod.enum(COURSE.STATUSES)` em `course.zod.ts`. O código do navegador também lê as tuplas de lá: a tabela de preços percorre `LICENSE.TIERS` de `license.constants.ts`.
 
-- As constantes de um módulo ficam no seu `<module>.constants.ts` (`LESSON_ACCESS`, `LICENSE_TIER`); os valores de um provedor ficam no `*.constants.ts` da integração (`POLAR_ORDER_STATUS` em `polar.constants.ts`, `AUTH_PROVIDER` em `auth.constants.ts`).
-- Os comprimentos de colunas e de entradas são nomeados uma única vez, nas constantes do módulo, e lidos tanto pelo schema do Drizzle quanto pelo schema do Zod: `VIDEO_TITLE_MAX_LENGTH` em `video.constants.ts`.
-- Um arquivo de constantes fica em ordem alfabética, como as chaves dentro dos seus objetos, para que um nome seja encontrado onde se procura e um novo tenha um só lugar. Um nome começa pelo seu tópico (`PASSWORD_MAX_LENGTH`, `PASSWORD_MIN_LENGTH`), o que mantém juntos os que são relacionados. Uma constante montada a partir de outras do arquivo vem logo depois da última delas, e um tipo vem logo depois da sua constante. `src/__test__/source-layout.test.ts` verifica a ordem.
-- Um conceito tem um único mapa, em uma única convenção de caixa: `ERROR_CODES` para erros do servidor, `AUTH_ERRORS` para chaves de erro do Better Auth, `ROLE_CODES` para papéis.
-- Nomes de ambiente e códigos de status HTTP são declarados uma única vez, em `src/modules/_core/constants/api.ts`: `ENVIRONMENT.PRODUCTION` em `src/lib/seo/seo.ts` e nos scripts de deploy, `HTTP_STATUS.PARTIAL_CONTENT` no handler de mídia do Worker. Nenhum arquivo declara um mapa próprio de nenhum dos dois. O `vite.config.ts` também as lê: compara `mode` com `ENVIRONMENT.TEST` e importa por caminho relativo, porque o Vite o carrega antes de resolver o alias `~`.
-- Uma constante usada por um único arquivo fica nesse arquivo, abaixo dos imports. Uma constante usada por vários arquivos vai para o seu módulo, para `src/data` (veja [Arquivos e nomenclatura](/docs/conventions/files-and-naming)) ou para `src/modules/_core/constants`. Nunca dê a uma constante um arquivo só para ela.
+- As constantes de um módulo ficam no seu `<module>.constants.ts` (`LESSON.ACCESS`, `LICENSE.TIER`); os valores de um provedor ficam no `*.constants.ts` da integração (`POLAR.ORDER_STATUS` em `polar.constants.ts`, `AUTH.PROVIDER` em `auth.constants.ts`).
+- Os comprimentos de colunas e de entradas são nomeados uma única vez, nas constantes do módulo, e lidos tanto pelo schema do Drizzle quanto pelo schema do Zod: `VIDEO.TITLE_MAX_LENGTH` em `video.constants.ts`.
+- Um arquivo de constantes fica em ordem alfabética, como as chaves dentro dos seus objetos, para que um nome seja encontrado onde se procura e um novo tenha um só lugar. Um nome começa pelo seu tópico (`AUTH.LIMITS.passwordMaxLength`, `AUTH.LIMITS.passwordMinLength`), o que mantém juntos os que são relacionados. Uma constante montada a partir de outras do arquivo vem logo depois da última delas, e um tipo vem logo depois da sua constante. `src/__test__/source-layout.test.ts` verifica a ordem.
+- Um conceito tem um único mapa, em uma única convenção de caixa: `ERROR_CODES` para erros do servidor, `AUTH.ERRORS` para chaves de erro do Better Auth, `AUTH.ROLE` para papéis.
+- Nomes de ambiente e códigos de status HTTP são declarados uma única vez, em `src/modules/_core/constants/environment.ts` e `src/modules/_core/constants/http.ts`: `ENVIRONMENT.NAME.PRODUCTION` em `src/lib/seo/seo.ts` e nos scripts de deploy, `HTTP.STATUS.PARTIAL_CONTENT` no handler de mídia do Worker. Nenhum arquivo declara um mapa próprio de nenhum dos dois. O `vite.config.ts` também as lê: compara `mode` com `ENVIRONMENT.NAME.TEST` e importa por caminho relativo, porque o Vite o carrega antes de resolver o alias `~`.
+- Uma constante usada por um único arquivo fica nesse arquivo, abaixo dos imports. Uma constante usada por vários arquivos vai para o único objeto da sua tabela, do seu fornecedor ou do seu assunto em `src/modules/_core/constants` ([Arquivos e nomenclatura](/docs/conventions/modules#constants)). Nunca dê a uma constante um arquivo só para ela.
 - O nome do projeto nunca é digitado no código. O nome de um plugin, de um cookie ou de um arquivo do build o obtém de `APP_SLUG`, em `src/presentation/branding/index.ts`, de modo que um projeto que parte deste código carrega o próprio.
 - Nomes de campos de APIs tipadas, como `license_key_id`, são propriedades, não valores, e continuam como acesso a propriedade.
 
@@ -228,13 +234,13 @@ Uma função com mais de um parâmetro recebe um objeto e o desestrutura, de mod
 
 ## Linhas em branco [#blank-lines]
 
-Uma linha em branco separa os passos de uma função. `code-style/statement-spacing` a exige depois de um bloco que ocupa várias linhas, antes de um `return` precedido por outras instruções, antes de uma declaração que o `if` logo em seguida verifica e entre os membros de um objeto ou de uma classe quando um deles é um método ou uma função de várias linhas. `vp lint --fix` as adiciona. `src/server.ts`:
+Uma linha em branco separa os passos de uma função. `code-style/statement-spacing` a exige depois de um bloco que ocupa várias linhas, antes de um `return` precedido por outras instruções, antes de uma declaração que o `if` logo em seguida verifica e entre os membros de um objeto ou de uma classe quando um deles é um método ou uma função de várias linhas. `vp lint --fix` as adiciona. `src/integrations/cloudflare-workers/workers.app-response.ts`:
 
 ```ts title="src/integrations/cloudflare-workers/workers.app-response.ts"
 const serveRequest = async (request: Request): Promise<Response> => {
   const url = new URL(request.url)
 
-  if (IMMUTABLE_FILE_PATH_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
+  if (STATIC_FILES.IMMUTABLE_PATH_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
     return serveImmutableFile(request)
   }
 
@@ -272,7 +278,7 @@ export const SignInForm = (): JSX.Element => {
   const t = useTranslations()
   const prefilledEmail = usePrefilledEmail()
 
-  const { isLastUsed } = useLastLoginMethod()
+  const isLastUsed = useLastLoginMethod()
   const { failure, request } = useSignInRequest()
 ```
 

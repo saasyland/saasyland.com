@@ -24,9 +24,11 @@ export const HomeLink = ({ onClick }: Readonly<Pick<ComponentProps<"a">, "onClic
     holdScrollAnchoring()
     globalThis.scrollTo({ behavior: travelScroll().behavior, top: 0 })
 
-    if (hash !== "") {
-      void router.navigate({ replace: true, resetScroll: false, to: ROUTES.HOME })
+    if (hash.length === 0) {
+      return
     }
+
+    void router.navigate({ replace: true, resetScroll: false, to: ROUTES.HOME })
   }
 
   return (

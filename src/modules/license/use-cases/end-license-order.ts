@@ -2,8 +2,8 @@ import "@tanstack/react-start/server-only"
 
 import { polar } from "~/src/integrations/polar/polar.config"
 
-import type { RevokedLicenseStatus } from "~/src/modules/license/license.constants"
-import { orderUpgradeSchema } from "~/src/modules/license/license.utils"
+import { orderUpgrade } from "~/src/modules/license/license.server"
+import type { License } from "~/src/modules/license/license.types"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import { revertLicenseUpgrade } from "~/src/modules/license/use-cases/revert-license-upgrade"
 import { revokeLicense } from "~/src/modules/license/use-cases/revoke-license"
@@ -12,13 +12,15 @@ import { sendUpgradeRevocationEmail } from "~/src/modules/license/use-cases/send
 import type { Order } from "~/src/modules/order/order.types"
 import type { User } from "~/src/modules/user/user.types"
 
-interface EndLicenseOrderInput {
+export const endLicenseOrder = async ({
+  polarOrderId,
+  recipient,
+  status,
+}: {
   readonly polarOrderId: Order["select"]["id"]
   readonly recipient: Readonly<Pick<User["select"], "email" | "id">>
-  readonly status: RevokedLicenseStatus
-}
-
-export const endLicenseOrder = async ({ polarOrderId, recipient, status }: EndLicenseOrderInput): Promise<void> => {
+  readonly status: License["revokedStatus"]
+}): Promise<void> => {
   await revokeLicense({ polarOrderId, status, userId: recipient.id })
   const current = await getLicense(recipient.id)
 
@@ -29,10 +31,10 @@ export const endLicenseOrder = async ({ polarOrderId, recipient, status }: EndLi
   }
 
   const order = await polar.orders.get(polarOrderId)
-  const upgrade = orderUpgradeSchema.safeParse(order)
+  const upgrade = orderUpgrade(order)
 
-  if (upgrade.success) {
-    await revertLicenseUpgrade({ ...upgrade.data, userId: recipient.id })
-    await sendUpgradeRevocationEmail({ order, recipient, status, upgrade: upgrade.data })
+  if (upgrade) {
+    await revertLicenseUpgrade({ ...upgrade, userId: recipient.id })
+    await sendUpgradeRevocationEmail({ order, recipient, status, upgrade })
   }
 }

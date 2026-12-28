@@ -10,7 +10,7 @@ Le plugin `admin` de Better Auth fournit l’emprunt d’identité, et `src/modu
 ```ts title="src/modules/user/use-cases/impersonate-user.ts"
 export const impersonateUser = createServerFn({ method: "POST" })
   .middleware([authorized({ user: ["impersonate"] })])
-  .validator((input: User["impersonateUser"]) => userZodSchemas.impersonateUser.parse(input))
+  .validator((input: User["userIdInput"]) => userZodSchemas.userIdInput.parse(input))
   .handler(async ({ context, data }) => {
     await auth.api.impersonateUser({ body: data, headers: context.requestHeaders })
   })
@@ -36,7 +36,7 @@ Les deux mutations attendent d’abord `settleQueries` (`src/integrations/tansta
 - La carte des sessions du profil d’un utilisateur les affiche, si bien qu’un administrateur peut révoquer une session d’emprunt d’identité qu’un autre administrateur a laissée ouverte.
 - Les gardes de route suppriment du cache des requêtes les données de l’utilisateur précédent lorsque l’utilisateur de la session change : chaque navigation après le début ou la fin de l’emprunt d’identité charge donc les données du bon utilisateur.
 
-Le début et la fin d’un emprunt d’identité ajoutent chacun une entrée au [journal d’audit](/docs/features/users-admin#audit-log) au nom de l’administrateur qui a emprunté l’identité, que la modification vienne du menu, du bandeau ou d’une requête envoyée directement aux endpoints de Better Auth. Une session d’emprunt d’identité qui expire, ou qu’un administrateur révoque depuis la carte des sessions, n’enregistre aucune fin.
+Le début et la fin d’un emprunt d’identité ajoutent chacun une entrée au [journal d’audit](/docs/features/users-admin#audit-log) au nom de l’administrateur qui a emprunté l’identité, que la modification vienne du menu, du bandeau ou d’une requête envoyée directement aux endpoints de Better Auth. Une session d’emprunt d’identité qui expire n’enregistre aucune fin. Celle qu’un administrateur révoque depuis la carte des sessions, ou qu’une déconnexion supprime avant son expiration, l’enregistre.
 
 ## Guides associés
 

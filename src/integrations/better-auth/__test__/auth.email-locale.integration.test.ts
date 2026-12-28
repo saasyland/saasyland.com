@@ -1,13 +1,13 @@
 import type { MutationOptions } from "@tanstack/react-query"
 import { getRequest } from "@tanstack/react-start/server"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
-import * as zod from "zod"
+import { describe, expect, it, vi } from "vite-plus/test"
 
-import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 import { changeEmailMutation } from "~/src/modules/account/use-cases/change-email"
 import { requestPasswordResetMutation } from "~/src/modules/verification/use-cases/request-password-reset"
 import { sendVerificationEmailMutation } from "~/src/modules/verification/use-cases/send-verification-email"
@@ -30,7 +30,7 @@ const OTHER_TAB_COOKIE = `${I18N.COOKIE_NAME}=de-DE`
 const request = ({ cookie = OTHER_TAB_COOKIE, url, ...init }: RequestInit & { readonly cookie?: string; readonly url: string }) =>
   new Request(url, {
     ...init,
-    headers: { [IP_ADDRESS_HEADER]: "203.0.113.10", "content-type": "application/json", cookie, host: HOST, origin: ORIGIN },
+    headers: { [HTTP.HEADER.IP_ADDRESS]: "203.0.113.10", "content-type": "application/json", cookie, host: HOST, origin: ORIGIN },
   })
 
 const createUser = async ({ emailVerified }: { emailVerified: boolean }): Promise<string> => {
@@ -40,7 +40,7 @@ const createUser = async ({ emailVerified }: { emailVerified: boolean }): Promis
   await context.internalAdapter.linkAccount({
     accountId: created.id,
     password: await context.password.hash(PASSWORD),
-    providerId: AUTH_PROVIDER.CREDENTIAL,
+    providerId: AUTH.PROVIDER.CREDENTIAL,
     userId: created.id,
   })
 
@@ -60,10 +60,6 @@ const callServerFunction = async <TData, TVariables>({
   await executeMutation({ options: mutation, variables: data })
   await flushWaitUntil()
 }
-
-afterEach(() => {
-  vi.restoreAllMocks()
-})
 
 describe("auth emails follow the page the flow started on, not the locale cookie", () => {
   it("writes the password reset email in the locale of the forgot-password page", async () => {
@@ -107,8 +103,7 @@ describe("auth emails follow the page the flow started on, not the locale cookie
     expect(getSentEmails(email)).toStrictEqual([expect.objectContaining({ subject: changeEmailMessages.subject, to: [email] })])
 
     const html = present(getSentEmails(email)[0]?.html)
-    const confirmUrl = zod
-      .string()
+    const confirmUrl = testingZodSchemas.text
       .parse(/href="(?<url>[^"]+\/verify-email\?[^"]+)"/u.exec(html)?.groups?.["url"])
       .replaceAll("&amp;", "&")
     const click = request({ url: confirmUrl })

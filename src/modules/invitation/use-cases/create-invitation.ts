@@ -6,11 +6,11 @@ import { v7 } from "uuid"
 import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { AppError } from "~/src/modules/_core/utils/errors"
-import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
+import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import { recordRequestAuditEvent } from "~/src/modules/audit-log/use-cases/record-audit-event"
-import { INVITATION_MUTATION_KEYS, INVITATION_RATE_LIMIT } from "~/src/modules/invitation/invitation.constants"
+import { INVITATION } from "~/src/modules/invitation/invitation.constants"
 import { invitation } from "~/src/modules/invitation/invitation.schema"
 import type { Invitation } from "~/src/modules/invitation/invitation.types"
 import { invitationExpiry, issueInvitationToken } from "~/src/modules/invitation/invitation.utils"
@@ -21,7 +21,7 @@ import { user } from "~/src/modules/user/user.schema"
 import { attemptAsync } from "~/src/lib/errors/result"
 
 export const createInvitation = createServerFn({ method: "POST" })
-  .middleware([withRateLimit({ ...INVITATION_RATE_LIMIT, kind: "create-invitation" }), authorized({ user: ["create"] })])
+  .middleware([withRateLimit({ ...INVITATION.RATE_LIMIT, mutationKey: INVITATION.MUTATION_KEYS.CREATE }), authorized({ user: ["create"] })])
   .validator((input: Invitation["createInvitation"]) => invitationZodSchemas.createInvitation.parse(input))
   .handler(async ({ context, data }) => {
     const email = data.email.toLowerCase()
@@ -58,7 +58,7 @@ export const createInvitation = createServerFn({ method: "POST" })
     )
 
     if (sent.ok) {
-      await recordRequestAuditEvent({ action: AUDIT_LOG_ACTION.INVITE, actorId: context.auth.user.id, role: data.role, targetId: id })
+      await recordRequestAuditEvent({ action: AUDIT_LOG.ACTION.INVITE, actorId: context.auth.user.id, role: data.role, targetId: id })
 
       return { email }
     }
@@ -69,5 +69,5 @@ export const createInvitation = createServerFn({ method: "POST" })
 
 export const createInvitationMutation = mutationOptions({
   mutationFn: (data: Invitation["createInvitation"]) => createInvitation({ data }),
-  mutationKey: INVITATION_MUTATION_KEYS.CREATE,
+  mutationKey: INVITATION.MUTATION_KEYS.CREATE,
 })

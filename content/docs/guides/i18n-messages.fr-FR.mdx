@@ -7,12 +7,13 @@ Les messages utilisent `use-intl` avec la syntaxe ICU. Chaque espace de noms est
 
 ## Types d’espaces de noms
 
-| Espace de noms                                                     | Chargé par                                                                                                           |
-| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| `common`, `components.*`, `dashboard.*`, `errors*`, `navigation.*` | Le `beforeLoad` de la route racine, sur chaque page                                                                  |
-| `pages.*`                                                          | La route de page qui le déclare                                                                                      |
-| Espaces de layout, comme `auth.validations`                        | La route de layout (`src/routes/auth.tsx`, `admin.tsx`, `app.tsx`, …), qui liste aussi ceux d’autres fonctionnalités |
-| `emails.*`                                                         | Le cas d’usage qui envoie l’e-mail, uniquement sur le serveur                                                        |
+| Espace de noms                                          | Chargé par                                                                                                           |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `common`, `components.*`, `errors*`, `navigation.*`     | Le `beforeLoad` de la route racine, sur chaque page, sauf ceux de `I18N.SIGNED_IN_NAMESPACES`                        |
+| `dashboard.*` et les autres `I18N.SIGNED_IN_NAMESPACES` | Les routes de layout `app` et `admin`                                                                                |
+| `pages.*`                                               | La route de page qui le déclare                                                                                      |
+| Espaces de layout, comme `auth.validations`             | La route de layout (`src/routes/auth.tsx`, `admin.tsx`, `app.tsx`, …), qui liste aussi ceux d’autres fonctionnalités |
+| `emails.*`                                              | Le cas d’usage qui envoie l’e-mail, uniquement sur le serveur                                                        |
 
 ## Ajouter une clé
 
@@ -20,32 +21,20 @@ Ajoutez la clé au même fichier dans toutes les langues, avec la même structur
 
 ## Ajouter un espace de noms de page
 
-1. Créez `messages/<locale>/pages.<feature>.<page>.json` dans toutes les langues. Chaque espace de noms de page contient `metadata.title` et `metadata.description` ; `loadPageMetadata` les lit pour l’en-tête du document et les formate avec le nom de l’application en `{appName}`.
+1. Créez `messages/<locale>/pages.<feature>.<page>.json` dans toutes les langues. Chaque espace de noms de page contient `metadata.title` et `metadata.description` ; `pageHead` les lit pour l’en-tête du document et les formate avec le nom de l’application en `{appName}`.
 2. Déclarez-le et chargez-le dans la route :
 
 ```tsx title="src/routes/_site._marketing.terms.tsx"
-const NAMESPACE = "pages.legal.terms"
-
 export const Route = createFileRoute("/_site/_marketing/terms")({
   component: TermsPage,
 
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-
-    return { locale, metadata }
-  },
-
-  head: pageHead(ROUTES.TERMS),
+  head: pageHead,
   pendingComponent: LegalPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.LEGAL.TERMS },
 })
 ```
 
-Les routes de layout déclarent `const NAMESPACES = [...] as const`, les préchargent dans le loader et les listent dans `staticData`. Un espace de noms déclaré sans fichier lève `No messages/<locale>/<namespace>.json`.
+Une route de layout liste dans `staticData.sharedNamespaces` les espaces de noms que partagent les pages qu’elle contient. Un espace de noms déclaré sans fichier lève `messages/<locale>/<namespace>.json does not exist.`
 
 ## Utiliser les messages dans les composants
 
@@ -53,7 +42,7 @@ Les routes de layout déclarent `const NAMESPACES = [...] as const`, les précha
 - Lorsqu’un composant a besoin de clés de deux espaces de noms sans lien, limitez `t` à leur parent commun ou appelez `useTranslations()` avec des clés complètes, comme le fait `sign-in-form.tsx`.
 - Les composants lisent leurs propres messages ; les parents ne transmettent jamais de libellés en props.
 - Le texte enrichi utilise `t.rich("key", TAGS)` avec la table de balises définie comme constante de module, comme `LEGAL_TAGS` dans `src/presentation/components/custom/auth/sign-up-consent.tsx`.
-- `getCurrentLocale()` renvoie la langue sur le serveur comme dans le navigateur. `useFormatter` formate les dates et les nombres pour cette langue, dans le fuseau horaire de l’utilisateur connecté, avec les formats de date nommés de `I18N.FORMATS`.
+- `getCurrentLocale()` renvoie la langue sur le serveur comme dans le navigateur. `useFormat` formate les dates et les nombres pour cette langue, dans le fuseau horaire de l’utilisateur connecté, avec les formats de date nommés de `I18N.FORMATS`.
 
 ## Vérifier
 

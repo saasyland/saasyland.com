@@ -4,27 +4,26 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { userActivationsQuery } from "~/src/modules/license/use-cases/get-user-activations"
+import { loadUserLicense } from "~/src/modules/license/use-cases/load-user-license"
+import { userOrdersQuery } from "~/src/modules/order/use-cases/get-user-orders"
 import { listUserSessionsQuery } from "~/src/modules/session/use-cases/list-user-sessions"
 import { getUserQuery } from "~/src/modules/user/use-cases/get-user"
 import { getUserInitials } from "~/src/modules/user/user.utils"
+import { userWithdrawalsQuery } from "~/src/modules/withdrawal/use-cases/get-user-withdrawals"
 
-import { recordHead } from "~/src/lib/seo/not-found"
+import { pageHead } from "~/src/lib/seo/page-head"
 
 import { Avatar, AvatarFallback, AvatarImage } from "~/src/presentation/components/shadcn/avatar"
 
+import { UserOrders } from "~/src/presentation/components/custom/admin/payments/user-orders"
 import { AdminUserProfilePending } from "~/src/presentation/components/custom/admin/users/admin-user-profile-pending"
 import { UserActions } from "~/src/presentation/components/custom/admin/users/user-actions"
 import { UserDetails } from "~/src/presentation/components/custom/admin/users/user-details"
-import { UserProfileSections } from "~/src/presentation/components/custom/admin/users/user-profile-sections"
-import {
-  USER_PROFILE_SECTIONS,
-  type UserProfileSection,
-} from "~/src/presentation/components/custom/admin/users/user-profile-sections-pending"
+import { UserLicense } from "~/src/presentation/components/custom/admin/users/user-license"
 import { UserSessions } from "~/src/presentation/components/custom/admin/users/user-sessions"
-
-import { ROUTES } from "~/src/routes"
+import { UserWithdrawals } from "~/src/presentation/components/custom/admin/users/user-withdrawals"
 
 const UserProfilePage = (): JSX.Element => {
   const { userId } = Route.useParams()
@@ -49,7 +48,9 @@ const UserProfilePage = (): JSX.Element => {
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,24rem)_1fr]">
         <div className="flex min-w-0 flex-col gap-6">
           <UserDetails />
-          <UserProfileSections />
+          <UserLicense />
+          <UserWithdrawals />
+          <UserOrders />
         </div>
         <UserSessions />
       </div>
@@ -62,16 +63,18 @@ export const Route = createFileRoute("/admin/users/$userId")({
   component: UserProfilePage,
 
   loader: async ({ context, params }) => {
-    const locale = getCurrentLocale()
     const [user] = await Promise.all([
       context.queryClient.query(getUserQuery({ userId: params.userId })),
       context.queryClient.query(listUserSessionsQuery({ userId: params.userId })),
-      ...USER_PROFILE_SECTIONS.map(({ load }: UserProfileSection) => load({ queryClient: context.queryClient, userId: params.userId })),
+      loadUserLicense({ queryClient: context.queryClient, userId: params.userId }),
+      context.queryClient.query(userActivationsQuery({ userIds: [params.userId] })),
+      context.queryClient.query(userWithdrawalsQuery({ userId: params.userId })),
+      context.queryClient.query(userOrdersQuery({ userId: params.userId })),
     ])
 
-    return { locale, pathname: `${ROUTES.ADMIN.USERS.INDEX}/${user.id}`, title: user.name }
+    return { metadata: { title: user.name } }
   },
 
-  head: recordHead(ROUTES.ADMIN.USERS.INDEX),
+  head: pageHead,
   pendingComponent: AdminUserProfilePending,
 })

@@ -1,9 +1,9 @@
-import type { ErrorCode } from "~/src/modules/_core/constants/errors"
+import type { ErrorCodes } from "~/src/modules/_core/types/error-codes"
 
 export class AppError extends Error {
-  public readonly code: ErrorCode
+  public readonly code: ErrorCodes["code"]
 
-  public constructor(code: ErrorCode, message: string = code) {
+  public constructor(code: ErrorCodes["code"], message: string = code) {
     super(message)
     this.name = "AppError"
     this.code = code

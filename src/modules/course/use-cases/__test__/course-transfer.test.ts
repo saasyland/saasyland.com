@@ -1,28 +1,19 @@
 import { eq } from "drizzle-orm"
-import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { assert, beforeEach, describe, expect, it } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { IDS, LESSON_IDS, USERS, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
-import {
-  COURSE_DOCUMENT,
-  COURSE_DOCUMENT_MAX_LENGTH,
-  COURSE_ICON,
-  COURSE_IMPORT,
-  COURSE_IMPORTS_PER_MINUTE,
-  COURSE_IMPORT_PROBLEMS_MAX,
-  COURSE_KIND,
-  COURSE_LEVEL,
-  COURSE_STATUS,
-} from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 import { exportCoursesMutation } from "~/src/modules/course/use-cases/export-courses"
 import { importCoursesMutation } from "~/src/modules/course/use-cases/import-courses"
-import { LESSON_ATTACHMENT_FILE_TYPES, LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
+import { LESSON_ATTACHMENT } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
-import { LESSON_ACCESS, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 
 import { executeMutation } from "~/src/lib/testing/lib/query"
@@ -37,35 +28,35 @@ const check = (document: string) =>
   executeMutation({ options: importCoursesMutation, variables: { document, dryRun: true, removeMissing: false } })
 
 const documentOf = ({ courses, header = {} }: { readonly courses: unknown[]; readonly header?: Record<string, unknown> }): string =>
-  JSON.stringify({ courses, format: COURSE_DOCUMENT.FORMAT, version: COURSE_DOCUMENT.VERSION, ...header })
+  JSON.stringify({ courses, format: COURSE.DOCUMENT.FORMAT, version: COURSE.DOCUMENT.VERSION, ...header })
 
-const LESSON = {
-  access: LESSON_ACCESS.PAID,
+const IMPORTED_LESSON = {
+  access: LESSON.ACCESS.PAID,
   description: {},
   keyMoments: [],
   links: [],
   slug: "first",
-  status: LESSON_STATUS.DRAFT,
-  summary: { "en-US": "First." },
-  title: { "en-US": "First" },
+  status: LESSON.STATUS.DRAFT,
+  summary: { [I18N.SUPPORTED_LOCALE.EN_US]: "First." },
+  title: { [I18N.SUPPORTED_LOCALE.EN_US]: "First" },
 }
 
-const COURSE = {
-  chapters: [{ lessons: [LESSON], summary: {}, title: { "en-US": "Start" } }],
-  icon: COURSE_ICON.ROCKET,
-  kind: COURSE_KIND.COURSE,
-  level: COURSE_LEVEL.BEGINNER,
+const IMPORTED_COURSE = {
+  chapters: [{ lessons: [IMPORTED_LESSON], summary: {}, title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Start" } }],
+  icon: COURSE.ICON.ROCKET,
+  kind: COURSE.KIND.COURSE,
+  level: COURSE.LEVEL.BEGINNER,
   outcomes: {},
   prerequisites: {},
   slug: "new-course",
-  status: COURSE_STATUS.DRAFT,
-  summary: { "en-US": "New." },
-  title: { "en-US": "New course" },
+  status: COURSE.STATUS.DRAFT,
+  summary: { [I18N.SUPPORTED_LOCALE.EN_US]: "New." },
+  title: { [I18N.SUPPORTED_LOCALE.EN_US]: "New course" },
 }
 
 const problemsOf = async (document: string) => {
   const result = await check(document)
-  assert(result.outcome === COURSE_IMPORT.INVALID, "The document passed the check")
+  assert(result.outcome === COURSE.IMPORT.INVALID, "The document passed the check")
 
   return result
 }
@@ -74,98 +65,97 @@ beforeEach(async () => {
   await seedCatalogue()
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
 describe("exportCourses", () => {
   it("writes every course with its chapters, lessons, key moments, links and video, and leaves uploaded files out", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
     await db
       .update(lesson)
-      .set({ description: { "en-US": "Read me." }, keyMoments: [{ label: { "en-US": "Setup" }, seconds: KEY_MOMENT_SECONDS }] })
+      .set({
+        description: { [I18N.SUPPORTED_LOCALE.EN_US]: "Read me." },
+        keyMoments: [{ label: { [I18N.SUPPORTED_LOCALE.EN_US]: "Setup" }, seconds: KEY_MOMENT_SECONDS }],
+      })
       .where(eq(lesson.id, LESSON_IDS.ACCOUNT))
     await db.insert(lessonAttachment).values([
       {
         id: "attachment-link",
-        kind: LESSON_ATTACHMENT_KIND.LINK,
+        kind: LESSON_ATTACHMENT.KIND.LINK,
         lessonId: LESSON_IDS.PREVIEW,
         position: 2,
-        title: { "en-US": "Docs" },
+        title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Docs" },
         url: "/docs/features/courses",
       },
       {
-        contentType: LESSON_ATTACHMENT_FILE_TYPES.pdf,
+        contentType: LESSON_ATTACHMENT.FILE_TYPES.pdf,
         id: "attachment-file",
-        kind: LESSON_ATTACHMENT_KIND.FILE,
+        kind: LESSON_ATTACHMENT.KIND.FILE,
         lessonId: LESSON_IDS.PREVIEW,
         objectKey: "attachments/attachment-file/slides.pdf",
         position: 1,
         sizeBytes: 1,
-        title: { "en-US": "Slides" },
+        title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Slides" },
       },
     ])
 
     const document = await exportCourses()
 
-    expect(document.format).toBe(COURSE_DOCUMENT.FORMAT)
-    expect(document.version).toBe(COURSE_DOCUMENT.VERSION)
+    expect(document.format).toBe(COURSE.DOCUMENT.FORMAT)
+    expect(document.version).toBe(COURSE.DOCUMENT.VERSION)
     expect(document.courses.map(({ slug }) => slug)).toStrictEqual(["unreleased", "the-walkthrough", "one-off"])
 
     const [, walkthrough] = document.courses
 
     expect(walkthrough?.chapters.map(({ title }) => title)).toStrictEqual([
-      { "en-US": "First", "pl-PL": "Pierwszy" },
-      { "en-US": "Second" },
+      { [I18N.SUPPORTED_LOCALE.EN_US]: "First", [I18N.SUPPORTED_LOCALE.PL_PL]: "Pierwszy" },
+      { [I18N.SUPPORTED_LOCALE.EN_US]: "Second" },
     ])
     expect(walkthrough?.chapters[1]?.lessons.map(({ slug }) => slug)).toStrictEqual(["billing", "coverage", "unfinished"])
     expect(walkthrough?.chapters[0]?.lessons[0]).toStrictEqual({
-      access: LESSON_ACCESS.PREVIEW,
+      access: LESSON.ACCESS.PREVIEW,
       description: {},
       keyMoments: [],
-      links: [{ title: { "en-US": "Docs" }, url: "/docs/features/courses" }],
+      links: [{ title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Docs" }, url: "/docs/features/courses" }],
       slug: "boundaries",
-      status: LESSON_STATUS.PUBLISHED,
-      summary: { "en-US": "Start here." },
-      title: { "en-US": "Boundaries", "pl-PL": "Granice" },
+      status: LESSON.STATUS.PUBLISHED,
+      summary: { [I18N.SUPPORTED_LOCALE.EN_US]: "Start here." },
+      title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Boundaries", [I18N.SUPPORTED_LOCALE.PL_PL]: "Granice" },
       videoId: IDS.VIDEO,
     })
     expect(walkthrough?.chapters[0]?.lessons[1]).toMatchObject({
-      description: { "en-US": "Read me." },
-      keyMoments: [{ at: "2:15", label: { "en-US": "Setup" } }],
+      description: { [I18N.SUPPORTED_LOCALE.EN_US]: "Read me." },
+      keyMoments: [{ at: "2:15", label: { [I18N.SUPPORTED_LOCALE.EN_US]: "Setup" } }],
     })
     expect(walkthrough?.chapters[1]?.lessons[1]).not.toHaveProperty("videoId")
   })
 
   it("writes one course on its own", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
     const document = await exportCourses({ courseId: IDS.TUTORIAL })
 
     expect(document.courses).toStrictEqual([
       {
         chapters: [],
-        icon: COURSE_ICON.BOOK_OPEN,
-        kind: COURSE_KIND.TUTORIAL,
-        level: COURSE_LEVEL.BEGINNER,
+        icon: COURSE.ICON.BOOK_OPEN,
+        kind: COURSE.KIND.TUTORIAL,
+        level: COURSE.LEVEL.BEGINNER,
         outcomes: {},
         prerequisites: {},
         slug: "one-off",
-        status: COURSE_STATUS.PUBLISHED,
-        summary: { "en-US": "A short one." },
-        title: { "en-US": "One-off tutorial" },
+        status: COURSE.STATUS.PUBLISHED,
+        summary: { [I18N.SUPPORTED_LOCALE.EN_US]: "A short one." },
+        title: { [I18N.SUPPORTED_LOCALE.EN_US]: "One-off tutorial" },
       },
     ])
   })
 
   it("reports a course that does not exist", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
     await expect(exportCourses({ courseId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
   })
 
   it("is for staff who may read courses", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
     await expect(exportCourses()).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
@@ -173,17 +163,17 @@ describe("exportCourses", () => {
 
 describe("importCourses checks the file", () => {
   it("reads a file that is not JSON as one problem", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
     await expect(check("{ not json")).resolves.toStrictEqual({
-      outcome: COURSE_IMPORT.INVALID,
+      outcome: COURSE.IMPORT.INVALID,
       problemCount: 1,
       problems: [{ message: "documentInvalid", path: "" }],
     })
   })
 
   it("names the format and version it reads", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
     const result = await problemsOf(documentOf({ courses: [], header: { format: "lessons", version: 2 } }))
 
@@ -194,13 +184,13 @@ describe("importCourses checks the file", () => {
   })
 
   it("points at each field that breaks a rule, with the module's own messages", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
     const lessons = [
-      { ...LESSON, keyMoments: [{ at: "soon", label: { "en-US": "Setup" } }], titel: "typo" },
-      { ...LESSON, slug: "Bad Slug" },
+      { ...IMPORTED_LESSON, keyMoments: [{ at: "soon", label: { [I18N.SUPPORTED_LOCALE.EN_US]: "Setup" } }], titel: "typo" },
+      { ...IMPORTED_LESSON, slug: "Bad Slug" },
     ]
 
-    const result = await problemsOf(documentOf({ courses: [{ ...COURSE, chapters: [{ lessons, summary: {}, title: {} }] }] }))
+    const result = await problemsOf(documentOf({ courses: [{ ...IMPORTED_COURSE, chapters: [{ lessons, summary: {}, title: {} }] }] }))
 
     expect(result.problems).toStrictEqual([
       { message: "defaultLocaleRequired", path: "courses.0.chapters.0.title.en-US" },
@@ -211,10 +201,10 @@ describe("importCourses checks the file", () => {
   })
 
   it("refuses a slug used twice for courses, or for lessons in one course", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
-    const twoChapters = { ...COURSE, chapters: [...COURSE.chapters, ...COURSE.chapters] }
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
+    const twoChapters = { ...IMPORTED_COURSE, chapters: [...IMPORTED_COURSE.chapters, ...IMPORTED_COURSE.chapters] }
 
-    const result = await problemsOf(documentOf({ courses: [twoChapters, COURSE] }))
+    const result = await problemsOf(documentOf({ courses: [twoChapters, IMPORTED_COURSE] }))
 
     expect(result.problems).toStrictEqual([
       { message: "slugDuplicate", path: "courses.0.chapters.1.lessons.0.slug" },
@@ -223,36 +213,34 @@ describe("importCourses checks the file", () => {
   })
 
   it("lists the first problems and counts the rest", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
-    const broken = Array.from({ length: COURSE_IMPORT_PROBLEMS_MAX + 1 }, (_, index) => ({
-      ...COURSE,
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
+    const broken = Array.from({ length: COURSE.IMPORT_PROBLEMS_MAX + 1 }, (_, index) => ({
+      ...IMPORTED_COURSE,
       slug: `Not a slug ${index}`,
     }))
 
     const result = await problemsOf(documentOf({ courses: broken }))
 
-    expect(result.problems).toHaveLength(COURSE_IMPORT_PROBLEMS_MAX)
-    expect(result.problemCount).toBe(COURSE_IMPORT_PROBLEMS_MAX + 1)
+    expect(result.problems).toHaveLength(COURSE.IMPORT_PROBLEMS_MAX)
+    expect(result.problemCount).toBe(COURSE.IMPORT_PROBLEMS_MAX + 1)
   })
 
   it("refuses an empty or oversized file before reading it", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
     await expect(check("")).rejects.toThrow(ERROR_CODES.VALIDATION)
-    await expect(check(" ".repeat(COURSE_DOCUMENT_MAX_LENGTH + 1))).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(check(" ".repeat(COURSE.DOCUMENT_MAX_LENGTH + 1))).rejects.toThrow(ERROR_CODES.VALIDATION)
   })
 
   it("is for staff who may create, update and delete courses", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
     await expect(check(documentOf({ courses: [] }))).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
 
   it("limits how often one address imports", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
-    for (let count = 0; count < COURSE_IMPORTS_PER_MINUTE; count++) {
-      await check(documentOf({ courses: [] }))
-    }
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
+    await Array.fromAsync({ length: COURSE.IMPORT_RATE_LIMIT.max }, () => check(documentOf({ courses: [] })))
 
     await expect(check(documentOf({ courses: [] }))).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
   })

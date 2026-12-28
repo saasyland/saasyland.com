@@ -3,13 +3,13 @@ import { IntlProvider } from "use-intl/react"
 import { describe, expect, it } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { APP_NAVIGATION } from "~/src/data/navigation"
+import { APP_NAVIGATION } from "~/src/modules/_core/constants/app-navigation"
 
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
-import { APP_PHONE_NAVIGATION, AppPending } from "~/src/presentation/components/custom/app/app-pending"
+import { AppPending } from "~/src/presentation/components/custom/app/app-pending"
 import { AppBottomNavigation } from "~/src/presentation/components/custom/app/bottom-navigation"
 
 import sidebarMessages from "~/messages/en-US/pages.app.sidebar.json"
@@ -36,7 +36,7 @@ describe("the workspace's phone navigation", () => {
     const links = within(bar).getAllByRole("link")
 
     expect(links.map((link) => link.getAttribute("href"))).toStrictEqual(
-      APP_NAVIGATION.filter(({ to }) => to !== ROUTES.APP.SETTINGS.INDEX).map(({ to }) => to),
+      APP_NAVIGATION.PAGES.filter(({ to }) => to !== ROUTES.APP.SETTINGS.INDEX).map(({ to }) => to),
     )
     expect(within(bar).getByRole("link", { current: "page" })).toHaveAttribute("href", ROUTES.APP.LICENSE)
     expect(bar).toHaveClass("md:hidden")
@@ -58,6 +58,6 @@ describe("the workspace's phone navigation", () => {
       ),
     })
 
-    expect(container.querySelectorAll(String.raw`.md\:hidden > div`)).toHaveLength(APP_PHONE_NAVIGATION.length)
+    expect(container.querySelectorAll(String.raw`.md\:hidden > div`)).toHaveLength(APP_NAVIGATION.PHONE_PAGES.length)
   })
 })

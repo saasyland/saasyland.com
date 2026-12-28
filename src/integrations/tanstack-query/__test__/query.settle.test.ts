@@ -25,7 +25,7 @@ const nextTask = async (): Promise<void> => {
   await setTimeout(NEXT_TASK_MS)
 }
 
-describe("settleQueries", () => {
+describe(settleQueries, () => {
   it("resolves at once when no query is fetching", async () => {
     await expect(settleQueries(createClient())).resolves.toBeUndefined()
   })

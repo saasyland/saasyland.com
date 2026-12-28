@@ -2,8 +2,8 @@ import "@tanstack/react-start/server-only"
 
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 
 import { logger } from "~/src/lib/errors/logger"
 import { attemptAsync } from "~/src/lib/errors/result"
@@ -18,5 +18,5 @@ export const handleAuthRequest = async ({ request }: { readonly request: Request
 
   logger.error({ error: result.error, event: LOG_EVENT.AUTH.REQUEST })
 
-  return emptyResponse({ status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
+  return emptyResponse({ status: HTTP.STATUS.INTERNAL_SERVER_ERROR })
 }

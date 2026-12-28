@@ -2,10 +2,11 @@ import type { JSX } from "react"
 
 import { Laptop, Smartphone } from "lucide-react"
 
+import type { Session } from "~/src/modules/session/session.types"
 import { sessionDevice } from "~/src/modules/session/session.utils"
 
 interface SessionDeviceIconProps {
-  readonly session: Parameters<typeof sessionDevice>[0]
+  readonly session: Pick<Session["select"], "userAgent">
 }
 
 export const SessionDeviceIcon = ({ session }: SessionDeviceIconProps): JSX.Element => {

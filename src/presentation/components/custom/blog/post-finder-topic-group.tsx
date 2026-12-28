@@ -2,9 +2,10 @@ import type { ComponentProps, JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { useBlogView } from "~/src/hooks/use-blog-view"
+import { BLOG } from "~/src/modules/_core/constants/blog"
+import type { Blog } from "~/src/modules/_core/types/blog"
 
-import { BLOG_TAGS, type BlogTag } from "~/src/data/blog"
+import { useBlogView } from "~/src/hooks/blog/use-blog-view"
 
 import { ToggleGroup } from "~/src/presentation/components/shadcn/toggle-group"
 
@@ -15,7 +16,7 @@ const ALL_TOPICS = "all"
 
 interface PostFinderTopicGroupProps extends Pick<ComponentProps<typeof ToggleGroup>, "aria-labelledby"> {
   readonly onPick?: () => void
-  readonly topics: readonly (readonly [BlogTag, number])[]
+  readonly topics: readonly (readonly [Blog["tag"], number])[]
   readonly total: number
 }
 
@@ -29,7 +30,7 @@ export const PostFinderTopicGroup = ({ onPick, topics, total, ...props }: PostFi
       className="mt-3 w-full gap-0"
       disallowEmptySelection
       onSelectionChange={(keys) => {
-        show({ ...filters, tag: BLOG_TAGS.find((tag) => keys.has(tag)) })
+        show({ ...filters, tag: BLOG.TAGS.find((tag) => keys.has(tag)) })
         onPick?.()
       }}
       orientation="vertical"

@@ -44,12 +44,12 @@ export const decodeUri = (text: string): string => {
   const placeBranch = typeof current === "string" ? moveBranch : createBranch
 
   const placed = await attemptExpected({
-    expected: [{ matches: isRefused, reason: POST_SAVE.CONFLICT }],
+    expected: [{ matches: isRefused, reason: GITHUB.POST_SAVE.CONFLICT }],
     run: () => placeBranch({ branch, credentials, sha }),
   })
 
   if (placed.ok) {
-    return { head: sha, outcome: POST_SAVE.SAVED } as const
+    return { head: sha, outcome: GITHUB.POST_SAVE.SAVED } as const
   }
 
   return { outcome: placed.reason } as const
@@ -65,7 +65,7 @@ export const decodeUri = (text: string): string => {
 スクリプト、プログラム、テストは、一時フォルダー、ファイル、データベース、ブラウザーを `using` で開きます。閉じる処理が promise を返す場合は `await using` を使います。ブロックが失敗したかどうかにかかわらず、JavaScript がブロックの終わりでそれを閉じます。
 
 ```ts title="e2e/fixtures/buyer.ts"
-export const signUpBuyer = async (origin: string): Promise<Buyer> => {
+export const signUpBuyer = async (origin: string): Promise<E2e["buyer"]> => {
   await using request = await requests.newContext({ baseURL: origin })
 
   return await signUp({ origin, request })
@@ -102,10 +102,10 @@ export const withRequest = createMiddleware({ type: "function" }).server(async (
 
 ## ログは 1 回、1 つの形式で [#logging]
 
-アプリのログはすべて `src/lib/errors/logger.ts` の `logger` を通り、それ以外の場所でのコンソールの使用は lint ルール `no-console` が禁止します。`logger.warn` と `logger.info` はイベントとその詳細を書き出し、`logger.error` はすべての失敗を同じ形で書き出します。`<area>.<what>.failed` という名前のイベント、レコードを特定する値、そして原因とスタックを含むエラーです。イベントの一覧は `src/modules/_core/constants/log-events.ts` の `LOG_EVENT` の 1 つだけで、領域ごとにまとめてあり、`logger` はそれ以外の名前を受け付けません。Workers Logs ではイベント名で検索します。失敗したクエリにバインドされた値は、個人データを含む可能性があるため出力しません。ログを記録するのは失敗に応答するコードだけなので、各失敗は 1 回だけ記録されます。
+アプリのログはすべて `src/lib/errors/logger.ts` の `logger` を通り、それ以外の場所でのコンソールの使用は lint ルール `no-console` が禁止します。`logger.warn` と `logger.info` はイベントとその詳細を書き出し、`logger.error` はすべての失敗を同じ形で書き出します。`<area>.<what>.failed` という名前のイベント、レコードを特定する値、そして原因とスタックを含むエラーです。イベントの一覧は `src/modules/_core/constants/log-event.ts` の `LOG_EVENT` の 1 つだけで、領域ごとにまとめてあり、`logger` はそれ以外の名前を受け付けません。Workers Logs ではイベント名で検索します。失敗したクエリにバインドされた値は、個人データを含む可能性があるため出力しません。ログを記録するのは失敗に応答するコードだけなので、各失敗は 1 回だけ記録されます。
 
 ```ts title="src/integrations/cloudflare-analytics-engine/analytics-engine.traffic.ts"
-  .handler(async ({ data }): Promise<Traffic> => {
+  .handler(async ({ data }): Promise<AnalyticsEngine["traffic"]> => {
     const credentials = analyticsCredentials()
     if (!credentials) {
       return { outcome: READ_OUTCOME.UNCONFIGURED }
@@ -128,19 +128,19 @@ export const withRequest = createMiddleware({ type: "function" }).server(async (
 ## 人が目にするもの [#messages]
 
 - ログと、スローするエラーのメッセージは開発者向けです。そのため英語で書き、翻訳も表示もしません。
-- ブラウザーに届くのはコードだけです。`src/hooks/use-error-message.ts` の `useErrorMessage()` が、`errors.codes` または `auth.errors` からコードを訪問者の言語に変換します。新しいコードには、すべてのロケールのメッセージが必要です。
+- ブラウザーに届くのはコードだけです。`src/hooks/intl/use-error-message.ts` の `useErrorMessage()` が、`errors.codes` または `auth.errors` からコードを訪問者の言語に変換します。新しいコードには、すべてのロケールのメッセージが必要です。
 - フォーム、ボタン、そのほかのミューテーションは、`toast.error(errorMessage(error))` でそれを表示します。`error.message` を表示するコンポーネントはありません。コピーするボタンは `src/lib/browser/copy-text.ts` の `copyText` を呼び出し、この関数が成功か失敗を表示します。
-- `Result` は元のエラーを保持するため、サーバー関数はこれを返しません。拒否は `AppError` で、ページは前述のとおりに表示します。複数の状態を持つ応答は、その状態を `outcome` という 1 つのフィールドに定数で示します。プロバイダーが返せないかもしれないものには `READ_OUTCOME`、保存した投稿には `POST_SAVE` を使います。ページはそのフィールドを比較し、一部の応答にしかないプロパティを調べることはありません。
+- `Result` は元のエラーを保持するため、サーバー関数はこれを返しません。拒否は `AppError` で、ページは前述のとおりに表示します。複数の状態を持つ応答は、その状態を `outcome` という 1 つのフィールドに定数で示します。プロバイダーが返せないかもしれないものには `READ_OUTCOME`、保存した投稿には `GITHUB.POST_SAVE` を使います。ページはそのフィールドを比較し、一部の応答にしかないプロパティを調べることはありません。
 
 ## オブジェクトで分岐する [#choices]
 
 `switch` は case が欠けていてもコンパイルできることがあります。`satisfies Record<Union, …>` で終わるオブジェクトではそうはいきません。
 
-```ts title="src/modules/_core/utils/time-series.ts"
-const BUCKET_KEY_LENGTHS = {
-  [TIME_BUCKET.DAY]: "YYYY-MM-DD".length,
-  [TIME_BUCKET.MONTH]: "YYYY-MM".length,
-} as const satisfies Record<TimeBucket, number>
+```tsx title="src/presentation/components/custom/data-grid/data-grid-filter-date-range-filter.tsx"
+const PRESET_SPANS = {
+  [TIME_SERIES.BUCKET.DAY]: (days: number) => ({ days }),
+  [TIME_SERIES.BUCKET.MONTH]: (months: number) => ({ months }),
+} as const satisfies Record<TimeSeries["bucket"], (count: number) => DateDuration>
 ```
 
 ## ライブラリを使わない理由 [#why-no-library]

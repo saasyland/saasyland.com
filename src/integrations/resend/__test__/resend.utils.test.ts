@@ -3,32 +3,33 @@ import { env } from "cloudflare:workers"
 import { createElement } from "react"
 
 import { createHash } from "node:crypto"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { RECIPIENT_PLACEHOLDER } from "~/src/integrations/resend/resend.constants"
+import { RESEND } from "~/src/integrations/resend/resend.constants"
 import { sendBatchEmails, sendEmail } from "~/src/integrations/resend/resend.utils"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 import { businessProfile } from "~/src/modules/business-profile/business-profile.schema"
 
 import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
+import verifyMessages from "~/messages/pl-PL/emails.verify-email.json"
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
+import { VerifyEmail } from "~/src/presentation/emails/verify-email"
 
 const PURPOSE = "sample-email"
 const RECIPIENT = "ada@example.test"
 const RESEND_IDEMPOTENCY_KEY_MAX_LENGTH = 256
-const message = { react: createElement("p", null, "Hello"), subject: "Hello", to: RECIPIENT }
+const TEXTS = { locale: I18N.SUPPORTED_LOCALE.PL_PL, namespace: NAMESPACES.EMAILS.VERIFY_EMAIL }
+const message = { ...TEXTS, react: createElement("p", null, "Hello"), subject: "Hello", to: RECIPIENT }
 
 const sha256 = (value: string): string => createHash("sha256").update(value).digest("hex")
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe("sendEmail", () => {
+describe(sendEmail, () => {
   it("keys the request on its purpose and a SHA-256 digest of the token, so a retry is not sent twice", async () => {
     const id = await sendEmail({ ...message, idempotency: { purpose: PURPOSE, token: "token-1" } })
     const retried = await sendEmail({ ...message, idempotency: { purpose: PURPOSE, token: "token-1" } })
@@ -46,6 +47,16 @@ describe("sendEmail", () => {
 
     expect(delivery?.idempotencyKey).toBe(`${PURPOSE}/${sha256(token)}`)
     expect(delivery?.idempotencyKey?.length).toBeLessThanOrEqual(RESEND_IDEMPOTENCY_KEY_MAX_LENGTH)
+  })
+
+  it("renders the email with the texts of its namespace in the recipient's language", async () => {
+    const react = createElement(VerifyEmail, { name: "Ada", verifyUrl: "https://example.com/verify" })
+
+    await sendEmail({ ...message, idempotency: { purpose: PURPOSE, token: "token-10" }, react })
+
+    const [email] = getSentEmails(RECIPIENT)
+
+    expect(email?.html).toContain(verifyMessages.button)
   })
 
   it("sends from RESEND_EMAIL_FROM unless another sender is given", async () => {
@@ -79,8 +90,8 @@ describe("sendEmail", () => {
   it("throws with the subject, the purpose and Resend's reason when Resend rejects the email", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       Response.json(
-        { message: "The domain is not verified.", name: "validation_error", statusCode: HTTP_STATUS.FORBIDDEN },
-        { status: HTTP_STATUS.FORBIDDEN },
+        { message: "The domain is not verified.", name: "validation_error", statusCode: HTTP.STATUS.FORBIDDEN },
+        { status: HTTP.STATUS.FORBIDDEN },
       ),
     )
 
@@ -92,24 +103,24 @@ describe("sendEmail", () => {
   it("leaves the recipient's address out of the error, even where Resend's reason repeats it, so a logged failure names no customer", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       Response.json(
-        { message: `${RECIPIENT} is on the suppression list.`, name: "validation_error", statusCode: HTTP_STATUS.UNPROCESSABLE_CONTENT },
-        { status: HTTP_STATUS.UNPROCESSABLE_CONTENT },
+        { message: `${RECIPIENT} is on the suppression list.`, name: "validation_error", statusCode: HTTP.STATUS.UNPROCESSABLE_CONTENT },
+        { status: HTTP.STATUS.UNPROCESSABLE_CONTENT },
       ),
     )
 
     const failure = sendEmail({ ...message, idempotency: { purpose: PURPOSE, token: "token-9" } })
 
     await expect(failure).rejects.toThrow(
-      new Error(`Failed to send "Hello" for ${PURPOSE}: ${RECIPIENT_PLACEHOLDER} is on the suppression list.`),
+      new Error(`Failed to send "Hello" for ${PURPOSE}: ${RESEND.RECIPIENT_PLACEHOLDER} is on the suppression list.`),
     )
     await expect(failure).rejects.not.toThrow(RECIPIENT)
   })
 })
 
-describe("sendBatchEmails", () => {
+describe(sendBatchEmails, () => {
   const batch = [
-    { headers: { "X-Entity-Ref-ID": "first" }, react: createElement("p", null, "One"), subject: "One", to: "one@example.test" },
-    { headers: {}, react: createElement("p", null, "Two"), subject: "Two", to: "two@example.test" },
+    { ...message, headers: { "X-Entity-Ref-ID": "first" }, subject: "One", to: "one@example.test" },
+    { ...message, headers: {}, subject: "Two", to: "two@example.test" },
   ]
 
   it("sends every email with its own headers in one request keyed on its purpose, so a retry is not sent twice", async () => {
@@ -135,7 +146,7 @@ describe("sendBatchEmails", () => {
     const warn = vi.spyOn(console, "warn").mockReturnValue()
 
     const ids = await sendBatchEmails({
-      emails: [...batch, { headers: {}, react: createElement("p", null, "Three"), subject: "Three", to: "not-an-address" }],
+      emails: [...batch, { ...message, headers: {}, subject: "Three", to: "not-an-address" }],
       idempotency: { purpose: PURPOSE, token: "batch-3" },
     })
 
@@ -147,8 +158,8 @@ describe("sendBatchEmails", () => {
   it("throws with the purpose, the size of the batch and Resend's reason when Resend rejects it", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       Response.json(
-        { message: "Too many requests.", name: "rate_limit_exceeded", statusCode: HTTP_STATUS.TOO_MANY_REQUESTS },
-        { status: HTTP_STATUS.TOO_MANY_REQUESTS },
+        { message: "Too many requests.", name: "rate_limit_exceeded", statusCode: HTTP.STATUS.TOO_MANY_REQUESTS },
+        { status: HTTP.STATUS.TOO_MANY_REQUESTS },
       ),
     )
 

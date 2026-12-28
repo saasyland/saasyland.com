@@ -1,11 +1,15 @@
 import type { JSX } from "react"
 
 import { ImageUp } from "lucide-react"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
-import { type FileField, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
+import { isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
+import type { Form } from "~/src/integrations/tanstack-form/form.types"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { COURSE_COVER_MAX_MEGABYTES, COURSE_COVER_SIZE, COURSE_COVER_SOURCE_TYPES } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
+
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { Field, FieldDescription, FieldLabel } from "~/src/presentation/components/shadcn/field"
 
@@ -13,14 +17,14 @@ import { ChooseFileButton } from "~/src/presentation/components/custom/admin/cho
 import { ChosenFileName } from "~/src/presentation/components/custom/admin/chosen-file-name"
 import { CourseFieldError } from "~/src/presentation/components/custom/admin/courses/course-field-error"
 
-const SOURCE_EXTENSIONS = Object.keys(COURSE_COVER_SOURCE_TYPES)
+const SOURCE_EXTENSIONS = Object.keys(COURSE.COVER.SOURCE_TYPES)
 const SOURCE_NAMES = SOURCE_EXTENSIONS.map((extension) => extension.toUpperCase())
-const ACCEPTED_TYPES = [...SOURCE_EXTENSIONS.map((extension) => `.${extension}`), ...Object.values(COURSE_COVER_SOURCE_TYPES)]
+const ACCEPTED_TYPES = [...SOURCE_EXTENSIONS.map((extension) => `.${extension}`), ...Object.values(COURSE.COVER.SOURCE_TYPES)]
 const FIELD_ID = "course-cover-file"
 
-export const CourseCoverField = ({ field }: { readonly field: FileField }): JSX.Element => {
+export const CourseCoverField = ({ field }: { readonly field: Form["fileField"] }): JSX.Element => {
   const t = useTranslations("pages.admin.courses.cover")
-  const format = useFormatter()
+  const format = useFormat()
 
   return (
     <Field data-invalid={isFieldInvalid(field)}>
@@ -41,10 +45,10 @@ export const CourseCoverField = ({ field }: { readonly field: FileField }): JSX.
       </div>
       <FieldDescription>
         {t("hint", {
-          height: COURSE_COVER_SIZE.height,
-          max: COURSE_COVER_MAX_MEGABYTES,
-          types: format.list(SOURCE_NAMES, { type: "disjunction" }),
-          width: COURSE_COVER_SIZE.width,
+          height: COURSE.COVER.SIZE.height,
+          max: COURSE.LIMITS.coverMaxMegabytes,
+          types: format.list(SOURCE_NAMES, I18N.FORMATS.list.disjunction),
+          width: COURSE.COVER.SIZE.width,
         })}
       </FieldDescription>
       <CourseFieldError field={field} fieldId={FIELD_ID} />

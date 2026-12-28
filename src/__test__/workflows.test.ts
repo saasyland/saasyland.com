@@ -3,25 +3,25 @@ import { globSync, readFileSync } from "node:fs"
 import { posix } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 import { parse } from "yaml"
-import * as zod from "zod"
+import type * as zod from "zod"
 
 import { POLAR_SERVER } from "~/src/integrations/polar/polar.boot"
 
-import { DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
-import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
+import { DEPENDENCIES } from "~/src/modules/_core/constants/dependencies"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
+import { OPTIONAL_FEATURE } from "~/src/modules/_core/constants/optional-feature"
+import { PLAYWRIGHT_IMAGE } from "~/src/modules/_core/constants/playwright-image"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
+import { workflowsZodSchemas } from "~/src/modules/_core/zod/workflows"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
-import { COMMIT, RELEASE_TAG, actionReferences, workflowPaths } from "~/src/lib/dependencies/github-actions"
-import { UPDATES_REPORT_MODE } from "~/src/lib/dependencies/packages"
-import {
-  PLAYWRIGHT_DISTRIBUTION,
-  PLAYWRIGHT_IMAGE_OUTPUT,
-  declaredPlaywrightImage,
-  playwrightImage,
-} from "~/src/lib/dependencies/playwright-image"
-import { FEATURE_SCENARIO } from "~/src/lib/features/features"
-import { importClosure, importSpecifiers } from "~/src/lib/testing/lib/import-closure"
+import { actionReferences, workflowPaths } from "~/src/lib/dependencies/github-actions"
+import { declaredPlaywrightImage, playwrightImage } from "~/src/lib/dependencies/playwright-image"
+import { importClosure, importSpecifiers, typeCheckedFiles } from "~/src/lib/testing/lib/import-closure"
 
 import { CLI_TEST_LICENSE_KEY_SECRET } from "~/e2e/deployed/cli-journey"
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
+import { APP_DOMAIN, APP_PREVIEW_DOMAIN } from "~/src/presentation/branding"
 
 const REMOTION_WORKFLOW = ".github/workflows/remotion.yml"
 const DEPLOY_WORKFLOW = ".github/workflows/deploy-reusable.yml"
@@ -32,7 +32,6 @@ const MAIN_WORKFLOW = ".github/workflows/deploy.yml"
 const PREVIEW_WORKFLOW = ".github/workflows/preview.yml"
 const JOURNEY_WORKFLOW = ".github/workflows/journey.yml"
 const UPDATES_WORKFLOW = ".github/workflows/updates.yml"
-const JOURNEY_SETTINGS_FILE = "e2e/deployed/settings.ts"
 const SETUP_ACTION = ".github/actions/setup/action.yml"
 const REMOTION = readFileSync(REMOTION_WORKFLOW, "utf8")
 const DEPLOY = readFileSync(DEPLOY_WORKFLOW, "utf8")
@@ -43,7 +42,6 @@ const MAIN = readFileSync(MAIN_WORKFLOW, "utf8")
 const PREVIEW = readFileSync(PREVIEW_WORKFLOW, "utf8")
 const JOURNEY = readFileSync(JOURNEY_WORKFLOW, "utf8")
 const UPDATES = readFileSync(UPDATES_WORKFLOW, "utf8")
-const JOURNEY_SETTINGS = readFileSync(JOURNEY_SETTINGS_FILE, "utf8")
 const JOURNEY_SPEC = readFileSync("e2e/deployed/journey.spec.ts", "utf8")
 const SETUP = readFileSync(SETUP_ACTION, "utf8")
 const E2E_SHARDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
@@ -73,8 +71,8 @@ const AFTER_BUILD = "\n    needs: build\n"
 const AFTER_IMAGE_AND_BUILD = "\n    needs: [image, build]\n"
 const SETUP_STEP = "- uses: ./.github/actions/setup"
 const NAME_IMAGE = `run: bun src/lib/ci/output-playwright-image.ts >> "$GITHUB_OUTPUT"`
-const IMAGE_OUTPUT = `${PLAYWRIGHT_IMAGE_OUTPUT}: ${contextExpression({ context: "steps.image.outputs", property: PLAYWRIGHT_IMAGE_OUTPUT })}`
-const IMAGE_CONTAINER = `container:\n      image: ${contextExpression({ context: "needs.image.outputs", property: PLAYWRIGHT_IMAGE_OUTPUT })}\n      options: --init --ipc=host --user 1001\n    defaults:\n      run:\n        shell: bash\n`
+const IMAGE_OUTPUT = `${PLAYWRIGHT_IMAGE.OUTPUT}: ${contextExpression({ context: "steps.image.outputs", property: PLAYWRIGHT_IMAGE.OUTPUT })}`
+const IMAGE_CONTAINER = `container:\n      image: ${contextExpression({ context: "needs.image.outputs", property: PLAYWRIGHT_IMAGE.OUTPUT })}\n      options: --init --ipc=host --user 1001\n    defaults:\n      run:\n        shell: bash\n`
 const BUN_FROM_NPM = `run: npm install --global --prefix "$HOME/.bun" "$(node --print 'require("./package.json").packageManager')"`
 const INSTALLED_PLAYWRIGHT = "node_modules/@playwright/test/package.json"
 const BROWSER_PROVISIONING = ["playwright install", "apt-get", "cloud-init", "ms-playwright", "sudo", "unzip -q"]
@@ -101,8 +99,6 @@ const ISSUE_PERMISSIONS = "\npermissions:\n  contents: read\n  issues: write\n\n
 const UPGRADE_JOURNEY = "upgrade"
 const JOURNEY_FILTER = 'filter=(--grep "@$JOURNEY")'
 const JOURNEY_SUMMARY = 'run: bun src/lib/ci/write-journey-summary.ts playwright-report/journey.json >> "$GITHUB_STEP_SUMMARY"'
-const SETTINGS_SCHEMA = /const settingsSchema = zod\.object\(\{\n(?<keys>(?: {2}.+\n)+)\}\)/u
-const SETTING_KEY = /^ {2}(?<name>[A-Z_]+):/gmu
 const JOURNEY_TAG = /const journeyTag = \(journey: Journey\): string => `@\$\{journey\}`/u
 const DISPATCH_OPTIONS = /options:\n(?<options>(?: {10}- .+\n)+)/u
 const TRIGGER_PATHS = /paths:\n(?<entries>(?: +- "[^"]+"\n)+)/gu
@@ -122,58 +118,37 @@ const CLI_JOURNEY_STEP = "Check the paid CLI journey"
 const CLI_JOURNEY_COMMAND = 'bun src/lib/ci/verify-cli-journey.ts "$DEPLOY_TARGET"'
 const MISSING_KEY_WARNING = `if [[ -z "$${CLI_VARIABLE.LICENSE_KEY}" ]]; then\n  echo "::warning::`
 const LIVE_SITE_STEP = "Check the live site"
-const deployStepSchema = zod.object({
-  env: zod.record(zod.string(), zod.string()).optional(),
-  if: zod.string().optional(),
-  name: zod.string(),
-  run: zod.string().optional(),
-})
-const deployStepsSchema = zod.object({ steps: zod.array(deployStepSchema) })
-const deployJobSchema = zod.object({ jobs: zod.object({ deploy: deployStepsSchema }) })
 const WORKFLOW_CONCURRENCY = /^concurrency:\n(?<settings>(?: {2}.+\n)+)/mu
 const SHARD_MATRIX = /matrix:\n +shard: \[(?<shards>[\d, ]+)\]\n/u
 const SCENARIO_MATRIX = /matrix:\n +scenario: \[(?<scenarios>[\w, -]+)\]\n/u
 const DOWNLOAD_ACTION = /uses: actions\/download-artifact@[\da-f]{40} # v[\d.]+\n/u
 const ENVIRONMENT_URL = /url: \$\{\{ inputs\.target == '(?<target>[^']+)' && '(?<targetUrl>[^']+)' \|\| '(?<fallbackUrl>[^']+)' \}\}/u
 
-const entriesSchema = zod.object({ entries: zod.string() })
-const pathSchema = zod.object({ path: zod.string() })
-const triggerListsSchema = zod.tuple([zod.array(zod.string()), zod.array(zod.string())])
-const checkoutOptionsSchema = zod.object({ options: zod.string() })
-const environmentUrlSchema = zod.object({ fallbackUrl: zod.string(), target: zod.string(), targetUrl: zod.string() })
-const jobHeaderSchema = zod.object({ id: zod.string() })
-const concurrencySchema = zod.object({ settings: zod.string() })
-const shardMatrixSchema = zod.object({ shards: zod.string() })
-const scenarioMatrixSchema = zod.object({ scenarios: zod.string() })
-const triggersSchema = zod.object({ triggers: zod.string() })
-const settingKeysSchema = zod.object({ keys: zod.string() })
-const settingNameSchema = zod.object({ name: zod.string() })
-const dispatchOptionsSchema = zod.object({ options: zod.string() })
-
-const JOURNEY_SETTING_NAMES = [...settingKeysSchema.parse(SETTINGS_SCHEMA.exec(JOURNEY_SETTINGS)?.groups).keys.matchAll(SETTING_KEY)].map(
-  (key) => settingNameSchema.parse(key.groups).name,
-)
+const JOURNEY_SETTING_NAMES = Object.keys(e2eZodSchemas.settings.shape)
 const JOURNEY_SECRET_NAMES = JOURNEY_SETTING_NAMES.filter((name) => name !== "POLAR_SERVER")
 
 const dispatchOptionsOf = (workflow: string): string[] =>
-  dispatchOptionsSchema
+  workflowsZodSchemas.dispatchOptions
     .parse(DISPATCH_OPTIONS.exec(workflow)?.groups)
     .options.trim()
     .split("\n")
     .map((option) => option.replace("- ", "").trim())
 
-const listedPaths = (entries: string): string[] => [...entries.matchAll(TRIGGER_PATH)].map((entry) => pathSchema.parse(entry.groups).path)
+const listedPaths = (entries: string): string[] =>
+  [...entries.matchAll(TRIGGER_PATH)].map((entry) => workflowsZodSchemas.checkoutPath.parse(entry.groups).path)
 
 const triggerPaths = (workflow: string) =>
-  triggerListsSchema.parse([...workflow.matchAll(TRIGGER_PATHS)].map((list) => listedPaths(entriesSchema.parse(list.groups).entries)))
+  workflowsZodSchemas.triggerLists.parse(
+    [...workflow.matchAll(TRIGGER_PATHS)].map((list) => listedPaths(workflowsZodSchemas.jobEntries.parse(list.groups).entries)),
+  )
 
 const [PULL_REQUEST_PATHS, PUSH_PATHS] = triggerPaths(REMOTION)
 const WORKFLOW_OWN_PATHS = [REMOTION_PATHS, REMOTION_WORKFLOW]
 const WEBSITE_PATHS = PULL_REQUEST_PATHS.filter((glob) => !WORKFLOW_OWN_PATHS.includes(glob))
-const IMPORTED_WEBSITE_FILES = importClosure(globSync(REMOTION_SOURCES)).filter((file) => !posix.matchesGlob(file, REMOTION_PATHS))
+const IMPORTED_WEBSITE_FILES = typeCheckedFiles(globSync(REMOTION_SOURCES)).filter((file) => !posix.matchesGlob(file, REMOTION_PATHS))
 
 const optionsOf = (checkout: RegExpExecArray): string[] =>
-  checkoutOptionsSchema
+  workflowsZodSchemas.checkoutOptions
     .parse(checkout.groups)
     .options.trim()
     .split("\n")
@@ -186,36 +161,41 @@ const jobsOf = (workflow: string): ReadonlyMap<string, string> => {
   const headers = [...jobs.matchAll(JOB_HEADER)]
 
   return new Map(
-    headers.map((header, index) => [jobHeaderSchema.parse(header.groups).id, jobs.slice(header.index, headers[index + 1]?.index)]),
+    headers.map((header, index) => [
+      workflowsZodSchemas.jobHeader.parse(header.groups).id,
+      jobs.slice(header.index, headers[index + 1]?.index),
+    ]),
   )
 }
 
-const jobOf = ({ id, workflow }: { readonly id: string; readonly workflow: string }): string => zod.string().parse(jobsOf(workflow).get(id))
+const jobOf = ({ id, workflow }: { readonly id: string; readonly workflow: string }): string =>
+  testingZodSchemas.text.parse(jobsOf(workflow).get(id))
 
 const concurrencyOf = (workflow: string): string[] =>
-  concurrencySchema
+  workflowsZodSchemas.concurrency
     .parse(WORKFLOW_CONCURRENCY.exec(workflow)?.groups)
     .settings.trim()
     .split("\n")
     .map((setting) => setting.trim())
 
 const triggersOf = (workflow: string): string[] =>
-  triggersSchema
+  workflowsZodSchemas.triggers
     .parse(TRIGGERS_SECTION.exec(workflow)?.groups)
     .triggers.split("\n")
     .filter((line) => line.startsWith("  ") && !line.startsWith("    "))
     .map((line) => line.trim())
 
-const shardsOf = (workflow: string): number[] => shardMatrixSchema.parse(SHARD_MATRIX.exec(workflow)?.groups).shards.split(",").map(Number)
+const shardsOf = (workflow: string): number[] =>
+  workflowsZodSchemas.shardMatrix.parse(SHARD_MATRIX.exec(workflow)?.groups).shards.split(",").map(Number)
 
 const scenariosOf = (job: string): string[] =>
-  scenarioMatrixSchema
+  workflowsZodSchemas.scenarioMatrix
     .parse(SCENARIO_MATRIX.exec(job)?.groups)
     .scenarios.split(",")
     .map((scenario) => scenario.trim())
 
 const [DOWNLOAD_STEP] = DOWNLOAD_ACTION.exec(jobOf({ id: "report", workflow: E2E })) ?? []
-const DOWNLOAD_BUILD = `${zod.string().parse(DOWNLOAD_STEP)}        with:\n          name: ${TEST_WORKER_ARCHIVE}\n`
+const DOWNLOAD_BUILD = `${testingZodSchemas.text.parse(DOWNLOAD_STEP)}        with:\n          name: ${TEST_WORKER_ARCHIVE}\n`
 
 const isWatched = (file: string): boolean => WEBSITE_PATHS.some((glob) => posix.matchesGlob(file, glob))
 const isImported = (glob: string): boolean => IMPORTED_WEBSITE_FILES.some((file) => posix.matchesGlob(file, glob))
@@ -235,18 +215,6 @@ describe(REMOTION_WORKFLOW, () => {
 
   it("watches no website path that remotion/src does not import", () => {
     expect(WEBSITE_PATHS.filter((glob) => !isImported(glob))).toStrictEqual([])
-  })
-})
-
-describe(DEPLOY_WORKFLOW, () => {
-  it("links each GitHub environment to its host in DEPLOYED_HOSTS", () => {
-    const urls = environmentUrlSchema.parse(ENVIRONMENT_URL.exec(DEPLOY)?.groups)
-
-    expect(urls).toStrictEqual({
-      fallbackUrl: `https://${DEPLOYED_HOSTS[ENVIRONMENT.PREVIEW]}`,
-      target: ENVIRONMENT.PRODUCTION,
-      targetUrl: `https://${DEPLOYED_HOSTS[ENVIRONMENT.PRODUCTION]}`,
-    })
   })
 })
 
@@ -354,7 +322,7 @@ describe("the jobs that drive a browser", () => {
     expect(image).toContain(NAME_IMAGE)
     expect(image).toContain(IMAGE_OUTPUT)
     expect(image).toContain(
-      "sparse-checkout: |\n            package.json\n            src/lib/ci/output-playwright-image.ts\n            src/lib/dependencies/playwright-image.ts\n            tsconfig.json\n",
+      "sparse-checkout: |\n            package.json\n            src/lib/ci/output-playwright-image.ts\n            src/lib/dependencies/playwright-image.ts\n            src/modules/_core/constants/playwright-image.ts\n            tsconfig.json\n",
     )
     expect(job).toContain(needs)
     expect(job).toContain(IMAGE_CONTAINER)
@@ -370,9 +338,9 @@ describe("the jobs that drive a browser", () => {
   })
 
   it("use the image of the installed @playwright/test, which package.json pins", () => {
-    const { version } = zod.object({ version: zod.string() }).parse(JSON.parse(readFileSync(INSTALLED_PLAYWRIGHT, "utf8")))
+    const { version } = testingZodSchemas.version.parse(JSON.parse(readFileSync(INSTALLED_PLAYWRIGHT, "utf8")))
 
-    expect(declaredPlaywrightImage()).toBe(playwrightImage({ distribution: PLAYWRIGHT_DISTRIBUTION.E2E, version }))
+    expect(declaredPlaywrightImage()).toBe(playwrightImage({ distribution: PLAYWRIGHT_IMAGE.DISTRIBUTION.E2E, version }))
   })
 })
 
@@ -459,10 +427,10 @@ describe(CI_WORKFLOW, () => {
     expect(jobOf({ id: "e2e-webkit", workflow: CI })).toContain(`uses: ./${E2E_WORKFLOW}`)
   })
 
-  it("fails the run when the site does not check without the features of a scenario in src/lib/features/features.ts, one job per scenario", () => {
+  it("fails the run when the site does not check without the features of a scenario in src/modules/_core/constants/optional-feature.ts, one job per scenario", () => {
     const features = jobOf({ id: "features", workflow: CI })
 
-    expect(scenariosOf(features)).toStrictEqual(Object.values(FEATURE_SCENARIO))
+    expect(scenariosOf(features)).toStrictEqual(Object.values(OPTIONAL_FEATURE.SCENARIO))
     expect(features).toContain("fail-fast: false")
     expect(features).toContain(`run: bun run check:features ${expression("matrix.scenario")}`)
     expect(features).not.toContain("continue-on-error")
@@ -481,6 +449,16 @@ describe(CI_WORKFLOW, () => {
 })
 
 describe(DEPLOY_WORKFLOW, () => {
+  it("links each GitHub environment to its host in ENVIRONMENT.DEPLOYED_HOSTS", () => {
+    const urls = workflowsZodSchemas.environmentUrl.parse(ENVIRONMENT_URL.exec(DEPLOY)?.groups)
+
+    expect(urls).toStrictEqual({
+      fallbackUrl: `https://${APP_PREVIEW_DOMAIN}`,
+      target: ENVIRONMENT.NAME.PRODUCTION,
+      targetUrl: `https://${APP_DOMAIN}`,
+    })
+  })
+
   it("uploads a version in place of the migrations and the deploy when asked to, and then records no GitHub deployment", () => {
     expect(DEPLOY).toContain(DEPLOYMENT_UNLESS_UPLOAD)
     expect(DEPLOY.split(UNLESS_UPLOAD)).toHaveLength(UPLOAD_SKIPPED_STEPS + 1)
@@ -498,7 +476,7 @@ describe(DEPLOY_WORKFLOW, () => {
   })
 
   it("checks the paid CLI journey after a production deploy and its live site check, with the Production environment's test licence key, and only warns while that key is missing", () => {
-    const { steps } = deployJobSchema.parse(parse(DEPLOY)).jobs.deploy
+    const { steps } = workflowsZodSchemas.deployJob.parse(parse(DEPLOY)).jobs.deploy
     const names = steps.map(({ name }) => name)
     const journey = steps.find(({ name }) => name === CLI_JOURNEY_STEP)
 
@@ -556,7 +534,7 @@ describe(JOURNEY_WORKFLOW, () => {
   })
 
   it("lets a manual run pick all journeys, one tier or the upgrade, which the suite tags its tests with", () => {
-    expect(dispatchOptionsOf(JOURNEY)).toStrictEqual([ALL_JOURNEYS, ...LICENSE_TIERS, UPGRADE_JOURNEY])
+    expect(dispatchOptionsOf(JOURNEY)).toStrictEqual([ALL_JOURNEYS, ...LICENSE.TIERS, UPGRADE_JOURNEY])
     expect(JOURNEY).toContain(JOURNEY_FILTER)
     expect(JOURNEY_SPEC).toMatch(JOURNEY_TAG)
     expect(JOURNEY_SPEC).toContain(`journey: "${UPGRADE_JOURNEY}"`)
@@ -575,7 +553,7 @@ describe(JOURNEY_WORKFLOW, () => {
 
   it("pays only in the Polar sandbox", () => {
     expect(jobOf({ id: "journey", workflow: JOURNEY })).toContain(`POLAR_SERVER: ${POLAR_SERVER.SANDBOX}\n`)
-    expect(JOURNEY_SETTINGS).toContain("POLAR_SERVER: zod.literal(POLAR_SERVER.SANDBOX)")
+    expect(e2eZodSchemas.settings.shape.POLAR_SERVER.value).toBe(POLAR_SERVER.SANDBOX)
     expect(JOURNEY.split("secrets.")).toHaveLength(JOURNEY_SECRET_NAMES.length + 1)
   })
 
@@ -627,8 +605,8 @@ describe(UPDATES_WORKFLOW, () => {
 
   it("finds the updates in a step without a token and hands the token only to the step that writes the issue", () => {
     const job = jobOf({ id: "report", workflow: UPDATES })
-    const find = job.indexOf(`run: bun src/lib/ci/report-updates.ts ${UPDATES_REPORT_MODE.FIND} ${UPDATES_FILE}`)
-    const issue = job.indexOf(`run: bun src/lib/ci/report-updates.ts ${UPDATES_REPORT_MODE.ISSUE} ${UPDATES_FILE}`)
+    const find = job.indexOf(`run: bun src/lib/ci/report-updates.ts ${DEPENDENCIES.UPDATES.REPORT_MODE.FIND} ${UPDATES_FILE}`)
+    const issue = job.indexOf(`run: bun src/lib/ci/report-updates.ts ${DEPENDENCIES.UPDATES.REPORT_MODE.ISSUE} ${UPDATES_FILE}`)
 
     expect(find).toBeGreaterThan(0)
     expect(issue).toBeGreaterThan(find)
@@ -663,11 +641,11 @@ describe("the actions the workflows use", () => {
 
   it("are each a local action or another repository's action at a full commit SHA", () => {
     expect(ACTIONS).toHaveLength(linesOf(ANY_ACTION).length - linesOf(LOCAL_ACTION).length)
-    expect(ACTIONS.filter(({ ref }) => !COMMIT.test(ref))).toStrictEqual([])
+    expect(ACTIONS.filter(({ ref }) => !DEPENDENCIES.GITHUB_ACTION.COMMIT.test(ref))).toStrictEqual([])
   })
 
   it("name the release tag of their commit after it", () => {
-    expect(ACTIONS.filter(({ tag = "" }) => !RELEASE_TAG.test(tag))).toStrictEqual([])
+    expect(ACTIONS.filter(({ tag = "" }) => !DEPENDENCIES.GITHUB_ACTION.RELEASE_TAG.test(tag))).toStrictEqual([])
   })
 
   it("pin one release of each repository across every workflow", () => {
@@ -677,27 +655,20 @@ describe("the actions the workflows use", () => {
   })
 })
 
-const PERMISSION_LEVELS = ["none", "read", "write"] as const
-
-const permissionsSchema = zod.record(zod.string(), zod.enum(PERMISSION_LEVELS))
-const workflowJobSchema = zod.looseObject({ permissions: permissionsSchema.optional(), uses: zod.string().optional() })
-const workflowJobsSchema = zod.object({
-  jobs: zod.record(zod.string(), workflowJobSchema),
-  permissions: permissionsSchema.optional(),
-})
-const reusableWorkflowSchema = zod.object({ file: zod.string() })
-
-type Permissions = zod.infer<typeof permissionsSchema>
+type Permissions = zod.infer<typeof workflowsZodSchemas.permissionLevels>
 
 const REUSABLE_WORKFLOW = /^\.\/(?<file>\.github\/workflows\/[\w-]+\.ya?ml)$/u
 
-const workflowJobsOf = (file: string): zod.infer<typeof workflowJobsSchema> => workflowJobsSchema.parse(parse(readFileSync(file, "utf8")))
+const workflowJobsOf = (file: string): zod.infer<typeof workflowsZodSchemas.workflowJobs> =>
+  workflowsZodSchemas.workflowJobs.parse(parse(readFileSync(file, "utf8")))
 
 const requestedPermissions = (file: string): [string, Permissions[string]][] => {
   const { jobs, permissions: shared = {} } = workflowJobsOf(file)
 
   return Object.values(jobs).flatMap(({ permissions = shared }) => Object.entries(permissions))
 }
+
+const PERMISSION_RANK = { none: 0, read: 1, write: 2 } as const
 
 const missingPermissions = ({
   granted,
@@ -707,14 +678,14 @@ const missingPermissions = ({
   readonly requested: readonly [string, Permissions[string]][]
 }): string[] =>
   requested
-    .filter(([scope, level]) => PERMISSION_LEVELS.indexOf(granted[scope] ?? "none") < PERMISSION_LEVELS.indexOf(level))
+    .filter(([scope, level]) => PERMISSION_RANK[granted[scope] ?? "none"] < PERMISSION_RANK[level])
     .map(([scope, level]) => `${scope}: ${level}`)
 
 const reusableCallsOf = (file: string): { readonly call: string; readonly missing: string[] }[] => {
   const { jobs, permissions: shared = {} } = workflowJobsOf(file)
 
   return Object.entries(jobs).flatMap(([id, { permissions = shared, uses = "" }]) => {
-    const reusable = reusableWorkflowSchema.safeParse(REUSABLE_WORKFLOW.exec(uses)?.groups)
+    const reusable = workflowsZodSchemas.reusableWorkflow.safeParse(REUSABLE_WORKFLOW.exec(uses)?.groups)
     if (reusable.success) {
       const callee = reusable.data.file
 
@@ -746,27 +717,23 @@ const TSCONFIG = "tsconfig.json"
 const ROOT_IMPORT = "~/"
 const BUN_SCRIPT = /\bbun (?<script>[\w./-]+\.ts)\b/gu
 
-const stepSchema = zod.looseObject({ run: zod.string().optional(), with: zod.record(zod.string(), zod.unknown()).optional() })
-const stepsSchema = zod.looseObject({ steps: zod.array(stepSchema).default([]) })
-const scriptSchema = zod.object({ script: zod.string() })
-
-type Step = zod.infer<typeof stepSchema>
+type Step = zod.infer<typeof workflowsZodSchemas.checkoutStep>
 
 const sparseCheckoutOf = (steps: readonly Step[]): string[] =>
   steps.flatMap((step) => {
-    const listed = zod.string().safeParse(step.with?.[SPARSE_CHECKOUT])
+    const listed = testingZodSchemas.text.safeParse(step.with?.[SPARSE_CHECKOUT])
     if (listed.success) {
       return listed.data
         .split("\n")
         .map((path) => path.trim())
-        .filter((path) => path !== "")
+        .filter(Boolean)
     }
 
     return []
   })
 
 const scriptsRunBy = (steps: readonly Step[]): string[] =>
-  steps.flatMap(({ run = "" }) => [...run.matchAll(BUN_SCRIPT)].map((match) => scriptSchema.parse(match.groups).script))
+  steps.flatMap(({ run = "" }) => [...run.matchAll(BUN_SCRIPT)].map((match) => workflowsZodSchemas.script.parse(match.groups).script))
 
 const filesNeededBy = (scripts: readonly string[]): string[] => {
   const closure = importClosure(scripts)
@@ -779,7 +746,7 @@ const SPARSE_JOBS = workflowPaths(".")
   .filter((file) => file.startsWith(".github/workflows/"))
   .flatMap((file) =>
     Object.entries(workflowJobsOf(file).jobs).flatMap(([id, job]) => {
-      const { steps } = stepsSchema.parse(job)
+      const { steps } = workflowsZodSchemas.checkoutSteps.parse(job)
 
       const listed = sparseCheckoutOf(steps)
       if (listed.length === 0) {

@@ -9,17 +9,17 @@ metaTitle: "Słowniczek pojęć używanych w dokumentacji"
 - **Binding:** zasób Cloudflare przekazywany do Workera: `DB` (D1), `CACHE` (KV), `MEDIA` i `BUNDLES` (R2), `ANALYTICS` (Analytics Engine) lub `ASSETS` (zasoby statyczne).
 - **Guard:** funkcja `beforeLoad`, taka jak `requireAdmin`, która przekierowuje, zanim trasa się załaduje.
 - **Integracja:** folder w `src/integrations`, który konfiguruje jednego dostawcę, na przykład Better Auth lub Resend.
-- **Trasa layoutu:** trasa, która renderuje `Outlet` dla tras podrzędnych i deklaruje współdzielone `NAMESPACES`, na przykład `admin.tsx`.
+- **Trasa layoutu:** trasa, która renderuje `Outlet` dla tras podrzędnych i deklaruje współdzielone `sharedNamespaces`, na przykład `admin.tsx`.
 - **Prefiks języka:** segment ścieżki `/<locale>` dla każdego języka poza en-US, na przykład `/pl-PL`.
 - **Middleware:** funkcja uruchamiana przed handlerem funkcji serwerowej: `withRequest`, `authorized` lub `withRateLimit`.
 - **Tryb:** jeden z trybów `development`, `test`, `preview` lub `production`, przekazywany do Vite przez `--mode`; `cloudflare.config.ts` zwraca dla każdego Workera z własnymi bindingami i sekretami.
 - **Moduł:** folder w `src/modules`, do którego należy jedna tabela bazy danych i jej przypadki użycia.
 - **Opcje mutacji:** obiekt `mutationOptions` eksportowany obok funkcji serwerowej, która zmienia dane.
 - **Przestrzeń nazw:** jeden plik tłumaczeń, identyfikowany nazwą pliku, na przykład `pages.admin.users`.
-- **Trasa strony:** trasa, która renderuje stronę i deklaruje jedną stałą `NAMESPACE`.
+- **Trasa strony:** trasa, która renderuje stronę i deklaruje jedną stałą `namespace`.
 - **Prerendering:** renderowanie stron publicznych do HTML w czasie builda, dzięki czemu Worker może serwować je jako zasoby statyczne.
 - **Opcje zapytania:** obiekt `queryOptions` eksportowany obok funkcji serwerowej, która odczytuje dane. Współdzielą go loadery i komponenty.
-- **Główne przestrzenie nazw:** `common`, `components.*`, `errors*` oraz etykiety funkcji `navigation.*` i `dashboard.*`, wstępnie ładowane dla każdej strony.
+- **Główne przestrzenie nazw:** `common`, `components.*`, `errors*` i `navigation.*`, wstępnie ładowane dla każdej strony, z wyjątkiem tych z `I18N.SIGNED_IN_NAMESPACES`, takich jak etykiety `dashboard.*`, które ładują layouty `app` i `admin`.
 - **Funkcja serwerowa:** operacja RPC z typami, utworzona przez `createServerFn`, która zawsze działa na serwerze.
 - **Przypadek użycia:** jedna operacja na tabeli modułu, zapisana w `use-cases/<verb>-<noun>.ts`.
 

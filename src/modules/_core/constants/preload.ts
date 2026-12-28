@@ -1,4 +1,6 @@
-export const ENTRY_PRELOAD_PRIORITY = "low"
-export const IDLE_FALLBACK_DELAY_MS = 1000
-export const MODULE_PRELOAD = "modulepreload"
-export const PRELOAD_INTERACTION_EVENTS = ["focusin", "keydown", "pointerdown", "pointermove"] as const
+export const PRELOAD = {
+  ENTRY_PRIORITY: "low",
+  IDLE_FALLBACK_DELAY_MS: 1000,
+  INTERACTION_EVENTS: ["focusin", "keydown", "pointerdown", "pointermove"],
+  MODULE_PRELOAD: "modulepreload",
+} as const

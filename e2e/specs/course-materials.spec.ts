@@ -1,9 +1,10 @@
 import type { Page } from "@playwright/test"
-import * as zod from "zod"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
-import { LESSON_ATTACHMENT_FILE_TYPES } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
+import { LESSON_ATTACHMENT } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 
 import { TEST_CUSTOMER } from "~/e2e/data/accounts"
 import {
@@ -16,16 +17,13 @@ import {
   testLessonPath,
 } from "~/e2e/data/courses"
 import { TEST_COURSE_LEARNER } from "~/e2e/data/licenses"
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { clientHeaders } from "~/e2e/fixtures/address"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
-const SIGNED_DOWNLOAD = new RegExp(`^${LESSON_ATTACHMENT_PATH_PREFIX}/[\\da-z]+\\.[\\da-f]{64}/[\\da-f-]{36}/[\\w.-]+$`, "u")
+const SIGNED_DOWNLOAD = new RegExp(`^${STATIC_FILES.PATH_PREFIX.LESSON_ATTACHMENT}/[\\da-z]+\\.[\\da-f]{64}/[\\da-f-]{36}/[\\w.-]+$`, "u")
 const FORGED_SIGNATURE = "0".repeat(64)
-
-const signedPathsSchema = zod.object({ download: zod.string(), playlist: zod.string() })
-
-const signedPathsResponseSchema = zod.object({ current: signedPathsSchema, expired: signedPathsSchema })
 
 const materials = (page: Page) => page.getByRole("region", { name: "Materials" })
 
@@ -44,18 +42,21 @@ test.describe("lesson materials", () => {
   test("a visitor downloads the materials of a free lesson through a signed, expiring path", async ({ appPage, page }) => {
     await appPage.open(testLessonPath(TEST_PREVIEW_LESSON.slug))
 
-    const href = await downloadOf({ page, title: TEST_WORKBOOK.title["en-US"] })
+    const href = await downloadOf({ page, title: TEST_WORKBOOK.title[I18N.SUPPORTED_LOCALE.EN_US] })
     const response = await page.request.get(href)
 
-    expect(response.status()).toBe(HTTP_STATUS.OK)
-    expect(response.headers()["content-type"]).toBe(LESSON_ATTACHMENT_FILE_TYPES.pdf)
+    expect(response.status()).toBe(HTTP.STATUS.OK)
+    expect(response.headers()["content-type"]).toBe(LESSON_ATTACHMENT.FILE_TYPES.pdf)
     expect(response.headers()["content-disposition"]).toBe(`attachment; filename="${TEST_WORKBOOK.fileName}"`)
     const body = await response.body()
     expect(body.subarray(0, 5).toString()).toBe("%PDF-")
-    await expect(materials(page).getByRole("link", { name: TEST_REFERENCE.title["en-US"] })).toHaveAttribute("href", TEST_REFERENCE.url)
+    await expect(materials(page).getByRole("link", { name: TEST_REFERENCE.title[I18N.SUPPORTED_LOCALE.EN_US] })).toHaveAttribute(
+      "href",
+      TEST_REFERENCE.url,
+    )
 
     const forged = await page.request.get(href.replace(/\.[\da-f]{64}\//u, `.${FORGED_SIGNATURE}/`))
-    expect(forged.status()).toBe(HTTP_STATUS.FORBIDDEN)
+    expect(forged.status()).toBe(HTTP.STATUS.FORBIDDEN)
   })
 
   test("a visitor and a customer without Complete see a paid lesson's materials but cannot download them", async ({
@@ -64,13 +65,13 @@ test.describe("lesson materials", () => {
     page,
   }) => {
     await appPage.open(testLessonPath(TEST_PAID_LESSON.slug))
-    await expect(materials(page).getByText(TEST_CHECKLIST.title["en-US"])).toBeVisible()
+    await expect(materials(page).getByText(TEST_CHECKLIST.title[I18N.SUPPORTED_LOCALE.EN_US])).toBeVisible()
     await expect(materials(page).getByRole("link")).toHaveCount(0)
 
     await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL("/app")
     await appPage.open(testLessonPath(TEST_PAID_LESSON.slug))
-    await expect(materials(page).getByText(TEST_CHECKLIST.title["en-US"])).toBeVisible()
+    await expect(materials(page).getByText(TEST_CHECKLIST.title[I18N.SUPPORTED_LOCALE.EN_US])).toBeVisible()
     await expect(materials(page).getByRole("link")).toHaveCount(0)
   })
 
@@ -83,8 +84,8 @@ test.describe("lesson materials", () => {
     await expect(page).toHaveURL("/app")
     await appPage.open(testLessonPath(TEST_PAID_LESSON.slug))
 
-    const response = await page.request.get(await downloadOf({ page, title: TEST_CHECKLIST.title["en-US"] }))
-    expect(response.status()).toBe(HTTP_STATUS.OK)
+    const response = await page.request.get(await downloadOf({ page, title: TEST_CHECKLIST.title[I18N.SUPPORTED_LOCALE.EN_US] }))
+    expect(response.status()).toBe(HTTP.STATUS.OK)
     expect(response.headers()["content-disposition"]).toBe(`attachment; filename="${TEST_CHECKLIST.fileName}"`)
 
     const recordingPage = await page.context().newPage()
@@ -107,16 +108,16 @@ test.describe("signed media paths", () => {
   }) => {
     const response = await request.get("/__test/media/signed-paths")
     expect(response.ok()).toBe(true)
-    const { current, expired } = signedPathsResponseSchema.parse(await response.json())
+    const { current, expired } = e2eZodSchemas.signedPathsResponse.parse(await response.json())
 
     for (const path of [current.download, current.playlist]) {
       const served = await request.get(path)
-      expect(served.status()).toBe(HTTP_STATUS.OK)
+      expect(served.status()).toBe(HTTP.STATUS.OK)
     }
 
     for (const path of [expired.download, expired.playlist]) {
       const refused = await request.get(path)
-      expect(refused.status()).toBe(HTTP_STATUS.FORBIDDEN)
+      expect(refused.status()).toBe(HTTP.STATUS.FORBIDDEN)
     }
 
     expect(expired.download).toMatch(SIGNED_DOWNLOAD)

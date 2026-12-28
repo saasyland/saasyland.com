@@ -2,7 +2,9 @@ import { type JSX, Suspense } from "react"
 
 import { createFileRoute } from "@tanstack/react-router"
 
-import { docsHead, docsStructuredData, loadChangelogPage } from "~/src/integrations/fumadocs/fumadocs.docs"
+import { docsStructuredData, loadChangelogPage } from "~/src/integrations/fumadocs/fumadocs.docs"
+
+import { pageHead } from "~/src/lib/seo/page-head"
 
 import { ChangelogPageContent } from "~/src/presentation/components/custom/changelog/changelog-page-content"
 import { DocsNotFound } from "~/src/presentation/components/custom/docs/docs-not-found"
@@ -25,7 +27,7 @@ const ChangelogPage = (): JSX.Element => {
 export const Route = createFileRoute("/_site/docs/project/changelog/page/$page")({
   component: ChangelogPage,
   loader: ({ params }) => loadChangelogPage(params.page),
-  head: docsHead,
+  head: pageHead,
   notFoundComponent: DocsNotFound,
   pendingComponent: DocsPagePending,
 })

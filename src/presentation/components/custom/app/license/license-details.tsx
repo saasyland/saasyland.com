@@ -4,8 +4,8 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { LICENSE_STATUS } from "~/src/modules/license/license.constants"
-import { higherTiers } from "~/src/modules/license/license.upgrades"
+import { LICENSE } from "~/src/modules/license/license.constants"
+import { higherTiers } from "~/src/modules/license/license.utils"
 import { licenseSetupQuery } from "~/src/modules/license/use-cases/get-current-license"
 
 import { LinkButton } from "~/src/presentation/components/shadcn/button/link-button"
@@ -55,7 +55,7 @@ export const LicenseDetails = (): JSX.Element | undefined => {
           <LinkButton size="sm" to={ROUTES.APP.BILLING} variant="outline">
             {t("pages.license.manage")}
           </LinkButton>
-          {license.status === LICENSE_STATUS.ACTIVE && (
+          {license.status === LICENSE.STATUS.ACTIVE && (
             <div className="flex flex-col gap-1.5 text-spec text-muted-foreground">
               {higherTiers(license.tier).map((higher) => (
                 <Link className={INLINE_LINK_CLASS} key={higher} search={{ tier: higher }} to={ROUTES.APP.LICENSE}>

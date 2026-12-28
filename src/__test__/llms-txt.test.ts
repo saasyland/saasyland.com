@@ -3,11 +3,11 @@ import { frontmatter } from "fumadocs-core/content/md/frontmatter"
 import { existsSync, globSync, readFileSync } from "node:fs"
 import { basename } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
-import * as zod from "zod"
 
-import { blogSchema } from "~/src/integrations/fumadocs/fumadocs.schema"
+import { fumadocsZodSchemas } from "~/src/integrations/fumadocs/fumadocs.zod"
 
-import { BLOG_TAG } from "~/src/data/blog"
+import { BLOG } from "~/src/modules/_core/constants/blog"
+import { repositoryZodSchemas } from "~/src/modules/_core/zod/repository"
 
 import { cliGeneratedAnswers } from "~/src/lib/cli/cli"
 
@@ -15,8 +15,9 @@ import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 const LLMS_TXT = readFileSync("public/llms.txt", "utf8")
-const linkSchema = zod.object({ url: zod.url() })
-const SITE_LINKS = [...LLMS_TXT.matchAll(/\]\((?<url>https:\/\/[^)]+)\)/gu)].map(({ groups }) => new URL(linkSchema.parse(groups).url))
+const SITE_LINKS = [...LLMS_TXT.matchAll(/\]\((?<url>https:\/\/[^)]+)\)/gu)].map(
+  ({ groups }) => new URL(repositoryZodSchemas.markdownLink.parse(groups).url),
+)
 const ENGLISH_POST = ".en-US.mdx"
 const NO_BREAK_SPACE = / /gu
 const GENERATED_CHOICES = [
@@ -30,23 +31,18 @@ const GENERATED_CHOICES = [
   CHOICE_GROUP.EXTRAS,
 ]
 
-const optionNamesSchema = zod.record(zod.string(), zod.string())
-const choiceNamesSchema = zod.object({ options: optionNamesSchema }).partial()
-const stackNamesSchema = zod.record(zod.string(), choiceNamesSchema)
+const stackNames = repositoryZodSchemas.stackNames.parse(JSON.parse(readFileSync("messages/en-US/stack.json", "utf8")))
 
-const stackNames = stackNamesSchema.parse(JSON.parse(readFileSync("messages/en-US/stack.json", "utf8")))
-
-const docsSections = zod
-  .object({ pages: zod.array(zod.string()) })
+const docsSections = repositoryZodSchemas.docsMeta
   .parse(JSON.parse(readFileSync("content/docs/meta.en-US.json", "utf8")))
   .pages.filter((page) => page !== "index")
 
 const posts = globSync(`content/blog/*${ENGLISH_POST}`).map((path) => ({
-  data: blogSchema.parse(frontmatter(readFileSync(path, "utf8")).data),
+  data: fumadocsZodSchemas.blog.parse(frontmatter(readFileSync(path, "utf8")).data),
   slug: basename(path, ENGLISH_POST),
 }))
 
-const comparisons = posts.filter(({ data }) => data.published && (data.tags ?? []).includes(BLOG_TAG.COMPARISON))
+const comparisons = posts.filter(({ data }) => data.published && data.tags.includes(BLOG.TAG.COMPARISON))
 
 const linkedPaths = SITE_LINKS.filter(({ origin }) => origin === APP_URL).map(({ pathname }) => pathname)
 

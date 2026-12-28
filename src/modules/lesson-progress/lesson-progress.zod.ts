@@ -1,15 +1,16 @@
 import * as zod from "zod"
 
-import { periodSchema } from "~/src/modules/_core/utils/time-series"
-import { idField } from "~/src/modules/_core/utils/zod-fields"
+import type { ColumnFields } from "~/src/modules/_core/types/column-fields"
+import { fieldsZodSchemas } from "~/src/modules/_core/zod/fields"
+import type { lessonProgress } from "~/src/modules/lesson-progress/lesson-progress.schema"
 
-const saveLessonProgress = zod.object({
-  completed: zod.boolean(),
-  lessonId: idField,
-  positionMs: zod.int().nonnegative(),
-})
+const completedLessons = zod.object({ completed: zod.int().nonnegative(), total: zod.int().nonnegative() })
+
+const saveLessonProgress = zod
+  .object({ lessonId: fieldsZodSchemas.id, positionMs: zod.int().nonnegative() } satisfies ColumnFields<typeof lessonProgress>)
+  .extend({ completed: zod.boolean() })
 
 export const lessonProgressZodSchemas = {
-  getNewLearners: periodSchema,
+  completedLessons,
   saveLessonProgress,
 }

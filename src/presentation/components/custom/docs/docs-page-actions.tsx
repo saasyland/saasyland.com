@@ -6,10 +6,10 @@ import { useTranslations } from "use-intl/react"
 
 import { docsMarkdownPath } from "~/src/integrations/fumadocs/fumadocs.markdown-path"
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 import { deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { DOCS_PAGE_ASSISTANTS_ID } from "~/src/modules/_core/constants/element-ids"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 
 import { buttonVariants } from "~/src/presentation/components/shadcn/button"
 
@@ -35,13 +35,17 @@ export const DocsPageActions = (): JSX.Element => {
         <TextAlignStart aria-hidden data-icon="inline-start" />
         {t("page.viewAsMarkdown")}
       </a>
-      <button className={cn(ACTION_CLASS, "[anchor-name:--docs-page-assistants]")} popoverTarget={DOCS_PAGE_ASSISTANTS_ID} type="button">
+      <button
+        className={cn(ACTION_CLASS, "[anchor-name:--docs-page-assistants]")}
+        popoverTarget={ELEMENT_IDS.DOCS_PAGE_ASSISTANTS}
+        type="button"
+      >
         {t("page.open")}
         <ChevronDown aria-hidden data-icon="inline-end" />
       </button>
       <div
         className="min-w-44 rounded-lg border-0 bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 [position-anchor:--docs-page-assistants] [position-area:bottom_span-right] [position-try-fallbacks:flip-inline,flip-block,flip-block_flip-inline] supports-[position-area:bottom]:inset-auto supports-[position-area:bottom]:m-0 supports-[position-area:bottom]:mt-1"
-        id={DOCS_PAGE_ASSISTANTS_ID}
+        id={ELEMENT_IDS.DOCS_PAGE_ASSISTANTS}
         popover="auto"
       >
         {ASSISTANTS.map(({ label, url }) => (

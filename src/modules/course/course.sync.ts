@@ -3,15 +3,15 @@ import type { SQLiteTable } from "drizzle-orm/sqlite-core"
 import type { SqliteRemoteDatabase } from "drizzle-orm/sqlite-proxy"
 
 import { chapter } from "~/src/modules/chapter/chapter.schema"
-import { COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
-import { LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
+import { LESSON_ATTACHMENT } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 
-const isPublished = eq(course.status, COURSE_STATUS.PUBLISHED)
-const isLink = eq(lessonAttachment.kind, LESSON_ATTACHMENT_KIND.LINK)
-const isFile = eq(lessonAttachment.kind, LESSON_ATTACHMENT_KIND.FILE)
+const isPublished = eq(course.status, COURSE.STATUS.PUBLISHED)
+const isLink = eq(lessonAttachment.kind, LESSON_ATTACHMENT.KIND.LINK)
+const isFile = eq(lessonAttachment.kind, LESSON_ATTACHMENT.KIND.FILE)
 
 const idsOf = (rows: readonly { readonly id: string }[]): string[] => rows.map(({ id }) => id)
 
@@ -33,7 +33,7 @@ const readCatalogue = async (source: SqliteRemoteDatabase) => {
     source.select().from(lesson).where(ofPublished),
     source.select().from(lessonAttachment).where(and(isAttached, isLink)),
     source.select({ id: lessonAttachment.id }).from(lessonAttachment).where(and(isAttached, isFile)),
-    source.select({ id: course.id }).from(course).where(ne(course.status, COURSE_STATUS.PUBLISHED)),
+    source.select({ id: course.id }).from(course).where(ne(course.status, COURSE.STATUS.PUBLISHED)),
   ])
 
   return { chapters, courses, files, lessons, links, retired }

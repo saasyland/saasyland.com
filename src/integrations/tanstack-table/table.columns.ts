@@ -1,115 +1,95 @@
 import type { CSSProperties } from "react"
 
-import type { Column, ColumnDef, ColumnPinningState, ColumnVisibilityState, RowData, Table } from "@tanstack/react-table"
+import type { ColumnPinningState, ColumnVisibilityState } from "@tanstack/react-table"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
-import {
-  ACTIONS_COLUMN_ID,
-  COLUMN_MOVE,
-  DATA_GRID_PIN,
-  NESTED_ID_SEPARATOR,
-  NESTED_KEY_SEPARATOR,
-  REORDER_COLUMN_ID,
-  SELECT_COLUMN_ID,
-} from "~/src/integrations/tanstack-table/table.constants"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
 import { csvOf } from "~/src/integrations/tanstack-table/table.csv"
-import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
-const FIXED_COLUMN_IDS = new Set([SELECT_COLUMN_ID, REORDER_COLUMN_ID, ACTIONS_COLUMN_ID])
+const FIXED_COLUMN_IDS = new Set<string>([TABLE.SELECT_COLUMN_ID, TABLE.REORDER_COLUMN_ID, TABLE.ACTIONS_COLUMN_ID])
 
 export const isDataColumn = (id: string): boolean => !FIXED_COLUMN_IDS.has(id)
 
-export const columnIdOf = <TData extends RowData>(column: ColumnDef<DataGridFeatures, TData>): string => {
+export const columnIdOf = <TData extends Table["row"]>(column: Table<TData>["columnDef"]): string => {
   if (column.id) {
     return column.id
   }
 
   if ("accessorKey" in column) {
-    return String(column.accessorKey).replaceAll(NESTED_KEY_SEPARATOR, NESTED_ID_SEPARATOR)
+    return String(column.accessorKey).replaceAll(TABLE.NESTED_KEY_SEPARATOR, TABLE.NESTED_ID_SEPARATOR)
   }
 
   return String(column.header)
 }
 
-export const columnLabel = <TData extends RowData>(column: Column<DataGridFeatures, TData>): string => {
+export const columnLabel = <TData extends Table["row"]>(column: Table<TData>["column"]): string => {
   const { header } = column.columnDef
 
   return typeof header === "string" ? header : column.id
 }
 
-export const defaultVisibility = <TData extends RowData>(columns: readonly ColumnDef<DataGridFeatures, TData>[]): ColumnVisibilityState =>
+export const defaultVisibility = <TData extends Table["row"]>(columns: readonly Table<TData>["columnDef"][]): ColumnVisibilityState =>
   Object.fromEntries(columns.filter((column) => column.meta?.hidden === true).map((column) => [columnIdOf(column), false]))
 
-export const narrowGridVisibility = <TData extends RowData>({
+export const narrowGridVisibility = <TData extends Table["row"]>({
   columns,
   width,
 }: {
-  readonly columns: readonly ColumnDef<DataGridFeatures, TData>[]
+  readonly columns: readonly Table<TData>["columnDef"][]
   readonly width: number
 }): ColumnVisibilityState =>
   Object.fromEntries(
     columns.filter((column) => width > 0 && (column.meta?.minGridWidth ?? 0) > width).map((column) => [columnIdOf(column), false]),
   )
 
-export const defaultPinning = <TData extends RowData>(columns: readonly ColumnDef<DataGridFeatures, TData>[]): ColumnPinningState => ({
-  [DATA_GRID_PIN.END]: columns.filter((column) => column.meta?.pinned === DATA_GRID_PIN.END).map((column) => columnIdOf(column)),
-  [DATA_GRID_PIN.START]: columns.filter((column) => column.meta?.pinned === DATA_GRID_PIN.START).map((column) => columnIdOf(column)),
+export const defaultPinning = <TData extends Table["row"]>(columns: readonly Table<TData>["columnDef"][]): ColumnPinningState => ({
+  [TABLE.PIN.END]: columns.filter((column) => column.meta?.pinned === TABLE.PIN.END).map((column) => columnIdOf(column)),
+  [TABLE.PIN.START]: columns.filter((column) => column.meta?.pinned === TABLE.PIN.START).map((column) => columnIdOf(column)),
 })
-
-export interface FixedColumns {
-  readonly actions: boolean
-  readonly reorderable: boolean
-  readonly selectable: boolean
-}
 
 export const withFixedColumnsPinned = ({
   fixedColumns: { actions, reorderable, selectable },
   pinning,
 }: {
-  readonly fixedColumns: FixedColumns
+  readonly fixedColumns: Table["fixedColumns"]
   readonly pinning: ColumnPinningState
 }): ColumnPinningState => {
   const start = pinning.start.filter((id) => isDataColumn(id))
   const end = pinning.end.filter((id) => isDataColumn(id))
 
   return {
-    end: actions ? [...end, ACTIONS_COLUMN_ID] : end,
-    start: [...(selectable ? [SELECT_COLUMN_ID] : []), ...(reorderable ? [REORDER_COLUMN_ID] : []), ...start],
+    end: actions ? [...end, TABLE.ACTIONS_COLUMN_ID] : end,
+    start: [...(selectable ? [TABLE.SELECT_COLUMN_ID] : []), ...(reorderable ? [TABLE.REORDER_COLUMN_ID] : []), ...start],
   }
 }
 
-export const pinnedStyle = <TData extends RowData>(column: Column<DataGridFeatures, TData>): CSSProperties => {
+export const pinnedStyle = <TData extends Table["row"]>(column: Table<TData>["column"]): CSSProperties => {
   const pinned = column.getIsPinned()
 
-  if (pinned === DATA_GRID_PIN.START) {
-    return { "--grid-pin-inset": `${column.getStart(DATA_GRID_PIN.START)}px` }
+  if (pinned === TABLE.PIN.START) {
+    return { "--grid-pin-inset": `${column.getStart(TABLE.PIN.START)}px` }
   }
 
-  if (pinned === DATA_GRID_PIN.END) {
-    return { "--grid-pin-inset": `${column.getAfter(DATA_GRID_PIN.END)}px` }
+  if (pinned === TABLE.PIN.END) {
+    return { "--grid-pin-inset": `${column.getAfter(TABLE.PIN.END)}px` }
   }
 
   return {}
 }
 
-interface Pinning {
-  readonly className: string
-  readonly isPinned: boolean
-  readonly style: CSSProperties
-}
-
-export const pinningOf = <TData extends RowData>(column: Column<DataGridFeatures, TData>): Pinning => {
+export const pinningOf = <TData extends Table["row"]>(column: Table<TData>["column"]) => {
   const pinned = column.getIsPinned()
 
-  const isEndEdge = pinned === DATA_GRID_PIN.END && column.getIsFirstColumn(DATA_GRID_PIN.END)
-  const isStartEdge = pinned === DATA_GRID_PIN.START && column.getIsLastColumn(DATA_GRID_PIN.START)
+  const isEndEdge = pinned === TABLE.PIN.END && column.getIsFirstColumn(TABLE.PIN.END)
+  const isStartEdge = pinned === TABLE.PIN.START && column.getIsLastColumn(TABLE.PIN.START)
 
   return {
     className: cn({
       "grid-end-edge border-l border-l-border": isEndEdge,
       "grid-start-edge border-r border-r-border": isStartEdge,
-      "inset-e-(--grid-pin-inset)": pinned === DATA_GRID_PIN.END,
-      "inset-s-(--grid-pin-inset)": pinned === DATA_GRID_PIN.START,
+      "inset-e-(--grid-pin-inset)": pinned === TABLE.PIN.END,
+      "inset-s-(--grid-pin-inset)": pinned === TABLE.PIN.START,
       sticky: pinned !== false,
     }),
     isPinned: pinned !== false,
@@ -117,20 +97,20 @@ export const pinningOf = <TData extends RowData>(column: Column<DataGridFeatures
   }
 }
 
-export const columnRegion = <TData extends RowData>({
+export const columnRegion = <TData extends Table["row"]>({
   column,
   table,
 }: {
-  readonly column: Column<DataGridFeatures, TData>
-  readonly table: Table<DataGridFeatures, TData>
-}): Column<DataGridFeatures, TData>[] => {
+  readonly column: Table<TData>["column"]
+  readonly table: Table<TData>["instance"]
+}): Table<TData>["column"][] => {
   const pinned = column.getIsPinned()
 
-  if (pinned === DATA_GRID_PIN.START) {
+  if (pinned === TABLE.PIN.START) {
     return table.getStartVisibleLeafColumns().filter(({ id }) => isDataColumn(id))
   }
 
-  if (pinned === DATA_GRID_PIN.END) {
+  if (pinned === TABLE.PIN.END) {
     return table.getEndVisibleLeafColumns().filter(({ id }) => isDataColumn(id))
   }
 
@@ -154,7 +134,7 @@ export const moveColumn = ({
   return [...rest.slice(0, target + offset), columnId, ...rest.slice(target + offset)]
 }
 
-type ColumnMove = (typeof COLUMN_MOVE)[keyof typeof COLUMN_MOVE]
+type ColumnMove = (typeof TABLE.COLUMN_MOVE)[keyof typeof TABLE.COLUMN_MOVE]
 
 const directionOf = ({
   columnId,
@@ -164,16 +144,16 @@ const directionOf = ({
   readonly columnId: string
   readonly ids: readonly string[]
   readonly targetId: string
-}): ColumnMove => (ids.indexOf(columnId) < ids.indexOf(targetId) ? COLUMN_MOVE.AFTER : COLUMN_MOVE.BEFORE)
+}): ColumnMove => (ids.indexOf(columnId) < ids.indexOf(targetId) ? TABLE.COLUMN_MOVE.AFTER : TABLE.COLUMN_MOVE.BEFORE)
 
-export const reorderColumn = <TData extends RowData>({
+export const reorderColumn = <TData extends Table["row"]>({
   column,
   table,
   target,
 }: {
-  readonly column: Column<DataGridFeatures, TData>
-  readonly table: Table<DataGridFeatures, TData>
-  readonly target: Column<DataGridFeatures, TData>
+  readonly column: Table<TData>["column"]
+  readonly table: Table<TData>["instance"]
+  readonly target: Table<TData>["column"]
 }): ColumnMove => {
   const pinned = column.getIsPinned()
 
@@ -190,12 +170,12 @@ export const reorderColumn = <TData extends RowData>({
   return directionOf({ columnId: column.id, ids: pinning[pinned], targetId: target.id })
 }
 
-export const exportValueOf = <TData extends RowData>({
+export const exportValueOf = <TData extends Table["row"]>({
   column,
   row,
   value,
 }: {
-  readonly column: Column<DataGridFeatures, TData>
+  readonly column: Table<TData>["column"]
   readonly row: TData
   readonly value: unknown
 }): string => {
@@ -212,12 +192,12 @@ export const exportValueOf = <TData extends RowData>({
   return typeof value === "string" || typeof value === "number" ? String(value) : ""
 }
 
-export const csvOfRows = <TData extends RowData>({
+export const csvOfRows = <TData extends Table["row"]>({
   rows,
   table,
 }: {
   readonly rows: readonly TData[]
-  readonly table: Table<DataGridFeatures, TData>
+  readonly table: Table<TData>["instance"]
 }): string => {
   const columns = table.getVisibleLeafColumns().filter((column) => isDataColumn(column.id))
 

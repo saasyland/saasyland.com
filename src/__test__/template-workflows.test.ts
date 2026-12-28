@@ -2,20 +2,18 @@ import { readFileSync } from "node:fs"
 import { delimiter, dirname, join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 import { parse } from "yaml"
-import * as zod from "zod"
+import type * as zod from "zod"
 
-import { GITHUB_MAIN_BRANCH } from "~/src/integrations/github/github.constants"
+import { GITHUB } from "~/src/integrations/github/github.constants"
 
-import {
-  FAILURE_EXIT_CODE,
-  SUCCESS_EXIT_CODE,
-  SYSTEM_DIRECTORIES,
-  SYSTEM_EXECUTABLE,
-  runCommand,
-  systemExecutable,
-} from "~/src/lib/programs/executables"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import type { Testing } from "~/src/modules/_core/types/testing"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
+import { workflowsZodSchemas } from "~/src/modules/_core/zod/workflows"
+
+import { runCommand, systemExecutable } from "~/src/lib/programs/executables"
 import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
-import { type ScriptedAnswer, createScriptedExecutable } from "~/src/lib/testing/lib/scripted-executable"
+import { createScriptedExecutable } from "~/src/lib/testing/lib/scripted-executable"
 
 const PULL_REQUEST_WORKFLOW = ".github/workflows/pull-request-template.yml"
 const ISSUE_WORKFLOW = ".github/workflows/issue-template.yml"
@@ -30,63 +28,30 @@ const REPOSITORY = "someone/copy-of-saasyland.com"
 const PREVIEW_DEPLOYMENTS = ["api", `repos/${REPOSITORY}/deployments?environment=Preview&per_page=1`, "--jq", "length"]
 const TOKEN = `\${{ github.token }}`
 
-const stepSchema = zod.looseObject({
-  env: zod.record(zod.string(), zod.string()).optional(),
-  if: zod.string().optional(),
-  run: zod.string().optional(),
-  uses: zod.string().optional(),
-  with: zod.record(zod.string(), zod.unknown()).optional(),
-})
-const jobSchema = zod.looseObject({
-  env: zod.record(zod.string(), zod.string()).optional(),
-  if: zod.string().optional(),
-  name: zod.string(),
-  permissions: zod.record(zod.string(), zod.string()),
-  steps: zod.array(stepSchema),
-})
-const workflowSchema = zod.object({
-  concurrency: zod.record(zod.string(), zod.unknown()),
-  jobs: zod.object({ template: jobSchema }),
-  on: zod.record(zod.string(), zod.unknown()),
-  permissions: zod.record(zod.string(), zod.string()),
-})
-
-const credentialsStepSchema = zod.looseObject({
-  env: zod.record(zod.string(), zod.unknown()).optional(),
-  id: zod.string().optional(),
-  name: zod.string(),
-  run: zod.string().optional(),
-})
-const deployJobSchema = zod.looseObject({ steps: zod.array(credentialsStepSchema) })
-const deployWorkflowSchema = zod.object({ jobs: zod.object({ deploy: deployJobSchema }) })
-const permissionsSchema = zod.record(zod.string(), zod.string())
-const callingJobSchema = zod.looseObject({ permissions: permissionsSchema.optional() })
-const callingWorkflowSchema = zod.object({ jobs: zod.record(zod.string(), callingJobSchema) })
-
-const deploySteps = (): zod.infer<typeof deployJobSchema>["steps"] =>
-  deployWorkflowSchema.parse(parse(readFileSync(DEPLOY_WORKFLOW, "utf8"))).jobs.deploy.steps
+const deploySteps = (): zod.infer<typeof workflowsZodSchemas.credentialsJob>["steps"] =>
+  workflowsZodSchemas.deployWorkflow.parse(parse(readFileSync(DEPLOY_WORKFLOW, "utf8"))).jobs.deploy.steps
 
 const jobPermissionsOf = (file: string): Map<string, Readonly<Record<string, string>>> => {
-  const { jobs } = callingWorkflowSchema.parse(parse(readFileSync(file, "utf8")))
+  const { jobs } = workflowsZodSchemas.callingWorkflow.parse(parse(readFileSync(file, "utf8")))
 
   return new Map(Object.entries(jobs).map(([id, { permissions = {} }]) => [id, permissions]))
 }
 
 const validateCredentials = ({
-  account = "",
+  account,
   deployments,
-  token = "",
+  token,
   upload,
 }: {
   readonly account?: string
-  readonly deployments?: Omit<ScriptedAnswer, "args">
+  readonly deployments?: Omit<Testing["scriptedAnswer"], "args">
   readonly token?: string
   readonly upload: string
 }): { readonly output: string; readonly status: number } => {
-  const script = zod.string().parse(deploySteps().find(({ id }) => id === "credentials")?.run)
+  const script = testingZodSchemas.text.parse(deploySteps().find(({ id }) => id === "credentials")?.run)
   const file = join(createContentDirectory({ [OUTPUT_FILE]: "" }), OUTPUT_FILE)
   const answers = [deployments].flatMap((answer) => (answer ? [{ ...answer, args: PREVIEW_DEPLOYMENTS }] : []))
-  const gh = createScriptedExecutable({ answers, name: SYSTEM_EXECUTABLE.GH })
+  const gh = createScriptedExecutable({ answers, name: PROGRAMS.SYSTEM.GH })
   const { status } = runCommand({
     args: ["-e", "-c", script],
     capture: true,
@@ -97,7 +62,7 @@ const validateCredentials = ({
       DEPLOY_TARGET: "preview",
       GITHUB_OUTPUT: file,
       GITHUB_REPOSITORY: REPOSITORY,
-      PATH: [dirname(gh.path), ...SYSTEM_DIRECTORIES].join(delimiter),
+      PATH: [dirname(gh.path), ...PROGRAMS.DIRECTORIES].join(delimiter),
       UPLOAD: upload,
     },
   })
@@ -105,7 +70,8 @@ const validateCredentials = ({
   return { output: readFileSync(file, "utf8"), status }
 }
 
-const workflowOf = (file: string): zod.infer<typeof workflowSchema> => workflowSchema.parse(parse(readFileSync(file, "utf8")))
+const workflowOf = (file: string): zod.infer<typeof workflowsZodSchemas.templateWorkflow> =>
+  workflowsZodSchemas.templateWorkflow.parse(parse(readFileSync(file, "utf8")))
 
 const checkoutOptionsOf = (file: string): unknown[] =>
   workflowOf(file)
@@ -122,7 +88,7 @@ describe("the Pull request template workflow", () => {
     expect(on).toStrictEqual({
       merge_group: null,
       pull_request_target: {
-        branches: [GITHUB_MAIN_BRANCH],
+        branches: [GITHUB.MAIN_BRANCH],
         types: ["opened", "edited", "synchronize", "reopened", "ready_for_review"],
       },
     })
@@ -186,7 +152,7 @@ describe("the credentials of the deploy workflow", () => {
   it("passes the upload of a repository without Cloudflare credentials that has never deployed, and says that it built nothing", () => {
     expect(validateCredentials({ deployments: { stdout: "0" }, upload: "true" })).toStrictEqual({
       output: "configured=false\n",
-      status: SUCCESS_EXIT_CODE,
+      status: PROGRAMS.EXIT_CODE.SUCCESS,
     })
   })
 
@@ -196,7 +162,7 @@ describe("the credentials of the deploy workflow", () => {
     ["an upload when GitHub does not say whether the repository has deployed", { deployments: { status: 1 }, upload: "true" }],
     ["a deploy without credentials", { upload: "false" }],
   ])("fails %s", (_run, credentials) => {
-    expect(validateCredentials(credentials)).toStrictEqual({ output: "", status: FAILURE_EXIT_CODE })
+    expect(validateCredentials(credentials)).toStrictEqual({ output: "", status: PROGRAMS.EXIT_CODE.FAILURE })
   })
 
   it("gives the token only to the step that reads the deployments and to the one that writes the preview", () => {
@@ -218,7 +184,7 @@ describe("the credentials of the deploy workflow", () => {
   it.each(["true", "false"])("continues with both credentials when the upload input is %s", (upload) => {
     expect(validateCredentials({ account: "account", token: "token", upload })).toStrictEqual({
       output: "configured=true\n",
-      status: SUCCESS_EXIT_CODE,
+      status: PROGRAMS.EXIT_CODE.SUCCESS,
     })
   })
 })

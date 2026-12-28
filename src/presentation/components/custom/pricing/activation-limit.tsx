@@ -1,11 +1,12 @@
 import type { JSX } from "react"
 
-import { useFormatter } from "use-intl/react"
+import { LICENSE } from "~/src/modules/license/license.constants"
+import type { License } from "~/src/modules/license/license.types"
 
-import { LICENSE_ACTIVATION_LIMITS, type LicenseTier } from "~/src/modules/license/license.constants"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
-export const ActivationLimit = ({ tier }: { readonly tier: LicenseTier }): JSX.Element => {
-  const format = useFormatter()
+export const ActivationLimit = ({ tier }: { readonly tier: License["select"]["tier"] }): JSX.Element => {
+  const format = useFormat()
 
-  return <>{format.number(LICENSE_ACTIVATION_LIMITS[tier])}</>
+  return <>{format.number(LICENSE.ACTIVATION_LIMITS[tier])}</>
 }

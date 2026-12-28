@@ -1,41 +1,29 @@
-import type { ComponentType, ReactElement } from "react"
+import type { ReactElement } from "react"
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { Outlet, type RouteComponent, RouterProvider, createRootRoute, createRoute } from "@tanstack/react-router"
-import { act, render } from "@testing-library/react"
+import { QueryClient } from "@tanstack/react-query"
 import { IntlProvider } from "use-intl/react"
 
-import { AriaProvider } from "~/src/providers/aria-provider"
-
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-import { present } from "~/src/lib/testing/lib/present"
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
-import { seedAuthQueries } from "~/src/presentation/components/custom/admin/__test__/auth.fixtures"
-import { seedAnalyticsQueries } from "~/src/presentation/components/custom/admin/analytics/__test__/analytics.fixtures"
-import { seedCoursesQueries } from "~/src/presentation/components/custom/admin/courses/__test__/courses.fixtures"
-import { seedLicenseQueries } from "~/src/presentation/components/custom/admin/license/__test__/license.fixtures"
-import { seedNewsletterQueries } from "~/src/presentation/components/custom/admin/newsletter/__test__/newsletter.fixtures"
-import { seedPaymentsQueries } from "~/src/presentation/components/custom/admin/payments/__test__/payments.fixtures"
-import { seedProductsQueries } from "~/src/presentation/components/custom/admin/products/__test__/products.fixtures"
-import { seedTeamQueries } from "~/src/presentation/components/custom/admin/users/__test__/team.fixtures"
+import { seedAuthQueries } from "~/src/presentation/components/custom/admin/__test__/fixtures/auth"
+import { seedAnalyticsQueries } from "~/src/presentation/components/custom/admin/analytics/__test__/fixtures/analytics"
+import { seedCoursesQueries } from "~/src/presentation/components/custom/admin/courses/__test__/fixtures/courses"
+import { seedLicenseQueries } from "~/src/presentation/components/custom/admin/license/__test__/fixtures/license"
+import { seedNewsletterQueries } from "~/src/presentation/components/custom/admin/newsletter/__test__/fixtures/newsletter"
+import { seedPaymentsQueries } from "~/src/presentation/components/custom/admin/payments/__test__/fixtures/payments"
+import { seedProductsQueries } from "~/src/presentation/components/custom/admin/products/__test__/fixtures/products"
+import { seedTeamQueries } from "~/src/presentation/components/custom/admin/users/__test__/fixtures/team"
 
-interface AdminRenderOptions {
-  readonly path?: string
-  readonly queryClient?: QueryClient
-}
+export const adminMessages = getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)
 
-export const adminMessages = getTestMessages("en-US")
-
-export const adminQueryClient = () => {
-  const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false, staleTime: Infinity } } })
-  queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: ROLE_CODES.ADMIN }))
+export const seedAdminQueries = (queryClient: QueryClient): void => {
   for (const seed of [
     seedAnalyticsQueries,
     seedAuthQueries,
@@ -48,6 +36,12 @@ export const adminQueryClient = () => {
   ]) {
     seed(queryClient)
   }
+}
+
+export const adminQueryClient = () => {
+  const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false, staleTime: Infinity } } })
+  queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: AUTH.ROLE.ADMIN }))
+  seedAdminQueries(queryClient)
 
   return queryClient
 }
@@ -56,57 +50,20 @@ export const renderAdmin = ({
   path = "/admin",
   queryClient = adminQueryClient(),
   ui,
-}: AdminRenderOptions & { readonly ui: ReactElement }) =>
+}: {
+  readonly path?: string
+  readonly queryClient?: QueryClient
+  readonly ui: ReactElement
+}) =>
   renderWithRouter({
     queryClient,
     router: createTestRouter({ path }),
     ui: (
-      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={adminMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
+      <IntlProvider formats={I18N.FORMATS} locale={I18N.SUPPORTED_LOCALE.EN_US} messages={adminMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
         {ui}
       </IntlProvider>
     ),
   })
-
-export const renderAdminRoute = async ({
-  Page,
-  path,
-  id = path,
-  queryClient = adminQueryClient(),
-  url,
-}: {
-  readonly Page: RouteComponent
-  readonly id?: string
-  readonly path: string
-  readonly queryClient?: QueryClient
-  readonly url: string
-}) => {
-  const root = createRootRoute({
-    component: () => (
-      <AriaProvider>
-        <Outlet />
-      </AriaProvider>
-    ),
-  })
-  const route = createRoute({ component: Page, getParentRoute: () => root, path })
-  Object.assign(route.options, { id })
-  const router = createTestRouter({ path: url, routeTree: root.addChildren([route]) })
-  const rendered = render(
-    <QueryClientProvider client={queryClient}>
-      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={adminMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
-        <RouterProvider router={router} />
-      </IntlProvider>
-    </QueryClientProvider>,
-  )
-  await act(() => router.load())
-
-  return { ...rendered, queryClient, router }
-}
-
-export const renderAdminPage = ({ Page, ...options }: AdminRenderOptions & { readonly Page: ComponentType | undefined }) => {
-  const RoutePage = present(Page)
-
-  return renderAdmin({ ...options, ui: <RoutePage /> })
-}
 
 export const breadcrumbDividers = (container: HTMLElement) =>
   [...container.querySelectorAll("span[aria-hidden]")].filter((span) => span.textContent === "/")

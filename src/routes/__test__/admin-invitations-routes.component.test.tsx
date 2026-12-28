@@ -1,26 +1,22 @@
-import { describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+
 import { busyMarkup, markupOf } from "~/src/lib/testing/lib/skeleton"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
 import { AdminUsersInvitationsPending } from "~/src/presentation/components/custom/admin/users/admin-users-invitations-pending"
 import { AdminUsersPending } from "~/src/presentation/components/custom/admin/users/admin-users-pending"
 
+import { ROUTES } from "~/src/routes"
 import { routeTree } from "~/src/routeTree.gen"
-
-vi.mock(import("@tanstack/react-router"), async (importOriginal) => {
-  const { memo } = await import("react")
-
-  return { ...(await importOriginal()), Outlet: memo(() => null) }
-})
-
-vi.mock(import("~/src/hooks/use-mobile"), () => ({ useIsMobile: () => false }))
 
 describe("admin invitations skeletons", () => {
   it.each([
-    ["/admin/users/invitations", AdminPending],
-    ["/de-DE/admin/users/invitations", AdminUsersPending],
+    [ROUTES.ADMIN.USERS.INVITATIONS, AdminPending],
+    [localizePathname({ locale: I18N.SUPPORTED_LOCALE.DE_DE, pathname: ROUTES.ADMIN.USERS.INVITATIONS }), AdminUsersPending],
   ])("renders the skeleton of the page at %s", (path, Layout) => {
     const page = markupOf(<AdminUsersInvitationsPending />)
     const { container } = renderWithRouter({ router: createTestRouter({ path, routeTree }), ui: <Layout /> })

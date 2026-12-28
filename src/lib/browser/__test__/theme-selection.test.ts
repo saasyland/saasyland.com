@@ -7,9 +7,9 @@ import { getStoredTheme, isThemeSelection } from "~/src/lib/browser/theme-select
 
 describe("theme value guard", () => {
   it("accepts known theme keys", () => {
-    expect(isThemeSelection("light")).toBe(true)
-    expect(isThemeSelection("dark")).toBe(true)
-    expect(isThemeSelection("system")).toBe(true)
+    expect(isThemeSelection(THEME.NAME.LIGHT)).toBe(true)
+    expect(isThemeSelection(THEME.NAME.DARK)).toBe(true)
+    expect(isThemeSelection(THEME.NAME.SYSTEM)).toBe(true)
   })
 
   it("rejects non-string and unknown keys", () => {
@@ -21,9 +21,9 @@ describe("theme value guard", () => {
 
 describe("stored theme", () => {
   it.each([
-    ["dark", "dark"],
-    ["light", "light"],
-    ["unknown", "system"],
+    [THEME.NAME.DARK, THEME.NAME.DARK],
+    [THEME.NAME.LIGHT, THEME.NAME.LIGHT],
+    ["unknown", THEME.DEFAULT_THEME],
   ])("reads %s from the theme cookie as %s", (stored, theme) => {
     vi.mocked(getRequest).mockReturnValue(new Request("http://127.0.0.1:3000/", { headers: { cookie: `${THEME.COOKIE_NAME}=${stored}` } }))
 

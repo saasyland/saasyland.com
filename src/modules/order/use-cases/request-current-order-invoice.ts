@@ -5,9 +5,9 @@ import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.m
 import { polar } from "~/src/integrations/polar/polar.config"
 import { isPolarStatus } from "~/src/integrations/polar/polar.errors"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { INVOICE_RATE_LIMIT, INVOICE_RATE_LIMIT_KIND, ORDER_INVOICE_STATUS, ORDER_MUTATION_KEYS } from "~/src/modules/order/order.constants"
-import { ownedOrderInvoice } from "~/src/modules/order/order.invoice"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { ORDER } from "~/src/modules/order/order.constants"
+import { ownedOrderInvoice } from "~/src/modules/order/order.server"
 import type { Order } from "~/src/modules/order/order.types"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 
@@ -16,22 +16,22 @@ import { attemptExpected } from "~/src/lib/errors/result"
 const generateInvoice = async (orderId: Order["select"]["id"]) => {
   const requested = await attemptExpected({
     expected: [
-      { matches: (error) => isPolarStatus(error, HTTP_STATUS.UNPROCESSABLE_CONTENT), reason: ORDER_INVOICE_STATUS.MISSING_DETAILS },
+      { matches: (error) => isPolarStatus(error, HTTP.STATUS.UNPROCESSABLE_CONTENT), reason: ORDER.INVOICE.STATUS.MISSING_DETAILS },
     ],
 
     run: () => polar.orders.generateInvoice(orderId),
   })
 
-  return { status: requested.ok ? ORDER_INVOICE_STATUS.GENERATING : requested.reason }
+  return { status: requested.ok ? ORDER.INVOICE.STATUS.GENERATING : requested.reason }
 }
 
 export const requestCurrentOrderInvoice = createServerFn({ method: "POST" })
-  .middleware([withRateLimit({ ...INVOICE_RATE_LIMIT, kind: INVOICE_RATE_LIMIT_KIND }), authorized()])
-  .validator((input: Order["requestCurrentOrderInvoice"]) => orderZodSchemas.requestCurrentOrderInvoice.parse(input))
+  .middleware([withRateLimit({ ...ORDER.INVOICE.RATE_LIMIT, mutationKey: ORDER.MUTATION_KEYS.REQUEST_INVOICE }), authorized()])
+  .validator((input: Order["orderIdInput"]) => orderZodSchemas.orderIdInput.parse(input))
   .handler(async ({ context, data: { orderId } }) => {
     const invoice = await ownedOrderInvoice({ orderId, userId: context.auth.user.id })
 
-    if (invoice.status === ORDER_INVOICE_STATUS.ISSUED) {
+    if (invoice.status === ORDER.INVOICE.STATUS.ISSUED) {
       return invoice
     }
 
@@ -39,6 +39,6 @@ export const requestCurrentOrderInvoice = createServerFn({ method: "POST" })
   })
 
 export const requestCurrentOrderInvoiceMutation = mutationOptions({
-  mutationFn: (data: Order["requestCurrentOrderInvoice"]) => requestCurrentOrderInvoice({ data }),
-  mutationKey: ORDER_MUTATION_KEYS.REQUEST_INVOICE,
+  mutationFn: (data: Order["orderIdInput"]) => requestCurrentOrderInvoice({ data }),
+  mutationKey: ORDER.MUTATION_KEYS.REQUEST_INVOICE,
 })

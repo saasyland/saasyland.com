@@ -4,7 +4,7 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { Building2 } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { businessLogoPath } from "~/src/modules/business-profile/business-profile.logo"
+import { businessLogoPath } from "~/src/modules/business-profile/business-profile.utils"
 import { businessProfileQuery } from "~/src/modules/business-profile/use-cases/get-business-profile"
 
 export const BusinessLogoPreview = (): JSX.Element => {

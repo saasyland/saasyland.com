@@ -3,13 +3,11 @@ import { useMemo } from "react"
 import { createColumnHelper } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
-import { DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
-import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
-import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
-import { FLAG_FILTERS } from "~/src/modules/_core/constants/pagination"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 import { amountWithCode } from "~/src/modules/_core/utils/currency"
-import { customerAccountIds } from "~/src/modules/order/order.accounts"
 import type { Order } from "~/src/modules/order/order.types"
 
 import { accountText } from "~/src/lib/admin/account-text"
@@ -24,17 +22,15 @@ import { DataGridDateTimeCell } from "~/src/presentation/components/custom/data-
 
 import { CUSTOMER_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/payments"
 
-type CustomerRow = Order["customerRow"]
-
 export const CUSTOMER_GRID_ID = "customers"
 
-const columnHelper = createColumnHelper<DataGridFeatures, CustomerRow>()
+const columnHelper = createColumnHelper<Table["features"], Order["customerRow"]>()
 
-export const useCustomerColumns = (): DataGridColumn<CustomerRow>[] => {
+export const useCustomerColumns = (): Table<Order["customerRow"]>["columnDef"][] => {
   const t = useTranslations()
 
   return useMemo(() => {
-    const flagOptions = FLAG_FILTERS.map((value) => ({ label: t(`pages.admin.customers.table.${value}`), value }))
+    const flagOptions = PAGINATION.FLAG_FILTERS.map((value) => ({ label: t(`pages.admin.customers.table.${value}`), value }))
 
     return columnHelper.columns([
       columnHelper.accessor("customerId", {
@@ -43,8 +39,8 @@ export const useCustomerColumns = (): DataGridColumn<CustomerRow>[] => {
         id: "customer",
         meta: {
           export: ({ customerId, user }) => (user ? accountText(user) : customerId),
-          filter: { kind: DATA_GRID_FILTER.TEXT },
-          pinned: DATA_GRID_PIN.START,
+          filter: { kind: TABLE.FILTER.TEXT },
+          pinned: TABLE.PIN.START,
         },
         size: CUSTOMER_COLUMN_SIZES.customer,
       }),
@@ -52,7 +48,7 @@ export const useCustomerColumns = (): DataGridColumn<CustomerRow>[] => {
         cell: ({ row }) => <CustomerSignedUpCell user={row.original.user} />,
         header: t("pages.admin.customers.table.headers.signedUpAt"),
         id: "signedUpAt",
-        meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE } },
+        meta: { filter: { kind: TABLE.FILTER.DATE_RANGE } },
         size: CUSTOMER_COLUMN_SIZES.signedUpAt,
       }),
       columnHelper.accessor((row) => row.user?.emailVerified, {
@@ -69,7 +65,7 @@ export const useCustomerColumns = (): DataGridColumn<CustomerRow>[] => {
             return ""
           },
 
-          filter: { kind: DATA_GRID_FILTER.SELECT, options: flagOptions },
+          filter: { kind: TABLE.FILTER.SELECT, options: flagOptions },
           hidden: true,
         },
         size: CUSTOMER_COLUMN_SIZES.emailVerified,
@@ -77,20 +73,20 @@ export const useCustomerColumns = (): DataGridColumn<CustomerRow>[] => {
       columnHelper.accessor("orders", {
         cell: ({ getValue }) => <span className="text-sm text-foreground tabular-nums">{getValue()}</span>,
         header: t("pages.admin.customers.table.headers.orders"),
-        meta: { align: DATA_GRID_ALIGN.END, filter: { kind: DATA_GRID_FILTER.NUMBER_RANGE } },
+        meta: { align: TABLE.ALIGN.END, filter: { kind: TABLE.FILTER.NUMBER_RANGE } },
         size: CUSTOMER_COLUMN_SIZES.orders,
       }),
       columnHelper.accessor("revenue", {
         cell: ({ getValue }) => <CustomerRevenueCell revenue={getValue()} />,
         enableSorting: false,
         header: t("pages.admin.customers.table.headers.revenue"),
-        meta: { align: DATA_GRID_ALIGN.END, export: ({ revenue }) => revenue.map((money) => amountWithCode(money)).join("; ") },
+        meta: { align: TABLE.ALIGN.END, export: ({ revenue }) => revenue.map((money) => amountWithCode(money)).join("; ") },
         size: CUSTOMER_COLUMN_SIZES.revenue,
       }),
       columnHelper.accessor("lastOrderAt", {
         cell: ({ getValue }) => <DataGridDateTimeCell date={getValue()} />,
         header: t("pages.admin.customers.table.headers.lastOrderAt"),
-        meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE } },
+        meta: { filter: { kind: TABLE.FILTER.DATE_RANGE } },
         size: CUSTOMER_COLUMN_SIZES.lastOrderAt,
       }),
       columnHelper.accessor("user", {
@@ -99,7 +95,7 @@ export const useCustomerColumns = (): DataGridColumn<CustomerRow>[] => {
 
           if (user) {
             return (
-              <CustomerMachines accounts={customerAccountIds(table.getRowModel().rows.map(({ original }) => original))} userId={user.id} />
+              <CustomerMachines accounts={table.getRowModel().rows.flatMap(({ original }) => original.user?.id ?? [])} userId={user.id} />
             )
           }
 

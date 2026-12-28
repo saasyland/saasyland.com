@@ -6,22 +6,22 @@ import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
 import { localize } from "~/src/modules/_core/utils/localized-text"
 import { deleteChapterMutation } from "~/src/modules/chapter/use-cases/delete-chapter"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseEditorMutation } from "~/src/modules/course/course.utils"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
-import { DialogTrigger } from "~/src/presentation/components/shadcn/dialog"
+import { Dialog, DialogTrigger } from "~/src/presentation/components/shadcn/dialog"
 import { DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/components/shadcn/dropdown-menu"
 
-import { ChapterDialog } from "~/src/presentation/components/custom/admin/courses/chapter-dialog"
 import { CurriculumDeleteDialog } from "~/src/presentation/components/custom/admin/courses/curriculum-delete-dialog"
 import { DragHandle } from "~/src/presentation/components/custom/admin/courses/drag-handle"
+import { EditChapterForm } from "~/src/presentation/components/custom/admin/courses/edit-chapter-form"
 import { LessonDialog } from "~/src/presentation/components/custom/admin/courses/lesson-dialog"
 import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu"
 
@@ -70,7 +70,7 @@ export const CurriculumChapter = ({ chapter, isFirst }: CurriculumChapterProps):
       <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-3 gap-y-2">
         <div className="min-w-0 flex-1 basis-48 pt-1">
           <h3 className="text-sm font-semibold text-pretty text-foreground">{title}</h3>
-          {summary !== "" && <p className="mt-0.5 text-spec text-pretty text-muted-foreground">{summary}</p>}
+          {Boolean(summary) && <p className="mt-0.5 text-spec text-pretty text-muted-foreground">{summary}</p>}
           {chapter.lessons.length === 0 && <p className="mt-0.5 text-spec text-pretty text-muted-foreground">{t("noLessons")}</p>}
         </div>
         <div className="ml-auto flex items-center gap-1">
@@ -103,7 +103,9 @@ export const CurriculumChapter = ({ chapter, isFirst }: CurriculumChapterProps):
               {t("delete")}
             </DropdownMenuItem>
           </RowMenu>
-          <ChapterDialog chapter={chapter} isOpen={dialog === CHAPTER_DIALOG.EDIT} onOpenChange={closeDialog} />
+          <Dialog className="sm:max-w-lg" isOpen={dialog === CHAPTER_DIALOG.EDIT} onOpenChange={closeDialog}>
+            <EditChapterForm chapter={chapter} />
+          </Dialog>
           <CurriculumDeleteDialog
             description={t("deleteChapterBody", { name: title })}
             isOpen={dialog === CHAPTER_DIALOG.DELETE}

@@ -1,25 +1,20 @@
 import type { models } from "@polar-sh/sdk/2026-10"
 import { assert, expect, vi } from "vite-plus/test"
 
+import { appHostsForMode } from "~/src/integrations/cloudflare-workers/workers.hosts"
 import { POLAR_SERVER } from "~/src/integrations/polar/polar.boot"
-import {
-  POLAR_BENEFIT_TYPE,
-  POLAR_CUSTOM_FIELD_TYPE,
-  POLAR_DISCOUNT_METADATA,
-  POLAR_PRICE_TYPE,
-  POLAR_TAX_BEHAVIOR,
-  POLAR_WEBHOOK_FORMAT,
-} from "~/src/integrations/polar/polar.constants"
-import { POLAR_EVENTS, type PolarEnvironment, verifyPolar } from "~/src/integrations/polar/polar.verify"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
+import type { Polar } from "~/src/integrations/polar/polar.types"
+import { POLAR_EVENTS, verifyPolar } from "~/src/integrations/polar/polar.verify"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
-import { LOCAL_HOSTS } from "~/src/modules/_core/constants/local-server"
-import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
+import { PRICING } from "~/src/modules/_core/constants/pricing"
+import type { Testing } from "~/src/modules/_core/types/testing"
 import { LICENSE_TEST_REGIONAL_BANDS } from "~/src/modules/license/__test__/fixtures/polar-product"
-import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIER, LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.constants"
-import { WITHDRAWAL_CONSENT_FIELD } from "~/src/modules/withdrawal/withdrawal.constants"
-
-import { TIER_PRICES } from "~/src/data/license"
+import { LICENSE } from "~/src/modules/license/license.constants"
+import type { License } from "~/src/modules/license/license.types"
+import { WITHDRAWAL } from "~/src/modules/withdrawal/withdrawal.constants"
 
 import { polarDiscount } from "~/src/lib/testing/lib/polar"
 
@@ -31,16 +26,16 @@ export const WEBHOOK_SECRET = "whsec_test"
 export const CREATED_AT = "2026-11-01T00:00:00.000Z"
 export const NOW = Date.parse("2026-11-14T12:00:00.000Z")
 export const FAKE_PAGE_SIZE = 2
-export const EMBED_HOSTS = [APP_DOMAIN, `*.${APP_DOMAIN}`, ...LOCAL_HOSTS]
+export const EMBED_HOSTS = [APP_DOMAIN, `*.${APP_DOMAIN}`, ...appHostsForMode(ENVIRONMENT.NAME.DEVELOPMENT)]
 
 export const PREVIEW_WEBHOOK = "https://preview.saasyland.com/api/auth/polar/webhooks"
 export const PRODUCTION_WEBHOOK = "https://saasyland.com/api/auth/polar/webhooks"
 
 export const PRODUCT_IDS = {
-  [LICENSE_TIER.AGENCY]: "product-agency",
-  [LICENSE_TIER.COMPLETE]: "product-complete",
-  [LICENSE_TIER.CORE]: "product-core",
-} as const satisfies Record<LicenseTier, string>
+  [LICENSE.TIER.AGENCY]: "product-agency",
+  [LICENSE.TIER.COMPLETE]: "product-complete",
+  [LICENSE.TIER.CORE]: "product-core",
+} as const satisfies Record<License["select"]["tier"], string>
 
 export const SERVER_HOSTS = {
   [POLAR_SERVER.PRODUCTION]: "api.polar.sh",
@@ -48,18 +43,18 @@ export const SERVER_HOSTS = {
 } as const
 
 export const SERVERS = {
-  [ENVIRONMENT.DEVELOPMENT]: POLAR_SERVER.SANDBOX,
-  [ENVIRONMENT.PREVIEW]: POLAR_SERVER.SANDBOX,
-  [ENVIRONMENT.PRODUCTION]: POLAR_SERVER.PRODUCTION,
-} as const satisfies Record<PolarEnvironment, string>
+  [ENVIRONMENT.NAME.DEVELOPMENT]: POLAR_SERVER.SANDBOX,
+  [ENVIRONMENT.NAME.PREVIEW]: POLAR_SERVER.SANDBOX,
+  [ENVIRONMENT.NAME.PRODUCTION]: POLAR_SERVER.PRODUCTION,
+} as const satisfies Record<Polar["environment"], string>
 
-export const valuesFor = (environment: PolarEnvironment): Record<string, string> => ({
+export const valuesFor = (environment: Polar["environment"]): Record<string, string> => ({
   AUTH_SECRET: "unrelated",
   POLAR_ACCESS_TOKEN: ACCESS_TOKEN,
   POLAR_ORGANIZATION_ID: ORGANIZATION_ID,
-  POLAR_PRODUCT_ID_AGENCY: PRODUCT_IDS[LICENSE_TIER.AGENCY],
-  POLAR_PRODUCT_ID_COMPLETE: PRODUCT_IDS[LICENSE_TIER.COMPLETE],
-  POLAR_PRODUCT_ID_CORE: PRODUCT_IDS[LICENSE_TIER.CORE],
+  POLAR_PRODUCT_ID_AGENCY: PRODUCT_IDS[LICENSE.TIER.AGENCY],
+  POLAR_PRODUCT_ID_COMPLETE: PRODUCT_IDS[LICENSE.TIER.COMPLETE],
+  POLAR_PRODUCT_ID_CORE: PRODUCT_IDS[LICENSE.TIER.CORE],
   POLAR_SERVER: SERVERS[environment],
   POLAR_WEBHOOK_SECRET: WEBHOOK_SECRET,
 })
@@ -69,23 +64,23 @@ export const fixedPrice = ({
   tier,
 }: {
   readonly fields?: Partial<models.ProductPriceFixed>
-  readonly tier: LicenseTier
+  readonly tier: License["select"]["tier"]
 }): models.ProductPriceFixed => ({
-  amount_type: POLAR_PRICE_TYPE.FIXED,
+  amount_type: POLAR.PRICE.TYPE.FIXED,
   created_at: CREATED_AT,
   id: `price-${tier}`,
   is_archived: false,
   modified_at: null,
-  price_amount: TIER_PRICES[tier] * 100,
-  price_currency: DEFAULT_CURRENCY_CODE.toLowerCase(),
+  price_amount: PRICING.TIER_PRICES[tier] * 100,
+  price_currency: DEFAULT_CURRENCY.CODE.toLowerCase(),
   product_id: PRODUCT_IDS[tier],
   source: "catalog",
   tax_behavior: null,
   ...fields,
 })
 
-export const customPrice = (tier: LicenseTier): models.ProductPriceCustom => ({
-  amount_type: POLAR_PRICE_TYPE.CUSTOM,
+export const customPrice = (tier: License["select"]["tier"]): models.ProductPriceCustom => ({
+  amount_type: POLAR.PRICE.TYPE.CUSTOM,
   created_at: CREATED_AT,
   id: `custom-price-${tier}`,
   is_archived: false,
@@ -93,7 +88,7 @@ export const customPrice = (tier: LicenseTier): models.ProductPriceCustom => ({
   minimum_amount: 100,
   modified_at: null,
   preset_amount: null,
-  price_currency: DEFAULT_CURRENCY_CODE.toLowerCase(),
+  price_currency: DEFAULT_CURRENCY.CODE.toLowerCase(),
   product_id: PRODUCT_IDS[tier],
   source: "catalog",
   tax_behavior: null,
@@ -116,27 +111,27 @@ export const licenseKeys = ({
   tier,
 }: {
   readonly properties?: Partial<models.BenefitLicenseKeysProperties>
-  readonly tier: LicenseTier
+  readonly tier: License["select"]["tier"]
 }): models.BenefitLicenseKeys => ({
   ...BENEFIT_FIELDS,
   description: `${tier} licence key`,
   id: `license-keys-${tier}`,
   properties: {
-    activations: { enable_customer_admin: true, limit: LICENSE_ACTIVATION_LIMITS[tier] },
+    activations: { enable_customer_admin: true, limit: LICENSE.ACTIVATION_LIMITS[tier] },
     expires: null,
     limit_usage: null,
     prefix: "SAASYLAND",
     ...properties,
   },
-  type: POLAR_BENEFIT_TYPE.LICENSE_KEYS,
+  type: POLAR.BENEFIT_TYPE.LICENSE_KEYS,
 })
 
-export const customBenefit = (tier: LicenseTier): models.BenefitCustom => ({
+export const customBenefit = (tier: License["select"]["tier"]): models.BenefitCustom => ({
   ...BENEFIT_FIELDS,
   description: `${tier} welcome note`,
   id: `custom-${tier}`,
   properties: { note: null },
-  type: POLAR_BENEFIT_TYPE.CUSTOM,
+  type: POLAR.BENEFIT_TYPE.CUSTOM,
 })
 
 export const CUSTOM_FIELD_FIELDS = {
@@ -149,10 +144,10 @@ export const CUSTOM_FIELD_FIELDS = {
 export const consentField = (fields: Partial<models.CustomFieldCheckbox> = {}): models.CustomFieldCheckbox => ({
   ...CUSTOM_FIELD_FIELDS,
   id: "consent-field",
-  name: WITHDRAWAL_CONSENT_FIELD.name,
-  properties: { form_label: WITHDRAWAL_CONSENT_FIELD.label },
-  slug: WITHDRAWAL_CONSENT_FIELD.slug,
-  type: POLAR_CUSTOM_FIELD_TYPE.CHECKBOX,
+  name: WITHDRAWAL.CONSENT_FIELD.name,
+  properties: { form_label: WITHDRAWAL.CONSENT_FIELD.label },
+  slug: WITHDRAWAL.CONSENT_FIELD.slug,
+  type: POLAR.CUSTOM_FIELD_TYPE.CHECKBOX,
   ...fields,
 })
 
@@ -160,7 +155,7 @@ export const textField = (slug: string): models.CustomFieldText => ({
   ...CUSTOM_FIELD_FIELDS,
   id: `text-field-${slug}`,
   name: slug,
-  properties: { form_label: WITHDRAWAL_CONSENT_FIELD.label },
+  properties: { form_label: WITHDRAWAL.CONSENT_FIELD.label },
   slug,
   type: "text",
 })
@@ -200,7 +195,7 @@ export const product = ({
   tier,
 }: {
   readonly fields?: Partial<models.Product>
-  readonly tier: LicenseTier
+  readonly tier: License["select"]["tier"]
 }): models.Product => ({
   ...PRODUCT_FIELDS,
   attached_custom_fields: [attached({ field: consentField() })],
@@ -224,7 +219,7 @@ export const webhookEndpoint = ({
   created_at: CREATED_AT,
   enabled: true,
   events: POLAR_EVENTS,
-  format: POLAR_WEBHOOK_FORMAT.RAW,
+  format: POLAR.WEBHOOK_FORMAT.RAW,
   id: `endpoint-${url}`,
   modified_at: null,
   organization_id: ORGANIZATION_ID,
@@ -237,7 +232,7 @@ export const webhookEndpoint = ({
 export const organization = ({
   embedHosts = EMBED_HOSTS,
   featureSettings,
-  taxBehavior = POLAR_TAX_BEHAVIOR.LOCATION,
+  taxBehavior = POLAR.TAX_BEHAVIOR.LOCATION,
 }: {
   readonly embedHosts?: readonly string[]
   readonly featureSettings: models.Organization["feature_settings"]
@@ -272,7 +267,7 @@ export const organization = ({
     subscription_updated: true,
   },
   customer_portal_settings: { subscription: { update_plan: true, update_seats: true }, usage: { show: true } },
-  default_presentment_currency: DEFAULT_CURRENCY_CODE.toLowerCase(),
+  default_presentment_currency: DEFAULT_CURRENCY.CODE.toLowerCase(),
   default_tax_behavior: taxBehavior,
   details_submitted_at: CREATED_AT,
   dispute_settings: { auto_accept_below_amount: null },
@@ -313,7 +308,7 @@ export const regionalDiscount = ({
     polarDiscount: {
       basisPoints,
       id: `regional-${basisPoints}`,
-      metadata: { [POLAR_DISCOUNT_METADATA.REGIONAL_COUNTRIES]: countries.join(", ") },
+      metadata: { [POLAR.DISCOUNT.METADATA.REGIONAL_COUNTRIES]: countries.join(", ") },
       name: `Regional ${basisPoints}`,
       products: [],
     },
@@ -325,24 +320,17 @@ export const REGIONAL_DISCOUNTS = LICENSE_TEST_REGIONAL_BANDS.map(({ basisPoints
   regionalDiscount({ basisPoints, countries }),
 )
 
-export interface PolarOrganisation {
-  readonly discounts: readonly models.Discount[]
-  readonly endpoints: readonly models.WebhookEndpoint[]
-  readonly organization: models.Organization
-  readonly products: readonly models.Product[]
-}
-
-export const MATCHING_ORGANISATION: PolarOrganisation = {
+export const MATCHING_ORGANISATION: Testing["polarOrganisation"] = {
   discounts: REGIONAL_DISCOUNTS,
   endpoints: [webhookEndpoint({ url: PREVIEW_WEBHOOK })],
   organization: organization({ featureSettings: { checkout_localization_enabled: true } }),
-  products: LICENSE_TIERS.map((tier) => product({ tier })),
+  products: LICENSE.TIERS.map((tier) => product({ tier })),
 }
 
-export const TAX_NOT_LOCATION_BASED = `The organisation's default tax behaviour is not ${POLAR_TAX_BEHAVIOR.LOCATION}, which the pricing note promises: VAT included in the EU, sales tax added at checkout in the US, Canada and India; set it to location-based.`
+export const TAX_NOT_LOCATION_BASED = `The organisation's default tax behaviour is not ${POLAR.TAX_BEHAVIOR.LOCATION}, which the pricing note promises: VAT included in the EU, sales tax added at checkout in the US, Canada and India; set it to location-based.`
 
 export const LOCALIZATION_OFF =
-  "Checkout localization is off for the organisation, so Polar opens every checkout in English whatever locale startCheckout sends (POLAR_CHECKOUT_LANGUAGES); turn it on."
+  "Checkout localization is off for the organisation, so Polar opens every checkout in English whatever locale startCheckout sends (POLAR.CHECKOUT.LANGUAGES); turn it on."
 
 export const embedRefused = (host: string): string =>
   `The organisation does not let ${host} embed its checkout, so the buy buttons there open Polar's checkout page instead of the overlay (openCheckoutOverlay); add ${host} under Settings > Embedding.`
@@ -363,7 +351,10 @@ export const ORGANIZATION_PATH = `/v1/organizations/${ORGANIZATION_ID}`
 export const serve = ({
   organisation = {},
   refusals = {},
-}: { readonly organisation?: Partial<PolarOrganisation>; readonly refusals?: Readonly<Record<string, Response>> } = {}): void => {
+}: {
+  readonly organisation?: Partial<Testing["polarOrganisation"]>
+  readonly refusals?: Readonly<Record<string, Response>>
+} = {}): void => {
   const { discounts, endpoints, organization: settings, products } = { ...MATCHING_ORGANISATION, ...organisation }
   const lists: Readonly<Record<string, readonly unknown[]>> = {
     "/v1/discounts/": discounts,
@@ -394,7 +385,7 @@ export const verify = ({
   environment,
   values = valuesFor(environment),
 }: {
-  readonly environment: PolarEnvironment
+  readonly environment: Polar["environment"]
   readonly values?: Readonly<Record<string, string | undefined>>
 }): Promise<string> => verifyPolar({ environment, values })
 
@@ -402,7 +393,7 @@ export const mismatch = ({
   environment,
   problems = [],
 }: {
-  readonly environment: PolarEnvironment
+  readonly environment: Polar["environment"]
   readonly problems?: readonly string[]
 }): Error => new Error([`Polar ${SERVERS[environment]} does not match the code for ${environment}:`, ...problems].join("\n"))
 
@@ -410,13 +401,13 @@ export const expectPreviewProblems = async ({
   organisation,
   problems = [],
 }: {
-  readonly organisation: Partial<PolarOrganisation>
+  readonly organisation: Partial<Testing["polarOrganisation"]>
   readonly problems?: readonly string[]
 }): Promise<void> => {
   serve({ organisation })
 
-  await expect(verify({ environment: ENVIRONMENT.PREVIEW })).rejects.toThrow(
-    mismatch({ environment: ENVIRONMENT.PREVIEW, problems: [...problems] }),
+  await expect(verify({ environment: ENVIRONMENT.NAME.PREVIEW })).rejects.toThrow(
+    mismatch({ environment: ENVIRONMENT.NAME.PREVIEW, problems: [...problems] }),
   )
 }
 
@@ -425,9 +416,9 @@ export const withProduct = ({
   tier,
 }: {
   readonly fields: Partial<models.Product>
-  readonly tier: LicenseTier
-}): Partial<PolarOrganisation> => ({
-  products: LICENSE_TIERS.map((each) => product({ fields: each === tier ? fields : {}, tier: each })),
+  readonly tier: License["select"]["tier"]
+}): Partial<Testing["polarOrganisation"]> => ({
+  products: LICENSE.TIERS.map((each) => product({ fields: each === tier ? fields : {}, tier: each })),
 })
 
 export const withCheckoutFields = ({
@@ -435,7 +426,7 @@ export const withCheckoutFields = ({
   tier,
 }: {
   readonly fields?: readonly models.AttachedCustomField[]
-  readonly tier: LicenseTier
-}): Partial<PolarOrganisation> => withProduct({ fields: { attached_custom_fields: [...fields] }, tier })
+  readonly tier: License["select"]["tier"]
+}): Partial<Testing["polarOrganisation"]> => withProduct({ fields: { attached_custom_fields: [...fields] }, tier })
 
 export const requestedUrls = (): URL[] => fetchMock.mock.calls.map(([input]) => new URL(input))

@@ -1,28 +1,23 @@
 import type { models } from "@polar-sh/sdk/2026-10"
-import * as zod from "zod"
 
 import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.boot"
-import { POLAR_ORDER_STATUS, POLAR_SUBSCRIPTION_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
 
 import { polarCustomer, polarSubscription, signedPolarWebhook } from "~/src/lib/testing/lib/polar"
 import { createPolarOrder, seedPolarCatalogue } from "~/src/lib/testing/mocks/polar"
 
-import { TEST_BILLING_DETAILS, TEST_BILLING_PRODUCTS, TEST_INVOICE, TEST_INVOICES } from "~/e2e/data/billing"
-import { TEST_WORKER_KIND, type TestWorkerEntry } from "~/e2e/data/worker"
+import { TEST_BILLING_DETAILS, TEST_BILLING_PRODUCTS, TEST_INVOICE, type TEST_INVOICES } from "~/e2e/data/billing"
+import { TEST_WORKER_KIND } from "~/e2e/data/worker"
+import type { E2e } from "~/e2e/e2e.types"
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
 
 const CONFIRMED_AFTER_MS = 1000
 
 const PRODUCTS = Object.values(TEST_BILLING_PRODUCTS)
 
 const RECURRING_PRODUCTS = [TEST_BILLING_PRODUCTS.PLAN]
-
-const purchaseSchema = zod.object({
-  customer: zod.string().min(1),
-  invoice: zod.enum(TEST_INVOICES).default(TEST_INVOICE.ISSUED),
-  product: zod.enum(PRODUCTS.map(({ id }) => id)),
-})
 
 const INVOICE_FIELDS = {
   [TEST_INVOICE.ISSUED]: { is_invoice_generated: true },
@@ -37,7 +32,7 @@ const INVOICE_FIELDS = {
 const paidLater = (order: models.Order): models.Order => ({
   ...order,
   modified_at: new Date(Date.parse(order.created_at) + CONFIRMED_AFTER_MS).toISOString(),
-  status: POLAR_ORDER_STATUS.PAID,
+  status: POLAR.ORDER_STATUS.PAID,
 })
 
 const cancelledLater = (subscription: models.Subscription): models.Subscription => {
@@ -59,7 +54,7 @@ export const BILLING_TEST_WORKER = [
     path: "/__test/polar/billing-purchase",
 
     respond: ({ env, url }) => {
-      const purchase = purchaseSchema.safeParse(Object.fromEntries(url.searchParams))
+      const purchase = e2eZodSchemas.testPurchase.safeParse(Object.fromEntries(url.searchParams))
       if (purchase.success) {
         const { customer, invoice, product: productId } = purchase.data
         const placed = createPolarOrder({
@@ -72,13 +67,13 @@ export const BILLING_TEST_WORKER = [
           polarSubscription({
             customer: { ...polarCustomer({ externalId: customer, organizationId: env.POLAR_ORGANIZATION_ID }), id: placed.customer_id },
             product,
-            status: POLAR_SUBSCRIPTION_STATUS.ACTIVE,
+            status: POLAR.SUBSCRIPTION_STATUS.ACTIVE,
           }),
         )
         const events = {
           invoiceNumber: placed.invoice_number,
           orderCreated: signedPolarWebhook({
-            data: { ...placed, status: POLAR_ORDER_STATUS.PENDING },
+            data: { ...placed, status: POLAR.ORDER_STATUS.PENDING },
             secret,
             type: POLAR_WEBHOOK_EVENT.ORDER_CREATED,
           }),
@@ -96,8 +91,8 @@ export const BILLING_TEST_WORKER = [
       }
 
       return Promise.resolve(
-        Response.json({ error: "A customer external ID and a billing test product are required" }, { status: HTTP_STATUS.BAD_REQUEST }),
+        Response.json({ error: "A customer external ID and a billing test product are required" }, { status: HTTP.STATUS.BAD_REQUEST }),
       )
     },
   },
-] as const satisfies readonly TestWorkerEntry[]
+] as const satisfies readonly E2e["workerEntry"][]

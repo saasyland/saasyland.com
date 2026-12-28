@@ -3,15 +3,13 @@ import type { ComponentProps, JSX } from "react"
 import { CopyCheck, Link } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { useTransientFlag } from "~/src/hooks/use-transient-flag"
+import { useCopied } from "~/src/hooks/browser/use-copied"
 
 import { attemptAsync } from "~/src/lib/errors/result"
 
-const CONFIRMATION_MS = 1500
-
 export const MdxHeadingLink = ({ href, ...props }: Omit<ComponentProps<"a">, "children" | "onClick">): JSX.Element => {
   const t = useTranslations("fumadocs")
-  const [hasCopied, showCopied] = useTransientFlag(CONFIRMATION_MS)
+  const { hasCopied, showCopied } = useCopied()
 
   const copyAddress = async (address: string): Promise<void> => {
     const written = await attemptAsync(() => navigator.clipboard.writeText(address))

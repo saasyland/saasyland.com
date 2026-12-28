@@ -1,19 +1,22 @@
-import { REDUCED_MOTION_QUERY } from "~/src/modules/_core/constants/motion"
+import type { TOCItemType } from "fumadocs-core/toc"
 
-import { type ReadingLayout, type ReadingSection, readingFrame } from "~/src/lib/docs/table-of-contents"
+import { PAGE_MOTION } from "~/src/modules/_core/constants/page-motion"
+import type { TableOfContents } from "~/src/modules/_core/types/table-of-contents"
+
+import { readingFrame } from "~/src/lib/docs/table-of-contents"
 import { decodeUri } from "~/src/lib/encoding/decode-uri"
 
 const READING_LINE_RATIO = 0.25
 const CENTER = 0.5
 const THUMB_TOP = "--thumb-top"
 const THUMB_HEIGHT = "--thumb-height"
-const UNMEASURED: ReadingLayout = { glide: 0, line: 0, sections: [] }
+const UNMEASURED: TableOfContents["layout"] = { glide: 0, line: 0, sections: [] }
 
-type ReadingItems = readonly { readonly url: string }[]
+type ReadingItems = readonly Pick<TOCItemType, "url">[]
 
-const measure = ({ items, list }: { readonly items: ReadingItems; readonly list: HTMLElement }): ReadingLayout => {
+const measure = ({ items, list }: { readonly items: ReadingItems; readonly list: HTMLElement }): TableOfContents["layout"] => {
   const anchors = list.querySelectorAll("a")
-  const sections = items.flatMap(({ url }, index): ReadingSection[] => {
+  const sections = items.flatMap(({ url }, index): TableOfContents["section"][] => {
     const anchor = anchors.item(index)
     const id = decodeUri(anchor.hash.slice(1))
 
@@ -35,7 +38,7 @@ const keepInView = ({
   isReduced,
   list,
 }: {
-  readonly entry: ReadingSection["entry"]
+  readonly entry: TableOfContents["section"]["entry"]
   readonly isReduced: boolean
   readonly list: HTMLElement
 }): void => {
@@ -53,7 +56,7 @@ export const trackReading = ({
   readonly list: HTMLElement
   readonly onSection: (url: string) => void
 }): (() => void) => {
-  const motion = globalThis.matchMedia(REDUCED_MOTION_QUERY)
+  const motion = globalThis.matchMedia(PAGE_MOTION.REDUCED_QUERY)
   const controller = new AbortController()
   const { signal } = controller
   let layout = UNMEASURED

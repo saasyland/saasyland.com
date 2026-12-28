@@ -1,19 +1,23 @@
 import type { JSX } from "react"
 
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
-import type { FunnelRow } from "~/src/lib/admin/sales-funnel"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import type { Analytics } from "~/src/modules/_core/types/analytics"
+
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { Progress, ProgressLabel, ProgressValue } from "~/src/presentation/components/shadcn/progress"
 
 interface SalesFunnelStepProps {
   readonly largest: number
-  readonly row: FunnelRow
+  readonly row: Analytics["funnelRow"]
 }
 
 export const SalesFunnelStep = ({ largest, row: { count, step } }: SalesFunnelStepProps): JSX.Element => {
   const t = useTranslations("pages.admin.analytics.funnel")
-  const format = useFormatter()
+  const format = useFormat()
 
   if (count) {
     return (
@@ -24,7 +28,7 @@ export const SalesFunnelStep = ({ largest, row: { count, step } }: SalesFunnelSt
         </Progress>
         {count.previous > 0 && (
           <p className="text-spec text-muted-foreground">
-            {t("ofPrevious", { rate: format.number(count.value / count.previous, { style: "percent" }) })}
+            {t("ofPrevious", { rate: format.number(count.value / count.previous, I18N.FORMATS.number.percent) })}
           </p>
         )}
       </li>

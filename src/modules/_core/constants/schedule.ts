@@ -1,2 +1,5 @@
-export const REFRESH_SCHEDULE_HOURS = 1
-export const REFRESH_SCHEDULE = `0 */${REFRESH_SCHEDULE_HOURS} * * *`
+const REFRESH_HOURS = 1
+
+export const SCHEDULE = {
+  REFRESH: { CRON: `0 */${REFRESH_HOURS} * * *`, HOURS: REFRESH_HOURS },
+} as const

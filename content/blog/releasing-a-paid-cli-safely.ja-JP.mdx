@@ -224,13 +224,13 @@ npm error need auth This command requires you to be logged in to https://registr
 
 ```ts title="src/modules/license/license.api.ts"
 const bundleFile = ({ customMetadata, key, size }: R2Object): Pick<Api["bundleResponse"], "sha256" | "size"> => {
-  const metadata = bundleMetadataSchema.safeParse(customMetadata)
+  const metadata = licenseZodSchemas.bundleMetadata.safeParse(customMetadata)
 
   if (metadata.success) {
-    return { sha256: metadata.data[BUNDLE_METADATA.SHA256], size }
+    return { sha256: metadata.data[LICENSE.BUNDLE.METADATA.SHA256], size }
   }
 
-  throw new Error(`${key} has no ${BUNDLE_METADATA.SHA256} digest in its custom metadata`, { cause: metadata.error })
+  throw new Error(`${key} has no ${LICENSE.BUNDLE.METADATA.SHA256} digest in its custom metadata`, { cause: metadata.error })
 }
 ```
 
@@ -384,7 +384,7 @@ concurrency:
 検証は、リリースで終わりません。ウェブサイトのジャーニースイートは、UTC のスケジュール <RepositoryFact name="journeySchedule" /> で実行されます。プレビューのデプロイ上で Polar のサンドボックスを使って各プランを購入し、それから npm から直接取得した公開済みの CLI を使って、有効化、端末数の上限、無効化、そしてライセンスを終わらせる返金までを通します。
 
 ```ts title="e2e/deployed/cli.ts"
-export const publishedCliSpec = (project: string): string => (project === DEPLOYED_PROJECT ? CLI_PACKAGE_SPEC : PINNED_CLI_SPEC)
+export const publishedCliSpec = (project: string): string => (project === DEPLOYED_PROJECT ? CLI.RELEASE.SPEC : PINNED_CLI_SPEC)
 ```
 
 ジャーニー、つまり `deployed` プロジェクトは、訪問者がインストールする beta タグのリリースを使います。各プルリクエストのブラウザーテストは代わりに `package.json` が固定するリリースを実行するため、新しいリリースが出てもその結果は変わりません。

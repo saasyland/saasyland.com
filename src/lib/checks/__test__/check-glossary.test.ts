@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+
 import { checkGlossary } from "~/src/lib/checks/check-glossary"
-import { FAILURE_EXIT_CODE } from "~/src/lib/programs/executables"
 import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
 import { captureProgramOutput } from "~/src/lib/testing/lib/program-output"
 
@@ -11,7 +14,13 @@ const POLISH_SUPPORT = "„Wspierane” is „wspierać”, which Polish copy ne
 const glossaryRepository = ({ german, polish }: { german: string; polish: string }): string =>
   createContentDirectory({
     "content/courses/basics.json": JSON.stringify(
-      { title: { "de-DE": `Jede ${german}`, "en-US": "Every tier", "pl-PL": polish } },
+      {
+        title: {
+          [I18N.SUPPORTED_LOCALE.DE_DE]: `Jede ${german}`,
+          [I18N.SUPPORTED_LOCALE.EN_US]: "Every tier",
+          [I18N.SUPPORTED_LOCALE.PL_PL]: polish,
+        },
+      },
       undefined,
       2,
     ),
@@ -25,7 +34,7 @@ const glossaryRepository = ({ german, polish }: { german: string; polish: string
     "messages/pl-PL/pages.docs.json": JSON.stringify({ title: polish }, undefined, 2),
   })
 
-describe("checkGlossary", () => {
+describe(checkGlossary, () => {
   it("passes when the German and Polish copy writes only the terms its glossary allows", () => {
     const output = captureProgramOutput()
 
@@ -50,11 +59,11 @@ describe("checkGlossary", () => {
         `content/docs/meta.pl-PL.json:5: ${POLISH_SUPPORT}`,
         `content/courses/basics.json:5: ${POLISH_SUPPORT}`,
         "",
-        "6 terms that a glossary in src/lib/translations/ never allows for their locale. Write the term the glossary prefers.",
+        "6 terms that the glossary of their locale never allows. Write the term the glossary prefers.",
         "",
       ].join("\n"),
     )
     expect(output.stdout()).toBe("")
-    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+    expect(output.exitCode()).toBe(PROGRAMS.EXIT_CODE.FAILURE)
   })
 })

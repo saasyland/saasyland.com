@@ -1,9 +1,13 @@
 import { AxeBuilder } from "@axe-core/playwright"
-import type { Page } from "@playwright/test"
+import { type Page, expect } from "@playwright/test"
+
+import { THEME } from "~/src/modules/_core/constants/theme"
+
+import { waitForAnimations } from "~/e2e/fixtures/animations"
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
 
-export const COLOR_SCHEMES = ["light", "dark"] as const
+export const COLOR_SCHEMES = [THEME.NAME.LIGHT, THEME.NAME.DARK] as const
 
 const WAITING_FOR_VIEWPORT = "[data-reveal=hidden]"
 
@@ -37,15 +41,17 @@ const revealWholePage = async (page: Page): Promise<void> => {
 
 export const accessibilityViolations = async (page: Page): Promise<string[]> => {
   await revealWholePage(page)
-  await page.evaluate(async () => {
-    const timedAnimations = document
-      .getAnimations()
-      .filter((animation) => animation.timeline === document.timeline && animation.effect?.getComputedTiming().iterations !== Infinity)
-    await Promise.allSettled(timedAnimations.map((animation) => animation.finished))
-  })
+  await waitForAnimations(page)
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()
 
   return violations.map(
     ({ help, id, impact, nodes }) => `${id} (${impact ?? "unknown"}): ${help} at ${nodes.map(({ target }) => target.join(" ")).join(", ")}`,
   )
+}
+
+export const expectAccessibleInEveryColorScheme = async (page: Page): Promise<void> => {
+  for (const colorScheme of COLOR_SCHEMES) {
+    await page.emulateMedia({ colorScheme })
+    expect(await accessibilityViolations(page), colorScheme).toEqual([])
+  }
 }

@@ -119,8 +119,8 @@
       "confirm": "Reembolsar",
       "success": "A Polar está reembolsando {amount}",
       "validations": {
-        "amountRange": "Informe um valor maior que zero e de até {max}.",
-        "commentTooLong": "A observação pode ter no máximo {max, number} caracteres."
+        "amountRange": "Informe um valor maior que zero e de até {refundableAmount}.",
+        "commentTooLong": "A observação pode ter no máximo {commentMaxLength, number} caracteres."
       },
       "inProgress": "Outro reembolso deste pedido já está em andamento. Recarregue o pedido para ver o que a Polar reembolsou.",
       "refused": "A Polar recusou este reembolso. Recarregue o pedido para ver o que ainda pode ser reembolsado."

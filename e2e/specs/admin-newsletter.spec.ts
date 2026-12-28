@@ -1,16 +1,14 @@
 import type { APIRequestContext, Page } from "@playwright/test"
 import { readFile } from "node:fs/promises"
-import * as zod from "zod"
 
-import { EMAIL_HEADER, ONE_CLICK_UNSUBSCRIBE } from "~/src/integrations/resend/resend.constants"
+import { RESEND } from "~/src/integrations/resend/resend.constants"
 
-import {
-  NEWSLETTER_EMAIL_PURPOSE,
-  NEWSLETTER_STATUS,
-  NEWSLETTER_STATUSES,
-} from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.types"
+import type { User } from "~/src/modules/user/user.types"
 
 import { TEST_NEWSLETTER_READERS } from "~/e2e/data/newsletter"
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { clientHeaders } from "~/e2e/fixtures/address"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { chooseRowAction } from "~/e2e/fixtures/data-grid"
@@ -32,13 +30,51 @@ const SEND_ISSUE_FUNCTION = "sendNewsletterIssue"
 const NOTHING_TO_ANYONE = issues.recipients.replace("{sent, number}", "0").replace("{recipients, number}", String.raw`\d+`)
 const NOTHING_SENT = new RegExp(`^${NOTHING_TO_ANYONE}$`, "u")
 
-const subscriberSchema = zod.object({ status: zod.enum(NEWSLETTER_STATUSES), unsubscribeToken: zod.string() })
-
-const readSubscriber = async ({ email, request }: { readonly email: string; readonly request: APIRequestContext }) => {
+const readSubscriber = async ({ email, request }: { readonly email: User["select"]["email"]; readonly request: APIRequestContext }) => {
   const response = await request.get("/__test/newsletter", { params: { email } })
   expect(response.ok()).toBe(true)
 
-  return subscriberSchema.parse(await response.json())
+  return e2eZodSchemas.subscriberStatus.parse(await response.json())
+}
+
+const expectStatus = async ({
+  email,
+  request,
+  status,
+}: {
+  readonly email: User["select"]["email"]
+  readonly request: APIRequestContext
+  readonly status: NewsletterSubscriber["select"]["status"]
+}): Promise<void> => {
+  await expect
+    .poll(async () => {
+      const subscriber = await readSubscriber({ email, request })
+
+      return subscriber.status
+    })
+    .toBe(status)
+}
+
+interface SentIssue {
+  readonly recipient: string
+  readonly request: APIRequestContext
+  readonly subject: string
+}
+
+const issuesFor = async ({ recipient, request, subject }: SentIssue) => {
+  const emails = await getSentEmails({ recipient, request })
+
+  return emails.filter((email) => email.subject === subject)
+}
+
+const expectIssueOnce = async (issue: SentIssue): Promise<void> => {
+  await expect
+    .poll(async () => {
+      const received = await issuesFor(issue)
+
+      return received.length
+    })
+    .toBe(1)
 }
 
 const subscribeInPolish = async ({
@@ -61,19 +97,13 @@ const subscribeInPolish = async ({
   await footer.getByRole("button", { exact: true, name: "Zapisz się" }).click()
   const { html } = await latestEmail({
     expectedCount: 1,
-    purpose: NEWSLETTER_EMAIL_PURPOSE.NEWSLETTER_CONFIRMATION,
+    purpose: NEWSLETTER_SUBSCRIBER.EMAIL_PURPOSE.NEWSLETTER_CONFIRMATION,
     recipient: email,
     request,
   })
   await appPage.open(linkTo({ html, path: ROUTES.NEWSLETTER.CONFIRM }).href)
   await page.getByRole("button", { exact: true, name: "Potwierdź zapis" }).click()
-  await expect
-    .poll(async () => {
-      const subscriber = await readSubscriber({ email, request })
-
-      return subscriber.status
-    })
-    .toBe(NEWSLETTER_STATUS.SUBSCRIBED)
+  await expectStatus({ email, request, status: NEWSLETTER_SUBSCRIBER.STATUS.SUBSCRIBED })
   await page.setExtraHTTPHeaders({})
 
   return email
@@ -120,65 +150,53 @@ test("the admin sends an issue in two languages, each confirmed subscriber gets 
   await expect(page).toHaveURL(ROUTES.ADMIN.NEWSLETTER.COMPOSE)
   await appPage.waitForAppReady()
 
-  await page.getByLabel(composeMessages.form.subject).fill(subject)
-  await page.getByLabel(composeMessages.form.body).fill("What shipped this week.\n\nWhat comes next.")
-  await page.getByRole("button", { name: new RegExp(adminMessages.components.formLanguages.label, "u") }).click()
-  await page.getByRole("option", { name: /pl-PL/u }).click()
-  await page.getByLabel(composeMessages.form.subject).fill(polishSubject)
-  await page.getByLabel(composeMessages.form.body).fill("Co weszło w tym tygodniu.")
-  const preview = page.getByRole("region", { name: composeMessages.preview.title })
-  await expect(preview).toContainText(polishSubject)
-
-  await page.getByRole("button", { name: composeMessages.form.send }).click()
-  const dialog = page.getByRole("alertdialog", { name: composeMessages.confirm.title })
-  await dialog.getByRole("button", { name: composeMessages.confirm.send }).click()
-  await expect(page).toHaveURL(ROUTES.ADMIN.NEWSLETTER.ISSUES)
-  const row = page.getByRole("row").filter({ hasText: subject })
-  await expect(row).toContainText(issues.status.sent)
-
-  const issueFor = async ({ recipient, title }: { readonly recipient: string; readonly title: string }) => {
-    const emails = await getSentEmails({ recipient, request })
-
-    return emails.filter((email) => email.subject === title)
-  }
-  await expect
-    .poll(async () => {
-      const received = await issueFor({ recipient: reader.email, title: subject })
-
-      return received.length
-    })
-    .toBe(1)
-  await expect
-    .poll(async () => {
-      const received = await issueFor({ recipient: polishReader, title: polishSubject })
-
-      return received.length
-    })
-    .toBe(1)
-  expect(await issueFor({ recipient: formulaReader.email, title: subject })).toHaveLength(0)
-
-  const [polishIssue] = await issueFor({ recipient: polishReader, title: polishSubject })
-  expect(polishIssue?.html).toContain('lang="pl-PL"')
-  expect(polishIssue?.html).toContain("Co weszło w tym tygodniu.")
-  expect(polishIssue?.headers[EMAIL_HEADER.LIST_UNSUBSCRIBE_POST]).toBe(ONE_CLICK_UNSUBSCRIBE)
-  const oneClick = polishIssue?.headers[EMAIL_HEADER.LIST_UNSUBSCRIBE]?.replaceAll(/^<|>$/gu, "") ?? ""
-  expect(new URL(oneClick).pathname).toBe("/pl-PL/newsletter/unsubscribe")
-  expect(polishIssue?.html).toContain(`href="${oneClick.replaceAll("&", "&amp;")}"`)
-
-  const unsubscribed = await request.post(oneClick, {
-    data: ONE_CLICK_UNSUBSCRIBE,
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+  await test.step("write the issue in English and in Polish, and preview the Polish one", async () => {
+    await page.getByLabel(composeMessages.form.subject).fill(subject)
+    await page.getByLabel(composeMessages.form.body).fill("What shipped this week.\n\nWhat comes next.")
+    await page.getByRole("button", { name: new RegExp(adminMessages.components.formLanguages.label, "u") }).click()
+    await page.getByRole("option", { name: /pl-PL/u }).click()
+    await page.getByLabel(composeMessages.form.subject).fill(polishSubject)
+    await page.getByLabel(composeMessages.form.body).fill("Co weszło w tym tygodniu.")
+    const preview = page.getByRole("region", { name: composeMessages.preview.title })
+    await expect(preview).toContainText(polishSubject)
   })
-  expect(unsubscribed.ok()).toBe(true)
-  await expect
-    .poll(async () => {
-      const subscriber = await readSubscriber({ email: polishReader, request })
 
-      return subscriber.status
+  await test.step("send the issue, and the list says it is sent", async () => {
+    await page.getByRole("button", { name: composeMessages.form.send }).click()
+    const dialog = page.getByRole("alertdialog", { name: composeMessages.confirm.title })
+    await dialog.getByRole("button", { name: composeMessages.confirm.send }).click()
+    await expect(page).toHaveURL(ROUTES.ADMIN.NEWSLETTER.ISSUES)
+    const row = page.getByRole("row").filter({ hasText: subject })
+    await expect(row).toContainText(issues.status.sent)
+  })
+
+  await test.step("each confirmed subscriber gets the issue once in their language, and an unconfirmed one gets none", async () => {
+    await expectIssueOnce({ recipient: reader.email, request, subject })
+    await expectIssueOnce({ recipient: polishReader, request, subject: polishSubject })
+    expect(await issuesFor({ recipient: formulaReader.email, request, subject })).toHaveLength(0)
+  })
+
+  const oneClick = await test.step("the Polish issue carries a link that unsubscribes in one click", async () => {
+    const [polishIssue] = await issuesFor({ recipient: polishReader, request, subject: polishSubject })
+    expect(polishIssue?.html).toContain('lang="pl-PL"')
+    expect(polishIssue?.html).toContain("Co weszło w tym tygodniu.")
+    expect(polishIssue?.headers[RESEND.EMAIL_HEADER.LIST_UNSUBSCRIBE_POST]).toBe(RESEND.ONE_CLICK_UNSUBSCRIBE)
+    const link = polishIssue?.headers[RESEND.EMAIL_HEADER.LIST_UNSUBSCRIBE]?.replaceAll(/^<|>$/gu, "") ?? ""
+    expect(new URL(link).pathname).toBe("/pl-PL/newsletter/unsubscribe")
+    expect(polishIssue?.html).toContain(`href="${link.replaceAll("&", "&amp;")}"`)
+
+    return link
+  })
+
+  await test.step("unsubscribe the Polish reader, and the other one stays subscribed", async () => {
+    const unsubscribed = await request.post(oneClick, {
+      data: RESEND.ONE_CLICK_UNSUBSCRIBE,
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
     })
-    .toBe(NEWSLETTER_STATUS.UNSUBSCRIBED)
-  const subscriber = await readSubscriber({ email: reader.email, request })
-  expect(subscriber.status).toBe(NEWSLETTER_STATUS.SUBSCRIBED)
+    expect(unsubscribed.ok()).toBe(true)
+    await expectStatus({ email: polishReader, request, status: NEWSLETTER_SUBSCRIBER.STATUS.UNSUBSCRIBED })
+    await expectStatus({ email: reader.email, request, status: NEWSLETTER_SUBSCRIBER.STATUS.SUBSCRIBED })
+  })
 
   await appPage.open(ROUTES.ADMIN.USERS.AUDIT_LOG)
   await expect(page.getByRole("row").filter({ hasText: auditLogMessages.actions["send-newsletter"] }).first()).toContainText(
@@ -194,55 +212,52 @@ test("an issue that stopped while sending is resumed from its row menu under Iss
   const subject = `Resumed issue ${crypto.randomUUID()}`
   const serverFunction = await builtServerFunction(SEND_ISSUE_FUNCTION)
   const sendPath = `${SERVER_FUNCTION_PATH}${serverFunction.id}`
-  const issueFor = async (recipient: string) => {
-    const emails = await getSentEmails({ recipient, request })
-
-    return emails.filter((email) => email.subject === subject)
-  }
+  const row = page.getByRole("row").filter({ hasText: subject })
 
   await signInAsAdmin(page)
   await appPage.open(ROUTES.ADMIN.NEWSLETTER.COMPOSE)
   await page.getByLabel(composeMessages.form.subject).fill(subject)
   await page.getByLabel(composeMessages.form.body).fill("What shipped this week.")
 
-  const stopped = page.waitForRequest((sent) => new URL(sent.url()).pathname === sendPath)
-  await page.route(
-    (url) => url.pathname === sendPath,
-    (route) => route.abort("connectionfailed"),
-    { times: 1 },
-  )
-  await page.getByRole("button", { name: composeMessages.form.send }).click()
-  await page
-    .getByRole("alertdialog", { name: composeMessages.confirm.title })
-    .getByRole("button", { name: composeMessages.confirm.send })
-    .click()
-  await stopped
-  await expect(page).toHaveURL(ROUTES.ADMIN.NEWSLETTER.COMPOSE)
+  await test.step("send the issue while the connection fails, and the page stays open", async () => {
+    const stopped = page.waitForRequest((sent) => new URL(sent.url()).pathname === sendPath)
+    await page.route(
+      (url) => url.pathname === sendPath,
+      (route) => route.abort("connectionfailed"),
+      { times: 1 },
+    )
+    await page.getByRole("button", { name: composeMessages.form.send }).click()
+    await page
+      .getByRole("alertdialog", { name: composeMessages.confirm.title })
+      .getByRole("button", { name: composeMessages.confirm.send })
+      .click()
+    await stopped
+    await expect(page).toHaveURL(ROUTES.ADMIN.NEWSLETTER.COMPOSE)
+  })
 
-  await appPage.open(ROUTES.ADMIN.NEWSLETTER.ISSUES)
-  const row = page.getByRole("row").filter({ hasText: subject })
-  await expect(row).toContainText(issues.status.sending)
-  await expect(row.getByText(NOTHING_SENT)).toBeVisible()
-  expect(await issueFor(reader.email)).toHaveLength(0)
+  await test.step("the list says the issue is still being sent, and nobody has it yet", async () => {
+    await appPage.open(ROUTES.ADMIN.NEWSLETTER.ISSUES)
+    await expect(row).toContainText(issues.status.sending)
+    await expect(row.getByText(NOTHING_SENT)).toBeVisible()
+    expect(await issuesFor({ recipient: reader.email, request, subject })).toHaveLength(0)
+  })
 
-  const resumed = page.waitForResponse((response) => new URL(response.url()).pathname === sendPath)
-  await waitForHydration(row)
-  await chooseRowAction({ item: issues.resume, menu: issues.menu.replace("{subject}", subject), row })
-  const resumedResponse = await resumed
-  expect(resumedResponse.ok()).toBe(true)
-  await expect(row).toContainText(issues.status.sent)
-  await expect(row.getByRole("button", { name: issues.menu.replace("{subject}", subject) })).toHaveCount(0)
+  await test.step("resume the issue from its row menu", async () => {
+    const resumed = page.waitForResponse((response) => new URL(response.url()).pathname === sendPath)
+    await waitForHydration(row)
+    await chooseRowAction({ item: issues.resume, menu: issues.menu.replace("{subject}", subject), row })
+    const resumedResponse = await resumed
+    expect(resumedResponse.ok()).toBe(true)
+    await expect(row).toContainText(issues.status.sent)
+    await expect(row.getByRole("button", { name: issues.menu.replace("{subject}", subject) })).toHaveCount(0)
+  })
 
-  await expect
-    .poll(async () => {
-      const received = await issueFor(reader.email)
-
-      return received.length
-    })
-    .toBe(1)
-  expect(await issueFor(formulaReader.email)).toHaveLength(0)
-  await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
-  await expect(row).toContainText(issues.status.sent)
-  expect(await issueFor(reader.email)).toHaveLength(1)
+  await test.step("each remaining email is sent once, and a reload sends no other", async () => {
+    await expectIssueOnce({ recipient: reader.email, request, subject })
+    expect(await issuesFor({ recipient: formulaReader.email, request, subject })).toHaveLength(0)
+    await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+    await expect(row).toContainText(issues.status.sent)
+    expect(await issuesFor({ recipient: reader.email, request, subject })).toHaveLength(1)
+  })
 })

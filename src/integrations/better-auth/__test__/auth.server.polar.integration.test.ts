@@ -4,7 +4,7 @@ import { checkout } from "@polar-sh/better-auth"
 import type { models } from "@polar-sh/sdk/2026-10"
 import { DrizzleQueryError } from "drizzle-orm/errors"
 import { inspect } from "node:util"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import {
   browserHeaders,
@@ -15,15 +15,16 @@ import {
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.boot"
 import { polarCore } from "~/src/integrations/polar/polar.config"
-import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 import type { handlePolarEvent } from "~/src/integrations/polar/polar.webhooks"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
-import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { TESTING } from "~/src/modules/_core/constants/testing"
+import type { Testing } from "~/src/modules/_core/types/testing"
+import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
 
-import { type PolarProduct, polarCustomer, polarOrder, signedPolarWebhook } from "~/src/lib/testing/lib/polar"
-import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
+import { polarCustomer, polarOrder, signedPolarWebhook } from "~/src/lib/testing/lib/polar"
 
 import { ROUTES } from "~/src/routes"
 
@@ -34,18 +35,18 @@ vi.mock(import("~/src/integrations/polar/polar.webhooks"), async (importOriginal
   handlePolarEvent: dispatch.handle,
 }))
 
-const WEBHOOKS_URL = new URL(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.POLAR.WEBHOOKS}`, TEST_APP_URL)
+const WEBHOOKS_URL = new URL(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.POLAR.WEBHOOKS}`, TESTING.APP_URL)
 
 const BUYER_EMAIL = "buyer@example.test"
 
 const PRODUCT = {
   id: "product-sample",
   name: "Sample",
-  price: { amount: 1000, currency: DEFAULT_CURRENCY_CODE },
+  price: { amount: 1000, currency: DEFAULT_CURRENCY.CODE },
   recurringInterval: null,
-} as const satisfies PolarProduct
+} as const satisfies Testing["polarProduct"]
 
-const portal = (headers: Headers) => auth.handler(new Request(new URL(ROUTES.API.AUTH.CUSTOMER_PORTAL, TEST_APP_URL), { headers }))
+const portal = (headers: Headers) => auth.handler(new Request(new URL(ROUTES.API.AUTH.CUSTOMER_PORTAL, TESTING.APP_URL), { headers }))
 
 const deliver = async (type: models.WebhookEventType): Promise<number> => {
   const order = polarOrder({
@@ -53,7 +54,7 @@ const deliver = async (type: models.WebhookEventType): Promise<number> => {
     customer: polarCustomer({ externalId: "user-sample", organizationId: env.POLAR_ORGANIZATION_ID }),
     metadata: {},
     product: PRODUCT,
-    status: POLAR_ORDER_STATUS.PAID,
+    status: POLAR.ORDER_STATUS.PAID,
   })
   const { body, headers } = signedPolarWebhook({ data: order, secret: env.POLAR_WEBHOOK_SECRET, type })
   const response = await auth.handler(new Request(WEBHOOKS_URL, { body, headers, method: "POST" }))
@@ -63,10 +64,6 @@ const deliver = async (type: models.WebhookEventType): Promise<number> => {
 
 beforeEach(() => {
   dispatch.handle.mockReset()
-})
-
-afterEach(() => {
-  vi.restoreAllMocks()
 })
 
 describe("the Polar plugin", () => {
@@ -81,19 +78,15 @@ describe("the Polar plugin", () => {
   it("answers 429 once one address has opened the customer portal as often as the limit allows, and only for that address", async () => {
     const headers = browserHeaders({ ip: nextClientAddress() })
 
-    const attempts = []
-    for (let attempt = 0; attempt <= RATE_LIMITS.BILLING.max; attempt++) {
-      const response = await portal(headers)
-      attempts.push(response.status)
-    }
+    const attempts = await Array.fromAsync({ length: RATE_LIMIT.LIMITS.BILLING.max + 1 }, () => portal(headers))
 
     const fromAnotherAddress = await portal(browserHeaders({ ip: nextClientAddress() }))
 
-    expect(attempts).toStrictEqual([
-      ...Array.from({ length: RATE_LIMITS.BILLING.max }, () => HTTP_STATUS.UNAUTHORIZED),
-      HTTP_STATUS.TOO_MANY_REQUESTS,
+    expect(attempts.map(({ status }) => status)).toStrictEqual([
+      ...Array.from({ length: RATE_LIMIT.LIMITS.BILLING.max }, () => HTTP.STATUS.UNAUTHORIZED),
+      HTTP.STATUS.TOO_MANY_REQUESTS,
     ])
-    expect(fromAnotherAddress.status).toBe(HTTP_STATUS.UNAUTHORIZED)
+    expect(fromAnotherAddress.status).toBe(HTTP.STATUS.UNAUTHORIZED)
   })
 
   it("adds the portal and the webhooks but no checkout endpoint, so every checkout starts in the feature that sells the product", () => {
@@ -107,11 +100,11 @@ describe("the Polar plugin", () => {
 
     const response = await auth.handler(postJson({ body: { products: PRODUCT.id }, pathname: checkoutPath }))
 
-    expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)
+    expect(response.status).toBe(HTTP.STATUS.NOT_FOUND)
   })
 
   it("hands a signed event to the Polar event dispatch and acknowledges it", async () => {
-    await expect(deliver(POLAR_WEBHOOK_EVENT.ORDER_PAID)).resolves.toBe(HTTP_STATUS.OK)
+    await expect(deliver(POLAR_WEBHOOK_EVENT.ORDER_PAID)).resolves.toBe(HTTP.STATUS.OK)
     expect(dispatch.handle).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ type: POLAR_WEBHOOK_EVENT.ORDER_PAID }))
   })
 
@@ -119,7 +112,7 @@ describe("the Polar plugin", () => {
     dispatch.handle.mockRejectedValueOnce(new Error("mirror unavailable"))
     vi.spyOn(console, "error").mockReturnValue()
 
-    await expect(deliver(POLAR_WEBHOOK_EVENT.ORDER_PAID)).resolves.toBe(HTTP_STATUS.INTERNAL_SERVER_ERROR)
+    await expect(deliver(POLAR_WEBHOOK_EVENT.ORDER_PAID)).resolves.toBe(HTTP.STATUS.INTERNAL_SERVER_ERROR)
   })
 
   it("logs the query of a handler that failed in the database without the values, although the Polar plugin reports it as text", async () => {
@@ -128,7 +121,7 @@ describe("the Polar plugin", () => {
     )
     const logged = vi.spyOn(console, "error").mockReturnValue()
 
-    await expect(deliver(POLAR_WEBHOOK_EVENT.ORDER_PAID)).resolves.toBe(HTTP_STATUS.INTERNAL_SERVER_ERROR)
+    await expect(deliver(POLAR_WEBHOOK_EVENT.ORDER_PAID)).resolves.toBe(HTTP.STATUS.INTERNAL_SERVER_ERROR)
 
     const lines = inspect(logged.mock.calls, { depth: null })
 
@@ -141,11 +134,11 @@ describe("the Polar plugin", () => {
 
     const refused = await portal(unconfirmed.headers)
 
-    expect(refused.status).toBe(HTTP_STATUS.FORBIDDEN)
+    expect(refused.status).toBe(HTTP.STATUS.FORBIDDEN)
     await expect(refused.json()).resolves.toMatchObject({ code: "EMAIL_NOT_VERIFIED" })
 
     const signedOut = await portal(browserHeaders())
 
-    expect(signedOut.status).toBe(HTTP_STATUS.UNAUTHORIZED)
+    expect(signedOut.status).toBe(HTTP.STATUS.UNAUTHORIZED)
   })
 })

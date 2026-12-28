@@ -1,9 +1,9 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
-import * as zod from "zod"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { gitHubAppForm, readGitHubAppCredentials } from "~/src/integrations/better-auth/auth.oauth.github"
 
-import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 const APP = {
   callbackUrl: "https://preview.saasyland.com/api/auth/callback/github",
@@ -16,12 +16,8 @@ const APP = {
 
 const CREDENTIALS = { client_id: "Iv23liAbCdEfGhIjKlMn", client_secret: "0123456789abcdef0123456789abcdef01234567" }
 
-const formSchema = zod.instanceof(HTMLFormElement)
-
 const parseForm = (html: string): HTMLFormElement =>
-  formSchema.parse(new DOMParser().parseFromString(html, "text/html").querySelector("form"))
-
-afterEach(() => vi.restoreAllMocks())
+  testingZodSchemas.formElement.parse(new DOMParser().parseFromString(html, "text/html").querySelector("form"))
 
 describe("the form that registers the GitHub App", () => {
   it("posts an app that anyone can sign in with, reads only email addresses and returns to the site", () => {
@@ -30,7 +26,7 @@ describe("the form that registers the GitHub App", () => {
     expect(form.method).toBe("post")
     expect(form.action).toBe(`https://github.com/settings/apps/new?state=${APP.state}`)
 
-    const manifest = zod.string().parse(new FormData(form).get("manifest"))
+    const manifest = testingZodSchemas.text.parse(new FormData(form).get("manifest"))
 
     expect(JSON.parse(manifest)).toStrictEqual({
       callback_urls: [APP.callbackUrl],
@@ -63,15 +59,15 @@ describe("the keys of the registered app", () => {
     })
     expect(fetch).toHaveBeenCalledExactlyOnceWith(
       "https://api.github.com/app-manifests/a1%2Fb2/conversions",
-      expect.objectContaining({ method: HTTP_METHOD.POST }),
+      expect.objectContaining({ method: HTTP.METHOD.POST }),
     )
   })
 
   it("fail with GitHub's status when the code is used or older than an hour", async () => {
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({}, { status: HTTP_STATUS.NOT_FOUND }))
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({}, { status: HTTP.STATUS.NOT_FOUND }))
 
     await expect(readGitHubAppCredentials("used")).rejects.toThrow(
-      `GitHub answered ${HTTP_STATUS.NOT_FOUND} to the request for the keys of the new app.`,
+      `GitHub answered ${HTTP.STATUS.NOT_FOUND} to the request for the keys of the new app.`,
     )
   })
 })

@@ -3,65 +3,42 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo/seo"
+import { pageHead } from "~/src/lib/seo/page-head"
 
-import { StructuredData } from "~/src/presentation/components/custom/document/structured-data"
+import { LegalPage } from "~/src/presentation/components/custom/legal/legal-page"
 import { LegalPending } from "~/src/presentation/components/custom/legal/legal-pending"
-import { LegalSection } from "~/src/presentation/components/custom/legal/legal-section"
-import { LegalSections } from "~/src/presentation/components/custom/legal/legal-sections"
 import { WITHDRAWAL_TAGS } from "~/src/presentation/components/custom/legal/withdrawal-tags"
-import { ContentPage } from "~/src/presentation/components/custom/page/content-page"
-
-import { ROUTES } from "~/src/routes"
-
-const SECTIONS = ["operator", "accounts", "purchases", "payments", "licence", "conduct", "refunds", "responsibility", "law"] as const
 
 const TermsPage = (): JSX.Element => {
   const t = useTranslations("pages.legal.terms")
 
   return (
-    <>
-      <StructuredData
-        data={buildWebPageStructuredData({
-          breadcrumb: t("breadcrumb"),
-          description: t("metadata.description"),
-          locale: getCurrentLocale(),
-          pathname: ROUTES.TERMS,
-          title: t("metadata.title"),
-        })}
-      />
-      <ContentPage lead={t("description")} title={t("title")}>
-        <LegalSections lastUpdated={t("lastUpdated")}>
-          {SECTIONS.map((section) => (
-            <LegalSection key={section} title={t(`sections.${section}.title`)}>
-              {t.rich(`sections.${section}.body`, WITHDRAWAL_TAGS)}
-            </LegalSection>
-          ))}
-        </LegalSections>
-      </ContentPage>
-    </>
+    <LegalPage
+      lastUpdated={t("lastUpdated")}
+      lead={t("description")}
+      page={{ breadcrumb: t("breadcrumb"), description: t("metadata.description"), title: t("metadata.title") }}
+      sections={[
+        { text: t.rich("sections.operator.body", WITHDRAWAL_TAGS), title: t("sections.operator.title") },
+        { text: t("sections.accounts.body"), title: t("sections.accounts.title") },
+        { text: t("sections.purchases.body"), title: t("sections.purchases.title") },
+        { text: t("sections.payments.body"), title: t("sections.payments.title") },
+        { text: t("sections.licence.body"), title: t("sections.licence.title") },
+        { text: t("sections.conduct.body"), title: t("sections.conduct.title") },
+        { text: t.rich("sections.refunds.body", WITHDRAWAL_TAGS), title: t("sections.refunds.title") },
+        { text: t("sections.responsibility.body"), title: t("sections.responsibility.title") },
+        { text: t.rich("sections.law.body", WITHDRAWAL_TAGS), title: t("sections.law.title") },
+      ]}
+      title={t("title")}
+    />
   )
 }
-
-const NAMESPACE = "pages.legal.terms"
 
 export const Route = createFileRoute("/_site/_marketing/terms")({
   component: TermsPage,
 
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-
-    return { locale, metadata }
-  },
-
-  head: pageHead(ROUTES.TERMS),
+  head: pageHead,
   pendingComponent: LegalPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.LEGAL.TERMS },
 })

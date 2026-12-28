@@ -10,22 +10,24 @@ Geist i Geist Mono są serwowane z `public/fonts` jako podzbiory zmiennych czcio
 
 ## Wstępne ładowanie
 
-`LOCALE_FONTS` w `src/modules/_core/constants/fonts.ts` wymienia pliki czcionek, których strona w danym języku potrzebuje od początku:
+`FONTS.LOCALE_FONTS` w `src/modules/_core/constants/fonts.ts` wymienia pliki czcionek, których strona w danym języku potrzebuje od początku:
 
 ```ts title="src/modules/_core/constants/fonts.ts"
-const LATIN_FONTS = [FONT_FILES.GEIST_LATIN, FONT_FILES.GEIST_MONO_LATIN] as const
+const LATIN_FONTS = [FILES.GEIST_LATIN, FILES.GEIST_MONO_LATIN] as const
 
-export const LOCALE_FONTS: Record<SupportedLocale, readonly string[]> = {
-  [LOCALE.DE_DE]: LATIN_FONTS,
-  [LOCALE.EN_US]: LATIN_FONTS,
-  [LOCALE.ES_ES]: LATIN_FONTS,
-  [LOCALE.FR_FR]: LATIN_FONTS,
-  [LOCALE.IT_IT]: LATIN_FONTS,
-  [LOCALE.JA_JP]: LATIN_FONTS,
-  [LOCALE.PL_PL]: [...LATIN_FONTS, FONT_FILES.GEIST_LATIN_EXT],
-  [LOCALE.PT_BR]: LATIN_FONTS,
-  [LOCALE.UK_UA]: [...LATIN_FONTS, FONT_FILES.GEIST_CYRILLIC],
-}
+export const FONTS = {
+  FILES,
+  LOCALE_FONTS: {
+    [I18N.SUPPORTED_LOCALE.DE_DE]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.EN_US]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.ES_ES]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.FR_FR]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.IT_IT]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.JA_JP]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.PL_PL]: [...LATIN_FONTS, FILES.GEIST_LATIN_EXT],
+    [I18N.SUPPORTED_LOCALE.PT_BR]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.UK_UA]: [...LATIN_FONTS, FILES.GEIST_CYRILLIC],
+  },
 ```
 
 `fontPreloads` w `src/lib/seo/font-preloads.ts` zamienia je w znaczniki wstępnego ładowania. Trasa główna dodaje je jako znaczniki `link` po arkuszu stylów `globals.css`, a Worker (`src/server.ts`) wysyła te same czcionki w nagłówku `Link` przy każdej odpowiedzi HTML, a Cloudflare odtwarza ten nagłówek jako Early Hints. Nazwy plików czcionek to skróty ich zawartości: po podmianie czcionki zaktualizuj zarówno `fonts.css`, jak i `constants/fonts.ts`.

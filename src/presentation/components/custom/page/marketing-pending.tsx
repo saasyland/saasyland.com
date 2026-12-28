@@ -4,7 +4,7 @@ import { useMatches } from "@tanstack/react-router"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { SITE_CONTENT_ID } from "~/src/modules/_core/constants/element-ids"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 
 import { PageFrame } from "~/src/presentation/components/custom/page/page-frame"
 import { PagePending } from "~/src/presentation/components/custom/page/page-pending"
@@ -15,7 +15,10 @@ export const MarketingPending = (): JSX.Element => {
   return (
     <>
       <PageFrame />
-      <main className={cn("relative z-10", { "pt-header": !isUnderHeader, "pt-locale-banner": isUnderHeader })} id={SITE_CONTENT_ID}>
+      <main
+        className={cn("relative z-10", { "pt-header": !isUnderHeader, "pt-locale-banner": isUnderHeader })}
+        id={ELEMENT_IDS.SITE_CONTENT}
+      >
         <PagePending layout="/_site/_marketing" />
       </main>
     </>

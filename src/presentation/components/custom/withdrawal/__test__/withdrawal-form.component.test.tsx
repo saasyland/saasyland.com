@@ -6,27 +6,22 @@ import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { createTranslator } from "use-intl"
 import { IntlProvider } from "use-intl/react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { getTestMessages, matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { REFUND_TERMS } from "~/src/modules/_core/constants/refund-terms"
 import type { submitWithdrawalMutation } from "~/src/modules/withdrawal/use-cases/submit-withdrawal"
-import {
-  WITHDRAWAL_MUTATION_KEYS,
-  WITHDRAWAL_QUERY_KEYS,
-  WITHDRAWAL_REFERENCE_MAX_LENGTH,
-} from "~/src/modules/withdrawal/withdrawal.constants"
+import { WITHDRAWAL } from "~/src/modules/withdrawal/withdrawal.constants"
 import type { Withdrawal } from "~/src/modules/withdrawal/withdrawal.types"
 
-import { REFUND_TERMS } from "~/src/data/refunds"
-
-import { renderWithRouter } from "~/src/lib/testing/lib/render"
+import { renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { WithdrawalForm } from "~/src/presentation/components/custom/withdrawal/withdrawal-form"
 
-import datesMessages from "~/messages/en-US/dates.json"
+import commonMessages from "~/messages/en-US/common.json"
 import errorsMessages from "~/messages/en-US/errors.json"
 import pageMessages from "~/messages/en-US/pages.withdrawal.json"
 import validationMessages from "~/messages/en-US/withdrawal.validations.json"
@@ -34,16 +29,26 @@ import validationMessages from "~/messages/en-US/withdrawal.validations.json"
 const submitMock = vi.hoisted(() => vi.fn<NonNullable<typeof submitWithdrawalMutation.mutationFn>>())
 
 vi.mock(import("~/src/modules/withdrawal/use-cases/submit-withdrawal"), () => ({
-  submitWithdrawalMutation: { mutationFn: submitMock, mutationKey: WITHDRAWAL_MUTATION_KEYS.SUBMIT },
+  submitWithdrawalMutation: { mutationFn: submitMock, mutationKey: WITHDRAWAL.MUTATION_KEYS.SUBMIT },
 }))
 
-const messages = getTestMessages("en-US")
+const messages = getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)
 const { form, receipt } = pageMessages
 const SUBMITTED_AT = new Date("2026-11-12T12:00:00.000Z")
 const STATEMENT = { email: "ada@example.test", name: "Ada Buyer", reference: "SAASY-0042" }
 
-const t = createTranslator({ formats: I18N.FORMATS, locale: "en-US", messages: pageMessages, timeZone: I18N.DEFAULT_TIMEZONE })
-const dates = createTranslator({ formats: I18N.FORMATS, locale: "en-US", messages: datesMessages, timeZone: I18N.DEFAULT_TIMEZONE })
+const t = createTranslator({
+  formats: I18N.FORMATS,
+  locale: I18N.SUPPORTED_LOCALE.EN_US,
+  messages: pageMessages,
+  timeZone: I18N.DEFAULT_TIMEZONE,
+})
+const dates = createTranslator({
+  formats: I18N.FORMATS,
+  locale: I18N.SUPPORTED_LOCALE.EN_US,
+  messages: commonMessages,
+  timeZone: I18N.DEFAULT_TIMEZONE,
+})
 
 const receiptOf = (acknowledged: boolean): Withdrawal["receipt"] => ({ ...STATEMENT, acknowledged, submittedAt: SUBMITTED_AT })
 
@@ -53,7 +58,7 @@ const renderForm = (props: ComponentProps<typeof WithdrawalForm> = {}) => {
   renderWithRouter({
     queryClient,
     ui: (
-      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
+      <IntlProvider formats={I18N.FORMATS} locale={I18N.SUPPORTED_LOCALE.EN_US} messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
         <WithdrawalForm {...props} />
       </IntlProvider>
     ),
@@ -71,14 +76,17 @@ const fill = async ({
   readonly user: ReturnType<typeof userEvent.setup>
   readonly values: typeof STATEMENT
 }): Promise<void> => {
-  for (const [label, value] of [
-    [form.name, values.name],
-    [form.email, values.email],
-    [form.reference, values.reference],
-  ] as const) {
-    await user.click(field(label))
-    await user.paste(value)
-  }
+  await Array.fromAsync(
+    [
+      [form.name, values.name],
+      [form.email, values.email],
+      [form.reference, values.reference],
+    ] as const,
+    async ([label, value]) => {
+      await user.click(field(label))
+      await user.paste(value)
+    },
+  )
 }
 
 const confirm = (): HTMLElement => screen.getByRole("button", { name: form.confirm })
@@ -86,10 +94,6 @@ const confirm = (): HTMLElement => screen.getByRole("button", { name: form.confi
 beforeEach(() => {
   submitMock.mockReset().mockResolvedValue(receiptOf(true))
   vi.spyOn(toast, "error").mockReturnValue(0)
-})
-
-afterEach(() => {
-  vi.restoreAllMocks()
 })
 
 describe("withdrawal form", () => {
@@ -109,7 +113,7 @@ describe("withdrawal form", () => {
     await user.click(confirm())
 
     await expect(screen.findByRole("heading", { level: 3, name: receipt.title })).resolves.toHaveFocus()
-    expect(submitMock).toHaveBeenCalledExactlyOnceWith({ ...STATEMENT, locale: "en-US" }, expect.anything())
+    expect(submitMock).toHaveBeenCalledExactlyOnceWith({ ...STATEMENT, locale: I18N.SUPPORTED_LOCALE.EN_US }, expect.anything())
 
     const submittedAt = dates("dateTime", { value: SUBMITTED_AT })
 
@@ -147,7 +151,7 @@ describe("withdrawal form", () => {
     await user.click(confirm())
 
     await waitFor(() => {
-      expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: WITHDRAWAL_QUERY_KEYS.ALL })
+      expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: WITHDRAWAL.QUERY_KEYS.ALL })
     })
 
     expect(screen.queryByRole("heading", { level: 3, name: receipt.title })).toBeNull()
@@ -174,12 +178,15 @@ describe("withdrawal form", () => {
   })
 
   it("names an order number that is too long", async () => {
-    const { user } = renderForm({ defaultValues: { ...STATEMENT, reference: "x".repeat(WITHDRAWAL_REFERENCE_MAX_LENGTH + 1) } })
+    const { user } = renderForm({ defaultValues: { ...STATEMENT, reference: "x".repeat(WITHDRAWAL.LIMITS.referenceMaxLength + 1) } })
     await user.click(confirm())
 
     await expect(
       screen.findByText(
-        matchableText({ message: validationMessages.referenceMaxLength, values: { max: WITHDRAWAL_REFERENCE_MAX_LENGTH } }),
+        matchableText({
+          message: validationMessages.referenceMaxLength,
+          values: { referenceMaxLength: WITHDRAWAL.LIMITS.referenceMaxLength },
+        }),
       ),
     ).resolves.toBeInTheDocument()
   })

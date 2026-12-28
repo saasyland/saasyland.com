@@ -6,15 +6,16 @@ import { useRouter } from "@tanstack/react-router"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { AUTH_VALIDATION_PARAMS } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { accountZodSchemas } from "~/src/modules/account/account.zod"
 import { changeNameMutation } from "~/src/modules/account/use-cases/change-name"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "~/src/presentation/components/shadcn/field"
@@ -102,8 +103,8 @@ export const NameCard = (): JSX.Element => {
                     <ValidationFieldError
                       id={NAME_ERROR_ID}
                       message={fieldErrorMessage(field.state.meta.errors)}
-                      namespace="auth.validations"
-                      params={AUTH_VALIDATION_PARAMS}
+                      namespace={NAMESPACES.AUTH.VALIDATIONS}
+                      values={AUTH.LIMITS}
                     />
                   )}
                 </Field>

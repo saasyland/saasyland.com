@@ -6,25 +6,25 @@ import { eq } from "drizzle-orm"
 import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
-import { POLAR_ORDER_STATUS, POLAR_PAGE_SIZE } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 import { askPolar, isPolarStatus } from "~/src/integrations/polar/polar.errors"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { foundRow } from "~/src/modules/_core/utils/rows"
-import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
+import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import { recordRequestAuditEvent } from "~/src/modules/audit-log/use-cases/record-audit-event"
-import { LICENSE_MUTATION_KEYS, LICENSE_STAFF_RATE_LIMIT_KIND, LICENSE_STATUS } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
+import { licenseGrant, licenseTierForProduct, withdrawalConsentAt } from "~/src/modules/license/license.server"
 import type { License } from "~/src/modules/license/license.types"
-import { licenseGrant, licenseTierForProduct, withdrawalConsentAt } from "~/src/modules/license/license.utils"
 import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 import { attachLicenseKey } from "~/src/modules/license/use-cases/attach-license-key"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import { grantLicense } from "~/src/modules/license/use-cases/grant-license"
 import { sendPurchaseConfirmationEmail } from "~/src/modules/license/use-cases/send-purchase-confirmation-email"
 import type { Order } from "~/src/modules/order/order.types"
-import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
+import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
 import { user } from "~/src/modules/user/user.schema"
 import type { User } from "~/src/modules/user/user.types"
 
@@ -37,7 +37,7 @@ const licenceOrderOf = async (orderId: Order["select"]["id"]) => {
   const order = await askPolar(() => polar.orders.get(orderId))
   const tier = licenseTierForProduct(order.product_id)
 
-  if (tier && order.status === POLAR_ORDER_STATUS.PAID) {
+  if (tier && order.status === POLAR.ORDER_STATUS.PAID) {
     return { order, tier }
   }
 
@@ -55,7 +55,7 @@ const holdsAnotherLicence = ({
     return false
   }
 
-  return current.status === LICENSE_STATUS.ACTIVE || current.purchaseCreatedAt >= new Date(order.created_at)
+  return current.status === LICENSE.STATUS.ACTIVE || current.purchaseCreatedAt >= new Date(order.created_at)
 }
 
 const linkCustomer = async ({
@@ -70,7 +70,7 @@ const linkCustomer = async ({
   }
 
   const linked = await attemptExpected({
-    expected: [{ matches: (error) => isPolarStatus(error, HTTP_STATUS.UNPROCESSABLE_CONTENT), reason: ERROR_CODES.CUSTOMER_LINKED }],
+    expected: [{ matches: (error) => isPolarStatus(error, HTTP.STATUS.UNPROCESSABLE_CONTENT), reason: ERROR_CODES.CUSTOMER_LINKED }],
     run: () => polar.customers.update(customerId, { external_id: userId }),
   })
 
@@ -82,7 +82,7 @@ const linkCustomer = async ({
 }
 
 const issuedGrant = async ({ customer_id: customerId, id }: models.Order) => {
-  const grants = await Array.fromAsync(polar.benefitGrants.iterList({ customer_id: customerId, is_granted: true, limit: POLAR_PAGE_SIZE }))
+  const grants = await Array.fromAsync(polar.benefitGrants.iterList({ customer_id: customerId, is_granted: true, limit: POLAR.PAGE_SIZE }))
 
   return grants.map((grant) => licenseGrant(grant)).find((grant) => grant?.orderId === id)
 }
@@ -103,7 +103,7 @@ const attachIssuedKey = async ({
 
 export const assignUnlicensedOrder = createServerFn({ method: "POST" })
   .middleware([
-    withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: LICENSE_STAFF_RATE_LIMIT_KIND.ASSIGN_ORDER }),
+    withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: LICENSE.MUTATION_KEYS.ASSIGN_ORDER }),
     authorized({ license: ["assign"] }),
   ])
   .validator((input: License["assignUnlicensedOrder"]) => licenseZodSchemas.assignUnlicensedOrder.parse(input))
@@ -131,7 +131,7 @@ export const assignUnlicensedOrder = createServerFn({ method: "POST" })
     if (granted?.polarOrderId === order.id) {
       await attachIssuedKey({ order, userId })
       await sendPurchaseConfirmationEmail({ order, recipient: account, tier, withdrawalConsent: Boolean(consentAt) })
-      await recordRequestAuditEvent({ action: AUDIT_LOG_ACTION.ASSIGN_LICENSE, actorId: auth.user.id, targetId: order.id })
+      await recordRequestAuditEvent({ action: AUDIT_LOG.ACTION.ASSIGN_LICENSE, actorId: auth.user.id, targetId: order.id })
 
       return { email: account.email, name: account.name }
     }
@@ -141,5 +141,5 @@ export const assignUnlicensedOrder = createServerFn({ method: "POST" })
 
 export const assignUnlicensedOrderMutation = mutationOptions({
   mutationFn: (data: License["assignUnlicensedOrder"]) => assignUnlicensedOrder({ data }),
-  mutationKey: LICENSE_MUTATION_KEYS.ASSIGN_ORDER,
+  mutationKey: LICENSE.MUTATION_KEYS.ASSIGN_ORDER,
 })

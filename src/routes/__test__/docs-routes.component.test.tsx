@@ -1,324 +1,201 @@
-import type { ComponentProps, JSX } from "react"
+import { act, screen, waitFor, within } from "@testing-library/react"
+import { loadDocsIndex, loadDocsPages } from "virtual:content-indexes"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { QueryClient, QueryClientProvider, noop } from "@tanstack/react-query"
-import { Outlet, RouterProvider, createMemoryHistory, createRootRouteWithContext, createRouter, notFound } from "@tanstack/react-router"
-import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react"
-import type { DocsLayout } from "fumadocs-ui/layouts/docs"
-import { IntlProvider } from "use-intl"
-import { CHANGELOG_DAYS } from "virtual:changelog-pages"
-import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
+import { changelogPagePath } from "~/src/integrations/fumadocs/fumadocs.changelog-page"
+import type { Fumadocs } from "~/src/integrations/fumadocs/fumadocs.types"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { changelogPageOf, changelogPagePath } from "~/src/integrations/fumadocs/fumadocs.changelog-page"
-import { loadChangelog, loadChangelogPage, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { SEO } from "~/src/modules/_core/constants/seo"
 
-import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
-import { DOCS_CONTENT_ID } from "~/src/modules/_core/constants/element-ids"
-
-import { Route as SiteRoute } from "~/src/routes/_site"
 import { Route as DocsRoute } from "~/src/routes/_site.docs"
-import { Route as DocsPageRoute } from "~/src/routes/_site.docs.$"
-import { Route as DocsIndexRoute } from "~/src/routes/_site.docs.index"
-import { Route as ChangelogDayRoute } from "~/src/routes/_site.docs.project.changelog.$day"
-import { Route as ChangelogFirstPageRoute } from "~/src/routes/_site.docs.project.changelog.index"
-import { Route as ChangelogPageRoute } from "~/src/routes/_site.docs.project.changelog.page.$page"
 
-import { CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
-
-import { stubIdleObservers } from "~/src/lib/testing/lib/idle-observers"
-import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
+import { buildTitle } from "~/src/lib/seo/seo"
+import { leafMatch } from "~/src/lib/testing/lib/page"
 import { present } from "~/src/lib/testing/lib/present"
 import { selectTriggerNamed } from "~/src/lib/testing/lib/select-trigger-name"
+import { renderPage } from "~/src/lib/testing/render/page"
 
-import { DocsContent } from "~/src/presentation/components/custom/docs/docs-content"
-
-import changelogPageMessages from "~/messages/en-US/components.custom.changelog-page.json"
-import localeSwitcherMessages from "~/messages/en-US/components.custom.locale-switcher.json"
+import changelogMessages from "~/messages/en-US/components.custom.changelog-page.json"
+import localeMessages from "~/messages/en-US/components.custom.locale-switcher.json"
 import navigationMessages from "~/messages/en-US/components.custom.navigation.json"
 import notFoundMessages from "~/messages/en-US/errors.not-found.json"
 import contentNavigationMessages from "~/messages/en-US/navigation.content.json"
-import { APP_GITHUB_OWNER, APP_GITHUB_REPO, APP_GITHUB_URL } from "~/src/presentation/branding"
-import type { RouterContext } from "~/src/router"
+import { APP_GITHUB_OWNER, APP_GITHUB_REPO, APP_GITHUB_URL, APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-const LAYOUT_DATA: typeof DocsRoute.types.loaderData = {
-  tree: { $fumadocs_loader: "page-tree", data: JSON.stringify({ children: [], name: "Documentation" }) },
+vi.mock(import("virtual:content-indexes"), () => ({
+  loadDocsIndex: vi.fn<typeof loadDocsIndex>(),
+  loadDocsPages: vi.fn<typeof loadDocsPages>(),
+}))
+
+const { CHANGELOG } = ROUTES.DOCS.PROJECT
+
+const docsPage = ({ path, pathname, title }: Pick<Fumadocs["docsPage"], "path" | "pathname" | "title">): Fumadocs["docsPage"] => ({
+  breadcrumbs: [{ name: title, pathname }],
+  description: `${title} in short`,
+  locale: I18N.SUPPORTED_LOCALE.EN_US,
+  metaDescription: undefined,
+  metaTitle: undefined,
+  path,
+  pathname,
+  section: undefined,
+  title,
+})
+
+const PAGES = {
+  "": docsPage({ path: "guide.mdx", pathname: ROUTES.DOCS.INDEX, title: "Introduction" }),
+  "getting-started": docsPage({ path: "getting-started.mdx", pathname: ROUTES.DOCS.GETTING_STARTED, title: "Getting started" }),
+  "project/changelog": docsPage({ path: "reference.mdx", pathname: CHANGELOG.INDEX, title: "Changelog" }),
 }
 
-vi.mock(import("~/src/integrations/fumadocs/fumadocs.docs"), async (original) => ({
-  ...(await original()),
-  loadChangelog: vi.fn<typeof loadChangelog>(),
-  loadChangelogPage: vi.fn<typeof loadChangelogPage>(),
-  loadDocsPage: vi.fn<typeof loadDocsPage>(),
-}))
-vi.mock(import("~/src/presentation/components/custom/changelog/changelog-page-content"), () => ({
-  ChangelogPageContent: () => <p>Older changes</p>,
-}))
-vi.mock(import("~/src/presentation/components/custom/docs/docs-content"), () => ({
-  DocsContent: vi.fn<() => JSX.Element>(() => <p>Documentation content</p>),
-}))
-vi.mock(import("fumadocs-ui/layouts/docs"), async (original) => ({
-  ...(await original()),
+const sidebar = () => within(present(document.querySelector<HTMLElement>("#nd-sidebar")))
 
-  DocsLayout: ({ children, nav, sidebar, links, themeSwitch }: ComponentProps<typeof DocsLayout>) => (
-    <div>
-      <nav aria-label="Documentation navigation">
-        {typeof nav?.title !== "function" && <a href={nav?.url}>{nav?.title}</a>}
-        <div>{links?.find((link) => link.type === "custom")?.children}</div>
-      </nav>
-      <aside aria-label="Documentation sidebar">{typeof sidebar === "object" && sidebar.footer}</aside>
-      <main>{children}</main>
-      <span data-testid="builtin-theme-switch">{String(themeSwitch?.enabled)}</span>
-      <span data-testid="sidebar-collapsible">{typeof sidebar === "object" && String(sidebar.collapsible)}</span>
-    </div>
-  ),
-}))
-
-const createDocsRouter = ({ href, layout }: { href: string; layout: () => unknown }) => {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  const root = createRootRouteWithContext<RouterContext>()({ component: Outlet })
-  Object.assign(SiteRoute.options, { getParentRoute: () => root, id: "_site" })
-  Object.assign(DocsRoute.options, { getParentRoute: () => SiteRoute, id: "/docs", loader: layout, path: "/docs" })
-  Object.assign(DocsIndexRoute.options, { getParentRoute: () => DocsRoute, id: "/", path: "/" })
-  Object.assign(DocsPageRoute.options, { getParentRoute: () => DocsRoute, id: "/$", path: "/$" })
-  Object.assign(ChangelogDayRoute.options, {
-    getParentRoute: () => DocsRoute,
-    id: "/project/changelog/$day",
-    path: "/project/changelog/$day",
-  })
-  Object.assign(ChangelogPageRoute.options, {
-    getParentRoute: () => DocsRoute,
-    id: "/project/changelog/page/$page",
-    path: "/project/changelog/page/$page",
-  })
-  Object.assign(ChangelogFirstPageRoute.options, {
-    getParentRoute: () => DocsRoute,
-    id: "/project/changelog/",
-    path: "/project/changelog/",
-  })
-  const docs = DocsRoute.addChildren([DocsIndexRoute, DocsPageRoute, ChangelogDayRoute, ChangelogPageRoute, ChangelogFirstPageRoute])
-
-  return createRouter({
-    context: { queryClient },
-    defaultPendingMs: 0,
-    history: createMemoryHistory({ initialEntries: [href] }),
-    routeTree: root.addChildren([SiteRoute.addChildren([docs])]),
-  })
-}
-
-const renderDocs = (router: ReturnType<typeof createDocsRouter>) =>
-  render(
-    <QueryClientProvider client={router.options.context.queryClient}>
-      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
-        <RouterProvider router={router} />
-      </IntlProvider>
-    </QueryClientProvider>,
-  )
+const structuredData = () => document.querySelector(`script[type="${HTTP.CONTENT_TYPE.LD_JSON}"]`)
 
 beforeEach(() => {
-  vi.mocked(loadChangelog).mockResolvedValue({
-    breadcrumbs: [{ name: "Changelog", pathname: ROUTES.DOCS.PROJECT.CHANGELOG.INDEX }],
-    description: "Notable changes",
-    locale: "en-US",
-    metaDescription: undefined,
-    metaTitle: undefined,
-    path: "project/changelog.en-US.mdx",
-    pathname: ROUTES.DOCS.PROJECT.CHANGELOG.INDEX,
-    section: "Project",
-    title: "Changelog",
-    toc: [{ depth: 3, title: "Monday, November 30", url: "#2026-11-30" }],
-  })
-  vi.mocked(loadDocsPage).mockImplementation((slug = "") =>
+  vi.mocked(loadDocsPages).mockResolvedValue(PAGES)
+  vi.mocked(loadDocsIndex).mockImplementation((locale) =>
     Promise.resolve({
-      breadcrumbs: [{ name: "Documentation", pathname: ROUTES.DOCS.INDEX }],
-      description: "Documentation description",
-      locale: "en-US" as const,
-      metaDescription: undefined,
-      metaTitle: undefined,
-      path: `${slug === "" ? "index" : slug}.mdx`,
-      pathname: slug === "" ? "/docs" : `/docs/${slug}`,
-      section: undefined,
-      title: slug === "" ? "Introduction" : slug,
+      tree: {
+        $fumadocs_loader: "page-tree",
+        data: JSON.stringify({ children: [{ name: `Install ${locale}`, type: "page", url: ROUTES.DOCS.GETTING_STARTED }], name: "Docs" }),
+      },
     }),
   )
-  stubIdleObservers()
-  vi.stubGlobal("CSS", { supports: () => true })
-  vi.stubGlobal("scrollTo", noop)
-  stubMatchMedia(() => false)
 })
 
-afterEach(() => {
-  cleanup()
-  vi.clearAllMocks()
-  vi.unstubAllGlobals()
-})
+describe("the documentation", () => {
+  it.each([
+    { page: PAGES[""], path: ROUTES.DOCS.INDEX },
+    { page: PAGES["getting-started"], path: ROUTES.DOCS.GETTING_STARTED },
+  ])("shows the page at $path and describes it to search engines", async ({ page, path }) => {
+    await renderPage({ path })
+    const article = within(screen.getByRole("article"))
 
-it.each([
-  { href: "/docs", pageArguments: [], path: "index.mdx", title: "Introduction" },
-  { href: "/docs/getting-started", pageArguments: ["getting-started"], path: "getting-started.mdx", title: "getting-started" },
-])("loads documentation and its metadata at $href", async ({ href, pageArguments, path, title }) => {
-  const router = createDocsRouter({ href, layout: () => LAYOUT_DATA })
-  renderDocs(router)
-  await act(() => router.load())
-
-  expect(screen.getByText("Documentation content")).toBeVisible()
-  expect(screen.getAllByRole("navigation", { name: navigationMessages.ariaLabel })).toHaveLength(1)
-  expect(
-    within(screen.getByRole("navigation", { name: "Documentation navigation" })).getByRole("link", {
-      name: contentNavigationMessages.header.docs,
-    }),
-  ).toHaveAttribute("href", ROUTES.DOCS.INDEX)
-  expect(screen.getByRole("link", { name: `${APP_GITHUB_OWNER}/${APP_GITHUB_REPO}` })).toHaveAttribute("href", APP_GITHUB_URL)
-  expect(
-    within(screen.getByRole("complementary", { name: "Documentation sidebar" })).getByRole("button", {
-      name: selectTriggerNamed(localeSwitcherMessages.label),
-    }),
-  ).toHaveTextContent("English")
-  expect(screen.getByTestId("builtin-theme-switch")).toHaveTextContent("false")
-  expect(screen.getByRole("link", { name: navigationMessages.skipToContent })).toHaveAttribute("href", `#${DOCS_CONTENT_ID}`)
-  expect(screen.getByTestId("sidebar-collapsible")).toHaveTextContent("false")
-  expect(screen.getByRole("contentinfo")).toBeInTheDocument()
-
-  const page: unknown = expect.objectContaining({ path, title })
-
-  expect(vi.mocked(DocsContent).mock.calls[0]?.[0]).toStrictEqual({ page })
-  expect(loadDocsPage).toHaveBeenCalledWith(...pageArguments)
-  expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
-    description: "Documentation description",
-    locale: "en-US",
-    pathname: href,
-    title,
-  })
-  expect(router.state.matches.flatMap(({ links }) => links)).toContainEqual(expect.objectContaining({ rel: "stylesheet" }))
-  expect(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent).toContain('"@type":"BreadcrumbList"')
-
-  router.options.context.queryClient.clear()
-})
-
-it("shows the docs-shaped skeleton while the documentation layout loads", async () => {
-  const { container } = renderDocs(createDocsRouter({ href: "/docs", layout: () => Promise.withResolvers<never>().promise }))
-  await waitFor(() => {
-    expect(container.querySelector('[aria-busy="true"]')).toBeInTheDocument()
+    expect(article.getByRole("heading", { level: 1, name: page.title })).toBeVisible()
+    expect(article.getByText(page.description)).toBeVisible()
+    expect(article.getByText("Compiled MDX body")).toBeVisible()
+    expect(document.title).toBe(buildTitle({ locale: I18N.SUPPORTED_LOCALE.EN_US, title: page.title }))
+    expect(document.querySelector("meta[name=description]")).toHaveAttribute("content", page.description)
+    expect(structuredData()).toHaveTextContent('"@type":"BreadcrumbList"')
   })
 
-  expect(screen.getByRole("navigation", { name: navigationMessages.ariaLabel })).toBeVisible()
-  expect(screen.queryByText("Documentation content")).not.toBeInTheDocument()
-})
+  it("frames every page with the site's navigation and footer, and its own sidebar and stylesheet", async () => {
+    const { router } = await renderPage({ path: ROUTES.DOCS.INDEX })
 
-it("keeps the docs layout and shows the page skeleton in place of the article while the next docs page loads", async () => {
-  const router = createDocsRouter({ href: "/docs", layout: () => LAYOUT_DATA })
-  renderDocs(router)
-  await act(() => router.load())
-  vi.mocked(loadDocsPage).mockReturnValueOnce(Promise.withResolvers<never>().promise)
-
-  act(() => {
-    void router.navigate({ params: { _splat: "getting-started" }, to: "/docs/$" })
+    expect(screen.getAllByRole("navigation", { name: navigationMessages.ariaLabel })).toHaveLength(1)
+    expect(screen.getByRole("link", { name: navigationMessages.skipToContent })).toHaveAttribute("href", `#${ELEMENT_IDS.DOCS_CONTENT}`)
+    expect(screen.getByRole("contentinfo")).toBeInTheDocument()
+    expect(sidebar().getByRole("link", { name: contentNavigationMessages.header.docs })).toHaveAttribute("href", ROUTES.DOCS.INDEX)
+    expect(sidebar().getByRole("link", { name: `${APP_GITHUB_OWNER}/${APP_GITHUB_REPO}` })).toHaveAttribute("href", APP_GITHUB_URL)
+    expect(sidebar().getByRole("button", { name: selectTriggerNamed(localeMessages.label) })).toHaveTextContent("English")
+    expect(router.state.matches.find(({ routeId }) => routeId === DocsRoute.id)?.links).toContainEqual(
+      expect.objectContaining({ rel: "stylesheet" }),
+    )
   })
 
-  await waitFor(() => {
-    expect(screen.getByRole("main", { busy: true })).toBeInTheDocument()
+  it("leaves Fumadocs' own theme switch and the button that collapses the sidebar out", async () => {
+    await renderPage({ path: ROUTES.DOCS.INDEX })
+
+    expect(document.querySelector("[data-theme-toggle]")).toBeNull()
+    expect(sidebar().getAllByRole("button")).toHaveLength(3)
   })
 
-  expect(screen.getByRole("navigation", { name: "Documentation navigation" })).toBeVisible()
-  expect(screen.getByText("Documentation content")).not.toBeVisible()
+  it.each([
+    { href: ROUTES.DOCS.GETTING_STARTED, locale: I18N.SUPPORTED_LOCALE.EN_US },
+    { href: `/pl-PL${ROUTES.DOCS.GETTING_STARTED}`, locale: I18N.SUPPORTED_LOCALE.PL_PL },
+  ])("lists the pages of the $locale docs in the sidebar", async ({ href, locale }) => {
+    await renderPage({ locale, path: ROUTES.DOCS.INDEX })
 
-  router.options.context.queryClient.clear()
-})
-
-it("shows a missing docs page as the not-found page in the docs' content landmark", async () => {
-  vi.mocked(loadDocsPage).mockRejectedValue(notFound())
-  const router = createDocsRouter({ href: "/docs/missing", layout: () => LAYOUT_DATA })
-  renderDocs(router)
-  await act(() => router.load())
-
-  const heading = screen.getByRole("heading", { level: 1, name: notFoundMessages.title })
-
-  expect(heading.closest("main")).toHaveAttribute("id", DOCS_CONTENT_ID)
-  expect(screen.queryByText("Documentation content")).not.toBeInTheDocument()
-  expect(router.state.matches.at(-1)?.status).toBe("notFound")
-
-  router.options.context.queryClient.clear()
-})
-
-it.each([
-  { day: present(CHANGELOG_DAYS[I18N.DEFAULT_LOCALE].at(0)), page: CHANGELOG_FIRST_PAGE },
-  { day: present(CHANGELOG_DAYS[I18N.DEFAULT_LOCALE].at(-1)), page: changelogPageOf(CHANGELOG_DAYS[I18N.DEFAULT_LOCALE].length - 1) },
-])("sends the page $day had to that day on the changelog page that holds it now", async ({ day, page }) => {
-  vi.mocked(loadChangelogPage).mockResolvedValue({
-    breadcrumbs: [{ name: "Changelog", pathname: ROUTES.DOCS.PROJECT.CHANGELOG.INDEX }],
-    description: "Older changes",
-    locale: "en-US",
-    metaDescription: "Older changes",
-    metaTitle: "Changelog, page 3",
-    path: "en-US/3.mdx",
-    pathname: changelogPagePath(page),
-    section: "Project",
-    title: "Changelog, page 3",
-    toc: [],
-  })
-  const router = createDocsRouter({ href: `${ROUTES.DOCS.PROJECT.CHANGELOG.INDEX}/${day}`, layout: () => LAYOUT_DATA })
-  renderDocs(router)
-  await act(() => router.load())
-
-  expect(router.state.location.pathname).toBe(changelogPagePath(page))
-  expect(router.state.location.hash).toBe(day)
-
-  router.options.context.queryClient.clear()
-})
-
-it("shows an older page of the changelog in the docs layout, with its breadcrumb", async () => {
-  const page = {
-    breadcrumbs: [{ name: "Changelog, page 2", pathname: changelogPagePath(2) }],
-    description: "Older changes",
-    locale: "en-US" as const,
-    metaDescription: "Older changes",
-    metaTitle: "Changelog, page 2",
-    path: "en-US/2.mdx",
-    pathname: changelogPagePath(2),
-    section: "Project",
-    title: "Changelog, page 2",
-    toc: [{ depth: 3, title: "Monday, November 30", url: `${ROUTES.DOCS.PROJECT.CHANGELOG.INDEX}#2026-11-30` }],
-  }
-  vi.mocked(loadChangelogPage).mockResolvedValue(page)
-  const router = createDocsRouter({ href: changelogPagePath(2), layout: () => LAYOUT_DATA })
-  renderDocs(router)
-  await act(() => router.load())
-
-  expect(screen.getByText("Older changes")).toBeVisible()
-  expect(loadChangelogPage).toHaveBeenCalledWith("2")
-  expect(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent).toContain('"@type":"BreadcrumbList"')
-
-  router.options.context.queryClient.clear()
-})
-
-it("shows the first page of the changelog with the list of every day beside it", async () => {
-  const router = createDocsRouter({ href: ROUTES.DOCS.PROJECT.CHANGELOG.INDEX, layout: () => LAYOUT_DATA })
-  renderDocs(router)
-  await act(() => router.load())
-
-  expect(screen.getByText("Documentation content")).toBeVisible()
-  expect(loadChangelog).toHaveBeenCalledOnce()
-  expect(loadDocsPage).not.toHaveBeenCalled()
-
-  const page: unknown = expect.objectContaining({ path: "project/changelog.en-US.mdx" })
-
-  expect(vi.mocked(DocsContent).mock.calls[0]?.[0]).toStrictEqual({
-    page,
-    toc: [{ depth: 3, title: "Monday, November 30", url: "#2026-11-30" }],
-    tocTitle: changelogPageMessages.allDays,
+    expect(sidebar().getByRole("link", { name: `Install ${locale}` })).toHaveAttribute("href", href)
   })
 
-  router.options.context.queryClient.clear()
+  it.each(["/docs/missing", `${CHANGELOG.INDEX}/2026-11-31`])(
+    "shows the missing page %s as the not-found page in the docs' content landmark",
+    async (path) => {
+      await renderPage({ path })
+
+      expect(screen.getByRole("main")).toHaveAttribute("id", ELEMENT_IDS.DOCS_CONTENT)
+      expect(within(screen.getByRole("main")).getByRole("heading", { level: 1, name: notFoundMessages.title })).toBeVisible()
+      expect(screen.queryByText("Compiled MDX body")).toBeNull()
+      expect(document.querySelector("meta[name=robots]")).toHaveAttribute("content", SEO.ROBOTS.NOINDEX)
+    },
+  )
 })
 
-it("shows the address of a day the changelog never had as the docs' not-found page", async () => {
-  const router = createDocsRouter({ href: `${ROUTES.DOCS.PROJECT.CHANGELOG.INDEX}/2026-11-31`, layout: () => LAYOUT_DATA })
-  renderDocs(router)
-  await act(() => router.load())
+describe("the documentation while it loads", () => {
+  it("shows the docs-shaped skeleton in place of the layout", async () => {
+    vi.mocked(loadDocsIndex).mockReturnValue(Promise.withResolvers<never>().promise)
+    const { router } = await renderPage({ path: ROUTES.LICENCE })
 
-  expect(screen.getByRole("heading", { level: 1, name: notFoundMessages.title })).toBeInTheDocument()
-  expect(router.state.matches.at(-1)?.status).toBe("notFound")
+    act(() => {
+      void router.navigate({ to: ROUTES.DOCS.INDEX })
+    })
 
-  router.options.context.queryClient.clear()
+    await waitFor(() => {
+      expect(document.querySelector("[aria-busy=true]")).toBeInTheDocument()
+    })
+
+    expect(screen.getByRole("navigation", { name: navigationMessages.ariaLabel })).toBeVisible()
+    expect(screen.queryByText("Compiled MDX body")).toBeNull()
+  })
+
+  it("keeps the docs layout and shows the page skeleton in place of the article while the next docs page loads", async () => {
+    const { router } = await renderPage({ path: ROUTES.DOCS.INDEX })
+    vi.mocked(loadDocsPages).mockReturnValue(Promise.withResolvers<never>().promise)
+
+    act(() => {
+      void router.navigate({ params: { _splat: "getting-started" }, to: "/docs/$" })
+    })
+
+    await waitFor(() => {
+      expect(screen.getByRole("main", { busy: true })).toBeInTheDocument()
+    })
+
+    expect(sidebar().getByRole("link", { name: `Install ${I18N.SUPPORTED_LOCALE.EN_US}` })).toBeVisible()
+    expect(screen.getByText("Compiled MDX body")).not.toBeVisible()
+  })
+})
+
+describe("the changelog", () => {
+  it("shows its first page with the list of every day beside it", async () => {
+    await renderPage({ path: CHANGELOG.INDEX })
+    const days = within(present(screen.getByText(changelogMessages.allDays, { selector: "#nd-toc *" }).closest("nav")))
+
+    expect(screen.getByRole("heading", { level: 1, name: PAGES["project/changelog"].title })).toBeVisible()
+    expect(days.getByRole("link", { name: "Monday, November 30" })).toHaveAttribute("href", "#2026-11-30")
+    expect(days.getByRole("link", { name: "Tuesday, November 24" })).toHaveAttribute("href", `${changelogPagePath(3)}#2026-11-24`)
+  })
+
+  it("shows an older page in the docs layout, with its breadcrumb", async () => {
+    await renderPage({ path: changelogPagePath(2) })
+
+    expect(screen.getByRole("heading", { level: 1, name: "Changelog, page 2" })).toBeVisible()
+    expect(screen.getByText("Changes of page 2")).toBeVisible()
+    expect(sidebar().getByRole("link", { name: `Install ${I18N.SUPPORTED_LOCALE.EN_US}` })).toBeVisible()
+    expect(structuredData()).toHaveTextContent('"@type":"BreadcrumbList"')
+  })
+
+  it("leaves an older page in search results, with its own address and those of the other languages", async () => {
+    const pathname = changelogPagePath(3)
+    const { router } = await renderPage({ locale: I18N.SUPPORTED_LOCALE.PL_PL, path: pathname })
+    const alternate = document.querySelector(`link[rel=alternate][hreflang="${I18N.SUPPORTED_LOCALE.DE_DE}"]`)
+
+    expect(leafMatch(router).meta).not.toContainEqual(expect.objectContaining({ name: "robots" }))
+    expect(document.querySelector("link[rel=canonical]")).toHaveAttribute("href", `${APP_URL}/pl-PL${pathname}`)
+    expect(alternate).toHaveAttribute("href", `${APP_URL}/de-DE${pathname}`)
+  })
+
+  it.each([
+    { day: "2026-11-30", page: 1 },
+    { day: "2026-11-24", page: 3 },
+  ])("sends the page $day had to that day on page $page, which holds it now", async ({ day, page }) => {
+    const { router } = await renderPage({ path: `${CHANGELOG.INDEX}/${day}` })
+
+    expect(router.state.location.pathname).toBe(changelogPagePath(page))
+    expect(router.state.location.hash).toBe(day)
+  })
 })

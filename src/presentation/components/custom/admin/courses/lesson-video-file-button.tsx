@@ -4,9 +4,9 @@ import { getRouteApi } from "@tanstack/react-router"
 import { Upload } from "lucide-react"
 import { FileTrigger } from "react-aria-components"
 
-import { VIDEO_UPLOAD_ACCEPTED_TYPES } from "~/src/modules/video-upload/video-upload.constants"
+import { VIDEO_UPLOAD } from "~/src/modules/video-upload/video-upload.constants"
 
-import { useVideoUpload } from "~/src/hooks/use-video-upload"
+import { useVideoUpload } from "~/src/hooks/courses/use-video-upload"
 
 import { chosenFile } from "~/src/lib/files/chosen-file"
 
@@ -21,7 +21,7 @@ export const LessonVideoFileButton = ({ children }: Readonly<PropsWithChildren>)
 
   return (
     <FileTrigger
-      acceptedFileTypes={VIDEO_UPLOAD_ACCEPTED_TYPES}
+      acceptedFileTypes={VIDEO_UPLOAD.ACCEPTED_TYPES}
       onSelect={(files) => {
         const file = chosenFile(files)
         if (file) {

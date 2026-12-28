@@ -19,23 +19,27 @@ Lege die Arbeit in eine Funktion ohne Argumente, neben den Code, zu dem sie geh�
 Der Worker lädt `workers.scheduled-tasks.ts` bei jedem Kaltstart, und der Build schlägt fehl, wenn dieser Start Drizzle oder das Resend-SDK enthält. Miss deshalb zuerst, wenn eine Aufgabe eines davon braucht ([Den Startgraphen des Workers klein halten](/docs/conventions/performance/worker#keep-the-workers-boot-graph-small)). Importiere die Funktion am Anfang der Datei und füge `SCHEDULED_TASKS` ein Element hinzu:
 
 ```ts title="src/integrations/cloudflare-workers/workers.scheduled-tasks.ts"
-  { run: refreshStarCount, schedule: REFRESH_SCHEDULE },
+  { run: refreshStarCount, schedule: SCHEDULE.REFRESH.CRON },
 ```
 
 Aufgaben mit demselben Zeitplan laufen gleichzeitig. Schlägt eine fehl, laufen die anderen trotzdem zu Ende, und der Lauf schlägt dann fehl.
 
 ## 3. Zeitplan festlegen
 
-`REFRESH_SCHEDULE` passt zu einer Aufgabe, der derselbe Abstand genügt (<RepositoryFact name="refreshScheduleHours" unit="hour" />). Für einen anderen Rhythmus lege daneben in `src/modules/_core/constants/schedule.ts` eine Konstante an:
+`SCHEDULE.REFRESH` passt zu einer Aufgabe, der derselbe Abstand genügt (<RepositoryFact name="refreshScheduleHours" unit="hour" />). Für einen anderen Rhythmus lege daneben in `src/modules/_core/constants/schedule.ts` eine Konstante an:
 
 ```ts title="src/modules/_core/constants/schedule.ts"
-export const REFRESH_SCHEDULE = `0 */${REFRESH_SCHEDULE_HOURS} * * *`
+const REFRESH_HOURS = 1
+
+export const SCHEDULE = {
+  REFRESH: { CRON: `0 */${REFRESH_HOURS} * * *`, HOURS: REFRESH_HOURS },
+} as const
 ```
 
 Trage sie dann unter `triggers` in `cloudflare.config.ts` ein; diese Datei prüft ein Mensch ([Berechtigungen und menschliche Prüfung](/docs/agents/human-review)):
 
 ```ts title="cloudflare.config.ts"
-  triggers: [triggers.scheduled({ schedule: REFRESH_SCHEDULE })],
+  triggers: [triggers.scheduled({ schedule: SCHEDULE.REFRESH.CRON })],
 ```
 
 Cloudflare liest einen Zeitplan in UTC, und ein geänderter kann bis zu 15 Minuten brauchen, bis er jeden Standort erreicht. Eine Aufgabe, deren Zeitplan kein Trigger nennt, läuft nie.

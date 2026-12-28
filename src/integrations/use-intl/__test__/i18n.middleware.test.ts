@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { parseLocaleCookie, resolveLocale } from "~/src/integrations/use-intl/i18n.middleware"
+import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
 
 import { createCookieHeader } from "~/src/lib/testing/lib/test-request"
 
@@ -51,7 +52,7 @@ describe("locale resolution request boundary", () => {
     (accept) => {
       const request = new Request("https://example.com/pl-PL/docs", { headers: { accept } })
 
-      expect(resolveLocale(request)).toStrictEqual({ setCookie: { name: I18N.COOKIE_NAME, value: "pl-PL" } })
+      expect(resolveLocale(request)).toStrictEqual({ setCookie: { name: I18N.COOKIE_NAME, value: I18N.SUPPORTED_LOCALE.PL_PL } })
     },
   )
 
@@ -80,9 +81,15 @@ describe("locale resolution request boundary", () => {
     const { redirect } = resolveLocale(request)
 
     expect([redirect?.status, redirect?.headers.get("location")]).toStrictEqual([
-      HTTP_STATUS.PERMANENT_REDIRECT,
+      HTTP.STATUS.PERMANENT_REDIRECT,
       `https://example.com${canonical}?ref=feed`,
     ])
+  })
+
+  it.each(I18N.SUPPORTED_LOCALES)("redirects the short address of %s to its own", (locale) => {
+    const { redirect } = resolveLocale(new Request(`https://example.com/${new Intl.Locale(locale).language}${ROUTES.REFUNDS}`))
+
+    expect(redirect?.headers.get("location")).toBe(`https://example.com${localizePathname({ locale, pathname: ROUTES.REFUNDS })}`)
   })
 
   it("keeps the root address as it is", () => {
@@ -92,10 +99,10 @@ describe("locale resolution request boundary", () => {
   it.each(["GET", "HEAD"])("preserves headerless %s document requests and canonical redirects", (method) => {
     const response = resolveLocale(new Request("https://example.com/pl/docs?query=one", { method }))
 
-    expect(response.redirect?.status).toBe(HTTP_STATUS.PERMANENT_REDIRECT)
+    expect(response.redirect?.status).toBe(HTTP.STATUS.PERMANENT_REDIRECT)
     expect(response.redirect?.headers.get("location")).toBe("https://example.com/pl-PL/docs?query=one")
     expect(resolveLocale(new Request("https://example.com/pl-PL/docs", { method }))).toStrictEqual({
-      setCookie: { name: I18N.COOKIE_NAME, value: "pl-PL" },
+      setCookie: { name: I18N.COOKIE_NAME, value: I18N.SUPPORTED_LOCALE.PL_PL },
     })
   })
 
@@ -134,13 +141,16 @@ describe("locale resolution request boundary", () => {
 
 describe("locale cookie", () => {
   it("reads a supported locale from the locale cookie", () => {
-    expect(parseLocaleCookie(createCookieHeader({ name: I18N.COOKIE_NAME, value: "pl-PL" }))).toBe("pl-PL")
+    expect(parseLocaleCookie(createCookieHeader({ name: I18N.COOKIE_NAME, value: I18N.SUPPORTED_LOCALE.PL_PL }))).toBe(
+      I18N.SUPPORTED_LOCALE.PL_PL,
+    )
   })
 
-  it.each([null, createCookieHeader({ name: I18N.COOKIE_NAME, value: "invalid" }), createCookieHeader({ name: "other", value: "pl-PL" })])(
-    "ignores a missing or unsupported locale cookie: %j",
-    (cookie) => {
-      expect(parseLocaleCookie(cookie)).toBeUndefined()
-    },
-  )
+  it.each([
+    null,
+    createCookieHeader({ name: I18N.COOKIE_NAME, value: "invalid" }),
+    createCookieHeader({ name: "other", value: I18N.SUPPORTED_LOCALE.PL_PL }),
+  ])("ignores a missing or unsupported locale cookie: %j", (cookie) => {
+    expect(parseLocaleCookie(cookie)).toBeUndefined()
+  })
 })

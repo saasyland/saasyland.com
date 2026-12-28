@@ -2,7 +2,7 @@ import { getRequest } from "@tanstack/react-start/server"
 import { render, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { POST_COMPONENTS } from "~/src/integrations/fumadocs/fumadocs.constants"
+import { FUMADOCS } from "~/src/integrations/fumadocs/fumadocs.constants"
 
 import { mdxComponents } from "~/src/presentation/components/custom/mdx/mdx-components"
 
@@ -14,7 +14,7 @@ const { a: Anchor, Card, code: Code, li: ListItem, pre: Pre } = mdxComponents
 
 describe("MDX components", () => {
   it("renders every component a blog post may use", () => {
-    expect(Object.keys(mdxComponents)).toStrictEqual(expect.arrayContaining([...POST_COMPONENTS]))
+    expect(Object.keys(mdxComponents)).toStrictEqual(expect.arrayContaining([...FUMADOCS.POST_COMPONENTS]))
   })
 
   it.each([

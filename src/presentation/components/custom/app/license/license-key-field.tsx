@@ -3,7 +3,7 @@ import { type JSX, useState } from "react"
 import { Eye, EyeOff } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { maskLicenseKey } from "~/src/modules/license/license.key-mask"
+import { maskLicenseKey } from "~/src/modules/license/license.utils"
 
 import { Toggle } from "~/src/presentation/components/shadcn/toggle"
 

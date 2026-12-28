@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { Plus, Upload } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { useEditorLesson } from "~/src/hooks/use-editor-lesson"
+import { useEditorLesson } from "~/src/hooks/courses/use-editor-lesson"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"

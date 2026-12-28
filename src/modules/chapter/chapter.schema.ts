@@ -3,7 +3,7 @@ import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core"
 
 import { timestamps } from "~/src/integrations/drizzle-orm/drizzle.columns"
 
-import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
+import type { LocalizedText } from "~/src/modules/_core/types/localized-text"
 import { course } from "~/src/modules/course/course.schema"
 
 export const chapter = sqliteTable(
@@ -15,10 +15,10 @@ export const chapter = sqliteTable(
     id: text("id").primaryKey(),
     position: integer("position").notNull().default(0),
     summary: text("summary", { mode: "json" })
-      .$type<LocalizedText>()
+      .$type<LocalizedText["localizedText"]>()
       .notNull()
       .default(sql`'{}'`),
-    title: text("title", { mode: "json" }).$type<LocalizedText>().notNull(),
+    title: text("title", { mode: "json" }).$type<LocalizedText["localizedText"]>().notNull(),
     ...timestamps(),
   },
   (table) => [index("chapter_course_position_idx").on(table.courseId, table.position)],

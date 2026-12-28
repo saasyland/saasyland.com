@@ -1,268 +1,95 @@
-import { Profiler, type ProfilerOnRenderCallback, Suspense } from "react"
+import { QueryClientProvider } from "@tanstack/react-query"
+import { RouterContextProvider } from "@tanstack/react-router"
+import { act, renderHook } from "@testing-library/react"
+import { useMessages } from "use-intl/react"
+import { describe, expect, it, vi } from "vite-plus/test"
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { Outlet, RouterProvider, createMemoryHistory, createRootRoute, createRoute, createRouter } from "@tanstack/react-router"
-import { act, render, screen } from "@testing-library/react"
-import userEvent from "@testing-library/user-event"
-import { useFormatter } from "use-intl/react"
-import { expect, it, vi } from "vite-plus/test"
-
-import { MessageProbe } from "~/src/providers/__test__/fixtures/message-probe"
-import { RerenderingPage } from "~/src/providers/__test__/fixtures/rerendering-page"
 import { TranslationsProvider } from "~/src/providers/translations-provider"
 
-import { SessionZone } from "~/src/integrations/better-auth/__test__/fixtures/auth.session-zone"
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
-import { ROOT_NAMESPACES, messagesQueryOptions, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { buildMessageTree } from "~/src/integrations/use-intl/i18n.tree"
+import { getTestNamespace } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { combineMessages } from "~/src/integrations/use-intl/i18n.messages"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-import { renderWithRouter } from "~/src/lib/testing/lib/render"
+import { seedApp } from "~/src/routes/__test__/data/app-pages"
 
-import errorsGlobalMessages from "~/messages/en-US/errors.global.json"
-import pagesLandingMessages from "~/messages/en-US/pages.landing.json"
+import { useFormat } from "~/src/hooks/intl/use-format"
+
+import { openPage } from "~/src/lib/testing/lib/page"
+
 import { ROUTES } from "~/src/routes"
 
-vi.mock(import("~/src/integrations/use-intl/i18n.tree"), async (importOriginal) => {
-  const actual = await importOriginal()
+const TIMEZONE = "America/Los_Angeles"
+const ACTIVATED_AT = "2025-01-01T12:00:00.000Z"
+const PUBLISHED_ON = "2026-11-14"
 
-  return { ...actual, buildMessageTree: vi.fn<typeof actual.buildMessageTree>(actual.buildMessageTree) }
-})
+const messagesOf = (namespaces: readonly string[]) =>
+  combineMessages({
+    files: namespaces.map((namespace) => ({ messages: getTestNamespace({ locale: I18N.DEFAULT_LOCALE, namespace }), namespace })),
+  })
 
-const LOS_ANGELES = "America/Los_Angeles"
-const WARSAW = "Europe/Warsaw"
+const renderTranslations = (router: Awaited<ReturnType<typeof openPage>>) =>
+  renderHook(
+    () => {
+      const format = useFormat()
 
-const ACTIVATED_AT = new Date("2025-01-01T12:00:00Z")
-const PUBLISHED_ON = new Date("2026-11-14")
-const PENDING = "pending"
-
-const DateProbe = () => {
-  const format = useFormatter()
-
-  return (
-    <>
-      <p data-testid="instant">{`${format.dateTime(ACTIVATED_AT, "date")}, ${format.dateTime(ACTIVATED_AT, "time")}`}</p>
-      <p data-testid="calendar-date">{format.dateTime(PUBLISHED_ON, "calendarDate")}</p>
-    </>
+      return {
+        calendarDate: format.date({ format: I18N.FORMATS.dateTime.calendarDate, value: PUBLISHED_ON }),
+        instant: format.date({ value: ACTIVATED_AT }),
+        messages: useMessages(),
+      }
+    },
+    {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={router.options.context.queryClient}>
+          <RouterContextProvider router={router}>
+            <TranslationsProvider>{children}</TranslationsProvider>
+          </RouterContextProvider>
+        </QueryClientProvider>
+      ),
+    },
   )
-}
 
-const loadNamespaces = ({
-  namespaces = ROOT_NAMESPACES,
-  queryClient,
-}: {
-  readonly namespaces?: readonly string[]
-  readonly queryClient: QueryClient
-}) => act(() => preloadNamespaces({ locale: I18N.DEFAULT_LOCALE, namespaces, queryClient }))
+describe(TranslationsProvider, () => {
+  it("gives the site's messages and those of the page, and the same object until the visitor opens a page with others", async () => {
+    const router = await openPage({ path: ROUTES.TERMS })
+    const { result, rerender } = renderTranslations(router)
+    const { messages } = result.current
 
-const renderDates = async () => {
-  const queryClient = new QueryClient()
-  await preloadNamespaces({ locale: I18N.DEFAULT_LOCALE, namespaces: ROOT_NAMESPACES, queryClient })
+    expect(messages).toMatchObject(messagesOf([...I18N.ROOT_NAMESPACES, NAMESPACES.PAGES.LEGAL.TERMS]))
 
-  return renderWithRouter({
-    queryClient,
-    ui: (
-      <Suspense fallback={PENDING}>
-        <TranslationsProvider>
-          <DateProbe />
-        </TranslationsProvider>
-      </Suspense>
-    ),
-  })
-}
+    rerender()
 
-it("loads shared translations through React Query before rendering consumers", async () => {
-  const { queryClient } = renderWithRouter({
-    ui: (
-      <Suspense fallback={PENDING}>
-        <TranslationsProvider>
-          <MessageProbe message="errors.global.title" />
-        </TranslationsProvider>
-      </Suspense>
-    ),
+    expect(result.current.messages).toBe(messages)
+
+    await act(() => router.navigate({ to: ROUTES.WITHDRAWAL }))
+
+    expect(result.current.messages).toMatchObject(messagesOf([NAMESPACES.PAGES.WITHDRAWAL]))
   })
 
-  expect(screen.getByText(PENDING)).toBeInTheDocument()
-  expect(screen.queryByText(errorsGlobalMessages.title)).toBeNull()
+  it("writes dates in the time zone of the account on its own pages, calendar dates on their day, and in UTC again elsewhere", async () => {
+    vi.spyOn(getCurrentSessionQuery, "queryFn").mockResolvedValue(createAuthSessionFixture({ timezone: TIMEZONE }))
+    const router = await openPage({ account: { timezone: TIMEZONE }, path: ROUTES.APP.SETTINGS.INDEX, seed: seedApp })
+    const { result } = renderTranslations(router)
 
-  await loadNamespaces({ queryClient })
+    expect(result.current).toMatchObject({ calendarDate: "Nov 14, 2026", instant: "Jan 1, 2025, 4:00 AM PST" })
 
-  expect(screen.getByText(errorsGlobalMessages.title)).toBeInTheDocument()
-  expect(queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: "errors.global" }).queryKey)).toStrictEqual(
-    errorsGlobalMessages,
-  )
-})
+    await act(() => router.navigate({ to: ROUTES.PRIVACY }))
 
-it("adds the namespaces declared by matched routes to the shared translations", async () => {
-  const root = createRootRoute({
-    component: () => (
-      <Suspense fallback={PENDING}>
-        <TranslationsProvider>
-          <MessageProbe message="errors.global.title" />
-          <Outlet />
-        </TranslationsProvider>
-      </Suspense>
-    ),
-  })
-  const landing = createRoute({
-    component: () => <MessageProbe message="pages.landing.metadata.title" />,
-    getParentRoute: () => root,
-    path: "/landing",
-    staticData: { namespaces: ["pages.landing"] },
-  })
-  const router = createRouter({ history: createMemoryHistory({ initialEntries: ["/landing"] }), routeTree: root.addChildren([landing]) })
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  render(
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  )
-  await act(() => router.load())
-
-  await loadNamespaces({ namespaces: [...ROOT_NAMESPACES, "pages.landing"], queryClient })
-
-  expect(screen.getByText(pagesLandingMessages.metadata.title)).toBeInTheDocument()
-  expect(screen.getByText(errorsGlobalMessages.title)).toBeInTheDocument()
-  expect(queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: "pages.landing" }).queryKey)).toStrictEqual(
-    pagesLandingMessages,
-  )
-})
-
-it("formats dates in UTC for a visitor nobody has signed in as, and keeps calendar dates on their day", async () => {
-  await renderDates()
-
-  expect(screen.getByTestId("instant")).toHaveTextContent("Jan 1, 2025, 12:00 PM UTC")
-  expect(screen.getByTestId("calendar-date")).toHaveTextContent("Nov 14, 2026")
-})
-
-it("formats dates in the time zone a route's guard gives, with its label, until the visitor leaves that route", async () => {
-  const root = createRootRoute({
-    component: () => (
-      <Suspense fallback={PENDING}>
-        <TranslationsProvider>
-          <DateProbe />
-        </TranslationsProvider>
-      </Suspense>
-    ),
-  })
-  const workspace = createRoute({
-    beforeLoad: () => ({ timeZone: LOS_ANGELES }),
-    getParentRoute: () => root,
-    path: ROUTES.APP.INDEX,
-  })
-  const settings = createRoute({ getParentRoute: () => workspace, path: "/settings" })
-  const home = createRoute({ getParentRoute: () => root, path: ROUTES.HOME })
-  const router = createRouter({
-    history: createMemoryHistory({ initialEntries: [ROUTES.APP.SETTINGS.INDEX] }),
-    routeTree: root.addChildren([home, workspace.addChildren([settings])]),
-  })
-  const queryClient = new QueryClient()
-  await preloadNamespaces({ locale: I18N.DEFAULT_LOCALE, namespaces: ROOT_NAMESPACES, queryClient })
-  render(
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  )
-  await act(() => router.load())
-
-  expect(screen.getByTestId("instant")).toHaveTextContent("Jan 1, 2025, 4:00 AM PST")
-  expect(screen.getByTestId("calendar-date")).toHaveTextContent("Nov 14, 2026")
-
-  await act(() => router.navigate({ to: ROUTES.HOME }))
-
-  expect(screen.getByTestId("instant")).toHaveTextContent("Jan 1, 2025, 12:00 PM UTC")
-})
-
-it("keeps formatting in UTC when a session in another time zone arrives after the page hydrated", async () => {
-  const queryClient = new QueryClient()
-  await preloadNamespaces({ locale: I18N.DEFAULT_LOCALE, namespaces: ROOT_NAMESPACES, queryClient })
-  renderWithRouter({
-    queryClient,
-    ui: (
-      <Suspense fallback={PENDING}>
-        <TranslationsProvider>
-          <DateProbe />
-          <SessionZone />
-        </TranslationsProvider>
-      </Suspense>
-    ),
-  })
-  const session = createAuthSessionFixture()
-
-  act(() => {
-    queryClient.setQueryData(getCurrentSessionQuery.queryKey, { ...session, user: { ...session.user, timezone: WARSAW } })
+    expect(result.current).toMatchObject({ calendarDate: "Nov 14, 2026", instant: "Jan 1, 2025, 12:00 PM UTC" })
   })
 
-  await expect(screen.findByText(WARSAW)).resolves.toBeInTheDocument()
-  expect(screen.getByTestId("instant")).toHaveTextContent("Jan 1, 2025, 12:00 PM UTC")
-})
+  it("keeps the dates of a page anyone can open in UTC when a session in another time zone arrives later", async () => {
+    const router = await openPage({ path: ROUTES.PRIVACY })
+    const { result } = renderTranslations(router)
 
-it("builds its message tree once, not again on every render with the same namespaces", async () => {
-  const queryClient = new QueryClient()
-  await preloadNamespaces({ locale: I18N.DEFAULT_LOCALE, namespaces: ROOT_NAMESPACES, queryClient })
-  renderWithRouter({ queryClient, ui: <RerenderingPage /> })
-  const user = userEvent.setup({ delay: null })
-  const builds = vi.mocked(buildMessageTree).mock.calls.length
+    act(() => {
+      router.options.context.queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ timezone: TIMEZONE }))
+    })
 
-  await user.click(screen.getByRole("button", { name: "0" }))
-  await user.click(screen.getByRole("button", { name: "1" }))
-
-  expect(screen.getByRole("button", { name: "2" })).toBeInTheDocument()
-  expect(buildMessageTree).toHaveBeenCalledTimes(builds)
-})
-
-it("renders again when navigation changes the namespaces its routes declare, and not on any other navigation", async () => {
-  const renders = vi.fn<ProfilerOnRenderCallback>()
-  const root = createRootRoute({ component: Outlet })
-  const privacy = createRoute({ component: () => <h1>Privacy</h1>, getParentRoute: () => root, path: ROUTES.PRIVACY })
-  const terms = createRoute({ component: () => <h1>Terms</h1>, getParentRoute: () => root, path: ROUTES.TERMS })
-  const home = createRoute({
-    component: () => <h1>Home</h1>,
-    getParentRoute: () => root,
-    path: ROUTES.HOME,
-    staticData: { namespaces: ["pages.landing"] },
+    expect(result.current.instant).toBe("Jan 1, 2025, 12:00 PM UTC")
   })
-  const router = createRouter({
-    InnerWrap: ({ children }) => (
-      <>
-        <Profiler id="translations" onRender={renders}>
-          <TranslationsProvider>
-            <MessageProbe message="errors.global.title" />
-          </TranslationsProvider>
-        </Profiler>
-        {children}
-      </>
-    ),
-
-    history: createMemoryHistory({ initialEntries: [ROUTES.PRIVACY] }),
-    routeTree: root.addChildren([privacy, terms, home]),
-  })
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  await preloadNamespaces({ locale: I18N.DEFAULT_LOCALE, namespaces: [...ROOT_NAMESPACES, "pages.landing"], queryClient })
-  render(
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  )
-  await act(() => router.load())
-  renders.mockClear()
-
-  await act(() => router.navigate({ to: ROUTES.TERMS }))
-
-  expect(screen.getByRole("heading", { name: "Terms" })).toBeInTheDocument()
-  expect(renders).not.toHaveBeenCalled()
-
-  await act(() => router.navigate({ to: ROUTES.HOME }))
-
-  expect(screen.getByRole("heading", { name: "Home" })).toBeInTheDocument()
-  expect(renders).toHaveBeenCalledWith(
-    "translations",
-    "update",
-    expect.any(Number),
-    expect.any(Number),
-    expect.any(Number),
-    expect.any(Number),
-  )
 })

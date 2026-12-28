@@ -2,17 +2,16 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { COURSE_ICONS } from "~/src/modules/course/course.constants"
+import type { Form } from "~/src/integrations/tanstack-form/form.types"
+
+import { COURSE } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 
 import { OptionField } from "~/src/presentation/components/custom/admin/option-field"
 import { CourseGlyph } from "~/src/presentation/components/custom/courses/course-glyph"
 
 interface CourseIconFieldProps {
-  readonly field: {
-    readonly handleChange: (icon: Course["select"]["icon"]) => void
-    readonly state: { readonly value: Course["select"]["icon"] }
-  }
+  readonly field: Form<Course["select"]["icon"]>["choiceField"]
 }
 
 export const CourseIconField = ({ field }: CourseIconFieldProps): JSX.Element => {
@@ -20,9 +19,7 @@ export const CourseIconField = ({ field }: CourseIconFieldProps): JSX.Element =>
 
   return (
     <div className="flex items-end gap-2">
-      <OptionField label={t("icon")} onChange={field.handleChange} options={COURSE_ICONS} value={field.state.value}>
-        {(icon) => t(`icons.${icon}`)}
-      </OptionField>
+      <OptionField field={field} label={t("icon")} options={COURSE.ICONS.map((id) => ({ id, label: t(`icons.${id}`) }))} />
       <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-muted/40">
         <CourseGlyph icon={field.state.value} className="size-4 text-foreground" />
       </span>

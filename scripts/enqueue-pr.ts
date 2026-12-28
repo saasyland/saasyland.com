@@ -1,44 +1,37 @@
 import { execFileSync } from "node:child_process"
 import process from "node:process"
-import * as zod from "zod"
+import type * as zod from "zod"
 
-import { GITHUB_CHECK_CONCLUSION, GITHUB_MAIN_BRANCH } from "~/src/integrations/github/github.constants"
+import { GITHUB } from "~/src/integrations/github/github.constants"
 
-import { commitHashSchema } from "~/src/lib/ci/commit-checks"
+import { CI } from "~/src/modules/_core/constants/ci"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import { ciZodSchemas } from "~/src/modules/_core/zod/ci"
+
 import { githubApi } from "~/src/lib/ci/github-api"
 import { attemptAsync } from "~/src/lib/errors/result"
 import { decoratedSubject, subjectProblems } from "~/src/lib/git-hooks/commit-rules"
-import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, runProgramAsync, scriptArguments, systemExecutable } from "~/src/lib/programs/executables"
+import { runProgramAsync, scriptArguments, systemExecutable } from "~/src/lib/programs/executables"
 
-export const WHOLE_JOURNEY = "Journey (all)"
+import { scriptsZodSchemas } from "~/scripts/scripts.zod"
 
 const JOURNEY_DOCS = "content/docs/testing/journey-suite.en-US.mdx#when-the-journey-fails"
 
-const argumentsSchema = zod.tuple([zod.string().regex(/^[1-9]\d*$/u)])
-const pullRequestSchema = zod.object({ headRefName: zod.string(), headRefOid: commitHashSchema, title: zod.string() })
-const journeySchema = zod.object({
-  conclusion: zod.string(),
-  display_title: zod.string(),
-  html_url: zod.url(),
-  run_started_at: zod.iso.datetime(),
-})
-const journeysSchema = zod.object({ workflow_runs: zod.array(journeySchema) })
-
 const gh = (args: readonly string[]): string =>
-  execFileSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GH }), args, { encoding: "utf8" }).trim()
+  execFileSync(systemExecutable({ name: PROGRAMS.SYSTEM.GH }), args, { encoding: "utf8" }).trim()
 
 export const squashTitle = (title: string): string => decoratedSubject(title.trim())
 
-const wholeJourneys = async (filter: string): Promise<zod.infer<typeof journeySchema>[]> => {
+const wholeJourneys = async (filter: string): Promise<zod.infer<typeof scriptsZodSchemas.journey>[]> => {
   const listed = await attemptAsync(async () =>
-    journeysSchema.parse(
+    scriptsZodSchemas.journeys.parse(
       await githubApi([`repos/{owner}/{repo}/actions/workflows/journey.yml/runs?${filter}&status=completed&per_page=100`]),
     ),
   )
 
   if (listed.ok) {
     return listed.value.workflow_runs
-      .filter((run) => run.display_title === WHOLE_JOURNEY)
+      .filter((run) => run.display_title === CI.JOURNEY.ALL_CHECKS)
       .toSorted((first, second) => second.run_started_at.localeCompare(first.run_started_at))
   }
 
@@ -47,48 +40,39 @@ const wholeJourneys = async (filter: string): Promise<zod.infer<typeof journeySc
   })
 }
 
-const failedJourneyOnMain = async (): Promise<string> => {
-  const [newest] = await wholeJourneys(`branch=${GITHUB_MAIN_BRANCH}`)
-
-  if (!newest || newest.conclusion === GITHUB_CHECK_CONCLUSION.SUCCESS) {
-    return ""
-  }
-
-  return newest.html_url
-}
-
 const isRepaired = async (commit: string): Promise<boolean> => {
   const [newest] = await wholeJourneys(`head_sha=${commit}`)
 
-  return newest?.conclusion === GITHUB_CHECK_CONCLUSION.SUCCESS
+  return newest?.conclusion === GITHUB.CHECK.CONCLUSION.SUCCESS
 }
 
 const refuse = (reason: string): void => {
   process.stderr.write(`${reason}\n`)
-  process.exitCode = FAILURE_EXIT_CODE
+  process.exitCode = PROGRAMS.EXIT_CODE.FAILURE
 }
 
 export const enqueuePr = async (): Promise<void> => {
-  const [pullRequest] = argumentsSchema.parse(scriptArguments())
-  const { headRefName, headRefOid, title } = pullRequestSchema.parse(
+  const [pullRequest] = ciZodSchemas.pullRequestArguments.parse(scriptArguments())
+  const { headRefName, headRefOid, title } = scriptsZodSchemas.pullRequest.parse(
     JSON.parse(gh(["pr", "view", pullRequest, "--json", "headRefName,headRefOid,title"])),
   )
-  const problems = subjectProblems(title.trim()).join("\n")
+  const problems = subjectProblems(title.trim())
+  const [problem] = problems
 
-  if (problems !== "") {
-    refuse(`Pull request #${pullRequest} needs a conventional title:\n${problems}`)
+  if (problem) {
+    refuse(`Pull request #${pullRequest} needs a conventional title:\n${problems.join("\n")}`)
 
     return
   }
 
-  const failedJourney = await failedJourneyOnMain()
+  const [journey] = await wholeJourneys(`branch=${GITHUB.MAIN_BRANCH}`)
 
-  if (failedJourney !== "" && !(await isRepaired(headRefOid))) {
+  if (journey && journey.conclusion !== GITHUB.CHECK.CONCLUSION.SUCCESS && !(await isRepaired(headRefOid))) {
     refuse(
       [
-        `#${pullRequest} was not queued: the newest whole journey on ${GITHUB_MAIN_BRANCH} did not pass.`,
-        failedJourney,
-        `If the cause is gone, run the journey on ${GITHUB_MAIN_BRANCH} again: gh workflow run journey.yml --ref ${GITHUB_MAIN_BRANCH} -f journey=all`,
+        `#${pullRequest} was not queued: the newest whole journey on ${GITHUB.MAIN_BRANCH} did not pass.`,
+        journey.html_url,
+        `If the cause is gone, run the journey on ${GITHUB.MAIN_BRANCH} again: gh workflow run journey.yml --ref ${GITHUB.MAIN_BRANCH} -f journey=all`,
         `If #${pullRequest} repairs the journey, run it on that branch: gh workflow run journey.yml --ref ${headRefName} -f journey=all`,
         `Run this command again once the journey has passed. See ${JOURNEY_DOCS}`,
       ].join("\n"),

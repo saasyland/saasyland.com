@@ -3,10 +3,9 @@ import type { JSX } from "react"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
+import { CLI } from "~/src/modules/_core/constants/cli"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
-
-import { CLI_GENERATION_VALUES } from "~/src/data/cli"
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { CtaLink } from "~/src/presentation/components/custom/navigation/cta-link"
 
@@ -20,11 +19,11 @@ export const PostCta = (): JSX.Element => {
       <p className="text-label text-muted-foreground uppercase">{t("label")}</p>
       <h2 className="mt-3 max-w-[26ch] text-title text-balance text-foreground">{t("title")}</h2>
       <p className="mt-3 max-w-[64ch] text-body-sm text-pretty text-muted-foreground">
-        {t("body", { ...REPOSITORY_FACTS, ...CLI_GENERATION_VALUES })}
+        {t("body", { ...REPOSITORY_FACTS, ...CLI.GENERATION_VALUES })}
       </p>
 
       <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-4">
-        <CtaLink variant="primary" hash={MARKETING_SECTION_IDS.PRICING} to={ROUTES.HOME}>
+        <CtaLink variant="primary" hash={ELEMENT_IDS.MARKETING_SECTION.PRICING} to={ROUTES.HOME}>
           {t("primary")}
         </CtaLink>
         <CtaLink variant="secondary" to={ROUTES.DOCS.INDEX}>

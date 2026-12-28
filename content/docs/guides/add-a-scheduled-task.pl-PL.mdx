@@ -19,23 +19,27 @@ Umieść pracę w funkcji bez argumentów, obok kodu, do którego należy, tak j
 Worker ładuje `workers.scheduled-tasks.ts` przy każdym zimnym starcie, a build kończy się błędem, gdy ten start zawiera Drizzle lub SDK Resend, więc jeśli zadanie potrzebuje jednego z nich, najpierw zmierz jego koszt ([Utrzymuj mały graf startowy Workera](/docs/conventions/performance/worker#keep-the-workers-boot-graph-small)). Zaimportuj funkcję na początku pliku i dodaj element do `SCHEDULED_TASKS`:
 
 ```ts title="src/integrations/cloudflare-workers/workers.scheduled-tasks.ts"
-  { run: refreshStarCount, schedule: REFRESH_SCHEDULE },
+  { run: refreshStarCount, schedule: SCHEDULE.REFRESH.CRON },
 ```
 
 Zadania o tym samym harmonogramie działają jednocześnie. Gdy jedno się nie powiedzie, pozostałe i tak się dokończą, a całe uruchomienie kończy się potem błędem.
 
 ## 3. Nadaj jej harmonogram
 
-`REFRESH_SCHEDULE` pasuje do zadania, któremu wystarczy ten sam odstęp (<RepositoryFact name="refreshScheduleHours" unit="hour" />). Dla innego rytmu dodaj obok stałą w `src/modules/_core/constants/schedule.ts`:
+`SCHEDULE.REFRESH` pasuje do zadania, któremu wystarczy ten sam odstęp (<RepositoryFact name="refreshScheduleHours" unit="hour" />). Dla innego rytmu dodaj obok stałą w `src/modules/_core/constants/schedule.ts`:
 
 ```ts title="src/modules/_core/constants/schedule.ts"
-export const REFRESH_SCHEDULE = `0 */${REFRESH_SCHEDULE_HOURS} * * *`
+const REFRESH_HOURS = 1
+
+export const SCHEDULE = {
+  REFRESH: { CRON: `0 */${REFRESH_HOURS} * * *`, HOURS: REFRESH_HOURS },
+} as const
 ```
 
 Następnie dodaj ją do `triggers` w `cloudflare.config.ts`, którego zmiany sprawdza człowiek ([Uprawnienia i przegląd przez człowieka](/docs/agents/human-review)):
 
 ```ts title="cloudflare.config.ts"
-  triggers: [triggers.scheduled({ schedule: REFRESH_SCHEDULE })],
+  triggers: [triggers.scheduled({ schedule: SCHEDULE.REFRESH.CRON })],
 ```
 
 Cloudflare odczytuje harmonogram w czasie UTC, a zmieniony może docierać do wszystkich lokalizacji nawet 15 minut. Zadanie, którego harmonogramu nie wymienia żaden trigger, nigdy się nie uruchomi.

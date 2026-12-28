@@ -4,10 +4,10 @@ import {
   createAuthSessionFixture,
   createMissingAuthSessionResult,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { stopImpersonatingUserMutation } from "~/src/modules/user/use-cases/stop-impersonating-user"
 
 import { executeMutation } from "~/src/lib/testing/lib/query"
@@ -28,13 +28,13 @@ vi.mock(import("@tanstack/react-start/server"), () => ({
   getRequest: vi.fn<() => Request>(() => new Request("http://127.0.0.1:3000/", { headers: HEADERS })),
 }))
 
-describe("stop-impersonating-user", () => {
+describe("stopImpersonatingUser", () => {
   it("stops the impersonation and answers with the id and name of the impersonated user", async () => {
     getSessionMock.mockReset()
     stopImpersonatingMock.mockReset()
     vi.spyOn(auth.api, "getSession").mockImplementation(getSessionMock)
     vi.spyOn(auth.api, "stopImpersonating").mockImplementation(stopImpersonatingMock)
-    const impersonated = createAuthSessionFixture({ userId: CUSTOMER_ID })
+    const impersonated = createAuthSessionFixture({ id: CUSTOMER_ID })
     getSessionMock.mockResolvedValue(impersonated)
     stopImpersonatingMock.mockResolvedValue({
       session: {
@@ -45,7 +45,7 @@ describe("stop-impersonating-user", () => {
         updatedAt: FIXTURE_DATE,
         userId: ADMIN_USER_ID,
       },
-      user: createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: ADMIN_USER_ID }).user,
+      user: createAuthSessionFixture({ id: ADMIN_USER_ID, role: AUTH.ROLE.ADMIN }).user,
     })
 
     await expect(executeMutation({ options: stopImpersonatingUserMutation, variables: undefined })).resolves.toStrictEqual({

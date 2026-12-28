@@ -1,5 +1,3 @@
-export const OWNER_ONLY = 0o600
-
 const UNQUOTED_VALUE = /^[\w.-]+$/u
 
 export const setVariable = ({

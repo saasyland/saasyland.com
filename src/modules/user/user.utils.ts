@@ -1,27 +1,22 @@
-import { INITIALS_LENGTH, USER_STATUS, type USER_STATUSES } from "~/src/modules/user/user.constants"
+import { USER } from "~/src/modules/user/user.constants"
 import type { User } from "~/src/modules/user/user.types"
 
-export type UserStatus = (typeof USER_STATUSES)[number]
-
-export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerified">): UserStatus => {
+export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerified">): User["status"] => {
   if (row.banned) {
-    return USER_STATUS.BANNED
+    return USER.STATUS.BANNED
   }
 
   if (row.emailVerified) {
-    return USER_STATUS.ACTIVE
+    return USER.STATUS.ACTIVE
   }
 
-  return USER_STATUS.PENDING
+  return USER.STATUS.PENDING
 }
 
 export const getUserInitials = (name: string): string => {
-  const [first = "?", second = ""] = name
-    .trim()
-    .split(/\s+/u)
-    .filter((part) => part !== "")
+  const [first = "?", second] = name.trim().split(/\s+/u).filter(Boolean)
 
-  const initials = second === "" ? first.slice(0, INITIALS_LENGTH) : `${first.charAt(0)}${second.charAt(0)}`
+  const initials = second ? `${first.charAt(0)}${second.charAt(0)}` : first.slice(0, USER.INITIALS_LENGTH)
 
   return initials.toUpperCase()
 }

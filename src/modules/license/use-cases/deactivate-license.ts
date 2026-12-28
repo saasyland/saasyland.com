@@ -9,24 +9,24 @@ import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.m
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { AppError } from "~/src/modules/_core/utils/errors"
-import { LICENSE_MUTATION_KEYS } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import type { License } from "~/src/modules/license/license.types"
 import { licenseZodSchemas } from "~/src/modules/license/license.zod"
-import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
+import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
 
 import { attemptExpected } from "~/src/lib/errors/result"
 
 export const deactivateLicense = createServerFn({ method: "POST" })
-  .middleware([authorized(), withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "deactivate-license" })])
+  .middleware([authorized(), withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: LICENSE.MUTATION_KEYS.DEACTIVATE })])
   .validator((input: License["deactivateLicense"]) => licenseZodSchemas.deactivateLicense.parse(input))
   .handler(async ({ context, data: { activationId } }) => {
     const [row] = await db.select({ key: license.key }).from(license).where(eq(license.userId, context.auth.user.id)).limit(1)
 
-    const key = row?.key ?? ""
-    if (key === "") {
+    const key = row?.key
+    if (!key) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 
@@ -44,5 +44,5 @@ export const deactivateLicense = createServerFn({ method: "POST" })
 
 export const deactivateLicenseMutation = mutationOptions({
   mutationFn: (data: License["deactivateLicense"]) => deactivateLicense({ data }),
-  mutationKey: LICENSE_MUTATION_KEYS.DEACTIVATE,
+  mutationKey: LICENSE.MUTATION_KEYS.DEACTIVATE,
 })

@@ -1,15 +1,14 @@
 import { type SQL, type SQLWrapper, asc, desc, eq, gte, lte, sql } from "drizzle-orm"
 import type * as zod from "zod"
 
-import { CURRENCY_CODES } from "~/src/modules/_core/constants/currency"
-import { FLAG_FILTER, type FlagFilter } from "~/src/modules/_core/constants/pagination"
-import { toMinorUnits } from "~/src/modules/_core/utils/currency"
-import type { dateRangeField, numberRangeField } from "~/src/modules/_core/utils/zod-fields"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
+import { currencyCodes, toMinorUnits } from "~/src/modules/_core/utils/currency"
+import type { fieldsZodSchemas } from "~/src/modules/_core/zod/fields"
 
-type NumberRange = zod.infer<typeof numberRangeField>
+type NumberRange = zod.infer<typeof fieldsZodSchemas.numberRange>
 
 const MINOR_UNITS_PER_MAJOR = JSON.stringify(
-  Object.fromEntries(CURRENCY_CODES.map((code) => [code, toMinorUnits({ amount: 1, currency: code })])),
+  Object.fromEntries(currencyCodes().map((code) => [code, toMinorUnits({ amount: 1, currency: code })])),
 )
 
 export const containsText = ({ column, text }: { readonly column: SQLWrapper; readonly text: string }): SQL =>
@@ -18,23 +17,17 @@ export const containsText = ({ column, text }: { readonly column: SQLWrapper; re
 export const anyTranslationContains = ({ column, text }: { readonly column: SQLWrapper; readonly text: string }): SQL =>
   sql`exists (select 1 from json_each(${column}) where instr(lower(json_each.value), ${text.toLowerCase()}) > 0)`
 
-export const anyContains = ({
-  columns,
-  text = "",
-}: {
-  readonly columns: readonly SQLWrapper[]
-  readonly text: string | undefined
-}): SQL[] => {
-  if (text === "") {
-    return []
+export const anyContains = ({ columns, text }: { readonly columns: readonly SQLWrapper[]; readonly text: string | undefined }): SQL[] => {
+  if (text) {
+    return [
+      sql`(${sql.join(
+        columns.map((column) => containsText({ column, text })),
+        sql` or `,
+      )})`,
+    ]
   }
 
-  return [
-    sql`(${sql.join(
-      columns.map((column) => containsText({ column, text })),
-      sql` or `,
-    )})`,
-  ]
+  return []
 }
 
 export const sortedBy = <Id extends string>({
@@ -45,12 +38,12 @@ export const sortedBy = <Id extends string>({
   readonly sorting: readonly { readonly desc: boolean; readonly id: Id }[]
 }): SQL[] => sorting.map((sort) => (sort.desc ? desc : asc)(columns[sort.id]))
 
-export const equalTo = ({ column, value = "" }: { readonly column: SQLWrapper; readonly value: string | undefined }): SQL[] => {
-  if (value === "") {
-    return []
+export const equalTo = ({ column, value }: { readonly column: SQLWrapper; readonly value: string | undefined }): SQL[] => {
+  if (value) {
+    return [eq(column, value)]
   }
 
-  return [eq(column, value)]
+  return []
 }
 
 export const oneOf = ({ column, values = [] }: { readonly column: SQLWrapper; readonly values: readonly string[] | undefined }): SQL[] => {
@@ -94,7 +87,7 @@ export const withinDates = ({
   range: { from, to } = {},
 }: {
   readonly expression: SQLWrapper
-  readonly range: zod.infer<typeof dateRangeField> | undefined
+  readonly range: zod.infer<typeof fieldsZodSchemas.dateRange> | undefined
 }): SQL[] => [...atLeast({ bound: from, expression }), ...atMost({ bound: to, expression })]
 
 export const withinNumbers = ({
@@ -121,5 +114,10 @@ export const withinAmounts = ({
   ...(Number.isFinite(max) ? [lte(minorUnits, inMinorUnits({ amount: max, currency }))] : []),
 ]
 
-export const flagIs = ({ column, flag }: { readonly column: SQLWrapper; readonly flag: FlagFilter | undefined }): SQL[] =>
-  flag ? [eq(column, flag === FLAG_FILTER.YES)] : []
+export const flagIs = ({
+  column,
+  flag,
+}: {
+  readonly column: SQLWrapper
+  readonly flag: (typeof PAGINATION.FLAG_FILTERS)[number] | undefined
+}): SQL[] => (flag ? [eq(column, flag === PAGINATION.FLAG_FILTER.YES)] : [])

@@ -43,12 +43,12 @@ La función que se pasa a `attempt` contiene solo lo que puede fallar. Lo que si
   const placeBranch = typeof current === "string" ? moveBranch : createBranch
 
   const placed = await attemptExpected({
-    expected: [{ matches: isRefused, reason: POST_SAVE.CONFLICT }],
+    expected: [{ matches: isRefused, reason: GITHUB.POST_SAVE.CONFLICT }],
     run: () => placeBranch({ branch, credentials, sha }),
   })
 
   if (placed.ok) {
-    return { head: sha, outcome: POST_SAVE.SAVED } as const
+    return { head: sha, outcome: GITHUB.POST_SAVE.SAVED } as const
   }
 
   return { outcome: placed.reason } as const
@@ -64,7 +64,7 @@ Donde muchos sitios esperan el mismo fallo, una sola función responde por todos
 Un script, un programa o una prueba abre una carpeta temporal, un archivo, una base de datos o un navegador con `using`, o con `await using` cuando cerrarlo requiere una promesa. JavaScript lo cierra al final del bloque, haya fallado el bloque o no:
 
 ```ts title="e2e/fixtures/buyer.ts"
-export const signUpBuyer = async (origin: string): Promise<Buyer> => {
+export const signUpBuyer = async (origin: string): Promise<E2e["buyer"]> => {
   await using request = await requests.newContext({ baseURL: origin })
 
   return await signUp({ origin, request })
@@ -101,10 +101,10 @@ Así que un error se sigue lanzando donde así se entera de él una librería: T
 
 ## Registrar una vez, en un solo formato [#logging]
 
-Todas las entradas de registro de la aplicación pasan por `logger`, de `src/lib/errors/logger.ts`, y la regla de lint `no-console` prohíbe la consola en el resto del código. `logger.warn` y `logger.info` escriben un evento con sus detalles, y `logger.error` escribe todos los fallos del mismo modo: un evento llamado `<area>.<what>.failed`, los valores que permiten encontrar el registro y el error con su causa y su stack. `LOG_EVENT`, en `src/modules/_core/constants/log-events.ts`, es la única lista de eventos, agrupados por área, y `logger` no acepta ningún otro nombre. Busca el evento en Workers Logs. Los valores vinculados a una consulta fallida se omiten, porque pueden contener datos personales. Solo el código que responde a un fallo lo registra, así que cada uno se registra una vez.
+Todas las entradas de registro de la aplicación pasan por `logger`, de `src/lib/errors/logger.ts`, y la regla de lint `no-console` prohíbe la consola en el resto del código. `logger.warn` y `logger.info` escriben un evento con sus detalles, y `logger.error` escribe todos los fallos del mismo modo: un evento llamado `<area>.<what>.failed`, los valores que permiten encontrar el registro y el error con su causa y su stack. `LOG_EVENT`, en `src/modules/_core/constants/log-event.ts`, es la única lista de eventos, agrupados por área, y `logger` no acepta ningún otro nombre. Busca el evento en Workers Logs. Los valores vinculados a una consulta fallida se omiten, porque pueden contener datos personales. Solo el código que responde a un fallo lo registra, así que cada uno se registra una vez.
 
 ```ts title="src/integrations/cloudflare-analytics-engine/analytics-engine.traffic.ts"
-  .handler(async ({ data }): Promise<Traffic> => {
+  .handler(async ({ data }): Promise<AnalyticsEngine["traffic"]> => {
     const credentials = analyticsCredentials()
     if (!credentials) {
       return { outcome: READ_OUTCOME.UNCONFIGURED }
@@ -127,19 +127,19 @@ Todas las entradas de registro de la aplicación pasan por `logger`, de `src/lib
 ## Lo que lee una persona [#messages]
 
 - Los logs y los mensajes de los errores lanzados son para desarrolladores, así que están en inglés y nunca se traducen ni se muestran.
-- Al navegador solo llega un código. `useErrorMessage()`, de `src/hooks/use-error-message.ts`, lo convierte al idioma del visitante, a partir de `errors.codes` o `auth.errors`. Un código nuevo necesita su mensaje en todos los idiomas.
+- Al navegador solo llega un código. `useErrorMessage()`, de `src/hooks/intl/use-error-message.ts`, lo convierte al idioma del visitante, a partir de `errors.codes` o `auth.errors`. Un código nuevo necesita su mensaje en todos los idiomas.
 - Un formulario, un botón o cualquier otra mutación lo muestra con `toast.error(errorMessage(error))`. Ningún componente muestra `error.message`. Un botón que copia llama a `copyText` de `src/lib/browser/copy-text.ts`, que muestra el éxito o el fallo.
-- Un `Result` contiene el error original, así que ninguna función de servidor devuelve uno. Un rechazo es un `AppError`, que la página muestra como se ha visto arriba. Una respuesta con varios estados indica el suyo en un solo campo, `outcome`, con una constante: `READ_OUTCOME` para lo que un proveedor puede no dar, `POST_SAVE` para una publicación guardada. La página compara ese campo y nunca busca una propiedad que solo tienen algunas respuestas.
+- Un `Result` contiene el error original, así que ninguna función de servidor devuelve uno. Un rechazo es un `AppError`, que la página muestra como se ha visto arriba. Una respuesta con varios estados indica el suyo en un solo campo, `outcome`, con una constante: `READ_OUTCOME` para lo que un proveedor puede no dar, `GITHUB.POST_SAVE` para una publicación guardada. La página compara ese campo y nunca busca una propiedad que solo tienen algunas respuestas.
 
 ## Elegir con un objeto [#choices]
 
 Un `switch` puede compilar aunque le falte un caso. Un objeto que termina en `satisfies Record<Union, …>` no puede:
 
-```ts title="src/modules/_core/utils/time-series.ts"
-const BUCKET_KEY_LENGTHS = {
-  [TIME_BUCKET.DAY]: "YYYY-MM-DD".length,
-  [TIME_BUCKET.MONTH]: "YYYY-MM".length,
-} as const satisfies Record<TimeBucket, number>
+```tsx title="src/presentation/components/custom/data-grid/data-grid-filter-date-range-filter.tsx"
+const PRESET_SPANS = {
+  [TIME_SERIES.BUCKET.DAY]: (days: number) => ({ days }),
+  [TIME_SERIES.BUCKET.MONTH]: (months: number) => ({ months }),
+} as const satisfies Record<TimeSeries["bucket"], (count: number) => DateDuration>
 ```
 
 ## Por qué ninguna librería [#why-no-library]

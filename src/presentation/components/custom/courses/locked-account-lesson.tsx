@@ -4,7 +4,7 @@ import { useLocation } from "@tanstack/react-router"
 import { Lock } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { NOFOLLOW } from "~/src/modules/_core/constants/seo"
+import { SEO } from "~/src/modules/_core/constants/seo"
 
 import { LockedLessonPanel } from "~/src/presentation/components/custom/courses/locked-lesson-panel"
 import { SignInLink } from "~/src/presentation/components/custom/courses/sign-in-link"
@@ -23,7 +23,7 @@ export const LockedAccountLesson = (): JSX.Element => {
   return (
     <LockedLessonPanel body={t("body")} icon={<Lock className="size-4" strokeWidth={2.25} />} title={t("title")}>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
-        <CtaLink variant="primary" rel={NOFOLLOW} search={{ redirect }} to={ROUTES.AUTH.SIGN_UP}>
+        <CtaLink variant="primary" rel={SEO.NOFOLLOW} search={{ redirect }} to={ROUTES.AUTH.SIGN_UP}>
           {t("cta")}
         </CtaLink>
       </div>

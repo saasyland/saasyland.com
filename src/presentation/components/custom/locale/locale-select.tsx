@@ -3,9 +3,9 @@ import type { JSX } from "react"
 import { useLocation } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 import { deLocalizePathname, isSupportedLocale, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { getLocaleName } from "~/src/modules/_core/utils/locale"
 
@@ -39,15 +39,7 @@ export const LocaleSelect = (): JSX.Element => {
       value={currentLocale}
     >
       <SelectTrigger className="h-9 w-full data-[size=default]:h-9">
-        <SelectValue>
-          {({ selectedText }) => {
-            if (selectedText !== "") {
-              return selectedText
-            }
-
-            return getLocaleName(currentLocale)
-          }}
-        </SelectValue>
+        <SelectValue>{({ selectedText }) => (selectedText.length === 0 ? getLocaleName(currentLocale) : selectedText)}</SelectValue>
       </SelectTrigger>
       <SelectContent>
         <SelectGroup>

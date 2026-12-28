@@ -1,7 +1,8 @@
 import { existsSync, globSync, readFileSync, statSync } from "node:fs"
 import { dirname, join, normalize } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
-import * as zod from "zod"
+
+import { repositoryZodSchemas } from "~/src/modules/_core/zod/repository"
 
 import { importSpecifiers, shippedFiles } from "~/src/lib/testing/lib/import-closure"
 
@@ -24,12 +25,12 @@ const RELATIVE = /^\.{1,2}\//u
 const ALIAS = "~/"
 const MODULE_EXTENSIONS = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"] as const
 
-const importSchema = zod.object({ specifier: zod.string() })
-
 const specifiersOf = (file: string): string[] => {
   const source = readFileSync(file, "utf8")
 
-  return SPECIFIER_PATTERNS.flatMap((pattern) => Array.from(source.matchAll(pattern), ({ groups }) => importSchema.parse(groups).specifier))
+  return SPECIFIER_PATTERNS.flatMap((pattern) =>
+    Array.from(source.matchAll(pattern), ({ groups }) => repositoryZodSchemas.importPath.parse(groups).specifier),
+  )
 }
 
 const resolved = ({ file, specifier }: { readonly file: string; readonly specifier: string }): string[] => {

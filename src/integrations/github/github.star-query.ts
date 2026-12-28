@@ -3,11 +3,10 @@ import { createServerFn } from "@tanstack/react-start"
 
 import { readStarCount } from "~/src/integrations/github/github.stars"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { STAR_COUNT } from "~/src/modules/_core/constants/star-count"
 import { AppError } from "~/src/modules/_core/utils/errors"
-
-import { STAR_COUNT_REFRESH_AFTER_MS } from "~/src/data/repository-stars"
 
 import { withRequest } from "~/src/lib/http/with-request"
 
@@ -22,10 +21,10 @@ export const getStarCount = createServerFn({ method: "GET" })
     throw new AppError(ERROR_CODES.NOT_FOUND)
   })
 
-export const starCountStaleTime = (mode: string): number => (mode === ENVIRONMENT.TEST ? Infinity : STAR_COUNT_REFRESH_AFTER_MS)
+export const starCountStaleTime = (mode: string): number => (mode === ENVIRONMENT.NAME.TEST ? Infinity : STAR_COUNT.REFRESH_AFTER_MS)
 
 export const starCountQuery = queryOptions({
-  gcTime: STAR_COUNT_REFRESH_AFTER_MS,
+  gcTime: STAR_COUNT.REFRESH_AFTER_MS,
   meta: { public: true },
   queryFn: () => getStarCount(),
   queryKey: ["github", "stars"],

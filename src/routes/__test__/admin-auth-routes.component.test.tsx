@@ -1,76 +1,95 @@
-import { screen } from "@testing-library/react"
-import { userEvent } from "@testing-library/user-event"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { screen, within } from "@testing-library/react"
+import { describe, expect, it, vi } from "vite-plus/test"
+
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
+import type { User } from "~/src/modules/user/user.types"
 
-import { Route as UsersLayoutRoute } from "~/src/routes/admin.users"
-import { Route as UsersRoute } from "~/src/routes/admin.users.all"
-
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 import { busyMarkup, markupOf } from "~/src/lib/testing/lib/skeleton"
+import { renderPage } from "~/src/lib/testing/render/page"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
-import { adminUser } from "~/src/presentation/components/custom/admin/__test__/auth.fixtures"
-import { adminQueryClient, breadcrumbDividers, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
-import { AdminBreadcrumbs } from "~/src/presentation/components/custom/admin/admin-breadcrumbs"
+import { breadcrumbDividers } from "~/src/presentation/components/custom/admin/__test__/fixtures"
+import { adminUser } from "~/src/presentation/components/custom/admin/__test__/fixtures/auth"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
 import { AdminUserProfilePending } from "~/src/presentation/components/custom/admin/users/admin-user-profile-pending"
 import { AdminUsersAllPending } from "~/src/presentation/components/custom/admin/users/admin-users-all-pending"
 import { AdminUsersPending } from "~/src/presentation/components/custom/admin/users/admin-users-pending"
 
 import navigationAuthMessages from "~/messages/en-US/navigation.auth.json"
-import pagesAdminUsersMessages from "~/messages/en-US/pages.admin.users.json"
+import adminMessages from "~/messages/en-US/pages.admin.json"
+import usersMessages from "~/messages/en-US/pages.admin.users.json"
+import { ROUTES } from "~/src/routes"
 import { routeTree } from "~/src/routeTree.gen"
 
-vi.mock(import("@tanstack/react-router"), async (importOriginal) => {
-  const { memo } = await import("react")
+const USER_PROFILE = `${ROUTES.ADMIN.USERS.INDEX}/ada`
 
-  return { ...(await importOriginal()), Outlet: memo(() => null) }
-})
+const renderUsers = ({
+  path = ROUTES.ADMIN.USERS.ALL,
+  user = adminUser(),
+}: { readonly path?: string; readonly user?: User["select"] } = {}) =>
+  renderPage({
+    account: { role: AUTH.ROLE.ADMIN },
+    path,
 
-vi.mock(import("~/src/hooks/use-mobile"), () => ({ useIsMobile: () => false }))
-
-afterEach(() => vi.restoreAllMocks())
+    seed: (queryClient) => {
+      queryClient.setQueryData(getUsersPageQuery().queryKey, { pendingVerification: 0, rows: [user], total: 1 })
+    },
+  })
 
 describe("admin users", () => {
-  it("displays an unrecognized role without inventing a translated label", () => {
-    const user = Object.assign(adminUser(), { role: "external-role" })
-    const queryClient = adminQueryClient()
-    queryClient.setQueryData(getUsersPageQuery().queryKey, { pendingVerification: 0, rows: [user], total: 1 })
-    renderAdminPage({ Page: UsersRoute.options.component, queryClient })
+  it("displays an unrecognized role without inventing a translated label", async () => {
+    await renderUsers({ user: Object.assign(adminUser(), { role: "external-role" }) })
 
     expect(screen.getByText("external-role")).toBeVisible()
   })
 
-  it.each(["/admin/users/all", "/admin/users", "/admin/users/ada"])("selects the users tab from %s", (path) => {
-    renderAdminPage({ Page: UsersLayoutRoute.options.component, path })
+  it.each([ROUTES.ADMIN.USERS.INDEX, ROUTES.ADMIN.USERS.ALL])("opens the list of all users from %s", async (path) => {
+    const { router } = await renderUsers({ path })
 
-    expect(screen.getByRole("heading", { name: pagesAdminUsersMessages.title })).toBeVisible()
-    expect(screen.getByRole("tab", { name: navigationAuthMessages.userTabs.allUsers })).toHaveAttribute("aria-selected", "true")
-    expect(screen.getAllByRole("tab").map((link) => link.getAttribute("href"))).toContain("/admin/users/all")
+    expect(router.state.location.pathname).toBe(ROUTES.ADMIN.USERS.ALL)
+    expect(screen.getByRole("heading", { level: 1, name: usersMessages.title })).toBeVisible()
+
+    const allUsers = screen.getByRole("tab", { name: navigationAuthMessages.userTabs.allUsers })
+
+    expect(allUsers).toHaveAttribute("aria-selected", "true")
+    expect(allUsers).toHaveAttribute("href", ROUTES.ADMIN.USERS.ALL)
+  })
+
+  it("names the list of all users in the breadcrumbs", async () => {
+    await renderUsers()
+    const breadcrumbs = within(screen.getByRole("navigation", { name: adminMessages.components.breadcrumbs.home }))
+
+    expect(breadcrumbs.getByRole("link", { name: navigationAuthMessages.admin.userManagement })).toHaveAttribute(
+      "href",
+      ROUTES.ADMIN.USERS.INDEX,
+    )
+    expect(breadcrumbs.getByText(navigationAuthMessages.userTabs.allUsers)).toHaveAttribute("aria-current", "page")
   })
 
   it("loads a users tab's page when the pointer rests on it or it takes focus", async () => {
-    const { router } = renderAdminPage({ Page: UsersLayoutRoute.options.component, path: "/admin/users/all" })
+    const { router, user } = await renderUsers()
     const preloadRoute = vi.spyOn(router, "preloadRoute").mockResolvedValue(undefined)
-    const user = userEvent.setup({ delay: null })
     const allUsers = screen.getByRole("tab", { name: navigationAuthMessages.userTabs.allUsers })
 
     await user.hover(allUsers)
     allUsers.focus()
 
-    expect(preloadRoute).toHaveBeenNthCalledWith(1, { to: "/admin/users/all" })
-    expect(preloadRoute).toHaveBeenNthCalledWith(2, { to: "/admin/users/all" })
+    expect(preloadRoute).toHaveBeenNthCalledWith(1, { to: ROUTES.ADMIN.USERS.ALL })
+    expect(preloadRoute).toHaveBeenNthCalledWith(2, { to: ROUTES.ADMIN.USERS.ALL })
   })
 })
 
 describe("admin users skeletons", () => {
   it.each([
-    ["/admin/users", AdminPending, AdminUsersAllPending],
-    ["/pl-PL/admin/users/all", AdminPending, AdminUsersAllPending],
-    ["/admin/users/all", AdminUsersPending, AdminUsersAllPending],
-    ["/ja-JP/admin/users/ada", AdminUsersPending, AdminUserProfilePending],
-    ["/admin/users/ada", AdminUsersPending, AdminUserProfilePending],
+    [ROUTES.ADMIN.USERS.INDEX, AdminPending, AdminUsersAllPending],
+    [localizePathname({ locale: I18N.SUPPORTED_LOCALE.PL_PL, pathname: ROUTES.ADMIN.USERS.ALL }), AdminPending, AdminUsersAllPending],
+    [ROUTES.ADMIN.USERS.ALL, AdminUsersPending, AdminUsersAllPending],
+    [localizePathname({ locale: I18N.SUPPORTED_LOCALE.JA_JP, pathname: USER_PROFILE }), AdminUsersPending, AdminUserProfilePending],
+    [USER_PROFILE, AdminUsersPending, AdminUserProfilePending],
   ])("renders the skeleton of the page at %s", (path, Layout, Page) => {
     const page = markupOf(<Page />)
     const { container } = renderWithRouter({ router: createTestRouter({ path, routeTree }), ui: <Layout /> })
@@ -80,7 +99,7 @@ describe("admin users skeletons", () => {
   })
 
   it("draws the header and the tabs of Users when the console opens at one of its pages", () => {
-    const router = createTestRouter({ path: "/admin/users/all", routeTree })
+    const router = createTestRouter({ path: ROUTES.ADMIN.USERS.ALL, routeTree })
     const users = renderWithRouter({ router, ui: <AdminUsersPending /> })
     const section = users.container.innerHTML
     users.unmount()
@@ -89,18 +108,9 @@ describe("admin users skeletons", () => {
     expect(container.innerHTML).toContain(section)
   })
 
-  it("names the user management sub-page at /admin/users/all in the breadcrumbs", () => {
-    renderAdminPage({ Page: AdminBreadcrumbs, path: "/admin/users/all" })
-
-    expect(screen.getByRole("link", { name: navigationAuthMessages.admin.userManagement })).toHaveAttribute("href", "/admin/users")
-    expect(screen.getByText(navigationAuthMessages.userTabs.allUsers)).toHaveAttribute("aria-current", "page")
-  })
-
-  it("draws the breadcrumb trail of /pl-PL/admin/users/all", () => {
-    const { container } = renderWithRouter({
-      router: createTestRouter({ path: "/pl-PL/admin/users/all", routeTree }),
-      ui: <AdminPending />,
-    })
+  it("draws the breadcrumb trail of a localized page of Users", () => {
+    const path = localizePathname({ locale: I18N.SUPPORTED_LOCALE.PL_PL, pathname: ROUTES.ADMIN.USERS.ALL })
+    const { container } = renderWithRouter({ router: createTestRouter({ path, routeTree }), ui: <AdminPending /> })
 
     expect(breadcrumbDividers(container)).toHaveLength(2)
   })

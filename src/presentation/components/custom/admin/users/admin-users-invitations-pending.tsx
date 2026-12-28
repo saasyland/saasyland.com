@@ -1,12 +1,14 @@
 import type { JSX } from "react"
 
+import type { PendingGrid } from "~/src/modules/_core/types/pending-grid"
+
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { DataGridPending, type DataGridPendingColumn } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
+import { DataGridPending } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 
 import { INVITATION_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/team"
 
-const COLUMNS: readonly DataGridPendingColumn[] = [
+const COLUMNS: readonly PendingGrid["column"][] = [
   { cell: <Skeleton className="h-lh w-44 scale-y-70 text-sm" />, id: "email", width: INVITATION_COLUMN_SIZES.email },
   { cell: <Skeleton className="h-lh w-16 scale-y-70 text-sm" />, id: "role", width: INVITATION_COLUMN_SIZES.role },
   { cell: <Skeleton className="h-5.5 w-18 rounded-md" />, id: "status", width: INVITATION_COLUMN_SIZES.status },

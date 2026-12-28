@@ -2,28 +2,29 @@ import { type JSX, Suspense } from "react"
 
 import { CatchBoundary } from "@tanstack/react-router"
 
-import { hasPermission } from "~/src/integrations/better-auth/auth.access"
+import { DASHBOARD } from "~/src/modules/_core/constants/dashboard"
+import type { TimeSeries } from "~/src/modules/_core/types/time-series"
 
-import type { Period } from "~/src/modules/_core/constants/time-series"
+import { usePermission } from "~/src/hooks/auth/use-permission"
 
-import { useRole } from "~/src/hooks/use-role"
-
-import { DASHBOARD_CHARTS, type DashboardChartKey } from "~/src/presentation/components/custom/admin/dashboard/charts-pending"
+import { DASHBOARD_CHARTS } from "~/src/presentation/components/custom/admin/dashboard/charts-pending"
 import { SignupsChart } from "~/src/presentation/components/custom/admin/dashboard/signups-chart"
 import { UnavailablePanel } from "~/src/presentation/components/custom/admin/dashboard/unavailable-panel"
 import { RevenueChart } from "~/src/presentation/components/custom/admin/payments/revenue-chart"
 
-const CHARTS: Readonly<Record<DashboardChartKey, (props: { readonly period: Period }) => JSX.Element>> = {
-  revenue: RevenueChart,
-  signups: SignupsChart,
+const CHARTS: Readonly<
+  Record<(typeof DASHBOARD_CHARTS)[number]["key"], (props: { readonly period: TimeSeries["period"] }) => JSX.Element>
+> = {
+  [DASHBOARD.CHART.REVENUE]: RevenueChart,
+  [DASHBOARD.CHART.SIGNUPS]: SignupsChart,
 }
 
-export const DashboardCharts = ({ period }: { readonly period: Period }): JSX.Element => {
-  const role = useRole()
+export const DashboardCharts = ({ period }: { readonly period: TimeSeries["period"] }): JSX.Element => {
+  const can = usePermission()
 
   return (
     <div className="flex flex-col gap-6 empty:hidden">
-      {DASHBOARD_CHARTS.filter(({ permission }) => hasPermission({ permission, role })).map(({ key, Pending }) => {
+      {DASHBOARD_CHARTS.filter(({ permission }) => can(permission)).map(({ key, Pending }) => {
         const Chart = CHARTS[key]
 
         return (

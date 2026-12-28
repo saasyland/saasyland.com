@@ -1,12 +1,14 @@
 import type { JSX } from "react"
 
 import { Check } from "lucide-react"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
-import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { LANDING } from "~/src/modules/_core/constants/landing"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
-import { AUTH_COST_PER_USER } from "~/src/data/marketing"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
 import { HighlightItem } from "~/src/presentation/components/custom/highlight/highlight-item"
@@ -19,7 +21,7 @@ const RECORD_ITEMS = ["coverage", "gate", "suites", "flows", "locales", "auth", 
 
 export const RecordSection = (): JSX.Element => {
   const t = useTranslations("pages.landing.record")
-  const format = useFormatter()
+  const format = useFormat()
 
   return (
     <section aria-label={t("ariaLabel")} className="relative border-t border-border">
@@ -42,7 +44,7 @@ export const RecordSection = (): JSX.Element => {
                   <Check aria-hidden className="size-3.5 shrink-0 translate-y-0.5 text-ring" strokeWidth={2.25} />
                   {t(`repository-facts.items.${id}.claim`, {
                     ...REPOSITORY_FACTS,
-                    authCost: format.number(AUTH_COST_PER_USER, CURRENCY_FORMAT),
+                    authCost: format.currency({ amount: LANDING.AUTH_COST_PER_USER, format: I18N.FORMATS.number.price }),
                   })}
                 </dt>
                 <dd className="mt-1.5 ml-6 text-spec wrap-break-word text-muted-foreground md:mt-0 md:ml-0">

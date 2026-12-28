@@ -6,7 +6,7 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { foundRow } from "~/src/modules/_core/utils/rows"
-import { BUSINESS_PROFILE_ID, BUSINESS_PROFILE_QUERY_KEYS } from "~/src/modules/business-profile/business-profile.constants"
+import { BUSINESS_PROFILE } from "~/src/modules/business-profile/business-profile.constants"
 import { businessProfile } from "~/src/modules/business-profile/business-profile.schema"
 
 export const getBusinessProfile = createServerFn({ method: "GET" })
@@ -21,12 +21,12 @@ export const getBusinessProfile = createServerFn({ method: "GET" })
           supportEmail: businessProfile.supportEmail,
         })
         .from(businessProfile)
-        .where(eq(businessProfile.id, BUSINESS_PROFILE_ID))
+        .where(eq(businessProfile.id, BUSINESS_PROFILE.ID))
         .limit(1),
     ),
   )
 
 export const businessProfileQuery = queryOptions({
   queryFn: () => getBusinessProfile(),
-  queryKey: BUSINESS_PROFILE_QUERY_KEYS.DETAIL,
+  queryKey: BUSINESS_PROFILE.QUERY_KEYS.DETAIL,
 })

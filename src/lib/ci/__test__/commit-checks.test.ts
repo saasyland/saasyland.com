@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { GITHUB_CHECK_CONCLUSION } from "~/src/integrations/github/github.constants"
+import { GITHUB } from "~/src/integrations/github/github.constants"
 
 import { BRANCH_RULES, PASSED_CHECK_RUNS, REQUIRED_CHECK, REQUIRED_CHECKS } from "~/src/lib/ci/__test__/fixtures/commit-checks.fixture"
 import { isTested, requiredChecksOf, testedReport, untestedChecks } from "~/src/lib/ci/commit-checks"
 
-describe("requiredChecksOf", () => {
+describe(requiredChecksOf, () => {
   it("reads the status checks the branch rules require and skips every other rule", () => {
     expect(requiredChecksOf(BRANCH_RULES)).toStrictEqual(REQUIRED_CHECKS)
   })
@@ -15,9 +15,9 @@ describe("requiredChecksOf", () => {
   })
 })
 
-describe("isTested", () => {
+describe(isTested, () => {
   it("counts a commit as tested when every required check passed on it, whatever else ran", () => {
-    const checkRuns = [...PASSED_CHECK_RUNS, { conclusion: GITHUB_CHECK_CONCLUSION.FAILURE, name: "Analyze (actions)" }]
+    const checkRuns = [...PASSED_CHECK_RUNS, { conclusion: GITHUB.CHECK.CONCLUSION.FAILURE, name: "Analyze (actions)" }]
 
     expect(isTested({ checkRuns, required: REQUIRED_CHECKS })).toBe(true)
     expect(untestedChecks({ checkRuns, required: REQUIRED_CHECKS })).toStrictEqual([])
@@ -32,14 +32,14 @@ describe("isTested", () => {
     {
       checkRuns: [
         ...PASSED_CHECK_RUNS.filter(({ name }) => name !== REQUIRED_CHECK.E2E),
-        { conclusion: GITHUB_CHECK_CONCLUSION.SKIPPED, name: REQUIRED_CHECK.E2E },
+        { conclusion: GITHUB.CHECK.CONCLUSION.SKIPPED, name: REQUIRED_CHECK.E2E },
       ],
       state: "was skipped",
     },
     {
       checkRuns: [
         ...PASSED_CHECK_RUNS.filter(({ name }) => name !== REQUIRED_CHECK.E2E),
-        { conclusion: GITHUB_CHECK_CONCLUSION.FAILURE, name: REQUIRED_CHECK.E2E },
+        { conclusion: GITHUB.CHECK.CONCLUSION.FAILURE, name: REQUIRED_CHECK.E2E },
       ],
       state: "failed",
     },
@@ -53,7 +53,7 @@ describe("isTested", () => {
   })
 })
 
-describe("testedReport", () => {
+describe(testedReport, () => {
   it("names the checks a tested commit passed", () => {
     expect(testedReport({ checkRuns: PASSED_CHECK_RUNS, required: REQUIRED_CHECKS })).toBe(
       `The commit passed every check that main requires: ${REQUIRED_CHECKS.join(", ")}.`,

@@ -1,10 +1,10 @@
 import type { APIRequestContext, APIResponse } from "@playwright/test"
 import { readdir } from "node:fs/promises"
 
-import { HTTPS_SECURITY_HEADERS, HTTP_STATUS, SECURITY_HEADER, SECURITY_HEADERS } from "~/src/modules/_core/constants/api"
-import { BUILD_FILES_DIRECTORY, BUILD_FILES_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
-
-import { CLIENT_DIR } from "~/src/lib/build/build-output"
+import { BUILD } from "~/src/modules/_core/constants/build"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { SECURITY } from "~/src/modules/_core/constants/security"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
 
 import { clientHeaders } from "~/e2e/fixtures/address"
 import { startHttpsProxy } from "~/e2e/fixtures/https-proxy"
@@ -12,14 +12,14 @@ import { SERVER_FUNCTION_HEADER, SERVER_FUNCTION_PATH, SESSION_FUNCTION, builtSe
 import { expect, test } from "~/e2e/fixtures/test"
 import { ROUTES } from "~/src/routes"
 
-const CLIENT_ASSETS = `${CLIENT_DIR}/${BUILD_FILES_DIRECTORY}`
+const CLIENT_ASSETS = `${BUILD.CLIENT_DIRECTORY}/${STATIC_FILES.DIRECTORY.BUILD}`
 const REFUSED = "Forbidden"
 const DIRECTIVE_SEPARATOR = "; "
 
 const expectSecurityHeaders = ({ label, response }: { readonly label: string; readonly response: APIResponse }): void => {
   const headers = response.headers()
-  for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
-    if (name === SECURITY_HEADER.CONTENT_SECURITY_POLICY) {
+  for (const [name, value] of Object.entries(SECURITY.HEADERS)) {
+    if (name === SECURITY.HEADER.CONTENT_SECURITY_POLICY) {
       expect(headers[name.toLowerCase()]?.split(DIRECTIVE_SEPARATOR), `${label}: ${name}`).toStrictEqual(
         expect.arrayContaining(value.split(DIRECTIVE_SEPARATOR)),
       )
@@ -34,21 +34,21 @@ const responsesOf = async (request: APIRequestContext) => {
   const script = files.find((file) => file.endsWith(".js"))
 
   return [
-    { label: "a prerendered page", response: await request.get("/"), status: HTTP_STATUS.OK },
-    { label: "a page rendered on request", response: await request.get(ROUTES.COURSES), status: HTTP_STATUS.OK },
-    { label: "a missing page", response: await request.get("/this-page-does-not-exist"), status: HTTP_STATUS.NOT_FOUND },
+    { label: "a prerendered page", response: await request.get("/"), status: HTTP.STATUS.OK },
+    { label: "a page rendered on request", response: await request.get(ROUTES.COURSES), status: HTTP.STATUS.OK },
+    { label: "a missing page", response: await request.get("/this-page-does-not-exist"), status: HTTP.STATUS.NOT_FOUND },
     {
       label: "an auth API answer",
       response: await request.get(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.GET_SESSION}`),
-      status: HTTP_STATUS.OK,
+      status: HTTP.STATUS.OK,
     },
-    { label: "a refused server function", response: await request.post(`${SERVER_FUNCTION_PATH}refused`), status: HTTP_STATUS.FORBIDDEN },
-    { label: "a static file", response: await request.get(ROUTES.ROBOTS_TXT), status: HTTP_STATUS.OK },
-    { label: "a hashed script", response: await request.get(`${BUILD_FILES_PATH_PREFIX}${script ?? ""}`), status: HTTP_STATUS.OK },
+    { label: "a refused server function", response: await request.post(`${SERVER_FUNCTION_PATH}refused`), status: HTTP.STATUS.FORBIDDEN },
+    { label: "a static file", response: await request.get(ROUTES.ROBOTS_TXT), status: HTTP.STATUS.OK },
+    { label: "a hashed script", response: await request.get(`${STATIC_FILES.PATH_PREFIX.BUILD}${script ?? ""}`), status: HTTP.STATUS.OK },
     {
       label: "a hashed script the build did not write",
-      response: await request.get(`${BUILD_FILES_PATH_PREFIX}missing-${script ?? ""}`),
-      status: HTTP_STATUS.NOT_FOUND,
+      response: await request.get(`${STATIC_FILES.PATH_PREFIX.BUILD}missing-${script ?? ""}`),
+      status: HTTP.STATUS.NOT_FOUND,
     },
   ]
 }
@@ -69,8 +69,8 @@ test("every response over HTTPS carries Strict-Transport-Security", async ({ ori
   for (const { label, response, status } of await responsesOf(overHttps)) {
     expect(new URL(response.url()).protocol, label).toBe("https:")
     expect(response.status(), label).toBe(status)
-    expect(response.headers()[SECURITY_HEADER.STRICT_TRANSPORT_SECURITY.toLowerCase()], label).toBe(
-      HTTPS_SECURITY_HEADERS[SECURITY_HEADER.STRICT_TRANSPORT_SECURITY],
+    expect(response.headers()[SECURITY.HEADER.STRICT_TRANSPORT_SECURITY.toLowerCase()], label).toBe(
+      SECURITY.HTTPS_HEADERS[SECURITY.HEADER.STRICT_TRANSPORT_SECURITY],
     )
     expectSecurityHeaders({ label, response })
   }
@@ -91,7 +91,7 @@ test("a server function answers a request from this site and refuses one from an
   }
 
   for (const headers of [{ Origin: origin, "Sec-Fetch-Site": "same-origin" }, { Origin: origin }]) {
-    expect(await call(headers), JSON.stringify(headers)).toMatchObject({ status: HTTP_STATUS.OK })
+    expect(await call(headers), JSON.stringify(headers)).toMatchObject({ status: HTTP.STATUS.OK })
   }
 
   for (const headers of [
@@ -100,6 +100,6 @@ test("a server function answers a request from this site and refuses one from an
     { Origin: "https://evil.example" },
     {},
   ]) {
-    expect(await call(headers), JSON.stringify(headers)).toStrictEqual({ body: REFUSED, status: HTTP_STATUS.FORBIDDEN })
+    expect(await call(headers), JSON.stringify(headers)).toStrictEqual({ body: REFUSED, status: HTTP.STATUS.FORBIDDEN })
   }
 })

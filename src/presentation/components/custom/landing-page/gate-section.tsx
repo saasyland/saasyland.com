@@ -3,17 +3,18 @@ import type { JSX, ReactNode } from "react"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { CLI } from "~/src/modules/_core/constants/cli"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
-import { useSectionLink } from "~/src/hooks/use-section-link"
+import { useSectionLink } from "~/src/hooks/site/use-section-link"
 
-import { CLI_GENERATION_VALUES } from "~/src/data/cli"
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-
-import { INIT_COMMAND_TAGS } from "~/src/presentation/components/custom/landing-page/init-command"
+import { INIT_COMMAND_TAGS } from "~/src/presentation/components/custom/landing-page/init-command-tags"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/reveal"
-import { CtaLink, ctaVariants } from "~/src/presentation/components/custom/navigation/cta-link"
+import { CtaLink } from "~/src/presentation/components/custom/navigation/cta-link"
 import { Price } from "~/src/presentation/components/custom/pricing/price"
+
+import { ctaVariants } from "~/src/presentation/styles/classes/cta"
 
 import { ROUTES } from "~/src/routes"
 
@@ -23,10 +24,10 @@ const TITLE_TAGS = { line: (chunks: ReactNode) => <span className="block">{chunk
 
 export const GateSection = (): JSX.Element => {
   const t = useTranslations("pages.landing.gate")
-  const pricing = useSectionLink({ hash: MARKETING_SECTION_IDS.PRICING, to: ROUTES.HOME })
+  const pricing = useSectionLink({ hash: ELEMENT_IDS.MARKETING_SECTION.PRICING, to: ROUTES.HOME })
 
   return (
-    <section className="relative overflow-hidden border-t border-border" id={MARKETING_SECTION_IDS.GATE}>
+    <section className="relative overflow-hidden border-t border-border" id={ELEMENT_IDS.MARKETING_SECTION.GATE}>
       <div aria-hidden className="field-grid pointer-events-none absolute inset-0" />
       <div aria-hidden className="field-signal field-taper pointer-events-none absolute inset-0" />
 
@@ -53,7 +54,7 @@ export const GateSection = (): JSX.Element => {
         <Reveal className="mt-12 w-full [--rise-delay:200ms]" variant="quiet">
           <p className="flex flex-wrap items-baseline justify-center gap-x-2.5 gap-y-1">
             <span className="text-price text-foreground tabular-nums">
-              <Price tier={LICENSE_TIER.CORE} />
+              <Price tier={LICENSE.TIER.CORE} />
             </span>{" "}
             <span className="text-spec text-muted-foreground">{t("terms")}</span>
           </p>
@@ -69,7 +70,7 @@ export const GateSection = (): JSX.Element => {
             ))}
           </ul>
           <p className="mx-auto mt-5 max-w-lg text-body-sm text-pretty text-muted-foreground">
-            {t.rich("assurance", { ...CLI_GENERATION_VALUES, ...INIT_COMMAND_TAGS })}
+            {t.rich("assurance", { ...CLI.GENERATION_VALUES, ...INIT_COMMAND_TAGS })}
           </p>
         </Reveal>
       </div>

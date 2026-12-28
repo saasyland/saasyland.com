@@ -1,18 +1,21 @@
 import type { models } from "@polar-sh/sdk/2026-10"
 import { createHash } from "node:crypto"
-import { createFormatter, createTranslator } from "use-intl"
-import { afterEach, assert, describe, expect, it, vi } from "vite-plus/test"
+import { createTranslator } from "use-intl"
+import { assert, describe, expect, it, vi } from "vite-plus/test"
 
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { formatterFor } from "~/src/integrations/use-intl/i18n.format"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { LICENSE_EMAIL_PURPOSE, LICENSE_TIER, type LicenseTier } from "~/src/modules/license/license.constants"
+import { CLI } from "~/src/modules/_core/constants/cli"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { REFUND_TERMS } from "~/src/modules/_core/constants/refund-terms"
+import { TESTING } from "~/src/modules/_core/constants/testing"
+import { LICENSE } from "~/src/modules/license/license.constants"
+import type { License } from "~/src/modules/license/license.types"
 import { sendPurchaseConfirmationEmail } from "~/src/modules/license/use-cases/send-purchase-confirmation-email"
-import { ORDER_CHECKOUT_METADATA } from "~/src/modules/order/order.constants"
-
-import { CLI_SETUP_LINES } from "~/src/data/cli"
-import { REFUND_TERMS } from "~/src/data/refunds"
+import { ORDER } from "~/src/modules/order/order.constants"
 
 import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
@@ -37,10 +40,10 @@ vi.mock(import("~/src/modules/license/use-cases/holds-course-license"), async (i
 
 const order = (fields: Partial<models.Order> = {}) => ({
   created_at: "2026-09-24T10:00:00.000Z",
-  currency: "usd",
+  currency: POLAR.PRICE.CURRENCY,
   id: ORDER_ID,
   invoice_number: INVOICE_NUMBER,
-  metadata: { [ORDER_CHECKOUT_METADATA.LOCALE]: "en-US" },
+  metadata: { [ORDER.CHECKOUT.METADATA.LOCALE]: I18N.SUPPORTED_LOCALE.EN_US },
   total_amount: 39_900,
   ...fields,
 })
@@ -57,21 +60,17 @@ const onlyEmail = () => {
   return { ...email, subject: spaced(email.subject), text: spaced(email.html) }
 }
 
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
-
 describe("the purchase confirmation", () => {
   it("confirms an English purchase with consent to immediate supply, once per order", async () => {
     const paid = order()
 
-    await sendPurchaseConfirmationEmail({ order: paid, recipient: BUYER, tier: LICENSE_TIER.COMPLETE, withdrawalConsent: true })
-    await sendPurchaseConfirmationEmail({ order: paid, recipient: BUYER, tier: LICENSE_TIER.COMPLETE, withdrawalConsent: true })
+    await sendPurchaseConfirmationEmail({ order: paid, recipient: BUYER, tier: LICENSE.TIER.COMPLETE, withdrawalConsent: true })
+    await sendPurchaseConfirmationEmail({ order: paid, recipient: BUYER, tier: LICENSE.TIER.COMPLETE, withdrawalConsent: true })
 
     const email = onlyEmail()
 
     expect(email).toMatchObject({
-      idempotencyKey: `${LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION}/${createHash("sha256").update(ORDER_ID).digest("hex")}`,
+      idempotencyKey: `${LICENSE.EMAIL_PURPOSE.PURCHASE_CONFIRMATION}/${createHash("sha256").update(ORDER_ID).digest("hex")}`,
       subject: "Your SaaSy Land Complete licence",
       to: [RECIPIENT],
     })
@@ -95,7 +94,7 @@ describe("the purchase confirmation", () => {
   })
 
   it("brands the email and ends with the steps from the key to a first project, with the link written out", async () => {
-    await sendPurchaseConfirmationEmail({ order: order(), recipient: BUYER, tier: LICENSE_TIER.COMPLETE, withdrawalConsent: true })
+    await sendPurchaseConfirmationEmail({ order: order(), recipient: BUYER, tier: LICENSE.TIER.COMPLETE, withdrawalConsent: true })
 
     const { html, text } = onlyEmail()
 
@@ -104,7 +103,7 @@ describe("the purchase confirmation", () => {
     expect(text).toContain("Open your licence")
     expect(text).toContain(`If the button does not work, open this link:<br/><a href="${ORIGIN}/app/license"`)
 
-    for (const { command } of CLI_SETUP_LINES) {
+    for (const { command } of CLI.SETUP_LINES) {
       expect(html).toContain(command)
     }
 
@@ -117,7 +116,7 @@ describe("the purchase confirmation", () => {
     await sendPurchaseConfirmationEmail({
       order: order(),
       recipient: { email: RECIPIENT, id: "buyer-2" },
-      tier: LICENSE_TIER.CORE,
+      tier: LICENSE.TIER.CORE,
       withdrawalConsent: true,
     })
 
@@ -125,7 +124,7 @@ describe("the purchase confirmation", () => {
   })
 
   it("confirms the statutory right of withdrawal when the order carries no consent", async () => {
-    await sendPurchaseConfirmationEmail({ order: order(), recipient: BUYER, tier: LICENSE_TIER.CORE, withdrawalConsent: false })
+    await sendPurchaseConfirmationEmail({ order: order(), recipient: BUYER, tier: LICENSE.TIER.CORE, withdrawalConsent: false })
 
     const { text } = onlyEmail()
 
@@ -139,15 +138,19 @@ describe("the purchase confirmation", () => {
 
 describe("the purchase confirmation per checkout and tier", () => {
   it("writes in the language of the checkout, with its tier names, dates, amount and links", async () => {
-    const paid = order({ currency: "jpy", metadata: { [ORDER_CHECKOUT_METADATA.LOCALE]: "pl-PL" }, total_amount: 59_800 })
-    const t = createTranslator({ locale: "pl-PL", messages: plMessages })
-    const format = createFormatter({ formats: I18N.FORMATS, locale: "pl-PL", timeZone: I18N.DEFAULT_TIMEZONE })
-    const date = format.dateTime(new Date(paid.created_at), "calendarDate")
-    const amount = format.number(59_800, { currency: "JPY", style: "currency" })
+    const paid = order({
+      currency: "jpy",
+      metadata: { [ORDER.CHECKOUT.METADATA.LOCALE]: I18N.SUPPORTED_LOCALE.PL_PL },
+      total_amount: 59_800,
+    })
+    const t = createTranslator({ locale: I18N.SUPPORTED_LOCALE.PL_PL, messages: plMessages })
+    const format = formatterFor(I18N.SUPPORTED_LOCALE.PL_PL)
+    const date = format.dateTime(new Date(paid.created_at), I18N.FORMATS.dateTime.calendarDate)
+    const amount = format.number(59_800, { ...I18N.FORMATS.number.currency, currency: TESTING.CURRENCY.YEN })
     const details = spaced(t("details", { amount, date, reference: INVOICE_NUMBER, tier: "Komplet" }))
     const waived = spaced(t("withdrawal.waived", { days: REFUND_TERMS.WITHDRAWAL_DAYS }))
 
-    await sendPurchaseConfirmationEmail({ order: paid, recipient: BUYER, tier: LICENSE_TIER.COMPLETE, withdrawalConsent: true })
+    await sendPurchaseConfirmationEmail({ order: paid, recipient: BUYER, tier: LICENSE.TIER.COMPLETE, withdrawalConsent: true })
 
     const email = onlyEmail()
 
@@ -164,12 +167,12 @@ describe("the purchase confirmation per checkout and tier", () => {
 
   it.each([
     ["no locale", {}],
-    ["a locale the site does not speak", { [ORDER_CHECKOUT_METADATA.LOCALE]: "xx-XX" }],
+    ["a locale the site does not speak", { [ORDER.CHECKOUT.METADATA.LOCALE]: "xx-XX" }],
   ])("writes in English to an order with %s, naming it by its Polar ID before it has an invoice", async (_case, metadata) => {
     await sendPurchaseConfirmationEmail({
       order: order({ invoice_number: null, metadata }),
       recipient: BUYER,
-      tier: LICENSE_TIER.AGENCY,
+      tier: LICENSE.TIER.AGENCY,
       withdrawalConsent: true,
     })
 
@@ -180,10 +183,10 @@ describe("the purchase confirmation per checkout and tier", () => {
     expect(email.text).toContain(`Order ${ORDER_ID} ·`)
   })
 
-  it.each<[LicenseTier, readonly string[]]>([
-    [LICENSE_TIER.CORE, []],
-    [LICENSE_TIER.COMPLETE, ["Email priority support"]],
-    [LICENSE_TIER.AGENCY, ["Email priority support", "Book the call"]],
+  it.each<[License["select"]["tier"], readonly string[]]>([
+    [LICENSE.TIER.CORE, []],
+    [LICENSE.TIER.COMPLETE, ["Email priority support"]],
+    [LICENSE.TIER.AGENCY, ["Email priority support", "Book the call"]],
   ])("tells a %s buyer how to claim the support the tier includes", async (tier, actions) => {
     await sendPurchaseConfirmationEmail({ order: order(), recipient: BUYER, tier, withdrawalConsent: true })
 
@@ -202,17 +205,17 @@ describe("the purchase confirmation per checkout and tier", () => {
       vi.fn<() => Promise<Response>>(() =>
         Promise.resolve(
           Response.json(
-            { message: "Resend is unavailable", name: "application_error", statusCode: HTTP_STATUS.INTERNAL_SERVER_ERROR },
-            { status: HTTP_STATUS.INTERNAL_SERVER_ERROR },
+            { message: "Resend is unavailable", name: "application_error", statusCode: HTTP.STATUS.INTERNAL_SERVER_ERROR },
+            { status: HTTP.STATUS.INTERNAL_SERVER_ERROR },
           ),
         ),
       ),
     )
 
     await expect(
-      sendPurchaseConfirmationEmail({ order: order(), recipient: BUYER, tier: LICENSE_TIER.CORE, withdrawalConsent: true }),
+      sendPurchaseConfirmationEmail({ order: order(), recipient: BUYER, tier: LICENSE.TIER.CORE, withdrawalConsent: true }),
     ).rejects.toThrow(
-      `Failed to send "${formattedText({ message: enMessages.subject, values: { tier: "Core" } })}" for ${LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION}`,
+      `Failed to send "${formattedText({ message: enMessages.subject, values: { tier: "Core" } })}" for ${LICENSE.EMAIL_PURPOSE.PURCHASE_CONFIRMATION}`,
     )
   })
 })

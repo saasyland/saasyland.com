@@ -4,7 +4,7 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { INVITATION_STATUS } from "~/src/modules/invitation/invitation.constants"
+import { INVITATION } from "~/src/modules/invitation/invitation.constants"
 import { invitationQuery } from "~/src/modules/invitation/use-cases/get-invitation"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
@@ -36,7 +36,7 @@ export const AcceptInvitation = (): JSX.Element => {
     return <AcceptInvitationUnavailable />
   }
 
-  if (invitation.status !== INVITATION_STATUS.PENDING) {
+  if (invitation.status !== INVITATION.STATUS.PENDING) {
     return <AcceptInvitationUnavailable status={invitation.status} />
   }
 

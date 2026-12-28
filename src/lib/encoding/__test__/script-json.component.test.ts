@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 import { parseSync } from "vite/rolldown/utils"
-import * as zod from "zod"
+
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 import { toScriptJson } from "~/src/lib/encoding/script-json"
 
@@ -15,11 +16,7 @@ const HOSTILE_VALUES = [
 const ASSIGNMENT = "globalThis.value = "
 const LITERAL_TYPES = ["ArrayExpression", "Literal", "ObjectExpression"]
 
-const nodeSchema = zod.object({ end: zod.number(), start: zod.number(), type: zod.string() })
-
-const assignedValueSchema = zod.object({ expression: zod.object({ right: nodeSchema }) })
-
-describe("toScriptJson", () => {
+describe(toScriptJson, () => {
   it.each(HOSTILE_VALUES)("leaves no character of %j that can end a script element or a line", (value) => {
     expect(toScriptJson(value)).not.toMatch(/[<>&\u2028\u2029]/u)
   })
@@ -39,7 +36,7 @@ describe("toScriptJson", () => {
     const literal = toScriptJson(value)
     const { errors, program } = parseSync("script.js", `${ASSIGNMENT}${literal}`)
     const [statement, ...rest] = program.body
-    const { right } = assignedValueSchema.parse(statement).expression
+    const { right } = testingZodSchemas.assignedValue.parse(statement).expression
 
     expect(errors).toStrictEqual([])
     expect(rest).toStrictEqual([])

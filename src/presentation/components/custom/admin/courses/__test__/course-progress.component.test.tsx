@@ -1,7 +1,9 @@
 import { screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 import type { LessonProgress } from "~/src/modules/lesson-progress/lesson-progress.types"
 import { courseProgressQuery } from "~/src/modules/lesson-progress/use-cases/get-course-progress"
 
@@ -20,7 +22,7 @@ const courseRow = (overrides: Partial<LessonProgress["courseProgress"]> = {}): L
   id: "walkthrough",
   learners: 12,
   lessons: 40,
-  title: { "en-US": "The walkthrough", "pl-PL": "Przewodnik" },
+  title: { [I18N.SUPPORTED_LOCALE.EN_US]: "The walkthrough", [I18N.SUPPORTED_LOCALE.PL_PL]: "Przewodnik" },
   ...overrides,
 })
 
@@ -35,7 +37,7 @@ describe("course progress panel", () => {
   it("lists each course with its learners, the share of its lessons they completed and those who finished it", () => {
     renderPanel([
       courseRow(),
-      courseRow({ completedLessons: 0, finished: 0, id: "fresh", learners: 0, title: { "en-US": "Fresh course" } }),
+      courseRow({ completedLessons: 0, finished: 0, id: "fresh", learners: 0, title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Fresh course" } }),
     ])
 
     const [walkthrough, fresh] = within(screen.getByRole("list", { name: labels.title })).getAllByRole("listitem")
@@ -51,9 +53,9 @@ describe("course progress panel", () => {
   })
 
   it("shows at most the dashboard's preview of courses", () => {
-    renderPanel(Array.from({ length: PREVIEW_PAGE_SIZE + 2 }, (_, index) => courseRow({ id: `course-${index}` })))
+    renderPanel(Array.from({ length: PAGINATION.PAGE_SIZE.PREVIEW + 2 }, (_, index) => courseRow({ id: `course-${index}` })))
 
-    expect(within(screen.getByRole("list", { name: labels.title })).getAllByRole("listitem")).toHaveLength(PREVIEW_PAGE_SIZE)
+    expect(within(screen.getByRole("list", { name: labels.title })).getAllByRole("listitem")).toHaveLength(PAGINATION.PAGE_SIZE.PREVIEW)
   })
 
   it("leads to the first course before any course exists", () => {

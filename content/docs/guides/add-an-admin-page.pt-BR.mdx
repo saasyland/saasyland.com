@@ -13,11 +13,11 @@ Adicione o caminho a `ROUTES.ADMIN` em `src/routes.ts`, no seu lugar em ordem al
     ANALYTICS: "/admin/analytics",
 ```
 
-Quando a página pertence a uma funcionalidade que um projeto pode deixar de fora, adicione o arquivo da rota, os componentes, as mensagens, os testes e os dados e2e dela aos `files` dessa funcionalidade em `src/lib/features/features.ts`, e o caminho, como `ROUTES.ADMIN.ANALYTICS`, aos `names` dela, para que `bun run check:features` remova tudo isso, e todo item que nomeia o caminho, junto com a funcionalidade.
+Quando a página pertence a uma funcionalidade que um projeto pode deixar de fora, adicione o arquivo da rota, os componentes, as mensagens, os testes e os dados e2e dela aos `files` dessa funcionalidade em `src/modules/_core/constants/optional-feature.ts`, e o caminho, como `ROUTES.ADMIN.ANALYTICS`, aos `names` dela, para que `bun run check:features` remova tudo isso, e todo item que nomeia o caminho, junto com a funcionalidade.
 
 ## 2. Crie o arquivo da rota
 
-Crie `src/routes/admin.analytics.tsx`. A rota define apenas o componente da página, `NAMESPACE`, o loader, `head` e `pendingComponent`, e esta também a sua permissão e o período que guarda no endereço ([Manter o estado da página na URL](/docs/guides/url-state)); o gerador do router registra o arquivo em `src/routeTree.gen.ts`.
+Crie `src/routes/admin.analytics.tsx`. A rota define apenas o componente da página, `staticData`, o loader, `head` e `pendingComponent`, e esta também a sua permissão e o período que guarda no endereço ([Manter o estado da página na URL](/docs/guides/url-state)); o gerador do router registra o arquivo em `src/routeTree.gen.ts`.
 
 ```tsx title="src/routes/admin.analytics.tsx"
 const AnalyticsPage = (): JSX.Element => {
@@ -52,35 +52,26 @@ const AnalyticsPage = (): JSX.Element => {
   )
 }
 
-const NAMESPACE = "pages.admin.analytics"
-
-const SEARCH_DEFAULTS = { range: TIME_RANGE.LAST_30_DAYS }
+const SEARCH_DEFAULTS = { range: TIME_SERIES.RANGE.LAST_30_DAYS }
 
 export const Route = createFileRoute("/admin/analytics")({
-  validateSearch: zod.object({ range: searchChoice({ choices: ANALYTICS_RANGES, fallback: SEARCH_DEFAULTS.range }) }),
+  validateSearch: zod.object({ range: searchParamsZodSchemas.choice({ choices: ANALYTICS.RANGES, fallback: SEARCH_DEFAULTS.range }) }),
   search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },
   loaderDeps: ({ search: { range } }) => ({ range }),
   beforeLoad: requirePermission({ analytics: ["read"], order: ["read"] }),
   component: AnalyticsPage,
 
   loader: async ({ context, deps: { range } }) => {
-    const locale = getCurrentLocale()
     void attemptAsync(() => context.queryClient.query({ ...trafficQuery({ range }), staleTime: "static" }))
     void attemptAsync(() => context.queryClient.query({ ...salesFunnelQuery({ range }), staleTime: "static" }))
     void attemptAsync(() => context.queryClient.query({ ...buyerRetentionQuery, staleTime: "static" }))
     void attemptAsync(() => context.queryClient.query({ ...churnQuery({ range }), staleTime: "static" }))
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE, queryClient: context.queryClient }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      TimeSeriesBars.preload?.(),
-    ])
-
-    return { locale, metadata }
+    await TimeSeriesBars.preload?.()
   },
 
-  head: pageHead(ROUTES.ADMIN.ANALYTICS),
+  head: pageHead,
   pendingComponent: AdminAnalyticsPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.ADMIN.ANALYTICS },
 })
 ```
 
@@ -92,18 +83,18 @@ Veja [Esqueletos](/docs/conventions/routes#skeletons).
 
 ## 3. Adicione o item da barra lateral
 
-Adicione um item aos `items` do seu grupo da barra lateral em `ADMIN_NAVIGATION` (`src/data/navigation.ts`), onde ele deve aparecer: depois de Painel no grupo de visão geral, por exemplo. O item indica o seu ícone do `lucide-react`, a chave completa do seu rótulo, a declaração que a página exige e o seu caminho:
+Adicione um item aos `items` do seu grupo da barra lateral em `ADMIN_NAVIGATION` (`src/modules/_core/constants/admin-navigation.ts`), onde ele deve aparecer: depois de Painel no grupo de visão geral, por exemplo. O item indica o seu ícone do `lucide-react`, a chave completa do seu rótulo, a declaração que a página exige e o seu caminho:
 
-```ts title="src/data/navigation.ts"
-      {
-        icon: ChartLine,
-        label: "navigation.analytics.admin.analytics",
-        permission: { analytics: ["read"], order: ["read"] },
-        to: ROUTES.ADMIN.ANALYTICS,
-      },
+```ts title="src/modules/_core/constants/admin-navigation.ts"
+        {
+          icon: ChartLine,
+          label: "navigation.analytics.admin.analytics",
+          permission: { analytics: ["read"], order: ["read"] },
+          to: ROUTES.ADMIN.ANALYTICS,
+        },
 ```
 
-Adicione o rótulo como `admin.analytics` em `messages/<locale>/navigation.analytics.json`, em todos os idiomas. Um grupo novo também precisa de um valor em `ADMIN_NAVIGATION_GROUP`, de um lugar entre os grupos de `ADMIN_NAVIGATION` e de `groups.<group>` em `pages.admin.sidebar`. A barra lateral, a trilha de navegação e a paleta de comandos ⌘K leem `ADMIN_NAVIGATION` (`src/data/navigation.ts`), então a página aparece nos três lugares. Adicione o caminho ao menu esperado em `src/data/__test__/navigation.website.test.ts` e o rótulo à linha do painel de administração no `README.md`, que `src/__test__/readme.test.ts` verifica. A landing page e a página de código aberto contam as seções do admin, então grave de novo as mídias do README com `bun run readme:media`. O vídeo `app-tour` da landing page não a mostra, porque mostra só o admin que a CLI escreve (veja `remotion/README.md`). Um terceiro segmento de URL, como `/admin/courses/create`, mostra um nível na trilha quando o `breadcrumbs` do item nomeia um rótulo para ele, como `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, e nenhum terceiro nível na trilha quando não nomeia.
+Adicione o rótulo como `admin.analytics` em `messages/<locale>/navigation.analytics.json`, em todos os idiomas. Um grupo novo também precisa da sua chave em `NAVIGATION_GROUP.ADMIN`, de uma entrada em `ADMIN_NAVIGATION.GROUPS` e de `groups.<group>` em `pages.admin.sidebar`. A barra lateral, a trilha de navegação e a paleta de comandos ⌘K leem `ADMIN_NAVIGATION` (`src/modules/_core/constants/admin-navigation.ts`), então a página aparece nos três lugares. Adicione o caminho ao menu esperado em `src/modules/_core/constants/__test__/navigation.website.test.ts` e o rótulo à linha do painel de administração no `README.md`, que `src/__test__/readme.test.ts` verifica. A landing page e a página de código aberto contam as seções do admin, então grave de novo as mídias do README com `bun run readme:media`. O vídeo `app-tour` da landing page não a mostra, porque mostra só o admin que a CLI escreve (veja `remotion/README.md`). Um terceiro segmento de URL, como `/admin/courses/create`, mostra um nível na trilha quando o `breadcrumbs` do item nomeia um rótulo para ele, como `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, e nenhum terceiro nível na trilha quando não nomeia.
 
 ## 4. Adicione as mensagens da página
 
@@ -126,4 +117,4 @@ Coloque cada widget, diálogo, formulário e conjunto de colunas de tabela em se
 
 - O guard do layout controla o acesso à página. Toda função de servidor chamada pela página ainda precisa de `authorized(permission)`; veja [Papéis e permissões](/docs/guides/roles-and-permissions).
 - `/admin` fica fora da pré-renderização.
-- Adicione os testes de rota da funcionalidade em `src/routes/__test__/admin-<feature>-routes.component.test.tsx` e `admin-<feature>-loaders.test.ts`, os testes de widget em `src/presentation/components/custom/admin/<feature>/__test__/` e a página em `e2e/data/<feature>.pages.ts`. Liste cada fluxo que a página adiciona em `e2e/data/<feature>.flows.ts` com o teste que o executa, o que `bun run check:flows` verifica, e depois execute `bun run check:i18n`, `bun run test:coverage` e `bun run check:features`.
+- Adicione os testes de rota da funcionalidade em `src/routes/__test__/admin-<feature>-routes.component.test.tsx` e `admin-<feature>-loaders.test.tsx`, os testes de widget em `src/presentation/components/custom/admin/<feature>/__test__/` e a página em `e2e/data/<feature>.pages.ts`. Liste cada fluxo que a página adiciona em `e2e/data/<feature>.flows.ts` com o teste que o executa, o que `bun run check:flows` verifica, e depois execute `bun run check:i18n`, `bun run test:coverage` e `bun run check:features`.

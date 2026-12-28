@@ -1,22 +1,17 @@
-import { redirectTierSchema } from "~/src/modules/license/license.zod"
+import { ACCOUNT } from "~/src/modules/account/account.constants"
+import type { Account } from "~/src/modules/account/account.types"
+import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 
-interface SignUpIntroOption {
+interface SignUpIntro {
   readonly appliesTo: (redirect: string) => boolean
-  readonly key: string
+  readonly key: Account["signUpIntro"]
 }
 
-const SIGN_UP_INTROS = [
+const SIGN_UP_INTROS: readonly SignUpIntro[] = [
   {
-    appliesTo: (redirect) => redirectTierSchema.safeParse(redirect).success,
-    key: "orderSummary",
+    appliesTo: (redirect) => licenseZodSchemas.redirectTier.safeParse(redirect).success,
+    key: ACCOUNT.SIGN_UP_INTRO.ORDER_SUMMARY,
   },
-] as const satisfies readonly SignUpIntroOption[]
+]
 
-export type SignUpIntroKey = (typeof SIGN_UP_INTROS)[number]["key"]
-
-interface SignUpIntro extends SignUpIntroOption {
-  readonly key: SignUpIntroKey
-}
-
-export const signUpIntroFor = (redirect = ""): SignUpIntro | undefined =>
-  SIGN_UP_INTROS.find((intro: SignUpIntro) => intro.appliesTo(redirect))
+export const signUpIntroFor = (redirect = ""): SignUpIntro | undefined => SIGN_UP_INTROS.find(({ appliesTo }) => appliesTo(redirect))

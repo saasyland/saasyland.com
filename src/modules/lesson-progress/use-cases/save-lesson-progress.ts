@@ -5,17 +5,17 @@ import { and, eq, sql } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { foundRow } from "~/src/modules/_core/utils/rows"
-import { LESSON_PROGRESS_MUTATION_KEYS } from "~/src/modules/lesson-progress/lesson-progress.constants"
+import { LESSON_PROGRESS } from "~/src/modules/lesson-progress/lesson-progress.constants"
 import { lessonProgress } from "~/src/modules/lesson-progress/lesson-progress.schema"
 import type { LessonProgress } from "~/src/modules/lesson-progress/lesson-progress.types"
 import { lessonProgressZodSchemas } from "~/src/modules/lesson-progress/lesson-progress.zod"
 import { hasLessonAccess } from "~/src/modules/lesson/lesson.access"
-import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-import { resolveViewer } from "~/src/modules/lesson/lesson.viewer"
+import { resolveViewer } from "~/src/modules/lesson/lesson.server"
 
 export const saveLessonProgress = createServerFn({ method: "POST" })
   .middleware([authorized()])
@@ -24,7 +24,7 @@ export const saveLessonProgress = createServerFn({ method: "POST" })
     const published = db
       .select({ access: lesson.access })
       .from(lesson)
-      .where(and(eq(lesson.id, lessonId), eq(lesson.status, LESSON_STATUS.PUBLISHED)))
+      .where(and(eq(lesson.id, lessonId), eq(lesson.status, LESSON.STATUS.PUBLISHED)))
       .limit(1)
     const [rows, viewer] = await Promise.all([published, resolveViewer()])
     const { access } = foundRow(rows)
@@ -46,5 +46,5 @@ export const saveLessonProgress = createServerFn({ method: "POST" })
 
 export const saveLessonProgressMutation = mutationOptions({
   mutationFn: (data: LessonProgress["saveLessonProgress"]) => saveLessonProgress({ data }),
-  mutationKey: LESSON_PROGRESS_MUTATION_KEYS.SAVE,
+  mutationKey: LESSON_PROGRESS.MUTATION_KEYS.SAVE,
 })

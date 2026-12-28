@@ -1,4 +1,4 @@
-import { type JSX, useState } from "react"
+import type { JSX } from "react"
 
 import { Plus } from "lucide-react"
 import { useTranslations } from "use-intl/react"
@@ -10,20 +10,15 @@ import { CreatePolarProductForm } from "~/src/presentation/components/custom/adm
 
 export const NewPolarProductButton = (): JSX.Element => {
   const t = useTranslations("pages.admin.products.actions")
-  const [isOpen, setIsOpen] = useState(false)
 
   return (
-    <DialogTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
+    <DialogTrigger>
       <Button className="h-10 gap-2 whitespace-nowrap" size="sm">
         <Plus aria-hidden className="size-4" />
         {t("new")}
       </Button>
       <Dialog className="sm:max-w-lg">
-        <CreatePolarProductForm
-          onCreated={() => {
-            setIsOpen(false)
-          }}
-        />
+        <CreatePolarProductForm />
       </Dialog>
     </DialogTrigger>
   )

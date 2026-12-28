@@ -5,7 +5,7 @@ metaTitle: "Griglia dati: l’unica tabella dell’admin"
 metaDescription: "La tabella dell’amministrazione: ricerca, filtri per colonna, ordinamento, layout personale salvabile, selezione, righe trascinabili, azioni e CSV."
 ---
 
-`DataGrid` (`src/presentation/components/custom/data-grid/data-grid.tsx`) è il componente tabella. Costruisce un’istanza di TanStack Table dalle funzionalità di `src/integrations/tanstack-table/table.features.ts` e la mostra con le primitive tabella di shadcn e i controlli di React Aria. Una pagina gli passa le sue colonne e, in alternativa, le sue righe o una query; tutto il resto, dalla barra degli strumenti alla barra di paginazione, sta al suo interno. Le sue parti stanno nella stessa cartella, un componente per file; il suo stato vive in `useDataGrid` (`src/hooks/use-data-grid.ts`) e negli hook che chiama, e i suoi tipi in `src/integrations/tanstack-table/table.types.ts`. Le sue parti leggono la tabella e i valori propri della griglia dal contesto della tabella, come descrive [TanStack Table](/docs/integrations/tanstack-table#table-context).
+`DataGrid` (`src/presentation/components/custom/data-grid/data-grid.tsx`) è il componente tabella. Costruisce un’istanza di TanStack Table dalle funzionalità di `src/integrations/tanstack-table/table.features.ts` e la mostra con le primitive tabella di shadcn e i controlli di React Aria. Una pagina gli passa le sue colonne e, in alternativa, le sue righe o una query; tutto il resto, dalla barra degli strumenti alla barra di paginazione, sta al suo interno. Le sue parti stanno nella stessa cartella, un componente per file; il suo stato vive in `useDataGrid` (`src/hooks/data-grid/use-data-grid.ts`) e negli hook che chiama, e i suoi tipi in `src/integrations/tanstack-table/table.types.ts`. Le sue parti leggono la tabella e i valori propri della griglia dal contesto della tabella, come descrive [TanStack Table](/docs/integrations/tanstack-table#table-context).
 
 ```tsx title="src/routes/admin.orders.index.tsx"
 const OrdersPage = (): JSX.Element => {
@@ -60,8 +60,8 @@ Un insieme di colonne è un hook in `custom/<feature>/<entity>-columns.tsx`, com
             export: ({ status }) => t(`pages.admin.orders.status.${status}`),
 
             filter: {
-              kind: DATA_GRID_FILTER.MULTI_SELECT,
-              options: ORDER_STATUSES.map((value) => ({ label: t(`pages.admin.orders.status.${value}`), value })),
+              kind: TABLE.FILTER.MULTI_SELECT,
+              options: ORDER.STATUSES.map((value) => ({ label: t(`pages.admin.orders.status.${value}`), value })),
             },
           },
           size: ORDER_COLUMN_SIZES.status,
@@ -100,20 +100,20 @@ I giorni vengono trasformati in istanti nel fuso orario dell’amministratore, d
 Con `query`, la griglia pagina, ordina, cerca e filtra sul server. Chiama `query` con:
 
 ```ts title="src/integrations/tanstack-table/table.types.ts"
-export interface DataGridRequest {
-  readonly filters: Readonly<Record<string, unknown>>
-  readonly pageIndex: number
-  readonly pageSize: number
-  readonly search: string
-  readonly sorting: SortingState
-}
+  request: {
+    readonly filters: Readonly<Record<string, unknown>>
+    readonly pageIndex: number
+    readonly pageSize: number
+    readonly search?: string
+    readonly sorting: SortingState
+  }
 ```
 
 `filters` contiene l’id di ogni colonna filtrata con il suo valore. La route valida la richiesta con lo schema Zod del modulo prima che arrivi alla funzione server, come fa `/admin/orders` con `orderZodSchemas.getOrders.parse(request)`. Finché non arriva la prima pagina la griglia mostra righe scheletro; mentre si carica una pagina successiva mantiene attenuate le righe precedenti, segna la tabella come occupata e disattiva la paginazione. Gli errori della query arrivano all’error boundary della route.
 
 ## Layout
 
-L’amministratore riorganizza la griglia, e il browser la conserva in un cookie per griglia, che prende il nome dall’`id` della griglia (`src/integrations/tanstack-table/table.preferences.ts`): quali colonne sono visibili, il loro ordine, quali sono fissate, le loro larghezze, la densità delle righe e la dimensione della pagina. Il server legge quel cookie, così il primo rendering mostra già il layout salvato e l’idratazione non cambia nulla. Una route la cui griglia pagina sul server precarica la prima pagina con `dataGridPageSize(id)`, come fa `/admin/courses`, così il browser non richiede di nuovo le righe dopo il caricamento della pagina. Ricerca, filtri, ordinamento e selezione non vengono conservati. Ripristina layout riporta i valori predefiniti ed elimina il cookie. Un layout il cui valore di cookie supererebbe `DATA_GRID_COOKIE.MAX_VALUE_LENGTH` caratteri, o che il browser rifiuta di salvare, dura per la visita.
+L’amministratore riorganizza la griglia, e il browser la conserva in un cookie per griglia, che prende il nome dall’`id` della griglia (`src/integrations/tanstack-table/table.preferences.ts`): quali colonne sono visibili, il loro ordine, quali sono fissate, le loro larghezze, la densità delle righe e la dimensione della pagina. Il server legge quel cookie, così il primo rendering mostra già il layout salvato e l’idratazione non cambia nulla. Una route la cui griglia pagina sul server precarica la prima pagina con `dataGridPageSize(id)`, come fa `/admin/courses`, così il browser non richiede di nuovo le righe dopo il caricamento della pagina. Ricerca, filtri, ordinamento e selezione non vengono conservati. Ripristina layout riporta i valori predefiniti ed elimina il cookie. Un layout il cui valore di cookie supererebbe `TABLE.COOKIE.MAX_VALUE_LENGTH` caratteri, o che il browser rifiuta di salvare, dura per la visita.
 
 - **Menu Colonne.** Mostra e nasconde ogni colonna che si può nascondere.
 - **Menu della colonna.** Il pulsante ⋮ di ogni intestazione ordina in modo crescente o decrescente, toglie l’ordinamento, fissa la colonna a sinistra o a destra, la sblocca, la sposta di un posto a sinistra o a destra all’interno del suo lato e la nasconde.
@@ -121,13 +121,13 @@ L’amministratore riorganizza la griglia, e il browser la conserva in un cookie
 - **Ridimensionamento.** Il bordo di un’intestazione si trascina per ridimensionare; è anche un separatore che i tasti freccia allargano o restringono, e un doppio clic rimette la larghezza iniziale. La colonna segue il puntatore durante il trascinamento, e il cookie viene scritto una sola volta, quando il trascinamento finisce.
 - **Ordinamento.** Premere un’intestazione ordina per quella colonna; con Maiusc aggiunge la colonna all’ordinamento, fino a <RepositoryFact name="dataGridMaxSortedColumns" /> colonne, numerate nell’intestazione.
 - **Densità.** Righe ariose o compatte.
-- **Dimensione della pagina.** <RepositoryFact name="dataGridPageSizes" /> righe per pagina. Una griglia parte da `DEFAULT_PAGE_SIZE`, <RepositoryFact name="defaultPageSize" />, finché l’admin non sceglie una dimensione, che la griglia ricorda.
+- **Dimensione della pagina.** <RepositoryFact name="dataGridPageSizes" /> righe per pagina. Una griglia parte da `PAGINATION.PAGE_SIZE.DEFAULT`, <RepositoryFact name="defaultPageSize" />, finché l’admin non sceglie una dimensione, che la griglia ricorda.
 
 La griglia è un’unica scheda: la barra degli strumenti in alto, la tabella e la paginazione in basso, divise da linee sottili. La barra degli strumenti ha due righe: nella prima la ricerca e i controlli della vista, nella seconda, sotto, il pulsante Filtra e i chip dei filtri attivi. Ogni controllo della barra degli strumenti e ogni chip di filtro hanno la stessa altezza; le intestazioni hanno solo l’iniziale maiuscola, nella dimensione spec su una fascia attenuata, le celle nella dimensione body, e l’ultima colonna di dati occupa tutta la larghezza rimasta mentre la colonna delle azioni mantiene la propria. In ogni elenco della griglia, l’opzione sotto il puntatore è evidenziata come quella su cui si trova la tastiera. Il campo di ricerca occupa la larghezza libera della barra degli strumenti, così il testo segnaposto non viene mai tagliato. Un’intestazione più lunga della sua colonna va a capo su una seconda riga tra due parole e mai a metà di una parola: la larghezza iniziale di ogni colonna contiene il suo contenuto e la sua intestazione su due righe al massimo, con le frecce di ordinamento e il menu della colonna, in ogni locale, e `e2e/specs/text-layout.spec.ts` fallisce quando l’etichetta di un’intestazione esce dalla sua cella o richiede una terza riga in una qualsiasi griglia dell’amministrazione. In una griglia più stretta di 64rem, Colonne, Esporta CSV e Ripristina layout mostrano solo l’icona, così la ricerca conserva il suo spazio.
 
 La riga di intestazione resta in vista mentre le righe scorrono dentro la griglia, e le colonne fissate restano in vista mentre la griglia scorre in orizzontale, purché lascino alle altre colonne almeno <RepositoryFact name="dataGridMinScrollWidth" /> pixel. In una griglia più stretta, per esempio su uno smartphone, scorrono tutte le colonne, così quelle fissate non coprono mai le altre; lo decide una container query che `DataGridTable` scrive accanto alla tabella a partire dalla larghezza delle sue colonne (`pinningMinWidth` in `src/integrations/tanstack-table/table.pinning.ts`), così l’HTML del server mostra già le colonne dove restano dopo l’idratazione, e `e2e/specs/text-layout.spec.ts` fallisce quando una griglia dell’amministrazione su uno smartphone lascia meno spazio alle colonne che scorrono. Un’ombra sul lato che ha altre colonne fuori vista, e sul bordo delle colonne fissate quando altre passano sotto di esse, mostra che la griglia scorre (`.grid-scroller` in `globals.css`).
 
-La colonna delle azioni di riga è larga <RepositoryFact name="dataGridActionsSize" /> pixel e contiene un solo pulsante ⋯, `RowMenu` (`src/presentation/components/custom/data-grid/row-menu.tsx`), che apre le azioni della riga come menu: prima quelle di uso quotidiano, poi, dopo un separatore, quelle distruttive, che chiedono conferma in una finestra di dialogo di avviso. Ogni griglia dell’amministrazione e ogni elenco riordinabile, come il programma, chiude le sue righe con questo pulsante, mai con una fila di icone. La colonna non ha menu della colonna: non si ordina, non si nasconde, non si sposta, non si ridimensiona e non compare nel CSV, e resta l’ultima a destra. Le azioni sono una colonna come le altre: l’ultima di `<entity>-columns.tsx`, con `ACTIONS_COLUMN_ID` come `id` e `cell: ({ row }) => <UserActions user={row.original} />` come cella. La griglia aggiunge l’intestazione e la larghezza, fissa la colonna a destra e la esclude dai menu e dal CSV.
+La colonna delle azioni di riga è larga <RepositoryFact name="dataGridActionsSize" /> pixel e contiene un solo pulsante ⋯, `RowMenu` (`src/presentation/components/custom/data-grid/row-menu.tsx`), che apre le azioni della riga come menu: prima quelle di uso quotidiano, poi, dopo un separatore, quelle distruttive, che chiedono conferma in una finestra di dialogo di avviso. Ogni griglia dell’amministrazione e ogni elenco riordinabile, come il programma, chiude le sue righe con questo pulsante, mai con una fila di icone. La colonna non ha menu della colonna: non si ordina, non si nasconde, non si sposta, non si ridimensiona e non compare nel CSV, e resta l’ultima a destra. Le azioni sono una colonna come le altre: l’ultima di `<entity>-columns.tsx`, con `TABLE.ACTIONS_COLUMN_ID` come `id` e `cell: ({ row }) => <UserActions user={row.original} />` come cella. La griglia aggiunge l’intestazione e la larghezza, fissa la colonna a destra e la esclude dai menu e dal CSV.
 
 ## Ordine delle righe [#row-order]
 
@@ -159,7 +159,7 @@ I testi propri della griglia sono in `messages/<locale>/components.custom.data-g
 
 ## Test
 
-`src/presentation/components/custom/data-grid/__test__/` copre la griglia in memoria (`data-grid.component.test.tsx`), i suoi filtri (`data-grid-filter.component.test.tsx`), il suo layout (`data-grid-layout.component.test.tsx`) e la modalità server (`data-grid-query.component.test.tsx`), ordine delle righe compreso. `e2e/specs/admin-orders.spec.ts` la usa su `/admin/orders` in un browser, e `e2e/specs/course-catalogue.spec.ts` riordina, seleziona ed elimina corsi su `/admin/courses`.
+`src/presentation/components/custom/data-grid/__test__/` copre la griglia in memoria (`data-grid.component.test.tsx`), i suoi filtri (`data-grid-filter.component.test.tsx`), il suo layout (`data-grid-layout.component.test.tsx`), il suo scheletro (`data-grid-pending.component.test.tsx`) e la modalità server (`data-grid-query.component.test.tsx`), ordine delle righe compreso. `e2e/specs/admin-orders.spec.ts` la usa su `/admin/orders` in un browser, e `e2e/specs/course-catalogue.spec.ts` riordina, seleziona ed elimina corsi su `/admin/courses`.
 
 ## Pagine correlate
 

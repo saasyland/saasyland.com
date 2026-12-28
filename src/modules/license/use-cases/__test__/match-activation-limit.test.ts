@@ -1,11 +1,12 @@
 import { env } from "cloudflare:workers"
 
-import { beforeEach, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { LICENSE_ACTIVATION_LIMITS, LICENSE_STATUS, LICENSE_TIER, type LicenseStatus } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
+import type { License } from "~/src/modules/license/license.types"
 import { matchActivationLimit } from "~/src/modules/license/use-cases/match-activation-limit"
 import { user } from "~/src/modules/user/user.schema"
 
@@ -26,14 +27,14 @@ const holdCompleteLicense = async ({
   status,
 }: {
   readonly polarLicenseKeyId: string | null
-  readonly status: LicenseStatus
+  readonly status: License["select"]["status"]
 }): Promise<void> => {
   await db.insert(license).values({
     id: crypto.randomUUID(),
     polarCustomerId: "cus_limit",
     polarLicenseKeyId,
     status,
-    tier: LICENSE_TIER.COMPLETE,
+    tier: LICENSE.TIER.COMPLETE,
     userId: USER_ID,
   })
 }
@@ -44,30 +45,32 @@ beforeEach(async () => {
   await db.insert(user).values({ email: "limit@example.test", id: USER_ID, name: "Buyer" })
 })
 
-it("sets the machine limit of an active licence's key to its tier's limit", async () => {
-  const { grant } = coreKey()
-  await holdCompleteLicense({ polarLicenseKeyId: polarLicenseKeyOf(grant).id, status: LICENSE_STATUS.ACTIVE })
+describe(matchActivationLimit, () => {
+  it("sets the machine limit of an active licence's key to its tier's limit", async () => {
+    const { grant } = coreKey()
+    await holdCompleteLicense({ polarLicenseKeyId: polarLicenseKeyOf(grant).id, status: LICENSE.STATUS.ACTIVE })
 
-  await matchActivationLimit(USER_ID)
+    await matchActivationLimit(USER_ID)
 
-  expect(polarLicenseKeyOf(grant).limit_activations).toBe(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.COMPLETE])
-})
+    expect(polarLicenseKeyOf(grant).limit_activations).toBe(LICENSE.ACTIVATION_LIMITS[LICENSE.TIER.COMPLETE])
+  })
 
-it.each([LICENSE_STATUS.REFUNDED, LICENSE_STATUS.REVOKED] as const)("leaves the key of a %s licence alone", async (status) => {
-  const { grant } = coreKey()
-  await holdCompleteLicense({ polarLicenseKeyId: polarLicenseKeyOf(grant).id, status })
+  it.each([LICENSE.STATUS.REFUNDED, LICENSE.STATUS.REVOKED] as const)("leaves the key of a %s licence alone", async (status) => {
+    const { grant } = coreKey()
+    await holdCompleteLicense({ polarLicenseKeyId: polarLicenseKeyOf(grant).id, status })
 
-  await matchActivationLimit(USER_ID)
+    await matchActivationLimit(USER_ID)
 
-  expect(polarLicenseKeyOf(grant).limit_activations).toBe(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE])
-})
+    expect(polarLicenseKeyOf(grant).limit_activations).toBe(LICENSE.ACTIVATION_LIMITS[LICENSE.TIER.CORE])
+  })
 
-it("asks Polar nothing for an account without a licence, or for a licence whose key Polar has not issued yet", async () => {
-  const fetch = vi.spyOn(globalThis, "fetch")
+  it("asks Polar nothing for an account without a licence, or for a licence whose key Polar has not issued yet", async () => {
+    const fetch = vi.spyOn(globalThis, "fetch")
 
-  await matchActivationLimit(USER_ID)
-  await holdCompleteLicense({ polarLicenseKeyId: null, status: LICENSE_STATUS.ACTIVE })
-  await matchActivationLimit(USER_ID)
+    await matchActivationLimit(USER_ID)
+    await holdCompleteLicense({ polarLicenseKeyId: null, status: LICENSE.STATUS.ACTIVE })
+    await matchActivationLimit(USER_ID)
 
-  expect(fetch).not.toHaveBeenCalled()
+    expect(fetch).not.toHaveBeenCalled()
+  })
 })

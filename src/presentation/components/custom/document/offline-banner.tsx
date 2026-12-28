@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { useIsOffline } from "~/src/hooks/use-is-offline"
+import { useIsOffline } from "~/src/hooks/browser/use-is-offline"
 
 export const OfflineBanner = (): JSX.Element | undefined => {
   const t = useTranslations("components.custom.offline-banner")

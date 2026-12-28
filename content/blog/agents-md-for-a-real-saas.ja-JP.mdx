@@ -143,7 +143,7 @@ Anthropic の Claude Code のドキュメントも、2 種類の制御のあい�
 
 **検証できるほど具体的にする。** Anthropic のドキュメントは、この型を 3 組の例で示しています。「コードを適切にフォーマットする」ではなく「インデントはスペース 2 つ」、「変更をテストする」ではなく「コミットする前に npm test を実行する」、「ファイルを整理しておく」ではなく「API のハンドラーは src/api/handlers/ に置く」です。ルールが守られたかどうかを差分から判断できないなら、エージェントにも判断できません。
 
-**対象を名指しする。** 「ドメインの値には定数を使う」では、エージェントは文字列ごとに新しい定数を作り出しかねません。私たちのルール 5 は、求める形として `COURSE_STATUS.DRAFT` と `HTTP_STATUS.NOT_FOUND` を挙げ、エージェントが見落としがちな場所も「テスト、e2e のデータ、シードでも」と名指ししています。
+**対象を名指しする。** 「ドメインの値には定数を使う」では、エージェントは文字列ごとに新しい定数を作り出しかねません。私たちのルール 5 は、求める形として `COURSE.STATUS.DRAFT` と `HTTP.STATUS.NOT_FOUND` を挙げ、エージェントが見落としがちな場所も「テストとシードでも」と名指ししています。
 
 **代わりに何をすべきかを伝える。** 「コメントを書かない」は、書いてはならないものを伝えるだけで、説明をどこに書くかはエージェントに委ねてしまいます。私たちのルール 1 は、行き先を名指ししています。「理由が書かれている場所（ドキュメントのページ、README、ロードマップ、アップストリームの issue）へリンクする 1 行」。
 
@@ -246,16 +246,16 @@ describe("the source layout", () => {
     expect(importsOf(ROUTES_FILE)).toStrictEqual([])
   })
 
-  it(`lets ${NAVIGATION_FILE} import only what the Remotion project can load`, () => {
-    expect(importsOf(NAVIGATION_FILE).filter((source) => !NAVIGATION_IMPORTS.has(source))).toStrictEqual([])
+  it.each(NAVIGATION_FILES)("lets %s import only what the Remotion project can load", (file) => {
+    expect(importsOf(file).filter((source) => !NAVIGATION_IMPORTS.has(source))).toStrictEqual([])
   })
 
-  it(`has no ${AREAS_FOLDER}, because each list lives in the file that renders or runs it`, () => {
-    expect(existsSync(AREAS_FOLDER)).toBe(false)
+  it.each(REMOVED_FOLDERS)("has no %s: a list lives with the table, the vendor or the file that owns it", (folder) => {
+    expect(existsSync(folder)).toBe(false)
   })
 ```
 
-同じファイルは、`*.entries.ts` のバレルや `src/data/` の中の関数があっても失敗し、`src/__test__/module-tables.test.ts` は、テーブルを持たないモジュールのフォルダーで失敗します。このセクションは今もファイルの中で最も長く、長すぎます。文の中には、エージェントがコードを読めば見つけられるファイルを並べているものもあります。私たちが従い、勧めている判断基準は単純です。構成のルールをテストにできるなら、テストにして、そのテストを示す 1 行を残します。「コンポーネントは自分の翻訳とデータを自分で読む」のように判断が必要なら、例のパスを添えて残します。
+同じファイルは、`*.entries.ts` のバレルや 定数ファイルの中の関数があっても失敗し、`src/__test__/module-tables.test.ts` は、テーブルを持たないモジュールのフォルダーで失敗します。このセクションは今もファイルの中で最も長く、長すぎます。文の中には、エージェントがコードを読めば見つけられるファイルを並べているものもあります。私たちが従い、勧めている判断基準は単純です。構成のルールをテストにできるなら、テストにして、そのテストを示す 1 行を残します。「コンポーネントは自分の翻訳とデータを自分で読む」のように判断が必要なら、例のパスを添えて残します。
 
 モノレポや、はっきり分かれた部分を持つコードベースでは、ルートのファイルを長くする代わりに、ツールが提供するスコープの仕組みを使ってください。各パッケージに置く入れ子の `AGENTS.md`、glob に適用される Cursor のルールや Copilot の指示、あるいは `paths:` で絞り込んだ `.claude/rules/` の Claude Code のルールです。このルールは「一致するファイルを Claude が扱うときにだけコンテキストに読み込まれる」ものです。私たちはルートのファイルを 1 つにし、それとは別に、すべての言語で公開しているドキュメントの[規約のセクション](/docs/conventions)を持っています。ファイルは、これから書くコードの種類に応じたページを読むようエージェントに指示しています。ファイルは要約であり、ドキュメントは参照資料です。
 

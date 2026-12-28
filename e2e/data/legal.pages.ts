@@ -1,4 +1,4 @@
-import type { PageEntry } from "~/e2e/data/pages"
+import type { E2e } from "~/e2e/e2e.types"
 
 export const LEGAL_PAGES = [
   { path: "/privacy" },
@@ -6,4 +6,4 @@ export const LEGAL_PAGES = [
   { path: "/refunds" },
   { path: "/licence" },
   { path: "/affiliates" },
-] as const satisfies readonly PageEntry[]
+] as const satisfies readonly E2e["page"][]

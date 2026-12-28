@@ -4,9 +4,9 @@ import { useTranslations } from "use-intl/react"
 
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
-import { COURSE_IMPORT } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 
-import { useCourseImport } from "~/src/hooks/use-course-import"
+import { useCourseImport } from "~/src/hooks/courses/use-course-import"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Checkbox } from "~/src/presentation/components/shadcn/checkbox"
@@ -21,7 +21,7 @@ export const ImportCoursesForm = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.transfer.dialog")
 
   const { check, form, importDocument, isImporting } = useCourseImport()
-  const changes = check.data?.outcome === COURSE_IMPORT.VALID ? check.data.changes : 0
+  const changes = check.data?.outcome === COURSE.IMPORT.VALID ? check.data.changes : 0
 
   return (
     <form
@@ -69,8 +69,8 @@ export const ImportCoursesForm = (): JSX.Element => {
           )}
         </form.Field>
       </FieldGroup>
-      {check.data?.outcome === COURSE_IMPORT.INVALID && <ImportCoursesProblems result={check.data} />}
-      {check.data?.outcome === COURSE_IMPORT.VALID && <ImportCoursesPlan plan={check.data} />}
+      {check.data?.outcome === COURSE.IMPORT.INVALID && <ImportCoursesProblems result={check.data} />}
+      {check.data?.outcome === COURSE.IMPORT.VALID && <ImportCoursesPlan plan={check.data} />}
       <DialogFooter>
         <Button isPending={check.isPending} type="submit" variant="outline">
           {t("check")}

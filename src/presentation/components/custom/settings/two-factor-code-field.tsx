@@ -2,8 +2,10 @@ import { type ComponentProps, type JSX, useId } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { AUTH_VALIDATION_PARAMS, TWO_FACTOR_CODE_LENGTH } from "~/src/integrations/better-auth/auth.constants"
-import { type StringField, fieldErrorMessage, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { fieldErrorMessage, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
+import type { Form } from "~/src/integrations/tanstack-form/form.types"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { createOtpSlotIndices } from "~/src/modules/two-factor/two-factor.utils"
 
@@ -13,7 +15,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "~/src/presentation/compon
 import { ValidationFieldError } from "~/src/presentation/components/custom/feedback/validation-field-error"
 
 interface TwoFactorCodeFieldProps extends Pick<ComponentProps<typeof InputOTP>, "autoFocus"> {
-  readonly field: StringField & { readonly state: { readonly value: string } }
+  readonly field: Form["choiceField"] & Form["stringField"]
 }
 
 export const TwoFactorCodeField = ({ field, ...props }: TwoFactorCodeFieldProps): JSX.Element => {
@@ -24,7 +26,7 @@ export const TwoFactorCodeField = ({ field, ...props }: TwoFactorCodeFieldProps)
   return (
     <Field data-invalid={isInvalid}>
       <FieldLabel className="font-normal text-pretty" htmlFor={codeId}>
-        {t("code", { length: TWO_FACTOR_CODE_LENGTH })}
+        {t("code", { length: AUTH.LIMITS.twoFactorCodeLength })}
       </FieldLabel>
       <InputOTP
         aria-describedby={`${codeId}-error`}
@@ -32,7 +34,7 @@ export const TwoFactorCodeField = ({ field, ...props }: TwoFactorCodeFieldProps)
         autoComplete="one-time-code"
         containerClassName="w-full"
         id={codeId}
-        maxLength={TWO_FACTOR_CODE_LENGTH}
+        maxLength={AUTH.LIMITS.twoFactorCodeLength}
         name={field.name}
         onBlur={field.handleBlur}
         onChange={field.handleChange}
@@ -40,7 +42,7 @@ export const TwoFactorCodeField = ({ field, ...props }: TwoFactorCodeFieldProps)
         {...props}
       >
         <InputOTPGroup className="w-full">
-          {createOtpSlotIndices(TWO_FACTOR_CODE_LENGTH).map((index) => (
+          {createOtpSlotIndices(AUTH.LIMITS.twoFactorCodeLength).map((index) => (
             <InputOTPSlot className="h-10 flex-1 text-base tabular-nums" index={index} key={index} />
           ))}
         </InputOTPGroup>
@@ -49,8 +51,8 @@ export const TwoFactorCodeField = ({ field, ...props }: TwoFactorCodeFieldProps)
         <ValidationFieldError
           id={`${codeId}-error`}
           message={fieldErrorMessage(field.state.meta.errors)}
-          namespace="auth.validations"
-          params={AUTH_VALIDATION_PARAMS}
+          namespace={NAMESPACES.AUTH.VALIDATIONS}
+          values={AUTH.LIMITS}
         />
       )}
     </Field>

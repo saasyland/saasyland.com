@@ -1,8 +1,8 @@
-import { beforeEach, expect, it } from "vite-plus/test"
+import { beforeEach, describe, expect, it } from "vite-plus/test"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import { grantLicense } from "~/src/modules/license/use-cases/grant-license"
@@ -20,30 +20,30 @@ beforeEach(async () => {
     polarCustomerId: "cus_1",
     polarOrderId: ORDER_ID,
     purchaseCreatedAt: new Date(),
-    tier: LICENSE_TIER.CORE,
+    tier: LICENSE.TIER.CORE,
     userId: USER_ID,
     withdrawalConsentAt: undefined,
   })
 })
 
-it("revokes only the matching order and leaves a durable record on duplicate delivery", async () => {
-  await revokeLicense({ polarOrderId: "unrelated", status: LICENSE_STATUS.REVOKED, userId: USER_ID })
+describe(revokeLicense, () => {
+  it("revokes only the matching order and leaves a durable record on duplicate delivery", async () => {
+    await revokeLicense({ polarOrderId: "unrelated", status: LICENSE.STATUS.REVOKED, userId: USER_ID })
 
-  await expect(getLicense(USER_ID)).resolves.toMatchObject({ status: LICENSE_STATUS.ACTIVE })
+    await expect(getLicense(USER_ID)).resolves.toMatchObject({ status: LICENSE.STATUS.ACTIVE })
 
-  await revokeLicense({ polarOrderId: ORDER_ID, status: LICENSE_STATUS.REVOKED, userId: USER_ID })
-  await revokeLicense({ polarOrderId: ORDER_ID, status: LICENSE_STATUS.REVOKED, userId: USER_ID })
+    await revokeLicense({ polarOrderId: ORDER_ID, status: LICENSE.STATUS.REVOKED, userId: USER_ID })
+    await revokeLicense({ polarOrderId: ORDER_ID, status: LICENSE.STATUS.REVOKED, userId: USER_ID })
 
-  await expect(getLicense(USER_ID)).resolves.toMatchObject({ polarOrderId: ORDER_ID, status: LICENSE_STATUS.REVOKED })
-})
+    await expect(getLicense(USER_ID)).resolves.toMatchObject({ polarOrderId: ORDER_ID, status: LICENSE.STATUS.REVOKED })
+  })
 
-it.each([
-  ["before", [LICENSE_STATUS.REFUNDED, LICENSE_STATUS.REVOKED]],
-  ["after", [LICENSE_STATUS.REVOKED, LICENSE_STATUS.REFUNDED]],
-] as const)("keeps a refund when Polar revokes the benefit %s refunding the order", async (_order, statuses) => {
-  for (const status of statuses) {
-    await revokeLicense({ polarOrderId: ORDER_ID, status, userId: USER_ID })
-  }
+  it.each([
+    ["before", [LICENSE.STATUS.REFUNDED, LICENSE.STATUS.REVOKED]],
+    ["after", [LICENSE.STATUS.REVOKED, LICENSE.STATUS.REFUNDED]],
+  ] as const)("keeps a refund when Polar revokes the benefit %s refunding the order", async (_order, statuses) => {
+    await Array.fromAsync(statuses, (status) => revokeLicense({ polarOrderId: ORDER_ID, status, userId: USER_ID }))
 
-  await expect(getLicense(USER_ID)).resolves.toMatchObject({ polarOrderId: ORDER_ID, status: LICENSE_STATUS.REFUNDED })
+    await expect(getLicense(USER_ID)).resolves.toMatchObject({ polarOrderId: ORDER_ID, status: LICENSE.STATUS.REFUNDED })
+  })
 })

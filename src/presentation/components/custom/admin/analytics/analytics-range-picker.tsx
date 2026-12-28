@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { getRouteApi, useNavigate } from "@tanstack/react-router"
 
-import { ANALYTICS_RANGES } from "~/src/data/admin-analytics"
+import { ANALYTICS } from "~/src/modules/_core/constants/analytics"
 
 import { RangePicker } from "~/src/presentation/components/custom/admin/range-picker"
 
@@ -20,7 +20,7 @@ export const AnalyticsRangePicker = (): JSX.Element => {
         void navigate({ replace: true, resetScroll: false, search: { range: option }, to: ROUTES.ADMIN.ANALYTICS })
       }}
       range={range}
-      ranges={ANALYTICS_RANGES}
+      ranges={ANALYTICS.RANGES}
     />
   )
 }

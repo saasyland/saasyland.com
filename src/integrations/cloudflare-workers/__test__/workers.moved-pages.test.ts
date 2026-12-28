@@ -2,20 +2,19 @@ import { existsSync } from "node:fs"
 import { assert, describe, expect, it } from "vite-plus/test"
 
 import { isMovedPage, pageOfPath, redirectToSuccessor } from "~/src/integrations/cloudflare-workers/workers.moved-pages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { ROUTE_PATHS } from "~/src/modules/_core/constants/route-paths"
-
-import { MOVED_PAGES } from "~/src/data/moved-pages"
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { MOVED_PAGES } from "~/src/modules/_core/constants/moved-pages"
+import { routePaths } from "~/src/modules/_core/utils/route-paths"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-const ROUTE_VALUES: ReadonlySet<string> = new Set(ROUTE_PATHS.values())
+const ROUTE_VALUES: ReadonlySet<string> = new Set(routePaths().values())
 
-const SECTION_HASHES = Object.values(MARKETING_SECTION_IDS).map((id) => `#${id}`)
+const SECTION_HASHES = Object.values(ELEMENT_IDS.MARKETING_SECTION).map((id) => `#${id}`)
 
 const isContentPage = ({ locale, path }: { readonly locale: string; readonly path: string }): boolean =>
   existsSync(`content${path}.${locale}.mdx`) || existsSync(`content${path}/index.${locale}.mdx`)
@@ -25,7 +24,7 @@ const isPageInEveryLocale = (path: string): boolean =>
 
 const MOVES = Object.entries(MOVED_PAGES)
 
-describe("MOVED_PAGES", () => {
+describe("the pages that moved", () => {
   it.each(MOVES)("%s is no page today, and %s is one in every locale", (from, successor) => {
     const { hash, pathname } = new URL(successor, APP_URL)
 
@@ -39,7 +38,7 @@ describe("MOVED_PAGES", () => {
   })
 })
 
-describe("isMovedPage", () => {
+describe(isMovedPage, () => {
   it.each(MOVES)("knows %s without a locale, with a locale and with the old site's language prefix", (from) => {
     const addresses = [from, `/de-DE${from}`, `/en-US${from}`, `/pl${from}`, `${from}/`]
 
@@ -52,13 +51,13 @@ describe("isMovedPage", () => {
   })
 })
 
-describe("redirectToSuccessor", () => {
+describe(redirectToSuccessor, () => {
   it.each([
     [
       "https://saasyland.com/pricing?ref=awesome-shadcn-ui.com",
-      `https://saasyland.com/?ref=awesome-shadcn-ui.com#${MARKETING_SECTION_IDS.PRICING}`,
+      `https://saasyland.com/?ref=awesome-shadcn-ui.com#${ELEMENT_IDS.MARKETING_SECTION.PRICING}`,
     ],
-    ["https://saasyland.com/pl/pricing", `https://saasyland.com/pl-PL#${MARKETING_SECTION_IDS.PRICING}`],
+    ["https://saasyland.com/pl/pricing", `https://saasyland.com/pl-PL#${ELEMENT_IDS.MARKETING_SECTION.PRICING}`],
     ["https://saasyland.com/uk-UA/docs/reference/file-naming", "https://saasyland.com/uk-UA/docs/conventions/files-and-naming"],
   ])("answers %s with a permanent redirect in the request's locale, keeping its query", (request, location) => {
     const url = new URL(request)
@@ -66,7 +65,7 @@ describe("redirectToSuccessor", () => {
     assert(isMovedPage(page))
     const response = redirectToSuccessor({ page, url })
 
-    expect(response.status).toBe(HTTP_STATUS.MOVED_PERMANENTLY)
+    expect(response.status).toBe(HTTP.STATUS.MOVED_PERMANENTLY)
     expect(response.headers.get("location")).toBe(location)
   })
 })

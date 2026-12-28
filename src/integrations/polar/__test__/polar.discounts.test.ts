@@ -1,33 +1,26 @@
 import { env } from "cloudflare:workers"
 
 import type { models } from "@polar-sh/sdk/2026-10"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
-import {
-  POLAR_DISCOUNT_DURATION,
-  POLAR_DISCOUNT_STATUS,
-  POLAR_DISCOUNT_TYPE,
-  POLAR_DISCOUNT_VALIDATION,
-  POLAR_SCOPE,
-} from "~/src/integrations/polar/polar.constants"
-import {
-  type PolarDiscounts,
-  createPolarDiscountMutation,
-  deletePolarDiscountMutation,
-  polarDiscountZodSchemas,
-  polarDiscountsQuery,
-} from "~/src/integrations/polar/polar.discounts"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
+import { createPolarDiscountMutation, deletePolarDiscountMutation, polarDiscountsQuery } from "~/src/integrations/polar/polar.discounts"
+import type { Polar } from "~/src/integrations/polar/polar.types"
+import { polarZodSchemas } from "~/src/integrations/polar/polar.zod"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
-import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
-import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
+import { TIME } from "~/src/modules/_core/constants/time"
+import type { Testing } from "~/src/modules/_core/types/testing"
 
-import { type PolarDiscountRequest, polarDiscountFrom, polarOrderProduct } from "~/src/lib/testing/lib/polar"
+import { polarDiscountFrom, polarOrderProduct } from "~/src/lib/testing/lib/polar"
 import { executeMutation, executeQuery } from "~/src/lib/testing/lib/query"
+import { signInAs } from "~/src/lib/testing/lib/session"
 import { revokePolarScope } from "~/src/lib/testing/mocks/polar"
 import { seedPolarDiscount } from "~/src/lib/testing/mocks/polar-discounts"
 import { takeProviderRefusals } from "~/src/lib/testing/mocks/providers"
@@ -40,7 +33,7 @@ const seeded = ({
   request,
 }: {
   readonly overrides: Partial<models.DiscountPercentageOnceForeverDuration>
-  readonly request: PolarDiscountRequest
+  readonly request: Testing["polarDiscountRequest"]
 }) => {
   const discount = { ...polarDiscountFrom({ body: request, organizationId: env.POLAR_ORGANIZATION_ID }), ...overrides }
   seedPolarDiscount(discount)
@@ -48,22 +41,18 @@ const seeded = ({
   return discount
 }
 
-const LAUNCH: PolarDiscounts["createDiscount"] = {
+const LAUNCH: Polar["createDiscount"] = {
   amount: 20,
-  amountType: POLAR_DISCOUNT_TYPE.PERCENTAGE,
+  amountType: POLAR.DISCOUNT.TYPE.PERCENTAGE,
   code: " LAUNCH20 ",
-  duration: POLAR_DISCOUNT_DURATION.ONCE,
+  duration: POLAR.DISCOUNT.DURATION.ONCE,
   name: " Launch week ",
 }
 
 const listed = () => executeQuery(polarDiscountsQuery)
 
 beforeEach(() => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID }))
-})
-
-afterEach(() => {
-  vi.restoreAllMocks()
+  signInAs({ id: ADMIN_ID, role: AUTH.ROLE.ADMIN })
 })
 
 describe("polar discount codes", () => {
@@ -71,9 +60,9 @@ describe("polar discount codes", () => {
     const now = Date.now()
     const spring = seeded({
       overrides: {},
-      request: { basis_points: 1500, code: "SPRING", duration: POLAR_DISCOUNT_DURATION.ONCE, name: "Spring" },
+      request: { basis_points: 1500, code: "SPRING", duration: POLAR.DISCOUNT.DURATION.ONCE, name: "Spring" },
     })
-    const summerEnds = new Date(now + 2 * MILLISECONDS_PER_DAY).toISOString()
+    const summerEnds = new Date(now + 2 * TIME.MILLISECONDS_PER_DAY).toISOString()
     seeded({
       overrides: {
         products: [
@@ -82,7 +71,7 @@ describe("polar discount codes", () => {
             product: {
               id: "prod_team",
               name: "Team plan",
-              price: { amount: 1900, currency: "usd" },
+              price: { amount: 1900, currency: POLAR.PRICE.CURRENCY },
               recurringInterval: null,
             },
           }),
@@ -92,29 +81,29 @@ describe("polar discount codes", () => {
       request: {
         amounts: { usd: 1000 },
         code: "TEAM",
-        duration: POLAR_DISCOUNT_DURATION.REPEATING,
+        duration: POLAR.DISCOUNT.DURATION.REPEATING,
         duration_in_months: 3,
         max_redemptions: 3,
         name: "Team",
       },
     })
     seeded({
-      overrides: { ends_at: new Date(now - MILLISECONDS_PER_DAY).toISOString() },
-      request: { basis_points: 1000, code: "WINTER", duration: POLAR_DISCOUNT_DURATION.FOREVER, name: "Winter" },
+      overrides: { ends_at: new Date(now - TIME.MILLISECONDS_PER_DAY).toISOString() },
+      request: { basis_points: 1000, code: "WINTER", duration: POLAR.DISCOUNT.DURATION.FOREVER, name: "Winter" },
     })
     seeded({
-      overrides: { starts_at: new Date(now + MILLISECONDS_PER_DAY).toISOString() },
+      overrides: { starts_at: new Date(now + TIME.MILLISECONDS_PER_DAY).toISOString() },
       request: {
         basis_points: 500,
         code: "SUMMER",
-        duration: POLAR_DISCOUNT_DURATION.ONCE,
+        duration: POLAR.DISCOUNT.DURATION.ONCE,
         ends_at: summerEnds,
         name: "Summer",
       },
     })
     const automatic = seeded({
       overrides: { code: null },
-      request: { basis_points: 4000, code: "UNUSED", duration: POLAR_DISCOUNT_DURATION.FOREVER, name: "Regional" },
+      request: { basis_points: 4000, code: "UNUSED", duration: POLAR.DISCOUNT.DURATION.FOREVER, name: "Regional" },
     })
 
     const { discounts, outcome } = await listed()
@@ -123,33 +112,33 @@ describe("polar discount codes", () => {
     expect(discounts.map(({ code }) => code)).toStrictEqual(["SPRING", "SUMMER", "TEAM", "WINTER"])
     expect(discounts.map(({ id }) => id)).not.toContain(automatic.id)
     expect(discounts[0]).toStrictEqual({
-      amount: { percent: 15, type: POLAR_DISCOUNT_TYPE.PERCENTAGE },
+      amount: { percent: 15, type: POLAR.DISCOUNT.TYPE.PERCENTAGE },
       code: "SPRING",
-      duration: POLAR_DISCOUNT_DURATION.ONCE,
+      duration: POLAR.DISCOUNT.DURATION.ONCE,
       id: spring.id,
       name: "Spring",
       products: [],
       redemptions: 0,
-      status: POLAR_DISCOUNT_STATUS.ACTIVE,
+      status: POLAR.DISCOUNT.STATUS.ACTIVE,
     })
-    expect(discounts[1]).toMatchObject({ endsAt: summerEnds, status: POLAR_DISCOUNT_STATUS.SCHEDULED })
+    expect(discounts[1]).toMatchObject({ endsAt: summerEnds, status: POLAR.DISCOUNT.STATUS.SCHEDULED })
     expect(discounts[2]).toMatchObject({
-      amount: { amounts: [{ amount: 10, currency: "USD" }], type: POLAR_DISCOUNT_TYPE.FIXED },
+      amount: { amounts: [{ amount: 10, currency: DEFAULT_CURRENCY.CODE }], type: POLAR.DISCOUNT.TYPE.FIXED },
       maxRedemptions: 3,
       months: 3,
       products: ["Team plan"],
       redemptions: 3,
-      status: POLAR_DISCOUNT_STATUS.USED_UP,
+      status: POLAR.DISCOUNT.STATUS.USED_UP,
     })
-    expect(discounts[3]).toMatchObject({ status: POLAR_DISCOUNT_STATUS.EXPIRED })
+    expect(discounts[3]).toMatchObject({ status: POLAR.DISCOUNT.STATUS.EXPIRED })
   })
 
   it("says Polar is unavailable, and logs why, when the token cannot read the discounts", async () => {
     const log = vi.spyOn(console, "error").mockReturnValue()
-    revokePolarScope(POLAR_SCOPE.DISCOUNTS)
+    revokePolarScope(POLAR.SCOPE.DISCOUNTS)
 
     await expect(listed()).resolves.toStrictEqual({ discounts: [], outcome: READ_OUTCOME.UNAVAILABLE })
-    expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR_SCOPE.DISCOUNTS} scope`)])
+    expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR.SCOPE.DISCOUNTS} scope`)])
     expect(log).toHaveBeenCalledWith({ event: LOG_EVENT.POLAR.DISCOUNTS }, expect.any(Error))
   })
 })
@@ -161,9 +150,9 @@ describe("polar discount code changes", () => {
     await expect(listed()).resolves.toMatchObject({
       discounts: [
         {
-          amount: { percent: 20, type: POLAR_DISCOUNT_TYPE.PERCENTAGE },
+          amount: { percent: 20, type: POLAR.DISCOUNT.TYPE.PERCENTAGE },
           code: "LAUNCH20",
-          duration: POLAR_DISCOUNT_DURATION.ONCE,
+          duration: POLAR.DISCOUNT.DURATION.ONCE,
           id,
           name: "Launch week",
         },
@@ -172,15 +161,15 @@ describe("polar discount code changes", () => {
   })
 
   it("creates a fixed amount off a number of months of payments, with a use limit and a last day", async () => {
-    const endsAt = new Date(Date.now() + MILLISECONDS_PER_DAY).toISOString()
+    const endsAt = new Date(Date.now() + TIME.MILLISECONDS_PER_DAY).toISOString()
 
     await executeMutation({
       options: createPolarDiscountMutation,
       variables: {
         ...LAUNCH,
         amount: 12.5,
-        amountType: POLAR_DISCOUNT_TYPE.FIXED,
-        duration: POLAR_DISCOUNT_DURATION.REPEATING,
+        amountType: POLAR.DISCOUNT.TYPE.FIXED,
+        duration: POLAR.DISCOUNT.DURATION.REPEATING,
         endsAt,
         maxRedemptions: 50,
         months: 6,
@@ -190,35 +179,35 @@ describe("polar discount code changes", () => {
     await expect(listed()).resolves.toMatchObject({
       discounts: [
         {
-          amount: { amounts: [{ amount: 12.5, currency: "USD" }] },
+          amount: { amounts: [{ amount: 12.5, currency: DEFAULT_CURRENCY.CODE }] },
           endsAt,
           maxRedemptions: 50,
           months: 6,
-          status: POLAR_DISCOUNT_STATUS.ACTIVE,
+          status: POLAR.DISCOUNT.STATUS.ACTIVE,
         },
       ],
     })
   })
 
   it.each([
-    { field: "code", input: { code: "SP" }, message: POLAR_DISCOUNT_VALIDATION.CODE_FORMAT },
-    { field: "code", input: { code: "SPRING 20" }, message: POLAR_DISCOUNT_VALIDATION.CODE_FORMAT },
-    { field: "name", input: { name: " " }, message: POLAR_DISCOUNT_VALIDATION.NAME_REQUIRED },
-    { field: "amount", input: { amount: 0 }, message: POLAR_DISCOUNT_VALIDATION.PERCENT_RANGE },
-    { field: "amount", input: { amount: 12.5 }, message: POLAR_DISCOUNT_VALIDATION.PERCENT_RANGE },
+    { field: "code", input: { code: "SP" }, message: POLAR.DISCOUNT.VALIDATION.CODE_FORMAT },
+    { field: "code", input: { code: "SPRING 20" }, message: POLAR.DISCOUNT.VALIDATION.CODE_FORMAT },
+    { field: "name", input: { name: " " }, message: POLAR.DISCOUNT.VALIDATION.NAME_REQUIRED },
+    { field: "amount", input: { amount: 0 }, message: POLAR.DISCOUNT.VALIDATION.PERCENT_RANGE },
+    { field: "amount", input: { amount: 12.5 }, message: POLAR.DISCOUNT.VALIDATION.PERCENT_RANGE },
     {
       field: "amount",
-      input: { amount: Number.NaN, amountType: POLAR_DISCOUNT_TYPE.FIXED },
-      message: POLAR_DISCOUNT_VALIDATION.AMOUNT_TOO_LOW,
+      input: { amount: Number.NaN, amountType: POLAR.DISCOUNT.TYPE.FIXED },
+      message: POLAR.DISCOUNT.VALIDATION.AMOUNT_TOO_LOW,
     },
-    { field: "months", input: { duration: POLAR_DISCOUNT_DURATION.REPEATING }, message: POLAR_DISCOUNT_VALIDATION.COUNT_INVALID },
-    { field: "maxRedemptions", input: { maxRedemptions: 0 }, message: POLAR_DISCOUNT_VALIDATION.COUNT_INVALID },
+    { field: "months", input: { duration: POLAR.DISCOUNT.DURATION.REPEATING }, message: POLAR.DISCOUNT.VALIDATION.COUNT_INVALID },
+    { field: "maxRedemptions", input: { maxRedemptions: 0 }, message: POLAR.DISCOUNT.VALIDATION.COUNT_INVALID },
   ])("refuses a code whose $field is wrong", async ({ field, input, message }) => {
     const discount = { ...LAUNCH, ...input }
 
-    expect(
-      polarDiscountZodSchemas.createDiscount.safeParse(discount).error?.issues.map(({ path, message: text }) => [path, text]),
-    ).toStrictEqual([[[field], message]])
+    expect(polarZodSchemas.createDiscount.safeParse(discount).error?.issues.map(({ path, message: text }) => [path, text])).toStrictEqual([
+      [[field], message],
+    ])
     await expect(executeMutation({ options: createPolarDiscountMutation, variables: discount })).rejects.toThrow(ERROR_CODES.VALIDATION)
   })
 
@@ -234,12 +223,12 @@ describe("polar discount code changes", () => {
       ERROR_CODES.NOT_FOUND,
     )
 
-    revokePolarScope(POLAR_SCOPE.DISCOUNTS_WRITE)
+    revokePolarScope(POLAR.SCOPE.DISCOUNTS_WRITE)
 
     await expect(executeMutation({ options: deletePolarDiscountMutation, variables: { discountId: MISSING_DISCOUNT_ID } })).rejects.toThrow(
       ERROR_CODES.INTERNAL_ERROR,
     )
-    expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR_SCOPE.DISCOUNTS_WRITE} scope`)])
+    expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR.SCOPE.DISCOUNTS_WRITE} scope`)])
   })
 
   it.each([
@@ -247,7 +236,7 @@ describe("polar discount code changes", () => {
     { mutation: () => executeMutation({ options: deletePolarDiscountMutation, variables: { discountId: MISSING_DISCOUNT_ID } }) },
     { mutation: () => listed() },
   ])("refuses a caller without the permission", async ({ mutation }) => {
-    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: ADMIN_ID }))
+    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ id: ADMIN_ID, role: AUTH.ROLE.CUSTOMER }))
 
     await expect(mutation()).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })

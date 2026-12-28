@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it } from "vite-plus/test"
 
-import { HELP_KEY, PALETTE_KEY } from "~/src/data/navigation.constants"
+import { KEYBOARD_SHORTCUTS } from "~/src/modules/_core/constants/keyboard-shortcuts"
 
 import { isHelpKey, isPaletteKey } from "~/src/lib/navigation/keyboard-shortcuts"
 import { present } from "~/src/lib/testing/lib/present"
 
 const OTHER_KEY = "j"
 
-const LOWER_PALETTE_KEY = PALETTE_KEY.toLowerCase()
+const LOWER_PALETTE_KEY = KEYBOARD_SHORTCUTS.KEY.PALETTE.toLowerCase()
 
 type Modifiers = Pick<KeyboardEventInit, "altKey" | "ctrlKey" | "metaKey">
 
@@ -40,33 +40,33 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-describe("isPaletteKey", () => {
+describe(isPaletteKey, () => {
   it("opens the palette with the palette key and Cmd or Ctrl, in either case", () => {
     expect(opensPalette({ key: LOWER_PALETTE_KEY, modifiers: { metaKey: true } })).toBe(true)
-    expect(opensPalette({ key: PALETTE_KEY, modifiers: { ctrlKey: true } })).toBe(true)
+    expect(opensPalette({ key: KEYBOARD_SHORTCUTS.KEY.PALETTE, modifiers: { ctrlKey: true } })).toBe(true)
   })
 
   it("ignores the palette key alone and other keys with a modifier", () => {
-    expect(opensPalette({ key: PALETTE_KEY })).toBe(false)
+    expect(opensPalette({ key: KEYBOARD_SHORTCUTS.KEY.PALETTE })).toBe(false)
     expect(opensPalette({ key: OTHER_KEY, modifiers: { metaKey: true } })).toBe(false)
   })
 })
 
-describe("isHelpKey", () => {
+describe(isHelpKey, () => {
   it("opens the shortcuts with the help key on the page and in an element that is not editable", () => {
-    expect(opensHelp({ key: HELP_KEY })).toBe(true)
-    expect(opensHelp({ key: HELP_KEY, target: typingTarget('<div contenteditable="false"></div>') })).toBe(true)
+    expect(opensHelp({ key: KEYBOARD_SHORTCUTS.KEY.HELP })).toBe(true)
+    expect(opensHelp({ key: KEYBOARD_SHORTCUTS.KEY.HELP, target: typingTarget('<div contenteditable="false"></div>') })).toBe(true)
   })
 
   it.each(["<input>", "<select></select>", "<textarea></textarea>", '<div contenteditable="true"><span></span></div>'])(
     "leaves the help key to %s, where someone is typing",
     (markup) => {
-      expect(opensHelp({ key: HELP_KEY, target: typingTarget(markup) })).toBe(false)
+      expect(opensHelp({ key: KEYBOARD_SHORTCUTS.KEY.HELP, target: typingTarget(markup) })).toBe(false)
     },
   )
 
   it.each<Modifiers>([{ altKey: true }, { ctrlKey: true }, { metaKey: true }])("ignores the help key with %o", (modifiers) => {
-    expect(opensHelp({ key: HELP_KEY, modifiers })).toBe(false)
+    expect(opensHelp({ key: KEYBOARD_SHORTCUTS.KEY.HELP, modifiers })).toBe(false)
   })
 
   it("ignores other keys", () => {

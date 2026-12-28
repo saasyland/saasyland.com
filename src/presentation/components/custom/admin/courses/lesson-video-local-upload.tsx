@@ -4,11 +4,11 @@ import { getRouteApi } from "@tanstack/react-router"
 import { RotateCcw } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { LOCAL_UPLOAD_PHASE } from "~/src/modules/video-upload/video-upload.constants"
-import type { LocalVideoUpload } from "~/src/modules/video-upload/video-upload.transfer"
+import { VIDEO_UPLOAD } from "~/src/modules/video-upload/video-upload.constants"
+import type { VideoUpload } from "~/src/modules/video-upload/video-upload.types"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
-import { useVideoUpload } from "~/src/hooks/use-video-upload"
+import { useVideoUpload } from "~/src/hooks/courses/use-video-upload"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
@@ -18,7 +18,7 @@ import { LessonVideoProgress } from "~/src/presentation/components/custom/admin/
 const route = getRouteApi("/admin/courses/$courseId_/lessons/$lessonId")
 
 interface LessonVideoLocalUploadProps {
-  readonly upload: LocalVideoUpload
+  readonly upload: VideoUpload["local"]
 }
 
 export const LessonVideoLocalUpload = ({ upload }: LessonVideoLocalUploadProps): JSX.Element => {
@@ -36,14 +36,16 @@ export const LessonVideoLocalUpload = ({ upload }: LessonVideoLocalUploadProps):
         sizeBytes={upload.file.size}
         uploadedBytes={upload.uploadedBytes}
       />
-      {upload.phase === LOCAL_UPLOAD_PHASE.UPLOADING && <p className="text-spec text-pretty text-muted-foreground">{t("keepOpen")}</p>}
-      {upload.phase === LOCAL_UPLOAD_PHASE.FAILED && (
+      {upload.phase === VIDEO_UPLOAD.LOCAL_UPLOAD_PHASE.UPLOADING && (
+        <p className="text-spec text-pretty text-muted-foreground">{t("keepOpen")}</p>
+      )}
+      {upload.phase === VIDEO_UPLOAD.LOCAL_UPLOAD_PHASE.FAILED && (
         <p className="text-spec text-pretty text-destructive" role="alert">
           {t("stopped", { reason: errorMessage(upload.error) })}
         </p>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        {upload.phase === LOCAL_UPLOAD_PHASE.FAILED && (
+        {upload.phase === VIDEO_UPLOAD.LOCAL_UPLOAD_PHASE.FAILED && (
           <Button
             onPress={() => {
               void start(upload.file)

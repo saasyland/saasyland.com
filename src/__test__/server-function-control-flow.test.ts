@@ -2,7 +2,10 @@ import { globSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 import type { ESTree } from "vite/rolldown/utils"
 
-import { BINDING_KIND, type ModuleBinding, type SourceModule, analyzeModule } from "~/src/lib/features/module-bindings"
+import { SYNTAX_TREE } from "~/src/modules/_core/constants/syntax-tree"
+import type { SyntaxTree } from "~/src/modules/_core/types/syntax-tree"
+
+import { analyzeModule } from "~/src/lib/features/module-bindings"
 
 const ROUTER_PACKAGES = new Set(["@tanstack/react-router", "@tanstack/router-core"])
 const SERVER_FUNCTION_FACTORY = "createServerFn("
@@ -26,7 +29,7 @@ const SKIPPED_SOURCES = /__test__|\.test\.|src\/lib\/testing\/|routeTree\.gen\.t
 const DECLARATION_FILE = ".d.ts"
 
 interface Source {
-  readonly module: SourceModule
+  readonly module: SyntaxTree["module"]
   readonly path: string
   readonly text: string
 }
@@ -35,7 +38,7 @@ const analyze = ([path, text]: readonly [string, string]): Source => ({ module: 
 
 const controlFlowImports = ({ module }: Source): string[] =>
   module.bindings
-    .filter((binding) => binding.kind === BINDING_KIND.IMPORT && ROUTER_PACKAGES.has(binding.source))
+    .filter((binding) => binding.kind === SYNTAX_TREE.BINDING_KIND.IMPORT && ROUTER_PACKAGES.has(binding.source))
     .flatMap(({ path }) => path)
     .filter((name) => HANDLED_BY.has(name))
 
@@ -43,13 +46,12 @@ const isServerFunction = ({
   moduleBinding: { declaration, kind },
   text,
 }: {
-  readonly moduleBinding: ModuleBinding
+  readonly moduleBinding: SyntaxTree["binding"]
   readonly text: string
 }): boolean =>
-  kind === BINDING_KIND.LOCAL &&
+  kind === SYNTAX_TREE.BINDING_KIND.LOCAL &&
   declaration.type === "VariableDeclarator" &&
-  declaration.init !== null &&
-  text.slice(declaration.init.start, declaration.init.end).startsWith(SERVER_FUNCTION_FACTORY)
+  Boolean(declaration.init && text.slice(declaration.init.start, declaration.init.end).startsWith(SERVER_FUNCTION_FACTORY))
 
 const serverFunctions = (source: Source): (readonly [string, string[]])[] =>
   source.module.bindings
@@ -88,7 +90,7 @@ const unhandledServerFunctionUses = (files: ReadonlyMap<string, string>): string
 
   return callers.flatMap(({ module, path, text }) =>
     module.bindings
-      .filter((binding) => binding.kind === BINDING_KIND.IMPORT || isServerFunction({ moduleBinding: binding, text }))
+      .filter((binding) => binding.kind === SYNTAX_TREE.BINDING_KIND.IMPORT || isServerFunction({ moduleBinding: binding, text }))
       .flatMap(({ path: [name = ""], references }) =>
         references
           .filter((reference) => !isTypeOnly({ node: reference, parents: module.parents }))
@@ -174,13 +176,15 @@ describe("unhandledServerFunctionUses", () => {
   })
 })
 
-it("lets no server function throw redirect() or notFound() where its caller cannot handle it", () => {
-  const files = new Map(
-    globSync(SOURCE_FILES)
-      .filter((path) => !SKIPPED_SOURCES.test(path))
-      .filter((path) => !path.endsWith(DECLARATION_FILE))
-      .map((path) => [path, readFileSync(path, "utf8")] as const),
-  )
+describe("the redirects of server functions", () => {
+  it("lets no server function throw redirect() or notFound() where its caller cannot handle it", () => {
+    const files = new Map(
+      globSync(SOURCE_FILES)
+        .filter((path) => !SKIPPED_SOURCES.test(path))
+        .filter((path) => !path.endsWith(DECLARATION_FILE))
+        .map((path) => [path, readFileSync(path, "utf8")] as const),
+    )
 
-  expect(unhandledServerFunctionUses(files)).toStrictEqual([])
+    expect(unhandledServerFunctionUses(files)).toStrictEqual([])
+  })
 })

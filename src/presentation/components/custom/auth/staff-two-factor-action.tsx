@@ -2,11 +2,10 @@ import { type JSX, useState } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { TWO_FACTOR_INTENT } from "~/src/modules/two-factor/two-factor.constants"
+import { SETTINGS } from "~/src/modules/_core/constants/settings"
+import { TWO_FACTOR } from "~/src/modules/two-factor/two-factor.constants"
 
-import { useHasPassword } from "~/src/hooks/use-has-password"
-
-import { SETTINGS_TAB } from "~/src/data/auth"
+import { useHasPassword } from "~/src/hooks/auth/use-has-password"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { LinkButton } from "~/src/presentation/components/shadcn/button/link-button"
@@ -36,7 +35,7 @@ export const StaffTwoFactorAction = (): JSX.Element => {
           {t("start")}
         </Button>
         <TwoFactorDialog
-          intent={TWO_FACTOR_INTENT.ENABLE}
+          intent={TWO_FACTOR.INTENT.ENABLE}
           isOpen={isDialogOpen}
           onClose={() => {
             setIsDialogOpen(false)
@@ -47,7 +46,7 @@ export const StaffTwoFactorAction = (): JSX.Element => {
   }
 
   return (
-    <LinkButton className={STAFF_TWO_FACTOR_ACTION_CLASS} search={{ tab: SETTINGS_TAB.SECURITY }} to={ROUTES.APP.SETTINGS.INDEX}>
+    <LinkButton className={STAFF_TWO_FACTOR_ACTION_CLASS} search={{ tab: SETTINGS.TAB.SECURITY }} to={ROUTES.APP.SETTINGS.INDEX}>
       {t("setPassword")}
     </LinkButton>
   )

@@ -7,21 +7,23 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { SIDEBAR_COOKIE } from "~/src/modules/_core/constants/sidebar"
-import { SECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
+import { SIDEBAR } from "~/src/modules/_core/constants/sidebar"
+import { TIME } from "~/src/modules/_core/constants/time"
 
-import { useKeyboardShortcut } from "~/src/hooks/use-keyboard-shortcut"
-import { useIsMobile } from "~/src/hooks/use-mobile"
+import { useKeyboardShortcut } from "~/src/hooks/browser/use-keyboard-shortcut"
+import { useIsMobile } from "~/src/hooks/browser/use-mobile"
+
+import { writeCookie } from "~/src/lib/browser/write-cookie"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Input } from "~/src/presentation/components/shadcn/input"
 import { Separator } from "~/src/presentation/components/shadcn/separator"
 import { Sheet, SheetDescription, SheetHeader, SheetTitle } from "~/src/presentation/components/shadcn/sheet"
-import { SidebarButton, type SidebarButtonProps } from "~/src/presentation/components/shadcn/sidebar/sidebar-button"
+import { SidebarButton } from "~/src/presentation/components/shadcn/sidebar/sidebar-button"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 import { Tooltip, TooltipTrigger } from "~/src/presentation/components/shadcn/tooltip"
 
-const SIDEBAR_COOKIE_MAX_AGE = SECONDS_PER_DAY * SIDEBAR_COOKIE.DAYS
+const SIDEBAR_COOKIE_MAX_AGE = TIME.SECONDS_PER_DAY * SIDEBAR.COOKIE.DAYS
 const SIDEBAR_KEYBOARD_SHORTCUT = "b"
 
 interface SidebarContextProps {
@@ -74,7 +76,7 @@ const SidebarProvider = ({
         setUncontrolledOpen(openState)
       }
 
-      document.cookie = `${SIDEBAR_COOKIE.NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
+      writeCookie({ name: SIDEBAR.COOKIE.NAME, options: { maxAge: SIDEBAR_COOKIE_MAX_AGE }, value: `${openState}` })
     },
     [isOpen, onOpenChange],
   )
@@ -373,10 +375,10 @@ const SidebarMenuButton = ({
   className,
   isActive = false,
   size = "default",
-  tooltip = "",
+  tooltip,
   variant = "default",
   ...props
-}: SidebarButtonProps & {
+}: ComponentProps<typeof SidebarButton> & {
   isActive?: boolean
   tooltip?: string
 } & VariantProps<typeof sidebarMenuButtonVariants>) => {
@@ -393,16 +395,16 @@ const SidebarMenuButton = ({
     />
   )
 
-  if (tooltip === "") {
-    return button
+  if (tooltip) {
+    return (
+      <TooltipTrigger isDisabled={state !== "collapsed" || isMobile}>
+        {button}
+        <Tooltip placement="right">{tooltip}</Tooltip>
+      </TooltipTrigger>
+    )
   }
 
-  return (
-    <TooltipTrigger isDisabled={state !== "collapsed" || isMobile}>
-      {button}
-      <Tooltip placement="right">{tooltip}</Tooltip>
-    </TooltipTrigger>
-  )
+  return button
 }
 
 const SidebarMenuAction = ({
@@ -478,7 +480,7 @@ const SidebarMenuSubButton = ({
   isActive = false,
   size = "md",
   ...props
-}: SidebarButtonProps & {
+}: ComponentProps<typeof SidebarButton> & {
   isActive?: boolean
   size?: "md" | "sm"
 }) => (

@@ -12,6 +12,4 @@ export const USERS = [
   { days: 12, email: "kenji.sato@example.com", name: "Kenji Sato", role: USER_ROLE.CUSTOMER, status: USER_STATUS.ACTIVE },
 ] as const
 
-export type User = (typeof USERS)[number]
-
 export const USERS_TOTAL = 2841

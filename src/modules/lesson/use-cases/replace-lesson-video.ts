@@ -6,7 +6,7 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { foundRow } from "~/src/modules/_core/utils/rows"
-import { LESSON_MUTATION_KEYS } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
@@ -23,5 +23,5 @@ export const replaceLessonVideo = createServerFn({ method: "POST" })
 
 export const replaceLessonVideoMutation = mutationOptions({
   mutationFn: (data: Lesson["replaceLessonVideo"]) => replaceLessonVideo({ data }),
-  mutationKey: LESSON_MUTATION_KEYS.REPLACE_VIDEO,
+  mutationKey: LESSON.MUTATION_KEYS.REPLACE_VIDEO,
 })

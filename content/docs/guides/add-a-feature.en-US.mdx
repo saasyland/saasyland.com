@@ -6,7 +6,7 @@ metaTitle: "Add a feature from table to tested page"
 
 A feature usually touches every layer: a table module, its use cases, a route, presentation components, messages and tests. The courses show the complete path: `src/modules/course`, `src/routes/admin.courses.index.tsx` and `src/presentation/components/custom/admin/courses/course-columns.tsx`.
 
-A feature that a project can leave out also gets a key in `FEATURE` and an entry in `FEATURES` in `src/lib/features/features.ts`, with its `files`, `names` and `requires`, and joins a scenario in `FEATURE_SCENARIOS`; `bun run check:features` then proves that the site still builds without it ([Optional features](/docs/testing/checks#optional-features)).
+A feature that a project can leave out also gets a key in `OPTIONAL_FEATURE.NAME` and an entry in `OPTIONAL_FEATURE.LIST` in `src/modules/_core/constants/optional-feature.ts`, with its `files`, `names` and `requires`, and joins a scenario in `OPTIONAL_FEATURE.SCENARIO_FEATURES`; `bun run check:features` then proves that the site still builds without it ([Optional features](/docs/testing/checks#optional-features)).
 
 ## 1. Model the data
 
@@ -17,7 +17,7 @@ If the feature stores new data, add a module for its table and generate the migr
 
 ## 2. Decide who may do what
 
-Add the new actions to the resource's statement in `APP_STATEMENTS` (`src/integrations/better-auth/auth.access.ts`) and grant them to roles in `ROLES`; a feature that can be left out names a new resource in its `names` in `src/lib/features/features.ts`.
+Add the new actions to the resource's statement in `APP_STATEMENTS` (`src/integrations/better-auth/auth.access.ts`) and grant them to roles in `ROLES`; a feature that can be left out names a new resource in its `names` in `src/modules/_core/constants/optional-feature.ts`.
 
 - [Roles and permissions](/docs/guides/roles-and-permissions)
 
@@ -30,9 +30,9 @@ Add one use case per operation with its middleware, validator, handler and query
 
 ## 4. Add the route
 
-1. Declare the path in `src/routes.ts` and its menu entries in the lists of `src/data/navigation.ts`, each with the full key of its label, and name an optional feature's paths in its `names` in `src/lib/features/features.ts` (see [Paths and navigation](/docs/conventions/routes#paths-and-navigation)).
+1. Declare the path in `src/routes.ts` and its menu entries in the lists of `src/modules/_core/constants/admin-navigation.ts`, each with the full key of its label, and name an optional feature's paths in its `names` in `src/modules/_core/constants/optional-feature.ts` (see [Paths and navigation](/docs/conventions/routes#paths-and-navigation)).
 2. Create a flat route file for the page: `src/routes/admin.<feature>.tsx` under the admin layout, `src/routes/app.<feature>.tsx` under the signed-in customer layout, or `src/routes/_site._marketing.<page>.tsx` for a public page.
-3. Follow the route convention: `const NAMESPACE`, `staticData: { namespaces: [NAMESPACE] }`, `head: pageHead(ROUTES.X)`, a loader that awaits metadata, messages and the data of its first flush in one `Promise.all` and streams the rest into the page's skeletons, and the page's own skeleton as `pendingComponent`, which the layout skeleton also shows when someone enters the layout from elsewhere (see [Skeletons](/docs/conventions/routes#skeletons)).
+3. Follow the route convention: `staticData: { namespace: NAMESPACES.PAGES.X }`, `head: pageHead`, a loader that awaits the data of its first flush and streams the rest into the page's skeletons, and the page's own skeleton as `pendingComponent`, which the layout skeleton also shows when someone enters the layout from elsewhere (see [Skeletons](/docs/conventions/routes#skeletons)).
 4. The layout's `beforeLoad` guard (`requireAdmin` for `/admin`, `requireSignedIn` for `/app`) protects the page. The server functions still authorize every call themselves.
 5. A public page adds its source files to `PAGE_SOURCES` in `src/lib/build/page-dates.ts`, which dates the sitemap from their commits, so `bun run build:test` fails until they are listed and committed. Add its path to `e2e/data/<feature>.pages.ts`, and to `e2e/specs/small-phone.spec.ts` when no page listed there has the same layout.
 

@@ -1,5 +1,5 @@
 import { editableList } from "~/src/modules/_core/utils/localized-text"
-import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL, COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 
 export const courseFormValues = (course: Course["select"]): Course["courseForm"] => ({
@@ -15,13 +15,13 @@ export const courseFormValues = (course: Course["select"]): Course["courseForm"]
 })
 
 export const newCourseValues = (): Course["courseForm"] => ({
-  icon: COURSE_ICON.BOOK_OPEN,
-  kind: COURSE_KIND.COURSE,
-  level: COURSE_LEVEL.BEGINNER,
+  icon: COURSE.ICON.BOOK_OPEN,
+  kind: COURSE.KIND.COURSE,
+  level: COURSE.LEVEL.BEGINNER,
   outcomes: {},
   prerequisites: {},
   slug: "",
-  status: COURSE_STATUS.DRAFT,
+  status: COURSE.STATUS.DRAFT,
   summary: {},
   title: {},
 })

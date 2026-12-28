@@ -5,7 +5,7 @@ import { useTranslations } from "use-intl/react"
 
 import { columnLabel } from "~/src/integrations/tanstack-table/table.columns"
 
-import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
+import { useDataGridTable } from "~/src/hooks/data-grid/use-data-grid-table"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger } from "~/src/presentation/components/shadcn/dropdown-menu"

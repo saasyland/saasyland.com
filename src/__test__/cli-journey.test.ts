@@ -1,37 +1,37 @@
 import { API_ERROR } from "@saasyland/stack/api"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { CLI_COMMAND, CLI_PACKAGE_SPEC } from "~/src/data/cli"
+import { CLI } from "~/src/modules/_core/constants/cli"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
 
-import { FAILURE_EXIT_CODE, SUCCESS_EXIT_CODE } from "~/src/lib/programs/executables"
-
-import { CLI_JOURNEY_COMMANDS, CLI_JOURNEY_RESULT, type CliRun, type CliRunner, verifyCliJourney } from "~/e2e/deployed/cli-journey"
+import { CLI_JOURNEY_COMMANDS, verifyCliJourney } from "~/e2e/deployed/cli-journey"
+import type { E2e } from "~/e2e/e2e.types"
 
 const RELEASE = "0.1.0-beta.6"
 
-const printed = (outcome: Readonly<Record<string, unknown>>): CliRun => ({
-  status: SUCCESS_EXIT_CODE,
+const printed = (outcome: Readonly<Record<string, unknown>>): E2e["cliRun"] => ({
+  status: PROGRAMS.EXIT_CODE.SUCCESS,
   stdout: `${JSON.stringify(outcome)}\n`,
 })
 
 const PLANNED = printed({
   files: [{ path: "package.json" }, { path: "src/routes/index.tsx" }],
-  result: CLI_JOURNEY_RESULT.PLANNED,
-  status: CLI_JOURNEY_RESULT.SUCCESS,
+  result: CLI.RESULT.PLANNED,
+  status: CLI.STATUS.SUCCESS,
   version: RELEASE,
 })
 
-const DEACTIVATED = printed({ result: CLI_JOURNEY_RESULT.DEACTIVATED, status: CLI_JOURNEY_RESULT.SUCCESS })
+const DEACTIVATED = printed({ result: CLI.RESULT.DEACTIVATED, status: CLI.STATUS.SUCCESS })
 
-const runnerOf = ({ deactivate = DEACTIVATED, init }: { readonly deactivate?: CliRun; readonly init: CliRun }) =>
-  vi.fn<CliRunner>((args) => (args.includes(CLI_COMMAND.INIT) ? init : deactivate))
+const runnerOf = ({ deactivate = DEACTIVATED, init }: { readonly deactivate?: E2e["cliRun"]; readonly init: E2e["cliRun"] }) =>
+  vi.fn<E2e["cliRunner"]>((args) => (args.includes(CLI.COMMAND.INIT) ? init : deactivate))
 
-describe("verifyCliJourney", () => {
+describe(verifyCliJourney, () => {
   it("plans a project with the published CLI's init in a dry run, then frees the machine, and says what it downloaded", () => {
     const run = runnerOf({ init: PLANNED })
 
     expect(verifyCliJourney(run)).toBe(
-      `${CLI_PACKAGE_SPEC} ${CLI_COMMAND.INIT} downloaded release ${RELEASE} with the test licence and planned 2 files, then freed its machine.`,
+      `${CLI.RELEASE.SPEC} ${CLI.COMMAND.INIT} downloaded release ${RELEASE} with the test licence and planned 2 files, then freed its machine.`,
     )
     expect(run.mock.calls).toStrictEqual([[CLI_JOURNEY_COMMANDS.INIT], [CLI_JOURNEY_COMMANDS.DEACTIVATE]])
   })
@@ -44,12 +44,12 @@ describe("verifyCliJourney", () => {
 
   it.each([
     {
-      init: { status: FAILURE_EXIT_CODE, stdout: JSON.stringify({ reason: API_ERROR.LICENSE_REFUNDED }) },
+      init: { status: PROGRAMS.EXIT_CODE.FAILURE, stdout: JSON.stringify({ reason: API_ERROR.LICENSE_REFUNDED }) },
       when: "init exits with an error",
     },
-    { init: { status: SUCCESS_EXIT_CODE, stdout: "Created my-app" }, when: "init prints no JSON" },
+    { init: { status: PROGRAMS.EXIT_CODE.SUCCESS, stdout: "Created my-app" }, when: "init prints no JSON" },
     {
-      init: printed({ files: [], result: CLI_JOURNEY_RESULT.PLANNED, status: CLI_JOURNEY_RESULT.SUCCESS, version: RELEASE }),
+      init: printed({ files: [], result: CLI.RESULT.PLANNED, status: CLI.STATUS.SUCCESS, version: RELEASE }),
       when: "init plans no file",
     },
   ])("fails with the command and its output when $when, and still frees the machine", ({ init }) => {
@@ -62,10 +62,10 @@ describe("verifyCliJourney", () => {
   })
 
   it("fails when the machine cannot be freed after a good run", () => {
-    const refused = { status: FAILURE_EXIT_CODE, stdout: JSON.stringify({ reason: API_ERROR.ACTIVATION_NOT_FOUND }) }
+    const refused = { status: PROGRAMS.EXIT_CODE.FAILURE, stdout: JSON.stringify({ reason: API_ERROR.ACTIVATION_NOT_FOUND }) }
 
     expect(() => verifyCliJourney(runnerOf({ deactivate: refused, init: PLANNED }))).toThrow(
-      `\`${CLI_JOURNEY_COMMANDS.DEACTIVATE.join(" ")}\` exited with ${FAILURE_EXIT_CODE} and printed:\n${refused.stdout}`,
+      `\`${CLI_JOURNEY_COMMANDS.DEACTIVATE.join(" ")}\` exited with ${PROGRAMS.EXIT_CODE.FAILURE} and printed:\n${refused.stdout}`,
     )
   })
 })

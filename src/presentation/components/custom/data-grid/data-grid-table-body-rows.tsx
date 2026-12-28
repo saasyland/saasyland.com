@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
+import { useDataGridTable } from "~/src/hooks/data-grid/use-data-grid-table"
 
 import { DataGridBodyRow } from "~/src/presentation/components/custom/data-grid/data-grid-body-row"
 import { DataGridTableSkeletonRows } from "~/src/presentation/components/custom/data-grid/data-grid-table-skeleton-rows"

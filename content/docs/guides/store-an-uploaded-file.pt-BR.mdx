@@ -13,7 +13,7 @@ Este guia serve para um arquivo que cabe em uma única requisição. Um maior, c
 As constantes do módulo guardam as extensões que podem ser enviadas, cada uma com o seu tipo de mídia, além do tamanho máximo e dos envios permitidos por minuto:
 
 ```ts title="src/modules/lesson-attachment/lesson-attachment.constants.ts"
-export const LESSON_ATTACHMENT_FORMATS = fileFormats(LESSON_ATTACHMENT_FILE_TYPES)
+  FORMATS: fileFormats(FILE_TYPES),
 ```
 
 O seletor de arquivos, a conferência no servidor e a resposta do Worker leem essa única lista. Deixe de fora todo tipo que um navegador possa executar como página ou script, como HTML e SVG.
@@ -22,14 +22,14 @@ O seletor de arquivos, a conferência no servidor e a resposta do Worker leem es
 
 Coloque um id novo na chave de cada arquivo. Assim, dois arquivos com o mesmo nome nunca entram em conflito, e um arquivo substituído recebe um endereço novo, então nenhum cache serve o antigo:
 
-```ts title="src/modules/lesson-attachment/lesson-attachment.files.ts"
+```ts title="src/modules/lesson-attachment/lesson-attachment.utils.ts"
 export const attachmentObjectKey = ({
   attachmentId,
   fileName,
 }: {
   readonly attachmentId: LessonAttachment["select"]["id"]
   readonly fileName: string
-}): string => `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
+}): string => `${LESSON_ATTACHMENT.KEY_PREFIX}/${attachmentId}/${fileName}`
 ```
 
 Quando a chave mantiver o nome do arquivo enviado, reduza-o antes a caracteres seguros, como faz `attachmentFileName` no mesmo arquivo.
@@ -39,10 +39,18 @@ Quando a chave mantiver o nome do arquivo enviado, reduza-o antes a caracteres s
 O formulário envia `FormData`, e o schema Zod da função de servidor confere o arquivo de novo, porque uma requisição pode vir de algo que não seja o seu formulário:
 
 ```ts title="src/modules/lesson-attachment/lesson-attachment.zod.ts"
-const fileField = zod
-  .file({ error: "fileRequired" })
-  .min(MIN_FIELD_LENGTH, { error: "fileRequired" })
-  .max(LESSON_ATTACHMENT_MAX_BYTES, { error: "fileTooLarge" })
+const fileField = fieldsZodSchemas.requiredFile
+  .max(LESSON_ATTACHMENT.MAX_MEGABYTES * FILE_SIZE.BYTES_PER_MEGABYTE, { error: "fileTooLarge" })
+  .transform((file, context) => {
+    const format = formatOfFile({ formats: LESSON_ATTACHMENT.FORMATS, name: file.name })
+    if (format) {
+      return { contentType: format.contentType, file, fileName: attachmentFileName(file.name) }
+    }
+
+    context.addIssue({ code: "custom", input: file, message: "fileTypeUnsupported" })
+
+    return zod.NEVER
+  })
 ```
 
 Depois, o schema procura a extensão na lista do passo 1 e tira dali o tipo de mídia, nunca o tipo que a requisição informa.
@@ -69,7 +77,7 @@ Para substituir um arquivo, grave o novo, faça a linha apontar para ele e só e
 
 Adicione o prefixo do caminho a `src/modules/_core/constants/static-files.ts` e uma [rota de servidor](https://tanstack.com/start/latest/docs/framework/react/guide/server-routes) com o nome do caminho. Em `/media/` ela não precisa de locale nem de entrada em uma lista, e o router a prefere à rota de todos os outros caminhos de `/media/` porque ela é mais específica:
 
-```ts title="src/routes/media.downloads.$.ts"
+```ts title="src/routes/media/downloads.$.ts"
 import { createFileRoute } from "@tanstack/react-router"
 
 import { serveAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.delivery"

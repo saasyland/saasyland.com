@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { TIER_FEATURES } from "~/src/data/license"
-import { FEATURE_STATUSES } from "~/src/data/navigation.constants"
-import { TIER_FEATURE_VALUES } from "~/src/data/tier-feature-values"
+import { FEATURE } from "~/src/modules/_core/constants/feature"
+import { PRICING } from "~/src/modules/_core/constants/pricing"
+import { TIER_FEATURE_VALUES } from "~/src/modules/_core/constants/tier-feature-values"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
 import {
   flowFeature,
@@ -19,13 +21,13 @@ import {
 import { flowTables } from "~/.source/repository-facts/flows"
 import { glossaryTables } from "~/.source/repository-facts/glossary"
 
-describe("flowFeature", () => {
+describe(flowFeature, () => {
   it("labels a flow's feature with its translated name", () => {
-    expect(flowFeature("cli-api")).toStrictEqual({ label: "cli-api", namespace: "flow-features" })
+    expect(flowFeature("cli-api")).toStrictEqual({ label: "cli-api", namespace: NAMESPACES.FLOW_FEATURES })
   })
 })
 
-describe("flowRows", () => {
+describe(flowRows, () => {
   it("loads the flow inventory and builds the rows from it", async () => {
     const load = flowRows(({ missing }) => missing.map(([id]) => [id] as const))
 
@@ -33,66 +35,66 @@ describe("flowRows", () => {
   })
 })
 
-describe("glossaryRows", () => {
+describe(glossaryRows, () => {
   it("loads the named glossary table", async () => {
     await expect(glossaryRows("polishTerms")()).resolves.toStrictEqual(glossaryTables.polishTerms)
   })
 })
 
-describe("tierFeatureRows", () => {
+describe(tierFeatureRows, () => {
   it("lists a tier's available features before the ones that are arriving, each with the values its text needs", () => {
-    const features = FEATURE_STATUSES.flatMap((status) => TIER_FEATURES.agency.filter((feature) => feature.status === status))
+    const features = FEATURE.STATUSES.flatMap((status) => PRICING.TIER_FEATURES.agency.filter((feature) => feature.status === status))
 
-    expect(tierFeatureRows(LICENSE_TIER.AGENCY)).toStrictEqual(
+    expect(tierFeatureRows(LICENSE.TIER.AGENCY)).toStrictEqual(
       features.map(({ id, status }) => [
-        { label: "tiers.agency.name", namespace: "components.custom.pricing" },
-        { label: `tiers.agency.features.${id}`, namespace: "components.custom.pricing", values: TIER_FEATURE_VALUES },
-        { label: `status.${status}`, namespace: "components.custom.pricing" },
+        { label: "tiers.agency.name", namespace: NAMESPACES.COMPONENTS.CUSTOM.PRICING },
+        { label: `tiers.agency.features.${id}`, namespace: NAMESPACES.COMPONENTS.CUSTOM.PRICING, values: TIER_FEATURE_VALUES },
+        { label: `status.${status}`, namespace: NAMESPACES.COMPONENTS.CUSTOM.PRICING },
       ]),
     )
   })
 })
 
-describe("sentenceEndingRow", () => {
+describe(sentenceEndingRow, () => {
   it("lists the locales in the order the site lists them, with their sentence endings", () => {
-    expect(sentenceEndingRow({ endings: { exclamation: "!", question: "?", statement: "." }, locales: ["pl-PL", "en-US"] })).toStrictEqual([
-      ["en-US", "pl-PL"],
-      ".",
-      "?",
-      "!",
-    ])
+    expect(
+      sentenceEndingRow({
+        endings: { exclamation: "!", question: "?", statement: "." },
+        locales: [I18N.SUPPORTED_LOCALE.PL_PL, I18N.SUPPORTED_LOCALE.EN_US],
+      }),
+    ).toStrictEqual([[I18N.SUPPORTED_LOCALE.EN_US, I18N.SUPPORTED_LOCALE.PL_PL], ".", "?", "!"])
   })
 })
 
-describe("rowNamespaces", () => {
+describe(rowNamespaces, () => {
   it("names each namespace the labels of the rows read once", () => {
     expect(
       rowNamespaces([
-        [{ label: "auth", namespace: "flow-features" }, "sign-in"],
+        [{ label: "auth", namespace: NAMESPACES.FLOW_FEATURES }, "sign-in"],
         [
-          { label: "admin", namespace: "flow-features" },
-          { label: "status.available", namespace: "components.custom.pricing" },
+          { label: "admin", namespace: NAMESPACES.FLOW_FEATURES },
+          { label: "status.available", namespace: NAMESPACES.COMPONENTS.CUSTOM.PRICING },
         ],
       ]),
-    ).toStrictEqual(["flow-features", "components.custom.pricing"])
+    ).toStrictEqual([NAMESPACES.FLOW_FEATURES, NAMESPACES.COMPONENTS.CUSTOM.PRICING])
   })
 
   it("names none for rows of values alone", () => {
-    expect(rowNamespaces([["en-US", 2, ["a", "b"], { text: "plain" }]])).toStrictEqual([])
+    expect(rowNamespaces([[I18N.SUPPORTED_LOCALE.EN_US, 2, ["a", "b"], { text: "plain" }]])).toStrictEqual([])
   })
 })
 
-describe("groupRows", () => {
+describe(groupRows, () => {
   it("collects the rows that share a first cell, in the order the cells appear", () => {
     expect(
       groupRows([
-        [{ label: "auth", namespace: "flow-features" }, "sign-in"],
-        [{ label: "admin", namespace: "flow-features" }, "ban"],
-        [{ label: "auth", namespace: "flow-features" }, "sign-out"],
+        [{ label: "auth", namespace: NAMESPACES.FLOW_FEATURES }, "sign-in"],
+        [{ label: "admin", namespace: NAMESPACES.FLOW_FEATURES }, "ban"],
+        [{ label: "auth", namespace: NAMESPACES.FLOW_FEATURES }, "sign-out"],
       ]),
     ).toStrictEqual([
-      { heading: { label: "auth", namespace: "flow-features" }, rows: [["sign-in"], ["sign-out"]] },
-      { heading: { label: "admin", namespace: "flow-features" }, rows: [["ban"]] },
+      { heading: { label: "auth", namespace: NAMESPACES.FLOW_FEATURES }, rows: [["sign-in"], ["sign-out"]] },
+      { heading: { label: "admin", namespace: NAMESPACES.FLOW_FEATURES }, rows: [["ban"]] },
     ])
   })
 })

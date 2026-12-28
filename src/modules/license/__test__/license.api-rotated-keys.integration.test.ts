@@ -1,11 +1,11 @@
 import { API_ERROR } from "@saasyland/stack/api"
 import { eq } from "drizzle-orm"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import {
   ENDPOINT_CALLS,
   STUDIO,
@@ -35,11 +35,11 @@ const rotatedOutsideTheSite = async (buyer: Awaited<ReturnType<typeof buy>>) => 
 const POLAR_FAILURE = "upstream failed"
 
 const failingKeyValidation = (): void => {
-  vi.stubGlobal("fetch", async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
-    const request = new Request(input, init)
+  vi.stubGlobal("fetch", async (...input: Parameters<typeof fetch>) => {
+    const request = new Request(...input)
 
     if (new URL(request.url).pathname === POLAR_LICENSE_KEYS_API.LICENSE_KEY_VALIDATION) {
-      return new Response(POLAR_FAILURE, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
+      return new Response(POLAR_FAILURE, { status: HTTP.STATUS.INTERNAL_SERVER_ERROR })
     }
 
     return fetchFromProviders(request)
@@ -51,10 +51,6 @@ const keysOfLicence = async (polarLicenseKeyId: string) => {
 
   return rows.map(({ key }) => key)
 }
-
-afterEach(() => {
-  vi.restoreAllMocks()
-})
 
 describe("a licence key rotated in Polar outside the site", () => {
   it.each(ENDPOINT_CALLS)("is found by its Polar key id when $name presents the new key", async ({ call }) => {
@@ -73,7 +69,7 @@ describe("a licence key rotated in Polar outside the site", () => {
 
     const records = await licenseRecords(rotated.key)
 
-    expect(result).toMatchObject({ status: HTTP_STATUS.CREATED, success: true })
+    expect(result).toMatchObject({ status: HTTP.STATUS.CREATED, success: true })
     expect(records.activatedAt).toBeInstanceOf(Date)
   })
 

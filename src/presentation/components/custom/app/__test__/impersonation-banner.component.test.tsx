@@ -8,14 +8,15 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import type { removeUserData } from "~/src/integrations/better-auth/auth.session"
 import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type { stopImpersonatingUserMutation } from "~/src/modules/user/use-cases/stop-impersonating-user"
-import { USER_MUTATION_KEYS } from "~/src/modules/user/user.constants"
+import { USER } from "~/src/modules/user/user.constants"
 
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { ImpersonationBanner } from "~/src/presentation/components/custom/app/impersonation-banner"
 
@@ -31,15 +32,15 @@ vi.mock(import("~/src/integrations/better-auth/auth.session"), async (importOrig
   removeUserData: removeUserDataMock,
 }))
 vi.mock(import("~/src/modules/user/use-cases/stop-impersonating-user"), () => ({
-  stopImpersonatingUserMutation: { mutationFn: stop, mutationKey: USER_MUTATION_KEYS.STOP_IMPERSONATING },
+  stopImpersonatingUserMutation: { mutationFn: stop, mutationKey: USER.MUTATION_KEYS.STOP_IMPERSONATING },
 }))
 
-const messages = getTestMessages("en-US")
+const messages = getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)
 const CUSTOMER_ID = "01900000-0000-7000-8000-000000000005"
 const ADMIN_ID = "01900000-0000-7000-8000-000000000001"
 
 const impersonated = () => {
-  const fixture = createAuthSessionFixture({ userId: CUSTOMER_ID })
+  const fixture = createAuthSessionFixture({ id: CUSTOMER_ID })
 
   return { ...fixture, session: { ...fixture.session, impersonatedBy: ADMIN_ID } }
 }
@@ -51,7 +52,7 @@ const renderBanner = (session: ReturnType<typeof createAuthSessionFixture> | nul
     queryClient,
     router: createTestRouter({ path: ROUTES.APP.INDEX }),
     ui: (
-      <IntlProvider locale="en-US" messages={messages}>
+      <IntlProvider locale={I18N.SUPPORTED_LOCALE.EN_US} messages={messages}>
         <ImpersonationBanner />
       </IntlProvider>
     ),
@@ -61,7 +62,6 @@ const renderBanner = (session: ReturnType<typeof createAuthSessionFixture> | nul
 }
 
 beforeEach(() => {
-  vi.clearAllMocks()
   vi.spyOn(toast, "success").mockReturnValue(0)
   vi.spyOn(toast, "error").mockReturnValue(0)
 })
@@ -69,7 +69,7 @@ beforeEach(() => {
 describe("impersonation banner", () => {
   it.each([
     ["a signed-out visitor", null],
-    ["a session the user signed in to themselves", createAuthSessionFixture({ userId: CUSTOMER_ID })],
+    ["a session the user signed in to themselves", createAuthSessionFixture({ id: CUSTOMER_ID })],
   ])("stays hidden for %s", (_kind, session) => {
     renderBanner(session)
 
@@ -95,11 +95,11 @@ describe("impersonation banner", () => {
       await pending.promise
     })
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe(`${ROUTES.ADMIN.USERS.INDEX}/${CUSTOMER_ID}`)
+      expect(toast.success).toHaveBeenCalledWith(formattedText({ message: labels.stopped, values: { name: "Test User" } }))
     })
 
+    expect(router.state.location.pathname).toBe(`${ROUTES.ADMIN.USERS.INDEX}/${CUSTOMER_ID}`)
     expect(removeUserDataMock).toHaveBeenCalledExactlyOnceWith(queryClient)
-    expect(toast.success).toHaveBeenCalledWith(formattedText({ message: labels.stopped, values: { name: "Test User" } }))
   })
 
   it.each([

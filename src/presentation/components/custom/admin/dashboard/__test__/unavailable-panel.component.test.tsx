@@ -1,6 +1,6 @@
 import { CatchBoundary } from "@tanstack/react-router"
 import { screen } from "@testing-library/react"
-import { afterEach, expect, it, vi } from "vite-plus/test"
+import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { startPageLeaving } from "~/src/lib/browser/__test__/fixtures/page-leaving"
 import { MISSING_CHUNK } from "~/src/lib/browser/__test__/fixtures/stale-build"
@@ -30,22 +30,23 @@ const renderFailedPanel = (error: Error) => {
 }
 
 afterEach(() => {
-  vi.restoreAllMocks()
   sessionStorage.clear()
 })
 
-it("says the panel could not load when its source fails", () => {
-  const { container } = renderFailedPanel(new Error("D1 unavailable"))
+describe(UnavailablePanel, () => {
+  it("says the panel could not load when its source fails", () => {
+    const { container } = renderFailedPanel(new Error("D1 unavailable"))
 
-  expect(screen.getByText(dashboardMessages.unavailable.panel)).toBeVisible()
-  expect(container.querySelector("[data-slot=default-error]")).not.toBeInTheDocument()
-})
+    expect(screen.getByText(dashboardMessages.unavailable.panel)).toBeVisible()
+    expect(container.querySelector("[data-slot=default-error]")).not.toBeInTheDocument()
+  })
 
-it("hands code that a newer deploy removed to DefaultError, which loads the page again", () => {
-  startPageLeaving()
-  const { container } = renderFailedPanel(MISSING_CHUNK)
+  it("hands code that a newer deploy removed to DefaultError, which loads the page again", () => {
+    startPageLeaving()
+    const { container } = renderFailedPanel(MISSING_CHUNK)
 
-  expect(container.querySelector("[data-slot=default-error]")).toHaveAttribute("aria-busy", "true")
-  expect(Object.keys(sessionStorage).filter((key) => key.startsWith("stale-build-reload:"))).toHaveLength(1)
-  expect(screen.queryByText(dashboardMessages.unavailable.panel)).not.toBeInTheDocument()
+    expect(container.querySelector("[data-slot=default-error]")).toHaveAttribute("aria-busy", "true")
+    expect(Object.keys(sessionStorage).filter((key) => key.startsWith("stale-build-reload:"))).toHaveLength(1)
+    expect(screen.queryByText(dashboardMessages.unavailable.panel)).not.toBeInTheDocument()
+  })
 })

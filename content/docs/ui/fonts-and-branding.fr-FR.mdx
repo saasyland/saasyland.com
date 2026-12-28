@@ -10,22 +10,24 @@ Geist et Geist Mono sont auto-hébergées dans `public/fonts` sous forme de sous
 
 ## Préchargements
 
-`LOCALE_FONTS`, dans `src/modules/_core/constants/fonts.ts`, indique les fichiers de police dont une page a besoin dès le départ dans chaque langue :
+`FONTS.LOCALE_FONTS`, dans `src/modules/_core/constants/fonts.ts`, indique les fichiers de police dont une page a besoin dès le départ dans chaque langue :
 
 ```ts title="src/modules/_core/constants/fonts.ts"
-const LATIN_FONTS = [FONT_FILES.GEIST_LATIN, FONT_FILES.GEIST_MONO_LATIN] as const
+const LATIN_FONTS = [FILES.GEIST_LATIN, FILES.GEIST_MONO_LATIN] as const
 
-export const LOCALE_FONTS: Record<SupportedLocale, readonly string[]> = {
-  [LOCALE.DE_DE]: LATIN_FONTS,
-  [LOCALE.EN_US]: LATIN_FONTS,
-  [LOCALE.ES_ES]: LATIN_FONTS,
-  [LOCALE.FR_FR]: LATIN_FONTS,
-  [LOCALE.IT_IT]: LATIN_FONTS,
-  [LOCALE.JA_JP]: LATIN_FONTS,
-  [LOCALE.PL_PL]: [...LATIN_FONTS, FONT_FILES.GEIST_LATIN_EXT],
-  [LOCALE.PT_BR]: LATIN_FONTS,
-  [LOCALE.UK_UA]: [...LATIN_FONTS, FONT_FILES.GEIST_CYRILLIC],
-}
+export const FONTS = {
+  FILES,
+  LOCALE_FONTS: {
+    [I18N.SUPPORTED_LOCALE.DE_DE]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.EN_US]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.ES_ES]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.FR_FR]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.IT_IT]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.JA_JP]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.PL_PL]: [...LATIN_FONTS, FILES.GEIST_LATIN_EXT],
+    [I18N.SUPPORTED_LOCALE.PT_BR]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.UK_UA]: [...LATIN_FONTS, FILES.GEIST_CYRILLIC],
+  },
 ```
 
 `fontPreloads`, dans `src/lib/seo/font-preloads.ts`, en fait des préchargements. La route racine les ajoute sous forme de balises `link` après la feuille de style `globals.css`, et le Worker (`src/server.ts`) envoie les mêmes polices dans un en-tête de préchargement `Link` sur chaque réponse HTML, que Cloudflare rejoue sous forme d’Early Hints. Les noms des fichiers de police sont des empreintes de leur contenu : si vous remplacez une police, mettez à jour `fonts.css` et `constants/fonts.ts`.

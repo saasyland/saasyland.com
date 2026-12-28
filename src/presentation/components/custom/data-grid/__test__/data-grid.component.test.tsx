@@ -3,14 +3,14 @@ import { createColumnHelper } from "@tanstack/react-table"
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { ACTIONS_COLUMN_ID, DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.constants"
-import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 import { matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { CSV_MEDIA_TYPE } from "~/src/modules/_core/constants/csv"
-import { DATA_GRID_ACTIONS_SIZE, DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/modules/_core/constants/data-grid"
+import { CSV } from "~/src/modules/_core/constants/csv"
+import type { Testing } from "~/src/modules/_core/types/testing"
 
 import { downloadFile } from "~/src/lib/files/download"
 import { controlTimers, passTime } from "~/src/lib/testing/lib/clock"
@@ -21,24 +21,21 @@ import { ChosenCount } from "~/src/presentation/components/custom/data-grid/__te
 import {
   PEOPLE,
   PEOPLE_COLUMNS,
-  type Person,
   SEARCH,
   bodyRow,
   bodyRows,
-  clearStoredLayouts,
   columnTexts,
   gridMessages,
   headerNames,
   renderGrid,
   savedLayout,
 } from "~/src/presentation/components/custom/data-grid/__test__/fixtures/data-grid"
-import type { DataGridProps } from "~/src/presentation/components/custom/data-grid/data-grid"
 
 vi.mock(import("~/src/lib/files/download"), { spy: true })
 
 const { empty, pagination, rows: rowMessages, selection, toolbar } = gridMessages
 
-const MANY_PEOPLE: Person[] = Array.from({ length: 23 }, (_, index) => ({
+const MANY_PEOPLE: Testing["gridRow"][] = Array.from({ length: 23 }, (_, index) => ({
   age: 20 + index,
   id: `person-${index}`,
   joined: new Date(Date.UTC(2026, 0, index + 1)),
@@ -67,11 +64,6 @@ beforeEach(() => {
   vi.mocked(downloadFile).mockReset().mockReturnValue()
 })
 
-afterEach(() => {
-  clearStoredLayouts()
-  vi.restoreAllMocks()
-})
-
 describe("data grid", () => {
   it("names the table and its columns, hides the columns their meta hides and pins the first one", () => {
     renderGrid()
@@ -94,7 +86,7 @@ describe("data grid", () => {
     expect(screen.getByRole("columnheader", { name: /^Name/u })).toHaveStyle({ "--grid-pin-inset": "0px" })
     expect(screen.getByRole("columnheader", { name: /^Profile/u })).toHaveStyle({ "--grid-pin-inset": "0px" })
     expect(screen.getByRole("table").closest("[data-grid-id]")?.querySelector("style")?.textContent).toContain(
-      `@container grid (width < ${PINNED_COLUMNS * COLUMN_WIDTH + DATA_GRID_MIN_SCROLL_WIDTH}px)`,
+      `@container grid (width < ${PINNED_COLUMNS * COLUMN_WIDTH + TABLE.MIN_SCROLL_WIDTH}px)`,
     )
   })
 
@@ -133,12 +125,12 @@ describe("data grid", () => {
     renderGrid({ props: SEARCH })
 
     await fill({ field: screen.getByRole("searchbox", { name: "Search people" }), text: "gra", user })
-    await passTime(DATA_GRID_TYPING_DELAY_MS)
+    await passTime(TABLE.TYPING_DELAY_MS)
 
     expect(columnTexts("Name")).toStrictEqual(["Grace"])
 
     await user.click(screen.getByRole("button", { name: "Clear search" }))
-    await passTime(DATA_GRID_TYPING_DELAY_MS)
+    await passTime(TABLE.TYPING_DELAY_MS)
 
     expect(columnTexts("Name")).toStrictEqual(["Ada", "Grace", "Alan"])
   })
@@ -166,7 +158,7 @@ describe("data grid", () => {
     renderGrid({ props: SEARCH })
 
     await fill({ field: screen.getByRole("searchbox", { name: "Search people" }), text: "nobody", user })
-    await passTime(DATA_GRID_TYPING_DELAY_MS)
+    await passTime(TABLE.TYPING_DELAY_MS)
 
     expect(screen.getByText(empty.filteredTitle)).toBeVisible()
 
@@ -253,7 +245,7 @@ describe("data grid paging, density and export", () => {
     await user.click(screen.getByRole("button", { name: toolbar.export }))
 
     await waitFor(() => {
-      expect(downloadFile).toHaveBeenCalledWith(expect.objectContaining({ fileName: "people-2026-11-22.csv", type: CSV_MEDIA_TYPE }))
+      expect(downloadFile).toHaveBeenCalledWith(expect.objectContaining({ fileName: "people-2026-11-22.csv", type: CSV.MEDIA_TYPE }))
     })
 
     expect(downloaded()).toBe(
@@ -373,9 +365,9 @@ describe("data grid selection", () => {
 
 const PEOPLE_WITH_ACTIONS = [
   ...PEOPLE_COLUMNS,
-  createColumnHelper<DataGridFeatures, Person>().display({
+  createColumnHelper<Table["features"], Testing["gridRow"]>().display({
     cell: ({ row }) => <button type="button">{`Open ${row.original.name}`}</button>,
-    id: ACTIONS_COLUMN_ID,
+    id: TABLE.ACTIONS_COLUMN_ID,
   }),
 ]
 
@@ -408,12 +400,10 @@ describe("data grid row actions", () => {
 
     const widths = [...container.querySelectorAll("col")].map((col) => col.style.width)
 
-    expect(widths.at(-1)).toBe(`${DATA_GRID_ACTIONS_SIZE}px`)
+    expect(widths.at(-1)).toBe(`${TABLE.ACTIONS_SIZE}px`)
     expect(widths.at(-2)).toBe("")
   })
 })
-
-type Reorder = NonNullable<DataGridProps<Person>["onReorder"]>
 
 const handles = (): HTMLElement[] => screen.getAllByRole("button", { name: rowMessages.handle })
 
@@ -428,7 +418,7 @@ const announced = (): string =>
 
 describe("data grid row order", () => {
   it("drags a row by its handle onto another place, shows the new order at once and saves it", () => {
-    const onReorder = vi.fn<Reorder>().mockResolvedValue(undefined)
+    const onReorder = vi.fn<NonNullable<Table<Testing["gridRow"]>["options"]["onReorder"]>>().mockResolvedValue(undefined)
     renderGrid({ props: { onReorder, selectable: true } })
 
     expect(headerNames()).toStrictEqual(["", rowMessages.header, "Name", "Team", "Role", "Age", "Profile"])
@@ -451,7 +441,7 @@ describe("data grid row order", () => {
   })
 
   it("saves a drop when the browser fires the whole drag before React draws the rows it moved", () => {
-    const onReorder = vi.fn<Reorder>().mockResolvedValue(undefined)
+    const onReorder = vi.fn<NonNullable<Table<Testing["gridRow"]>["options"]["onReorder"]>>().mockResolvedValue(undefined)
     renderGrid({ props: { onReorder } })
     const last = bodyRow(2)
 
@@ -468,7 +458,7 @@ describe("data grid row order", () => {
   })
 
   it("places the row by the rows on screen when the browser enters the same rows again before React draws the move", () => {
-    const onReorder = vi.fn<Reorder>().mockResolvedValue(undefined)
+    const onReorder = vi.fn<NonNullable<Table<Testing["gridRow"]>["options"]["onReorder"]>>().mockResolvedValue(undefined)
     renderGrid({ props: { onReorder } })
     const [first, second] = bodyRows()
 
@@ -486,7 +476,7 @@ describe("data grid row order", () => {
   })
 
   it("puts a row back when the drag is cancelled and saves nothing for a row dropped where it was", () => {
-    const onReorder = vi.fn<Reorder>().mockResolvedValue(undefined)
+    const onReorder = vi.fn<NonNullable<Table<Testing["gridRow"]>["options"]["onReorder"]>>().mockResolvedValue(undefined)
     renderGrid({ props: { onReorder } })
 
     fireEvent.dragStart(dragSourceOf(0), transfer("move"))
@@ -506,7 +496,7 @@ describe("data grid row order", () => {
   })
 
   it("leaves the rows alone under a drag that did not start on a handle", () => {
-    renderGrid({ props: { onReorder: vi.fn<Reorder>() } })
+    renderGrid({ props: { onReorder: vi.fn<NonNullable<Table<Testing["gridRow"]>["options"]["onReorder"]>>() } })
 
     expect(fireEvent.dragEnter(bodyRow(2))).toBe(true)
     expect(fireEvent.dragOver(bodyRow(2), transfer("none"))).toBe(true)
@@ -516,7 +506,7 @@ describe("data grid row order", () => {
 
 describe("data grid row order from the keyboard and across pages", () => {
   it("moves a row one place with the arrow keys on its handle and keeps the focus there", async () => {
-    const onReorder = vi.fn<Reorder>().mockResolvedValue(undefined)
+    const onReorder = vi.fn<NonNullable<Table<Testing["gridRow"]>["options"]["onReorder"]>>().mockResolvedValue(undefined)
     const user = userEvent.setup()
     renderGrid({ props: { onReorder } })
 
@@ -544,7 +534,9 @@ describe("data grid row order from the keyboard and across pages", () => {
 
   it("puts the rows back when the move cannot be saved", async () => {
     const user = userEvent.setup()
-    renderGrid({ props: { onReorder: vi.fn<Reorder>().mockRejectedValue(new Error("offline")) } })
+    renderGrid({
+      props: { onReorder: vi.fn<NonNullable<Table<Testing["gridRow"]>["options"]["onReorder"]>>().mockRejectedValue(new Error("offline")) },
+    })
 
     handleOf(0).focus()
     await user.keyboard("{ArrowDown}")
@@ -555,7 +547,7 @@ describe("data grid row order from the keyboard and across pages", () => {
   })
 
   it("follows a row moved past the top of its page to the page before", async () => {
-    const onReorder = vi.fn<Reorder>().mockResolvedValue(undefined)
+    const onReorder = vi.fn<NonNullable<Table<Testing["gridRow"]>["options"]["onReorder"]>>().mockResolvedValue(undefined)
     const user = userEvent.setup()
     renderGrid({ props: { data: MANY_PEOPLE, onReorder } })
 
@@ -577,7 +569,7 @@ describe("data grid row order from the keyboard and across pages", () => {
 
   it("turns the handles off while the rows are sorted, filtered or searched", async () => {
     const user = userEvent.setup()
-    renderGrid({ props: { ...SEARCH, onReorder: vi.fn<Reorder>() } })
+    renderGrid({ props: { ...SEARCH, onReorder: vi.fn<NonNullable<Table<Testing["gridRow"]>["options"]["onReorder"]>>() } })
 
     await user.click(screen.getByRole("button", { name: "Name" }))
 

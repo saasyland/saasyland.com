@@ -178,7 +178,7 @@ Una regla de un archivo de instrucciones se lee en mitad de una tarea, junto al 
 
 **Hazla lo bastante concreta como para poder verificarla.** La documentación de Anthropic da el patrón en tres parejas: «Usa una sangría de 2 espacios» en lugar de «Formatea bien el código», «Ejecuta npm test antes de hacer commit» en lugar de «Prueba tus cambios» y «Los handlers de la API están en src/api/handlers/» en lugar de «Mantén los archivos organizados». Si a partir de un diff no puedes saber si se cumplió la regla, el agente tampoco.
 
-**Llama a las cosas por su nombre.** «Usa constantes para los valores del dominio» permite a un agente inventarse una constante nueva para cada cadena. Nuestra regla 5 nombra la forma que quiere, `COURSE_STATUS.DRAFT` y `HTTP_STATUS.NOT_FOUND`, y los sitios que los agentes se saltan: «también en las pruebas, los datos e2e y la semilla».
+**Llama a las cosas por su nombre.** «Usa constantes para los valores del dominio» permite a un agente inventarse una constante nueva para cada cadena. Nuestra regla 5 nombra la forma que quiere, `COURSE.STATUS.DRAFT` y `HTTP.STATUS.NOT_FOUND`, y los sitios que los agentes se saltan: «también en las pruebas y las semillas».
 
 **Di qué hacer en su lugar.** «Sin comentarios» le dice a un agente qué no escribir y le deja decidir adónde va la explicación. Nuestra regla 1 nombra el destino: «una línea que enlaza al lugar donde está el motivo (una página de la documentación, el README, la hoja de ruta o una issue del proyecto de origen)».
 
@@ -281,16 +281,16 @@ describe("the source layout", () => {
     expect(importsOf(ROUTES_FILE)).toStrictEqual([])
   })
 
-  it(`lets ${NAVIGATION_FILE} import only what the Remotion project can load`, () => {
-    expect(importsOf(NAVIGATION_FILE).filter((source) => !NAVIGATION_IMPORTS.has(source))).toStrictEqual([])
+  it.each(NAVIGATION_FILES)("lets %s import only what the Remotion project can load", (file) => {
+    expect(importsOf(file).filter((source) => !NAVIGATION_IMPORTS.has(source))).toStrictEqual([])
   })
 
-  it(`has no ${AREAS_FOLDER}, because each list lives in the file that renders or runs it`, () => {
-    expect(existsSync(AREAS_FOLDER)).toBe(false)
+  it.each(REMOVED_FOLDERS)("has no %s: a list lives with the table, the vendor or the file that owns it", (folder) => {
+    expect(existsSync(folder)).toBe(false)
   })
 ```
 
-El mismo archivo falla también con cualquier barrel `*.entries.ts` y con cualquier función en `src/data/`, y `src/__test__/module-tables.test.ts` falla con una carpeta de módulo que no corresponde a ninguna tabla. La sección sigue siendo la más larga de nuestro archivo, y es demasiado larga: algunas de sus frases enumeran archivos que un agente encontraría leyendo el código. La regla de decisión que seguimos, y que recomendamos, es sencilla. Si una regla de estructura puede ser una prueba, conviértela en una y conserva una línea que nombre la prueba. Si requiere criterio, como «los componentes leen sus propias traducciones y sus datos», consérvala, con la ruta de un ejemplo.
+El mismo archivo falla también con cualquier barrel `*.entries.ts` y con cualquier función en un archivo de constantes, y `src/__test__/module-tables.test.ts` falla con una carpeta de módulo que no corresponde a ninguna tabla. La sección sigue siendo la más larga de nuestro archivo, y es demasiado larga: algunas de sus frases enumeran archivos que un agente encontraría leyendo el código. La regla de decisión que seguimos, y que recomendamos, es sencilla. Si una regla de estructura puede ser una prueba, conviértela en una y conserva una línea que nombre la prueba. Si requiere criterio, como «los componentes leen sus propias traducciones y sus datos», consérvala, con la ruta de un ejemplo.
 
 Para un monorepo o una base de código con partes diferenciadas, usa los ámbitos que ofrecen las herramientas en lugar de alargar el archivo raíz: un `AGENTS.md` anidado en cada paquete, reglas de Cursor o instrucciones de Copilot que se aplican a un glob, o reglas de Claude Code en `.claude/rules/` con un filtro `paths:`, que «solo se cargan en el contexto cuando Claude trabaja con archivos que coinciden». Nosotros mantenemos un único archivo raíz y una [sección de convenciones](/docs/conventions) aparte en la documentación, publicada en todos los idiomas, y el archivo le dice al agente que lea la página del tipo de código que va a escribir. El archivo es el resumen; la documentación es la referencia.
 

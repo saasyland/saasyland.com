@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { ArrowUpRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { useSiteNavigation } from "~/src/hooks/use-site-navigation"
+import { useSiteNavigation } from "~/src/hooks/site/use-site-navigation"
 
 import { closeMobileMenu } from "~/src/lib/navigation/mobile-menu"
 

@@ -1,12 +1,12 @@
 {
   "metadata": {
-    "title": "ブログ",
+    "title": "ブログ：AIエージェントでSaaSを作る開発メモ",
     "description": "SaaSy Landの開発記録。何がなぜ変わり、どれだけのコストがかかったのかを、SaaSのスタック、AIコーディングエージェント、決済、テストについて書いています。"
   },
+  "name": "ブログ",
   "index": {
     "title": "ビルドに関するメモ",
     "description": "何が変わり、なぜ変わり、どれだけのコストがかかったのか。このサイトで販売している製品を開発しながら書いているため、どの記事もリリース済みのコードを扱い、まだ提供予定のものはそうと明記しています。",
-    "metaTitle": "ブログ：AIエージェントでSaaSを作る開発メモ",
     "empty": "まだ公開されたものはありません。",
     "feed": "RSSフィード",
     "featured": "注目の記事",
@@ -42,31 +42,24 @@
     "indexCount": "{shown, number} / {total, number}",
     "showing": "{total, number}件中{shown, number}件を表示",
     "loadMore": "さらに読み込む",
-    "pageTitle": "ブログの過去の記事（{page, number}ページ目）",
     "pageHeading": "すべての投稿（{page, number}ページ目）",
     "pageLead": "アーカイブの{pages, number}ページ中{page, number}ページ目です。全{total, plural, other {#件}}の投稿を新しい順に並べています。",
-    "pageDescription": "ブログのアーカイブ{pages, number}ページ中{page, number}ページ目。TypeScript、Cloudflare、AIエージェントによるSaaS開発の記事全{total, plural, other {#件}}を新しい順に掲載しています。",
     "pagination": "アーカイブのページ",
     "pageOf": "{pages, number}ページ中{page, number}ページ目",
     "newer": "新しい投稿",
     "older": "以前の投稿"
   },
   "author": {
-    "label": "著者",
-    "metaTitle": "{name}：記事とプロフィール",
     "writtenBy": "執筆者",
     "profiles": {
       "github": "{name}のGitHub",
       "linkedin": "{name}のLinkedIn"
-    },
-    "posts": "{name}の記事",
-    "disclaimer": "ここで述べる見解は個人のものです。"
+    }
   },
   "authors": {
     "piotr-borowiecki": {
       "role": "SaaSy Land創業者 · フルスタックソフトウェアエンジニア",
-      "bio": "Piotrは決済システム（ISO 20022）に携わるフルスタックソフトウェアエンジニアで、SaaSy Landの創業者です。スターターキットを開発し、TypeScript、React、Cloudflareで本番のSaaSを出荷する方法について書いています。ダラム大学コンピューターサイエンス学士（BSc Hons）。",
-      "description": "Piotr J. BorowieckiはSaaSy Landの創業者で、フルスタックソフトウェアエンジニアです。TypeScript、React、Cloudflareで本番のSaaSを出荷する方法を書いています。"
+      "bio": "Piotrは決済システム（ISO 20022）に携わるフルスタックソフトウェアエンジニアで、SaaSy Landの創業者です。スターターキットを開発し、TypeScript、React、Cloudflareで本番のSaaSを出荷する方法について書いています。ダラム大学コンピューターサイエンス学士（BSc Hons）。"
     }
   },
   "post": {

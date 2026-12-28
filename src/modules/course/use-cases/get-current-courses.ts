@@ -7,16 +7,15 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { localize } from "~/src/modules/_core/utils/localized-text"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
-import { COURSE_QUERY_KEYS, COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { lessonProgress } from "~/src/modules/lesson-progress/lesson-progress.schema"
 import { hasLessonAccess } from "~/src/modules/lesson/lesson.access"
-import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
-import { isBeingRecorded, playableVideo } from "~/src/modules/lesson/lesson.playable"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-import { resolveViewer } from "~/src/modules/lesson/lesson.viewer"
+import { isBeingRecorded, playableVideo, resolveViewer } from "~/src/modules/lesson/lesson.server"
 import type { User } from "~/src/modules/user/user.types"
 import { video } from "~/src/modules/video/video.schema"
 
@@ -34,7 +33,7 @@ const readCourses = () =>
       title: course.title,
     })
     .from(course)
-    .where(eq(course.status, COURSE_STATUS.PUBLISHED))
+    .where(eq(course.status, COURSE.STATUS.PUBLISHED))
     .orderBy(asc(course.position), asc(course.id))
 
 const readLessons = () =>
@@ -51,14 +50,14 @@ const readLessons = () =>
     .from(lesson)
     .innerJoin(chapter, eq(chapter.id, lesson.chapterId))
     .leftJoin(video, playableVideo)
-    .where(eq(lesson.status, LESSON_STATUS.PUBLISHED))
+    .where(eq(lesson.status, LESSON.STATUS.PUBLISHED))
     .orderBy(asc(chapter.position), asc(chapter.id), asc(lesson.position), asc(lesson.id))
 
 const readProgress = (userId: User["select"]["id"]) =>
   db
     .select({ completedAt: lessonProgress.completedAt, lessonId: lessonProgress.lessonId, updatedAt: lessonProgress.updatedAt })
     .from(lessonProgress)
-    .innerJoin(lesson, and(eq(lesson.id, lessonProgress.lessonId), eq(lesson.status, LESSON_STATUS.PUBLISHED)))
+    .innerJoin(lesson, and(eq(lesson.id, lessonProgress.lessonId), eq(lesson.status, LESSON.STATUS.PUBLISHED)))
     .where(eq(lessonProgress.userId, userId))
 
 const latest = (dates: readonly Date[]): Date | undefined => {
@@ -69,7 +68,7 @@ const latest = (dates: readonly Date[]): Date | undefined => {
 
 export const getCurrentCourses = createServerFn({ method: "GET" })
   .middleware([authorized()])
-  .validator((input: Course["getCurrentCourses"]) => courseZodSchemas.getCurrentCourses.parse(input))
+  .validator((input: Course["localeInput"]) => courseZodSchemas.localeInput.parse(input))
   .handler(async ({ context, data: { locale } }) => {
     const [viewer, courses, lessons, progress] = await Promise.all([
       resolveViewer(),
@@ -130,8 +129,8 @@ export const getCurrentCourses = createServerFn({ method: "GET" })
     }
   })
 
-export const currentCoursesQuery = ({ locale }: Course["getCurrentCourses"]) =>
+export const currentCoursesQuery = ({ locale }: Course["localeInput"]) =>
   queryOptions({
     queryFn: () => getCurrentCourses({ data: { locale } }),
-    queryKey: [...COURSE_QUERY_KEYS.CURRENT, locale],
+    queryKey: [...COURSE.QUERY_KEYS.CURRENT, locale],
   })

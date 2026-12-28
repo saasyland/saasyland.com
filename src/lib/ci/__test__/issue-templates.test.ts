@@ -1,21 +1,17 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { ISSUE_LABEL, ISSUE_TEMPLATES, ISSUE_TYPE, TEMPLATE_SECTION } from "~/src/modules/_core/constants/template-sections"
+import { DEPENDENCIES } from "~/src/modules/_core/constants/dependencies"
+import { ISSUE_TEMPLATES } from "~/src/modules/_core/constants/issue-templates"
+import { TEMPLATE_SECTIONS } from "~/src/modules/_core/constants/template-sections"
+import type { Ci } from "~/src/modules/_core/types/ci"
+import { ciZodSchemas } from "~/src/modules/_core/zod/ci"
 
-import {
-  type TemplateIssue,
-  issueProblems,
-  issueTemplateOf,
-  issueTypesSchema,
-  sectionProblems,
-  templateIssueSchema,
-} from "~/src/lib/ci/issue-templates"
-import { UPDATES_ISSUE_TITLE } from "~/src/lib/dependencies/packages"
+import { issueProblems, issueTemplateOf, sectionProblems } from "~/src/lib/ci/issue-templates"
 
-const { CHANGES, SUMMARY, TESTING } = TEMPLATE_SECTION
+const { CHANGES, SUMMARY, TESTING } = TEMPLATE_SECTIONS.SECTION
 const NUMBER = 1064
 const PARENT = 1039
-const TYPES = Object.values(ISSUE_TYPE)
+const TYPES = Object.values(TEMPLATE_SECTIONS.ISSUE_TYPE)
 
 const missing = (title: string): string => `Section "${title}" is missing: add the heading "## ${title}" and complete it.`
 const empty = (title: string): string => `Section "${title}" is empty: complete it, or write "Not applicable" and the reason.`
@@ -26,32 +22,32 @@ const written = ({ marks = "##", titles }: { readonly marks?: string; readonly t
 
 const story = {
   body: "",
-  issueType: { name: ISSUE_TYPE.STORY },
-  labels: [ISSUE_LABEL.STORY],
+  issueType: { name: TEMPLATE_SECTIONS.ISSUE_TYPE.STORY },
+  labels: [TEMPLATE_SECTIONS.ISSUE_LABEL.STORY],
   number: PARENT,
   title: "Plan and track work on GitHub",
 }
 
-const task: TemplateIssue = {
+const task: Ci["templateIssue"] = {
   body: written({ titles: ISSUE_TEMPLATES.TASK.sections }),
-  issueType: { name: ISSUE_TYPE.TASK },
-  labels: [ISSUE_LABEL.TASK],
+  issueType: { name: TEMPLATE_SECTIONS.ISSUE_TYPE.TASK },
+  labels: [TEMPLATE_SECTIONS.ISSUE_LABEL.TASK],
   number: NUMBER,
   parent: story,
   title: "Use one set of templates",
 }
 
-const bug: TemplateIssue = {
+const bug: Ci["templateIssue"] = {
   ...task,
   body: written({ marks: "###", titles: ISSUE_TEMPLATES.BUG.sections }),
-  issueType: { name: ISSUE_TYPE.BUG },
-  labels: [ISSUE_LABEL.BUG],
+  issueType: { name: TEMPLATE_SECTIONS.ISSUE_TYPE.BUG },
+  labels: [TEMPLATE_SECTIONS.ISSUE_LABEL.BUG],
   parent: null,
 }
 
-const problemsOf = (issue: Partial<TemplateIssue>): string[] => issueProblems({ issue: { ...task, ...issue }, types: TYPES })
+const problemsOf = (issue: Partial<Ci["templateIssue"]>): string[] => issueProblems({ issue: { ...task, ...issue }, types: TYPES })
 
-describe("sectionProblems", () => {
+describe(sectionProblems, () => {
   it.each(["##", "###"])("accepts complete sections under %s headings, with headings of their own", (marks) => {
     const markdown = `${written({ marks, titles: [SUMMARY] })}\n\n#### Detail\n\nMore.\n\n${written({ marks, titles: [CHANGES] })}`
 
@@ -116,13 +112,15 @@ describe("sectionProblems", () => {
   })
 })
 
-describe("issueTemplateOf", () => {
+describe(issueTemplateOf, () => {
   const unnamed = { ...task, issueType: null, labels: [] }
 
   it("takes the upstream label before the type, the type before another label, and a label where no type exists", () => {
-    expect(issueTemplateOf({ ...task, labels: [ISSUE_LABEL.TASK, ISSUE_LABEL.UPSTREAM] })).toBe(ISSUE_TEMPLATES.UPSTREAM_BUG)
-    expect(issueTemplateOf({ ...task, labels: [ISSUE_LABEL.ENHANCEMENT] })).toBe(ISSUE_TEMPLATES.TASK)
-    expect(issueTemplateOf({ ...unnamed, labels: [ISSUE_LABEL.EPIC] })).toBe(ISSUE_TEMPLATES.EPIC)
+    expect(issueTemplateOf({ ...task, labels: [TEMPLATE_SECTIONS.ISSUE_LABEL.TASK, TEMPLATE_SECTIONS.ISSUE_LABEL.UPSTREAM] })).toBe(
+      ISSUE_TEMPLATES.UPSTREAM_BUG,
+    )
+    expect(issueTemplateOf({ ...task, labels: [TEMPLATE_SECTIONS.ISSUE_LABEL.ENHANCEMENT] })).toBe(ISSUE_TEMPLATES.TASK)
+    expect(issueTemplateOf({ ...unnamed, labels: [TEMPLATE_SECTIONS.ISSUE_LABEL.EPIC] })).toBe(ISSUE_TEMPLATES.EPIC)
   })
 
   it.each(Object.values(ISSUE_TEMPLATES))("recognises an issue of $file without a type or a label by its sections", (template) => {
@@ -143,13 +141,13 @@ describe("issueTemplateOf", () => {
   })
 })
 
-describe("issueProblems", () => {
+describe(issueProblems, () => {
   it("accepts a task with its sections, its type and a story as its parent", () => {
     expect(problemsOf({})).toStrictEqual([])
   })
 
   it("accepts a bug without a parent once a maintainer has added the section for its pull request", () => {
-    const section = TEMPLATE_SECTION.PULL_REQUEST_AND_PREVIEW
+    const section = TEMPLATE_SECTIONS.SECTION.PULL_REQUEST_AND_PREVIEW
 
     expect(problemsOf(bug)).toStrictEqual([missing(section)])
     expect(problemsOf({ ...bug, body: `${bug.body}\n\n${written({ titles: [section] })}` })).toStrictEqual([])
@@ -158,12 +156,15 @@ describe("issueProblems", () => {
   it("asks for no preview on an issue that tracks a bug in another project", () => {
     const body = written({ titles: ISSUE_TEMPLATES.UPSTREAM_BUG.sections })
 
-    expect(problemsOf({ body, labels: [ISSUE_LABEL.TASK, ISSUE_LABEL.UPSTREAM] })).toStrictEqual([])
+    expect(problemsOf({ body, labels: [TEMPLATE_SECTIONS.ISSUE_LABEL.TASK, TEMPLATE_SECTIONS.ISSUE_LABEL.UPSTREAM] })).toStrictEqual([])
   })
 
   it.each([
-    ["a visitor's issue that waits for a maintainer", { labels: [ISSUE_LABEL.BUG, ISSUE_LABEL.NEEDS_TRIAGE] }],
-    ["the updates report that CI writes", { issueType: null, labels: [], title: UPDATES_ISSUE_TITLE }],
+    [
+      "a visitor's issue that waits for a maintainer",
+      { labels: [TEMPLATE_SECTIONS.ISSUE_LABEL.BUG, TEMPLATE_SECTIONS.ISSUE_LABEL.NEEDS_TRIAGE] },
+    ],
+    ["the updates report that CI writes", { issueType: null, labels: [], title: DEPENDENCIES.UPDATES.ISSUE_TITLE }],
   ])("skips %s", (_issue, issue) => {
     expect(problemsOf({ ...issue, body: "" })).toStrictEqual([])
   })
@@ -172,7 +173,7 @@ describe("issueProblems", () => {
     const correction = `set it under "Relationships", or with \`gh issue edit ${NUMBER} --parent <number of the story>\`.`
 
     expect(problemsOf({ parent: null })).toStrictEqual([`It has no parent story: ${correction}`])
-    expect(problemsOf({ parent: { ...story, issueType: null, labels: [ISSUE_LABEL.EPIC] } })).toStrictEqual([
+    expect(problemsOf({ parent: { ...story, issueType: null, labels: [TEMPLATE_SECTIONS.ISSUE_LABEL.EPIC] } })).toStrictEqual([
       `Its parent, #${PARENT}, is not a story: ${correction}`,
     ])
   })
@@ -197,8 +198,10 @@ describe("the schemas of GitHub's answers", () => {
   it("reads the names of labels in any case, and of issue types, which a repository can lack", () => {
     const labels = { nodes: [{ name: "Task" }] }
 
-    expect(templateIssueSchema.parse({ ...task, labels, parent: null }).labels).toStrictEqual([ISSUE_LABEL.TASK])
-    expect(issueTypesSchema.parse({ nodes: [{ name: ISSUE_TYPE.TASK }] })).toStrictEqual([ISSUE_TYPE.TASK])
-    expect(issueTypesSchema.parse(null)).toStrictEqual([])
+    expect(ciZodSchemas.templateIssue.parse({ ...task, labels, parent: null }).labels).toStrictEqual([TEMPLATE_SECTIONS.ISSUE_LABEL.TASK])
+    expect(ciZodSchemas.issueTypes.parse({ nodes: [{ name: TEMPLATE_SECTIONS.ISSUE_TYPE.TASK }] })).toStrictEqual([
+      TEMPLATE_SECTIONS.ISSUE_TYPE.TASK,
+    ])
+    expect(ciZodSchemas.issueTypes.parse(null)).toStrictEqual([])
   })
 })

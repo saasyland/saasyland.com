@@ -3,8 +3,8 @@ import { type ColumnFiltersState, createColumnHelper, useTable } from "@tanstack
 import { renderHook } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { DATA_GRID_FILTER } from "~/src/integrations/tanstack-table/table.constants"
-import { type DataGridFeatures, dataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
+import { dataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import {
   dateRangeOf,
   dayOf,
@@ -15,8 +15,10 @@ import {
   valuesOf,
   withBound,
 } from "~/src/integrations/tanstack-table/table.filters"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
+import { TIME } from "~/src/modules/_core/constants/time"
 
 import { present } from "~/src/lib/testing/lib/present"
 
@@ -34,17 +36,15 @@ const STATUS_OPTIONS = [
 
 const NO_ORDERS: Order[] = []
 
-const helper = createColumnHelper<DataGridFeatures, Order>()
+const helper = createColumnHelper<Table["features"], Order>()
 
 const COLUMNS = helper.columns([
-  helper.accessor("id", { header: "Order", meta: { filter: { kind: DATA_GRID_FILTER.TEXT } } }),
-  helper.accessor("status", { header: "Status", meta: { filter: { kind: DATA_GRID_FILTER.MULTI_SELECT, options: STATUS_OPTIONS } } }),
-  helper.accessor("total", { header: "Total", meta: { filter: { kind: DATA_GRID_FILTER.NUMBER_RANGE } } }),
-  helper.accessor("placed", { header: "Placed", meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE } } }),
+  helper.accessor("id", { header: "Order", meta: { filter: { kind: TABLE.FILTER.TEXT } } }),
+  helper.accessor("status", { header: "Status", meta: { filter: { kind: TABLE.FILTER.MULTI_SELECT, options: STATUS_OPTIONS } } }),
+  helper.accessor("total", { header: "Total", meta: { filter: { kind: TABLE.FILTER.NUMBER_RANGE } } }),
+  helper.accessor("placed", { header: "Placed", meta: { filter: { kind: TABLE.FILTER.DATE_RANGE } } }),
   helper.display({ header: "Notes", id: "notes" }),
 ])
-
-const UTC = "UTC"
 
 const FIRST_DAY = new CalendarDate(1970, 1, 1)
 
@@ -80,11 +80,11 @@ describe("data grid filter values", () => {
 
   it("reads a number range and a date range, and an open range when the value is not one", () => {
     const total = columnWith({ columnFilters: [{ id: "total", value: { min: 10 } }], id: "total" })
-    const placed = columnWith({ columnFilters: [{ id: "placed", value: { from: 0, to: MILLISECONDS_PER_DAY } }], id: "placed" })
+    const placed = columnWith({ columnFilters: [{ id: "placed", value: { from: 0, to: TIME.MILLISECONDS_PER_DAY } }], id: "placed" })
     const unreadable = columnWith({ columnFilters: [{ id: "placed", value: "yesterday" }], id: "placed" })
 
     expect(numberRangeOf(total)).toStrictEqual({ min: 10 })
-    expect(dateRangeOf(placed)).toStrictEqual({ from: 0, to: MILLISECONDS_PER_DAY })
+    expect(dateRangeOf(placed)).toStrictEqual({ from: 0, to: TIME.MILLISECONDS_PER_DAY })
     expect(numberRangeOf(unreadable)).toStrictEqual({})
     expect(dateRangeOf(unreadable)).toStrictEqual({})
   })
@@ -97,13 +97,13 @@ describe("data grid filter values", () => {
 
 describe("data grid date ranges", () => {
   it("names the calendar day a moment falls on in a time zone", () => {
-    expect(dayOf({ moment: MILLISECONDS_PER_DAY, timeZone: UTC })).toStrictEqual(SECOND_DAY)
+    expect(dayOf({ moment: TIME.MILLISECONDS_PER_DAY, timeZone: I18N.DEFAULT_TIMEZONE })).toStrictEqual(SECOND_DAY)
   })
 
   it("covers whole days, from the first moment of the first day to the last moment of the last", () => {
-    expect(dayRange({ end: SECOND_DAY, start: FIRST_DAY, timeZone: UTC })).toStrictEqual({
+    expect(dayRange({ end: SECOND_DAY, start: FIRST_DAY, timeZone: I18N.DEFAULT_TIMEZONE })).toStrictEqual({
       from: 0,
-      to: MILLISECONDS_PER_DAY + MILLISECONDS_PER_DAY - LAST_MOMENT,
+      to: TIME.MILLISECONDS_PER_DAY + TIME.MILLISECONDS_PER_DAY - LAST_MOMENT,
     })
   })
 })
@@ -112,11 +112,11 @@ describe("data grid filterable columns", () => {
   it("lists only the columns whose meta names a filter, with that filter", () => {
     const table = renderHook(() => useTable({ columns: COLUMNS, data: NO_ORDERS, features: dataGridFeatures, state: {} })).result.current
 
-    expect(filterableColumns(table).map(({ column, filter }) => [column.id, filter.kind])).toStrictEqual([
-      ["id", DATA_GRID_FILTER.TEXT],
-      ["status", DATA_GRID_FILTER.MULTI_SELECT],
-      ["total", DATA_GRID_FILTER.NUMBER_RANGE],
-      ["placed", DATA_GRID_FILTER.DATE_RANGE],
+    expect(filterableColumns(table.getAllLeafColumns()).map(({ column, filter }) => [column.id, filter.kind])).toStrictEqual([
+      ["id", TABLE.FILTER.TEXT],
+      ["status", TABLE.FILTER.MULTI_SELECT],
+      ["total", TABLE.FILTER.NUMBER_RANGE],
+      ["placed", TABLE.FILTER.DATE_RANGE],
     ])
   })
 })

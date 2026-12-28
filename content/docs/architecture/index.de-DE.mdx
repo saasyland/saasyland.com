@@ -11,7 +11,7 @@ Das Repository von saasyland.com ist eine einzige TanStack-Start-Anwendung, die 
 - **Integrationen** (`src/integrations/<vendor>`) konfigurieren Bibliotheken und Dienste von Drittanbietern.
 - **Präsentation** (`src/presentation`) enthält die shadcn-Primitives, Anwendungskomponenten, React-Email-Templates, Styles, Theme und Branding.
 - **Plattform** (`src/integrations/cloudflare-workers`, `src/lib`) ist das, worauf die App gebaut, geprüft und ausgeführt wird: der Anfrageablauf des Workers, die Build- und Dev-Plugins, die Testlaufzeit und die Lint-Plugins.
-- **Gemeinsamer Code** liegt in `src/lib` (Funktionen), `src/hooks` und `src/providers`, **Produktinhalte** wie die Menüs, die Pakete und die Bedingungen liegen in `src/data`.
+- **Gemeinsamer Code** liegt in `src/lib` (Funktionen), `src/hooks` und `src/providers`, die Werte, Typen und Zod-Schemas, die zu keiner Tabelle und zu keinem Anbieter gehören, etwa die Menüs, die Preise und die Zeiteinheiten, in `src/modules/_core`.
 
 ## Regeln, die den Code prägen
 
@@ -19,7 +19,7 @@ Das Repository von saasyland.com ist eine einzige TanStack-Start-Anwendung, die 
 - Komponenten lesen ihre Übersetzungen und Daten selbst, mit `useTranslations`, `useSuspenseQuery` oder den Loader-Daten der Route. Routen reichen weder Beschriftungen noch Daten als Props nach unten durch.
 - Eine Serverfunktion, die mit einer Tabelle arbeitet, ist ein Use-Case im Modul dieser Tabelle. Eine Serverfunktion, die nur eine einzige Route nutzt, darf in der Routendatei definiert werden. Alles andere gehört nach `src/lib`.
 - Es gibt keinen Dependency-Injection-Container und keine Wrapper-Schicht. Importiere die konkrete Funktion aus dem Ordner, dem sie gehört.
-- Eine Konstante, die nur eine Datei nutzt, bleibt in dieser Datei. Eine gemeinsame Konstante gehört in eine Konstantendatei, Produktinhalte gehören nach `src/data` (siehe [Verzeichnisstruktur](/docs/architecture/directory-structure)).
+- Eine Konstante, die nur eine Datei nutzt, bleibt in dieser Datei. Eine gemeinsame Konstante ist ein Eintrag in dem einen Objekt ihrer Tabelle, ihres Anbieters oder ihres Themas in `_core` (siehe [Dateien und Benennung](/docs/conventions/files-and-naming)).
 
 ## In diesem Abschnitt
 

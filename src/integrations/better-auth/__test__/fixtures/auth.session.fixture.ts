@@ -1,39 +1,32 @@
-import { DEFAULT_ROLE_CODE, hasPermission } from "~/src/integrations/better-auth/auth.access"
+import { hasPermission } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import type { auth } from "~/src/integrations/better-auth/auth.server"
+import type { Auth } from "~/src/integrations/better-auth/auth.types"
 
 const FIXTURE_DATE = new Date("2024-01-01T00:00:00.000Z")
 
-type GetSessionResult = Awaited<ReturnType<typeof auth.api.getSession>>
-type SessionResult = NonNullable<GetSessionResult>
-type BanUserResult = Awaited<ReturnType<typeof auth.api.banUser>>
-
-export const createMissingAuthSessionResult = (): GetSessionResult => null
+export const createMissingAuthSessionResult = (): Auth["sessionResult"] => null
 
 export const createNullableStringNull = (): string | null => null
 
-interface FixtureUserOverrides {
-  readonly role?: string
-  readonly twoFactorEnabled?: boolean
-}
+const FIXTURE_USER_ID = "01900000-0000-7000-8000-000000000001"
 
-const createFixtureUserCore = (overrides: FixtureUserOverrides): Omit<SessionResult["user"], "id"> => ({
+const createFixtureUser = ({ role = AUTH.DEFAULT_ROLE, ...overrides }: Auth["sessionUser"]): Auth["session"]["user"] => ({
   banned: false,
   createdAt: FIXTURE_DATE,
   email: "test@example.com",
   emailVerified: true,
+  id: FIXTURE_USER_ID,
   name: "Test User",
-  role: overrides.role ?? DEFAULT_ROLE_CODE,
+  role,
   timezone: "Europe/Warsaw",
-  twoFactorEnabled: overrides.twoFactorEnabled ?? hasPermission({ permission: { admin: ["access"] }, role: overrides.role }),
+  twoFactorEnabled: hasPermission({ permission: { admin: ["access"] }, role }),
   updatedAt: FIXTURE_DATE,
+  ...overrides,
 })
 
-export interface SessionFixtureOverrides extends FixtureUserOverrides {
-  readonly userId?: string
-}
-
-export const createAuthSessionFixture = (overrides: SessionFixtureOverrides = {}): SessionResult => {
-  const userId = overrides.userId ?? "01900000-0000-7000-8000-000000000001"
+export const createAuthSessionFixture = (overrides: Auth["sessionUser"] = {}): Auth["session"] => {
+  const user = createFixtureUser(overrides)
 
   return {
     session: {
@@ -42,28 +35,12 @@ export const createAuthSessionFixture = (overrides: SessionFixtureOverrides = {}
       id: "01900000-0000-7000-8000-000000000002",
       token: "fixture-session-token",
       updatedAt: FIXTURE_DATE,
-      userId,
+      userId: user.id,
     },
-    user: {
-      ...createFixtureUserCore(overrides),
-      id: userId,
-    },
+    user,
   }
 }
 
-export const createAuthUserMutationResult = (
-  overrides: {
-    role?: string
-    userId?: string
-  } = {},
-): BanUserResult => {
-  const userId = overrides.userId ?? "01900000-0000-7000-8000-000000000001"
-  const user: BanUserResult["user"] = {
-    ...createFixtureUserCore(overrides),
-    banned: false,
-    id: userId,
-    role: overrides.role ?? DEFAULT_ROLE_CODE,
-  }
-
-  return { user }
-}
+export const createAuthUserMutationResult = (overrides: Auth["sessionUser"] = {}): Awaited<ReturnType<typeof auth.api.banUser>> => ({
+  user: { ...createFixtureUser(overrides), banned: false, role: overrides.role ?? AUTH.DEFAULT_ROLE },
+})

@@ -1,0 +1,9 @@
+{
+  "metadata": {
+    "title": "Piotr J. Borowiecki: Beiträge und Profil",
+    "description": "Piotr J. Borowiecki, Gründer von SaaSy Land und Full-Stack-Entwickler, schreibt darüber, wie SaaS mit TypeScript, React und Cloudflare in Produktion geht."
+  },
+  "label": "Autor",
+  "posts": "Beiträge von {name}",
+  "disclaimer": "Die hier geäußerten Ansichten sind meine eigenen."
+}

@@ -1,4 +1,4 @@
-import { LANDING_VIDEO_SIZES } from "../../../src/data/landing-videos"
+import { LANDING_VIDEOS } from "../../../src/modules/_core/constants/landing-videos"
 
 import { interpolate } from "remotion"
 
@@ -6,7 +6,7 @@ import { CLAMP, EASE, FPS } from "../timing"
 
 const PADDING = 62
 
-export const RAIL = { ENTRY_X: PADDING, EXIT_X: LANDING_VIDEO_SIZES["merge-gate"].width - PADDING, GATE_X: 690, Y: 258 } as const
+export const RAIL = { ENTRY_X: PADDING, EXIT_X: LANDING_VIDEOS.SIZES["merge-gate"].width - PADDING, GATE_X: 690, Y: 258 } as const
 
 export const COMMITS = [
   { enters: 0.35 * FPS, isPassing: true, sha: "4f1c9ab" },
@@ -15,8 +15,6 @@ export const COMMITS = [
   { enters: 3.8 * FPS, isPassing: false, sha: "1d84b60" },
   { enters: 5.3 * FPS, isPassing: true, sha: "77e0c52" },
 ] as const
-
-type Commit = (typeof COMMITS)[number]
 
 const ARRIVAL = 1.15 * FPS
 const RELEASE = ARRIVAL + 0.75 * FPS
@@ -27,19 +25,7 @@ const APPROACH = 4
 
 const GLIDE = { easing: EASE.GLIDE, ...CLAMP }
 
-interface CommitState {
-  readonly className: string
-  readonly opacity: number
-  readonly x: number
-}
-
-interface GateState {
-  readonly checked: number
-  readonly isExamining: boolean
-  readonly isRejecting: boolean
-}
-
-export const commitAt = ({ commit, frame }: Readonly<{ commit: Commit; frame: number }>): CommitState => {
+export const commitAt = ({ commit, frame }: Readonly<{ commit: (typeof COMMITS)[number]; frame: number }>) => {
   const elapsed = frame - commit.enters
 
   if (elapsed < RELEASE) {
@@ -65,7 +51,7 @@ export const commitAt = ({ commit, frame }: Readonly<{ commit: Commit; frame: nu
   }
 }
 
-export const gateAt = (frame: number): GateState => {
+export const gateAt = (frame: number) => {
   const commit = COMMITS.find(({ enters, isPassing }) => {
     const elapsed = frame - enters
 

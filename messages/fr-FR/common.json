@@ -1,3 +1,4 @@
 {
-  "backHome": "Retour à l’accueil"
+  "backHome": "Retour à l’accueil",
+  "dateTime": "{value, date, date}, {value, time, time}"
 }

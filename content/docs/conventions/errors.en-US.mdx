@@ -43,12 +43,12 @@ The function passed to `attempt` holds only what can fail. Whatever follows the 
   const placeBranch = typeof current === "string" ? moveBranch : createBranch
 
   const placed = await attemptExpected({
-    expected: [{ matches: isRefused, reason: POST_SAVE.CONFLICT }],
+    expected: [{ matches: isRefused, reason: GITHUB.POST_SAVE.CONFLICT }],
     run: () => placeBranch({ branch, credentials, sha }),
   })
 
   if (placed.ok) {
-    return { head: sha, outcome: POST_SAVE.SAVED } as const
+    return { head: sha, outcome: GITHUB.POST_SAVE.SAVED } as const
   }
 
   return { outcome: placed.reason } as const
@@ -64,7 +64,7 @@ Where many places expect the same failure, one function answers it for all of th
 A script, a program or a test opens a temporary folder, a file, a database or a browser with `using`, or with `await using` when closing it takes a promise. JavaScript closes it at the end of the block, whether or not the block failed:
 
 ```ts title="e2e/fixtures/buyer.ts"
-export const signUpBuyer = async (origin: string): Promise<Buyer> => {
+export const signUpBuyer = async (origin: string): Promise<E2e["buyer"]> => {
   await using request = await requests.newContext({ baseURL: origin })
 
   return await signUp({ origin, request })
@@ -101,10 +101,10 @@ So an error is still thrown where that is how a library learns about it: TanStac
 
 ## Log once, in one format [#logging]
 
-Every log entry of the app goes through `logger` from `src/lib/errors/logger.ts`, and the lint rule `no-console` refuses the console everywhere else. `logger.warn` and `logger.info` write an event with its details, and `logger.error` writes every failure the same way: an event named `<area>.<what>.failed`, the values that find the record, and the error with its cause and stack. `LOG_EVENT` in `src/modules/_core/constants/log-events.ts` is the one list of the events, grouped by area, and `logger` accepts no other name. Search for the event in Workers Logs. The values bound to a failed query are left out, because they can hold personal data. Only the code that answers a failure logs it, so each one is logged once.
+Every log entry of the app goes through `logger` from `src/lib/errors/logger.ts`, and the lint rule `no-console` refuses the console everywhere else. `logger.warn` and `logger.info` write an event with its details, and `logger.error` writes every failure the same way: an event named `<area>.<what>.failed`, the values that find the record, and the error with its cause and stack. `LOG_EVENT` in `src/modules/_core/constants/log-event.ts` is the one list of the events, grouped by area, and `logger` accepts no other name. Search for the event in Workers Logs. The values bound to a failed query are left out, because they can hold personal data. Only the code that answers a failure logs it, so each one is logged once.
 
 ```ts title="src/integrations/cloudflare-analytics-engine/analytics-engine.traffic.ts"
-  .handler(async ({ data }): Promise<Traffic> => {
+  .handler(async ({ data }): Promise<AnalyticsEngine["traffic"]> => {
     const credentials = analyticsCredentials()
     if (!credentials) {
       return { outcome: READ_OUTCOME.UNCONFIGURED }
@@ -127,19 +127,19 @@ Every log entry of the app goes through `logger` from `src/lib/errors/logger.ts`
 ## What a person reads [#messages]
 
 - Logs and the messages of thrown errors are for developers, so they are in English and are never translated or shown.
-- Only a code reaches the browser. `useErrorMessage()` from `src/hooks/use-error-message.ts` turns it into the visitor's language, from `errors.codes` or `auth.errors`. A new code needs its message in every locale.
+- Only a code reaches the browser. `useErrorMessage()` from `src/hooks/intl/use-error-message.ts` turns it into the visitor's language, from `errors.codes` or `auth.errors`. A new code needs its message in every locale.
 - A form, a button or any other mutation shows it with `toast.error(errorMessage(error))`. No component shows `error.message`. A button that copies calls `copyText` from `src/lib/browser/copy-text.ts`, which shows the success or the failure.
-- A `Result` holds the original error, so no server function returns one. A refusal is an `AppError`, which the page shows as above. An answer that has several states names its state in one field, `outcome`, with a constant: `READ_OUTCOME` for what a provider may not give, `POST_SAVE` for a saved post. The page compares that field and never looks for a property that only some answers have.
+- A `Result` holds the original error, so no server function returns one. A refusal is an `AppError`, which the page shows as above. An answer that has several states names its state in one field, `outcome`, with a constant: `READ_OUTCOME` for what a provider may not give, `GITHUB.POST_SAVE` for a saved post. The page compares that field and never looks for a property that only some answers have.
 
 ## Choose with an object [#choices]
 
 A `switch` can compile with a case missing. An object that ends in `satisfies Record<Union, …>` cannot:
 
-```ts title="src/modules/_core/utils/time-series.ts"
-const BUCKET_KEY_LENGTHS = {
-  [TIME_BUCKET.DAY]: "YYYY-MM-DD".length,
-  [TIME_BUCKET.MONTH]: "YYYY-MM".length,
-} as const satisfies Record<TimeBucket, number>
+```tsx title="src/presentation/components/custom/data-grid/data-grid-filter-date-range-filter.tsx"
+const PRESET_SPANS = {
+  [TIME_SERIES.BUCKET.DAY]: (days: number) => ({ days }),
+  [TIME_SERIES.BUCKET.MONTH]: (months: number) => ({ months }),
+} as const satisfies Record<TimeSeries["bucket"], (count: number) => DateDuration>
 ```
 
 ## Why no library [#why-no-library]

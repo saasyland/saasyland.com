@@ -3,23 +3,24 @@ import type { JSX } from "react"
 import { Upload } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { type StringField, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
+import { isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
+import type { Form } from "~/src/integrations/tanstack-form/form.types"
 
-import { COURSE_DOCUMENT_MEDIA_TYPE } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 
-import type { useCourseImport } from "~/src/hooks/use-course-import"
+import type { useCourseImport } from "~/src/hooks/courses/use-course-import"
 
 import { Field, FieldDescription, FieldLabel } from "~/src/presentation/components/shadcn/field"
 
 import { ChooseFileButton } from "~/src/presentation/components/custom/admin/choose-file-button"
 import { CourseFieldError } from "~/src/presentation/components/custom/admin/courses/course-field-error"
 
-const ACCEPTED_TYPES = [".json", COURSE_DOCUMENT_MEDIA_TYPE]
+const ACCEPTED_TYPES = [".json", COURSE.DOCUMENT_MEDIA_TYPE]
 
 const FIELD_ID = "import-courses-document"
 
 interface ImportCoursesDocumentFieldProps {
-  readonly field: StringField
+  readonly field: Form["stringField"]
   readonly form: ReturnType<typeof useCourseImport>["form"]
   readonly onRead: () => void
 }

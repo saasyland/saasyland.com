@@ -1,5 +1,7 @@
 import { type Locator, expect } from "@playwright/test"
 
+import type { User } from "~/src/modules/user/user.types"
+
 import { TEST_PASSWORD, TEST_TWO_FACTOR_SECRET, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
 import { clientHeaders } from "~/e2e/fixtures/address"
 import { totpCode } from "~/e2e/fixtures/totp"
@@ -12,7 +14,13 @@ interface LinkTarget {
 }
 
 export class AuthPage extends BasePage {
-  public async submitSignIn({ email, password = TEST_PASSWORD }: { readonly email: string; readonly password?: string }): Promise<void> {
+  public async submitSignIn({
+    email,
+    password = TEST_PASSWORD,
+  }: {
+    readonly email: User["select"]["email"]
+    readonly password?: string
+  }): Promise<void> {
     await this.page.setExtraHTTPHeaders(clientHeaders())
     await this.gotoSignIn()
     await this.emailField().fill(email)
@@ -43,7 +51,7 @@ export class AuthPage extends BasePage {
     password,
     path = ROUTES.AUTH.SIGN_UP,
   }: {
-    readonly email: string
+    readonly email: User["select"]["email"]
     readonly password: string
     readonly path?: string
   }): Promise<void> {

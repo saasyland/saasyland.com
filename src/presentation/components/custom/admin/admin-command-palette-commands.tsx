@@ -3,11 +3,12 @@ import { type JSX, useState } from "react"
 import { Autocomplete } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import { COMMAND_SEARCH_DEBOUNCE_MS } from "~/src/modules/_core/constants/search"
+import { SEARCH } from "~/src/modules/_core/constants/search"
 
-import { useAdminPaletteGroups } from "~/src/hooks/use-admin-palette-groups"
-import { useDebouncedCallback } from "~/src/hooks/use-debounced-callback"
+import { useAdminPaletteGroups } from "~/src/hooks/admin/use-admin-palette-groups"
+import { useDebouncedCallback } from "~/src/hooks/browser/use-debounced-callback"
 
+import { totalOf } from "~/src/lib/collections/total"
 import { rememberRecentCommand } from "~/src/lib/navigation/recent-commands"
 
 import { AdminCommandPaletteStatus } from "~/src/presentation/components/custom/admin/admin-command-palette-status"
@@ -22,7 +23,7 @@ export const AdminCommandPaletteCommands = (): JSX.Element => {
   const [query, setQuery] = useState("")
   const [text, setText] = useState("")
 
-  const { schedule } = useDebouncedCallback({ callback: setText, delay: COMMAND_SEARCH_DEBOUNCE_MS })
+  const { schedule } = useDebouncedCallback({ delay: SEARCH.DEBOUNCE_MS, onSettled: setText })
   const { groups, isSearching } = useAdminPaletteGroups({ query: query.trim(), text })
 
   return (
@@ -36,7 +37,7 @@ export const AdminCommandPaletteCommands = (): JSX.Element => {
         <PaletteSearch isSearching={isSearching} label={t("admin.placeholder")} />
         <PaletteList
           aria-label={t("admin.title")}
-          renderEmptyState={() => <PaletteEmpty hint={t("admin.emptyHint")} isSearching={isSearching} query={query} />}
+          renderEmptyState={() => <PaletteEmpty hint={t("admin.emptyHint")} isSearching={isSearching} />}
         >
           {groups.map((group) => (
             <PaletteGroup heading={group.heading} id={group.id} key={group.id}>
@@ -56,7 +57,7 @@ export const AdminCommandPaletteCommands = (): JSX.Element => {
         </PaletteList>
       </Autocomplete>
       <AdminCommandPaletteStatus
-        count={groups.reduce((total, group) => total + group.items.length, 0)}
+        count={totalOf({ rows: groups, value: (group) => group.items.length })}
         isSearching={isSearching}
         query={query}
       />

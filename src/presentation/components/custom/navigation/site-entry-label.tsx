@@ -2,9 +2,9 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import type { SiteEntry } from "~/src/data/navigation.constants"
+import type { SiteNavigation } from "~/src/modules/_core/types/site-navigation"
 
-export const SiteEntryLabel = ({ entry }: { readonly entry: SiteEntry }): JSX.Element => {
+export const SiteEntryLabel = ({ entry }: { readonly entry: SiteNavigation["link"] }): JSX.Element => {
   const t = useTranslations()
 
   if (entry.signedIn) {

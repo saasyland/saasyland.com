@@ -5,22 +5,22 @@ import { getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { isCountryCode } from "~/src/modules/_core/utils/country"
-import { ORDER_MIRROR_DETAILS } from "~/src/modules/order/order.constants"
+import { ORDER } from "~/src/modules/order/order.constants"
 import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
 
-import { useDiscountLabel } from "~/src/hooks/use-discount-label"
+import { useDiscountLabel } from "~/src/hooks/admin/use-discount-label"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
 import { DetailRow } from "~/src/presentation/components/custom/admin/detail-row"
 import { MoneyAmount } from "~/src/presentation/components/custom/billing/money-amount"
 
-type MirrorDetail = (typeof ORDER_MIRROR_DETAILS)[number]
-
 const route = getRouteApi("/admin/orders/$orderId")
 
 export const OrderSummary = (): JSX.Element => {
   const t = useTranslations()
+  const format = useFormat()
   const discountLabel = useDiscountLabel()
   const { orderId } = route.useParams()
 
@@ -36,14 +36,14 @@ export const OrderSummary = (): JSX.Element => {
     return t("pages.admin.orders.detail.mirror.notCopied")
   }
 
-  const values: Record<MirrorDetail, ReactNode> = {
+  const values: Record<(typeof ORDER.MIRROR_DETAILS)[number], ReactNode> = {
     billingCountry: copied(isCountryCode(order.billingCountry) ? t(`countries.${order.billingCountry}`) : none),
-    changedAt: t("dates.dateTime", { value: order.changedAt }),
+    changedAt: format.date({ value: order.changedAt }),
     customerId: <span className="font-mono text-spec">{order.customerId}</span>,
     discount: copied(order.discount && discountLabel(order.discount)),
     discountAmount: copied(order.discount && <MoneyAmount money={order.discount.amount} />),
     invoiceNumber: order.invoiceNumber ?? none,
-    placedAt: t("dates.dateTime", { value: order.placedAt }),
+    placedAt: format.date({ value: order.placedAt }),
     product: order.description,
     refunded: <MoneyAmount money={order.refunded} />,
     subscription: order.subscriptionId ?? none,
@@ -60,7 +60,7 @@ export const OrderSummary = (): JSX.Element => {
       </CardHeader>
       <CardContent>
         <dl className="divide-y divide-border text-sm">
-          {ORDER_MIRROR_DETAILS.map((detail) => (
+          {ORDER.MIRROR_DETAILS.map((detail) => (
             <DetailRow className="min-w-0 wrap-anywhere" key={detail} term={t(`pages.admin.orders.detail.mirror.fields.${detail}`)}>
               {values[detail]}
             </DetailRow>

@@ -1,33 +1,22 @@
 import { env } from "cloudflare:workers"
 
 import type { models } from "@polar-sh/sdk/2026-10"
-import * as zod from "zod"
 
 import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
 import { polarCore } from "~/src/integrations/polar/polar.config"
-import {
-  POLAR_CUSTOMER_SESSION_TOKEN_PARAM,
-  POLAR_LICENSE_KEY_STATUS,
-  POLAR_ORDER_STATUS,
-  POLAR_SCOPE,
-  type PolarScope,
-} from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
+import type { Polar } from "~/src/integrations/polar/polar.types"
 
-import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { TESTING } from "~/src/modules/_core/constants/testing"
+import type { Testing } from "~/src/modules/_core/types/testing"
+import { polarDoubleZodSchemas } from "~/src/modules/_core/zod/polar-double"
 import { LICENSE_POLAR_CATALOGUE } from "~/src/modules/license/__test__/fixtures/license.polar-catalogue"
+import type { Order } from "~/src/modules/order/order.types"
+import type { User } from "~/src/modules/user/user.types"
 
 import { omit } from "~/src/lib/collections/omit"
-import {
-  DISPLAYED_KEY_CHARACTERS,
-  POLAR_CUSTOMER_PORTAL_PATH,
-  type PolarCatalogue,
-  polarCustomer,
-  polarDiscount,
-  polarLicenseKey,
-  polarLicenseKeyGrant,
-  polarOrder,
-  polarRefund,
-} from "~/src/lib/testing/lib/polar"
+import { polarCustomer, polarDiscount, polarLicenseKey, polarLicenseKeyGrant, polarOrder, polarRefund } from "~/src/lib/testing/lib/polar"
 import {
   POLAR_CHECKOUTS_API,
   POLAR_CHECKOUT_ENDPOINTS,
@@ -44,8 +33,6 @@ import {
 } from "~/src/lib/testing/mocks/polar-discounts"
 import { POLAR_DISPUTES_API, POLAR_DISPUTE_ENDPOINTS, resetPolarDisputes, seedPolarDispute } from "~/src/lib/testing/mocks/polar-disputes"
 import {
-  type Endpoint,
-  type EndpointCall,
   invalid,
   missing,
   notFound,
@@ -67,18 +54,7 @@ import {
   seedPolarLicenseKeyBenefit,
   seedPolarProduct,
 } from "~/src/lib/testing/mocks/polar-products"
-import {
-  benefitGrantsQuerySchema,
-  customerIdUpdateSchema,
-  customerSessionCreateSchema,
-  customerUpdateSchema,
-  licenseKeyActivateSchema,
-  licenseKeyDeactivateSchema,
-  licenseKeyUpdateSchema,
-  refundCreateSchema,
-} from "~/src/lib/testing/mocks/polar-requests"
 import { refuse } from "~/src/lib/testing/mocks/provider-response"
-import type { ProviderDouble } from "~/src/lib/testing/mocks/providers"
 
 const CUSTOMER_SESSION_LIFETIME_MS = 3_600_000
 
@@ -101,7 +77,7 @@ export const POLAR_API = {
   REFUNDS: "/v1/refunds/",
 } as const
 
-const CATALOGUES: readonly PolarCatalogue[] = [LICENSE_POLAR_CATALOGUE]
+const CATALOGUES: readonly Testing["polarCatalogue"][] = [LICENSE_POLAR_CATALOGUE]
 
 const orders = new Map<string, models.Order>()
 const licenseKeys = new Map<string, models.LicenseKeyWithActivations>()
@@ -110,9 +86,9 @@ const customers = new Map<string, models.CustomerIndividual>()
 const licenseKeyGrants = new Map<string, models.BenefitGrantLicenseKeysWebhook>()
 const refunds = new Map<string, models.Refund>()
 const unreachableLicenseKeys = new Set<string>()
-const grantedScopes = new Set<PolarScope>()
+const grantedScopes = new Set<Polar["scope"]>()
 
-export const seedPolarCatalogue = (catalogue: PolarCatalogue): void => {
+export const seedPolarCatalogue = (catalogue: Testing["polarCatalogue"]): void => {
   for (const product of catalogue.products) {
     seedPolarProduct(product)
   }
@@ -138,7 +114,7 @@ const resetPolar = (): void => {
   refunds.clear()
   resetPolarDisputes()
   unreachableLicenseKeys.clear()
-  for (const scope of Object.values(POLAR_SCOPE)) {
+  for (const scope of Object.values(POLAR.SCOPE)) {
     grantedScopes.add(scope)
   }
 
@@ -147,12 +123,18 @@ const resetPolar = (): void => {
   }
 }
 
-export const setPolarProductPrice = ({ amount, productId }: { readonly amount: number; readonly productId: string }): void => {
+export const setPolarProductPrice = ({
+  amount,
+  productId,
+}: {
+  readonly amount: number
+  readonly productId: models.Product["id"]
+}): void => {
   const product = polarProductOf(productId)
   seedPolarProduct({ ...product, price: { ...product.price, amount } })
 }
 
-export const revokePolarScope = (scope: PolarScope): void => {
+export const revokePolarScope = (scope: Polar["scope"]): void => {
   grantedScopes.delete(scope)
 }
 
@@ -174,11 +156,8 @@ export const namePolarCustomer = ({
   email,
   externalId,
   name,
-}: {
-  readonly email: string
-  readonly externalId: string
-  readonly name: string
-}): models.CustomerIndividual => saveCustomer({ ...customerFor(externalId), email, name })
+}: Pick<User["select"], "email" | "name"> & { readonly externalId: string }): models.CustomerIndividual =>
+  saveCustomer({ ...customerFor(externalId), email, name })
 
 const customerOf = (order: models.Order): models.CustomerIndividual =>
   customers.get(order.customer_id) ?? missing({ id: order.id, kind: "customer of order" })
@@ -205,14 +184,14 @@ export const createPolarOrder = ({
 }: {
   readonly externalCustomerId: string
   readonly overrides?: Partial<models.Order>
-  readonly productId: string
+  readonly productId: models.Product["id"]
 }): models.Order => {
   const order = polarOrder({
     checkoutId: null,
     customer: customerFor(externalCustomerId),
     metadata: {},
     product: polarProductOf(productId),
-    status: POLAR_ORDER_STATUS.PAID,
+    status: POLAR.ORDER_STATUS.PAID,
   })
 
   return saveOrder({ ...order, ...overrides })
@@ -223,11 +202,9 @@ export const createGuestPolarOrder = ({
   name,
   overrides = {},
   productId,
-}: {
-  readonly email: string
-  readonly name: string
+}: Pick<User["select"], "email" | "name"> & {
   readonly overrides?: Partial<models.Order>
-  readonly productId: string
+  readonly productId: models.Product["id"]
 }): models.Order => {
   const customer = saveCustomer({
     ...polarCustomer({ externalId: email, organizationId: env.POLAR_ORGANIZATION_ID }),
@@ -237,7 +214,7 @@ export const createGuestPolarOrder = ({
   })
 
   return saveOrder({
-    ...polarOrder({ checkoutId: null, customer, metadata: {}, product: polarProductOf(productId), status: POLAR_ORDER_STATUS.PAID }),
+    ...polarOrder({ checkoutId: null, customer, metadata: {}, product: polarProductOf(productId), status: POLAR.ORDER_STATUS.PAID }),
     ...overrides,
   })
 }
@@ -275,8 +252,8 @@ export const payPolarCheckout = ({
 
   const unticked = (catalogueProduct.requiredCheckboxes ?? []).filter((slug) => customFieldData[slug] !== true)
 
-  const [firstUnticked = ""] = unticked
-  if (firstUnticked !== "") {
+  const [firstUnticked] = unticked
+  if (firstUnticked) {
     throw new Error(`Polar refuses to confirm checkout ${checkoutId}: the buyer must tick ${unticked.join(", ")}`)
   }
 
@@ -286,13 +263,19 @@ export const payPolarCheckout = ({
     customer: customerFor(externalCustomerId),
     metadata: checkout.metadata,
     product,
-    status: POLAR_ORDER_STATUS.PAID,
+    status: POLAR.ORDER_STATUS.PAID,
   })
 
   return saveOrder({ ...order, ...orderDiscount(checkout), custom_field_data: customFieldData })
 }
 
-export const refundPolarOrder = ({ amount, orderId }: { readonly amount: number; readonly orderId: string }): models.Order => {
+export const refundPolarOrder = ({
+  amount,
+  orderId,
+}: {
+  readonly amount: number
+  readonly orderId: Order["select"]["id"]
+}): models.Order => {
   const order = orders.get(orderId) ?? missing({ id: orderId, kind: "order" })
   const refunded = order.refunded_amount + amount
 
@@ -300,7 +283,7 @@ export const refundPolarOrder = ({ amount, orderId }: { readonly amount: number;
     ...order,
     refundable_amount: order.net_amount - refunded,
     refunded_amount: refunded,
-    status: refunded < order.net_amount ? POLAR_ORDER_STATUS.PARTIALLY_REFUNDED : POLAR_ORDER_STATUS.REFUNDED,
+    status: refunded < order.net_amount ? POLAR.ORDER_STATUS.PARTIALLY_REFUNDED : POLAR.ORDER_STATUS.REFUNDED,
   })
 }
 
@@ -309,7 +292,7 @@ export const grantPolarLicenseKey = ({
   productId = order.product_id ?? missing({ id: order.id, kind: "product of order" }),
 }: {
   readonly order: models.Order
-  readonly productId?: string
+  readonly productId?: models.Product["id"]
 }): models.BenefitGrantLicenseKeysWebhook => {
   const benefit = polarLicenseKeyBenefitOf(productId)
   const customer = customerOf(order)
@@ -332,7 +315,7 @@ export const createPolarDispute = ({
   status,
 }: {
   readonly fields?: Partial<models.Dispute>
-  readonly orderId: string
+  readonly orderId: Order["select"]["id"]
   readonly status: models.DisputeStatus
 }): models.Dispute => {
   const order = polarOrderOf(orderId)
@@ -361,7 +344,7 @@ export const seedPolarLicenseKey = ({
   readonly externalCustomerId: string
   readonly key: string
   readonly licenseKeyId: string
-  readonly productId: string
+  readonly productId: models.Product["id"]
 }): void => {
   const licenseKey = polarLicenseKey({
     activations: activations.map(({ createdAt, id, label, meta = {} }) => ({
@@ -382,7 +365,7 @@ export const seedPolarLicenseKey = ({
 
 export const revokePolarLicenseKey = (grant: models.BenefitGrantLicenseKeysWebhook): models.BenefitGrantLicenseKeysWebhook => {
   const licenseKey = polarLicenseKeyOf(grant)
-  licenseKeys.set(licenseKey.id, { ...licenseKey, status: POLAR_LICENSE_KEY_STATUS.REVOKED })
+  licenseKeys.set(licenseKey.id, { ...licenseKey, status: POLAR.LICENSE_KEY_STATUS.REVOKED })
 
   return { ...grant, is_granted: false, is_revoked: true, revoked_at: new Date().toISOString() }
 }
@@ -417,16 +400,14 @@ export const activatePolarLicenseKey = ({
   readonly meta?: models.LicenseKeyActivationBase["meta"]
 }): models.LicenseKeyActivationBase => addActivation({ licenseKey: polarLicenseKeyOf(grant), pick: { label, meta } })
 
-const MAX_REFUNDS_PAGE_SIZE = 100
-
 const createCustomerSession = readsBody({
   answer: ({ data }) => {
     const customer = [...customers.values()].find(({ external_id: id }) => id === data.external_customer_id)
     if (customer) {
       const createdAt = new Date()
       const token = `polar_cst_${crypto.randomUUID().replaceAll("-", "")}`
-      const portal = new URL(POLAR_CUSTOMER_PORTAL_PATH, polarCheckoutOrigin(env.POLAR_SERVER))
-      portal.searchParams.set(POLAR_CUSTOMER_SESSION_TOKEN_PARAM, token)
+      const portal = new URL(TESTING.POLAR_CUSTOMER_PORTAL_PATH, polarCheckoutOrigin(env.POLAR_SERVER))
+      portal.searchParams.set(POLAR.CUSTOMER_SESSION_TOKEN_PARAM, token)
 
       return respond({
         body: {
@@ -440,14 +421,14 @@ const createCustomerSession = readsBody({
           return_url: data.return_url ?? null,
           token,
         } satisfies models.CustomerSession,
-        status: HTTP_STATUS.CREATED,
+        status: HTTP.STATUS.CREATED,
       })
     }
 
     return invalid({ issues: "Customer does not exist.", location: "body.external_customer_id" })
   },
 
-  schema: customerSessionCreateSchema,
+  schema: polarDoubleZodSchemas.customerSessionCreate,
 })
 
 const activateLicenseKey = readsBody({
@@ -458,7 +439,7 @@ const activateLicenseKey = readsBody({
     }
 
     const { activations, ...granted } = licenseKey
-    if (granted.status !== POLAR_LICENSE_KEY_STATUS.GRANTED) {
+    if (granted.status !== POLAR.LICENSE_KEY_STATUS.GRANTED) {
       return notPermitted("License key is no longer active.")
     }
 
@@ -472,13 +453,13 @@ const activateLicenseKey = readsBody({
     return respond({
       body: {
         ...activation,
-        license_key: { ...granted, status: POLAR_LICENSE_KEY_STATUS.GRANTED },
+        license_key: { ...granted, status: POLAR.LICENSE_KEY_STATUS.GRANTED },
       } satisfies models.LicenseKeyActivationCreated,
-      status: HTTP_STATUS.OK,
+      status: HTTP.STATUS.OK,
     })
   },
 
-  schema: licenseKeyActivateSchema,
+  schema: polarDoubleZodSchemas.licenseKeyActivate,
 })
 
 const deactivateLicenseKey = readsBody({
@@ -487,13 +468,13 @@ const deactivateLicenseKey = readsBody({
     if (licenseKey?.activations.some(({ id }) => id === data.activation_id) === true) {
       licenseKeys.set(licenseKey.id, { ...licenseKey, activations: licenseKey.activations.filter(({ id }) => id !== data.activation_id) })
 
-      return new Response(undefined, { status: HTTP_STATUS.NO_CONTENT })
+      return new Response(undefined, { status: HTTP.STATUS.NO_CONTENT })
     }
 
     return notFound()
   },
 
-  schema: licenseKeyDeactivateSchema,
+  schema: polarDoubleZodSchemas.licenseKeyDeactivate,
 })
 
 const updateLicenseKey = readsBody({
@@ -505,26 +486,26 @@ const updateLicenseKey = readsBody({
       const updated = { ...licenseKey, ...data }
       licenseKeys.set(licenseKeyId, updated)
 
-      return respond({ body: omit({ keys: ["activations"], object: updated }) satisfies models.LicenseKeyRead, status: HTTP_STATUS.OK })
+      return respond({ body: omit({ keys: ["activations"], object: updated }) satisfies models.LicenseKeyRead, status: HTTP.STATUS.OK })
     }
 
     return notFound()
   },
 
-  schema: licenseKeyUpdateSchema,
+  schema: polarDoubleZodSchemas.licenseKeyUpdate,
 })
 
 const updateExternalCustomer = readsBody({
   answer: ({ data, match }) => {
     const customer = polarCustomerOf(resourceId(match))
     if (customer) {
-      return respond({ body: saveCustomer({ ...customer, ...data }), status: HTTP_STATUS.OK })
+      return respond({ body: saveCustomer({ ...customer, ...data }), status: HTTP.STATUS.OK })
     }
 
     return notFound()
   },
 
-  schema: customerUpdateSchema,
+  schema: polarDoubleZodSchemas.customerUpdate,
 })
 
 const createRefund = readsBody({
@@ -541,17 +522,10 @@ const createRefund = readsBody({
     const refund = { ...polarRefund({ order: refundPolarOrder({ amount, orderId }), pick: { amount, reason } }), metadata }
     refunds.set(refund.id, refund)
 
-    return respond({ body: refund, status: HTTP_STATUS.CREATED })
+    return respond({ body: refund, status: HTTP.STATUS.CREATED })
   },
 
-  schema: refundCreateSchema,
-})
-
-const refundsQuerySchema = zod.strictObject({
-  limit: zod.coerce.number().int().min(1).max(MAX_REFUNDS_PAGE_SIZE),
-  order_id: zod.string().min(1),
-  page: zod.coerce.number().int().min(1),
-  sorting: zod.string().optional(),
+  schema: polarDoubleZodSchemas.refundCreate,
 })
 
 const listRefunds = readsQuery({
@@ -561,7 +535,7 @@ const listRefunds = readsQuery({
     return respondPage({ items, limit, page })
   },
 
-  schema: refundsQuerySchema,
+  schema: polarDoubleZodSchemas.refundsQuery,
 })
 
 const updateCustomer = readsBody({
@@ -579,10 +553,10 @@ const updateCustomer = readsBody({
       return invalid({ issues: "A customer with this external ID already exists.", location: "body.external_id" })
     }
 
-    return respond({ body: saveCustomer({ ...customer, external_id: externalId }), status: HTTP_STATUS.OK })
+    return respond({ body: saveCustomer({ ...customer, external_id: externalId }), status: HTTP.STATUS.OK })
   },
 
-  schema: customerIdUpdateSchema,
+  schema: polarDoubleZodSchemas.customerIdUpdate,
 })
 
 const listBenefitGrants = readsQuery({
@@ -594,12 +568,12 @@ const listBenefitGrants = readsQuery({
     return respondPage({ items, limit, page })
   },
 
-  schema: benefitGrantsQuerySchema,
+  schema: polarDoubleZodSchemas.benefitGrantsQuery,
 })
 
-const ROTATABLE_LICENSE_KEY_STATUSES: ReadonlySet<string> = new Set([POLAR_LICENSE_KEY_STATUS.GRANTED, POLAR_LICENSE_KEY_STATUS.DISABLED])
+const ROTATABLE_LICENSE_KEY_STATUSES: ReadonlySet<string> = new Set([POLAR.LICENSE_KEY_STATUS.GRANTED, POLAR.LICENSE_KEY_STATUS.DISABLED])
 
-const rotateLicenseKey = ({ match }: EndpointCall) => {
+const rotateLicenseKey = ({ match }: Testing["endpointCall"]) => {
   const licenseKey = licenseKeys.get(resourceId(match))
   if (!licenseKey) {
     return Promise.resolve(notFound())
@@ -609,111 +583,111 @@ const rotateLicenseKey = ({ match }: EndpointCall) => {
     const key = `${licenseKey.key.slice(0, licenseKey.key.indexOf("-") + 1)}${crypto.randomUUID().toUpperCase()}`
     const rotated = {
       ...licenseKey,
-      display_key: `****-${key.slice(-DISPLAYED_KEY_CHARACTERS)}`,
+      display_key: `****-${key.slice(-TESTING.DISPLAYED_KEY_CHARACTERS)}`,
       key,
       modified_at: new Date().toISOString(),
     }
     licenseKeys.set(rotated.id, rotated)
 
-    return Promise.resolve(respond({ body: omit({ keys: ["activations"], object: rotated }), status: HTTP_STATUS.OK }))
+    return Promise.resolve(respond({ body: omit({ keys: ["activations"], object: rotated }), status: HTTP.STATUS.OK }))
   }
 
   return Promise.resolve(
     refuse({
       body: { detail: "License key cannot be rotated" },
       reason: `the license key ${licenseKey.id} is ${licenseKey.status}`,
-      status: HTTP_STATUS.BAD_REQUEST,
+      status: HTTP.STATUS.BAD_REQUEST,
     }),
   )
 }
 
-const readLicenseKey = ({ match }: EndpointCall): Promise<Response> => {
+const readLicenseKey = ({ match }: Testing["endpointCall"]): Promise<Response> => {
   const licenseKey = licenseKeys.get(resourceId(match))
   if (licenseKey) {
-    return Promise.resolve(respond({ body: licenseKey, status: HTTP_STATUS.OK }))
+    return Promise.resolve(respond({ body: licenseKey, status: HTTP.STATUS.OK }))
   }
 
   return Promise.resolve(notFound())
 }
 
-const readOrder = ({ match }: EndpointCall): Promise<Response> => {
+const readOrder = ({ match }: Testing["endpointCall"]): Promise<Response> => {
   const order = orders.get(resourceId(match))
   if (order) {
-    return Promise.resolve(respond({ body: { ...order, customer: customerOf(order) }, status: HTTP_STATUS.OK }))
+    return Promise.resolve(respond({ body: { ...order, customer: customerOf(order) }, status: HTTP.STATUS.OK }))
   }
 
   return Promise.resolve(notFound())
 }
 
-const ENDPOINTS: readonly Endpoint[] = [
+const ENDPOINTS: readonly Testing["endpoint"][] = [
   {
-    method: HTTP_METHOD.GET,
+    method: HTTP.METHOD.GET,
     pattern: new URLPattern({ pathname: POLAR_API.BENEFIT_GRANTS }),
     respond: listBenefitGrants,
-    scope: POLAR_SCOPE.BENEFITS,
+    scope: POLAR.SCOPE.BENEFITS,
   },
   {
-    method: HTTP_METHOD.PATCH,
+    method: HTTP.METHOD.PATCH,
     pattern: new URLPattern({ pathname: POLAR_API.CUSTOMER }),
     respond: updateCustomer,
-    scope: POLAR_SCOPE.CUSTOMERS_WRITE,
+    scope: POLAR.SCOPE.CUSTOMERS_WRITE,
   },
   {
-    method: HTTP_METHOD.POST,
+    method: HTTP.METHOD.POST,
     pattern: new URLPattern({ pathname: POLAR_API.CUSTOMER_SESSIONS }),
     respond: createCustomerSession,
-    scope: POLAR_SCOPE.CUSTOMER_SESSIONS,
+    scope: POLAR.SCOPE.CUSTOMER_SESSIONS,
   },
   {
-    method: HTTP_METHOD.PATCH,
+    method: HTTP.METHOD.PATCH,
     pattern: new URLPattern({ pathname: POLAR_API.EXTERNAL_CUSTOMER }),
     respond: updateExternalCustomer,
-    scope: POLAR_SCOPE.CUSTOMERS_WRITE,
+    scope: POLAR.SCOPE.CUSTOMERS_WRITE,
   },
   {
-    method: HTTP_METHOD.POST,
+    method: HTTP.METHOD.POST,
     pattern: new URLPattern({ pathname: POLAR_API.LICENSE_KEY_ACTIVATION }),
     respond: activateLicenseKey,
-    scope: POLAR_SCOPE.LICENSE_KEYS,
+    scope: POLAR.SCOPE.LICENSE_KEYS,
   },
   {
-    method: HTTP_METHOD.POST,
+    method: HTTP.METHOD.POST,
     pattern: new URLPattern({ pathname: POLAR_API.LICENSE_KEY_DEACTIVATION }),
     respond: deactivateLicenseKey,
-    scope: POLAR_SCOPE.LICENSE_KEYS,
+    scope: POLAR.SCOPE.LICENSE_KEYS,
   },
   {
-    method: HTTP_METHOD.GET,
+    method: HTTP.METHOD.GET,
     pattern: new URLPattern({ pathname: POLAR_API.LICENSE_KEY }),
     respond: readLicenseKey,
-    scope: POLAR_SCOPE.LICENSE_KEYS,
+    scope: POLAR.SCOPE.LICENSE_KEYS,
   },
   {
-    method: HTTP_METHOD.POST,
+    method: HTTP.METHOD.POST,
     pattern: new URLPattern({ pathname: POLAR_API.LICENSE_KEY_ROTATION }),
     respond: rotateLicenseKey,
-    scope: POLAR_SCOPE.LICENSE_KEYS,
+    scope: POLAR.SCOPE.LICENSE_KEYS,
   },
   {
-    method: HTTP_METHOD.PATCH,
+    method: HTTP.METHOD.PATCH,
     pattern: new URLPattern({ pathname: POLAR_API.LICENSE_KEY }),
     respond: updateLicenseKey,
-    scope: POLAR_SCOPE.LICENSE_KEYS,
+    scope: POLAR.SCOPE.LICENSE_KEYS,
   },
-  { method: HTTP_METHOD.GET, pattern: new URLPattern({ pathname: POLAR_API.ORDER }), respond: readOrder, scope: POLAR_SCOPE.ORDERS },
+  { method: HTTP.METHOD.GET, pattern: new URLPattern({ pathname: POLAR_API.ORDER }), respond: readOrder, scope: POLAR.SCOPE.ORDERS },
   ...polarInvoiceEndpoints(orders),
   ...polarLicenseKeyEndpoints(licenseKeys),
   {
-    method: HTTP_METHOD.POST,
+    method: HTTP.METHOD.POST,
     pattern: new URLPattern({ pathname: POLAR_API.REFUNDS }),
     respond: createRefund,
-    scope: POLAR_SCOPE.REFUNDS_WRITE,
+    scope: POLAR.SCOPE.REFUNDS_WRITE,
   },
   {
-    method: HTTP_METHOD.GET,
+    method: HTTP.METHOD.GET,
     pattern: new URLPattern({ pathname: POLAR_API.REFUNDS }),
     respond: listRefunds,
-    scope: POLAR_SCOPE.REFUNDS_WRITE,
+    scope: POLAR.SCOPE.REFUNDS_WRITE,
   },
   ...POLAR_CHECKOUT_ENDPOINTS,
   ...POLAR_PRODUCT_ENDPOINTS,
@@ -743,7 +717,7 @@ const route = async (request: Request) => {
     return refuse({
       body: { error: "insufficient_scope" },
       reason: `the token lacks the ${endpoint.scope} scope`,
-      status: HTTP_STATUS.FORBIDDEN,
+      status: HTTP.STATUS.FORBIDDEN,
     })
   }
 
@@ -752,11 +726,11 @@ const route = async (request: Request) => {
   return refuse({
     body: { detail: "Not Found" },
     reason: `the test double does not serve ${request.method} ${pathname}`,
-    status: HTTP_STATUS.NOT_FOUND,
+    status: HTTP.STATUS.NOT_FOUND,
   })
 }
 
-const [apiUrl] = polarCore.buildRequest(HTTP_METHOD.GET, "/")
+const [apiUrl] = polarCore.buildRequest(HTTP.METHOD.GET, "/")
 
 export const polarApi = {
   origin: new URL(apiUrl).origin,
@@ -770,9 +744,9 @@ export const polarApi = {
     return refuse({
       body: { detail: "Missing or invalid access token", error: "Unauthorized" } satisfies models.Unauthorized,
       reason: "the request does not carry POLAR_ACCESS_TOKEN",
-      status: HTTP_STATUS.UNAUTHORIZED,
+      status: HTTP.STATUS.UNAUTHORIZED,
     })
   },
 }
 
-export const POLAR_PROVIDER_DOUBLES = [polarApi] as const satisfies readonly ProviderDouble[]
+export const POLAR_PROVIDER_DOUBLES = [polarApi] as const satisfies readonly Testing["providerDouble"][]

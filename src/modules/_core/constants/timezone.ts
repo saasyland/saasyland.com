@@ -1,12 +1,3 @@
-import type { CountryCode } from "~/src/modules/_core/constants/country"
-
-export interface IsoTimeZone {
-  readonly iana: string
-  readonly country: CountryCode | undefined
-  readonly latitude: number
-  readonly longitude: number
-}
-
 export const TIMEZONES = [
   { country: "CI", iana: "Africa/Abidjan", latitude: 5.3166, longitude: -4.0333 },
   { country: "GH", iana: "Africa/Accra", latitude: 5.55, longitude: -0.2166 },
@@ -203,6 +194,4 @@ export const TIMEZONES = [
   { country: "GU", iana: "Pacific/Guam", latitude: 13.4666, longitude: 144.75 },
   { country: "US", iana: "Pacific/Honolulu", latitude: 21.3069, longitude: -157.8583 },
   { country: undefined, iana: "UTC", latitude: 0, longitude: 0 },
-] as const satisfies readonly IsoTimeZone[]
-
-export type TimezoneCode = (typeof TIMEZONES)[number]["iana"]
+] as const

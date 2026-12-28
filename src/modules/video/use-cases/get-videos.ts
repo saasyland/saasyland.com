@@ -5,17 +5,19 @@ import { count, desc, eq, getTableColumns } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { paginationZodSchemas } from "~/src/modules/_core/zod/pagination"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-import { VIDEO_QUERY_KEYS } from "~/src/modules/video/video.constants"
+import { VIDEO } from "~/src/modules/video/video.constants"
 import { video } from "~/src/modules/video/video.schema"
 import type { Video } from "~/src/modules/video/video.types"
-import { videoZodSchemas } from "~/src/modules/video/video.zod"
+
+import { totalOf } from "~/src/lib/collections/total"
 
 const lessonCount = db.$count(lesson, eq(lesson.videoId, video.id))
 
 export const getVideos = createServerFn({ method: "GET" })
   .middleware([authorized({ video: ["read"] })])
-  .validator((input: Video["getVideos"]) => videoZodSchemas.getVideos.parse(input))
+  .validator((input: Video["getVideos"]) => paginationZodSchemas.pagination.parse(input))
   .handler(async ({ data }) => {
     const [rows, totals] = await db.batch([
       db
@@ -27,13 +29,13 @@ export const getVideos = createServerFn({ method: "GET" })
       db.select({ total: count() }).from(video),
     ])
 
-    return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
+    return { rows, total: totalOf({ rows: totals, value: (row) => row.total }) }
   })
 
 export const getVideosPageQuery = (input: Video["getVideos"] = {}) =>
   queryOptions({
     queryFn: () => getVideos({ data: input }),
-    queryKey: [...VIDEO_QUERY_KEYS.LIST, videoZodSchemas.getVideos.parse(input)],
+    queryKey: [...VIDEO.QUERY_KEYS.LIST, paginationZodSchemas.pagination.parse(input)],
   })
 
 export const getVideosQuery = getVideosPageQuery()

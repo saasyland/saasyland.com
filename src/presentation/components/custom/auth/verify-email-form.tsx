@@ -4,19 +4,20 @@ import { useForm } from "@tanstack/react-form"
 import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { AUTH_VALIDATION_PARAMS } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { sendVerificationEmailMutation } from "~/src/modules/verification/use-cases/send-verification-email"
-import { VERIFY_EMAIL_STATUS } from "~/src/modules/verification/verification.constants"
-import { verificationZodSchemas } from "~/src/modules/verification/verification.zod"
+import { VERIFICATION } from "~/src/modules/verification/verification.constants"
 
-import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
-import { useEmailConfirmed } from "~/src/hooks/use-email-confirmed"
-import { useEmailLinkResend } from "~/src/hooks/use-email-link-resend"
-import { useVerifyEmailState } from "~/src/hooks/use-verify-email-state"
+import { useAuthRedirect } from "~/src/hooks/auth/use-auth-redirect"
+import { useEmailConfirmed } from "~/src/hooks/auth/use-email-confirmed"
+import { useEmailLinkResend } from "~/src/hooks/auth/use-email-link-resend"
+import { useVerifyEmailState } from "~/src/hooks/auth/use-verify-email-state"
 
 import { Button, buttonVariants } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
@@ -30,8 +31,6 @@ import { ValidationFieldError } from "~/src/presentation/components/custom/feedb
 import { AUTH_FIELD_CLASSES } from "~/src/presentation/styles/classes/auth"
 
 import { ROUTES } from "~/src/routes"
-
-const fieldSchema = verificationZodSchemas.sendVerificationEmail.pick({ email: true })
 
 export const VerifyEmailForm = (): JSX.Element => {
   const t = useTranslations("pages.auth.verify-email")
@@ -49,25 +48,24 @@ export const VerifyEmailForm = (): JSX.Element => {
     },
   })
 
-  const hasAddress = address !== ""
-  const asksForEmail = !signedIn && (!hasAddress || isChanging)
-  const signInSearch = { ...(hasAddress && { email: address }), redirect }
+  const asksForEmail = !signedIn && (!address || isChanging)
+  const signInSearch = { ...(address && { email: address }), redirect }
 
   const form = useForm({
-    defaultValues: { email: address },
+    defaultValues: { email: address ?? "" },
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ value }) => {
       resend.send({
         callbackURL: hrefWithRedirect(ROUTES.AUTH.CALLBACK),
-        email: unconfirmedEmail === "" ? value.email : unconfirmedEmail,
+        email: unconfirmedEmail ?? value.email,
       })
     },
 
-    validators: { onChange: fieldSchema },
+    validators: { onChange: authZodSchemas.emailForm },
   })
 
-  if (status === VERIFY_EMAIL_STATUS.CONFIRMED) {
+  if (status === VERIFICATION.VERIFY_EMAIL_STATUS.CONFIRMED) {
     return (
       <div className="mt-10 flex flex-col gap-6">
         <Link className={cn(buttonVariants(), AUTH_FIELD_CLASSES.SUBMIT)} search={signInSearch} to={ROUTES.AUTH.SIGN_IN}>
@@ -128,8 +126,8 @@ export const VerifyEmailForm = (): JSX.Element => {
                     <ValidationFieldError
                       id="verify-email-email-error"
                       message={fieldErrorMessage(field.state.meta.errors)}
-                      namespace="auth.validations"
-                      params={AUTH_VALIDATION_PARAMS}
+                      namespace={NAMESPACES.AUTH.VALIDATIONS}
+                      values={AUTH.LIMITS}
                     />
                   )}
                 </Field>
@@ -142,7 +140,7 @@ export const VerifyEmailForm = (): JSX.Element => {
         </ResendLinkButton>
         <ResendLinkStatus accountKnown={signedIn} outcome={resend.outcome} />
       </form>
-      {!isChanging && hasAddress && (
+      {!isChanging && address && (
         <Button
           className="h-11 px-5 text-body-sm"
           onPress={() => {

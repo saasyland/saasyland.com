@@ -2,11 +2,11 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import type { LocaleStatus } from "~/src/lib/forms/localized-form"
+import type { LocalizedText } from "~/src/modules/_core/types/localized-text"
 
 import { FormLanguagesStateIcon } from "~/src/presentation/components/custom/admin/form-languages-state-icon"
 
-export const FormLanguagesOption = ({ status }: { readonly status: LocaleStatus }): JSX.Element => {
+export const FormLanguagesOption = ({ status }: { readonly status: LocalizedText["localeStatus"] }): JSX.Element => {
   const t = useTranslations()
 
   return (

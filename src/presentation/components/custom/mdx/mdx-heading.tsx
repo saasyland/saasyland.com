@@ -10,20 +10,20 @@ interface MdxHeadingProps extends ComponentProps<HeadingLevel> {
   readonly as: HeadingLevel
 }
 
-export const MdxHeading = ({ as, children, className, id = "", ...props }: MdxHeadingProps): JSX.Element => {
-  if (id === "") {
-    return createElement(as, { ...props, className }, children)
+export const MdxHeading = ({ as, children, className, id, ...props }: MdxHeadingProps): JSX.Element => {
+  if (id) {
+    const anchor = `#${id}`
+    const titleId = `${id}-title`
+
+    return createElement(
+      as,
+      { ...props, "aria-labelledby": titleId, className: cn("flex scroll-m-28 flex-row items-center gap-1", className), id },
+      <a data-card="" href={anchor} id={titleId}>
+        {children}
+      </a>,
+      <MdxHeadingLink href={anchor} />,
+    )
   }
 
-  const anchor = `#${id}`
-  const titleId = `${id}-title`
-
-  return createElement(
-    as,
-    { ...props, "aria-labelledby": titleId, className: cn("flex scroll-m-28 flex-row items-center gap-1", className), id },
-    <a data-card="" href={anchor} id={titleId}>
-      {children}
-    </a>,
-    <MdxHeadingLink href={anchor} />,
-  )
+  return createElement(as, { ...props, className }, children)
 }

@@ -1,4 +1,4 @@
-import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
+import { ORDERING } from "~/src/modules/_core/constants/ordering"
 
 interface Positioned {
   readonly id: string
@@ -30,10 +30,10 @@ export const reorder = ({
 
   if (item) {
     const rest = items.filter((entry) => entry !== item)
-    const start = Math.min(Math.max(position, FIRST_POSITION), items.length) - FIRST_POSITION
+    const start = Math.min(Math.max(position, ORDERING.FIRST_POSITION), items.length) - ORDERING.FIRST_POSITION
 
     return [...rest.slice(0, start), item, ...rest.slice(start)]
-      .map((entry, index) => ({ entry, place: index + FIRST_POSITION }))
+      .map((entry, index) => ({ entry, place: index + ORDERING.FIRST_POSITION }))
       .filter(({ entry, place }) => entry.position !== place)
       .map(({ entry, place }) => ({ id: entry.id, position: place }))
   }
@@ -42,4 +42,4 @@ export const reorder = ({
 }
 
 export const nextPosition = (items: readonly Pick<Positioned, "position">[]): number =>
-  Math.max(0, ...items.map((entry) => entry.position)) + FIRST_POSITION
+  Math.max(0, ...items.map((entry) => entry.position)) + ORDERING.FIRST_POSITION

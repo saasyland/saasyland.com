@@ -1,14 +1,15 @@
 import type { JSX } from "react"
 
 import defaultMdxComponents from "fumadocs-ui/mdx"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
+import { HEAD_START } from "~/src/modules/_core/constants/head-start"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
-import { HEAD_START_HIGH_HOURS, HEAD_START_LOW_HOURS, HEAD_START_ROWS } from "~/src/data/head-start"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 export const HeadStartTable = (): JSX.Element => {
-  const format = useFormatter()
+  const format = useFormat()
   const t = useTranslations("pages.blog.headStart")
 
   return (
@@ -21,7 +22,7 @@ export const HeadStartTable = (): JSX.Element => {
         </tr>
       </thead>
       <tbody>
-        {HEAD_START_ROWS.map(({ high, id, layers, low }) => (
+        {HEAD_START.ROWS.map(({ high, id, layers, low }) => (
           <tr key={id}>
             <td>{t(`rows.${id}`, { coverageThreshold: REPOSITORY_FACTS.coverageThreshold })}</td>
             <td>{format.list(layers.map((layer) => <code key={layer}>{layer}</code>))}</td>
@@ -34,7 +35,7 @@ export const HeadStartTable = (): JSX.Element => {
           </td>
           <td />
           <td>
-            <strong>{t("hours", { high: HEAD_START_HIGH_HOURS, low: HEAD_START_LOW_HOURS })}</strong>
+            <strong>{t("hours", { high: REPOSITORY_FACTS.headStartHighHours, low: REPOSITORY_FACTS.headStartLowHours })}</strong>
           </td>
         </tr>
       </tbody>

@@ -1,18 +1,14 @@
 import { describe, expect, it } from "vite-plus/test"
-import * as zod from "zod"
 
 import { icoFile } from "~/src/integrations/takumi/takumi.site-icons"
 
-import {
-  SITE_ICONS,
-  SITE_ICON_LINKS,
-  SOCIAL_IMAGE,
-  SVG_ICON,
-  THEME_COLOR_META,
-  WEB_MANIFEST,
-  WEB_MANIFEST_CONTENT,
-} from "~/src/modules/_core/constants/seo"
+import { SEO } from "~/src/modules/_core/constants/seo"
+import { SITE_ICONS } from "~/src/modules/_core/constants/site-icons"
 import { THEME } from "~/src/modules/_core/constants/theme"
+import { WEB_MANIFEST } from "~/src/modules/_core/constants/web-manifest"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
+
+import { webManifest } from "~/src/lib/build/site-files"
 
 import { APP_LOGO_PATH, APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -20,21 +16,9 @@ import { ROUTES } from "~/src/routes"
 const ICO_ENTRY_BYTES = 16
 const ICO_HEADER_BYTES = 6
 
-const manifestIconSchema = zod.strictObject({ sizes: zod.string(), src: zod.string(), type: zod.string() })
-
-const manifestSchema = zod.strictObject({
-  background_color: zod.string(),
-  display: zod.string(),
-  icons: zod.array(manifestIconSchema),
-  name: zod.string(),
-  short_name: zod.string(),
-  start_url: zod.string(),
-  theme_color: zod.string(),
-})
-
 describe("the icons a page links", () => {
   it("names the favicon with its largest size, the scalable icon, the touch icon and the manifest", () => {
-    expect(SITE_ICON_LINKS).toStrictEqual([
+    expect(SITE_ICONS.LINKS).toStrictEqual([
       { href: "/favicon.ico", rel: "icon", sizes: "48x48" },
       { href: "/icon.svg", rel: "icon", type: "image/svg+xml" },
       { href: "/apple-touch-icon.png", rel: "apple-touch-icon" },
@@ -43,29 +27,31 @@ describe("the icons a page links", () => {
   })
 
   it("colours the browser's interface with the background of each colour scheme", () => {
-    expect(THEME_COLOR_META).toStrictEqual([
+    expect(SITE_ICONS.THEME_COLOR_META).toStrictEqual([
       { content: THEME.COLORS.dark.background, media: "(prefers-color-scheme: dark)", name: "theme-color" },
       { content: THEME.COLORS.light.background, media: "(prefers-color-scheme: light)", name: "theme-color" },
     ])
   })
 })
 
-describe("SVG_ICON", () => {
+describe("SITE_ICONS.SVG_CONTENT", () => {
   it("draws the logo in the foreground of each colour scheme", () => {
-    expect(SVG_ICON).toContain(`<path d="${APP_LOGO_PATH}"/>`)
-    expect(SVG_ICON).toContain(`path{fill:${THEME.COLORS.light.foreground}}`)
-    expect(SVG_ICON).toContain(`@media (prefers-color-scheme:dark){path{fill:${THEME.COLORS.dark.foreground}}}`)
+    expect(SITE_ICONS.SVG_CONTENT).toContain(`<path d="${APP_LOGO_PATH}"/>`)
+    expect(SITE_ICONS.SVG_CONTENT).toContain(`path{fill:${THEME.COLORS.light.foreground}}`)
+    expect(SITE_ICONS.SVG_CONTENT).toContain(`@media (prefers-color-scheme:dark){path{fill:${THEME.COLORS.dark.foreground}}}`)
   })
 })
 
-describe("WEB_MANIFEST_CONTENT", () => {
+describe(webManifest, () => {
   it("names the site, opens its home page in the browser and lists the square icons with their sizes", () => {
-    expect(manifestSchema.parse(JSON.parse(WEB_MANIFEST_CONTENT))).toStrictEqual({
+    const manifest: unknown = JSON.parse(webManifest())
+
+    expect(testingZodSchemas.webManifest.parse(manifest)).toStrictEqual({
       background_color: THEME.COLORS.light.background,
       display: "browser",
       icons: [
-        { sizes: "192x192", src: "/images/icon-192.png", type: SOCIAL_IMAGE.TYPE },
-        { sizes: "512x512", src: "/images/logo.png", type: SOCIAL_IMAGE.TYPE },
+        { sizes: "192x192", src: "/images/icon-192.png", type: SEO.SOCIAL_IMAGE.TYPE },
+        { sizes: "512x512", src: "/images/logo.png", type: SEO.SOCIAL_IMAGE.TYPE },
       ],
       name: APP_NAME,
       short_name: APP_NAME,
@@ -75,9 +61,9 @@ describe("WEB_MANIFEST_CONTENT", () => {
   })
 })
 
-describe("icoFile", () => {
+describe(icoFile, () => {
   it("packs PNG images into one icon file whose directory points at each of them", () => {
-    const images = SITE_ICONS.FAVICON.SIZES.map((size) => ({ png: Buffer.alloc(size, size), size }))
+    const images = Object.values(SITE_ICONS.FAVICON.SIZE).map((size) => ({ png: Buffer.alloc(size, size), size }))
     const ico = icoFile([...images, { png: Buffer.from("large"), size: 256 }])
     const entry = (index: number): Buffer => ico.subarray(ICO_HEADER_BYTES + index * ICO_ENTRY_BYTES)
 

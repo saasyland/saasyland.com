@@ -1,24 +1,19 @@
 import "@tanstack/react-start/server-only"
 
-import * as zod from "zod"
+import type { Workers } from "~/src/integrations/cloudflare-workers/workers.types"
+import { readPriceSnapshot } from "~/src/integrations/polar/polar.price-snapshot"
+import type { Polar } from "~/src/integrations/polar/polar.types"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { formatterFor } from "~/src/integrations/use-intl/i18n.format"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import type { RenderedPage } from "~/src/integrations/cloudflare-workers/workers.document-rewrites"
-import { type PriceSnapshot, readPriceSnapshot } from "~/src/integrations/polar/polar.price-snapshot"
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 import { requestCountry } from "~/src/modules/_core/utils/country"
-import {
-  LICENSE_TIERS,
-  PPP_ATTRIBUTE,
-  PPP_COOKIE,
-  PPP_DECLINED,
-  REGIONAL_DISCOUNT_FORMAT,
-  TIER_HOURS_FORMAT,
-  TIER_PRICE_SLOT,
-} from "~/src/modules/license/license.constants"
-import { tierPricesFor } from "~/src/modules/license/license.ppp"
-import { type TierPrices, priceInHours, regionName, tierPriceFormat } from "~/src/modules/license/license.pricing"
+import { LICENSE } from "~/src/modules/license/license.constants"
+import { priceInHours, regionName } from "~/src/modules/license/license.pricing"
+import { tierPricesFor } from "~/src/modules/license/license.server"
+import type { License } from "~/src/modules/license/license.types"
+import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 
 import { decodeJson } from "~/src/lib/encoding/decode-json"
 import { toScriptJson } from "~/src/lib/encoding/script-json"
@@ -26,40 +21,7 @@ import { logger } from "~/src/lib/errors/logger"
 import { attemptAsync } from "~/src/lib/errors/result"
 import { readCookie } from "~/src/lib/http/cookie"
 
-interface Slot {
-  readonly element: Pick<Element, "getAttribute">
-  readonly locale: SupportedLocale
-  readonly prices: TierPrices
-}
-
-type Fill = (slot: Slot) => string | false | undefined
-
-const productNodeSchema = zod.looseObject({
-  "@type": zod.literal("Product"),
-  offers: zod.looseObject({}),
-  sku: zod.enum(LICENSE_TIERS),
-})
-
-const applicationOfferSchema = zod.looseObject({ sku: zod.string() })
-
-const applicationNodeSchema = zod.looseObject({
-  "@type": zod.literal("SoftwareApplication"),
-  offers: zod.array(applicationOfferSchema),
-})
-
-const graphSchema = zod.looseObject({ "@graph": zod.array(zod.unknown()) })
-
-const formatNumber = ({
-  locale,
-  options,
-  value,
-}: {
-  readonly locale: SupportedLocale
-  readonly options: Intl.NumberFormatOptions
-  readonly value: number
-}): string => new Intl.NumberFormat(locale, options).format(value)
-
-const amountsFor = ({ prices, tier }: { readonly prices: TierPrices; readonly tier: string }) =>
+const amountsFor = ({ prices, tier }: { readonly prices: License["tierPrices"]; readonly tier: string }) =>
   new Map(Object.entries(prices.tiers)).get(tier)
 
 const tierAmounts = ({
@@ -69,39 +31,51 @@ const tierAmounts = ({
 }: {
   readonly attribute: string
   readonly element: Pick<Element, "getAttribute">
-  readonly prices: TierPrices
+  readonly prices: License["tierPrices"]
 }) => amountsFor({ prices, tier: element.getAttribute(attribute) ?? "" })
 
-const FILLS: Readonly<Record<string, Fill>> = {
-  [TIER_PRICE_SLOT.HOURS]: ({ element, locale, prices }) => {
-    const amounts = tierAmounts({ attribute: TIER_PRICE_SLOT.HOURS, element, prices })
+const FILLS: Readonly<
+  Record<
+    string,
+    (slot: {
+      readonly element: Pick<Element, "getAttribute">
+      readonly locale: I18n["locale"]
+      readonly prices: License["tierPrices"]
+    }) => string | false | undefined
+  >
+> = {
+  [LICENSE.TIER_PRICE_SLOT.HOURS]: ({ element, locale, prices }) => {
+    const amounts = tierAmounts({ attribute: LICENSE.TIER_PRICE_SLOT.HOURS, element, prices })
 
-    return amounts && formatNumber({ locale, options: TIER_HOURS_FORMAT, value: priceInHours(amounts.regular) })
+    return amounts && formatterFor(locale).number(priceInHours(amounts.regular), I18N.FORMATS.number.hours)
   },
 
-  [TIER_PRICE_SLOT.PRICE]: ({ element, locale, prices }) => {
-    const amounts = tierAmounts({ attribute: TIER_PRICE_SLOT.PRICE, element, prices })
+  [LICENSE.TIER_PRICE_SLOT.PRICE]: ({ element, locale, prices }) => {
+    const amounts = tierAmounts({ attribute: LICENSE.TIER_PRICE_SLOT.PRICE, element, prices })
 
-    return amounts && formatNumber({ locale, options: tierPriceFormat(prices.currency), value: amounts.regular })
+    return amounts && formatterFor(locale).number(amounts.regular, { ...I18N.FORMATS.number.price, currency: prices.currency })
   },
 
-  [TIER_PRICE_SLOT.REGION]: ({ locale, prices }) => prices.region && regionName({ country: prices.region.country, locale }),
+  [LICENSE.TIER_PRICE_SLOT.REGION]: ({ locale, prices }) => prices.region && regionName({ country: prices.region.country, locale }),
 
-  [TIER_PRICE_SLOT.REGIONAL_DISCOUNT]: ({ locale, prices }) =>
-    prices.region && formatNumber({ locale, options: REGIONAL_DISCOUNT_FORMAT, value: prices.region.discount }),
+  [LICENSE.TIER_PRICE_SLOT.REGIONAL_DISCOUNT]: ({ locale, prices }) =>
+    prices.region && formatterFor(locale).number(prices.region.discount, I18N.FORMATS.number.percent),
 
-  [TIER_PRICE_SLOT.REGIONAL_PRICE]: ({ element, locale, prices }) => {
-    const regional = tierAmounts({ attribute: TIER_PRICE_SLOT.REGIONAL_PRICE, element, prices })?.regional
+  [LICENSE.TIER_PRICE_SLOT.REGIONAL_PRICE]: ({ element, locale, prices }) => {
+    const regional = tierAmounts({ attribute: LICENSE.TIER_PRICE_SLOT.REGIONAL_PRICE, element, prices })?.regional
 
-    return typeof regional === "number" && formatNumber({ locale, options: tierPriceFormat(prices.currency), value: regional })
+    return (
+      typeof regional === "number" && formatterFor(locale).number(regional, { ...I18N.FORMATS.number.price, currency: prices.currency })
+    )
   },
 
-  [TIER_PRICE_SLOT.REGIONAL_TEXT]: ({ element, prices }) => prices.region && (element.getAttribute(TIER_PRICE_SLOT.REGIONAL_TEXT) ?? ""),
+  [LICENSE.TIER_PRICE_SLOT.REGIONAL_TEXT]: ({ element, prices }) =>
+    prices.region && (element.getAttribute(LICENSE.TIER_PRICE_SLOT.REGIONAL_TEXT) ?? ""),
 }
 
-const withOffers = ({ json, prices }: { readonly json: string; readonly prices: TierPrices | undefined }): string => {
+const withOffers = ({ json, prices }: { readonly json: string; readonly prices: License["tierPrices"] | undefined }): string => {
   const [decoded] = decodeJson(json)
-  const graph = graphSchema.safeParse(decoded).data
+  const graph = licenseZodSchemas.structuredData.safeParse(decoded).data
 
   if (prices && graph) {
     const priced = <Offer extends object>({ offer, tier }: { readonly offer: Offer; readonly tier: string }): Offer => {
@@ -111,7 +85,7 @@ const withOffers = ({ json, prices }: { readonly json: string; readonly prices: 
     }
 
     const nodes = graph["@graph"].map((node) => {
-      const application = applicationNodeSchema.safeParse(node).data
+      const application = licenseZodSchemas.applicationNode.safeParse(node).data
 
       if (application) {
         return {
@@ -120,7 +94,7 @@ const withOffers = ({ json, prices }: { readonly json: string; readonly prices: 
         }
       }
 
-      const product = productNodeSchema.safeParse(node).data
+      const product = licenseZodSchemas.productNode.safeParse(node).data
 
       return (product && { ...product, offers: priced({ offer: product.offers, tier: product.sku }) }) ?? node
     })
@@ -131,7 +105,7 @@ const withOffers = ({ json, prices }: { readonly json: string; readonly prices: 
   return json
 }
 
-const loadSnapshot = async (): Promise<PriceSnapshot | undefined> => {
+const loadSnapshot = async (): Promise<Polar["priceSnapshot"] | undefined> => {
   const snapshot = await attemptAsync(readPriceSnapshot)
 
   if (snapshot.ok) {
@@ -143,10 +117,15 @@ const loadSnapshot = async (): Promise<PriceSnapshot | undefined> => {
   return { products: [], regionalDiscounts: [] }
 }
 
-export const rewriteTierPrices = ({ locale, page, request }: RenderedPage): Response => {
-  const country = requestCountry(request.headers)
-  const loading = loadSnapshot().then((snapshot) => snapshot && tierPricesFor({ country, snapshot }))
-  const declined = readCookie({ header: request.headers.get("Cookie"), name: PPP_COOKIE }) === PPP_DECLINED
+const loadTierPrices = async (country: string | undefined): Promise<License["tierPrices"] | undefined> => {
+  const snapshot = await loadSnapshot()
+
+  return snapshot && tierPricesFor({ country, snapshot })
+}
+
+export const rewriteTierPrices = ({ locale, page, request }: Workers["renderedPage"]): Response => {
+  const loading = loadTierPrices(requestCountry(request.headers))
+  const declined = readCookie({ header: request.headers.get("Cookie"), name: LICENSE.PPP.COOKIE }) === LICENSE.PPP.DECLINED
   let offers = ""
 
   const rewriter = new HTMLRewriter()
@@ -155,11 +134,11 @@ export const rewriteTierPrices = ({ locale, page, request }: RenderedPage): Resp
         const prices = await loading
 
         if (prices) {
-          body.setAttribute(TIER_PRICE_SLOT.STAMP, JSON.stringify(prices))
+          body.setAttribute(LICENSE.TIER_PRICE_SLOT.STAMP, JSON.stringify(prices))
         }
 
         if (prices?.region) {
-          body.setAttribute(PPP_ATTRIBUTE, "")
+          body.setAttribute(LICENSE.PPP.ATTRIBUTE, "")
         }
       },
     })
@@ -170,7 +149,7 @@ export const rewriteTierPrices = ({ locale, page, request }: RenderedPage): Resp
         }
       },
     })
-    .on(`script[${TIER_PRICE_SLOT.OFFERS}]`, {
+    .on(`script[${LICENSE.TIER_PRICE_SLOT.OFFERS}]`, {
       text: async (chunk) => {
         offers += chunk.text
 

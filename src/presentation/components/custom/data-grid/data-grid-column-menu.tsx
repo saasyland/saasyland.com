@@ -5,10 +5,9 @@ import { EllipsisVertical, EyeOff } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { columnLabel } from "~/src/integrations/tanstack-table/table.columns"
-import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
-import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
-import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
+import { useDataGridTable } from "~/src/hooks/data-grid/use-data-grid-table"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import {
@@ -22,7 +21,7 @@ import { DataGridColumnMenuMoveItems } from "~/src/presentation/components/custo
 import { DataGridColumnMenuPinItems } from "~/src/presentation/components/custom/data-grid/data-grid-column-menu-pin-items"
 import { DataGridColumnMenuSortItems } from "~/src/presentation/components/custom/data-grid/data-grid-column-menu-sort-items"
 
-export const DataGridColumnMenu = ({ column }: { readonly column: Column<DataGridFeatures, DataGridRow> }): JSX.Element => {
+export const DataGridColumnMenu = ({ column }: { readonly column: Column<Table["features"], Table["row"]> }): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.column")
   const {
     meta: { announce },

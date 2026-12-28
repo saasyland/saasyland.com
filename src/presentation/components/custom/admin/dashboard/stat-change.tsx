@@ -1,24 +1,26 @@
 import type { JSX } from "react"
 
 import { ArrowDownRight, ArrowUpRight } from "lucide-react"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { PERIOD_DAYS, type Period } from "~/src/modules/_core/constants/time-series"
+import { TIME_SERIES } from "~/src/modules/_core/constants/time-series"
+import type { TimeSeries } from "~/src/modules/_core/types/time-series"
 
-const CHANGE_FORMAT = { maximumSignificantDigits: 2, signDisplay: "exceptZero", style: "percent" } as const
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 interface StatChangeProps {
   readonly current: number
-  readonly period: Period
+  readonly period: TimeSeries["period"]
   readonly previous: number
 }
 
 export const StatChange = ({ current, period, previous }: StatChangeProps): JSX.Element => {
   const t = useTranslations("pages.admin.dashboard.change")
-  const format = useFormatter()
-  const days = PERIOD_DAYS[period]
+  const format = useFormat()
+  const days = TIME_SERIES.RANGE_BUCKETS[period].count
 
   if (previous === 0) {
     return <span className="text-spec text-muted-foreground">{t("none", { days })}</span>
@@ -40,7 +42,7 @@ export const StatChange = ({ current, period, previous }: StatChangeProps): JSX.
         })}
       >
         <Arrow aria-hidden className="size-3.5" strokeWidth={2} />
-        {format.number((current - previous) / previous, CHANGE_FORMAT)}
+        {format.number((current - previous) / previous, I18N.FORMATS.number.change)}
       </span>
       {t("previous", { days })}
     </span>

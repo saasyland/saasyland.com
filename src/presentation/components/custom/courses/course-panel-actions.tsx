@@ -6,7 +6,7 @@ import { useTranslations } from "use-intl/react"
 import { courseLessons } from "~/src/modules/course/course.utils"
 import { nextLessonToWatch } from "~/src/modules/lesson/lesson.utils"
 
-import { useCoursePage } from "~/src/hooks/use-course-page"
+import { useCoursePage } from "~/src/hooks/courses/use-course-page"
 
 import { CoursePanelUnlock } from "~/src/presentation/components/custom/courses/course-panel-unlock"
 import { CtaLink } from "~/src/presentation/components/custom/navigation/cta-link"

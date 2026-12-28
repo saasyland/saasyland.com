@@ -1,15 +1,18 @@
 import type { APIRequestContext, Page } from "@playwright/test"
 
-import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { SOCIAL_IMAGE } from "~/src/modules/_core/constants/seo"
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { SEO } from "~/src/modules/_core/constants/seo"
+import { TIME } from "~/src/modules/_core/constants/time"
+import type { User } from "~/src/modules/user/user.types"
 
 import { TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { clientHeaders } from "~/e2e/fixtures/address"
 import { expect, expireCookieCache, readSession, test } from "~/e2e/fixtures/auth"
+import { boxOf } from "~/e2e/fixtures/box"
 import { openDevice } from "~/e2e/fixtures/devices"
 import {
   expectExistingAccountEmail,
@@ -39,12 +42,12 @@ import { ROUTES } from "~/src/routes"
 const NEW_PASSWORD = "RenewedPassword456!"
 const REFUSED_PASSWORD = "UnusedLinkPassword789!"
 const EARLIER_PASSWORD = `Earlier-${crypto.randomUUID()}`
-const POLISH_LOCALE = "pl-PL"
+const POLISH_LOCALE = I18N.SUPPORTED_LOCALE.PL_PL
 const POLISH_PREFIX = `/${POLISH_LOCALE}`
 const MIN_TARGET_SIZE = 44
 const ADMIN_GITHUB_ID = 4_242_001
 
-const secondOf = (milliseconds: number): number => Math.floor(milliseconds / MILLISECONDS_PER_SECOND)
+const secondOf = (milliseconds: number): number => Math.floor(milliseconds / TIME.MILLISECONDS_PER_SECOND)
 
 const signedOutAccount = async ({
   authPage,
@@ -75,7 +78,7 @@ const askForResetLink = async ({
   page,
 }: {
   readonly authPage: AuthPage
-  readonly email: string
+  readonly email: User["select"]["email"]
   readonly page: Page
 }): Promise<string> => {
   await page.setExtraHTTPHeaders(clientHeaders())
@@ -112,7 +115,7 @@ const expectNewLinkOffer = async ({ authPage, page }: { readonly authPage: AuthP
   await expect(authPage.resetPasswordSubmitButton()).toHaveCount(0)
 }
 
-test.describe("auth", () => {
+test.describe("the sign-in page", () => {
   test("sign-in page renders email and password fields", async ({ authPage }) => {
     await authPage.gotoSignIn()
 
@@ -129,13 +132,13 @@ test.describe("auth", () => {
     await page.setViewportSize(PHONE_VIEWPORT)
     await authPage.gotoSignIn()
 
-    const link = await page.getByRole("link", { name: signInMessages.form.forgotPassword }).boundingBox()
-    const button = await page.getByRole("button", { name: authFormMessages.showPassword }).boundingBox()
+    const link = await boxOf(page.getByRole("link", { name: signInMessages.form.forgotPassword }))
+    const button = await boxOf(page.getByRole("button", { name: authFormMessages.showPassword }))
 
-    expect(link?.height).toBeGreaterThanOrEqual(MIN_TARGET_SIZE)
-    expect(button?.height).toBeGreaterThanOrEqual(MIN_TARGET_SIZE)
-    expect(button?.width).toBeGreaterThanOrEqual(MIN_TARGET_SIZE)
-    expect((link?.y ?? 0) + (link?.height ?? 0)).toBeLessThanOrEqual(button?.y ?? 0)
+    expect(link.height).toBeGreaterThanOrEqual(MIN_TARGET_SIZE)
+    expect(button.height).toBeGreaterThanOrEqual(MIN_TARGET_SIZE)
+    expect(button.width).toBeGreaterThanOrEqual(MIN_TARGET_SIZE)
+    expect(link.y + link.height).toBeLessThanOrEqual(button.y)
   })
 
   test("signing out dismisses the workspace's toasts, so the sign-in page shows only its own", async ({ appPage, authPage, page }) => {
@@ -159,7 +162,7 @@ test.describe("auth", () => {
       const errors: string[] = []
       page.on("pageerror", (error) => errors.push(error.message))
       page.on("response", (response) => {
-        if (response.url().includes(SERVER_FUNCTION_PATH) && response.status() >= HTTP_STATUS.BAD_REQUEST) {
+        if (response.url().includes(SERVER_FUNCTION_PATH) && response.status() >= HTTP.STATUS.BAD_REQUEST) {
           errors.push(`${response.status()} ${new URL(response.url()).pathname}`)
         }
       })
@@ -176,6 +179,29 @@ test.describe("auth", () => {
     })
   }
 
+  test("sign-in page exposes GitHub OAuth button", async ({ authPage }) => {
+    await authPage.gotoSignIn()
+
+    await expect(authPage.oauthGitHubButton()).toBeVisible()
+  })
+
+  test("sign-in page links to sign-up", async ({ authPage, page }) => {
+    await authPage.gotoSignIn()
+
+    await page.getByRole("link", { name: /sign up/iu }).click()
+
+    await expect(page).toHaveURL(/\/auth\/sign-up/u)
+  })
+
+  test("two-factor page renders authentication form", async ({ authPage }) => {
+    await authPage.gotoTwoFactor()
+
+    await expect(authPage.heading()).toBeVisible()
+    await expect(authPage.twoFactorSubmitButton()).toBeVisible()
+  })
+})
+
+test.describe("the sign-up page", () => {
   test("sign-up page shows its own headline and ticks off the password length as the visitor types", async ({
     authPage,
     page,
@@ -191,21 +217,26 @@ test.describe("auth", () => {
     const requirements = page.getByRole("list", { exact: true, name: "Password requirements" })
     const met = requirements.getByText("Requirement met", { exact: true })
     const notMet = requirements.getByText("Requirement not met", { exact: true })
-    await expect(requirements.getByRole("listitem")).toHaveCount(1)
-    await expect(notMet).toHaveCount(1)
-    await expect(notMet).toHaveClass("sr-only")
-    await expect(notMet).toHaveCSS("clip-path", "inset(50%)")
-    await expect(met).toHaveCount(0)
-    await page.screenshot({ fullPage: true, path: testInfo.outputPath("signup-password-requirements-empty.png") })
 
-    await authPage.signUpPasswordField().fill("all lowercase words")
-    await expect(met).toHaveCount(1)
-    await expect(met).toHaveClass("sr-only")
-    await expect(notMet).toHaveCount(0)
-    await page.screenshot({ fullPage: true, path: testInfo.outputPath("signup-password-requirements-met.png") })
+    await test.step("an empty password has not met its one requirement", async () => {
+      await expect(requirements.getByRole("listitem")).toHaveCount(1)
+      await expect(notMet).toHaveCount(1)
+      await expect(notMet).toHaveClass("sr-only")
+      await expect(notMet).toHaveCSS("clip-path", "inset(50%)")
+      await expect(met).toHaveCount(0)
+      await page.screenshot({ fullPage: true, path: testInfo.outputPath("signup-password-requirements-empty.png") })
+    })
 
-    await authPage.signUpPasswordField().fill("short")
-    await expect(notMet).toHaveCount(1)
+    await test.step("a long password meets the requirement, and a short one does not", async () => {
+      await authPage.signUpPasswordField().fill("all lowercase words")
+      await expect(met).toHaveCount(1)
+      await expect(met).toHaveClass("sr-only")
+      await expect(notMet).toHaveCount(0)
+      await page.screenshot({ fullPage: true, path: testInfo.outputPath("signup-password-requirements-met.png") })
+
+      await authPage.signUpPasswordField().fill("short")
+      await expect(notMet).toHaveCount(1)
+    })
   })
 
   test("prefixed locale sign-up route is reachable", async ({ authPage, page }) => {
@@ -215,6 +246,30 @@ test.describe("auth", () => {
     await expect(authPage.emailField()).toBeVisible()
   })
 
+  test("a visitor who signs up on /pl-PL receives the verification email in Polish, with a link back under /pl-PL", async ({
+    authPage,
+    page,
+    request,
+  }) => {
+    const email = `polish.${crypto.randomUUID()}@example.test`
+    await page.setExtraHTTPHeaders(clientHeaders())
+    await authPage.gotoSignUp(POLISH_PREFIX)
+    await page.locator("#sign-up-name").fill("Test User")
+    await page.locator("#sign-up-email").fill(email)
+    await authPage.signUpPasswordField().fill(SIGN_UP_PASSWORD)
+    await authPage.signUpSubmitButton().click()
+    await expect(page).toHaveURL(/\/pl-PL\/auth\/verify-email\?email=/u)
+
+    const verificationUrl = await expectVerificationEmail({ expectedCount: 1, locale: POLISH_LOCALE, recipient: email, request })
+    expect(verificationUrl.pathname).toBe(`${POLISH_PREFIX}${ROUTES.AUTH.VERIFY_EMAIL}`)
+    await page.goto(verificationUrl.toString())
+
+    await expect(page).toHaveURL(/\/pl-PL\/app\/?$/u)
+    expect(await readSession(page.request)).toMatchObject({ user: { email, emailVerified: true } })
+  })
+})
+
+test.describe("email verification", () => {
   test("a new account waits on the verify page without a session, and its link confirms the address and signs it in", async ({
     authPage,
     context,
@@ -257,11 +312,11 @@ test.describe("auth", () => {
     await signInWithUnconfirmedGitHub({ authPage, email, page })
     await expect(page.getByRole("region", { name: bannerMessages.title })).toContainText(email)
 
-    const { context: phone, page: phonePage } = await openDevice({ browser })
+    const phone = await openDevice({ browser })
     const link = await expectVerificationEmail({ recipient: email, request })
-    await phonePage.goto(link.toString())
-    await expect(phonePage).toHaveURL(/\/app\/?$/u)
-    await phone.close()
+    await phone.page.goto(link.toString())
+    await expect(phone.page).toHaveURL(/\/app\/?$/u)
+    await phone.context.close()
 
     await expect(page.getByText(bannerMessages.confirmed, { exact: true })).toBeVisible()
   })
@@ -278,23 +333,23 @@ test.describe("auth", () => {
     await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
     await expectVerificationEmail({ recipient: email, request })
 
-    const { authPage: owner, context: ownerContext, page: ownerPage } = await openDevice({ browser })
-    await ownerPage.setExtraHTTPHeaders(clientHeaders())
-    await owner.signUp({ email, password: SIGN_UP_PASSWORD })
-    await expect(ownerPage).toHaveURL(/\/auth\/verify-email\?email=/u)
+    const owner = await openDevice({ browser })
+    await owner.page.setExtraHTTPHeaders(clientHeaders())
+    await owner.authPage.signUp({ email, password: SIGN_UP_PASSWORD })
+    await expect(owner.page).toHaveURL(/\/auth\/verify-email\?email=/u)
     const link = await expectRepeatedSignUpEmail({ recipient: email, request })
-    await ownerPage.goto(link.toString())
-    await expect(ownerPage).toHaveURL(/\/app\/?$/u)
+    await owner.page.goto(link.toString())
+    await expect(owner.page).toHaveURL(/\/app\/?$/u)
 
     await authPage.submitSignIn({ email, password: EARLIER_PASSWORD })
     await expect(page.getByText(authErrorMessages.invalidEmailOrPassword, { exact: true })).toBeVisible()
     expect(await readSession(page.request)).toBeNull()
 
-    await ownerContext.clearCookies()
-    await owner.submitSignIn({ email, password: SIGN_UP_PASSWORD })
-    await expect(ownerPage).toHaveURL(/\/app\/?$/u)
-    expect(await readSession(ownerPage.request)).toMatchObject({ user: { email, emailVerified: true } })
-    await ownerContext.close()
+    await owner.context.clearCookies()
+    await owner.authPage.submitSignIn({ email, password: SIGN_UP_PASSWORD })
+    await expect(owner.page).toHaveURL(/\/app\/?$/u)
+    expect(await readSession(owner.page.request)).toMatchObject({ user: { email, emailVerified: true } })
+    await owner.context.close()
   })
 
   test("repeating signup for an unconfirmed email sends another link to the inbox and resend still works", async ({
@@ -325,232 +380,9 @@ test.describe("auth", () => {
     await page.goto(verificationUrl.toString())
     await expect(page).toHaveURL(/\/app\/?$/u)
   })
+})
 
-  test("sign-up opens no session, shows one screen for an existing confirmed and an existing unconfirmed email, and the existing account resets its password and signs in", async ({
-    authPage,
-    browser,
-    page,
-    request,
-  }) => {
-    const id = crypto.randomUUID()
-    const existing = `existing.${id}@example.test`
-    const pending = `pending.${id}@example.test`
-    const unconfirmedNotice = verifyEmailMessages.pending.unverified.slice(0, verifyEmailMessages.pending.unverified.indexOf("<address>"))
-
-    await page.setExtraHTTPHeaders(clientHeaders())
-    await authPage.signUp({ email: existing, password: SIGN_UP_PASSWORD })
-    await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
-    expect(await readSession(page.request)).toBeNull()
-    const link = await expectVerificationEmail({ recipient: existing, request })
-    await page.goto(link.toString())
-    await expect(page).toHaveURL(/\/app\/?$/u)
-    expect(await readSession(page.request)).toMatchObject({ user: { email: existing, emailVerified: true } })
-
-    const { authPage: visitor, context: visitorContext, page: visitorPage } = await openDevice({ browser })
-    const nextScreen = visitorPage.getByRole("heading", { level: 1, name: verifyEmailMessages.pending.title })
-
-    await visitorPage.setExtraHTTPHeaders(clientHeaders())
-    await visitor.signUp({ email: existing, password: SIGN_UP_PASSWORD })
-    await expect(visitorPage).toHaveURL(/\/auth\/verify-email\?email=/u)
-    await expect(nextScreen).toBeVisible()
-    const { resetPasswordUrl, signInUrl } = await expectExistingAccountEmail({ recipient: existing, request })
-    expect(signInUrl.origin).toBe(new URL(visitorPage.url()).origin)
-
-    await visitorPage.setExtraHTTPHeaders(clientHeaders())
-    await visitor.signUp({ email: pending, password: SIGN_UP_PASSWORD })
-    await expect(visitorPage).toHaveURL(/\/auth\/verify-email\?email=/u)
-    await expect(nextScreen).toBeVisible()
-    expect(await readSession(visitorPage.request)).toBeNull()
-    await expectVerificationEmail({ recipient: pending, request })
-    await visitorPage.setExtraHTTPHeaders(clientHeaders())
-    await visitor.signUp({ email: pending, password: SIGN_UP_PASSWORD })
-    await expect(visitorPage).toHaveURL(/\/auth\/verify-email\?email=/u)
-    await expect(nextScreen).toBeVisible()
-    await expectRepeatedSignUpEmail({ recipient: pending, request })
-
-    await visitorPage.setExtraHTTPHeaders(clientHeaders())
-    await visitor.gotoSignIn()
-    await visitor.emailField().fill(pending)
-    await visitor.passwordField().fill(SIGN_UP_PASSWORD)
-    await visitor.signInSubmitButton().click()
-    await expect(visitorPage).toHaveURL(/\/auth\/verify-email\?.*unverified=true/u)
-    await expect(visitorPage.getByText(unconfirmedNotice)).toBeVisible()
-    await expect(visitor.verifyEmailResendButton()).toBeVisible()
-    await expectVerificationEmail({ expectedCount: 2, recipient: pending, request })
-
-    await visitorPage.setExtraHTTPHeaders(clientHeaders())
-    await visitorPage.goto(resetPasswordUrl.toString())
-    await expect(visitor.heading()).toBeVisible()
-    await visitor.waitForAppReady()
-    await visitor.emailField().fill(existing)
-    await visitorPage.getByRole("button", { exact: true, name: "Send reset link" }).click()
-    const resetLink = await expectResetPasswordEmail({ recipient: existing, request })
-    await visitorPage.goto(resetLink.toString())
-    await expect(visitorPage).toHaveURL(/\/auth\/reset-password\?token=/u)
-    await visitor.waitForAppReady()
-    await visitorPage.getByLabel("New password", { exact: true }).fill(NEW_PASSWORD)
-    await visitor.resetPasswordSubmitButton().click()
-    await expect(visitorPage).toHaveURL(/\/auth\/sign-in$/u)
-    await expectPasswordChangedEmail({ recipient: existing, request })
-    await expireCookieCache(page.context())
-    expect(await readSession(page.request)).toBeNull()
-
-    await visitorPage.setExtraHTTPHeaders(clientHeaders())
-    await visitor.emailField().fill(existing)
-    await visitor.passwordField().fill(SIGN_UP_PASSWORD)
-    await visitor.signInSubmitButton().click()
-    await expect(visitorPage.getByText(authErrorMessages.invalidEmailOrPassword, { exact: true })).toBeVisible()
-    await expect(visitorPage).toHaveURL(/\/auth\/sign-in$/u)
-    expect(await readSession(visitorPage.request)).toBeNull()
-
-    await visitorPage.goto(signInUrl.toString())
-    await visitor.waitForAppReady()
-    await visitor.emailField().fill(existing)
-    await visitor.passwordField().fill(NEW_PASSWORD)
-    await visitor.signInSubmitButton().click()
-    await expect(visitorPage).toHaveURL(/\/app\/?$/u)
-    expect(await readSession(visitorPage.request)).toMatchObject({ user: { email: existing, emailVerified: true } })
-    await visitorContext.close()
-  })
-
-  test("a used or an expired reset link changes no password and offers a new link", async ({ authPage, page, request }) => {
-    const email = await signedOutAccount({ authPage, label: "used-reset", page, request })
-    await askForResetLink({ authPage, email, page })
-    const firstLink = await expectResetPasswordEmail({ recipient: email, request })
-    const otherTab = await page.context().newPage()
-    const other = new AuthPage(otherTab)
-    await otherTab.goto(firstLink.toString())
-    await expect(other.resetPasswordSubmitButton()).toBeVisible()
-
-    await page.goto(firstLink.toString())
-    await submitNewPassword({ authPage, page, password: NEW_PASSWORD })
-    await expect(page).toHaveURL(/\/auth\/sign-in$/u)
-    await submitNewPassword({ authPage: other, page: otherTab, password: REFUSED_PASSWORD })
-    await expectNewLinkOffer({ authPage: other, page: otherTab })
-    await otherTab.close()
-    await page.goto(firstLink.toString())
-    await expectNewLinkOffer({ authPage, page })
-
-    await askForResetLink({ authPage, email, page })
-    const link = await expectResetPasswordEmail({ expectedCount: 2, recipient: email, request })
-    await page.goto(link.toString())
-    await expect(authPage.resetPasswordSubmitButton()).toBeVisible()
-    const expired = await request.get("/__test/password-resets/expire", { params: { email } })
-    expect(await expired.json()).toEqual({ expired: 1 })
-    await submitNewPassword({ authPage, page, password: REFUSED_PASSWORD })
-    await expectNewLinkOffer({ authPage, page })
-    await authPage.requestNewResetLink().click()
-    await expect(page).toHaveURL(/\/auth\/forgot-password$/u)
-
-    await authPage.submitSignIn({ email, password: EARLIER_PASSWORD })
-    await expect(page.getByText(authErrorMessages.invalidEmailOrPassword, { exact: true })).toBeVisible()
-    await authPage.submitSignIn({ email, password: NEW_PASSWORD })
-    await expect(page).toHaveURL(/\/app\/?$/u)
-  })
-
-  test("asking to reset the password of an address without an account sends no email and answers as for an account", async ({
-    authPage,
-    page,
-    request,
-  }) => {
-    const known = await signedOutAccount({ authPage, label: "known-reset", page, request })
-    const unknown = `unknown-reset.${crypto.randomUUID()}@example.test`
-
-    const unknownAnswer = await askForResetLink({ authPage, email: unknown, page })
-    const knownAnswer = await askForResetLink({ authPage, email: known, page })
-
-    expect(unknownAnswer).toBe(knownAnswer)
-    await expectResetPasswordEmail({ recipient: known, request })
-    await expectNoEmail({ recipient: unknown, request })
-  })
-
-  test("an admin with two-factor authentication who signs in with GitHub gets no session until the code from the authenticator app", async ({
-    authPage,
-    page,
-  }) => {
-    await page.setExtraHTTPHeaders(clientHeaders())
-    await approveGitHub({ identity: { email: TEST_ADMIN.email, id: ADMIN_GITHUB_ID, name: TEST_ADMIN.name }, page })
-    await authPage.gotoSignIn()
-
-    await authPage.oauthGitHubButton().click()
-
-    await expect(page).toHaveURL(/\/auth\/two-factor$/u)
-    expect(await readSession(page.request)).toBeNull()
-    await authPage.completeTwoFactor()
-    await expect(page).toHaveURL(/\/admin\/?$/u)
-    expect(await readSession(page.request)).toMatchObject({ user: { email: TEST_ADMIN.email } })
-  })
-
-  test("signs a visitor in with Google and lands in /app with an account for the Google address", async ({ authPage, page }) => {
-    const email = `google.${crypto.randomUUID()}@example.test`
-    await approveGoogle({ identity: { email, name: "Goo Gle", sub: crypto.randomUUID() }, page })
-    await page.setExtraHTTPHeaders(clientHeaders())
-    await authPage.gotoSignIn()
-
-    await authPage.oauthGoogleButton().click()
-
-    await expect(page).toHaveURL(/\/app\/?$/u)
-    expect(await readSession(page.request)).toMatchObject({ user: { email, emailVerified: true, name: "Goo Gle" } })
-    const accounts = await page.request.get("/api/auth/list-accounts")
-    expect(await accounts.json()).toEqual([expect.objectContaining({ providerId: AUTH_PROVIDER.GOOGLE })])
-  })
-
-  test("a visitor who signs up on /pl-PL receives the verification email in Polish, with a link back under /pl-PL", async ({
-    authPage,
-    page,
-    request,
-  }) => {
-    const email = `polish.${crypto.randomUUID()}@example.test`
-    await page.setExtraHTTPHeaders(clientHeaders())
-    await authPage.gotoSignUp(POLISH_PREFIX)
-    await page.locator("#sign-up-name").fill("Test User")
-    await page.locator("#sign-up-email").fill(email)
-    await authPage.signUpPasswordField().fill(SIGN_UP_PASSWORD)
-    await authPage.signUpSubmitButton().click()
-    await expect(page).toHaveURL(/\/pl-PL\/auth\/verify-email\?email=/u)
-
-    const verificationUrl = await expectVerificationEmail({ expectedCount: 1, locale: POLISH_LOCALE, recipient: email, request })
-    expect(verificationUrl.pathname).toBe(`${POLISH_PREFIX}${ROUTES.AUTH.VERIFY_EMAIL}`)
-    await page.goto(verificationUrl.toString())
-
-    await expect(page).toHaveURL(/\/pl-PL\/app\/?$/u)
-    expect(await readSession(page.request)).toMatchObject({ user: { email, emailVerified: true } })
-  })
-
-  test("forgot-password page renders email field", async ({ authPage }) => {
-    await authPage.gotoForgotPassword()
-
-    await expect(authPage.heading()).toBeVisible()
-    await expect(authPage.emailField()).toBeVisible()
-  })
-
-  test("sign-in page exposes GitHub OAuth button", async ({ authPage }) => {
-    await authPage.gotoSignIn()
-
-    await expect(authPage.oauthGitHubButton()).toBeVisible()
-  })
-
-  test("reset-password page without token shows invalid link state", async ({ authPage }) => {
-    await authPage.gotoResetPassword()
-
-    await expect(authPage.requestNewResetLink()).toBeVisible()
-  })
-
-  test("reset-password page with token renders the reset form", async ({ authPage }) => {
-    await authPage.gotoResetPassword({ query: "?token=test-token" })
-
-    await expect(authPage.heading()).toBeVisible()
-    await expect(authPage.resetPasswordSubmitButton()).toBeVisible()
-  })
-
-  test("sign-in page links to sign-up", async ({ authPage, page }) => {
-    await authPage.gotoSignIn()
-
-    await page.getByRole("link", { name: /sign up/iu }).click()
-
-    await expect(page).toHaveURL(/\/auth\/sign-up/u)
-  })
-
+test.describe("the verify page", () => {
   test("verify-email page renders pending state", async ({ authPage, page }) => {
     await authPage.gotoVerifyEmail()
 
@@ -607,18 +439,230 @@ test.describe("auth", () => {
     await expect(page.getByRole("link", { name: "Zaloguj się i kontynuuj" })).toHaveAttribute("href", "/pl-PL/auth/sign-in")
     expect(await readSession(page.request)).toBeNull()
   })
+})
 
-  test("two-factor page renders authentication form", async ({ authPage }) => {
-    await authPage.gotoTwoFactor()
+test.describe("sign-up with an address that is taken", () => {
+  test("sign-up opens no session, shows one screen for an existing confirmed and an existing unconfirmed email, and the existing account resets its password and signs in", async ({
+    authPage,
+    browser,
+    page,
+    request,
+  }) => {
+    const id = crypto.randomUUID()
+    const existing = `existing.${id}@example.test`
+    const pending = `pending.${id}@example.test`
+    const unconfirmedNotice = verifyEmailMessages.pending.unverified.slice(0, verifyEmailMessages.pending.unverified.indexOf("<address>"))
+
+    await test.step("create an account, which has a session only once its link confirms the address", async () => {
+      await page.setExtraHTTPHeaders(clientHeaders())
+      await authPage.signUp({ email: existing, password: SIGN_UP_PASSWORD })
+      await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
+      expect(await readSession(page.request)).toBeNull()
+      const link = await expectVerificationEmail({ recipient: existing, request })
+      await page.goto(link.toString())
+      await expect(page).toHaveURL(/\/app\/?$/u)
+      expect(await readSession(page.request)).toMatchObject({ user: { email: existing, emailVerified: true } })
+    })
+
+    const visitor = await openDevice({ browser })
+    const nextScreen = visitor.page.getByRole("heading", { level: 1, name: verifyEmailMessages.pending.title })
+
+    const existingAccount =
+      await test.step("sign up again with the confirmed address, whose owner gets the links to sign in and to reset the password", async () => {
+        await visitor.page.setExtraHTTPHeaders(clientHeaders())
+        await visitor.authPage.signUp({ email: existing, password: SIGN_UP_PASSWORD })
+        await expect(visitor.page).toHaveURL(/\/auth\/verify-email\?email=/u)
+        await expect(nextScreen).toBeVisible()
+        const links = await expectExistingAccountEmail({ recipient: existing, request })
+        expect(links.signInUrl.origin).toBe(new URL(visitor.page.url()).origin)
+
+        return links
+      })
+
+    await test.step("sign up twice with an unconfirmed address, which shows the same screen", async () => {
+      await visitor.page.setExtraHTTPHeaders(clientHeaders())
+      await visitor.authPage.signUp({ email: pending, password: SIGN_UP_PASSWORD })
+      await expect(visitor.page).toHaveURL(/\/auth\/verify-email\?email=/u)
+      await expect(nextScreen).toBeVisible()
+      expect(await readSession(visitor.page.request)).toBeNull()
+      await expectVerificationEmail({ recipient: pending, request })
+      await visitor.page.setExtraHTTPHeaders(clientHeaders())
+      await visitor.authPage.signUp({ email: pending, password: SIGN_UP_PASSWORD })
+      await expect(visitor.page).toHaveURL(/\/auth\/verify-email\?email=/u)
+      await expect(nextScreen).toBeVisible()
+      await expectRepeatedSignUpEmail({ recipient: pending, request })
+    })
+
+    await test.step("sign in with the unconfirmed address, which leads back to the verify page", async () => {
+      await visitor.page.setExtraHTTPHeaders(clientHeaders())
+      await visitor.authPage.gotoSignIn()
+      await visitor.authPage.emailField().fill(pending)
+      await visitor.authPage.passwordField().fill(SIGN_UP_PASSWORD)
+      await visitor.authPage.signInSubmitButton().click()
+      await expect(visitor.page).toHaveURL(/\/auth\/verify-email\?.*unverified=true/u)
+      await expect(visitor.page.getByText(unconfirmedNotice)).toBeVisible()
+      await expect(visitor.authPage.verifyEmailResendButton()).toBeVisible()
+      await expectVerificationEmail({ expectedCount: 2, recipient: pending, request })
+    })
+
+    await test.step("reset the password of the confirmed account, which ends its session in the other browser", async () => {
+      await visitor.page.setExtraHTTPHeaders(clientHeaders())
+      await visitor.page.goto(existingAccount.resetPasswordUrl.toString())
+      await expect(visitor.authPage.heading()).toBeVisible()
+      await visitor.authPage.waitForAppReady()
+      await visitor.authPage.emailField().fill(existing)
+      await visitor.page.getByRole("button", { exact: true, name: "Send reset link" }).click()
+      const resetLink = await expectResetPasswordEmail({ recipient: existing, request })
+      await visitor.page.goto(resetLink.toString())
+      await expect(visitor.page).toHaveURL(/\/auth\/reset-password\?token=/u)
+      await visitor.authPage.waitForAppReady()
+      await visitor.page.getByLabel("New password", { exact: true }).fill(NEW_PASSWORD)
+      await visitor.authPage.resetPasswordSubmitButton().click()
+      await expect(visitor.page).toHaveURL(/\/auth\/sign-in$/u)
+      await expectPasswordChangedEmail({ recipient: existing, request })
+      await expireCookieCache(page.context())
+      expect(await readSession(page.request)).toBeNull()
+    })
+
+    await test.step("the earlier password no longer signs in", async () => {
+      await visitor.page.setExtraHTTPHeaders(clientHeaders())
+      await visitor.authPage.emailField().fill(existing)
+      await visitor.authPage.passwordField().fill(SIGN_UP_PASSWORD)
+      await visitor.authPage.signInSubmitButton().click()
+      await expect(visitor.page.getByText(authErrorMessages.invalidEmailOrPassword, { exact: true })).toBeVisible()
+      await expect(visitor.page).toHaveURL(/\/auth\/sign-in$/u)
+      expect(await readSession(visitor.page.request)).toBeNull()
+    })
+
+    await test.step("the new password signs in from the link of the email", async () => {
+      await visitor.page.goto(existingAccount.signInUrl.toString())
+      await visitor.authPage.waitForAppReady()
+      await visitor.authPage.emailField().fill(existing)
+      await visitor.authPage.passwordField().fill(NEW_PASSWORD)
+      await visitor.authPage.signInSubmitButton().click()
+      await expect(visitor.page).toHaveURL(/\/app\/?$/u)
+      expect(await readSession(visitor.page.request)).toMatchObject({ user: { email: existing, emailVerified: true } })
+    })
+
+    await visitor.context.close()
+  })
+})
+
+test.describe("the password reset", () => {
+  test("a used or an expired reset link changes no password and offers a new link", async ({ authPage, page, request }) => {
+    const email = await signedOutAccount({ authPage, label: "used-reset", page, request })
+    await askForResetLink({ authPage, email, page })
+    const firstLink = await expectResetPasswordEmail({ recipient: email, request })
+    const otherTab = await page.context().newPage()
+    const other = new AuthPage(otherTab)
+    await otherTab.goto(firstLink.toString())
+    await expect(other.resetPasswordSubmitButton()).toBeVisible()
+
+    await test.step("set a new password with the link, which then works in no other tab", async () => {
+      await page.goto(firstLink.toString())
+      await submitNewPassword({ authPage, page, password: NEW_PASSWORD })
+      await expect(page).toHaveURL(/\/auth\/sign-in$/u)
+      await submitNewPassword({ authPage: other, page: otherTab, password: REFUSED_PASSWORD })
+      await expectNewLinkOffer({ authPage: other, page: otherTab })
+      await otherTab.close()
+      await page.goto(firstLink.toString())
+      await expectNewLinkOffer({ authPage, page })
+    })
+
+    await test.step("ask for another link, which is refused once it has expired", async () => {
+      await askForResetLink({ authPage, email, page })
+      const link = await expectResetPasswordEmail({ expectedCount: 2, recipient: email, request })
+      await page.goto(link.toString())
+      await expect(authPage.resetPasswordSubmitButton()).toBeVisible()
+      const expired = await request.get("/__test/password-resets/expire", { params: { email } })
+      expect(await expired.json()).toEqual({ expired: 1 })
+      await submitNewPassword({ authPage, page, password: REFUSED_PASSWORD })
+      await expectNewLinkOffer({ authPage, page })
+      await authPage.requestNewResetLink().click()
+      await expect(page).toHaveURL(/\/auth\/forgot-password$/u)
+    })
+
+    await test.step("only the password set with the first link signs in", async () => {
+      await authPage.submitSignIn({ email, password: EARLIER_PASSWORD })
+      await expect(page.getByText(authErrorMessages.invalidEmailOrPassword, { exact: true })).toBeVisible()
+      await authPage.submitSignIn({ email, password: NEW_PASSWORD })
+      await expect(page).toHaveURL(/\/app\/?$/u)
+    })
+  })
+
+  test("asking to reset the password of an address without an account sends no email and answers as for an account", async ({
+    authPage,
+    page,
+    request,
+  }) => {
+    const known = await signedOutAccount({ authPage, label: "known-reset", page, request })
+    const unknown = `unknown-reset.${crypto.randomUUID()}@example.test`
+
+    const unknownAnswer = await askForResetLink({ authPage, email: unknown, page })
+    const knownAnswer = await askForResetLink({ authPage, email: known, page })
+
+    expect(unknownAnswer).toBe(knownAnswer)
+    await expectResetPasswordEmail({ recipient: known, request })
+    await expectNoEmail({ recipient: unknown, request })
+  })
+
+  test("forgot-password page renders email field", async ({ authPage }) => {
+    await authPage.gotoForgotPassword()
 
     await expect(authPage.heading()).toBeVisible()
-    await expect(authPage.twoFactorSubmitButton()).toBeVisible()
+    await expect(authPage.emailField()).toBeVisible()
+  })
+
+  test("reset-password page without token shows invalid link state", async ({ authPage }) => {
+    await authPage.gotoResetPassword()
+
+    await expect(authPage.requestNewResetLink()).toBeVisible()
+  })
+
+  test("reset-password page with token renders the reset form", async ({ authPage }) => {
+    await authPage.gotoResetPassword({ query: "?token=test-token" })
+
+    await expect(authPage.heading()).toBeVisible()
+    await expect(authPage.resetPasswordSubmitButton()).toBeVisible()
+  })
+})
+
+test.describe("sign-in with GitHub or Google", () => {
+  test("an admin with two-factor authentication who signs in with GitHub gets no session until the code from the authenticator app", async ({
+    authPage,
+    page,
+  }) => {
+    await page.setExtraHTTPHeaders(clientHeaders())
+    await approveGitHub({ identity: { email: TEST_ADMIN.email, id: ADMIN_GITHUB_ID, name: TEST_ADMIN.name }, page })
+    await authPage.gotoSignIn()
+
+    await authPage.oauthGitHubButton().click()
+
+    await expect(page).toHaveURL(/\/auth\/two-factor$/u)
+    expect(await readSession(page.request)).toBeNull()
+    await authPage.completeTwoFactor()
+    await expect(page).toHaveURL(/\/admin\/?$/u)
+    expect(await readSession(page.request)).toMatchObject({ user: { email: TEST_ADMIN.email } })
+  })
+
+  test("signs a visitor in with Google and lands in /app with an account for the Google address", async ({ authPage, page }) => {
+    const email = `google.${crypto.randomUUID()}@example.test`
+    await approveGoogle({ identity: { email, name: "Goo Gle", sub: crypto.randomUUID() }, page })
+    await page.setExtraHTTPHeaders(clientHeaders())
+    await authPage.gotoSignIn()
+
+    await authPage.oauthGoogleButton().click()
+
+    await expect(page).toHaveURL(/\/app\/?$/u)
+    expect(await readSession(page.request)).toMatchObject({ user: { email, emailVerified: true, name: "Goo Gle" } })
+    const accounts = await page.request.get("/api/auth/list-accounts")
+    expect(await accounts.json()).toEqual([expect.objectContaining({ providerId: AUTH.PROVIDER.GOOGLE })])
   })
 })
 
 test("the sign-in page, which is not prerendered, shares the site card", async ({ page, request }) => {
   await page.goto(ROUTES.AUTH.SIGN_IN)
-  await expect(page.locator('head > meta[property="og:image"]')).toHaveAttribute("content", `${APP_URL}${SOCIAL_IMAGE.SITE_PATH}`)
-  const response = await request.get(SOCIAL_IMAGE.SITE_PATH)
-  expect(response.status()).toBe(HTTP_STATUS.OK)
+  await expect(page.locator('head > meta[property="og:image"]')).toHaveAttribute("content", `${APP_URL}${SEO.SOCIAL_IMAGE.SITE_PATH}`)
+  const response = await request.get(SEO.SOCIAL_IMAGE.SITE_PATH)
+  expect(response.status()).toBe(HTTP.STATUS.OK)
 })

@@ -6,16 +6,15 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { localize } from "~/src/modules/_core/utils/localized-text"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
-import { COURSE_QUERY_KEYS, COURSE_SHOWCASE, COURSE_STALE_MS, COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { hasLessonAccess } from "~/src/modules/lesson/lesson.access"
-import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
-import { isBeingRecorded, playableVideo } from "~/src/modules/lesson/lesson.playable"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
+import { isBeingRecorded, playableVideo, resolveViewer } from "~/src/modules/lesson/lesson.server"
 import { lessonTotals } from "~/src/modules/lesson/lesson.utils"
-import { resolveViewer } from "~/src/modules/lesson/lesson.viewer"
 import { video } from "~/src/modules/video/video.schema"
 
 import { withRequest } from "~/src/lib/http/with-request"
@@ -32,9 +31,9 @@ const readCourses = () =>
       title: course.title,
     })
     .from(course)
-    .where(eq(course.status, COURSE_STATUS.PUBLISHED))
+    .where(eq(course.status, COURSE.STATUS.PUBLISHED))
     .orderBy(asc(course.position), asc(course.id))
-    .limit(COURSE_SHOWCASE.COURSES)
+    .limit(COURSE.SHOWCASE.COURSES)
 
 const readLessons = (courseIds: readonly string[]) =>
   db
@@ -49,12 +48,12 @@ const readLessons = (courseIds: readonly string[]) =>
     .from(lesson)
     .innerJoin(chapter, eq(chapter.id, lesson.chapterId))
     .leftJoin(video, playableVideo)
-    .where(and(inArray(lesson.courseId, [...courseIds]), eq(lesson.status, LESSON_STATUS.PUBLISHED)))
+    .where(and(inArray(lesson.courseId, [...courseIds]), eq(lesson.status, LESSON.STATUS.PUBLISHED)))
     .orderBy(asc(chapter.position), asc(chapter.id), asc(lesson.position), asc(lesson.id))
 
 export const getCourseShowcase = createServerFn({ method: "GET" })
   .middleware([withRequest])
-  .validator((input: Course["getCourseShowcase"]) => courseZodSchemas.getCourseShowcase.parse(input))
+  .validator((input: Course["localeInput"]) => courseZodSchemas.localeInput.parse(input))
   .handler(async ({ data: { locale } }) => {
     const [courses, viewer] = await Promise.all([readCourses(), resolveViewer()])
     const lessons = await readLessons(courses.map(({ id }) => id))
@@ -80,7 +79,7 @@ export const getCourseShowcase = createServerFn({ method: "GET" })
         id: entry.id,
         kind: entry.kind,
         lessonCount: totals.lessons,
-        lessons: courseLessons.slice(0, COURSE_SHOWCASE.LESSONS),
+        lessons: courseLessons.slice(0, COURSE.SHOWCASE.LESSONS),
         level: entry.level,
         previewCount: totals.previews,
         recordedCount: totals.recorded,
@@ -90,9 +89,9 @@ export const getCourseShowcase = createServerFn({ method: "GET" })
     })
   })
 
-export const courseShowcaseQuery = ({ locale }: Course["getCourseShowcase"]) =>
+export const courseShowcaseQuery = ({ locale }: Course["localeInput"]) =>
   queryOptions({
     queryFn: () => getCourseShowcase({ data: { locale } }),
-    queryKey: [...COURSE_QUERY_KEYS.SHOWCASE, locale],
-    staleTime: COURSE_STALE_MS,
+    queryKey: [...COURSE.QUERY_KEYS.SHOWCASE, locale],
+    staleTime: COURSE.STALE_MS,
   })

@@ -2,19 +2,18 @@ import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { and, count, desc, eq, sql } from "drizzle-orm"
 import { alias } from "drizzle-orm/sqlite-core"
-import * as zod from "zod"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { anyContains, oneOf, sortedBy, withinDates } from "~/src/integrations/drizzle-orm/drizzle.search"
 
-import { AUDIT_LOG_QUERY_KEYS } from "~/src/modules/audit-log/audit-log.constants"
+import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
 import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
 import { auditLogZodSchemas } from "~/src/modules/audit-log/audit-log.zod"
 import { user } from "~/src/modules/user/user.schema"
 
-const accountSchema = zod.object({ email: zod.string(), name: zod.string() })
+import { totalOf } from "~/src/lib/collections/total"
 
 const sortColumns = {
   action: auditLog.action,
@@ -86,7 +85,7 @@ export const getAuditLog = createServerFn({ method: "GET" })
           targetName,
         }) => ({
           action,
-          actor: accountSchema.safeParse({ email: actorEmail, name: actorName }).data,
+          actor: auditLogZodSchemas.account.safeParse({ email: actorEmail, name: actorName }).data,
           actorId,
           banExpiresAt,
           banReason,
@@ -94,16 +93,16 @@ export const getAuditLog = createServerFn({ method: "GET" })
           createdAt,
           id,
           role,
-          target: accountSchema.safeParse({ email: targetEmail, name: targetName }).data,
+          target: auditLogZodSchemas.account.safeParse({ email: targetEmail, name: targetName }).data,
           targetId,
         }),
       ),
-      total: totals.reduce((sum, { total }) => sum + total, 0),
+      total: totalOf({ rows: totals, value: ({ total }) => total }),
     }
   })
 
 export const getAuditLogPageQuery = (input: AuditLog["getAuditLog"] = {}) =>
   queryOptions<Awaited<ReturnType<typeof getAuditLog>>>({
     queryFn: ({ signal }) => getAuditLog({ data: input, signal }),
-    queryKey: [...AUDIT_LOG_QUERY_KEYS.LIST, auditLogZodSchemas.getAuditLog.parse(input)],
+    queryKey: [...AUDIT_LOG.QUERY_KEYS.LIST, auditLogZodSchemas.getAuditLog.parse(input)],
   })

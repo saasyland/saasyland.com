@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { capitalized } from "~/src/lib/translations/capitalized"
 
-describe("capitalized", () => {
+describe(capitalized, () => {
   it("writes the first letter in capitals and leaves the rest as it was", () => {
     expect(capitalized("ändern")).toBe("Ändern")
     expect(capitalized("cookie-Banner")).toBe("Cookie-Banner")

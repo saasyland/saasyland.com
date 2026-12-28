@@ -1,8 +1,8 @@
+import type { Remotion } from "../remotion.types"
 import { LocaleSamples } from "../components/locale-format/locale-samples"
 import { Plate } from "../components/plate"
-import type { VideoProps } from "../props"
 
-export function LocaleFormat({ locale, messages }: VideoProps) {
+export function LocaleFormat({ locale, messages }: Remotion["videoProps"]) {
   return (
     <Plate locale={locale} messages={messages}>
       <LocaleSamples />

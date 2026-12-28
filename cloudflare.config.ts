@@ -1,126 +1,94 @@
 import { type WorkerConfig, bindings, defineConfig, defineWorker, triggers } from "cf/config"
 
-import { ANALYTICS_DATASET } from "./src/integrations/cloudflare-analytics-engine/analytics-engine.constants.ts"
-import { DEPLOYED_HOSTS, ENVIRONMENT, type Environment, PREVIEW_WORKER } from "./src/modules/_core/constants/api.ts"
-import { REFRESH_SCHEDULE } from "./src/modules/_core/constants/schedule.ts"
-import { APP_DOMAIN, APP_SLUG } from "./src/presentation/branding/index.ts"
-
-const SERVER_ENTRYPOINT = "./src/server.ts"
-const TEST_ENTRYPOINT = "./src/lib/testing/worker.ts"
-const TRACES_HEAD_SAMPLING_RATE = 0.1
-const DATABASE_PREFIX = APP_DOMAIN.replaceAll(".", "_")
+import { ANALYTICS_ENGINE } from "./src/integrations/cloudflare-analytics-engine/analytics-engine.constants.ts"
+import { WORKERS } from "./src/integrations/cloudflare-workers/workers.constants.ts"
+import { ENVIRONMENT } from "./src/modules/_core/constants/environment.ts"
+import { SCHEDULE } from "./src/modules/_core/constants/schedule.ts"
+import type { Environment } from "./src/modules/_core/types/environment.ts"
 
 const SETTINGS = {
   assets: { htmlHandling: "none", runWorkerFirst: ["/*.html"] },
-  compatibilityDate: "2026-12-17",
-  observability: { enabled: true, issues: { enabled: true }, traces: { enabled: true, headSamplingRate: TRACES_HEAD_SAMPLING_RATE } },
-  triggers: [triggers.scheduled({ schedule: REFRESH_SCHEDULE })],
+  compatibilityDate: WORKERS.COMPATIBILITY_DATE,
+  observability: { enabled: true, issues: { enabled: true }, traces: { enabled: true, headSamplingRate: WORKERS.TRACES_SAMPLING_RATE } },
+  triggers: [triggers.scheduled({ schedule: SCHEDULE.REFRESH.CRON })],
 } satisfies Partial<WorkerConfig>
 
-const SECRETS = {
-  AUTH_GITHUB_CLIENT_ID: bindings.secret(),
-  AUTH_GITHUB_CLIENT_SECRET: bindings.secret(),
-  AUTH_GOOGLE_CLIENT_ID: bindings.secret(),
-  AUTH_GOOGLE_CLIENT_SECRET: bindings.secret(),
-  AUTH_SECRET: bindings.secret(),
-  CLOUDFLARE_ACCOUNT_ID: bindings.secret(),
-  POLAR_ACCESS_TOKEN: bindings.secret(),
-  POLAR_ORGANIZATION_ID: bindings.secret(),
-  POLAR_PRODUCT_ID_AGENCY: bindings.secret(),
-  POLAR_PRODUCT_ID_COMPLETE: bindings.secret(),
-  POLAR_PRODUCT_ID_CORE: bindings.secret(),
-  POLAR_SERVER: bindings.secret(),
-  POLAR_WEBHOOK_SECRET: bindings.secret(),
-  RESEND_API_KEY: bindings.secret(),
-  RESEND_EMAIL_FROM: bindings.secret(),
+const bindingsOf = (environment: Environment["name"]) => {
+  const { BUCKET, CACHE_ID, DATABASE } = WORKERS.RESOURCES[environment]
+
+  return {
+    ANALYTICS: bindings.analyticsEngineDataset({ name: ANALYTICS_ENGINE.DATASET }),
+    ASSETS: bindings.assets(),
+    AUTH_GITHUB_CLIENT_ID: bindings.secret(),
+    AUTH_GITHUB_CLIENT_SECRET: bindings.secret(),
+    AUTH_GOOGLE_CLIENT_ID: bindings.secret(),
+    AUTH_GOOGLE_CLIENT_SECRET: bindings.secret(),
+    AUTH_SECRET: bindings.secret(),
+    BUNDLES: bindings.r2({ name: BUCKET.BUNDLES }),
+    CACHE: bindings.kv({ id: CACHE_ID }),
+    CLOUDFLARE_ACCOUNT_ID: bindings.secret(),
+    DB: bindings.d1({ id: DATABASE.ID, name: DATABASE.NAME }),
+    MEDIA: bindings.r2({ name: BUCKET.MEDIA }),
+    POLAR_ACCESS_TOKEN: bindings.secret(),
+    POLAR_ORGANIZATION_ID: bindings.secret(),
+    POLAR_PRODUCT_ID_AGENCY: bindings.secret(),
+    POLAR_PRODUCT_ID_COMPLETE: bindings.secret(),
+    POLAR_PRODUCT_ID_CORE: bindings.secret(),
+    POLAR_SERVER: bindings.secret(),
+    POLAR_WEBHOOK_SECRET: bindings.secret(),
+    RESEND_API_KEY: bindings.secret(),
+    RESEND_EMAIL_FROM: bindings.secret(),
+  }
 }
 
-const resources = ({
-  bucketSuffix,
-  cacheId,
-  databaseId,
-  mode,
-}: {
-  readonly bucketSuffix: string
-  readonly cacheId: string
-  readonly databaseId: string
-  readonly mode: Environment
-}) => ({
-  ...SECRETS,
-  ANALYTICS: bindings.analyticsEngineDataset({ name: ANALYTICS_DATASET }),
-  ASSETS: bindings.assets(),
-  BUNDLES: bindings.r2({ name: `${APP_SLUG}-bundles${bucketSuffix}` }),
-  CACHE: bindings.kv({ id: cacheId }),
-  DB: bindings.d1({ id: databaseId, name: `${DATABASE_PREFIX}_${mode}` }),
-  MEDIA: bindings.r2({ name: `${APP_SLUG}${bucketSuffix}` }),
-})
-
-const WORKERS = {
-  [ENVIRONMENT.DEVELOPMENT]: {
-    entrypoint: SERVER_ENTRYPOINT,
-    env: resources({
-      bucketSuffix: "-local",
-      cacheId: "c33cb78457df461da5a1694d0a2bbefb",
-      databaseId: "8440eb0a-4d68-4ec3-9774-94abae3fa4a5",
-      mode: ENVIRONMENT.DEVELOPMENT,
-    }),
-    name: `${APP_SLUG}-${ENVIRONMENT.DEVELOPMENT}`,
+const WORKER_BY_ENVIRONMENT = {
+  [ENVIRONMENT.NAME.DEVELOPMENT]: {
+    entrypoint: WORKERS.ENTRYPOINT.SERVER,
+    env: bindingsOf(ENVIRONMENT.NAME.DEVELOPMENT),
+    name: WORKERS.NAME[ENVIRONMENT.NAME.DEVELOPMENT],
   },
-  [ENVIRONMENT.TEST]: {
-    entrypoint: TEST_ENTRYPOINT,
+  [ENVIRONMENT.NAME.PREVIEW]: {
+    domains: [ENVIRONMENT.DEPLOYED_HOSTS[ENVIRONMENT.NAME.PREVIEW]],
+    entrypoint: WORKERS.ENTRYPOINT.SERVER,
+    env: bindingsOf(ENVIRONMENT.NAME.PREVIEW),
+    name: WORKERS.NAME[ENVIRONMENT.NAME.PREVIEW],
+    previewUrls: true,
+  },
+  [ENVIRONMENT.NAME.PRODUCTION]: {
+    domains: [ENVIRONMENT.DEPLOYED_HOSTS[ENVIRONMENT.NAME.PRODUCTION]],
+    entrypoint: WORKERS.ENTRYPOINT.SERVER,
     env: {
-      ...resources({
-        bucketSuffix: "-test",
-        cacheId: "613f7066cba24ef7b8edcdf33514a054",
-        databaseId: "8733d6d3-2975-4160-b513-e8dd0c842475",
-        mode: ENVIRONMENT.TEST,
-      }),
-      AFFONSO_PROGRAM_ID: bindings.text<string>("e2e-affonso-program"),
+      ...bindingsOf(ENVIRONMENT.NAME.PRODUCTION),
+      AFFONSO_PROGRAM_ID: bindings.text<string>(WORKERS.AFFONSO_PROGRAM_ID[ENVIRONMENT.NAME.PRODUCTION]),
+    },
+    name: WORKERS.NAME[ENVIRONMENT.NAME.PRODUCTION],
+  },
+  [ENVIRONMENT.NAME.TEST]: {
+    entrypoint: WORKERS.ENTRYPOINT.TEST,
+    env: {
+      ...bindingsOf(ENVIRONMENT.NAME.TEST),
+      AFFONSO_PROGRAM_ID: bindings.text<string>(WORKERS.AFFONSO_PROGRAM_ID[ENVIRONMENT.NAME.TEST]),
       CLOUDFLARE_ANALYTICS_TOKEN: bindings.secret(),
       GITHUB_APP_ID: bindings.secret(),
       GITHUB_APP_INSTALLATION_ID: bindings.secret(),
       GITHUB_APP_PRIVATE_KEY: bindings.secret(),
     },
-    name: `${APP_SLUG}-${ENVIRONMENT.TEST}`,
+    name: WORKERS.NAME[ENVIRONMENT.NAME.TEST],
   },
-  [ENVIRONMENT.PREVIEW]: {
-    domains: [DEPLOYED_HOSTS[ENVIRONMENT.PREVIEW]],
-    entrypoint: SERVER_ENTRYPOINT,
-    env: resources({
-      bucketSuffix: "-preview",
-      cacheId: "7c72cac1ea774231bb6d945d32fbd00f",
-      databaseId: "1b7de265-e888-4fcf-8587-191850cd6438",
-      mode: ENVIRONMENT.PREVIEW,
-    }),
-    name: PREVIEW_WORKER,
-    previewUrls: true,
-  },
-  [ENVIRONMENT.PRODUCTION]: {
-    domains: [DEPLOYED_HOSTS[ENVIRONMENT.PRODUCTION]],
-    entrypoint: SERVER_ENTRYPOINT,
-    env: {
-      ...resources({
-        bucketSuffix: "",
-        cacheId: "f4722faebd594c06864cb1421b627431",
-        databaseId: "1925697b-20a5-4f47-b62b-cf98f332a9e2",
-        mode: ENVIRONMENT.PRODUCTION,
-      }),
-      AFFONSO_PROGRAM_ID: bindings.text<string>("cmwjkg1uy001r4nu3mhn05m85"),
-    },
-    name: APP_SLUG,
-  },
-} satisfies Record<Environment, Partial<WorkerConfig>>
+} satisfies Record<Environment["name"], Partial<WorkerConfig>>
 
-const WORKERS_BY_MODE = new Map<string | undefined, (typeof WORKERS)[Environment]>(Object.entries(WORKERS))
+const WORKER_BY_MODE = new Map<string | undefined, (typeof WORKER_BY_ENVIRONMENT)[Environment["name"]]>(
+  Object.entries(WORKER_BY_ENVIRONMENT),
+)
 
 export const worker = defineWorker(({ mode }) => {
-  const selected = WORKERS_BY_MODE.get(mode)
+  const selected = WORKER_BY_MODE.get(mode)
 
   if (selected) {
     return { ...SETTINGS, ...selected }
   }
 
-  throw new Error(`cloudflare.config.ts has no Worker for --mode ${mode}; pass --mode ${[...WORKERS_BY_MODE.keys()].join(", --mode ")}.`)
+  throw new Error(`cloudflare.config.ts has no Worker for --mode ${mode}; pass --mode ${[...WORKER_BY_MODE.keys()].join(", --mode ")}.`)
 })
 
 export default defineConfig({ worker })

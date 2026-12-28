@@ -6,7 +6,7 @@ const RESEND = "resend"
 const REACT_EMAIL = "react-email"
 const START_CORE = "start-core"
 
-describe("namedSkills", () => {
+describe(namedSkills, () => {
   it("reads every skill named after the word skill or skills", () => {
     const source = `- Email: skills \`${REACT_EMAIL}\` and \`${RESEND}\`; docs.\n- Server: skill \`${START_CORE}\`.\n- A \`code-span\` alone.`
 

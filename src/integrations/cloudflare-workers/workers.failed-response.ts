@@ -1,9 +1,10 @@
-import { LOCALE, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { isPagePath, localeOfPath } from "~/src/integrations/use-intl/i18n.paths"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { CACHE_CONTROL, CACHE_CONTROL_HEADER, CONTENT_TYPE, HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
 import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
 
 import { logger } from "~/src/lib/errors/logger"
@@ -19,21 +20,21 @@ import polishMessages from "~/messages/pl-PL/errors.global.json"
 import portugueseMessages from "~/messages/pt-BR/errors.global.json"
 import ukrainianMessages from "~/messages/uk-UA/errors.global.json"
 
-const MESSAGES: Record<SupportedLocale, typeof englishMessages> = {
-  [LOCALE.DE_DE]: germanMessages,
-  [LOCALE.EN_US]: englishMessages,
-  [LOCALE.ES_ES]: spanishMessages,
-  [LOCALE.FR_FR]: frenchMessages,
-  [LOCALE.IT_IT]: italianMessages,
-  [LOCALE.JA_JP]: japaneseMessages,
-  [LOCALE.PL_PL]: polishMessages,
-  [LOCALE.PT_BR]: portugueseMessages,
-  [LOCALE.UK_UA]: ukrainianMessages,
+const MESSAGES: Record<I18n["locale"], typeof englishMessages> = {
+  [I18N.SUPPORTED_LOCALE.DE_DE]: germanMessages,
+  [I18N.SUPPORTED_LOCALE.EN_US]: englishMessages,
+  [I18N.SUPPORTED_LOCALE.ES_ES]: spanishMessages,
+  [I18N.SUPPORTED_LOCALE.FR_FR]: frenchMessages,
+  [I18N.SUPPORTED_LOCALE.IT_IT]: italianMessages,
+  [I18N.SUPPORTED_LOCALE.JA_JP]: japaneseMessages,
+  [I18N.SUPPORTED_LOCALE.PL_PL]: polishMessages,
+  [I18N.SUPPORTED_LOCALE.PT_BR]: portugueseMessages,
+  [I18N.SUPPORTED_LOCALE.UK_UA]: ukrainianMessages,
 }
 
 export const failedResponse = ({ error, request }: { readonly error: Error; readonly request: Request }): Response => {
   const { pathname } = new URL(request.url)
-  const status = HTTP_STATUS.INTERNAL_SERVER_ERROR
+  const status = HTTP.STATUS.INTERNAL_SERVER_ERROR
   logger.error({ details: { method: request.method, path: pathname }, error, event: LOG_EVENT.WORKER.FETCH })
 
   if (isDocumentRequest(request) && isPagePath(pathname)) {
@@ -54,7 +55,7 @@ h1 { line-height: 1.2; text-wrap: balance }
 <a href="">${retry}</a>`
 
     return new Response(page, {
-      headers: { [CACHE_CONTROL_HEADER]: CACHE_CONTROL.NO_STORE, "Content-Type": withUtf8Charset(CONTENT_TYPE.HTML) },
+      headers: { [HTTP.HEADER.CACHE_CONTROL]: HTTP.CACHE_CONTROL.NO_STORE, "Content-Type": withUtf8Charset(HTTP.CONTENT_TYPE.HTML) },
       status,
     })
   }

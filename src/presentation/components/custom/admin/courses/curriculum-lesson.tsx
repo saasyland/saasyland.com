@@ -6,17 +6,17 @@ import { Pencil, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
 import { localize } from "~/src/modules/_core/utils/localized-text"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseEditorMutation } from "~/src/modules/course/course.utils"
-import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import { deleteLessonMutation } from "~/src/modules/lesson/use-cases/delete-lesson"
 
-import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useCourseAccessNames } from "~/src/hooks/courses/use-course-access-names"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/badge"
 import { DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/components/shadcn/dropdown-menu"
@@ -29,8 +29,8 @@ import { LessonAccessBadge } from "~/src/presentation/components/custom/courses/
 import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu"
 
 const LESSON_STATUS_BADGES: Record<Lesson["select"]["status"], BadgeVariant> = {
-  [LESSON_STATUS.DRAFT]: "neutral",
-  [LESSON_STATUS.PUBLISHED]: "accent",
+  [LESSON.STATUS.DRAFT]: "neutral",
+  [LESSON.STATUS.PUBLISHED]: "accent",
 }
 
 const route = getRouteApi("/admin/courses/$courseId")

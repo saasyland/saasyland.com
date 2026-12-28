@@ -9,7 +9,7 @@ import type { Nodes, Root } from "mdast"
 import { isDeepStrictEqual } from "node:util"
 import { type Plugin, unified } from "unified"
 
-import { DARK_TEXT, DOCS_PAGES_PATH, LIGHT_TEXT, READABLE_COMMENT, READABLE_MEMBER } from "~/src/integrations/fumadocs/fumadocs.constants"
+import { FUMADOCS } from "~/src/integrations/fumadocs/fumadocs.constants"
 
 const withSyntax = ({ syntax, theme }: { readonly syntax: Theme["style"]["syntax"]; readonly theme: Theme }): Theme => ({
   ...theme,
@@ -69,7 +69,7 @@ const remarkDocsHeadings: Plugin<[], Root> = function remarkDocsHeadings() {
   ])
 
   return (tree, file) => {
-    if (file.path.includes(DOCS_PAGES_PATH)) {
+    if (file.path.includes(FUMADOCS.DOCS.PAGES_PATH)) {
       collectHeadings(tree)
     }
   }
@@ -83,20 +83,20 @@ export default defineConfig({
       themes: {
         dark: withSyntax({
           syntax: {
-            comment: READABLE_COMMENT,
-            "comment.doc": READABLE_COMMENT,
-            "comment.documentation": READABLE_COMMENT,
-            "punctuation.bracket": DARK_TEXT,
-            "punctuation.delimiter": DARK_TEXT,
+            comment: FUMADOCS.READABLE_COMMENT,
+            "comment.doc": FUMADOCS.READABLE_COMMENT,
+            "comment.documentation": FUMADOCS.READABLE_COMMENT,
+            "punctuation.bracket": FUMADOCS.DARK_TEXT,
+            "punctuation.delimiter": FUMADOCS.DARK_TEXT,
           },
           theme: githubDark,
         }),
         light: withSyntax({
           syntax: {
-            "punctuation.bracket": LIGHT_TEXT,
-            "punctuation.delimiter": LIGHT_TEXT,
-            "punctuation.list_marker": READABLE_MEMBER,
-            "variable.member": READABLE_MEMBER,
+            "punctuation.bracket": FUMADOCS.LIGHT_TEXT,
+            "punctuation.delimiter": FUMADOCS.LIGHT_TEXT,
+            "punctuation.list_marker": FUMADOCS.READABLE_MEMBER,
+            "variable.member": FUMADOCS.READABLE_MEMBER,
           },
           theme: githubLight,
         }),

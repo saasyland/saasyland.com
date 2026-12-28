@@ -22,15 +22,9 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { gunzipSync } from "node:zlib"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { bundleObjectKey } from "~/src/modules/license/license.bundles"
-import {
-  BUNDLE_CONTENT_TYPE,
-  LICENSE_ACTIVATION_LIMITS,
-  LICENSE_API_BODY_MAX_BYTES,
-  LICENSE_API_RETRY_AFTER_SECONDS,
-  LICENSE_TIER,
-} from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
 import { TEST_BUNDLE, TEST_CLI_LICENSES } from "~/e2e/data/licenses"
 import { ownAddress } from "~/e2e/fixtures/address"
@@ -42,11 +36,6 @@ import { EVERY_STACK_ANSWER } from "~/e2e/fixtures/stack-answers"
 
 type CliTestLicense = (typeof TEST_CLI_LICENSES)[number]
 
-interface CliMachine {
-  readonly connection: Api["connection"]
-  readonly license: CliTestLicense
-}
-
 const UNKNOWN_KEY = "SAASYLAND-00000000-0000-4000-8000-000000000000"
 const SEEDED_MACHINES = 1
 const UNRELEASED_VERSION = "9.9.9"
@@ -57,7 +46,7 @@ const RETRY_AFTER_SECONDS = /^[1-9]\d*$/u
 
 const freshLicenceKey = async ({ origin, request }: { readonly origin: string; readonly request: APIRequestContext }): Promise<string> => {
   const { userId } = await signUpBuyer(origin)
-  const { key } = await buyLicense({ purchase: { tier: LICENSE_TIER.CORE, userId }, request })
+  const { key } = await buyLicense({ purchase: { tier: LICENSE.TIER.CORE, userId }, request })
 
   return key
 }
@@ -72,12 +61,17 @@ const summary = ({
   readonly cliTestLicense: CliTestLicense
   readonly machinesUsed: number
 }): Api["license"] => ({
-  machineLimit: LICENSE_ACTIVATION_LIMITS[tier],
+  machineLimit: LICENSE.ACTIVATION_LIMITS[tier],
   machinesUsed,
   tier,
 })
 
-const test = base.extend<{ cliMachine: CliMachine }>({
+const test = base.extend<{
+  cliMachine: {
+    readonly connection: Api["connection"]
+    readonly license: CliTestLicense
+  }
+}>({
   cliMachine: async ({ origin }, runWith, { parallelIndex }) => {
     const license = TEST_CLI_LICENSES[parallelIndex]
     assert.ok(license, `e2e/data/licenses.ts seeds no CLI licence for parallel worker ${parallelIndex}`)
@@ -126,54 +120,12 @@ test.describe("CLI licence API", () => {
     })
   })
 
-  test("signs a URL to a release's bundle that the Worker serves with the digest and size it promised", async ({ cliMachine, origin }) => {
-    const { connection } = cliMachine
-    const archive = readFileSync(join(TEST_BUNDLE.fixture, bundleObjectKey(TEST_BUNDLE.version)))
-    const created = await sendToApi({ connection, endpoint: API_ENDPOINT.ACTIVATE, input: ACTIVATION })
-    assert.ok(created.success)
-    const params = { activationId: created.data.activationId }
-
-    const bundle = await sendToApi({
-      connection,
-      endpoint: API_ENDPOINT.BUNDLE,
-      input: { body: { answers: STACK_DEFAULTS, version: TEST_BUNDLE.version }, params },
-    })
-    const unreleased = await sendToApi({
-      connection,
-      endpoint: API_ENDPOINT.BUNDLE,
-      input: { body: { answers: STACK_DEFAULTS, version: UNRELEASED_VERSION }, params },
-    })
-
-    assert.ok(bundle.success)
-    expect(bundle.data).toMatchObject({ sha256: createHash("sha256").update(gunzipSync(archive)).digest("hex"), size: archive.byteLength })
-    expect(unreleased).toStrictEqual({ failure: { code: API_ERROR.VERSION_NOT_FOUND, version: UNRELEASED_VERSION }, success: false })
-    const signed = new URL(bundle.data.url)
-    expect(signed.protocol).toBe("https:")
-    const download = await fetch(new URL(signed.pathname, origin))
-    expect(download.status).toBe(HTTP_STATUS.OK)
-    expect(download.headers.get("content-type")).toBe(BUNDLE_CONTENT_TYPE)
-    expect(Buffer.from(await download.arrayBuffer()).equals(archive)).toBe(true)
-    const tampered = await fetch(new URL(signed.pathname.replace(TEST_BUNDLE.version, "0.0.1"), origin))
-    expect(tampered.status).toBe(HTTP_STATUS.FORBIDDEN)
-  })
-
-  test("refuses a key the site never issued", async ({ origin }) => {
-    const machine = await deriveMachineId(ACTIVATION_KIND.MACHINE, [crypto.randomUUID()])
-
-    expect(
-      await sendToApi({ connection: { credentials: { key: UNKNOWN_KEY, machine }, origin }, endpoint: API_ENDPOINT.LICENSE, input: {} }),
-    ).toStrictEqual({
-      failure: { code: API_ERROR.INVALID_LICENSE_KEY },
-      success: false,
-    })
-  })
-
   test("refuses the machine after the tier's limit with activationLimitReached and the machines that hold the slots", async ({
     origin,
     request,
   }) => {
     const key = await freshLicenceKey({ origin, request })
-    const limit = LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE]
+    const limit = LICENSE.ACTIVATION_LIMITS[LICENSE.TIER.CORE]
     for (let used = 1; used <= limit; used += 1) {
       expect(
         await sendToApi({ connection: await machineConnection({ key, origin }), endpoint: API_ENDPOINT.ACTIVATE, input: ACTIVATION }),
@@ -190,7 +142,7 @@ test.describe("CLI licence API", () => {
     })
 
     expect(refused).toMatchObject({
-      failure: { code: API_ERROR.ACTIVATION_LIMIT_REACHED, license: { machineLimit: limit, machinesUsed: limit, tier: LICENSE_TIER.CORE } },
+      failure: { code: API_ERROR.ACTIVATION_LIMIT_REACHED, license: { machineLimit: limit, machinesUsed: limit, tier: LICENSE.TIER.CORE } },
       success: false,
     })
     assert.ok(!refused.success && refused.failure.code === API_ERROR.ACTIVATION_LIMIT_REACHED)
@@ -223,6 +175,72 @@ test.describe("CLI licence API", () => {
     expect(rerun.data).toStrictEqual(first.data)
     expect(other.data.activationId).not.toBe(first.data.activationId)
     expect(other.data.license.machinesUsed).toBe(2)
+  })
+})
+
+test.describe("CLI licence API bundles", () => {
+  test("signs a URL to a release's bundle that the Worker serves with the digest and size it promised", async ({ cliMachine, origin }) => {
+    const { connection } = cliMachine
+    const archive = readFileSync(join(TEST_BUNDLE.fixture, bundleObjectKey(TEST_BUNDLE.version)))
+    const created = await sendToApi({ connection, endpoint: API_ENDPOINT.ACTIVATE, input: ACTIVATION })
+    assert.ok(created.success)
+    const params = { activationId: created.data.activationId }
+
+    const bundle = await sendToApi({
+      connection,
+      endpoint: API_ENDPOINT.BUNDLE,
+      input: { body: { answers: STACK_DEFAULTS, version: TEST_BUNDLE.version }, params },
+    })
+    const unreleased = await sendToApi({
+      connection,
+      endpoint: API_ENDPOINT.BUNDLE,
+      input: { body: { answers: STACK_DEFAULTS, version: UNRELEASED_VERSION }, params },
+    })
+
+    assert.ok(bundle.success)
+    expect(bundle.data).toMatchObject({ sha256: createHash("sha256").update(gunzipSync(archive)).digest("hex"), size: archive.byteLength })
+    expect(unreleased).toStrictEqual({ failure: { code: API_ERROR.VERSION_NOT_FOUND, version: UNRELEASED_VERSION }, success: false })
+    const signed = new URL(bundle.data.url)
+    expect(signed.protocol).toBe("https:")
+    const download = await fetch(new URL(signed.pathname, origin))
+    expect(download.status).toBe(HTTP.STATUS.OK)
+    expect(download.headers.get("content-type")).toBe(LICENSE.BUNDLE.CONTENT_TYPE)
+    expect(Buffer.from(await download.arrayBuffer()).equals(archive)).toBe(true)
+    const tampered = await fetch(new URL(signed.pathname.replace(TEST_BUNDLE.version, "0.0.1"), origin))
+    expect(tampered.status).toBe(HTTP.STATUS.FORBIDDEN)
+  })
+
+  test("signs a bundle for every answer the published CLI can send, not only the defaults", async ({ origin, request }) => {
+    const connection = await machineConnection({ key: await freshLicenceKey({ origin, request }), origin })
+    const activated = await sendToApi({ connection, endpoint: API_ENDPOINT.ACTIVATE, input: ACTIVATION })
+    assert.ok(activated.success)
+    const params = { activationId: activated.data.activationId }
+
+    const bundles = await Promise.all(
+      EVERY_STACK_ANSWER.map(async (answers) => ({
+        answers,
+        bundle: await sendToApi({
+          connection,
+          endpoint: API_ENDPOINT.BUNDLE,
+          input: { body: { answers, version: TEST_BUNDLE.version }, params },
+        }),
+      })),
+    )
+
+    expect(bundles.filter(({ bundle }) => !bundle.success)).toEqual([])
+  })
+})
+
+test.describe("CLI licence API refusals", () => {
+  test("refuses a key the site never issued", async ({ origin }) => {
+    const machine = await deriveMachineId(ACTIVATION_KIND.MACHINE, [crypto.randomUUID()])
+
+    expect(
+      await sendToApi({ connection: { credentials: { key: UNKNOWN_KEY, machine }, origin }, endpoint: API_ENDPOINT.LICENSE, input: {} }),
+    ).toStrictEqual({
+      failure: { code: API_ERROR.INVALID_LICENSE_KEY },
+      success: false,
+    })
   })
 
   test("refuses requests over the limit for one address or one key with rateLimited and a Retry-After", async ({ origin, request }) => {
@@ -271,7 +289,7 @@ test.describe("CLI licence API", () => {
     const malformed = [
       JSON.stringify({ ...ACTIVATION.body, kind: "laptop" }),
       "{",
-      JSON.stringify(ACTIVATION.body).padEnd(LICENSE_API_BODY_MAX_BYTES + 1, " "),
+      JSON.stringify(ACTIVATION.body).padEnd(LICENSE.API.BODY_MAX_BYTES + 1, " "),
     ]
 
     for (const body of malformed) {
@@ -304,30 +322,10 @@ test.describe("CLI licence API", () => {
     const connection = await machineConnection({ key, origin })
     const response = await fetch(fromAddress({ request: apiRequest(API_ENDPOINT.LICENSE, {}, connection) }))
 
-    expect(response.headers.get(API_HEADER.RETRY_AFTER)).toBe(String(LICENSE_API_RETRY_AFTER_SECONDS))
+    expect(response.headers.get(API_HEADER.RETRY_AFTER)).toBe(String(LICENSE.API.RETRY_AFTER_SECONDS))
     expect(await readApiResponse(API_ENDPOINT.LICENSE, response)).toStrictEqual({
-      failure: { code: API_ERROR.SERVICE_UNAVAILABLE, retryAfterSeconds: LICENSE_API_RETRY_AFTER_SECONDS },
+      failure: { code: API_ERROR.SERVICE_UNAVAILABLE, retryAfterSeconds: LICENSE.API.RETRY_AFTER_SECONDS },
       success: false,
     })
-  })
-
-  test("signs a bundle for every answer the published CLI can send, not only the defaults", async ({ origin, request }) => {
-    const connection = await machineConnection({ key: await freshLicenceKey({ origin, request }), origin })
-    const activated = await sendToApi({ connection, endpoint: API_ENDPOINT.ACTIVATE, input: ACTIVATION })
-    assert.ok(activated.success)
-    const params = { activationId: activated.data.activationId }
-
-    const bundles = await Promise.all(
-      EVERY_STACK_ANSWER.map(async (answers) => ({
-        answers,
-        bundle: await sendToApi({
-          connection,
-          endpoint: API_ENDPOINT.BUNDLE,
-          input: { body: { answers, version: TEST_BUNDLE.version }, params },
-        }),
-      })),
-    )
-
-    expect(bundles.filter(({ bundle }) => !bundle.success)).toEqual([])
   })
 })

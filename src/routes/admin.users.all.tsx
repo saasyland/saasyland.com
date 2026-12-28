@@ -4,20 +4,17 @@ import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { dataGridPageSize } from "~/src/integrations/tanstack-table/table.preferences"
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
 import { userZodSchemas } from "~/src/modules/user/user.zod"
 
-import { pageHead } from "~/src/lib/seo/seo"
+import { pageHead } from "~/src/lib/seo/page-head"
 
 import { AdminUsersAllPending } from "~/src/presentation/components/custom/admin/users/admin-users-all-pending"
 import { CreateUserDialog } from "~/src/presentation/components/custom/admin/users/create-user-dialog"
 import { USER_GRID_ID, useUserColumns } from "~/src/presentation/components/custom/admin/users/user-columns"
 import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
-
-import { ROUTES } from "~/src/routes"
 
 const UsersAllPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.users.table")
@@ -42,24 +39,15 @@ const UsersAllPage = (): JSX.Element => {
   )
 }
 
-const NAMESPACE = "pages.admin.users"
-
 export const Route = createFileRoute("/admin/users/all")({
   component: UsersAllPage,
 
   loader: async ({ context }) => {
-    const locale = getCurrentLocale()
     const pageSize = dataGridPageSize(USER_GRID_ID)
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      context.queryClient.query({ ...getUsersPageQuery({ pageSize }), staleTime: "static" }),
-    ])
-
-    return { locale, metadata }
+    await context.queryClient.query({ ...getUsersPageQuery({ pageSize }), staleTime: "static" })
   },
 
-  head: pageHead(ROUTES.ADMIN.USERS.ALL),
+  head: pageHead,
   pendingComponent: AdminUsersAllPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.ADMIN.USERS.INDEX },
 })

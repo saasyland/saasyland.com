@@ -4,8 +4,8 @@ import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { BasePage } from "~/e2e/pages/base-page"
 
 export class LandingPage extends BasePage {
-  public async goto(localePrefix = ""): Promise<void> {
-    await this.open(localePrefix === "" ? "/" : localePrefix)
+  public async goto(path = "/"): Promise<void> {
+    await this.open(path)
     await waitForHydration(this.page.getByRole("main"))
   }
 

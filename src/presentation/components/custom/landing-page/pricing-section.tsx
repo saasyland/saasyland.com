@@ -2,18 +2,20 @@ import type { JSX } from "react"
 
 import { Link } from "@tanstack/react-router"
 import { ArrowRight, Check } from "lucide-react"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
-import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
-import { ILLUSTRATIVE_HOURLY_RATE, LICENSE_TIER, LICENSE_TIERS } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { OtherOptions } from "~/src/presentation/components/custom/landing-page/other-options"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/reveal"
 import { TierSignUpLink } from "~/src/presentation/components/custom/landing-page/tier-sign-up-link"
-import { PRICE_TAGS } from "~/src/presentation/components/custom/pricing/price"
+import { PRICE_TAGS } from "~/src/presentation/components/custom/pricing/price-tags"
 import { PricingTiers } from "~/src/presentation/components/custom/pricing/pricing-tiers"
 import { PricingTrust } from "~/src/presentation/components/custom/pricing/pricing-trust"
 import { RegionalPricing } from "~/src/presentation/components/custom/pricing/regional-pricing"
@@ -25,14 +27,14 @@ import { SECTION_CLASSES } from "~/src/presentation/styles/classes/page"
 
 import { ROUTES } from "~/src/routes"
 
-const LEDGER_TAGS = { ...PRICE_TAGS, ...REPOSITORY_FACTS, hours: () => <TierPriceInHours tier={LICENSE_TIER.CORE} /> }
+const LEDGER_TAGS = { ...PRICE_TAGS, ...REPOSITORY_FACTS, hours: () => <TierPriceInHours tier={LICENSE.TIER.CORE} /> }
 
 export const PricingSection = (): JSX.Element => {
   const t = useTranslations("pages.landing.pricing")
-  const format = useFormatter()
+  const format = useFormat()
 
   return (
-    <section className="relative border-t border-border" id={MARKETING_SECTION_IDS.PRICING}>
+    <section className="relative border-t border-border" id={ELEMENT_IDS.MARKETING_SECTION.PRICING}>
       <TierStructuredData />
       <div className={SECTION_CLASSES.CONTAINER}>
         <Reveal variant="heading">
@@ -59,7 +61,7 @@ export const PricingSection = (): JSX.Element => {
           <div className="@container">
             <RegionalPricing className="top-[calc(var(--spacing-header)+var(--spacing)*3)]" />
             <PricingTiers>
-              {LICENSE_TIERS.map((tier) => (
+              {LICENSE.TIERS.map((tier) => (
                 <TierColumn key={tier} tier={tier}>
                   <TierSignUpLink tier={tier} />
                 </TierColumn>
@@ -84,7 +86,7 @@ export const PricingSection = (): JSX.Element => {
             <p className="text-body text-pretty text-muted-foreground">
               {t.rich("ledger.body", {
                 ...LEDGER_TAGS,
-                hourlyRate: format.number(ILLUSTRATIVE_HOURLY_RATE, CURRENCY_FORMAT),
+                hourlyRate: format.number(LICENSE.ILLUSTRATIVE_HOURLY_RATE, I18N.FORMATS.number.price),
               })}
             </p>
           </div>

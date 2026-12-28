@@ -1,15 +1,13 @@
-import { cleanup, render } from "@testing-library/react"
-import { afterEach, describe, expect, it } from "vite-plus/test"
+import { render } from "@testing-library/react"
+import { describe, expect, it } from "vite-plus/test"
 
-import { renderWithRouter } from "~/src/lib/testing/lib/render"
+import { renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { Input } from "~/src/presentation/components/shadcn/input"
 
 import { FieldPending } from "~/src/presentation/components/custom/admin/pending-blocks"
 
 const SKELETON = '[data-slot="skeleton"]'
-
-afterEach(cleanup)
 
 describe("form skeleton blocks shared by the admin areas", () => {
   it("draws a field as a label line above a control as tall, wide and round as the input", () => {

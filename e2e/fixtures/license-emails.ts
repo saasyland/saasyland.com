@@ -1,14 +1,14 @@
 import type { APIRequestContext } from "@playwright/test"
 import assert from "node:assert/strict"
 
-import { LICENSE_EMAIL_PURPOSE } from "~/src/modules/license/license.constants"
-import { WITHDRAWAL_EMAIL_PURPOSE } from "~/src/modules/withdrawal/withdrawal.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
+import { WITHDRAWAL } from "~/src/modules/withdrawal/withdrawal.constants"
 
 import { getSentEmails, latestEmail } from "~/e2e/fixtures/emails"
 import { expect } from "~/e2e/fixtures/test"
 
 export const isPurchaseConfirmation = ({ idempotencyKey }: { readonly idempotencyKey: string }): boolean =>
-  idempotencyKey.startsWith(`${LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION}/`)
+  idempotencyKey.startsWith(`${LICENSE.EMAIL_PURPOSE.PURCHASE_CONFIRMATION}/`)
 
 export const expectPurchaseConfirmation = async ({
   recipient,
@@ -42,7 +42,7 @@ export const expectWithdrawalAcknowledgement = async ({
   readonly recipient: string
   readonly request: APIRequestContext
 }): Promise<string> => {
-  const email = await latestEmail({ expectedCount: 1, purpose: WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_ACKNOWLEDGEMENT, recipient, request })
+  const email = await latestEmail({ expectedCount: 1, purpose: WITHDRAWAL.EMAIL_PURPOSE.WITHDRAWAL_ACKNOWLEDGEMENT, recipient, request })
 
   expect(email.subject).toBe("We received your withdrawal")
 
@@ -59,7 +59,7 @@ export const expectWithdrawalNotification = async ({
   readonly request: APIRequestContext
 }): Promise<string> => {
   const isNotification = ({ html, idempotencyKey }: { readonly html: string; readonly idempotencyKey: string }): boolean =>
-    idempotencyKey.startsWith(`${WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_NOTIFICATION}/`) && html.includes(reference)
+    idempotencyKey.startsWith(`${WITHDRAWAL.EMAIL_PURPOSE.WITHDRAWAL_NOTIFICATION}/`) && html.includes(reference)
 
   await expect
     .poll(async () => {

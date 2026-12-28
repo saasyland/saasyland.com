@@ -6,19 +6,22 @@ import { KeyRound, Pencil, Trash2, UserCog, VenetianMask } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { ROLE_VALUES, hasPermission } from "~/src/integrations/better-auth/auth.access"
+import { hasPermission } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { removeUserData } from "~/src/integrations/better-auth/auth.session"
 
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { impersonateUserMutation } from "~/src/modules/user/use-cases/impersonate-user"
 import { setUserRoleMutation } from "~/src/modules/user/use-cases/set-user-role"
 import { unbanUserMutation } from "~/src/modules/user/use-cases/unban-user"
-import { USER_QUERY_KEYS } from "~/src/modules/user/user.constants"
+import { USER } from "~/src/modules/user/user.constants"
 import type { User } from "~/src/modules/user/user.types"
-import { userZodSchemas } from "~/src/modules/user/user.zod"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
+import { selectedOption } from "~/src/lib/forms/select-option"
+
+import { Dialog } from "~/src/presentation/components/shadcn/dialog"
 import {
   DropdownMenuItem,
   DropdownMenuSeparator,
@@ -29,8 +32,8 @@ import {
 
 import { BanUserDialog } from "~/src/presentation/components/custom/admin/users/ban-user-dialog"
 import { DeleteUserDialog } from "~/src/presentation/components/custom/admin/users/delete-user-dialog"
-import { EditUserDialog } from "~/src/presentation/components/custom/admin/users/edit-user-dialog"
-import { ResetPasswordDialog } from "~/src/presentation/components/custom/admin/users/reset-password-dialog"
+import { EditUserForm } from "~/src/presentation/components/custom/admin/users/edit-user-form"
+import { ResetUserPasswordForm } from "~/src/presentation/components/custom/admin/users/reset-user-password-form"
 import { UserBanItem } from "~/src/presentation/components/custom/admin/users/user-ban-item"
 import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu"
 
@@ -60,7 +63,7 @@ export const UserActions = ({ user }: { readonly user: User["select"] }): JSX.El
     onError,
 
     onSuccess: async (_result, { role }) => {
-      await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
+      await queryClient.invalidateQueries({ queryKey: USER.QUERY_KEYS.ALL })
       toast.success(t("actions.feedback.roleSuccess", { name: user.name, role: t(`filters.role.options.${role}`) }))
     },
   })
@@ -69,7 +72,7 @@ export const UserActions = ({ user }: { readonly user: User["select"] }): JSX.El
     onError,
 
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
+      await queryClient.invalidateQueries({ queryKey: USER.QUERY_KEYS.ALL })
       toast.success(t("actions.feedback.unbanSuccess"))
     },
   })
@@ -113,12 +116,12 @@ export const UserActions = ({ user }: { readonly user: User["select"] }): JSX.El
             <DropdownMenuSubContent
               disabledKeys={[user.role]}
               onAction={(role) => {
-                setRole.mutate({ role: userZodSchemas.setUserRole.shape.role.parse(role), userId: user.id })
+                setRole.mutate({ role: selectedOption({ fallback: user.role, key: role, options: AUTH.ROLES }), userId: user.id })
               }}
               selectedKeys={[user.role]}
               selectionMode="single"
             >
-              {ROLE_VALUES.map((role) => (
+              {AUTH.ROLES.map((role) => (
                 <DropdownMenuItem id={role} key={role}>
                   {t(`filters.role.options.${role}`)}
                 </DropdownMenuItem>
@@ -172,8 +175,12 @@ export const UserActions = ({ user }: { readonly user: User["select"] }): JSX.El
         )}
       </RowMenu>
 
-      <EditUserDialog isOpen={dialog === USER_DIALOG.EDIT} onOpenChange={closeDialog} user={user} />
-      <ResetPasswordDialog isOpen={dialog === USER_DIALOG.RESET_PASSWORD} onOpenChange={closeDialog} user={user} />
+      <Dialog isOpen={dialog === USER_DIALOG.EDIT} onOpenChange={closeDialog}>
+        <EditUserForm user={user} />
+      </Dialog>
+      <Dialog isOpen={dialog === USER_DIALOG.RESET_PASSWORD} onOpenChange={closeDialog}>
+        <ResetUserPasswordForm user={user} />
+      </Dialog>
       <BanUserDialog isOpen={dialog === USER_DIALOG.BAN} onOpenChange={closeDialog} user={user} />
       <DeleteUserDialog isOpen={dialog === USER_DIALOG.DELETE} onOpenChange={closeDialog} user={user} />
     </div>

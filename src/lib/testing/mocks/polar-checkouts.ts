@@ -3,15 +3,16 @@ import { env } from "cloudflare:workers"
 import type { models } from "@polar-sh/sdk/2026-10"
 
 import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
-import { POLAR_CHECKOUT_ID_PLACEHOLDER, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import type { Testing } from "~/src/modules/_core/types/testing"
+import { polarDoubleZodSchemas } from "~/src/modules/_core/zod/polar-double"
 
 import { polarCheckoutProduct, polarProductPrice } from "~/src/lib/testing/lib/polar"
 import { discountedPolarCheckout } from "~/src/lib/testing/mocks/polar-discounts"
-import { type Endpoint, invalid, missing, readsBody, respond } from "~/src/lib/testing/mocks/polar-http"
+import { invalid, missing, readsBody, respond } from "~/src/lib/testing/mocks/polar-http"
 import { findPolarProduct } from "~/src/lib/testing/mocks/polar-products"
-import { checkoutCreateSchema } from "~/src/lib/testing/mocks/polar-requests"
 
 const CHECKOUT_LIFETIME_MS = 3_600_000
 
@@ -124,7 +125,7 @@ const createCheckout = readsBody({
         return_url: data.return_url ?? null,
         status: "open",
         subscription_id: null,
-        success_url: data.success_url.replaceAll(POLAR_CHECKOUT_ID_PLACEHOLDER, id),
+        success_url: data.success_url.replaceAll(POLAR.CHECKOUT.ID_PLACEHOLDER, id),
         tax_amount: null,
         tax_behavior: null,
         total_amount: amount,
@@ -136,20 +137,20 @@ const createCheckout = readsBody({
       }
       savePolarCheckout(checkout)
 
-      return respond({ body: checkout, status: HTTP_STATUS.CREATED })
+      return respond({ body: checkout, status: HTTP.STATUS.CREATED })
     }
 
     return invalid({ issues: `${productId} is not a product of the organization`, location: "body.products" })
   },
 
-  schema: checkoutCreateSchema,
+  schema: polarDoubleZodSchemas.checkoutCreate,
 })
 
-export const POLAR_CHECKOUT_ENDPOINTS: readonly Endpoint[] = [
+export const POLAR_CHECKOUT_ENDPOINTS: readonly Testing["endpoint"][] = [
   {
-    method: HTTP_METHOD.POST,
+    method: HTTP.METHOD.POST,
     pattern: new URLPattern({ pathname: POLAR_CHECKOUTS_API.CHECKOUTS }),
     respond: createCheckout,
-    scope: POLAR_SCOPE.CHECKOUTS,
+    scope: POLAR.SCOPE.CHECKOUTS,
   },
 ]

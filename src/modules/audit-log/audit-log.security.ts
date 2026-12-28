@@ -2,32 +2,33 @@ import "@tanstack/react-start/server-only"
 
 import type { BetterAuthPlugin, HookEndpointContext } from "better-auth"
 import { createAuthMiddleware, isAPIError } from "better-auth/api"
-import * as zod from "zod"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import type { CountryCode } from "~/src/modules/_core/constants/country"
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
+import type { Country } from "~/src/modules/_core/types/country"
 import { requestCountry } from "~/src/modules/_core/utils/country"
-import { SECURITY_LOG_PLUGIN_ID, SECURITY_OUTCOME, SIGN_IN_METHOD } from "~/src/modules/audit-log/audit-log.constants"
+import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
+import { auditLogZodSchemas } from "~/src/modules/audit-log/audit-log.zod"
+import type { User } from "~/src/modules/user/user.types"
 
 import { logger } from "~/src/lib/errors/logger"
 
 import { ROUTES } from "~/src/routes"
 
-type SecurityEvent = (typeof LOG_EVENT.SECURITY)[keyof typeof LOG_EVENT.SECURITY]
-type SecurityOutcome = (typeof SECURITY_OUTCOME)[keyof typeof SECURITY_OUTCOME]
+type SecurityOutcome = (typeof AUDIT_LOG.SECURITY_OUTCOME)[keyof typeof AUDIT_LOG.SECURITY_OUTCOME]
 
-interface SecurityLogEntry {
-  readonly country: CountryCode | undefined
-  readonly event: SecurityEvent
+export const logSecurityEvent = ({
+  event,
+  ...details
+}: {
+  readonly country: Country["code"] | undefined
+  readonly event: (typeof LOG_EVENT.SECURITY)[keyof typeof LOG_EVENT.SECURITY]
   readonly method?: string
   readonly outcome: SecurityOutcome
   readonly reason?: string
-  readonly userId: string | undefined
-}
-
-export const logSecurityEvent = ({ event, ...details }: SecurityLogEntry): void => {
-  if (details.outcome === SECURITY_OUTCOME.SUCCESS) {
+  readonly userId: User["select"]["id"] | undefined
+}): void => {
+  if (details.outcome === AUDIT_LOG.SECURITY_OUTCOME.SUCCESS) {
     logger.info({ details, event })
 
     return
@@ -56,45 +57,35 @@ const ADMIN_WRITE_PATHS = new Set<string | undefined>([
   ROUTES.API.AUTH.ADMIN_UPDATE_USER,
 ])
 
-const REFUSAL_STATUSES = new Set<number>([HTTP_STATUS.FORBIDDEN, HTTP_STATUS.UNAUTHORIZED])
+const REFUSAL_STATUSES = new Set<number>([HTTP.STATUS.FORBIDDEN, HTTP.STATUS.UNAUTHORIZED])
 
-const impersonatorSchema = zod.object({ session: zod.object({ impersonatedBy: zod.string() }) })
-
-const failed = (returned: unknown): boolean => isAPIError(returned) && returned.statusCode >= HTTP_STATUS.BAD_REQUEST
-
-const errorRedirectSchema = zod.string().regex(/[?&]error=/u)
+const failed = (returned: unknown): boolean => isAPIError(returned) && returned.statusCode >= HTTP.STATUS.BAD_REQUEST
 
 const redirectsWithError = (returned: unknown): boolean =>
-  isAPIError(returned) && errorRedirectSchema.safeParse(new Headers(returned.headers).get("location")).success
+  isAPIError(returned) && auditLogZodSchemas.errorRedirect.safeParse(new Headers(returned.headers).get("location")).success
 
 const signInOutcome = ({ newSession, returned }: HookEndpointContext["context"]): SecurityOutcome => {
   if (newSession) {
-    return SECURITY_OUTCOME.SUCCESS
+    return AUDIT_LOG.SECURITY_OUTCOME.SUCCESS
   }
 
   if (failed(returned) || redirectsWithError(returned)) {
-    return SECURITY_OUTCOME.FAILURE
+    return AUDIT_LOG.SECURITY_OUTCOME.FAILURE
   }
 
-  return SECURITY_OUTCOME.CHALLENGED
+  return AUDIT_LOG.SECURITY_OUTCOME.CHALLENGED
 }
 
-const callbackParamsSchema = zod.object({ id: zod.string() })
-
-interface SignInCall extends Pick<HookEndpointContext, "path"> {
-  readonly params: unknown
-}
-
-const signInMethod = ({ params, path }: SignInCall): string => {
+const signInMethod = ({ params, path }: Pick<HookEndpointContext, "path"> & { readonly params: unknown }): string => {
   if (path === ROUTES.API.AUTH.SIGN_IN_EMAIL) {
-    return SIGN_IN_METHOD.EMAIL
+    return AUDIT_LOG.SIGN_IN_METHOD.EMAIL
   }
 
   if (TWO_FACTOR_PATHS.has(path)) {
-    return SIGN_IN_METHOD.TWO_FACTOR
+    return AUDIT_LOG.SIGN_IN_METHOD.TWO_FACTOR
   }
 
-  return callbackParamsSchema.parse(params).id
+  return auditLogZodSchemas.callbackParams.parse(params).id
 }
 
 const signIn = {
@@ -116,14 +107,14 @@ const signIn = {
 
 const adminOutcome = (returned: unknown): SecurityOutcome => {
   if (isAPIError(returned) && REFUSAL_STATUSES.has(returned.statusCode)) {
-    return SECURITY_OUTCOME.REFUSED
+    return AUDIT_LOG.SECURITY_OUTCOME.REFUSED
   }
 
-  return failed(returned) ? SECURITY_OUTCOME.FAILURE : SECURITY_OUTCOME.SUCCESS
+  return failed(returned) ? AUDIT_LOG.SECURITY_OUTCOME.FAILURE : AUDIT_LOG.SECURITY_OUTCOME.SUCCESS
 }
 
 const actorId = (session: HookEndpointContext["context"]["session"]): string | undefined =>
-  impersonatorSchema.safeParse(session).data?.session.impersonatedBy ?? session?.user.id
+  auditLogZodSchemas.impersonator.safeParse(session).data?.session.impersonatedBy ?? session?.user.id
 
 const adminAction = {
   handler: createAuthMiddleware((ctx) => {
@@ -141,4 +132,5 @@ const adminAction = {
   matcher: ({ path }: HookEndpointContext): boolean => ADMIN_WRITE_PATHS.has(path),
 }
 
-export const securityLogPlugin = () => ({ hooks: { after: [signIn, adminAction] }, id: SECURITY_LOG_PLUGIN_ID }) satisfies BetterAuthPlugin
+export const securityLogPlugin = () =>
+  ({ hooks: { after: [signIn, adminAction] }, id: AUDIT_LOG.SECURITY_LOG_PLUGIN_ID }) satisfies BetterAuthPlugin

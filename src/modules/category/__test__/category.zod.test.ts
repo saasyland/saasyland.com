@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { CATEGORY_KIND } from "~/src/modules/category/category.constants"
+import { CATEGORY } from "~/src/modules/category/category.constants"
 import { categoryZodSchemas } from "~/src/modules/category/category.zod"
 
 describe("category zod schemas", () => {
   it("accepts valid create payloads", () => {
     expect(
       categoryZodSchemas.createCategory.safeParse({
-        kind: CATEGORY_KIND.CATEGORY,
+        kind: CATEGORY.KIND.CATEGORY,
         name: "SaaS Plans",
       }).success,
     ).toBe(true)
@@ -27,7 +27,7 @@ describe("category zod schemas", () => {
     const categoryId = "01900000-0000-7000-8000-000000000002"
 
     expect(categoryZodSchemas.updateCategory.safeParse({ categoryId, name: "Renamed" }).success).toBe(true)
-    expect(categoryZodSchemas.updateCategory.safeParse({ categoryId, name: "" }).error?.issues[0]?.message).toBe("nameRequired")
+    expect(categoryZodSchemas.updateCategory.safeParse({ categoryId, name: "" }).error?.issues).toMatchObject([{ message: "nameRequired" }])
     expect(categoryZodSchemas.updateCategory.safeParse({ categoryId, kind: "unknown" }).success).toBe(false)
     expect(categoryZodSchemas.updateCategory.safeParse({ categoryId, description: "" }).success).toBe(true)
     expect(categoryZodSchemas.updateCategory.safeParse({ categoryId, description: undefined }).success).toBe(false)

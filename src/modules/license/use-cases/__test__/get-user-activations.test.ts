@@ -1,28 +1,23 @@
 import { PLATFORM } from "@saasyland/stack/api"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
-import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
-import {
-  LICENSE_ACTIVATIONS_STALE_MS,
-  LICENSE_ACTIVATIONS_TIMEOUT_SECONDS,
-  LICENSE_ACTIVATION_LIMITS,
-  LICENSE_QUERY_KEYS,
-  LICENSE_TIER,
-} from "~/src/modules/license/license.constants"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
-import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
+import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.server"
 import { userActivationsQuery } from "~/src/modules/license/use-cases/get-user-activations"
 import { user } from "~/src/modules/user/user.schema"
 
 import { executeQuery } from "~/src/lib/testing/lib/query"
+import { signInAs } from "~/src/lib/testing/lib/session"
 import { activatePolarLicenseKey, createPolarOrder, grantPolarLicenseKey, polarLicenseKeyOf } from "~/src/lib/testing/mocks/polar"
 
 const ADMIN_ID = "01900000-0000-7000-8000-000000000021"
@@ -33,7 +28,7 @@ const FIRST_ACTIVATION = new Date("2026-11-12T09:00:00.000Z")
 const SECOND_ACTIVATION = new Date("2026-11-13T09:00:00.000Z")
 
 const grantKey = () => {
-  const order = createPolarOrder({ externalCustomerId: BUYER_ID, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] })
+  const order = createPolarOrder({ externalCustomerId: BUYER_ID, productId: POLAR_PRODUCT_IDS[LICENSE.TIER.CORE] })
   const grant = grantPolarLicenseKey({ order })
   vi.setSystemTime(SECOND_ACTIVATION)
   const runner = activatePolarLicenseKey({ grant, label: "CI runner", meta: { platform: PLATFORM.LINUX } })
@@ -46,8 +41,8 @@ const grantKey = () => {
 
 const insertLicences = async (polarLicenseKeyId: string): Promise<void> => {
   await db.insert(license).values([
-    { id: "buyer-license", polarCustomerId: "cus_buyer", polarLicenseKeyId, tier: LICENSE_TIER.CORE, userId: BUYER_ID },
-    { id: "awaiting-license", polarCustomerId: "cus_awaiting", tier: LICENSE_TIER.AGENCY, userId: AWAITING_KEY_ID },
+    { id: "buyer-license", polarCustomerId: "cus_buyer", polarLicenseKeyId, tier: LICENSE.TIER.CORE, userId: BUYER_ID },
+    { id: "awaiting-license", polarCustomerId: "cus_awaiting", tier: LICENSE.TIER.AGENCY, userId: AWAITING_KEY_ID },
   ])
 }
 
@@ -56,20 +51,15 @@ beforeEach(async () => {
   await db.delete(license)
   await db.delete(user)
   await db.insert(user).values([
-    { email: "admin@example.test", id: ADMIN_ID, name: "Admin", role: ROLE_CODES.ADMIN },
-    { email: "buyer@example.test", id: BUYER_ID, name: "Buyer", role: ROLE_CODES.CUSTOMER },
-    { email: "awaiting@example.test", id: AWAITING_KEY_ID, name: "Awaiting", role: ROLE_CODES.CUSTOMER },
-    { email: "visitor@example.test", id: VISITOR_ID, name: "Visitor", role: ROLE_CODES.CUSTOMER },
+    { email: "admin@example.test", id: ADMIN_ID, name: "Admin", role: AUTH.ROLE.ADMIN },
+    { email: "buyer@example.test", id: BUYER_ID, name: "Buyer", role: AUTH.ROLE.CUSTOMER },
+    { email: "awaiting@example.test", id: AWAITING_KEY_ID, name: "Awaiting", role: AUTH.ROLE.CUSTOMER },
+    { email: "visitor@example.test", id: VISITOR_ID, name: "Visitor", role: AUTH.ROLE.CUSTOMER },
   ])
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID }))
+  signInAs({ id: ADMIN_ID, role: AUTH.ROLE.ADMIN })
 })
 
-afterEach(() => {
-  vi.useRealTimers()
-  vi.restoreAllMocks()
-})
-
-describe("get-user-activations", () => {
+describe("getUserActivations", () => {
   it("lists each licensed account's machines from Polar, oldest first with their system, and its machine limit", async () => {
     const { ids, polarLicenseKeyId } = grantKey()
     await insertLicences(polarLicenseKeyId)
@@ -83,7 +73,7 @@ describe("get-user-activations", () => {
           { createdAt: FIRST_ACTIVATION, id: ids.laptop, label: "Old laptop", platform: undefined },
           { createdAt: SECOND_ACTIVATION, id: ids.runner, label: "CI runner", platform: PLATFORM.LINUX },
         ],
-        limit: LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE],
+        limit: LICENSE.ACTIVATION_LIMITS[LICENSE.TIER.CORE],
         outcome: READ_OUTCOME.READY,
         userId: BUYER_ID,
       },
@@ -98,21 +88,21 @@ describe("get-user-activations", () => {
     await expect(executeQuery(userActivationsQuery({ userIds: [BUYER_ID] }))).resolves.toStrictEqual({
       machines: [{ outcome: READ_OUTCOME.UNAVAILABLE, userId: BUYER_ID }],
     })
-    expect(read).toHaveBeenCalledWith("lk_unknown", { timeout: LICENSE_ACTIVATIONS_TIMEOUT_SECONDS })
+    expect(read).toHaveBeenCalledWith("lk_unknown", { timeout: LICENSE.ACTIVATIONS_TIMEOUT_SECONDS })
   })
 
   it("keeps the answer for a minute and reads at most one page of accounts at a time", async () => {
     const query = userActivationsQuery({ userIds: [BUYER_ID] })
-    const tooMany = Array.from({ length: DEFAULT_PAGE_SIZE + 1 }, (_, index) => String(index))
+    const tooMany = Array.from({ length: PAGINATION.PAGE_SIZE.DEFAULT + 1 }, (_, index) => String(index))
 
-    expect(query.staleTime).toBe(LICENSE_ACTIVATIONS_STALE_MS)
-    expect(query.queryKey).toStrictEqual([...LICENSE_QUERY_KEYS.USER_ACTIVATIONS, { userIds: [BUYER_ID] }])
+    expect(query.staleTime).toBe(LICENSE.ACTIVATIONS_STALE_MS)
+    expect(query.queryKey).toStrictEqual([...LICENSE.QUERY_KEYS.USER_ACTIVATIONS, { userIds: [BUYER_ID] }])
     await expect(executeQuery(userActivationsQuery({ userIds: [] }))).rejects.toMatchObject({ code: ERROR_CODES.VALIDATION })
     await expect(executeQuery(userActivationsQuery({ userIds: tooMany }))).rejects.toMatchObject({ code: ERROR_CODES.VALIDATION })
   })
 
   it("rejects a caller without the permission to read users", async () => {
-    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: BUYER_ID }))
+    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ id: BUYER_ID, role: AUTH.ROLE.CUSTOMER }))
 
     await expect(executeQuery(userActivationsQuery({ userIds: [BUYER_ID] }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })

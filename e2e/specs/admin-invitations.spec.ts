@@ -1,5 +1,7 @@
 import type { Browser, Locator, Page } from "@playwright/test"
 
+import type { User } from "~/src/modules/user/user.types"
+
 import { TEST_PASSWORD } from "~/e2e/data/accounts"
 import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
 import { clientHeaders } from "~/e2e/fixtures/address"
@@ -8,7 +10,7 @@ import { filterByOption, gridMessages, gridOf, hideColumn, removeFilter, resetLa
 import { approveGitHub, githubId } from "~/e2e/fixtures/github"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { expectInvitationEmail } from "~/e2e/fixtures/invitation-emails"
-import { APP_NAVIGATION_WAIT_UNTIL, BasePage, RENDERED_LOCATION_KEY, recordRenderedLocations } from "~/e2e/pages/base-page"
+import { APP_NAVIGATION_WAIT_UNTIL, BasePage, ROUTER_RECORD, recordRouter } from "~/e2e/pages/base-page"
 import sonnerMessages from "~/messages/en-US/components.shadcn.sonner.json" with { type: "json" }
 import invitationsMessages from "~/messages/en-US/pages.admin.users.invitations.json" with { type: "json" }
 import usersMessages from "~/messages/en-US/pages.admin.users.json" with { type: "json" }
@@ -32,7 +34,7 @@ const invite = async ({
   page,
   role,
 }: {
-  readonly email: string
+  readonly email: User["select"]["email"]
   readonly page: Page
   readonly role: "Admin" | "Customer"
 }): Promise<void> => {
@@ -45,7 +47,8 @@ const invite = async ({
   await expect(page.getByText(`Invitation sent to ${email}.`)).toBeVisible()
 }
 
-const rowOf = ({ email, page }: { readonly email: string; readonly page: Page }) => page.getByRole("row").filter({ hasText: email })
+const rowOf = ({ email, page }: { readonly email: User["select"]["email"]; readonly page: Page }) =>
+  page.getByRole("row").filter({ hasText: email })
 
 const toast = ({ page, text }: { readonly page: Page; readonly text: string }): Locator =>
   page.getByRole("region", { name: sonnerMessages.label }).getByRole("listitem").filter({ hasText: text })
@@ -66,7 +69,7 @@ const continueWithGitHub = async (page: Page): Promise<void> => {
 
 const openLink = async ({
   browser,
-  github = "",
+  github,
   link,
 }: {
   readonly browser: Browser
@@ -74,9 +77,9 @@ const openLink = async ({
   readonly link: URL
 }): Promise<Page> => {
   const context = await browser.newContext({ extraHTTPHeaders: clientHeaders() })
-  await context.addInitScript(recordRenderedLocations, RENDERED_LOCATION_KEY)
+  await context.addInitScript(recordRouter, ROUTER_RECORD)
   const page = await context.newPage()
-  if (github !== "") {
+  if (github) {
     await approveGitHub({ identity: { email: github, id: githubId(), name: INVITEE_NAME }, page })
   }
 
@@ -95,26 +98,32 @@ test("an admin invites a person as an admin, who chooses a name and password and
   await openInvitations({ appPage, page })
   const email = inviteeEmail()
   await invite({ email, page, role: "Admin" })
-  const sent = toast({ page, text: invitationsMessages.feedback.sent.replace("{email}", email) })
-  await sent.hover()
-  await expect(rowOf({ email, page })).toContainText("Pending")
-  await expect(rowOf({ email, page })).toContainText("Admin")
-  for (const colorScheme of COLOR_SCHEMES) {
-    await page.emulateMedia({ colorScheme })
-    expect(await accessibilityViolations(page)).toEqual([])
-  }
 
-  await expect(sent).toBeVisible()
+  await test.step("the list shows the pending invitation, and its notification stays while the admin rests on it", async () => {
+    const sent = toast({ page, text: invitationsMessages.feedback.sent.replace("{email}", email) })
+    await sent.hover()
+    await expect(rowOf({ email, page })).toContainText("Pending")
+    await expect(rowOf({ email, page })).toContainText("Admin")
+    for (const colorScheme of COLOR_SCHEMES) {
+      await page.emulateMedia({ colorScheme })
+      expect(await accessibilityViolations(page)).toEqual([])
+    }
+
+    await expect(sent).toBeVisible()
+  })
 
   const invitee = await openLink({ browser, link: await expectInvitationEmail({ recipient: email, request }) })
-  await expect(invitee.getByRole("heading", { level: 1, name: "Join SaaSy Land" })).toBeVisible()
-  await expect(invitee.getByLabel("Email", { exact: true })).toHaveValue(email)
-  expect(await accessibilityViolations(invitee)).toEqual([])
-  await invitee.getByLabel("Name", { exact: true }).fill(INVITEE_NAME)
-  await invitee.locator("#invite-password").fill(TEST_PASSWORD)
-  await invitee.getByRole("button", { exact: true, name: "Create account" }).click()
-  await expect(invitee).toHaveURL(TWO_FACTOR_SETUP)
-  await expect(invitee.getByRole("heading", { level: 1, name: twoFactorSetupMessages.title })).toBeVisible()
+
+  await test.step("the invitee joins with a name and a password, and is asked for two-factor authentication", async () => {
+    await expect(invitee.getByRole("heading", { level: 1, name: "Join SaaSy Land" })).toBeVisible()
+    await expect(invitee.getByLabel("Email", { exact: true })).toHaveValue(email)
+    expect(await accessibilityViolations(invitee)).toEqual([])
+    await invitee.getByLabel("Name", { exact: true }).fill(INVITEE_NAME)
+    await invitee.locator("#invite-password").fill(TEST_PASSWORD)
+    await invitee.getByRole("button", { exact: true, name: "Create account" }).click()
+    await expect(invitee).toHaveURL(TWO_FACTOR_SETUP)
+    await expect(invitee.getByRole("heading", { level: 1, name: twoFactorSetupMessages.title })).toBeVisible()
+  })
 
   await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
@@ -241,31 +250,35 @@ test("the admin searches the open invitations, filters them by role, hides a col
   const grid = gridOf({ label: invitationsMessages.title, page })
   const rows = grid.locator("tbody tr")
 
-  await grid.getByRole("searchbox", { name: invitationsMessages.search }).fill(asCustomer)
-  await expect(rows).toHaveCount(1)
-  await expect(rows).toContainText(asCustomer)
-  await grid.getByRole("searchbox", { name: invitationsMessages.search }).fill("")
-  await filterByOption({ column: table.role, grid, option: usersMessages.filters.role.options.admin })
-  await expect(rows.filter({ hasText: asAdmin })).toHaveCount(1)
-  await expect(rows.filter({ hasText: asCustomer })).toHaveCount(0)
-  await removeFilter({ column: table.role, grid })
+  await test.step("search the invitations by address and filter them by role", async () => {
+    await grid.getByRole("searchbox", { name: invitationsMessages.search }).fill(asCustomer)
+    await expect(rows).toHaveCount(1)
+    await expect(rows).toContainText(asCustomer)
+    await grid.getByRole("searchbox", { name: invitationsMessages.search }).fill("")
+    await filterByOption({ column: table.role, grid, option: usersMessages.filters.role.options.admin })
+    await expect(rows.filter({ hasText: asAdmin })).toHaveCount(1)
+    await expect(rows.filter({ hasText: asCustomer })).toHaveCount(0)
+    await removeFilter({ column: table.role, grid })
+  })
 
-  const headerNames = grid.getByRole("columnheader")
-  await hideColumn({ column: table.invitedBy, grid })
-  const arranged = ["", table.email, table.role, table.status, table.sentAt, table.expiresAt, gridMessages.actions.header]
-  await expect(headerNames).toHaveText(arranged)
-  await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
-  await expect(headerNames).toHaveText(arranged)
-  await resetLayout(grid)
-  await expect(headerNames).toHaveText([
-    "",
-    table.email,
-    table.role,
-    table.status,
-    table.invitedBy,
-    table.sentAt,
-    table.expiresAt,
-    gridMessages.actions.header,
-  ])
+  await test.step("hide a column, which stays hidden after a reload, and reset the layout", async () => {
+    const headerNames = grid.getByRole("columnheader")
+    await hideColumn({ column: table.invitedBy, grid })
+    const arranged = ["", table.email, table.role, table.status, table.sentAt, table.expiresAt, gridMessages.actions.header]
+    await expect(headerNames).toHaveText(arranged)
+    await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+    await expect(headerNames).toHaveText(arranged)
+    await resetLayout(grid)
+    await expect(headerNames).toHaveText([
+      "",
+      table.email,
+      table.role,
+      table.status,
+      table.invitedBy,
+      table.sentAt,
+      table.expiresAt,
+      gridMessages.actions.header,
+    ])
+  })
 })

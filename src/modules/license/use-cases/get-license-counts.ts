@@ -5,20 +5,8 @@ import { count } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { LICENSE_QUERY_KEYS, LICENSE_STATUS, LICENSE_TIERS } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
-
-interface LicenseGroup extends Pick<typeof license.$inferSelect, "status" | "tier"> {
-  readonly licenses: number
-}
-
-const licensesIn = ({
-  groups,
-  omit: { status, tier },
-}: {
-  readonly groups: readonly LicenseGroup[]
-  readonly omit: Omit<LicenseGroup, "licenses">
-}): number => groups.filter((group) => group.status === status && group.tier === tier).reduce((total, group) => total + group.licenses, 0)
 
 export const getLicenseCounts = createServerFn({ method: "GET" })
   .middleware([authorized({ analytics: ["read"] })])
@@ -29,14 +17,18 @@ export const getLicenseCounts = createServerFn({ method: "GET" })
       .groupBy(license.tier, license.status)
 
     return {
-      rows: LICENSE_TIERS.map((tier) => ({
-        [LICENSE_STATUS.ACTIVE]: licensesIn({ groups, omit: { status: LICENSE_STATUS.ACTIVE, tier } }),
-        [LICENSE_STATUS.REFUNDED]: licensesIn({ groups, omit: { status: LICENSE_STATUS.REFUNDED, tier } }),
-        [LICENSE_STATUS.REVOKED]: licensesIn({ groups, omit: { status: LICENSE_STATUS.REVOKED, tier } }),
-        id: tier,
-        tier,
-      })),
+      rows: LICENSE.TIERS.map((tier) => {
+        const licenses = new Map(groups.filter((group) => group.tier === tier).map((group) => [group.status, group.licenses]))
+
+        return {
+          [LICENSE.STATUS.ACTIVE]: licenses.get(LICENSE.STATUS.ACTIVE) ?? 0,
+          [LICENSE.STATUS.REFUNDED]: licenses.get(LICENSE.STATUS.REFUNDED) ?? 0,
+          [LICENSE.STATUS.REVOKED]: licenses.get(LICENSE.STATUS.REVOKED) ?? 0,
+          id: tier,
+          tier,
+        }
+      }),
     }
   })
 
-export const licenseCountsQuery = queryOptions({ queryFn: () => getLicenseCounts(), queryKey: LICENSE_QUERY_KEYS.COUNTS })
+export const licenseCountsQuery = queryOptions({ queryFn: () => getLicenseCounts(), queryKey: LICENSE.QUERY_KEYS.COUNTS })

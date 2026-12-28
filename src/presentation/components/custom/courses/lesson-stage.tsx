@@ -1,9 +1,9 @@
 import type { JSX } from "react"
 
-import { LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { isPlayable } from "~/src/modules/lesson/lesson.utils"
 
-import { useLessonPage } from "~/src/hooks/use-lesson-page"
+import { useLessonPage } from "~/src/hooks/courses/use-lesson-page"
 
 import { CourseCover } from "~/src/presentation/components/custom/courses/course-cover"
 import { LessonPlayer } from "~/src/presentation/components/custom/courses/lesson-player"
@@ -17,7 +17,7 @@ export const LessonStage = (): JSX.Element | undefined => {
     return <LessonPlayer key={lesson.id} />
   }
 
-  if (lesson.format === LESSON_FORMAT.TEXT && !lesson.locked) {
+  if (lesson.format === LESSON.FORMAT.TEXT && !lesson.locked) {
     return
   }
 

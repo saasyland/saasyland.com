@@ -3,21 +3,19 @@ import { act, screen, waitFor, within } from "@testing-library/react"
 import userEvent, { type UserEvent } from "@testing-library/user-event"
 import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import {
-  NEWSLETTER_SUBSCRIBER_MUTATION_KEYS,
-  SUBSCRIPTION_RESULT,
-} from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { getNewsletterSubscriptionQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscription"
 import type { subscribeToNewsletterMutation } from "~/src/modules/newsletter-subscriber/use-cases/subscribe-to-newsletter"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { fill } from "~/src/lib/testing/lib/fill"
-import { renderWithRouter } from "~/src/lib/testing/lib/render"
+import { renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { NewsletterForm } from "~/src/presentation/components/custom/newsletter/newsletter-form"
 
@@ -27,13 +25,13 @@ import spinnerMessages from "~/messages/en-US/components.shadcn.spinner.json"
 import errorsMessages from "~/messages/en-US/errors.json"
 
 const subscribeMock = vi.hoisted(() => vi.fn<NonNullable<typeof subscribeToNewsletterMutation.mutationFn>>())
-const messages = getTestMessages("en-US")
+const messages = getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)
 const TEST_EMAIL = "reader@example.com"
 
 vi.mock(import("~/src/modules/newsletter-subscriber/use-cases/subscribe-to-newsletter"), () => ({
   subscribeToNewsletterMutation: {
     mutationFn: subscribeMock,
-    mutationKey: NEWSLETTER_SUBSCRIBER_MUTATION_KEYS.SUBSCRIBE,
+    mutationKey: NEWSLETTER_SUBSCRIBER.MUTATION_KEYS.SUBSCRIBE,
   },
 }))
 
@@ -44,7 +42,7 @@ const renderForm = () => {
   renderWithRouter({
     queryClient,
     ui: (
-      <IntlProvider locale="en-US" messages={messages}>
+      <IntlProvider locale={I18N.SUPPORTED_LOCALE.EN_US} messages={messages}>
         <NewsletterForm />
       </IntlProvider>
     ),
@@ -55,12 +53,8 @@ const renderForm = () => {
 
 beforeEach(() => {
   subscribeMock.mockReset()
-  subscribeMock.mockResolvedValue({ status: SUBSCRIPTION_RESULT.CONFIRMATION_SENT })
+  subscribeMock.mockResolvedValue({ status: NEWSLETTER_SUBSCRIBER.SUBSCRIPTION_RESULT.CONFIRMATION_SENT })
   vi.spyOn(toast, "error").mockReturnValue(0)
-})
-
-afterEach(() => {
-  vi.restoreAllMocks()
 })
 
 describe("newsletter form", () => {
@@ -70,7 +64,7 @@ describe("newsletter form", () => {
     await user.click(screen.getByRole("button", { name: formMessages.button }))
 
     await expect(screen.findByText(formMessages.confirmationSent, { exact: true })).resolves.toHaveRole("status")
-    expect(subscribeMock).toHaveBeenCalledExactlyOnceWith({ email: TEST_EMAIL, locale: "en-US" }, expect.anything())
+    expect(subscribeMock).toHaveBeenCalledExactlyOnceWith({ email: TEST_EMAIL, locale: I18N.SUPPORTED_LOCALE.EN_US }, expect.anything())
     expect(queryClient.getQueryState(getNewsletterSubscriptionQuery.queryKey)?.isInvalidated).toBe(true)
     expect(queryClient.getQueryState(getCurrentSessionQuery.queryKey)?.isInvalidated).toBe(false)
     expect(screen.getByRole("textbox", { name: formMessages.label })).toHaveValue("")
@@ -110,7 +104,7 @@ describe("newsletter form", () => {
     expect(subscribeMock).toHaveBeenCalledOnce()
 
     await act(async () => {
-      pending.resolve({ status: SUBSCRIPTION_RESULT.CONFIRMATION_SENT })
+      pending.resolve({ status: NEWSLETTER_SUBSCRIBER.SUBSCRIPTION_RESULT.CONFIRMATION_SENT })
       await pending.promise
     })
     await waitFor(() => {

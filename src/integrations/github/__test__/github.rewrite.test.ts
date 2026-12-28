@@ -3,26 +3,24 @@ import { env } from "cloudflare:workers"
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { rewriteStarCount } from "~/src/integrations/github/github.rewrite"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
-
-import { STAR_COUNT_SLOT, STAR_COUNT_STAMP } from "~/src/data/repository-stars"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
+import { STAR_COUNT } from "~/src/modules/_core/constants/star-count"
+import type { VendorDouble } from "~/src/modules/_core/types/vendor-double"
 
 import { runElementHandler } from "~/src/lib/testing/lib/run-element-handler"
-import type { VendorDouble } from "~/src/lib/testing/lib/vendor-double"
-
-type Handlers = HTMLRewriterElementContentHandlers
 
 const CACHE_KEY = "github:saasyland/saasyland.com:stars"
 const STARS = 12_345
 
-const rewriteHandlers = new Map<string, Handlers>()
+const rewriteHandlers = new Map<string, HTMLRewriterElementContentHandlers>()
 const transformPage = vi.fn<(page: Response) => Response>()
 
 class TestHTMLRewriter implements HTMLRewriter {
   public readonly transform = transformPage
 
-  public on(selector: string, handlers: Handlers): this {
+  public on(selector: string, handlers: HTMLRewriterElementContentHandlers): this {
     rewriteHandlers.set(selector, handlers)
 
     return this
@@ -53,7 +51,7 @@ const fakeElement = () => {
   }
 }
 
-const rewritten = async (locale: "de-DE" | "en-US" = "en-US") => {
+const rewritten = async (locale: typeof I18N.SUPPORTED_LOCALE.DE_DE | typeof I18N.SUPPORTED_LOCALE.EN_US = I18N.SUPPORTED_LOCALE.EN_US) => {
   const page = new Response("<html><body></body></html>")
   transformPage.mockImplementation((response) => response)
 
@@ -62,7 +60,7 @@ const rewritten = async (locale: "de-DE" | "en-US" = "en-US") => {
   const body = fakeElement()
   const slot = fakeElement()
   await runElementHandler({ element: body.element, registered: rewriteHandlers, selector: "body" })
-  await runElementHandler({ element: slot.element, registered: rewriteHandlers, selector: `[${STAR_COUNT_SLOT}]` })
+  await runElementHandler({ element: slot.element, registered: rewriteHandlers, selector: `[${STAR_COUNT.SLOT}]` })
 
   return { content: slot.content, stamp: body.set }
 }
@@ -74,14 +72,12 @@ beforeEach(() => {
 afterEach(() => {
   rewriteHandlers.clear()
   transformPage.mockReset()
-  vi.unstubAllGlobals()
-  vi.restoreAllMocks()
 })
 
-describe("rewriteStarCount", () => {
+describe(rewriteStarCount, () => {
   it.each([
-    { locale: "en-US", shown: "12,345" },
-    { locale: "de-DE", shown: "12.345" },
+    { locale: I18N.SUPPORTED_LOCALE.EN_US, shown: "12,345" },
+    { locale: I18N.SUPPORTED_LOCALE.DE_DE, shown: "12.345" },
   ] as const)(
     "writes the cached count into every star slot, formatted for $locale, and stamps it on the body",
     async ({ locale, shown }) => {
@@ -90,7 +86,7 @@ describe("rewriteStarCount", () => {
       const { content, stamp } = await rewritten(locale)
 
       expect(content).toStrictEqual([shown])
-      expect(stamp).toStrictEqual([[STAR_COUNT_STAMP, String(STARS)]])
+      expect(stamp).toStrictEqual([[STAR_COUNT.STAMP, String(STARS)]])
     },
   )
 

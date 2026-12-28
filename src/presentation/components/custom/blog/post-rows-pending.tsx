@@ -1,10 +1,10 @@
 import type { ComponentProps, JSX } from "react"
 
-import { BLOG_ARCHIVE } from "~/src/data/blog"
+import { BLOG } from "~/src/modules/_core/constants/blog"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-const ROWS = Array.from({ length: BLOG_ARCHIVE.PAGE_SIZE }, (_, index) => index)
+const ROWS = Array.from({ length: BLOG.ARCHIVE.PAGE_SIZE }, (_, index) => index)
 
 export const PostRowsPending = (props: ComponentProps<"div">): JSX.Element => (
   <div {...props}>

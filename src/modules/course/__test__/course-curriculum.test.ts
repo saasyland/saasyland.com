@@ -1,18 +1,19 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
-import * as zod from "zod"
 
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { COURSE_CURRICULUM_FILE, COURSE_DOCUMENT_MAX_LENGTH, COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { lessonPageTitle } from "~/src/modules/course/course.seo"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
-import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 import { buildTitle } from "~/src/lib/seo/seo"
 
-const CURRICULUM = readFileSync(COURSE_CURRICULUM_FILE, "utf8")
+const CURRICULUM = readFileSync(COURSE.CURRICULUM_FILE, "utf8")
 
 const parsed = courseZodSchemas.courseDocument.parse(JSON.parse(CURRICULUM))
 
@@ -20,12 +21,10 @@ const lessons = parsed.courses.flatMap(({ chapters }) => chapters.flatMap((chapt
 
 const BING_TITLE_LIMIT = 70
 
-const catalogueTitle = (locale: SupportedLocale): string =>
-  zod
-    .object({ metadata: zod.object({ title: zod.string() }) })
-    .parse(JSON.parse(readFileSync(`messages/${locale}/pages.courses.json`, "utf8"))).metadata.title
+const catalogueTitle = (locale: I18n["locale"]): string =>
+  testingZodSchemas.pageMessages.parse(JSON.parse(readFileSync(`messages/${locale}/pages.courses.json`, "utf8"))).metadata.title
 
-const pageTitles = (locale: SupportedLocale): string[] =>
+const pageTitles = (locale: I18n["locale"]): string[] =>
   [
     catalogueTitle(locale),
     ...parsed.courses.flatMap((course) => {
@@ -49,12 +48,12 @@ const texts = parsed.courses.flatMap((course) => [
 describe("the curriculum file", () => {
   it("is a course file the import accepts", () => {
     expect(courseZodSchemas.importCourses.parse({ document: CURRICULUM, dryRun: true, removeMissing: false }).document).toBe(CURRICULUM)
-    expect(CURRICULUM.length).toBeLessThan(COURSE_DOCUMENT_MAX_LENGTH)
+    expect(CURRICULUM.length).toBeLessThan(COURSE.DOCUMENT_MAX_LENGTH)
   })
 
   it("publishes every course and lesson, each on no video until its recording exists", () => {
-    expect(parsed.courses.map(({ status }) => status)).toStrictEqual(parsed.courses.map(() => COURSE_STATUS.PUBLISHED))
-    expect(lessons.filter(({ status }) => status !== LESSON_STATUS.PUBLISHED)).toStrictEqual([])
+    expect(parsed.courses.map(({ status }) => status)).toStrictEqual(parsed.courses.map(() => COURSE.STATUS.PUBLISHED))
+    expect(lessons.filter(({ status }) => status !== LESSON.STATUS.PUBLISHED)).toStrictEqual([])
     expect(lessons.filter(({ videoId }) => typeof videoId === "string")).toStrictEqual([])
   })
 

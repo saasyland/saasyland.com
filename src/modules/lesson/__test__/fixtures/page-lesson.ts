@@ -1,5 +1,5 @@
 import type { Course } from "~/src/modules/course/course.types"
-import { LESSON_ACCESS, LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 
 export const pageLesson = ({
   overrides = {},
@@ -8,12 +8,12 @@ export const pageLesson = ({
   readonly overrides?: Partial<Course["pageLesson"]>
   readonly slug: string
 }): Course["pageLesson"] => ({
-  access: LESSON_ACCESS.PREVIEW,
+  access: LESSON.ACCESS.PREVIEW,
   captioned: false,
   chapterId: "chapter",
   completed: false,
   durationMs: 1000,
-  format: LESSON_FORMAT.VIDEO,
+  format: LESSON.FORMAT.VIDEO,
   id: slug,
   locked: false,
   positionMs: 0,

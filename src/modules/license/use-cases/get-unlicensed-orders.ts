@@ -4,16 +4,16 @@ import { and, desc, eq, inArray, notExists } from "drizzle-orm"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
 import { fromMinorUnits } from "~/src/modules/_core/utils/currency"
-import { currencyCodeField } from "~/src/modules/_core/utils/zod-fields"
-import { LICENSE_QUERY_KEYS } from "~/src/modules/license/license.constants"
+import { fieldsZodSchemas } from "~/src/modules/_core/zod/fields"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
-import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
+import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.server"
 import { revokedOrder } from "~/src/modules/license/use-cases/revoke-license"
 import { order } from "~/src/modules/order/order.schema"
-import { polarOrderUrl } from "~/src/modules/order/order.utils"
+import { polarOrderUrl } from "~/src/modules/order/order.server"
 
 export const getUnlicensedOrders = createServerFn({ method: "GET" })
   .middleware([authorized({ order: ["read"] })])
@@ -30,12 +30,12 @@ export const getUnlicensedOrders = createServerFn({ method: "GET" })
         totalAmount: order.totalAmount,
       })
       .from(order)
-      .where(and(eq(order.status, POLAR_ORDER_STATUS.PAID), licenseProducts, notExists(licensed), notExists(revoked)))
+      .where(and(eq(order.status, POLAR.ORDER_STATUS.PAID), licenseProducts, notExists(licensed), notExists(revoked)))
       .orderBy(desc(order.placedAt), desc(order.id))
 
     return {
       rows: rows.map((row) => {
-        const currency = currencyCodeField.parse(row.currency)
+        const currency = fieldsZodSchemas.currencyCode.parse(row.currency)
 
         return {
           amount: fromMinorUnits({ currency, minorUnits: row.totalAmount }),
@@ -49,4 +49,4 @@ export const getUnlicensedOrders = createServerFn({ method: "GET" })
     }
   })
 
-export const unlicensedOrdersQuery = queryOptions({ queryFn: () => getUnlicensedOrders(), queryKey: LICENSE_QUERY_KEYS.UNLICENSED_ORDERS })
+export const unlicensedOrdersQuery = queryOptions({ queryFn: () => getUnlicensedOrders(), queryKey: LICENSE.QUERY_KEYS.UNLICENSED_ORDERS })

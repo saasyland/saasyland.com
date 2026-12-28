@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { DEPLOY_SECRETS } from "~/src/modules/_core/constants/deploy-secrets"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
 
-import { SECRET_PLACEHOLDER_BRACKETS, SECRET_PLACEHOLDER_WORDS, readDeploySecrets } from "~/src/lib/deploy/deploy-secrets"
+import { readDeploySecrets } from "~/src/lib/deploy/deploy-secrets"
 
-const FILE = `.env.${ENVIRONMENT.PRODUCTION}`
+const FILE = `.env.${ENVIRONMENT.NAME.PRODUCTION}`
 
 const SECRET = "AUTH_SECRET"
 
@@ -70,11 +71,11 @@ describe("readDeploySecrets on an environment file that holds a placeholder", ()
     },
   )
 
-  it.each(SECRET_PLACEHOLDER_BRACKETS)("refuses a value between %s and %s", (open, close) => {
+  it.each(DEPLOY_SECRETS.PLACEHOLDER.BRACKETS)("refuses a value between %s and %s", (open, close) => {
     expect(() => read({ ...VALUES, [SECRET]: `${open}UPDATE${close}` })).toThrow(new Error(placeholderRefusal(SECRET)))
   })
 
-  it.each(SECRET_PLACEHOLDER_WORDS)("refuses %s in capitals", (word) => {
+  it.each(DEPLOY_SECRETS.PLACEHOLDER.WORDS)("refuses %s in capitals", (word) => {
     expect(() => read({ ...VALUES, [SECRET]: word.toUpperCase() })).toThrow(new Error(placeholderRefusal(SECRET)))
   })
 

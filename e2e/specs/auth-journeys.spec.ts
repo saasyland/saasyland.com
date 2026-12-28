@@ -1,11 +1,12 @@
 import type { APIRequestContext, Page } from "@playwright/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import { LAST_LOGIN_METHOD_COOKIE, LOGIN_METHOD } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
-import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
-import { RESEND_COOLDOWN_SECONDS } from "~/src/modules/verification/verification.constants"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { TIME } from "~/src/modules/_core/constants/time"
+import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
+import type { User } from "~/src/modules/user/user.types"
+import { VERIFICATION } from "~/src/modules/verification/verification.constants"
 
 import { TEST_ACCOUNTS, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
@@ -24,7 +25,7 @@ const PASSWORD = "StrongPassword123!"
 const NEW_PASSWORD = "AnotherPassword456!"
 const POLISH_PREFIX = "/pl-PL"
 const DESKTOP_VIEWPORT = { height: 800, width: 1280 }
-const PAST_THE_COOLDOWN_MS = (RESEND_COOLDOWN_SECONDS + 1) * MILLISECONDS_PER_SECOND
+const PAST_THE_COOLDOWN_MS = (VERIFICATION.RESEND.COOLDOWN_SECONDS + 1) * TIME.MILLISECONDS_PER_SECOND
 
 const newAddress = async (page: Page): Promise<string> => {
   const id = crypto.randomUUID()
@@ -34,9 +35,9 @@ const newAddress = async (page: Page): Promise<string> => {
 }
 
 const nextSecond = async (): Promise<void> => {
-  const second = Math.floor(Date.now() / MILLISECONDS_PER_SECOND)
+  const second = Math.floor(Date.now() / TIME.MILLISECONDS_PER_SECOND)
   await expect
-    .poll(() => Math.floor(Date.now() / MILLISECONDS_PER_SECOND), { message: "Two links signed in one second share a token" })
+    .poll(() => Math.floor(Date.now() / TIME.MILLISECONDS_PER_SECOND), { message: "Two links signed in one second share a token" })
     .toBeGreaterThan(second)
 }
 
@@ -46,7 +47,7 @@ const signUpAndConfirm = async ({
   request,
   signUp,
 }: {
-  readonly email: string
+  readonly email: User["select"]["email"]
   readonly page: Page
   readonly request: APIRequestContext
   readonly signUp: () => Promise<void>
@@ -76,31 +77,35 @@ test.describe("the verify page", () => {
     const resend = authPage.verifyEmailResendButton()
     const status = page.getByRole("status")
 
-    for (let sent = 2; sent <= RATE_LIMITS.RECIPIENT_EMAILS.max; sent += 1) {
+    await test.step("ask for a new link after each countdown, as often as an hour allows", async () => {
+      for (let sent = 2; sent <= RATE_LIMIT.LIMITS.RECIPIENT_EMAILS.max; sent += 1) {
+        await nextSecond()
+        await resend.click()
+        await expect(status).toHaveText(`If ${email} belongs to an account, a new link is on its way.`)
+        await expect(resend).toBeDisabled()
+        await expect(resend).toContainText(`${VERIFICATION.RESEND.COOLDOWN_SECONDS / 60}:00`)
+        await expectVerificationEmail({ expectedCount: sent, recipient: email, request })
+        await page.clock.fastForward(PAST_THE_COOLDOWN_MS)
+        await expect(resend).toBeEnabled()
+      }
+
       await nextSecond()
       await resend.click()
       await expect(status).toHaveText(`If ${email} belongs to an account, a new link is on its way.`)
-      await expect(resend).toBeDisabled()
-      await expect(resend).toContainText(`${RESEND_COOLDOWN_SECONDS / 60}:00`)
-      await expectVerificationEmail({ expectedCount: sent, recipient: email, request })
+      await expect(resend).toContainText(`${VERIFICATION.RESEND.COOLDOWN_SECONDS / 60}:00`)
       await page.clock.fastForward(PAST_THE_COOLDOWN_MS)
       await expect(resend).toBeEnabled()
-    }
+    })
 
-    await nextSecond()
-    await resend.click()
-    await expect(status).toHaveText(`If ${email} belongs to an account, a new link is on its way.`)
-    await expect(resend).toContainText(`${RESEND_COOLDOWN_SECONDS / 60}:00`)
-    await page.clock.fastForward(PAST_THE_COOLDOWN_MS)
-    await expect(resend).toBeEnabled()
+    await test.step("ask once more, and the page sends nothing and says when to try again", async () => {
+      await resend.click()
 
-    await resend.click()
-
-    await expect(status).toContainText(
-      `You've asked for ${RATE_LIMITS.RECIPIENT_EMAILS.max} links to this address in the last hour, so we won't send another yet.`,
-    )
-    await expect(resend).toBeDisabled()
-    await expectVerificationEmail({ expectedCount: RATE_LIMITS.RECIPIENT_EMAILS.max, recipient: email, request })
+      await expect(status).toContainText(
+        `You've asked for ${RATE_LIMIT.LIMITS.RECIPIENT_EMAILS.max} links to this address in the last hour, so we won't send another yet.`,
+      )
+      await expect(resend).toBeDisabled()
+      await expectVerificationEmail({ expectedCount: RATE_LIMIT.LIMITS.RECIPIENT_EMAILS.max, recipient: email, request })
+    })
   })
 
   test("continues by itself once the link is opened in another tab", async ({ authPage, context, page, request }) => {
@@ -162,44 +167,52 @@ test.describe("signing in again", () => {
     await context.clearCookies()
     await page.clock.install()
 
-    await authPage.open(`${ROUTES.AUTH.SIGN_IN}?redirect=${encodeURIComponent(ROUTES.APP.SETTINGS.INDEX)}`)
-    await authPage.emailField().fill(email)
-    await authPage.passwordField().fill("WrongPassword123!")
-    await authPage.signInSubmitButton().click()
-    const alert = page.getByRole("alert")
-    await expect(alert).toHaveText("Incorrect email or password. Please try again.")
-    await page.clock.fastForward("00:10")
-    await expect(alert).toBeVisible()
-    await expect(alert.getByRole("link")).toHaveCount(0)
-    await expect(alert.getByRole("button")).toHaveCount(0)
-    await expect(page.getByRole("button", { name: "Continue with GitHub" })).toHaveCount(1)
-    await expect(page.getByRole("button", { name: "Continue with Google" })).toHaveCount(1)
+    await test.step("sign in with a wrong password, and the message stays with nothing to press in it", async () => {
+      await authPage.open(`${ROUTES.AUTH.SIGN_IN}?redirect=${encodeURIComponent(ROUTES.APP.SETTINGS.INDEX)}`)
+      await authPage.emailField().fill(email)
+      await authPage.passwordField().fill("WrongPassword123!")
+      await authPage.signInSubmitButton().click()
+      const alert = page.getByRole("alert")
+      await expect(alert).toHaveText("Incorrect email or password. Please try again.")
+      await page.clock.fastForward("00:10")
+      await expect(alert).toBeVisible()
+      await expect(alert.getByRole("link")).toHaveCount(0)
+      await expect(alert.getByRole("button")).toHaveCount(0)
+      await expect(page.getByRole("button", { name: "Continue with GitHub" })).toHaveCount(1)
+      await expect(page.getByRole("button", { name: "Continue with Google" })).toHaveCount(1)
+    })
 
-    await page.getByRole("link", { name: "Forgot password?" }).click()
-    await expect(page).toHaveURL(
-      `${ROUTES.AUTH.FORGOT_PASSWORD}?email=${encodeURIComponent(email)}&redirect=${encodeURIComponent(ROUTES.APP.SETTINGS.INDEX)}`,
-    )
-    await authPage.waitForAppReady()
-    await expect(authPage.emailField()).toHaveValue(email)
-    await page.getByTestId("forgot-password-form-submit-button").click()
-    await expect(page.getByText(`If an account exists for ${email}`, { exact: false })).toBeVisible()
-    await expect(authPage.verifyEmailResendButton()).toBeDisabled()
+    await test.step("ask for a reset link beside the password, with the address already filled in", async () => {
+      await page.getByRole("link", { name: "Forgot password?" }).click()
+      await expect(page).toHaveURL(
+        `${ROUTES.AUTH.FORGOT_PASSWORD}?email=${encodeURIComponent(email)}&redirect=${encodeURIComponent(ROUTES.APP.SETTINGS.INDEX)}`,
+      )
+      await authPage.waitForAppReady()
+      await expect(authPage.emailField()).toHaveValue(email)
+      await page.getByTestId("forgot-password-form-submit-button").click()
+      await expect(page.getByText(`If an account exists for ${email}`, { exact: false })).toBeVisible()
+      await expect(authPage.verifyEmailResendButton()).toBeDisabled()
+    })
 
-    const link = await expectResetPasswordEmail({ recipient: email, request })
-    await page.goto(link.toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await expect(page).toHaveURL(
-      (url) => url.pathname === ROUTES.AUTH.RESET_PASSWORD && url.searchParams.get("redirect") === ROUTES.APP.SETTINGS.INDEX,
-    )
-    await authPage.waitForAppReady()
-    await page.locator("#reset-password-password").fill(NEW_PASSWORD)
-    await authPage.resetPasswordSubmitButton().click()
+    await test.step("choose a new password through the link", async () => {
+      const link = await expectResetPasswordEmail({ recipient: email, request })
+      await page.goto(link.toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+      await expect(page).toHaveURL(
+        (url) => url.pathname === ROUTES.AUTH.RESET_PASSWORD && url.searchParams.get("redirect") === ROUTES.APP.SETTINGS.INDEX,
+      )
+      await authPage.waitForAppReady()
+      await page.locator("#reset-password-password").fill(NEW_PASSWORD)
+      await authPage.resetPasswordSubmitButton().click()
+    })
 
-    await expect(page).toHaveURL(`${ROUTES.AUTH.SIGN_IN}?redirect=${encodeURIComponent(ROUTES.APP.SETTINGS.INDEX)}`)
-    await authPage.waitForAppReady()
-    await authPage.emailField().fill(email)
-    await authPage.passwordField().fill(NEW_PASSWORD)
-    await authPage.signInSubmitButton().click()
-    await expect(page).toHaveURL(ROUTES.APP.SETTINGS.INDEX)
+    await test.step("sign in with it and return to the page that asked for the sign-in", async () => {
+      await expect(page).toHaveURL(`${ROUTES.AUTH.SIGN_IN}?redirect=${encodeURIComponent(ROUTES.APP.SETTINGS.INDEX)}`)
+      await authPage.waitForAppReady()
+      await authPage.emailField().fill(email)
+      await authPage.passwordField().fill(NEW_PASSWORD)
+      await authPage.signInSubmitButton().click()
+      await expect(page).toHaveURL(ROUTES.APP.SETTINGS.INDEX)
+    })
   })
 
   test("lists GitHub first and marks the way the visitor signed in last time", async ({ appPage, authPage, page }) => {
@@ -207,7 +220,7 @@ test.describe("signing in again", () => {
     await expect(page).toHaveURL("/app")
     await appPage.waitForAppReady()
     const cookies = await page.context().cookies()
-    expect(cookies.find(({ name }) => name === LAST_LOGIN_METHOD_COOKIE)?.value).toBe(LOGIN_METHOD.EMAIL)
+    expect(cookies.find(({ name }) => name === AUTH.LAST_LOGIN_METHOD_COOKIE)?.value).toBe(AUTH.LOGIN_METHOD.EMAIL)
 
     await page.getByRole("button", { exact: true, name: "Sign out" }).click()
     await expect(page).toHaveURL(ROUTES.AUTH.SIGN_IN)
@@ -221,7 +234,9 @@ test.describe("signing in again", () => {
     await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL("/app")
     await appPage.waitForAppReady()
-    await context.addCookies([{ httpOnly: true, name: `${APP_SLUG}.session_token`, sameSite: "Lax", url: origin, value: "ended" }])
+    await context.addCookies([
+      { httpOnly: true, name: `${APP_SLUG}.session_token`, sameSite: HTTP.SAME_SITE.LAX, url: origin, value: "ended" },
+    ])
 
     await page.goto(ROUTES.APP.SETTINGS.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
@@ -239,37 +254,41 @@ test.describe("signing in again", () => {
       landingPage,
       page,
     }) => {
-      const workspace = account.role === ROLE_CODES.ADMIN ? ROUTES.ADMIN.INDEX : ROUTES.APP.INDEX
+      const workspace = account.role === AUTH.ROLE.ADMIN ? ROUTES.ADMIN.INDEX : ROUTES.APP.INDEX
       await page.setViewportSize(DESKTOP_VIEWPORT)
       await authPage.signIn(account.email)
       await expect(page).toHaveURL(workspace)
 
-      await landingPage.goto()
-      await appPage.waitForAppReady()
-      const header = page.getByRole("navigation", { name: navigationMessages.ariaLabel })
-      const accountLink = header.getByRole("link", { exact: true, name: navigationAuthMessages.header.account })
-      await expect(accountLink).toHaveAttribute("href", workspace)
-      await expect(header.getByRole("link", { exact: true, name: navigationAuthMessages.header.signIn })).toHaveCount(0)
-      const footer = page.getByRole("contentinfo")
-      await expect(footer.getByRole("link", { exact: true, name: navigationAuthMessages.footer.account })).toHaveAttribute(
-        "href",
-        workspace,
-      )
-      await expect(footer.getByRole("link", { exact: true, name: navigationAuthMessages.footer.signIn })).toHaveCount(0)
-      await accountLink.click()
-      await expect(page).toHaveURL(workspace)
-      await appPage.waitForAppReady()
+      await test.step("on a desktop, the header and the footer lead there instead of to sign-in", async () => {
+        await landingPage.goto()
+        await appPage.waitForAppReady()
+        const header = page.getByRole("navigation", { name: navigationMessages.ariaLabel })
+        const accountLink = header.getByRole("link", { exact: true, name: navigationAuthMessages.header.account })
+        await expect(accountLink).toHaveAttribute("href", workspace)
+        await expect(header.getByRole("link", { exact: true, name: navigationAuthMessages.header.signIn })).toHaveCount(0)
+        const footer = page.getByRole("contentinfo")
+        await expect(footer.getByRole("link", { exact: true, name: navigationAuthMessages.footer.account })).toHaveAttribute(
+          "href",
+          workspace,
+        )
+        await expect(footer.getByRole("link", { exact: true, name: navigationAuthMessages.footer.signIn })).toHaveCount(0)
+        await accountLink.click()
+        await expect(page).toHaveURL(workspace)
+        await appPage.waitForAppReady()
+      })
 
-      await page.setViewportSize(PHONE_VIEWPORT)
-      await landingPage.goto(POLISH_PREFIX)
-      await appPage.waitForAppReady()
-      await page.getByRole("button", { exact: true, name: polishNavigationMessages.openMenu }).click()
-      const menu = page.getByRole("dialog", { exact: true, name: polishNavigationMessages.menu })
-      const polishAccount = menu.getByRole("link", { exact: true, name: polishNavigationAuthMessages.header.account })
-      await expect(polishAccount).toHaveAttribute("href", `${POLISH_PREFIX}${workspace}`)
-      await expect(menu.getByRole("link", { exact: true, name: polishNavigationAuthMessages.header.signIn })).toHaveCount(0)
-      await polishAccount.click()
-      await expect(page).toHaveURL(`${POLISH_PREFIX}${workspace}`)
+      await test.step("on a phone, the mobile menu does so too, in Polish", async () => {
+        await page.setViewportSize(PHONE_VIEWPORT)
+        await landingPage.goto(POLISH_PREFIX)
+        await appPage.waitForAppReady()
+        await page.getByRole("button", { exact: true, name: polishNavigationMessages.openMenu }).click()
+        const menu = page.getByRole("dialog", { exact: true, name: polishNavigationMessages.menu })
+        const polishAccount = menu.getByRole("link", { exact: true, name: polishNavigationAuthMessages.header.account })
+        await expect(polishAccount).toHaveAttribute("href", `${POLISH_PREFIX}${workspace}`)
+        await expect(menu.getByRole("link", { exact: true, name: polishNavigationAuthMessages.header.signIn })).toHaveCount(0)
+        await polishAccount.click()
+        await expect(page).toHaveURL(`${POLISH_PREFIX}${workspace}`)
+      })
     })
   }
 })

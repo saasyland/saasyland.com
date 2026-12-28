@@ -3,8 +3,9 @@ import { env } from "cloudflare:workers"
 import { describe, expect, it } from "vite-plus/test"
 
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { ACCOUNT_EMAIL_PURPOSE } from "~/src/modules/account/account.constants"
+import { ACCOUNT } from "~/src/modules/account/account.constants"
 import { sendPasswordChangedEmail } from "~/src/modules/account/use-cases/send-password-changed-email"
 
 import { getSentEmails } from "~/src/lib/testing/mocks/resend"
@@ -18,8 +19,8 @@ const USER = { email: "ada@example.test", name: "Ada Lovelace" }
 
 describe("password changed email delivery", () => {
   it.each([
-    { callbackURL: "/auth/callback", locale: "en-US", messages: enMessages, path: "" },
-    { callbackURL: "/uk-UA/auth/callback", locale: "uk-UA", messages: ukMessages, path: "/uk-UA" },
+    { callbackURL: "/auth/callback", locale: I18N.SUPPORTED_LOCALE.EN_US, messages: enMessages, path: "" },
+    { callbackURL: "/uk-UA/auth/callback", locale: I18N.SUPPORTED_LOCALE.UK_UA, messages: ukMessages, path: "/uk-UA" },
   ])(
     "tells the account in the locale of $callbackURL, with a way back in and a way out",
     async ({ callbackURL, locale, messages, path }) => {
@@ -33,7 +34,7 @@ describe("password changed email delivery", () => {
         subject: formattedText({ message: messages.subject, values: { appName: APP_NAME } }),
         to: [USER.email],
       })
-      expect(deliveries[0]?.idempotencyKey?.startsWith(`${ACCOUNT_EMAIL_PURPOSE.PASSWORD_CHANGED}/`)).toBe(true)
+      expect(deliveries[0]?.idempotencyKey?.startsWith(`${ACCOUNT.EMAIL_PURPOSE.PASSWORD_CHANGED}/`)).toBe(true)
 
       const html = deliveries[0]?.html
 

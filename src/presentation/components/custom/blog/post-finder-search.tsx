@@ -20,7 +20,7 @@ export const PostFinderSearch = ({ value, ...props }: PostFinderSearchProps): JS
           <SearchIcon aria-hidden className="size-4" />
         </InputGroupAddon>
         <InputGroupInput className="text-body-sm [&::-webkit-search-cancel-button]:hidden" placeholder={t("search")} />
-        {value !== "" && (
+        {Boolean(value) && (
           <InputGroupAddon align="inline-end">
             <InputGroupButton aria-label={t("clearSearch")} size="icon-xs">
               <X aria-hidden />

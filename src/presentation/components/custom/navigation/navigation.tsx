@@ -4,13 +4,11 @@ import { useMatches } from "@tanstack/react-router"
 import { Menu } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { SITE_CONTENT_ID, SITE_HEADER_ID, SITE_MENU_BUTTON_ID } from "~/src/modules/_core/constants/element-ids"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 
-import { useHeaderPreload } from "~/src/hooks/use-header-preload"
-import { useSectionLink } from "~/src/hooks/use-section-link"
-import { useSiteNavigation } from "~/src/hooks/use-site-navigation"
-
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { useHeaderPreload } from "~/src/hooks/site/use-header-preload"
+import { useSectionLink } from "~/src/hooks/site/use-section-link"
+import { useSiteNavigation } from "~/src/hooks/site/use-site-navigation"
 
 import { observeScrollProgress } from "~/src/lib/browser/scroll-progress"
 
@@ -30,9 +28,9 @@ const DIVIDER_CLASS = "mx-2 h-4 aria-[orientation=vertical]:self-center"
 export const Navigation = (): JSX.Element => {
   const t = useTranslations()
   const { header } = useSiteNavigation()
-  const startBuilding = useSectionLink({ hash: MARKETING_SECTION_IDS.PRICING, to: ROUTES.HOME })
+  const startBuilding = useSectionLink({ hash: ELEMENT_IDS.MARKETING_SECTION.PRICING, to: ROUTES.HOME })
   const contentId = useMatches({
-    select: (matches) => matches.map(({ staticData }) => staticData.contentId).findLast(Boolean) ?? SITE_CONTENT_ID,
+    select: (matches) => matches.map(({ staticData }) => staticData.contentId).findLast(Boolean) ?? ELEMENT_IDS.SITE_CONTENT,
   })
   useHeaderPreload(header)
 
@@ -47,7 +45,7 @@ export const Navigation = (): JSX.Element => {
       <LocaleSuggestion />
       <header
         className="fixed inset-x-0 top-locale-banner z-40 border-b border-border bg-background/72 backdrop-blur-xl"
-        id={SITE_HEADER_ID}
+        id={ELEMENT_IDS.SITE_HEADER}
       >
         <nav
           aria-label={t("components.custom.navigation.ariaLabel")}
@@ -77,7 +75,11 @@ export const Navigation = (): JSX.Element => {
             >
               {t("components.custom.navigation.getStarted")}
             </a>
-            <MobileMenuButton aria-label={t("components.custom.navigation.openMenu")} className="lg:hidden" id={SITE_MENU_BUTTON_ID}>
+            <MobileMenuButton
+              aria-label={t("components.custom.navigation.openMenu")}
+              className="lg:hidden"
+              id={ELEMENT_IDS.SITE_MENU_BUTTON}
+            >
               <Menu aria-hidden className="size-4.5" strokeWidth={1.5} />
             </MobileMenuButton>
           </div>

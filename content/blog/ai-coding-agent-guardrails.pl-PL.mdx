@@ -246,8 +246,10 @@ Nasza kontrola wpisów na liście zmian pokazuje krok 4. Przebieg CI pull reques
 export const pullRequestEntryProblems = ({ ref, root = process.cwd() }: { ref: string; root?: string }): string[] => {
   const pullRequest = pullRequestOf(ref)
 
-  if (pullRequest && !existsSync(join(root, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
-    return [`Pull request #${pullRequest} has no changelog entry: add ${CHANGELOG_DIRECTORY}/${pullRequest}.<locale>.mdx in every locale`]
+  if (pullRequest && !existsSync(join(root, FUMADOCS.CHANGELOG.DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
+    return [
+      `Pull request #${pullRequest} has no changelog entry: add ${FUMADOCS.CHANGELOG.DIRECTORY}/${pullRequest}.<locale>.mdx in every locale`,
+    ]
   }
 
   return []
@@ -271,7 +273,7 @@ Kontrole nie są tylko dla kodu. Nasz serwis, dokumentacja i blog istnieją w <R
 
 Audyt spójności z 15 listopada znalazł ścieżki plików i polecenia przetłumaczone na liście dowodów na stronie głównej: `bun run テスト` po japońsku, `src/intégrations/` po francusku i `copertura/copertura-riepilogo.json` po włosku. Przyczyną był kod umieszczony w tekście do tłumaczenia. Pull request #169 przeniósł ścieżki i polecenia do wartości dostarczanych przez kod i sprawił, że kontrola treści odrzuca każde tłumaczenie, które w porównaniu ze stroną angielską dodaje, pomija albo zmienia fragment kodu inline, komponent, link albo wiersz tabeli. Tłumacz, człowiek czy agent, nie może już przetłumaczyć polecenia, bo kontrola porównuje każdy fragment kodu bajt po bajcie.
 
-Następnego dnia #220 zrobił to samo dla formy zwracania się do czytelnika. Każdy język zwraca się do czytelnika w jeden sposób, niemiecki przez `du`, a francuski przez `vous`, a agenci przeskakiwali między formami w obrębie jednej strony. Przed zmianą niemieckie komunikaty używały formalnych `Sie`, `Ihr` i `Ihnen` 363 razy, a niemiecka dokumentacja, wpisy i pozostałe treści 1041 razy; po niej ani razu. Reguła jest teraz w `src/lib/translations/forms-of-address.ts`, razem ze słowami, których dany język nie może używać, a kontrole komunikatów i treści odrzucają każdy tekst, który zawiera któreś z nich. Kontrola znalazła pierwszy prawdziwy przypadek w ciągu godziny, w niemieckim zdaniu z sekcji o rozwiązywaniu problemów, i #222 go naprawił. Musiała się też nauczyć, czego nie może zgłaszać: francuskie „ton” zostaje poza listą, bo to także rzeczownik oznaczający ton.
+Następnego dnia #220 zrobił to samo dla formy zwracania się do czytelnika. Każdy język zwraca się do czytelnika w jeden sposób, niemiecki przez `du`, a francuski przez `vous`, a agenci przeskakiwali między formami w obrębie jednej strony. Przed zmianą niemieckie komunikaty używały formalnych `Sie`, `Ihr` i `Ihnen` 363 razy, a niemiecka dokumentacja, wpisy i pozostałe treści 1041 razy; po niej ani razu. Reguła jest teraz w `src/modules/_core/constants/forms-of-address.ts`, razem ze słowami, których dany język nie może używać, a kontrole komunikatów i treści odrzucają każdy tekst, który zawiera któreś z nich. Kontrola znalazła pierwszy prawdziwy przypadek w ciągu godziny, w niemieckim zdaniu z sekcji o rozwiązywaniu problemów, i #222 go naprawił. Musiała się też nauczyć, czego nie może zgłaszać: francuskie „ton” zostaje poza listą, bo to także rzeczownik oznaczający ton.
 
 ### Przykład z praktyki: bez komentarzy, egzekwowane przez parser
 
@@ -282,8 +284,8 @@ export const isLinkComment = ({
   comment,
   comments,
 }: {
-  readonly comment: CommentSpan
-  readonly comments: readonly CommentSpan[]
+  readonly comment: Lint["commentSpan"]
+  readonly comments: readonly Lint["commentSpan"][]
 }): boolean =>
   comment.line === comment.endLine &&
   commentMessageId(comment.text) === "comment" &&
@@ -322,7 +324,7 @@ Uruchomiliśmy ją z naszą istniejącą konfiguracją na każdym pliku, który 
 
 Drugie odkrycie jest równie ważne: poza tym wierszem lintowany kod nie miał żadnych komentarzy. Przegląd utrzymał regułę. Kosztowało to jednak uwagę recenzenta potrzebną do jej pilnowania, za każdym razem, i właśnie o ten kompromis chodzi w tym artykule.
 
-Reguła lintera wciąż ma dwa martwe punkty. Nie widzi plików, które linter pomija, a u nas są to zestaw testów przeglądarkowych, pliki deklaracji i arkusze stylów, i nie może zgłosić komentarza `/* oxlint-disable */`, który ją wymienia, bo linter najpierw wykonuje dyrektywę. Dlatego `bun run check:comments` parsuje każdy plik TypeScript, JavaScript, CSS i YAML, który śledzi Git, poza linterem, za pomocą oxc dla kodu i PostCSS dla stylów, i zanim ruszy linter, kończy się błędem przy każdym komentarzu poza jednowierszowym linkiem do miejsca, w którym jest uzasadnienie, a w workflow poza tagiem wersji za akcją przypiętą do commita. Pierwsze uruchomienie znalazło jeszcze jeden: wiersz `/// <reference types>` w pliku deklaracji; odwołanie do typów przeniesiono do `types` w `tsconfig.json`.
+Reguła lintera wciąż ma dwa martwe punkty. Nie widzi plików, które linter pomija, a u nas są to pliki deklaracji, projekt filmów i arkusze stylów, i nie może zgłosić komentarza `/* oxlint-disable */`, który ją wymienia, bo linter najpierw wykonuje dyrektywę. Dlatego `bun run check:comments` parsuje każdy plik TypeScript, JavaScript, CSS i YAML, który śledzi Git, poza linterem, za pomocą oxc dla kodu i PostCSS dla stylów, i zanim ruszy linter, kończy się błędem przy każdym komentarzu poza jednowierszowym linkiem do miejsca, w którym jest uzasadnienie, a w workflow poza tagiem wersji za akcją przypiętą do commita. Pierwsze uruchomienie znalazło jeszcze jeden: wiersz `/// <reference types>` w pliku deklaracji; odwołanie do typów przeniesiono do `types` w `tsconfig.json`.
 
 ### Gdy reguła rodzi rytuał, popraw regułę
 
@@ -419,14 +421,42 @@ Ten sam zestaw uruchamia skany dostępności axe w obu motywach kolorystycznych.
 `src/lib/build/verify-build.ts` sprawdza właściwości wyniku builda, których nie widzi żaden test jednostkowy: każda opublikowana strona dokumentacji i każdy wpis zostały prerenderowane, żaden moduł przeznaczony tylko dla serwera nie trafił do skryptu przeglądarki, każdy język ma swój indeks wyszukiwania, a kod, który Worker ładuje przy zimnym starcie, mieści się w budżecie bajtów, bez pakietów, które należą do konkretnych żądań:
 
 ```ts title="src/lib/build/verify-build.ts"
-export const BOOT_CLOSURE_MAX_BYTES = 1_600_000
-const HEAVY_PACKAGE_MODULE = /^\/\/ node_modules\/(?:\.bun\/[^/\n]+\/node_modules\/)?(?<name>drizzle-orm|resend)\//gmu
+const verifyBootClosure = ({ entry, scans, serverChunks }: { entry: string; scans: Scans; serverChunks: readonly string[] }): number => {
+  if (heavyPackagesOf(serverChunks).size === 0) {
+    throw new Error("The Worker holds no module of drizzle-orm or resend, so this check no longer recognises one")
+  }
+
+  const bootClosure = staticClosureOf({ entry, scans })
+  const bootBytes = bytesOf(bootClosure)
+  const bootPackages = heavyPackagesOf(bootClosure)
+
+  refuseAny({
+    found: bootPackages,
+    message: (packages) => `The Worker loads ${packages} on every cold start; import it where a request needs it`,
+  })
+
+  if (bootBytes > PERFORMANCE.BOOT_CLOSURE_MAX_BYTES) {
+    throw new Error(`The Worker loads ${bootBytes} bytes on every cold start, more than BOOT_CLOSURE_MAX_BYTES`)
+  }
+
+  return bootBytes
+}
 ```
 
 Wdrożenie ma własne kontrole. W listopadzie produkcyjny plik środowiskowy wciąż zawierał `AUTH_GOOGLE_CLIENT_ID="[UPDATE]"`, wdrożenie go przesłało, bo odrzucało tylko puste wartości, a logowanie przez Google kończyło się błędem `invalid_client`. Pull request #223 sprawił, że wdrożenie odrzuca wartości zastępcze, zanim zacznie budować: wartość w nawiasach kwadratowych albo jedno z krótkiej listy słów, pisane dowolną wielkością liter.
 
-```ts title="src/lib/deploy/deploy-secrets.ts"
-export const SECRET_PLACEHOLDER_WORDS = ["changeme", "placeholder", "replaceme", "tbd", "todo", "update"] as const
+```ts title="src/modules/_core/constants/deploy-secrets.ts"
+export const DEPLOY_SECRETS = {
+  FILE_MODE: 0o600,
+  PLACEHOLDER: {
+    BRACKETS: [
+      ["[", "]"],
+      ["<", ">"],
+      ["{{", "}}"],
+    ],
+    WORDS: ["changeme", "placeholder", "replaceme", "tbd", "todo", "update"],
+  },
+} as const
 ```
 
 ### Co kontrole odrzuciły przez trzy miesiące

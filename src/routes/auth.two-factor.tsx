@@ -3,16 +3,13 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { authSearchSchema } from "~/src/integrations/better-auth/auth.zod"
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { pageHead } from "~/src/lib/seo/seo"
+import { pageHead } from "~/src/lib/seo/page-head"
 
 import { TwoFactorForm } from "~/src/presentation/components/custom/auth/two-factor-form"
 import { TwoFactorPending } from "~/src/presentation/components/custom/auth/two-factor-pending"
-
-import { ROUTES } from "~/src/routes"
 
 const TwoFactorPage = (): JSX.Element => {
   const t = useTranslations("pages.auth.two-factor")
@@ -29,23 +26,11 @@ const TwoFactorPage = (): JSX.Element => {
   )
 }
 
-const NAMESPACE = "pages.auth.two-factor"
-
 export const Route = createFileRoute("/auth/two-factor")({
-  validateSearch: authSearchSchema,
+  validateSearch: authZodSchemas.authSearch,
   component: TwoFactorPage,
 
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-
-    return { locale, metadata }
-  },
-
-  head: pageHead(ROUTES.AUTH.TWO_FACTOR),
+  head: pageHead,
   pendingComponent: TwoFactorPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.AUTH.TWO_FACTOR },
 })

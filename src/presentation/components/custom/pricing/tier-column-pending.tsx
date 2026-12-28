@@ -2,17 +2,16 @@ import type { JSX } from "react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import type { LicenseTier } from "~/src/modules/license/license.constants"
-
-import { FEATURED_TIER } from "~/src/data/license"
+import { PRICING } from "~/src/modules/_core/constants/pricing"
+import type { License } from "~/src/modules/license/license.types"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { TextLinesPending } from "~/src/presentation/components/custom/app/text-lines-pending"
 import { TierFeaturesPending } from "~/src/presentation/components/custom/pricing/tier-features-pending"
 
-export const TierColumnPending = ({ tier }: Readonly<{ tier: LicenseTier }>): JSX.Element => {
-  const isFeatured = tier === FEATURED_TIER
+export const TierColumnPending = ({ tier }: Readonly<{ tier: License["select"]["tier"] }>): JSX.Element => {
+  const isFeatured = tier === PRICING.FEATURED_TIER
 
   return (
     <div

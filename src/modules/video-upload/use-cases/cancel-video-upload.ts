@@ -6,15 +6,15 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { foundRow } from "~/src/modules/_core/utils/rows"
-import { VIDEO_UPLOAD_MUTATION_KEYS } from "~/src/modules/video-upload/video-upload.constants"
-import { removeUploadObjects } from "~/src/modules/video-upload/video-upload.objects"
+import { VIDEO_UPLOAD } from "~/src/modules/video-upload/video-upload.constants"
 import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
+import { removeUploadObjects } from "~/src/modules/video-upload/video-upload.server"
 import type { VideoUpload } from "~/src/modules/video-upload/video-upload.types"
 import { videoUploadZodSchemas } from "~/src/modules/video-upload/video-upload.zod"
 
 export const cancelVideoUpload = createServerFn({ method: "POST" })
   .middleware([authorized({ course: ["update"] })])
-  .validator((input: VideoUpload["cancelVideoUpload"]) => videoUploadZodSchemas.cancelVideoUpload.parse(input))
+  .validator((input: VideoUpload["uploadIdInput"]) => videoUploadZodSchemas.uploadIdInput.parse(input))
   .handler(async ({ data: { uploadId } }) => {
     const row = foundRow(
       await db.delete(videoUpload).where(eq(videoUpload.id, uploadId)).returning({
@@ -31,6 +31,6 @@ export const cancelVideoUpload = createServerFn({ method: "POST" })
   })
 
 export const cancelVideoUploadMutation = mutationOptions({
-  mutationFn: (data: VideoUpload["cancelVideoUpload"]) => cancelVideoUpload({ data }),
-  mutationKey: VIDEO_UPLOAD_MUTATION_KEYS.CANCEL,
+  mutationFn: (data: VideoUpload["uploadIdInput"]) => cancelVideoUpload({ data }),
+  mutationKey: VIDEO_UPLOAD.MUTATION_KEYS.CANCEL,
 })

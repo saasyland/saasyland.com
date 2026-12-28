@@ -4,7 +4,7 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { LICENSE_STATUS } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 
 import { ROUTES } from "~/src/routes"
@@ -24,7 +24,7 @@ export const LicenseDeletionNotice = (): JSX.Element | undefined => {
 
   const { license } = useSuspenseQuery(currentLicenseQuery).data
 
-  if (license?.status === LICENSE_STATUS.ACTIVE) {
+  if (license?.status === LICENSE.STATUS.ACTIVE) {
     return <li>{t.rich("pages.license.deletion", { ...NOTICE_TAGS, tier: t(`components.custom.pricing.tiers.${license.tier}.name`) })}</li>
   }
 }

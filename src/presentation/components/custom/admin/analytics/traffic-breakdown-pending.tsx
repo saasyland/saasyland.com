@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { TRAFFIC_BREAKDOWNS } from "~/src/data/admin-analytics"
+import { ANALYTICS } from "~/src/modules/_core/constants/analytics"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
@@ -17,7 +17,7 @@ const COLUMNS = [
 export const TrafficBreakdownPending = (): JSX.Element => (
   <div className="flex flex-col gap-2">
     <div className="flex h-8 w-fit gap-1 rounded-md bg-muted p-0.75">
-      {TRAFFIC_BREAKDOWNS.map((breakdown) => (
+      {ANALYTICS.TRAFFIC.BREAKDOWNS.map((breakdown) => (
         <Skeleton className="h-full w-20 rounded-sm" key={breakdown} />
       ))}
     </div>

@@ -3,12 +3,14 @@ import { type JSX, useId } from "react"
 import { MailWarning } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+
+import type { User } from "~/src/modules/user/user.types"
 
 import { EmailVerificationActions } from "~/src/presentation/components/custom/app/email-verification-actions"
 import { ADDRESS_TAGS } from "~/src/presentation/components/custom/auth/address-tags"
 
-export const EmailVerificationRequest = ({ email }: { readonly email: string }): JSX.Element => {
+export const EmailVerificationRequest = ({ email }: { readonly email: User["select"]["email"] }): JSX.Element => {
   const t = useTranslations("components.custom.email-verification-banner")
   const headingId = useId()
 
@@ -29,7 +31,7 @@ export const EmailVerificationRequest = ({ email }: { readonly email: string }):
             {t("title")}
           </h2>
           <p className="max-w-[68ch] text-body-sm text-pretty text-muted-foreground">
-            {t.rich("body", { ...ADDRESS_TAGS, email, hours: EMAIL_LINK_LIFETIME_HOURS })}
+            {t.rich("body", { ...ADDRESS_TAGS, email, hours: AUTH.EMAIL_LINK_LIFETIME_HOURS })}
           </p>
         </div>
         <EmailVerificationActions email={email} />

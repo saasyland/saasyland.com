@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
 
 import { present } from "~/src/lib/testing/lib/present"
 
@@ -15,11 +15,11 @@ const renderScript = (data: Record<string, unknown>) => {
   return script
 }
 
-describe("StructuredData", () => {
+describe(StructuredData, () => {
   it("renders the JSON-LD in a script of its own type, with the attributes it is given", () => {
     const script = renderScript({ "@type": "WebSite", name: "SaaSy Land" })
 
-    expect(script).toHaveAttribute("type", CONTENT_TYPE.LD_JSON)
+    expect(script).toHaveAttribute("type", HTTP.CONTENT_TYPE.LD_JSON)
     expect(script).toHaveAttribute("data-slot", "offers")
     expect(JSON.parse(script.textContent)).toStrictEqual({ "@type": "WebSite", name: "SaaSy Land" })
   })

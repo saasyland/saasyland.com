@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { MILLISECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
-import { POSTER_VARIANTS } from "~/src/modules/video/video.constants"
+import { TIME } from "~/src/modules/_core/constants/time"
+import { VIDEO } from "~/src/modules/video/video.constants"
 import {
-  type SourceVideo,
   encodeArguments,
   parseProbe,
   planRenditions,
@@ -14,17 +13,18 @@ import {
   storyboardArguments,
   storyboardTrack,
 } from "~/src/modules/video/video.encoding"
+import type { Video } from "~/src/modules/video/video.types"
 
-const FULL_HD: SourceVideo = { durationMs: 754_000, hasAudio: true, height: 1080, width: 1920 }
-const RETINA: SourceVideo = { durationMs: MILLISECONDS_PER_HOUR, hasAudio: true, height: 2160, width: 3840 }
-const TALL_SCREEN: SourceVideo = { durationMs: 10_000, hasAudio: false, height: 1000, width: 1600 }
-const PORTRAIT: SourceVideo = { durationMs: 30_000, hasAudio: true, height: 1920, width: 1080 }
-const TINY: SourceVideo = { durationMs: 1500, hasAudio: false, height: 181, width: 321 }
+const FULL_HD: Video["source"] = { durationMs: 754_000, hasAudio: true, height: 1080, width: 1920 }
+const RETINA: Video["source"] = { durationMs: TIME.MILLISECONDS_PER_HOUR, hasAudio: true, height: 2160, width: 3840 }
+const TALL_SCREEN: Video["source"] = { durationMs: 10_000, hasAudio: false, height: 1000, width: 1600 }
+const PORTRAIT: Video["source"] = { durationMs: 30_000, hasAudio: true, height: 1920, width: 1080 }
+const TINY: Video["source"] = { durationMs: 1500, hasAudio: false, height: 181, width: 321 }
 
 const valueAfter = ({ args, flag }: { readonly args: readonly string[]; readonly flag: string }): string | undefined =>
   args[args.indexOf(flag) + 1]
 
-describe("parseProbe", () => {
+describe(parseProbe, () => {
   it("reads duration, size and whether there is sound", () => {
     const output = JSON.stringify({
       format: { duration: "754.0205" },
@@ -54,7 +54,7 @@ describe("parseProbe", () => {
   })
 })
 
-describe("planRenditions", () => {
+describe(planRenditions, () => {
   it("keeps the source height on top and adds the standard steps below it", () => {
     expect(planRenditions(FULL_HD).map(({ height, name, width }) => ({ height, name, width }))).toStrictEqual([
       { height: 1080, name: "1080p", width: 1920 },
@@ -79,7 +79,7 @@ describe("planRenditions", () => {
   })
 })
 
-describe("encodeArguments", () => {
+describe(encodeArguments, () => {
   it("encodes every rendition and one shared audio track into fMP4 HLS", () => {
     const renditions = planRenditions(FULL_HD)
     const args = encodeArguments({ input: "in.mp4", output: "/out", renditions, source: FULL_HD })
@@ -106,7 +106,7 @@ describe("encodeArguments", () => {
   })
 })
 
-describe("posters", () => {
+describe("the posters of a video", () => {
   it("extracts a full-size frame a tenth of the way in", () => {
     expect(posterFrameArguments({ frame: "/work/poster.png", input: "in.mp4", source: FULL_HD })).toStrictEqual([
       "-hide_banner",
@@ -124,14 +124,14 @@ describe("posters", () => {
   })
 
   it("publishes the poster at the widths the player offers", () => {
-    expect(POSTER_VARIANTS).toStrictEqual([
+    expect(VIDEO.POSTER.VARIANTS).toStrictEqual([
       { file: "poster.webp", width: 1920 },
       { file: "poster-960.webp", width: 960 },
     ])
   })
 })
 
-describe("storyboard", () => {
+describe("the storyboard of a video", () => {
   it("samples every two seconds for short videos", () => {
     expect(planStoryboard(TALL_SCREEN)).toStrictEqual({
       columns: 5,

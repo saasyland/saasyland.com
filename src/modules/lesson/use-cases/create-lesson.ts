@@ -10,7 +10,7 @@ import { saveUnique } from "~/src/integrations/drizzle-orm/drizzle.errors"
 import { nextPosition } from "~/src/modules/_core/utils/ordering"
 import { foundRow } from "~/src/modules/_core/utils/rows"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
-import { LESSON_MUTATION_KEYS } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
@@ -34,5 +34,5 @@ export const createLesson = createServerFn({ method: "POST" })
 
 export const createLessonMutation = mutationOptions({
   mutationFn: (data: Lesson["createLesson"]) => createLesson({ data }),
-  mutationKey: LESSON_MUTATION_KEYS.CREATE,
+  mutationKey: LESSON.MUTATION_KEYS.CREATE,
 })

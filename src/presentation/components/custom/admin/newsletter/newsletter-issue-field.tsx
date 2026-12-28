@@ -2,10 +2,13 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { type StringField, fieldErrorMessage, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { fieldErrorMessage, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
+import type { Form } from "~/src/integrations/tanstack-form/form.types"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { NEWSLETTER_ISSUE_VALIDATION_PARAMS, type NewsletterIssueText } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
+import { NEWSLETTER_ISSUE } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
+import type { NewsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.types"
 
 import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
 
@@ -13,9 +16,9 @@ import { NewsletterIssueControl } from "~/src/presentation/components/custom/adm
 import { ValidationFieldError } from "~/src/presentation/components/custom/feedback/validation-field-error"
 
 interface NewsletterIssueFieldProps {
-  readonly field: StringField
-  readonly locale: SupportedLocale
-  readonly text: NewsletterIssueText
+  readonly field: Form["stringField"]
+  readonly locale: I18n["locale"]
+  readonly text: NewsletterIssue["text"]
 }
 
 export const NewsletterIssueField = ({ field, locale, text }: NewsletterIssueFieldProps): JSX.Element => {
@@ -34,8 +37,8 @@ export const NewsletterIssueField = ({ field, locale, text }: NewsletterIssueFie
         <ValidationFieldError
           id={`${id}-error`}
           message={fieldErrorMessage(field.state.meta.errors)}
-          namespace="newsletter-issue.validations"
-          params={NEWSLETTER_ISSUE_VALIDATION_PARAMS}
+          namespace={NAMESPACES.NEWSLETTER_ISSUE.VALIDATIONS}
+          values={NEWSLETTER_ISSUE.LIMITS}
         />
       )}
     </Field>

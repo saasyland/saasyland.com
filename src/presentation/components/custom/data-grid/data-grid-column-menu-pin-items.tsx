@@ -5,11 +5,10 @@ import { PanelLeft, PanelRight, PinOff } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { columnLabel } from "~/src/integrations/tanstack-table/table.columns"
-import { DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
-import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
-import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
-import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
+import { useDataGridTable } from "~/src/hooks/data-grid/use-data-grid-table"
 
 import { DropdownMenuGroup, DropdownMenuItem } from "~/src/presentation/components/shadcn/dropdown-menu"
 
@@ -19,7 +18,7 @@ const PIN_ACTION = {
   UNPIN: "unpin",
 } as const
 
-export const DataGridColumnMenuPinItems = ({ column }: { readonly column: Column<DataGridFeatures, DataGridRow> }): JSX.Element => {
+export const DataGridColumnMenuPinItems = ({ column }: { readonly column: Column<Table["features"], Table["row"]> }): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.column")
   const {
     meta: { announce },
@@ -31,9 +30,9 @@ export const DataGridColumnMenuPinItems = ({ column }: { readonly column: Column
     <DropdownMenuGroup>
       <DropdownMenuItem
         id={PIN_ACTION.START}
-        isDisabled={pinned === DATA_GRID_PIN.START}
+        isDisabled={pinned === TABLE.PIN.START}
         onAction={() => {
-          column.pin(DATA_GRID_PIN.START)
+          column.pin(TABLE.PIN.START)
           announce(t("pinnedStart", { column: label }))
         }}
         textValue={t("pinStart")}
@@ -43,9 +42,9 @@ export const DataGridColumnMenuPinItems = ({ column }: { readonly column: Column
       </DropdownMenuItem>
       <DropdownMenuItem
         id={PIN_ACTION.END}
-        isDisabled={pinned === DATA_GRID_PIN.END}
+        isDisabled={pinned === TABLE.PIN.END}
         onAction={() => {
-          column.pin(DATA_GRID_PIN.END)
+          column.pin(TABLE.PIN.END)
           announce(t("pinnedEnd", { column: label }))
         }}
         textValue={t("pinEnd")}

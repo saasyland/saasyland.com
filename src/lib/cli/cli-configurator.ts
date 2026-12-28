@@ -1,30 +1,13 @@
 import { CHOICE, STACK_CHOICES, type STACK_EXTRAS, type Stack, isOptionAvailable, isOptionVisible, optionCoverage } from "@saasyland/stack"
 
-import { CLI_TEMPLATE_SUPPORT } from "~/src/data/cli"
+import { CLI } from "~/src/modules/_core/constants/cli"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 
 import { cliArrivingWith, cliGeneratedAnswers } from "~/src/lib/cli/cli"
 
 type StackExtra = (typeof STACK_EXTRAS)[number]
 
-export interface CliOptionGroup {
-  readonly id: string
-  readonly options: readonly Stack["option"][]
-  readonly shared: readonly Stack["option"][]
-}
-
-export interface CliArrivingOption {
-  readonly arrivesWith: readonly Stack["answer"][]
-  readonly option: Stack["option"]
-}
-
-export interface CliOptionState {
-  readonly describedBy: string
-  readonly isComing: boolean
-  readonly isDisabled: boolean
-  readonly isRuledOut: boolean
-}
-
-const GENERATED_EXTRAS = new Set<string>(CLI_TEMPLATE_SUPPORT.extras)
+const GENERATED_EXTRAS = new Set<string>(CLI.TEMPLATE_SUPPORT.extras)
 
 const LISTED_UNDER: Readonly<Record<string, string>> = { [CHOICE.FRAMEWORK]: CHOICE.LIBRARY }
 
@@ -35,8 +18,6 @@ export const keepCliExtras = ({
   readonly answers: Stack["partialAnswers"]
   readonly extras: readonly StackExtra[]
 }): readonly StackExtra[] => extras.filter((extra) => GENERATED_EXTRAS.has(extra.id) && isOptionAvailable(extra, answers))
-
-export const cliComingMarkId = (comingId: string): string => `${comingId}-mark`
 
 export const cliParentChoice = (choiceId: string): Stack["choice"] | undefined =>
   STACK_CHOICES.find((choice) => choice.id === LISTED_UNDER[choiceId])
@@ -59,7 +40,11 @@ export const cliOptionGroups = ({
 }: {
   readonly options: readonly Stack["option"][]
   readonly parent: Stack["choice"]
-}): readonly CliOptionGroup[] =>
+}): readonly {
+  readonly id: string
+  readonly options: readonly Stack["option"][]
+  readonly shared: readonly Stack["option"][]
+}[] =>
   parent.options.map(({ id }, index) => {
     const earlier = parent.options.slice(0, index).map((option) => option.id)
     const members = options.filter((option) => isListedUnder({ option, parent, parentOptionIds: [id] }))
@@ -77,7 +62,10 @@ export const cliArrivingOptions = ({
 }: {
   readonly choiceId: string
   readonly options: readonly Stack["option"][]
-}): readonly CliArrivingOption[] =>
+}): readonly {
+  readonly arrivesWith: readonly Stack["answer"][]
+  readonly option: Stack["option"]
+}[] =>
   options
     .map((option) => ({ arrivesWith: cliArrivingWith([choiceId, option.id]), option }))
     .filter(({ arrivesWith }) => arrivesWith.length > 0)
@@ -85,19 +73,26 @@ export const cliArrivingOptions = ({
 export const cliOptionState = ({
   answers,
   choiceId,
-  ids,
   option,
 }: {
   readonly answers: Stack["partialAnswers"]
   readonly choiceId: string
-  readonly ids: { readonly arriving: string; readonly coming: string; readonly note: string }
   readonly option: Stack["option"]
-}): CliOptionState => {
+}): {
+  readonly describedBy: string
+  readonly isComing: boolean
+  readonly isDisabled: boolean
+  readonly isRuledOut: boolean
+} => {
   const isComing = !cliGeneratedAnswers(choiceId).some(([, optionId]) => optionId === option.id)
-  const isArriving = "arriving" in optionCoverage(CLI_TEMPLATE_SUPPORT, answers, [choiceId, option.id])
+  const isArriving = "arriving" in optionCoverage(CLI.TEMPLATE_SUPPORT, answers, [choiceId, option.id])
   const isHidden = !isOptionVisible(option, answers)
   const isRuledOut = !isOptionAvailable(option, answers) || (isHidden && !cliParentChoice(choiceId))
-  const describedBy = [isComing && ids.coming, isArriving && ids.arriving, (isRuledOut || isHidden) && ids.note]
+  const describedBy = [
+    isComing && ELEMENT_IDS.CLI_COMING,
+    isArriving && `${ELEMENT_IDS.CLI_ARRIVING}-${choiceId}-${option.id}`,
+    (isRuledOut || isHidden) && `${ELEMENT_IDS.CLI_NOTE}-${choiceId}`,
+  ]
     .filter((id) => typeof id === "string")
     .join(" ")
 

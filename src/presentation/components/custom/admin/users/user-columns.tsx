@@ -3,13 +3,14 @@ import { useMemo } from "react"
 import { createColumnHelper } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
-import { ROLE_VALUES, isRole } from "~/src/integrations/better-auth/auth.access"
-import { ACTIONS_COLUMN_ID, DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
-import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
-import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
+import { isRole } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
-import { FLAG_FILTERS } from "~/src/modules/_core/constants/pagination"
-import { TIMEZONE_CODES, USER_STATUSES } from "~/src/modules/user/user.constants"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
+import { TIMEZONES } from "~/src/modules/_core/constants/timezone"
+import { USER } from "~/src/modules/user/user.constants"
 import type { User } from "~/src/modules/user/user.types"
 import { getUserStatus } from "~/src/modules/user/user.utils"
 
@@ -24,18 +25,16 @@ import { DataGridDateTimeCell } from "~/src/presentation/components/custom/data-
 
 import { USER_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/users"
 
-type AdminUser = User["select"]
-
 export const USER_GRID_ID = "users"
 
-const columnHelper = createColumnHelper<DataGridFeatures, AdminUser>()
+const columnHelper = createColumnHelper<Table["features"], User["select"]>()
 
-export const useUserColumns = (): DataGridColumn<AdminUser>[] => {
+export const useUserColumns = (): Table<User["select"]>["columnDef"][] => {
   const t = useTranslations()
 
   return useMemo(() => {
     const flag = (value: boolean): string => (value ? t("pages.admin.users.table.booleans.yes") : t("pages.admin.users.table.booleans.no"))
-    const flagOptions = FLAG_FILTERS.map((value) => ({ label: t(`pages.admin.users.table.booleans.${value}`), value }))
+    const flagOptions = PAGINATION.FLAG_FILTERS.map((value) => ({ label: t(`pages.admin.users.table.booleans.${value}`), value }))
 
     return columnHelper.columns([
       columnHelper.accessor("name", {
@@ -51,7 +50,7 @@ export const useUserColumns = (): DataGridColumn<AdminUser>[] => {
 
         header: t("pages.admin.users.table.headers.user"),
         id: "user",
-        meta: { export: accountText, filter: { kind: DATA_GRID_FILTER.TEXT }, pinned: DATA_GRID_PIN.START },
+        meta: { export: accountText, filter: { kind: TABLE.FILTER.TEXT }, pinned: TABLE.PIN.START },
         size: USER_COLUMN_SIZES.user,
       }),
       columnHelper.accessor("role", {
@@ -61,8 +60,8 @@ export const useUserColumns = (): DataGridColumn<AdminUser>[] => {
           export: ({ role }) => (isRole(role) ? t(`pages.admin.users.filters.role.options.${role}`) : role),
 
           filter: {
-            kind: DATA_GRID_FILTER.MULTI_SELECT,
-            options: ROLE_VALUES.map((value) => ({ label: t(`pages.admin.users.filters.role.options.${value}`), value })),
+            kind: TABLE.FILTER.MULTI_SELECT,
+            options: AUTH.ROLES.map((value) => ({ label: t(`pages.admin.users.filters.role.options.${value}`), value })),
           },
         },
         size: USER_COLUMN_SIZES.role,
@@ -75,8 +74,8 @@ export const useUserColumns = (): DataGridColumn<AdminUser>[] => {
           export: (row) => t(`components.custom.user-status-badge.${getUserStatus(row)}`),
 
           filter: {
-            kind: DATA_GRID_FILTER.MULTI_SELECT,
-            options: USER_STATUSES.map((value) => ({ label: t(`components.custom.user-status-badge.${value}`), value })),
+            kind: TABLE.FILTER.MULTI_SELECT,
+            options: USER.STATUSES.map((value) => ({ label: t(`components.custom.user-status-badge.${value}`), value })),
           },
         },
         size: USER_COLUMN_SIZES.status,
@@ -84,7 +83,7 @@ export const useUserColumns = (): DataGridColumn<AdminUser>[] => {
       columnHelper.accessor("emailVerified", {
         cell: ({ getValue }) => <UserBooleanCell value={getValue()} />,
         header: t("pages.admin.users.table.headers.emailVerified"),
-        meta: { export: ({ emailVerified }) => flag(emailVerified), filter: { kind: DATA_GRID_FILTER.SELECT, options: flagOptions } },
+        meta: { export: ({ emailVerified }) => flag(emailVerified), filter: { kind: TABLE.FILTER.SELECT, options: flagOptions } },
         size: USER_COLUMN_SIZES.emailVerified,
       }),
       columnHelper.accessor("twoFactorEnabled", {
@@ -92,7 +91,7 @@ export const useUserColumns = (): DataGridColumn<AdminUser>[] => {
         header: t("pages.admin.users.table.headers.twoFactorEnabled"),
         meta: {
           export: ({ twoFactorEnabled }) => flag(twoFactorEnabled),
-          filter: { kind: DATA_GRID_FILTER.SELECT, options: flagOptions },
+          filter: { kind: TABLE.FILTER.SELECT, options: flagOptions },
           hidden: true,
         },
         size: USER_COLUMN_SIZES.twoFactorEnabled,
@@ -101,7 +100,7 @@ export const useUserColumns = (): DataGridColumn<AdminUser>[] => {
         cell: ({ getValue }) => <span className="text-sm text-muted-foreground">{getValue()}</span>,
         header: t("pages.admin.users.table.headers.timezone"),
         meta: {
-          filter: { kind: DATA_GRID_FILTER.MULTI_SELECT, options: TIMEZONE_CODES.map((value) => ({ label: value, value })) },
+          filter: { kind: TABLE.FILTER.MULTI_SELECT, options: TIMEZONES.map(({ iana }) => ({ label: iana, value: iana })) },
           hidden: true,
         },
         size: USER_COLUMN_SIZES.timezone,
@@ -109,16 +108,16 @@ export const useUserColumns = (): DataGridColumn<AdminUser>[] => {
       columnHelper.accessor("createdAt", {
         cell: ({ getValue }) => <DataGridDateTimeCell date={getValue()} />,
         header: t("pages.admin.users.table.headers.createdAt"),
-        meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE } },
+        meta: { filter: { kind: TABLE.FILTER.DATE_RANGE } },
         size: USER_COLUMN_SIZES.createdAt,
       }),
       columnHelper.accessor("updatedAt", {
         cell: ({ getValue }) => <DataGridDateTimeCell date={getValue()} />,
         header: t("pages.admin.users.table.headers.updatedAt"),
-        meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE }, hidden: true },
+        meta: { filter: { kind: TABLE.FILTER.DATE_RANGE }, hidden: true },
         size: USER_COLUMN_SIZES.updatedAt,
       }),
-      columnHelper.display({ cell: ({ row }) => <UserActions user={row.original} />, id: ACTIONS_COLUMN_ID }),
+      columnHelper.display({ cell: ({ row }) => <UserActions user={row.original} />, id: TABLE.ACTIONS_COLUMN_ID }),
     ])
   }, [t])
 }

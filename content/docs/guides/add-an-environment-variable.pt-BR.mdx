@@ -16,7 +16,7 @@ O navegador não recebe nenhum deles. Um valor de que o cliente precisa é devol
 
 ## 2. Declare-a
 
-Adicione um segredo a `SECRETS` em `cloudflare.config.ts`, no seu lugar alfabético. Uma pessoa revisa toda alteração nesse arquivo ([Permissões e revisão humana](/docs/agents/human-review)):
+Adicione um segredo aos bindings em `cloudflare.config.ts`, no seu lugar alfabético. Uma pessoa revisa toda alteração nesse arquivo ([Permissões e revisão humana](/docs/agents/human-review)):
 
 ```ts title="cloudflare.config.ts"
   RESEND_API_KEY: bindings.secret(),

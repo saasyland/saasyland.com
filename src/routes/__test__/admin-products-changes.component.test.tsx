@@ -1,49 +1,32 @@
 import { screen, waitFor, within } from "@testing-library/react"
-import userEvent from "@testing-library/user-event"
+import type userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { POLAR_PRODUCTS_QUERY_KEY, POLAR_PRODUCT_STATUS, POLAR_PRODUCT_VISIBILITY } from "~/src/integrations/polar/polar.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 import {
-  type PolarCatalogueProduct,
-  type archivePolarProductMutation,
-  type createPolarProductMutation,
+  archivePolarProductMutation,
+  createPolarProductMutation,
   polarProductsQuery,
-  type updatePolarProductMutation,
+  updatePolarProductMutation,
 } from "~/src/integrations/polar/polar.products"
 import { formattedText, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sales"
 
-import { Route as ProductsRoute } from "~/src/routes/admin.products.index"
-
 import { fill } from "~/src/lib/testing/lib/fill"
+import { renderPage } from "~/src/lib/testing/render/page"
 
-import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
-import { adminPolarProduct } from "~/src/presentation/components/custom/admin/products/__test__/products.fixtures"
+import { adminPolarProduct } from "~/src/presentation/components/custom/admin/products/__test__/fixtures/products"
 
 import errorsMessages from "~/messages/en-US/errors.json"
 import productsMessages from "~/messages/en-US/pages.admin.products.json"
-
-const mutations = vi.hoisted(() => ({
-  archive: vi.fn<NonNullable<typeof archivePolarProductMutation.mutationFn>>(),
-  create: vi.fn<NonNullable<typeof createPolarProductMutation.mutationFn>>(),
-  update: vi.fn<NonNullable<typeof updatePolarProductMutation.mutationFn>>(),
-}))
-
-vi.mock(import("~/src/integrations/polar/polar.products"), async (importOriginal) => {
-  const actual = await importOriginal()
-
-  return {
-    ...actual,
-    archivePolarProductMutation: { ...actual.archivePolarProductMutation, mutationFn: mutations.archive },
-    createPolarProductMutation: { ...actual.createPolarProductMutation, mutationFn: mutations.create },
-    updatePolarProductMutation: { ...actual.updatePolarProductMutation, mutationFn: mutations.update },
-  }
-})
+import { ROUTES } from "~/src/routes"
 
 const { actions, archive, form } = productsMessages
 const { statusLabels } = productsMessages.table
@@ -54,8 +37,8 @@ const PLAN = {
   ...adminPolarProduct({
     id: "prod_plan",
     name: "Team plan",
-    status: POLAR_PRODUCT_STATUS.PRIVATE,
-    visibility: POLAR_PRODUCT_VISIBILITY.PRIVATE,
+    status: POLAR.PRODUCT.STATUS.PRIVATE,
+    visibility: POLAR.PRODUCT.STATUS.PRIVATE,
   }),
   description: undefined,
 }
@@ -63,22 +46,25 @@ const PLAN = {
 const RETIRED = adminPolarProduct({
   id: "prod_retired",
   name: "Retired kit",
-  status: POLAR_PRODUCT_STATUS.ARCHIVED,
-  visibility: POLAR_PRODUCT_VISIBILITY.DRAFT,
+  status: POLAR.PRODUCT.STATUS.ARCHIVED,
+  visibility: POLAR.PRODUCT.STATUS.DRAFT,
 })
-
-const PRODUCTS: PolarCatalogueProduct[] = [CORE, PLAN, RETIRED]
 
 type User = ReturnType<typeof userEvent.setup>
 
-const renderProducts = () => {
-  const queryClient = adminQueryClient()
-  queryClient.setQueryData(polarProductsQuery.queryKey, { outcome: READ_OUTCOME.READY, products: PRODUCTS })
-  queryClient.setQueryData(productSalesQuery.queryKey, { products: [] })
-  const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
-  renderAdminPage({ Page: ProductsRoute.options.component, path: "/admin/products", queryClient })
+const renderProducts = async () => {
+  const page = await renderPage({
+    account: { role: AUTH.ROLE.ADMIN },
+    path: ROUTES.ADMIN.PRODUCTS,
 
-  return { invalidateQueries, user: userEvent.setup({ delay: null }) }
+    seed: (queryClient) => {
+      queryClient.setQueryData(polarProductsQuery.queryKey, { outcome: READ_OUTCOME.READY, products: [CORE, PLAN, RETIRED] })
+      queryClient.setQueryData(productSalesQuery.queryKey, { products: [] })
+    },
+  })
+  const invalidateQueries = vi.spyOn(page.queryClient, "invalidateQueries").mockResolvedValue()
+
+  return { ...page, invalidateQueries }
 }
 
 const openMenu = async ({ product, user }: { readonly product: string; readonly user: User }): Promise<HTMLElement> => {
@@ -91,19 +77,6 @@ const openEditor = async ({ product, user }: { readonly product: string; readonl
   await user.click(within(await openMenu({ product, user })).getByRole("menuitem", { name: actions.edit }))
 
   return screen.findByRole("dialog", { name: formattedText({ message: form.editTitle, values: { product } }) })
-}
-
-const replaceText = async ({
-  field,
-  text,
-  user,
-}: {
-  readonly field: HTMLElement
-  readonly text: string
-  readonly user: User
-}): Promise<void> => {
-  await user.clear(field)
-  await fill({ field, text, user })
 }
 
 const chooseStatus = async ({
@@ -120,20 +93,16 @@ const chooseStatus = async ({
 }
 
 beforeEach(() => {
-  mutations.archive.mockReset().mockResolvedValue({ id: PLAN.id })
-  mutations.create.mockReset().mockResolvedValue({ id: "prod_new" })
-  mutations.update.mockReset().mockResolvedValue({ id: PLAN.id })
+  vi.spyOn(archivePolarProductMutation, "mutationFn").mockResolvedValue({ id: PLAN.id })
+  vi.spyOn(createPolarProductMutation, "mutationFn").mockResolvedValue({ id: "prod_new" })
+  vi.spyOn(updatePolarProductMutation, "mutationFn").mockResolvedValue({ id: PLAN.id })
   vi.spyOn(toast, "success").mockReturnValue(0)
   vi.spyOn(toast, "error").mockReturnValue(0)
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
 describe("creating a product", () => {
   it("creates a one-time product in Polar from the page header and refreshes the list", async () => {
-    const { invalidateQueries, user } = renderProducts()
+    const { invalidateQueries, user } = await renderProducts()
 
     await user.click(screen.getByRole("button", { name: actions.new }))
     const dialog = await screen.findByRole("dialog", { name: form.createTitle })
@@ -150,16 +119,16 @@ describe("creating a product", () => {
       expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText({ message: form.created, values: { product: "Course add-on" } }))
     })
 
-    expect(mutations.create).toHaveBeenCalledExactlyOnceWith(
+    expect(createPolarProductMutation.mutationFn).toHaveBeenCalledExactlyOnceWith(
       {
         description: "Lifetime access to one course",
         name: "Course add-on",
         price: 19.5,
-        visibility: POLAR_PRODUCT_VISIBILITY.PRIVATE,
+        visibility: POLAR.PRODUCT.STATUS.PRIVATE,
       },
       expect.anything(),
     )
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: POLAR_PRODUCTS_QUERY_KEY })
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: POLAR.PRODUCT.QUERY_KEY })
 
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull()
@@ -167,7 +136,7 @@ describe("creating a product", () => {
   })
 
   it("takes a price typed with its currency sign, with spell checking off", async () => {
-    const { user } = renderProducts()
+    const { user } = await renderProducts()
 
     await user.click(screen.getByRole("button", { name: actions.new }))
     const dialog = await screen.findByRole("dialog", { name: form.createTitle })
@@ -181,13 +150,16 @@ describe("creating a product", () => {
     await user.click(within(dialog).getByRole("button", { name: form.create }))
 
     await waitFor(() => {
-      expect(mutations.create).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ price: 19.5 }), expect.anything())
+      expect(createPolarProductMutation.mutationFn).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ price: 19.5 }),
+        expect.anything(),
+      )
     })
   })
 
   it("says why Polar refused a new product and keeps the form open", async () => {
-    mutations.create.mockRejectedValueOnce(new AppError(ERROR_CODES.FORBIDDEN))
-    const { user } = renderProducts()
+    vi.spyOn(createPolarProductMutation, "mutationFn").mockRejectedValue(new AppError(ERROR_CODES.FORBIDDEN))
+    const { user } = await renderProducts()
 
     await user.click(screen.getByRole("button", { name: actions.new }))
     const dialog = await screen.findByRole("dialog", { name: form.createTitle })
@@ -205,7 +177,7 @@ describe("creating a product", () => {
   })
 
   it("says what a new product still needs before anything goes to Polar, and starts empty again after a cancel", async () => {
-    const { user } = renderProducts()
+    const { user } = await renderProducts()
 
     await user.click(screen.getByRole("button", { name: actions.new }))
     const dialog = await screen.findByRole("dialog", { name: form.createTitle })
@@ -213,12 +185,14 @@ describe("creating a product", () => {
     await user.click(within(dialog).getByRole("button", { name: form.create }))
 
     await expect(
-      within(dialog).findByText(matchableText({ message: form.validations.nameTooShort, values: { min: 3 } })),
+      within(dialog).findByText(matchableText({ message: form.validations.nameTooShort, values: { nameMinLength: 3 } })),
     ).resolves.toBeVisible()
     expect(within(dialog).getByText(form.validations.descriptionRequired)).toBeVisible()
-    expect(within(dialog).getByText(formattedText({ message: form.validations.priceTooLow, values: { min: "$0.50" } }))).toBeVisible()
-    expect(within(dialog).getByText(formattedText({ message: form.priceHint, values: { currency: "USD" } }))).toBeVisible()
-    expect(mutations.create).not.toHaveBeenCalled()
+    expect(
+      within(dialog).getByText(formattedText({ message: form.validations.priceTooLow, values: { minimumPrice: "$0.50" } })),
+    ).toBeVisible()
+    expect(within(dialog).getByText(formattedText({ message: form.priceHint, values: { currency: DEFAULT_CURRENCY.CODE } }))).toBeVisible()
+    expect(createPolarProductMutation.mutationFn).not.toHaveBeenCalled()
 
     await user.click(within(dialog).getByRole("button", { name: form.cancel }))
     await waitFor(() => {
@@ -232,7 +206,7 @@ describe("creating a product", () => {
 
 describe("editing a product", () => {
   it("saves a product's name, description and status in Polar from its menu", async () => {
-    const { invalidateQueries, user } = renderProducts()
+    const { invalidateQueries, user } = await renderProducts()
 
     const dialog = await openEditor({ product: PLAN.name, user })
 
@@ -241,7 +215,8 @@ describe("editing a product", () => {
     expect(within(dialog).getByLabelText(form.description)).toHaveValue("")
     expect(within(dialog).queryByLabelText(form.price)).toBeNull()
 
-    await replaceText({ field: within(dialog).getByLabelText(form.name), text: "Team plan, renamed", user })
+    await user.clear(within(dialog).getByLabelText(form.name))
+    await fill({ field: within(dialog).getByLabelText(form.name), text: "Team plan, renamed", user })
     await fill({ field: within(dialog).getByLabelText(form.description), text: "Monthly access for the whole team", user })
     await chooseStatus({ dialog, status: statusLabels.draft, user })
     await user.click(within(dialog).getByRole("button", { name: form.save }))
@@ -252,20 +227,20 @@ describe("editing a product", () => {
       )
     })
 
-    expect(mutations.update).toHaveBeenCalledExactlyOnceWith(
+    expect(updatePolarProductMutation.mutationFn).toHaveBeenCalledExactlyOnceWith(
       {
         description: "Monthly access for the whole team",
         name: "Team plan, renamed",
         productId: PLAN.id,
-        visibility: POLAR_PRODUCT_VISIBILITY.DRAFT,
+        visibility: POLAR.PRODUCT.STATUS.DRAFT,
       },
       expect.anything(),
     )
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: POLAR_PRODUCTS_QUERY_KEY })
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: POLAR.PRODUCT.QUERY_KEY })
   })
 
   it("edits the text of a product the pricing page sells but leaves its status alone, and offers no archive", async () => {
-    const { user } = renderProducts()
+    const { user } = await renderProducts()
 
     expect(
       within(await openMenu({ product: CORE.name, user }))
@@ -283,7 +258,7 @@ describe("editing a product", () => {
     await user.click(within(dialog).getByRole("button", { name: form.save }))
 
     await waitFor(() => {
-      expect(mutations.update).toHaveBeenCalledExactlyOnceWith(
+      expect(updatePolarProductMutation.mutationFn).toHaveBeenCalledExactlyOnceWith(
         { description: CORE.description, name: CORE.name, productId: CORE.id },
         expect.anything(),
       )
@@ -291,8 +266,8 @@ describe("editing a product", () => {
   })
 
   it("says why Polar refused a change and keeps the form open", async () => {
-    mutations.update.mockRejectedValueOnce(new AppError(ERROR_CODES.NOT_FOUND))
-    const { user } = renderProducts()
+    vi.spyOn(updatePolarProductMutation, "mutationFn").mockRejectedValue(new AppError(ERROR_CODES.NOT_FOUND))
+    const { user } = await renderProducts()
 
     const dialog = await openEditor({ product: PLAN.name, user })
     await fill({ field: within(dialog).getByLabelText(form.description), text: "Monthly access for the whole team", user })
@@ -309,7 +284,7 @@ describe("editing a product", () => {
 
 describe("archiving a product", () => {
   it("archives a product after confirmation, and keeps it when the confirmation is cancelled", async () => {
-    const { invalidateQueries, user } = renderProducts()
+    const { invalidateQueries, user } = await renderProducts()
 
     await user.click(within(await openMenu({ product: PLAN.name, user })).getByRole("menuitem", { name: actions.archive }))
     const cancelled = await screen.findByRole("alertdialog")
@@ -321,7 +296,7 @@ describe("archiving a product", () => {
 
     await user.click(within(cancelled).getByRole("button", { name: archive.cancel }))
 
-    expect(mutations.archive).not.toHaveBeenCalled()
+    expect(archivePolarProductMutation.mutationFn).not.toHaveBeenCalled()
 
     await user.click(within(await openMenu({ product: PLAN.name, user })).getByRole("menuitem", { name: actions.archive }))
     await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: archive.archive.confirm }))
@@ -332,12 +307,15 @@ describe("archiving a product", () => {
       )
     })
 
-    expect(mutations.archive).toHaveBeenCalledExactlyOnceWith({ archived: true, productId: PLAN.id }, expect.anything())
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: POLAR_PRODUCTS_QUERY_KEY })
+    expect(archivePolarProductMutation.mutationFn).toHaveBeenCalledExactlyOnceWith(
+      { archived: true, productId: PLAN.id },
+      expect.anything(),
+    )
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: POLAR.PRODUCT.QUERY_KEY })
   })
 
   it("restores an archived product after confirmation", async () => {
-    const { user } = renderProducts()
+    const { user } = await renderProducts()
 
     await user.click(within(await openMenu({ product: RETIRED.name, user })).getByRole("menuitem", { name: actions.restore }))
     const confirm = await screen.findByRole("alertdialog")
@@ -354,12 +332,15 @@ describe("archiving a product", () => {
       )
     })
 
-    expect(mutations.archive).toHaveBeenCalledExactlyOnceWith({ archived: false, productId: RETIRED.id }, expect.anything())
+    expect(archivePolarProductMutation.mutationFn).toHaveBeenCalledExactlyOnceWith(
+      { archived: false, productId: RETIRED.id },
+      expect.anything(),
+    )
   })
 
   it("says why Polar refused to archive a product", async () => {
-    mutations.archive.mockRejectedValueOnce(new AppError(ERROR_CODES.FORBIDDEN))
-    const { user } = renderProducts()
+    vi.spyOn(archivePolarProductMutation, "mutationFn").mockRejectedValue(new AppError(ERROR_CODES.FORBIDDEN))
+    const { user } = await renderProducts()
 
     await user.click(within(await openMenu({ product: PLAN.name, user })).getByRole("menuitem", { name: actions.archive }))
     await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: archive.archive.confirm }))

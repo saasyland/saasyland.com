@@ -1,16 +1,16 @@
 import { screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { PREVIEW_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
-import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
+import { TIME } from "~/src/modules/_core/constants/time"
 import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
 import type { User } from "~/src/modules/user/user.types"
 
 import { present } from "~/src/lib/testing/lib/present"
 
-import { adminUser } from "~/src/presentation/components/custom/admin/__test__/auth.fixtures"
-import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixture-date"
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
+import { adminUser } from "~/src/presentation/components/custom/admin/__test__/fixtures/auth"
+import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixtures/date"
 import { NewestUsers } from "~/src/presentation/components/custom/admin/dashboard/newest-users"
 
 import statusLabels from "~/messages/en-US/components.custom.user-status-badge.json"
@@ -20,12 +20,12 @@ const labels = dashboardMessages.users
 
 const renderPanel = (rows: readonly User["select"][]) => {
   const queryClient = adminQueryClient()
-  const { queryKey } = getUsersPageQuery({ pageSize: PREVIEW_PAGE_SIZE })
+  const { queryKey } = getUsersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW })
   queryClient.setQueryData(queryKey, { pendingVerification: 0, rows: [...rows], total: rows.length })
   queryClient
     .getQueryCache()
     .find({ queryKey })
-    ?.setState({ dataUpdatedAt: fixtureDate.getTime() + MILLISECONDS_PER_DAY })
+    ?.setState({ dataUpdatedAt: fixtureDate.getTime() + TIME.MILLISECONDS_PER_DAY })
 
   return renderAdmin({ queryClient, ui: <NewestUsers /> })
 }

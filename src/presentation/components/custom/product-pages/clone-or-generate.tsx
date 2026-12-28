@@ -4,8 +4,9 @@ import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
 import { TierPrice } from "~/src/presentation/components/custom/pricing/tier-price"
 
@@ -13,12 +14,12 @@ import { PRODUCT_PAGE_LINK_CLASS } from "~/src/presentation/styles/classes/links
 
 import { ROUTES } from "~/src/routes"
 
-const ROWS = ["price", "stack", "business", "updates", "licence"] as const
+const ROWS = ["price", NAMESPACES.STACK.INDEX, "business", "updates", "licence"] as const
 
 const COLUMNS = ["clone", "generate"] as const
 
 const GENERATE_TAGS = {
-  price: () => <TierPrice tier={LICENSE_TIER.CORE} />,
+  price: () => <TierPrice tier={LICENSE.TIER.CORE} />,
 
   today: (chunks: ReactNode) => (
     <Link className={PRODUCT_PAGE_LINK_CLASS} to={ROUTES.TANSTACK_START}>

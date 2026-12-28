@@ -3,14 +3,13 @@ import { useMemo } from "react"
 import { createColumnHelper } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
-import { DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
-import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
-import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
-import { AUDIT_LOG_ACTIONS, AUDIT_LOG_ACTION_TARGETS, AUDIT_LOG_TARGET } from "~/src/modules/audit-log/audit-log.constants"
+import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
 
-import { useAuditLogDetails } from "~/src/hooks/use-audit-log-details"
+import { useAuditLogDetails } from "~/src/hooks/admin/use-audit-log-details"
 
 import { accountText } from "~/src/lib/admin/account-text"
 
@@ -23,13 +22,11 @@ import { DataGridCountryCell } from "~/src/presentation/components/custom/data-g
 
 import { AUDIT_LOG_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/users"
 
-type AuditLogRow = AuditLog["listRow"]
-
 export const AUDIT_LOG_GRID_ID = "audit-log"
 
-const columnHelper = createColumnHelper<DataGridFeatures, AuditLogRow>()
+const columnHelper = createColumnHelper<Table["features"], AuditLog["listRow"]>()
 
-export const useAuditLogColumns = (): DataGridColumn<AuditLogRow>[] => {
+export const useAuditLogColumns = (): Table<AuditLog["listRow"]>["columnDef"][] => {
   const t = useTranslations()
   const auditLogDetails = useAuditLogDetails()
 
@@ -39,7 +36,7 @@ export const useAuditLogColumns = (): DataGridColumn<AuditLogRow>[] => {
         columnHelper.accessor("createdAt", {
           cell: ({ getValue }) => <AuditLogTimeCell createdAt={getValue()} />,
           header: t("pages.admin.users.audit-log.table.headers.createdAt"),
-          meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE }, pinned: DATA_GRID_PIN.START },
+          meta: { filter: { kind: TABLE.FILTER.DATE_RANGE }, pinned: TABLE.PIN.START },
           size: AUDIT_LOG_COLUMN_SIZES.createdAt,
         }),
         columnHelper.accessor("action", {
@@ -49,8 +46,8 @@ export const useAuditLogColumns = (): DataGridColumn<AuditLogRow>[] => {
             export: ({ action }) => t(`pages.admin.users.audit-log.actions.${action}`),
 
             filter: {
-              kind: DATA_GRID_FILTER.MULTI_SELECT,
-              options: AUDIT_LOG_ACTIONS.map((value) => ({ label: t(`pages.admin.users.audit-log.actions.${value}`), value })),
+              kind: TABLE.FILTER.MULTI_SELECT,
+              options: AUDIT_LOG.ACTIONS.map((value) => ({ label: t(`pages.admin.users.audit-log.actions.${value}`), value })),
             },
           },
           size: AUDIT_LOG_COLUMN_SIZES.action,
@@ -62,15 +59,15 @@ export const useAuditLogColumns = (): DataGridColumn<AuditLogRow>[] => {
           id: "actor",
           meta: {
             export: ({ actor, actorId }) => (actor ? accountText(actor) : actorId),
-            filter: { kind: DATA_GRID_FILTER.TEXT },
+            filter: { kind: TABLE.FILTER.TEXT },
           },
           size: AUDIT_LOG_COLUMN_SIZES.account,
         }),
         columnHelper.accessor("targetId", {
           cell: ({ row }) => {
-            const kind = AUDIT_LOG_ACTION_TARGETS[row.original.action]
+            const kind = AUDIT_LOG.ACTION_TARGETS[row.original.action]
 
-            if (kind === AUDIT_LOG_TARGET.ACCOUNT) {
+            if (kind === AUDIT_LOG.TARGET.ACCOUNT) {
               return <AuditLogAccount account={row.original.target} accountId={row.original.targetId} />
             }
 
@@ -82,7 +79,7 @@ export const useAuditLogColumns = (): DataGridColumn<AuditLogRow>[] => {
           id: "target",
           meta: {
             export: ({ target, targetId }) => (target ? accountText(target) : targetId),
-            filter: { kind: DATA_GRID_FILTER.TEXT },
+            filter: { kind: TABLE.FILTER.TEXT },
           },
           size: AUDIT_LOG_COLUMN_SIZES.account,
         }),

@@ -5,9 +5,9 @@ import { useTranslations } from "use-intl/react"
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import type { Course } from "~/src/modules/course/course.types"
-import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 
-import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
+import { useCourseAccessNames } from "~/src/hooks/courses/use-course-access-names"
 
 import { LessonAccessBadge } from "~/src/presentation/components/custom/courses/lesson-access-badge"
 import { LessonLength } from "~/src/presentation/components/custom/courses/lesson-length"
@@ -29,7 +29,7 @@ export const LessonMeta = ({ className, compact = false, lesson, ...props }: Les
       {...props}
     >
       {lesson.locked && <span className="sr-only">{t(`locked.${lesson.access}`, { offer })} </span>}
-      {!compact && (lesson.access !== LESSON_ACCESS.PREVIEW || !lesson.recording) && (
+      {!compact && (lesson.access !== LESSON.ACCESS.PREVIEW || !lesson.recording) && (
         <LessonAccessBadge access={lesson.access} aria-hidden={lesson.locked}>
           {t(`access.${lesson.access}`, { offer })}
         </LessonAccessBadge>

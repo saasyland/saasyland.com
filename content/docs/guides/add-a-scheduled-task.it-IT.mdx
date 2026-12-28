@@ -19,23 +19,27 @@ Metti il lavoro in una funzione senza argomenti, accanto al codice a cui apparti
 Il Worker carica `workers.scheduled-tasks.ts` a ogni avvio a freddo, e la build fallisce quando quell’avvio contiene Drizzle o l’SDK di Resend, quindi misura prima se un’attività ha bisogno di uno dei due ([Mantieni ridotto il grafo di avvio del Worker](/docs/conventions/performance/worker#keep-the-workers-boot-graph-small)). Importa la funzione in cima al file e aggiungi un elemento a `SCHEDULED_TASKS`:
 
 ```ts title="src/integrations/cloudflare-workers/workers.scheduled-tasks.ts"
-  { run: refreshStarCount, schedule: REFRESH_SCHEDULE },
+  { run: refreshStarCount, schedule: SCHEDULE.REFRESH.CRON },
 ```
 
 Le attività con lo stesso orario vengono eseguite insieme. Quando una fallisce, le altre arrivano comunque alla fine, e poi l’esecuzione fallisce.
 
 ## 3. Dalle un orario
 
-`REFRESH_SCHEDULE` è adatto a un’attività a cui basta lo stesso intervallo (<RepositoryFact name="refreshScheduleHours" unit="hour" />). Per un altro ritmo, aggiungi una costante accanto in `src/modules/_core/constants/schedule.ts`:
+`SCHEDULE.REFRESH` è adatto a un’attività a cui basta lo stesso intervallo (<RepositoryFact name="refreshScheduleHours" unit="hour" />). Per un altro ritmo, aggiungi una costante accanto in `src/modules/_core/constants/schedule.ts`:
 
 ```ts title="src/modules/_core/constants/schedule.ts"
-export const REFRESH_SCHEDULE = `0 */${REFRESH_SCHEDULE_HOURS} * * *`
+const REFRESH_HOURS = 1
+
+export const SCHEDULE = {
+  REFRESH: { CRON: `0 */${REFRESH_HOURS} * * *`, HOURS: REFRESH_HOURS },
+} as const
 ```
 
 Poi aggiungila a `triggers` in `cloudflare.config.ts`, che una persona rivede ([Permessi e revisione umana](/docs/agents/human-review)):
 
 ```ts title="cloudflare.config.ts"
-  triggers: [triggers.scheduled({ schedule: REFRESH_SCHEDULE })],
+  triggers: [triggers.scheduled({ schedule: SCHEDULE.REFRESH.CRON })],
 ```
 
 Cloudflare legge un orario in UTC, e uno modificato può impiegare fino a 15 minuti per raggiungere tutte le sedi. Un’attività il cui orario non è indicato da nessun trigger non viene mai eseguita.

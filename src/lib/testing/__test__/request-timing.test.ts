@@ -1,16 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { TESTING } from "~/src/modules/_core/constants/testing"
 
-import {
-  D1_WAIT,
-  SLOW_REQUEST_MS,
-  WAIT_DETAIL_CHARACTERS,
-  describeSlowRequest,
-  timeD1,
-  timeRequest,
-  timeWait,
-} from "~/src/lib/testing/request-timing"
+import { describeSlowRequest, timeD1, timeRequest, timeWait } from "~/src/lib/testing/request-timing"
 
 const NOW = new Date("2026-12-19T00:00:00.000Z")
 const SIGN_IN = "POST /api/auth/sign-in/email"
@@ -18,7 +11,7 @@ const ADMIN = "GET /admin"
 const POLAR = "https://api.polar.sh"
 const RATE_LIMIT_SQL = 'select "count" from "rate_limit" where "key" = ?'
 const USER_SQL = 'select "id" from "user" where "email" = ?'
-const D1_SLOW_MS = SLOW_REQUEST_MS + 400
+const D1_SLOW_MS = TESTING.SLOW_REQUEST_MS + 400
 const D1_FAST_MS = 30
 const SQL_FAST_MS = 4
 const SQL_SLOW_MS = 9
@@ -49,7 +42,7 @@ const waitFor = async <Result>({ milliseconds, result }: { readonly milliseconds
   return result
 }
 
-const respond = (status: number = HTTP_STATUS.OK): Response => new Response(null, { status })
+const respond = (status: number = HTTP.STATUS.OK): Response => new Response(null, { status })
 
 const slowestDetail = (report: ReturnType<typeof vi.fn<Report>>): string => {
   const [line = ""] = report.mock.lastCall ?? []
@@ -126,11 +119,7 @@ beforeEach(() => {
   vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
 })
 
-afterEach(() => {
-  vi.useRealTimers()
-})
-
-describe("describeSlowRequest", () => {
+describe(describeSlowRequest, () => {
   it("names each kind of wait by its time, the time outside them, the slowest wait and the requests alongside", () => {
     const ms = D1_SLOW_MS + D1_FAST_MS + POLAR_MS + CODE_MS
 
@@ -138,24 +127,24 @@ describe("describeSlowRequest", () => {
       alongside: [SIGN_IN, ADMIN, ADMIN],
       label: SIGN_IN,
       ms,
-      status: HTTP_STATUS.OK,
+      status: HTTP.STATUS.OK,
       waits: [
-        { detail: USER_SQL, label: D1_WAIT, ms: D1_FAST_MS, sqlMs: [] },
+        { detail: USER_SQL, label: TESTING.D1_WAIT, ms: D1_FAST_MS, sqlMs: [] },
         { detail: "POST /v1/customers", label: POLAR, ms: POLAR_MS, sqlMs: [] },
-        { detail: RATE_LIMIT_SQL, label: D1_WAIT, ms: D1_SLOW_MS, sqlMs: [] },
+        { detail: RATE_LIMIT_SQL, label: TESTING.D1_WAIT, ms: D1_SLOW_MS, sqlMs: [] },
       ],
     })
 
     expect(line).toBe(
-      `[slow request] ${SIGN_IN} ${HTTP_STATUS.OK} ${ms} ms: ` +
-        `${D1_WAIT} ${D1_SLOW_MS + D1_FAST_MS} ms in 2, ${POLAR} ${POLAR_MS} ms in 1, outside them ${CODE_MS} ms; ` +
-        `slowest ${D1_WAIT} ${D1_SLOW_MS} ms: ${RATE_LIMIT_SQL}; alongside 3: ${SIGN_IN}, ${ADMIN} ×2`,
+      `[slow request] ${SIGN_IN} ${HTTP.STATUS.OK} ${ms} ms: ` +
+        `${TESTING.D1_WAIT} ${D1_SLOW_MS + D1_FAST_MS} ms in 2, ${POLAR} ${POLAR_MS} ms in 1, outside them ${CODE_MS} ms; ` +
+        `slowest ${TESTING.D1_WAIT} ${D1_SLOW_MS} ms: ${RATE_LIMIT_SQL}; alongside 3: ${SIGN_IN}, ${ADMIN} ×2`,
     )
   })
 
   it("says a request that waited for nothing and ran alone spent its time outside any wait", () => {
-    expect(describeSlowRequest({ alongside: [], label: ADMIN, ms: D1_SLOW_MS, status: HTTP_STATUS.NOT_FOUND, waits: [] })).toBe(
-      `[slow request] ${ADMIN} ${HTTP_STATUS.NOT_FOUND} ${D1_SLOW_MS} ms: outside them ${D1_SLOW_MS} ms; alone`,
+    expect(describeSlowRequest({ alongside: [], label: ADMIN, ms: D1_SLOW_MS, status: HTTP.STATUS.NOT_FOUND, waits: [] })).toBe(
+      `[slow request] ${ADMIN} ${HTTP.STATUS.NOT_FOUND} ${D1_SLOW_MS} ms: outside them ${D1_SLOW_MS} ms; alone`,
     )
   })
 
@@ -164,10 +153,10 @@ describe("describeSlowRequest", () => {
       alongside: [],
       label: ADMIN,
       ms: D1_SLOW_MS,
-      status: HTTP_STATUS.OK,
+      status: HTTP.STATUS.OK,
       waits: [
-        { detail: USER_SQL, label: D1_WAIT, ms: D1_SLOW_MS, sqlMs: [] },
-        { detail: RATE_LIMIT_SQL, label: D1_WAIT, ms: D1_SLOW_MS, sqlMs: [] },
+        { detail: USER_SQL, label: TESTING.D1_WAIT, ms: D1_SLOW_MS, sqlMs: [] },
+        { detail: RATE_LIMIT_SQL, label: TESTING.D1_WAIT, ms: D1_SLOW_MS, sqlMs: [] },
       ],
     })
 
@@ -181,30 +170,30 @@ describe("describeSlowRequest", () => {
       alongside: [],
       label: SIGN_IN,
       ms,
-      status: HTTP_STATUS.OK,
+      status: HTTP.STATUS.OK,
       waits: [
-        { detail: USER_SQL, label: D1_WAIT, ms: D1_FAST_MS, sqlMs: [] },
-        { detail: RATE_LIMIT_SQL, label: D1_WAIT, ms: D1_SLOW_MS, sqlMs: [NO_SQL_MS] },
-        { detail: `${USER_SQL} (batch of 2)`, label: D1_WAIT, ms: D1_FAST_MS, sqlMs: [SQL_FAST_MS, SQL_SLOW_MS] },
+        { detail: USER_SQL, label: TESTING.D1_WAIT, ms: D1_FAST_MS, sqlMs: [] },
+        { detail: RATE_LIMIT_SQL, label: TESTING.D1_WAIT, ms: D1_SLOW_MS, sqlMs: [NO_SQL_MS] },
+        { detail: `${USER_SQL} (batch of 2)`, label: TESTING.D1_WAIT, ms: D1_FAST_MS, sqlMs: [SQL_FAST_MS, SQL_SLOW_MS] },
       ],
     })
 
     expect(line).toBe(
-      `[slow request] ${SIGN_IN} ${HTTP_STATUS.OK} ${ms} ms: ` +
-        `${D1_WAIT} ${ms} ms in 3 (SQL ${SQL_FAST_MS + SQL_SLOW_MS} ms in 2), outside them 0 ms; ` +
-        `slowest ${D1_WAIT} ${D1_SLOW_MS} ms (SQL ${NO_SQL_MS} ms): ${RATE_LIMIT_SQL}; alone`,
+      `[slow request] ${SIGN_IN} ${HTTP.STATUS.OK} ${ms} ms: ` +
+        `${TESTING.D1_WAIT} ${ms} ms in 3 (SQL ${SQL_FAST_MS + SQL_SLOW_MS} ms in 2), outside them 0 ms; ` +
+        `slowest ${TESTING.D1_WAIT} ${D1_SLOW_MS} ms (SQL ${NO_SQL_MS} ms): ${RATE_LIMIT_SQL}; alone`,
     )
   })
 })
 
-describe("timeRequest", () => {
+describe(timeRequest, () => {
   it("reports a request slower than SLOW_REQUEST_MS with the waits it made and the requests that ran alongside it", async () => {
     const report = vi.fn<Report>()
     const { promise: held, resolve: release } = Promise.withResolvers<null>()
 
     const slow = timeRequest({
       handle: async () => {
-        await timeWait({ detail: RATE_LIMIT_SQL, label: D1_WAIT, wait: () => held })
+        await timeWait({ detail: RATE_LIMIT_SQL, label: TESTING.D1_WAIT, wait: () => held })
         await timeWait({ detail: "GET /v1/products", label: POLAR, wait: () => waitFor({ milliseconds: POLAR_MS, result: null }) })
 
         return respond()
@@ -218,12 +207,12 @@ describe("timeRequest", () => {
     release(null)
     const slowResponse = await slow
 
-    expect([fast.status, slowResponse.status]).toStrictEqual([HTTP_STATUS.OK, HTTP_STATUS.OK])
+    expect([fast.status, slowResponse.status]).toStrictEqual([HTTP.STATUS.OK, HTTP.STATUS.OK])
     expect(report.mock.calls).toStrictEqual([
       [
-        `[slow request] ${SIGN_IN} ${HTTP_STATUS.OK} ${D1_FAST_MS + D1_SLOW_MS + POLAR_MS} ms: ` +
-          `${D1_WAIT} ${D1_FAST_MS + D1_SLOW_MS} ms in 1, ${POLAR} ${POLAR_MS} ms in 1, outside them 0 ms; ` +
-          `slowest ${D1_WAIT} ${D1_FAST_MS + D1_SLOW_MS} ms: ${RATE_LIMIT_SQL}; alongside 1: ${ADMIN}`,
+        `[slow request] ${SIGN_IN} ${HTTP.STATUS.OK} ${D1_FAST_MS + D1_SLOW_MS + POLAR_MS} ms: ` +
+          `${TESTING.D1_WAIT} ${D1_FAST_MS + D1_SLOW_MS} ms in 1, ${POLAR} ${POLAR_MS} ms in 1, outside them 0 ms; ` +
+          `slowest ${TESTING.D1_WAIT} ${D1_FAST_MS + D1_SLOW_MS} ms: ${RATE_LIMIT_SQL}; alongside 1: ${ADMIN}`,
       ],
     ])
   })
@@ -245,7 +234,7 @@ describe("timeRequest", () => {
       handle: async () => {
         const wait = timeWait({
           detail: USER_SQL,
-          label: D1_WAIT,
+          label: TESTING.D1_WAIT,
 
           wait: async () => {
             await waitFor({ milliseconds: D1_SLOW_MS, result: null })
@@ -255,23 +244,27 @@ describe("timeRequest", () => {
 
         await expect(wait).rejects.toBe(failure)
 
-        return respond(HTTP_STATUS.INTERNAL_SERVER_ERROR)
+        return respond(HTTP.STATUS.INTERNAL_SERVER_ERROR)
       },
 
       label: SIGN_IN,
       report,
     })
 
-    expect(response.status).toBe(HTTP_STATUS.INTERNAL_SERVER_ERROR)
+    expect(response.status).toBe(HTTP.STATUS.INTERNAL_SERVER_ERROR)
     expect(slowestDetail(report)).toBe(USER_SQL)
   })
 })
 
-describe("timeWait", () => {
+describe(timeWait, () => {
   it("runs a wait made outside any request and keeps no record of it", async () => {
     const report = vi.fn<Report>()
 
-    const result = await timeWait({ detail: USER_SQL, label: D1_WAIT, wait: () => waitFor({ milliseconds: D1_SLOW_MS, result: USER_SQL }) })
+    const result = await timeWait({
+      detail: USER_SQL,
+      label: TESTING.D1_WAIT,
+      wait: () => waitFor({ milliseconds: D1_SLOW_MS, result: USER_SQL }),
+    })
     await timeRequest({ handle: () => waitFor({ milliseconds: D1_SLOW_MS, result: respond() }), label: ADMIN, report })
 
     expect(result).toBe(USER_SQL)
@@ -283,16 +276,18 @@ describe("timeWait", () => {
     const longSql = `${USER_SQL}\n    and "banned" = 0`.repeat(LONG_SQL_REPEATS)
 
     await timeRequest({
-      handle: () => timeWait({ detail: longSql, label: D1_WAIT, wait: () => waitFor({ milliseconds: D1_SLOW_MS, result: respond() }) }),
+      handle: () =>
+        timeWait({ detail: longSql, label: TESTING.D1_WAIT, wait: () => waitFor({ milliseconds: D1_SLOW_MS, result: respond() }) }),
+
       label: SIGN_IN,
       report,
     })
 
-    expect(slowestDetail(report)).toBe(longSql.replaceAll(/\s+/gu, " ").slice(0, WAIT_DETAIL_CHARACTERS))
+    expect(slowestDetail(report)).toBe(longSql.replaceAll(/\s+/gu, " ").slice(0, TESTING.WAIT_DETAIL_CHARACTERS))
   })
 })
 
-describe("timeD1", () => {
+describe(timeD1, () => {
   it("times every call of the binding as a D1 wait named by its SQL, with the SQL time D1 reports, and keeps what each call returns", async () => {
     const database = createDatabase()
     timeD1(database)
@@ -335,18 +330,17 @@ describe("timeD1", () => {
     ])
     expect(database.executed).toStrictEqual([USER_SQL, USER_SQL, USER_SQL, USER_SQL, RATE_LIMIT_SQL, USER_SQL, RATE_LIMIT_SQL])
     expect(report).toHaveBeenCalledExactlyOnceWith(
-      `[slow request] ${SIGN_IN} ${HTTP_STATUS.OK} ${waitsMs} ms: ` +
-        `${D1_WAIT} ${waitsMs} ms in ${FAST_D1_CALLS + 1} (SQL ${sqlMs} ms in ${REPORTING_D1_CALLS}), outside them 0 ms; ` +
-        `slowest ${D1_WAIT} ${D1_SLOW_MS} ms (SQL ${SQL_SLOW_MS} ms): ${USER_SQL}; alone`,
+      `[slow request] ${SIGN_IN} ${HTTP.STATUS.OK} ${waitsMs} ms: ` +
+        `${TESTING.D1_WAIT} ${waitsMs} ms in ${FAST_D1_CALLS + 1} (SQL ${sqlMs} ms in ${REPORTING_D1_CALLS}), outside them 0 ms; ` +
+        `slowest ${TESTING.D1_WAIT} ${D1_SLOW_MS} ms (SQL ${SQL_SLOW_MS} ms): ${USER_SQL}; alone`,
     )
   })
 
   it("names a batch by its first statement and its size, and an empty batch by its size", async () => {
     const database = createDatabase()
     timeD1(database)
-    const details: string[] = []
-
-    for (const statements of [[database.prepare(RATE_LIMIT_SQL), database.prepare(USER_SQL)], []]) {
+    const batches = [[database.prepare(RATE_LIMIT_SQL), database.prepare(USER_SQL)], []]
+    const details = await Array.fromAsync(batches, async (statements) => {
       const report = vi.fn<Report>()
 
       await timeRequest({
@@ -360,8 +354,9 @@ describe("timeD1", () => {
         label: SIGN_IN,
         report,
       })
-      details.push(slowestDetail(report))
-    }
+
+      return slowestDetail(report)
+    })
 
     expect(details).toStrictEqual([`${RATE_LIMIT_SQL} (batch of 2)`, "(batch of 0)"])
   })

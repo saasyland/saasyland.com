@@ -1,7 +1,8 @@
 import type { Locator, Page } from "@playwright/test"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import { THEME } from "~/src/modules/_core/constants/theme"
 import { getLocaleName } from "~/src/modules/_core/utils/locale"
 
 import { MENU_WINDOW_WIDTH } from "~/e2e/data/viewports"
@@ -14,17 +15,12 @@ const WINDOW = { height: 720, width: 1280 } as const
 
 test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] }, viewport: WINDOW })
 
-interface Box {
-  readonly left: number
-  readonly width: number
-}
-
 interface PageFixtures {
   readonly appPage: BasePage
   readonly page: Page
 }
 
-const boxOf = (locator: Locator): Promise<Box> =>
+const spanOf = (locator: Locator) =>
   locator.evaluate((element) => {
     const { left, width } = element.getBoundingClientRect()
 
@@ -63,9 +59,9 @@ const growPastPage = async ({ page, scroller }: { readonly page: Page; readonly 
 }
 
 const expectPageToStayWhenItFits = async ({ page, scroller }: { readonly page: Page; readonly scroller: Locator }): Promise<void> => {
-  const scrolling = await boxOf(heading(page))
+  const scrolling = await spanOf(heading(page))
   await growPastPage({ page, scroller })
-  expect(await boxOf(heading(page))).toEqual(scrolling)
+  expect(await spanOf(heading(page))).toEqual(scrolling)
 }
 
 const expectPageToStayWhileOpen = async ({
@@ -77,11 +73,11 @@ const expectPageToStayWhileOpen = async ({
   readonly page: Page
   readonly trigger: Locator
 }): Promise<void> => {
-  const closed = await boxOf(heading(page))
+  const closed = await spanOf(heading(page))
   await trigger.click()
   await expect(overlay).toBeVisible()
   await expect.poll(() => isScrollLocked(page)).toBe(true)
-  expect(await boxOf(heading(page))).toEqual(closed)
+  expect(await spanOf(heading(page))).toEqual(closed)
 }
 
 test("a public page keeps its column in place whether or not it scrolls", async ({ appPage, page }) => {
@@ -101,14 +97,14 @@ test("an admin page keeps its content in place whether or not it scrolls, and th
 }) => {
   await openAdminPage({ appPage, page, path: ROUTES.ADMIN.INDEX })
   await expectPageToStayWhenItFits({ page, scroller: page.locator("[data-page-scroller]") })
-  expect(await boxOf(page.locator("body"))).toEqual({ left: 0, width: WINDOW.width })
+  expect(await spanOf(page.locator("body"))).toEqual({ left: 0, width: WINDOW.width })
 })
 
 test("the window keeps the scrollbar's room on a page that fits", async ({ appPage, browserName, page }) => {
   test.info().skip(browserName !== "chromium", "WebKit on macOS draws overlay scrollbars, which take no room")
   await openScrollingPage({ pageFixtures: { appPage, page }, path: ROUTES.TERMS })
   await growPastPage({ page, scroller: page.locator("html") })
-  const box = await boxOf(page.locator("body"))
+  const box = await spanOf(page.locator("body"))
   expect(box.width).toBeLessThan(WINDOW.width)
 })
 
@@ -135,7 +131,7 @@ test("opening the language select leaves the docs page in place", async ({ appPa
 test("opening and closing the site menu leaves the page in place", async ({ appPage, page }) => {
   await page.setViewportSize({ height: WINDOW.height, width: MENU_WINDOW_WIDTH })
   await openScrollingPage({ pageFixtures: { appPage, page }, path: ROUTES.LICENCE })
-  const closed = await boxOf(heading(page))
+  const closed = await spanOf(heading(page))
   const menu = page.getByRole("dialog", { exact: true, name: "Menu" })
 
   await expectPageToStayWhileOpen({ overlay: menu, page, trigger: page.getByRole("button", { exact: true, name: "Open menu" }) })
@@ -143,7 +139,7 @@ test("opening and closing the site menu leaves the page in place", async ({ appP
   await expect(menu).toBeHidden()
 
   await expect.poll(() => isScrollLocked(page)).toBe(false)
-  expect(await boxOf(heading(page))).toEqual(closed)
+  expect(await spanOf(heading(page))).toEqual(closed)
 })
 
 test("opening a dialog leaves the admin page in place", async ({ appPage, page }) => {
@@ -166,7 +162,7 @@ test("opening a menu leaves the admin page in place", async ({ appPage, page }) 
 
 for (const path of [ROUTES.HOME, ROUTES.AUTH.SIGN_IN]) {
   test(`the window behind the dark page at ${path} takes its background in the light theme`, async ({ appPage, page }) => {
-    await page.emulateMedia({ colorScheme: "light" })
+    await page.emulateMedia({ colorScheme: THEME.NAME.LIGHT })
     await page.goto(path)
     await appPage.waitForAppReady()
     await expect(page.locator("html")).toHaveClass(/\blight\b/u)

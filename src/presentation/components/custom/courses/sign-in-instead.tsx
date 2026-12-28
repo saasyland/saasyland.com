@@ -4,7 +4,7 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
+import { useCourseAccessNames } from "~/src/hooks/courses/use-course-access-names"
 
 import { SignInLink } from "~/src/presentation/components/custom/courses/sign-in-link"
 

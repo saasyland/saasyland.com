@@ -18,6 +18,7 @@ const ruleTester = createRuleTester()
 const comment = { messageId: "comment" }
 const directive = { messageId: "directive" }
 const multiline = { messageId: "multiline" }
+const character = { messageId: "character" }
 const comparison = { messageId: "comparison" }
 const fallback = { messageId: "fallback" }
 const ternary = { messageId: "ternary" }
@@ -167,7 +168,7 @@ ruleTester.run("no-undefined-fallback", noUndefinedFallback, {
     { code: "save(session?.user ?? undefined)", errors: [fallback] },
   ],
   valid: [
-    "const redirect = searchParam(callbackPathSchema)",
+    "const redirect = searchParamsZodSchemas.param(authZodSchemas.callbackPath)",
     "const count = row.count ?? 0",
     "const name = row.name ?? defaultName",
     "const label = row.label ?? 'none'",
@@ -183,6 +184,10 @@ ruleTester.run("no-absence-comparison", noAbsenceComparison, {
     { code: "const isMissing = null == row", errors: [comparison] },
     { code: "const isBrowser = typeof window !== 'undefined'", errors: [comparison] },
     { code: "const isServer = 'undefined' === typeof window", errors: [comparison] },
+    { code: "if (token !== '') {\n  confirm(token)\n}", errors: [comparison] },
+    { code: 'const isBlank = "" === name.trim()', errors: [comparison] },
+    { code: "if (/\\S/u.test(name)) {\n  greet(name)\n}", errors: [character] },
+    { code: "const isSearched = /./u.test(search)", errors: [character] },
   ],
   valid: [
     "if (user) {\n  greet(user)\n}",
@@ -191,7 +196,15 @@ ruleTester.run("no-absence-comparison", noAbsenceComparison, {
     "const label = row.label ?? 'none'",
     "const total = left < right",
     "const isNullable = kind === 'null'",
+    "const isSpace = key === ' '",
+    "const isFirst = index === 0",
+    "if (token) {\n  confirm(token)\n}",
     "const isUndefined = node.name === 'undefined'",
+    "const isBlank = name.length === 0",
+    "const label = Boolean(name) && greeting",
+    "const isDate = /^20/u.test(text)",
+    "const isShown = pattern.test(text)",
+    "const found = text.match(/./u)",
   ],
 })
 

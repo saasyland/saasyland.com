@@ -1,8 +1,6 @@
-import { Children, type ComponentProps, type ReactElement, type ReactNode, isValidElement } from "react"
+import type { ComponentProps } from "react"
 
-import type { DOMAttributes } from "@react-types/shared"
 import {
-  Focusable,
   OverlayArrow,
   Tooltip as TooltipPrimitive,
   type TooltipProps as TooltipPrimitiveProps,
@@ -14,18 +12,9 @@ import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 const TOOLTIP_OFFSET = 4
 
-const isFocusableTrigger = (node: ReactNode): node is ReactElement<DOMAttributes, string> => isValidElement(node)
-
-const TooltipTrigger = ({ delay = 0, children, ...props }: Readonly<TooltipTriggerComponentProps>) => {
-  const [trigger, tooltip] = Children.toArray(children)
-
-  return (
-    <TooltipTriggerPrimitive data-slot="tooltip-trigger" delay={delay} {...props}>
-      {isFocusableTrigger(trigger) ? <Focusable>{trigger}</Focusable> : trigger}
-      {tooltip}
-    </TooltipTriggerPrimitive>
-  )
-}
+const TooltipTrigger = ({ delay = 0, ...props }: Readonly<TooltipTriggerComponentProps>) => (
+  <TooltipTriggerPrimitive data-slot="tooltip-trigger" delay={delay} {...props} />
+)
 
 const Tooltip = ({
   className,

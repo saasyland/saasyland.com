@@ -7,11 +7,10 @@ import { resendClient } from "~/src/integrations/resend/resend.config"
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
 afterEach(() => {
-  vi.unstubAllEnvs()
   vi.resetModules()
 })
 
-describe("resendClient", () => {
+describe(resendClient, () => {
   it("builds a new client with the API key each time an email is sent", () => {
     const client = resendClient()
 

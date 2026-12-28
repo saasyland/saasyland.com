@@ -4,7 +4,7 @@ import { join } from "node:path"
 import { createServer } from "vite-plus"
 import { describe, expect, it, onTestFinished, vi } from "vite-plus/test"
 
-import { CONTENT_TYPE, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
 
 import { devSiteIcons } from "~/src/lib/build/dev-site-icons.vite"
 import { packageManagerExecutable } from "~/src/lib/programs/executables"
@@ -64,16 +64,16 @@ describe("the dev server's site icons", () => {
     const favicon = await early
     const manifest = await request(`/${MANIFEST}`)
 
-    expect(favicon).toStrictEqual({ body: ICON_BYTES, status: HTTP_STATUS.OK, type: CONTENT_TYPE.ICO })
-    expect(manifest).toMatchObject({ status: HTTP_STATUS.OK, type: CONTENT_TYPE.WEB_MANIFEST })
+    expect(favicon).toStrictEqual({ body: ICON_BYTES, status: HTTP.STATUS.OK, type: HTTP.CONTENT_TYPE.ICO })
+    expect(manifest).toMatchObject({ status: HTTP.STATUS.OK, type: HTTP.CONTENT_TYPE.WEB_MANIFEST })
   })
 
   it("leave other requests, and icons the script did not write, to the rest of the dev server", async () => {
     const { finish, request } = await serve()
     finish()
 
-    await expect(request("/apple-touch-icon.png")).resolves.toMatchObject({ status: HTTP_STATUS.NOT_FOUND })
-    await expect(request("/robots.txt")).resolves.toMatchObject({ status: HTTP_STATUS.NOT_FOUND })
+    await expect(request("/apple-touch-icon.png")).resolves.toMatchObject({ status: HTTP.STATUS.NOT_FOUND })
+    await expect(request("/robots.txt")).resolves.toMatchObject({ status: HTTP.STATUS.NOT_FOUND })
   })
 
   it("pass a file they cannot read to the dev server's error handler", async () => {
@@ -81,6 +81,6 @@ describe("the dev server's site icons", () => {
     mkdirSync(join(icons, "icon.svg"), { recursive: true })
     finish()
 
-    await expect(request("/icon.svg")).resolves.toMatchObject({ status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
+    await expect(request("/icon.svg")).resolves.toMatchObject({ status: HTTP.STATUS.INTERNAL_SERVER_ERROR })
   })
 })

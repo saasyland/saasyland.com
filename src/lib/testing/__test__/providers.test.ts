@@ -3,24 +3,20 @@ import { env } from "cloudflare:workers"
 import { createElement } from "react"
 
 import { beforeEach, describe, expect, it } from "vite-plus/test"
-import * as zod from "zod"
 
 import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
 import { polar } from "~/src/integrations/polar/polar.config"
-import {
-  POLAR_CUSTOMER_SESSION_TOKEN_PARAM,
-  POLAR_FIXED_PRICE,
-  POLAR_MINIMUM_PRICE_AMOUNT,
-  POLAR_PAGE_SIZE,
-  POLAR_PRICE_CURRENCY,
-  POLAR_SCOPE,
-} from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 import { sendEmail } from "~/src/integrations/resend/resend.utils"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { CONTENT_TYPE, HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { TESTING } from "~/src/modules/_core/constants/testing"
+import type { Testing } from "~/src/modules/_core/types/testing"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
-import { POLAR_CUSTOMER_PORTAL_PATH, type PolarProduct } from "~/src/lib/testing/lib/polar"
 import { POLAR_API, createPolarOrder, polarApi, revokePolarScope, seedPolarCatalogue } from "~/src/lib/testing/mocks/polar"
 import { polarCheckouts } from "~/src/lib/testing/mocks/polar-checkouts"
 import { takeProviderRefusals } from "~/src/lib/testing/mocks/providers"
@@ -30,19 +26,17 @@ const RESEND_EMAILS = `${resendApi.origin}/emails`
 const POLAR_CHECKOUTS = `${polarApi.origin}${POLAR_API.CHECKOUTS}`
 const POLAR_CUSTOMER_SESSIONS = `${polarApi.origin}${POLAR_API.CUSTOMER_SESSIONS}`
 
-const customerSessionSchema = zod.object({ customer_id: zod.string(), customer_portal_url: zod.url(), token: zod.string() })
-
-const STARTER_KIT: PolarProduct = {
+const STARTER_KIT: Testing["polarProduct"] = {
   id: crypto.randomUUID(),
   name: "Starter kit",
-  price: { amount: 4900, currency: DEFAULT_CURRENCY_CODE },
+  price: { amount: 4900, currency: DEFAULT_CURRENCY.CODE },
   recurringInterval: null,
 }
 
-const MONTHLY_PLAN: PolarProduct = {
+const MONTHLY_PLAN: Testing["polarProduct"] = {
   id: crypto.randomUUID(),
   name: "Monthly plan",
-  price: { amount: 1900, currency: DEFAULT_CURRENCY_CODE },
+  price: { amount: 1900, currency: DEFAULT_CURRENCY.CODE },
   recurringInterval: "month",
 }
 
@@ -57,19 +51,21 @@ const checkoutBody = (productId: string) => ({
   success_url: "http://localhost:3000/app",
 })
 
-const adHocPrice = (amount: number) => ({ amount_type: POLAR_FIXED_PRICE, price_amount: amount, price_currency: POLAR_PRICE_CURRENCY })
+const adHocPrice = (amount: number) => ({ amount_type: POLAR.FIXED_PRICE, price_amount: amount, price_currency: POLAR.PRICE.CURRENCY })
 
 const post = ({ body, token, url }: { readonly body: unknown; readonly token: string; readonly url: string }): Promise<Response> =>
   fetch(url, {
     body: JSON.stringify(body),
-    headers: { authorization: `Bearer ${token}`, "content-type": CONTENT_TYPE.JSON },
-    method: HTTP_METHOD.POST,
+    headers: { authorization: `Bearer ${token}`, "content-type": HTTP.CONTENT_TYPE.JSON },
+    method: HTTP.METHOD.POST,
   })
 
 describe("Resend test double", () => {
   it("delivers what the Resend SDK sends", async () => {
     const id = await sendEmail({
       idempotency: { purpose: "double", token: "token" },
+      locale: I18N.DEFAULT_LOCALE,
+      namespace: NAMESPACES.COMMON,
       react: createElement("p", null, "Hello"),
       subject: "Hello",
       to: "ada@example.test",
@@ -91,7 +87,7 @@ describe("Resend test double", () => {
   ])("answers 422 to %s, delivers nothing and records the refusal", async (_case, body) => {
     const response = await post({ body, token: env.RESEND_API_KEY, url: RESEND_EMAILS })
 
-    expect(response.status).toBe(HTTP_STATUS.UNPROCESSABLE_CONTENT)
+    expect(response.status).toBe(HTTP.STATUS.UNPROCESSABLE_CONTENT)
     await expect(response.json()).resolves.toMatchObject({ name: "validation_error" })
     expect(getSentEmails()).toStrictEqual([])
     expect(takeProviderRefusals()).toHaveLength(1)
@@ -100,7 +96,7 @@ describe("Resend test double", () => {
   it("answers 401 to a request without the configured API key", async () => {
     const response = await post({ body: {}, token: "re_wrong", url: RESEND_EMAILS })
 
-    expect(response.status).toBe(HTTP_STATUS.UNAUTHORIZED)
+    expect(response.status).toBe(HTTP.STATUS.UNAUTHORIZED)
     expect(takeProviderRefusals()).toHaveLength(1)
   })
 
@@ -110,11 +106,11 @@ describe("Resend test double", () => {
       fetch(RESEND_EMAILS, {
         body: JSON.stringify({ ...email, subject }),
         headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "idempotency-key": "same-key" },
-        method: HTTP_METHOD.POST,
+        method: HTTP.METHOD.POST,
       })
 
-    await expect(send("Hi")).resolves.toHaveProperty("status", HTTP_STATUS.OK)
-    await expect(send("Hello")).resolves.toHaveProperty("status", HTTP_STATUS.CONFLICT)
+    await expect(send("Hi")).resolves.toHaveProperty("status", HTTP.STATUS.OK)
+    await expect(send("Hello")).resolves.toHaveProperty("status", HTTP.STATUS.CONFLICT)
     expect(getSentEmails()).toHaveLength(1)
     expect(takeProviderRefusals()).toHaveLength(1)
   })
@@ -140,13 +136,13 @@ describe("Polar test double", () => {
       url: POLAR_CUSTOMER_SESSIONS,
     })
 
-    expect(response.status).toBe(HTTP_STATUS.CREATED)
+    expect(response.status).toBe(HTTP.STATUS.CREATED)
 
-    const session = customerSessionSchema.parse(await response.json())
+    const session = testingZodSchemas.customerSession.parse(await response.json())
     const portal = new URL(session.customer_portal_url)
 
-    expect(`${portal.origin}${portal.pathname}`).toBe(`${polarCheckoutOrigin(env.POLAR_SERVER)}${POLAR_CUSTOMER_PORTAL_PATH}`)
-    expect(portal.searchParams.get(POLAR_CUSTOMER_SESSION_TOKEN_PARAM)).toBe(session.token)
+    expect(`${portal.origin}${portal.pathname}`).toBe(`${polarCheckoutOrigin(env.POLAR_SERVER)}${TESTING.POLAR_CUSTOMER_PORTAL_PATH}`)
+    expect(portal.searchParams.get(POLAR.CUSTOMER_SESSION_TOKEN_PARAM)).toBe(session.token)
     expect(session.customer_id).toBe(order.customer_id)
   })
 
@@ -157,7 +153,7 @@ describe("Polar test double", () => {
       url: POLAR_CUSTOMER_SESSIONS,
     })
 
-    expect(response.status).toBe(HTTP_STATUS.UNPROCESSABLE_CONTENT)
+    expect(response.status).toBe(HTTP.STATUS.UNPROCESSABLE_CONTENT)
     expect(takeProviderRefusals()).toStrictEqual([`POST ${POLAR_CUSTOMER_SESSIONS}: body.external_customer_id: Customer does not exist.`])
   })
 
@@ -184,7 +180,7 @@ describe("Polar test double", () => {
 
     const response = await post({ body: checkoutBody(productId), token: env.POLAR_ACCESS_TOKEN, url: POLAR_CHECKOUTS })
 
-    expect(response.status).toBe(HTTP_STATUS.UNPROCESSABLE_CONTENT)
+    expect(response.status).toBe(HTTP.STATUS.UNPROCESSABLE_CONTENT)
     expect(takeProviderRefusals()).toStrictEqual([
       `POST ${POLAR_CHECKOUTS}: body.products: ${productId} is not a product of the organization`,
     ])
@@ -196,7 +192,7 @@ describe("Polar test double", () => {
 
     const response = await post({ body: checkoutBody(MONTHLY_PLAN.id), token: env.POLAR_ACCESS_TOKEN, url: POLAR_CHECKOUTS })
 
-    expect(response.status).toBe(HTTP_STATUS.UNPROCESSABLE_CONTENT)
+    expect(response.status).toBe(HTTP.STATUS.UNPROCESSABLE_CONTENT)
     expect(takeProviderRefusals()).toHaveLength(1)
   })
 
@@ -204,7 +200,7 @@ describe("Polar test double", () => {
     ["a checkout without the buyer's account", { external_customer_id: undefined }, "body"],
     ["a checkout with a field Polar does not know", { coupon: "LAUNCH" }, "body"],
     ["a checkout priced for a product it does not sell", { prices: { [MONTHLY_PLAN.id]: [adHocPrice(STARTER_KIT.price.amount)] } }, "body"],
-    ["a checkout priced under Polar's minimum", { prices: { [STARTER_KIT.id]: [adHocPrice(POLAR_MINIMUM_PRICE_AMOUNT - 1)] } }, "body"],
+    ["a checkout priced under Polar's minimum", { prices: { [STARTER_KIT.id]: [adHocPrice(POLAR.PRICE.MINIMUM_AMOUNT - 1)] } }, "body"],
   ])("answers 422 to %s and records the refusal", async (_case, change, location) => {
     const response = await post({
       body: { ...checkoutBody(STARTER_KIT.id), ...change },
@@ -212,27 +208,27 @@ describe("Polar test double", () => {
       url: POLAR_CHECKOUTS,
     })
 
-    expect(response.status).toBe(HTTP_STATUS.UNPROCESSABLE_CONTENT)
+    expect(response.status).toBe(HTTP.STATUS.UNPROCESSABLE_CONTENT)
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`: ${location}: `)])
   })
 
   it("answers 401 to a request without the configured access token", async () => {
     const order = POLAR_API.ORDER.replace(":id", crypto.randomUUID())
 
-    await expect(fetch(`${polarApi.origin}${order}`)).resolves.toHaveProperty("status", HTTP_STATUS.UNAUTHORIZED)
+    await expect(fetch(`${polarApi.origin}${order}`)).resolves.toHaveProperty("status", HTTP.STATUS.UNAUTHORIZED)
     expect(takeProviderRefusals()).toHaveLength(1)
   })
 
   it("answers 403 to a request that needs a scope the token lacks, as Polar does, and records the refusal", async () => {
-    revokePolarScope(POLAR_SCOPE.PRODUCTS)
+    revokePolarScope(POLAR.SCOPE.PRODUCTS)
 
-    await expect(polar.products.list({ limit: POLAR_PAGE_SIZE })).rejects.toThrow("insufficient_scope")
-    expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`: the token lacks the ${POLAR_SCOPE.PRODUCTS} scope`)])
+    await expect(polar.products.list({ limit: POLAR.PAGE_SIZE })).rejects.toThrow("insufficient_scope")
+    expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`: the token lacks the ${POLAR.SCOPE.PRODUCTS} scope`)])
   })
 
   it("answers 422 to a product listing with a query it does not expect", async () => {
-    await expect(polar.products.list({ is_archived: false, limit: POLAR_PAGE_SIZE })).rejects.toThrow(
-      `Polar API returned an error: ${HTTP_STATUS.UNPROCESSABLE_CONTENT}`,
+    await expect(polar.products.list({ is_archived: false, limit: POLAR.PAGE_SIZE })).rejects.toThrow(
+      `Polar API returned an error: ${HTTP.STATUS.UNPROCESSABLE_CONTENT}`,
     )
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(": query: ")])
   })
@@ -240,10 +236,10 @@ describe("Polar test double", () => {
   it("refuses an endpoint the application never calls", async () => {
     const response = await fetch(`${polarApi.origin}${POLAR_API.PRODUCTS}unused-product`, {
       headers: { authorization: `Bearer ${env.POLAR_ACCESS_TOKEN}` },
-      method: HTTP_METHOD.DELETE,
+      method: HTTP.METHOD.DELETE,
     })
 
-    expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)
+    expect(response.status).toBe(HTTP.STATUS.NOT_FOUND)
     expect(takeProviderRefusals()).toHaveLength(1)
   })
 })

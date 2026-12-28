@@ -1,7 +1,7 @@
 import { eq, sql } from "drizzle-orm"
 import type { SQLiteTable } from "drizzle-orm/sqlite-core"
 import { inspect } from "node:util"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import {
   AUTH_TEST_PASSWORD,
@@ -13,7 +13,7 @@ import {
 import { handleAuthRequest } from "~/src/integrations/better-auth/auth.handler"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { session } from "~/src/modules/session/session.schema"
 import { user } from "~/src/modules/user/user.schema"
 
@@ -33,10 +33,6 @@ const respondWithoutTable = async ({ request, table }: { readonly request: Reque
   return await handleAuthRequest({ request })
 }
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
 describe("the Better Auth log", () => {
   it("names a failed query and its cause, and none of the values it was sent with", async () => {
     const { headers, userId } = await signUpAndVerify()
@@ -48,7 +44,7 @@ describe("the Better Auth log", () => {
       table: session,
     })
 
-    expect(response.status).toBe(HTTP_STATUS.INTERNAL_SERVER_ERROR)
+    expect(response.status).toBe(HTTP.STATUS.INTERNAL_SERVER_ERROR)
 
     const lines = inspect(logged.mock.calls, { depth: null })
 
@@ -69,7 +65,7 @@ describe("the Better Auth log", () => {
       table: user,
     })
 
-    expect(response.status).toBe(HTTP_STATUS.INTERNAL_SERVER_ERROR)
+    expect(response.status).toBe(HTTP.STATUS.INTERNAL_SERVER_ERROR)
     await expect(response.text()).resolves.toBe("")
 
     const lines = inspect(logged.mock.calls, { depth: null })

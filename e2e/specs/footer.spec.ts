@@ -1,14 +1,15 @@
 import type { Locator, Page } from "@playwright/test"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 import { getLocaleName } from "~/src/modules/_core/utils/locale"
-
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { FOOTER_PHONE_WIDTHS, PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { clientHeaders } from "~/e2e/fixtures/address"
+import { waitForAnimations } from "~/e2e/fixtures/animations"
+import { boxOf } from "~/e2e/fixtures/box"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { NOTIFICATION_REST, isAboveTheNotifications } from "~/e2e/fixtures/notifications"
 import { SERVER_FUNCTIONS } from "~/e2e/fixtures/server-functions"
@@ -25,19 +26,14 @@ const MINIMUM_TARGET = 24
 const STACKED_FAILURES = 2
 
 const SECTION_LINKS = [
-  { name: "Foundation", section: MARKETING_SECTION_IDS.FOUNDATION },
-  { name: "Pricing", section: MARKETING_SECTION_IDS.PRICING },
-  { name: "FAQ", section: MARKETING_SECTION_IDS.FAQ },
+  { name: "Foundation", section: ELEMENT_IDS.MARKETING_SECTION.FOUNDATION },
+  { name: "Pricing", section: ELEMENT_IDS.MARKETING_SECTION.PRICING },
+  { name: "FAQ", section: ELEMENT_IDS.MARKETING_SECTION.FAQ },
 ] as const
-
-interface Layout {
-  readonly closest: { readonly gap: number; readonly pair: string }
-  readonly overflow: number
-}
 
 const footer = (page: Page): Locator => page.getByRole("contentinfo")
 
-const layoutOf = (page: Page): Promise<Layout> =>
+const layoutOf = (page: Page) =>
   footer(page).evaluate((element) => {
     const content = element.firstElementChild
     if (content instanceof HTMLElement) {
@@ -104,10 +100,10 @@ for (const { name, section } of SECTION_LINKS) {
 test("gives the contact address a tap target of at least 24 by 24 pixels", async ({ page }) => {
   await page.setViewportSize(PHONE_VIEWPORT)
   await new BasePage(page).open(ROUTES.LICENCE)
-  const email = await footer(page).getByRole("link", { exact: true, name: CONTACT_EMAIL }).boundingBox()
+  const email = await boxOf(footer(page).getByRole("link", { exact: true, name: CONTACT_EMAIL }))
 
-  expect(email?.width).toBeGreaterThanOrEqual(MINIMUM_TARGET)
-  expect(email?.height).toBeGreaterThanOrEqual(MINIMUM_TARGET)
+  expect(email.width).toBeGreaterThanOrEqual(MINIMUM_TARGET)
+  expect(email.height).toBeGreaterThanOrEqual(MINIMUM_TARGET)
 })
 
 const SEND_SIGN_UP = [
@@ -162,6 +158,7 @@ test("the language menu opens above the notifications the newsletter form shows 
     .getByRole("list")
     .filter({ has: page.locator("a[hreflang]") })
   await expect(menu).toBeVisible()
+  await waitForAnimations(page)
 
   expect(await menu.evaluate(isAboveTheNotifications)).toBe(true)
 })

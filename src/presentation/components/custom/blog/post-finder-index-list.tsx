@@ -2,12 +2,12 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
+import type { Fumadocs } from "~/src/integrations/fumadocs/fumadocs.types"
 
 import { PostRailList } from "~/src/presentation/components/custom/blog/post-rail-list"
 
 interface PostFinderIndexListProps {
-  readonly posts: readonly BlogPostSummary[]
+  readonly posts: readonly Fumadocs["blogPostSummary"][]
 }
 
 export const PostFinderIndexList = ({ posts }: PostFinderIndexListProps): JSX.Element => {

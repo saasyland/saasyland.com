@@ -5,11 +5,11 @@ metaTitle: "Code style rules the linter and checks enforce"
 metaDescription: "What the formatter, linter, compiler and comment check enforce: comments only as links, no escape hatches, one-line ternaries and named constants."
 ---
 
-`bun run check` runs <RepositoryFact name="checkSteps" />, in that order; [What each check enforces](/docs/testing/checks) says what each step fails on. `vp check` formats with oxfmt, lints with oxlint and type-checks with TypeScript in one pass, with the configuration in `vite.config.ts` and `tsconfig.json`. CI runs the same command. `vp check` type-checks only the files its linter reads, which leaves out the browser suite in `e2e`, so `check:types` runs `tsc --noEmit` over every file that `tsconfig.json` includes. It also runs `tsc --noEmit -p e2e`: `e2e/tsconfig.json` checks the browser suite with the DOM's types only, because the Worker's `HTMLRewriter` types would replace the DOM's `append`, `before` and `prepend` on `Element`. The Remotion project in `remotion/` installs its own packages and checks its own types in `remotion.yml`. Nothing here is a matter of taste: if the tools accept code that breaks a rule on this page, review rejects it.
+`bun run check` runs <RepositoryFact name="checkSteps" />, in that order; [What each check enforces](/docs/testing/checks) says what each step fails on. `vp check` formats with oxfmt, lints with oxlint and type-checks with TypeScript in one pass, with the configuration in `vite.config.ts` and `tsconfig.json`. CI runs the same command. `vp check` type-checks only the files its linter reads, which leaves out the generated ones, such as `src/routeTree.gen.ts`, so `check:types` runs `tsc --noEmit` over every file that `tsconfig.json` includes. That one file covers the application, the scripts, the tests and the browser suite. The Remotion project in `remotion/` installs its own packages and checks its own types in `remotion.yml`. Nothing here is a matter of taste: if the tools accept code that breaks a rule on this page, review rejects it.
 
 ## What the tools enforce
 
-oxlint runs the `correctness`, `nursery`, `pedantic`, `perf`, `style` and `suspicious` categories as errors, with type-aware rules and type checking switched on. The categories cover the rules of its `unicorn`, `typescript`, `oxc`, `react`, `jsx-a11y`, `import` and `promise` plugins, and of `vitest` in the unit tests ([Lint and format](/docs/testing/lint-and-format#plugins)). The limits that shape code most:
+oxlint runs the `correctness`, `nursery`, `pedantic`, `perf`, `restriction`, `style` and `suspicious` categories as errors, with type-aware rules and type checking switched on. The categories cover the rules of its `unicorn`, `typescript`, `oxc`, `react`, `jsx-a11y`, `import` and `promise` plugins, and of `vitest` in the unit tests ([Lint and format](/docs/testing/lint-and-format#plugins)). The limits that shape code most:
 
 | Rule                                         | Setting                                                       | Effect                                                                                                                                        |
 | -------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -26,20 +26,25 @@ oxlint runs the `correctness`, `nursery`, `pedantic`, `perf`, `style` and `suspi
 | `code-style/dom-only-refs`                   | `error`                                                       | A component's ref holds a DOM element, typed as that element                                                                                  |
 | `code-style/effect-external-system`          | `error`                                                       | An effect runs only in a file that `EFFECT_SYSTEMS` lists, and undoes what it sets up                                                         |
 | `code-style/errors-as-results`               | `error`                                                       | No `try`, `.catch()` or unread result ([Errors and results](/docs/conventions/errors))                                                        |
+| `code-style/ids-from-tables`                 | `error`                                                       | An ID takes its type from its table's column, never `string`                                                                                  |
 | `code-style/always-a-promise`                | `error`                                                       | A function returns a promise on every path or on none, and with nothing to await it returns `Promise.resolve(value)` instead of being `async` |
 | `code-style/asserts-in-tests`                | `error` in `src/**/__test__`                                  | A test reads a value with `present` and checks a condition with `assert`                                                                      |
 | `code-style/named-arguments`                 | `error`                                                       | A function with more than one parameter takes one object                                                                                      |
-| `code-style/no-absence-comparison`           | `error` outside the tests                                     | Nothing is compared with `null` or `undefined`                                                                                                |
+| `code-style/no-absence-comparison`           | `error`                                                       | Nothing is compared with `null`, `undefined` or an empty string                                                                               |
 | `code-style/no-comments`                     | `error`                                                       | No comment but a one-line link, and never a directive                                                                                         |
 | `code-style/no-conditional-message-key`      | `error`                                                       | No ternary inside a call of `t`; it chooses between two messages                                                                              |
 | `code-style/no-hand-typed-dom-props`         | `error`                                                       | A component that takes children, a class or a DOM attribute types its props from what it renders                                              |
 | `code-style/no-multiline-ternary`            | `error`                                                       | A ternary fits on one line                                                                                                                    |
 | `code-style/no-pass-through-props`           | `error`                                                       | A component uses its props itself and reads hook values itself                                                                                |
+| `code-style/no-renaming-alias`               | `error`                                                       | A type is never given a second name                                                                                                           |
+| `code-style/no-single-use-type`              | `error`                                                       | A named type that one place uses is written where it is used                                                                                  |
 | `code-style/no-undefined-branch`             | `error`                                                       | No ternary with an `undefined` or `null` branch, no `return undefined`                                                                        |
 | `code-style/no-switch`                       | `error`                                                       | A choice between the values of a union is an object                                                                                           |
 | `code-style/no-undefined-fallback`           | `error`                                                       | No `?? undefined`                                                                                                                             |
+| `code-style/one-formatter`                   | `error` in `e2e`, `scripts` and `src`                         | Only the shared formatter formats dates, amounts, numbers and lists                                                                           |
 | `code-style/positive-first`                  | `error`                                                       | An `if` asks for what the function needs, and the fallback comes after it                                                                     |
 | `code-style/statement-spacing`               | `error`                                                       | A blank line separates the steps of a function                                                                                                |
+| `code-style/zod-in-zod-files`                | `error` in `e2e`, `scripts` and `src`                         | A Zod schema lives in a `.zod.ts` file; a route's `validateSearch` is the exception                                                           |
 | `code-style/zod-namespace-import`            | `error`                                                       | Zod is imported as `* as zod` from `zod`                                                                                                      |
 | `@tanstack/query/*` and `@tanstack/router/*` | `error`                                                       | Every rule of the plugins that TanStack publishes for Query and Router                                                                        |
 | `performance/no-inert`                       | `error`                                                       | Nothing makes the page `inert`                                                                                                                |
@@ -52,9 +57,9 @@ oxlint runs the `correctness`, `nursery`, `pedantic`, `perf`, `style` and `suspi
 | `type/no-off-scale`                          | `error`                                                       | Every text size is a step of the type scale                                                                                                   |
 | `type/mono-for-code`                         | `error`                                                       | The monospaced face is only for code                                                                                                          |
 
-The overrides are narrow and file-scoped: tests and the shared test helpers in `src/lib/testing` relax `no-magic-numbers`, `no-await-in-loop`, `unicorn/no-null`, `hydration/no-clock-or-locale-in-render` and `admin-data/no-literal-data`; `src/presentation` and `src/hooks` relax `typescript/consistent-return`; route files turn off `sort-keys`, because route options follow their own order (see [Route files](/docs/conventions/routes)); `src/integrations/tanstack-table/table.features.ts` turns off `sort-keys` too, because TanStack Table asks for each feature before the slots that need it (see [TanStack Table](/docs/integrations/tanstack-table)); and the admin's routes, components and data files turn on `admin-data/no-literal-data` (see [Admin dashboard](/docs/features/admin-dashboard#real-data-only)). All of `src` turns on `radius/no-off-scale`, `type/no-off-scale` and `type/mono-for-code`, and the social card's `page-card.tsx`, `site-card.tsx` and `social-card-frame.tsx` in `src/presentation/components/custom/social-cards/` turn off `type/no-off-scale`, because Takumi renders the social card as an image of a fixed size whose text sizes are arbitrary values rather than steps of the page's type scale (see [Theme](/docs/ui/theme#type-scale)). The three `performance/` rules are on for all of `src` too, and a class rule is off only in the files that hold the classes it reports: the tests of these rules and of `cn` as their inputs, and the radius and type plugins as their own data (see [Performance](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates) and [Rules switched off or configured](/docs/testing/lint-and-format#lint-exceptions)).
+An override turns a rule on for the files it is about, or switches one off for files whose job is the exception. The admin's routes, components and data files turn on `admin-data/no-literal-data` (see [Admin dashboard](/docs/features/admin-dashboard#real-data-only)), and all of `src` turns on the rules for class names: `radius/no-off-scale`, `type/no-off-scale` and `type/mono-for-code` (see [Theme](/docs/ui/theme#type-scale)) and the three `performance/` rules (see [Performance](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)). Every rule that is off has its reason in [Rules switched off or configured](/docs/testing/lint-and-format#lint-exceptions).
 
-`tsconfig.json` adds the strict flags that change how code is written: `strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature`, `noFallthroughCasesInSwitch`, `noUnusedLocals`, `noUnusedParameters`, `erasableSyntaxOnly` and `noImplicitOverride`. An indexed read is possibly `undefined`, an optional property cannot be set to `undefined` explicitly, and an index signature is read as `record["key"]`. Every file uses only syntax that stripping its types removes, so there is no `enum`, `namespace` or parameter property, and a class method that replaces an inherited one says `override`. `verbatimModuleSyntax` stays off, as TanStack Start's own guidance asks, because with it server code leaks into the client bundle.
+`tsconfig.json` adds the strict flags that change how code is written: `strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature`, `noFallthroughCasesInSwitch`, `noUnusedLocals`, `noUnusedParameters`, `erasableSyntaxOnly`, `noImplicitOverride` and `noUncheckedSideEffectImports`. `allowUnreachableCode` and `allowUnusedLabels` are `false`, so code that can never run is an error instead of a hint in the editor. An indexed read is possibly `undefined`, an optional property cannot be set to `undefined` explicitly, and an index signature is read as `record["key"]`. Every file uses only syntax that stripping its types removes, so there is no `enum`, `namespace` or parameter property, and a class method that replaces an inherited one says `override`. `verbatimModuleSyntax` stays off, as TanStack Start's own guidance asks, because with it server code leaks into the client bundle.
 
 The formatter prints without semicolons, with double quotes, trailing commas and a width of <RepositoryFact name="printWidth" />. It also sorts imports into fixed groups, Tailwind classes in `className` and `cn` calls, and the `package.json` scripts by name (`sortPackageJson: { sortScripts: true }`), so never order any of them by hand: `vp check` fails when one is out of order. See [Lint and format](/docs/testing/lint-and-format) for the commands.
 
@@ -64,7 +69,7 @@ A page renders twice: on the server, and again in the browser when React hydrate
 
 - a relative time counts from the `dataUpdatedAt` of the query that read its data, as [Internationalization and locales](/docs/features/internationalization) shows;
 - a year the site prints comes from the build: the footer ends its copyright in `REPOSITORY_FACTS.buildYear`, the UTC year the site was built in;
-- numbers and dates go through `useFormatter` from use-intl, in the page's locale and the user's time zone;
+- numbers and dates go through `useFormat`, in the page's locale and the user's time zone;
 - a wait in the browser, such as the activation timeout of `CheckoutActivation`, is a timer started in `useEffect`, so the first render is the server's.
 
 `hydration/no-clock-or-locale-in-render`, the rule of the repository's own oxlint plugin in `src/lib/lint/hydration-plugin.ts`, enforces this in `src/hooks`, `src/presentation`, `src/providers` and `src/routes/*.tsx`. Everything there counts as render code except a function that runs later: an `on…` event handler, as a JSX prop, an object property or a variable; a `queryFn` or a `mutationFn`; and a callback passed to `useEffect`, `useLayoutEffect`, `useCallback`, `setTimeout`, `setInterval`, `requestAnimationFrame` or `addEventListener`. A function declared inside a component or a hook runs later too unless render calls it, directly in the body or inside a callback that render runs, such as one passed to `map`, `useMemo` or `useState`. Those lists in the plugin are the allow-list: another kind of deferred callback is added there, with a case in `src/lib/lint/__test__/hydration-plugin.test.ts`, never with a disable comment.
@@ -98,28 +103,28 @@ The exemptions are the files that `.gitattributes` marks `linguist-generated`, o
 
 Never write `oxlint-disable`, `eslint-disable`, `@ts-expect-error`, `@ts-ignore`, `@ts-nocheck`, a coverage ignore hint such as `/* v8 ignore next */`, an `as` cast or `any` to make a rule pass. A rule that fires is pointing at a design problem; change the design. The checks reject each of them: `typescript/ban-ts-comment` the three compiler directives even with a description, `typescript/consistent-type-assertions` every assertion but `as const`, `typescript/no-explicit-any` the `any`, and `code-style/no-comments` and `bun run check:comments` every disable comment and every ignore hint of `v8`, `c8`, `istanbul` or `node:coverage`. An `eslint-disable` comment switches nothing off in the first place (`respectEslintDisableDirectives: false`).
 
-- **Validate instead of asserting.** Data from storage, the network or a request is parsed with Zod: `src/integrations/github/github.stars.ts` reads the cached star count with `cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data?.count`, which is a number or `undefined`, never a guess.
+- **Validate instead of asserting.** Data from storage, the network or a request is parsed with Zod: `src/integrations/github/github.stars.ts` reads the cached star count with `githubZodSchemas.cachedStarCount.safeParse(await env.CACHE.get(STAR_COUNT.CACHE_KEY, "json")).data?.count`, which is a number or `undefined`, never a guess.
 - **Narrow with a type guard.** `isRole` in `src/integrations/better-auth/auth.access.ts` and `isSupportedLocale` in `src/integrations/use-intl/i18n.paths.ts` turn a `string` into a union with a real check.
-- **Annotate, do not assert.** Give a value the type it needs where it is declared: the shadcn chart annotates `indicatorStyle` as the CSS properties plus any `--` custom property, because it sets `--color-bg` and `--color-border`, instead of casting the object literal.
-- **Check, do not convert.** `as const` and `satisfies` are allowed because they never change a type: `POLAR_ORDER_STATUS` ends in `as const satisfies Record<string, models.OrderStatus>`, so a misspelled Polar status fails to compile.
+- **Annotate, do not assert.** Give a value the type it needs where it is declared: `newDiscount` in `polar.form.ts` returns the first values of the discount form as `Polar["discountForm"]`, so `amountType` can change to any type of discount, instead of casting the first one.
+- **Check, do not convert.** `as const` and `satisfies` are allowed because they never change a type: `POLAR_WEBHOOK_EVENT` in `src/integrations/polar/polar.boot.ts` ends in `as const satisfies Record<string, models.WebhookEventType>`, so a misspelled Polar event fails to compile.
 - **Restructure when a library contract fights you.** Wrap a value in an object, split a function, or read from a typed source rather than casting.
 
 ## Null and undefined
 
-Outside tests and `src/lib/testing`, an absent value is `undefined`, and `null` is never written as a value. The linter allows it where an API defines it, as in a React DOM ref, which starts as `useRef<HTMLElement>(null)` because React types `ref` as `RefObject<T | null>` and sets it back to `null` on unmount (`course-showcase.tsx`). A query asks for a missing value with Drizzle's `isNull`, and a column is cleared with `sql` (`remove-business-logo.ts`). Never bridge an API that returns `null` with `?? undefined`; `code-style/no-undefined-fallback` fails it. Validate the input first, so the call cannot fail, or use a parser that already returns `undefined`. Search params are the common case, and `searchParam(schema)` in `src/lib/http/search-params.ts` returns `undefined` for a missing or malformed value:
+Outside tests and `src/lib/testing`, an absent value is `undefined`, and `null` is never written as a value. The linter allows it where an API defines it, as in a React DOM ref, which starts as `useRef<HTMLElement>(null)` because React types `ref` as `RefObject<T | null>` and sets it back to `null` on unmount (`course-showcase.tsx`). A query asks for a missing value with Drizzle's `isNull`, and a column is cleared with `sql` (`remove-business-logo.ts`). Never bridge an API that returns `null` with `?? undefined`; `code-style/no-undefined-fallback` fails it. Validate the input first, so the call cannot fail, or use a parser that already returns `undefined`. Search params are the common case, and `searchParamsZodSchemas.param(schema)` in `src/modules/_core/zod/search-params.ts` returns `undefined` for a missing or malformed value:
 
 ```ts title="src/integrations/better-auth/auth.zod.ts"
-export const authSearchSchema = zod.object({
-  redirect: searchParam(callbackPathSchema),
+const authSearch = zod.object({
+  redirect: searchParamsZodSchemas.param(callbackPath),
 })
 ```
 
 ### Never compare with null or undefined [#never-compare-with-undefined]
 
-No condition, ternary or JSX compares a value with `null` or `undefined`, and `typeof value !== "undefined"` is the same comparison; `code-style/no-absence-comparison` fails each one outside the tests. Ask for what is there. Whether a value may be missing is settled once, where the code reads it, and what to write instead depends on the value:
+No condition, ternary or JSX compares a value with `null`, `undefined` or an empty string, and `typeof value !== "undefined"` is the same comparison; `code-style/no-absence-comparison` fails each one, in the tests too. Ask for what is there. Whether a value may be missing is settled once, where the code reads it, and what to write instead depends on the value:
 
 - **An object, an element, a date or a function** is tested by its truth, with the positive case first: `if (redirect)` in `src/integrations/cloudflare-workers/workers.app-response.ts`, `course ? courseFormValues(course) : newCourseValues()` in a form, `{icon && <Icon />}` in JSX.
-- **A string that may be missing** is tested by its truth too, and an empty one counts as missing: `if (user.image)`, `{logo && <Logo />}`. A string that is always there is not a condition, and `typescript/strict-boolean-expressions` fails it: compare it with a value, as in `search === ""`. `typeof` is only for a value whose type is really open, such as a string or a list.
+- **A string that may be missing** is tested by its truth too, and an empty one counts as missing: `if (user.image)`, `{logo && <Logo />}`. A string that is always there is not a condition, and `typescript/strict-boolean-expressions` fails it. Ask whether it is empty, `search.length === 0`, as you ask a list, and write `{Boolean(summary) && <p>{summary}</p>}` inside an expression. `typeof` is only for a value whose type is really open, such as a string or a list.
 - **A number** is never tested by its truth either, because `0` is a value. It gets a default where the code reads it, is compared with a real bound, or is asked for with `typeof count === "number"`.
 - **A list** is not asked for its length to learn whether it holds something. Take the first item and ask for that, `const [failure] = failures` and then `if (failure)`, as `handlePolarEvent` in `src/integrations/polar/polar.webhooks.ts` does, or ask whether it is empty, `failures.length === 0`, and leave the function.
 - **A boolean that may be missing**, such as a nullable column, is asked for by its value: `user.banned === true`.
@@ -131,7 +136,7 @@ No condition, ternary or JSX compares a value with `null` or `undefined`, and `t
 `serializeCookie` gives every option its default as it reads them, so no line after it asks which ones the caller passed:
 
 ```ts title="src/lib/http/cookie.ts"
-const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sameSite = DEFAULT_SAME_SITE } = options
+const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sameSite = HTTP.SAME_SITE.LAX } = options
 ```
 
 ## Procedural code [#procedural-code]
@@ -140,15 +145,16 @@ Code reads from top to bottom. A function takes its input, settles the special c
 
 - **Functions and plain data, not machinery.** There is no class, factory or builder where a function does the job. A class is written only where an API asks for one, as `AppError` in `src/modules/_core/utils/errors.ts` extends `Error`.
 - **A step that has a result gets a name.** The result goes into a constant that says what it holds, not into a chain of calls nested inside each other. `reduce` only adds numbers up; anything else it could build is written as steps.
-- **A position gets a name too.** `rows[0]` and `rows.at(-1)` do not say what the item is, so the code destructures it, as in `const [row] = rows` or, for the last one, `const [latest] = commits.toReversed()`, or finds it by what makes it the right one, with `find`. A place in a list that a library owns is worse: `usePageTimeZone` in `src/hooks/use-page-time-zone.ts` finds the route that has a time zone, and does not read the last of the router's matches, which is another route tomorrow.
+- **A position gets a name too.** `rows[0]` and `rows.at(-1)` do not say what the item is, so the code destructures it, as in `const [row] = rows` or, for the last one, `const [latest] = commits.toReversed()`, or finds it by what makes it the right one, with `find`. `curriculum.tsx` opens the chapter that holds the current lesson with `chapters.find(({ lessons }) => lessons.some(({ slug }) => slug === currentSlug))`, which stays right when the chapters move.
 - **One condition at a time.** An `if` inside a loop inside an `if` hides which case the code is in. Leave early, or choose the items first and then work on them: `runScheduledTasks` in `src/integrations/cloudflare-workers/workers.scheduled-tasks.ts` filters the tasks of a schedule, runs them, logs each failure and throws, one step after another.
+- **Steps that wait for each other run through `Array.fromAsync`.** `no-await-in-loop` is on, in the unit tests too. Steps that can run together go into one `Promise.all`, and steps whose order matters into `Array.fromAsync(items, async (item) => …)`, as `src/integrations/cloudflare-d1/d1.database.ts` sends its batches of statements. Only the browser suite awaits in a loop, because a page takes one step at a time.
 - **No list is read again for each item of another.** A `find`, `filter` or `includes` inside a loop multiplies the lengths of both lists. Build a `Map` or a `Set` once, then look each item up:
 
 ```ts title="src/integrations/fumadocs/fumadocs.blog.ts"
-export const featuredBlogPosts = (posts: BlogIndex): BlogIndex => {
+export const featuredBlogPosts = (posts: Fumadocs["blogIndex"]): Fumadocs["blogIndex"] => {
   const byUrl = new Map(posts.map((post) => [post.url, post]))
 
-  return FEATURED_BLOG_POSTS.flatMap((slug) => byUrl.get(`${ROUTES.BLOG.INDEX}/${slug}`) ?? [])
+  return BLOG.FEATURED_POSTS.flatMap((slug) => byUrl.get(`${ROUTES.BLOG.INDEX}/${slug}`) ?? [])
 }
 ```
 
@@ -169,16 +175,16 @@ A choice between two values or two pieces of JSX is a ternary on one line with t
 An `if` asks what is there, not what is missing. The work stands in its block and the fallback after it, as `getUserStatus` in `src/modules/user/user.utils.ts` shows:
 
 ```ts title="src/modules/user/user.utils.ts"
-export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerified">): UserStatus => {
+export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerified">): User["status"] => {
   if (row.banned) {
-    return USER_STATUS.BANNED
+    return USER.STATUS.BANNED
   }
 
   if (row.emailVerified) {
-    return USER_STATUS.ACTIVE
+    return USER.STATUS.ACTIVE
   }
 
-  return USER_STATUS.PENDING
+  return USER.STATUS.PENDING
 }
 ```
 
@@ -193,30 +199,30 @@ No branch spells out the absent value either: `code-style/no-undefined-branch` f
 ```ts title="src/integrations/fumadocs/fumadocs.changelog.vite.ts"
     name: `${APP_SLUG}:changelog-pages`,
     resolveId: {
-      filter: { id: CHANGELOG_MODULE_IDS },
-      handler: (id) => `${RESOLVED_MODULE_PREFIX}${id}`,
+      filter: { id: FUMADOCS.CHANGELOG.MODULE_IDS },
+      handler: (id) => `${FUMADOCS.RESOLVED_MODULE_PREFIX}${id}`,
     },
 ```
 
 ## Named constants
 
-Numbers other than `0` and `1` are named (`COURSE_STALE_MS = 60_000`, `LESSON_PROGRESS_SAVE_INTERVAL_MS = 15_000`). `0` and `1` are written as literals, as in `.limit(1)`, `index + 1` and `toHaveBeenCalledTimes(1)`, unless they carry a meaning of their own: a process exit code is `FAILURE_EXIT_CODE`. Values that belong to the domain, such as statuses, kinds, access levels, tiers, roles and provider event values, are declared once as an `as const` object and referenced by name everywhere, including tests and fixtures:
+Numbers other than `0` and `1` are named (`COURSE.STALE_MS = 60_000`, `LESSON_PROGRESS.SAVE_INTERVAL_MS = 15_000`). `0` and `1` are written as literals, as in `.limit(1)`, `index + 1` and `toHaveBeenCalledTimes(1)`, unless they carry a meaning of their own: a process exit code is `PROGRAMS.EXIT_CODE.FAILURE`. Values that belong to the domain, such as statuses, kinds, access levels, tiers, roles and provider event values, are declared once as an `as const` object and referenced by name everywhere, including tests and fixtures:
 
 ```ts title="src/modules/course/course.constants.ts"
-export const COURSE_STATUS = {
+const STATUS = {
   DRAFT: "draft",
   PUBLISHED: "published",
 } as const
 ```
 
-The tuple a column or an enum schema needs is built from the object, not retyped, and sits beside it in the module's constants, which import nothing from Drizzle: `course.constants.ts` declares `COURSE_STATUSES = [COURSE_STATUS.DRAFT, COURSE_STATUS.PUBLISHED] as const`, which feeds both `text("status", { enum: COURSE_STATUSES })` in `course.schema.ts` and `zod.enum(COURSE_STATUSES)` in `course.zod.ts`. Browser code reads the tuples from there too: the pricing table iterates `LICENSE_TIERS` from `license.constants.ts`.
+The tuple a column or an enum schema needs is built from the object, not retyped, and sits beside it in the module's constants, which import nothing from Drizzle: `course.constants.ts` declares `COURSE.STATUSES = [COURSE.STATUS.DRAFT, COURSE.STATUS.PUBLISHED] as const`, which feeds both `text("status", { enum: COURSE.STATUSES })` in `course.schema.ts` and `zod.enum(COURSE.STATUSES)` in `course.zod.ts`. Browser code reads the tuples from there too: the pricing table iterates `LICENSE.TIERS` from `license.constants.ts`.
 
-- A module's constants live in its `<module>.constants.ts` (`LESSON_ACCESS`, `LICENSE_TIER`); a provider's values live in the integration's `*.constants.ts` (`POLAR_ORDER_STATUS` in `polar.constants.ts`, `AUTH_PROVIDER` in `auth.constants.ts`).
-- Column and input lengths are named once, in the module's constants, and read by both the Drizzle schema and the Zod schema: `VIDEO_TITLE_MAX_LENGTH` in `video.constants.ts`.
-- A constants file is in alphabetical order, like the keys inside its objects, so a name is found where it is looked for and a new one has one place. A name starts with its topic (`PASSWORD_MAX_LENGTH`, `PASSWORD_MIN_LENGTH`), which keeps related ones together. A constant built from others in the file comes right after the last of them, and a type comes right after its constant. `src/__test__/source-layout.test.ts` checks the order.
-- One concept has one map in one casing: `ERROR_CODES` for server errors, `AUTH_ERRORS` for Better Auth error keys, `ROLE_CODES` for roles.
-- Environment names and HTTP status codes are declared once, in `src/modules/_core/constants/api.ts`: `ENVIRONMENT.PRODUCTION` in `src/lib/seo/seo.ts` and the deploy scripts, `HTTP_STATUS.PARTIAL_CONTENT` in the Worker's media handler. No file declares its own map of either. `vite.config.ts` reads them too: it compares `mode` with `ENVIRONMENT.TEST`, importing by relative path because Vite loads it before the `~` alias resolves.
-- A constant used by one file stays in that file, below the imports. A constant used by several files goes to its module, to `src/data` (see [Files and naming](/docs/conventions/files-and-naming)) or to `src/modules/_core/constants`. Never give one constant a file of its own.
+- A module's constants live in its `<module>.constants.ts` (`LESSON.ACCESS`, `LICENSE.TIER`); a provider's values live in the integration's `*.constants.ts` (`POLAR.ORDER_STATUS` in `polar.constants.ts`, `AUTH.PROVIDER` in `auth.constants.ts`).
+- Column and input lengths are named once, in the module's constants, and read by both the Drizzle schema and the Zod schema: `VIDEO.TITLE_MAX_LENGTH` in `video.constants.ts`.
+- A constants file is in alphabetical order, like the keys inside its objects, so a name is found where it is looked for and a new one has one place. A name starts with its topic (`AUTH.LIMITS.passwordMaxLength`, `AUTH.LIMITS.passwordMinLength`), which keeps related ones together. A constant built from others in the file comes right after the last of them, and a type comes right after its constant. `src/__test__/source-layout.test.ts` checks the order.
+- One concept has one map in one casing: `ERROR_CODES` for server errors, `AUTH.ERRORS` for Better Auth error keys, `AUTH.ROLE` for roles.
+- Environment names and HTTP status codes are declared once, in `src/modules/_core/constants/environment.ts` and `src/modules/_core/constants/http.ts`: `ENVIRONMENT.NAME.PRODUCTION` in `src/lib/seo/seo.ts` and the deploy scripts, `HTTP.STATUS.PARTIAL_CONTENT` in the Worker's media handler. No file declares its own map of either. `vite.config.ts` reads them too: it compares `mode` with `ENVIRONMENT.NAME.TEST`, importing by relative path because Vite loads it before the `~` alias resolves.
+- A constant used by one file stays in that file, below the imports. A constant used by several files goes to the one object of its table, its vendor or its topic in `src/modules/_core/constants` ([Files and naming](/docs/conventions/modules#constants)). Never give one constant a file of its own.
 - The project's own name is never typed in code. The name of a plugin, a cookie or a build file takes it from `APP_SLUG` in `src/presentation/branding/index.ts`, so a project that starts from this code carries its own.
 - Typed API field names such as `license_key_id` are properties, not values, and stay as property access.
 
@@ -234,7 +240,7 @@ A blank line separates the steps of a function. `code-style/statement-spacing` a
 const serveRequest = async (request: Request): Promise<Response> => {
   const url = new URL(request.url)
 
-  if (IMMUTABLE_FILE_PATH_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
+  if (STATIC_FILES.IMMUTABLE_PATH_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
     return serveImmutableFile(request)
   }
 
@@ -272,7 +278,7 @@ export const SignInForm = (): JSX.Element => {
   const t = useTranslations()
   const prefilledEmail = usePrefilledEmail()
 
-  const { isLastUsed } = useLastLoginMethod()
+  const isLastUsed = useLastLoginMethod()
   const { failure, request } = useSignInRequest()
 ```
 

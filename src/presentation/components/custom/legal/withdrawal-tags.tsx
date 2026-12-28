@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 
-import { REFUND_TERMS } from "~/src/data/refunds"
+import { REFUND_TERMS } from "~/src/modules/_core/constants/refund-terms"
 
 import { LegalLink } from "~/src/presentation/components/custom/legal/legal-link"
 

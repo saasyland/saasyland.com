@@ -1,56 +1,32 @@
 import type { JSX } from "react"
 
 import { Heading, Section, Text } from "react-email"
-import { createFormatter, createTranslator } from "use-intl"
+import { useTranslations } from "use-intl"
 
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-
-import { EMAIL_DATE_TIME_FORMAT } from "~/src/modules/_core/constants/email"
+import { REFUND_TERMS } from "~/src/modules/_core/constants/refund-terms"
 import type { Withdrawal } from "~/src/modules/withdrawal/withdrawal.types"
 
-import { REFUND_TERMS } from "~/src/data/refunds"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
-import type emailMessages from "~/messages/en-US/emails.withdrawal-acknowledgement-email.json"
 import { EmailBrandHeader } from "~/src/presentation/emails/_components/email-brand-header"
+import { EmailDetail } from "~/src/presentation/emails/_components/email-detail"
 import { EmailHeading } from "~/src/presentation/emails/_components/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/_components/email-layout"
 import { CONTACT_EMAIL_TAGS } from "~/src/presentation/emails/_components/email-link-tags"
 import { EmailText } from "~/src/presentation/emails/_components/email-text"
 
-export const WITHDRAWAL_ACKNOWLEDGEMENT_EMAIL_NAMESPACE = "emails.withdrawal-acknowledgement-email"
-
-const CONTENT = ["name", "reference", "email", "submittedAt"] as const
-
-type Content = (typeof CONTENT)[number]
-
-interface WithdrawalAcknowledgementEmailProps {
-  readonly locale: SupportedLocale
-  readonly messages: typeof emailMessages
-  readonly statement: Pick<Withdrawal["select"], "createdAt" | "email" | "name" | "reference">
-}
-
 export const WithdrawalAcknowledgementEmail = ({
-  locale,
-  messages,
   statement,
-}: Readonly<WithdrawalAcknowledgementEmailProps>): JSX.Element => {
-  const format = createFormatter({ formats: I18N.FORMATS, locale, timeZone: I18N.DEFAULT_TIMEZONE })
-  const t = createTranslator({
-    locale,
-    messages: { emails: { "withdrawal-acknowledgement-email": messages } },
-    namespace: WITHDRAWAL_ACKNOWLEDGEMENT_EMAIL_NAMESPACE,
-  })
+}: {
+  readonly statement: Pick<Withdrawal["select"], "createdAt" | "email" | "name" | "reference">
+}): JSX.Element => {
+  const t = useTranslations("emails.withdrawal-acknowledgement-email")
+  const format = useFormat()
 
-  const submittedAt = format.dateTime(statement.createdAt, EMAIL_DATE_TIME_FORMAT)
-  const values: Record<Content, string> = {
-    email: statement.email,
-    name: statement.name,
-    reference: statement.reference,
-    submittedAt,
-  }
+  const submittedAt = format.date({ value: statement.createdAt })
 
   return (
-    <EmailLayout lang={locale} preview={t("preview", { submittedAt })}>
+    <EmailLayout preview={t("preview", { submittedAt })}>
       <EmailBrandHeader />
       <Section>
         <EmailHeading>{t("heading")}</EmailHeading>
@@ -61,12 +37,10 @@ export const WithdrawalAcknowledgementEmail = ({
           {t("content.title")}
         </Heading>
         <Text className="m-0 mb-4 text-base text-neutral-900">{t("content.statement")}</Text>
-        {CONTENT.map((detail) => (
-          <Text className="m-0 mb-3 text-base text-neutral-900" key={detail}>
-            <span className="block text-sm text-neutral-500">{t(`content.${detail}`)}</span>
-            {values[detail]}
-          </Text>
-        ))}
+        <EmailDetail label={t("content.name")}>{statement.name}</EmailDetail>
+        <EmailDetail label={t("content.reference")}>{statement.reference}</EmailDetail>
+        <EmailDetail label={t("content.email")}>{statement.email}</EmailDetail>
+        <EmailDetail label={t("content.submittedAt")}>{submittedAt}</EmailDetail>
       </Section>
       <Section>
         <EmailText>{t("next", { days: REFUND_TERMS.REIMBURSEMENT_DAYS })}</EmailText>

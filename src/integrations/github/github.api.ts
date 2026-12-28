@@ -1,62 +1,9 @@
-import * as zod from "zod"
-
 import { githubHeaders, installationToken } from "~/src/integrations/github/github.auth"
-import type { GitHubAppCredentials } from "~/src/integrations/github/github.config"
-import {
-  GITHUB_API_HEADERS,
-  GITHUB_CHECK_CONCLUSIONS,
-  GITHUB_CHECK_RUNS_PAGE_SIZE,
-  GITHUB_FILE_MODE,
-  GITHUB_MAIN_BRANCH,
-  GITHUB_PULL_REQUEST_STATES,
-  GITHUB_RAW_CONTENT_TYPE,
-  GITHUB_REPOSITORY,
-  GITHUB_REPOSITORY_API_URL,
-  GITHUB_REQUEST_TIMEOUT_MS,
-} from "~/src/integrations/github/github.constants"
+import { GITHUB } from "~/src/integrations/github/github.constants"
+import type { Github } from "~/src/integrations/github/github.types"
+import { githubZodSchemas } from "~/src/integrations/github/github.zod"
 
-import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
-
-const shaSchema = zod.string().regex(/^[\da-f]{40}$/u)
-
-const referenceSchema = zod.object({ object: zod.object({ sha: shaSchema }) })
-
-const objectSchema = zod.object({ sha: shaSchema })
-
-const commitSchema = zod.object({ sha: shaSchema, tree: objectSchema })
-
-const pullRequestSchema = zod
-  .object({
-    head: objectSchema,
-    html_url: zod.url(),
-    merged_at: zod.iso.datetime().nullable(),
-    number: zod.int().positive(),
-    state: zod.enum(GITHUB_PULL_REQUEST_STATES),
-  })
-  .transform(({ head, html_url: url, merged_at: mergedAt, number, state }) => ({
-    head: head.sha,
-    isMerged: Boolean(mergedAt),
-    number,
-    state,
-    url,
-  }))
-
-const checkRunSchema = zod.object({
-  conclusion: zod.enum(GITHUB_CHECK_CONCLUSIONS).nullable(),
-  html_url: zod.url(),
-  name: zod.string(),
-})
-
-const checkRunsSchema = zod.object({ check_runs: zod.array(checkRunSchema) })
-
-export type GitHubPullRequest = zod.output<typeof pullRequestSchema>
-
-export type GitHubCheckRun = zod.output<typeof checkRunSchema>
-
-export interface GitHubFile {
-  readonly content: string
-  readonly path: string
-}
+import { HTTP } from "~/src/modules/_core/constants/http"
 
 export class GitHubRequestError extends Error {
   public readonly status: number
@@ -83,33 +30,33 @@ const encodePath = (path: string): string =>
 
 const send = async ({
   credentials,
-  gitHubRequest: { accept = GITHUB_API_HEADERS.accept, body, method = HTTP_METHOD.GET, path },
+  gitHubRequest: { accept = GITHUB.API.HEADERS.accept, body, method = HTTP.METHOD.GET, path },
 }: {
-  readonly credentials: GitHubAppCredentials
+  readonly credentials: Github["appCredentials"]
   readonly gitHubRequest: GitHubRequest
 }): Promise<Response> => {
   const headers = githubHeaders(`Bearer ${await installationToken(credentials)}`)
-  const response = await fetch(`${GITHUB_REPOSITORY_API_URL}${path}`, {
+  const response = await fetch(`${GITHUB.API.ORIGIN}${GITHUB.API.REPOSITORY_PATH}${path}`, {
     ...(body && { body: JSON.stringify(body) }),
     headers: { ...headers, accept },
     method,
-    signal: AbortSignal.timeout(GITHUB_REQUEST_TIMEOUT_MS),
+    signal: AbortSignal.timeout(GITHUB.REQUEST_TIMEOUT_MS),
   })
 
-  if (response.ok || response.status === HTTP_STATUS.NOT_FOUND) {
+  if (response.ok || response.status === HTTP.STATUS.NOT_FOUND) {
     return response
   }
 
   throw new GitHubRequestError(`${method} ${path}`, response.status)
 }
 
-const isFound = (response: Response): boolean => response.status !== HTTP_STATUS.NOT_FOUND
+const isFound = (response: Response): boolean => response.status !== HTTP.STATUS.NOT_FOUND
 
 const sendFound = async ({
   credentials,
   request,
 }: {
-  readonly credentials: GitHubAppCredentials
+  readonly credentials: Github["appCredentials"]
   readonly request: GitHubRequest
 }): Promise<Response> => {
   const response = await send({ credentials, gitHubRequest: request })
@@ -118,7 +65,7 @@ const sendFound = async ({
     return response
   }
 
-  throw new GitHubRequestError(`${request.method ?? HTTP_METHOD.GET} ${request.path}`, response.status)
+  throw new GitHubRequestError(`${request.method ?? HTTP.METHOD.GET} ${request.path}`, response.status)
 }
 
 export const readRepositoryFile = async ({
@@ -126,13 +73,13 @@ export const readRepositoryFile = async ({
   path,
   ref,
 }: {
-  readonly credentials: GitHubAppCredentials
+  readonly credentials: Github["appCredentials"]
   readonly path: string
   readonly ref: string
 }): Promise<string | undefined> => {
   const response = await send({
     credentials,
-    gitHubRequest: { accept: GITHUB_RAW_CONTENT_TYPE, path: `/contents/${encodePath(path)}?ref=${encodeURIComponent(ref)}` },
+    gitHubRequest: { accept: GITHUB.RAW_CONTENT_TYPE, path: `/contents/${encodePath(path)}?ref=${encodeURIComponent(ref)}` },
   })
 
   const [content] = isFound(response) ? [await response.text()] : []
@@ -145,17 +92,17 @@ export const branchHead = async ({
   credentials,
 }: {
   readonly branch: string
-  readonly credentials: GitHubAppCredentials
+  readonly credentials: Github["appCredentials"]
 }): Promise<string | undefined> => {
   const response = await send({ credentials, gitHubRequest: { path: `/git/ref/heads/${encodePath(branch)}` } })
 
-  return referenceSchema.safeParse(isFound(response) && (await response.json())).data?.object.sha
+  return githubZodSchemas.reference.safeParse(isFound(response) && (await response.json())).data?.object.sha
 }
 
-export const mainHead = async (credentials: GitHubAppCredentials): Promise<string> => {
-  const response = await sendFound({ credentials, request: { path: `/git/ref/heads/${GITHUB_MAIN_BRANCH}` } })
+export const mainHead = async (credentials: Github["appCredentials"]): Promise<string> => {
+  const response = await sendFound({ credentials, request: { path: `/git/ref/heads/${GITHUB.MAIN_BRANCH}` } })
 
-  return referenceSchema.parse(await response.json()).object.sha
+  return githubZodSchemas.reference.parse(await response.json()).object.sha
 }
 
 export const commitFiles = async ({
@@ -164,34 +111,37 @@ export const commitFiles = async ({
   message,
   parent,
 }: {
-  readonly credentials: GitHubAppCredentials
-  readonly files: readonly GitHubFile[]
+  readonly credentials: Github["appCredentials"]
+  readonly files: readonly {
+    readonly content: string
+    readonly path: string
+  }[]
   readonly message: string
   readonly parent: string
 }): Promise<string> => {
   const baseResponse = await sendFound({ credentials, request: { path: `/git/commits/${parent}` } })
-  const base = commitSchema.parse(await baseResponse.json())
+  const base = githubZodSchemas.commit.parse(await baseResponse.json())
   const treeResponse = await sendFound({
     credentials,
     request: {
       body: {
         base_tree: base.tree.sha,
-        tree: files.map(({ content, path }) => ({ content, mode: GITHUB_FILE_MODE, path, type: "blob" })),
+        tree: files.map(({ content, path }) => ({ content, mode: GITHUB.FILE_MODE, path, type: "blob" })),
       },
-      method: HTTP_METHOD.POST,
+      method: HTTP.METHOD.POST,
       path: "/git/trees",
     },
   })
-  const tree = objectSchema.parse(await treeResponse.json())
+  const tree = githubZodSchemas.object.parse(await treeResponse.json())
   const commitResponse = await sendFound({
     credentials,
     request: {
       body: { message, parents: [parent], tree: tree.sha },
-      method: HTTP_METHOD.POST,
+      method: HTTP.METHOD.POST,
       path: "/git/commits",
     },
   })
-  const commit = objectSchema.parse(await commitResponse.json())
+  const commit = githubZodSchemas.object.parse(await commitResponse.json())
 
   return commit.sha
 }
@@ -202,10 +152,10 @@ export const createBranch = async ({
   sha,
 }: {
   readonly branch: string
-  readonly credentials: GitHubAppCredentials
+  readonly credentials: Github["appCredentials"]
   readonly sha: string
 }) => {
-  await sendFound({ credentials, request: { body: { ref: `refs/heads/${branch}`, sha }, method: HTTP_METHOD.POST, path: "/git/refs" } })
+  await sendFound({ credentials, request: { body: { ref: `refs/heads/${branch}`, sha }, method: HTTP.METHOD.POST, path: "/git/refs" } })
 }
 
 export const moveBranch = async ({
@@ -214,12 +164,12 @@ export const moveBranch = async ({
   sha,
 }: {
   readonly branch: string
-  readonly credentials: GitHubAppCredentials
+  readonly credentials: Github["appCredentials"]
   readonly sha: string
 }) => {
   await sendFound({
     credentials,
-    request: { body: { force: false, sha }, method: HTTP_METHOD.PATCH, path: `/git/refs/heads/${encodePath(branch)}` },
+    request: { body: { force: false, sha }, method: HTTP.METHOD.PATCH, path: `/git/refs/heads/${encodePath(branch)}` },
   })
 }
 
@@ -228,11 +178,11 @@ export const findPullRequest = async ({
   credentials,
 }: {
   readonly branch: string
-  readonly credentials: GitHubAppCredentials
-}): Promise<GitHubPullRequest | undefined> => {
-  const head = encodeURIComponent(`${GITHUB_REPOSITORY.OWNER}:${branch}`)
+  readonly credentials: Github["appCredentials"]
+}): Promise<Github["pullRequest"] | undefined> => {
+  const head = encodeURIComponent(`${GITHUB.REPOSITORY.OWNER}:${branch}`)
   const response = await sendFound({ credentials, request: { path: `/pulls?head=${head}&state=all&per_page=1` } })
-  const [pullRequest] = zod.array(pullRequestSchema).parse(await response.json())
+  const [pullRequest] = githubZodSchemas.pullRequests.parse(await response.json())
 
   return pullRequest
 }
@@ -245,32 +195,32 @@ export const createPullRequest = async ({
 }: {
   readonly body: string
   readonly branch: string
-  readonly credentials: GitHubAppCredentials
+  readonly credentials: Github["appCredentials"]
   readonly title: string
-}): Promise<GitHubPullRequest> => {
+}): Promise<Github["pullRequest"]> => {
   const response = await sendFound({
     credentials,
     request: {
-      body: { base: GITHUB_MAIN_BRANCH, body, head: branch, title },
-      method: HTTP_METHOD.POST,
+      body: { base: GITHUB.MAIN_BRANCH, body, head: branch, title },
+      method: HTTP.METHOD.POST,
       path: "/pulls",
     },
   })
 
-  return pullRequestSchema.parse(await response.json())
+  return githubZodSchemas.pullRequest.parse(await response.json())
 }
 
 export const checkRuns = async ({
   credentials,
   sha,
 }: {
-  readonly credentials: GitHubAppCredentials
+  readonly credentials: Github["appCredentials"]
   readonly sha: string
-}): Promise<GitHubCheckRun[]> => {
+}): Promise<Github["checkRun"][]> => {
   const response = await sendFound({
     credentials,
-    request: { path: `/commits/${sha}/check-runs?per_page=${GITHUB_CHECK_RUNS_PAGE_SIZE}` },
+    request: { path: `/commits/${sha}/check-runs?per_page=${GITHUB.CHECK.RUNS_PAGE_SIZE}` },
   })
 
-  return checkRunsSchema.parse(await response.json()).check_runs
+  return githubZodSchemas.checkRuns.parse(await response.json()).check_runs
 }

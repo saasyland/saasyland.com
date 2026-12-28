@@ -21,7 +21,7 @@ Polar повідомляє сайту про замовлення, підпис�
 Потім перелічіть події, які обробляє ваш код, у константах модуля, який він змінює:
 
 ```ts title="src/modules/subscription/subscription.constants.ts"
-export const SUBSCRIPTION_WEBHOOK_EVENTS = [POLAR_WEBHOOK_EVENT.SUBSCRIPTION_CREATED, POLAR_WEBHOOK_EVENT.SUBSCRIPTION_UPDATED] as const
+  WEBHOOK_EVENTS: [POLAR_WEBHOOK_EVENT.SUBSCRIPTION_CREATED, POLAR_WEBHOOK_EVENT.SUBSCRIPTION_UPDATED],
 ```
 
 ## 2. Напишіть сценарій використання, який може виконатися двічі
@@ -41,10 +41,10 @@ export const SUBSCRIPTION_WEBHOOK_EVENTS = [POLAR_WEBHOOK_EVENT.SUBSCRIPTION_CRE
 
 ```ts title="src/integrations/polar/polar.webhooks.ts"
   {
-    events: SUBSCRIPTION_WEBHOOK_EVENTS,
+    events: SUBSCRIPTION.WEBHOOK_EVENTS,
 
     handle: async (event) => {
-      if (isOneOf(SUBSCRIPTION_WEBHOOK_EVENTS, event)) {
+      if (isOneOf(SUBSCRIPTION.WEBHOOK_EVENTS, event)) {
         await recordSubscription(event.data)
       }
     },

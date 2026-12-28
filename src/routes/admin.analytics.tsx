@@ -6,19 +6,17 @@ import * as zod from "zod"
 
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { trafficQuery } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.traffic"
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
+import { ANALYTICS } from "~/src/modules/_core/constants/analytics"
+import { TIME_SERIES } from "~/src/modules/_core/constants/time-series"
+import { searchParamsZodSchemas } from "~/src/modules/_core/zod/search-params"
 import { buyerRetentionQuery } from "~/src/modules/order/use-cases/get-buyer-retention"
 import { churnQuery } from "~/src/modules/order/use-cases/get-churn"
 import { salesFunnelQuery } from "~/src/modules/order/use-cases/get-sales-funnel"
 
-import { ANALYTICS_RANGES } from "~/src/data/admin-analytics"
-
 import { attemptAsync } from "~/src/lib/errors/result"
-import { searchChoice } from "~/src/lib/http/search-params"
-import { pageHead } from "~/src/lib/seo/seo"
+import { pageHead } from "~/src/lib/seo/page-head"
 
 import { AdminAnalyticsPending } from "~/src/presentation/components/custom/admin/analytics/admin-analytics-pending"
 import { AnalyticsRangePicker } from "~/src/presentation/components/custom/admin/analytics/analytics-range-picker"
@@ -34,8 +32,6 @@ import { TrafficOverview } from "~/src/presentation/components/custom/admin/anal
 import { TrafficOverviewPending } from "~/src/presentation/components/custom/admin/analytics/traffic-overview-pending"
 import { TimeSeriesBars } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart"
 import { PageHeader } from "~/src/presentation/components/custom/page/page-header"
-
-import { ROUTES } from "~/src/routes"
 
 const AnalyticsPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.analytics")
@@ -69,33 +65,24 @@ const AnalyticsPage = (): JSX.Element => {
   )
 }
 
-const NAMESPACE = "pages.admin.analytics"
-
-const SEARCH_DEFAULTS = { range: TIME_RANGE.LAST_30_DAYS }
+const SEARCH_DEFAULTS = { range: TIME_SERIES.RANGE.LAST_30_DAYS }
 
 export const Route = createFileRoute("/admin/analytics")({
-  validateSearch: zod.object({ range: searchChoice({ choices: ANALYTICS_RANGES, fallback: SEARCH_DEFAULTS.range }) }),
+  validateSearch: zod.object({ range: searchParamsZodSchemas.choice({ choices: ANALYTICS.RANGES, fallback: SEARCH_DEFAULTS.range }) }),
   search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },
   loaderDeps: ({ search: { range } }) => ({ range }),
   beforeLoad: requirePermission({ analytics: ["read"], order: ["read"] }),
   component: AnalyticsPage,
 
   loader: async ({ context, deps: { range } }) => {
-    const locale = getCurrentLocale()
     void attemptAsync(() => context.queryClient.query({ ...trafficQuery({ range }), staleTime: "static" }))
     void attemptAsync(() => context.queryClient.query({ ...salesFunnelQuery({ range }), staleTime: "static" }))
     void attemptAsync(() => context.queryClient.query({ ...buyerRetentionQuery, staleTime: "static" }))
     void attemptAsync(() => context.queryClient.query({ ...churnQuery({ range }), staleTime: "static" }))
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE, queryClient: context.queryClient }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      TimeSeriesBars.preload?.(),
-    ])
-
-    return { locale, metadata }
+    await TimeSeriesBars.preload?.()
   },
 
-  head: pageHead(ROUTES.ADMIN.ANALYTICS),
+  head: pageHead,
   pendingComponent: AdminAnalyticsPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.ADMIN.ANALYTICS },
 })

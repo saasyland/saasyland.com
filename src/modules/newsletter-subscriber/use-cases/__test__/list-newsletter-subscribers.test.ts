@@ -1,44 +1,41 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
-import {
-  NEWSLETTER_SOURCE,
-  NEWSLETTER_STATUS,
-  NEWSLETTER_TOKEN_LENGTH,
-} from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { TIME } from "~/src/modules/_core/constants/time"
+import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
 import { listNewsletterSubscribersPageQuery } from "~/src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers"
 
 import { executeQuery } from "~/src/lib/testing/lib/query"
 import { signInAs } from "~/src/lib/testing/lib/session"
 
-const POLISH: SupportedLocale = "pl-PL"
+const POLISH: I18n["locale"] = I18N.SUPPORTED_LOCALE.PL_PL
 const NOW = Date.parse("2026-11-20T10:00:00.000Z")
 
 const SUBSCRIBERS = [
   {
-    createdAt: new Date(NOW - MILLISECONDS_PER_DAY * 3),
+    createdAt: new Date(NOW - TIME.MILLISECONDS_PER_DAY * 3),
     email: "ada@example.test",
     id: "ada",
     locale: POLISH,
-    source: NEWSLETTER_SOURCE.BLOG,
-    status: NEWSLETTER_STATUS.SUBSCRIBED,
-    subscribedAt: new Date(NOW - MILLISECONDS_PER_DAY * 2),
+    source: NEWSLETTER_SUBSCRIBER.SOURCE.BLOG,
+    status: NEWSLETTER_SUBSCRIBER.STATUS.SUBSCRIBED,
+    subscribedAt: new Date(NOW - TIME.MILLISECONDS_PER_DAY * 2),
   },
   {
     createdAt: new Date(NOW),
     email: "grace@example.test",
     id: "grace",
     locale: I18N.DEFAULT_LOCALE,
-    source: NEWSLETTER_SOURCE.FOOTER,
-    status: NEWSLETTER_STATUS.PENDING,
+    source: NEWSLETTER_SUBSCRIBER.SOURCE.FOOTER,
+    status: NEWSLETTER_SUBSCRIBER.STATUS.PENDING,
   },
 ]
 
@@ -46,15 +43,11 @@ beforeEach(async () => {
   await db.delete(newsletterSubscriber)
   await db
     .insert(newsletterSubscriber)
-    .values(SUBSCRIBERS.map((row, index) => ({ ...row, unsubscribeToken: String(index).padEnd(NEWSLETTER_TOKEN_LENGTH, "0") })))
-  signInAs({ role: ROLE_CODES.ADMIN })
+    .values(SUBSCRIBERS.map((row, index) => ({ ...row, unsubscribeToken: String(index).padEnd(NEWSLETTER_SUBSCRIBER.TOKEN_LENGTH, "0") })))
+  signInAs({ role: AUTH.ROLE.ADMIN })
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe("list-newsletter-subscribers", () => {
+describe("listNewsletterSubscribers", () => {
   it("lists every subscriber, newest sign-up first, without their tokens", async () => {
     await expect(executeQuery(listNewsletterSubscribersPageQuery())).resolves.toStrictEqual({
       rows: [
@@ -74,11 +67,11 @@ describe("list-newsletter-subscribers", () => {
       executeQuery(
         listNewsletterSubscribersPageQuery({
           filters: {
-            createdAt: { to: NOW - MILLISECONDS_PER_DAY },
+            createdAt: { to: NOW - TIME.MILLISECONDS_PER_DAY },
             locale: [POLISH],
-            source: [NEWSLETTER_SOURCE.BLOG],
-            status: [NEWSLETTER_STATUS.SUBSCRIBED],
-            subscribedAt: { from: NOW - MILLISECONDS_PER_DAY * 3 },
+            source: [NEWSLETTER_SUBSCRIBER.SOURCE.BLOG],
+            status: [NEWSLETTER_SUBSCRIBER.STATUS.SUBSCRIBED],
+            subscribedAt: { from: NOW - TIME.MILLISECONDS_PER_DAY * 3 },
           },
         }),
       ),
@@ -92,7 +85,7 @@ describe("list-newsletter-subscribers", () => {
   })
 
   it("rejects a caller who may not open the admin", async () => {
-    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER }))
+    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: AUTH.ROLE.CUSTOMER }))
 
     await expect(executeQuery(listNewsletterSubscribersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })

@@ -1,19 +1,19 @@
 import { useMemo } from "react"
 
 import { createColumnHelper } from "@tanstack/react-table"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
-import { ACTIONS_COLUMN_ID, DATA_GRID_FILTER, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.constants"
-import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
-import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
+import type { Blog } from "~/src/modules/_core/types/blog"
 import { localize } from "~/src/modules/_core/utils/localized-text"
 
 import { postUrl } from "~/src/lib/blog/blog-link"
-import type { BlogPostRow } from "~/src/lib/blog/blog-posts"
 
 import { BlogPostActions } from "~/src/presentation/components/custom/admin/blog/blog-post-actions"
+import { BlogPostDateCell } from "~/src/presentation/components/custom/admin/blog/blog-post-date-cell"
 import { BlogPostLanguages } from "~/src/presentation/components/custom/admin/blog/blog-post-languages"
 
 import { BLOG_POST_COLUMN_SIZES } from "~/src/presentation/styles/column-sizes/blog"
@@ -22,11 +22,10 @@ export const BLOG_POST_GRID_ID = "blog-posts"
 
 const LIST_SEPARATOR = " "
 
-const columnHelper = createColumnHelper<DataGridFeatures, BlogPostRow>()
+const columnHelper = createColumnHelper<Table["features"], Blog["postRow"]>()
 
-export const useBlogPostColumns = (): DataGridColumn<BlogPostRow>[] => {
+export const useBlogPostColumns = (): Table<Blog["postRow"]>["columnDef"][] => {
   const t = useTranslations("pages.admin.blog.table")
-  const format = useFormatter()
   const locale = getCurrentLocale()
 
   return useMemo(
@@ -42,7 +41,7 @@ export const useBlogPostColumns = (): DataGridColumn<BlogPostRow>[] => {
 
           header: t("headers.post"),
           id: "post",
-          meta: { filter: { kind: DATA_GRID_FILTER.TEXT }, pinned: DATA_GRID_PIN.START },
+          meta: { filter: { kind: TABLE.FILTER.TEXT }, pinned: TABLE.PIN.START },
           size: BLOG_POST_COLUMN_SIZES.post,
           sortFn: "text",
         }),
@@ -55,30 +54,22 @@ export const useBlogPostColumns = (): DataGridColumn<BlogPostRow>[] => {
           size: BLOG_POST_COLUMN_SIZES.languages,
         }),
         columnHelper.accessor("date", {
-          cell: ({ getValue }) => <span className="text-sm text-foreground">{format.dateTime(getValue(), "calendarDate")}</span>,
+          cell: ({ getValue }) => <BlogPostDateCell date={getValue()} />,
           header: t("headers.published"),
           id: "published",
-          meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE } },
+          meta: { filter: { kind: TABLE.FILTER.DATE_RANGE } },
           size: BLOG_POST_COLUMN_SIZES.published,
           sortFn: "datetime",
         }),
         columnHelper.accessor("updated", {
-          cell: ({ getValue }) => {
-            const updated = getValue()
-            if (updated) {
-              return <span className="text-sm text-foreground">{format.dateTime(updated, "calendarDate")}</span>
-            }
-
-            return <span className="text-sm text-muted-foreground">{t("notUpdated")}</span>
-          },
-
+          cell: ({ getValue }) => <BlogPostDateCell date={getValue()} />,
           header: t("headers.updated"),
-          meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE } },
+          meta: { filter: { kind: TABLE.FILTER.DATE_RANGE } },
           size: BLOG_POST_COLUMN_SIZES.updated,
           sortFn: "datetime",
         }),
-        columnHelper.display({ cell: ({ row }) => <BlogPostActions post={row.original} />, id: ACTIONS_COLUMN_ID }),
+        columnHelper.display({ cell: ({ row }) => <BlogPostActions post={row.original} />, id: TABLE.ACTIONS_COLUMN_ID }),
       ]),
-    [format, locale, t],
+    [locale, t],
   )
 }

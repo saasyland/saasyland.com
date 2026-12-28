@@ -1,99 +1,127 @@
-import compile from "@eloqnt/icu-minify/compile"
 import { QueryClient } from "@tanstack/react-query"
 import { readFileSync, readdirSync } from "node:fs"
-import { resolve } from "node:path"
-import { type Messages, createTranslator } from "use-intl"
+import { basename, resolve } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
-import * as zod from "zod"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
-import { combineMessages, loadNamespace, loadPageMetadata, messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
-import { toNamespace } from "~/src/integrations/use-intl/i18n.tree"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import {
+  cachedTranslator,
+  combineMessages,
+  loadNamespace,
+  loadTranslator,
+  messagesQuery,
+  pageNamespaces,
+  preloadNamespaces,
+} from "~/src/integrations/use-intl/i18n.messages"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 import { compileMessageFile } from "~/src/integrations/use-intl/i18n.vite"
 
-import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
-
-import { present } from "~/src/lib/testing/lib/present"
-
-import { APP_NAME } from "~/src/presentation/branding"
+import enResetMessages from "~/messages/en-US/emails.reset-password-email.json"
+import enAccessMessages from "~/messages/en-US/errors.not-found.json"
+import plAccessMessages from "~/messages/pl-PL/errors.not-found.json"
 
 const MESSAGES_DIRECTORY = resolve("messages")
-const STORED_MESSAGES_SCHEMA = zod.record(zod.string(), zod.unknown())
-const PAGE_METADATA_SCHEMA = zod.object({ description: zod.string(), title: zod.string() })
-const CHANGELOG_PAGE = { page: 2, pages: 3 } as const
-const METADATA_VALUES = { ...CHANGELOG_PAGE, coverageThreshold: REPOSITORY_FACTS.coverageThreshold, languages: REPOSITORY_FACTS.languages }
 
-const readStoredMessages = ({ file, locale }: { readonly file: string; readonly locale: string }) => {
-  const stored = readFileSync(resolve(MESSAGES_DIRECTORY, locale, file), "utf8")
+describe.each(I18N.SUPPORTED_LOCALES)("the messages in %s", (locale) => {
+  const files = readdirSync(resolve(MESSAGES_DIRECTORY, locale))
+  const read = (file: string): string => readFileSync(resolve(MESSAGES_DIRECTORY, locale, file), "utf8")
 
-  return {
-    compiled: STORED_MESSAGES_SCHEMA.parse(JSON.parse(compileMessageFile({ code: stored }))),
-    source: STORED_MESSAGES_SCHEMA.parse(JSON.parse(stored)),
-  }
-}
+  it("load as the build compiles them", async () => {
+    const namespaces = files.map((file) => basename(file, I18N.MESSAGES.FILE_EXTENSION))
+    const loaded = await Promise.all(namespaces.map((namespace) => loadNamespace({ locale, namespace })))
 
-describe("message namespace loading", () => {
-  it.each(I18N.SUPPORTED_LOCALES)(
-    "loads every %s namespace exactly as the build compiles it and the page metadata it formats",
-    async (locale) => {
-      const files = readdirSync(resolve(MESSAGES_DIRECTORY, locale))
-
-      expect(files).toStrictEqual(readdirSync(resolve(MESSAGES_DIRECTORY, I18N.DEFAULT_LOCALE)))
-
-      const pages = files.map((file) => {
-        const stored = readStoredMessages({ file, locale })
-
-        return {
-          metadata: PAGE_METADATA_SCHEMA.safeParse(stored.source["metadata"]),
-          namespace: toNamespace(file),
-          stored: stored.compiled,
-        }
-      })
-
-      for (const { namespace, stored } of pages) {
-        await expect(loadNamespace({ locale, namespace })).resolves.toStrictEqual(stored)
-      }
-
-      for (const { metadata, namespace } of pages.filter((page) => page.metadata.success)) {
-        const { description, title } = present(metadata.data)
-        const t = createTranslator<Messages>({ locale, messages: { description: compile(description), title: compile(title) } })
-
-        await expect(loadPageMetadata({ locale, namespace, values: METADATA_VALUES })).resolves.toStrictEqual({
-          description: t("description", { appName: APP_NAME, ...METADATA_VALUES }),
-          title: t("title", { appName: APP_NAME, ...METADATA_VALUES }),
-        })
-      }
-
-      for (const { namespace } of pages.filter((page) => !page.metadata.success)) {
-        await expect(loadPageMetadata({ locale, namespace, values: METADATA_VALUES })).rejects.toThrow(
-          `messages/${locale}/${namespace}.json has no page metadata`,
-        )
-      }
-    },
-  )
-
-  it("reads page metadata from the messages the query client already holds", async () => {
-    const queryClient = new QueryClient()
-    const { queryKey } = messagesQueryOptions({ locale: "en-US", namespace: "pages.cached" })
-    queryClient.setQueryData(queryKey, { metadata: { description: "Held", title: "Already here" } })
-
-    await expect(loadPageMetadata({ locale: "en-US", namespace: "pages.cached", queryClient })).resolves.toStrictEqual({
-      description: "Held",
-      title: "Already here",
-    })
+    expect(loaded).toStrictEqual(files.map((file): unknown => JSON.parse(compileMessageFile({ code: read(file) }))))
   })
 
-  it("names the missing file when page metadata is requested for an undeclared namespace", async () => {
-    await expect(loadPageMetadata({ locale: "pl-PL", namespace: "pages.missing" })).rejects.toThrow(
-      "No messages/pl-PL/pages.missing.json — every declared namespace needs a file per supported locale.",
-    )
+  it("say the subject of an email in their own words", async () => {
+    const t = await loadTranslator({ locale, namespace: NAMESPACES.EMAILS.RESET_PASSWORD_EMAIL })
+
+    expect(t("subject") === enResetMessages.subject).toBe(locale === I18N.DEFAULT_LOCALE)
+  })
+
+  it("have the files of the English ones", () => {
+    expect(files).toStrictEqual(readdirSync(resolve(MESSAGES_DIRECTORY, I18N.DEFAULT_LOCALE)))
   })
 })
 
-describe("combineMessages", () => {
-  it("nests the namespaces of the loaded message queries into one tree", () => {
-    const results = [{ data: ["common", { title: "Title" }] as const }, { data: ["components.shadcn.dialog", { close: "Close" }] as const }]
+describe("the messages of a namespace", () => {
+  it("names the file of a namespace that does not exist", async () => {
+    await expect(loadNamespace({ locale: I18N.SUPPORTED_LOCALE.PL_PL, namespace: "pages.missing" })).rejects.toThrow(
+      "messages/pl-PL/pages.missing.json does not exist.",
+    )
+  })
 
-    expect(combineMessages(results)).toStrictEqual({ common: { title: "Title" }, components: { shadcn: { dialog: { close: "Close" } } } })
+  it("translates a namespace in the language it is asked for", async () => {
+    const t = await loadTranslator({ locale: I18N.SUPPORTED_LOCALE.PL_PL, namespace: NAMESPACES.ERRORS.NOT_FOUND })
+
+    expect(t("metadata.title")).toBe(plAccessMessages.metadata.title)
+  })
+
+  it("translates from the messages the query client holds, without loading them again", async () => {
+    const queryClient = new QueryClient()
+    const page = { locale: I18N.SUPPORTED_LOCALE.EN_US, namespace: "pages.held" }
+    queryClient.setQueryData(messagesQuery(page).queryKey, { title: "Held" })
+
+    const t = await cachedTranslator({ ...page, queryClient })
+
+    expect(t("title")).toBe("Held")
+  })
+
+  it("keeps the messages of each language apart in the query cache", async () => {
+    const queryClient = new QueryClient()
+    const namespaces = [NAMESPACES.ERRORS.NOT_FOUND]
+
+    await preloadNamespaces({ locale: I18N.SUPPORTED_LOCALE.EN_US, namespaces, queryClient })
+    await preloadNamespaces({ locale: I18N.SUPPORTED_LOCALE.PL_PL, namespaces, queryClient })
+
+    const english = messagesQuery({ locale: I18N.SUPPORTED_LOCALE.EN_US, namespace: NAMESPACES.ERRORS.NOT_FOUND })
+    const polish = messagesQuery({ locale: I18N.SUPPORTED_LOCALE.PL_PL, namespace: NAMESPACES.ERRORS.NOT_FOUND })
+
+    expect(queryClient.getQueryData(english.queryKey)).toHaveProperty("metadata.title", enAccessMessages.metadata.title)
+    expect(queryClient.getQueryData(polish.queryKey)).toHaveProperty("metadata.title", plAccessMessages.metadata.title)
+  })
+
+  it("names the texts of every matched page once, after those every page shows", () => {
+    expect(
+      pageNamespaces([
+        {},
+        { staticData: { namespace: NAMESPACES.PAGES.BLOG, sharedNamespaces: [NAMESPACES.FUMADOCS] } },
+        { staticData: { sharedNamespaces: [NAMESPACES.FUMADOCS, NAMESPACES.COMMON] } },
+      ]),
+    ).toStrictEqual([...I18N.ROOT_NAMESPACES, NAMESPACES.PAGES.BLOG, NAMESPACES.FUMADOCS])
+  })
+})
+
+describe(combineMessages, () => {
+  const page = { messages: { title: "Console", users: { title: "Users" } }, namespace: "pages.console" }
+  const facts = { messages: { lead: "Measured" }, namespace: "pages.console.users.facts" }
+
+  it("nests each file under the keys of its namespace", () => {
+    expect(
+      combineMessages({
+        files: [
+          { messages: { title: "Title" }, namespace: NAMESPACES.COMMON },
+          { messages: { close: "Close" }, namespace: NAMESPACES.COMPONENTS.SHADCN.DIALOG },
+        ],
+      }),
+    ).toStrictEqual({ common: { title: "Title" }, components: { shadcn: { dialog: { close: "Close" } } } })
+  })
+
+  it("joins a namespace with the one it is nested in, whichever comes first", () => {
+    const combined = { pages: { console: { title: "Console", users: { facts: { lead: "Measured" }, title: "Users" } } } }
+
+    expect(combineMessages({ files: [page, facts] })).toStrictEqual(combined)
+    expect(combineMessages({ files: [facts, page] })).toStrictEqual(combined)
+    expect(page.messages).toStrictEqual({ title: "Console", users: { title: "Users" } })
+  })
+
+  it("lays files over the messages it starts from and leaves those as they were", () => {
+    const base = { common: { save: "Save" }, pages: { landing: { hero: { lead: "Kept", title: "Old" } } } }
+
+    expect(combineMessages({ base, files: [{ messages: { title: "New" }, namespace: "pages.landing.hero" }] })).toStrictEqual({
+      common: { save: "Save" },
+      pages: { landing: { hero: { lead: "Kept", title: "New" } } },
+    })
+    expect(base.pages.landing.hero.title).toBe("Old")
   })
 })

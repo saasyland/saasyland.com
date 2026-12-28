@@ -1,13 +1,14 @@
+import type { Remotion } from "../../remotion.types"
 import type { JSX, PropsWithChildren } from "react"
 
 import { useCurrentFrame } from "remotion"
 
-import { type Scene, scenePresence } from "../../lib/app-tour"
+import { scenePresence } from "../../lib/app-tour"
 
 const RISE = 8
 
 interface SceneLayerProps {
-  readonly scene: Scene
+  readonly scene: Remotion["scene"]
 }
 
 export function SceneLayer({ children, scene }: PropsWithChildren<SceneLayerProps>): JSX.Element | undefined {

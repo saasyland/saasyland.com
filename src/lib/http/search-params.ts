@@ -1,29 +1,20 @@
 import type { SearchMiddleware } from "@tanstack/react-router"
-import * as zod from "zod"
+import type * as zod from "zod"
 
-export const searchParam = <Schema extends zod.ZodType>(schema: Schema): zod.ZodCatch<zod.ZodOptional<Schema>> =>
-  zod.optional(schema).catch(undefined)
+const declaredSearch = <Search extends object>({
+  search,
+  shape,
+}: Pick<zod.ZodObject, "shape"> & { readonly search: Readonly<Search> }): Search => {
+  const declared = { ...search }
 
-export const searchText = (): zod.ZodCatch<zod.ZodOptional<zod.ZodString>> => searchParam(zod.string().nonempty())
+  for (const param of Object.keys(declared).filter((name) => !Object.hasOwn(shape, name))) {
+    Reflect.deleteProperty(declared, param)
+  }
 
-export const searchFlag = (): zod.ZodCatch<zod.ZodOptional<zod.ZodBoolean>> => searchParam(zod.boolean())
-
-export const searchChoice = <const Choice extends string>({
-  choices,
-  fallback,
-}: {
-  readonly choices: readonly [Choice, ...Choice[]]
-  readonly fallback: NoInfer<Choice>
-}): zod.ZodCatch<zod.ZodDefault<zod.ZodEnum<{ [Key in Choice]: Key }>>> => zod.enum(choices).default(fallback).catch(fallback)
+  return declared
+}
 
 export const onlyDeclaredSearch =
   <Search extends object>({ shape }: zod.ZodObject): SearchMiddleware<Search> =>
-  ({ next, search }) => {
-    const declared = { ...next(search) }
-
-    for (const param of Object.keys(declared).filter((name) => !Object.hasOwn(shape, name))) {
-      Reflect.deleteProperty(declared, param)
-    }
-
-    return declared
-  }
+  ({ next, search }) =>
+    declaredSearch({ search: next(search), shape })

@@ -4,11 +4,10 @@ import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { redirectIfSignedIn } from "~/src/integrations/better-auth/auth.routes"
-import { authSearchSchema } from "~/src/integrations/better-auth/auth.zod"
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { pageHead } from "~/src/lib/seo/seo"
+import { pageHead } from "~/src/lib/seo/page-head"
 
 import { AUTH_LINK_TAGS } from "~/src/presentation/components/custom/auth/auth-link-tags"
 import { OAuthButtons } from "~/src/presentation/components/custom/auth/oauth-buttons"
@@ -17,8 +16,6 @@ import { SignUpConsent } from "~/src/presentation/components/custom/auth/sign-up
 import { SignUpForm } from "~/src/presentation/components/custom/auth/sign-up-form"
 import { SignUpIntro } from "~/src/presentation/components/custom/auth/sign-up-intro"
 import { SignUpPending } from "~/src/presentation/components/custom/auth/sign-up-pending"
-
-import { ROUTES } from "~/src/routes"
 
 const SignUpPage = (): JSX.Element => {
   const t = useTranslations("pages.auth.sign-up")
@@ -40,24 +37,12 @@ const SignUpPage = (): JSX.Element => {
   )
 }
 
-const NAMESPACE = "pages.auth.sign-up"
-
 export const Route = createFileRoute("/auth/sign-up")({
-  validateSearch: authSearchSchema,
+  validateSearch: authZodSchemas.authSearch,
   beforeLoad: redirectIfSignedIn,
   component: SignUpPage,
 
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-
-    return { locale, metadata }
-  },
-
-  head: pageHead(ROUTES.AUTH.SIGN_UP),
+  head: pageHead,
   pendingComponent: SignUpPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.AUTH.SIGN_UP },
 })

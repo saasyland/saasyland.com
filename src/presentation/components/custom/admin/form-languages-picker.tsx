@@ -3,9 +3,7 @@ import type { JSX } from "react"
 import { Autocomplete, useFilter } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import { localeField } from "~/src/modules/_core/utils/zod-fields"
-
-import type { FormLocale } from "~/src/hooks/use-form-locale"
+import type { FormLanguagesState } from "~/src/modules/_core/types/form-languages-state"
 
 import {
   Select,
@@ -20,7 +18,7 @@ import {
 
 import { FormLanguagesOption } from "~/src/presentation/components/custom/admin/form-languages-option"
 
-export const FormLanguagesPicker = ({ languages }: { readonly languages: FormLocale }): JSX.Element => {
+export const FormLanguagesPicker = ({ languages }: { readonly languages: FormLanguagesState }): JSX.Element => {
   const t = useTranslations()
 
   const { contains } = useFilter({ sensitivity: "base" })
@@ -30,7 +28,9 @@ export const FormLanguagesPicker = ({ languages }: { readonly languages: FormLoc
       aria-label={t("pages.admin.components.formLanguages.label")}
       className="min-w-0 flex-1 @xl:max-w-80"
       onChange={(key) => {
-        languages.setLocale(localeField.catch(languages.locale).parse(key))
+        for (const { id } of languages.statuses.filter((status) => status.id === key)) {
+          languages.showLocale(id)
+        }
       }}
       value={languages.locale}
     >

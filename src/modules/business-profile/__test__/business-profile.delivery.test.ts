@@ -1,11 +1,11 @@
 import { env } from "cloudflare:workers"
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { serveBusinessLogo } from "~/src/modules/business-profile/business-profile.delivery"
 
-import { createEdgeCache } from "~/src/lib/testing/mocks/cache"
+import { edgeCache, stubEdgeCache } from "~/src/lib/testing/mocks/cache"
 import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
 
 const ORIGIN = "https://saasyland.test"
@@ -15,22 +15,16 @@ const BYTES = "PNG-logo"
 const request = ({ init, key }: { readonly init?: RequestInit; readonly key: string }): Promise<Response> =>
   serveBusinessLogo({ request: new Request(`${ORIGIN}/media/${key}`, init) })
 
-let edge = createEdgeCache()
-
 beforeEach(async () => {
-  edge = createEdgeCache()
+  stubEdgeCache()
   await env.MEDIA.put(LOGO, BYTES)
 })
 
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
-
-describe("serveBusinessLogo", () => {
+describe(serveBusinessLogo, () => {
   it("serves the logo with its type and a public, immutable cache policy", async () => {
     const response = await request({ key: LOGO })
 
-    expect(response.status).toBe(HTTP_STATUS.OK)
+    expect(response.status).toBe(HTTP.STATUS.OK)
     await expect(response.text()).resolves.toBe(BYTES)
     expect(Object.fromEntries(response.headers)).toMatchObject({
       "cache-control": "public, max-age=31536000, immutable",
@@ -43,7 +37,7 @@ describe("serveBusinessLogo", () => {
     await request({ key: LOGO })
     await flushWaitUntil()
 
-    expect(edge.entries.has(`${ORIGIN}/media/${LOGO}`)).toBe(true)
+    expect(edgeCache.entries.has(`${ORIGIN}/media/${LOGO}`)).toBe(true)
 
     const get = vi.spyOn(env.MEDIA, "get")
     const repeat = await request({ key: LOGO })
@@ -55,7 +49,7 @@ describe("serveBusinessLogo", () => {
   it("answers HEAD with the headers alone", async () => {
     const response = await request({ init: { method: "HEAD" }, key: LOGO })
 
-    expect(response.status).toBe(HTTP_STATUS.OK)
+    expect(response.status).toBe(HTTP.STATUS.OK)
     expect(response.headers.get("content-length")).toBe(String(BYTES.length))
     await expect(response.text()).resolves.toBe("")
   })
@@ -63,7 +57,7 @@ describe("serveBusinessLogo", () => {
   it.each(["GET", "HEAD"])("reports a logo that is not stored as not found on %s", async (method) => {
     const response = await request({ init: { method }, key: LOGO.replace("b0b0", "b0b1") })
 
-    expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)
+    expect(response.status).toBe(HTTP.STATUS.NOT_FOUND)
   })
 
   it.each(["logos/0195a2b4-6c8d-7e9f-8a0b-00000000b0b0.gif", "logos/notes.png", "logos/nested/0195a2b4-6c8d-7e9f-8a0b-00000000b0b0.png"])(
@@ -73,7 +67,7 @@ describe("serveBusinessLogo", () => {
 
       const response = await request({ key })
 
-      expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)
+      expect(response.status).toBe(HTTP.STATUS.NOT_FOUND)
       expect(get).not.toHaveBeenCalled()
     },
   )

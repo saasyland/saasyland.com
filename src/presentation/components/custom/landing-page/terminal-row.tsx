@@ -1,9 +1,10 @@
 import type { JSX } from "react"
 
-import { TERMINAL_LINE_KIND, type TerminalLine } from "~/src/data/landing"
+import { TERMINAL } from "~/src/modules/_core/constants/terminal"
+import type { Terminal } from "~/src/modules/_core/types/terminal"
 
-export const TerminalRow = ({ kind, text }: TerminalLine): JSX.Element => {
-  if (kind === TERMINAL_LINE_KIND.COMMAND) {
+export const TerminalRow = ({ kind, text }: Terminal["line"]): JSX.Element => {
+  if (kind === TERMINAL.LINE_KIND.COMMAND) {
     return (
       <div className="whitespace-pre">
         <span className="text-muted-foreground/50 select-none">$ </span>
@@ -12,7 +13,7 @@ export const TerminalRow = ({ kind, text }: TerminalLine): JSX.Element => {
     )
   }
 
-  if (kind === TERMINAL_LINE_KIND.PASS) {
+  if (kind === TERMINAL.LINE_KIND.PASS) {
     return (
       <div className="whitespace-pre">
         <span className="text-ring select-none">{"✓ "}</span>
@@ -21,7 +22,7 @@ export const TerminalRow = ({ kind, text }: TerminalLine): JSX.Element => {
     )
   }
 
-  if (kind === TERMINAL_LINE_KIND.BLANK) {
+  if (kind === TERMINAL.LINE_KIND.BLANK) {
     return <div className="whitespace-pre"> </div>
   }
 

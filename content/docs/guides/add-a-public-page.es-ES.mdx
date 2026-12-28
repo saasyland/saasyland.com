@@ -16,7 +16,7 @@ Añade la ruta a `ROUTES` en `src/routes.ts`, en su lugar alfabético:
 
 El build prerrenderiza todas las rutas salvo las que están bajo `REQUEST_RENDERED_ROUTES` en el mismo archivo. Añade la ruta ahí solo cuando la página muestre datos que cambian entre dos despliegues, como las páginas de los cursos.
 
-Si la página pertenece a una funcionalidad que un proyecto puede omitir, añade sus archivos a `files` de esa funcionalidad en `src/lib/features/features.ts` y su ruta, como `ROUTES.TERMS`, a sus `names` ([Añadir una funcionalidad](/docs/guides/add-a-feature)).
+Si la página pertenece a una funcionalidad que un proyecto puede omitir, añade sus archivos a `files` de esa funcionalidad en `src/modules/_core/constants/optional-feature.ts` y su ruta, como `ROUTES.TERMS`, a sus `names` ([Añadir una funcionalidad](/docs/guides/add-a-feature)).
 
 ## 2. Escribe los mensajes
 
@@ -35,27 +35,15 @@ Crea `messages/<locale>/pages.legal.terms.json` en todos los idiomas. `metadata`
 
 ## 3. Crea el archivo de ruta
 
-Crea `src/routes/_site._marketing.terms.tsx`. Los nombres que empiezan con un guion bajo son los layouts y no aparecen en la dirección. La ruta contiene el componente de la página, su `NAMESPACE`, el loader, `head` y `pendingComponent`:
+Crea `src/routes/_site._marketing.terms.tsx`. Los nombres que empiezan con un guion bajo son los layouts y no aparecen en la dirección. La ruta contiene el componente de la página, su `staticData`, el loader, `head` y `pendingComponent`:
 
 ```tsx title="src/routes/_site._marketing.terms.tsx"
-const NAMESPACE = "pages.legal.terms"
-
 export const Route = createFileRoute("/_site/_marketing/terms")({
   component: TermsPage,
 
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-
-    return { locale, metadata }
-  },
-
-  head: pageHead(ROUTES.TERMS),
+  head: pageHead,
   pendingComponent: LegalPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.LEGAL.TERMS },
 })
 ```
 
@@ -65,13 +53,13 @@ export const Route = createFileRoute("/_site/_marketing/terms")({
 
 ## 4. Enlaza la página
 
-Añade la página a un menú en `src/data/navigation.ts`, aquí a la columna legal del pie, y su etiqueta a `messages/<locale>/navigation.legal.json` en todos los idiomas:
+Añade la página a un menú en `src/modules/_core/constants/site-navigation.ts`, aquí a la columna legal del pie, y su etiqueta a `messages/<locale>/navigation.legal.json` en todos los idiomas:
 
-```ts title="src/data/navigation.ts"
-      { label: "navigation.legal.footer.terms", to: ROUTES.TERMS },
+```ts title="src/modules/_core/constants/site-navigation.ts"
+        { label: "navigation.legal.footer.terms", to: ROUTES.TERMS },
 ```
 
-Añade la ruta al menú esperado en `src/data/__test__/navigation.website.test.ts`. Si la página sustituye a una dirección antigua, añade esa dirección a `MOVED_PAGES` en `src/data/moved-pages.ts`.
+Añade la ruta al menú esperado en `src/modules/_core/constants/__test__/navigation.website.test.ts`. Si la página sustituye a una dirección antigua, añade esa dirección a `MOVED_PAGES` en `src/modules/_core/constants/moved-pages.ts`.
 
 ## 5. Ponle fecha en el sitemap
 
@@ -85,7 +73,7 @@ El build falla cuando una página prerrenderizada no tiene entrada y cuando ning
 
 ## 6. Prueba la página
 
-- Renderiza la ruta en una prueba, como hace `src/routes/__test__/marketing-routes.component.test.tsx` con las páginas de `DOCUMENT_ROUTES`.
+- Renderiza la ruta en una prueba, como hace `src/routes/__test__/marketing-routes.component.test.tsx` con las páginas de marketing.
 - Añade la ruta a `e2e/data/<feature>.pages.ts`. Las pruebas de accesibilidad y de navegación abren todas las páginas de esa lista.
 - Añádela a `CONTENT_PAGES` en `e2e/specs/content-pages.spec.ts`, que compara la posición y la tipografía de los títulos, y a `PAGES` en `e2e/specs/small-phone.spec.ts`, que la abre en un teléfono pequeño en todos los idiomas.
 - Ejecuta `bun run check`, `bun run test:coverage` y `bun run build:test`, y después estas pruebas de navegador.

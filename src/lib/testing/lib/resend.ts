@@ -1,6 +1,6 @@
 import { vi } from "vite-plus/test"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
 
 import { resendApi } from "~/src/lib/testing/mocks/resend"
 
@@ -13,8 +13,8 @@ export const failNextResendDelivery = (): void => {
       isResendDown = false
 
       return Response.json(
-        { message: "Provider temporarily unavailable", name: "application_error", statusCode: HTTP_STATUS.SERVICE_UNAVAILABLE },
-        { status: HTTP_STATUS.SERVICE_UNAVAILABLE },
+        { message: "Provider temporarily unavailable", name: "application_error", statusCode: HTTP.STATUS.SERVICE_UNAVAILABLE },
+        { status: HTTP.STATUS.SERVICE_UNAVAILABLE },
       )
     }
 

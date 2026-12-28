@@ -1,24 +1,22 @@
 import { frontmatter } from "fumadocs-core/content/md/frontmatter"
 import { globSync, readFileSync } from "node:fs"
 import { basename } from "node:path"
-import * as zod from "zod"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { FEATURED_BLOG_POSTS } from "~/src/data/blog"
+import { BLOG } from "~/src/modules/_core/constants/blog"
 
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { gridOf, showLargestPage } from "~/e2e/fixtures/data-grid"
 import locales from "~/messages/en-US/locales.json" with { type: "json" }
 import blogMessages from "~/messages/en-US/pages.admin.blog.json" with { type: "json" }
 import { ROUTES } from "~/src/routes"
 
-const [LEAD] = FEATURED_BLOG_POSTS
+const [LEAD] = BLOG.FEATURED_POSTS
 const ENGLISH_POST = ".en-US.mdx"
 
-const postSchema = zod.object({ date: zod.coerce.date(), published: zod.boolean().default(true) })
-
-const readPost = (file: string) => postSchema.parse(frontmatter(readFileSync(file, "utf8")).data)
+const readPost = (file: string) => e2eZodSchemas.blogPost.parse(frontmatter(readFileSync(file, "utf8")).data)
 
 const PUBLISHED_SLUGS = globSync(`content/blog/*${ENGLISH_POST}`)
   .filter((file) => readPost(file).published)

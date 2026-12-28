@@ -6,10 +6,12 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { anyContains, equalTo, oneOf, sortedBy, withinDates } from "~/src/integrations/drizzle-orm/drizzle.search"
 
-import { CATEGORY_QUERY_KEYS } from "~/src/modules/category/category.constants"
+import { CATEGORY } from "~/src/modules/category/category.constants"
 import { category } from "~/src/modules/category/category.schema"
 import type { Category } from "~/src/modules/category/category.types"
 import { categoryZodSchemas } from "~/src/modules/category/category.zod"
+
+import { totalOf } from "~/src/lib/collections/total"
 
 const sortColumns = {
   createdAt: category.createdAt,
@@ -46,13 +48,13 @@ export const getCategories = createServerFn({ method: "GET" })
       db.select({ total: count() }).from(category).where(filter),
     ])
 
-    return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
+    return { rows, total: totalOf({ rows: totals, value: (row) => row.total }) }
   })
 
 export const getCategoriesPageQuery = (input: Category["getCategories"] = {}) =>
   queryOptions({
     queryFn: ({ signal }) => getCategories({ data: input, signal }),
-    queryKey: [...CATEGORY_QUERY_KEYS.LIST, categoryZodSchemas.getCategories.parse(input)],
+    queryKey: [...CATEGORY.QUERY_KEYS.LIST, categoryZodSchemas.getCategories.parse(input)],
   })
 
 export const getCategoriesQuery = getCategoriesPageQuery()

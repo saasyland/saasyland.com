@@ -5,14 +5,15 @@ import { Download } from "lucide-react"
 import { toast } from "sonner"
 
 import { csvOfRows } from "~/src/integrations/tanstack-table/table.columns"
-import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
-import { CSV_MEDIA_TYPE } from "~/src/modules/_core/constants/csv"
+import { CSV } from "~/src/modules/_core/constants/csv"
 
-import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useDataGridTable } from "~/src/hooks/data-grid/use-data-grid-table"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { downloadFile } from "~/src/lib/files/download"
+import { isoDate } from "~/src/lib/time/iso-date"
 
 import { Button, type ButtonVariantProps } from "~/src/presentation/components/shadcn/button"
 
@@ -21,7 +22,7 @@ export const DataGridToolbarExportButton = ({
   rows,
   size,
 }: PropsWithChildren<{
-  readonly rows: () => Promise<readonly DataGridRow[]>
+  readonly rows: () => Promise<readonly Table["row"][]>
   readonly size: NonNullable<ButtonVariantProps["size"]>
 }>): JSX.Element => {
   const {
@@ -32,7 +33,7 @@ export const DataGridToolbarExportButton = ({
   const exporting = useMutation({
     mutationFn: async () => {
       const content = csvOfRows({ rows: await rows(), table })
-      downloadFile({ content, fileName: `${id}-${new Date().toISOString().slice(0, "YYYY-MM-DD".length)}.csv`, type: CSV_MEDIA_TYPE })
+      downloadFile({ content, fileName: `${id}-${isoDate(new Date())}.csv`, type: CSV.MEDIA_TYPE })
     },
 
     onError: (error) => {

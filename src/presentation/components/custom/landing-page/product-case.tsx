@@ -5,12 +5,13 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { COURSE_PLATFORM_VALUES, type PRODUCT_CASES, PRODUCT_CASE_STATUS } from "~/src/data/marketing"
+import { COURSE_PLATFORMS } from "~/src/modules/_core/constants/course-platforms"
+import { LANDING } from "~/src/modules/_core/constants/landing"
 
 import { HighlightContent } from "~/src/presentation/components/custom/highlight/highlight-content"
 import { HighlightItem } from "~/src/presentation/components/custom/highlight/highlight-item"
 
-export const ProductCase = ({ product }: { readonly product: (typeof PRODUCT_CASES)[number] }): JSX.Element => {
+export const ProductCase = ({ product }: { readonly product: (typeof LANDING.PRODUCT_CASES)[number] }): JSX.Element => {
   const t = useTranslations("pages.landing.cases")
 
   return (
@@ -21,8 +22,8 @@ export const ProductCase = ({ product }: { readonly product: (typeof PRODUCT_CAS
             <span
               aria-hidden
               className={cn("size-1.25 shrink-0 rounded-full", {
-                "bg-muted-foreground/40": product.status === PRODUCT_CASE_STATUS.LATER,
-                "bg-ring": product.status === PRODUCT_CASE_STATUS.WAITLIST,
+                "bg-muted-foreground/40": product.status === LANDING.PRODUCT_CASE_STATUS.LATER,
+                "bg-ring": product.status === LANDING.PRODUCT_CASE_STATUS.WAITLIST,
               })}
             />
             {t(`status.${product.status}`)}
@@ -34,7 +35,7 @@ export const ProductCase = ({ product }: { readonly product: (typeof PRODUCT_CAS
         </p>
 
         <h3 className="mt-5 text-title text-foreground">
-          {product.status === PRODUCT_CASE_STATUS.WAITLIST && (
+          {product.status === LANDING.PRODUCT_CASE_STATUS.WAITLIST && (
             <a
               className="inline-flex items-center gap-1.5 rounded-sm after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
               href={product.url}
@@ -49,11 +50,11 @@ export const ProductCase = ({ product }: { readonly product: (typeof PRODUCT_CAS
               />
             </a>
           )}
-          {product.status === PRODUCT_CASE_STATUS.LATER && product.name}
+          {product.status === LANDING.PRODUCT_CASE_STATUS.LATER && product.name}
         </h3>
 
         <p className="mt-3 max-w-[54ch] text-body-sm text-pretty text-muted-foreground">
-          {t(`items.${product.id}.body`, COURSE_PLATFORM_VALUES)}
+          {t(`items.${product.id}.body`, COURSE_PLATFORMS)}
         </p>
 
         <div className="mt-auto pt-8">

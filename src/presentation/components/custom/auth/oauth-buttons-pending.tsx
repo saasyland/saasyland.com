@@ -1,13 +1,13 @@
 import type { JSX } from "react"
 
-import { OAUTH_PROVIDERS } from "~/src/data/auth"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 export const OAuthButtonsPending = (): JSX.Element => (
   <>
     <div className="flex flex-col gap-3">
-      {OAUTH_PROVIDERS.map(({ id }) => (
+      {AUTH.OAUTH.PROVIDERS.map(({ id }) => (
         <Skeleton className="h-11 w-full rounded-md" key={id} />
       ))}
     </div>

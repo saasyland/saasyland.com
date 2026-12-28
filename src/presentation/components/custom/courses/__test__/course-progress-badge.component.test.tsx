@@ -3,8 +3,9 @@ import { IntlProvider } from "use-intl/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { renderWithRouter } from "~/src/lib/testing/lib/render"
+import { renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { CourseProgressBadge } from "~/src/presentation/components/custom/courses/course-progress-badge"
 
@@ -19,7 +20,11 @@ vi.mock(import("~/src/modules/lesson-progress/use-cases/get-completed-lessons"),
 const renderBadge = () =>
   renderWithRouter({
     ui: (
-      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+      <IntlProvider
+        locale={I18N.SUPPORTED_LOCALE.EN_US}
+        messages={getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)}
+        timeZone={I18N.DEFAULT_TIMEZONE}
+      >
         <CourseProgressBadge />
       </IntlProvider>
     ),

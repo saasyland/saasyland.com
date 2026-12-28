@@ -1,29 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { blogFeedLinks } from "~/src/lib/seo/feed"
+import { blogFeedLink } from "~/src/lib/seo/feed"
+import { loadPageTexts } from "~/src/lib/seo/page-head"
 
 import { BlogPending } from "~/src/presentation/components/custom/blog/blog-pending"
 
 import docsCss from "~/src/presentation/styles/docs.css?url"
 
-const BLOG_NAMESPACE = "pages.blog"
-const NAMESPACES = ["fumadocs", BLOG_NAMESPACE] as const
-
 export const Route = createFileRoute("/_site/_marketing/blog")({
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [{ title }] = await Promise.all([
-      loadPageMetadata({ locale, namespace: BLOG_NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: NAMESPACES, queryClient: context.queryClient }),
-    ])
+  head: async ({ match }) => {
+    const { title } = await loadPageTexts({ namespace: NAMESPACES.PAGES.BLOG, queryClient: match.context.queryClient })
 
-    return { locale, title }
+    return { links: [{ href: docsCss, rel: "stylesheet" }, blogFeedLink({ locale: getCurrentLocale(), title })] }
   },
 
-  head: ({ loaderData }) => ({ links: [{ href: docsCss, rel: "stylesheet" }, ...blogFeedLinks(loaderData)] }),
   pendingComponent: BlogPending,
-  staticData: { namespaces: NAMESPACES },
+  staticData: { namespace: NAMESPACES.PAGES.BLOG, sharedNamespaces: [NAMESPACES.FUMADOCS] },
 })

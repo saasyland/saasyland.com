@@ -2,11 +2,11 @@ import { QueryClient } from "@tanstack/react-query"
 import { notFound, redirect } from "@tanstack/react-router"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
-import { QUERY_MAX_RETRIES } from "~/src/integrations/tanstack-query/query.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { QUERY } from "~/src/integrations/tanstack-query/query.constants"
 import { retryTransientFailures } from "~/src/integrations/tanstack-query/query.retry"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { AppError } from "~/src/modules/_core/utils/errors"
 
 import { ROUTES } from "~/src/routes"
@@ -25,13 +25,13 @@ describe("query retries", () => {
   })
 
   it("never retries a sign-in error Better Auth answered", () => {
-    expect(retryTransientFailures(0, new AppError(ERROR_CODES.AUTH_API_ERROR, AUTH_ERRORS.ACCOUNT_TEMPORARILY_LOCKED))).toBe(false)
+    expect(retryTransientFailures(0, new AppError(ERROR_CODES.AUTH_API_ERROR, AUTH.ERRORS.ACCOUNT_TEMPORARILY_LOCKED))).toBe(false)
   })
 
   it("retries an internal error and a failed request until the attempts run out", () => {
     expect(retryTransientFailures(0, new AppError(ERROR_CODES.INTERNAL_ERROR))).toBe(true)
-    expect(retryTransientFailures(QUERY_MAX_RETRIES - 1, new TypeError("Failed to fetch"))).toBe(true)
-    expect(retryTransientFailures(QUERY_MAX_RETRIES, new TypeError("Failed to fetch"))).toBe(false)
+    expect(retryTransientFailures(QUERY.MAX_RETRIES - 1, new TypeError("Failed to fetch"))).toBe(true)
+    expect(retryTransientFailures(QUERY.MAX_RETRIES, new TypeError("Failed to fetch"))).toBe(false)
   })
 
   it("asks once for a query the server refused, and again after an internal error until the attempts run out", async () => {
@@ -44,6 +44,6 @@ describe("query retries", () => {
     await expect(queryClient.query({ ...retries, queryFn: failing, queryKey: ["failing"] })).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
 
     expect(refused).toHaveBeenCalledOnce()
-    expect(failing).toHaveBeenCalledTimes(QUERY_MAX_RETRIES + 1)
+    expect(failing).toHaveBeenCalledTimes(QUERY.MAX_RETRIES + 1)
   })
 })

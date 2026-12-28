@@ -11,22 +11,24 @@ Geist と Geist Mono は、可変フォントの WOFF2 サブセットとして 
 
 ## プリロード
 
-`src/modules/_core/constants/fonts.ts` の `LOCALE_FONTS` は、各言語のページが最初から必要とするフォントファイルを示します。
+`src/modules/_core/constants/fonts.ts` の `FONTS.LOCALE_FONTS` は、各言語のページが最初から必要とするフォントファイルを示します。
 
 ```ts title="src/modules/_core/constants/fonts.ts"
-const LATIN_FONTS = [FONT_FILES.GEIST_LATIN, FONT_FILES.GEIST_MONO_LATIN] as const
+const LATIN_FONTS = [FILES.GEIST_LATIN, FILES.GEIST_MONO_LATIN] as const
 
-export const LOCALE_FONTS: Record<SupportedLocale, readonly string[]> = {
-  [LOCALE.DE_DE]: LATIN_FONTS,
-  [LOCALE.EN_US]: LATIN_FONTS,
-  [LOCALE.ES_ES]: LATIN_FONTS,
-  [LOCALE.FR_FR]: LATIN_FONTS,
-  [LOCALE.IT_IT]: LATIN_FONTS,
-  [LOCALE.JA_JP]: LATIN_FONTS,
-  [LOCALE.PL_PL]: [...LATIN_FONTS, FONT_FILES.GEIST_LATIN_EXT],
-  [LOCALE.PT_BR]: LATIN_FONTS,
-  [LOCALE.UK_UA]: [...LATIN_FONTS, FONT_FILES.GEIST_CYRILLIC],
-}
+export const FONTS = {
+  FILES,
+  LOCALE_FONTS: {
+    [I18N.SUPPORTED_LOCALE.DE_DE]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.EN_US]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.ES_ES]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.FR_FR]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.IT_IT]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.JA_JP]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.PL_PL]: [...LATIN_FONTS, FILES.GEIST_LATIN_EXT],
+    [I18N.SUPPORTED_LOCALE.PT_BR]: LATIN_FONTS,
+    [I18N.SUPPORTED_LOCALE.UK_UA]: [...LATIN_FONTS, FILES.GEIST_CYRILLIC],
+  },
 ```
 
 `src/lib/seo/font-preloads.ts` の `fontPreloads` がこれらをプリロードに変換します。ルートルートはそれを `globals.css` のスタイルシートの後に `link` タグとして追加し、Worker（`src/server.ts`）はすべての HTML レスポンスで、同じフォントを `Link` プリロードヘッダーとして送り、Cloudflare はそれを Early Hints として再送します。フォントのファイル名は内容のハッシュなので、フォントを差し替えたら `fonts.css` と `constants/fonts.ts` の両方を更新してください。

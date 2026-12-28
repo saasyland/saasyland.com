@@ -7,16 +7,18 @@ metaDescription: "Cloudflare D1, la base SQLite de l’application, reliée à D
 
 Cloudflare D1 (SQLite) est la base de données de l’application, liée sous le nom `DB`. `src/integrations/drizzle-orm/` la connecte à Drizzle :
 
-| Fichier                  | Rôle                                                                                                                                                                                                                           |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `drizzle.database.ts`    | `db` réservé au serveur, créé avec `drizzle(env.DB, { schema })`                                                                                                                                                               |
-| `drizzle.schemas.ts`     | Réexporte chaque schéma de table et ses relations                                                                                                                                                                              |
-| `drizzle.config.ts`      | drizzle-kit : dialecte SQLite, migrations préfixées par un horodatage dans `migrations/` et pilote `d1-http`, ou le fichier D1 local que désigne la variable de `LOCAL_DATABASE_FILE_VARIABLE`, pour `bun run db:studio:local` |
-| `drizzle.errors.ts`      | `saveUnique`, qui transforme une erreur de contrainte d’unicité en `AppError(ERROR_CODES.CONFLICT)` et relance toute autre erreur                                                                                              |
-| `drizzle.columns.ts`     | `timestamps()`, les colonnes `createdAt` et `updatedAt` que chaque table horodatée intègre à son schéma                                                                                                                        |
-| `drizzle.time-series.ts` | `bucketOf`, qui regroupe une colonne d’horodatage par jour ou par mois pour une série temporelle                                                                                                                               |
-| `drizzle.search.ts`      | Les conditions de recherche et de filtre des tables d’administration, comme `anyContains`, `oneOf` et `withinDates`                                                                                                            |
-| `drizzle.aggregates.ts`  | `countWhere`, qui compte les lignes qui remplissent une condition                                                                                                                                                              |
+| Fichier                                  | Rôle                                                                                                                                                                                                                                   |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `drizzle.database.ts`                    | `db` réservé au serveur, créé avec `drizzle(env.DB, { schema })`                                                                                                                                                                       |
+| `drizzle.schemas.ts`                     | Réexporte chaque schéma de table et ses relations                                                                                                                                                                                      |
+| `drizzle.config.ts`                      | drizzle-kit : dialecte SQLite, migrations préfixées par un horodatage dans `migrations/` et pilote `d1-http`, ou le fichier D1 local que désigne la variable de `DRIZZLE.LOCAL_DATABASE_FILE_VARIABLE`, pour `bun run db:studio:local` |
+| `drizzle.constants.ts`, `drizzle.zod.ts` | `DRIZZLE`, les noms des variables que lit `drizzle.config.ts` et le texte d’une erreur de contrainte d’unicité, et `drizzleZodSchemas`, qui lit ces variables                                                                          |
+| `drizzle.migrations.ts`                  | `readMigrations`, qui lit dans leur ordre les fichiers SQL de `migrations/` pour les vérifications du build et des migrations                                                                                                          |
+| `drizzle.errors.ts`                      | `saveUnique`, qui transforme une erreur de contrainte d’unicité en `AppError(ERROR_CODES.CONFLICT)` et relance toute autre erreur                                                                                                      |
+| `drizzle.columns.ts`                     | `timestamps()`, les colonnes `createdAt` et `updatedAt` que chaque table horodatée intègre à son schéma                                                                                                                                |
+| `drizzle.time-series.ts`                 | `bucketOf`, qui regroupe une colonne d’horodatage par jour ou par mois pour une série temporelle                                                                                                                                       |
+| `drizzle.search.ts`                      | Les conditions de recherche et de filtre des tables d’administration, comme `anyContains`, `oneOf` et `withinDates`                                                                                                                    |
+| `drizzle.aggregates.ts`                  | `countWhere`, qui compte les lignes qui remplissent une condition                                                                                                                                                                      |
 
 ## Tables
 
@@ -40,11 +42,11 @@ D1 ne propose pas de transactions interactives. Gardez une opération atomique a
       db.select({ total: count() }).from(category).where(filter),
     ])
 
-    return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
+    return { rows, total: totalOf({ rows: totals, value: (row) => row.total }) }
   })
 ```
 
-Le limiteur de débit de `src/modules/rate-limit/rate-limit.limiter.ts` lit les compteurs qui refusent une requête, supprime un nombre borné de compteurs expirés et compte la requête avec un upsert atomique par limite, le tout dans un seul batch, de sorte que les instances du Worker partagent les mêmes limites et qu’une requête refusée n’écrit rien. `rateLimitBatch` renvoie ces instructions pour qu’un appelant ajoute sa propre requête au même batch ; l’API de licence de la CLI y ajoute la lecture de la licence.
+Le limiteur de débit de `src/modules/rate-limit/rate-limit.server.ts` lit les compteurs qui refusent une requête, supprime un nombre borné de compteurs expirés et compte la requête avec un upsert atomique par limite, le tout dans un seul batch, de sorte que les instances du Worker partagent les mêmes limites et qu’une requête refusée n’écrit rien. `rateLimitBatch` renvoie ces instructions pour qu’un appelant ajoute sa propre requête au même batch ; l’API de licence de la CLI y ajoute la lecture de la licence.
 
 ## Beaucoup de valeurs dans un filtre [#many-values-in-one-filter]
 

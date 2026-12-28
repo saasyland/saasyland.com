@@ -1,10 +1,7 @@
-import { LICENSE_TIER } from "~/src/modules/license/license.constants"
-
 import { licenceStatus, openLicenceCard } from "~/e2e/fixtures/admin-licence"
-import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
-import { signUpBuyer } from "~/e2e/fixtures/buyer"
-import { buyLicense, deliverOrderRefunded } from "~/e2e/fixtures/license"
-import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
+import { expect, test } from "~/e2e/fixtures/auth"
+import { deliverOrderRefunded } from "~/e2e/fixtures/license"
+import { openRefundDialog, refundFunctionPath } from "~/e2e/fixtures/refund"
 import ordersMessages from "~/messages/en-US/pages.admin.orders.json" with { type: "json" }
 import auditLogMessages from "~/messages/en-US/pages.admin.users.audit-log.json" with { type: "json" }
 import licenseMessages from "~/messages/en-US/pages.admin.users.license.json" with { type: "json" }
@@ -12,21 +9,13 @@ import { ROUTES } from "~/src/routes"
 
 const { refund: copy } = ordersMessages.detail
 
-const REFUND_FUNCTION = "refundOrder"
-
 test("the admin refunds an order from its page in Polar, the audit log names the admin and the order, and once Polar reports the full refund the buyer's licence is marked refunded", async ({
   appPage,
   origin,
   page,
   request,
 }) => {
-  const { userId } = await signUpBuyer(origin)
-  const { orderId } = await buyLicense({ purchase: { tier: LICENSE_TIER.CORE, userId }, request })
-
-  await signInAsAdmin(page)
-  await appPage.open(`${ROUTES.ADMIN.ORDERS}/${orderId}`)
-  await page.getByRole("button", { exact: true, name: copy.open }).click()
-  const dialog = page.getByRole("dialog", { name: copy.title })
+  const { dialog, orderId, userId } = await openRefundDialog({ appPage, origin, page, request })
   await dialog.getByRole("button", { name: new RegExp(copy.reason, "u") }).click()
   await page.getByRole("option", { exact: true, name: copy.reasons.satisfaction_guarantee }).click()
   await dialog.getByLabel(copy.comment).fill("Asked by email within the refund window")
@@ -52,15 +41,8 @@ test("a refund whose answer is lost on the way back is not made twice when the a
   page,
   request,
 }) => {
-  const { userId } = await signUpBuyer(origin)
-  const { orderId } = await buyLicense({ purchase: { tier: LICENSE_TIER.CORE, userId }, request })
-  const serverFunction = await builtServerFunction(REFUND_FUNCTION)
-  const refundPath = `${SERVER_FUNCTION_PATH}${serverFunction.id}`
-
-  await signInAsAdmin(page)
-  await appPage.open(`${ROUTES.ADMIN.ORDERS}/${orderId}`)
-  await page.getByRole("button", { exact: true, name: copy.open }).click()
-  const dialog = page.getByRole("dialog", { name: copy.title })
+  const refundPath = await refundFunctionPath()
+  const { dialog } = await openRefundDialog({ appPage, origin, page, request })
   const lost = page.waitForEvent("requestfailed", (sent) => new URL(sent.url()).pathname === refundPath)
   await page.route(
     (url) => url.pathname === refundPath,

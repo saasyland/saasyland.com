@@ -1,0 +1,9 @@
+{
+  "metadata": {
+    "title": "Piotr J. Borowiecki: дописи й профіль автора",
+    "description": "Piotr J. Borowiecki, засновник SaaSy Land і full-stack інженер-програміст, пише про те, як випускати SaaS у продакшн на TypeScript, React і Cloudflare."
+  },
+  "label": "Автор",
+  "posts": "Дописи автора: {name}",
+  "disclaimer": "Тут висловлено лише мої власні погляди."
+}

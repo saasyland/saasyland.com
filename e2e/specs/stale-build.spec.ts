@@ -1,7 +1,7 @@
 import type { Locator, Page, Request, Route } from "@playwright/test"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { BUILD_FILES_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
 
 import { TEST_PREVIEW_LESSON, testLessonPath } from "~/e2e/data/courses"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
@@ -12,15 +12,15 @@ import blog from "~/messages/en-US/pages.blog.json" with { type: "json" }
 import privacy from "~/messages/en-US/pages.legal.privacy.json" with { type: "json" }
 import { ROUTES } from "~/src/routes"
 
-const BLOG_CODE = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}_site\._marketing\.blog[.-][\w.-]+\.js$`, "u")
+const BLOG_CODE = new RegExp(String.raw`${STATIC_FILES.PATH_PREFIX.BUILD}_site\._marketing\.blog[.-][\w.-]+\.js$`, "u")
 
-const ENTRY_CODE = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}index-[\w-]+\.js$`, "u")
+const ENTRY_CODE = new RegExp(String.raw`${STATIC_FILES.PATH_PREFIX.BUILD}index-[\w-]+\.js$`, "u")
 
-const LAYOUT_CODE = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}_site(?:\._marketing)?-[\w-]+\.js$`, "u")
+const LAYOUT_CODE = new RegExp(String.raw`${STATIC_FILES.PATH_PREFIX.BUILD}_site(?:\._marketing)?-[\w-]+\.js$`, "u")
 
 const DECIDING_ERROR = "[data-slot=default-error]"
 
-const LESSON_CODE = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}_site\._marketing\.courses\._course\._lesson-[\w-]+\.js$`, "u")
+const LESSON_CODE = new RegExp(String.raw`${STATIC_FILES.PATH_PREFIX.BUILD}_site\._marketing\.courses\._course\._lesson-[\w-]+\.js$`, "u")
 
 const LESSON = testLessonPath(TEST_PREVIEW_LESSON.slug)
 
@@ -39,15 +39,15 @@ const markWaitingForVisitor = (key: string): void => {
   globalThis.addEventListener("beforeunload", () => {
     leaving = true
   })
-  const listen = globalThis.addEventListener.bind(globalThis)
-  globalThis.addEventListener = (...listener: Parameters<typeof listen>) => {
-    const [type] = listener
-    if (leaving && type === "pageshow") {
-      waiting.resolve()
-    }
+  globalThis.addEventListener = new Proxy(globalThis.addEventListener, {
+    apply: (listen, page, listener: Parameters<Window["addEventListener"]>) => {
+      if (leaving && listener.includes("pageshow")) {
+        waiting.resolve()
+      }
 
-    listen(...listener)
-  }
+      Reflect.apply(listen, page, listener)
+    },
+  })
 }
 
 const waitUntilWaitingForVisitor = async (page: Page): Promise<void> => {
@@ -126,7 +126,7 @@ const openWithoutLayoutCode = async (page: Page): Promise<Route> => {
 }
 
 const respondNotFound = async (route: Route): Promise<void> => {
-  await route.fulfill({ status: HTTP_STATUS.NOT_FOUND })
+  await route.fulfill({ status: HTTP.STATUS.NOT_FOUND })
 }
 
 const removeBlogCode = async (page: Page): Promise<void> => {
@@ -171,7 +171,7 @@ test.describe("a tab opened before a deploy", () => {
     const blogLink = await openHome(page)
     const documents = recordDocuments({ page, pathname: ROUTES.BLOG.INDEX })
     await removeBlogCodeUntilNextPageLoad(page)
-    const preload = page.waitForResponse((response) => BLOG_CODE.test(response.url()) && response.status() === HTTP_STATUS.NOT_FOUND)
+    const preload = page.waitForResponse((response) => BLOG_CODE.test(response.url()) && response.status() === HTTP.STATUS.NOT_FOUND)
 
     await blogLink.hover()
     await preload

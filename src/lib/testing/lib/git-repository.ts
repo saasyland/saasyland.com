@@ -4,7 +4,10 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { onTestFinished } from "vite-plus/test"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/programs/executables"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import type { Testing } from "~/src/modules/_core/types/testing"
+
+import { systemExecutable } from "~/src/lib/programs/executables"
 
 const SETTINGS = [
   "-c",
@@ -26,27 +29,13 @@ const git = ({
   readonly cwd: string
   readonly env?: Readonly<Record<string, string>>
 }): string =>
-  execFileSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), [...SETTINGS, ...args], {
+  execFileSync(systemExecutable({ name: PROGRAMS.SYSTEM.GIT }), [...SETTINGS, ...args], {
     cwd,
     encoding: "utf8",
     env: { ...process.env, ...env },
   }).trim()
 
-export const PARTIAL_CLONE_FILTER = { BLOBS: "blob:none", TREES: "tree:0" } as const
-
-export type PartialCloneFilter = (typeof PARTIAL_CLONE_FILTER)[keyof typeof PARTIAL_CLONE_FILTER]
-
-export interface GitRepository {
-  readonly clonePartially: (filter: PartialCloneFilter) => string
-  readonly cloneShallow: () => string
-  readonly commit: (commit: { readonly committedAt: string; readonly subject: string }) => string
-  readonly path: string
-  readonly removeFile: (file: string) => void
-  readonly tag: (name: string) => void
-  readonly writeFile: (written: { readonly file: string; readonly source: string }) => void
-}
-
-export const createGitRepository = (): GitRepository => {
+export const createGitRepository = (): Testing["gitRepository"] => {
   const path = mkdtempSync(join(tmpdir(), "changelog-"))
   const clone = `${path}-shallow`
   const partial = `${path}-partial`

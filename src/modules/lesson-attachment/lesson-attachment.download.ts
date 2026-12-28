@@ -1,16 +1,13 @@
-import { LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
-import {
-  LESSON_ATTACHMENT_DOWNLOAD_TTL_SECONDS,
-  LESSON_ATTACHMENT_SIGNING_INFO,
-} from "~/src/modules/lesson-attachment/lesson-attachment.constants"
-import { attachmentFileNameOf, attachmentObjectKey } from "~/src/modules/lesson-attachment/lesson-attachment.files"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
+import { LESSON_ATTACHMENT } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import type { LessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.types"
+import { attachmentFileNameOf, attachmentObjectKey } from "~/src/modules/lesson-attachment/lesson-attachment.utils"
 
 import { signHmac, verifyHmac } from "~/src/lib/crypto/hmac"
 import { isUnexpired, signedExpiry } from "~/src/lib/crypto/signed-expiry"
 
 export const SIGNED_DOWNLOAD_PATH = new URLPattern({
-  pathname: String.raw`${LESSON_ATTACHMENT_PATH_PREFIX}/:expires([0-9a-z]{1,10}).:signature([0-9a-f]{64})/:attachmentId([0-9a-f\-]{36})/:fileName([\w.\-]+)`,
+  pathname: String.raw`${STATIC_FILES.PATH_PREFIX.LESSON_ATTACHMENT}/:expires([0-9a-z]{1,10}).:signature([0-9a-f]{64})/:attachmentId([0-9a-f\-]{36})/:fileName([\w.\-]+)`,
 })
 
 const signedMessage = ({ expires, objectKey }: { readonly expires: string; readonly objectKey: string }): string =>
@@ -27,10 +24,10 @@ export const signDownload = async ({
   readonly objectKey: string
   readonly secret: string
 }): Promise<string> => {
-  const expires = signedExpiry({ now, ttlSeconds: LESSON_ATTACHMENT_DOWNLOAD_TTL_SECONDS })
-  const signature = await signHmac({ info: LESSON_ATTACHMENT_SIGNING_INFO, message: signedMessage({ expires, objectKey }), secret })
+  const expires = signedExpiry({ now, ttlSeconds: LESSON_ATTACHMENT.DOWNLOAD_TTL_SECONDS })
+  const signature = await signHmac({ info: LESSON_ATTACHMENT.SIGNING_INFO, message: signedMessage({ expires, objectKey }), secret })
 
-  return `${LESSON_ATTACHMENT_PATH_PREFIX}/${expires}.${signature}/${attachmentId}/${attachmentFileNameOf(objectKey)}`
+  return `${STATIC_FILES.PATH_PREFIX.LESSON_ATTACHMENT}/${expires}.${signature}/${attachmentId}/${attachmentFileNameOf(objectKey)}`
 }
 
 export const verifyDownload = async ({
@@ -50,7 +47,7 @@ export const verifyDownload = async ({
 }): Promise<boolean> =>
   isUnexpired({ expires, now }) &&
   (await verifyHmac({
-    info: LESSON_ATTACHMENT_SIGNING_INFO,
+    info: LESSON_ATTACHMENT.SIGNING_INFO,
     message: signedMessage({ expires, objectKey: attachmentObjectKey({ attachmentId, fileName }) }),
     secret,
     signature,

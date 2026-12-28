@@ -1,61 +1,21 @@
 import { Profiler, type ProfilerOnRenderCallback, StrictMode } from "react"
 import { renderToString } from "react-dom/server"
 
-import { act, cleanup, render, screen } from "@testing-library/react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { render, screen } from "@testing-library/react"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
+
+import { intersectionObserver, reportIntersectionAt } from "~/src/lib/testing/lib/intersection-observer"
 
 import { Reveal } from "~/src/presentation/components/custom/landing-page/reveal"
 
-type Entry = Pick<IntersectionObserverEntry, "boundingClientRect" | "isIntersecting" | "rootBounds" | "target">
-
-const observe = vi.fn<(element: Element) => void>()
-const unobserve = vi.fn<(element: Element) => void>()
-const observers: ((entries: Entry[]) => void)[] = []
-
-class TestIntersectionObserver {
-  public readonly observe = observe
-  public readonly unobserve = unobserve
-
-  public constructor(callback: (entries: Entry[]) => void) {
-    observers.push(callback)
-  }
-}
-
-const intersect = ({
-  isIntersecting,
-  rootBounds = new DOMRect(0, 0, 1000, 800),
-  target,
-  top,
-}: {
-  readonly isIntersecting: boolean
-  readonly rootBounds?: DOMRect | null
-  readonly target: Element
-  readonly top: number
-}) => {
-  act(() => {
-    for (const notify of observers) {
-      notify([{ boundingClientRect: new DOMRect(0, top, 100, 100), isIntersecting, rootBounds, target }])
-    }
-  })
-}
-
 beforeEach(() => {
-  observe.mockClear()
-  unobserve.mockClear()
-  vi.stubGlobal("IntersectionObserver", TestIntersectionObserver)
   vi.stubGlobal("innerHeight", 800)
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(() => {
     throw new Error("Reveal must use observer entries instead of forcing layout")
   })
 })
 
-afterEach(() => {
-  cleanup()
-  vi.restoreAllMocks()
-  vi.unstubAllGlobals()
-})
-
-describe("reveal", () => {
+describe(Reveal, () => {
   it("keeps server-rendered content visible through hydration", () => {
     const content = <Reveal>Server content</Reveal>
     document.body.innerHTML = `<div data-testid="reveal-hydration-root">${renderToString(content)}</div>`
@@ -70,7 +30,7 @@ describe("reveal", () => {
     expect(screen.getByText("Server content")).toBeVisible()
     expect(screen.getByText("Server content")).not.toHaveAttribute("data-reveal")
     expect(onRecoverableError).not.toHaveBeenCalled()
-    expect(observe).toHaveBeenCalledExactlyOnceWith(screen.getByText("Server content"))
+    expect(intersectionObserver.observe).toHaveBeenCalledExactlyOnceWith(screen.getByText("Server content"))
   })
 
   it.each([
@@ -85,16 +45,16 @@ describe("reveal", () => {
     )
     const element = screen.getByText("Below-fold content")
 
-    intersect({ isIntersecting: false, target: element, top: 1000 })
+    reportIntersectionAt({ isIntersecting: false, target: element, top: 1000 })
 
     expect(element).toHaveAttribute("data-reveal", "hidden")
 
-    intersect({ isIntersecting: false, target: element, top: 900 })
+    reportIntersectionAt({ isIntersecting: false, target: element, top: 900 })
 
     expect(element).toHaveAttribute("data-reveal", "hidden")
-    expect(unobserve).not.toHaveBeenCalled()
+    expect(intersectionObserver.unobserve).not.toHaveBeenCalled()
 
-    intersect({ isIntersecting: true, target: element, top: 600 })
+    reportIntersectionAt({ isIntersecting: true, target: element, top: 600 })
 
     expect(element).toHaveAttribute("data-reveal", "revealed")
     expect(element).toHaveClass(
@@ -106,12 +66,12 @@ describe("reveal", () => {
       "[--rise-delay:160ms]",
     )
     expect(element).not.toHaveClass("[--rise-delay:0ms]")
-    expect(unobserve).toHaveBeenCalledExactlyOnceWith(element)
+    expect(intersectionObserver.unobserve).toHaveBeenCalledExactlyOnceWith(element)
 
-    intersect({ isIntersecting: false, target: element, top: 1000 })
+    reportIntersectionAt({ isIntersecting: false, target: element, top: 1000 })
 
     expect(element).toHaveAttribute("data-reveal", "revealed")
-    expect(unobserve).toHaveBeenCalledOnce()
+    expect(intersectionObserver.unobserve).toHaveBeenCalledOnce()
   })
 
   it("passes the caller's attributes to its element and starts at once unless the caller delays it", () => {
@@ -131,12 +91,12 @@ describe("reveal", () => {
   it("stops observing unmounted content and ignores already queued entries", () => {
     const { unmount } = render(<Reveal>Unmounted content</Reveal>)
     const element = screen.getByText("Unmounted content")
-    intersect({ isIntersecting: false, target: element, top: 1000 })
+    reportIntersectionAt({ isIntersecting: false, target: element, top: 1000 })
 
     unmount()
-    intersect({ isIntersecting: true, target: element, top: 600 })
+    reportIntersectionAt({ isIntersecting: true, target: element, top: 600 })
 
-    expect(unobserve).toHaveBeenCalledExactlyOnceWith(element)
+    expect(intersectionObserver.unobserve).toHaveBeenCalledExactlyOnceWith(element)
     expect(element).not.toHaveAttribute("data-reveal")
   })
 })
@@ -151,11 +111,11 @@ describe("reveal lifecycle", () => {
     )
     const element = screen.getByText("Observed content")
 
-    intersect({ isIntersecting: false, target: element, top: 1000 })
+    reportIntersectionAt({ isIntersecting: false, target: element, top: 1000 })
 
     expect(element).toHaveAttribute("data-reveal", "hidden")
 
-    intersect({ isIntersecting: true, target: element, top: 600 })
+    reportIntersectionAt({ isIntersecting: true, target: element, top: 600 })
 
     expect(element).toHaveAttribute("data-reveal", "revealed")
     expect(onRender).toHaveBeenCalledOnce()
@@ -164,7 +124,7 @@ describe("reveal lifecycle", () => {
   it("preserves observer state when the parent changes props and children", () => {
     const { rerender } = render(<Reveal>Original content</Reveal>)
     const element = screen.getByText("Original content")
-    intersect({ isIntersecting: false, target: element, top: 1000 })
+    reportIntersectionAt({ isIntersecting: false, target: element, top: 1000 })
 
     rerender(
       <Reveal className="mt-14 [--rise-delay:160ms]" variant="heading">
@@ -175,16 +135,16 @@ describe("reveal lifecycle", () => {
     expect(screen.getByText("Updated content")).toBe(element)
     expect(element).toHaveAttribute("data-reveal", "hidden")
     expect(element).toHaveClass("mt-14", "[--rise-duration:700ms]", "[--rise-delay:160ms]")
-    expect(observe).toHaveBeenCalledOnce()
-    expect(unobserve).not.toHaveBeenCalled()
+    expect(intersectionObserver.observe).toHaveBeenCalledOnce()
+    expect(intersectionObserver.unobserve).not.toHaveBeenCalled()
 
-    intersect({ isIntersecting: true, target: element, top: 600 })
+    reportIntersectionAt({ isIntersecting: true, target: element, top: 600 })
     rerender(<Reveal>Updated again</Reveal>)
 
     expect(element).toHaveAttribute("data-reveal", "revealed")
     expect(element).toHaveTextContent("Updated again")
-    expect(observe).toHaveBeenCalledOnce()
-    expect(unobserve).toHaveBeenCalledOnce()
+    expect(intersectionObserver.observe).toHaveBeenCalledOnce()
+    expect(intersectionObserver.unobserve).toHaveBeenCalledOnce()
   })
 
   it("supports Strict Mode ref cleanup and reattachment", () => {
@@ -195,22 +155,22 @@ describe("reveal lifecycle", () => {
     )
     const element = screen.getByText("Strict content")
 
-    expect(observe).toHaveBeenCalledTimes(2)
-    expect(unobserve).toHaveBeenCalledOnce()
+    expect(intersectionObserver.observe).toHaveBeenCalledTimes(2)
+    expect(intersectionObserver.unobserve).toHaveBeenCalledOnce()
     expect(element).not.toHaveAttribute("data-reveal")
 
-    intersect({ isIntersecting: false, target: element, top: 1000 })
+    reportIntersectionAt({ isIntersecting: false, target: element, top: 1000 })
 
     expect(element).toHaveAttribute("data-reveal", "hidden")
 
-    intersect({ isIntersecting: true, target: element, top: 600 })
+    reportIntersectionAt({ isIntersecting: true, target: element, top: 600 })
 
     expect(element).toHaveAttribute("data-reveal", "revealed")
 
     unmount()
-    intersect({ isIntersecting: true, target: element, top: 600 })
+    reportIntersectionAt({ isIntersecting: true, target: element, top: 600 })
 
     expect(element).not.toHaveAttribute("data-reveal")
-    expect(unobserve).toHaveBeenCalledTimes(3)
+    expect(intersectionObserver.unobserve).toHaveBeenCalledTimes(3)
   })
 })

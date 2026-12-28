@@ -1,16 +1,20 @@
 import type { Locator, Page } from "@playwright/test"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { HTTP } from "~/src/modules/_core/constants/http"
+import type { User } from "~/src/modules/user/user.types"
 
 import { TEST_ADMIN, TEST_CUSTOMER, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { TEST_ACCOUNT_LESSON, TEST_COURSE, TEST_PAID_LESSON, TEST_PREVIEW_LESSON, testLessonPath } from "~/e2e/data/courses"
 import { clientHeaders } from "~/e2e/fixtures/address"
 import { expect, test } from "~/e2e/fixtures/auth"
+import { boxOf } from "~/e2e/fixtures/box"
 import { SERVER_FUNCTIONS, builtServerFunction } from "~/e2e/fixtures/server-functions"
 import type { AuthPage } from "~/e2e/pages/auth-page"
 import { APP_NAVIGATION_WAIT_UNTIL, tabToLinksKey } from "~/e2e/pages/base-page"
 
-const signIn = async ({ authPage, email }: { readonly authPage: AuthPage; readonly email: string }): Promise<void> => {
+const signIn = async ({ authPage, email }: { readonly authPage: AuthPage; readonly email: User["select"]["email"] }): Promise<void> => {
   await authPage.emailField().fill(email)
   await authPage.passwordField().fill(TEST_PASSWORD)
   await authPage.signInSubmitButton().click()
@@ -48,7 +52,7 @@ test.describe("courses", () => {
 
   test("a visitor finds the course and watches its free lesson", async ({ appPage, page }) => {
     await appPage.open("/courses")
-    await page.getByRole("link", { name: new RegExp(TEST_COURSE.title["en-US"], "u") }).click()
+    await page.getByRole("link", { name: new RegExp(TEST_COURSE.title[I18N.SUPPORTED_LOCALE.EN_US], "u") }).click()
     await expect(page).toHaveURL(`/courses/${TEST_COURSE.slug}`)
     await appPage.waitForAppReady()
 
@@ -56,8 +60,8 @@ test.describe("courses", () => {
     await page.getByRole("link", { name: "Start the course" }).click()
     await expect(page).toHaveURL(testLessonPath(TEST_PREVIEW_LESSON.slug))
     const playlistResponse = await playlist
-    expect(playlistResponse.status()).toBe(HTTP_STATUS.OK)
-    await expect(page.getByRole("heading", { level: 1, name: TEST_PREVIEW_LESSON.title["en-US"] })).toBeVisible()
+    expect(playlistResponse.status()).toBe(HTTP.STATUS.OK)
+    await expect(page.getByRole("heading", { level: 1, name: TEST_PREVIEW_LESSON.title[I18N.SUPPORTED_LOCALE.EN_US] })).toBeVisible()
   })
 
   test("a lesson the pointer rests on, in the curriculum or as the next lesson, opens with its player while every server function is held", async ({
@@ -78,10 +82,10 @@ test.describe("courses", () => {
 
     const releaseLesson = await openWithServerFunctionsHeld({
       lessonFunctionId: lessonFunction.id,
-      link: page.getByRole("main").getByRole("link", { name: new RegExp(TEST_PREVIEW_LESSON.title["en-US"], "u") }),
+      link: page.getByRole("main").getByRole("link", { name: new RegExp(TEST_PREVIEW_LESSON.title[I18N.SUPPORTED_LOCALE.EN_US], "u") }),
       page,
     })
-    await expect(page.getByRole("heading", { level: 1, name: TEST_PREVIEW_LESSON.title["en-US"] })).toBeVisible()
+    await expect(page.getByRole("heading", { level: 1, name: TEST_PREVIEW_LESSON.title[I18N.SUPPORTED_LOCALE.EN_US] })).toBeVisible()
     await expect(page.locator("video")).toHaveCount(1)
     await expect(page.locator("[aria-busy=true], .aspect-video[data-slot=skeleton]")).toHaveCount(0)
     releaseLesson()
@@ -92,7 +96,7 @@ test.describe("courses", () => {
       link: page.getByRole("link", { name: /^Next lesson/u }),
       page,
     })
-    await expect(page.getByRole("heading", { level: 1, name: TEST_ACCOUNT_LESSON.title["en-US"] })).toBeVisible()
+    await expect(page.getByRole("heading", { level: 1, name: TEST_ACCOUNT_LESSON.title[I18N.SUPPORTED_LOCALE.EN_US] })).toBeVisible()
     await expect(page.getByRole("heading", { name: "Create a free account to watch" })).toBeVisible()
     releaseNext()
     expect(playbackCalls).toStrictEqual([])
@@ -109,12 +113,12 @@ test.describe("courses", () => {
     const transcript = page.getByRole("region", { name: "Transcript" })
     const neighbours = page.getByRole("navigation", { name: "Previous and next lessons" })
     await expect(transcript).toHaveAttribute("aria-busy", "true")
-    const pending = await neighbours.boundingBox()
+    const pending = await boxOf(neighbours)
     captions.resolve()
     await expect(transcript.getByRole("listitem").first()).toBeVisible()
     await expect(transcript).not.toHaveAttribute("aria-busy")
 
-    expect(await neighbours.boundingBox()).toStrictEqual(pending)
+    expect(await boxOf(neighbours)).toStrictEqual(pending)
   })
 
   test("a course card lights under the pointer and under the keyboard focus, and goes dark when both leave", async ({
@@ -123,7 +127,7 @@ test.describe("courses", () => {
     page,
   }) => {
     await appPage.open("/courses")
-    const link = page.getByRole("link", { name: new RegExp(TEST_COURSE.title["en-US"], "u") })
+    const link = page.getByRole("link", { name: new RegExp(TEST_COURSE.title[I18N.SUPPORTED_LOCALE.EN_US], "u") })
     const card = page.getByRole("listitem").filter({ has: link })
     const glow = card.locator(":scope > [aria-hidden]")
 
@@ -164,7 +168,7 @@ test.describe("courses", () => {
     await signIn({ authPage, email: TEST_CUSTOMER.email })
     await expect(page).toHaveURL(testLessonPath(TEST_ACCOUNT_LESSON.slug))
     const playlistResponse = await playlist
-    expect(playlistResponse.status()).toBe(HTTP_STATUS.OK)
+    expect(playlistResponse.status()).toBe(HTTP.STATUS.OK)
   })
 
   test("an administrator can watch every lesson", async ({ authPage, page }) => {
@@ -178,7 +182,7 @@ test.describe("courses", () => {
     await page.goto(testLessonPath(TEST_PAID_LESSON.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
     const playlistResponse = await playlist
-    expect(playlistResponse.status()).toBe(HTTP_STATUS.OK)
+    expect(playlistResponse.status()).toBe(HTTP.STATUS.OK)
     await expect(page.getByRole("button", { name: "Mark as complete" })).toBeVisible()
   })
 })

@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { COURSE_SHOWCASE } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 
 import { showcaseLessonItem, showcaseLessonList } from "~/src/lib/landing/showcase-lessons"
 
@@ -26,8 +26,8 @@ export const ShowcaseCoursePending = (): JSX.Element => (
           <Skeleton className="h-lh w-1/2 scale-y-70" />
         </div>
       </div>
-      <div className={showcaseLessonList(COURSE_SHOWCASE.LESSONS)}>
-        {Array.from({ length: COURSE_SHOWCASE.LESSONS }, (_, lesson) => (
+      <div className={showcaseLessonList(COURSE.SHOWCASE.LESSONS)}>
+        {Array.from({ length: COURSE.SHOWCASE.LESSONS }, (_, lesson) => (
           <div className={cn(showcaseLessonItem(lesson), COURSE_SHOWCASE_CLASSES.LESSON)} key={lesson}>
             <Skeleton className="h-lh w-3 scale-y-30 justify-self-center" />
             <Skeleton className="h-lh w-4 scale-y-70" />

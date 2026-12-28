@@ -3,11 +3,10 @@ import type { JSX, ReactNode } from "react"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
-import { useSectionLink } from "~/src/hooks/use-section-link"
-
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { useSectionLink } from "~/src/hooks/site/use-section-link"
 
 import { Accent } from "~/src/presentation/components/custom/landing-page/accent"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/reveal"
@@ -20,10 +19,10 @@ const CALL_TO_ACTION_TAGS = {
 
 export const ManifestoSection = (): JSX.Element => {
   const t = useTranslations("pages.landing.manifesto")
-  const pricing = useSectionLink({ hash: MARKETING_SECTION_IDS.PRICING, to: ROUTES.HOME })
+  const pricing = useSectionLink({ hash: ELEMENT_IDS.MARKETING_SECTION.PRICING, to: ROUTES.HOME })
 
   return (
-    <section className="relative border-t border-border" id={MARKETING_SECTION_IDS.MANIFESTO}>
+    <section className="relative border-t border-border" id={ELEMENT_IDS.MARKETING_SECTION.MANIFESTO}>
       <div className="mx-auto w-full max-w-site px-6 py-section md:px-10 md:py-28">
         <Reveal variant="quiet">
           <p className="max-w-[24ch] text-headline-peak text-balance text-foreground">{t("p1")}</p>

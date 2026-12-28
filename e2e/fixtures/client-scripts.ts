@@ -1,8 +1,8 @@
 import type { Page } from "@playwright/test"
 
-import { BUILD_FILES_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
 
-export const CLIENT_SCRIPT = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}[\w.-]+\.js$`, "u")
+export const CLIENT_SCRIPT = new RegExp(String.raw`${STATIC_FILES.PATH_PREFIX.BUILD}[\w.-]+\.js$`, "u")
 
 export const holdClientScripts = async (page: Page): Promise<() => void> => {
   const held = Promise.withResolvers<void>()

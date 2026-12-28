@@ -1,36 +1,17 @@
-import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
-import { FIRST_USE, type FirstUse, REFUND_ELIGIBILITY } from "~/src/modules/license/license.constants"
+import { REFUND_TERMS } from "~/src/modules/_core/constants/refund-terms"
+import { TIME } from "~/src/modules/_core/constants/time"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
 
-import { REFUND_TERMS } from "~/src/data/refunds"
-
-type UseRecords = Pick<License["select"], "deliveredAt" | "lessonOpenedAt">
-
-interface RefundEligibilityInput extends UseRecords, Pick<License["select"], "purchaseCreatedAt" | "withdrawalConsentAt"> {
-  readonly now: Date
-}
-
-interface Use {
-  readonly usedAt: Date
-  readonly via: FirstUse
-}
-
-type RefundEligibility =
-  | { readonly endedAt: Date; readonly kind: typeof REFUND_ELIGIBILITY.EXPIRED }
-  | { readonly kind: typeof REFUND_ELIGIBILITY.REFUNDABLE; readonly until: Date }
-  | { readonly kind: typeof REFUND_ELIGIBILITY.STATUTORY_WITHDRAWAL; readonly until: Date }
-  | (Use & { readonly kind: typeof REFUND_ELIGIBILITY.USED })
-
 export const refundDeadline = (purchaseCreatedAt: Date): Date =>
-  new Date(purchaseCreatedAt.getTime() + REFUND_TERMS.WITHDRAWAL_DAYS * MILLISECONDS_PER_DAY)
+  new Date(purchaseCreatedAt.getTime() + REFUND_TERMS.WITHDRAWAL_DAYS * TIME.MILLISECONDS_PER_DAY)
 
-const usesOf = ({ deliveredAt, lessonOpenedAt }: UseRecords): Use[] => [
-  ...(deliveredAt ? [{ usedAt: deliveredAt, via: FIRST_USE.TEMPLATES }] : []),
-  ...(lessonOpenedAt ? [{ usedAt: lessonOpenedAt, via: FIRST_USE.LESSON }] : []),
-]
-
-const firstUse = (records: UseRecords): Use | undefined => {
-  const [earliest] = usesOf(records).toSorted((first, second) => first.usedAt.getTime() - second.usedAt.getTime())
+const firstUse = ({ deliveredAt, lessonOpenedAt }: Pick<License["select"], "deliveredAt" | "lessonOpenedAt">) => {
+  const uses = [
+    ...(deliveredAt ? [{ usedAt: deliveredAt, via: LICENSE.FIRST_USE.TEMPLATES }] : []),
+    ...(lessonOpenedAt ? [{ usedAt: lessonOpenedAt, via: LICENSE.FIRST_USE.LESSON }] : []),
+  ]
+  const [earliest] = uses.toSorted((first, second) => first.usedAt.getTime() - second.usedAt.getTime())
 
   return earliest
 }
@@ -40,37 +21,32 @@ export const refundEligibility = ({
   purchaseCreatedAt,
   withdrawalConsentAt,
   ...records
-}: RefundEligibilityInput): RefundEligibility => {
+}: Pick<License["select"], "deliveredAt" | "lessonOpenedAt" | "purchaseCreatedAt" | "withdrawalConsentAt"> & { readonly now: Date }) => {
   const until = refundDeadline(purchaseCreatedAt)
 
   if (now >= until) {
-    return { endedAt: until, kind: REFUND_ELIGIBILITY.EXPIRED }
+    return { endedAt: until, kind: LICENSE.REFUND_ELIGIBILITY.EXPIRED }
   }
 
   if (!withdrawalConsentAt) {
-    return { kind: REFUND_ELIGIBILITY.STATUTORY_WITHDRAWAL, until }
+    return { kind: LICENSE.REFUND_ELIGIBILITY.STATUTORY_WITHDRAWAL, until }
   }
 
   const use = firstUse(records)
 
   if (use) {
-    return { ...use, kind: REFUND_ELIGIBILITY.USED }
+    return { ...use, kind: LICENSE.REFUND_ELIGIBILITY.USED }
   }
 
-  return { kind: REFUND_ELIGIBILITY.REFUNDABLE, until }
+  return { kind: LICENSE.REFUND_ELIGIBILITY.REFUNDABLE, until }
 }
 
-interface RefundEligibilityValues {
-  readonly date: Date
-  readonly via?: FirstUse
-}
-
-export const refundEligibilityValues = (refund: RefundEligibility): RefundEligibilityValues => {
-  if (refund.kind === REFUND_ELIGIBILITY.EXPIRED) {
+export const refundEligibilityValues = (refund: ReturnType<typeof refundEligibility>) => {
+  if (refund.kind === LICENSE.REFUND_ELIGIBILITY.EXPIRED) {
     return { date: refund.endedAt }
   }
 
-  if (refund.kind === REFUND_ELIGIBILITY.USED) {
+  if (refund.kind === LICENSE.REFUND_ELIGIBILITY.USED) {
     return { date: refund.usedAt, via: refund.via }
   }
 

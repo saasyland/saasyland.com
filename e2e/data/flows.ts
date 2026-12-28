@@ -25,30 +25,3 @@ export const FLOW_STATUS = {
   MISSING: "missing",
   TO_BUILD: "to-build",
 } as const
-
-export type FlowFeature = (typeof FLOW_FEATURE)[keyof typeof FLOW_FEATURE]
-
-export interface FlowTest {
-  readonly spec: string
-  readonly title: string
-}
-
-interface FlowOutcome {
-  readonly feature: FlowFeature
-  readonly id: string
-  readonly journeySteps?: readonly string[]
-  readonly outcome: string
-  readonly tests?: readonly FlowTest[]
-}
-
-interface CoveredFlow extends FlowOutcome {
-  readonly status: typeof FLOW_STATUS.COVERED
-  readonly tests: readonly [FlowTest, ...FlowTest[]]
-}
-
-interface UncoveredFlow extends FlowOutcome {
-  readonly reason: string
-  readonly status: typeof FLOW_STATUS.MISSING | typeof FLOW_STATUS.TO_BUILD
-}
-
-export type Flow = CoveredFlow | UncoveredFlow

@@ -38,9 +38,9 @@ export const sidewaysOverflow = (page: Page): Promise<string[]> =>
 
     const slotOf = (element: Element): string => {
       if (element instanceof HTMLElement) {
-        const { slot = "" } = element.dataset
+        const { slot } = element.dataset
 
-        return slot === "" ? "" : `[${slot}]`
+        return slot ? `[${slot}]` : ""
       }
 
       return ""
@@ -60,21 +60,31 @@ export const sidewaysOverflow = (page: Page): Promise<string[]> =>
     )
     const innermost = wide.filter((element) => !wide.some((other) => other !== element && element.contains(other)))
 
-    const lines: string[] = []
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const textNodes = (): Node[] => {
+      const nodes: Node[] = []
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+      while (walker.nextNode()) {
+        nodes.push(walker.currentNode)
+      }
+
+      return nodes
+    }
+
+    const linesOutside = (node: Node): string[] => {
       const element = node.parentElement
-      if (element && (node.textContent ?? "").trim() !== "" && isShown(element)) {
+      if (element && node.textContent?.trim() && isShown(element)) {
         const range = document.createRange()
         range.selectNodeContents(node)
 
         const line = [...range.getClientRects()].find((rect) => isOutside(rect))
-        if (line && !isContained({ readable: true, start: element })) {
-          lines.push(`text of ${label({ element, rect: line })}`)
-        }
+
+        return line && !isContained({ readable: true, start: element }) ? [`text of ${label({ element, rect: line })}`] : []
       }
+
+      return []
     }
 
+    const lines = textNodes().flatMap((node) => linesOutside(node))
     const { scrollWidth } = document.documentElement
     const scrolls = scrollWidth > width ? [`the page scrolls ${scrollWidth - width}px sideways`] : []
 

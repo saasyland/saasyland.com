@@ -9,15 +9,15 @@ import { useTranslations } from "use-intl/react"
 
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
+import { TIMEZONES } from "~/src/modules/_core/constants/timezone"
+import { SESSION } from "~/src/modules/session/session.constants"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { updatePreferencesMutation } from "~/src/modules/user/use-cases/update-preferences"
-import { TIMEZONE_CODES } from "~/src/modules/user/user.constants"
 import { userZodSchemas } from "~/src/modules/user/user.zod"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { resolveTimezone } from "~/src/lib/time/timezone"
 
@@ -27,8 +27,6 @@ import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/present
 import { TimezoneCombobox } from "~/src/presentation/components/custom/settings/timezone-combobox"
 
 import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/styles/classes/settings"
-
-const preferencesSchema = userZodSchemas.updatePreferences
 
 export const PreferencesCard = (): JSX.Element => {
   const t = useTranslations()
@@ -46,7 +44,7 @@ export const PreferencesCard = (): JSX.Element => {
     },
 
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEYS.CURRENT })
+      await queryClient.invalidateQueries({ queryKey: SESSION.QUERY_KEYS.CURRENT })
       await router.invalidate()
       toast.success(t("components.custom.preferences-card.saved"))
     },
@@ -60,7 +58,7 @@ export const PreferencesCard = (): JSX.Element => {
       updatePreferences.mutate(value)
     },
 
-    validators: { onChange: preferencesSchema },
+    validators: { onChange: userZodSchemas.updatePreferences },
   })
 
   return (
@@ -87,9 +85,10 @@ export const PreferencesCard = (): JSX.Element => {
                   onPress={() => {
                     const browserTimezone = resolveTimezone()
 
-                    const code = TIMEZONE_CODES.find((candidate) => resolveTimezone(candidate) === browserTimezone)
-                    if (code) {
-                      field.handleChange(code)
+                    const known = TIMEZONES.find(({ iana }) => resolveTimezone(iana) === browserTimezone)
+
+                    if (known) {
+                      field.handleChange(known.iana)
 
                       return
                     }

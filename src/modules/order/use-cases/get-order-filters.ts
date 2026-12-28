@@ -5,9 +5,9 @@ import { asc, isNotNull, max } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ORDER_QUERY_KEYS } from "~/src/modules/order/order.constants"
+import { ORDER } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
-import { billingCountryOf } from "~/src/modules/order/order.utils"
+import { billingCountryOf } from "~/src/modules/order/order.server"
 
 export const getOrderFilters = createServerFn({ method: "GET" })
   .middleware([authorized({ order: ["read"] })])
@@ -37,4 +37,4 @@ export const getOrderFilters = createServerFn({ method: "GET" })
     }
   })
 
-export const orderFiltersQuery = queryOptions({ queryFn: () => getOrderFilters(), queryKey: ORDER_QUERY_KEYS.FILTERS })
+export const orderFiltersQuery = queryOptions({ queryFn: () => getOrderFilters(), queryKey: ORDER.QUERY_KEYS.FILTERS })

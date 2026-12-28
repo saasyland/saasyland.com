@@ -1,5 +1,7 @@
 import type { Context, ESTree, Visitor } from "vite-plus/lint/plugins"
 
+import type { Lint } from "~/src/modules/_core/types/lint"
+
 import { nameOf } from "./ast.ts"
 
 const IMPORTANT = /^!|!$/gu
@@ -10,12 +12,7 @@ const DEPTH_CHANGES: Readonly<Record<string, number>> = { "(": 1, ")": -1, "[": 
 
 const TEST_FUNCTIONS: ReadonlySet<string> = new Set(["describe", "it", "test"])
 
-export interface ClassToken {
-  readonly utility: string
-  readonly variants: readonly string[]
-}
-
-const tokenOf = (token: string): ClassToken => {
+const tokenOf = (token: string): Lint["classToken"] => {
   const variants: string[] = []
   let depth = 0
   let start = 0
@@ -31,10 +28,10 @@ const tokenOf = (token: string): ClassToken => {
   return { utility: token.slice(start).replaceAll(IMPORTANT, ""), variants }
 }
 
-const tokensOf = (text: string): ClassToken[] =>
+const tokensOf = (text: string): Lint["classToken"][] =>
   text
     .split(/\s+/u)
-    .filter((token) => token !== "")
+    .filter(Boolean)
     .map((token) => tokenOf(token))
 
 const calleeRoot = (callee: ESTree.Node): string => {
@@ -62,7 +59,7 @@ export const isTestTitle = (node: ESTree.Node): boolean => {
   return false
 }
 
-export const classTokenVisitor = (check: (node: ESTree.Node, tokens: readonly ClassToken[]) => void): Visitor => ({
+export const classTokenVisitor = (check: (node: ESTree.Node, tokens: readonly Lint["classToken"][]) => void): Visitor => ({
   Literal: (node) => {
     if (typeof node.value === "string" && !isTestTitle(node)) {
       check(node, tokensOf(node.value))

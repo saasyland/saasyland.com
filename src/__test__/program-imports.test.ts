@@ -1,7 +1,8 @@
 import { globSync, readFileSync, statSync } from "node:fs"
 import { basename, dirname, extname, join, normalize } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
-import * as zod from "zod"
+
+import { repositoryZodSchemas } from "~/src/modules/_core/zod/repository"
 
 const ALIAS = "~/"
 const TEST_SUFFIX = ".test.ts"
@@ -17,8 +18,6 @@ const SOURCE_FILES = globSync(["*.ts", "{e2e,remotion,scripts,src}/**/*.{ts,tsx}
 )
 const MODULE_PATH =
   /(?:\bfrom\s+|\bimport\(\s*|\bvi\.(?:mock|doMock|unmock|importActual|importMock)\(\s*)["'`](?<path>(?:~\/|\.{1,2}\/)[^"'`\s]+)["'`]/gu
-
-const modulePathSchema = zod.object({ path: zod.string() })
 
 const resolvedPath = ({ file, path }: { readonly file: string; readonly path: string }): string => {
   if (path.startsWith(ALIAS)) {
@@ -44,7 +43,7 @@ const isOwnTest = ({ file, program }: { readonly file: string; readonly program:
   !isProgram(file) && basename(file) === `${basename(program, extname(program))}${TEST_SUFFIX}`
 
 const programImportProblems = ({ file, source }: { readonly file: string; readonly source: string }): string[] =>
-  Array.from(source.matchAll(MODULE_PATH), ({ groups }) => resolvedPath({ file, path: modulePathSchema.parse(groups).path }))
+  Array.from(source.matchAll(MODULE_PATH), ({ groups }) => resolvedPath({ file, path: repositoryZodSchemas.listedPath.parse(groups).path }))
     .filter((program) => isProgram(program) && !isOwnTest({ file, program }))
     .map((program) => `${file}: ${program}`)
 

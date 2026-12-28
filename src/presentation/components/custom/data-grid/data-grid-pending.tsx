@@ -1,6 +1,7 @@
-import type { JSX, ReactNode } from "react"
+import type { JSX } from "react"
 
-import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
+import type { PendingGrid } from "~/src/modules/_core/types/pending-grid"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/src/presentation/components/shadcn/table"
@@ -11,14 +12,8 @@ const CONTROL_BUTTONS = ["columns", "export", "reset"] as const
 
 const PAGE_BUTTONS = ["first", "previous", "next", "last"] as const
 
-export interface DataGridPendingColumn {
-  readonly cell: ReactNode
-  readonly id: string
-  readonly width: number
-}
-
-export interface DataGridPendingProps {
-  readonly columns: readonly DataGridPendingColumn[]
+interface DataGridPendingProps {
+  readonly columns: readonly PendingGrid["column"][]
   readonly hasActions?: boolean
   readonly hasSearch?: boolean
   readonly isReorderable?: boolean
@@ -32,7 +27,7 @@ export const DataGridPending = ({
   hasSearch = true,
   isReorderable = false,
   isSelectable = false,
-  rows = DEFAULT_PAGE_SIZE,
+  rows = PAGINATION.PAGE_SIZE.DEFAULT,
 }: DataGridPendingProps): JSX.Element => (
   <div className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card">
     <div className="flex flex-col border-b border-border/70">

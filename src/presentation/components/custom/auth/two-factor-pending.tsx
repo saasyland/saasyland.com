@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { TWO_FACTOR_CODE_LENGTH } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
 import { createOtpSlotIndices } from "~/src/modules/two-factor/two-factor.utils"
 
@@ -19,7 +19,7 @@ export const TwoFactorPending = (): JSX.Element => (
       <div className="flex flex-col gap-2">
         <Skeleton className="h-lh w-36 scale-y-70 text-body-sm" />
         <div className="flex w-fit overflow-hidden rounded-md">
-          {createOtpSlotIndices(TWO_FACTOR_CODE_LENGTH).map((index) => (
+          {createOtpSlotIndices(AUTH.LIMITS.twoFactorCodeLength).map((index) => (
             <Skeleton className="size-12 rounded-none border-r border-background last:border-r-0" key={index} />
           ))}
         </div>

@@ -1,130 +1,51 @@
 import { type QueryClient, queryOptions } from "@tanstack/react-query"
+import type { StaticDataRouteOption } from "@tanstack/react-router"
 import { type AbstractIntlMessages, type Messages, createTranslator } from "use-intl"
-import * as zod from "zod"
 
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-import { MESSAGES_CACHING, MESSAGES_QUERY_KEY } from "~/src/integrations/use-intl/i18n.constants"
-import { type NamespaceEntry, buildMessageTree, toNamespace } from "~/src/integrations/use-intl/i18n.tree"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { APP_NAME } from "~/src/presentation/branding"
-
-const compiledMessageSchema = zod.union([zod.string(), zod.array(zod.unknown())])
-
-const pageMetadataSchema = zod.object({ description: compiledMessageSchema, title: compiledMessageSchema })
-
-const rootMessagePaths = Object.keys(
-  import.meta.glob([
-    "../../../messages/*/common.json",
-    "../../../messages/*/components.*.json",
-    "../../../messages/*/errors*.json",
-    "../../../messages/*/navigation.*.json",
-  ]),
-)
-
-const dashboardMessagePaths = Object.keys(import.meta.glob("../../../messages/*/dashboard.*.json"))
-
-const namespacesOf = (paths: readonly string[]): string[] => [...new Set(paths.map((path) => toNamespace(path)))]
-
-export const SIGNED_IN_NAMESPACES: readonly string[] = [
-  "components.custom.account-deletion-records",
-  "components.custom.checkout-button",
-  "components.custom.command-palette",
-  "components.custom.continue-learning",
-  "components.custom.course-commands",
-  "components.custom.course-progress-badge",
-  "components.custom.course-unlocks",
-  "components.custom.data-grid",
-  "components.custom.email-verification-banner",
-  "components.custom.impersonation-banner",
-  "components.custom.keyboard-shortcuts",
-  "components.custom.license-key-command",
-  "components.custom.newsletter-card",
-  "components.custom.preferences-card",
-  "components.custom.range-picker",
-  "components.custom.recent-orders",
-  "components.custom.settings",
-  "components.custom.support-address",
-  "components.custom.user-status-badge",
-  "components.shadcn.command",
-  "components.shadcn.sidebar",
-  ...namespacesOf(dashboardMessagePaths),
-]
-
-export const ROOT_NAMESPACES = namespacesOf(rootMessagePaths).filter((namespace) => !SIGNED_IN_NAMESPACES.includes(namespace))
-
-const modulePath = ({ locale, namespace }: { locale: SupportedLocale; namespace: string }): string =>
-  `../../../messages/${locale}/${namespace}.json`
-
-const missingNamespace = ({ locale, namespace }: { locale: SupportedLocale; namespace: string }): Error =>
-  new Error(`No messages/${locale}/${namespace}.json — every declared namespace needs a file per supported locale.`)
-
-export const loadPageMetadata = async ({
-  locale,
-  namespace,
-  queryClient,
-  values = {},
-}: {
-  locale: SupportedLocale
-  namespace: string
-  queryClient?: QueryClient
-  values?: Readonly<Record<string, number | string>>
-}): Promise<{ description: string; title: string }> => {
-  const { metadata } = await (queryClient ? loadCachedNamespace({ locale, namespace, queryClient }) : loadNamespace({ locale, namespace }))
-  const parsed = pageMetadataSchema.safeParse(metadata)
-
-  if (parsed.success) {
-    const t = createTranslator<Messages>({ locale, messages: parsed.data })
-    const args = { appName: APP_NAME, ...values }
-
-    return { description: t("description", args), title: t("title", args) }
-  }
-
-  throw new Error(`messages/${locale}/${namespace}.json has no page metadata — a page namespace starts with its title and description.`)
+interface MessageFile {
+  readonly locale: I18n["locale"]
+  readonly namespace: string
 }
 
-export function loadNamespace<TMessages extends AbstractIntlMessages>(args: {
-  locale: SupportedLocale
-  namespace: string
-}): Promise<TMessages>
-export async function loadNamespace({ locale, namespace }: { locale: SupportedLocale; namespace: string }): Promise<AbstractIntlMessages> {
+export const loadNamespace = async ({ locale, namespace }: MessageFile): Promise<AbstractIntlMessages> => {
   const { MESSAGE_LOADERS } = await import("~/src/integrations/use-intl/i18n.loaders")
-  const load = MESSAGE_LOADERS[modulePath({ locale, namespace })]
+  const load = MESSAGE_LOADERS[`../../../messages/${locale}/${namespace}${I18N.MESSAGES.FILE_EXTENSION}`]
 
   if (load) {
     return load()
   }
 
-  throw missingNamespace({ locale, namespace })
+  throw new Error(`messages/${locale}/${namespace}${I18N.MESSAGES.FILE_EXTENSION} does not exist.`)
 }
 
-export const messagesQueryOptions = ({ locale, namespace }: { locale: SupportedLocale; namespace: string }) =>
+export const loadTranslator = async ({ locale, namespace }: MessageFile) =>
+  createTranslator<Messages>({ locale, messages: await loadNamespace({ locale, namespace }) })
+
+export const pageNamespaces = (pages: readonly { readonly staticData?: StaticDataRouteOption }[]): string[] => [
+  ...new Set([
+    ...I18N.ROOT_NAMESPACES,
+    ...pages.flatMap(({ staticData: { namespace, sharedNamespaces = [] } = {} }) =>
+      namespace ? [namespace, ...sharedNamespaces] : sharedNamespaces,
+    ),
+  ]),
+]
+
+export const messagesQuery = ({ locale, namespace }: MessageFile) =>
   queryOptions({
-    ...MESSAGES_CACHING,
+    ...I18N.MESSAGES.CACHING,
     meta: { public: true },
     queryFn: () => loadNamespace({ locale, namespace }),
-    queryKey: [MESSAGES_QUERY_KEY, locale, namespace],
-    select: (messages): NamespaceEntry => [namespace, messages],
+    queryKey: [...I18N.MESSAGES.QUERY_KEY, locale, namespace],
+    select: (messages) => ({ messages, namespace }),
   })
 
-const loadCachedNamespace = async ({
-  locale,
-  namespace,
-  queryClient,
-}: {
-  locale: SupportedLocale
-  namespace: string
-  queryClient: QueryClient
-}): Promise<AbstractIntlMessages> => {
-  const [, messages] = await queryClient.query({ ...messagesQueryOptions({ locale, namespace }), staleTime: "static" })
+export const cachedTranslator = async ({ locale, namespace, queryClient }: MessageFile & { readonly queryClient: QueryClient }) => {
+  const { messages } = await queryClient.query(messagesQuery({ locale, namespace }))
 
-  return messages
-}
-
-export const combineMessages = (results: readonly { readonly data: NamespaceEntry }[]): AbstractIntlMessages =>
-  buildMessageTree(results.map((result) => result.data))
-
-export const keepMessagesCached = (queryClient: QueryClient): void => {
-  queryClient.setQueryDefaults([MESSAGES_QUERY_KEY], MESSAGES_CACHING)
+  return createTranslator<Messages>({ locale, messages })
 }
 
 export const preloadNamespaces = async ({
@@ -132,9 +53,57 @@ export const preloadNamespaces = async ({
   namespaces,
   queryClient,
 }: {
-  locale: SupportedLocale
-  namespaces: readonly string[]
-  queryClient: QueryClient
+  readonly locale: I18n["locale"]
+  readonly namespaces: readonly string[]
+  readonly queryClient: QueryClient
 }): Promise<void> => {
-  await Promise.all(namespaces.map((namespace) => loadCachedNamespace({ locale, namespace, queryClient })))
+  await Promise.all(namespaces.map((namespace) => queryClient.query(messagesQuery({ locale, namespace }))))
+}
+
+const isMessageGroup = (value?: AbstractIntlMessages | string): value is AbstractIntlMessages =>
+  typeof value === "object" && !Array.isArray(value)
+
+const mergeMessages = ({
+  added,
+  base,
+}: {
+  readonly added: AbstractIntlMessages
+  readonly base: AbstractIntlMessages
+}): AbstractIntlMessages => {
+  const merged = { ...base }
+
+  for (const [key, value] of Object.entries(added)) {
+    const current = merged[key]
+
+    merged[key] = isMessageGroup(current) && isMessageGroup(value) ? mergeMessages({ added: value, base: current }) : value
+  }
+
+  return merged
+}
+
+const nestMessages = ({
+  messages,
+  path: [key, ...inner],
+}: {
+  readonly messages: AbstractIntlMessages
+  readonly path: readonly string[]
+}): AbstractIntlMessages => (key ? { [key]: nestMessages({ messages, path: inner }) } : messages)
+
+export const combineMessages = ({
+  base = {},
+  files,
+}: {
+  readonly base?: AbstractIntlMessages
+  readonly files: readonly I18n["namespaceMessages"][]
+}): AbstractIntlMessages => {
+  let combined = base
+
+  for (const { messages, namespace } of files) {
+    combined = mergeMessages({
+      added: nestMessages({ messages, path: namespace.split(I18N.MESSAGES.NAMESPACE_SEPARATOR) }),
+      base: combined,
+    })
+  }
+
+  return combined
 }

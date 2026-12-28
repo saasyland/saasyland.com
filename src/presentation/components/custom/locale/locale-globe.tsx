@@ -3,7 +3,7 @@ import type { JSX, ReactNode } from "react"
 import { ChevronDownIcon, Globe } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
 import { getLocaleName } from "~/src/modules/_core/utils/locale"
 

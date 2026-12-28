@@ -4,8 +4,8 @@ import process from "node:process"
 
 import { databaseId } from "~/src/integrations/cloudflare-workers/workers.config"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
-import { LOCAL_STATE } from "~/src/modules/_core/constants/local-server"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
+import { LOCAL_SERVER } from "~/src/modules/_core/constants/local-server"
 
 import { databaseFile } from "~/src/lib/local/local-database"
 
@@ -17,19 +17,19 @@ if (!existsSync(WRANGLER_STATE)) {
   throw new Error(`There is no ${WRANGLER_STATE} to move.`)
 }
 
-if (existsSync(LOCAL_STATE.DEVELOPMENT)) {
-  throw new Error(`${LOCAL_STATE.DEVELOPMENT} already exists; move or delete it first.`)
+if (existsSync(LOCAL_SERVER.STATE.DEVELOPMENT)) {
+  throw new Error(`${LOCAL_SERVER.STATE.DEVELOPMENT} already exists; move or delete it first.`)
 }
 
-mkdirSync(dirname(LOCAL_STATE.DEVELOPMENT), { recursive: true })
-renameSync(WRANGLER_STATE, LOCAL_STATE.DEVELOPMENT)
+mkdirSync(dirname(LOCAL_SERVER.STATE.DEVELOPMENT), { recursive: true })
+renameSync(WRANGLER_STATE, LOCAL_SERVER.STATE.DEVELOPMENT)
 
 const from = databaseFile(WRANGLER_DATABASE_ID)
-const to = databaseFile(databaseId(ENVIRONMENT.DEVELOPMENT))
+const to = databaseFile(databaseId(ENVIRONMENT.NAME.DEVELOPMENT))
 for (const suffix of SQLITE_FILE_SUFFIXES.filter((ending) => existsSync(`${from}${ending}`))) {
   renameSync(`${from}${suffix}`, `${to}${suffix}`)
 }
 
 process.stdout.write(
-  `Moved ${WRANGLER_STATE} to ${LOCAL_STATE.DEVELOPMENT} and gave the local database the ID that cloudflare.config.ts names.\n`,
+  `Moved ${WRANGLER_STATE} to ${LOCAL_SERVER.STATE.DEVELOPMENT} and gave the local database the ID that cloudflare.config.ts names.\n`,
 )

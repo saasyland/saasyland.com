@@ -1,24 +1,19 @@
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import process from "node:process"
-import * as zod from "zod"
+
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import { SBOM } from "~/src/modules/_core/constants/sbom"
+import { ciZodSchemas } from "~/src/modules/_core/zod/ci"
 
 import { readManifest } from "~/src/lib/dependencies/packages"
-import { FAILURE_EXIT_CODE, runProgram, scriptArguments } from "~/src/lib/programs/executables"
+import { runProgram, scriptArguments } from "~/src/lib/programs/executables"
 
-export const SBOM_FILE = "sbom.cdx.json"
-
-export const SBOM_FORMAT = "CycloneDX"
-
-const NPM_PURL_PREFIX = "pkg:npm/"
 const VERSION_SEPARATOR = "@"
 const QUALIFIERS = /[?#].*/u
 
-const componentSchema = zod.object({ purl: zod.string().startsWith(NPM_PURL_PREFIX), version: zod.string().min(1) })
-const sbomSchema = zod.object({ bomFormat: zod.literal(SBOM_FORMAT), components: zod.array(componentSchema) })
-
 export const packageOf = (purl: string): string => {
-  const coordinates = decodeURIComponent(purl.slice(NPM_PURL_PREFIX.length).replace(QUALIFIERS, ""))
+  const coordinates = decodeURIComponent(purl.slice(SBOM.PACKAGE_URL_PREFIX.length).replace(QUALIFIERS, ""))
 
   return coordinates.slice(0, coordinates.lastIndexOf(VERSION_SEPARATOR))
 }
@@ -30,13 +25,13 @@ export const missingDependencies = ({
   readonly dependencies: readonly string[]
   readonly sbom: unknown
 }): string[] => {
-  const listed = new Set(sbomSchema.parse(sbom).components.map(({ purl }) => packageOf(purl)))
+  const listed = new Set(ciZodSchemas.sbom.parse(sbom).components.map(({ purl }) => packageOf(purl)))
 
   return dependencies.filter((name) => !listed.has(name))
 }
 
 export const verifySbom = (root = process.cwd()): void => {
-  const [file = SBOM_FILE] = scriptArguments()
+  const [file = SBOM.FILE] = scriptArguments()
   const sbom: unknown = JSON.parse(readFileSync(resolve(root, file), "utf8"))
   const dependencies = Object.keys(readManifest(root).dependencies)
   const missing = missingDependencies({ dependencies, sbom })
@@ -48,7 +43,7 @@ export const verifySbom = (root = process.cwd()): void => {
   }
 
   console.error(`${file} does not list the production dependencies ${missing.join(", ")}.`)
-  process.exitCode = FAILURE_EXIT_CODE
+  process.exitCode = PROGRAMS.EXIT_CODE.FAILURE
 }
 
 runProgram({ main: verifySbom, meta: import.meta })

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vite-plus/test"
 
 import { loadOnce } from "~/src/lib/docs/load-once"
 
-describe("loadOnce", () => {
+describe(loadOnce, () => {
   it("returns the same promise for a second call with the same name and loads it once", async () => {
     const cache = new Map<string, Promise<string>>()
     const load = vi.fn<() => Promise<string>>(() => Promise.resolve("glossary"))

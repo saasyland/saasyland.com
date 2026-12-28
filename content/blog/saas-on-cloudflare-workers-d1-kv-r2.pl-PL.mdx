@@ -247,8 +247,26 @@ Zasady, które z tego wynikają:
 `src/server.ts` importuje na początku pliku wszystko, co uruchamia, łącznie z handlerem TanStack Start i SDK Polara z zaplanowanych zadań. Wcześniejsza wersja ładowała je przez `await import()`, gdy potrzebowało ich żądanie. Potem zmierzyliśmy po 26 zimnych startów każdej wersji w środowisku uruchomieniowym Cloudflare: przy 46 913 bajtach na starcie strona główna zajmowała 321 ms, a przy 1 524 523 bajtach 329 ms, natomiast strona renderowana przez aplikację 415 i 409 ms. Ta różnica to szum, więc zwykłe importy zostały. Baza danych i klient e-mail zostają poza startem i build tego pilnuje. `src/lib/build/verify-build.ts` śledzi statyczne importy punktu wejścia wdrażanego Workera i kończy się błędem, gdy docierają one do Drizzle albo Resend lub gdy razem przekraczają jego limit:
 
 ```ts title="src/lib/build/verify-build.ts"
-export const BOOT_CLOSURE_MAX_BYTES = 1_600_000
-const HEAVY_PACKAGE_MODULE = /^\/\/ node_modules\/(?:\.bun\/[^/\n]+\/node_modules\/)?(?<name>drizzle-orm|resend)\//gmu
+const verifyBootClosure = ({ entry, scans, serverChunks }: { entry: string; scans: Scans; serverChunks: readonly string[] }): number => {
+  if (heavyPackagesOf(serverChunks).size === 0) {
+    throw new Error("The Worker holds no module of drizzle-orm or resend, so this check no longer recognises one")
+  }
+
+  const bootClosure = staticClosureOf({ entry, scans })
+  const bootBytes = bytesOf(bootClosure)
+  const bootPackages = heavyPackagesOf(bootClosure)
+
+  refuseAny({
+    found: bootPackages,
+    message: (packages) => `The Worker loads ${packages} on every cold start; import it where a request needs it`,
+  })
+
+  if (bootBytes > PERFORMANCE.BOOT_CLOSURE_MAX_BYTES) {
+    throw new Error(`The Worker loads ${bootBytes} bytes on every cold start, more than BOOT_CLOSURE_MAX_BYTES`)
+  }
+
+  return bootBytes
+}
 ```
 
 Ta kontrola istnieje z powodu błędu. Jeden statyczny import nazwy nagłówka z modułu, który importował też klienta Polara, wciągał kiedyś około 1,4 MB SDK do każdego zimnego startu, a pierwszy bajt strony głównej przychodził nawet po 1,4 sekundy, co od [#122](https://github.com/saasyland/saasyland.com/pull/122), scalonego 13 listopada 2026, odnotowuje [konwencja wydajności](/docs/conventions/performance). Nazwy nagłówków są teraz w pliku, który nie importuje niczego ciężkiego.
@@ -293,13 +311,13 @@ Unikaj wzorca, który wydaje się naturalny przy innych bazach: odczytaj wiersz,
 
 **Licznik, który nie może przekroczyć limitu.** Limiter żądań zlicza żądanie jednym upsertem na każdy limit. Warunek `setWhere` sprawia, że baza danych odmawia zliczenia żądania, które już przekroczyło swój limit, więc dwa izolaty, które w tej samej chwili zliczają tego samego klienta, nie przepuszczą obu żądań ponad limit:
 
-```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
+```ts title="src/modules/rate-limit/rate-limit.server.ts"
 const upsertCounter = ({
   input,
   insert,
   now,
 }: {
-  readonly input: RateLimitInput
+  readonly input: RateLimit["input"]
   readonly insert: SQLiteInsertBase<typeof rateLimit, "async", D1Result>
   readonly now: Date
 }) => {
@@ -350,8 +368,16 @@ export const recordOrder = async (polarOrder: models.Order): Promise<void> => {
 **Zwrot pieniędzy, którego nie cofnie spóźnione przyznanie licencji.** Gdy za zamówienie zwrócono pieniądze, licencja jest cofana, a zamówienie zapamiętywane w tabeli, do której tylko się dopisuje, i oba zapisy idą w jednym batchu. Jeśli zdarzenie przyznające licencję przyjdzie po zwrocie, przyznanie znajdzie ten wiersz i nic nie zrobi:
 
 ```ts title="src/modules/license/use-cases/revoke-license.ts"
-export const revokeLicense = async ({ polarOrderId, status, userId }: RevokeLicenseInput): Promise<void> => {
-  const matchingOrder = and(eq(license.userId, userId), eq(license.polarOrderId, polarOrderId), ne(license.status, LICENSE_STATUS.REFUNDED))
+export const revokeLicense = async ({
+  polarOrderId,
+  status,
+  userId,
+}: {
+  readonly polarOrderId: Order["select"]["id"]
+  readonly status: License["revokedStatus"]
+  readonly userId: User["select"]["id"]
+}): Promise<void> => {
+  const matchingOrder = and(eq(license.userId, userId), eq(license.polarOrderId, polarOrderId), ne(license.status, LICENSE.STATUS.REFUNDED))
   await db.batch([
     db.insert(revokedLicenseOrder).values({ polarOrderId, userId }).onConflictDoNothing(),
     db.update(license).set({ status }).where(matchingOrder),
@@ -411,7 +437,7 @@ W Workers wdrożenie jest atomowe dla kodu, ale nie dla danych: nowy Worker od r
 W saasyland.com schematy są w modułach tabel. `bun run db:generate` zamienia zmianę schematu w plik SQL z prefiksem znacznika czasu w `src/integrations/drizzle-orm/migrations/`, commitowany razem ze zmianą, a Vitest stosuje każdą migrację do bazy SQLite w pamięci, zanim uruchomią się testy integracyjne. `cf d1 migrations apply` stosuje je do D1 i zapisuje każdy zastosowany plik w tabeli `d1_migrations`, więc wdrożenie uruchamia tylko nowe. `bun run db:migrate:production` uruchamia skrypt `scripts/d1-migrations.ts`, który przekazuje poleceniu identyfikator bazy danych przypisany danemu trybowi w `cloudflare.config.ts`:
 
 ```ts title="scripts/d1-migrations.ts"
-export const migrationsArguments = ({ command, mode }: { readonly command: string; readonly mode: Environment }): string[] => [
+export const migrationsArguments = ({ command, mode }: { readonly command: string; readonly mode: Environment["name"] }): string[] => [
   "exec",
   "cf",
   "d1",
@@ -420,7 +446,7 @@ export const migrationsArguments = ({ command, mode }: { readonly command: strin
   databaseId(mode),
   "--dir",
   DRIZZLE_PROJECT.out,
-  ...LOCAL_STATE_ARGUMENTS[mode],
+  ...WORKERS.LOCAL_STATE_ARGUMENTS[mode],
 ]
 ```
 
@@ -458,14 +484,14 @@ Przestrzeń nazw `CACHE` w saasyland.com przechowuje trzy wpisy i każdy z nich 
 Kod, który czyta wpis, waliduje go przez Zod i nigdy sam go nie pobiera: brakujący lub uszkodzony wpis nie daje żadnej liczby, a strona zachowuje wypełniacz do następnego odświeżenia. Handler `scheduled` Workera wywołuje `refreshStarCount` według harmonogramu, a nieudane odświeżenie zostawia ostatnią liczbę:
 
 ```ts title="src/integrations/github/github.stars.ts"
-const storeStarCount = (count: number): Promise<void> => env.CACHE.put(GITHUB_STARS_CACHE_KEY, JSON.stringify({ count }))
+const storeStarCount = (count: number): Promise<void> => env.CACHE.put(STAR_COUNT.CACHE_KEY, JSON.stringify({ count }))
 
 export const refreshStarCount = async (): Promise<void> => {
   await storeStarCount(await fetchStarCount())
 }
 
 export const readStarCount = async (): Promise<number | undefined> =>
-  cachedStarCountSchema.safeParse(await env.CACHE.get(GITHUB_STARS_CACHE_KEY, "json")).data?.count
+  githubZodSchemas.cachedStarCount.safeParse(await env.CACHE.get(STAR_COUNT.CACHE_KEY, "json")).data?.count
 ```
 
 Sesje, limity żądań, licencje i wszystko inne, co decyduje o dostępie, jest w D1.
@@ -518,16 +544,16 @@ export const createPlayback = async ({
   readonly secret: string
   readonly video: Pick<Video["select"], "captionLocales" | "id">
 }) => {
-  const expires = signedExpiry({ now, ttlSeconds: PLAYBACK_TTL_SECONDS })
-  const signature = await signHmac({ info: PLAYBACK_SIGNING_INFO, message: signedMessage({ expires, videoId: video.id }), secret })
-  const base = `${MEDIA_PATH_PREFIX}/${expires}.${signature}/${video.id}`
+  const expires = signedExpiry({ now, ttlSeconds: VIDEO.PLAYBACK.TTL_SECONDS })
+  const signature = await signHmac({ info: VIDEO.PLAYBACK.SIGNING_INFO, message: signedMessage({ expires, videoId: video.id }), secret })
+  const base = `${STATIC_FILES.PATH_PREFIX.MEDIA}/${expires}.${signature}/${video.id}`
 
   return {
     captions: video.captionLocales.map((locale) => ({ locale, src: `${base}/captions/${locale}.vtt` })),
-    poster: `${base}/${VIDEO_FILES.POSTER}`,
-    posterSmall: `${base}/${VIDEO_FILES.POSTER_SMALL}`,
-    src: `${base}/${VIDEO_FILES.MASTER_PLAYLIST}`,
-    storyboard: `${base}/${VIDEO_FILES.STORYBOARD_TRACK}`,
+    poster: `${base}/${VIDEO.FILES.POSTER}`,
+    posterSmall: `${base}/${VIDEO.FILES.POSTER_SMALL}`,
+    src: `${base}/${VIDEO.FILES.MASTER_PLAYLIST}`,
+    storyboard: `${base}/${VIDEO.FILES.STORYBOARD_TRACK}`,
   }
 }
 ```
@@ -559,8 +585,8 @@ Limit żądań jest tak dobry, jak jego licznik. Żądania jednego klienta trafi
 
 saasyland.com trzyma każdy licznik w jednej tabeli `rate_limit`, współdzielonej przez limiter Better Auth, middleware funkcji serwerowych i API licencji CLI. Limit wywołań na klienta i akcję wynosi <RepositoryFact name="sensitiveRateLimit" /> dla operacji wrażliwych i <RepositoryFact name="tokenRateLimit" /> dla wykorzystania tokenów, a okno czasowe to <RepositoryFact name="rateLimitWindowSeconds" unit="second" />; e-maile weryfikacyjne i resetu hasła są ograniczone do <RepositoryFact name="recipientEmailsPerHour" /> każdego rodzaju na adres na godzinę, z kluczem w postaci skrótu SHA-256 adresu. Każde zliczone żądanie to pokazany wyżej upsert, wysyłany w jednym batchu z odczytem, który wykrywa odmowę, i ograniczonym sprzątaniem wygasłych liczników. Gdy D1 jest nieosiągalne, limiter odmawia:
 
-```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
-export const consumeRateLimit = async (input: RateLimitInput): Promise<RateLimitDecision> => {
+```ts title="src/modules/rate-limit/rate-limit.server.ts"
+export const consumeRateLimit = async (input: RateLimit["input"]) => {
   const counted = await attemptAsync(() => countRequest(input))
 
   if (counted.ok) {

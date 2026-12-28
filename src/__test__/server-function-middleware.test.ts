@@ -25,7 +25,7 @@ describe("server function middleware", () => {
   it.each([
     'createServerFn({ method: "GET" })\n  .middleware([withRequest])\n  .handler(() => 1)',
     'createServerFn({ method: "GET" }).middleware([authorized({ blog: ["read"] })]).handler(() => 1)',
-    'createServerFn({ method: "POST" }).middleware([withRateLimit("sign-up", RATE_LIMITS.SENSITIVE), authorized()]).handler(() => 1)',
+    'createServerFn({ method: "POST" }).middleware([withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: ACCOUNT.MUTATION_KEYS.UNLINK }), authorized()]).handler(() => 1)',
   ])("passes a chain that runs one of them first: %s", (source) => {
     expect(unguardedChains(source)).toStrictEqual([])
   })

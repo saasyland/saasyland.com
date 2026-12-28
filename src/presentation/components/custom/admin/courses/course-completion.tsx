@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
 import { localize } from "~/src/modules/_core/utils/localized-text"
 import type { LessonProgress } from "~/src/modules/lesson-progress/lesson-progress.types"

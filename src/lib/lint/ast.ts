@@ -1,12 +1,17 @@
 import type { Definition, ESTree, SourceCode } from "vite-plus/lint/plugins"
 
-export type FunctionNode = ESTree.ArrowFunctionExpression | ESTree.Function
+import type { Lint } from "~/src/modules/_core/types/lint"
+
+const VENDORED_FILES = "src/presentation/components/shadcn/"
 
 const FUNCTION_VALUES = new Set(["ArrowFunctionExpression", "FunctionExpression"])
 
-export const isFunctionValue = (node: ESTree.Node): node is FunctionNode => FUNCTION_VALUES.has(node.type)
+export const isVendoredFile = (filename: string): boolean => filename.includes(VENDORED_FILES)
 
-export const isFunctionNode = (node: ESTree.Node): node is FunctionNode => node.type === "FunctionDeclaration" || isFunctionValue(node)
+export const isFunctionValue = (node: ESTree.Node): node is Lint["functionNode"] => FUNCTION_VALUES.has(node.type)
+
+export const isFunctionNode = (node: ESTree.Node): node is Lint["functionNode"] =>
+  node.type === "FunctionDeclaration" || isFunctionValue(node)
 
 export const isUndefined = (node: ESTree.Node | null): boolean => node?.type === "Identifier" && node.name === "undefined"
 
@@ -65,12 +70,14 @@ export const childrenOf = (node: ESTree.Node): ESTree.Node[] =>
     .flatMap(([, value]: [string, unknown]) => [value].flat())
     .filter((value) => isNode(value))
 
-interface NamedImports extends Readonly<Pick<ESTree.Program, "body">> {
+export const localNamesOf = ({
+  body,
+  names,
+  source,
+}: Readonly<Pick<ESTree.Program, "body">> & {
   readonly names: readonly string[]
   readonly source: string
-}
-
-export const localNamesOf = ({ body, names, source }: NamedImports): ReadonlySet<string> => {
+}): ReadonlySet<string> => {
   const imported = new Set(names)
 
   return new Set(

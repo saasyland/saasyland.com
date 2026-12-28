@@ -5,13 +5,12 @@ import { useTranslations } from "use-intl/react"
 
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { polarProductsQuery } from "~/src/integrations/polar/polar.products"
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sales"
 
 import { attemptAsync } from "~/src/lib/errors/result"
-import { pageHead } from "~/src/lib/seo/seo"
+import { pageHead } from "~/src/lib/seo/page-head"
 
 import { AdminProductsPending } from "~/src/presentation/components/custom/admin/products/admin-products-pending"
 import { NewPolarProductButton } from "~/src/presentation/components/custom/admin/products/new-polar-product-button"
@@ -20,8 +19,6 @@ import { PolarProductGridPending } from "~/src/presentation/components/custom/ad
 import { PageHeader } from "~/src/presentation/components/custom/page/page-header"
 
 import { ADMIN_PAGE_CLASS } from "~/src/presentation/styles/classes/page"
-
-import { ROUTES } from "~/src/routes"
 
 const ProductsPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.products")
@@ -37,25 +34,16 @@ const ProductsPage = (): JSX.Element => {
   )
 }
 
-const NAMESPACE = "pages.admin.products"
-
 export const Route = createFileRoute("/admin/products/")({
   beforeLoad: requirePermission({ order: ["read"], product: ["read"] }),
   component: ProductsPage,
 
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
+  loader: ({ context }) => {
     void attemptAsync(() => context.queryClient.query({ ...polarProductsQuery, staleTime: "static" }))
     void attemptAsync(() => context.queryClient.query({ ...productSalesQuery, staleTime: "static" }))
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-
-    return { locale, metadata }
   },
 
-  head: pageHead(ROUTES.ADMIN.PRODUCTS),
+  head: pageHead,
   pendingComponent: AdminProductsPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.ADMIN.PRODUCTS },
 })

@@ -17,27 +17,23 @@ beforeEach(async () => {
   await db.delete(category)
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe("create-category", () => {
+describe("createCategory", () => {
   it("stores the category an admin creates, with the table's defaults", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN })
+    signInAs({ role: AUTH.ROLE.ADMIN })
 
     const created = await executeMutation({ options: createCategoryMutation, variables: VARIABLES })
 
     expect(created).toMatchObject({
       ...VARIABLES,
       description: "",
-      icon: CATEGORY_ICON.FOLDER_OPEN,
-      visibility: CATEGORY_VISIBILITY.PUBLIC,
+      icon: CATEGORY.ICON.FOLDER_OPEN,
+      visibility: CATEGORY.VISIBILITY.PUBLIC,
     })
     await expect(db.select().from(category)).resolves.toStrictEqual([created])
   })
 
   it("refuses a customer and stores nothing", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER })
+    signInAs({ role: AUTH.ROLE.CUSTOMER })
 
     await expect(executeMutation({ options: createCategoryMutation, variables: VARIABLES })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
     await expect(db.select().from(category)).resolves.toStrictEqual([])
@@ -53,7 +49,7 @@ describe("create-category", () => {
 
 Der Use-Case führt seine Anweisungen auf der D1 im Arbeitsspeicher aus. Der Test leert zuerst die Tabelle, weil Zeilen von einem Test zum nächsten erhalten bleiben, fügt über `db` ein, was er braucht, und liest die Zeilen wieder aus. So schlägt er fehl, wenn eine Anweisung falsche Werte speichert oder die falschen Zeilen trifft. Ein gemocktes `db` zeigt nur, welche Methoden aufgerufen wurden, und `src/__test__/database-mocks.test.ts` schlägt fehl, wenn ein Test eines enthält. Um einen Ausfall zu testen, lass einen Aufruf scheitern: `vi.spyOn(db, "batch").mockRejectedValueOnce(new Error("D1 unavailable"))`.
 
-Jedes Ergebnis eines Use-Case testen: Erfolg, jeden `AppError`-Code, fehlende Session und fehlende Berechtigung. Domänenwerte und Fehlercodes stammen aus ihren Konstanten (`ROLE_CODES`, `ERROR_CODES`), nie aus wiederholten Strings.
+Jedes Ergebnis eines Use-Case testen: Erfolg, jeden `AppError`-Code, fehlende Session und fehlende Berechtigung. Domänenwerte und Fehlercodes stammen aus ihren Konstanten (`AUTH.ROLE`, `ERROR_CODES`), nie aus wiederholten Strings.
 
 ## Gegen Resend und Polar testen
 
@@ -61,10 +57,10 @@ Das SDK von Resend oder Polar nicht mocken. Den Code aufrufen, der den Request s
 
 ```ts
 const buyer = await signUpAndVerify()
-const order = await paidOrder({ buyer, tier: LICENSE_TIER.COMPLETE })
+const order = await paidOrder({ buyer, tier: LICENSE.TIER.COMPLETE })
 
-expect(await deliver({ data: order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })).toBe(HTTP_STATUS.OK)
-expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.COMPLETE })
+expect(await deliver({ data: order, type: LICENSE.WEBHOOK_EVENTS.onOrderPaid })).toBe(HTTP.STATUS.OK)
+expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE.STATUS.ACTIVE, tier: LICENSE.TIER.COMPLETE })
 ```
 
 `paidOrder` startet den Checkout über das echte `startCheckout` und bezahlt ihn im Double. `deliver` signiert das Event mit `signedPolarWebhook` aus `lib/polar.ts`, sendet es per POST an den Polar-Endpunkt von Better Auth und gibt den Status der Antwort zurück, sodass die Signaturprüfung, das Plugin und die Handler in `license.webhooks.ts` alle laufen. Um zu testen, wie die Anwendung mit einem Fehler des Anbieters umgeht, einen einzelnen Request mit dem Fehler des Anbieters beantworten, wie es `resend.utils.test.ts` tut: `vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(Response.json(error, { status }))`.
@@ -77,7 +73,7 @@ Auth-Suites laufen gegen das echte `auth` aus `auth.server.ts`. `src/integration
 
 ## Komponente testen
 
-Komponententests rendern mit echten Messages aus `messages/en-US`, mocken das Use-Case-Modul, das die Mutation-Optionen bereitstellt, und steuern die UI mit Testing Library und `userEvent`. Für Ladezustände den gemockten Request mit `Promise.withResolvers()` offen halten, die Lade-UI prüfen, dann innerhalb von `act` auflösen und die UI im Ruhezustand prüfen. Eine Komponente, die sich nach einer Verzögerung ändert, wird mit `controlTimers()` aus `src/lib/testing/lib/clock.ts` getestet, das für diesen einen Test Fake Timers einsetzt und ein `userEvent` zurückgibt, das sie vorstellt, und mit `passTime(ms)`, das die Uhr innerhalb von `act` vorstellt, nie durch Warten in Echtzeit. Felder werden mit `fill` aus `src/lib/testing/lib/fill.ts` ausgefüllt. Der `QueryClient` eines Routentests hält die Daten, die sein Loader geladen hat, frisch (`staleTime: Infinity`), sodass die Rendergeschwindigkeit des Rechners nie beeinflusst, wie oft eine Query läuft. `src/presentation/components/custom/newsletter/__test__/newsletter-form.component.test.tsx` ist ein vollständiges Beispiel. Ein Routentest gibt der Route ihre Loader-Daten, und ein `node`-Test deckt den Loader über `getRouter()` ab: `src/routes/__test__/marketing-routes.component.test.tsx` und `marketing-loaders.test.ts` sind die beiden Hälften.
+Komponententests rendern mit echten Messages aus `messages/en-US`, mocken das Use-Case-Modul, das die Mutation-Optionen bereitstellt, und steuern die UI mit Testing Library und `userEvent`. Für Ladezustände den gemockten Request mit `Promise.withResolvers()` offen halten, die Lade-UI prüfen, dann innerhalb von `act` auflösen und die UI im Ruhezustand prüfen. Eine Komponente, die sich nach einer Verzögerung ändert, wird mit `controlTimers()` aus `src/lib/testing/lib/clock.ts` getestet, das für diesen einen Test Fake Timers einsetzt und ein `userEvent` zurückgibt, das sie vorstellt, und mit `passTime(ms)`, das die Uhr innerhalb von `act` vorstellt, nie durch Warten in Echtzeit. Felder werden mit `fill` aus `src/lib/testing/lib/fill.ts` ausgefüllt. Der `QueryClient` eines Routentests hält die Daten, die sein Loader geladen hat, frisch (`staleTime: Infinity`), sodass die Rendergeschwindigkeit des Rechners nie beeinflusst, wie oft eine Query läuft. `src/presentation/components/custom/newsletter/__test__/newsletter-form.component.test.tsx` ist ein vollständiges Beispiel. Ein Routentest öffnet die Seite auf dem echten Routenbaum mit `renderPage` aus `src/lib/testing/render/page.tsx`, und ein `node`-Test deckt ihren Loader und ihren Head mit `openPage` aus `src/lib/testing/lib/page.ts` ab: `src/routes/__test__/marketing-routes.component.test.tsx` und `public-pages.test.tsx` sind die beiden Hälften.
 
 ## Tests auf einem ausgelasteten Rechner
 
@@ -85,10 +81,11 @@ Das Zeitlimit von Vitest und das Budget von einer Sekunde für `waitFor` und `fi
 
 - **Eine Prüfung über viele Dateien läuft als ein Test pro Datei.** `check-content.test.ts` führt `pageProblems` mit `it.each(sourcePages())` für jede englische Seite aus, und eine Abweichung nennt ihre Seite.
 - **Was eine Komponente per Suspense lädt, wird vor dem Rendern geladen**, wie es `preloadNamespaces` für Übersetzungen und `TimeSeriesBars.preload()` für das nachgeladene Diagramm in `revenue-chart.component.test.tsx` tun. Geht es im Test um das Laden selbst, löst der Test es innerhalb von `act` auf, wie `translations-provider.component.test.tsx`: Inhalt, der außerhalb von `act` fortgesetzt wird, erscheint erst nach der Drosselung, mit der React ihn einblendet, auf einem echten Timer, und der Test muss danach pollen.
-- **Ein Test ersetzt ein Modul einmal, statt die Komponente erneut zu importieren.** `affiliate-referral.component.test.tsx` mockt `AFFILIATE_PROGRAM` einmal und setzt es in jedem Test. Wer eine Komponente nach `vi.resetModules()` erneut importiert, wertet ihren gesamten Importgraphen innerhalb des Tests neu aus.
+- **Ein Test ersetzt ein Modul einmal, statt die Komponente erneut zu importieren.** `affiliate-referral.component.test.tsx` mockt `AFFONSO.PROGRAM` einmal und setzt es in jedem Test. Wer eine Komponente nach `vi.resetModules()` erneut importiert, wertet ihren gesamten Importgraphen innerhalb des Tests neu aus.
 - **Fixtures, die jeder Test liest, werden einmal pro Datei erzeugt**, etwa die Nachrichten aus `getTestMessages`.
 - **Ein Formular wird mit `user.paste` ausgefüllt, sofern nicht seine Tastenanschläge das getestete Verhalten sind.** `fill` aus `src/lib/testing/lib/fill.ts` klickt in das Feld und fügt ein; `user.type` führt die Validierung und das Rendern des Formulars für jedes Zeichen aus.
-- **Ein Test, der auf ein Debouncing oder Polling wartet, stellt stattdessen die Uhr vor.** `controlTimers()` aus `src/lib/testing/lib/clock.ts` ersetzt die Timer für diesen einen Test durch simulierte, die weiter mit der Echtzeit mitlaufen, und `passTime(ms)` stellt die Uhr innerhalb von `act` um die Konstante der Komponente selbst vor, wie es die Suche im `DataGrid` mit `DATA_GRID_TYPING_DELAY_MS` und die Lizenzseite mit `LICENSE_POLL_MS.KEY` tun. Ein Test, der die echte Verzögerung abwartet, verbringt diese Zeit untätig, und ein ausgelasteter Rechner dehnt sie weiter aus.
+- **Ein Test, der auf ein Debouncing oder Polling wartet, stellt stattdessen die Uhr vor.** `controlTimers()` aus `src/lib/testing/lib/clock.ts` ersetzt die Timer für diesen einen Test durch simulierte, die weiter mit der Echtzeit mitlaufen, und `passTime(ms)` stellt die Uhr innerhalb von `act` um die Konstante der Komponente selbst vor, wie es die Suche im `DataGrid` mit `TABLE.TYPING_DELAY_MS` und die Lizenzseite mit `LICENSE.POLL_MS.KEY` tun. Ein Test, der die echte Verzögerung abwartet, verbringt diese Zeit untätig, und ein ausgelasteter Rechner dehnt sie weiter aus.
+- **Ein Test wartet auf den letzten Schritt einer Aktion und prüft danach den Rest.** Eine Aktion, die eine andere Seite öffnet und dann eine Meldung zeigt, ist zu Ende, wenn die Meldung da ist; so wartet `app-layout.component.test.tsx` nach dem Abmelden auf sie. Ein Test, der auf die neue Adresse wartet, liest die Meldung auf einem ausgelasteten Rechner zu früh.
 - **Eine lange Optionsliste lässt sich günstig neu rendern.** Die Zeitzonen-Combobox in `preferences-card.tsx` übergibt ihre Optionen als memoisierte `items` an `ComboboxList`, sodass React Aria sie wiederverwendet, wenn das Formular neu rendert.
 
 ## Browser-Tests
@@ -103,6 +100,41 @@ bun run test:e2e:ui
 ```
 
 Der Test-Worker installiert dieselben Test-Doubles der Anbieter und zeichnet versendete E-Mails auf, sodass eine Spec den Verifizierungslink aus `/__test/emails?to=<address>` lesen kann. `deliverPaidOrder` in `e2e/fixtures/license.ts` sendet ein vollständiges `order.paid`-Event, signiert wie die Events der Integrations-Suites. [Browsertests](/docs/testing/browser-tests) behandelt die Konfiguration, die Ports, den Aufbau der Suite und die visuellen Tests.
+
+## Gemeinsame Helfer [#shared-helpers]
+
+Verwende diese, bevor du einen eigenen Helfer schreibst. Ein Helfer, den nur ein Modul braucht, bleibt in dessen `__test__/fixtures/`.
+
+| Vitest-Helfer                                              | Datei in `src/lib/testing/`                                                     | Wofür                                                                             |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `executeQuery`, `executeMutation`                          | `lib/query.ts`                                                                  | die Optionen einer Query oder Mutation in einem frischen `QueryClient` ausführen  |
+| `signInAs`, `signOut`, `visitAs`                           | `lib/session.ts`                                                                | die Sitzung eines Tests festlegen                                                 |
+| `openPage`, `createPage`, `leafMatch`                      | `lib/page.ts`                                                                   | eine Route des echten Routenbaums laden, ohne sie zu rendern                      |
+| `renderPage`                                               | `render/page.tsx`                                                               | eine solche Route rendern                                                         |
+| `renderWithRouter`                                         | `render/render.tsx`                                                             | eine Komponente mit Router und `QueryClient` rendern                              |
+| `TestMessages`                                             | `render/test-messages.tsx`                                                      | einer Komponente ihre Texte geben                                                 |
+| `controlTimers`, `passTime`                                | `lib/clock.ts`                                                                  | die Uhr vorstellen                                                                |
+| `fill`                                                     | `lib/fill.ts`                                                                   | ein Feld durch Einfügen ausfüllen                                                 |
+| `present`                                                  | `lib/present.ts`                                                                | den Test scheitern lassen, wenn ein benötigter Wert fehlt                         |
+| `insertEach`                                               | `lib/d1.ts`                                                                     | Seed-Zeilen mit je einer Anweisung einfügen, innerhalb der Parametergrenze von D1 |
+| `flushWaitUntil`                                           | `mocks/cloudflare.ts`                                                           | auf die Arbeit warten, die eine Anfrage im Hintergrund gelassen hat               |
+| `reportIntersection`, `reportSizes`, `reportElementSize`   | `lib/intersection-observer.ts`, `lib/resize-observer.ts`, `lib/element-size.ts` | melden, was jsdom nicht messen kann                                               |
+| `stubMatchMedia`, `stubIdleCallback`, `stubAnimationFrame` | `lib/match-media.ts`, `lib/idle-callback.ts`, `lib/animation-frame.ts`          | Media Queries, Idle-Callbacks und Animationsframes steuern                        |
+| `markupOf`, `busyMarkup`                                   | `lib/skeleton.ts`                                                               | das Markup eines Ladezustands lesen                                               |
+
+| Browser-Helfer                             | Datei in `e2e/`                                              | Wofür                                                                                             |
+| ------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `test`, `expect`                           | `fixtures/test.ts`                                           | vom Basistest ausgehen, mit `appPage`, `landingPage`, `pageWithoutJavaScript` und `readClipboard` |
+| `test` + `authPage`                        | `fixtures/auth.ts`                                           | sich über die Anmeldeseite anmelden                                                               |
+| `signUpBuyer`                              | `fixtures/buyer.ts`                                          | einen eigenen Kunden für den Test anlegen                                                         |
+| `getSentEmails`, `latestEmail`, `linkTo`   | `fixtures/emails.ts`                                         | die vom Test-Worker abgefangenen E-Mails lesen                                                    |
+| `buyLicense`, `deliverPaidOrder`           | `fixtures/license.ts`                                        | eine Lizenz mit signierten Webhooks kaufen                                                        |
+| `waitForHydration`                         | `fixtures/hydration.ts`                                      | warten, bis React ein Element hydratisiert hat                                                    |
+| `holdServerFunctions`, `holdClientScripts` | `fixtures/server-functions.ts`, `fixtures/client-scripts.ts` | Anfragen zurückhalten, um einen Ladezustand zu sehen                                              |
+| `openDevice`                               | `fixtures/devices.ts`                                        | ein zweites Gerät öffnen                                                                          |
+| `boxOf`                                    | `fixtures/box.ts`                                            | messen, wo ein Element liegt                                                                      |
+
+Jeder Test, der den Basistest `test` verwendet, schlägt außerdem von selbst fehl, wenn eine Seite ihre Content Security Policy verletzt, eine Permissions-Policy sendet, die der Browser nicht erkennt, oder einen Übersetzungsfehler protokolliert.
 
 ## Verwandte Seiten
 

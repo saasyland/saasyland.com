@@ -1,15 +1,17 @@
 import { eq } from "drizzle-orm"
-import * as zod from "zod"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { TESTING } from "~/src/modules/_core/constants/testing"
+import type { Testing } from "~/src/modules/_core/types/testing"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 import { user } from "~/src/modules/user/user.schema"
+import type { User } from "~/src/modules/user/user.types"
 
 import { present } from "~/src/lib/testing/lib/present"
-import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
 import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
 import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
@@ -20,26 +22,19 @@ export const AUTH_TEST_PASSWORD = "SecretPass1!"
 
 const OCTET = 256
 const LINK = /href="(?<href>[^"]+)"/gu
-const tokenSchema = zod.string().min(1)
 
-let clients = 0
+const clientNumbers = Array.from({ length: OCTET ** 2 }).keys()
 
-export interface TestAccount {
-  readonly email: string
-  readonly name: string
-  readonly password: string
-}
-
-export const createTestAccount = (): TestAccount => ({
+export const createTestAccount = (): Testing["account"] => ({
   email: `user-${crypto.randomUUID()}@example.test`,
   name: "Test User",
   password: AUTH_TEST_PASSWORD,
 })
 
 export const nextClientAddress = (): string => {
-  clients += 1
+  const { value: client = 0 } = clientNumbers.next()
 
-  return `198.18.${Math.floor(clients / OCTET)}.${clients % OCTET}`
+  return `198.18.${Math.floor(client / OCTET)}.${client % OCTET}`
 }
 
 interface Browser {
@@ -48,7 +43,7 @@ interface Browser {
 }
 
 export const browserHeaders = ({ cookie = "", ip = nextClientAddress() }: Browser = {}): Headers =>
-  new Headers({ [IP_ADDRESS_HEADER]: ip, cookie, host: new URL(TEST_APP_URL).host, origin: TEST_APP_URL })
+  new Headers({ [HTTP.HEADER.IP_ADDRESS]: ip, cookie, host: new URL(TESTING.APP_URL).host, origin: TESTING.APP_URL })
 
 const COOKIE_CACHE = `${APP_SLUG}.session_data`
 
@@ -73,7 +68,7 @@ export const withoutCookieCache = (browser: Headers): Headers => {
 }
 
 export const browserRequest = ({ init = {}, pathname }: { readonly init?: RequestInit; readonly pathname: string }): Request =>
-  new Request(new URL(pathname, TEST_APP_URL), { headers: browserHeaders(), ...init })
+  new Request(new URL(pathname, TESTING.APP_URL), { headers: browserHeaders(), ...init })
 
 export const postJson = ({
   body,
@@ -100,9 +95,9 @@ export const emailLink = ({ path, recipient }: { readonly path: string; readonly
 }
 
 export const emailToken = ({ path, recipient }: { readonly path: string; readonly recipient: string }): string =>
-  tokenSchema.parse(emailLink({ path, recipient }).searchParams.get("token"))
+  testingZodSchemas.token.parse(emailLink({ path, recipient }).searchParams.get("token"))
 
-export const signUp = async (account: TestAccount = createTestAccount()): Promise<TestAccount> => {
+export const signUp = async (account: Testing["account"] = createTestAccount()): Promise<Testing["account"]> => {
   await auth.api.signUpEmail({ body: account, headers: browserHeaders() })
   await flushWaitUntil()
 
@@ -126,7 +121,7 @@ export const verifyEmail = async ({
   return browserHeaders({ cookie: sessionCookie({ response: headers }) })
 }
 
-export const signIn = async ({ email, password }: Pick<TestAccount, "email" | "password">): Promise<Headers> => {
+export const signIn = async ({ email, password }: Pick<Testing["account"], "email" | "password">): Promise<Headers> => {
   const { headers } = await auth.api.signInEmail({ body: { email, password }, headers: browserHeaders(), returnHeaders: true })
 
   return browserHeaders({ cookie: sessionCookie({ response: headers }) })
@@ -138,7 +133,7 @@ export const findUser = async (email: string) => {
   return present(row)
 }
 
-export const signUpAndVerify = async (account: TestAccount = createTestAccount()) => {
+export const signUpAndVerify = async (account: Testing["account"] = createTestAccount()) => {
   await signUp(account)
   const headers = await verifyEmail({ recipient: account.email })
   const { id } = await findUser(account.email)
@@ -146,7 +141,7 @@ export const signUpAndVerify = async (account: TestAccount = createTestAccount()
   return { account, headers, userId: id }
 }
 
-export const signInUnconfirmed = async (account: TestAccount = createTestAccount()) => {
+export const signInUnconfirmed = async (account: Testing["account"] = createTestAccount()) => {
   const signedIn = await signUpAndVerify(account)
   await db.update(user).set({ emailVerified: false }).where(eq(user.id, signedIn.userId))
 
@@ -158,7 +153,7 @@ export const promoteToAdmin = async ({
   userId,
 }: {
   readonly twoFactorEnabled?: boolean
-  readonly userId: string
+  readonly userId: User["select"]["id"]
 }): Promise<void> => {
-  await db.update(user).set({ role: ROLE_CODES.ADMIN, twoFactorEnabled }).where(eq(user.id, userId))
+  await db.update(user).set({ role: AUTH.ROLE.ADMIN, twoFactorEnabled }).where(eq(user.id, userId))
 }

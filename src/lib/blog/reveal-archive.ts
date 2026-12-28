@@ -1,13 +1,14 @@
-import { BLOG_ARCHIVE } from "~/src/data/blog"
+import { BLOG } from "~/src/modules/_core/constants/blog"
 
 const READING_ZONE_RATIO = 2
 
-interface ScrollOffset {
+const scrollOffset = ({
+  element,
+  property,
+}: {
   readonly element: Element
   readonly property: "scrollMarginTop" | "scrollPaddingTop"
-}
-
-const scrollOffset = ({ element, property }: ScrollOffset): number => Number(getComputedStyle(element)[property].replace("px", ""))
+}): number => Number(getComputedStyle(element)[property].replace("px", ""))
 
 const isOutsideReadingZone = (archive: Element): boolean => {
   const { top } = archive.getBoundingClientRect()
@@ -19,7 +20,7 @@ const isOutsideReadingZone = (archive: Element): boolean => {
 }
 
 export const revealArchive = (): void => {
-  const archive = document.querySelector(`#${BLOG_ARCHIVE.SECTION_ID}`)
+  const archive = document.querySelector(`#${BLOG.ARCHIVE.SECTION_ID}`)
 
   if (archive && isOutsideReadingZone(archive)) {
     archive.scrollIntoView({ block: "start" })

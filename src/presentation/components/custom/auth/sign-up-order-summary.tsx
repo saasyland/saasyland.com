@@ -4,26 +4,24 @@ import { Link } from "@tanstack/react-router"
 import { Check } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { LICENSE_TIER, type LicenseTier } from "~/src/modules/license/license.constants"
-import { redirectTierSchema } from "~/src/modules/license/license.zod"
-
-import { PURCHASE_STEP, PURCHASE_STEP_COUNT } from "~/src/data/license"
-import { REFUND_TERMS } from "~/src/data/refunds"
+import { REFUND_TERMS } from "~/src/modules/_core/constants/refund-terms"
+import { LICENSE } from "~/src/modules/license/license.constants"
+import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 
 import { Price } from "~/src/presentation/components/custom/pricing/price"
 
 import { ROUTES } from "~/src/routes"
 
 const PRICE_TAGS = {
-  [LICENSE_TIER.AGENCY]: { price: () => <Price tier={LICENSE_TIER.AGENCY} /> },
-  [LICENSE_TIER.COMPLETE]: { price: () => <Price tier={LICENSE_TIER.COMPLETE} /> },
-  [LICENSE_TIER.CORE]: { price: () => <Price tier={LICENSE_TIER.CORE} /> },
-} as const satisfies Record<LicenseTier, { readonly price: () => JSX.Element }>
+  [LICENSE.TIER.AGENCY]: { price: () => <Price tier={LICENSE.TIER.AGENCY} /> },
+  [LICENSE.TIER.COMPLETE]: { price: () => <Price tier={LICENSE.TIER.COMPLETE} /> },
+  [LICENSE.TIER.CORE]: { price: () => <Price tier={LICENSE.TIER.CORE} /> },
+}
 
 const STEP_TAGS = {
-  current: PURCHASE_STEP.ACCOUNT,
+  current: LICENSE.PURCHASE_STEP.ACCOUNT,
   step: (chunks: ReactNode) => <span className="font-medium text-foreground">{chunks}</span>,
-  total: PURCHASE_STEP_COUNT,
+  total: LICENSE.PURCHASE_STEP_COUNT,
 }
 
 const REFUND_TAGS = {
@@ -44,7 +42,7 @@ export const SignUpOrderSummary = ({ redirect }: Readonly<{ redirect: string | u
   const t = useTranslations("components.custom.sign-up-order-summary")
   const headingId = useId()
 
-  const tier = redirectTierSchema.parse(redirect)
+  const tier = licenseZodSchemas.redirectTier.parse(redirect)
 
   return (
     <section aria-labelledby={headingId} className="mt-6 rounded-lg border border-ring/40 bg-card p-5">

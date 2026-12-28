@@ -1,23 +1,21 @@
 import type { QueryClient } from "@tanstack/react-query"
 
-import type { DataGridQuery, DataGridRequest, DataGridRow } from "~/src/integrations/tanstack-table/table.types"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
-import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 
-interface EveryPage<TData extends DataGridRow> {
-  readonly collected?: readonly TData[]
-  readonly query: DataGridQuery<TData>
-  readonly queryClient: QueryClient
-  readonly request: DataGridRequest
-}
-
-export const fetchEveryPage = async <TData extends DataGridRow>({
+export const fetchEveryPage = async <TData extends Table["row"]>({
   collected = [],
   query,
   queryClient,
   request,
-}: EveryPage<TData>): Promise<readonly TData[]> => {
-  const { rows, total } = await queryClient.query(query({ ...request, pageSize: MAX_PAGE_SIZE }))
+}: {
+  readonly collected?: readonly TData[]
+  readonly query: Table<TData>["query"]
+  readonly queryClient: QueryClient
+  readonly request: Table["request"]
+}): Promise<readonly TData[]> => {
+  const { rows, total } = await queryClient.query(query({ ...request, pageSize: PAGINATION.PAGE_SIZE.MAX }))
   const fetched = [...collected, ...rows]
 
   if (fetched.length >= total || rows.length === 0) {

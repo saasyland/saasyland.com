@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { type ReadingLayout, readingFrame } from "~/src/lib/docs/table-of-contents"
+import type { TableOfContents } from "~/src/modules/_core/types/table-of-contents"
 
-const LAYOUT: ReadingLayout = {
+import { readingFrame } from "~/src/lib/docs/table-of-contents"
+
+const LAYOUT: TableOfContents["layout"] = {
   glide: 300,
   line: 100,
   sections: [
@@ -12,7 +14,7 @@ const LAYOUT: ReadingLayout = {
   ],
 }
 
-describe("readingFrame", () => {
+describe(readingFrame, () => {
   it("marks no section and draws no thumb at the top of the page, before the first heading comes into view", () => {
     expect(readingFrame({ glides: true, readingLayout: LAYOUT, scroll: 0 })).toStrictEqual({ active: -1, thumb: { height: 0, top: 0 } })
   })

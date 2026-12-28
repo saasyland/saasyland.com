@@ -1,26 +1,36 @@
-import type { ComponentProps, JSX } from "react"
+import type { JSX } from "react"
 
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
-import { TRAFFIC_FIGURES } from "~/src/data/admin-analytics"
+import type { AnalyticsEngine } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.types"
 
-import { TrafficChart } from "~/src/presentation/components/custom/admin/analytics/traffic-chart"
+import { ANALYTICS } from "~/src/modules/_core/constants/analytics"
 
-export const TrafficFigures = ({ traffic }: ComponentProps<typeof TrafficChart>): JSX.Element => {
+import { useFormat } from "~/src/hooks/intl/use-format"
+
+import { EmptyPanel } from "~/src/presentation/components/custom/admin/analytics/empty-panel"
+import { TimeSeriesChart } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart"
+
+interface TrafficFiguresProps {
+  readonly traffic: Extract<AnalyticsEngine["traffic"], { readonly totals: unknown }>
+}
+
+export const TrafficFigures = ({ traffic }: TrafficFiguresProps): JSX.Element => {
   const t = useTranslations("pages.admin.analytics.traffic")
-  const format = useFormatter()
+  const format = useFormat()
 
   return (
     <div className="flex flex-col gap-5">
       <dl className="grid grid-cols-2 gap-4">
-        {TRAFFIC_FIGURES.map((figure) => (
+        {ANALYTICS.TRAFFIC.FIGURES.map((figure) => (
           <div key={figure}>
             <dt className="text-label text-muted-foreground uppercase">{t(figure)}</dt>
             <dd className="mt-1 text-headline-support text-foreground tabular-nums">{format.number(traffic.totals[figure])}</dd>
           </div>
         ))}
       </dl>
-      <TrafficChart traffic={traffic} />
+      {traffic.totals.views === 0 && <EmptyPanel>{t("empty")}</EmptyPanel>}
+      {traffic.totals.views > 0 && <TimeSeriesChart bucket={traffic.bucket} label={t("series")} points={traffic.points} />}
     </div>
   )
 }

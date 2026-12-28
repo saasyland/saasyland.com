@@ -1,8 +1,7 @@
 import type { JSX } from "react"
 
-import { WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/modules/_core/constants/element-ids"
-
-import { APP_NAVIGATION } from "~/src/data/navigation"
+import { APP_NAVIGATION } from "~/src/modules/_core/constants/app-navigation"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
@@ -11,10 +10,6 @@ import { Background } from "~/src/presentation/components/custom/page/background
 import { PagePending } from "~/src/presentation/components/custom/page/page-pending"
 
 import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS } from "~/src/presentation/styles/classes/page"
-
-import { ROUTES } from "~/src/routes"
-
-export const APP_PHONE_NAVIGATION = APP_NAVIGATION.filter(({ to }) => to !== ROUTES.APP.SETTINGS.INDEX)
 
 export const AppPending = (): JSX.Element => (
   <div className="flex h-svh w-full overflow-hidden">
@@ -37,13 +32,13 @@ export const AppPending = (): JSX.Element => (
           <Skeleton className="h-8 w-8 rounded-md lg:w-64" />
         </div>
       </div>
-      <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
+      <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={ELEMENT_IDS.WORKSPACE_SCROLL_RESTORATION}>
         <div className={WORKSPACE_CONTENT_CLASS}>
           <PagePending layout="/app" />
         </div>
       </div>
       <div className="grid shrink-0 auto-cols-fr grid-flow-col border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden">
-        {APP_PHONE_NAVIGATION.map((entry) => (
+        {APP_NAVIGATION.PHONE_PAGES.map((entry) => (
           <div className="flex h-14 flex-col items-center justify-center gap-1 px-1 text-label" key={entry.to}>
             <Skeleton className="size-5" />
             <Skeleton className="h-lh w-12 max-w-full scale-y-70" />

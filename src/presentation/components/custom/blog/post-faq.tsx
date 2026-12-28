@@ -3,13 +3,13 @@ import { type JSX, useId } from "react"
 import { ChevronRight } from "lucide-react"
 import { useLocale } from "use-intl/react"
 
-import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
 import { formatPostRichText, formatPostText } from "~/src/lib/blog/post-text"
 
 import { TierPrice } from "~/src/presentation/components/custom/pricing/tier-price"
 
-const ANSWER_TAGS = Object.fromEntries(LICENSE_TIERS.map((tier) => [`${tier}Price`, () => <TierPrice tier={tier} />]))
+const ANSWER_TAGS = Object.fromEntries(LICENSE.TIERS.map((tier) => [`${tier}Price`, () => <TierPrice tier={tier} />]))
 
 interface PostFaqProps {
   readonly entries?: readonly { readonly answer: string; readonly question: string }[]

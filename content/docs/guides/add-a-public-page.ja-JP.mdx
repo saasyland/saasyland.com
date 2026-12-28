@@ -16,7 +16,7 @@ metaTitle: "すべての言語で公開ページを追加する手順"
 
 ビルドは、同じファイルの `REQUEST_RENDERED_ROUTES` にあるパスを除き、すべてのパスを事前レンダリングします。そこにパスを追加するのは、コースのページのように、デプロイとデプロイの間に変わるデータを表示する場合だけです。
 
-プロジェクトから外せる機能に属するページなら、そのファイルを `src/lib/features/features.ts` にある機能の `files` に、`ROUTES.TERMS` のようなパスを `names` に追加します（[機能を追加する](/docs/guides/add-a-feature)）。
+プロジェクトから外せる機能に属するページなら、そのファイルを `src/modules/_core/constants/optional-feature.ts` にある機能の `files` に、`ROUTES.TERMS` のようなパスを `names` に追加します（[機能を追加する](/docs/guides/add-a-feature)）。
 
 ## 2. メッセージを書く
 
@@ -35,27 +35,15 @@ metaTitle: "すべての言語で公開ページを追加する手順"
 
 ## 3. ルートファイルを作成する
 
-`src/routes/_site._marketing.terms.tsx` を作成します。アンダースコアで始まる名前はレイアウトで、アドレスには現れません。ルートには、ページのコンポーネント、`NAMESPACE`、loader、`head`、`pendingComponent` を置きます。
+`src/routes/_site._marketing.terms.tsx` を作成します。アンダースコアで始まる名前はレイアウトで、アドレスには現れません。ルートには、ページのコンポーネント、`staticData`、loader、`head`、`pendingComponent` を置きます。
 
 ```tsx title="src/routes/_site._marketing.terms.tsx"
-const NAMESPACE = "pages.legal.terms"
-
 export const Route = createFileRoute("/_site/_marketing/terms")({
   component: TermsPage,
 
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-
-    return { locale, metadata }
-  },
-
-  head: pageHead(ROUTES.TERMS),
+  head: pageHead,
   pendingComponent: LegalPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.LEGAL.TERMS },
 })
 ```
 
@@ -65,13 +53,13 @@ export const Route = createFileRoute("/_site/_marketing/terms")({
 
 ## 4. ページへのリンクを追加する
 
-`src/data/navigation.ts` のメニューにページを追加します。この例ではフッターの法的情報の列です。ラベルは、すべての言語の `messages/<locale>/navigation.legal.json` に追加します。
+`src/modules/_core/constants/site-navigation.ts` のメニューにページを追加します。この例ではフッターの法的情報の列です。ラベルは、すべての言語の `messages/<locale>/navigation.legal.json` に追加します。
 
-```ts title="src/data/navigation.ts"
-      { label: "navigation.legal.footer.terms", to: ROUTES.TERMS },
+```ts title="src/modules/_core/constants/site-navigation.ts"
+        { label: "navigation.legal.footer.terms", to: ROUTES.TERMS },
 ```
 
-`src/data/__test__/navigation.website.test.ts` にある期待値のメニューにもパスを追加します。古いアドレスを置き換えるページなら、そのアドレスを `src/data/moved-pages.ts` の `MOVED_PAGES` に追加します。
+`src/modules/_core/constants/__test__/navigation.website.test.ts` にある期待値のメニューにもパスを追加します。古いアドレスを置き換えるページなら、そのアドレスを `src/modules/_core/constants/moved-pages.ts` の `MOVED_PAGES` に追加します。
 
 ## 5. サイトマップの日付を決める
 
@@ -85,7 +73,7 @@ export const Route = createFileRoute("/_site/_marketing/terms")({
 
 ## 6. ページをテストする
 
-- `src/routes/__test__/marketing-routes.component.test.tsx` が `DOCUMENT_ROUTES` のページに対して行っているように、テストでルートを描画します。
+- `src/routes/__test__/marketing-routes.component.test.tsx` が マーケティングのページに対して行っているように、テストでルートを描画します。
 - パスを `e2e/data/<feature>.pages.ts` に追加します。アクセシビリティとナビゲーションのテストは、ここに並ぶページをすべて開きます。
 - タイトルの位置と書体を比べる `e2e/specs/content-pages.spec.ts` の `CONTENT_PAGES` と、すべての言語で小さなスマートフォンの画面に開く `e2e/specs/small-phone.spec.ts` の `PAGES` にも追加します。
 - `bun run check`、`bun run test:coverage`、`bun run build:test` を実行し、続けてこれらのブラウザーテストを実行します。

@@ -1,16 +1,6 @@
-import { LOCALE, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-export const VERSION_CONNECTORS = {
-  [LOCALE.DE_DE]: ["auf", "von"],
-  [LOCALE.EN_US]: ["to", "from", "at"],
-  [LOCALE.ES_ES]: ["a", "a la", "de", "de la", "en", "en la"],
-  [LOCALE.FR_FR]: ["à", "à la", "de", "de la", "en"],
-  [LOCALE.IT_IT]: ["a", "alla", "da", "dalla"],
-  [LOCALE.JA_JP]: ["を", "は", "から"],
-  [LOCALE.PL_PL]: ["na", "do", "z"],
-  [LOCALE.PT_BR]: ["para a", "da", "na"],
-  [LOCALE.UK_UA]: ["на", "до", "з", "— на", "— до"],
-} as const satisfies Record<SupportedLocale, readonly string[]>
+import { TRANSLATIONS } from "~/src/modules/_core/constants/translations"
 
 const CODE_SPAN_PATTERN = /`[^`\n]+`/gu
 const LINK_TARGET_PATTERN = /\]\([^)\s]*\)/gu
@@ -24,7 +14,7 @@ const DOT_GROUPED_NUMBER = /^\p{N}{1,3}(?:\.\p{N}{3}){2,}$/u
 const GROUPED_SAMPLE = 1_000_000
 const DOT = "."
 
-const groupsDigitsWithDot = (locale: SupportedLocale): boolean =>
+const groupsDigitsWithDot = (locale: I18n["locale"]): boolean =>
   new Intl.NumberFormat(locale).formatToParts(GROUPED_SAMPLE).some(({ type, value }) => type === "group" && value === DOT)
 
 const blank = ({ mark, pattern, text }: { readonly mark: string; readonly pattern: RegExp; readonly text: string }): string =>
@@ -33,8 +23,8 @@ const blank = ({ mark, pattern, text }: { readonly mark: string; readonly patter
 const packageBefore = (connectors: readonly string[]): RegExp =>
   new RegExp(`${CODE_MARK}${SPACE}(?:(?:${connectors.map((connector) => connector.replaceAll(" ", SPACE)).join("|")})${SPACE})?$`, "u")
 
-export const packageVersionProblems = ({ locale, text }: { readonly locale: SupportedLocale; readonly text: string }): string[] => {
-  const connectors: readonly string[] = VERSION_CONNECTORS[locale]
+export const packageVersionProblems = ({ locale, text }: { readonly locale: I18n["locale"]; readonly text: string }): string[] => {
+  const connectors: readonly string[] = TRANSLATIONS.VERSION_CONNECTORS[locale]
   const before = packageBefore(connectors)
   const marked = blank({
     mark: LINK_MARK,

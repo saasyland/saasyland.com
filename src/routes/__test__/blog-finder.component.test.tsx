@@ -1,82 +1,64 @@
 import { screen, waitFor, within } from "@testing-library/react"
-import userEvent from "@testing-library/user-event"
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import type { loadBlogIndex } from "virtual:content-indexes"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { postSummary } from "~/src/routes/__test__/fixtures/blog-notes"
-import { prepareBlogTestEnvironment, renderBlog, section } from "~/src/routes/__test__/fixtures/blog-router"
+import { BLOG } from "~/src/modules/_core/constants/blog"
 
-import { BLOG_ARCHIVE, BLOG_FINDER_TOPICS, BLOG_SORT, BLOG_TAG, BLOG_TAGS } from "~/src/data/blog"
+import { indexedPost } from "~/src/routes/__test__/data/blog-notes"
+import { renderBlog, rowsOf } from "~/src/routes/__test__/fixtures/blog"
 
+import { blogArchivePath } from "~/src/lib/blog/blog-archive"
 import { fill } from "~/src/lib/testing/lib/fill"
+import { present } from "~/src/lib/testing/lib/present"
 
-import pagesBlogMessages from "~/messages/en-US/pages.blog.json"
+import messages from "~/messages/en-US/pages.blog.json"
 import { ROUTES } from "~/src/routes"
 
-vi.mock(import("~/src/presentation/components/custom/blog/blog-content"), () => ({
-  BlogContent: () => <p>Article content</p>,
-}))
+vi.mock(import("virtual:content-indexes"), () => ({ loadBlogIndex: vi.fn<typeof loadBlogIndex>() }))
 
-prepareBlogTestEnvironment()
-
-const HEADER_HEIGHT = "64px"
-
-beforeEach(() => {
-  vi.stubGlobal("CSS", { escape: (value: string) => value, supports: () => true })
-  Object.defineProperty(Element.prototype, "scrollIntoView", {
-    configurable: true,
-    value: vi.fn<(options?: boolean | ScrollIntoViewOptions) => void>(),
-    writable: true,
-  })
-  document.documentElement.style.scrollPaddingTop = HEADER_HEIGHT
-})
-
-const { archive, tags } = pagesBlogMessages
+const { archive, tags } = messages
 
 const POSTS = [
-  postSummary({
-    fields: { date: "2026-11-20", readingTimeMinutes: 13, tags: [BLOG_TAG.AUTH, BLOG_TAG.SAAS], title: "Better Auth guide" },
-    slug: "better-auth",
+  indexedPost({
+    date: "2026-11-20",
+    readingTimeMinutes: 13,
+    slug: "auth",
+    tags: [BLOG.TAG.AUTH, BLOG.TAG.SAAS],
+    title: "Better Auth guide",
   }),
-  postSummary({
-    fields: {
-      date: "2026-11-17",
-      readingTimeMinutes: 9,
-      tags: [BLOG_TAG.PAYMENTS],
-      title: "Polar payments",
-      updated: "2026-11-21",
-    },
+  indexedPost({
+    date: "2026-11-17",
+    readingTimeMinutes: 9,
     slug: "polar",
+    tags: [BLOG.TAG.PAYMENTS],
+    title: "Polar payments",
+    updated: "2026-11-21",
   }),
-  postSummary({
-    fields: { date: "2026-08-15", readingTimeMinutes: 22, tags: [BLOG_TAG.RELEASE], title: "Release notes" },
-    slug: "release",
-  }),
+  indexedPost({ date: "2026-08-15", readingTimeMinutes: 22, slug: "release", tags: [BLOG.TAG.RELEASE], title: "Release notes" }),
 ]
 
 const TOPIC_COUNT = 7
 
 const MANY_TOPICS = Array.from({ length: TOPIC_COUNT }, (_, index) =>
-  postSummary({ fields: { tags: BLOG_TAGS.slice(0, TOPIC_COUNT - index) }, slug: `topic-${index}` }),
+  indexedPost({ slug: `topic-${index}`, tags: BLOG.TAGS.slice(0, TOPIC_COUNT - index) }),
 )
+
+const TWO_PAGES = [...POSTS, ...Array.from({ length: BLOG.ARCHIVE.PAGE_SIZE }, (_, index) => indexedPost({ slug: `older-${index}` }))]
 
 const finder = () => within(screen.getByRole("complementary", { name: archive.finder }))
 
-const postIndex = () => within(screen.getByRole("navigation", { name: pagesBlogMessages.post.rail }))
+const postIndex = () => within(screen.getByRole("navigation", { name: messages.post.rail }))
 
 const indexTitles = (): string[] =>
   postIndex()
     .queryAllByRole("link")
     .map((link) => link.textContent)
 
-const archiveSection = (): HTMLElement =>
-  section({ element: screen.getByRole("heading", { level: 2, name: archive.title }), selector: "section" })
+const archiveSection = (): HTMLElement => present(screen.getByRole("heading", { level: 2, name: archive.title }).closest("section"))
 
-const archiveTitles = (): string[] =>
-  within(archiveSection())
-    .queryAllByRole("heading", { level: 3 })
-    .map((heading) => heading.textContent)
+const archiveTitles = (): string[] => rowsOf(archive.title)
 
 const placeArchive = (top: number) => {
   const element = archiveSection()
@@ -87,14 +69,14 @@ const placeArchive = (top: number) => {
   const measured = vi.fn<() => DOMRect>(() => new DOMRect(0, top, 0, 0))
   element.scrollIntoView = scrollIntoView
   element.getBoundingClientRect = measured
+  document.documentElement.style.scrollPaddingTop = "64px"
 
   return { measured, scrollIntoView, titlesAtScroll }
 }
 
 describe("the post finder beside the blog", () => {
   it("indexes every post and narrows the index with the search, counting the matches", async () => {
-    const user = userEvent.setup({ delay: null })
-    await renderBlog({ locale: "en-US", path: ROUTES.BLOG.INDEX, posts: POSTS })
+    const { user } = await renderBlog({ posts: POSTS })
 
     expect(indexTitles()).toStrictEqual(["Better Auth guide", "Polar payments", "Release notes"])
     expect(postIndex().getByRole("link", { name: "Polar payments" })).toHaveAttribute("href", "/blog/polar")
@@ -110,8 +92,7 @@ describe("the post finder beside the blog", () => {
   })
 
   it("orders the index like the archive", async () => {
-    const user = userEvent.setup({ delay: null })
-    await renderBlog({ locale: "en-US", path: ROUTES.BLOG.INDEX, posts: POSTS })
+    const { user } = await renderBlog({ posts: POSTS })
 
     await user.click(finder().getByRole("radio", { name: archive.sorts["reading-time"] }))
 
@@ -121,23 +102,22 @@ describe("the post finder beside the blog", () => {
   })
 
   it("shows the largest topics first and keeps the chosen one in view in their place", async () => {
-    const chosen = BLOG_TAG.PAYMENTS
-    await renderBlog({ locale: "en-US", path: `${ROUTES.BLOG.INDEX}?tag=${chosen}`, posts: MANY_TOPICS })
+    const chosen = BLOG.TAG.PAYMENTS
+    await renderBlog({ path: `${ROUTES.BLOG.INDEX}?tag=${chosen}`, posts: MANY_TOPICS })
     const topics = within(finder().getByRole("radiogroup", { name: archive.topics })).getAllByRole("radio")
 
     expect(topics.map((radio) => radio.textContent)).toStrictEqual([
       `${archive.allTopics}${TOPIC_COUNT}`,
-      ...BLOG_TAGS.slice(0, BLOG_FINDER_TOPICS - 1).map((tag, index) => `${tags[tag]}${TOPIC_COUNT - index}`),
+      ...BLOG.TAGS.slice(0, BLOG.FINDER_TOPICS - 1).map((tag, index) => `${tags[tag]}${TOPIC_COUNT - index}`),
       `${tags[chosen]}1`,
     ])
     expect(finder().getByRole("radio", { name: nameMatching(`${tags[chosen]}, 1 post`) })).toBeChecked()
   })
 
   it("opens every topic in a popover that closes on the topic the reader picks", async () => {
-    const user = userEvent.setup({ delay: null })
-    const router = await renderBlog({ locale: "en-US", path: ROUTES.BLOG.INDEX, posts: MANY_TOPICS })
+    const { router, user } = await renderBlog({ posts: MANY_TOPICS })
 
-    expect(within(finder().getByRole("radiogroup", { name: archive.topics })).getAllByRole("radio")).toHaveLength(BLOG_FINDER_TOPICS + 1)
+    expect(within(finder().getByRole("radiogroup", { name: archive.topics })).getAllByRole("radio")).toHaveLength(BLOG.FINDER_TOPICS + 1)
 
     const showAll = nameMatching(`Show all ${TOPIC_COUNT} topics`)
     await user.click(finder().getByRole("button", { name: showAll }))
@@ -146,29 +126,27 @@ describe("the post finder beside the blog", () => {
 
     expect(popover.getAllByRole("radio")).toHaveLength(TOPIC_COUNT + 1)
 
-    await user.click(popover.getByRole("radio", { name: nameMatching(`${tags[BLOG_TAG.PAYMENTS]}, 1 post`) }))
+    await user.click(popover.getByRole("radio", { name: nameMatching(`${tags[BLOG.TAG.PAYMENTS]}, 1 post`) }))
 
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull()
     })
 
-    expect(router.state.location.searchStr).toBe(`?tag=${BLOG_TAG.PAYMENTS}`)
-    expect(finder().getByRole("radio", { name: nameMatching(`${tags[BLOG_TAG.PAYMENTS]}, 1 post`) })).toBeChecked()
+    expect(router.state.location.searchStr).toBe(`?tag=${BLOG.TAG.PAYMENTS}`)
+    expect(finder().getByRole("radio", { name: nameMatching(`${tags[BLOG.TAG.PAYMENTS]}, 1 post`) })).toBeChecked()
   })
 
   it("lists the active topic and sort as filters that each remove themselves", async () => {
-    const user = userEvent.setup({ delay: null })
-    const router = await renderBlog({
-      locale: "en-US",
-      path: `${ROUTES.BLOG.INDEX}?q=guide&sort=${BLOG_SORT.UPDATED}&tag=${BLOG_TAG.AUTH}`,
+    const { router, user } = await renderBlog({
+      path: `${ROUTES.BLOG.INDEX}?q=guide&sort=${BLOG.SORT.UPDATED}&tag=${BLOG.TAG.AUTH}`,
       posts: POSTS,
     })
     const active = () => within(finder().getByRole("group", { name: archive.activeFilters }))
 
-    await user.click(active().getByRole("button", { name: `Remove ${tags[BLOG_TAG.AUTH]}` }))
+    await user.click(active().getByRole("button", { name: `Remove ${tags[BLOG.TAG.AUTH]}` }))
 
     await waitFor(() => {
-      expect(router.state.location.searchStr).toBe(`?q=guide&sort=${BLOG_SORT.UPDATED}`)
+      expect(router.state.location.searchStr).toBe(`?q=guide&sort=${BLOG.SORT.UPDATED}`)
     })
 
     await user.click(active().getByRole("button", { name: `Remove ${archive.sorts.updated}` }))
@@ -181,10 +159,8 @@ describe("the post finder beside the blog", () => {
   })
 
   it("clears the search, the topic and the sort at once", async () => {
-    const user = userEvent.setup({ delay: null })
-    const router = await renderBlog({
-      locale: "en-US",
-      path: `${ROUTES.BLOG.INDEX}?q=guide&sort=${BLOG_SORT.UPDATED}&tag=${BLOG_TAG.AUTH}`,
+    const { router, user } = await renderBlog({
+      path: `${ROUTES.BLOG.INDEX}?q=guide&sort=${BLOG.SORT.UPDATED}&tag=${BLOG.TAG.AUTH}`,
       posts: POSTS,
     })
 
@@ -204,11 +180,10 @@ describe("bringing the reader to the results", () => {
     { position: "below the reading zone", top: 2000 },
     { position: "scrolled past", top: -40 },
   ])("scrolls the archive into view in one step, once it shows only the matches, when it is $position", async ({ top }) => {
-    const user = userEvent.setup({ delay: null })
-    await renderBlog({ locale: "en-US", path: ROUTES.BLOG.INDEX, posts: POSTS })
+    const { user } = await renderBlog({ posts: POSTS })
     const { scrollIntoView, titlesAtScroll } = placeArchive(top)
 
-    await user.click(finder().getByRole("radio", { name: nameMatching(`${tags[BLOG_TAG.PAYMENTS]}, 1 post`) }))
+    await user.click(finder().getByRole("radio", { name: nameMatching(`${tags[BLOG.TAG.PAYMENTS]}, 1 post`) }))
 
     await waitFor(() => {
       expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ block: "start" })
@@ -218,11 +193,10 @@ describe("bringing the reader to the results", () => {
   })
 
   it("leaves the page where it is while the archive is in view", async () => {
-    const user = userEvent.setup({ delay: null })
-    await renderBlog({ locale: "en-US", path: ROUTES.BLOG.INDEX, posts: POSTS })
+    const { user } = await renderBlog({ posts: POSTS })
     const { measured, scrollIntoView } = placeArchive(120)
 
-    await user.click(finder().getByRole("radio", { name: nameMatching(`${tags[BLOG_TAG.PAYMENTS]}, 1 post`) }))
+    await user.click(finder().getByRole("radio", { name: nameMatching(`${tags[BLOG.TAG.PAYMENTS]}, 1 post`) }))
 
     await waitFor(() => {
       expect(measured).toHaveBeenCalledWith()
@@ -232,22 +206,20 @@ describe("bringing the reader to the results", () => {
   })
 
   it("filters without scrolling when the page has no archive to show", async () => {
-    const user = userEvent.setup({ delay: null })
-    const router = await renderBlog({ locale: "en-US", path: ROUTES.BLOG.INDEX, posts: POSTS })
+    const { router, user } = await renderBlog({ posts: POSTS })
     archiveSection().removeAttribute("id")
 
-    await user.click(finder().getByRole("radio", { name: nameMatching(`${tags[BLOG_TAG.PAYMENTS]}, 1 post`) }))
+    await user.click(finder().getByRole("radio", { name: nameMatching(`${tags[BLOG.TAG.PAYMENTS]}, 1 post`) }))
 
     await waitFor(() => {
-      expect(router.state.location.searchStr).toBe(`?tag=${BLOG_TAG.PAYMENTS}`)
+      expect(router.state.location.searchStr).toBe(`?tag=${BLOG.TAG.PAYMENTS}`)
     })
   })
 })
 
 describe("the filters sheet on small screens", () => {
   it("names the active filters on its button, changes the topic and the sort as they are picked and shows the matches", async () => {
-    const user = userEvent.setup({ delay: null })
-    const router = await renderBlog({ locale: "en-US", path: `${ROUTES.BLOG.INDEX}?tag=${BLOG_TAG.AUTH}`, posts: POSTS })
+    const { router, user } = await renderBlog({ path: `${ROUTES.BLOG.INDEX}?tag=${BLOG.TAG.AUTH}`, posts: POSTS })
 
     await user.click(finder().getByRole("button", { name: /^Filters.*1\sactive$/u }))
 
@@ -256,11 +228,11 @@ describe("the filters sheet on small screens", () => {
     expect(sheet.getByRole("radiogroup", { name: archive.sort })).toBeVisible()
     expect(sheet.queryByRole("button", { name: /topics$/u })).toBeNull()
 
-    await user.click(sheet.getByRole("radio", { name: nameMatching(`${tags[BLOG_TAG.PAYMENTS]}, 1 post`) }))
+    await user.click(sheet.getByRole("radio", { name: nameMatching(`${tags[BLOG.TAG.PAYMENTS]}, 1 post`) }))
     await user.click(sheet.getByRole("radio", { name: archive.sorts.updated }))
 
     await waitFor(() => {
-      expect(router.state.location.searchStr).toBe(`?tag=${BLOG_TAG.PAYMENTS}&sort=${BLOG_SORT.UPDATED}`)
+      expect(router.state.location.searchStr).toBe(`?tag=${BLOG.TAG.PAYMENTS}&sort=${BLOG.SORT.UPDATED}`)
     })
 
     await user.click(sheet.getByRole("button", { name: nameMatching("Show 1 post") }))
@@ -273,8 +245,7 @@ describe("the filters sheet on small screens", () => {
   })
 
   it("clears every filter from the sheet and has nothing to clear afterwards", async () => {
-    const user = userEvent.setup({ delay: null })
-    const router = await renderBlog({ locale: "en-US", path: `${ROUTES.BLOG.INDEX}?q=polar&tag=${BLOG_TAG.PAYMENTS}`, posts: POSTS })
+    const { router, user } = await renderBlog({ path: `${ROUTES.BLOG.INDEX}?q=polar&tag=${BLOG.TAG.PAYMENTS}`, posts: POSTS })
 
     await user.click(finder().getByRole("button", { name: /^Filters/u }))
     const sheet = within(await screen.findByRole("dialog", { name: archive.filters }))
@@ -294,14 +265,13 @@ describe("the filters sheet on small screens", () => {
 
 describe("the post finder beside an archive page", () => {
   it("narrows its index as the reader types and opens the blog's archive with the search on Enter", async () => {
-    const user = userEvent.setup({ delay: null })
-    const router = await renderBlog({ locale: "en-US", path: `${ROUTES.BLOG.INDEX}/page/2`, posts: POSTS })
+    const { router, user } = await renderBlog({ path: blogArchivePath(2), posts: TWO_PAGES })
     const search = finder().getByRole("searchbox", { name: archive.search })
 
     await user.type(search, "polar")
 
     expect(indexTitles()).toStrictEqual(["Polar payments"])
-    expect(router.state.location.pathname).toBe(`${ROUTES.BLOG.INDEX}/page/2`)
+    expect(router.state.location.pathname).toBe(blogArchivePath(2))
 
     await user.type(search, "{Enter}")
 
@@ -310,35 +280,35 @@ describe("the post finder beside an archive page", () => {
     })
 
     expect(router.state.location.searchStr).toBe("?q=polar")
-    expect(router.state.location.hash).toBe(BLOG_ARCHIVE.SECTION_ID)
+    expect(router.state.location.hash).toBe(BLOG.ARCHIVE.SECTION_ID)
   })
 
   it("opens the blog's archive on the topic the reader picks", async () => {
-    const user = userEvent.setup({ delay: null })
-    const router = await renderBlog({ locale: "en-US", path: `${ROUTES.BLOG.INDEX}/page/2`, posts: POSTS })
+    const { router, user } = await renderBlog({ path: blogArchivePath(2), posts: TWO_PAGES })
 
-    await user.click(finder().getByRole("radio", { name: nameMatching(`${tags[BLOG_TAG.RELEASE]}, 1 post`) }))
+    await user.click(finder().getByRole("radio", { name: nameMatching(`${tags[BLOG.TAG.RELEASE]}, 1 post`) }))
 
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(ROUTES.BLOG.INDEX)
     })
 
-    expect(router.state.location.searchStr).toBe(`?tag=${BLOG_TAG.RELEASE}`)
+    expect(router.state.location.searchStr).toBe(`?tag=${BLOG.TAG.RELEASE}`)
   })
 
   it("opens the blog's archive from the sheet", async () => {
-    const user = userEvent.setup({ delay: null })
-    const router = await renderBlog({ locale: "en-US", path: `${ROUTES.BLOG.INDEX}/page/2`, posts: POSTS })
+    const { router, user } = await renderBlog({ path: blogArchivePath(2), posts: TWO_PAGES })
 
     await user.click(finder().getByRole("button", { name: archive.filters }))
     await user.click(
-      within(await screen.findByRole("dialog", { name: archive.filters })).getByRole("button", { name: nameMatching("Show 3 posts") }),
+      within(await screen.findByRole("dialog", { name: archive.filters })).getByRole("button", {
+        name: nameMatching(`Show ${TWO_PAGES.length} posts`),
+      }),
     )
 
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(ROUTES.BLOG.INDEX)
     })
 
-    expect(router.state.location.hash).toBe(BLOG_ARCHIVE.SECTION_ID)
+    expect(router.state.location.hash).toBe(BLOG.ARCHIVE.SECTION_ID)
   })
 })

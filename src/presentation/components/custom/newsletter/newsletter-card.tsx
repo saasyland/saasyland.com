@@ -4,14 +4,14 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
-import { NEWSLETTER_SUBSCRIBER_QUERY_KEYS } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { getNewsletterSubscriptionQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscription"
 import { setNewsletterSubscriptionMutation } from "~/src/modules/newsletter-subscriber/use-cases/set-newsletter-subscription"
 
-import { useEmailVerification } from "~/src/hooks/use-email-verification"
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useEmailVerification } from "~/src/hooks/auth/use-email-verification"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 import { Switch } from "~/src/presentation/components/shadcn/switch"
@@ -35,7 +35,7 @@ export const NewsletterCard = (): JSX.Element => {
     },
 
     onSuccess: async (result) => {
-      await queryClient.invalidateQueries({ queryKey: NEWSLETTER_SUBSCRIBER_QUERY_KEYS.SUBSCRIPTION })
+      await queryClient.invalidateQueries({ queryKey: NEWSLETTER_SUBSCRIBER.QUERY_KEYS.SUBSCRIPTION })
       toast.success(result.isSubscribed ? t("subscribed") : t("unsubscribed"))
     },
   })

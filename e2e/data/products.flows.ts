@@ -1,4 +1,5 @@
-import { FLOW_FEATURE, FLOW_STATUS, type Flow } from "~/e2e/data/flows"
+import { FLOW_FEATURE, FLOW_STATUS } from "~/e2e/data/flows"
+import type { E2e } from "~/e2e/e2e.types"
 
 export const PRODUCTS_FLOWS = [
   {
@@ -111,19 +112,20 @@ export const PRODUCTS_FLOWS = [
     status: FLOW_STATUS.COVERED,
     tests: [
       {
-        spec: "checkout-funnel.spec.ts",
+        spec: "checkout-prices.spec.ts",
         title:
-          "checkout funnel › a buyer at the full price enters a discount code created in the admin on Polar's checkout and pays the discounted price",
+          "checkout at a reduced price › a buyer at the full price enters a discount code created in the admin on Polar's checkout and pays the discounted price",
       },
       {
-        spec: "checkout-funnel.spec.ts",
+        spec: "checkout-prices.spec.ts",
         title:
-          "checkout funnel › a buyer from a regional-price country pays the whole-dollar price the cards show, or the full price after declining it",
+          "checkout at a reduced price › a buyer from a regional-price country pays the whole-dollar price the cards show, or the full price after declining it",
       },
       {
-        spec: "checkout-funnel.spec.ts",
-        title: "checkout funnel › a Core owner who picks Complete pays the difference and keeps the key, now with Complete's machines",
+        spec: "checkout-prices.spec.ts",
+        title:
+          "checkout of an upgrade › a Core owner who picks Complete pays the difference and keeps the key, now with Complete's machines",
       },
     ],
   },
-] as const satisfies readonly Flow[]
+] as const satisfies readonly E2e["flow"][]

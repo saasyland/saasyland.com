@@ -1,35 +1,31 @@
-import { type JSX, useId } from "react"
+import { type JSX, use } from "react"
 
 import { useForm } from "@tanstack/react-form"
+import type { UseMutationResult } from "@tanstack/react-query"
 import { useRouter } from "@tanstack/react-router"
+import { OverlayTriggerStateContext } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
-import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
+import { accountZodSchemas } from "~/src/modules/account/account.zod"
 import type { User } from "~/src/modules/user/user.types"
-import { userZodSchemas } from "~/src/modules/user/user.zod"
 
-import { useHasPassword } from "~/src/hooks/use-has-password"
+import { useHasPassword } from "~/src/hooks/auth/use-has-password"
 
-import { Button } from "~/src/presentation/components/shadcn/button"
-import { DialogClose, DialogFooter } from "~/src/presentation/components/shadcn/dialog"
-
+import { DialogForm } from "~/src/presentation/components/custom/feedback/dialog-form"
 import { PasswordField } from "~/src/presentation/components/custom/settings/password-field"
 
 import { ROUTES } from "~/src/routes"
 
-const passwordSchema = userZodSchemas.requestAccountDeletion.pick({ password: true }).required()
-
 interface DeleteAccountFormProps {
-  readonly isPending: boolean
-  readonly onRequest: (request: User["requestAccountDeletion"]) => void
+  readonly requestDeletion: UseMutationResult<unknown, Error, User["requestAccountDeletion"]>
 }
 
-export const DeleteAccountForm = ({ isPending, onRequest }: DeleteAccountFormProps): JSX.Element => {
+export const DeleteAccountForm = ({ requestDeletion }: DeleteAccountFormProps): JSX.Element => {
   const t = useTranslations("auth.security.delete")
-  const passwordId = useId()
   const router = useRouter()
+  const dialog = use(OverlayTriggerStateContext)
 
   const hasPassword = useHasPassword()
 
@@ -39,32 +35,27 @@ export const DeleteAccountForm = ({ isPending, onRequest }: DeleteAccountFormPro
 
     onSubmit: ({ value }) => {
       const callbackURL = router.buildLocation({ to: ROUTES.APP.SETTINGS.DELETE_ACCOUNT }).publicHref
-      onRequest(hasPassword ? { callbackURL, password: value.password } : { callbackURL })
+      requestDeletion.mutate(hasPassword ? { ...value, callbackURL } : { callbackURL }, {
+        onSuccess: () => {
+          dialog?.close()
+        },
+      })
     },
 
-    validators: hasPassword ? { onChange: passwordSchema } : {},
+    validators: hasPassword ? { onChange: accountZodSchemas.passwordInput } : {},
   })
 
   return (
-    <form
-      className="flex flex-col gap-4"
-      method="post"
-      noValidate
-      onSubmit={(event) => {
-        void submitForm({ event, form })
-      }}
+    <DialogForm
+      cancel={t("cancel")}
+      confirm={t("send")}
+      description={t("dialogDescription")}
+      form={form}
+      isPending={requestDeletion.isPending}
+      title={t("dialogTitle")}
+      variant="destructive"
     >
-      {hasPassword && (
-        <form.Field name="password">
-          {(field) => <PasswordField autoComplete="current-password" field={field} id={passwordId} label={t("password")} />}
-        </form.Field>
-      )}
-      <DialogFooter>
-        <DialogClose>{t("cancel")}</DialogClose>
-        <Button isPending={isPending} type="submit" variant="destructive">
-          {t("send")}
-        </Button>
-      </DialogFooter>
-    </form>
+      {hasPassword && <form.Field name="password">{(field) => <PasswordField field={field} label={t("password")} />}</form.Field>}
+    </DialogForm>
   )
 }

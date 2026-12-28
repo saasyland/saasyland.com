@@ -5,7 +5,8 @@ import { ChevronDown } from "lucide-react"
 import { Dialog } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
+import type { License } from "~/src/modules/license/license.types"
 import { userActivationsQuery } from "~/src/modules/license/use-cases/get-user-activations"
 import type { User } from "~/src/modules/user/user.types"
 
@@ -20,12 +21,12 @@ export const CustomerMachines = ({
   accounts,
   userId,
 }: {
-  readonly accounts: readonly string[]
+  readonly accounts: License["getUserActivations"]["userIds"]
   readonly userId: User["select"]["id"]
 }): JSX.Element => {
   const t = useTranslations("pages.admin.users.license.activations")
 
-  const { data, isPending } = useQuery(userActivationsQuery({ userIds: [...accounts] }))
+  const { data, isPending } = useQuery(userActivationsQuery({ userIds: accounts }))
 
   if (isPending) {
     return <Skeleton className="h-lh w-20 scale-y-70 text-sm" />

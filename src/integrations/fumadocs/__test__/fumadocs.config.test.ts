@@ -7,10 +7,10 @@ import { unified } from "unified"
 import { describe, expect, it } from "vite-plus/test"
 
 import config from "~/src/integrations/fumadocs/fumadocs.config"
-import { BLOG_DIRECTORY, DOCS_DIRECTORY } from "~/src/integrations/fumadocs/fumadocs.constants"
-import { blogSchema } from "~/src/integrations/fumadocs/fumadocs.schema"
+import { FUMADOCS } from "~/src/integrations/fumadocs/fumadocs.constants"
+import { fumadocsZodSchemas } from "~/src/integrations/fumadocs/fumadocs.zod"
 
-import { BLOG_AUTHOR } from "~/src/data/blog"
+import { BLOG } from "~/src/modules/_core/constants/blog"
 
 const COLLECTIONS = readFileSync("src/integrations/fumadocs/fumadocs.collections.ts", "utf8")
 
@@ -66,17 +66,23 @@ const step = ({ id, number, title }: { readonly id: string; readonly number: num
 
 describe("content schema", () => {
   it("compiles the documentation and blog from the directories the content indexes read", () => {
-    expect(COLLECTIONS).toContain(`base: "../../../${DOCS_DIRECTORY}"`)
-    expect(COLLECTIONS).toContain(`base: "../../../${BLOG_DIRECTORY}"`)
+    expect(COLLECTIONS).toContain(`base: "../../../${FUMADOCS.DOCS.DIRECTORY}"`)
+    expect(COLLECTIONS).toContain(`base: "../../../${FUMADOCS.BLOG.DIRECTORY}"`)
   })
 
   it("accepts dates, defaults published posts and rejects incomplete FAQs", () => {
-    expect(blogSchema.parse({ author: BLOG_AUTHOR.PIOTR_BOROWIECKI, date: new Date("2026-09-01"), title: "Release" })).toMatchObject({
+    expect(
+      fumadocsZodSchemas.blog.parse({ author: BLOG.AUTHOR.PIOTR_BOROWIECKI, date: new Date("2026-09-01"), title: "Release" }),
+    ).toMatchObject({
       published: true,
     })
     expect(
-      blogSchema.safeParse({ author: BLOG_AUTHOR.PIOTR_BOROWIECKI, date: "2026-09-01", faq: [{ question: "Why?" }], title: "Release" })
-        .success,
+      fumadocsZodSchemas.blog.safeParse({
+        author: BLOG.AUTHOR.PIOTR_BOROWIECKI,
+        date: "2026-09-01",
+        faq: [{ question: "Why?" }],
+        title: "Release",
+      }).success,
     ).toBe(false)
   })
 })
@@ -143,7 +149,7 @@ describe("MDX options", () => {
   })
 
   it("turns the numbered headings of a docs page into steps, whose ids leave the number out", async () => {
-    await expect(compile(`${DOCS_DIRECTORY}/guides`)).resolves.toMatchObject({
+    await expect(compile(`${FUMADOCS.DOCS.DIRECTORY}/guides`)).resolves.toMatchObject({
       children: [
         { type: "mdxjsEsm" },
         {
@@ -158,7 +164,7 @@ describe("MDX options", () => {
   })
 
   it("keeps the numbered headings of a blog post and their ids as written", async () => {
-    await expect(compile(BLOG_DIRECTORY)).resolves.toMatchObject({
+    await expect(compile(FUMADOCS.BLOG.DIRECTORY)).resolves.toMatchObject({
       children: [
         { type: "mdxjsEsm" },
         { children: [{ value: "1. Clone the repository" }], data: { hProperties: { id: "1-clone-the-repository" } }, type: "heading" },

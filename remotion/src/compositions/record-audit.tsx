@@ -1,8 +1,8 @@
+import type { Remotion } from "../remotion.types"
 import { Plate } from "../components/plate"
 import { Audits } from "../components/record-audit/audits"
-import type { VideoProps } from "../props"
 
-export function RecordAudit({ locale, messages, values }: VideoProps) {
+export function RecordAudit({ locale, messages, values }: Remotion["videoProps"]) {
   return (
     <Plate locale={locale} messages={messages}>
       <Audits values={values} />

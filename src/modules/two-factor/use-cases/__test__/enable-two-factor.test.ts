@@ -1,9 +1,9 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { enableTwoFactorMutation } from "~/src/modules/two-factor/use-cases/enable-two-factor"
 
 import { executeMutation } from "~/src/lib/testing/lib/query"
@@ -11,13 +11,9 @@ import { signInAs, signOut } from "~/src/lib/testing/lib/session"
 
 const HEADERS = new Headers()
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe("enable-two-factor", () => {
+describe("enableTwoFactor", () => {
   it("calls auth.api.enableTwoFactor for admins", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN })
+    signInAs({ role: AUTH.ROLE.ADMIN })
     const enableTwoFactor = vi
       .spyOn(auth.api, "enableTwoFactor")
       .mockResolvedValue({ backupCodes: ["code-1"], method: "totp", totpURI: "otpauth://totp" })

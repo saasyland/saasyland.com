@@ -25,7 +25,7 @@ The `createFileRoute("…")` IDs are string literals maintained by the router ge
 
 ## Router
 
-`src/router.tsx` exports `getRouter`, which creates a new `QueryClient` and router for every request. It sets:
+`src/router.ts` exports `getRouter`, which creates a new `QueryClient` and router for every request. It sets:
 
 - default error and not-found components from `presentation/components/custom`, and no default pending component (see [Skeletons](/docs/conventions/routes#skeletons))
 - preloading on intent, and a `defaultPreloadStaleTime` of <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, so TanStack Query, not the router, decides whether a preloaded or revisited page fetches anything again (see [Caching and SSR](/docs/architecture/caching-and-ssr) and [Performance](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click))
@@ -34,12 +34,12 @@ The `createFileRoute("…")` IDs are string literals maintained by the router ge
 
 ## After a deploy
 
-Every deploy replaces the Worker's static assets, and Vite names each file after its content, so a tab opened before a deploy asks for route chunks that no longer exist. TanStack Start puts each route's component and loader in chunks of their own. Router-core loads a loader's chunk with `lazyFn`, which hands the failed import to the route as its loader's error, and the repository patches TanStack Router's `lazyRouteComponent`, which reloaded the page itself when a component's chunk failed to load, so that it throws the failed import the same way ([Dependencies](/docs/conventions/dependencies#when-the-bug-is-upstream)): both failures reach the route's error component. A click on **Blog** in such a tab failed on the blog layout's loader chunk and showed the error page.
+Every deploy replaces the Worker's static assets, and Vite names each file after its content, so a tab opened before a deploy asks for route chunks that no longer exist. The build puts each route's component and loader in chunks of their own, and those of a route under `/admin` or `/app` in one chunk ([Workspace pages load in one round](/docs/conventions/performance/navigation#workspace-pages-load-in-one-round)). Router-core loads a loader's chunk with `lazyFn`, which hands the failed import to the route as its loader's error, and the repository patches TanStack Router's `lazyRouteComponent`, which reloaded the page itself when a component's chunk failed to load, so that it throws the failed import the same way ([Dependencies](/docs/conventions/dependencies#when-the-bug-is-upstream)): both failures reach the route's error component. A click on **Blog** in such a tab failed on the blog layout's loader chunk and showed the error page.
 
 `DefaultError`, the router's default error component, recovers from that. `isStaleBuildError` in `src/lib/browser/stale-build.ts` recognises an error that means the page runs code a newer deploy removed:
 
 - a dynamic import that failed, which router-core's `isModuleNotFoundError` recognises in Chromium, Firefox and Safari;
-- a file Vite failed to preload for a chunk, such as its stylesheet, which Vite reports with a `vite:preloadError` event. `getRouter` listens for the event from the moment it creates the router in the browser until the page closes (`listenForStaleBuilds`).
+- a file Vite failed to preload for a chunk, such as its stylesheet, which Vite reports with a `vite:preloadError` event. `src/client.ts`, the browser's entry, listens for the event from before it hydrates the page until the page closes (`listenForStaleBuilds`).
 
 For such an error, `DefaultError` loads the address the visitor navigated to as a new page, with `router.navigate({ href, reloadDocument: true, replace: true })`, so the visitor lands on the page they clicked, served by the new deploy; until the browser leaves, it renders an empty, busy `main` instead of the error message. `claimReload` allows one such reload for each destination and build. It records the destination in `sessionStorage` with the URL of the page's entry script, which changes with every deploy that changes a file the browser loads, because every chunk is reached from the entry through its content-hashed name. A second failure for the same destination in the same build shows the error page, so a file that is really missing cannot make the page reload forever, and the next deploy gets a reload of its own. When the browser refuses session storage, nothing reloads.
 

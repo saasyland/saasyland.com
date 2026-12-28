@@ -1,9 +1,9 @@
 import type { JSX } from "react"
 
-import { useTranslations } from "use-intl/react"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
-export const DataGridDateTimeCell = ({ date }: { readonly date: Date }): JSX.Element => {
-  const t = useTranslations("dates")
+export const DataGridDateTimeCell = ({ date }: { readonly date: Date | string }): JSX.Element => {
+  const format = useFormat()
 
-  return <span className="text-sm text-muted-foreground">{t("dateTime", { value: date })}</span>
+  return <span className="text-sm text-muted-foreground">{format.date({ value: date })}</span>
 }

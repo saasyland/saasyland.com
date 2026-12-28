@@ -1,9 +1,9 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
-import { GITHUB_REPOSITORY_API_URL } from "~/src/integrations/github/github.constants"
+import { GITHUB } from "~/src/integrations/github/github.constants"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { DATA_GRID_COOKIE } from "~/src/modules/_core/constants/data-grid"
+import { HTTP } from "~/src/modules/_core/constants/http"
 
 import { gitHubStarCount, seedDemoData, wholeGridCookies } from "~/src/lib/readme/readme-staging"
 
@@ -31,22 +31,18 @@ const answer = (response: Response) => {
   return fetcher
 }
 
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
-
 describe("README staging", () => {
   it("reads the repository's star count from GitHub", async () => {
     const fetcher = answer(Response.json({ stargazers_count: STARS }))
 
     await expect(gitHubStarCount()).resolves.toBe(STARS)
-    expect(fetcher).toHaveBeenCalledWith(GITHUB_REPOSITORY_API_URL, expect.anything())
+    expect(fetcher).toHaveBeenCalledWith(`${GITHUB.API.ORIGIN}${GITHUB.API.REPOSITORY_PATH}`, expect.anything())
   })
 
   it("stops when GitHub does not answer with the repository", async () => {
-    answer(new Response("", { status: HTTP_STATUS.NOT_FOUND }))
+    answer(new Response("", { status: HTTP.STATUS.NOT_FOUND }))
 
-    await expect(gitHubStarCount()).rejects.toThrow(String(HTTP_STATUS.NOT_FOUND))
+    await expect(gitHubStarCount()).rejects.toThrow(String(HTTP.STATUS.NOT_FOUND))
   })
 
   it("has the test build write the demo data and returns what it wrote", async () => {
@@ -57,7 +53,7 @@ describe("README staging", () => {
   })
 
   it("stops when the server is not a test build", async () => {
-    answer(new Response("", { status: HTTP_STATUS.NOT_FOUND }))
+    answer(new Response("", { status: HTTP.STATUS.NOT_FOUND }))
 
     await expect(seedDemoData(BASE_URL)).rejects.toThrow(`${BASE_URL} must serve a test build`)
   })
@@ -69,7 +65,7 @@ describe("README staging", () => {
   ])("hides the $hidden column of the $grid grid through the grid's own cookie", ({ columns, grid, hidden }) => {
     expect(columns).toHaveProperty(hidden)
     expect(wholeGridCookies(BASE_URL)).toContainEqual({
-      name: `${DATA_GRID_COOKIE.PREFIX}${grid}`,
+      name: `${TABLE.COOKIE.PREFIX}${grid}`,
       url: BASE_URL,
       value: encodeURIComponent(JSON.stringify({ columnVisibility: { [hidden]: false } })),
     })

@@ -1,11 +1,11 @@
 import { API_LIMIT } from "@saasyland/stack/api"
 import { describe, expect, it } from "vite-plus/test"
 
-import { BUNDLE_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
-import { signedClaimSchema } from "~/src/modules/license/__test__/fixtures/signed-claim"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
+import { TIME } from "~/src/modules/_core/constants/time"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 import { SIGNED_BUNDLE_PATH, bundleObjectKey, signBundle, verifyBundle } from "~/src/modules/license/license.bundles"
-import { BUNDLE_ARCHIVE_EXTENSION } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { createPlayback } from "~/src/modules/video/video.playback"
 
 import { changedSignature } from "~/src/lib/testing/lib/changed-signature"
@@ -19,14 +19,14 @@ const PLAYBACK_GRANT = /^\/media\/(?<expiry>[\da-z]+)\.(?<signature>[\da-f]{64})
 
 const signedClaim = async (now = NOW) => {
   const signed = await signBundle({ host: HOST, now, secret: SECRET, version: VERSION })
-  const claim = signedClaimSchema.parse(SIGNED_BUNDLE_PATH.exec(signed.url)?.pathname.groups)
+  const claim = testingZodSchemas.signedClaim.parse(SIGNED_BUNDLE_PATH.exec(signed.url)?.pathname.groups)
 
   return { ...claim, signed }
 }
 
 describe("bundle URLs", () => {
   it("keys each release's archive by its version", () => {
-    expect(bundleObjectKey(VERSION)).toBe(`${VERSION}${BUNDLE_ARCHIVE_EXTENSION}`)
+    expect(bundleObjectKey(VERSION)).toBe(`${VERSION}${LICENSE.BUNDLE.ARCHIVE_EXTENSION}`)
   })
 
   it("signs an HTTPS URL to the release's archive on the host that answered, which expires one TTL after the second it was issued", async () => {
@@ -35,10 +35,10 @@ describe("bundle URLs", () => {
 
     expect(url.protocol).toBe("https:")
     expect(url.host).toBe(HOST)
-    expect(url.pathname.startsWith(`${BUNDLE_PATH_PREFIX}/`)).toBe(true)
+    expect(url.pathname.startsWith(`${STATIC_FILES.PATH_PREFIX.BUNDLE}/`)).toBe(true)
     expect(url.pathname.endsWith(`/${bundleObjectKey(VERSION)}`)).toBe(true)
     expect(SIGNED_BUNDLE_PATH.exec(url)?.pathname.groups["version"]).toBe(VERSION)
-    expect(Date.parse(signed.expiresAt)).toBe(ISSUED_SECOND + API_LIMIT.BUNDLE_URL_TTL_SECONDS * MILLISECONDS_PER_SECOND)
+    expect(Date.parse(signed.expiresAt)).toBe(ISSUED_SECOND + API_LIMIT.BUNDLE_URL_TTL_SECONDS * TIME.MILLISECONDS_PER_SECOND)
   })
 
   it("accepts its own signature until the URL expires", async () => {
@@ -63,7 +63,7 @@ describe("bundle URLs", () => {
 
   it("signs with a key of its own, so a video playback signature never opens a bundle", async () => {
     const playback = await createPlayback({ now: NOW, secret: SECRET, video: { captionLocales: [], id: VERSION } })
-    const claim = signedClaimSchema.parse(PLAYBACK_GRANT.exec(playback.src)?.groups)
+    const claim = testingZodSchemas.signedClaim.parse(PLAYBACK_GRANT.exec(playback.src)?.groups)
 
     await expect(verifyBundle({ ...claim, now: NOW, secret: SECRET, version: VERSION })).resolves.toBe(false)
   })

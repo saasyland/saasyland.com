@@ -170,7 +170,7 @@ A rule in an instruction file is read in the middle of a task, next to the code,
 
 **Make it concrete enough to verify.** Anthropic’s documentation gives the pattern in three pairs: "Use 2-space indentation" instead of "Format code properly", "Run npm test before committing" instead of "Test your changes", and "API handlers live in src/api/handlers/" instead of "Keep files organized". If you cannot tell from a diff whether the rule was followed, the agent cannot either.
 
-**Name the thing.** "Use constants for domain values" lets an agent invent a new constant for every string. Our rule 5 names the shape it wants, `COURSE_STATUS.DRAFT` and `HTTP_STATUS.NOT_FOUND`, and the places agents skip: "in tests, e2e data and the seed too".
+**Name the thing.** "Use constants for domain values" lets an agent invent a new constant for every string. Our rule 5 names the shape it wants, `COURSE.STATUS.DRAFT` and `HTTP.STATUS.NOT_FOUND`, and the places agents skip: "in tests and seeds too".
 
 **Say what to do instead.** "No comments" tells an agent what not to write and leaves it to choose where the explanation goes. Our rule 1 names the destination: "one line that links to where the reason lives (a docs page, README, roadmap or upstream issue)".
 
@@ -273,16 +273,16 @@ describe("the source layout", () => {
     expect(importsOf(ROUTES_FILE)).toStrictEqual([])
   })
 
-  it(`lets ${NAVIGATION_FILE} import only what the Remotion project can load`, () => {
-    expect(importsOf(NAVIGATION_FILE).filter((source) => !NAVIGATION_IMPORTS.has(source))).toStrictEqual([])
+  it.each(NAVIGATION_FILES)("lets %s import only what the Remotion project can load", (file) => {
+    expect(importsOf(file).filter((source) => !NAVIGATION_IMPORTS.has(source))).toStrictEqual([])
   })
 
-  it(`has no ${AREAS_FOLDER}, because each list lives in the file that renders or runs it`, () => {
-    expect(existsSync(AREAS_FOLDER)).toBe(false)
+  it.each(REMOVED_FOLDERS)("has no %s: a list lives with the table, the vendor or the file that owns it", (folder) => {
+    expect(existsSync(folder)).toBe(false)
   })
 ```
 
-The same file also fails on any `*.entries.ts` barrel and on any function in `src/data/`, and `src/__test__/module-tables.test.ts` fails on a module folder that owns no table. The section is still the longest in our file, and too long: some of its sentences list files that an agent would find by reading the code. The decision rule we follow, and recommend, is simple. If a layout rule can be a test, make it one and keep one line that names the test. If it needs judgement, such as "components read their own translations and data", keep it, with the path of an example.
+The same file also fails on any `*.entries.ts` barrel and on any function in a constants file, and `src/__test__/module-tables.test.ts` fails on a module folder that owns no table. The section is still the longest in our file, and too long: some of its sentences list files that an agent would find by reading the code. The decision rule we follow, and recommend, is simple. If a layout rule can be a test, make it one and keep one line that names the test. If it needs judgement, such as "components read their own translations and data", keep it, with the path of an example.
 
 For a monorepo or a codebase with distinct parts, use the scoping the tools offer instead of a longer root file: a nested `AGENTS.md` in each package, Cursor rules or Copilot instructions that apply to a glob, or Claude Code rules in `.claude/rules/` with a `paths:` filter, which "only load into context when Claude works with matching files". We keep one root file and a separate [conventions section](/docs/conventions) in the docs, published in every language, and the file tells the agent to read the page for the kind of code it is about to write. The file is the summary; the docs are the reference.
 

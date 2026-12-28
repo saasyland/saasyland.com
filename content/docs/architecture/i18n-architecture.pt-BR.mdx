@@ -5,7 +5,7 @@ description: "Como os locales aparecem nas URLs, como os namespaces de traduçã
 
 ## Locales e URLs
 
-O SaaSy Land atende <RepositoryFact name="languages" /> locales, <RepositoryFact name="supportedLocales" />, com `en-US` como padrão. O locale padrão não tem prefixo (`/docs`); todos os outros usam a tag completa (`/pl-PL/docs`). O Worker redireciona com um `308` para a URL canônica os prefixos só de idioma e os do locale padrã O redirecionamento mantém a query string.o, como `/pl/docs` ou `/en-US/docs`, e a barra no final.
+O SaaSy Land atende <RepositoryFact name="languages" /> locales, <RepositoryFact name="supportedLocales" />, com `en-US` como padrão. O locale padrão não tem prefixo (`/docs`); todos os outros usam a tag completa (`/pl-PL/docs`). O Worker redireciona com um `308` para a URL canônica os prefixos só de idioma e os do locale padrão, como `/pl/docs` ou `/en-US/docs`, e a barra no final. O redirecionamento mantém a query string.
 
 `getCurrentLocale()` é isomórfica e lê o locale do caminho da URL nos dois lados, recorrendo a `en-US` quando o caminho não tem prefixo de locale. As URLs de `/api` e de funções de servidor nunca têm um, então no servidor ela retorna `en-US` para essas requisições. O Worker mantém o cookie de locale sincronizado com a URL da página, mas nenhum código escolhe um locale a partir do cookie. As funções de servidor que retornam conteúdo localizado recebem o locale como entrada, e os e-mails de autenticação o leem do `callbackURL` do fluxo. A confirmação da newsletter o recebe do `locale` que o formulário envia.
 
@@ -15,35 +15,41 @@ As traduções ficam em `messages/<locale>/<namespace>.json`. O nome do arquivo 
 
 ## Carregamento
 
-- **Namespaces raiz** (`common`, `components.*`, `errors*` e os rótulos `navigation.*` e `dashboard.*` das funcionalidades) são pré-carregados no `beforeLoad` da raiz.
-- **Rotas de página** declaram `const NAMESPACE = "pages.x"`, pré-carregam esse namespace no loader e o listam em `staticData.namespaces`.
-- **Rotas de layout** declaram `const NAMESPACES = [...] as const` e fazem o mesmo.
-- **`TranslationsProvider`** envolve o body do documento no shell raiz e é o único `IntlProvider` da aplicação. `usePageMessages` combina os namespaces raiz com os `staticData.namespaces` das rotas correspondentes e `usePageTimeZone` encontra o fuso horário da página, de modo que toda tela, inclusive as telas de erro, seja traduzida ([Providers](/docs/architecture/providers)).
+- **O `beforeLoad` da rota raiz** começa a carregar todos os namespaces da página sem esperar por eles, então os textos carregam junto com os dados dos loaders dela, e `head` espera por eles: `I18N.ROOT_NAMESPACES` (`common`, `components.*`, `errors*` e os rótulos `navigation.*` das funcionalidades) e os que as rotas correspondentes declaram em `staticData`. Nenhuma rota carrega os próprios textos, então um loader retorna apenas dados da página. Os layouts de `/app` e `/admin` acrescentam `I18N.SIGNED_IN_NAMESPACES`: os arquivos `dashboard.*` e os textos dos componentes que só uma página com login renderiza, que `ROOT_NAMESPACES` deixa de fora.
+- **Uma rota de página** declara o namespace dela, `staticData: { namespace: NAMESPACES.PAGES.ADMIN.ANALYTICS }`. O `metadata.title` e o `metadata.description` dele viram as tags de head, a menos que o loader retorne um `metadata` próprio.
+- **Uma rota de layout,** e uma página que precisa de mais de um namespace, lista em `staticData.sharedNamespaces` o que tudo abaixo dela usa.
+- **`TranslationsProvider`** envolve o body do documento no shell raiz e é o único `IntlProvider` da aplicação. Ele lê os namespaces das rotas correspondentes com `pageNamespaces`, pega as mensagens deles no cache de queries e encontra o fuso horário da página no contexto da rota, de modo que toda tela, inclusive as telas de erro, seja traduzida ([Providers](/docs/architecture/providers)).
 - **No navegador**, a primeira página lê as suas mensagens do cache de queries que o servidor envia com o HTML. `loadNamespace` importa `i18n.loaders.ts`, os loaders de todos os arquivos de mensagens, só quando uma navegação precisa de um namespace que o cache ainda não tem (veja [Desempenho](/docs/conventions/performance/entry-script#load-messages-when-a-page-needs-them)).
 - **No Worker**, `i18n.vite.ts` substitui esses loaders por um módulo por locale, então o Worker do deploy tem um arquivo de mensagens por locale em vez de um por namespace (veja [Desempenho](/docs/conventions/performance/worker#the-worker-loads-a-locales-messages-as-one-module)).
 - **Compiladas no build**: quando o Vite importa um arquivo `messages/<locale>/<namespace>.json`, em desenvolvimento, nos dois builds e no Vitest, `i18n.vite.ts` compila cada uma de suas mensagens com `compile` de `@eloqnt/icu-minify` e aponta `use-intl/format-message` para o build do use-intl que só formata, então as mensagens de uma página não precisam de um parser de ICU no navegador nem no Worker. Texto simples continua sendo uma string, e uma mensagem com argumentos ou tags vira um array. Por isso o código lê uma mensagem só pelo seu tradutor, nunca com `t.raw`, e `post-text.ts` compila o texto de um post do blog com o mesmo `compile` antes de formatá-lo, em tempo de execução, então a página inicial e o blog, que mostram esse texto, ainda carregam o parser.
-- **E-mails** carregam seu namespace no servidor com `loadNamespace`, dentro do caso de uso que os envia.
+- **E-mails** são renderizados por `sendEmail`, em `src/integrations/resend/resend.utils.ts`, que carrega o namespace do e-mail e envolve o template em um `IntlProvider`, então um template chama `useTranslations` como qualquer outro componente. O caso de uso traduz o assunto com `loadTranslator`.
 
 ## `src/integrations/use-intl`
 
-| Arquivo              | Exportações                                                                                                                                                               |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `i18n.config.ts`     | `LOCALE`, os nomes dos locales suportados, e `I18N`: `SUPPORTED_LOCALES`, `DEFAULT_LOCALE`, `COOKIE_NAME`, `DEFAULT_TIMEZONE`, `FORMATS`                                  |
-| `i18n.constants.ts`  | `MESSAGES_QUERY_KEY`, a primeira parte da chave de consulta de cada namespace; `X_DEFAULT_HREFLANG`, o valor `x-default` de `hreflang`                                    |
-| `i18n.loaders.ts`    | `MESSAGE_LOADERS`, que `loadNamespace` importa na primeira vez que carrega um namespace                                                                                   |
-| `i18n.messages.ts`   | `loadNamespace`, `loadPageMetadata`, `messagesQueryOptions`, `combineMessages`, `preloadNamespaces`, `ROOT_NAMESPACES`, `SIGNED_IN_NAMESPACES`, `keepMessagesCached`      |
-| `i18n.middleware.ts` | `resolveLocale` e `parseLocaleCookie`, usados pelo Worker para os redirecionamentos e para o cookie                                                                       |
-| `i18n.paths.ts`      | `localeOfPath`, `localeOfCallbackURL`, `localizePathname`, `localizeHref`, `deLocalizePathname`, `canonicalizePathname`, `localeLinks`, `isPagePath`, `isSupportedLocale` |
-| `i18n.tree.ts`       | `toNamespace`, `buildMessageTree`, `overlayMessages`                                                                                                                      |
-| `i18n.utils.ts`      | `getCurrentLocale`, `localizeUrl`, `deLocalizeUrl`, `LOCALE_REWRITE`                                                                                                      |
-| `i18n.vite.ts`       | `i18nVitePlugins`, com o qual cada build compila as mensagens e os builds do Worker carregam as mensagens de cada locale de um módulo                                     |
+| Arquivo              | Exportações                                                                                                                                                                                                                                                                |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `i18n.constants.ts`  | `I18N`: `SUPPORTED_LOCALE` e `SUPPORTED_LOCALES`, `DEFAULT_LOCALE`, `COOKIE_NAME`, `DEFAULT_TIMEZONE`, `FORMATS`, `ROOT_NAMESPACES`, `SIGNED_IN_NAMESPACES`, `LANDING_NAMESPACES`, `MESSAGES`, `CALLBACK_URL_PARAM`, `PATHNAME_REGEX`, `SUGGESTION` e `X_DEFAULT_HREFLANG` |
+| `i18n.namespaces.ts` | `NAMESPACES`, o nome de cada arquivo de mensagens, aninhado como os nomes: `NAMESPACES.PAGES.ADMIN.USERS` é `pages.admin.users`                                                                                                                                            |
+| `i18n.types.ts`      | `I18n`: os locales, os formatos e o que `useFormat` recebe                                                                                                                                                                                                                 |
+| `i18n.zod.ts`        | `i18nZodSchemas`, que compila as mensagens de um arquivo à medida que as lê                                                                                                                                                                                                |
+| `i18n.format.ts`     | `formatterFor`, o formatador de um locale para código fora do React                                                                                                                                                                                                        |
+| `i18n.loaders.ts`    | `MESSAGE_LOADERS`, que `loadNamespace` importa na primeira vez que carrega um namespace                                                                                                                                                                                    |
+| `i18n.locale.ts`     | `getCurrentLocale`, `localizeUrl`, `deLocalizeUrl`, `localeRewrite`                                                                                                                                                                                                        |
+| `i18n.messages.ts`   | `loadNamespace` e `loadTranslator` para o servidor, `messagesQuery`, `preloadNamespaces` e `cachedTranslator` para o cache de queries, `pageNamespaces` e `combineMessages`                                                                                                |
+| `i18n.middleware.ts` | `resolveLocale` e `parseLocaleCookie`, usados pelo Worker para os redirecionamentos e para o cookie                                                                                                                                                                        |
+| `i18n.paths.ts`      | `localeOfPath`, `localeOfCallbackURL`, `localizePathname`, `localizeHref`, `deLocalizePathname`, `canonicalizePathname`, `localeLinks`, `isPagePath`, `isSupportedLocale`                                                                                                  |
+| `i18n.vite.ts`       | `i18nVitePlugins`, com o qual cada build compila as mensagens e os builds do Worker carregam as mensagens de cada locale de um módulo                                                                                                                                      |
+
+## Datas, valores e números
+
+Um componente formata toda data, valor, número e lista com `const format = useFormat()` de `src/hooks/intl/use-format.ts`: `format.date({ value: placedAt })`, `format.currency({ amount, currency })`, `format.number(share, I18N.FORMATS.number.percent)`. Ele se baseia no formatador do use-intl, que usa o `Intl` do navegador e do Worker. Uma aparência diferente da usual é um formato nomeado de `I18N.FORMATS`, nunca escrito como texto ou como opções na chamada, então o mesmo tipo de valor tem a mesma cara em todo lugar. As datas viajam como strings ISO, do banco de dados até a página. Código fora do React, como um feed, chama `formatterFor(locale)`. A regra de lint `code-style/one-formatter` recusa qualquer outra forma.
 
 ## Links
 
-Os links do router não precisam de tratamento de locale: `<Link to={ROUTES.AUTH.SIGN_IN}>` recebe o prefixo pelo `rewrite` do router. Uma URL bruta no locale atual, como um `callbackURL` do Better Auth, também vem do router, que aplica o mesmo rewrite e serializa os parâmetros de busca (`useAuthRedirect` em `src/hooks/use-auth-redirect.ts`):
+Os links do router não precisam de tratamento de locale: `<Link to={ROUTES.AUTH.SIGN_IN}>` recebe o prefixo pelo `rewrite` do router. Uma URL bruta no locale atual, como um `callbackURL` do Better Auth, também vem do router, que aplica o mesmo rewrite e serializa os parâmetros de busca (`useAuthRedirect` em `src/hooks/auth/use-auth-redirect.ts`):
 
-```ts title="src/hooks/use-auth-redirect.ts"
-const hrefWithRedirect = (page: AuthPage): string => router.buildLocation({ search: { redirect }, to: page }).publicHref
+```ts title="src/hooks/auth/use-auth-redirect.ts"
+router.buildLocation({ search: { redirect }, to: page }).publicHref
 ```
 
 `localizePathname({ locale, pathname })` monta uma URL para um locale específico: os links do seletor de idioma e os links em e-mails, que o servidor monta sem router. `localizeHref({ href, locale })` faz o mesmo para um link que pode ter query ou fragmento e os mantém depois do caminho localizado; os links do MDX e os links do React Aria o usam.

@@ -3,10 +3,10 @@ import type { JSX } from "react"
 import { Send } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { NEWSLETTER_ISSUE_STATUS } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
+import { NEWSLETTER_ISSUE } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 import type { NewsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.types"
 
-import { useNewsletterSending } from "~/src/hooks/use-newsletter-sending"
+import { useNewsletterSending } from "~/src/hooks/admin/use-newsletter-sending"
 
 import { DropdownMenuItem } from "~/src/presentation/components/shadcn/dropdown-menu"
 
@@ -16,7 +16,7 @@ export const NewsletterIssueActions = ({ issue }: { readonly issue: NewsletterIs
   const t = useTranslations("pages.admin.newsletter.issues")
   const sending = useNewsletterSending()
 
-  if (issue.status === NEWSLETTER_ISSUE_STATUS.SENT) {
+  if (issue.status === NEWSLETTER_ISSUE.STATUS.SENT) {
     return
   }
 

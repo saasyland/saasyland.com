@@ -3,24 +3,29 @@ import { accessSync, existsSync, globSync, readFileSync, readdirSync, statSync }
 import { dirname, join, relative, resolve } from "node:path"
 import process from "node:process"
 import { type ESTree, Visitor, parseSync } from "vite/rolldown/utils"
-import * as zod from "zod"
+import type * as zod from "zod"
 
 import { readWorker } from "~/src/integrations/cloudflare-workers/workers.config"
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { localeLinks, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
-import { BYTES_PER_KILOBYTE, BYTES_PER_MEBIBYTE } from "~/src/modules/_core/constants/file-size"
-import { PAGE_HTML_MAX_KILOBYTES, WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "~/src/modules/_core/constants/performance"
-import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD } from "~/src/modules/_core/constants/preload"
-import { BUILD_FILES_DIRECTORY } from "~/src/modules/_core/constants/static-files"
+import { BUILD } from "~/src/modules/_core/constants/build"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
+import { FILE_SIZE } from "~/src/modules/_core/constants/file-size"
+import { PERFORMANCE } from "~/src/modules/_core/constants/performance"
+import { PRELOAD } from "~/src/modules/_core/constants/preload"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
+import type { Performance } from "~/src/modules/_core/types/performance"
+import { buildZodSchemas } from "~/src/modules/_core/zod/build"
 
 import { listPrerenderedPages } from "~/src/lib/build/build-output"
-import { closureOf } from "~/src/lib/build/import-closure"
-import { type PageBudgetReport, describeBudgets, verifyPageBudgets } from "~/src/lib/build/page-budgets"
+import { describeBudgets, verifyPageBudgets } from "~/src/lib/build/page-budgets"
 import { verifyContent } from "~/src/lib/build/verify-content"
 import { verifyWorkerPages } from "~/src/lib/build/verify-worker-pages"
+import { totalOf } from "~/src/lib/collections/total"
 import { runProgramAsync, scriptArguments } from "~/src/lib/programs/executables"
+import { closureOf } from "~/src/lib/programs/import-closure"
 
 import { REQUEST_RENDERED_ROUTES, ROUTES } from "~/src/routes"
 
@@ -29,14 +34,13 @@ const ROUTE_TREE_MODULE = "// src/routeTree.gen.ts"
 const CONTENT_MODULE =
   /^\/\/ (?:content\/(?:blog|docs)\/.+\.mdx|\\0virtual:changelog-pages\/.+\.mdx|\\0virtual:content-indexes\/docs-pages-[\w-]+)$/mu
 const TEST_WORKER_MODULE = /^\/\/ (?:e2e|src\/lib\/testing)\//mu
-export const BOOT_CLOSURE_MAX_BYTES = 1_600_000
 const HEAVY_PACKAGE_MODULE = /^\/\/ node_modules\/(?:\.bun\/[^/\n]+\/node_modules\/)?(?<name>drizzle-orm|resend)\//gmu
 const CLIENT_ENTRY_SCRIPT = new RegExp(
-  String.raw`<script\b(?=[^>]*\btype="module")(?=[^>]*\bsrc="/(?<entry>${BUILD_FILES_DIRECTORY}/[^"]+)")[^>]*>`,
+  String.raw`<script\b(?=[^>]*\btype="module")(?=[^>]*\bsrc="/(?<entry>${STATIC_FILES.DIRECTORY.BUILD}/[^"]+)")[^>]*>`,
   "u",
 )
-const MODULE_PRELOAD_HINT = new RegExp(String.raw`<link\b(?=[^>]*\brel="${MODULE_PRELOAD}")[^>]*>`, "gu")
-const ENTRY_HINT_PRIORITY = new RegExp(String.raw`\bfetchpriority="${ENTRY_PRELOAD_PRIORITY}"`, "iu")
+const MODULE_PRELOAD_HINT = new RegExp(String.raw`<link\b(?=[^>]*\brel="${PRELOAD.MODULE_PRELOAD}")[^>]*>`, "gu")
+const ENTRY_HINT_PRIORITY = new RegExp(String.raw`\bfetchpriority="${PRELOAD.ENTRY_PRIORITY}"`, "iu")
 const CANONICAL_HREF = /\bhref="(?<url>[^"]+)"/u
 const PAGE_MESSAGES_LOADER = /messages\/[^/"`]+\/pages\.[^/"`]+\.json/u
 const CHECKOUT_EMBED = /polar-loader-spinner/u
@@ -48,28 +52,13 @@ const LAZY_REPOSITORY_TABLES = [
 const POST_EDITOR = /mdxeditor-root-contenteditable/u
 const SERVER_ONLY_MODULE = "cloudflare:workers"
 
-export const LOCALIZED_PAGES = [
-  ROUTES.HOME,
-  ROUTES.PRIVACY,
-  ROUTES.TERMS,
-  ROUTES.REFUNDS,
-  ROUTES.LICENCE,
-  ROUTES.AFFILIATES,
-  ROUTES.OPEN_SOURCE,
-  ROUTES.TANSTACK_START,
-]
 const LOCALE_ALIASES = [...I18N.SUPPORTED_LOCALES.map((locale) => `/${new Intl.Locale(locale).language}`), `/${I18N.DEFAULT_LOCALE}`]
 
 const SEO_LINKS = localeLinks({ origin: "", pathname: ROUTES.HOME })
 const CANONICAL_LINKS = SEO_LINKS.filter(({ rel }) => rel === "canonical").length
 const ALTERNATE_LINKS = SEO_LINKS.filter(({ rel }) => rel === "alternate").length
 
-const environmentSchema = zod.enum([ENVIRONMENT.PREVIEW, ENVIRONMENT.PRODUCTION, ENVIRONMENT.TEST])
-const workerManifestSchema = zod.object({ mainModule: zod.string() })
-
-export const IMPORT_KIND = { DYNAMIC: "dynamic-import", STATIC: "import-statement" } as const
-
-type ImportKind = (typeof IMPORT_KIND)[keyof typeof IMPORT_KIND]
+type ImportKind = (typeof BUILD.IMPORT_KIND)[keyof typeof BUILD.IMPORT_KIND]
 
 interface ImportRecord {
   readonly kind: ImportKind
@@ -81,7 +70,7 @@ type Scans = Map<string, readonly ImportRecord[]>
 interface Build {
   readonly assets: string
   readonly client: string
-  readonly environment: zod.infer<typeof environmentSchema>
+  readonly environment: zod.infer<typeof buildZodSchemas.environment>
   readonly root: string
   readonly scans: Scans
   readonly server: string
@@ -126,7 +115,7 @@ export const scanImports = ({ code, file }: { code: string; file: string }): Imp
   const expressions: ImportRecord[] = []
   const statement = ({ source }: { source: ESTree.StringLiteral | null }): void => {
     if (source) {
-      statements.push({ kind: IMPORT_KIND.STATIC, path: source.value })
+      statements.push({ kind: BUILD.IMPORT_KIND.STATIC, path: source.value })
     }
   }
 
@@ -136,7 +125,7 @@ export const scanImports = ({ code, file }: { code: string; file: string }): Imp
     ImportDeclaration: statement,
 
     ImportExpression: ({ source }) => {
-      expressions.push(...staticSpecifiers(source).map((path) => ({ kind: IMPORT_KIND.DYNAMIC, path })))
+      expressions.push(...staticSpecifiers(source).map((path) => ({ kind: BUILD.IMPORT_KIND.DYNAMIC, path })))
     },
   }).visit(program)
 
@@ -157,13 +146,13 @@ const relativeImportsOf = ({ file, kind, scans }: { file: string; kind: ImportKi
     .map(({ path }) => resolve(dirname(file), path))
 
 const staticImportsOf = ({ file, scans }: { file: string; scans: Scans }): string[] =>
-  relativeImportsOf({ file, kind: IMPORT_KIND.STATIC, scans })
+  relativeImportsOf({ file, kind: BUILD.IMPORT_KIND.STATIC, scans })
 
 const staticClosureOf = ({ entry, scans }: { entry: string; scans: Scans }): string[] => [
   ...closureOf({ entries: [entry], importsOf: (file) => staticImportsOf({ file, scans }) }),
 ]
 
-const bytesOf = (files: readonly string[]): number => files.reduce((total, file) => total + statSync(file).size, 0)
+const bytesOf = (files: readonly string[]): number => totalOf({ rows: files, value: (file) => statSync(file).size })
 
 const verifyBuildOutput = async ({ environment, root }: Pick<Build, "environment" | "root">): Promise<string> => {
   const { rootConfig, workers } = await readBuildOutput(root)
@@ -173,13 +162,13 @@ const verifyBuildOutput = async ({ environment, root }: Pick<Build, "environment
   }
 
   if (workers.default.config.name === readWorker(environment).name) {
-    return workerManifestSchema.parse(workers.default.config.manifest).mainModule
+    return buildZodSchemas.workerManifest.parse(workers.default.config.manifest).mainModule
   }
 
   throw new Error(`The Worker build is ${workers.default.config.name}, not the ${environment} Worker`)
 }
 
-const localizedPageProblems = ({ html, locale, localized }: { html: string; locale: SupportedLocale; localized: string }): string[] => {
+const localizedPageProblems = ({ html, locale, localized }: { html: string; locale: I18n["locale"]; localized: string }): string[] => {
   const links = [...html.matchAll(/<link\b[^>]*>/gu)].map(([tag]) => tag)
   const canonical = links.filter((tag) => /\brel="canonical"/u.test(tag))
   const alternates = links.filter((tag) => /\brel="alternate"/u.test(tag) && /\bhref[Ll]ang=/u.test(tag))
@@ -201,7 +190,7 @@ const verifyLocalizedPages = ({ client }: Build): void => {
   accessSync(join(client, "index.html"))
 
   const problems = I18N.SUPPORTED_LOCALES.flatMap((locale) =>
-    LOCALIZED_PAGES.map((pathname) => ({ locale, localized: localizePathname({ locale, pathname }) })),
+    BUILD.LOCALIZED_PAGES.map((pathname) => ({ locale, localized: localizePathname({ locale, pathname }) })),
   ).flatMap(({ locale, localized }) =>
     localizedPageProblems({ html: readFileSync(join(client, localized, "index.html"), "utf8"), locale, localized }),
   )
@@ -236,13 +225,13 @@ const heaviestPageOf = ({ client }: Build): PageSize | undefined => {
   const pageSizes = listPrerenderedPages(client)
     .map((page) => ({ bytes: statSync(join(client, page)).size, page }))
     .toSorted((first, second) => second.bytes - first.bytes)
-  const heavyPages = pageSizes.filter(({ bytes }) => bytes > PAGE_HTML_MAX_KILOBYTES * BYTES_PER_KILOBYTE)
+  const heavyPages = pageSizes.filter(({ bytes }) => bytes > PERFORMANCE.PAGE.HTML_MAX_KILOBYTES * FILE_SIZE.BYTES_PER_KILOBYTE)
 
   refuseAny({
     found: heavyPages.map(({ bytes, page }) => `${page} (${bytes} bytes)`),
 
     message: (pages) =>
-      `Prerendered pages with more HTML than PAGE_HTML_MAX_KILOBYTES: ${pages}; style a repeated element from its container or paginate the list that grows`,
+      `Prerendered pages with more HTML than PERFORMANCE.PAGE.HTML_MAX_KILOBYTES: ${pages}; style a repeated element from its container or paginate the list that grows`,
   })
 
   const [heaviestPage] = pageSizes
@@ -267,9 +256,9 @@ const verifyEntryHints = ({ client }: Build): void => {
 
 const clientEntryOf = ({ client, root }: Build): string => {
   const index = join(client, "index.html")
-  const clientEntry = CLIENT_ENTRY_SCRIPT.exec(readFileSync(index, "utf8"))?.groups?.["entry"] ?? ""
+  const clientEntry = CLIENT_ENTRY_SCRIPT.exec(readFileSync(index, "utf8"))?.groups?.["entry"]
 
-  if (clientEntry !== "") {
+  if (clientEntry) {
     return resolve(client, clientEntry)
   }
 
@@ -289,7 +278,7 @@ interface ClientAssets {
 const verifyCheckoutEmbed = ({ build: { root, scans }, clientAssets, entry, staticallyImported }: ClientAssets): void => {
   const checkoutEmbeds = holdersOf({ files: clientAssets, pattern: CHECKOUT_EMBED })
   const [checkoutEmbed = ""] = checkoutEmbeds
-  const lazilyImported = new Set(clientAssets.flatMap((file) => relativeImportsOf({ file, kind: IMPORT_KIND.DYNAMIC, scans })))
+  const lazilyImported = new Set(clientAssets.flatMap((file) => relativeImportsOf({ file, kind: BUILD.IMPORT_KIND.DYNAMIC, scans })))
 
   if (checkoutEmbeds.length !== 1) {
     throw new Error(`Expected Polar's checkout embed in one client asset, found it in ${checkoutEmbeds.length}`)
@@ -308,13 +297,16 @@ const verifyCheckoutEmbed = ({ build: { root, scans }, clientAssets, entry, stat
   throw new Error(`No client asset imports Polar's checkout embed in ${relative(root, checkoutEmbed)} when a checkout starts`)
 }
 
-interface LazyTables extends Pick<ClientAssets, "clientAssets"> {
+const verifyLazyTables = ({
+  clientAssets,
+  eagerFiles,
+  lazyTable: { marker, module },
+  root,
+}: Pick<ClientAssets, "clientAssets"> & {
   readonly eagerFiles: ReadonlySet<string>
   readonly lazyTable: (typeof LAZY_REPOSITORY_TABLES)[number]
   readonly root: string
-}
-
-const verifyLazyTables = ({ clientAssets, eagerFiles, lazyTable: { marker, module }, root }: LazyTables): void => {
+}): void => {
   const holders = holdersOf({ files: clientAssets, pattern: marker })
   const shared = holders.filter((file) => eagerFiles.has(file)).map((file) => relative(root, file))
 
@@ -409,7 +401,7 @@ const applicationEntryOf = ({
   mainModule: string
   serverChunks: readonly string[]
 }): string => {
-  if (build.environment === ENVIRONMENT.TEST) {
+  if (build.environment === ENVIRONMENT.NAME.TEST) {
     return chunkOf({ ...build, module: WORKER_ENTRY_MODULE, serverChunks })
   }
 
@@ -433,7 +425,7 @@ const verifyBootClosure = ({ entry, scans, serverChunks }: { entry: string; scan
     message: (packages) => `The Worker loads ${packages} on every cold start; import it where a request needs it`,
   })
 
-  if (bootBytes > BOOT_CLOSURE_MAX_BYTES) {
+  if (bootBytes > PERFORMANCE.BOOT_CLOSURE_MAX_BYTES) {
     throw new Error(`The Worker loads ${bootBytes} bytes on every cold start, more than BOOT_CLOSURE_MAX_BYTES`)
   }
 
@@ -456,12 +448,12 @@ const verifyWorkerModules = ({
 
   const testChunks = holdersOf({ files: serverChunks, pattern: TEST_WORKER_MODULE })
 
-  if (environment === ENVIRONMENT.TEST && testChunks.length === 0) {
+  if (environment === ENVIRONMENT.NAME.TEST && testChunks.length === 0) {
     throw new Error("The test Worker holds no module from e2e/ or src/lib/testing/, so this check no longer recognises one")
   }
 
   refuseAny({
-    found: environment === ENVIRONMENT.TEST ? [] : testChunks.map((file) => relative(root, file)),
+    found: environment === ENVIRONMENT.NAME.TEST ? [] : testChunks.map((file) => relative(root, file)),
 
     message: (files) =>
       `The ${environment} Worker holds test doubles or /__test/ endpoints in ${files}; only the test Worker may import e2e/ or src/lib/testing/`,
@@ -473,16 +465,16 @@ const verifyWorkerModules = ({
 const verifyWorkerSize = (serverChunks: readonly string[]): number => {
   const serverBytes = bytesOf(serverChunks)
 
-  if (serverChunks.length > WORKER_MAX_FILES || serverBytes > WORKER_MAX_MEBIBYTES * BYTES_PER_MEBIBYTE) {
+  if (serverChunks.length > PERFORMANCE.WORKER.MAX_FILES || serverBytes > PERFORMANCE.WORKER.MAX_MEBIBYTES * FILE_SIZE.BYTES_PER_MEBIBYTE) {
     throw new Error(
-      `The deployed Worker has ${serverChunks.length} files and ${serverBytes} bytes, more than WORKER_MAX_FILES or WORKER_MAX_MEBIBYTES; a new isolate holds the source of every module of the Worker`,
+      `The deployed Worker has ${serverChunks.length} files and ${serverBytes} bytes, more than PERFORMANCE.WORKER.MAX_FILES or PERFORMANCE.WORKER.MAX_MEBIBYTES; a new isolate holds the source of every module of the Worker`,
     )
   }
 
   return serverBytes
 }
 
-const verifyPrerenderedPages = (build: Build): { budgetedPages: PageBudgetReport; heaviestPage: PageSize | undefined } => {
+const verifyPrerenderedPages = (build: Build): { budgetedPages: Performance["budgetReport"]; heaviestPage: PageSize | undefined } => {
   verifyLocalizedPages(build)
   verifyPrerenderedRoutes(build)
 
@@ -495,10 +487,10 @@ const verifyPrerenderedPages = (build: Build): { budgetedPages: PageBudgetReport
 
 export const verifyBuild = async (root = process.cwd()): Promise<void> => {
   const [environmentArgument] = scriptArguments()
-  const environment = environmentSchema.parse(environmentArgument)
+  const environment = buildZodSchemas.environment.parse(environmentArgument)
   const client = getWorkerAssetsDir(root)
   const build: Build = {
-    assets: join(client, BUILD_FILES_DIRECTORY),
+    assets: join(client, STATIC_FILES.DIRECTORY.BUILD),
     client,
     environment,
     root,
@@ -523,7 +515,7 @@ export const verifyBuild = async (root = process.cwd()): Promise<void> => {
   const routeTree = chunkOf({ ...build, module: ROUTE_TREE_MODULE, serverChunks })
   const routeTreeBytes = bytesOf(staticClosureOf({ entry: routeTree, scans: build.scans }))
 
-  await Promise.all([verifyContent(build), verifyWorkerPages({ environment, mainModule, root })])
+  await Array.fromAsync([verifyContent, verifyWorkerPages], (verify) => verify({ ...build, mainModule }))
 
   process.stdout.write(
     `Verified the ${environment} Worker deployment config, prerendered locales and content pages, one entry script hint per prerendered page, fonts, client assets, an entry script without the page messages or the repository tables, Polar's checkout embed loaded only when a checkout starts, the ${bootBytes} bytes the Worker loads on a cold start, the ${routeTreeBytes} bytes of the route tree, a heaviest prerendered page of ${heaviestPage?.bytes} bytes in ${heaviestPage?.page}, ${budgetedPages.pages} prerendered pages within the budgets of their kind (${describeBudgets(budgetedPages)}), a Worker of ${serverChunks.length} files and ${serverBytes} bytes without any docs or blog content or docs page records, ${testChunks} of them with test doubles or /__test/ endpoints, and one docs search index per locale with every docs page of that locale.\n`,

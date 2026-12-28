@@ -6,7 +6,7 @@ metaDescription: "Eine TanStack-Start-App internationalisieren: Locale-URLs per 
 excerpt: "TanStack Start bringt keine eigene i18n-Schicht mit, also setzt jede App sie aus den Bausteinen des Routers und einer Nachrichtenbibliothek zusammen. Dieser Leitfaden zeigt ein produktionsreifes, mehrsprachiges Setup: das URL-Schema und warum die Standard-Locale kein Präfix hat, Router-Rewrites statt eines Locale-Parameters in jeder Route, Nachrichten, die pro Route geladen und mit dem HTML geschickt werden, Datumsangaben und Zeitzonen ohne Hydration-Mismatches, hreflang und die Sitemap sowie die CI-Prüfungen, die scheitern, wenn eine Übersetzung fehlt."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-20
+updated: 2026-12-28
 image: /images/blog/tanstack-start-i18n.webp
 imageAlt: "Ein cyanfarbenes Quadrat links ist durch drei Linien mit einem Block aus neun weißen Quadraten rechts verbunden, drei Reihen zu je drei."
 tags:
@@ -86,7 +86,7 @@ _Zuletzt geprüft am 4. Dezember 2026. Was TanStack Router und Google empfehlen,
 
 ## Die kurze Antwort
 
-TanStack Start hat keine eigene i18n-Schicht, also baust du sie aus vier Teilen. **URLs:** Gib jeder Locale ihre eigene URL, die Standard-Locale ohne Präfix und jede andere Locale unter ihrem vollständigen Tag (`/pl-PL/docs`), und leite jede andere Schreibweise auf diese kanonische URL um. **Routing:** Halte deine Routen frei von Locales und gib dem Router ein `rewrite`, das das Präfix auf dem Hinweg entfernt und auf dem Rückweg ergänzt, sodass jeder `<Link>` bleibt, wie er ist. **Nachrichten:** Teile sie in einen Namespace pro Seite auf, lade den Namespace einer Seite in ihrem Loader und lass den Query-Cache die Nachrichten mit dem HTML in den Browser tragen. **Garantien:** Setz `lang` auf `<html>`, formatiere Datumsangaben in einer Zeitzone, die Server und Browser teilen, gib hreflang-Alternativen im Head und in der Sitemap aus und lass die CI bei einem fehlenden Key, einer kaputten Nachricht und einer unübersetzten Seite scheitern. Leite nicht anhand der Browsersprache weiter: Google empfiehlt eigene URLs und rät davon ab.
+TanStack Start hat keine eigene i18n-Schicht, also baust du sie aus vier Teilen. **URLs:** Gib jeder Locale ihre eigene URL, die Standard-Locale ohne Präfix und jede andere Locale unter ihrem vollständigen Tag (`/pl-PL/docs`), und leite jede andere Schreibweise auf diese kanonische URL um. **Routing:** Halte deine Routen frei von Locales und gib dem Router ein `rewrite`, das das Präfix auf dem Hinweg entfernt und auf dem Rückweg ergänzt, sodass jeder `<Link>` bleibt, wie er ist. **Nachrichten:** Teile sie in einen Namespace pro Seite auf, lass jede Route ihren eigenen nennen, lade ihn zu Beginn der Navigation und lass den Query-Cache die Nachrichten mit dem HTML in den Browser tragen. **Garantien:** Setz `lang` auf `<html>`, formatiere Datumsangaben in einer Zeitzone, die Server und Browser teilen, gib hreflang-Alternativen im Head und in der Sitemap aus und lass die CI bei einem fehlenden Key, einer kaputten Nachricht und einer unübersetzten Seite scheitern. Leite nicht anhand der Browsersprache weiter: Google empfiehlt eigene URLs und rät davon ab.
 
 ## Was TanStack Start dir gibt und was es dir überlässt
 
@@ -124,14 +124,14 @@ Zwei Entscheidungen bleiben.
 
 Du kannst jeder Route `{-$locale}` hinzufügen, oder du lässt die Routen in Ruhe und den Router zwischen der URL im Browser und der URL übersetzen, die die Routen sehen. saasyland.com macht das Zweite. Der Routenbaum ist ohne Locales geschrieben, und das Rewrite entfernt das Präfix auf dem Hinweg und ergänzt auf dem Rückweg die aktuelle Locale:
 
-```ts title="src/integrations/use-intl/i18n.utils.ts"
-export const LOCALE_REWRITE: LocationRewrite = {
+```ts title="src/integrations/use-intl/i18n.locale.ts"
+export const localeRewrite: LocationRewrite = {
   input: ({ url }) => deLocalizeUrl(url),
   output: ({ url }) => localizeUrl(url),
 }
 ```
 
-Der Router bekommt es als `rewrite: LOCALE_REWRITE` in `createRouter`. Die Folgen sind es, die den Ansatz lohnenswert machen:
+Der Router bekommt es als `rewrite: localeRewrite` in `createRouter`. Die Folgen sind es, die den Ansatz lohnenswert machen:
 
 - **Keine Routendatei erwähnt eine Locale.** `/pl-PL/docs` und `/docs` passen auf dieselbe Route.
 - **Links brauchen keine Locale-Behandlung.** `<Link to={ROUTES.AUTH.SIGN_IN}>` erhält das Präfix über das Rewrite, sodass eine Seite auf Polnisch auf polnische Seiten verlinkt, ohne irgendetwas weiterzugeben.
@@ -139,10 +139,10 @@ Der Router bekommt es als `rewrite: LOCALE_REWRITE` in `createRouter`. Die Folge
 
 Der optionale Parameter passt besser, wenn Routen die Locale für Daten brauchen, etwa um Inhalte pro Locale in einem Loader zu laden, und du sie typisiert in den Parametern der Route haben willst. Mit einem Rewrite liest du sie stattdessen aus der URL, über eine einzige isomorphe Funktion:
 
-```ts title="src/integrations/use-intl/i18n.utils.ts"
+```ts title="src/integrations/use-intl/i18n.locale.ts"
 export const getCurrentLocale = createIsomorphicFn()
-  .server((): SupportedLocale => localeOfPath(new URL(getRequest().url).pathname))
-  .client((): SupportedLocale => localeOfPath(globalThis.location.pathname))
+  .server((): I18n["locale"] => localeOfPath(new URL(getRequest().url).pathname))
+  .client((): I18n["locale"] => localeOfPath(globalThis.location.pathname))
 ```
 
 Der Server liest die URL des Requests, der Browser liest `location`, und beide fallen bei einem Pfad ohne Präfix auf die Standard-Locale zurück. Es gibt eine einzige Quelle der Wahrheit, die URL, und keinen Zustand, den du synchron halten musst.
@@ -152,9 +152,7 @@ Der Server liest die URL des Requests, der Browser liest `location`, und beide f
 Kanonische Weiterleitungen müssen passieren, bevor die Seite gerendert wird, also gehören sie in den Einstiegspunkt des Servers und nicht in eine Route. Auf saasyland.com ruft der Cloudflare Worker für jeden `GET`- und `HEAD`-Request `resolveLocale` auf:
 
 ```ts title="src/integrations/use-intl/i18n.middleware.ts"
-export const resolveLocale = (
-  request: Request,
-): { readonly redirect?: Response; readonly setCookie?: { readonly name: string; readonly value: string } } => {
+export const resolveLocale = (request: Request): { readonly redirect?: Response; readonly setCookie?: Http["cookie"] } => {
   const url = new URL(request.url)
   const { pathname } = url
 
@@ -164,7 +162,7 @@ export const resolveLocale = (
   if (isPage && canonical !== pathname) {
     url.pathname = canonical
 
-    return { redirect: Response.redirect(url.href, HTTP_STATUS.PERMANENT_REDIRECT) }
+    return { redirect: Response.redirect(url.href, HTTP.STATUS.PERMANENT_REDIRECT) }
   }
 
   const urlLocale = localeOfPath(pathname)
@@ -184,60 +182,58 @@ Drei Details sind Absicht. Die Funktion läuft nur für `GET`- und `HEAD`-Reques
 
 ## Nachrichten pro Route laden und mit dem HTML schicken
 
-Ein SaaS hat viel Text, und jede Nachricht jeder Seite an jeden Besucher zu schicken, verschwendet in jeder Sprache Bytes. saasyland.com teilt Nachrichten in Namespaces auf, eine JSON-Datei pro Namespace und Locale: `messages/pl-PL/pages.admin.users.json`, `messages/de-DE/emails.verify-email.json`, `messages/ja-JP/common.json`. Gemeinsame Namespaces wie `common`, die Nachrichten der Komponenten und die Beschriftungen der Navigation werden in der Root geladen. Jede Seite lädt ihren eigenen in ihrem Loader, neben ihren Daten und Metadaten:
+Ein SaaS hat viel Text, und jede Nachricht jeder Seite an jeden Besucher zu schicken, verschwendet in jeder Sprache Bytes. saasyland.com teilt Nachrichten in Namespaces auf, eine JSON-Datei pro Namespace und Locale: `messages/pl-PL/pages.admin.users.json`, `messages/de-DE/emails.verify-email.json`, `messages/ja-JP/common.json`. Gemeinsame Namespaces wie `common`, die Nachrichten der Komponenten und die Beschriftungen der Navigation werden in der Root geladen. Jede Seite nennt ihren eigenen in ihrer Route, und die Root-Route beginnt, ihn zu laden, bevor der Loader der Seite läuft, sodass der Loader nur die Daten der Seite holt:
 
 ```tsx title="src/routes/admin.courses.index.tsx"
-const NAMESPACE = "pages.admin.courses"
-
 export const Route = createFileRoute("/admin/courses/")({
   component: CoursesPage,
 
   loader: async ({ context }) => {
-    const locale = getCurrentLocale()
     const pageSize = dataGridPageSize(COURSE_GRID_ID)
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      context.queryClient.query({ ...getCoursesPageQuery({ pageSize }), staleTime: "static" }),
-    ])
-
-    return { locale, metadata }
+    await context.queryClient.query({ ...getCoursesPageQuery({ pageSize }), staleTime: "static" })
   },
+
+  head: pageHead,
+  pendingComponent: AdminCoursesPending,
+  staticData: { namespace: NAMESPACES.PAGES.ADMIN.COURSES.INDEX },
+})
 ```
 
 Drei Teile sorgen dafür, dass das funktioniert:
 
 - **Nachrichten sind Queries.** `preloadNamespaces` legt jeden Namespace in den Cache von TanStack Query, mit Locale und Namespace als Schlüssel und nie veraltet. Beim Server-Rendering wandert der Cache mit dem HTML in den Browser, sodass die erste Seite keinen Request für ihre Nachrichten braucht. Bei einer späteren Navigation holt das Preloading des Routers den Namespace der nächsten Seite, bevor der Klick ankommt.
-- **Die Route deklariert, was sie nutzt.** `staticData: { namespaces: [NAMESPACE] }` sagt dem Provider, welche Namespaces die passenden Routen brauchen.
+- **Die Route deklariert, was sie nutzt.** `namespace` in `staticData` nennt die Texte der Seite, und `sharedNamespaces` die, die ein Layout mit den Seiten darunter teilt. Die Root-Route lädt die Namespaces jeder passenden Route, und der Provider liest dieselbe Liste.
 - **Ein einziger Provider führt sie zusammen.** Der Übersetzungs-Provider sammelt die Root-Namespaces und die Namespaces jeder passenden Route und gibt use-intl einen einzigen Nachrichtenbaum:
 
 ```tsx title="src/providers/translations-provider.tsx"
 export const TranslationsProvider = ({ children }: PropsWithChildren): JSX.Element => {
-  const messages = usePageMessages()
-  const timeZone = usePageTimeZone()
+  const messages = useNamespaceMessages(useMatches({ select: pageNamespaces, structuralSharing: true }))
+  const signedInTimeZone = useMatches({ select: (matches) => matches.map(({ context }) => context.timeZone).find(Boolean) })
 
   return (
-    <IntlProvider formats={I18N.FORMATS} locale={getCurrentLocale()} messages={messages} timeZone={timeZone}>
+    <IntlProvider
+      formats={I18N.FORMATS}
+      locale={getCurrentLocale()}
+      messages={messages}
+      timeZone={signedInTimeZone ?? I18N.DEFAULT_TIMEZONE}
+    >
       {children}
     </IntlProvider>
   )
 }
 ```
 
-`usePageMessages` liest die Nachrichten mit dem Hook unten aus dem Cache. Eine Komponente, deren Nachrichten nur einzelne Seiten brauchen, ruft diesen Hook selbst auf, sodass die anderen Seiten sie nie laden:
+Der Provider liest die Nachrichten mit dem Hook unten aus dem Cache. Eine Komponente, deren Nachrichten nur einzelne Seiten brauchen, ruft diesen Hook selbst auf, sodass die anderen Seiten sie nie laden:
 
-```ts title="src/hooks/use-namespace-messages.ts"
+```ts title="src/hooks/intl/use-namespace-messages.ts"
 export const useNamespaceMessages = (namespaces: readonly string[]) => {
   const locale = getCurrentLocale()
 
-  return useSuspenseQueries({
-    combine: combineMessages,
-    queries: namespaces.map((namespace) => messagesQueryOptions({ locale, namespace })),
-  })
+  return useSuspenseQueries({ combine, queries: namespaces.map((namespace) => messagesQuery({ locale, namespace })) })
 }
 ```
 
-Die Loader aller Nachrichtendateien kommen aus einem einzigen `import.meta.glob` und werden erst importiert, wenn eine Navigation einen Namespace braucht, der noch nicht im Cache liegt, sodass das Bundle keine Nachrichten enthält, bis eine Seite danach fragt. Jeder Seiten-Namespace beginnt mit seinem eigenen `metadata.title` und `metadata.description`, aus denen der Loader den übersetzten `<title>` und die Beschreibung der Seite macht. Vite kompiliert außerdem jede Nachricht mit `@eloqnt/icu-minify`, sobald es die Datei importiert, und use-intl formatiert die kompilierten Nachrichten mit seinem reinen Formatier-Build (`format-only`), sodass der Browser zum Anzeigen keinen ICU-Parser braucht; Text außerhalb dieser Dateien, etwa der Titel eines Beitrags, wird dort kompiliert, wo er verwendet wird.
+Die Loader aller Nachrichtendateien kommen aus einem einzigen `import.meta.glob` und werden erst importiert, wenn eine Navigation einen Namespace braucht, der noch nicht im Cache liegt, sodass das Bundle keine Nachrichten enthält, bis eine Seite danach fragt. Jeder Seiten-Namespace beginnt mit seinem eigenen `metadata.title` und `metadata.description`, aus denen der `head` der Route den übersetzten `<title>` und die Beschreibung der Seite macht. Vite kompiliert außerdem jede Nachricht mit `@eloqnt/icu-minify`, sobald es die Datei importiert, und use-intl formatiert die kompilierten Nachrichten mit seinem reinen Formatier-Build (`format-only`), sodass der Browser zum Anzeigen keinen ICU-Parser braucht; Text außerhalb dieser Dateien, etwa der Titel eines Beitrags, wird dort kompiliert, wo er verwendet wird.
 
 In Komponenten gilt die Regel: ein Übersetzer pro Komponente, also `const t = useTranslations("pages.admin.courses")` und dann `t("title")`. Eine Komponente, die zwei Namespaces braucht, nutzt deren gemeinsamen übergeordneten Namespace. Diese Regel gibt es für Werkzeuge genauso wie für Menschen: Mit ihr kann eine Prüfung jeden `t()`-Aufruf einem Key zuordnen, und darauf baut der Abschnitt über die CI weiter unten auf.
 
@@ -245,19 +241,25 @@ In Komponenten gilt die Regel: ein Übersetzer pro Komponente, also `const t = u
 
 `Intl` erledigt den schwierigen Teil der Formatierung von Zahlen, Währungen und Datumsangaben für jede Locale. Was es nicht kann, ist die Zeitzone wählen, und genau dort gehen serverseitig gerenderte Apps schief: Der Server formatiert ein Datum in seiner eigenen Zeitzone, der Browser formatiert es noch einmal in der des Nutzers, der Text unterscheidet sich, und React meldet einen Hydration-Mismatch.
 
-Die Lösung ist, die Zeitzone ausdrücklich zu wählen und sie dem i18n-Provider zu geben, damit Server und Browser mit derselben formatieren. saasyland.com speichert für jedes Konto eine Zeitzone. Die Route-Guards der Bereiche für angemeldete Benutzer laden die Session vor dem Rendern und legen ihre Zeitzone in den Route-Kontext, und `usePageTimeZone` gibt dem Provider diese Zone oder, auf einer Seite ohne eine, UTC. Eine vorgerenderte öffentliche Seite ist deshalb für jeden Besucher gleich, und ein Provider bedient die ganze App. Er verwendet benannte Formate:
+Die Lösung ist, die Zeitzone ausdrücklich zu wählen und sie dem i18n-Provider zu geben, damit Server und Browser mit derselben formatieren. saasyland.com speichert für jedes Konto eine Zeitzone. Die Route-Guards der Bereiche für angemeldete Benutzer laden die Session vor dem Rendern und legen ihre Zeitzone in den Route-Kontext, und der oben gezeigte Provider nimmt diese Zone oder, auf einer Seite ohne eine, UTC. Eine vorgerenderte öffentliche Seite ist deshalb für jeden Besucher gleich, und ein Provider bedient die ganze App. Er verwendet benannte Formate:
 
-```ts title="src/integrations/use-intl/i18n.config.ts"
-const FORMATS = {
-  dateTime: {
-    calendarDate: { day: "numeric", month: "short", timeZone: CALENDAR_TIMEZONE, year: "numeric" },
-    calendarMonth: { month: "short", timeZone: CALENDAR_TIMEZONE },
-    date: { day: "numeric", month: "short", year: "numeric" },
-    time: { hour: "numeric", minute: "2-digit", timeZoneName: "short" },
-  },
+```ts title="src/integrations/use-intl/i18n.constants.ts"
+  FORMATS: {
+    dateTime: {
+      calendarDate: { day: "numeric", month: "short", timeZone: DEFAULT_TIMEZONE, year: "numeric" },
+      calendarDateLong: { day: "numeric", month: "long", timeZone: DEFAULT_TIMEZONE, year: "numeric" },
+      calendarDay: { day: "numeric", month: "short", timeZone: DEFAULT_TIMEZONE },
+      calendarMonth: { month: "short", timeZone: DEFAULT_TIMEZONE, year: "numeric" },
+      calendarMonthLong: { month: "long", timeZone: DEFAULT_TIMEZONE, year: "numeric" },
+      calendarWeekday: { day: "numeric", month: "long", timeZone: DEFAULT_TIMEZONE, weekday: "long" },
+      calendarWeekdayLong: { day: "numeric", month: "long", timeZone: DEFAULT_TIMEZONE, weekday: "long", year: "numeric" },
+      clock: { hour: "numeric", minute: "2-digit" },
+      date: { day: "numeric", month: "short", year: "numeric" },
+      time: { hour: "numeric", minute: "2-digit", timeZoneName: "short" },
+    },
 ```
 
-Kalenderdaten, etwa ein Veröffentlichungsdatum, das überall derselbe Tag ist, werden unabhängig von der Zone des Nutzers in UTC formatiert, sodass der 4. Dezember für einen Leser in Kalifornien nie zum 3. Dezember wird. Uhrzeiten von Ereignissen nutzen die Zone des Nutzers und nennen sie auch. Komponenten rufen `format.dateTime(date, "date")` mit einem benannten Format auf, statt Optionen zu übergeben, sodass dieselbe Art von Datum auf jeder Seite gleich aussieht.
+Kalenderdaten, etwa ein Veröffentlichungsdatum, das überall derselbe Tag ist, werden unabhängig von der Zone des Nutzers in UTC formatiert, sodass der 4. Dezember für einen Leser in Kalifornien nie zum 3. Dezember wird. Uhrzeiten von Ereignissen nutzen die Zone des Nutzers und nennen sie auch. Komponenten formatieren über einen einzigen Hook, `useFormat`, mit einem benannten Format, wie in `format.date({ format: I18N.FORMATS.dateTime.date, value })`, statt Optionen zu übergeben, sodass dieselbe Art von Datum auf jeder Seite gleich aussieht.
 
 Hinter diesen Formaten stehen Kataloge, die jedes internationale SaaS früher oder später braucht: saasyland.com hat <RepositoryFact name="timezones" /> Zeitzonen, <RepositoryFact name="currencies" /> Währungen und <RepositoryFact name="countries" /> Länder, deren Namen in jede Sprache übersetzt sind, für die Formulare der Einstellungen und der Abrechnung.
 
@@ -279,17 +281,17 @@ Suchmaschinen müssen wissen, welche Seiten Übersetzungen voneinander sind. Goo
 saasyland.com baut all das aus einer einzigen Funktion, die der Head jeder Route und die Sitemap nutzen, sodass sich die beiden nie widersprechen können:
 
 ```ts title="src/integrations/use-intl/i18n.paths.ts"
-export const localeLinks = ({ origin, pathname }: { origin: string; pathname: string }): LocaleLink[] => {
+export const localeLinks = ({ origin, pathname }: { readonly origin: string; readonly pathname: string }) => {
   const basePath = deLocalizePathname(pathname)
 
   return [
-    { href: `${origin}${pathname}`, rel: "canonical" },
+    { href: `${origin}${pathname}`, rel: "canonical" as const },
     ...I18N.SUPPORTED_LOCALES.map((locale) => ({
       href: `${origin}${localizePathname({ locale, pathname: basePath })}`,
       hrefLang: locale,
       rel: "alternate" as const,
     })),
-    { href: `${origin}${basePath}`, hrefLang: X_DEFAULT_HREFLANG, rel: "alternate" },
+    { href: `${origin}${basePath}`, hrefLang: I18N.X_DEFAULT_HREFLANG, rel: "alternate" as const },
   ]
 }
 ```
@@ -347,7 +349,7 @@ Im Gegenzug konvertiert ein Produkt, das sich in der Sprache seiner Kunden natü
 - Lies die Locale aus der URL, auf dem Server und im Browser, über eine einzige Funktion.
 - Löse kanonische Weiterleitungen im Einstiegspunkt des Servers auf, vor dem Rendern; leite nie anhand der Browsersprache weiter.
 - Setz `lang` und `dir` auf `<html>`.
-- Teile Nachrichten nach Seiten auf, lade sie in Loadern und lass den Query-Cache sie mit dem HTML schicken.
+- Teile Nachrichten nach Seiten auf, nenne den Namespace jeder Seite in ihrer Route, lade ihn an einer einzigen Stelle und lass den Query-Cache sie mit dem HTML schicken.
 - Übersetze den Titel und die Beschreibung jeder Seite.
 - Formatiere Datumsangaben mit einer gemeinsamen, ausdrücklich gesetzten Zeitzone, Kalenderdaten in UTC.
 - Lokalisiere Links in E-Mails und andere auf dem Server gebaute URLs bewusst.

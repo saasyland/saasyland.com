@@ -12,7 +12,7 @@ El repositorio de saasyland.com es una única aplicación TanStack Start que se 
 - Las **integraciones** (`src/integrations/<vendor>`) configuran librerías y servicios de terceros.
 - La **presentación** (`src/presentation`) reúne las primitivas de shadcn, los componentes de la aplicación, las plantillas de React Email, los estilos, el tema y la marca.
 - La **plataforma** (`src/integrations/cloudflare-workers`, `src/lib`) es aquello sobre lo que la aplicación se construye, se comprueba y se ejecuta: el flujo de peticiones del Worker, los plugins de build y de desarrollo, el entorno de ejecución de las pruebas y los plugins de lint.
-- El **código compartido** vive en `src/lib` (funciones), `src/hooks` y `src/providers`, y el **contenido del producto**, como los menús, los niveles de licencia y las condiciones, en `src/data`.
+- El **código compartido** vive en `src/lib` (funciones), `src/hooks` y `src/providers`, y los valores, tipos y esquemas Zod que no pertenecen a ninguna tabla ni a ningún proveedor, como los menús, los precios y las unidades de tiempo, en `src/modules/_core`.
 
 ## Reglas que dan forma al código
 
@@ -20,7 +20,7 @@ El repositorio de saasyland.com es una única aplicación TanStack Start que se 
 - Los componentes leen sus propias traducciones y datos con `useTranslations`, `useSuspenseQuery` o los datos del loader de la ruta. Las rutas no pasan etiquetas ni datos hacia abajo como props.
 - Una función de servidor que trabaja sobre una tabla es un caso de uso del módulo de esa tabla. Una función de servidor que usa una sola ruta puede definirse en el propio archivo de ruta. Todo lo demás va en `src/lib`.
 - No hay contenedor de inyección de dependencias ni capa de wrappers. Importa la función concreta desde la carpeta a la que pertenece.
-- Una constante que usa un solo archivo se queda en ese archivo. Una constante compartida va en un archivo de constantes, y el contenido del producto en `src/data` (consulta [Estructura de directorios](/docs/architecture/directory-structure)).
+- Una constante que usa un solo archivo se queda en ese archivo. Una constante compartida es una entrada del único objeto de su tabla, su proveedor o su tema en `_core` (consulta [Archivos y nomenclatura](/docs/conventions/files-and-naming)).
 
 ## En esta sección
 

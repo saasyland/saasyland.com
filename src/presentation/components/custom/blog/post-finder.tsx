@@ -2,8 +2,8 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { useBlogView } from "~/src/hooks/use-blog-view"
-import { useSearchDraft } from "~/src/hooks/use-search-draft"
+import { useBlogView } from "~/src/hooks/blog/use-blog-view"
+import { useSearchDraft } from "~/src/hooks/blog/use-search-draft"
 
 import { omit } from "~/src/lib/collections/omit"
 
@@ -23,7 +23,7 @@ export const PostFinder = (): JSX.Element => {
   const { draft, setDraft } = useSearchDraft(filters.q)
 
   const searchFor = (value: string): void => {
-    if (value.trim() === "") {
+    if (value.trim().length === 0) {
       show(omit({ keys: ["q"], object: filters }))
 
       return

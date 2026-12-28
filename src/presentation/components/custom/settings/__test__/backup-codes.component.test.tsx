@@ -2,23 +2,22 @@ import { screen, waitFor } from "@testing-library/react"
 import { toast } from "sonner"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import {
-  type SettingsRenderOptions,
-  renderSettings,
-  settingsSession,
-} from "~/src/presentation/components/custom/settings/__test__/fixtures"
+import type { Testing } from "~/src/modules/_core/types/testing"
+
+import { renderSettings } from "~/src/presentation/components/custom/settings/__test__/fixtures"
 import { BackupCodes } from "~/src/presentation/components/custom/settings/backup-codes"
 
 import authSecurityMessages from "~/messages/en-US/auth.security.json"
 import { APP_NAME, APP_SLUG } from "~/src/presentation/branding"
 
 const labels = authSecurityMessages.twoFactor
-const BACKUP_CODES = ["first-backup-code", "second-backup-code"] as const
+const BACKUP_CODES = ["first-backup-code", "second-backup-code"]
 const DATA_URL_PREFIX = "data:text/plain;charset=utf-8,"
 
-const renderCodes = (options: SettingsRenderOptions = {}) => {
+const renderCodes = (options: Testing["settingsPage"] = {}) => {
   const onDone = vi.fn<() => void>()
 
   return { ...renderSettings({ ...options, ui: <BackupCodes backupCodes={BACKUP_CODES} onDone={onDone} /> }), onDone }
@@ -70,7 +69,7 @@ describe("backup codes", () => {
   })
 
   it("downloads a text file that names the account and lists the codes", () => {
-    const session = settingsSession()
+    const session = createAuthSessionFixture()
     renderCodes({ session })
 
     expect(screen.getByRole("link", { name: labels.downloadCodes })).toHaveAttribute("download", `${APP_SLUG}-backup-codes.txt`)

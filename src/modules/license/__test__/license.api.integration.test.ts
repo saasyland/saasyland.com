@@ -17,15 +17,15 @@ import {
   deriveMachineId,
 } from "@saasyland/stack/api"
 import { eq, getTableName, sql } from "drizzle-orm"
-import { afterEach, assert, describe, expect, it, onTestFinished, vi } from "vite-plus/test"
+import { assert, describe, expect, it, onTestFinished, vi } from "vite-plus/test"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { TIME } from "~/src/modules/_core/constants/time"
+import type { Testing } from "~/src/modules/_core/types/testing"
 import {
   ADDRESS,
-  type Buyer,
   CI,
   CI_ACTIVATION,
   ENDPOINT_CALLS,
@@ -58,7 +58,7 @@ import {
   watchLicenseUpdates,
 } from "~/src/modules/license/__test__/fixtures/license-api"
 import { licenseApiHandlers } from "~/src/modules/license/license.api"
-import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIER, LICENSE_TIERS } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import { licenseWebhookHandlers } from "~/src/modules/license/license.webhooks"
 
@@ -73,7 +73,7 @@ import { fetchFromProviders } from "~/src/lib/testing/mocks/providers"
 
 const KEY_LIMIT_ADDRESSES = 3
 const REFUSED_BY_ADDRESS = 10
-const LATER = new Date(NOW.getTime() + MILLISECONDS_PER_SECOND)
+const LATER = new Date(NOW.getTime() + TIME.MILLISECONDS_PER_SECOND)
 
 const keyLimitAddress = (request: number): string => `198.51.100.${request % KEY_LIMIT_ADDRESSES}`
 
@@ -81,7 +81,7 @@ const activationFrom = ({ address, key }: { readonly address: string; readonly k
   rawRequest({
     init: {
       body: JSON.stringify(STUDIO_ACTIVATION.body),
-      headers: { ...signedHeaders({ key, machine: STUDIO }), [IP_ADDRESS_HEADER]: address },
+      headers: { ...signedHeaders({ key, machine: STUDIO }), [HTTP.HEADER.IP_ADDRESS]: address },
       method: HTTP_METHOD.POST,
     },
     route: API_ROUTE.ACTIVATIONS,
@@ -109,14 +109,14 @@ const polarMachines = ({
   buyer: { grant },
   details,
 }: {
-  readonly buyer: Buyer
+  readonly buyer: Testing["licenseBuyer"]
   readonly details: Api["activateRequest"]["body"]
 }): Api["machine"][] =>
   polarLicenseKeyOf(grant).activations.map((activation) => otherMachine({ details, licenseKeyActivationBase: activation }))
 
 const failingPolar = ({ answer, method }: { readonly answer: (request: Request) => Promise<Response>; readonly method: string }): void => {
-  vi.stubGlobal("fetch", (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
-    const request = new Request(input, init)
+  vi.stubGlobal("fetch", (...input: Parameters<typeof fetch>) => {
+    const request = new Request(...input)
 
     return request.method === method ? answer(request) : fetchFromProviders(request)
   })
@@ -125,23 +125,23 @@ const failingPolar = ({ answer, method }: { readonly answer: (request: Request) 
 const echoAsInvalid = async (request: Request): Promise<Response> =>
   Response.json(
     { detail: [{ input: await request.text(), loc: ["body"], msg: "Invalid request", type: "value_error" }] },
-    { status: HTTP_STATUS.UNPROCESSABLE_CONTENT },
+    { status: HTTP.STATUS.UNPROCESSABLE_CONTENT },
   )
 
 const POLAR_FAILURES = [
   { answer: (): Promise<Response> => Promise.reject(new TypeError("fetch failed")), failure: "cannot be reached", reason: "fetch failed" },
   {
-    answer: (): Promise<Response> => Promise.resolve(new Response("upstream failed", { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })),
+    answer: (): Promise<Response> => Promise.resolve(new Response("upstream failed", { status: HTTP.STATUS.INTERNAL_SERVER_ERROR })),
     failure: "fails with a server error",
     reason: "upstream failed",
   },
   {
-    answer: (): Promise<Response> => Promise.resolve(Response.json({ detail: "Rate limited" }, { status: HTTP_STATUS.TOO_MANY_REQUESTS })),
+    answer: (): Promise<Response> => Promise.resolve(Response.json({ detail: "Rate limited" }, { status: HTTP.STATUS.TOO_MANY_REQUESTS })),
     failure: "throttles the organisation",
     reason: "Rate limit exceeded",
   },
   {
-    answer: (): Promise<Response> => Promise.resolve(Response.json({ detail: "Refused" }, { status: HTTP_STATUS.UNAUTHORIZED })),
+    answer: (): Promise<Response> => Promise.resolve(Response.json({ detail: "Refused" }, { status: HTTP.STATUS.UNAUTHORIZED })),
     failure: "rejects the access token",
     reason: "Refused",
   },
@@ -159,14 +159,9 @@ const takeLicenseTableOffline = async (): Promise<void> => {
   })
 }
 
-afterEach(() => {
-  vi.useRealTimers()
-  vi.restoreAllMocks()
-})
-
 describe("GET /license", () => {
   it("lists the key's machines, marks the calling one current and counts them against the tier's limit", async () => {
-    const buyer = await buy(LICENSE_TIER.COMPLETE)
+    const buyer = await buy(LICENSE.TIER.COMPLETE)
     const studio = await activated({ credentials: { key: buyer.key, machine: STUDIO } })
     const ci = await activated({ credentials: { key: buyer.key, machine: CI }, input: CI_ACTIVATION })
     const portal = activatePolarLicenseKey({ grant: buyer.grant, label: "Activated in the Polar portal" })
@@ -176,26 +171,26 @@ describe("GET /license", () => {
 
     expect(result).toStrictEqual({
       data: {
-        license: summary({ machinesUsed: 3, tier: LICENSE_TIER.COMPLETE }),
+        license: summary({ machinesUsed: 3, tier: LICENSE.TIER.COMPLETE }),
         machines: [
           { ...STUDIO_ACTIVATION.body, createdAt: createdAt(studio), current: true, id: studio },
           { ...CI_ACTIVATION.body, createdAt: createdAt(ci), current: false, id: ci },
           { createdAt: portal.created_at, current: false, id: portal.id, label: portal.label },
         ],
       },
-      status: HTTP_STATUS.OK,
+      status: HTTP.STATUS.OK,
       success: true,
     })
   })
 
-  it.each(LICENSE_TIERS)("reports the %s tier with its activation limit", async (tier) => {
+  it.each(LICENSE.TIERS)("reports the %s tier with its activation limit", async (tier) => {
     const { key } = await buy(tier)
 
     const { result } = await getLicense({ key, machine: STUDIO })
 
     expect(result).toStrictEqual({
       data: { license: summary({ machinesUsed: 0, tier }), machines: [] },
-      status: HTTP_STATUS.OK,
+      status: HTTP.STATUS.OK,
       success: true,
     })
   })
@@ -211,8 +206,8 @@ describe("POST /activations", () => {
     assert(activation)
 
     expect(result).toStrictEqual({
-      data: { activationId: activation.id, license: summary({ machinesUsed: 1, tier: LICENSE_TIER.CORE }) },
-      status: HTTP_STATUS.CREATED,
+      data: { activationId: activation.id, license: summary({ machinesUsed: 1, tier: LICENSE.TIER.CORE }) },
+      status: HTTP.STATUS.CREATED,
       success: true,
     })
 
@@ -234,8 +229,8 @@ describe("POST /activations", () => {
     })
 
     expect(result).toStrictEqual({
-      data: { activationId, license: summary({ machinesUsed: 1, tier: LICENSE_TIER.CORE }) },
-      status: HTTP_STATUS.OK,
+      data: { activationId, license: summary({ machinesUsed: 1, tier: LICENSE.TIER.CORE }) },
+      status: HTTP.STATUS.OK,
       success: true,
     })
     expect(polarLicenseKeyOf(buyer.grant).activations).toStrictEqual(before)
@@ -243,19 +238,19 @@ describe("POST /activations", () => {
 
   it("answers activationLimitReached with the licence and its machines once every slot is taken", async () => {
     const buyer = await buy()
-    const limit = LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE]
-    for (let slot = 0; slot < limit; slot++) {
+    const limit = LICENSE.ACTIVATION_LIMITS[LICENSE.TIER.CORE]
+    await Array.fromAsync({ length: limit }, async (_, slot) => {
       await activated({
         credentials: { key: buyer.key, machine: await deriveMachineId(ACTIVATION_KIND.MACHINE, [`machine-${slot}`]) },
       })
-    }
+    })
 
     const { result } = await activate({ credentials: { key: buyer.key, machine: LAPTOP }, input: LAPTOP_ACTIVATION })
 
     expect(result).toStrictEqual({
       failure: {
         code: API_ERROR.ACTIVATION_LIMIT_REACHED,
-        license: summary({ machinesUsed: limit, tier: LICENSE_TIER.CORE }),
+        license: summary({ machinesUsed: limit, tier: LICENSE.TIER.CORE }),
         machines: polarMachines({ buyer, details: STUDIO_ACTIVATION.body }),
       },
       success: false,
@@ -266,13 +261,13 @@ describe("POST /activations", () => {
   it("lets a machine that holds a slot activate again when every slot is taken", async () => {
     const buyer = await buy()
     const activationId = await activated({ credentials: { key: buyer.key, machine: STUDIO } })
-    for (let slot = 1; slot < LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE]; slot++) {
-      activatePolarLicenseKey({ grant: buyer.grant, label: `Portal machine ${slot}` })
+    for (const slot of Array.from({ length: LICENSE.ACTIVATION_LIMITS[LICENSE.TIER.CORE] - 1 }).keys()) {
+      activatePolarLicenseKey({ grant: buyer.grant, label: `Portal machine ${slot + 1}` })
     }
 
     const { result } = await activate({ credentials: { key: buyer.key, machine: STUDIO } })
 
-    expect(result).toMatchObject({ data: { activationId }, status: HTTP_STATUS.OK, success: true })
+    expect(result).toMatchObject({ data: { activationId }, status: HTTP.STATUS.OK, success: true })
   })
 
   it("does not trust machine details it did not write", async () => {
@@ -284,7 +279,7 @@ describe("POST /activations", () => {
 
     assert(result.success)
 
-    expect(result.status).toBe(HTTP_STATUS.CREATED)
+    expect(result.status).toBe(HTTP.STATUS.CREATED)
     expect(listing.result).toMatchObject({
       data: { machines: [{ createdAt: foreign.created_at, current: false, id: foreign.id, label: foreign.label }, { current: true }] },
     })
@@ -299,7 +294,7 @@ describe("the record of the first activation", () => {
 
     const { result } = await activate({ credentials: { key, machine: STUDIO } })
 
-    expect(result).toMatchObject({ status: HTTP_STATUS.CREATED, success: true })
+    expect(result).toMatchObject({ status: HTTP.STATUS.CREATED, success: true })
     expect(updates()).toHaveLength(1)
     await expect(licenseRecords(key)).resolves.toStrictEqual({ activatedAt: NOW, deliveredAt: null })
   })
@@ -313,8 +308,8 @@ describe("the record of the first activation", () => {
     const another = await activate({ credentials: { key, machine: LAPTOP }, input: LAPTOP_ACTIVATION })
 
     expect([again.result, another.result]).toMatchObject([
-      { status: HTTP_STATUS.OK, success: true },
-      { status: HTTP_STATUS.CREATED, success: true },
+      { status: HTTP.STATUS.OK, success: true },
+      { status: HTTP.STATUS.CREATED, success: true },
     ])
     expect(updates()).toStrictEqual([])
   })
@@ -340,13 +335,13 @@ describe("the record of the first activation", () => {
 
     const { result } = await activate({ credentials: { key, machine: STUDIO } })
 
-    expect(result).toMatchObject({ data: { activationId }, status: HTTP_STATUS.OK, success: true })
+    expect(result).toMatchObject({ data: { activationId }, status: HTTP.STATUS.OK, success: true })
     await expect(licenseRecords(key)).resolves.toStrictEqual({ activatedAt: LATER, deliveredAt: null })
   })
 
   it("records nothing when every slot is taken by machines activated elsewhere", async () => {
     const buyer = await buy()
-    for (let slot = 0; slot < LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE]; slot++) {
+    for (const slot of Array.from({ length: LICENSE.ACTIVATION_LIMITS[LICENSE.TIER.CORE] }).keys()) {
       activatePolarLicenseKey({ grant: buyer.grant, label: `Portal machine ${slot}` })
     }
 
@@ -374,8 +369,8 @@ describe("the record of the first activation", () => {
     const [activation] = polarLicenseKeyOf(buyer.grant).activations
 
     expect(result).toStrictEqual({
-      data: { activationId: activation?.id, license: summary({ machinesUsed: 1, tier: LICENSE_TIER.CORE }) },
-      status: HTTP_STATUS.OK,
+      data: { activationId: activation?.id, license: summary({ machinesUsed: 1, tier: LICENSE.TIER.CORE }) },
+      status: HTTP.STATUS.OK,
       success: true,
     })
     await expect(licenseRecords(buyer.key)).resolves.toStrictEqual({ activatedAt: LATER, deliveredAt: null })
@@ -384,15 +379,15 @@ describe("the record of the first activation", () => {
 
 describe("GET /activations/:activationId", () => {
   it("confirms the calling machine's activation", async () => {
-    const buyer = await buy(LICENSE_TIER.AGENCY)
+    const buyer = await buy(LICENSE.TIER.AGENCY)
     const activationId = await activated({ credentials: { key: buyer.key, machine: STUDIO } })
     await activated({ credentials: { key: buyer.key, machine: CI }, input: CI_ACTIVATION })
 
     const { result } = await validate({ activationId, credentials: { key: buyer.key, machine: STUDIO } })
 
     expect(result).toStrictEqual({
-      data: { license: summary({ machinesUsed: 2, tier: LICENSE_TIER.AGENCY }) },
-      status: HTTP_STATUS.OK,
+      data: { license: summary({ machinesUsed: 2, tier: LICENSE.TIER.AGENCY }) },
+      status: HTTP.STATUS.OK,
       success: true,
     })
   })
@@ -424,8 +419,8 @@ describe("DELETE /activations/:activationId", () => {
     const { result } = await deactivate({ activationId: ci, credentials: { key: buyer.key, machine: STUDIO } })
 
     expect(result).toStrictEqual({
-      data: { license: summary({ machinesUsed: 1, tier: LICENSE_TIER.CORE }) },
-      status: HTTP_STATUS.OK,
+      data: { license: summary({ machinesUsed: 1, tier: LICENSE.TIER.CORE }) },
+      status: HTTP.STATUS.OK,
       success: true,
     })
     expect(polarLicenseKeyOf(buyer.grant).activations.map(({ id }) => id)).toStrictEqual([studio])
@@ -502,7 +497,7 @@ describe("licence keys", () => {
   ])("answers a request with %s with invalidLicenseKey", async (_case, authorization) => {
     const request = rawRequest({
       init: {
-        headers: { ...authorization, [API_HEADER.MACHINE]: STUDIO, [IP_ADDRESS_HEADER]: ADDRESS },
+        headers: { ...authorization, [API_HEADER.MACHINE]: STUDIO, [HTTP.HEADER.IP_ADDRESS]: ADDRESS },
       },
       route: API_ROUTE.LICENSE,
     })
@@ -586,17 +581,17 @@ describe("rate limits", () => {
   it("answers rateLimited to an address once it has sent the limit in one period, before reading the key", async () => {
     vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
     const { key } = await buy()
-    for (let request = 0; request < RATE_LIMIT.REQUESTS_PER_ADDRESS; request++) {
-      await licenseApiHandlers.license({
+    await Array.fromAsync({ length: RATE_LIMIT.REQUESTS_PER_ADDRESS }, () =>
+      licenseApiHandlers.license({
         params: {},
-        request: rawRequest({ init: { headers: { [IP_ADDRESS_HEADER]: ADDRESS } }, route: API_ROUTE.LICENSE }),
-      })
-    }
+        request: rawRequest({ init: { headers: { [HTTP.HEADER.IP_ADDRESS]: ADDRESS } }, route: API_ROUTE.LICENSE }),
+      }),
+    )
 
     const limited = await getLicense({ key, machine: STUDIO })
     const keyless = await licenseApiHandlers.license({
       params: {},
-      request: rawRequest({ init: { headers: { [IP_ADDRESS_HEADER]: ADDRESS } }, route: API_ROUTE.LICENSE }),
+      request: rawRequest({ init: { headers: { [HTTP.HEADER.IP_ADDRESS]: ADDRESS } }, route: API_ROUTE.LICENSE }),
     })
 
     expect(limited.result).toStrictEqual({
@@ -604,13 +599,13 @@ describe("rate limits", () => {
       success: false,
     })
     expect(limited.headers.get(API_HEADER.RETRY_AFTER)).toBe(String(RATE_LIMIT.PERIOD_SECONDS))
-    expect(keyless.status).toBe(HTTP_STATUS.TOO_MANY_REQUESTS)
+    expect(keyless.status).toBe(HTTP.STATUS.TOO_MANY_REQUESTS)
 
     const elsewhere = await getLicense({ address: OTHER_ADDRESS, key, machine: STUDIO })
 
     expect(elsewhere.result.success).toBe(true)
 
-    vi.setSystemTime(NOW.getTime() + RATE_LIMIT.PERIOD_SECONDS * MILLISECONDS_PER_SECOND)
+    vi.setSystemTime(NOW.getTime() + RATE_LIMIT.PERIOD_SECONDS * TIME.MILLISECONDS_PER_SECOND)
 
     const nextPeriod = await getLicense({ key, machine: STUDIO })
 
@@ -621,9 +616,9 @@ describe("rate limits", () => {
     vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
     const limited = await buy()
     const other = await buy()
-    for (let request = 0; request < RATE_LIMIT.REQUESTS_PER_LICENSE_KEY; request++) {
-      await getLicense({ address: keyLimitAddress(request), key: limited.key, machine: STUDIO })
-    }
+    await Array.fromAsync({ length: RATE_LIMIT.REQUESTS_PER_LICENSE_KEY }, (_, request) =>
+      getLicense({ address: keyLimitAddress(request), key: limited.key, machine: STUDIO }),
+    )
 
     const { headers, result } = await getLicense({ address: OTHER_ADDRESS, key: limited.key, machine: STUDIO })
 
@@ -641,18 +636,14 @@ describe("rate limits", () => {
   it("does not count the requests that the address limit refused against the key", async () => {
     vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
     const { key } = await buy()
-    for (let request = 0; request < RATE_LIMIT.REQUESTS_PER_ADDRESS + REFUSED_BY_ADDRESS; request++) {
-      await getLicense({ key, machine: STUDIO })
-    }
+    await Array.fromAsync({ length: RATE_LIMIT.REQUESTS_PER_ADDRESS + REFUSED_BY_ADDRESS }, () => getLicense({ key, machine: STUDIO }))
 
     const keyRequestsLeft = RATE_LIMIT.REQUESTS_PER_LICENSE_KEY - RATE_LIMIT.REQUESTS_PER_ADDRESS
-    const answers = []
-    for (let request = 0; request <= keyRequestsLeft; request++) {
-      const { result } = await getLicense({ address: keyLimitAddress(request), key, machine: STUDIO })
-      answers.push(result.success)
-    }
+    const answers = await Array.fromAsync({ length: keyRequestsLeft + 1 }, (_, request) =>
+      getLicense({ address: keyLimitAddress(request), key, machine: STUDIO }),
+    )
 
-    expect(answers).toStrictEqual([...Array.from({ length: keyRequestsLeft }, () => true), false])
+    expect(answers.map(({ result }) => result.success)).toStrictEqual([...Array.from({ length: keyRequestsLeft }, () => true), false])
   })
 
   it.each(EXHAUSTED_LIMITS)(
@@ -660,9 +651,7 @@ describe("rate limits", () => {
     async ({ refusedFrom, requests, sentFrom }) => {
       vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
       const { key } = await buy()
-      for (let request = 0; request < requests; request++) {
-        await getLicense({ address: sentFrom(request), key, machine: STUDIO })
-      }
+      await Array.fromAsync({ length: requests }, (_, request) => getLicense({ address: sentFrom(request), key, machine: STUDIO }))
 
       const refused = activationFrom({ address: refusedFrom, key })
 
@@ -682,7 +671,7 @@ describe("rate limits", () => {
 
     const { result } = await exchange({ endpoint: API_ENDPOINT.ACTIVATE, handler: licenseApiHandlers.activate, request: admitted })
 
-    expect(result).toMatchObject({ status: HTTP_STATUS.CREATED, success: true })
+    expect(result).toMatchObject({ status: HTTP.STATUS.CREATED, success: true })
     expect(admitted.bodyUsed).toBe(true)
   })
 
@@ -716,7 +705,7 @@ describe("server-side failures", () => {
     const errors = consoleErrors()
     vi.spyOn(db, "batch").mockRejectedValueOnce(new Error(D1_OUTAGE))
     const request = rawRequest({
-      init: { headers: { [API_HEADER.MACHINE]: STUDIO, [IP_ADDRESS_HEADER]: ADDRESS } },
+      init: { headers: { [API_HEADER.MACHINE]: STUDIO, [HTTP.HEADER.IP_ADDRESS]: ADDRESS } },
       route: API_ROUTE.LICENSE,
     })
 

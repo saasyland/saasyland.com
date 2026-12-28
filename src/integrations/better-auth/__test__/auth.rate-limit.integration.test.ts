@@ -3,14 +3,21 @@ import { describe, expect, it } from "vite-plus/test"
 import { nextClientAddress, postJson, signUp, verifyEmail } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
+import type { User } from "~/src/modules/user/user.types"
 
 import { ROUTES } from "~/src/routes"
 
 const SIGN_IN_ATTEMPTS_PER_WINDOW = 3
 
-const signInWithWrongPassword = async ({ email, ip }: { readonly email: string; readonly ip: string }): Promise<number> => {
+const signInWithWrongPassword = async ({
+  email,
+  ip,
+}: {
+  readonly email: User["select"]["email"]
+  readonly ip: string
+}): Promise<number> => {
   const response = await auth.handler(
     postJson({
       body: { email, password: "WrongPassword1!" },
@@ -36,32 +43,28 @@ describe("auth rate limiting", () => {
     await verifyEmail({ recipient: account.email })
     const attacker = nextClientAddress()
 
-    const attempts = []
-    for (let attempt = 0; attempt <= SIGN_IN_ATTEMPTS_PER_WINDOW; attempt++) {
-      attempts.push(await signInWithWrongPassword({ email: account.email, ip: attacker }))
-    }
+    const attempts = await Array.fromAsync({ length: SIGN_IN_ATTEMPTS_PER_WINDOW + 1 }, () =>
+      signInWithWrongPassword({ email: account.email, ip: attacker }),
+    )
 
     const fromAnotherAddress = await signInWithWrongPassword({ email: account.email, ip: nextClientAddress() })
 
     expect(attempts).toStrictEqual([
-      ...Array.from({ length: SIGN_IN_ATTEMPTS_PER_WINDOW }, () => HTTP_STATUS.UNAUTHORIZED),
-      HTTP_STATUS.TOO_MANY_REQUESTS,
+      ...Array.from({ length: SIGN_IN_ATTEMPTS_PER_WINDOW }, () => HTTP.STATUS.UNAUTHORIZED),
+      HTTP.STATUS.TOO_MANY_REQUESTS,
     ])
-    expect(fromAnotherAddress).toBe(HTTP_STATUS.UNAUTHORIZED)
+    expect(fromAnotherAddress).toBe(HTTP.STATUS.UNAUTHORIZED)
   })
 
   it("answers 429 once one address has asked for the account deletion email as often as the limit allows, and only for that address", async () => {
     const address = nextClientAddress()
 
-    const attempts = []
-    for (let attempt = 0; attempt <= RATE_LIMITS.SENSITIVE.max; attempt++) {
-      attempts.push(await askToDeleteAccount(address))
-    }
+    const attempts = await Array.fromAsync({ length: RATE_LIMIT.LIMITS.SENSITIVE.max + 1 }, () => askToDeleteAccount(address))
 
     expect(attempts).toStrictEqual([
-      ...Array.from({ length: RATE_LIMITS.SENSITIVE.max }, () => HTTP_STATUS.UNAUTHORIZED),
-      HTTP_STATUS.TOO_MANY_REQUESTS,
+      ...Array.from({ length: RATE_LIMIT.LIMITS.SENSITIVE.max }, () => HTTP.STATUS.UNAUTHORIZED),
+      HTTP.STATUS.TOO_MANY_REQUESTS,
     ])
-    await expect(askToDeleteAccount(nextClientAddress())).resolves.toBe(HTTP_STATUS.UNAUTHORIZED)
+    await expect(askToDeleteAccount(nextClientAddress())).resolves.toBe(HTTP.STATUS.UNAUTHORIZED)
   })
 })

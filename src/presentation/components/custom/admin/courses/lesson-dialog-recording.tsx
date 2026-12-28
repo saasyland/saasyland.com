@@ -3,23 +3,17 @@ import type { JSX } from "react"
 import { FileVideo, X } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { TEXT_SEPARATOR } from "~/src/modules/_core/constants/text"
+import type { Form } from "~/src/integrations/tanstack-form/form.types"
 
-import { useFileSize } from "~/src/hooks/use-file-size"
+import { TEXT } from "~/src/modules/_core/constants/text"
+
+import { useFileSize } from "~/src/hooks/intl/use-file-size"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
 import { VideoDropZone } from "~/src/presentation/components/custom/admin/courses/video-drop-zone"
 
-interface LessonDialogRecordingProps {
-  readonly field: {
-    readonly state: { readonly value: File | undefined }
-    handleChange: (file: File) => void
-  }
-  readonly onRemove: () => void
-}
-
-export const LessonDialogRecording = ({ field, onRemove }: LessonDialogRecordingProps): JSX.Element => {
+export const LessonDialogRecording = ({ field }: { readonly field: Form["fileField"] }): JSX.Element => {
   const t = useTranslations("pages.admin.courses.lesson")
   const fileSize = useFileSize()
 
@@ -31,13 +25,15 @@ export const LessonDialogRecording = ({ field, onRemove }: LessonDialogRecording
         <FileVideo aria-hidden className="size-4 shrink-0 text-muted-foreground" />
         <span className="min-w-0 flex-1 truncate font-mono text-spec text-foreground">
           {file.name}
-          {TEXT_SEPARATOR}
+          {TEXT.SEPARATOR}
           {fileSize(file.size)}
         </span>
         <Button
           aria-label={t("removeRecording", { name: file.name })}
           className="size-8 text-muted-foreground"
-          onPress={onRemove}
+          onPress={() => {
+            field.handleChange()
+          }}
           size="icon"
           variant="ghost"
         >

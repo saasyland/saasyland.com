@@ -5,18 +5,17 @@ import { Copy, Download } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import type { TwoFactor } from "~/src/modules/two-factor/two-factor.types"
 
 import { copyText } from "~/src/lib/browser/copy-text"
 
-import { Button } from "~/src/presentation/components/shadcn/button"
-import { AnchorButton } from "~/src/presentation/components/shadcn/button/anchor-button"
+import { AnchorButton, Button } from "~/src/presentation/components/shadcn/button"
 
 import { APP_NAME, APP_SLUG } from "~/src/presentation/branding"
 
 const FILE_NAME = `${APP_SLUG}-backup-codes.txt`
 
-interface BackupCodesProps {
-  readonly backupCodes: readonly string[]
+interface BackupCodesProps extends Pick<TwoFactor["setup"], "backupCodes"> {
   readonly onDone: () => void
 }
 

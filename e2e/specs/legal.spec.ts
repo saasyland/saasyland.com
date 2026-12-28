@@ -1,8 +1,8 @@
 import type { Route } from "@playwright/test"
-import * as zod from "zod"
 
-import { BUILD_FILES_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
 
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { breadcrumbTrails, englishUrl, nodesOf, structuredDataNodes } from "~/e2e/fixtures/structured-data"
 import { expect, test } from "~/e2e/fixtures/test"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
@@ -13,7 +13,7 @@ import termsMessages from "~/messages/en-US/pages.legal.terms.json" with { type:
 import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-const TERMS_CHUNK = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}_site\._marketing\.terms-[\w-]+\.js$`, "u")
+const TERMS_CHUNK = new RegExp(String.raw`${STATIC_FILES.PATH_PREFIX.BUILD}_site\._marketing\.terms-[\w-]+\.js$`, "u")
 
 test(`${ROUTES.TERMS} renders its heading before JavaScript runs`, async ({ pageWithoutJavaScript }) => {
   await pageWithoutJavaScript.goto(ROUTES.TERMS)
@@ -55,8 +55,6 @@ for (const [name, path, heading] of [
   })
 }
 
-const webPageSchema = zod.object({ "@type": zod.literal("WebPage"), url: zod.string() })
-
 for (const [path, { breadcrumb }] of [
   [ROUTES.TERMS, termsMessages],
   [ROUTES.PRIVACY, privacyMessages],
@@ -67,7 +65,7 @@ for (const [path, { breadcrumb }] of [
     const response = await request.get(path)
     const nodes = structuredDataNodes(await response.text())
 
-    expect(nodesOf({ nodes, schema: webPageSchema })).toStrictEqual([{ "@type": "WebPage", url: englishUrl(path) }])
+    expect(nodesOf({ nodes, schema: e2eZodSchemas.webPage })).toStrictEqual([{ "@type": "WebPage", url: englishUrl(path) }])
     expect(breadcrumbTrails(nodes)).toStrictEqual([
       [
         { item: englishUrl(ROUTES.HOME), name: APP_NAME },

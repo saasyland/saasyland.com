@@ -8,9 +8,9 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { refundEligibility } from "~/src/modules/license/license.refunds"
 import { license } from "~/src/modules/license/license.schema"
 import type { User } from "~/src/modules/user/user.types"
-import { WITHDRAWAL_QUERY_KEYS } from "~/src/modules/withdrawal/withdrawal.constants"
-import { accountContract } from "~/src/modules/withdrawal/withdrawal.contracts"
+import { WITHDRAWAL } from "~/src/modules/withdrawal/withdrawal.constants"
 import { withdrawal } from "~/src/modules/withdrawal/withdrawal.schema"
+import { accountContract } from "~/src/modules/withdrawal/withdrawal.server"
 
 const latestWithdrawal = async (userId: User["select"]["id"]) => {
   const [latest] = await db
@@ -45,5 +45,5 @@ export const getWithdrawalContract = createServerFn({ method: "GET" })
 
 export const withdrawalContractQuery = queryOptions({
   queryFn: () => getWithdrawalContract(),
-  queryKey: WITHDRAWAL_QUERY_KEYS.CONTRACT,
+  queryKey: WITHDRAWAL.QUERY_KEYS.CONTRACT,
 })

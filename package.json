@@ -55,7 +55,7 @@
     "check:react": "react-doctor --no-telemetry --yes --verbose",
     "check:skills": "bun src/lib/checks/check-skills.ts",
     "check:sonarqube": "bun scripts/check-sonarqube.ts",
-    "check:types": "tsc --noEmit && tsc --noEmit -p e2e",
+    "check:types": "tsc --noEmit",
     "clean": "rm -rf .source .tanstack .cloudflare coverage playwright-report test-results blob-report *.tsbuildinfo",
     "clean:deep": "bun run clean && rm -rf node_modules",
     "clean:hardcore": "bun run clean:deep && rm -rf bun.lock",
@@ -198,7 +198,6 @@
     "@pierre/highlights": "^0.7.0",
     "@playwright/test": "1.66.1",
     "@react-aria/live-announcer": "^3.5.1",
-    "@react-types/shared": "^3.37.1",
     "@tailwindcss/node": "^4.3.5",
     "@tailwindcss/vite": "^4.3.5",
     "@takumi-rs/core": "^2.23.2",
@@ -270,9 +269,9 @@
       "overrides": [
         {
           "files": [
-            "src/hooks/use-link-social-account.ts",
-            "src/hooks/use-sign-in-request.ts",
-            "src/hooks/use-social-sign-in.ts",
+            "src/hooks/auth/use-link-social-account.ts",
+            "src/hooks/auth/use-sign-in-request.ts",
+            "src/hooks/auth/use-social-sign-in.ts",
             "src/presentation/components/custom/billing/customer-portal-button.tsx"
           ],
           "rules": [

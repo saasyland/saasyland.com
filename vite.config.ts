@@ -1,36 +1,32 @@
 import { resolve } from "node:path"
-import { type PluginOption, type UserConfig, defineConfig, lazyPlugins, loadEnv } from "vite-plus"
+import { type UserConfig, defineConfig, lazyPlugins, loadEnv } from "vite-plus"
 
-import { SERVER_ENTRY_FILE } from "./src/integrations/cloudflare-workers/workers.constants.ts"
+import { WORKERS } from "./src/integrations/cloudflare-workers/workers.constants.ts"
 import { shouldPrerender } from "./src/integrations/cloudflare-workers/workers.prerender.ts"
 import { fumadocsVitePlugins } from "./src/integrations/fumadocs/fumadocs.vite.ts"
-import { SONAR_PLUGIN, SONAR_RULES } from "./src/integrations/sonarqube/sonarqube.constants.ts"
+import { SONARQUBE } from "./src/integrations/sonarqube/sonarqube.constants.ts"
 import { tailwindcssVitePlugins } from "./src/integrations/tailwindcss/tailwindcss.vite.ts"
 import { i18nVitePlugins } from "./src/integrations/use-intl/i18n.vite.ts"
-import { ZOD_CONFIG_FILE } from "./src/integrations/zod/zod.constants.ts"
+import { ZOD } from "./src/integrations/zod/zod.constants.ts"
 import { isWorkspaceRoute } from "./src/lib/account/workspace-routes.ts"
+import { entryChunkOf } from "./src/lib/build/entry-chunk.vite.ts"
 import { EFFECT_IMPORTS } from "./src/lib/lint/effect-systems.ts"
-import { ENVIRONMENT } from "./src/modules/_core/constants/api.ts"
-import { FORMAT_OPTIONS } from "./src/modules/_core/constants/format.ts"
-import { LOCAL_SERVER, LOCAL_STATE } from "./src/modules/_core/constants/local-server.ts"
-import { BUILD_FILES_DIRECTORY } from "./src/modules/_core/constants/static-files.ts"
+import { ENVIRONMENT } from "./src/modules/_core/constants/environment.ts"
+import { FORMAT_OPTIONS } from "./src/modules/_core/constants/format-options.ts"
+import { LOCAL_SERVER } from "./src/modules/_core/constants/local-server.ts"
+import { STATIC_FILES } from "./src/modules/_core/constants/static-files.ts"
 
 const projectRoot = import.meta.dirname
 
-interface VitePlugins {
-  readonly load: (mode: string) => PluginOption
-  readonly vitest: boolean
-}
-
-export const VITE_PLUGINS: readonly VitePlugins[] = [
+export const VITE_PLUGINS = [
   {
-    load: async (mode) => {
+    load: async (mode: string) => {
       const { cloudflare } = await import("@cloudflare/vite-plugin")
 
       return [
         cloudflare({
           inspectorPort: false,
-          persistState: mode === ENVIRONMENT.TEST ? { path: LOCAL_STATE.TEST } : true,
+          persistState: mode === ENVIRONMENT.NAME.TEST ? { path: LOCAL_SERVER.STATE.TEST } : true,
           remoteBindings: false,
         }),
       ]
@@ -176,10 +172,6 @@ const fmt = {
         groupName: "branding",
       },
       {
-        elementNamePattern: ["~/src/data", "~/src/data/**"],
-        groupName: "constants",
-      },
-      {
         elementNamePattern: ["~/src/hooks/**"],
         groupName: "hooks",
       },
@@ -222,7 +214,6 @@ const fmt = {
       "modules",
       "routes",
       "hooks",
-      "constants",
       "lib",
       "branding",
       "components-shadcn",
@@ -267,10 +258,10 @@ const NODE_FILES = [
 
 const RELATIVE_IMPORT_FILES = [
   "src/**/*.vite.ts",
-  "src/integrations/{cloudflare-analytics-engine/analytics-engine.constants,fumadocs/fumadocs.changelog,fumadocs/fumadocs.changelog-page,fumadocs/fumadocs.constants,fumadocs/fumadocs.schema,github/github.constants,sonarqube/sonarqube.constants,tailwindcss/tailwindcss.lint-plugin}.ts",
+  "src/integrations/{cloudflare-analytics-engine/analytics-engine.constants,fumadocs/fumadocs.changelog,fumadocs/fumadocs.changelog-page,fumadocs/fumadocs.constants,fumadocs/fumadocs.zod,github/github.constants,sonarqube/sonarqube.constants,tailwindcss/tailwindcss.lint-plugin,use-intl/i18n.constants}.ts",
   "src/integrations/cloudflare-workers/workers.{constants,prerender}.ts",
   "src/lib/{account/workspace-routes,build/changelog,programs/executables}.ts",
-  "src/modules/_core/constants/api.ts",
+  "src/modules/_core/constants/environment.ts",
 ]
 
 const lint = {
@@ -322,12 +313,20 @@ const lint = {
       },
     },
     {
-      files: ["src/data/admin*.ts", "src/presentation/components/custom/admin/**", "src/routes/admin*.tsx"],
+      files: [
+        "src/modules/_core/constants/{analytics,dashboard}.ts",
+        "src/presentation/components/custom/admin/**",
+        "src/routes/admin*.tsx",
+      ],
       rules: { "admin-data/no-literal-data": "error" },
     },
     {
       files: ["src/presentation/**"],
       rules: { "code-style/dom-only-refs": "error" },
+    },
+    {
+      files: ["e2e/**", "scripts/**", "src/**"],
+      rules: { "code-style/one-formatter": "error", "code-style/zod-in-zod-files": "error" },
     },
     {
       files: ["src/**/__test__/**"],
@@ -338,32 +337,23 @@ const lint = {
       plugins: ["vitest"],
       rules: {
         "admin-data/no-literal-data": "off",
-        "code-style/no-absence-comparison": "off",
-        "hydration/no-clock-or-locale-in-render": "off",
         "new-cap": ["error", { capIsNewExceptions: ["GET", "POST"] }],
-        "no-await-in-loop": "off",
         "no-magic-numbers": "off",
-        "no-plusplus": ["error", { allowForLoopAfterthoughts: true }],
         "no-restricted-imports": ["error", { paths: [FORWARD_REF_IMPORT] }],
         "react/jsx-no-literals": "off",
-        "unicorn/no-document-cookie": "off",
+        "react/only-export-components": "off",
         "unicorn/no-null": "off",
         "vitest/consistent-test-it": ["error", { fn: "it", withinDescribe: "it" }],
         "vitest/expect-expect": ["error", { assertFunctionNames: ["expect", "expect*", "assert", "assertType"] }],
-        "vitest/max-expects": "off",
+        "vitest/max-expects": ["error", { max: 15 }],
         "vitest/no-hooks": "off",
         "vitest/no-importing-vitest-globals": "off",
-        "vitest/no-large-snapshots": ["error", { inlineMaxSize: 125 }],
-        "vitest/no-standalone-expect": ["error", { additionalTestBlockFunctions: ["afterEach"] }],
         "vitest/prefer-called-times": "off",
-        "vitest/prefer-describe-function-title": "off",
         "vitest/prefer-expect-assertions": "off",
         "vitest/prefer-lowercase-title": ["error", { ignore: ["describe"] }],
-        "vitest/prefer-mock-promise-shorthand": "off",
-        "vitest/prefer-mock-return-shorthand": "off",
         "vitest/prefer-to-be-falsy": "off",
         "vitest/prefer-to-be-truthy": "off",
-        "vitest/require-hook": "off",
+        "vitest/require-hook": ["error", { allowedFunctionCalls: ["ruleTester.run"] }],
         "vitest/require-test-timeout": "off",
         "vitest/require-top-level-describe": "off",
         "vitest/valid-expect": ["error", { maxArgs: 2 }],
@@ -373,11 +363,8 @@ const lint = {
     {
       files: ["e2e/**"],
       rules: {
-        "max-lines": ["error", { max: 1450 }],
-        "max-lines-per-function": ["error", { max: 850 }],
-        "max-statements": ["error", { max: 75 }],
         "no-await-in-loop": "off",
-        "no-empty-pattern": "off",
+        "no-empty-pattern": ["error", { allowObjectPatternsAsParameters: true }],
         "no-magic-numbers": "off",
         "unicorn/consistent-function-scoping": "off",
         "unicorn/no-null": "off",
@@ -389,12 +376,23 @@ const lint = {
       files: NODE_FILES,
       rules: {
         "import/no-nodejs-modules": "off",
-        "node/no-process-env": "off",
+        "node/no-sync": "off",
+      },
+    },
+    {
+      files: [...TEST_FILES, "scripts/**", "src/integrations/tailwindcss/tailwindcss.lint-plugin.ts", "src/lib/{build,checks,ci}/**"],
+      rules: {
         "node/no-top-level-await": "off",
       },
     },
     {
-      files: [...COMMAND_FILES, "e2e/**", "src/lib/errors/logger.ts", "src/lib/testing/worker.ts"],
+      files: ["e2e/playwright.config.ts", "src/lib/testing/{lib/git-repository,mocks/cloudflare}.ts", "vite.config.ts"],
+      rules: {
+        "node/no-process-env": "off",
+      },
+    },
+    {
+      files: [...COMMAND_FILES, "e2e/deployed/journey.spec.ts", "e2e/fixtures/test.ts", "src/lib/testing/worker.ts"],
       rules: {
         "no-console": "off",
       },
@@ -403,8 +401,8 @@ const lint = {
       files: [
         "*.config.ts",
         "e2e/{global-setup,playwright.config}.ts",
-        "src/integrations/*/*.config.ts",
-        "src/integrations/*/*.lint-plugin.ts",
+        "src/integrations/{drizzle-orm/drizzle,fumadocs/fumadocs,tailwindcss/tailwindcss.cn}.config.ts",
+        "src/integrations/tailwindcss/tailwindcss.lint-plugin.ts",
         "src/lib/lint/*-plugin.ts",
         "src/lib/testing/worker.ts",
         "src/server.ts",
@@ -432,19 +430,22 @@ const lint = {
       },
     },
     {
-      files: [
-        "src/integrations/tanstack-table/table.features.ts",
-        "src/presentation/components/custom/settings/__test__/fixtures.tsx",
-        "src/routes/*.{ts,tsx}",
-      ],
+      files: ["src/presentation/components/custom/settings/__test__/fixtures.tsx", "src/routes/*.{ts,tsx}"],
       rules: {
         "sort-keys": "off",
+      },
+    },
+    {
+      files: ["src/routes/*.tsx"],
+      rules: {
+        "react/only-export-components": "off",
       },
     },
     {
       files: ["src/presentation/components/shadcn/*.tsx"],
       rules: {
         "react/no-multi-comp": "off",
+        "react/only-export-components": "off",
       },
     },
     {
@@ -454,37 +455,44 @@ const lint = {
       },
     },
     {
-      files: [
-        "src/integrations/tailwindcss/__test__/tailwindcss.utils.test.ts",
-        "src/lib/lint/**",
-        "src/presentation/components/custom/social-cards/*-card*.tsx",
-      ],
+      files: ["src/lib/lint/__test__/performance-plugin.test.ts"],
       rules: {
         "performance/starting-end-value": "off",
         "performance/transition-names-property": "off",
+      },
+    },
+    {
+      files: ["src/lib/lint/{radius-plugin,__test__/radius-plugin.test}.ts"],
+      rules: {
         "radius/no-off-scale": "off",
-        "type/mono-for-code": "off",
+      },
+    },
+    {
+      files: [
+        "src/integrations/tailwindcss/__test__/tailwindcss.utils.test.ts",
+        "src/lib/lint/{type-plugin,__test__/type-plugin.test}.ts",
+        "src/presentation/components/custom/social-cards/{page-card,site-card,social-card-frame}.tsx",
+      ],
+      rules: {
         "type/no-off-scale": "off",
       },
     },
     {
-      files: [
-        "src/integrations/tanstack-table/table.preferences.ts",
-        "src/modules/license/license.regional-pricing.ts",
-        "src/presentation/components/shadcn/sidebar.tsx",
-      ],
+      files: ["src/modules/_core/zod/search-params.ts"],
       rules: {
-        "unicorn/no-document-cookie": "off",
+        "promise/prefer-await-to-then": "off",
       },
     },
     {
-      files: [
-        "src/lib/react/renderable-node.ts",
-        "src/presentation/components/custom/pricing/regional-copy.tsx",
-        "src/presentation/components/shadcn/tooltip.tsx",
-      ],
+      files: ["src/presentation/components/custom/data-grid/data-grid-pending.tsx", "src/presentation/components/shadcn/progress.tsx"],
       rules: {
-        "react/no-react-children": "off",
+        "react/forbid-dom-props": "off",
+      },
+    },
+    {
+      files: ["src/lib/browser/write-cookie.ts"],
+      rules: {
+        "unicorn/no-document-cookie": "off",
       },
     },
     {
@@ -508,7 +516,7 @@ const lint = {
   ],
   plugins: ["unicorn", "typescript", "oxc", "react", "jsx-a11y", "import", "promise", "node"],
   rules: {
-    ...Object.fromEntries(SONAR_RULES.map((rule) => [`${SONAR_PLUGIN}/${rule}`, "error"])),
+    ...Object.fromEntries(SONARQUBE.RULES.map((rule) => [`${SONARQUBE.PLUGIN}/${rule}`, "error"])),
     "@tanstack/query/exhaustive-deps": "error",
     "@tanstack/query/infinite-query-property-order": "error",
     "@tanstack/query/mutation-property-order": "error",
@@ -524,6 +532,7 @@ const lint = {
     "code-style/always-a-promise": "error",
     "code-style/effect-external-system": "error",
     "code-style/errors-as-results": "error",
+    "code-style/ids-from-tables": "error",
     "code-style/named-arguments": "error",
     "code-style/no-absence-comparison": "error",
     "code-style/no-comments": "error",
@@ -531,6 +540,8 @@ const lint = {
     "code-style/no-hand-typed-dom-props": "error",
     "code-style/no-multiline-ternary": "error",
     "code-style/no-pass-through-props": "error",
+    "code-style/no-renaming-alias": "error",
+    "code-style/no-single-use-type": "error",
     "code-style/no-switch": "error",
     "code-style/no-undefined-branch": "error",
     "code-style/no-undefined-fallback": "error",
@@ -541,7 +552,7 @@ const lint = {
     "import/consistent-type-specifier-style": ["error", "prefer-top-level-if-only-type-imports"],
     "import/exports-last": "off",
     "import/group-exports": "off",
-    "import/max-dependencies": "off",
+    "import/max-dependencies": ["error", { ignoreTypeImports: true, max: 50 }],
     "import/no-named-export": "off",
     "import/no-namespace": [
       "error",
@@ -573,23 +584,27 @@ const lint = {
     "no-ternary": "off",
     "no-undefined": "off",
     "no-underscore-dangle": ["error", { allow: ["_splat", "__executeServer"] }],
-    "no-use-before-define": ["error", { classes: false, functions: false, variables: false }],
+    "no-use-before-define": ["error", { variables: false }],
     "no-void": ["error", { allowAsStatement: true }],
-    "node/callback-return": "off",
-    "node/no-sync": "off",
+    "node/no-sync": ["error", { ignores: ["flushSync"] }],
     "one-var": ["error", "never"],
     "oxc/no-async-await": "off",
     "oxc/no-optional-chaining": "off",
     "oxc/no-rest-spread-properties": "off",
-    "promise/prefer-await-to-callbacks": "off",
-    "promise/prefer-await-to-then": "off",
-    "react/forbid-component-props": "off",
+    "react/forbid-component-props": ["error", { forbid: [{ allowedFor: ["Table", "TableCell", "TableHead"], propName: "style" }] }],
+    "react/forbid-dom-props": ["error", { forbid: ["style"] }],
     "react/function-component-definition": ["error", { namedComponents: "arrow-function", unnamedComponents: "arrow-function" }],
     "react/jsx-filename-extension": ["error", { extensions: [".tsx"] }],
     "react/jsx-max-depth": ["error", { max: 6 }],
     "react/jsx-no-literals": ["error", { allowedStrings: ["$", "(", ")", "/", "×", "·", "←", "→", "✓"] }],
     "react/jsx-props-no-spreading": "off",
-    "react/only-export-components": "off",
+    "react/only-export-components": [
+      "error",
+      {
+        allowExportNames: ["ACCOUNT_DELETION_NOTICES", "DASHBOARD_STATS", "LANDING_SECTIONS"],
+        customHOCs: ["createLink", "lazyRouteComponent"],
+      },
+    ],
     "react/react-in-jsx-scope": "off",
     "require-await": "off",
     "sort-imports": ["error", { ignoreDeclarationSort: true }],
@@ -619,13 +634,28 @@ const lint = {
 } satisfies UserConfig["lint"]
 
 export default defineConfig(({ mode }) => ({
-  build: { assetsDir: BUILD_FILES_DIRECTORY, modulePreload: false },
+  build: { assetsDir: STATIC_FILES.DIRECTORY.BUILD, modulePreload: false },
   environments: {
-    client: { build: { rolldownOptions: { output: { codeSplitting: { groups: [{ name: "zod", test: ZOD_CONFIG_FILE }] } } } } },
+    client: {
+      build: {
+        rolldownOptions: {
+          output: {
+            codeSplitting: {
+              groups: [
+                { name: "zod", test: ZOD.CONFIG_FILE },
+                { includeDependenciesRecursively: false, name: entryChunkOf },
+              ],
+            },
+          },
+        },
+      },
+    },
     ssr: {
       build: {
         rolldownOptions: {
-          output: { codeSplitting: { groups: mode === ENVIRONMENT.TEST ? [{ name: "application", test: SERVER_ENTRY_FILE }] : [] } },
+          output: {
+            codeSplitting: { groups: mode === ENVIRONMENT.NAME.TEST ? [{ name: "application", test: WORKERS.SERVER_ENTRY_FILE }] : [] },
+          },
         },
         sourcemap: false,
       },
@@ -634,9 +664,9 @@ export default defineConfig(({ mode }) => ({
   fmt,
   lint,
   plugins: lazyPlugins(() => VITE_PLUGINS.filter(({ vitest }) => vitest || process.env["VITEST"] !== "true").map(({ load }) => load(mode))),
-  preview: { host: LOCAL_SERVER.HOST, port: LOCAL_SERVER.PORT },
+  preview: { host: LOCAL_SERVER.ADDRESS.HOST, port: LOCAL_SERVER.ADDRESS.PORT },
   resolve: { tsconfigPaths: true },
-  server: { port: LOCAL_SERVER.PORT, strictPort: true, watch: { ignored: ["**/coverage/**"] } },
+  server: { port: LOCAL_SERVER.ADDRESS.PORT, strictPort: true, watch: { ignored: ["**/coverage/**"] } },
   staged: { "*": "vp check --fix" },
   test: {
     alias: [
@@ -651,6 +681,7 @@ export default defineConfig(({ mode }) => ({
         replacement: resolve(projectRoot, "src/lib/testing/mocks/wrksz-themes.ts"),
       },
     ],
+    clearMocks: true,
     coverage: {
       exclude: [
         "**/*.{test,spec}.{ts,tsx}",
@@ -703,11 +734,14 @@ export default defineConfig(({ mode }) => ({
         },
       },
     ],
+    restoreMocks: true,
     server: {
       deps: {
         inline: ["better-auth", "use-intl"],
       },
     },
     setupFiles: ["src/lib/testing/setup.ts"],
+    unstubEnvs: true,
+    unstubGlobals: true,
   },
 }))

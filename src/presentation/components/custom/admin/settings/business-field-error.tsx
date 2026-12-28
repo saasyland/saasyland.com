@@ -1,13 +1,15 @@
 import type { JSX } from "react"
 
-import { type FieldErrors, fieldErrorMessage, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
+import { fieldErrorMessage, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
+import type { Form } from "~/src/integrations/tanstack-form/form.types"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { BUSINESS_PROFILE_VALIDATION_PARAMS } from "~/src/modules/business-profile/business-profile.constants"
+import { BUSINESS_PROFILE } from "~/src/modules/business-profile/business-profile.constants"
 
 import { ValidationFieldError } from "~/src/presentation/components/custom/feedback/validation-field-error"
 
 interface BusinessFieldErrorProps {
-  readonly field: FieldErrors
+  readonly field: Form["fieldErrors"]
   readonly fieldId: string
 }
 
@@ -17,8 +19,8 @@ export const BusinessFieldError = ({ field, fieldId }: BusinessFieldErrorProps):
       <ValidationFieldError
         id={`${fieldId}-error`}
         message={fieldErrorMessage(field.state.meta.errors)}
-        namespace="business-profile.validations"
-        params={BUSINESS_PROFILE_VALIDATION_PARAMS}
+        namespace={NAMESPACES.BUSINESS_PROFILE.VALIDATIONS}
+        values={BUSINESS_PROFILE.LIMITS}
       />
     )
   }

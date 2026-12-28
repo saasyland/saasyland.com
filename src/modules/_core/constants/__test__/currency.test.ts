@@ -1,21 +1,22 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { CURRENCIES, CURRENCY_CODES, CURRENCY_CODE_LENGTH } from "~/src/modules/_core/constants/currency"
-import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
-import { amountWithCode, fromMinorUnits, toMinorUnits } from "~/src/modules/_core/utils/currency"
+import { CURRENCIES } from "~/src/modules/_core/constants/currency"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { ZOD_FIELDS } from "~/src/modules/_core/constants/zod-fields"
+import { amountWithCode, currencyCodes, fromMinorUnits, toMinorUnits } from "~/src/modules/_core/utils/currency"
 
 describe("currency catalog", () => {
   it("derives one code per catalog entry, uppercase ISO 4217", () => {
-    expect(CURRENCY_CODES).toHaveLength(Object.keys(CURRENCIES).length)
+    expect(currencyCodes()).toHaveLength(Object.keys(CURRENCIES).length)
 
-    for (const code of CURRENCY_CODES) {
+    for (const code of currencyCodes()) {
       expect(code).toMatch(/^[A-Z]+$/u)
-      expect(code).toHaveLength(CURRENCY_CODE_LENGTH)
+      expect(code).toHaveLength(ZOD_FIELDS.CURRENCY_CODE_LENGTH)
     }
   })
 
   it("contains the store currency", () => {
-    expect(CURRENCY_CODES).toContain(DEFAULT_CURRENCY_CODE)
+    expect(currencyCodes()).toContain(DEFAULT_CURRENCY.CODE)
   })
 
   it.each([

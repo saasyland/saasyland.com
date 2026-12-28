@@ -1,10 +1,11 @@
 import { globSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
 import {
   changelogFilePath,
   formatPost,
-  isoDate,
   joinPost,
   mergeEditedBody,
   postFilePath,
@@ -24,9 +25,8 @@ const NORMALIZED =
 
 describe("post paths", () => {
   it("names the files of a post and a changelog entry", () => {
-    expect(postFilePath({ locale: "pl-PL", slug: "notes" })).toBe("content/blog/notes.pl-PL.mdx")
-    expect(changelogFilePath({ locale: "en-US", number: 42 })).toBe("content/changelog/42.en-US.mdx")
-    expect(isoDate(new Date("2026-12-05T23:30:00.000Z"))).toBe("2026-12-05")
+    expect(postFilePath({ locale: I18N.SUPPORTED_LOCALE.PL_PL, slug: "notes" })).toBe("content/blog/notes.pl-PL.mdx")
+    expect(changelogFilePath({ locale: I18N.SUPPORTED_LOCALE.EN_US, number: 42 })).toBe("content/changelog/42.en-US.mdx")
   })
 })
 
@@ -40,7 +40,7 @@ describe("splitPost and joinPost", () => {
   })
 })
 
-describe("writeFrontmatter", () => {
+describe(writeFrontmatter, () => {
   it("changes values in place, keeps their quoting, quotes new text fields and removes emptied ones", () => {
     const written = writeFrontmatter({
       fields: { date: "2026-12-05", description: "New description", excerpt: "", tags: ["release", "testing"], title: "Renamed" },
@@ -58,7 +58,7 @@ describe("writeFrontmatter", () => {
   })
 })
 
-describe("mergeEditedBody", () => {
+describe(mergeEditedBody, () => {
   it("keeps every block the admin did not touch exactly as it was written", () => {
     expect(mergeEditedBody({ edited: NORMALIZED, normalized: NORMALIZED, original: ORIGINAL })).toBe(ORIGINAL)
   })
@@ -78,7 +78,7 @@ describe("mergeEditedBody", () => {
   })
 })
 
-describe("formatPost", () => {
+describe("the format of a saved post", () => {
   it.each(POSTS)("formats %s exactly as the repository's formatter does", async (file) => {
     const source = readFileSync(file, "utf8")
 

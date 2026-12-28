@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { BLOG_FINDER_TOPICS, BLOG_SORTS } from "~/src/data/blog"
+import { BLOG } from "~/src/modules/_core/constants/blog"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
@@ -9,7 +9,7 @@ import { PostRailPending } from "~/src/presentation/components/custom/blog/post-
 
 import { POST_FINDER_CLASSES } from "~/src/presentation/styles/classes/blog"
 
-const TOPICS = Array.from({ length: BLOG_FINDER_TOPICS + 1 }, (_, index) => index)
+const TOPICS = Array.from({ length: BLOG.FINDER_TOPICS + 1 }, (_, index) => index)
 
 export const PostFinderPending = (): JSX.Element => (
   <div className={POST_FINDER_CLASSES.BAR}>
@@ -22,7 +22,7 @@ export const PostFinderPending = (): JSX.Element => (
         <div className="shrink-0">
           <BlogLabelPending />
           <div className="mt-3 flex flex-col">
-            {BLOG_SORTS.map((sort) => (
+            {BLOG.SORTS.map((sort) => (
               <div className="border-l border-border py-1.5 pl-4 text-body-sm" key={sort}>
                 <Skeleton className="h-lh w-1/2 scale-y-70" />
               </div>

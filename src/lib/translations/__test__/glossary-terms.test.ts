@@ -1,37 +1,32 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import {
-  GERMAN_GLOSSARY,
-  GLOSSARIES,
-  type Glossary,
-  POLISH_GLOSSARY,
-  STEM_MARK,
-  glossaryMatches,
-  neverTermText,
-} from "~/src/lib/translations/glossary-terms"
+import { TRANSLATIONS } from "~/src/modules/_core/constants/translations"
+import type { Translations } from "~/src/modules/_core/types/translations"
+
+import { germanGlossary, glossaries, glossaryMatches, neverTermText, polishGlossary } from "~/src/lib/translations/glossary-terms"
 
 const wordsIn =
-  (glossary: Glossary) =>
+  (glossary: Translations["glossary"]) =>
   (text: string): string[] =>
     glossaryMatches({ glossary, text }).map(({ word }) => word)
 
-const found = wordsIn(POLISH_GLOSSARY)
+const found = wordsIn(polishGlossary)
 
-const foundInGerman = wordsIn(GERMAN_GLOSSARY)
+const foundInGerman = wordsIn(germanGlossary)
 
-describe("neverTermText", () => {
+describe(neverTermText, () => {
   it("drops the mark where an inflected ending starts", () => {
     expect(neverTermText("przestrze|ń robocz|a")).toBe("przestrzeń robocza")
     expect(neverTermText("repo")).toBe("repo")
   })
 })
 
-describe.each(GLOSSARIES)("the $language glossary's never column", (glossary) => {
+describe.each(glossaries)("the $language glossary's never column", (glossary) => {
   it("marks at most one ending in a word, after a stem", () => {
     const words = glossary.rows.flatMap(([_meaning, _preferred, never]) => never.flatMap((term) => term.split(" ")))
 
-    expect(words.filter((word) => word.split(STEM_MARK).length > 2)).toStrictEqual([])
-    expect(words.filter((word) => word.startsWith(STEM_MARK))).toStrictEqual([])
+    expect(words.filter((word) => word.split(TRANSLATIONS.STEM_MARK).length > 2)).toStrictEqual([])
+    expect(words.filter((word) => word.startsWith(TRANSLATIONS.STEM_MARK))).toStrictEqual([])
   })
 
   it("never fails a term the glossary prefers", () => {
@@ -41,14 +36,14 @@ describe.each(GLOSSARIES)("the $language glossary's never column", (glossary) =>
 
 describe("a word that is right in another meaning", () => {
   it("is left to the reader", () => {
-    expect(POLISH_GLOSSARY.contextTerms).toStrictEqual(
+    expect(polishGlossary.contextTerms).toStrictEqual(
       expect.arrayContaining(["karta", "zakładka", "poziom", "rachunek", "maszyna", "wysłać", "haczyk", "gniazdo"]),
     )
-    expect(POLISH_GLOSSARY.checkedTerms.map(({ never }) => never)).not.toContain("poziom")
+    expect(polishGlossary.checkedTerms.map(({ never }) => never)).not.toContain("poziom")
   })
 })
 
-describe("glossaryMatches", () => {
+describe(glossaryMatches, () => {
   it.each([
     { text: "Wspierane wersje", words: ["Wspierane"] },
     { text: "Lista wspieranej wersji Node.js.", words: ["wspieranej"] },
@@ -87,7 +82,7 @@ describe("glossaryMatches", () => {
   })
 
   it("names the term, its meaning and the terms the glossary prefers", () => {
-    const [match] = glossaryMatches({ glossary: POLISH_GLOSSARY, text: "Nie wspiera." })
+    const [match] = glossaryMatches({ glossary: polishGlossary, text: "Nie wspiera." })
 
     expect(match?.index).toBe(4)
     expect(match?.word).toBe("wspiera")

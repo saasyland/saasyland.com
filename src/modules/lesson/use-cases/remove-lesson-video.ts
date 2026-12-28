@@ -6,16 +6,16 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { foundRow } from "~/src/modules/_core/utils/rows"
-import { LESSON_MUTATION_KEYS } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
-import { removeVideoObjects } from "~/src/modules/video/video.objects"
 import { video } from "~/src/modules/video/video.schema"
+import { removeVideoObjects } from "~/src/modules/video/video.server"
 
 export const removeLessonVideo = createServerFn({ method: "POST" })
   .middleware([authorized({ course: ["update"], video: ["delete"] })])
-  .validator((input: Lesson["removeLessonVideo"]) => lessonZodSchemas.removeLessonVideo.parse(input))
+  .validator((input: Lesson["lessonIdInput"]) => lessonZodSchemas.lessonIdInput.parse(input))
   .handler(async ({ data: { lessonId } }) => {
     const attached = foundRow(
       await db
@@ -45,6 +45,6 @@ export const removeLessonVideo = createServerFn({ method: "POST" })
   })
 
 export const removeLessonVideoMutation = mutationOptions({
-  mutationFn: (data: Lesson["removeLessonVideo"]) => removeLessonVideo({ data }),
-  mutationKey: LESSON_MUTATION_KEYS.REMOVE_VIDEO,
+  mutationFn: (data: Lesson["lessonIdInput"]) => removeLessonVideo({ data }),
+  mutationKey: LESSON.MUTATION_KEYS.REMOVE_VIDEO,
 })

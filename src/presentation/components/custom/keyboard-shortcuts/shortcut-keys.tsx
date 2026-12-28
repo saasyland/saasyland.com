@@ -1,15 +1,15 @@
 import type { JSX } from "react"
 
-import { type KeyboardShortcut, MODIFIER_KEY } from "~/src/data/navigation.constants"
+import { KEYBOARD_SHORTCUTS } from "~/src/modules/_core/constants/keyboard-shortcuts"
 
 import { Kbd, KbdGroup } from "~/src/presentation/components/shadcn/kbd"
 
 import { ModifierKey } from "~/src/presentation/components/custom/keyboard-shortcuts/modifier-key"
 
-export const ShortcutKeys = ({ keys }: Pick<KeyboardShortcut, "keys">): JSX.Element => (
+export const ShortcutKeys = ({ keys }: Pick<(typeof KEYBOARD_SHORTCUTS.LIST)[number], "keys">): JSX.Element => (
   <KbdGroup>
     {keys.map((key) => (
-      <Kbd key={key}>{key === MODIFIER_KEY ? <ModifierKey /> : key}</Kbd>
+      <Kbd key={key}>{key === KEYBOARD_SHORTCUTS.KEY.MODIFIER ? <ModifierKey /> : key}</Kbd>
     ))}
   </KbdGroup>
 )

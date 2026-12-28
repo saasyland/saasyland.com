@@ -4,7 +4,7 @@ import { Input as InputPrimitive, composeRenderProps } from "react-aria-componen
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { useValueTypedBeforeHydration } from "~/src/hooks/use-value-typed-before-hydration"
+import { useValueTypedBeforeHydration } from "~/src/hooks/forms/use-value-typed-before-hydration"
 
 const Input = ({ className, ref, type, ...props }: ComponentProps<typeof InputPrimitive>) => {
   const inputRef = useValueTypedBeforeHydration(ref)

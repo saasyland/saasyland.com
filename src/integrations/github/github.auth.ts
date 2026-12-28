@@ -1,25 +1,11 @@
 import { env } from "cloudflare:workers"
 
-import * as zod from "zod"
+import { GITHUB } from "~/src/integrations/github/github.constants"
+import type { Github } from "~/src/integrations/github/github.types"
+import { githubZodSchemas } from "~/src/integrations/github/github.zod"
 
-import type { GitHubAppCredentials } from "~/src/integrations/github/github.config"
-import {
-  GITHUB_API_HEADERS,
-  GITHUB_API_ORIGIN,
-  GITHUB_JWT,
-  GITHUB_REPOSITORY,
-  GITHUB_REQUEST_TIMEOUT_MS,
-  GITHUB_SIGNING_ALGORITHM,
-  GITHUB_TOKEN_CACHE_KEY,
-  GITHUB_TOKEN_REFRESH_MARGIN_MS,
-} from "~/src/integrations/github/github.constants"
-
-import { HTTP_METHOD } from "~/src/modules/_core/constants/api"
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
-
-const tokenResponseSchema = zod.object({ expires_at: zod.iso.datetime(), token: zod.string().min(1) })
-
-const cachedTokenSchema = zod.object({ expiresAt: zod.number(), token: zod.string().min(1) })
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { TIME } from "~/src/modules/_core/constants/time"
 
 const encoder = new TextEncoder()
 
@@ -28,41 +14,40 @@ const base64Url = (bytes: Uint8Array): string => bytes.toBase64({ alphabet: "bas
 const jsonSegment = (value: object): string => base64Url(encoder.encode(JSON.stringify(value)))
 
 const signingKey = (privateKey: string): Promise<CryptoKey> =>
-  crypto.subtle.importKey("pkcs8", Uint8Array.fromBase64(privateKey), GITHUB_SIGNING_ALGORITHM, false, ["sign"])
+  crypto.subtle.importKey("pkcs8", Uint8Array.fromBase64(privateKey), GITHUB.SIGNING_ALGORITHM, false, ["sign"])
 
 export const createAppJwt = async ({
   gitHubAppCredentials: { appId, privateKey },
   now = Date.now(),
 }: {
-  readonly gitHubAppCredentials: GitHubAppCredentials
+  readonly gitHubAppCredentials: Github["appCredentials"]
   readonly now?: number
 }): Promise<string> => {
-  const issuedAt = Math.floor(now / MILLISECONDS_PER_SECOND) - GITHUB_JWT.BACKDATE_SECONDS
-  const unsigned = `${jsonSegment({ alg: GITHUB_JWT.ALGORITHM, typ: "JWT" })}.${jsonSegment({
-    exp: issuedAt + GITHUB_JWT.LIFETIME_SECONDS,
+  const issuedAt = Math.floor(now / TIME.MILLISECONDS_PER_SECOND) - GITHUB.JWT.BACKDATE_SECONDS
+  const unsigned = `${jsonSegment({ alg: GITHUB.JWT.ALGORITHM, typ: "JWT" })}.${jsonSegment({
+    exp: issuedAt + GITHUB.JWT.LIFETIME_SECONDS,
     iat: issuedAt,
     iss: appId,
   })}`
-  const signature = await crypto.subtle.sign(GITHUB_SIGNING_ALGORITHM, await signingKey(privateKey), encoder.encode(unsigned))
+  const signature = await crypto.subtle.sign(GITHUB.SIGNING_ALGORITHM, await signingKey(privateKey), encoder.encode(unsigned))
 
   return `${unsigned}.${base64Url(new Uint8Array(signature))}`
 }
 
-export const githubHeaders = (authorization: string): Record<string, string> => ({ ...GITHUB_API_HEADERS, authorization })
+export const githubHeaders = (authorization: string): Record<string, string> => ({ ...GITHUB.API.HEADERS, authorization })
 
-const requestInstallationToken = async (credentials: GitHubAppCredentials): Promise<string> => {
-  const response = await fetch(`${GITHUB_API_ORIGIN}/app/installations/${credentials.installationId}/access_tokens`, {
-    body: JSON.stringify({ repositories: [GITHUB_REPOSITORY.NAME] }),
+const requestInstallationToken = async (credentials: Github["appCredentials"]): Promise<string> => {
+  const response = await fetch(`${GITHUB.API.ORIGIN}/app/installations/${credentials.installationId}/access_tokens`, {
+    body: JSON.stringify({ repositories: [GITHUB.REPOSITORY.NAME] }),
     headers: githubHeaders(`Bearer ${await createAppJwt({ gitHubAppCredentials: credentials })}`),
-    method: HTTP_METHOD.POST,
-    signal: AbortSignal.timeout(GITHUB_REQUEST_TIMEOUT_MS),
+    method: HTTP.METHOD.POST,
+    signal: AbortSignal.timeout(GITHUB.REQUEST_TIMEOUT_MS),
   })
 
   if (response.ok) {
-    const { expires_at: expiresAt, token } = tokenResponseSchema.parse(await response.json())
-    const expiry = new Date(expiresAt).getTime()
-    await env.CACHE.put(GITHUB_TOKEN_CACHE_KEY, JSON.stringify({ expiresAt: expiry, token }), {
-      expirationTtl: Math.floor((expiry - Date.now()) / MILLISECONDS_PER_SECOND),
+    const { expiresAt, token } = githubZodSchemas.tokenResponse.parse(await response.json())
+    await env.CACHE.put(GITHUB.TOKEN.CACHE_KEY, JSON.stringify({ expiresAt, token }), {
+      expirationTtl: Math.floor((expiresAt - Date.now()) / TIME.MILLISECONDS_PER_SECOND),
     })
 
     return token
@@ -71,10 +56,10 @@ const requestInstallationToken = async (credentials: GitHubAppCredentials): Prom
   throw new Error(`GitHub refused the installation token (${response.status})`)
 }
 
-export const installationToken = async (credentials: GitHubAppCredentials): Promise<string> => {
-  const cached = cachedTokenSchema.safeParse(await env.CACHE.get(GITHUB_TOKEN_CACHE_KEY, "json")).data
+export const installationToken = async (credentials: Github["appCredentials"]): Promise<string> => {
+  const cached = githubZodSchemas.cachedToken.safeParse(await env.CACHE.get(GITHUB.TOKEN.CACHE_KEY, "json")).data
 
-  if (!cached || cached.expiresAt - Date.now() < GITHUB_TOKEN_REFRESH_MARGIN_MS) {
+  if (!cached || cached.expiresAt - Date.now() < GITHUB.TOKEN.REFRESH_MARGIN_MS) {
     return requestInstallationToken(credentials)
   }
 

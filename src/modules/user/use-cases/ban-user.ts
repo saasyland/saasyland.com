@@ -4,7 +4,7 @@ import { createServerFn } from "@tanstack/react-start"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
-import { USER_MUTATION_KEYS } from "~/src/modules/user/user.constants"
+import { USER } from "~/src/modules/user/user.constants"
 import type { User } from "~/src/modules/user/user.types"
 import { userZodSchemas } from "~/src/modules/user/user.zod"
 
@@ -17,5 +17,5 @@ export const banUser = createServerFn({ method: "POST" })
 
 export const banUserMutation = mutationOptions({
   mutationFn: (data: User["banUser"]) => banUser({ data }),
-  mutationKey: USER_MUTATION_KEYS.BAN,
+  mutationKey: USER.MUTATION_KEYS.BAN,
 })

@@ -7,19 +7,18 @@ import defaultMdxComponents from "fumadocs-ui/mdx"
 import { IntlProvider } from "use-intl/react"
 
 import { APP_STATEMENTS } from "~/src/integrations/better-auth/auth.access"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
-import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
+import { CLI } from "~/src/modules/_core/constants/cli"
+import { MOVED_PAGES } from "~/src/modules/_core/constants/moved-pages"
+import type { RepositoryFacts } from "~/src/modules/_core/types/repository-facts"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
-import { useLoadedEntry } from "~/src/hooks/use-loaded-entry"
-import { useNamespaceMessages } from "~/src/hooks/use-namespace-messages"
-
-import { CLI_COMMAND, CLI_PACKAGE_SPEC, PACKAGE_MANAGERS } from "~/src/data/cli"
-import { MOVED_PAGES } from "~/src/data/moved-pages"
+import { useNamespaceMessages } from "~/src/hooks/intl/use-namespace-messages"
+import { useLoadedEntry } from "~/src/hooks/site/use-loaded-entry"
 
 import {
-  type Row,
   flowFeature,
   flowRows,
   glossaryRows,
@@ -55,7 +54,7 @@ const TABLES = {
     [PLATFORM.MACOS, CREDENTIALS_STORE.DIRECTORY.MACOS],
     [PLATFORM.WINDOWS, CREDENTIALS_STORE.DIRECTORY.WINDOWS],
   ],
-  cliRunners: PACKAGE_MANAGERS.map(({ exec, id }) => [id, `${exec} ${CLI_PACKAGE_SPEC} ${CLI_COMMAND.ACTIVATE}`] as const),
+  cliRunners: CLI.PACKAGE_MANAGERS.map(({ exec, id }) => [id, `${exec} ${CLI.RELEASE.SPEC} ${CLI.COMMAND.ACTIVATE}`] as const),
   commitTypes: Object.entries(commitEmojis),
   coveredFlowTable: flowRows(({ covered }) =>
     covered.map(
@@ -98,7 +97,7 @@ const TABLES = {
   sentenceEndings: toolingTables.sentenceEndings.map((row) => sentenceEndingRow(row)),
   skillSources: toolingTables.skillSources,
   sonarStandIns,
-  tierFeatures: LICENSE_TIERS.flatMap((tier) => tierFeatureRows(tier)),
+  tierFeatures: LICENSE.TIERS.flatMap((tier) => tierFeatureRows(tier)),
   toBuildFlowGaps: flowRows(({ toBuild }) =>
     toBuild.map(([, feature, outcome, reason]) => [flowFeature(feature), { text: outcome }, { text: reason }] as const),
   ),
@@ -108,9 +107,9 @@ const TABLES = {
   versionConnectors: I18N.SUPPORTED_LOCALES.map((locale) => [locale, toolingTables.versionConnectors[locale]] as const),
   workerBindings: workerTables.bindings,
   workerVariables: workerTables.variables,
-} satisfies Record<string, readonly Row[] | (() => Promise<readonly Row[]>)>
+} satisfies Record<string, readonly RepositoryFacts["row"][] | (() => Promise<readonly RepositoryFacts["row"][]>)>
 
-const loadedTables = new Map<string, Promise<readonly Row[]>>()
+const loadedTables = new Map<string, Promise<readonly RepositoryFacts["row"][]>>()
 
 interface RepositoryTableProps {
   readonly columns: readonly string[]
@@ -119,7 +118,7 @@ interface RepositoryTableProps {
 }
 
 export const RepositoryTable = ({ columns, grouped = false, name }: RepositoryTableProps): JSX.Element => {
-  const rows = useLoadedEntry<readonly Row[]>({ cache: loadedTables, entry: TABLES[name], name })
+  const rows = useLoadedEntry<readonly RepositoryFacts["row"][]>({ cache: loadedTables, entry: TABLES[name], name })
   const messages = useNamespaceMessages(rowNamespaces(rows))
   const locale = getCurrentLocale()
 

@@ -6,7 +6,7 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { useIsScrollingUp } from "~/src/hooks/use-is-scrolling-up"
+import { useIsScrollingUp } from "~/src/hooks/browser/use-is-scrolling-up"
 
 import { returnToTop } from "~/src/lib/browser/travel-scroll"
 

@@ -19,15 +19,17 @@ test("the admin creates a discount code in Polar, sees it with its uses, end and
   const grid = await openDiscounts({ appPage, page })
   const code = `LAUNCH${crypto.randomUUID().replaceAll("-", "").slice(0, 8).toUpperCase()}`
 
-  await page.getByRole("button", { exact: true, name: actions.new }).click()
-  const creator = page.getByRole("dialog", { name: form.title })
-  await creator.getByLabel(form.name).fill("Launch week")
-  await creator.getByLabel(form.code).fill(code)
-  await creator.getByLabel(form.amounts.percentage).fill("20")
-  await creator.getByLabel(form.maxRedemptions).fill("10")
-  await creator.getByLabel(form.endsOn).fill("2099-12-31")
-  await creator.getByRole("button", { exact: true, name: form.create }).click()
-  await expect(creator).toBeHidden()
+  await test.step("create a code with an amount, a number of uses and an end", async () => {
+    await page.getByRole("button", { exact: true, name: actions.new }).click()
+    const creator = page.getByRole("dialog", { name: form.title })
+    await creator.getByLabel(form.name).fill("Launch week")
+    await creator.getByLabel(form.code).fill(code)
+    await creator.getByLabel(form.amounts.percentage).fill("20")
+    await creator.getByLabel(form.maxRedemptions).fill("10")
+    await creator.getByLabel(form.endsOn).fill("2099-12-31")
+    await creator.getByRole("button", { exact: true, name: form.create }).click()
+    await expect(creator).toBeHidden()
+  })
 
   const row = grid.locator("tbody tr").filter({ hasText: code })
   await expect(row).toContainText("Launch week")

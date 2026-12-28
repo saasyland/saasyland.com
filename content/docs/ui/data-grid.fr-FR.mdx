@@ -5,7 +5,7 @@ metaTitle: "Grille de données : le tableau de l’admin"
 metaDescription: "Le tableau de l’administration : recherche, filtres de colonne, tri, disposition enregistrée, sélection, glisser-déposer, actions par ligne, export CSV."
 ---
 
-`DataGrid` (`src/presentation/components/custom/data-grid/data-grid.tsx`) est le composant de tableau. Il construit une instance TanStack Table à partir des fonctionnalités de `src/integrations/tanstack-table/table.features.ts` et l’affiche avec les primitives de tableau shadcn et des contrôles React Aria. Une page lui donne ses colonnes et soit ses lignes, soit une query ; tout le reste, de la barre d’outils à la barre de pagination, se trouve à l’intérieur. Ses parties sont dans le même dossier, un composant par fichier ; son état vit dans `useDataGrid` (`src/hooks/use-data-grid.ts`) et les hooks qu’il appelle, et ses types dans `src/integrations/tanstack-table/table.types.ts`. Ses parties lisent la table et les valeurs propres à la grille dans le contexte de la table, comme le décrit [TanStack Table](/docs/integrations/tanstack-table#table-context).
+`DataGrid` (`src/presentation/components/custom/data-grid/data-grid.tsx`) est le composant de tableau. Il construit une instance TanStack Table à partir des fonctionnalités de `src/integrations/tanstack-table/table.features.ts` et l’affiche avec les primitives de tableau shadcn et des contrôles React Aria. Une page lui donne ses colonnes et soit ses lignes, soit une query ; tout le reste, de la barre d’outils à la barre de pagination, se trouve à l’intérieur. Ses parties sont dans le même dossier, un composant par fichier ; son état vit dans `useDataGrid` (`src/hooks/data-grid/use-data-grid.ts`) et les hooks qu’il appelle, et ses types dans `src/integrations/tanstack-table/table.types.ts`. Ses parties lisent la table et les valeurs propres à la grille dans le contexte de la table, comme le décrit [TanStack Table](/docs/integrations/tanstack-table#table-context).
 
 ```tsx title="src/routes/admin.orders.index.tsx"
 const OrdersPage = (): JSX.Element => {
@@ -60,8 +60,8 @@ Un jeu de colonnes est un hook dans `custom/<feature>/<entity>-columns.tsx`, com
             export: ({ status }) => t(`pages.admin.orders.status.${status}`),
 
             filter: {
-              kind: DATA_GRID_FILTER.MULTI_SELECT,
-              options: ORDER_STATUSES.map((value) => ({ label: t(`pages.admin.orders.status.${value}`), value })),
+              kind: TABLE.FILTER.MULTI_SELECT,
+              options: ORDER.STATUSES.map((value) => ({ label: t(`pages.admin.orders.status.${value}`), value })),
             },
           },
           size: ORDER_COLUMN_SIZES.status,
@@ -100,20 +100,20 @@ Les jours sont convertis en instants dans le fuseau horaire de l’administrateu
 Avec `query`, la grille pagine, trie, recherche et filtre sur le serveur. Elle appelle `query` avec :
 
 ```ts title="src/integrations/tanstack-table/table.types.ts"
-export interface DataGridRequest {
-  readonly filters: Readonly<Record<string, unknown>>
-  readonly pageIndex: number
-  readonly pageSize: number
-  readonly search: string
-  readonly sorting: SortingState
-}
+  request: {
+    readonly filters: Readonly<Record<string, unknown>>
+    readonly pageIndex: number
+    readonly pageSize: number
+    readonly search?: string
+    readonly sorting: SortingState
+  }
 ```
 
 `filters` contient l’identifiant de chaque colonne filtrée avec sa valeur. La route valide la demande avec le schéma Zod du module avant qu’elle n’atteigne la fonction serveur, comme le fait `/admin/orders` avec `orderZodSchemas.getOrders.parse(request)`. Jusqu’à l’arrivée de la première page, la grille affiche des lignes squelettes ; pendant le chargement d’une page suivante, elle garde les lignes précédentes estompées, marque le tableau comme occupé et désactive la pagination. Les erreurs de query remontent jusqu’à l’error boundary de la route.
 
 ## Disposition
 
-L’administrateur réorganise la grille, et le navigateur la conserve dans un cookie par grille, nommé d’après l’`id` de la grille (`src/integrations/tanstack-table/table.preferences.ts`) : les colonnes affichées, leur ordre, celles qui sont épinglées, leurs largeurs, la densité des lignes et la taille de page. Le serveur lit ce cookie, si bien que le premier rendu montre déjà la disposition enregistrée et que l’hydratation ne change rien. Une route dont la grille pagine sur le serveur précharge la première page avec `dataGridPageSize(id)`, comme `/admin/courses`, si bien que le navigateur ne redemande jamais les lignes une fois la page chargée. La recherche, les filtres, le tri et la sélection ne sont pas conservés. Réinitialiser la disposition rétablit les valeurs par défaut et supprime le cookie. Une disposition dont la valeur de cookie dépasserait `DATA_GRID_COOKIE.MAX_VALUE_LENGTH` caractères, ou que le navigateur refuse d’enregistrer, dure le temps de la visite.
+L’administrateur réorganise la grille, et le navigateur la conserve dans un cookie par grille, nommé d’après l’`id` de la grille (`src/integrations/tanstack-table/table.preferences.ts`) : les colonnes affichées, leur ordre, celles qui sont épinglées, leurs largeurs, la densité des lignes et la taille de page. Le serveur lit ce cookie, si bien que le premier rendu montre déjà la disposition enregistrée et que l’hydratation ne change rien. Une route dont la grille pagine sur le serveur précharge la première page avec `dataGridPageSize(id)`, comme `/admin/courses`, si bien que le navigateur ne redemande jamais les lignes une fois la page chargée. La recherche, les filtres, le tri et la sélection ne sont pas conservés. Réinitialiser la disposition rétablit les valeurs par défaut et supprime le cookie. Une disposition dont la valeur de cookie dépasserait `TABLE.COOKIE.MAX_VALUE_LENGTH` caractères, ou que le navigateur refuse d’enregistrer, dure le temps de la visite.
 
 - **Menu Colonnes.** Affiche et masque chaque colonne qui peut être masquée.
 - **Menu de colonne.** Le bouton ⋮ de chaque en-tête trie par ordre croissant ou décroissant, efface le tri, épingle la colonne à gauche ou à droite, la détache, la déplace d’une place vers la gauche ou la droite de son côté, et la masque.
@@ -121,13 +121,13 @@ L’administrateur réorganise la grille, et le navigateur la conserve dans un c
 - **Redimensionner.** Le bord d’un en-tête se fait glisser pour redimensionner ; c’est aussi un séparateur que les touches fléchées élargissent ou rétrécissent, et un double clic rétablit la largeur de départ. La colonne suit le pointeur pendant le glissement, et le cookie n’est écrit qu’une fois, à la fin du glissement.
 - **Tri.** Appuyer sur un en-tête trie selon cette colonne ; avec Maj, la colonne s’ajoute au tri, jusqu’à <RepositoryFact name="dataGridMaxSortedColumns" /> colonnes, numérotées dans l’en-tête.
 - **Densité.** Lignes aérées ou compactes.
-- **Taille de page.** <RepositoryFact name="dataGridPageSizes" /> lignes par page. Une grille commence à `DEFAULT_PAGE_SIZE`, <RepositoryFact name="defaultPageSize" />, jusqu’à ce que l’administrateur choisisse une taille, que la grille retient.
+- **Taille de page.** <RepositoryFact name="dataGridPageSizes" /> lignes par page. Une grille commence à `PAGINATION.PAGE_SIZE.DEFAULT`, <RepositoryFact name="defaultPageSize" />, jusqu’à ce que l’administrateur choisisse une taille, que la grille retient.
 
 La grille est une seule carte : la barre d’outils en haut, le tableau, et la pagination en bas, séparés par des filets. La barre d’outils a deux lignes : la recherche et les commandes d’affichage sur la première, puis, en dessous, le bouton Filtrer et les puces des filtres actifs sur la seconde. Chaque contrôle de la barre d’outils et chaque puce de filtre ont la même hauteur ; les en-têtes sont en casse de phrase, à la taille spec sur une bande atténuée, les cellules à la taille body, et la dernière colonne de données prend toute la largeur restante tandis que la colonne des actions garde la sienne. Dans chaque liste de la grille, l’option sous le pointeur est mise en évidence comme celle où se trouve le clavier. Le champ de recherche occupe la largeur libre de la barre d’outils, si bien que son texte indicatif n’est jamais coupé. Un en-tête plus long que sa colonne passe à la ligne entre deux mots et ne se coupe jamais au milieu d’un mot : la largeur initiale de chaque colonne contient son contenu, et son en-tête sur deux lignes au plus avec les flèches de tri et le menu de colonne, dans chaque locale, et `e2e/specs/text-layout.spec.ts` échoue quand le libellé d’un en-tête déborde de sa cellule ou demande une troisième ligne dans une grille de l’administration, quelle qu’elle soit. Dans une grille de moins de 64rem, Colonnes, Exporter en CSV et Réinitialiser la disposition n’affichent que leur icône, ce qui laisse sa place à la recherche.
 
 La ligne d’en-tête reste visible pendant que les lignes défilent dans la grille, et les colonnes épinglées restent visibles pendant que la grille défile horizontalement, tant qu’elles laissent au moins <RepositoryFact name="dataGridMinScrollWidth" /> pixels aux autres colonnes. Dans une grille plus étroite, sur un téléphone par exemple, toutes les colonnes défilent, si bien que les colonnes épinglées ne masquent jamais les autres ; une requête de conteneur que `DataGridTable` écrit à côté du tableau à partir de la largeur de ses colonnes (`pinningMinWidth` dans `src/integrations/tanstack-table/table.pinning.ts`) en décide, si bien que le HTML du serveur montre déjà les colonnes là où elles restent après l’hydratation, et `e2e/specs/text-layout.spec.ts` échoue quand une grille de l’administration laisse sur un téléphone moins de place aux colonnes qui défilent. Une ombre du côté où d’autres colonnes sont hors de vue, et sur le bord des colonnes épinglées dès que d’autres passent dessous, indique que la grille défile (`.grid-scroller` dans `globals.css`).
 
-La colonne des actions de ligne fait <RepositoryFact name="dataGridActionsSize" /> pixels de large et contient un seul bouton ⋯, `RowMenu` (`src/presentation/components/custom/data-grid/row-menu.tsx`), qui ouvre les actions de la ligne sous forme de menu : d’abord les actions courantes, puis, après un séparateur, les actions destructrices, qui demandent une confirmation dans une boîte de dialogue d’alerte. Toutes les grilles de l’administration et toutes les listes réordonnables, comme le programme, terminent leurs lignes par ce bouton, jamais par une rangée d’icônes. La colonne n’a pas de menu de colonne : elle ne se trie pas, ne se masque pas, ne se déplace pas, ne se redimensionne pas et n’apparaît pas dans le CSV, et elle reste la dernière à droite. Les actions sont une colonne comme les autres : la dernière de `<entity>-columns.tsx`, avec `ACTIONS_COLUMN_ID` comme `id` et `cell: ({ row }) => <UserActions user={row.original} />` comme cellule. La grille ajoute l’en-tête et la largeur, épingle la colonne à droite et l’exclut des menus et du CSV.
+La colonne des actions de ligne fait <RepositoryFact name="dataGridActionsSize" /> pixels de large et contient un seul bouton ⋯, `RowMenu` (`src/presentation/components/custom/data-grid/row-menu.tsx`), qui ouvre les actions de la ligne sous forme de menu : d’abord les actions courantes, puis, après un séparateur, les actions destructrices, qui demandent une confirmation dans une boîte de dialogue d’alerte. Toutes les grilles de l’administration et toutes les listes réordonnables, comme le programme, terminent leurs lignes par ce bouton, jamais par une rangée d’icônes. La colonne n’a pas de menu de colonne : elle ne se trie pas, ne se masque pas, ne se déplace pas, ne se redimensionne pas et n’apparaît pas dans le CSV, et elle reste la dernière à droite. Les actions sont une colonne comme les autres : la dernière de `<entity>-columns.tsx`, avec `TABLE.ACTIONS_COLUMN_ID` comme `id` et `cell: ({ row }) => <UserActions user={row.original} />` comme cellule. La grille ajoute l’en-tête et la largeur, épingle la colonne à droite et l’exclut des menus et du CSV.
 
 ## Ordre des lignes [#row-order]
 
@@ -159,7 +159,7 @@ Les textes propres à la grille se trouvent dans `messages/<locale>/components.c
 
 ## Tests
 
-`src/presentation/components/custom/data-grid/__test__/` couvre la grille en mémoire (`data-grid.component.test.tsx`), ses filtres (`data-grid-filter.component.test.tsx`), sa disposition (`data-grid-layout.component.test.tsx`) et le mode serveur (`data-grid-query.component.test.tsx`), ordre des lignes compris. `e2e/specs/admin-orders.spec.ts` l’utilise sur `/admin/orders` dans un navigateur, et `e2e/specs/course-catalogue.spec.ts` réordonne, sélectionne et supprime des cours sur `/admin/courses`.
+`src/presentation/components/custom/data-grid/__test__/` couvre la grille en mémoire (`data-grid.component.test.tsx`), ses filtres (`data-grid-filter.component.test.tsx`), sa disposition (`data-grid-layout.component.test.tsx`), son squelette (`data-grid-pending.component.test.tsx`) et le mode serveur (`data-grid-query.component.test.tsx`), ordre des lignes compris. `e2e/specs/admin-orders.spec.ts` l’utilise sur `/admin/orders` dans un navigateur, et `e2e/specs/course-catalogue.spec.ts` réordonne, sélectionne et supprime des cours sur `/admin/courses`.
 
 ## Pages associées
 

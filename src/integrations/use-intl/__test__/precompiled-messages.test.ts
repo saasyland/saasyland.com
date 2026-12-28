@@ -15,9 +15,11 @@ import {
 import { IntlMessageFormat } from "intl-messageformat"
 import { type AbstractIntlMessages, type Messages, _createCache, _createIntlFormatters, createTranslator } from "use-intl"
 import { describe, expect, it } from "vite-plus/test"
-import * as zod from "zod"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
+
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 import { loadLocaleMessages } from "~/src/lib/translations/i18n-messages"
 
@@ -45,8 +47,6 @@ const SAMPLE_NUMBER = 1234.5
 const SAMPLE_GREETING = { formatted: "Hello Ada", message: "Hello {name}", values: { name: "Ada" } }
 
 const OTHER_OPTION = "other"
-
-const textSchema = zod.union([zod.string(), zod.array(zod.string())])
 
 const withDefaultTimeZone = (formats: Readonly<Record<string, Intl.DateTimeFormatOptions>>) =>
   Object.fromEntries(Object.entries(formats).map(([name, format]) => [name, { timeZone: I18N.DEFAULT_TIMEZONE, ...format }]))
@@ -107,7 +107,7 @@ const argumentsOf = (elements: readonly MessageFormatElement[]): [string, Argume
     return []
   })
 
-const pluralSample = ({ locale, option, ordinal }: { locale: string; option: string; ordinal: boolean }): number => {
+const pluralSample = ({ locale, option, ordinal }: { locale: I18n["locale"]; option: string; ordinal: boolean }): number => {
   if (option.startsWith("=")) {
     return Number(option.slice(1))
   }
@@ -118,7 +118,7 @@ const pluralSample = ({ locale, option, ordinal }: { locale: string; option: str
 }
 
 const textOf = (node: ReactNode): string => {
-  const text = textSchema.parse(node)
+  const text = testingZodSchemas.textOrTexts.parse(node)
 
   return typeof text === "string" ? text : text.join("")
 }
@@ -130,7 +130,12 @@ const tag =
 
 const SAMPLE_VALUES: Record<
   ArgumentKind,
-  (sample: { argument: Argument; locale: string; name: string; option: string }) => Date | number | string | ((chunks: ReactNode) => string)
+  (sample: {
+    argument: Argument
+    locale: I18n["locale"]
+    name: string
+    option: string
+  }) => Date | number | string | ((chunks: ReactNode) => string)
 > = {
   [ARGUMENT_KIND.DATE]: () => SAMPLE_DATE,
   [ARGUMENT_KIND.NUMBER]: () => SAMPLE_NUMBER,
@@ -140,13 +145,13 @@ const SAMPLE_VALUES: Record<
   [ARGUMENT_KIND.TEXT]: ({ name }) => `«${name}»`,
 }
 
-const sampleValue = ({ argument, locale, name, round }: { argument: Argument; locale: string; name: string; round: number }) => {
+const sampleValue = ({ argument, locale, name, round }: { argument: Argument; locale: I18n["locale"]; name: string; round: number }) => {
   const option = argument.options.at(round % Math.max(argument.options.length, 1)) ?? OTHER_OPTION
 
   return SAMPLE_VALUES[argument.kind]({ argument, locale, name, option })
 }
 
-const sampleRounds = ({ locale, source }: { locale: string; source: string }) => {
+const sampleRounds = ({ locale, source }: { locale: I18n["locale"]; source: string }) => {
   const found = new Map<string, Argument>()
 
   for (const [name, argument] of argumentsOf(parse(source))) {
@@ -168,7 +173,7 @@ const throwError = (error: Error): never => {
   throw error
 }
 
-const parsedMessage = ({ locale, source }: { locale: string; source: string }) =>
+const parsedMessage = ({ locale, source }: { locale: I18n["locale"]; source: string }) =>
   new IntlMessageFormat(source, locale, USE_INTL_PARSER_FORMATS, {
     formatters: {
       ...USE_INTL_PARSER_FORMATTERS,
@@ -178,7 +183,7 @@ const parsedMessage = ({ locale, source }: { locale: string; source: string }) =
     },
   })
 
-const formattedMessages = (locale: string) =>
+const formattedMessages = (locale: I18n["locale"]) =>
   sourceMessages({ prefix: locale, tree: loadLocaleMessages({ locale }) }).flatMap(([key, source]) => {
     const parsed = parsedMessage({ locale, source })
     const t = createTranslator<Messages>({

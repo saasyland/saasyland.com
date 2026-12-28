@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs"
-import * as zod from "zod"
 
 import { TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { TEST_BUYER_ORDERS, TEST_REVENUE_ORDERS } from "~/e2e/data/payments"
 import { APP_MATRIX, visualName } from "~/e2e/data/visual"
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { expectRegion, expectScreen, openForScreenshots } from "~/e2e/fixtures/visual"
 import { ROUTES } from "~/src/routes"
@@ -16,12 +16,6 @@ const ADMIN_SCREENS = [
   { name: "admin-dashboard", path: ROUTES.ADMIN.INDEX, stylePath: [CHART_DAYS_HIDDEN] },
   { name: "admin-settings", path: ROUTES.ADMIN.SETTINGS, stylePath: [] },
 ] as const
-
-const datedSchema = zod.object({ dated: zod.number() })
-
-const createDialogSchema = zod.object({ title: zod.string() })
-
-const usersMessagesSchema = zod.object({ actions: zod.object({ addUser: zod.string(), createDialog: createDialogSchema }) })
 
 for (const target of APP_MATRIX) {
   const { locale, viewport } = target
@@ -46,7 +40,9 @@ for (const target of APP_MATRIX) {
     await expect(page).not.toHaveURL(AUTH_PAGES)
     const dated = await request.get("/__test/orders/date-from-now")
     expect(dated.ok()).toBe(true)
-    expect(datedSchema.parse(await dated.json())).toStrictEqual({ dated: TEST_REVENUE_ORDERS.length + TEST_BUYER_ORDERS.length })
+    expect(e2eZodSchemas.datedCount.parse(await dated.json())).toStrictEqual({
+      dated: TEST_REVENUE_ORDERS.length + TEST_BUYER_ORDERS.length,
+    })
 
     for (const { name, path, stylePath } of ADMIN_SCREENS) {
       await openForScreenshots({ page, visit: { locale, path, viewport } })
@@ -55,7 +51,7 @@ for (const target of APP_MATRIX) {
   })
 
   test(`the dialog that adds a user in ${locale} at ${viewport.width}px matches its approved screenshot`, async ({ authPage, page }) => {
-    const { actions } = usersMessagesSchema.parse(JSON.parse(readFileSync(`messages/${locale}/pages.admin.users.json`, "utf8")))
+    const { actions } = e2eZodSchemas.usersMessages.parse(JSON.parse(readFileSync(`messages/${locale}/pages.admin.users.json`, "utf8")))
     await authPage.signIn(TEST_ADMIN.email)
     await expect(page).not.toHaveURL(AUTH_PAGES)
     await openForScreenshots({ page, visit: { locale, path: ROUTES.ADMIN.USERS.ALL, viewport } })

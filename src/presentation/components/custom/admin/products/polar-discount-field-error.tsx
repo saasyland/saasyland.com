@@ -1,26 +1,21 @@
 import type { JSX } from "react"
 
-import { useFormatter } from "use-intl/react"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
+import { fieldErrorMessage, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
+import type { Form } from "~/src/integrations/tanstack-form/form.types"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import {
-  POLAR_DISCOUNT_CODE_MAX_LENGTH,
-  POLAR_DISCOUNT_CODE_MIN_LENGTH,
-  POLAR_DISCOUNT_PERCENT_RANGE,
-} from "~/src/integrations/polar/polar.constants"
-import { POLAR_DISCOUNT_MINIMUM_AMOUNT } from "~/src/integrations/polar/polar.discounts"
-import { type FieldErrors, fieldErrorMessage, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
-
-import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { ValidationFieldError } from "~/src/presentation/components/custom/feedback/validation-field-error"
 
 interface PolarDiscountFieldErrorProps {
-  readonly field: FieldErrors
+  readonly field: Form["fieldErrors"]
   readonly fieldId: string
 }
 
 export const PolarDiscountFieldError = ({ field, fieldId }: PolarDiscountFieldErrorProps): JSX.Element | undefined => {
-  const format = useFormatter()
+  const format = useFormat()
 
   if (isFieldInvalid(field)) {
     return (
@@ -28,10 +23,12 @@ export const PolarDiscountFieldError = ({ field, fieldId }: PolarDiscountFieldEr
         id={`${fieldId}-error`}
         message={fieldErrorMessage(field.state.meta.errors)}
         namespace="pages.admin.discounts.form.validations"
-        params={{
-          amountTooLow: { min: format.number(POLAR_DISCOUNT_MINIMUM_AMOUNT, CURRENCY_FORMAT) },
-          codeFormat: { max: POLAR_DISCOUNT_CODE_MAX_LENGTH, min: POLAR_DISCOUNT_CODE_MIN_LENGTH },
-          percentRange: { max: POLAR_DISCOUNT_PERCENT_RANGE.MAX, min: POLAR_DISCOUNT_PERCENT_RANGE.MIN },
+        values={{
+          codeMaxLength: POLAR.DISCOUNT.CODE_MAX_LENGTH,
+          codeMinLength: POLAR.DISCOUNT.CODE_MIN_LENGTH,
+          minimumAmount: format.currency({ amount: POLAR.DISCOUNT.MINIMUM_AMOUNT, format: I18N.FORMATS.number.price }),
+          percentMax: POLAR.DISCOUNT.PERCENT_RANGE.MAX,
+          percentMin: POLAR.DISCOUNT.PERCENT_RANGE.MIN,
         }}
       />
     )

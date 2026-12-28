@@ -41,7 +41,7 @@ The update restores the locked skills and runs `bunx skills update --project --y
 
 ### Sources and their packages [#sources]
 
-`SKILL_SOURCES` in `src/lib/dependencies/skills.ts` is the one list of skill sources and the packages their skills document. `@polar-sh/*` stands for every package of that scope in `package.json`. `remotion-dev/skills` documents no package of the root `package.json`: its skill serves the landing videos' project in `remotion/`, which has its own.
+`SKILLS.SOURCES` in `src/modules/_core/constants/skills.ts` is the one list of skill sources and the packages their skills document. `@polar-sh/*` stands for every package of that scope in `package.json`. `remotion-dev/skills` documents no package of the root `package.json`: its skill serves the landing videos' project in `remotion/`, which has its own.
 
 An agent lists the description of every installed skill in each session, so the lock holds only the skills for libraries the code uses. General-purpose packs, such as marketing, process or design skills, belong in your own user-level skills.
 
@@ -53,8 +53,8 @@ TanStack Start, Router and Table also ship skills inside their npm packages, in 
 
 `bun run check` runs `bun run check:skills` (`src/lib/checks/check-skills.ts`). It fails when:
 
-- a source in `skills-lock.json` is missing from `SKILL_SOURCES`, or a source in `SKILL_SOURCES` has no locked skill;
-- a package in `SKILL_SOURCES` matches no dependency in `package.json`;
+- a source in `skills-lock.json` is missing from `SKILLS.SOURCES`, or a source in `SKILLS.SOURCES` has no locked skill;
+- a package in `SKILLS.SOURCES` matches no dependency in `package.json`;
 - a documented package resolves in `bun.lock` to a version other than the one in `src/lib/dependencies/skills-packages.json`, so a change that moves `resend`, `better-auth` or `cf` without `bun run skills:update` fails, in CI as well as locally;
 - the `.gitignore` of `.agents/skills` or `.claude/skills` does not name exactly the locked skills;
 - a vendor skill is installed and a locked skill is missing, its files no longer match its `computedHash`, `.agents/skills` holds a file or directory that is neither in the lock nor an own skill, a skill sits a folder deeper than `.agents/skills/<name>/SKILL.md`, or `.claude/skills/<name>` is missing or links elsewhere. A local edit, an interrupted sync or a layout from an older sync fails this way, and `bun run skills:sync` repairs it. Without an installed vendor skill, as in CI, there is nothing installed to compare;

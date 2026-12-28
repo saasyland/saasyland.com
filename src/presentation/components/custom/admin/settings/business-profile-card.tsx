@@ -8,13 +8,13 @@ import { useTranslations } from "use-intl/react"
 import { isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
-import { BUSINESS_PROFILE_QUERY_KEYS } from "~/src/modules/business-profile/business-profile.constants"
+import { BUSINESS_PROFILE } from "~/src/modules/business-profile/business-profile.constants"
 import type { BusinessProfile } from "~/src/modules/business-profile/business-profile.types"
 import { businessProfileZodSchemas } from "~/src/modules/business-profile/business-profile.zod"
 import { businessProfileQuery } from "~/src/modules/business-profile/use-cases/get-business-profile"
 import { updateBusinessProfileMutation } from "~/src/modules/business-profile/use-cases/update-business-profile"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldContent, FieldDescription, FieldLabel } from "~/src/presentation/components/shadcn/field"
@@ -42,7 +42,7 @@ export const BusinessProfileCard = (): JSX.Element => {
     },
 
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: BUSINESS_PROFILE_QUERY_KEYS.ALL })
+      await queryClient.invalidateQueries({ queryKey: BUSINESS_PROFILE.QUERY_KEYS.ALL })
       toast.success(t("saved"))
     },
   })
@@ -73,10 +73,10 @@ export const BusinessProfileCard = (): JSX.Element => {
     >
       <UnsavedChangesDialog form={form} />
       <form.Field name="name">
-        {(field) => <BusinessTextField autoComplete="organization" field={field} id={`${id}-name`} label={t("name")} type="text" />}
+        {(field) => <BusinessTextField autoComplete="organization" field={field} label={t("name")} type="text" />}
       </form.Field>
       <form.Field name="supportEmail">
-        {(field) => <BusinessTextField autoComplete="email" field={field} id={`${id}-email`} label={t("supportEmail")} type="email" />}
+        {(field) => <BusinessTextField autoComplete="email" field={field} label={t("supportEmail")} type="email" />}
       </form.Field>
       <form.Field name="address">
         {(field) => (

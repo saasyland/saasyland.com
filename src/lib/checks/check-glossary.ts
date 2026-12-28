@@ -2,36 +2,39 @@ import { readFileSync, readdirSync } from "node:fs"
 import { join, relative } from "node:path"
 import process from "node:process"
 
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import type { Translations } from "~/src/modules/_core/types/translations"
+
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
-import { FAILURE_EXIT_CODE, runProgram } from "~/src/lib/programs/executables"
+import { runProgram } from "~/src/lib/programs/executables"
 import {
-  type CopyProblem,
-  type CopySource,
   courseFileProblems,
   formatCopyProblem,
   mdxFileProblems,
   messageFileProblems,
   metaFileProblems,
 } from "~/src/lib/translations/glossary-copy"
-import { GLOSSARIES, type Glossary } from "~/src/lib/translations/glossary-terms"
+import { glossaries } from "~/src/lib/translations/glossary-terms"
 
 const CONTENT_DIR = "content"
 const COURSES_DIR = join(CONTENT_DIR, "courses")
 const JSON_EXTENSION = ".json"
 
-interface Directory {
-  readonly directory: string
-  readonly root: string
-}
-
-const filesIn = ({ directory, root }: Directory): string[] =>
+const filesIn = ({ directory, root }: { readonly directory: string; readonly root: string }): string[] =>
   readdirSync(join(root, directory), { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
     .map((entry) => relative(root, join(entry.parentPath, entry.name)))
 
-type GlossarySource = readonly [files: readonly string[], problems: (copySource: CopySource) => CopyProblem[]]
-
-const sources = ({ glossary: { locale }, root }: { glossary: Glossary; root: string }): readonly GlossarySource[] => {
+const sources = ({
+  glossary: { locale },
+  root,
+}: {
+  glossary: Translations["glossary"]
+  root: string
+}): readonly (readonly [
+  files: readonly string[],
+  problems: (copySource: Translations["copySource"]) => Translations["copyProblem"][],
+])[] => {
   const contentFiles = filesIn({ directory: CONTENT_DIR, root })
 
   return [
@@ -43,7 +46,7 @@ const sources = ({ glossary: { locale }, root }: { glossary: Glossary; root: str
 }
 
 const glossaryProblems = (root = process.cwd()): string[] =>
-  GLOSSARIES.flatMap((glossary) =>
+  glossaries.flatMap((glossary) =>
     sources({ glossary, root }).flatMap(([files, problemsOf]) =>
       files
         .toSorted(codeUnitOrder)
@@ -55,7 +58,7 @@ const glossaryProblems = (root = process.cwd()): string[] =>
     ),
   )
 
-const PASSED = `✅ ${GLOSSARIES.map(({ language }) => language).join(" and ")} copy uses no term that its glossary never allows.`
+const PASSED = `✅ ${glossaries.map(({ language }) => language).join(" and ")} copy uses no term that its glossary never allows.`
 
 export const checkGlossary = (root = process.cwd()): void => {
   const problems = glossaryProblems(root)
@@ -67,10 +70,8 @@ export const checkGlossary = (root = process.cwd()): void => {
   }
 
   console.error(problems.join("\n"))
-  console.error(
-    `\n${problems.length} terms that a glossary in src/lib/translations/ never allows for their locale. Write the term the glossary prefers.`,
-  )
-  process.exitCode = FAILURE_EXIT_CODE
+  console.error(`\n${problems.length} terms that the glossary of their locale never allows. Write the term the glossary prefers.`)
+  process.exitCode = PROGRAMS.EXIT_CODE.FAILURE
 }
 
 runProgram({ main: checkGlossary, meta: import.meta })

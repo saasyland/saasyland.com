@@ -1,24 +1,16 @@
 import { existsSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
-import * as zod from "zod"
+
+import { repositoryZodSchemas } from "~/src/modules/_core/zod/repository"
 
 const SETTINGS_FILE = ".claude/settings.json"
 const HOOK_SCRIPT = /^bun "\$CLAUDE_PROJECT_DIR\/(?<path>[^"]+)"(?: \/dev\/stdin)?$/u
 const CARVE_OUT = "Read(!"
 const ENV_FILES = "Read(.env*)"
 
-const rulesSchema = zod.array(zod.string())
-const hookSchema = zod.object({ command: zod.string(), timeout: zod.number().optional(), type: zod.literal("command") })
-const hookGroupsSchema = zod.array(zod.object({ hooks: zod.array(hookSchema), matcher: zod.string().optional() }))
-const settingsSchema = zod.object({
-  hooks: zod.object({ PostToolUse: hookGroupsSchema, SessionStart: hookGroupsSchema }),
-  permissions: zod.object({ ask: rulesSchema, deny: rulesSchema }),
-})
-const hookScriptSchema = zod.object({ path: zod.string() })
+const SETTINGS = repositoryZodSchemas.agentSettings.parse(JSON.parse(readFileSync(SETTINGS_FILE, "utf8")))
 
-const SETTINGS = settingsSchema.parse(JSON.parse(readFileSync(SETTINGS_FILE, "utf8")))
-
-const hookScript = (command: string): string => hookScriptSchema.parse(HOOK_SCRIPT.exec(command)?.groups).path
+const hookScript = (command: string): string => repositoryZodSchemas.listedPath.parse(HOOK_SCRIPT.exec(command)?.groups).path
 
 describe("agent settings", () => {
   it("ask before every edit to an environment file, and before nothing else", () => {

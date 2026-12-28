@@ -4,7 +4,7 @@ import { createServerFn } from "@tanstack/react-start"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
-import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
+import { ACCOUNT } from "~/src/modules/account/account.constants"
 import type { Account } from "~/src/modules/account/account.types"
 import { accountZodSchemas } from "~/src/modules/account/account.zod"
 
@@ -15,5 +15,5 @@ export const changeName = createServerFn({ method: "POST" })
 
 export const changeNameMutation = mutationOptions({
   mutationFn: (data: Account["changeName"]) => changeName({ data }),
-  mutationKey: ACCOUNT_MUTATION_KEYS.CHANGE_NAME,
+  mutationKey: ACCOUNT.MUTATION_KEYS.CHANGE_NAME,
 })

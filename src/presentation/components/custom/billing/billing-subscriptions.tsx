@@ -1,33 +1,35 @@
 import type { JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
-import { POLAR_SUBSCRIPTION_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import type { SubscriptionStatus } from "~/src/modules/subscription/subscription.constants"
+import type { Subscription } from "~/src/modules/subscription/subscription.types"
 import { currentSubscriptionsQuery } from "~/src/modules/subscription/use-cases/get-current-subscriptions"
+
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
 import { SubscriptionPeriod } from "~/src/presentation/components/custom/billing/subscription-period"
 
-const SUBSCRIPTION_STATUS_BADGES: Record<SubscriptionStatus, BadgeVariant> = {
-  [POLAR_SUBSCRIPTION_STATUS.ACTIVE]: "accent",
-  [POLAR_SUBSCRIPTION_STATUS.CANCELED]: "neutral",
-  [POLAR_SUBSCRIPTION_STATUS.INCOMPLETE]: "warning",
-  [POLAR_SUBSCRIPTION_STATUS.INCOMPLETE_EXPIRED]: "neutral",
-  [POLAR_SUBSCRIPTION_STATUS.PAST_DUE]: "destructive",
-  [POLAR_SUBSCRIPTION_STATUS.PAUSED]: "neutral",
-  [POLAR_SUBSCRIPTION_STATUS.TRIALING]: "accent",
-  [POLAR_SUBSCRIPTION_STATUS.TRIAL_ENDED]: "neutral",
-  [POLAR_SUBSCRIPTION_STATUS.UNPAID]: "destructive",
+const SUBSCRIPTION_STATUS_BADGES: Record<Subscription["select"]["status"], BadgeVariant> = {
+  [POLAR.SUBSCRIPTION_STATUS.ACTIVE]: "accent",
+  [POLAR.SUBSCRIPTION_STATUS.CANCELED]: "neutral",
+  [POLAR.SUBSCRIPTION_STATUS.INCOMPLETE]: "warning",
+  [POLAR.SUBSCRIPTION_STATUS.INCOMPLETE_EXPIRED]: "neutral",
+  [POLAR.SUBSCRIPTION_STATUS.PAST_DUE]: "destructive",
+  [POLAR.SUBSCRIPTION_STATUS.PAUSED]: "neutral",
+  [POLAR.SUBSCRIPTION_STATUS.TRIALING]: "accent",
+  [POLAR.SUBSCRIPTION_STATUS.TRIAL_ENDED]: "neutral",
+  [POLAR.SUBSCRIPTION_STATUS.UNPAID]: "destructive",
 }
 
 export const BillingSubscriptions = (): JSX.Element | undefined => {
   const t = useTranslations("pages.billing.subscriptions")
-  const format = useFormatter()
+  const format = useFormat()
 
   const { subscriptions } = useSuspenseQuery(currentSubscriptionsQuery).data
 
@@ -57,7 +59,7 @@ export const BillingSubscriptions = (): JSX.Element | undefined => {
                 <span className="tabular-nums">
                   {t(`price.${subscription.recurringInterval}`, {
                     count: subscription.recurringIntervalCount,
-                    price: format.number(subscription.price.amount, { currency: subscription.price.currency, style: "currency" }),
+                    price: format.currency(subscription.price),
                   })}
                 </span>
                 <Badge variant={SUBSCRIPTION_STATUS_BADGES[subscription.status]}>{t(`status.${subscription.status}`)}</Badge>

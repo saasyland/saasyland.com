@@ -1,7 +1,6 @@
 import { type Config, defineConfig } from "drizzle-kit"
-import * as zod from "zod"
 
-import { D1_HTTP_VARIABLES, LOCAL_DATABASE_FILE_VARIABLE } from "~/src/integrations/drizzle-orm/drizzle.constants"
+import { drizzleZodSchemas } from "~/src/integrations/drizzle-orm/drizzle.zod"
 
 export const DRIZZLE_PROJECT = {
   dialect: "sqlite",
@@ -14,30 +13,18 @@ export const DRIZZLE_PROJECT = {
   verbose: true,
 } as const
 
-const credential = zod.string().default("")
+const localDatabase = drizzleZodSchemas.localEnvironment.safeParse(globalThis.process.env)
 
-const localDatabaseFile = zod.string().min(1).safeParse(globalThis.process.env[LOCAL_DATABASE_FILE_VARIABLE])
-
-const localConfig = (url: string): Config => defineConfig({ ...DRIZZLE_PROJECT, dbCredentials: { url } })
-
-const d1HttpConfig = (): Config => {
-  const d1HttpCredentials = zod
-    .object({
-      [D1_HTTP_VARIABLES.ACCOUNT_ID]: credential,
-      [D1_HTTP_VARIABLES.DATABASE_ID]: credential,
-      [D1_HTTP_VARIABLES.TOKEN]: credential,
-    })
-    .parse(globalThis.process.env)
+const databaseConfig = (): Config => {
+  if (localDatabase.success) {
+    return defineConfig({ ...DRIZZLE_PROJECT, dbCredentials: localDatabase.data })
+  }
 
   return defineConfig({
     ...DRIZZLE_PROJECT,
-    dbCredentials: {
-      accountId: d1HttpCredentials[D1_HTTP_VARIABLES.ACCOUNT_ID],
-      databaseId: d1HttpCredentials[D1_HTTP_VARIABLES.DATABASE_ID],
-      token: d1HttpCredentials[D1_HTTP_VARIABLES.TOKEN],
-    },
+    dbCredentials: drizzleZodSchemas.d1HttpEnvironment.parse(globalThis.process.env),
     driver: "d1-http",
   })
 }
 
-export default localDatabaseFile.success ? localConfig(localDatabaseFile.data) : d1HttpConfig()
+export default databaseConfig()

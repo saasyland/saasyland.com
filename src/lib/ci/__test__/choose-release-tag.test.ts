@@ -1,13 +1,15 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
+
+import type { Testing } from "~/src/modules/_core/types/testing"
 
 import { chooseReleaseTag } from "~/src/lib/ci/choose-release-tag"
-import { type GitRepository, createGitRepository } from "~/src/lib/testing/lib/git-repository"
+import { createGitRepository } from "~/src/lib/testing/lib/git-repository"
 import { captureProgramOutput, withScriptArguments } from "~/src/lib/testing/lib/program-output"
 
 const DEPLOYED_AT = new Date("2026-11-14T12:00:00Z")
 const RELEASED = "v2026.11.14"
 
-const repositoryWithRelease = (): GitRepository & { readonly released: string; readonly upcoming: string } => {
+const repositoryWithRelease = (): Testing["gitRepository"] & { readonly released: string; readonly upcoming: string } => {
   const repository = createGitRepository()
   const released = repository.commit({ committedAt: "2026-11-14T09:00:00Z", subject: "✨ feat(courses): add courses (#10)" })
   repository.tag(RELEASED)
@@ -16,11 +18,7 @@ const repositoryWithRelease = (): GitRepository & { readonly released: string; r
   return { ...repository, released, upcoming }
 }
 
-describe("chooseReleaseTag", () => {
-  afterEach(() => {
-    vi.useRealTimers()
-  })
-
+describe(chooseReleaseTag, () => {
   it.each([
     { commit: "released", tag: RELEASED, when: "keeps the tag a released commit already has" },
     { commit: "upcoming", tag: `${RELEASED}.2`, when: "numbers a new commit after the day's last release" },

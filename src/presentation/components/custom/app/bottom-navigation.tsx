@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { APP_PHONE_NAVIGATION } from "~/src/presentation/components/custom/app/app-pending"
+import { APP_NAVIGATION } from "~/src/modules/_core/constants/app-navigation"
 
 import { ROUTES } from "~/src/routes"
 
@@ -16,7 +16,7 @@ export const AppBottomNavigation = (): JSX.Element => {
       className="shrink-0 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="grid auto-cols-fr grid-flow-col">
-        {APP_PHONE_NAVIGATION.map((entry) => (
+        {APP_NAVIGATION.PHONE_PAGES.map((entry) => (
           <li key={entry.to}>
             <Link
               activeOptions={{ exact: entry.to === ROUTES.APP.INDEX }}

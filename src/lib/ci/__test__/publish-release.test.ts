@@ -1,13 +1,16 @@
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { CHANGELOG_DIRECTORY } from "~/src/integrations/fumadocs/fumadocs.constants"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { FUMADOCS } from "~/src/integrations/fumadocs/fumadocs.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import type { Testing } from "~/src/modules/_core/types/testing"
 
 import { publishRelease } from "~/src/lib/ci/publish-release"
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/programs/executables"
-import { type GitRepository, createGitRepository } from "~/src/lib/testing/lib/git-repository"
+import { systemExecutable } from "~/src/lib/programs/executables"
+import { createGitRepository } from "~/src/lib/testing/lib/git-repository"
 import { captureProgramOutput, withScriptArguments } from "~/src/lib/testing/lib/program-output"
-import { type ScriptedExecutable, createScriptedExecutable } from "~/src/lib/testing/lib/scripted-executable"
+import { createScriptedExecutable } from "~/src/lib/testing/lib/scripted-executable"
 
 vi.mock(import("~/src/lib/programs/executables"), async (importOriginal) => {
   const actual = await importOriginal()
@@ -15,14 +18,14 @@ vi.mock(import("~/src/lib/programs/executables"), async (importOriginal) => {
   return { ...actual, systemExecutable: vi.fn<typeof actual.systemExecutable>(actual.systemExecutable) }
 })
 
-const GIT = systemExecutable({ name: SYSTEM_EXECUTABLE.GIT })
+const GIT = systemExecutable({ name: PROGRAMS.SYSTEM.GIT })
 const COMMIT = "0123456789abcdef0123456789abcdef01234567"
 const RELEASED = "v2026.11.14"
 const UPCOMING = "v2026.11.14.2"
 const NOT_FOUND = 1
 const VIEW = ["release", "view", UPCOMING]
 
-const releaseRepository = (): GitRepository => {
+const releaseRepository = (): Testing["gitRepository"] => {
   const repository = createGitRepository()
 
   repository.commit({ committedAt: "2026-11-14T09:00:00Z", subject: "✨ feat(courses): add courses (#10)" })
@@ -33,33 +36,33 @@ const releaseRepository = (): GitRepository => {
   return repository
 }
 
-const useGh = ({ created = 0, viewed }: { created?: number; viewed: number }): ScriptedExecutable => {
+const useGh = ({ created = 0, viewed }: { created?: number; viewed: number }): Testing["scriptedExecutable"] => {
   const gh = createScriptedExecutable({
     answers: [
       { args: ["release", "view"], status: viewed },
       { args: ["release", "create"], readsInput: true, status: created },
     ],
-    name: SYSTEM_EXECUTABLE.GH,
+    name: PROGRAMS.SYSTEM.GH,
   })
 
-  vi.mocked(systemExecutable).mockImplementation(({ name }) => (name === SYSTEM_EXECUTABLE.GH ? gh.path : GIT))
+  vi.mocked(systemExecutable).mockImplementation(({ name }) => (name === PROGRAMS.SYSTEM.GH ? gh.path : GIT))
 
   return gh
 }
 
-describe("publishRelease", () => {
+describe(publishRelease, () => {
   it("creates the release of the tag on its commit, with the changelog entries it ships as notes", async () => {
     const gh = useGh({ viewed: NOT_FOUND })
     const repository = releaseRepository()
 
     for (const key of ["10", "11", "12"]) {
-      repository.writeFile({ file: `${CHANGELOG_DIRECTORY}/${key}.${I18N.DEFAULT_LOCALE}.mdx`, source: `- Change ${key}.\n` })
+      repository.writeFile({ file: `${FUMADOCS.CHANGELOG.DIRECTORY}/${key}.${I18N.DEFAULT_LOCALE}.mdx`, source: `- Change ${key}.\n` })
     }
 
     withScriptArguments([COMMIT, UPCOMING])
     await publishRelease(repository.path)
 
-    expect(vi.mocked(systemExecutable)).toHaveBeenCalledWith({ name: SYSTEM_EXECUTABLE.GH })
+    expect(vi.mocked(systemExecutable)).toHaveBeenCalledWith({ name: PROGRAMS.SYSTEM.GH })
     expect(gh.calls()).toStrictEqual([VIEW, ["release", "create", UPCOMING, "--target", COMMIT, "--notes-file", "-"]])
     expect(gh.inputs()).toStrictEqual(["- Change 12. (#12)\n- Change 11. (#11)"])
   })
@@ -79,7 +82,7 @@ describe("publishRelease", () => {
     useGh({ created: NOT_FOUND, viewed: NOT_FOUND })
     const repository = releaseRepository()
 
-    repository.writeFile({ file: `${CHANGELOG_DIRECTORY}/12.${I18N.DEFAULT_LOCALE}.mdx`, source: "- Change 12.\n" })
+    repository.writeFile({ file: `${FUMADOCS.CHANGELOG.DIRECTORY}/12.${I18N.DEFAULT_LOCALE}.mdx`, source: "- Change 12.\n" })
     withScriptArguments([COMMIT, UPCOMING])
 
     await expect(publishRelease(repository.path)).rejects.toThrow("Command failed")

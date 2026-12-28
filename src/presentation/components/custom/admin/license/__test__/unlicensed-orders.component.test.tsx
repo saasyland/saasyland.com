@@ -3,10 +3,11 @@ import { createTranslator } from "use-intl"
 import { assert, describe, expect, it } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import { TESTING } from "~/src/modules/_core/constants/testing"
 import type { License } from "~/src/modules/license/license.types"
 import { unlicensedOrdersQuery } from "~/src/modules/license/use-cases/get-unlicensed-orders"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
@@ -14,17 +15,22 @@ import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-curr
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { UnlicensedOrders } from "~/src/presentation/components/custom/admin/license/unlicensed-orders"
 
+import commonMessages from "~/messages/en-US/common.json"
 import dashboardMessages from "~/messages/en-US/dashboard.license.json"
-import datesMessages from "~/messages/en-US/dates.json"
 
 const labels = dashboardMessages.unlicensedOrders
 const PLACED_AT = new Date("2026-11-16T09:30:00.000Z")
 
-const dates = createTranslator({ formats: I18N.FORMATS, locale: "en-US", messages: datesMessages, timeZone: I18N.DEFAULT_TIMEZONE })
+const dates = createTranslator({
+  formats: I18N.FORMATS,
+  locale: I18N.SUPPORTED_LOCALE.EN_US,
+  messages: commonMessages,
+  timeZone: I18N.DEFAULT_TIMEZONE,
+})
 
 const unlicensedOrder = (overrides: Partial<License["unlicensedOrder"]> = {}): License["unlicensedOrder"] => ({
   amount: 719.2,
-  currency: "EUR",
+  currency: TESTING.CURRENCY.EURO,
   customerId: "cus_unmatched",
   id: "ord_unmatched",
   placedAt: PLACED_AT,
@@ -33,7 +39,7 @@ const unlicensedOrder = (overrides: Partial<License["unlicensedOrder"]> = {}): L
 })
 
 const renderPanel = ({
-  role = ROLE_CODES.ADMIN,
+  role = AUTH.ROLE.ADMIN,
   rows,
 }: {
   readonly role?: string
@@ -71,7 +77,7 @@ describe("paid orders without a licence", () => {
   })
 
   it("offers no assignment to a role that may not assign licences", async () => {
-    renderPanel({ role: ROLE_CODES.EDITOR, rows: [unlicensedOrder()] })
+    renderPanel({ role: AUTH.ROLE.EDITOR, rows: [unlicensedOrder()] })
 
     await expect(screen.findByRole("link", { name: "Open order ord_unmatched in Polar" })).resolves.toBeVisible()
     expect(screen.queryByRole("button")).toBeNull()

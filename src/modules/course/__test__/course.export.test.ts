@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm"
 import { beforeEach, describe, expect, it } from "vite-plus/test"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { IDS, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
 import { exportCourseDocument } from "~/src/modules/course/course.export"
@@ -21,8 +22,8 @@ describe(exportCourseDocument, () => {
       document.courses.map(({ chapters }) => chapters.map(({ lessons, title }) => ({ lessons: lessons.length, title }))),
     ).toStrictEqual([
       [
-        { lessons: 2, title: { "en-US": "First", "pl-PL": "Pierwszy" } },
-        { lessons: 0, title: { "en-US": "Second" } },
+        { lessons: 2, title: { [I18N.SUPPORTED_LOCALE.EN_US]: "First", [I18N.SUPPORTED_LOCALE.PL_PL]: "Pierwszy" } },
+        { lessons: 0, title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Second" } },
       ],
     ])
   })

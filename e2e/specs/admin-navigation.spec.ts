@@ -1,13 +1,13 @@
 import type { Locator, Page, Request } from "@playwright/test"
 
-import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
-import { WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/modules/_core/constants/element-ids"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 
 import { TEST_ADMIN } from "~/e2e/data/accounts"
 import { expect, signInThroughTheApi, signOutThroughTheApi, test } from "~/e2e/fixtures/auth"
 import { holdServerFunctions, serverFunctionRequests } from "~/e2e/fixtures/server-functions"
-import { type BasePage, isPreloaded, watchPreloads } from "~/e2e/pages/base-page"
+import { type BasePage, watchPreloads } from "~/e2e/pages/base-page"
 import coursesNavigation from "~/messages/en-US/navigation.courses.json" with { type: "json" }
 import paymentsNavigation from "~/messages/en-US/navigation.payments.json" with { type: "json" }
 import adminCourses from "~/messages/en-US/pages.admin.courses.json" with { type: "json" }
@@ -103,7 +103,7 @@ const expectSessionEnded = async ({ page, returnPath }: { readonly page: Page; r
     (url) =>
       url.pathname === ROUTES.AUTH.SIGN_IN &&
       url.searchParams.get("redirect") === returnPath &&
-      url.searchParams.get("error") === SESSION_EXPIRED_CODE,
+      url.searchParams.get("error") === AUTH.SESSION.EXPIRED_CODE,
   )
   await expect(page.getByText(TEST_ADMIN.email, { exact: true })).toHaveCount(0)
 }
@@ -130,8 +130,9 @@ test("hovering a console entry loads its page, so the click opens it while every
 }) => {
   const sidebar = await openConsole({ appPage, origin, page })
   const courses = sidebar.getByRole("link", { exact: true, name: coursesNavigation.admin.courses })
+  const preloads = await watchPreloads(page)
   await courses.hover()
-  await expect.poll(() => isPreloaded({ page, to: ROUTES.ADMIN.COURSES.INDEX })).toBe(true)
+  await expect.poll(preloads.pagesSinceOpen).toContain(ROUTES.ADMIN.COURSES.INDEX)
   const release = await holdServerFunctions(page)
 
   await courses.click()
@@ -175,7 +176,7 @@ test("a console link opens its page at the top of the scroller, and Back returns
 }) => {
   await page.setViewportSize(SCROLLED_VIEWPORT)
   const sidebar = await openConsole({ appPage, origin, page })
-  const scroller = page.locator(`[data-scroll-restoration-id="${WORKSPACE_SCROLL_RESTORATION_ID}"]`)
+  const scroller = page.locator(`[data-scroll-restoration-id="${ELEMENT_IDS.WORKSPACE_SCROLL_RESTORATION}"]`)
   const scrollTop = (): Promise<number> => scroller.evaluate((element) => element.scrollTop)
   await scroller.evaluate((element, top) => {
     element.scrollTo({ top })

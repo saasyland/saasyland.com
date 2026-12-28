@@ -1,8 +1,10 @@
-import { afterEach, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
+import { SIDEBAR } from "~/src/modules/_core/constants/sidebar"
 import { THEME } from "~/src/modules/_core/constants/theme"
 
 import { getStoredTheme } from "~/src/lib/browser/theme-selection"
+import { writeCookie } from "~/src/lib/browser/write-cookie"
 
 vi.mock(import("@tanstack/react-start"), async (importOriginal) => {
   const actual = await importOriginal()
@@ -13,18 +15,15 @@ vi.mock(import("@tanstack/react-start"), async (importOriginal) => {
   }
 })
 
-afterEach(() => {
-  document.cookie = "locale=; Max-Age=0; Path=/"
-  document.cookie = `${THEME.COOKIE_NAME}=; Max-Age=0; Path=/`
-})
+describe("the theme cookie in the browser", () => {
+  it("reads the theme from the browser document cookie", () => {
+    writeCookie({ name: SIDEBAR.COOKIE.NAME, value: "true" })
+    writeCookie({ name: THEME.COOKIE_NAME, value: THEME.NAME.DARK })
 
-it("reads the theme from the browser document cookie", () => {
-  document.cookie = "locale=pl%2DPL; Path=/"
-  document.cookie = `${THEME.COOKIE_NAME}=dark; Path=/`
+    expect(getStoredTheme()).toBe(THEME.NAME.DARK)
+  })
 
-  expect(getStoredTheme()).toBe("dark")
-})
-
-it("falls back to the default theme when the browser has no theme cookie", () => {
-  expect(getStoredTheme()).toBe(THEME.DEFAULT_THEME)
+  it("falls back to the default theme when the browser has no theme cookie", () => {
+    expect(getStoredTheme()).toBe(THEME.DEFAULT_THEME)
+  })
 })

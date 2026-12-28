@@ -5,11 +5,13 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
+import type { Course } from "~/src/modules/course/course.types"
+
 import { COURSE_SHOWCASE_CLASSES } from "~/src/presentation/styles/classes/landing-page"
 
 interface MoreLessonsProps extends Pick<ComponentProps<"a">, "className"> {
   readonly count: number
-  readonly slug: string
+  readonly slug: Course["select"]["slug"]
 }
 
 export const MoreLessons = ({ className, count, slug }: MoreLessonsProps): JSX.Element => {

@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import * as m from "motion/react-m"
 
-import { DRAW } from "~/src/integrations/motion/motion.constants"
+import { MOTION } from "~/src/integrations/motion/motion.constants"
 
 const PATH_UNDRAWN = { pathLength: 0 }
 const PATH_DRAWN = { pathLength: 1 }
@@ -20,6 +20,6 @@ export const DrawnCheck = (): JSX.Element => (
     strokeWidth={STROKE}
     viewBox="0 0 24 24"
   >
-    <m.path animate={PATH_DRAWN} d="M4 12l5 5L20 6" initial={PATH_UNDRAWN} transition={DRAW} />
+    <m.path animate={PATH_DRAWN} d="M4 12l5 5L20 6" initial={PATH_UNDRAWN} transition={MOTION.DRAW} />
   </svg>
 )

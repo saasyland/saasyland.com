@@ -11,10 +11,12 @@ metaTitle: "Додавання модуля: таблиця, схема й ти�
 | Файл                       | Вміст                                                                                                                                            |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `<table>.schema.ts`        | Таблиця Drizzle, індекси та зв’язки                                                                                                              |
-| `<table>.zod.ts`           | По одній схемі вхідних даних на операцію, експортованих як `<table>ZodSchemas`                                                                   |
-| `<table>.constants.ts`     | Іменовані доменні значення, як-от `CATEGORY_KIND`, зібрані з них кортежі значень перелічень, ліміти колонок і кортежі ключів запитів і мутацій   |
+| `<table>.zod.ts`           | Усі схеми Zod таблиці, експортовані як `<table>ZodSchemas`                                                                                       |
+| `<table>.constants.ts`     | Іменовані доменні значення, як-от `CATEGORY.KIND`, зібрані з них кортежі значень перелічень, ліміти колонок і кортежі ключів запитів і мутацій   |
 | `<table>.types.ts`         | Один інтерфейс із типами рядків і типом вхідних даних кожної операції                                                                            |
-| `<table>.utils.ts`         | Необов’язкові допоміжні функції; `license.utils.ts` читає середовище Worker, тому виконується лише на сервері                                    |
+| `<table>.form.ts`          | Необов’язкові початкові значення форм таблиці та те, що означає введений у них текст, як у `course.form.ts`                                      |
+| `<table>.server.ts`        | Необов’язкові функції, що виконуються лише на сервері й спільні для кількох use case                                                             |
+| `<table>.utils.ts`         | Необов’язкові функції над значеннями таблиці, чисті й безпечні в браузері                                                                        |
 | `<table>.<concern>.ts`     | Необов’язковий код, який не є однією операцією, як-от `license.webhooks.ts` або `video.playback.ts` ([Каталог модулів](/docs/reference/modules)) |
 | `use-cases/<operation>.ts` | Одна серверна функція на файл разом із параметрами запиту чи мутації                                                                             |
 | `__test__/`                | Тести, названі за вихідним файлом, наприклад `category.schema.test.ts` і `category.zod.test.ts`                                                  |
@@ -26,20 +28,27 @@ metaTitle: "Додавання модуля: таблиця, схема й ти�
 Назвіть значення таблиці один раз у `category.constants.ts` разом із кортежем, який отримує колонка-перелічення. Схема, схеми Zod, сценарії використання, компоненти, тести й дані e2e імпортують їх звідти, а не повторюють рядок на кшталт `"collection"`:
 
 ```ts title="src/modules/category/category.constants.ts"
-export const CATEGORY_ICON = {
+const ICON = {
   ARCHIVE: "Archive",
   FOLDER_OPEN: "FolderOpen",
   PUZZLE: "Puzzle",
 } as const
 
-export const CATEGORY_ICONS = [CATEGORY_ICON.ARCHIVE, CATEGORY_ICON.FOLDER_OPEN, CATEGORY_ICON.PUZZLE] as const
-
-export const CATEGORY_KIND = {
+const KIND = {
   CATEGORY: "category",
   COLLECTION: "collection",
 } as const
 
-export const CATEGORY_KINDS = [CATEGORY_KIND.CATEGORY, CATEGORY_KIND.COLLECTION] as const
+const VISIBILITY = {
+  HIDDEN: "hidden",
+  PUBLIC: "public",
+} as const
+
+export const CATEGORY = {
+  ICON,
+  ICONS: [ICON.ARCHIVE, ICON.FOLDER_OPEN, ICON.PUZZLE],
+  KIND,
+  KINDS: [KIND.CATEGORY, KIND.COLLECTION],
 ```
 
 Побудуйте таблицю з цих назв:
@@ -49,25 +58,17 @@ import { index, sqliteTable, text } from "drizzle-orm/sqlite-core"
 
 import { timestamps } from "~/src/integrations/drizzle-orm/drizzle.columns"
 
-import {
-  CATEGORY_ICON,
-  CATEGORY_ICONS,
-  CATEGORY_KIND,
-  CATEGORY_KINDS,
-  CATEGORY_NAME_MAX_LENGTH,
-  CATEGORY_VISIBILITIES,
-  CATEGORY_VISIBILITY,
-} from "~/src/modules/category/category.constants"
+import { CATEGORY } from "~/src/modules/category/category.constants"
 
 export const category = sqliteTable(
   "category",
   {
     description: text("description").notNull().default(""),
-    icon: text("icon", { enum: CATEGORY_ICONS }).notNull().default(CATEGORY_ICON.FOLDER_OPEN),
+    icon: text("icon", { enum: CATEGORY.ICONS }).notNull().default(CATEGORY.ICON.FOLDER_OPEN),
     id: text("id").primaryKey(),
-    kind: text("kind", { enum: CATEGORY_KINDS }).notNull().default(CATEGORY_KIND.CATEGORY),
-    name: text("name", { length: CATEGORY_NAME_MAX_LENGTH }).notNull(),
-    visibility: text("visibility", { enum: CATEGORY_VISIBILITIES }).notNull().default(CATEGORY_VISIBILITY.PUBLIC),
+    kind: text("kind", { enum: CATEGORY.KINDS }).notNull().default(CATEGORY.KIND.CATEGORY),
+    name: text("name", { length: CATEGORY.NAME_MAX_LENGTH }).notNull(),
+    visibility: text("visibility", { enum: CATEGORY.VISIBILITIES }).notNull().default(CATEGORY.VISIBILITY.PUBLIC),
     ...timestamps(),
   },
   (table) => [index("category_createdAt_idx").on(table.createdAt)],
@@ -77,7 +78,7 @@ export const category = sqliteTable(
 - Назви колонок пишуться в snake_case, властивості — у camelCase.
 - Ідентифікатори — це первинні ключі типу `text`, які сценарій вставлення заповнює через `v7()` з `uuid`.
 - `...timestamps()` з `src/integrations/drizzle-orm/drizzle.columns.ts` додає `createdAt` і `updatedAt`: мітки часу в мілісекундах, які за замовчуванням дорівнюють моменту вставлення; `updatedAt` оновлюється під час кожного оновлення. Інші дати — це `integer(..., { mode: "timestamp_ms" })`, булеві значення — `integer(..., { mode: "boolean" })`.
-- Колонка-перелічення отримує кортеж, зібраний з об’єкта констант, а її значенням за замовчуванням є константа на кшталт `CATEGORY_KIND.CATEGORY`, ніколи не рядковий літерал.
+- Колонка-перелічення отримує кортеж, зібраний з об’єкта констант, а її значенням за замовчуванням є константа на кшталт `CATEGORY.KIND.CATEGORY`, ніколи не рядковий літерал.
 - Зовнішні ключі використовують `.references(() => user.id, { onDelete: "cascade" })`, а `relations(...)` оголошує з’єднання (див. `session.schema.ts`). Схема дочірньої таблиці оголошує обидва кінці з’єднання: власне `one(...)` і `many(...)` батьківської, як це робить `sessionsOfUser`. Схема батьківської таблиці ніколи не імпортує дочірні, тож `import/no-cycle` виконується.
 - Кожен зовнішній ключ отримує індекс, що починається з його стовпця, як `lesson_video_id_idx` у `lesson.schema.ts`. Через цей індекс SQLite шукає залежні рядки, коли видаляє рядок, на який вони посилаються, а `migrations.test.ts` не проходить для зовнішнього ключа без індексу.
 
@@ -102,55 +103,50 @@ bun run db:migrate:local
 
 ## 4. Додайте схеми Zod
 
-Кожна операція має власну схему вхідних даних. Повідомлення валідації — це ключі перекладу; форма показує їх через `ValidationFieldError` у просторі імен, який вона вказує.
+Кожна операція перевіряє свої вхідні дані схемою з цього файлу, а операції з однаковими вхідними даними мають одну спільну, як `deleteCategory` і `getCategory` ділять `categoryIdInput`. Повідомлення валідації — це ключі перекладу; форма показує їх через `ValidationFieldError` у просторі імен, який вона вказує.
 
 ```ts title="src/modules/category/category.zod.ts"
-const categoryIconSchema = zod.enum(CATEGORY_ICONS)
-const categoryKindSchema = zod.enum(CATEGORY_KINDS)
-const categoryVisibilitySchema = zod.enum(CATEGORY_VISIBILITIES)
+const categoryKind = zod.enum(CATEGORY.KINDS)
 
 const categoryIdInput = zod.object({
-  categoryId: idField,
+  categoryId: fieldsZodSchemas.id,
 })
 
 const createCategory = zod.object({
   description: zod.string().exactOptional(),
-  icon: categoryIconSchema.exactOptional(),
-  kind: categoryKindSchema,
-  name: zod.string().min(MIN_FIELD_LENGTH, { error: "nameRequired" }).max(CATEGORY_NAME_MAX_LENGTH, { error: "nameMaxLength" }),
-  visibility: categoryVisibilitySchema.exactOptional(),
-})
+  icon: zod.enum(CATEGORY.ICONS).exactOptional(),
+  kind: categoryKind,
+  name: zod.string().min(ZOD_FIELDS.MIN_LENGTH, { error: "nameRequired" }).max(CATEGORY.NAME_MAX_LENGTH, { error: "nameMaxLength" }),
+  visibility: zod.enum(CATEGORY.VISIBILITIES).exactOptional(),
+} satisfies ColumnFields<typeof category>)
 ```
 
 ```ts title="src/modules/category/category.zod.ts"
 export const categoryZodSchemas = {
+  categoryIdInput,
   createCategory,
-  deleteCategory: categoryIdInput,
   getCategories,
-  getCategory: categoryIdInput,
   updateCategory,
 }
 ```
 
 Форми валідують дані цими схемами в браузері, тому файл бере кортежі й ліміти з `category.constants.ts` і нічого не імпортує ні з Drizzle, ні з `category.schema.ts`. Збірка, у якій `drizzle-orm` потрапляє в браузер, завершується помилкою; див. [Тримайте ORM поза браузером](/docs/conventions/performance/entry-script#keep-the-orm-out-of-the-browser).
 
-Додайте `messages/<locale>/<table>.validations.json` для кожної мови з усіма ключами, які використовують схеми. Форма, яка валідує дані цими схемами, передає простір імен `<table>.validations` у `ValidationFieldError`, а layout або маршрут, що рендерить форму, перелічує цей простір імен у `NAMESPACES`.
+Додайте `messages/<locale>/<table>.validations.json` для кожної мови з усіма ключами, які використовують схеми. Форма, яка валідує дані цими схемами, передає простір імен `<table>.validations` у `ValidationFieldError`, а layout або маршрут, що рендерить форму, перелічує цей простір імен у `staticData.sharedNamespaces`.
 
 ## 5. Додайте константи й типи
 
 ```ts title="src/modules/category/category.constants.ts"
-export const CATEGORY_MUTATION_KEYS = {
-  CREATE: ["category", "createCategory"],
-  DELETE: ["category", "deleteCategory"],
-  UPDATE: ["category", "updateCategory"],
-} as const
-
-export const CATEGORY_NAME_MAX_LENGTH = 255
-
-export const CATEGORY_QUERY_KEYS = {
-  ALL: ["category"],
-  LIST: ["category", "getCategories"],
-} as const
+  MUTATION_KEYS: {
+    CREATE: ["category", "createCategory"],
+    DELETE: ["category", "deleteCategory"],
+    UPDATE: ["category", "updateCategory"],
+  },
+  NAME_MAX_LENGTH: 255,
+  QUERY_KEYS: {
+    ALL: ["category"],
+    LIST: ["category", "getCategories"],
+  },
 ```
 
 ```ts title="src/modules/category/category.types.ts"
@@ -162,24 +158,23 @@ import type { categoryZodSchemas } from "~/src/modules/category/category.zod"
 export interface Category {
   select: typeof category.$inferSelect
   insert: typeof category.$inferInsert
-  createCategory: zod.input<typeof categoryZodSchemas.createCategory>
-  deleteCategory: zod.input<typeof categoryZodSchemas.deleteCategory>
-  getCategories: zod.input<typeof categoryZodSchemas.getCategories>
+  categoryIdInput: zod.input<typeof categoryZodSchemas.categoryIdInput>
   categoryList: zod.output<typeof categoryZodSchemas.getCategories>
-  getCategory: zod.input<typeof categoryZodSchemas.getCategory>
+  createCategory: zod.input<typeof categoryZodSchemas.createCategory>
+  getCategories: zod.input<typeof categoryZodSchemas.getCategories>
   updateCategory: zod.input<typeof categoryZodSchemas.updateCategory>
 }
 ```
 
 Кожен ключ починається з назви модуля, тож інвалідація `ALL` оновлює всі запити модуля.
 
-`Category` має один ключ на кожну схему операції; повний модуль `category` також має `getCategories`, `getCategory` і `updateCategory`. Серверна функція типізує вхідні дані валідатора як `Category["createCategory"]`, а її опції mutation або query використовують той самий тип. Додаючи схему, додайте й ключ.
+`Category` має по одному ключу на кожну схему з `categoryZodSchemas` та `categoryList` для того, що розбирає `getCategories`. Серверна функція типізує вхідні дані валідатора як `Category["createCategory"]`, а її опції mutation або query використовують той самий тип. Додаючи схему, додайте й ключ.
 
 ## 6. Додайте дозволи та сценарії використання
 
 - Додайте дії таблиці до `APP_STATEMENTS` у `src/integrations/better-auth/auth.access.ts`, якщо операціям потрібні дозволи, і надайте їх ролям у `ROLES`. Див. [Ролі та дозволи](/docs/guides/roles-and-permissions).
 - Додайте по одному файлу на операцію в `use-cases/`. Див. [Додавання сценарію використання](/docs/guides/add-a-use-case).
-- Якщо таблиця належить до можливості, яку проєкт може пропустити, додайте `src/modules/<table>/**` і її повідомлення до `files` цієї можливості в `src/lib/features/features.ts`, як це робить можливість продуктів із `src/modules/{category,product}/**`.
+- Якщо таблиця належить до можливості, яку проєкт може пропустити, додайте `src/modules/<table>/**` і її повідомлення до `files` цієї можливості в `src/modules/_core/constants/optional-feature.ts`, як це робить можливість продуктів із `src/modules/{category,product}/**`.
 
 ## 7. Протестуйте
 

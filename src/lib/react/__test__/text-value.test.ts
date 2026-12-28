@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { textValueOf } from "~/src/lib/react/text-value"
 
-describe("textValueOf", () => {
+describe(textValueOf, () => {
   it("reads the text value from text children", () => {
     expect(textValueOf("Rename the file")).toBe("Rename the file")
   })

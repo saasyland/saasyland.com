@@ -22,7 +22,7 @@ export const updateCourse = createServerFn({ method: "POST" })
 
 export const updateCourseMutation = mutationOptions({
   mutationFn: (data: Course["updateCourse"]) => updateCourse({ data }),
-  mutationKey: COURSE_MUTATION_KEYS.UPDATE,
+  mutationKey: COURSE.MUTATION_KEYS.UPDATE,
 })
 ```
 
@@ -45,17 +45,17 @@ O mesmo arquivo exporta as options que os chamadores usam: `<name>Mutation`, cri
 
 ## Middleware
 
-`authorized` e `withRateLimit` vêm de `src/integrations/better-auth/auth.middleware.ts`, e `withRequest` de `src/lib/http/with-request.ts`, para que o código fora da funcionalidade de autenticação, como a contagem de estrelas do GitHub, também o execute. `RATE_LIMITS` vem de `src/modules/rate-limit/rate-limit.constants.ts`.
+`authorized` e `withRateLimit` vêm de `src/integrations/better-auth/auth.middleware.ts`, e `withRequest` de `src/lib/http/with-request.ts`, para que o código fora da funcionalidade de autenticação, como a contagem de estrelas do GitHub, também o execute. `RATE_LIMIT.LIMITS` vem de `src/modules/rate-limit/rate-limit.constants.ts`.
 
-| Middleware                                          | Use para                                                            | Adiciona a `context`      |
-| --------------------------------------------------- | ------------------------------------------------------------------- | ------------------------- |
-| `withRequest`                                       | Leituras públicas, como `getCatalogue` e `getCourse`                | `requestHeaders`          |
-| `authorized()`                                      | Tudo o que exige um usuário autenticado                             | `requestHeaders` e `auth` |
-| `authorized({ course: ["update"] })`                | Tudo o que exige uma permissão                                      | `requestHeaders` e `auth` |
-| `withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind })` | Operações que enviam e-mail ou alteram credenciais, como o cadastro | `requestHeaders`          |
-| `withRateLimit({ ...RATE_LIMITS.TOKEN, kind })`     | Operações públicas que resgatam um token vindo de um link           | `requestHeaders`          |
+| Middleware                                                       | Use para                                                            | Adiciona a `context`      |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------- |
+| `withRequest`                                                    | Leituras públicas, como `getCatalogue` e `getCourse`                | `requestHeaders`          |
+| `authorized()`                                                   | Tudo o que exige um usuário autenticado                             | `requestHeaders` e `auth` |
+| `authorized({ course: ["update"] })`                             | Tudo o que exige uma permissão                                      | `requestHeaders` e `auth` |
+| `withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey })` | Operações que enviam e-mail ou alteram credenciais, como o cadastro | `requestHeaders`          |
+| `withRateLimit({ ...RATE_LIMIT.LIMITS.TOKEN, mutationKey })`     | Operações públicas que resgatam um token vindo de um link           | `requestHeaders`          |
 
-Uma operação sensível de um usuário autenticado combina os dois: `change-password.ts` usa `[withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "change-password" }), authorized()]`. O `kind` nomeia a operação em kebab-case e serve de chave para o seu contador.
+Uma operação sensível de um usuário autenticado combina os dois: `change-password.ts` usa `[withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: ACCOUNT.MUTATION_KEYS.CHANGE_PASSWORD }), authorized()]`. A chave de mutação da operação também serve de chave para o seu contador.
 
 `authorized` e `withRateLimit` executam `withRequest` primeiro, então toda função de servidor recebe o mesmo tratamento de erros. `src/__test__/server-function-middleware.test.ts` falha com uma cadeia `createServerFn` em `src` que não executa nenhum dos três antes de `.handler(`.
 
@@ -67,8 +67,8 @@ Cada declaração de permissão é feita uma única vez, em `APP_STATEMENTS`, em
 
 ```ts title="src/integrations/better-auth/auth.access.ts"
 export const ROLES = {
-  [ROLE_CODES.ADMIN]: ac.newRole({ ...APP_STATEMENTS, ...adminAc.statements }),
-  [ROLE_CODES.EDITOR]: ac.newRole({
+  [AUTH.ROLE.ADMIN]: ac.newRole({ ...APP_STATEMENTS, ...adminAc.statements }),
+  [AUTH.ROLE.EDITOR]: ac.newRole({
     admin: APP_STATEMENTS.admin,
     blog: APP_STATEMENTS.blog,
     category: APP_STATEMENTS.category,
@@ -77,12 +77,12 @@ export const ROLES = {
     page: APP_STATEMENTS.page,
     video: APP_STATEMENTS.video,
   }),
-  [ROLE_CODES.CUSTOMER]: ac.newRole({}),
+  [AUTH.ROLE.CUSTOMER]: ac.newRole({}),
 }
 ```
 
 - Um recurso novo adiciona a sua declaração a `APP_STATEMENTS`, na posição que lhe cabe na ordem, e uma pessoa revisa a mudança (veja [Papéis e permissões](/docs/guides/roles-and-permissions)).
-- As funções de servidor passam a declaração para `authorized`. O restante do código de servidor verifica `hasPermission({ permission, role })` diretamente, como faz `resolveViewer` em `lesson.viewer.ts` para o acesso da equipe. Não existe um wrapper como `canEditCourses()` em volta dele.
+- As funções de servidor passam a declaração para `authorized`. O restante do código de servidor verifica `hasPermission({ permission, role })` diretamente, como faz `resolveViewer` em `lesson.server.ts` para o acesso da equipe. Não existe um wrapper como `canEditCourses()` em volta dele.
 - A permissão que cada função de servidor verifica está listada na [matriz de permissões](/docs/reference/permissions).
 
 ## Titularidade
@@ -93,7 +93,7 @@ Uma operação sobre os dados do próprio chamador lê o usuário da sessão, nu
 
 Esta seção trata do que uma função de servidor informa a quem a chama. [Erros e resultados](/docs/conventions/errors) trata de como qualquer código lida com uma falha.
 
-O código de servidor lança `AppError` com um código de `ERROR_CODES` em `src/modules/_core/constants/errors.ts`:
+O código de servidor lança `AppError` com um código de `ERROR_CODES` em `src/modules/_core/constants/error-codes.ts`:
 
 | Código                | Quando                                                                                                  |
 | --------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -114,7 +114,7 @@ O código de servidor lança `AppError` com um código de `ERROR_CODES` em `src/
 - Detecte uma linha ausente pelo resultado, não com uma segunda consulta: `foundRow(await ... .returning(...))`, de `src/modules/_core/utils/rows.ts`, devolve a linha ou responde `NOT_FOUND`.
 - Transforme uma violação de unicidade em `CONFLICT` com `saveUnique` de `src/integrations/drizzle-orm/drizzle.errors.ts`, como fazem `create-course.ts` e `update-course.ts`.
 - `withRequest` relança um `AppError` apenas com o seu código, mais a chave de erro de autenticação no caso de `AUTH_API_ERROR`, transforma erros do Zod em `VALIDATION` e registra em log todo o resto antes de responder `INTERNAL_ERROR`, então nenhum stack trace ou SQL chega ao navegador. `authorized` e `withRateLimit` transformam antes um erro da API do Better Auth em `AUTH_API_ERROR`; atrás apenas de `withRequest`, esse erro é registrado em log e respondido como `INTERNAL_ERROR`. Um `redirect()` ou `notFound()` que um handler lança passa intacto, antes de tudo isso, para que o router, ou `setupRouterSsrQueryIntegration` numa query ou mutation, aja sobre ele: o TanStack Router pede que todo código que captura erros em volta de um redirect o relance.
-- No navegador, `useErrorMessage()` de `src/hooks/use-error-message.ts` transforma qualquer erro no texto traduzido de `errors.codes.<CODE>` ou `auth.errors.<key>`. Os formulários o exibem com `toast.error(errorMessage(error))`.
+- No navegador, `useErrorMessage()` de `src/hooks/intl/use-error-message.ts` transforma qualquer erro no texto traduzido de `errors.codes.<CODE>` ou `auth.errors.<key>`. Os formulários o exibem com `toast.error(errorMessage(error))`.
 - Uma função de servidor que lê o registro de uma página lança `notFound()` do TanStack Router quando ele não existe, como faz `get-course.ts`. O erro passa pela query e pelo loader, e o router mostra a página de não encontrado. Uma função de servidor que altera um registro inexistente lança `NOT_FOUND`, cuja mensagem aparece em um toast.
 - Uma função de servidor sinaliza um registro ausente ou uma recusa com um código de `AppError`, nunca com `redirect()` ou `notFound()` do roteador, e o loader que a aguarda decide o que a página faz. Hoje nenhuma função de servidor lança nenhum dos dois, e é por isso que nada chama `useServerFn`. Uma que precise redirecionar é alcançada por uma query ou mutation, cujos redirecionamentos o `setupRouterSsrQueryIntegration` segue, ou por `useServerFn`; um `notFound()`, só por uma query que um loader aguarda. `src/__test__/server-function-control-flow.test.ts` falha quando uma função de servidor que lança algum deles é alcançada de outro jeito.
 
@@ -144,7 +144,7 @@ Os componentes nunca importam `db`, `env` de `cloudflare:workers` nem o cliente 
 
 ## Chamar uma função de servidor
 
-Os componentes espalham as opções exportadas em `useQuery`, `useSuspenseQuery` ou `useMutation`, traduzem erros com `useErrorMessage()` de `src/hooks/use-error-message.ts` e invalidam as chaves de query do módulo após uma mutation bem-sucedida:
+Os componentes espalham as opções exportadas em `useQuery`, `useSuspenseQuery` ou `useMutation`, traduzem erros com `useErrorMessage()` de `src/hooks/intl/use-error-message.ts` e invalidam as chaves de query do módulo após uma mutation bem-sucedida:
 
 ```tsx title="src/presentation/components/custom/admin/users/delete-user-dialog.tsx"
 export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDialogProps): JSX.Element => {
@@ -166,7 +166,7 @@ export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDia
         await router.navigate({ replace: true, to: ROUTES.ADMIN.USERS.ALL })
       }
 
-      await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
+      await queryClient.invalidateQueries({ queryKey: USER.QUERY_KEYS.ALL })
       toast.success(t("feedback.deleteSuccess"))
     },
   })

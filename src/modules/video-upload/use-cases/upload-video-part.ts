@@ -7,13 +7,13 @@ import { and, eq, sql } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { foundRow } from "~/src/modules/_core/utils/rows"
-import { VIDEO_UPLOAD_MUTATION_KEYS, VIDEO_UPLOAD_STATUS } from "~/src/modules/video-upload/video-upload.constants"
-import { uploadPartCount, uploadPartLength } from "~/src/modules/video-upload/video-upload.files"
+import { VIDEO_UPLOAD } from "~/src/modules/video-upload/video-upload.constants"
 import { videoUpload } from "~/src/modules/video-upload/video-upload.schema"
 import type { VideoUpload } from "~/src/modules/video-upload/video-upload.types"
+import { uploadPartCount, uploadPartLength } from "~/src/modules/video-upload/video-upload.utils"
 import { videoUploadZodSchemas } from "~/src/modules/video-upload/video-upload.zod"
 
 const jsonPartPath = (partNumber: number): string => `$."${partNumber}"`
@@ -22,7 +22,7 @@ export const uploadVideoPart = createServerFn({ method: "POST" })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: VideoUpload["uploadVideoPart"]) => videoUploadZodSchemas.uploadVideoPart.parse(input))
   .handler(async ({ data: { part, partNumber, uploadId } }) => {
-    const uploading = and(eq(videoUpload.id, uploadId), eq(videoUpload.status, VIDEO_UPLOAD_STATUS.UPLOADING))
+    const uploading = and(eq(videoUpload.id, uploadId), eq(videoUpload.status, VIDEO_UPLOAD.STATUS.UPLOADING))
     const upload = foundRow(await db.select().from(videoUpload).where(uploading).limit(1))
 
     const isInPlan = partNumber <= uploadPartCount(upload)
@@ -41,5 +41,5 @@ export const uploadVideoPart = createServerFn({ method: "POST" })
 
 export const uploadVideoPartMutation = mutationOptions({
   mutationFn: (data: VideoUpload["uploadVideoPart"]) => uploadVideoPart({ data }),
-  mutationKey: VIDEO_UPLOAD_MUTATION_KEYS.UPLOAD_PART,
+  mutationKey: VIDEO_UPLOAD.MUTATION_KEYS.UPLOAD_PART,
 })

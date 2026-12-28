@@ -1,4 +1,6 @@
-import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { TIME_SERIES } from "~/src/modules/_core/constants/time-series"
 
 import { rangeLabel } from "~/src/lib/testing/lib/time-range-labels"
 
@@ -9,7 +11,7 @@ import { gridOf } from "~/e2e/fixtures/data-grid"
 import labels from "~/messages/en-US/pages.admin.analytics.json" with { type: "json" }
 import { ROUTES } from "~/src/routes"
 
-const FORMAT = new Intl.NumberFormat("en-US")
+const FORMAT = new Intl.NumberFormat(I18N.SUPPORTED_LOCALE.EN_US)
 
 const FUNNEL_STEPS = Object.values(labels.funnel.steps)
 
@@ -33,8 +35,8 @@ test("the analytics screen shows page views, visits, the funnel, buyer retention
   await expect(page.getByRole("heading", { level: 2, name: labels.churn.title })).toBeVisible()
   await expect(page.locator("dt", { hasText: labels.churn.subscriptions })).toBeVisible()
 
-  await page.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_7_DAYS) }).click()
-  await expect(page).toHaveURL(new RegExp(`range=${TIME_RANGE.LAST_7_DAYS}`, "u"))
+  await page.getByRole("radio", { name: rangeLabel(TIME_SERIES.RANGE.LAST_7_DAYS) }).click()
+  await expect(page).toHaveURL(new RegExp(`range=${TIME_SERIES.RANGE.LAST_7_DAYS}`, "u"))
   await expect(views).toHaveText(FORMAT.format(TEST_TRAFFIC.totals.views))
 })
 
@@ -44,7 +46,7 @@ test("a change of range keeps the analytics screen in place and waits for no scr
   await expect(page.locator("svg.recharts-surface").first()).toBeVisible()
   const release = await holdClientScripts(page)
 
-  const lastWeek = page.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_7_DAYS) })
+  const lastWeek = page.getByRole("radio", { name: rangeLabel(TIME_SERIES.RANGE.LAST_7_DAYS) })
   await lastWeek.click()
   await expect(lastWeek).toBeChecked()
   await expect(page.getByRole("heading", { level: 1, name: labels.title })).toBeVisible()

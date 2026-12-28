@@ -1,4 +1,5 @@
-import { FLOW_FEATURE, FLOW_STATUS, type Flow } from "~/e2e/data/flows"
+import { FLOW_FEATURE, FLOW_STATUS } from "~/e2e/data/flows"
+import type { E2e } from "~/e2e/e2e.types"
 
 export const CONTENT_FLOWS = [
   {
@@ -169,7 +170,7 @@ export const CONTENT_FLOWS = [
   {
     feature: FLOW_FEATURE.CONTENT,
     id: "blog-highlights",
-    outcome: "The blog leads with the posts FEATURED_BLOG_POSTS names, then the latest and the recently updated posts",
+    outcome: "The blog leads with the posts BLOG.FEATURED_POSTS names, then the latest and the recently updated posts",
     status: FLOW_STATUS.COVERED,
     tests: [
       { spec: "blog-index.spec.ts", title: "leads the blog with the featured posts, then the latest and the recently updated posts" },
@@ -387,4 +388,4 @@ export const CONTENT_FLOWS = [
       { spec: "locales.spec.ts", title: "pl-PL: localized docs and blog retain their language after navigation" },
     ],
   },
-] as const satisfies readonly Flow[]
+] as const satisfies readonly E2e["flow"][]

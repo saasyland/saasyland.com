@@ -21,7 +21,7 @@ Każdy komponent trzyma się zasad ze strony [Komponenty i stylowanie](/docs/con
 
 ## E-maile
 
-Szablon e-maila w `presentation/emails` zawiera wyłącznie znaczniki i eksportuje swoją przestrzeń nazw, na przykład `VERIFY_EMAIL_NAMESPACE = "emails.verify-email"`. Tłumaczy treść za pomocą `createTranslator` z use-intl. Przypadek użycia, który wysyła e-mail, ładuje komunikaty i przekazuje je do szablonu.
+Szablon e-maila w `presentation/emails` zawiera wyłącznie znaczniki i tłumaczy treść za pomocą `useTranslations`, jak każdy inny komponent. Przypadek użycia, który wysyła e-mail, podaje jego przestrzeń nazw, `NAMESPACES.EMAILS.VERIFY_EMAIL`, a `sendEmail` ładuje te komunikaty i renderuje z nimi szablon.
 
 ## Powiązane strony
 

@@ -5,7 +5,7 @@ import { ChevronDown } from "lucide-react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { TABLE_OF_CONTENTS_TOP_DEPTH } from "~/src/modules/_core/constants/navigation"
+import { TABLE_OF_CONTENTS } from "~/src/modules/_core/constants/table-of-contents"
 
 interface InlineTableOfContentsProps extends ComponentProps<"details"> {
   readonly items: readonly TOCItemType[]
@@ -21,8 +21,8 @@ export const InlineTableOfContents = ({ children, className, items, ...props }: 
       {items.map(({ depth, title, url }) => (
         <a
           className={cn("border-l py-1.5 hover:text-accent-foreground", {
-            "pl-3": depth <= TABLE_OF_CONTENTS_TOP_DEPTH,
-            "pl-6": depth > TABLE_OF_CONTENTS_TOP_DEPTH,
+            "pl-3": depth <= TABLE_OF_CONTENTS.TOP_DEPTH,
+            "pl-6": depth > TABLE_OF_CONTENTS.TOP_DEPTH,
           })}
           href={url}
           key={url}

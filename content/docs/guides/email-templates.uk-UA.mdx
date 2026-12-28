@@ -8,51 +8,32 @@ metaTitle: "Надсилання листа з React Email і Resend"
 
 ## Шаблон
 
-Шаблон містить лише розмітку й експортує свій простір імен. Він перекладає через `createTranslator` з `use-intl`, бо рендериться поза контекстом React. Кожен шаблон рендериться всередині `EmailLayout` з `src/presentation/emails/_components/email-layout.tsx`, який один раз для всіх задає мову, текст попереднього перегляду, Tailwind і центрований контейнер. `src/presentation/emails/verify-email.tsx`:
+Шаблон містить лише розмітку. Свої тексти він читає через `useTranslations`, як будь-який компонент, бо `sendEmail` рендерить його всередині `EmailTranslations`, який дає йому мову та повідомлення його простору імен. Кожен шаблон рендериться всередині `EmailLayout` з `src/presentation/emails/_components/email-layout.tsx`, який один раз для всіх задає мову, текст попереднього перегляду, Tailwind і центрований контейнер. `src/presentation/emails/verify-email.tsx`:
 
 ```tsx title="src/presentation/emails/verify-email.tsx"
 import type { JSX } from "react"
 
-import { createTranslator } from "use-intl"
+import { useTranslations } from "use-intl"
 
-import { EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.constants"
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
-import type emailMessages from "~/messages/en-US/emails.verify-email.json"
+import type { User } from "~/src/modules/user/user.types"
+
 import { APP_NAME } from "~/src/presentation/branding"
-import { EmailActionLayout } from "~/src/presentation/emails/_components/email-action-layout"
+import { EmailBrandHeader } from "~/src/presentation/emails/_components/email-brand-header"
+import { EmailButton } from "~/src/presentation/emails/_components/email-button"
+import { EmailFallbackLink } from "~/src/presentation/emails/_components/email-fallback-link"
+import { EmailHeading } from "~/src/presentation/emails/_components/email-heading"
+import { EmailLayout } from "~/src/presentation/emails/_components/email-layout"
 import { EmailText } from "~/src/presentation/emails/_components/email-text"
 
-export const VERIFY_EMAIL_NAMESPACE = "emails.verify-email"
-
 interface VerifyEmailProps {
-  readonly locale: SupportedLocale
-  readonly messages: typeof emailMessages
-  readonly name: string
+  readonly name: User["select"]["name"]
   readonly verifyUrl: string
-}
-
-export const VerifyEmail = ({ messages, locale, name, verifyUrl }: Readonly<VerifyEmailProps>): JSX.Element => {
-  const t = createTranslator({ locale, messages: { emails: { "verify-email": messages } }, namespace: VERIFY_EMAIL_NAMESPACE })
-
-  return (
-    <EmailActionLayout
-      action={t("button")}
-      expiry={t("expiry", { hours: EMAIL_LINK_LIFETIME_HOURS })}
-      fallback={t("fallback")}
-      footer={t("footer")}
-      heading={t("heading")}
-      lang={locale}
-      preview={t("preview", { appName: APP_NAME })}
-      url={verifyUrl}
-    >
-      <EmailText variant="lead">{t("body", { name })}</EmailText>
-    </EmailActionLayout>
-  )
 }
 ```
 
-`EmailActionLayout` (`email-action-layout.tsx`) — це лист з одним посиланням, яке має термін дії: назва застосунку, заголовок, власний текст шаблону, кнопка, строк дії посилання, посилання текстом і нижній колонтитул. Лист іншої будови містить ті самі частини всередині `EmailLayout`.
+Лист з одним посиланням, яке має термін дії, складається з таких частин у такому порядку: назва застосунку, заголовок, власний текст шаблону, кнопка, строк дії посилання, посилання текстом і нижній колонтитул. Лист іншої будови бере ті частини, які йому потрібні.
 
 Заголовок, абзаци, посилання й кнопка походять з `email-heading.tsx`, `email-text.tsx` (`EmailText`, чий `variant` — `lead` перед кнопкою, типово `paragraph`, `note` після неї та `footer`), `email-link.tsx` і `email-button.tsx`, тож усі листи мають один набір стилів. Посилання в перекладеному реченні — це тег `t.rich`: `emailLinkTag` у `email-link-tags.tsx` створює його для адреси, а `CONTACT_EMAIL_TAGS` містить контактну адресу та її посилання.
 
@@ -89,30 +70,32 @@ export const sendVerifyEmail = async ({
   readonly token: string
   readonly user: Pick<User["select"], "email" | "name">
 }): Promise<void> => {
-  if (await withinRecipientRateLimit({ kind: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, recipient: user.email })) {
+  if (await withinRecipientRateLimit({ kind: VERIFICATION.EMAIL_PURPOSE.VERIFY_EMAIL, recipient: user.email })) {
     const { locale, verifyUrl } = verifyEmailLink({ callbackURL, token })
-    const messages = await loadNamespace<typeof verifyEmailMessages>({ locale, namespace: VERIFY_EMAIL_NAMESPACE })
+    const t = await loadTranslator({ locale, namespace: NAMESPACES.EMAILS.VERIFY_EMAIL })
 
     await sendEmail({
-      idempotency: { purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, token: crypto.randomUUID() },
-      react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl }),
-      subject: createTranslator({ locale, messages })("subject"),
+      idempotency: { purpose: VERIFICATION.EMAIL_PURPOSE.VERIFY_EMAIL, token: crypto.randomUUID() },
+      locale,
+      namespace: NAMESPACES.EMAILS.VERIFY_EMAIL,
+      react: createElement(VerifyEmail, { name: user.name, verifyUrl }),
+      subject: t("subject"),
       to: user.email,
     })
   }
 }
 ```
 
-`sendEmail` (`src/integrations/resend/resend.utils.ts`) надсилає через Resend з адреси `RESEND_EMAIL_FROM`, якщо не вказано `from`, передає ключ ідемпотентності, щоб повторна спроба ніколи не надіслала лист двічі, і кидає помилку, коли Resend її повертає. Помилка називає тему, призначення й причину від Resend, а там, де ця причина повторює адресу одержувача, її замінює `RECIPIENT_PLACEHOLDER`, тож записана в журнал помилка не називає жодного клієнта.
+`sendEmail` (`src/integrations/resend/resend.utils.ts`) надсилає через Resend з адреси `RESEND_EMAIL_FROM`, якщо не вказано `from`, передає ключ ідемпотентності, щоб повторна спроба ніколи не надіслала лист двічі, і кидає помилку, коли Resend її повертає. Помилка називає тему, призначення й причину від Resend, а там, де ця причина повторює адресу одержувача, її замінює `RESEND.RECIPIENT_PLACEHOLDER`, тож записана в журнал помилка не називає жодного клієнта.
 
 Лист підтвердження отримує новий ключ для кожного надсилання, `crypto.randomUUID()`, як і листи про наявний обліковий запис і про змінений пароль: Better Auth підписує токени підтвердження позначками часу з точністю до секунди, тож реєстрація і вхід в одну й ту саму секунду мають однаковий токен, і Resend сприйняв би другий лист як повтор першого.
 
 ## Додайте лист
 
-1. Додайте шаблон у `src/presentation/emails/<name>.tsx` з експортованою константою `<NAME>_NAMESPACE`.
-2. Додайте `messages/<locale>/emails.<name>.json` для кожної мови.
-3. Назвіть його призначення в об’єкті `<MODULE>_EMAIL_PURPOSE` файлу `<module>.constants.ts` модуля-відправника, який `email-purposes.test.ts` звіряє з призначеннями всіх інших модулів, і надсилайте його зі сценарію використання, якому належить дія, передаючи `idempotency: { purpose, token }` з токеном або id запису, що ініціює лист.
-4. Якщо відвідувач може викликати надсилання листа без облікового запису, перед надсиланням викличте `withinRecipientRateLimit` (`src/modules/rate-limit/rate-limit.limiter.ts`), як це робить `sendVerifyEmail` вище, і понад ліміт нічого не надсилайте.
+1. Додайте шаблон у `src/presentation/emails/<name>.tsx`.
+2. Додайте `messages/<locale>/emails.<name>.json` для кожної мови, а його назву — до `NAMESPACES.EMAILS` у `src/integrations/use-intl/i18n.namespaces.ts`.
+3. Назвіть його призначення в `EMAIL_PURPOSE` файлу `<module>.constants.ts` модуля-відправника, який `email-purposes.test.ts` звіряє з призначеннями всіх інших модулів, і надсилайте його зі сценарію використання, якому належить дія, передаючи `idempotency: { purpose, token }` з токеном або id запису, що ініціює лист.
+4. Якщо відвідувач може викликати надсилання листа без облікового запису, перед надсиланням викличте `withinRecipientRateLimit` (`src/modules/rate-limit/rate-limit.server.ts`), як це робить `sendVerifyEmail` вище, і понад ліміт нічого не надсилайте.
 5. Протестуйте шаблон у `src/presentation/emails/__test__/`, а сценарій використання — з тестовим двійником Resend: те, що він надіслав, читайте через `getSentEmails(address)` з `~/src/lib/testing/mocks/resend`.
 
 Облікові дані Resend: `RESEND_API_KEY` і `RESEND_EMAIL_FROM`. Тести ніколи не звертаються до Resend.

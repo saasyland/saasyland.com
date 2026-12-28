@@ -1,25 +1,16 @@
 import * as zod from "zod"
 
-import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
-import { MIN_FIELD_LENGTH } from "~/src/modules/_core/constants/zod-fields"
-import { editableLocalizedListSchema, localizedListSchema, localizedTextSchema } from "~/src/modules/_core/utils/localized-text"
-import { choiceOf, paginationSchema, searchTextField, sortingOf } from "~/src/modules/_core/utils/pagination"
-import { localizedSearchSchema } from "~/src/modules/_core/utils/search"
-import { dateRangeField, idField, localeField, numberRangeField, slugField } from "~/src/modules/_core/utils/zod-fields"
+import { FILE_SIZE } from "~/src/modules/_core/constants/file-size"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
+import { ZOD_FIELDS } from "~/src/modules/_core/constants/zod-fields"
+import type { ColumnFields } from "~/src/modules/_core/types/column-fields"
+import { fieldsZodSchemas } from "~/src/modules/_core/zod/fields"
+import { localizedTextZodSchemas } from "~/src/modules/_core/zod/localized-text"
+import { paginationZodSchemas } from "~/src/modules/_core/zod/pagination"
 import { chapterZodSchemas } from "~/src/modules/chapter/chapter.zod"
-import {
-  COURSE_COVER_MAX_BYTES,
-  COURSE_COVER_SOURCE_TYPES,
-  COURSE_COVER_WIDTHS,
-  COURSE_DOCUMENT,
-  COURSE_DOCUMENT_MAX_LENGTH,
-  COURSE_ICONS,
-  COURSE_KINDS,
-  COURSE_LEVELS,
-  COURSE_SORT_COLUMNS,
-  COURSE_STATUSES,
-} from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { COURSE_COVER_FORMATS, coverEntries } from "~/src/modules/course/course.cover"
+import type { course } from "~/src/modules/course/course.schema"
 import { lessonAttachmentZodSchemas } from "~/src/modules/lesson-attachment/lesson-attachment.zod"
 import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
 
@@ -27,26 +18,29 @@ import { repeatedBy } from "~/src/lib/collections/repeated-by"
 import { formatOfType } from "~/src/lib/files/file-format"
 
 const courseIdInput = zod.object({
-  courseId: idField,
+  courseId: fieldsZodSchemas.id,
 })
 
 const localeInput = zod.object({
-  locale: localeField,
+  locale: fieldsZodSchemas.locale,
 })
 
-const courseFields = zod.object({
-  icon: zod.enum(COURSE_ICONS),
-  kind: zod.enum(COURSE_KINDS),
-  level: zod.enum(COURSE_LEVELS),
-  outcomes: localizedListSchema,
-  prerequisites: localizedListSchema,
-  slug: slugField,
-  status: zod.enum(COURSE_STATUSES),
-  summary: localizedTextSchema,
-  title: localizedTextSchema,
-})
+const createCourse = zod.object({
+  icon: zod.enum(COURSE.ICONS),
+  kind: zod.enum(COURSE.KINDS),
+  level: zod.enum(COURSE.LEVELS),
+  outcomes: localizedTextZodSchemas.localizedList,
+  prerequisites: localizedTextZodSchemas.localizedList,
+  slug: fieldsZodSchemas.slug,
+  status: zod.enum(COURSE.STATUSES),
+  summary: localizedTextZodSchemas.localizedText,
+  title: localizedTextZodSchemas.localizedText,
+} satisfies ColumnFields<typeof course>)
 
-const courseForm = courseFields.extend({ outcomes: editableLocalizedListSchema, prerequisites: editableLocalizedListSchema })
+const courseForm = createCourse.extend({
+  outcomes: localizedTextZodSchemas.editableLocalizedList,
+  prerequisites: localizedTextZodSchemas.editableLocalizedList,
+})
 
 const documentLink = zod.strictObject(lessonAttachmentZodSchemas.createLessonAttachment.omit({ lessonId: true }).shape)
 
@@ -54,7 +48,7 @@ const documentLesson = zod.strictObject({
   ...lessonZodSchemas.updateLesson.omit({ lessonId: true }).shape,
   format: lessonZodSchemas.createLesson.shape.format.optional(),
   links: zod.array(documentLink),
-  videoId: idField.optional(),
+  videoId: fieldsZodSchemas.id.optional(),
 })
 
 const documentChapter = zod.strictObject({
@@ -63,7 +57,7 @@ const documentChapter = zod.strictObject({
 })
 
 const documentCourse = zod.strictObject({
-  ...courseFields.shape,
+  ...createCourse.shape,
   chapters: zod.array(documentChapter).superRefine((chapters, context) => {
     const slugs = chapters.flatMap(({ lessons }, chapter) =>
       lessons.map(({ slug }, lesson) => ({ path: [chapter, "lessons", lesson, "slug"], slug })),
@@ -83,21 +77,20 @@ const courseDocument = zod.strictObject({
       context.addIssue({ code: "custom", input: slug, message: "slugDuplicate", path })
     }
   }),
-  format: zod.literal(COURSE_DOCUMENT.FORMAT, { error: "documentFormat" }),
-  version: zod.literal(COURSE_DOCUMENT.VERSION, { error: "documentVersion" }),
+  format: zod.literal(COURSE.DOCUMENT.FORMAT, { error: "documentFormat" }),
+  version: zod.literal(COURSE.DOCUMENT.VERSION, { error: "documentVersion" }),
 })
 
-const coverImage = zod
-  .file({ error: "fileRequired" })
-  .min(MIN_FIELD_LENGTH, { error: "fileRequired" })
-  .max(COURSE_COVER_MAX_BYTES, { error: "coverTooLarge" })
+const coverImage = fieldsZodSchemas.requiredFile.max(COURSE.LIMITS.coverMaxMegabytes * FILE_SIZE.BYTES_PER_MEGABYTE, {
+  error: "coverTooLarge",
+})
 
 const courseCoverSource = zod.object({
-  file: coverImage.mime(Object.values(COURSE_COVER_SOURCE_TYPES), { error: "coverTypeUnsupported" }),
+  file: coverImage.mime(Object.values(COURSE.COVER.SOURCE_TYPES), { error: "coverTypeUnsupported" }),
 })
 
 const coverVariants = zod
-  .array(zod.object({ image: coverImage, width: zod.literal(COURSE_COVER_WIDTHS) }))
+  .array(zod.object({ image: coverImage, width: zod.literal(COURSE.COVER.WIDTHS) }))
   .transform((variants, context) => {
     const formats = new Set(variants.map(({ image }) => formatOfType({ contentType: image.type, formats: COURSE_COVER_FORMATS })))
     const [format] = formats
@@ -114,74 +107,66 @@ const coverVariants = zod
 const uploadCourseCover = zod
   .instanceof(FormData)
   .transform((form) => coverEntries(form))
-  .pipe(zod.object({ courseId: idField, variants: coverVariants }))
+  .pipe(zod.object({ courseId: fieldsZodSchemas.id, variants: coverVariants }))
   .transform(({ courseId, variants }) => ({ courseId, ...variants }))
 
 const deleteCourses = zod.object({
-  courseIds: zod.array(idField).min(MIN_FIELD_LENGTH).max(MAX_PAGE_SIZE),
+  courseIds: zod.array(fieldsZodSchemas.id).min(ZOD_FIELDS.MIN_LENGTH).max(PAGINATION.PAGE_SIZE.MAX),
 })
 
 const exportCourses = zod.object({
-  courseId: idField.optional(),
+  courseId: fieldsZodSchemas.id.optional(),
 })
 
 const importCourses = zod.object({
   document: zod
     .string()
-    .min(MIN_FIELD_LENGTH, { error: "documentRequired" })
-    .max(COURSE_DOCUMENT_MAX_LENGTH, { error: "documentTooLarge" }),
+    .min(ZOD_FIELDS.MIN_LENGTH, { error: "documentRequired" })
+    .max(COURSE.DOCUMENT_MAX_LENGTH, { error: "documentTooLarge" }),
   dryRun: zod.boolean(),
   removeMissing: zod.boolean(),
 })
 
 const importForm = importCourses.omit({ dryRun: true }).extend({ file: zod.file().optional() })
 
-const getCourse = localeInput.extend({ slug: slugField })
+const getCourse = localeInput.extend({ slug: fieldsZodSchemas.slug } satisfies ColumnFields<typeof course>)
 
 const courseFilters = zod.object({
-  course: searchTextField.optional(),
-  kind: zod.array(choiceOf(COURSE_KINDS)).max(COURSE_KINDS.length).optional(),
-  lessons: numberRangeField.optional(),
-  status: zod.array(choiceOf(COURSE_STATUSES)).max(COURSE_STATUSES.length).optional(),
-  updatedAt: dateRangeField.optional(),
+  course: paginationZodSchemas.searchText.optional(),
+  kind: paginationZodSchemas.choicesFilter(COURSE.KINDS).optional(),
+  lessons: fieldsZodSchemas.numberRange.optional(),
+  status: paginationZodSchemas.choicesFilter(COURSE.STATUSES).optional(),
+  updatedAt: fieldsZodSchemas.dateRange.optional(),
 })
 
-const getCourses = paginationSchema.extend({
+const getCourses = paginationZodSchemas.gridRequest.extend({
   filters: courseFilters.default({}),
-  search: searchTextField.default(""),
-  sorting: sortingOf(COURSE_SORT_COLUMNS),
+  sorting: paginationZodSchemas.sorting(COURSE.SORT_COLUMNS),
 })
 
 const moveCourse = courseIdInput.extend({ offset: zod.int() })
 
-const updateCourse = courseFields.extend(courseIdInput.shape)
+const updateCourse = createCourse.extend(courseIdInput.shape)
 
-const curriculumChapter = zod.object({ chapterId: idField, lessonIds: zod.array(idField) })
+const curriculumChapter = zod.object({ chapterId: fieldsZodSchemas.id, lessonIds: zod.array(fieldsZodSchemas.id) })
 
-const reorderCurriculum = zod.object({
-  chapters: zod.array(curriculumChapter),
-  courseId: idField,
-})
+const reorderCurriculum = courseIdInput.extend({ chapters: zod.array(curriculumChapter) })
 
 export const courseZodSchemas = {
   courseCoverSource,
   courseDocument,
   courseForm,
-  createCourse: courseFields,
+  courseIdInput,
+  createCourse,
   deleteCourses,
   exportCourses,
-  getCatalogue: localeInput,
   getCourse,
-  getCourseEditor: courseIdInput,
-  getCourseShowcase: localeInput,
   getCourses,
-  getCurrentCourses: localeInput,
   importCourses,
   importForm,
+  localeInput,
   moveCourse,
-  removeCourseCover: courseIdInput,
   reorderCurriculum,
-  searchCourses: localizedSearchSchema,
   updateCourse,
   uploadCourseCover,
 }

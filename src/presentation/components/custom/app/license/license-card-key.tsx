@@ -2,8 +2,8 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { useEmailVerification } from "~/src/hooks/use-email-verification"
-import { useLicenseKey } from "~/src/hooks/use-license-key"
+import { useEmailVerification } from "~/src/hooks/auth/use-email-verification"
+import { useLicenseKey } from "~/src/hooks/license/use-license-key"
 
 import { Spinner } from "~/src/presentation/components/shadcn/spinner"
 
@@ -16,9 +16,9 @@ export const LicenseCardKey = (): JSX.Element => {
   const t = useTranslations()
 
   const { isDelayed, isRefetching, key, retry } = useLicenseKey()
-  const { unconfirmedEmail = "" } = useEmailVerification()
+  const { unconfirmedEmail } = useEmailVerification()
 
-  if (unconfirmedEmail !== "") {
+  if (unconfirmedEmail) {
     return (
       <p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-pretty text-muted-foreground">
         {t.rich("pages.license.keyAwaitsConfirmation", { ...ADDRESS_TAGS, email: unconfirmedEmail })}

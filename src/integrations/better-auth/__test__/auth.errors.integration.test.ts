@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vite-plus/test"
-import * as zod from "zod"
 
 import {
   browserHeaders,
@@ -9,20 +8,21 @@ import {
   postJson,
   sessionCookie,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
-import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
-import { authErrorKey, authErrorKeyFromSearch } from "~/src/integrations/better-auth/auth.errors"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { authErrorKey } from "~/src/integrations/better-auth/auth.errors"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { TESTING } from "~/src/modules/_core/constants/testing"
+import { searchParamsZodSchemas } from "~/src/modules/_core/zod/search-params"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
-import { searchText } from "~/src/lib/http/search-params"
 import { present } from "~/src/lib/testing/lib/present"
-import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
 
 import { ROUTES } from "~/src/routes"
 
 const SIGN_IN_ATTEMPTS_PER_WINDOW = 3
-const PROVIDER_CALLBACK = `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.CALLBACK}/${AUTH_PROVIDER.GITHUB}`
+const PROVIDER_CALLBACK = `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.CALLBACK}/${AUTH.PROVIDER.GITHUB}`
 
 const readClientError = async (response: Response): Promise<Record<string, unknown>> => ({
   ...(await response.json<Record<string, unknown>>()),
@@ -40,27 +40,24 @@ const signInWithUnknownAccount = (ip: string): Promise<Response> =>
   )
 
 const redirectError = (response: Response): { error: string | undefined; pathname: string } => {
-  const location = new URL(response.headers.get("location") ?? "", TEST_APP_URL)
+  const location = new URL(response.headers.get("location") ?? "", TESTING.APP_URL)
 
-  return { error: searchText().parse(location.searchParams.get("error")), pathname: location.pathname }
+  return { error: searchParamsZodSchemas.text().parse(location.searchParams.get("error")), pathname: location.pathname }
 }
 
 describe("Better Auth responses mapped to user-facing errors", () => {
   it("keeps sign-in failures generic and turns the rate limiter's code-less 429 into the retry message", async () => {
     const ip = nextClientAddress()
-    const responses = []
-    for (let attempt = 0; attempt <= SIGN_IN_ATTEMPTS_PER_WINDOW; attempt++) {
-      responses.push(await signInWithUnknownAccount(ip))
-    }
+    const responses = await Array.fromAsync({ length: SIGN_IN_ATTEMPTS_PER_WINDOW + 1 }, () => signInWithUnknownAccount(ip))
 
     const [firstResponse] = responses
     const [lastResponse] = responses.toReversed()
-    const rejected = zod.instanceof(Response).parse(firstResponse)
-    const limited = zod.instanceof(Response).parse(lastResponse)
+    const rejected = testingZodSchemas.httpResponse.parse(firstResponse)
+    const limited = testingZodSchemas.httpResponse.parse(lastResponse)
 
-    expect(rejected.status).toBe(HTTP_STATUS.UNAUTHORIZED)
+    expect(rejected.status).toBe(HTTP.STATUS.UNAUTHORIZED)
     expect(authErrorKey(await readClientError(rejected))).toBe("invalidEmailOrPassword")
-    expect(limited.status).toBe(HTTP_STATUS.TOO_MANY_REQUESTS)
+    expect(limited.status).toBe(HTTP.STATUS.TOO_MANY_REQUESTS)
 
     const limitedError = await readClientError(limited)
 
@@ -70,7 +67,7 @@ describe("Better Auth responses mapped to user-facing errors", () => {
 
   it("sends a provider cancellation back to the per-flow error page with a mappable code", async () => {
     const started = await auth.api.signInSocial({
-      body: { callbackURL: ROUTES.AUTH.CALLBACK, errorCallbackURL: ROUTES.AUTH.SIGN_IN, provider: AUTH_PROVIDER.GITHUB },
+      body: { callbackURL: ROUTES.AUTH.CALLBACK, errorCallbackURL: ROUTES.AUTH.SIGN_IN, provider: AUTH.PROVIDER.GITHUB },
       headers: browserHeaders(),
       returnHeaders: true,
     })
@@ -81,22 +78,22 @@ describe("Better Auth responses mapped to user-facing errors", () => {
 
     const response = await auth.handler(browserRequest({ init: { headers }, pathname: `${PROVIDER_CALLBACK}?${query}` }))
 
-    expect(response.status).toBe(HTTP_STATUS.FOUND)
+    expect(response.status).toBe(HTTP.STATUS.FOUND)
 
     const { error, pathname } = redirectError(response)
 
     expect(pathname).toBe(ROUTES.AUTH.SIGN_IN)
-    expect(authErrorKeyFromSearch(error)).toBe("signInCancelled")
+    expect(authErrorKey({ code: error })).toBe("signInCancelled")
   })
 
   it("maps a callback that lost its OAuth state to the social sign-in failure", async () => {
     const response = await auth.handler(browserRequest({ pathname: `${PROVIDER_CALLBACK}?code=provider-code` }))
 
-    expect(response.status).toBe(HTTP_STATUS.FOUND)
+    expect(response.status).toBe(HTTP.STATUS.FOUND)
 
     const { error } = redirectError(response)
 
     expect(error).toBe("state_not_found")
-    expect(authErrorKeyFromSearch(error)).toBe("socialSignInFailed")
+    expect(authErrorKey({ code: error })).toBe("socialSignInFailed")
   })
 })

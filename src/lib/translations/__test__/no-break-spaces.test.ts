@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
 import { PRODUCT_NAMES } from "~/src/modules/_core/constants/product-names"
+import { TRANSLATIONS } from "~/src/modules/_core/constants/translations"
+import type { Translations } from "~/src/modules/_core/types/translations"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 import {
-  NO_BREAK_SPACES,
-  type NoBreakSpaceMarks,
-  PERCENT_SIGN,
   noBreakSpaceProblems,
   numberSpaceProblems,
   percentSpaceProblems,
@@ -18,17 +18,19 @@ import {
 const NO_BREAK_SPACE = "\u00A0"
 const NARROW_NO_BREAK_SPACE = "\u202F"
 
-describe("NO_BREAK_SPACES", () => {
+describe("the marks with a no-break space", () => {
   it("names the marks that take a no-break space for every supported locale", () => {
-    expect(Object.keys(NO_BREAK_SPACES).toSorted(codeUnitOrder)).toStrictEqual([...I18N.SUPPORTED_LOCALES].toSorted(codeUnitOrder))
+    expect(Object.keys(TRANSLATIONS.NO_BREAK_SPACES).toSorted(codeUnitOrder)).toStrictEqual(
+      [...I18N.SUPPORTED_LOCALES].toSorted(codeUnitOrder),
+    )
   })
 })
 
-describe("noBreakSpaceProblems", () => {
+describe(noBreakSpaceProblems, () => {
   it("finds an ordinary or a narrow space before a French mark and inside French quotation marks", () => {
     expect(
       noBreakSpaceProblems({
-        locale: "fr-FR",
+        locale: I18N.SUPPORTED_LOCALE.FR_FR,
         text: `Attention : la page « Licences${NARROW_NO_BREAK_SPACE}» est prête ; vraiment ?`,
       }),
     ).toStrictEqual([
@@ -49,27 +51,27 @@ describe("noBreakSpaceProblems", () => {
   })
 
   it.each([
-    { locale: "de-DE", text: `Auth${NO_BREAK_SPACE}· Abrechnung${NO_BREAK_SPACE}– und 2020–2026` },
-    { locale: "uk-UA", text: `Piotr${NO_BREAK_SPACE}— інженер` },
+    { locale: I18N.SUPPORTED_LOCALE.DE_DE, text: `Auth${NO_BREAK_SPACE}· Abrechnung${NO_BREAK_SPACE}– und 2020–2026` },
+    { locale: I18N.SUPPORTED_LOCALE.UK_UA, text: `Piotr${NO_BREAK_SPACE}— інженер` },
     {
-      locale: "fr-FR",
+      locale: I18N.SUPPORTED_LOCALE.FR_FR,
       text: `Attention${NO_BREAK_SPACE}: la page «${NO_BREAK_SPACE}Licences${NO_BREAK_SPACE}» est prête${NO_BREAK_SPACE}!`,
     },
-    { locale: "fr-FR", text: "Lancez bun run check:i18n, puis ouvrez https://saasyland.com/docs?ref=email." },
-    { locale: "uk-UA", text: "Сторінка «Ліцензії» готова: перевірте її !" },
-    { locale: "en-US", text: "Ready ? Open « Licences » : it works ; really !" },
+    { locale: I18N.SUPPORTED_LOCALE.FR_FR, text: "Lancez bun run check:i18n, puis ouvrez https://saasyland.com/docs?ref=email." },
+    { locale: I18N.SUPPORTED_LOCALE.UK_UA, text: "Сторінка «Ліцензії» готова: перевірте її !" },
+    { locale: I18N.SUPPORTED_LOCALE.EN_US, text: "Ready ? Open « Licences » : it works ; really !" },
   ] as const)("passes $locale text that needs no other space", ({ locale, text }) => {
     expect(noBreakSpaceProblems({ locale, text })).toStrictEqual([])
   })
 })
 
-const spacesPercent = (locale: SupportedLocale): boolean => {
-  const { before }: NoBreakSpaceMarks = NO_BREAK_SPACES[locale]
+const spacesPercent = (locale: I18n["locale"]): boolean => {
+  const { before }: Translations["noBreakSpaceMarks"] = TRANSLATIONS.NO_BREAK_SPACES[locale]
 
-  return before.includes(PERCENT_SIGN)
+  return before.includes(TRANSLATIONS.PERCENT_SIGN)
 }
 
-describe("percentSpaceProblems", () => {
+describe(percentSpaceProblems, () => {
   it.each(I18N.SUPPORTED_LOCALES)("spaces the percent sign in %s as Intl.NumberFormat formats a percentage there", (locale) => {
     const percentage = new Intl.NumberFormat(locale, { style: "percent" }).format(1)
 
@@ -98,7 +100,7 @@ describe("percentSpaceProblems", () => {
   )
 })
 
-describe("numberSpaceProblems", () => {
+describe(numberSpaceProblems, () => {
   it("finds a number apart from the word after it and an abbreviation apart from its number", () => {
     expect(numberSpaceProblems(`Refund within 14 days, 1,000 users, 7${NARROW_NO_BREAK_SPACE}Tage and ISO 20022`)).toStrictEqual([
       "puts another space than U+00A0 in “14 days”, where a no-break space keeps the number with the word after it",
@@ -117,7 +119,7 @@ describe("numberSpaceProblems", () => {
   })
 })
 
-describe("productNameSpaceProblems", () => {
+describe(productNameSpaceProblems, () => {
   it("finds an ordinary or a narrow space inside a product name", () => {
     expect(productNameSpaceProblems(`SaaSy Land czy Open${NARROW_NO_BREAK_SPACE}SaaS: który wybrać`)).toStrictEqual([
       "puts U+202F in “Open SaaS”, where a no-break space, U+00A0, keeps the product name on one line",

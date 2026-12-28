@@ -1,7 +1,9 @@
 import type { APIRequestContext, BrowserContext, Page } from "@playwright/test"
-import * as zod from "zod"
+
+import type { User } from "~/src/modules/user/user.types"
 
 import { TEST_ADMIN, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { clientHeaders } from "~/e2e/fixtures/address"
 import { test as base, expect } from "~/e2e/fixtures/test"
 import { completeTwoFactorThroughTheApi } from "~/e2e/fixtures/two-factor"
@@ -9,8 +11,6 @@ import { AuthPage } from "~/e2e/pages/auth-page"
 import { ROUTES } from "~/src/routes"
 
 const COOKIE_CACHE = /\.session_data$/u
-
-const sessionSchema = zod.object({ user: zod.object({ id: zod.string() }) })
 
 interface ApiSession {
   readonly origin: string
@@ -30,7 +30,11 @@ export const signInAsAdmin = async (page: Page): Promise<void> => {
   await authPage.waitForAppReady()
 }
 
-export const signInThroughTheApi = async ({ email, origin, request }: ApiSession & { readonly email: string }): Promise<void> => {
+export const signInThroughTheApi = async ({
+  email,
+  origin,
+  request,
+}: ApiSession & { readonly email: User["select"]["email"] }): Promise<void> => {
   const signedIn = await request.post(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}`, {
     data: { email, password: TEST_PASSWORD },
     headers: { ...clientHeaders(), Origin: origin },
@@ -52,7 +56,7 @@ export const readSession = async (request: APIRequestContext): Promise<unknown> 
   return response.json()
 }
 
-export const signedInUserId = async (page: Page): Promise<string> => sessionSchema.parse(await readSession(page.request)).user.id
+export const signedInUserId = async (page: Page): Promise<string> => e2eZodSchemas.signedUp.parse(await readSession(page.request)).user.id
 
 export const test = base.extend<{ authPage: AuthPage }>({
   authPage: async ({ page }, runWith) => {

@@ -8,7 +8,7 @@ const problemsOf = (message: string): string[] => numberHyphenProblems(parse(mes
 const joined = (compound: string): string =>
   `joins “${compound}” with an ordinary hyphen, where a line can break after the number; reword it so the number stands before its word`
 
-describe("numberHyphenProblems", () => {
+describe(numberHyphenProblems, () => {
   it.each([
     { compound: "6-digit", message: "Enter the 6-digit code." },
     { compound: "{callMinutes, number}-minute", message: "One {callMinutes, number}-minute call" },

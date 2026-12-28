@@ -5,7 +5,7 @@ import { Wordmark } from "~/src/presentation/components/custom/navigation/wordma
 
 import { APP_NAME } from "~/src/presentation/branding"
 
-describe("wordmark", () => {
+describe(Wordmark, () => {
   it("renders the mark beside the product name", () => {
     const { container } = render(<Wordmark className="test-wordmark" />)
 

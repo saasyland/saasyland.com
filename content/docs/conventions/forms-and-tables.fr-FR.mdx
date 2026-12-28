@@ -9,9 +9,9 @@ Les formulaires et les tableaux sont les deux endroits où les variantes faites 
 
 ## Formulaires
 
-Chaque formulaire suit le [guide TanStack Form de shadcn](https://ui.shadcn.com/docs/forms/tanstack-form) : `useForm` de `@tanstack/react-form`, le schéma Zod du module comme validateur, et les composants `Field`, `FieldLabel`, `Input`, `Textarea` ou `Select` de shadcn. `src/hooks/use-course-form.ts` et `src/presentation/components/custom/admin/courses/course-form.tsx` :
+Chaque formulaire suit le [guide TanStack Form de shadcn](https://ui.shadcn.com/docs/forms/tanstack-form) : `useForm` de `@tanstack/react-form`, le schéma Zod du module comme validateur, et les composants `Field`, `FieldLabel`, `Input`, `Textarea` ou `Select` de shadcn. `src/hooks/courses/use-course-form.ts` et `src/presentation/components/custom/admin/courses/course-form.tsx` :
 
-```ts title="src/hooks/use-course-form.ts"
+```ts title="src/hooks/courses/use-course-form.ts"
   const form = useForm({
     defaultValues: course ? courseFormValues(course) : newCourseValues(),
     listeners: { onBlur: validateOnBlur },
@@ -44,7 +44,7 @@ Chaque formulaire suit le [guide TanStack Form de shadcn](https://ui.shadcn.com/
     validators: { onChange: courseZodSchemas.courseForm },
   })
 
-  const languages = useFormLocale({
+  const languages = useFormLanguages({
     form,
     lists: ({ outcomes, prerequisites }) => [outcomes, prerequisites],
     texts: ["summary", "title"],
@@ -66,7 +66,8 @@ Chaque formulaire suit le [guide TanStack Form de shadcn](https://ui.shadcn.com/
       <UnsavedChangesDialog form={form} />
 ```
 
-- **Le schéma est celui du serveur.** Le validateur est le même `courseZodSchemas.createCourse` que celui avec lequel la fonction serveur analyse l’entrée, ou le schéma du formulaire que le module construit à partir des mêmes champs, comme `chapterZodSchemas.chapterForm`, qu’utilise `chapter-dialog.tsx`. Un composant ou un hook ne construit jamais de schéma : celui-ci se trouve dans le `<table>.zod.ts` du module. Un formulaire dont les éléments de liste portent des ids valide avec `courseZodSchemas.courseForm`, que le module construit à partir des mêmes champs et qui retire les ids quand il analyse l’entrée ([Listes de champs](#lists-of-fields)). N’écrivez jamais un second schéma propre au formulaire.
+- **Le schéma est celui du serveur.** Le validateur est le schéma avec lequel la fonction serveur analyse l’entrée, comme `accountZodSchemas.changeName` dans `name-card.tsx`, ou le schéma du formulaire que le module construit à partir des mêmes champs, comme `chapterZodSchemas.chapterForm`, qu’utilise `chapter-dialog.tsx` et qu’étend `createChapter`. Un composant ou un hook ne construit jamais de schéma : celui-ci se trouve dans le `<table>.zod.ts` du module. Un formulaire dont les éléments de liste portent des ids valide avec `courseZodSchemas.courseForm`, que le module construit à partir des mêmes champs et qui retire les ids quand il analyse l’entrée ([Listes de champs](#lists-of-fields)). N’écrivez jamais un second schéma propre au formulaire.
+- **Le fichier du formulaire lit ce qui est saisi dans la langue du lecteur.** Un montant se saisit comme la langue l’écrit, en allemand `1.189,50 €`. `refundTerms`, dans `src/modules/order/order.form.ts`, transforme donc les textes du formulaire en entrée de la fonction serveur, et le validateur contrôle le résultat avec le schéma du serveur : `fieldErrorsOf(refundSchema.safeParse(refundTerms(…)))`. Un fichier `.zod.ts` ne le fait jamais : le Worker charge certains schémas à chaque démarrage à froid, et les analyseurs de `@internationalized` viendraient avec eux. `src/__test__/type-and-schema-files.test.ts` refuse un fichier de schémas qui les importe.
 - **Un seul validateur, `onChange`.** TanStack Form l’exécute à chaque modification, puis de nouveau à l’envoi. N’ajoutez pas de copie `onSubmit` : une erreur du validateur d’envoi ne disparaît que lorsque son propre champ change, si bien qu’une erreur portant sur plusieurs champs, comme `passwordsMustMatch`, restait rouge après la correction de l’autre champ.
 - **Validez le champ que le visiteur quitte.** `listeners: { onBlur: validateOnBlur }` exécute le même validateur quand un champ perd le focus : un champ que le visiteur n’a fait que traverser reçoit donc son erreur à ce moment-là plutôt qu’à une frappe ultérieure dans un autre champ.
 - **Envoyez via `submitForm`.** `submitForm({ event, form })` de `src/integrations/tanstack-form/form.submit.ts` empêche l’envoi propre au navigateur et appelle `form.handleSubmit()`. Quand le formulaire est invalide, il marque chaque champ comme quitté, pour que toutes les erreurs s’affichent d’un coup, et place le focus sur le premier contrôle portant `aria-invalid="true"`. C’est l’étape de focus que le [guide de gestion du focus](https://tanstack.com/form/latest/docs/framework/react/guides/focus-management) de TanStack Form place dans `onSubmitInvalid` ; `submitForm` l’exécute plutôt après `handleSubmit()`, pour tous les formulaires à la fois, car avant de déplacer le focus il marque chaque champ comme quitté et ouvre la langue qui contient la première erreur, ce que seul le composant du formulaire connaît.
@@ -74,6 +75,7 @@ Chaque formulaire suit le [guide TanStack Form de shadcn](https://ui.shadcn.com/
 - **`method="post"`.** Chaque `<form>` envoie en POST, si bien qu’un envoi natif avant que la page soit hydratée, comme Entrée dans un champ, ne met jamais ce qui a été saisi dans l’adresse, comme le font les formulaires du [guide TanStack Query](https://tanstack.com/start/latest/docs/framework/react/guide/tanstack-query) de TanStack Start. Une page rendue à chaque requête répond à l’envoi par la page elle-même, et le Worker répond à un envoi vers une page prérendue par `303 See Other` vers cette page. `src/__test__/form-method.test.ts` échoue sur un formulaire qui ne l’a pas.
 - **Les valeurs par défaut sont typées via l’interface du module**, comme `newCourseValues` dans `src/modules/course/course.form.ts`.
 - **Envoyez avec la mutation.** `onSubmit` appelle `mutate` à partir des options de mutation, et le bouton d’envoi affiche l’état en attente : `<Button isPending={create.isPending || update.isPending} type="submit">`.
+- **Un formulaire dans une boîte de dialogue affiche `DialogForm`** (`custom/feedback/dialog-form.tsx`) avec son `form`. Il envoie en POST avec `noValidate`, passe par `submitForm` et dessine le titre, la description, les champs et les boutons ([Composants et styles](/docs/conventions/components)).
 
 ### Quand les erreurs s’affichent
 
@@ -121,7 +123,7 @@ export const LocalizedTextField = ({ children, field, hint, id, label, lang, sou
 - `data-invalid`, `aria-invalid` et l’élément d’erreur lisent tous `isFieldInvalid(field)` : un lecteur d’écran annonce donc qu’un champ est invalide exactement au moment où l’erreur apparaît, jamais pendant que le visiteur tape encore.
 - Chaque contrôle appelle `field.handleBlur` dans `onBlur` ; un sélecteur de fichier l’appelle une fois le fichier choisi.
 - Le champ de saisie fait toujours pointer `aria-describedby` vers l’identifiant de son erreur. L’élément d’erreur n’est rendu que tant que le champ est invalide, et une référence à un élément absent ne décrit rien.
-- Les erreurs s’affichent via `ValidationFieldError` de `custom/feedback/validation-field-error.tsx`. Les messages Zod sont des clés de traduction : le composant les recherche donc dans l’espace de noms `<table>.validations` du module et interpole les nombres de `<MODULE>_VALIDATION_PARAMS` :
+- Les erreurs s’affichent via `ValidationFieldError` de `custom/feedback/validation-field-error.tsx`. Les messages Zod sont des clés de traduction : le composant les recherche donc dans l’espace de noms `<table>.validations` du module et interpole les nombres de `<TABLE>.LIMITS` :
 
 ```tsx title="src/presentation/components/custom/admin/courses/course-field-error.tsx"
 export const CourseFieldError = ({ field, fieldId }: CourseFieldErrorProps): JSX.Element | undefined => {
@@ -130,8 +132,8 @@ export const CourseFieldError = ({ field, fieldId }: CourseFieldErrorProps): JSX
       <ValidationFieldError
         id={`${fieldId}-error`}
         message={fieldErrorMessage(field.state.meta.errors)}
-        namespace="course.validations"
-        params={COURSE_VALIDATION_PARAMS}
+        namespace={NAMESPACES.COURSE.VALIDATIONS}
+        values={COURSE.LIMITS}
       />
     )
   }
@@ -140,7 +142,7 @@ export const CourseFieldError = ({ field, fieldId }: CourseFieldErrorProps): JSX
 
 - Pas d’éléments `<input>`, `<label>` ou `<button>` écrits à la main, ni de composant enveloppe autour d’un champ pour un seul formulaire. Un composant de champ partagé par plusieurs formulaires d’une même partie du site se trouve dans un seul fichier, comme `LocalizedTextField`, `LocalizedTextAreaField` et `OptionField` pour les formulaires de cours, d’article et de produit. Les champs de texte reçoivent l’erreur comme élément enfant, et chaque formulaire affiche ainsi la sienne, par exemple `CourseFieldError`.
 - Les erreurs serveur s’affichent avec `toast.error(errorMessage(error))`, les succès avec un `toast.success` traduit. Un succès qu’affiche la page suivante, comme celui du formulaire de réinitialisation du mot de passe sur la page de connexion, passe `position: "top-center"`, pour que le toast ne recouvre jamais le bouton d’envoi de cette page.
-- Un formulaire qui reste sur la page et se vide après un succès confirme dans le formulaire plutôt que par un toast, comme l’inscription à la newsletter du pied de page et les formulaires de mot de passe des paramètres. `useFormConfirmation` (`src/hooks/use-form-confirmation.ts`) écrit le message dans `FormConfirmation`, un élément `output`, et y place le focus depuis le `onSuccess` de la mutation, avant que `formApi.reset()` ne vide les champs. Le champ est quitté tant que sa valeur est encore valide, si bien qu’une fois vide il n’affiche aucune erreur, et les lecteurs d’écran lisent le message là où se trouve le visiteur. L’envoi suivant l’efface.
+- Un formulaire qui reste sur la page et se vide après un succès confirme dans le formulaire plutôt que par un toast, comme l’inscription à la newsletter du pied de page et les formulaires de mot de passe des paramètres. `useFormConfirmation` (`src/hooks/forms/use-form-confirmation.ts`) écrit le message dans `FormConfirmation`, un élément `output`, et y place le focus depuis le `onSuccess` de la mutation, avant que `formApi.reset()` ne vide les champs. Le champ est quitté tant que sa valeur est encore valide, si bien qu’une fois vide il n’affiche aucune erreur, et les lecteurs d’écran lisent le message là où se trouve le visiteur. L’envoi suivant l’efface.
 
 ### Les boutons d’envoi restent actifs
 
@@ -150,11 +152,11 @@ Le `Button` de shadcn active `preventFocusOnPress` sur un bouton `type="submit"`
 
 ### Erreurs serveur sur un champ
 
-Quand le serveur rejette un seul champ, l’erreur va sous ce champ plutôt que dans un toast. Les formulaires d’inscription, de réinitialisation du mot de passe et de mot de passe des paramètres le font pour un mot de passe qui figure dans une fuite de données connue, depuis le `onError` de la mutation dans `onSubmit`. Extrait de `sign-up-form.tsx` :
+Quand le serveur rejette un seul champ, l’erreur va sous ce champ plutôt que dans un toast. Les formulaires d’inscription, de réinitialisation du mot de passe, d’invitation et de mot de passe des paramètres le font pour un mot de passe qui figure dans une fuite de données connue, depuis le `onError` de la mutation dans `onSubmit`. Extrait de `sign-up-form.tsx` :
 
 ```tsx title="src/presentation/components/custom/auth/sign-up-form.tsx"
           onError: (error) => {
-            if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
+            if (error.message === AUTH.ERRORS.PASSWORD_COMPROMISED) {
               showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
             }
           },
@@ -170,7 +172,7 @@ Un champ qui contient une liste modifiée ligne par ligne, comme les objectifs e
 
 - La valeur du formulaire contient `{ id, … }` pour chaque élément. Les ids sont numérotés dans l’ordre au chargement du formulaire, si bien que les valeurs par défaut sont les mêmes à chaque rendu, et un élément ajouté reçoit `crypto.randomUUID()`.
 - Le schéma de formulaire du module (`courseForm`, `lessonForm`) retire les ids quand il analyse la valeur envoyée, si bien que l’entrée de la fonction serveur n’en contient aucun.
-- `useEditableList` de `src/hooks/use-editable-list.ts` déplace le focus quand une ligne est supprimée. La liste appelle `focusNeighbour` juste avant de supprimer l’élément : la fonction place le focus sur le champ de la ligne suivante, sur celui de la précédente si la dernière disparaît, ou sur le bouton d’ajout de la liste s’il ne reste aucune autre ligne, si bien que le focus n’attend jamais un rendu.
+- `useEditableList` de `src/hooks/forms/use-editable-list.ts` déplace le focus quand une ligne est supprimée. La liste appelle `focusNeighbour` juste avant de supprimer l’élément : la fonction place le focus sur le champ de la ligne suivante, sur celui de la précédente si la dernière disparaît, ou sur le bouton d’ajout de la liste s’il ne reste aucune autre ligne, si bien que le focus n’attend jamais un rendu.
 
 ### Modifications non enregistrées [#unsaved-changes]
 
@@ -221,12 +223,12 @@ La recherche, les filtres par type de colonne, le tri, la visibilité, l’épin
 
 ### Colonnes
 
-Un jeu de colonnes est un hook dans `custom/<feature>/<entity>-columns.tsx`, construit avec `createColumnHelper<DataGridFeatures, Row>()`, le type de ligne provenant de l’interface du module (`Order["listRow"]`). Il lit ses traductions et les données que proposent ses filtres, et renvoie les colonnes mémoïsées :
+Un jeu de colonnes est un hook dans `custom/<feature>/<entity>-columns.tsx`, construit avec `createColumnHelper<Table["features"], Row>()`, le type de ligne provenant de l’interface du module (`Order["listRow"]`). Il lit ses traductions et les données que proposent ses filtres, et renvoie les colonnes mémoïsées :
 
 ```tsx title="src/presentation/components/custom/admin/payments/order-columns.tsx"
-const columnHelper = createColumnHelper<DataGridFeatures, OrderRow>()
+const columnHelper = createColumnHelper<Table["features"], Order["listRow"]>()
 
-export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
+export const useOrderColumns = (): Table<Order["listRow"]>["columnDef"][] => {
   const t = useTranslations()
   const discountLabel = useDiscountLabel()
 
@@ -238,7 +240,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
         columnHelper.accessor("placedAt", {
           cell: ({ getValue, row }) => <OrderPlacedCell id={row.original.id} placedAt={getValue()} />,
           header: t("pages.admin.orders.table.headers.placedAt"),
-          meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE }, pinned: DATA_GRID_PIN.START },
+          meta: { filter: { kind: TABLE.FILTER.DATE_RANGE }, pinned: TABLE.PIN.START },
           size: ORDER_COLUMN_SIZES.placedAt,
         }),
 ```

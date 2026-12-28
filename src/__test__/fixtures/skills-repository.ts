@@ -1,16 +1,8 @@
-import { BUN_LOCK, PACKAGE_JSON } from "~/src/lib/dependencies/packages"
-import { type LockedSkill, SKILLS_LOCK, SKILL_PACKAGES } from "~/src/lib/dependencies/skills-lock"
-import { createContentDirectory, createTrackedDirectory } from "~/src/lib/testing/lib/content-directory"
+import { DEPENDENCIES } from "~/src/modules/_core/constants/dependencies"
+import { SKILLS } from "~/src/modules/_core/constants/skills"
+import type { Dependencies } from "~/src/modules/_core/types/dependencies"
 
-export interface RepositoryOptions {
-  readonly dependencies?: Readonly<Record<string, string>>
-  readonly devDependencies?: Readonly<Record<string, string>>
-  readonly files?: Readonly<Record<string, string>>
-  readonly recorded?: Readonly<Record<string, string>>
-  readonly resolved?: Readonly<Record<string, string>>
-  readonly skills?: Readonly<Record<string, LockedSkill>>
-  readonly tracked?: boolean
-}
+import { createContentDirectory, createTrackedDirectory } from "~/src/lib/testing/lib/content-directory"
 
 const JSON_INDENT = 2
 
@@ -27,14 +19,22 @@ export const createSkillsRepository = ({
   resolved = {},
   skills = {},
   tracked = false,
-}: RepositoryOptions): string => {
+}: {
+  readonly dependencies?: Readonly<Record<string, string>>
+  readonly devDependencies?: Readonly<Record<string, string>>
+  readonly files?: Readonly<Record<string, string>>
+  readonly recorded?: Readonly<Record<string, string>>
+  readonly resolved?: Readonly<Record<string, string>>
+  readonly skills?: Readonly<Record<string, Dependencies["lockedSkill"]>>
+  readonly tracked?: boolean
+}): string => {
   const create = tracked ? createTrackedDirectory : createContentDirectory
 
   return create({
-    [BUN_LOCK]: bunLock(resolved),
-    [PACKAGE_JSON]: JSON.stringify({ dependencies, devDependencies }),
-    [SKILLS_LOCK]: JSON.stringify({ skills, version: 2 }, undefined, JSON_INDENT),
-    ...(recorded ? { [SKILL_PACKAGES]: JSON.stringify(recorded) } : {}),
+    [DEPENDENCIES.FILE.BUN_LOCK]: bunLock(resolved),
+    [DEPENDENCIES.FILE.PACKAGE_JSON]: JSON.stringify({ dependencies, devDependencies }),
+    [SKILLS.LOCK_FILE]: JSON.stringify({ skills, version: 2 }, undefined, JSON_INDENT),
+    ...(recorded ? { [SKILLS.PACKAGES_FILE]: JSON.stringify(recorded) } : {}),
     ...files,
   })
 }

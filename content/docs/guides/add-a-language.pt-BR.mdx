@@ -8,10 +8,10 @@ O site, os e-mails e a documentação existem em <RepositoryFact name="languages
 
 ## 1. Dê nome ao idioma
 
-Adicione-o a `LOCALE` e a `SUPPORTED_LOCALES` em `src/integrations/use-intl/i18n.config.ts`:
+Adicione-o a `LOCALE` e a `I18N.SUPPORTED_LOCALES` em `src/integrations/use-intl/i18n.constants.ts`:
 
-```ts title="src/integrations/use-intl/i18n.config.ts"
-export const LOCALE = {
+```ts title="src/integrations/use-intl/i18n.constants.ts"
+const SUPPORTED_LOCALE = {
   DE_DE: "de-DE",
   EN_US: "en-US",
 ```
@@ -23,7 +23,7 @@ O nome é um idioma e uma região, como `de-DE`, e também é a primeira parte d
 `bun run check:types` falha em todo arquivo que precisa definir algo para cada idioma:
 
 - `TITLE_SEPARATORS` em `src/lib/seo/seo.ts`: o que fica entre o título de uma página e o nome do site
-- `LOCALE_FONTS` em `src/modules/_core/constants/fonts.ts`: os arquivos de fonte de que as letras do idioma precisam e que uma página carrega primeiro
+- `FONTS.LOCALE_FONTS` em `src/modules/_core/constants/fonts.ts`: os arquivos de fonte de que as letras do idioma precisam e que uma página carrega primeiro
 - `src/lib/translations/`: a forma de tratamento, o sinal que encerra um título, os espaços não separáveis e as palavras em volta da versão de um pacote, com os quais as verificações comparam depois cada texto
 - `src/presentation/components/custom/locale/locale-suggestion.tsx`: as mensagens e as classes da barra que oferece ao visitante o próprio idioma
 
@@ -48,7 +48,7 @@ Escreva o idioma como um texto próprio, não palavra por palavra ([Traduções 
 `bun run test` cita as listas e os arquivos que nenhum tipo cobre:
 
 - os vídeos da página inicial e os seus pôsteres, que `bun run video:landing:render` renderiza em cada idioma
-- `POLAR_CHECKOUT_LANGUAGES` em `src/integrations/polar/polar.constants.ts`, se o checkout da Polar fala o idioma; uma pessoa revisa toda alteração nessa pasta ([Permissões e revisão humana](/docs/agents/human-review))
+- `POLAR.CHECKOUT.LANGUAGES` em `src/integrations/polar/polar.constants.ts`, se o checkout da Polar fala o idioma; uma pessoa revisa toda alteração nessa pasta ([Permissões e revisão humana](/docs/agents/human-review))
 - os idiomas que `README.md` cita
 
 ## 5. Veja o resultado

@@ -3,9 +3,9 @@ import { type JSX, useId } from "react"
 import { ArrowUpRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import type { LicenseTier } from "~/src/modules/license/license.constants"
+import type { License } from "~/src/modules/license/license.types"
 
-export const UpgradeUnavailable = ({ tier }: { readonly tier: LicenseTier }): JSX.Element => {
+export const UpgradeUnavailable = ({ tier }: { readonly tier: License["select"]["tier"] }): JSX.Element => {
   const tTier = useTranslations("components.custom.pricing")
   const t = useTranslations("pages.license.upgrade")
   const headingId = useId()

@@ -5,14 +5,14 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { ADMIN_NAVIGATION, USER_TABS } from "~/src/data/navigation"
+import { ADMIN_NAVIGATION } from "~/src/modules/_core/constants/admin-navigation"
 
 import { AdminBreadcrumbsCurrentPage } from "~/src/presentation/components/custom/admin/admin-breadcrumbs-current-page"
 import { AdminBreadcrumbsDivider } from "~/src/presentation/components/custom/admin/admin-breadcrumbs-divider"
 
 import { ROUTES } from "~/src/routes"
 
-const SIDEBAR_ITEMS = ADMIN_NAVIGATION.flatMap((group) => group.items)
+const SIDEBAR_ITEMS = ADMIN_NAVIGATION.GROUPS.flatMap((group) => group.items)
 
 const LINK_CLASSNAME =
   "shrink-0 rounded-sm whitespace-nowrap transition-colors duration-200 ease-exp hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -21,12 +21,12 @@ export const AdminBreadcrumbs = (): JSX.Element | undefined => {
   const pathname = useLocation({ select: (location) => location.pathname })
   const t = useTranslations()
 
-  const [area, section = ""] = pathname.split("/").filter(Boolean)
+  const [area, section] = pathname.split("/").filter(Boolean)
 
   if (area === "admin") {
-    const sectionUrl = section === "" ? ROUTES.ADMIN.INDEX : `${ROUTES.ADMIN.INDEX}/${section}`
+    const sectionUrl = section ? `${ROUTES.ADMIN.INDEX}/${section}` : ROUTES.ADMIN.INDEX
     const item = SIDEBAR_ITEMS.find((candidate) => candidate.to === sectionUrl)
-    const page = [...USER_TABS, ...(item?.breadcrumbs ?? [])].find(({ to }) => to === pathname)
+    const page = [...ADMIN_NAVIGATION.USER_TABS, ...(item?.breadcrumbs ?? [])].find(({ to }) => to === pathname)
 
     return (
       <nav

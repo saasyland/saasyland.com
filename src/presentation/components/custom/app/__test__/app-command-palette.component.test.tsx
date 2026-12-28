@@ -1,9 +1,9 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { APP_COMMAND_ACTIONS, APP_NAVIGATION } from "~/src/data/navigation"
+import { APP_NAVIGATION } from "~/src/modules/_core/constants/app-navigation"
 
 import { settingsSections } from "~/src/lib/account/settings-sections"
 
@@ -12,15 +12,10 @@ import { renderAppPalette } from "~/src/presentation/components/custom/app/__tes
 import paletteMessages from "~/messages/en-US/components.custom.command-palette.json"
 import settingsMessages from "~/messages/en-US/components.custom.settings.json"
 import authNavigation from "~/messages/en-US/navigation.auth.json"
-import contentNavigation from "~/messages/en-US/navigation.content.json"
+import workspaceNavigation from "~/messages/en-US/navigation.workspace.json"
 import { ROUTES } from "~/src/routes"
 
 const WORKSPACE_SECTIONS = settingsSections(false)
-
-afterEach(() => {
-  vi.restoreAllMocks()
-  vi.unstubAllGlobals()
-})
 
 const groupItems = ({ dialog, heading }: { readonly dialog: HTMLElement; readonly heading: string }): (string | null)[] =>
   within(within(dialog).getByRole("group", { name: heading }))
@@ -36,12 +31,12 @@ describe("workspace command palette", () => {
 
     expect(within(dialog).getByRole("searchbox", { name: paletteMessages.app.placeholder })).toHaveFocus()
     expect(within(dialog).getByRole("group", { name: paletteMessages.groups.pages }).querySelectorAll("[role=menuitem]")).toHaveLength(
-      APP_NAVIGATION.length,
+      APP_NAVIGATION.PAGES.length,
     )
     expect(groupItems({ dialog, heading: paletteMessages.groups.settings })).toStrictEqual(
       WORKSPACE_SECTIONS.map((tab) => `${settingsMessages.sections[tab].title}${authNavigation.app.settings}`),
     )
-    expect(groupItems({ dialog, heading: paletteMessages.groups.actions })).toStrictEqual([contentNavigation.command.docs])
+    expect(groupItems({ dialog, heading: paletteMessages.groups.actions })).toStrictEqual([workspaceNavigation.command.docs])
     expect(within(dialog).getByText(authNavigation.shortcuts.move)).toBeInTheDocument()
 
     fireEvent.keyDown(document, { ctrlKey: true, key: "K" })
@@ -80,10 +75,10 @@ describe("workspace command palette", () => {
   it("opens the documentation", async () => {
     const { navigate, open, preloadRoute, user } = renderAppPalette()
 
-    const docs = within(await open()).getByRole("menuitem", { name: contentNavigation.command.docs })
+    const docs = within(await open()).getByRole("menuitem", { name: workspaceNavigation.command.docs })
     await user.hover(docs)
 
-    expect(preloadRoute).toHaveBeenLastCalledWith({ href: APP_COMMAND_ACTIONS[0]?.to })
+    expect(preloadRoute).toHaveBeenLastCalledWith({ href: ROUTES.DOCS.INDEX })
 
     await user.click(docs)
 

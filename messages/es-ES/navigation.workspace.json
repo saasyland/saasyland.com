@@ -1,0 +1,8 @@
+{
+  "resources": {
+    "docs": "Documentación"
+  },
+  "command": {
+    "docs": "Abrir la documentación"
+  }
+}

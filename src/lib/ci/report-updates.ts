@@ -1,72 +1,38 @@
 import { readFileSync, writeFileSync } from "node:fs"
 import { resolve } from "node:path"
 import process from "node:process"
-import * as zod from "zod"
+import type * as zod from "zod"
 
-import { type LatestRelease, latestRelease, outdatedActions } from "~/src/lib/dependencies/github-actions"
+import { DEPENDENCIES } from "~/src/modules/_core/constants/dependencies"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import { SKILLS } from "~/src/modules/_core/constants/skills"
+import type { Ci } from "~/src/modules/_core/types/ci"
+import type { Dependencies } from "~/src/modules/_core/types/dependencies"
+import { ciZodSchemas } from "~/src/modules/_core/zod/ci"
+
+import { latestRelease, outdatedActions } from "~/src/lib/dependencies/github-actions"
 import {
-  type LatestVersion,
-  type OutdatedDependency,
-  UPDATES_ISSUE_TITLE,
-  UPDATES_REPORT_MODE,
   isUpdatedByCommand,
   latestVersion,
   outdatedDependencies,
   readDependencies,
   readMinimumReleaseAge,
 } from "~/src/lib/dependencies/packages"
-import { SKILLS_UPDATE_SCRIPT } from "~/src/lib/dependencies/skills"
-import { type SkillsLock, readSkillsLock } from "~/src/lib/dependencies/skills-lock"
-import {
-  SUCCESS_EXIT_CODE,
-  SYSTEM_EXECUTABLE,
-  runCommand,
-  runProgramAsync,
-  scriptArguments,
-  systemExecutable,
-} from "~/src/lib/programs/executables"
-
-export const UPDATE_COMMAND = "bun run deps:update"
-export const UP_TO_DATE_COMMENT = "Every dependency, agent skill and GitHub Action is on its latest version."
+import { readSkillsLock } from "~/src/lib/dependencies/skills-lock"
+import { runCommand, runProgramAsync, scriptArguments, systemExecutable } from "~/src/lib/programs/executables"
 
 const SHORT_COMMIT_LENGTH = 7
 const UNKNOWN_COMMIT = "unknown"
 
-const issuesSchema = zod.array(zod.object({ number: zod.int(), title: zod.string() }))
-const argumentsSchema = zod.tuple([zod.enum(UPDATES_REPORT_MODE), zod.string().min(1)])
-const outdatedSchema = zod.object({
-  latest: zod.string(),
-  name: zod.string(),
-  package: zod.string(),
-  spec: zod.string(),
-  version: zod.string(),
-})
-const skillChangeSchema = zod.object({ from: zod.string(), name: zod.string(), source: zod.string(), to: zod.string() })
-const actionChangeSchema = zod.object({ from: zod.string(), name: zod.string(), to: zod.string() })
-const updatesSchema = zod.object({
-  actions: zod.array(actionChangeSchema).readonly(),
-  packages: zod.array(outdatedSchema).readonly(),
-  skills: zod.array(skillChangeSchema).readonly(),
-})
-
-type SkillChange = zod.infer<typeof skillChangeSchema>
-
-export type Updates = zod.infer<typeof updatesSchema>
-
-export interface GhResult {
-  readonly status: number
-  readonly stdout: string
-}
-
-export type Gh = (args: readonly string[]) => GhResult
-
-export const ISSUE_ACTION = { CLOSED: "closed", CREATED: "created", NONE: "none", UPDATED: "updated" } as const
-
-type IssueAction = (typeof ISSUE_ACTION)[keyof typeof ISSUE_ACTION]
-
 const shortCommit = (commit = UNKNOWN_COMMIT): string => commit.slice(0, SHORT_COMMIT_LENGTH)
 
-export const changedSkills = ({ after, before }: { readonly after: SkillsLock; readonly before: SkillsLock }): SkillChange[] =>
+export const changedSkills = ({
+  after,
+  before,
+}: {
+  readonly after: Dependencies["skillsLock"]
+  readonly before: Dependencies["skillsLock"]
+}): zod.infer<typeof ciZodSchemas.skillChange>[] =>
   Object.entries(before).flatMap(([name, entry]) => {
     const updated = after[name]
 
@@ -77,19 +43,21 @@ export const changedSkills = ({ after, before }: { readonly after: SkillsLock; r
     return [{ from: shortCommit(entry.commit), name, source: entry.source, to: shortCommit(updated.commit) }]
   })
 
-const packageRow = (dependency: OutdatedDependency): string => {
-  const how = isUpdatedByCommand(dependency) ? `\`${UPDATE_COMMAND}\`` : "by hand: pinned"
+const packageRow = (dependency: Dependencies["outdatedDependency"]): string => {
+  const how = isUpdatedByCommand(dependency) ? `\`${DEPENDENCIES.UPDATES.COMMAND}\`` : "by hand: pinned"
 
   return `| \`${dependency.name}\` | ${dependency.version} | ${dependency.latest} | ${how} |`
 }
 
-interface UpdateTable {
+const updateTable = ({
+  columns,
+  rows,
+  title,
+}: {
   readonly columns: readonly string[]
   readonly rows: readonly string[]
   readonly title: string
-}
-
-const updateTable = ({ columns, rows, title }: UpdateTable): string[] => {
+}): string[] => {
   if (rows.length === 0) {
     return []
   }
@@ -97,9 +65,9 @@ const updateTable = ({ columns, rows, title }: UpdateTable): string[] => {
   return [[`## ${title}`, "", `| ${columns.join(" | ")} |`, `| ${columns.map(() => "---").join(" | ")} |`, ...rows].join("\n")]
 }
 
-export const issueBody = ({ actions, packages, skills }: Updates): string => {
+export const issueBody = ({ actions, packages, skills }: Ci["updates"]): string => {
   const sections = [
-    `Run \`${UPDATE_COMMAND}\` on a branch, then \`bun run check\`, \`bun run test:coverage\` and \`bun run build:test\`. It updates the dependencies, the agent skills and the GitHub Actions together. A pinned package moves by hand: read why it is pinned in the Dependencies docs first.`,
+    `Run \`${DEPENDENCIES.UPDATES.COMMAND}\` on a branch, then \`bun run check\`, \`bun run test:coverage\` and \`bun run build:test\`. It updates the dependencies, the agent skills and the GitHub Actions together. A pinned package moves by hand: read why it is pinned in the Dependencies docs first.`,
     ...updateTable({
       columns: ["Package", "Installed", "Latest", "Update"],
       rows: packages.map((dependency) => packageRow(dependency)),
@@ -120,48 +88,48 @@ export const issueBody = ({ actions, packages, skills }: Updates): string => {
   return `${sections.join("\n\n")}\n`
 }
 
-const ghOutput = ({ args, gh }: { readonly args: readonly string[]; readonly gh: Gh }): string => {
+const ghOutput = ({ args, gh }: { readonly args: readonly string[]; readonly gh: Ci["gh"] }): string => {
   const { status, stdout } = gh(args)
 
-  if (status === SUCCESS_EXIT_CODE) {
+  if (status === PROGRAMS.EXIT_CODE.SUCCESS) {
     return stdout
   }
 
   throw new Error(`gh ${args.join(" ")} failed`)
 }
 
-export const syncIssue = ({ gh, updates }: { readonly gh: Gh; readonly updates: Updates }): IssueAction => {
-  const open = issuesSchema
+export const syncIssue = ({ gh, updates }: { readonly gh: Ci["gh"]; readonly updates: Ci["updates"] }) => {
+  const open = ciZodSchemas.issues
     .parse(
       JSON.parse(
         ghOutput({
-          args: ["issue", "list", "--state", "open", "--search", `${UPDATES_ISSUE_TITLE} in:title`, "--json", "number,title"],
+          args: ["issue", "list", "--state", "open", "--search", `${DEPENDENCIES.UPDATES.ISSUE_TITLE} in:title`, "--json", "number,title"],
           gh,
         }),
       ),
     )
-    .find(({ title }) => title === UPDATES_ISSUE_TITLE)
+    .find(({ title }) => title === DEPENDENCIES.UPDATES.ISSUE_TITLE)
   const pending = updates.actions.length > 0 || updates.packages.length > 0 || updates.skills.length > 0
 
   if (open && pending) {
     ghOutput({ args: ["issue", "edit", String(open.number), "--body", issueBody(updates)], gh })
 
-    return ISSUE_ACTION.UPDATED
+    return DEPENDENCIES.UPDATES.ISSUE_ACTION.UPDATED
   }
 
   if (pending) {
-    ghOutput({ args: ["issue", "create", "--title", UPDATES_ISSUE_TITLE, "--body", issueBody(updates)], gh })
+    ghOutput({ args: ["issue", "create", "--title", DEPENDENCIES.UPDATES.ISSUE_TITLE, "--body", issueBody(updates)], gh })
 
-    return ISSUE_ACTION.CREATED
+    return DEPENDENCIES.UPDATES.ISSUE_ACTION.CREATED
   }
 
   if (open) {
-    ghOutput({ args: ["issue", "close", String(open.number), "--comment", UP_TO_DATE_COMMENT], gh })
+    ghOutput({ args: ["issue", "close", String(open.number), "--comment", DEPENDENCIES.UPDATES.UP_TO_DATE_COMMENT], gh })
 
-    return ISSUE_ACTION.CLOSED
+    return DEPENDENCIES.UPDATES.ISSUE_ACTION.CLOSED
   }
 
-  return ISSUE_ACTION.NONE
+  return DEPENDENCIES.UPDATES.ISSUE_ACTION.NONE
 }
 
 export const findUpdates = async ({
@@ -170,38 +138,38 @@ export const findUpdates = async ({
   root,
   updateSkills,
 }: {
-  readonly latestOf: LatestVersion
-  readonly releaseOf: LatestRelease
+  readonly latestOf: Dependencies["latestVersion"]
+  readonly releaseOf: Dependencies["latestRelease"]
   readonly root: string
   readonly updateSkills: () => number
-}): Promise<Updates> => {
+}): Promise<Ci["updates"]> => {
   const packages = await outdatedDependencies({ dependencies: readDependencies(root), latestOf })
   const actions = outdatedActions({ latestOf: releaseOf, root })
   const before = readSkillsLock(root)
 
-  if (updateSkills() === SUCCESS_EXIT_CODE) {
+  if (updateSkills() === PROGRAMS.EXIT_CODE.SUCCESS) {
     return { actions, packages, skills: changedSkills({ after: readSkillsLock(root), before }) }
   }
 
-  throw new Error(`bun ${SKILLS_UPDATE_SCRIPT.join(" ")} failed`)
+  throw new Error(`bun ${SKILLS.UPDATE_SCRIPT.join(" ")} failed`)
 }
 
-export const writeUpdates = ({ path, updates }: { readonly path: string; readonly updates: Updates }): void => {
+export const writeUpdates = ({ path, updates }: { readonly path: string; readonly updates: Ci["updates"] }): void => {
   writeFileSync(path, JSON.stringify(updates))
 }
 
-export const readUpdates = (path: string): Updates => updatesSchema.parse(JSON.parse(readFileSync(path, "utf8")))
+export const readUpdates = (path: string): Ci["updates"] => ciZodSchemas.updates.parse(JSON.parse(readFileSync(path, "utf8")))
 
 export const reportUpdates = async (root = process.cwd()): Promise<void> => {
-  const [mode, path] = argumentsSchema.parse(scriptArguments())
+  const [mode, path] = ciZodSchemas.reportUpdatesArguments.parse(scriptArguments())
   const file = resolve(root, path)
 
-  if (mode === UPDATES_REPORT_MODE.FIND) {
+  if (mode === DEPENDENCIES.UPDATES.REPORT_MODE.FIND) {
     const updates = await findUpdates({
       latestOf: latestVersion(readMinimumReleaseAge(root)),
       releaseOf: latestRelease,
       root,
-      updateSkills: () => runCommand({ args: SKILLS_UPDATE_SCRIPT, command: process.execPath, cwd: root }).status,
+      updateSkills: () => runCommand({ args: SKILLS.UPDATE_SCRIPT, command: process.execPath, cwd: root }).status,
     })
     writeUpdates({ path: file, updates })
     console.log(
@@ -209,7 +177,7 @@ export const reportUpdates = async (root = process.cwd()): Promise<void> => {
     )
   } else {
     console.log(
-      `Issue "${UPDATES_ISSUE_TITLE}": ${syncIssue({ gh: (args) => runCommand({ args, capture: true, command: systemExecutable({ name: SYSTEM_EXECUTABLE.GH }) }), updates: readUpdates(file) })}.`,
+      `Issue "${DEPENDENCIES.UPDATES.ISSUE_TITLE}": ${syncIssue({ gh: (args) => runCommand({ args, capture: true, command: systemExecutable({ name: PROGRAMS.SYSTEM.GH }) }), updates: readUpdates(file) })}.`,
     )
   }
 }

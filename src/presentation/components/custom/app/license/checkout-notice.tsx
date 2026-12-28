@@ -4,9 +4,9 @@ import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { isPolarCheckoutTranslated } from "~/src/integrations/polar/polar.utils"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
-import { REFUND_TERMS } from "~/src/data/refunds"
+import { REFUND_TERMS } from "~/src/modules/_core/constants/refund-terms"
 
 import { INLINE_LINK_CLASS } from "~/src/presentation/styles/classes/links"
 

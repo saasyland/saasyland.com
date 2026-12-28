@@ -79,12 +79,12 @@
     "create": "コードを作成",
     "created": "{code}を Polar に作成しました",
     "validations": {
-      "amountTooLow": "{min}以上の金額を入力してください。",
-      "codeFormat": "空白を含まない{min, number}〜{max, number}文字の英数字を入力してください。",
+      "amountTooLow": "{minimumAmount}以上の金額を入力してください。",
+      "codeFormat": "空白を含まない{codeMinLength, number}〜{codeMaxLength, number}文字の英数字を入力してください。",
       "codeTaken": "このコードはほかの割引で使われています。",
       "countInvalid": "0より大きい整数を入力してください。",
       "nameRequired": "割引の名前を入力してください。",
-      "percentRange": "{min, number}から{max, number}までの整数を入力してください。"
+      "percentRange": "{percentMin, number}から{percentMax, number}までの整数を入力してください。"
     }
   },
   "delete": {

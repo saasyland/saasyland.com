@@ -4,9 +4,9 @@ import { useLocation } from "@tanstack/react-router"
 import { CheckIcon } from "lucide-react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 import { deLocalizePathname, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { getLocaleName } from "~/src/modules/_core/utils/locale"
 

@@ -21,7 +21,7 @@ export const AppSidebar = (): JSX.Element => {
   const { user } = route.useRouteContext().session
   const { setOpenMobile } = useSidebar()
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false)
-  const name = user.name === "" ? user.email : user.name
+  const name = user.name.length === 0 ? user.email : user.name
 
   const closeMobile = (): void => {
     setOpenMobile(false)

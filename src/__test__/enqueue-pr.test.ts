@@ -1,15 +1,19 @@
 import { readFileSync } from "node:fs"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { parse } from "yaml"
-import * as zod from "zod"
 
-import { GITHUB_CHECK_CONCLUSION } from "~/src/integrations/github/github.constants"
+import { GITHUB } from "~/src/integrations/github/github.constants"
 
-import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/programs/executables"
+import { CI } from "~/src/modules/_core/constants/ci"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import type { Testing } from "~/src/modules/_core/types/testing"
+import { repositoryZodSchemas } from "~/src/modules/_core/zod/repository"
+
+import { systemExecutable } from "~/src/lib/programs/executables"
 import { captureProgramOutput, withScriptArguments } from "~/src/lib/testing/lib/program-output"
-import { type ScriptedAnswer, type ScriptedExecutable, createScriptedExecutable } from "~/src/lib/testing/lib/scripted-executable"
+import { createScriptedExecutable } from "~/src/lib/testing/lib/scripted-executable"
 
-import { WHOLE_JOURNEY, enqueuePr, squashTitle } from "~/scripts/enqueue-pr"
+import { enqueuePr, squashTitle } from "~/scripts/enqueue-pr"
 
 vi.mock(import("~/src/lib/programs/executables"), async (importOriginal) => {
   const actual = await importOriginal()
@@ -48,7 +52,7 @@ const runUrl = (day: string): string => `https://github.com/saasyland/saasyland.
 
 const runsAnswer = (runs: readonly Run[]): string =>
   JSON.stringify({
-    workflow_runs: runs.map(({ conclusion, day, name = WHOLE_JOURNEY }) => ({
+    workflow_runs: runs.map(({ conclusion, day, name = CI.JOURNEY.ALL_CHECKS }) => ({
       conclusion,
       display_title: name,
       html_url: runUrl(day),
@@ -61,10 +65,10 @@ const useGh = ({
   onMain,
   title = TITLE,
 }: {
-  readonly onHead?: ScriptedAnswer
-  readonly onMain: ScriptedAnswer
+  readonly onHead?: Testing["scriptedAnswer"]
+  readonly onMain: Testing["scriptedAnswer"]
   readonly title?: string
-}): ScriptedExecutable => {
+}): Testing["scriptedExecutable"] => {
   const gh = createScriptedExecutable({
     answers: [
       { args: VIEW, stdout: JSON.stringify({ headRefName: BRANCH, headRefOid: HEAD, title }) },
@@ -73,7 +77,7 @@ const useGh = ({
       { args: ["pr", "edit"] },
       { args: ["pr", "merge"] },
     ],
-    name: SYSTEM_EXECUTABLE.GH,
+    name: PROGRAMS.SYSTEM.GH,
   })
 
   vi.mocked(systemExecutable).mockReturnValue(gh.path)
@@ -81,14 +85,14 @@ const useGh = ({
   return gh
 }
 
-const onMain = (runs: readonly Run[]): ScriptedAnswer => ({ args: RUNS_ON_MAIN, stdout: runsAnswer(runs) })
-const onHead = (runs: readonly Run[]): ScriptedAnswer => ({ args: RUNS_ON_HEAD, stdout: runsAnswer(runs) })
+const onMain = (runs: readonly Run[]): Testing["scriptedAnswer"] => ({ args: RUNS_ON_MAIN, stdout: runsAnswer(runs) })
+const onHead = (runs: readonly Run[]): Testing["scriptedAnswer"] => ({ args: RUNS_ON_HEAD, stdout: runsAnswer(runs) })
 
-const PASSED = { conclusion: GITHUB_CHECK_CONCLUSION.SUCCESS }
-const FAILED = { conclusion: GITHUB_CHECK_CONCLUSION.FAILURE }
-const STOPPED = { conclusion: GITHUB_CHECK_CONCLUSION.CANCELLED }
+const PASSED = { conclusion: GITHUB.CHECK.CONCLUSION.SUCCESS }
+const FAILED = { conclusion: GITHUB.CHECK.CONCLUSION.FAILURE }
+const STOPPED = { conclusion: GITHUB.CHECK.CONCLUSION.CANCELLED }
 
-describe("squashTitle", () => {
+describe(squashTitle, () => {
   it("gives a pull request title the emoji the commit hook would, which the merge queue's squash commit then carries", () => {
     expect(squashTitle(`${TITLE} `)).toBe(SUBJECT)
   })
@@ -100,13 +104,13 @@ describe("squashTitle", () => {
 
 describe("the name of a whole journey", () => {
   it("is the one journey.yml gives a scheduled run and a run of all journeys", () => {
-    const workflow = zod.object({ "run-name": zod.string() }).parse(parse(readFileSync(".github/workflows/journey.yml", "utf8")))
+    const workflow = repositoryZodSchemas.namedRun.parse(parse(readFileSync(".github/workflows/journey.yml", "utf8")))
 
-    expect(workflow["run-name"].replace(`\${{ inputs.journey || 'all' }}`, "all")).toBe(WHOLE_JOURNEY)
+    expect(workflow["run-name"].replace(`\${{ inputs.journey || 'all' }}`, "all")).toBe(CI.JOURNEY.ALL_CHECKS)
   })
 })
 
-describe("enqueuePr", () => {
+describe(enqueuePr, () => {
   beforeEach(() => {
     withScriptArguments([PULL_REQUEST])
   })
@@ -119,7 +123,7 @@ describe("enqueuePr", () => {
 
     expect(gh.calls()).toStrictEqual([VIEW, RUNS_ON_MAIN, EDIT, MERGE])
     expect(output.stdout()).toBe(`#280 lands on main as "${SUBJECT} (#280)" once the merge queue's checks pass.\n`)
-    expect(output.exitCode()).not.toBe(FAILURE_EXIT_CODE)
+    expect(output.exitCode()).not.toBe(PROGRAMS.EXIT_CODE.FAILURE)
   })
 
   it("leaves a title that already has its emoji", async () => {
@@ -139,7 +143,7 @@ describe("enqueuePr", () => {
 
     expect(gh.calls()).toStrictEqual([VIEW])
     expect(output.stderr()).toContain("Pull request #280 needs a conventional title:\n")
-    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+    expect(output.exitCode()).toBe(PROGRAMS.EXIT_CODE.FAILURE)
   })
 })
 
@@ -164,7 +168,7 @@ describe("the hold on the merge queue", () => {
       "Run this command again once the journey has passed. See content/docs/testing/journey-suite.en-US.mdx#when-the-journey-fails",
       "",
     ])
-    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+    expect(output.exitCode()).toBe(PROGRAMS.EXIT_CODE.FAILURE)
   })
 
   it.each([
@@ -197,7 +201,7 @@ describe("the hold on the merge queue", () => {
 
     expect(gh.calls()).toStrictEqual([VIEW, RUNS_ON_MAIN, RUNS_ON_HEAD])
     expect(output.stderr()).toContain(`\n${runUrl(TUESDAY)}\n`)
-    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+    expect(output.exitCode()).toBe(PROGRAMS.EXIT_CODE.FAILURE)
   })
 
   it.each([
@@ -263,7 +267,7 @@ describe("the hold on the merge queue", () => {
     await enqueuePr()
 
     expect(gh.calls()).toStrictEqual([VIEW, RUNS_ON_MAIN, RUNS_ON_HEAD])
-    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+    expect(output.exitCode()).toBe(PROGRAMS.EXIT_CODE.FAILURE)
   })
 
   it.each([

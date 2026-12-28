@@ -6,9 +6,8 @@ import { useTranslations } from "use-intl/react"
 
 import { trafficQuery } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.traffic"
 
-import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
-
-import { TRAFFIC_BREAKDOWN, TRAFFIC_BREAKDOWNS } from "~/src/data/admin-analytics"
+import { ANALYTICS } from "~/src/modules/_core/constants/analytics"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/src/presentation/components/shadcn/tabs"
 
@@ -31,17 +30,17 @@ export const TrafficBreakdown = (): JSX.Element | undefined => {
     return (
       <Tabs>
         <TabsList aria-label={t("traffic.title")}>
-          {TRAFFIC_BREAKDOWNS.map((breakdown) => (
+          {ANALYTICS.TRAFFIC.BREAKDOWNS.map((breakdown) => (
             <TabsTrigger className="px-2.5" id={breakdown} key={breakdown}>
               {t(`${breakdown}.title`)}
             </TabsTrigger>
           ))}
         </TabsList>
-        <TabsContent className="mt-2 flex flex-col gap-3" id={TRAFFIC_BREAKDOWN.PAGES}>
+        <TabsContent className="mt-2 flex flex-col gap-3" id={ANALYTICS.TRAFFIC.BREAKDOWN.PAGES}>
           <p className="text-body-sm text-muted-foreground">{t("pages.description")}</p>
           <DataGrid columns={pageColumns} data={traffic.pages} empty={t("pages.empty")} id={PAGE_GRID_ID} label={t("pages.title")} />
         </TabsContent>
-        <TabsContent className="mt-2 flex flex-col gap-3" id={TRAFFIC_BREAKDOWN.SOURCES}>
+        <TabsContent className="mt-2 flex flex-col gap-3" id={ANALYTICS.TRAFFIC.BREAKDOWN.SOURCES}>
           <p className="text-body-sm text-muted-foreground">{t("sources.description")}</p>
           <DataGrid
             columns={sourceColumns}
@@ -51,7 +50,7 @@ export const TrafficBreakdown = (): JSX.Element | undefined => {
             label={t("sources.title")}
           />
         </TabsContent>
-        <TabsContent className="mt-2 flex flex-col gap-3" id={TRAFFIC_BREAKDOWN.COUNTRIES}>
+        <TabsContent className="mt-2 flex flex-col gap-3" id={ANALYTICS.TRAFFIC.BREAKDOWN.COUNTRIES}>
           <p className="text-body-sm text-muted-foreground">{t("countries.description")}</p>
           <DataGrid
             columns={countryColumns}

@@ -1,9 +1,4 @@
-interface SharedPost {
-  readonly title: string
-  readonly url: string
-}
-
-export const postShareLinks = ({ title, url }: SharedPost) => {
+export const postShareLinks = ({ title, url }: { readonly title: string; readonly url: string }) => {
   const sharedTitle = encodeURIComponent(title)
   const sharedUrl = encodeURIComponent(url)
   const sharedText = encodeURIComponent(`${title} ${url}`)

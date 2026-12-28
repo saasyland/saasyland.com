@@ -3,10 +3,11 @@ import type { JSX } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
+import { REFUND_TERMS } from "~/src/modules/_core/constants/refund-terms"
 import { refundEligibilityValues } from "~/src/modules/license/license.refunds"
 import { withdrawalContractQuery } from "~/src/modules/withdrawal/use-cases/get-withdrawal-contract"
 
-import { REFUND_TERMS } from "~/src/data/refunds"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
@@ -16,14 +17,14 @@ import { WithdrawalForm } from "~/src/presentation/components/custom/withdrawal/
 
 export const WithdrawalContract = (): JSX.Element | undefined => {
   const t = useTranslations()
+  const format = useFormat()
 
   const { contract } = useSuspenseQuery(withdrawalContractQuery).data
 
   if (contract) {
-    const dateTime = (value: Date): string => t("dates.dateTime", { value })
     const { date, ...use } = refundEligibilityValues(contract.eligibility)
     const description = t("pages.withdrawal.card.contract", {
-      date: dateTime(contract.purchasedAt),
+      date: format.date({ value: contract.purchasedAt }),
       reference: contract.reference,
       tier: t(`components.custom.pricing.tiers.${contract.tier}.name`),
     })
@@ -40,13 +41,13 @@ export const WithdrawalContract = (): JSX.Element | undefined => {
           <p className="text-sm text-pretty text-muted-foreground">
             {t(`pages.withdrawal.card.terms.${contract.eligibility.kind}`, {
               ...use,
-              date: dateTime(date),
+              date: format.date({ value: date }),
               days: REFUND_TERMS.WITHDRAWAL_DAYS,
             })}
           </p>
           {contract.receivedAt && (
             <output className="block text-sm font-medium text-foreground">
-              {t("pages.withdrawal.card.received", { submittedAt: dateTime(contract.receivedAt) })}
+              {t("pages.withdrawal.card.received", { submittedAt: format.date({ value: contract.receivedAt }) })}
             </output>
           )}
           <DialogTrigger>

@@ -1,12 +1,13 @@
 import type { Page, Route } from "@playwright/test"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { BUILD_FILES_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
-
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
 
 import { DESKTOP_VIEWPORT, PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { boxOf } from "~/e2e/fixtures/box"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { expect, test } from "~/e2e/fixtures/test"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
@@ -16,8 +17,8 @@ import openSource from "~/messages/en-US/pages.open-source.json" with { type: "j
 import tanstackStart from "~/messages/en-US/pages.tanstack-start.json" with { type: "json" }
 import { ROUTES } from "~/src/routes"
 
-const MOTION_FEATURES_CHUNK = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}motion\.features-[\w-]+\.js$`, "u")
-const POLISH = "pl-PL"
+const MOTION_FEATURES_CHUNK = new RegExp(String.raw`${STATIC_FILES.PATH_PREFIX.BUILD}motion\.features-[\w-]+\.js$`, "u")
+const POLISH = I18N.SUPPORTED_LOCALE.PL_PL
 const BROWSER_TIMEZONE = "Pacific/Kiritimati"
 const BROWSER_TIME = new Date("2099-01-01T00:05:00+14:00")
 
@@ -29,7 +30,7 @@ const COPY_BUTTONS = [
 ]
 
 const visibleTierBands = (page: Page): Promise<string[]> =>
-  page.locator(`#${MARKETING_SECTION_IDS.PRICING} div.\\@container h3`).evaluateAll((names) =>
+  page.locator(`#${ELEMENT_IDS.MARKETING_SECTION.PRICING} div.\\@container h3`).evaluateAll((names) =>
     names.flatMap((name) => {
       const band = name.parentElement?.previousElementSibling
 
@@ -62,9 +63,9 @@ test.describe("landing page", () => {
             window.scrollTo({ behavior: "instant", top: scrollHeight * fraction })
           }, progress)
 
-          const box = await line.boundingBox()
+          const { width } = await boxOf(line)
 
-          return box?.width
+          return width
         })
         .toBeCloseTo(headerWidth * progress, -1)
       await expect(line).toHaveCSS("height", "1px")
@@ -88,8 +89,8 @@ test.describe("landing page", () => {
   }) => {
     await page.setViewportSize(SMALL_PHONE_VIEWPORT)
     for (const locale of I18N.SUPPORTED_LOCALES) {
-      await landingPage.goto(locale === I18N.DEFAULT_LOCALE ? "" : `/${locale}`)
-      const section = page.locator(`#${MARKETING_SECTION_IDS.PRICING}`)
+      await landingPage.goto(localizePathname({ locale, pathname: ROUTES.HOME }))
+      const section = page.locator(`#${ELEMENT_IDS.MARKETING_SECTION.PRICING}`)
       await section.scrollIntoViewIfNeeded()
       await page.evaluate(async () => {
         await document.fonts.ready
@@ -123,14 +124,14 @@ test.describe("landing page", () => {
   })
 
   test("shows the hero's poster and plays its video in the page's language", async ({ landingPage, page }) => {
-    const heroMedia = async (localePrefix: string): Promise<(string | null)[]> => {
-      await landingPage.goto(localePrefix)
+    const heroMedia = async (path: string): Promise<(string | null)[]> => {
+      await landingPage.goto(path)
       const loop = page.locator("div:has(> video)").first()
 
       return Promise.all([loop.locator("source").getAttribute("src"), loop.locator("img").getAttribute("src")])
     }
 
-    const [englishVideo, englishPoster] = await heroMedia("")
+    const [englishVideo, englishPoster] = await heroMedia(ROUTES.HOME)
     const [polishVideo, polishPoster] = await heroMedia(`/${POLISH}`)
 
     expect(polishVideo).toMatch(/\.webm$/u)

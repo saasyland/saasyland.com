@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
-import { NON_PRODUCTION_ROBOTS_TXT, PRODUCTION_ROBOTS_TXT } from "~/src/modules/_core/constants/seo"
+import { ROBOTS_TXT } from "~/src/modules/_core/constants/robots-txt"
 
 import { isAllowedByRobots, parseRobotsRules } from "~/src/lib/seo/robots"
 
@@ -12,7 +12,7 @@ const ROUTE_ID = /^[ \t]+'(?<id>\/[^']*)': typeof /gmu
 const PATHLESS_PREFIX = /^(?<prefix>(?:\/[^/_][^/]*)*\/_[^/]+)/u
 const PATHLESS_SEGMENT_START = "/_"
 
-const ROBOTS_TXT = [
+const EXPECTED_ROBOTS_TXT = [
   "User-agent: Googlebot",
   "Disallow: /",
   "",
@@ -23,9 +23,9 @@ const ROBOTS_TXT = [
   "Disallow:",
 ].join("\r\n")
 
-describe("parseRobotsRules", () => {
+describe(parseRobotsRules, () => {
   it("keeps the rules of every group that names the wildcard agent and drops empty rules", () => {
-    expect(parseRobotsRules(ROBOTS_TXT)).toStrictEqual([
+    expect(parseRobotsRules(EXPECTED_ROBOTS_TXT)).toStrictEqual([
       { allow: false, path: "/api/" },
       { allow: true, path: "/api/public" },
     ])
@@ -44,7 +44,7 @@ describe("parseRobotsRules", () => {
   })
 })
 
-describe("isAllowedByRobots", () => {
+describe(isAllowedByRobots, () => {
   const rules = parseRobotsRules(
     ["User-agent: *", "Disallow: /docs/", "Allow: /docs/public", "Disallow: /*.pdf$", "Allow: /fair", "Disallow: /fair"].join("\n"),
   )
@@ -77,18 +77,18 @@ describe("isAllowedByRobots", () => {
   })
 })
 
-describe("PRODUCTION_ROBOTS_TXT", () => {
-  const rules = parseRobotsRules(PRODUCTION_ROBOTS_TXT)
+describe("ROBOTS_TXT.PRODUCTION", () => {
+  const rules = parseRobotsRules(ROBOTS_TXT.PRODUCTION)
   const pathlessPrefixes = [
     ...new Set(
-      [...readFileSync("src/routeTree.gen.ts", "utf8").matchAll(ROUTE_ID)]
-        .map(({ groups }) => PATHLESS_PREFIX.exec(groups?.["id"] ?? "")?.groups?.["prefix"])
-        .filter((prefix) => prefix !== undefined),
+      [...readFileSync("src/routeTree.gen.ts", "utf8").matchAll(ROUTE_ID)].flatMap(
+        ({ groups }) => PATHLESS_PREFIX.exec(groups?.["id"] ?? "")?.groups?.["prefix"] ?? [],
+      ),
     ),
   ]
 
   it("points crawlers to the sitemap", () => {
-    expect(PRODUCTION_ROBOTS_TXT).toContain(`Sitemap: ${APP_URL}${ROUTES.SITEMAPS.INDEX}\n`)
+    expect(ROBOTS_TXT.PRODUCTION).toContain(`Sitemap: ${APP_URL}${ROUTES.SITEMAPS.INDEX}\n`)
   })
 
   it("keeps crawlers off every route ID of a pathless layout, which TanStack Start writes into each page's route manifest", () => {
@@ -108,13 +108,17 @@ describe("PRODUCTION_ROBOTS_TXT", () => {
 
 const CLOUDFLARE_MANAGED_GROUP = "User-agent: *\nContent-Signal: search=yes,ai-train=no,use=reference\nAllow: /\n\n"
 
-it.each(["/", "/docs", "/de-DE/blog/rss.xml"])("keeps crawlers off %s on a preview or test deployment", (pathname) => {
-  expect(isAllowedByRobots({ pathname, rules: parseRobotsRules(NON_PRODUCTION_ROBOTS_TXT) })).toBe(false)
-})
+describe("the pages closed to crawlers", () => {
+  it.each(["/", "/docs", "/de-DE/blog/rss.xml"])("keeps crawlers off %s on a preview or test deployment", (pathname) => {
+    expect(isAllowedByRobots({ pathname, rules: parseRobotsRules(ROBOTS_TXT.NON_PRODUCTION) })).toBe(false)
+  })
 
-it.each(["/", "/docs", "/de-DE/blog/rss.xml"])(
-  "keeps crawlers off %s when Cloudflare's managed block allows every path in front of it",
-  (pathname) => {
-    expect(isAllowedByRobots({ pathname, rules: parseRobotsRules(`${CLOUDFLARE_MANAGED_GROUP}${NON_PRODUCTION_ROBOTS_TXT}`) })).toBe(false)
-  },
-)
+  it.each(["/", "/docs", "/de-DE/blog/rss.xml"])(
+    "keeps crawlers off %s when Cloudflare's managed block allows every path in front of it",
+    (pathname) => {
+      expect(isAllowedByRobots({ pathname, rules: parseRobotsRules(`${CLOUDFLARE_MANAGED_GROUP}${ROBOTS_TXT.NON_PRODUCTION}`) })).toBe(
+        false,
+      )
+    },
+  )
+})

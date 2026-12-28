@@ -4,11 +4,11 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { LICENSE_STATUS } from "~/src/modules/license/license.constants"
+import { CLI } from "~/src/modules/_core/constants/cli"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+import { REFUND_TERMS } from "~/src/modules/_core/constants/refund-terms"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { licenseSetupQuery } from "~/src/modules/license/use-cases/get-current-license"
-
-import { CLI_COMMAND, CLI_SETUP_LINES } from "~/src/data/cli"
-import { REFUND_TERMS } from "~/src/data/refunds"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 import { Progress, ProgressLabel } from "~/src/presentation/components/shadcn/progress"
@@ -20,8 +20,6 @@ import { GetStartedStep } from "~/src/presentation/components/custom/app/license
 import { INLINE_LINK_CLASS } from "~/src/presentation/styles/classes/links"
 
 import { ROUTES } from "~/src/routes"
-
-export const LICENSE_SETUP_ID = "license-setup"
 
 const PURCHASE_STEP_NUMBER = 1
 const KEY_STEP_NUMBER = 2
@@ -43,16 +41,16 @@ export const GetStarted = ({ includesKey }: { readonly includesKey: boolean }): 
 
   const { license } = useSuspenseQuery(licenseSetupQuery).data
 
-  if (license?.status === LICENSE_STATUS.ACTIVE) {
-    const ran = { [CLI_COMMAND.ACTIVATE]: Boolean(license.activatedAt), [CLI_COMMAND.INIT]: Boolean(license.deliveredAt) }
-    const keyDone = hasCopiedKey || ran[CLI_COMMAND.ACTIVATE]
-    const steps = [true, ...(includesKey ? [keyDone] : []), ...CLI_SETUP_LINES.map(({ id }) => ran[id])]
+  if (license?.status === LICENSE.STATUS.ACTIVE) {
+    const ran = { [CLI.COMMAND.ACTIVATE]: Boolean(license.activatedAt), [CLI.COMMAND.INIT]: Boolean(license.deliveredAt) }
+    const keyDone = hasCopiedKey || ran[CLI.COMMAND.ACTIVATE]
+    const steps = [true, ...(includesKey ? [keyDone] : []), ...CLI.SETUP_LINES.map(({ id }) => ran[id])]
     const total = steps.length
-    const firstCommandNumber = total - CLI_SETUP_LINES.length + 1
+    const firstCommandNumber = total - CLI.SETUP_LINES.length + 1
     const done = steps.filter(Boolean).length
 
     return (
-      <section aria-labelledby={headingId} className="scroll-mt-6" id={LICENSE_SETUP_ID}>
+      <section aria-labelledby={headingId} className="scroll-mt-6" id={ELEMENT_IDS.LICENSE_SETUP}>
         <Card>
           <CardHeader>
             <CardTitle>
@@ -82,7 +80,7 @@ export const GetStarted = ({ includesKey }: { readonly includesKey: boolean }): 
                   />
                 </GetStartedStep>
               )}
-              {CLI_SETUP_LINES.map(({ command, id }, index) => (
+              {CLI.SETUP_LINES.map(({ command, id }, index) => (
                 <GetStartedStep
                   done={ran[id]}
                   key={id}

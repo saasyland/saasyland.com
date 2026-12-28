@@ -1,8 +1,6 @@
 import type { JSX } from "react"
 
-import { hasPermission } from "~/src/integrations/better-auth/auth.access"
-
-import { useRole } from "~/src/hooks/use-role"
+import { usePermission } from "~/src/hooks/auth/use-permission"
 
 import { StatTilePending } from "~/src/presentation/components/custom/admin/dashboard/stat-tile-pending"
 import { DASHBOARD_STATS } from "~/src/presentation/components/custom/admin/dashboard/stats"
@@ -10,11 +8,11 @@ import { DASHBOARD_STATS } from "~/src/presentation/components/custom/admin/dash
 import { DASHBOARD_STATS_CLASS } from "~/src/presentation/styles/classes/dashboard"
 
 export const DashboardStatsPending = (): JSX.Element => {
-  const role = useRole()
+  const can = usePermission()
 
   return (
     <dl className={DASHBOARD_STATS_CLASS}>
-      {DASHBOARD_STATS.filter(({ permission }) => hasPermission({ permission, role })).map(({ label }) => (
+      {DASHBOARD_STATS.filter(({ permission }) => can(permission)).map(({ label }) => (
         <StatTilePending key={label} />
       ))}
     </dl>

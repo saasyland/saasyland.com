@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import {
   browserHeaders,
@@ -10,8 +10,8 @@ import {
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { MILLISECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { TIME } from "~/src/modules/_core/constants/time"
 
 import { present } from "~/src/lib/testing/lib/present"
 import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
@@ -19,11 +19,7 @@ import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import { ROUTES } from "~/src/routes"
 
-const A_MINUTE_LATER_MS = MILLISECONDS_PER_MINUTE
-
-afterEach(() => {
-  vi.useRealTimers()
-})
+const A_MINUTE_LATER_MS = TIME.MILLISECONDS_PER_MINUTE
 
 describe("auth update user", () => {
   it("updates the signed-in user's name", async () => {
@@ -48,7 +44,7 @@ describe("auth update user", () => {
       }),
     )
 
-    expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST)
+    expect(response.status).toBe(HTTP.STATUS.BAD_REQUEST)
     await expect(response.json()).resolves.toMatchObject({ message: "Email can not be updated" })
   })
 })

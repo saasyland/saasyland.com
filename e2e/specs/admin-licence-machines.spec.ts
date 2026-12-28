@@ -1,8 +1,8 @@
 import { createTranslator } from "use-intl"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { LICENSE_ACTIVATION_LIMITS } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
 import { TEST_COURSE, TEST_PAID_LESSON } from "~/e2e/data/courses"
 import { TEST_MACHINES_LICENSE, TEST_TIER_LICENSES } from "~/e2e/data/licenses"
@@ -17,7 +17,7 @@ const [unreadable] = TEST_TIER_LICENSES
 
 const t = createTranslator({ locale: I18N.DEFAULT_LOCALE, messages: licenseMessages })
 const machinesInUse = t("activations.count", {
-  limit: LICENSE_ACTIVATION_LIMITS[TEST_MACHINES_LICENSE.tier],
+  limit: LICENSE.ACTIVATION_LIMITS[TEST_MACHINES_LICENSE.tier],
   used: TEST_MACHINES_LICENSE.activations.length,
 })
 

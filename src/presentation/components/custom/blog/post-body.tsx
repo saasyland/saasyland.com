@@ -2,7 +2,7 @@ import { type JSX, Suspense } from "react"
 
 import { RootProvider } from "fumadocs-ui/provider/tanstack"
 
-import { useFumadocsI18n } from "~/src/hooks/use-fumadocs-i18n"
+import { useFumadocsI18n } from "~/src/hooks/intl/use-fumadocs-i18n"
 
 import { BlogContent } from "~/src/presentation/components/custom/blog/blog-content"
 import { PostBodyPending } from "~/src/presentation/components/custom/blog/post-body-pending"

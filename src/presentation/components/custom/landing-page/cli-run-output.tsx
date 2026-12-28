@@ -4,9 +4,9 @@ import { AnimatePresence } from "motion/react"
 import * as m from "motion/react-m"
 import { useTranslations } from "use-intl/react"
 
-import { EXP, EXP_FAST } from "~/src/integrations/motion/motion.constants"
+import { MOTION } from "~/src/integrations/motion/motion.constants"
 
-import { TEXT_SEPARATOR } from "~/src/modules/_core/constants/text"
+import { TEXT } from "~/src/modules/_core/constants/text"
 
 import { CliPaneLabel } from "~/src/presentation/components/custom/landing-page/cli-pane-label"
 import { cliRunTags } from "~/src/presentation/components/custom/landing-page/cli-run-tags"
@@ -30,7 +30,7 @@ export const CliRunOutput = ({ modules }: Readonly<{ modules: readonly string[] 
               initial={ROW_HIDDEN}
               key={name}
               layout
-              transition={EXP}
+              transition={MOTION.EXP}
             >
               <span aria-hidden className="text-ring">
                 ✓
@@ -40,11 +40,15 @@ export const CliRunOutput = ({ modules }: Readonly<{ modules: readonly string[] 
           ))}
         </AnimatePresence>
       </ul>
-      <m.p className="mt-8 flex items-center gap-3 border-t border-border pt-6 text-body-sm text-foreground" layout transition={EXP_FAST}>
+      <m.p
+        className="mt-8 flex items-center gap-3 border-t border-border pt-6 text-body-sm text-foreground"
+        layout
+        transition={MOTION.EXP_FAST}
+      >
         <span aria-hidden className="size-1.25 shrink-0 rounded-full bg-ring" />
         <span>
           {t.rich("run.modules", { count: modules.length, ...cliRunTags(modules.length) })}
-          {TEXT_SEPARATOR}
+          {TEXT.SEPARATOR}
           {t("run.green")}
         </span>
       </m.p>

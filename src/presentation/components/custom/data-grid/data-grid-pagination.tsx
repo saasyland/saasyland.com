@@ -3,9 +3,9 @@ import type { JSX } from "react"
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { PAGE_SIZES } from "~/src/modules/_core/constants/pagination"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 
-import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
+import { useDataGridTable } from "~/src/hooks/data-grid/use-data-grid-table"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { FieldLabel } from "~/src/presentation/components/shadcn/field"
@@ -40,7 +40,7 @@ export const DataGridPagination = (): JSX.Element => {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {PAGE_SIZES.map((size) => (
+            {PAGINATION.PAGE_SIZES.map((size) => (
               <SelectItem id={String(size)} key={size}>
                 {String(size)}
               </SelectItem>

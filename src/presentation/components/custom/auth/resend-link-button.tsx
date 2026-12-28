@@ -4,7 +4,7 @@ import { Loader2 } from "lucide-react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { TIME } from "~/src/modules/_core/constants/time"
 
 import { formatClock } from "~/src/lib/time/duration"
 
@@ -33,7 +33,7 @@ export const ResendLinkButton = ({
     {children}
     {cooldownSeconds > 0 && (
       <span aria-hidden className="text-spec tabular-nums opacity-80">
-        {formatClock(cooldownSeconds * MILLISECONDS_PER_SECOND)}
+        {formatClock(cooldownSeconds * TIME.MILLISECONDS_PER_SECOND)}
       </span>
     )}
   </Button>

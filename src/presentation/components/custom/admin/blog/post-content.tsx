@@ -3,9 +3,8 @@ import { type JSX, Suspense } from "react"
 import { lazyRouteComponent } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
-
-import type { PostEditorForm } from "~/src/hooks/use-post-editor-form"
+import type { Blog } from "~/src/modules/_core/types/blog"
+import type { LocalizedText } from "~/src/modules/_core/types/localized-text"
 
 import { splitPost } from "~/src/lib/blog/post-mdx"
 
@@ -24,8 +23,8 @@ const PostBodyEditor = lazyRouteComponent(
 
 const CONTENT_TEXTS = ["title", "description", "excerpt"] as const
 
-interface PostContentProps extends Readonly<Pick<PostEditorForm, "form" | "languages">> {
-  readonly published: LocalizedText
+interface PostContentProps extends Readonly<Pick<Blog["postEditorForm"], "form" | "languages">> {
+  readonly published: LocalizedText["localizedText"]
 }
 
 export const PostContent = ({ form, languages, published }: PostContentProps): JSX.Element => {

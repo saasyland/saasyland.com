@@ -1,48 +1,36 @@
 import type { JSX } from "react"
 
-import type { QueryClient } from "@tanstack/react-query"
-
-import { type Permission, hasPermission } from "~/src/integrations/better-auth/auth.access"
-
-import type { Period } from "~/src/modules/_core/constants/time-series"
+import { DASHBOARD } from "~/src/modules/_core/constants/dashboard"
+import type { Dashboard } from "~/src/modules/_core/types/dashboard"
 import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"
 import { userSignupsQuery } from "~/src/modules/user/use-cases/get-user-signups"
 
-import { useRole } from "~/src/hooks/use-role"
+import { usePermission } from "~/src/hooks/auth/use-permission"
 
 import { SignupsChartPending } from "~/src/presentation/components/custom/admin/dashboard/signups-chart-pending"
 import { RevenueChartPending } from "~/src/presentation/components/custom/admin/payments/revenue-chart-pending"
 
-interface DashboardChart {
-  readonly key: string
-  readonly Pending: () => JSX.Element
-  readonly permission: Permission
-  readonly prefetch: (input: { readonly period: Period; readonly queryClient: QueryClient }) => Promise<unknown>
-}
-
 export const DASHBOARD_CHARTS = [
   {
     Pending: RevenueChartPending,
-    key: "revenue",
+    key: DASHBOARD.CHART.REVENUE,
     permission: { order: ["read"] },
     prefetch: ({ period, queryClient }) => queryClient.query({ ...revenueQuery({ period }), staleTime: "static" }),
   },
   {
     Pending: SignupsChartPending,
-    key: "signups",
+    key: DASHBOARD.CHART.SIGNUPS,
     permission: { user: ["list"] },
     prefetch: ({ period, queryClient }) => queryClient.query({ ...userSignupsQuery({ period }), staleTime: "static" }),
   },
-] as const satisfies readonly DashboardChart[]
-
-export type DashboardChartKey = (typeof DASHBOARD_CHARTS)[number]["key"]
+] as const satisfies readonly Dashboard["panel"][]
 
 export const DashboardChartsPending = (): JSX.Element => {
-  const role = useRole()
+  const can = usePermission()
 
   return (
     <div className="flex flex-col gap-6 empty:hidden">
-      {DASHBOARD_CHARTS.filter(({ permission }) => hasPermission({ permission, role })).map(({ Pending, key }) => (
+      {DASHBOARD_CHARTS.filter(({ permission }) => can(permission)).map(({ Pending, key }) => (
         <Pending key={key} />
       ))}
     </div>

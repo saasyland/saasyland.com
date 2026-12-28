@@ -8,35 +8,41 @@ export const EFFECT_IMPORTS = {
   name: "react",
 }
 
-interface EffectSystem {
-  readonly cleanup?: false
-  readonly system: string
-}
-
-export const EFFECT_SYSTEMS: Readonly<Record<string, EffectSystem>> = {
-  "src/hooks/use-animated-count.ts": { system: "Motion's animation of the number" },
-  "src/hooks/use-celebration.ts": { cleanup: false, system: "the confetti canvas" },
-  "src/hooks/use-countdown.ts": { system: "setTimeout" },
-  "src/hooks/use-deadline.ts": { system: "setTimeout" },
-  "src/hooks/use-debounced-callback.ts": { system: "setTimeout" },
-  "src/hooks/use-email-confirmed.ts": { system: "the query cache, where the session changes" },
-  "src/hooks/use-head-tags.ts": { cleanup: false, system: "the development server's style links" },
-  "src/hooks/use-header-preload.ts": { system: "the first interaction that preloads the header's pages" },
-  "src/hooks/use-is-scrolling-up.ts": { system: "the window's scroll position" },
-  "src/hooks/use-keyboard-shortcut.ts": { system: "the document's key presses" },
-  "src/hooks/use-landing-preview-draft.ts": { system: "messages from the page builder's window" },
-  "src/hooks/use-stale-build-reload.ts": { system: "the timer that reloads a page from an older build" },
-  "src/hooks/use-value-typed-before-hydration.ts": { cleanup: false, system: "the input the server rendered, typed in before hydration" },
-  "src/hooks/use-workspace-preload.ts": { system: "the first interaction that preloads the workspace" },
+export const EFFECT_SYSTEMS: Readonly<
+  Record<
+    string,
+    {
+      readonly cleanup?: false
+      readonly system: string
+    }
+  >
+> = {
+  "src/hooks/auth/use-email-confirmed.ts": { system: "the query cache, where the session changes" },
+  "src/hooks/browser/use-countdown.ts": { system: "setTimeout" },
+  "src/hooks/browser/use-deadline.ts": { system: "setTimeout" },
+  "src/hooks/browser/use-debounced-callback.ts": { system: "setTimeout" },
+  "src/hooks/browser/use-head-tags.ts": { cleanup: false, system: "the development server's style links" },
+  "src/hooks/browser/use-is-scrolling-up.ts": { system: "the window's scroll position" },
+  "src/hooks/browser/use-keyboard-shortcut.ts": { system: "the document's key presses" },
+  "src/hooks/browser/use-stale-build-reload.ts": { system: "the timer that reloads a page from an older build" },
+  "src/hooks/forms/use-value-typed-before-hydration.ts": {
+    cleanup: false,
+    system: "the input the server rendered, typed in before hydration",
+  },
+  "src/hooks/license/use-celebration.ts": { cleanup: false, system: "the confetti canvas" },
+  "src/hooks/site/use-animated-count.ts": { system: "Motion's animation of the number" },
+  "src/hooks/site/use-header-preload.ts": { system: "the first interaction that preloads the header's pages" },
+  "src/hooks/site/use-landing-preview-draft.ts": { system: "messages from the page builder's window" },
+  "src/hooks/site/use-workspace-preload.ts": { system: "the first interaction that preloads the workspace" },
 }
 
 const returnsValue = (node: ESTree.Node): boolean =>
   (node.type === "ReturnStatement" && Boolean(node.argument)) ||
   childrenOf(node).some((child) => !isFunctionNode(child) && returnsValue(child))
 
-const returnsCleanup = (callback: ESTree.Node | undefined): boolean => {
-  if (callback && isFunctionValue(callback)) {
-    return callback.body?.type !== "BlockStatement" || returnsValue(callback.body)
+const returnsCleanup = (effect: ESTree.Node | undefined): boolean => {
+  if (effect && isFunctionValue(effect)) {
+    return effect.body?.type !== "BlockStatement" || returnsValue(effect.body)
   }
 
   return false

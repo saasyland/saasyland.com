@@ -3,7 +3,8 @@ import { afterEach, assert, describe, expect, it, vi } from "vite-plus/test"
 
 import { openCheckoutOverlay } from "~/src/integrations/polar/polar.checkout-overlay"
 
-import { CHECKOUT_OVERLAY_GRACE_MS } from "~/src/modules/order/order.constants"
+import { THEME } from "~/src/modules/_core/constants/theme"
+import { ORDER } from "~/src/modules/order/order.constants"
 
 const CHECKOUT_URL = "https://sandbox.polar.sh/checkout/polar_c_overlay"
 const TITLE = "Polar checkout"
@@ -52,26 +53,25 @@ const openOverlay = async () => {
 
 afterEach(() => {
   polarReports({ event: "close" })
-  vi.useRealTimers()
   document.body.replaceChildren()
-  document.documentElement.classList.remove("dark")
+  document.documentElement.classList.remove(THEME.NAME.DARK)
 })
 
 describe("opening Polar's checkout over the page", () => {
   it("asks Polar for its checkout in the light theme of the site, names the frame and moves focus into it", async () => {
     await openOverlay()
 
-    expect(overlayTheme()).toBe("light")
+    expect(overlayTheme()).toBe(THEME.NAME.LIGHT)
     expect(overlayFrame()).toHaveAttribute("title", TITLE)
     expect(document.activeElement).toBe(overlayFrame())
   })
 
   it("asks Polar for its checkout in the dark theme while the site shows its dark theme", async () => {
-    document.documentElement.classList.add("dark")
+    document.documentElement.classList.add(THEME.NAME.DARK)
 
     await openOverlay()
 
-    expect(overlayTheme()).toBe("dark")
+    expect(overlayTheme()).toBe(THEME.NAME.DARK)
   })
 
   it("names the overlay's own frame, not another frame on the page", async () => {
@@ -123,7 +123,7 @@ describe("opening Polar's checkout over the page", () => {
   it("leaves the focus alone when it moves into the frame", async () => {
     await openOverlay()
     const frame = overlayFrame()
-    assert(frame !== null)
+    assert(frame)
     const focus = vi.spyOn(frame, "focus")
 
     frame.dispatchEvent(new FocusEvent("focusin", { bubbles: true }))
@@ -202,7 +202,7 @@ describe("when the overlay cannot open", () => {
       expect(overlayFrame()).not.toBeNull()
     })
     overlayFrame()?.dispatchEvent(new Event("load"))
-    vi.advanceTimersByTime(CHECKOUT_OVERLAY_GRACE_MS - 1)
+    vi.advanceTimersByTime(ORDER.CHECKOUT.OVERLAY_GRACE_MS - 1)
 
     expect(callbacks.onUnavailable).not.toHaveBeenCalled()
 
@@ -220,10 +220,10 @@ describe("when the overlay cannot open", () => {
       expect(overlayFrame()).not.toBeNull()
     })
     overlayFrame()?.dispatchEvent(new Event("load"))
-    vi.advanceTimersByTime(CHECKOUT_OVERLAY_GRACE_MS - 1)
+    vi.advanceTimersByTime(ORDER.CHECKOUT.OVERLAY_GRACE_MS - 1)
     polarReports({ event: "loaded" })
     await opening
-    vi.advanceTimersByTime(CHECKOUT_OVERLAY_GRACE_MS)
+    vi.advanceTimersByTime(ORDER.CHECKOUT.OVERLAY_GRACE_MS)
 
     expect(callbacks.onUnavailable).not.toHaveBeenCalled()
   })
@@ -233,7 +233,7 @@ describe("when the overlay cannot open", () => {
     const callbacks = await openOverlay()
 
     overlayFrame()?.dispatchEvent(new Event("load"))
-    vi.advanceTimersByTime(CHECKOUT_OVERLAY_GRACE_MS)
+    vi.advanceTimersByTime(ORDER.CHECKOUT.OVERLAY_GRACE_MS)
 
     expect(callbacks.onUnavailable).not.toHaveBeenCalled()
   })

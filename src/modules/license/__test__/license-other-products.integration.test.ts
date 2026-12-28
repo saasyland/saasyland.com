@@ -2,26 +2,28 @@ import { env } from "cloudflare:workers"
 
 import type { models } from "@polar-sh/sdk/2026-10"
 import { eq } from "drizzle-orm"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.boot"
-import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
-import { type Buyer, actAs, startCheckout } from "~/src/modules/license/__test__/fixtures/checkout"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { TESTING } from "~/src/modules/_core/constants/testing"
+import type { Testing } from "~/src/modules/_core/types/testing"
+import { actAs, startCheckout } from "~/src/modules/license/__test__/fixtures/checkout"
 import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
-import { LICENSE_CHECKOUT_FIELD, LICENSE_TIER, LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import { upgradePriceQuery } from "~/src/modules/license/use-cases/get-upgrade-price"
+import type { Order } from "~/src/modules/order/order.types"
 import { currentOrdersQuery } from "~/src/modules/order/use-cases/get-current-orders"
 
-import { type PolarCatalogue, type PolarProduct, signedPolarWebhook } from "~/src/lib/testing/lib/polar"
+import { signedPolarWebhook } from "~/src/lib/testing/lib/polar"
 import { executeQuery } from "~/src/lib/testing/lib/query"
-import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
 import {
   createPolarOrder,
   grantPolarLicenseKey,
@@ -35,22 +37,22 @@ import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import { ROUTES } from "~/src/routes"
 
-const WEBHOOKS_URL = new URL(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.POLAR.WEBHOOKS}`, TEST_APP_URL)
-const CONSENT = { [LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT]: true }
+const WEBHOOKS_URL = new URL(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.POLAR.WEBHOOKS}`, TESTING.APP_URL)
+const CONSENT = { [LICENSE.CHECKOUT_FIELD.WITHDRAWAL_CONSENT]: true }
 
-const STARTER_KIT: PolarProduct = {
+const STARTER_KIT: Testing["polarProduct"] = {
   id: "00000000-0000-4000-8000-0000000000b1",
   name: "Starter kit",
-  price: { amount: 4900, currency: DEFAULT_CURRENCY_CODE },
+  price: { amount: 4900, currency: DEFAULT_CURRENCY.CODE },
   recurringInterval: null,
 }
 
 const STARTER_KIT_CATALOGUE = {
   licenseKeyBenefits: [{ activationLimit: 1, id: `${STARTER_KIT.id}-license-keys`, prefix: "STARTER", products: [STARTER_KIT] }],
   products: [STARTER_KIT],
-} satisfies PolarCatalogue
+} satisfies Testing["polarCatalogue"]
 
-const EVERY_EVENT_ACKNOWLEDGED = [HTTP_STATUS.OK, HTTP_STATUS.OK, HTTP_STATUS.OK, HTTP_STATUS.OK, HTTP_STATUS.OK]
+const EVERY_EVENT_ACKNOWLEDGED = [HTTP.STATUS.OK, HTTP.STATUS.OK, HTTP.STATUS.OK, HTTP.STATUS.OK, HTTP.STATUS.OK]
 
 const deliver = async ({
   data,
@@ -67,16 +69,17 @@ const deliver = async ({
 
 const buyLicense = async () => {
   const buyer = await signUpAndVerify()
-  const checkout = await startCheckout({ buyer, tier: LICENSE_TIER.CORE })
+  const checkout = await startCheckout({ buyer, tier: LICENSE.TIER.CORE })
   const order = payPolarCheckout({ checkoutId: checkout.id, customFieldData: CONSENT })
-  await deliver({ data: order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })
+  await deliver({ data: order, type: LICENSE.WEBHOOK_EVENTS.onOrderPaid })
   const grant = grantPolarLicenseKey({ order })
-  await deliver({ data: grant, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated })
+  await deliver({ data: grant, type: LICENSE.WEBHOOK_EVENTS.onBenefitGrantCreated })
 
   return { buyer, grant }
 }
 
-const buyStarterKit = (buyer: Buyer): models.Order => createPolarOrder({ externalCustomerId: buyer.userId, productId: STARTER_KIT.id })
+const buyStarterKit = (buyer: Testing["checkoutBuyer"]): models.Order =>
+  createPolarOrder({ externalCustomerId: buyer.userId, productId: STARTER_KIT.id })
 
 const deliverEveryEventOf = async (paid: models.Order): Promise<number[]> => {
   const grant = grantPolarLicenseKey({ order: paid })
@@ -84,15 +87,15 @@ const deliverEveryEventOf = async (paid: models.Order): Promise<number[]> => {
   return [
     await deliver({ data: paid, type: POLAR_WEBHOOK_EVENT.ORDER_CREATED }),
     await deliver({ data: paid, type: POLAR_WEBHOOK_EVENT.ORDER_PAID }),
-    await deliver({ data: grant, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated }),
+    await deliver({ data: grant, type: LICENSE.WEBHOOK_EVENTS.onBenefitGrantCreated }),
     await deliver({ data: refundPolarOrder({ amount: paid.net_amount, orderId: paid.id }), type: POLAR_WEBHOOK_EVENT.ORDER_REFUNDED }),
-    await deliver({ data: revokePolarLicenseKey(grant), type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantRevoked }),
+    await deliver({ data: revokePolarLicenseKey(grant), type: LICENSE.WEBHOOK_EVENTS.onBenefitGrantRevoked }),
   ]
 }
 
-const licencesOf = (buyer: Buyer) => db.select().from(license).where(eq(license.userId, buyer.userId))
+const licencesOf = (buyer: Testing["checkoutBuyer"]) => db.select().from(license).where(eq(license.userId, buyer.userId))
 
-const copyOf = async ({ buyer, orderId }: { readonly buyer: Buyer; readonly orderId: string }) => {
+const copyOf = async ({ buyer, orderId }: { readonly buyer: Testing["checkoutBuyer"]; readonly orderId: Order["select"]["id"] }) => {
   actAs({ buyer })
   const { orders } = await executeQuery(currentOrdersQuery)
 
@@ -101,10 +104,6 @@ const copyOf = async ({ buyer, orderId }: { readonly buyer: Buyer; readonly orde
 
 beforeEach(() => {
   seedPolarCatalogue(STARTER_KIT_CATALOGUE)
-})
-
-afterEach(() => {
-  vi.restoreAllMocks()
 })
 
 describe("orders for other Polar products", () => {
@@ -125,12 +124,12 @@ describe("orders for other Polar products", () => {
 
     actAs({ buyer })
 
-    await expect(executeQuery(upgradePriceQuery({ tier: LICENSE_TIER.COMPLETE }))).resolves.toMatchObject({
-      upgrade: { credit: LICENSE_TEST_PRICES[LICENSE_TIER.CORE] },
+    await expect(executeQuery(upgradePriceQuery({ tier: LICENSE.TIER.COMPLETE }))).resolves.toMatchObject({
+      upgrade: { credit: LICENSE_TEST_PRICES[LICENSE.TIER.CORE] },
     })
     await expect(copyOf({ buyer, orderId: paid.id })).resolves.toMatchObject({
       checkoutId: paid.checkout_id,
-      status: POLAR_ORDER_STATUS.REFUNDED,
+      status: POLAR.ORDER_STATUS.REFUNDED,
     })
   })
 
@@ -147,7 +146,7 @@ describe("orders for other Polar products", () => {
     expect(consoleError).not.toHaveBeenCalled()
     await expect(copyOf({ buyer, orderId: paid.id })).resolves.toMatchObject({
       checkoutId: paid.checkout_id,
-      status: POLAR_ORDER_STATUS.REFUNDED,
+      status: POLAR.ORDER_STATUS.REFUNDED,
     })
   })
 })

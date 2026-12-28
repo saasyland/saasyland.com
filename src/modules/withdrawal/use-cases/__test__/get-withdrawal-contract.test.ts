@@ -1,12 +1,14 @@
 import { eq } from "drizzle-orm"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
-import { FIRST_USE, LICENSE_TIER, REFUND_ELIGIBILITY } from "~/src/modules/license/license.constants"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { REFUND_TERMS } from "~/src/modules/_core/constants/refund-terms"
+import { TIME } from "~/src/modules/_core/constants/time"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import { order } from "~/src/modules/order/order.schema"
 import {
@@ -17,24 +19,23 @@ import {
   seedWithdrawalBuyers,
 } from "~/src/modules/withdrawal/__test__/fixtures/withdrawal"
 import { withdrawalContractQuery } from "~/src/modules/withdrawal/use-cases/get-withdrawal-contract"
-import { WITHDRAWAL_CHANNEL, WITHDRAWAL_ELIGIBILITY } from "~/src/modules/withdrawal/withdrawal.constants"
+import { WITHDRAWAL } from "~/src/modules/withdrawal/withdrawal.constants"
 import { withdrawal } from "~/src/modules/withdrawal/withdrawal.schema"
-
-import { REFUND_TERMS } from "~/src/data/refunds"
+import type { Withdrawal } from "~/src/modules/withdrawal/withdrawal.types"
 
 import { executeQuery } from "~/src/lib/testing/lib/query"
 import { signInAs, signOut } from "~/src/lib/testing/lib/session"
 
 const SERVER_NOW = new Date("2026-11-12T12:00:00.000Z")
-const PERIOD_END = new Date(PURCHASED_AT.getTime() + REFUND_TERMS.WITHDRAWAL_DAYS * MILLISECONDS_PER_DAY)
+const PERIOD_END = new Date(PURCHASED_AT.getTime() + REFUND_TERMS.WITHDRAWAL_DAYS * TIME.MILLISECONDS_PER_DAY)
 
-const statementFor = ({ licenseId, polarOrderId }: { readonly licenseId: string | undefined; readonly polarOrderId: string }) => ({
-  channel: WITHDRAWAL_CHANNEL.ACCOUNT,
-  eligibility: WITHDRAWAL_ELIGIBILITY.REFUNDABLE,
+const statementFor = ({ licenseId, polarOrderId }: Pick<Withdrawal["insert"], "licenseId" | "polarOrderId">) => ({
+  channel: WITHDRAWAL.CHANNEL.ACCOUNT,
+  eligibility: WITHDRAWAL.ELIGIBILITY.REFUNDABLE,
   email: "buyer@example.test",
   id: crypto.randomUUID(),
   licenseId,
-  locale: "en-US" as const,
+  locale: I18N.SUPPORTED_LOCALE.EN_US,
   name: "Ada Buyer",
   polarOrderId,
   reference: WITHDRAWAL_ORDERS.BUYER.invoiceNumber,
@@ -46,24 +47,19 @@ beforeEach(async () => {
   await seedWithdrawalBuyers()
 })
 
-afterEach(() => {
-  vi.useRealTimers()
-  vi.restoreAllMocks()
-})
-
-describe("get-withdrawal-contract", () => {
+describe("getWithdrawalContract", () => {
   it("names the signed-in buyer's active licence by its invoice number, with their details and its terms at the server's time", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER, userId: WITHDRAWAL_USERS.BUYER.id })
+    signInAs({ id: WITHDRAWAL_USERS.BUYER.id, role: AUTH.ROLE.CUSTOMER })
 
     await expect(executeQuery(withdrawalContractQuery)).resolves.toStrictEqual({
       contract: {
-        eligibility: { kind: REFUND_ELIGIBILITY.REFUNDABLE, until: PERIOD_END },
+        eligibility: { kind: LICENSE.REFUND_ELIGIBILITY.REFUNDABLE, until: PERIOD_END },
         email: "test@example.com",
         name: "Test User",
         purchasedAt: PURCHASED_AT,
         receivedAt: undefined,
         reference: WITHDRAWAL_ORDERS.BUYER.invoiceNumber,
-        tier: LICENSE_TIER.COMPLETE,
+        tier: LICENSE.TIER.COMPLETE,
       },
     })
   })
@@ -71,23 +67,23 @@ describe("get-withdrawal-contract", () => {
   it("says that the purchase was used when the buyer opened a paid lesson, and when", async () => {
     const openedAt = new Date("2026-11-11T08:00:00.000Z")
     await db.update(license).set({ lessonOpenedAt: openedAt, openedLessonId: "lesson-1" }).where(eq(license.id, WITHDRAWAL_LICENSES.BUYER))
-    signInAs({ role: ROLE_CODES.CUSTOMER, userId: WITHDRAWAL_USERS.BUYER.id })
+    signInAs({ id: WITHDRAWAL_USERS.BUYER.id, role: AUTH.ROLE.CUSTOMER })
 
     await expect(executeQuery(withdrawalContractQuery)).resolves.toMatchObject({
-      contract: { eligibility: { kind: REFUND_ELIGIBILITY.USED, usedAt: openedAt, via: FIRST_USE.LESSON } },
+      contract: { eligibility: { kind: LICENSE.REFUND_ELIGIBILITY.USED, usedAt: openedAt, via: LICENSE.FIRST_USE.LESSON } },
     })
   })
 
   it("names the licence by its Polar order ID while the site holds no copy of the order", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER, userId: WITHDRAWAL_USERS.NO_CONSENT.id })
+    signInAs({ id: WITHDRAWAL_USERS.NO_CONSENT.id, role: AUTH.ROLE.CUSTOMER })
 
     await expect(executeQuery(withdrawalContractQuery)).resolves.toMatchObject({
-      contract: { eligibility: { kind: REFUND_ELIGIBILITY.STATUTORY_WITHDRAWAL }, reference: WITHDRAWAL_ORDERS.NO_CONSENT.id },
+      contract: { eligibility: { kind: LICENSE.REFUND_ELIGIBILITY.STATUTORY_WITHDRAWAL }, reference: WITHDRAWAL_ORDERS.NO_CONSENT.id },
     })
   })
 
   it("says when the latest statement for the licence's current order arrived, and ignores others", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER, userId: WITHDRAWAL_USERS.BUYER.id })
+    signInAs({ id: WITHDRAWAL_USERS.BUYER.id, role: AUTH.ROLE.CUSTOMER })
     await db
       .insert(withdrawal)
       .values([
@@ -105,11 +101,11 @@ describe("get-withdrawal-contract", () => {
   })
 
   it("has no contract for an account without an active licence", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER, userId: WITHDRAWAL_USERS.REFUNDED.id })
+    signInAs({ id: WITHDRAWAL_USERS.REFUNDED.id, role: AUTH.ROLE.CUSTOMER })
 
     await expect(executeQuery(withdrawalContractQuery)).resolves.toStrictEqual({ contract: undefined })
 
-    signInAs({ role: ROLE_CODES.CUSTOMER, userId: WITHDRAWAL_USERS.VISITOR.id })
+    signInAs({ id: WITHDRAWAL_USERS.VISITOR.id, role: AUTH.ROLE.CUSTOMER })
 
     await expect(executeQuery(withdrawalContractQuery)).resolves.toStrictEqual({ contract: undefined })
   })
@@ -121,7 +117,7 @@ describe("get-withdrawal-contract", () => {
   })
 
   it("keeps the order copy and the licence apart: a copy for another order does not rename the licence", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER, userId: WITHDRAWAL_USERS.BUYER.id })
+    signInAs({ id: WITHDRAWAL_USERS.BUYER.id, role: AUTH.ROLE.CUSTOMER })
     await db.update(license).set({ polarOrderId: "ord_upgrade" }).where(eq(license.id, WITHDRAWAL_LICENSES.BUYER))
 
     await expect(executeQuery(withdrawalContractQuery)).resolves.toMatchObject({ contract: { reference: "ord_upgrade" } })

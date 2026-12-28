@@ -3,16 +3,16 @@ import { env } from "cloudflare:workers"
 import { getRequest } from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
 import { createHash } from "node:crypto"
-import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
-import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
+import { TIME } from "~/src/modules/_core/constants/time"
 import { license } from "~/src/modules/license/license.schema"
 import {
   PURCHASED_AT,
@@ -22,8 +22,9 @@ import {
   seedWithdrawalBuyers,
 } from "~/src/modules/withdrawal/__test__/fixtures/withdrawal"
 import { submitWithdrawalMutation } from "~/src/modules/withdrawal/use-cases/submit-withdrawal"
-import { WITHDRAWAL_CHANNEL, WITHDRAWAL_ELIGIBILITY, WITHDRAWAL_EMAIL_PURPOSE } from "~/src/modules/withdrawal/withdrawal.constants"
+import { WITHDRAWAL } from "~/src/modules/withdrawal/withdrawal.constants"
 import { withdrawal } from "~/src/modules/withdrawal/withdrawal.schema"
+import type { Withdrawal } from "~/src/modules/withdrawal/withdrawal.types"
 
 import { present } from "~/src/lib/testing/lib/present"
 import { executeMutation } from "~/src/lib/testing/lib/query"
@@ -36,7 +37,7 @@ import notificationMessages from "~/messages/en-US/emails.withdrawal-notificatio
 import { APP_URL, CONTACT_EMAIL, NOTIFICATIONS_EMAIL } from "~/src/presentation/branding"
 
 const SERVER_NOW = new Date("2026-11-12T12:00:00.000Z")
-const AFTER_THE_PERIOD = new Date(PURCHASED_AT.getTime() + 15 * MILLISECONDS_PER_DAY)
+const AFTER_THE_PERIOD = new Date(PURCHASED_AT.getTime() + 15 * TIME.MILLISECONDS_PER_DAY)
 const DELIVERED_AT = new Date("2026-11-11T08:00:00.000Z")
 const ORIGIN = "http://127.0.0.1:3000"
 
@@ -44,9 +45,7 @@ const sha256 = (value: string): string => createHash("sha256").update(value).dig
 
 const spaced = (text: string): string => text.replaceAll(/\s+/gu, " ")
 
-const statement = (
-  overrides: Partial<{ email: string; locale: (typeof I18N.SUPPORTED_LOCALES)[number]; name: string; reference: string }> = {},
-) => ({
+const statement = (overrides: Partial<Withdrawal["submitWithdrawal"]> = {}) => ({
   email: "buyer@example.test",
   locale: I18N.DEFAULT_LOCALE,
   name: "Ada Buyer",
@@ -59,7 +58,7 @@ const signedOut = (): void => {
 }
 
 const signedInAs = (userId: string): void => {
-  signInAs({ role: ROLE_CODES.CUSTOMER, userId })
+  signInAs({ id: userId, role: AUTH.ROLE.CUSTOMER })
 }
 
 const storedWithdrawals = () => db.select().from(withdrawal)
@@ -82,7 +81,7 @@ const failResendRequest = (failing: number): void => {
     if (new URL(request.url).origin === resendApi.origin) {
       requests += 1
       if (requests === failing) {
-        return Response.json({ message: "Unavailable", name: "application_error" }, { status: HTTP_STATUS.SERVICE_UNAVAILABLE })
+        return Response.json({ message: "Unavailable", name: "application_error" }, { status: HTTP.STATUS.SERVICE_UNAVAILABLE })
       }
     }
 
@@ -101,25 +100,23 @@ beforeEach(async () => {
   await seedWithdrawalBuyers()
 })
 
-afterEach(() => {
-  vi.useRealTimers()
-  vi.restoreAllMocks()
-})
-
-describe("submit-withdrawal", () => {
+describe("submitWithdrawal", () => {
   it("records a signed-out buyer's statement against their licence and acknowledges it by email with its content and time", async () => {
     signedOut()
 
-    const receipt = await executeMutation({ options: submitWithdrawalMutation, variables: statement({ locale: "pl-PL" }) })
+    const receipt = await executeMutation({
+      options: submitWithdrawalMutation,
+      variables: statement({ locale: I18N.SUPPORTED_LOCALE.PL_PL }),
+    })
 
     const [row] = await storedWithdrawals()
 
     expect(row).toMatchObject({
-      channel: WITHDRAWAL_CHANNEL.PUBLIC,
-      eligibility: WITHDRAWAL_ELIGIBILITY.REFUNDABLE,
+      channel: WITHDRAWAL.CHANNEL.PUBLIC,
+      eligibility: WITHDRAWAL.ELIGIBILITY.REFUNDABLE,
       email: "buyer@example.test",
       licenseId: WITHDRAWAL_LICENSES.BUYER,
-      locale: "pl-PL",
+      locale: I18N.SUPPORTED_LOCALE.PL_PL,
       name: "Ada Buyer",
       polarOrderId: WITHDRAWAL_ORDERS.BUYER.id,
       reference: WITHDRAWAL_ORDERS.BUYER.id,
@@ -138,12 +135,12 @@ describe("submit-withdrawal", () => {
 
     expect(acknowledgement).toMatchObject({
       from: env.RESEND_EMAIL_FROM,
-      idempotencyKey: `${WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_ACKNOWLEDGEMENT}/${sha256(present(row?.id))}`,
+      idempotencyKey: `${WITHDRAWAL.EMAIL_PURPOSE.WITHDRAWAL_ACKNOWLEDGEMENT}/${sha256(present(row?.id))}`,
       replyTo: [CONTACT_EMAIL],
     })
     expect(acknowledgement.html).toContain('lang="pl-PL"')
 
-    for (const value of ["Ada Buyer", WITHDRAWAL_ORDERS.BUYER.id, "buyer@example.test", "UTC"]) {
+    for (const value of ["Ada Buyer", WITHDRAWAL_ORDERS.BUYER.id, "buyer@example.test", I18N.DEFAULT_TIMEZONE]) {
       expect(acknowledgement.text).toContain(value)
     }
   })
@@ -158,7 +155,7 @@ describe("submit-withdrawal", () => {
 
     expect(notification).toMatchObject({
       from: NOTIFICATIONS_EMAIL,
-      idempotencyKey: `${WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_NOTIFICATION}/${sha256(present(row?.id))}`,
+      idempotencyKey: `${WITHDRAWAL.EMAIL_PURPOSE.WITHDRAWAL_NOTIFICATION}/${sha256(present(row?.id))}`,
       replyTo: ["BUYER@example.test"],
       subject: "Withdrawal from Ada Buyer",
     })
@@ -204,9 +201,9 @@ describe("submit-withdrawal", () => {
     const rows = await storedWithdrawals()
 
     expect(rows.map(({ eligibility }) => eligibility)).toStrictEqual([
-      WITHDRAWAL_ELIGIBILITY.USED,
-      WITHDRAWAL_ELIGIBILITY.STATUTORY_WITHDRAWAL,
-      WITHDRAWAL_ELIGIBILITY.EXPIRED,
+      WITHDRAWAL.ELIGIBILITY.USED,
+      WITHDRAWAL.ELIGIBILITY.STATUTORY_WITHDRAWAL,
+      WITHDRAWAL.ELIGIBILITY.EXPIRED,
     ])
   })
 
@@ -225,7 +222,7 @@ describe("submit-withdrawal", () => {
     const [row] = await storedWithdrawals()
 
     expect(row).toMatchObject({
-      eligibility: WITHDRAWAL_ELIGIBILITY.UNMATCHED,
+      eligibility: WITHDRAWAL.ELIGIBILITY.UNMATCHED,
       licenseId: null,
       polarOrderId: null,
       userId: null,
@@ -249,7 +246,7 @@ describe("submit-withdrawal by a signed-in buyer", () => {
 
     await expect(storedWithdrawals()).resolves.toMatchObject([
       {
-        channel: WITHDRAWAL_CHANNEL.ACCOUNT,
+        channel: WITHDRAWAL.CHANNEL.ACCOUNT,
         email: "elsewhere@example.test",
         licenseId: WITHDRAWAL_LICENSES.BUYER,
         userId: WITHDRAWAL_USERS.BUYER.id,
@@ -265,7 +262,7 @@ describe("submit-withdrawal by a signed-in buyer", () => {
     await executeMutation({ options: submitWithdrawalMutation, variables: statement({ email: WITHDRAWAL_USERS.VISITOR.email }) })
 
     await expect(storedWithdrawals()).resolves.toMatchObject([
-      { eligibility: WITHDRAWAL_ELIGIBILITY.UNMATCHED, licenseId: null, userId: WITHDRAWAL_USERS.VISITOR.id },
+      { eligibility: WITHDRAWAL.ELIGIBILITY.UNMATCHED, licenseId: null, userId: WITHDRAWAL_USERS.VISITOR.id },
     ])
   })
 })
@@ -307,16 +304,16 @@ describe("submit-withdrawal delivery", () => {
     signedOut()
     const consoleWarn = vi.spyOn(console, "warn").mockReturnValue()
 
-    for (const client of ["203.0.113.1", "203.0.113.2", "203.0.113.3", "203.0.113.4"]) {
-      vi.mocked(getRequest).mockReturnValue(new Request(`${ORIGIN}/`, { headers: { [IP_ADDRESS_HEADER]: client } }))
+    await Array.fromAsync(["203.0.113.1", "203.0.113.2", "203.0.113.3", "203.0.113.4"], async (client) => {
+      vi.mocked(getRequest).mockReturnValue(new Request(`${ORIGIN}/`, { headers: { [HTTP.HEADER.IP_ADDRESS]: client } }))
       await executeMutation({ options: submitWithdrawalMutation, variables: statement() })
-    }
+    })
 
     await expect(storedWithdrawals()).resolves.toHaveLength(4)
     expect(getSentEmails("buyer@example.test")).toHaveLength(3)
     expect(consoleWarn).toHaveBeenCalledWith({
       event: LOG_EVENT.RATE_LIMIT.RECIPIENT,
-      kind: WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_ACKNOWLEDGEMENT,
+      kind: WITHDRAWAL.EMAIL_PURPOSE.WITHDRAWAL_ACKNOWLEDGEMENT,
     })
   })
 })

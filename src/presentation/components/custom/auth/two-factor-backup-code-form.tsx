@@ -6,15 +6,16 @@ import { Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { AUTH_VALIDATION_PARAMS } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { twoFactorZodSchemas } from "~/src/modules/two-factor/two-factor.zod"
 import { verifyBackupCodeMutation } from "~/src/modules/two-factor/use-cases/verify-backup-code"
 
-import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useAuthRedirect } from "~/src/hooks/auth/use-auth-redirect"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
@@ -87,8 +88,8 @@ export const TwoFactorBackupCodeForm = (): JSX.Element => {
                 <ValidationFieldError
                   id="two-factor-backup-code-error"
                   message={fieldErrorMessage(field.state.meta.errors)}
-                  namespace="auth.validations"
-                  params={AUTH_VALIDATION_PARAMS}
+                  namespace={NAMESPACES.AUTH.VALIDATIONS}
+                  values={AUTH.LIMITS}
                 />
               )}
             </Field>

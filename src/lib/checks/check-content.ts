@@ -3,18 +3,21 @@ import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { join, relative } from "node:path"
 import process from "node:process"
 import { isDeepStrictEqual } from "node:util"
-import * as zod from "zod"
+import type * as zod from "zod"
 
 import { appHostsForMode } from "~/src/integrations/cloudflare-workers/workers.hosts"
 import { postMdxProblems } from "~/src/integrations/fumadocs/fumadocs.blog-mdx"
-import { CHANGELOG_DIRECTORY, ENTRY_KEY } from "~/src/integrations/fumadocs/fumadocs.constants"
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { FUMADOCS } from "~/src/integrations/fumadocs/fumadocs.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { canonicalizePathname, deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
-import { ROUTE_PATHS } from "~/src/modules/_core/constants/route-paths"
-
-import { BLOG_TAG } from "~/src/data/blog"
+import { BLOG } from "~/src/modules/_core/constants/blog"
+import { CHECKS } from "~/src/modules/_core/constants/checks"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
+import type { Translations } from "~/src/modules/_core/types/translations"
+import { routePaths } from "~/src/modules/_core/utils/route-paths"
+import { checksZodSchemas } from "~/src/modules/_core/zod/checks"
 
 import { entryItems, pullRequestOf } from "~/src/lib/build/changelog"
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
@@ -22,7 +25,7 @@ import { runProgram } from "~/src/lib/programs/executables"
 import { reportProblems } from "~/src/lib/programs/report-problems"
 import { buildTitle, sharedSnippetProblems, snippetLengthProblems, untranslatedSnippetProblems } from "~/src/lib/seo/seo"
 import { formOfAddressProblems } from "~/src/lib/translations/forms-of-address"
-import { type TagGrammar, jsxTags, textOutsideJsxTags } from "~/src/lib/translations/jsx-tags"
+import { jsxTags, textOutsideJsxTags } from "~/src/lib/translations/jsx-tags"
 import { noBreakSpaceProblems, percentSpaceProblems, productNameSpaceProblems } from "~/src/lib/translations/no-break-spaces"
 import { packageVersionProblems } from "~/src/lib/translations/package-versions"
 
@@ -36,7 +39,7 @@ const SOURCE_META_SUFFIX = `.${I18N.DEFAULT_LOCALE}.json`
 const TRANSLATED_FIELDS = ["title", "description", "excerpt", "metaTitle", "metaDescription", "imageAlt", "unreleased"]
 const TITLE_FIELDS = ["title", "metaTitle"]
 const DATE_FIELDS = ["date", "updated"] as const
-const CHANGELOG_PREFIX = `${relative(CONTENT_DIR, CHANGELOG_DIRECTORY)}/`
+const CHANGELOG_PREFIX = `${relative(CONTENT_DIR, FUMADOCS.CHANGELOG.DIRECTORY)}/`
 
 const CODE_BLOCK_PATTERN = /^(?<fence>`{3,}(?!`)|~{3,}(?!~))[^\n]*\n[\s\S]*?^\k<fence>[^\S\n]*$/gmu
 const TRANSLATION_MARKER_PATTERN = /ZXQ\d+QXZ|<ph\d+|▁|\{"translation":/u
@@ -45,7 +48,7 @@ const BRACE_PATTERN = /[{}]/u
 const QUOTED_SOURCE_PATTERN = /^(?<fence>`{3,}(?!`))[^\n]*\btitle="(?<path>[^"]+)"[^\n]*\n(?<code>[\s\S]*?)^\k<fence>[^\S\n]*$/gmu
 const TABLE_ROW_PATTERN = /^\|(?<cells>.*)\|[ \t]*$/gmu
 const INLINE_CODE_PATTERN = /`(?<code>[^`\n]+)`/gu
-const COMPONENT_TAG: TagGrammar = { attribute: /\s+[A-Za-z-]+(?:=(?:"[^"]*"|\{[^}]*\}))?/uy, opening: /<[A-Z][A-Za-z]*/uy }
+const COMPONENT_TAG: Translations["tagGrammar"] = { attribute: /\s+[A-Za-z-]+(?:=(?:"[^"]*"|\{[^}]*\}))?/uy, opening: /<[A-Z][A-Za-z]*/uy }
 const STRING_PROP_PATTERN = /(?<![A-Za-z-])(?<name>[A-Za-z-]+)="[^"]*"/gu
 const LINK_PATTERN = /\]\((?<href>[^)#\s]+)/gu
 const BARE_URL_PATTERN = /(?<!\]\()(?<!["'=[])https?:\/\/[^\s<]+/gu
@@ -64,27 +67,9 @@ const LINE_BREAK_PATTERN = /(?<![ \t])[ \t]*\n[ \t]*/gu
 const NAVIGATION_SEPARATOR_PATTERN = /^---.+---$/u
 const NAVIGATION_SEPARATOR = "---"
 
-const frontmatterSchema = zod.record(zod.string(), zod.unknown())
-const packageSchema = zod.object({ scripts: zod.record(zod.string(), zod.string()) })
-const metaSchema = zod.object({ pages: zod.array(zod.string()).default([]) })
-const datesSchema = zod.object({ date: zod.string().optional(), updated: zod.string().optional() })
-const snippetSchema = zod.object({
-  description: zod.string().optional(),
-  metaDescription: zod.string().optional(),
-  metaTitle: zod.string().optional(),
-  tags: zod.array(zod.string()).default([]),
-  title: zod.string(),
-})
-const codeGroupsSchema = zod.object({ code: zod.string() })
-const propGroupsSchema = zod.object({ name: zod.string() })
-const linkGroupsSchema = zod.object({ href: zod.string() })
-const pathGroupsSchema = zod.object({ path: zod.string() })
-const rowGroupsSchema = zod.object({ cells: zod.string() })
-const quotedSourceGroupsSchema = zod.object({ code: zod.string(), path: zod.string() })
-
 interface Translation {
   readonly label: string
-  readonly locale: SupportedLocale
+  readonly locale: I18n["locale"]
   readonly source: string
   readonly target: string
 }
@@ -100,11 +85,11 @@ const codeBlocks = (source: string): string[] =>
 const readFrontmatter = (source: string): Record<string, unknown> => {
   const { data, matter } = frontmatter(source)
 
-  if (matter === "") {
+  if (matter.length === 0) {
     throw new Error("Missing MDX frontmatter")
   }
 
-  return frontmatterSchema.parse(data)
+  return checksZodSchemas.frontmatter.parse(data)
 }
 
 const proseOf = (source: string): string => frontmatter(source).content.replaceAll(CODE_BLOCK_PATTERN, "")
@@ -120,16 +105,16 @@ const proseParagraphs = (source: string): string[] =>
     .filter((paragraph) => !/^(?:import |export |<)/u.test(paragraph) && isEnglishProse(paragraph))
 
 const packageManifest: unknown = JSON.parse(readFileSync("package.json", "utf8"))
-const packageScripts = new Set(Object.keys(packageSchema.parse(packageManifest).scripts))
-const appHosts = new Set(Object.values(ENVIRONMENT).flatMap((mode) => appHostsForMode(mode)))
+const packageScripts = new Set(Object.keys(checksZodSchemas.packageManifest.parse(packageManifest).scripts))
+const appHosts = new Set(Object.values(ENVIRONMENT.NAME).flatMap((mode) => appHostsForMode(mode)))
 const inlineCode = (text: string): string[] =>
-  [...text.matchAll(INLINE_CODE_PATTERN)].map(({ groups }) => codeGroupsSchema.parse(groups).code)
+  [...text.matchAll(INLINE_CODE_PATTERN)].map(({ groups }) => checksZodSchemas.code.parse(groups).code)
 
 const proseWithoutCode = (source: string): string => proseOf(source).replaceAll(INLINE_CODE_PATTERN, "")
 
 const untranslatedProps = (props: string): string[] =>
   [...props.matchAll(STRING_PROP_PATTERN)]
-    .filter(({ groups }) => !TRANSLATED_FIELDS.includes(propGroupsSchema.parse(groups).name))
+    .filter(({ groups }) => !TRANSLATED_FIELDS.includes(checksZodSchemas.name.parse(groups).name))
     .map(([prop]) => prop)
     .toSorted(codeUnitOrder)
 
@@ -139,17 +124,14 @@ const componentsOf = (source: string): string[] =>
   )
 
 const linksOf = (source: string): string[] =>
-  [...proseWithoutCode(source).matchAll(LINK_PATTERN)].map(({ groups }) => linkGroupsSchema.parse(groups).href)
+  [...proseWithoutCode(source).matchAll(LINK_PATTERN)].map(({ groups }) => checksZodSchemas.linkGroups.parse(groups).href)
 
-const canonicalPath = (path: string): string => {
-  const kept = path.replace(REDIRECTED_ENDING_PATTERN, "")
-
-  return deLocalizePathname(canonicalizePathname(kept === "" ? "/" : kept))
-}
+const canonicalPath = (path: string): string =>
+  deLocalizePathname(canonicalizePathname(path.replace(REDIRECTED_ENDING_PATTERN, "").replace(/^$/u, "/")))
 
 const linkProblems = ({ label, target }: Translation): string[] => {
   const paths = new Set(
-    [...proseWithoutCode(target).matchAll(INTERNAL_LINK_PATTERN)].map(({ groups }) => pathGroupsSchema.parse(groups).path),
+    [...proseWithoutCode(target).matchAll(INTERNAL_LINK_PATTERN)].map(({ groups }) => checksZodSchemas.pathGroups.parse(groups).path),
   )
 
   return [...paths]
@@ -169,7 +151,7 @@ const bareUrlProblems = ({ label, target }: Translation): string[] =>
 
 const tableRows = (source: string): string[][] =>
   [...source.matchAll(TABLE_ROW_PATTERN)].map(({ groups }) =>
-    rowGroupsSchema
+    checksZodSchemas.rowGroups
       .parse(groups)
       .cells.split("|")
       .map((cell) => cell.trim()),
@@ -180,12 +162,12 @@ const firstColumnCode = (source: string): Set<string> => new Set(tableRows(sourc
 const undocumented = ({ documented, expected, label }: { documented: Set<string>; expected: Set<string>; label: string }): string[] =>
   [...expected].filter((name) => !documented.has(name)).map((name) => `${label} does not list ${name}`)
 
-const isExcerpt = ({ code, path }: zod.infer<typeof quotedSourceGroupsSchema>): boolean =>
+const isExcerpt = ({ code, path }: zod.infer<typeof checksZodSchemas.quotedSourceGroups>): boolean =>
   existsSync(path) && readFileSync(path, "utf8").includes(code)
 
 const quotedSourceProblems = ({ label, target }: Translation): string[] =>
   [...target.matchAll(QUOTED_SOURCE_PATTERN)]
-    .map(({ groups }) => quotedSourceGroupsSchema.parse(groups))
+    .map(({ groups }) => checksZodSchemas.quotedSourceGroups.parse(groups))
     .filter((quote) => !isExcerpt(quote))
     .map(({ path }) => `A code block in ${label} is not an excerpt of ${path}`)
 
@@ -200,14 +182,14 @@ const isDocumentedRoute = ({ documented, name }: { readonly documented: Readonly
 const undocumentedRoutes = ({ label, target }: Pick<Translation, "label" | "target">): string[] => {
   const documented = new Set(inlineCode(target).map((code) => code.replace(ROUTES_PREFIX, "")))
 
-  return [...ROUTE_PATHS.keys()].filter((name) => !isDocumentedRoute({ documented, name })).map((name) => `${label} does not list ${name}`)
+  return [...routePaths().keys()].filter((name) => !isDocumentedRoute({ documented, name })).map((name) => `${label} does not list ${name}`)
 }
 
 const routeProblems = ({ label, target }: Translation): string[] => [
   ...tableRows(target).flatMap(([pathCell = "", constantCell = ""]) => {
     const [path] = inlineCode(pathCell)
     const [constant = ""] = inlineCode(constantCell)
-    const route = ROUTE_PATHS.get(constant)
+    const route = routePaths().get(constant)
 
     if (route && path !== route && path !== `${route}${ROUTE_WILDCARD}`) {
       return [`${label} lists ${path} for ROUTES.${constant}, which is ${route}`]
@@ -288,8 +270,8 @@ const dateOf = ({ field, value }: { readonly field: string; readonly value: stri
   typeof value === "string" ? `${field} ${value}` : `no ${field}`
 
 const dateProblems = ({ label, source, target }: Translation): string[] => {
-  const expected = datesSchema.parse(readFrontmatter(source))
-  const found = datesSchema.parse(readFrontmatter(target))
+  const expected = checksZodSchemas.dates.parse(readFrontmatter(source))
+  const found = checksZodSchemas.dates.parse(readFrontmatter(target))
 
   return DATE_FIELDS.filter((field) => found[field] !== expected[field]).map(
     (field) =>
@@ -300,7 +282,7 @@ const dateProblems = ({ label, source, target }: Translation): string[] => {
 const titleProblems = ({ label, target }: Translation): string[] => {
   const { title } = readFrontmatter(target)
 
-  return typeof title === "string" && title.trim() !== "" ? [] : [`Missing title in ${label}`]
+  return typeof title === "string" && Boolean(title.trim()) ? [] : [`Missing title in ${label}`]
 }
 
 const productNameProblems = ({ label, target }: Translation): string[] => {
@@ -318,7 +300,7 @@ const ENTRY_ITEM = /^- \S/u
 const entryKeyProblems = ({ label, locale }: Translation): string[] => {
   const key = label.slice(CHANGELOG_PREFIX.length, -`.${locale}.mdx`.length)
 
-  return ENTRY_KEY.test(key) ? [] : [`${label} is named after neither a pull request number nor a full commit hash`]
+  return FUMADOCS.ENTRY_KEY.test(key) ? [] : [`${label} is named after neither a pull request number nor a full commit hash`]
 }
 
 const entryItemProblems = ({ label, target }: Translation): string[] => {
@@ -350,16 +332,21 @@ const spaceProblems = ({ label, locale, target }: Translation): string[] => {
   return [...noBreakSpaceProblems({ locale, text }), ...percentSpaceProblems({ locale, text })].map((problem) => `${label} ${problem}`)
 }
 
-const hasSearchSnippet = ({ label, post }: { readonly label: string; readonly post: zod.infer<typeof snippetSchema> }): boolean =>
-  label.startsWith(DOCS_PREFIX) || (label.startsWith(BLOG_PREFIX) && post.tags.includes(BLOG_TAG.COMPARISON))
+const hasSearchSnippet = ({
+  label,
+  post,
+}: {
+  readonly label: string
+  readonly post: zod.infer<typeof checksZodSchemas.snippet>
+}): boolean => label.startsWith(DOCS_PREFIX) || (label.startsWith(BLOG_PREFIX) && post.tags.includes(BLOG.TAG.COMPARISON))
 
 const searchSnippetOf = ({ label, locale, target }: Pick<Translation, "label" | "locale" | "target">) => {
-  const post = snippetSchema.parse(readFrontmatter(target))
+  const post = checksZodSchemas.snippet.parse(readFrontmatter(target))
 
   return {
     post,
     snippet: {
-      description: post.metaDescription ?? post.description ?? "",
+      description: post.metaDescription ?? post.description,
       label,
       locale,
       title: buildTitle({ locale, title: post.metaTitle ?? post.title }),
@@ -439,23 +426,26 @@ export const postCodeProblems = ({ label, target }: Pick<Translation, "label" | 
 
 const postProblems = (root: string): string[] =>
   listFiles(join(root, CONTENT_DIR, BLOG_PREFIX))
-    .filter((path) => path.endsWith(".mdx"))
+    .filter((path) => path.endsWith(FUMADOCS.MDX_EXTENSION))
     .flatMap((path) => postCodeProblems({ label: relative(join(root, CONTENT_DIR), path), target: readFileSync(path, "utf8") }))
 
 const navigationSlugs = (meta: string): string[] =>
-  metaSchema.parse(JSON.parse(meta)).pages.map((page) => (NAVIGATION_SEPARATOR_PATTERN.test(page) ? NAVIGATION_SEPARATOR : page))
+  checksZodSchemas.meta.parse(JSON.parse(meta)).pages.map((page) => (NAVIGATION_SEPARATOR_PATTERN.test(page) ? NAVIGATION_SEPARATOR : page))
 
 export const metaProblems = ({ label, source, target }: Translation): string[] =>
   isDeepStrictEqual(navigationSlugs(source), navigationSlugs(target)) ? [] : [`Changed navigation slugs in ${label}`]
 
-interface SourcePage {
-  readonly locale: SupportedLocale
+const translationProblems = ({
+  locale,
+  root,
+  source,
+  sourcePath,
+}: {
+  readonly locale: I18n["locale"]
   readonly root: string
   readonly source: string
   readonly sourcePath: string
-}
-
-const translationProblems = ({ locale, root, source, sourcePath }: SourcePage): string[] => {
+}): string[] => {
   const isMdx = sourcePath.endsWith(SOURCE_MDX_SUFFIX)
   const suffix = isMdx ? SOURCE_MDX_SUFFIX : SOURCE_META_SUFFIX
   const targetPath = `${sourcePath.slice(0, -suffix.length)}.${locale}.${isMdx ? "mdx" : "json"}`
@@ -503,18 +493,18 @@ const docsTranslations = (root: string): Translation[] =>
 export const pullRequestEntryProblems = ({ ref, root = process.cwd() }: { ref: string; root?: string }): string[] => {
   const pullRequest = pullRequestOf(ref)
 
-  if (pullRequest && !existsSync(join(root, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
-    return [`Pull request #${pullRequest} has no changelog entry: add ${CHANGELOG_DIRECTORY}/${pullRequest}.<locale>.mdx in every locale`]
+  if (pullRequest && !existsSync(join(root, FUMADOCS.CHANGELOG.DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
+    return [
+      `Pull request #${pullRequest} has no changelog entry: add ${FUMADOCS.CHANGELOG.DIRECTORY}/${pullRequest}.<locale>.mdx in every locale`,
+    ]
   }
 
   return []
 }
 
-export const CONTENT_PASSED = `✅ Content files, navigation, code examples, inline code, components, links and tables match across ${I18N.SUPPORTED_LOCALES.length} locales, the docs quote the code's own values, no blog post runs code, no title or metaTitle breaks a product name, and every exact version in the docs, blog and changelog follows its package.`
-
 export const checkContent = (root = process.cwd()): void => {
   reportProblems({
-    passed: CONTENT_PASSED,
+    passed: CHECKS.PASSED.CONTENT,
     problems: [
       ...sourcePages(root).flatMap((page) => pageProblems({ page, root })),
       ...postProblems(root),

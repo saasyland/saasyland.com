@@ -1,70 +1,53 @@
 import type { JSX } from "react"
 
-import { createFileRoute, isNotFound, notFound } from "@tanstack/react-router"
-import { createTranslator } from "use-intl"
+import { createFileRoute, notFound } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 import { loadBlogIndex } from "virtual:content-indexes"
-import * as zod from "zod"
 
 import { MotionProvider } from "~/src/providers/motion-provider"
 
 import { toBlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
-import { loadNamespace, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { OPEN_GRAPH_TYPE } from "~/src/modules/_core/constants/seo"
+import { SEO } from "~/src/modules/_core/constants/seo"
+import { blogZodSchemas } from "~/src/modules/_core/zod/blog"
 
-import { BLOG_AUTHOR, BLOG_AUTHORS } from "~/src/data/blog"
+import { useBlogAuthor } from "~/src/hooks/blog/use-blog-author"
 
-import { blogAuthorPath } from "~/src/lib/blog/blog-archive"
-import { buildAuthorStructuredData } from "~/src/lib/blog/blog-seo"
-import { notFoundHead } from "~/src/lib/seo/not-found"
-import { buildPageHead } from "~/src/lib/seo/seo"
+import { pageHead } from "~/src/lib/seo/page-head"
 
 import { AuthorLinks } from "~/src/presentation/components/custom/blog/author-links"
 import { AuthorPending } from "~/src/presentation/components/custom/blog/author-pending"
 import { AuthorPhoto } from "~/src/presentation/components/custom/blog/author-photo"
+import { AuthorStructuredData } from "~/src/presentation/components/custom/blog/author-structured-data"
 import { BackToBlogLink } from "~/src/presentation/components/custom/blog/back-to-blog-link"
 import { PostRow } from "~/src/presentation/components/custom/blog/post-row"
-import { StructuredData } from "~/src/presentation/components/custom/document/structured-data"
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
-
-import type blogMessages from "~/messages/en-US/pages.blog.json"
-import { APP_URL } from "~/src/presentation/branding"
 
 const POSTS_TITLE_ID = "author-posts"
 
 const AuthorPage = (): JSX.Element => {
-  const t = useTranslations("pages.blog")
+  const t = useTranslations("pages")
 
-  const { author, locale, posts } = Route.useLoaderData()
-  const { name } = BLOG_AUTHORS[author]
-  const role = t(`authors.${author}.role`)
-  const bio = t(`authors.${author}.bio`)
-  const structuredData = buildAuthorStructuredData({
-    author,
-    authorRole: role,
-    baseUrl: APP_URL,
-    blogTitle: t("metadata.title"),
-    description: bio,
-    locale,
-  })
+  const { posts } = Route.useLoaderData()
+  const { bio, name, role } = useBlogAuthor()
 
   return (
     <section className="relative">
-      <StructuredData data={structuredData} />
+      <AuthorStructuredData />
       <div className="mx-auto w-full max-w-site px-6 py-section md:px-10 md:py-28">
         <BackToBlogLink />
 
         <div className="mt-10 flex flex-col gap-8 md:flex-row md:items-start md:gap-12">
-          <AuthorPhoto author={author} className="size-28 md:size-36" isPriority sizes="(min-width: 48rem) 9rem, 7rem" />
+          <AuthorPhoto className="size-28 md:size-36" isPriority sizes="(min-width: 48rem) 9rem, 7rem" />
           <div className="min-w-0">
-            <p className="text-label text-muted-foreground uppercase">{t("author.label")}</p>
+            <p className="text-label text-muted-foreground uppercase">{t("authors.label")}</p>
             <h1 className="mt-3 text-display-gate text-balance text-foreground">{name}</h1>
             <p className="mt-4 text-statement text-pretty text-foreground">{role}</p>
             <p className="mt-5 max-w-[62ch] text-lead text-pretty text-muted-foreground">{bio}</p>
             <div className="mt-6 -ml-1.5">
-              <AuthorLinks author={author} />
+              <AuthorLinks />
             </div>
           </div>
         </div>
@@ -72,9 +55,9 @@ const AuthorPage = (): JSX.Element => {
         <section aria-labelledby={POSTS_TITLE_ID} className="mt-20 border-t border-border pt-16 md:mt-28 md:pt-20">
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
             <h2 className="text-headline-support text-balance text-foreground" id={POSTS_TITLE_ID}>
-              {t("author.posts", { name })}
+              {t("authors.posts", { name })}
             </h2>
-            <p className="text-spec text-muted-foreground tabular-nums">{t("archive.count", { count: posts.length })}</p>
+            <p className="text-spec text-muted-foreground tabular-nums">{t("blog.archive.count", { count: posts.length })}</p>
           </div>
           <MotionProvider>
             <HighlightGroup className="-mx-4 mt-10 divide-y divide-border border-y border-border md:-mx-6" name="author-highlight">
@@ -85,62 +68,33 @@ const AuthorPage = (): JSX.Element => {
           </MotionProvider>
         </section>
 
-        <p className="mt-10 text-body-sm text-muted-foreground">{t("author.disclaimer")}</p>
+        <p className="mt-10 text-body-sm text-muted-foreground">{t("authors.disclaimer")}</p>
       </div>
     </section>
   )
 }
 
-const NAMESPACE = "pages.blog"
-
-const authorSchema = zod.enum(BLOG_AUTHOR)
-
 export const Route = createFileRoute("/_site/_marketing/authors/$author")({
   component: AuthorPage,
 
-  loader: async ({ context, params }) => {
-    const locale = getCurrentLocale()
-    const author = authorSchema.safeParse(params.author)
+  loader: async ({ params }) => {
+    const author = blogZodSchemas.author.safeParse(params.author).data
 
-    if (author.success) {
-      const [messages, index] = await Promise.all([
-        loadNamespace<typeof blogMessages>({ locale, namespace: NAMESPACE }),
-        loadBlogIndex(locale),
-        preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      ])
-
-      const t = createTranslator({
-        locale,
-        messages: { pages: { blog: messages } },
-        namespace: NAMESPACE,
-      })
+    if (author) {
+      const locale = getCurrentLocale()
+      const posts = await loadBlogIndex(locale)
 
       return {
-        author: author.data,
-        description: t(`authors.${author.data}.description`),
-        locale,
-        posts: (Object.groupBy(index, (post) => post.author)[author.data] ?? []).map((post) => toBlogPostSummary({ locale, post })),
-        title: t("author.metaTitle", { name: BLOG_AUTHORS[author.data].name }),
+        author,
+        metadata: { type: SEO.OPEN_GRAPH_TYPE.PROFILE },
+        posts: posts.filter((post) => post.author === params.author).map((post) => toBlogPostSummary({ locale, post })),
       }
     }
 
     throw notFound()
   },
 
-  head: async ({ loaderData, match }) => {
-    if (isNotFound(match.error) || !loaderData) {
-      return notFoundHead(getCurrentLocale())
-    }
-
-    return buildPageHead({
-      description: loaderData.description,
-      locale: loaderData.locale,
-      pathname: blogAuthorPath(loaderData.author),
-      title: loaderData.title,
-      type: OPEN_GRAPH_TYPE.PROFILE,
-    })
-  },
-
+  head: pageHead,
   pendingComponent: AuthorPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.AUTHORS, sharedNamespaces: [NAMESPACES.PAGES.BLOG] },
 })

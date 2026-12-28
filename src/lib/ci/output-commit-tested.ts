@@ -1,15 +1,13 @@
 import process from "node:process"
-import * as zod from "zod"
 
-import { commitHashSchema, isTested, readCommitChecks, testedReport } from "~/src/lib/ci/commit-checks"
+import { ciZodSchemas } from "~/src/modules/_core/zod/ci"
+
+import { isTested, readCommitChecks, testedReport } from "~/src/lib/ci/commit-checks"
 import { runProgramAsync, scriptArguments } from "~/src/lib/programs/executables"
 
-const argumentsSchema = zod.tuple([commitHashSchema])
-const environmentSchema = zod.object({ GITHUB_REPOSITORY: zod.string().min(1) })
-
 export const outputCommitTested = async (): Promise<void> => {
-  const [commit] = argumentsSchema.parse(scriptArguments())
-  const { GITHUB_REPOSITORY } = environmentSchema.parse(process.env)
+  const [commit] = ciZodSchemas.outputCommitTestedArguments.parse(scriptArguments())
+  const { GITHUB_REPOSITORY } = ciZodSchemas.repositoryEnvironment.parse(process.env)
   const checks = await readCommitChecks({ commit, repository: GITHUB_REPOSITORY })
 
   process.stderr.write(`${testedReport(checks)}\n`)

@@ -5,8 +5,10 @@ import { count, eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { NEWSLETTER_STATUS, NEWSLETTER_SUBSCRIBER_QUERY_KEYS } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
+
+import { totalOf } from "~/src/lib/collections/total"
 
 export const getNewsletterSubscribers = createServerFn({ method: "GET" })
   .middleware([authorized({ newsletter: ["read"] })])
@@ -14,12 +16,12 @@ export const getNewsletterSubscribers = createServerFn({ method: "GET" })
     const totals = await db
       .select({ total: count() })
       .from(newsletterSubscriber)
-      .where(eq(newsletterSubscriber.status, NEWSLETTER_STATUS.SUBSCRIBED))
+      .where(eq(newsletterSubscriber.status, NEWSLETTER_SUBSCRIBER.STATUS.SUBSCRIBED))
 
-    return { total: totals.reduce((sum, row) => sum + row.total, 0) }
+    return { total: totalOf({ rows: totals, value: (row) => row.total }) }
   })
 
 export const newsletterSubscribersQuery = queryOptions({
   queryFn: () => getNewsletterSubscribers(),
-  queryKey: NEWSLETTER_SUBSCRIBER_QUERY_KEYS.SUBSCRIBERS,
+  queryKey: NEWSLETTER_SUBSCRIBER.QUERY_KEYS.SUBSCRIBERS,
 })

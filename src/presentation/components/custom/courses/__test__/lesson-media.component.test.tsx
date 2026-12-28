@@ -9,17 +9,18 @@ import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { LESSON_ACCESS, LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import { locateLesson } from "~/src/modules/lesson/lesson.utils"
 import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-playback"
 import type { Video } from "~/src/modules/video/video.types"
 
-import { COURSE_SLUG, page } from "~/src/routes/__test__/fixtures/course-pages"
+import { COURSE_SLUG, page } from "~/src/routes/__test__/data/course-pages"
 
-import { renderWithRouter } from "~/src/lib/testing/lib/render"
+import { renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { KeyMoments } from "~/src/presentation/components/custom/courses/key-moments"
 import { LessonMedia } from "~/src/presentation/components/custom/courses/lesson-media"
@@ -37,7 +38,7 @@ const scrollIntoView = vi.hoisted(() => vi.fn<(options?: boolean | ScrollIntoVie
 const lessonPage = vi.hoisted(() => vi.fn<() => Lesson["page"]>())
 const createTrack = vi.hoisted(() => vi.fn<typeof useCreateTextTrack>())
 
-vi.mock(import("~/src/hooks/use-lesson-page"), () => ({ useLessonPage: lessonPage }))
+vi.mock(import("~/src/hooks/courses/use-lesson-page"), () => ({ useLessonPage: lessonPage }))
 
 vi.mock(import("@videojs/react/video"), { spy: true })
 
@@ -64,8 +65,8 @@ const BASE = "/media/a.b/video"
 
 const PLAYBACK: Video["playback"] = {
   captions: [
-    { locale: "en-US", src: `${BASE}/captions/en-US.vtt` },
-    { locale: "pl-PL", src: `${BASE}/captions/pl-PL.vtt` },
+    { locale: I18N.SUPPORTED_LOCALE.EN_US, src: `${BASE}/captions/en-US.vtt` },
+    { locale: I18N.SUPPORTED_LOCALE.PL_PL, src: `${BASE}/captions/pl-PL.vtt` },
   ],
   poster: `${BASE}/poster.webp`,
   posterSmall: `${BASE}/poster-960.webp`,
@@ -78,8 +79,8 @@ const MOMENTS = [
   { label: "One table", seconds: 3725 },
 ]
 
-const LESSON: Lesson["detail"] = {
-  access: LESSON_ACCESS.PREVIEW,
+const VIDEO_LESSON: Lesson["detail"] = {
+  access: LESSON.ACCESS.PREVIEW,
   attachments: [],
   captionLocales: [],
   captioned: true,
@@ -87,7 +88,7 @@ const LESSON: Lesson["detail"] = {
   completed: false,
   description: "",
   durationMs: 125_000,
-  format: LESSON_FORMAT.VIDEO,
+  format: LESSON.FORMAT.VIDEO,
   id: "lesson",
   keyMoments: MOMENTS,
   locked: false,
@@ -106,7 +107,7 @@ const TRANSCRIPT_HEIGHT = 384
 const CUE_SCROLL_TOP = 112
 
 const showLesson = (overrides: Partial<Lesson["detail"]> = {}): void => {
-  const lesson = { ...LESSON, ...overrides }
+  const lesson = { ...VIDEO_LESSON, ...overrides }
   const lessons = [lesson]
 
   lessonPage.mockReturnValue({
@@ -131,7 +132,7 @@ const render = ({
   playback = PLAYBACK,
   ui,
 }: {
-  readonly locale?: SupportedLocale
+  readonly locale?: I18n["locale"]
   readonly playback?: Video["playback"]
   readonly ui: ReactNode
 }) => {
@@ -141,7 +142,7 @@ const render = ({
   return renderWithRouter({
     queryClient,
     ui: (
-      <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone="UTC">
+      <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone={I18N.DEFAULT_TIMEZONE}>
         {ui}
       </IntlProvider>
     ),
@@ -164,14 +165,12 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  cleanup()
-  vi.clearAllMocks()
   playerProps.clear()
   container.clear()
   cues.clear()
 })
 
-describe("LessonMedia", () => {
+describe(LessonMedia, () => {
   it("gives the player the lesson's title and the poster of a lesson that plays", () => {
     render({
       ui: (
@@ -199,7 +198,7 @@ describe("LessonMedia", () => {
   })
 })
 
-describe("KeyMoments", () => {
+describe(KeyMoments, () => {
   it("seeks to a key moment, plays from there and adds the moments as chapters", async () => {
     const user = userEvent.setup({ delay: null })
     render({ ui: <KeyMoments /> })
@@ -250,20 +249,20 @@ describe("KeyMoments", () => {
   })
 })
 
-describe("LessonTranscript", () => {
+describe(LessonTranscript, () => {
   it("reads the captions in the page's language, marks the line playing now and seeks to a line", async () => {
     const user = userEvent.setup({ delay: null })
     cues.set("all", CUES)
     cues.set("active", [SECOND_CUE])
-    render({ locale: "pl-PL", ui: <LessonTranscript /> })
+    render({ locale: I18N.SUPPORTED_LOCALE.PL_PL, ui: <LessonTranscript /> })
 
     const transcript = screen.getByRole("list")
 
-    expect(transcript).toHaveAttribute("lang", "pl-PL")
+    expect(transcript).toHaveAttribute("lang", I18N.SUPPORTED_LOCALE.PL_PL)
     expect(createTrack).toHaveBeenCalledWith({
       kind: "metadata",
       label: "transcript",
-      language: "pl-PL",
+      language: I18N.SUPPORTED_LOCALE.PL_PL,
       src: `${BASE}/captions/pl-PL.vtt`,
     })
     expect(screen.getByRole("button", { name: "1:01 Open the modules folder." })).toHaveAttribute("aria-current", "true")
@@ -296,19 +295,19 @@ describe("LessonTranscript", () => {
 
   it("falls back to the English captions, then to the first ones", () => {
     cues.set("all", CUES)
-    render({ locale: "de-DE", ui: <LessonTranscript /> })
+    render({ locale: I18N.SUPPORTED_LOCALE.DE_DE, ui: <LessonTranscript /> })
 
-    expect(createTrack).toHaveBeenLastCalledWith(expect.objectContaining({ language: "en-US" }))
+    expect(createTrack).toHaveBeenLastCalledWith(expect.objectContaining({ language: I18N.SUPPORTED_LOCALE.EN_US }))
     expect(new Set(screen.getAllByRole("button").map((button) => button.getAttribute("aria-current")))).toStrictEqual(new Set(["false"]))
 
     cleanup()
     render({
-      locale: "de-DE",
+      locale: I18N.SUPPORTED_LOCALE.DE_DE,
       playback: { ...PLAYBACK, captions: PLAYBACK.captions.slice(1) },
       ui: <LessonTranscript />,
     })
 
-    expect(createTrack).toHaveBeenLastCalledWith(expect.objectContaining({ language: "pl-PL" }))
+    expect(createTrack).toHaveBeenLastCalledWith(expect.objectContaining({ language: I18N.SUPPORTED_LOCALE.PL_PL }))
   })
 
   it("holds the transcript's place while its lines load, and says nothing when the video has no captions", () => {

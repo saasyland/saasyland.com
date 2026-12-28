@@ -7,7 +7,7 @@ import { Button } from "react-aria-components"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { useLessonPage } from "~/src/hooks/use-lesson-page"
+import { useLessonPage } from "~/src/hooks/courses/use-lesson-page"
 
 import { KeyMomentTime } from "~/src/presentation/components/custom/courses/key-moment-time"
 
@@ -21,9 +21,10 @@ export const KeyMomentsSeekable = (): JSX.Element => {
 
   useCreateTextTrack({ cues, kind: "chapters" })
 
-  const seek = (seconds: number): void => {
+  const seek = async (seconds: number): Promise<void> => {
     container?.scrollIntoView({ block: "nearest" })
-    void player.seek(seconds).then(() => player.play())
+    await player.seek(seconds)
+    await player.play()
   }
 
   return (
@@ -36,7 +37,7 @@ export const KeyMomentsSeekable = (): JSX.Element => {
               KEY_MOMENT_CLASS,
             )}
             onPress={() => {
-              seek(seconds)
+              void seek(seconds)
             }}
           >
             <KeyMomentTime seconds={seconds} /> <span className="min-w-0 flex-1 text-pretty text-foreground">{label}</span>

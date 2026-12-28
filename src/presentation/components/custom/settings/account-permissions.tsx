@@ -2,11 +2,12 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { ROLES, type Role } from "~/src/integrations/better-auth/auth.access"
+import { ROLES } from "~/src/integrations/better-auth/auth.access"
+import type { Auth } from "~/src/integrations/better-auth/auth.types"
 
 import { SETTINGS_TOKEN_CLASS } from "~/src/presentation/styles/classes/settings"
 
-export const AccountPermissions = ({ role }: { readonly role: Role }): JSX.Element => {
+export const AccountPermissions = ({ role }: { readonly role: Auth["role"] }): JSX.Element => {
   const t = useTranslations("components.custom.settings.account.permissions")
 
   const permissions = Object.entries(ROLES[role].statements)

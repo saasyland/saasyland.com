@@ -4,26 +4,7 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-type TreeNote =
-  | "agents"
-  | "blog"
-  | "docs"
-  | "e2e"
-  | "integrations"
-  | "manifest"
-  | "messages"
-  | "modules"
-  | "patches"
-  | "presentation"
-  | "routes"
-  | "scripts"
-  | "workflows"
-
-export interface TreeEntry {
-  readonly children?: readonly TreeEntry[]
-  readonly name: string
-  readonly note?: TreeNote
-}
+import type { Cli } from "~/src/modules/_core/types/cli"
 
 const ROW_CLASSNAMES = ["md:grid-cols-[13rem_minmax(0,1fr)]", "md:grid-cols-[11.6875rem_minmax(0,1fr)]"] as const
 
@@ -32,17 +13,17 @@ export const GeneratedTreeEntries = ({
   entries,
 }: {
   readonly depth?: number
-  readonly entries: readonly TreeEntry[]
+  readonly entries: readonly Cli["treeEntry"][]
 }): JSX.Element => {
   const t = useTranslations("pages.tanstack-start.tree.entries")
 
   return (
     <ul className="flex flex-col gap-1.5">
-      {entries.map(({ children, name, note = "" }) => (
+      {entries.map(({ children, name, note }) => (
         <li key={name}>
           <p className={cn("grid items-baseline gap-x-4 gap-y-0.5", ROW_CLASSNAMES[depth])}>
             <code className="font-mono text-spec text-foreground md:only:col-span-2">{name}</code>
-            {note !== "" && <span className="text-spec text-pretty text-muted-foreground">{t(note)}</span>}
+            {note && <span className="text-spec text-pretty text-muted-foreground">{t(note)}</span>}
           </p>
           {children && (
             <div className="mt-1.5 ml-1 border-l border-border pl-4">

@@ -8,8 +8,6 @@ import { Route as AuthRoute } from "~/src/routes/api/auth.$"
 import { getRouter } from "~/src/router"
 import { ROUTES } from "~/src/routes"
 
-const authHandler = vi.spyOn(auth, "handler")
-
 const AUTH_SPLAT_PATH = `${ROUTES.API.AUTH.BASE}/$`
 
 describe("API route forwarding", () => {
@@ -26,7 +24,7 @@ describe("API route forwarding", () => {
   it.each(["GET", "POST"] as const)("forwards auth %s requests and preserves the provider response", async (method) => {
     const request = new Request("https://example.com/api/auth/get-session", { method })
     const response = Response.json({ user: null }, { headers: { "set-cookie": "session=; Max-Age=0" } })
-    authHandler.mockResolvedValueOnce(response)
+    vi.spyOn(auth, "handler").mockResolvedValue(response)
 
     const handlers = AuthRoute.options.server?.handlers
     assert(handlers, "Missing auth handlers")
@@ -48,6 +46,6 @@ describe("API route forwarding", () => {
     })
 
     expect(result).toBe(response)
-    expect(authHandler).toHaveBeenLastCalledWith(request)
+    expect(auth.handler).toHaveBeenLastCalledWith(request)
   })
 })

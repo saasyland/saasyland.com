@@ -6,16 +6,16 @@ import { eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ORDER_QUERY_KEYS } from "~/src/modules/order/order.constants"
+import { ORDER } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
+import { accountId, billingCountryOf, moneyOf, orderDiscountOf, polarOrderUrl } from "~/src/modules/order/order.server"
 import type { Order } from "~/src/modules/order/order.types"
-import { accountId, billingCountryOf, moneyOf, orderDiscountOf, polarOrderUrl } from "~/src/modules/order/order.utils"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { user } from "~/src/modules/user/user.schema"
 
 export const getOrder = createServerFn({ method: "GET" })
   .middleware([authorized({ order: ["read"] })])
-  .validator((input: Order["getOrder"]) => orderZodSchemas.getOrder.parse(input))
+  .validator((input: Order["orderIdInput"]) => orderZodSchemas.orderIdInput.parse(input))
   .handler(async ({ data: { orderId } }) => {
     const [row] = await db
       .select({
@@ -63,8 +63,8 @@ export const getOrder = createServerFn({ method: "GET" })
     throw notFound()
   })
 
-export const getOrderQuery = (input: Order["getOrder"]) =>
+export const getOrderQuery = (input: Order["orderIdInput"]) =>
   queryOptions({
     queryFn: () => getOrder({ data: input }),
-    queryKey: [...ORDER_QUERY_KEYS.DETAIL, input],
+    queryKey: [...ORDER.QUERY_KEYS.DETAIL, input],
   })

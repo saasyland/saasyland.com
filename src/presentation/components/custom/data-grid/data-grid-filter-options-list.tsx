@@ -2,30 +2,28 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { FOCUS_STRATEGY } from "~/src/integrations/react-aria/react-aria.constants"
+import { REACT_ARIA } from "~/src/integrations/react-aria/react-aria.constants"
 import { columnLabel } from "~/src/integrations/tanstack-table/table.columns"
-import { DATA_GRID_FILTER } from "~/src/integrations/tanstack-table/table.constants"
-import { type DataGridFilterColumn, type DataGridOptionsFilter, valuesOf } from "~/src/integrations/tanstack-table/table.filters"
-import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
-
-import { DATA_GRID_OPTION_SEARCH_MIN } from "~/src/modules/_core/constants/data-grid"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
+import { valuesOf } from "~/src/integrations/tanstack-table/table.filters"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
 import { SelectItem, SelectList } from "~/src/presentation/components/shadcn/select"
 
-export const DataGridFilterOptionsList = <TData extends DataGridRow>({
+export const DataGridFilterOptionsList = <TData extends Table["row"]>({
   column,
   filter,
 }: {
-  readonly column: DataGridFilterColumn<TData>
-  readonly filter: DataGridOptionsFilter
+  readonly column: Table<TData>["column"]
+  readonly filter: Extract<Table["filter"], { readonly options: unknown }>
 }): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.filters.options")
-  const isMultiple = filter.kind === DATA_GRID_FILTER.MULTI_SELECT
+  const isMultiple = filter.kind === TABLE.FILTER.MULTI_SELECT
 
   return (
     <SelectList
       aria-label={columnLabel(column)}
-      autoFocus={filter.options.length < DATA_GRID_OPTION_SEARCH_MIN && FOCUS_STRATEGY.FIRST}
+      autoFocus={filter.options.length < TABLE.OPTION_SEARCH_MIN && REACT_ARIA.FOCUS_STRATEGY.FIRST}
       className="max-h-64"
       escapeKeyBehavior="none"
       onSelectionChange={(keys) => {

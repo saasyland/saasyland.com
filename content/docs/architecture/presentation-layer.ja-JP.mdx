@@ -21,7 +21,7 @@ metaTitle: "プレゼンテーション層：UI、メール、スタイル"
 
 ## メール
 
-`presentation/emails` のメールテンプレートにはマークアップだけを含め、名前空間をエクスポートします（例：`VERIFY_EMAIL_NAMESPACE = "emails.verify-email"`）。翻訳には use-intl の `createTranslator` を使います。メッセージは、メールを送信するユースケースが読み込んでテンプレートに渡します。
+`presentation/emails` のメールテンプレートにはマークアップだけを含め、ほかのコンポーネントと同じように `useTranslations` で翻訳します。メールを送信するユースケースが名前空間（`NAMESPACES.EMAILS.VERIFY_EMAIL`）を指定し、`sendEmail` がそのメッセージを読み込んで、テンプレートを描画します。
 
 ## 関連ページ
 

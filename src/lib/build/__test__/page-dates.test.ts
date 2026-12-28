@@ -1,14 +1,17 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
+
+import { TESTING } from "~/src/modules/_core/constants/testing"
 
 import { datePages, pageDates, sourcesOf } from "~/src/lib/build/page-dates"
-import { PARTIAL_CLONE_FILTER, createGitRepository } from "~/src/lib/testing/lib/git-repository"
+import { createGitRepository } from "~/src/lib/testing/lib/git-repository"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-const GERMAN: SupportedLocale = "de-DE"
+const GERMAN: I18n["locale"] = I18N.SUPPORTED_LOCALE.DE_DE
 const FIRST = "2026-11-01T10:00:00.000Z"
 const SECOND = "2026-11-10T22:30:00.000Z"
 const THIRD = "2026-11-20T08:15:00.000Z"
@@ -39,7 +42,7 @@ const createSite = () => {
   return repository
 }
 
-describe("sourcesOf", () => {
+describe(sourcesOf, () => {
   it("names a docs page's file in the page's locale, and a section's index file", () => {
     const { path } = createSite()
 
@@ -60,7 +63,7 @@ describe("sourcesOf", () => {
   })
 })
 
-describe("pageDates", () => {
+describe(pageDates, () => {
   it("dates a page by its locale and pathname, as the docs index does before the pages exist", async () => {
     const { dateOf } = await pageDates(createSite().path)
 
@@ -112,7 +115,7 @@ describe("pageDates", () => {
     )
   })
 
-  it.each(Object.values(PARTIAL_CLONE_FILTER))(
+  it.each(Object.values(TESTING.PARTIAL_CLONE_FILTER))(
     "fails in a clone made with --filter=%s instead of fetching its history object by object",
     async (filter) => {
       const clone = createSite().clonePartially(filter)
@@ -122,7 +125,7 @@ describe("pageDates", () => {
   )
 })
 
-describe("datePages", () => {
+describe(datePages, () => {
   it("keeps the modification time a page names in its head, as a blog post does", async () => {
     const { path } = createSite()
     const post = { ...englishPage(`${ROUTES.BLOG.INDEX}/a-post`), modified: "2026-10-05T00:00:00.000Z" }

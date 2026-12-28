@@ -6,24 +6,32 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { oneOf, sortedBy, withinDates, withinNumbers } from "~/src/integrations/drizzle-orm/drizzle.search"
 
-import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
-import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
+import { ORDERING } from "~/src/modules/_core/constants/ordering"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
-import { titleOrSlugContains } from "~/src/modules/course/course.search"
+import { titleOrSlugContains } from "~/src/modules/course/course.server"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
+
+import { totalOf } from "~/src/lib/collections/total"
 
 const OTHER = sql.identifier("other_course")
 
 const otherColumn = (column: { readonly name: string }) => sql`${OTHER}.${sql.identifier(column.name)}`
 
 const place =
-  sql<number>`(select count(*) from ${course} as ${OTHER} where (${otherColumn(course.position)}, ${otherColumn(course.id)}) < (${course.position}, ${course.id})) + ${FIRST_POSITION}`.mapWith(
+  sql<number>`(select count(*) from ${course} as ${OTHER} where (${otherColumn(course.position)}, ${otherColumn(course.id)}) < (${course.position}, ${course.id})) + ${ORDERING.FIRST_POSITION}`.mapWith(
     Number,
   )
 
-const matching = ({ filters, search }: { readonly filters: Course["courseFilters"]; readonly search: string }): SQL | undefined =>
+const matching = ({
+  filters,
+  search,
+}: {
+  readonly filters: Course["courseFilters"]
+  readonly search: string | undefined
+}): SQL | undefined =>
   and(
     ...titleOrSlugContains(search),
     ...titleOrSlugContains(filters.course),
@@ -80,11 +88,11 @@ export const getCourses = createServerFn({ method: "GET" })
       db.select({ total: count() }).from(listed),
     ])
 
-    return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
+    return { rows, total: totalOf({ rows: totals, value: (row) => row.total }) }
   })
 
 export const getCoursesPageQuery = (input: Course["getCourses"] = {}) =>
   queryOptions<Awaited<ReturnType<typeof getCourses>>>({
     queryFn: ({ signal }) => getCourses({ data: input, signal }),
-    queryKey: [...COURSE_QUERY_KEYS.LIST, courseZodSchemas.getCourses.parse(input)],
+    queryKey: [...COURSE.QUERY_KEYS.LIST, courseZodSchemas.getCourses.parse(input)],
   })

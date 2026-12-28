@@ -20,12 +20,4 @@ describe("two-factor zod schemas", () => {
     expect(twoFactorZodSchemas.verifyBackupCode.safeParse({ code: "short" }).success).toBe(false)
     expect(twoFactorZodSchemas.verifyBackupCode.safeParse({ code: "toolongbackup" }).success).toBe(false)
   })
-
-  it("accepts a non-empty password on enable two factor", () => {
-    expect(twoFactorZodSchemas.enableTwoFactor.safeParse({ password: "SecretPass1!" }).success).toBe(true)
-  })
-
-  it("rejects an empty password on enable two factor", () => {
-    expect(twoFactorZodSchemas.enableTwoFactor.safeParse({ password: "" }).success).toBe(false)
-  })
 })

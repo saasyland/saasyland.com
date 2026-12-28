@@ -12,22 +12,22 @@ interface ChangelogLinksProps {
   readonly release?: string
 }
 
-export const ChangelogLinks = ({ commit = "", pullRequest = "", release = "" }: ChangelogLinksProps): JSX.Element => {
+export const ChangelogLinks = ({ commit, pullRequest, release }: ChangelogLinksProps): JSX.Element => {
   const t = useTranslations("components.custom.changelog-links")
 
   return (
     <>
-      {pullRequest !== "" && (
+      {pullRequest && (
         <a aria-label={t("pullRequest", { number: pullRequest })} href={`${APP_GITHUB_URL}/pull/${pullRequest}`}>
           {`#${pullRequest}`}
         </a>
       )}
-      {commit !== "" && (
+      {commit && (
         <a aria-label={t("commit", { commit: commit.slice(0, SHORT_COMMIT_LENGTH) })} href={`${APP_GITHUB_URL}/commit/${commit}`}>
           {commit.slice(0, SHORT_COMMIT_LENGTH)}
         </a>
       )}
-      {release !== "" && (
+      {release && (
         <>
           {" "}
           <a aria-label={t("release", { tag: release })} href={`${APP_GITHUB_URL}/releases/tag/${release}`}>

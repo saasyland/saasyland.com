@@ -1,6 +1,8 @@
 import { type ESTree, definePlugin, defineRule } from "vite-plus/lint/plugins"
 
-import { ancestorsOf, nameOf } from "./ast.ts"
+import type { Lint } from "~/src/modules/_core/types/lint"
+
+import { ancestorsOf, isFunctionNode, nameOf } from "./ast.ts"
 
 const MIN_LIST_LENGTH = 2
 
@@ -9,6 +11,8 @@ const SORT_POSITION_KEY = "order"
 const QUERY_HOOKS = new Set(["useQuery", "useSuspenseQuery"])
 
 const STATISTIC_KEY = "Value"
+
+const STATISTIC_COMPONENT = "StatFigures"
 
 const DEMO_NAME = /demo|dummy|fake|lorem|mock|sample/iu
 
@@ -28,7 +32,8 @@ const carriesNumber = (node: ESTree.Node | null): boolean =>
   node?.type === "ObjectExpression" &&
   node.properties.some((property) => property.type === "Property" && nameOf(property.key) !== SORT_POSITION_KEY && isNumber(property.value))
 
-const isStatistic = (node: ESTree.Node): boolean => node.type === "Property" && nameOf(node.key) === STATISTIC_KEY
+const functionsAround = (node: ESTree.Node): readonly Lint["functionNode"][] =>
+  ancestorsOf(node).filter((ancestor) => isFunctionNode(ancestor))
 
 const STRING_PROBLEMS = [
   { messageId: "contact", pattern: EMAIL_ADDRESS },
@@ -38,7 +43,8 @@ const STRING_PROBLEMS = [
 
 export const noLiteralData = defineRule({
   create: (context) => {
-    const queriedStatistics = new Set<ESTree.Node>()
+    const statistics = new Set<ESTree.Node>()
+    const readers = new Set<ESTree.Node>()
 
     return {
       ArrayExpression: (node) => {
@@ -51,9 +57,15 @@ export const noLiteralData = defineRule({
 
       CallExpression: (node) => {
         if (node.callee.type === "Identifier" && QUERY_HOOKS.has(node.callee.name)) {
-          for (const statistic of ancestorsOf(node).filter((ancestor) => isStatistic(ancestor))) {
-            queriedStatistics.add(statistic)
+          for (const reader of functionsAround(node)) {
+            readers.add(reader)
           }
+        }
+      },
+
+      JSXOpeningElement: (node) => {
+        if (nameOf(node.name) === STATISTIC_COMPONENT) {
+          statistics.add(node)
         }
       },
 
@@ -66,9 +78,17 @@ export const noLiteralData = defineRule({
         }
       },
 
-      "Property:exit": (node) => {
-        if (isStatistic(node) && !queriedStatistics.has(node)) {
-          context.report({ messageId: "statistic", node })
+      "Program:exit": () => {
+        for (const statistic of statistics) {
+          if (!functionsAround(statistic).some((component) => readers.has(component))) {
+            context.report({ messageId: "statistic", node: statistic })
+          }
+        }
+      },
+
+      Property: (node) => {
+        if (nameOf(node.key) === STATISTIC_KEY && node.value.type !== "Identifier") {
+          context.report({ messageId: "component", node })
         }
       },
 
@@ -85,6 +105,7 @@ export const noLiteralData = defineRule({
       description: "Admin screens show what the database holds, so their code declares no data of its own.",
     },
     messages: {
+      component: "A dashboard statistic is a component of its own. Write it in its own file and name it here.",
       contact: "An e-mail address in admin code is data. Read the people an admin screen lists from a query.",
       date: "A date in admin code is data. Read dates from a query, or let the server compute the period.",
       name: "A demo, sample or placeholder constant in admin code stands in for data. Read the real value from a query, or remove the screen until a real source exists.",

@@ -6,7 +6,7 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { foundRow } from "~/src/modules/_core/utils/rows"
-import { CATEGORY_MUTATION_KEYS } from "~/src/modules/category/category.constants"
+import { CATEGORY } from "~/src/modules/category/category.constants"
 import { category } from "~/src/modules/category/category.schema"
 import type { Category } from "~/src/modules/category/category.types"
 import { categoryZodSchemas } from "~/src/modules/category/category.zod"
@@ -22,5 +22,5 @@ export const updateCategory = createServerFn({ method: "POST" })
 
 export const updateCategoryMutation = mutationOptions({
   mutationFn: (data: Category["updateCategory"]) => updateCategory({ data }),
-  mutationKey: CATEGORY_MUTATION_KEYS.UPDATE,
+  mutationKey: CATEGORY.MUTATION_KEYS.UPDATE,
 })

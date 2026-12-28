@@ -10,9 +10,10 @@ import {
   stackZodSchemas,
 } from "@saasyland/stack"
 
-import { CLI_EXEC, CLI_LATER_GROUP, CLI_NEXT, CLI_TEMPLATE_SUPPORT, type CliCommand } from "~/src/data/cli"
+import { CLI } from "~/src/modules/_core/constants/cli"
+import type { Cli } from "~/src/modules/_core/types/cli"
 
-export const cliCommand = (command: CliCommand): string => `${CLI_EXEC} ${command}`
+export const cliCommand = (command: (typeof CLI.COMMAND)[keyof typeof CLI.COMMAND]): string => `${CLI.RELEASE.EXEC} ${command}`
 
 const keepLegalAnswers = (selection: Stack["selection"]): Stack["selection"] => {
   const kept: Record<string, unknown> = {}
@@ -45,7 +46,7 @@ const ruleAnswers = (rule: Stack["rule"]): readonly Stack["answer"][] =>
 export const cliArrivingWith = (answer: Stack["answer"]): readonly Stack["answer"][] => {
   const [answeredChoiceId] = answer
 
-  return CLI_TEMPLATE_SUPPORT.arriving
+  return CLI.TEMPLATE_SUPPORT.arriving
     .filter((rule) => ruleAnswers(rule).some(isAnswer(answer)))
     .flatMap((rule) => ruleAnswers(rule).filter(([choiceId]) => choiceId !== answeredChoiceId))
 }
@@ -58,8 +59,8 @@ const STACK_OPTIONS: readonly (readonly [string, Stack["option"]])[] = [
 const STACK_ANSWERS: readonly Stack["answer"][] = STACK_OPTIONS.map(([choiceId, option]) => [choiceId, option.id])
 
 const SUPPORTED_ANSWERS: readonly Stack["answer"][] = [
-  ...ruleAnswers(CLI_TEMPLATE_SUPPORT.choices),
-  ...CLI_TEMPLATE_SUPPORT.extras.map((extra): Stack["answer"] => [CHOICE_GROUP.EXTRAS, extra]),
+  ...ruleAnswers(CLI.TEMPLATE_SUPPORT.choices),
+  ...CLI.TEMPLATE_SUPPORT.extras.map((extra): Stack["answer"] => [CHOICE_GROUP.EXTRAS, extra]),
 ]
 
 const isSupported = (answer: Stack["answer"]): boolean => SUPPORTED_ANSWERS.some(isAnswer(answer))
@@ -68,24 +69,13 @@ export const cliGeneratedAnswers = (choiceId: string): readonly Stack["answer"][
   SUPPORTED_ANSWERS.filter(([answerChoiceId]) => answerChoiceId === choiceId)
 
 export const cliArrivingPairs = (): readonly (readonly Stack["answer"][])[] =>
-  CLI_TEMPLATE_SUPPORT.arriving.map((rule) => ruleAnswers(rule))
+  CLI.TEMPLATE_SUPPORT.arriving.map((rule) => ruleAnswers(rule))
 
-export interface CliNextStep {
-  readonly answers: readonly Stack["answer"][]
-  readonly withoutChoices: readonly string[]
-}
-
-export const cliNextSteps = (): readonly CliNextStep[] =>
-  CLI_NEXT.map((step) => ({
+export const cliNextSteps = (): readonly Cli["nextStep"][] =>
+  CLI.NEXT.map((step) => ({
     answers: step.filter(([, optionId]) => optionId !== NONE),
     withoutChoices: step.filter(([, optionId]) => optionId === NONE).map(([choiceId]) => choiceId),
   }))
-
-export interface CliDependency {
-  readonly answers: readonly Stack["answer"][]
-  readonly needs: string
-  readonly questions: readonly string[]
-}
 
 const isWholeQuestion = ({ choiceId, subjects }: { readonly choiceId: string; readonly subjects: readonly Stack["answer"][] }): boolean => {
   const generated = cliGeneratedAnswers(choiceId)
@@ -96,7 +86,11 @@ const isWholeQuestion = ({ choiceId, subjects }: { readonly choiceId: string; re
   )
 }
 
-export const cliDependencies = (): readonly CliDependency[] => {
+export const cliDependencies = (): readonly {
+  readonly answers: readonly Stack["answer"][]
+  readonly needs: string
+  readonly questions: readonly string[]
+}[] => {
   const needed = STACK_OPTIONS.filter(([choiceId, option]) => isSupported([choiceId, option.id])).flatMap(([choiceId, option]) =>
     Object.entries(option.unavailableWhen ?? {})
       .filter(([, optionIds]) => optionIds.includes(NONE))
@@ -111,31 +105,31 @@ export const cliDependencies = (): readonly CliDependency[] => {
   })
 }
 
-type CliLaterGroup = (typeof CLI_LATER_GROUP)[keyof typeof CLI_LATER_GROUP]
+type CliLaterGroup = (typeof CLI.LATER_GROUP)[keyof typeof CLI.LATER_GROUP]
 
 const LATER_GROUP_OF: Readonly<Record<string, CliLaterGroup>> = {
-  [CHOICE.DATABASE]: CLI_LATER_GROUP.DATABASES,
-  [CHOICE.DEPLOYMENT]: CLI_LATER_GROUP.HOSTING,
-  [CHOICE.FRAMEWORK]: CLI_LATER_GROUP.FRAMEWORKS,
-  [CHOICE.LIBRARY]: CLI_LATER_GROUP.LIBRARIES,
-  [CHOICE.ORM]: CLI_LATER_GROUP.DATABASES,
-  [CHOICE.PROVIDER]: CLI_LATER_GROUP.DATABASES,
-  [CHOICE.RUNTIME]: CLI_LATER_GROUP.RUNTIMES,
+  [CHOICE.DATABASE]: CLI.LATER_GROUP.DATABASES,
+  [CHOICE.DEPLOYMENT]: CLI.LATER_GROUP.HOSTING,
+  [CHOICE.FRAMEWORK]: CLI.LATER_GROUP.FRAMEWORKS,
+  [CHOICE.LIBRARY]: CLI.LATER_GROUP.LIBRARIES,
+  [CHOICE.ORM]: CLI.LATER_GROUP.DATABASES,
+  [CHOICE.PROVIDER]: CLI.LATER_GROUP.DATABASES,
+  [CHOICE.RUNTIME]: CLI.LATER_GROUP.RUNTIMES,
 }
 
 const LATER_GROUPS: readonly CliLaterGroup[] = [
-  CLI_LATER_GROUP.LIBRARIES,
-  CLI_LATER_GROUP.FRAMEWORKS,
-  CLI_LATER_GROUP.DATABASES,
-  CLI_LATER_GROUP.HOSTING,
-  CLI_LATER_GROUP.RUNTIMES,
-  CLI_LATER_GROUP.OTHER,
+  CLI.LATER_GROUP.LIBRARIES,
+  CLI.LATER_GROUP.FRAMEWORKS,
+  CLI.LATER_GROUP.DATABASES,
+  CLI.LATER_GROUP.HOSTING,
+  CLI.LATER_GROUP.RUNTIMES,
+  CLI.LATER_GROUP.OTHER,
 ]
 
-const laterGroupOf = ([choiceId]: Stack["answer"]): CliLaterGroup => LATER_GROUP_OF[choiceId] ?? CLI_LATER_GROUP.OTHER
+const laterGroupOf = ([choiceId]: Stack["answer"]): CliLaterGroup => LATER_GROUP_OF[choiceId] ?? CLI.LATER_GROUP.OTHER
 
 export const cliLaterGroups = (): readonly { readonly answers: readonly Stack["answer"][]; readonly group: CliLaterGroup }[] => {
-  const later = STACK_ANSWERS.filter((answer) => !isSupported(answer) && !CLI_NEXT.flat().some(isAnswer(answer)))
+  const later = STACK_ANSWERS.filter((answer) => !isSupported(answer) && !CLI.NEXT.flat().some(isAnswer(answer)))
 
   return LATER_GROUPS.map((group) => ({ answers: later.filter((answer) => laterGroupOf(answer) === group), group })).filter(
     ({ answers }) => answers.length > 0,

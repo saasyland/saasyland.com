@@ -4,17 +4,18 @@ import { useForm } from "@tanstack/react-form"
 import { Loader2, MailCheck } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { AUTH_VALIDATION_PARAMS, EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { requestPasswordResetMutation } from "~/src/modules/verification/use-cases/request-password-reset"
-import { RESEND_STATUS } from "~/src/modules/verification/verification.constants"
-import { verificationZodSchemas } from "~/src/modules/verification/verification.zod"
+import { VERIFICATION } from "~/src/modules/verification/verification.constants"
 
-import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
-import { useEmailLinkResend } from "~/src/hooks/use-email-link-resend"
-import { usePrefilledEmail } from "~/src/hooks/use-prefilled-email"
+import { useAuthRedirect } from "~/src/hooks/auth/use-auth-redirect"
+import { useEmailLinkResend } from "~/src/hooks/auth/use-email-link-resend"
+import { usePrefilledEmail } from "~/src/hooks/auth/use-prefilled-email"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"
@@ -50,10 +51,10 @@ export const ForgotPasswordForm = (): JSX.Element => {
       request(value.email)
     },
 
-    validators: { onChange: verificationZodSchemas.forgotPassword },
+    validators: { onChange: authZodSchemas.emailForm },
   })
 
-  if (isChangingEmail || resetLink.outcome.status === RESEND_STATUS.IDLE) {
+  if (isChangingEmail || resetLink.outcome.status === VERIFICATION.RESEND.STATUS.IDLE) {
     return (
       <form
         className="flex flex-col gap-6"
@@ -92,8 +93,8 @@ export const ForgotPasswordForm = (): JSX.Element => {
                     <ValidationFieldError
                       id="forgot-password-email-error"
                       message={fieldErrorMessage(field.state.meta.errors)}
-                      namespace="auth.validations"
-                      params={AUTH_VALIDATION_PARAMS}
+                      namespace={NAMESPACES.AUTH.VALIDATIONS}
+                      values={AUTH.LIMITS}
                     />
                   )}
                 </Field>
@@ -123,7 +124,7 @@ export const ForgotPasswordForm = (): JSX.Element => {
         <form.Subscribe selector={(state) => state.values.email}>
           {(email) => (
             <p className="text-body-sm text-pretty text-muted-foreground">
-              {t.rich("sent.description", { ...ADDRESS_TAGS, email, hours: EMAIL_LINK_LIFETIME_HOURS })}
+              {t.rich("sent.description", { ...ADDRESS_TAGS, email, hours: AUTH.EMAIL_LINK_LIFETIME_HOURS })}
             </p>
           )}
         </form.Subscribe>

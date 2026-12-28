@@ -3,18 +3,16 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { authSearchSchema } from "~/src/integrations/better-auth/auth.zod"
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { searchText } from "~/src/lib/http/search-params"
-import { pageHead } from "~/src/lib/seo/seo"
+import { searchParamsZodSchemas } from "~/src/modules/_core/zod/search-params"
+
+import { pageHead } from "~/src/lib/seo/page-head"
 
 import { AUTH_LINK_TAGS } from "~/src/presentation/components/custom/auth/auth-link-tags"
 import { ForgotPasswordForm } from "~/src/presentation/components/custom/auth/forgot-password-form"
 import { ForgotPasswordPending } from "~/src/presentation/components/custom/auth/forgot-password-pending"
-
-import { ROUTES } from "~/src/routes"
 
 const ForgotPasswordPage = (): JSX.Element => {
   const t = useTranslations("pages.auth.forgot-password")
@@ -33,25 +31,13 @@ const ForgotPasswordPage = (): JSX.Element => {
   )
 }
 
-const NAMESPACE = "pages.auth.forgot-password"
-
 export const Route = createFileRoute("/auth/forgot-password")({
-  validateSearch: authSearchSchema.extend({
-    email: searchText(),
+  validateSearch: authZodSchemas.authSearch.extend({
+    email: searchParamsZodSchemas.text(),
   }),
   component: ForgotPasswordPage,
 
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-
-    return { locale, metadata }
-  },
-
-  head: pageHead(ROUTES.AUTH.FORGOT_PASSWORD),
+  head: pageHead,
   pendingComponent: ForgotPasswordPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.AUTH.FORGOT_PASSWORD },
 })

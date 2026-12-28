@@ -4,10 +4,10 @@ import { ChevronRight } from "lucide-react"
 import { Dialog } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import { useBlogPosts } from "~/src/hooks/use-blog-posts"
-import { useBlogView } from "~/src/hooks/use-blog-view"
+import { BLOG } from "~/src/modules/_core/constants/blog"
 
-import { BLOG_FINDER_TOPICS } from "~/src/data/blog"
+import { useBlogPosts } from "~/src/hooks/blog/use-blog-posts"
+import { useBlogView } from "~/src/hooks/blog/use-blog-view"
 
 import { countBlogTags } from "~/src/lib/blog/blog-archive"
 
@@ -28,14 +28,14 @@ export const PostFinderTopicPreview = (): JSX.Element => {
   const { filters } = useBlogView()
 
   const topics = countBlogTags(posts)
-  const chosen = topics.filter(([tag], index) => index >= BLOG_FINDER_TOPICS && tag === filters.tag)
-  const shown = [...topics.slice(0, BLOG_FINDER_TOPICS - chosen.length), ...chosen]
+  const chosen = topics.filter(([tag], index) => index >= BLOG.FINDER_TOPICS && tag === filters.tag)
+  const shown = [...topics.slice(0, BLOG.FINDER_TOPICS - chosen.length), ...chosen]
 
   return (
     <div className="shrink-0">
       <PostFinderLabel id={labelId}>{t("topics")}</PostFinderLabel>
       <PostFinderTopicGroup aria-labelledby={labelId} topics={shown} total={posts.length} />
-      {topics.length > BLOG_FINDER_TOPICS && (
+      {topics.length > BLOG.FINDER_TOPICS && (
         <PopoverTrigger>
           <Button className={POST_FINDER_CLASSES.OPTION} variant="ghost">
             {t("moreTopics", { count: topics.length })}

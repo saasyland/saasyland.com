@@ -79,12 +79,12 @@
     "create": "Créer le code",
     "created": "{code} est créé dans Polar",
     "validations": {
-      "amountTooLow": "Saisissez un montant d’au moins {min}.",
-      "codeFormat": "Utilisez de {min, number} à {max, number} lettres et chiffres, sans espaces.",
+      "amountTooLow": "Saisissez un montant d’au moins {minimumAmount}.",
+      "codeFormat": "Utilisez de {codeMinLength, number} à {codeMaxLength, number} lettres et chiffres, sans espaces.",
       "codeTaken": "Une autre réduction utilise déjà ce code.",
       "countInvalid": "Saisissez un nombre entier supérieur à zéro.",
       "nameRequired": "Donnez un nom à la réduction.",
-      "percentRange": "Saisissez un nombre entier de {min, number} à {max, number}."
+      "percentRange": "Saisissez un nombre entier de {percentMin, number} à {percentMax, number}."
     }
   },
   "delete": {

@@ -1,4 +1,4 @@
-export const EMAIL_DOMAINS: readonly string[] = [
+export const EMAIL_DOMAINS = [
   "gmail.com",
   "googlemail.com",
   "outlook.com",
@@ -30,4 +30,4 @@ export const EMAIL_DOMAINS: readonly string[] = [
   "uol.com.br",
   "bol.com.br",
   "ukr.net",
-]
+] as const

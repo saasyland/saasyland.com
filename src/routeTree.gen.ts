@@ -7,8 +7,8 @@ import { Route as SiteRouteImport } from './routes/_site'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as AuthRouteImport } from './routes/auth'
-import { Route as SitemapCoursesDotxmlRouteImport } from './routes/sitemap-courses[.]xml'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as sitemapsSitemapCoursesDotxmlRouteImport } from './routes/(sitemaps)/sitemap-courses[.]xml'
+import { Route as sitemapsSitemapDotxmlRouteImport } from './routes/(sitemaps)/sitemap[.]xml'
 import { Route as SiteMarketingRouteImport } from './routes/_site._marketing'
 import { Route as SiteDocsRouteImport } from './routes/_site.docs'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
@@ -31,8 +31,8 @@ import { Route as AuthSignUpRouteImport } from './routes/auth.sign-up'
 import { Route as AuthTwoFactorRouteImport } from './routes/auth.two-factor'
 import { Route as AuthTwoFactorSetupRouteImport } from './routes/auth.two-factor-setup'
 import { Route as AuthVerifyEmailRouteImport } from './routes/auth.verify-email'
-import { Route as BundlesSplatRouteImport } from './routes/bundles.$'
-import { Route as MediaSplatRouteImport } from './routes/media.$'
+import { Route as BundlesSplatRouteImport } from './routes/bundles/$'
+import { Route as MediaSplatRouteImport } from './routes/media/$'
 import { Route as SiteMarketingIndexRouteImport } from './routes/_site._marketing.index'
 import { Route as SiteMarketingSplatRouteImport } from './routes/_site._marketing.$'
 import { Route as SiteMarketingAffiliatesRouteImport } from './routes/_site._marketing.affiliates'
@@ -68,9 +68,9 @@ import { Route as AdminUsersCustomersRouteImport } from './routes/admin.users.cu
 import { Route as AdminUsersInvitationsRouteImport } from './routes/admin.users.invitations'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth.$'
 import { Route as AppSettingsDeleteAccountRouteImport } from './routes/app.settings_.delete-account'
-import { Route as MediaCoversSplatRouteImport } from './routes/media.covers.$'
-import { Route as MediaDownloadsSplatRouteImport } from './routes/media.downloads.$'
-import { Route as MediaLogosSplatRouteImport } from './routes/media.logos.$'
+import { Route as MediaCoversSplatRouteImport } from './routes/media/covers.$'
+import { Route as MediaDownloadsSplatRouteImport } from './routes/media/downloads.$'
+import { Route as MediaLogosSplatRouteImport } from './routes/media/logos.$'
 import { Route as SiteMarketingAuthorsAuthorRouteImport } from './routes/_site._marketing.authors.$author'
 import { Route as SiteMarketingBlogIndexRouteImport } from './routes/_site._marketing.blog.index'
 import { Route as SiteMarketingBlogSplatRouteImport } from './routes/_site._marketing.blog.$'
@@ -110,13 +110,14 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SitemapCoursesDotxmlRoute = SitemapCoursesDotxmlRouteImport.update({
-  id: '/sitemap-courses.xml',
-  path: '/sitemap-courses.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
+const sitemapsSitemapCoursesDotxmlRoute =
+  sitemapsSitemapCoursesDotxmlRouteImport.update({
+    id: '/(sitemaps)/sitemap-courses.xml',
+    path: '/sitemap-courses.xml',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const sitemapsSitemapDotxmlRoute = sitemapsSitemapDotxmlRouteImport.update({
+  id: '/(sitemaps)/sitemap.xml',
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
@@ -546,8 +547,8 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/app': typeof AppRouteWithChildren
   '/auth': typeof AuthRouteWithChildren
-  '/sitemap-courses.xml': typeof SitemapCoursesDotxmlRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sitemap-courses.xml': typeof sitemapsSitemapCoursesDotxmlRoute
+  '/sitemap.xml': typeof sitemapsSitemapDotxmlRoute
   '/docs': typeof SiteDocsRouteWithChildren
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/courses': typeof AdminCoursesRouteWithChildren
@@ -631,8 +632,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof SiteMarketingIndexRoute
   '/auth': typeof AuthRouteWithChildren
-  '/sitemap-courses.xml': typeof SitemapCoursesDotxmlRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sitemap-courses.xml': typeof sitemapsSitemapCoursesDotxmlRoute
+  '/sitemap.xml': typeof sitemapsSitemapDotxmlRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/app/billing': typeof AppBillingRoute
@@ -713,8 +714,8 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/app': typeof AppRouteWithChildren
   '/auth': typeof AuthRouteWithChildren
-  '/sitemap-courses.xml': typeof SitemapCoursesDotxmlRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/(sitemaps)/sitemap-courses.xml': typeof sitemapsSitemapCoursesDotxmlRoute
+  '/(sitemaps)/sitemap.xml': typeof sitemapsSitemapDotxmlRoute
   '/_site/_marketing': typeof SiteMarketingRouteWithChildren
   '/_site/docs': typeof SiteDocsRouteWithChildren
   '/admin/analytics': typeof AdminAnalyticsRoute
@@ -970,8 +971,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/app'
     | '/auth'
-    | '/sitemap-courses.xml'
-    | '/sitemap.xml'
+    | '/(sitemaps)/sitemap-courses.xml'
+    | '/(sitemaps)/sitemap.xml'
     | '/_site/_marketing'
     | '/_site/docs'
     | '/admin/analytics'
@@ -1060,8 +1061,8 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   AppRoute: typeof AppRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
-  SitemapCoursesDotxmlRoute: typeof SitemapCoursesDotxmlRoute
-  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  sitemapsSitemapCoursesDotxmlRoute: typeof sitemapsSitemapCoursesDotxmlRoute
+  sitemapsSitemapDotxmlRoute: typeof sitemapsSitemapDotxmlRoute
   BundlesSplatRoute: typeof BundlesSplatRoute
   MediaSplatRoute: typeof MediaSplatRoute
   ApiIndexRoute: typeof ApiIndexRoute
@@ -1104,18 +1105,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sitemap-courses.xml': {
-      id: '/sitemap-courses.xml'
+    '/(sitemaps)/sitemap-courses.xml': {
+      id: '/(sitemaps)/sitemap-courses.xml'
       path: '/sitemap-courses.xml'
       fullPath: '/sitemap-courses.xml'
-      preLoaderRoute: typeof SitemapCoursesDotxmlRouteImport
+      preLoaderRoute: typeof sitemapsSitemapCoursesDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
+    '/(sitemaps)/sitemap.xml': {
+      id: '/(sitemaps)/sitemap.xml'
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      preLoaderRoute: typeof sitemapsSitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_site/_marketing': {
@@ -1960,8 +1961,8 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   AppRoute: AppRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
-  SitemapCoursesDotxmlRoute: SitemapCoursesDotxmlRoute,
-  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  sitemapsSitemapCoursesDotxmlRoute: sitemapsSitemapCoursesDotxmlRoute,
+  sitemapsSitemapDotxmlRoute: sitemapsSitemapDotxmlRoute,
   BundlesSplatRoute: BundlesSplatRoute,
   MediaSplatRoute: MediaSplatRoute,
   ApiIndexRoute: ApiIndexRoute,
@@ -1977,7 +1978,7 @@ export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
 
-import type { getRouter } from './router.tsx'
+import type { getRouter } from './router.ts'
 import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {

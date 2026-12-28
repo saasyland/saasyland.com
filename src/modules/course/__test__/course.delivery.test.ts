@@ -1,22 +1,22 @@
 import { env } from "cloudflare:workers"
 
 import { eq } from "drizzle-orm"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { IDS, LESSON_IDS, makeTextLesson, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
-import { COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { coverVariantKey } from "~/src/modules/course/course.cover"
 import { coursePagesModified, serveCourseSitemap, serveCover } from "~/src/modules/course/course.delivery"
 import { course } from "~/src/modules/course/course.schema"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { video } from "~/src/modules/video/video.schema"
 
-import { createEdgeCache } from "~/src/lib/testing/mocks/cache"
+import { edgeCache, stubEdgeCache } from "~/src/lib/testing/mocks/cache"
 import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
 
 import { APP_URL } from "~/src/presentation/branding"
@@ -30,38 +30,32 @@ const BYTES = "RIFF-cover"
 const request = ({ init, key }: { readonly init?: RequestInit; readonly key: string }): Promise<Response> =>
   serveCover({ request: new Request(`${ORIGIN}/media/${key}`, init) })
 
-let edge = createEdgeCache()
-
 beforeEach(async () => {
-  edge = createEdgeCache()
+  stubEdgeCache()
   await env.MEDIA.put(COVER, BYTES)
   await env.MEDIA.put(SMALL, BYTES)
 })
 
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
-
-describe("serveCover", () => {
+describe(serveCover, () => {
   it("serves each size of a cover with its type and a public, immutable cache policy", async () => {
-    for (const key of [COVER, SMALL]) {
+    await Array.fromAsync([COVER, SMALL], async (key) => {
       const response = await request({ key })
 
-      expect(response.status).toBe(HTTP_STATUS.OK)
+      expect(response.status).toBe(HTTP.STATUS.OK)
       await expect(response.text()).resolves.toBe(BYTES)
       expect(Object.fromEntries(response.headers)).toMatchObject({
         "cache-control": "public, max-age=31536000, immutable",
         "content-length": String(BYTES.length),
         "content-type": "image/webp",
       })
-    }
+    })
   })
 
   it("keeps a copy at the edge and serves repeats from it without reading R2", async () => {
     await request({ key: COVER })
     await flushWaitUntil()
 
-    expect(edge.entries.has(`${ORIGIN}/media/${COVER}`)).toBe(true)
+    expect(edgeCache.entries.has(`${ORIGIN}/media/${COVER}`)).toBe(true)
 
     const get = vi.spyOn(env.MEDIA, "get")
     const repeat = await request({ key: COVER })
@@ -73,7 +67,7 @@ describe("serveCover", () => {
   it("answers HEAD with the headers alone", async () => {
     const response = await request({ init: { method: "HEAD" }, key: COVER })
 
-    expect(response.status).toBe(HTTP_STATUS.OK)
+    expect(response.status).toBe(HTTP.STATUS.OK)
     expect(response.headers.get("content-length")).toBe(String(BYTES.length))
     await expect(response.text()).resolves.toBe("")
   })
@@ -81,7 +75,7 @@ describe("serveCover", () => {
   it.each(["GET", "HEAD"])("reports a cover that is not stored as not found on %s", async (method) => {
     const response = await request({ init: { method }, key: COVER.replace("c0e1", "c0e2") })
 
-    expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)
+    expect(response.status).toBe(HTTP.STATUS.NOT_FOUND)
   })
 
   it.each([
@@ -93,7 +87,7 @@ describe("serveCover", () => {
 
     const response = await request({ key })
 
-    expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)
+    expect(response.status).toBe(HTTP.STATUS.NOT_FOUND)
     expect(get).not.toHaveBeenCalled()
   })
 })
@@ -118,7 +112,7 @@ const inEveryLocale = ({ lastmod, pathname }: { readonly lastmod: string; readon
     lastmod,
   ])
 
-describe("serveCourseSitemap", () => {
+describe(serveCourseSitemap, () => {
   beforeEach(async () => {
     await seedCatalogue()
     await Promise.all([
@@ -176,10 +170,10 @@ describe("serveCourseSitemap", () => {
   })
 
   it("lists nothing while no course is published, and then has no date for the sitemap index", async () => {
-    await db.update(course).set({ status: COURSE_STATUS.DRAFT })
+    await db.update(course).set({ status: COURSE.STATUS.DRAFT })
 
     await expect(readSitemap()).resolves.toStrictEqual({})
-    await expect(coursePagesModified()).resolves.toBe("")
+    await expect(coursePagesModified()).resolves.toBeUndefined()
   })
 
   it("dates the course sitemap for the sitemap index by the newest change to any page it lists", async () => {
@@ -195,7 +189,7 @@ describe("serveCourseSitemap", () => {
     const [get, head] = await Promise.all([requestSitemap(), requestSitemap({ method: "HEAD" })])
 
     for (const response of [get, head]) {
-      expect(response.status).toBe(HTTP_STATUS.OK)
+      expect(response.status).toBe(HTTP.STATUS.OK)
       expect(response.headers.get("content-type")).toBe("application/xml; charset=utf-8")
       expect(response.headers.get("cache-control")).toBe("public, max-age=3600")
     }

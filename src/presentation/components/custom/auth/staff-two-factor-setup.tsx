@@ -3,13 +3,14 @@ import { type JSX, useId } from "react"
 import { Check } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { useHasPassword } from "~/src/hooks/use-has-password"
+import { TWO_FACTOR } from "~/src/modules/two-factor/two-factor.constants"
+
+import { useHasPassword } from "~/src/hooks/auth/use-has-password"
 
 import { Alert, AlertDescription } from "~/src/presentation/components/shadcn/alert"
 import { LinkButton } from "~/src/presentation/components/shadcn/button/link-button"
 
 import { StaffTwoFactorAction } from "~/src/presentation/components/custom/auth/staff-two-factor-action"
-import { STAFF_TWO_FACTOR_NEEDS } from "~/src/presentation/components/custom/auth/two-factor-setup-pending"
 
 import { STAFF_TWO_FACTOR_ACTION_CLASS } from "~/src/presentation/styles/classes/auth"
 
@@ -27,7 +28,7 @@ export const StaffTwoFactorSetup = (): JSX.Element => {
           {t("needs.title")}
         </h2>
         <ul className="mt-3 flex flex-col gap-2.5">
-          {STAFF_TWO_FACTOR_NEEDS.map((need) => (
+          {TWO_FACTOR.STAFF_NEEDS.map((need) => (
             <li className="flex items-start gap-2.5 text-body-sm text-pretty text-muted-foreground" key={need}>
               <span aria-hidden className="flex h-lh shrink-0 items-center">
                 <Check className="size-3.5 text-ring" strokeWidth={2.5} />

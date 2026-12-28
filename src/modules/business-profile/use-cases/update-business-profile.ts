@@ -6,9 +6,9 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { foundRow } from "~/src/modules/_core/utils/rows"
-import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
+import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import { recordRequestAuditEvent } from "~/src/modules/audit-log/use-cases/record-audit-event"
-import { BUSINESS_PROFILE_ID, BUSINESS_PROFILE_MUTATION_KEYS } from "~/src/modules/business-profile/business-profile.constants"
+import { BUSINESS_PROFILE } from "~/src/modules/business-profile/business-profile.constants"
 import { businessProfile } from "~/src/modules/business-profile/business-profile.schema"
 import type { BusinessProfile } from "~/src/modules/business-profile/business-profile.types"
 import { businessProfileZodSchemas } from "~/src/modules/business-profile/business-profile.zod"
@@ -21,14 +21,14 @@ export const updateBusinessProfile = createServerFn({ method: "POST" })
       await db
         .update(businessProfile)
         .set(data)
-        .where(eq(businessProfile.id, BUSINESS_PROFILE_ID))
+        .where(eq(businessProfile.id, BUSINESS_PROFILE.ID))
         .returning({ address: businessProfile.address, name: businessProfile.name, supportEmail: businessProfile.supportEmail }),
     )
 
     await recordRequestAuditEvent({
-      action: AUDIT_LOG_ACTION.UPDATE_BUSINESS_PROFILE,
+      action: AUDIT_LOG.ACTION.UPDATE_BUSINESS_PROFILE,
       actorId: context.auth.user.id,
-      targetId: BUSINESS_PROFILE_ID,
+      targetId: BUSINESS_PROFILE.ID,
     })
 
     return updated
@@ -36,5 +36,5 @@ export const updateBusinessProfile = createServerFn({ method: "POST" })
 
 export const updateBusinessProfileMutation = mutationOptions({
   mutationFn: (data: BusinessProfile["updateBusinessProfile"]) => updateBusinessProfile({ data }),
-  mutationKey: BUSINESS_PROFILE_MUTATION_KEYS.UPDATE,
+  mutationKey: BUSINESS_PROFILE.MUTATION_KEYS.UPDATE,
 })

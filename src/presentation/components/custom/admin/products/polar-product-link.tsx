@@ -4,9 +4,9 @@ import { ExternalLink } from "lucide-react"
 import { Link } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import type { PolarCatalogueProduct } from "~/src/integrations/polar/polar.products"
+import type { Polar } from "~/src/integrations/polar/polar.types"
 
-export const PolarProductLink = ({ product }: { readonly product: PolarCatalogueProduct }): JSX.Element => {
+export const PolarProductLink = ({ product }: { readonly product: Polar["catalogueProduct"] }): JSX.Element => {
   const t = useTranslations("pages.admin.products.table")
 
   return (

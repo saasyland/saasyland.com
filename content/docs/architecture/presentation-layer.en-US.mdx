@@ -21,7 +21,7 @@ Every component follows the rules on [Components and styling](/docs/conventions/
 
 ## Emails
 
-An email template in `presentation/emails` contains only markup and exports its namespace, for example `VERIFY_EMAIL_NAMESPACE = "emails.verify-email"`. It translates with use-intl's `createTranslator`. The use case that sends the email loads the messages and passes them in.
+An email template in `presentation/emails` contains only markup and translates with `useTranslations`, like any other component. The use case that sends the email names its namespace, `NAMESPACES.EMAILS.VERIFY_EMAIL`, and `sendEmail` loads those messages and renders the template with them.
 
 ## Related pages
 

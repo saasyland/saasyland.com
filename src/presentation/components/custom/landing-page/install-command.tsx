@@ -2,7 +2,8 @@ import { type JSX, useState } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { DEFAULT_PACKAGE_MANAGER, type PackageManager, SCAFFOLD_TARGET } from "~/src/data/cli"
+import { CLI } from "~/src/modules/_core/constants/cli"
+import type { Cli } from "~/src/modules/_core/types/cli"
 
 import { CopyButton } from "~/src/presentation/components/custom/copy-button/copy-button"
 import { RunnerTabs } from "~/src/presentation/components/custom/landing-page/runner-tabs"
@@ -10,9 +11,9 @@ import { ShellPrompt } from "~/src/presentation/components/custom/landing-page/s
 
 export const InstallCommand = (): JSX.Element => {
   const t = useTranslations("pages.landing.hero")
-  const [runner, setRunner] = useState<PackageManager>(DEFAULT_PACKAGE_MANAGER)
+  const [runner, setRunner] = useState<Cli["packageManager"]>(CLI.DEFAULT_PACKAGE_MANAGER)
 
-  const command = `${runner.exec} ${SCAFFOLD_TARGET}`
+  const command = `${runner.exec} ${CLI.RELEASE.SPEC} ${CLI.COMMAND.INIT} ${CLI.SCAFFOLD.DIR}`
 
   return (
     <div>

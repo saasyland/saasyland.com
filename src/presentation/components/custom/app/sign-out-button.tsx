@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { LogOut } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { useSignOut } from "~/src/hooks/use-sign-out"
+import { useSignOut } from "~/src/hooks/auth/use-sign-out"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Spinner } from "~/src/presentation/components/shadcn/spinner"

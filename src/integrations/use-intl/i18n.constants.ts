@@ -1,12 +1,142 @@
-export const CALLBACK_URL_PARAM = "callbackURL"
-export const HREF_PATHNAME_REGEX = /^[^?#]*/u
-export const LOCALE_MESSAGES_MODULE = "virtual:locale-messages/"
-export const LOCALE_SEGMENT_REGEX = /^\/(?<locale>[a-zA-Z-]+)(?:\/|$)/u
-export const MESSAGES_CACHING = { gcTime: Infinity, staleTime: Infinity }
-export const MESSAGES_QUERY_KEY = "i18n-messages"
-export const MESSAGE_FILE_EXTENSION = ".json"
-export const NAMESPACE_SEPARATOR = "."
-export const PAGE_PATH_REGEX = /^\/(?!(?:api|_serverFn|bundles|media|sitemap[\w-]*\.xml)(?:\/|$))/u
-export const RESOLVED_LOCALE_MESSAGES_MODULE = `\0${LOCALE_MESSAGES_MODULE}`
-export const TRAILING_SLASHES_REGEX = /(?<=^\/|[^/])\/+$/u
-export const X_DEFAULT_HREFLANG = "x-default"
+import { DEFAULT_CURRENCY } from "../../modules/_core/constants/default-currency.ts"
+import { APP_DOMAIN } from "../../presentation/branding/index.ts"
+import { NAMESPACES } from "./i18n.namespaces.ts"
+
+const DEFAULT_TIMEZONE = "UTC"
+
+const SIGNED_IN_NAMESPACES: readonly string[] = [
+  NAMESPACES.COMPONENTS.CUSTOM.ACCOUNT_DELETION_RECORDS,
+  NAMESPACES.COMPONENTS.CUSTOM.CHECKOUT_BUTTON,
+  NAMESPACES.COMPONENTS.CUSTOM.COMMAND_PALETTE,
+  NAMESPACES.COMPONENTS.CUSTOM.CONTINUE_LEARNING,
+  NAMESPACES.COMPONENTS.CUSTOM.COURSE_COMMANDS,
+  NAMESPACES.COMPONENTS.CUSTOM.COURSE_PROGRESS_BADGE,
+  NAMESPACES.COMPONENTS.CUSTOM.COURSE_UNLOCKS,
+  NAMESPACES.COMPONENTS.CUSTOM.DATA_GRID,
+  NAMESPACES.COMPONENTS.CUSTOM.EMAIL_VERIFICATION_BANNER,
+  NAMESPACES.COMPONENTS.CUSTOM.IMPERSONATION_BANNER,
+  NAMESPACES.COMPONENTS.CUSTOM.KEYBOARD_SHORTCUTS,
+  NAMESPACES.COMPONENTS.CUSTOM.LICENSE_KEY_COMMAND,
+  NAMESPACES.COMPONENTS.CUSTOM.NEWSLETTER_CARD,
+  NAMESPACES.COMPONENTS.CUSTOM.PREFERENCES_CARD,
+  NAMESPACES.COMPONENTS.CUSTOM.RANGE_PICKER,
+  NAMESPACES.COMPONENTS.CUSTOM.RECENT_ORDERS,
+  NAMESPACES.COMPONENTS.CUSTOM.SETTINGS,
+  NAMESPACES.COMPONENTS.CUSTOM.SUPPORT_ADDRESS,
+  NAMESPACES.COMPONENTS.CUSTOM.USER_STATUS_BADGE,
+  NAMESPACES.COMPONENTS.SHADCN.COMMAND,
+  NAMESPACES.COMPONENTS.SHADCN.SIDEBAR,
+  ...Object.values(NAMESPACES.DASHBOARD),
+]
+
+const SUPPORTED_LOCALE = {
+  DE_DE: "de-DE",
+  EN_US: "en-US",
+  ES_ES: "es-ES",
+  FR_FR: "fr-FR",
+  IT_IT: "it-IT",
+  JA_JP: "ja-JP",
+  PL_PL: "pl-PL",
+  PT_BR: "pt-BR",
+  UK_UA: "uk-UA",
+} as const
+
+export const I18N = {
+  CALLBACK_URL_PARAM: "callbackURL",
+  COOKIE_NAME: `${APP_DOMAIN}_locale`,
+  DEFAULT_LOCALE: SUPPORTED_LOCALE.EN_US,
+  DEFAULT_TIMEZONE,
+  FORMATS: {
+    dateTime: {
+      calendarDate: { day: "numeric", month: "short", timeZone: DEFAULT_TIMEZONE, year: "numeric" },
+      calendarDateLong: { day: "numeric", month: "long", timeZone: DEFAULT_TIMEZONE, year: "numeric" },
+      calendarDay: { day: "numeric", month: "short", timeZone: DEFAULT_TIMEZONE },
+      calendarMonth: { month: "short", timeZone: DEFAULT_TIMEZONE, year: "numeric" },
+      calendarMonthLong: { month: "long", timeZone: DEFAULT_TIMEZONE, year: "numeric" },
+      calendarWeekday: { day: "numeric", month: "long", timeZone: DEFAULT_TIMEZONE, weekday: "long" },
+      calendarWeekdayLong: { day: "numeric", month: "long", timeZone: DEFAULT_TIMEZONE, weekday: "long", year: "numeric" },
+      clock: { hour: "numeric", minute: "2-digit" },
+      date: { day: "numeric", month: "short", year: "numeric" },
+      time: { hour: "numeric", minute: "2-digit", timeZoneName: "short" },
+    },
+    list: { disjunction: { type: "disjunction" } },
+    number: {
+      change: { maximumSignificantDigits: 2, signDisplay: "exceptZero", style: "percent" },
+      compactCurrency: { notation: "compact", style: "currency" },
+      currency: { style: "currency" },
+      days: { style: "unit", unit: "day", unitDisplay: "long" },
+      gigabytes: { maximumFractionDigits: 1, style: "unit", unit: "gigabyte" },
+      hours: { style: "unit", unit: "hour", unitDisplay: "long" },
+      kilobytes: { maximumFractionDigits: 1, style: "unit", unit: "kilobyte" },
+      megabytes: { maximumFractionDigits: 1, style: "unit", unit: "megabyte" },
+      milliseconds: { style: "unit", unit: "millisecond", unitDisplay: "short" },
+      minutes: { style: "unit", unit: "minute", unitDisplay: "long" },
+      percent: { style: "percent" },
+      percentPoints: { style: "unit", unit: "percent" },
+      position: { minimumIntegerDigits: 2 },
+      price: { currency: DEFAULT_CURRENCY.CODE, style: "currency", trailingZeroDisplay: "stripIfInteger" },
+      seconds: { style: "unit", unit: "second", unitDisplay: "long" },
+    },
+  },
+  LANDING_NAMESPACES: [
+    NAMESPACES.PAGES.LANDING.INDEX,
+    NAMESPACES.PAGES.LANDING.COMPARE.CONTENT,
+    NAMESPACES.PAGES.LANDING.FAQ.CONTENT,
+    NAMESPACES.PAGES.LANDING.FAQ.LICENSE,
+    NAMESPACES.PAGES.LANDING.FAQ.REPOSITORY_FACTS,
+    NAMESPACES.PAGES.LANDING.FEATURES,
+    NAMESPACES.PAGES.LANDING.GATE.CONTENT,
+    NAMESPACES.PAGES.LANDING.LINE.REPOSITORY_FACTS,
+    NAMESPACES.PAGES.LANDING.MANIFESTO.REPOSITORY_FACTS,
+    NAMESPACES.PAGES.LANDING.NOTES.INDEX,
+    NAMESPACES.PAGES.LANDING.NOTES.REPOSITORY_FACTS,
+    NAMESPACES.PAGES.LANDING.PRICING.LICENSE,
+    NAMESPACES.PAGES.LANDING.PRICING.REPOSITORY_FACTS,
+    NAMESPACES.PAGES.LANDING.PROOF,
+    NAMESPACES.PAGES.LANDING.QUALITY.CONTENT,
+    NAMESPACES.PAGES.LANDING.QUALITY.REPOSITORY_FACTS,
+    NAMESPACES.PAGES.LANDING.RECORD.REPOSITORY_FACTS,
+    NAMESPACES.PAGES.LANDING.STUDIO.MASTERCLASS,
+    NAMESPACES.STACK.INDEX,
+    NAMESPACES.FEATURE_CATALOGUE,
+  ],
+  MESSAGES: {
+    CACHING: { gcTime: Infinity, staleTime: Infinity },
+    FILE_EXTENSION: ".json",
+    LOCALE_MODULE: "virtual:locale-messages/",
+    NAMESPACE_SEPARATOR: ".",
+    QUERY_KEY: ["i18n-messages"],
+    RESOLVED_LOCALE_MODULE: "\0virtual:locale-messages/",
+  },
+  PATHNAME_REGEX: {
+    BEFORE_SEARCH: /^[^?#]*/u,
+    LOCALE_SEGMENT: /^\/(?<locale>[a-zA-Z-]+)(?:\/|$)/u,
+    PAGE: /^\/(?!(?:api|_serverFn|bundles|media|sitemap[\w-]*\.xml)(?:\/|$))/u,
+    TRAILING_SLASHES: /(?<=^\/|[^/])\/+$/u,
+  },
+  ROOT_NAMESPACES: [
+    NAMESPACES.COMMON,
+    ...Object.values(NAMESPACES.COMPONENTS.CUSTOM),
+    ...Object.values(NAMESPACES.COMPONENTS.SHADCN),
+    ...Object.values(NAMESPACES.ERRORS),
+    ...Object.values(NAMESPACES.NAVIGATION),
+  ].filter((namespace) => !SIGNED_IN_NAMESPACES.includes(namespace)),
+  SIGNED_IN_NAMESPACES,
+  SUGGESTION: {
+    ATTRIBUTE: "data-locale-suggestion",
+    STORAGE: { KEY: "locale-suggestion", SETTLED: "settled" },
+  },
+  SUPPORTED_LOCALE,
+  SUPPORTED_LOCALES: [
+    SUPPORTED_LOCALE.EN_US,
+    SUPPORTED_LOCALE.DE_DE,
+    SUPPORTED_LOCALE.ES_ES,
+    SUPPORTED_LOCALE.FR_FR,
+    SUPPORTED_LOCALE.IT_IT,
+    SUPPORTED_LOCALE.JA_JP,
+    SUPPORTED_LOCALE.PL_PL,
+    SUPPORTED_LOCALE.PT_BR,
+    SUPPORTED_LOCALE.UK_UA,
+  ],
+  X_DEFAULT_HREFLANG: "x-default",
+} as const

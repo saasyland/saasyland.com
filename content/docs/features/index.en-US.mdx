@@ -5,7 +5,7 @@ metaDescription: "What each feature of SaaSy Land does today, from sign-in, paym
 metaTitle: "Features: what each one does and where it lives"
 ---
 
-Every page in this chapter describes the code of saasyland.com as it is: the site, customer app and admin console that sell SaaSy Land. A project that the CLI generates contains what the CLI's templates support today, which [CLI](/docs/cli) lists, and billing in generated projects is `BILLING_GENERATION` in `src/data/marketing.ts`, <RepositoryFact name="billingGeneration" /> today. A feature is **live** when it reads or writes real data through a module use case, Better Auth or Polar. Every admin screen is live: a screen whose data has no source yet is not built, and a lint rule keeps demo data out of admin code (see [Admin dashboard](/docs/features/admin-dashboard#real-data-only)).
+Every page in this chapter describes the code of saasyland.com as it is: the site, customer app and admin console that sell SaaSy Land. A project that the CLI generates contains what the CLI's templates support today, which [CLI](/docs/cli) lists, and billing in generated projects is `CLI.BILLING_GENERATION` in `src/modules/_core/constants/cli.ts`, <RepositoryFact name="billingGeneration" /> today. A feature is **live** when it reads or writes real data through a module use case, Better Auth or Polar. Every admin screen is live: a screen whose data has no source yet is not built, and a lint rule keeps demo data out of admin code (see [Admin dashboard](/docs/features/admin-dashboard#real-data-only)).
 
 ## Live
 
@@ -19,7 +19,7 @@ Every page in this chapter describes the code of saasyland.com as it is: the sit
 
 ## Arriving
 
-- Affiliates: the [Affiliate programme](/docs/features/affiliates), whose `AFFILIATE_PROGRAM` status is <RepositoryFact name="affiliateProgram" />. Its terms are published on `/affiliates`, and once it opens, Affonso tracks referrals and credits them on the Polar order.
+- Affiliates: the [Affiliate programme](/docs/features/affiliates), whose `AFFONSO.PROGRAM` status is <RepositoryFact name="affiliateProgram" />. Its terms are published on `/affiliates`, and once it opens, Affonso tracks referrals and credits them on the Polar order.
 
 ## In this chapter
 

@@ -1,14 +1,14 @@
 import { CHOICE, CHOICE_GROUP, NONE } from "@saasyland/stack"
-import { cleanup, screen } from "@testing-library/react"
+import { screen } from "@testing-library/react"
 import { IntlProvider, type Messages, createTranslator } from "use-intl"
-import { afterEach, describe, expect, it } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { cliGeneratedAnswers, cliLaterGroups } from "~/src/lib/cli/cli"
 import { present } from "~/src/lib/testing/lib/present"
-import { renderWithRouter } from "~/src/lib/testing/lib/render"
+import { renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { CliStack } from "~/src/presentation/components/custom/landing-page/cli-stack"
 
@@ -19,15 +19,11 @@ const t = createTranslator<Messages>({ locale: I18N.DEFAULT_LOCALE, messages: ge
 
 const label = ([choiceId, optionId]: readonly [string, string]): string => t(`stack.${choiceId}.options.${optionId}`)
 
-afterEach(() => {
-  cleanup()
-})
-
 describe("the stack strip's row of what the CLI generates", () => {
   it("names only what the templates generate today and leaves the roadmap to its link", () => {
     const { container } = renderWithRouter({
       ui: (
-        <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
+        <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone={I18N.DEFAULT_TIMEZONE}>
           <CliStack />
         </IntlProvider>
       ),

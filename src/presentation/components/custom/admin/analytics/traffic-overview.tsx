@@ -6,7 +6,7 @@ import { useTranslations } from "use-intl/react"
 
 import { trafficQuery } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.traffic"
 
-import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 
 import { Card } from "~/src/presentation/components/shadcn/card"
 

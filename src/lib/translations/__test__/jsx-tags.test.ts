@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { type TagGrammar, jsxTags, replaceJsxTags, textOutsideJsxTags } from "~/src/lib/translations/jsx-tags"
+import type { Translations } from "~/src/modules/_core/types/translations"
 
-const COMPONENT: TagGrammar = { attribute: /\s+[A-Za-z-]+(?:="[^"]*")?/uy, opening: /<[A-Z][A-Za-z]*/uy }
+import { jsxTags, replaceJsxTags, textOutsideJsxTags } from "~/src/lib/translations/jsx-tags"
 
-describe("jsxTags", () => {
+const COMPONENT: Translations["tagGrammar"] = { attribute: /\s+[A-Za-z-]+(?:="[^"]*")?/uy, opening: /<[A-Z][A-Za-z]*/uy }
+
+describe(jsxTags, () => {
   it("finds each tag with its name and the attributes between the name and the end of the tag", () => {
     expect(jsxTags({ grammar: COMPONENT, text: 'a <Card title="x" wide /> b <Note>' })).toStrictEqual([
       { attributes: ' title="x" wide', end: 25, index: 2, opening: "<Card" },
@@ -23,7 +25,7 @@ describe("jsxTags", () => {
   })
 })
 
-describe("textOutsideJsxTags", () => {
+describe(textOutsideJsxTags, () => {
   it("splits the text around tags whose attributes hold expressions up to two braces deep", () => {
     expect(textOutsideJsxTags("a <A b={{ c: 1 }} /> d </A> e")).toStrictEqual(["a ", " d ", " e"])
   })

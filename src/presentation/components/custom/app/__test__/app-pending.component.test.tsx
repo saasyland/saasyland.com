@@ -1,16 +1,13 @@
-import { cleanup } from "@testing-library/react"
-import { afterEach, describe, expect, it } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 import { busyMarkup, markupOf } from "~/src/lib/testing/lib/skeleton"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { AppDeleteAccountPending } from "~/src/presentation/components/custom/app/app-delete-account-pending"
 import { AppPending } from "~/src/presentation/components/custom/app/app-pending"
 import { AppSettingsPending } from "~/src/presentation/components/custom/app/app-settings-pending"
 
 import { routeTree } from "~/src/routeTree.gen"
-
-afterEach(cleanup)
 
 describe("customer app skeletons", () => {
   it.each(["/app/settings", "/ja-JP/app/settings"])("renders the settings skeleton at %s", (path) => {

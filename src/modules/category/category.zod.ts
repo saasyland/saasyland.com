@@ -1,59 +1,49 @@
 import * as zod from "zod"
 
-import { MIN_FIELD_LENGTH } from "~/src/modules/_core/constants/zod-fields"
-import { choiceOf, paginationSchema, searchTextField, sortingOf } from "~/src/modules/_core/utils/pagination"
-import { dateRangeField, idField } from "~/src/modules/_core/utils/zod-fields"
-import {
-  CATEGORY_ICONS,
-  CATEGORY_KINDS,
-  CATEGORY_NAME_MAX_LENGTH,
-  CATEGORY_SORT_COLUMNS,
-  CATEGORY_VISIBILITIES,
-} from "~/src/modules/category/category.constants"
+import { ZOD_FIELDS } from "~/src/modules/_core/constants/zod-fields"
+import type { ColumnFields } from "~/src/modules/_core/types/column-fields"
+import { fieldsZodSchemas } from "~/src/modules/_core/zod/fields"
+import { paginationZodSchemas } from "~/src/modules/_core/zod/pagination"
+import { CATEGORY } from "~/src/modules/category/category.constants"
+import type { category } from "~/src/modules/category/category.schema"
 
-const categoryIconSchema = zod.enum(CATEGORY_ICONS)
-const categoryKindSchema = zod.enum(CATEGORY_KINDS)
-const categoryVisibilitySchema = zod.enum(CATEGORY_VISIBILITIES)
+const categoryKind = zod.enum(CATEGORY.KINDS)
 
 const categoryIdInput = zod.object({
-  categoryId: idField,
+  categoryId: fieldsZodSchemas.id,
 })
 
 const createCategory = zod.object({
   description: zod.string().exactOptional(),
-  icon: categoryIconSchema.exactOptional(),
-  kind: categoryKindSchema,
-  name: zod.string().min(MIN_FIELD_LENGTH, { error: "nameRequired" }).max(CATEGORY_NAME_MAX_LENGTH, { error: "nameMaxLength" }),
-  visibility: categoryVisibilitySchema.exactOptional(),
-})
+  icon: zod.enum(CATEGORY.ICONS).exactOptional(),
+  kind: categoryKind,
+  name: zod.string().min(ZOD_FIELDS.MIN_LENGTH, { error: "nameRequired" }).max(CATEGORY.NAME_MAX_LENGTH, { error: "nameMaxLength" }),
+  visibility: zod.enum(CATEGORY.VISIBILITIES).exactOptional(),
+} satisfies ColumnFields<typeof category>)
 
 const categoryFilters = zod.object({
-  createdAt: dateRangeField.optional(),
-  name: searchTextField.optional(),
-  updatedAt: dateRangeField.optional(),
-  visibility: zod.array(choiceOf(CATEGORY_VISIBILITIES)).max(CATEGORY_VISIBILITIES.length).optional(),
+  createdAt: fieldsZodSchemas.dateRange.optional(),
+  name: paginationZodSchemas.searchText.optional(),
+  updatedAt: fieldsZodSchemas.dateRange.optional(),
+  visibility: paginationZodSchemas.choicesFilter(CATEGORY.VISIBILITIES).optional(),
 })
 
-const getCategories = paginationSchema.extend({
-  filters: categoryFilters.default({}),
-  kind: categoryKindSchema.optional(),
-  search: searchTextField.default(""),
-  sorting: sortingOf(CATEGORY_SORT_COLUMNS),
-})
+const getCategories = paginationZodSchemas.gridRequest
+  .extend({ filters: categoryFilters.default({}), sorting: paginationZodSchemas.sorting(CATEGORY.SORT_COLUMNS) })
+  .extend({ kind: categoryKind.optional() } satisfies ColumnFields<typeof category>)
 
 const updateCategory = createCategory
   .exactPartial()
   .extend({
-    categoryId: idField,
+    categoryId: fieldsZodSchemas.id,
   })
   .refine((input) => Object.keys(input).some((key) => key !== "categoryId"), {
     error: "atLeastOneFieldRequired",
   })
 
 export const categoryZodSchemas = {
+  categoryIdInput,
   createCategory,
-  deleteCategory: categoryIdInput,
   getCategories,
-  getCategory: categoryIdInput,
   updateCategory,
 }

@@ -183,8 +183,8 @@ Die Fallbacks sehen alarmierend aus und sind es nicht. web.dev sagt, dass alle a
 
 Die Werte liegen in einer einzigen Konstante, sodass der Worker, die Tests und die statische Header-Datei dieselben Strings lesen:
 
-```ts title="src/modules/_core/constants/api.ts"
-export const CONTENT_SECURITY_POLICY = {
+```ts title="src/modules/_core/constants/security.ts"
+const CONTENT_SECURITY_POLICY = {
   BASE_URI: "base-uri 'none'",
   FRAME_ANCESTORS: "frame-ancestors 'none'",
   OBJECT_SRC: "object-src 'none'",
@@ -197,11 +197,11 @@ Jede HTML-Antwort erhält `documentPolicy({ frameSources, nonce })`, gebaut aus 
 ```ts title="src/integrations/cloudflare-workers/workers.content-security-policy.ts"
 export const documentPolicy = ({ frameSources, nonce }: { readonly frameSources: readonly string[]; readonly nonce: string }): string =>
   [
-    `script-src 'nonce-${nonce}' ${CONTENT_SECURITY_POLICY.SCRIPT_FALLBACKS}`,
+    `script-src 'nonce-${nonce}' ${SECURITY.CONTENT_SECURITY_POLICY.SCRIPT_FALLBACKS}`,
     `frame-src ${frameSources.join(" ")}`,
-    CONTENT_SECURITY_POLICY.OBJECT_SRC,
-    CONTENT_SECURITY_POLICY.BASE_URI,
-    CONTENT_SECURITY_POLICY.FRAME_ANCESTORS,
+    SECURITY.CONTENT_SECURITY_POLICY.OBJECT_SRC,
+    SECURITY.CONTENT_SECURITY_POLICY.BASE_URI,
+    SECURITY.CONTENT_SECURITY_POLICY.FRAME_ANCESTORS,
   ].join("; ")
 ```
 
@@ -225,7 +225,7 @@ Browser schützen den Wert, sobald die Seite ihn hat. MDN erklärt, dass das Inh
 Die Nonce von saasyland.com besteht aus <RepositoryFact name="nonceHexCharacters" /> Hexadezimalzeichen aus `crypto.getRandomValues`, also aus <RepositoryFact name="nonceBytes" /> zufälligen Bytes oder <RepositoryFact name="nonceBits" /> Bit, erzeugt für jede HTML-Antwort:
 
 ```ts title="src/integrations/cloudflare-workers/workers.content-security-policy.ts"
-export const createNonce = (): string => randomHex(NONCE_LENGTH)
+export const createNonce = (): string => randomHex(SECURITY.NONCE_LENGTH)
 ```
 
 ## Die Nonce in dein Framework bringen
@@ -246,7 +246,7 @@ Zwei Regeln gelten für alle. **Finde jedes Skript, das du selbst renderst**, et
 const render = async (request: Request): Promise<Response> => {
   const page = await findPrerenderedPage(request)
   if (isHtmlDocument(page) && !isReadRequest(request)) {
-    return emptyResponse({ headers: { Location: request.url }, status: HTTP_STATUS.SEE_OTHER })
+    return emptyResponse({ headers: { Location: request.url }, status: HTTP.STATUS.SEE_OTHER })
   }
 
   const nonce = createNonce()
@@ -257,7 +257,7 @@ const render = async (request: Request): Promise<Response> => {
   }
 
   const policy = documentPolicy({ frameSources: [polarCheckoutOrigin(env.POLAR_SERVER)], nonce })
-  response.headers.set(SECURITY_HEADER.CONTENT_SECURITY_POLICY, policy)
+  response.headers.set(SECURITY.HEADER.CONTENT_SECURITY_POLICY, policy)
 
   return response
 }
@@ -273,13 +273,14 @@ declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
     contentId?: string
     dark?: boolean
-    namespaces?: readonly string[]
+    namespace?: string
+    sharedNamespaces?: readonly string[]
     underHeader?: boolean
   }
 }
 ```
 
-`getRouter` in `src/router.tsx` übergibt die Nonce aus dem Start-Kontext des Requests, den `getGlobalStartContext()` zurückgibt, in der Option `ssr` an den Router. Im Browser gibt es keinen Start-Kontext, und der Router findet den Wert im Meta-Tag. Das einzige Skript im Dokument, das der Router nicht rendert, ist das Farbschema-Skript in `root-document.tsx`, und es erhält dieselben `ssr`-Props, einschließlich der Nonce, sodass die Seite nie im falschen Farbschema aufblitzt und nie die Richtlinie bricht, um das zu vermeiden. `router.test.tsx` prüft, dass der Router die Nonce des Requests übernimmt, den er rendert, und außerhalb eines Requests keine.
+`getRouter` in `src/router.ts` übergibt die Nonce aus dem Start-Kontext des Requests, den `getGlobalStartContext()` zurückgibt, in der Option `ssr` an den Router. Im Browser gibt es keinen Start-Kontext, und der Router findet den Wert im Meta-Tag. Das einzige Skript im Dokument, das der Router nicht rendert, ist das Farbschema-Skript in `root-document.tsx`, und es erhält dieselben `ssr`-Props, einschließlich der Nonce, sodass die Seite nie im falschen Farbschema aufblitzt und nie die Richtlinie bricht, um das zu vermeiden. `router.test.tsx` prüft, dass der Router die Nonce des Requests übernimmt, den er rendert, und außerhalb eines Requests keine.
 
 ## Statische und vorgerenderte Seiten
 
@@ -297,14 +298,14 @@ Die meisten öffentlichen Seiten von saasyland.com, die Landingpage, die Dokumen
 export const withNonce = ({ nonce, page }: { readonly nonce: string; readonly page: Response }): Response => {
   const nonceElement = {
     element: (element: { setAttribute: (name: string, value: string) => unknown }): void => {
-      element.setAttribute(NONCE_ATTRIBUTE, nonce)
+      element.setAttribute(WORKERS.NONCE_ATTRIBUTE, nonce)
     },
   }
 
   return new HTMLRewriter()
-    .on(`script:not([type="${CONTENT_TYPE.LD_JSON}"])`, nonceElement)
+    .on(`script:not([type="${HTTP.CONTENT_TYPE.LD_JSON}"])`, nonceElement)
     .on('link[rel="modulepreload"]', nonceElement)
-    .on(`[${NONCE_ATTRIBUTE}]`, nonceElement)
+    .on(`[${WORKERS.NONCE_ATTRIBUTE}]`, nonceElement)
     .on('meta[property="csp-nonce"]', {
       element: (meta) => {
         meta.setAttribute("content", nonce)
@@ -360,16 +361,16 @@ Wenn dein HTML in einem CDN gecacht werden muss, sind die ehrlichen Optionen Has
 `src/integrations/cloudflare-workers/workers.response-headers.ts` macht jede HTML-Antwort privat und entfernt die Validatoren, die eine statische Datei sonst behalten würde:
 
 ```ts title="src/integrations/cloudflare-workers/workers.response-headers.ts"
-export const setDocumentHeaders = ({ headers, locale }: { readonly headers: Headers; readonly locale: SupportedLocale }): void => {
+export const setDocumentHeaders = ({ headers, locale }: { readonly headers: Headers; readonly locale: I18n["locale"] }): void => {
   const fonts = fontPreloads(locale).map(
     (font) => `<${font.href}>; rel=preload; as=font; type="${font.type}"; crossorigin=${font.crossOrigin}`,
   )
 
-  headers.set("Content-Type", withUtf8Charset(CONTENT_TYPE.HTML))
+  headers.set("Content-Type", withUtf8Charset(HTTP.CONTENT_TYPE.HTML))
   headers.append("Link", fonts.join(", "))
-  headers.set(CACHE_CONTROL_HEADER, CACHE_CONTROL.REVALIDATE)
+  headers.set(HTTP.HEADER.CACHE_CONTROL, HTTP.CACHE_CONTROL.REVALIDATE)
   headers.append("Vary", "Cookie")
-  for (const name of STALE_DOCUMENT_HEADERS) {
+  for (const name of WORKERS.STALE_DOCUMENT_HEADERS) {
     headers.delete(name)
   }
 }
@@ -404,7 +405,7 @@ Das Paket ist Teil des Bundles, also vertraut `'strict-dynamic'` dem Chunk wie j
 **Das Empfehlungspixel wird über `'strict-dynamic'` laden.** Sobald das Partnerprogramm öffnet, rendert React das Pixel von Affonso nach der Hydration bei einem Besuch mit einem Empfehlungsparameter; bis dahin rendert es nichts:
 
 ```tsx title="src/presentation/components/custom/affiliates/affiliate-pixel.tsx"
-return <script async data-affonso={data.data} data-cookie_duration={AFFILIATE_TERMS.COOKIE_DAYS} src={AFFONSO.PIXEL_URL} />
+return <script async data-affonso={programId} data-cookie_duration={AFFONSO.TERMS.COOKIE_DAYS} src={AFFONSO.PIXEL_URL} />
 ```
 
 React fügt dieses Element aus einem Skript ein, das bereits mit der Nonce läuft, also wurde es nicht vom Parser eingefügt, und `'strict-dynamic'` lässt es laden, ohne dass der Host des Pixels in einer Allowlist steht. Dieselbe Regel deckt die Routen-Chunks ab, die TanStack Router importiert, und den Blob-Worker von canvas-confetti.

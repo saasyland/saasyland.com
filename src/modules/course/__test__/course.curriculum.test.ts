@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { DROP_POSITION } from "~/src/modules/_core/constants/drag-and-drop"
-import { CURRICULUM_ROW } from "~/src/modules/course/course.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { DRAG_AND_DROP } from "~/src/modules/_core/constants/drag-and-drop"
+import { COURSE } from "~/src/modules/course/course.constants"
 import {
   canDropInCurriculum,
   curriculumInOrder,
@@ -10,29 +12,21 @@ import {
   moveInCurriculum,
 } from "~/src/modules/course/course.curriculum"
 import type { Course } from "~/src/modules/course/course.types"
-import { LESSON_ACCESS, LESSON_FORMAT, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 
-const lesson = ({
-  chapterId,
-  id,
-  position,
-}: {
-  readonly chapterId: string
-  readonly id: string
-  readonly position: number
-}): Course["editorLesson"] => ({
-  access: LESSON_ACCESS.PAID,
+const lesson = ({ chapterId, id, position }: Pick<Course["editorLesson"], "chapterId" | "id" | "position">): Course["editorLesson"] => ({
+  access: LESSON.ACCESS.PAID,
   attachments: [],
   chapterId,
   description: {},
-  format: LESSON_FORMAT.VIDEO,
+  format: LESSON.FORMAT.VIDEO,
   id,
   keyMoments: [],
   position,
   slug: id,
-  status: LESSON_STATUS.DRAFT,
-  summary: { "en-US": id },
-  title: { "en-US": id },
+  status: LESSON.STATUS.DRAFT,
+  summary: { [I18N.SUPPORTED_LOCALE.EN_US]: id },
+  title: { [I18N.SUPPORTED_LOCALE.EN_US]: id },
   video: null,
 })
 
@@ -40,16 +34,12 @@ const chapter = ({
   id,
   lessonIds,
   position,
-}: {
-  readonly id: string
-  readonly lessonIds: readonly string[]
-  readonly position: number
-}): Course["editorChapter"] => ({
+}: Pick<Course["editorChapter"], "id" | "position"> & { readonly lessonIds: readonly string[] }): Course["editorChapter"] => ({
   id,
   lessons: lessonIds.map((lessonId, index) => lesson({ chapterId: id, id: lessonId, position: index + 1 })),
   position,
   summary: {},
-  title: { "en-US": id },
+  title: { [I18N.SUPPORTED_LOCALE.EN_US]: id },
 })
 
 const CHAPTERS = [
@@ -89,7 +79,7 @@ describe("curriculum rows", () => {
       },
     ])
 
-    expect(rows.filter((row) => row.kind === CURRICULUM_ROW.LESSON).map(({ id, number }) => `${id}:${number}`)).toStrictEqual([
+    expect(rows.filter((row) => row.kind === COURSE.CURRICULUM_ROW.LESSON).map(({ id, number }) => `${id}:${number}`)).toStrictEqual([
       "d:1",
       "e:2",
     ])
@@ -98,28 +88,28 @@ describe("curriculum rows", () => {
 
 describe("drops in the curriculum", () => {
   it.each([
-    { allowed: true, key: "one", kind: CURRICULUM_ROW.LESSON, position: DROP_POSITION.AFTER },
-    { allowed: true, key: "three", kind: CURRICULUM_ROW.LESSON, position: DROP_POSITION.BEFORE },
-    { allowed: false, key: "one", kind: CURRICULUM_ROW.LESSON, position: DROP_POSITION.BEFORE },
-    { allowed: false, key: "a", kind: CURRICULUM_ROW.LESSON, position: DROP_POSITION.ON },
-    { allowed: true, key: "one", kind: CURRICULUM_ROW.CHAPTER, position: DROP_POSITION.BEFORE },
-    { allowed: true, key: "b", kind: CURRICULUM_ROW.CHAPTER, position: DROP_POSITION.AFTER },
-    { allowed: true, key: "c", kind: CURRICULUM_ROW.CHAPTER, position: DROP_POSITION.AFTER },
-    { allowed: false, key: "a", kind: CURRICULUM_ROW.CHAPTER, position: DROP_POSITION.AFTER },
-    { allowed: false, key: "three", kind: CURRICULUM_ROW.CHAPTER, position: DROP_POSITION.AFTER },
+    { allowed: true, key: "one", kind: COURSE.CURRICULUM_ROW.LESSON, position: DRAG_AND_DROP.POSITION.AFTER },
+    { allowed: true, key: "three", kind: COURSE.CURRICULUM_ROW.LESSON, position: DRAG_AND_DROP.POSITION.BEFORE },
+    { allowed: false, key: "one", kind: COURSE.CURRICULUM_ROW.LESSON, position: DRAG_AND_DROP.POSITION.BEFORE },
+    { allowed: false, key: "a", kind: COURSE.CURRICULUM_ROW.LESSON, position: DRAG_AND_DROP.POSITION.ON },
+    { allowed: true, key: "one", kind: COURSE.CURRICULUM_ROW.CHAPTER, position: DRAG_AND_DROP.POSITION.BEFORE },
+    { allowed: true, key: "b", kind: COURSE.CURRICULUM_ROW.CHAPTER, position: DRAG_AND_DROP.POSITION.AFTER },
+    { allowed: true, key: "c", kind: COURSE.CURRICULUM_ROW.CHAPTER, position: DRAG_AND_DROP.POSITION.AFTER },
+    { allowed: false, key: "a", kind: COURSE.CURRICULUM_ROW.CHAPTER, position: DRAG_AND_DROP.POSITION.AFTER },
+    { allowed: false, key: "three", kind: COURSE.CURRICULUM_ROW.CHAPTER, position: DRAG_AND_DROP.POSITION.AFTER },
   ])("allows a $kind $position $key: $allowed", ({ allowed, key, kind, position }) => {
     expect(canDropInCurriculum({ kind, rows: ROWS, target: { dropPosition: position, key, type: "item" } })).toBe(allowed)
   })
 
   it("refuses a drop on the list itself", () => {
-    expect(canDropInCurriculum({ kind: CURRICULUM_ROW.LESSON, rows: ROWS, target: { type: "root" } })).toBe(false)
+    expect(canDropInCurriculum({ kind: COURSE.CURRICULUM_ROW.LESSON, rows: ROWS, target: { type: "root" } })).toBe(false)
   })
 })
 
 describe("moves in the curriculum", () => {
   it("moves a lesson within its chapter", () => {
     expect(
-      orderOf(moveInCurriculum({ chapters: CHAPTERS, drop: { dropPosition: DROP_POSITION.BEFORE, id: "a" }, moved: "b" })),
+      orderOf(moveInCurriculum({ chapters: CHAPTERS, drop: { dropPosition: DRAG_AND_DROP.POSITION.BEFORE, id: "a" }, moved: "b" })),
     ).toStrictEqual([
       ["one", 1, ["b:one:1", "a:one:2"]],
       ["two", 2, []],
@@ -129,14 +119,14 @@ describe("moves in the curriculum", () => {
 
   it("moves a lesson into an empty chapter and to the end of the last one", () => {
     expect(
-      orderOf(moveInCurriculum({ chapters: CHAPTERS, drop: { dropPosition: DROP_POSITION.AFTER, id: "two" }, moved: "a" })),
+      orderOf(moveInCurriculum({ chapters: CHAPTERS, drop: { dropPosition: DRAG_AND_DROP.POSITION.AFTER, id: "two" }, moved: "a" })),
     ).toStrictEqual([
       ["one", 1, ["b:one:1"]],
       ["two", 2, ["a:two:1"]],
       ["three", 3, ["c:three:1"]],
     ])
     expect(
-      orderOf(moveInCurriculum({ chapters: CHAPTERS, drop: { dropPosition: DROP_POSITION.AFTER, id: "c" }, moved: "b" })),
+      orderOf(moveInCurriculum({ chapters: CHAPTERS, drop: { dropPosition: DRAG_AND_DROP.POSITION.AFTER, id: "c" }, moved: "b" })),
     ).toStrictEqual([
       ["one", 1, ["a:one:1"]],
       ["two", 2, []],
@@ -146,14 +136,14 @@ describe("moves in the curriculum", () => {
 
   it("moves a chapter with its lessons", () => {
     expect(
-      orderOf(moveInCurriculum({ chapters: CHAPTERS, drop: { dropPosition: DROP_POSITION.AFTER, id: "c" }, moved: "one" })),
+      orderOf(moveInCurriculum({ chapters: CHAPTERS, drop: { dropPosition: DRAG_AND_DROP.POSITION.AFTER, id: "c" }, moved: "one" })),
     ).toStrictEqual([
       ["two", 1, []],
       ["three", 2, ["c:three:1"]],
       ["one", 3, ["a:one:1", "b:one:2"]],
     ])
     expect(
-      orderOf(moveInCurriculum({ chapters: CHAPTERS, drop: { dropPosition: DROP_POSITION.BEFORE, id: "one" }, moved: "three" })),
+      orderOf(moveInCurriculum({ chapters: CHAPTERS, drop: { dropPosition: DRAG_AND_DROP.POSITION.BEFORE, id: "one" }, moved: "three" })),
     ).toStrictEqual([
       ["three", 1, ["c:three:1"]],
       ["one", 2, ["a:one:1", "b:one:2"]],

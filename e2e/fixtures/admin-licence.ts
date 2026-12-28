@@ -1,5 +1,7 @@
 import type { Locator, Page } from "@playwright/test"
 
+import type { User } from "~/src/modules/user/user.types"
+
 import { cardTitled } from "~/e2e/fixtures/cards"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import type { BasePage } from "~/e2e/pages/base-page"
@@ -15,7 +17,7 @@ export const openLicenceCard = async ({
 }: {
   readonly appPage: BasePage
   readonly page: Page
-  readonly userId: string
+  readonly userId: User["select"]["id"]
 }): Promise<Locator> => {
   await appPage.open(`${ROUTES.ADMIN.USERS.INDEX}/${userId}`)
 

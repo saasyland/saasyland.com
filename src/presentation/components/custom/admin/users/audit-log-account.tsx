@@ -11,7 +11,7 @@ import { TEXT_LINK_CLASS } from "~/src/presentation/styles/classes/links"
 
 interface AuditLogAccountProps extends Omit<ComponentProps<"div">, "children"> {
   readonly account: AuditLog["listRow"]["actor"]
-  readonly accountId: string
+  readonly accountId: AuditLog["select"]["targetId"]
 }
 
 export const AuditLogAccount = ({ account, accountId, className, ...props }: AuditLogAccountProps): JSX.Element => {

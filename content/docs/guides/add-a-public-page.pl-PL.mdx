@@ -16,7 +16,7 @@ Dodaj ścieżkę do `ROUTES` w `src/routes.ts`, w jej miejscu w porządku alfabe
 
 Build prerenderuje każdą ścieżkę oprócz tych pod `REQUEST_RENDERED_ROUTES` w tym samym pliku. Dodaj tam ścieżkę tylko wtedy, gdy strona pokazuje dane, które zmieniają się między dwoma wdrożeniami, tak jak strony kursów.
 
-Jeśli strona należy do funkcji, którą projekt może pominąć, dodaj jej pliki do `files` tej funkcji w `src/lib/features/features.ts`, a ścieżkę, np. `ROUTES.TERMS`, do jej `names` ([Dodawanie funkcji](/docs/guides/add-a-feature)).
+Jeśli strona należy do funkcji, którą projekt może pominąć, dodaj jej pliki do `files` tej funkcji w `src/modules/_core/constants/optional-feature.ts`, a ścieżkę, np. `ROUTES.TERMS`, do jej `names` ([Dodawanie funkcji](/docs/guides/add-a-feature)).
 
 ## 2. Napisz komunikaty
 
@@ -35,27 +35,15 @@ Utwórz `messages/<locale>/pages.legal.terms.json` w każdym języku. `metadata`
 
 ## 3. Utwórz plik trasy
 
-Utwórz `src/routes/_site._marketing.terms.tsx`. Nazwy zaczynające się od podkreślenia to layouty i nie pojawiają się w adresie. Trasa zawiera komponent strony, jego `NAMESPACE`, loader, `head` i `pendingComponent`:
+Utwórz `src/routes/_site._marketing.terms.tsx`. Nazwy zaczynające się od podkreślenia to layouty i nie pojawiają się w adresie. Trasa zawiera komponent strony, jego `staticData`, loader, `head` i `pendingComponent`:
 
 ```tsx title="src/routes/_site._marketing.terms.tsx"
-const NAMESPACE = "pages.legal.terms"
-
 export const Route = createFileRoute("/_site/_marketing/terms")({
   component: TermsPage,
 
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-
-    return { locale, metadata }
-  },
-
-  head: pageHead(ROUTES.TERMS),
+  head: pageHead,
   pendingComponent: LegalPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.LEGAL.TERMS },
 })
 ```
 
@@ -65,13 +53,13 @@ export const Route = createFileRoute("/_site/_marketing/terms")({
 
 ## 4. Podlinkuj stronę
 
-Dodaj stronę do menu w `src/data/navigation.ts`, tutaj do kolumny prawnej w stopce, a jej etykietę do `messages/<locale>/navigation.legal.json` w każdym języku:
+Dodaj stronę do menu w `src/modules/_core/constants/site-navigation.ts`, tutaj do kolumny prawnej w stopce, a jej etykietę do `messages/<locale>/navigation.legal.json` w każdym języku:
 
-```ts title="src/data/navigation.ts"
-      { label: "navigation.legal.footer.terms", to: ROUTES.TERMS },
+```ts title="src/modules/_core/constants/site-navigation.ts"
+        { label: "navigation.legal.footer.terms", to: ROUTES.TERMS },
 ```
 
-Dopisz ścieżkę do oczekiwanego menu w `src/data/__test__/navigation.website.test.ts`. Jeśli strona zastępuje stary adres, dodaj ten adres do `MOVED_PAGES` w `src/data/moved-pages.ts`.
+Dopisz ścieżkę do oczekiwanego menu w `src/modules/_core/constants/__test__/navigation.website.test.ts`. Jeśli strona zastępuje stary adres, dodaj ten adres do `MOVED_PAGES` w `src/modules/_core/constants/moved-pages.ts`.
 
 ## 5. Podaj datę dla mapy witryny
 
@@ -85,7 +73,7 @@ Build się nie powiedzie, gdy prerenderowana strona nie ma wpisu albo gdy żaden
 
 ## 6. Przetestuj stronę
 
-- Wyrenderuj trasę w teście, tak jak `src/routes/__test__/marketing-routes.component.test.tsx` robi to dla stron z `DOCUMENT_ROUTES`.
+- Wyrenderuj trasę w teście, tak jak `src/routes/__test__/marketing-routes.component.test.tsx` robi to dla stron marketingowych.
 - Dodaj ścieżkę do `e2e/data/<feature>.pages.ts`. Testy dostępności i nawigacji otwierają każdą wymienioną tam stronę.
 - Dodaj ją do `CONTENT_PAGES` w `e2e/specs/content-pages.spec.ts`, który porównuje położenie i krój tytułów, oraz do `PAGES` w `e2e/specs/small-phone.spec.ts`, który otwiera ją na małym telefonie w każdym języku.
 - Uruchom `bun run check`, `bun run test:coverage` i `bun run build:test`, a potem te testy w przeglądarce.

@@ -1,18 +1,30 @@
 import * as zod from "zod"
 
-import { ROLE_VALUES } from "~/src/integrations/better-auth/auth.access"
-import { emailSchema, nameSchema, strictPasswordSchema } from "~/src/integrations/better-auth/auth.zod"
+import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 
-import { idField, localeField } from "~/src/modules/_core/utils/zod-fields"
-import { INVITATION_TOKEN_LENGTH } from "~/src/modules/invitation/invitation.constants"
+import type { ColumnFields } from "~/src/modules/_core/types/column-fields"
+import { fieldsZodSchemas } from "~/src/modules/_core/zod/fields"
+import { INVITATION } from "~/src/modules/invitation/invitation.constants"
+import type { invitation } from "~/src/modules/invitation/invitation.schema"
 
-const tokenField = zod.string().length(INVITATION_TOKEN_LENGTH)
+const tokenInput = zod.object({ token: zod.string().length(INVITATION.TOKEN_LENGTH) })
+
+const invitationIdInput = zod.object({ id: fieldsZodSchemas.id } satisfies ColumnFields<typeof invitation>)
+
+const acceptInvitationForm = zod.object({ name: authZodSchemas.name, password: authZodSchemas.strictPassword })
+
+const acceptInvitation = acceptInvitationForm.extend(tokenInput.shape)
+
+const createInvitation = zod.object({
+  email: authZodSchemas.email,
+  locale: fieldsZodSchemas.locale,
+  role: authZodSchemas.role,
+} satisfies ColumnFields<typeof invitation>)
 
 export const invitationZodSchemas = {
-  acceptInvitation: zod.object({ name: nameSchema, password: strictPasswordSchema, token: tokenField }),
-  claimInvitation: zod.object({ token: tokenField }),
-  createInvitation: zod.object({ email: emailSchema, locale: localeField, role: zod.enum(ROLE_VALUES) }),
-  getInvitation: zod.object({ token: tokenField }),
-  resendInvitation: zod.object({ id: idField }),
-  revokeInvitation: zod.object({ id: idField }),
+  acceptInvitation,
+  acceptInvitationForm,
+  createInvitation,
+  invitationIdInput,
+  tokenInput,
 }

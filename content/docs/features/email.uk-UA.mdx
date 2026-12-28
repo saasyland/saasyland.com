@@ -5,14 +5,14 @@ description: "Шаблони React Email у src/presentation/emails, які на
 
 ## Шаблони [#templates]
 
-Шаблони розташовані в `src/presentation/emails`. Кожен файл містить лише розмітку та експортує константу свого простору імен:
+Шаблони розташовані в `src/presentation/emails`. Кожен файл містить лише розмітку:
 
 | Шаблон                           | Простір імен                              | Надсилає                                                                                                                                                                                                                         |
 | -------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `VerifyEmail`                    | `emails.verify-email`                     | `sendVerifyEmail` (хук Better Auth)                                                                                                                                                                                              |
 | `ResetPasswordEmail`             | `emails.reset-password-email`             | `sendResetPasswordEmail` (хук Better Auth)                                                                                                                                                                                       |
 | `ChangeEmailConfirmationEmail`   | `emails.change-email-confirmation-email`  | `sendChangeEmailConfirmationEmail` (хук Better Auth)                                                                                                                                                                             |
-| `ExistingAccountEmail`           | `emails.existing-account-email`           | `sendExistingAccountEmail` (`onExistingUserSignUp` з Better Auth)                                                                                                                                                                |
+| `ExistingAccountEmail`           | `emails.existing-account-email`           | `sendExistingAccountEmail` (`onExistingUserSignUp` з Better Auth); `restartUnconfirmedSignUp`, коли непідтверджений обліковий запис уже щось містить                                                                             |
 | `RepeatedSignUpEmail`            | `emails.repeated-sign-up-email`           | `sendRepeatedSignUpEmail` (`restartUnconfirmedSignUp`)                                                                                                                                                                           |
 | `PasswordChangedEmail`           | `emails.password-changed-email`           | `sendPasswordChangedEmail` (`onPasswordReset` з Better Auth, хуки `password-change-notice` після зміни й після скидання адміністратором, `setPassword`)                                                                          |
 | `DeleteAccountEmail`             | `emails.delete-account-email`             | `sendDeleteAccountEmail` (`sendDeleteAccountVerification` з Better Auth)                                                                                                                                                         |
@@ -26,15 +26,15 @@ description: "Шаблони React Email у src/presentation/emails, які на
 | `WithdrawalAcknowledgementEmail` | `emails.withdrawal-acknowledgement-email` | `sendWithdrawalAcknowledgement` (`submitWithdrawal`)                                                                                                                                                                             |
 | `WithdrawalNotificationEmail`    | `emails.withdrawal-notification-email`    | `sendWithdrawalNotification` (`submitWithdrawal`), на `CONTACT_EMAIL`                                                                                                                                                            |
 
-Шаблон отримує `locale` і `messages` та перекладає через `createTranslator` з use-intl:
+Шаблон читає свої тексти через `useTranslations`, як будь-який компонент. `sendEmail` рендерить його всередині `EmailTranslations`, який дає йому локаль і повідомлення його простору імен:
 
 ```tsx title="src/presentation/emails/verify-email.tsx"
-const t = createTranslator({ locale, messages: { emails: { "verify-email": messages } }, namespace: VERIFY_EMAIL_NAMESPACE })
+const t = useTranslations("emails.verify-email")
 ```
 
-Листи на `CONTACT_EMAIL` призначені власникові сайту, тому їхні сценарії використання передають як `locale` значення `I18N.DEFAULT_LOCALE`, хоч би на якій сторінці був відвідувач. Сповіщення про розсилку отримує мову підписника окремо, як `subscriberLocale`, і називає її в тексті.
+Листи на `CONTACT_EMAIL` призначені власникові сайту, тому їхні сценарії використання передають як `locale` значення `I18N.DEFAULT_LOCALE`, хоч би на якій сторінці був відвідувач. Сповіщення про розсилку отримує запис підписника й називає в тексті його мову.
 
-Листи облікового запису починаються з `EmailBrandHeader`, назви застосунку, а під кнопкою містять `EmailFallbackLink`: те саме посилання звичайним текстом для поштових клієнтів, які приховують кнопки. Листи підтвердження адреси, повторної реєстрації, скидання пароля, зміни пошти й видалення облікового запису вказують, скільки діє їхнє посилання, з `EMAIL_LINK_LIFETIME_HOURS` — значення, з яким налаштовано Better Auth.
+Листи облікового запису починаються з `EmailBrandHeader`, назви застосунку, а під кнопкою містять `EmailFallbackLink`: те саме посилання звичайним текстом для поштових клієнтів, які приховують кнопки. Листи підтвердження адреси, повторної реєстрації, скидання пароля, зміни пошти й видалення облікового запису вказують, скільки діє їхнє посилання, з `AUTH.EMAIL_LINK_LIFETIME_HOURS` — значення, з яким налаштовано Better Auth.
 
 ## Надсилання
 
@@ -50,14 +50,16 @@ export const sendVerifyEmail = async ({
   readonly token: string
   readonly user: Pick<User["select"], "email" | "name">
 }): Promise<void> => {
-  if (await withinRecipientRateLimit({ kind: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, recipient: user.email })) {
+  if (await withinRecipientRateLimit({ kind: VERIFICATION.EMAIL_PURPOSE.VERIFY_EMAIL, recipient: user.email })) {
     const { locale, verifyUrl } = verifyEmailLink({ callbackURL, token })
-    const messages = await loadNamespace<typeof verifyEmailMessages>({ locale, namespace: VERIFY_EMAIL_NAMESPACE })
+    const t = await loadTranslator({ locale, namespace: NAMESPACES.EMAILS.VERIFY_EMAIL })
 
     await sendEmail({
-      idempotency: { purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, token: crypto.randomUUID() },
-      react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl }),
-      subject: createTranslator({ locale, messages })("subject"),
+      idempotency: { purpose: VERIFICATION.EMAIL_PURPOSE.VERIFY_EMAIL, token: crypto.randomUUID() },
+      locale,
+      namespace: NAMESPACES.EMAILS.VERIFY_EMAIL,
+      react: createElement(VerifyEmail, { name: user.name, verifyUrl }),
+      subject: t("subject"),
       to: user.email,
     })
   }
@@ -68,7 +70,7 @@ export const sendVerifyEmail = async ({
 
 Листи облікового запису використовують мову сторінки, на якій почався сценарій, прочитану з `callbackURL` у посиланні листа; для повторної реєстрації вона береться з `callbackURL` запиту реєстрації. Сценарій, у якому немає callback-адреси, тобто вхід у непідтверджений обліковий запис або скидання пароля, бере мову й `redirect` зі сторінки, що надіслала запит (з її `Referer`, якщо вона на цьому сайті). Підтвердження розсилки використовує мову, передану з формою, а кожен випуск — мову, збережену з підпискою, або англійську, якщо повної версії цією мовою немає; сповіщення власнику завжди надсилається мовою `en-US`. Підтвердження покупки використовує мову, яку `createCheckout` зберіг у метаданих замовлення, а якщо її немає — англійську; воно підтверджує згоду покупця на негайне надання на довговічному носії, див. [Ліцензії](/docs/features/licences#purchase-confirmation). Сповіщення про те, що за ліцензію повернули кошти або її відкликали, так само використовує мову, збережену в замовленні, за яким ліцензію придбали, див. [Ліцензії](/docs/features/licences#refund-and-revocation-notices). Сповіщення про замовлення без облікового запису, яке повідомляє сайт про оплачене замовлення ліцензії, клієнт якого не відповідає жодному обліковому запису, надсилається мовою `I18N.DEFAULT_LOCALE`, див. [Ліцензії](/docs/features/licences#orders-that-match-no-account). Підтвердження отримання відмови від договору використовує мову сторінки, з якої подано заяву, а сповіщення сайту про відмову від договору надсилається мовою `I18N.DEFAULT_LOCALE`, див. [Ліцензії](/docs/features/licences#withdrawal-function). Лист із запрошенням використовує мову, яку для нього вибрав адміністратор і яку збережено в `locale` запрошення.
 
-`withinRecipientRateLimit` (`src/modules/rate-limit/rate-limit.limiter.ts`) обмежує кількість листів кожного виду (підтвердження адреси, скидання пароля, наявний обліковий запис, видалення облікового запису, підтвердження розсилки й підтвердження отримання відмови від договору) на адресу за годину до <RepositoryFact name="recipientEmailsPerHour" />, з підрахунком у таблиці `rate_limit` за хешем SHA-256 адреси. Понад ліміт лист пропускається, у лог потрапляє запис `rate-limit.recipient.reached` із видом листа, а запит усе одно отримує звичайну відповідь. Підтвердження зміни пошти, повідомлення про зміну пароля, сповіщення власнику, випуски розсилки, підтвердження покупки, сповіщення про замовлення без облікового запису й сповіщення про відмову від договору не обмежено; для зміни пароля потрібен токен скидання або поточний пароль, підтвердження покупки й сповіщення про замовлення без облікового запису запускає вебхук Polar, а не відвідувач, один раз на замовлення, повторно надіслати підтвердження може лише адміністратор, випуск надходить кожному підтвердженому підписнику один раз і надсилають його лише адміністратори й редактори, а сповіщення про відмову від договору надходить лише сайту, не більше <RepositoryFact name="sensitiveRateLimit" /> на клієнта за хвилину. Лист із запрошенням підпадає під те саме обмеження, але після його перевищення `sendInvitationEmail` завершується помилкою `TOO_MANY_REQUESTS`, а не пропускає лист.
+`withinRecipientRateLimit` (`src/modules/rate-limit/rate-limit.server.ts`) обмежує кількість листів кожного виду (підтвердження адреси, скидання пароля, наявний обліковий запис, видалення облікового запису, підтвердження розсилки й підтвердження отримання відмови від договору) на адресу за годину до <RepositoryFact name="recipientEmailsPerHour" />, з підрахунком у таблиці `rate_limit` за хешем SHA-256 адреси. Понад ліміт лист пропускається, у лог потрапляє запис `rate-limit.recipient.reached` із видом листа, а запит усе одно отримує звичайну відповідь. Підтвердження зміни пошти, повідомлення про зміну пароля, сповіщення власнику, випуски розсилки, підтвердження покупки, сповіщення про замовлення без облікового запису й сповіщення про відмову від договору не обмежено; для зміни пароля потрібен токен скидання або поточний пароль, підтвердження покупки й сповіщення про замовлення без облікового запису запускає вебхук Polar, а не відвідувач, один раз на замовлення, повторно надіслати підтвердження може лише адміністратор, випуск надходить кожному підтвердженому підписнику один раз і надсилають його лише адміністратори й редактори, а сповіщення про відмову від договору надходить лише сайту, не більше <RepositoryFact name="sensitiveRateLimit" /> на клієнта за хвилину. Лист із запрошенням підпадає під те саме обмеження, але після його перевищення `sendInvitationEmail` завершується помилкою `TOO_MANY_REQUESTS`, а не пропускає лист.
 
 ## Пов’язані посібники
 

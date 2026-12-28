@@ -4,15 +4,12 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
 import { polarProductsQuery } from "~/src/integrations/polar/polar.products"
+import type { Polar } from "~/src/integrations/polar/polar.types"
 
-import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sales"
 
-import {
-  POLAR_PRODUCT_GRID_ID,
-  type PolarProductRow,
-  usePolarProductColumns,
-} from "~/src/presentation/components/custom/admin/products/polar-product-columns"
+import { POLAR_PRODUCT_GRID_ID, usePolarProductColumns } from "~/src/presentation/components/custom/admin/products/polar-product-columns"
 import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
 import { UnavailableNotice } from "~/src/presentation/components/custom/feedback/unavailable-notice"
 
@@ -23,7 +20,7 @@ export const PolarProductGrid = (): JSX.Element => {
   const catalogue = useSuspenseQuery(polarProductsQuery).data
   const sales = useSuspenseQuery(productSalesQuery).data
 
-  const rows = useMemo((): PolarProductRow[] => {
+  const rows = useMemo((): Polar["productRow"][] => {
     const salesOf = new Map(sales.products.map((entry) => [entry.productId, entry]))
 
     return catalogue.products.map((product) => ({

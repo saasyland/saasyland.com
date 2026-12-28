@@ -3,9 +3,10 @@ import { renderHook } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
 import { columnRegion, csvOfRows, pinningOf } from "~/src/integrations/tanstack-table/table.columns"
-import { ACTIONS_COLUMN_ID } from "~/src/integrations/tanstack-table/table.constants"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
 import { csvOf } from "~/src/integrations/tanstack-table/table.csv"
-import { type DataGridFeatures, dataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import { dataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
 import { present } from "~/src/lib/testing/lib/present"
 
@@ -15,21 +16,21 @@ interface Person {
   readonly name: string
 }
 
-const helper = createColumnHelper<DataGridFeatures, Person>()
+const helper = createColumnHelper<Table["features"], Person>()
 
 const COLUMNS = helper.columns([
   helper.accessor("name", { header: "Name" }),
   helper.accessor("address.city", { header: "City" }),
   helper.accessor("id", { header: "ID", id: "identifier" }),
   helper.display({ header: "Notes" }),
-  helper.display({ header: () => "Actions", id: ACTIONS_COLUMN_ID }),
+  helper.display({ header: () => "Actions", id: TABLE.ACTIONS_COLUMN_ID }),
 ])
 
 const PEOPLE: Person[] = [{ address: { city: "London" }, id: "1", name: "Ada" }]
 
-const PINNING = { end: ["identifier", ACTIONS_COLUMN_ID], start: ["name", "address_city"] }
+const PINNING = { end: ["identifier", TABLE.ACTIONS_COLUMN_ID], start: ["name", "address_city"] }
 
-const tableWith = (state: Partial<TableState<DataGridFeatures>>) =>
+const tableWith = (state: Partial<TableState<Table["features"]>>) =>
   renderHook(() => useTable({ columns: COLUMNS, data: PEOPLE, features: dataGridFeatures, state })).result.current
 
 describe("data grid columns in a table", () => {

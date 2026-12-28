@@ -1,7 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query"
 import { screen, waitFor, within } from "@testing-library/react"
 import { toast } from "sonner"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { currentLicenseKeyQuery } from "~/src/modules/license/use-cases/get-current-license-key"
 
@@ -17,10 +17,6 @@ const withKey =
   (queryClient: QueryClient): void => {
     queryClient.setQueryData(currentLicenseKeyQuery.queryKey, licenseKey)
   }
-
-afterEach(() => {
-  vi.restoreAllMocks()
-})
 
 describe("copying the licence key from the workspace palette", () => {
   it("copies the issued key, closes the palette and confirms it", async () => {

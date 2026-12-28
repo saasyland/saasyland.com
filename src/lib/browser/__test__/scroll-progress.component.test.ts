@@ -1,38 +1,18 @@
 import { noop } from "@tanstack/react-query"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { observeScrollProgress } from "~/src/lib/browser/scroll-progress"
+import { reportSizes, resizeObserver } from "~/src/lib/testing/lib/resize-observer"
 
 const supports = vi.fn<(condition: string) => boolean>()
-const disconnect = vi.fn<() => void>()
-const observe = vi.fn<(element: Element) => void>()
-const measurements: ((entries: readonly { readonly contentRect: Pick<DOMRectReadOnly, "height"> }[]) => void)[] = []
-
-class TestResizeObserver {
-  public readonly disconnect = disconnect
-  public readonly observe = observe
-
-  public constructor(callback: (typeof measurements)[number]) {
-    measurements.push(callback)
-  }
-}
-
 const scrollTo = (position: number): void => {
   vi.stubGlobal("scrollY", position)
   globalThis.dispatchEvent(new Event("scroll"))
 }
 
 beforeEach(() => {
-  measurements.length = 0
   vi.spyOn(CSS, "supports").mockImplementation(supports)
-  vi.stubGlobal("ResizeObserver", TestResizeObserver)
   vi.stubGlobal("innerHeight", 800)
-})
-
-afterEach(() => {
-  vi.clearAllMocks()
-  vi.restoreAllMocks()
-  vi.unstubAllGlobals()
 })
 
 describe("scroll progress", () => {
@@ -40,7 +20,7 @@ describe("scroll progress", () => {
     supports.mockReturnValue(true)
 
     expect(observeScrollProgress(document.createElement("div"))).toBe(noop)
-    expect(measurements).toStrictEqual([])
+    expect(resizeObserver.observe).not.toHaveBeenCalled()
   })
 
   it("scales the bar with the scroll position until it stops", () => {
@@ -49,9 +29,9 @@ describe("scroll progress", () => {
 
     const stop = observeScrollProgress(bar)
 
-    expect(observe).toHaveBeenCalledExactlyOnceWith(document.body)
+    expect(resizeObserver.observe).toHaveBeenCalledExactlyOnceWith(document.body)
 
-    measurements[0]?.([{ contentRect: { height: 1800 } }])
+    reportSizes({ sizes: [{ height: 1800 }], target: document.body })
     scrollTo(500)
 
     expect(bar.style.transform).toBe("scaleX(0.5)")
@@ -60,6 +40,6 @@ describe("scroll progress", () => {
     scrollTo(1000)
 
     expect(bar.style.transform).toBe("scaleX(0.5)")
-    expect(disconnect).toHaveBeenCalledOnce()
+    expect(resizeObserver.disconnect).toHaveBeenCalledOnce()
   })
 })

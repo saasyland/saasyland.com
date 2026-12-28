@@ -2,9 +2,11 @@ import { screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { ADMIN_DASHBOARD_ACTIONS } from "~/src/data/navigation"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { renderWithRouter } from "~/src/lib/testing/lib/render"
+import { ADMIN_NAVIGATION } from "~/src/modules/_core/constants/admin-navigation"
+
+import { renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { adminQueryClient } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { DashboardActions } from "~/src/presentation/components/custom/admin/dashboard/actions"
@@ -24,10 +26,11 @@ const TEST_ACTION = await vi.hoisted(async () => {
 
 const TEST_ACTION_LABEL = "Export report"
 
-vi.mock(import("~/src/data/navigation"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  ADMIN_DASHBOARD_ACTIONS: [TEST_ACTION],
-}))
+vi.mock(import("~/src/modules/_core/constants/admin-navigation"), async (importOriginal) => {
+  const actual = await importOriginal()
+
+  return { ADMIN_NAVIGATION: Object.assign(actual.ADMIN_NAVIGATION, { DASHBOARD_ACTIONS: [TEST_ACTION] }) }
+})
 
 const messages = {
   navigation: { reports: { dashboard: { exportReport: TEST_ACTION_LABEL } } },
@@ -38,20 +41,20 @@ describe("dashboard actions", () => {
     renderWithRouter({
       queryClient: adminQueryClient(),
       ui: (
-        <IntlProvider locale="en-US" messages={messages} timeZone="UTC">
+        <IntlProvider locale={I18N.SUPPORTED_LOCALE.EN_US} messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
           <DashboardActions />
         </IntlProvider>
       ),
     })
 
     expect(screen.getByRole("link", { name: TEST_ACTION_LABEL })).toHaveAttribute("href", TEST_ACTION.to)
-    expect(screen.getAllByRole("link")).toHaveLength(ADMIN_DASHBOARD_ACTIONS.length)
+    expect(screen.getAllByRole("link")).toHaveLength(ADMIN_NAVIGATION.DASHBOARD_ACTIONS.length)
     expect(screen.queryByRole("button")).toBeNull()
   })
 
   it("draws a button placeholder for every action and one for the period", () => {
     const { container } = renderWithRouter({ queryClient: adminQueryClient(), ui: <AdminDashboardPending /> })
 
-    expect(container.querySelectorAll(".h-9.w-32.rounded-md")).toHaveLength(ADMIN_DASHBOARD_ACTIONS.length + 1)
+    expect(container.querySelectorAll(".h-9.w-32.rounded-md")).toHaveLength(ADMIN_NAVIGATION.DASHBOARD_ACTIONS.length + 1)
   })
 })

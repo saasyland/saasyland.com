@@ -5,7 +5,7 @@ metaTitle: "Produits : la liste Polar de l’administration"
 metaDescription: "Les produits de l’administration, lus depuis Polar : créez-les, modifiez-les, archivez-les, avec prix, clés de licence, statut et ventes."
 ---
 
-Cette page décrit la facturation de saasyland.com lui-même. Dans un projet généré, la facturation dépend de `BILLING_GENERATION` dans `src/data/marketing.ts`, qui vaut aujourd’hui <RepositoryFact name="billingGeneration" />.
+Cette page décrit la facturation de saasyland.com lui-même. Dans un projet généré, la facturation dépend de `CLI.BILLING_GENERATION` dans `src/modules/_core/constants/cli.ts`, qui vaut aujourd’hui <RepositoryFact name="billingGeneration" />.
 
 ## Le catalogue dans Polar
 
@@ -17,8 +17,8 @@ Pour chaque produit, elle renvoie :
 - ses prix non archivés : un prix fixe dans l’unité principale de la devise, converti avec `fromMinorUnits` ; un prix libre avec son minimum ; ou, pour un prix par siège, à l’unité ou à l’usage, le modèle de prix et la devise ;
 - la période de facturation d’un abonnement, d’après `recurring_interval` et `recurring_interval_count` du produit ;
 - la limite d’activations de chaque avantage de clé de licence, ou aucune limite ;
-- son statut, parmi `POLAR_PRODUCT_STATUSES` dans `src/integrations/polar/polar.constants.ts` : archivé pour un produit archivé, sinon sa visibilité, public, privé ou brouillon ;
-- le lien vers le produit dans le tableau de bord de Polar, que `polarDashboardUrl` construit à partir de `POLAR_DASHBOARD_HOSTS` pour `POLAR_SERVER` et de `POLAR_ORGANIZATION_SLUG`.
+- son statut, parmi `POLAR.PRODUCT.STATUSES` dans `src/integrations/polar/polar.constants.ts` : archivé pour un produit archivé, sinon sa visibilité, public, privé ou brouillon ;
+- le lien vers le produit dans le tableau de bord de Polar, que `polarDashboardUrl` construit à partir de `POLAR_DASHBOARD_HOSTS` pour `POLAR_SERVER` et de `POLAR.ORGANIZATION_SLUG`.
 
 Quand Polar refuse la requête ou échoue, `getPolarProducts` journalise l’erreur et répond sans produits avec `READ_OUTCOME.UNAVAILABLE`. La page indique alors que Polar n’a pas envoyé les produits et nomme le scope à vérifier.
 
@@ -50,13 +50,13 @@ Les colonnes sont le produit avec sa description, ses prix avec la période de f
 
 ## Créer, modifier et archiver
 
-La page modifie les produits dans Polar avec trois fonctions serveur de `src/integrations/polar/polar.products.ts`, qui valident leur entrée avec `polarProductZodSchemas` et ont besoin du scope `products:write` sur `POLAR_ACCESS_TOKEN` :
+La page modifie les produits dans Polar avec trois fonctions serveur de `src/integrations/polar/polar.products.ts`, qui valident leur entrée avec `polarZodSchemas` et ont besoin du scope `products:write` sur `POLAR_ACCESS_TOKEN` :
 
-- `createPolarProduct` (`product: ["create"]`), derrière **Nouveau produit** dans l’en-tête de la page, crée un produit avec son nom, sa description et son statut (public, privé ou brouillon) et un prix fixe en `DEFAULT_CURRENCY_CODE`, payé une seule fois. Un prix inférieur au minimum de Polar, `POLAR_MINIMUM_PRICE_AMOUNT` en unités mineures, est refusé avant d’atteindre Polar.
+- `createPolarProduct` (`product: ["create"]`), derrière **Nouveau produit** dans l’en-tête de la page, crée un produit avec son nom, sa description et son statut (public, privé ou brouillon) et un prix fixe en `DEFAULT_CURRENCY.CODE`, payé une seule fois. Un prix inférieur au minimum de Polar, `POLAR.PRICE.MINIMUM_AMOUNT` en unités mineures, est refusé avant d’atteindre Polar.
 - `updatePolarProduct` (`product: ["update"]`), derrière **Modifier** dans le menu de chaque ligne, enregistre le nom, la description et le statut.
 - `archivePolarProduct` (`product: ["delete"]`), derrière **Archiver** et **Restaurer** dans le menu, archive un produit après une confirmation, pour que plus personne ne puisse l’acheter, ou le restaure avec le statut qu’il avait. Polar conserve le produit archivé avec ses commandes, ses abonnements et ses clés de licence.
 
-Un nom compte au moins `POLAR_PRODUCT_NAME_MIN_LENGTH` caractères et une description ne peut pas être vide. Les produits que vend la page des tarifs, ceux que reconnaît `hasOwnCheckout` dans `src/modules/order/order.checkout.ts`, gardent leur statut : le formulaire l’affiche sans permettre de le changer, leur menu n’a pas d’**Archiver**, et les fonctions serveur répondent `FORBIDDEN`. Un produit que Polar n’a plus répond `NOT_FOUND`. Après chaque modification, la page recharge `polarProductsQuery`.
+Un nom compte au moins `POLAR.PRODUCT.NAME_MIN_LENGTH` caractères et une description ne peut pas être vide. Les produits que vend la page des tarifs, ceux que reconnaît `hasOwnCheckout` dans `src/modules/order/order.checkout.ts`, gardent leur statut : le formulaire l’affiche sans permettre de le changer, leur menu n’a pas d’**Archiver**, et les fonctions serveur répondent `FORBIDDEN`. Un produit que Polar n’a plus répond `NOT_FOUND`. Après chaque modification, la page recharge `polarProductsQuery`.
 
 Les prix récurrents, les autres devises, les avantages comme les clés de licence et les images se configurent dans le tableau de bord de Polar, vers lequel renvoie chaque ligne.
 
@@ -64,8 +64,8 @@ Les prix récurrents, les autres devises, les avantages comme les clés de licen
 
 `/admin/discounts` (`src/routes/admin.discounts.index.tsx`) liste les codes de réduction de l’organisation Polar, les crée et les supprime avec trois fonctions serveur de `src/integrations/polar/polar.discounts.ts`, qui ont besoin du scope `discounts:write` sur `POLAR_ACCESS_TOKEN` :
 
-- `getPolarDiscounts` (`product: ["read"]`) lit les réductions de l’organisation et garde celles qui ont un code ; une réduction sans code, que seule l’API applique, n’est pas un code. Chaque ligne montre ce que retire le code (un pourcentage, ou un montant fixe dans chaque devise), les paiements auxquels il s’applique (le premier, chacun, ou ceux de plusieurs mois d’un abonnement), combien de fois il a servi par rapport à sa limite, son dernier jour et son statut : actif, programmé avant son début, épuisé à sa limite ou expiré après sa fin, d’après `POLAR_DISCOUNT_STATUS` dans `src/integrations/polar/polar.constants.ts`. Quand Polar refuse ou échoue, la page le dit et nomme le scope à vérifier.
-- `createPolarDiscount` (`product: ["create"]`), derrière **Nouveau code de réduction**, crée un code avec un nom, le code lui-même, un pourcentage entier ou un montant fixe en `DEFAULT_CURRENCY_CODE`, les paiements auxquels il s’applique et, au besoin, une limite d’utilisations et un dernier jour, qui se termine à minuit dans le fuseau horaire de l’administrateur. `polarDiscountZodSchemas.createDiscount` vérifie le code selon les règles de Polar, de `POLAR_DISCOUNT_CODE_MIN_LENGTH` à `POLAR_DISCOUNT_CODE_MAX_LENGTH` lettres et chiffres, et le formulaire refuse un code qu’une autre réduction utilise déjà.
+- `getPolarDiscounts` (`product: ["read"]`) lit les réductions de l’organisation et garde celles qui ont un code ; une réduction sans code, que seule l’API applique, n’est pas un code. Chaque ligne montre ce que retire le code (un pourcentage, ou un montant fixe dans chaque devise), les paiements auxquels il s’applique (le premier, chacun, ou ceux de plusieurs mois d’un abonnement), combien de fois il a servi par rapport à sa limite, son dernier jour et son statut : actif, programmé avant son début, épuisé à sa limite ou expiré après sa fin, d’après `POLAR.DISCOUNT.STATUS` dans `src/integrations/polar/polar.constants.ts`. Quand Polar refuse ou échoue, la page le dit et nomme le scope à vérifier.
+- `createPolarDiscount` (`product: ["create"]`), derrière **Nouveau code de réduction**, crée un code avec un nom, le code lui-même, un pourcentage entier ou un montant fixe en `DEFAULT_CURRENCY.CODE`, les paiements auxquels il s’applique et, au besoin, une limite d’utilisations et un dernier jour, qui se termine à minuit dans le fuseau horaire de l’administrateur. `polarZodSchemas.createDiscount` vérifie le code selon les règles de Polar, de `POLAR.DISCOUNT.CODE_MIN_LENGTH` à `POLAR.DISCOUNT.CODE_MAX_LENGTH` lettres et chiffres, et le formulaire refuse un code qu’une autre réduction utilise déjà.
 - `deletePolarDiscount` (`product: ["delete"]`), derrière **Supprimer** dans le menu de chaque ligne, supprime un code après une confirmation ; les commandes qui l’ont utilisé gardent leur réduction.
 
 Un code s’applique à chaque produit dont le paiement accepte les codes. `createCheckout` laisse l’acheteur en saisir un, sauf si l’appelant désactive les codes. Le paiement de la licence n’accepte les codes qu’au prix plein du forfait et les désactive pour un prix régional ou un prix de passage à un forfait supérieur, qui réduit déjà ce que paie l’acheteur ([Licences](/docs/features/licences#checkout)). Les produits auxquels un code est limité et une date de début se configurent dans le tableau de bord de Polar.

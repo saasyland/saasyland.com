@@ -1,49 +1,26 @@
 import { posix } from "node:path"
 import type { ESTree } from "vite/rolldown/utils"
 
+import { DEPENDENCIES } from "~/src/modules/_core/constants/dependencies"
+import { SYNTAX_TREE } from "~/src/modules/_core/constants/syntax-tree"
+import { TEXT } from "~/src/modules/_core/constants/text"
+import type { OptionalFeature } from "~/src/modules/_core/types/optional-feature"
+import type { SyntaxTree } from "~/src/modules/_core/types/syntax-tree"
+
 import { firstDifference } from "~/src/lib/collections/sort-order"
+import { totalOf } from "~/src/lib/collections/total"
 import { declaredProperties, memberSteps } from "~/src/lib/features/member-paths"
-import {
-  BINDING_KIND,
-  type ModuleBinding,
-  type SourceModule,
-  analyzeModule,
-  childNodes,
-  nameOf,
-  resolveSourceFile,
-} from "~/src/lib/features/module-bindings"
-import { LINE_BREAK, applyEdits, editsOf, isRemoved } from "~/src/lib/features/prune-edits"
-import { PACKAGE_FILE, pruneScripts } from "~/src/lib/features/prune-scripts"
-import { FUNCTIONS, ancestorsOf, callUnit, emptiedUnit, isRemovableDeclarator, unitOf } from "~/src/lib/features/prune-units"
-import { type ModuleMock, TEST_KIND, type TestCall, isTestFile, moduleMocksOf, testCallsOf } from "~/src/lib/features/test-cases"
+import { analyzeModule, childNodes, nameOf, resolveSourceFile } from "~/src/lib/features/module-bindings"
+import { applyEdits, editsOf, isRemoved } from "~/src/lib/features/prune-edits"
+import { pruneScripts } from "~/src/lib/features/prune-scripts"
+import { ancestorsOf, callUnit, emptiedUnit, isRemovableDeclarator, unitOf } from "~/src/lib/features/prune-units"
+import { isTestFile, moduleMocksOf, testCallsOf } from "~/src/lib/features/test-cases"
 import { addAll } from "~/src/lib/programs/add-all"
 
 const CODE_FILE = /\.[cm]?[jt]sx?$/u
 const DECLARATION_FILE = ".d.ts"
 const PATH_SEPARATOR = "."
 const AFTER_FIRST_LINE = /\n[\s\S]*/u
-
-export interface PruneProblem {
-  readonly column: number
-  readonly file: string
-  readonly line: number
-  readonly reason: string
-}
-
-export interface ProjectPrune {
-  readonly deleted: ReadonlySet<string>
-  readonly generated: ReadonlySet<string>
-  readonly kept: readonly string[]
-  readonly names: ReadonlyMap<string, readonly string[]>
-  readonly namespaces: ReadonlySet<string>
-  readonly read: (file: string) => string
-}
-
-export interface PrunedProject {
-  readonly deleted: ReadonlySet<string>
-  readonly problems: readonly PruneProblem[]
-  readonly sources: ReadonlyMap<string, string>
-}
 
 type Paths = ReadonlyMap<string, ReadonlySet<string>>
 
@@ -59,27 +36,27 @@ interface FilePrune {
   readonly changed: boolean
   readonly deleted: boolean
   readonly file: string
-  readonly problems: readonly PruneProblem[]
+  readonly problems: readonly OptionalFeature["pruneProblem"][]
   readonly removed: ReadonlySet<string>
   readonly source: string
 }
 
 interface Prune {
-  readonly callbacks: ReadonlyMap<ESTree.Node, TestCall>
+  readonly callbacks: ReadonlyMap<ESTree.Node, SyntaxTree["testCall"]>
   readonly context: Context
   readonly deciding: Set<ESTree.Node>
   readonly emptied: Set<ESTree.Node>
   readonly file: string
   readonly guarded: ReadonlySet<ESTree.Node>
   readonly isDerived: (node: ESTree.Node) => boolean
-  readonly mocks: readonly ModuleMock[]
-  readonly module: SourceModule
-  readonly problems: PruneProblem[]
+  readonly mocks: readonly SyntaxTree["moduleMock"][]
+  readonly module: SyntaxTree["module"]
+  readonly problems: OptionalFeature["pruneProblem"][]
   readonly removed: Set<string>
   readonly source: string
   readonly stranded: Set<ESTree.Node>
   readonly targets: Set<ESTree.Node>
-  readonly tests: readonly TestCall[]
+  readonly tests: readonly SyntaxTree["testCall"][]
   readonly unprunable: Map<ESTree.Node, ESTree.Node>
 }
 
@@ -96,10 +73,10 @@ interface Owner {
 
 interface ParsedFile {
   readonly file: string
-  readonly mocks: readonly ModuleMock[]
-  readonly module: SourceModule
+  readonly mocks: readonly SyntaxTree["moduleMock"][]
+  readonly module: SyntaxTree["module"]
   readonly source: string
-  readonly tests: readonly TestCall[]
+  readonly tests: readonly SyntaxTree["testCall"][]
 }
 
 export const resolveModule = ({
@@ -128,9 +105,15 @@ const isGone = ({
   context.deleted.has(owner) ||
   path.some((_, index) => context.paths.get(owner)?.has(path.slice(0, index + 1).join(PATH_SEPARATOR)) === true)
 
-const positionAt = ({ offset, source }: { readonly offset: number; readonly source: string }): Pick<PruneProblem, "column" | "line"> => ({
-  column: offset - source.lastIndexOf(LINE_BREAK, offset - 1),
-  line: source.slice(0, offset).split(LINE_BREAK).length,
+const positionAt = ({
+  offset,
+  source,
+}: {
+  readonly offset: number
+  readonly source: string
+}): Pick<OptionalFeature["pruneProblem"], "column" | "line"> => ({
+  column: offset - source.lastIndexOf(TEXT.LINE_BREAK, offset - 1),
+  line: source.slice(0, offset).split(TEXT.LINE_BREAK).length,
 })
 
 const problemAt = ({
@@ -141,7 +124,7 @@ const problemAt = ({
   readonly node: ESTree.Node
   readonly prune: Prune
   readonly reason: string
-}): PruneProblem => ({
+}): OptionalFeature["pruneProblem"] => ({
   file: prune.file,
   ...positionAt({ offset: node.start, source: prune.source }),
   reason,
@@ -208,11 +191,13 @@ const cut = ({ node, prune, reported }: { readonly node: ESTree.Node; readonly p
   return false
 }
 
-const ownerOf = ({ binding, prune }: { readonly binding: ModuleBinding; readonly prune: Prune }): Owner => ({
-  module:
-    binding.kind === BINDING_KIND.IMPORT ? resolveModule({ from: prune.file, pick: prune.context, specifier: binding.source }) : prune.file,
-  path: binding.path,
-})
+const ownerOf = ({ binding, prune }: { readonly binding: SyntaxTree["binding"]; readonly prune: Prune }): Owner => {
+  if (binding.kind === SYNTAX_TREE.BINDING_KIND.IMPORT) {
+    return { module: resolveModule({ from: prune.file, pick: prune.context, specifier: binding.source }), path: binding.path }
+  }
+
+  return { module: prune.file, path: binding.path }
+}
 
 const goneMember = ({
   owner,
@@ -259,7 +244,7 @@ const isDoomed = ({ declaration, prune }: { readonly declaration: ESTree.Node; r
 const isGoneDeclaration = ({ declaration, prune }: { readonly declaration: ESTree.Node; readonly prune: Prune }): boolean =>
   isTaken({ node: declaration, prune }) || isDoomed({ declaration, prune })
 
-const isGoneBinding = ({ binding, prune }: { readonly binding: ModuleBinding; readonly prune: Prune }): boolean => {
+const isGoneBinding = ({ binding, prune }: { readonly binding: SyntaxTree["binding"]; readonly prune: Prune }): boolean => {
   const { module, path } = ownerOf({ binding, prune })
 
   return isGone({ context: prune.context, owner: module, path })
@@ -270,7 +255,7 @@ const isRemovedReference = ({
   prune,
   reference,
 }: {
-  readonly binding: ModuleBinding
+  readonly binding: SyntaxTree["binding"]
   readonly prune: Prune
   readonly reference: ESTree.Node
 }): boolean =>
@@ -295,7 +280,7 @@ const isDerived = ({ node, prune }: { readonly node: ESTree.Node; readonly prune
   return references.length > 0 && references.every(Boolean)
 }
 
-const goneReferences = ({ binding, prune }: { readonly binding: ModuleBinding; readonly prune: Prune }): readonly ESTree.Node[] => {
+const goneReferences = ({ binding, prune }: { readonly binding: SyntaxTree["binding"]; readonly prune: Prune }): readonly ESTree.Node[] => {
   if (isGoneBinding({ binding, prune })) {
     return binding.references
   }
@@ -391,7 +376,7 @@ const pruneModuleStatements = (prune: Prune): void => {
 
 const declarationsOf = ({ name, prune }: { readonly name: string; readonly prune: Prune }): ESTree.Node[] =>
   prune.module.bindings
-    .filter((binding) => binding.kind === BINDING_KIND.LOCAL && binding.name === name)
+    .filter((binding) => binding.kind === SYNTAX_TREE.BINDING_KIND.LOCAL && binding.name === name)
     .map(({ declaration }) => declaration)
 
 const pruneName = ({ name, prune }: { readonly name: string; readonly prune: Prune }): void => {
@@ -421,7 +406,7 @@ const pruneNames = (prune: Prune): void => {
 
 const importUnit = ({ node, prune }: { readonly node: ESTree.Node; readonly prune: Prune }): ESTree.Node => {
   if (node.type === "ImportExpression") {
-    const enclosing = ancestorsOf({ node, parents: prune.module.parents }).find(({ type }) => FUNCTIONS.has(type)) ?? node
+    const enclosing = ancestorsOf({ node, parents: prune.module.parents }).find(({ type }) => SYNTAX_TREE.FUNCTIONS.has(type)) ?? node
 
     return prune.callbacks.has(enclosing) ? node : enclosing
   }
@@ -492,7 +477,7 @@ const isInside = ({ node, ranges }: { readonly node: ESTree.Node; readonly range
 const settleUnused = (prune: Prune): void => {
   const removed = removedNodes({ node: prune.module.program, prune })
   const candidates = [
-    ...prune.module.bindings.filter((binding) => binding.kind === BINDING_KIND.IMPORT || binding.removable),
+    ...prune.module.bindings.filter((binding) => binding.kind === SYNTAX_TREE.BINDING_KIND.IMPORT || binding.removable),
     ...prune.module.locals.filter(({ removable }) => removable),
   ]
   const kept = candidates.filter(
@@ -519,8 +504,14 @@ const isEmptiedBlock = ({ block, removed }: { readonly block: ESTree.Node; reado
   !isInside({ node: block, ranges: removed }) &&
   block.body.every((statement: ESTree.Node) => isInside({ node: statement, ranges: removed }))
 
-const casesIn = ({ prune, testCall: { callbacks } }: { readonly prune: Prune; readonly testCall: TestCall }): TestCall[] =>
-  prune.tests.filter(({ call, kind }) => kind === TEST_KIND.CASE && isInside({ node: call, ranges: callbacks }))
+const casesIn = ({
+  prune,
+  testCall: { callbacks },
+}: {
+  readonly prune: Prune
+  readonly testCall: SyntaxTree["testCall"]
+}): SyntaxTree["testCall"][] =>
+  prune.tests.filter(({ call, kind }) => kind === SYNTAX_TREE.TEST_KIND.CASE && isInside({ node: call, ranges: callbacks }))
 
 const isEmptiedTest = ({
   prune,
@@ -529,9 +520,9 @@ const isEmptiedTest = ({
 }: {
   readonly prune: Prune
   readonly removed: readonly ESTree.Node[]
-  readonly test: TestCall
+  readonly test: SyntaxTree["testCall"]
 }): boolean => {
-  const cases = test.kind === TEST_KIND.GROUP ? casesIn({ prune, testCall: test }) : []
+  const cases = test.kind === SYNTAX_TREE.TEST_KIND.GROUP ? casesIn({ prune, testCall: test }) : []
 
   return (
     test.tables.some((table) => table.type === "ArrayExpression" && isEmptiedArray({ prune, value: table })) ||
@@ -605,7 +596,7 @@ const emptiedReason = ({ node, prune }: { readonly node: ESTree.Node; readonly p
   `\`${textOf({ node, prune })}\` is left empty once the code that names what the removed features take away goes, and it cannot go whole`
 
 const isLeftWithoutCases = ({ prune, removed }: { readonly prune: Prune; readonly removed: readonly ESTree.Node[] }): boolean => {
-  const cases = prune.tests.filter(({ kind }) => kind === TEST_KIND.CASE)
+  const cases = prune.tests.filter(({ kind }) => kind === SYNTAX_TREE.TEST_KIND.CASE)
 
   return isTestFile(prune.file) && cases.length > 0 && cases.every(({ call }) => isInside({ node: call, ranges: removed }))
 }
@@ -644,7 +635,7 @@ const pruneSource = ({
 }): FilePrune => {
   const { file, mocks, module, source, tests } = parsed
   const prune: Prune = {
-    callbacks: new Map(tests.flatMap((test) => test.callbacks.map((callback): [ESTree.Node, TestCall] => [callback, test]))),
+    callbacks: new Map(tests.flatMap((test) => test.callbacks.map((run): [ESTree.Node, SyntaxTree["testCall"]] => [run, test]))),
     context,
     deciding: new Set(),
     emptied: new Set(),
@@ -682,9 +673,9 @@ const pruneSource = ({
   return pruneSource({ context, guarded: guarded.union(stranded), parsed })
 }
 
-const pathCount = (paths: Paths): number => [...paths.values()].reduce((count, names) => count + names.size, 0)
+const pathCount = (paths: Paths): number => totalOf({ rows: [...paths.values()], value: (names) => names.size })
 
-const compareProblems = (left: PruneProblem, right: PruneProblem): number =>
+const compareProblems = (left: OptionalFeature["pruneProblem"], right: OptionalFeature["pruneProblem"]): number =>
   firstDifference(left.file.localeCompare(right.file), left.line - right.line, left.column - right.column)
 
 const parse = ({ file, read }: { readonly file: string; readonly read: (file: string) => string }): ParsedFile => {
@@ -735,7 +726,21 @@ const pruneManifest = ({
   }
 }
 
-export const pruneProject = ({ deleted, generated, kept, names, namespaces, read }: ProjectPrune): PrunedProject => {
+export const pruneProject = ({
+  deleted,
+  generated,
+  kept,
+  names,
+  namespaces,
+  read,
+}: {
+  readonly deleted: ReadonlySet<string>
+  readonly generated: ReadonlySet<string>
+  readonly kept: readonly string[]
+  readonly names: ReadonlyMap<string, readonly string[]>
+  readonly namespaces: ReadonlySet<string>
+  readonly read: (file: string) => string
+}): OptionalFeature["prunedProject"] => {
   const files = new Set([...kept, ...deleted])
   const modules = kept.filter((file) => CODE_FILE.test(file) && !generated.has(file)).map((file) => parse({ file, read }))
   const gone = removedModules({ deletedFiles: deleted, kept: modules, read })
@@ -756,7 +761,7 @@ export const pruneProject = ({ deleted, generated, kept, names, namespaces, read
   }
   const results = settle(new Map([...names].map(([file, list]) => [file, new Set(list)])))
   const manifests = kept
-    .filter((file) => posix.basename(file) === PACKAGE_FILE)
+    .filter((file) => posix.basename(file) === DEPENDENCIES.FILE.PACKAGE_JSON)
     .map((file) => pruneManifest({ deleted, file, source: read(file) }))
 
   return {

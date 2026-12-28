@@ -17,7 +17,7 @@ An inaccuracy found in code the change does not touch gets a pull request of its
 
 ## Numbers come from the code [#numbers-come-from-the-code]
 
-The docs never type a number, a limit or a list that the code defines. `<RepositoryFact>` prints one value and `<RepositoryTable>` a table, both from `REPOSITORY_FACTS`, which `bun run generate:repository-facts` collects from the code, or from the constants they import. A page that says the coverage threshold prints <RepositoryFact name="coverageThreshold" unit="percent" /> this way, so changing the threshold in the code changes the page. The site copy takes its numbers from the same facts or from `src/data`, through message arguments.
+The docs never type a number, a limit or a list that the code defines. `<RepositoryFact>` prints one value and `<RepositoryTable>` a table, both from `REPOSITORY_FACTS`, which `bun run generate:repository-facts` collects from the code, or from the constants they import. A page that says the coverage threshold prints <RepositoryFact name="coverageThreshold" unit="percent" /> this way, so changing the threshold in the code changes the page. The site copy takes its numbers from the same facts or from a constants file, through message arguments.
 
 ## What the checks catch [#what-the-checks-catch]
 

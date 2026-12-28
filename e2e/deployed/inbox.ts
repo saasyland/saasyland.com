@@ -1,6 +1,7 @@
 import { setTimeout as delay } from "node:timers/promises"
 import { type ErrorResponse, Resend } from "resend"
-import * as zod from "zod"
+
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 import { JOURNEY_SETTINGS } from "~/e2e/deployed/settings"
 import { expect } from "~/e2e/fixtures/test"
@@ -56,7 +57,7 @@ export const deliveredEmailHtml = async ({
     .poll(() => sentEmailId({ recipient, subject }), { intervals: POLL_INTERVALS_MS, timeout: DELIVERY_TIMEOUT_MS })
     .toEqual(expect.any(String))
 
-  const id = zod.string().parse(await sentEmailId({ recipient, subject }))
+  const id = testingZodSchemas.text.parse(await sentEmailId({ recipient, subject }))
   const { data, error } = await withinRateLimit(() => resend.emails.get(id))
 
   if (error) {
@@ -68,7 +69,7 @@ export const deliveredEmailHtml = async ({
 
 export const verificationLink = async (recipient: string): Promise<URL> => {
   const html = await deliveredEmailHtml({ recipient, subject: VERIFICATION_SUBJECT })
-  const link = zod.string().parse(VERIFICATION_LINK.exec(html)?.groups?.["link"])
+  const link = testingZodSchemas.text.parse(VERIFICATION_LINK.exec(html)?.groups?.["link"])
 
   return new URL(link.replaceAll("&amp;", "&"))
 }

@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto"
 
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { TIME } from "~/src/modules/_core/constants/time"
 
 const BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
 const BITS_PER_CHARACTER = 5
@@ -23,7 +23,7 @@ const decodeBase32 = (secret: string): Buffer => {
 
 export const totpCode = ({ at = Date.now(), secret }: { readonly at?: number; readonly secret: string }): string => {
   const counter = Buffer.alloc(COUNTER_BYTES)
-  counter.writeBigUInt64BE(BigInt(Math.floor(at / MILLISECONDS_PER_SECOND / PERIOD_SECONDS)))
+  counter.writeBigUInt64BE(BigInt(Math.floor(at / TIME.MILLISECONDS_PER_SECOND / PERIOD_SECONDS)))
   const digest = createHmac("sha1", decodeBase32(secret)).update(counter).digest()
   const offset = (digest.at(LAST_BYTE_INDEX) ?? 0) % OFFSETS
 

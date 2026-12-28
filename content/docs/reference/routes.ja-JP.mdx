@@ -98,7 +98,7 @@ metaTitle: "ルート一覧：ページ、API パス、ガード"
 | `/app/settings`                | `APP.SETTINGS.INDEX`          | `app.settings.tsx`                 |
 | `/app/settings/delete-account` | `APP.SETTINGS.DELETE_ACCOUNT` | `app.settings_.delete-account.tsx` |
 
-`/app/settings` と `/admin/settings` は、`tab` 検索パラメーターで一度に 1 つのセクションを開きます。値は `src/data/auth.ts` の `SETTINGS_TABS` で、既定のプロフィールにはパラメーターがなく、`business` は `/admin/settings` にだけあります。[アカウント設定](/docs/features/settings)を参照してください。
+`/app/settings` と `/admin/settings` は、`tab` 検索パラメーターで一度に 1 つのセクションを開きます。値は `src/modules/_core/constants/settings.ts` の `SETTINGS.TABS` で、既定のプロフィールにはパラメーターがなく、`business` は `/admin/settings` にだけあります。[アカウント設定](/docs/features/settings)を参照してください。
 
 ## 管理画面
 
@@ -141,17 +141,17 @@ API のパスがローカライズされることはありません。
 
 CLI ライセンス API のパスは、そのコントラクトである `@saasyland/stack/api` の `API_BASE_PATH` と `API_ROUTE` から取得されます。`src/routes/api/__test__/cli.v1.test.ts` は、ルーターがそれぞれのパスを対応するルートファイルに渡すことを確認します（[CLI ライセンス API](/docs/features/cli-licence-api) を参照）。その配下のそれ以外のパスは `api/cli.v1.$.ts` に届き、コントラクトの JSON で `invalidRequest` を返します。
 
-`ROUTES.API.AUTH` は、Better Auth 自身のエンドポイントと、その admin プラグインおよび二段階認証プラグインのエンドポイントのパスを、`/api/auth` からの相対パスで列挙します。`auth.server.ts` はこれを使って、エンドポイントに制限をかけたり、レート制限の対象から除外したりします。また、`auth.hooks.ts` の `INPUT_POLICY` はこれを使って、パスワード、名前、メールアドレス、画像、ロールを設定するエンドポイントを検証します。`ROUTES.API.AUTH.POLAR` は Polar プラグインの Webhook を列挙し、`auth.server.ts` がこれをレート制限の対象から除外します。`ROUTES.API.AUTH.POLAR` と `API.AUTH.CUSTOMER_PORTAL` は、Polar 機能と一緒に消えます。`API.AUTH.CUSTOMER_PORTAL` と `API.AUTH.VERIFY_EMAIL` は、`API.AUTH.BASE` から組み立てた、Better Auth のエンドポイントへのフルパスです。`AUTH.BASE`、`NEWSLETTER.BASE`、`PREVIEW.BASE` には独自のページがありません。これらは `ADMIN.INDEX`、`APP.INDEX`、`API.INDEX`、`COURSES` とともに、プリレンダリングされないサイトのセクションを示します（`src/routes.ts` の `REQUEST_RENDERED_ROUTES`。`isRequestRenderedRoute` がこれを読みます）。`verify-build.ts` は、そのいずれかの配下のページをプリレンダリングしたビルドを失敗させます。
+`ROUTES.API.AUTH` は、Better Auth 自身のエンドポイントと、その admin プラグインおよび二段階認証プラグインのエンドポイントのパスを、`/api/auth` からの相対パスで列挙します。`auth.server.ts` はこれを使って、エンドポイントに制限をかけたり、レート制限の対象から除外したりします。また、`auth.zod.ts` の `authZodSchemas.requestBodies` はこれを使って、パスワード、名前、メールアドレス、画像、ロールを設定するエンドポイントを検証します。`ROUTES.API.AUTH.POLAR` は Polar プラグインの Webhook を列挙し、`auth.server.ts` がこれをレート制限の対象から除外します。`ROUTES.API.AUTH.POLAR` と `API.AUTH.CUSTOMER_PORTAL` は、Polar 機能と一緒に消えます。`API.AUTH.CUSTOMER_PORTAL` と `API.AUTH.VERIFY_EMAIL` は、`API.AUTH.BASE` から組み立てた、Better Auth のエンドポイントへのフルパスです。`AUTH.BASE`、`NEWSLETTER.BASE`、`PREVIEW.BASE` には独自のページがありません。これらは `ADMIN.INDEX`、`APP.INDEX`、`API.INDEX`、`COURSES` とともに、プリレンダリングされないサイトのセクションを示します（`src/routes.ts` の `REQUEST_RENDERED_ROUTES`。`isRequestRenderedRoute` がこれを読みます）。`verify-build.ts` は、そのいずれかの配下のページをプリレンダリングしたビルドを失敗させます。
 
 ## メディア
 
-`/media/<expiry>.<signature>/<videoId>/<file>` は署名済みの動画ファイルを配信します。`ROUTES` の定数はありません。サーバールート `media.$.ts` が `serveMedia` で応答し、`/media/` 配下のアドレスはローカライズされません。[Cloudflare R2](/docs/integrations/cloudflare-r2) を参照してください。
+`/media/<expiry>.<signature>/<videoId>/<file>` は署名済みの動画ファイルを配信します。`ROUTES` の定数はありません。サーバールート `$.ts` が `serveMedia` で応答し、`/media/` 配下のアドレスはローカライズされません。[Cloudflare R2](/docs/integrations/cloudflare-r2) を参照してください。
 
-その配下のアドレスには、さらに 3 つのサーバールートが応答します。`media.covers.$.ts` は公開されているコースのカバー画像 `/media/covers/<courseId>/<file>` に `serveCover` で（[コースのカバー画像](/docs/features/courses#course-covers)）、`media.downloads.$.ts` は署名済みのレッスンの資料 `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>` に `serveAttachment` で、`media.logos.$.ts` は事業者のロゴ `/media/logos/<file>` に `serveBusinessLogo`（`src/modules/business-profile/business-profile.delivery.ts`）で応答します。`bundles.$.ts` は、`/bundles/` 配下の CLI のテンプレートバンドルに `serveBundle` で応答します（[CLI ライセンス API](/docs/features/cli-licence-api#template-bundles)）。
+その配下のアドレスには、さらに 3 つのサーバールートが応答します。`covers.$.ts` は公開されているコースのカバー画像 `/media/covers/<courseId>/<file>` に `serveCover` で（[コースのカバー画像](/docs/features/courses#course-covers)）、`downloads.$.ts` は署名済みのレッスンの資料 `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>` に `serveAttachment` で、`logos.$.ts` は事業者のロゴ `/media/logos/<file>` に `serveBusinessLogo`（`src/modules/business-profile/business-profile.delivery.ts`）で応答します。`bundles/$.ts` は、`/bundles/` 配下の CLI のテンプレートバンドルに `serveBundle` で応答します（[CLI ライセンス API](/docs/features/cli-licence-api#template-bundles)）。
 
 <RepositoryFact name="cliBundleUrlPath" /> は、同じように `serveBundle` を通じて CLI
-の署名済みのテンプレートバンドルを配信し、そのプレフィックスは `src/modules/_core/constants/static-files.ts` の `BUNDLE_PATH_PREFIX`
-から取得します。[CLI ライセンス API](/docs/features/cli-licence-api#template-bundles) を参照してください。
+の署名済みのテンプレートバンドルを配信し、そのプレフィックスは `src/modules/_core/constants/static-files.ts` の
+`STATIC_FILES.PATH_PREFIX.BUNDLE` から取得します。[CLI ライセンス API](/docs/features/cli-licence-api#template-bundles) を参照してください。
 
 ## 関連ページ
 

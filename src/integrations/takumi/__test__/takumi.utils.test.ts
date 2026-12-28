@@ -5,7 +5,7 @@ import { cardStylesheet, classNamesOf } from "~/src/integrations/takumi/takumi.u
 
 const UNKNOWN_TO_TAKUMI = /\b(?:animation-timeline|contain-intrinsic-size|margin-trim|quotes|scrollbar-(?:color|gutter|width))\s*:/u
 
-describe("classNamesOf", () => {
+describe(classNamesOf, () => {
   it("lists the classes of a node and of every node inside it", () => {
     expect(
       classNamesOf({
@@ -21,7 +21,7 @@ describe("classNamesOf", () => {
   })
 })
 
-describe("cardStylesheet", () => {
+describe(cardStylesheet, () => {
   it("keeps the theme and the rules of the card's classes, and drops every other rule with the block it leaves empty", () => {
     const theme = ":root { --ring: blue; }"
     const cardRule = String.raw`.max-w-\[37ch\] { max-width: 37ch; &:hover { color: red; } }`

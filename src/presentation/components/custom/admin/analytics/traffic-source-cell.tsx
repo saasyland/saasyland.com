@@ -6,7 +6,7 @@ interface TrafficSourceCellProps {
 }
 
 export const TrafficSourceCell = ({ fallback, value }: TrafficSourceCellProps): JSX.Element => {
-  if (value === "") {
+  if (value.length === 0) {
     return <span className="text-sm text-muted-foreground">{fallback}</span>
   }
 

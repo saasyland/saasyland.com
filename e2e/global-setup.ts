@@ -3,15 +3,16 @@ import { realpathSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 
 import { LOCAL_SERVER } from "~/src/modules/_core/constants/local-server"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/programs/executables"
+import { systemExecutable } from "~/src/lib/programs/executables"
 
 import { SERVER_PORT } from "~/e2e/playwright.config"
 
 const WORKTREE = realpathSync(fileURLToPath(new URL("..", import.meta.url)))
 
 const lsof = (args: readonly string[]): string =>
-  execFileSync(systemExecutable({ name: SYSTEM_EXECUTABLE.LSOF }), ["-nP", ...args], { encoding: "utf8" })
+  execFileSync(systemExecutable({ name: PROGRAMS.SYSTEM.LSOF }), ["-nP", ...args], { encoding: "utf8" })
 
 export const foreignListeners = ({ directory, port }: { readonly directory: string; readonly port: string }): string[] => {
   const processIds = lsof([`-iTCP:${port}`, "-sTCP:LISTEN", "-t"])
@@ -27,11 +28,12 @@ export const foreignListeners = ({ directory, port }: { readonly directory: stri
 }
 
 export default function refuseForeignServer(): void {
-  const listeners = foreignListeners({ directory: WORKTREE, port: SERVER_PORT }).join(", ")
+  const listeners = foreignListeners({ directory: WORKTREE, port: SERVER_PORT })
+  const [listener] = listeners
 
-  if (listeners !== "") {
+  if (listener) {
     throw new Error(
-      `Port ${SERVER_PORT} is served from ${listeners}, not from this worktree, ${WORKTREE}, so the suite would test another build and database. Leave that server alone and run the suite on a free port: PLAYWRIGHT_BASE_URL=http://${LOCAL_SERVER.HOST}:<port> bun run test:e2e:pr.`,
+      `Port ${SERVER_PORT} is served from ${listeners.join(", ")}, not from this worktree, ${WORKTREE}, so the suite would test another build and database. Leave that server alone and run the suite on a free port: PLAYWRIGHT_BASE_URL=http://${LOCAL_SERVER.ADDRESS.HOST}:<port> bun run test:e2e:pr.`,
     )
   }
 }

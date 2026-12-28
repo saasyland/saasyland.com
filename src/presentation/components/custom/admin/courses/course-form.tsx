@@ -4,10 +4,10 @@ import { useTranslations } from "use-intl/react"
 
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
-import { COURSE_KINDS, COURSE_LEVELS, COURSE_SLUG_FIELD, COURSE_STATUSES } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 
-import { useCourseForm } from "~/src/hooks/use-course-form"
+import { useCourseForm } from "~/src/hooks/courses/use-course-form"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
@@ -45,8 +45,8 @@ export const CourseForm = ({ course }: { readonly course?: Course["select"] }): 
           <FieldGroup>
             <CourseTextFields
               fields={[
-                { id: "title", label: t("courseTitle") },
-                { id: "summary", label: t("summary") },
+                { id: COURSE.TEXT.TITLE, label: t("courseTitle") },
+                { id: COURSE.TEXT.SUMMARY, label: t("summary") },
               ]}
               form={form}
               languages={languages}
@@ -55,8 +55,8 @@ export const CourseForm = ({ course }: { readonly course?: Course["select"] }): 
 
             <form.Field name="slug">
               {(field) => (
-                <LocalizedTextField className="font-mono" field={field} id={COURSE_SLUG_FIELD.controlId} label={t("slug")}>
-                  <CourseFieldError field={field} fieldId={COURSE_SLUG_FIELD.controlId} />
+                <LocalizedTextField className="font-mono" field={field} id={COURSE.SLUG_FIELD.controlId} label={t("slug")}>
+                  <CourseFieldError field={field} fieldId={COURSE.SLUG_FIELD.controlId} />
                 </LocalizedTextField>
               )}
             </form.Field>
@@ -64,23 +64,21 @@ export const CourseForm = ({ course }: { readonly course?: Course["select"] }): 
             <div className="grid gap-4 sm:grid-cols-2">
               <form.Field name="kind">
                 {(field) => (
-                  <OptionField label={t("kind")} onChange={field.handleChange} options={COURSE_KINDS} value={field.state.value}>
-                    {(kind) => t(`kinds.${kind}`)}
-                  </OptionField>
+                  <OptionField field={field} label={t("kind")} options={COURSE.KINDS.map((id) => ({ id, label: t(`kinds.${id}`) }))} />
                 )}
               </form.Field>
               <form.Field name="status">
                 {(field) => (
-                  <OptionField label={t("status")} onChange={field.handleChange} options={COURSE_STATUSES} value={field.state.value}>
-                    {(status) => t(`statuses.${status}`)}
-                  </OptionField>
+                  <OptionField
+                    field={field}
+                    label={t("status")}
+                    options={COURSE.STATUSES.map((id) => ({ id, label: t(`statuses.${id}`) }))}
+                  />
                 )}
               </form.Field>
               <form.Field name="level">
                 {(field) => (
-                  <OptionField label={t("level")} onChange={field.handleChange} options={COURSE_LEVELS} value={field.state.value}>
-                    {(level) => t(`levels.${level}`)}
-                  </OptionField>
+                  <OptionField field={field} label={t("level")} options={COURSE.LEVELS.map((id) => ({ id, label: t(`levels.${id}`) }))} />
                 )}
               </form.Field>
               <form.Field name="icon">{(field) => <CourseIconField field={field} />}</form.Field>

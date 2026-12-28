@@ -5,14 +5,12 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { columnLabel, isDataColumn, pinningOf, reorderColumn } from "~/src/integrations/tanstack-table/table.columns"
-import { DATA_GRID_ALIGN } from "~/src/integrations/tanstack-table/table.constants"
-import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
-import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
-import { DATA_GRID_PINNED_CELL } from "~/src/modules/_core/constants/data-grid"
-import { DROP_EFFECT } from "~/src/modules/_core/constants/drag-and-drop"
+import { DRAG_AND_DROP } from "~/src/modules/_core/constants/drag-and-drop"
 
-import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
+import { useDataGridTable } from "~/src/hooks/data-grid/use-data-grid-table"
 
 import { acceptMove } from "~/src/lib/browser/drag-and-drop"
 
@@ -26,19 +24,17 @@ const COLUMN_DRAG_TYPE = "application/x-data-grid-column"
 
 const ARIA_SORT = { asc: "ascending", desc: "descending" } as const
 
-interface ColumnDragging {
-  readonly dragged: string
-  readonly setDragged: (columnId: string) => void
-}
-
 const NO_COLUMN = ""
 
 export const DataGridHead = ({
   dragging,
   header,
 }: {
-  readonly dragging: ColumnDragging
-  readonly header: Header<DataGridFeatures, DataGridRow>
+  readonly dragging: {
+    readonly dragged: string
+    readonly setDragged: (columnId: string) => void
+  }
+  readonly header: Header<Table["features"], Table["row"]>
 }): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.column")
   const {
@@ -51,7 +47,7 @@ export const DataGridHead = ({
   const pinning = pinningOf(column)
   const sorted = column.getIsSorted()
   const isMovable = isDataColumn(column.id)
-  const isEnd = column.columnDef.meta?.align === DATA_GRID_ALIGN.END
+  const isEnd = column.columnDef.meta?.align === TABLE.ALIGN.END
   const draggedColumn = table.getAllLeafColumns().find(({ id }) => id === dragging.dragged)
 
   const acceptColumn = (event: DragEvent<HTMLTableCellElement>): void => {
@@ -85,7 +81,7 @@ export const DataGridHead = ({
       }}
       onDragOver={acceptColumn}
       onDragStart={(event) => {
-        event.dataTransfer.effectAllowed = DROP_EFFECT.MOVE
+        event.dataTransfer.effectAllowed = DRAG_AND_DROP.EFFECT.MOVE
         event.dataTransfer.setData(COLUMN_DRAG_TYPE, column.id)
         dragging.setDragged(column.id)
       }}
@@ -99,7 +95,7 @@ export const DataGridHead = ({
           )
         }
       }}
-      {...(pinning.isPinned && DATA_GRID_PINNED_CELL)}
+      {...(pinning.isPinned && TABLE.PINNED_CELL)}
       style={pinning.style}
     >
       <div className={cn("flex min-w-0 items-center gap-1", { "flex-row-reverse": isEnd })}>

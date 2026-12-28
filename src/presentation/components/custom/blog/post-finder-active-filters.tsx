@@ -4,9 +4,9 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { useBlogView } from "~/src/hooks/use-blog-view"
+import { BLOG } from "~/src/modules/_core/constants/blog"
 
-import { BLOG_SORT } from "~/src/data/blog"
+import { useBlogView } from "~/src/hooks/blog/use-blog-view"
 
 import { omit } from "~/src/lib/collections/omit"
 
@@ -25,12 +25,12 @@ export const PostFinderActiveFilters = (): JSX.Element | undefined => {
     return
   }
 
-  const { tag = "" } = filters
+  const { tag } = filters
 
   return (
     <fieldset aria-label={t("archive.activeFilters")} className="mt-3 min-w-0" data-active-filters>
       <div className="-mx-6 flex scrollbar-none items-center gap-2 overflow-x-auto px-6 md:-mx-10 md:px-10 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
-        {tag !== "" && (
+        {tag && (
           <PostFinderChip
             name={t(`tags.${tag}`)}
             onPress={() => {
@@ -38,11 +38,11 @@ export const PostFinderActiveFilters = (): JSX.Element | undefined => {
             }}
           />
         )}
-        {filters.sort !== BLOG_SORT.NEWEST && (
+        {filters.sort !== BLOG.SORT.NEWEST && (
           <PostFinderChip
             name={t(`archive.sorts.${filters.sort}`)}
             onPress={() => {
-              show({ ...filters, sort: BLOG_SORT.NEWEST })
+              show({ ...filters, sort: BLOG.SORT.NEWEST })
             }}
           />
         )}

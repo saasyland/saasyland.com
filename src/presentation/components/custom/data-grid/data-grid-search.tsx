@@ -3,9 +3,9 @@ import type { JSX } from "react"
 import { Search, X } from "lucide-react"
 import { SearchField } from "react-aria-components"
 
-import { SEARCH_MAX_LENGTH } from "~/src/modules/_core/constants/pagination"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 
-import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
+import { useDataGridTable } from "~/src/hooks/data-grid/use-data-grid-table"
 
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "~/src/presentation/components/shadcn/input-group"
 
@@ -22,10 +22,10 @@ export const DataGridSearch = ({ label }: { readonly label: string }): JSX.Eleme
         </InputGroupAddon>
         <InputGroupInput
           className="text-ellipsis [&::-webkit-search-cancel-button]:hidden"
-          maxLength={SEARCH_MAX_LENGTH}
+          maxLength={PAGINATION.SEARCH_MAX_LENGTH}
           placeholder={label}
         />
-        {search !== "" && (
+        {Boolean(search) && (
           <InputGroupAddon align="inline-end">
             <InputGroupButton size="icon-xs">
               <X aria-hidden />

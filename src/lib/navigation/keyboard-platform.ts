@@ -1,17 +1,17 @@
-import { APPLE_PLATFORM_PATTERN, KEYBOARD_PLATFORM, KEYBOARD_PLATFORM_ATTRIBUTE } from "~/src/modules/_core/constants/keyboard-platform"
+import { KEYBOARD_PLATFORM } from "~/src/modules/_core/constants/keyboard-platform"
 
 import { toScriptJson } from "~/src/lib/encoding/script-json"
 
-export interface KeyboardPlatformMarkOptions {
+interface KeyboardPlatformMarkOptions {
   readonly applePattern: string
   readonly attribute: string
-  readonly platforms: typeof KEYBOARD_PLATFORM
+  readonly platforms: typeof KEYBOARD_PLATFORM.NAME
 }
 
 const KEYBOARD_PLATFORM_MARK: KeyboardPlatformMarkOptions = {
-  applePattern: APPLE_PLATFORM_PATTERN,
-  attribute: KEYBOARD_PLATFORM_ATTRIBUTE,
-  platforms: KEYBOARD_PLATFORM,
+  applePattern: KEYBOARD_PLATFORM.APPLE_PATTERN,
+  attribute: KEYBOARD_PLATFORM.ATTRIBUTE,
+  platforms: KEYBOARD_PLATFORM.NAME,
 }
 
 export const markKeyboardPlatform = ({ applePattern, attribute, platforms }: KeyboardPlatformMarkOptions): void => {

@@ -1,8 +1,5 @@
-import * as zod from "zod"
-
-import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/modules/_core/constants/preload"
-
-const dataSaverSchema = zod.object({ connection: zod.object({ saveData: zod.literal(true) }) })
+import { PRELOAD } from "~/src/modules/_core/constants/preload"
+import { browserZodSchemas } from "~/src/modules/_core/zod/browser"
 
 const whenIdle = ({ signal, task }: { readonly signal: AbortSignal; readonly task: () => void }): void => {
   if ("requestIdleCallback" in globalThis) {
@@ -14,7 +11,7 @@ const whenIdle = ({ signal, task }: { readonly signal: AbortSignal; readonly tas
     return
   }
 
-  const timer = setTimeout(task, IDLE_FALLBACK_DELAY_MS)
+  const timer = setTimeout(task, PRELOAD.IDLE_FALLBACK_DELAY_MS)
   signal.addEventListener("abort", () => {
     clearTimeout(timer)
   })
@@ -39,13 +36,13 @@ const afterInteraction = ({ signal, task }: { readonly signal: AbortSignal; read
     listeners.abort()
     task()
   }
-  for (const type of PRELOAD_INTERACTION_EVENTS) {
+  for (const type of PRELOAD.INTERACTION_EVENTS) {
     globalThis.addEventListener(type, interact, { capture: true, passive: true, signal: listeners.signal })
   }
 }
 
 const schedule = ({ preload, signal }: { readonly preload: () => void; readonly signal: AbortSignal }): void => {
-  if (dataSaverSchema.safeParse(navigator).success) {
+  if (browserZodSchemas.dataSaver.safeParse(navigator).success) {
     return
   }
 

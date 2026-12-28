@@ -1,71 +1,36 @@
 import { parse } from "yaml"
-import * as zod from "zod"
 
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { LOCALIZED_TEXT_MAX_LENGTH } from "~/src/modules/_core/constants/localized-text"
-import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
-import { localeField } from "~/src/modules/_core/utils/zod-fields"
-
-import { BLOG_AUTHOR, BLOG_TAGS } from "~/src/data/blog"
+import { BLOG } from "~/src/modules/_core/constants/blog"
+import type { Blog } from "~/src/modules/_core/types/blog"
+import type { LocalizedText } from "~/src/modules/_core/types/localized-text"
+import { blogZodSchemas } from "~/src/modules/_core/zod/blog"
 
 import { formatPost, joinPost, mergeEditedBody, splitPost, writeFrontmatter } from "~/src/lib/blog/post-mdx"
 import { isFilled } from "~/src/lib/forms/localized-form"
 
-const POST_TEXTS = ["title", "description", "excerpt", "metaTitle", "metaDescription", "imageAlt"] as const
-
-export type PostText = (typeof POST_TEXTS)[number]
-
-const frontmatterSchema = zod
-  .object({
-    date: zod.string(),
-    description: zod.string(),
-    excerpt: zod.string(),
-    image: zod.string(),
-    imageAlt: zod.string(),
-    metaDescription: zod.string(),
-    metaTitle: zod.string(),
-    tags: zod.array(zod.enum(BLOG_TAGS)),
-    title: zod.string(),
-  })
-  .partial()
-
-const postTextSchema = zod.partialRecord(localeField, zod.string().max(LOCALIZED_TEXT_MAX_LENGTH, { error: "tooLong" }))
-
-export const postFormSchema = zod.object({
-  body: zod.partialRecord(localeField, zod.string()),
-  date: zod.iso.date({ error: "dateInvalid" }),
-  description: postTextSchema,
-  excerpt: postTextSchema,
-  image: zod.string().regex(/^(?:\/\S+)?$/u, { error: "imageInvalid" }),
-  imageAlt: postTextSchema,
-  metaDescription: postTextSchema,
-  metaTitle: postTextSchema,
-  normalizedBody: zod.partialRecord(localeField, zod.string()),
-  revision: zod.boolean(),
-  tags: zod.array(zod.enum(BLOG_TAGS)),
-  title: postTextSchema.refine((title) => isFilled({ locale: I18N.DEFAULT_LOCALE, value: title }), {
-    error: "titleRequired",
-    path: [I18N.DEFAULT_LOCALE],
-  }),
-})
-
-export type PostFormValues = zod.input<typeof postFormSchema>
-
-export const postFormValues = ({ files, today }: { readonly files: LocalizedText; readonly today: string }): PostFormValues => {
+export const postFormValues = ({
+  files,
+  today,
+}: {
+  readonly files: LocalizedText["localizedText"]
+  readonly today: string
+}): Blog["postForm"] => {
   const posts = I18N.SUPPORTED_LOCALES.flatMap((locale) => {
-    const source = files[locale] ?? ""
-    if (source === "") {
-      return []
+    const source = files[locale]
+    if (source) {
+      const { body, frontmatter } = splitPost(source)
+
+      return [{ body, frontmatter: blogZodSchemas.postFrontmatter.safeParse(parse(frontmatter)).data ?? {}, locale }]
     }
 
-    const { body, frontmatter } = splitPost(source)
-
-    return [{ body, frontmatter: frontmatterSchema.safeParse(parse(frontmatter)).data ?? {}, locale }]
+    return []
   })
   const [shared] = posts
 
-  const textsOf = (text: PostText): LocalizedText =>
+  const textsOf = (text: Blog["postText"]): LocalizedText["localizedText"] =>
     Object.fromEntries(posts.map(({ frontmatter, locale }) => [locale, frontmatter[text] ?? ""]))
 
   return {
@@ -85,26 +50,26 @@ export const postFormValues = ({ files, today }: { readonly files: LocalizedText
 }
 
 interface PostEdit {
-  readonly edited: ReadonlySet<SupportedLocale>
-  readonly files: LocalizedText
+  readonly edited: ReadonlySet<I18n["locale"]>
+  readonly files: LocalizedText["localizedText"]
   readonly today: string
-  readonly values: PostFormValues
+  readonly values: Blog["postForm"]
 }
 
-const changedSource = async ({ edit, locale }: { readonly edit: PostEdit; readonly locale: SupportedLocale }) => {
+const changedSource = async ({ edit, locale }: { readonly edit: PostEdit; readonly locale: I18n["locale"] }) => {
   const { edited, files, today, values } = edit
 
-  const original = files[locale] ?? ""
+  const original = files[locale]
 
-  const isNew = original === ""
+  const isNew = !original
   if (isNew && !isFilled({ locale, value: values.title })) {
     return []
   }
 
-  const { body, frontmatter } = splitPost(original)
+  const { body, frontmatter } = splitPost(original ?? "")
   const fields = {
-    ...Object.fromEntries(POST_TEXTS.map((text) => [text, values[text][locale]])),
-    ...(isNew && { author: BLOG_AUTHOR.PIOTR_BOROWIECKI }),
+    ...Object.fromEntries(BLOG.POST_TEXTS.map((text) => [text, values[text][locale]])),
+    ...(isNew && { author: BLOG.DEFAULT_AUTHOR }),
     date: values.date,
     image: values.image,
     tags: values.tags,
@@ -114,14 +79,14 @@ const changedSource = async ({ edit, locale }: { readonly edit: PostEdit; readon
   const source = await formatPost(
     joinPost({
       body: edited.has(locale) ? mergeEditedBody(draft) : body,
-      frontmatter: writeFrontmatter({ fields, frontmatter, quoted: POST_TEXTS }),
+      frontmatter: writeFrontmatter({ fields, frontmatter, quoted: BLOG.POST_TEXTS }),
     }),
   )
 
   return source === original ? [] : [[locale, source] as const]
 }
 
-export const changedSources = async (edit: PostEdit): Promise<LocalizedText> => {
+export const changedSources = async (edit: PostEdit): Promise<LocalizedText["localizedText"]> => {
   const entries = await Promise.all(I18N.SUPPORTED_LOCALES.map((locale) => changedSource({ edit, locale })))
 
   return Object.fromEntries(entries.flat())

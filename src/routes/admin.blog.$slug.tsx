@@ -5,15 +5,14 @@ import { createFileRoute, linkOptions } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
-import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 
 import { postUrl } from "~/src/lib/blog/blog-link"
 import { postEditorQuery } from "~/src/lib/blog/post-editor"
-import { isoDate } from "~/src/lib/blog/post-mdx"
-import { recordHead } from "~/src/lib/seo/not-found"
+import { pageHead } from "~/src/lib/seo/page-head"
+import { isoDate } from "~/src/lib/time/iso-date"
 
 import { AdminPostEditorPending } from "~/src/presentation/components/custom/admin/blog/admin-post-editor-pending"
 import { PostEditor } from "~/src/presentation/components/custom/admin/blog/post-editor"
@@ -40,10 +39,8 @@ const PostEditorPage = (): JSX.Element => {
     )
   }
 
-  return <PostEditor key={data.head ?? NEW_DRAFT} post={data} today={isoDate(new Date(dataUpdatedAt))} />
+  return <PostEditor key={data.head ?? NEW_DRAFT} post={data} today={isoDate(dataUpdatedAt)} />
 }
-
-const NAMESPACES = ["pages.admin.blog", "pages.blog"] as const
 
 export const Route = createFileRoute("/admin/blog/$slug")({
   ssr: "data-only",
@@ -51,16 +48,12 @@ export const Route = createFileRoute("/admin/blog/$slug")({
   component: PostEditorPage,
 
   loader: async ({ context, params }) => {
-    const locale = getCurrentLocale()
-    await Promise.all([
-      preloadNamespaces({ locale, namespaces: NAMESPACES, queryClient: context.queryClient }),
-      context.queryClient.query({ ...postEditorQuery({ slug: params.slug }), staleTime: "static" }),
-    ])
+    await context.queryClient.query({ ...postEditorQuery({ slug: params.slug }), staleTime: "static" })
 
-    return { locale, pathname: `${ROUTES.ADMIN.BLOG}/${params.slug}`, title: params.slug }
+    return { metadata: { title: params.slug } }
   },
 
-  head: recordHead(ROUTES.ADMIN.BLOG),
+  head: pageHead,
   pendingComponent: AdminPostEditorPending,
-  staticData: { namespaces: NAMESPACES },
+  staticData: { sharedNamespaces: [NAMESPACES.PAGES.ADMIN.BLOG, NAMESPACES.PAGES.BLOG] },
 })

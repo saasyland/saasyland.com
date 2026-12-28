@@ -1,4 +1,4 @@
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { AppError } from "~/src/modules/_core/utils/errors"
 
 export const foundRow = <Row extends object>([row]: readonly Row[]): Row => {

@@ -2,11 +2,12 @@ import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 import { gunzipSync } from "node:zlib"
 
-import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
 import { licensePolarProduct } from "~/src/modules/license/__test__/fixtures/polar-product"
 import { bundleObjectKey } from "~/src/modules/license/license.bundles"
-import { BUNDLE_BINDING, BUNDLE_CONTENT_TYPE, BUNDLE_METADATA, type LicenseTier } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
+import type { License } from "~/src/modules/license/license.types"
 
 import { sha256Hex } from "~/src/lib/crypto/hex"
 
@@ -25,7 +26,8 @@ import {
   TEST_UNLICENSED_ORDER,
 } from "~/e2e/data/licenses"
 import { TEST_PRODUCT_IDS } from "~/e2e/data/polar-settings"
-import { type TestSeed, literal } from "~/e2e/data/seed"
+import { literal } from "~/e2e/data/seed"
+import type { E2e } from "~/e2e/e2e.types"
 
 const PAID_LICENSES = [TEST_LICENSE, TEST_COURSE_LICENSE, TEST_MACHINES_LICENSE] as const
 
@@ -35,30 +37,38 @@ const machinesLessonStatement = (): string => {
   return `UPDATE license SET lesson_opened_at = ${Date.parse(lessonOpenedAt)}, opened_lesson_id = ${literal(TEST_PAID_LESSON.id)} WHERE id = ${literal(id)};`
 }
 
-const tierProduct = (tier: LicenseTier) => licensePolarProduct({ id: TEST_PRODUCT_IDS[tier], tier })
+const tierProduct = (tier: License["select"]["tier"]) => licensePolarProduct({ id: TEST_PRODUCT_IDS[tier], tier })
 
 const unlicensedOrderStatement = (): string => {
   const { customerId, id, placedAt, tier } = TEST_UNLICENSED_ORDER
   const { id: productId, name, price } = tierProduct(tier)
   const placed = String(Date.parse(placedAt))
 
-  return `INSERT INTO "order" (id, customer_id, product_id, status, currency, total_amount, refunded_amount, description, placed_at, changed_at) VALUES (${literal(id)}, ${literal(customerId)}, ${literal(productId)}, ${literal(POLAR_ORDER_STATUS.PAID)}, ${literal(price.currency.toLowerCase())}, ${price.amount}, 0, ${literal(name)}, ${placed}, ${placed}) ON CONFLICT(id) DO UPDATE SET description = excluded.description;`
+  return `INSERT INTO "order" (id, customer_id, product_id, status, currency, total_amount, refunded_amount, description, placed_at, changed_at) VALUES (${literal(id)}, ${literal(customerId)}, ${literal(productId)}, ${literal(POLAR.ORDER_STATUS.PAID)}, ${literal(price.currency.toLowerCase())}, ${price.amount}, 0, ${literal(name)}, ${placed}, ${placed}) ON CONFLICT(id) DO UPDATE SET description = excluded.description;`
 }
 
 const paidOrderStatement = ({ order, polarCustomerId, tier, user }: (typeof PAID_LICENSES)[number]): string => {
   const { id: productId, name, price } = tierProduct(tier)
   const placed = String(Date.parse(order.placedAt))
 
-  return `INSERT INTO "order" (id, customer_id, product_id, status, currency, total_amount, refunded_amount, description, placed_at, changed_at, user_id, discount_amount) VALUES (${literal(order.id)}, ${literal(polarCustomerId)}, ${literal(productId)}, ${literal(POLAR_ORDER_STATUS.PAID)}, ${literal(price.currency.toLowerCase())}, ${price.amount}, 0, ${literal(name)}, ${placed}, ${placed}, ${literal(user.id)}, 0) ON CONFLICT(id) DO UPDATE SET description = excluded.description;`
+  return `INSERT INTO "order" (id, customer_id, product_id, status, currency, total_amount, refunded_amount, description, placed_at, changed_at, user_id, discount_amount) VALUES (${literal(order.id)}, ${literal(polarCustomerId)}, ${literal(productId)}, ${literal(POLAR.ORDER_STATUS.PAID)}, ${literal(price.currency.toLowerCase())}, ${price.amount}, 0, ${literal(name)}, ${placed}, ${placed}, ${literal(user.id)}, 0) ON CONFLICT(id) DO UPDATE SET description = excluded.description;`
 }
 
-export const licenseSeed = async (): Promise<TestSeed> => {
+export const licenseSeed = async (): Promise<E2e["seed"]> => {
   const bundleKey = bundleObjectKey(TEST_BUNDLE.version)
   const file = join(TEST_BUNDLE.fixture, bundleKey)
   const digest = await sha256Hex(gunzipSync(await readFile(file)).toString())
 
   return {
-    objects: [{ binding: BUNDLE_BINDING, file, key: bundleKey, metadata: { [BUNDLE_METADATA.SHA256]: digest }, type: BUNDLE_CONTENT_TYPE }],
+    objects: [
+      {
+        binding: LICENSE.BUNDLE.BINDING,
+        file,
+        key: bundleKey,
+        metadata: { [LICENSE.BUNDLE.METADATA.SHA256]: digest },
+        type: LICENSE.BUNDLE.CONTENT_TYPE,
+      },
+    ],
     statements: [
       ...(await accountStatements([TEST_LICENSED_ACCOUNT, TEST_COURSE_LEARNER])),
       ...[...TEST_CLI_LICENSES, ...TEST_TIER_LICENSES, TEST_MACHINES_LICENSE].map(({ user }) => userStatement(user)),

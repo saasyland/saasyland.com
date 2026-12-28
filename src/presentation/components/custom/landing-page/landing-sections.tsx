@@ -52,11 +52,13 @@ export const LANDING_SECTIONS: Readonly<Record<string, JSX.Element>> = {
   studio: <StudioSection />,
 }
 
-interface LandingSection {
-  readonly kind: string
-}
-
-export const LandingSections = ({ sections = LANDING_PAGE.sections }: { readonly sections?: readonly LandingSection[] }): JSX.Element => (
+export const LandingSections = ({
+  sections = LANDING_PAGE.sections,
+}: {
+  readonly sections?: readonly {
+    readonly kind: string
+  }[]
+}): JSX.Element => (
   <>
     {sections
       .flatMap(({ kind }) => Object.entries(LANDING_SECTIONS).filter(([key]) => key === kind))

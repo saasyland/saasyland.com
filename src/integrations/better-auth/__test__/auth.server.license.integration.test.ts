@@ -5,12 +5,13 @@ import { describe, expect, it } from "vite-plus/test"
 import { emailToken, promoteToAdmin, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { LICENSE_STATUS, LICENSE_TIER, type LicenseStatus } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
+import type { License } from "~/src/modules/license/license.types"
 import { user } from "~/src/modules/user/user.schema"
-import { WITHDRAWAL_CHANNEL, WITHDRAWAL_ELIGIBILITY } from "~/src/modules/withdrawal/withdrawal.constants"
+import { WITHDRAWAL } from "~/src/modules/withdrawal/withdrawal.constants"
 import { withdrawal } from "~/src/modules/withdrawal/withdrawal.schema"
 
 import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
@@ -20,7 +21,7 @@ import { ROUTES } from "~/src/routes"
 const DELIVERED_AT = new Date("2026-11-02T10:00:00Z")
 const LESSON_OPENED_AT = new Date("2026-11-03T10:00:00Z")
 
-const licensedAccount = async (status: LicenseStatus) => {
+const licensedAccount = async (status: License["select"]["status"]) => {
   const buyer = await signUpAndVerify()
   const licenseId = v7()
   const withdrawalId = v7()
@@ -33,12 +34,12 @@ const licensedAccount = async (status: LicenseStatus) => {
     polarCustomerId: `customer-${licenseId}`,
     polarOrderId: `order-${licenseId}`,
     status,
-    tier: LICENSE_TIER.COMPLETE,
+    tier: LICENSE.TIER.COMPLETE,
     userId: buyer.userId,
   })
   await db.insert(withdrawal).values({
-    channel: WITHDRAWAL_CHANNEL.ACCOUNT,
-    eligibility: WITHDRAWAL_ELIGIBILITY.USED,
+    channel: WITHDRAWAL.CHANNEL.ACCOUNT,
+    eligibility: WITHDRAWAL.ELIGIBILITY.USED,
     email: buyer.account.email,
     id: withdrawalId,
     licenseId,
@@ -68,7 +69,7 @@ const keptWithdrawal = async (withdrawalId: string) => {
 
 describe("licence records of a deleted account", () => {
   it("keeps the licence and its delivery records with no account, and revokes it, when the customer deletes the account", async () => {
-    const { account, headers, licenseId, userId, withdrawalId } = await licensedAccount(LICENSE_STATUS.ACTIVE)
+    const { account, headers, licenseId, userId, withdrawalId } = await licensedAccount(LICENSE.STATUS.ACTIVE)
 
     await auth.api.deleteUser({ body: { callbackURL: ROUTES.APP.SETTINGS.DELETE_ACCOUNT, password: account.password }, headers })
     await flushWaitUntil()
@@ -85,19 +86,19 @@ describe("licence records of a deleted account", () => {
       openedLessonId: "lesson-1",
       polarCustomerId: `customer-${licenseId}`,
       polarOrderId: `order-${licenseId}`,
-      status: LICENSE_STATUS.REVOKED,
+      status: LICENSE.STATUS.REVOKED,
       userId: null,
     })
     await expect(keptWithdrawal(withdrawalId)).resolves.toStrictEqual({ licenseId, userId: null })
   })
 
   it("keeps a refunded licence refunded, with no account, when an admin deletes the account", async () => {
-    const { licenseId, userId } = await licensedAccount(LICENSE_STATUS.REFUNDED)
+    const { licenseId, userId } = await licensedAccount(LICENSE.STATUS.REFUNDED)
     const admin = await signUpAndVerify()
     await promoteToAdmin({ userId: admin.userId })
 
     await auth.api.removeUser({ body: { userId }, headers: admin.headers })
 
-    await expect(keptLicense(licenseId)).resolves.toMatchObject({ status: LICENSE_STATUS.REFUNDED, userId: null })
+    await expect(keptLicense(licenseId)).resolves.toMatchObject({ status: LICENSE.STATUS.REFUNDED, userId: null })
   })
 })

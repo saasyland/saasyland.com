@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
-import * as zod from "zod"
+
+import { repositoryZodSchemas } from "~/src/modules/_core/zod/repository"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
@@ -10,8 +11,6 @@ const TEST_FOLDER = "__test__"
 const SOURCE_EXTENSION = /\.tsx?$/u
 const TABLE_ROW = /^\| `(?<folder>[^`]+)` +\| (?<files>[^|]+)\|/gmu
 const LISTED_FILE = /`(?<file>[^`]+)`/gu
-const tableRowSchema = zod.object({ files: zod.string(), folder: zod.string() })
-const listedFileSchema = zod.object({ file: zod.string() })
 
 const filesIn = (folder: string): string[] =>
   readdirSync(`${INTEGRATIONS}/${folder}`, { withFileTypes: true })
@@ -20,10 +19,10 @@ const filesIn = (folder: string): string[] =>
     .toSorted(codeUnitOrder)
 
 const listedFiles = (cell: string): string[] =>
-  Array.from(cell.matchAll(LISTED_FILE), ({ groups }) => listedFileSchema.parse(groups).file).toSorted(codeUnitOrder)
+  Array.from(cell.matchAll(LISTED_FILE), ({ groups }) => repositoryZodSchemas.listedFile.parse(groups).file).toSorted(codeUnitOrder)
 
 const rows = Array.from(readFileSync(PAGE, "utf8").matchAll(TABLE_ROW), ({ groups }) => {
-  const { files, folder } = tableRowSchema.parse(groups)
+  const { files, folder } = repositoryZodSchemas.tableRow.parse(groups)
 
   return [folder, listedFiles(files)] as const
 })

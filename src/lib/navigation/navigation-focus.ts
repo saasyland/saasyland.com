@@ -1,3 +1,5 @@
+import type { Router } from "~/src/integrations/tanstack-router/router.types"
+
 const PAGE_CONTENT = "main"
 
 const UNREACHABLE_BY_TAB = "-1"
@@ -8,16 +10,7 @@ const focusPageContent = (): void => {
   content?.focus({ preventScroll: true })
 }
 
-interface RenderedNavigation {
-  readonly fromLocation?: object
-  readonly pathChanged: boolean
-}
-
-export interface NavigationEvents {
-  readonly subscribe: (type: "onRendered", listener: (navigation: RenderedNavigation) => void) => () => void
-}
-
-export const moveFocusAfterNavigation = (router: NavigationEvents): (() => void) =>
+export const moveFocusAfterNavigation = (router: Router["events"]): (() => void) =>
   router.subscribe("onRendered", ({ fromLocation, pathChanged }) => {
     if (fromLocation && pathChanged) {
       focusPageContent()

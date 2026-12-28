@@ -4,17 +4,13 @@ import remarkParse from "remark-parse"
 import { unified } from "unified"
 import { Document, Scalar, isMap, isScalar, parseDocument } from "yaml"
 
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { FUMADOCS } from "~/src/integrations/fumadocs/fumadocs.constants"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { FORMAT_OPTIONS } from "~/src/modules/_core/constants/format"
+import { FORMAT_OPTIONS } from "~/src/modules/_core/constants/format-options"
+import type { Result } from "~/src/modules/_core/types/result"
 
-import { type Result, attempt } from "~/src/lib/errors/result"
-
-const BLOG_DIRECTORY = "content/blog"
-
-const CHANGELOG_DIRECTORY = "content/changelog"
-
-const MDX_EXTENSION = ".mdx"
+import { attempt } from "~/src/lib/errors/result"
 
 const FRONTMATTER = /^---\r?\n(?<yaml>(?:[\s\S]*?\r?\n)?)---(?:\r?\n|$)/u
 
@@ -22,26 +18,24 @@ const BLOCK_SEPARATOR = "\n\n"
 
 const LEADING_NEWLINES = /^\n+/u
 
-const ISO_DATE_LENGTH = 10
-
-export const isoDate = (date: Date): string => date.toISOString().slice(0, ISO_DATE_LENGTH)
+const ANY_CHARACTER = /./su
 
 const POST_FORMAT_OPTIONS = { ...FORMAT_OPTIONS, parser: "mdx" } as const
 
-export type FrontmatterValue = boolean | number | string | readonly string[] | undefined
+type FrontmatterValue = boolean | number | string | readonly string[] | undefined
 
-export const postFilePath = ({ locale, slug }: { readonly locale: SupportedLocale; readonly slug: string }): string =>
-  `${BLOG_DIRECTORY}/${slug}.${locale}${MDX_EXTENSION}`
+export const postFilePath = ({ locale, slug }: { readonly locale: I18n["locale"]; readonly slug: string }): string =>
+  `${FUMADOCS.BLOG.DIRECTORY}/${slug}.${locale}${FUMADOCS.MDX_EXTENSION}`
 
-export const changelogFilePath = ({ locale, number }: { readonly locale: SupportedLocale; readonly number: number }): string =>
-  `${CHANGELOG_DIRECTORY}/${number}.${locale}${MDX_EXTENSION}`
+export const changelogFilePath = ({ locale, number }: { readonly locale: I18n["locale"]; readonly number: number }): string =>
+  `${FUMADOCS.CHANGELOG.DIRECTORY}/${number}.${locale}${FUMADOCS.MDX_EXTENSION}`
 
 export const splitPost = (source: string): { readonly body: string; readonly frontmatter: string } => ({
   body: source.replace(FRONTMATTER, "").replace(LEADING_NEWLINES, ""),
   frontmatter: FRONTMATTER.exec(source)?.groups?.["yaml"] ?? "",
 })
 
-const isEmpty = (value: FrontmatterValue): boolean => (value ?? "") === "" || (Array.isArray(value) && value.length === 0)
+const isEmpty = (value: FrontmatterValue): boolean => !ANY_CHARACTER.test(String(value ?? ""))
 
 const writeField = ({
   document,
@@ -83,7 +77,7 @@ export const writeFrontmatter = ({
   readonly quoted: readonly string[]
 }): string => {
   const parsed = parseDocument(frontmatter)
-  if (frontmatter !== "" && !isMap(parsed.contents)) {
+  if (ANY_CHARACTER.test(frontmatter) && !isMap(parsed.contents)) {
     return frontmatter
   }
 

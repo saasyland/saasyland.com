@@ -1,9 +1,9 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { revokeUserSessionsMutation } from "~/src/modules/session/use-cases/revoke-user-sessions"
 
 import { executeMutation } from "~/src/lib/testing/lib/query"
@@ -12,13 +12,9 @@ import { signInAs } from "~/src/lib/testing/lib/session"
 const HEADERS = new Headers()
 const TARGET_USER_ID = "01900000-0000-7000-8000-000000000002"
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe("revoke-user-sessions", () => {
+describe("revokeUserSessions", () => {
   it("revokes all sessions when the caller is an admin", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN })
+    signInAs({ role: AUTH.ROLE.ADMIN })
     const revokeResult = { success: true }
     const revokeUserSessions = vi.spyOn(auth.api, "revokeUserSessions").mockResolvedValue(revokeResult)
 
@@ -32,7 +28,7 @@ describe("revoke-user-sessions", () => {
   })
 
   it("returns a domain error when the caller is not an admin", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER })
+    signInAs({ role: AUTH.ROLE.CUSTOMER })
 
     await expect(executeMutation({ options: revokeUserSessionsMutation, variables: { userId: TARGET_USER_ID } })).rejects.toThrow(
       ERROR_CODES.FORBIDDEN,

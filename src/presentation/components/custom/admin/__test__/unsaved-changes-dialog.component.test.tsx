@@ -8,9 +8,9 @@ import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it, onTestFinished, vi } from "vite-plus/test"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { TestProviders, createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { TestProviders, createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { adminMessages, adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
@@ -80,7 +80,7 @@ const renderEditorInTab = () => {
   renderWithRouter({
     router: createTabRouter(),
     ui: (
-      <IntlProvider locale="en-US" messages={adminMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
+      <IntlProvider locale={I18N.SUPPORTED_LOCALE.EN_US} messages={adminMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
         <Editor />
       </IntlProvider>
     ),
@@ -101,7 +101,6 @@ const editWhenTheEditorAppears = (then: (router: ReturnType<typeof createTabRout
   onTestFinished(() => {
     root.unmount()
     document.body.replaceChildren()
-    vi.unstubAllGlobals()
   })
   const edited = Promise.withResolvers<void>()
   const appearance = new MutationObserver(() => {
@@ -114,7 +113,7 @@ const editWhenTheEditorAppears = (then: (router: ReturnType<typeof createTabRout
   startTransition(() => {
     root.render(
       <TestProviders queryClient={adminQueryClient()} router={router}>
-        <IntlProvider locale="en-US" messages={adminMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
+        <IntlProvider locale={I18N.SUPPORTED_LOCALE.EN_US} messages={adminMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
           <Editor />
         </IntlProvider>
       </TestProviders>,

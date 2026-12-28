@@ -1,5 +1,5 @@
-import { MEDIA_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
-import { PLAYBACK_SIGNING_INFO, PLAYBACK_TTL_SECONDS, VIDEO_FILES } from "~/src/modules/video/video.constants"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
+import { VIDEO } from "~/src/modules/video/video.constants"
 import type { Video } from "~/src/modules/video/video.types"
 
 import { signHmac, verifyHmac } from "~/src/lib/crypto/hmac"
@@ -17,16 +17,16 @@ export const createPlayback = async ({
   readonly secret: string
   readonly video: Pick<Video["select"], "captionLocales" | "id">
 }) => {
-  const expires = signedExpiry({ now, ttlSeconds: PLAYBACK_TTL_SECONDS })
-  const signature = await signHmac({ info: PLAYBACK_SIGNING_INFO, message: signedMessage({ expires, videoId: video.id }), secret })
-  const base = `${MEDIA_PATH_PREFIX}/${expires}.${signature}/${video.id}`
+  const expires = signedExpiry({ now, ttlSeconds: VIDEO.PLAYBACK.TTL_SECONDS })
+  const signature = await signHmac({ info: VIDEO.PLAYBACK.SIGNING_INFO, message: signedMessage({ expires, videoId: video.id }), secret })
+  const base = `${STATIC_FILES.PATH_PREFIX.MEDIA}/${expires}.${signature}/${video.id}`
 
   return {
     captions: video.captionLocales.map((locale) => ({ locale, src: `${base}/captions/${locale}.vtt` })),
-    poster: `${base}/${VIDEO_FILES.POSTER}`,
-    posterSmall: `${base}/${VIDEO_FILES.POSTER_SMALL}`,
-    src: `${base}/${VIDEO_FILES.MASTER_PLAYLIST}`,
-    storyboard: `${base}/${VIDEO_FILES.STORYBOARD_TRACK}`,
+    poster: `${base}/${VIDEO.FILES.POSTER}`,
+    posterSmall: `${base}/${VIDEO.FILES.POSTER_SMALL}`,
+    src: `${base}/${VIDEO.FILES.MASTER_PLAYLIST}`,
+    storyboard: `${base}/${VIDEO.FILES.STORYBOARD_TRACK}`,
   }
 }
 
@@ -44,4 +44,4 @@ export const verifyPlayback = async ({
   readonly videoId: Video["select"]["id"]
 }): Promise<boolean> =>
   isUnexpired({ expires, now }) &&
-  (await verifyHmac({ info: PLAYBACK_SIGNING_INFO, message: signedMessage({ expires, videoId }), secret, signature }))
+  (await verifyHmac({ info: VIDEO.PLAYBACK.SIGNING_INFO, message: signedMessage({ expires, videoId }), secret, signature }))

@@ -79,12 +79,12 @@
     "create": "Code anlegen",
     "created": "{code} ist in Polar angelegt",
     "validations": {
-      "amountTooLow": "Gib einen Betrag von mindestens {min} ein.",
-      "codeFormat": "Verwende {min, number} bis {max, number} Buchstaben und Ziffern ohne Leerzeichen.",
+      "amountTooLow": "Gib einen Betrag von mindestens {minimumAmount} ein.",
+      "codeFormat": "Verwende {codeMinLength, number} bis {codeMaxLength, number} Buchstaben und Ziffern ohne Leerzeichen.",
       "codeTaken": "Ein anderer Rabatt nutzt diesen Code schon.",
       "countInvalid": "Gib eine ganze Zahl über null ein.",
       "nameRequired": "Gib dem Rabatt einen Namen.",
-      "percentRange": "Gib eine ganze Zahl von {min, number} bis {max, number} ein."
+      "percentRange": "Gib eine ganze Zahl von {percentMin, number} bis {percentMax, number} ein."
     }
   },
   "delete": {

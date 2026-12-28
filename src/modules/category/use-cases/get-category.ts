@@ -11,5 +11,5 @@ import { categoryZodSchemas } from "~/src/modules/category/category.zod"
 
 export const getCategory = createServerFn({ method: "GET" })
   .middleware([authorized({ category: ["read"] })])
-  .validator((input: Category["getCategory"]) => categoryZodSchemas.getCategory.parse(input))
+  .validator((input: Category["categoryIdInput"]) => categoryZodSchemas.categoryIdInput.parse(input))
   .handler(async ({ data: { categoryId } }) => foundRow(await db.select().from(category).where(eq(category.id, categoryId)).limit(1)))

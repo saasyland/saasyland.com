@@ -2,69 +2,61 @@ import { __unstable__loadDesignSystem } from "@tailwindcss/node"
 import { readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 
-import { CLASS_ATTRIBUTE, CLASS_SELECTOR, CLASS_TOKEN, MARKER_CLASS, ROOT_FONT_SIZE_PX } from "./tailwindcss.constants.ts"
+import type { Tailwindcss } from "~/src/integrations/tailwindcss/tailwindcss.types"
+
+import { TAILWINDCSS } from "./tailwindcss.constants.ts"
 
 const REPOSITORY_ROOT = join(import.meta.dirname, "../../..")
 
-type Design = Awaited<ReturnType<typeof __unstable__loadDesignSystem>>
-
-type CssNode = ReturnType<Design["candidatesToAst"]>[number][number]
-
-export interface ClassToken {
-  readonly index: number
-  readonly text: string
-}
-
-export interface ClassFix extends ClassToken {
-  readonly canonical: string
-}
-
 interface ClassMeaning {
   readonly canonical: string
-  readonly effect: string
+  readonly effect: string | undefined
 }
 
-export interface TailwindDesign {
-  readonly conflictsIn: (tokens: readonly ClassToken[]) => string[][]
-  readonly fixesIn: (tokens: readonly ClassToken[]) => ClassFix[]
-  readonly isClassList: (tokens: readonly ClassToken[]) => boolean
-}
-
-const effectsOf = ({ conditions, nodes }: { readonly conditions: readonly string[]; readonly nodes: readonly CssNode[] }): string[] => [
+const effectsOf = ({
+  conditions,
+  nodes,
+}: {
+  readonly conditions: readonly string[]
+  readonly nodes: readonly ReturnType<Awaited<ReturnType<typeof __unstable__loadDesignSystem>>["candidatesToAst"]>[number][number][]
+}): string[] => [
   ...nodes.filter((node) => node.kind === "declaration").map(({ property }) => [...conditions, property].join(" ")),
   ...nodes
     .filter((node) => node.kind === "rule")
-    .flatMap((rule) => effectsOf({ conditions: [...conditions, rule.selector.replace(CLASS_SELECTOR, "&")], nodes: rule.nodes })),
+    .flatMap((rule) =>
+      effectsOf({ conditions: [...conditions, rule.selector.replace(TAILWINDCSS.CLASS.SELECTOR, "&")], nodes: rule.nodes }),
+    ),
   ...nodes
     .filter((node) => node.kind === "at-rule")
     .flatMap((rule) => effectsOf({ conditions: [...conditions, rule.name, rule.params], nodes: rule.nodes })),
 ]
 
-export const classTokensIn = (text: string): ClassToken[] =>
-  Array.from(text.matchAll(CLASS_TOKEN), ({ 0: token, index }) => ({ index, text: token }))
+export const classTokensIn = (text: string): Tailwindcss["classToken"][] =>
+  Array.from(text.matchAll(TAILWINDCSS.CLASS.TOKEN), ({ 0: token, index }) => ({ index, text: token }))
 
-export const classListsIn = (text: string): ClassToken[][] => {
-  const attributes = Array.from(text.matchAll(CLASS_ATTRIBUTE), ({ 0: classes, index }) =>
+export const classListsIn = (text: string): Tailwindcss["classToken"][][] => {
+  const attributes = Array.from(text.matchAll(TAILWINDCSS.CLASS.ATTRIBUTE), ({ 0: classes, index }) =>
     classTokensIn(classes).map((token) => ({ index: index + token.index, text: token.text })),
   )
 
   return attributes.length === 0 ? [classTokensIn(text)] : attributes
 }
 
-export const loadTailwindDesign = async (stylesheet: string): Promise<TailwindDesign> => {
+export const loadTailwindDesign = async (stylesheet: string): Promise<Tailwindcss["design"]> => {
   const file = join(REPOSITORY_ROOT, stylesheet)
   const design = await __unstable__loadDesignSystem(readFileSync(file, "utf8"), { base: dirname(file) })
   const classNames = design.getClassList().map(([name]) => name)
   const meanings = new Map<string, ClassMeaning>()
 
   design.candidatesToCss(classNames)
-  design.canonicalizeCandidates(classNames, { rem: ROOT_FONT_SIZE_PX })
+  design.canonicalizeCandidates(classNames, { rem: TAILWINDCSS.ROOT_FONT_SIZE_PX })
 
   const readMeaning = (token: string): ClassMeaning => {
-    const effect = effectsOf({ conditions: [], nodes: design.candidatesToAst([token]).flat() }).join("\n")
-    const [canonical = token] = effect === "" ? [] : design.canonicalizeCandidates([token], { rem: ROOT_FONT_SIZE_PX })
+    const effects = effectsOf({ conditions: [], nodes: design.candidatesToAst([token]).flat() })
+    const [effect] = effects
+    const [canonical = token] = effect ? design.canonicalizeCandidates([token], { rem: TAILWINDCSS.ROOT_FONT_SIZE_PX }) : []
 
-    return { canonical, effect }
+    return { canonical, effect: effect && effects.join("\n") }
   }
 
   const meaningOf = (token: string): ClassMeaning => {
@@ -76,7 +68,7 @@ export const loadTailwindDesign = async (stylesheet: string): Promise<TailwindDe
 
   return {
     conflictsIn: (tokens) => {
-      const classes = tokens.map(({ text }) => text).filter((text) => meaningOf(text).effect !== "")
+      const classes = tokens.map(({ text }) => text).filter((text) => meaningOf(text).effect)
 
       return [...Map.groupBy(classes, (text) => meaningOf(text).effect).values()].filter(({ length }) => length > 1)
     },
@@ -86,6 +78,6 @@ export const loadTailwindDesign = async (stylesheet: string): Promise<TailwindDe
         .map(({ index, text }) => ({ canonical: meaningOf(text).canonical, index, text }))
         .filter(({ canonical, text }) => canonical !== text),
 
-    isClassList: (tokens) => tokens.every(({ text }) => MARKER_CLASS.test(text) || meaningOf(text).effect !== ""),
+    isClassList: (tokens) => tokens.every(({ text }) => TAILWINDCSS.MARKER_CLASS.test(text) || Boolean(meaningOf(text).effect)),
   }
 }

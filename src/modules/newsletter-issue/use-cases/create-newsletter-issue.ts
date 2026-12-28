@@ -5,20 +5,25 @@ import { and, count, eq } from "drizzle-orm"
 import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { AppError } from "~/src/modules/_core/utils/errors"
-import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
+import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import { recordRequestAuditEvent } from "~/src/modules/audit-log/use-cases/record-audit-event"
-import { issueAudience } from "~/src/modules/newsletter-issue/newsletter-issue.audience"
-import { NEWSLETTER_ISSUE_MUTATION_KEYS, NEWSLETTER_ISSUE_RATE_LIMIT } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
+import { NEWSLETTER_ISSUE } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 import { newsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.schema"
+import { issueAudience } from "~/src/modules/newsletter-issue/newsletter-issue.server"
 import type { NewsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.types"
 import { hasSameTexts } from "~/src/modules/newsletter-issue/newsletter-issue.utils"
 import { newsletterIssueZodSchemas } from "~/src/modules/newsletter-issue/newsletter-issue.zod"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
 
+import { totalOf } from "~/src/lib/collections/total"
+
 export const createNewsletterIssue = createServerFn({ method: "POST" })
-  .middleware([authorized({ newsletter: ["create"] }), withRateLimit({ ...NEWSLETTER_ISSUE_RATE_LIMIT, kind: "create-newsletter-issue" })])
+  .middleware([
+    authorized({ newsletter: ["create"] }),
+    withRateLimit({ ...NEWSLETTER_ISSUE.RATE_LIMIT, mutationKey: NEWSLETTER_ISSUE.MUTATION_KEYS.CREATE }),
+  ])
   .validator((input: NewsletterIssue["createNewsletterIssue"]) => newsletterIssueZodSchemas.createNewsletterIssue.parse(input))
   .handler(async ({ context: { auth }, data: { body, issueId, subject } }) => {
     const createdAt = new Date()
@@ -26,7 +31,7 @@ export const createNewsletterIssue = createServerFn({ method: "POST" })
       .select({ total: count() })
       .from(newsletterSubscriber)
       .where(and(...issueAudience(createdAt)))
-    const recipientCount = audience.reduce((sum, { total }) => sum + total, 0)
+    const recipientCount = totalOf({ rows: audience, value: ({ total }) => total })
 
     const [created] = await db
       .insert(newsletterIssue)
@@ -35,7 +40,7 @@ export const createNewsletterIssue = createServerFn({ method: "POST" })
       .returning({ id: newsletterIssue.id })
 
     if (created) {
-      await recordRequestAuditEvent({ action: AUDIT_LOG_ACTION.SEND_NEWSLETTER, actorId: auth.user.id, targetId: issueId })
+      await recordRequestAuditEvent({ action: AUDIT_LOG.ACTION.SEND_NEWSLETTER, actorId: auth.user.id, targetId: issueId })
 
       return { issueId }
     }
@@ -54,5 +59,5 @@ export const createNewsletterIssue = createServerFn({ method: "POST" })
 
 export const createNewsletterIssueMutation = mutationOptions({
   mutationFn: (data: NewsletterIssue["createNewsletterIssue"]) => createNewsletterIssue({ data }),
-  mutationKey: NEWSLETTER_ISSUE_MUTATION_KEYS.CREATE,
+  mutationKey: NEWSLETTER_ISSUE.MUTATION_KEYS.CREATE,
 })

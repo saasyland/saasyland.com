@@ -1,8 +1,8 @@
+import type { Remotion } from "../remotion.types"
 import { Designer } from "../components/page-designer/designer"
 import { Plate } from "../components/plate"
-import type { VideoProps } from "../props"
 
-export function PageDesigner({ locale, messages }: VideoProps) {
+export function PageDesigner({ locale, messages }: Remotion["videoProps"]) {
   return (
     <Plate hasSeam={false} locale={locale} messages={messages}>
       <Designer />

@@ -1,28 +1,13 @@
 import { readFile } from "node:fs/promises"
 
-type R2Binding = {
-  [Binding in keyof Cloudflare.Env]-?: Cloudflare.Env[Binding] extends R2Bucket ? Binding : never
-}[keyof Cloudflare.Env]
-
-export interface SeedObject {
-  readonly binding: R2Binding
-  readonly file: string
-  readonly key: string
-  readonly metadata: Readonly<Record<string, string>>
-  readonly type: string
-}
-
-export interface TestSeed {
-  readonly objects: readonly SeedObject[]
-  readonly statements: readonly string[]
-}
+import type { E2e } from "~/e2e/e2e.types"
 
 export const applySeed = async ({
   env,
   seed: { objects, statements },
 }: {
   readonly env: Cloudflare.Env
-  readonly seed: TestSeed
+  readonly seed: E2e["seed"]
 }): Promise<number> => {
   await env.DB.batch(statements.map((statement) => env.DB.prepare(statement)))
   await Promise.all(
@@ -34,6 +19,8 @@ export const applySeed = async ({
   return statements.length
 }
 
-export const literal = (value: string): string => `'${value.replaceAll("'", "''")}'`
+export const SQL_NULL = "NULL"
+
+export const literal = (value?: string | null): string => (value ? `'${value.replaceAll("'", "''")}'` : SQL_NULL)
 
 export const json = (value: object): string => literal(JSON.stringify(value))

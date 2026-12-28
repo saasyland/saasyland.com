@@ -4,13 +4,12 @@ import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { dataGridPageSize } from "~/src/integrations/tanstack-table/table.preferences"
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { newsletterIssueZodSchemas } from "~/src/modules/newsletter-issue/newsletter-issue.zod"
 import { getNewsletterIssuesPageQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
 
-import { pageHead } from "~/src/lib/seo/seo"
+import { pageHead } from "~/src/lib/seo/page-head"
 
 import { AdminNewsletterIssuesPending } from "~/src/presentation/components/custom/admin/newsletter/admin-newsletter-issues-pending"
 import {
@@ -18,8 +17,6 @@ import {
   useNewsletterIssueColumns,
 } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-columns"
 import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
-
-import { ROUTES } from "~/src/routes"
 
 const NewsletterIssuesPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.newsletter.issues")
@@ -40,27 +37,18 @@ const NewsletterIssuesPage = (): JSX.Element => {
   )
 }
 
-const NAMESPACE = "pages.admin.newsletter"
-
 export const Route = createFileRoute("/admin/newsletter/issues")({
   component: NewsletterIssuesPage,
 
   loader: async ({ context }) => {
-    const locale = getCurrentLocale()
     const pageSize = dataGridPageSize(NEWSLETTER_ISSUE_GRID_ID)
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      context.queryClient.query({
-        ...getNewsletterIssuesPageQuery({ pageSize }),
-        staleTime: "static",
-      }),
-    ])
-
-    return { locale, metadata }
+    await context.queryClient.query({
+      ...getNewsletterIssuesPageQuery({ pageSize }),
+      staleTime: "static",
+    })
   },
 
-  head: pageHead(ROUTES.ADMIN.NEWSLETTER.ISSUES),
+  head: pageHead,
   pendingComponent: AdminNewsletterIssuesPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.ADMIN.NEWSLETTER.INDEX },
 })

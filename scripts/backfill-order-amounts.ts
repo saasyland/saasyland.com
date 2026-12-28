@@ -4,26 +4,25 @@ import { and, asc, eq, isNull, or } from "drizzle-orm"
 import { readFile } from "node:fs/promises"
 import process from "node:process"
 import { parseEnv } from "node:util"
-import * as zod from "zod"
 
 import { d1Database } from "~/src/integrations/cloudflare-d1/d1.database"
-import { POLAR_SERVER } from "~/src/integrations/polar/polar.boot"
 import { askPolarWithinLimit } from "~/src/integrations/polar/polar.rate-limit"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
-import { polarOrderAmounts } from "~/src/modules/order/order.polar"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
 import { order } from "~/src/modules/order/order.schema"
+import { polarOrderAmounts } from "~/src/modules/order/order.utils"
 
 import { attemptAsync } from "~/src/lib/errors/result"
-import { APPLY_ARGUMENT, FAILURE_EXIT_CODE, parsedArguments } from "~/src/lib/programs/executables"
+import { parsedArguments } from "~/src/lib/programs/executables"
+
+import { scriptsZodSchemas } from "~/scripts/scripts.zod"
 
 const [environment, apply] = parsedArguments({
-  schema: zod.tuple([zod.enum(ENVIRONMENT), zod.literal(APPLY_ARGUMENT).optional()]),
-  usage: `orders:backfill-amounts:<local|preview|production> [${APPLY_ARGUMENT}]`,
+  schema: scriptsZodSchemas.backfillArguments,
+  usage: `orders:backfill-amounts:<local|preview|production> [${PROGRAMS.APPLY_ARGUMENT}]`,
 })
 
-const settingsSchema = zod.object({ POLAR_ACCESS_TOKEN: zod.string().trim().nonempty(), POLAR_SERVER: zod.enum(POLAR_SERVER) })
-const settings = settingsSchema.parse(parseEnv(await readFile(`.env.${environment}`, "utf8")))
+const settings = scriptsZodSchemas.polarSettings.parse(parseEnv(await readFile(`.env.${environment}`, "utf8")))
 
 const orders = createOrdersService(createPolarCore({ accessToken: settings.POLAR_ACCESS_TOKEN, environment: settings.POLAR_SERVER }))
 const database = d1Database(environment)
@@ -49,9 +48,13 @@ const amountsUpdate = async ({ id }: { readonly id: string }) => {
   return []
 }
 
-type AmountsUpdates = Awaited<ReturnType<typeof amountsUpdate>>
-
-const writeAmounts = async ({ pending, updates }: { readonly pending: number; readonly updates: AmountsUpdates }): Promise<void> => {
+const writeAmounts = async ({
+  pending,
+  updates,
+}: {
+  readonly pending: number
+  readonly updates: Awaited<ReturnType<typeof amountsUpdate>>
+}): Promise<void> => {
   const [first, ...rest] = updates
   await (first && database.batch([first, ...rest]))
 
@@ -59,7 +62,7 @@ const writeAmounts = async ({ pending, updates }: { readonly pending: number; re
   process.stdout.write(`Copied ${pending - remaining} of ${pending} orders. ${remaining} still have no amounts.\n`)
 
   if (remaining > 0) {
-    process.exitCode = FAILURE_EXIT_CODE
+    process.exitCode = PROGRAMS.EXIT_CODE.FAILURE
   }
 }
 
@@ -73,17 +76,17 @@ const backfill = async (): Promise<void> => {
   const updates = answers.flat()
 
   if (updates.length < pending.length) {
-    process.exitCode = FAILURE_EXIT_CODE
+    process.exitCode = PROGRAMS.EXIT_CODE.FAILURE
   }
 
-  if (apply === APPLY_ARGUMENT) {
+  if (apply === PROGRAMS.APPLY_ARGUMENT) {
     await writeAmounts({ pending: pending.length, updates })
 
     return
   }
 
   process.stdout.write(
-    `Dry run: ${updates.length} of ${pending.length} orders would be copied. Run it again with ${APPLY_ARGUMENT} to write them.\n`,
+    `Dry run: ${updates.length} of ${pending.length} orders would be copied. Run it again with ${PROGRAMS.APPLY_ARGUMENT} to write them.\n`,
   )
 }
 

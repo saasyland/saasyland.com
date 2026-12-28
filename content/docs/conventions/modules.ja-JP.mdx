@@ -1,28 +1,52 @@
 ---
 title: "モジュール"
-description: "モジュールは 1 つのデータベーステーブルです。スキーマ、定数、Zod スキーマ、型のインターフェース、ユースケース、そしてテーブルが必要とする少数の関心事ファイルで構成されます。"
+description: "モジュールは 1 つのデータベーステーブルです。スキーマ、定数、Zod スキーマ、型のインターフェース、ユースケース、そしてテーブルが必要とする少数のトピック別ファイルで構成されます。"
 metaTitle: "モジュール：テーブルごとに 1 フォルダー"
 metaDescription: "モジュールは 1 つのデータベーステーブルです。スキーマ、定数、Zod スキーマ、型のインターフェース、ユースケース、少数の関心事ファイルで構成されます。"
 ---
 
 `src/modules/<table>/` は、実在するデータベーステーブルのためだけに存在します。このフォルダーは Drizzle のスキーマを映したものなので、フォルダーを作ることは、テーブルが存在すると宣言することになります。独自のテーブルを持たない機能のためのコードは別の場所に置きます。GitHub やドキュメントのコレクションを読むサーバー関数は `src/lib/<topic>/<name>.ts` か、それを使う唯一のルートに置き、ベンダーのセットアップは `src/integrations/<vendor>` に置きます。
 
-モジュールは <RepositoryFact name="modules" /> です。`license` は `license` と `revoked_license_order` の 2 つのテーブルを所有します。`_core` はモジュールではなく、すべてのモジュールの土台となるものだけを保持します。エラーコード、HTTP 定数、ロケール・タイムゾーン・国・通貨のカタログ、Zod のフィールド、ページネーション・並び順・検索・期間の入力です。どのモジュールの土台にもならない定数は `src/data`、汎用のヘルパーは `src/lib` にあります。
+モジュールは <RepositoryFact name="modules" /> です。`license` は `license` と `revoked_license_order` の 2 つのテーブルを持ちます。`_core` はモジュールではありません。`src/modules/_core/` には、どのテーブルにもどのベンダーにも属さないものを置きます。定数は `constants/`、共有の Zod スキーマは `zod/`、型は `types/`、それらを扱う関数は `utils/` です。汎用のヘルパーは `src/lib` にあります。
 
 ## 構成
 
 `src/modules/course` がリファレンスです。モジュールには次のファイルが含まれ、すべてテーブル名にちなんで命名します。
 
-| ファイル                     | 内容                                                                                               |
-| ---------------------------- | -------------------------------------------------------------------------------------------------- |
-| `<table>.schema.ts`          | Drizzle のテーブル、そのインデックスとリレーション                                                 |
-| `<table>.constants.ts`       | ドメインの値オブジェクトとその enum のタプル、クエリキー、ミューテーションキー、モジュールの上限値 |
-| `<table>.zod.ts`             | 操作ごとに 1 つの入力スキーマ。1 つの `<table>ZodSchemas` オブジェクトとしてエクスポートする       |
-| `<table>.types.ts`           | モジュール名を冠した 1 つのインターフェース                                                        |
-| `<table>.utils.ts`           | テーブルのヘルパー。Worker の環境を読み取るものを除き、純粋でブラウザーでも安全                    |
-| `<table>.<concern>.ts`       | テーブルのその他の関心事 1 つ。`lesson.access.ts` や `video.delivery.ts` など                      |
-| `use-cases/<verb>-<noun>.ts` | 1 つの操作。そのサーバー関数にちなんで命名する                                                     |
-| `__test__/`                  | 上記のファイルのテストとフィクスチャ                                                               |
+| ファイル                     | 内容                                                                                                                   |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `<table>.schema.ts`          | Drizzle のテーブル、そのインデックスとリレーション                                                                     |
+| `<table>.constants.ts`       | テーブルにちなんで名付けた 1 つのオブジェクト。値、一覧、上限、クエリキー、ミューテーションキー                        |
+| `<table>.zod.ts`             | テーブルのすべての Zod スキーマ。1 つの `<table>ZodSchemas` オブジェクトとしてエクスポートする                         |
+| `<table>.types.ts`           | テーブルにちなんで名付けた 1 つのインターフェース。キーがそのテーブルの型                                              |
+| `<table>.form.ts`            | `newCourseValues()` のような、テーブルのフォームの初期値と、`refundTerms()` のような、入力された文字列を値に変える関数 |
+| `<table>.utils.ts`           | テーブルの値を扱う、純粋でブラウザーでも安全な関数                                                                     |
+| `<table>.server.ts`          | サーバーでだけ実行し、複数のユースケースで共有する関数                                                                 |
+| `<table>.<topic>.ts`         | `lesson.access.ts` や `video.delivery.ts` のような、テーブルの大きなトピック 1 つ                                      |
+| `use-cases/<verb>-<noun>.ts` | 1 つの操作。そのサーバー関数にちなんで命名する                                                                         |
+| `__test__/`                  | 上記のファイルのテストとフィクスチャ                                                                                   |
+
+`src/__test__/module-files.test.ts` がこの一覧を保ちます。モジュールにほかのファイルはありません。新しいトピックは、プルリクエストに理由を書いたうえでテストに追加します。
+
+## テーブルから画面まで、定義は 1 か所 [#one-source-from-the-table-to-the-screen]
+
+値はテーブルで一度だけ記述し、ほかはすべてそこから取ります。
+
+1. **テーブル**が、存在するカラムと、`<TABLE>.STATUSES` や `<table>.constants.ts` のほかの一覧からカラムが受け取る値を定めます。
+2. **Zod スキーマ**が入力を検証します。フィールドに添えた `satisfies ColumnFields<typeof course>` により、TypeScript が各フィールドを同じ名前のカラムと比較します。
+3. `<table>.types.ts` の**インターフェース**がすべての型に名前を付けます。行はテーブルから、入力は Zod スキーマから、サーバー関数の戻り値はその関数から取ります。
+4. **コンポーネント、フック、サーバー関数**は型をインターフェースから取ります。`Course["listRow"]`、`Pick<User["select"], "email" | "name">`、ほかのコンポーネントに渡す値なら `ComponentProps<typeof Other>` です。
+
+そのため、カラムが変わると、あわせて変更が必要なすべての箇所で `bun run check:types` が失敗します。`readonly status: "draft" | "published"` や `readonly userId: string` のように、この流れの外で手書きした型は流れを断ち切ります。テーブルが変わっても、その行はコンパイルできてしまうからです。この流れは 4 つの lint ルールと 2 つのテストで守っています。
+
+| ガード                                       | 失敗する条件                                                                                                                       |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `code-style/ids-from-tables`                 | ID を `Course["select"]["id"]` ではなく `string` で型付けしている                                                                  |
+| `code-style/zod-in-zod-files`                | Zod スキーマが `.zod.ts` ファイルの外にある。その場に書くのはルートの `validateSearch` だけ                                        |
+| `code-style/no-single-use-type`              | 名前付きの型を 1 行しか使っていない                                                                                                |
+| `code-style/no-renaming-alias`               | 別の型に 2 つ目の名前を付けるだけの型                                                                                              |
+| `src/__test__/module-files.test.ts`          | 2 つ目のエクスポート、別名の付いたスキーマ、型のないスキーマ、検査されていないカラム                                               |
+| `src/__test__/type-and-schema-files.test.ts` | 形の異なる型ファイルまたは Zod ファイルと、決まった場所の外にある型、スキーマ、定数ファイル（`e2e`、`scripts`、`remotion` を含む） |
 
 ## スキーマ
 
@@ -31,23 +55,23 @@ export const course = sqliteTable(
   "course",
   {
     cover: text("cover"),
-    icon: text("icon", { enum: COURSE_ICONS }).notNull().default(COURSE_ICON.BOOK_OPEN),
+    icon: text("icon", { enum: COURSE.ICONS }).notNull().default(COURSE.ICON.BOOK_OPEN),
     id: text("id").primaryKey(),
-    kind: text("kind", { enum: COURSE_KINDS }).notNull().default(COURSE_KIND.COURSE),
-    level: text("level", { enum: COURSE_LEVELS }).notNull().default(COURSE_LEVEL.BEGINNER),
+    kind: text("kind", { enum: COURSE.KINDS }).notNull().default(COURSE.KIND.COURSE),
+    level: text("level", { enum: COURSE.LEVELS }).notNull().default(COURSE.LEVEL.BEGINNER),
     outcomes: text("outcomes", { mode: "json" })
-      .$type<LocalizedList>()
+      .$type<LocalizedText["localizedList"]>()
       .notNull()
       .default(sql`'{}'`),
     position: integer("position").notNull().default(0),
     prerequisites: text("prerequisites", { mode: "json" })
-      .$type<LocalizedList>()
+      .$type<LocalizedText["localizedList"]>()
       .notNull()
       .default(sql`'{}'`),
-    slug: text("slug", { length: SLUG_MAX_LENGTH }).notNull().unique(),
-    status: text("status", { enum: COURSE_STATUSES }).notNull().default(COURSE_STATUS.DRAFT),
-    summary: text("summary", { mode: "json" }).$type<LocalizedText>().notNull(),
-    title: text("title", { mode: "json" }).$type<LocalizedText>().notNull(),
+    slug: text("slug", { length: ZOD_FIELDS.SLUG_MAX_LENGTH }).notNull().unique(),
+    status: text("status", { enum: COURSE.STATUSES }).notNull().default(COURSE.STATUS.DRAFT),
+    summary: text("summary", { mode: "json" }).$type<LocalizedText["localizedText"]>().notNull(),
+    title: text("title", { mode: "json" }).$type<LocalizedText["localizedText"]>().notNull(),
     ...timestamps(),
   },
   (table) => [index("course_status_position_idx").on(table.status, table.position)],
@@ -57,113 +81,116 @@ export const course = sqliteTable(
 - カラムは TypeScript ではキャメルケース、SQL ではスネークケースです。リンターの要求どおり、キーは並べ替え、`...timestamps()` を最後のエントリーにします。
 - `createdAt` と `updatedAt` は `src/integrations/drizzle-orm/drizzle.columns.ts` の `timestamps()` から取得します。ミリ秒単位で、挿入時に SQLite が値を設定し、`updatedAt` は更新のたびに打ち直されます。これらを手書きしてはいけません。`lesson_progress` は後者だけが必要なので、`updatedAt: timestamps().updatedAt` を使います。タイムスタンプを持たないテーブルが 2 つあります。`rate_limit` は独自の `expiresAt` を持ち、リクエストのたびに変わる短命なカウンターを保持します。`revoked_license_order` は返金された Polar の注文を ID ごとに 1 回だけ記録します。
 - 主キーはテキストです。行を挿入するユースケースは、キーに UUID v7（`uuid` の `v7()`）を設定します。[プロバイダーのミラーテーブル](#tables-that-mirror-a-provider)は、代わりにプロバイダーの ID を使います。
-- enum カラムには、リテラルを並べたリストではなく、モジュールの定数オブジェクトから組み立てたタプルを渡します。Zod スキーマとブラウザーもタプルを読むため、タプルはオブジェクトと並べて `<table>.constants.ts` に置きます。このファイルは Drizzle から何もインポートしません。
-- 訪問者が複数の言語で読むテキストは `LocalizedText` の JSON カラムにし、`localizedTextSchema` で検証して、`src/modules/_core/utils/localized-text.ts` の `localize({ locale, text })` で読み取ります。
+- enum カラムには、リテラルではなく、`COURSE.STATUSES` のようなモジュールの定数の一覧を渡します。Zod スキーマとブラウザーも読むため、この一覧は `<table>.constants.ts` に置きます。このファイルは Drizzle から何もインポートしません。
+- 訪問者が複数の言語で読むテキストは `LocalizedText["localizedText"]` の JSON カラムにし、`localizedTextZodSchemas.localizedText` で検証して、`src/modules/_core/utils/localized-text.ts` の `localize({ locale, text })` で読み取ります。
 - 新しいテーブルは `src/integrations/drizzle-orm/drizzle.schemas.ts` から再エクスポートし、そのマイグレーションは `bun run db:generate` で生成します。[データベーススキーマを変更する](/docs/guides/database-migrations)を参照してください。
 
 ## プロバイダーのミラーテーブル [#tables-that-mirror-a-provider]
 
 `order` と `subscription` は Polar の注文とサブスクリプションのコピーを保持します。書き込むのは Polar のデータだけで、手作業で編集することはありません。ミラーテーブルは、上記のルールと食い違う点ではプロバイダーに従います。
 
-- 主キーはプロバイダーの ID で、長さ `POLAR_ID_MAX_LENGTH` のテキストカラムです。カラム名には `customer_id`、`product_id`、`subscription_id` のようにプロバイダーのフィールド名を使います。プロバイダーを指す自前のテーブルでは、`license.polar_order_id` のように名前にプレフィックスを付けます。
+- 主キーはプロバイダーの ID で、長さ `POLAR.ID_MAX_LENGTH` のテキストカラムです。カラム名には `customer_id`、`product_id`、`subscription_id` のようにプロバイダーのフィールド名を使います。プロバイダーを指す自前のテーブルでは、`license.polar_order_id` のように名前にプレフィックスを付けます。
 - プロバイダー自身の時刻は `...timestamps()` と並べて持ちます。`placedAt` は Polar が注文を作成した時刻で、`changedAt` は行が保持している Polar のレコードのバージョン、つまりその `modified_at` か、一度も変更されていない間は `created_at` です。`createdAt` と `updatedAt` は、これまでどおり D1 が行を書き込んだ時刻を記録します。
-- enum カラムにはプロバイダーの値のタプルを渡します。`order.constants.ts` の `ORDER_STATUSES` は `src/integrations/polar/polar.constants.ts` の `POLAR_ORDER_STATUS` を列挙し、タプルにない値を SDK が定義すると型テストが失敗します。
+- enum カラムにはプロバイダーの値のタプルを渡します。`order.constants.ts` の `ORDER.STATUSES` は `src/integrations/polar/polar.constants.ts` の `POLAR.ORDER_STATUS` を列挙し、タプルにない値を SDK が定義すると型テストが失敗します。
 - 値はすべてプロバイダーから来るため、`createdAt` と `updatedAt` 以外のカラムにはデフォルト値がありません。
 - `user_id` は `ON DELETE SET NULL` です。アカウントを削除しても、その注文とサブスクリプションは残り、紐付けだけが外れます。
 
 `order` は SQL のキーワードです。Drizzle はすべての識別子を引用符で囲むため、Drizzle のクエリでは何もする必要はありません。生の SQL では `sql` テンプレートの中で `${order}` のようにスキーマのオブジェクトを通してテーブルを指定し、`order` とそのまま書くことはしません。
 
-## 定数
+## 定数 [#constants]
 
-```ts title="src/modules/course/course.constants.ts"
-export const COURSE_MUTATION_KEYS = {
-  CREATE: ["course", "createCourse"],
-  DELETE: ["course", "deleteCourses"],
-  EXPORT: ["course", "exportCourses"],
-  IMPORT: ["course", "importCourses"],
-  MOVE: ["course", "moveCourse"],
-  REMOVE_COVER: ["course", "removeCourseCover"],
-  REORDER_CURRICULUM: ["course", "reorderCurriculum"],
-  UPDATE: ["course", "updateCourse"],
-  UPLOAD_COVER: ["course", "uploadCourseCover"],
+定数ファイルは、ファイルにちなんで名付けた 1 つのオブジェクトだけをエクスポートします。
+
+```ts title="src/modules/category/category.constants.ts"
+const ICON = {
+  ARCHIVE: "Archive",
+  FOLDER_OPEN: "FolderOpen",
+  PUZZLE: "Puzzle",
 } as const
 
-export const COURSE_OFFER_CATEGORY = {
-  FREE: "Free",
-  PAID: "Paid",
-  PARTIALLY_FREE: "Partially Free",
+const KIND = {
+  CATEGORY: "category",
+  COLLECTION: "collection",
 } as const
 
-export const COURSE_QUERY_KEYS = {
-  ALL: ["course"],
-  CATALOGUE: ["course", "catalogue"],
-  CURRENT: ["course", "getCurrentCourses"],
-  DETAIL: ["course", "detail"],
-  EDITOR: ["course", "getCourseEditor"],
-  LIST: ["course", "getCourses"],
-  SEARCH: ["course", "searchCourses"],
-  SHOWCASE: ["course", "showcase"],
+const VISIBILITY = {
+  HIDDEN: "hidden",
+  PUBLIC: "public",
 } as const
 
-export const COURSE_SLUG_FIELD = { controlId: "course-slug", message: "courseSlugTaken" } as const
-
-export const COURSE_SORT_COLUMNS = ["kind", "status", "lessons", "updatedAt"] as const
-export const COURSE_STALE_MS = 60_000
-
-export const COURSE_STATUS = {
-  DRAFT: "draft",
-  PUBLISHED: "published",
+export const CATEGORY = {
+  ICON,
+  ICONS: [ICON.ARCHIVE, ICON.FOLDER_OPEN, ICON.PUZZLE],
+  KIND,
+  KINDS: [KIND.CATEGORY, KIND.COLLECTION],
+  MUTATION_KEYS: {
+    CREATE: ["category", "createCategory"],
+    DELETE: ["category", "deleteCategory"],
+    UPDATE: ["category", "updateCategory"],
+  },
+  NAME_MAX_LENGTH: 255,
+  QUERY_KEYS: {
+    ALL: ["category"],
+    LIST: ["category", "getCategories"],
+  },
+  SORT_COLUMNS: ["name", "visibility", "createdAt", "updatedAt"],
+  VISIBILITIES: [VISIBILITY.PUBLIC, VISIBILITY.HIDDEN],
+  VISIBILITY,
 } as const
-
-export const COURSE_STATUSES = [COURSE_STATUS.DRAFT, COURSE_STATUS.PUBLISHED] as const
 ```
 
-- すべてのクエリキーはモジュールの `ALL` プレフィックスで始まるため、`invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })` を 1 回呼ぶだけで、そのモジュールが提供するものがすべて更新されます。[データの取得とキャッシュ](/docs/conventions/data-fetching)を参照してください。
-- ミューテーションキーは、モジュール名とサーバー関数名で構成します。
-- カラムと入力の長さはここで名前を付け、`video.constants.ts` の `VIDEO_TITLE_MAX_LENGTH` のように、スキーマと Zod スキーマで共有します。
-- `<MODULE>_VALIDATION_PARAMS` は、`{ slugTooLong: { max: SLUG_MAX_LENGTH } }` のように、バリデーションメッセージに埋め込む数値を保持します。
-- `vite.config.ts` は、Vite が設定を読み込んでいる間、つまり `~` エイリアスがまだ解決されないうちに、`src/modules/_core/constants/api.ts` などいくつかの定数ファイルを読み込みます。そうしたファイルはほかのソースファイルを相対パスでインポートします。たとえば `api.ts` は `APP_DOMAIN` を `../../../presentation/branding/index.ts` からインポートします。型だけのインポートは消去されるため、エイリアスのままでかまいません。
+- **オブジェクトは 1 つ、書き方も 1 つ。** テーブルが名付けるものはすべて、そのオブジェクトの項目として、アルファベット順に並べます。`COURSE.STATUS.DRAFT`、`COURSE.QUERY_KEYS.ALL`、`COURSE.LIMITS` です。`COURSE.` と入力すれば、すべてが見えます。
+- **グループをオブジェクトの上に置くのは、別の項目が使う場合だけです。** `STATUS` がそうです。`STATUSES` がその値を列挙しますが、オブジェクトは記述の途中で自分自身を読めないためです。ほかから読まれないグループは、中に書きます。
+- **ファイルに置くのは値だけです。** 型も関数もエクスポートせず、`satisfies` も使いません。型は `<table>.types.ts` に、関数は `<table>.utils.ts` に置きます。
+- ベンダーの定数は `src/integrations/<vendor>/<vendor>.constants.ts` に、どちらでもないトピックは `src/modules/_core/constants/<topic>.ts` に、`POLAR`、`TIME`、`HTTP` のように同じ形で置きます。`src/__test__/constants-files.test.ts` は 3 か所すべてでこの形を保ちます。唯一の例外は `polar.boot.ts` で、ページのスクリプトより先に読み込む少数の Polar の値を持ち、エントリースクリプトが残りを抱えないようにしています。
+- ドメインの値を、文字列や数値として 2 回目に書くことはありません。テスト、フィクスチャ、シードでも同じです。`COURSE.STATUS.DRAFT`、`HTTP.STATUS.NOT_FOUND`、`I18N.DEFAULT_LOCALE` を使います。
+- すべてのクエリキーはモジュールの `ALL` プレフィックスで始まるため、`invalidateQueries({ queryKey: COURSE.QUERY_KEYS.ALL })` を 1 回呼ぶだけで、そのモジュールが提供するものがすべて更新されます。[データの取得とキャッシュ](/docs/conventions/data-fetching)を参照してください。ミューテーションキーは、モジュール名とサーバー関数名です。
+- カラムと入力の長さも項目にして、`VIDEO.TITLE_MAX_LENGTH` のように、テーブルと Zod スキーマで共有します。`<TABLE>.LIMITS` はバリデーションメッセージに表示する数値を、各メッセージが使う名前で持ちます。
+- `vite.config.ts` は、Vite が設定を読み込んでいる間、つまり `~` エイリアスがまだ解決されないうちに、`src/modules/_core/constants/http.ts` などいくつかの定数ファイルを読み込みます。そうしたファイルはほかのソースファイルを相対パスでインポートします。型だけのインポートは消去されるため、エイリアスのままでかまいません。
 
-## Zod スキーマ
+## Zod スキーマ [#zod-schemas]
 
 ```ts title="src/modules/chapter/chapter.zod.ts"
 import * as zod from "zod"
 
-import { localizedTextSchema, optionalLocalizedTextSchema } from "~/src/modules/_core/utils/localized-text"
-import { idField } from "~/src/modules/_core/utils/zod-fields"
+import type { ColumnFields } from "~/src/modules/_core/types/column-fields"
+import { fieldsZodSchemas } from "~/src/modules/_core/zod/fields"
+import { localizedTextZodSchemas } from "~/src/modules/_core/zod/localized-text"
+import type { chapter } from "~/src/modules/chapter/chapter.schema"
 
 const chapterIdInput = zod.object({
-  chapterId: idField,
+  chapterId: fieldsZodSchemas.id,
 })
 
 const chapterForm = zod.object({
-  summary: optionalLocalizedTextSchema,
-  title: localizedTextSchema,
-})
+  summary: localizedTextZodSchemas.optionalLocalizedText,
+  title: localizedTextZodSchemas.localizedText,
+} satisfies ColumnFields<typeof chapter>)
 
-const createChapter = chapterForm.extend({ courseId: idField })
+const createChapter = chapterForm.extend({ courseId: fieldsZodSchemas.id } satisfies ColumnFields<typeof chapter>)
 
 const updateChapter = chapterForm.extend(chapterIdInput.shape)
 
 export const chapterZodSchemas = {
   chapterForm,
+  chapterIdInput,
   createChapter,
-  deleteChapter: chapterIdInput,
   updateChapter,
 }
 ```
 
-- `<table>.zod.ts` は `* as zod from "zod"` をインポートし、操作名をキーとする 1 つのオブジェクトをエクスポートします。
-- このファイルに置くのはスキーマだけです。インターフェースや型は `<table>.types.ts` に置きます。複数の操作で共有する入力は 1 度だけ宣言し、エクスポートするオブジェクトで `getCourseEditor: courseIdInput` のように各操作の名前に割り当てます。リストに関する規則はそのリストのスキーマに書くので、エラーのパスは Zod が自動で設定します。
-- フォームはブラウザーで同じスキーマを使って検証するため、`<table>.zod.ts` は Drizzle からも `.schema.ts` からも何もインポートしません。enum のタプルと長さは `<table>.constants.ts` から取ります。テーブルも同じファイルからインポートするので、カラムとスキーマは 1 つの定義を共有します。`drizzle-orm` がブラウザーに届くと、クライアントのビルドは失敗します。[ORM をブラウザーに入れない](/docs/conventions/performance/entry-script#keep-the-orm-out-of-the-browser)を参照してください。
-- テーブルから導出する Zod スキーマはありません。実行時に行全体を検証するものはなく、モジュールのインターフェースにある行の型は `$inferSelect` と `$inferInsert` から得ます。
-- フィールドは `src/modules/_core/utils/zod-fields.ts` のもの（`idField`、`localeField`、`slugField`）と、同じファイル内で共有する断片から取り、スキーマごとに宣言し直すことはしません。
-- ページ分割された一覧は `paginationSchema` を再利用します。1 件のレコードに対する操作は、素の文字列ではなく `{ courseId }` のようなオブジェクトを受け取ります。
+- **すべての Zod スキーマは Zod ファイルに置きます。** テーブルのものは `<table>.zod.ts`、ベンダーのものは `src/integrations/<vendor>/<vendor>.zod.ts`、どちらにも属さないものは `src/modules/_core/zod/<topic>.ts` です（[ファイルと命名](/docs/conventions/files-and-naming#constants-types-and-schemas)）。コンポーネント、フック、ユースケース、スクリプト、テストがスキーマを書くことはありません。その場に書くスキーマはルートの `validateSearch` だけです。ルーターがそこで読むためです。
+- **オブジェクトは 1 つで、各スキーマは 1 回だけ、1 つの名前で。** オブジェクトはスキーマを省略記法でアルファベット順に並べます。`deleteChapter: chapterIdInput` のような、同じスキーマの別名は認めません。チャプターを削除するサーバー関数は `chapterZodSchemas.chapterIdInput` で検証します。オブジェクトに入れるのは、別のファイルが使うスキーマだけです。
+- **テーブルがスキーマを検査します。** カラムに書き込むフィールドは、`satisfies ColumnFields<typeof chapter>` を付けたオブジェクトに置きます。`ColumnFields`（`src/modules/_core/types/column-fields.ts`）は各カラムの型を受け取るので、出力がカラムに合わないフィールドは `bun run check:types` で失敗します。ここでの `chapterId` やファイルのように、どのカラムにも保存しないフィールドには `satisfies` は要りません。
+- **このファイルに置くのはスキーマだけです。** 型も定数もエクスポートしません。リストに関する規則はそのリストのスキーマに書くので、エラーのパスは Zod が自動で設定します。
+- フォームはブラウザーで同じスキーマを使って検証するため、`<table>.zod.ts` はテーブルを型としてだけインポートし、それ以外は Drizzle から何もインポートしません。enum のタプルと長さは `<table>.constants.ts` から取ります。テーブルも同じファイルからインポートするので、カラムとスキーマは 1 つの定義を共有します。`drizzle-orm` がブラウザーに届くと、クライアントのビルドは失敗します。[ORM をブラウザーに入れない](/docs/conventions/performance/entry-script#keep-the-orm-out-of-the-browser)を参照してください。
+- フィールドは `src/modules/_core/zod/fields.ts` のもの（`fieldsZodSchemas.id`、`fieldsZodSchemas.locale`、`fieldsZodSchemas.slug`）と、同じファイル内で共有する断片から取り、スキーマごとに宣言し直すことはしません。
+- ページ分割された一覧は `paginationZodSchemas.pagination` を再利用します。1 件のレコードに対する操作は、素の文字列ではなく `{ courseId }` のようなオブジェクトを受け取ります。
 - エラーメッセージは翻訳キー（`{ error: "slugInvalid" }`）で、モジュールの `<table>.validations` 名前空間から描画されます。[フォームとテーブル](/docs/conventions/forms-and-tables)を参照してください。
 
-## モジュールのインターフェース
+## モジュールのインターフェース [#the-module-interface]
 
-`<table>.types.ts` は、モジュール名を冠したインターフェースをちょうど 1 つエクスポートします。そのキーは Zod のオブジェクトと対応しています。
+`<table>.types.ts` は、テーブルにちなんで名付けた 1 つのインターフェースをエクスポートし、テーブルの型はすべてそのキーです。
 
 ```ts title="src/modules/lesson/lesson.types.ts"
 export interface Lesson {
@@ -172,86 +199,61 @@ export interface Lesson {
   page: Awaited<ReturnType<typeof getLesson>>
   detail: Lesson["page"]["lesson"]
   attachment: Lesson["detail"]["attachments"][number]
+  viewer: Pick<User["select"], "emailVerified"> & { isStaff: boolean; ownsCourses?: boolean; userId: User["select"]["id"] }
   createLesson: zod.input<typeof lessonZodSchemas.createLesson>
-  deleteLesson: zod.input<typeof lessonZodSchemas.deleteLesson>
   getLesson: zod.input<typeof lessonZodSchemas.getLesson>
   getLessonPlayback: zod.input<typeof lessonZodSchemas.getLessonPlayback>
-  getLessonTitle: zod.input<typeof lessonZodSchemas.getLessonTitle>
   lessonForm: zod.input<typeof lessonZodSchemas.lessonForm>
+  lessonIdInput: zod.input<typeof lessonZodSchemas.lessonIdInput>
   newLessonForm: zod.input<typeof lessonZodSchemas.newLessonForm>
-  removeLessonVideo: zod.input<typeof lessonZodSchemas.removeLessonVideo>
   replaceLessonVideo: zod.input<typeof lessonZodSchemas.replaceLessonVideo>
-  searchLessons: zod.input<typeof lessonZodSchemas.searchLessons>
+  searchLessons: zod.input<typeof searchZodSchemas.localizedSearch>
   setLessonFormat: zod.input<typeof lessonZodSchemas.setLessonFormat>
   updateLesson: zod.input<typeof lessonZodSchemas.updateLesson>
 }
 ```
 
-サーバー関数、ミューテーションオプション、フォームは、入力を `Lesson["createLesson"]` として型付けします。`<table>.zod.ts` にスキーマを追加したら、同じ変更でここにもそのキーを追加します。`Parameters<typeof fn>[0]` で入力型を導出したり、ローカルな型エイリアスや 2 つ目の `LessonInput` インターフェースを宣言したりしてはいけません。読み取りが返すデータの形をコンポーネントが必要とする場合も、このインターフェースがサーバー関数から導出して名前を付けます。`Course["listRow"]` は `Awaited<ReturnType<typeof getCourses>>["rows"][number]` です。
+- **最初に行の型** `select` と `insert` をテーブルから取ります。次にそれらを読む型、続いて `<table>.zod.ts` のスキーマごとに、スキーマと同じ名前のキーを 1 つずつ置きます。
+- **読み取りの戻り値はサーバー関数から取ります。** `Course["listRow"]` は `Awaited<ReturnType<typeof getCourses>>["rows"][number]` です。クエリが変わると、行を表示するすべてのコンポーネントが改めて型チェックされます。
+- **すべてがインターフェースを使います。** サーバー関数、ミューテーションのオプション、フォーム、コンポーネントは `Lesson["createLesson"]` と書きます。`Parameters<typeof fn>[0]` で入力の型を導いたり、型に別名を付けたり、モジュールの別のファイルから型をエクスポートしたりしません。
+- **すべての型ファイルは同じ形です。** ベンダーのもの（`Polar["catalogueProduct"]`、`I18n["locale"]`）も、`src/modules/_core/types` のもの（`Country["code"]`）も同じです。唯一の例外は、`ColumnFields` のようにジェネリック型を 1 つだけ持つファイルです。
 
 ## ユースケース
 
 `use-cases/` の各ファイルは 1 つの操作を持ち、そのサーバー関数の名前をケバブケースにして命名します。`get-course-editor.ts` は `getCourseEditor` と `courseEditorQuery` を、`update-course.ts` は `updateCourse` と `updateCourseMutation` をエクスポートします。パターン、ミドルウェア、エラーについては[サーバー関数とエラー](/docs/conventions/server-functions)を参照してください。 [モジュールカタログ](/docs/reference/modules)と[権限マトリクス](/docs/reference/permissions)は、各モジュールのテーブル、ユースケース、各ユースケースが実行する `authorized` 呼び出しを表示します。これらは毎回のビルドの前に `src/lib/build/repository-facts-collector.ts` の `collectModuleTables` がコードから読み取るため、新しいユースケースは編集なしでそこに現れ、標準のファイル以外のモジュールファイルをカタログが載せていないと `src/__test__/module-tables.test.ts` が失敗します。
 
-ブラウザーからではなく Better Auth のフックや Polar の Webhook から呼び出され、サーバー上でのみ実行されるユースケースは、`import "@tanstack/react-start/server-only"` で始まるファイル内の通常の `async` 関数です。`license/use-cases/grant-license.ts` と、メール送信を担う `send-verify-email.ts`、`send-reset-password-email.ts`、`send-change-email-confirmation-email.ts` がその例です。
+ブラウザーからではなく Better Auth のフックや Polar の Webhook から呼び出され、サーバー上でのみ実行されるユースケースは、`import "@tanstack/react-start/server-only"` で始まるファイル内の通常の `async` 関数です。`license/use-cases/grant-license.ts` や、`send-verify-email.ts` などのメール送信の処理がその例です。
 
-## 関心事のファイル
+## トピックのファイル
 
-ユースケースでも純粋なヘルパーでもないロジックがテーブルに必要な場合は、関心事ごとに 1 つのファイルを作り、`<table>.<concern>.ts` と命名します。
+ほとんどのモジュールは、上記のファイルで足ります。ユースケースでも小さなヘルパーでもない、テーブルの大きなトピックは、`<table>.<topic>.ts` という名前の 1 つのファイルにします。
 
-| ファイル                                                                     | 関心事                                                                                                                                                |
-| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `course/course.outline.ts`                                                   | 視聴者向けの公開済みコースのアウトライン。`getCourse` と `getLesson` が使う                                                                           |
-| `course/course.cover.ts`                                                     | コースのカバー画像のサイズ、幅、受け付ける形式、オブジェクトキー。純粋な値と関数                                                                      |
-| `course/course.delivery.ts`                                                  | Worker ハンドラー。コースのカバー画像を配信する `serveCover` と、コースのサイトマップを書き出す `serveCourseSitemap`                                  |
-| `business-profile/business-profile.logo.ts`                                  | 事業者のロゴの長辺の上限、受け付ける形式と保存する形式、オブジェクトキー。純粋な値と関数                                                              |
-| `business-profile/business-profile.delivery.ts`                              | 事業者のロゴを配信する Worker ハンドラー `serveBusinessLogo`                                                                                          |
-| `course/course.objects.ts`                                                   | コースのカバー画像のオブジェクトを R2 から削除する処理                                                                                                |
-| `course/course.document.ts`                                                  | インポート前にコースドキュメントのテキストを検証する処理                                                                                              |
-| `course/course.export.ts`                                                    | コースを単一の JSON ドキュメントとしてエクスポートする処理                                                                                            |
-| `course/course.import.ts`                                                    | コースドキュメントのインポートを計画し、実行する処理                                                                                                  |
-| `course/course.placement.ts`                                                 | コースドキュメントの各項目に対応する保存済みの行と、チャプター、レッスン、リンクの位置                                                                |
-| `course/course.rows.ts`                                                      | すべてのコースと、そのチャプター、レッスン、資料、アップロード。エクスポートとインポートが使う                                                        |
-| `lesson/lesson.access.ts`                                                    | 誰がレッスンを視聴できるか。純粋な関数で、サーバーとテストで使う                                                                                      |
-| `lesson/lesson.playable.ts`                                                  | レッスンの動画との結合。プレースホルダーを除外する                                                                                                    |
-| `lesson-attachment/lesson-attachment.download.ts`                            | レッスンの資料のダウンロード URL の署名                                                                                                               |
-| `lesson-attachment/lesson-attachment.delivery.ts`                            | 署名付きの `/media/downloads/` リクエスト用の Worker ハンドラー                                                                                       |
-| `lesson-attachment/lesson-attachment.files.ts`                               | レッスンの資料のコンテンツタイプ、ファイル名、オブジェクトキー、アップロードのフィールド                                                              |
-| `lesson-attachment/lesson-attachment.objects.ts`                             | レッスンの資料の R2 オブジェクトの一覧と削除                                                                                                          |
-| `lesson/lesson.viewer.ts`                                                    | サインイン中の視聴者とそのコースアクセスをサーバー上で解決する                                                                                        |
-| `order/order.checkout.ts`                                                    | サイトが開始するすべての Polar チェックアウトと、機能が独自のチェックアウトで販売する商品                                                             |
-| `order/order.disputes.ts`                                                    | 注文に対して Polar が記録した支払いの異議申し立て。`getOrder` とライセンスの `benefit_grant.revoked` ハンドラーが使う                                 |
-| `order/order.invoice.ts`                                                     | 顧客が求めた自分の注文の請求書、または Polar がまだ発行していないこと                                                                                 |
-| `order/order.polar.ts`                                                       | Polar の注文の割引、請求先の国、金額。`recordOrder` と、以前の注文を補完する 2 つのスクリプトが使う。純粋な値と関数                                   |
-| `newsletter-issue/newsletter-issue.audience.ts`                              | 号の送信先となる購読者と、最後に届いた購読者より後の購読者                                                                                            |
-| `license/license.webhooks.ts`                                                | Polar の Webhook ハンドラー。`polar.webhooks.ts` の `POLAR_EVENT_HANDLERS` にあるライセンスの要素が呼び出す                                           |
-| `license/license.api.ts`                                                     | CLI ライセンス API のハンドラー。`src/routes/api/cli.v1.*.ts` が提供する                                                                              |
-| `license/license.bundles.ts`                                                 | CLI のテンプレートバンドルの URL の署名、そのオブジェクトキー                                                                                         |
-| `license/license.delivery.ts`                                                | 署名付きの `/bundles/` リクエスト用の Worker ハンドラー                                                                                               |
-| `license/license.buyer.ts`                                                   | チェックアウトでの購入者向けのプランの価格。地域価格を含む                                                                                            |
-| `license/license.ppp.ts`                                                     | Polar の価格のスナップショットから求める、国ごとのプランの価格                                                                                        |
-| `license/license.pricing.ts`                                                 | Worker がページに書き込む価格スロットとスタンプ、その数値の書式、適用を外すクッキー、ライセンスのチェックアウトが請求する地域別の区分。純粋な値と関数 |
-| `license/license.rewrite.ts`                                                 | すべての HTML ページにプランの価格を書き込むドキュメントの書き換え `rewriteTierPrices`                                                                |
-| `license/license.upgrade-price.ts`                                           | アップグレードの価格。D1 にある顧客のライセンス注文のコピーから求める                                                                                 |
-| `license/license.upgrades.ts`                                                | どのプランへの変更がアップグレードかと、注文のメタデータに記録するアップグレード。純粋な値と関数                                                      |
-| `license/license.search.ts`                                                  | 管理画面のユーザー検索のための、ライセンスキー全体を持つアカウント                                                                                    |
-| `license/license.refunds.ts`                                                 | 購入を返金できるかどうか。購入の記録から求める純粋な関数                                                                                              |
-| `withdrawal/withdrawal.contracts.ts`                                         | 撤回の意思表示が指定する有効なライセンスと、その返金条件                                                                                              |
-| `video/video.delivery.ts`                                                    | 署名付きの `/media/` リクエスト用の Worker ハンドラー                                                                                                 |
-| `video/video.playback.ts`、`video/video.files.ts`                            | 再生 URL の署名、オブジェクトキーとコンテンツタイプ                                                                                                   |
-| `video/video.encoding.ts`                                                    | 動画エンコードのレンディション、セグメントの長さ、品質の設定                                                                                          |
-| `account/account.links.ts`                                                   | コールバック URL から組み立てる、アカウントのメールのリンク                                                                                           |
-| `verification/verification.links.ts`                                         | 確認メールのリンク。コールバック URL から組み立てる                                                                                                   |
-| `session/session.document.ts`                                                | ブラウザーでのページのセッションの印。読み取り、変化の通知、セッションとの同期                                                                        |
-| `session/session.rewrite.ts`                                                 | リクエストにセッションクッキーがあるページに印を付けるドキュメントの書き換え `markSession`                                                            |
-| `rate-limit/rate-limit.limiter.ts`                                           | リクエストを D1 で数え、上限と照らし合わせる                                                                                                          |
-| `audit-log/audit-log.plugin.ts`、`invitation/invitation.plugin.ts`           | 監査ログを記録し、招待を受け入れる Better Auth のプラグイン                                                                                           |
-| `course/course.curriculum.ts`                                                | カリキュラムを章とレッスンの行からなる 1 つのリストとして扱い、ドラッグした行を置ける場所を決める処理。純粋な関数                                     |
-| `video/video.objects.ts`                                                     | 動画のすべてのファイルを R2 から削除する処理                                                                                                          |
-| `video-upload/video-upload.files.ts`、`video-upload/video-upload.objects.ts` | アップロードのオブジェクトキー、受け付ける種類とパート。削除されたレッスンのアップロードを R2 から削除する処理                                        |
-| `video-upload/video-upload.encoder.ts`                                       | エンコーダーがアップロードに対して実行するクエリ。`scripts/encode-videos.ts` とブラウザーテストのテスト用 Worker が共有                               |
+| ファイル                                                                                       | トピック                                                                                                                                          |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `audit-log.plugin.ts`、`invitation.plugin.ts`                                                  | 監査ログを記録し、招待を受け入れる Better Auth のプラグイン                                                                                       |
+| `audit-log.security.ts`                                                                        | Worker のログに記録するサインインのイベント                                                                                                       |
+| `business-profile`、`course`、`lesson-attachment`、`license`、`video` の `<table>.delivery.ts` | ファイルとサイトマップに対する Worker の応答。事業者のロゴ、コースのカバー画像とコースのサイトマップ、`/media/downloads/`、`/bundles/`、`/media/` |
+| `course.cover.ts`                                                                              | コースのカバー画像のサイズとオブジェクトキー、ブラウザーでの準備                                                                                  |
+| `course.curriculum.ts`                                                                         | カリキュラムを章とレッスンの行からなる 1 つのリストとして扱い、ドラッグした行を置ける場所を決める処理                                             |
+| `course.export.ts`、`course.import.ts`、`course.placement.ts`                                  | コースを 1 つの JSON ドキュメントとして扱う処理。書き出し、読み込み、各項目の保存済みの行と位置                                                   |
+| `course.seo.ts`                                                                                | コースとレッスンの共有画像、タイトル、構造化データ                                                                                                |
+| `course.sync.ts`                                                                               | リポジトリのコースをデータベースに書き込む処理                                                                                                    |
+| `lesson.access.ts`                                                                             | 誰がレッスンを開けるか。純粋な関数で、サーバーとテストで使う                                                                                      |
+| `lesson-attachment.download.ts`                                                                | レッスンの資料のダウンロードアドレスの署名                                                                                                        |
+| `license.api.ts`                                                                               | CLI ライセンス API の応答。`src/routes/api/cli.v1.*.ts` が提供する                                                                                |
+| `license.bundles.ts`                                                                           | CLI のテンプレートバンドルのアドレスの署名                                                                                                        |
+| `license.checkout.ts`、`order.checkout.ts`                                                     | 購入者がプランやアップグレードに支払う金額と、サイトが開始するすべての Polar のチェックアウト                                                     |
+| `license.pricing.ts`、`license.rewrite.ts`                                                     | 地域別の価格と、それをすべての HTML ページに書き込むドキュメントの書き換え                                                                        |
+| `license.refunds.ts`                                                                           | 購入をまだ返金できるかどうか。純粋な関数                                                                                                          |
+| `license.webhooks.ts`                                                                          | ライセンスの Polar Webhook ハンドラー。`polar.webhooks.ts` から呼び出される                                                                       |
+| `session.document.ts`                                                                          | ページ上の、サインイン済みの訪問者の印。読み取り、変化の追跡、セッションとの同期                                                                  |
+| `video.encoding.ts`、`video.pipeline.ts`                                                       | 録画の画質設定と、エンコードしてアップロードする手順                                                                                              |
+| `video.playback.ts`                                                                            | 再生アドレスの署名                                                                                                                                |
+| `video-upload.encoder.ts`、`video-upload.transfer.ts`                                          | アップロードに対するエンコーダーの問い合わせと、ブラウザーから録画を分割して送る処理                                                              |
 
-ブラウザーのバンドルに決して含まれてはいけないファイルは、`order.checkout.ts` や `license.utils.ts`（Worker の環境から Polar の商品の ID である `POLAR_PRODUCT_IDS` を読み取る）のように `import "@tanstack/react-start/server-only"` で始めます。`lesson.access.ts` や `course.utils.ts` のような純粋なファイルはサーバー側のものを何もインポートしないため、コンポーネントやテストから使えます。
+トピックを追加する前に、標準のファイルを確認してください。純粋な関数は `<table>.utils.ts`、サーバー専用のものは `<table>.server.ts`、値は `<table>.constants.ts` に置きます。
+
+ブラウザーのバンドルに決して含まれてはいけないファイルは、すべての `<table>.server.ts` や `order.checkout.ts` のように `import "@tanstack/react-start/server-only"` で始めます。`lesson.access.ts` や `course.utils.ts` のような純粋なファイルはサーバー側のものを何もインポートしないため、コンポーネントやテストから使えます。
 
 ## モジュールを追加する
 

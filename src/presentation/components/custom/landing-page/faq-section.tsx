@@ -3,13 +3,12 @@ import type { JSX, PropsWithChildren } from "react"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
+import { CLI } from "~/src/modules/_core/constants/cli"
+import { COURSE_PLATFORMS } from "~/src/modules/_core/constants/course-platforms"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+import { PRICING } from "~/src/modules/_core/constants/pricing"
+import { REFUND_TERMS } from "~/src/modules/_core/constants/refund-terms"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
-
-import { CLI_GENERATION_VALUES } from "~/src/data/cli"
-import { TIER_SUPPORT_VALUES } from "~/src/data/license"
-import { COURSE_PLATFORM_VALUES } from "~/src/data/marketing"
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-import { REFUND_TERMS } from "~/src/data/refunds"
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "~/src/presentation/components/shadcn/accordion"
 
@@ -24,7 +23,7 @@ export const FaqSection = ({ children }: PropsWithChildren): JSX.Element => {
   const t = useTranslations("pages.landing.faq")
 
   return (
-    <section className="relative border-t border-border" id={MARKETING_SECTION_IDS.FAQ}>
+    <section className="relative border-t border-border" id={ELEMENT_IDS.MARKETING_SECTION.FAQ}>
       <div className="mx-auto grid w-full max-w-site gap-x-16 gap-y-12 px-6 py-section md:px-10 md:py-32 lg:grid-cols-[1fr_1.5fr] lg:items-start">
         <Reveal variant="heading" className="lg:sticky lg:top-24">
           <h2 className="max-w-[14ch] text-headline-peak text-balance text-foreground">{t("title")}</h2>
@@ -54,9 +53,9 @@ export const FaqSection = ({ children }: PropsWithChildren): JSX.Element => {
                 <AccordionContent className="max-w-[68ch] pr-8 pb-6 text-body text-pretty text-muted-foreground">
                   {t.rich(`items.${id}.answer`, {
                     ...REPOSITORY_FACTS,
-                    ...CLI_GENERATION_VALUES,
-                    ...COURSE_PLATFORM_VALUES,
-                    ...TIER_SUPPORT_VALUES,
+                    ...CLI.GENERATION_VALUES,
+                    ...COURSE_PLATFORMS,
+                    ...PRICING.TIER_SUPPORT_VALUES,
                     days: REFUND_TERMS.WITHDRAWAL_DAYS,
                   })}
                 </AccordionContent>

@@ -1,6 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query"
 
-import { hasIssuedKey } from "~/src/modules/license/license.summary"
+import { hasIssuedKey } from "~/src/modules/license/license.utils"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 import { licenseActivationsQuery } from "~/src/modules/license/use-cases/get-current-license-activations"
 

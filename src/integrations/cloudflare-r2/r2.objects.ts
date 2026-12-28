@@ -1,21 +1,17 @@
-import * as zod from "zod"
-
+import { r2ZodSchemas } from "~/src/integrations/cloudflare-r2/r2.zod"
 import { runCf } from "~/src/integrations/cloudflare-workers/workers.cli"
 
-import type { Environment } from "~/src/modules/_core/constants/api"
-
-import { PROCESS_OUTPUT } from "~/src/lib/programs/executables"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import type { Environment } from "~/src/modules/_core/types/environment"
 
 interface Bucket {
   readonly bucket: string
-  readonly environment: Environment
+  readonly environment: Environment["name"]
 }
 
 interface StoredObject extends Bucket {
   readonly key: string
 }
-
-const listedObjectsSchema = zod.array(zod.object({ etag: zod.string(), key: zod.string(), size: zod.number() }))
 
 export const downloadObject = async ({ bucket, environment, file, key }: StoredObject & { readonly file: string }): Promise<void> => {
   await runCf({ command: ["r2", "objects", "get", key], environment, options: ["--bucket-name", bucket], stdout: { file } })
@@ -44,8 +40,8 @@ export const listObjects = async ({ bucket, environment, prefix }: Bucket & { re
     command: ["r2", "objects", "list"],
     environment,
     options: ["--bucket-name", bucket, "--prefix", prefix],
-    stdout: PROCESS_OUTPUT.CAPTURE,
+    stdout: PROGRAMS.OUTPUT.CAPTURE,
   })
 
-  return listedObjectsSchema.parse(JSON.parse(objects))
+  return r2ZodSchemas.listedObjects.parse(JSON.parse(objects))
 }

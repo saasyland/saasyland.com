@@ -2,21 +2,19 @@ import { env } from "cloudflare:workers"
 
 import { getRequest } from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
-import * as zod from "zod"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { postJson, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import { AUTH_PROVIDER, EMAIL_MAX_LENGTH } from "~/src/integrations/better-auth/auth.constants"
-import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
-import { MILLISECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
-import { ACCOUNT_EMAIL_PURPOSE } from "~/src/modules/account/account.constants"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
+import { TIME } from "~/src/modules/_core/constants/time"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
+import { ACCOUNT } from "~/src/modules/account/account.constants"
 import { account } from "~/src/modules/account/account.schema"
 import { signUpWithPasswordMutation } from "~/src/modules/account/use-cases/sign-up-with-password"
 import { licenseRow } from "~/src/modules/license/__test__/fixtures/license-row"
@@ -27,7 +25,8 @@ import { subscriptionRow } from "~/src/modules/subscription/__test__/fixtures/su
 import { subscription } from "~/src/modules/subscription/subscription.schema"
 import { twoFactor } from "~/src/modules/two-factor/two-factor.schema"
 import { user } from "~/src/modules/user/user.schema"
-import { VERIFICATION_EMAIL_PURPOSE } from "~/src/modules/verification/verification.constants"
+import type { User } from "~/src/modules/user/user.types"
+import { VERIFICATION } from "~/src/modules/verification/verification.constants"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 import { executeMutation } from "~/src/lib/testing/lib/query"
@@ -42,8 +41,6 @@ const ORIGIN = "http://127.0.0.1:3000"
 const RESEND_LIMIT = 256
 const LATER_PASSWORD = "LaterPassword123!"
 const LATER_NAME = "Later Registrant"
-
-const signUpResponseSchema = zod.object({ token: zod.null(), user: zod.record(zod.string(), zod.unknown()) })
 
 const createSignUp = () => ({
   callbackURL: "/pl-PL/app",
@@ -78,13 +75,13 @@ const signUp = async ({
 }
 
 const deliveredVerificationToken = (email: string): string => {
-  const verificationLink = zod.string().parse(
+  const verificationLink = testingZodSchemas.text.parse(
     getSentEmails(email)
       .at(-1)
       ?.html.match(/href="(?<url>[^"]+\/auth\/verify-email\?token=[^"]+)"/u)?.groups?.["url"],
   )
 
-  return zod.string().parse(new URL(verificationLink).searchParams.get("token"))
+  return testingZodSchemas.text.parse(new URL(verificationLink).searchParams.get("token"))
 }
 
 const openVerificationLink = async (token: string) => {
@@ -95,11 +92,11 @@ const verifyDeliveredEmail = async (email: string) => {
   await openVerificationLink(deliveredVerificationToken(email))
 }
 
-const firstLinkToken = ({ email, purpose }: { readonly email: string; readonly purpose: string }): string => {
+const firstLinkToken = ({ email, purpose }: { readonly email: User["select"]["email"]; readonly purpose: string }): string => {
   const html = getSentEmails(email).find(({ idempotencyKey }) => idempotencyKey?.startsWith(`${purpose}/`) === true)?.html
-  const link = zod.string().parse(html?.match(/href="(?<url>[^"]+\/auth\/verify-email\?token=[^"]+)"/u)?.groups?.["url"])
+  const link = testingZodSchemas.text.parse(html?.match(/href="(?<url>[^"]+\/auth\/verify-email\?token=[^"]+)"/u)?.groups?.["url"])
 
-  return zod.string().parse(new URL(link.replaceAll("&amp;", "&")).searchParams.get("token"))
+  return testingZodSchemas.text.parse(new URL(link.replaceAll("&amp;", "&")).searchParams.get("token"))
 }
 
 const asJson = (fields: Readonly<Record<string, string>>): string => JSON.stringify(fields)
@@ -107,10 +104,16 @@ const asJson = (fields: Readonly<Record<string, string>>): string => JSON.string
 const asForm = (fields: Readonly<Record<string, string>>): string => new URLSearchParams(fields).toString()
 
 const aMinuteLater = (): void => {
-  vi.useFakeTimers({ now: Date.now() + MILLISECONDS_PER_MINUTE, toFake: ["Date"] })
+  vi.useFakeTimers({ now: Date.now() + TIME.MILLISECONDS_PER_MINUTE, toFake: ["Date"] })
 }
 
-const signInStatus = async ({ email, password }: { readonly email: string; readonly password: string }): Promise<number> => {
+const signInStatus = async ({
+  email,
+  password,
+}: {
+  readonly email: User["select"]["email"]
+  readonly password: string
+}): Promise<number> => {
   const response = await auth.handler(
     postJson({ body: { email, password }, pathname: `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}` }),
   )
@@ -121,15 +124,10 @@ const signInStatus = async ({ email, password }: { readonly email: string; reado
 
 const addGitHubAndTwoFactor = async (userId: string): Promise<void> => {
   const { internalAdapter } = await auth.$context
-  await internalAdapter.linkAccount({ accountId: crypto.randomUUID(), providerId: AUTH_PROVIDER.GITHUB, userId })
+  await internalAdapter.linkAccount({ accountId: crypto.randomUUID(), providerId: AUTH.PROVIDER.GITHUB, userId })
   await db.insert(twoFactor).values({ backupCodes: "[]", id: crypto.randomUUID(), secret: "earlier-secret", userId })
   await db.update(user).set({ twoFactorEnabled: true }).where(eq(user.id, userId))
 }
-
-afterEach(() => {
-  vi.useRealTimers()
-  vi.restoreAllMocks()
-})
 
 describe("production signup verification delivery", () => {
   it("sends a rendered verification email in the sign-up page's locale in the background, whatever the locale cookie says", async () => {
@@ -148,7 +146,7 @@ describe("production signup verification delivery", () => {
       to: [body.email],
     })
     expect(deliveries[0]?.html).toContain(`${ORIGIN}/pl-PL/auth/verify-email?token=`)
-    expect(deliveries[0]?.idempotencyKey).toMatch(new RegExp(`^${VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL}/[0-9a-f]{64}$`, "u"))
+    expect(deliveries[0]?.idempotencyKey).toMatch(new RegExp(`^${VERIFICATION.EMAIL_PURPOSE.VERIFY_EMAIL}/[0-9a-f]{64}$`, "u"))
     expect(deliveries[0]?.html).toContain('lang="pl-PL"')
 
     await verifyDeliveredEmail(body.email)
@@ -158,9 +156,9 @@ describe("production signup verification delivery", () => {
   })
 
   it.each([
-    { callbackURL: "/app", cookie: "pl-PL", path: "" },
-    { callbackURL: "/de-DE/app", cookie: "pl-PL", path: "/de-DE" },
-    { callbackURL: "/pl-PL/app", cookie: "de-DE", path: "/pl-PL" },
+    { callbackURL: "/app", cookie: I18N.SUPPORTED_LOCALE.PL_PL, path: "" },
+    { callbackURL: "/de-DE/app", cookie: I18N.SUPPORTED_LOCALE.PL_PL, path: "/de-DE" },
+    { callbackURL: "/pl-PL/app", cookie: I18N.SUPPORTED_LOCALE.DE_DE, path: "/pl-PL" },
   ])(
     "sends the repeated signup email in the locale of the sign-up page $callbackURL, not the $cookie cookie",
     async ({ callbackURL, cookie, path }) => {
@@ -193,11 +191,11 @@ describe("production signup verification delivery", () => {
   ])(
     "sends a repeated $contentType sign-up posted straight to Better Auth, for a confirmed and an unconfirmed account, in the locale of its callback $callback",
     async ({ callback, contentType, encode, path }) => {
-      const signUpDirectly = async ({ client, email }: { readonly client: string; readonly email: string }) => {
+      const signUpDirectly = async ({ client, email }: { readonly client: string; readonly email: User["select"]["email"] }) => {
         const { name, password } = createSignUp()
         const request = new Request(`${ORIGIN}${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_UP_EMAIL}`, {
           body: encode({ ...callback, email, name, password }),
-          headers: { [IP_ADDRESS_HEADER]: client, "content-type": contentType, cookie: `${I18N.COOKIE_NAME}=de-DE`, origin: ORIGIN },
+          headers: { [HTTP.HEADER.IP_ADDRESS]: client, "content-type": contentType, cookie: `${I18N.COOKIE_NAME}=de-DE`, origin: ORIGIN },
           method: "POST",
         })
         vi.mocked(getRequest).mockReturnValue(request)
@@ -255,7 +253,7 @@ describe("signup verification without a request, and after a failed delivery", (
     const deliveries = getSentEmails(email)
 
     expect(deliveries).toHaveLength(2)
-    expect(deliveries[1]?.idempotencyKey?.split("/")[0]).toBe(ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT)
+    expect(deliveries[1]?.idempotencyKey?.split("/")[0]).toBe(ACCOUNT.EMAIL_PURPOSE.EXISTING_ACCOUNT)
     expect(deliveries[1]?.html).toContain(`href="${ORIGIN}/auth/sign-in"`)
   })
 
@@ -310,7 +308,7 @@ describe("repeated sign-up of an existing account", () => {
 
     expect(deliveries).toHaveLength(2)
     expect(deliveries[1]).toMatchObject({ from: env.RESEND_EMAIL_FROM, subject: "Masz już konto w SaaSy Land", to: [body.email] })
-    expect(deliveries[1]?.idempotencyKey).toMatch(new RegExp(`^${ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT}/[0-9a-f]{64}$`, "u"))
+    expect(deliveries[1]?.idempotencyKey).toMatch(new RegExp(`^${ACCOUNT.EMAIL_PURPOSE.EXISTING_ACCOUNT}/[0-9a-f]{64}$`, "u"))
     expect(deliveries[1]?.html).toContain('lang="pl-PL"')
     expect(deliveries[1]?.html).toContain(`href="${ORIGIN}/pl-PL/auth/sign-in?redirect=%2Fpl-PL%2Fapp%2Fsettings"`)
     expect(deliveries[1]?.html).toContain(`href="${ORIGIN}/pl-PL/auth/forgot-password"`)
@@ -324,18 +322,8 @@ describe("repeated sign-up of an existing account", () => {
     await db.update(user).set({ emailVerified: true }).where(eq(user.id, verifiedAccount.user.id))
     await signUp({ body: unverified })
     aMinuteLater()
-    const postSignUp = async ({
-      client,
-      returnType: { callbackURL, email, name, password },
-    }: {
-      readonly client: number
-      readonly returnType: ReturnType<typeof createSignUp>
-    }) => {
-      const request = new Request(`${ORIGIN}${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_UP_EMAIL}`, {
-        body: JSON.stringify({ callbackURL, email, name, password }),
-        headers: { [IP_ADDRESS_HEADER]: `203.0.113.${client}`, "content-type": "application/json", origin: ORIGIN },
-        method: "POST",
-      })
+    const postSignUp = async (body: ReturnType<typeof createSignUp>) => {
+      const request = postJson({ body, pathname: `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_UP_EMAIL}` })
       vi.mocked(getRequest).mockReturnValue(request)
       const response = await auth.handler(request)
       await flushWaitUntil()
@@ -344,29 +332,26 @@ describe("repeated sign-up of an existing account", () => {
       return { json, setCookie: response.headers.get("set-cookie"), status: response.status }
     }
 
-    const responses = []
-    for (const [client, body] of [createSignUp(), verified, unverified].entries()) {
-      responses.push(await postSignUp({ client: client + 20, returnType: body }))
-    }
+    const responses = await Array.fromAsync([createSignUp(), verified, unverified], (body) => postSignUp(body))
 
     const shapes = responses.map(({ json, setCookie, status }) => ({
-      keys: Object.keys(signUpResponseSchema.parse(json).user).toSorted(codeUnitOrder),
+      keys: Object.keys(testingZodSchemas.signUpResponse.parse(json).user).toSorted(codeUnitOrder),
       setCookie,
       status,
-      token: signUpResponseSchema.parse(json).token,
+      token: testingZodSchemas.signUpResponse.parse(json).token,
     }))
     const [created, verifiedShape, unverifiedShape] = shapes
 
     expect(unverifiedShape).toStrictEqual(verifiedShape)
     expect(created).toStrictEqual(verifiedShape)
-    expect(verifiedShape).toMatchObject({ setCookie: null, status: HTTP_STATUS.OK, token: null })
+    expect(verifiedShape).toMatchObject({ setCookie: null, status: HTTP.STATUS.OK, token: null })
     expect(getSentEmails(verified.email).map(({ idempotencyKey }) => idempotencyKey?.split("/")[0])).toStrictEqual([
-      VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL,
-      ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT,
+      VERIFICATION.EMAIL_PURPOSE.VERIFY_EMAIL,
+      ACCOUNT.EMAIL_PURPOSE.EXISTING_ACCOUNT,
     ])
     expect(getSentEmails(unverified.email).map(({ idempotencyKey }) => idempotencyKey?.split("/")[0])).toStrictEqual([
-      VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL,
-      VERIFICATION_EMAIL_PURPOSE.REPEATED_SIGN_UP,
+      VERIFICATION.EMAIL_PURPOSE.VERIFY_EMAIL,
+      VERIFICATION.EMAIL_PURPOSE.REPEATED_SIGN_UP,
     ])
   })
 
@@ -376,24 +361,24 @@ describe("repeated sign-up of an existing account", () => {
     await db.update(user).set({ emailVerified: true }).where(eq(user.id, first.user.id))
     const consoleWarn = vi.spyOn(console, "warn").mockReturnValue()
 
-    for (let attempt = 0; attempt < 4; attempt++) {
+    await Array.fromAsync({ length: 4 }, async () => {
       aMinuteLater()
       await signUp({ body })
-    }
+    })
 
     const notices = getSentEmails(body.email).filter(
-      ({ idempotencyKey }) => idempotencyKey?.startsWith(`${ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT}/`) === true,
+      ({ idempotencyKey }) => idempotencyKey?.startsWith(`${ACCOUNT.EMAIL_PURPOSE.EXISTING_ACCOUNT}/`) === true,
     )
 
     expect(notices).toHaveLength(3)
-    expect(consoleWarn).toHaveBeenCalledWith({ event: LOG_EVENT.RATE_LIMIT.RECIPIENT, kind: ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT })
+    expect(consoleWarn).toHaveBeenCalledWith({ event: LOG_EVENT.RATE_LIMIT.RECIPIENT, kind: ACCOUNT.EMAIL_PURPOSE.EXISTING_ACCOUNT })
   })
 })
 
 describe("verification email idempotency", () => {
   it("delivers verification to the longest address the sign-up form accepts, within Resend's idempotency key limit", async () => {
     const domain = "@example.test"
-    const body = { ...createSignUp(), email: `${"a".repeat(EMAIL_MAX_LENGTH - domain.length)}${domain}` }
+    const body = { ...createSignUp(), email: `${"a".repeat(AUTH.LIMITS.emailMaxLength - domain.length)}${domain}` }
 
     await signUp({ body })
 
@@ -439,17 +424,17 @@ describe("verification email limits", () => {
     vi.mocked(getRequest).mockReturnValue(request)
     const consoleWarn = vi.spyOn(console, "warn").mockReturnValue()
 
-    for (let attempt = 0; attempt < 4; attempt++) {
+    await Array.fromAsync({ length: 4 }, async () => {
       const result = await auth.api.signUpEmail({ body: { email, name, password }, headers: request.headers })
       await flushWaitUntil()
 
       expect(result.user.email).toBe(email)
 
       aMinuteLater()
-    }
+    })
 
     expect(getSentEmails(email)).toHaveLength(3)
-    expect(consoleWarn).toHaveBeenCalledWith({ event: LOG_EVENT.RATE_LIMIT.RECIPIENT, kind: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL })
+    expect(consoleWarn).toHaveBeenCalledWith({ event: LOG_EVENT.RATE_LIMIT.RECIPIENT, kind: VERIFICATION.EMAIL_PURPOSE.VERIFY_EMAIL })
   })
 })
 
@@ -469,22 +454,22 @@ describe("a sign-up for an address whose account is not confirmed", () => {
     const notice = getSentEmails(earlier.email).at(-1)
 
     expect(notice).toMatchObject({ subject: "Ktoś ponownie zarejestrował się z Twoim adresem e-mail", to: [earlier.email] })
-    expect(notice?.idempotencyKey).toMatch(new RegExp(`^${VERIFICATION_EMAIL_PURPOSE.REPEATED_SIGN_UP}/[0-9a-f]{64}$`, "u"))
+    expect(notice?.idempotencyKey).toMatch(new RegExp(`^${VERIFICATION.EMAIL_PURPOSE.REPEATED_SIGN_UP}/[0-9a-f]{64}$`, "u"))
     expect(notice?.html).toContain(`${ORIGIN}/pl-PL/auth/verify-email?token=`)
     await expect(
       db.select({ emailVerified: user.emailVerified, name: user.name }).from(user).where(eq(user.id, userId)),
     ).resolves.toStrictEqual([{ emailVerified: false, name: earlier.name }])
-    await expect(signInStatus({ email: earlier.email, password: LATER_PASSWORD })).resolves.toBe(HTTP_STATUS.UNAUTHORIZED)
-    await expect(signInStatus({ email: earlier.email, password: earlier.password })).resolves.toBe(HTTP_STATUS.FORBIDDEN)
+    await expect(signInStatus({ email: earlier.email, password: LATER_PASSWORD })).resolves.toBe(HTTP.STATUS.UNAUTHORIZED)
+    await expect(signInStatus({ email: earlier.email, password: earlier.password })).resolves.toBe(HTTP.STATUS.FORBIDDEN)
   })
 
   it("confirms the earlier sign-up's password with the earlier link, never the later one's", async () => {
     const { earlier, userId } = await signUpTwice()
 
-    await openVerificationLink(firstLinkToken({ email: earlier.email, purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL }))
+    await openVerificationLink(firstLinkToken({ email: earlier.email, purpose: VERIFICATION.EMAIL_PURPOSE.VERIFY_EMAIL }))
 
-    await expect(signInStatus({ email: earlier.email, password: LATER_PASSWORD })).resolves.toBe(HTTP_STATUS.UNAUTHORIZED)
-    await expect(signInStatus({ email: earlier.email, password: earlier.password })).resolves.toBe(HTTP_STATUS.OK)
+    await expect(signInStatus({ email: earlier.email, password: LATER_PASSWORD })).resolves.toBe(HTTP.STATUS.UNAUTHORIZED)
+    await expect(signInStatus({ email: earlier.email, password: earlier.password })).resolves.toBe(HTTP.STATUS.OK)
     await expect(
       db.select({ emailVerified: user.emailVerified, name: user.name }).from(user).where(eq(user.id, userId)),
     ).resolves.toStrictEqual([{ emailVerified: true, name: earlier.name }])
@@ -492,22 +477,22 @@ describe("a sign-up for an address whose account is not confirmed", () => {
 
   it("changes nothing when the later link is opened after the earlier one confirmed the address", async () => {
     const { earlier } = await signUpTwice()
-    await openVerificationLink(firstLinkToken({ email: earlier.email, purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL }))
+    await openVerificationLink(firstLinkToken({ email: earlier.email, purpose: VERIFICATION.EMAIL_PURPOSE.VERIFY_EMAIL }))
 
-    await openVerificationLink(firstLinkToken({ email: earlier.email, purpose: VERIFICATION_EMAIL_PURPOSE.REPEATED_SIGN_UP }))
+    await openVerificationLink(firstLinkToken({ email: earlier.email, purpose: VERIFICATION.EMAIL_PURPOSE.REPEATED_SIGN_UP }))
 
-    await expect(signInStatus({ email: earlier.email, password: LATER_PASSWORD })).resolves.toBe(HTTP_STATUS.UNAUTHORIZED)
-    await expect(signInStatus({ email: earlier.email, password: earlier.password })).resolves.toBe(HTTP_STATUS.OK)
+    await expect(signInStatus({ email: earlier.email, password: LATER_PASSWORD })).resolves.toBe(HTTP.STATUS.UNAUTHORIZED)
+    await expect(signInStatus({ email: earlier.email, password: earlier.password })).resolves.toBe(HTTP.STATUS.OK)
   })
 
   it("sets the later password and name only when the later link is opened", async () => {
     const { earlier, userId } = await signUpTwice()
 
-    await openVerificationLink(firstLinkToken({ email: earlier.email, purpose: VERIFICATION_EMAIL_PURPOSE.REPEATED_SIGN_UP }))
-    await openVerificationLink(firstLinkToken({ email: earlier.email, purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL }))
+    await openVerificationLink(firstLinkToken({ email: earlier.email, purpose: VERIFICATION.EMAIL_PURPOSE.REPEATED_SIGN_UP }))
+    await openVerificationLink(firstLinkToken({ email: earlier.email, purpose: VERIFICATION.EMAIL_PURPOSE.VERIFY_EMAIL }))
 
-    await expect(signInStatus({ email: earlier.email, password: earlier.password })).resolves.toBe(HTTP_STATUS.UNAUTHORIZED)
-    await expect(signInStatus({ email: earlier.email, password: LATER_PASSWORD })).resolves.toBe(HTTP_STATUS.OK)
+    await expect(signInStatus({ email: earlier.email, password: earlier.password })).resolves.toBe(HTTP.STATUS.UNAUTHORIZED)
+    await expect(signInStatus({ email: earlier.email, password: LATER_PASSWORD })).resolves.toBe(HTTP.STATUS.OK)
     await expect(
       db.select({ emailVerified: user.emailVerified, name: user.name }).from(user).where(eq(user.id, userId)),
     ).resolves.toStrictEqual([{ emailVerified: true, name: LATER_NAME }])
@@ -518,14 +503,14 @@ describe("a sign-up for an address whose account is not confirmed", () => {
     await addGitHubAndTwoFactor(other.userId)
     const { earlier } = await signUpTwice()
 
-    await openVerificationLink(firstLinkToken({ email: earlier.email, purpose: VERIFICATION_EMAIL_PURPOSE.REPEATED_SIGN_UP }))
+    await openVerificationLink(firstLinkToken({ email: earlier.email, purpose: VERIFICATION.EMAIL_PURPOSE.REPEATED_SIGN_UP }))
 
     await expect(auth.api.getSession({ headers: other.headers, query: { disableCookieCache: true } })).resolves.toMatchObject({
       user: { id: other.userId, twoFactorEnabled: true },
     })
     await expect(
       db.select({ providerId: account.providerId }).from(account).where(eq(account.userId, other.userId)).orderBy(account.providerId),
-    ).resolves.toStrictEqual([{ providerId: AUTH_PROVIDER.CREDENTIAL }, { providerId: AUTH_PROVIDER.GITHUB }])
+    ).resolves.toStrictEqual([{ providerId: AUTH.PROVIDER.CREDENTIAL }, { providerId: AUTH.PROVIDER.GITHUB }])
     await expect(db.select({ userId: twoFactor.userId }).from(twoFactor).where(eq(twoFactor.userId, other.userId))).resolves.toStrictEqual([
       { userId: other.userId },
     ])
@@ -535,10 +520,10 @@ describe("a sign-up for an address whose account is not confirmed", () => {
     const { earlier, userId } = await signUpTwice()
     await db.insert(order).values(orderRow({ userId }))
 
-    await openVerificationLink(firstLinkToken({ email: earlier.email, purpose: VERIFICATION_EMAIL_PURPOSE.REPEATED_SIGN_UP }))
+    await openVerificationLink(firstLinkToken({ email: earlier.email, purpose: VERIFICATION.EMAIL_PURPOSE.REPEATED_SIGN_UP }))
 
-    await expect(signInStatus({ email: earlier.email, password: LATER_PASSWORD })).resolves.toBe(HTTP_STATUS.UNAUTHORIZED)
-    await expect(signInStatus({ email: earlier.email, password: earlier.password })).resolves.toBe(HTTP_STATUS.OK)
+    await expect(signInStatus({ email: earlier.email, password: LATER_PASSWORD })).resolves.toBe(HTTP.STATUS.UNAUTHORIZED)
+    await expect(signInStatus({ email: earlier.email, password: earlier.password })).resolves.toBe(HTTP.STATUS.OK)
   })
 
   it("changes nothing when the later password is found in a known data breach", async () => {
@@ -546,9 +531,9 @@ describe("a sign-up for an address whose account is not confirmed", () => {
     await signUp({ body: earlier })
     aMinuteLater()
 
-    await expect(signUp({ body: { ...earlier, password: BREACHED_PASSWORD } })).rejects.toThrow(AUTH_ERRORS.PASSWORD_COMPROMISED)
+    await expect(signUp({ body: { ...earlier, password: BREACHED_PASSWORD } })).rejects.toThrow(AUTH.ERRORS.PASSWORD_COMPROMISED)
 
-    await expect(signInStatus({ email: earlier.email, password: earlier.password })).resolves.toBe(HTTP_STATUS.FORBIDDEN)
+    await expect(signInStatus({ email: earlier.email, password: earlier.password })).resolves.toBe(HTTP.STATUS.FORBIDDEN)
   })
 })
 
@@ -558,7 +543,7 @@ describe("a sign-up for an unconfirmed address whose account holds more than a p
     const { internalAdapter } = await auth.$context
     const { user: holder } = await internalAdapter.createOAuthUser(
       { email, emailVerified: false, name: "GitHub Holder" },
-      { accountId: crypto.randomUUID(), providerId: AUTH_PROVIDER.GITHUB },
+      { accountId: crypto.randomUUID(), providerId: AUTH.PROVIDER.GITHUB },
     )
     const { token } = await internalAdapter.createSession(holder.id)
     await db.insert(order).values(orderRow({ userId: holder.id }))
@@ -569,13 +554,13 @@ describe("a sign-up for an unconfirmed address whose account holds more than a p
       user: { email, emailVerified: false, id: holder.id, name: "GitHub Holder" },
     })
     await expect(db.select({ providerId: account.providerId }).from(account).where(eq(account.userId, holder.id))).resolves.toStrictEqual([
-      { providerId: AUTH_PROVIDER.GITHUB },
+      { providerId: AUTH.PROVIDER.GITHUB },
     ])
     expect(getSentEmails(email).map(({ idempotencyKey }) => idempotencyKey?.split("/")[0])).toStrictEqual([
-      ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT,
+      ACCOUNT.EMAIL_PURPOSE.EXISTING_ACCOUNT,
     ])
     expect(getSentEmails(email)[0]?.html).not.toContain("/auth/verify-email")
-    await expect(signInStatus({ email, password: LATER_PASSWORD })).resolves.toBe(HTTP_STATUS.UNAUTHORIZED)
+    await expect(signInStatus({ email, password: LATER_PASSWORD })).resolves.toBe(HTTP.STATUS.UNAUTHORIZED)
   })
 
   it.each([
@@ -610,7 +595,7 @@ describe("a sign-up for an unconfirmed address whose account holds more than a p
     },
     {
       hold: async (userId: string) => {
-        await db.update(user).set({ role: ROLE_CODES.EDITOR }).where(eq(user.id, userId))
+        await db.update(user).set({ role: AUTH.ROLE.EDITOR }).where(eq(user.id, userId))
       },
 
       holding: "a staff role",
@@ -624,13 +609,13 @@ describe("a sign-up for an unconfirmed address whose account holds more than a p
     await signUp({ body: { ...earlier, name: LATER_NAME, password: LATER_PASSWORD } })
 
     expect(getSentEmails(earlier.email).map(({ idempotencyKey }) => idempotencyKey?.split("/")[0])).toStrictEqual([
-      VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL,
-      ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT,
+      VERIFICATION.EMAIL_PURPOSE.VERIFY_EMAIL,
+      ACCOUNT.EMAIL_PURPOSE.EXISTING_ACCOUNT,
     ])
 
-    await openVerificationLink(firstLinkToken({ email: earlier.email, purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL }))
+    await openVerificationLink(firstLinkToken({ email: earlier.email, purpose: VERIFICATION.EMAIL_PURPOSE.VERIFY_EMAIL }))
 
-    await expect(signInStatus({ email: earlier.email, password: LATER_PASSWORD })).resolves.toBe(HTTP_STATUS.UNAUTHORIZED)
+    await expect(signInStatus({ email: earlier.email, password: LATER_PASSWORD })).resolves.toBe(HTTP.STATUS.UNAUTHORIZED)
     await expect(db.select({ name: user.name }).from(user).where(eq(user.id, created.id))).resolves.toStrictEqual([{ name: earlier.name }])
   })
 })

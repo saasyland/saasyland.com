@@ -1,68 +1,42 @@
 import { existsSync, readFileSync } from "node:fs"
 import process from "node:process"
 import { stripVTControlCharacters } from "node:util"
-import * as zod from "zod"
 
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { PLAYWRIGHT } from "~/src/integrations/playwright/playwright.constants"
+import type { Playwright } from "~/src/integrations/playwright/playwright.types"
+import { playwrightZodSchemas } from "~/src/integrations/playwright/playwright.zod"
 
+import { CI } from "~/src/modules/_core/constants/ci"
+import { TIME } from "~/src/modules/_core/constants/time"
+import { ciZodSchemas } from "~/src/modules/_core/zod/ci"
+
+import { totalOf } from "~/src/lib/collections/total"
 import { runProgram, scriptArguments } from "~/src/lib/programs/executables"
 
 const ERROR_LINES = 20
 
-export const TEST_OUTCOME = { EXPECTED: "expected", FLAKY: "flaky", SKIPPED: "skipped", UNEXPECTED: "unexpected" } as const
+const OUTCOME_LABEL = {
+  [PLAYWRIGHT.OUTCOME.EXPECTED]: "passed",
+  [PLAYWRIGHT.OUTCOME.FLAKY]: "flaky",
+  [PLAYWRIGHT.OUTCOME.SKIPPED]: "skipped",
+  [PLAYWRIGHT.OUTCOME.UNEXPECTED]: "failed",
+} as const
 
-type TestOutcome = (typeof TEST_OUTCOME)[keyof typeof TEST_OUTCOME]
+const seconds = (milliseconds: number): string => `${Math.round(milliseconds / TIME.MILLISECONDS_PER_SECOND)} s`
 
-const OUTCOME_LABEL: Readonly<Record<TestOutcome, string>> = {
-  [TEST_OUTCOME.EXPECTED]: "passed",
-  [TEST_OUTCOME.FLAKY]: "flaky",
-  [TEST_OUTCOME.SKIPPED]: "skipped",
-  [TEST_OUTCOME.UNEXPECTED]: "failed",
-}
+const errorText = (message: string): string => stripVTControlCharacters(message).trim().split("\n").slice(0, ERROR_LINES).join("\n")
 
-export const SUMMARY_TITLE = "## Journey on preview"
-
-const errorSchema = zod.object({ message: zod.string().default("") })
-const resultSchema = zod.object({ duration: zod.number(), error: errorSchema.optional() })
-const testSchema = zod.object({ results: zod.array(resultSchema), status: zod.enum(TEST_OUTCOME) })
-const specSchema = zod.object({ tests: zod.array(testSchema), title: zod.string() })
-
-interface Suite {
-  readonly specs: zod.infer<typeof specSchema>[]
-  readonly suites: Suite[]
-}
-
-const suiteSchema: zod.ZodType<Suite> = zod.object({
-  specs: zod.array(specSchema).default([]),
-
-  get suites() {
-    return zod.array(suiteSchema).default([])
-  },
-})
-
-const reportSchema = zod.object({
-  errors: zod.array(errorSchema).default([]),
-  stats: zod.object({ duration: zod.number(), expected: zod.int(), flaky: zod.int(), skipped: zod.int(), unexpected: zod.int() }),
-  suites: zod.array(suiteSchema),
-})
-
-const argumentsSchema = zod.tuple([zod.string().min(1)])
-
-interface Row {
+const rowsOf = (
+  suite: Playwright["suite"],
+): {
   readonly duration: number
   readonly error: string
   readonly outcome: string
   readonly title: string
-}
-
-const seconds = (milliseconds: number): string => `${Math.round(milliseconds / MILLISECONDS_PER_SECOND)} s`
-
-const errorText = (message: string): string => stripVTControlCharacters(message).trim().split("\n").slice(0, ERROR_LINES).join("\n")
-
-const rowsOf = (suite: Suite): Row[] => [
+}[] => [
   ...suite.specs.flatMap(({ tests, title }) =>
     tests.map(({ results, status }) => ({
-      duration: results.reduce((total, result) => total + result.duration, 0),
+      duration: totalOf({ rows: results, value: (result) => result.duration }),
       error: errorText(results.map((result) => result.error?.message ?? "").join("\n")),
       outcome: OUTCOME_LABEL[status],
       title,
@@ -75,7 +49,7 @@ const failureBlock = ({ error, title }: { readonly error: string; readonly title
   `### ${title}\n\n\`\`\`text\n${error}\n\`\`\``
 
 export const journeySummary = (report: unknown): string => {
-  const { errors, stats, suites } = reportSchema.parse(report)
+  const { errors, stats, suites } = playwrightZodSchemas.report.parse(report)
   const rows = suites.flatMap((suite) => rowsOf(suite))
   const counts = `${stats.expected} passed, ${stats.unexpected} failed, ${stats.flaky} flaky, ${stats.skipped} skipped in ${seconds(stats.duration)}.`
   const table = [
@@ -83,16 +57,17 @@ export const journeySummary = (report: unknown): string => {
     "| --- | --- | --- |",
     ...rows.map((row) => `| ${row.title} | ${row.outcome} | ${seconds(row.duration)} |`),
   ]
-  const failures = rows.filter((row) => row.error !== "").map((row) => failureBlock(row))
+  const failures = rows.filter((row) => Boolean(row.error)).map((row) => failureBlock(row))
   const runErrors = errors.map(({ message }) => failureBlock({ error: errorText(message), title: "Run error" }))
 
-  return [SUMMARY_TITLE, counts, ...(rows.length === 0 ? [] : [table.join("\n")]), ...failures, ...runErrors].join("\n\n")
+  return [CI.JOURNEY.SUMMARY_TITLE, counts, ...(rows.length === 0 ? [] : [table.join("\n")]), ...failures, ...runErrors].join("\n\n")
 }
 
-export const missingReport = (path: string): string => `${SUMMARY_TITLE}\n\nThe journey wrote no report to ${path}; its log says why.`
+export const missingReport = (path: string): string =>
+  `${CI.JOURNEY.SUMMARY_TITLE}\n\nThe journey wrote no report to ${path}; its log says why.`
 
 export const writeJourneySummary = (): void => {
-  const [path] = argumentsSchema.parse(scriptArguments())
+  const [path] = ciZodSchemas.writeJourneySummaryArguments.parse(scriptArguments())
   const summary = existsSync(path) ? journeySummary(JSON.parse(readFileSync(path, "utf8"))) : missingReport(path)
 
   process.stdout.write(`${summary}\n`)

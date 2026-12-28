@@ -4,26 +4,22 @@ import type { Plugin } from "vite-plus"
 
 import { toScriptJson } from "../../lib/encoding/script-json.ts"
 import { APP_SLUG } from "../../presentation/branding/index.ts"
-import { type ChangelogPages, listChangelogEntries, listChangelogPages } from "./fumadocs.changelog.ts"
-import {
-  CHANGELOG_DIRECTORY,
-  CHANGELOG_MODULE_IDS,
-  CHANGELOG_PAGES_MODULE,
-  CHANGELOG_PAGE_FILES,
-  CHANGELOG_PAGE_PATH,
-  MDX_FILE_LOCALE,
-  RESOLVED_CHANGELOG_MODULE_IDS,
-  RESOLVED_MODULE_PREFIX,
-} from "./fumadocs.constants.ts"
+import type { I18n } from "../use-intl/i18n.types.ts"
+import { listChangelogEntries, listChangelogPages } from "./fumadocs.changelog.ts"
+import { FUMADOCS } from "./fumadocs.constants.ts"
+import type { Fumadocs } from "./fumadocs.types.ts"
+import { fumadocsZodSchemas } from "./fumadocs.zod.ts"
 
-export const PAGE_MODULE = new RegExp(String.raw`^${CHANGELOG_PAGES_MODULE}/(?<path>(?<locale>[\w-]+)/(?<page>\d+)\.mdx)$`, "u")
+export const PAGE_MODULE = new RegExp(String.raw`^${FUMADOCS.CHANGELOG.PAGES_MODULE}/(?<path>(?<locale>[\w-]+)/(?<page>\d+)\.mdx)$`, "u")
 
-type Pages = ReadonlyMap<string, ChangelogPages>
+type Pages = ReadonlyMap<string, Fumadocs["changelogPages"]>
 
-const localesOf = (root: string): string[] =>
-  globSync(CHANGELOG_PAGE_FILES, { cwd: root }).flatMap((page) => MDX_FILE_LOCALE.exec(page)?.groups?.["locale"] ?? [])
+const localesOf = (root: string): I18n["locale"][] =>
+  globSync(FUMADOCS.CHANGELOG.PAGE_FILES, { cwd: root }).flatMap(
+    (page) => fumadocsZodSchemas.page.safeParse(FUMADOCS.MDX_FILE_LOCALE.exec(page)?.groups).data?.locale ?? [],
+  )
 
-const pageModuleId = (path: string): string => `${CHANGELOG_PAGES_MODULE}/${path}`
+const pageModuleId = (path: string): string => `${FUMADOCS.CHANGELOG.PAGES_MODULE}/${path}`
 
 const lazyImportEntry = ({ key, moduleId }: { readonly key: string; readonly moduleId: string }): string =>
   `${toScriptJson(key)}: () => import(${toScriptJson(moduleId)})`
@@ -43,11 +39,7 @@ export const changelogPages = (): Plugin => {
   const builds = new Map<string, Promise<Pages>>()
 
   const pagesOf = (): Promise<Pages> => {
-    const built =
-      builds.get(config.root) ??
-      Promise.all(
-        localesOf(config.root).map(async (locale) => [locale, await listChangelogPages({ cwd: config.root, locale })] as const),
-      ).then((entries) => new Map(entries))
+    const built = builds.get(config.root) ?? listChangelogPages({ cwd: config.root, locales: localesOf(config.root) })
     builds.set(config.root, built)
 
     return built
@@ -55,7 +47,7 @@ export const changelogPages = (): Plugin => {
 
   const watchEntries = (context: { addWatchFile: (file: string) => void }): void => {
     if (config.serving) {
-      for (const file of globSync(`${CHANGELOG_DIRECTORY}/*.mdx`, { cwd: config.root })) {
+      for (const file of globSync(`${FUMADOCS.CHANGELOG.DIRECTORY}/*.mdx`, { cwd: config.root })) {
         context.addWatchFile(join(config.root, file))
       }
     }
@@ -68,34 +60,34 @@ export const changelogPages = (): Plugin => {
 
     enforce: "pre",
     load: {
-      filter: { id: RESOLVED_CHANGELOG_MODULE_IDS },
+      filter: { id: FUMADOCS.CHANGELOG.RESOLVED_MODULE_IDS },
 
       async handler(id) {
-        const module = id.slice(RESOLVED_MODULE_PREFIX.length)
+        const module = id.slice(FUMADOCS.RESOLVED_MODULE_PREFIX.length)
         watchEntries(this)
         const pages = await pagesOf()
 
-        if (module === CHANGELOG_PAGES_MODULE) {
+        if (module === FUMADOCS.CHANGELOG.PAGES_MODULE) {
           return pagesModule(pages)
         }
 
         const groups = PAGE_MODULE.exec(module)?.groups
 
-        const source = pages.get(groups?.["locale"] ?? "")?.pages.get(Number(groups?.["page"])) ?? ""
-        if (source === "") {
-          throw new Error(`No changelog page ${groups?.["path"]} in ${CHANGELOG_DIRECTORY}`)
+        const source = pages.get(groups?.["locale"] ?? "")?.pages.get(Number(groups?.["page"]))
+        if (source) {
+          return source
         }
 
-        return source
+        throw new Error(`No changelog page ${groups?.["path"]} in ${FUMADOCS.CHANGELOG.DIRECTORY}`)
       },
     },
     name: `${APP_SLUG}:changelog-pages`,
     resolveId: {
-      filter: { id: CHANGELOG_MODULE_IDS },
-      handler: (id) => `${RESOLVED_MODULE_PREFIX}${id}`,
+      filter: { id: FUMADOCS.CHANGELOG.MODULE_IDS },
+      handler: (id) => `${FUMADOCS.RESOLVED_MODULE_PREFIX}${id}`,
     },
     transform: {
-      filter: { id: CHANGELOG_PAGE_PATH },
+      filter: { id: FUMADOCS.CHANGELOG.PAGE_PATH },
 
       handler(source, id) {
         watchEntries(this)
@@ -107,7 +99,7 @@ export const changelogPages = (): Plugin => {
     },
 
     watchChange(id) {
-      if (relative(join(config.root, CHANGELOG_DIRECTORY), id).startsWith("..")) {
+      if (relative(join(config.root, FUMADOCS.CHANGELOG.DIRECTORY), id).startsWith("..")) {
         return
       }
 

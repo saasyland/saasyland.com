@@ -2,6 +2,8 @@ import type { JSX } from "react"
 
 import { useTableContext } from "~/src/integrations/tanstack-table/table.hook"
 
-import type { Person } from "~/src/presentation/components/custom/data-grid/__test__/fixtures/data-grid"
+import type { Testing } from "~/src/modules/_core/types/testing"
 
-export const ChosenCount = (): JSX.Element => <span>{`${useTableContext<Person>().getSelectedRowModel().rows.length} chosen`}</span>
+export const ChosenCount = (): JSX.Element => (
+  <span>{`${useTableContext<Testing["gridRow"]>().getSelectedRowModel().rows.length} chosen`}</span>
+)

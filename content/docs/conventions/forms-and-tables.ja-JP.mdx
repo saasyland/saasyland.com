@@ -9,9 +9,9 @@ metaDescription: "フォームはモジュールの Zod スキーマを使って
 
 ## フォーム
 
-すべてのフォームは [shadcn の TanStack Form ガイド](https://ui.shadcn.com/docs/forms/tanstack-form)に従います。`@tanstack/react-form` の `useForm`、バリデーターとしてのモジュールの Zod スキーマ、そして shadcn の `Field`、`FieldLabel`、`Input`、`Textarea`、`Select` を使います。`src/hooks/use-course-form.ts`、`src/presentation/components/custom/admin/courses/course-form.tsx` の例です。
+すべてのフォームは [shadcn の TanStack Form ガイド](https://ui.shadcn.com/docs/forms/tanstack-form)に従います。`@tanstack/react-form` の `useForm`、バリデーターとしてのモジュールの Zod スキーマ、そして shadcn の `Field`、`FieldLabel`、`Input`、`Textarea`、`Select` を使います。`src/hooks/courses/use-course-form.ts`、`src/presentation/components/custom/admin/courses/course-form.tsx` の例です。
 
-```ts title="src/hooks/use-course-form.ts"
+```ts title="src/hooks/courses/use-course-form.ts"
   const form = useForm({
     defaultValues: course ? courseFormValues(course) : newCourseValues(),
     listeners: { onBlur: validateOnBlur },
@@ -44,7 +44,7 @@ metaDescription: "フォームはモジュールの Zod スキーマを使って
     validators: { onChange: courseZodSchemas.courseForm },
   })
 
-  const languages = useFormLocale({
+  const languages = useFormLanguages({
     form,
     lists: ({ outcomes, prerequisites }) => [outcomes, prerequisites],
     texts: ["summary", "title"],
@@ -66,7 +66,8 @@ metaDescription: "フォームはモジュールの Zod スキーマを使って
       <UnsavedChangesDialog form={form} />
 ```
 
-- **スキーマはサーバーのスキーマと同じ。** バリデーターは、サーバー関数がパースに使うのと同じ `courseZodSchemas.createCourse` か、モジュールが同じフィールドから作るフォームのスキーマです。`chapter-dialog.tsx` は `chapterZodSchemas.chapterForm` を使います。コンポーネントやフックがスキーマを作ることはなく、スキーマはモジュールの `<table>.zod.ts` に置きます。リストの項目が ID を持つフォームは、モジュールが同じフィールドから作り、パース時に ID を取り除く `courseZodSchemas.courseForm` で検証します（[フィールドのリスト](#lists-of-fields)）。フォーム専用の 2 つ目のスキーマを書いてはいけません。
+- **スキーマはサーバーのスキーマと同じ。** バリデーターは、サーバー関数がパースに使うスキーマ（`name-card.tsx` の `accountZodSchemas.changeName` など）か、モジュールが同じフィールドから作るフォームのスキーマです。後者の例は `chapterZodSchemas.chapterForm` で、`chapter-dialog.tsx` が使い、`createChapter` がこれを拡張します。コンポーネントやフックがスキーマを作ることはなく、スキーマはモジュールの `<table>.zod.ts` に置きます。リストの項目が ID を持つフォームは、モジュールが同じフィールドから作り、パース時に ID を取り除く `courseZodSchemas.courseForm` で検証します（[フィールドのリスト](#lists-of-fields)）。フォーム専用の 2 つ目のスキーマを書いてはいけません。
+- **読者の言語で入力された文字列は、フォームのファイルが読み取ります。** 金額は、ドイツ語なら `1.189,50 €` のように、そのロケールの書き方で入力されます。そのため `src/modules/order/order.form.ts` の `refundTerms` がフォームの文字列をサーバー関数の入力に変え、バリデーターがその結果をサーバーのスキーマで検証します：`fieldErrorsOf(refundSchema.safeParse(refundTerms(…)))`。`.zod.ts` ファイルでは行いません。Worker はコールドスタートのたびに一部のスキーマを読み込むため、`@internationalized` のパーサーまで一緒に読み込まれてしまうからです。`src/__test__/type-and-schema-files.test.ts` は、それらをインポートするスキーマファイルを不合格にします。
 - **バリデーターは `onChange` の 1 つだけ。** TanStack Form は変更のたびに、そして送信時にもう一度これを実行します。`onSubmit` の複製を追加してはいけません。送信時のバリデーターが出したエラーは、そのフィールド自身が変更されたときにしか消えないため、`passwordsMustMatch` のようなフィールドをまたぐエラーが、もう一方のフィールドを修正した後も赤いままになっていました。
 - **訪問者が離れたフィールドを検証する。** `listeners: { onBlur: validateOnBlur }` は、フィールドがフォーカスを失ったときに同じバリデーターを実行します。そのため、訪問者が通り過ぎただけのフィールドにも、後で別のフィールドに入力したときではなく、その時点でエラーが表示されます。
 - **`submitForm` で送信する。** `src/integrations/tanstack-form/form.submit.ts` の `submitForm({ event, form })` は、ブラウザー自身の送信を止めて `form.handleSubmit()` を呼び出します。フォームが無効な場合は、すべてのフィールドを離れた状態としてマークしてすべてのエラーを一度に表示し、`aria-invalid="true"` を持つ最初のコントロールにフォーカスを移します。これは、TanStack Form の[フォーカス管理のガイド](https://tanstack.com/form/latest/docs/framework/react/guides/focus-management)が `onSubmitInvalid` に置くフォーカスの手順です。`submitForm` はそれをすべてのフォームについて `handleSubmit()` の後で実行します。フォーカスを移す前に、すべてのフィールドを離れた状態にし、最初のエラーを含む言語を開くためで、それを知っているのはフォームのコンポーネントだけです。
@@ -74,6 +75,7 @@ metaDescription: "フォームはモジュールの Zod スキーマを使って
 - **`method="post"`。** すべての `<form>` は POST で送信します。そのため、フィールドでの Enter のように、ページのハイドレーション前にネイティブの送信が起きても、入力した内容がアドレスに入ることはありません。TanStack Start の [TanStack Query のガイド](https://tanstack.com/start/latest/docs/framework/react/guide/tanstack-query)のフォームと同じです。リクエストごとにレンダリングするページは POST にページそのもので応え、プリレンダリングしたページへの POST には、Worker がそのページへの `303 See Other` で応えます。`src/__test__/form-method.test.ts` は、これを持たないフォームで失敗します。
 - **デフォルト値はモジュールのインターフェースを通して型付けします。** `src/modules/course/course.form.ts` の `newCourseValues` のように書きます。
 - **ミューテーションで送信する。** `onSubmit` はミューテーションオプションから得た `mutate` を呼び出し、送信ボタンは処理中の状態を表示します（`<Button isPending={create.isPending || update.isPending} type="submit">`）。
+- **ダイアログ内のフォームは `DialogForm` をレンダリングします**（`custom/feedback/dialog-form.tsx`）。`form` を渡すと、`noValidate` を付けて POST し、`submitForm` で送信し、タイトル、説明、フィールド、ボタンを描画します（[コンポーネントとスタイリング](/docs/conventions/components)）。
 
 ### エラーを表示するタイミング
 
@@ -121,7 +123,7 @@ export const LocalizedTextField = ({ children, field, hint, id, label, lang, sou
 - `data-invalid`、`aria-invalid`、エラー要素はすべて `isFieldInvalid(field)` を読み取ります。そのため、スクリーンリーダーがフィールドの無効を伝えるのはエラーが表示されるのとまったく同時で、訪問者がまだ入力している間に伝えることはありません。
 - すべてのコントロールは `onBlur` で `field.handleBlur` を呼び出します。ファイルピッカーは、ファイルが選ばれた後に呼び出します。
 - 入力は常に `aria-describedby` で自身のエラーの ID を参照します。エラー要素はフィールドが無効な間だけ描画され、存在しない要素への参照は何も説明しません。
-- エラーは `custom/feedback/validation-field-error.tsx` の `ValidationFieldError` で描画します。Zod のメッセージは翻訳キーなので、このコンポーネントはモジュールの `<table>.validations` 名前空間でキーを引き、`<MODULE>_VALIDATION_PARAMS` の数値を埋め込みます。
+- エラーは `custom/feedback/validation-field-error.tsx` の `ValidationFieldError` で描画します。Zod のメッセージは翻訳キーなので、このコンポーネントはモジュールの `<table>.validations` 名前空間でキーを引き、`<TABLE>.LIMITS` の数値を埋め込みます。
 
 ```tsx title="src/presentation/components/custom/admin/courses/course-field-error.tsx"
 export const CourseFieldError = ({ field, fieldId }: CourseFieldErrorProps): JSX.Element | undefined => {
@@ -130,8 +132,8 @@ export const CourseFieldError = ({ field, fieldId }: CourseFieldErrorProps): JSX
       <ValidationFieldError
         id={`${fieldId}-error`}
         message={fieldErrorMessage(field.state.meta.errors)}
-        namespace="course.validations"
-        params={COURSE_VALIDATION_PARAMS}
+        namespace={NAMESPACES.COURSE.VALIDATIONS}
+        values={COURSE.LIMITS}
       />
     )
   }
@@ -140,7 +142,7 @@ export const CourseFieldError = ({ field, fieldId }: CourseFieldErrorProps): JSX
 
 - `<input>`、`<label>`、`<button>` 要素を手書きせず、1 つのフォームの 1 つのフィールドを包むだけのラッパーコンポーネントも作りません。サイトの 1 つの部分の複数のフォームで共有するフィールドコンポーネントは、コース、記事、商品のフォームで使う `LocalizedTextField`、`LocalizedTextAreaField`、`OptionField` のように、1 つのファイルに置きます。テキストフィールドはエラーを子要素として受け取るので、各フォームは `CourseFieldError` のような自分のエラーを描画します。
 - サーバーのエラーは `toast.error(errorMessage(error))` で、成功は翻訳済みの `toast.success` で表示します。次のページで表示する成功（サインインページでのパスワード再設定フォームの成功など）は `position: "top-center"` を渡し、トーストがそのページの送信ボタンを覆わないようにします。
-- ページに残り、成功の後に空になるフォームは、トーストではなくフォームの中で確認を伝えます。フッターのニュースレター登録と設定のパスワードフォームがそうです。`useFormConfirmation` (`src/hooks/use-form-confirmation.ts`) はメッセージを `output` 要素の `FormConfirmation` に書き込み、`formApi.reset()` がフィールドを空にする前に、ミューテーションの `onSuccess` からそこへフォーカスを移します。フィールドは値がまだ有効なうちに離れるので、空になってもエラーは表示されず、スクリーンリーダーは訪問者のいる場所でメッセージを読み上げます。次の送信でメッセージは消えます。
+- ページに残り、成功の後に空になるフォームは、トーストではなくフォームの中で確認を伝えます。フッターのニュースレター登録と設定のパスワードフォームがそうです。`useFormConfirmation` (`src/hooks/forms/use-form-confirmation.ts`) はメッセージを `output` 要素の `FormConfirmation` に書き込み、`formApi.reset()` がフィールドを空にする前に、ミューテーションの `onSuccess` からそこへフォーカスを移します。フィールドは値がまだ有効なうちに離れるので、空になってもエラーは表示されず、スクリーンリーダーは訪問者のいる場所でメッセージを読み上げます。次の送信でメッセージは消えます。
 
 ### 送信ボタンは有効なままにする
 
@@ -150,11 +152,11 @@ shadcn の `Button` は `type="submit"` のボタンに `preventFocusOnPress` �
 
 ### フィールドに表示するサーバーのエラー
 
-サーバーが 1 つのフィールドを拒否した場合、そのエラーはトーストではなくそのフィールドの下に表示します。サインアップ、パスワードのリセット、設定のパスワードの各フォームは、既知のデータ漏洩に含まれるパスワードに対してこれを行い、`onSubmit` の中でミューテーションの `onError` から処理します。`sign-up-form.tsx` の例です。
+サーバーが 1 つのフィールドを拒否した場合、そのエラーはトーストではなくそのフィールドの下に表示します。サインアップ、パスワードのリセット、招待、設定のパスワードの各フォームは、既知のデータ漏洩に含まれるパスワードに対してこれを行い、`onSubmit` の中でミューテーションの `onError` から処理します。`sign-up-form.tsx` の例です。
 
 ```tsx title="src/presentation/components/custom/auth/sign-up-form.tsx"
           onError: (error) => {
-            if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
+            if (error.message === AUTH.ERRORS.PASSWORD_COMPROMISED) {
               showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
             }
           },
@@ -170,7 +172,7 @@ shadcn の `Button` は `type="submit"` のボタンに `preventFocusOnPress` �
 
 - フォームの値は各項目に `{ id, … }` を持ちます。フォームを読み込むときに ID を順番に振るので、既定値はレンダリングのたびに同じになり、追加した項目には `crypto.randomUUID()` が付きます。
 - モジュールのフォームスキーマ（`courseForm`、`lessonForm`）は送信された値をパースするときに ID を取り除くので、サーバー関数の入力には ID が含まれません。
-- `src/hooks/use-editable-list.ts` の `useEditableList` は、行を削除したときにフォーカスを移します。リストは項目を削除する直前に `focusNeighbour` を呼び出し、次の行のフィールド、最後の行を削除するときは前の行のフィールド、ほかに行がないときはリストの追加ボタンにフォーカスを移すので、フォーカスがレンダリングを待つことはありません。
+- `src/hooks/forms/use-editable-list.ts` の `useEditableList` は、行を削除したときにフォーカスを移します。リストは項目を削除する直前に `focusNeighbour` を呼び出し、次の行のフィールド、最後の行を削除するときは前の行のフィールド、ほかに行がないときはリストの追加ボタンにフォーカスを移すので、フォーカスがレンダリングを待つことはありません。
 
 ### 保存していない変更 [#unsaved-changes]
 
@@ -221,12 +223,12 @@ props の一覧は[データグリッド](/docs/ui/data-grid#props)にありま�
 
 ### カラム
 
-カラムセットは `custom/<feature>/<entity>-columns.tsx` にあるフックで、`createColumnHelper<DataGridFeatures, Row>()` で組み立てます。行の型はモジュールのインターフェース（`Order["listRow"]`）から取ります。フックは自分の翻訳と、絞り込みが選択肢として示すデータを読み込み、カラムをメモ化して返します。
+カラムセットは `custom/<feature>/<entity>-columns.tsx` にあるフックで、`createColumnHelper<Table["features"], Row>()` で組み立てます。行の型はモジュールのインターフェース（`Order["listRow"]`）から取ります。フックは自分の翻訳と、絞り込みが選択肢として示すデータを読み込み、カラムをメモ化して返します。
 
 ```tsx title="src/presentation/components/custom/admin/payments/order-columns.tsx"
-const columnHelper = createColumnHelper<DataGridFeatures, OrderRow>()
+const columnHelper = createColumnHelper<Table["features"], Order["listRow"]>()
 
-export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
+export const useOrderColumns = (): Table<Order["listRow"]>["columnDef"][] => {
   const t = useTranslations()
   const discountLabel = useDiscountLabel()
 
@@ -238,7 +240,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
         columnHelper.accessor("placedAt", {
           cell: ({ getValue, row }) => <OrderPlacedCell id={row.original.id} placedAt={getValue()} />,
           header: t("pages.admin.orders.table.headers.placedAt"),
-          meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE }, pinned: DATA_GRID_PIN.START },
+          meta: { filter: { kind: TABLE.FILTER.DATE_RANGE }, pinned: TABLE.PIN.START },
           size: ORDER_COLUMN_SIZES.placedAt,
         }),
 ```

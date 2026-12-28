@@ -4,10 +4,9 @@ import type { Header } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
-import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
-import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
-import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
+import { useDataGridTable } from "~/src/hooks/data-grid/use-data-grid-table"
 
 const RESIZE_STEP_PX = 16
 
@@ -17,7 +16,7 @@ export const DataGridTableColumnResizer = ({
   header,
   label,
 }: {
-  readonly header: Header<DataGridFeatures, DataGridRow>
+  readonly header: Header<Table["features"], Table["row"]>
   readonly label: string
 }): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.column")

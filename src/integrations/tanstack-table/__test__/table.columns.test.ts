@@ -10,27 +10,22 @@ import {
   narrowGridVisibility,
   withFixedColumnsPinned,
 } from "~/src/integrations/tanstack-table/table.columns"
-import {
-  ACTIONS_COLUMN_ID,
-  DATA_GRID_PIN,
-  NO_FIXED_COLUMNS,
-  REORDER_COLUMN_ID,
-  SELECT_COLUMN_ID,
-} from "~/src/integrations/tanstack-table/table.constants"
-import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
-interface Person {
-  readonly address: { readonly city: string }
-  readonly id: string
-  readonly name: string
-}
-
-const helper = createColumnHelper<DataGridFeatures, Person>()
+const helper = createColumnHelper<
+  Table["features"],
+  {
+    readonly address: { readonly city: string }
+    readonly id: string
+    readonly name: string
+  }
+>()
 
 const COLUMNS = helper.columns([
-  helper.accessor("name", { header: "Name", meta: { pinned: DATA_GRID_PIN.START } }),
+  helper.accessor("name", { header: "Name", meta: { pinned: TABLE.PIN.START } }),
   helper.accessor("address.city", { header: "City", meta: { hidden: true } }),
-  helper.accessor("id", { header: "ID", id: "identifier", meta: { pinned: DATA_GRID_PIN.END } }),
+  helper.accessor("id", { header: "ID", id: "identifier", meta: { pinned: TABLE.PIN.END } }),
   helper.display({ header: "Notes" }),
   helper.display({ header: () => "Actions", id: "actions" }),
 ])
@@ -58,19 +53,22 @@ describe("data grid columns", () => {
 
   it("keeps the selection and handle columns first and the actions column last among the pinned columns, and only when the grid has them", () => {
     const pinning = {
-      end: [SELECT_COLUMN_ID, ACTIONS_COLUMN_ID, "identifier"],
-      start: ["name", ACTIONS_COLUMN_ID, REORDER_COLUMN_ID, SELECT_COLUMN_ID],
+      end: [TABLE.SELECT_COLUMN_ID, TABLE.ACTIONS_COLUMN_ID, "identifier"],
+      start: ["name", TABLE.ACTIONS_COLUMN_ID, TABLE.REORDER_COLUMN_ID, TABLE.SELECT_COLUMN_ID],
     }
 
     expect(withFixedColumnsPinned({ fixedColumns: { actions: true, reorderable: true, selectable: true }, pinning })).toStrictEqual({
-      end: ["identifier", ACTIONS_COLUMN_ID],
-      start: [SELECT_COLUMN_ID, REORDER_COLUMN_ID, "name"],
+      end: ["identifier", TABLE.ACTIONS_COLUMN_ID],
+      start: [TABLE.SELECT_COLUMN_ID, TABLE.REORDER_COLUMN_ID, "name"],
     })
-    expect(withFixedColumnsPinned({ fixedColumns: NO_FIXED_COLUMNS, pinning })).toStrictEqual({ end: ["identifier"], start: ["name"] })
+    expect(withFixedColumnsPinned({ fixedColumns: TABLE.NO_FIXED_COLUMNS, pinning })).toStrictEqual({
+      end: ["identifier"],
+      start: ["name"],
+    })
   })
 
   it("tells the columns that hold data from the selection, handle and actions columns", () => {
-    expect([SELECT_COLUMN_ID, REORDER_COLUMN_ID, ACTIONS_COLUMN_ID, "name"].map((id) => isDataColumn(id))).toStrictEqual([
+    expect([TABLE.SELECT_COLUMN_ID, TABLE.REORDER_COLUMN_ID, TABLE.ACTIONS_COLUMN_ID, "name"].map((id) => isDataColumn(id))).toStrictEqual([
       false,
       false,
       false,

@@ -2,11 +2,11 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { type COURSE_IMPORT, COURSE_VALIDATION_PARAMS } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 
 interface ImportCoursesProblemsProps {
-  readonly result: Extract<Course["importResult"], { outcome: typeof COURSE_IMPORT.INVALID }>
+  readonly result: Extract<Course["importResult"], { outcome: typeof COURSE.IMPORT.INVALID }>
 }
 
 export const ImportCoursesProblems = ({ result }: ImportCoursesProblemsProps): JSX.Element => {
@@ -22,12 +22,12 @@ export const ImportCoursesProblems = ({ result }: ImportCoursesProblemsProps): J
 
           return (
             <li key={`${path}:${message}`}>
-              {path !== "" && (
+              {Boolean(path) && (
                 <>
                   <code className="font-mono text-spec">{path}</code>{" "}
                 </>
               )}
-              {t.has(key) ? t(key, COURSE_VALIDATION_PARAMS[message]) : t("course.validations.valueInvalid")}
+              {t.has(key) ? t(key, COURSE.LIMITS) : t("course.validations.valueInvalid")}
             </li>
           )
         })}

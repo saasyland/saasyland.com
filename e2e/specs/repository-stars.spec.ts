@@ -1,9 +1,11 @@
-import assert from "node:assert/strict"
 import sharp from "sharp"
 
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-import { STAR_COUNT_SLOT } from "~/src/data/repository-stars"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+import { STAR_COUNT } from "~/src/modules/_core/constants/star-count"
+import { THEME } from "~/src/modules/_core/constants/theme"
 
+import { waitForAnimations } from "~/e2e/fixtures/animations"
+import { boxOf } from "~/e2e/fixtures/box"
 import { expect, test } from "~/e2e/fixtures/test"
 import { BasePage } from "~/e2e/pages/base-page"
 import repositoryStars from "~/messages/en-US/components.custom.repository-stars.json" with { type: "json" }
@@ -13,7 +15,7 @@ import { ROUTES } from "~/src/routes"
 
 const SLOTS_WITH_STARS = 3
 
-const SHOWN_COUNTS = new RegExp(`${STAR_COUNT_SLOT}=""[^>]*>(?<count>[^<]*)<`, "gu")
+const SHOWN_COUNTS = new RegExp(`${STAR_COUNT.SLOT}=""[^>]*>(?<count>[^<]*)<`, "gu")
 
 test("the hero links the open-source page and the free option the repository, each beside the star count the facts grid shows, from the first HTML", async ({
   page,
@@ -30,7 +32,7 @@ test("the hero links the open-source page and the free option the repository, ea
   await page.goto(ROUTES.HOME)
 
   const hero = page.locator("#floor")
-  const pricing = page.locator(`#${MARKETING_SECTION_IDS.PRICING}`)
+  const pricing = page.locator(`#${ELEMENT_IDS.MARKETING_SECTION.PRICING}`)
   const starCount = `${repositoryStars.starsLabel} ${stars}`
 
   await expect(hero.getByRole("link", { exact: true, name: repositoryStars.openSource })).toHaveAttribute("href", ROUTES.OPEN_SOURCE)
@@ -42,7 +44,7 @@ test("the hero links the open-source page and the free option the repository, ea
 test("the hero's GitHub pill keeps the width it has in the first HTML once the page hydrates", async ({ page }) => {
   await page.goto(ROUTES.HOME, { waitUntil: "commit" })
   const pill = page.locator("#floor [data-slot=button-group]").first()
-  await expect(pill.locator(`[${STAR_COUNT_SLOT}]`)).not.toBeEmpty()
+  await expect(pill.locator(`[${STAR_COUNT.SLOT}]`)).not.toBeEmpty()
   const firstPaint = await pill.evaluate((element) => element.getBoundingClientRect().width)
 
   await new BasePage(page).waitForAppReady()
@@ -77,19 +79,15 @@ const inkRows = async ({ from, png, to }: { readonly from: number; readonly png:
 }
 
 test.describe("the star beside the count", () => {
-  test.use({ colorScheme: "dark", deviceScaleFactor: SCREENSHOT_SCALE })
+  test.use({ colorScheme: THEME.NAME.DARK, deviceScaleFactor: SCREENSHOT_SCALE })
 
   test("sits centred on the count's digits, measured on the ink of both", async ({ page }) => {
     await page.goto(ROUTES.HOME)
     const link = page.locator(`#floor a[href="${APP_GITHUB_STARGAZERS_URL}"]`).first()
-    await expect(link.locator(`[${STAR_COUNT_SLOT}]`)).not.toBeEmpty()
+    await expect(link.locator(`[${STAR_COUNT.SLOT}]`)).not.toBeEmpty()
+    await waitForAnimations(page)
 
-    const [box, icon, count] = await Promise.all([
-      link.boundingBox(),
-      link.locator("svg").boundingBox(),
-      link.locator(`[${STAR_COUNT_SLOT}]`).boundingBox(),
-    ])
-    assert.ok(box && icon && count)
+    const [box, icon, count] = await Promise.all([boxOf(link), boxOf(link.locator("svg")), boxOf(link.locator(`[${STAR_COUNT.SLOT}]`))])
     const png = await page.screenshot({ clip: box })
     const column = ({ from, width }: { readonly from: number; readonly width: number }) => ({
       from: Math.round((from - box.x) * SCREENSHOT_SCALE),

@@ -1,15 +1,15 @@
-import { RELATED_POSTS_COUNT } from "~/src/integrations/fumadocs/fumadocs.constants"
-import type { BlogIndex, BlogPost } from "~/src/integrations/fumadocs/fumadocs.indexes"
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { FUMADOCS } from "~/src/integrations/fumadocs/fumadocs.constants"
+import type { Fumadocs } from "~/src/integrations/fumadocs/fumadocs.types"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { BLOG_HIGHLIGHTS, FEATURED_BLOG_POSTS } from "~/src/data/blog"
+import { BLOG } from "~/src/modules/_core/constants/blog"
 
 import { formatPostText } from "~/src/lib/blog/post-text"
 
 import { ROUTES } from "~/src/routes"
 
-export const toBlogPostSummary = ({ locale, post }: { readonly locale: SupportedLocale; readonly post: BlogPost }) => ({
+export const toBlogPostSummary = ({ locale, post }: { readonly locale: I18n["locale"]; readonly post: Fumadocs["blogPost"] }) => ({
   date: post.date,
   image: post.image,
   imageAlt: post.imageAlt,
@@ -21,59 +21,61 @@ export const toBlogPostSummary = ({ locale, post }: { readonly locale: Supported
   url: localizePathname({ locale, pathname: post.url }),
 })
 
-export type BlogPostSummary = ReturnType<typeof toBlogPostSummary>
-
-export const toBlogPostCard = ({ locale, post }: { readonly locale: SupportedLocale; readonly post: BlogPost }) => ({
+export const toBlogPostCard = ({ locale, post }: { readonly locale: I18n["locale"]; readonly post: Fumadocs["blogPost"] }) => ({
   ...toBlogPostSummary({ locale, post }),
   imageSrcSet: post.imageSrcSet,
 })
 
-export type BlogPostCard = ReturnType<typeof toBlogPostCard>
-
-export const toBlogPostLink = ({ locale, post }: { readonly locale: SupportedLocale; readonly post: BlogPost }) => ({
+export const toBlogPostLink = ({ locale, post }: { readonly locale: I18n["locale"]; readonly post: Fumadocs["blogPost"] }) => ({
   title: formatPostText({ locale, text: post.title }),
   url: localizePathname({ locale, pathname: post.url }),
 })
 
-export const relatedBlogPosts = ({
-  locale,
-  post,
-  posts,
-}: {
-  readonly locale: SupportedLocale
-  readonly post: BlogPost
-  readonly posts: BlogIndex
-}): BlogPostSummary[] => {
+interface PostAmongOthers {
+  readonly locale: I18n["locale"]
+  readonly post: Fumadocs["blogPost"]
+  readonly posts: Fumadocs["blogIndex"]
+}
+
+export const relatedBlogPosts = ({ locale, post, posts }: PostAmongOthers): Fumadocs["blogPostSummary"][] => {
   const tags = new Set(post.tags)
-  const sharedTags = (other: BlogPost): number => other.tags.filter((tag) => tags.has(tag)).length
+  const sharedTags = (other: Fumadocs["blogPost"]): number => other.tags.filter((tag) => tags.has(tag)).length
 
   return posts
     .filter((other) => other.url !== post.url)
     .toSorted((first, second) => sharedTags(second) - sharedTags(first))
-    .slice(0, RELATED_POSTS_COUNT)
+    .slice(0, FUMADOCS.RELATED_POSTS_COUNT)
     .map((other) => toBlogPostSummary({ locale, post: other }))
 }
 
-export const featuredBlogPosts = (posts: BlogIndex): BlogIndex => {
+export const toBlogPostPage = ({ locale, post, posts }: PostAmongOthers) => ({
+  ...toBlogPostCard({ locale, post }),
+  description: post.description,
+  path: post.path,
+  related: relatedBlogPosts({ locale, post, posts }),
+  toc: post.toc,
+})
+
+export const featuredBlogPosts = (posts: Fumadocs["blogIndex"]): Fumadocs["blogIndex"] => {
   const byUrl = new Map(posts.map((post) => [post.url, post]))
 
-  return FEATURED_BLOG_POSTS.flatMap((slug) => byUrl.get(`${ROUTES.BLOG.INDEX}/${slug}`) ?? [])
+  return BLOG.FEATURED_POSTS.flatMap((slug) => byUrl.get(`${ROUTES.BLOG.INDEX}/${slug}`) ?? [])
 }
 
-export const blogNotes = (posts: BlogIndex) => {
+export const blogNotes = (posts: Fumadocs["blogIndex"]) => {
   const [lead] = [...featuredBlogPosts(posts), ...posts]
 
-  return { latest: posts.filter((post) => post !== lead).slice(0, BLOG_HIGHLIGHTS.LATEST), lead }
+  return { latest: posts.filter((post) => post !== lead).slice(0, BLOG.HIGHLIGHTS.LATEST), lead }
 }
 
-const lastChange = ({ date, updated = date }: Pick<BlogPost, "date" | "updated">): number => new Date(updated).getTime()
+const lastChange = ({ date, updated = date }: Pick<Fumadocs["blogPost"], "date" | "updated">): number => new Date(updated).getTime()
 
-export const isRevised = (post: Pick<BlogPost, "date" | "updated">): boolean => lastChange(post) > new Date(post.date).getTime()
+export const isRevised = (post: Pick<Fumadocs["blogPost"], "date" | "updated">): boolean => lastChange(post) > new Date(post.date).getTime()
 
-export const blogHighlights = (posts: BlogIndex) => {
+export const blogHighlights = ({ locale, posts }: { readonly locale: I18n["locale"]; readonly posts: Fumadocs["blogIndex"] }) => {
   const featured = featuredBlogPosts(posts)
   const shown = new Set(featured.map(({ url }) => url))
-  const latest = posts.filter(({ url }) => !shown.has(url)).slice(0, BLOG_HIGHLIGHTS.LATEST)
+  const latest = posts.filter(({ url }) => !shown.has(url)).slice(0, BLOG.HIGHLIGHTS.LATEST)
   for (const { url } of latest) {
     shown.add(url)
   }
@@ -81,7 +83,11 @@ export const blogHighlights = (posts: BlogIndex) => {
   const updated = posts
     .filter((post) => !shown.has(post.url) && isRevised(post))
     .toSorted((first, second) => lastChange(second) - lastChange(first))
-    .slice(0, BLOG_HIGHLIGHTS.UPDATED)
+    .slice(0, BLOG.HIGHLIGHTS.UPDATED)
 
-  return { featured, latest, updated }
+  return {
+    featured: featured.map((post) => toBlogPostCard({ locale, post })),
+    latest: latest.map((post) => toBlogPostSummary({ locale, post })),
+    updated: updated.map((post) => toBlogPostSummary({ locale, post })),
+  }
 }

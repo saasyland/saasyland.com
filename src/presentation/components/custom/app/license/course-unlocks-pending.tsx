@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { useQueryClient } from "@tanstack/react-query"
 
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
 import { catalogueQuery } from "~/src/modules/course/use-cases/get-catalogue"
 

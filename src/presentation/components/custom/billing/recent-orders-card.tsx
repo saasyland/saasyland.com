@@ -2,26 +2,31 @@ import type { JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
-import { RECENT_ORDERS_LIMIT } from "~/src/modules/order/order.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { ORDER } from "~/src/modules/order/order.constants"
 import { recentOrdersQuery } from "~/src/modules/order/use-cases/get-current-orders"
+
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
-import { ORDER_STATUS_BADGES } from "~/src/presentation/components/custom/billing/billing-orders"
 import { MoneyAmount } from "~/src/presentation/components/custom/billing/money-amount"
 import { RecentOrdersEmpty } from "~/src/presentation/components/custom/billing/recent-orders-empty"
+
+import { ORDER_STATUS_BADGES } from "~/src/presentation/styles/classes/orders"
 
 import { ROUTES } from "~/src/routes"
 
 export const RecentOrdersCard = (): JSX.Element => {
   const t = useTranslations("components.custom.recent-orders")
   const tStatus = useTranslations("pages.billing.orders.status")
-  const format = useFormatter()
+  const format = useFormat()
 
-  const orders = useSuspenseQuery(recentOrdersQuery).data.orders.slice(0, RECENT_ORDERS_LIMIT)
+  const orders = useSuspenseQuery(recentOrdersQuery).data.orders.slice(0, ORDER.RECENT_LIMIT)
 
   return (
     <Card className="lg:col-span-1">
@@ -45,7 +50,9 @@ export const RecentOrdersCard = (): JSX.Element => {
             <li className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0" key={order.id}>
               <span className="flex min-w-0 flex-col gap-1">
                 <span className="text-body-sm font-medium wrap-anywhere text-foreground">{order.description}</span>
-                <span className="text-spec text-muted-foreground">{format.dateTime(order.placedAt, "date")}</span>
+                <span className="text-spec text-muted-foreground">
+                  {format.date({ format: I18N.FORMATS.dateTime.date, value: order.placedAt })}
+                </span>
               </span>
               <span className="flex shrink-0 flex-col items-end gap-1">
                 <span className="text-body-sm font-medium text-foreground">

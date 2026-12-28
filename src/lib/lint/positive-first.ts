@@ -6,8 +6,6 @@ const EMPTY_LITERALS = new Set(["0", '""'])
 
 const LEAVING = new Set(["ReturnStatement", "ThrowStatement"])
 
-type TextOf = (node: ESTree.Node) => string
-
 const isEmpty = (node: ESTree.Node): boolean => isAbsent(node) || (node.type === "Literal" && EMPTY_LITERALS.has(String(node.raw)))
 
 const isNegated = (test: ESTree.Node): boolean => {
@@ -21,28 +19,28 @@ const isNegated = (test: ESTree.Node): boolean => {
   )
 }
 
-const positiveOf = ({ test, textOf }: { readonly test: ESTree.Node; readonly textOf: TextOf }): string => {
+const positiveOf = ({ test, textOf }: { readonly test: ESTree.Node; readonly textOf: (node: ESTree.Node) => string }): string[] => {
   if (test.type === "UnaryExpression" && test.operator === "!") {
-    return `(${textOf(test.argument)})`
+    return [`(${textOf(test.argument)})`]
   }
 
   if (test.type === "BinaryExpression" && test.operator === "!==" && !isEmpty(test.right)) {
-    return `${textOf(test.left)} === ${textOf(test.right)}`
+    return [`${textOf(test.left)} === ${textOf(test.right)}`]
   }
 
   if (test.type === "BinaryExpression" && test.operator === "===" && isEmpty(test.right)) {
-    return `${textOf(test.left)} !== ${textOf(test.right)}`
+    return [`${textOf(test.left)} !== ${textOf(test.right)}`]
   }
 
   if (test.type === "LogicalExpression" && test.operator !== "??") {
-    const left = positiveOf({ test: test.left, textOf })
-    const right = positiveOf({ test: test.right, textOf })
+    const [left] = positiveOf({ test: test.left, textOf })
+    const [right] = positiveOf({ test: test.right, textOf })
     const opposite = test.operator === "&&" ? "||" : "&&"
 
-    return left !== "" && right !== "" ? `(${left} ${opposite} ${right})` : ""
+    return left && right ? [`(${left} ${opposite} ${right})`] : []
   }
 
-  return ""
+  return []
 }
 
 const statementsOf = (node: ESTree.Statement): readonly ESTree.Node[] => (node.type === "BlockStatement" ? node.body : [node])
@@ -96,7 +94,7 @@ const fallbackOf = ({ block, node: { consequent }, text }: NegatedIf): string =>
 const workOf = ({ block, node, text }: NegatedIf): string => {
   const work = text.slice(node.end, block.end - 1).trim()
 
-  return leaves(block.body) || fallbackOf({ block, node, text }) === "" ? work : `${work}\n\nreturn`.trim()
+  return leaves(block.body) || fallbackOf({ block, node, text }).length === 0 ? work : `${work}\n\nreturn`.trim()
 }
 
 const canTurn = (negated: NegatedIf): boolean => {
@@ -122,8 +120,8 @@ export const positiveFirst = defineRule({
       const { sourceCode } = context
       const negated = { block, node, text: sourceCode.text }
 
-      const positive = positiveOf({ test, textOf: (part) => sourceCode.getText(part) })
-      if (positive !== "" && canTurn(negated)) {
+      const [positive] = positiveOf({ test, textOf: (part) => sourceCode.getText(part) })
+      if (positive && canTurn(negated)) {
         const turned = `if (${positive}) {\n${workOf(negated)}\n}\n\n${fallbackOf(negated)}`.trim()
         context.report({
           fix: (fixer) => fixer.replaceTextRange([node.start, block.end - 1], `${turned}\n`),

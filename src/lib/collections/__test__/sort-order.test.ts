@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { codeUnitOrder, firstDifference } from "~/src/lib/collections/sort-order"
 
-describe("codeUnitOrder", () => {
+describe(codeUnitOrder, () => {
   it("orders strings by their UTF-16 code units, as a sort without a compare function does, whatever the machine's locale", () => {
     const words = ["éclair", "b", "Zebra", "a", "10", "9", "a"]
 
@@ -13,7 +13,7 @@ describe("codeUnitOrder", () => {
   })
 })
 
-describe("firstDifference", () => {
+describe(firstDifference, () => {
   it("returns the first comparison that is not a tie, so a sort can break ties by the next key", () => {
     expect(firstDifference(0, -2, 3)).toBe(-2)
     expect(firstDifference(4, -1)).toBe(4)

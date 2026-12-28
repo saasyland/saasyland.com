@@ -1,15 +1,16 @@
 import type { AbstractIntlMessages } from "use-intl"
 import { describe, expect, it } from "vite-plus/test"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import { TRANSLATIONS } from "~/src/modules/_core/constants/translations"
 
 import { checkI18n, isUsedKey, missingKeys, recordContractNames, renderedMessageKeys } from "~/src/lib/checks/check-i18n"
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
-import { FAILURE_EXIT_CODE } from "~/src/lib/programs/executables"
 import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
 import { present } from "~/src/lib/testing/lib/present"
 import { captureProgramOutput } from "~/src/lib/testing/lib/program-output"
-import { PAGE_KIND } from "~/src/lib/translations/rendered-headings"
 import { analyzeTranslations } from "~/src/lib/translations/translation-usage"
 
 const usageOf = ({
@@ -45,7 +46,7 @@ const CONTENT_PAGE = `export const ContentPage = ({ lead, title }: { lead: strin
   </section>
 )`
 
-describe("isUsedKey", () => {
+describe(isUsedKey, () => {
   it("counts the key a call spells, and the keys below it only for t.raw", () => {
     const usage = usageOf({
       sources: {
@@ -83,28 +84,52 @@ export const TierName = ({ tier }: { tier: Tier }) => {
     expect(isUsedKey({ key: "pricing.tiers.legacy.name", usage })).toBe(false)
   })
 
-  it("resolves keys and namespaces through constants, imports, re-exports and Promise.all", () => {
-    const usage = usageOf({
-      sources: {
-        "src/load.ts": "export const loadNamespace = (options: unknown) => options",
-        "src/names.ts": 'export { STEPS_NAMESPACE } from "./namespace"',
-        "src/namespace.ts": 'export const STEPS_NAMESPACE = "emails.steps"',
-        "src/send.ts": `import { createTranslator } from "use-intl"
-import { loadNamespace } from "~/src/load"
+  it.each(["cachedTranslator", "loadTranslator"])(
+    "resolves the namespace of %s through constants, imports and re-exports",
+    (translator) => {
+      const usage = usageOf({
+        sources: {
+          "src/names.ts": 'export { STEPS_NAMESPACE } from "./namespace"',
+          "src/namespace.ts": 'export const STEPS_NAMESPACE = "emails.steps"',
+          "src/send.ts": `import { ${translator} } from "~/src/integrations/use-intl/i18n.messages"
 import { STEPS_NAMESPACE } from "~/src/names"
 export const send = async (done: boolean) => {
-  const [messages] = await Promise.all([loadNamespace({ namespace: STEPS_NAMESPACE })])
+  const t = await ${translator}({ namespace: STEPS_NAMESPACE })
   const key = \`status.${PLACEHOLDER}{done ? "done" : "open"}\`
-  return createTranslator({ messages })(key)
+  return t(key)
 }`,
+        },
+      })
+
+      expect(isUsedKey({ key: "emails.steps.status.done", usage })).toBe(true)
+      expect(isUsedKey({ key: "emails.steps.status.open", usage })).toBe(true)
+      expect(isUsedKey({ key: "emails.steps.status.closed", usage })).toBe(false)
+    },
+  )
+
+  it("takes the namespace of a message file that a module imports for its translator", () => {
+    const usage = usageOf({
+      sources: {
+        "src/card.ts": `import { createTranslator } from "use-intl"
+import messages from "~/messages/en-US/social.card.json"
+export const cardTitle = () => createTranslator({ locale: "en-US", messages })("title")`,
       },
     })
 
-    expect(isUsedKey({ key: "emails.steps.status.done", usage })).toBe(true)
-    expect(isUsedKey({ key: "emails.steps.status.open", usage })).toBe(true)
-    expect(isUsedKey({ key: "emails.steps.status.closed", usage })).toBe(false)
+    expect(isUsedKey({ key: "social.card.title", usage })).toBe(true)
+    expect(isUsedKey({ key: "social.card.subtitle", usage })).toBe(false)
   })
 
+  it("exempts the catalogues and every page's metadata", () => {
+    const usage = usageOf({ sources: {} })
+
+    expect(isUsedKey({ key: "countries.PL", usage })).toBe(true)
+    expect(isUsedKey({ key: "pages.blog.metadata.title", usage })).toBe(true)
+    expect(isUsedKey({ key: "pages.blog.title", usage })).toBe(false)
+  })
+})
+
+describe("isUsedKey for a namespace or a key that reaches the translator as a value", () => {
   it("proves a key without a static namespace only from a namespace the calling file names", () => {
     const usage = usageOf({
       sources: {
@@ -181,17 +206,9 @@ export const Platform = ({ machine }: { machine: { platform: string } }) => {
     expect(isUsedKey({ key: "platforms.darwin", usage })).toBe(true)
     expect(isUsedKey({ key: "platforms.beos", usage })).toBe(false)
   })
-
-  it("exempts the catalogues and every page's metadata", () => {
-    const usage = usageOf({ sources: {} })
-
-    expect(isUsedKey({ key: "countries.PL", usage })).toBe(true)
-    expect(isUsedKey({ key: "pages.blog.metadata.title", usage })).toBe(true)
-    expect(isUsedKey({ key: "pages.blog.title", usage })).toBe(false)
-  })
 })
 
-describe("missingKeys", () => {
+describe(missingKeys, () => {
   it("lists a static key that does not resolve in its translator's namespace, but not a key it only checks", () => {
     const usage = usageOf({
       sources: {
@@ -226,7 +243,7 @@ export const Page = () => {
   })
 })
 
-describe("renderedMessageKeys", () => {
+describe(renderedMessageKeys, () => {
   it("follows a message through a component's props, a variable and a conditional to the element that renders it", () => {
     const roles = rolesOf({
       keys: [
@@ -322,8 +339,8 @@ const AdminPage = () => {
     })
 
     expect(roles.toSorted(codeUnitOrder)).toStrictEqual([
-      `${PAGE_KIND.MARKETING} label pages.courses.unlock`,
-      `${PAGE_KIND.REFERENCE} heading pages.courses.locked`,
+      `${TRANSLATIONS.PAGE_KIND.MARKETING} label pages.courses.unlock`,
+      `${TRANSLATIONS.PAGE_KIND.REFERENCE} heading pages.courses.locked`,
     ])
   })
 })
@@ -360,7 +377,7 @@ const PARITY_PASSED = `✅ Translation keys are in sync across ${I18N.SUPPORTED_
 const STATIC_KEYS_PASSED = "✅ Every static translation key resolves in the namespace of its translator.\n"
 const UNUSED_KEYS_PASSED = "✅ Every translation key is rendered by the application.\n"
 
-describe("checkI18n", () => {
+describe(checkI18n, () => {
   it("prints each check it passed and leaves the exit code alone", () => {
     const output = captureProgramOutput()
 
@@ -378,7 +395,7 @@ describe("checkI18n", () => {
 
     const messages: Readonly<Record<string, AbstractIntlMessages>> = {
       ...Object.fromEntries(I18N.SUPPORTED_LOCALES.map((locale) => [locale, DOCS])),
-      "de-DE": { extra: "Extra" },
+      [I18N.SUPPORTED_LOCALE.DE_DE]: { extra: "Extra" },
     }
 
     checkI18n(i18nRepository({ messages: (locale) => ({ common: present(messages[locale]) }) }))
@@ -387,7 +404,7 @@ describe("checkI18n", () => {
       '\n❌ Translation locale parity check failed.\n\nLocale "de-DE" is out of sync with "en-US":\n  missing: common.title\n  extra: common.extra\n\nUpdate messages/{locale}/*.json so every locale matches en-US keys exactly.\n\n',
     )
     expect(output.stdout()).toBe("")
-    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+    expect(output.exitCode()).toBe(PROGRAMS.EXIT_CODE.FAILURE)
   })
 
   it("names a key that no message resolves and stops before the unused keys", () => {
@@ -399,7 +416,7 @@ describe("checkI18n", () => {
       `\n❌ Translation keys do not resolve in the namespace of their translator.\n\n  ${PAGE_SOURCE}:4: common.absent\n\nAdd the key to messages/en-US/*.json, or read it with a translator of the namespace that holds it.\n\n`,
     )
     expect(output.stdout()).toBe(PARITY_PASSED)
-    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+    expect(output.exitCode()).toBe(PROGRAMS.EXIT_CODE.FAILURE)
   })
 
   it("names in order the keys that no application source renders, whatever a test reads", () => {
@@ -411,7 +428,7 @@ describe("checkI18n", () => {
       "\n❌ Translation keys that no source file renders.\n\n  common.spare\n  common.testOnly\n\nDelete them from messages/{locale}/*.json in every locale, or render them.\n\n",
     )
     expect(output.stdout()).toBe(`${PARITY_PASSED}${STATIC_KEYS_PASSED}`)
-    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+    expect(output.exitCode()).toBe(PROGRAMS.EXIT_CODE.FAILURE)
   })
 
   it("names a page title that ends a sentence", () => {
@@ -424,6 +441,6 @@ describe("checkI18n", () => {
     )
     expect(output.stderr()).toMatch(/\n\nSee https:\/\/saasyland\.com\/docs\/conventions\/translations#headings for the rule\.\n\n$/u)
     expect(output.stdout()).toBe(`${PARITY_PASSED}${STATIC_KEYS_PASSED}${UNUSED_KEYS_PASSED}`)
-    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+    expect(output.exitCode()).toBe(PROGRAMS.EXIT_CODE.FAILURE)
   })
 })

@@ -17,7 +17,7 @@ metaTitle: "ドキュメント、README、記事をコードと一致させる"
 
 ## 数値はコードから [#numbers-come-from-the-code]
 
-コードが定める数値、上限、一覧を、ドキュメントが手で書くことはありません。`<RepositoryFact>` は 1 つの値を、`<RepositoryTable>` は表を出力します。どちらも、`bun run generate:repository-facts` がコードから集める `REPOSITORY_FACTS`、またはそれらが取り込む定数から値を取ります。カバレッジのしきい値を示すページは、このようにして <RepositoryFact name="coverageThreshold" unit="percent" /> を出力するので、コードでしきい値を変えればページも変わります。サイトの文言は、同じファクトか `src/data` からメッセージの引数を通して数値を受け取ります。
+コードが定める数値、上限、一覧を、ドキュメントが手で書くことはありません。`<RepositoryFact>` は 1 つの値を、`<RepositoryTable>` は表を出力します。どちらも、`bun run generate:repository-facts` がコードから集める `REPOSITORY_FACTS`、またはそれらが取り込む定数から値を取ります。カバレッジのしきい値を示すページは、このようにして <RepositoryFact name="coverageThreshold" unit="percent" /> を出力するので、コードでしきい値を変えればページも変わります。サイトの文言は、同じファクトか定数ファイルからメッセージの引数を通して数値を受け取ります。
 
 ## チェックが見つけること [#what-the-checks-catch]
 

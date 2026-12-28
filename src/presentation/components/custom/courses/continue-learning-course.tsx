@@ -1,12 +1,14 @@
 import type { JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
-import { lastOpenedCourse } from "~/src/modules/course/course.continue-learning"
+import { lastOpenedCourse } from "~/src/modules/course/course.utils"
 import { currentCoursesQuery } from "~/src/modules/course/use-cases/get-current-courses"
+
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { Progress, ProgressLabel } from "~/src/presentation/components/shadcn/progress"
 
@@ -16,7 +18,7 @@ import { CourseCover } from "~/src/presentation/components/custom/courses/course
 
 export const ContinueLearningCourse = (): JSX.Element => {
   const t = useTranslations("components.custom.continue-learning")
-  const format = useFormatter()
+  const format = useFormat()
 
   const { data, dataUpdatedAt } = useSuspenseQuery(currentCoursesQuery({ locale: getCurrentLocale() }))
   const opened = lastOpenedCourse(data.courses)

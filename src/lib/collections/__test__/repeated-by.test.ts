@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { repeatedBy } from "~/src/lib/collections/repeated-by"
 
-describe("repeatedBy", () => {
+describe(repeatedBy, () => {
   it("returns every item whose key an earlier item has", () => {
     const items = [
       { position: 1, slug: "a" },

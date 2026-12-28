@@ -1,4 +1,5 @@
-import { FLOW_FEATURE, FLOW_STATUS, type Flow } from "~/e2e/data/flows"
+import { FLOW_FEATURE, FLOW_STATUS } from "~/e2e/data/flows"
+import type { E2e } from "~/e2e/e2e.types"
 
 export const CORE_FLOWS = [
   {
@@ -48,8 +49,8 @@ export const CORE_FLOWS = [
       "Every public page has the same header links in the same place, marks the current section and keeps one header, unmoved, through client navigation",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "navigation.spec.ts", title: "one site header › lists the same links in the same order on every public page" },
-      { spec: "navigation.spec.ts", title: "one site header › marks Docs as the current section on /docs/conventions/components" },
+      { spec: "navigation.spec.ts", title: "the site header's links › lists the same links in the same order on every public page" },
+      { spec: "navigation.spec.ts", title: "the site header's links › marks Docs as the current section on /docs/conventions/components" },
       {
         spec: "navigation.spec.ts",
         title: "one site header › keeps the same header element through client navigations from the landing page to the docs and back",
@@ -57,7 +58,7 @@ export const CORE_FLOWS = [
       {
         spec: "navigation.spec.ts",
         title:
-          "one site header › keeps the header in one place in every frame of the client navigations from the landing page to the docs and on to the blog",
+          "the site header's place › keeps the header in one place in every frame of the client navigations from the landing page to the docs and on to the blog",
       },
     ],
   },
@@ -158,7 +159,11 @@ export const CORE_FLOWS = [
       { spec: "content-seo.spec.ts", title: "the sitemap dates every published blog post in every locale by its last update" },
       {
         spec: "seo.spec.ts",
-        title: "every sitemap URL answers 200 on the built site without a redirect, and none keeps itself out of search results",
+        title: "every page the sitemaps list in en-US answers 200 without a redirect, and none keeps itself out of search results",
+      },
+      {
+        spec: "seo.spec.ts",
+        title: "every page the sitemaps list in ja-JP answers 200 without a redirect, and none keeps itself out of search results",
       },
     ],
   },
@@ -369,4 +374,4 @@ export const CORE_FLOWS = [
       },
     ],
   },
-] as const satisfies readonly Flow[]
+] as const satisfies readonly E2e["flow"][]

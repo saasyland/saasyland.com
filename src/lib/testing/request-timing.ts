@@ -1,14 +1,12 @@
 import { AsyncLocalStorage } from "node:async_hooks"
-import * as zod from "zod"
 
+import { TESTING } from "~/src/modules/_core/constants/testing"
+import type { Testing } from "~/src/modules/_core/types/testing"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
+
+import { totalOf } from "~/src/lib/collections/total"
 import { attemptAsync } from "~/src/lib/errors/result"
-import { type D1Binding, wrapD1 } from "~/src/lib/testing/d1-calls"
-
-export const SLOW_REQUEST_MS = 2000
-
-export const WAIT_DETAIL_CHARACTERS = 120
-
-export const D1_WAIT = "D1"
+import { wrapD1 } from "~/src/lib/testing/d1-calls"
 
 interface Wait {
   readonly detail: string
@@ -23,51 +21,47 @@ interface TimedRequest {
   readonly waits: Wait[]
 }
 
-interface SlowRequest {
-  readonly alongside: readonly string[]
-  readonly label: string
-  readonly ms: number
-  readonly status: number
-  readonly waits: readonly Wait[]
-}
-
 const requests = new AsyncLocalStorage<TimedRequest>()
 
 const inFlight = new Set<TimedRequest>()
 
-const shorten = (text: string): string => text.replaceAll(/\s+/gu, " ").trim().slice(0, WAIT_DETAIL_CHARACTERS)
+const shorten = (text: string): string => text.replaceAll(/\s+/gu, " ").trim().slice(0, TESTING.WAIT_DETAIL_CHARACTERS)
 
-const statementSqlMsSchema = zod.object({ meta: zod.object({ duration: zod.number() }) }).transform(({ meta }) => meta.duration)
+const sqlMsOf = (result: unknown): readonly number[] => testingZodSchemas.sqlMs.safeParse(result).data ?? []
 
-const sqlMsSchema = zod.union([
-  zod.array(statementSqlMsSchema),
-  statementSqlMsSchema.transform((duration) => [duration]),
-  zod.strictObject({ count: zod.number(), duration: zod.number() }).transform(({ duration }) => [duration]),
-])
+const msOf = (waits: readonly Wait[]): number => totalOf({ rows: waits, value: ({ ms }) => ms })
 
-const sqlMsOf = (result: unknown): readonly number[] => sqlMsSchema.safeParse(result).data ?? []
+const sqlMsIn = (waits: readonly Wait[]): number => totalOf({ rows: waits.flatMap(({ sqlMs }) => sqlMs), value: (ms) => ms })
 
-const sumOf = (values: readonly number[]): number => values.reduce((sum, value) => sum + value, 0)
-
-const totalOf = (waits: readonly Wait[]): number => sumOf(waits.map(({ ms }) => ms))
-
-const describeWaitSql = ({ sqlMs }: Wait): string => (sqlMs.length === 0 ? "" : ` (SQL ${sumOf(sqlMs)} ms)`)
+const describeWaitSql = (wait: Wait): string => (wait.sqlMs.length === 0 ? "" : ` (SQL ${sqlMsIn([wait])} ms)`)
 
 const describeGroupSql = (waits: readonly Wait[]): string => {
   const reporting = waits.filter(({ sqlMs }) => sqlMs.length > 0)
 
-  return reporting.length === 0 ? "" : ` (SQL ${sumOf(reporting.flatMap(({ sqlMs }) => sqlMs))} ms in ${reporting.length})`
+  return reporting.length === 0 ? "" : ` (SQL ${sqlMsIn(reporting)} ms in ${reporting.length})`
 }
 
 const countLabels = (labels: readonly string[]): string =>
   [...Map.groupBy(labels, (label) => label)].map(([label, { length }]) => (length > 1 ? `${label} ×${length}` : label)).join(", ")
 
-export const describeSlowRequest = ({ alongside, label, ms, status, waits }: SlowRequest): string => {
+export const describeSlowRequest = ({
+  alongside,
+  label,
+  ms,
+  status,
+  waits,
+}: {
+  readonly alongside: readonly string[]
+  readonly label: string
+  readonly ms: number
+  readonly status: number
+  readonly waits: readonly Wait[]
+}): string => {
   const groups = [...Map.groupBy(waits, (wait) => wait.label)]
-    .map(([name, members]) => ({ count: members.length, ms: totalOf(members), name, sql: describeGroupSql(members) }))
+    .map(([name, members]) => ({ count: members.length, ms: msOf(members), name, sql: describeGroupSql(members) }))
     .toSorted((first, second) => second.ms - first.ms)
     .map((group) => `${group.name} ${group.ms} ms in ${group.count}${group.sql}`)
-  const outside = `outside them ${Math.max(0, ms - totalOf(waits))} ms`
+  const outside = `outside them ${Math.max(0, ms - msOf(waits))} ms`
   const slowest = waits
     .toSorted((first, second) => second.ms - first.ms)
     .slice(0, 1)
@@ -123,7 +117,7 @@ export const timeRequest = async ({
   })
 
   const ms = Date.now() - started
-  if (ms > SLOW_REQUEST_MS) {
+  if (ms > TESTING.SLOW_REQUEST_MS) {
     report(describeSlowRequest({ ...request, ms, status: response.status }))
   }
 
@@ -136,6 +130,9 @@ const describeSql = (sql: readonly string[]): string => {
   return sql.length === 1 ? first : `${first} (batch of ${sql.length})`
 }
 
-export const timeD1 = (database: D1Binding): void => {
-  wrapD1({ database, wrap: ({ call, sql }) => timeWait({ detail: describeSql(sql), label: D1_WAIT, reportedSqlMs: sqlMsOf, wait: call }) })
+export const timeD1 = (database: Testing["d1Binding"]): void => {
+  wrapD1({
+    database,
+    wrap: ({ call, sql }) => timeWait({ detail: describeSql(sql), label: TESTING.D1_WAIT, reportedSqlMs: sqlMsOf, wait: call }),
+  })
 }

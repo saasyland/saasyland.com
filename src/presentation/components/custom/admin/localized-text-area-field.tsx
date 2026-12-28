@@ -1,8 +1,9 @@
 import type { ComponentProps, JSX } from "react"
 
-import { type StringField, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
+import { isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
+import type { Form } from "~/src/integrations/tanstack-form/form.types"
 
-import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
+import type { LocalizedText } from "~/src/modules/_core/types/localized-text"
 
 import { localizedFieldDescribedBy } from "~/src/lib/forms/localized-field"
 
@@ -13,11 +14,11 @@ import { LocalizedFieldHeading } from "~/src/presentation/components/custom/admi
 import { LocalizedFieldSource } from "~/src/presentation/components/custom/admin/localized-field-source"
 
 interface LocalizedTextAreaFieldProps extends Readonly<ComponentProps<typeof Textarea>> {
-  readonly field: StringField
+  readonly field: Form["stringField"]
   readonly hint?: string
   readonly id: string
   readonly label: string
-  readonly source?: LocalizedText
+  readonly source?: LocalizedText["localizedText"]
 }
 
 export const LocalizedTextAreaField = ({

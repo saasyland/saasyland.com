@@ -1,7 +1,9 @@
 import { type ESTree, definePlugin, defineRule } from "vite-plus/lint/plugins"
 
+import type { Lint } from "~/src/modules/_core/types/lint"
+
 import { nameOf } from "./ast.ts"
-import { type ClassToken, classTokenVisitor } from "./class-text.ts"
+import { classTokenVisitor } from "./class-text.ts"
 
 const HAND_WRITTEN_TRANSITION = /^transition-\[(?<properties>[^\]]+)\]$/u
 
@@ -22,9 +24,9 @@ const transitionsTransform = (utility: string): boolean =>
 
 const movedProperty = (utility: string): string => MOVEMENT_UTILITY.exec(utility)?.groups?.["property"] ?? ""
 
-const isStarting = ({ variants }: ClassToken): boolean => variants.includes(STARTING_VARIANT)
+const isStarting = ({ variants }: Lint["classToken"]): boolean => variants.includes(STARTING_VARIANT)
 
-const endsOn = ({ entry, tokens }: { readonly entry: ClassToken; readonly tokens: readonly ClassToken[] }): boolean => {
+const endsOn = ({ entry, tokens }: { readonly entry: Lint["classToken"]; readonly tokens: readonly Lint["classToken"][] }): boolean => {
   const outer = new Set(entry.variants.filter((variant) => variant !== STARTING_VARIANT))
 
   return tokens.some(
@@ -62,7 +64,7 @@ export const transitionNamesProperty = defineRule({
 export const startingEndValue = defineRule({
   create: (context) =>
     classTokenVisitor((node, tokens) => {
-      for (const token of tokens.filter((candidate) => isStarting(candidate) && movedProperty(candidate.utility) !== "")) {
+      for (const token of tokens.filter((candidate) => isStarting(candidate) && Boolean(movedProperty(candidate.utility)))) {
         if (!endsOn({ entry: token, tokens })) {
           context.report({ data: { property: movedProperty(token.utility), utility: token.utility }, messageId: "end", node })
         }

@@ -16,7 +16,7 @@ Il browser non ne riceve nessuno. Un valore che serve al client lo restituisce u
 
 ## 2. Dichiarala
 
-Aggiungi un segreto a `SECRETS` in `cloudflare.config.ts`, al suo posto in ordine alfabetico. Una persona rivede ogni modifica di questo file ([Permessi e revisione umana](/docs/agents/human-review)):
+Aggiungi un segreto ai binding in `cloudflare.config.ts`, al suo posto in ordine alfabetico. Una persona rivede ogni modifica di questo file ([Permessi e revisione umana](/docs/agents/human-review)):
 
 ```ts title="cloudflare.config.ts"
   RESEND_API_KEY: bindings.secret(),

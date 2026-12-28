@@ -1,12 +1,7 @@
 import { type SQL, and, eq, gt, isNull } from "drizzle-orm"
 
-import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
-import {
-  INVITATION_LIFETIME_DAYS,
-  INVITATION_STATUS,
-  INVITATION_TOKEN_LENGTH,
-  type InvitationStatus,
-} from "~/src/modules/invitation/invitation.constants"
+import { TIME } from "~/src/modules/_core/constants/time"
+import { INVITATION } from "~/src/modules/invitation/invitation.constants"
 import { invitation } from "~/src/modules/invitation/invitation.schema"
 import type { Invitation } from "~/src/modules/invitation/invitation.types"
 
@@ -17,26 +12,26 @@ export const invitationStatus = ({
   expiresAt,
   now,
   revokedAt,
-}: Pick<Invitation["select"], "acceptedAt" | "expiresAt" | "revokedAt"> & { readonly now: Date }): InvitationStatus => {
+}: Pick<Invitation["select"], "acceptedAt" | "expiresAt" | "revokedAt"> & { readonly now: Date }): Invitation["status"] => {
   if (acceptedAt) {
-    return INVITATION_STATUS.ACCEPTED
+    return INVITATION.STATUS.ACCEPTED
   }
 
   if (revokedAt) {
-    return INVITATION_STATUS.REVOKED
+    return INVITATION.STATUS.REVOKED
   }
 
   if (expiresAt <= now) {
-    return INVITATION_STATUS.EXPIRED
+    return INVITATION.STATUS.EXPIRED
   }
 
-  return INVITATION_STATUS.PENDING
+  return INVITATION.STATUS.PENDING
 }
 
-export const invitationExpiry = (sentAt: Date): Date => new Date(sentAt.getTime() + INVITATION_LIFETIME_DAYS * MILLISECONDS_PER_DAY)
+export const invitationExpiry = (sentAt: Date): Date => new Date(sentAt.getTime() + INVITATION.LIFETIME_DAYS * TIME.MILLISECONDS_PER_DAY)
 
 export const issueInvitationToken = async (): Promise<{ readonly token: string; readonly tokenHash: string }> => {
-  const token = randomHex(INVITATION_TOKEN_LENGTH)
+  const token = randomHex(INVITATION.TOKEN_LENGTH)
 
   return { token, tokenHash: await sha256Hex(token) }
 }

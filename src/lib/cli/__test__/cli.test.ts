@@ -16,17 +16,9 @@ import {
   RUNTIME,
   TENANCY,
 } from "@saasyland/stack"
-import { expect, it } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
-import {
-  CLI_COMMAND,
-  CLI_LATER_GROUP,
-  CLI_NEXT,
-  CLI_PACKAGE_SPEC,
-  CLI_TEMPLATE_SUPPORT,
-  CLI_UPCOMING_OPTION,
-  PACKAGE_MANAGER,
-} from "~/src/data/cli"
+import { CLI } from "~/src/modules/_core/constants/cli"
 
 import {
   cliArrivingPairs,
@@ -56,76 +48,78 @@ const INIT_YES_ANSWERS = {
   tenancy: TENANCY.SINGLE,
 }
 
-it("runs each command with npx from the release channel of the CLI", () => {
-  expect(cliCommand(CLI_COMMAND.WHOAMI)).toBe(`${PACKAGE_MANAGER.NPM.exec} ${CLI_PACKAGE_SPEC} ${CLI_COMMAND.WHOAMI}`)
-})
-
-it("opens on the answers init --yes resolves, and re-resolves only the answers a changed answer rules out", () => {
-  expect(resolveCliAnswers({ selection: {}, supported: CLI_TEMPLATE_SUPPORT.choices })).toStrictEqual(INIT_YES_ANSWERS)
-  expect(
-    resolveCliAnswers({ selection: { ...INIT_YES_ANSWERS, deployment: DEPLOYMENT.VERCEL }, supported: CLI_TEMPLATE_SUPPORT.choices }),
-  ).toStrictEqual({
-    ...INIT_YES_ANSWERS,
-    database: DATABASE.POSTGRES,
-    deployment: DEPLOYMENT.VERCEL,
-    provider: PROVIDER.NEON,
+describe("the answers of the CLI", () => {
+  it("runs each command with npx from the release channel of the CLI", () => {
+    expect(cliCommand(CLI.COMMAND.WHOAMI)).toBe(`${CLI.PACKAGE_MANAGER.NPM.exec} ${CLI.RELEASE.SPEC} ${CLI.COMMAND.WHOAMI}`)
   })
-})
 
-it("names the answers an option is not generated with yet, from the arriving rules of the templates", () => {
-  expect(cliArrivingWith([CHOICE.ORM, ORM.PRISMA])).toStrictEqual([[CHOICE.DEPLOYMENT, DEPLOYMENT.SELF]])
-  expect(cliArrivingWith([CHOICE.DEPLOYMENT, DEPLOYMENT.SELF])).toStrictEqual([[CHOICE.ORM, ORM.PRISMA]])
-  expect(cliArrivingWith([CHOICE.BILLING, BILLING.POLAR])).toStrictEqual([])
-  expect(cliArrivingPairs()).toStrictEqual([
-    [
-      [CHOICE.DEPLOYMENT, DEPLOYMENT.SELF],
-      [CHOICE.ORM, ORM.PRISMA],
-    ],
-  ])
-})
+  it("opens on the answers init --yes resolves, and re-resolves only the answers a changed answer rules out", () => {
+    expect(resolveCliAnswers({ selection: {}, supported: CLI.TEMPLATE_SUPPORT.choices })).toStrictEqual(INIT_YES_ANSWERS)
+    expect(
+      resolveCliAnswers({ selection: { ...INIT_YES_ANSWERS, deployment: DEPLOYMENT.VERCEL }, supported: CLI.TEMPLATE_SUPPORT.choices }),
+    ).toStrictEqual({
+      ...INIT_YES_ANSWERS,
+      database: DATABASE.POSTGRES,
+      deployment: DEPLOYMENT.VERCEL,
+      provider: PROVIDER.NEON,
+    })
+  })
 
-it("lists the answers the templates generate for a question, extras included", () => {
-  expect(cliGeneratedAnswers(CHOICE.BILLING)).toStrictEqual([
-    [CHOICE.BILLING, BILLING.POLAR],
-    [CHOICE.BILLING, BILLING.STRIPE],
-    [CHOICE.BILLING, BILLING.NONE],
-  ])
-  expect(cliGeneratedAnswers(CHOICE_GROUP.EXTRAS)).toStrictEqual([[CHOICE_GROUP.EXTRAS, EXTRA.REALTIME]])
-})
+  it("names the answers an option is not generated with yet, from the arriving rules of the templates", () => {
+    expect(cliArrivingWith([CHOICE.ORM, ORM.PRISMA])).toStrictEqual([[CHOICE.DEPLOYMENT, DEPLOYMENT.SELF]])
+    expect(cliArrivingWith([CHOICE.DEPLOYMENT, DEPLOYMENT.SELF])).toStrictEqual([[CHOICE.ORM, ORM.PRISMA]])
+    expect(cliArrivingWith([CHOICE.BILLING, BILLING.POLAR])).toStrictEqual([])
+    expect(cliArrivingPairs()).toStrictEqual([
+      [
+        [CHOICE.DEPLOYMENT, DEPLOYMENT.SELF],
+        [CHOICE.ORM, ORM.PRISMA],
+      ],
+    ])
+  })
 
-it("groups the generated answers that need another question answered, naming a whole question when every answer of it needs it", () => {
-  expect(cliDependencies()).toStrictEqual([
-    { answers: [[CHOICE_GROUP.EXTRAS, EXTRA.REALTIME]], needs: CHOICE.AUTH, questions: [CHOICE.BILLING] },
-  ])
-})
+  it("lists the answers the templates generate for a question, extras included", () => {
+    expect(cliGeneratedAnswers(CHOICE.BILLING)).toStrictEqual([
+      [CHOICE.BILLING, BILLING.POLAR],
+      [CHOICE.BILLING, BILLING.STRIPE],
+      [CHOICE.BILLING, BILLING.NONE],
+    ])
+    expect(cliGeneratedAnswers(CHOICE_GROUP.EXTRAS)).toStrictEqual([[CHOICE_GROUP.EXTRAS, EXTRA.REALTIME]])
+  })
 
-it("leaves for later every option that is neither generated nor next, grouped by kind in a fixed order", () => {
-  const groups = cliLaterGroups()
-  const later = groups.flatMap(({ answers }) => answers)
+  it("groups the generated answers that need another question answered, naming a whole question when every answer of it needs it", () => {
+    expect(cliDependencies()).toStrictEqual([
+      { answers: [[CHOICE_GROUP.EXTRAS, EXTRA.REALTIME]], needs: CHOICE.AUTH, questions: [CHOICE.BILLING] },
+    ])
+  })
 
-  expect(groups.map(({ group }) => group)).toStrictEqual([
-    CLI_LATER_GROUP.LIBRARIES,
-    CLI_LATER_GROUP.FRAMEWORKS,
-    CLI_LATER_GROUP.DATABASES,
-    CLI_LATER_GROUP.HOSTING,
-    CLI_LATER_GROUP.RUNTIMES,
-    CLI_LATER_GROUP.OTHER,
-  ])
-  expect(later).toContainEqual([CHOICE.FRAMEWORK, FRAMEWORK.NEXT])
-  expect(later).toContainEqual([CHOICE.PROVIDER, PROVIDER.NEON])
-  expect(later).toContainEqual([CHOICE.TENANCY, TENANCY.MULTI])
-  expect(later).not.toContainEqual([CHOICE.ORM, ORM.PRISMA])
-  expect(later).not.toContainEqual([CHOICE.EMAIL, EMAIL.NONE])
+  it("leaves for later every option that is neither generated nor next, grouped by kind in a fixed order", () => {
+    const groups = cliLaterGroups()
+    const later = groups.flatMap(({ answers }) => answers)
 
-  for (const [choiceId, optionId] of CLI_NEXT.flat()) {
-    expect(later).not.toContainEqual([choiceId, optionId])
-  }
-})
+    expect(groups.map(({ group }) => group)).toStrictEqual([
+      CLI.LATER_GROUP.LIBRARIES,
+      CLI.LATER_GROUP.FRAMEWORKS,
+      CLI.LATER_GROUP.DATABASES,
+      CLI.LATER_GROUP.HOSTING,
+      CLI.LATER_GROUP.RUNTIMES,
+      CLI.LATER_GROUP.OTHER,
+    ])
+    expect(later).toContainEqual([CHOICE.FRAMEWORK, FRAMEWORK.NEXT])
+    expect(later).toContainEqual([CHOICE.PROVIDER, PROVIDER.NEON])
+    expect(later).toContainEqual([CHOICE.TENANCY, TENANCY.MULTI])
+    expect(later).not.toContainEqual([CHOICE.ORM, ORM.PRISMA])
+    expect(later).not.toContainEqual([CHOICE.EMAIL, EMAIL.NONE])
 
-it("splits each coming step into the answers it adds and the questions it leaves unanswered", () => {
-  expect(cliNextSteps()).toStrictEqual([
-    { answers: [[CHOICE.DATABASE, CLI_UPCOMING_OPTION.MONGODB]], withoutChoices: [] },
-    { answers: [[CHOICE_GROUP.EXTRAS, EXTRA.COURSES]], withoutChoices: [] },
-    { answers: [], withoutChoices: [CHOICE.EMAIL, CHOICE.CONTENT] },
-  ])
+    for (const [choiceId, optionId] of CLI.NEXT.flat()) {
+      expect(later).not.toContainEqual([choiceId, optionId])
+    }
+  })
+
+  it("splits each coming step into the answers it adds and the questions it leaves unanswered", () => {
+    expect(cliNextSteps()).toStrictEqual([
+      { answers: [[CHOICE.DATABASE, CLI.UPCOMING_OPTION.MONGODB]], withoutChoices: [] },
+      { answers: [[CHOICE_GROUP.EXTRAS, EXTRA.COURSES]], withoutChoices: [] },
+      { answers: [], withoutChoices: [CHOICE.EMAIL, CHOICE.CONTENT] },
+    ])
+  })
 })

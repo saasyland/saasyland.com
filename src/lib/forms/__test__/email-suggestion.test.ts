@@ -4,7 +4,7 @@ import { EMAIL_DOMAINS } from "~/src/modules/_core/constants/email-domains"
 
 import { suggestEmail } from "~/src/lib/forms/email-suggestion"
 
-describe("suggestEmail", () => {
+describe(suggestEmail, () => {
   it.each([
     ["ada@gmial.com", "ada@gmail.com"],
     ["ada@gmail.con", "ada@gmail.com"],

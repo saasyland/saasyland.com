@@ -1,7 +1,7 @@
-import { DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/modules/_core/constants/data-grid"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
 
 export const pinningMinWidth = ({ end, start, total }: { readonly end: number; readonly start: number; readonly total: number }): number =>
-  Math.min(total, start + end + DATA_GRID_MIN_SCROLL_WIDTH)
+  Math.min(total, start + end + TABLE.MIN_SCROLL_WIDTH)
 
 export const narrowGridRule = ({ gridId, minWidth }: { readonly gridId: string; readonly minWidth: number }): string => {
   const grid = `[data-grid-id="${gridId}"]`

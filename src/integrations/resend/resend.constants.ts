@@ -1,8 +1,9 @@
-export const EMAIL_HEADER = {
-  LIST_UNSUBSCRIBE: "List-Unsubscribe",
-  LIST_UNSUBSCRIBE_POST: "List-Unsubscribe-Post",
+export const RESEND = {
+  BATCH_LIMIT: 100,
+  EMAIL_HEADER: {
+    LIST_UNSUBSCRIBE: "List-Unsubscribe",
+    LIST_UNSUBSCRIBE_POST: "List-Unsubscribe-Post",
+  },
+  ONE_CLICK_UNSUBSCRIBE: "List-Unsubscribe=One-Click",
+  RECIPIENT_PLACEHOLDER: "<recipient>",
 } as const
-
-export const ONE_CLICK_UNSUBSCRIBE = "List-Unsubscribe=One-Click"
-export const RECIPIENT_PLACEHOLDER = "<recipient>"
-export const RESEND_BATCH_LIMIT = 100

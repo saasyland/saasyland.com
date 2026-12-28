@@ -1,5 +1,5 @@
 import type { models } from "@polar-sh/sdk/2026-10"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import {
   NOW,
@@ -12,11 +12,11 @@ import {
   serve,
   verify,
 } from "~/src/integrations/polar/__test__/fixtures/polar-organisation"
-import { POLAR_DISCOUNT_METADATA } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
 import { LICENSE_TEST_REGIONAL_BANDS } from "~/src/modules/license/__test__/fixtures/polar-product"
-import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
 import { omit } from "~/src/lib/collections/omit"
 import { polarDiscount } from "~/src/lib/testing/lib/polar"
@@ -26,11 +26,6 @@ beforeEach(() => {
   fetchMock.mockReset()
   vi.stubGlobal("fetch", fetchMock)
   vi.spyOn(Date, "now").mockReturnValue(NOW)
-})
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-  vi.restoreAllMocks()
 })
 
 const label = ({ id, name }: models.Discount): string => `The regional discount ${name} (${id})`
@@ -45,7 +40,7 @@ describe("verifyPolar on the regional discounts", () => {
     })
     serve({ organisation: { discounts: [...REGIONAL_DISCOUNTS, launch] } })
 
-    await expect(verify({ environment: ENVIRONMENT.PREVIEW })).resolves.toContain("the regional discounts")
+    await expect(verify({ environment: ENVIRONMENT.NAME.PREVIEW })).resolves.toContain("the regional discounts")
   })
 
   it("reports a regional discount that takes a fixed amount off", async () => {
@@ -68,7 +63,7 @@ describe("verifyPolar on the regional discounts", () => {
       ...shared,
       amount: 500,
       amounts: { usd: 500 },
-      currency: "usd",
+      currency: POLAR.PRICE.CURRENCY,
       metadata: present(first?.metadata),
       type: "fixed",
     }
@@ -77,7 +72,7 @@ describe("verifyPolar on the regional discounts", () => {
       organisation: { discounts: [fixedOnly, ...others] },
       problems: [
         `${label(fixedOnly)} takes a fixed amount off; a regional discount takes a percentage.`,
-        `No regional discount takes 20% off for ${band.countries.join(", ")}, the PPP_TIERS band the licence checkout charges.`,
+        `No regional discount takes 20% off for ${band.countries.join(", ")}, the LICENSE.PPP.TIERS band the licence checkout charges.`,
       ],
     })
   })
@@ -89,7 +84,7 @@ describe("verifyPolar on the regional discounts", () => {
     await expectPreviewProblems({
       organisation: { discounts: [...REGIONAL_DISCOUNTS, typo] },
       problems: [
-        `${label(typo)} lists XX in ${POLAR_DISCOUNT_METADATA.REGIONAL_COUNTRIES}, which are not ISO 3166-1 alpha-2 country codes.`,
+        `${label(typo)} lists XX in ${POLAR.DISCOUNT.METADATA.REGIONAL_COUNTRIES}, which are not ISO 3166-1 alpha-2 country codes.`,
         `PL is in 2 regional discounts (${label(present(poland))}, ${label(typo)}); keep it in one.`,
       ],
     })
@@ -97,9 +92,9 @@ describe("verifyPolar on the regional discounts", () => {
 
   it("reports a regional discount that leaves out a tier, which would then show no regional price", async () => {
     const core = {
-      id: PRODUCT_IDS[LICENSE_TIER.CORE],
-      name: LICENSE_TIER.CORE,
-      price: { amount: 24_900, currency: "usd" },
+      id: PRODUCT_IDS[LICENSE.TIER.CORE],
+      name: LICENSE.TIER.CORE,
+      price: { amount: 24_900, currency: POLAR.PRICE.CURRENCY },
       recurringInterval: null,
     }
     const narrow = {
@@ -113,7 +108,7 @@ describe("verifyPolar on the regional discounts", () => {
     await expectPreviewProblems({
       organisation: { discounts: [...REGIONAL_DISCOUNTS.slice(0, -1), narrow] },
       problems: [
-        `${label(narrow)} does not apply to ${PRODUCT_IDS[LICENSE_TIER.COMPLETE]}, ${PRODUCT_IDS[LICENSE_TIER.AGENCY]}, so that tier would show no regional price.`,
+        `${label(narrow)} does not apply to ${PRODUCT_IDS[LICENSE.TIER.COMPLETE]}, ${PRODUCT_IDS[LICENSE.TIER.AGENCY]}, so that tier would show no regional price.`,
       ],
     })
   })
@@ -122,7 +117,7 @@ describe("verifyPolar on the regional discounts", () => {
     await expectPreviewProblems({
       organisation: { discounts: REGIONAL_DISCOUNTS.slice(0, -1) },
       problems: [
-        `No regional discount takes 50% off for ${poorest.countries.join(", ")}, the PPP_TIERS band the licence checkout charges.`,
+        `No regional discount takes 50% off for ${poorest.countries.join(", ")}, the LICENSE.PPP.TIERS band the licence checkout charges.`,
       ],
     })
   })

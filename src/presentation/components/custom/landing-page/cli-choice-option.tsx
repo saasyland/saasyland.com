@@ -5,7 +5,9 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { type CliOptionState, cliComingMarkId } from "~/src/lib/cli/cli-configurator"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+
+import type { cliOptionState } from "~/src/lib/cli/cli-configurator"
 
 import { ToggleGroupItem } from "~/src/presentation/components/shadcn/toggle-group"
 
@@ -13,14 +15,12 @@ import { IconUse } from "~/src/presentation/components/custom/icons/icon-use"
 
 interface CliChoiceOptionProps {
   readonly choiceId: string
-  readonly comingId: string
   readonly option: Stack["option"]
-  readonly state: CliOptionState
+  readonly state: ReturnType<typeof cliOptionState>
 }
 
 export const CliChoiceOption = ({
   choiceId,
-  comingId,
   option,
   state: { describedBy, isComing, isDisabled, isRuledOut },
 }: CliChoiceOptionProps): JSX.Element => {
@@ -34,10 +34,10 @@ export const CliChoiceOption = ({
       )}
       id={option.id}
       isDisabled={isDisabled}
-      {...(describedBy !== "" && { "aria-describedby": describedBy })}
+      {...(Boolean(describedBy) && { "aria-describedby": describedBy })}
     >
       {t(`${choiceId}.options.${option.id}`)}
-      {isComing && <IconUse className="size-2.5 shrink-0" symbolId={cliComingMarkId(comingId)} />}
+      {isComing && <IconUse className="size-2.5 shrink-0" symbolId={ELEMENT_IDS.CLI_COMING_MARK} />}
     </ToggleGroupItem>
   )
 }

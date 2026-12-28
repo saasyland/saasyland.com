@@ -79,12 +79,12 @@
     "create": "Створити код",
     "created": "Код {code} створено в Polar",
     "validations": {
-      "amountTooLow": "Укажіть суму щонайменше {min}.",
-      "codeFormat": "Код має містити від {min, number} до {max, number} літер і цифр без пробілів.",
+      "amountTooLow": "Укажіть суму щонайменше {minimumAmount}.",
+      "codeFormat": "Код має містити від {codeMinLength, number} до {codeMaxLength, number} літер і цифр без пробілів.",
       "codeTaken": "Цей код уже використовує інша знижка.",
       "countInvalid": "Укажіть ціле число, більше за нуль.",
       "nameRequired": "Дайте знижці назву.",
-      "percentRange": "Укажіть ціле число від {min, number} до {max, number}."
+      "percentRange": "Укажіть ціле число від {percentMin, number} до {percentMax, number}."
     }
   },
   "delete": {

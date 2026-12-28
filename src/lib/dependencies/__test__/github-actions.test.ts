@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import process from "node:process"
-import { describe, expect, it, onTestFinished, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
+
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import type { Dependencies } from "~/src/modules/_core/types/dependencies"
 
 import {
-  type ActionRelease,
-  type LatestRelease,
   actionReferences,
   latestRelease,
   outdatedActions,
@@ -14,7 +15,7 @@ import {
   releaseFromTags,
   updateActions,
 } from "~/src/lib/dependencies/github-actions"
-import { SYSTEM_EXECUTABLE, runCommand, systemExecutable } from "~/src/lib/programs/executables"
+import { runCommand, systemExecutable } from "~/src/lib/programs/executables"
 import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
 import { present } from "~/src/lib/testing/lib/present"
 
@@ -28,8 +29,8 @@ const OLDER_COMMIT = "5".repeat(40)
 const WORKFLOW = ".github/workflows/ci.yml"
 const SETUP_ACTION = ".github/actions/setup/action.yml"
 
-const CHECKOUT_RELEASE: ActionRelease = { commit: NEW_COMMIT, version: "v7.0.1" }
-const SETUP_BUN_RELEASE: ActionRelease = { commit: OLD_COMMIT, version: "v2.2.0" }
+const CHECKOUT_RELEASE: Dependencies["actionRelease"] = { commit: NEW_COMMIT, version: "v7.0.1" }
+const SETUP_BUN_RELEASE: Dependencies["actionRelease"] = { commit: OLD_COMMIT, version: "v2.2.0" }
 const RELEASES = new Map([
   [CHECKOUT, CHECKOUT_RELEASE],
   [SETUP_BUN, SETUP_BUN_RELEASE],
@@ -54,13 +55,13 @@ const SETUP = `runs:\n  steps:\n    - uses: ${SETUP_BUN}@${OLD_COMMIT} # v2.2.0\
 const repository = (checkout: string): string =>
   createContentDirectory({ "README.md": `uses: ${CHECKOUT}@v1\n`, [SETUP_ACTION]: SETUP, [WORKFLOW]: workflow(checkout) })
 
-const latestOf = vi.fn<LatestRelease>((name) => {
+const latestOf = vi.fn<Dependencies["latestRelease"]>((name) => {
   const release = present(RELEASES.get(name))
 
   return release
 })
 
-describe("referencesIn", () => {
+describe(referencesIn, () => {
   it("reads each other repository's action with its ref and tag, and skips local actions", () => {
     expect(referencesIn({ file: WORKFLOW, source: workflow(`${CHECKOUT}@${OLD_COMMIT} # v7.0.0`) })).toStrictEqual([
       { action: CHECKOUT, file: WORKFLOW, ref: OLD_COMMIT, repository: CHECKOUT, tag: "v7.0.0" },
@@ -69,13 +70,13 @@ describe("referencesIn", () => {
   })
 })
 
-describe("actionReferences", () => {
+describe(actionReferences, () => {
   it("reads the workflows and the composite actions, and nothing else", () => {
     expect(actionReferences(repository(`${CHECKOUT}@v7`)).map(({ file }) => file)).toStrictEqual([SETUP_ACTION, WORKFLOW, WORKFLOW])
   })
 })
 
-describe("releaseFromTags", () => {
+describe(releaseFromTags, () => {
   const tags = [
     `${OLDER_COMMIT}\trefs/tags/v6.9.0`,
     `${TAG_OBJECT}\trefs/tags/v7.0.1`,
@@ -103,7 +104,7 @@ const git = ({ args, cwd }: { readonly args: readonly string[]; readonly cwd: st
   const { status } = runCommand({
     args: ["-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", ...args],
     capture: true,
-    command: systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }),
+    command: systemExecutable({ name: PROGRAMS.SYSTEM.GIT }),
     cwd,
     env: { ...process.env, ...GIT_ISOLATION },
   })
@@ -111,7 +112,7 @@ const git = ({ args, cwd }: { readonly args: readonly string[]; readonly cwd: st
   expect(status).toBe(0)
 }
 
-describe("latestRelease", () => {
+describe(latestRelease, () => {
   it("asks git for the tags of the action's GitHub repository and takes its newest release", () => {
     const root = createContentDirectory({ "owner/action.git/README.md": "action\n" })
     const action = join(root, "owner/action.git")
@@ -126,13 +127,10 @@ describe("latestRelease", () => {
     vi.stubEnv("GIT_CONFIG_COUNT", "1")
     vi.stubEnv("GIT_CONFIG_KEY_0", `url.${root}/.insteadOf`)
     vi.stubEnv("GIT_CONFIG_VALUE_0", "https://github.com/")
-    onTestFinished(() => {
-      vi.unstubAllEnvs()
-    })
     const head = runCommand({
       args: ["rev-parse", "HEAD"],
       capture: true,
-      command: systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }),
+      command: systemExecutable({ name: PROGRAMS.SYSTEM.GIT }),
       cwd: action,
     })
 
@@ -141,7 +139,7 @@ describe("latestRelease", () => {
   })
 })
 
-describe("pinActions", () => {
+describe(pinActions, () => {
   it("rewrites the commit and the tag of every action it has a release for", () => {
     expect(pinActions({ releases: RELEASES, source: `  - uses: ${CHECKOUT}@v7\n  - uses: other/action@v1\n` })).toBe(
       `  - uses: ${CHECKOUT}@${NEW_COMMIT} # v7.0.1\n  - uses: other/action@v1\n`,
@@ -149,7 +147,7 @@ describe("pinActions", () => {
   })
 })
 
-describe("outdatedActions", () => {
+describe(outdatedActions, () => {
   it("names each repository whose pin is not its latest release, once", () => {
     expect(outdatedActions({ latestOf, root: repository(`${CHECKOUT}@${OLD_COMMIT} # v7.0.0`) })).toStrictEqual([
       { from: "v7.0.0", name: CHECKOUT, to: "v7.0.1" },
@@ -163,7 +161,7 @@ describe("outdatedActions", () => {
   })
 })
 
-describe("updateActions", () => {
+describe(updateActions, () => {
   it("pins every action to its latest release and leaves the files already current untouched", () => {
     const root = repository(`${CHECKOUT}@v7`)
 

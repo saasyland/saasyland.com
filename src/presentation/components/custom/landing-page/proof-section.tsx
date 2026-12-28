@@ -1,11 +1,13 @@
 import type { JSX } from "react"
 
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
-import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { LANDING } from "~/src/modules/_core/constants/landing"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
-import { AUTH_COST_PER_USER } from "~/src/data/marketing"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
 import { HighlightItem } from "~/src/presentation/components/custom/highlight/highlight-item"
@@ -15,9 +17,12 @@ const FACT_KEYS = ["coverage", "tests", "languages", "components", "mau", "stars
 
 export const ProofSection = (): JSX.Element => {
   const t = useTranslations("pages.landing.proof")
-  const format = useFormatter()
+  const format = useFormat()
 
-  const values = { ...REPOSITORY_FACTS, authCost: format.number(AUTH_COST_PER_USER, CURRENCY_FORMAT) }
+  const values = {
+    ...REPOSITORY_FACTS,
+    authCost: format.currency({ amount: LANDING.AUTH_COST_PER_USER, format: I18N.FORMATS.number.price }),
+  }
 
   return (
     <section className="relative border-t border-border">

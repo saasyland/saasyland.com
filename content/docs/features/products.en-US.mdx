@@ -5,7 +5,7 @@ metaTitle: "Products: the admin's Polar product list"
 metaDescription: "The admin's products, read from Polar and changed through it: create, edit and archive them, with prices, licence keys, status, sales and revenue."
 ---
 
-This page describes saasyland.com's own billing. Billing in a generated project is `BILLING_GENERATION` in `src/data/marketing.ts`, <RepositoryFact name="billingGeneration" /> today.
+This page describes saasyland.com's own billing. Billing in a generated project is `CLI.BILLING_GENERATION` in `src/modules/_core/constants/cli.ts`, <RepositoryFact name="billingGeneration" /> today.
 
 ## The catalogue in Polar
 
@@ -17,8 +17,8 @@ For each product it returns:
 - its prices that are not archived: a fixed price in the currency's major units, converted with `fromMinorUnits`; a pay-what-you-want price with its minimum; or, for a seat-based, unit-based or metered price, the pricing model and the currency;
 - the billing period of a subscription, from the product's `recurring_interval` and `recurring_interval_count`;
 - the activation limit of each licence-key benefit, or no limit;
-- its status, from `POLAR_PRODUCT_STATUSES` in `src/integrations/polar/polar.constants.ts`: archived for an archived product, otherwise its visibility, public, private or draft;
-- the link to the product in the Polar dashboard, which `polarDashboardUrl` builds from `POLAR_DASHBOARD_HOSTS` for `POLAR_SERVER` and `POLAR_ORGANIZATION_SLUG`.
+- its status, from `POLAR.PRODUCT.STATUSES` in `src/integrations/polar/polar.constants.ts`: archived for an archived product, otherwise its visibility, public, private or draft;
+- the link to the product in the Polar dashboard, which `polarDashboardUrl` builds from `POLAR_DASHBOARD_HOSTS` for `POLAR_SERVER` and `POLAR.ORGANIZATION_SLUG`.
 
 When Polar refuses or fails the request, `getPolarProducts` logs the error and answers with no products and `READ_OUTCOME.UNAVAILABLE`. The page then says that Polar did not send the products and names the scope to check.
 
@@ -50,13 +50,13 @@ The columns are the product with its description, its prices with the billing pe
 
 ## Creating, editing and archiving
 
-The page changes products in Polar through three server functions in `src/integrations/polar/polar.products.ts`, which validate their input with `polarProductZodSchemas` and need the `products:write` scope on `POLAR_ACCESS_TOKEN`:
+The page changes products in Polar through three server functions in `src/integrations/polar/polar.products.ts`, which validate their input with `polarZodSchemas` and need the `products:write` scope on `POLAR_ACCESS_TOKEN`:
 
-- `createPolarProduct` (`product: ["create"]`), behind **New product** in the page header, creates a product with its name, description and status, public, private or draft, and one fixed price in `DEFAULT_CURRENCY_CODE`, paid once. A price below Polar's minimum, `POLAR_MINIMUM_PRICE_AMOUNT` in minor units, is refused before it reaches Polar.
+- `createPolarProduct` (`product: ["create"]`), behind **New product** in the page header, creates a product with its name, description and status, public, private or draft, and one fixed price in `DEFAULT_CURRENCY.CODE`, paid once. A price below Polar's minimum, `POLAR.PRICE.MINIMUM_AMOUNT` in minor units, is refused before it reaches Polar.
 - `updatePolarProduct` (`product: ["update"]`), behind **Edit** in each row's menu, saves the name, the description and the status.
 - `archivePolarProduct` (`product: ["delete"]`), behind **Archive** and **Restore** in the menu, archives a product after a confirmation, so that nobody can buy it any more, or restores it with the status it had. Polar keeps an archived product with its orders, subscriptions and licence keys.
 
-A name needs at least `POLAR_PRODUCT_NAME_MIN_LENGTH` characters and a description cannot be empty. The products the pricing page sells, those `hasOwnCheckout` in `src/modules/order/order.checkout.ts` recognises, keep their status: the form shows it without letting it change, their menu has no **Archive**, and the server functions answer `FORBIDDEN`. A product Polar no longer has answers `NOT_FOUND`. After each change the page refetches `polarProductsQuery`.
+A name needs at least `POLAR.PRODUCT.NAME_MIN_LENGTH` characters and a description cannot be empty. The products the pricing page sells, those `hasOwnCheckout` in `src/modules/order/order.checkout.ts` recognises, keep their status: the form shows it without letting it change, their menu has no **Archive**, and the server functions answer `FORBIDDEN`. A product Polar no longer has answers `NOT_FOUND`. After each change the page refetches `polarProductsQuery`.
 
 Recurring prices, other currencies, benefits such as licence keys, and images are set in the Polar dashboard, which each row links to.
 
@@ -64,8 +64,8 @@ Recurring prices, other currencies, benefits such as licence keys, and images ar
 
 `/admin/discounts` (`src/routes/admin.discounts.index.tsx`) lists the discount codes of the Polar organisation, creates them and deletes them, through three server functions in `src/integrations/polar/polar.discounts.ts` that need the `discounts:write` scope on `POLAR_ACCESS_TOKEN`:
 
-- `getPolarDiscounts` (`product: ["read"]`) reads the organisation's discounts and keeps those with a code; a discount without one, which only the API applies, is not a code. Each row shows what the code takes off (a percentage, or a fixed amount in each currency), the payments it applies to (the first, every one, or a number of months of a subscription), how often it was used out of its limit, its last day and its status: active, scheduled before its start, used up at its limit, or expired after its end, from `POLAR_DISCOUNT_STATUS` in `src/integrations/polar/polar.constants.ts`. When Polar refuses or fails, the page says so and names the scope to check.
-- `createPolarDiscount` (`product: ["create"]`), behind **New discount code**, creates a code with a name, the code itself, a whole percentage or a fixed amount in `DEFAULT_CURRENCY_CODE`, the payments it applies to, and optionally a use limit and a last day, which ends at midnight in the admin's time zone. `polarDiscountZodSchemas.createDiscount` checks the code against Polar's rules, `POLAR_DISCOUNT_CODE_MIN_LENGTH` to `POLAR_DISCOUNT_CODE_MAX_LENGTH` letters and digits, and the form refuses a code another discount already uses.
+- `getPolarDiscounts` (`product: ["read"]`) reads the organisation's discounts and keeps those with a code; a discount without one, which only the API applies, is not a code. Each row shows what the code takes off (a percentage, or a fixed amount in each currency), the payments it applies to (the first, every one, or a number of months of a subscription), how often it was used out of its limit, its last day and its status: active, scheduled before its start, used up at its limit, or expired after its end, from `POLAR.DISCOUNT.STATUS` in `src/integrations/polar/polar.constants.ts`. When Polar refuses or fails, the page says so and names the scope to check.
+- `createPolarDiscount` (`product: ["create"]`), behind **New discount code**, creates a code with a name, the code itself, a whole percentage or a fixed amount in `DEFAULT_CURRENCY.CODE`, the payments it applies to, and optionally a use limit and a last day, which ends at midnight in the admin's time zone. `polarZodSchemas.createDiscount` checks the code against Polar's rules, `POLAR.DISCOUNT.CODE_MIN_LENGTH` to `POLAR.DISCOUNT.CODE_MAX_LENGTH` letters and digits, and the form refuses a code another discount already uses.
 - `deletePolarDiscount` (`product: ["delete"]`), behind **Delete** in each row's menu, deletes a code after a confirmation; orders that used it keep their discount.
 
 A code applies to every product whose checkout accepts codes. `createCheckout` lets buyers enter one unless the caller turns codes off. The licence's checkout accepts codes only at the full tier price and turns them off for a regional or an upgrade price, which already lowers what the buyer pays ([Licences](/docs/features/licences#checkout)). Products a code is limited to and a start date are set in the Polar dashboard.

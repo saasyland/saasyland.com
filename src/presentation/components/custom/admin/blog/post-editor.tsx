@@ -4,12 +4,13 @@ import { getRouteApi, linkOptions } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { usePostEditorForm } from "~/src/hooks/use-post-editor-form"
+import type { Blog } from "~/src/modules/_core/types/blog"
+
+import { usePostEditorForm } from "~/src/hooks/admin/use-post-editor-form"
 
 import { postUrl } from "~/src/lib/blog/blog-link"
-import type { EditablePost } from "~/src/lib/blog/post-publish"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
@@ -27,7 +28,7 @@ import { ROUTES } from "~/src/routes"
 const route = getRouteApi("/admin/blog/$slug")
 
 interface PostEditorProps {
-  readonly post: EditablePost
+  readonly post: Blog["editablePost"]
   readonly today: string
 }
 
@@ -62,12 +63,12 @@ export const PostEditor = ({ post, today }: PostEditorProps): JSX.Element => {
         }
         back={{ label: t("back"), link: linkOptions({ to: ROUTES.ADMIN.BLOG }) }}
         description={postUrl(slug)}
-        title={title.trim() === "" ? t("newTitle") : title}
+        title={title.trim().length === 0 ? t("newTitle") : title}
       />
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <PostContent form={form} languages={languages} published={published} />
         <div className="flex flex-col gap-6">
-          <PostPublishStatus hasDraft={head !== ""} />
+          <PostPublishStatus hasDraft={Boolean(head)} />
           <PostDetails form={form} languages={languages} />
         </div>
       </div>

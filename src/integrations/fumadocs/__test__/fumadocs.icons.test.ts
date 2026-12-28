@@ -1,17 +1,16 @@
 import { globSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
-import * as zod from "zod"
 
 import { DOCS_ICONS, docsIcon } from "~/src/integrations/fumadocs/fumadocs.icons"
 
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
+
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
-const metaSchema = zod.object({ icon: zod.string().optional() })
-
 const META_ICONS = new Set(
-  globSync("content/docs/**/meta.*.json")
-    .map((file) => metaSchema.parse(JSON.parse(readFileSync(file, "utf8"))).icon)
-    .filter((icon) => icon !== undefined),
+  globSync("content/docs/**/meta.*.json").flatMap(
+    (file) => testingZodSchemas.docsMeta.parse(JSON.parse(readFileSync(file, "utf8"))).icon ?? [],
+  ),
 )
 
 describe("docs icons", () => {

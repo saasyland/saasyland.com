@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { usePendingLicenseView } from "~/src/hooks/use-pending-license-view"
+import { usePendingLicenseView } from "~/src/hooks/license/use-pending-license-view"
 
 import { Card, CardContent, CardFooter } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"

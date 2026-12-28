@@ -1,20 +1,20 @@
 import { type JSX, useId, useState } from "react"
 
 import { FileVideo } from "lucide-react"
-import { DropZone, FileTrigger, isFileDropItem } from "react-aria-components"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { type DropItem, DropZone, FileTrigger, isFileDropItem } from "react-aria-components"
+import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 import { fieldErrorMessage } from "~/src/integrations/tanstack-form/form.fields"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { DROP_OPERATION } from "~/src/modules/_core/constants/drag-and-drop"
-import { COURSE_VALIDATION_PARAMS } from "~/src/modules/course/course.constants"
-import {
-  VIDEO_UPLOAD_ACCEPTED_TYPES,
-  VIDEO_UPLOAD_FORMAT_NAMES,
-  VIDEO_UPLOAD_MAX_GIGABYTES,
-} from "~/src/modules/video-upload/video-upload.constants"
+import { DRAG_AND_DROP } from "~/src/modules/_core/constants/drag-and-drop"
+import { COURSE } from "~/src/modules/course/course.constants"
+import { VIDEO_UPLOAD } from "~/src/modules/video-upload/video-upload.constants"
 import { videoUploadZodSchemas } from "~/src/modules/video-upload/video-upload.zod"
+
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { chosenFile } from "~/src/lib/files/chosen-file"
 
@@ -30,17 +30,25 @@ interface VideoDropZoneProps {
 
 export const VideoDropZone = ({ isCompact = false, label, onFile }: VideoDropZoneProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.lessonEditor.video.drop")
-  const format = useFormatter()
+  const format = useFormat()
   const errorId = useId()
-  const [error, setError] = useState("")
+  const [error, setError] = useState<string>()
 
-  const types = format.list(VIDEO_UPLOAD_FORMAT_NAMES, { type: "disjunction" })
+  const types = format.list(VIDEO_UPLOAD.FORMAT_NAMES, I18N.FORMATS.list.disjunction)
 
   const choose = (file: File): void => {
     const parsed = videoUploadZodSchemas.videoFile.safeParse({ fileName: file.name, sizeBytes: file.size })
     setError(fieldErrorMessage(parsed.error?.issues ?? []))
     if (parsed.success) {
       onFile(file)
+    }
+  }
+
+  const drop = async (items: readonly DropItem[]): Promise<void> => {
+    const file = await items.find((item) => isFileDropItem(item))?.getFile()
+
+    if (file) {
+      choose(file)
     }
   }
 
@@ -56,10 +64,9 @@ export const VideoDropZone = ({ isCompact = false, label, onFile }: VideoDropZon
           { "border-destructive": Boolean(error) },
         )}
         data-slot="video-drop-zone"
-        getDropOperation={() => DROP_OPERATION.COPY}
-        onDrop={(event) => {
-          const item = event.items.find((entry) => isFileDropItem(entry))
-          void item?.getFile().then(choose)
+        getDropOperation={() => DRAG_AND_DROP.OPERATION.COPY}
+        onDrop={({ items }) => {
+          void drop(items)
         }}
       >
         {({ isDropTarget }) => (
@@ -79,7 +86,7 @@ export const VideoDropZone = ({ isCompact = false, label, onFile }: VideoDropZon
               {isDropTarget ? t("release") : t("title")}
             </p>
             <FileTrigger
-              acceptedFileTypes={VIDEO_UPLOAD_ACCEPTED_TYPES}
+              acceptedFileTypes={VIDEO_UPLOAD.ACCEPTED_TYPES}
               onSelect={(files) => {
                 const file = chosenFile(files)
                 if (file) {
@@ -92,17 +99,12 @@ export const VideoDropZone = ({ isCompact = false, label, onFile }: VideoDropZon
               </Button>
             </FileTrigger>
             <p className={cn("text-spec text-pretty text-muted-foreground", { "basis-full": isCompact, "max-w-[44ch]": !isCompact })}>
-              {t("hint", { max: VIDEO_UPLOAD_MAX_GIGABYTES, types })}
+              {t("hint", { max: VIDEO_UPLOAD.MAX_GIGABYTES, types })}
             </p>
           </>
         )}
       </DropZone>
-      <ValidationFieldError
-        id={errorId}
-        message={error}
-        namespace="course.validations"
-        params={{ ...COURSE_VALIDATION_PARAMS, videoTypeUnsupported: { types } }}
-      />
+      <ValidationFieldError id={errorId} message={error} namespace={NAMESPACES.COURSE.VALIDATIONS} values={{ ...COURSE.LIMITS, types }} />
     </div>
   )
 }

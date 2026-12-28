@@ -9,9 +9,7 @@ import { executeMutation } from "~/src/lib/testing/lib/query"
 const HEADERS = new Headers()
 const RESET_TOKEN = "reset-token"
 
-type AuthApi = typeof auth.api
-
-const resetPasswordMock = vi.hoisted(() => vi.fn<AuthApi["resetPassword"]>())
+const resetPasswordMock = vi.hoisted(() => vi.fn<(typeof auth.api)["resetPassword"]>())
 
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
@@ -19,7 +17,7 @@ vi.mock(import("@tanstack/react-start/server"), () => ({
   getRequest: vi.fn<() => Request>(() => new Request("http://127.0.0.1:3000/", { headers: HEADERS })),
 }))
 
-describe("reset-password", () => {
+describe("resetPassword", () => {
   it("calls auth.api.resetPassword with the token and new password", async () => {
     resetPasswordMock.mockReset()
     vi.spyOn(auth.api, "resetPassword").mockImplementation(resetPasswordMock)

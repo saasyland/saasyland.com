@@ -6,8 +6,8 @@ import { lte } from "drizzle-orm"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polarCustomerAccount } from "~/src/integrations/polar/polar.customers"
 
-import { polarOrderAmounts, polarOrderTerms } from "~/src/modules/order/order.polar"
 import { order } from "~/src/modules/order/order.schema"
+import { polarOrderAmounts, polarOrderTerms } from "~/src/modules/order/order.utils"
 
 export const recordOrder = async (polarOrder: models.Order): Promise<void> => {
   const copy = {

@@ -2,9 +2,12 @@ import type { JSX } from "react"
 
 import { useLocation } from "@tanstack/react-router"
 
-import { authSearchSchema } from "~/src/integrations/better-auth/auth.zod"
+import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 
-import { type SignUpIntroKey, signUpIntroFor } from "~/src/lib/account/sign-up-intro"
+import { ACCOUNT } from "~/src/modules/account/account.constants"
+import type { Account } from "~/src/modules/account/account.types"
+
+import { signUpIntroFor } from "~/src/lib/account/sign-up-intro"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
@@ -12,12 +15,12 @@ import { SignUpOrderSummaryPending } from "~/src/presentation/components/custom/
 
 type IntroPendingComponent = () => JSX.Element
 
-const INTROS_PENDING: Readonly<Record<SignUpIntroKey, IntroPendingComponent>> = {
-  orderSummary: SignUpOrderSummaryPending,
+const INTROS_PENDING: Readonly<Record<Account["signUpIntro"], IntroPendingComponent>> = {
+  [ACCOUNT.SIGN_UP_INTRO.ORDER_SUMMARY]: SignUpOrderSummaryPending,
 }
 
 export const SignUpIntroPending = (): JSX.Element => {
-  const redirect = useLocation({ select: (location) => authSearchSchema.parse(location.search).redirect })
+  const redirect = useLocation({ select: (location) => authZodSchemas.authSearch.parse(location.search).redirect })
 
   const intro = signUpIntroFor(redirect)
 

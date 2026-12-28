@@ -24,7 +24,7 @@ O desenvolvimento e o preview podem compartilhar uma organização no sandbox da
 
 | Serviço    | O que configurar                                                                            | Onde vai o valor                                | Explicado em                                                                     |
 | ---------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------- |
-| Cloudflare | Uma conta com o domínio, um banco de dados D1, um namespace KV e os buckets do R2           | Os IDs em `cloudflare.config.ts`                | [Deploy de um preview](/docs/getting-started/deploy-preview#provision-resources) |
+| Cloudflare | Uma conta com o domínio, um banco de dados D1, um namespace KV e os buckets do R2           | Os IDs em `WORKERS.RESOURCES`                   | [Deploy de um preview](/docs/getting-started/deploy-preview#provision-resources) |
 | Polar      | Um webhook para o host implantado, e esse host na lista dos que podem incorporar o checkout | `POLAR_WEBHOOK_SECRET`                          | [Configuração da Polar](/docs/getting-started/polar-setup#webhook)               |
 | GitHub     | Os ambientes `Preview` e `Production`, cada um com um token de API da Cloudflare            | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | [Deploys e releases](/docs/testing/deployments#deployments)                      |
 | GitHub     | O ruleset da `main`, com a fila de mesclagem e as verificações obrigatórias                 | As configurações do repositório                 | [A CI e a fila de mesclagem](/docs/testing/ci)                                   |
@@ -45,7 +45,7 @@ O site funciona sem estes serviços.
 
 1. Defina o domínio e o nome em `src/presentation/branding/index.ts` ([Aplicar a sua marca](/docs/getting-started/rebrand)). Deles saem os endereços que os próximos passos registram.
 2. Copie o `.env.example` para `.env.<environment>` e preencha `AUTH_SECRET`.
-3. Crie os recursos da Cloudflare e coloque os IDs deles em `cloudflare.config.ts`.
+3. Crie os recursos da Cloudflare e coloque os IDs deles em `WORKERS.RESOURCES`, em `src/integrations/cloudflare-workers/workers.constants.ts`.
 4. Verifique o domínio de envio no Resend.
 5. Crie os clientes de login com `auth:setup` ([Configurar os provedores de login](/docs/guides/sign-in-providers)).
 6. Configure a Polar e execute `bun run polar:verify:<environment>` até a verificação passar.

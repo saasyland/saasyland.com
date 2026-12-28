@@ -8,26 +8,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import type { openCheckoutOverlay } from "~/src/integrations/polar/polar.checkout-overlay"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { PolarCheckoutButton } from "~/src/presentation/components/custom/billing/polar-checkout-button"
 
 import checkoutButtonMessages from "~/messages/en-US/components.custom.checkout-button.json"
 import errorsMessages from "~/messages/en-US/errors.json"
 import { ROUTES } from "~/src/routes"
-
-interface StartedCheckout {
-  readonly checkoutId: string
-  readonly url: string
-}
-
-interface OfferInput {
-  readonly locale: string
-  readonly offer: string
-  readonly returnPath: string
-}
 
 const CHECKOUT_ID = "4b1f1a63-6d4e-4c3f-9d8e-2f6a0b7c9d10"
 const CHECKOUT_URL = "#polar-checkout"
@@ -38,7 +28,14 @@ const BUY_TEAM = "Subscribe to the team plan"
 const OFFER_PATH = `${ROUTES.APP.INDEX}?plan=team`
 const CHECKOUT_KEY = ["test", "startCheckout"]
 
-const checkoutMock = vi.hoisted(() => vi.fn<(input: OfferInput) => Promise<StartedCheckout>>())
+const checkoutMock = vi.hoisted(() =>
+  vi.fn<
+    (input: { readonly locale: I18n["locale"]; readonly offer: string; readonly returnPath: string }) => Promise<{
+      readonly checkoutId: string
+      readonly url: string
+    }>
+  >(),
+)
 const paidMock = vi.hoisted(() => vi.fn<(checkoutId: string) => void>())
 const overlayMock = vi.hoisted(() => vi.fn<typeof openCheckoutOverlay>())
 
@@ -59,7 +56,12 @@ const renderOffer = async () => {
   renderWithRouter({
     router,
     ui: (
-      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
+      <IntlProvider
+        formats={I18N.FORMATS}
+        locale={I18N.SUPPORTED_LOCALE.EN_US}
+        messages={getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)}
+        timeZone={I18N.DEFAULT_TIMEZONE}
+      >
         <OfferButton offer={STARTER}>{BUY_STARTER}</OfferButton>
         <OfferButton offer={TEAM}>{BUY_TEAM}</OfferButton>
       </IntlProvider>
@@ -85,7 +87,6 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  vi.restoreAllMocks()
   globalThis.history.replaceState({}, "", "/")
 })
 
@@ -93,7 +94,10 @@ describe("starting a feature's Polar checkout", () => {
   it("adds the page's language and address to the feature's input and opens Polar's checkout over the page", async () => {
     await pressBuy()
 
-    expect(checkoutMock).toHaveBeenCalledExactlyOnceWith({ locale: "en-US", offer: STARTER, returnPath: OFFER_PATH }, expect.anything())
+    expect(checkoutMock).toHaveBeenCalledExactlyOnceWith(
+      { locale: I18N.SUPPORTED_LOCALE.EN_US, offer: STARTER, returnPath: OFFER_PATH },
+      expect.anything(),
+    )
 
     await waitFor(() => {
       expect(overlayMock).toHaveBeenCalledExactlyOnceWith(

@@ -1,26 +1,9 @@
 import { v5 } from "uuid"
 
-import { ROLE_CODES, type Role } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
-import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
-
-export type DemoSeed = (now: number) => Promise<string>
-
-interface DemoPersonFacts {
-  readonly daysAgo: number
-  readonly isVerified?: boolean
-  readonly name: string
-  readonly role?: Role
-}
-
-export interface DemoPerson {
-  readonly daysAgo: number
-  readonly email: string
-  readonly id: string
-  readonly isVerified: boolean
-  readonly name: string
-  readonly role: Role
-}
+import { TIME } from "~/src/modules/_core/constants/time"
+import type { User } from "~/src/modules/user/user.types"
 
 export const DEMO_TEST_PATH = "/__test/demo"
 
@@ -37,20 +20,25 @@ const SPACES = /\s+/u
 export const demoId = (name: string): string => v5(name, DEMO_ID_NAMESPACE)
 
 export const daysBefore = ({ days, now }: { readonly days: number; readonly now: number }): Date =>
-  new Date(now - days * MILLISECONDS_PER_DAY)
+  new Date(now - days * TIME.MILLISECONDS_PER_DAY)
 
 export const demoEmail = (name: string): string =>
   `${name.normalize("NFD").replaceAll(MARKS, "").toLowerCase().replaceAll(NOT_A_NAME_LETTER, "").trim().split(SPACES).join(".")}@${DEMO_EMAIL_DOMAIN}`
 
-const person = ({ daysAgo, isVerified = true, name, role = ROLE_CODES.CUSTOMER }: DemoPersonFacts): DemoPerson => {
+const person = ({
+  daysAgo,
+  emailVerified = true,
+  name,
+  role = AUTH.ROLE.CUSTOMER,
+}: Pick<User["insert"], "emailVerified" | "name" | "role"> & { readonly daysAgo: number }) => {
   const email = demoEmail(name)
 
-  return { daysAgo, email, id: demoId(email), isVerified, name, role }
+  return { daysAgo, email, emailVerified, id: demoId(email), name, role }
 }
 
 export const DEMO_PEOPLE = {
   AISHA_OKAFOR: person({ daysAgo: 45, name: "Aisha Okafor" }),
-  ALEX_MORGAN: person({ daysAgo: 56, name: "Alex Morgan", role: ROLE_CODES.ADMIN }),
+  ALEX_MORGAN: person({ daysAgo: 56, name: "Alex Morgan", role: AUTH.ROLE.ADMIN }),
   AMARA_MENSAH: person({ daysAgo: 15, name: "Amara Mensah" }),
   ARJUN_MEHTA: person({ daysAgo: 8, name: "Arjun Mehta" }),
   CAMILLE_DUBOIS: person({ daysAgo: 33, name: "Camille Dubois" }),
@@ -59,7 +47,7 @@ export const DEMO_PEOPLE = {
   DIEGO_FERNANDEZ: person({ daysAgo: 24, name: "Diego Fernández" }),
   EMMA_LARSEN: person({ daysAgo: 22, name: "Emma Larsen" }),
   HANNAH_SCHMIDT: person({ daysAgo: 29, name: "Hannah Schmidt" }),
-  INES_MOREAU: person({ daysAgo: 1, isVerified: false, name: "Inès Moreau" }),
+  INES_MOREAU: person({ daysAgo: 1, emailVerified: false, name: "Inès Moreau" }),
   JONAS_WEBER: person({ daysAgo: 47, name: "Jonas Weber" }),
   JULIA_KOWALSKA: person({ daysAgo: 7, name: "Julia Kowalska" }),
   KENJI_SATO: person({ daysAgo: 38, name: "Kenji Sato" }),
@@ -72,15 +60,15 @@ export const DEMO_PEOPLE = {
   NOAH_WILLIAMS: person({ daysAgo: 17, name: "Noah Williams" }),
   OLENA_KOVALENKO: person({ daysAgo: 26, name: "Olena Kovalenko" }),
   OLIVER_BROWN: person({ daysAgo: 0, name: "Oliver Brown" }),
-  PRIYA_RAMAN: person({ daysAgo: 54, name: "Priya Raman", role: ROLE_CODES.EDITOR }),
+  PRIYA_RAMAN: person({ daysAgo: 54, name: "Priya Raman", role: AUTH.ROLE.EDITOR }),
   RAFAEL_COSTA: person({ daysAgo: 14, name: "Rafael Costa" }),
-  SARA_LINDQVIST: person({ daysAgo: 4, isVerified: false, name: "Sara Lindqvist" }),
+  SARA_LINDQVIST: person({ daysAgo: 4, emailVerified: false, name: "Sara Lindqvist" }),
   SOFIA_ROSSI: person({ daysAgo: 40, name: "Sofia Rossi" }),
   TOMAS_SILVA: person({ daysAgo: 21, name: "Tomás Silva" }),
   WEI_CHEN: person({ daysAgo: 27, name: "Wei Chen" }),
   YUKI_TANAKA: person({ daysAgo: 19, name: "Yuki Tanaka" }),
   ZOFIA_NOWAK: person({ daysAgo: 36, name: "Zofia Nowak" }),
-} as const satisfies Readonly<Record<string, DemoPerson>>
+} as const
 
 export const DEMO_ADMIN = DEMO_PEOPLE.ALEX_MORGAN
 

@@ -1,9 +1,9 @@
+import type { Remotion } from "../../remotion.types"
 import { AbsoluteFill, Interactive, interpolate, useCurrentFrame } from "remotion"
 import { useTranslations } from "use-intl/react"
 
 import { cn } from "../../lib/cn"
 import { auditsOf } from "../../lib/record-audit"
-import type { VideoProps } from "../../props"
 import { CLAMP, EASE, FPS } from "../../timing"
 
 const HOLD = 2.6 * FPS
@@ -11,7 +11,7 @@ const ENTER = 0.3 * FPS
 const SCAN_START = 0.55 * FPS
 const SCAN_END = SCAN_START + 0.4 * FPS
 
-export function Audits({ values }: Pick<VideoProps, "values">) {
+export function Audits({ values }: Pick<Remotion["videoProps"], "values">) {
   const t = useTranslations("pages.landing.record")
   const frame = useCurrentFrame()
   const audits = auditsOf(values)

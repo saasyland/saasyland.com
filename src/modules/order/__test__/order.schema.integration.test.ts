@@ -5,13 +5,13 @@ import { describe, expect, it, vi } from "vite-plus/test"
 import { promoteToAdmin, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { TESTING } from "~/src/modules/_core/constants/testing"
 import { orderRow } from "~/src/modules/order/__test__/fixtures/order"
 import { order } from "~/src/modules/order/order.schema"
 import { deleteUserMutation } from "~/src/modules/user/use-cases/delete-user"
 import { user } from "~/src/modules/user/user.schema"
 
 import { executeMutation } from "~/src/lib/testing/lib/query"
-import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
 
 const FOREIGN_KEY_VIOLATION = "FOREIGN KEY constraint failed"
 
@@ -24,7 +24,7 @@ describe("order table in D1", () => {
     const buyer = await signUpAndVerify()
     const row = orderRow({ userId: buyer.userId })
     const [placed] = await db.insert(order).values(row).returning()
-    vi.mocked(getRequest).mockReturnValue(new Request(TEST_APP_URL, { headers: admin.headers }))
+    vi.mocked(getRequest).mockReturnValue(new Request(TESTING.APP_URL, { headers: admin.headers }))
 
     await expect(executeMutation({ options: deleteUserMutation, variables: { userId: buyer.userId } })).resolves.toStrictEqual({
       success: true,

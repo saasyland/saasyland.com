@@ -1,15 +1,17 @@
 import type { JSX } from "react"
 
-import { type LicenseTier, TIER_PRICE_SLOT } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
+import type { License } from "~/src/modules/license/license.types"
 
-import { useTierPriceText, useTierPrices } from "~/src/hooks/use-tier-prices"
+import { useTierPriceText } from "~/src/hooks/license/use-tier-price-text"
+import { useTierPrices } from "~/src/hooks/license/use-tier-prices"
 
-export const TierPrice = ({ tier }: { readonly tier: LicenseTier }): JSX.Element => {
+export const TierPrice = ({ tier }: { readonly tier: License["select"]["tier"] }): JSX.Element => {
   const priceText = useTierPriceText()
   const prices = useTierPrices()
 
   return (
-    <span {...{ [TIER_PRICE_SLOT.PRICE]: tier }} suppressHydrationWarning>
+    <span {...{ [LICENSE.TIER_PRICE_SLOT.PRICE]: tier }} suppressHydrationWarning>
       {priceText(prices?.tiers[tier]?.regular)}
     </span>
   )

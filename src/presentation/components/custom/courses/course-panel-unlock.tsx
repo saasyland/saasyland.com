@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { useCoursePage } from "~/src/hooks/use-course-page"
+import { useCoursePage } from "~/src/hooks/courses/use-course-page"
 
 import { ConfirmEmailLink } from "~/src/presentation/components/custom/courses/confirm-email-link"
 import { CourseLicenseLink } from "~/src/presentation/components/custom/courses/course-license-link"

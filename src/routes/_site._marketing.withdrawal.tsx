@@ -3,16 +3,15 @@ import type { JSX, ReactNode } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { REFUND_TERMS } from "~/src/data/refunds"
+import { REFUND_TERMS } from "~/src/modules/_core/constants/refund-terms"
 
-import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo/seo"
+import { pageHead } from "~/src/lib/seo/page-head"
 
 import { Card, CardContent, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
-import { StructuredData } from "~/src/presentation/components/custom/document/structured-data"
+import { WebPageStructuredData } from "~/src/presentation/components/custom/document/web-page-structured-data"
 import { LegalLink } from "~/src/presentation/components/custom/legal/legal-link"
 import { ContentPage } from "~/src/presentation/components/custom/page/content-page"
 import { WithdrawalForm } from "~/src/presentation/components/custom/withdrawal/withdrawal-form"
@@ -34,15 +33,7 @@ const WithdrawalPage = (): JSX.Element => {
 
   return (
     <>
-      <StructuredData
-        data={buildWebPageStructuredData({
-          breadcrumb: t("breadcrumb"),
-          description: t("metadata.description"),
-          locale: getCurrentLocale(),
-          pathname: ROUTES.WITHDRAWAL,
-          title: t("metadata.title"),
-        })}
-      />
+      <WebPageStructuredData breadcrumb={t("breadcrumb")} description={t("metadata.description")} title={t("metadata.title")} />
       <ContentPage lead={t("description")} title={t("title")}>
         <div className="mt-12 flex max-w-3xl flex-col gap-8">
           <p className="text-sm leading-relaxed text-pretty text-muted-foreground">{t.rich("rights", RIGHTS_TAGS)}</p>
@@ -63,22 +54,10 @@ const WithdrawalPage = (): JSX.Element => {
   )
 }
 
-const NAMESPACE = "pages.withdrawal"
-
 export const Route = createFileRoute("/_site/_marketing/withdrawal")({
   component: WithdrawalPage,
 
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-
-    return { locale, metadata }
-  },
-
-  head: pageHead(ROUTES.WITHDRAWAL),
+  head: pageHead,
   pendingComponent: WithdrawalPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.WITHDRAWAL },
 })

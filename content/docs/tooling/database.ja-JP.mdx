@@ -32,7 +32,7 @@ metaTitle: "データベース：D1、マイグレーション、シード"
 
 プレビューと本番は、下のコマンドのとおりデプロイがマイグレーションします。依存関係のインストールやビルドで、データベースがマイグレーションされることはありません。
 
-SQLite は `text(<length>)` のような列の型に含まれる長さを強制せず、drizzle-kit はテーブルを作り直すことで長さを変更します。新しいテーブルを作り、すべての行をコピーし、古いテーブルを削除します。そのため上限はフォームとサーバー関数が検証するものであり、列は作成時の長さを保ちます。`user.email` と `newsletter_subscriber.email` は `auth.constants.ts` の `DECLARED_COLUMN_LENGTH` によって `text(<RepositoryFact name="declaredEmailColumnLength" />)`、`user.name` は `text(<RepositoryFact name="declaredNameColumnLength" />)` のままですが、アドレスは <RepositoryFact name="emailMaxLength" /> 文字（`EMAIL_MAX_LENGTH`、RFC 5321 のパスの上限）、名前は <RepositoryFact name="nameMaxLength" /> 文字（`NAME_MAX_LENGTH`）まで使えます。`withdrawal` のように後から作成するテーブルは、最初から `EMAIL_MAX_LENGTH` と `NAME_MAX_LENGTH` を宣言するので、作り直す必要はありません。``CREATE TABLE `__new_`` を含む生成されたマイグレーションはテーブルを作り直すので、コミットする前に確認してください。
+SQLite は `text(<length>)` のような列の型に含まれる長さを強制せず、drizzle-kit はテーブルを作り直すことで長さを変更します。新しいテーブルを作り、すべての行をコピーし、古いテーブルを削除します。そのため上限はフォームとサーバー関数が検証するものであり、列は作成時の長さを保ちます。`user.email` と `newsletter_subscriber.email` は `auth.constants.ts` の `AUTH.DECLARED_COLUMN_LENGTH` によって `text(<RepositoryFact name="declaredEmailColumnLength" />)`、`user.name` は `text(<RepositoryFact name="declaredNameColumnLength" />)` のままですが、アドレスは <RepositoryFact name="emailMaxLength" /> 文字（`AUTH.LIMITS.emailMaxLength`、RFC 5321 のパスの上限）、名前は <RepositoryFact name="nameMaxLength" /> 文字（`AUTH.LIMITS.nameMaxLength`）まで使えます。`withdrawal` のように後から作成するテーブルは、最初から `AUTH.LIMITS.emailMaxLength` と `AUTH.LIMITS.nameMaxLength` を宣言するので、作り直す必要はありません。``CREATE TABLE `__new_`` を含む生成されたマイグレーションはテーブルを作り直すので、コミットする前に確認してください。
 
 ## コマンド
 
@@ -59,11 +59,11 @@ SQLite は `text(<length>)` のような列の型に含まれる長さを強制�
 
 ## Drizzle Studio
 
-`bun run db:studio:local` は `scripts/studio-local.ts` を実行します。Miniflare はローカルのデータベースを `.cloudflare/state/v3/d1/miniflare-D1DatabaseObject/` 内の 1 つの SQLite ファイルとして保持し、そのファイル名は `cloudflare.config.ts` のデータベース ID のハッシュから決まります。スクリプトは Miniflare と同じ方法でその名前を求め、ファイルがまだ存在しない場合はヒントを示して失敗し、`src/integrations/drizzle-orm/drizzle.config.ts` でそのファイルを対象に Drizzle Studio を開きます。この設定は、スクリプトが `LOCAL_DATABASE_FILE_VARIABLE` でファイルを指定すると、`@libsql/client` を通じてそのファイルを読み込みます。Studio と開発サーバーは同時に実行できます。`bun run dev` の実行中は、<RepositoryFact name="devServerOrigin" /> の `/cdn-cgi/local/explorer` にある Local Explorer でも、ローカルの D1 のテーブル、KV のエントリー、R2 のオブジェクトを確認できます。
+`bun run db:studio:local` は `scripts/studio-local.ts` を実行します。Miniflare はローカルのデータベースを `.cloudflare/state/v3/d1/miniflare-D1DatabaseObject/` 内の 1 つの SQLite ファイルとして保持し、そのファイル名は `cloudflare.config.ts` のデータベース ID のハッシュから決まります。スクリプトは Miniflare と同じ方法でその名前を求め、ファイルがまだ存在しない場合はヒントを示して失敗し、`src/integrations/drizzle-orm/drizzle.config.ts` でそのファイルを対象に Drizzle Studio を開きます。この設定は、スクリプトが `DRIZZLE.LOCAL_DATABASE_FILE_VARIABLE` でファイルを指定すると、`@libsql/client` を通じてそのファイルを読み込みます。Studio と開発サーバーは同時に実行できます。`bun run dev` の実行中は、<RepositoryFact name="devServerOrigin" /> の `/cdn-cgi/local/explorer` にある Local Explorer でも、ローカルの D1 のテーブル、KV のエントリー、R2 のオブジェクトを確認できます。
 
 Wrangler が `.wrangler/state` に置いていたローカルデータは、1 つのコマンド `bun run db:move-local-state` で移せます。フォルダーを `.cloudflare/state` に移し、データベースファイルの名前を `cloudflare.config.ts` の ID に合わせて変えます。
 
-`bun run db:studio:preview` と `bun run db:studio:production` は、`src/integrations/drizzle-orm/drizzle.config.ts` の `D1_HTTP_VARIABLES` を通じて、`.env.preview` または `.env.production` の `CLOUDFLARE_ACCOUNT_ID`、`CLOUDFLARE_DATABASE_ID`、`CLOUDFLARE_ACCESS_TOKEN` で D1 HTTP API を使います。この 3 つのうち Worker が読むのは `CLOUDFLARE_ACCOUNT_ID` だけです。そこでの編集はすべて、その環境の実データの編集になります。
+`bun run db:studio:preview` と `bun run db:studio:production` は、`src/integrations/drizzle-orm/drizzle.constants.ts` の `DRIZZLE.D1_HTTP_VARIABLES` を通じて、`.env.preview` または `.env.production` の `CLOUDFLARE_ACCOUNT_ID`、`CLOUDFLARE_DATABASE_ID`、`CLOUDFLARE_ACCESS_TOKEN` で D1 HTTP API を使います。この 3 つのうち Worker が読むのは `CLOUDFLARE_ACCOUNT_ID` だけです。そこでの編集はすべて、その環境の実データの編集になります。
 
 ## ローカルのシード [#the-local-seed]
 
@@ -80,7 +80,7 @@ bun run dev
 - テストのシード（`e2e/data/license.seed.ts`）にあるライセンス、`licensed@example.test`、`learner@example.test`、`machines@example.test` のライセンスの元になった支払い済みの注文、ライセンスのない注文、CLI のテンプレートバンドル。これにより、管理画面のダッシュボード、顧客ワークスペース、ライセンスのページに実際と同じ形のデータが入ります。それらの顧客アカウントのパスワードは <RepositoryFact name="testPassword" /> です。
 - `e2e/data/demo.ts` のデモ用のユーザー。人の名前と予約済みドメイン `example.com` のアドレスを持ち、ここ数週間のさまざまな日に登録していて、一部はまだメールアドレスを確認していません。その一部のレッスンの進捗と、複数の言語でのニュースレターの購読も書き込むので、ユーザー、コース、ニュースレターのページが運用中のサイトのように見えます。ここではパスワード、注文、ライセンスを持ちません。注文は Polar のモックにしか存在しないため、それらは後述のとおりテスト用 Worker が書き込みます。
 
-これらはそれぞれ `scripts/seed-local.ts` の `LOCAL_SEEDS` の 1 要素で、各機能のファイルに書かれています。管理者は `src/lib/local/seed-local-admin.ts`、カリキュラムとカバー画像は `src/lib/local/seed-local-courses.ts`、ライセンスは `e2e/data/license.seed.ts`、デモ用のユーザーは `e2e/data/demo.seed.ts` の `DEMO_LOCAL_SEED` で、`auth.demo.seed.ts`、`courses.demo.seed.ts`、`newsletter.demo.seed.ts` が書き込みます。機能を外してビルドしたサイトにはその要素がなく、残りだけを書き込みます。
+これらはそれぞれ `e2e/data/local.seed.ts` の `LOCAL_SEEDS` の 1 要素で、各機能のファイルに書かれています。管理者は `src/lib/local/seed-local-admin.ts`、カリキュラムとカバー画像は `src/lib/local/seed-local-courses.ts`、ライセンスは `e2e/data/license.seed.ts`、デモ用のユーザーは `e2e/data/demo.seed.ts` の `DEMO_LOCAL_SEED` で、`auth.demo.seed.ts`、`courses.demo.seed.ts`、`newsletter.demo.seed.ts` が書き込みます。機能を外してビルドしたサイトにはその要素がなく、残りだけを書き込みます。
 
 同じファイルの `DEMO_README_SEED` は、次のものを加えます。2 要素認証を使うデモ用の管理者と、デモ用の受講者 1 人のサインイン（どちらもテストアカウントのパスワード <RepositoryFact name="testPassword" />）、そして `license.demo.seed.ts` の注文とライセンスです。注文は米ドル、ユーロ、ポンドで、1 件は返金済み、2 件はアカウントのない購入者のもので、それぞれ Polar のモックにも注文として存在します。これを書き込むのは `test` ビルドの Worker だけで、`/__test/demo`（`e2e/data/demo.worker.ts`）がすべての日付を Worker 自身の時計で決めます。デモデータは運用中のサイトの画像のためのもので、どのテストも読みません。
 
@@ -99,7 +99,7 @@ vp exec cf auth login
 bun run courses:sync:preview
 ```
 
-`scripts/sync-courses.ts` は、`admin:grant:*` と同じく `cf d1 raw` と共通の `src/integrations/cloudflare-d1/d1.database.ts` を通して D1 にアクセスします。`src/integrations/cloudflare-d1/d1.database.ts` は、モードのデータベース ID と文を `--batch` で `cf` に渡し、1 回分が、Linux がプログラムの 1 つの引数として受け付ける上限の `D1_BATCH_MAX_BYTES` を超えないように分けて送ります。本番には `SELECT` 文だけを送り、プレビューには同じ `cf d1 raw --batch` で書き込みます。次のものを、ID とタイムスタンプを含めて行単位でコピーします。
+`scripts/sync-courses.ts` は、`admin:grant:*` と同じく `cf d1 raw` と共通の `src/integrations/cloudflare-d1/d1.database.ts` を通して D1 にアクセスします。`src/integrations/cloudflare-d1/d1.database.ts` は、モードのデータベース ID と文を `--batch` で `cf` に渡し、1 回分が、Linux がプログラムの 1 つの引数として受け付ける上限の `D1.BATCH_MAX_BYTES` を超えないように分けて送ります。本番には `SELECT` 文だけを送り、プレビューには同じ `cf d1 raw --batch` で書き込みます。次のものを、ID とタイムスタンプを含めて行単位でコピーします。
 
 - 公開済みのすべてのコースと、その章、レッスン、レッスンのリンク添付ファイル。プレビューにすでにある行は ID で更新されるので、2 回目の実行では本番で変わっていないものは何も変わりません。
 

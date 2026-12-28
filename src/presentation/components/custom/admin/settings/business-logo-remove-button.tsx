@@ -5,10 +5,10 @@ import { Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { BUSINESS_PROFILE_QUERY_KEYS } from "~/src/modules/business-profile/business-profile.constants"
+import { BUSINESS_PROFILE } from "~/src/modules/business-profile/business-profile.constants"
 import { removeBusinessLogoMutation } from "~/src/modules/business-profile/use-cases/remove-business-logo"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { AlertDialogTrigger } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
@@ -28,7 +28,7 @@ export const BusinessLogoRemoveButton = (): JSX.Element => {
     },
 
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: BUSINESS_PROFILE_QUERY_KEYS.ALL })
+      await queryClient.invalidateQueries({ queryKey: BUSINESS_PROFILE.QUERY_KEYS.ALL })
       toast.success(t("removed"))
     },
   })

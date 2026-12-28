@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { FUNNEL_STEPS } from "~/src/data/admin-analytics"
+import { ANALYTICS } from "~/src/modules/_core/constants/analytics"
 
 import { funnelRows } from "~/src/lib/admin/sales-funnel"
 
-const [FIRST_STEP, SECOND_STEP, THIRD_STEP, FOURTH_STEP] = FUNNEL_STEPS
+const [FIRST_STEP, SECOND_STEP, THIRD_STEP, FOURTH_STEP] = ANALYTICS.FUNNEL_STEPS
 
 const VISITS = 120
 
@@ -14,9 +14,9 @@ const SALES = 4
 
 const COUNTS = { [FIRST_STEP]: VISITS, [SECOND_STEP]: SIGN_UPS }
 
-describe("funnelRows", () => {
+describe(funnelRows, () => {
   it("gives one row per step, in the funnel's order", () => {
-    expect(funnelRows({}).map(({ step }) => step)).toStrictEqual([...FUNNEL_STEPS])
+    expect(funnelRows({}).map(({ step }) => step)).toStrictEqual([...ANALYTICS.FUNNEL_STEPS])
   })
 
   it("pairs each counted step with the count of the step before it", () => {

@@ -14,27 +14,32 @@ messages/<locale>/<namespace>.json   One file per translation namespace
 e2e/                                 Playwright specs, page objects, fixtures
 scripts/                             Commands a person runs (seed, database, dependencies, deploy checks, video, README media, merge queue), each imported only by its own test
 public/                              Fonts and other static files
+patches/                             Patches of dependencies, which bun install applies
 remotion/                            The landing videos, a project with its own packages
 src/
 ├── routes/                          Flat TanStack file routes
 │   └── api/                         HTTP handlers
 ├── routes.ts                        ROUTES: every path and the unlisted ones, with no import
 ├── routeTree.gen.ts                 Route tree that the router plugin writes
-├── client.tsx                       Browser entry: hydrates the page
-├── router.tsx                       Router, QueryClient, locale rewrite
+├── client.ts                        Browser entry: hydrates the page
+├── router.ts                        Router, QueryClient, locale rewrite
 ├── server.ts                        Worker entry: answers requests and runs the scheduled tasks
 ├── start.ts                         TanStack Start instance: the middleware of every request
 ├── modules/
 │   ├── _core/
-│   │   ├── constants/               Hand-written values and their types, one file per topic
-│   │   └── utils/                   Functions, classes and Zod schemas built on those values
+│   │   ├── constants/               Hand-written values, one object per topic
+│   │   ├── types/                   Types, one interface per topic
+│   │   ├── utils/                   Functions over those values
+│   │   └── zod/                     Zod schemas that several modules share
 │   └── <table>/
 │       ├── <table>.schema.ts
 │       ├── <table>.zod.ts
 │       ├── <table>.constants.ts
 │       ├── <table>.types.ts
 │       ├── <table>.utils.ts
-│       ├── <table>.<concern>.ts     Optional concerns, such as webhooks, playback or transfer
+│       ├── <table>.form.ts          Optional: the values its forms start with
+│       ├── <table>.server.ts        Optional: functions its use cases share on the server
+│       ├── <table>.<topic>.ts       Optional: one large topic, such as webhooks, playback or transfer
 │       └── use-cases/<operation>.ts
 ├── integrations/<vendor>/           <prefix>.<concern>.ts
 ├── presentation/
@@ -81,7 +86,6 @@ src/
 │   │   └── column-sizes/            Column widths of each table and its skeleton, one file per area
 │   ├── branding/                    Name, slug, logo, domains and contact addresses
 │   └── assets/                      The landing page's videos and their posters
-├── data/                            Product content: menus, licence tiers and prices, terms, the feature catalogue
 ├── lib/                             Everything no vendor, table or page owns: one folder per topic, no loose file, no exported constant
 │   ├── account/                     The settings menu, the sign-up intro, QR codes and the workspace's pages
 │   ├── admin/                       Account texts and the sales funnel of the admin console
@@ -116,9 +120,9 @@ src/
 │   ├── text/                        Tags of rich text messages
 │   ├── time/                        Durations and time zones
 │   └── translations/                Glossaries, forms of address and the other rules that translations follow
-├── hooks/                           Shared React hooks
+├── hooks/<part>/                    React hooks, in the folder of their part of the site or of what they work with
 ├── providers/                       aria, motion, theme, translations
-└── types/                           Router, virtual module and import.meta.env declarations
+└── types/                           What the code adds to global and package types
 ```
 
 `src/__test__/directory-structure.test.ts` falha quando falta nesta árvore uma pasta que fica diretamente em `src`, `src/lib`, `src/presentation` ou `src/presentation/components/custom`, ou quando a árvore cita uma que não existe mais.
@@ -127,13 +131,12 @@ src/
 
 [Arquivos e nomenclatura](/docs/conventions/files-and-naming) diz onde fica cada tipo de código, o que uma pasta de componentes pode conter e como os arquivos são nomeados. Os lugares abaixo decorrem de como o código roda ou de quem o revisa:
 
-- **O conteúdo do produto vai para `src/data`.** A pasta guarda os fatos compartilhados do produto que mais de uma camada lê: os menus, os níveis de licença e os preços, o catálogo de recursos, os termos, as tags e os autores do blog, as páginas movidas e os comandos da CLI, como constantes e listas literais, sem funções, sem schemas, sem importar Zod e sem listas de classes. Ela guarda também `LANDING_NAMESPACES`, que a rota da página inicial coloca no seu `staticData`: a árvore de rotas faz parte de todo script de entrada, então em `landing-sections.tsx` a constante levaria todas as seções da página inicial para todas as páginas. E guarda `LANDING_PREVIEW_MESSAGE`, o protocolo de mensagens entre a prévia da página inicial e o designer de páginas que a incorpora, lido tanto pela rota da prévia quanto pela spec de navegador que faz o papel do designer. A aparência de um valor fica ao lado do componente que o renderiza, ou no seu `*-pending.tsx` quando o esqueleto também o desenha; o que vários componentes compartilham da aparência fica em `src/presentation/styles/classes/<area>.ts`. `src/__test__/source-layout.test.ts` falha quando um arquivo de `src/data` exporta uma função, importa Zod, contém uma lista de classes ou importa de `src/presentation` ou de `lucide-react` (só `navigation.ts` pode, pelos seus ícones), e quando menos de dois arquivos o leem, só arquivos de `src/presentation` ou só arquivos de `e2e` e programas. Exemplos: `MARKETING_SECTION_IDS` e as opções da CLI. O que o Worker e o build executam fica listado em um só lugar: as reescritas de documentos, as tarefas de visualização de página e as tarefas agendadas em `src/integrations/cloudflare-workers/`, os plugins do Vite em `vite.config.ts` (veja [O que o Worker e o build executam](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)).
+- **Uma lista ou um valor fica com o dono.** Os valores de uma tabela estão em `src/modules/<table>/<table>.constants.ts`, os de um fornecedor em `src/integrations/<vendor>/<prefix>.constants.ts`, e o conteúdo do produto que não é de nenhum dos dois, como os menus, os preços, o catálogo de funcionalidades, as tags do blog e os comandos da CLI, em `src/modules/_core/constants/<topic>.ts`, um assunto por arquivo ([Núcleo compartilhado](/docs/architecture/core)). Não há uma pasta para dados em geral, porque ninguém saberia dizer o que cabe nela. A aparência de um valor fica ao lado do componente que o renderiza, ou no `*-pending.tsx` quando o esqueleto também o desenha, e o que vários componentes compartilham sobre a aparência fica em `src/presentation/styles/classes/<area>.ts`. O que o Worker e o build executam é listado uma única vez: as reescritas de documentos, as tarefas de visualização de página e as tarefas agendadas em `src/integrations/cloudflare-workers/`, os plugins do Vite em `vite.config.ts` (veja [O que o Worker e o build executam](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)).
 - **Todo caminho vai para `src/routes.ts`.** Todo ambiente de execução carrega esse arquivo: o navegador, o Worker, os scripts do Bun, o Playwright, o `vite.config.ts` e o projeto do Remotion. Por isso ele declara os caminhos e não importa nada (veja [Caminhos e navegação](/docs/conventions/routes#paths-and-navigation)).
-- **Todo menu vai para `src/data/navigation.ts`.** Os menus são listas literais nesse arquivo, que importa apenas `lucide-react`, `~/src/routes` e `~/src/data/navigation.constants`, porque o projeto do Remotion lê o menu do admin tendo instalados só os pacotes do próprio Remotion.
+- **Todo menu vai em `src/modules/_core/constants/`,** o do painel admin em `admin-navigation.ts`, o da área do cliente em `app-navigation.ts` e o cabeçalho e o rodapé públicos em `site-navigation.ts`. São listas literais e importam apenas `lucide-react`, o tipo deles, `~/src/routes` e `~/src/modules/_core/constants/element-ids`, porque o projeto Remotion lê o menu do admin só com os próprios pacotes do Remotion instalados.
 - **As declarações de permissão vão para `APP_STATEMENTS`, em `src/integrations/better-auth/auth.access.ts`**, para que uma pessoa revise cada mudança nelas, assim como revisa quem pode abrir as aulas pagas em `src/modules/lesson/lesson.access.ts` e a qual código chega cada evento de webhook da Polar em `src/integrations/polar/polar.webhooks.ts`.
 - **Arquivos gerados não são editados à mão.** O plugin do router escreve `src/routeTree.gen.ts`, `bun run typegen` e cada `vp dev` e `vp build` escrevem `.cloudflare/types/index.d.ts`, que o Git ignora, e o Fumadocs MDX, `bun run generate:cn`, `bun run generate:repository-facts` e os plugins do Tailwind CSS e dos ícones do site em desenvolvimento escrevem `.source/`.
-
-- **Os arquivos de entrada continuam enxutos.** `src/client.tsx`, `src/router.tsx`, `src/start.ts` e `src/server.ts` são os arquivos que o TanStack Start e o Worker carregam pelo nome. Cada um só junta funções que ficam em `src/lib` ou em uma integração, para que o que fazem seja testado sem iniciar a aplicação.
+- **Os arquivos de entrada continuam enxutos.** `src/client.ts`, `src/router.ts`, `src/start.ts` e `src/server.ts` são os arquivos que o TanStack Start e o Worker carregam pelo nome. Cada um só junta funções que ficam em `src/lib` ou em uma integração, para que o que fazem seja testado sem iniciar a aplicação.
 
 ## Arquivos na raiz [#root-files]
 

@@ -1,20 +1,14 @@
-import {
-  BYTE_ORDER_MARK,
-  CSV_FORMULA_START,
-  CSV_LINE_BREAK,
-  CSV_NEEDS_QUOTES,
-  CSV_QUOTE,
-} from "~/src/integrations/tanstack-table/table.constants"
+import { CSV } from "~/src/modules/_core/constants/csv"
 
 const cellOf = (value: string): string => {
-  const inert = CSV_FORMULA_START.test(value) ? `'${value}` : value
+  const inert = CSV.FORMULA_START.test(value) ? `'${value}` : value
 
-  if (CSV_NEEDS_QUOTES.test(inert)) {
-    return `"${inert.replaceAll(CSV_QUOTE, '""')}"`
+  if (CSV.NEEDS_QUOTES.test(inert)) {
+    return `"${inert.replaceAll(CSV.QUOTE, '""')}"`
   }
 
   return inert
 }
 
 export const csvOf = (rows: readonly (readonly string[])[]): string =>
-  `${BYTE_ORDER_MARK}${rows.map((row) => row.map((value) => cellOf(value)).join(",")).join(CSV_LINE_BREAK)}${CSV_LINE_BREAK}`
+  `${CSV.BYTE_ORDER_MARK}${rows.map((row) => row.map((value) => cellOf(value)).join(",")).join(CSV.LINE_BREAK)}${CSV.LINE_BREAK}`

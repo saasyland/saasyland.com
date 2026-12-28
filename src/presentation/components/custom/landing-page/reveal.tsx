@@ -4,16 +4,14 @@ import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import { observeReveal } from "~/src/lib/landing/reveal"
 
-type RevealVariant = "block" | "heading" | "quiet"
-
-const VARIANT_CLASSNAME: Record<RevealVariant, string> = {
+const VARIANT_CLASSNAME = {
   block: "[--rise-duration:560ms] [--rise-distance:0.75rem]",
   heading: "[--rise-duration:700ms] [--rise-distance:1rem]",
   quiet: "[--rise-duration:420ms] [--rise-distance:0rem]",
-}
+} as const
 
 interface RevealProps extends Omit<ComponentProps<"div">, "ref"> {
-  readonly variant?: RevealVariant
+  readonly variant?: keyof typeof VARIANT_CLASSNAME
 }
 
 export const Reveal = ({ className, variant = "block", ...props }: RevealProps): JSX.Element => (

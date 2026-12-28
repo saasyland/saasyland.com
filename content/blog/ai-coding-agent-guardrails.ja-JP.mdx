@@ -200,8 +200,10 @@ Google のエンジニアは、これらすべての根底にある考え方に�
 export const pullRequestEntryProblems = ({ ref, root = process.cwd() }: { ref: string; root?: string }): string[] => {
   const pullRequest = pullRequestOf(ref)
 
-  if (pullRequest && !existsSync(join(root, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
-    return [`Pull request #${pullRequest} has no changelog entry: add ${CHANGELOG_DIRECTORY}/${pullRequest}.<locale>.mdx in every locale`]
+  if (pullRequest && !existsSync(join(root, FUMADOCS.CHANGELOG.DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
+    return [
+      `Pull request #${pullRequest} has no changelog entry: add ${FUMADOCS.CHANGELOG.DIRECTORY}/${pullRequest}.<locale>.mdx in every locale`,
+    ]
   }
 
   return []
@@ -225,7 +227,7 @@ React はページを 2 回、サーバーで 1 回とブラウザーで 1 回�
 
 11月15日の一貫性の監査で、ランディングページの根拠のリストの中で、ファイルパスとコマンドが翻訳されているのが見つかりました。日本語では `bun run テスト`、フランス語では `src/intégrations/`、イタリア語では `copertura/copertura-riepilogo.json` です。原因は、翻訳可能なテキストの中にコードがあったことでした。プルリクエスト #169 はパスとコマンドをコードが提供する値に移し、英語のページと比べてインラインコード、コンポーネント、リンク、表の行を追加、削除、変更した翻訳を、コンテンツチェックが失敗させるようにしました。チェックはすべてのコードスパンをバイト単位で比較するので、人間であれエージェントであれ、翻訳者がコマンドを翻訳することはもうできません。
 
-翌日、#220 は呼びかけの形について同じことを行いました。各ロケールは読み手に 1 つの形で語りかけます。ドイツ語では `du`、フランス語では `vous` で、エージェントは 1 つのページの中でも形を行き来していました。この変更の前、ドイツ語のメッセージは丁寧な `Sie`、`Ihr`、`Ihnen` を 363 回使い、ドイツ語のドキュメント、記事、その他のコンテンツは 1,041 回使っていました。変更後はゼロです。このルールは現在、各ロケールが使ってはならない語とともに `src/lib/translations/forms-of-address.ts` にあり、メッセージとコンテンツのチェックは、そのいずれかを含むテキストを失敗させます。このチェックは 1 時間以内に、ドイツ語のトラブルシューティングの文の中で最初の本当のケースを見つけ、#222 がそれを修正しました。また、検出してはならないものも学ぶ必要がありました。フランス語の「ton」は「口調」という意味でもあるので、リストに入れていません。
+翌日、#220 は呼びかけの形について同じことを行いました。各ロケールは読み手に 1 つの形で語りかけます。ドイツ語では `du`、フランス語では `vous` で、エージェントは 1 つのページの中でも形を行き来していました。この変更の前、ドイツ語のメッセージは丁寧な `Sie`、`Ihr`、`Ihnen` を 363 回使い、ドイツ語のドキュメント、記事、その他のコンテンツは 1,041 回使っていました。変更後はゼロです。このルールは現在、各ロケールが使ってはならない語とともに `src/modules/_core/constants/forms-of-address.ts` にあり、メッセージとコンテンツのチェックは、そのいずれかを含むテキストを失敗させます。このチェックは 1 時間以内に、ドイツ語のトラブルシューティングの文の中で最初の本当のケースを見つけ、#222 がそれを修正しました。また、検出してはならないものも学ぶ必要がありました。フランス語の「ton」は「口調」という意味でもあるので、リストに入れていません。
 
 ### 実例：パーサーで強制する「コメントを書かない」
 
@@ -236,8 +238,8 @@ export const isLinkComment = ({
   comment,
   comments,
 }: {
-  readonly comment: CommentSpan
-  readonly comments: readonly CommentSpan[]
+  readonly comment: Lint["commentSpan"]
+  readonly comments: readonly Lint["commentSpan"][]
 }): boolean =>
   comment.line === comment.endLine &&
   commentMessageId(comment.text) === "comment" &&
@@ -276,7 +278,7 @@ export const noComments = defineRule({
 
 もう 1 つの発見も同じくらい重要です。その行を除けば、リントの対象となるコードにはコメントがまったくありませんでした。レビューがルールを守っていたのです。ただし、それを守るには毎回レビュアーの注意が必要でした。この記事が扱うのは、まさにそのトレードオフです。
 
-それでも、リントルールには 2 つの死角があります。1 つは、リンターが読み飛ばすファイルが見えないことで、私たちの場合はブラウザーテストのスイート、型宣言ファイル、スタイルシートがそれにあたります。もう 1 つは、自分の名前を挙げた `/* oxlint-disable */` を報告できないことです。リンターが先にそのディレクティブに従ってしまうからです。そこで `bun run check:comments` は、Git が追跡しているすべての TypeScript、JavaScript、CSS、YAML ファイルを、リンターの外で、コードは oxc で、スタイルは PostCSS でパースし、リンターが実行される前に、理由が書かれた場所への 1 行のリンクと、ワークフローではコミットに固定したアクションの後ろのバージョンタグを除いて、コメントがあれば失敗します。最初の実行で、さらに 1 つが見つかりました。型宣言ファイルの中の `/// <reference types>` の行で、これは `tsconfig.json` の `types` に移しました。
+それでも、リントルールには 2 つの死角があります。1 つは、リンターが読み飛ばすファイルが見えないことで、私たちの場合は型宣言ファイル、動画のプロジェクト、スタイルシートがそれにあたります。もう 1 つは、自分の名前を挙げた `/* oxlint-disable */` を報告できないことです。リンターが先にそのディレクティブに従ってしまうからです。そこで `bun run check:comments` は、Git が追跡しているすべての TypeScript、JavaScript、CSS、YAML ファイルを、リンターの外で、コードは oxc で、スタイルは PostCSS でパースし、リンターが実行される前に、理由が書かれた場所への 1 行のリンクと、ワークフローではコミットに固定したアクションの後ろのバージョンタグを除いて、コメントがあれば失敗します。最初の実行で、さらに 1 つが見つかりました。型宣言ファイルの中の `/// <reference types>` の行で、これは `tsconfig.json` の `types` に移しました。
 
 ### ルールが形だけの儀式を生んだら、ルールを直す
 
@@ -373,14 +375,42 @@ const reportCspViolations = (prefix: string): void => {
 `src/lib/build/verify-build.ts` は、どのユニットテストにも見えないビルド出力の性質をチェックします。公開されているすべてのドキュメントページと記事がプリレンダリングされていること、サーバー専用のモジュールがブラウザーのスクリプトに入り込んでいないこと、すべてのロケールに検索インデックスがあること、そして Worker がコールドスタートで読み込むコードが、特定のリクエストのためのパッケージを含まずにバイト数の予算内に収まっていることです。
 
 ```ts title="src/lib/build/verify-build.ts"
-export const BOOT_CLOSURE_MAX_BYTES = 1_600_000
-const HEAVY_PACKAGE_MODULE = /^\/\/ node_modules\/(?:\.bun\/[^/\n]+\/node_modules\/)?(?<name>drizzle-orm|resend)\//gmu
+const verifyBootClosure = ({ entry, scans, serverChunks }: { entry: string; scans: Scans; serverChunks: readonly string[] }): number => {
+  if (heavyPackagesOf(serverChunks).size === 0) {
+    throw new Error("The Worker holds no module of drizzle-orm or resend, so this check no longer recognises one")
+  }
+
+  const bootClosure = staticClosureOf({ entry, scans })
+  const bootBytes = bytesOf(bootClosure)
+  const bootPackages = heavyPackagesOf(bootClosure)
+
+  refuseAny({
+    found: bootPackages,
+    message: (packages) => `The Worker loads ${packages} on every cold start; import it where a request needs it`,
+  })
+
+  if (bootBytes > PERFORMANCE.BOOT_CLOSURE_MAX_BYTES) {
+    throw new Error(`The Worker loads ${bootBytes} bytes on every cold start, more than BOOT_CLOSURE_MAX_BYTES`)
+  }
+
+  return bootBytes
+}
 ```
 
 デプロイにも独自のゲートがあります。11月、本番環境の環境ファイルにはまだ `AUTH_GOOGLE_CLIENT_ID="[UPDATE]"` が残っていました。デプロイは空の値しか拒否しなかったのでそれをアップロードし、Google でのログインは `invalid_client` で失敗しました。プルリクエスト #223 は、デプロイがビルドの前にプレースホルダーを拒否するようにしました。対象は角括弧で囲まれた値か、短いリストにある語のいずれかで、大文字と小文字は問いません。
 
-```ts title="src/lib/deploy/deploy-secrets.ts"
-export const SECRET_PLACEHOLDER_WORDS = ["changeme", "placeholder", "replaceme", "tbd", "todo", "update"] as const
+```ts title="src/modules/_core/constants/deploy-secrets.ts"
+export const DEPLOY_SECRETS = {
+  FILE_MODE: 0o600,
+  PLACEHOLDER: {
+    BRACKETS: [
+      ["[", "]"],
+      ["<", ">"],
+      ["{{", "}}"],
+    ],
+    WORDS: ["changeme", "placeholder", "replaceme", "tbd", "todo", "update"],
+  },
+} as const
 ```
 
 ### 3 か月でゲートが拒否したもの

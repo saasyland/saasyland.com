@@ -1,9 +1,11 @@
+import { basename } from "node:path"
 import { type AbstractIntlMessages, type MarkupTranslationValues, type Messages, createTranslator } from "use-intl"
 
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-import { type NamespaceEntry, buildMessageTree, toNamespace } from "~/src/integrations/use-intl/i18n.tree"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { combineMessages } from "~/src/integrations/use-intl/i18n.messages"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import type { SiteEntry } from "~/src/data/navigation.constants"
+import type { SiteNavigation } from "~/src/modules/_core/types/site-navigation"
 
 import { present } from "~/src/lib/testing/lib/present"
 
@@ -12,26 +14,25 @@ const WHITESPACE = /\s+/gu
 
 const fixtures = import.meta.glob<AbstractIntlMessages>("../../../../../messages/*/*.json", { eager: true, import: "default" })
 
-export const getTestMessages = (locale: SupportedLocale): AbstractIntlMessages =>
-  buildMessageTree(
-    Object.entries(fixtures)
+export const getTestMessages = (locale: I18n["locale"]): AbstractIntlMessages =>
+  combineMessages({
+    files: Object.entries(fixtures)
       .filter(([path]) => path.includes(`/${locale}/`))
-      .map(([path, messages]): NamespaceEntry => [toNamespace(path), messages]),
-  )
+      .map(([path, messages]) => ({ messages, namespace: basename(path, I18N.MESSAGES.FILE_EXTENSION) })),
+  })
 
 export const getTestNamespace = ({
   locale,
   namespace,
 }: {
-  readonly locale: SupportedLocale
+  readonly locale: I18n["locale"]
   readonly namespace: string
-}): AbstractIntlMessages => {
-  const [messages] = Object.entries(fixtures).flatMap(([path, file]) => (path.endsWith(`/${locale}/${namespace}.json`) ? [file] : []))
+}): AbstractIntlMessages => present(fixtures[`../../../../../messages/${locale}/${namespace}${I18N.MESSAGES.FILE_EXTENSION}`])
 
-  return present(messages)
-}
+export const testTranslator = ({ locale, namespace }: { readonly locale: I18n["locale"]; readonly namespace: string }) =>
+  createTranslator<Messages>({ locale, messages: getTestNamespace({ locale, namespace }) })
 
-export const getNavigationLabel = (locale: SupportedLocale): ((entry: Pick<SiteEntry, "label" | "signedIn">) => string) => {
+export const getNavigationLabel = (locale: I18n["locale"]): ((entry: Pick<SiteNavigation["link"], "label" | "signedIn">) => string) => {
   const t = createTranslator<Messages>({ locale, messages: getTestMessages(locale) })
 
   return (entry) => [entry, ...(entry.signedIn ? [entry.signedIn] : [])].map(({ label }) => t(label)).join("")

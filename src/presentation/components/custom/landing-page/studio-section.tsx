@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 
 import { ConceptLoop } from "~/src/presentation/components/custom/landing-page/concept-loop"
 import { CourseShowcase } from "~/src/presentation/components/custom/landing-page/course-showcase"
@@ -17,7 +17,7 @@ export const StudioSection = (): JSX.Element => {
   const t = useTranslations("pages.landing.studio")
 
   return (
-    <section className="relative border-t border-border" id={MARKETING_SECTION_IDS.TOOLKIT}>
+    <section className="relative border-t border-border" id={ELEMENT_IDS.MARKETING_SECTION.TOOLKIT}>
       <div className={SECTION_CLASSES.CONTAINER}>
         <Reveal variant="heading">
           <h2 className="max-w-[18ch] text-headline-peak text-balance text-foreground">{t("title")}</h2>

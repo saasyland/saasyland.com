@@ -259,7 +259,7 @@ Stopka każdej strony prowadzi linkiem **Odstąp od umowy tutaj** do [`/withdraw
 
 Trwa nagrywanie kursu na ten temat, „Selling software in the EU”; zapisz się do dziennika prac na dole tej strony, aby dowiedzieć się, kiedy zostanie opublikowany. Do tego czasu dokumentacja [Licencje](/docs/features/licences) opisuje każdy element powyższego procesu, a strona o [konfiguracji Polara](/docs/getting-started/polar-setup#consent-checkbox) pokazuje, jak skonfigurować pole wyboru zgody w Polarze.
 
-Licencja SaaSy Land kosztuje od <TierPrice tier="core" />: jedna płatność, dożywotnie aktualizacje rdzenia; [karty cenowe](/#pricing) pokazują, co każdy pakiet obejmuje teraz, a co jest w przygotowaniu. Generowanie płatności przez CLI ma własny status: `BILLING_GENERATION` w `src/data/marketing.ts` ma dziś wartość <RepositoryFact name="billingGeneration" />, a [konfigurator](/#cli) zadaje pytanie o płatności: Polar, Stripe albo brak płatności.
+Licencja SaaSy Land kosztuje od <TierPrice tier="core" />: jedna płatność, dożywotnie aktualizacje rdzenia; [karty cenowe](/#pricing) pokazują, co każdy pakiet obejmuje teraz, a co jest w przygotowaniu. Generowanie płatności przez CLI ma własny status: `CLI.BILLING_GENERATION` w `src/modules/_core/constants/cli.ts` ma dziś wartość <RepositoryFact name="billingGeneration" />, a [konfigurator](/#cli) zadaje pytanie o płatności: Polar, Stripe albo brak płatności.
 
 ## Powiązane wpisy
 

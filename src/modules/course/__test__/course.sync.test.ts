@@ -3,15 +3,16 @@ import { drizzle } from "drizzle-orm/sqlite-proxy"
 import { globSync, readFileSync } from "node:fs"
 import { DatabaseSync } from "node:sqlite"
 import { describe, expect, it } from "vite-plus/test"
-import * as zod from "zod"
 
 import { DRIZZLE_PROJECT } from "~/src/integrations/drizzle-orm/drizzle.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
-import { COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
 import { syncCourses } from "~/src/modules/course/course.sync"
-import { LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
+import { LESSON_ATTACHMENT } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { video } from "~/src/modules/video/video.schema"
@@ -20,14 +21,12 @@ import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
 const UPDATED_AT = new Date("2026-12-01T10:00:00.000Z")
 const COVER = "covers/course-1/cover.webp"
-const TEXT = { "en-US": "It's here?", "pl-PL": "Już jest" }
+const TEXT = { [I18N.SUPPORTED_LOCALE.EN_US]: "It's here?", [I18N.SUPPORTED_LOCALE.PL_PL]: "Już jest" }
 
 const MIGRATIONS = globSync(`${DRIZZLE_PROJECT.out}/*.sql`)
   .toSorted(codeUnitOrder)
   .map((file) => readFileSync(file, "utf8"))
   .join("\n")
-
-const parametersSchema = zod.array(zod.union([zod.string(), zod.number(), zod.null()]))
 
 const migratedDatabase = () => {
   const client = new DatabaseSync(":memory:")
@@ -37,7 +36,7 @@ const migratedDatabase = () => {
     const statement = client.prepare(sql)
     statement.setReturnArrays(true)
 
-    return { rows: statement.all(...parametersSchema.parse(params)) }
+    return { rows: statement.all(...testingZodSchemas.statementParameters.parse(params)) }
   }
 
   return drizzle(
@@ -46,19 +45,17 @@ const migratedDatabase = () => {
   )
 }
 
-type TestDatabase = ReturnType<typeof migratedDatabase>
-
 const courseRow = (id: string) => ({
   cover: COVER,
   id,
   slug: id,
-  status: COURSE_STATUS.PUBLISHED,
+  status: COURSE.STATUS.PUBLISHED,
   summary: TEXT,
   title: TEXT,
   updatedAt: UPDATED_AT,
 })
 
-const seedCourse = async (database: TestDatabase): Promise<void> => {
+const seedCourse = async (database: ReturnType<typeof migratedDatabase>): Promise<void> => {
   await database
     .insert(video)
     .values({ durationMs: 1000, height: 1080, id: "video-1", sizeBytes: 1, title: "Take", updatedAt: UPDATED_AT, width: 1920 })
@@ -75,20 +72,20 @@ const seedCourse = async (database: TestDatabase): Promise<void> => {
     videoId: "video-1",
   })
   await database.insert(lessonAttachment).values([
-    { id: "link-1", kind: LESSON_ATTACHMENT_KIND.LINK, lessonId: "lesson-1", title: TEXT, updatedAt: UPDATED_AT, url: "https://a.test" },
-    { id: "file-1", kind: LESSON_ATTACHMENT_KIND.FILE, lessonId: "lesson-1", objectKey: "a.pdf", title: TEXT, updatedAt: UPDATED_AT },
+    { id: "link-1", kind: LESSON_ATTACHMENT.KIND.LINK, lessonId: "lesson-1", title: TEXT, updatedAt: UPDATED_AT, url: "https://a.test" },
+    { id: "file-1", kind: LESSON_ATTACHMENT.KIND.FILE, lessonId: "lesson-1", objectKey: "a.pdf", title: TEXT, updatedAt: UPDATED_AT },
   ])
 }
 
 const NOTHING = { copied: 0, removed: 0 }
 const ONE_COPIED = { copied: 1, removed: 0 }
 
-describe("syncCourses", () => {
+describe(syncCourses, () => {
   it("copies the published courses with their chapters, lessons and links, and leaves out covers, videos and files", async () => {
     const source = migratedDatabase()
     const target = migratedDatabase()
     await seedCourse(source)
-    await source.insert(course).values({ ...courseRow("draft"), status: COURSE_STATUS.DRAFT })
+    await source.insert(course).values({ ...courseRow("draft"), status: COURSE.STATUS.DRAFT })
 
     await expect(syncCourses({ source, target })).resolves.toStrictEqual({
       changes: { chapters: ONE_COPIED, courses: ONE_COPIED, lessons: ONE_COPIED, links: ONE_COPIED },
@@ -127,8 +124,8 @@ describe("syncCourses", () => {
       .values({ chapterId: "chapter-1", courseId: "course-1", id: "lesson-2", slug: "second", summary: TEXT, title: TEXT })
     await target
       .insert(lessonAttachment)
-      .values({ id: "link-2", kind: LESSON_ATTACHMENT_KIND.LINK, lessonId: "lesson-1", title: TEXT, url: "https://b.test" })
-    await source.insert(course).values({ ...courseRow("retired"), status: COURSE_STATUS.DRAFT })
+      .values({ id: "link-2", kind: LESSON_ATTACHMENT.KIND.LINK, lessonId: "lesson-1", title: TEXT, url: "https://b.test" })
+    await source.insert(course).values({ ...courseRow("retired"), status: COURSE.STATUS.DRAFT })
 
     const { changes } = await syncCourses({ source, target })
 

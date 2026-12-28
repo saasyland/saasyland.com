@@ -1,6 +1,6 @@
-import type { TableRows } from "~/src/integrations/drizzle-orm/__test__/rows"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import type { Testing } from "~/src/modules/_core/types/testing"
 import { category } from "~/src/modules/category/category.schema"
 import { product } from "~/src/modules/product/product.schema"
 
@@ -11,4 +11,4 @@ export const PRODUCTS_ROWS = [
       db.insert(product).values({ id: "schema-product", name: "Product" }).returning(),
     ],
   },
-] as const satisfies readonly TableRows[]
+] as const satisfies readonly Testing["tableRows"][]

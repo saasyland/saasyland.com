@@ -7,7 +7,8 @@ declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
     contentId?: string
     dark?: boolean
-    namespaces?: readonly string[]
+    namespace?: string
+    sharedNamespaces?: readonly string[]
     underHeader?: boolean
   }
 }

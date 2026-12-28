@@ -8,9 +8,9 @@ metaTitle: "Форми на TanStack Form, таблиці на DataGrid"
 
 ## Форми
 
-Кожна форма дотримується [посібника shadcn для TanStack Form](https://ui.shadcn.com/docs/forms/tanstack-form): `useForm` з `@tanstack/react-form`, Zod-схема модуля як валідатор і `Field`, `FieldLabel`, `Input`, `Textarea` або `Select` із shadcn. `src/hooks/use-course-form.ts` і `src/presentation/components/custom/admin/courses/course-form.tsx`:
+Кожна форма дотримується [посібника shadcn для TanStack Form](https://ui.shadcn.com/docs/forms/tanstack-form): `useForm` з `@tanstack/react-form`, Zod-схема модуля як валідатор і `Field`, `FieldLabel`, `Input`, `Textarea` або `Select` із shadcn. `src/hooks/courses/use-course-form.ts` і `src/presentation/components/custom/admin/courses/course-form.tsx`:
 
-```ts title="src/hooks/use-course-form.ts"
+```ts title="src/hooks/courses/use-course-form.ts"
   const form = useForm({
     defaultValues: course ? courseFormValues(course) : newCourseValues(),
     listeners: { onBlur: validateOnBlur },
@@ -43,7 +43,7 @@ metaTitle: "Форми на TanStack Form, таблиці на DataGrid"
     validators: { onChange: courseZodSchemas.courseForm },
   })
 
-  const languages = useFormLocale({
+  const languages = useFormLanguages({
     form,
     lists: ({ outcomes, prerequisites }) => [outcomes, prerequisites],
     texts: ["summary", "title"],
@@ -65,7 +65,8 @@ metaTitle: "Форми на TanStack Form, таблиці на DataGrid"
       <UnsavedChangesDialog form={form} />
 ```
 
-- **Схема — це схема сервера.** Валідатор — той самий `courseZodSchemas.createCourse`, яким розбирає дані серверна функція, або схема форми, яку модуль будує з тих самих полів, як-от `chapterZodSchemas.chapterForm`, яку використовує `chapter-dialog.tsx`. Компонент чи хук ніколи не будує схему: її місце у `<table>.zod.ts` модуля. Форма, елементи списку якої мають ідентифікатори, перевіряє дані через `courseZodSchemas.courseForm`, який модуль будує з тих самих полів і який прибирає ідентифікатори під час розбору ([Списки полів](#lists-of-fields)). Ніколи не пишіть другу схему лише для форми.
+- **Схема — це схема сервера.** Валідатор — це схема, якою розбирає дані серверна функція, як-от `accountZodSchemas.changeName` у `name-card.tsx`, або схема форми, яку модуль будує з тих самих полів, як-от `chapterZodSchemas.chapterForm`, яку використовує `chapter-dialog.tsx` і розширює `createChapter`. Компонент чи хук ніколи не будує схему: її місце у `<table>.zod.ts` модуля. Форма, елементи списку якої мають ідентифікатори, перевіряє дані через `courseZodSchemas.courseForm`, який модуль будує з тих самих полів і який прибирає ідентифікатори під час розбору ([Списки полів](#lists-of-fields)). Ніколи не пишіть другу схему лише для форми.
+- **Текст, введений мовою читача, читає файл форми.** Суму вводять так, як її записує мова, німецькою `1.189,50 €`, тому `refundTerms` у `src/modules/order/order.form.ts` перетворює тексти форми на вхідні дані серверної функції, а валідатор перевіряє результат схемою сервера: `fieldErrorsOf(refundSchema.safeParse(refundTerms(…)))`. Файл `.zod.ts` цього ніколи не робить: частину схем Worker завантажує під час кожного холодного старту, а разом із ними завантажував би й парсери з `@internationalized`. `src/__test__/type-and-schema-files.test.ts` відхиляє файл схем, який їх імпортує.
 - **Один валідатор, `onChange`.** TanStack Form запускає його під час кожної зміни й ще раз під час надсилання. Не додавайте копію для `onSubmit`: помилка від валідатора надсилання зникає лише тоді, коли змінюється її власне поле, тож помилка, що стосується кількох полів, як-от `passwordsMustMatch`, залишалася червоною після того, як інше поле вже виправили.
 - **Валідуйте поле, яке залишає відвідувач.** `listeners: { onBlur: validateOnBlur }` запускає той самий валідатор, коли поле втрачає фокус, тож поле, через яке відвідувач лише пройшов, отримує свою помилку саме в цю мить, а не під час пізнішого натискання клавіші в іншому полі.
 - **Надсилайте через `submitForm`.** `submitForm({ event, form })` з `src/integrations/tanstack-form/form.submit.ts` зупиняє власне надсилання браузера й викликає `form.handleSubmit()`. Якщо форма некоректна, він позначає кожне поле як залишене, тож усі помилки з’являються одразу, і переводить фокус на перший елемент керування з `aria-invalid="true"`. Це крок фокусування, який [посібник із керування фокусом](https://tanstack.com/form/latest/docs/framework/react/guides/focus-management) TanStack Form розміщує в `onSubmitInvalid`; `submitForm` виконує його натомість після `handleSubmit()`, для всіх форм одразу, бо перед перенесенням фокуса позначає кожне поле як залишене й відкриває мову з першою помилкою, а це знає лише компонент форми.
@@ -73,6 +74,7 @@ metaTitle: "Форми на TanStack Form, таблиці на DataGrid"
 - **`method="post"`.** Кожен `<form>` надсилає методом POST, тож нативне надсилання до гідратації сторінки, як-от Enter у полі, ніколи не додає введене до адреси, як це роблять форми з [посібника з TanStack Query](https://tanstack.com/start/latest/docs/framework/react/guide/tanstack-query) TanStack Start. Сторінка, що рендериться на кожен запит, відповідає на надсилання самою сторінкою, а Worker відповідає на надсилання до попередньо відрендереної сторінки кодом `303 See Other` на цю сторінку. `src/__test__/form-method.test.ts` падає на формі без нього.
 - **Значення за замовчуванням типізовано через інтерфейс модуля**, як `newCourseValues` у `src/modules/course/course.form.ts`.
 - **Надсилайте через мутацію.** `onSubmit` викликає `mutate` з опцій мутації, а кнопка надсилання показує стан очікування: `<Button isPending={create.isPending || update.isPending} type="submit">`.
+- **Форма в діалозі рендерить `DialogForm`** (`custom/feedback/dialog-form.tsx`) зі своїм `form`. Вона надсилається методом POST із `noValidate`, через `submitForm`, і малює заголовок, опис, поля та кнопки ([Компоненти та стилізація](/docs/conventions/components)).
 
 ### Коли з’являються помилки
 
@@ -120,7 +122,7 @@ export const LocalizedTextField = ({ children, field, hint, id, label, lang, sou
 - `data-invalid`, `aria-invalid` і елемент помилки читають `isFieldInvalid(field)`, тож екранний зчитувач повідомляє, що поле некоректне, саме тоді, коли з’являється помилка, і ніколи — поки відвідувач ще вводить текст.
 - Кожен елемент керування викликає `field.handleBlur` в `onBlur`; засіб вибору файлу викликає його після того, як файл вибрано.
 - Поле введення завжди вказує в `aria-describedby` ідентифікатор своєї помилки. Елемент помилки рендериться лише поки поле некоректне, а посилання на відсутній елемент нічого не описує.
-- Помилки рендеряться через `ValidationFieldError` з `custom/feedback/validation-field-error.tsx`. Повідомлення Zod — це ключі перекладу, тож він шукає їх у просторі імен `<table>.validations` модуля й підставляє числа з `<MODULE>_VALIDATION_PARAMS`:
+- Помилки рендеряться через `ValidationFieldError` з `custom/feedback/validation-field-error.tsx`. Повідомлення Zod — це ключі перекладу, тож він шукає їх у просторі імен `<table>.validations` модуля й підставляє числа з `<TABLE>.LIMITS`:
 
 ```tsx title="src/presentation/components/custom/admin/courses/course-field-error.tsx"
 export const CourseFieldError = ({ field, fieldId }: CourseFieldErrorProps): JSX.Element | undefined => {
@@ -129,8 +131,8 @@ export const CourseFieldError = ({ field, fieldId }: CourseFieldErrorProps): JSX
       <ValidationFieldError
         id={`${fieldId}-error`}
         message={fieldErrorMessage(field.state.meta.errors)}
-        namespace="course.validations"
-        params={COURSE_VALIDATION_PARAMS}
+        namespace={NAMESPACES.COURSE.VALIDATIONS}
+        values={COURSE.LIMITS}
       />
     )
   }
@@ -139,7 +141,7 @@ export const CourseFieldError = ({ field, fieldId }: CourseFieldErrorProps): JSX
 
 - Жодних написаних вручну елементів `<input>`, `<label>` чи `<button>` і жодного компонента-обгортки навколо одного поля для однієї форми. Компонент поля, спільний для кількох форм однієї частини сайту, лежить в одному файлі, як `LocalizedTextField`, `LocalizedTextAreaField` і `OptionField` для форм курсу, публікації та продукту. Текстові поля приймають помилку як дочірній елемент, тож кожна форма рендерить свою, наприклад `CourseFieldError`.
 - Помилки сервера показуються через `toast.error(errorMessage(error))`, успіх — через перекладений `toast.success`. Успіх, який показує наступна сторінка, як-от успіх форми скидання пароля на сторінці входу, передає `position: "top-center"`, щоб сповіщення ніколи не закривало кнопку надсилання цієї сторінки.
-- Форма, яка лишається на сторінці й очищається після успіху, підтверджує його в самій формі, а не сповіщенням, як підписка на розсилку у футері та форми пароля в налаштуваннях. `useFormConfirmation` (`src/hooks/use-form-confirmation.ts`) записує повідомлення у `FormConfirmation`, елемент `output`, і переводить на нього фокус з `onSuccess` мутації, перш ніж `formApi.reset()` очистить поля. Поле втрачає фокус, поки його значення ще правильне, тож порожнім воно не показує помилки, а екранні зчитувачі читають повідомлення там, де користувач. Наступне надсилання прибирає його.
+- Форма, яка лишається на сторінці й очищається після успіху, підтверджує його в самій формі, а не сповіщенням, як підписка на розсилку у футері та форми пароля в налаштуваннях. `useFormConfirmation` (`src/hooks/forms/use-form-confirmation.ts`) записує повідомлення у `FormConfirmation`, елемент `output`, і переводить на нього фокус з `onSuccess` мутації, перш ніж `formApi.reset()` очистить поля. Поле втрачає фокус, поки його значення ще правильне, тож порожнім воно не показує помилки, а екранні зчитувачі читають повідомлення там, де користувач. Наступне надсилання прибирає його.
 
 ### Кнопки надсилання залишаються активними
 
@@ -149,11 +151,11 @@ export const CourseFieldError = ({ field, fieldId }: CourseFieldErrorProps): JSX
 
 ### Помилки сервера в полі
 
-Коли сервер відхиляє одне поле, помилка має бути під цим полем, а не в сповіщенні. Форми реєстрації, скидання пароля й пароля в налаштуваннях роблять так для пароля, знайденого у відомому витоку даних, з `onError` мутації в `onSubmit`. З `sign-up-form.tsx`:
+Коли сервер відхиляє одне поле, помилка має бути під цим полем, а не в сповіщенні. Форми реєстрації, скидання пароля, запрошення та пароля в налаштуваннях роблять так для пароля, знайденого у відомому витоку даних, з `onError` мутації в `onSubmit`. З `sign-up-form.tsx`:
 
 ```tsx title="src/presentation/components/custom/auth/sign-up-form.tsx"
           onError: (error) => {
-            if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
+            if (error.message === AUTH.ERRORS.PASSWORD_COMPROMISED) {
               showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
             }
           },
@@ -169,7 +171,7 @@ export const CourseFieldError = ({ field, fieldId }: CourseFieldErrorProps): JSX
 
 - Значення форми містить `{ id, … }` для кожного елемента. Ідентифікатори нумерують по черзі під час завантаження форми, тож значення за замовчуванням однакові під час кожного рендерингу, а доданий елемент отримує `crypto.randomUUID()`.
 - Схема форми модуля (`courseForm`, `lessonForm`) прибирає ідентифікатори, коли розбирає надіслане значення, тож вхідні дані серверної функції їх не містять.
-- `useEditableList` з `src/hooks/use-editable-list.ts` переводить фокус, коли рядок видаляють. Список викликає `focusNeighbour` безпосередньо перед видаленням елемента: функція ставить фокус на поле наступного рядка, на поле попереднього, якщо зникає останній, або на кнопку додавання списку, якщо інших рядків не лишилося, тож фокус ніколи не чекає на рендер.
+- `useEditableList` з `src/hooks/forms/use-editable-list.ts` переводить фокус, коли рядок видаляють. Список викликає `focusNeighbour` безпосередньо перед видаленням елемента: функція ставить фокус на поле наступного рядка, на поле попереднього, якщо зникає останній, або на кнопку додавання списку, якщо інших рядків не лишилося, тож фокус ніколи не чекає на рендер.
 
 ### Незбережені зміни [#unsaved-changes]
 
@@ -220,12 +222,12 @@ const OrdersPage = (): JSX.Element => {
 
 ### Стовпці
 
-Набір стовпців — це хук у `custom/<feature>/<entity>-columns.tsx`, побудований через `createColumnHelper<DataGridFeatures, Row>()`, де тип рядка береться з інтерфейсу модуля (`Order["listRow"]`). Він читає свої переклади й дані, які пропонують його фільтри, і повертає мемоізовані стовпці:
+Набір стовпців — це хук у `custom/<feature>/<entity>-columns.tsx`, побудований через `createColumnHelper<Table["features"], Row>()`, де тип рядка береться з інтерфейсу модуля (`Order["listRow"]`). Він читає свої переклади й дані, які пропонують його фільтри, і повертає мемоізовані стовпці:
 
 ```tsx title="src/presentation/components/custom/admin/payments/order-columns.tsx"
-const columnHelper = createColumnHelper<DataGridFeatures, OrderRow>()
+const columnHelper = createColumnHelper<Table["features"], Order["listRow"]>()
 
-export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
+export const useOrderColumns = (): Table<Order["listRow"]>["columnDef"][] => {
   const t = useTranslations()
   const discountLabel = useDiscountLabel()
 
@@ -237,7 +239,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
         columnHelper.accessor("placedAt", {
           cell: ({ getValue, row }) => <OrderPlacedCell id={row.original.id} placedAt={getValue()} />,
           header: t("pages.admin.orders.table.headers.placedAt"),
-          meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE }, pinned: DATA_GRID_PIN.START },
+          meta: { filter: { kind: TABLE.FILTER.DATE_RANGE }, pinned: TABLE.PIN.START },
           size: ORDER_COLUMN_SIZES.placedAt,
         }),
 ```

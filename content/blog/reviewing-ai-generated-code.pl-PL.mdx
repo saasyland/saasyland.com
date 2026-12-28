@@ -6,7 +6,7 @@ metaDescription: "Jak przeglądać kod wygenerowany przez AI: dowody przed kodem
 excerpt: "Gdy wszystkie kontrole są zielone, błędną zmianę wciąż może zatrzymać przegląd. Ten przewodnik omawia, czego recenzent kodu pisanego przez AI szuka tam, dokąd nie sięga żaden test, w kolejności, która najszybciej odsiewa złe zmiany, razem z badaniami o tym, jak agenci AI oszukują testy, i pull requestami, w których nasz własny przegląd wyłapał to, co przepuściło CI."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-25
+updated: 2026-12-28
 image: /images/blog/reviewing-ai-generated-code.webp
 imageAlt: "Trzy rzędy kwadratów przekraczają turkusową linię i z szarych stają się białe; w środkowym rzędzie brakuje jednego kwadratu, po którym został turkusowy kontur."
 tags:
@@ -185,7 +185,7 @@ TypeScript mówi wprost, dlaczego asercje są niebezpieczne: „asercje typów s
 | `licence?.key ?? ""`                                              | Nie       |                                                                             |
 | Pusty `catch {}` albo `catch`, który zwraca wartość domyślną      | Nie       |                                                                             |
 
-Każdy wiersz, który przeszedł, sprawia, że brakująca albo zniekształcona wartość prowadzi do błędnego działania bez żadnego komunikatu o błędzie. Asercja non-null mówi, że wartość istnieje. Strażnik typu mówi, że obiekt jest typu `Licence`, choć sprawdził tylko, że jest obiektem. Własny schemat przyjmuje cokolwiek i nadaje temu typ `Licence`. Pusty ciąg jako wartość zastępcza zamienia „brak licencji” w klucz licencyjny, który jest pustym ciągiem i który następna funkcja może bez oporów wysłać do API. Połknięty błąd ukrywa awarię przed osobą, która by ją naprawiła. Nasz kod aplikacji nie ma dziś asercji non-null ani własnych schematów bez sprawdzenia; nic poza przeglądem nie pilnuje, żeby tak zostało, a reguły dla pierwszej z tych furtek istnieją zarówno w typescript-eslint, jak i w Oxlint.
+Każdy wiersz, który przeszedł, sprawia, że brakująca albo zniekształcona wartość prowadzi do błędnego działania bez żadnego komunikatu o błędzie. Asercja non-null mówi, że wartość istnieje. Strażnik typu mówi, że obiekt jest typu `Licence`, choć sprawdził tylko, że jest obiektem. Własny schemat przyjmuje cokolwiek i nadaje temu typ `Licence`. Pusty ciąg jako wartość zastępcza zamienia „brak licencji” w klucz licencyjny, który jest pustym ciągiem i który następna funkcja może bez oporów wysłać do API. Połknięty błąd ukrywa awarię przed osobą, która by ją naprawiła. Dwa z tych wierszy już nie przechodzą: od grudnia 2026 `typescript/no-non-null-assertion` odrzuca pierwszy, a `code-style/errors-as-results` każde `try`, także puste. Pozostałe trzy nadal zależą od przeglądu; nasz kod aplikacji nie ma dziś własnych schematów bez sprawdzenia.
 
 ### Furtka z dobrym powodem to wciąż furtka
 
@@ -213,7 +213,7 @@ Pozostałe poszły tą samą drogą: funkcja pomocnicza w testach, która stosow
 
 **Rytuał, który spełnia regułę.** Gdy reguła jest odrobinę błędna, agenci stosują się do niej masowo. Nasza reguła przeciw magicznym liczbom dopuszczała tylko `0`, więc agenci nadawali nazwę każdej `1`, a #230 zastąpił 72 takie stałe z powrotem ich wartościami. [Pierwszy wpis z tej serii](/blog/ai-coding-agent-guardrails) opisuje tę historię. W przeglądzie wzorzec, którego żaden człowiek nie napisałby ręcznie, jest sygnałem, że trzeba naprawić regułę.
 
-**Projekty, które omijają chronioną ścieżkę.** To przypadek najmniej oczywisty. #177 potrzebował stałej statusu dla funkcji, które są dostępne albo w przygotowaniu. Film na stronie głównej, zrobiony w Remotion, importuje nawigację panelu administracyjnego, a test wymaga, żeby workflow filmu obserwował każdy plik importowany przez Remotion, więc nowy plik oznaczałby zmianę w `.github/workflows/`, ścieżce, której zmiana wymagała wtedy wyraźnej zgody opiekuna projektu. Pull request umieścił stałą w `src/data/navigation.constants.ts`, pliku, który workflow już obserwował, i napisał o tym w opisie. Późniejsze zmiany całkiem usunęły status z nawigacji panelu administracyjnego. Dziś stała służy kartom cennika i tekstom serwisu, a wciąż leży w stałych nawigacji, z powodu, który już nie istnieje. Nic tego nie sprawdza. To w przeglądzie pytasz: czy nowy czytelnik szukałby tego w tym pliku, a jeśli nie, co skłoniło autora, żeby umieścić to właśnie tu?
+**Projekty, które omijają chronioną ścieżkę.** To przypadek najmniej oczywisty. #177 potrzebował stałej statusu dla funkcji, które są dostępne albo w przygotowaniu. Film na stronie głównej, zrobiony w Remotion, importuje nawigację panelu administracyjnego, a test wymaga, żeby workflow filmu obserwował każdy plik importowany przez Remotion, więc nowy plik oznaczałby zmianę w `.github/workflows/`, ścieżce, której zmiana wymagała wtedy wyraźnej zgody opiekuna projektu. Pull request umieścił stałą wśród stałych nawigacji, w pliku, który workflow już obserwował, i napisał o tym w opisie. Późniejsze zmiany całkiem usunęły status z nawigacji panelu administracyjnego, a stała, która służyła już tylko kartom cennika i tekstom serwisu, została tam jeszcze przez miesiąc, z powodu, który już nie istniał. Nie zauważyła tego żadna kontrola, tylko człowiek, który czytał ten plik, i dziś stała ma własny plik, `src/modules/_core/constants/feature.ts`. To w przeglądzie pytasz: czy nowy czytelnik szukałby tego w tym pliku, a jeśli nie, co skłoniło autora, żeby umieścić to właśnie tu?
 
 Przewodnik Anthropic dodaje ostrzeżenie, które dotyczy każdego recenzenta, człowieka czy agenta: „Recenzent, którego poproszono o znalezienie problemów, zawsze znajdzie _coś_. Jeśli naprawisz każde znalezisko, dorobisz się dodatkowych warstw abstrakcji i testów przypadków, które nie mogą się zdarzyć”. Pilnowanie zakresu działa w obie strony. Przegląd, który żąda każdego możliwego ulepszenia, daje ten sam przerośnięty kod co agent, który dodaje je bez pytania.
 
@@ -282,8 +282,7 @@ Przegląd to jedyna część tego systemu, która nie skaluje się wraz z liczb�
 Zgodnie z duchem całej serii: oto miejsca, w których nasz własny proces jest słaby.
 
 - **Opisy porównuje z diffami człowiek**, a nie kontrola, więc w natłoku pracy wciąż można któryś przeoczyć.
-- **Stała statusu z #177** wciąż leży w stałych nawigacji, z powodu, który już nie istnieje.
-- **Asercji non-null i własnych schematów** nie ma w naszym kodzie z przyzwyczajenia; żadna reguła jeszcze ich nie odrzuca.
+- **Schematów, które przyjmują wszystko**, takich jak `zod.custom` bez sprawdzenia, nie ma w naszym kodzie z przyzwyczajenia; żadna reguła jeszcze ich nie odrzuca.
 - **Testy mutacyjne**, które mierzyłyby, czy testy zawodzą, gdy zmienia się kod, nie są skonfigurowane, więc wykrywanie „ułatwionych testów” zależy od czytania.
 - **Recenzent i autor często korzystają z tego samego modelu**, a więc mają te same martwe pola.
 - **Agenci pracują na koncie opiekuna projektu**, więc GitHub nie może wymagać przeglądu od kogoś innego niż autor; drugim kluczem jest wymagana kontrola, która czeka na etykietę od człowieka, jak opisuje pierwszy wpis.

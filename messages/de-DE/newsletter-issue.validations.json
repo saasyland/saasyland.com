@@ -1,6 +1,6 @@
 {
   "defaultLocaleRequired": "Gib den englischen Text ein; andere Sprachen greifen darauf zurück.",
   "translationIncomplete": "Schreib in dieser Sprache sowohl den Betreff als auch den Text, oder lass beides leer.",
-  "subjectTooLong": "Der Betreff darf höchstens {max, number} Zeichen lang sein.",
-  "bodyTooLong": "Der Text darf höchstens {max, number} Zeichen lang sein."
+  "subjectTooLong": "Der Betreff darf höchstens {subjectMaxLength, number} Zeichen lang sein.",
+  "bodyTooLong": "Der Text darf höchstens {bodyMaxLength, number} Zeichen lang sein."
 }

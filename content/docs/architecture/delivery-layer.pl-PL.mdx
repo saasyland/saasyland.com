@@ -25,7 +25,7 @@ Jak napisać trasę strony i trasę layoutu, czyli loader, guard, parametry adre
 
 ## Router
 
-`src/router.tsx` eksportuje `getRouter`, który dla każdego żądania tworzy nowy `QueryClient` i router. Konfiguruje:
+`src/router.ts` eksportuje `getRouter`, który dla każdego żądania tworzy nowy `QueryClient` i router. Konfiguruje:
 
 - domyślne komponenty błędu i nieznalezionej strony z `presentation/components/custom`, bez domyślnego komponentu ładowania (zobacz [Szkielety](/docs/conventions/routes#skeletons))
 - wstępne ładowanie po wskazaniu linku i `defaultPreloadStaleTime` równe <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, więc to TanStack Query, a nie router, decyduje, czy wstępnie załadowana albo ponownie odwiedzona strona pobiera coś jeszcze raz (zobacz [Cache i SSR](/docs/architecture/caching-and-ssr) oraz [Wydajność](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click))
@@ -34,12 +34,12 @@ Jak napisać trasę strony i trasę layoutu, czyli loader, guard, parametry adre
 
 ## Po wdrożeniu [#after-a-deploy]
 
-Każde wdrożenie zastępuje statyczne zasoby Workera, a Vite nazywa każdy plik według jego zawartości, więc karta otwarta przed wdrożeniem prosi o chunki tras, których już nie ma. TanStack Start umieszcza komponent i loader każdej trasy w osobnych chunkach. Chunk loadera router-core ładuje przez `lazyFn`, które przekazuje nieudany import trasie jako błąd jej loadera, a łatka w repozytorium sprawia, że `lazyRouteComponent` z TanStack Router, który sam przeładowywał stronę, gdy nie udało się załadować chunka komponentu, rzuca nieudany import w ten sam sposób ([Zależności](/docs/conventions/dependencies#when-the-bug-is-upstream)): oba błędy trafiają do komponentu błędu trasy. Kliknięcie **Blog** w takiej karcie kończyło się błędem na chunku loadera layoutu bloga i stroną błędu.
+Każde wdrożenie zastępuje statyczne zasoby Workera, a Vite nazywa każdy plik według jego zawartości, więc karta otwarta przed wdrożeniem prosi o chunki tras, których już nie ma. Build umieszcza komponent i loader każdej trasy w osobnych chunkach, a te należące do tras pod `/admin` i `/app` w jednym ([Strony panelu administracyjnego i panelu klienta ładują się za jednym razem](/docs/conventions/performance/navigation#workspace-pages-load-in-one-round)). Chunk loadera router-core ładuje przez `lazyFn`, które przekazuje nieudany import trasie jako błąd jej loadera, a łatka w repozytorium sprawia, że `lazyRouteComponent` z TanStack Router, który sam przeładowywał stronę, gdy nie udało się załadować chunka komponentu, rzuca nieudany import w ten sam sposób ([Zależności](/docs/conventions/dependencies#when-the-bug-is-upstream)): oba błędy trafiają do komponentu błędu trasy. Kliknięcie **Blog** w takiej karcie kończyło się błędem na chunku loadera layoutu bloga i stroną błędu.
 
 `DefaultError`, domyślny komponent błędu routera, radzi sobie z tą sytuacją. `isStaleBuildError` w `src/lib/browser/stale-build.ts` rozpoznaje błąd, który oznacza, że strona wykonuje kod usunięty przez nowsze wdrożenie:
 
 - nieudany import dynamiczny, który `isModuleNotFoundError` z router-core rozpoznaje w Chromium, Firefoksie i Safari;
-- plik, którego Vite nie zdołał wstępnie załadować dla chunka, na przykład jego arkusz stylów; Vite zgłasza go zdarzeniem `vite:preloadError`. `getRouter` nasłuchuje tego zdarzenia od chwili, gdy tworzy router w przeglądarce, aż do zamknięcia strony (`listenForStaleBuilds`).
+- plik, którego Vite nie zdołał wstępnie załadować dla chunka, na przykład jego arkusz stylów; Vite zgłasza go zdarzeniem `vite:preloadError`. `src/client.ts`, punkt wejścia w przeglądarce, nasłuchuje tego zdarzenia od chwili przed hydratacją strony aż do jej zamknięcia (`listenForStaleBuilds`).
 
 Przy takim błędzie `DefaultError` ładuje adres, do którego przeszedł odwiedzający, jako nową stronę przez `router.navigate({ href, reloadDocument: true, replace: true })`, więc odwiedzający trafia na klikniętą stronę, już z nowego wdrożenia; dopóki przeglądarka nie opuści strony, komponent zamiast komunikatu o błędzie renderuje pusty `main` oznaczony jako zajęty. `claimReload` pozwala na jedno takie przeładowanie dla każdego celu i builda. Zapisuje cel w `sessionStorage` razem z URL-em skryptu wejściowego strony, który zmienia się przy każdym wdrożeniu zmieniającym plik ładowany przez przeglądarkę, bo każdy chunk jest wczytywany ze skryptu wejściowego pod nazwą zawierającą hash jego zawartości. Drugi błąd dla tego samego celu w tym samym buildzie pokazuje stronę błędu, więc plik, którego naprawdę brakuje, nie może przeładowywać strony bez końca, a następne wdrożenie dostaje własne przeładowanie. Gdy przeglądarka odmawia dostępu do pamięci sesji, nic się nie przeładowuje.
 

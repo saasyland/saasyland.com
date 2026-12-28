@@ -1,72 +1,46 @@
 import { renderToString } from "react-dom/server"
 
 import { getRequest } from "@tanstack/react-start/server"
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { intersectionObserver, reportIntersection } from "~/src/lib/testing/lib/intersection-observer"
 import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
+import { present } from "~/src/lib/testing/lib/present"
 
 import { ConceptLoop } from "~/src/presentation/components/custom/landing-page/concept-loop"
 
-type Entry = Pick<IntersectionObserverEntry, "isIntersecting">
-
-const observers: ((entries: Entry[]) => void)[] = []
-const disconnect = vi.fn<() => void>()
-const observe = vi.fn<(element: Element) => void>()
 const pause = vi.fn<() => void>()
 const play = vi.fn<() => Promise<void>>()
 
-class TestIntersectionObserver {
-  public readonly disconnect = disconnect
-  public readonly observe = observe
-
-  public constructor(callback: (entries: Entry[]) => void) {
-    observers.push(callback)
-  }
-}
-
 const intersect = (isIntersecting: boolean) => {
-  act(() => {
-    for (const notify of observers) {
-      notify([{ isIntersecting }])
-    }
-  })
+  reportIntersection({ isIntersecting, target: present(document.querySelector("video")) })
 }
 
 beforeEach(() => {
-  observers.length = 0
-  disconnect.mockReset()
-  observe.mockReset()
   pause.mockReset()
   play.mockReset().mockResolvedValue(undefined)
-  vi.stubGlobal("IntersectionObserver", TestIntersectionObserver)
   stubMatchMedia(() => false)
   vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(play)
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(pause)
 })
 
 afterEach(() => {
-  cleanup()
   document.body.innerHTML = ""
   for (const link of document.head.querySelectorAll('link[rel="preload"][as="image"]')) {
     link.remove()
   }
-
-  vi.restoreAllMocks()
-  vi.unstubAllGlobals()
 })
 
+const renderAppTourOnServer = (): void => {
+  document.body.innerHTML = renderToString(
+    <ConceptLoop label="Application preview" name="app-tour" preloadMedia="(min-width: 48rem)" sizes="(min-width: 80rem) 1198px, 100vw" />,
+  )
+}
+
 describe("concept loop images", () => {
-  it("server-renders one responsive preload constrained to the requested media and loads that poster eagerly", () => {
-    document.body.innerHTML = renderToString(
-      <ConceptLoop
-        label="Application preview"
-        name="app-tour"
-        preloadMedia="(min-width: 48rem)"
-        sizes="(min-width: 80rem) 1198px, 100vw"
-      />,
-    )
-    const video = screen.getByLabelText("Application preview")
+  it("server-renders one preload of the poster, constrained to the requested media", () => {
+    renderAppTourOnServer()
     const poster = screen.getByAltText("Application preview")
     const preloads = document.body.querySelectorAll('link[rel="preload"][as="image"]')
 
@@ -75,9 +49,16 @@ describe("concept loop images", () => {
     expect(preloads[0]).toHaveAttribute("fetchpriority", "high")
     expect(preloads[0]).toHaveAttribute("imagesrcset", poster.getAttribute("srcset"))
     expect(preloads[0]).toHaveAttribute("imagesizes", poster.getAttribute("sizes"))
-    expect(screen.getAllByAltText("Application preview")).toHaveLength(1)
     expect(poster).toHaveAttribute("loading", "eager")
     expect(poster).not.toHaveAttribute("fetchpriority")
+  })
+
+  it("server-renders one visible poster in its copies' sizes, and a video that loads nothing yet", () => {
+    renderAppTourOnServer()
+    const video = screen.getByLabelText("Application preview")
+    const poster = screen.getByAltText("Application preview")
+
+    expect(screen.getAllByAltText("Application preview")).toHaveLength(1)
     expect(poster).toHaveAttribute("width", "1600")
     expect(poster).toHaveAttribute("height", "1000")
     expect(poster).toHaveAttribute("sizes", "(min-width: 80rem) 1198px, 100vw")
@@ -87,7 +68,7 @@ describe("concept loop images", () => {
     expect(poster).not.toHaveClass("invisible")
     expect(video).not.toHaveAttribute("poster")
     expect(video).toHaveAttribute("preload", "none")
-    expect(observe).not.toHaveBeenCalled()
+    expect(intersectionObserver.observe).not.toHaveBeenCalled()
   })
 
   it("does not server-render a preload when no media query is requested", () => {
@@ -114,7 +95,7 @@ describe("concept loop images", () => {
     expect(poster).toHaveAttribute("sizes", "auto, (min-width: 64rem) 520px, 100vw")
     expect(poster.getAttribute("srcset")).toMatch(/merge-gate-600\.webp 600w, .*merge-gate\.webp 1200w/u)
     expect(video).not.toHaveAttribute("poster")
-    expect(observe).toHaveBeenCalledExactlyOnceWith(video)
+    expect(intersectionObserver.observe).toHaveBeenCalledExactlyOnceWith(video)
   })
 
   it("loads the video and the posters of the page's locale", () => {
@@ -196,7 +177,7 @@ describe("concept loop playback", () => {
 
     expect(play).not.toHaveBeenCalled()
     expect(pause).not.toHaveBeenCalled()
-    expect(observe).not.toHaveBeenCalled()
+    expect(intersectionObserver.observe).not.toHaveBeenCalled()
     expect(screen.getByAltText("Application preview")).not.toHaveClass("invisible")
   })
 
@@ -216,6 +197,6 @@ describe("concept loop playback", () => {
     const { unmount } = render(<ConceptLoop label="Application preview" name="app-tour" sizes="100vw" />)
     unmount()
 
-    expect(disconnect).toHaveBeenCalledOnce()
+    expect(intersectionObserver.disconnect).toHaveBeenCalledOnce()
   })
 })

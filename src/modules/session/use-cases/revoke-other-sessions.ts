@@ -3,7 +3,7 @@ import { createServerFn } from "@tanstack/react-start"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 
-import { SESSION_MUTATION_KEYS } from "~/src/modules/session/session.constants"
+import { SESSION } from "~/src/modules/session/session.constants"
 import { endOtherSessions } from "~/src/modules/session/use-cases/end-other-sessions"
 
 export const revokeOtherSessions = createServerFn({ method: "POST" })
@@ -16,5 +16,5 @@ export const revokeOtherSessions = createServerFn({ method: "POST" })
 
 export const revokeOtherSessionsMutation = mutationOptions({
   mutationFn: () => revokeOtherSessions(),
-  mutationKey: SESSION_MUTATION_KEYS.REVOKE_OTHER,
+  mutationKey: SESSION.MUTATION_KEYS.REVOKE_OTHER,
 })

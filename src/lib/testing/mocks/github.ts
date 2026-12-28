@@ -1,28 +1,20 @@
 import { env } from "cloudflare:workers"
 
-import * as zod from "zod"
+import { GITHUB } from "~/src/integrations/github/github.constants"
 
-import {
-  GITHUB_API_ORIGIN,
-  type GITHUB_CHECK_CONCLUSIONS,
-  GITHUB_FILE_MODE,
-  GITHUB_MAIN_BRANCH,
-  GITHUB_PULL_REQUEST_STATE,
-  GITHUB_REPOSITORY,
-} from "~/src/integrations/github/github.constants"
-
-import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { TIME } from "~/src/modules/_core/constants/time"
+import type { Testing } from "~/src/modules/_core/types/testing"
+import { githubDoubleZodSchemas } from "~/src/modules/_core/zod/github-double"
 
 import { githubApi } from "~/src/lib/testing/mocks/auth.providers"
 import { refuse } from "~/src/lib/testing/mocks/provider-response"
-import type { ProviderDouble } from "~/src/lib/testing/mocks/providers"
 
 import { APP_GITHUB_URL } from "~/src/presentation/branding"
 
 const SHA_LENGTH = 40
 const TOKEN_LIFETIME_MS = 3_600_000
-const REPOSITORY = `/repos/${GITHUB_REPOSITORY.OWNER}/${GITHUB_REPOSITORY.NAME}`
+const REPOSITORY = `/repos/${GITHUB.REPOSITORY.OWNER}/${GITHUB.REPOSITORY.NAME}`
 const RAW_CONTENT = "application/vnd.github.raw+json"
 const BEARER = /^Bearer (?<credential>\S+)$/u
 const ROUTE = {
@@ -37,66 +29,36 @@ const ROUTE = {
   TREES: `${REPOSITORY}/git/trees`,
 } as const
 
-const treeEntrySchema = zod.strictObject({
-  content: zod.string(),
-  mode: zod.literal(GITHUB_FILE_MODE),
-  path: zod.string().min(1),
-  type: zod.literal("blob"),
-})
-const treeSchema = zod.strictObject({ base_tree: zod.string(), tree: zod.array(treeEntrySchema).min(1) })
-const commitSchema = zod.strictObject({ message: zod.string().min(1), parents: zod.array(zod.string()).length(1), tree: zod.string() })
-const createReferenceSchema = zod.strictObject({ ref: zod.string().startsWith("refs/heads/"), sha: zod.string() })
-const moveReferenceSchema = zod.strictObject({ force: zod.literal(false), sha: zod.string() })
-const pullRequestSchema = zod.strictObject({
-  base: zod.literal(GITHUB_MAIN_BRANCH),
-  body: zod.string().min(1),
-  head: zod.string().min(1),
-  title: zod.string().min(1),
-})
-const tokenRequestSchema = zod.strictObject({ repositories: zod.tuple([zod.literal(GITHUB_REPOSITORY.NAME)]) })
-const jwtSchema = zod.object({ exp: zod.number(), iat: zod.number(), iss: zod.string() })
-const appSecretsSchema = zod.object({
-  GITHUB_APP_ID: zod.string(),
-  GITHUB_APP_INSTALLATION_ID: zod.string(),
-  GITHUB_APP_PRIVATE_KEY: zod.string(),
-})
+const appSecrets = () => githubDoubleZodSchemas.appSecrets.parse(env)
 
-const appSecrets = () => appSecretsSchema.parse(env)
-
-export interface GitHubCommit {
+interface GitHubCommit {
   readonly message: string
   readonly parent: string
   readonly tree: string
 }
 
-export interface GitHubDoublePullRequest {
+interface GitHubDoublePullRequest {
   readonly body: string
   readonly branch: string
   readonly number: number
-  readonly state: (typeof GITHUB_PULL_REQUEST_STATE)[keyof typeof GITHUB_PULL_REQUEST_STATE]
+  readonly state: (typeof GITHUB.PULL_REQUEST.STATE)[keyof typeof GITHUB.PULL_REQUEST.STATE]
   readonly title: string
   mergedAt: string | null
 }
 
-export interface GitHubDoubleCheckRun {
-  readonly conclusion: (typeof GITHUB_CHECK_CONCLUSIONS)[number] | null
+interface GitHubDoubleCheckRun {
+  readonly conclusion: (typeof GITHUB.CHECK.CONCLUSION)[keyof typeof GITHUB.CHECK.CONCLUSION] | null
   readonly name: string
 }
 
 const trees = new Map<string, ReadonlyMap<string, string>>()
 const commits = new Map<string, GitHubCommit>()
-const branches = new Map<string, string>()
 const pulls: GitHubDoublePullRequest[] = []
 const checkRuns = new Map<string, readonly GitHubDoubleCheckRun[]>()
 const tokens = new Set<string>()
 const failures: number[] = []
-let objects = 0
 
-const nextSha = (): string => {
-  objects += 1
-
-  return objects.toString(16).padStart(SHA_LENGTH, "0")
-}
+const nextSha = (): string => (trees.size + commits.size + tokens.size + 1).toString(16).padStart(SHA_LENGTH, "0")
 
 const commitTree = ({
   files,
@@ -115,6 +77,10 @@ const commitTree = ({
   return sha
 }
 
+const commitNothing = (): string => commitTree({ files: new Map(), message: "initial" })
+
+const branches = new Map<string, string>([[GITHUB.MAIN_BRANCH, commitNothing()]])
+
 const resetGitHub = (): void => {
   trees.clear()
   commits.clear()
@@ -123,20 +89,17 @@ const resetGitHub = (): void => {
   checkRuns.clear()
   tokens.clear()
   failures.length = 0
-  objects = 0
-  branches.set(GITHUB_MAIN_BRANCH, commitTree({ files: new Map(), message: "initial" }))
+  branches.set(GITHUB.MAIN_BRANCH, commitNothing())
 }
 
-resetGitHub()
-
 export const seedGitHubFiles = ({
-  branch = GITHUB_MAIN_BRANCH,
+  branch = GITHUB.MAIN_BRANCH,
   files,
 }: {
   readonly branch?: string
   readonly files: Readonly<Record<string, string>>
 }): string => {
-  const head = branches.get(branch) ?? branches.get(GITHUB_MAIN_BRANCH) ?? ""
+  const head = branches.get(branch) ?? branches.get(GITHUB.MAIN_BRANCH) ?? ""
   const base = trees.get(commits.get(head)?.tree ?? "") ?? new Map<string, string>()
   const sha = commitTree({ files: new Map([...base, ...Object.entries(files)]), message: `seed ${branch}`, parent: head })
   branches.set(branch, sha)
@@ -174,7 +137,7 @@ export const mergeGitHubPullRequest = (number: number): void => {
 const refuseRequest = ({ reason, status }: { readonly reason: string; readonly status: number }): Response =>
   refuse({ body: { message: reason }, reason, status })
 
-const notFound = (): Response => Response.json({ message: "Not Found" }, { status: HTTP_STATUS.NOT_FOUND })
+const notFound = (): Response => Response.json({ message: "Not Found" }, { status: HTTP.STATUS.NOT_FOUND })
 
 const expectedSignature = async (unsigned: string): Promise<string> => {
   const algorithm = { hash: "SHA-256", name: "RSASSA-PKCS1-v1_5" }
@@ -187,13 +150,13 @@ const expectedSignature = async (unsigned: string): Promise<string> => {
 const claimsOf = (payload: string) => {
   const json = new TextDecoder().decode(Uint8Array.fromBase64(payload, { alphabet: "base64url" }))
 
-  return jwtSchema.safeParse(JSON.parse(json)).data
+  return githubDoubleZodSchemas.jwt.safeParse(JSON.parse(json)).data
 }
 
 const isValidAppJwt = async (jwt: string): Promise<boolean> => {
   const [header = "", payload = "", signature = ""] = jwt.split(".")
   const claims = claimsOf(payload)
-  const now = Date.now() / MILLISECONDS_PER_SECOND
+  const now = Date.now() / TIME.MILLISECONDS_PER_SECOND
   const isSigned = signature === (await expectedSignature(`${header}.${payload}`))
 
   return isSigned && claims?.iss === appSecrets().GITHUB_APP_ID && claims.iat <= now && claims.exp > now
@@ -203,17 +166,17 @@ const credentialOf = (request: Request): string => BEARER.exec(request.headers.g
 
 const issueToken = async ({ installation, request }: { readonly installation: string; readonly request: Request }) => {
   if (installation !== appSecrets().GITHUB_APP_INSTALLATION_ID || !(await isValidAppJwt(credentialOf(request)))) {
-    return refuseRequest({ reason: "the app JWT or the installation is not valid", status: HTTP_STATUS.UNAUTHORIZED })
+    return refuseRequest({ reason: "the app JWT or the installation is not valid", status: HTTP.STATUS.UNAUTHORIZED })
   }
 
-  if (tokenRequestSchema.safeParse(await request.json()).success) {
+  if (githubDoubleZodSchemas.tokenRequest.safeParse(await request.json()).success) {
     const token = `ghs_${nextSha()}`
     tokens.add(token)
 
-    return Response.json({ expires_at: new Date(Date.now() + TOKEN_LIFETIME_MS).toISOString(), token }, { status: HTTP_STATUS.CREATED })
+    return Response.json({ expires_at: new Date(Date.now() + TOKEN_LIFETIME_MS).toISOString(), token }, { status: HTTP.STATUS.CREATED })
   }
 
-  return refuseRequest({ reason: "an installation token is scoped to the one repository", status: HTTP_STATUS.UNPROCESSABLE_CONTENT })
+  return refuseRequest({ reason: "an installation token is scoped to the one repository", status: HTTP.STATUS.UNPROCESSABLE_CONTENT })
 }
 
 const pullRequestJson = (pullRequest: GitHubDoublePullRequest) => ({
@@ -225,10 +188,10 @@ const pullRequestJson = (pullRequest: GitHubDoublePullRequest) => ({
 })
 
 const isAncestor = ({ ancestor, sha }: { readonly ancestor: string; readonly sha: string }): boolean =>
-  sha !== "" && (sha === ancestor || isAncestor({ ancestor, sha: commits.get(sha)?.parent ?? "" }))
+  Boolean(sha) && (sha === ancestor || isAncestor({ ancestor, sha: commits.get(sha)?.parent ?? "" }))
 
 const readContents = ({ path, request, url }: { readonly path: string; readonly request: Request; readonly url: URL }): Response => {
-  const files = gitHubFilesAt(url.searchParams.get("ref") ?? GITHUB_MAIN_BRANCH) ?? new Map<string, string>()
+  const files = gitHubFilesAt(url.searchParams.get("ref") ?? GITHUB.MAIN_BRANCH) ?? new Map<string, string>()
 
   const file = decodeURIComponent(path)
   if (files.has(file) && request.headers.get("accept") === RAW_CONTENT) {
@@ -239,44 +202,44 @@ const readContents = ({ path, request, url }: { readonly path: string; readonly 
 }
 
 const createTree = async (request: Request) => {
-  const body = treeSchema.safeParse(await request.json())
+  const body = githubDoubleZodSchemas.tree.safeParse(await request.json())
 
   const base = trees.get(commits.get(body.data?.base_tree ?? "")?.tree ?? "") ?? trees.get(body.data?.base_tree ?? "")
   if (body.success && base) {
     const sha = nextSha()
     trees.set(sha, new Map([...base, ...body.data.tree.map(({ content, path }) => [path, content] as const)]))
 
-    return Response.json({ sha }, { status: HTTP_STATUS.CREATED })
+    return Response.json({ sha }, { status: HTTP.STATUS.CREATED })
   }
 
-  return refuseRequest({ reason: "the tree needs a known base tree and blob entries", status: HTTP_STATUS.UNPROCESSABLE_CONTENT })
+  return refuseRequest({ reason: "the tree needs a known base tree and blob entries", status: HTTP.STATUS.UNPROCESSABLE_CONTENT })
 }
 
 const createCommit = async (request: Request) => {
-  const body = commitSchema.safeParse(await request.json())
+  const body = githubDoubleZodSchemas.commit.safeParse(await request.json())
 
   const [parent = ""] = body.data?.parents ?? []
   if (body.success && trees.has(body.data.tree) && commits.has(parent)) {
     const sha = nextSha()
     commits.set(sha, { message: body.data.message, parent, tree: body.data.tree })
 
-    return Response.json({ sha }, { status: HTTP_STATUS.CREATED })
+    return Response.json({ sha }, { status: HTTP.STATUS.CREATED })
   }
 
-  return refuseRequest({ reason: "the commit needs a known tree and one known parent", status: HTTP_STATUS.UNPROCESSABLE_CONTENT })
+  return refuseRequest({ reason: "the commit needs a known tree and one known parent", status: HTTP.STATUS.UNPROCESSABLE_CONTENT })
 }
 
 const createReference = async (request: Request) => {
-  const body = createReferenceSchema.safeParse(await request.json())
+  const body = githubDoubleZodSchemas.createReference.safeParse(await request.json())
 
   const branch = body.data?.ref.slice("refs/heads/".length) ?? ""
   if (!body.success || branches.has(branch) || !commits.has(body.data.sha)) {
-    return refuseRequest({ reason: "Reference already exists or names an unknown commit", status: HTTP_STATUS.UNPROCESSABLE_CONTENT })
+    return refuseRequest({ reason: "Reference already exists or names an unknown commit", status: HTTP.STATUS.UNPROCESSABLE_CONTENT })
   }
 
   branches.set(branch, body.data.sha)
 
-  return Response.json({ object: { sha: body.data.sha }, ref: body.data.ref }, { status: HTTP_STATUS.CREATED })
+  return Response.json({ object: { sha: body.data.sha }, ref: body.data.ref }, { status: HTTP.STATUS.CREATED })
 }
 
 const moveReference = async ({ branch, request }: { readonly branch: string; readonly request: Request }) => {
@@ -285,7 +248,7 @@ const moveReference = async ({ branch, request }: { readonly branch: string; rea
     return refusal
   }
 
-  const body = moveReferenceSchema.safeParse(await request.json())
+  const body = githubDoubleZodSchemas.moveReference.safeParse(await request.json())
 
   if (body.success && isAncestor({ ancestor: branches.get(branch) ?? "", sha: body.data.sha })) {
     branches.set(branch, body.data.sha)
@@ -293,21 +256,21 @@ const moveReference = async ({ branch, request }: { readonly branch: string; rea
     return Response.json({ object: { sha: body.data.sha } })
   }
 
-  return refuseRequest({ reason: "Update is not a fast forward", status: HTTP_STATUS.UNPROCESSABLE_CONTENT })
+  return refuseRequest({ reason: "Update is not a fast forward", status: HTTP.STATUS.UNPROCESSABLE_CONTENT })
 }
 
 const createPullRequest = async (request: Request) => {
-  const body = pullRequestSchema.safeParse(await request.json())
+  const body = githubDoubleZodSchemas.pullRequest.safeParse(await request.json())
 
   const branch = body.data?.head ?? ""
   if (
     !body.success ||
     !branches.has(branch) ||
-    pulls.some((pull) => pull.branch === branch && pull.state === GITHUB_PULL_REQUEST_STATE.OPEN)
+    pulls.some((pull) => pull.branch === branch && pull.state === GITHUB.PULL_REQUEST.STATE.OPEN)
   ) {
     return refuseRequest({
       reason: "A pull request needs a pushed branch with no open pull request",
-      status: HTTP_STATUS.UNPROCESSABLE_CONTENT,
+      status: HTTP.STATUS.UNPROCESSABLE_CONTENT,
     })
   }
 
@@ -316,16 +279,16 @@ const createPullRequest = async (request: Request) => {
     branch,
     mergedAt: null,
     number: pulls.length + 1,
-    state: GITHUB_PULL_REQUEST_STATE.OPEN,
+    state: GITHUB.PULL_REQUEST.STATE.OPEN,
     title: body.data.title,
   }
   pulls.push(pullRequest)
 
-  return Response.json(pullRequestJson(pullRequest), { status: HTTP_STATUS.CREATED })
+  return Response.json(pullRequestJson(pullRequest), { status: HTTP.STATUS.CREATED })
 }
 
 const listPullRequests = (url: URL): Response => {
-  const branch = url.searchParams.get("head")?.slice(`${GITHUB_REPOSITORY.OWNER}:`.length)
+  const branch = url.searchParams.get("head")?.slice(`${GITHUB.REPOSITORY.OWNER}:`.length)
 
   return Response.json(
     pulls
@@ -345,8 +308,15 @@ const listCheckRuns = (sha: string): Response => {
   return Response.json({ check_runs: runs, total_count: runs.length })
 }
 
-const pathValue = ({ name, pathname, route }: { readonly name: string; readonly pathname: string; readonly route: RegExp }): string =>
-  route.exec(pathname)?.groups?.[name] ?? ""
+const pathValue = ({
+  name,
+  pathname,
+  route,
+}: {
+  readonly name: string
+  readonly pathname: string
+  readonly route: RegExp
+}): string | undefined => route.exec(pathname)?.groups?.[name]
 
 const respondToRead = ({ request, url }: { readonly request: Request; readonly url: URL }) => {
   const { pathname } = url
@@ -355,23 +325,23 @@ const respondToRead = ({ request, url }: { readonly request: Request; readonly u
   const commit = pathValue({ name: "sha", pathname, route: ROUTE.COMMIT })
   const runs = pathValue({ name: "sha", pathname, route: ROUTE.CHECK_RUNS })
 
-  if (contents !== "") {
+  if (contents) {
     return readContents({ path: contents, request, url })
   }
 
-  if (branch !== "") {
-    const sha = branches.get(decodeURIComponent(branch)) ?? ""
+  if (branch) {
+    const sha = branches.get(decodeURIComponent(branch))
 
-    return sha === "" ? notFound() : Response.json({ object: { sha } })
+    return sha ? Response.json({ object: { sha } }) : notFound()
   }
 
-  if (commit !== "") {
+  if (commit) {
     const found = commits.get(commit)
 
     return found ? Response.json({ sha: commit, tree: { sha: found.tree } }) : notFound()
   }
 
-  if (runs !== "") {
+  if (runs) {
     return listCheckRuns(runs)
   }
 
@@ -379,10 +349,10 @@ const respondToRead = ({ request, url }: { readonly request: Request; readonly u
     return listPullRequests(url)
   }
 
-  return refuseRequest({ reason: `the GitHub double does not serve GET ${pathname}`, status: HTTP_STATUS.NOT_FOUND })
+  return refuseRequest({ reason: `the GitHub double does not serve GET ${pathname}`, status: HTTP.STATUS.NOT_FOUND })
 }
 
-const WRITES = new Map<string, ProviderDouble["respond"]>([
+const WRITES = new Map<string, Testing["providerDouble"]["respond"]>([
   [ROUTE.COMMITS, createCommit],
   [ROUTE.PULLS, createPullRequest],
   [ROUTE.REFS, createReference],
@@ -392,26 +362,26 @@ const WRITES = new Map<string, ProviderDouble["respond"]>([
 const respondToRepository = async ({ request, url }: { readonly request: Request; readonly url: URL }) => {
   const branch = pathValue({ name: "branch", pathname: url.pathname, route: ROUTE.BRANCH })
   const write = WRITES.get(url.pathname)
-  if (request.method === HTTP_METHOD.GET) {
+  if (request.method === HTTP.METHOD.GET) {
     return respondToRead({ request, url })
   }
 
-  if (request.method === HTTP_METHOD.PATCH && branch !== "") {
+  if (request.method === HTTP.METHOD.PATCH && branch) {
     return moveReference({ branch: decodeURIComponent(branch), request })
   }
 
-  if (request.method === HTTP_METHOD.POST && write) {
+  if (request.method === HTTP.METHOD.POST && write) {
     return write(request)
   }
 
-  return refuseRequest({ reason: `the GitHub double does not serve ${request.method} ${url.pathname}`, status: HTTP_STATUS.NOT_FOUND })
+  return refuseRequest({ reason: `the GitHub double does not serve ${request.method} ${url.pathname}`, status: HTTP.STATUS.NOT_FOUND })
 }
 
 const respond = async (request: Request) => {
   const url = new URL(request.url)
   const installation = pathValue({ name: "installation", pathname: url.pathname, route: ROUTE.TOKEN })
 
-  if (request.method === HTTP_METHOD.POST && installation !== "") {
+  if (request.method === HTTP.METHOD.POST && installation) {
     return issueToken({ installation, request })
   }
 
@@ -423,5 +393,5 @@ const respond = async (request: Request) => {
 }
 
 export const GITHUB_PROVIDER_DOUBLES = [
-  { origin: GITHUB_API_ORIGIN, reset: resetGitHub, respond },
-] as const satisfies readonly ProviderDouble[]
+  { origin: GITHUB.API.ORIGIN, reset: resetGitHub, respond },
+] as const satisfies readonly Testing["providerDouble"][]

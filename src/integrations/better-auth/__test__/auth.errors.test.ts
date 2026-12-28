@@ -8,18 +8,13 @@ import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 
-import {
-  AUTH_ERRORS,
-  OWN_ROLE_CHANGE,
-  authErrorKey,
-  authErrorKeyFromSearch,
-  isAuthErrorKey,
-} from "~/src/integrations/better-auth/auth.errors"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { authErrorKey, isAuthErrorKey } from "~/src/integrations/better-auth/auth.errors"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
 
 const RATE_LIMIT_BODY = { message: "Too many requests. Please try again later." }
-const APP_FALLBACK_CODES = new Set<string>(["TOO_MANY_REQUESTS", "UNKNOWN_ERROR", OWN_ROLE_CHANGE.code])
+const APP_FALLBACK_CODES = new Set<string>(["TOO_MANY_REQUESTS", "UNKNOWN_ERROR", AUTH.OWN_ROLE_CHANGE.code])
 const PROVIDER_CALLBACK_CODES = new Set([
   "ACCESS_DENIED",
   "INVALID_REQUEST",
@@ -42,11 +37,10 @@ const readBetterAuthSource = (path: string): string => readFileSync(resolve("nod
 
 describe("auth error key", () => {
   it("maps every declared code carried on the error, on its body or in a redirect", () => {
-    for (const [code, key] of Object.entries(AUTH_ERRORS)) {
+    for (const [code, key] of Object.entries(AUTH.ERRORS)) {
       expect(authErrorKey({ code })).toBe(key)
       expect(authErrorKey({ body: { code } })).toBe(key)
-      expect(authErrorKeyFromSearch(code)).toBe(key)
-      expect(authErrorKeyFromSearch(code.toLowerCase())).toBe(key)
+      expect(authErrorKey({ code: code.toLowerCase() })).toBe(key)
     }
   })
 
@@ -59,19 +53,19 @@ describe("auth error key", () => {
   })
 
   it("maps Better Auth rate-limit rejections, which carry no code, to the retry message", () => {
-    expect(authErrorKey({ ...RATE_LIMIT_BODY, status: HTTP_STATUS.TOO_MANY_REQUESTS, statusText: "Too Many Requests" })).toBe(
-      AUTH_ERRORS.TOO_MANY_REQUESTS,
+    expect(authErrorKey({ ...RATE_LIMIT_BODY, status: HTTP.STATUS.TOO_MANY_REQUESTS, statusText: "Too Many Requests" })).toBe(
+      AUTH.ERRORS.TOO_MANY_REQUESTS,
     )
-    expect(authErrorKey(new BetterFetchError(429, "Too Many Requests", RATE_LIMIT_BODY))).toBe(AUTH_ERRORS.TOO_MANY_REQUESTS)
-    expect(authErrorKey(new APIError("TOO_MANY_REQUESTS", RATE_LIMIT_BODY))).toBe(AUTH_ERRORS.TOO_MANY_REQUESTS)
-    expect(authErrorKey({ code: "NOT_A_REAL_CODE", status: HTTP_STATUS.TOO_MANY_REQUESTS })).toBe(AUTH_ERRORS.TOO_MANY_REQUESTS)
+    expect(authErrorKey(new BetterFetchError(429, "Too Many Requests", RATE_LIMIT_BODY))).toBe(AUTH.ERRORS.TOO_MANY_REQUESTS)
+    expect(authErrorKey(new APIError("TOO_MANY_REQUESTS", RATE_LIMIT_BODY))).toBe(AUTH.ERRORS.TOO_MANY_REQUESTS)
+    expect(authErrorKey({ code: "NOT_A_REAL_CODE", status: HTTP.STATUS.TOO_MANY_REQUESTS })).toBe(AUTH.ERRORS.TOO_MANY_REQUESTS)
   })
 
   it("keeps a specific code ahead of its 429 status", () => {
     const locked = new APIError("TOO_MANY_REQUESTS", TWO_FACTOR_ERROR_CODES.ACCOUNT_TEMPORARILY_LOCKED)
 
-    expect(locked.statusCode).toBe(HTTP_STATUS.TOO_MANY_REQUESTS)
-    expect(authErrorKey(locked)).toBe(AUTH_ERRORS.ACCOUNT_TEMPORARILY_LOCKED)
+    expect(locked.statusCode).toBe(HTTP.STATUS.TOO_MANY_REQUESTS)
+    expect(authErrorKey(locked)).toBe(AUTH.ERRORS.ACCOUNT_TEMPORARILY_LOCKED)
   })
 
   it.each([
@@ -83,23 +77,18 @@ describe("auth error key", () => {
     ["an empty body", { body: {} }],
     ["a numeric body code", { body: { code: 500 } }],
     ["a named status without a status code", { status: "TOO_MANY_REQUESTS" }],
-    ["another failure status", { status: HTTP_STATUS.INTERNAL_SERVER_ERROR, statusCode: HTTP_STATUS.INTERNAL_SERVER_ERROR }],
+    ["another failure status", { status: HTTP.STATUS.INTERNAL_SERVER_ERROR, statusCode: HTTP.STATUS.INTERNAL_SERVER_ERROR }],
   ])("returns the generic message for %s", (_label, error) => {
-    expect(authErrorKey(error)).toBe(AUTH_ERRORS.UNKNOWN_ERROR)
+    expect(authErrorKey(error)).toBe(AUTH.ERRORS.UNKNOWN_ERROR)
   })
 
   it.each(["constructor", "toString", "__proto__"])("rejects inherited object keys: %s", (code) => {
-    expect(authErrorKey({ code })).toBe(AUTH_ERRORS.UNKNOWN_ERROR)
-    expect(authErrorKey({ body: { code } })).toBe(AUTH_ERRORS.UNKNOWN_ERROR)
-    expect(authErrorKeyFromSearch(code)).toBe(AUTH_ERRORS.UNKNOWN_ERROR)
+    expect(authErrorKey({ code })).toBe(AUTH.ERRORS.UNKNOWN_ERROR)
+    expect(authErrorKey({ body: { code } })).toBe(AUTH.ERRORS.UNKNOWN_ERROR)
   })
 })
 
 describe("auth error key from a redirect search param", () => {
-  it.each([undefined, ""])("reports no error for %j", (error) => {
-    expect(authErrorKeyFromSearch(error)).toBeUndefined()
-  })
-
   it.each([
     ["access_denied", "signInCancelled"],
     ["Access_Denied", "signInCancelled"],
@@ -112,8 +101,8 @@ describe("auth error key from a redirect search param", () => {
     ["INVALID_TOKEN", "invalidLink"],
     ["UNKNOWN", "unknownError"],
     ["<script>alert(1)</script>", "unknownError"],
-  ])("maps %s to %s", (error, key) => {
-    expect(authErrorKeyFromSearch(error)).toBe(key)
+  ])("maps %s to %s", (code, key) => {
+    expect(authErrorKey({ code })).toBe(key)
   })
 })
 
@@ -127,7 +116,7 @@ describe("installed Better Auth error codes", () => {
     ])
     const sources = BETTER_AUTH_SOURCES.map((path) => readBetterAuthSource(path)).join("\n")
 
-    const unknown = Object.keys(AUTH_ERRORS)
+    const unknown = Object.keys(AUTH.ERRORS)
       .filter((code) => !APP_FALLBACK_CODES.has(code))
       .filter((code) => !PROVIDER_CALLBACK_CODES.has(code))
       .filter((code) => !tables.has(code))
@@ -148,8 +137,8 @@ describe("installed Better Auth error codes", () => {
   })
 })
 
-describe("isAuthErrorKey", () => {
-  it.each(Object.values(AUTH_ERRORS))("accepts the message key %s", (key) => {
+describe(isAuthErrorKey, () => {
+  it.each(Object.values(AUTH.ERRORS))("accepts the message key %s", (key) => {
     expect(isAuthErrorKey(key)).toBe(true)
   })
 

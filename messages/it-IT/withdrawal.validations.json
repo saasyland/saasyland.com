@@ -1,8 +1,8 @@
 {
   "nameRequired": "Il nome è obbligatorio.",
-  "nameMaxLength": "Il nome non può superare {max, number} caratteri.",
+  "nameMaxLength": "Il nome non può superare {nameMaxLength, number} caratteri.",
   "emailInvalid": "Inserisci un indirizzo email valido.",
-  "emailMaxLength": "L’indirizzo email non può superare {max, number} caratteri.",
+  "emailMaxLength": "L’indirizzo email non può superare {emailMaxLength, number} caratteri.",
   "referenceRequired": "Il numero d’ordine è obbligatorio.",
-  "referenceMaxLength": "Il numero d’ordine non può superare {max, number} caratteri."
+  "referenceMaxLength": "Il numero d’ordine non può superare {referenceMaxLength, number} caratteri."
 }

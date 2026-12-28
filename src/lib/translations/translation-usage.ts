@@ -1,23 +1,17 @@
 import type { ESTree } from "vite/rolldown/utils"
 
+import { SYNTAX_TREE } from "~/src/modules/_core/constants/syntax-tree"
+import { TRANSLATIONS } from "~/src/modules/_core/constants/translations"
+import type { SyntaxTree } from "~/src/modules/_core/types/syntax-tree"
+import type { Translations } from "~/src/modules/_core/types/translations"
+
+import { isIntrinsicElement, nameOf, resolveSourceFile } from "~/src/lib/features/module-bindings"
 import {
-  BINDING_KIND,
-  DEFAULT_EXPORT,
-  type ModuleBinding,
-  isIntrinsicElement,
-  nameOf,
-  resolveSourceFile,
-} from "~/src/lib/features/module-bindings"
-import {
-  type IndexedModule,
-  type Located,
-  type Project,
-  TYPE_DECLARATIONS,
-  WHOLE_KEY,
   cooked,
   definitionOf,
   descendants,
   indexOf,
+  isPromiseAll,
   joined,
   optionsOf,
   propertyName,
@@ -26,51 +20,10 @@ import {
   shapesOf,
   stringsOf,
   unwrapped,
-  valueOf,
 } from "~/src/lib/translations/source-values"
 
-export const KEY_SEPARATOR = "."
-
-export const TRANSLATOR_METHOD = { CALL: "call", HAS: "has", MARKUP: "markup", RAW: "raw", RICH: "rich" } as const
-
-export type TranslatorMethod = (typeof TRANSLATOR_METHOD)[keyof typeof TRANSLATOR_METHOD]
-
-export interface RenderedElement {
-  readonly classes: readonly string[]
-  readonly name: string
-}
-
-export type RenderChain = readonly RenderedElement[]
-
-export interface ComponentReference {
-  readonly file: string
-  readonly name: string
-}
-
-export interface KeyRead {
-  readonly chains: readonly RenderChain[]
-  readonly file: string
-  readonly line: number
-  readonly method: TranslatorMethod
-  readonly owner: string
-  readonly parts: readonly string[]
-}
-
-export interface TranslationUsage {
-  readonly declared: Set<string>
-  readonly given: ReadonlyMap<string, ReadonlySet<string>>
-  readonly components: ReadonlyMap<string, ReadonlyMap<string, readonly ComponentReference[]>>
-  readonly own: ReadonlyMap<string, ReadonlySet<string>>
-  readonly reads: readonly KeyRead[]
-}
-
-interface OpeningElement {
-  readonly file: string
-  readonly opening: ESTree.JSXOpeningElement
-}
-
 interface ChainWalk {
-  readonly project: Project
+  readonly project: Translations["project"]
   readonly seen: ReadonlySet<ESTree.Node>
 }
 
@@ -81,32 +34,32 @@ interface FactoryCall {
 
 interface TranslatorCall {
   readonly call?: ESTree.CallExpression
-  readonly method: TranslatorMethod
+  readonly method: Translations["translatorMethod"]
 }
 
 type FunctionNode = ESTree.ArrowFunctionExpression | ESTree.Function
 
-interface LocatedFunction extends Located {
+type LocatedFunction = Translations["located"] & {
   readonly node: FunctionNode
 }
 
-type ImportBinding = Extract<ModuleBinding, { readonly kind: typeof BINDING_KIND.IMPORT }>
+type ImportBinding = Extract<SyntaxTree["binding"], { readonly kind: typeof SYNTAX_TREE.BINDING_KIND.IMPORT }>
 
-const FACTORY = { CREATE: "createTranslator", USE: "useTranslations" } as const
+const FACTORY = { CACHED: "cachedTranslator", CREATE: "createTranslator", LOAD: "loadTranslator", USE: "useTranslations" } as const
 const FACTORIES: ReadonlySet<string> = new Set(Object.values(FACTORY))
-const TRANSLATOR_SOURCES: ReadonlySet<string> = new Set(["use-intl", "use-intl/react"])
+const TRANSLATOR_SOURCES: ReadonlySet<string> = new Set(["use-intl", "use-intl/react", "~/src/integrations/use-intl/i18n.messages"])
 const METHODS: ReadonlyMap<string, TranslatorCall["method"]> = new Map(
-  Object.values(TRANSLATOR_METHOD)
-    .filter((method) => method !== TRANSLATOR_METHOD.CALL)
+  Object.values(TRANSLATIONS.TRANSLATOR_METHOD)
+    .filter((method) => method !== TRANSLATIONS.TRANSLATOR_METHOD.CALL)
     .map((method) => [method, method]),
 )
-const OPTION = { MESSAGES: "messages", NAMESPACE: "namespace" } as const
-const NAMESPACE_LOADER = "loadNamespace"
+const NAMESPACE_OPTION = "namespace"
+const MESSAGE_FILE = /^~\/messages\/[^/]+\/(?<namespace>.+)\.json$/u
 const MESSAGE_PROPERTY = "message"
 const NAME = /^[\w.-]+$/u
 const LINE_BREAK = "\n"
 const FUNCTIONS: ReadonlySet<string> = new Set(["ArrowFunctionExpression", "FunctionDeclaration", "FunctionExpression"])
-const ESCAPED: TranslatorCall = { method: TRANSLATOR_METHOD.CALL }
+const ESCAPED: TranslatorCall = { method: TRANSLATIONS.TRANSLATOR_METHOD.CALL }
 const CHILDREN = "children"
 const CLASS_NAME = "className"
 const WHITESPACE = /\s+/u
@@ -121,19 +74,21 @@ const WRAPPERS: ReadonlySet<string> = new Set([
   "TSSatisfiesExpression",
 ])
 const NOT_TEXT: ReadonlySet<string> = new Set(["JSXClosingElement", "JSXOpeningElement"])
-const RENDERED: RenderChain[] = [[]]
+const RENDERED: Translations["renderChain"][] = [[]]
 const COMPONENT_NAME = /^[A-Z][a-z]/u
 const TYPE_IMPORT = "type"
 const TOP_LEVEL_WRAPPERS: ReadonlySet<string> = new Set(["ExportDefaultDeclaration", "ExportNamedDeclaration", "VariableDeclaration"])
 
-const isNamespaceLoad = (node: ESTree.Node): node is ESTree.CallExpression =>
-  node.type === "CallExpression" && node.callee.type === "Identifier" && node.callee.name === NAMESPACE_LOADER
+const importedNamespaces = ({ module }: Translations["indexedModule"]): string[] =>
+  module.bindings.flatMap((binding) => {
+    if (binding.kind === SYNTAX_TREE.BINDING_KIND.IMPORT) {
+      const { namespace } = MESSAGE_FILE.exec(binding.source)?.groups ?? {}
 
-const loadedNamespaces = ({ messages, project }: { readonly messages: Located; readonly project: Project }): string[] =>
-  valueOf({ located: messages, project, seen: new Set() })
-    .flatMap(({ file, node }) => (isNamespaceLoad(node) ? optionsOf({ call: node, file, project }) : []))
-    .flatMap((options) => propertyOf({ located: options, name: OPTION.NAMESPACE }))
-    .flatMap((namespace) => stringsOf({ located: namespace, project }))
+      return namespace ? [namespace] : []
+    }
+
+    return []
+  })
 
 const namespacesOf = ({
   factoryCall: { call, factory },
@@ -142,7 +97,7 @@ const namespacesOf = ({
 }: {
   readonly factoryCall: FactoryCall
   readonly file: string
-  readonly project: Project
+  readonly project: Translations["project"]
 }): string[] => {
   const options = optionsOf({ call, file, project })
 
@@ -150,21 +105,19 @@ const namespacesOf = ({
     return call.arguments.length === 0 ? [""] : options.flatMap((option) => stringsOf({ located: option, project }))
   }
 
-  const namespaces = options.flatMap((option) => propertyOf({ located: option, name: OPTION.NAMESPACE }))
+  const namespaces = options.flatMap((option) => propertyOf({ located: option, name: NAMESPACE_OPTION }))
 
   if (namespaces.length === 0) {
-    return options
-      .flatMap((option) => propertyOf({ located: option, name: OPTION.MESSAGES }))
-      .flatMap((messages) => loadedNamespaces({ messages, project }))
+    return importedNamespaces(indexOf({ file, project }))
   }
 
   return namespaces.flatMap((namespace) => stringsOf({ located: namespace, project }))
 }
 
-const factoryCalls = (indexed: IndexedModule): FactoryCall[] =>
+const factoryCalls = (indexed: Translations["indexedModule"]): FactoryCall[] =>
   indexed.module.bindings.flatMap((binding) => {
     const [factory = ""] = binding.path
-    const isFactory = binding.kind === BINDING_KIND.IMPORT && TRANSLATOR_SOURCES.has(binding.source) && FACTORIES.has(factory)
+    const isFactory = binding.kind === SYNTAX_TREE.BINDING_KIND.IMPORT && TRANSLATOR_SOURCES.has(binding.source) && FACTORIES.has(factory)
 
     return (isFactory ? binding.references : []).flatMap((reference) => {
       const call = indexed.module.parents.get(reference)
@@ -173,17 +126,23 @@ const factoryCalls = (indexed: IndexedModule): FactoryCall[] =>
     })
   })
 
-const outermost = ({ indexed, node }: { readonly indexed: IndexedModule; readonly node: ESTree.Node }): ESTree.Node => {
+const outermost = ({ indexed, node }: { readonly indexed: Translations["indexedModule"]; readonly node: ESTree.Node }): ESTree.Node => {
   const parent = indexed.module.parents.get(node)
 
   return parent && unwrapped(parent) === unwrapped(node) ? outermost({ indexed, node: parent }) : node
 }
 
-const callAt = ({ indexed, reference }: { readonly indexed: IndexedModule; readonly reference: ESTree.Node }): TranslatorCall => {
+const callAt = ({
+  indexed,
+  reference,
+}: {
+  readonly indexed: Translations["indexedModule"]
+  readonly reference: ESTree.Node
+}): TranslatorCall => {
   const parent = indexed.module.parents.get(reference)
 
   if (parent?.type === "CallExpression" && parent.callee === reference) {
-    return { call: parent, method: TRANSLATOR_METHOD.CALL }
+    return { call: parent, method: TRANSLATIONS.TRANSLATOR_METHOD.CALL }
   }
 
   if (parent?.type === "MemberExpression" && parent.property.type === "Identifier") {
@@ -196,27 +155,53 @@ const callAt = ({ indexed, reference }: { readonly indexed: IndexedModule; reado
   return ESCAPED
 }
 
+const variablesOf = ({
+  indexed,
+  translator,
+}: {
+  readonly indexed: Translations["indexedModule"]
+  readonly translator: ESTree.Node
+}): ESTree.Node[] => {
+  const parent = indexed.module.parents.get(translator)
+
+  if (parent?.type === "VariableDeclarator" && parent.id.type === "Identifier") {
+    return [parent]
+  }
+
+  if (parent?.type !== "ArrayExpression") {
+    return []
+  }
+
+  const call = indexed.module.parents.get(parent)
+
+  if (call?.type === "CallExpression" && isPromiseAll(call.callee)) {
+    const declarator = indexed.module.parents.get(outermost({ indexed, node: call }))
+    const variables = declarator?.type === "VariableDeclarator" && declarator.id.type === "ArrayPattern" ? declarator.id.elements : []
+
+    return variables.flatMap((variable, index) => (variable && parent.elements[index] === translator ? [variable] : []))
+  }
+
+  return []
+}
+
 const translatorCalls = ({
   factory,
   indexed,
 }: {
   readonly factory: ESTree.CallExpression
-  readonly indexed: IndexedModule
+  readonly indexed: Translations["indexedModule"]
 }): TranslatorCall[] => {
   const translator = outermost({ indexed, node: factory })
   const parent = indexed.module.parents.get(translator)
 
   if (parent?.type === "CallExpression" && parent.callee === translator) {
-    return [{ call: parent, method: TRANSLATOR_METHOD.CALL }]
+    return [{ call: parent, method: TRANSLATIONS.TRANSLATOR_METHOD.CALL }]
   }
 
-  if (parent?.type === "VariableDeclarator" && parent.id.type === "Identifier") {
-    return referencesOf({ declaration: parent, indexedModule: indexed })
-      .filter((reference) => indexed.module.parents.get(reference)?.type !== "ArrayExpression")
-      .map((reference) => callAt({ indexed, reference }))
-  }
-
-  return []
+  return variablesOf({ indexed, translator })
+    .flatMap((declaration) => referencesOf({ declaration, indexedModule: indexed }))
+    .filter((reference) => indexed.module.parents.get(reference)?.type !== "ArrayExpression")
+    .map((reference) => callAt({ indexed, reference }))
 }
 
 const elementName = (name: ESTree.JSXElementName): string => (name.type === "JSXIdentifier" ? name.name : "")
@@ -231,7 +216,7 @@ const classTexts = ({
 }: {
   readonly file: string
   readonly node: ESTree.Node
-  readonly project: Project
+  readonly project: Translations["project"]
 }): string[] => {
   if (node.type === "Literal" && typeof node.value === "string") {
     return [node.value]
@@ -251,7 +236,7 @@ const classesOf = ({
 }: {
   readonly file: string
   readonly opening: ESTree.JSXOpeningElement
-  readonly project: Project
+  readonly project: Translations["project"]
 }): string[] => {
   const texts: string[] = []
 
@@ -267,15 +252,15 @@ const classesOf = ({
     })
   }
 
-  return texts.flatMap((text) => text.split(WHITESPACE)).filter((token) => token !== "")
+  return texts.flatMap((text) => text.split(WHITESPACE)).filter(Boolean)
 }
 
 const componentsOf = ({
   located: { file, node },
   project,
 }: {
-  readonly located: Located
-  readonly project: Project
+  readonly located: Translations["located"]
+  readonly project: Translations["project"]
 }): LocatedFunction[] => {
   const declaration = indexOf({ file, project }).targets.get(node)?.declaration
   const values =
@@ -294,9 +279,9 @@ const propReferences = ({
   prop,
 }: {
   readonly locatedFunction: LocatedFunction
-  readonly project: Project
+  readonly project: Translations["project"]
   readonly prop: string
-}): Located[] => {
+}): Translations["located"][] => {
   const [props] = node.params
   const indexed = indexOf({ file, project })
 
@@ -311,16 +296,23 @@ const passedProp = ({
   opening,
   project,
   prop,
-}: OpeningElement & {
-  readonly project: Project
+}: {
+  readonly file: string
+  readonly opening: ESTree.JSXOpeningElement
+  readonly project: Translations["project"]
   readonly prop: string
-}): Located[] =>
+}): Translations["located"][] =>
   componentsOf({ located: { file, node: opening.name }, project }).flatMap((component) =>
     propReferences({ locatedFunction: component, project, prop }),
   )
 
-const around = ({ inner, outer }: { readonly inner: readonly RenderChain[]; readonly outer: readonly RenderChain[] }): RenderChain[] =>
-  inner.flatMap((within) => outer.map((beyond) => [...within, ...beyond]))
+const around = ({
+  inner,
+  outer,
+}: {
+  readonly inner: readonly Translations["renderChain"][]
+  readonly outer: readonly Translations["renderChain"][]
+}): Translations["renderChain"][] => inner.flatMap((within) => outer.map((beyond) => [...within, ...beyond]))
 
 const elementChains = ({
   element,
@@ -330,9 +322,12 @@ const elementChains = ({
   readonly element: ESTree.JSXElement
   readonly file: string
   readonly walk: ChainWalk
-}): RenderChain[] => {
+}): Translations["renderChain"][] => {
   const opening = element.openingElement
-  const own: RenderedElement = { classes: classesOf({ file, opening, project: walk.project }), name: elementName(opening.name) }
+  const own: Translations["renderedElement"] = {
+    classes: classesOf({ file, opening, project: walk.project }),
+    name: elementName(opening.name),
+  }
   const children = isIntrinsicElement(own.name) ? [] : passedProp({ file, opening, project: walk.project, prop: CHILDREN })
   const inner = children.length === 0 ? RENDERED : children.flatMap((child) => chainsOf({ chainWalk: walk, located: child }))
 
@@ -347,7 +342,7 @@ const attributeChains = ({
   readonly attribute: ESTree.JSXAttribute
   readonly file: string
   readonly walk: ChainWalk
-}): RenderChain[] => {
+}): Translations["renderChain"][] => {
   const { parents } = indexOf({ file, project: walk.project }).module
   const opening = parents.get(attribute)
   const [element] = opening?.type === "JSXOpeningElement" && !isIntrinsicElement(elementName(opening.name)) ? [parents.get(opening)] : []
@@ -376,8 +371,8 @@ const chainsOf = ({
   located: { file, node },
 }: {
   readonly chainWalk: ChainWalk
-  readonly located: Located
-}): RenderChain[] => {
+  readonly located: Translations["located"]
+}): Translations["renderChain"][] => {
   const indexed = indexOf({ file, project })
   const parent = indexed.module.parents.get(node)
 
@@ -421,14 +416,14 @@ const readsOf = ({
   project,
 }: {
   readonly factory: FactoryCall
-  readonly indexed: IndexedModule
-  readonly project: Project
-}): KeyRead[] => {
+  readonly indexed: Translations["indexedModule"]
+  readonly project: Translations["project"]
+}): Translations["keyRead"][] => {
   const namespaces = namespacesOf({ factoryCall: factory, file: indexed.file, project })
 
   return translatorCalls({ factory: factory.call, indexed }).flatMap(({ call = factory.call, method }) => {
     const [argument] = call === factory.call ? [] : call.arguments
-    const shapes = argument ? shapesOf({ located: { file: indexed.file, node: argument }, project }) : [WHOLE_KEY]
+    const shapes = argument ? shapesOf({ located: { file: indexed.file, node: argument }, project }) : [TRANSLATIONS.WHOLE_KEY]
     const line = lineAt({ offset: call.start, source: indexed.source })
     const chains = chainsOf({ chainWalk: { project, seen: new Set() }, located: { file: indexed.file, node: call } })
     const owner = ownerOf({ indexed, node: call })
@@ -440,7 +435,7 @@ const readsOf = ({
         line,
         method,
         owner,
-        parts: namespace === "" ? shape : joined({ left: [`${namespace}${KEY_SEPARATOR}`], right: shape }),
+        parts: namespace.length === 0 ? shape : joined({ left: [`${namespace}${TRANSLATIONS.KEY_SEPARATOR}`], right: shape }),
       })),
     )
   })
@@ -493,10 +488,10 @@ const declarationsOf = (statement: ESTree.Node): ESTree.Node[] => {
     return statement.declarations.flatMap(({ init }) => (!init || isFunction(unwrapped(init)) ? [] : [init]))
   }
 
-  return TYPE_DECLARATIONS.has(statement.type) ? [statement] : []
+  return SYNTAX_TREE.TYPE_DECLARATIONS.has(statement.type) ? [statement] : []
 }
 
-const declaredNames = ({ indexed, names }: { readonly indexed: IndexedModule; readonly names: Set<string> }): void => {
+const declaredNames = ({ indexed, names }: { readonly indexed: Translations["indexedModule"]; readonly names: Set<string> }): void => {
   for (const declaration of indexed.module.program.body.flatMap((statement) => declarationsOf(statement))) {
     literalNames({ entersFunctions: false, names, node: declaration })
   }
@@ -507,9 +502,9 @@ const messageNames = ({
   names,
   project,
 }: {
-  readonly indexed: IndexedModule
+  readonly indexed: Translations["indexedModule"]
   readonly names: Set<string>
-  readonly project: Project
+  readonly project: Translations["project"]
 }): void => {
   descendants({
     enter: (node) => {
@@ -531,7 +526,7 @@ const attributeNames = ({
 }: {
   readonly element: ESTree.JSXOpeningElement
   readonly file: string
-  readonly project: Project
+  readonly project: Translations["project"]
 }): string[] =>
   element.attributes
     .flatMap((attribute) => (attribute.type === "JSXAttribute" && attribute.value ? [attribute.value] : []))
@@ -544,8 +539,8 @@ const elementNames = ({
   project,
 }: {
   readonly binding: ImportBinding
-  readonly indexed: IndexedModule
-  readonly project: Project
+  readonly indexed: Translations["indexedModule"]
+  readonly project: Translations["project"]
 }): string[] =>
   binding.references.flatMap((reference) => {
     const element = indexed.module.parents.get(reference)
@@ -563,10 +558,10 @@ const givenNames = ({
   project,
 }: {
   readonly given: Map<string, Set<string>>
-  readonly indexed: IndexedModule
-  readonly project: Project
+  readonly indexed: Translations["indexedModule"]
+  readonly project: Translations["project"]
 }): void => {
-  for (const binding of indexed.module.bindings.filter((candidate) => candidate.kind === BINDING_KIND.IMPORT)) {
+  for (const binding of indexed.module.bindings.filter((candidate) => candidate.kind === SYNTAX_TREE.BINDING_KIND.IMPORT)) {
     const names = elementNames({ binding, indexed, project })
     const origin = resolveSourceFile({ files: project.files, from: indexed.file, specifier: binding.source })
 
@@ -582,7 +577,7 @@ const givenNames = ({
 const isValueImport = ({ declaration, statement }: ImportBinding): boolean =>
   statement.importKind !== TYPE_IMPORT && (declaration.type !== "ImportSpecifier" || declaration.importKind !== TYPE_IMPORT)
 
-const isTopLevel = ({ indexed, node }: { readonly indexed: IndexedModule; readonly node: ESTree.Node }): boolean => {
+const isTopLevel = ({ indexed, node }: { readonly indexed: Translations["indexedModule"]; readonly node: ESTree.Node }): boolean => {
   const parent = indexed.module.parents.get(node)
 
   if (parent) {
@@ -601,14 +596,18 @@ const declaredName = (node: ESTree.Node): string[] => {
     return node.id ? [node.id.name] : []
   }
 
-  return node.type === "ExportDefaultDeclaration" ? [DEFAULT_EXPORT] : []
+  return node.type === "ExportDefaultDeclaration" ? [SYNTAX_TREE.DEFAULT_EXPORT] : []
 }
 
-const ownerOf = ({ indexed, node }: { readonly indexed: IndexedModule; readonly node: ESTree.Node }): string => {
+const ownerOf = ({ indexed, node }: { readonly indexed: Translations["indexedModule"]; readonly node: ESTree.Node }): string => {
   const parent = indexed.module.parents.get(node)
-  const [name = ""] = isTopLevel({ indexed, node }) ? declaredName(node) : []
+  const [name] = isTopLevel({ indexed, node }) ? declaredName(node) : []
 
-  return name !== "" || !parent ? name : ownerOf({ indexed, node: parent })
+  if (name) {
+    return name
+  }
+
+  return parent ? ownerOf({ indexed, node: parent }) : ""
 }
 
 const importedComponent = ({
@@ -616,19 +615,19 @@ const importedComponent = ({
   indexed,
   project,
 }: {
-  readonly binding: ModuleBinding
-  readonly indexed: IndexedModule
-  readonly project: Project
-}): ComponentReference[] => {
-  if (binding.kind !== BINDING_KIND.IMPORT) {
+  readonly binding: SyntaxTree["binding"]
+  readonly indexed: Translations["indexedModule"]
+  readonly project: Translations["project"]
+}): Translations["componentReference"][] => {
+  if (binding.kind !== SYNTAX_TREE.BINDING_KIND.IMPORT) {
     return [{ file: indexed.file, name: binding.name }]
   }
 
   if (isValueImport(binding) && COMPONENT_NAME.test(binding.name)) {
-    const [name = ""] = binding.path
-    const file = resolveSourceFile({ files: project.files, from: indexed.file, specifier: binding.source }) ?? ""
+    const [name] = binding.path
+    const file = resolveSourceFile({ files: project.files, from: indexed.file, specifier: binding.source })
 
-    return file !== "" && name !== "" ? [{ file, name }] : []
+    return file && name ? [{ file, name }] : []
   }
 
   return []
@@ -638,16 +637,16 @@ const reexportedComponents = ({
   indexed,
   project,
 }: {
-  readonly indexed: IndexedModule
-  readonly project: Project
-}): [string, ComponentReference][] =>
+  readonly indexed: Translations["indexedModule"]
+  readonly project: Translations["project"]
+}): [string, Translations["componentReference"]][] =>
   indexed.module.program.body.flatMap((statement) => {
     if (statement.type === "ExportNamedDeclaration" && statement.source) {
       const file = resolveSourceFile({ files: project.files, from: indexed.file, specifier: statement.source.value }) ?? ""
 
       return statement.specifiers
-        .filter(({ exported }) => file !== "" && COMPONENT_NAME.test(nameOf(exported)))
-        .map(({ exported, local }): [string, ComponentReference] => [nameOf(exported), { file, name: nameOf(local) }])
+        .filter(({ exported }) => Boolean(file) && COMPONENT_NAME.test(nameOf(exported)))
+        .map(({ exported, local }): [string, Translations["componentReference"]] => [nameOf(exported), { file, name: nameOf(local) }])
     }
 
     return []
@@ -657,18 +656,21 @@ const componentReferences = ({
   indexed,
   project,
 }: {
-  readonly indexed: IndexedModule
-  readonly project: Project
-}): Map<string, ComponentReference[]> => {
+  readonly indexed: Translations["indexedModule"]
+  readonly project: Translations["project"]
+}): Map<string, Translations["componentReference"][]> => {
   const edges = [
     ...indexed.module.bindings.flatMap((binding) =>
       importedComponent({ binding, indexed, project }).flatMap((target) =>
-        binding.references.map((reference): [string, ComponentReference] => [ownerOf({ indexed, node: reference }), target]),
+        binding.references.map((reference): [string, Translations["componentReference"]] => [
+          ownerOf({ indexed, node: reference }),
+          target,
+        ]),
       ),
     ),
     ...reexportedComponents({ indexed, project }),
   ]
-  const references = new Map<string, ComponentReference[]>()
+  const references = new Map<string, Translations["componentReference"][]>()
 
   for (const [owner, target] of edges) {
     references.set(owner, [...(references.get(owner) ?? []), target])
@@ -683,13 +685,13 @@ export const analyzeTranslations = ({
 }: {
   readonly files: readonly string[]
   readonly read: (file: string) => string
-}): TranslationUsage => {
-  const project: Project = { files: new Set(files), modules: new Map(), read }
+}): Translations["translationUsage"] => {
+  const project: Translations["project"] = { files: new Set(files), modules: new Map(), read }
   const declared = new Set<string>()
   const given = new Map<string, Set<string>>()
-  const components = new Map<string, ReadonlyMap<string, readonly ComponentReference[]>>()
+  const components = new Map<string, ReadonlyMap<string, readonly Translations["componentReference"][]>>()
   const own = new Map<string, Set<string>>()
-  const reads: KeyRead[] = []
+  const reads: Translations["keyRead"][] = []
 
   for (const file of files) {
     const indexed = indexOf({ file, project })

@@ -3,23 +3,20 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { ROBOTS } from "~/src/modules/_core/constants/seo"
 import { catalogueQuery } from "~/src/modules/course/use-cases/get-catalogue"
 
-import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
+import { useCourseAccessNames } from "~/src/hooks/courses/use-course-access-names"
 
-import { pageHead } from "~/src/lib/seo/seo"
+import { pageHead } from "~/src/lib/seo/page-head"
 
 import { CatalogueCourses } from "~/src/presentation/components/custom/courses/catalogue-courses"
 import { CataloguePending } from "~/src/presentation/components/custom/courses/catalogue-pending"
 import { CoursesCompleteBand } from "~/src/presentation/components/custom/courses/courses-complete-band"
 
 import { SECTION_CLASSES } from "~/src/presentation/styles/classes/page"
-
-import { ROUTES } from "~/src/routes"
 
 const CoursesPage = (): JSX.Element => {
   const t = useTranslations("pages.courses")
@@ -40,24 +37,16 @@ const CoursesPage = (): JSX.Element => {
   )
 }
 
-const NAMESPACE = "pages.courses"
-
 export const Route = createFileRoute("/_site/_marketing/courses/")({
   component: CoursesPage,
 
   loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata, catalogue] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      context.queryClient.query(catalogueQuery({ locale })),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
+    const { courses } = await context.queryClient.query(catalogueQuery({ locale: getCurrentLocale() }))
 
-    return { locale, metadata, ...(catalogue.courses.length === 0 ? { robots: ROBOTS.NOINDEX } : {}) }
+    return { metadata: { isNoindex: courses.length === 0 } }
   },
 
-  head: pageHead(ROUTES.COURSES),
-
+  head: pageHead,
   pendingComponent: CataloguePending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.COURSES.INDEX },
 })

@@ -2,21 +2,24 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
+import type { License } from "~/src/modules/license/license.types"
+
 import { Progress, ProgressLabel, ProgressValue } from "~/src/presentation/components/shadcn/progress"
 
-interface MachinesUsedProps {
-  readonly limit: number | null
-  readonly used: number
-}
-
-export const MachinesUsed = ({ limit, used }: MachinesUsedProps): JSX.Element => {
+export const MachinesUsed = ({
+  machines,
+}: {
+  readonly machines: Extract<License["currentMachines"], { activations: unknown }>
+}): JSX.Element => {
   const t = useTranslations("pages.license.activations")
+  const { activations, limitActivations } = machines
+  const used = activations.length
 
-  if (typeof limit === "number") {
+  if (typeof limitActivations === "number") {
     return (
-      <Progress className="max-w-md gap-2 **:data-[slot=progress-indicator]:bg-ring" maxValue={limit} value={used}>
+      <Progress className="max-w-md gap-2 **:data-[slot=progress-indicator]:bg-ring" maxValue={limitActivations} value={used}>
         <ProgressLabel className="text-body-sm font-normal text-muted-foreground">{t("slots")}</ProgressLabel>
-        <ProgressValue className="text-body-sm text-foreground">{() => t("count", { limit, used })}</ProgressValue>
+        <ProgressValue className="text-body-sm text-foreground">{() => t("count", { limit: limitActivations, used })}</ProgressValue>
       </Progress>
     )
   }

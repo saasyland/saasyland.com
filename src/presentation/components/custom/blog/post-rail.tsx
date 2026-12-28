@@ -10,7 +10,7 @@ const route = getRouteApi("/_site/_marketing/blog/$")
 export const PostRail = (): JSX.Element => {
   const t = useTranslations("pages.blog.post")
 
-  const { post, posts } = route.useLoaderData()
+  const { links, post } = route.useLoaderData()
 
   return (
     <aside className="hidden xl:block">
@@ -18,7 +18,7 @@ export const PostRail = (): JSX.Element => {
         <p className="text-label text-muted-foreground uppercase" id="post-rail-title">
           {t("rail")}
         </p>
-        <PostRailList activeUrl={post.url} className="mt-4 max-h-[calc(100dvh-11rem)]" posts={posts} />
+        <PostRailList activeUrl={post.url} className="mt-4 max-h-[calc(100dvh-11rem)]" posts={links} />
       </nav>
     </aside>
   )

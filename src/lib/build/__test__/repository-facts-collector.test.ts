@@ -1,20 +1,24 @@
 import { API_BASE_PATH, API_ERROR_STATUS, API_HEADER, API_LIMIT, RATE_LIMIT } from "@saasyland/stack/api"
 import { existsSync, globSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { bucketName, type resourceIds } from "~/src/integrations/cloudflare-workers/workers.config"
-import { BINDING_TYPE } from "~/src/integrations/cloudflare-workers/workers.constants"
+import { WORKERS } from "~/src/integrations/cloudflare-workers/workers.constants"
 import { createNonce } from "~/src/integrations/cloudflare-workers/workers.content-security-policy"
-import { SONAR_STAND_INS } from "~/src/integrations/sonarqube/sonarqube.constants"
+import { PLAYWRIGHT } from "~/src/integrations/playwright/playwright.constants"
+import { SONARQUBE } from "~/src/integrations/sonarqube/sonarqube.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { AGENTS_FILE_MAX_WORDS, AGENTS_SKILLS, SKILL_FILE } from "~/src/modules/_core/constants/agent-files"
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
-import { PAGE_HTML_MAX_KILOBYTES, WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "~/src/modules/_core/constants/performance"
+import { AGENT_FILES } from "~/src/modules/_core/constants/agent-files"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
+import { PERFORMANCE } from "~/src/modules/_core/constants/performance"
+import { POLISH_GLOSSARY } from "~/src/modules/_core/constants/polish-glossary"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
-import { COURSE_CURRICULUM_FILE, COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { SKILLS } from "~/src/modules/_core/constants/skills"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
-import { BUNDLE_BINDING, LICENSE_API_ENDPOINTS } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
 import {
   collectCliApiTables,
@@ -31,16 +35,13 @@ import {
   readCheckSteps,
   readPublishedCourses,
 } from "~/src/lib/build/repository-facts-collector"
-import { FLOWS, TITLE_SEPARATOR } from "~/src/lib/checks/flow-inventory"
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
-import { SKILL_SOURCES } from "~/src/lib/dependencies/skills"
-import { SKILLS_LOCK } from "~/src/lib/dependencies/skills-lock"
 import { LINK_COMMENT_WORDS } from "~/src/lib/lint/code-style-plugin"
 import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
-import { POLISH_GLOSSARY, neverTermText } from "~/src/lib/translations/glossary-terms"
-import { POLISH_TERMS } from "~/src/lib/translations/polish-glossary"
+import { neverTermText, polishGlossary } from "~/src/lib/translations/glossary-terms"
 
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { FLOWS } from "~/e2e/data/flow-list"
 import { FLOW_FEATURE, FLOW_STATUS } from "~/e2e/data/flows"
 import { TEST_COURSE_LICENSE, TEST_LICENSE, TEST_LICENSED_ACCOUNT } from "~/e2e/data/licenses"
 import { VISUAL_LOCALES } from "~/e2e/data/visual"
@@ -74,11 +75,7 @@ const configWith = ({
 
 const measured = (exclude: string[]): number => collectRepositoryFacts(configWith({ exclude }))([]).coverageFiles
 
-afterEach(() => {
-  vi.useRealTimers()
-})
-
-describe("collectRepositoryFacts", () => {
+describe(collectRepositoryFacts, () => {
   it("takes the year the build runs in, in UTC, so every machine prints the same year", () => {
     vi.useFakeTimers({ now: new Date("2032-01-01T01:00:00Z"), toFake: ["Date"] })
 
@@ -123,13 +120,13 @@ describe("collectRepositoryFacts", () => {
 
   it("reads the deployed Worker's limits of files and size that the build verification enforces", () => {
     expect(collectRepositoryFacts(configWith())([])).toMatchObject({
-      workerMaxFiles: WORKER_MAX_FILES,
-      workerMaxMebibytes: WORKER_MAX_MEBIBYTES,
+      workerMaxFiles: PERFORMANCE.WORKER.MAX_FILES,
+      workerMaxMebibytes: PERFORMANCE.WORKER.MAX_MEBIBYTES,
     })
   })
 
   it("reads the HTML budget of a prerendered page that the build verification enforces", () => {
-    expect(collectRepositoryFacts(configWith())([])).toMatchObject({ pageHtmlMaxKilobytes: PAGE_HTML_MAX_KILOBYTES })
+    expect(collectRepositoryFacts(configWith())([])).toMatchObject({ pageHtmlMaxKilobytes: PERFORMANCE.PAGE.HTML_MAX_KILOBYTES })
   })
 
   it("measures AGENTS.md as wc does, so the blog prints the size of the file agents read", () => {
@@ -144,15 +141,18 @@ describe("collectRepositoryFacts", () => {
 
   it("counts the courses of the course curriculum, which publishes every course it holds", () => {
     const curriculum = createContentDirectory({ "courses.json": JSON.stringify({ courses: [{}, {}] }) })
-    const { courses } = courseZodSchemas.courseDocument.parse(JSON.parse(readFileSync(COURSE_CURRICULUM_FILE, "utf8")))
+    const { courses } = courseZodSchemas.courseDocument.parse(JSON.parse(readFileSync(COURSE.CURRICULUM_FILE, "utf8")))
 
     expect(readPublishedCourses(join(curriculum, "courses.json"))).toBe(2)
-    expect(new Set(courses.map(({ status }) => status))).toStrictEqual(new Set([COURSE_STATUS.PUBLISHED]))
+    expect(new Set(courses.map(({ status }) => status))).toStrictEqual(new Set([COURSE.STATUS.PUBLISHED]))
     expect(collectRepositoryFacts(configWith())([]).publishedCourses).toBe(courses.length)
   })
 
   it("states the word budget of AGENTS.md and counts the rules it numbers", () => {
-    expect(collectRepositoryFacts(configWith())([])).toMatchObject({ agentsFileMaxWords: AGENTS_FILE_MAX_WORDS, agentsFileRules: 12 })
+    expect(collectRepositoryFacts(configWith())([])).toMatchObject({
+      agentsFileMaxWords: AGENT_FILES.AGENTS.MAX_WORDS,
+      agentsFileRules: 12,
+    })
   })
 
   it("counts the browser tests that Playwright lists", () => {
@@ -207,7 +207,7 @@ describe("collectRepositoryFacts", () => {
   })
 })
 
-describe("collectSeededAccounts", () => {
+describe(collectSeededAccounts, () => {
   it("lists every account the test seed creates once, with its role", () => {
     const accounts = collectSeededAccounts()
 
@@ -229,7 +229,7 @@ describe("collectSeededAccounts", () => {
   })
 })
 
-describe("collectCoverageScope", () => {
+describe(collectCoverageScope, () => {
   it("names the files the coverage gate measures and leaves out, and the Vitest projects whose tests count toward it", () => {
     expect(collectCoverageScope(configWith())).toStrictEqual({
       exclude: ["src/generated/**"],
@@ -239,7 +239,7 @@ describe("collectCoverageScope", () => {
   })
 })
 
-describe("collectFlowTables", () => {
+describe(collectFlowTables, () => {
   it("puts every flow in the table of its status once, grouped by feature", () => {
     const { covered, missing, toBuild } = collectFlowTables()
     const features = Object.values(FLOW_FEATURE)
@@ -261,7 +261,9 @@ describe("collectFlowTables", () => {
       "sign-up-and-verify",
       FLOW_FEATURE.ACCOUNT,
       expect.any(String),
-      ["auth.spec.ts › auth › a new account waits on the verify page without a session, and its link confirms the address and signs it in"],
+      [
+        "auth.spec.ts › email verification › a new account waits on the verify page without a session, and its link confirms the address and signs it in",
+      ],
     ])
     expect(missing).toContainEqual([
       "cli-init-project",
@@ -284,7 +286,7 @@ describe("collectFlowTables", () => {
   })
 })
 
-describe("REPOSITORY_FACTS", () => {
+describe("the facts about the repository", () => {
   it("gives the length, random bytes and bits of the nonces the site makes", () => {
     expect(REPOSITORY_FACTS).toMatchObject({ nonceBits: 128, nonceBytes: 16, nonceHexCharacters: createNonce().length })
   })
@@ -349,7 +351,7 @@ describe("REPOSITORY_FACTS", () => {
   })
 })
 
-describe("collectSonarStandIns", () => {
+describe(collectSonarStandIns, () => {
   it("names what checks each recommended Sonar rule that the linter cannot run: oxlint rules, TypeScript errors, a Vitest option or nothing", () => {
     const rows = new Map(collectSonarStandIns())
 
@@ -357,32 +359,32 @@ describe("collectSonarStandIns", () => {
     expect(rows.get("sonarjs/argument-type")).toStrictEqual(["TS2345"])
     expect(rows.get("sonarjs/assertions-in-tests")).toStrictEqual(["expect.requireAssertions"])
     expect(rows.get("sonarjs/function-return-type")).toStrictEqual([])
-    expect(rows.size).toBe(Object.keys(SONAR_STAND_INS).length)
+    expect(rows.size).toBe(Object.keys(SONARQUBE.STAND_INS).length)
   })
 })
 
-const FIXTURE_ENV = { AUTH_SECRET: { type: BINDING_TYPE.SECRET }, DB: { type: BINDING_TYPE.D1 } }
+const FIXTURE_ENV = { AUTH_SECRET: { type: WORKERS.BINDING_TYPE.SECRET }, DB: { type: WORKERS.BINDING_TYPE.D1 } }
 
-const FIXTURE_TEST_ENV = { ...FIXTURE_ENV, PROGRAM_ID: { type: BINDING_TYPE.TEXT } }
+const FIXTURE_TEST_ENV = { ...FIXTURE_ENV, PROGRAM_ID: { type: WORKERS.BINDING_TYPE.TEXT } }
 
 const FIXTURE_RESOURCES: Readonly<Record<string, ReturnType<typeof resourceIds>>> = {
-  [ENVIRONMENT.DEVELOPMENT]: [
+  [ENVIRONMENT.NAME.DEVELOPMENT]: [
     { binding: "MEDIA", resource: "development-media" },
     { binding: "DB", resource: "development-db" },
   ],
-  [ENVIRONMENT.PRODUCTION]: [{ binding: "DB", resource: "" }],
-  [ENVIRONMENT.TEST]: [{ binding: "DB", resource: "test-db" }],
+  [ENVIRONMENT.NAME.PRODUCTION]: [{ binding: "DB", resource: "" }],
+  [ENVIRONMENT.NAME.TEST]: [{ binding: "DB", resource: "test-db" }],
 }
 
-const readFixtureWorker = (mode: string) => ({ env: mode === ENVIRONMENT.TEST ? FIXTURE_TEST_ENV : FIXTURE_ENV })
+const readFixtureWorker = (mode: string) => ({ env: mode === ENVIRONMENT.NAME.TEST ? FIXTURE_TEST_ENV : FIXTURE_ENV })
 
 const readFixtureResources = (mode: string) => FIXTURE_RESOURCES[mode] ?? []
 
-describe("collectCliApiTables", () => {
+describe(collectCliApiTables, () => {
   it("lists each endpoint the site serves with its full path, statuses and errors, each error once with its status, and the bundle bucket of every mode", () => {
     const { bundleBuckets, endpoints, errors } = collectCliApiTables()
 
-    expect(endpoints).toHaveLength(LICENSE_API_ENDPOINTS.length)
+    expect(endpoints).toHaveLength(LICENSE.API.ENDPOINTS.length)
     expect(endpoints).toContainEqual([
       `POST ${API_BASE_PATH}/activations`,
       ["201", "200"],
@@ -390,11 +392,13 @@ describe("collectCliApiTables", () => {
     ])
     expect(errors.map(([code]) => code)).toStrictEqual([...new Set(endpoints.flatMap(([_endpoint, _statuses, codes]) => codes))])
     expect(errors).toContainEqual(["activationLimitReached", API_ERROR_STATUS.activationLimitReached])
-    expect(bundleBuckets).toStrictEqual(Object.values(ENVIRONMENT).map((mode) => [mode, bucketName({ binding: BUNDLE_BINDING, mode })]))
+    expect(bundleBuckets).toStrictEqual(
+      Object.values(ENVIRONMENT.NAME).map((mode) => [mode, bucketName({ binding: LICENSE.BUNDLE.BINDING, mode })]),
+    )
   })
 })
 
-describe("collectWorkerTables", () => {
+describe(collectWorkerTables, () => {
   it("lists the resource of every binding in each mode and the modes that declare each secret and text variable, by name", () => {
     const { bindings, variables } = collectWorkerTables()
 
@@ -402,12 +406,12 @@ describe("collectWorkerTables", () => {
       bindings.map(([name]) => name).toSorted((left, right) => left.localeCompare(right)),
     )
     expect(bindings).toContainEqual([
-      BUNDLE_BINDING,
-      ...[ENVIRONMENT.DEVELOPMENT, ENVIRONMENT.TEST, ENVIRONMENT.PREVIEW, ENVIRONMENT.PRODUCTION].map((mode) =>
-        bucketName({ binding: BUNDLE_BINDING, mode }),
+      LICENSE.BUNDLE.BINDING,
+      ...[ENVIRONMENT.NAME.DEVELOPMENT, ENVIRONMENT.NAME.TEST, ENVIRONMENT.NAME.PREVIEW, ENVIRONMENT.NAME.PRODUCTION].map((mode) =>
+        bucketName({ binding: LICENSE.BUNDLE.BINDING, mode }),
       ),
     ])
-    expect(new Set(variables.map(([, type]) => type))).toStrictEqual(new Set([BINDING_TYPE.SECRET, BINDING_TYPE.TEXT]))
+    expect(new Set(variables.map(([, type]) => type))).toStrictEqual(new Set([WORKERS.BINDING_TYPE.SECRET, WORKERS.BINDING_TYPE.TEXT]))
   })
 
   it("leaves a cell empty for a mode without the binding or its resource, and keeps the type of each variable", () => {
@@ -417,8 +421,8 @@ describe("collectWorkerTables", () => {
         ["MEDIA", "development-media", "", "", ""],
       ],
       variables: [
-        ["AUTH_SECRET", BINDING_TYPE.SECRET, Object.values(ENVIRONMENT)],
-        ["PROGRAM_ID", BINDING_TYPE.TEXT, [ENVIRONMENT.TEST]],
+        ["AUTH_SECRET", WORKERS.BINDING_TYPE.SECRET, Object.values(ENVIRONMENT.NAME)],
+        ["PROGRAM_ID", WORKERS.BINDING_TYPE.TEXT, [ENVIRONMENT.NAME.TEST]],
       ],
     })
   })
@@ -444,39 +448,48 @@ describe("collectFlowTables with given flows", () => {
         FLOW_FEATURE.ACCOUNT,
         "An account signs in.",
         "Waits on the journey.",
-        [`auth.spec.ts${TITLE_SEPARATOR}auth › signs in`, `journey.spec.ts${TITLE_SEPARATOR}signs in`],
+        [`auth.spec.ts${PLAYWRIGHT.TITLE_SEPARATOR}auth › signs in`, `journey.spec.ts${PLAYWRIGHT.TITLE_SEPARATOR}signs in`],
       ],
     ])
   })
 })
 
-describe("collectToolingTables", () => {
+describe(collectToolingTables, () => {
   it("groups the locales that end sentences with the same marks, and names the packages of each skill source", () => {
     const { sentenceEndings, skillSources } = collectToolingTables()
 
     expect(sentenceEndings.map(({ locales }) => locales)).toStrictEqual([
-      ["de-DE", "en-US", "es-ES", "fr-FR", "it-IT", "pl-PL", "pt-BR", "uk-UA"],
-      ["ja-JP"],
+      [
+        I18N.SUPPORTED_LOCALE.DE_DE,
+        I18N.SUPPORTED_LOCALE.EN_US,
+        I18N.SUPPORTED_LOCALE.ES_ES,
+        I18N.SUPPORTED_LOCALE.FR_FR,
+        I18N.SUPPORTED_LOCALE.IT_IT,
+        I18N.SUPPORTED_LOCALE.PL_PL,
+        I18N.SUPPORTED_LOCALE.PT_BR,
+        I18N.SUPPORTED_LOCALE.UK_UA,
+      ],
+      [I18N.SUPPORTED_LOCALE.JA_JP],
     ])
-    expect(skillSources).toStrictEqual(Object.entries(SKILL_SOURCES).map(([source, { packages }]) => [source, packages]))
+    expect(skillSources).toStrictEqual(Object.entries(SKILLS.SOURCES).map(([source, { packages }]) => [source, packages]))
   })
 })
 
-describe("collectSkillFiles", () => {
+describe(collectSkillFiles, () => {
   it("reads the file of each skill of the repository's own, by name, without the vendor skills the lock holds", () => {
-    const vendor = { computedHash: "a1", skillPath: `skills/resend/${SKILL_FILE}`, source: "resend/resend-skills" }
+    const vendor = { computedHash: "a1", skillPath: `skills/resend/${AGENT_FILES.SKILL.FILE}`, source: "resend/resend-skills" }
     const root = createContentDirectory({
-      [`${AGENTS_SKILLS}/fix-bug/${SKILL_FILE}`]: "# Fix a bug\n",
-      [`${AGENTS_SKILLS}/resend/${SKILL_FILE}`]: "# Resend\n",
-      [`${AGENTS_SKILLS}/add-route/${SKILL_FILE}`]: "# Add a route\n",
-      [SKILLS_LOCK]: JSON.stringify({ skills: { resend: vendor } }),
+      [`${AGENT_FILES.AGENTS.SKILLS}/fix-bug/${AGENT_FILES.SKILL.FILE}`]: "# Fix a bug\n",
+      [`${AGENT_FILES.AGENTS.SKILLS}/resend/${AGENT_FILES.SKILL.FILE}`]: "# Resend\n",
+      [`${AGENT_FILES.AGENTS.SKILLS}/add-route/${AGENT_FILES.SKILL.FILE}`]: "# Add a route\n",
+      [SKILLS.LOCK_FILE]: JSON.stringify({ skills: { resend: vendor } }),
     })
 
     expect(collectSkillFiles(root)).toStrictEqual({ "add-route": "# Add a route\n", "fix-bug": "# Fix a bug\n" })
   })
 })
 
-describe("collectTestViewports", () => {
+describe(collectTestViewports, () => {
   it("prints the widths the browser tests use as text and lists the locales of the visual tests", () => {
     const { footerPhoneWidths, menuWindowWidth, textLayoutWidths, visualLocales, visualWidths } = collectTestViewports()
 
@@ -488,13 +501,13 @@ describe("collectTestViewports", () => {
   })
 })
 
-describe("collectGlossaryTables", () => {
+describe(collectGlossaryTables, () => {
   it("prints each term a glossary never allows without its stem mark, and the Polish terms preferred elsewhere", () => {
     const { glossaryTables, polishContextTerms } = collectGlossaryTables()
 
     expect(glossaryTables.polishTerms).toStrictEqual(
-      POLISH_TERMS.map(([meaning, preferred, never]) => [meaning, preferred, never.map((term) => neverTermText(term))]),
+      POLISH_GLOSSARY.TERMS.map(([meaning, preferred, never]) => [meaning, preferred, never.map((term) => neverTermText(term))]),
     )
-    expect(polishContextTerms).toStrictEqual(POLISH_GLOSSARY.contextTerms)
+    expect(polishContextTerms).toStrictEqual(polishGlossary.contextTerms)
   })
 })

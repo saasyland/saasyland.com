@@ -3,7 +3,8 @@ import { type JSX, useId, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
-import { type StringField, fieldErrorMessage, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
+import { fieldErrorMessage, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
+import type { Form } from "~/src/integrations/tanstack-form/form.types"
 
 import { searchUsersQuery } from "~/src/modules/user/use-cases/search-users"
 
@@ -21,7 +22,7 @@ import { ValidationFieldError } from "~/src/presentation/components/custom/feedb
 
 const NAMESPACE = "dashboard.license.unlicensedOrders.assign"
 
-export const AssignOrderAccountField = ({ field }: { readonly field: StringField }): JSX.Element => {
+export const AssignOrderAccountField = ({ field }: { readonly field: Form["stringField"] }): JSX.Element => {
   const t = useTranslations(NAMESPACE)
   const id = useId()
   const [text, setText] = useState("")

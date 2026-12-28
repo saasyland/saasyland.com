@@ -4,13 +4,13 @@ import { createServerFn } from "@tanstack/react-start"
 import { withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
-import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
-import { VERIFICATION_MUTATION_KEYS } from "~/src/modules/verification/verification.constants"
+import { RATE_LIMIT } from "~/src/modules/rate-limit/rate-limit.constants"
+import { VERIFICATION } from "~/src/modules/verification/verification.constants"
 import type { Verification } from "~/src/modules/verification/verification.types"
 import { verificationZodSchemas } from "~/src/modules/verification/verification.zod"
 
 export const requestPasswordReset = createServerFn({ method: "POST" })
-  .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "request-password-reset" })])
+  .middleware([withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: VERIFICATION.MUTATION_KEYS.REQUEST_PASSWORD_RESET })])
   .validator((input: Verification["requestPasswordReset"]) => verificationZodSchemas.requestPasswordReset.parse(input))
   .handler(async ({ context, data }) => {
     await auth.api.requestPasswordReset({ body: data, headers: context.requestHeaders })
@@ -20,5 +20,5 @@ export const requestPasswordReset = createServerFn({ method: "POST" })
 
 export const requestPasswordResetMutation = mutationOptions({
   mutationFn: (data: Verification["requestPasswordReset"]) => requestPasswordReset({ data }),
-  mutationKey: VERIFICATION_MUTATION_KEYS.REQUEST_PASSWORD_RESET,
+  mutationKey: VERIFICATION.MUTATION_KEYS.REQUEST_PASSWORD_RESET,
 })

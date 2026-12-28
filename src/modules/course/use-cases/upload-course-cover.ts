@@ -8,20 +8,23 @@ import { v7 } from "uuid"
 import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { AppError } from "~/src/modules/_core/utils/errors"
 import { foundRow } from "~/src/modules/_core/utils/rows"
-import { COURSE_COVER_UPLOAD_RATE_LIMIT, COURSE_MUTATION_KEYS } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { coverObjectKey, coverVariantKey } from "~/src/modules/course/course.cover"
-import { removeCoverObjects } from "~/src/modules/course/course.objects"
 import { course } from "~/src/modules/course/course.schema"
+import { removeCoverObjects } from "~/src/modules/course/course.server"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 
 import { attemptAsync } from "~/src/lib/errors/result"
 
 export const uploadCourseCover = createServerFn({ method: "POST" })
-  .middleware([withRateLimit({ ...COURSE_COVER_UPLOAD_RATE_LIMIT, kind: "upload-course-cover" }), authorized({ course: ["update"] })])
+  .middleware([
+    withRateLimit({ ...COURSE.COVER.UPLOAD_RATE_LIMIT, mutationKey: COURSE.MUTATION_KEYS.UPLOAD_COVER }),
+    authorized({ course: ["update"] }),
+  ])
   .validator((input: Course["uploadCourseCover"]) => courseZodSchemas.uploadCourseCover.parse(input))
   .handler(async ({ data: { contentType, courseId, extension, variants } }) => {
     const row = foundRow(await db.select({ cover: course.cover }).from(course).where(eq(course.id, courseId)).limit(1))
@@ -52,5 +55,5 @@ export const uploadCourseCover = createServerFn({ method: "POST" })
 
 export const uploadCourseCoverMutation = mutationOptions({
   mutationFn: (data: Course["uploadCourseCover"]) => uploadCourseCover({ data }),
-  mutationKey: COURSE_MUTATION_KEYS.UPLOAD_COVER,
+  mutationKey: COURSE.MUTATION_KEYS.UPLOAD_COVER,
 })

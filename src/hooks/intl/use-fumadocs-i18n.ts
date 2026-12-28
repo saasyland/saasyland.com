@@ -1,0 +1,42 @@
+import { useMemo } from "react"
+
+import type { Translations } from "fumadocs-ui/i18n"
+import type { RootProviderProps } from "fumadocs-ui/provider/tanstack"
+import { useTranslations } from "use-intl/react"
+
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
+
+const FUMADOCS_MESSAGES = {
+  "Close Search(search dialog)(aria-label)": "search.close",
+  "Close Sidebar(sidebar)(aria-label)": "sidebar.close",
+  "Collapse Sidebar(sidebar)(aria-label)": "sidebar.collapse",
+  "Copied Anchor Link(heading anchor)(aria-label)": "copy.linkCopied",
+  "Copied Text(code block)(aria-label)": "copy.codeCopied",
+  "Copy Anchor Link(heading anchor)(aria-label)": "copy.link",
+  "Copy Text(code block)(aria-label)": "copy.code",
+  "Next Page(pagination)": "pagination.next",
+  "No results found(search dialog)": "search.noResults",
+  "On this page(table of contents)": "tableOfContents",
+  "Open Search(search trigger)(aria-label)": "search.open",
+  "Open Sidebar(sidebar)(aria-label)": "sidebar.open",
+  "Previous Page(pagination)": "pagination.previous",
+  "Search failed(search dialog)": "search.failed",
+  "Search failed, showing results for {query}(search dialog)": "search.failedWithResults",
+  "Search(search dialog)": "search.label",
+  "Search(search trigger)": "search.label",
+} as const satisfies Partial<Record<keyof Translations, string>>
+
+const FUMADOCS_PLACEHOLDERS = { query: "{query}" }
+
+export const useFumadocsI18n = (): NonNullable<RootProviderProps["i18n"]> => {
+  const locale = getCurrentLocale()
+  const t = useTranslations("fumadocs")
+
+  return useMemo(
+    () => ({
+      locale,
+      translations: Object.fromEntries(Object.entries(FUMADOCS_MESSAGES).map(([text, key]) => [text, t(key, FUMADOCS_PLACEHOLDERS)])),
+    }),
+    [locale, t],
+  )
+}

@@ -1,14 +1,14 @@
 import type { JSX } from "react"
 
-import { useFormatter } from "use-intl/react"
+import type { RepositoryFacts } from "~/src/modules/_core/types/repository-facts"
 
-import type { Cell } from "~/src/lib/docs/repository-tables"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { CellCode } from "~/src/presentation/components/custom/repository-fact/cell-code"
 import { CellValueLabel } from "~/src/presentation/components/custom/repository-fact/cell-value-label"
 
-export const CellValue = ({ value }: { readonly value: Cell }): JSX.Element => {
-  const format = useFormatter()
+export const CellValue = ({ value }: { readonly value: RepositoryFacts["cell"] }): JSX.Element => {
+  const format = useFormat()
 
   if (typeof value === "object" && "label" in value) {
     return <CellValueLabel {...value} />

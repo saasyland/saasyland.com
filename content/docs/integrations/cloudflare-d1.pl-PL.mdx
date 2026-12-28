@@ -7,16 +7,18 @@ metaTitle: "Baza Cloudflare D1 z Drizzle ORM"
 
 Cloudflare D1 (SQLite) to baza danych aplikacji, dostępna przez binding `DB`. `src/integrations/drizzle-orm/` łączy ją z Drizzle:
 
-| Plik                     | Przeznaczenie                                                                                                                                                                                                       |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `drizzle.database.ts`    | `db` tylko dla serwera, tworzony przez `drizzle(env.DB, { schema })`                                                                                                                                                |
-| `drizzle.schemas.ts`     | Ponownie eksportuje schemat każdej tabeli i jej relacje                                                                                                                                                             |
-| `drizzle.config.ts`      | drizzle-kit: dialekt SQLite, migracje z prefiksem znacznika czasu w `migrations/` i sterownik `d1-http` albo lokalny plik D1 wskazany przez zmienną z `LOCAL_DATABASE_FILE_VARIABLE`, dla `bun run db:studio:local` |
-| `drizzle.errors.ts`      | `saveUnique`, który zamienia błąd ograniczenia unikalności na `AppError(ERROR_CODES.CONFLICT)` i rzuca dalej każdy inny błąd                                                                                        |
-| `drizzle.columns.ts`     | `timestamps()`, czyli kolumny `createdAt` i `updatedAt`, które każda tabela ze znacznikami czasu wstawia do swojego schematu                                                                                        |
-| `drizzle.time-series.ts` | `bucketOf`, który grupuje kolumnę ze znacznikiem czasu według dnia lub miesiąca na potrzeby szeregu czasowego                                                                                                       |
-| `drizzle.search.ts`      | Warunki wyszukiwania i filtrowania tabel panelu administracyjnego, takie jak `anyContains`, `oneOf` i `withinDates`                                                                                                 |
-| `drizzle.aggregates.ts`  | `countWhere`, który liczy wiersze spełniające warunek                                                                                                                                                               |
+| Plik                                     | Przeznaczenie                                                                                                                                                                                                               |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `drizzle.database.ts`                    | `db` tylko dla serwera, tworzony przez `drizzle(env.DB, { schema })`                                                                                                                                                        |
+| `drizzle.schemas.ts`                     | Ponownie eksportuje schemat każdej tabeli i jej relacje                                                                                                                                                                     |
+| `drizzle.config.ts`                      | drizzle-kit: dialekt SQLite, migracje z prefiksem znacznika czasu w `migrations/` i sterownik `d1-http` albo lokalny plik D1 wskazany przez zmienną z `DRIZZLE.LOCAL_DATABASE_FILE_VARIABLE`, dla `bun run db:studio:local` |
+| `drizzle.constants.ts`, `drizzle.zod.ts` | `DRIZZLE`, czyli nazwy zmiennych, które czyta `drizzle.config.ts`, i tekst błędu ograniczenia unikalności, oraz `drizzleZodSchemas`, które czyta te zmienne                                                                 |
+| `drizzle.migrations.ts`                  | `readMigrations`, która czyta pliki SQL z `migrations/` w ich kolejności na potrzeby kontroli buildu i migracji                                                                                                             |
+| `drizzle.errors.ts`                      | `saveUnique`, który zamienia błąd ograniczenia unikalności na `AppError(ERROR_CODES.CONFLICT)` i rzuca dalej każdy inny błąd                                                                                                |
+| `drizzle.columns.ts`                     | `timestamps()`, czyli kolumny `createdAt` i `updatedAt`, które każda tabela ze znacznikami czasu wstawia do swojego schematu                                                                                                |
+| `drizzle.time-series.ts`                 | `bucketOf`, który grupuje kolumnę ze znacznikiem czasu według dnia lub miesiąca na potrzeby szeregu czasowego                                                                                                               |
+| `drizzle.search.ts`                      | Warunki wyszukiwania i filtrowania tabel panelu administracyjnego, takie jak `anyContains`, `oneOf` i `withinDates`                                                                                                         |
+| `drizzle.aggregates.ts`                  | `countWhere`, który liczy wiersze spełniające warunek                                                                                                                                                                       |
 
 ## Tabele
 
@@ -40,11 +42,11 @@ D1 nie obsługuje interaktywnych transakcji. Zachowaj atomowość operacji za po
       db.select({ total: count() }).from(category).where(filter),
     ])
 
-    return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
+    return { rows, total: totalOf({ rows: totals, value: (row) => row.total }) }
   })
 ```
 
-Mechanizm limitów żądań w `src/modules/rate-limit/rate-limit.limiter.ts` odczytuje liczniki, które decydują o odrzuceniu żądania, usuwa ograniczoną liczbę wygasłych liczników i zlicza żądanie atomowym upsertem dla każdego limitu, wszystko w jednym batchu, dzięki czemu instancje Workera współdzielą te same limity, a odrzucone żądanie niczego nie zapisuje. `rateLimitBatch` zwraca te instrukcje, aby wywołujący mógł dołączyć własne zapytanie do tego samego batcha; API licencji CLI dołącza odczyt licencji.
+Mechanizm limitów żądań w `src/modules/rate-limit/rate-limit.server.ts` odczytuje liczniki, które decydują o odrzuceniu żądania, usuwa ograniczoną liczbę wygasłych liczników i zlicza żądanie atomowym upsertem dla każdego limitu, wszystko w jednym batchu, dzięki czemu instancje Workera współdzielą te same limity, a odrzucone żądanie niczego nie zapisuje. `rateLimitBatch` zwraca te instrukcje, aby wywołujący mógł dołączyć własne zapytanie do tego samego batcha; API licencji CLI dołącza odczyt licencji.
 
 ## Wiele wartości w jednym filtrze [#many-values-in-one-filter]
 

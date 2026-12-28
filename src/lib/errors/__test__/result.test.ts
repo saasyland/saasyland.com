@@ -1,7 +1,11 @@
 import { isNotFound, isRedirect, notFound, redirect } from "@tanstack/react-router"
 import { describe, expect, expectTypeOf, it, vi } from "vite-plus/test"
 
-import { type Result, attempt, attemptAsync, attemptExpected } from "~/src/lib/errors/result"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import type { Result } from "~/src/modules/_core/types/result"
+
+import { attempt, attemptAsync, attemptExpected } from "~/src/lib/errors/result"
 
 import { ROUTES } from "~/src/routes"
 
@@ -28,13 +32,13 @@ const reserve = (run: () => Promise<number>) =>
 const labelOfReservation = async (run: () => Promise<number>) => {
   const reservation = await reserve(run)
   if (reservation.ok) {
-    return attempt(() => new Intl.NumberFormat("en-US", { maximumFractionDigits: reservation.value }).format(1))
+    return attempt(() => new Intl.NumberFormat(I18N.SUPPORTED_LOCALE.EN_US, { maximumFractionDigits: reservation.value }).format(1))
   }
 
   return reservation
 }
 
-describe("attempt", () => {
+describe(attempt, () => {
   it("returns the value of code that works, an absent one included", () => {
     expect(attempt((): unknown => JSON.parse("[1]"))).toStrictEqual({ ok: true, value: [1] })
     expect(attempt(() => new Map<string, string>().get(FAILED))).toStrictEqual({ ok: true, value: undefined })
@@ -55,7 +59,7 @@ describe("attempt", () => {
   })
 })
 
-describe("attemptAsync", () => {
+describe(attemptAsync, () => {
   it("returns the value of a promise that resolves", async () => {
     await expect(attemptAsync(() => Promise.resolve(1))).resolves.toStrictEqual({ ok: true, value: 1 })
   })
@@ -78,7 +82,7 @@ describe("attemptAsync", () => {
   })
 })
 
-describe("attemptExpected", () => {
+describe(attemptExpected, () => {
   it("returns the value of a request that works", async () => {
     await expect(reserve(() => Promise.resolve(1))).resolves.toStrictEqual({ ok: true, value: 1 })
   })

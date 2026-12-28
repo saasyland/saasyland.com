@@ -4,14 +4,14 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { ACCOUNT_QUERY_KEYS } from "~/src/modules/account/account.constants"
+import type { AUTH } from "~/src/integrations/better-auth/auth.constants"
+
+import { ACCOUNT } from "~/src/modules/account/account.constants"
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
 import { unlinkAccountMutation } from "~/src/modules/account/use-cases/unlink-account"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
-import { useLinkSocialAccount } from "~/src/hooks/use-link-social-account"
-
-import type { OAUTH_PROVIDERS } from "~/src/data/auth"
+import { useLinkSocialAccount } from "~/src/hooks/auth/use-link-social-account"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { AlertDialogTrigger } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
@@ -21,7 +21,7 @@ import { ConfirmDialog } from "~/src/presentation/components/custom/feedback/con
 import { SETTINGS_ACTIONS_CLASS } from "~/src/presentation/styles/classes/settings"
 
 interface ConnectedAccountActionsProps {
-  readonly provider: (typeof OAUTH_PROVIDERS)[number]
+  readonly provider: (typeof AUTH.OAUTH.PROVIDERS)[number]
 }
 
 export const ConnectedAccountActions = ({ provider: { id, name } }: ConnectedAccountActionsProps): JSX.Element | undefined => {
@@ -41,7 +41,7 @@ export const ConnectedAccountActions = ({ provider: { id, name } }: ConnectedAcc
     },
 
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ACCOUNT_QUERY_KEYS.ALL })
+      await queryClient.invalidateQueries({ queryKey: ACCOUNT.QUERY_KEYS.ALL })
       toast.success(t("disconnected", { provider: name }))
     },
   })

@@ -1,7 +1,7 @@
 import { globSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
-import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
@@ -9,8 +9,8 @@ const RAW_HTML_PROP = "dangerouslySetInnerHTML"
 const SOURCE_FILES = globSync("{src,e2e}/**/*.{ts,tsx}", { exclude: ["e2e/**/__screenshots__/**"] })
 
 const ALLOWED_FILES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  [CONTENT_TYPE.LD_JSON]: {
-    "src/modules/_core/constants/api.ts": "defines CONTENT_TYPE.LD_JSON, which every other file reads",
+  [HTTP.CONTENT_TYPE.LD_JSON]: {
+    "src/modules/_core/constants/http.ts": "defines HTTP.CONTENT_TYPE.LD_JSON, which every other file reads",
   },
   [RAW_HTML_PROP]: {
     "e2e/fixtures/hydration.ts": "reads the prop to tell the nodes React wrote as raw HTML from nodes that never hydrated",

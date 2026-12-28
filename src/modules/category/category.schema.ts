@@ -2,25 +2,17 @@ import { index, sqliteTable, text } from "drizzle-orm/sqlite-core"
 
 import { timestamps } from "~/src/integrations/drizzle-orm/drizzle.columns"
 
-import {
-  CATEGORY_ICON,
-  CATEGORY_ICONS,
-  CATEGORY_KIND,
-  CATEGORY_KINDS,
-  CATEGORY_NAME_MAX_LENGTH,
-  CATEGORY_VISIBILITIES,
-  CATEGORY_VISIBILITY,
-} from "~/src/modules/category/category.constants"
+import { CATEGORY } from "~/src/modules/category/category.constants"
 
 export const category = sqliteTable(
   "category",
   {
     description: text("description").notNull().default(""),
-    icon: text("icon", { enum: CATEGORY_ICONS }).notNull().default(CATEGORY_ICON.FOLDER_OPEN),
+    icon: text("icon", { enum: CATEGORY.ICONS }).notNull().default(CATEGORY.ICON.FOLDER_OPEN),
     id: text("id").primaryKey(),
-    kind: text("kind", { enum: CATEGORY_KINDS }).notNull().default(CATEGORY_KIND.CATEGORY),
-    name: text("name", { length: CATEGORY_NAME_MAX_LENGTH }).notNull(),
-    visibility: text("visibility", { enum: CATEGORY_VISIBILITIES }).notNull().default(CATEGORY_VISIBILITY.PUBLIC),
+    kind: text("kind", { enum: CATEGORY.KINDS }).notNull().default(CATEGORY.KIND.CATEGORY),
+    name: text("name", { length: CATEGORY.NAME_MAX_LENGTH }).notNull(),
+    visibility: text("visibility", { enum: CATEGORY.VISIBILITIES }).notNull().default(CATEGORY.VISIBILITY.PUBLIC),
     ...timestamps(),
   },
   (table) => [index("category_createdAt_idx").on(table.createdAt)],

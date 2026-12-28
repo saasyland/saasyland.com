@@ -43,12 +43,12 @@ La fonction passée à `attempt` ne contient que ce qui peut échouer. Ce qui su
   const placeBranch = typeof current === "string" ? moveBranch : createBranch
 
   const placed = await attemptExpected({
-    expected: [{ matches: isRefused, reason: POST_SAVE.CONFLICT }],
+    expected: [{ matches: isRefused, reason: GITHUB.POST_SAVE.CONFLICT }],
     run: () => placeBranch({ branch, credentials, sha }),
   })
 
   if (placed.ok) {
-    return { head: sha, outcome: POST_SAVE.SAVED } as const
+    return { head: sha, outcome: GITHUB.POST_SAVE.SAVED } as const
   }
 
   return { outcome: placed.reason } as const
@@ -64,7 +64,7 @@ Là où de nombreux endroits attendent le même échec, une seule fonction y ré
 Un script, un programme ou un test ouvre un dossier temporaire, un fichier, une base de données ou un navigateur avec `using`, ou avec `await using` quand la fermeture passe par une promesse. JavaScript le ferme à la fin du bloc, que le bloc ait échoué ou non :
 
 ```ts title="e2e/fixtures/buyer.ts"
-export const signUpBuyer = async (origin: string): Promise<Buyer> => {
+export const signUpBuyer = async (origin: string): Promise<E2e["buyer"]> => {
   await using request = await requests.newContext({ baseURL: origin })
 
   return await signUp({ origin, request })
@@ -101,10 +101,10 @@ Une erreur reste donc levée là où c’est ainsi qu’une bibliothèque l’ap
 
 ## Journaliser une seule fois, dans un seul format [#logging]
 
-Chaque entrée de journal de l’application passe par `logger` de `src/lib/errors/logger.ts`, et la règle de lint `no-console` interdit la console partout ailleurs. `logger.warn` et `logger.info` écrivent un événement avec ses détails, et `logger.error` écrit chaque échec de la même façon : un événement nommé `<area>.<what>.failed`, les valeurs qui permettent de retrouver l’enregistrement, et l’erreur avec sa cause et sa pile d’appels. `LOG_EVENT` dans `src/modules/_core/constants/log-events.ts` est la seule liste des événements, groupés par domaine, et `logger` n’accepte aucun autre nom. Cherchez l’événement dans Workers Logs. Les valeurs liées à une requête en échec sont omises, car elles peuvent contenir des données personnelles. Seul le code qui répond à un échec le journalise : chacun est donc journalisé une seule fois.
+Chaque entrée de journal de l’application passe par `logger` de `src/lib/errors/logger.ts`, et la règle de lint `no-console` interdit la console partout ailleurs. `logger.warn` et `logger.info` écrivent un événement avec ses détails, et `logger.error` écrit chaque échec de la même façon : un événement nommé `<area>.<what>.failed`, les valeurs qui permettent de retrouver l’enregistrement, et l’erreur avec sa cause et sa pile d’appels. `LOG_EVENT` dans `src/modules/_core/constants/log-event.ts` est la seule liste des événements, groupés par domaine, et `logger` n’accepte aucun autre nom. Cherchez l’événement dans Workers Logs. Les valeurs liées à une requête en échec sont omises, car elles peuvent contenir des données personnelles. Seul le code qui répond à un échec le journalise : chacun est donc journalisé une seule fois.
 
 ```ts title="src/integrations/cloudflare-analytics-engine/analytics-engine.traffic.ts"
-  .handler(async ({ data }): Promise<Traffic> => {
+  .handler(async ({ data }): Promise<AnalyticsEngine["traffic"]> => {
     const credentials = analyticsCredentials()
     if (!credentials) {
       return { outcome: READ_OUTCOME.UNCONFIGURED }
@@ -127,19 +127,19 @@ Chaque entrée de journal de l’application passe par `logger` de `src/lib/erro
 ## Ce que lit une personne [#messages]
 
 - Les logs et les messages des erreurs levées sont destinés aux développeurs : ils sont en anglais et ne sont jamais traduits ni affichés.
-- Seul un code parvient au navigateur. `useErrorMessage()` de `src/hooks/use-error-message.ts` le traduit dans la langue du visiteur, à partir de `errors.codes` ou `auth.errors`. Un nouveau code a besoin de son message dans toutes les langues.
+- Seul un code parvient au navigateur. `useErrorMessage()` de `src/hooks/intl/use-error-message.ts` le traduit dans la langue du visiteur, à partir de `errors.codes` ou `auth.errors`. Un nouveau code a besoin de son message dans toutes les langues.
 - Un formulaire, un bouton ou toute autre mutation l’affiche avec `toast.error(errorMessage(error))`. Aucun composant n’affiche `error.message`. Un bouton qui copie appelle `copyText` de `src/lib/browser/copy-text.ts`, qui affiche la réussite ou l’échec.
-- Un `Result` contient l’erreur d’origine : aucune fonction serveur n’en renvoie donc. Un refus est une `AppError`, que la page affiche comme ci-dessus. Une réponse à plusieurs états indique le sien dans un seul champ, `outcome`, avec une constante : `READ_OUTCOME` pour ce qu’un fournisseur peut ne pas donner, `POST_SAVE` pour un article enregistré. La page compare ce champ et ne cherche jamais une propriété que seules certaines réponses possèdent.
+- Un `Result` contient l’erreur d’origine : aucune fonction serveur n’en renvoie donc. Un refus est une `AppError`, que la page affiche comme ci-dessus. Une réponse à plusieurs états indique le sien dans un seul champ, `outcome`, avec une constante : `READ_OUTCOME` pour ce qu’un fournisseur peut ne pas donner, `GITHUB.POST_SAVE` pour un article enregistré. La page compare ce champ et ne cherche jamais une propriété que seules certaines réponses possèdent.
 
 ## Choisir avec un objet [#choices]
 
 Un `switch` peut compiler alors qu’il manque un cas. Un objet qui se termine par `satisfies Record<Union, …>` ne le peut pas :
 
-```ts title="src/modules/_core/utils/time-series.ts"
-const BUCKET_KEY_LENGTHS = {
-  [TIME_BUCKET.DAY]: "YYYY-MM-DD".length,
-  [TIME_BUCKET.MONTH]: "YYYY-MM".length,
-} as const satisfies Record<TimeBucket, number>
+```tsx title="src/presentation/components/custom/data-grid/data-grid-filter-date-range-filter.tsx"
+const PRESET_SPANS = {
+  [TIME_SERIES.BUCKET.DAY]: (days: number) => ({ days }),
+  [TIME_SERIES.BUCKET.MONTH]: (months: number) => ({ months }),
+} as const satisfies Record<TimeSeries["bucket"], (count: number) => DateDuration>
 ```
 
 ## Pourquoi aucune bibliothèque [#why-no-library]

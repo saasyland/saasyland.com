@@ -4,35 +4,29 @@ import process from "node:process"
 
 import { readWorker } from "~/src/integrations/cloudflare-workers/workers.config"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
-import { LOCAL_STATE, LOCAL_STATE_VERSION } from "~/src/modules/_core/constants/local-server"
+import { ENVIRONMENT } from "~/src/modules/_core/constants/environment"
+import { LOCAL_SERVER } from "~/src/modules/_core/constants/local-server"
 
 const EMPTY_MODULE = "index.js"
 const EMPTY_WORKER = "export default {}"
 
 const STATE_DIRECTORIES = {
-  [ENVIRONMENT.DEVELOPMENT]: LOCAL_STATE.DEVELOPMENT,
-  [ENVIRONMENT.TEST]: LOCAL_STATE.TEST,
+  [ENVIRONMENT.NAME.DEVELOPMENT]: LOCAL_SERVER.STATE.DEVELOPMENT,
+  [ENVIRONMENT.NAME.TEST]: LOCAL_SERVER.STATE.TEST,
 } as const
-
-export type LocalMode = keyof typeof STATE_DIRECTORIES
-
-export interface LocalPlatform extends AsyncDisposable {
-  readonly env: Cloudflare.Env
-}
 
 export const localPlatform = async ({
   mode,
   root = process.cwd(),
 }: {
-  readonly mode: LocalMode
+  readonly mode: keyof typeof STATE_DIRECTORIES
   readonly root?: string
-}): Promise<LocalPlatform> => {
+}) => {
   const { compatibilityDate, env, name } = readWorker(mode)
   const { BUNDLES, CACHE, DB, MEDIA } = env
 
   const miniflare = new Miniflare({
-    resourcePersistencePath: join(root, STATE_DIRECTORIES[mode], LOCAL_STATE_VERSION),
+    resourcePersistencePath: join(root, STATE_DIRECTORIES[mode], LOCAL_SERVER.STATE_VERSION),
     workers: [
       {
         config: {

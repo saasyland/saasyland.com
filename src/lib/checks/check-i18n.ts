@@ -8,19 +8,16 @@ import { join, posix } from "node:path"
 import process from "node:process"
 import type { AbstractIntlMessages } from "use-intl"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { FAILURE_EXIT_CODE, runProgram } from "~/src/lib/programs/executables"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import { TRANSLATIONS } from "~/src/modules/_core/constants/translations"
+import type { Translations } from "~/src/modules/_core/types/translations"
+
+import { runProgram } from "~/src/lib/programs/executables"
 import { loadLocaleMessages } from "~/src/lib/translations/i18n-messages"
-import { type RenderedKey, headingPunctuationProblems, renderedKeys } from "~/src/lib/translations/rendered-headings"
-import { WHOLE_KEY } from "~/src/lib/translations/source-values"
-import {
-  KEY_SEPARATOR,
-  type KeyRead,
-  TRANSLATOR_METHOD,
-  type TranslationUsage,
-  analyzeTranslations,
-} from "~/src/lib/translations/translation-usage"
+import { headingPunctuationProblems, renderedKeys } from "~/src/lib/translations/rendered-headings"
+import { analyzeTranslations } from "~/src/lib/translations/translation-usage"
 
 const SOURCE_LOCALE = I18N.DEFAULT_LOCALE
 const SOURCE_DIRECTORIES = ["src", "remotion/src"] as const
@@ -36,9 +33,9 @@ const NO_NAMES: ReadonlySet<string> = new Set()
 
 const compareAlphabetically = (left: string, right: string): number => left.localeCompare(right)
 
-const flattenMessageKeys = ({ messages, prefix = "" }: { readonly messages: AbstractIntlMessages; readonly prefix?: string }): string[] =>
+const flattenMessageKeys = ({ messages, prefix }: { readonly messages: AbstractIntlMessages; readonly prefix?: string }): string[] =>
   Object.entries(messages).flatMap(([key, nested]) => {
-    const path = prefix === "" ? key : `${prefix}.${key}`
+    const path = prefix ? `${prefix}.${key}` : key
 
     if (typeof nested === "string") {
       return [path]
@@ -110,14 +107,14 @@ export const missingKeys = ({
   usage,
 }: {
   readonly messages: AbstractIntlMessages
-  readonly usage: TranslationUsage
+  readonly usage: Translations["translationUsage"]
 }): string[] => {
   const keys = new Set(flattenMessageKeys({ messages }))
 
   return [
     ...new Set(
       usage.reads
-        .filter(({ method, parts }) => parts.length === 1 && method !== TRANSLATOR_METHOD.HAS && !keys.has(parts.join("")))
+        .filter(({ method, parts }) => parts.length === 1 && method !== TRANSLATIONS.TRANSLATOR_METHOD.HAS && !keys.has(parts.join("")))
         .map(({ file, line, parts }) => `  ${file}:${line}: ${parts.join("")}`),
     ),
   ]
@@ -125,7 +122,7 @@ export const missingKeys = ({
 
 interface UsageCheck {
   readonly root: string
-  readonly usage: TranslationUsage
+  readonly usage: Translations["translationUsage"]
 }
 
 const checkStaticKeys = ({ root, usage }: UsageCheck): boolean => {
@@ -161,7 +158,7 @@ export const recordContractNames = ({
   usage,
 }: {
   readonly modules: readonly unknown[]
-  readonly usage: TranslationUsage
+  readonly usage: Translations["translationUsage"]
 }): void => {
   for (const name of modules.flatMap((module) => stringValues(module))) {
     usage.declared.add(name)
@@ -170,11 +167,6 @@ export const recordContractNames = ({
 
 const nameEnds = (text: string): number[] => Array.from({ length: text.length }, (_, index) => index + 1)
 
-interface Placeholders {
-  readonly isName: (name: string) => boolean
-  readonly subtree: boolean
-}
-
 const matchesParts = ({
   key,
   parts,
@@ -182,7 +174,10 @@ const matchesParts = ({
 }: {
   readonly key: string
   readonly parts: readonly string[]
-  readonly placeholders: Placeholders
+  readonly placeholders: {
+    readonly isName: (name: string) => boolean
+    readonly subtree: boolean
+  }
 }): boolean => {
   const [first = "", ...rest] = parts
 
@@ -193,7 +188,7 @@ const matchesParts = ({
   const remaining = key.slice(first.length)
 
   if (rest.length === 0) {
-    return remaining === "" || (placeholders.subtree && remaining.startsWith(KEY_SEPARATOR))
+    return key === first || (placeholders.subtree && remaining.startsWith(TRANSLATIONS.KEY_SEPARATOR))
   }
 
   return nameEnds(remaining).some(
@@ -201,7 +196,7 @@ const matchesParts = ({
   )
 }
 
-const isWholeKey = (parts: readonly string[]): boolean => parts.length === WHOLE_KEY.length && parts.every((part) => part === "")
+const isWholeKey = (parts: readonly string[]): boolean => parts.length === TRANSLATIONS.WHOLE_KEY.length && !parts.some(Boolean)
 
 const readsKey = ({
   key,
@@ -209,25 +204,25 @@ const readsKey = ({
   usage,
 }: {
   readonly key: string
-  readonly keyRead: KeyRead
-  readonly usage: TranslationUsage
+  readonly keyRead: Translations["keyRead"]
+  readonly usage: Translations["translationUsage"]
 }): boolean => {
   const own = usage.own.get(file) ?? NO_NAMES
   const given = usage.given.get(file) ?? NO_NAMES
   const isLocal = (name: string): boolean => own.has(name) || given.has(name)
   const isName = (name: string): boolean => usage.declared.has(name) || isLocal(name)
-  const placeholders = { isName, subtree: method === TRANSLATOR_METHOD.RAW }
+  const placeholders = { isName, subtree: method === TRANSLATIONS.TRANSLATOR_METHOD.RAW }
   const [first, ...rest] = parts
 
-  if (first !== "" || isWholeKey(parts)) {
+  if (first || isWholeKey(parts)) {
     return matchesParts({ key, parts, placeholders })
   }
 
   return nameEnds(key).some((end) => isLocal(key.slice(0, end)) && matchesParts({ key: key.slice(end), parts: rest, placeholders }))
 }
 
-export const isUsedKey = ({ key, usage }: { readonly key: string; readonly usage: TranslationUsage }): boolean =>
-  CATALOGUE_NAMESPACES.some((namespace) => key.startsWith(`${namespace}${KEY_SEPARATOR}`)) ||
+export const isUsedKey = ({ key, usage }: { readonly key: string; readonly usage: Translations["translationUsage"] }): boolean =>
+  CATALOGUE_NAMESPACES.some((namespace) => key.startsWith(`${namespace}${TRANSLATIONS.KEY_SEPARATOR}`)) ||
   PAGE_METADATA_PATTERN.test(key) ||
   usage.reads.some((read) => readsKey({ key, keyRead: read, usage }))
 
@@ -255,8 +250,8 @@ export const renderedMessageKeys = ({
   usage,
 }: {
   readonly keys: readonly string[]
-  readonly usage: TranslationUsage
-}): RenderedKey[] => {
+  readonly usage: Translations["translationUsage"]
+}): Translations["renderedKey"][] => {
   const declaredOnly = { ...usage, given: new Map(), own: new Map() }
 
   return renderedKeys({ keys, readsKey: (read) => readsKey({ ...read, usage: declaredOnly }), usage })
@@ -299,7 +294,7 @@ export const checkI18n = (root = process.cwd()): void => {
     return
   }
 
-  process.exitCode = FAILURE_EXIT_CODE
+  process.exitCode = PROGRAMS.EXIT_CODE.FAILURE
 }
 
 runProgram({ main: checkI18n, meta: import.meta })

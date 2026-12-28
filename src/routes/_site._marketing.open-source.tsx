@@ -1,31 +1,30 @@
 import type { JSX, ReactNode } from "react"
 
 import { createFileRoute } from "@tanstack/react-router"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
+import { ADMIN_NAVIGATION } from "~/src/modules/_core/constants/admin-navigation"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
-import { ORGANIZATION_ID } from "~/src/modules/_core/constants/seo"
-import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { SEO } from "~/src/modules/_core/constants/seo"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
-import { useSectionLink } from "~/src/hooks/use-section-link"
-
-import { ADMIN_NAVIGATION } from "~/src/data/navigation"
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { useFormat } from "~/src/hooks/intl/use-format"
+import { useSectionLink } from "~/src/hooks/site/use-section-link"
 
 import { docsPageLink } from "~/src/lib/docs/docs-link"
-import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo/seo"
+import { pageHead } from "~/src/lib/seo/page-head"
 
+import { AnchorButton } from "~/src/presentation/components/shadcn/button"
 import { ButtonGroup, ButtonGroupSeparator } from "~/src/presentation/components/shadcn/button-group"
-import { AnchorButton } from "~/src/presentation/components/shadcn/button/anchor-button"
 
 import { CopyButton } from "~/src/presentation/components/custom/copy-button/copy-button"
-import { StructuredData } from "~/src/presentation/components/custom/document/structured-data"
+import { WebPageStructuredData } from "~/src/presentation/components/custom/document/web-page-structured-data"
 import { Github } from "~/src/presentation/components/custom/icons/github"
 import { RepositoryStarsButton } from "~/src/presentation/components/custom/landing-page/repository-stars-button"
-import { CtaLink, ctaVariants } from "~/src/presentation/components/custom/navigation/cta-link"
+import { CtaLink } from "~/src/presentation/components/custom/navigation/cta-link"
 import { RouterLink } from "~/src/presentation/components/custom/navigation/router-link"
 import { ContentPage } from "~/src/presentation/components/custom/page/content-page"
 import { TierPrice } from "~/src/presentation/components/custom/pricing/tier-price"
@@ -41,6 +40,7 @@ import { ProductSection } from "~/src/presentation/components/custom/product-pag
 import { ProductSectionContent } from "~/src/presentation/components/custom/product-pages/product-section-content"
 import { ProductSectionLead } from "~/src/presentation/components/custom/product-pages/product-section-lead"
 
+import { ctaVariants } from "~/src/presentation/styles/classes/cta"
 import { PRODUCT_PAGE_LINK_CLASS } from "~/src/presentation/styles/classes/links"
 
 import { APP_GITHUB_URL, APP_NAME } from "~/src/presentation/branding"
@@ -58,15 +58,13 @@ const LICENSING_URL = `${APP_GITHUB_URL}#licensing`
 
 const MIT_LICENSE_URL = "https://opensource.org/license/mit"
 
-const METADATA_VALUES = { coverageThreshold: REPOSITORY_FACTS.coverageThreshold, languages: REPOSITORY_FACTS.languages }
-
 const SOURCE_CODE = {
   "@type": "SoftwareSourceCode",
   codeRepository: APP_GITHUB_URL,
   license: MIT_LICENSE_URL,
   name: APP_NAME,
   programmingLanguage: "TypeScript",
-  publisher: { "@id": ORGANIZATION_ID },
+  publisher: { "@id": SEO.NODE_ID.ORGANIZATION },
   runtimePlatform: "Cloudflare Workers",
 }
 
@@ -83,30 +81,26 @@ const TAGS = {
     </a>
   ),
 
-  price: () => <TierPrice tier={LICENSE_TIER.CORE} />,
+  price: () => <TierPrice tier={LICENSE.TIER.CORE} />,
 }
 
 const OpenSourcePage = (): JSX.Element => {
   const t = useTranslations()
-  const locale = getCurrentLocale()
-  const format = useFormatter()
+  const format = useFormat()
   const cli = useSectionLink({ hash: CLI_SECTION_ID, to: ROUTES.OPEN_SOURCE })
 
-  const sections = format.list(ADMIN_NAVIGATION.flatMap(({ items }) => items).map(({ label }) => t(label)))
+  const sections = format.list(ADMIN_NAVIGATION.GROUPS.flatMap(({ items }) => items).map(({ label }) => t(label)))
 
   const values = { ...REPOSITORY_FACTS, sections }
-  const structuredData = buildWebPageStructuredData({
-    about: [SOURCE_CODE],
-    breadcrumb: t("pages.open-source.breadcrumb"),
-    description: t("pages.open-source.metadata.description", METADATA_VALUES),
-    locale,
-    pathname: ROUTES.OPEN_SOURCE,
-    title: t("pages.open-source.metadata.title"),
-  })
 
   return (
     <>
-      <StructuredData data={structuredData} />
+      <WebPageStructuredData
+        about={[SOURCE_CODE]}
+        breadcrumb={t("pages.open-source.breadcrumb")}
+        description={t("pages.open-source.metadata.description", REPOSITORY_FACTS)}
+        title={t("pages.open-source.metadata.title")}
+      />
       <ContentPage lead={t("pages.open-source.lead", REPOSITORY_FACTS)} title={t("pages.open-source.title")}>
         <ProductActions>
           <ButtonGroup>
@@ -178,7 +172,7 @@ const OpenSourcePage = (): JSX.Element => {
       </ProductSection>
 
       <ProductCallToAction lead={t.rich("pages.open-source.cta.lead", TAGS)} title={t("pages.open-source.cta.title")}>
-        <CtaLink variant="primary" hash={MARKETING_SECTION_IDS.PRICING} to={ROUTES.HOME}>
+        <CtaLink variant="primary" hash={ELEMENT_IDS.MARKETING_SECTION.PRICING} to={ROUTES.HOME}>
           {t("pages.open-source.cta.primary")}
         </CtaLink>
         <CtaLink variant="secondary" to={ROUTES.TANSTACK_START}>
@@ -190,22 +184,14 @@ const OpenSourcePage = (): JSX.Element => {
   )
 }
 
-const NAMESPACE = "pages.open-source"
+const { coverageThreshold, languages } = REPOSITORY_FACTS
 
 export const Route = createFileRoute("/_site/_marketing/open-source")({
   component: OpenSourcePage,
 
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE, values: METADATA_VALUES }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
+  loader: () => ({ metadata: { values: { coverageThreshold, languages } } }),
 
-    return { locale, metadata }
-  },
-
-  head: pageHead(ROUTES.OPEN_SOURCE),
+  head: pageHead,
   pendingComponent: ProductPagePending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.OPEN_SOURCE },
 })

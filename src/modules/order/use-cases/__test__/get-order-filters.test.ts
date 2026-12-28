@@ -1,11 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { orderRow } from "~/src/modules/order/__test__/fixtures/order"
 import {
   ADMIN_ID,
@@ -53,14 +53,10 @@ beforeEach(async () => {
     ],
     table: order,
   })
-  signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID })
+  signInAs({ id: ADMIN_ID, role: AUTH.ROLE.ADMIN })
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe("get-order-filters", () => {
+describe("getOrderFilters", () => {
   it("lists each product and discount used once, named as its newest order names it, and each billing country", async () => {
     await expect(executeQuery(orderFiltersQuery)).resolves.toStrictEqual({
       countries: ["DE", "FR"],
@@ -76,7 +72,7 @@ describe("get-order-filters", () => {
   })
 
   it("rejects a caller without the permission to read orders", async () => {
-    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: BUYER_ID }))
+    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ id: BUYER_ID, role: AUTH.ROLE.CUSTOMER }))
 
     await expect(executeQuery(orderFiltersQuery)).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })

@@ -3,25 +3,23 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { authSearchSchema } from "~/src/integrations/better-auth/auth.zod"
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { searchText } from "~/src/lib/http/search-params"
-import { pageHead } from "~/src/lib/seo/seo"
+import { searchParamsZodSchemas } from "~/src/modules/_core/zod/search-params"
+
+import { pageHead } from "~/src/lib/seo/page-head"
 
 import { ResetPasswordForm } from "~/src/presentation/components/custom/auth/reset-password-form"
 import { ResetPasswordLinkInvalid } from "~/src/presentation/components/custom/auth/reset-password-link-invalid"
 import { ResetPasswordPending } from "~/src/presentation/components/custom/auth/reset-password-pending"
 
-import { ROUTES } from "~/src/routes"
-
 const ResetPasswordPage = (): JSX.Element => {
   const t = useTranslations("pages.auth.reset-password")
 
-  const { error = "", token = "" } = Route.useSearch()
+  const { error, token } = Route.useSearch()
 
-  const hasValidToken = error === "" && token !== ""
+  const hasValidToken = !error && Boolean(token)
 
   return (
     <>
@@ -33,26 +31,14 @@ const ResetPasswordPage = (): JSX.Element => {
   )
 }
 
-const NAMESPACE = "pages.auth.reset-password"
-
 export const Route = createFileRoute("/auth/reset-password")({
-  validateSearch: authSearchSchema.extend({
-    error: searchText(),
-    token: searchText(),
+  validateSearch: authZodSchemas.authSearch.extend({
+    error: searchParamsZodSchemas.text(),
+    token: searchParamsZodSchemas.text(),
   }),
   component: ResetPasswordPage,
 
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-
-    return { locale, metadata }
-  },
-
-  head: pageHead(ROUTES.AUTH.RESET_PASSWORD),
+  head: pageHead,
   pendingComponent: ResetPasswordPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.AUTH.RESET_PASSWORD },
 })

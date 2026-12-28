@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs"
-import { expect, it } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
 import { THEME } from "~/src/modules/_core/constants/theme"
 
@@ -11,12 +11,14 @@ const tokenOf = ({ name, selector }: { readonly name: string; readonly selector:
   return new RegExp(`--${name}: (?<value>[^;]+);`, "u").exec(block.slice(0, block.indexOf("}")))?.groups?.["value"]
 }
 
-it.each([
-  ["light", ":root {"],
-  ["dark", ".dark,"],
-] as const)("names the %s scheme's background and foreground as globals.css declares them", (scheme, selector) => {
-  expect({
-    background: tokenOf({ name: "background", selector }),
-    foreground: tokenOf({ name: "foreground", selector }),
-  }).toStrictEqual(THEME.COLORS[scheme])
+describe("the theme colours", () => {
+  it.each([
+    [THEME.NAME.LIGHT, ":root {"],
+    [THEME.NAME.DARK, ".dark,"],
+  ] as const)("names the %s scheme's background and foreground as globals.css declares them", (scheme, selector) => {
+    expect({
+      background: tokenOf({ name: "background", selector }),
+      foreground: tokenOf({ name: "foreground", selector }),
+    }).toStrictEqual(THEME.COLORS[scheme])
+  })
 })

@@ -2,7 +2,9 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import type { useLessonForm } from "~/src/hooks/use-lesson-form"
+import { COURSE } from "~/src/modules/course/course.constants"
+
+import type { useLessonForm } from "~/src/hooks/courses/use-lesson-form"
 
 import { CourseFieldError } from "~/src/presentation/components/custom/admin/courses/course-field-error"
 import { CourseTranslationField } from "~/src/presentation/components/custom/admin/courses/course-translation-field"
@@ -25,9 +27,9 @@ export const LessonFormTexts = ({
       <FormLanguages languages={languages}>
         <TranslationsSheet
           fields={[
-            { id: "title", label: t("lesson.title") },
-            { id: "summary", label: t("lesson.summary") },
-            { id: "description", label: t("lessonEditor.description") },
+            { id: COURSE.TEXT.TITLE, label: t("lesson.title") },
+            { id: COURSE.TEXT.SUMMARY, label: t("lesson.summary") },
+            { id: COURSE.TEXT.DESCRIPTION, label: t("lessonEditor.description") },
           ]}
           languages={languages}
         >

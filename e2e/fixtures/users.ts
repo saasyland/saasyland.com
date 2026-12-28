@@ -1,31 +1,31 @@
 import type { APIRequestContext, Locator, Page } from "@playwright/test"
-import * as zod from "zod"
 
-import { ROLE_CODES, type Role } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import type { Auth } from "~/src/integrations/better-auth/auth.types"
+
+import type { User } from "~/src/modules/user/user.types"
 
 import { TEST_PASSWORD } from "~/e2e/data/accounts"
+import type { E2e } from "~/e2e/e2e.types"
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { clientHeaders } from "~/e2e/fixtures/address"
+import { cardTitled, detailOf } from "~/e2e/fixtures/cards"
 import { expect } from "~/e2e/fixtures/test"
+import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
+import usersMessages from "~/messages/en-US/pages.admin.users.json" with { type: "json" }
 import { ROUTES } from "~/src/routes"
-
-const createdUserSchema = zod.object({ user: zod.object({ id: zod.string() }) })
-
-export interface CreatedUser {
-  readonly email: string
-  readonly id: string
-}
 
 export const createUser = async ({
   name,
   origin,
   request,
-  role = ROLE_CODES.CUSTOMER,
+  role = AUTH.ROLE.CUSTOMER,
 }: {
   readonly name: string
   readonly origin: string
   readonly request: APIRequestContext
-  readonly role?: Role
-}): Promise<CreatedUser> => {
+  readonly role?: Auth["role"]
+}): Promise<E2e["createdUser"]> => {
   const email = `created.${crypto.randomUUID()}@example.test`
   const created = await request.post(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.ADMIN_CREATE_USER}`, {
     data: { email, name, password: TEST_PASSWORD, role },
@@ -33,7 +33,7 @@ export const createUser = async ({
   })
   expect(created.ok()).toBe(true)
 
-  return { email, id: createdUserSchema.parse(await created.json()).user.id }
+  return { email, id: e2eZodSchemas.signedUp.parse(await created.json()).user.id }
 }
 
 export const banUser = async ({
@@ -43,7 +43,7 @@ export const banUser = async ({
 }: {
   readonly origin: string
   readonly request: APIRequestContext
-  readonly userId: string
+  readonly userId: User["select"]["id"]
 }): Promise<void> => {
   const banned = await request.post(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.ADMIN_BAN_USER}`, {
     data: { userId },
@@ -66,4 +66,14 @@ export const chooseUserAction = async ({
 }): Promise<void> => {
   await userActions({ name, page }).click()
   await page.getByRole("menuitem", { name: action }).click()
+}
+
+export const accountDetail = ({ label, page }: { readonly label: string; readonly page: Page }): Locator =>
+  detailOf({ card: cardTitled({ page, title: "Account" }), label })
+
+export const usersTable = (page: Page): Locator => page.getByRole("table", { name: usersMessages.table.label })
+
+export const reloadProfile = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }): Promise<void> => {
+  await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
 }

@@ -5,17 +5,17 @@ import { screen, within } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { assert, describe, expect, it } from "vite-plus/test"
 
-import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
-import { type OrderStatus, RECENT_ORDERS_LIMIT } from "~/src/modules/order/order.constants"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+import { ORDER } from "~/src/modules/order/order.constants"
+import type { Order } from "~/src/modules/order/order.types"
 import { recentOrdersQuery } from "~/src/modules/order/use-cases/get-current-orders"
 
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { RecentOrders } from "~/src/presentation/components/custom/billing/recent-orders"
 import { RecentOrdersPending } from "~/src/presentation/components/custom/billing/recent-orders-pending"
@@ -24,15 +24,15 @@ import messages from "~/messages/en-US/components.custom.recent-orders.json"
 import billingMessages from "~/messages/en-US/pages.billing.json"
 import { ROUTES } from "~/src/routes"
 
-const orderOf = ({ index, status = POLAR_ORDER_STATUS.PAID }: { readonly index: number; readonly status?: OrderStatus }) => ({
+const orderOf = ({ index, status = POLAR.ORDER_STATUS.PAID }: { readonly index: number; readonly status?: Order["select"]["status"] }) => ({
   checkoutId: null,
   description: `Order ${index}`,
   id: `order-${index}`,
   invoiceNumber: null,
   placedAt: new Date(Date.UTC(2026, 10, 20 - index)),
-  refunded: { amount: 0, currency: DEFAULT_CURRENCY_CODE },
+  refunded: { amount: 0, currency: DEFAULT_CURRENCY.CODE },
   status,
-  total: { amount: 249, currency: DEFAULT_CURRENCY_CODE },
+  total: { amount: 249, currency: DEFAULT_CURRENCY.CODE },
 })
 
 const renderOrders = ({ orders, ui = <RecentOrders /> }: { readonly orders?: ReturnType<typeof orderOf>[]; readonly ui?: JSX.Element }) => {
@@ -45,7 +45,12 @@ const renderOrders = ({ orders, ui = <RecentOrders /> }: { readonly orders?: Ret
     queryClient,
     router: createTestRouter({ path: ROUTES.APP.INDEX }),
     ui: (
-      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
+      <IntlProvider
+        formats={I18N.FORMATS}
+        locale={I18N.SUPPORTED_LOCALE.EN_US}
+        messages={getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)}
+        timeZone={I18N.DEFAULT_TIMEZONE}
+      >
         {ui}
       </IntlProvider>
     ),
@@ -57,7 +62,7 @@ describe("recent orders", () => {
     renderOrders({
       orders: [
         orderOf({ index: 1 }),
-        orderOf({ index: 2, status: POLAR_ORDER_STATUS.REFUNDED }),
+        orderOf({ index: 2, status: POLAR.ORDER_STATUS.REFUNDED }),
         orderOf({ index: 3 }),
         orderOf({ index: 4 }),
       ],
@@ -69,7 +74,7 @@ describe("recent orders", () => {
     assert(newest, "The recent orders did not render")
     assert(refunded, "The recent orders did not render")
 
-    expect(items).toHaveLength(RECENT_ORDERS_LIMIT)
+    expect(items).toHaveLength(ORDER.RECENT_LIMIT)
     expect(within(newest).getByText("Order 1")).toBeVisible()
     expect(within(newest).getByText("Nov 19, 2026")).toBeVisible()
     expect(within(newest).getByText("$249.00")).toBeVisible()
@@ -83,14 +88,14 @@ describe("recent orders", () => {
     expect(screen.getByText(messages.none.title)).toBeVisible()
     expect(screen.getByRole("link", { name: messages.none.action })).toHaveAttribute(
       "href",
-      `${ROUTES.HOME}#${MARKETING_SECTION_IDS.PRICING}`,
+      `${ROUTES.HOME}#${ELEMENT_IDS.MARKETING_SECTION.PRICING}`,
     )
   })
 
   it("draws a row per order it will show, or the empty state", () => {
     const { container, unmount } = renderOrders({ ui: <RecentOrdersPending /> })
 
-    expect(container.querySelectorAll(".divide-y > div")).toHaveLength(RECENT_ORDERS_LIMIT)
+    expect(container.querySelectorAll(".divide-y > div")).toHaveLength(ORDER.RECENT_LIMIT)
 
     unmount()
 

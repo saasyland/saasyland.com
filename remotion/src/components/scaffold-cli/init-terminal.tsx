@@ -1,4 +1,4 @@
-import { CLI_COMMAND, CLI_PACKAGE_SPEC, PACKAGE_MANAGER } from "../../../../src/data/cli"
+import { CLI } from "../../../../src/modules/_core/constants/cli"
 
 import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion"
 import { useTranslations } from "use-intl/react"
@@ -6,7 +6,7 @@ import { useTranslations } from "use-intl/react"
 import { CLAMP, EASE, FPS } from "../../timing"
 import { TypedCommand } from "../typed-command"
 
-const COMMAND = `${PACKAGE_MANAGER.BUN.exec} ${CLI_PACKAGE_SPEC} ${CLI_COMMAND.INIT}`
+const COMMAND = `${CLI.PACKAGE_MANAGER.BUN.exec} ${CLI.RELEASE.SPEC} ${CLI.COMMAND.INIT}`
 
 const TREE = ["src/routes", "src/modules", "src/integrations", "src/presentation", "src/lib", "e2e"] as const
 

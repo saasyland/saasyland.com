@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { useAdminNavigation } from "~/src/hooks/use-admin-navigation"
+import { useAdminNavigation } from "~/src/hooks/admin/use-admin-navigation"
 
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader } from "~/src/presentation/components/shadcn/sidebar"
 

@@ -6,21 +6,29 @@ metaTitle: "TanStack Table hinter dem DataGrid"
 
 `DataGrid` ([Datenraster](/docs/ui/data-grid)) baut auf dem TanStack-Table-Setup in `src/integrations/tanstack-table/` auf:
 
-| Datei               | Enthält                                                                                                                                                                            |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `table.features.ts` | `dataGridFeatures`, die `tableFeatures`-Registry; die Filterarten und ihre Filterfunktionen; die Werte für Dichte und Anheften                                                     |
-| `table.columns.ts`  | Spalten-Helfer: die Standard-Sichtbarkeit und das Standard-Anheften aus `meta`, die Spaltenbeschriftung, die Sticky-Offsets angehefteter Spalten, das Umsortieren und der CSV-Wert |
-| `table.hook.ts`     | `useAppTable` und `useTableContext` aus `createTableHook`, gebunden an `dataGridFeatures` und die Standardwerte, die jedes Raster teilt                                            |
+| Datei                  | Enthält                                                                                                                                                                                                  |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `table.constants.ts`   | `TABLE`: die Filterarten und die Filterfunktion jeder Art, die Dichten, die Werte für das Anheften, die eigenen Spalten des Rasters, die Spaltengrößen und das Layout-Cookie                             |
+| `table.types.ts`       | `Table`: die Optionen des Rasters, seine Anfrage und seine Seite mit Zeilen, das gespeicherte Layout und die Typen von TanStack Table, gebunden an `dataGridFeatures`                                    |
+| `table.zod.ts`         | `tableZodSchemas`: das gespeicherte Layout und die Werte der Text- und Optionsfilter                                                                                                                     |
+| `table.features.ts`    | `dataGridFeatures`, die `tableFeatures`-Registry, mit `isNumberInRange` und `isDateInRange`, auf denen ihre beiden Bereichsfilter beruhen                                                                |
+| `table.columns.ts`     | Spalten-Helfer: die Standard-Sichtbarkeit und das Standard-Anheften aus `meta`, die Spaltenbeschriftung, die Sticky-Offsets angehefteter Spalten, das Umsortieren und der CSV-Wert                       |
+| `table.filters.ts`     | Was der Editor eines Filters aus seiner Spalte liest und zurückschreibt, etwa `valuesOf`, `dateRangeOf` und `dayRange`                                                                                   |
+| `table.hook.ts`        | `useAppTable` und `useTableContext` aus `createTableHook`, gebunden an `dataGridFeatures` und die Standardwerte, die jedes Raster teilt                                                                  |
+| `table.pages.ts`       | `fetchEveryPage`, das den Server Seite für Seite abfragt, bis der Export alle Zeilen hat                                                                                                                 |
+| `table.csv.ts`         | `csvOf`, das den Text der CSV-Datei schreibt                                                                                                                                                             |
+| `table.preferences.ts` | Das Layout des Rasters in seinem Cookie: `requestPreferences` und `browserPreferences` lesen es, `savePreferences` schreibt es, und `dataGridPageSize` gibt einer Route die Seitengröße für das Vorladen |
+| `table.pinning.ts`     | `pinningMinWidth` und `narrowGridRule`, die Container-Query, mit der die angehefteten Spalten in einem schmalen Raster mitscrollen                                                                       |
 
-`src/types/table.d.ts` deklariert die `ColumnMeta`, die das Raster liest, und die `TableMeta` des Rasters.
+`src/types/table.ts` deklariert die `ColumnMeta`, die das Raster liest, und die `TableMeta` des Rasters.
 
 ## Features
 
-`dataGridFeatures` registriert Spaltenfilter, Spaltenreihenfolge, Anheften, Spaltengrößen, Größenänderung und Sichtbarkeit, den globalen Filter, die Paginierung, die Zeilenauswahl und die Sortierung, mit den gefilterten, sortierten und paginierten Zeilenmodellen. Sie stehen in der Reihenfolge, die TanStack Table verlangt: zuerst die Features, jedes nach dem Feature, auf dem es aufbaut (der Spaltenfilter vor dem globalen Filter, die Spaltengrößen vor der Größenänderung), dann die Zeilenmodelle in der Reihenfolge, in der sie laufen, und die Filter- und Sortierfunktionen; ein Test prüft die Reihenfolge gegen `FeatureSlotPrereqs` von TanStack Table. Ein Raster mit `query` setzt `manualFiltering`, `manualPagination` und `manualSorting`, sodass diese Zeilenmodelle nur bei einem Raster mit `data` laufen.
+`dataGridFeatures` registriert Spaltenfilter, Spaltenreihenfolge, Anheften, Spaltengrößen, Größenänderung und Sichtbarkeit, den globalen Filter, die Paginierung, die Zeilenauswahl und die Sortierung, mit den gefilterten, sortierten und paginierten Zeilenmodellen. Sie stehen in der Reihenfolge, die TanStack Table verlangt: zuerst die Features, jedes nach dem Feature, auf dem es aufbaut (der Spaltenfilter vor dem globalen Filter, die Spaltengrößen vor der Größenänderung), dann die Zeilenmodelle in der Reihenfolge, in der sie laufen, und die Filter- und Sortierfunktionen; `prerequisiteFeatures` hält die Features, auf denen andere aufbauen, gemeinsam am Anfang, und ein Test prüft die Reihenfolge gegen `FeatureSlotPrereqs` von TanStack Table. Ein Raster mit `query` setzt `manualFiltering`, `manualPagination` und `manualSorting`, sodass diese Zeilenmodelle nur bei einem Raster mit `data` laufen.
 
 ## Filterfunktionen
 
-Jede Filterart entspricht einer registrierten Funktion in `DATA_GRID_FILTER_FNS`, die das Raster jeder Spalte gibt, die `meta.filter` deklariert:
+Jede Filterart entspricht einer registrierten Funktion in `TABLE.FILTER_FNS`, die das Raster jeder Spalte gibt, die `meta.filter` deklariert:
 
 | Art           | Funktion         |
 | ------------- | ---------------- |
@@ -30,15 +38,15 @@ Jede Filterart entspricht einer registrierten Funktion in `DATA_GRID_FILTER_FNS`
 | `numberRange` | `numberInRange`  |
 | `dateRange`   | `dateInRange`    |
 
-`numberInRange` und `dateInRange` sind mit `constructFilterFn` für die Werte `{ min?, max? }` und `{ from?, to? }` gebaut, die die Editoren des Rasters schreiben, und verwerfen einen Bereich ohne jede Grenze. Dieselben Formen sind `numberRangeField` und `dateRangeField` in `src/modules/_core/utils/zod-fields.ts`, mit denen das Zod-Schema eines Moduls die Anfrage des Rasters liest.
+`numberInRange` und `dateInRange` sind mit `constructFilterFn` für die Werte `{ min?, max? }` und `{ from?, to? }` gebaut, die die Editoren des Rasters schreiben, und verwerfen einen Bereich ohne jede Grenze. Dieselben Formen sind `fieldsZodSchemas.numberRange` und `fieldsZodSchemas.dateRange` in `src/modules/_core/zod/fields.ts`, mit denen das Zod-Schema eines Moduls die Anfrage des Rasters liest.
 
 ## Zustand
 
-Das Raster steuert jeden Teil des Zustands, den es verwendet. Paginierung, Sortierung, Spaltenfilter, die Suche und die Auswahl liegen im Komponenten-State und springen auf die erste Seite und eine leere Auswahl zurück, wenn sich die Suche, ein Filter, die Sortierung oder die Seite ändert. Sichtbarkeit, Reihenfolge, Anheften und Größen der Spalten kommen zusammen mit der Dichte und der Seitengröße aus `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), das sie in einem Cookie pro Raster speichert und dieses über `useSyncExternalStore` liest: auf dem Server aus der Anfrage, im Browser aus `document.cookie`, sodass der Server das gespeicherte Layout rendert und die Hydration es beibehält. Während der Rand einer Kopfzeile gezogen wird, hält `onColumnSizingChange` die Breiten mit `preview` im Speicher. Das Raster steuert auch `columnResizing` und schreibt die Breiten mit `commit` in das Cookie, wenn table-core dessen `isResizingColumn` wieder auf `false` setzt, was das Ende des Ziehens anzeigt. Nach einer Pfeiltaste oder einem Doppelklick schreibt `DataGridTableColumnResizer` sie sofort mit `commitSizing`, das das Raster im `meta` der Tabelle übergibt.
+Das Raster steuert jeden Teil des Zustands, den es verwendet. Paginierung, Sortierung, Spaltenfilter, die Suche und die Auswahl liegen im Komponenten-State und springen auf die erste Seite und eine leere Auswahl zurück, wenn sich die Suche, ein Filter, die Sortierung oder die Seite ändert. Sichtbarkeit, Reihenfolge, Anheften und Größen der Spalten kommen zusammen mit der Dichte und der Seitengröße aus `useDataGridPreferences` (`src/hooks/data-grid/use-data-grid-preferences.ts`), das sie in einem Cookie pro Raster speichert und dieses über `useSyncExternalStore` liest: auf dem Server aus der Anfrage, im Browser aus `document.cookie`, sodass der Server das gespeicherte Layout rendert und die Hydration es beibehält. Während der Rand einer Kopfzeile gezogen wird, hält `onColumnSizingChange` die Breiten mit `preview` im Speicher. Das Raster steuert auch `columnResizing` und schreibt die Breiten mit `commit` in das Cookie, wenn table-core dessen `isResizingColumn` wieder auf `false` setzt, was das Ende des Ziehens anzeigt. Nach einer Pfeiltaste oder einem Doppelklick schreibt `DataGridTableColumnResizer` sie sofort mit `commitSizing`, das das Raster im `meta` der Tabelle übergibt.
 
 ## Tabellenkontext [#table-context]
 
-`useDataGrid` baut die Tabelle mit `useAppTable`, und `DataGrid` rendert seine Teile in `table.AppTable`. Jeder Teil liest die Tabelle und die eigenen Werte des Rasters mit `useDataGridTable` (`src/hooks/use-data-grid-table.ts`), statt sie als Props zu bekommen. Das `meta` der Tabelle trägt, was kein Tabellenzustand ist: die Ansagen für Screenreader, die Dichte, das Ziehen der Zeilen, den Text des Suchfelds, die zu exportierenden Zeilen und ob eine Seite lädt. `TableMeta` in `src/types/table.d.ts` deklariert es. `useDataGridTable` wirft bei einer Tabelle ohne `meta`, und eine solche Tabelle hat nie `DataGrid` gebaut.
+`useDataGrid` baut die Tabelle mit `useAppTable`, und `DataGrid` rendert seine Teile in `table.AppTable`. Jeder Teil liest die Tabelle und die eigenen Werte des Rasters mit `useDataGridTable` (`src/hooks/data-grid/use-data-grid-table.ts`), statt sie als Props zu bekommen. Das `meta` der Tabelle trägt, was kein Tabellenzustand ist: die Ansagen für Screenreader, die Dichte, das Ziehen der Zeilen, den Text des Suchfelds, die zu exportierenden Zeilen und ob eine Seite lädt. `TableMeta` in `src/types/table.ts` deklariert es. `useDataGridTable` wirft bei einer Tabelle ohne `meta`, und eine solche Tabelle hat nie `DataGrid` gebaut.
 
 ## Verwandte Seiten
 

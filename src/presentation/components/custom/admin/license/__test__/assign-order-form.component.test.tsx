@@ -2,21 +2,22 @@ import { queryOptions } from "@tanstack/react-query"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { TESTING } from "~/src/modules/_core/constants/testing"
+import type { Search } from "~/src/modules/_core/types/search"
 import { AppError } from "~/src/modules/_core/utils/errors"
-import type { SearchHit } from "~/src/modules/_core/utils/search"
-import { LICENSE_MUTATION_KEYS, LICENSE_QUERY_KEYS } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
 import type { assignUnlicensedOrderMutation } from "~/src/modules/license/use-cases/assign-unlicensed-order"
 import { unlicensedOrdersQuery } from "~/src/modules/license/use-cases/get-unlicensed-orders"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
-import { USER_QUERY_KEYS } from "~/src/modules/user/user.constants"
+import { USER } from "~/src/modules/user/user.constants"
 
 import { fill } from "~/src/lib/testing/lib/fill"
 
@@ -28,22 +29,22 @@ import errorsMessages from "~/messages/en-US/errors.json"
 
 const assignMock = vi.hoisted(() => vi.fn<NonNullable<typeof assignUnlicensedOrderMutation.mutationFn>>())
 
-const ACCOUNTS: readonly SearchHit[] = [
+const ACCOUNTS: readonly Search["hit"][] = [
   { detail: "ada@example.test", id: "user-ada", title: "Ada Lovelace", to: "/admin/users/user-ada" },
   { detail: "grace@example.test", id: "user-grace", title: "Grace Hopper", to: "/admin/users/user-grace" },
 ]
 
 vi.mock(import("~/src/modules/license/use-cases/assign-unlicensed-order"), () => ({
-  assignUnlicensedOrderMutation: { mutationFn: assignMock, mutationKey: LICENSE_MUTATION_KEYS.ASSIGN_ORDER },
+  assignUnlicensedOrderMutation: { mutationFn: assignMock, mutationKey: LICENSE.MUTATION_KEYS.ASSIGN_ORDER },
 }))
 
 vi.mock(import("~/src/modules/user/use-cases/search-users"), () => ({
   searchUsersQuery: ({ text }: { readonly text: string }) =>
     queryOptions({
-      queryFn: (): Promise<readonly SearchHit[]> =>
+      queryFn: (): Promise<readonly Search["hit"][]> =>
         Promise.resolve(ACCOUNTS.filter(({ title }) => title.toLowerCase().includes(text.toLowerCase()))),
 
-      queryKey: [...USER_QUERY_KEYS.SEARCH, text],
+      queryKey: [...USER.QUERY_KEYS.SEARCH, text],
     }),
 }))
 
@@ -51,14 +52,14 @@ const { assign: copy } = dashboardMessages.unlicensedOrders
 
 const ORDER: License["unlicensedOrder"] = {
   amount: 719.2,
-  currency: "EUR",
+  currency: TESTING.CURRENCY.EURO,
   customerId: "cus_unmatched",
   id: "ord_unmatched",
   placedAt: new Date("2026-11-16T09:30:00.000Z"),
   polarUrl: "https://sandbox.polar.sh/dashboard/saasyland/sales/ord_unmatched",
 }
 
-const renderPanel = (role: string = ROLE_CODES.ADMIN) => {
+const renderPanel = (role: string = AUTH.ROLE.ADMIN) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role }))
   queryClient.setQueryData(unlicensedOrdersQuery.queryKey, { rows: [ORDER] })
@@ -94,10 +95,6 @@ beforeEach(() => {
   vi.spyOn(toast, "error").mockReturnValue(0)
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
 describe("assigning a paid order without a licence", () => {
   it("assigns the order to the account the admin picks, refreshes the licences and closes", async () => {
     const { invalidateQueries, user } = renderPanel()
@@ -116,7 +113,7 @@ describe("assigning a paid order without a licence", () => {
     })
 
     expect(assignMock).toHaveBeenCalledExactlyOnceWith({ orderId: ORDER.id, userId: "user-ada" }, expect.anything())
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: LICENSE_QUERY_KEYS.ALL })
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: LICENSE.QUERY_KEYS.ALL })
 
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull()
@@ -180,7 +177,7 @@ describe("assigning a paid order without a licence", () => {
   )
 
   it("offers no order menu to a role that may not assign licences", async () => {
-    renderPanel(ROLE_CODES.EDITOR)
+    renderPanel(AUTH.ROLE.EDITOR)
 
     await expect(screen.findByRole("link", { name: `Open order ${ORDER.id} in Polar` })).resolves.toBeVisible()
     expect(screen.queryByRole("button", { name: formattedText({ message: copy.menu, values: { order: ORDER.id } }) })).toBeNull()

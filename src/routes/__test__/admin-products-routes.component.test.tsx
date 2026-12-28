@@ -1,36 +1,35 @@
-import { screen, waitFor } from "@testing-library/react"
-import userEvent from "@testing-library/user-event"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { screen } from "@testing-library/react"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import {
-  POLAR_PRICE_TYPE,
-  POLAR_PRODUCT_STATUS,
-  POLAR_PRODUCT_VISIBILITY,
-  POLAR_RECURRING_INTERVAL,
-} from "~/src/integrations/polar/polar.constants"
-import { type PolarCatalogue, polarProductsQuery } from "~/src/integrations/polar/polar.products"
-import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
+import { polarProductsQuery } from "~/src/integrations/polar/polar.products"
+import type { Polar } from "~/src/integrations/polar/polar.types"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
 
-import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
+import { TESTING } from "~/src/modules/_core/constants/testing"
 import type { Order } from "~/src/modules/order/order.types"
 import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sales"
 
-import { Route as ProductsRoute } from "~/src/routes/admin.products.index"
+import { exportedLines } from "~/src/routes/__test__/fixtures/admin-grid"
 
 import { downloadFile } from "~/src/lib/files/download"
 import { controlTimers, passTime } from "~/src/lib/testing/lib/clock"
 import { fill } from "~/src/lib/testing/lib/fill"
 import { present } from "~/src/lib/testing/lib/present"
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 import { busyMarkup, markupOf } from "~/src/lib/testing/lib/skeleton"
+import { renderPage } from "~/src/lib/testing/render/page"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
-import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
-import { adminPolarProduct } from "~/src/presentation/components/custom/admin/products/__test__/products.fixtures"
+import { adminPolarProduct } from "~/src/presentation/components/custom/admin/products/__test__/fixtures/products"
 import { AdminProductsPending } from "~/src/presentation/components/custom/admin/products/admin-products-pending"
 
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
 import productsMessages from "~/messages/en-US/pages.admin.products.json"
+import { ROUTES } from "~/src/routes"
 import { routeTree } from "~/src/routeTree.gen"
 
 vi.mock(import("~/src/lib/files/download"), { spy: true })
@@ -48,12 +47,12 @@ const PLAN = {
     name: "Team plan",
     polarUrl: "https://sandbox.polar.sh/dashboard/saasyland/products/prod_plan",
     prices: [
-      { amountType: POLAR_PRICE_TYPE.FIXED, id: "price_plan", money: { amount: 19, currency: "USD" } },
-      { amountType: POLAR_PRICE_TYPE.FIXED, id: "price_plan_euro", money: { amount: 17, currency: "EUR" } },
+      { amountType: POLAR.PRICE.TYPE.FIXED, id: "price_plan", money: { amount: 19, currency: DEFAULT_CURRENCY.CODE } },
+      { amountType: POLAR.PRICE.TYPE.FIXED, id: "price_plan_euro", money: { amount: 17, currency: TESTING.CURRENCY.EURO } },
     ],
-    recurrence: { count: 1, interval: POLAR_RECURRING_INTERVAL.MONTH },
-    status: POLAR_PRODUCT_STATUS.PRIVATE,
-    visibility: POLAR_PRODUCT_VISIBILITY.PRIVATE,
+    recurrence: { count: 1, interval: POLAR.RECURRING_INTERVAL.MONTH },
+    status: POLAR.PRODUCT.STATUS.PRIVATE,
+    visibility: POLAR.PRODUCT.STATUS.PRIVATE,
   }),
   description: undefined,
 }
@@ -64,9 +63,9 @@ const TIP = adminPolarProduct({
   licenseKeys: [],
   name: "Tip jar",
   polarUrl: "https://sandbox.polar.sh/dashboard/saasyland/products/prod_tip",
-  prices: [{ amountType: POLAR_PRICE_TYPE.CUSTOM, id: "price_tip", money: { amount: 5, currency: "USD" } }],
-  status: POLAR_PRODUCT_STATUS.DRAFT,
-  visibility: POLAR_PRODUCT_VISIBILITY.DRAFT,
+  prices: [{ amountType: POLAR.PRICE.TYPE.CUSTOM, id: "price_tip", money: { amount: 5, currency: DEFAULT_CURRENCY.CODE } }],
+  status: POLAR.PRODUCT.STATUS.DRAFT,
+  visibility: POLAR.PRODUCT.STATUS.DRAFT,
 })
 
 const SEATS = adminPolarProduct({
@@ -74,9 +73,9 @@ const SEATS = adminPolarProduct({
   licenseKeys: [],
   name: "Seats",
   polarUrl: "https://sandbox.polar.sh/dashboard/saasyland/products/prod_seats",
-  prices: [{ amountType: POLAR_PRICE_TYPE.SEAT_BASED, currency: "USD", id: "price_seats" }],
-  recurrence: { count: 3, interval: POLAR_RECURRING_INTERVAL.MONTH },
-  status: POLAR_PRODUCT_STATUS.ARCHIVED,
+  prices: [{ amountType: POLAR.PRICE.TYPE.SEAT_BASED, currency: DEFAULT_CURRENCY.CODE, id: "price_seats" }],
+  recurrence: { count: 3, interval: POLAR.RECURRING_INTERVAL.MONTH },
+  status: POLAR.PRODUCT.STATUS.ARCHIVED,
 })
 
 const RETIRED = adminPolarProduct({
@@ -85,45 +84,46 @@ const RETIRED = adminPolarProduct({
   name: "Retired kit",
   polarUrl: "https://sandbox.polar.sh/dashboard/saasyland/products/prod_retired",
   prices: [],
-  status: POLAR_PRODUCT_STATUS.ARCHIVED,
+  status: POLAR.PRODUCT.STATUS.ARCHIVED,
 })
 
 const PRODUCTS = [CORE, PLAN, TIP, SEATS, RETIRED]
 
 const SALES: Order["productSales"][] = [
-  { productId: CORE.id, revenue: [{ amount: 498, currency: "USD" }], sales: 2 },
+  { productId: CORE.id, revenue: [{ amount: 498, currency: DEFAULT_CURRENCY.CODE }], sales: 2 },
   {
     productId: SEATS.id,
     revenue: [
-      { amount: 25_000, currency: "JPY" },
-      { amount: 0, currency: "USD" },
+      { amount: 25_000, currency: TESTING.CURRENCY.YEN },
+      { amount: 0, currency: DEFAULT_CURRENCY.CODE },
     ],
     sales: 2,
   },
-  { productId: "prod_deleted", revenue: [{ amount: 99, currency: "USD" }], sales: 1 },
+  { productId: "prod_deleted", revenue: [{ amount: 99, currency: DEFAULT_CURRENCY.CODE }], sales: 1 },
 ]
 
-afterEach(() => vi.restoreAllMocks())
+const LISTED: Polar["catalogue"] = { outcome: READ_OUTCOME.READY, products: PRODUCTS }
 
-const LISTED: PolarCatalogue = { outcome: READ_OUTCOME.READY, products: PRODUCTS }
+const renderProducts = (catalogue: Polar["catalogue"] = LISTED) =>
+  renderPage({
+    account: { role: AUTH.ROLE.ADMIN },
+    path: ROUTES.ADMIN.PRODUCTS,
 
-const renderProducts = (catalogue: PolarCatalogue = LISTED) => {
-  const queryClient = adminQueryClient()
-  queryClient.setQueryData(polarProductsQuery.queryKey, catalogue)
-  queryClient.setQueryData(productSalesQuery.queryKey, { products: SALES })
+    seed: (queryClient) => {
+      queryClient.setQueryData(polarProductsQuery.queryKey, catalogue)
+      queryClient.setQueryData(productSalesQuery.queryKey, { products: SALES })
+    },
+  })
 
-  return renderAdminPage({ Page: ProductsRoute.options.component, path: "/admin/products", queryClient })
-}
+const rowOf = (name: string): HTMLElement => present(screen.getByText(name, { selector: "span" }).closest("tr"))
 
-const rowOf = (name: string): HTMLElement => {
-  const row = present(screen.getByText(name, { selector: "span" }).closest("tr"))
-
-  return row
-}
+beforeEach(() => {
+  vi.mocked(downloadFile).mockReturnValue()
+})
 
 describe("admin products", () => {
-  it("lists each product of the Polar catalogue with its prices, licence key, status, sales and what buyers paid", () => {
-    renderProducts()
+  it("lists each product of the Polar catalogue with its prices, licence key, status, sales and what buyers paid", async () => {
+    await renderProducts()
 
     expect(screen.getByRole("heading", { name: productsMessages.title })).toBeVisible()
     expect(rowOf("Core")).toHaveTextContent(
@@ -168,8 +168,8 @@ describe("admin products", () => {
     expect(screen.queryByText("prod_deleted")).not.toBeInTheDocument()
   })
 
-  it("names its columns in order, after the selection column", () => {
-    renderProducts()
+  it("names its columns in order, after the selection column", async () => {
+    await renderProducts()
 
     expect(screen.getAllByRole("columnheader").map((header) => header.textContent)).toStrictEqual([
       "",
@@ -185,8 +185,8 @@ describe("admin products", () => {
     expect(screen.getByRole("table", { name: productsMessages.title })).toBeVisible()
   })
 
-  it("links each product to its page in the Polar dashboard, in a new tab", () => {
-    renderProducts()
+  it("links each product to its page in the Polar dashboard, in a new tab", async () => {
+    await renderProducts()
 
     const link = screen.getByRole("link", { name: `Open ${PLAN.name} in Polar` })
 
@@ -195,15 +195,15 @@ describe("admin products", () => {
     expect(link).toHaveAttribute("rel", "noreferrer")
   })
 
-  it("says when Polar did not send the products instead of showing an empty list", () => {
-    renderProducts({ outcome: READ_OUTCOME.UNAVAILABLE, products: [] })
+  it("says when Polar did not send the products instead of showing an empty list", async () => {
+    await renderProducts({ outcome: READ_OUTCOME.UNAVAILABLE, products: [] })
 
     expect(screen.getByRole("status")).toHaveTextContent(productsMessages.unavailable.title + productsMessages.unavailable.description)
     expect(screen.queryByRole("table")).not.toBeInTheDocument()
   })
 
-  it("says when the Polar organisation has no products yet", () => {
-    renderProducts({ outcome: READ_OUTCOME.READY, products: [] })
+  it("says when the Polar organisation has no products yet", async () => {
+    await renderProducts({ outcome: READ_OUTCOME.READY, products: [] })
 
     expect(screen.getByText(productsMessages.table.empty)).toBeVisible()
     expect(screen.getByText(productsMessages.table.emptyDescription)).toBeVisible()
@@ -211,10 +211,10 @@ describe("admin products", () => {
 
   it("narrows the list to the products whose name matches the search", async () => {
     const user = controlTimers()
-    renderProducts()
+    await renderProducts()
 
     await fill({ field: screen.getByRole("searchbox", { name: productsMessages.table.search }), text: "plan", user })
-    await passTime(DATA_GRID_TYPING_DELAY_MS)
+    await passTime(TABLE.TYPING_DELAY_MS)
 
     expect(screen.getAllByRole("row")).toHaveLength(2)
     expect(rowOf("Team plan")).toBeVisible()
@@ -223,17 +223,12 @@ describe("admin products", () => {
 
 describe("admin products export", () => {
   it("exports the products with their prices, licence keys, status, sales, revenue and Polar page as the table names them", async () => {
-    vi.mocked(downloadFile).mockReset().mockReturnValue()
-    renderProducts()
+    const { user } = await renderProducts()
 
-    await userEvent.click(screen.getByRole("button", { name: gridMessages.toolbar.export }))
+    const lines = await exportedLines(user)
 
-    await waitFor(() => {
-      expect(downloadFile).toHaveBeenCalledOnce()
-    })
-
-    expect(vi.mocked(downloadFile).mock.calls[0]?.[0].content.split("\r\n").slice(0, 5)).toStrictEqual([
-      `﻿${[headers.product, headers.prices, headers.licenseKeys, headers.status, headers.sales, headers.revenue, headers.polar].join(",")}`,
+    expect(lines.slice(0, 5)).toStrictEqual([
+      [headers.product, headers.prices, headers.licenseKeys, headers.status, headers.sales, headers.revenue, headers.polar].join(","),
       ["Core", "249.00 USD", `Up to 3${NO_BREAK_SPACE}machines`, statusLabels.public, "2", "498.00 USD", CORE.polarUrl].join(","),
       [
         "Team plan",
@@ -261,7 +256,7 @@ describe("admin products export", () => {
 describe("admin products skeleton", () => {
   it("renders the skeleton of the products page", () => {
     const page = markupOf(<AdminProductsPending />)
-    const { container } = renderWithRouter({ router: createTestRouter({ path: "/admin/products", routeTree }), ui: <AdminPending /> })
+    const { container } = renderWithRouter({ router: createTestRouter({ path: ROUTES.ADMIN.PRODUCTS, routeTree }), ui: <AdminPending /> })
 
     expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1)
     expect(busyMarkup(container)).toBe(page)

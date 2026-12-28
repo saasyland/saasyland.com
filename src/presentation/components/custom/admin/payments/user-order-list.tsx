@@ -6,6 +6,8 @@ import { useTranslations } from "use-intl/react"
 
 import { userOrdersQuery } from "~/src/modules/order/use-cases/get-user-orders"
 
+import { useFormat } from "~/src/hooks/intl/use-format"
+
 import { OrderStatusBadge } from "~/src/presentation/components/custom/admin/payments/order-status-badge"
 import { MoneyAmount } from "~/src/presentation/components/custom/billing/money-amount"
 
@@ -13,6 +15,7 @@ const route = getRouteApi("/admin/users/$userId")
 
 export const UserOrderList = (): JSX.Element => {
   const t = useTranslations()
+  const format = useFormat()
 
   const { userId } = route.useParams()
   const { orders } = useSuspenseQuery(userOrdersQuery({ userId })).data
@@ -31,7 +34,7 @@ export const UserOrderList = (): JSX.Element => {
             to="/admin/orders/$orderId"
           >
             <span className="truncate font-medium text-foreground">{order.description}</span>
-            <span className="text-spec text-muted-foreground">{t("dates.dateTime", { value: order.placedAt })}</span>
+            <span className="text-spec text-muted-foreground">{format.date({ value: order.placedAt })}</span>
           </Link>
           <div className="flex shrink-0 flex-col items-end gap-1">
             <MoneyAmount money={order.total} />

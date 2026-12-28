@@ -8,10 +8,10 @@ The site, the emails and the documentation exist in <RepositoryFact name="langua
 
 ## 1. Name the locale
 
-Add it to `LOCALE` and to `SUPPORTED_LOCALES` in `src/integrations/use-intl/i18n.config.ts`:
+Add it to `LOCALE` and to `I18N.SUPPORTED_LOCALES` in `src/integrations/use-intl/i18n.constants.ts`:
 
-```ts title="src/integrations/use-intl/i18n.config.ts"
-export const LOCALE = {
+```ts title="src/integrations/use-intl/i18n.constants.ts"
+const SUPPORTED_LOCALE = {
   DE_DE: "de-DE",
   EN_US: "en-US",
 ```
@@ -23,7 +23,7 @@ The name is a language and a region, such as `de-DE`, and it is also the first p
 `bun run check:types` fails in every file that has to say something about each locale:
 
 - `TITLE_SEPARATORS` in `src/lib/seo/seo.ts`: what stands between a page's title and the name of the site
-- `LOCALE_FONTS` in `src/modules/_core/constants/fonts.ts`: the font files that the language's letters need, which a page loads first
+- `FONTS.LOCALE_FONTS` in `src/modules/_core/constants/fonts.ts`: the font files that the language's letters need, which a page loads first
 - `src/lib/translations/`: the form of address, the punctuation that ends a heading, the no-break spaces and the words around a package's version, which the checks then hold every text to
 - `src/presentation/components/custom/locale/locale-suggestion.tsx`: the messages and the classes of the bar that offers a visitor their own language
 
@@ -48,7 +48,7 @@ Write the language as its own text, not word for word ([Translations and content
 `bun run test` names the lists and files that a type cannot cover:
 
 - the landing videos and their posters, which `bun run video:landing:render` renders in each language
-- `POLAR_CHECKOUT_LANGUAGES` in `src/integrations/polar/polar.constants.ts`, when Polar's checkout speaks the language; a person reviews every change to that folder ([Permissions and human review](/docs/agents/human-review))
+- `POLAR.CHECKOUT.LANGUAGES` in `src/integrations/polar/polar.constants.ts`, when Polar's checkout speaks the language; a person reviews every change to that folder ([Permissions and human review](/docs/agents/human-review))
 - the languages that `README.md` names
 
 ## 5. Look at it

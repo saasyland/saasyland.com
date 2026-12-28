@@ -2,7 +2,7 @@ import { type JSX, useId } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { useBlogPosts } from "~/src/hooks/use-blog-posts"
+import { useBlogPosts } from "~/src/hooks/blog/use-blog-posts"
 
 import { countBlogTags } from "~/src/lib/blog/blog-archive"
 

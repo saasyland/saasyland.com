@@ -1,10 +1,11 @@
 import type { JSX } from "react"
 
-import { useFormatter } from "use-intl/react"
-
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import type { Course } from "~/src/modules/course/course.types"
+
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { AccordionTrigger } from "~/src/presentation/components/shadcn/accordion"
 
@@ -20,7 +21,7 @@ interface CurriculumChapterHeadingProps {
 }
 
 export const CurriculumChapterHeading = ({ chapter, compact, number, signedIn }: CurriculumChapterHeadingProps): JSX.Element => {
-  const format = useFormatter()
+  const format = useFormat()
 
   return (
     <AccordionTrigger
@@ -38,7 +39,7 @@ export const CurriculumChapterHeading = ({ chapter, compact, number, signedIn }:
         })}
       >
         <span aria-hidden className="col-[1/-3] font-normal text-muted-foreground tabular-nums" data-slot="chapter-number">
-          {format.number(number, "position")}
+          {format.number(number, I18N.FORMATS.number.position)}
         </span>
         <span className={cn(CURRICULUM_CLASSES.TITLE_COLUMN, "text-pretty text-foreground")} data-slot="chapter-title">
           {chapter.title}

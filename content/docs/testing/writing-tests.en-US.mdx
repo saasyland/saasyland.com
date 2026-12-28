@@ -17,27 +17,23 @@ beforeEach(async () => {
   await db.delete(category)
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe("create-category", () => {
+describe("createCategory", () => {
   it("stores the category an admin creates, with the table's defaults", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN })
+    signInAs({ role: AUTH.ROLE.ADMIN })
 
     const created = await executeMutation({ options: createCategoryMutation, variables: VARIABLES })
 
     expect(created).toMatchObject({
       ...VARIABLES,
       description: "",
-      icon: CATEGORY_ICON.FOLDER_OPEN,
-      visibility: CATEGORY_VISIBILITY.PUBLIC,
+      icon: CATEGORY.ICON.FOLDER_OPEN,
+      visibility: CATEGORY.VISIBILITY.PUBLIC,
     })
     await expect(db.select().from(category)).resolves.toStrictEqual([created])
   })
 
   it("refuses a customer and stores nothing", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER })
+    signInAs({ role: AUTH.ROLE.CUSTOMER })
 
     await expect(executeMutation({ options: createCategoryMutation, variables: VARIABLES })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
     await expect(db.select().from(category)).resolves.toStrictEqual([])
@@ -53,7 +49,7 @@ describe("create-category", () => {
 
 The use case runs its statements on the in-memory D1. The test empties the table first, because rows stay from one test to the next, inserts what it needs through `db` and reads the rows back, so it fails when a statement stores the wrong values or reaches the wrong rows. A mocked `db` shows only which methods were called, and `src/__test__/database-mocks.test.ts` fails when a test has one. To test an outage, let one call fail: `vi.spyOn(db, "batch").mockRejectedValueOnce(new Error("D1 unavailable"))`.
 
-Test every outcome of a use case: success, each `AppError` code, missing session and missing permission. Domain values and error codes come from their constants (`ROLE_CODES`, `ERROR_CODES`), never from repeated strings.
+Test every outcome of a use case: success, each `AppError` code, missing session and missing permission. Domain values and error codes come from their constants (`AUTH.ROLE`, `ERROR_CODES`), never from repeated strings.
 
 ## Test against Resend and Polar
 
@@ -61,10 +57,10 @@ Do not mock the Resend or Polar SDK. Call the code that sends the request and as
 
 ```ts
 const buyer = await signUpAndVerify()
-const order = await paidOrder({ buyer, tier: LICENSE_TIER.COMPLETE })
+const order = await paidOrder({ buyer, tier: LICENSE.TIER.COMPLETE })
 
-expect(await deliver({ data: order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })).toBe(HTTP_STATUS.OK)
-expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.COMPLETE })
+expect(await deliver({ data: order, type: LICENSE.WEBHOOK_EVENTS.onOrderPaid })).toBe(HTTP.STATUS.OK)
+expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE.STATUS.ACTIVE, tier: LICENSE.TIER.COMPLETE })
 ```
 
 `paidOrder` starts the checkout through the real `startCheckout` and pays it in the double. `deliver` signs the event with `signedPolarWebhook` from `lib/polar.ts`, posts it to Better Auth's Polar endpoint and returns the response status, so the signature check, the plugin and the handlers in `license.webhooks.ts` all run. To test how the app handles a provider failure, answer a single request with the provider's error, as `resend.utils.test.ts` does: `vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(Response.json(error, { status }))`.
@@ -77,7 +73,7 @@ Auth suites run against the real `auth` from `auth.server.ts`. `src/integrations
 
 ## Test a component
 
-Component tests render with real messages from `messages/en-US`, mock the use-case module that provides the mutation options and drive the UI with Testing Library and `userEvent`. For pending states, hold the mocked request open with `Promise.withResolvers()`, assert the pending UI, then resolve inside `act` and assert the idle UI. A component that changes after a delay is tested with `controlTimers()` from `src/lib/testing/lib/clock.ts`, which fakes the timers for that one test and returns a `userEvent` that moves them, and with `passTime(ms)`, which moves the clock inside `act`, never by waiting real time. Fields are filled with `fill` from `src/lib/testing/lib/fill.ts`. A route test's `QueryClient` keeps the data its loader fetched fresh (`staleTime: Infinity`), so how fast the machine renders never changes how often a query runs. `src/presentation/components/custom/newsletter/__test__/newsletter-form.component.test.tsx` is a complete example. A route test gives the route its loader data, and a `node` test covers the loader through `getRouter()`: `src/routes/__test__/marketing-routes.component.test.tsx` and `marketing-loaders.test.ts` are the two halves.
+Component tests render with real messages from `messages/en-US`, mock the use-case module that provides the mutation options and drive the UI with Testing Library and `userEvent`. For pending states, hold the mocked request open with `Promise.withResolvers()`, assert the pending UI, then resolve inside `act` and assert the idle UI. A component that changes after a delay is tested with `controlTimers()` from `src/lib/testing/lib/clock.ts`, which fakes the timers for that one test and returns a `userEvent` that moves them, and with `passTime(ms)`, which moves the clock inside `act`, never by waiting real time. Fields are filled with `fill` from `src/lib/testing/lib/fill.ts`. A route test's `QueryClient` keeps the data its loader fetched fresh (`staleTime: Infinity`), so how fast the machine renders never changes how often a query runs. `src/presentation/components/custom/newsletter/__test__/newsletter-form.component.test.tsx` is a complete example. A route test opens the page on the real route tree with `renderPage` from `src/lib/testing/render/page.tsx`, and a `node` test covers its loader and its head with `openPage` from `src/lib/testing/lib/page.ts`: `src/routes/__test__/marketing-routes.component.test.tsx` and `public-pages.test.tsx` are the two halves.
 
 ## Tests on a busy machine
 
@@ -85,10 +81,11 @@ Vitest's time limit and the one-second budget of `waitFor` and `findBy*` count w
 
 - **A check over many files runs one test per file.** `check-content.test.ts` runs `pageProblems` for each English page with `it.each(sourcePages())`, and a drift names its page.
 - **What a component suspends on is loaded before it renders**, as `preloadNamespaces` does for translations and `TimeSeriesBars.preload()` does for the lazy chart in `revenue-chart.component.test.tsx`. When the loading is what the test is about, the test resolves it inside `act`, as `translations-provider.component.test.tsx` does: content that resumes outside `act` appears only after React's reveal throttle, on a real timer, and the test has to poll for it.
-- **A test replaces a module once instead of importing the component again.** `affiliate-referral.component.test.tsx` mocks `AFFILIATE_PROGRAM` once and sets it in each test. Importing a component after `vi.resetModules()` evaluates its whole import graph inside the test.
+- **A test replaces a module once instead of importing the component again.** `affiliate-referral.component.test.tsx` mocks `AFFONSO.PROGRAM` once and sets it in each test. Importing a component after `vi.resetModules()` evaluates its whole import graph inside the test.
 - **Fixtures that every test reads are built once per file**, such as the messages from `getTestMessages`.
 - **A form is filled with `user.paste` unless its keystrokes are the behaviour under test.** `fill` from `src/lib/testing/lib/fill.ts` clicks the field and pastes; `user.type` runs the form's validation and rendering once per character.
-- **A test that waits for a debounce or a poll moves the clock instead.** `controlTimers()` from `src/lib/testing/lib/clock.ts` fakes the timers for that one test, which still advance with real time, and `passTime(ms)` moves the clock inside `act` by the component's own constant, as the `DataGrid` search tests do with `DATA_GRID_TYPING_DELAY_MS` and the licence page test with `LICENSE_POLL_MS.KEY`. A test that waits for the real delay spends that time idle, and a busy machine stretches it further.
+- **A test that waits for a debounce or a poll moves the clock instead.** `controlTimers()` from `src/lib/testing/lib/clock.ts` fakes the timers for that one test, which still advance with real time, and `passTime(ms)` moves the clock inside `act` by the component's own constant, as the `DataGrid` search tests do with `TABLE.TYPING_DELAY_MS` and the licence page test with `LICENSE.POLL_MS.KEY`. A test that waits for the real delay spends that time idle, and a busy machine stretches it further.
+- **A test waits for the last step of an action, and checks the rest after it.** An action that opens another page and then shows a message is over when the message is there, as `app-layout.component.test.tsx` waits for it after a sign-out. A test that waits for the new address reads the message too early on a busy machine.
 - **A long option list is cheap to re-render.** The time zone combobox in `preferences-card.tsx` passes its options to `ComboboxList` as memoized `items`, so React Aria reuses them when the form re-renders.
 
 ## Browser tests
@@ -103,6 +100,41 @@ bun run test:e2e:ui
 ```
 
 The test Worker installs the same provider doubles and records sent emails, so a spec can read the verification link from `/__test/emails?to=<address>`. `deliverPaidOrder` in `e2e/fixtures/license.ts` posts a complete `order.paid` event, signed like the integration suites' events. [Browser tests](/docs/testing/browser-tests) covers the configuration, the ports, the organisation of the suite and the visual tests.
+
+## Shared helpers [#shared-helpers]
+
+Reuse these before you write a helper of your own. A helper that only one module needs stays in that module's `__test__/fixtures/`.
+
+| Vitest helper                                              | File in `src/lib/testing/`                                                      | Use it to                                                        |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `executeQuery`, `executeMutation`                          | `lib/query.ts`                                                                  | run a query's or a mutation's options in a fresh `QueryClient`   |
+| `signInAs`, `signOut`, `visitAs`                           | `lib/session.ts`                                                                | set the session of a test                                        |
+| `openPage`, `createPage`, `leafMatch`                      | `lib/page.ts`                                                                   | load a route of the real route tree without rendering it         |
+| `renderPage`                                               | `render/page.tsx`                                                               | render such a route                                              |
+| `renderWithRouter`                                         | `render/render.tsx`                                                             | render a component with a router and a `QueryClient`             |
+| `TestMessages`                                             | `render/test-messages.tsx`                                                      | give a component its texts                                       |
+| `controlTimers`, `passTime`                                | `lib/clock.ts`                                                                  | move the clock                                                   |
+| `fill`                                                     | `lib/fill.ts`                                                                   | fill a field by pasting                                          |
+| `present`                                                  | `lib/present.ts`                                                                | fail the test when a value it needs is missing                   |
+| `insertEach`                                               | `lib/d1.ts`                                                                     | insert seed rows one statement each, within D1's parameter limit |
+| `flushWaitUntil`                                           | `mocks/cloudflare.ts`                                                           | await the work a request left in the background                  |
+| `reportIntersection`, `reportSizes`, `reportElementSize`   | `lib/intersection-observer.ts`, `lib/resize-observer.ts`, `lib/element-size.ts` | report what jsdom cannot measure                                 |
+| `stubMatchMedia`, `stubIdleCallback`, `stubAnimationFrame` | `lib/match-media.ts`, `lib/idle-callback.ts`, `lib/animation-frame.ts`          | drive media queries, idle callbacks and animation frames         |
+| `markupOf`, `busyMarkup`                                   | `lib/skeleton.ts`                                                               | read the markup of a pending state                               |
+
+| Browser helper                             | File in `e2e/`                                               | Use it to                                                                                            |
+| ------------------------------------------ | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `test`, `expect`                           | `fixtures/test.ts`                                           | start from the base test, with `appPage`, `landingPage`, `pageWithoutJavaScript` and `readClipboard` |
+| `test` + `authPage`                        | `fixtures/auth.ts`                                           | sign in through the auth page                                                                        |
+| `signUpBuyer`                              | `fixtures/buyer.ts`                                          | create a customer of the test's own                                                                  |
+| `getSentEmails`, `latestEmail`, `linkTo`   | `fixtures/emails.ts`                                         | read the emails the test Worker captured                                                             |
+| `buyLicense`, `deliverPaidOrder`           | `fixtures/license.ts`                                        | buy a licence with signed webhooks                                                                   |
+| `waitForHydration`                         | `fixtures/hydration.ts`                                      | wait until React has hydrated an element                                                             |
+| `holdServerFunctions`, `holdClientScripts` | `fixtures/server-functions.ts`, `fixtures/client-scripts.ts` | hold requests to see a pending state                                                                 |
+| `openDevice`                               | `fixtures/devices.ts`                                        | open a second device                                                                                 |
+| `boxOf`                                    | `fixtures/box.ts`                                            | measure where an element sits                                                                        |
+
+Every test that uses the base `test` also fails when a page breaks its Content Security Policy, sends a Permissions-Policy the browser does not recognize or logs a translation error, without asking for it.
 
 ## Related pages
 

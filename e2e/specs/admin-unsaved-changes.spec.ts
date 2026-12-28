@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test"
 
-import { SETTINGS_TAB } from "~/src/data/auth"
+import { SETTINGS } from "~/src/modules/_core/constants/settings"
 
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { addChapter, addLesson, createCourse, deleteCourse, newSlug, saveLesson } from "~/e2e/fixtures/course-admin"
@@ -151,7 +151,7 @@ test("the newsletter composer asks before an unsent issue is lost, and leaves wh
 test("the business profile asks before unsaved changes are lost, and leaves when the admin discards them", async ({ appPage, page }) => {
   const name = page.getByRole("textbox", { name: settingsMessages.business.name })
   await signInAsAdmin(page)
-  await appPage.open(`${ROUTES.ADMIN.SETTINGS}?tab=${SETTINGS_TAB.BUSINESS}`)
+  await appPage.open(`${ROUTES.ADMIN.SETTINGS}?tab=${SETTINGS.TAB.BUSINESS}`)
 
   await name.fill(EDITED)
   await keepEditing({ leave: coursesLink(page), page })

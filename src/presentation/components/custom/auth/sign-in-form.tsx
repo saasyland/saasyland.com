@@ -4,15 +4,17 @@ import { useForm } from "@tanstack/react-form"
 import { Loader2 } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { AUTH_VALIDATION_PARAMS, LOGIN_METHOD } from "~/src/integrations/better-auth/auth.constants"
-import { AUTH_ERRORS, isAuthErrorKey } from "~/src/integrations/better-auth/auth.errors"
-import { signInWithPasswordSchema } from "~/src/integrations/better-auth/auth.zod"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { isAuthErrorKey } from "~/src/integrations/better-auth/auth.errors"
 import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { useLastLoginMethod } from "~/src/hooks/use-last-login-method"
-import { usePrefilledEmail } from "~/src/hooks/use-prefilled-email"
-import { useSignInRequest } from "~/src/hooks/use-sign-in-request"
+import { accountZodSchemas } from "~/src/modules/account/account.zod"
+
+import { useLastLoginMethod } from "~/src/hooks/auth/use-last-login-method"
+import { usePrefilledEmail } from "~/src/hooks/auth/use-prefilled-email"
+import { useSignInRequest } from "~/src/hooks/auth/use-sign-in-request"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"
@@ -30,7 +32,7 @@ export const SignInForm = (): JSX.Element => {
   const t = useTranslations()
   const prefilledEmail = usePrefilledEmail()
 
-  const { isLastUsed } = useLastLoginMethod()
+  const isLastUsed = useLastLoginMethod()
   const { failure, request } = useSignInRequest()
 
   const form = useForm({
@@ -41,7 +43,7 @@ export const SignInForm = (): JSX.Element => {
       request.mutate(value)
     },
 
-    validators: { onChange: signInWithPasswordSchema },
+    validators: { onChange: accountZodSchemas.signInWithPassword },
   })
 
   return (
@@ -65,7 +67,7 @@ export const SignInForm = (): JSX.Element => {
                   <FieldLabel className="text-body-sm text-foreground" htmlFor="sign-in-email">
                     {t("pages.auth.sign-in.form.email")}
                   </FieldLabel>
-                  {isLastUsed(LOGIN_METHOD.EMAIL) && <LastUsedBadge />}
+                  {isLastUsed(AUTH.LOGIN_METHOD.EMAIL) && <LastUsedBadge />}
                 </div>
                 <Input
                   aria-describedby="sign-in-email-error"
@@ -86,8 +88,8 @@ export const SignInForm = (): JSX.Element => {
                   <ValidationFieldError
                     id="sign-in-email-error"
                     message={fieldErrorMessage(field.state.meta.errors)}
-                    namespace="auth.validations"
-                    params={AUTH_VALIDATION_PARAMS}
+                    namespace={NAMESPACES.AUTH.VALIDATIONS}
+                    values={AUTH.LIMITS}
                   />
                 )}
               </Field>
@@ -105,7 +107,7 @@ export const SignInForm = (): JSX.Element => {
                     {t("pages.auth.sign-in.form.password")}
                   </FieldLabel>
                   <form.Subscribe selector={(state) => state.values.email}>
-                    {(email) => <SignInForgotPasswordLink email={email} isEmphasized={failure === AUTH_ERRORS.INVALID_EMAIL_OR_PASSWORD} />}
+                    {(email) => <SignInForgotPasswordLink email={email} isEmphasized={failure === AUTH.ERRORS.INVALID_EMAIL_OR_PASSWORD} />}
                   </form.Subscribe>
                 </div>
                 <PasswordInput
@@ -124,8 +126,8 @@ export const SignInForm = (): JSX.Element => {
                   <ValidationFieldError
                     id="sign-in-password-error"
                     message={fieldErrorMessage(field.state.meta.errors)}
-                    namespace="auth.validations"
-                    params={AUTH_VALIDATION_PARAMS}
+                    namespace={NAMESPACES.AUTH.VALIDATIONS}
+                    values={AUTH.LIMITS}
                   />
                 )}
               </Field>

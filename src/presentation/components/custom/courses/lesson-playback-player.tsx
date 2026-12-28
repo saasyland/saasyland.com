@@ -2,11 +2,11 @@ import type { JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
 
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { TIME } from "~/src/modules/_core/constants/time"
 import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-playback"
 
-import { useLessonPage } from "~/src/hooks/use-lesson-page"
-import { useLessonProgress } from "~/src/hooks/use-lesson-progress"
+import { useLessonPage } from "~/src/hooks/courses/use-lesson-page"
+import { useLessonProgress } from "~/src/hooks/courses/use-lesson-progress"
 
 import { RecordingPlayer } from "~/src/presentation/components/custom/courses/recording-player"
 
@@ -23,7 +23,7 @@ export const LessonPlaybackPlayer = (): JSX.Element => {
       onProgress={onProgress}
       playback={data}
       sizes="(min-width: 80rem) 52rem, (min-width: 64rem) calc(100vw - 30rem), calc(100vw - 3rem)"
-      startAt={lesson.positionMs / MILLISECONDS_PER_SECOND}
+      startAt={lesson.positionMs / TIME.MILLISECONDS_PER_SECOND}
       title={lesson.title}
     />
   )

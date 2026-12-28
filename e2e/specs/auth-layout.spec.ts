@@ -20,7 +20,7 @@ const AUTH_PAGES = [
 
 const FITTING_PAGES = AUTH_PAGES.filter((path) => path !== ROUTES.AUTH.SIGN_UP)
 
-const boxOf = (locator: Locator): Promise<Pick<DOMRect, "bottom" | "left" | "right" | "top">> =>
+const edgesOf = (locator: Locator): Promise<Pick<DOMRect, "bottom" | "left" | "right" | "top">> =>
   locator.evaluate((element) => {
     const { bottom, left, right, top } = element.getBoundingClientRect()
 
@@ -55,10 +55,10 @@ for (const window of SPLIT_WINDOWS) {
       for (const path of AUTH_PAGES) {
         await open({ appPage, page, path })
         const [mark, header, gate, title] = await Promise.all([
-          boxOf(wordmark(page)),
-          boxOf(banner(page)),
-          boxOf(headline(page)),
-          boxOf(heading(page)),
+          edgesOf(wordmark(page)),
+          edgesOf(banner(page)),
+          edgesOf(headline(page)),
+          edgesOf(heading(page)),
         ])
         expect(gate.left, `${path}: the headline starts at the wordmark's left edge`).toBe(mark.left)
         expect(gate.top, `${path}: the headline starts below the header`).toBeGreaterThan(header.bottom)
@@ -86,7 +86,7 @@ for (const window of STACKED_WINDOWS) {
       for (const path of AUTH_PAGES) {
         await open({ appPage, page, path })
         await expect(page.getByRole("complementary")).toBeHidden()
-        const [mark, back, title] = await Promise.all([boxOf(wordmark(page)), boxOf(backLink(page)), boxOf(heading(page))])
+        const [mark, back, title] = await Promise.all([edgesOf(wordmark(page)), edgesOf(backLink(page)), edgesOf(heading(page))])
         expect(title.left, `${path}: the form starts at the wordmark's left edge`).toBe(mark.left)
         expect(title.right, `${path}: the form ends at the back link's right edge`).toBe(back.right)
       }

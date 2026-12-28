@@ -1,15 +1,15 @@
 import type { JSX } from "react"
 
-import { cleanup } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
-import { afterEach, describe, expect, it } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 import { busyMarkup, markupOf } from "~/src/lib/testing/lib/skeleton"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { AcceptInvitationPending } from "~/src/presentation/components/custom/auth/accept-invitation-pending"
 import { AuthPending } from "~/src/presentation/components/custom/auth/auth-pending"
@@ -25,14 +25,18 @@ import { VerifyEmailPending } from "~/src/presentation/components/custom/auth/ve
 import { ROUTES } from "~/src/routes"
 import { routeTree } from "~/src/routeTree.gen"
 
-const TIER_RETURN_PATH = `${ROUTES.APP.INDEX}?${new URLSearchParams({ tier: LICENSE_TIER.COMPLETE }).toString()}`
+const TIER_RETURN_PATH = `${ROUTES.APP.INDEX}?${new URLSearchParams({ tier: LICENSE.TIER.COMPLETE }).toString()}`
 const TIER_SIGN_UP = `${ROUTES.AUTH.SIGN_UP}?${new URLSearchParams({ redirect: TIER_RETURN_PATH }).toString()}`
 
 const renderAuthPending = (path: string) =>
   renderWithRouter({
     router: createTestRouter({ path, routeTree }),
     ui: (
-      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+      <IntlProvider
+        locale={I18N.SUPPORTED_LOCALE.EN_US}
+        messages={getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)}
+        timeZone={I18N.DEFAULT_TIMEZONE}
+      >
         <AuthPending />
       </IntlProvider>
     ),
@@ -45,8 +49,6 @@ const pageMarkupAt = ({ Page, path }: { readonly Page: () => JSX.Element; readon
 
   return markup
 }
-
-afterEach(cleanup)
 
 describe("path-aware skeletons", () => {
   it("renders only the layout chrome at /auth/callback, which has no page skeleton", () => {

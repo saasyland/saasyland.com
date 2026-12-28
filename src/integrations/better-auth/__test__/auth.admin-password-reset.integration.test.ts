@@ -4,12 +4,12 @@ import { describe, expect, it, vi } from "vite-plus/test"
 
 import { promoteToAdmin, signIn, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
-import { ACCOUNT_EMAIL_PURPOSE } from "~/src/modules/account/account.constants"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
+import { TESTING } from "~/src/modules/_core/constants/testing"
+import { ACCOUNT } from "~/src/modules/account/account.constants"
 
-import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
 import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
 import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
@@ -25,15 +25,15 @@ const signedInAdmin = async () => {
 }
 
 const passwordNotices = (email: string) =>
-  getSentEmails(email).filter(({ idempotencyKey }) => idempotencyKey?.startsWith(`${ACCOUNT_EMAIL_PURPOSE.PASSWORD_CHANGED}/`) === true)
+  getSentEmails(email).filter(({ idempotencyKey }) => idempotencyKey?.startsWith(`${ACCOUNT.EMAIL_PURPOSE.PASSWORD_CHANGED}/`) === true)
 
 describe("admin password reset", () => {
   it("signs the user out everywhere and emails them the password-changed notice in the default language", async () => {
     const admin = await signedInAdmin()
     const target = await signUpAndVerify()
     vi.mocked(getRequest).mockReturnValue(
-      new Request(`${TEST_APP_URL}/_serverFn/set-user-password`, {
-        headers: { referer: `${TEST_APP_URL}/pl-PL${ROUTES.ADMIN.USERS.INDEX}/${target.userId}` },
+      new Request(`${TESTING.APP_URL}/_serverFn/set-user-password`, {
+        headers: { referer: `${TESTING.APP_URL}/pl-PL${ROUTES.ADMIN.USERS.INDEX}/${target.userId}` },
       }),
     )
 

@@ -1,28 +1,20 @@
-import { type ComponentProps, type JSX, type ReactNode, useId } from "react"
+import { type ComponentProps, type JSX, useId } from "react"
+
+import type { Form } from "~/src/integrations/tanstack-form/form.types"
 
 import { selectedOption } from "~/src/lib/forms/select-option"
 
 import { Field, FieldDescription } from "~/src/presentation/components/shadcn/field"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/src/presentation/components/shadcn/select"
 
-interface OptionFieldProps<TOption extends string> extends Omit<ComponentProps<typeof Select>, "children" | "onChange" | "value"> {
-  readonly children: (option: TOption) => ReactNode
+interface OptionFieldProps<TOption extends string> extends Pick<ComponentProps<typeof Select>, "isDisabled"> {
+  readonly field: Form<TOption>["choiceField"]
   readonly hint?: string
   readonly label: string
-  readonly onChange: (option: TOption) => void
-  readonly options: readonly TOption[]
-  readonly value: TOption
+  readonly options: readonly (Pick<ComponentProps<typeof SelectItem>, "lang"> & { readonly id: TOption; readonly label: string })[]
 }
 
-export const OptionField = <TOption extends string>({
-  children,
-  hint,
-  label,
-  onChange,
-  options,
-  value,
-  ...props
-}: OptionFieldProps<TOption>): JSX.Element => {
+export const OptionField = <TOption extends string>({ field, hint, label, options, ...props }: OptionFieldProps<TOption>): JSX.Element => {
   const hintId = useId()
 
   return (
@@ -31,9 +23,9 @@ export const OptionField = <TOption extends string>({
         className="w-full"
         fieldLabel={label}
         onChange={(key) => {
-          onChange(selectedOption({ fallback: value, key, options }))
+          field.handleChange(selectedOption({ fallback: field.state.value, key, options: options.map(({ id }) => id) }))
         }}
-        value={value}
+        value={field.state.value}
         {...(Boolean(hint) && { "aria-describedby": hintId })}
         {...props}
       >
@@ -42,8 +34,8 @@ export const OptionField = <TOption extends string>({
         </SelectTrigger>
         <SelectContent>
           {options.map((option) => (
-            <SelectItem id={option} key={option}>
-              {children(option)}
+            <SelectItem id={option.id} key={option.id} lang={option.lang}>
+              {option.label}
             </SelectItem>
           ))}
         </SelectContent>

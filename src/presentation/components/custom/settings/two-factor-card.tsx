@@ -4,11 +4,10 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { ShieldAlert } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { hasPermission } from "~/src/integrations/better-auth/auth.access"
-
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-import { useHasPassword } from "~/src/hooks/use-has-password"
+import { useHasPassword } from "~/src/hooks/auth/use-has-password"
+import { usePermission } from "~/src/hooks/auth/use-permission"
 
 import { Alert, AlertDescription } from "~/src/presentation/components/shadcn/alert"
 import { Badge } from "~/src/presentation/components/shadcn/badge"
@@ -22,10 +21,11 @@ export const TwoFactorCard = (): JSX.Element => {
   const t = useTranslations("auth.security.twoFactor")
 
   const user = useSuspenseQuery(getCurrentSessionQuery).data?.user
+  const can = usePermission()
   const hasPassword = useHasPassword()
 
   const isEnabled = user?.twoFactorEnabled === true
-  const consoleNeedsTwoFactor = !isEnabled && hasPermission({ permission: { admin: ["access"] }, role: user?.role })
+  const consoleNeedsTwoFactor = !isEnabled && can({ admin: ["access"] })
 
   return (
     <Field className={SETTINGS_ROW_CLASS} orientation="responsive">

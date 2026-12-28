@@ -1,4 +1,4 @@
-import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
 
 const DOCUMENTATION_PREFIX = "2001:db8"
 
@@ -10,4 +10,4 @@ export const ownAddress = (): string => {
   return `${DOCUMENTATION_PREFIX}:${subnet}::`
 }
 
-export const clientHeaders = (): Record<string, string> => ({ [IP_ADDRESS_HEADER]: ownAddress() })
+export const clientHeaders = (): Record<string, string> => ({ [HTTP.HEADER.IP_ADDRESS]: ownAddress() })

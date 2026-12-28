@@ -3,10 +3,11 @@ import type { JSX, PropsWithChildren } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 
-import { LICENSE_QUERY_KEYS, type LicenseTier } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
+import type { License } from "~/src/modules/license/license.types"
 import { startCheckoutMutation } from "~/src/modules/license/use-cases/start-checkout"
 
-import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
+import { useAuthRedirect } from "~/src/hooks/auth/use-auth-redirect"
 
 import { PolarCheckoutButton } from "~/src/presentation/components/custom/billing/polar-checkout-button"
 
@@ -14,7 +15,7 @@ import { ROUTES } from "~/src/routes"
 
 interface CheckoutButtonProps {
   readonly featured: boolean
-  readonly tier: LicenseTier
+  readonly tier: License["select"]["tier"]
 }
 
 export const CheckoutButton = ({ children, featured, tier }: PropsWithChildren<CheckoutButtonProps>): JSX.Element => {
@@ -23,7 +24,7 @@ export const CheckoutButton = ({ children, featured, tier }: PropsWithChildren<C
 
   const { redirect } = useAuthRedirect()
 
-  const refreshLicense = () => queryClient.invalidateQueries({ queryKey: LICENSE_QUERY_KEYS.ALL })
+  const refreshLicense = () => queryClient.invalidateQueries({ queryKey: LICENSE.QUERY_KEYS.ALL })
 
   return (
     <PolarCheckoutButton

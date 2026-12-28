@@ -4,20 +4,20 @@ import { linkOptions } from "@tanstack/react-router"
 import { ExternalLink, Link2, Pencil } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 import { localizeHref } from "~/src/integrations/use-intl/i18n.paths"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import type { Blog } from "~/src/modules/_core/types/blog"
 import { localize } from "~/src/modules/_core/utils/localized-text"
 
 import { postUrl } from "~/src/lib/blog/blog-link"
-import type { BlogPostRow } from "~/src/lib/blog/blog-posts"
 import { copyText } from "~/src/lib/browser/copy-text"
 
 import { DropdownMenuItem } from "~/src/presentation/components/shadcn/dropdown-menu"
 
 import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu"
 
-export const BlogPostActions = ({ post }: { readonly post: BlogPostRow }): JSX.Element => {
+export const BlogPostActions = ({ post }: { readonly post: Blog["postRow"] }): JSX.Element => {
   const t = useTranslations("pages.admin.blog.actions")
   const locale = getCurrentLocale()
   const href = localizeHref({ href: postUrl(post.id), locale })

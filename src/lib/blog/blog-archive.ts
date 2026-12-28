@@ -1,29 +1,30 @@
-import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import type { Fumadocs } from "~/src/integrations/fumadocs/fumadocs.types"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { BLOG_ARCHIVE, BLOG_SORT, BLOG_TAGS, type BlogAuthor, type BlogSort, type BlogTag } from "~/src/data/blog"
+import { BLOG } from "~/src/modules/_core/constants/blog"
+import type { Blog } from "~/src/modules/_core/types/blog"
+import type { Seo } from "~/src/modules/_core/types/seo"
 
 import { firstDifference } from "~/src/lib/collections/sort-order"
-import type { PageSequence } from "~/src/lib/seo/seo"
 
 import { ROUTES } from "~/src/routes"
 
-export const blogAuthorPath = (author: BlogAuthor): string => `${ROUTES.AUTHORS}/${author}`
+export const blogAuthorPath = (author: Blog["author"]): string => `${ROUTES.AUTHORS}/${author}`
 
-export const blogArchivePageCount = (posts: number): number => Math.max(BLOG_ARCHIVE.FIRST_PAGE, Math.ceil(posts / BLOG_ARCHIVE.PAGE_SIZE))
+export const blogArchivePageCount = (posts: number): number => Math.max(BLOG.ARCHIVE.FIRST_PAGE, Math.ceil(posts / BLOG.ARCHIVE.PAGE_SIZE))
 
 export const blogArchivePath = (page: number): string =>
-  page > BLOG_ARCHIVE.FIRST_PAGE ? `${ROUTES.BLOG.INDEX}/${BLOG_ARCHIVE.PAGE_SEGMENT}/${page}` : ROUTES.BLOG.INDEX
+  page > BLOG.ARCHIVE.FIRST_PAGE ? `${ROUTES.BLOG.INDEX}/${BLOG.ARCHIVE.PAGE_SEGMENT}/${page}` : ROUTES.BLOG.INDEX
 
 export const blogArchivePage = <TPost>({ page, posts }: { readonly page: number; readonly posts: readonly TPost[] }): TPost[] =>
-  posts.slice((page - BLOG_ARCHIVE.FIRST_PAGE) * BLOG_ARCHIVE.PAGE_SIZE, page * BLOG_ARCHIVE.PAGE_SIZE)
+  posts.slice((page - BLOG.ARCHIVE.FIRST_PAGE) * BLOG.ARCHIVE.PAGE_SIZE, page * BLOG.ARCHIVE.PAGE_SIZE)
 
-export const blogArchiveSequence = ({ page, pages }: { page: number; pages: number }): PageSequence => ({
+export const blogArchiveSequence = ({ page, pages }: { page: number; pages: number }): Seo["pageSequence"] => ({
   ...(page < pages && { next: blogArchivePath(page + 1) }),
-  ...(page > BLOG_ARCHIVE.FIRST_PAGE && { previous: blogArchivePath(page - 1) }),
+  ...(page > BLOG.ARCHIVE.FIRST_PAGE && { previous: blogArchivePath(page - 1) }),
 })
 
-type ArchivePost = Pick<BlogPostSummary, "date" | "readingTimeMinutes" | "summary" | "tags" | "title" | "updated">
+type ArchivePost = Pick<Fumadocs["blogPostSummary"], "date" | "readingTimeMinutes" | "summary" | "tags" | "title" | "updated">
 
 type SortKey = (post: ArchivePost) => number
 
@@ -38,26 +39,24 @@ const lastChange: SortKey = (post) => -time(post.updated ?? post.date)
 
 const readingTime: SortKey = (post) => post.readingTimeMinutes
 
-const SORT_KEYS: Record<BlogSort, readonly SortKey[]> = {
-  [BLOG_SORT.NEWEST]: [newest],
-  [BLOG_SORT.READING_TIME]: [readingTime, newest],
-  [BLOG_SORT.UPDATED]: [lastChange, newest],
+const SORT_KEYS: Record<Blog["sort"], readonly SortKey[]> = {
+  [BLOG.SORT.NEWEST]: [newest],
+  [BLOG.SORT.READING_TIME]: [readingTime, newest],
+  [BLOG.SORT.UPDATED]: [lastChange, newest],
 }
 
-export const normalizeSearchText = ({ locale, text }: { locale: SupportedLocale; text: string }): string =>
+export const normalizeSearchText = ({ locale, text }: { locale: I18n["locale"]; text: string }): string =>
   text.normalize("NFKD").replaceAll(LATIN_DIACRITICS, "").toLocaleLowerCase(locale)
 
-export const searchTerms = ({ locale, query }: { locale: SupportedLocale; query: string }): string[] =>
-  normalizeSearchText({ locale, text: query })
-    .split(WHITESPACE)
-    .filter((term) => term !== "")
+export const searchTerms = ({ locale, query }: { locale: I18n["locale"]; query: string }): string[] =>
+  normalizeSearchText({ locale, text: query }).split(WHITESPACE).filter(Boolean)
 
 export const sortBlogPosts = <TPost extends ArchivePost>({
   posts,
   sort,
 }: {
   readonly posts: readonly TPost[]
-  readonly sort: BlogSort
+  readonly sort: Blog["sort"]
 }): TPost[] => posts.toSorted((first, second) => firstDifference(...SORT_KEYS[sort].map((key) => key(first) - key(second))))
 
 export const filterBlogPosts = <TPost extends ArchivePost>({
@@ -67,11 +66,11 @@ export const filterBlogPosts = <TPost extends ArchivePost>({
   query,
   tag,
 }: {
-  label: (tag: BlogTag) => string
-  locale: SupportedLocale
+  label: (tag: Blog["tag"]) => string
+  locale: I18n["locale"]
   posts: readonly TPost[]
   query: string
-  tag: BlogTag | undefined
+  tag: Blog["tag"] | undefined
 }): TPost[] => {
   const terms = searchTerms({ locale, query })
   const tagged = tag ? posts.filter(({ tags }) => tags.includes(tag)) : posts
@@ -86,7 +85,7 @@ export const filterBlogPosts = <TPost extends ArchivePost>({
   })
 }
 
-export const countBlogTags = (posts: readonly Pick<ArchivePost, "tags">[]): [BlogTag, number][] =>
-  BLOG_TAGS.map((tag): [BlogTag, number] => [tag, posts.filter(({ tags }) => tags.includes(tag)).length])
+export const countBlogTags = (posts: readonly Pick<ArchivePost, "tags">[]): [Blog["tag"], number][] =>
+  BLOG.TAGS.map((tag): [Blog["tag"], number] => [tag, posts.filter(({ tags }) => tags.includes(tag)).length])
     .filter(([, count]) => count > 0)
     .toSorted(([, first], [, second]) => second - first)

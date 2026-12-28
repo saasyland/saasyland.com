@@ -8,13 +8,12 @@ import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { LOCALE_SUGGESTION_STORAGE } from "~/src/modules/_core/constants/locale"
 import { getLocaleName } from "~/src/modules/_core/utils/locale"
 
-import { TestProviders, createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
 import { selectTriggerNamed } from "~/src/lib/testing/lib/select-trigger-name"
+import { TestProviders, createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { LocaleGlobe } from "~/src/presentation/components/custom/locale/locale-globe"
 import { LocaleSelect } from "~/src/presentation/components/custom/locale/locale-select"
@@ -34,7 +33,7 @@ const renderMenus = ({ path = "/", ui }: { readonly path?: string; readonly ui: 
   renderWithRouter({
     router: createTestRouter({ path }),
     ui: (
-      <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>
+      <IntlProvider locale={I18N.SUPPORTED_LOCALE.EN_US} messages={getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)}>
         {ui}
       </IntlProvider>
     ),
@@ -71,8 +70,14 @@ describe("locale switcher", () => {
       expect(link).toHaveAttribute("lang", locale)
     }
 
-    expect(within(menu).getByRole("link", { hidden: true, name: getLocaleName("en-US") })).toHaveAttribute("href", "/pricing")
-    expect(within(menu).getByRole("link", { hidden: true, name: getLocaleName("pl-PL") })).toHaveAttribute("href", "/pl-PL/pricing")
+    expect(within(menu).getByRole("link", { hidden: true, name: getLocaleName(I18N.SUPPORTED_LOCALE.EN_US) })).toHaveAttribute(
+      "href",
+      "/pricing",
+    )
+    expect(within(menu).getByRole("link", { hidden: true, name: getLocaleName(I18N.SUPPORTED_LOCALE.PL_PL) })).toHaveAttribute(
+      "href",
+      "/pl-PL/pricing",
+    )
     expect(within(menu).getByRole("link", { current: true, hidden: true })).toHaveAccessibleName(getLocaleName(I18N.DEFAULT_LOCALE))
     expect(within(menu).getAllByRole("link", { current: false, hidden: true })).toHaveLength(I18N.SUPPORTED_LOCALES.length - 1)
   })
@@ -110,7 +115,7 @@ describe("locale switcher", () => {
     const { menu, trigger, user } = renderSwitcher()
 
     await user.click(trigger)
-    const polish = within(menu).getByRole("link", { hidden: true, name: getLocaleName("pl-PL") })
+    const polish = within(menu).getByRole("link", { hidden: true, name: getLocaleName(I18N.SUPPORTED_LOCALE.PL_PL) })
 
     expect(fireEvent.mouseDown(polish)).toBe(false)
     expect(trigger).toHaveFocus()
@@ -123,10 +128,10 @@ describe("locale switcher", () => {
     const { menu, trigger, user } = renderSwitcher()
 
     await user.click(trigger)
-    await user.click(within(menu).getByRole("link", { hidden: true, name: getLocaleName("pl-PL") }))
+    await user.click(within(menu).getByRole("link", { hidden: true, name: getLocaleName(I18N.SUPPORTED_LOCALE.PL_PL) }))
     document.removeEventListener("click", keepPage)
 
-    expect(localStorage.getItem(LOCALE_SUGGESTION_STORAGE.KEY)).toBe(LOCALE_SUGGESTION_STORAGE.SETTLED)
+    expect(localStorage.getItem(I18N.SUGGESTION.STORAGE.KEY)).toBe(I18N.SUGGESTION.STORAGE.SETTLED)
   })
 })
 
@@ -139,7 +144,10 @@ describe("locale globe", () => {
     expect(within(trigger).getByText(TRIGGER_NAME)).toHaveClass("sr-only")
     expect(trigger).toHaveAttribute("popovertarget", menu.id)
     expect(menu).toHaveAttribute("popover", "auto")
-    expect(within(menu).getByRole("link", { hidden: true, name: getLocaleName("de-DE") })).toHaveAttribute("href", "/de-DE/blog")
+    expect(within(menu).getByRole("link", { hidden: true, name: getLocaleName(I18N.SUPPORTED_LOCALE.DE_DE) })).toHaveAttribute(
+      "href",
+      "/de-DE/blog",
+    )
     expect(within(menu).getByRole("link", { current: true, hidden: true })).toHaveAccessibleName(getLocaleName(I18N.DEFAULT_LOCALE))
   })
 
@@ -164,7 +172,7 @@ const renderSelect = (path: string) => {
   renderWithRouter({
     router: createTestRouter({ path }),
     ui: (
-      <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>
+      <IntlProvider locale={I18N.SUPPORTED_LOCALE.EN_US} messages={getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)}>
         <LocaleSelect />
       </IntlProvider>
     ),
@@ -174,17 +182,15 @@ const renderSelect = (path: string) => {
 }
 
 describe("locale select", () => {
-  afterEach(() => vi.unstubAllGlobals())
-
   it("shows the current language and opens the chosen language's version of the page", async () => {
     const { assign, user } = renderSelect("/docs/guides")
 
     const trigger = await screen.findByRole("button", { name: selectTriggerNamed(getLocaleName(I18N.DEFAULT_LOCALE)) })
     await user.click(trigger)
-    await user.click(await screen.findByRole("option", { name: getLocaleName("pl-PL") }))
+    await user.click(await screen.findByRole("option", { name: getLocaleName(I18N.SUPPORTED_LOCALE.PL_PL) }))
 
     expect(assign).toHaveBeenCalledWith("/pl-PL/docs/guides")
-    expect(localStorage.getItem(LOCALE_SUGGESTION_STORAGE.KEY)).toBe(LOCALE_SUGGESTION_STORAGE.SETTLED)
+    expect(localStorage.getItem(I18N.SUGGESTION.STORAGE.KEY)).toBe(I18N.SUGGESTION.STORAGE.SETTLED)
   })
 
   it("ignores an empty selection from the native select", async () => {
@@ -198,7 +204,7 @@ describe("locale select", () => {
 
   it("renders the current language on the server before the options are collected", () => {
     const html = renderToString(
-      <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>
+      <IntlProvider locale={I18N.SUPPORTED_LOCALE.EN_US} messages={getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)}>
         <TestProviders queryClient={new QueryClient()} router={createTestRouter({ path: "/docs" })}>
           <LocaleSelect />
         </TestProviders>

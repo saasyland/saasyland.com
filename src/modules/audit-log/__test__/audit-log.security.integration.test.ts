@@ -1,8 +1,7 @@
 import { env } from "cloudflare:workers"
 
 import { ADMIN_ERROR_CODES } from "better-auth/client/plugins"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
-import * as zod from "zod"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import {
   browserHeaders,
@@ -12,15 +11,16 @@ import {
   sessionCookie,
   signUpAndVerify,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
-import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { oauthCallbackPath } from "~/src/integrations/better-auth/auth.oauth"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { COUNTRY_HEADER, HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
-import { SECURITY_OUTCOME, SIGN_IN_METHOD } from "~/src/modules/audit-log/audit-log.constants"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
+import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import { twoFactor } from "~/src/modules/two-factor/two-factor.schema"
 
 import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
@@ -38,8 +38,6 @@ const LOG_LEVEL = { INFO: "info", WARN: "warn" } as const
 
 type LogLevel = (typeof LOG_LEVEL)[keyof typeof LOG_LEVEL]
 
-const loggedEntrySchema = zod.looseObject({ event: zod.string() })
-
 const written: { readonly entry: unknown; readonly level: LogLevel }[] = []
 
 const writeAt =
@@ -54,13 +52,9 @@ beforeEach(() => {
   vi.spyOn(console, "warn").mockImplementation(writeAt(LOG_LEVEL.WARN))
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
 const everythingLogged = (): string => JSON.stringify(written)
 
-const writtenAbout = (event: string) => written.filter(({ entry }) => loggedEntrySchema.safeParse(entry).data?.event === event)
+const writtenAbout = (event: string) => written.filter(({ entry }) => testingZodSchemas.loggedEntry.safeParse(entry).data?.event === event)
 
 const logged = (event: string): readonly unknown[] => writtenAbout(event).map(({ entry }) => entry)
 
@@ -68,7 +62,7 @@ const levels = (event: string): readonly LogLevel[] => writtenAbout(event).map((
 
 const fromPoland = (headers: Headers = browserHeaders()): Headers => {
   const located = new Headers(headers)
-  located.set(COUNTRY_HEADER, COUNTRY.toLowerCase())
+  located.set(HTTP.HEADER.COUNTRY, COUNTRY.toLowerCase())
 
   return located
 }
@@ -101,14 +95,14 @@ describe("the security log", () => {
 
     await expect(
       auth.api.signInEmail({ body: { email: account.email, password: WRONG_PASSWORD }, headers: fromPoland() }),
-    ).rejects.toMatchObject({ statusCode: HTTP_STATUS.UNAUTHORIZED })
+    ).rejects.toMatchObject({ statusCode: HTTP.STATUS.UNAUTHORIZED })
 
     expect(logged(LOG_EVENT.SECURITY.SIGN_IN)).toStrictEqual([
       {
         country: COUNTRY,
         event: LOG_EVENT.SECURITY.SIGN_IN,
-        method: SIGN_IN_METHOD.EMAIL,
-        outcome: SECURITY_OUTCOME.FAILURE,
+        method: AUDIT_LOG.SIGN_IN_METHOD.EMAIL,
+        outcome: AUDIT_LOG.SECURITY_OUTCOME.FAILURE,
         userId: undefined,
       },
     ])
@@ -122,7 +116,13 @@ describe("the security log", () => {
     await auth.api.signInEmail({ body: { email: account.email, password: account.password }, headers: fromPoland() })
 
     expect(logged(LOG_EVENT.SECURITY.SIGN_IN)).toStrictEqual([
-      { country: COUNTRY, event: LOG_EVENT.SECURITY.SIGN_IN, method: SIGN_IN_METHOD.EMAIL, outcome: SECURITY_OUTCOME.SUCCESS, userId },
+      {
+        country: COUNTRY,
+        event: LOG_EVENT.SECURITY.SIGN_IN,
+        method: AUDIT_LOG.SIGN_IN_METHOD.EMAIL,
+        outcome: AUDIT_LOG.SECURITY_OUTCOME.SUCCESS,
+        userId,
+      },
     ])
     expect(everythingLogged()).not.toContain(account.password)
   })
@@ -139,10 +139,10 @@ describe("the security log", () => {
     await verifyTotp({ challenge, code: WRONG_CODE })
     await verifyTotp({ challenge, code: totpCode({ secret: TEST_TWO_FACTOR_SECRET }) })
 
-    expect(logged(LOG_EVENT.SECURITY.SIGN_IN)).toMatchObject([{ outcome: SECURITY_OUTCOME.CHALLENGED, userId: undefined }])
+    expect(logged(LOG_EVENT.SECURITY.SIGN_IN)).toMatchObject([{ outcome: AUDIT_LOG.SECURITY_OUTCOME.CHALLENGED, userId: undefined }])
     expect(logged(LOG_EVENT.SECURITY.TWO_FACTOR)).toMatchObject([
-      { method: SIGN_IN_METHOD.TWO_FACTOR, outcome: SECURITY_OUTCOME.FAILURE, userId: undefined },
-      { method: SIGN_IN_METHOD.TWO_FACTOR, outcome: SECURITY_OUTCOME.SUCCESS, userId },
+      { method: AUDIT_LOG.SIGN_IN_METHOD.TWO_FACTOR, outcome: AUDIT_LOG.SECURITY_OUTCOME.FAILURE, userId: undefined },
+      { method: AUDIT_LOG.SIGN_IN_METHOD.TWO_FACTOR, outcome: AUDIT_LOG.SECURITY_OUTCOME.SUCCESS, userId },
     ])
     expect(everythingLogged()).not.toContain(WRONG_CODE)
   })
@@ -150,9 +150,11 @@ describe("the security log", () => {
   it("logs a GitHub callback that Better Auth sends back with an error as a failed GitHub sign-in", async () => {
     const query = new URLSearchParams({ code: "unknown", state: "forged" })
 
-    await auth.handler(browserRequest({ pathname: `${oauthCallbackPath(AUTH_PROVIDER.GITHUB)}?${query}` }))
+    await auth.handler(browserRequest({ pathname: `${oauthCallbackPath(AUTH.PROVIDER.GITHUB)}?${query}` }))
 
-    expect(logged(LOG_EVENT.SECURITY.SIGN_IN)).toMatchObject([{ method: AUTH_PROVIDER.GITHUB, outcome: SECURITY_OUTCOME.FAILURE }])
+    expect(logged(LOG_EVENT.SECURITY.SIGN_IN)).toMatchObject([
+      { method: AUTH.PROVIDER.GITHUB, outcome: AUDIT_LOG.SECURITY_OUTCOME.FAILURE },
+    ])
   })
 
   it("logs an admin's action under the admin, and the end of an impersonation under the admin who impersonated", async () => {
@@ -176,11 +178,11 @@ describe("the security log", () => {
     await flushWaitUntil()
 
     expect(logged(LOG_EVENT.SECURITY.ADMIN_ACTION)).toMatchObject([
-      { country: COUNTRY, method: ROUTES.API.AUTH.ADMIN_BAN_USER, outcome: SECURITY_OUTCOME.SUCCESS, userId: admin.userId },
-      { method: ROUTES.API.AUTH.ADMIN_BAN_USER, outcome: SECURITY_OUTCOME.FAILURE, userId: admin.userId },
-      { method: ROUTES.API.AUTH.ADMIN_UNBAN_USER, outcome: SECURITY_OUTCOME.SUCCESS, userId: admin.userId },
-      { method: ROUTES.API.AUTH.ADMIN_IMPERSONATE_USER, outcome: SECURITY_OUTCOME.SUCCESS, userId: admin.userId },
-      { method: ROUTES.API.AUTH.ADMIN_STOP_IMPERSONATING, outcome: SECURITY_OUTCOME.SUCCESS, userId: admin.userId },
+      { country: COUNTRY, method: ROUTES.API.AUTH.ADMIN_BAN_USER, outcome: AUDIT_LOG.SECURITY_OUTCOME.SUCCESS, userId: admin.userId },
+      { method: ROUTES.API.AUTH.ADMIN_BAN_USER, outcome: AUDIT_LOG.SECURITY_OUTCOME.FAILURE, userId: admin.userId },
+      { method: ROUTES.API.AUTH.ADMIN_UNBAN_USER, outcome: AUDIT_LOG.SECURITY_OUTCOME.SUCCESS, userId: admin.userId },
+      { method: ROUTES.API.AUTH.ADMIN_IMPERSONATE_USER, outcome: AUDIT_LOG.SECURITY_OUTCOME.SUCCESS, userId: admin.userId },
+      { method: ROUTES.API.AUTH.ADMIN_STOP_IMPERSONATING, outcome: AUDIT_LOG.SECURITY_OUTCOME.SUCCESS, userId: admin.userId },
     ])
   })
 
@@ -189,15 +191,15 @@ describe("the security log", () => {
     const target = await signUpAndVerify()
 
     await expect(auth.api.banUser({ body: { userId: target.userId }, headers: customer.headers })).rejects.toMatchObject({
-      statusCode: HTTP_STATUS.FORBIDDEN,
+      statusCode: HTTP.STATUS.FORBIDDEN,
     })
     await expect(auth.api.banUser({ body: { userId: target.userId }, headers: browserHeaders() })).rejects.toMatchObject({
-      statusCode: HTTP_STATUS.UNAUTHORIZED,
+      statusCode: HTTP.STATUS.UNAUTHORIZED,
     })
 
     expect(logged(LOG_EVENT.SECURITY.ADMIN_ACTION)).toMatchObject([
-      { outcome: SECURITY_OUTCOME.REFUSED, userId: customer.userId },
-      { outcome: SECURITY_OUTCOME.REFUSED, userId: undefined },
+      { outcome: AUDIT_LOG.SECURITY_OUTCOME.REFUSED, userId: customer.userId },
+      { outcome: AUDIT_LOG.SECURITY_OUTCOME.REFUSED, userId: undefined },
     ])
   })
 
@@ -215,7 +217,7 @@ describe("the security log", () => {
         country: COUNTRY,
         event: LOG_EVENT.SECURITY.PERMISSION_REFUSED,
         method: ROUTES.API.AUTH.ADMIN_BAN_USER,
-        outcome: SECURITY_OUTCOME.REFUSED,
+        outcome: AUDIT_LOG.SECURITY_OUTCOME.REFUSED,
         reason: ERROR_CODES.TWO_FACTOR_REQUIRED,
         userId: admin.userId,
       },
@@ -240,20 +242,20 @@ describe("the security log level", () => {
 
     await expect(
       auth.api.signInEmail({ body: { email: customer.account.email, password: WRONG_PASSWORD }, headers: browserHeaders() }),
-    ).rejects.toMatchObject({ statusCode: HTTP_STATUS.UNAUTHORIZED })
+    ).rejects.toMatchObject({ statusCode: HTTP.STATUS.UNAUTHORIZED })
 
     await auth.api.signInEmail({ body: { email: staff.account.email, password: staff.account.password }, headers: browserHeaders() })
 
     await expect(auth.api.banUser({ body: { userId: staff.userId }, headers: customer.headers })).rejects.toMatchObject({
-      statusCode: HTTP_STATUS.FORBIDDEN,
+      statusCode: HTTP.STATUS.FORBIDDEN,
     })
 
     expect(logged(LOG_EVENT.SECURITY.SIGN_IN)).toMatchObject([
-      { outcome: SECURITY_OUTCOME.FAILURE },
-      { outcome: SECURITY_OUTCOME.CHALLENGED },
+      { outcome: AUDIT_LOG.SECURITY_OUTCOME.FAILURE },
+      { outcome: AUDIT_LOG.SECURITY_OUTCOME.CHALLENGED },
     ])
     expect(levels(LOG_EVENT.SECURITY.SIGN_IN)).toStrictEqual([LOG_LEVEL.WARN, LOG_LEVEL.WARN])
-    expect(logged(LOG_EVENT.SECURITY.ADMIN_ACTION)).toMatchObject([{ outcome: SECURITY_OUTCOME.REFUSED }])
+    expect(logged(LOG_EVENT.SECURITY.ADMIN_ACTION)).toMatchObject([{ outcome: AUDIT_LOG.SECURITY_OUTCOME.REFUSED }])
     expect(levels(LOG_EVENT.SECURITY.ADMIN_ACTION)).toStrictEqual([LOG_LEVEL.WARN])
   })
 })

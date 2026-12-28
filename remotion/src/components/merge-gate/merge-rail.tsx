@@ -1,11 +1,11 @@
-import { LANDING_VIDEO_SIZES } from "../../../../src/data/landing-videos"
+import { LANDING_VIDEOS } from "../../../../src/modules/_core/constants/landing-videos"
 
 import { useCurrentFrame } from "remotion"
 
 import { cn } from "../../lib/cn"
 import { COMMITS, RAIL, commitAt, gateAt } from "../../lib/merge-gate"
 
-const { height, width } = LANDING_VIDEO_SIZES["merge-gate"]
+const { height, width } = LANDING_VIDEOS.SIZES["merge-gate"]
 
 const GATE = { HEIGHT: 112, WIDTH: 132 } as const
 const COMMIT_SIZE = 18

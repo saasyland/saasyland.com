@@ -1,7 +1,12 @@
 import type { ComponentProps, RefAttributes } from "react"
 
 import { useHydrated } from "@tanstack/react-router"
-import { Button as ButtonPrimitive, type ButtonProps as ButtonPrimitiveProps } from "react-aria-components"
+import {
+  Button as ButtonPrimitive,
+  type ButtonProps as ButtonPrimitiveProps,
+  Link as LinkPrimitive,
+  type LinkProps as LinkPrimitiveProps,
+} from "react-aria-components"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
@@ -13,6 +18,8 @@ interface ButtonProps
     Pick<ComponentProps<"button">, "className">,
     RefAttributes<HTMLButtonElement>,
     ButtonVariantProps {}
+
+interface AnchorButtonProps extends Omit<LinkPrimitiveProps, "className">, Pick<ComponentProps<"a">, "className">, ButtonVariantProps {}
 
 const SUBMIT_PROPS = { preventFocusOnPress: true } as const
 
@@ -34,6 +41,16 @@ const Button = ({ className, isDisabled = false, size = "default", variant = "de
   )
 }
 
+const AnchorButton = ({ className, size = "default", variant = "default", ...props }: AnchorButtonProps) => (
+  <LinkPrimitive
+    className={cn(buttonVariants({ className, size, variant }))}
+    data-size={size}
+    data-slot="button"
+    data-variant={variant}
+    {...props}
+  />
+)
+
 export { buttonVariants, type ButtonVariantProps } from "~/src/presentation/components/shadcn/_lib/button-variants"
-export { Button }
+export { AnchorButton, Button }
 export type { ButtonProps }

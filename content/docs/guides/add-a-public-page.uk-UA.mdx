@@ -16,7 +16,7 @@ metaTitle: "Додавання публічної сторінки кожною 
 
 Збірка заздалегідь рендерить усі шляхи, крім тих, що містяться під `REQUEST_RENDERED_ROUTES` у тому самому файлі. Додавайте шлях туди лише тоді, коли сторінка показує дані, які змінюються між двома розгортаннями, як-от сторінки курсів.
 
-Якщо сторінка належить до функціональності, яку проєкт може пропустити, додайте її файли до `files` цієї функціональності в `src/lib/features/features.ts`, а шлях, наприклад `ROUTES.TERMS`, до її `names` ([Додавання функціональності](/docs/guides/add-a-feature)).
+Якщо сторінка належить до функціональності, яку проєкт може пропустити, додайте її файли до `files` цієї функціональності в `src/modules/_core/constants/optional-feature.ts`, а шлях, наприклад `ROUTES.TERMS`, до її `names` ([Додавання функціональності](/docs/guides/add-a-feature)).
 
 ## 2. Напишіть повідомлення
 
@@ -35,27 +35,15 @@ metaTitle: "Додавання публічної сторінки кожною 
 
 ## 3. Створіть файл маршруту
 
-Створіть `src/routes/_site._marketing.terms.tsx`. Назви, що починаються з підкреслення, — це макети, і в адресі їх немає. Маршрут містить компонент сторінки, його `NAMESPACE`, завантажувач, `head` і `pendingComponent`:
+Створіть `src/routes/_site._marketing.terms.tsx`. Назви, що починаються з підкреслення, — це макети, і в адресі їх немає. Маршрут містить компонент сторінки, його `staticData`, завантажувач, `head` і `pendingComponent`:
 
 ```tsx title="src/routes/_site._marketing.terms.tsx"
-const NAMESPACE = "pages.legal.terms"
-
 export const Route = createFileRoute("/_site/_marketing/terms")({
   component: TermsPage,
 
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-
-    return { locale, metadata }
-  },
-
-  head: pageHead(ROUTES.TERMS),
+  head: pageHead,
   pendingComponent: LegalPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.LEGAL.TERMS },
 })
 ```
 
@@ -65,13 +53,13 @@ export const Route = createFileRoute("/_site/_marketing/terms")({
 
 ## 4. Додайте посилання на сторінку
 
-Додайте сторінку до меню в `src/data/navigation.ts`, тут до юридичної колонки підвалу, а її підпис — до `messages/<locale>/navigation.legal.json` кожною мовою:
+Додайте сторінку до меню в `src/modules/_core/constants/site-navigation.ts`, тут до юридичної колонки підвалу, а її підпис — до `messages/<locale>/navigation.legal.json` кожною мовою:
 
-```ts title="src/data/navigation.ts"
-      { label: "navigation.legal.footer.terms", to: ROUTES.TERMS },
+```ts title="src/modules/_core/constants/site-navigation.ts"
+        { label: "navigation.legal.footer.terms", to: ROUTES.TERMS },
 ```
 
-Додайте шлях до очікуваного меню в `src/data/__test__/navigation.website.test.ts`. Якщо сторінка замінює стару адресу, додайте цю адресу до `MOVED_PAGES` у `src/data/moved-pages.ts`.
+Додайте шлях до очікуваного меню в `src/modules/_core/constants/__test__/navigation.website.test.ts`. Якщо сторінка замінює стару адресу, додайте цю адресу до `MOVED_PAGES` у `src/modules/_core/constants/moved-pages.ts`.
 
 ## 5. Вкажіть дату для мапи сайту
 
@@ -85,7 +73,7 @@ export const Route = createFileRoute("/_site/_marketing/terms")({
 
 ## 6. Протестуйте сторінку
 
-- Відрендеріть маршрут у тесті, як `src/routes/__test__/marketing-routes.component.test.tsx` робить це для сторінок із `DOCUMENT_ROUTES`.
+- Відрендеріть маршрут у тесті, як `src/routes/__test__/marketing-routes.component.test.tsx` робить це для маркетингових сторінок.
 - Додайте шлях до `e2e/data/<feature>.pages.ts`. Тести доступності й навігації відкривають кожну сторінку з цього списку.
 - Додайте його до `CONTENT_PAGES` у `e2e/specs/content-pages.spec.ts`, який порівнює розташування та шрифт заголовків, і до `PAGES` у `e2e/specs/small-phone.spec.ts`, який відкриває сторінку на малому телефоні кожною мовою.
 - Запустіть `bun run check`, `bun run test:coverage` і `bun run build:test`, а потім ці тести в браузері.

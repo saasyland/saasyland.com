@@ -1,6 +1,6 @@
 import { getTableName, is } from "drizzle-orm"
 import { SQLiteTable, getTableConfig } from "drizzle-orm/sqlite-core"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import * as SCHEMAS from "~/src/integrations/drizzle-orm/drizzle.schemas"
 
@@ -18,10 +18,6 @@ const UPDATE_TIMES = Object.values(SCHEMAS)
 
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
-})
-
-afterEach(() => {
-  vi.useRealTimers()
 })
 
 describe("database schema", () => {

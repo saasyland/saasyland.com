@@ -7,18 +7,18 @@ import { useTranslations } from "use-intl/react"
 
 import { replaceLessonVideoMutation } from "~/src/modules/lesson/use-cases/replace-lesson-video"
 import { getVideosPageQuery } from "~/src/modules/video/use-cases/get-videos"
-import { VIDEO_LIBRARY_PAGE_SIZE } from "~/src/modules/video/video.constants"
+import { VIDEO } from "~/src/modules/video/video.constants"
 import { refreshVideoLibrary } from "~/src/modules/video/video.utils"
 
-import { useEditorLesson } from "~/src/hooks/use-editor-lesson"
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useEditorLesson } from "~/src/hooks/courses/use-editor-lesson"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Input } from "~/src/presentation/components/shadcn/input"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { VideoPickerItem } from "~/src/presentation/components/custom/admin/courses/video-picker-item"
 
-const LIBRARY_QUERY = getVideosPageQuery({ pageSize: VIDEO_LIBRARY_PAGE_SIZE })
+const LIBRARY_QUERY = getVideosPageQuery({ pageSize: VIDEO.LIBRARY_PAGE_SIZE })
 
 const PENDING_ROWS = ["first", "second", "third"] as const
 

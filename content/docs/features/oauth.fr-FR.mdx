@@ -5,12 +5,12 @@ metaTitle: "Connexion OAuth avec GitHub et Google"
 metaDescription: "Connexion avec GitHub et Google via les fournisseurs sociaux de Better Auth : le fonctionnement du parcours et la configuration des identifiants de chacun."
 ---
 
-`auth.server.ts` enregistre deux fournisseurs avec des identifiants issus de l’environnement du Worker, indexés par les identifiants de fournisseur de `AUTH_PROVIDER` (`auth.constants.ts`) :
+`auth.server.ts` enregistre deux fournisseurs avec des identifiants issus de l’environnement du Worker, indexés par les identifiants de fournisseur de `AUTH.PROVIDER` (`auth.constants.ts`) :
 
 ```ts title="src/integrations/better-auth/auth.server.ts"
   socialProviders: {
-    [AUTH_PROVIDER.GITHUB]: { clientId: env.AUTH_GITHUB_CLIENT_ID, clientSecret: env.AUTH_GITHUB_CLIENT_SECRET },
-    [AUTH_PROVIDER.GOOGLE]: {
+    [AUTH.PROVIDER.GITHUB]: { clientId: env.AUTH_GITHUB_CLIENT_ID, clientSecret: env.AUTH_GITHUB_CLIENT_SECRET },
+    [AUTH.PROVIDER.GOOGLE]: {
       clientId: env.AUTH_GOOGLE_CLIENT_ID,
       clientSecret: env.AUTH_GOOGLE_CLIENT_SECRET,
       disableIdTokenSignIn: true,
@@ -20,7 +20,7 @@ metaDescription: "Connexion avec GitHub et Google via les fournisseurs sociaux d
 
 ## Déroulement
 
-`OAuthButtons` (`src/presentation/components/custom/auth/oauth-buttons.tsx`) affiche un bouton par fournisseur sur la connexion et l’inscription, GitHub en premier, intitulé **Continuer avec GitHub** ou **Continuer avec Google** (`auth.oauth.continueWith`) sur les deux pages. Le plugin `lastLoginMethod` de Better Auth conserve la dernière façon dont le navigateur s’est connecté, `email`, `github` ou `google`, dans le cookie `saasyland.last_used_login_method` (`LAST_LOGIN_METHOD_COOKIE`), et le bouton correspondant, ou le champ e-mail sur la page de connexion, porte un badge **Dernière utilisation** après l’hydratation. Le composant appelle `signIn.social` de Better Auth avec un `callbackURL` localisé (`/auth/callback`) et un `errorCallbackURL` (`/auth/sign-in`). Au retour du fournisseur, `/auth/callback` redirige un compte qui a `admin: ["access"]`, administrateur ou éditeur, vers `/admin`, ou vers l’étape à deux facteurs tant qu’il n’a pas de 2FA, et tous les autres vers `/app`. Une tentative échouée revient sur la page de connexion avec `?error=`, qui affiche le message traduit de `auth.errors`.
+`OAuthButtons` (`src/presentation/components/custom/auth/oauth-buttons.tsx`) affiche un bouton par fournisseur sur la connexion et l’inscription, GitHub en premier, intitulé **Continuer avec GitHub** ou **Continuer avec Google** (`auth.oauth.continueWith`) sur les deux pages. Le plugin `lastLoginMethod` de Better Auth conserve la dernière façon dont le navigateur s’est connecté, `email`, `github` ou `google`, dans le cookie `saasyland.last_used_login_method` (`AUTH.LAST_LOGIN_METHOD_COOKIE`), et le bouton correspondant, ou le champ e-mail sur la page de connexion, porte un badge **Dernière utilisation** après l’hydratation. Le composant appelle `signIn.social` de Better Auth avec un `callbackURL` localisé (`/auth/callback`) et un `errorCallbackURL` (`/auth/sign-in`). Au retour du fournisseur, `/auth/callback` redirige un compte qui a `admin: ["access"]`, administrateur ou éditeur, vers `/admin`, ou vers l’étape à deux facteurs tant qu’il n’a pas de 2FA, et tous les autres vers `/app`. Une tentative échouée revient sur la page de connexion avec `?error=`, qui affiche le message traduit de `auth.errors`.
 
 Quand le callback ouvre une session pour un compte avec l’authentification à deux facteurs, le plugin `social-two-factor` la remplace par la vérification à deux facteurs de Better Auth et envoie d’abord le navigateur vers `/auth/two-factor`, en conservant `redirect` ([Authentification à deux facteurs](/docs/features/two-factor#sign-in-challenge)). `disableIdTokenSignIn` désactive la connexion par jeton d’identité Google, qui ouvrirait une session sans passer par le callback.
 

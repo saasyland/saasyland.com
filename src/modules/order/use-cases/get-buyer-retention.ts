@@ -7,21 +7,21 @@ import { countWhere } from "~/src/integrations/drizzle-orm/drizzle.aggregates"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { bucketOf } from "~/src/integrations/drizzle-orm/drizzle.time-series"
 
-import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
-import { bucketKey, timeSeries } from "~/src/modules/_core/utils/time-series"
-import { LICENSE_STATUS } from "~/src/modules/license/license.constants"
+import { TIME_SERIES } from "~/src/modules/_core/constants/time-series"
+import { timeSeries } from "~/src/modules/_core/utils/time-series"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
-import { ORDER_QUERY_KEYS } from "~/src/modules/order/order.constants"
+import { ORDER } from "~/src/modules/order/order.constants"
 
 export const getBuyerRetention = createServerFn({ method: "GET" })
   .middleware([authorized({ order: ["read"] })])
   .handler(async () => {
-    const series = timeSeries({ now: new Date(), range: TIME_RANGE.LAST_12_MONTHS })
+    const series = timeSeries({ now: new Date(), range: TIME_SERIES.RANGE.LAST_12_MONTHS })
     const month = bucketOf({ bucket: series.bucket, column: license.purchaseCreatedAt })
     const groups = await db
       .select({
         activated: countWhere(isNotNull(license.activatedAt)),
-        active: countWhere(eq(license.status, LICENSE_STATUS.ACTIVE)),
+        active: countWhere(eq(license.status, LICENSE.STATUS.ACTIVE)),
         buyers: count(),
         generated: countWhere(isNotNull(license.deliveredAt)),
         month,
@@ -33,19 +33,18 @@ export const getBuyerRetention = createServerFn({ method: "GET" })
 
     return {
       rows: series.starts.toReversed().map((start) => {
-        const id = bucketKey({ bucket: series.bucket, start })
-        const group = byMonth.get(id)
+        const group = byMonth.get(start)
 
         return {
           activated: group?.activated ?? 0,
           active: group?.active ?? 0,
           buyers: group?.buyers ?? 0,
           generated: group?.generated ?? 0,
-          id,
+          id: start,
           month: start,
         }
       }),
     }
   })
 
-export const buyerRetentionQuery = queryOptions({ queryFn: () => getBuyerRetention(), queryKey: ORDER_QUERY_KEYS.BUYER_RETENTION })
+export const buyerRetentionQuery = queryOptions({ queryFn: () => getBuyerRetention(), queryKey: ORDER.QUERY_KEYS.BUYER_RETENTION })

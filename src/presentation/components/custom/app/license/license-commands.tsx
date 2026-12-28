@@ -5,10 +5,9 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { LICENSE_STATUS } from "~/src/modules/license/license.constants"
+import { CLI } from "~/src/modules/_core/constants/cli"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { licenseSetupQuery } from "~/src/modules/license/use-cases/get-current-license"
-
-import { CLI_REFERENCE_LINES } from "~/src/data/cli"
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
@@ -36,7 +35,7 @@ export const LicenseCommands = (): JSX.Element | undefined => {
 
   const { license } = useSuspenseQuery(licenseSetupQuery).data
 
-  if (license?.status === LICENSE_STATUS.ACTIVE) {
+  if (license?.status === LICENSE.STATUS.ACTIVE) {
     return (
       <Card>
         <CardHeader>
@@ -47,7 +46,7 @@ export const LicenseCommands = (): JSX.Element | undefined => {
         </CardHeader>
         <CardContent>
           <dl className="grid gap-4 md:grid-cols-2">
-            {CLI_REFERENCE_LINES.map(({ command, id }) => (
+            {CLI.REFERENCE_LINES.map(({ command, id }) => (
               <div className="flex min-w-0 flex-col gap-1.5" key={id}>
                 <dt>
                   <CommandLine isCommand value={command} />

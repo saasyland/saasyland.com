@@ -10,7 +10,7 @@ El plugin `admin` de Better Auth ofrece la suplantación, y `src/modules/user/us
 ```ts title="src/modules/user/use-cases/impersonate-user.ts"
 export const impersonateUser = createServerFn({ method: "POST" })
   .middleware([authorized({ user: ["impersonate"] })])
-  .validator((input: User["impersonateUser"]) => userZodSchemas.impersonateUser.parse(input))
+  .validator((input: User["userIdInput"]) => userZodSchemas.userIdInput.parse(input))
   .handler(async ({ context, data }) => {
     await auth.api.impersonateUser({ body: data, headers: context.requestHeaders })
   })
@@ -36,7 +36,7 @@ Ambas mutaciones esperan primero a `settleQueries` (`src/integrations/tanstack-q
 - La tarjeta de sesiones del perfil de un usuario sí las muestra, así que un administrador puede revocar una sesión de suplantación que otro administrador dejó abierta.
 - Las guardas de ruta eliminan de la caché de consultas los datos del usuario anterior cuando cambia el usuario de la sesión, así que cada navegación posterior al inicio o al fin de la suplantación carga los datos del usuario correcto.
 
-Iniciar y terminar una suplantación añade, cada vez, una entrada al [registro de auditoría](/docs/features/users-admin#audit-log) a nombre del administrador que suplantó, ya venga el cambio del menú, del banner o de una petición enviada directamente a los endpoints de Better Auth. Una sesión de suplantación que caduca, o que un administrador revoca desde la tarjeta de sesiones, no registra ningún fin.
+Iniciar y terminar una suplantación añade, cada vez, una entrada al [registro de auditoría](/docs/features/users-admin#audit-log) a nombre del administrador que suplantó, ya venga el cambio del menú, del banner o de una petición enviada directamente a los endpoints de Better Auth. Una sesión de suplantación que caduca no registra ningún fin. La que un administrador revoca desde la tarjeta de sesiones, o la que un cierre de sesión elimina antes de que caduque, sí lo registra.
 
 ## Guías relacionadas
 

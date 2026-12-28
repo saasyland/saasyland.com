@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
-import { SESSION_LIFETIME } from "~/src/modules/session/session.constants"
-import { capSessionExpiry, sessionDevice } from "~/src/modules/session/session.utils"
+import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
+
+import { awaitsConfirmation, sessionDevice } from "~/src/modules/session/session.utils"
 
 describe("session device", () => {
   it.each([
@@ -38,37 +38,33 @@ describe("session device", () => {
       "Mozilla/5.0 (X11; CrOS x86_64 16181.61.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Vivaldi/7.6",
       { browser: "Vivaldi", isMobile: false, os: "ChromeOS" },
     ],
-    ["curl/8.7.1", { browser: "", isMobile: false, os: "" }],
-    ["", { browser: "", isMobile: false, os: "" }],
+    ["curl/8.7.1", { browser: undefined, isMobile: false, os: undefined }],
+    ["", { browser: undefined, isMobile: false, os: undefined }],
   ])("reads %s", (userAgent, device) => {
     expect(sessionDevice({ userAgent })).toStrictEqual(device)
   })
 
   it("knows nothing about a session without a user agent", () => {
-    expect(sessionDevice({ userAgent: null })).toStrictEqual({ browser: "", isMobile: false, os: "" })
+    expect(sessionDevice({ userAgent: null })).toStrictEqual({ browser: undefined, isMobile: false, os: undefined })
   })
 })
 
-describe("capSessionExpiry", () => {
-  const CREATED_AT = new Date("2026-11-01T00:00:00.000Z")
-  const ABSOLUTE_END = new Date(CREATED_AT.getTime() + SESSION_LIFETIME.ABSOLUTE_SECONDS * MILLISECONDS_PER_SECOND)
+const confirmed = createAuthSessionFixture()
+const unconfirmed = createAuthSessionFixture({ emailVerified: false })
+const dataUpdatedAt = Date.now()
 
-  it("keeps a refresh that ends before the session's absolute lifetime", () => {
-    const data = { expiresAt: new Date(ABSOLUTE_END.getTime() - MILLISECONDS_PER_SECOND) }
-
-    expect(capSessionExpiry({ data, session: { createdAt: CREATED_AT } })).toBe(data)
+describe(awaitsConfirmation, () => {
+  it("waits while the signed-in address is unconfirmed", () => {
+    expect(awaitsConfirmation({ awaitsSignIn: false, state: { data: unconfirmed, dataUpdatedAt } })).toBe(true)
+    expect(awaitsConfirmation({ awaitsSignIn: false, state: { data: confirmed, dataUpdatedAt } })).toBe(false)
   })
 
-  it("ends a refresh at the session's absolute lifetime", () => {
-    const data = { expiresAt: new Date(ABSOLUTE_END.getTime() + MILLISECONDS_PER_SECOND), updatedAt: CREATED_AT }
-
-    expect(capSessionExpiry({ data, session: { createdAt: CREATED_AT } })).toStrictEqual({ expiresAt: ABSOLUTE_END, updatedAt: CREATED_AT })
+  it("waits for a signed-out visitor only where the page expects a sign-in", () => {
+    expect(awaitsConfirmation({ awaitsSignIn: true, state: { data: null, dataUpdatedAt } })).toBe(true)
+    expect(awaitsConfirmation({ awaitsSignIn: false, state: { data: null, dataUpdatedAt } })).toBe(false)
   })
 
-  it.each([
-    { data: { country: "PL" }, session: { createdAt: CREATED_AT }, when: "an update that sets no expiry" },
-    { data: { expiresAt: ABSOLUTE_END }, session: undefined, when: "an update outside a request that holds the session" },
-  ])("leaves $when unchanged", ({ data, session }) => {
-    expect(capSessionExpiry({ data, session })).toBe(data)
+  it("does not wait before the session is known", () => {
+    expect(awaitsConfirmation({ awaitsSignIn: true, state: { data: undefined, dataUpdatedAt: 0 } })).toBe(false)
   })
 })

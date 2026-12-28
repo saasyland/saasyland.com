@@ -1,12 +1,12 @@
 {
   "metadata": {
-    "title": "Blog",
+    "title": "Blog: notas sobre crear SaaS con agentes de IA",
     "description": "Notas de la construcción de SaaSy Land: qué cambió, por qué cambió y cuánto costó, sobre stacks SaaS, agentes de programación con IA, pagos y pruebas."
   },
+  "name": "Blog",
   "index": {
     "title": "Notas sobre la construcción",
     "description": "Qué cambió, por qué cambió y cuánto costó. Escrito mientras se construye el producto que vende este sitio, así que cada artículo describe código que ya se ha lanzado y dice con claridad lo que aún está en camino.",
-    "metaTitle": "Blog: notas sobre crear SaaS con agentes de IA",
     "empty": "Aún no se ha publicado nada.",
     "feed": "Feed RSS",
     "featured": "Destacadas",
@@ -42,31 +42,24 @@
     "indexCount": "{shown, number} de {total, number}",
     "showing": "Mostrando {shown, number} de {total, number}",
     "loadMore": "Cargar más entradas",
-    "pageTitle": "Entradas anteriores del blog, página {page, number}",
     "pageHeading": "Todas las entradas, página {page, number}",
     "pageLead": "Página {page, number} de {pages, number} del archivo, de la más reciente a la más antigua: {total, plural, one {# entrada} other {# entradas}} en total.",
-    "pageDescription": "Página {page, number} de {pages, number} del archivo del blog, de la más reciente a la más antigua: {total, plural, one {# entrada} other {# entradas}} sobre crear SaaS con TypeScript, Cloudflare y agentes de IA.",
     "pagination": "Páginas del archivo",
     "pageOf": "Página {page, number} de {pages, number}",
     "newer": "Entradas más recientes",
     "older": "Entradas anteriores"
   },
   "author": {
-    "label": "Autor",
-    "metaTitle": "{name}: artículos y perfil",
     "writtenBy": "Escrito por",
     "profiles": {
       "github": "{name} en GitHub",
       "linkedin": "{name} en LinkedIn"
-    },
-    "posts": "Artículos de {name}",
-    "disclaimer": "Las opiniones expresadas aquí son solo mías."
+    }
   },
   "authors": {
     "piotr-borowiecki": {
       "role": "Fundador de SaaSy Land · Ingeniero de software full-stack",
-      "bio": "Piotr es ingeniero de software full-stack, trabaja en sistemas de pagos (ISO 20022) y es el fundador de SaaSy Land, donde desarrolla el kit de inicio y escribe sobre cómo llevar un SaaS a producción con TypeScript, React y Cloudflare. BSc (Hons) en Informática, Universidad de Durham.",
-      "description": "Piotr J. Borowiecki, fundador de SaaSy Land e ingeniero full-stack, escribe sobre cómo llevar un SaaS a producción con TypeScript, React y Cloudflare."
+      "bio": "Piotr es ingeniero de software full-stack, trabaja en sistemas de pagos (ISO 20022) y es el fundador de SaaSy Land, donde desarrolla el kit de inicio y escribe sobre cómo llevar un SaaS a producción con TypeScript, React y Cloudflare. BSc (Hons) en Informática, Universidad de Durham."
     }
   },
   "post": {

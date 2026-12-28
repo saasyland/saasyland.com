@@ -1,3 +1,4 @@
+import type { Remotion } from "../remotion.types"
 import { Easing, interpolate } from "remotion"
 
 import { CLAMP, EASE, FPS, TOUR_DURATION } from "../timing"
@@ -6,8 +7,6 @@ import { sidebarRowCenter } from "./app-tour-navigation"
 const at = (seconds: number) => Math.round(seconds * FPS)
 
 export const SCENE = { DASHBOARD: "dashboard", ORDERS: "orders", USERS: "users" } as const
-
-export type Scene = (typeof SCENE)[keyof typeof SCENE]
 
 export const SCENE_PAGE = {
   [SCENE.DASHBOARD]: "navigation.auth.admin.dashboard",
@@ -92,7 +91,7 @@ const PATH_X = PATH.map(({ x }) => x)
 const PATH_Y = PATH.map(({ y }) => y)
 const PATH_OPTIONS = { easing: Easing.bezier(0.45, 0, 0.2, 1), ...CLAMP }
 
-export const sceneAt = (frame: number): Scene => {
+export const sceneAt = (frame: number): Remotion["scene"] => {
   if (frame < CUT.USERS || frame >= CUT.RETURN) {
     return SCENE.DASHBOARD
   }
@@ -100,7 +99,7 @@ export const sceneAt = (frame: number): Scene => {
   return frame < CUT.ORDERS ? SCENE.USERS : SCENE.ORDERS
 }
 
-export const scenePresence = ({ frame, scene }: Readonly<{ frame: number; scene: Scene }>): number =>
+export const scenePresence = ({ frame, scene }: Readonly<{ frame: number; scene: Remotion["scene"] }>): number =>
   Math.max(
     ...SCENE_WINDOWS[scene].map(({ end, start }) =>
       Math.min(

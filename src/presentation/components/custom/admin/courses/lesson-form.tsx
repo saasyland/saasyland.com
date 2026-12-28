@@ -4,11 +4,11 @@ import { useTranslations } from "use-intl/react"
 
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
-import { LESSON_ACCESS_LEVELS, LESSON_FORMAT, LESSON_SLUG_FIELD, LESSON_STATUSES } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 
-import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
-import { useEditorLesson } from "~/src/hooks/use-editor-lesson"
-import { useLessonForm } from "~/src/hooks/use-lesson-form"
+import { useCourseAccessNames } from "~/src/hooks/courses/use-course-access-names"
+import { useEditorLesson } from "~/src/hooks/courses/use-editor-lesson"
+import { useLessonForm } from "~/src/hooks/courses/use-lesson-form"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
@@ -51,8 +51,8 @@ export const LessonForm = (): JSX.Element => {
 
             <form.Field name="slug">
               {(field) => (
-                <LocalizedTextField className="font-mono" field={field} id={LESSON_SLUG_FIELD.controlId} label={t("lesson.slug")}>
-                  <CourseFieldError field={field} fieldId={LESSON_SLUG_FIELD.controlId} />
+                <LocalizedTextField className="font-mono" field={field} id={LESSON.SLUG_FIELD.controlId} label={t("lesson.slug")}>
+                  <CourseFieldError field={field} fieldId={LESSON.SLUG_FIELD.controlId} />
                 </LocalizedTextField>
               )}
             </form.Field>
@@ -61,25 +61,24 @@ export const LessonForm = (): JSX.Element => {
               <form.Field name="access">
                 {(field) => (
                   <OptionField
+                    field={field}
                     label={t("lesson.access")}
-                    onChange={field.handleChange}
-                    options={LESSON_ACCESS_LEVELS}
-                    value={field.state.value}
-                  >
-                    {(access) => t(`lesson.accessLevels.${access}`, { holders })}
-                  </OptionField>
+                    options={LESSON.ACCESS_LEVELS.map((id) => ({ id, label: t(`lesson.accessLevels.${id}`, { holders }) }))}
+                  />
                 )}
               </form.Field>
               <form.Field name="status">
                 {(field) => (
-                  <OptionField label={t("lesson.status")} onChange={field.handleChange} options={LESSON_STATUSES} value={field.state.value}>
-                    {(status) => t(`lesson.statuses.${status}`)}
-                  </OptionField>
+                  <OptionField
+                    field={field}
+                    label={t("lesson.status")}
+                    options={LESSON.STATUSES.map((id) => ({ id, label: t(`lesson.statuses.${id}`) }))}
+                  />
                 )}
               </form.Field>
             </div>
 
-            {lesson.format === LESSON_FORMAT.VIDEO && <LessonFormKeyMoments form={form} locale={languages.locale} />}
+            {lesson.format === LESSON.FORMAT.VIDEO && <LessonFormKeyMoments form={form} locale={languages.locale} />}
           </FieldGroup>
         </CardContent>
         <CardFooter className="justify-end">

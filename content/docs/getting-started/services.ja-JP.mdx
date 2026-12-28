@@ -24,7 +24,7 @@ metaDescription: "Cloudflare、GitHub、Google、Resend、Polar。コードの�
 
 | サービス   | 設定するもの                                                                                    | 値の置き場所                                    | 説明                                                                                 |
 | ---------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Cloudflare | ドメインのあるアカウントと、D1 データベース、KV 名前空間、R2 バケット                           | `cloudflare.config.ts` の ID                    | [プレビューをデプロイする](/docs/getting-started/deploy-preview#provision-resources) |
+| Cloudflare | ドメインのあるアカウントと、D1 データベース、KV 名前空間、R2 バケット                           | `WORKERS.RESOURCES` の ID                       | [プレビューをデプロイする](/docs/getting-started/deploy-preview#provision-resources) |
 | Polar      | デプロイ先のホストへの Webhook と、チェックアウトの埋め込みを許可するリストへのそのホストの追加 | `POLAR_WEBHOOK_SECRET`                          | [Polar の設定](/docs/getting-started/polar-setup#webhook)                            |
 | GitHub     | Cloudflare の API トークンを持つ環境 `Preview` と `Production`                                  | `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID` | [デプロイとリリース](/docs/testing/deployments#deployments)                          |
 | GitHub     | マージキューと必須チェックを備えた `main` のルールセット                                        | リポジトリの設定                                | [CI とマージキュー](/docs/testing/ci)                                                |
@@ -45,7 +45,7 @@ metaDescription: "Cloudflare、GitHub、Google、Resend、Polar。コードの�
 
 1. `src/presentation/branding/index.ts` でドメインと名前を設定します（[自分のブランドに変更する](/docs/getting-started/rebrand)）。以降の手順で登録するアドレスはここから作られます。
 2. `.env.example` を `.env.<environment>` にコピーし、`AUTH_SECRET` を記入します。
-3. Cloudflare のリソースを作成し、その ID を `cloudflare.config.ts` に書き込みます。
+3. Cloudflare のリソースを作成し、その ID を `src/integrations/cloudflare-workers/workers.constants.ts` の `WORKERS.RESOURCES` に書き込みます。
 4. Resend で送信ドメインを確認します。
 5. `auth:setup` でサインイン用のクライアントを作成します（[サインインプロバイダーを設定する](/docs/guides/sign-in-providers)）。
 6. Polar を設定し、成功するまで `bun run polar:verify:<environment>` を実行します。

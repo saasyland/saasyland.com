@@ -1,5 +1,7 @@
 import { type FrameLocator, type Locator, type Page, expect } from "@playwright/test"
 
+import type { User } from "~/src/modules/user/user.types"
+
 import { checkoutOverlayFrame } from "~/e2e/fixtures/polar-checkout"
 import { APP_NAME } from "~/src/presentation/branding"
 
@@ -24,7 +26,7 @@ export class PolarCheckoutPage {
     this.page = page
   }
 
-  public async pay({ email, name }: { readonly email: string; readonly name: string }): Promise<void> {
+  public async pay({ email, name }: Pick<User["select"], "email" | "name">): Promise<void> {
     const card = this.checkout.locator('iframe[title="Secure payment input frame"]:not([aria-hidden="true"])').contentFrame()
 
     await expect(this.checkout.getByRole("textbox", { name: "Email" })).toHaveValue(email)

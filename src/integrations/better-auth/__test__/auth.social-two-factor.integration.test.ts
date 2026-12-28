@@ -1,7 +1,6 @@
 import { env } from "cloudflare:workers"
 
 import { describe, expect, it } from "vite-plus/test"
-import * as zod from "zod"
 
 import {
   browserHeaders,
@@ -10,13 +9,15 @@ import {
   promoteToAdmin,
   signUpAndVerify,
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
-import { AUTH_PROVIDER, TWO_FACTOR_CHALLENGE } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { oauthCallbackPath } from "~/src/integrations/better-auth/auth.oauth"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 import { twoFactor } from "~/src/modules/two-factor/two-factor.schema"
+import type { User } from "~/src/modules/user/user.types"
 
 import { flushWaitUntil } from "~/src/lib/testing/mocks/cloudflare"
 
@@ -29,11 +30,6 @@ import { ROUTES } from "~/src/routes"
 
 const CALLBACK_URL = `/pl-PL${ROUTES.AUTH.CALLBACK}?redirect=${encodeURIComponent(ROUTES.ADMIN.INDEX)}`
 const VERIFY_TOTP = "/two-factor/verify-totp"
-const GITHUB_ID_BASE = Date.now()
-
-let githubIds = 0
-
-const startedSchema = zod.object({ url: zod.url() })
 
 const cookieJar = ({
   headers,
@@ -44,9 +40,9 @@ const cookieJar = ({
 }): Map<string, string> => {
   for (const cookie of headers.getSetCookie()) {
     const [pair = "", ...attributes] = cookie.split(";")
-    const [name = "", value = ""] = pair.split("=", 2)
+    const [name = "", value] = pair.split("=", 2)
 
-    const expired = value === "" || attributes.some((attribute) => attribute.trim().toLowerCase() === "max-age=0")
+    const expired = !value || attributes.some((attribute) => attribute.trim().toLowerCase() === "max-age=0")
     if (expired) {
       jar.delete(name)
     } else {
@@ -65,21 +61,27 @@ const turnOnTwoFactor = async (userId: string): Promise<void> => {
   await promoteToAdmin({ userId })
 }
 
-const signInWithGitHub = async ({ callbackURL = CALLBACK_URL, email }: { readonly callbackURL?: string; readonly email: string }) => {
+const signInWithGitHub = async ({
+  callbackURL = CALLBACK_URL,
+  email,
+}: {
+  readonly callbackURL?: string
+  readonly email: User["select"]["email"]
+}) => {
   const started = await auth.handler(
     postJson({
-      body: { callbackURL, provider: AUTH_PROVIDER.GITHUB },
+      body: { callbackURL, provider: AUTH.PROVIDER.GITHUB },
       pathname: `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_SOCIAL}`,
     }),
   )
-  const state = new URL(startedSchema.parse(await started.json()).url).searchParams.get("state") ?? ""
+  const state = new URL(testingZodSchemas.startedSignIn.parse(await started.json()).url).searchParams.get("state") ?? ""
   const jar = cookieJar({ headers: started.headers })
-  githubIds += 1
-  const code = githubTestCode({ email, id: GITHUB_ID_BASE + githubIds, name: "Octo Admin" })
+  const [id = 0] = crypto.getRandomValues(new Uint32Array(1))
+  const code = githubTestCode({ email, id, name: "Octo Admin" })
   const query = new URLSearchParams({ code, state })
   const headers = browserHeaders({ cookie: cookieHeader(jar) })
   const callback = await auth.handler(
-    browserRequest({ init: { headers }, pathname: `${oauthCallbackPath(AUTH_PROVIDER.GITHUB)}?${query}` }),
+    browserRequest({ init: { headers }, pathname: `${oauthCallbackPath(AUTH.PROVIDER.GITHUB)}?${query}` }),
   )
   await flushWaitUntil()
 
@@ -96,10 +98,10 @@ describe("two-factor authentication on GitHub and Google sign-in", () => {
 
     const { callback, jar } = await signInWithGitHub({ email: account.email })
 
-    expect(callback.status).toBe(HTTP_STATUS.FOUND)
+    expect(callback.status).toBe(HTTP.STATUS.FOUND)
     expect(callback.headers.get("location")).toBe(`/pl-PL${ROUTES.AUTH.TWO_FACTOR}?redirect=${encodeURIComponent(ROUTES.ADMIN.INDEX)}`)
     expect([...jar.keys()].filter((name) => name.includes("session"))).toStrictEqual([])
-    expect(jar.has(`${APP_SLUG}.${TWO_FACTOR_CHALLENGE.COOKIE}`)).toBe(true)
+    expect(jar.has(`${APP_SLUG}.${AUTH.TWO_FACTOR_CHALLENGE.COOKIE}`)).toBe(true)
     await expect(sessionOf(jar)).resolves.toBeNull()
 
     const verified = await auth.handler(
@@ -110,7 +112,7 @@ describe("two-factor authentication on GitHub and Google sign-in", () => {
       }),
     )
 
-    expect(verified.status).toBe(HTTP_STATUS.OK)
+    expect(verified.status).toBe(HTTP.STATUS.OK)
     await expect(sessionOf(cookieJar({ headers: verified.headers, jar }))).resolves.toMatchObject({ user: { id: userId } })
   })
 
@@ -132,7 +134,7 @@ describe("two-factor authentication on GitHub and Google sign-in", () => {
       postJson({ body: { code: "000000" }, browser: { cookie: cookieHeader(jar) }, pathname: `${ROUTES.API.AUTH.BASE}${VERIFY_TOTP}` }),
     )
 
-    expect(refused.status).toBe(HTTP_STATUS.UNAUTHORIZED)
+    expect(refused.status).toBe(HTTP.STATUS.UNAUTHORIZED)
     await expect(sessionOf(cookieJar({ headers: refused.headers, jar }))).resolves.toBeNull()
   })
 
@@ -150,13 +152,13 @@ describe("two-factor authentication on GitHub and Google sign-in", () => {
       postJson({
         body: {
           idToken: { token: "any-token" },
-          provider: AUTH_PROVIDER.GOOGLE,
+          provider: AUTH.PROVIDER.GOOGLE,
         },
         pathname: `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_SOCIAL}`,
       }),
     )
 
-    expect(refused.status).toBe(HTTP_STATUS.NOT_FOUND)
+    expect(refused.status).toBe(HTTP.STATUS.NOT_FOUND)
     await expect(refused.json()).resolves.toMatchObject({ code: "ID_TOKEN_NOT_SUPPORTED" })
   })
 })

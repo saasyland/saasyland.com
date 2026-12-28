@@ -3,11 +3,13 @@ import { Outlet, createRootRouteWithContext } from "@tanstack/react-router"
 import { AriaProvider } from "~/src/providers/aria-provider"
 import { ThemeProvider } from "~/src/providers/theme-provider"
 
-import { ROOT_NAMESPACES, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import type { Router } from "~/src/integrations/tanstack-router/router.types"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
+import { pageNamespaces, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 
-import { SITE_ICON_LINKS } from "~/src/modules/_core/constants/seo"
+import { SITE_ICONS } from "~/src/modules/_core/constants/site-icons"
 
+import { attemptAsync } from "~/src/lib/errors/result"
 import { fontPreloads } from "~/src/lib/seo/font-preloads"
 import { documentRobots } from "~/src/lib/seo/seo"
 
@@ -18,8 +20,6 @@ import { OfflineBanner } from "~/src/presentation/components/custom/document/off
 import { RootDocument } from "~/src/presentation/components/custom/document/root-document"
 
 import globalsCss from "~/src/presentation/styles/globals.css?url"
-
-import type { RouterContext } from "~/src/router"
 
 const VIEWPORT_META = { content: "width=device-width, initial-scale=1", name: "viewport" }
 
@@ -34,19 +34,26 @@ const RootComponent = () => (
   </AriaProvider>
 )
 
-export const Route = createRootRouteWithContext<RouterContext>()({
-  beforeLoad: ({ context }) =>
-    preloadNamespaces({ locale: getCurrentLocale(), namespaces: ROOT_NAMESPACES, queryClient: context.queryClient }),
+export const Route = createRootRouteWithContext<Router["context"]>()({
+  beforeLoad: ({ context, matches }) => {
+    void attemptAsync(() =>
+      preloadNamespaces({ locale: getCurrentLocale(), namespaces: pageNamespaces(matches), queryClient: context.queryClient }),
+    )
+  },
 
   component: RootComponent,
 
-  head: ({ matches }) => ({
-    links: [{ href: globalsCss, rel: "stylesheet" }, ...fontPreloads(getCurrentLocale()), ...SITE_ICON_LINKS],
-    meta: [
-      VIEWPORT_META,
-      { content: documentRobots({ mode: import.meta.env.MODE, pathnames: matches.map(({ pathname }) => pathname) }), name: "robots" },
-    ],
-  }),
+  head: async ({ match, matches }) => {
+    await preloadNamespaces({ locale: getCurrentLocale(), namespaces: pageNamespaces(matches), queryClient: match.context.queryClient })
+
+    return {
+      links: [{ href: globalsCss, rel: "stylesheet" }, ...fontPreloads(getCurrentLocale()), ...SITE_ICONS.LINKS],
+      meta: [
+        VIEWPORT_META,
+        { content: documentRobots({ mode: import.meta.env.MODE, pathnames: matches.map(({ pathname }) => pathname) }), name: "robots" },
+      ],
+    }
+  },
 
   shellComponent: RootDocument,
 })

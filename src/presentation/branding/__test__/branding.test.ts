@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs"
-import { expect, it } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
 import { APP_DOMAIN, APP_GITHUB_URL, APP_URL, CONTACT_EMAIL } from "~/src/presentation/branding"
 
@@ -17,14 +17,16 @@ const GITHUB_URL = /https:\/\/github\.com\/[^\s)]+/gu
 const matches = ({ file, pattern }: { readonly file: string; readonly pattern: RegExp }): string[] =>
   Array.from(readFileSync(file, "utf8").matchAll(pattern), ([match]) => match)
 
-it("derives the application URL from the application domain", () => {
-  expect(APP_URL).toBe(`https://${APP_DOMAIN}`)
-})
+describe("the application URL", () => {
+  it("derives the application URL from the application domain", () => {
+    expect(APP_URL).toBe(`https://${APP_DOMAIN}`)
+  })
 
-it.each(FILES_WITH_CONTACT)("names CONTACT_EMAIL as the contact in %s", (file) => {
-  expect(new Set(matches({ file, pattern: EMAIL_ADDRESS }))).toStrictEqual(new Set([CONTACT_EMAIL]))
-})
+  it.each(FILES_WITH_CONTACT)("names CONTACT_EMAIL as the contact in %s", (file) => {
+    expect(new Set(matches({ file, pattern: EMAIL_ADDRESS }))).toStrictEqual(new Set([CONTACT_EMAIL]))
+  })
 
-it.each(FILES_WITH_REPOSITORY_LINKS)("links %s to APP_GITHUB_URL", (file) => {
-  expect(matches({ file, pattern: GITHUB_URL }).filter((url) => !url.startsWith(`${APP_GITHUB_URL}/`))).toStrictEqual([])
+  it.each(FILES_WITH_REPOSITORY_LINKS)("links %s to APP_GITHUB_URL", (file) => {
+    expect(matches({ file, pattern: GITHUB_URL }).filter((url) => !url.startsWith(`${APP_GITHUB_URL}/`))).toStrictEqual([])
+  })
 })

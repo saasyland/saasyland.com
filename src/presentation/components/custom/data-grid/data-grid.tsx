@@ -1,8 +1,8 @@
 import { type JSX, useState } from "react"
 
-import type { DataGridOptions, DataGridRow } from "~/src/integrations/tanstack-table/table.types"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
-import { useDataGrid } from "~/src/hooks/use-data-grid"
+import { useDataGrid } from "~/src/hooks/data-grid/use-data-grid"
 
 import { DataGridEmpty } from "~/src/presentation/components/custom/data-grid/data-grid-empty"
 import { DataGridPagination } from "~/src/presentation/components/custom/data-grid/data-grid-pagination"
@@ -10,11 +10,11 @@ import { DataGridSelection } from "~/src/presentation/components/custom/data-gri
 import { DataGridTable } from "~/src/presentation/components/custom/data-grid/data-grid-table"
 import { DataGridToolbar } from "~/src/presentation/components/custom/data-grid/data-grid-toolbar"
 
-export interface DataGridProps<TData extends DataGridRow> extends DataGridOptions<TData> {
+interface DataGridProps<TData extends Table["row"]> extends Readonly<Table<TData>["options"]> {
   readonly isCompact?: boolean
 }
 
-export const DataGrid = <TData extends DataGridRow>(props: DataGridProps<TData>): JSX.Element => {
+export const DataGrid = <TData extends Table["row"]>(props: DataGridProps<TData>): JSX.Element => {
   const { isCompact = false } = props
   const [announcement, setAnnouncement] = useState("")
   const [width, setWidth] = useState(0)

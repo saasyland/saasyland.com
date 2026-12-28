@@ -1,7 +1,7 @@
 import { API_ENDPOINT, API_ERROR, API_HEADER, API_ROUTE, HTTP_METHOD, JSON_MEDIA_TYPE, readApiResponse } from "@saasyland/stack/api"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
-import { CONTENT_LENGTH_HEADER, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
 import {
   STUDIO,
   STUDIO_ACTIVATION,
@@ -12,18 +12,14 @@ import {
   signedHeaders,
 } from "~/src/modules/license/__test__/fixtures/license-api"
 import { licenseApiHandlers } from "~/src/modules/license/license.api"
-import { LICENSE_API_BODY_MAX_BYTES } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
-const PAST_THE_BODY_LIMIT = LICENSE_API_BODY_MAX_BYTES + 1
+const PAST_THE_BODY_LIMIT = LICENSE.API.BODY_MAX_BYTES + 1
 
 const paddedActivation = (bytes: number): string => JSON.stringify(STUDIO_ACTIVATION.body).padEnd(bytes, " ")
 
 const activationOf = ({ body, headers }: { readonly body: string; readonly headers: Record<string, string> }): Request =>
   rawRequest({ init: { body, headers, method: HTTP_METHOD.POST }, route: API_ROUTE.ACTIVATIONS })
-
-afterEach(() => {
-  vi.restoreAllMocks()
-})
 
 describe("the size of a request body", () => {
   it("refuses a body that declares more bytes than the limit, without reading it or asking Polar", async () => {
@@ -32,7 +28,7 @@ describe("the size of a request body", () => {
     const body = paddedActivation(PAST_THE_BODY_LIMIT)
     const request = activationOf({
       body,
-      headers: { ...signedHeaders({ key, machine: STUDIO }), [CONTENT_LENGTH_HEADER]: String(body.length) },
+      headers: { ...signedHeaders({ key, machine: STUDIO }), [HTTP.HEADER.CONTENT_LENGTH]: String(body.length) },
     })
 
     const { result } = await exchange({ endpoint: API_ENDPOINT.ACTIVATE, handler: licenseApiHandlers.activate, request })
@@ -50,7 +46,7 @@ describe("the size of a request body", () => {
 
     const { result } = await exchange({ endpoint: API_ENDPOINT.ACTIVATE, handler: licenseApiHandlers.activate, request })
 
-    expect(request.headers.has(CONTENT_LENGTH_HEADER)).toBe(false)
+    expect(request.headers.has(HTTP.HEADER.CONTENT_LENGTH)).toBe(false)
 
     expectInvalid({ paths: ["body"], result })
 
@@ -59,15 +55,15 @@ describe("the size of a request body", () => {
 
   it("reads a body of exactly the limit", async () => {
     const { key } = await buy()
-    const body = paddedActivation(LICENSE_API_BODY_MAX_BYTES)
+    const body = paddedActivation(LICENSE.API.BODY_MAX_BYTES)
     const request = activationOf({
       body,
-      headers: { ...signedHeaders({ key, machine: STUDIO }), [CONTENT_LENGTH_HEADER]: String(body.length) },
+      headers: { ...signedHeaders({ key, machine: STUDIO }), [HTTP.HEADER.CONTENT_LENGTH]: String(body.length) },
     })
 
     const { result } = await exchange({ endpoint: API_ENDPOINT.ACTIVATE, handler: licenseApiHandlers.activate, request })
 
-    expect(result).toMatchObject({ status: HTTP_STATUS.CREATED, success: true })
+    expect(result).toMatchObject({ status: HTTP.STATUS.CREATED, success: true })
   })
 })
 

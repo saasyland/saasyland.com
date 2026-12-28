@@ -2,24 +2,15 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
-import {
-  ORGANIZATION_ID,
-  SCHEMA_APPLICATION_CATEGORY,
-  SCHEMA_AVAILABILITY,
-  SCHEMA_CONTEXT,
-  SCHEMA_ITEM_CONDITION,
-  SCHEMA_RETURN_POLICY,
-  SOCIAL_IMAGE,
-} from "~/src/modules/_core/constants/seo"
-import { LICENSE_TIERS, TIER_PRICE_SLOT } from "~/src/modules/license/license.constants"
+import { CLI } from "~/src/modules/_core/constants/cli"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+import { REFUND_TERMS } from "~/src/modules/_core/constants/refund-terms"
+import { SEO } from "~/src/modules/_core/constants/seo"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
-import { useTierPrices } from "~/src/hooks/use-tier-prices"
-
-import { CLI_GENERATION_VALUES } from "~/src/data/cli"
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-import { REFUND_TERMS } from "~/src/data/refunds"
+import { useTierPrices } from "~/src/hooks/license/use-tier-prices"
 
 import { absoluteUrl, localizedUrl } from "~/src/lib/seo/seo"
 
@@ -35,23 +26,23 @@ export const TierStructuredData = (): JSX.Element => {
   const home = localizedUrl({ baseUrl: APP_URL, locale, pathname: ROUTES.HOME })
   const returnPolicy = `${home}#return-policy`
   const organization = {
-    "@id": ORGANIZATION_ID,
+    "@id": SEO.NODE_ID.ORGANIZATION,
     "@type": "Organization",
     hasMerchantReturnPolicy: {
       "@id": returnPolicy,
       "@type": "MerchantReturnPolicy",
-      itemCondition: SCHEMA_ITEM_CONDITION.NEW,
+      itemCondition: SEO.SCHEMA.ITEM_CONDITION.NEW,
       merchantReturnDays: REFUND_TERMS.WITHDRAWAL_DAYS,
       merchantReturnLink: localizedUrl({ baseUrl: APP_URL, locale, pathname: ROUTES.REFUNDS }),
-      refundType: SCHEMA_RETURN_POLICY.FULL_REFUND,
-      returnFees: SCHEMA_RETURN_POLICY.FREE_RETURN,
-      returnPolicyCategory: SCHEMA_RETURN_POLICY.FINITE_RETURN_WINDOW,
+      refundType: SEO.SCHEMA.RETURN_POLICY.FULL_REFUND,
+      returnFees: SEO.SCHEMA.RETURN_POLICY.FREE_RETURN,
+      returnPolicyCategory: SEO.SCHEMA.RETURN_POLICY.FINITE_RETURN_WINDOW,
     },
     name: APP_NAME,
     url: APP_URL,
   }
 
-  const products = LICENSE_TIERS.map((tier) => {
+  const products = LICENSE.TIERS.map((tier) => {
     const amounts = prices?.tiers[tier]
     const tierName = t(`tiers.${tier}.name`)
 
@@ -59,18 +50,18 @@ export const TierStructuredData = (): JSX.Element => {
       "@id": `${home}#${tier}`,
       "@type": "Product",
       brand: { "@type": "Brand", name: APP_NAME },
-      description: t(`tiers.${tier}.tagline`, CLI_GENERATION_VALUES),
-      image: absoluteUrl({ baseUrl: APP_URL, path: SOCIAL_IMAGE.SITE_PATH }),
+      description: t(`tiers.${tier}.tagline`, CLI.GENERATION_VALUES),
+      image: absoluteUrl({ baseUrl: APP_URL, path: SEO.SOCIAL_IMAGE.SITE_PATH }),
       name: `${APP_NAME} ${tierName}`,
       offers: {
         "@type": "Offer",
-        availability: SCHEMA_AVAILABILITY.IN_STOCK,
+        availability: SEO.SCHEMA.AVAILABILITY.IN_STOCK,
         hasMerchantReturnPolicy: { "@id": returnPolicy },
-        itemCondition: SCHEMA_ITEM_CONDITION.NEW,
+        itemCondition: SEO.SCHEMA.ITEM_CONDITION.NEW,
         price: amounts?.regular,
         priceCurrency: amounts && prices.currency,
-        seller: { "@id": ORGANIZATION_ID },
-        url: `${home}#${MARKETING_SECTION_IDS.PRICING}`,
+        seller: { "@id": SEO.NODE_ID.ORGANIZATION },
+        url: `${home}#${ELEMENT_IDS.MARKETING_SECTION.PRICING}`,
       },
       sku: tier,
     }
@@ -79,10 +70,10 @@ export const TierStructuredData = (): JSX.Element => {
   const application = {
     "@id": `${home}#application`,
     "@type": "SoftwareApplication",
-    applicationCategory: SCHEMA_APPLICATION_CATEGORY.DEVELOPER,
-    image: absoluteUrl({ baseUrl: APP_URL, path: SOCIAL_IMAGE.SITE_PATH }),
+    applicationCategory: SEO.SCHEMA.APPLICATION_CATEGORY.DEVELOPER,
+    image: absoluteUrl({ baseUrl: APP_URL, path: SEO.SOCIAL_IMAGE.SITE_PATH }),
     name: APP_NAME,
-    offers: LICENSE_TIERS.map((tier) => {
+    offers: LICENSE.TIERS.map((tier) => {
       const amounts = prices?.tiers[tier]
 
       return {
@@ -92,18 +83,18 @@ export const TierStructuredData = (): JSX.Element => {
         price: amounts?.regular,
         priceCurrency: amounts && prices.currency,
         sku: tier,
-        url: `${home}#${MARKETING_SECTION_IDS.PRICING}`,
+        url: `${home}#${ELEMENT_IDS.MARKETING_SECTION.PRICING}`,
       }
     }),
-    publisher: { "@id": ORGANIZATION_ID },
+    publisher: { "@id": SEO.NODE_ID.ORGANIZATION },
     url: home,
   }
 
   return (
     <StructuredData
-      data={{ "@context": SCHEMA_CONTEXT, "@graph": [organization, ...products, application] }}
+      data={{ "@context": SEO.SCHEMA.CONTEXT, "@graph": [organization, ...products, application] }}
       suppressHydrationWarning
-      {...{ [TIER_PRICE_SLOT.OFFERS]: "" }}
+      {...{ [LICENSE.TIER_PRICE_SLOT.OFFERS]: "" }}
     />
   )
 }

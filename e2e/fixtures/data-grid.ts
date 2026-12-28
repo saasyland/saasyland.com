@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test"
 
-import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 
 import { expect } from "~/e2e/fixtures/test"
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
@@ -68,7 +68,7 @@ export const showLargestPage = async (grid: Locator): Promise<void> => {
   await rowsPerPage(grid).click()
   await grid
     .page()
-    .getByRole("option", { exact: true, name: String(MAX_PAGE_SIZE) })
+    .getByRole("option", { exact: true, name: String(PAGINATION.PAGE_SIZE.MAX) })
     .click()
   await expect(grid.getByRole("table")).toHaveAttribute("aria-busy", "false")
 }

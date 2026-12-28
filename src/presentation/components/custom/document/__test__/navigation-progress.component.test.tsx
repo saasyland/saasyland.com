@@ -2,7 +2,7 @@ import { createRootRoute, createRoute } from "@tanstack/react-router"
 import { act, screen } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { createTestRouter, renderWithRouter } from "~/src/lib/testing/lib/render"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { NavigationProgress } from "~/src/presentation/components/custom/document/navigation-progress"
 

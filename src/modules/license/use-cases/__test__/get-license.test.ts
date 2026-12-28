@@ -2,8 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
+import type { License } from "~/src/modules/license/license.types"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import { user } from "~/src/modules/user/user.schema"
 
@@ -12,8 +13,8 @@ const OTHER_ID = "018f2b9c-0000-7000-8000-000000000004"
 
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
-const holdLicense = ({ key, userId }: { readonly key: string; readonly userId: string }) =>
-  db.insert(license).values({ id: crypto.randomUUID(), key, polarCustomerId: `cus_${key}`, tier: LICENSE_TIER.CORE, userId })
+const holdLicense = ({ key, userId }: Pick<License["insert"], "key" | "userId">) =>
+  db.insert(license).values({ id: crypto.randomUUID(), key, polarCustomerId: `cus_${key}`, tier: LICENSE.TIER.CORE, userId })
 
 beforeEach(async () => {
   await db.delete(license)
@@ -25,7 +26,7 @@ beforeEach(async () => {
   await holdLicense({ key: "SAASY-OTHER", userId: OTHER_ID })
 })
 
-describe("get-license", () => {
+describe(getLicense, () => {
   it("returns the account's own licence, not another account's", async () => {
     await holdLicense({ key: "SAASY-1234", userId: BUYER_ID })
 

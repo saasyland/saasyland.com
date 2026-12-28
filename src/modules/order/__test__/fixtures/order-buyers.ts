@@ -1,6 +1,7 @@
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
+import { TESTING } from "~/src/modules/_core/constants/testing"
 import { orderRow } from "~/src/modules/order/__test__/fixtures/order"
 
 export const ADMIN_ID = "01900000-0000-7000-8000-000000000041"
@@ -12,14 +13,14 @@ export const LAUNCH_DISCOUNT = { code: "LAUNCH", id: "00000000-0000-4000-8000-00
 export const PARTNER_DISCOUNT = { id: "00000000-0000-4000-8000-0000000000d2", name: "Partner" } as const
 
 export const ORDER_USERS = [
-  { email: "admin@example.test", id: ADMIN_ID, name: "Admin", role: ROLE_CODES.ADMIN },
+  { email: "admin@example.test", id: ADMIN_ID, name: "Admin", role: AUTH.ROLE.ADMIN },
   {
     createdAt: new Date("2026-01-05T08:00:00.000Z"),
     email: "ada@example.test",
     emailVerified: true,
     id: BUYER_ID,
     name: "Ada Buyer",
-    role: ROLE_CODES.CUSTOMER,
+    role: AUTH.ROLE.CUSTOMER,
   },
   {
     createdAt: new Date("2026-03-05T08:00:00.000Z"),
@@ -27,7 +28,7 @@ export const ORDER_USERS = [
     emailVerified: false,
     id: OTHER_BUYER_ID,
     name: "Grace Buyer",
-    role: ROLE_CODES.CUSTOMER,
+    role: AUTH.ROLE.CUSTOMER,
   },
 ]
 
@@ -48,7 +49,7 @@ export const PAID_CORE = orderRow({
 
 export const PARTLY_REFUNDED_AGENCY = orderRow({
   billingCountry: "FR",
-  currency: "eur",
+  currency: TESTING.POLAR_CURRENCY.EURO,
   customerId: "cus_ada",
   description: "Agency",
   discountAmount: 0,
@@ -56,7 +57,7 @@ export const PARTLY_REFUNDED_AGENCY = orderRow({
   placedAt: new Date("2026-10-01T09:00:00.000Z"),
   productId: AGENCY_PRODUCT_ID,
   refundedAmount: 20_000,
-  status: POLAR_ORDER_STATUS.PARTIALLY_REFUNDED,
+  status: POLAR.ORDER_STATUS.PARTIALLY_REFUNDED,
   totalAmount: 71_920,
   userId: BUYER_ID,
 })
@@ -67,7 +68,7 @@ export const PENDING_CORE = orderRow({
   id: "ord_pending_core",
   placedAt: new Date("2026-11-18T09:00:00.000Z"),
   productId: CORE_PRODUCT_ID,
-  status: POLAR_ORDER_STATUS.PENDING,
+  status: POLAR.ORDER_STATUS.PENDING,
   totalAmount: 19_900,
   userId: OTHER_BUYER_ID,
 })
@@ -83,7 +84,7 @@ export const REFUNDED_GUEST = orderRow({
   placedAt: new Date("2025-06-01T09:00:00.000Z"),
   productId: AGENCY_PRODUCT_ID,
   refundedAmount: 49_900,
-  status: POLAR_ORDER_STATUS.REFUNDED,
+  status: POLAR.ORDER_STATUS.REFUNDED,
   totalAmount: 49_900,
 })
 

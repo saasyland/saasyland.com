@@ -9,12 +9,12 @@ metaDescription: "Опції запитів і мутацій поруч із с
 ## Опції запиту
 
 ```ts title="src/modules/course/use-cases/get-course-editor.ts"
-export const courseEditorQuery = ({ courseId }: Course["getCourseEditor"]) =>
+export const courseEditorQuery = ({ courseId }: Course["courseIdInput"]) =>
   queryOptions({
     queryFn: () => getCourseEditor({ data: { courseId } }),
-    queryKey: [...COURSE_QUERY_KEYS.EDITOR, courseId],
-    refetchInterval: (query) => (awaitsEncoder(query.state.data) ? VIDEO_UPLOAD_POLL_MS : false),
-    staleTime: COURSE_STALE_MS,
+    queryKey: [...COURSE.QUERY_KEYS.EDITOR, courseId],
+    refetchInterval: (query) => (awaitsEncoder(query.state.data) ? VIDEO_UPLOAD.POLL_MS : false),
+    staleTime: COURSE.STALE_MS,
   })
 ```
 
@@ -26,19 +26,19 @@ export const courseEditorQuery = ({ courseId }: Course["getCourseEditor"]) =>
 
 `queryFn`, що читає список, вхідні дані якого змінює людина, як-от пошуковий запит чи номер сторінки, передає отриманий `signal` у серверну функцію, `queryFn: ({ signal }) => getOrders({ data: input, signal })`, тож TanStack Query зупиняє запит, на який уже ніхто не чекає ([скасування запитів](https://tanstack.com/query/latest/docs/framework/react/guides/query-cancellation)). Запит, якому ще нема про що питати, отримує [`skipToken`](https://tanstack.com/query/latest/docs/framework/react/guides/disabling-queries#typesafe-disabling-of-queries-using-skiptoken) як `queryFn`. Увімкнено правила власного плагіна лінтера TanStack для Query, серед них `exhaustive-deps`, тож ключ, у якому бракує вхідних даних, не проходить лінтер.
 
-Опції не отримують аргументів типу: TypeScript виводить їх із `queryFn` і `queryKey`. Лише опції, які `DataGrid` отримує як `query`, називають свій тип даних, бо `DataGridQuery` у `src/integrations/tanstack-table/table.types.ts` очікує `queryFn`, що приймає будь-який `QueryKey`, а функція для вужчого виведеного ключа цього не робить (параметри функцій контраваріантні).
+Опції не отримують аргументів типу: TypeScript виводить їх із `queryFn` і `queryKey`. Лише опції, які `DataGrid` отримує як `query`, називають свій тип даних, бо `Table["query"]` у `src/integrations/tanstack-table/table.types.ts` очікує `queryFn`, що приймає будь-який `QueryKey`, а функція для вужчого виведеного ключа цього не робить (параметри функцій контраваріантні).
 
 ## Ключі запитів
 
 Ключ починається з префікса модуля з `<table>.constants.ts`, далі йде операція, а потім усі вхідні дані, що змінюють результат:
 
 ```ts
-queryKey: [...COURSE_QUERY_KEYS.CATALOGUE, input.locale]
-queryKey: [...COURSE_QUERY_KEYS.DETAIL, input.locale, input.slug]
-queryKey: [...COURSE_QUERY_KEYS.LIST, courseZodSchemas.getCourses.parse(input)]
+queryKey: [...COURSE.QUERY_KEYS.CATALOGUE, input.locale]
+queryKey: [...COURSE.QUERY_KEYS.DETAIL, input.locale, input.slug]
+queryKey: [...COURSE.QUERY_KEYS.LIST, courseZodSchemas.getCourses.parse(input)]
 ```
 
-Ключ списку зберігає розібрані вхідні дані, тож `getCoursesPageQuery()` і `getCoursesPageQuery({ pageIndex: 0, pageSize: 10 })` вказують на той самий запис. Локаль належить до ключа щоразу, коли сервер локалізує результат. Ніколи не пишіть ключ безпосередньо в компоненті: беріть його з опцій або, для інвалідації, з об’єкта `<MODULE>_QUERY_KEYS`.
+Ключ списку зберігає розібрані вхідні дані, тож `getCoursesPageQuery()` і `getCoursesPageQuery({ pageIndex: 0, pageSize: 10 })` вказують на той самий запис. Локаль належить до ключа щоразу, коли сервер локалізує результат. Ніколи не пишіть ключ безпосередньо в компоненті: беріть його з опцій або, для інвалідації, з об’єкта `<MODULE>.QUERY_KEYS`.
 
 ## Публічні запити [#public-queries]
 
@@ -46,7 +46,7 @@ queryKey: [...COURSE_QUERY_KEYS.LIST, courseZodSchemas.getCourses.parse(input)]
 
 ```ts title="src/integrations/github/github.star-query.ts"
 export const starCountQuery = queryOptions({
-  gcTime: STAR_COUNT_REFRESH_AFTER_MS,
+  gcTime: STAR_COUNT.REFRESH_AFTER_MS,
   meta: { public: true },
   queryFn: () => getStarCount(),
   queryKey: ["github", "stars"],
@@ -54,13 +54,13 @@ export const starCountQuery = queryOptions({
 })
 ```
 
-Переклади (`messagesQueryOptions`), кількість зірок GitHub (`starCountQuery`) і списки дописів лендингу та блогу (`landingNotesQuery`, `comparedPostsQuery`) — публічні запити. Усі інші запити належать користувачу, який увійшов. Коли користувач змінюється, `removeUserData` в `auth.session.ts` видаляє ці запити й усі мутації, а публічні залишає, тож наступний користувач ніколи не побачить даних попереднього, а попередньо відрендерена сторінка зберігає дані, з якими її відрендерили: прапорець передається разом із кожним запитом, який сервер дегідратує в сторінку. Запит без цього прапорця завантажується повторно для наступного користувача, що коштує одного HTTP-запиту й ніколи не спричиняє витоку даних, тож позначайте запит як публічний лише тоді, коли його серверна функція ніколи не читає сесію. `auth.session.test.ts` виконує кожен публічний запит і завершується помилкою, якщо якийсь із них читає сесію або якщо файл вихідного коду оголошує публічний запит, який тест не виконує. Тест перелічує їх у `PUBLIC_QUERIES`, де ключем кожного запису є файл вихідного коду, що оголошує запит.
+Переклади (`messagesQuery`), кількість зірок GitHub (`starCountQuery`) і списки дописів лендингу та блогу (`landingNotesQuery`, `comparedPostsQuery`) — публічні запити. Усі інші запити належать користувачу, який увійшов. Коли користувач змінюється, `removeUserData` в `auth.session.ts` видаляє ці запити й усі мутації, а публічні залишає, тож наступний користувач ніколи не побачить даних попереднього, а попередньо відрендерена сторінка зберігає дані, з якими її відрендерили: прапорець передається разом із кожним запитом, який сервер дегідратує в сторінку. Запит без цього прапорця завантажується повторно для наступного користувача, що коштує одного HTTP-запиту й ніколи не спричиняє витоку даних, тож позначайте запит як публічний лише тоді, коли його серверна функція ніколи не читає сесію. `auth.session.test.ts` виконує кожен публічний запит і завершується помилкою, якщо якийсь із них читає сесію або якщо файл вихідного коду оголошує публічний запит, який тест не виконує. Тест перелічує їх у `PUBLIC_QUERIES`, де ключем кожного запису є файл вихідного коду, що оголошує запит.
 
 ## Актуальність
 
-`getRouter()` у `src/router.tsx` створює один `QueryClient` на запит із часом кешування з `src/integrations/tanstack-query/query.constants.ts`. Роутер задає `defaultPreloadStaleTime` значення `ROUTER_PRELOAD_STALE_TIME_MS` і лишає `defaultStaleTime` за замовчуванням, тож лише ці часи кешування визначають, що є свіжим:
+`getRouter()` у `src/router.ts` створює один `QueryClient` на запит із часом кешування з `src/integrations/tanstack-query/query.constants.ts`. Роутер задає `defaultPreloadStaleTime` значення `QUERY.ROUTER_PRELOAD_STALE_TIME_MS` і лишає `defaultStaleTime` за замовчуванням, тож лише ці часи кешування визначають, що є свіжим:
 
-```tsx title="src/router.tsx"
+```tsx title="src/router.ts"
 export const getRouter = () => {
   const startContext = getGlobalStartContext()
 
@@ -73,9 +73,9 @@ export const getRouter = () => {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
-        gcTime: QUERY_GC_TIME_MS,
+        gcTime: QUERY.GC_TIME_MS,
         retry: import.meta.env.SSR ? false : retryTransientFailures,
-        staleTime: QUERY_STALE_TIME_MS,
+        staleTime: QUERY.STALE_TIME_MS,
       },
     },
     mutationCache: new MutationCache({ onError }),
@@ -83,13 +83,13 @@ export const getRouter = () => {
   })
 ```
 
-Запит, якому потрібна інша актуальність, задає `staleTime` іменованою константою, що пояснює причину: `LESSON_PLAYBACK_STALE_MS` (<RepositoryFact name="lessonPlaybackStaleHours" unit="hour" />, у межах терміну дії підписаної URL-адреси відтворення), `STAR_COUNT_REFRESH_AFTER_MS` для кількості зірок GitHub (у тестовій збірці `starCountStaleTime` замінює її на `Infinity`), `Infinity` для повідомлень перекладу, які змінюються лише з розгортанням. Ніколи не створюйте `QueryClient` на рівні модуля: на сервері він передав би дані одного користувача наступному запиту.
+Запит, якому потрібна інша актуальність, задає `staleTime` іменованою константою, що пояснює причину: `LESSON.PLAYBACK_STALE_MS` (<RepositoryFact name="lessonPlaybackStaleHours" unit="hour" />, у межах терміну дії підписаної URL-адреси відтворення), `STAR_COUNT.REFRESH_AFTER_MS` для кількості зірок GitHub (у тестовій збірці `starCountStaleTime` замінює її на `Infinity`), `Infinity` для повідомлень перекладу, які змінюються лише з розгортанням. Ніколи не створюйте `QueryClient` на рівні модуля: на сервері він передав би дані одного користувача наступному запиту.
 
-У браузері невдалий запит повторюється лише тоді, коли збій може минути. `retryTransientFailures` (`src/integrations/tanstack-query/query.retry.ts`) повторює його до `QUERY_MAX_RETRIES` разів, якщо тільки сервер не відповів одним із кодів помилок застосунку або помилкою Better Auth, крім `INTERNAL_ERROR`, яку той самий запит отримав би знову: відсутній запис, відхилена сесія чи неправильні дані одразу доходять до своєї межі помилок, а не після наростаючих затримок TanStack Query. `redirect()` чи `notFound()`, які кидає серверна функція, теж ніколи не повторюються, тож маршрутизатор одразу за ними переходить. Лоадери й guards, що викликають `queryClient.query()`, дотримуються того самого правила, бо цей метод застосовує типові налаштування клієнта. Сервер ніколи не повторює запитів, як і TanStack Query за замовчуванням ([Query Retries](https://tanstack.com/query/latest/docs/framework/react/guides/query-retries)).
+У браузері невдалий запит повторюється лише тоді, коли збій може минути. `retryTransientFailures` (`src/integrations/tanstack-query/query.retry.ts`) повторює його до `QUERY.MAX_RETRIES` разів, якщо тільки сервер не відповів одним із кодів помилок застосунку або помилкою Better Auth, крім `INTERNAL_ERROR`, яку той самий запит отримав би знову: відсутній запис, відхилена сесія чи неправильні дані одразу доходять до своєї межі помилок, а не після наростаючих затримок TanStack Query. `redirect()` чи `notFound()`, які кидає серверна функція, теж ніколи не повторюються, тож маршрутизатор одразу за ними переходить. Лоадери й guards, що викликають `queryClient.query()`, дотримуються того самого правила, бо цей метод застосовує типові налаштування клієнта. Сервер ніколи не повторює запитів, як і TanStack Query за замовчуванням ([Query Retries](https://tanstack.com/query/latest/docs/framework/react/guides/query-retries)).
 
 ## Loader-и завантажують наперед, компоненти читають
 
-Loader сторінки заздалегідь завантажує запити, які читають її компоненти: ті, що потрібні першій частині відповіді, — усередині єдиного `Promise.all`, описаного на сторінці [Файли маршрутів](/docs/conventions/routes), а решту — не чекаючи на них, щоб вони надходили потоково ([Потокові секції](/docs/conventions/routes#streamed-sections)). Loader, який має знати результат одного запиту, перш ніж просити наступний, викликає функцію, що робить обидва по черзі, як `/app/license`:
+Loader сторінки заздалегідь завантажує запити, які читають її компоненти: чекає на ті, що потрібні першій частині відповіді ([Файли маршрутів](/docs/conventions/routes)), а решту запускає, не чекаючи на них, щоб вони надходили потоково ([Потокові секції](/docs/conventions/routes#streamed-sections)). Loader, який має знати результат одного запиту, перш ніж просити наступний, викликає функцію, що робить обидва по черзі, як `/app/license`:
 
 ```ts title="src/modules/license/use-cases/load-license-summary.ts"
 export const loadLicenseSummary = async ({ queryClient }: { readonly queryClient: QueryClient }): Promise<void> => {
@@ -111,7 +111,7 @@ const { license } = useSuspenseQuery(currentLicenseQuery).data
 Читання `"static"` також ігнорує інвалідацію: воно повертає кешовані дані навіть після того, як мутація їх інвалідувала, а свіжі дані надходять лише тоді, коли компонент завантажить їх повторно. Тому loader натомість чекає на запит із власним `staleTime` запиту, коли сторінка ніколи не повинна показувати дані, старіші за щойно виконану відвідувачем дію, або коли самому loader потрібні дані — для заголовка чи щоб відповісти 404. Так роблять сторінки курсів і редактор курсу в адмінці, бо після завершення уроку чи збереження в редакторі наступний екран має показати оновлену програму:
 
 ```tsx title="src/routes/_site._marketing.courses.$course.index.tsx"
-      context.queryClient.query(courseQuery({ locale, slug: params.course })),
+const { course } = await context.queryClient.query(courseQuery({ locale, slug: params.course }))
 ```
 
 - Використовуйте `useSuspenseQuery` для даних, які loader завантажив наперед, а `useQuery` — лише для даних, які можуть надійти пізніше, не блокуючи сторінку, як-от кількість зірок у `useStarCount`, який запитує її лише тоді, коли HTML сторінки прийшов без неї. Запит, який loader передає потоково, завжди читають через `useSuspenseQuery` усередині межі `Suspense`; якщо читати його через `useQuery`, він рендерився б на сервері без своїх даних, а в браузері — з ними.
@@ -122,24 +122,24 @@ const { license } = useSuspenseQuery(currentLicenseQuery).data
 
 Компонент розгортає опції мутації в `useMutation` і додає лише власні колбеки. Після успішного запису він інвалідує префікс модуля, а потім показує відгук:
 
-```tsx title="src/hooks/use-lesson-form.ts"
+```tsx title="src/hooks/courses/use-lesson-form.ts"
 export const useLessonForm = () => {
   const t = useTranslations("pages.admin.courses.lessonEditor")
   const queryClient = useQueryClient()
   const lesson = useEditorLesson()
-  const refuseTakenSlug = useSlugConflict(LESSON_SLUG_FIELD)
+  const refuseTakenSlug = useSlugConflict(LESSON.SLUG_FIELD)
 
   const update = useMutation({
     ...updateLessonMutation,
 
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
-      toast.success(t("saved"), { id: LESSON_SAVED_TOAST_ID })
+      await queryClient.invalidateQueries({ queryKey: COURSE.QUERY_KEYS.ALL })
+      toast.success(t("saved"), { id: LESSON.SAVED_TOAST_ID })
     },
   })
 ```
 
-- Інвалідуйте найвужчий префікс, що охоплює всі екрани, які показують змінені дані. Мутації розділів і уроків інвалідують `COURSE_QUERY_KEYS.ALL`, бо їх показують редактор курсу й публічні сторінки курсів. `useLessonProgress` інвалідує лише `COURSE_QUERY_KEYS.DETAIL` і лише тоді, коли урок завершено.
+- Інвалідуйте найвужчий префікс, що охоплює всі екрани, які показують змінені дані. Мутації розділів і уроків інвалідують `COURSE.QUERY_KEYS.ALL`, бо їх показують редактор курсу й публічні сторінки курсів. `useLessonProgress` інвалідує лише `COURSE.QUERY_KEYS.DETAIL` і лише тоді, коли урок завершено.
 - Дочекайтеся інвалідації, перш ніж переходити на іншу сторінку чи закривати діалог, щоб наступний екран рендерив свіжі дані.
 - Помилки проходять через `useErrorMessage()`; див. [Серверні функції та помилки](/docs/conventions/server-functions).
 
@@ -156,10 +156,10 @@ export const useLessonForm = () => {
 
 ```tsx title="src/presentation/components/custom/app/license/deactivate-activation-button.tsx"
     onSuccess: async () => {
-      await queryClient.cancelQueries({ queryKey: activationsQuery.queryKey })
-      queryClient.setQueryData(
-        activationsQuery.queryKey,
-        (current) => current && { ...current, activations: current.activations.filter(({ id }) => id !== activationId) },
+      await queryClient.cancelQueries({ queryKey: LICENSE.QUERY_KEYS.ACTIVATIONS })
+      queryClient.setQueriesData<License["currentMachines"]>(
+        { queryKey: LICENSE.QUERY_KEYS.ACTIVATIONS },
+        (current) => current?.activations && { ...current, activations: current.activations.filter(({ id }) => id !== activation.id) },
       )
       toast.success(t("success"))
     },

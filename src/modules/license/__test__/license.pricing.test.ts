@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { ILLUSTRATIVE_HOURLY_RATE } from "~/src/modules/license/license.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { FEATURE } from "~/src/modules/_core/constants/feature"
+import { PRICING } from "~/src/modules/_core/constants/pricing"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import {
   parseTierPrices,
   pppMultiplierKey,
   priceInHours,
   regionName,
   regionalPrice,
-  tierPriceFormat,
+  tierFeatureStatuses,
 } from "~/src/modules/license/license.pricing"
 
 describe("the regional bands the licence checkout charges", () => {
@@ -29,7 +34,11 @@ describe("the regional bands the licence checkout charges", () => {
 })
 
 describe("the tier prices a page carries", () => {
-  const prices = { currency: "USD", region: { country: "PL", discount: 0.3 }, tiers: { core: { regional: 174, regular: 249 } } }
+  const prices = {
+    currency: DEFAULT_CURRENCY.CODE,
+    region: { country: "PL", discount: 0.3 },
+    tiers: { core: { regional: 174, regular: 249 } },
+  }
 
   it("reads the stamp the Worker writes", () => {
     expect(parseTierPrices(JSON.stringify(prices))).toStrictEqual(prices)
@@ -44,19 +53,28 @@ describe("the tier prices a page carries", () => {
     expect(parseTierPrices(stamp)).toBeUndefined()
   })
 
-  it("formats a tier price in the currency Polar charges, without cents for whole amounts", () => {
-    expect(new Intl.NumberFormat("en-US", tierPriceFormat("EUR")).format(249)).toBe("€249")
-  })
-
   it("counts the whole hours a price buys at the illustrative rate", () => {
-    expect(priceInHours(ILLUSTRATIVE_HOURLY_RATE)).toBe(1)
-    expect(priceInHours(ILLUSTRATIVE_HOURLY_RATE + 1)).toBe(2)
+    expect(priceInHours(LICENSE.ILLUSTRATIVE_HOURLY_RATE)).toBe(1)
+    expect(priceInHours(LICENSE.ILLUSTRATIVE_HOURLY_RATE + 1)).toBe(2)
   })
 
   it.each([
-    { expected: "Poland", locale: "en-US" },
-    { expected: "Polen", locale: "de-DE" },
-  ])("names the region in $locale", ({ expected, locale }) => {
+    { expected: "Poland", locale: I18N.SUPPORTED_LOCALE.EN_US },
+    { expected: "Polen", locale: I18N.SUPPORTED_LOCALE.DE_DE },
+  ] as const)("names the region in $locale", ({ expected, locale }) => {
     expect(regionName({ country: "PL", locale })).toBe(expected)
+  })
+})
+
+describe("the features of a tier", () => {
+  it("groups a tier's features under available always, and under arriving only when one of them is", () => {
+    for (const tier of LICENSE.TIERS) {
+      const statuses = PRICING.TIER_FEATURES[tier].map(({ status }) => status)
+
+      expect(tierFeatureStatuses(tier)).toStrictEqual([
+        FEATURE.STATUS.AVAILABLE,
+        ...new Set(statuses.filter((status) => status === FEATURE.STATUS.ARRIVING)),
+      ])
+    }
   })
 })

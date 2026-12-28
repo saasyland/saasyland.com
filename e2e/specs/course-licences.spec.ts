@@ -1,9 +1,11 @@
 import type { Page } from "@playwright/test"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
-import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
 import { TEST_CHECKLIST, TEST_LESSONS, TEST_PAID_LESSON, testLessonPath } from "~/e2e/data/courses"
 import { expect, test } from "~/e2e/fixtures/auth"
@@ -11,8 +13,8 @@ import { buyLicense } from "~/e2e/fixtures/license"
 import { signUpAndVerify } from "~/e2e/fixtures/sign-up"
 import { ROUTES } from "~/src/routes"
 
-const PAID_LESSONS = TEST_LESSONS.filter(({ access }) => access === LESSON_ACCESS.PAID)
-const COMPLETE_OFFER = `Complete · $${LICENSE_TEST_PRICES[LICENSE_TIER.COMPLETE]} one-time`
+const PAID_LESSONS = TEST_LESSONS.filter(({ access }) => access === LESSON.ACCESS.PAID)
+const COMPLETE_OFFER = `Complete · $${LICENSE_TEST_PRICES[LICENSE.TIER.COMPLETE]} one-time`
 
 const isPlaylist = (url: string): boolean => new URL(url).pathname.endsWith(".m3u8")
 
@@ -44,11 +46,11 @@ test.describe("paid lessons for each licence", () => {
     request,
   }) => {
     const { userId } = await signUpAndVerify({ authPage, page, request })
-    await buyLicense({ purchase: { tier: LICENSE_TIER.AGENCY, userId }, request })
+    await buyLicense({ purchase: { tier: LICENSE.TIER.AGENCY, userId }, request })
 
     for (const lesson of PAID_LESSONS) {
       await appPage.open(testLessonPath(lesson.slug))
-      await expect(page.getByRole("heading", { level: 1, name: lesson.title["en-US"] })).toBeVisible()
+      await expect(page.getByRole("heading", { level: 1, name: lesson.title[I18N.SUPPORTED_LOCALE.EN_US] })).toBeVisible()
       await expect(page.getByRole("heading", { name: "This lesson comes with Complete" })).toHaveCount(0)
       const complete = page.getByRole("button", { name: "Mark as complete" })
       const onItsWay = page.getByText("The recording for this lesson is on its way.")
@@ -58,10 +60,12 @@ test.describe("paid lessons for each licence", () => {
     const playlist = page.waitForResponse((response) => isPlaylist(response.url()))
     await appPage.open(testLessonPath(TEST_PAID_LESSON.slug))
     const playlistResponse = await playlist
-    expect(playlistResponse.status()).toBe(HTTP_STATUS.OK)
-    const download = await materials(page).getByRole("link", { name: TEST_CHECKLIST.title["en-US"] }).getAttribute("href")
+    expect(playlistResponse.status()).toBe(HTTP.STATUS.OK)
+    const download = await materials(page)
+      .getByRole("link", { name: TEST_CHECKLIST.title[I18N.SUPPORTED_LOCALE.EN_US] })
+      .getAttribute("href")
     const response = await page.request.get(download ?? "")
-    expect(response.status()).toBe(HTTP_STATUS.OK)
+    expect(response.status()).toBe(HTTP.STATUS.OK)
   })
 
   test("a Core licence holder is offered Complete on a paid lesson and receives no playlist", async ({
@@ -71,7 +75,7 @@ test.describe("paid lessons for each licence", () => {
     request,
   }) => {
     const { userId } = await signUpAndVerify({ authPage, page, request })
-    await buyLicense({ purchase: { tier: LICENSE_TIER.CORE, userId }, request })
+    await buyLicense({ purchase: { tier: LICENSE.TIER.CORE, userId }, request })
     const playlists = recordPlaylists(page)
 
     await appPage.open(testLessonPath(TEST_PAID_LESSON.slug))
@@ -79,22 +83,22 @@ test.describe("paid lessons for each licence", () => {
     await expectOffered(page)
     await expect(page.getByRole("link", { name: "Get Complete" })).toHaveAttribute(
       "href",
-      `${ROUTES.APP.LICENSE}?redirect=${encodeURIComponent(testLessonPath(TEST_PAID_LESSON.slug))}&tier=${LICENSE_TIER.COMPLETE}`,
+      `${ROUTES.APP.LICENSE}?redirect=${encodeURIComponent(testLessonPath(TEST_PAID_LESSON.slug))}&tier=${LICENSE.TIER.COMPLETE}`,
     )
-    await expect(materials(page).getByText(TEST_CHECKLIST.title["en-US"])).toBeVisible()
+    await expect(materials(page).getByText(TEST_CHECKLIST.title[I18N.SUPPORTED_LOCALE.EN_US])).toBeVisible()
     await expect(materials(page).getByRole("link")).toHaveCount(0)
     expect(playlists).toStrictEqual([])
   })
 
   test("a refunded Complete licence no longer opens a paid lesson or its materials", async ({ appPage, authPage, page, request }) => {
     const { userId } = await signUpAndVerify({ authPage, page, request })
-    const { refund } = await buyLicense({ purchase: { tier: LICENSE_TIER.COMPLETE, userId }, request })
+    const { refund } = await buyLicense({ purchase: { tier: LICENSE.TIER.COMPLETE, userId }, request })
 
     const playlist = page.waitForResponse((response) => isPlaylist(response.url()))
     await appPage.open(testLessonPath(TEST_PAID_LESSON.slug))
     const playlistResponse = await playlist
-    expect(playlistResponse.status()).toBe(HTTP_STATUS.OK)
-    await expect(materials(page).getByRole("link", { name: TEST_CHECKLIST.title["en-US"] })).toBeVisible()
+    expect(playlistResponse.status()).toBe(HTTP.STATUS.OK)
+    await expect(materials(page).getByRole("link", { name: TEST_CHECKLIST.title[I18N.SUPPORTED_LOCALE.EN_US] })).toBeVisible()
 
     await refund()
     await page.goto("about:blank")
@@ -102,7 +106,7 @@ test.describe("paid lessons for each licence", () => {
     await appPage.open(testLessonPath(TEST_PAID_LESSON.slug))
 
     await expectOffered(page)
-    await expect(materials(page).getByText(TEST_CHECKLIST.title["en-US"])).toBeVisible()
+    await expect(materials(page).getByText(TEST_CHECKLIST.title[I18N.SUPPORTED_LOCALE.EN_US])).toBeVisible()
     await expect(materials(page).getByRole("link")).toHaveCount(0)
     expect(playlists).toStrictEqual([])
   })

@@ -7,16 +7,18 @@ metaTitle: "Cloudflare D1 database with Drizzle ORM"
 
 Cloudflare D1 (SQLite) is the application database, bound as `DB`. `src/integrations/drizzle-orm/` connects it to Drizzle:
 
-| File                     | Purpose                                                                                                                                                                                                              |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `drizzle.database.ts`    | Server-only `db`, created with `drizzle(env.DB, { schema })`                                                                                                                                                         |
-| `drizzle.schemas.ts`     | Re-exports every table schema and its relations                                                                                                                                                                      |
-| `drizzle.config.ts`      | drizzle-kit: SQLite dialect, timestamp-prefixed migrations in `migrations/`, and the `d1-http` driver, or the local D1 file that the variable of `LOCAL_DATABASE_FILE_VARIABLE` names, for `bun run db:studio:local` |
-| `drizzle.errors.ts`      | `saveUnique`, which turns a unique-constraint error into `AppError(ERROR_CODES.CONFLICT)` and rethrows any other error                                                                                               |
-| `drizzle.columns.ts`     | `timestamps()`, the `createdAt` and `updatedAt` columns that every table with timestamps spreads into its schema                                                                                                     |
-| `drizzle.time-series.ts` | `bucketOf`, which groups a timestamp column by day or by month for a time series                                                                                                                                     |
-| `drizzle.search.ts`      | The search and filter conditions of the admin tables, such as `anyContains`, `oneOf` and `withinDates`                                                                                                               |
-| `drizzle.aggregates.ts`  | `countWhere`, which counts the rows that match a condition                                                                                                                                                           |
+| File                                     | Purpose                                                                                                                                                                                                                      |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `drizzle.database.ts`                    | Server-only `db`, created with `drizzle(env.DB, { schema })`                                                                                                                                                                 |
+| `drizzle.schemas.ts`                     | Re-exports every table schema and its relations                                                                                                                                                                              |
+| `drizzle.config.ts`                      | drizzle-kit: SQLite dialect, timestamp-prefixed migrations in `migrations/`, and the `d1-http` driver, or the local D1 file that the variable of `DRIZZLE.LOCAL_DATABASE_FILE_VARIABLE` names, for `bun run db:studio:local` |
+| `drizzle.constants.ts`, `drizzle.zod.ts` | `DRIZZLE`, the names of the variables that `drizzle.config.ts` reads and the text of a unique-constraint error, and `drizzleZodSchemas`, which reads those variables                                                         |
+| `drizzle.migrations.ts`                  | `readMigrations`, which reads the SQL files of `migrations/` in their order for the checks of the build and of the migrations                                                                                                |
+| `drizzle.errors.ts`                      | `saveUnique`, which turns a unique-constraint error into `AppError(ERROR_CODES.CONFLICT)` and rethrows any other error                                                                                                       |
+| `drizzle.columns.ts`                     | `timestamps()`, the `createdAt` and `updatedAt` columns that every table with timestamps spreads into its schema                                                                                                             |
+| `drizzle.time-series.ts`                 | `bucketOf`, which groups a timestamp column by day or by month for a time series                                                                                                                                             |
+| `drizzle.search.ts`                      | The search and filter conditions of the admin tables, such as `anyContains`, `oneOf` and `withinDates`                                                                                                                       |
+| `drizzle.aggregates.ts`                  | `countWhere`, which counts the rows that match a condition                                                                                                                                                                   |
 
 ## Tables
 
@@ -40,11 +42,11 @@ D1 has no interactive transactions. Keep an operation atomic with a single state
       db.select({ total: count() }).from(category).where(filter),
     ])
 
-    return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
+    return { rows, total: totalOf({ rows: totals, value: (row) => row.total }) }
   })
 ```
 
-The rate limiter in `src/modules/rate-limit/rate-limit.limiter.ts` reads the counters that refuse a request, removes a bounded number of expired counters and counts the request with one atomic upsert per limit, all in one batch, so Worker instances share the same limits and a refused request writes nothing. `rateLimitBatch` returns these statements so that a caller can add its own query to the same batch; the CLI licence API adds its licence lookup.
+The rate limiter in `src/modules/rate-limit/rate-limit.server.ts` reads the counters that refuse a request, removes a bounded number of expired counters and counts the request with one atomic upsert per limit, all in one batch, so Worker instances share the same limits and a refused request writes nothing. `rateLimitBatch` returns these statements so that a caller can add its own query to the same batch; the CLI licence API adds its licence lookup.
 
 ## Many values in one filter
 

@@ -20,14 +20,14 @@ import {
 import "@mdxeditor/editor/style.css"
 import { useTranslations } from "use-intl/react"
 
-import { POST_CODE_LANGUAGES } from "~/src/data/blog"
+import { BLOG } from "~/src/modules/_core/constants/blog"
 
 import { PostBodyEditorJsx } from "~/src/presentation/components/custom/admin/blog/post-body-editor-jsx"
 import { PostBodyEditorToolbar } from "~/src/presentation/components/custom/admin/blog/post-body-editor-toolbar"
 
 import "~/src/presentation/styles/editor.css"
 
-const CODE_BLOCK_LANGUAGES = { "": "text", ...Object.fromEntries(POST_CODE_LANGUAGES.map((language) => [language, language])) }
+const CODE_BLOCK_LANGUAGES = { "": "text", ...Object.fromEntries(BLOG.POST_CODE_LANGUAGES.map((language) => [language, language])) }
 
 const EDITOR_PLUGINS = [
   headingsPlugin(),
@@ -96,7 +96,7 @@ const EDITOR_MESSAGES = new Set([
   "toolbar.undo",
 ])
 
-export interface PostBodyEditorProps extends Readonly<Omit<ComponentProps<"fieldset">, "children" | "className" | "onChange">> {
+interface PostBodyEditorProps extends Readonly<Omit<ComponentProps<"fieldset">, "children" | "className" | "onChange">> {
   readonly diffMarkdown: string
   readonly markdown: string
   readonly onChange: (markdown: string) => void

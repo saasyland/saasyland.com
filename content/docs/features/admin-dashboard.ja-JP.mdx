@@ -9,7 +9,7 @@ metaDescription: "/admin の骨格と、D1 から読み取るダッシュボー�
 
 `src/routes/admin.tsx` はすべての管理ページを `requireAdmin` で保護し、共通の名前空間をプリロードします。それ以上の権限が必要なページは、`requirePermission` で自分のステートメントを要求します（[ロールと権限](/docs/guides/roles-and-permissions#pages-and-menus)）。レイアウトは次を表示します。
 
-- `AdminSidebar`。`src/data/navigation.ts` の `ADMIN_NAVIGATION` から構築されます。これは各[機能](/docs/conventions/testing#tests-follow-the-features)が追加した項目をアイコンとともにグループにまとめたもので、概要（ダッシュボード、アナリティクス）、カタログ（製品、割引コード）、販売（注文）、コンテンツ（コース、ニュースレター、ブログ）、管理（ユーザー管理、設定）のグループがあります。ログイン中のロールが開けるページの項目だけを表示するため、編集者にはダッシュボード、コース、ニュースレター、ブログ、設定が表示されます。どの項目も動作する画面を開きます。実際のデータの取得元がない画面には、ルートも、メニュー項目も、コマンドパレットの項目もありません（[実データのみ](#real-data-only)を参照）。表示中のページの項目には `aria-current="page"` とアクセントの線が付きます。パンくずリストの横のボタンでサイドバーをアイコンだけに折りたたみ、各アイコンの名前はツールチップに表示されます。スマートフォンでは同じボタンでシートとして開きます。
+- `AdminSidebar`。`src/modules/_core/constants/admin-navigation.ts` の `ADMIN_NAVIGATION` から構築されます。これは各[機能](/docs/conventions/testing#tests-follow-the-features)が追加した項目をアイコンとともにグループにまとめたもので、概要（ダッシュボード、アナリティクス）、カタログ（製品、割引コード）、販売（注文）、コンテンツ（コース、ニュースレター、ブログ）、管理（ユーザー管理、設定）のグループがあります。ログイン中のロールが開けるページの項目だけを表示するため、編集者にはダッシュボード、コース、ニュースレター、ブログ、設定が表示されます。どの項目も動作する画面を開きます。実際のデータの取得元がない画面には、ルートも、メニュー項目も、コマンドパレットの項目もありません（[実データのみ](#real-data-only)を参照）。表示中のページの項目には `aria-current="page"` とアクセントの線が付きます。パンくずリストの横のボタンでサイドバーをアイコンだけに折りたたみ、各アイコンの名前はツールチップに表示されます。スマートフォンでは同じボタンでシートとして開きます。
 - 上部バーの `AdminBreadcrumbs`、`AdminCommandPalette` の検索ボタン、`KeyboardShortcutsListener`。
 - 管理コンソールと顧客アプリの各ページの上部にある `PageHeader`（`custom/page/page-header.tsx`）。タイトル、説明、右側のページのアクション、タイトルの上の任意の戻るリンク、その下の任意のタブを表示し、罫線で区切ります。アクションの横でタイトルと説明の幅が `16rem` 未満になる場合、アクションは次の行に移ります。タブ（`custom/page/page-header-tabs.tsx` の `PageHeaderTabs`）は必要な行数に折り返します。`PageHeaderPending` は各ページの `pendingComponent` で同じ形を描きます。
 - サイドバー下部のユーザーウィジェット。設定へのリンク、**キーボードショートカット**、`SignOutMenuItem` を含みます。
@@ -19,10 +19,10 @@ metaDescription: "/admin の骨格と、D1 から読み取るダッシュボー�
 
 ⌘K または Ctrl+K、あるいは訪問者のプラットフォームのショートカットを表示する上部バーの検索ボタンで `AdminCommandPalette` が開きます。管理画面と[顧客ワークスペース](/docs/features/customer-app#command-palette)は、その枠である `custom/command-palette/command-palette.tsx` の `CommandPalette` を共有します。ボタン、ショートカット、ダイアログ、検索欄、リスト、その空の状態、キーを示すフッターです。それぞれの領域は、自分が検索する対象だけを追加します。リストはダイアログの中でスクロールし、見つかったものをグループに分け、各行にアイコン、名前、詳細の行を表示します。
 
-- **最近使った項目**: パレットから最後に開いたページとレコード。最大 `RECENT_COMMANDS.LIMIT` 件で、検索が空のあいだ表示されます。ブラウザーの `localStorage` にだけ保存されます。
-- **クイックアクション**: `src/data/navigation.ts` の `ADMIN_COMMAND_ACTIONS` の項目。**新しいコース** と **サイトを開く** です。
+- **最近使った項目**: パレットから最後に開いたページとレコード。最大 `SEARCH.RECENT_COMMANDS.LIMIT` 件で、検索が空のあいだ表示されます。ブラウザーの `localStorage` にだけ保存されます。
+- **クイックアクション**: `src/modules/_core/constants/admin-navigation.ts` の `ADMIN_NAVIGATION.COMMAND_ACTIONS` の項目。**新しいコース** と **サイトを開く** です。
 - **ページ**: `ADMIN_NAVIGATION` のすべての項目を、サイドバーのグループとともにブラウザーで絞り込みます。
-- レコード: `COMMAND_SEARCHES` の検索で、`src/hooks/use-command-searches.ts` が下の表の順に宣言します。各検索はアイコン、見出しの完全なキー、必要な権限、クエリを持ちます。検索が `SEARCH_TEXT_MIN_LENGTH` 文字に達して入力が止まると、パレットはログイン中のロールが実行できる検索をすべて並行して実行し、それぞれ最大 `SEARCH_HITS_LIMIT` 件を返します。
+- レコード: `COMMAND_SEARCHES` の検索で、`src/hooks/admin/use-command-searches.ts` が下の表の順に宣言します。各検索はアイコン、見出しの完全なキー、必要な権限、クエリを持ちます。検索が `SEARCH.TEXT_MIN_LENGTH` 文字に達して入力が止まると、パレットはログイン中のロールが実行できる検索をすべて並行して実行し、それぞれ最大 `SEARCH.HITS_LIMIT` 件を返します。
 
 | グループ | 機能       | サーバー関数    | 権限           | 一致の対象                                                           |
 | -------- | ---------- | --------------- | -------------- | -------------------------------------------------------------------- |
@@ -37,7 +37,7 @@ metaDescription: "/admin の骨格と、D1 から読み取るダッシュボー�
 
 ### キーボードショートカット [#keyboard-shortcuts]
 
-管理画面またはワークスペースのどこでも、テキスト入力欄の外で修飾キーを押さずに `?` を押すと、キーボードショートカットの一覧を示すダイアログが開きます。ユーザーウィジェットのメニューとワークスペースのサイドバーにある **キーボードショートカット** でも同じダイアログが開きます。`useKeyboardShortcut`（`src/hooks/use-keyboard-shortcut.ts`）は、それぞれを開くコンポーネントがマウントされている間、`document` で `?` とパレットの ⌘K または Ctrl+K を待ち受けます。`src/data/navigation.ts` の `KEYBOARD_SHORTCUTS` がショートカットの唯一のリストで、それぞれがキー、`navigation.auth.json` にあるラベルの完全なキー、そして `src/data/navigation.constants.ts` の `SHORTCUT_SCOPE` による有効範囲（両方の領域のどこでも、またはコマンドパレットの中）を持ちます。`custom/keyboard-shortcuts/keyboard-shortcuts-dialog.tsx` の `KeyboardShortcutsDialog` は各キーを shadcn の `Kbd` で描画し、パレットのフッターも同じリストからパレットのショートカットを描画します。`mod` は Apple のプラットフォームでは ⌘、それ以外では Ctrl を表します。`ModifierKey`（`custom/keyboard-shortcuts/modifier-key.tsx`）が両方を描き、ドキュメントの head で `keyboardPlatformScript`（`src/lib/navigation/keyboard-platform.ts`）が `<html>` に `data-platform` を付けたあと、`globals.css` の `apple` バリアントが最初の描画から一方だけを表示します。
+管理画面またはワークスペースのどこでも、テキスト入力欄の外で修飾キーを押さずに `?` を押すと、キーボードショートカットの一覧を示すダイアログが開きます。ユーザーウィジェットのメニューとワークスペースのサイドバーにある **キーボードショートカット** でも同じダイアログが開きます。`useKeyboardShortcut`（`src/hooks/browser/use-keyboard-shortcut.ts`）は、それぞれを開くコンポーネントがマウントされている間、`document` で `?` とパレットの ⌘K または Ctrl+K を待ち受けます。`src/modules/_core/constants/keyboard-shortcuts.ts` の `KEYBOARD_SHORTCUTS` がショートカットの唯一のリストで、それぞれがキー、`navigation.auth.json` にあるラベルの完全なキー、そして `src/modules/_core/constants/keyboard-shortcuts.ts` の `KEYBOARD_SHORTCUTS.SCOPE` による有効範囲（両方の領域のどこでも、またはコマンドパレットの中）を持ちます。`custom/keyboard-shortcuts/keyboard-shortcuts-dialog.tsx` の `KeyboardShortcutsDialog` は各キーを shadcn の `Kbd` で描画し、パレットのフッターも同じリストからパレットのショートカットを描画します。`mod` は Apple のプラットフォームでは ⌘、それ以外では Ctrl を表します。`ModifierKey`（`custom/keyboard-shortcuts/modifier-key.tsx`）が両方を描き、ドキュメントの head で `keyboardPlatformScript`（`src/lib/navigation/keyboard-platform.ts`）が `<html>` に `data-platform` を付けたあと、`globals.css` の `apple` バリアントが最初の描画から一方だけを表示します。
 
 | キー       | 範囲             | 動作                                     |
 | ---------- | ---------------- | ---------------------------------------- |
@@ -51,16 +51,16 @@ metaDescription: "/admin の骨格と、D1 から読み取るダッシュボー�
 
 ## ダッシュボード [#dashboard]
 
-`/admin`（`src/routes/admin.index.tsx`）は、管理者がページヘッダーで選ぶ期間のストアの状況を表示します。期間は `src/modules/_core/constants/time-series.ts` の `PERIODS` にある <RepositoryFact name="dashboardRanges" /> のいずれかです。期間はアドレスに `?period=` として残り、`validateSearch` が `searchChoice` で読み取ります。既定の <RepositoryFact name="defaultDashboardRange" /> は `stripSearchParams` がアドレスから省くため、再読み込みしても共有したリンクを開いても同じ期間が開きます。ローダーは `loaderDeps` で期間を指定し、ログイン中のロールが読めるすべての指標、グラフ、パネルのクエリを await せずに開始します。ページのすべての指標とグラフは、この 1 つの期間を読み取ります。ページは期間の `useDeferredValue` で指標とグラフを描画するため、期間を切り替えても、次の期間を読み込み終えるまで、指標とグラフは色を落とし `aria-busy` を付けた状態で表示され続けます。
+`/admin`（`src/routes/admin.index.tsx`）は、管理者がページヘッダーで選ぶ期間のストアの状況を表示します。期間は `src/modules/_core/constants/time-series.ts` の `TIME_SERIES.PERIODS` にある <RepositoryFact name="dashboardRanges" /> のいずれかです。期間はアドレスに `?period=` として残り、`validateSearch` が `searchParamsZodSchemas.choice` で読み取ります。既定の <RepositoryFact name="defaultDashboardRange" /> は `stripSearchParams` がアドレスから省くため、再読み込みしても共有したリンクを開いても同じ期間が開きます。ローダーは `loaderDeps` で期間を指定し、ログイン中のロールが読めるすべての指標、グラフ、パネルのクエリを await せずに開始します。ページのすべての指標とグラフは、この 1 つの期間を読み取ります。ページは期間の `useDeferredValue` で指標とグラフを描画するため、期間を切り替えても、次の期間を読み込み終えるまで、指標とグラフは色を落とし `aria-busy` を付けた状態で表示され続けます。
 
 ページは、`src/presentation/components/custom/admin/dashboard` のウィジェットと各機能が追加する部品を、上から順に次のように組み合わせます。
 
-- ページヘッダーの `RangePicker` と `DashboardActions`。`DashboardActions` は `src/data/navigation.ts` の `ADMIN_DASHBOARD_ACTIONS` の各項目を、リストの順にリンクとして描画し、ラベルはその `label` が指すメッセージから付きます。決済機能のページである **注文** と **顧客** です（[注文と顧客](/docs/features/orders)を参照）。リンクは、ロールがそのページを開ける場合にだけ表示されます。
+- ページヘッダーの `RangePicker` と `DashboardActions`。`DashboardActions` は `src/modules/_core/constants/admin-navigation.ts` の `ADMIN_NAVIGATION.DASHBOARD_ACTIONS` の各項目を、リストの順にリンクとして描画し、ラベルはその `label` が指すメッセージから付きます。決済機能のページである **注文** と **顧客** です（[注文と顧客](/docs/features/orders)を参照）。リンクは、ロールがそのページを開ける場合にだけ表示されます。
 - `DashboardStats`: `DASHBOARD_STATS` の指標で、`custom/admin/dashboard/stats.tsx` が下の表の順に宣言します。各指標は `icon`、`label` の完全なキー、ローダーが期間を渡して実行する `prefetch`、期間とその前の期間の値を読み取って両方を表示する `Value` コンポーネントを持ちます。各指標はタイル全体が、その指標の数える対象を一覧するページへのリンクになります。スマートフォンではタイルを縦に積み、ブレークポイント `sm` 以上では 1 行に 2 枚ずつ並べて、奇数枚の最後のタイルは行全体に広げ、`xl` 以上ではすべてを 1 行に並べます。各タイルはグリッドの行をサブグリッドとして使うため、ラベルや変化が何行に折り返しても、同じ行のラベルと値の高さがそろいます。
 - `DashboardCharts`: `DASHBOARD_CHARTS` のグラフで、`custom/admin/dashboard/charts-pending.tsx` がスケルトンと並べて宣言します。各グラフはコンテンツの幅いっぱいに、上下に並びます。**売上** と **新規ユーザー** です。
 - `DashboardPanels`: `DASHBOARD_PANELS` のパネルで、`custom/admin/dashboard/panels-pending.tsx` がスケルトンと並べて宣言し、`lg` ブレークポイント以上では 2 列のグリッドにコンパクトなカードとして並びます。**最近のアクティビティ**、**最新のユーザー**、**ライセンスのない支払い済み注文**、**プラン別のライセンス**、**コースの進捗** です。最後の行に 1 枚だけ残ったカードは 2 列にまたがるため、グリッドが空のセルで終わることはありません。各カードには、見出し、短い説明、すべてを一覧するページがある場合はそこへの **すべて表示** リンク、そして空の状態があります。
 
-`charts.tsx` と `panels.tsx` は各項目の `key` にコンポーネントを対応させ、その型はすべてのキーにコンポーネントを要求します。ページがグラフとパネルそのものをインポートするため、ボタン、タブ、リンクはダッシュボードのコードと一緒に、ページのハイドレーションより前に読み込まれ、操作は最初の瞬間から効きます。グラフの描画（`TimeSeriesBars`）だけは専用のチャンクで読み込まれ、ローダーがプリロードします（[パフォーマンス](/docs/conventions/performance/hydration#a-section-with-controls-loads-with-its-page)を参照）。各指標、グラフ、パネルは、`AdminDashboardPending` がそれぞれに描くスケルトンをフォールバックとする専用の `Suspense` 境界と、専用の `CatchBoundary` に入っています。そのため、取得元が失敗しても、そのタイルだけが **取得できません** に、そのカードだけが読み込めなかったことを伝えるカード（`unavailable-panel.tsx`）になり、ダッシュボードの残りは表示されます。
+`charts.tsx` と `panels.tsx` は各項目の `key` にコンポーネントを対応させ、その型はすべてのキーにコンポーネントを要求します。ページがグラフとパネルそのものをインポートするため、ボタン、タブ、リンクはダッシュボードのコードと一緒に、ページのハイドレーションより前に読み込まれ、操作は最初の瞬間から効きます。グラフの描画（`TimeSeriesBars`）だけは専用のチャンクで読み込まれ、ローダーがプリロードします（[パフォーマンス](/docs/conventions/performance/hydration#a-section-with-controls-loads-with-its-page)を参照）。各指標、グラフ、パネルは、`AdminDashboardPending` がそれぞれに描くスケルトンをフォールバックとする専用の `Suspense` 境界と、専用の `CatchBoundary` に入っています。そのため、取得元が失敗しても、そのタイルだけが **取得できません** に、そのカードだけが読み込めなかったことを伝えるカード（`unavailable-panel.tsx`）になり、ダッシュボードの残りは表示されます。新しい期間を読み込んでいる間は、前の期間の数値とグラフがグレーで表示されたままになります。
 
 | 指標                       | 機能         | 取得元                                                                                                                                       |
 | -------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -92,9 +92,9 @@ metaDescription: "/admin の骨格と、D1 から読み取るダッシュボー�
 
 ### 期間 [#periods]
 
-`timeSeries({ now, range: period })` は期間を今日までの UTC の日に分け、`previousTimeSeries({ now, range: period })` はその直前の同じ日数を返します。サーバー関数が時計を読み、両方の期間の行を 1 回のクエリで読み取り、すべての日を返すため、ブラウザーはサーバーが数えたとおりに描画します。`src/integrations/drizzle-orm/drizzle.time-series.ts` の `bucketOf` は SQLite の `strftime` で行を UTC でグループ化し、`pointsOf` は各合計をその日に入れ、行のない日を 0 で埋めます。アナリティクスページは独自の範囲である `TIME_RANGES` を使い続けます。
+`timeSeries({ now, range: period })` は期間を今日までの UTC の日に分け、`previousTimeSeries({ now, range: period })` はその直前の同じ日数を返します。サーバー関数が時計を読み、両方の期間の行を 1 回のクエリで読み取り、すべての日を返すため、ブラウザーはサーバーが数えたとおりに描画します。`src/integrations/drizzle-orm/drizzle.time-series.ts` の `bucketOf` は SQLite の `date` で行を UTC でグループ化し、`pointsOf` は各合計をその日に入れ、行のない日を 0 で埋めます。アナリティクスページは独自の範囲である `TIME_SERIES.RANGES` を使い続けます。
 
-ページは `PERIODS` の期間を `RangePicker` に渡します。各期間のラベルは、`TIME_RANGE_BUCKETS`（`src/modules/_core/constants/time-series.ts`）の数と単位から `components.custom.range-picker` の複数形メッセージで作られます。分析ページも同じ選択肢を使い、データグリッドの日付のプリセットも同じ数を使うため、どの言語も日数や月数を手書きしません。
+ページは `TIME_SERIES.PERIODS` の期間を `RangePicker` に渡します。`RangePicker` は各期間のラベルを、`TIME_SERIES.RANGE_BUCKETS`（`src/modules/_core/constants/time-series.ts`）の数と単位から `components.custom.range-picker` の複数形メッセージで作ります。分析ページも同じ選択肢を使い、データグリッドの日付のプリセットも同じ数を使うため、どの言語も日数や月数を手書きしません。
 
 `TimeSeriesChart`（`src/presentation/components/custom/admin/dashboard/time-series-chart.tsx`）は `ChartContainer` を通じて Recharts で期間を棒グラフとして描画し、軸に日と月のラベルを付け、前の期間を棒の上に破線で描き、グラフの下に両方を示す凡例を置きます。グラフは支援技術からは隠され、視覚的に隠したテーブルがすべての日について、その値と前の期間の同じ日の値を一覧にします。
 
@@ -102,7 +102,7 @@ metaDescription: "/admin の骨格と、D1 から読み取るダッシュボー�
 
 `getRevenue`（`order: ["read"]`）は、D1 に保持する Polar の注文のコピーを読み取ります（[決済](/docs/features/payments#orders-and-subscriptions-in-d1)を参照）。
 
-- ステータスが <RepositoryFact name="revenueOrderStatuses" />（`src/modules/order/order.constants.ts` の `REVENUE_ORDER_STATUSES`）のいずれかで、期間内またはその前の期間に行われた注文を数えます。下書き、保留中、無効の注文は売上ではありません。
+- ステータスが <RepositoryFact name="revenueOrderStatuses" />（`src/modules/order/order.constants.ts` の `ORDER.REVENUE_STATUSES`）のいずれかで、期間内またはその前の期間に行われた注文を数えます。下書き、保留中、無効の注文は売上ではありません。
 - 通貨ごとに、注文数、`gross`（`total_amount` の合計）、`refunded`（`refunded_amount` の合計）、`net`（gross から refunded を引いた額）、そして各日の純額である `points` を返し、`previous` の下に前の期間の注文数、純額、ポイントを返します。金額は `fromMinorUnits` で変換した通貨の主単位で、Polar が課金したとおりの税を含みます。
 - 返金は、返金対象の注文から、その注文が行われた日に差し引かれます。コピーには返金額はあっても、返金の時点がないためです。
 - 通貨どうしを合算することはありません。カードは、どちらかの期間に売れた通貨ごとにタブを表示し、期間内の注文が最も多い通貨を先頭にして、グラフの上に返金後の金額、注文数、返金額を示します。**純売上** の指標はこの先頭の通貨を表示し、**支払い済みの注文** はすべての通貨の注文を数えます。
@@ -134,17 +134,17 @@ metaDescription: "/admin の骨格と、D1 から読み取るダッシュボー�
 
 ### プラン別のライセンス [#licences-by-tier]
 
-`getLicenseCounts`（`analytics: ["read"]`）は、`license` を `tier` と `status` でグループ化した 1 回のクエリで読み取り、何も書き込みません。`LICENSE_TIERS` の各プランについてその順序で 1 行を返し、`LICENSE_STATUSES` の各ステータスにあるライセンスの数を示します。あるステータスにライセンスがないプランは 0 です。カードはプランを一覧にし、それぞれを `components.custom.pricing.json` の名前で表示して、その横に各ステータスの件数を示します。有効なライセンスは CLI で使えますが、返金済みまたは取り消し済みのライセンスは使えなくなります（[ライセンス](/docs/features/licences)を参照）。
+`getLicenseCounts`（`analytics: ["read"]`）は、`license` を `tier` と `status` でグループ化した 1 回のクエリで読み取り、何も書き込みません。`LICENSE.TIERS` の各プランについてその順序で 1 行を返し、`LICENSE.STATUSES` の各ステータスにあるライセンスの数を示します。あるステータスにライセンスがないプランは 0 です。カードはプランを一覧にし、それぞれを `components.custom.pricing.json` の名前で表示して、その横に各ステータスの件数を示します。有効なライセンスは CLI で使えますが、返金済みまたは取り消し済みのライセンスは使えなくなります（[ライセンス](/docs/features/licences)を参照）。
 
 ## 実データのみ [#real-data-only]
 
-管理画面が表示する数値と行はすべて、`authorized(...)` の背後にあるサーバー関数が読み取ります。D1 のデータはモジュールのユースケースが、製品は Polar から、ブログ一覧はビルドのブログインデックスから読み取ります。`src/lib/lint/admin-data-plugin.ts` の lint ルール `admin-data/no-literal-data` がこれを守らせます。`src/routes/admin*.tsx`、`src/presentation/components/custom/admin/`、`src/data/admin*.ts` のファイルが次のいずれかを宣言すると、`bun run check` は失敗します。
+管理画面が表示する数値と行はすべて、`authorized(...)` の背後にあるサーバー関数が読み取ります。D1 のデータはモジュールのユースケースが、製品は Polar から、ブログ一覧はビルドのブログインデックスから読み取ります。`src/lib/lint/admin-data-plugin.ts` の lint ルール `admin-data/no-literal-data` がこれを守らせます。`src/routes/admin*.tsx`、`src/presentation/components/custom/admin/`、`src/modules/_core/constants/{analytics,dashboard}.ts` のファイルが次のいずれかを宣言すると、`bun run check` は失敗します。
 
 - 2 つ以上の数値のリスト。これはハードコードされた系列です。
 - 並び順（`order`）以外の数値を持つ、2 つ以上のレコードのリスト。
 - メールアドレス、ISO 形式の日付、数値から描いた SVG のパス。
 - デモ、ダミー、フェイク、lorem、モック、サンプルのデータにちなんだ名前の定数、またはプレースホルダーを表す大文字の定数。
-- `Value` が `useSuspenseQuery` や `useQuery` でクエリを読まないダッシュボードの統計。
+- ダッシュボードの統計の数値である `StatFigures` を描画するのに、`useSuspenseQuery` や `useQuery` でクエリを読まないコンポーネントや、コンポーネント名を指定せずにインラインで書かれた `Value` プロパティ。
 
 テストは独自の行を組み立てるため、テストではこのルールを無効にしています。`src/lib/lint/__test__/admin-data-plugin.test.ts` に、このルールが受け入れるものと拒否するものが並んでいます。データの取得元がまだない画面は、取得元ができるまで作りません。
 

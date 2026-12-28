@@ -1,9 +1,12 @@
-import type { Browser, BrowserContext, BrowserContextOptions, Page } from "@playwright/test"
+import type { Page } from "@playwright/test"
+
+import type { User } from "~/src/modules/user/user.types"
 
 import { TEST_PASSWORD } from "~/e2e/data/accounts"
+import type { E2e } from "~/e2e/e2e.types"
 import { expect, expireCookieCache } from "~/e2e/fixtures/auth"
 import { AuthPage } from "~/e2e/pages/auth-page"
-import { APP_NAVIGATION_WAIT_UNTIL, RENDERED_LOCATION_KEY, recordRenderedLocations } from "~/e2e/pages/base-page"
+import { APP_NAVIGATION_WAIT_UNTIL, ROUTER_RECORD, recordRouter } from "~/e2e/pages/base-page"
 
 export const FIREFOX_ON_WINDOWS = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:145.0) Gecko/20100101 Firefox/145.0"
 export const SAFARI_ON_IPHONE =
@@ -11,20 +14,9 @@ export const SAFARI_ON_IPHONE =
 
 const SIGN_IN_PAGE = /\/auth\/sign-in/u
 
-export interface Device {
-  readonly authPage: AuthPage
-  readonly context: BrowserContext
-  readonly page: Page
-}
-
-export interface NewDevice {
-  readonly browser: Browser
-  readonly contextOptions?: BrowserContextOptions
-}
-
-export const openDevice = async ({ browser, contextOptions = {} }: NewDevice): Promise<Device> => {
+export const openDevice = async ({ browser, contextOptions = {} }: E2e["newDevice"]): Promise<E2e["device"]> => {
   const context = await browser.newContext(contextOptions)
-  await context.addInitScript(recordRenderedLocations, RENDERED_LOCATION_KEY)
+  await context.addInitScript(recordRouter, ROUTER_RECORD)
   const page = await context.newPage()
 
   return { authPage: new AuthPage(page), context, page }
@@ -34,7 +26,7 @@ export const openSignedInDevice = async ({
   email,
   password = TEST_PASSWORD,
   ...device
-}: NewDevice & { readonly email: string; readonly password?: string }): Promise<Device> => {
+}: E2e["newDevice"] & { readonly email: User["select"]["email"]; readonly password?: string }): Promise<E2e["device"]> => {
   const opened = await openDevice(device)
   await opened.authPage.submitSignIn({ email, password })
 

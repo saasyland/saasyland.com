@@ -1,0 +1,9 @@
+{
+  "metadata": {
+    "title": "Piotr J. Borowiecki: wpisy i profil autora",
+    "description": "Piotr J. Borowiecki, założyciel SaaSy Land i programista full-stack, pisze o wdrażaniu aplikacji SaaS na produkcję z TypeScriptem, Reactem i Cloudflare."
+  },
+  "label": "Autor",
+  "posts": "Wpisy autora: {name}",
+  "disclaimer": "Wyrażone tu poglądy są wyłącznie moje."
+}

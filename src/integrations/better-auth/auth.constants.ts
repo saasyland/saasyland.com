@@ -1,84 +1,194 @@
-import { SECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
-
 import { APP_SLUG } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-export const AUTH_COOKIES = {
-  DEPLOYED: { cookiePrefix: `__Host-${APP_SLUG}`, defaultCookieAttributes: { secure: true }, useSecureCookies: false },
-  LOCAL: { cookiePrefix: APP_SLUG, defaultCookieAttributes: { secure: false }, useSecureCookies: false },
-} as const
+const OWN_ROLE_CHANGE = { code: "YOU_CANNOT_CHANGE_YOUR_OWN_ROLE", message: "You cannot change your own role" } as const
 
-export type AuthCookies = (typeof AUTH_COOKIES)[keyof typeof AUTH_COOKIES]
-
-export const AUTH_PROVIDER = {
+const PROVIDER = {
   CREDENTIAL: "credential",
   GITHUB: "github",
   GOOGLE: "google",
 } as const
 
-export const AUTH_RATE_LIMIT_KEY_PREFIX = "auth:"
-export const BACKUP_CODE_MAX_LENGTH = 12
-export const BACKUP_CODE_MIN_LENGTH = 8
-export const CHALLENGE_ID_LENGTH = 20
-export const COOKIE_SEPARATOR = /;\s*/u
-
-export const DECLARED_COLUMN_LENGTH = {
-  EMAIL: 64,
-  NAME: 32,
+const ROLE = {
+  ADMIN: "admin",
+  CUSTOMER: "customer",
+  EDITOR: "editor",
 } as const
 
-export const EMAIL_LINK_LIFETIME_HOURS = 1
-export const EMAIL_LINK_LIFETIME_SECONDS = EMAIL_LINK_LIFETIME_HOURS * SECONDS_PER_HOUR
-export const EMAIL_MAX_LENGTH = 254
-export const FAILED_QUERY_VALUES = "\nparams: "
-export const GOOGLE_CLIENTS_URL = "https://console.developers.google.com/auth/clients"
-export const IMAGE_URL_MAX_LENGTH = 2048
-export const INTERNAL_PATH_PATTERN = /^\/(?![/\\])[^\p{Cc}\\]*$/u
-export const LAST_LOGIN_METHOD_COOKIE = `${APP_SLUG}.last_used_login_method`
-
-export const LOGIN_METHOD = {
-  EMAIL: "email",
-  GITHUB: AUTH_PROVIDER.GITHUB,
-  GOOGLE: AUTH_PROVIDER.GOOGLE,
+export const AUTH = {
+  CHALLENGE_ID_LENGTH: 20,
+  COOKIES: {
+    DEPLOYED: { cookiePrefix: `__Host-${APP_SLUG}`, defaultCookieAttributes: { secure: true }, useSecureCookies: false },
+    LOCAL: { cookiePrefix: APP_SLUG, defaultCookieAttributes: { secure: false }, useSecureCookies: false },
+  },
+  COOKIE_SEPARATOR: /;\s*/u,
+  DECLARED_COLUMN_LENGTH: {
+    EMAIL: 64,
+    NAME: 32,
+  },
+  DEFAULT_ROLE: ROLE.CUSTOMER,
+  EMAIL_LINK_LIFETIME_HOURS: 1,
+  ERRORS: {
+    ACCESS_DENIED: "signInCancelled",
+    ACCOUNT_NOT_LINKED: "accountNotLinked",
+    ACCOUNT_TEMPORARILY_LOCKED: "accountLocked",
+    BACKUP_CODES_NOT_ENABLED: "twoFactorNotEnabled",
+    BANNED_USER: "accountSuspended",
+    BODY_MUST_BE_AN_OBJECT: "invalidInput",
+    CHANGE_EMAIL_DISABLED: "emailChangeUnavailable",
+    CREDENTIAL_ACCOUNT_NOT_FOUND: "passwordNotSet",
+    CROSS_SITE_NAVIGATION_LOGIN_BLOCKED: "requestBlocked",
+    EMAIL_ALREADY_VERIFIED: "emailAlreadyVerified",
+    EMAIL_CAN_NOT_BE_UPDATED: "emailChangeUnavailable",
+    EMAIL_MISMATCH: "emailMismatch",
+    EMAIL_NOT_FOUND: "socialSignInFailed",
+    EMAIL_NOT_VERIFIED: "emailNotVerified",
+    FAILED_TO_GET_SESSION: "sessionExpired",
+    FIELD_NOT_ALLOWED: "invalidInput",
+    INVALID_BACKUP_CODE: "invalidBackupCode",
+    INVALID_CALLBACK_REQUEST: "socialSignInFailed",
+    INVALID_CALLBACK_URL: "requestBlocked",
+    INVALID_CODE: "invalidCode",
+    INVALID_EMAIL: "invalidEmail",
+    INVALID_EMAIL_OR_PASSWORD: "invalidEmailOrPassword",
+    INVALID_ERROR_CALLBACK_URL: "requestBlocked",
+    INVALID_NEW_USER_CALLBACK_URL: "requestBlocked",
+    INVALID_ORIGIN: "requestBlocked",
+    INVALID_PASSWORD: "invalidPassword",
+    INVALID_REDIRECT_URL: "requestBlocked",
+    INVALID_REQUEST: "socialSignInFailed",
+    INVALID_ROLE_TYPE: "invalidRole",
+    INVALID_SCOPE: "socialSignInFailed",
+    INVALID_TOKEN: "invalidLink",
+    INVALID_TWO_FACTOR_COOKIE: "sessionExpired",
+    ISSUER_MISMATCH: "socialSignInFailed",
+    MISSING_FIELD: "invalidInput",
+    MISSING_OR_NULL_ORIGIN: "requestBlocked",
+    NONCE_BINDING_MISSING: "socialSignInFailed",
+    NO_CODE: "socialSignInFailed",
+    OAUTH_PROVIDER_NOT_FOUND: "socialSignInFailed",
+    PASSWORD_COMPROMISED: "passwordCompromised",
+    PASSWORD_TOO_LONG: "passwordTooLong",
+    PASSWORD_TOO_SHORT: "passwordTooShort",
+    PROVIDER_NOT_FOUND: "socialSignInFailed",
+    SERVER_ERROR: "socialSignInFailed",
+    SESSION_EXPIRED: "sessionExpired",
+    SESSION_NOT_FRESH: "sessionExpired",
+    STATE_INVALID: "socialSignInFailed",
+    STATE_MISMATCH: "socialSignInFailed",
+    STATE_NOT_FOUND: "socialSignInFailed",
+    TEMPORARILY_UNAVAILABLE: "socialSignInFailed",
+    TOKEN_EXPIRED: "invalidLink",
+    TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE: "tooManyAttempts",
+    TOO_MANY_REQUESTS: "tooManyRequests",
+    TOTP_ALREADY_ENABLED: "twoFactorAlreadyEnabled",
+    TOTP_NOT_ENABLED: "twoFactorNotEnabled",
+    TWO_FACTOR_NOT_ENABLED: "twoFactorNotEnabled",
+    UNABLE_TO_CREATE_SESSION: "socialSignInFailed",
+    UNABLE_TO_CREATE_USER: "socialSignInFailed",
+    UNABLE_TO_GET_USER_INFO: "socialSignInFailed",
+    UNABLE_TO_LINK_ACCOUNT: "socialSignInFailed",
+    UNABLE_TO_UPDATE_ACCOUNT: "socialSignInFailed",
+    UNAUTHORIZED: "sessionExpired",
+    UNAUTHORIZED_CLIENT: "socialSignInFailed",
+    UNKNOWN_ERROR: "unknownError",
+    UNSUPPORTED_RESPONSE_TYPE: "socialSignInFailed",
+    USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "userAlreadyExists",
+    USER_NOT_FOUND: "userNotFound",
+    VALIDATION_ERROR: "invalidInput",
+    YOU_ARE_NOT_ALLOWED_TO_BAN_USERS: "forbidden",
+    YOU_ARE_NOT_ALLOWED_TO_CHANGE_USERS_ROLE: "forbidden",
+    YOU_ARE_NOT_ALLOWED_TO_CREATE_USERS: "forbidden",
+    YOU_ARE_NOT_ALLOWED_TO_DELETE_USERS: "forbidden",
+    YOU_ARE_NOT_ALLOWED_TO_GET_USER: "forbidden",
+    YOU_ARE_NOT_ALLOWED_TO_IMPERSONATE_USERS: "forbidden",
+    YOU_ARE_NOT_ALLOWED_TO_LIST_USERS: "forbidden",
+    YOU_ARE_NOT_ALLOWED_TO_LIST_USERS_SESSIONS: "forbidden",
+    YOU_ARE_NOT_ALLOWED_TO_REVOKE_USERS_SESSIONS: "forbidden",
+    YOU_ARE_NOT_ALLOWED_TO_SET_NON_EXISTENT_VALUE: "invalidRole",
+    YOU_ARE_NOT_ALLOWED_TO_SET_USERS_EMAIL: "forbidden",
+    YOU_ARE_NOT_ALLOWED_TO_SET_USERS_PASSWORD: "forbidden",
+    YOU_ARE_NOT_ALLOWED_TO_UPDATE_USERS: "forbidden",
+    YOU_CANNOT_BAN_YOURSELF: "cannotChangeOwnAccount",
+    [OWN_ROLE_CHANGE.code]: "cannotChangeOwnAccount",
+    YOU_CANNOT_IMPERSONATE_ADMINS: "cannotImpersonateAdmins",
+    YOU_CANNOT_REMOVE_YOURSELF: "cannotChangeOwnAccount",
+  },
+  FAILED_QUERY_VALUES: "\nparams: ",
+  GOOGLE_CLIENTS_URL: "https://console.developers.google.com/auth/clients",
+  IMAGE_URL_MAX_LENGTH: 2048,
+  INTERNAL_PATH_PATTERN: /^\/(?![/\\])[^\p{Cc}\\]*$/u,
+  LAST_LOGIN_METHOD_COOKIE: `${APP_SLUG}.last_used_login_method`,
+  LIMITS: {
+    backupCodeMaxLength: 12,
+    backupCodeMinLength: 8,
+    emailMaxLength: 254,
+    nameMaxLength: 100,
+    passwordMaxLength: 1024,
+    passwordMinLength: 12,
+    twoFactorCodeLength: 6,
+  },
+  LOGIN_METHOD: {
+    EMAIL: "email",
+    GITHUB: PROVIDER.GITHUB,
+    GOOGLE: PROVIDER.GOOGLE,
+  },
+  NEW_PASSWORD_PATHS: [
+    ROUTES.API.AUTH.ACCEPT_INVITATION,
+    ROUTES.API.AUTH.ADMIN_CREATE_USER,
+    ROUTES.API.AUTH.ADMIN_SET_USER_PASSWORD,
+    ROUTES.API.AUTH.CHANGE_PASSWORD,
+    ROUTES.API.AUTH.RESET_PASSWORD,
+    ROUTES.API.AUTH.SET_PASSWORD,
+    ROUTES.API.AUTH.SIGN_UP_EMAIL,
+  ],
+  OAUTH: {
+    CLIENTS: {
+      [PROVIDER.GITHUB]: {
+        authorizeOrigin: "https://github.com",
+        avatarHost: "avatars.githubusercontent.com",
+        clientIdFormat: /^(?:[\da-f]{20}|Iv1\.[\da-f]{16}|[IO]v23[\dA-Za-z]{16})$/u,
+        clientIdVariable: "AUTH_GITHUB_CLIENT_ID",
+        clientSecretVariable: "AUTH_GITHUB_CLIENT_SECRET",
+      },
+      [PROVIDER.GOOGLE]: {
+        authorizeOrigin: "https://accounts.google.com",
+        avatarHost: "lh3.googleusercontent.com",
+        clientIdFormat: /^\d+-[\da-z]+\.apps\.googleusercontent\.com$/u,
+        clientIdVariable: "AUTH_GOOGLE_CLIENT_ID",
+        clientSecretVariable: "AUTH_GOOGLE_CLIENT_SECRET",
+      },
+    },
+    PROVIDERS: [
+      { id: PROVIDER.GITHUB, name: "GitHub" },
+      { id: PROVIDER.GOOGLE, name: "Google" },
+    ],
+  },
+  OWN_ROLE_CHANGE,
+  PROVIDER,
+  RATE_LIMIT_KEY_PREFIX: "auth:",
+  REDIRECT_PARAMETER: "redirect",
+  REFERER_HEADER: "referer",
+  REPEATED_SIGN_UP_PREFIX: "repeated-sign-up:",
+  ROLE,
+  ROLES: [ROLE.ADMIN, ROLE.EDITOR, ROLE.CUSTOMER],
+  SESSION: {
+    COOKIE_CACHE_SECONDS: 60,
+    EXPIRED_CODE: "SESSION_EXPIRED",
+    READ: {
+      CURRENT: "current",
+      FRESH: "fresh",
+      REVALIDATE: "revalidate",
+    },
+  },
+  SOCIAL_SIGN_IN_PATH: `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_SOCIAL}`,
+  TWO_FACTOR_CHALLENGE: {
+    ATTEMPTS_PREFIX: "2fa-attempts-",
+    COOKIE: "two_factor",
+    NO_ATTEMPTS: "0",
+    PREFIX: "2fa-",
+    SECONDS: 600,
+    TRUSTED_DEVICE_COOKIE: "trust_device",
+  },
+  UNKNOWN_CLIENT: "unknown",
 } as const
-
-export const NAME_MAX_LENGTH = 100
-
-export const NEW_PASSWORD_PATHS = [
-  ROUTES.API.AUTH.ACCEPT_INVITATION,
-  ROUTES.API.AUTH.ADMIN_CREATE_USER,
-  ROUTES.API.AUTH.ADMIN_SET_USER_PASSWORD,
-  ROUTES.API.AUTH.CHANGE_PASSWORD,
-  ROUTES.API.AUTH.RESET_PASSWORD,
-  ROUTES.API.AUTH.SET_PASSWORD,
-  ROUTES.API.AUTH.SIGN_UP_EMAIL,
-]
-
-export const PASSWORD_MAX_LENGTH = 1024
-export const PASSWORD_MIN_LENGTH = 12
-export const REDIRECT_PARAMETER = "redirect"
-export const REFERER_HEADER = "referer"
-export const REPEATED_SIGN_UP_PREFIX = "repeated-sign-up:"
-export const SESSION_COOKIE_CACHE_SECONDS = 60
-
-export const TWO_FACTOR_CHALLENGE = {
-  ATTEMPTS_PREFIX: "2fa-attempts-",
-  COOKIE: "two_factor",
-  NO_ATTEMPTS: "0",
-  PREFIX: "2fa-",
-  SECONDS: 600,
-  TRUSTED_DEVICE_COOKIE: "trust_device",
-} as const
-
-export const TWO_FACTOR_CODE_LENGTH = 6
-
-export const AUTH_VALIDATION_PARAMS: Record<string, Record<string, number>> = {
-  backupCodeMaxLength: { max: BACKUP_CODE_MAX_LENGTH },
-  emailMaxLength: { max: EMAIL_MAX_LENGTH },
-  nameMaxLength: { max: NAME_MAX_LENGTH },
-  passwordMaxLength: { max: PASSWORD_MAX_LENGTH },
-  passwordMinLength: { min: PASSWORD_MIN_LENGTH },
-  twoFactorCodeLength: { length: TWO_FACTOR_CODE_LENGTH },
-}
-
-export const UNKNOWN_CLIENT = "unknown"

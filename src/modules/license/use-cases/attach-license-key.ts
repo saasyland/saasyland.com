@@ -4,34 +4,35 @@ import { and, eq } from "drizzle-orm"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
-import { POLAR_LICENSE_KEY_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { LICENSE_STATUS } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
+import { licenseTierForProduct, upgradeOrigin } from "~/src/modules/license/license.server"
 import type { License } from "~/src/modules/license/license.types"
-import { upgradeOrigin } from "~/src/modules/license/license.upgrades"
-import { licenseTierForProduct } from "~/src/modules/license/license.utils"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 import { isRevokedOrder } from "~/src/modules/license/use-cases/revoke-license"
 import type { Order } from "~/src/modules/order/order.types"
 import type { User } from "~/src/modules/user/user.types"
 
-interface AttachLicenseKeyInput {
+export const attachLicenseKey = async ({
+  polarLicenseKeyId,
+  polarOrderId,
+  userId,
+}: {
   readonly polarLicenseKeyId: NonNullable<License["select"]["polarLicenseKeyId"]>
   readonly polarOrderId: Order["select"]["id"]
   readonly userId: User["select"]["id"]
-}
-
-export const attachLicenseKey = async ({ polarLicenseKeyId, polarOrderId, userId }: AttachLicenseKeyInput): Promise<void> => {
+}): Promise<void> => {
   const current = await getLicense(userId)
 
   if (current?.polarOrderId === polarOrderId) {
-    if (current.status === LICENSE_STATUS.ACTIVE) {
+    if (current.status === LICENSE.STATUS.ACTIVE) {
       const { key } = await polar.licenseKeys.get(polarLicenseKeyId)
       await db
         .update(license)
         .set({ key, polarLicenseKeyId })
-        .where(and(eq(license.userId, userId), eq(license.polarOrderId, polarOrderId), eq(license.status, LICENSE_STATUS.ACTIVE)))
+        .where(and(eq(license.userId, userId), eq(license.polarOrderId, polarOrderId), eq(license.status, LICENSE.STATUS.ACTIVE)))
     }
 
     return
@@ -50,7 +51,7 @@ export const attachLicenseKey = async ({ polarLicenseKeyId, polarOrderId, userId
   const origin = upgradeOrigin(order.metadata)
 
   if (origin && origin.order === current?.polarOrderId) {
-    await polar.licenseKeys.update(polarLicenseKeyId, { status: POLAR_LICENSE_KEY_STATUS.DISABLED })
+    await polar.licenseKeys.update(polarLicenseKeyId, { status: POLAR.LICENSE_KEY_STATUS.DISABLED })
 
     return
   }

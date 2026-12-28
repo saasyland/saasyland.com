@@ -1,15 +1,16 @@
 import type { JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
-import { DEFAULT_ROLE_CODE, isRole } from "~/src/integrations/better-auth/auth.access"
-import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
+import { isRole } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
+import { SETTINGS } from "~/src/modules/_core/constants/settings"
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-import { OAUTH_PROVIDERS, SETTINGS_TAB } from "~/src/data/auth"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { LinkButton } from "~/src/presentation/components/shadcn/button/link-button"
@@ -30,14 +31,17 @@ export const AccountSummary = ({
   readonly to: typeof ROUTES.ADMIN.SETTINGS | typeof ROUTES.APP.SETTINGS.INDEX
 }): JSX.Element | undefined => {
   const t = useTranslations()
-  const format = useFormatter()
+  const format = useFormat()
 
   const user = useSuspenseQuery(getCurrentSessionQuery).data?.user
   const accounts = useSuspenseQuery(listAccountsQuery).data
 
   if (user) {
-    const role = isRole(user.role) ? user.role : DEFAULT_ROLE_CODE
-    const methods = [{ id: AUTH_PROVIDER.CREDENTIAL, name: t("components.custom.settings.account.methods.credential") }, ...OAUTH_PROVIDERS]
+    const role = isRole(user.role) ? user.role : AUTH.DEFAULT_ROLE
+    const methods = [
+      { id: AUTH.PROVIDER.CREDENTIAL, name: t("components.custom.settings.account.methods.credential") },
+      ...AUTH.OAUTH.PROVIDERS,
+    ]
       .filter(({ id }) => accounts.some(({ providerId }) => providerId === id))
       .map(({ name }) => name)
 
@@ -53,7 +57,7 @@ export const AccountSummary = ({
               <Badge variant={user.emailVerified ? "accent" : "warning"}>
                 {user.emailVerified ? t("auth.security.email.verified") : t("auth.security.email.unverified")}
               </Badge>
-              <LinkButton className="mt-2" search={{ tab: SETTINGS_TAB.PROFILE }} size="sm" to={to} variant="outline">
+              <LinkButton className="mt-2" search={{ tab: SETTINGS.TAB.PROFILE }} size="sm" to={to} variant="outline">
                 {t("components.custom.settings.account.holder.edit")}
               </LinkButton>
             </div>
@@ -81,7 +85,7 @@ export const AccountSummary = ({
           value={
             <div className={VALUE_CLASS}>
               <p>{format.list(methods)}</p>
-              <LinkButton className="mt-2" search={{ tab: SETTINGS_TAB.CONNECTED_ACCOUNTS }} size="sm" to={to} variant="outline">
+              <LinkButton className="mt-2" search={{ tab: SETTINGS.TAB.CONNECTED_ACCOUNTS }} size="sm" to={to} variant="outline">
                 {t("components.custom.settings.account.methods.manage")}
               </LinkButton>
             </div>
@@ -92,7 +96,7 @@ export const AccountSummary = ({
           title={t("components.custom.settings.account.created.title")}
           value={
             <div className={VALUE_CLASS}>
-              <time dateTime={user.createdAt.toISOString()}>{t("dates.dateTime", { value: user.createdAt })}</time>
+              <time dateTime={user.createdAt.toISOString()}>{format.date({ value: user.createdAt })}</time>
             </div>
           }
         />

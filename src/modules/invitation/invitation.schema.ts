@@ -1,12 +1,11 @@
 import { sql } from "drizzle-orm"
 import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core"
 
-import { ROLE_VALUES } from "~/src/integrations/better-auth/auth.access"
-import { EMAIL_MAX_LENGTH } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { timestamps } from "~/src/integrations/drizzle-orm/drizzle.columns"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { INVITATION_TOKEN_LENGTH } from "~/src/modules/invitation/invitation.constants"
+import { INVITATION } from "~/src/modules/invitation/invitation.constants"
 import { user } from "~/src/modules/user/user.schema"
 
 export const invitation = sqliteTable(
@@ -14,16 +13,16 @@ export const invitation = sqliteTable(
   {
     acceptedAt: integer("accepted_at", { mode: "timestamp_ms" }),
     acceptedBy: text("accepted_by").references(() => user.id, { onDelete: "set null" }),
-    email: text("email", { length: EMAIL_MAX_LENGTH }).notNull(),
+    email: text("email", { length: AUTH.LIMITS.emailMaxLength }).notNull(),
     expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
     id: text("id").primaryKey(),
     invitedBy: text("invited_by").references(() => user.id, { onDelete: "set null" }),
     locale: text("locale", { enum: I18N.SUPPORTED_LOCALES }).notNull(),
     revokedAt: integer("revoked_at", { mode: "timestamp_ms" }),
     revokedBy: text("revoked_by").references(() => user.id, { onDelete: "set null" }),
-    role: text("role", { enum: ROLE_VALUES }).notNull(),
+    role: text("role", { enum: AUTH.ROLES }).notNull(),
     sentAt: integer("sent_at", { mode: "timestamp_ms" }).notNull(),
-    tokenHash: text("token_hash", { length: INVITATION_TOKEN_LENGTH }).notNull().unique(),
+    tokenHash: text("token_hash", { length: INVITATION.TOKEN_LENGTH }).notNull().unique(),
     ...timestamps(),
   },
   (table) => [

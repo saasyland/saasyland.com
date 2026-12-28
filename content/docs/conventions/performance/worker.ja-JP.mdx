@@ -20,7 +20,7 @@ metaTitle: "パフォーマンス：Worker とサーバー"
 
 Worker が R2 から読み取るファイルと 2 つのサイトマップはサーバールートなので、ルートツリーと一緒に読み込まれ、エントリーにハンドラーのリストは要りません。新しい isolate でのこれらへの最初のリクエストはツリーの読み込みを待ち、テストビルドでの中央値は、エントリーのハンドラーなら 1〜8 ms のところ 55 ms です。それ以降はどちらの方式でも約 0.4 ms です。訪問者がこの最初のリクエストに当たることはありません。カバー画像はアプリがレンダリングするページに表示され、動画、ダウンロード、バンドルのアドレスはアプリが開く直前に署名し、ロゴのアドレスを見るのはスタッフだけで、サイトマップを読むのは検索エンジンです。
 
-以前、Polar のクライアントもインポートしていたモジュールからヘッダー名を 1 つ静的にインポートしただけで、約 1.4 MB の SDK がすべてのコールドスタートに読み込まれ、ランディングページの最初の 1 バイトが届くまでに最大 1.4 秒かかったことがあります。`COUNTRY_HEADER` と `IP_ADDRESS_HEADER` が、重いものを何もインポートしない `src/modules/_core/constants/api.ts` にあるのはそのためです。`server.ts` やそれがインポートするモジュールに静的インポートを追加する前に、そのインポートの連鎖をたどってください。`drizzle-orm` や `resend` に到達するものはすべて退行です。Polar SDK は定期タスクのために含まれていて、上の計測値もそれを含みます。`src/lib/build/verify-build.ts` はビルドのたびに起動を確認します。Worker のバンドルのうち `src/server.ts` を含むチャンクの静的インポートをたどり、それらが `drizzle-orm` や `resend` からバンドルされたコードに到達した場合や、合計が `BOOT_CLOSURE_MAX_BYTES` を超えた場合に失敗します。Worker を minify しないテストビルドが起動時に読み込むのは 1,523,613 バイトです。パスもこれらの静的インポートに含まれるため、`src/routes.ts` はパスを宣言するだけで何もインポートしません。
+以前、Polar のクライアントもインポートしていたモジュールからヘッダー名を 1 つ静的にインポートしただけで、約 1.4 MB の SDK がすべてのコールドスタートに読み込まれ、ランディングページの最初の 1 バイトが届くまでに最大 1.4 秒かかったことがあります。`HTTP.HEADER.COUNTRY` と `HTTP.HEADER.IP_ADDRESS` が、重いものを何もインポートしない `src/modules/_core/constants/http.ts` にあるのはそのためです。`server.ts` やそれがインポートするモジュールに静的インポートを追加する前に、そのインポートの連鎖をたどってください。`drizzle-orm` や `resend` に到達するものはすべて退行です。Polar SDK は定期タスクのために含まれていて、上の計測値もそれを含みます。`src/lib/build/verify-build.ts` はビルドのたびに起動を確認します。Worker のバンドルのうち `src/server.ts` を含むチャンクの静的インポートをたどり、それらが `drizzle-orm` や `resend` からバンドルされたコードに到達した場合や、合計が `PERFORMANCE.BOOT_CLOSURE_MAX_BYTES` を超えた場合に失敗します。Worker を minify しないテストビルドが起動時に読み込むのは 1,523,613 バイトです。パスもこれらの静的インポートに含まれるため、`src/routes.ts` はパスを宣言するだけで何もインポートしません。
 
 起動に必要な値は、ほかにほとんど何も持たないファイルに置きます。静的ファイルのパスは、ライセンスやコースの側ではなく `src/modules/_core/constants/static-files.ts` にあります。`src/lib/errors/logger.ts` は失敗した Drizzle のクエリをそのフィールドで見分け、何もインポートしないため、Worker は Drizzle なしで失敗をログに記録できます。`src/__test__/worker-boot.test.ts` は `server.ts` の静的インポートをたどり、データベースやメールクライアントに到達する場合と、Worker のファイルが関数内で何かをインポートする場合に失敗します。
 
@@ -73,7 +73,7 @@ Worker は、プリレンダリング済みのページでも静的ファイル�
 
 `e2e/specs/content.spec.ts` は、ドキュメントとブログの中でのクライアント側のナビゲーションが静的ファイル以外に何もリクエストしないこと、そしてドキュメントの検索が、誰かが検索したときに初めてページのロケールのインデックスをダウンロードすることを確認します。
 
-changelog のページはまだ残っていました。`/docs/project/changelog` とその続きのページは `virtual:changelog-pages` からコンパイル済みの MDX を描画します。これは `src/integrations/fumadocs/fumadocs.changelog.vite.ts` が Fumadocs のコレクションではなく `content/changelog` から作るため、`src/lib/build/deployed-worker.vite.ts` はすべてプリレンダーされているにもかかわらず、それらをデプロイする Worker に残していました。72 個のモジュール、JavaScript 35.3 MB のうち 11.4 MB です。現在はエラーを投げる同じモジュールに解決されます。`src/lib/build/verify-build.ts` は、デプロイする Worker のファイルが changelog のページを含むとき、また Worker のファイルが <RepositoryFact name="workerMaxFiles" /> 個を超えるか、コードが <RepositoryFact name="workerMaxMebibytes" /> MiB を超えるとき（`src/modules/_core/constants/performance.ts` の `WORKER_MAX_FILES` と `WORKER_MAX_MEBIBYTES`）にビルドを失敗させます。新しいアイソレートは、実行するかどうかにかかわらず Worker のすべてのモジュールのソースを読み込み、アイソレートのメモリは 128 MB です。ページに書き込むモジュール（`src/integrations/cloudflare-workers/workers.document-rewrites.ts`）は `@tanstack/react-start/server` をインポートしてはいけません。インポートすると、Rolldown はページが共有するコードを別々のファイルに分け、テストビルドの Worker は 978 ファイルから 1,159 ファイルに増えます。その場合は、ビルドより先に `worker-boot.test.ts` が失敗します。
+changelog のページはまだ残っていました。`/docs/project/changelog` とその続きのページは `virtual:changelog-pages` からコンパイル済みの MDX を描画します。これは `src/integrations/fumadocs/fumadocs.changelog.vite.ts` が Fumadocs のコレクションではなく `content/changelog` から作るため、`src/lib/build/deployed-worker.vite.ts` はすべてプリレンダーされているにもかかわらず、それらをデプロイする Worker に残していました。72 個のモジュール、JavaScript 35.3 MB のうち 11.4 MB です。現在はエラーを投げる同じモジュールに解決されます。`src/lib/build/verify-build.ts` は、デプロイする Worker のファイルが changelog のページを含むとき、また Worker のファイルが <RepositoryFact name="workerMaxFiles" /> 個を超えるか、コードが <RepositoryFact name="workerMaxMebibytes" /> MiB を超えるとき（`src/modules/_core/constants/performance.ts` の `PERFORMANCE.WORKER.MAX_FILES` と `PERFORMANCE.WORKER.MAX_MEBIBYTES`）にビルドを失敗させます。新しいアイソレートは、実行するかどうかにかかわらず Worker のすべてのモジュールのソースを読み込み、アイソレートのメモリは 128 MB です。ページに書き込むモジュール（`src/integrations/cloudflare-workers/workers.document-rewrites.ts`）は `@tanstack/react-start/server` をインポートしてはいけません。インポートすると、Rolldown はページが共有するコードを別々のファイルに分け、テストビルドの Worker は 978 ファイルから 1,159 ファイルに増えます。その場合は、ビルドより先に `worker-boot.test.ts` が失敗します。
 
 サイズは `bun run build:production` の Worker のものです。最初の応答は、この変更がある Pull Request とない Pull Request のプレビュー Worker に対し、ワルシャワからページごとに交互に 10 組、各リクエストの前に 50 秒の間隔を置いて計測したものです。各セルは、応答のヘッダーが届くまでの時間の中央値と、括弧内にその範囲を示します。
 
@@ -100,7 +100,7 @@ changelog のページはまだ残っていました。`/docs/project/changelog`
 
 `src/integrations/use-intl/i18n.vite.ts` は、Worker の 2 つのビルドに、同じキーを持つ別のローダーを与えます。各ローダーは、そのロケールのすべてのメッセージファイルをインポートするモジュール `virtual:locale-messages/<locale>` をインポートし、そこから自分の名前空間を返します。そのため Worker のメッセージファイルはロケールごとに 1 つです。`loadNamespace` は変わらず、ブラウザーと開発サーバーは名前空間ごとに 1 ファイルのままです。`i18n.vite.test.ts` は、Worker のローダーとブラウザーのローダーが異なるファイルを読み込むと失敗します。ファイル数の上限は 2,450 から <RepositoryFact name="workerMaxFiles" /> に下がったため、メッセージを再び分割するビルドは失敗します。
 
-Worker の Rolldown オプションでロケールごとに `codeSplitting` のグループを作っても同じメッセージファイルになりますが、計測したうえで採用しませんでした。`vite-plus` 1.12.0 に含まれる `rolldown` 1.5.1 でも、このグループがあると Rolldown による Worker の残りの分割が変わります。テストビルドの Worker は 985 ファイルから 1,160 ファイルになり、344,108 バイト増えて `WORKER_MAX_FILES` と `WORKER_MAX_MEBIBYTES` を超え、エントリーが静的にインポートするコードは 687,364 バイトから 978,214 バイトになりました。
+Worker の Rolldown オプションでロケールごとに `codeSplitting` のグループを作っても同じメッセージファイルになりますが、計測したうえで採用しませんでした。`vite-plus` 1.12.0 に含まれる `rolldown` 1.5.1 でも、このグループがあると Rolldown による Worker の残りの分割が変わります。テストビルドの Worker は 985 ファイルから 1,160 ファイルになり、344,108 バイト増えて `PERFORMANCE.WORKER.MAX_FILES` と `PERFORMANCE.WORKER.MAX_MEBIBYTES` を超え、エントリーが静的にインポートするコードは 687,364 バイトから 978,214 バイトになりました。
 
 isolate があるロケールで最初の名前空間を読み込むと、リクエストが読む名前空間だけでなく、そのロケールのすべての名前空間、217〜349 KiB のコードを評価するようになりました。ルートやサーバー関数は移動していません。`src/server.ts` の静的インポートとルートツリーは以前と同じバイト数です。`workerd` と同じ V8 で動く Node 25 では、`/auth/sign-in` が読む 83 個の英語の名前空間のインポートに 7.1 ms かかってヒープが 781 KiB 残り、英語のモジュールのインポートには 3.0 ms かかって 1,326 KiB 残りました（新しいプロセスで 15 回ずつ実行した中央値）。
 
@@ -150,7 +150,7 @@ isolate があるロケールで最初の名前空間を読み込むと、リク
 
 クローラーは最初のレスポンスで、すべてのセクションが所定の位置にあるページ全体を受け取ります。TanStack Start は、`isbot` がユーザーエージェントを認識したリクエストには、すべてのセクションを待ってから応答し、router-core のパッチによって、ルーターがそれより前に React のストリームを読むことはありません（[依存関係](/docs/conventions/dependencies)）。`isbot` は `curl` や Bun と Node の `fetch` もクローラーとみなすため、ストリーミングを計測するスクリプトはブラウザーのユーザーエージェントを送る必要があります。
 
-`src/routes/__test__/admin-products-loaders.test.ts` は、Polar のカタログを読み込んでいる間も `/admin/products` がレンダリングされることと、`/admin` が Polar から何も読み取らないことを確認します。`app-billing-routes.component.test.tsx` は、データがストリーミングされている間、請求履歴がスケルトンを表示し続けることを確認し、`lesson-routes.component.test.tsx` は、ストリームを読み込み直している間もプレーヤーがその場所を保つことを確認します。
+`src/routes/__test__/admin-products-loaders.test.tsx` は、Polar のカタログを読み込んでいる間も `/admin/products` がレンダリングされることと、`/admin` が Polar から何も読み取らないことを確認します。`app-billing-routes.component.test.tsx` は、データがストリーミングされている間、請求履歴がスケルトンを表示し続けることを確認し、`lesson-routes.component.test.tsx` は、ストリームを読み込み直している間もプレーヤーがその場所を保つことを確認します。
 
 ## レッスンはストリームと一緒に届く [#a-lesson-arrives-with-its-stream]
 
@@ -173,7 +173,7 @@ isolate があるロケールで最初の名前空間を読み込むと、リク
 
 1 つのレッスンに必要なサーバー関数は 2 つから 1 つになり、リンクに 300 ms 留まれば、クリックの時点で読み込むものは何も残りません。リンクに留まらずにクリックした場合は、プレーヤーが見出しと一緒にレンダリングされるため、見出しが以前より最大 60 ms 遅れることがあります。
 
-`e2e/specs/courses.spec.ts` は、カリキュラムのレッスン、続いて **次のレッスン** にポインターを留め、`getLesson` が答えた時点ですべてのサーバー関数を保留してからクリックします。各レッスンは見出しを、最初のレッスンはプレーヤーも、スケルトンなしで表示し、`getLessonPlayback` は一度も呼ばれません。`src/routes/__test__/course-loaders.test.ts` は、ローダーがリクエストなしでレッスンからストリームのクエリを満たし、クエリがすでに持っているストリームを残すことを確認します。`lesson-page-use-cases.test.ts` は、`getLessonPlayback` が署名する視聴者とまったく同じ視聴者に対して `getLesson` がストリームに署名することを、`lesson-routes.component.test.tsx` は、**次へ** が次のレッスンの位置で専用のプレーヤーを開くことを確認します。
+`e2e/specs/courses.spec.ts` は、カリキュラムのレッスン、続いて **次のレッスン** にポインターを留め、`getLesson` が答えた時点ですべてのサーバー関数を保留してからクリックします。各レッスンは見出しを、最初のレッスンはプレーヤーも、スケルトンなしで表示し、`getLessonPlayback` は一度も呼ばれません。`src/routes/__test__/course-loaders.test.tsx` は、ローダーがリクエストなしでレッスンからストリームのクエリを満たし、クエリがすでに持っているストリームを残すことを確認します。`lesson-page-use-cases.test.ts` は、`getLessonPlayback` が署名する視聴者とまったく同じ視聴者に対して `getLesson` がストリームに署名することを、`lesson-routes.component.test.tsx` は、**次へ** が次のレッスンの位置で専用のプレーヤーを開くことを確認します。
 
 プリロードで有料レッスンが開かれることはありません。開くと購入の最初の利用として数えられるレッスンについて、`getLesson` はプリロードではストリームと資料を渡さず、何も記録しません。そのため、そのようなレッスンは、プリロードされなかったレッスンと同じく、クリックの後でそれらを読み込みます（[アクセスレベル](/docs/features/courses#access-levels)）。`lesson-first-use.test.ts` は、そのようなレッスンのプリロードが何も記録せず、キャッシュに何も残さないこと、そしてクリックでレッスンを開いたことが記録されることを確認します。`e2e/specs/withdrawal.spec.ts` は、有料レッスンへのリンクにポインターを留めた後も、ライセンスが未使用のままであることを確認します。
 
@@ -201,7 +201,7 @@ isolate があるロケールで最初の名前空間を読み込むと、リク
 
 ## Worker がページに価格を書き込む [#the-worker-writes-the-prices-into-the-page]
 
-価格は Polar にあるため、プリレンダリングしたページには価格を含められず、訪問者の国もわかりません。ブラウザーで価格を取得すれば、価格を表示するページごとにリクエストが 1 回と 2 回目のレンダリングが加わり、ランディングページをリクエストのたびにレンダリングすれば、プリレンダリングで短縮した最初のバイトまでの時間を失います。そこで `rewriteTierPrices` が、HTML が Worker から出ていくときに価格を書き込みます。KV から Polar の価格のスナップショットを読み取り（各 Cloudflare の拠点が `POLAR_PRICE_SNAPSHOT_CACHE_SECONDS` の間キャッシュします）、すべての価格のスロットを埋め、ページの価格を `<body>` にスタンプとして書き込みます。コンポーネントはハイドレーションの際にこのスタンプを読み取るため、React は Worker が書いたテキストをそのままレンダリングし、何も再レンダリングしません。ランディングページは価格のためにリクエストもスクリプトも読み込みません（[ランディングページ](/docs/features/landing-page#pricing-and-regional-pricing)を参照）。
+価格は Polar にあるため、プリレンダリングしたページには価格を含められず、訪問者の国もわかりません。ブラウザーで価格を取得すれば、価格を表示するページごとにリクエストが 1 回と 2 回目のレンダリングが加わり、ランディングページをリクエストのたびにレンダリングすれば、プリレンダリングで短縮した最初のバイトまでの時間を失います。そこで `rewriteTierPrices` が、HTML が Worker から出ていくときに価格を書き込みます。KV から Polar の価格のスナップショットを読み取り（各 Cloudflare の拠点が `POLAR.PRICE.SNAPSHOT_CACHE_SECONDS` の間キャッシュします）、すべての価格のスロットを埋め、ページの価格を `<body>` にスタンプとして書き込みます。コンポーネントはハイドレーションの際にこのスタンプを読み取るため、React は Worker が書いたテキストをそのままレンダリングし、何も再レンダリングしません。ランディングページは価格のためにリクエストもスクリプトも読み込みません（[ランディングページ](/docs/features/landing-page#pricing-and-regional-pricing)を参照）。
 
 - 書き換えが KV の読み取りを待つのは `<body>` に達したとき、つまり head を送り出した後なので、スタイルシートとフォントが先に読み込まれ始めます。
 - `src/integrations/cloudflare-workers/workers.document-rewrites.ts` の `finishDocument` は、ページがストリーミングされる際に、この書き換えを `DOCUMENT_REWRITES` のほかの書き換えと一緒に実行します。

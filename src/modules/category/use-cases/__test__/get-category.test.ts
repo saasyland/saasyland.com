@@ -1,9 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { category } from "~/src/modules/category/category.schema"
 import { getCategory } from "~/src/modules/category/use-cases/get-category"
 
@@ -20,26 +20,22 @@ beforeEach(async () => {
   ])
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe("get-category", () => {
+describe(getCategory, () => {
   it("returns the category an admin asks for", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN })
+    signInAs({ role: AUTH.ROLE.ADMIN })
 
     await expect(getCategory({ data: { categoryId: OTHER_ID } })).resolves.toMatchObject({ id: OTHER_ID, name: "Pro" })
   })
 
   it("answers not found when the category does not exist", async () => {
     await db.delete(category)
-    signInAs({ role: ROLE_CODES.ADMIN })
+    signInAs({ role: AUTH.ROLE.ADMIN })
 
     await expect(getCategory({ data: { categoryId: CATEGORY_ID } })).rejects.toMatchObject({ code: ERROR_CODES.NOT_FOUND })
   })
 
   it("refuses a customer", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER })
+    signInAs({ role: AUTH.ROLE.CUSTOMER })
 
     await expect(getCategory({ data: { categoryId: CATEGORY_ID } })).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })

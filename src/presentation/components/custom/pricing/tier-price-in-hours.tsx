@@ -1,19 +1,21 @@
 import type { JSX } from "react"
 
-import { useFormatter } from "use-intl/react"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { type LicenseTier, TIER_HOURS_FORMAT, TIER_PRICE_SLOT } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { priceInHours } from "~/src/modules/license/license.pricing"
+import type { License } from "~/src/modules/license/license.types"
 
-import { useTierPrices } from "~/src/hooks/use-tier-prices"
+import { useFormat } from "~/src/hooks/intl/use-format"
+import { useTierPrices } from "~/src/hooks/license/use-tier-prices"
 
-export const TierPriceInHours = ({ tier }: { readonly tier: LicenseTier }): JSX.Element => {
-  const format = useFormatter()
+export const TierPriceInHours = ({ tier }: { readonly tier: License["select"]["tier"] }): JSX.Element => {
+  const format = useFormat()
   const amounts = useTierPrices()?.tiers[tier]
 
   return (
-    <span className="whitespace-nowrap" {...{ [TIER_PRICE_SLOT.HOURS]: tier }} suppressHydrationWarning>
-      {amounts && format.number(priceInHours(amounts.regular), TIER_HOURS_FORMAT)}
+    <span className="whitespace-nowrap" {...{ [LICENSE.TIER_PRICE_SLOT.HOURS]: tier }} suppressHydrationWarning>
+      {amounts && format.number(priceInHours(amounts.regular), I18N.FORMATS.number.hours)}
     </span>
   )
 }

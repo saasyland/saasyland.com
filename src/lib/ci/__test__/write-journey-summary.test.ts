@@ -3,7 +3,11 @@ import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { SUMMARY_TITLE, TEST_OUTCOME, journeySummary, missingReport, writeJourneySummary } from "~/src/lib/ci/write-journey-summary"
+import { PLAYWRIGHT } from "~/src/integrations/playwright/playwright.constants"
+
+import { CI } from "~/src/modules/_core/constants/ci"
+
+import { journeySummary, missingReport, writeJourneySummary } from "~/src/lib/ci/write-journey-summary"
 import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
 import { captureProgramOutput, withScriptArguments } from "~/src/lib/testing/lib/program-output"
 
@@ -12,17 +16,17 @@ const UPGRADE = "Core to Complete: pays the difference in the Polar sandbox"
 const STATS = { duration: 125_400, expected: 1, flaky: 0, skipped: 0, unexpected: 1 }
 const COLOURED_ERROR = "\u001B[31mError: Resend did not return the email\u001B[39m\n    at inbox.ts:40"
 
-const passed = { results: [{ duration: 61_200 }], status: TEST_OUTCOME.EXPECTED }
-const failed = { results: [{ duration: 64_100, error: { message: COLOURED_ERROR } }], status: TEST_OUTCOME.UNEXPECTED }
+const passed = { results: [{ duration: 61_200 }], status: PLAYWRIGHT.OUTCOME.EXPECTED }
+const failed = { results: [{ duration: 64_100, error: { message: COLOURED_ERROR } }], status: PLAYWRIGHT.OUTCOME.UNEXPECTED }
 
-describe("journeySummary", () => {
+describe(journeySummary, () => {
   it("counts the outcomes and lists each test with its result and duration, from nested suites too", () => {
     const summary = journeySummary({
       stats: STATS,
       suites: [{ specs: [{ tests: [passed], title: CORE }], suites: [{ specs: [{ tests: [failed], title: UPGRADE }] }] }],
     })
 
-    expect(summary).toContain(`${SUMMARY_TITLE}\n\n1 passed, 1 failed, 0 flaky, 0 skipped in 125 s.`)
+    expect(summary).toContain(`${CI.JOURNEY.SUMMARY_TITLE}\n\n1 passed, 1 failed, 0 flaky, 0 skipped in 125 s.`)
     expect(summary).toContain(`| ${CORE} | passed | 61 s |`)
     expect(summary).toContain(`| ${UPGRADE} | failed | 64 s |`)
   })
@@ -46,8 +50,8 @@ describe("journeySummary", () => {
   })
 
   it("labels the flaky and skipped tests and refuses a status that Playwright's report never writes", () => {
-    const flaky = { results: [{ duration: 2000, error: {} }, { duration: 3000 }], status: TEST_OUTCOME.FLAKY }
-    const skipped = { results: [], status: TEST_OUTCOME.SKIPPED }
+    const flaky = { results: [{ duration: 2000, error: {} }, { duration: 3000 }], status: PLAYWRIGHT.OUTCOME.FLAKY }
+    const skipped = { results: [], status: PLAYWRIGHT.OUTCOME.SKIPPED }
     const summary = journeySummary({ stats: STATS, suites: [{ specs: [{ tests: [flaky, skipped], title: CORE }] }] })
 
     expect(summary).toContain(`| ${CORE} | flaky | 5 s |\n| ${CORE} | skipped | 0 s |`)
@@ -57,15 +61,15 @@ describe("journeySummary", () => {
   })
 })
 
-describe("missingReport", () => {
+describe(missingReport, () => {
   it("says that the run wrote no report", () => {
     expect(missingReport("playwright-report/journey.json")).toBe(
-      `${SUMMARY_TITLE}\n\nThe journey wrote no report to playwright-report/journey.json; its log says why.`,
+      `${CI.JOURNEY.SUMMARY_TITLE}\n\nThe journey wrote no report to playwright-report/journey.json; its log says why.`,
     )
   })
 })
 
-describe("writeJourneySummary", () => {
+describe(writeJourneySummary, () => {
   it("writes the summary of the report the journey wrote", () => {
     const output = captureProgramOutput()
     const report = { stats: STATS, suites: [{ specs: [{ tests: [passed], title: CORE }] }] }

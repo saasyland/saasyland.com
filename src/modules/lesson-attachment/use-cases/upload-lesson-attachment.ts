@@ -10,14 +10,10 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { nextPosition } from "~/src/modules/_core/utils/ordering"
 import { foundRow } from "~/src/modules/_core/utils/rows"
-import {
-  LESSON_ATTACHMENT_KIND,
-  LESSON_ATTACHMENT_MUTATION_KEYS,
-  LESSON_ATTACHMENT_UPLOAD_RATE_LIMIT,
-} from "~/src/modules/lesson-attachment/lesson-attachment.constants"
-import { attachmentObjectKey } from "~/src/modules/lesson-attachment/lesson-attachment.files"
+import { LESSON_ATTACHMENT } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
 import type { LessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.types"
+import { attachmentObjectKey } from "~/src/modules/lesson-attachment/lesson-attachment.utils"
 import { lessonAttachmentZodSchemas } from "~/src/modules/lesson-attachment/lesson-attachment.zod"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 
@@ -25,7 +21,7 @@ import { attemptAsync } from "~/src/lib/errors/result"
 
 export const uploadLessonAttachment = createServerFn({ method: "POST" })
   .middleware([
-    withRateLimit({ ...LESSON_ATTACHMENT_UPLOAD_RATE_LIMIT, kind: "upload-lesson-attachment" }),
+    withRateLimit({ ...LESSON_ATTACHMENT.UPLOAD_RATE_LIMIT, mutationKey: LESSON_ATTACHMENT.MUTATION_KEYS.UPLOAD }),
     authorized({ course: ["update"] }),
   ])
   .validator((input: LessonAttachment["uploadLessonAttachment"]) => lessonAttachmentZodSchemas.uploadLessonAttachment.parse(input))
@@ -45,7 +41,7 @@ export const uploadLessonAttachment = createServerFn({ method: "POST" })
       .values({
         contentType: file.contentType,
         id,
-        kind: LESSON_ATTACHMENT_KIND.FILE,
+        kind: LESSON_ATTACHMENT.KIND.FILE,
         lessonId,
         objectKey,
         position: nextPosition(siblings),
@@ -67,5 +63,5 @@ export const uploadLessonAttachment = createServerFn({ method: "POST" })
 
 export const uploadLessonAttachmentMutation = mutationOptions({
   mutationFn: (data: LessonAttachment["uploadLessonAttachment"]) => uploadLessonAttachment({ data }),
-  mutationKey: LESSON_ATTACHMENT_MUTATION_KEYS.UPLOAD,
+  mutationKey: LESSON_ATTACHMENT.MUTATION_KEYS.UPLOAD,
 })

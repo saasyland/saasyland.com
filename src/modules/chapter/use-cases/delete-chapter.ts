@@ -6,17 +6,17 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { foundRow } from "~/src/modules/_core/utils/rows"
-import { CHAPTER_MUTATION_KEYS } from "~/src/modules/chapter/chapter.constants"
+import { CHAPTER } from "~/src/modules/chapter/chapter.constants"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import type { Chapter } from "~/src/modules/chapter/chapter.types"
 import { chapterZodSchemas } from "~/src/modules/chapter/chapter.zod"
-import { attachmentObjectKeys, removeAttachmentObjects } from "~/src/modules/lesson-attachment/lesson-attachment.objects"
+import { attachmentObjectKeys, removeAttachmentObjects } from "~/src/modules/lesson-attachment/lesson-attachment.server"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-import { removeUploadObjects, uploadObjects } from "~/src/modules/video-upload/video-upload.objects"
+import { removeUploadObjects, uploadObjects } from "~/src/modules/video-upload/video-upload.server"
 
 export const deleteChapter = createServerFn({ method: "POST" })
   .middleware([authorized({ course: ["update"] })])
-  .validator((input: Chapter["deleteChapter"]) => chapterZodSchemas.deleteChapter.parse(input))
+  .validator((input: Chapter["chapterIdInput"]) => chapterZodSchemas.chapterIdInput.parse(input))
   .handler(async ({ data }) => {
     const lessons = eq(lesson.chapterId, data.chapterId)
     const [objectKeys, uploads] = await Promise.all([attachmentObjectKeys(lessons), uploadObjects(lessons)])
@@ -28,6 +28,6 @@ export const deleteChapter = createServerFn({ method: "POST" })
   })
 
 export const deleteChapterMutation = mutationOptions({
-  mutationFn: (data: Chapter["deleteChapter"]) => deleteChapter({ data }),
-  mutationKey: CHAPTER_MUTATION_KEYS.DELETE,
+  mutationFn: (data: Chapter["chapterIdInput"]) => deleteChapter({ data }),
+  mutationKey: CHAPTER.MUTATION_KEYS.DELETE,
 })

@@ -2,11 +2,11 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
-import { VERIFY_EMAIL_STATUS } from "~/src/modules/verification/verification.constants"
+import { VERIFICATION } from "~/src/modules/verification/verification.constants"
 
-import { useVerifyEmailState } from "~/src/hooks/use-verify-email-state"
+import { useVerifyEmailState } from "~/src/hooks/auth/use-verify-email-state"
 
 import { ADDRESS_TAGS } from "~/src/presentation/components/custom/auth/address-tags"
 
@@ -17,13 +17,13 @@ export const VerifyEmailDescription = (): JSX.Element => {
 
   const { address, resentOnSignIn, status } = useVerifyEmailState()
 
-  const hours = EMAIL_LINK_LIFETIME_HOURS
+  const hours = AUTH.EMAIL_LINK_LIFETIME_HOURS
 
-  if (status === VERIFY_EMAIL_STATUS.CONFIRMED) {
+  if (status === VERIFICATION.VERIFY_EMAIL_STATUS.CONFIRMED) {
     return <p className={DESCRIPTION_CLASS}>{t("confirmed.description")}</p>
   }
 
-  if (address === "") {
+  if (!address) {
     return <p className={DESCRIPTION_CLASS}>{t(`${status}.askEmail`, { hours })}</p>
   }
 

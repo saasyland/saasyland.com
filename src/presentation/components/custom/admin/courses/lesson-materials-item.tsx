@@ -5,23 +5,24 @@ import { FileText, Link2, Pencil, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
-import { TEXT_SEPARATOR } from "~/src/modules/_core/constants/text"
+import { TEXT } from "~/src/modules/_core/constants/text"
 import { localize } from "~/src/modules/_core/utils/localized-text"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseEditorMutation } from "~/src/modules/course/course.utils"
-import { LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
+import { LESSON_ATTACHMENT } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { deleteLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/delete-lesson-attachment"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
-import { useFileSize } from "~/src/hooks/use-file-size"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
+import { useFileSize } from "~/src/hooks/intl/use-file-size"
 
+import { Dialog } from "~/src/presentation/components/shadcn/dialog"
 import { DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/components/shadcn/dropdown-menu"
 
-import { AttachmentTitleDialog } from "~/src/presentation/components/custom/admin/courses/attachment-title-dialog"
+import { AttachmentTitleForm } from "~/src/presentation/components/custom/admin/courses/attachment-title-form"
 import { DragHandle } from "~/src/presentation/components/custom/admin/courses/drag-handle"
-import { LinkAttachmentDialog } from "~/src/presentation/components/custom/admin/courses/link-attachment-dialog"
+import { EditLinkAttachmentForm } from "~/src/presentation/components/custom/admin/courses/edit-link-attachment-form"
 import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu"
 import { ConfirmDialog } from "~/src/presentation/components/custom/feedback/confirm-dialog"
 
@@ -37,7 +38,7 @@ export const LessonMaterialsItem = ({ attachment }: { readonly attachment: Cours
   const fileSize = useFileSize()
   const [dialog, setDialog] = useState<(typeof ATTACHMENT_DIALOG)[keyof typeof ATTACHMENT_DIALOG]>()
   const title = localize({ locale: getCurrentLocale(), text: attachment.title })
-  const Icon = attachment.kind === LESSON_ATTACHMENT_KIND.LINK ? Link2 : FileText
+  const Icon = attachment.kind === LESSON_ATTACHMENT.KIND.LINK ? Link2 : FileText
 
   const remove = useMutation(
     courseEditorMutation({
@@ -63,11 +64,11 @@ export const LessonMaterialsItem = ({ attachment }: { readonly attachment: Cours
         <p className="truncate text-sm font-medium text-foreground">{title}</p>
         <p className="mt-0.5 flex min-w-0 text-spec text-muted-foreground">
           <span className="truncate font-mono">
-            {attachment.kind === LESSON_ATTACHMENT_KIND.LINK && attachment.url}
-            {attachment.kind === LESSON_ATTACHMENT_KIND.FILE && (
+            {attachment.kind === LESSON_ATTACHMENT.KIND.LINK && attachment.url}
+            {attachment.kind === LESSON_ATTACHMENT.KIND.FILE && (
               <>
                 {attachment.fileName}
-                {TEXT_SEPARATOR}
+                {TEXT.SEPARATOR}
                 {fileSize(attachment.sizeBytes)}
               </>
             )}
@@ -96,12 +97,10 @@ export const LessonMaterialsItem = ({ attachment }: { readonly attachment: Cours
           {t("delete")}
         </DropdownMenuItem>
       </RowMenu>
-      {attachment.kind === LESSON_ATTACHMENT_KIND.LINK && (
-        <LinkAttachmentDialog isOpen={dialog === ATTACHMENT_DIALOG.EDIT} link={attachment} onOpenChange={closeDialog} />
-      )}
-      {attachment.kind === LESSON_ATTACHMENT_KIND.FILE && (
-        <AttachmentTitleDialog attachment={attachment} isOpen={dialog === ATTACHMENT_DIALOG.EDIT} onOpenChange={closeDialog} />
-      )}
+      <Dialog className="sm:max-w-lg" isOpen={dialog === ATTACHMENT_DIALOG.EDIT} onOpenChange={closeDialog}>
+        {attachment.kind === LESSON_ATTACHMENT.KIND.LINK && <EditLinkAttachmentForm link={attachment} />}
+        {attachment.kind === LESSON_ATTACHMENT.KIND.FILE && <AttachmentTitleForm attachment={attachment} />}
+      </Dialog>
       <ConfirmDialog
         isOpen={dialog === ATTACHMENT_DIALOG.DELETE}
         onOpenChange={closeDialog}

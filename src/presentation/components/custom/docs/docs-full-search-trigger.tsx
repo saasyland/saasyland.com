@@ -8,7 +8,7 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { PALETTE_KEY } from "~/src/data/navigation.constants"
+import { KEYBOARD_SHORTCUTS } from "~/src/modules/_core/constants/keyboard-shortcuts"
 
 import { ModifierKey } from "~/src/presentation/components/custom/keyboard-shortcuts/modifier-key"
 
@@ -35,7 +35,7 @@ export const DocsFullSearchTrigger = ({ className }: Pick<FullSearchTriggerProps
         <kbd className="rounded-md border bg-fd-background px-1.5">
           <ModifierKey />
         </kbd>
-        <kbd className="rounded-md border bg-fd-background px-1.5">{PALETTE_KEY}</kbd>
+        <kbd className="rounded-md border bg-fd-background px-1.5">{KEYBOARD_SHORTCUTS.KEY.PALETTE}</kbd>
       </span>
     </Button>
   )

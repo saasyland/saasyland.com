@@ -5,21 +5,22 @@ import { eq } from "drizzle-orm"
 import { describe, expect, it } from "vite-plus/test"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import type { Testing } from "~/src/modules/_core/types/testing"
 import { order } from "~/src/modules/order/order.schema"
 import { recordOrder } from "~/src/modules/order/use-cases/record-order"
 import { user } from "~/src/modules/user/user.schema"
 
-import { type PolarProduct, polarCustomer, polarOrder, polarOrderDiscount } from "~/src/lib/testing/lib/polar"
+import { polarCustomer, polarOrder, polarOrderDiscount } from "~/src/lib/testing/lib/polar"
 
 const PRODUCT = {
   id: "product-recorded",
   name: "Recorded product",
-  price: { amount: 4900, currency: DEFAULT_CURRENCY_CODE },
+  price: { amount: 4900, currency: DEFAULT_CURRENCY.CODE },
   recurringInterval: null,
-} as const satisfies PolarProduct
+} as const satisfies Testing["polarProduct"]
 
 const DISCOUNT = { basisPoints: 1000, code: "RECORDED10", name: "Recorded discount" } as const
 
@@ -44,20 +45,20 @@ const placedOrder = (externalId: string | null): models.Order => {
     customer: { ...polarCustomer({ externalId: "buyer", organizationId: env.POLAR_ORGANIZATION_ID }), external_id: externalId },
     metadata: {},
     product: PRODUCT,
-    status: POLAR_ORDER_STATUS.PENDING,
+    status: POLAR.ORDER_STATUS.PENDING,
   })
 
   return { ...placed, created_at: PLACED_AT }
 }
 
-const paid = (placed: models.Order): models.Order => ({ ...placed, modified_at: PAID_AT, status: POLAR_ORDER_STATUS.PAID })
+const paid = (placed: models.Order): models.Order => ({ ...placed, modified_at: PAID_AT, status: POLAR.ORDER_STATUS.PAID })
 
 const refunded = (placed: models.Order): models.Order => ({
   ...placed,
   modified_at: REFUNDED_AT,
   refundable_amount: 0,
   refunded_amount: placed.total_amount,
-  status: POLAR_ORDER_STATUS.REFUNDED,
+  status: POLAR.ORDER_STATUS.REFUNDED,
 })
 
 const storedOrder = async (id: string) => {
@@ -85,7 +86,7 @@ describe("recording a Polar order", () => {
       changedAt: new Date(PLACED_AT),
       checkoutId: CHECKOUT_ID,
       createdAt: stored?.createdAt,
-      currency: DEFAULT_CURRENCY_CODE.toLowerCase(),
+      currency: DEFAULT_CURRENCY.CODE.toLowerCase(),
       customerId: placed.customer_id,
       description: PRODUCT.name,
       discountAmount: 0,
@@ -99,7 +100,7 @@ describe("recording a Polar order", () => {
       productId: PRODUCT.id,
       refundedAmount: 0,
       refundedTaxAmount: 0,
-      status: POLAR_ORDER_STATUS.PENDING,
+      status: POLAR.ORDER_STATUS.PENDING,
       subscriptionId: "subscription-recorded",
       subtotalAmount: PRODUCT.price.amount,
       totalAmount: PRODUCT.price.amount,
@@ -145,7 +146,7 @@ describe("recording a Polar order", () => {
       billingCountry: "PL",
       discountCode: null,
       discountName: DISCOUNT.name,
-      status: POLAR_ORDER_STATUS.PAID,
+      status: POLAR.ORDER_STATUS.PAID,
     })
   })
 
@@ -155,7 +156,7 @@ describe("recording a Polar order", () => {
     await recordOrder(placed)
     await recordOrder(paid(placed))
 
-    await expect(storedOrder(placed.id)).resolves.toMatchObject({ changedAt: new Date(PAID_AT), status: POLAR_ORDER_STATUS.PAID })
+    await expect(storedOrder(placed.id)).resolves.toMatchObject({ changedAt: new Date(PAID_AT), status: POLAR.ORDER_STATUS.PAID })
 
     await recordOrder(refunded(placed))
 
@@ -163,7 +164,7 @@ describe("recording a Polar order", () => {
       changedAt: new Date(REFUNDED_AT),
       placedAt: new Date(PLACED_AT),
       refundedAmount: placed.total_amount,
-      status: POLAR_ORDER_STATUS.REFUNDED,
+      status: POLAR.ORDER_STATUS.REFUNDED,
     })
   })
 
@@ -194,9 +195,9 @@ describe("recording a Polar order", () => {
     const placed = placedOrder(await createAccount())
 
     await recordOrder(paid(placed))
-    await recordOrder({ ...paid(placed), status: POLAR_ORDER_STATUS.VOID })
+    await recordOrder({ ...paid(placed), status: POLAR.ORDER_STATUS.VOID })
 
-    await expect(storedOrder(placed.id)).resolves.toMatchObject({ changedAt: new Date(PAID_AT), status: POLAR_ORDER_STATUS.VOID })
+    await expect(storedOrder(placed.id)).resolves.toMatchObject({ changedAt: new Date(PAID_AT), status: POLAR.ORDER_STATUS.VOID })
   })
 })
 
@@ -216,7 +217,7 @@ describe("the amounts of a recorded order", () => {
       modified_at: REFUNDED_AT,
       refunded_amount: INCLUDED_TAX.refunded,
       refunded_tax_amount: INCLUDED_TAX.refundedTax,
-      status: POLAR_ORDER_STATUS.PARTIALLY_REFUNDED,
+      status: POLAR.ORDER_STATUS.PARTIALLY_REFUNDED,
     })
 
     await expect(storedOrder(placed.id)).resolves.toMatchObject({
@@ -262,6 +263,6 @@ describe("the account of a recorded order", () => {
 
     await recordOrder(paid(placed))
 
-    await expect(storedOrder(placed.id)).resolves.toMatchObject({ status: POLAR_ORDER_STATUS.PAID, userId: null })
+    await expect(storedOrder(placed.id)).resolves.toMatchObject({ status: POLAR.ORDER_STATUS.PAID, userId: null })
   })
 })

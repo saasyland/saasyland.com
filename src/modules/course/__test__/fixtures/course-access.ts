@@ -1,19 +1,21 @@
 import { USERS } from "~/src/modules/course/__test__/fixtures/catalogue"
-import type { Viewer } from "~/src/modules/lesson/lesson.access"
+import type { resolveStoredViewer, resolveViewer } from "~/src/modules/lesson/lesson.server"
+import type { Lesson } from "~/src/modules/lesson/lesson.types"
 
-interface ViewerModule {
-  readonly resolveStoredViewer: () => Promise<Viewer | undefined>
-  readonly resolveViewer: () => Promise<Viewer | undefined>
+interface LessonServer {
+  readonly resolveStoredViewer: typeof resolveStoredViewer
+  readonly resolveViewer: typeof resolveViewer
 }
 
-const withPurchase = (viewer: Viewer | undefined): Viewer | undefined =>
+const withPurchase = (viewer: Lesson["viewer"] | undefined): Lesson["viewer"] | undefined =>
   viewer?.userId === USERS.ENTITLED ? { ...viewer, emailVerified: true, ownsCourses: true } : viewer
 
-export const withTestCourseAccess = async (importOriginal: () => Promise<ViewerModule>): Promise<ViewerModule> => {
-  const { resolveStoredViewer, resolveViewer } = await importOriginal()
+export const withTestCourseAccess = async (importOriginal: () => Promise<LessonServer>): Promise<LessonServer> => {
+  const actual = await importOriginal()
 
   return {
-    resolveStoredViewer: async () => withPurchase(await resolveStoredViewer()),
-    resolveViewer: async () => withPurchase(await resolveViewer()),
+    ...actual,
+    resolveStoredViewer: async () => withPurchase(await actual.resolveStoredViewer()),
+    resolveViewer: async () => withPurchase(await actual.resolveViewer()),
   }
 }

@@ -3,14 +3,15 @@ import type { JSX } from "react"
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
 import { getRouteApi } from "@tanstack/react-router"
 import { toast } from "sonner"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
-import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
+import { SESSION } from "~/src/modules/session/session.constants"
 import { listUserSessionsQuery } from "~/src/modules/session/use-cases/list-user-sessions"
 import { revokeUserSessionMutation } from "~/src/modules/session/use-cases/revoke-user-session"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
-import { useSessionDeviceName } from "~/src/hooks/use-session-device-name"
+import { useSessionDeviceName } from "~/src/hooks/auth/use-session-device-name"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
@@ -20,7 +21,7 @@ const route = getRouteApi("/admin/users/$userId")
 
 export const UserSessionList = (): JSX.Element => {
   const t = useTranslations("pages.admin.users.profile.sessions")
-  const format = useFormatter()
+  const format = useFormat()
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
   const deviceName = useSessionDeviceName()
@@ -36,7 +37,7 @@ export const UserSessionList = (): JSX.Element => {
     },
 
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEYS.USER })
+      await queryClient.invalidateQueries({ queryKey: SESSION.QUERY_KEYS.USER })
       toast.success(t("feedback.revokeSuccess"))
     },
   })

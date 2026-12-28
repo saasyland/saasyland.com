@@ -5,9 +5,9 @@ import { and, eq, isNull, notExists } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { AppError } from "~/src/modules/_core/utils/errors"
-import { LESSON_FORMAT, LESSON_MUTATION_KEYS } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
@@ -24,7 +24,7 @@ export const setLessonFormat = createServerFn({ method: "POST" })
     const [row] = await db
       .update(lesson)
       .set({ format })
-      .where(format === LESSON_FORMAT.TEXT ? and(target, withoutVideo) : target)
+      .where(format === LESSON.FORMAT.TEXT ? and(target, withoutVideo) : target)
       .returning({ format: lesson.format, id: lesson.id })
 
     if (row) {
@@ -38,5 +38,5 @@ export const setLessonFormat = createServerFn({ method: "POST" })
 
 export const setLessonFormatMutation = mutationOptions({
   mutationFn: (data: Lesson["setLessonFormat"]) => setLessonFormat({ data }),
-  mutationKey: LESSON_MUTATION_KEYS.SET_FORMAT,
+  mutationKey: LESSON.MUTATION_KEYS.SET_FORMAT,
 })

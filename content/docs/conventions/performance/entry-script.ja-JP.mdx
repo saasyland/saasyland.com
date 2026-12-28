@@ -51,7 +51,7 @@ importProtection: { client: { specifiers: [/^drizzle-orm(?:\/|$)/u] } },
 const { MESSAGE_LOADERS } = await import("~/src/integrations/use-intl/i18n.loaders")
 ```
 
-`loadPageMetadata` は 2 つ目の対応表ではなくページの名前空間から `metadata` を読むため、ページの head とメッセージは同じチャンクから来ます。ブラウザーは `i18n.loaders.ts`（gzip 圧縮後で約 11 KiB）を、ナビゲーション時またはホバーによるプリロード時に、最初に読み込む名前空間と一緒に取得します。root 名前空間は引き続き `i18n.messages.ts` でファイル名から見つけられ、その glob のキーは gzip 圧縮後で約 2 KiB です。各ページが読み込むすべてのスクリプトの gzip 圧縮後のサイズ（`bun run build:test` の出力より）：
+`pageHead` は 2 つ目の対応表ではなくページの名前空間から `metadata` を読むため、ページの head とメッセージは同じチャンクから来ます。ブラウザーは `i18n.loaders.ts`（gzip 圧縮後で約 11 KiB）を、ナビゲーション時またはホバーによるプリロード時に、最初に読み込む名前空間と一緒に取得します。root 名前空間は引き続き `i18n.messages.ts` でファイル名から見つけられ、その glob のキーは gzip 圧縮後で約 2 KiB です。各ページが読み込むすべてのスクリプトの gzip 圧縮後のサイズ（`bun run build:test` の出力より）：
 
 | ページ         | 変更前    | 変更後    |
 | -------------- | --------- | --------- |
@@ -73,7 +73,7 @@ const { MESSAGE_LOADERS } = await import("~/src/integrations/use-intl/i18n.loade
 
 ランディングページがその数値を表示するため、`REPOSITORY_FACTS`（`src/modules/_core/constants/repository-facts.ts`）はすべてのページのエントリースクリプトに含まれます。`repositoryFacts` プラグインは以前、これらの数値と、ドキュメントが `<RepositoryTable>` で表示するすべての表（CLI ライセンス API のエンドポイント、シードで作るアカウント、ユーザーフローなど）を、1 つのモジュール `virtual:repository-facts` として提供していました。Rolldown はモジュールを丸ごと 1 つの chunk に入れるため、どのページも表まで読み込んでいました。現在、数値と表は `src/lib/build/generate-repository-facts.ts` が書き出す 2 つのモジュール `.source/repository-facts/facts.ts` と `.source/repository-facts/tables.ts` に分かれ、表をインポートするのはドキュメントの MDX コンポーネントである `repository-fact.tsx` と `repository-table.tsx` だけです。ブラウザーのエントリースクリプトの静的インポートが表に届くと、`src/lib/build/verify-build.ts` がビルドを失敗させます。これでエントリースクリプトは gzip で 26.0 KiB 小さくなりましたが、当時のヘッダーはページがアイドルになるとドキュメントのコードを先読みしていたため（[ヘッダーのページはクリックの前に読み込む](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click)を参照）、Lighthouse では `/` に違いが出ませんでした。
 
-コストの正体はこの先読みでした。`repository-fact.tsx` は、用語集のチェックが読み手に任せるポーランド語の用語を `src/lib/translations/glossary-terms.ts` の `POLISH_GLOSSARY` から表示していました。このモジュールは読み込み時に両方の用語集のすべての用語のパターンをコンパイルし、それぞれで推奨用語をすべて検索します。ヘッダーがドキュメントを先読みするたびにどのページもこの処理を実行し、Lighthouse のモバイルのスロットリングでは、ページの読み込み直後に約 2 秒のタスクが 1 つ発生していました。現在は `src/lib/build/generate-repository-facts.ts` がビルドの開始前に用語集の表とこれらの用語を組み立てるため、`glossary-terms.ts` を読み込むブラウザーはありません。
+コストの正体はこの先読みでした。`repository-fact.tsx` は、用語集のチェックが読み手に任せるポーランド語の用語を `src/lib/translations/glossary-terms.ts` の `polishGlossary` から表示していました。このモジュールは読み込み時に両方の用語集のすべての用語のパターンをコンパイルし、それぞれで推奨用語をすべて検索します。ヘッダーがドキュメントを先読みするたびにどのページもこの処理を実行し、Lighthouse のモバイルのスロットリングでは、ページの読み込み直後に約 2 秒のタスクが 1 つ発生していました。現在は `src/lib/build/generate-repository-facts.ts` がビルドの開始前に用語集の表とこれらの用語を組み立てるため、`glossary-terms.ts` を読み込むブラウザーはありません。
 
 以下は、`bun run build:test` の出力から求めたエントリースクリプトと静的インポート、および同じビルドを圧縮付きの HTTP/2 プロキシ越しに `/` で測った Lighthouse のモバイルプリセット（CPU を 4 倍に減速、低速 4G をシミュレート）の値で、交互に実行した 5 回の中央値です。
 
@@ -101,6 +101,23 @@ const { MESSAGE_LOADERS } = await import("~/src/integrations/use-intl/i18n.loade
 | ドキュメントの MDX コンポーネント                            | 70.1 KiB | 42.1 KiB |
 | 用語集の表（スタイルガイドだけ）                             |  —       | 5.6 KiB  |
 | ユーザーフロー（テストカバレッジのページとロードマップだけ） |  —       | 22.5 KiB |
+
+## 共有の定数は 1 つのファイルで読み込む [#shared-constants-load-in-one-file]
+
+Rolldown は、エントリースクリプトが遅延読み込みのルートと共有するモジュールの組み合わせごとに chunk を作ります。そのため、定数や小さな関数は数百バイトのファイル約 50 個に分かれていました。これほど小さいファイルは、ほとんど圧縮されません。`vite.config.ts` のチャンクグループ `entryChunkOf`（`src/lib/build/entry-chunk.vite.ts`）は、`src/` のモジュールのうち、エントリースクリプトが読み込み、かつ直接にも他のモジュール経由でもパッケージをインポートしないものを、1 つの chunk `shared` にまとめます。どのページもこれらのモジュールをもともと読み込むため、余分なコードを受け取るページはありません。
+
+パッケージをインポートするモジュールは含めません。共有の chunk がパッケージの chunk をインポートし、その chunk が共有の chunk をインポートし返すことになるからです。そのようにビルドしたページは、ハイドレーションの前に `is not a function` で止まりました。
+
+グループの有無による `bun run build:test` の結果です。ページが読み込むすべてのスクリプトを Brotli で圧縮したサイズです。
+
+| ページ      | 以前のファイル数 | 現在のファイル数 | 以前のサイズ | 現在のサイズ |
+| ----------- | ---------------- | ---------------- | ------------ | ------------ |
+| `/`         | 229              | 180              | 477.1 KiB    | 466.2 KiB    |
+| `/features` | 162              | 113              | 354.8 KiB    | 344.2 KiB    |
+| `/blog`     | 193              | 144              | 433.2 KiB    | 422.4 KiB    |
+| `/privacy`  | 161              | 112              | 351.6 KiB    | 341.1 KiB    |
+
+公開ページが読む値は、そのページがほかに必要としないベンダーやテーブルのオブジェクトには置きません。ブラウザーは定数のオブジェクトを丸ごと読み込むからです。`STAR_COUNT` と `REFUND_TERMS` は `src/modules/_core/constants/` の独立したファイルです。`GITHUB` と `WITHDRAWAL` の一部だったときは、GitHub App の設定と Polar の API の値までランディングページに読み込まれていました。
 
 ## エントリースクリプトの読み込み中に Intl オブジェクトを作らない [#no-intl-object-while-the-entry-script-loads]
 
@@ -168,13 +185,13 @@ const { MESSAGE_LOADERS } = await import("~/src/integrations/use-intl/i18n.loade
 
 それでもスケルトンは、セクションと共有していたリストや定数を通じてページのコードに到達しており、エントリースクリプトに含まれる一部のルートの `head` も同じでした。そのため、どのページも読み込みイベントの前に 180 個のスクリプトを読み込んでいました。リスト、定数、スケルトンにそれぞれ専用のファイルを与えることで、これらのインポートを一つずつ断ち切りました。
 
-- `USER_PROFILE_SECTIONS` はユーザーのプロフィールの各カードをそのスケルトンと組にしていたため、どのページも、React Aria のオーバーレイとメニューを含むライセンスカードの端末のダイアログと、注文と撤回の意思表示のカードを読み込んでいました。このリストは現在 `user-profile-sections-pending.tsx` にあります（[ユーザー（管理）](/docs/features/users-admin)）。
-- ライセンスページのスケルトンは、`highlight/highlight-glow.tsx` を通じて Motion をインポートする `pricing.tsx` から `FEATURED_TIER` と `PRICING_TRUST_ITEMS` を、チェックアウトボタンをインポートする各セクションのファイルから、アップグレード、プランで利用できるコース、登録時の注文概要のスケルトンを取り込んでいました。定数は現在 `src/data/license.ts` に、`UpgradeOfferPending` は `app/license/upgrade-offer-pending.tsx` に、`SignUpOrderSummaryPending` は `auth/sign-up-order-summary-pending.tsx` に、`CourseUnlocksPending` は `app/license/course-unlocks-pending.tsx` に、登録ページの導入文は `src/lib/account/sign-up-intro.ts` にあります。
-- `USER_TABS` と `NEWSLETTER_TABS` は、React Aria の `Tabs` でそれらを描画するコンポーネントの隣で宣言されていたため、タブの数を数えるスケルトンがタブそのものも読み込んでいました。現在は `src/data/navigation.ts` と `src/data/newsletter.ts` にあります。
+- 1 つの一覧がユーザーのプロフィールの各カードをそのスケルトンと組にしていたため、どのページも、React Aria のオーバーレイとメニューを含むライセンスカードの端末のダイアログと、注文と撤回の意思表示のカードを読み込んでいました。現在は、カードはページのルートに、スケルトンは `admin-user-profile-pending.tsx` にあります（[ユーザー（管理）](/docs/features/users-admin)）。
+- ライセンスページのスケルトンは、おすすめのプランと安心材料の一覧を、`highlight/highlight-glow.tsx` を通じて Motion をインポートする料金セクション自身のファイルから、アップグレード、プランで利用できるコース、登録時の注文概要のスケルトンを、チェックアウトボタンをインポートする各セクションのファイルから取り込んでいました。定数は現在 `src/modules/_core/constants/pricing.ts` に、`UpgradeOfferPending` は `app/license/upgrade-offer-pending.tsx` に、`SignUpOrderSummaryPending` は `auth/sign-up-order-summary-pending.tsx` に、`CourseUnlocksPending` は `app/license/course-unlocks-pending.tsx` に、登録ページの導入文は `src/lib/account/sign-up-intro.ts` にあります。
+- `ADMIN_NAVIGATION.USER_TABS` と `ADMIN_NAVIGATION.NEWSLETTER_TABS` は、React Aria の `Tabs` でそれらを描画するコンポーネントの隣で宣言されていたため、タブの数を数えるスケルトンがタブそのものも読み込んでいました。現在は `src/modules/_core/constants/admin-navigation.ts` にあります。
 - ドキュメントのページは `head` を `fumadocs.docs.ts` から受け取りますが、このファイルは先頭で `virtual:changelog-pages` から変更履歴の日付をインポートしていました。現在は `loadChangelog` と `loadChangelogPage` が変更履歴のページを読み込むときにそれらをインポートし、`fumadocs.docs.test.ts` は `fumadocs.docs.ts` がそれより前にインポートするとテストを失敗させます。
 - ブログのアーカイブの `head` は、記事の整形も行う `fumadocs.blog.ts` からページの並びを受け取っていました。`blogArchivePageCount`、`blogArchivePage`、`blogArchivePath`、`blogArchiveSequence` は現在 `src/lib/blog/blog-archive.ts` にあります。
 
-そのときエントリースクリプトに残ったものは、そこで必要でした。`router.tsx` が設定し、すべての `validateSearch` が使う Zod。注文とユーザーの検索スキーマがフィルターの検証に使う国とタイムゾーンのカタログ。`src/data/license.ts` とライセンスのスケルトンのプランの行が `src/data/cli.ts` と `REPOSITORY_FACTS` を通じて到達する `@saasyland/stack`。`beforeLoad` が権限の確認に使う `auth.access.ts`。そして、ダッシュボードのスケルトンが `permission` を読み、ローダーが `prefetch` を実行する `DASHBOARD_STATS` で、このリストは統計のすべてのクエリを含みます。`pending-imports.test.ts` は、上に挙げたほかのパッケージとコントロールにも対象を広げました。`bun run build:test` の出力から、静的インポートを含むエントリースクリプトと、各ページが読み込むすべてのスクリプトの gzip 圧縮後のサイズです。
+そのときエントリースクリプトに残ったものは、そこで必要でした。`router.ts` が設定し、すべての `validateSearch` が使う Zod。注文とユーザーの検索スキーマがフィルターの検証に使う国とタイムゾーンのカタログ。`src/modules/_core/constants/pricing.ts` とライセンスのスケルトンのプランの行が `src/modules/_core/constants/cli.ts` と `REPOSITORY_FACTS` を通じて到達する `@saasyland/stack`。`beforeLoad` が権限の確認に使う `auth.access.ts`。そして、ダッシュボードのスケルトンが `permission` を読み、ローダーが `prefetch` を実行する `DASHBOARD_STATS` で、このリストは統計のすべてのクエリを含みます。`pending-imports.test.ts` は、上に挙げたほかのパッケージとコントロールにも対象を広げました。`bun run build:test` の出力から、静的インポートを含むエントリースクリプトと、各ページが読み込むすべてのスクリプトの gzip 圧縮後のサイズです。
 
 | 指標                                 | 変更前    | 変更後    |
 | ------------------------------------ | --------- | --------- |

@@ -1,9 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import {
   ADMIN_ID,
   ORDERS,
@@ -34,13 +34,9 @@ beforeEach(async () => {
   await db.insert(order).values(ORDERS)
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe("search-orders", () => {
+describe("searchOrders", () => {
   it("finds an order by its ID and names its customer, newest first", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID })
+    signInAs({ id: ADMIN_ID, role: AUTH.ROLE.ADMIN })
 
     await expect(executeQuery(searchOrdersQuery({ text: "ORD_PAID" }))).resolves.toStrictEqual([
       {
@@ -53,7 +49,7 @@ describe("search-orders", () => {
   })
 
   it("finds orders by the customer's name, email or Polar customer ID", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID })
+    signInAs({ id: ADMIN_ID, role: AUTH.ROLE.ADMIN })
 
     await expect(idsFor("ada buyer")).resolves.toStrictEqual([PAID_CORE.id, PARTLY_REFUNDED_AGENCY.id])
     await expect(idsFor("grace@")).resolves.toHaveLength(1)
@@ -61,7 +57,7 @@ describe("search-orders", () => {
   })
 
   it("names an order without an account by its Polar customer", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID })
+    signInAs({ id: ADMIN_ID, role: AUTH.ROLE.ADMIN })
 
     const [hit] = await executeQuery(searchOrdersQuery({ text: "cus_guest" }))
 
@@ -69,7 +65,7 @@ describe("search-orders", () => {
   })
 
   it("refuses a caller who may not read orders", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER, userId: ADMIN_ID })
+    signInAs({ id: ADMIN_ID, role: AUTH.ROLE.CUSTOMER })
 
     await expect(executeQuery(searchOrdersQuery({ text: "ord" }))).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })

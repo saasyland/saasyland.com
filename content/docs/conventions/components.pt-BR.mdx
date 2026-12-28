@@ -8,7 +8,7 @@ Os componentes são onde o código mais facilmente ganha camadas que ninguém pe
 
 ## Rotas compõem páginas
 
-Um arquivo de rota define o componente `<Name>Page` ou `<Name>Layout`, `NAMESPACE` ou `NAMESPACES`, o loader e `head`. A página apenas posiciona widgets; os widgets ficam em `src/presentation/components/custom/<feature>/`. Um layout fica assim (`src/routes/app.tsx`):
+Um arquivo de rota define o componente `<Name>Page` ou `<Name>Layout`, o loader, `head` e, em `staticData`, os namespaces dos textos dele. A página apenas posiciona widgets; os widgets ficam em `src/presentation/components/custom/<feature>/`. Um layout fica assim (`src/routes/app.tsx`):
 
 ```tsx title="src/routes/app.tsx"
 const AppLayout = (): JSX.Element => {
@@ -21,7 +21,7 @@ const AppLayout = (): JSX.Element => {
         <Background className="z-[-1]" />
         <ImpersonationBanner />
         <AppHeader />
-        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={ELEMENT_IDS.WORKSPACE_SCROLL_RESTORATION}>
           <div className={WORKSPACE_CONTENT_CLASS}>
             <EmailVerificationBanner />
             <Outlet />
@@ -35,14 +35,15 @@ const AppLayout = (): JSX.Element => {
 }
 ```
 
-A área de conteúdo rola no lugar da janela, por isso recebe `data-page-scroller`; veja [Barras de rolagem](/docs/ui/theme#scrollbars). Ela também tem `data-scroll-restoration-id`, `WORKSPACE_SCROLL_RESTORATION_ID` de `src/modules/_core/constants/element-ids.ts`, que o router indica em `scrollToTopSelectors`: um link abre a página seguinte no topo da área de conteúdo, como faria com a janela, e Voltar restaura por esse id a posição que o leitor deixou. As suas classes vêm de `src/presentation/styles/classes/page.ts`, que o layout administrativo e os esqueletos dos dois layouts também leem, de modo que as duas áreas compartilham a mesma moldura.
+A área de conteúdo rola no lugar da janela, por isso recebe `data-page-scroller`; veja [Barras de rolagem](/docs/ui/theme#scrollbars). Ela também tem `data-scroll-restoration-id`, `ELEMENT_IDS.WORKSPACE_SCROLL_RESTORATION` de `src/modules/_core/constants/element-ids.ts`, que o router indica em `scrollToTopSelectors`: um link abre a página seguinte no topo da área de conteúdo, como faria com a janela, e Voltar restaura por esse id a posição que o leitor deixou. As suas classes vêm de `src/presentation/styles/classes/page.ts`, que o layout administrativo e os esqueletos dos dois layouts também leem, de modo que as duas áreas compartilham a mesma moldura.
 
 ## Abstrações mínimas [#minimal-abstractions]
 
 - **Um mecanismo óbvio por aspecto.** Chame a biblioteca diretamente: `toast.error(...)` de `sonner`, `hasPermission(...)` de `auth.access.ts`, o `Button` do shadcn. Não adicione uma fachada, uma factory, um provider ou um componente wrapper que apenas repassa props ou as renomeia.
 - **Do mesmo jeito em todo lugar.** Antes de escrever algo, veja como o resto do código já faz e faça igual. Um jeito melhor substitui o antigo em todos os arquivos, no mesmo pull request; dois jeitos nunca convivem.
 - **Abstraia no terceiro uso, não no primeiro.** Um helper conquista o seu lugar quando pelo menos três pontos de chamada compartilham uma lógica que não é trivial, e ele fica no único arquivo que é dono do aspecto. `localized-text-field.tsx` existe porque os formulários de curso, o editor de posts e os formulários de produto renderizam o mesmo campo de texto, com o idioma, a dica e o texto de origem.
-- **O que se usa uma vez é escrito onde se usa.** Um tipo que só serve para ser passado a outro fica de fora: `interface SectionLink extends Pick<UseLinkPropsOptions, "onClick">` em `use-section-link.ts` estende diretamente o tipo do roteador. Também ficam de fora uma constante para uma única string de classes e um hook ou uma função que só encurta a chamada de outra.
+- **O que se usa uma vez é escrito onde se usa.** Um tipo que só serve para ser passado a outro fica de fora: `useSectionLink` tipa o argumento no próprio lugar com o `Pick<UseLinkPropsOptions, "onClick">` do próprio router. Também ficam de fora uma constante para uma única string de classes, um hook ou uma função que só encurta a chamada de outra e uma função nossa que retorna markup: esse markup é um componente ou fica no JSX. As únicas funções que retornam markup são as que uma biblioteca pede, como os filhos de `form.Field`.
+- **Um nome não muda no caminho.** Uma prop, um argumento e uma variável mantêm o nome do valor que carregam, então uma busca por `chapterId` acha todo lugar por onde ele passa. Nada é renomeado ao ser desestruturado ou repassado.
 - **Exclua antes de estender.** Quando um mecanismo não compensa mais, remova-o em vez de adicionar opções a ele. Opções, props e parâmetros especulativos “para depois” não são adicionados.
 - **Nada de maquinário cosmético.** Constantes ou helpers cuja única função é parecer organizados, como um builder para um único emoji ou uma prop `className` para um único ponto de chamada, não são adicionados.
 
@@ -54,46 +55,40 @@ Um componente obtém sozinho o seu texto e os seus dados:
 - dados de query com `useSuspenseQuery(options)`, que o loader da rota pré-carregou;
 - dados da rota com `Route.useParams()` no arquivo de rota, ou `getRouteApi("/_site/_marketing/blog/$")` em um arquivo de componente, como faz `post-rail.tsx`.
 
-As props carregam apenas o que só o pai sabe: o registro que um diálogo edita (`chapter`), um elemento de gatilho, `isOpen` e `onOpenChange`. Um componente que consegue ler sozinho um rótulo, uma lista ou o resultado de uma query não o recebe como prop, e um valor nunca atravessa um componente que não o usa. Os mapas de tags de texto rico para `t.rich` são constantes no nível do módulo, ao lado do componente que os usa, nunca objetos criados durante a renderização.
+As props carregam só o que apenas o pai sabe, como o registro que um formulário edita (`chapter`). Um componente que consegue ler sozinho um rótulo, uma lista ou o resultado de uma query não o recebe como prop, e um valor nunca passa por um componente que não o usa. Os mapas de tags de rich text para `t.rich` são constantes no nível do módulo ao lado do componente que as usa, nunca objetos criados durante a renderização.
 
-Uma permissão é consultada de uma única forma em todo lugar: `hasPermission({ permission, role })`, de `auth.access.ts`. Um componente obtém o papel da conta logada com `useRole()`, um loader o obtém de `context.session.user.role`, e uma lista mantém os itens que o papel pode ver com `.filter(({ permission }) => hasPermission({ permission, role }))`. A equipe são os papéis que têm `admin: ["access"]`. A permissão é escrita na chamada, como uma função de servidor escreve `authorized({ order: ["refund"] })`, e não em uma constante acima dela.
+Uma permissão é consultada de uma única forma em todo lugar. Um componente chama `const can = usePermission()` e pergunta `can({ order: ["refund"] })`, e uma lista mantém os itens que o papel pode ver com `.filter(({ permission }) => can(permission))`. Um loader, que não tem hooks, chama `hasPermission({ permission, role })` de `auth.access.ts` com `context.session.user.role`. A equipe são os papéis que têm `admin: ["access"]`. A permissão é escrita na chamada, como uma função de servidor escreve `authorized({ order: ["refund"] })`, não em uma constante acima.
 
 ### O que um componente recebe [#what-a-component-takes]
 
 Um componente recebe só as props que usa, e só o que apenas o componente pai sabe:
 
-- Ele lê o idioma com `getCurrentLocale()`, e as traduções, os dados do loader, os parâmetros de rota e de busca, o router, a sessão, as queries e as constantes pelos hooks ou imports deles (`useTranslations`, `getRouteApi(...)` com `useLoaderData`, `useParams` ou `useSearch`, `useRouter`, `useSuspenseQuery` com as options de query do módulo, um import de `src/data`), nunca por props.
+- Ele lê o idioma com `getCurrentLocale()`, e as traduções, os dados do loader, os parâmetros de rota e de busca, o router, a sessão, as queries e as constantes pelos hooks ou imports deles (`useTranslations`, `getRouteApi(...)` com `useLoaderData`, `useParams` ou `useSearch`, `useRouter`, `useSuspenseQuery` com as options de query do módulo), nunca por props.
 - Ele não recebe nenhuma prop que só repassa a outro componente próprio: esse componente lê o valor na origem. Repassar o resto das props com spread a um elemento do DOM ou a um primitivo do shadcn não conta como repassar.
 - Ele não declara nenhuma prop que nada lê ou que nenhum chamador passa.
-- Os dados de um item continuam sendo uma prop, como o registro que um diálogo edita, ou viram um id quando o cache de queries já tem o resto.
+- Ele tira o tipo de um valor de onde o valor vem, nunca digitado à mão: `Course["editorChapter"]` ou `Pick<User["select"], "email" | "name">` da interface do módulo, e `ComponentProps<typeof Other>["side"]` para um valor que passa a outro componente ([Módulos](/docs/conventions/modules#one-source-from-the-table-to-the-screen)). Só um texto ou uma flag que existe apenas na tela é `string` ou `boolean`.
+- Os dados de um item continuam sendo uma prop, como o registro que um formulário edita, ou viram um id quando o cache de queries já tem o resto.
+- Um `id` que só liga um rótulo ao campo vem de `useId` dentro do componente, não de quem chama.
 - Uma função com dois ou mais parâmetros recebe um único objeto, como exige `code-style/named-arguments` ([Estilo de código](/docs/conventions/code-style)).
 
-Assim, um layout que recebe `locale` só para repassá-lo a uma caixa de busca perde a prop, e a caixa de busca chama ela mesma `getCurrentLocale()` de `src/integrations/use-intl/i18n.utils.ts`.
+Assim, um layout que recebe `locale` só para repassá-lo a uma caixa de busca perde a prop, e a caixa de busca chama ela mesma `getCurrentLocale()` de `src/integrations/use-intl/i18n.locale.ts`.
 
 ## Forma de um arquivo de componente
 
-`src/presentation/components/custom/admin/courses/chapter-dialog.tsx` é um arquivo típico:
+`src/presentation/components/custom/admin/courses/edit-chapter-form.tsx` é um arquivo típico:
 
-```tsx title="src/presentation/components/custom/admin/courses/chapter-dialog.tsx"
-const route = getRouteApi("/admin/courses/$courseId")
-
-interface ChapterDialogProps extends Pick<ComponentProps<typeof Dialog>, "isOpen" | "onOpenChange"> {
-  readonly chapter?: Course["editorChapter"]
-}
-
-export const ChapterDialog = ({ chapter, ...props }: ChapterDialogProps): JSX.Element => {
+```tsx title="src/presentation/components/custom/admin/courses/edit-chapter-form.tsx"
+export const EditChapterForm = ({ chapter }: { readonly chapter: Course["editorChapter"] }): JSX.Element => {
   const t = useTranslations("pages.admin.courses.chapter")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
   const dialog = use(OverlayTriggerStateContext)
-
-  const { courseId } = route.useParams()
 ```
 
 - Um arquivo contém um único componente, com o nome do arquivo e declarado como `export const Name = (...): JSX.Element =>`. Um componente que pode não renderizar nada retorna `JSX.Element | undefined`. Um componente auxiliar é um arquivo próprio ao lado do componente que o renderiza, mesmo quando nada mais o renderiza, e componentes que andam juntos compartilham uma pasta, como explica [Arquivos e nomenclatura](/docs/conventions/files-and-naming). Um arquivo de rota contém seu único componente de página ou de layout, e os primitivos do shadcn mantêm a forma que a CLI do shadcn escreve. Em `src/presentation/components/custom`, nada mais é declarado ao lado do componente: qualquer outra função fica em `src/lib`, em um arquivo utils ou em `src/hooks`.
 - As props são `readonly`, em uma interface `<Name>Props` acima do componente, ou inline quando há uma única prop, e seus tipos partem dos tipos do React, como explica a próxima seção.
 - Os hooks vêm primeiro, na ordem e com o espaçamento descritos em [Estilo de código](/docs/conventions/code-style), depois os callbacks locais e, por fim, o JSX.
-- Um componente não chama nenhum efeito por conta própria. Um efeito fica num hook `src/hooks/use-*.ts` com o nome do sistema externo que ele mantém sincronizado, como o react.dev recomenda em [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks), e o componente chama esse hook. `ref` é uma prop, nunca `forwardRef`. `no-restricted-imports` recusa `useEffect`, `useLayoutEffect` e `useInsertionEffect` fora de `src/hooks/`, e `forwardRef` em qualquer lugar. Depois, `code-style/effect-external-system` só deixa um efeito rodar num arquivo que `EFFECT_SYSTEMS` em `src/lib/lint/effect-systems.ts` lista com esse sistema, e exige que ele retorne uma limpeza, a menos que a entrada diga que não há nada a desfazer. `react/set-state-in-effect` e `react/no-deriving-state-in-effects`, que as categorias `correctness` e `perf` ativam, fazem falhar um setter de estado chamado de forma síncrona no corpo de um efeito. `code-style/dom-only-refs` faz falhar um `useRef` em `src/presentation/` cujo tipo não é um elemento do DOM, então um valor que só os handlers de eventos leem fica num hook em `src/hooks/`.
+- Um componente não chama nenhum efeito por conta própria. Um efeito fica num hook `src/hooks/<part>/` com o nome do sistema externo que ele mantém sincronizado, como o react.dev recomenda em [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks), e o componente chama esse hook. `ref` é uma prop, nunca `forwardRef`. `no-restricted-imports` recusa `useEffect`, `useLayoutEffect` e `useInsertionEffect` fora de `src/hooks/`, e `forwardRef` em qualquer lugar. Depois, `code-style/effect-external-system` só deixa um efeito rodar num arquivo que `EFFECT_SYSTEMS` em `src/lib/lint/effect-systems.ts` lista com esse sistema, e exige que ele retorne uma limpeza, a menos que a entrada diga que não há nada a desfazer. `react/set-state-in-effect` e `react/no-deriving-state-in-effects`, que as categorias `correctness` e `perf` ativam, fazem falhar um setter de estado chamado de forma síncrona no corpo de um efeito. `code-style/dom-only-refs` faz falhar um `useRef` em `src/presentation/` cujo tipo não é um elemento do DOM, então um valor que só os handlers de eventos leem fica num hook em `src/hooks/`.
 - A escolha entre dois trechos de JSX é um ternário de uma linha, e o JSX que aparece ou não usa `&&`; tudo o que é mais longo é um retorno antecipado ou um componente pequeno ([Ternários](/docs/conventions/code-style#ternaries-and-early-returns)).
 
 ## As props partem dos tipos do React [#props-come-from-reacts-types]
@@ -116,11 +111,14 @@ Nenhum componente tipa à mão `children`, `className` ou um atributo do DOM com
 
 Os guias do React traçam os limites que esta seção mantém: [You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect), [Synchronizing with Effects](https://react.dev/learn/synchronizing-with-effects), [Separating Events from Effects](https://react.dev/learn/separating-events-from-effects), [Referencing Values with Refs](https://react.dev/learn/referencing-values-with-refs), [Manipulating the DOM with Refs](https://react.dev/learn/manipulating-the-dom-with-refs) e [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks).
 
-- **Um efeito mantém o React em sincronia com um sistema externo, e fica em um hook.** Um timer, uma API do navegador que o React não controla, uma biblioteca de terceiros ou uma inscrição em eventos é o único motivo para usar `useEffect`. O efeito fica em um hook em `src/hooks/use-*.ts` cujo nome diz o que ele sincroniza, e retorna a limpeza que o desfaz: `useDebouncedCallback` em `src/hooks/use-debounced-callback.ts` cancela o timer quando o componente é desmontado.
+- **Um efeito mantém o React em sincronia com um sistema externo, e fica em um hook.** Um timer, uma API do navegador que o React não controla, uma biblioteca de terceiros ou uma inscrição em eventos é o único motivo para usar `useEffect`. O efeito fica em um hook em `src/hooks/<part>/` cujo nome diz o que ele sincroniza, e retorna a limpeza que o desfaz: `useDebouncedCallback` em `src/hooks/browser/use-debounced-callback.ts` cancela o timer quando o componente é desmontado.
 - **Todo o resto tem um lugar melhor que um efeito.** Um valor derivado de props ou de estado é calculado durante a renderização. O que um evento provoca acontece no handler dele, que também avisa o componente pai pelo callback do pai. Um estado que precisa recomeçar quando uma prop muda recebe uma `key`. Nenhuma atualização dispara outra por meio de um efeito, os dados vêm de uma query, como explica [Busca de dados e cache](/docs/conventions/data-fetching), e o trabalho que roda uma vez quando o app inicia roda onde o router é criado.
 - **Um valor do navegador que o React não controla é lido com `useSyncExternalStore`**, cujo snapshot do servidor faz a primeira renderização no navegador coincidir com a do servidor. `useIsOffline` em `use-is-offline.ts` se inscreve nos eventos `online` e `offline` e lê `navigator.onLine`, e no servidor a conexão está sempre ativa.
 - **O estado guarda só o que o usuário muda na tela**, como um diálogo aberto, o texto de uma caixa de busca ou a opção escolhida em um controle. `useState` nunca guarda uma cópia de uma prop, de um parâmetro de busca, de um valor do formulário, do status, do erro ou das variáveis de uma mutation, nem de dados do cache de queries: o componente renderiza a partir da fonte, que já muda quando deve.
-- **O React Aria guarda se um diálogo está aberto.** Um botão e o diálogo que ele abre ficam em um mesmo `DialogTrigger`, ou `AlertDialogTrigger`, sem `useState`, e um formulário dentro dele fecha o diálogo depois de salvar com `use(OverlayTriggerStateContext)?.close()`, como faz `lesson-dialog.tsx`. Só um diálogo aberto por um item de menu recebe `isOpen` e `onOpenChange`, como `chapter-dialog.tsx`, porque o menu se fecha antes de o diálogo abrir.
+- **O React Aria guarda se um diálogo está aberto.** Um botão e o diálogo que ele abre ficam em um mesmo `DialogTrigger`, ou `AlertDialogTrigger`, sem `useState`, e o formulário fecha o diálogo depois de salvar com `use(OverlayTriggerStateContext)?.close()`. Só um diálogo que um item de menu abre tem um estado, no componente que renderiza o menu, porque o menu fecha antes de o diálogo abrir.
+- **O formulário de um diálogo de edição é um componente dentro de `<Dialog>`,** como `EditChapterForm`. Ele é montado a cada vez que o diálogo abre, então parte dos valores salvos sem um efeito nem uma `key`. Adicionar e editar são dois componentes, nunca um só com um registro opcional. No editor do curso, os diálogos de adição, como `chapter-dialog.tsx`, mantêm o formulário em volta de `<Dialog>`: um rascunho fechado por engano continua lá, e salvar o reinicia.
+- **Um diálogo com formulário usa `DialogForm`** (`custom/feedback/dialog-form.tsx`), que desenha o título, os campos e os botões e envia o `form` que recebe, e toda pergunta antes de uma exclusão usa `ConfirmDialog`, ao lado dele. A importação de cursos, que mostra o seu plano entre os campos e os botões (`import-courses-form.tsx`), e o diálogo de dois fatores, cujas etapas têm cada uma o seu próprio formulário, desenham os seus.
+- **`useMemo` e `useCallback` precisam de um motivo que quem lê consiga ver:** uma biblioteca que compara o valor, como as colunas do TanStack Table, um valor de contexto que muitos componentes leem, um ref callback ou um cálculo que foi medido e é lento. O seletor de fuso horário guarda a lista em `useMemo`, porque senão nomearia de novo mais de 400 fusos a cada tecla pressionada. Todo o resto é calculado durante a renderização.
 - **Uma ref guarda um nó do DOM de que uma API imperativa do navegador precisa, ou um valor que só os handlers de eventos leem**, como o id de um timer. A renderização nunca lê uma ref, e uma ref nunca é uma flag que faz um efeito rodar uma única vez. Antes de recorrer a uma, use o que o React e o navegador oferecem: um callback de ref roda quando o nó dele é anexado, `flushSync` em um handler confirma uma atualização para que a linha seguinte possa focar o novo nó ou rolar até ele, e um elemento ou atributo nativo, como `<dialog>` ou `popover`, muitas vezes dispensa a ref. Um callback de ref é uma função no nível do módulo, ou vem de `useCallback` quando lê valores do componente: uma função inline é nova a cada renderização, então o React a desanexa e a anexa de novo a cada commit.
 
 Nenhuma verificação automática encontra tudo isso, então a revisão de código cuida disso, e a skill `review-change` confere cada ponto.
@@ -136,7 +134,7 @@ A estilização é feita com utilitários do Tailwind em `className`. As classes
                 })}
 ```
 
-Uma escolha entre duas opções vira duas entradas, a segunda negada, como em `newsletter-form.tsx` acima. As chaves podem ser calculadas: `curriculum-lessons.tsx` escreve `[CURRICULUM_CLASSES.COMPACT_ROW]: compact`. Uma string de classes longa usada mais de uma vez em um arquivo vira uma constante nesse arquivo, como `LINK_CLASSNAME` em `src/presentation/components/custom/navigation/footer.tsx`. Strings de classes compartilhadas por vários arquivos ficam em `src/presentation/styles/classes/<area>.ts`, como `SECTION_CLASSES` em `page.ts`, e um estilo que vários elementos do mesmo tipo compartilham é um componente com variantes `cva`, como `CtaLink` e `ctaVariants` em `cta-link.tsx`. Um elemento que uma lista longa repete nunca leva uma lista longa de classes própria: o elemento em volta da lista estiliza cada item uma vez só com uma variante arbitrária, como `ChangelogDays` em `changelog-days.tsx` faz com `[&_li>a[aria-label]]:`, porque uma lista de classes em cada item se repete no HTML ([Desempenho](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)).
+Uma escolha entre duas opções vira duas entradas, a segunda negada, como em `newsletter-form.tsx` acima. As chaves podem ser calculadas: `curriculum-lessons.tsx` escreve `[CURRICULUM_CLASSES.COMPACT_ROW]: compact`. Uma string de classes longa usada mais de uma vez em um arquivo vira uma constante nesse arquivo, como `SECONDARY_ACTION_CLASSES` em `src/presentation/components/custom/landing-page/other-options.tsx`. Strings de classes compartilhadas por vários arquivos ficam em `src/presentation/styles/classes/<area>.ts`, como `SECTION_CLASSES` em `page.ts`, e um estilo que vários elementos do mesmo tipo compartilham é um componente com variantes `cva`, como `CtaLink` em `cta-link.tsx`. Um elemento que uma lista longa repete nunca leva uma lista longa de classes própria: o elemento em volta da lista estiliza cada item uma vez só com uma variante arbitrária, como `ChangelogDays` em `changelog-days.tsx` faz com `[&_li>a[aria-label]]:`, porque uma lista de classes em cada item se repete no HTML ([Desempenho](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)).
 
 Nenhum elemento recebe um `style` inline para uma aparência que uma classe pode dar. `style` leva só um valor conhecido enquanto a página roda, como a largura das colunas da tabela em `data-grid-table.tsx`.
 

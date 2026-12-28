@@ -2,12 +2,6 @@ import process from "node:process"
 import { format } from "node:util"
 import { onTestFinished, vi } from "vite-plus/test"
 
-export interface ProgramOutput {
-  readonly exitCode: () => typeof process.exitCode
-  readonly stderr: () => string
-  readonly stdout: () => string
-}
-
 const collect =
   (chunks: string[]) =>
   (chunk: Uint8Array | string): boolean => {
@@ -22,7 +16,7 @@ const logTo =
     chunks.push(`${format(...data)}\n`)
   }
 
-export const captureProgramOutput = (): ProgramOutput => {
+export const captureProgramOutput = () => {
   const stdout: string[] = []
   const stderr: string[] = []
   const { exitCode } = process

@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { CLI_SETUP_LINES } from "~/src/data/cli"
+import { CLI } from "~/src/modules/_core/constants/cli"
 
 import { Card, CardContent } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
@@ -31,7 +31,7 @@ export const GetStartedPending = ({ includesKey }: Readonly<{ includesKey: boole
             </div>
           </div>
         )}
-        {CLI_SETUP_LINES.map(({ id }) => (
+        {CLI.SETUP_LINES.map(({ id }) => (
           <div className="flex gap-4 py-4 last:pb-0" key={id}>
             <Skeleton className="size-6 shrink-0 rounded-full" />
             <div className="flex min-w-0 flex-1 flex-col gap-2.5">

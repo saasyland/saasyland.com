@@ -2,6 +2,8 @@ import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
 import { renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { PostBodyEditor } from "~/src/presentation/components/custom/admin/blog/post-body-editor"
 
@@ -32,7 +34,7 @@ describe("the body editor", () => {
         <PostBodyEditor
           aria-label={editor.fields.body}
           diffMarkdown=""
-          lang="en-US"
+          lang={I18N.SUPPORTED_LOCALE.EN_US}
           markdown={MARKDOWN}
           onChange={onChange}
           onNormalize={onNormalize}

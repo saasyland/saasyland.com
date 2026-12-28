@@ -1,4 +1,4 @@
-import { type ComponentProps, type JSX, useMemo } from "react"
+import type { ComponentProps, JSX } from "react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
@@ -9,7 +9,7 @@ interface TwoFactorQrCodeProps extends Omit<ComponentProps<"svg">, "children" | 
 }
 
 export const TwoFactorQrCode = ({ "aria-label": label, className, value, ...props }: TwoFactorQrCodeProps): JSX.Element => {
-  const { path, size } = useMemo(() => qrCodePath(value), [value])
+  const { path, size } = qrCodePath(value)
 
   return (
     <svg

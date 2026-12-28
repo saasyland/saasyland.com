@@ -1,34 +1,22 @@
 import * as zod from "zod"
 
-import { BACKUP_CODE_MAX_LENGTH, BACKUP_CODE_MIN_LENGTH, TWO_FACTOR_CODE_LENGTH } from "~/src/integrations/better-auth/auth.constants"
-import { signInPasswordSchema } from "~/src/integrations/better-auth/auth.zod"
-
-const totpCodeField = zod
-  .string()
-  .min(TWO_FACTOR_CODE_LENGTH, { error: "twoFactorCodeRequired" })
-  .max(TWO_FACTOR_CODE_LENGTH, { error: "twoFactorCodeLength" })
-
-const backupCodeField = zod
-  .string()
-  .min(BACKUP_CODE_MIN_LENGTH, { error: "backupCodeRequired" })
-  .max(BACKUP_CODE_MAX_LENGTH, { error: "backupCodeMaxLength" })
-
-const passwordInput = zod.object({
-  password: signInPasswordSchema,
-})
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 
 const verifyBackupCode = zod.object({
-  code: backupCodeField,
+  code: zod
+    .string()
+    .min(AUTH.LIMITS.backupCodeMinLength, { error: "backupCodeRequired" })
+    .max(AUTH.LIMITS.backupCodeMaxLength, { error: "backupCodeMaxLength" }),
 })
 
 const verifyTotp = zod.object({
-  code: totpCodeField,
+  code: zod
+    .string()
+    .min(AUTH.LIMITS.twoFactorCodeLength, { error: "twoFactorCodeRequired" })
+    .max(AUTH.LIMITS.twoFactorCodeLength, { error: "twoFactorCodeLength" }),
 })
 
 export const twoFactorZodSchemas = {
-  disableTwoFactor: passwordInput,
-  enableTwoFactor: passwordInput,
-  generateBackupCodes: passwordInput,
   verifyBackupCode,
   verifyTotp,
 }

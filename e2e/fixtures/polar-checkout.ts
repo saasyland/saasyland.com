@@ -1,12 +1,13 @@
 import type { BrowserContext, FrameLocator, Locator, Page, Route } from "@playwright/test"
-import * as zod from "zod"
+import type * as zod from "zod"
 
 import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
-import { POLAR_CUSTOMER_SESSION_TOKEN_PARAM } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
 
 import { TEST_POLAR } from "~/e2e/data/polar-settings"
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
 
 const CHECKOUT_PATH = /^\/checkout\/(?<secret>[^/]+)$/u
 const CHECKOUT_ORIGIN = polarCheckoutOrigin(TEST_POLAR.POLAR_SERVER)
@@ -24,14 +25,7 @@ export const POLAR_CHECKOUT_DOUBLE = {
   TOTAL: "Total",
 } as const
 
-const checkoutSchema = zod.object({
-  allow_discount_codes: zod.boolean(),
-  embed_origin: zod.string(),
-  success_url: zod.string(),
-  total_amount: zod.number(),
-})
-
-type CheckoutDouble = zod.infer<typeof checkoutSchema>
+type CheckoutDouble = zod.infer<typeof e2eZodSchemas.checkoutTerms>
 
 const dollars = (minorUnits: number): string => `$${(minorUnits / MINOR_UNITS_PER_DOLLAR).toFixed(2)}`
 
@@ -87,7 +81,7 @@ const checkoutPage = ({
       document.querySelector("#pay").addEventListener("click", () => {
         if (window.parent === window) {
           const success = new URL(${JSON.stringify(successUrl)})
-          success.searchParams.set(${JSON.stringify(POLAR_CUSTOMER_SESSION_TOKEN_PARAM)}, ${JSON.stringify(POLAR_CUSTOMER_SESSION_TOKEN)})
+          success.searchParams.set(${JSON.stringify(POLAR.CUSTOMER_SESSION_TOKEN_PARAM)}, ${JSON.stringify(POLAR_CUSTOMER_SESSION_TOKEN)})
           window.location.assign(success)
           return
         }
@@ -119,7 +113,7 @@ const applyDiscount = async ({
   const response = await context.request.get("/__test/polar/checkout-discount", { params: { code, secret } })
 
   if (response.ok()) {
-    return { checkout: checkoutSchema.parse(await response.json()), refused: false }
+    return { checkout: e2eZodSchemas.checkoutTerms.parse(await response.json()), refused: false }
   }
 
   return { checkout, refused: true }
@@ -141,7 +135,7 @@ const serveCheckout = async ({
   const response = await context.request.get("/__test/polar/checkout", { params: { secret } })
 
   if (response.ok()) {
-    const checkout = checkoutSchema.parse(await response.json())
+    const checkout = e2eZodSchemas.checkoutTerms.parse(await response.json())
     const shown = applying ? await applyDiscount({ checkout, code, context, secret }) : { checkout, refused: false }
     const page = checkoutPage({ ...shown, applying })
 
@@ -150,7 +144,7 @@ const serveCheckout = async ({
     return
   }
 
-  await route.fulfill({ status: HTTP_STATUS.NOT_FOUND })
+  await route.fulfill({ status: HTTP.STATUS.NOT_FOUND })
 }
 
 export const servePolarCheckout = async (context: BrowserContext): Promise<void> => {

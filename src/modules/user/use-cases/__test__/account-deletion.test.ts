@@ -1,8 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { confirmAccountDeletionMutation } from "~/src/modules/user/use-cases/confirm-account-deletion"
 import { requestAccountDeletionMutation } from "~/src/modules/user/use-cases/request-account-deletion"
 
@@ -16,10 +16,6 @@ const DELETED = { message: "User deleted", success: true }
 
 beforeEach(() => {
   signInAs()
-})
-
-afterEach(() => {
-  vi.restoreAllMocks()
 })
 
 describe("requestAccountDeletion", () => {

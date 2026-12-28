@@ -5,11 +5,14 @@ import { request as forward } from "node:http"
 import { createServer } from "node:https"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import * as zod from "zod"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/programs/executables"
+import { systemExecutable } from "~/src/lib/programs/executables"
+
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
 
 const CERTIFICATE_DAYS = "1"
 const CERTIFICATE_FILE = "certificate.pem"
@@ -18,20 +21,12 @@ const FORWARDED_PROTO_HEADER = "x-forwarded-proto"
 const HTTPS_SCHEME = "https"
 const ANY_FREE_PORT = 0
 
-const listeningSchema = zod.object({ port: zod.number() })
-
-const originFormSchema = zod.string().regex(/^\/(?!\/)/u)
-
-export interface HttpsProxy extends AsyncDisposable {
-  readonly origin: string
-}
-
 const selfSignedCertificate = async (host: string): Promise<{ readonly cert: Buffer; readonly key: Buffer }> => {
   await using directory = await mkdtempDisposable(join(tmpdir(), "e2e-https-"))
   const cert = join(directory.path, CERTIFICATE_FILE)
   const key = join(directory.path, KEY_FILE)
   execFileSync(
-    systemExecutable({ name: SYSTEM_EXECUTABLE.OPENSSL }),
+    systemExecutable({ name: PROGRAMS.SYSTEM.OPENSSL }),
     ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-subj", `/CN=${host}`, "-days", CERTIFICATE_DAYS, "-keyout", key, "-out", cert],
     { stdio: "pipe" },
   )
@@ -39,10 +34,10 @@ const selfSignedCertificate = async (host: string): Promise<{ readonly cert: Buf
   return { cert: await readFile(cert), key: await readFile(key) }
 }
 
-export const startHttpsProxy = async (upstream: string): Promise<HttpsProxy> => {
+export const startHttpsProxy = async (upstream: string) => {
   const target = new URL(upstream)
   const server = createServer(await selfSignedCertificate(target.hostname), (incoming, outgoing) => {
-    const path = originFormSchema.safeParse(incoming.url)
+    const path = e2eZodSchemas.originForm.safeParse(incoming.url)
     if (path.success) {
       const forwarded = forward(
         {
@@ -53,7 +48,7 @@ export const startHttpsProxy = async (upstream: string): Promise<HttpsProxy> => 
           port: target.port,
         },
         (answer) => {
-          outgoing.writeHead(zod.number().parse(answer.statusCode), answer.headers)
+          outgoing.writeHead(testingZodSchemas.number.parse(answer.statusCode), answer.headers)
           answer.pipe(outgoing)
         },
       )
@@ -65,12 +60,12 @@ export const startHttpsProxy = async (upstream: string): Promise<HttpsProxy> => 
       return
     }
 
-    outgoing.writeHead(HTTP_STATUS.BAD_REQUEST).end()
+    outgoing.writeHead(HTTP.STATUS.BAD_REQUEST).end()
   })
 
   server.listen(ANY_FREE_PORT, target.hostname)
   await once(server, "listening")
-  const { port } = listeningSchema.parse(server.address())
+  const { port } = e2eZodSchemas.listening.parse(server.address())
 
   return {
     [Symbol.asyncDispose]: async () => {

@@ -1,9 +1,10 @@
+import type { Remotion } from "../../remotion.types"
 import { Ellipsis } from "lucide-react"
 import type { ComponentProps } from "react"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import { ago } from "../../lib/app-tour-calendar"
-import { USER_STATUS, type User } from "../../lib/app-tour-users"
+import { USER_STATUS } from "../../lib/app-tour-users"
 import { Avatar } from "./avatar"
 import { Badge } from "./badge"
 import { GridCells } from "./grid-cells"
@@ -12,7 +13,7 @@ import { TwoLines } from "./two-lines"
 const BADGES = { [USER_STATUS.ACTIVE]: "accent", [USER_STATUS.PENDING]: "warning" } as const
 
 interface UserRowProps extends ComponentProps<typeof GridCells> {
-  readonly user: User
+  readonly user: Remotion["user"]
 }
 
 export function UserRow({ user, ...props }: Readonly<UserRowProps>) {

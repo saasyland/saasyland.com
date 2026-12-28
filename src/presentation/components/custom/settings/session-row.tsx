@@ -1,13 +1,14 @@
 import type { JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
-import type { AuthActiveSession } from "~/src/integrations/better-auth/auth.types"
+import type { Auth } from "~/src/integrations/better-auth/auth.types"
 
 import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
 
-import { useSessionDeviceName } from "~/src/hooks/use-session-device-name"
+import { useSessionDeviceName } from "~/src/hooks/auth/use-session-device-name"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
@@ -19,12 +20,12 @@ import { SETTINGS_ROW_CLASS } from "~/src/presentation/styles/classes/settings"
 
 interface SessionRowProps {
   readonly isCurrent: boolean
-  readonly session: AuthActiveSession
+  readonly session: Auth["activeSession"]
 }
 
 export const SessionRow = ({ isCurrent, session }: SessionRowProps): JSX.Element => {
   const t = useTranslations()
-  const format = useFormatter()
+  const format = useFormat()
 
   const { dataUpdatedAt } = useSuspenseQuery(getActiveSessionsQuery)
   const deviceName = useSessionDeviceName()

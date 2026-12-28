@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { REDUCED_MOTION_QUERY, STEP_SCROLL, TRAVEL_SCROLL } from "~/src/modules/_core/constants/motion"
+import { PAGE_MOTION } from "~/src/modules/_core/constants/page-motion"
 
 import { holdScrollAnchoring, returnToTop, travelScroll, watchTravelScroll } from "~/src/lib/browser/travel-scroll"
 import { endScroll, scrollAnchoring } from "~/src/lib/testing/lib/scroll-anchoring"
@@ -20,21 +20,20 @@ const motionPreference = ({ matches }: { readonly matches: boolean }) => {
 afterEach(() => {
   endScroll()
   document.body.replaceChildren()
-  vi.unstubAllGlobals()
 })
 
 describe("travel scroll", () => {
   it("glides to where the visitor asked to go and asks the reduced-motion query", () => {
     const { matchMedia } = motionPreference({ matches: false })
 
-    expect(travelScroll()).toBe(TRAVEL_SCROLL)
-    expect(matchMedia).toHaveBeenCalledExactlyOnceWith(REDUCED_MOTION_QUERY)
+    expect(travelScroll()).toBe(PAGE_MOTION.TRAVEL_SCROLL)
+    expect(matchMedia).toHaveBeenCalledExactlyOnceWith(PAGE_MOTION.REDUCED_QUERY)
   })
 
   it("moves in one step when the visitor prefers reduced motion", () => {
     motionPreference({ matches: true })
 
-    expect(travelScroll()).toBe(STEP_SCROLL)
+    expect(travelScroll()).toBe(PAGE_MOTION.STEP_SCROLL)
   })
 
   it("follows a change of the motion preference until it stops watching", () => {
@@ -43,7 +42,7 @@ describe("travel scroll", () => {
 
     const stop = watchTravelScroll(onChange)
 
-    expect(matchMedia).toHaveBeenCalledExactlyOnceWith(REDUCED_MOTION_QUERY)
+    expect(matchMedia).toHaveBeenCalledExactlyOnceWith(PAGE_MOTION.REDUCED_QUERY)
     expect(preference.addEventListener).toHaveBeenCalledExactlyOnceWith("change", onChange)
     expect(preference.removeEventListener).not.toHaveBeenCalled()
 
@@ -88,7 +87,7 @@ describe("return to top", () => {
 
     returnToTop()
 
-    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ behavior: TRAVEL_SCROLL.behavior, top: 0 })
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ behavior: PAGE_MOTION.TRAVEL_SCROLL.behavior, top: 0 })
     expect(scrollAnchoring()).toBe("none")
     expect(heading.tabIndex).toBe(-1)
     expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true })
@@ -104,7 +103,7 @@ describe("return to top", () => {
 
     returnToTop()
 
-    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ behavior: STEP_SCROLL.behavior, top: 0 })
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ behavior: PAGE_MOTION.STEP_SCROLL.behavior, top: 0 })
     expect(button).toHaveFocus()
   })
 })

@@ -2,22 +2,22 @@ import type { ComponentProps, JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
+import type { LocalizedText } from "~/src/modules/_core/types/localized-text"
 
 import { FieldDescription } from "~/src/presentation/components/shadcn/field"
 
 interface LocalizedFieldSourceProps extends Readonly<Pick<ComponentProps<"input">, "lang">> {
   readonly fieldId: string
-  readonly source: LocalizedText
+  readonly source: LocalizedText["localizedText"]
 }
 
 export const LocalizedFieldSource = ({ fieldId, lang, source }: LocalizedFieldSourceProps): JSX.Element | undefined => {
   const t = useTranslations()
   const text = source[I18N.DEFAULT_LOCALE] ?? ""
 
-  if (lang === I18N.DEFAULT_LOCALE || text.trim() === "") {
+  if (lang === I18N.DEFAULT_LOCALE || text.trim().length === 0) {
     return
   }
 

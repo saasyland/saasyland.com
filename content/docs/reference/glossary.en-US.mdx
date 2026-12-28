@@ -9,17 +9,17 @@ metaTitle: "Glossary of terms used in the docs"
 - **Binding:** a Cloudflare resource passed to the Worker: `DB` (D1), `CACHE` (KV), `MEDIA` and `BUNDLES` (R2), `ANALYTICS` (Analytics Engine) or `ASSETS` (static assets).
 - **Guard:** a `beforeLoad` function such as `requireAdmin` that redirects before a route loads.
 - **Integration:** a folder in `src/integrations` that configures one vendor, such as Better Auth or Resend.
-- **Layout route:** a route that renders an `Outlet` for its child routes and declares shared `NAMESPACES`, for example `admin.tsx`.
+- **Layout route:** a route that renders an `Outlet` for its child routes and declares shared `sharedNamespaces`, for example `admin.tsx`.
 - **Locale prefix:** the `/<locale>` path segment for every locale except en-US, for example `/pl-PL`.
 - **Middleware:** a function that runs before a server function handler: `withRequest`, `authorized` or `withRateLimit`.
 - **Mode:** one of `development`, `test`, `preview` or `production`, passed to Vite as `--mode`; `cloudflare.config.ts` returns a Worker with its own bindings and secrets for each.
 - **Module:** a folder in `src/modules` that owns one database table and its use cases.
 - **Mutation options:** the `mutationOptions` object exported next to a server function that changes data.
 - **Namespace:** one translation file, named by its file name, for example `pages.admin.users`.
-- **Page route:** a route that renders a page and declares one `NAMESPACE`.
+- **Page route:** a route that renders a page and declares one `namespace`.
 - **Prerendering:** rendering public pages to HTML at build time so the Worker can serve them as static assets.
 - **Query options:** the `queryOptions` object exported next to a server function that reads data. Loaders and components share it.
-- **Root namespaces:** `common`, `components.*`, `errors*`, and the features' `navigation.*` and `dashboard.*` labels, preloaded for every page.
+- **Root namespaces:** `common`, `components.*`, `errors*` and `navigation.*`, preloaded for every page, except those in `I18N.SIGNED_IN_NAMESPACES`, such as the `dashboard.*` labels, which the `app` and `admin` layouts load.
 - **Server function:** a typed RPC operation created with `createServerFn` that always runs on the server.
 - **Use case:** one operation on a module's table, in `use-cases/<verb>-<noun>.ts`.
 

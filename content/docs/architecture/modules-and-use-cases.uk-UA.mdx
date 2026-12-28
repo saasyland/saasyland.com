@@ -9,9 +9,11 @@ description: "Як модуль володіє однією таблицею б�
 
 - `<table>.schema.ts`: таблиця Drizzle, яку реекспортує `src/integrations/drizzle-orm/drizzle.schemas.ts`
 - `<table>.zod.ts`: схеми вхідних даних, які використовують і форми, і серверні функції
-- `<table>.constants.ts`: іменовані доменні значення, як-от `COURSE_STATUS`, ліміти колонок, ключі запитів і мутацій
+- `<table>.constants.ts`: іменовані доменні значення, як-от `COURSE.STATUS`, ліміти колонок, ключі запитів і мутацій
 - `<table>.types.ts`: інтерфейс із назвою модуля, що містить типи рядків і тип вхідних даних кожної операції, наприклад `Course["createCourse"]`
 - `<table>.utils.ts`: якщо вони потрібні таблиці
+- `<table>.form.ts` і `<table>.server.ts`, необов’язкові: початкові значення форм і функції, які сценарії використання поділяють на сервері
+- `<table>.<topic>.ts`, необов’язковий: одна велика тема, як-от вебхуки, відтворення чи перенесення
 - `use-cases/<operation>.ts`: одна операція на файл
 
 Модулі: <RepositoryFact name="modules" />. `license` володіє двома таблицями, `license` і `revoked_license_order`. Спільні константи та допоміжні функції лежать у [`_core`](/docs/architecture/core). Серверна функція, яка не працює з таблицею, належить до `src/lib` або до єдиного маршруту, що її використовує.
@@ -30,7 +32,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { saveUnique } from "~/src/integrations/drizzle-orm/drizzle.errors"
 
 import { nextPosition } from "~/src/modules/_core/utils/ordering"
-import { COURSE_MUTATION_KEYS } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
@@ -52,11 +54,11 @@ export const createCourse = createServerFn({ method: "POST" })
 
 export const createCourseMutation = mutationOptions({
   mutationFn: (data: Course["createCourse"]) => createCourse({ data }),
-  mutationKey: COURSE_MUTATION_KEYS.CREATE,
+  mutationKey: COURSE.MUTATION_KEYS.CREATE,
 })
 ```
 
-- **Middleware** надходять із `src/integrations/better-auth/auth.middleware.ts`. `authorized()` вимагає сесію, `authorized({ course: ["create"] })` додатково перевіряє дозвіл, а `withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind })` обмежує публічні операції.
+- **Middleware** надходять із `src/integrations/better-auth/auth.middleware.ts`. `authorized()` вимагає сесію, `authorized({ course: ["create"] })` додатково перевіряє дозвіл, а `withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey })` обмежує публічні операції.
 - **Валідація** розбирає вхідні дані Zod-схемою модуля ще до запуску обробника.
 - **Належність даних** визначається сесією. Операції з власними даними того, хто викликає, фільтрують за `context.auth.user.id` і ніколи не довіряють ідентифікатору користувача з вхідних даних.
 - **Помилки** викидаються як `new AppError(ERROR_CODES.X)`. `saveUnique` перетворює порушення обмеження унікальності, як-от уже зайнятий slug курсу, на `CONFLICT`. `authorized` і `withRateLimit` перетворюють помилку API Better Auth на `AUTH_API_ERROR` з ключем повідомлення помилки, а `withRequest` перетворює помилку Zod на `VALIDATION`; будь-яка інша помилка логується й доходить до клієнта як `INTERNAL_ERROR`.
@@ -88,7 +90,7 @@ export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDia
         await router.navigate({ replace: true, to: ROUTES.ADMIN.USERS.ALL })
       }
 
-      await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
+      await queryClient.invalidateQueries({ queryKey: USER.QUERY_KEYS.ALL })
       toast.success(t("feedback.deleteSuccess"))
     },
   })

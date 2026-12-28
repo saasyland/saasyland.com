@@ -1,28 +1,25 @@
 import { eq } from "drizzle-orm"
 import { createHash } from "node:crypto"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { EMAIL_HEADER, ONE_CLICK_UNSUBSCRIBE } from "~/src/integrations/resend/resend.constants"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { RESEND } from "~/src/integrations/resend/resend.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
-import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { TIME } from "~/src/modules/_core/constants/time"
+import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
-import {
-  NEWSLETTER_ISSUE_EMAIL_PURPOSE,
-  NEWSLETTER_ISSUE_LEASE_SECONDS,
-  NEWSLETTER_ISSUE_STATUS,
-} from "~/src/modules/newsletter-issue/newsletter-issue.constants"
+import { NEWSLETTER_ISSUE } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 import { newsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.schema"
 import { createNewsletterIssueMutation } from "~/src/modules/newsletter-issue/use-cases/create-newsletter-issue"
 import { sendNewsletterIssue, sendNewsletterIssueMutation } from "~/src/modules/newsletter-issue/use-cases/send-newsletter-issue"
-import { NEWSLETTER_STATUS, NEWSLETTER_TOKEN_LENGTH } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import { NEWSLETTER_SUBSCRIBER } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
+import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.types"
 import { rateLimit } from "~/src/modules/rate-limit/rate-limit.schema"
 
 import { executeMutation } from "~/src/lib/testing/lib/query"
@@ -37,21 +34,19 @@ vi.mock(import("@tanstack/react-start/server"), () => ({
 }))
 
 vi.mock(import("~/src/integrations/resend/resend.constants"), async (importOriginal) => {
-  const constants = { ...(await importOriginal()) }
-  Reflect.set(constants, "RESEND_BATCH_LIMIT", 2)
+  const actual = await importOriginal()
 
-  return constants
+  return { RESEND: Object.assign(actual.RESEND, { BATCH_LIMIT: 2 }) }
 })
 
 vi.mock(import("~/src/modules/newsletter-issue/newsletter-issue.constants"), async (importOriginal) => {
-  const constants = { ...(await importOriginal()) }
-  Reflect.set(constants, "NEWSLETTER_ISSUE_BATCHES_PER_STEP", 2)
+  const actual = await importOriginal()
 
-  return constants
+  return { NEWSLETTER_ISSUE: Object.assign(actual.NEWSLETTER_ISSUE, { BATCHES_PER_STEP: 2 }) }
 })
 
-const POLISH = "pl-PL"
-const GERMAN = "de-DE"
+const POLISH = I18N.SUPPORTED_LOCALE.PL_PL
+const GERMAN = I18N.SUPPORTED_LOCALE.DE_DE
 const ISSUE_ID = "019ab7c0-0000-7000-8000-000000000001"
 const ADMIN_ID = "01900000-0000-7000-8000-000000000091"
 const CONFIRMED_AT = new Date("2026-11-20T10:00:00.000Z")
@@ -63,21 +58,21 @@ const TEXTS = {
 
 const sha256 = (value: string): string => createHash("sha256").update(value).digest("hex")
 
-const idempotencyKeyOf = (token: string): string => `${NEWSLETTER_ISSUE_EMAIL_PURPOSE.NEWSLETTER_ISSUE}/${sha256(token)}`
+const idempotencyKeyOf = (token: string): string => `${NEWSLETTER_ISSUE.EMAIL_PURPOSE.NEWSLETTER_ISSUE}/${sha256(token)}`
 
-const tokenOf = (index: number): string => String(index).padStart(NEWSLETTER_TOKEN_LENGTH, "a")
+const tokenOf = (index: number): string => String(index).padStart(NEWSLETTER_SUBSCRIBER.TOKEN_LENGTH, "a")
 
 const subscriber = ({
   index,
   overrides = {},
 }: {
   readonly index: number
-  readonly overrides?: Partial<typeof newsletterSubscriber.$inferInsert>
+  readonly overrides?: Partial<NewsletterSubscriber["insert"]>
 }) => ({
   email: `reader${index}@example.test`,
   id: `reader-${index}`,
   locale: I18N.DEFAULT_LOCALE,
-  status: NEWSLETTER_STATUS.SUBSCRIBED,
+  status: NEWSLETTER_SUBSCRIBER.STATUS.SUBSCRIBED,
   subscribedAt: CONFIRMED_AT,
   unsubscribeToken: tokenOf(index),
   ...overrides,
@@ -93,15 +88,15 @@ const createIssue = (texts: Partial<typeof TEXTS> = {}) =>
   executeMutation({ options: createNewsletterIssueMutation, variables: { ...TEXTS, ...texts, issueId: ISSUE_ID } })
 
 const sendToReaders = async () => {
-  const confirmedLater = new Date(Date.now() + MILLISECONDS_PER_SECOND * NEWSLETTER_ISSUE_LEASE_SECONDS)
+  const confirmedLater = new Date(Date.now() + TIME.MILLISECONDS_PER_SECOND * NEWSLETTER_ISSUE.LEASE_SECONDS)
   await db
     .insert(newsletterSubscriber)
     .values([
       subscriber({ index: 1, overrides: { locale: POLISH } }),
       subscriber({ index: 2, overrides: { locale: GERMAN } }),
       subscriber({ index: 3 }),
-      subscriber({ index: 4, overrides: { status: NEWSLETTER_STATUS.PENDING, subscribedAt: null } }),
-      subscriber({ index: 5, overrides: { status: NEWSLETTER_STATUS.UNSUBSCRIBED } }),
+      subscriber({ index: 4, overrides: { status: NEWSLETTER_SUBSCRIBER.STATUS.PENDING, subscribedAt: null } }),
+      subscriber({ index: 5, overrides: { status: NEWSLETTER_SUBSCRIBER.STATUS.UNSUBSCRIBED } }),
       subscriber({ index: 6, overrides: { subscribedAt: confirmedLater } }),
     ])
   await createIssue()
@@ -114,11 +109,7 @@ beforeEach(async () => {
   await db.delete(newsletterSubscriber)
   await db.delete(rateLimit)
   await db.delete(auditLog)
-  signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID })
-})
-
-afterEach(() => {
-  vi.restoreAllMocks()
+  signInAs({ id: ADMIN_ID, role: AUTH.ROLE.ADMIN })
 })
 
 describe("the audit log", () => {
@@ -128,11 +119,11 @@ describe("the audit log", () => {
 
     await expect(
       db.select({ action: auditLog.action, actorId: auditLog.actorId, targetId: auditLog.targetId }).from(auditLog),
-    ).resolves.toStrictEqual([{ action: AUDIT_LOG_ACTION.SEND_NEWSLETTER, actorId: ADMIN_ID, targetId: ISSUE_ID }])
+    ).resolves.toStrictEqual([{ action: AUDIT_LOG.ACTION.SEND_NEWSLETTER, actorId: ADMIN_ID, targetId: ISSUE_ID }])
   })
 })
 
-describe("create-newsletter-issue", () => {
+describe("createNewsletterIssue", () => {
   it("accepts a retry with the text it saved, and keeps that issue", async () => {
     await createIssue()
     const saved = await readIssue()
@@ -153,14 +144,14 @@ describe("create-newsletter-issue", () => {
   })
 })
 
-describe("send-newsletter-issue", () => {
+describe(sendNewsletterIssue, () => {
   it("sends the issue once to each confirmed subscriber in their language, with one-click unsubscribe headers", async () => {
     await expect(sendToReaders()).resolves.toStrictEqual({
       isClaimed: true,
       issueId: ISSUE_ID,
       recipientCount: 3,
       sentCount: 3,
-      status: NEWSLETTER_ISSUE_STATUS.SENT,
+      status: NEWSLETTER_ISSUE.STATUS.SENT,
     })
 
     const emails = getSentEmails()
@@ -182,8 +173,8 @@ describe("send-newsletter-issue", () => {
 
     expect(german?.html).toContain(`href="${unsubscribe}"`)
     expect(german?.headers).toStrictEqual({
-      [EMAIL_HEADER.LIST_UNSUBSCRIBE]: `<${unsubscribe}>`,
-      [EMAIL_HEADER.LIST_UNSUBSCRIBE_POST]: ONE_CLICK_UNSUBSCRIBE,
+      [RESEND.EMAIL_HEADER.LIST_UNSUBSCRIBE]: `<${unsubscribe}>`,
+      [RESEND.EMAIL_HEADER.LIST_UNSUBSCRIBE_POST]: RESEND.ONE_CLICK_UNSUBSCRIBE,
     })
   })
 
@@ -196,13 +187,13 @@ describe("send-newsletter-issue", () => {
 
     const issue = await readIssue()
 
-    expect(issue).toMatchObject({ lastRecipientId: "reader-3", leaseExpiresAt: null, status: NEWSLETTER_ISSUE_STATUS.SENT })
+    expect(issue).toMatchObject({ lastRecipientId: "reader-3", leaseExpiresAt: null, status: NEWSLETTER_ISSUE.STATUS.SENT })
     expect(issue?.sentAt).toBeInstanceOf(Date)
 
     await expect(createIssue()).resolves.toStrictEqual({ issueId: ISSUE_ID })
     await expect(executeMutation({ options: sendNewsletterIssueMutation, variables: { issueId: ISSUE_ID } })).resolves.toMatchObject({
       isClaimed: false,
-      status: NEWSLETTER_ISSUE_STATUS.SENT,
+      status: NEWSLETTER_ISSUE.STATUS.SENT,
     })
     expect(getSentEmails()).toHaveLength(3)
   })
@@ -216,13 +207,13 @@ describe("send-newsletter-issue", () => {
       issueId: ISSUE_ID,
       recipientCount: 5,
       sentCount: 4,
-      status: NEWSLETTER_ISSUE_STATUS.SENDING,
+      status: NEWSLETTER_ISSUE.STATUS.SENDING,
     })
     await expect(readIssue()).resolves.toMatchObject({ lastRecipientId: "reader-4", leaseExpiresAt: null })
 
     await expect(sendNewsletterIssue({ data: { issueId: ISSUE_ID } })).resolves.toMatchObject({
       sentCount: 5,
-      status: NEWSLETTER_ISSUE_STATUS.SENT,
+      status: NEWSLETTER_ISSUE.STATUS.SENT,
     })
     expect(getSentEmails().flatMap(({ to }) => to)).toStrictEqual([1, 2, 3, 4, 5].map((index) => `reader${index}@example.test`))
   })
@@ -234,7 +225,7 @@ describe("send-newsletter-issue", () => {
     await expect(executeMutation({ options: sendNewsletterIssueMutation, variables: { issueId: ISSUE_ID } })).resolves.toMatchObject({
       isClaimed: true,
       sentCount: 5,
-      status: NEWSLETTER_ISSUE_STATUS.SENT,
+      status: NEWSLETTER_ISSUE.STATUS.SENT,
     })
     expect(getSentEmails()).toHaveLength(5)
   })
@@ -245,7 +236,7 @@ describe("send-newsletter-issue", () => {
 
     await expect(sendNewsletterIssue({ data: { issueId: ISSUE_ID } })).resolves.toMatchObject({
       sentCount: 2,
-      status: NEWSLETTER_ISSUE_STATUS.SENT,
+      status: NEWSLETTER_ISSUE.STATUS.SENT,
     })
   })
 })
@@ -261,7 +252,7 @@ describe("send-newsletter-issue when something stands in its way", () => {
     await expect(sendNewsletterIssue({ data: { issueId: ISSUE_ID } })).resolves.toMatchObject({
       recipientCount: 2,
       sentCount: 1,
-      status: NEWSLETTER_ISSUE_STATUS.SENT,
+      status: NEWSLETTER_ISSUE.STATUS.SENT,
     })
   })
 
@@ -270,7 +261,7 @@ describe("send-newsletter-issue when something stands in its way", () => {
     await createIssue()
     await db
       .update(newsletterIssue)
-      .set({ leaseExpiresAt: new Date(Date.now() + NEWSLETTER_ISSUE_LEASE_SECONDS * MILLISECONDS_PER_SECOND) })
+      .set({ leaseExpiresAt: new Date(Date.now() + NEWSLETTER_ISSUE.LEASE_SECONDS * TIME.MILLISECONDS_PER_SECOND) })
       .where(eq(newsletterIssue.id, ISSUE_ID))
 
     await expect(executeMutation({ options: sendNewsletterIssueMutation, variables: { issueId: ISSUE_ID } })).resolves.toStrictEqual({
@@ -278,7 +269,7 @@ describe("send-newsletter-issue when something stands in its way", () => {
       issueId: ISSUE_ID,
       recipientCount: 1,
       sentCount: 0,
-      status: NEWSLETTER_ISSUE_STATUS.SENDING,
+      status: NEWSLETTER_ISSUE.STATUS.SENDING,
     })
     expect(getSentEmails()).toStrictEqual([])
   })
@@ -290,11 +281,11 @@ describe("send-newsletter-issue when something stands in its way", () => {
     failNextResendDelivery()
 
     await expect(sendNewsletterIssue({ data: { issueId: ISSUE_ID } })).rejects.toMatchObject({ code: ERROR_CODES.INTERNAL_ERROR })
-    await expect(readIssue()).resolves.toMatchObject({ leaseExpiresAt: null, sentCount: 0, status: NEWSLETTER_ISSUE_STATUS.SENDING })
+    await expect(readIssue()).resolves.toMatchObject({ leaseExpiresAt: null, sentCount: 0, status: NEWSLETTER_ISSUE.STATUS.SENDING })
 
     await expect(executeMutation({ options: sendNewsletterIssueMutation, variables: { issueId: ISSUE_ID } })).resolves.toMatchObject({
       sentCount: 3,
-      status: NEWSLETTER_ISSUE_STATUS.SENT,
+      status: NEWSLETTER_ISSUE.STATUS.SENT,
     })
     expect(getSentEmails().flatMap(({ to }) => to)).toStrictEqual([1, 2, 3].map((index) => `reader${index}@example.test`))
   })
@@ -304,7 +295,7 @@ describe("send-newsletter-issue when something stands in its way", () => {
   })
 
   it("rejects a caller who may not open the admin", async () => {
-    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER }))
+    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: AUTH.ROLE.CUSTOMER }))
 
     await expect(sendNewsletterIssue({ data: { issueId: ISSUE_ID } })).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
     await expect(createIssue()).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })

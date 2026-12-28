@@ -2,27 +2,20 @@ import { env } from "cloudflare:workers"
 
 import { DatabaseSync } from "node:sqlite"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
-import * as zod from "zod"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-import {
-  ANALYTICS_COLUMNS,
-  ANALYTICS_DATASET,
-  ANALYTICS_ENTRANCE,
-  ANALYTICS_EVENT,
-  ANALYTICS_FIELDS,
-  type AnalyticsEvent,
-  type AnalyticsFields,
-} from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { ANALYTICS_ENGINE } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.constants"
 import { writeAnalyticsEvent } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.page-views"
 import { trafficQuery } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.traffic"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import type { AnalyticsEngine } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.types"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
-import { READ_OUTCOME } from "~/src/modules/_core/constants/outcome"
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
-import { TIME_BUCKET, TIME_RANGE } from "~/src/modules/_core/constants/time-series"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
+import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
+import { TIME } from "~/src/modules/_core/constants/time"
+import { TIME_SERIES } from "~/src/modules/_core/constants/time-series"
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 import { present } from "~/src/lib/testing/lib/present"
 import { executeQuery } from "~/src/lib/testing/lib/query"
@@ -38,14 +31,12 @@ const HOST = "127.0.0.1:3000"
 const PREVIEW_HOST = "preview.saasyland.com"
 const BUCKET = "2026-11-20"
 const FORMAT_JSON = " FORMAT JSON"
-const textSchema = zod.string()
-const rowsSchema = zod.array(zod.record(zod.string(), zod.unknown()))
 const WEEK_START = new Date("2026-11-14T00:00:00.000Z")
 const TOKEN = String(env.CLOUDFLARE_ANALYTICS_TOKEN)
 
-const visitOf = (host: string): AnalyticsFields => ({
+const visitOf = (host: string): AnalyticsEngine["fields"] => ({
   country: "",
-  entrance: ANALYTICS_ENTRANCE.FIRST_PAGE,
+  entrance: ANALYTICS_ENGINE.ENTRANCE.FIRST_PAGE,
   host,
   locale: I18N.DEFAULT_LOCALE,
   path: ROUTES.HOME,
@@ -60,40 +51,40 @@ const earlierPoint = ({
   event,
   fields,
 }: {
-  readonly event: AnalyticsEvent
-  readonly fields: AnalyticsFields
-}): AnalyticsEngineDataPoint => ({
-  blobs: ANALYTICS_FIELDS.map((field) => fields[field]),
-  indexes: [event],
-})
+  readonly event: AnalyticsEngine["event"]
+  readonly fields: AnalyticsEngine["fields"]
+}): AnalyticsEngineDataPoint => {
+  const columns: Readonly<Record<AnalyticsEngine["column"], string>> = { ...fields, event: "" }
+
+  return { blobs: ANALYTICS_ENGINE.COLUMNS.map((column) => columns[column]), indexes: [event] }
+}
 
 const runOnPoints = ({ points, query }: { readonly points: readonly AnalyticsEngineDataPoint[]; readonly query: string }) => {
   const database = new DatabaseSync(":memory:")
   database.function("formatDateTime", { varargs: true }, () => BUCKET)
+  database.function("toStartOfDay", (timestamp) => timestamp)
   database.function("toDateTime", (seconds) => seconds)
-  const blobs = ANALYTICS_COLUMNS.map((_, index) => `blob${index + 1}`)
-  database.exec(`CREATE TABLE ${ANALYTICS_DATASET} (timestamp INTEGER, index1 TEXT, ${blobs.join(", ")}, _sample_interval INTEGER)`)
-  const insert = database.prepare(`INSERT INTO ${ANALYTICS_DATASET} VALUES (?, ?, ${blobs.map(() => "?").join(", ")}, 1)`)
+  const blobs = ANALYTICS_ENGINE.COLUMNS.map((_, index) => `blob${index + 1}`)
+  database.exec(`CREATE TABLE ${ANALYTICS_ENGINE.DATASET} (timestamp INTEGER, index1 TEXT, ${blobs.join(", ")}, _sample_interval INTEGER)`)
+  const insert = database.prepare(`INSERT INTO ${ANALYTICS_ENGINE.DATASET} VALUES (?, ?, ${blobs.map(() => "?").join(", ")}, 1)`)
   for (const { blobs: values = [], indexes = [] } of points) {
     insert.run(
-      NOW.getTime() / MILLISECONDS_PER_SECOND,
-      textSchema.parse(indexes[0]),
-      ...blobs.map((_, index) => textSchema.default("").parse(values[index])),
+      NOW.getTime() / TIME.MILLISECONDS_PER_SECOND,
+      testingZodSchemas.text.parse(indexes[0]),
+      ...blobs.map((_, index) => testingZodSchemas.text.default("").parse(values[index])),
     )
   }
 
-  return rowsSchema.parse(database.prepare(query).all())
+  return testingZodSchemas.records.parse(database.prepare(query).all())
 }
 
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
-  signInAs({ role: ROLE_CODES.ADMIN })
+  signInAs({ role: AUTH.ROLE.ADMIN })
 })
 
 afterEach(() => {
   env.CLOUDFLARE_ANALYTICS_TOKEN = TOKEN
-  vi.useRealTimers()
-  vi.restoreAllMocks()
 })
 
 describe("getTraffic", () => {
@@ -101,7 +92,7 @@ describe("getTraffic", () => {
     const traffic = await executeQuery(trafficQuery())
 
     expect(traffic).toMatchObject({
-      bucket: TIME_BUCKET.DAY,
+      bucket: TIME_SERIES.BUCKET.DAY,
       countries: TEST_TRAFFIC.countries.map((row) => ({ ...row, id: row.country })),
       outcome: READ_OUTCOME.READY,
       pages: TEST_TRAFFIC.pages.map((row) => ({ ...row, id: row.page })),
@@ -116,7 +107,7 @@ describe("getTraffic", () => {
   it("filters every query on this host and the first day of the period", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch")
 
-    await executeQuery(trafficQuery({ range: TIME_RANGE.LAST_7_DAYS }))
+    await executeQuery(trafficQuery({ range: TIME_SERIES.RANGE.LAST_7_DAYS }))
 
     const bodies = await Promise.all(fetchSpy.mock.calls.map(([input, init]) => new Request(input, init).text()))
 
@@ -124,24 +115,24 @@ describe("getTraffic", () => {
 
     for (const body of bodies) {
       expect(body).toContain(
-        `FROM saasyland_page_views WHERE timestamp >= toDateTime(${WEEK_START.getTime() / MILLISECONDS_PER_SECOND}) AND blob1 = '${HOST}'`,
+        `FROM saasyland_page_views WHERE timestamp >= toDateTime(${WEEK_START.getTime() / TIME.MILLISECONDS_PER_SECOND}) AND blob1 = '${HOST}'`,
       )
     }
   })
 
   it("counts the events indexed by their host and those written earlier with their kind as the index, and leaves out another host's", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch")
-    writeAnalyticsEvent({ event: ANALYTICS_EVENT.PAGE_VIEW, fields: visitOf(HOST) })
-    writeAnalyticsEvent({ event: ANALYTICS_EVENT.CHECKOUT_STARTED, fields: visitOf(HOST) })
-    writeAnalyticsEvent({ event: ANALYTICS_EVENT.PAGE_VIEW, fields: visitOf(PREVIEW_HOST) })
+    writeAnalyticsEvent({ event: ANALYTICS_ENGINE.EVENT.PAGE_VIEW, fields: visitOf(HOST) })
+    writeAnalyticsEvent({ event: ANALYTICS_ENGINE.EVENT.CHECKOUT_STARTED, fields: visitOf(HOST) })
+    writeAnalyticsEvent({ event: ANALYTICS_ENGINE.EVENT.PAGE_VIEW, fields: visitOf(PREVIEW_HOST) })
     const points = [
       ...takeAnalyticsDataPoints(),
-      earlierPoint({ event: ANALYTICS_EVENT.PAGE_VIEW, fields: visitOf(HOST) }),
-      earlierPoint({ event: ANALYTICS_EVENT.CHECKOUT_STARTED, fields: visitOf(HOST) }),
-      earlierPoint({ event: ANALYTICS_EVENT.PAGE_VIEW, fields: visitOf(PREVIEW_HOST) }),
+      earlierPoint({ event: ANALYTICS_ENGINE.EVENT.PAGE_VIEW, fields: visitOf(HOST) }),
+      earlierPoint({ event: ANALYTICS_ENGINE.EVENT.CHECKOUT_STARTED, fields: visitOf(HOST) }),
+      earlierPoint({ event: ANALYTICS_ENGINE.EVENT.PAGE_VIEW, fields: visitOf(PREVIEW_HOST) }),
     ]
 
-    await executeQuery(trafficQuery({ range: TIME_RANGE.LAST_7_DAYS }))
+    await executeQuery(trafficQuery({ range: TIME_SERIES.RANGE.LAST_7_DAYS }))
 
     const bodies = await Promise.all(fetchSpy.mock.calls.map(([input, init]) => new Request(input, init).text()))
     const buckets = present(bodies.find((body) => body.includes("GROUP BY bucket")))
@@ -152,9 +143,9 @@ describe("getTraffic", () => {
   })
 
   it("groups a 12-month period by month", async () => {
-    const traffic = await executeQuery(trafficQuery({ range: TIME_RANGE.LAST_12_MONTHS }))
+    const traffic = await executeQuery(trafficQuery({ range: TIME_SERIES.RANGE.LAST_12_MONTHS }))
 
-    expect(traffic).toMatchObject({ bucket: TIME_BUCKET.MONTH, totals: TEST_TRAFFIC.totals })
+    expect(traffic).toMatchObject({ bucket: TIME_SERIES.BUCKET.MONTH, totals: TEST_TRAFFIC.totals })
     expect(traffic).toHaveProperty(["points", 11, "value"], TEST_TRAFFIC.totals.views)
   })
 
@@ -174,7 +165,7 @@ describe("getTraffic", () => {
     expect(log).toHaveBeenCalledWith({ event: LOG_EVENT.ANALYTICS.QUERY }, new Error("The Analytics Engine SQL API answered 503"))
   })
 
-  it.each([ROLE_CODES.CUSTOMER, ROLE_CODES.EDITOR])("refuses a %s", async (role) => {
+  it.each([AUTH.ROLE.CUSTOMER, AUTH.ROLE.EDITOR])("refuses a %s", async (role) => {
     signInAs({ role })
 
     await expect(executeQuery(trafficQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })

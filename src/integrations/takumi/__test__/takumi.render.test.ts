@@ -2,8 +2,11 @@ import sharp from "sharp"
 import { describe, expect, it } from "vite-plus/test"
 
 import { createSocialCardRenderer } from "~/src/integrations/takumi/takumi.render"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { ORGANIZATION_LOGO, SITE_ICONS, SOCIAL_IMAGE } from "~/src/modules/_core/constants/seo"
+import { SEO } from "~/src/modules/_core/constants/seo"
+import { SITE_ICONS } from "~/src/modules/_core/constants/site-icons"
+import { WEB_MANIFEST } from "~/src/modules/_core/constants/web-manifest"
 
 const PNG_SIGNATURE = Buffer.from("89504E470D0A1A0A", "hex")
 const WIDTH_OFFSET = 16
@@ -29,11 +32,11 @@ const pixelAt = ({
 
 const expectSocialImage = (png: Buffer): void => {
   expect(png.subarray(0, PNG_SIGNATURE.length)).toStrictEqual(PNG_SIGNATURE)
-  expect(png.readUInt32BE(WIDTH_OFFSET)).toBe(SOCIAL_IMAGE.WIDTH)
-  expect(png.readUInt32BE(HEIGHT_OFFSET)).toBe(SOCIAL_IMAGE.HEIGHT)
+  expect(png.readUInt32BE(WIDTH_OFFSET)).toBe(SEO.SOCIAL_IMAGE.WIDTH)
+  expect(png.readUInt32BE(HEIGHT_OFFSET)).toBe(SEO.SOCIAL_IMAGE.HEIGHT)
 }
 
-describe("createSocialCardRenderer", () => {
+describe(createSocialCardRenderer, () => {
   const renderer = createSocialCardRenderer()
 
   it("renders the site card as a PNG of the social image size", async () => {
@@ -43,11 +46,15 @@ describe("createSocialCardRenderer", () => {
   })
 
   it.each([
-    { lang: "en-US", section: "Conventions", title: "Files and naming" },
-    { lang: "ja-JP", section: "ブログ", title: "2026 年の SaaS 向け AI コーディングエージェント：リポジトリが成果を決める理由" },
-    { lang: "uk-UA", title: "Документація" },
+    { lang: I18N.SUPPORTED_LOCALE.EN_US, section: "Conventions", title: "Files and naming" },
     {
-      lang: "de-DE",
+      lang: I18N.SUPPORTED_LOCALE.JA_JP,
+      section: "ブログ",
+      title: "2026 年の SaaS 向け AI コーディングエージェント：リポジトリが成果を決める理由",
+    },
+    { lang: I18N.SUPPORTED_LOCALE.UK_UA, title: "Документація" },
+    {
+      lang: I18N.SUPPORTED_LOCALE.DE_DE,
       section: "Blog",
       title: "Größenänderungen über Grenzen hinweg: Löschen, was du nicht brauchst, oder es gar nicht erst erzeugen",
     },
@@ -57,7 +64,7 @@ describe("createSocialCardRenderer", () => {
     expectSocialImage(await render.page(card))
   })
 
-  it.each([ORGANIZATION_LOGO.SIZE, SITE_ICONS.APPLE_TOUCH.SIZE, ...SITE_ICONS.MANIFEST.map(({ SIZE }) => SIZE)])(
+  it.each([SEO.ORGANIZATION_LOGO.SIZE, SITE_ICONS.APPLE_TOUCH.SIZE, ...WEB_MANIFEST.ICONS.map(({ SIZE }) => SIZE)])(
     "renders the logo on the background as a square PNG of %i pixels",
     async (size) => {
       const render = await renderer
@@ -72,7 +79,7 @@ describe("createSocialCardRenderer", () => {
     const render = await renderer
     const favicon = await render.favicon()
 
-    for (const [index, size] of SITE_ICONS.FAVICON.SIZES.entries()) {
+    await Array.fromAsync(Object.values(SITE_ICONS.FAVICON.SIZE).entries(), async ([index, size]) => {
       const entry = favicon.subarray(ICO.HEADER_BYTES + index * ICO.ENTRY_BYTES)
       const offset = entry.readUInt32LE(ICO.IMAGE_OFFSET)
       const png = favicon.subarray(offset, offset + entry.readUInt32LE(ICO.IMAGE_BYTES))
@@ -101,14 +108,14 @@ describe("createSocialCardRenderer", () => {
         ...pixelAt({ column: centre, pixels: logo, row: centre, size }).slice(0, ALPHA),
         OPAQUE,
       ])
-    }
+    })
   })
 
   it("renders different titles into different images", async () => {
     const render = await renderer
     const [first, second] = await Promise.all([
-      render.page({ lang: "en-US", title: "First" }),
-      render.page({ lang: "en-US", title: "Second" }),
+      render.page({ lang: I18N.SUPPORTED_LOCALE.EN_US, title: "First" }),
+      render.page({ lang: I18N.SUPPORTED_LOCALE.EN_US, title: "Second" }),
     ])
 
     expect(first.equals(second)).toBe(false)

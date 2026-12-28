@@ -3,15 +3,15 @@ import { createServerFn } from "@tanstack/react-start"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 
-import { LICENSE_QUERY_KEYS, LICENSE_STATUS } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { refundEligibility } from "~/src/modules/license/license.refunds"
-import type { License } from "~/src/modules/license/license.types"
-import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
+import type { User } from "~/src/modules/user/user.types"
+import { userZodSchemas } from "~/src/modules/user/user.zod"
 
 export const getUserLicense = createServerFn({ method: "GET" })
   .middleware([authorized({ user: ["get"] })])
-  .validator((input: License["getUserLicense"]) => licenseZodSchemas.getUserLicense.parse(input))
+  .validator((input: User["userIdInput"]) => userZodSchemas.userIdInput.parse(input))
   .handler(async ({ data: { userId } }) => {
     const row = await getLicense(userId)
 
@@ -28,7 +28,7 @@ export const getUserLicense = createServerFn({ method: "GET" })
           status,
           tier,
           withdrawalConsentAt,
-          ...(status === LICENSE_STATUS.ACTIVE && { refund: refundEligibility({ ...row, now: new Date() }) }),
+          ...(status === LICENSE.STATUS.ACTIVE && { refund: refundEligibility({ ...row, now: new Date() }) }),
         },
       }
     }
@@ -36,8 +36,8 @@ export const getUserLicense = createServerFn({ method: "GET" })
     return { license: undefined }
   })
 
-export const userLicenseQuery = (input: License["getUserLicense"]) =>
+export const userLicenseQuery = (input: User["userIdInput"]) =>
   queryOptions({
     queryFn: () => getUserLicense({ data: input }),
-    queryKey: [...LICENSE_QUERY_KEYS.USER, input],
+    queryKey: [...LICENSE.QUERY_KEYS.USER, input],
   })

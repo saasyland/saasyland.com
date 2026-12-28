@@ -6,15 +6,15 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { foundRow } from "~/src/modules/_core/utils/rows"
-import { COURSE_MUTATION_KEYS } from "~/src/modules/course/course.constants"
-import { removeCoverObjects } from "~/src/modules/course/course.objects"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { course } from "~/src/modules/course/course.schema"
+import { removeCoverObjects } from "~/src/modules/course/course.server"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 
 export const removeCourseCover = createServerFn({ method: "POST" })
   .middleware([authorized({ course: ["update"] })])
-  .validator((input: Course["removeCourseCover"]) => courseZodSchemas.removeCourseCover.parse(input))
+  .validator((input: Course["courseIdInput"]) => courseZodSchemas.courseIdInput.parse(input))
   .handler(async ({ data: { courseId } }) => {
     const row = foundRow(await db.select({ cover: course.cover }).from(course).where(eq(course.id, courseId)).limit(1))
 
@@ -28,6 +28,6 @@ export const removeCourseCover = createServerFn({ method: "POST" })
   })
 
 export const removeCourseCoverMutation = mutationOptions({
-  mutationFn: (data: Course["removeCourseCover"]) => removeCourseCover({ data }),
-  mutationKey: COURSE_MUTATION_KEYS.REMOVE_COVER,
+  mutationFn: (data: Course["courseIdInput"]) => removeCourseCover({ data }),
+  mutationKey: COURSE.MUTATION_KEYS.REMOVE_COVER,
 })

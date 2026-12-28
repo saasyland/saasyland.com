@@ -6,7 +6,7 @@ metaDescription: "How to stop documentation drift when AI agents write your docs
 excerpt: "A number typed into a page is a copy of something the code knows, and every copy drifts. With agents writing docs, posts and translations, it drifts in every language at once. This guide sorts every kind of statement on a site by where its truth lives, and shows the build step, components, checks and statuses that keep saasyland.com from claiming anything the code does not."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-13
+updated: 2026-12-28
 image: /images/blog/documentation-drift-numbers-from-code.webp
 imageAlt: "One cyan square feeds five rows of white squares through branching lines: every number on the site drawn from a single source."
 tags:
@@ -53,8 +53,8 @@ faq:
       it by hand.
   - question: How do two repositories stay in agreement about shared values?
     answer: >-
-      Put the shared values in one package that both import, link the rest at the type level so a
-      change on one side fails to compile on the other, and test the published pair end to end. A
+      Put the shared values in one package that both import, compare the copies you keep in a test so
+      a change on one side fails on the other, and test the published pair end to end. A
       contract package removes most drift between repositories; it does not remove version skew
       between the deployments that use it.
   - question: What is a claims ledger?
@@ -150,7 +150,7 @@ Ours does the same one step earlier: `src/lib/build/generate-repository-facts.ts
     e2eTests: browserTests.length,
 ```
 
-The generator itself is about sixty lines. It writes each group, the facts and the tables that only the docs print, as a module whose type is the exact value it holds, so a page that reads a fact the generator no longer writes fails the type check, and a missing module fails the build rather than printing a default:
+The generator itself is about a hundred lines. It writes each group, the facts and the tables that only the docs print, as a module whose type is the exact value it holds, so a page that reads a fact the generator no longer writes fails the type check, and a missing module fails the build rather than printing a default:
 
 ```ts title="src/lib/build/generate-repository-facts.ts"
 export const literalType = (value: unknown): string => {
@@ -174,8 +174,8 @@ Three design choices make it trustworthy.
 
 **Refuse a configuration the docs cannot describe.** A page that says "coverage is held at 100%" assumes one threshold. If someone sets branches to 95 and lines to 100, the sentence becomes ambiguous. Our generator validates the configuration it reads with a schema, and the schema refuses four different thresholds:
 
-```ts title="src/lib/build/repository-facts-collector.ts"
-const thresholdsSchema = zod
+```ts title="src/modules/_core/zod/build.ts"
+const thresholds = zod
   .object({ branches: zod.number(), functions: zod.number(), lines: zod.number(), statements: zod.number() })
   .refine(
     ({ branches, functions, lines, statements }) => [branches, functions, statements].every((threshold) => threshold === lines),
@@ -192,12 +192,12 @@ The build fails with that message, and the person or agent who changed the thres
 Once a value exists in code, print it through one component, and never type its result. On our docs and blog that component is `<RepositoryFact>`. In MDX, `<RepositoryFact name="testFiles" />` renders <RepositoryFact name="testFiles" />, `<RepositoryFact name="e2eTests" />` renders <RepositoryFact name="e2eTests" />, and `<RepositoryFact name="coverageThreshold" unit="percent" />` renders <RepositoryFact name="coverageThreshold" unit="percent" />, formatted for the language of the page you are reading. The whole formatting rule fits in a dozen lines:
 
 ```tsx title="src/presentation/components/custom/repository-fact/repository-fact.tsx"
-export const RepositoryFact = ({ name, unit = "count" }: RepositoryFactProps): JSX.Element => {
-  const format = useFormatter()
-  const fact = useLoadedEntry<Fact>({ cache: loadedFacts, entry: FACTS[name], name })
+export const RepositoryFact = ({ name, unit }: RepositoryFactProps): JSX.Element => {
+  const format = useFormat()
+  const fact = useLoadedEntry<RepositoryFacts["fact"]>({ cache: loadedFacts, entry: FACTS[name], name })
 
   if (typeof fact === "number") {
-    return <span className="whitespace-nowrap">{format.number(fact, UNIT_FORMATS[unit])}</span>
+    return <span className="whitespace-nowrap">{format.number(fact, unit && UNIT_FORMATS[unit])}</span>
   }
 
   if (typeof fact === "string") {
@@ -227,12 +227,12 @@ Some text has to contain the value itself: a code excerpt, a table of routes, a 
 **Run the examples, or compare them with the source.** Rust builds this into its documentation tool: "rustdoc supports executing your documentation examples as tests. This makes sure that examples within your documentation are up to date and working." For a TypeScript site, executing every snippet is harder, so we compare instead. A code block whose title is a repository path must be an exact excerpt of that file:
 
 ```ts title="src/lib/checks/check-content.ts"
-const isExcerpt = ({ code, path }: zod.infer<typeof quotedSourceGroupsSchema>): boolean =>
+const isExcerpt = ({ code, path }: zod.infer<typeof checksZodSchemas.quotedSourceGroups>): boolean =>
   existsSync(path) && readFileSync(path, "utf8").includes(code)
 
 const quotedSourceProblems = ({ label, target }: Translation): string[] =>
   [...target.matchAll(QUOTED_SOURCE_PATTERN)]
-    .map(({ groups }) => quotedSourceGroupsSchema.parse(groups))
+    .map(({ groups }) => checksZodSchemas.quotedSourceGroups.parse(groups))
     .filter((quote) => !isExcerpt(quote))
     .map(({ path }) => `A code block in ${label} is not an excerpt of ${path}`)
 ```
@@ -243,7 +243,7 @@ Every titled code block in this article is checked that way, in all <RepositoryF
 
 **Hold translations to the English page’s structure.** A translation must have the same inline code spans, the same components with the same props, the same links and the same number of table rows as the English page. This is the check that ended translated commands and paths for good: a translator, human or agent, can rephrase every sentence, but cannot change a single character inside backticks.
 
-**Let the outside system own its numbers, and check every copy before a deploy.** Prices live in the payment provider’s product catalogue, and the pages read them from there: the Worker writes each price into the page from a snapshot of the catalogue that the provider’s webhooks refresh, so a price changes in one place. The licence checkout still keeps its own copy in `TIER_PRICES`, and a mismatch there would charge one price while the page shows another. Our deploy script, `bun run deploy:<environment>`, runs `polar:verify` before it builds, and it fails when a Polar product’s price differs from that copy or its licence keys allow a different number of machines than `LICENSE_ACTIVATION_LIMITS`. The deploy that CI runs on every push to `main` does not run it, because CI has no `.env.<environment>` to read, so we also run it by hand after every change in Polar. The error message names the constant, so whoever reads it knows which side is the source.
+**Let the outside system own its numbers, and check every copy before a deploy.** Prices live in the payment provider’s product catalogue, and the pages read them from there: the Worker writes each price into the page from a snapshot of the catalogue that the provider’s webhooks refresh, so a price changes in one place. The licence checkout still keeps its own copy in `PRICING.TIER_PRICES`, and a mismatch there would charge one price while the page shows another. Our deploy script, `bun run deploy:<environment>`, runs `polar:verify` before it builds, and it fails when a Polar product’s price differs from that copy or its licence keys allow a different number of machines than `LICENSE.ACTIVATION_LIMITS`. The deploy that CI runs on every push to `main` does not run it, because CI has no `.env.<environment>` to read, so we also run it by hand after every change in Polar. The error message names the constant, so whoever reads it knows which side is the source.
 
 ## Statuses, not tenses
 
@@ -251,7 +251,7 @@ The hardest claims to keep true are the ones about the future. "Generates your b
 
 The fix is to make availability a value in code. Each feature gets a status, and every sentence that depends on it is a message with one version per status.
 
-Ours has two statuses, `FEATURE_STATUS.AVAILABLE` and `FEATURE_STATUS.ARRIVING`. Each tier’s features are listed in `TIER_FEATURES` with their status, and the pricing cards group them under **Available now** and **Arriving**, so no language types a status. When the CLI could not yet generate projects, that fact lived in prose: eleven messages, in nine languages. #189 moved it into one constant, `CLI_GENERATION`, and turned each of those messages into an ICU select:
+Ours has two statuses, `FEATURE.STATUS.AVAILABLE` and `FEATURE.STATUS.ARRIVING`. Each tier’s features are listed in `PRICING.TIER_FEATURES` with their status, and the pricing cards group them under **Available now** and **Arriving**, so no language types a status. When the CLI could not yet generate projects, that fact lived in prose: eleven messages, in nine languages. #189 moved it into one constant, `CLI.GENERATION_VALUES.generation`, and turned each of those messages into an ICU select:
 
 ```json title="messages/en-US/components.custom.pricing.json"
       "tagline": "{generation, select, available {The CLI and the generated source with its tests.} other {The CLI now, the generated source and tests as they arrive.}}",
@@ -265,13 +265,11 @@ On 20 November the CLI shipped project generation, and #251 flipped the constant
 
 A status set by hand can still be set early. Where the code itself knows whether a feature works, derive the status from that knowledge. Our CLI publishes which answers its templates support, and the website derives billing’s status from it:
 
-```ts title="src/data/marketing.ts"
-const TEMPLATES_GENERATE_BILLING = CLI_TEMPLATE_SUPPORT.choices.billing.some((option) => option !== NONE)
-
-export const BILLING_GENERATION: FeatureStatus = TEMPLATES_GENERATE_BILLING ? CLI_GENERATION : FEATURE_STATUS.ARRIVING
+```ts title="src/modules/_core/constants/cli.ts"
+  BILLING_GENERATION: generationStatus(TEMPLATE_SUPPORT.choices.billing.some((option) => option !== NONE)),
 ```
 
-When `CLI_GENERATION` flipped, billing stayed under **Arriving**, because no template generated billing yet (#233). Nobody had to remember that billing was an exception, or to move it later: `saasyland` 0.1.0-beta.6, the first release whose templates generate billing, moved it to **Available now** without anyone editing a page.
+When `CLI.GENERATION_VALUES.generation` flipped, billing stayed under **Arriving**, because no template generated billing yet (#233). Nobody had to remember that billing was an exception, or to move it later: `saasyland` 0.1.0-beta.6, the first release whose templates generate billing, moved it to **Available now** without anyone editing a page.
 
 ### Write sentences that refer to the source
 
@@ -285,18 +283,21 @@ Marketing numbers are often derived: hours saved, money saved, time to first dep
 2. **Round against your own claim**, and cap the headline so it cannot grow on its own when a row is added.
 3. **Publish the rows** wherever the headline appears in long form.
 
-Our "head start" claim, the hours of senior work a generated project saves, follows all three since #184. `HEAD_START_ROWS` in `src/data/head-start.ts` lists each part of the default project the templates generate, the template layer it ships in, and a low and a high estimate of the hours it would take by hand. Billing has had a row since the templates began to generate it, in the layers `billing.any` and `billing.polar`, because the default project takes Polar. Organisations, tenancy and sample commerce have no row, because no template generates them yet. The rows add up to <RepositoryFact name="headStartLowHours" /> to <RepositoryFact name="headStartHighHours" /> hours today, and the headline takes the low end:
+Our "head start" claim, the hours of senior work a generated project saves, follows all three since #184. `HEAD_START.ROWS` in `src/modules/_core/constants/head-start.ts` lists each part of the default project the templates generate, the template layer it ships in, and a low and a high estimate of the hours it would take by hand. Billing has had a row since the templates began to generate it, in the layers `billing.any` and `billing.polar`, because the default project takes Polar. Organisations, tenancy and sample commerce have no row, because no template generates them yet. The rows add up to <RepositoryFact name="headStartLowHours" /> to <RepositoryFact name="headStartHighHours" /> hours today, and the headline takes the low end:
 
-```ts title="src/data/head-start.ts"
-export const HEAD_START_HOURS = Math.min(
-  HEAD_START_CLAIM_MAX_HOURS,
-  Math.floor(HEAD_START_LOW_HOURS / HEAD_START_ROUNDING_HOURS) * HEAD_START_ROUNDING_HOURS,
-)
+```ts title="src/modules/_core/utils/head-start.ts"
+export const headStartHours = (): Record<"headStartHighHours" | "headStartHours" | "headStartLowHours", number> => {
+  const headStartHighHours = totalOf({ rows: HEAD_START.ROWS, value: ({ high }) => high })
+  const headStartLowHours = totalOf({ rows: HEAD_START.ROWS, value: ({ low }) => low })
+  const roundedHours = Math.floor(headStartLowHours / HEAD_START.ROUNDING_HOURS) * HEAD_START.ROUNDING_HOURS
+
+  return { headStartHighHours, headStartHours: Math.min(HEAD_START.CLAIM_MAX_HOURS, roundedHours), headStartLowHours }
+}
 ```
 
 The headline prints <RepositoryFact name="headStartHours" />. The cap is the number the site already claimed before the rows existed, so itemising could only confirm the claim or lower it. If a row is removed, the figure falls without anyone editing a page. Posts that discuss it print every row with its estimate, so a reader who disagrees with an estimate can see which one and by how much.
 
-The same applies to any figure derived from a price. The claim that Core costs less than <TierPriceInHours tier="core" /> of a senior engineer’s time is computed from the price and an illustrative hourly rate wherever it appears: the Worker divides the price it writes into the page by `ILLUSTRATIVE_HOURLY_RATE` and rounds up, so the number of hours follows the price. #132 removed every sum derived from prices that was typed in prose, such as the difference between two tiers, because a typed difference is wrong the day either price changes.
+The same applies to any figure derived from a price. The claim that Core costs less than <TierPriceInHours tier="core" /> of a senior engineer’s time is computed from the price and an illustrative hourly rate wherever it appears: the Worker divides the price it writes into the page by `LICENSE.ILLUSTRATIVE_HOURLY_RATE` and rounds up, so the number of hours follows the price. #132 removed every sum derived from prices that was typed in prose, such as the difference between two tiers, because a typed difference is wrong the day either price changes.
 
 ## One contract between two repositories
 
@@ -304,17 +305,21 @@ Drift between two repositories is the same problem at a larger distance. _The Pr
 
 SaaSy Land has two repositories: this website, which sells licences and serves a licence API, and a private CLI that customers run. Both need the same tiers, API routes, error codes, limits, exit codes and the list of stack options. That knowledge lives in one package, `@saasyland/stack`, published on npm under the MIT licence. The CLI builds it; the website imports it.
 
-How much to import is a trade-off, and measuring it decided ours. Re-exporting the package’s tier constants at runtime would have put a 12,072-byte chunk, 4,493 bytes gzipped, into the landing page’s JavaScript, because the package declared no side effects and nothing could be tree-shaken (#160). The website keeps its own tier names and links them to the contract at the type level, which costs nothing at runtime:
+How much to import is a trade-off, and measuring it decided ours. Re-exporting the package’s tier constants at runtime would have put a 12,072-byte chunk, 4,493 bytes gzipped, into the landing page’s JavaScript, because the package declared no side effects and nothing could be tree-shaken (#160). The website keeps its own tier names, and a test compares them with the contract, which costs nothing at runtime:
 
-```ts title="src/modules/license/license.constants.ts"
-export const LICENSE_TIER = {
-  AGENCY: "agency",
-  COMPLETE: "complete",
-  CORE: "core",
-} as const satisfies Record<string, Api["tier"]>
+```ts title="src/modules/license/__test__/license.constants.test.ts"
+describe("the licence tiers", () => {
+  it("names exactly the tiers of the CLI licence API contract", () => {
+    expect(LICENSE.TIER).toStrictEqual(contract.LICENSE_TIER)
+    expect(LICENSE.TIERS.toSorted(codeUnitOrder)).toStrictEqual(Object.values(contract.LICENSE_TIER).toSorted(codeUnitOrder))
+    expect(Object.keys(LICENSE.ACTIVATION_LIMITS).toSorted(codeUnitOrder)).toStrictEqual(
+      Object.values(contract.LICENSE_TIER).toSorted(codeUnitOrder),
+    )
+  })
+})
 ```
 
-A tier added or removed on either side fails to compile on the website, and a test compares the values. Since #244, the configurator on the landing page reads the stack’s questions, options and rules from the package as well, so the website keeps no copy of the matrix.
+A tier added, removed or renamed on either side fails that test. Since #244, the configurator on the landing page reads the stack’s questions, options and rules from the package as well, so the website keeps no copy of the matrix.
 
 A shared contract removes duplicated knowledge. It does not remove version skew between deployments. On 20 November, the published CLI sent a field that the production website, still on the previous contract version, refused. Both repositories passed every test against the version they pinned. [The first post in this series](/blog/ai-coding-agent-guardrails) tells that story; the rule it produced is that a contract change is live on the server before the client that uses it is released.
 
@@ -366,7 +371,7 @@ None of this is free, and the costs are worth knowing before you start.
 
 **A build step and components to maintain.** The facts plugin, the components, the formatting rules and their tests are code like any other. They need review, and they fail in ways typed text does not: a fact that reads a file the build cannot find stops the build.
 
-**Bundle size, if you are careless.** Importing a value can import its whole module. Twice, the obvious way to share a value would have pulled code into the landing page that it did not need: 3.7 KB of admin code to count admin sections (#115), and 12 KB of the stack matrix and contract schemas to share three tier names (#160). Measure the bundle when you import a value into a public page, and prefer type-level links or narrow modules.
+**Bundle size, if you are careless.** Importing a value can import its whole module. Twice, the obvious way to share a value would have pulled code into the landing page that it did not need: 3.7 KB of admin code to count admin sections (#115), and 12 KB of the stack matrix and contract schemas to share three tier names (#160). Measure the bundle when you import a value into a public page, and prefer a test that compares two copies, or a narrow module.
 
 **Prose that tolerates change.** A sentence that prints a number must read correctly for any number: "1 test file" and "221 test files", and in Polish, whose plurals have more forms than English. We write such sentences with ICU plurals or rephrase them so the number stands alone, and some grammar resists: a printed number cannot always take the case a sentence needs in German or Polish, so the sentence is rewritten around it.
 
@@ -427,9 +432,9 @@ export const Fact = ({ name, locale }: { name: keyof typeof facts; locale: strin
 **A status and a message with both versions**, plus a test that renders both:
 
 ```ts
-export const FEATURE_STATUS = { ARRIVING: "arriving", AVAILABLE: "available" } as const
+export const FEATURE.STATUS = { ARRIVING: "arriving", AVAILABLE: "available" } as const
 
-export const BILLING = FEATURE_STATUS.ARRIVING
+export const BILLING = FEATURE.STATUS.ARRIVING
 ```
 
 ```json

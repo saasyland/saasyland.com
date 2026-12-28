@@ -1,4 +1,5 @@
-import { FLOW_FEATURE, FLOW_STATUS, type Flow } from "~/e2e/data/flows"
+import { FLOW_FEATURE, FLOW_STATUS } from "~/e2e/data/flows"
+import type { E2e } from "~/e2e/e2e.types"
 
 export const TEAM_FLOWS = [
   {
@@ -74,4 +75,4 @@ export const TEAM_FLOWS = [
     reason: "The roles are admin, editor and customer in auth.access.ts; there is no role editor.",
     status: FLOW_STATUS.TO_BUILD,
   },
-] as const satisfies readonly Flow[]
+] as const satisfies readonly E2e["flow"][]

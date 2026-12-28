@@ -3,16 +3,15 @@ import type { JSX } from "react"
 import type { Column } from "@tanstack/react-table"
 import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react"
 
-import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
-import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
 const SORT_ICONS = { asc: ArrowUp, desc: ArrowDown } as const
 
-export const DataGridTableSortIndicator = <TData extends DataGridRow>({
+export const DataGridTableSortIndicator = <TData extends Table["row"]>({
   column,
   sorts,
 }: {
-  readonly column: Column<DataGridFeatures, TData>
+  readonly column: Column<Table["features"], TData>
   readonly sorts: number
 }): JSX.Element => {
   const sorted = column.getIsSorted()

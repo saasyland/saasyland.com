@@ -1,9 +1,8 @@
-import * as zod from "zod"
-
-import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
 import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
-import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { nodesOf, structuredDataNodes } from "~/e2e/fixtures/structured-data"
 import { expect, test } from "~/e2e/fixtures/test"
 import { ROUTES } from "~/src/routes"
@@ -12,11 +11,6 @@ const REGIONAL_HEADERS = { "cf-ipcountry": "PL" }
 
 const OFFER = "Buying from Poland? Activate 30% off with regional pricing."
 
-const productSchema = zod.object({
-  "@type": zod.literal("Product"),
-  offers: zod.object({ price: zod.number(), priceCurrency: zod.string() }),
-})
-
 test.use({ extraHTTPHeaders: REGIONAL_HEADERS })
 
 test("the landing page describes each tier as a product at its regular price from Polar in the currency the page shows", async ({
@@ -24,10 +18,10 @@ test("the landing page describes each tier as a product at its regular price fro
 }) => {
   const response = await request.get(ROUTES.HOME)
   const html = await response.text()
-  const products = nodesOf({ nodes: structuredDataNodes(html), schema: productSchema })
+  const products = nodesOf({ nodes: structuredDataNodes(html), schema: e2eZodSchemas.pricedProduct })
 
   expect(products.map(({ offers }) => [offers.price, offers.priceCurrency])).toStrictEqual(
-    LICENSE_TIERS.map((tier) => [LICENSE_TEST_PRICES[tier], CURRENCY_FORMAT.currency]),
+    LICENSE.TIERS.map((tier) => [LICENSE_TEST_PRICES[tier], DEFAULT_CURRENCY.CODE]),
   )
 })
 

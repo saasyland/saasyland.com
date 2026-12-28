@@ -22,7 +22,7 @@ export const updateCourse = createServerFn({ method: "POST" })
 
 export const updateCourseMutation = mutationOptions({
   mutationFn: (data: Course["updateCourse"]) => updateCourse({ data }),
-  mutationKey: COURSE_MUTATION_KEYS.UPDATE,
+  mutationKey: COURSE.MUTATION_KEYS.UPDATE,
 })
 ```
 
@@ -45,17 +45,17 @@ export const updateCourseMutation = mutationOptions({
 
 ## Middleware
 
-`authorized` і `withRateLimit` надходять із `src/integrations/better-auth/auth.middleware.ts`, а `withRequest` — із `src/lib/http/with-request.ts`, щоб його виконував і код поза можливістю автентифікації, як-от кількість зірок на GitHub. `RATE_LIMITS` надходить із `src/modules/rate-limit/rate-limit.constants.ts`.
+`authorized` і `withRateLimit` надходять із `src/integrations/better-auth/auth.middleware.ts`, а `withRequest` — із `src/lib/http/with-request.ts`, щоб його виконував і код поза можливістю автентифікації, як-от кількість зірок на GitHub. `RATE_LIMIT.LIMITS` надходить із `src/modules/rate-limit/rate-limit.constants.ts`.
 
-| Middleware                                          | Для чого                                                                   | Додає до `context`        |
-| --------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------- |
-| `withRequest`                                       | Публічні читання, як-от `getCatalogue` і `getCourse`                       | `requestHeaders`          |
-| `authorized()`                                      | Усе, що потребує користувача, який увійшов                                 | `requestHeaders` і `auth` |
-| `authorized({ course: ["update"] })`                | Усе, що потребує дозволу                                                   | `requestHeaders` і `auth` |
-| `withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind })` | Операції, що надсилають листи або змінюють облікові дані, як-от реєстрація | `requestHeaders`          |
-| `withRateLimit({ ...RATE_LIMITS.TOKEN, kind })`     | Публічні операції, що використовують токен із посилання                    | `requestHeaders`          |
+| Middleware                                                       | Для чого                                                                   | Додає до `context`        |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------- |
+| `withRequest`                                                    | Публічні читання, як-от `getCatalogue` і `getCourse`                       | `requestHeaders`          |
+| `authorized()`                                                   | Усе, що потребує користувача, який увійшов                                 | `requestHeaders` і `auth` |
+| `authorized({ course: ["update"] })`                             | Усе, що потребує дозволу                                                   | `requestHeaders` і `auth` |
+| `withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey })` | Операції, що надсилають листи або змінюють облікові дані, як-от реєстрація | `requestHeaders`          |
+| `withRateLimit({ ...RATE_LIMIT.LIMITS.TOKEN, mutationKey })`     | Публічні операції, що використовують токен із посилання                    | `requestHeaders`          |
 
-Чутлива операція користувача, який увійшов, поєднує обидва види: `change-password.ts` використовує `[withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "change-password" }), authorized()]`. `kind` називає операцію в kebab-case і є ключем її лічильника.
+Чутлива операція користувача, який увійшов, поєднує обидва види: `change-password.ts` використовує `[withRateLimit({ ...RATE_LIMIT.LIMITS.SENSITIVE, mutationKey: ACCOUNT.MUTATION_KEYS.CHANGE_PASSWORD }), authorized()]`. Ключ мутації цієї операції є також ключем її лічильника.
 
 `authorized` і `withRateLimit` спершу запускають `withRequest`, тож кожна серверна функція отримує однакову обробку помилок. `src/__test__/server-function-middleware.test.ts` падає на ланцюжку `createServerFn` у `src`, який не виконує жодного з трьох перед `.handler(`.
 
@@ -67,8 +67,8 @@ export const updateCourseMutation = mutationOptions({
 
 ```ts title="src/integrations/better-auth/auth.access.ts"
 export const ROLES = {
-  [ROLE_CODES.ADMIN]: ac.newRole({ ...APP_STATEMENTS, ...adminAc.statements }),
-  [ROLE_CODES.EDITOR]: ac.newRole({
+  [AUTH.ROLE.ADMIN]: ac.newRole({ ...APP_STATEMENTS, ...adminAc.statements }),
+  [AUTH.ROLE.EDITOR]: ac.newRole({
     admin: APP_STATEMENTS.admin,
     blog: APP_STATEMENTS.blog,
     category: APP_STATEMENTS.category,
@@ -77,12 +77,12 @@ export const ROLES = {
     page: APP_STATEMENTS.page,
     video: APP_STATEMENTS.video,
   }),
-  [ROLE_CODES.CUSTOMER]: ac.newRole({}),
+  [AUTH.ROLE.CUSTOMER]: ac.newRole({}),
 }
 ```
 
 - Новий ресурс додає свою декларацію до `APP_STATEMENTS` на її місце в порядку сортування, а зміну переглядає людина (див. [Ролі та дозволи](/docs/guides/roles-and-permissions)).
-- Серверні функції передають декларацію до `authorized`. Інший серверний код перевіряє `hasPermission({ permission, role })` на місці, як це робить `resolveViewer` у `lesson.viewer.ts` для доступу персоналу. Жодної обгортки на кшталт `canEditCourses()` навколо цього немає.
+- Серверні функції передають декларацію до `authorized`. Інший серверний код перевіряє `hasPermission({ permission, role })` на місці, як це робить `resolveViewer` у `lesson.server.ts` для доступу персоналу. Жодної обгортки на кшталт `canEditCourses()` навколо цього немає.
 - Дозвіл, який перевіряє серверна функція, вказано в [матриці дозволів](/docs/reference/permissions).
 
 ## Належність даних
@@ -93,7 +93,7 @@ export const ROLES = {
 
 У цьому розділі йдеться про те, що серверна функція повідомляє своєму викликачу. Про те, як будь-який код обробляє збій, розповідає сторінка [Помилки та результати](/docs/conventions/errors).
 
-Серверний код викидає `AppError` з кодом з `ERROR_CODES` у `src/modules/_core/constants/errors.ts`:
+Серверний код викидає `AppError` з кодом з `ERROR_CODES` у `src/modules/_core/constants/error-codes.ts`:
 
 | Код                   | Коли                                                                                                |
 | --------------------- | --------------------------------------------------------------------------------------------------- |
@@ -114,7 +114,7 @@ export const ROLES = {
 - Визначайте відсутність рядка за результатом, а не другим запитом: `foundRow(await ... .returning(...))` з `src/modules/_core/utils/rows.ts` повертає рядок або відповідає `NOT_FOUND`.
 - Перетворюйте порушення унікальності на `CONFLICT` через `saveUnique` з `src/integrations/drizzle-orm/drizzle.errors.ts`, як це роблять `create-course.ts` і `update-course.ts`.
 - `withRequest` повторно викидає `AppError` лише з його кодом, а для `AUTH_API_ERROR` — ще й із ключем помилки автентифікації, перетворює помилки Zod на `VALIDATION`, а все інше логує, перш ніж відповісти `INTERNAL_ERROR`, тож жоден стек викликів чи SQL не потрапляє в браузер. `authorized` і `withRateLimit` перед цим перетворюють помилку API Better Auth на `AUTH_API_ERROR`; якщо працює лише `withRequest`, така помилка логується й повертається як `INTERNAL_ERROR`. `redirect()` чи `notFound()`, які кидає обробник, проходять без змін, раніше за все це, тож на них реагує маршрутизатор, а в запиті чи мутації `setupRouterSsrQueryIntegration`: TanStack Router вимагає, щоб код, який перехоплює помилки довкола перенаправлення, кидав його далі.
-- У браузері `useErrorMessage()` з `src/hooks/use-error-message.ts` перетворює будь-яку помилку на перекладений текст `errors.codes.<CODE>` або `auth.errors.<key>`. Форми показують його через `toast.error(errorMessage(error))`.
+- У браузері `useErrorMessage()` з `src/hooks/intl/use-error-message.ts` перетворює будь-яку помилку на перекладений текст `errors.codes.<CODE>` або `auth.errors.<key>`. Форми показують його через `toast.error(errorMessage(error))`.
 - Серверна функція, яка читає запис сторінки, кидає `notFound()` з TanStack Router, коли його немає, як `get-course.ts`. Помилка проходить крізь запит і loader, а роутер показує сторінку «не знайдено». Серверна функція, яка змінює відсутній запис, кидає `NOT_FOUND`, повідомлення якого показує toast.
 - Серверна функція повідомляє про відсутній запис або відмову кодом `AppError`, ніколи через `redirect()` чи `notFound()` роутера, а що робитиме сторінка, вирішує loader, який на неї чекає. Сьогодні жодна серверна функція не кидає ні того, ні іншого, тому ніщо не викликає `useServerFn`. Функцію, що має перенаправити, викликають через запит або мутацію, чиї перенаправлення обробляє `setupRouterSsrQueryIntegration`, або через `useServerFn`; `notFound()` — лише через запит, на який чекає loader. `src/__test__/server-function-control-flow.test.ts` не проходить, коли серверну функцію, що кидає одне з них, викликають інакше.
 
@@ -144,7 +144,7 @@ export const ROLES = {
 
 ## Виклик серверної функції
 
-Компоненти розгортають експортовані параметри в `useQuery`, `useSuspenseQuery` або `useMutation`, перекладають помилки за допомогою `useErrorMessage()` з `src/hooks/use-error-message.ts` і після успішної мутації інвалідують ключі запитів модуля:
+Компоненти розгортають експортовані параметри в `useQuery`, `useSuspenseQuery` або `useMutation`, перекладають помилки за допомогою `useErrorMessage()` з `src/hooks/intl/use-error-message.ts` і після успішної мутації інвалідують ключі запитів модуля:
 
 ```tsx title="src/presentation/components/custom/admin/users/delete-user-dialog.tsx"
 export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDialogProps): JSX.Element => {
@@ -166,7 +166,7 @@ export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDia
         await router.navigate({ replace: true, to: ROUTES.ADMIN.USERS.ALL })
       }
 
-      await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
+      await queryClient.invalidateQueries({ queryKey: USER.QUERY_KEYS.ALL })
       toast.success(t("feedback.deleteSuccess"))
     },
   })

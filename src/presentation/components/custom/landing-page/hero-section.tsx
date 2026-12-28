@@ -3,21 +3,20 @@ import type { JSX, ReactNode } from "react"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
+import { CLI } from "~/src/modules/_core/constants/cli"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+import { REFUND_TERMS } from "~/src/modules/_core/constants/refund-terms"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
-import { useSectionLink } from "~/src/hooks/use-section-link"
-
-import { CLI_GENERATION_VALUES } from "~/src/data/cli"
-import { BILLING_GENERATION } from "~/src/data/marketing"
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-import { REFUND_TERMS } from "~/src/data/refunds"
+import { useSectionLink } from "~/src/hooks/site/use-section-link"
 
 import { Accent } from "~/src/presentation/components/custom/landing-page/accent"
 import { ConceptLoop } from "~/src/presentation/components/custom/landing-page/concept-loop"
 import { InstallCommand } from "~/src/presentation/components/custom/landing-page/install-command"
 import { OpenSourceLink } from "~/src/presentation/components/custom/landing-page/open-source-link"
-import { ctaVariants } from "~/src/presentation/components/custom/navigation/cta-link"
-import { PRICE_TAGS } from "~/src/presentation/components/custom/pricing/price"
+import { PRICE_TAGS } from "~/src/presentation/components/custom/pricing/price-tags"
+
+import { ctaVariants } from "~/src/presentation/styles/classes/cta"
 
 import { ROUTES } from "~/src/routes"
 
@@ -28,7 +27,7 @@ const HERO_TAGS = {
     </span>
   ),
 
-  billing: BILLING_GENERATION,
+  billing: CLI.BILLING_GENERATION,
   strong: (chunks: ReactNode) => <strong className="font-medium text-foreground">{chunks}</strong>,
 }
 
@@ -37,11 +36,11 @@ const HERO_IMAGE_SIZES =
 
 export const HeroSection = (): JSX.Element => {
   const t = useTranslations("pages.landing.hero")
-  const pricing = useSectionLink({ hash: MARKETING_SECTION_IDS.PRICING, to: ROUTES.HOME })
-  const foundation = useSectionLink({ hash: MARKETING_SECTION_IDS.FOUNDATION, to: ROUTES.HOME })
+  const pricing = useSectionLink({ hash: ELEMENT_IDS.MARKETING_SECTION.PRICING, to: ROUTES.HOME })
+  const foundation = useSectionLink({ hash: ELEMENT_IDS.MARKETING_SECTION.FOUNDATION, to: ROUTES.HOME })
 
   return (
-    <section className="relative overflow-hidden" id={MARKETING_SECTION_IDS.FLOOR}>
+    <section className="relative overflow-hidden" id={ELEMENT_IDS.MARKETING_SECTION.FLOOR}>
       <div aria-hidden className="field-grid pointer-events-none absolute inset-0" />
       <div aria-hidden className="field-signal pointer-events-none absolute inset-0" />
 
@@ -53,7 +52,7 @@ export const HeroSection = (): JSX.Element => {
         </h1>
 
         <p className="mt-6 max-w-2xl text-lead text-pretty text-muted-foreground sm:[--rise-delay:100ms] sm:motion-safe:animate-rise">
-          {t.rich("description", { ...HERO_TAGS, ...REPOSITORY_FACTS, ...CLI_GENERATION_VALUES })}
+          {t.rich("description", { ...HERO_TAGS, ...REPOSITORY_FACTS, ...CLI.GENERATION_VALUES })}
         </p>
 
         <div className="mt-9 flex flex-wrap items-center gap-x-3 gap-y-4 sm:[--rise-delay:200ms] sm:motion-safe:animate-rise">

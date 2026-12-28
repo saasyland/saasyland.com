@@ -3,11 +3,12 @@ import { env } from "cloudflare:workers"
 import { DEPLOYMENT, STACK_DEFAULTS } from "@saasyland/stack"
 import { API_ENDPOINT, API_ERROR, API_HEADER, API_LIMIT, API_ROUTE, HTTP_METHOD, RATE_LIMIT, ROUTE_PARAMETER } from "@saasyland/stack/api"
 import { gzipSync } from "node:zlib"
-import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { assert, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { BUNDLE_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
+import { TESTING } from "~/src/modules/_core/constants/testing"
+import { TIME } from "~/src/modules/_core/constants/time"
 import {
   BUNDLE_REQUEST,
   CI,
@@ -35,25 +36,24 @@ import {
 } from "~/src/modules/license/__test__/fixtures/license-api"
 import { licenseApiHandlers } from "~/src/modules/license/license.api"
 import { bundleObjectKey } from "~/src/modules/license/license.bundles"
-import { BUNDLE_METADATA, LICENSE_STATUS } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import { serveBundle } from "~/src/modules/license/license.delivery"
 import { license } from "~/src/modules/license/license.schema"
 import { licenseWebhookHandlers } from "~/src/modules/license/license.webhooks"
 
 import { sha256Hex } from "~/src/lib/crypto/hex"
-import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
 import { refundPolarOrder, revokePolarLicenseKey } from "~/src/lib/testing/mocks/polar"
 
 const UNRELEASED_VERSION = "9.9.9"
 const ARCHIVE_CONTENT = JSON.stringify({ layers: [], schemaVersion: 1, version: CLI_VERSION })
 const ARCHIVE = gzipSync(ARCHIVE_CONTENT)
 const ARCHIVE_DIGEST = await sha256Hex(ARCHIVE_CONTENT)
-const DESCRIBED = { customMetadata: { [BUNDLE_METADATA.SHA256]: ARCHIVE_DIGEST } }
+const DESCRIBED = { customMetadata: { [LICENSE.BUNDLE.METADATA.SHA256]: ARCHIVE_DIGEST } }
 const KEY_LIMIT_ADDRESSES = 3
-const APP_HOST = new URL(TEST_APP_URL).host
+const APP_HOST = new URL(TESTING.APP_URL).host
 const R2_OUTAGE = "We encountered an internal error. Please try again."
-const UNDESCRIBED = `${bundleObjectKey(CLI_VERSION)} has no ${BUNDLE_METADATA.SHA256} digest in its custom metadata`
-const LATER = new Date(NOW.getTime() + MILLISECONDS_PER_SECOND)
+const UNDESCRIBED = `${bundleObjectKey(CLI_VERSION)} has no ${LICENSE.BUNDLE.METADATA.SHA256} digest in its custom metadata`
+const LATER = new Date(NOW.getTime() + TIME.MILLISECONDS_PER_SECOND)
 
 const bundleRoute = (activationId: string): string =>
   API_ROUTE.ACTIVATION_BUNDLES.replace(`:${ROUTE_PARAMETER.ACTIVATION_ID}`, activationId)
@@ -70,11 +70,6 @@ beforeEach(async () => {
   await env.BUNDLES.put(bundleObjectKey(CLI_VERSION), ARCHIVE, DESCRIBED)
 })
 
-afterEach(() => {
-  vi.useRealTimers()
-  vi.restoreAllMocks()
-})
-
 describe("POST /activations/:activationId/bundles", () => {
   it("signs a URL to the release's archive with the digest of its content from the object's metadata, its size and when the URL expires, without reading the archive", async () => {
     const { activationId, key } = await studioBundle()
@@ -85,15 +80,15 @@ describe("POST /activations/:activationId/bundles", () => {
     assert(result.success)
     const { url, ...described } = result.data
 
-    expect(result.status).toBe(HTTP_STATUS.OK)
+    expect(result.status).toBe(HTTP.STATUS.OK)
     expect(described).toStrictEqual({
-      expiresAt: new Date(NOW.getTime() + API_LIMIT.BUNDLE_URL_TTL_SECONDS * MILLISECONDS_PER_SECOND).toISOString(),
+      expiresAt: new Date(NOW.getTime() + API_LIMIT.BUNDLE_URL_TTL_SECONDS * TIME.MILLISECONDS_PER_SECOND).toISOString(),
       sha256: ARCHIVE_DIGEST,
       size: ARCHIVE.byteLength,
     })
     expect(reads).not.toHaveBeenCalled()
     expect(new URL(url)).toMatchObject({ host: APP_HOST, protocol: "https:" })
-    expect(new URL(url).pathname.startsWith(`${BUNDLE_PATH_PREFIX}/`)).toBe(true)
+    expect(new URL(url).pathname.startsWith(`${STATIC_FILES.PATH_PREFIX.BUNDLE}/`)).toBe(true)
   })
 
   it("serves exactly the bytes it described at the signed URL", async () => {
@@ -104,7 +99,7 @@ describe("POST /activations/:activationId/bundles", () => {
     const download = await serveBundle({ request: new Request(result.data.url) })
     const bytes = new Uint8Array(await download.arrayBuffer())
 
-    expect(download.status).toBe(HTTP_STATUS.OK)
+    expect(download.status).toBe(HTTP.STATUS.OK)
     expect(bytes.byteLength).toBe(result.data.size)
     expect(bytes).toStrictEqual(new Uint8Array(ARCHIVE))
   })
@@ -117,7 +112,7 @@ describe("POST /activations/:activationId/bundles", () => {
     vi.setSystemTime(Date.parse(result.data.expiresAt))
     const download = await serveBundle({ request: new Request(result.data.url) })
 
-    expect(download.status).toBe(HTTP_STATUS.FORBIDDEN)
+    expect(download.status).toBe(HTTP.STATUS.FORBIDDEN)
   })
 
   it("answers versionNotFound with the version when the release has no bundle", async () => {
@@ -161,7 +156,7 @@ describe("POST /activations/:activationId/bundles", () => {
         await licenseWebhookHandlers.onBenefitGrantRevoked({ data: revokePolarLicenseKey(grant) })
       },
 
-      state: LICENSE_STATUS.REFUNDED,
+      state: LICENSE.STATUS.REFUNDED,
     },
     {
       code: API_ERROR.LICENSE_REVOKED,
@@ -170,7 +165,7 @@ describe("POST /activations/:activationId/bundles", () => {
         await licenseWebhookHandlers.onBenefitGrantRevoked({ data: revokePolarLicenseKey(grant) })
       },
 
-      state: LICENSE_STATUS.REVOKED,
+      state: LICENSE.STATUS.REVOKED,
     },
   ])("answers $code once the licence of an activated machine is $state", async ({ code, end }) => {
     const buyer = await studioBundle()
@@ -262,7 +257,7 @@ describe("bundle storage", () => {
 
   it.each([
     { customMetadata: {}, state: "no digest" },
-    { customMetadata: { [BUNDLE_METADATA.SHA256]: ARCHIVE_CONTENT }, state: "a value that is not a SHA-256" },
+    { customMetadata: { [LICENSE.BUNDLE.METADATA.SHA256]: ARCHIVE_CONTENT }, state: "a value that is not a SHA-256" },
   ])(
     "answers serviceUnavailable instead of a digest when the stored object's metadata holds $state, logs the failure and records no download",
     async ({ customMetadata }) => {
@@ -302,15 +297,15 @@ describe("invalid bundle requests", () => {
 describe("bundle rate limits", () => {
   it("answers rateLimited to an address once it has sent the limit in one period, before reading the key", async () => {
     const { activationId, key } = await studioBundle()
-    for (let request = 0; request < RATE_LIMIT.REQUESTS_PER_ADDRESS; request++) {
-      await licenseApiHandlers.bundle({
+    await Array.fromAsync({ length: RATE_LIMIT.REQUESTS_PER_ADDRESS }, () =>
+      licenseApiHandlers.bundle({
         params: { activationId },
         request: rawRequest({
-          init: { headers: { [IP_ADDRESS_HEADER]: "203.0.113.30" }, method: HTTP_METHOD.POST },
+          init: { headers: { [HTTP.HEADER.IP_ADDRESS]: "203.0.113.30" }, method: HTTP_METHOD.POST },
           route: bundleRoute(activationId),
         }),
-      })
-    }
+      }),
+    )
 
     const { headers, result } = await requestBundle({ activationId, credentials: { address: "203.0.113.30", key, machine: STUDIO } })
 
@@ -323,12 +318,12 @@ describe("bundle rate limits", () => {
 
   it("answers rateLimited to every address once the key has sent its limit in one period", async () => {
     const { activationId, key } = await studioBundle()
-    for (let request = 0; request < RATE_LIMIT.REQUESTS_PER_LICENSE_KEY; request++) {
-      await requestBundle({
+    await Array.fromAsync({ length: RATE_LIMIT.REQUESTS_PER_LICENSE_KEY }, (_, request) =>
+      requestBundle({
         activationId: crypto.randomUUID(),
         credentials: { address: `198.51.100.${request % KEY_LIMIT_ADDRESSES}`, key, machine: STUDIO },
-      })
-    }
+      }),
+    )
 
     const { result } = await requestBundle({ activationId, credentials: { address: "192.0.2.40", key, machine: STUDIO } })
 

@@ -1,12 +1,17 @@
-import { POLAR_RECURRING_INTERVAL } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
 export const TEST_BILLING_PRODUCTS = {
-  KIT: { id: "prod_test-billing-kit", name: "Test Billing Kit", price: { amount: 4900, currency: "usd" }, recurringInterval: null },
+  KIT: {
+    id: "prod_test-billing-kit",
+    name: "Test Billing Kit",
+    price: { amount: 4900, currency: POLAR.PRICE.CURRENCY },
+    recurringInterval: null,
+  },
   PLAN: {
     id: "prod_test-billing-plan",
     name: "Test Billing Plan",
-    price: { amount: 1900, currency: "usd" },
-    recurringInterval: POLAR_RECURRING_INTERVAL.MONTH,
+    price: { amount: 1900, currency: POLAR.PRICE.CURRENCY },
+    recurringInterval: POLAR.RECURRING_INTERVAL.MONTH,
   },
 } as const
 

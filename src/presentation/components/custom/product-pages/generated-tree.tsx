@@ -2,11 +2,12 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { SCAFFOLD_DIR } from "~/src/data/cli"
+import { CLI } from "~/src/modules/_core/constants/cli"
+import type { Cli } from "~/src/modules/_core/types/cli"
 
-import { GeneratedTreeEntries, type TreeEntry } from "~/src/presentation/components/custom/product-pages/generated-tree-entries"
+import { GeneratedTreeEntries } from "~/src/presentation/components/custom/product-pages/generated-tree-entries"
 
-const GENERATED_TREE: readonly TreeEntry[] = [
+const GENERATED_TREE: readonly Cli["treeEntry"][] = [
   { name: ".github/workflows/", note: "workflows" },
   {
     children: [
@@ -45,7 +46,7 @@ export const GeneratedTree = (): JSX.Element => {
   return (
     <figure aria-label={t("label")} className="overflow-hidden rounded-lg border border-border bg-card">
       <p aria-hidden className="border-b border-border px-4 py-2.5 font-mono text-spec text-muted-foreground">
-        {`${SCAFFOLD_DIR}/`}
+        {`${CLI.SCAFFOLD.DIR}/`}
       </p>
       <div className="px-4 py-4 md:px-5 md:py-5">
         <GeneratedTreeEntries entries={GENERATED_TREE} />

@@ -1,8 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it } from "vite-plus/test"
 
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { IDS, LESSON_IDS, USERS, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
 import { searchCoursesQuery } from "~/src/modules/course/use-cases/search-courses"
 import { searchLessonsQuery } from "~/src/modules/lesson/use-cases/search-lessons"
@@ -16,43 +17,43 @@ beforeEach(async () => {
   await seedCatalogue()
 })
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
 describe("searchCourses", () => {
   it("finds a course by its title in any language or by its slug and names it in the admin's language", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
     const walkthrough = { detail: "the-walkthrough", id: IDS.COURSE, to: `${ROUTES.ADMIN.COURSES.INDEX}/${IDS.COURSE}` }
 
-    await expect(executeQuery(searchCoursesQuery({ locale: "pl-PL", text: "walkthrough" }))).resolves.toStrictEqual([
+    await expect(executeQuery(searchCoursesQuery({ locale: I18N.SUPPORTED_LOCALE.PL_PL, text: "walkthrough" }))).resolves.toStrictEqual([
       { ...walkthrough, title: "Przewodnik" },
     ])
-    await expect(executeQuery(searchCoursesQuery({ locale: "en-US", text: "PRZEWOD" }))).resolves.toStrictEqual([
+    await expect(executeQuery(searchCoursesQuery({ locale: I18N.SUPPORTED_LOCALE.EN_US, text: "PRZEWOD" }))).resolves.toStrictEqual([
       { ...walkthrough, title: "The walkthrough" },
     ])
-    await expect(executeQuery(searchCoursesQuery({ locale: "en-US", text: "one-off" }))).resolves.toHaveLength(1)
+    await expect(executeQuery(searchCoursesQuery({ locale: I18N.SUPPORTED_LOCALE.EN_US, text: "one-off" }))).resolves.toHaveLength(1)
   })
 
   it("never matches the language codes the titles are stored under", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
-    await expect(executeQuery(searchCoursesQuery({ locale: "en-US", text: "en-US" }))).resolves.toStrictEqual([])
+    await expect(
+      executeQuery(searchCoursesQuery({ locale: I18N.SUPPORTED_LOCALE.EN_US, text: I18N.SUPPORTED_LOCALE.EN_US })),
+    ).resolves.toStrictEqual([])
   })
 
   it("refuses a caller who may not read courses", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeQuery(searchCoursesQuery({ locale: "en-US", text: "walk" }))).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeQuery(searchCoursesQuery({ locale: I18N.SUPPORTED_LOCALE.EN_US, text: "walk" }))).rejects.toThrow(
+      ERROR_CODES.FORBIDDEN,
+    )
   })
 })
 
 describe("searchLessons", () => {
   it("finds a lesson by its title in any language or its slug, names its course and links to its editor", async () => {
-    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
 
-    await expect(executeQuery(searchLessonsQuery({ locale: "pl-PL", text: "granice" }))).resolves.toStrictEqual([
+    await expect(executeQuery(searchLessonsQuery({ locale: I18N.SUPPORTED_LOCALE.PL_PL, text: "granice" }))).resolves.toStrictEqual([
       {
         detail: "Przewodnik",
         id: LESSON_IDS.PREVIEW,
@@ -60,14 +61,16 @@ describe("searchLessons", () => {
         to: `${ROUTES.ADMIN.COURSES.INDEX}/${IDS.COURSE}/lessons/${LESSON_IDS.PREVIEW}`,
       },
     ])
-    await expect(executeQuery(searchLessonsQuery({ locale: "en-US", text: "billing" }))).resolves.toMatchObject([
+    await expect(executeQuery(searchLessonsQuery({ locale: I18N.SUPPORTED_LOCALE.EN_US, text: "billing" }))).resolves.toMatchObject([
       { detail: "The walkthrough", id: LESSON_IDS.PAID, title: "Billing" },
     ])
   })
 
   it("refuses a caller who may not read courses", async () => {
-    signInAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.VISITOR })
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.CUSTOMER })
 
-    await expect(executeQuery(searchLessonsQuery({ locale: "en-US", text: "billing" }))).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeQuery(searchLessonsQuery({ locale: I18N.SUPPORTED_LOCALE.EN_US, text: "billing" }))).rejects.toThrow(
+      ERROR_CODES.FORBIDDEN,
+    )
   })
 })

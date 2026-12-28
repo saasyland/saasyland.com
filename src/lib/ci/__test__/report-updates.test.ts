@@ -3,32 +3,15 @@ import { join } from "node:path"
 import process from "node:process"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import {
-  type Gh,
-  ISSUE_ACTION,
-  UPDATE_COMMAND,
-  UP_TO_DATE_COMMENT,
-  type Updates,
-  changedSkills,
-  findUpdates,
-  issueBody,
-  readUpdates,
-  reportUpdates,
-  syncIssue,
-  writeUpdates,
-} from "~/src/lib/ci/report-updates"
-import type { LatestRelease } from "~/src/lib/dependencies/github-actions"
-import { BUNFIG, NPM_REGISTRY, type OutdatedDependency, UPDATES_ISSUE_TITLE, UPDATES_REPORT_MODE } from "~/src/lib/dependencies/packages"
-import { SKILLS_UPDATE_SCRIPT } from "~/src/lib/dependencies/skills"
-import { type LockedSkill, SKILLS_LOCK } from "~/src/lib/dependencies/skills-lock"
-import {
-  type CommandResult,
-  FAILURE_EXIT_CODE,
-  SUCCESS_EXIT_CODE,
-  SYSTEM_EXECUTABLE,
-  runCommand,
-  systemExecutable,
-} from "~/src/lib/programs/executables"
+import { DEPENDENCIES } from "~/src/modules/_core/constants/dependencies"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import { SKILLS } from "~/src/modules/_core/constants/skills"
+import type { Ci } from "~/src/modules/_core/types/ci"
+import type { Dependencies } from "~/src/modules/_core/types/dependencies"
+import type { Programs } from "~/src/modules/_core/types/programs"
+
+import { changedSkills, findUpdates, issueBody, readUpdates, reportUpdates, syncIssue, writeUpdates } from "~/src/lib/ci/report-updates"
+import { runCommand, systemExecutable } from "~/src/lib/programs/executables"
 import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
 import { present } from "~/src/lib/testing/lib/present"
 import { captureProgramOutput, withScriptArguments } from "~/src/lib/testing/lib/program-output"
@@ -51,22 +34,28 @@ const GONE = "gone"
 const KEPT = "kept"
 const ISSUE_NUMBER = 42
 
-const skill = (locked: Pick<LockedSkill, "commit" | "computedHash">): LockedSkill => ({
+const skill = (locked: Pick<Dependencies["lockedSkill"], "commit" | "computedHash">): Dependencies["lockedSkill"] => ({
   ...locked,
   skillPath: "skills/resend/SKILL.md",
   source: RESEND_SOURCE,
 })
 
-const RANGE: OutdatedDependency = { latest: "6.40.0", name: RESEND, package: RESEND, spec: "^6.39.0", version: "6.39.0" }
-const PINNED: OutdatedDependency = { latest: "1.7.30", name: "better-auth", package: "better-auth", spec: "1.7.27", version: "1.7.27" }
+const RANGE: Dependencies["outdatedDependency"] = { latest: "6.40.0", name: RESEND, package: RESEND, spec: "^6.39.0", version: "6.39.0" }
+const PINNED: Dependencies["outdatedDependency"] = {
+  latest: "1.7.30",
+  name: "better-auth",
+  package: "better-auth",
+  spec: "1.7.27",
+  version: "1.7.27",
+}
 const SKILL_CHANGE = { from: "063246e", name: RESEND, source: RESEND_SOURCE, to: "abcdef1" }
 const CHECKOUT = "actions/checkout"
 const ACTION_CHANGE = { from: "v7.0.0", name: CHECKOUT, to: "v7.0.1" }
-const NOTHING: Updates = { actions: [], packages: [], skills: [] }
-const EVERYTHING_BUT_PINS: Updates = { actions: [ACTION_CHANGE], packages: [RANGE], skills: [SKILL_CHANGE] }
-const EVERYTHING: Updates = { actions: [ACTION_CHANGE], packages: [RANGE, PINNED], skills: [SKILL_CHANGE] }
+const NOTHING: Ci["updates"] = { actions: [], packages: [], skills: [] }
+const EVERYTHING_BUT_PINS: Ci["updates"] = { actions: [ACTION_CHANGE], packages: [RANGE], skills: [SKILL_CHANGE] }
+const EVERYTHING: Ci["updates"] = { actions: [ACTION_CHANGE], packages: [RANGE, PINNED], skills: [SKILL_CHANGE] }
 
-describe("changedSkills", () => {
+describe(changedSkills, () => {
   it("names each skill whose files changed upstream, with the commits it moves between", () => {
     const before = {
       [GONE]: skill({ commit: "1111111", computedHash: "g1" }),
@@ -88,12 +77,12 @@ describe("changedSkills", () => {
   })
 })
 
-describe("issueBody", () => {
+describe(issueBody, () => {
   it("tells how to update and lists the packages, marking the pins, the skills and the GitHub Actions", () => {
     const body = issueBody(EVERYTHING)
 
-    expect(body).toContain(`Run \`${UPDATE_COMMAND}\``)
-    expect(body).toContain(`| \`${RESEND}\` | 6.39.0 | 6.40.0 | \`${UPDATE_COMMAND}\` |`)
+    expect(body).toContain(`Run \`${DEPENDENCIES.UPDATES.COMMAND}\``)
+    expect(body).toContain(`| \`${RESEND}\` | 6.39.0 | 6.40.0 | \`${DEPENDENCIES.UPDATES.COMMAND}\` |`)
     expect(body).toContain("| `better-auth` | 1.7.27 | 1.7.30 | by hand: pinned |")
     expect(body).toContain(`| \`${RESEND}\` | \`${RESEND_SOURCE}\` | 063246e | abcdef1 |`)
     expect(body).toContain(`| \`${CHECKOUT}\` | v7.0.0 | v7.0.1 |`)
@@ -109,59 +98,59 @@ describe("issueBody", () => {
 
 const fakeGh = ({
   open,
-  status = SUCCESS_EXIT_CODE,
+  status = PROGRAMS.EXIT_CODE.SUCCESS,
 }: {
   readonly open: readonly { number: number; title: string }[]
   readonly status?: number
 }) => {
-  const gh = vi.fn<Gh>(([, command]) => ({ status, stdout: command === "list" ? JSON.stringify(open) : "" }))
+  const gh = vi.fn<Ci["gh"]>(([, command]) => ({ status, stdout: command === "list" ? JSON.stringify(open) : "" }))
 
   return gh
 }
 
 const OPEN = [
   { number: 7, title: "Something else" },
-  { number: ISSUE_NUMBER, title: UPDATES_ISSUE_TITLE },
+  { number: ISSUE_NUMBER, title: DEPENDENCIES.UPDATES.ISSUE_TITLE },
 ]
 
-describe("syncIssue", () => {
+describe(syncIssue, () => {
   it("opens the issue when there are updates and none is open", () => {
     const gh = fakeGh({ open: [] })
 
-    expect(syncIssue({ gh, updates: EVERYTHING })).toBe(ISSUE_ACTION.CREATED)
-    expect(gh).toHaveBeenLastCalledWith(["issue", "create", "--title", UPDATES_ISSUE_TITLE, "--body", issueBody(EVERYTHING)])
+    expect(syncIssue({ gh, updates: EVERYTHING })).toBe(DEPENDENCIES.UPDATES.ISSUE_ACTION.CREATED)
+    expect(gh).toHaveBeenLastCalledWith(["issue", "create", "--title", DEPENDENCIES.UPDATES.ISSUE_TITLE, "--body", issueBody(EVERYTHING)])
   })
 
   it("opens the issue when only a GitHub Action has a newer release", () => {
     const gh = fakeGh({ open: [] })
-    const actionsOnly: Updates = { ...NOTHING, actions: [ACTION_CHANGE] }
+    const actionsOnly: Ci["updates"] = { ...NOTHING, actions: [ACTION_CHANGE] }
 
-    expect(syncIssue({ gh, updates: actionsOnly })).toBe(ISSUE_ACTION.CREATED)
+    expect(syncIssue({ gh, updates: actionsOnly })).toBe(DEPENDENCIES.UPDATES.ISSUE_ACTION.CREATED)
   })
 
   it("rewrites the open issue with the current updates", () => {
     const gh = fakeGh({ open: OPEN })
 
-    expect(syncIssue({ gh, updates: EVERYTHING })).toBe(ISSUE_ACTION.UPDATED)
+    expect(syncIssue({ gh, updates: EVERYTHING })).toBe(DEPENDENCIES.UPDATES.ISSUE_ACTION.UPDATED)
     expect(gh).toHaveBeenLastCalledWith(["issue", "edit", String(ISSUE_NUMBER), "--body", issueBody(EVERYTHING)])
   })
 
   it("closes the open issue once everything is up to date", () => {
     const gh = fakeGh({ open: OPEN })
 
-    expect(syncIssue({ gh, updates: NOTHING })).toBe(ISSUE_ACTION.CLOSED)
-    expect(gh).toHaveBeenLastCalledWith(["issue", "close", String(ISSUE_NUMBER), "--comment", UP_TO_DATE_COMMENT])
+    expect(syncIssue({ gh, updates: NOTHING })).toBe(DEPENDENCIES.UPDATES.ISSUE_ACTION.CLOSED)
+    expect(gh).toHaveBeenLastCalledWith(["issue", "close", String(ISSUE_NUMBER), "--comment", DEPENDENCIES.UPDATES.UP_TO_DATE_COMMENT])
   })
 
   it("does nothing when everything is up to date and no issue is open", () => {
     const gh = fakeGh({ open: [] })
 
-    expect(syncIssue({ gh, updates: NOTHING })).toBe(ISSUE_ACTION.NONE)
+    expect(syncIssue({ gh, updates: NOTHING })).toBe(DEPENDENCIES.UPDATES.ISSUE_ACTION.NONE)
     expect(gh).toHaveBeenCalledOnce()
   })
 
   it("fails when gh fails", () => {
-    expect(() => syncIssue({ gh: fakeGh({ open: [], status: FAILURE_EXIT_CODE }), updates: NOTHING })).toThrow("gh issue list")
+    expect(() => syncIssue({ gh: fakeGh({ open: [], status: PROGRAMS.EXIT_CODE.FAILURE }), updates: NOTHING })).toThrow("gh issue list")
   })
 })
 
@@ -175,18 +164,18 @@ const repository = (): string =>
 
 const latestOf = (): Promise<string> => Promise.resolve("6.40.0")
 
-const releaseOf: LatestRelease = () => ({ commit: "b".repeat(40), version: "v7.0.1" })
+const releaseOf: Dependencies["latestRelease"] = () => ({ commit: "b".repeat(40), version: "v7.0.1" })
 
-describe("findUpdates", () => {
+describe(findUpdates, () => {
   it("lists the outdated packages, the skills the update changed and the GitHub Actions with a newer release", async () => {
     const root = repository()
     const updateSkills = (): number => {
       writeFileSync(
-        join(root, SKILLS_LOCK),
+        join(root, SKILLS.LOCK_FILE),
         JSON.stringify({ skills: { [RESEND]: skill({ commit: "abcdef1", computedHash: "r2" }) }, version: 2 }),
       )
 
-      return SUCCESS_EXIT_CODE
+      return PROGRAMS.EXIT_CODE.SUCCESS
     }
 
     await expect(findUpdates({ latestOf, releaseOf, root, updateSkills })).resolves.toStrictEqual({
@@ -197,8 +186,8 @@ describe("findUpdates", () => {
   })
 
   it("fails when the skills update fails", async () => {
-    await expect(findUpdates({ latestOf, releaseOf, root: repository(), updateSkills: () => FAILURE_EXIT_CODE })).rejects.toThrow(
-      `bun ${SKILLS_UPDATE_SCRIPT.join(" ")} failed`,
+    await expect(findUpdates({ latestOf, releaseOf, root: repository(), updateSkills: () => PROGRAMS.EXIT_CODE.FAILURE })).rejects.toThrow(
+      `bun ${SKILLS.UPDATE_SCRIPT.join(" ")} failed`,
     )
   })
 })
@@ -217,12 +206,12 @@ const UPDATES_FILE = "updates.json"
 const NEW_COMMIT = "b".repeat(40)
 const SETTLED = "2020-01-01T00:00:00.000Z"
 
-const useCommands = (answer: (call: { readonly args: readonly string[]; readonly command: string }) => CommandResult): void => {
+const useCommands = (answer: (call: { readonly args: readonly string[]; readonly command: string }) => Programs["commandResult"]): void => {
   vi.mocked(systemExecutable).mockImplementation(({ name }) => `${SYSTEM_BIN}/${name}`)
   vi.mocked(runCommand).mockImplementation(({ args, command }) => answer({ args, command }))
 }
 
-describe("reportUpdates", () => {
+describe(reportUpdates, () => {
   afterEach(() => {
     vi.mocked(runCommand).mockClear()
   })
@@ -234,37 +223,37 @@ describe("reportUpdates", () => {
       Promise.resolve(Response.json({ "dist-tags": { latest: "6.40.0" }, time: { "6.39.0": SETTLED, "6.40.0": SETTLED } })),
     )
 
-    writeFileSync(join(root, BUNFIG), "[install]\nminimumReleaseAge = 259200\n")
+    writeFileSync(join(root, DEPENDENCIES.FILE.BUNFIG), "[install]\nminimumReleaseAge = 259200\n")
     vi.stubGlobal("fetch", packument)
     const answers = new Map([
       [
         process.execPath,
         () => {
           writeFileSync(
-            join(root, SKILLS_LOCK),
+            join(root, SKILLS.LOCK_FILE),
             JSON.stringify({ skills: { [RESEND]: skill({ commit: "abcdef1", computedHash: "r2" }) }, version: 2 }),
           )
 
-          return { status: SUCCESS_EXIT_CODE, stdout: "" }
+          return { status: PROGRAMS.EXIT_CODE.SUCCESS, stdout: "" }
         },
       ],
-      [`${SYSTEM_BIN}/${SYSTEM_EXECUTABLE.GIT}`, () => ({ status: SUCCESS_EXIT_CODE, stdout: `${NEW_COMMIT}\trefs/tags/v7.0.1\n` })],
+      [`${SYSTEM_BIN}/${PROGRAMS.SYSTEM.GIT}`, () => ({ status: PROGRAMS.EXIT_CODE.SUCCESS, stdout: `${NEW_COMMIT}\trefs/tags/v7.0.1\n` })],
     ])
     useCommands(({ command }) => present(answers.get(command))())
-    withScriptArguments([UPDATES_REPORT_MODE.FIND, UPDATES_FILE])
+    withScriptArguments([DEPENDENCIES.UPDATES.REPORT_MODE.FIND, UPDATES_FILE])
 
     await reportUpdates(root)
 
-    expect(packument).toHaveBeenCalledWith(`${NPM_REGISTRY}/${RESEND}`)
+    expect(packument).toHaveBeenCalledWith(`${DEPENDENCIES.NPM_REGISTRY}/${RESEND}`)
     expect(vi.mocked(runCommand).mock.calls).toStrictEqual([
       [
         {
           args: ["ls-remote", "--tags", `https://github.com/${CHECKOUT}.git`],
           capture: true,
-          command: `${SYSTEM_BIN}/${SYSTEM_EXECUTABLE.GIT}`,
+          command: `${SYSTEM_BIN}/${PROGRAMS.SYSTEM.GIT}`,
         },
       ],
-      [{ args: SKILLS_UPDATE_SCRIPT, command: process.execPath, cwd: root }],
+      [{ args: SKILLS.UPDATE_SCRIPT, command: process.execPath, cwd: root }],
     ])
     expect(readUpdates(join(root, UPDATES_FILE))).toStrictEqual(EVERYTHING_BUT_PINS)
     expect(output.stdout()).toBe("1 packages, 1 skills and 1 GitHub Actions have updates.\n")
@@ -279,17 +268,17 @@ describe("reportUpdates", () => {
       ["create", ""],
       ["list", "[]"],
     ])
-    useCommands(({ args: [, command] }) => ({ status: SUCCESS_EXIT_CODE, stdout: present(answers.get(present(command))) }))
-    withScriptArguments([UPDATES_REPORT_MODE.ISSUE, UPDATES_FILE])
+    useCommands(({ args: [, command] }) => ({ status: PROGRAMS.EXIT_CODE.SUCCESS, stdout: present(answers.get(present(command))) }))
+    withScriptArguments([DEPENDENCIES.UPDATES.REPORT_MODE.ISSUE, UPDATES_FILE])
 
     await reportUpdates(root)
 
     expect(vi.mocked(runCommand)).toHaveBeenLastCalledWith({
-      args: ["issue", "create", "--title", UPDATES_ISSUE_TITLE, "--body", issueBody(EVERYTHING)],
+      args: ["issue", "create", "--title", DEPENDENCIES.UPDATES.ISSUE_TITLE, "--body", issueBody(EVERYTHING)],
       capture: true,
-      command: `${SYSTEM_BIN}/${SYSTEM_EXECUTABLE.GH}`,
+      command: `${SYSTEM_BIN}/${PROGRAMS.SYSTEM.GH}`,
     })
-    expect(output.stdout()).toBe(`Issue "${UPDATES_ISSUE_TITLE}": ${ISSUE_ACTION.CREATED}.\n`)
+    expect(output.stdout()).toBe(`Issue "${DEPENDENCIES.UPDATES.ISSUE_TITLE}": ${DEPENDENCIES.UPDATES.ISSUE_ACTION.CREATED}.\n`)
   })
 
   it("refuses a mode it does not know", async () => {

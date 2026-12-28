@@ -1,18 +1,12 @@
-import { COURSE_COVERS_DIRECTORY, MEDIA_PATH_PREFIX } from "~/src/modules/_core/constants/static-files"
-import {
-  COURSE_COVER_FIELD_PREFIX,
-  COURSE_COVER_SIZE,
-  COURSE_COVER_STORED_TYPES,
-  COURSE_COVER_WIDTHS,
-  COURSE_ID_FIELD,
-} from "~/src/modules/course/course.constants"
+import { STATIC_FILES } from "~/src/modules/_core/constants/static-files"
+import { COURSE } from "~/src/modules/course/course.constants"
 import type { course } from "~/src/modules/course/course.schema"
 
 import { fileFormats } from "~/src/lib/files/file-format"
 
-export const COURSE_COVER_FORMATS = fileFormats(COURSE_COVER_STORED_TYPES)
+export const COURSE_COVER_FORMATS = fileFormats(COURSE.COVER.STORED_TYPES)
 
-type CoverWidth = (typeof COURSE_COVER_WIDTHS)[number]
+type CoverWidth = (typeof COURSE.COVER.WIDTHS)[number]
 
 export const coverObjectKey = ({
   courseId,
@@ -22,10 +16,10 @@ export const coverObjectKey = ({
   readonly courseId: (typeof course.$inferSelect)["id"]
   readonly coverId: string
   readonly extension: string
-}): string => `${COURSE_COVERS_DIRECTORY}/${courseId}/${coverId}.${extension}`
+}): string => `${STATIC_FILES.DIRECTORY.COURSE_COVERS}/${courseId}/${coverId}.${extension}`
 
 export const coverVariantKey = ({ cover, width }: { readonly cover: string; readonly width: CoverWidth }): string => {
-  if (width === COURSE_COVER_SIZE.width) {
+  if (width === COURSE.COVER.SIZE.width) {
     return cover
   }
 
@@ -34,21 +28,21 @@ export const coverVariantKey = ({ cover, width }: { readonly cover: string; read
   return `${cover.slice(0, separator)}-${width}${cover.slice(separator)}`
 }
 
-export const coverObjectKeys = (cover: string): string[] => COURSE_COVER_WIDTHS.map((width) => coverVariantKey({ cover, width }))
+export const coverObjectKeys = (cover: string): string[] => COURSE.COVER.WIDTHS.map((width) => coverVariantKey({ cover, width }))
 
-const coverPath = (key: string): string => `${MEDIA_PATH_PREFIX}/${key}`
+const coverPath = (key: string): string => `${STATIC_FILES.PATH_PREFIX.MEDIA}/${key}`
 
 export const courseCoverImage = (cover: string) => ({
   src: coverPath(cover),
-  srcSet: COURSE_COVER_WIDTHS.map((width) => `${coverPath(coverVariantKey({ cover, width }))} ${width}w`).join(", "),
+  srcSet: COURSE.COVER.WIDTHS.map((width) => `${coverPath(coverVariantKey({ cover, width }))} ${width}w`).join(", "),
 })
 
-export const COVER_SIZES = COURSE_COVER_WIDTHS.map((width) => ({
-  height: Math.round((width * COURSE_COVER_SIZE.height) / COURSE_COVER_SIZE.width),
+export const COVER_SIZES = COURSE.COVER.WIDTHS.map((width) => ({
+  height: Math.round((width * COURSE.COVER.SIZE.height) / COURSE.COVER.SIZE.width),
   width,
 }))
 
-const imageField = (width: CoverWidth): string => `${COURSE_COVER_FIELD_PREFIX}${width}`
+const imageField = (width: CoverWidth): string => `${COURSE.COVER.FIELD_PREFIX}${width}`
 
 export const coverFormData = ({
   courseId,
@@ -61,7 +55,7 @@ export const coverFormData = ({
   }[]
 }) => {
   const form = new FormData()
-  form.set(COURSE_ID_FIELD, courseId)
+  form.set(COURSE.ID_FIELD, courseId)
   for (const { image, width } of variants) {
     form.set(imageField(width), image)
   }
@@ -70,6 +64,6 @@ export const coverFormData = ({
 }
 
 export const coverEntries = (form: FormData) => ({
-  courseId: form.get(COURSE_ID_FIELD),
-  variants: COURSE_COVER_WIDTHS.map((width) => ({ image: form.get(imageField(width)), width })),
+  courseId: form.get(COURSE.ID_FIELD),
+  variants: COURSE.COVER.WIDTHS.map((width) => ({ image: form.get(imageField(width)), width })),
 })

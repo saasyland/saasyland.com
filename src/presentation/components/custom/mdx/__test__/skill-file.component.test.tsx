@@ -20,7 +20,7 @@ const renderSkill = async (name: string): Promise<void> => {
   })
 }
 
-describe("SkillFile", () => {
+describe(SkillFile, () => {
   it("prints an own skill's file under its path, once the skill files have loaded", async () => {
     await renderSkill(SKILL)
 

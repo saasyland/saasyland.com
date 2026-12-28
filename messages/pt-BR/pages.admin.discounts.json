@@ -79,12 +79,12 @@
     "create": "Criar cupom",
     "created": "{code} foi criado na Polar",
     "validations": {
-      "amountTooLow": "Informe um valor de pelo menos {min}.",
-      "codeFormat": "Use de {min, number} a {max, number} letras e números, sem espaços.",
+      "amountTooLow": "Informe um valor de pelo menos {minimumAmount}.",
+      "codeFormat": "Use de {codeMinLength, number} a {codeMaxLength, number} letras e números, sem espaços.",
       "codeTaken": "Outro desconto já usa este cupom.",
       "countInvalid": "Informe um número inteiro maior que zero.",
       "nameRequired": "Dê um nome ao desconto.",
-      "percentRange": "Informe um número inteiro de {min, number} a {max, number}."
+      "percentRange": "Informe um número inteiro de {percentMin, number} a {percentMax, number}."
     }
   },
   "delete": {

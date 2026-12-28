@@ -9,7 +9,7 @@ metaTitle: "Glossar der Begriffe in der Dokumentation"
 - **Binding:** eine Cloudflare-Ressource, die an den Worker übergeben wird: `DB` (D1), `CACHE` (KV), `MEDIA` und `BUNDLES` (R2), `ANALYTICS` (Analytics Engine) oder `ASSETS` (statische Assets).
 - **Guard:** eine `beforeLoad`-Funktion wie `requireAdmin`, die umleitet, bevor eine Route geladen wird.
 - **Integration:** ein Ordner in `src/integrations`, der genau einen Anbieter konfiguriert, etwa Better Auth oder Resend.
-- **Layout-Route:** eine Route, die ein `Outlet` für ihre Kindrouten rendert und gemeinsame `NAMESPACES` deklariert, zum Beispiel `admin.tsx`.
+- **Layout-Route:** eine Route, die ein `Outlet` für ihre Kindrouten rendert und gemeinsame `sharedNamespaces` deklariert, zum Beispiel `admin.tsx`.
 - **Locale-Präfix:** das Pfadsegment `/<locale>` für jede Locale außer en-US, zum Beispiel `/pl-PL`.
 - **Middleware:** eine Funktion, die vor dem Handler einer Serverfunktion läuft: `withRequest`, `authorized` oder `withRateLimit`.
 - **Modus:** einer der Modi `development`, `test`, `preview` oder `production`, den Vite mit `--mode` erhält; `cloudflare.config.ts` gibt für jeden einen Worker mit eigenen Bindings und Secrets zurück.
@@ -18,8 +18,8 @@ metaTitle: "Glossar der Begriffe in der Dokumentation"
 - **Namespace:** eine Übersetzungsdatei, deren Dateiname zugleich ihr Name ist, zum Beispiel `pages.admin.users`.
 - **Prerendering:** das Rendern öffentlicher Seiten zu HTML zur Build-Zeit, damit der Worker sie als statische Assets ausliefern kann.
 - **Query-Optionen:** das `queryOptions`-Objekt, das neben einer Serverfunktion exportiert wird, die Daten liest. Loader und Komponenten nutzen es gemeinsam.
-- **Root-Namespaces:** `common`, `components.*`, `errors*` sowie die Beschriftungen `navigation.*` und `dashboard.*` der Features, die für jede Seite vorgeladen werden.
-- **Seitenroute:** eine Route, die eine Seite rendert und genau einen `NAMESPACE` deklariert.
+- **Root-Namespaces:** `common`, `components.*`, `errors*` und `navigation.*`, die für jede Seite vorgeladen werden, außer denen in `I18N.SIGNED_IN_NAMESPACES`, etwa den Beschriftungen `dashboard.*`, die die Layouts `app` und `admin` laden.
+- **Seitenroute:** eine Route, die eine Seite rendert und genau einen `namespace` deklariert.
 - **Serverfunktion:** eine typisierte RPC-Operation, die mit `createServerFn` erstellt wird und immer auf dem Server läuft.
 - **Use-Case:** eine Operation auf der Tabelle eines Moduls, abgelegt in `use-cases/<verb>-<noun>.ts`.
 

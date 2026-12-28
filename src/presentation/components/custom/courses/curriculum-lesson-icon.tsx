@@ -5,7 +5,7 @@ import { Check, FileText, Play } from "lucide-react"
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import type { Course } from "~/src/modules/course/course.types"
-import { LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { isAvailable } from "~/src/modules/lesson/lesson.utils"
 
 import { CURRICULUM_CLASSES } from "~/src/presentation/styles/classes/courses"
@@ -15,7 +15,7 @@ export const CurriculumLessonIcon = ({ lesson }: { readonly lesson: Course["page
     return <Check aria-hidden className={cn(CURRICULUM_CLASSES.MARK_ICON, "size-3.5 text-ring")} strokeWidth={2.5} />
   }
 
-  if (lesson.format === LESSON_FORMAT.TEXT) {
+  if (lesson.format === LESSON.FORMAT.TEXT) {
     return (
       <FileText
         aria-hidden

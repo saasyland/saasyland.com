@@ -8,6 +8,7 @@ import { browserHeaders, promoteToAdmin, signIn, signUpAndVerify } from "~/src/i
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { TESTING } from "~/src/modules/_core/constants/testing"
 import { changePasswordMutation } from "~/src/modules/account/use-cases/change-password"
 import { twoFactor } from "~/src/modules/two-factor/two-factor.schema"
 import { verifyBackupCodeMutation } from "~/src/modules/two-factor/use-cases/verify-backup-code"
@@ -15,7 +16,6 @@ import { verifyTotpMutation } from "~/src/modules/two-factor/use-cases/verify-to
 import { impersonateUserMutation } from "~/src/modules/user/use-cases/impersonate-user"
 
 import { executeMutation } from "~/src/lib/testing/lib/query"
-import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
 
 import { TEST_TWO_FACTOR_SECRET } from "~/e2e/data/accounts"
 import { encryptedTestTwoFactor } from "~/e2e/data/two-factor"
@@ -31,7 +31,7 @@ vi.mock(import("@tanstack/react-start/server"), async (importOriginal) => ({
 }))
 
 const browse = (headers: Headers): void => {
-  vi.mocked(getRequest).mockReturnValue(new Request(`${TEST_APP_URL}/_serverFn`, { headers }))
+  vi.mocked(getRequest).mockReturnValue(new Request(`${TESTING.APP_URL}/_serverFn`, { headers }))
   vi.mocked(setCookie).mockClear()
 }
 

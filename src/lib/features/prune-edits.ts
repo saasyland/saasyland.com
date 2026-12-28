@@ -1,8 +1,10 @@
 import type { ESTree } from "vite/rolldown/utils"
 
+import { TEXT } from "~/src/modules/_core/constants/text"
+
 import { isNode } from "~/src/lib/features/module-bindings"
 
-export interface EditScope {
+interface EditScope {
   readonly source: string
   readonly targets: ReadonlySet<ESTree.Node>
 }
@@ -12,8 +14,6 @@ interface Edit {
   readonly start: number
   readonly text: string
 }
-
-export const LINE_BREAK = "\n"
 
 const TRAILING_SEPARATOR = /^\s*[,;]/u
 const TYPE_KIND = "type"
@@ -71,7 +71,7 @@ const childGroups = (node: ESTree.Node): ESTree.Node[][] =>
   })
 
 const lineBreaks = ({ end, scope, start }: { readonly end: number; readonly scope: EditScope; readonly start: number }): number =>
-  scope.source.slice(start, end).split(LINE_BREAK).length
+  scope.source.slice(start, end).split(TEXT.LINE_BREAK).length
 
 const neighboursOf = ({
   index,

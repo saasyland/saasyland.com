@@ -7,17 +7,18 @@ import { Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { AUTH_VALIDATION_PARAMS } from "~/src/integrations/better-auth/auth.constants"
-import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { showFieldError, submitForm } from "~/src/integrations/tanstack-form/form.submit"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { INVITATION_QUERY_KEYS } from "~/src/modules/invitation/invitation.constants"
+import { INVITATION } from "~/src/modules/invitation/invitation.constants"
+import type { Invitation } from "~/src/modules/invitation/invitation.types"
 import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
 import { acceptInvitationMutation } from "~/src/modules/invitation/use-cases/accept-invitation"
 
-import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useAuthRedirect } from "~/src/hooks/auth/use-auth-redirect"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"
@@ -31,11 +32,9 @@ import { AUTH_FIELD_CLASSES } from "~/src/presentation/styles/classes/auth"
 
 import { APP_NAME } from "~/src/presentation/branding"
 
-const formSchema = invitationZodSchemas.acceptInvitation.omit({ token: true })
-
 const route = getRouteApi("/auth/invite")
 
-export const AcceptInvitationForm = ({ email }: { readonly email: string }): JSX.Element => {
+export const AcceptInvitationForm = ({ email }: { readonly email: Invitation["select"]["email"] }): JSX.Element => {
   const t = useTranslations()
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
@@ -45,7 +44,7 @@ export const AcceptInvitationForm = ({ email }: { readonly email: string }): JSX
 
   const accept = useMutation({
     ...acceptInvitationMutation,
-    onError: () => queryClient.invalidateQueries({ queryKey: INVITATION_QUERY_KEYS.DETAIL }),
+    onError: () => queryClient.invalidateQueries({ queryKey: INVITATION.QUERY_KEYS.DETAIL }),
 
     onSuccess: async () => {
       await finishSignIn()
@@ -62,7 +61,7 @@ export const AcceptInvitationForm = ({ email }: { readonly email: string }): JSX
         { ...value, token },
         {
           onError: (error) => {
-            if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
+            if (error.message === AUTH.ERRORS.PASSWORD_COMPROMISED) {
               showFieldError({ fieldError: { controlId: "invite-password", field: "password", message: error.message }, form: formApi })
 
               return
@@ -74,7 +73,7 @@ export const AcceptInvitationForm = ({ email }: { readonly email: string }): JSX
       )
     },
 
-    validators: { onChange: formSchema },
+    validators: { onChange: invitationZodSchemas.acceptInvitationForm },
   })
 
   return (
@@ -120,8 +119,8 @@ export const AcceptInvitationForm = ({ email }: { readonly email: string }): JSX
                   <ValidationFieldError
                     id="invite-name-error"
                     message={fieldErrorMessage(field.state.meta.errors)}
-                    namespace="auth.validations"
-                    params={AUTH_VALIDATION_PARAMS}
+                    namespace={NAMESPACES.AUTH.VALIDATIONS}
+                    values={AUTH.LIMITS}
                   />
                 )}
               </Field>
@@ -153,8 +152,8 @@ export const AcceptInvitationForm = ({ email }: { readonly email: string }): JSX
                   <ValidationFieldError
                     id="invite-password-error"
                     message={fieldErrorMessage(field.state.meta.errors)}
-                    namespace="auth.validations"
-                    params={AUTH_VALIDATION_PARAMS}
+                    namespace={NAMESPACES.AUTH.VALIDATIONS}
+                    values={AUTH.LIMITS}
                   />
                 )}
               </Field>

@@ -1,7 +1,7 @@
 import { posix } from "node:path"
-import * as zod from "zod"
 
-export const PACKAGE_FILE = "package.json"
+import type { OptionalFeature } from "~/src/modules/_core/types/optional-feature"
+import { optionalFeatureZodSchemas } from "~/src/modules/_core/zod/optional-feature"
 
 const STEP_SEPARATOR = " && "
 const STEPS = /(?<!\s)\s*&&\s*/u
@@ -13,27 +13,9 @@ const RUN = "run"
 const FLAG = "-"
 const JSON_INDENT = 2
 
-const manifestSchema = zod.record(zod.string(), zod.unknown())
-const scriptsSchema = zod.record(zod.string(), zod.string()).default({})
-
-export interface ScriptReferences {
-  readonly files: readonly string[]
-  readonly runs: readonly string[]
-}
-
-export interface ScriptProblem {
-  readonly name: string
-  readonly reason: string
-}
-
-export interface ScriptsPrune {
+interface ScriptsPrune {
   readonly deleted: ReadonlySet<string>
   readonly directory: string
-  readonly source: string
-}
-
-export interface PrunedScripts {
-  readonly problems: readonly ScriptProblem[]
   readonly source: string
 }
 
@@ -45,17 +27,23 @@ interface ScriptSteps {
 }
 
 export const scriptsOf = (source: string): Record<string, string> =>
-  scriptsSchema.parse(manifestSchema.parse(JSON.parse(source))["scripts"])
+  optionalFeatureZodSchemas.scripts.parse(optionalFeatureZodSchemas.manifest.parse(JSON.parse(source))["scripts"])
 
 export const stepsOf = (command: string): string[] => command.split(STEPS)
 
 const scriptRun = (words: readonly string[]): string[] => {
-  const [runner, command, script = ""] = words.filter((word) => !word.startsWith(FLAG))
+  const [runner, command, script] = words.filter((word) => !word.startsWith(FLAG))
 
-  return runner === PACKAGE_MANAGER && command === RUN && script !== "" ? [script] : []
+  return runner === PACKAGE_MANAGER && command === RUN && script ? [script] : []
 }
 
-export const referencesOf = ({ directory, step }: { readonly directory: string; readonly step: string }): ScriptReferences => {
+export const referencesOf = ({
+  directory,
+  step,
+}: {
+  readonly directory: string
+  readonly step: string
+}): OptionalFeature["scriptReferences"] => {
   const words = step.trim().split(WORDS)
 
   return { files: words.map((word) => posix.join(directory, word.replace(ASSIGNMENT, ""))), runs: scriptRun(words) }
@@ -89,8 +77,8 @@ const settle = ({
   return emptied.length > removed.size ? settle({ omit: { deleted, directory }, removed: new Set(emptied), scripts }) : results
 }
 
-export const pruneScripts = ({ deleted, directory, source }: ScriptsPrune): PrunedScripts => {
-  const manifest = manifestSchema.parse(JSON.parse(source))
+export const pruneScripts = ({ deleted, directory, source }: ScriptsPrune) => {
+  const manifest = optionalFeatureZodSchemas.manifest.parse(JSON.parse(source))
   const results = settle({ omit: { deleted, directory }, removed: new Set(), scripts: scriptsOf(source) })
   const scripts = Object.fromEntries(
     results.filter(({ kept }) => kept.length > 0).map(({ kept, name }) => [name, kept.join(STEP_SEPARATOR)]),

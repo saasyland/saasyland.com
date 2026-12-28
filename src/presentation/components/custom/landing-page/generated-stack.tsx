@@ -1,9 +1,13 @@
 import type { JSX, ReactNode } from "react"
 
 import { CHOICE } from "@saasyland/stack"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
-import { CLI_TEMPLATE_SUPPORT } from "~/src/data/cli"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { CLI } from "~/src/modules/_core/constants/cli"
+
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { docsPageLink } from "~/src/lib/docs/docs-link"
 
@@ -27,14 +31,14 @@ const STACK_TAGS = {
 export const GeneratedStack = (): JSX.Element => {
   const t = useTranslations("pages.landing.cli")
   const stack = useTranslations("stack")
-  const format = useFormatter()
+  const format = useFormat()
 
   const values = Object.fromEntries(
     GENERATED_STACK.map((choice) => [
       choice,
       format.list(
-        CLI_TEMPLATE_SUPPORT.choices[choice].map((option) => stack(`${choice}.options.${option}`)),
-        { type: "disjunction" },
+        CLI.TEMPLATE_SUPPORT.choices[choice].map((option) => stack(`${choice}.options.${option}`)),
+        I18N.FORMATS.list.disjunction,
       ),
     ]),
   )

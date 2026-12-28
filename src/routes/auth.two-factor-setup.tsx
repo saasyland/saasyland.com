@@ -5,18 +5,15 @@ import { ShieldCheck } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { requireStaffTwoFactorSetup } from "~/src/integrations/better-auth/auth.routes"
-import { authSearchSchema } from "~/src/integrations/better-auth/auth.zod"
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
 
-import { pageHead } from "~/src/lib/seo/seo"
+import { pageHead } from "~/src/lib/seo/page-head"
 
 import { StaffTwoFactorSetup } from "~/src/presentation/components/custom/auth/staff-two-factor-setup"
 import { TwoFactorSetupPending } from "~/src/presentation/components/custom/auth/two-factor-setup-pending"
-
-import { ROUTES } from "~/src/routes"
 
 const TwoFactorSetupPage = (): JSX.Element => {
   const t = useTranslations("pages.auth.two-factor-setup")
@@ -36,25 +33,16 @@ const TwoFactorSetupPage = (): JSX.Element => {
   )
 }
 
-const NAMESPACE = "pages.auth.two-factor-setup"
-
 export const Route = createFileRoute("/auth/two-factor-setup")({
-  validateSearch: authSearchSchema,
+  validateSearch: authZodSchemas.authSearch,
   beforeLoad: requireStaffTwoFactorSetup,
   component: TwoFactorSetupPage,
 
   loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      context.queryClient.query({ ...listAccountsQuery, staleTime: "static" }),
-    ])
-
-    return { locale, metadata }
+    await context.queryClient.query({ ...listAccountsQuery, staleTime: "static" })
   },
 
-  head: pageHead(ROUTES.AUTH.TWO_FACTOR_SETUP),
+  head: pageHead,
   pendingComponent: TwoFactorSetupPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespace: NAMESPACES.PAGES.AUTH.TWO_FACTOR_SETUP },
 })

@@ -4,12 +4,13 @@ import { IntlProvider } from "use-intl/react"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { LICENSE_STATUS, LICENSE_TIER, LICENSE_TIERS } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 
-import { renderWithRouter } from "~/src/lib/testing/lib/render"
+import { renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/account-deletion-consequences"
 import { LicenseDeletionNotice } from "~/src/presentation/components/custom/settings/license-deletion-notice"
@@ -20,7 +21,7 @@ import { ROUTES } from "~/src/routes"
 
 type CurrentLicense = Omit<License["select"], "key">
 
-const messages = getTestMessages("en-US")
+const messages = getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)
 const PURCHASED_AT = new Date("2026-11-13T10:00:00Z")
 const PLAIN_TAGS = { strong: (chunks: string) => chunks, withdrawal: (chunks: string) => chunks }
 const MARKED_TAGS = {
@@ -45,8 +46,8 @@ const license = (fields: Partial<CurrentLicense> = {}): CurrentLicense => ({
   polarLicenseKeyId: "polar-license-1",
   polarOrderId: "order-1",
   purchaseCreatedAt: PURCHASED_AT,
-  status: LICENSE_STATUS.ACTIVE,
-  tier: LICENSE_TIER.COMPLETE,
+  status: LICENSE.STATUS.ACTIVE,
+  tier: LICENSE.TIER.COMPLETE,
   updatedAt: PURCHASED_AT,
   userId: "user-1",
   withdrawalConsentAt: null,
@@ -60,7 +61,7 @@ const renderNotice = (owned: CurrentLicense | undefined) => {
   return renderWithRouter({
     queryClient,
     ui: (
-      <IntlProvider locale="en-US" messages={messages} timeZone="UTC">
+      <IntlProvider locale={I18N.SUPPORTED_LOCALE.EN_US} messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
         <ul>
           <LicenseDeletionNotice />
         </ul>
@@ -70,7 +71,7 @@ const renderNotice = (owned: CurrentLicense | undefined) => {
 }
 
 describe("licence deletion notice", () => {
-  it.each(LICENSE_TIERS)("warns that the active %s licence ends with the account and links the withdrawal", (tier) => {
+  it.each(LICENSE.TIERS)("warns that the active %s licence ends with the account and links the withdrawal", (tier) => {
     renderNotice(license({ tier }))
     const tierName = pricingMessages.tiers[tier].name
 
@@ -82,8 +83,8 @@ describe("licence deletion notice", () => {
   })
 
   it.each([
-    { owned: license({ status: LICENSE_STATUS.REVOKED }), state: LICENSE_STATUS.REVOKED },
-    { owned: license({ status: LICENSE_STATUS.REFUNDED }), state: LICENSE_STATUS.REFUNDED },
+    { owned: license({ status: LICENSE.STATUS.REVOKED }), state: LICENSE.STATUS.REVOKED },
+    { owned: license({ status: LICENSE.STATUS.REFUNDED }), state: LICENSE.STATUS.REFUNDED },
     { owned: undefined, state: "absent" },
   ])("says nothing when the licence is $state", ({ owned }) => {
     renderNotice(owned)

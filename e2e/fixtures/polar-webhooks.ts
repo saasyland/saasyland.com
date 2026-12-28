@@ -1,16 +1,12 @@
 import type { APIRequestContext, APIResponse } from "@playwright/test"
-import * as zod from "zod"
 
+import type { E2e } from "~/e2e/e2e.types"
 import { expect } from "~/e2e/fixtures/test"
 import { ROUTES } from "~/src/routes"
 
-export const signedWebhookSchema = zod.object({ body: zod.string(), headers: zod.record(zod.string(), zod.string()) })
-
-export type SignedWebhook = zod.infer<typeof signedWebhookSchema>
-
 interface Delivery {
   readonly request: APIRequestContext
-  readonly signedWebhook: SignedWebhook
+  readonly signedWebhook: E2e["signedWebhook"]
 }
 
 export const deliverWebhook = ({ request, signedWebhook: { body, headers } }: Delivery): Promise<APIResponse> =>

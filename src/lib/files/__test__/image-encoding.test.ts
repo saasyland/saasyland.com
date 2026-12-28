@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
 import { encodeContainedImage, encodeImages } from "~/src/lib/files/image-encoding"
 import { stubImageEncoding } from "~/src/lib/testing/mocks/canvas"
@@ -13,11 +13,7 @@ const SIZES = [
 
 const encode = () => encodeImages({ fallbackType: JPEG, file: new Blob(["source"]), preferredType: WEBP, quality: 0.8, sizes: SIZES })
 
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
-
-describe("encodeImages", () => {
+describe(encodeImages, () => {
   it("crops the image to fill each size from its centre and encodes it in the preferred type", async () => {
     const { bitmap, drawings } = stubImageEncoding()
 
@@ -55,7 +51,7 @@ const PNG = "image/png"
 const contain = (maxSide: number) =>
   encodeContainedImage({ fallbackType: PNG, file: new Blob(["source"]), maxSide, preferredType: WEBP, quality: 0.9 })
 
-describe("encodeContainedImage", () => {
+describe(encodeContainedImage, () => {
   it("scales the whole image down to fit the longest side, keeping its proportions", async () => {
     const { bitmap, drawings } = stubImageEncoding()
 

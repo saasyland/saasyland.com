@@ -5,7 +5,7 @@ metaTitle: "Siatka danych: jedyna tabela w panelu"
 metaDescription: "Tabela panelu administracyjnego: wyszukiwanie, filtry kolumn, sortowanie, zapisywany układ, zaznaczanie, przeciąganie wierszy, menu akcji i eksport CSV."
 ---
 
-`DataGrid` (`src/presentation/components/custom/data-grid/data-grid.tsx`) to komponent tabeli. Buduje instancję TanStack Table z funkcji w `src/integrations/tanstack-table/table.features.ts` i renderuje ją komponentami tabeli shadcn oraz kontrolkami React Aria. Strona przekazuje mu swoje kolumny oraz albo swoje wiersze, albo zapytanie; cała reszta, od paska narzędzi po pasek paginacji, znajduje się w nim. Jego części są w tym samym folderze, po jednym komponencie na plik; stan trzyma `useDataGrid` (`src/hooks/use-data-grid.ts`) razem z hookami, które wywołuje, a typy są w `src/integrations/tanstack-table/table.types.ts`. Jego części odczytują tabelę i własne wartości siatki z kontekstu tabeli, jak opisuje [TanStack Table](/docs/integrations/tanstack-table#table-context).
+`DataGrid` (`src/presentation/components/custom/data-grid/data-grid.tsx`) to komponent tabeli. Buduje instancję TanStack Table z funkcji w `src/integrations/tanstack-table/table.features.ts` i renderuje ją komponentami tabeli shadcn oraz kontrolkami React Aria. Strona przekazuje mu swoje kolumny oraz albo swoje wiersze, albo zapytanie; cała reszta, od paska narzędzi po pasek paginacji, znajduje się w nim. Jego części są w tym samym folderze, po jednym komponencie na plik; stan trzyma `useDataGrid` (`src/hooks/data-grid/use-data-grid.ts`) razem z hookami, które wywołuje, a typy są w `src/integrations/tanstack-table/table.types.ts`. Jego części odczytują tabelę i własne wartości siatki z kontekstu tabeli, jak opisuje [TanStack Table](/docs/integrations/tanstack-table#table-context).
 
 ```tsx title="src/routes/admin.orders.index.tsx"
 const OrdersPage = (): JSX.Element => {
@@ -60,8 +60,8 @@ Zestaw kolumn to hook w `custom/<feature>/<entity>-columns.tsx`, na przykład `u
             export: ({ status }) => t(`pages.admin.orders.status.${status}`),
 
             filter: {
-              kind: DATA_GRID_FILTER.MULTI_SELECT,
-              options: ORDER_STATUSES.map((value) => ({ label: t(`pages.admin.orders.status.${value}`), value })),
+              kind: TABLE.FILTER.MULTI_SELECT,
+              options: ORDER.STATUSES.map((value) => ({ label: t(`pages.admin.orders.status.${value}`), value })),
             },
           },
           size: ORDER_COLUMN_SIZES.status,
@@ -100,20 +100,20 @@ Dni są zamieniane na znaczniki czasu w strefie czasowej administratora, od pocz
 Z `query` siatka stronicuje, sortuje, wyszukuje i filtruje na serwerze. Wywołuje `query` z:
 
 ```ts title="src/integrations/tanstack-table/table.types.ts"
-export interface DataGridRequest {
-  readonly filters: Readonly<Record<string, unknown>>
-  readonly pageIndex: number
-  readonly pageSize: number
-  readonly search: string
-  readonly sorting: SortingState
-}
+  request: {
+    readonly filters: Readonly<Record<string, unknown>>
+    readonly pageIndex: number
+    readonly pageSize: number
+    readonly search?: string
+    readonly sorting: SortingState
+  }
 ```
 
 `filters` zawiera id każdej filtrowanej kolumny z jej wartością. Trasa sprawdza żądanie schematem Zod modułu, zanim dotrze ono do funkcji serwerowej, tak jak `/admin/orders` robi to przez `orderZodSchemas.getOrders.parse(request)`. Dopóki nie dotrze pierwsza strona, siatka pokazuje szkielety wierszy; gdy ładuje się kolejna strona, zostawia poprzednie wiersze przygaszone, oznacza tabelę jako zajętą i wyłącza przechodzenie między stronami. Błędy zapytania trafiają do error boundary trasy.
 
 ## Układ
 
-Administrator zmienia układ siatki, a przeglądarka zapisuje go w jednym pliku cookie na siatkę, nazwanym od `id` siatki (`src/integrations/tanstack-table/table.preferences.ts`): które kolumny są widoczne, ich kolejność, które są przypięte, ich szerokości, gęstość wierszy i rozmiar strony. Serwer odczytuje ten plik cookie, więc już pierwsze renderowanie pokazuje zapisany układ, a hydratacja niczego nie zmienia. Trasa, której siatka stronicuje na serwerze, wczytuje z góry pierwszą stronę z `dataGridPageSize(id)`, tak jak `/admin/courses`, więc przeglądarka nie prosi ponownie o wiersze po załadowaniu strony. Wyszukiwanie, filtry, sortowanie i zaznaczenie nie są zapisywane. Przywróć układ przywraca wartości domyślne i usuwa plik cookie. Układ, którego wartość w pliku cookie przekroczyłaby `DATA_GRID_COOKIE.MAX_VALUE_LENGTH` znaków albo którego przeglądarka nie chce zapisać, zostaje zachowany tylko do końca wizyty.
+Administrator zmienia układ siatki, a przeglądarka zapisuje go w jednym pliku cookie na siatkę, nazwanym od `id` siatki (`src/integrations/tanstack-table/table.preferences.ts`): które kolumny są widoczne, ich kolejność, które są przypięte, ich szerokości, gęstość wierszy i rozmiar strony. Serwer odczytuje ten plik cookie, więc już pierwsze renderowanie pokazuje zapisany układ, a hydratacja niczego nie zmienia. Trasa, której siatka stronicuje na serwerze, wczytuje z góry pierwszą stronę z `dataGridPageSize(id)`, tak jak `/admin/courses`, więc przeglądarka nie prosi ponownie o wiersze po załadowaniu strony. Wyszukiwanie, filtry, sortowanie i zaznaczenie nie są zapisywane. Przywróć układ przywraca wartości domyślne i usuwa plik cookie. Układ, którego wartość w pliku cookie przekroczyłaby `TABLE.COOKIE.MAX_VALUE_LENGTH` znaków albo którego przeglądarka nie chce zapisać, zostaje zachowany tylko do końca wizyty.
 
 - **Menu Kolumny.** Pokazuje i ukrywa każdą kolumnę, którą można ukryć.
 - **Menu kolumny.** Przycisk ⋮ każdego nagłówka sortuje rosnąco lub malejąco, czyści sortowanie, przypina kolumnę do lewej lub prawej, odpina ją, przesuwa ją o jedno miejsce w lewo lub w prawo w obrębie jej strony i ją ukrywa.
@@ -121,13 +121,13 @@ Administrator zmienia układ siatki, a przeglądarka zapisuje go w jednym pliku 
 - **Zmiana szerokości.** Krawędź nagłówka można przeciągnąć, aby zmienić szerokość; jest to też separator, który klawisze strzałek poszerzają lub zwężają, a dwuklik przywraca początkową szerokość. Kolumna podąża za kursorem podczas przeciągania, a plik cookie jest zapisywany raz, gdy przeciąganie się kończy.
 - **Sortowanie.** Naciśnięcie nagłówka sortuje według niego; z Shiftem dodaje kolumnę do sortowania, maksymalnie <RepositoryFact name="dataGridMaxSortedColumns" /> kolumn, ponumerowanych w nagłówku.
 - **Gęstość.** Przestronne lub zwarte wiersze.
-- **Rozmiar strony.** <RepositoryFact name="dataGridPageSizes" /> wierszy na stronę. Siatka zaczyna od `DEFAULT_PAGE_SIZE`, czyli <RepositoryFact name="defaultPageSize" />, dopóki administrator nie wybierze rozmiaru, który siatka zapamiętuje.
+- **Rozmiar strony.** <RepositoryFact name="dataGridPageSizes" /> wierszy na stronę. Siatka zaczyna od `PAGINATION.PAGE_SIZE.DEFAULT`, czyli <RepositoryFact name="defaultPageSize" />, dopóki administrator nie wybierze rozmiaru, który siatka zapamiętuje.
 
 Siatka to jedna karta: na górze pasek narzędzi, pod nim tabela, a na dole pasek paginacji, oddzielone cienkimi liniami. Pasek narzędzi ma dwa wiersze: w pierwszym wyszukiwanie i ustawienia widoku, w drugim, pod nimi, przycisk Filtruj i chipy aktywnych filtrów. Wszystkie kontrolki paska narzędzi i chipy filtrów mają tę samą wysokość. Nagłówki zaczynają się wielką literą tylko w pierwszym słowie, mają rozmiar metadanych i przygaszone tło, komórki mają rozmiar zwykłego tekstu, a ostatnia kolumna z danymi zajmuje całą pozostałą szerokość, podczas gdy kolumna akcji zachowuje własną. Na każdej liście w siatce opcja pod kursorem jest podświetlona tak samo jak ta, na której jest fokus klawiatury. Pole wyszukiwania zajmuje wolne miejsce na pasku narzędzi, więc jego tekst zastępczy nigdy nie jest ucięty. Nagłówek dłuższy niż jego kolumna przechodzi do drugiej linii między słowami i nigdy nie dzieli słowa: początkowa szerokość każdej kolumny mieści jej zawartość oraz nagłówek w najwyżej dwóch liniach razem ze strzałkami sortowania i menu kolumny w każdym języku, a `e2e/specs/text-layout.spec.ts` nie przechodzi, gdy etykieta nagłówka wychodzi poza komórkę albo potrzebuje trzeciej linii w którejkolwiek siatce panelu administracyjnego. W siatce węższej niż 64rem przyciski Kolumny, Eksportuj CSV i Przywróć układ pokazują tylko ikony, dzięki czemu wyszukiwanie ma więcej miejsca.
 
 Wiersz nagłówka pozostaje widoczny, gdy wiersze przewijają się wewnątrz siatki, a przypięte kolumny pozostają widoczne, gdy siatka przewija się w poziomie, o ile zostawiają pozostałym kolumnom co najmniej <RepositoryFact name="dataGridMinScrollWidth" /> pikseli. W węższej siatce, na przykład na telefonie, przewijają się wszystkie kolumny, więc przypięte nigdy nie zasłaniają reszty; decyduje o tym zapytanie kontenera, które `DataGridTable` zapisuje obok tabeli na podstawie szerokości własnych kolumn (`pinningMinWidth` w `src/integrations/tanstack-table/table.pinning.ts`), więc już HTML z serwera pokazuje kolumny tam, gdzie zostają po hydratacji, a `e2e/specs/text-layout.spec.ts` nie przechodzi, gdy siatka panelu administracyjnego zostawia na telefonie mniej miejsca przewijanym kolumnom. Cień po stronie, po której część kolumn jest jeszcze poza widokiem, oraz na krawędzi przypiętych kolumn, gdy inne przesuwają się pod nimi, pokazuje, że siatkę można przewijać (`.grid-scroller` w `globals.css`).
 
-Kolumna akcji wiersza ma <RepositoryFact name="dataGridActionsSize" /> pikseli szerokości i mieści jeden przycisk ⋯, `RowMenu` (`src/presentation/components/custom/data-grid/row-menu.tsx`), który otwiera akcje wiersza w menu: najpierw te używane na co dzień, a po separatorze destrukcyjne, które proszą o potwierdzenie w oknie dialogowym. Tym przyciskiem kończą się wiersze każdej siatki w panelu administracyjnym i każdej listy, w której można zmieniać kolejność, na przykład programu kursu – nigdy rzędem ikon. Kolumna nie ma menu w nagłówku: nie można jej sortować, ukryć, przesunąć ani zmienić jej szerokości, nie trafia do pliku CSV i zawsze zostaje ostatnia po prawej. Akcje to kolumna jak każda inna: ostatnia w `<entity>-columns.tsx`, z `ACTIONS_COLUMN_ID` jako `id` i komórką `cell: ({ row }) => <UserActions user={row.original} />`. Siatka dodaje jej nagłówek i szerokość, przypina ją do prawej i pomija ją w menu oraz w pliku CSV.
+Kolumna akcji wiersza ma <RepositoryFact name="dataGridActionsSize" /> pikseli szerokości i mieści jeden przycisk ⋯, `RowMenu` (`src/presentation/components/custom/data-grid/row-menu.tsx`), który otwiera akcje wiersza w menu: najpierw te używane na co dzień, a po separatorze destrukcyjne, które proszą o potwierdzenie w oknie dialogowym. Tym przyciskiem kończą się wiersze każdej siatki w panelu administracyjnym i każdej listy, w której można zmieniać kolejność, na przykład programu kursu – nigdy rzędem ikon. Kolumna nie ma menu w nagłówku: nie można jej sortować, ukryć, przesunąć ani zmienić jej szerokości, nie trafia do pliku CSV i zawsze zostaje ostatnia po prawej. Akcje to kolumna jak każda inna: ostatnia w `<entity>-columns.tsx`, z `TABLE.ACTIONS_COLUMN_ID` jako `id` i komórką `cell: ({ row }) => <UserActions user={row.original} />`. Siatka dodaje jej nagłówek i szerokość, przypina ją do prawej i pomija ją w menu oraz w pliku CSV.
 
 ## Kolejność wierszy [#row-order]
 
@@ -159,7 +159,7 @@ Własne teksty siatki są w `messages/<locale>/components.custom.data-grid.json`
 
 ## Testy
 
-`src/presentation/components/custom/data-grid/__test__/` testuje siatkę z danymi w pamięci (`data-grid.component.test.tsx`), jej filtry (`data-grid-filter.component.test.tsx`), jej układ (`data-grid-layout.component.test.tsx`) i tryb serwerowy (`data-grid-query.component.test.tsx`), łącznie z kolejnością wierszy. `e2e/specs/admin-orders.spec.ts` używa jej na `/admin/orders` w przeglądarce, a `e2e/specs/course-catalogue.spec.ts` zmienia kolejność kursów, zaznacza je i usuwa na `/admin/courses`.
+`src/presentation/components/custom/data-grid/__test__/` testuje siatkę z danymi w pamięci (`data-grid.component.test.tsx`), jej filtry (`data-grid-filter.component.test.tsx`), jej układ (`data-grid-layout.component.test.tsx`), jej szkielet (`data-grid-pending.component.test.tsx`) i tryb serwerowy (`data-grid-query.component.test.tsx`), łącznie z kolejnością wierszy. `e2e/specs/admin-orders.spec.ts` używa jej na `/admin/orders` w przeglądarce, a `e2e/specs/course-catalogue.spec.ts` zmienia kolejność kursów, zaznacza je i usuwa na `/admin/courses`.
 
 ## Powiązane strony
 

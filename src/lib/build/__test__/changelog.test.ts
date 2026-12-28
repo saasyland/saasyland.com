@@ -1,33 +1,36 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { CHANGELOG_DIRECTORY, ENTRY_KEY, ENTRY_ORIGIN } from "~/src/integrations/fumadocs/fumadocs.constants"
-import { GITHUB_MAIN_BRANCH } from "~/src/integrations/github/github.constants"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { FUMADOCS } from "~/src/integrations/fumadocs/fumadocs.constants"
+import { GITHUB } from "~/src/integrations/github/github.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import type { Changelog } from "~/src/modules/_core/types/changelog"
+import type { Testing } from "~/src/modules/_core/types/testing"
 
 import {
-  type Changelog,
   joinEntries,
   originOf,
   pullRequestOf,
   readChangelog,
+  readMerges,
   releaseNotes,
   unreleasedEntryProblems,
 } from "~/src/lib/build/changelog"
-import { type GitRepository, createGitRepository } from "~/src/lib/testing/lib/git-repository"
+import { createGitRepository } from "~/src/lib/testing/lib/git-repository"
 
 const COMMIT_HASH = "0b9a1b9865859643bedbbb41c3f26b3ff6a1eede"
-const TRANSLATED_LOCALE = "de-DE"
-const MAIN_REF = `refs/heads/${GITHUB_MAIN_BRANCH}`
+const TRANSLATED_LOCALE = I18N.SUPPORTED_LOCALE.DE_DE
+const MAIN_REF = `refs/heads/${GITHUB.MAIN_BRANCH}`
 const PULL_REQUEST_REF = "refs/pull/220/merge"
-const MERGE_GROUP_REF = `refs/heads/gh-readonly-queue/${GITHUB_MAIN_BRANCH}/pr-221-${COMMIT_HASH}`
+const MERGE_GROUP_REF = `refs/heads/gh-readonly-queue/${GITHUB.MAIN_BRANCH}/pr-221-${COMMIT_HASH}`
 
 const entry = (key: string) => ({ key, source: `- Change ${key}.\n` })
 
-const merged = ({ key, release = "" }: { readonly key: string; readonly release?: string }) => ({ ...entry(key), release })
+const merged = ({ key, release }: { readonly key: string; readonly release?: string }) => ({ ...entry(key), release })
 
-const writeEntries = ({ keys, repository }: { readonly keys: readonly string[]; readonly repository: GitRepository }): void => {
+const writeEntries = ({ keys, repository }: { readonly keys: readonly string[]; readonly repository: Testing["gitRepository"] }): void => {
   for (const key of keys) {
-    repository.writeFile({ file: `${CHANGELOG_DIRECTORY}/${key}.${I18N.DEFAULT_LOCALE}.mdx`, source: entry(key).source })
+    repository.writeFile({ file: `${FUMADOCS.CHANGELOG.DIRECTORY}/${key}.${I18N.DEFAULT_LOCALE}.mdx`, source: entry(key).source })
   }
 }
 
@@ -36,10 +39,10 @@ const MERGE_QUEUE_RULE = "in the merge queue, whose branch already holds the squ
 const problemOf = ({ key, rule }: { readonly key: string; readonly rule: string }): string =>
   `content/changelog/${key}.<locale>.mdx matches no commit on main, so the changelog would list it as unreleased; ${rule}. Delete the entry of a pull request that was closed without merging.`
 
-const readEnglish = ({ repository, ...release }: { readonly repository: GitRepository; readonly upcomingRelease?: string }) =>
-  readChangelog({ cwd: repository.path, locale: I18N.DEFAULT_LOCALE, ...release })
+const readEnglish = ({ repository, ...release }: { readonly repository: Testing["gitRepository"]; readonly upcomingRelease?: string }) =>
+  readChangelog({ cwd: repository.path, locale: I18N.DEFAULT_LOCALE, merges: readMerges({ cwd: repository.path, ...release }) })
 
-const repositoryWithReleases = (): GitRepository => {
+const repositoryWithReleases = (): Testing["gitRepository"] => {
   const repository = createGitRepository()
 
   repository.commit({ committedAt: "2026-11-13T10:00:00Z", subject: "✨ feat(courses): add courses (#10)" })
@@ -55,7 +58,7 @@ const repositoryWithReleases = (): GitRepository => {
   return repository
 }
 
-describe("readChangelog", () => {
+describe(readChangelog, () => {
   it("dates an entry that no release shipped by the UTC day its pull request's squash commit or its own commit reached main, newest first", async () => {
     const repository = createGitRepository()
 
@@ -109,11 +112,11 @@ describe("readChangelog", () => {
     const repository = createGitRepository()
 
     repository.commit({ committedAt: "2026-11-13T15:19:27Z", subject: "✨ feat(courses): add courses (#10)" })
-    repository.writeFile({ file: `${CHANGELOG_DIRECTORY}/10.${I18N.DEFAULT_LOCALE}.mdx`, source: "- Courses.\n" })
-    repository.writeFile({ file: `${CHANGELOG_DIRECTORY}/10.${TRANSLATED_LOCALE}.mdx`, source: "- Kurse.\n" })
+    repository.writeFile({ file: `${FUMADOCS.CHANGELOG.DIRECTORY}/10.${I18N.DEFAULT_LOCALE}.mdx`, source: "- Courses.\n" })
+    repository.writeFile({ file: `${FUMADOCS.CHANGELOG.DIRECTORY}/10.${TRANSLATED_LOCALE}.mdx`, source: "- Kurse.\n" })
 
     await expect(readChangelog({ cwd: repository.path, locale: TRANSLATED_LOCALE })).resolves.toStrictEqual({
-      days: [{ date: "2026-11-13", entries: [{ key: "10", release: "", source: "- Kurse.\n" }] }],
+      days: [{ date: "2026-11-13", entries: [{ key: "10", release: undefined, source: "- Kurse.\n" }] }],
       unreleased: [],
     })
   })
@@ -190,7 +193,7 @@ describe("readChangelog", () => {
   })
 })
 
-describe("joinEntries", () => {
+describe(joinEntries, () => {
   it("joins the entries into one Markdown list and ends every item with its entry's reference", () => {
     expect(
       joinEntries({ entries: [entry("12"), { key: "11", source: "- First.\n\n- Second.\n\n" }], reference: ({ key }) => `(#${key})` }),
@@ -198,24 +201,24 @@ describe("joinEntries", () => {
   })
 })
 
-describe("originOf", () => {
+describe(originOf, () => {
   it.each([
-    { key: "1", origin: ENTRY_ORIGIN.PULL_REQUEST },
-    { key: "257", origin: ENTRY_ORIGIN.PULL_REQUEST },
-    { key: COMMIT_HASH, origin: ENTRY_ORIGIN.COMMIT },
+    { key: "1", origin: FUMADOCS.ENTRY_ORIGIN.PULL_REQUEST },
+    { key: "257", origin: FUMADOCS.ENTRY_ORIGIN.PULL_REQUEST },
+    { key: COMMIT_HASH, origin: FUMADOCS.ENTRY_ORIGIN.COMMIT },
   ])("finds that entry $key came from a $origin", ({ key, origin }) => {
     expect(originOf(key)).toBe(origin)
   })
 })
 
-describe("unreleasedEntryProblems", () => {
-  const changelog: Changelog = {
+describe(unreleasedEntryProblems, () => {
+  const changelog: Changelog["contents"] = {
     days: [{ date: "2026-11-20", entries: [merged({ key: "218" })] }],
     unreleased: [entry("220"), entry("219")],
   }
 
   it("fails a pull request into main whose changelog lists another entry as unreleased, as #220 listed the closed #219", () => {
-    expect(unreleasedEntryProblems({ changelog, run: { baseRef: GITHUB_MAIN_BRANCH, ref: PULL_REQUEST_REF } })).toStrictEqual([
+    expect(unreleasedEntryProblems({ changelog, run: { baseRef: GITHUB.MAIN_BRANCH, ref: PULL_REQUEST_REF } })).toStrictEqual([
       problemOf({ key: "219", rule: "in pull request #220, only its own entry may wait for the merge" }),
     ])
   })
@@ -224,7 +227,7 @@ describe("unreleasedEntryProblems", () => {
     expect(
       unreleasedEntryProblems({
         changelog: { ...changelog, unreleased: [entry("220")] },
-        run: { baseRef: GITHUB_MAIN_BRANCH, ref: PULL_REQUEST_REF },
+        run: { baseRef: GITHUB.MAIN_BRANCH, ref: PULL_REQUEST_REF },
       }),
     ).toStrictEqual([])
   })
@@ -265,17 +268,17 @@ describe("unreleasedEntryProblems", () => {
   })
 })
 
-describe("ENTRY_KEY", () => {
+describe("FUMADOCS.ENTRY_KEY", () => {
   it.each(["1", "202", COMMIT_HASH])("accepts %s, a pull request number or a full commit hash", (key) => {
-    expect(ENTRY_KEY.test(key)).toBe(true)
+    expect(FUMADOCS.ENTRY_KEY.test(key)).toBe(true)
   })
 
   it.each(["0", "0202", "pr-202", COMMIT_HASH.slice(0, 9), COMMIT_HASH.toUpperCase(), "2026-11-16-courses"])("rejects %s", (key) => {
-    expect(ENTRY_KEY.test(key)).toBe(false)
+    expect(FUMADOCS.ENTRY_KEY.test(key)).toBe(false)
   })
 })
 
-describe("pullRequestOf", () => {
+describe(pullRequestOf, () => {
   it("reads the number of the pull request a workflow runs for", () => {
     expect(pullRequestOf("refs/pull/202/merge")).toBe("202")
   })
@@ -298,7 +301,7 @@ const EARLIER_COMMIT = "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b"
 
 const CHANGELOG_LINK = "See the [changelog](https://saasyland.com/docs/project/changelog)."
 
-const CHANGELOG: Changelog = {
+const CHANGELOG: Changelog["contents"] = {
   days: [
     {
       date: "2026-11-14",
@@ -316,14 +319,14 @@ const CHANGELOG: Changelog = {
       date: "2026-11-13",
       entries: [
         { key: "120", release: "v2026.11.14", source: "- Courses.\n" },
-        { key: EARLIER_COMMIT, release: "", source: "- Payments.\n" },
+        { key: EARLIER_COMMIT, release: undefined, source: "- Payments.\n" },
       ],
     },
   ],
   unreleased: [{ key: "152", source: "- Changelog entries.\n" }],
 }
 
-describe("releaseNotes", () => {
+describe(releaseNotes, () => {
   it("gives a release the entries it shipped, newest first and across days, with absolute site links and every bullet ending with the pull request it came from", () => {
     expect(releaseNotes({ changelog: CHANGELOG, tag: "v2026.11.14" })).toBe(
       [
@@ -349,10 +352,10 @@ describe("releaseNotes", () => {
     repository.commit({ committedAt: "2026-11-14T11:00:00Z", subject: "🚀 perf(worker): load less (#12)" })
 
     for (const key of ["10", "11", "12"]) {
-      repository.writeFile({ file: `${CHANGELOG_DIRECTORY}/${key}.${I18N.DEFAULT_LOCALE}.mdx`, source: `- Change ${key}.\n` })
+      repository.writeFile({ file: `${FUMADOCS.CHANGELOG.DIRECTORY}/${key}.${I18N.DEFAULT_LOCALE}.mdx`, source: `- Change ${key}.\n` })
     }
 
-    const changelog = await readChangelog({ cwd: repository.path, locale: I18N.DEFAULT_LOCALE, upcomingRelease: "v2026.11.14.2" })
+    const changelog = await readEnglish({ repository, upcomingRelease: "v2026.11.14.2" })
 
     expect(releaseNotes({ changelog, tag: "v2026.11.14.2" })).toBe("- Change 12. (#12)\n- Change 11. (#11)")
     expect(releaseNotes({ changelog, tag: "v2026.11.14" })).toBe("- Change 10. (#10)")
@@ -368,10 +371,10 @@ describe("releaseNotes", () => {
     repository.commit({ committedAt: "2026-11-21T10:00:02Z", subject: "📚 docs(ci): describe the merge queue (#13)" })
 
     for (const key of ["10", "11", "12", "13"]) {
-      repository.writeFile({ file: `${CHANGELOG_DIRECTORY}/${key}.${I18N.DEFAULT_LOCALE}.mdx`, source: `- Change ${key}.\n` })
+      repository.writeFile({ file: `${FUMADOCS.CHANGELOG.DIRECTORY}/${key}.${I18N.DEFAULT_LOCALE}.mdx`, source: `- Change ${key}.\n` })
     }
 
-    const changelog = await readChangelog({ cwd: repository.path, locale: I18N.DEFAULT_LOCALE, upcomingRelease: "v2026.11.21.2" })
+    const changelog = await readEnglish({ repository, upcomingRelease: "v2026.11.21.2" })
 
     expect(releaseNotes({ changelog, tag: "v2026.11.21.2" })).toBe("- Change 13. (#13)\n- Change 12. (#12)\n- Change 11. (#11)")
   })

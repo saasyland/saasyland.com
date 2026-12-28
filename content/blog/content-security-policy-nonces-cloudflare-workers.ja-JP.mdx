@@ -132,8 +132,8 @@ web.dev も同じルールをそれぞれ 1 行で示しています。「サー
 
 値は 1 つの定数にまとめてあるので、Worker、テスト、静的なヘッダーファイルは同じ文字列を読みます。
 
-```ts title="src/modules/_core/constants/api.ts"
-export const CONTENT_SECURITY_POLICY = {
+```ts title="src/modules/_core/constants/security.ts"
+const CONTENT_SECURITY_POLICY = {
   BASE_URI: "base-uri 'none'",
   FRAME_ANCESTORS: "frame-ancestors 'none'",
   OBJECT_SRC: "object-src 'none'",
@@ -146,11 +146,11 @@ export const CONTENT_SECURITY_POLICY = {
 ```ts title="src/integrations/cloudflare-workers/workers.content-security-policy.ts"
 export const documentPolicy = ({ frameSources, nonce }: { readonly frameSources: readonly string[]; readonly nonce: string }): string =>
   [
-    `script-src 'nonce-${nonce}' ${CONTENT_SECURITY_POLICY.SCRIPT_FALLBACKS}`,
+    `script-src 'nonce-${nonce}' ${SECURITY.CONTENT_SECURITY_POLICY.SCRIPT_FALLBACKS}`,
     `frame-src ${frameSources.join(" ")}`,
-    CONTENT_SECURITY_POLICY.OBJECT_SRC,
-    CONTENT_SECURITY_POLICY.BASE_URI,
-    CONTENT_SECURITY_POLICY.FRAME_ANCESTORS,
+    SECURITY.CONTENT_SECURITY_POLICY.OBJECT_SRC,
+    SECURITY.CONTENT_SECURITY_POLICY.BASE_URI,
+    SECURITY.CONTENT_SECURITY_POLICY.FRAME_ANCESTORS,
   ].join("; ")
 ```
 
@@ -174,7 +174,7 @@ nonce の強さは、その作り方で決まります。ルールは次のと�
 saasyland.com の nonce は、HTML レスポンスごとに `crypto.getRandomValues` から作る <RepositoryFact name="nonceHexCharacters" /> 文字の 16 進数で、<RepositoryFact name="nonceBytes" /> バイト、つまり <RepositoryFact name="nonceBits" /> ビットのランダムな値です。
 
 ```ts title="src/integrations/cloudflare-workers/workers.content-security-policy.ts"
-export const createNonce = (): string => randomHex(NONCE_LENGTH)
+export const createNonce = (): string => randomHex(SECURITY.NONCE_LENGTH)
 ```
 
 ## フレームワークに nonce を渡す
@@ -195,7 +195,7 @@ nonce を生成するのは、簡単なほうの作業です。ハイドレー�
 const render = async (request: Request): Promise<Response> => {
   const page = await findPrerenderedPage(request)
   if (isHtmlDocument(page) && !isReadRequest(request)) {
-    return emptyResponse({ headers: { Location: request.url }, status: HTTP_STATUS.SEE_OTHER })
+    return emptyResponse({ headers: { Location: request.url }, status: HTTP.STATUS.SEE_OTHER })
   }
 
   const nonce = createNonce()
@@ -206,7 +206,7 @@ const render = async (request: Request): Promise<Response> => {
   }
 
   const policy = documentPolicy({ frameSources: [polarCheckoutOrigin(env.POLAR_SERVER)], nonce })
-  response.headers.set(SECURITY_HEADER.CONTENT_SECURITY_POLICY, policy)
+  response.headers.set(SECURITY.HEADER.CONTENT_SECURITY_POLICY, policy)
 
   return response
 }
@@ -222,13 +222,14 @@ declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
     contentId?: string
     dark?: boolean
-    namespaces?: readonly string[]
+    namespace?: string
+    sharedNamespaces?: readonly string[]
     underHeader?: boolean
   }
 }
 ```
 
-`src/router.tsx` の `getRouter` は、`getGlobalStartContext()` が返すリクエストの Start のコンテキストの nonce を、`ssr` オプションでルーターに渡します。ブラウザーには Start のコンテキストがなく、ルーターは meta タグから値を見つけます。ドキュメントの中でルーターがレンダリングしない唯一のスクリプトは `root-document.tsx` のテーマスクリプトで、これも nonce を含む同じ `ssr` の props を受け取ります。そのため、ページが一瞬誤ったテーマで表示されることはなく、それを避けるためにポリシーを破ることもありません。`router.test.tsx` は、ルーターがレンダリングするリクエストの nonce を受け取ること、そしてリクエストの外では nonce を受け取らないことを確認します。
+`src/router.ts` の `getRouter` は、`getGlobalStartContext()` が返すリクエストの Start のコンテキストの nonce を、`ssr` オプションでルーターに渡します。ブラウザーには Start のコンテキストがなく、ルーターは meta タグから値を見つけます。ドキュメントの中でルーターがレンダリングしない唯一のスクリプトは `root-document.tsx` のテーマスクリプトで、これも nonce を含む同じ `ssr` の props を受け取ります。そのため、ページが一瞬誤ったテーマで表示されることはなく、それを避けるためにポリシーを破ることもありません。`router.test.tsx` は、ルーターがレンダリングするリクエストの nonce を受け取ること、そしてリクエストの外では nonce を受け取らないことを確認します。
 
 ## 静的なページとプリレンダリング済みのページ
 
@@ -246,14 +247,14 @@ saasyland.com の公開ページの大部分、つまりランディングペー
 export const withNonce = ({ nonce, page }: { readonly nonce: string; readonly page: Response }): Response => {
   const nonceElement = {
     element: (element: { setAttribute: (name: string, value: string) => unknown }): void => {
-      element.setAttribute(NONCE_ATTRIBUTE, nonce)
+      element.setAttribute(WORKERS.NONCE_ATTRIBUTE, nonce)
     },
   }
 
   return new HTMLRewriter()
-    .on(`script:not([type="${CONTENT_TYPE.LD_JSON}"])`, nonceElement)
+    .on(`script:not([type="${HTTP.CONTENT_TYPE.LD_JSON}"])`, nonceElement)
     .on('link[rel="modulepreload"]', nonceElement)
-    .on(`[${NONCE_ATTRIBUTE}]`, nonceElement)
+    .on(`[${WORKERS.NONCE_ATTRIBUTE}]`, nonceElement)
     .on('meta[property="csp-nonce"]', {
       element: (meta) => {
         meta.setAttribute("content", nonce)
@@ -309,16 +310,16 @@ HTML を CDN でキャッシュしなければならない場合、現実的な�
 `src/integrations/cloudflare-workers/workers.response-headers.ts` はすべての HTML レスポンスを private にし、静的ファイルなら残るはずの検証子を取り除きます。
 
 ```ts title="src/integrations/cloudflare-workers/workers.response-headers.ts"
-export const setDocumentHeaders = ({ headers, locale }: { readonly headers: Headers; readonly locale: SupportedLocale }): void => {
+export const setDocumentHeaders = ({ headers, locale }: { readonly headers: Headers; readonly locale: I18n["locale"] }): void => {
   const fonts = fontPreloads(locale).map(
     (font) => `<${font.href}>; rel=preload; as=font; type="${font.type}"; crossorigin=${font.crossOrigin}`,
   )
 
-  headers.set("Content-Type", withUtf8Charset(CONTENT_TYPE.HTML))
+  headers.set("Content-Type", withUtf8Charset(HTTP.CONTENT_TYPE.HTML))
   headers.append("Link", fonts.join(", "))
-  headers.set(CACHE_CONTROL_HEADER, CACHE_CONTROL.REVALIDATE)
+  headers.set(HTTP.HEADER.CACHE_CONTROL, HTTP.CACHE_CONTROL.REVALIDATE)
   headers.append("Vary", "Cookie")
-  for (const name of STALE_DOCUMENT_HEADERS) {
+  for (const name of WORKERS.STALE_DOCUMENT_HEADERS) {
     headers.delete(name)
   }
 }
@@ -353,7 +354,7 @@ const showOverlay = async ({ onClose, onPaid, onUnavailable, title, url }: Check
 **アフィリエイトのピクセルは `'strict-dynamic'` を通じて読み込まれる予定です。** アフィリエイトプログラムが始まると、紹介パラメーター付きの訪問では、React がハイドレーションの後に Affonso のピクセルをレンダリングします。それまでは何もレンダリングしません。
 
 ```tsx title="src/presentation/components/custom/affiliates/affiliate-pixel.tsx"
-return <script async data-affonso={data.data} data-cookie_duration={AFFILIATE_TERMS.COOKIE_DAYS} src={AFFONSO.PIXEL_URL} />
+return <script async data-affonso={programId} data-cookie_duration={AFFONSO.TERMS.COOKIE_DAYS} src={AFFONSO.PIXEL_URL} />
 ```
 
 React はすでに nonce 付きで実行されているスクリプトからこの要素を挿入するので、これはパーサーが挿入したものではなく、`'strict-dynamic'` によって、ピクセルのホストを許可リストに載せなくても読み込めます。TanStack Router がインポートするルートのチャンクや、canvas-confetti の blob ワーカーにも同じルールが適用されます。

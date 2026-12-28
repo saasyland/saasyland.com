@@ -10,7 +10,7 @@ import { useLocale } from "use-intl/react"
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 import { getLocaleName } from "~/src/modules/_core/utils/locale"
-import { POSTER_SMALL_WIDTH, POSTER_WIDTH } from "~/src/modules/video/video.constants"
+import { VIDEO } from "~/src/modules/video/video.constants"
 import type { Video } from "~/src/modules/video/video.types"
 
 interface RecordingPlayerProps extends Pick<ComponentProps<typeof VideoSkin>, "className">, Pick<ComponentProps<"img">, "sizes"> {
@@ -48,7 +48,7 @@ export const RecordingPlayer = ({
             aria-hidden
             sizes={sizes}
             src={playback.poster}
-            srcSet={`${playback.posterSmall} ${POSTER_SMALL_WIDTH}w, ${playback.poster} ${POSTER_WIDTH}w`}
+            srcSet={`${playback.posterSmall} ${VIDEO.POSTER.SMALL_WIDTH}w, ${playback.poster} ${VIDEO.POSTER.WIDTH}w`}
           />
         }
       >

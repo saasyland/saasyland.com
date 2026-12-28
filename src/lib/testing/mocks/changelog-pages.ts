@@ -1,22 +1,23 @@
 import { createElement } from "react"
 
 import { changelogPageCount } from "~/src/integrations/fumadocs/fumadocs.changelog-page"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { FUMADOCS } from "~/src/integrations/fumadocs/fumadocs.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
+import { TIME } from "~/src/modules/_core/constants/time"
 
-import { CHANGELOG_DAYS_PER_PAGE, CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
+import { isoDate } from "~/src/lib/time/iso-date"
 
 const NEWEST_DAY = Date.parse("2026-11-30")
 const PAGES_OF_DAYS = 2
 
-const DAYS = Array.from({ length: CHANGELOG_DAYS_PER_PAGE * PAGES_OF_DAYS + 1 }, (_, index) =>
-  new Date(NEWEST_DAY - index * MILLISECONDS_PER_DAY).toISOString().slice(0, "YYYY-MM-DD".length),
+const DAYS = Array.from({ length: FUMADOCS.CHANGELOG.DAYS_PER_PAGE * PAGES_OF_DAYS + 1 }, (_, index) =>
+  isoDate(NEWEST_DAY - index * TIME.MILLISECONDS_PER_DAY),
 )
 
 const OLDER_PAGES = Array.from(
-  { length: changelogPageCount(DAYS.length) - CHANGELOG_FIRST_PAGE },
-  (_, index) => CHANGELOG_FIRST_PAGE + index + 1,
+  { length: changelogPageCount(DAYS.length) - FUMADOCS.CHANGELOG.FIRST_PAGE },
+  (_, index) => FUMADOCS.CHANGELOG.FIRST_PAGE + index + 1,
 )
 
 export const CHANGELOG_DAYS = Object.fromEntries(I18N.SUPPORTED_LOCALES.map((locale) => [locale, DAYS]))

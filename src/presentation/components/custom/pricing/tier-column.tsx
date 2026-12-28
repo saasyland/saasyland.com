@@ -4,10 +4,9 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import type { LicenseTier } from "~/src/modules/license/license.constants"
-
-import { CLI_GENERATION_VALUES } from "~/src/data/cli"
-import { FEATURED_TIER } from "~/src/data/license"
+import { CLI } from "~/src/modules/_core/constants/cli"
+import { PRICING } from "~/src/modules/_core/constants/pricing"
+import type { License } from "~/src/modules/license/license.types"
 
 import { HighlightContent } from "~/src/presentation/components/custom/highlight/highlight-content"
 import { HighlightItem } from "~/src/presentation/components/custom/highlight/highlight-item"
@@ -15,9 +14,9 @@ import { Price } from "~/src/presentation/components/custom/pricing/price"
 import { RegionalLabel } from "~/src/presentation/components/custom/pricing/regional-label"
 import { TierFeatures } from "~/src/presentation/components/custom/pricing/tier-features"
 
-export const TierColumn = ({ children, tier }: PropsWithChildren<{ readonly tier: LicenseTier }>): JSX.Element => {
+export const TierColumn = ({ children, tier }: PropsWithChildren<{ readonly tier: License["select"]["tier"] }>): JSX.Element => {
   const t = useTranslations("components.custom.pricing")
-  const isFeatured = tier === FEATURED_TIER
+  const isFeatured = tier === PRICING.FEATURED_TIER
 
   return (
     <HighlightItem
@@ -50,7 +49,7 @@ export const TierColumn = ({ children, tier }: PropsWithChildren<{ readonly tier
             </span>{" "}
             <span className="text-spec text-muted-foreground">{t(`tiers.${tier}.period`)}</span> <RegionalLabel />
           </p>
-          <p className="mt-3 text-body-sm text-pretty text-muted-foreground">{t(`tiers.${tier}.tagline`, CLI_GENERATION_VALUES)}</p>
+          <p className="mt-3 text-body-sm text-pretty text-muted-foreground">{t(`tiers.${tier}.tagline`, CLI.GENERATION_VALUES)}</p>
 
           <div className="mt-7 @2xl:order-last @2xl:mt-auto @2xl:pt-12">{children}</div>
 

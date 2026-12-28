@@ -1,17 +1,10 @@
-import { getWorkerAssetsDir, getWorkerBundleDir } from "@cloudflare/build-output-utils"
 import { globSync } from "node:fs"
-import { relative } from "node:path"
-import process from "node:process"
+
+import { BUILD } from "~/src/modules/_core/constants/build"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 
-const PROJECT_ROOT = process.cwd()
-
-export const CLIENT_DIR = relative(PROJECT_ROOT, getWorkerAssetsDir(PROJECT_ROOT))
-
-export const SERVER_DIR = relative(PROJECT_ROOT, getWorkerBundleDir(PROJECT_ROOT))
-
-export const listPrerenderedPages = (directory = CLIENT_DIR): string[] => {
+export const listPrerenderedPages = (directory: string = BUILD.CLIENT_DIRECTORY): string[] => {
   const pages = globSync("**/index.html", { cwd: directory }).toSorted(codeUnitOrder)
 
   if (pages.length === 0) {

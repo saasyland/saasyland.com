@@ -1,17 +1,19 @@
 import type { ChangeEvent, ComponentProps, JSX } from "react"
 
-import { type StringField, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
+import type { Form } from "~/src/integrations/tanstack-form/form.types"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { NEWSLETTER_ISSUE_TEXT, type NewsletterIssueText } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
+import { NEWSLETTER_ISSUE } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
+import type { NewsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.types"
 
 import { Input } from "~/src/presentation/components/shadcn/input"
 import { Textarea } from "~/src/presentation/components/shadcn/textarea"
 
 interface NewsletterIssueControlProps extends Required<Pick<ComponentProps<"input">, "id">> {
-  readonly field: StringField
-  readonly locale: SupportedLocale
-  readonly text: NewsletterIssueText
+  readonly field: Form["stringField"]
+  readonly locale: I18n["locale"]
+  readonly text: NewsletterIssue["text"]
 }
 
 export const NewsletterIssueControl = ({ field, id, locale, text }: NewsletterIssueControlProps): JSX.Element => {
@@ -30,7 +32,7 @@ export const NewsletterIssueControl = ({ field, id, locale, text }: NewsletterIs
     value: field.state.value ?? "",
   }
 
-  if (text === NEWSLETTER_ISSUE_TEXT.SUBJECT) {
+  if (text === NEWSLETTER_ISSUE.TEXT.SUBJECT) {
     return <Input {...control} />
   }
 

@@ -2,11 +2,11 @@ import { env } from "cloudflare:workers"
 
 import { getRequest } from "@tanstack/react-start/server"
 import { createHash } from "node:crypto"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { ACCOUNT_EMAIL_PURPOSE } from "~/src/modules/account/account.constants"
+import { ACCOUNT } from "~/src/modules/account/account.constants"
 import { sendChangeEmailConfirmationEmail } from "~/src/modules/account/use-cases/send-change-email-confirmation-email"
 
 import { getSentEmails } from "~/src/lib/testing/mocks/resend"
@@ -22,15 +22,11 @@ const USER = { email: "ada@example.test", name: "Ada Lovelace" }
 
 const sha256 = (value: string): string => createHash("sha256").update(value).digest("hex")
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
 describe("change email confirmation delivery", () => {
   it.each([
-    { callbackURL: "/app", cookie: "pl-PL", locale: "en-US", messages: enMessages },
-    { callbackURL: "/pl-PL/app", cookie: "de-DE", locale: "pl-PL", messages: plMessages },
-    { callbackURL: "/de-DE/app", cookie: "pl-PL", locale: "de-DE", messages: deMessages },
+    { callbackURL: "/app", cookie: I18N.SUPPORTED_LOCALE.PL_PL, locale: I18N.SUPPORTED_LOCALE.EN_US, messages: enMessages },
+    { callbackURL: "/pl-PL/app", cookie: I18N.SUPPORTED_LOCALE.DE_DE, locale: I18N.SUPPORTED_LOCALE.PL_PL, messages: plMessages },
+    { callbackURL: "/de-DE/app", cookie: I18N.SUPPORTED_LOCALE.PL_PL, locale: I18N.SUPPORTED_LOCALE.DE_DE, messages: deMessages },
   ])(
     "asks the current address to confirm in $locale, the locale of the page the change started on, not the $cookie cookie",
     async ({ callbackURL, cookie, locale, messages }) => {
@@ -44,7 +40,7 @@ describe("change email confirmation delivery", () => {
       const deliveries = getSentEmails(USER.email)
 
       expect(deliveries).toHaveLength(1)
-      expect(deliveries[0]?.idempotencyKey).toBe(`${ACCOUNT_EMAIL_PURPOSE.CHANGE_EMAIL_CONFIRMATION}/${sha256("change-token")}`)
+      expect(deliveries[0]?.idempotencyKey).toBe(`${ACCOUNT.EMAIL_PURPOSE.CHANGE_EMAIL_CONFIRMATION}/${sha256("change-token")}`)
       expect(deliveries[0]).toMatchObject({ from: env.RESEND_EMAIL_FROM, subject: messages.subject, to: [USER.email] })
 
       const html = deliveries[0]?.html

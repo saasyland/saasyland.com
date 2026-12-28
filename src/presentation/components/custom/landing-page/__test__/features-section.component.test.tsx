@@ -1,25 +1,19 @@
-import { cleanup, screen } from "@testing-library/react"
+import { screen } from "@testing-library/react"
 import { IntlProvider, type Messages, createTranslator } from "use-intl"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
 import { MotionProvider } from "~/src/providers/motion-provider"
 
 import { getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+import { FEATURE } from "~/src/modules/_core/constants/feature"
+import { FEATURE_CATALOGUE } from "~/src/modules/_core/constants/feature-catalogue"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
+import type { Feature } from "~/src/modules/_core/types/feature"
 
-import {
-  FEATURE_CATALOGUE,
-  FEATURE_GROUP_ANCHOR_PREFIX,
-  FEATURE_SOURCE,
-  FEATURE_SOURCES,
-  type FeatureSource,
-} from "~/src/data/feature-catalogue"
-import { FEATURE_STATUS, MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
-
-import { stubIdleObservers } from "~/src/lib/testing/lib/idle-observers"
-import { renderWithRouter } from "~/src/lib/testing/lib/render"
+import { renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { FeaturesSection } from "~/src/presentation/components/custom/landing-page/features-section"
 
@@ -28,27 +22,18 @@ import { ROUTES } from "~/src/routes"
 
 const t = createTranslator<Messages>({ locale: I18N.DEFAULT_LOCALE, messages: getTestMessages(I18N.DEFAULT_LOCALE) })
 
-const markOf = (sources: readonly FeatureSource[]): FeatureSource =>
-  sources.includes(FEATURE_SOURCE.CLI) ? FEATURE_SOURCE.CLI : FEATURE_SOURCE.SITE
+const markOf = (sources: readonly Feature["source"][]): Feature["source"] =>
+  sources.includes(FEATURE.SOURCE.CLI) ? FEATURE.SOURCE.CLI : FEATURE.SOURCE.SITE
 
 const HIGHLIGHTS = FEATURE_CATALOGUE.flatMap(({ features, id: group }) =>
   features.filter(({ highlight }) => highlight).map(({ id, sources, status }) => ({ group, id, sources, status })),
 )
 
-beforeEach(() => {
-  stubIdleObservers()
-})
-
-afterEach(() => {
-  cleanup()
-  vi.unstubAllGlobals()
-})
-
 describe("the landing page's features section", () => {
   it("shows each group with its highlighted features, marks each with where you get it, explains the marks and links the full catalogue", () => {
     const { container } = renderWithRouter({
       ui: (
-        <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
+        <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone={I18N.DEFAULT_TIMEZONE}>
           <MotionProvider>
             <FeaturesSection />
           </MotionProvider>
@@ -56,13 +41,13 @@ describe("the landing page's features section", () => {
       ),
     })
 
-    expect(container.querySelector(`#${MARKETING_SECTION_IDS.FEATURES}`)).toBeInTheDocument()
+    expect(container.querySelector(`#${ELEMENT_IDS.MARKETING_SECTION.FEATURES}`)).toBeInTheDocument()
     expect(screen.getByRole("heading", { level: 2, name: section.title })).toBeVisible()
     expect(screen.getAllByRole("heading", { level: 3 }).map(({ textContent }) => textContent)).toStrictEqual(
       FEATURE_CATALOGUE.map(({ id }) => t(`feature-catalogue.groups.${id}.title`)),
     )
 
-    for (const source of FEATURE_SOURCES) {
+    for (const source of FEATURE.SOURCES) {
       expect(screen.getAllByText(t(`feature-catalogue.sources.${source}`)).map(({ tagName }) => tagName)).toContain("LI")
     }
 
@@ -70,9 +55,9 @@ describe("the landing page's features section", () => {
       const item = screen.getByText(matchedText(t(`feature-catalogue.groups.${group}.features.${id}`, REPOSITORY_FACTS))).closest("li")
 
       expect(item).toHaveTextContent(t(`feature-catalogue.sources.${markOf(sources)}`))
-      expect(item?.textContent.includes(t("feature-catalogue.status.arriving"))).toBe(status === FEATURE_STATUS.ARRIVING)
+      expect(item?.textContent.includes(t("feature-catalogue.status.arriving"))).toBe(status === FEATURE.STATUS.ARRIVING)
 
-      for (const other of FEATURE_SOURCES.filter((source) => source !== markOf(sources))) {
+      for (const other of FEATURE.SOURCES.filter((source) => source !== markOf(sources))) {
         expect(item).not.toHaveTextContent(t(`feature-catalogue.sources.${other}`))
       }
     }
@@ -83,7 +68,7 @@ describe("the landing page's features section", () => {
   it("links each group's card to that group's section of the features page", () => {
     renderWithRouter({
       ui: (
-        <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
+        <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone={I18N.DEFAULT_TIMEZONE}>
           <MotionProvider>
             <FeaturesSection />
           </MotionProvider>
@@ -94,7 +79,7 @@ describe("the landing page's features section", () => {
     for (const { id } of FEATURE_CATALOGUE) {
       const title = t(`feature-catalogue.groups.${id}.title`)
 
-      expect(screen.getByRole("link", { name: title })).toHaveAttribute("href", `${ROUTES.FEATURES}#${FEATURE_GROUP_ANCHOR_PREFIX}${id}`)
+      expect(screen.getByRole("link", { name: title })).toHaveAttribute("href", `${ROUTES.FEATURES}#${FEATURE.GROUP_ANCHOR_PREFIX}${id}`)
     }
   })
 })

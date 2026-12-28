@@ -1,4 +1,4 @@
-import { type ComponentProps, type JSX, use } from "react"
+import { type JSX, use } from "react"
 
 import { useForm } from "@tanstack/react-form"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
@@ -8,30 +8,24 @@ import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
-import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
+import type { Chapter } from "~/src/modules/chapter/chapter.types"
 import { chapterZodSchemas } from "~/src/modules/chapter/chapter.zod"
 import { createChapterMutation } from "~/src/modules/chapter/use-cases/create-chapter"
-import { updateChapterMutation } from "~/src/modules/chapter/use-cases/update-chapter"
-import type { Course } from "~/src/modules/course/course.types"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { courseEditorMutation } from "~/src/modules/course/course.utils"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
-import { useFormLocale } from "~/src/hooks/use-form-locale"
+import { useFormLanguages } from "~/src/hooks/forms/use-form-languages"
+import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
-import { Button } from "~/src/presentation/components/shadcn/button"
-import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "~/src/presentation/components/shadcn/dialog"
-import { FieldGroup } from "~/src/presentation/components/shadcn/field"
+import { Dialog } from "~/src/presentation/components/shadcn/dialog"
 
 import { CourseTextFields } from "~/src/presentation/components/custom/admin/courses/course-text-fields"
+import { DialogForm } from "~/src/presentation/components/custom/feedback/dialog-form"
 
 const route = getRouteApi("/admin/courses/$courseId")
 
-interface ChapterDialogProps extends Pick<ComponentProps<typeof Dialog>, "isOpen" | "onOpenChange"> {
-  readonly chapter?: Course["editorChapter"]
-}
-
-export const ChapterDialog = ({ chapter, ...props }: ChapterDialogProps): JSX.Element => {
+export const ChapterDialog = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.chapter")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
@@ -39,32 +33,25 @@ export const ChapterDialog = ({ chapter, ...props }: ChapterDialogProps): JSX.El
 
   const { courseId } = route.useParams()
 
-  const onError = (error: Error): void => {
-    toast.error(errorMessage(error))
-  }
+  const create = useMutation(
+    courseEditorMutation({
+      ...createChapterMutation,
 
-  const create = useMutation(courseEditorMutation({ ...createChapterMutation, onError, queryClient }))
-  const update = useMutation(courseEditorMutation({ ...updateChapterMutation, onError, queryClient }))
+      onError: (error) => {
+        toast.error(errorMessage(error))
+      },
+
+      queryClient,
+    }),
+  )
+
+  const defaultValues: Chapter["chapterForm"] = { summary: {}, title: {} }
 
   const form = useForm({
-    defaultValues: { summary: chapter?.summary ?? {}, title: chapter?.title ?? {} },
+    defaultValues,
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ formApi, value }) => {
-      if (chapter) {
-        update.mutate(
-          { ...value, chapterId: chapter.id },
-          {
-            onSuccess: () => {
-              toast.success(t("saved"))
-              props.onOpenChange?.(false)
-            },
-          },
-        )
-
-        return
-      }
-
       create.mutate(
         { ...value, courseId },
         {
@@ -80,38 +67,21 @@ export const ChapterDialog = ({ chapter, ...props }: ChapterDialogProps): JSX.El
     validators: { onChange: chapterZodSchemas.chapterForm },
   })
 
-  const languages = useFormLocale({ form, texts: ["summary", "title"] })
+  const languages = useFormLanguages({ form, texts: ["summary", "title"] })
 
   return (
-    <Dialog {...props} className="sm:max-w-lg">
-      <form
-        className="flex flex-col gap-4"
-        method="post"
-        noValidate
-        onSubmit={(event) => {
-          void submitForm({ event, form, revealInvalid: languages.showFirstInvalid })
-        }}
-      >
-        <DialogHeader>
-          <DialogTitle>{chapter ? t("edit") : t("add")}</DialogTitle>
-        </DialogHeader>
-        <FieldGroup>
-          <CourseTextFields
-            fields={[
-              { id: "title", label: t("title") },
-              { id: "summary", label: t("summary") },
-            ]}
-            form={form}
-            languages={languages}
-            idPrefix="chapter"
-          />
-        </FieldGroup>
-        <DialogFooter>
-          <Button isPending={create.isPending || update.isPending} type="submit">
-            {t("save")}
-          </Button>
-        </DialogFooter>
-      </form>
+    <Dialog className="sm:max-w-lg">
+      <DialogForm confirm={t("save")} form={form} isPending={create.isPending} revealInvalid={languages.showFirstInvalid} title={t("add")}>
+        <CourseTextFields
+          fields={[
+            { id: COURSE.TEXT.TITLE, label: t("title") },
+            { id: COURSE.TEXT.SUMMARY, label: t("summary") },
+          ]}
+          form={form}
+          languages={languages}
+          idPrefix="chapter"
+        />
+      </DialogForm>
     </Dialog>
   )
 }

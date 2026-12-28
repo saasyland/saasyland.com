@@ -3,7 +3,7 @@ import type { ComponentProps, JSX } from "react"
 import { Check, Minus } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
 interface PasswordRequirementsProps extends Omit<ComponentProps<"div">, "children"> {
@@ -13,7 +13,7 @@ interface PasswordRequirementsProps extends Omit<ComponentProps<"div">, "childre
 export const PasswordRequirements = ({ className, password, ...props }: Readonly<PasswordRequirementsProps>): JSX.Element => {
   const t = useTranslations("auth.validations")
 
-  const isLongEnough = password.length >= PASSWORD_MIN_LENGTH
+  const isLongEnough = password.length >= AUTH.LIMITS.passwordMinLength
 
   return (
     <div className={cn("flex flex-col gap-2", className)} {...props}>
@@ -31,7 +31,7 @@ export const PasswordRequirements = ({ className, password, ...props }: Readonly
           >
             {isLongEnough ? <Check className="size-3" strokeWidth={2} /> : <Minus className="size-3" strokeWidth={2} />}
           </span>
-          <span className="text-body-sm text-foreground">{t("atLeastMinCharactersLong", { min: PASSWORD_MIN_LENGTH })}</span>
+          <span className="text-body-sm text-foreground">{t("atLeastMinCharactersLong", AUTH.LIMITS)}</span>
           <span className="sr-only">{isLongEnough ? t("requirementMet") : t("requirementNotMet")}</span>
         </li>
       </ul>

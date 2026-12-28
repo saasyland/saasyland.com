@@ -13,6 +13,7 @@ Change a Drizzle table and prepare its generated D1 migration for a person to ap
 - Generate a migration only when the task needs one. `src/integrations/drizzle-orm/migrations/` is applied to production databases and cannot be undone, so it is under human review: a person reads the SQL before the merge.
 - Change only `<table>.schema.ts`; for a new table, export it from `src/integrations/drizzle-orm/drizzle.schemas.ts` as well.
 - Add a column to an existing table as nullable or with a default, so the rows already in preview and production stay valid.
+- Add first, and drop or rename in a later release, because the old Worker still runs while the migration applies; `bun run check:migrations` fails a migration that takes away a column that the code before it uses.
 - Keep a column's declared length when a limit changes, and raise the limit in the module's constants and Zod schema instead.
 - Use `db.batch([...])` or a single statement where an operation must be atomic; D1 has no interactive transactions.
 - Run `bun run db:generate` and read the SQL it writes. Keep the file as drizzle-kit wrote it, and change a migration that is already on `main` only by generating a new one.
@@ -26,6 +27,7 @@ Change a Drizzle table and prepare its generated D1 migration for a person to ap
 ## Done when
 
 - `bun run db:migrate:local` and `bun run db:reset:test` exit 0 on a fresh checkout of the branch.
+- `bun run check:migrations` exits 0.
 - `bun run test` exits 0, with the D1-backed tests running against the migrated schema.
 - `bun run check:types` exits 0.
 - A person has read the migration, and the pull request carries the `human-review-approved` label, which only a person adds.

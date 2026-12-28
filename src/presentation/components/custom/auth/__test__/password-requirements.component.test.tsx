@@ -4,18 +4,22 @@ import { render, screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { getTestMessages, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { PasswordRequirements } from "~/src/presentation/components/custom/auth/password-requirements"
 
 import validations from "~/messages/en-US/auth.validations.json"
 
 const REQUIREMENTS_ID = "password-requirements"
-const LENGTH_RULE = matchableText({ message: validations.atLeastMinCharactersLong, values: { min: PASSWORD_MIN_LENGTH } })
+const LENGTH_RULE = matchableText({
+  message: validations.atLeastMinCharactersLong,
+  values: { passwordMinLength: AUTH.LIMITS.passwordMinLength },
+})
 
 const MessagesProvider = ({ children }: PropsWithChildren) => (
-  <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>
+  <IntlProvider locale={I18N.SUPPORTED_LOCALE.EN_US} messages={getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)}>
     {children}
   </IntlProvider>
 )
@@ -30,11 +34,11 @@ describe("password requirements component", () => {
     expect(screen.getByRole("listitem")).toHaveTextContent(LENGTH_RULE)
     expect(screen.getByText(validations.requirementNotMet)).toHaveClass("sr-only")
 
-    rerender(<PasswordRequirements id={REQUIREMENTS_ID} password={"a".repeat(PASSWORD_MIN_LENGTH - 1)} />)
+    rerender(<PasswordRequirements id={REQUIREMENTS_ID} password={"a".repeat(AUTH.LIMITS.passwordMinLength - 1)} />)
 
     expect(screen.getByText(validations.requirementNotMet)).toBeInTheDocument()
 
-    rerender(<PasswordRequirements id={REQUIREMENTS_ID} password={"a".repeat(PASSWORD_MIN_LENGTH)} />)
+    rerender(<PasswordRequirements id={REQUIREMENTS_ID} password={"a".repeat(AUTH.LIMITS.passwordMinLength)} />)
 
     expect(screen.getByText(validations.requirementMet)).toHaveClass("sr-only")
   })

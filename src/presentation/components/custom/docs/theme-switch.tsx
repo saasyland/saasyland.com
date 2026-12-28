@@ -4,7 +4,8 @@ import { useHydrated } from "@tanstack/react-router"
 import { useTheme } from "@wrksz/themes/client"
 import { useTranslations } from "use-intl/react"
 
-import { THEME, type ThemeSelection } from "~/src/modules/_core/constants/theme"
+import { THEME } from "~/src/modules/_core/constants/theme"
+import type { Theme } from "~/src/modules/_core/types/theme"
 
 import { isThemeSelection } from "~/src/lib/browser/theme-selection"
 
@@ -31,7 +32,7 @@ export const ThemeSwitch = (): JSX.Element => {
       dark: t("dark"),
       light: t("light"),
       system: t("system"),
-    } satisfies Record<ThemeSelection, string>
+    } satisfies Record<Theme["name"], string>
 
     const selectedLabel = isThemeSelection(theme) ? themeLabels[theme] : t("placeholder")
 
@@ -48,15 +49,7 @@ export const ThemeSwitch = (): JSX.Element => {
       >
         <FieldLabel className="sr-only">{t("label")}</FieldLabel>
         <SelectTrigger className="h-9 w-full capitalize data-[size=default]:h-9">
-          <SelectValue>
-            {({ selectedText }) => {
-              if (selectedText !== "") {
-                return selectedText
-              }
-
-              return selectedLabel
-            }}
-          </SelectValue>
+          <SelectValue>{({ selectedText }) => (selectedText.length === 0 ? selectedLabel : selectedText)}</SelectValue>
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>

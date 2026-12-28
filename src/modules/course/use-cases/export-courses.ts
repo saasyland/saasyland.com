@@ -3,7 +3,7 @@ import { createServerFn } from "@tanstack/react-start"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 
-import { COURSE_MUTATION_KEYS } from "~/src/modules/course/course.constants"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { exportCourseDocument } from "~/src/modules/course/course.export"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
@@ -15,5 +15,5 @@ export const exportCourses = createServerFn({ method: "GET" })
 
 export const exportCoursesMutation = mutationOptions({
   mutationFn: (data: Course["exportCourses"]) => exportCourses({ data }),
-  mutationKey: COURSE_MUTATION_KEYS.EXPORT,
+  mutationKey: COURSE.MUTATION_KEYS.EXPORT,
 })

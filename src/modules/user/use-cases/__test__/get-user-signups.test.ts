@@ -1,14 +1,14 @@
-import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, expectTypeOf, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { TIME_BUCKET, TIME_RANGE } from "~/src/modules/_core/constants/time-series"
+import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { TIME_SERIES } from "~/src/modules/_core/constants/time-series"
 import { userSignupsQuery } from "~/src/modules/user/use-cases/get-user-signups"
-import { USER_QUERY_KEYS } from "~/src/modules/user/user.constants"
+import { USER } from "~/src/modules/user/user.constants"
 import { user } from "~/src/modules/user/user.schema"
 
 import { executeQuery } from "~/src/lib/testing/lib/query"
@@ -29,9 +29,9 @@ const valueOn = ({
   points,
   start,
 }: {
-  readonly points: readonly { readonly start: Date; readonly value: number }[]
+  readonly points: readonly { readonly start: string; readonly value: number }[]
   readonly start: string
-}): number | undefined => points.find((point) => point.start.toISOString() === start)?.value
+}): number | undefined => points.find((point) => point.start === start)?.value
 
 beforeEach(async () => {
   vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
@@ -44,33 +44,28 @@ beforeEach(async () => {
       name: "Signup",
     })),
   )
-  signInAs({ role: ROLE_CODES.ADMIN })
+  signInAs({ role: AUTH.ROLE.ADMIN })
 })
 
-afterEach(() => {
-  vi.useRealTimers()
-  vi.restoreAllMocks()
-})
-
-describe("get-user-signups", () => {
+describe("getUserSignups", () => {
   it("starts its query key with the module's prefix and keeps the type of each part", () => {
     const { queryKey } = userSignupsQuery()
 
     expectTypeOf(queryKey).items.not.toBeUnknown()
 
-    expect(queryKey.slice(0, USER_QUERY_KEYS.SIGNUPS.length)).toStrictEqual(USER_QUERY_KEYS.SIGNUPS)
+    expect(queryKey.slice(0, USER.QUERY_KEYS.SIGNUPS.length)).toStrictEqual(USER.QUERY_KEYS.SIGNUPS)
   })
 
   it("counts the accounts created on each of the last 7 UTC days and on the 7 before them", async () => {
-    const { bucket, points, previous, total } = await executeQuery(userSignupsQuery({ period: TIME_RANGE.LAST_7_DAYS }))
+    const { bucket, points, previous, total } = await executeQuery(userSignupsQuery({ period: TIME_SERIES.RANGE.LAST_7_DAYS }))
 
-    expect(bucket).toBe(TIME_BUCKET.DAY)
+    expect(bucket).toBe(TIME_SERIES.BUCKET.DAY)
     expect(total).toBe(3)
     expect(points.map(({ value }) => value)).toStrictEqual([1, 0, 0, 0, 0, 0, 2])
-    expect(points[0]?.start).toStrictEqual(new Date("2026-11-14T00:00:00.000Z"))
+    expect(points[0]?.start).toBe("2026-11-14")
     expect(previous.total).toBe(1)
     expect(previous.points.map(({ value }) => value)).toStrictEqual([0, 0, 0, 0, 0, 0, 1])
-    expect(previous.points[0]?.start).toStrictEqual(new Date("2026-11-07T00:00:00.000Z"))
+    expect(previous.points[0]?.start).toBe("2026-11-07")
   })
 
   it("counts the last 30 days by default", async () => {
@@ -78,18 +73,18 @@ describe("get-user-signups", () => {
 
     expect(total).toBe(4)
     expect(points).toHaveLength(30)
-    expect(valueOn({ points, start: "2026-11-13T00:00:00.000Z" })).toBe(1)
+    expect(valueOn({ points, start: "2026-11-13" })).toBe(1)
     expect(previous.total).toBe(0)
   })
 
   it("counts the last 90 UTC days and the 90 before them, and leaves out older accounts", async () => {
-    const { bucket, points, previous, total } = await executeQuery(userSignupsQuery({ period: TIME_RANGE.LAST_90_DAYS }))
+    const { bucket, points, previous, total } = await executeQuery(userSignupsQuery({ period: TIME_SERIES.RANGE.LAST_90_DAYS }))
 
-    expect(bucket).toBe(TIME_BUCKET.DAY)
+    expect(bucket).toBe(TIME_SERIES.BUCKET.DAY)
     expect(points).toHaveLength(90)
     expect(total).toBe(4)
     expect(previous.total).toBe(1)
-    expect(valueOn({ points: previous.points, start: "2026-06-02T00:00:00.000Z" })).toBe(1)
+    expect(valueOn({ points: previous.points, start: "2026-06-02" })).toBe(1)
   })
 
   it("answers zero when nobody signed up in either period", async () => {
@@ -103,7 +98,7 @@ describe("get-user-signups", () => {
   })
 
   it("rejects a caller without the permission to list users", async () => {
-    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER }))
+    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: AUTH.ROLE.CUSTOMER }))
 
     await expect(executeQuery(userSignupsQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })

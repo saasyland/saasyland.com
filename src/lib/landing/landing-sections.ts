@@ -1,23 +1,20 @@
 import type { QueryClient } from "@tanstack/react-query"
 
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-
-import { LANDING_NAMESPACES } from "~/src/data/landing"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
 import { comparedPostsQuery } from "~/src/lib/blog/compared-posts"
 import { landingNotesQuery } from "~/src/lib/landing/landing-notes"
 
-export const preloadLandingSections = async ({
-  locale,
-  queryClient,
-}: {
-  readonly locale: SupportedLocale
+interface LandingPage {
+  readonly locale: I18n["locale"]
   readonly queryClient: QueryClient
-}): Promise<void> => {
-  await Promise.all([
-    queryClient.query(landingNotesQuery(locale)),
-    queryClient.query(comparedPostsQuery(locale)),
-    preloadNamespaces({ locale, namespaces: LANDING_NAMESPACES, queryClient }),
-  ])
+}
+
+const SECTION_PRELOADS: readonly ((page: LandingPage) => Promise<unknown>)[] = [
+  ({ locale, queryClient }) => queryClient.query(comparedPostsQuery(locale)),
+  ({ locale, queryClient }) => queryClient.query(landingNotesQuery(locale)),
+]
+
+export const preloadLandingSections = async (page: LandingPage): Promise<void> => {
+  await Promise.all(SECTION_PRELOADS.map((preload) => preload(page)))
 }

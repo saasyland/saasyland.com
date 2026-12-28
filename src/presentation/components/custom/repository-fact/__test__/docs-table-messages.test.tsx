@@ -8,76 +8,63 @@ import remarkMdx from "remark-mdx"
 import remarkParse from "remark-parse"
 import { unified } from "unified"
 import { IntlProvider } from "use-intl"
-import { expect, it, vi } from "vite-plus/test"
-import * as zod from "zod"
+import { describe, expect, it, vi } from "vite-plus/test"
 
-import { DOCS_DIRECTORY } from "~/src/integrations/fumadocs/fumadocs.constants"
+import { FUMADOCS } from "~/src/integrations/fumadocs/fumadocs.constants"
 import { getTestNamespace } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-import { ROOT_NAMESPACES } from "~/src/integrations/use-intl/i18n.messages"
-import { buildMessageTree } from "~/src/integrations/use-intl/i18n.tree"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { combineMessages, pageNamespaces } from "~/src/integrations/use-intl/i18n.messages"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
+
+import { testingZodSchemas } from "~/src/modules/_core/zod/testing"
 
 import { RepositoryTable } from "~/src/presentation/components/custom/repository-fact/repository-table"
 
 import { getRouter } from "~/src/router"
 import { ROUTES } from "~/src/routes"
 
-type TableName = ComponentProps<typeof RepositoryTable>["name"]
-
 const NAME = "name"
 const FRONTMATTER = /^---\n.*?\n---\n/su
 const INDEX_PAGE = /(?:^|\/)index$/u
+const TABLE = /^<RepositoryTable\b/mu
 
-const request = vi.hoisted(() => ({ locale: "" }))
+const request = vi.hoisted((): { locale?: I18n["locale"] } => ({}))
 
-vi.mock(import("~/src/integrations/use-intl/i18n.utils"), async (importOriginal) => ({
+vi.mock(import("~/src/integrations/use-intl/i18n.locale"), async (importOriginal) => ({
   ...(await importOriginal()),
-  getCurrentLocale: () => I18N.SUPPORTED_LOCALES.find((locale) => locale === request.locale) ?? I18N.DEFAULT_LOCALE,
+  getCurrentLocale: () => request.locale ?? I18N.DEFAULT_LOCALE,
 }))
-
-const treeSchema = zod.object({ children: zod.array(zod.unknown()).default([]) })
-
-const attributeSchema = zod.object({ name: zod.string(), value: zod.unknown() })
-
-const tableSchema = zod.object({ attributes: zod.array(attributeSchema), name: zod.literal("RepositoryTable") })
-
-const tableNameSchema = zod.custom<TableName>((name) => typeof name === "string")
 
 const mdxParser = unified().use(remarkParse).use(remarkMdx)
 
-const tableNames = (node: unknown): TableName[] => {
-  const table = tableSchema.safeParse(node)
+const tableNames = (node: unknown): ComponentProps<typeof RepositoryTable>["name"][] => {
+  const table = testingZodSchemas.docsTable.safeParse(node)
   const attributes = table.success ? table.data.attributes : []
-  const { children } = treeSchema.parse(node)
+  const { children } = testingZodSchemas.mdxNode.parse(node)
 
   return [
-    ...attributes.filter(({ name }) => name === NAME).map(({ value }) => tableNameSchema.parse(value)),
+    ...attributes.filter(({ name }) => name === NAME).map(({ value }) => testingZodSchemas.docsTableName.parse(value)),
     ...children.flatMap((child) => tableNames(child)),
   ]
 }
 
-const tablesOf = (file: string): TableName[] => {
-  const source = readFileSync(join(DOCS_DIRECTORY, file), "utf8")
+const sourceOf = (file: string): string => readFileSync(join(FUMADOCS.DOCS.DIRECTORY, file), "utf8")
 
-  if (source.includes("<RepositoryTable")) {
-    return tableNames(mdxParser.parse(source.replace(FRONTMATTER, "")))
-  }
+const pagesWithTables = (locale: I18n["locale"]): string[] =>
+  globSync(`**/*.${locale}.mdx`, { cwd: FUMADOCS.DOCS.DIRECTORY }).filter((file) => TABLE.test(sourceOf(file)))
 
-  return []
-}
-
-const docsPath = ({ file, locale }: { readonly file: string; readonly locale: SupportedLocale }): string => {
+const docsPath = ({ file, locale }: { readonly file: string; readonly locale: I18n["locale"] }): string => {
   const page = file.replace(`.${locale}.mdx`, "").replace(INDEX_PAGE, "")
 
-  return page === "" ? ROUTES.DOCS.INDEX : `${ROUTES.DOCS.INDEX}/${page}`
+  return [ROUTES.DOCS.INDEX, page].filter(Boolean).join("/")
 }
 
 const router = getRouter()
 
-const routeNamespaces = (pathname: string): string[] => {
+const routeNamespaces = (pathname: string): readonly string[] => {
   const [routes] = router.getMatchedRoutes(pathname)
 
-  return [...new Set([...ROOT_NAMESPACES, ...routes.flatMap((route) => route.options.staticData?.namespaces ?? [])])]
+  return pageNamespaces(routes.map(({ options: { staticData = {} } }) => ({ staticData })))
 }
 
 const messageProblems = async ({
@@ -85,12 +72,14 @@ const messageProblems = async ({
   name,
   pathname,
 }: {
-  readonly locale: SupportedLocale
-  readonly name: TableName
+  readonly locale: I18n["locale"]
+  readonly name: ComponentProps<typeof RepositoryTable>["name"]
   readonly pathname: string
 }) => {
   const problems: string[] = []
-  const messages = buildMessageTree(routeNamespaces(pathname).map((namespace) => [namespace, getTestNamespace({ locale, namespace })]))
+  const messages = combineMessages({
+    files: routeNamespaces(pathname).map((namespace) => ({ messages: getTestNamespace({ locale, namespace }), namespace })),
+  })
 
   await prerender(
     <QueryClientProvider client={new QueryClient()}>
@@ -110,13 +99,14 @@ const messageProblems = async ({
   return problems
 }
 
-it.each(I18N.SUPPORTED_LOCALES)("prints every table of the %s docs with the messages its page loads", async (locale) => {
-  request.locale = locale
-  const tables = globSync(`**/*.${locale}.mdx`, { cwd: DOCS_DIRECTORY }).flatMap((file) =>
-    tablesOf(file).map((name) => ({ locale, name, pathname: docsPath({ file, locale }) })),
-  )
-  const problems = await Promise.all(tables.map((table) => messageProblems(table)))
+describe.each(I18N.SUPPORTED_LOCALES)("the tables of the %s docs", (locale) => {
+  it.each(pagesWithTables(locale))("prints the tables of %s with the messages that the page loads", async (file) => {
+    request.locale = locale
+    const tables = tableNames(mdxParser.parse(sourceOf(file).replace(FRONTMATTER, "")))
+    const pathname = docsPath({ file, locale })
+    const problems = await Promise.all(tables.map((name) => messageProblems({ locale, name, pathname })))
 
-  expect(tables).not.toHaveLength(0)
-  expect([...new Set(problems.flat())]).toStrictEqual([])
+    expect(tables).not.toHaveLength(0)
+    expect(problems.flat()).toStrictEqual([])
+  })
 })

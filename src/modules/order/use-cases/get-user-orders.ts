@@ -5,15 +5,15 @@ import { and, desc, eq } from "drizzle-orm"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { ORDER_QUERY_KEYS } from "~/src/modules/order/order.constants"
+import { ORDER } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
-import type { Order } from "~/src/modules/order/order.types"
-import { countsAsRevenue, moneyOf, netAmount, revenueByCurrency } from "~/src/modules/order/order.utils"
-import { orderZodSchemas } from "~/src/modules/order/order.zod"
+import { countsAsRevenue, moneyOf, netAmount, revenueByCurrency } from "~/src/modules/order/order.server"
+import type { User } from "~/src/modules/user/user.types"
+import { userZodSchemas } from "~/src/modules/user/user.zod"
 
 export const getUserOrders = createServerFn({ method: "GET" })
   .middleware([authorized({ order: ["read"] })])
-  .validator((input: Order["getUserOrders"]) => orderZodSchemas.getUserOrders.parse(input))
+  .validator((input: User["userIdInput"]) => userZodSchemas.userIdInput.parse(input))
   .handler(async ({ data: { userId } }) => {
     const owned = eq(order.userId, userId)
     const [rows, revenue] = await db.batch([
@@ -46,8 +46,8 @@ export const getUserOrders = createServerFn({ method: "GET" })
     }
   })
 
-export const userOrdersQuery = (input: Order["getUserOrders"]) =>
+export const userOrdersQuery = (input: User["userIdInput"]) =>
   queryOptions({
     queryFn: () => getUserOrders({ data: input }),
-    queryKey: [...ORDER_QUERY_KEYS.USER, input],
+    queryKey: [...ORDER.QUERY_KEYS.USER, input],
   })

@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { PACKAGE_MANAGERS } from "~/src/data/cli"
+import { CLI } from "~/src/modules/_core/constants/cli"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
@@ -28,7 +28,7 @@ export const HomePending = (): JSX.Element => (
       </div>
       <div className="mt-16 overflow-hidden rounded-lg border border-border bg-card md:mt-20">
         <div className="flex h-10 items-center gap-1 bg-background/40 px-2">
-          {PACKAGE_MANAGERS.map((manager) => (
+          {CLI.PACKAGE_MANAGERS.map((manager) => (
             <Skeleton className="h-7 w-12 rounded-md" key={manager.id} />
           ))}
         </div>

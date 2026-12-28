@@ -2,11 +2,7 @@ import { env } from "cloudflare:workers"
 
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import {
-  ANALYTICS_COLUMNS,
-  ANALYTICS_ENTRANCE,
-  ANALYTICS_EVENT,
-} from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.constants"
+import { ANALYTICS_ENGINE } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.constants"
 import {
   countPageView,
   isCountedPath,
@@ -14,11 +10,11 @@ import {
   tierOf,
   writeAnalyticsEvent,
 } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.page-views"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { COUNTRY_HEADER, FETCH_METADATA, FETCH_SITE, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { LOG_EVENT } from "~/src/modules/_core/constants/log-events"
-import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { LOG_EVENT } from "~/src/modules/_core/constants/log-event"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
 import { takeAnalyticsDataPoints } from "~/src/lib/testing/mocks/cloudflare"
 
@@ -31,11 +27,11 @@ const ORIGIN = "https://saasyland.com"
 const navigation = ({ headers = {}, url }: { readonly headers?: Record<string, string>; readonly url: string }): Request =>
   new Request(url, {
     headers: {
-      [COUNTRY_HEADER]: "PL",
-      [FETCH_METADATA.DEST]: "document",
-      [FETCH_METADATA.MODE]: "navigate",
-      [FETCH_METADATA.SITE]: FETCH_SITE.CROSS_SITE,
-      [IP_ADDRESS_HEADER]: IP_ADDRESS,
+      [HTTP.HEADER.COUNTRY]: "PL",
+      [HTTP.FETCH_METADATA.DEST]: "document",
+      [HTTP.FETCH_METADATA.MODE]: "navigate",
+      [HTTP.FETCH_METADATA.SITE]: HTTP.FETCH_SITE.CROSS_SITE,
+      [HTTP.HEADER.IP_ADDRESS]: IP_ADDRESS,
       Referer: "https://www.google.com/search?q=saasy+land",
       "User-Agent": BROWSER,
       ...headers,
@@ -52,11 +48,11 @@ const signUpWithTier = (tier: string): URL => {
 const PREVIEW_HOST = "preview.saasyland.com"
 
 const fieldsOf = (blobs: readonly unknown[] | undefined) =>
-  Object.fromEntries(ANALYTICS_COLUMNS.map((column, index) => [column, blobs?.[index]]))
+  Object.fromEntries(ANALYTICS_ENGINE.COLUMNS.map((column, index) => [column, blobs?.[index]]))
 
 const fieldsOfHost = (host: string) => ({
   country: "",
-  entrance: ANALYTICS_ENTRANCE.FIRST_PAGE,
+  entrance: ANALYTICS_ENGINE.ENTRANCE.FIRST_PAGE,
   host,
   locale: I18N.DEFAULT_LOCALE,
   path: ROUTES.HOME,
@@ -67,15 +63,18 @@ const fieldsOfHost = (host: string) => ({
   utmSource: "",
 })
 
-describe("writeAnalyticsEvent", () => {
+describe(writeAnalyticsEvent, () => {
   it("indexes each event by its host, so Analytics Engine samples the sites that share the dataset apart, and keeps the event in a column", () => {
-    writeAnalyticsEvent({ event: ANALYTICS_EVENT.PAGE_VIEW, fields: fieldsOfHost(new URL(ORIGIN).host) })
-    writeAnalyticsEvent({ event: ANALYTICS_EVENT.CHECKOUT_STARTED, fields: fieldsOfHost(PREVIEW_HOST) })
+    writeAnalyticsEvent({ event: ANALYTICS_ENGINE.EVENT.PAGE_VIEW, fields: fieldsOfHost(new URL(ORIGIN).host) })
+    writeAnalyticsEvent({ event: ANALYTICS_ENGINE.EVENT.CHECKOUT_STARTED, fields: fieldsOfHost(PREVIEW_HOST) })
 
     const points = takeAnalyticsDataPoints()
 
     expect(points.map(({ indexes }) => indexes)).toStrictEqual([[new URL(ORIGIN).host], [PREVIEW_HOST]])
-    expect(points.map(({ blobs }) => blobs?.at(-1))).toStrictEqual([ANALYTICS_EVENT.PAGE_VIEW, ANALYTICS_EVENT.CHECKOUT_STARTED])
+    expect(points.map(({ blobs }) => blobs?.at(-1))).toStrictEqual([
+      ANALYTICS_ENGINE.EVENT.PAGE_VIEW,
+      ANALYTICS_ENGINE.EVENT.CHECKOUT_STARTED,
+    ])
   })
 
   it("logs an event that Analytics Engine refuses, and lets the page it counts go on", () => {
@@ -85,32 +84,32 @@ describe("writeAnalyticsEvent", () => {
       throw refusal
     })
 
-    writeAnalyticsEvent({ event: ANALYTICS_EVENT.PAGE_VIEW, fields: fieldsOfHost(PREVIEW_HOST) })
+    writeAnalyticsEvent({ event: ANALYTICS_ENGINE.EVENT.PAGE_VIEW, fields: fieldsOfHost(PREVIEW_HOST) })
 
     expect(logged).toHaveBeenCalledExactlyOnceWith({ event: LOG_EVENT.ANALYTICS.WRITE }, refusal)
   })
 })
 
-describe("countPageView", () => {
+describe(countPageView, () => {
   it("counts a visit from another site with its source, campaign, country and tier, and nothing that identifies the visitor", () => {
     const request = navigation({
       url: `https://saasyland.com/de-DE${ROUTES.AUTH.SIGN_UP}?redirect=%2Fapp%3Ftier%3Dcomplete&utm_source=News+Letter!&utm_medium=Email&utm_campaign=launch_2026`,
     })
 
-    countPageView({ locale: "de-DE", request })
+    countPageView({ locale: I18N.SUPPORTED_LOCALE.DE_DE, request })
 
     const [point, ...others] = takeAnalyticsDataPoints()
 
     expect(others).toStrictEqual([])
     expect(fieldsOf(point?.blobs)).toStrictEqual({
       country: "PL",
-      entrance: ANALYTICS_ENTRANCE.FIRST_PAGE,
-      event: ANALYTICS_EVENT.PAGE_VIEW,
+      entrance: ANALYTICS_ENGINE.ENTRANCE.FIRST_PAGE,
+      event: ANALYTICS_ENGINE.EVENT.PAGE_VIEW,
       host: "saasyland.com",
-      locale: "de-DE",
+      locale: I18N.SUPPORTED_LOCALE.DE_DE,
       path: ROUTES.AUTH.SIGN_UP,
       referrer: "www.google.com",
-      tier: LICENSE_TIER.COMPLETE,
+      tier: LICENSE.TIER.COMPLETE,
       utmCampaign: "launch_2026",
       utmMedium: "email",
       utmSource: "newsletter",
@@ -122,13 +121,13 @@ describe("countPageView", () => {
     countPageView({
       locale: I18N.DEFAULT_LOCALE,
       request: navigation({
-        headers: { [FETCH_METADATA.SITE]: FETCH_SITE.SAME_ORIGIN },
+        headers: { [HTTP.FETCH_METADATA.SITE]: HTTP.FETCH_SITE.SAME_ORIGIN },
         url: "https://saasyland.com/docs?utm_source=ignored",
       }),
     })
 
     expect(fieldsOf(takeAnalyticsDataPoints()[0]?.blobs)).toMatchObject({
-      entrance: ANALYTICS_ENTRANCE.LATER_PAGE,
+      entrance: ANALYTICS_ENGINE.ENTRANCE.LATER_PAGE,
       path: ROUTES.DOCS.INDEX,
       referrer: "",
       utmSource: "",
@@ -139,25 +138,25 @@ describe("countPageView", () => {
     countPageView({
       locale: I18N.DEFAULT_LOCALE,
       request: navigation({
-        headers: { [COUNTRY_HEADER]: "", [FETCH_METADATA.SITE]: FETCH_SITE.NONE, Referer: "" },
+        headers: { [HTTP.HEADER.COUNTRY]: "", [HTTP.FETCH_METADATA.SITE]: HTTP.FETCH_SITE.NONE, Referer: "" },
         url: "https://saasyland.com/",
       }),
     })
 
     expect(fieldsOf(takeAnalyticsDataPoints()[0]?.blobs)).toMatchObject({
       country: "",
-      entrance: ANALYTICS_ENTRANCE.FIRST_PAGE,
+      entrance: ANALYTICS_ENGINE.ENTRANCE.FIRST_PAGE,
       referrer: "",
     })
   })
 
   it("counts a navigation that does not say where it came from as a later page of a visit", () => {
     const request = navigation({ url: "https://saasyland.com/blog" })
-    request.headers.delete(FETCH_METADATA.SITE)
+    request.headers.delete(HTTP.FETCH_METADATA.SITE)
 
     countPageView({ locale: I18N.DEFAULT_LOCALE, request })
 
-    expect(fieldsOf(takeAnalyticsDataPoints()[0]?.blobs)).toMatchObject({ entrance: ANALYTICS_ENTRANCE.LATER_PAGE, referrer: "" })
+    expect(fieldsOf(takeAnalyticsDataPoints()[0]?.blobs)).toMatchObject({ entrance: ANALYTICS_ENGINE.ENTRANCE.LATER_PAGE, referrer: "" })
   })
 
   it.each([
@@ -172,7 +171,10 @@ describe("countPageView", () => {
     { kind: "a prefetch", request: navigation({ headers: { "Sec-Purpose": "prefetch" }, url: "https://saasyland.com/" }) },
     {
       kind: "a fetch from a script",
-      request: navigation({ headers: { [FETCH_METADATA.DEST]: "empty", [FETCH_METADATA.MODE]: "cors" }, url: "https://saasyland.com/" }),
+      request: navigation({
+        headers: { [HTTP.FETCH_METADATA.DEST]: "empty", [HTTP.FETCH_METADATA.MODE]: "cors" },
+        url: "https://saasyland.com/",
+      }),
     },
     { kind: "a request without fetch metadata", request: new Request("https://saasyland.com/", { headers: { "User-Agent": BROWSER } }) },
     { kind: "a HEAD request", request: new Request("https://saasyland.com/", { method: "HEAD" }) },
@@ -184,7 +186,7 @@ describe("countPageView", () => {
   })
 })
 
-describe("isCountedPath", () => {
+describe(isCountedPath, () => {
   it.each([
     ROUTES.HOME,
     ROUTES.DOCS.INDEX,
@@ -207,17 +209,17 @@ describe("isCountedPath", () => {
   })
 })
 
-describe("pageViewOf", () => {
+describe(pageViewOf, () => {
   it("keeps the path without its locale or query string, and the tier a pricing link chose", () => {
-    const url = signUpWithTier(LICENSE_TIER.COMPLETE)
+    const url = signUpWithTier(LICENSE.TIER.COMPLETE)
     url.pathname = `/de-DE${ROUTES.AUTH.SIGN_UP}`
     url.searchParams.set("token", "secret")
 
-    expect(pageViewOf(url)).toStrictEqual({ path: ROUTES.AUTH.SIGN_UP, tier: LICENSE_TIER.COMPLETE })
+    expect(pageViewOf(url)).toStrictEqual({ path: ROUTES.AUTH.SIGN_UP, tier: LICENSE.TIER.COMPLETE })
   })
 
   it("reads a tier from the address itself and ignores one that is no tier", () => {
-    expect(tierOf(new URL(`${ROUTES.HOME}?tier=${LICENSE_TIER.AGENCY}`, ORIGIN))).toBe(LICENSE_TIER.AGENCY)
+    expect(tierOf(new URL(`${ROUTES.HOME}?tier=${LICENSE.TIER.AGENCY}`, ORIGIN))).toBe(LICENSE.TIER.AGENCY)
     expect(tierOf(signUpWithTier("gold"))).toBe("")
     expect(tierOf(new URL(ROUTES.HOME, ORIGIN))).toBe("")
   })

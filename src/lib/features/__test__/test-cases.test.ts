@@ -21,7 +21,7 @@ const mocksOf = (source: string): string[] =>
     ({ call, source: module, specifier }) => `${textOf({ ...call.callee, source })} ${module} ${textOf({ ...specifier, source })}`,
   )
 
-describe("isTestFile", () => {
+describe(isTestFile, () => {
   it("knows a Vitest test and a Playwright spec by name, and nothing else", () => {
     expect(["a.test.ts", "b.component.test.tsx", "e2e/specs/c.spec.ts", "d.test.mjs"].map((file) => isTestFile(file))).toStrictEqual([
       true,
@@ -38,7 +38,7 @@ describe("isTestFile", () => {
   })
 })
 
-describe("testCallsOf", () => {
+describe(testCallsOf, () => {
   it("reads the test cases, groups and setup hooks of Vitest by the names it imports", () => {
     const source = `${VITEST}describe("group", () => {\n  beforeAll(() => {})\n  beforeEach(async () => {})\n  afterEach(function () {})\n  afterAll(() => {})\n  it("case", () => {})\n})\n`
 
@@ -75,7 +75,7 @@ describe("testCallsOf", () => {
   })
 })
 
-describe("moduleMocksOf", () => {
+describe(moduleMocksOf, () => {
   it("reads the module each mock of vi names, by string or by import()", () => {
     const source = `${VITEST}vi.mock("~/src/a")\nvi.doMock(import("./b"), () => ({}))\nvi.unmock("./c")\nvi.doUnmock("./d")\n`
 

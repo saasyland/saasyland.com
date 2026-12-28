@@ -4,10 +4,11 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 
-import { LICENSE_PAGE_GRID_CLASS } from "~/src/presentation/components/custom/app/license/app-license-pending"
 import { LicenseCard } from "~/src/presentation/components/custom/app/license/license-card"
 import { LicenseDetails } from "~/src/presentation/components/custom/app/license/license-details"
 import { LicenseOffer } from "~/src/presentation/components/custom/app/license/license-offer"
+
+import { LICENSE_PAGE_GRID_CLASS } from "~/src/presentation/styles/classes/license"
 
 export const LicensePurchase = (): JSX.Element => {
   const { license } = useSuspenseQuery(currentLicenseQuery).data

@@ -2,23 +2,25 @@ import type { Page } from "@playwright/test"
 import { frontmatter } from "fumadocs-core/content/md/frontmatter"
 import { existsSync, globSync, readFileSync } from "node:fs"
 import { basename, join, relative } from "node:path"
-import * as zod from "zod"
 
+import { FUMADOCS } from "~/src/integrations/fumadocs/fumadocs.constants"
 import { docsMarkdownPath } from "~/src/integrations/fumadocs/fumadocs.markdown-path"
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { deLocalizePathname, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { CONTENT_TYPE, HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { DOCS_CONTENT_ID } from "~/src/modules/_core/constants/element-ids"
+import { BLOG } from "~/src/modules/_core/constants/blog"
+import { BUILD } from "~/src/modules/_core/constants/build"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+import { HTTP } from "~/src/modules/_core/constants/http"
 
-import { BLOG_ARCHIVE, BLOG_TAG } from "~/src/data/blog"
-
-import { CLIENT_DIR } from "~/src/lib/build/build-output"
 import { readPageHead } from "~/src/lib/build/page-head"
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 import { blogFeedPath } from "~/src/lib/seo/feed"
+import { isoDate } from "~/src/lib/time/iso-date"
 
 import { BLOG_POST, BLOG_POST_SLUG } from "~/e2e/data/content"
+import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { collapse, readerText } from "~/e2e/fixtures/reader-text"
 import { breadcrumbTrails, nodesOf, structuredDataNodes } from "~/e2e/fixtures/structured-data"
 import { expect, test } from "~/e2e/fixtures/test"
@@ -31,13 +33,12 @@ const BLOG_POST_FILE = /^(?<slug>.+)\.(?<locale>[^.]+)\.mdx$/u
 const FEED_ITEM = /<item>\s*<title>[^<]*<\/title>\s*<link>(?<link>[^<]+)<\/link>[\s\S]*?<pubDate>(?<published>[^<]+)<\/pubDate>/gu
 const XML_CONTENT_TYPE = /^(?:application|text)\/xml/u
 const POST_PREFIX = `${ROUTES.BLOG.INDEX}/`
-const ARCHIVE_PREFIX = `${POST_PREFIX}${BLOG_ARCHIVE.PAGE_SEGMENT}/`
+const ARCHIVE_PREFIX = `${POST_PREFIX}${BLOG.ARCHIVE.PAGE_SEGMENT}/`
 const UNPUBLISHED = /^published:\s*false\s*$/mu
 const STRUCTURED_DATA_TYPE = /"@type":"(?<type>[^"]+)"/gu
 const DOCS_PAGE = `${ROUTES.DOCS.INDEX}/conventions/files-and-naming`
-const DOCS_SOURCE = "content/docs"
 const DOCS_INDEX_ENDING = /\/index$/u
-const DOCS_ARTICLE = new RegExp(String.raw`<article[^>]* id="${DOCS_CONTENT_ID}"[\s\S]*?</article>`, "u")
+const DOCS_ARTICLE = new RegExp(String.raw`<article[^>]* id="${ELEMENT_IDS.DOCS_CONTENT}"[\s\S]*?</article>`, "u")
 const LINK_TARGET = /href="(?<href>[^"]+)"/gu
 const DOCS_PAGE_DATE = /<time[^>]* datetime="(?<date>[^"]+)"/iu
 const MARKDOWN_TYPE = /^text\/markdown;\s*charset=utf-8$/iu
@@ -47,11 +48,6 @@ const LINK_TAG = /<link\b[^<>]*>/gu
 const HREF = /href="(?<href>[^"]+)"/u
 const MARKDOWN_CODE = /```[\s\S]*?```|`[^`\n]*`/gu
 const COMPONENT_TAG = /<(?:RepositoryFact|RepositoryTable|TierPrice|TierPriceInHours|ActivationLimit|SectionPages|DocsMap)\b/u
-
-const postFileSchema = zod.object({ locale: zod.enum(I18N.SUPPORTED_LOCALES), slug: zod.string() })
-const postDatesSchema = zod.object({ date: zod.string(), published: zod.boolean().default(true), updated: zod.string().optional() })
-const postAnswerSchema = zod.object({ answer: zod.string(), question: zod.string() })
-const postFaqSchema = zod.object({ faq: zod.array(postAnswerSchema) })
 
 const faqEntries = ({ html, page }: { readonly html: string; readonly page: Page }): Promise<string[][]> =>
   page.evaluate((source) => {
@@ -65,8 +61,8 @@ const faqEntries = ({ html, page }: { readonly html: string; readonly page: Page
 
 const publishedPostDates = (): [string, string][] =>
   globSync("content/blog/*.mdx").flatMap((file) => {
-    const { locale, slug } = postFileSchema.parse(BLOG_POST_FILE.exec(basename(file))?.groups)
-    const { date, published, updated = date } = postDatesSchema.parse(frontmatter(readFileSync(file, "utf8")).data)
+    const { locale, slug } = e2eZodSchemas.contentFile.parse(BLOG_POST_FILE.exec(basename(file))?.groups)
+    const { date, published, updated = date } = e2eZodSchemas.postDates.parse(frontmatter(readFileSync(file, "utf8")).data)
     const pathname = localizePathname({ locale, pathname: `${ROUTES.BLOG.INDEX}/${slug}` })
 
     return published ? [[`${APP_URL}${pathname}`, updated]] : []
@@ -97,9 +93,9 @@ test("the sitemap dates every published blog post in every locale by its last up
 for (const path of [ROUTES.BLOG.INDEX, BLOG_POST, `/ja-JP${ROUTES.BLOG.INDEX}`, `/ja-JP${BLOG_POST}`]) {
   test(`${path} names the blog feed of its own language`, async ({ page }) => {
     await page.goto(path)
-    const locale = path.startsWith("/ja-JP") ? "ja-JP" : I18N.DEFAULT_LOCALE
+    const locale = path.startsWith("/ja-JP") ? I18N.SUPPORTED_LOCALE.JA_JP : I18N.DEFAULT_LOCALE
 
-    await expect(page.locator(`head > link[rel="alternate"][type="${CONTENT_TYPE.RSS}"]`)).toHaveAttribute(
+    await expect(page.locator(`head > link[rel="alternate"][type="${HTTP.CONTENT_TYPE.RSS}"]`)).toHaveAttribute(
       "href",
       `${APP_URL}${blogFeedPath(locale)}`,
     )
@@ -107,7 +103,9 @@ for (const path of [ROUTES.BLOG.INDEX, BLOG_POST, `/ja-JP${ROUTES.BLOG.INDEX}`, 
 }
 
 test("every blog feed lists exactly the published posts of its language with their publication dates", async ({ request }) => {
-  const pages = globSync("**/index.html", { cwd: CLIENT_DIR }).map((file) => readPageHead(readFileSync(join(CLIENT_DIR, file), "utf8")))
+  const pages = globSync("**/index.html", { cwd: BUILD.CLIENT_DIRECTORY }).map((file) =>
+    readPageHead(readFileSync(join(BUILD.CLIENT_DIRECTORY, file), "utf8")),
+  )
 
   for (const locale of I18N.SUPPORTED_LOCALES) {
     const response = await request.get(blogFeedPath(locale))
@@ -121,7 +119,7 @@ test("every blog feed lists exactly the published posts of its language with the
       })
       .map(({ canonical, published }) => `${canonical} ${new Date(published ?? "").toUTCString()}`)
 
-    expect(response.status()).toBe(HTTP_STATUS.OK)
+    expect(response.status()).toBe(HTTP.STATUS.OK)
     expect(response.headers()["content-type"]).toMatch(XML_CONTENT_TYPE)
     const published = globSync(`content/blog/*.${locale}.mdx`).filter((file) => !UNPUBLISHED.test(readFileSync(file, "utf8")))
 
@@ -132,7 +130,7 @@ test("every blog feed lists exactly the published posts of its language with the
 
 for (const locale of I18N.SUPPORTED_LOCALES) {
   const post = localizePathname({ locale, pathname: BLOG_POST })
-  const { faq } = postFaqSchema.parse(frontmatter(readFileSync(`content/blog/${BLOG_POST_SLUG}.${locale}.mdx`, "utf8")).data)
+  const { faq } = e2eZodSchemas.postFaq.parse(frontmatter(readFileSync(`content/blog/${BLOG_POST_SLUG}.${locale}.mdx`, "utf8")).data)
 
   test(`${post} carries every FAQ question and answer in its prerendered text and no FAQPage in its structured data`, async ({
     page,
@@ -157,18 +155,9 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
 }
 
 const BREADCRUMB_PAGE = `${ROUTES.DOCS.INDEX}/testing/unit-tests`
-const BREADCRUMB_LOCALES = [I18N.DEFAULT_LOCALE, "de-DE", "ja-JP"] as const
+const BREADCRUMB_LOCALES = [I18N.DEFAULT_LOCALE, I18N.SUPPORTED_LOCALE.DE_DE, I18N.SUPPORTED_LOCALE.JA_JP] as const
 
-const titleSchema = zod.object({ title: zod.string() })
-const techArticleSchema = zod.object({
-  "@type": zod.literal("TechArticle"),
-  dateModified: zod.string(),
-  headline: zod.string(),
-  inLanguage: zod.string(),
-  url: zod.string(),
-})
-
-const titleOf = (file: string): string => titleSchema.parse(JSON.parse(readFileSync(file, "utf8"))).title
+const titleOf = (file: string): string => e2eZodSchemas.title.parse(JSON.parse(readFileSync(file, "utf8"))).title
 
 for (const locale of BREADCRUMB_LOCALES) {
   const path = localizePathname({ locale, pathname: BREADCRUMB_PAGE })
@@ -180,7 +169,7 @@ for (const locale of BREADCRUMB_LOCALES) {
     const nodes = structuredDataNodes(await response.text())
     const sitemapResponse = await request.get(ROUTES.SITEMAPS.PAGES)
     const sitemap = await sitemapResponse.text()
-    const page = titleSchema.parse(frontmatter(readFileSync(`content/docs/testing/unit-tests.${locale}.mdx`, "utf8")).data)
+    const page = e2eZodSchemas.title.parse(frontmatter(readFileSync(`content/docs/testing/unit-tests.${locale}.mdx`, "utf8")).data)
     const url = (pathname: string): string => `${APP_URL}${localizePathname({ locale, pathname })}`
     const lastmod = [...sitemap.matchAll(URL_ENTRY)].find(({ groups }) => groups?.["url"] === url(BREADCRUMB_PAGE))?.groups?.["lastmod"]
 
@@ -193,8 +182,8 @@ for (const locale of BREADCRUMB_LOCALES) {
       ],
     ])
     expect(
-      nodesOf({ nodes, schema: techArticleSchema }).map(({ dateModified, ...article }) =>
-        Object.assign(article, { dateModified: dateModified.slice(0, "YYYY-MM-DD".length) }),
+      nodesOf({ nodes, schema: e2eZodSchemas.techArticle }).map(({ dateModified, ...article }) =>
+        Object.assign(article, { dateModified: isoDate(dateModified) }),
       ),
     ).toStrictEqual([
       { "@type": "TechArticle", dateModified: lastmod, headline: page.title, inLanguage: locale, url: url(BREADCRUMB_PAGE) },
@@ -216,32 +205,21 @@ const unescapeHtml = (value: string): string =>
     .replaceAll("&#39;", "'")
     .replaceAll("&amp;", "&")
 
-const contentFrontmatter = zod.object({
-  description: zod.string().optional(),
-  image: zod.string().optional(),
-  imageAlt: zod.string().optional(),
-  metaDescription: zod.string().optional(),
-  published: zod.boolean().optional(),
-  tags: zod.array(zod.string()).optional(),
-})
+const readContentFrontmatter = (file: string) => e2eZodSchemas.contentFrontmatter.parse(frontmatter(readFileSync(file, "utf8")).data)
 
-const contentFileSchema = zod.object({ locale: zod.enum(I18N.SUPPORTED_LOCALES), slug: zod.string() })
-
-const readContentFrontmatter = (file: string) => contentFrontmatter.parse(frontmatter(readFileSync(file, "utf8")).data)
-
-const prerendered = (pathname: string): string => readFileSync(join(CLIENT_DIR, pathname, "index.html"), "utf8")
+const prerendered = (pathname: string): string => readFileSync(join(BUILD.CLIENT_DIRECTORY, pathname, "index.html"), "utf8")
 
 test("every published post shows its cover with the alt text of its frontmatter, in every locale", () => {
   const problems = globSync("content/blog/*.mdx").flatMap((file) => {
-    const { image = "", imageAlt, published = true } = readContentFrontmatter(file)
-    const { locale, slug } = contentFileSchema.parse(BLOG_POST_FILE.exec(basename(file))?.groups)
+    const { image, imageAlt, published = true } = readContentFrontmatter(file)
+    const { locale, slug } = e2eZodSchemas.contentFile.parse(BLOG_POST_FILE.exec(basename(file))?.groups)
 
-    if (image !== "" && published) {
+    if (image && published) {
       const html = prerendered(localizePathname({ locale, pathname: `${POST_PREFIX}${slug}` }))
       const [cover = ""] = coverTag(image).exec(html) ?? []
-      const alt = ALT_ATTRIBUTE.exec(cover)?.groups?.["alt"] ?? ""
+      const alt = ALT_ATTRIBUTE.exec(cover)?.groups?.["alt"]
 
-      return alt !== "" && unescapeHtml(alt) === imageAlt ? [] : [file]
+      return alt && unescapeHtml(alt) === imageAlt ? [] : [file]
     }
 
     return []
@@ -253,7 +231,7 @@ test("every published post shows its cover with the alt text of its frontmatter,
 test("every docs page gives search engines its metaDescription, or its description when it has none, in every locale", () => {
   const problems = globSync("content/docs/**/*.mdx").flatMap((file) => {
     const { description, metaDescription = description } = readContentFrontmatter(file)
-    const { locale, slug } = contentFileSchema.parse(BLOG_POST_FILE.exec(file.slice("content/docs/".length))?.groups)
+    const { locale, slug } = e2eZodSchemas.contentFile.parse(BLOG_POST_FILE.exec(relative(FUMADOCS.DOCS.DIRECTORY, file))?.groups)
     const pathname = slug === "index" ? ROUTES.DOCS.INDEX : `${ROUTES.DOCS.INDEX}/${slug.replace(/\/index$/u, "")}`
     const groups = DESCRIPTION_META.exec(prerendered(localizePathname({ locale, pathname })))?.groups
     const content = groups?.["content"] ?? groups?.["reversed"] ?? ""
@@ -264,12 +242,12 @@ test("every docs page gives search engines its metaDescription, or its descripti
   expect(problems).toStrictEqual([])
 })
 
-const docsPathnames = ({ locale, pattern }: { readonly locale: SupportedLocale; readonly pattern: string }): string[] =>
-  globSync(`${pattern}.${locale}.mdx`, { cwd: DOCS_SOURCE }).map((file) =>
+const docsPathnames = ({ locale, pattern }: { readonly locale: I18n["locale"]; readonly pattern: string }): string[] =>
+  globSync(`${pattern}.${locale}.mdx`, { cwd: FUMADOCS.DOCS.DIRECTORY }).map((file) =>
     join(ROUTES.DOCS.INDEX, file.slice(0, file.lastIndexOf(`.${locale}.mdx`))).replace(DOCS_INDEX_ENDING, ""),
   )
 
-const articleLinks = ({ locale, pathname }: { readonly locale: SupportedLocale; readonly pathname: string }): Set<string> => {
+const articleLinks = ({ locale, pathname }: { readonly locale: I18n["locale"]; readonly pathname: string }): Set<string> => {
   const [article = ""] = DOCS_ARTICLE.exec(prerendered(localizePathname({ locale, pathname }))) ?? []
 
   return new Set(Array.from(article.matchAll(LINK_TARGET), (match) => match.groups?.["href"] ?? ""))
@@ -280,7 +258,7 @@ const unlinkedDocs = ({
   pages,
   pathname,
 }: {
-  readonly locale: SupportedLocale
+  readonly locale: I18n["locale"]
   readonly pages: readonly string[]
   readonly pathname: string
 }) => {
@@ -318,7 +296,7 @@ test("a docs page shows the day it last changed, the date its structured data gi
     return {
       edits: html.includes(`href="${APP_GITHUB_URL}/edit/main/content${DOCS_PAGE}.${locale}.mdx"`),
       shown: DOCS_PAGE_DATE.exec(html)?.groups?.["date"] ?? "",
-      structured: nodesOf({ nodes: structuredDataNodes(html), schema: techArticleSchema }).at(0)?.dateModified,
+      structured: nodesOf({ nodes: structuredDataNodes(html), schema: e2eZodSchemas.techArticle }).at(0)?.dateModified,
     }
   })
 
@@ -326,14 +304,14 @@ test("a docs page shows the day it last changed, the date its structured data gi
 })
 
 test("serves a docs page as Markdown for agents, kept out of search results, and points its HTML at it", async ({ request }) => {
-  for (const locale of [I18N.DEFAULT_LOCALE, "uk-UA"] as const) {
+  for (const locale of [I18N.DEFAULT_LOCALE, I18N.SUPPORTED_LOCALE.UK_UA] as const) {
     const path = docsMarkdownPath({ locale, pathname: DOCS_PAGE })
     const response = await request.get(path)
     const markdown = await response.text()
     const html = prerendered(localizePathname({ locale, pathname: DOCS_PAGE }))
     const alternate = html.match(LINK_TAG)?.find((tag) => tag.includes('rel="alternate"') && tag.includes('type="text/markdown"'))
 
-    expect(response.status()).toBe(HTTP_STATUS.OK)
+    expect(response.status()).toBe(HTTP.STATUS.OK)
     expect(response.headers()["content-type"]).toMatch(MARKDOWN_TYPE)
     expect(response.headers()["x-robots-tag"]).toBe(NOINDEX)
     expect(markdown).toMatch(/^# \S/u)
@@ -348,7 +326,7 @@ test("writes every docs page of every locale as Markdown, and lists the English 
   const missing = I18N.SUPPORTED_LOCALES.flatMap((locale) =>
     docsPathnames({ locale, pattern: "**/*" })
       .map((pathname) => docsMarkdownPath({ locale, pathname }))
-      .filter((path) => !existsSync(join(CLIENT_DIR, path))),
+      .filter((path) => !existsSync(join(BUILD.CLIENT_DIRECTORY, path))),
   )
   const [llms, full] = await Promise.all([request.get(ROUTES.LLMS_TXT), request.get(ROUTES.LLMS_FULL_TXT)])
   const fullText = await full.text()
@@ -366,7 +344,7 @@ test("the landing page links every comparison post of its locale", () => {
     const html = prerendered(localizePathname({ locale, pathname: ROUTES.HOME }))
 
     return globSync(`content/blog/*.${locale}.mdx`)
-      .filter((file) => readContentFrontmatter(file).tags?.includes(BLOG_TAG.COMPARISON) === true)
+      .filter((file) => readContentFrontmatter(file).tags?.includes(BLOG.TAG.COMPARISON) === true)
       .map((file) => basename(file, `.${locale}.mdx`))
       .map((slug) => localizePathname({ locale, pathname: `${POST_PREFIX}${slug}` }))
       .filter((path) => !html.includes(`href="${path}"`))

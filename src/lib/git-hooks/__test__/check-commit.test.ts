@@ -2,9 +2,11 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+
 import { attributionProblems, checkCommit, issueLinkProblems } from "~/src/lib/git-hooks/check-commit"
 import { subjectProblems } from "~/src/lib/git-hooks/commit-rules"
-import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/programs/executables"
+import { systemExecutable } from "~/src/lib/programs/executables"
 import { createContentDirectory } from "~/src/lib/testing/lib/content-directory"
 import { captureProgramOutput, withScriptArguments } from "~/src/lib/testing/lib/program-output"
 import { createScriptedExecutable } from "~/src/lib/testing/lib/scripted-executable"
@@ -40,7 +42,7 @@ const footerProblem = (footer: string): string =>
 const branchProblem = ({ branch, command }: { readonly branch: string; readonly command: string }): string =>
   `The branch ${branch} is not named <type>/<issue>-<short-name> with the issue of the commit title. Correct it with:\n   ${command}\n   ${COMMIT_AGAIN}`
 
-describe("attributionProblems", () => {
+describe(attributionProblems, () => {
   it("accepts a conventional message with a body", () => {
     expect(attributionProblems(message(BODY))).toStrictEqual([])
   })
@@ -79,7 +81,7 @@ describe("attributionProblems", () => {
   })
 })
 
-describe("issueLinkProblems", () => {
+describe(issueLinkProblems, () => {
   it("accepts a title, a footer and a branch that name the same issue, in this repository or another", () => {
     expect(issueLinkProblems({ branch: BRANCH, message: message(BODY, "", FOOTER) })).toStrictEqual([])
     expect(
@@ -145,13 +147,13 @@ describe("issueLinkProblems", () => {
 const onBranch = (branch: string): void => {
   const git = createScriptedExecutable({
     answers: [{ args: ["branch", "--show-current"], stdout: `${branch}\n` }],
-    name: SYSTEM_EXECUTABLE.GIT,
+    name: PROGRAMS.SYSTEM.GIT,
   })
 
   vi.mocked(systemExecutable).mockReturnValue(git.path)
 }
 
-describe("checkCommit", () => {
+describe(checkCommit, () => {
   const MESSAGE_FILE = "COMMIT_EDITMSG"
   const COMMENTS = "# Please enter the commit message for your changes.\n# On branch main\n"
   const PLAIN_SUBJECT = "fix(auth): keep the locale in verification links (#1043)"
@@ -181,7 +183,7 @@ describe("checkCommit", () => {
     onBranch(branch)
 
     expect(checked(source)).toBe(source)
-    expect(vi.mocked(systemExecutable)).toHaveBeenCalledWith({ name: SYSTEM_EXECUTABLE.GIT })
+    expect(vi.mocked(systemExecutable)).toHaveBeenCalledWith({ name: PROGRAMS.SYSTEM.GIT })
     expect(output.stderr()).toBe(
       [
         ...subjectProblems(title),
@@ -192,7 +194,7 @@ describe("checkCommit", () => {
         .map((problem) => `\n❌  ${problem}\n\n`)
         .join(""),
     )
-    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+    expect(output.exitCode()).toBe(PROGRAMS.EXIT_CODE.FAILURE)
   })
 
   it("puts the emoji of its type before the title, also when the message was typed in an editor", () => {

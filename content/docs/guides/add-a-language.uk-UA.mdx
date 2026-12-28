@@ -8,10 +8,10 @@ metaTitle: "Додавання мови до сайту та його конте
 
 ## 1. Назвіть мову
 
-Додайте її до `LOCALE` і до `SUPPORTED_LOCALES` у `src/integrations/use-intl/i18n.config.ts`:
+Додайте її до `LOCALE` і до `I18N.SUPPORTED_LOCALES` у `src/integrations/use-intl/i18n.constants.ts`:
 
-```ts title="src/integrations/use-intl/i18n.config.ts"
-export const LOCALE = {
+```ts title="src/integrations/use-intl/i18n.constants.ts"
+const SUPPORTED_LOCALE = {
   DE_DE: "de-DE",
   EN_US: "en-US",
 ```
@@ -23,7 +23,7 @@ export const LOCALE = {
 `bun run check:types` завершується помилкою в кожному файлі, який має щось визначати для кожної мови:
 
 - `TITLE_SEPARATORS` у `src/lib/seo/seo.ts`: що стоїть між заголовком сторінки й назвою сайту
-- `LOCALE_FONTS` у `src/modules/_core/constants/fonts.ts`: файли шрифтів, які потрібні літерам цієї мови і які сторінка завантажує першими
+- `FONTS.LOCALE_FONTS` у `src/modules/_core/constants/fonts.ts`: файли шрифтів, які потрібні літерам цієї мови і які сторінка завантажує першими
 - `src/lib/translations/`: звертання до читача, знак наприкінці заголовка, нерозривні пробіли та слова навколо версії пакета, з якими перевірки потім порівнюють кожен текст
 - `src/presentation/components/custom/locale/locale-suggestion.tsx`: повідомлення та класи панелі, яка пропонує відвідувачеві його власну мову
 
@@ -48,7 +48,7 @@ export const LOCALE = {
 `bun run test` називає списки й файли, яких не охоплює жоден тип:
 
 - відео на головній сторінці та їхні постери, які `bun run video:landing:render` рендерить кожною мовою
-- `POLAR_CHECKOUT_LANGUAGES` у `src/integrations/polar/polar.constants.ts`, якщо оформлення замовлення Polar підтримує цю мову; кожну зміну в цій папці перевіряє людина ([Дозволи та рев’ю людиною](/docs/agents/human-review))
+- `POLAR.CHECKOUT.LANGUAGES` у `src/integrations/polar/polar.constants.ts`, якщо оформлення замовлення Polar підтримує цю мову; кожну зміну в цій папці перевіряє людина ([Дозволи та рев’ю людиною](/docs/agents/human-review))
 - мови, які називає `README.md`
 
 ## 5. Погляньте на результат

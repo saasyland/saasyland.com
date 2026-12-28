@@ -1,31 +1,24 @@
 import { globSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import * as zod from "zod"
+import type * as zod from "zod"
+
+import { DEPENDENCIES } from "~/src/modules/_core/constants/dependencies"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import { TEXT } from "~/src/modules/_core/constants/text"
+import type { Dependencies } from "~/src/modules/_core/types/dependencies"
+import { dependenciesZodSchemas } from "~/src/modules/_core/zod/dependencies"
 
 import { newestVersion } from "~/src/lib/dependencies/packages"
-import { SUCCESS_EXIT_CODE, SYSTEM_EXECUTABLE, runCommand, systemExecutable } from "~/src/lib/programs/executables"
+import { runCommand, systemExecutable } from "~/src/lib/programs/executables"
 
-export const WORKFLOW_FILES: readonly string[] = [".github/workflows/*.yml", ".github/actions/**/action.yml"]
-export const COMMIT = /^[\da-f]{40}$/u
-export const RELEASE_TAG = /^v?\d+\.\d+\.\d+$/u
-
-const LINE_BREAK = "\n"
+const WORKFLOW_FILES: readonly string[] = [".github/workflows/*.yml", ".github/actions/**/action.yml"]
 const PEELED_SUFFIX = "^{}"
 const VERSION_PREFIX = /^v/u
 const REFERENCE_LINE =
   /^(?<prefix>\s*(?:-\s+)?uses:\s+)(?<action>(?<repository>[\w-][\w.-]*\/[\w.-]+)(?:\/[^\s@]+)?)@(?<ref>\S+)(?: # (?<tag>\S+))?\s*$/u
 const REMOTE_TAG = /^(?<commit>[\da-f]{40})\trefs\/tags\/(?<name>\S+)$/u
 
-const referenceLineSchema = zod.object({
-  action: zod.string(),
-  prefix: zod.string(),
-  ref: zod.string(),
-  repository: zod.string(),
-  tag: zod.string().optional(),
-})
-const remoteTagSchema = zod.object({ commit: zod.string(), name: zod.string() })
-
-export interface ActionReference {
+interface ActionReference {
   readonly action: string
   readonly file: string
   readonly ref: string
@@ -33,43 +26,36 @@ export interface ActionReference {
   readonly tag?: string
 }
 
-export interface ActionRelease {
-  readonly commit: string
-  readonly version: string
-}
-
 interface UsedAction {
   readonly name: string
   readonly references: readonly ActionReference[]
-  readonly release: ActionRelease
+  readonly release: Dependencies["actionRelease"]
 }
 
-export interface ActionChange {
+interface ActionChange {
   readonly from: string
   readonly name: string
   readonly to: string
 }
 
-export type LatestRelease = (repository: string) => ActionRelease
+type ReferenceLine = zod.infer<typeof dependenciesZodSchemas.referenceLine>
 
-type ReferenceLine = zod.infer<typeof referenceLineSchema>
-
-type RemoteTag = zod.infer<typeof remoteTagSchema>
+type RemoteTag = zod.infer<typeof dependenciesZodSchemas.remoteTag>
 
 const parseLine = (line: string): ReferenceLine[] => {
-  const { data } = referenceLineSchema.safeParse(REFERENCE_LINE.exec(line)?.groups)
+  const { data } = dependenciesZodSchemas.referenceLine.safeParse(REFERENCE_LINE.exec(line)?.groups)
 
   return data ? [data] : []
 }
 
 const toReference = ({
   file,
-  referenceLine: { action, ref, repository, tag = "" },
+  referenceLine: { action, ref, repository, tag },
 }: {
   readonly file: string
   readonly referenceLine: ReferenceLine
 }): ActionReference => {
-  if (tag !== "") {
+  if (tag) {
     return { action, file, ref, repository, tag }
   }
 
@@ -78,7 +64,7 @@ const toReference = ({
 
 export const referencesIn = ({ file, source }: { readonly file: string; readonly source: string }): ActionReference[] =>
   source
-    .split(LINE_BREAK)
+    .split(TEXT.LINE_BREAK)
     .flatMap((line) => parseLine(line))
     .map((reference) => toReference({ file, referenceLine: reference }))
 
@@ -89,7 +75,7 @@ export const actionReferences = (root: string): ActionReference[] =>
   workflowPaths(root).flatMap((file) => referencesIn({ file, source: readFileSync(join(root, file), "utf8") }))
 
 const remoteTag = (line: string): RemoteTag[] => {
-  const { data } = remoteTagSchema.safeParse(REMOTE_TAG.exec(line)?.groups)
+  const { data } = dependenciesZodSchemas.remoteTag.safeParse(REMOTE_TAG.exec(line)?.groups)
 
   return data ? [data] : []
 }
@@ -98,14 +84,20 @@ const isPeeled = ({ name }: RemoteTag): boolean => name.endsWith(PEELED_SUFFIX)
 
 const tagName = ({ name }: RemoteTag): string => (name.endsWith(PEELED_SUFFIX) ? name.slice(0, -PEELED_SUFFIX.length) : name)
 
-export const releaseFromTags = ({ output, repository }: { readonly output: string; readonly repository: string }): ActionRelease => {
-  const tags = output.split(LINE_BREAK).flatMap((line) => remoteTag(line))
+export const releaseFromTags = ({
+  output,
+  repository,
+}: {
+  readonly output: string
+  readonly repository: string
+}): Dependencies["actionRelease"] => {
+  const tags = output.split(TEXT.LINE_BREAK).flatMap((line) => remoteTag(line))
   const commits = new Map(
     [...tags.filter((tag) => !isPeeled(tag)), ...tags.filter((tag) => isPeeled(tag))].map((tag) => [tagName(tag), tag.commit]),
   )
   const releases = new Map(
     [...commits.entries()]
-      .filter(([name]) => RELEASE_TAG.test(name))
+      .filter(([name]) => DEPENDENCIES.GITHUB_ACTION.RELEASE_TAG.test(name))
       .map(([name, commit]) => [name.replace(VERSION_PREFIX, ""), { commit, version: name }]),
   )
   const release = releases.get(newestVersion([...releases.keys()]))
@@ -117,21 +109,21 @@ export const releaseFromTags = ({ output, repository }: { readonly output: strin
   throw new Error(`${repository} has no release tag`)
 }
 
-export const latestRelease: LatestRelease = (repository) => {
+export const latestRelease: Dependencies["latestRelease"] = (repository) => {
   const { status, stdout } = runCommand({
     args: ["ls-remote", "--tags", `https://github.com/${repository}.git`],
     capture: true,
-    command: systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }),
+    command: systemExecutable({ name: PROGRAMS.SYSTEM.GIT }),
   })
 
-  if (status === SUCCESS_EXIT_CODE) {
+  if (status === PROGRAMS.EXIT_CODE.SUCCESS) {
     return releaseFromTags({ output: stdout, repository })
   }
 
   throw new Error(`git ls-remote --tags failed for ${repository}`)
 }
 
-const usedActions = ({ latestOf, root }: { readonly latestOf: LatestRelease; readonly root: string }): UsedAction[] =>
+const usedActions = ({ latestOf, root }: { readonly latestOf: Dependencies["latestRelease"]; readonly root: string }): UsedAction[] =>
   [...Map.groupBy(actionReferences(root), ({ repository }) => repository)].map(([name, references]) => ({
     name,
     references,
@@ -144,10 +136,21 @@ const changeOf = ({ name, references, release: { commit, version } }: UsedAction
   return outdated ? [{ from: outdated.tag ?? outdated.ref, name, to: version }] : []
 }
 
-export const outdatedActions = ({ latestOf, root }: { readonly latestOf: LatestRelease; readonly root: string }): ActionChange[] =>
-  usedActions({ latestOf, root }).flatMap((action) => changeOf(action))
+export const outdatedActions = ({
+  latestOf,
+  root,
+}: {
+  readonly latestOf: Dependencies["latestRelease"]
+  readonly root: string
+}): ActionChange[] => usedActions({ latestOf, root }).flatMap((action) => changeOf(action))
 
-const pinLine = ({ line, releases }: { readonly line: string; readonly releases: ReadonlyMap<string, ActionRelease> }): string => {
+const pinLine = ({
+  line,
+  releases,
+}: {
+  readonly line: string
+  readonly releases: ReadonlyMap<string, Dependencies["actionRelease"]>
+}): string => {
   const [reference] = parseLine(line)
   const release = releases.get(reference?.repository ?? "")
 
@@ -158,15 +161,21 @@ export const pinActions = ({
   releases,
   source,
 }: {
-  readonly releases: ReadonlyMap<string, ActionRelease>
+  readonly releases: ReadonlyMap<string, Dependencies["actionRelease"]>
   readonly source: string
 }): string =>
   source
-    .split(LINE_BREAK)
+    .split(TEXT.LINE_BREAK)
     .map((line) => pinLine({ line, releases }))
-    .join(LINE_BREAK)
+    .join(TEXT.LINE_BREAK)
 
-export const updateActions = ({ latestOf, root }: { readonly latestOf: LatestRelease; readonly root: string }): ActionChange[] => {
+export const updateActions = ({
+  latestOf,
+  root,
+}: {
+  readonly latestOf: Dependencies["latestRelease"]
+  readonly root: string
+}): ActionChange[] => {
   const actions = usedActions({ latestOf, root })
   const releases = new Map(actions.map(({ name, release }) => [name, release]))
   for (const file of workflowPaths(root)) {

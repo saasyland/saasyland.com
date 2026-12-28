@@ -1,7 +1,7 @@
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
 import { TEST_COURSE, TEST_PAID_LESSON, TEST_PREVIEW_LESSON, testLessonPath } from "~/e2e/data/courses"
 import { SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
@@ -33,7 +33,7 @@ const PAGES = [
   testLessonPath(TEST_PREVIEW_LESSON.slug),
   testLessonPath(TEST_PAID_LESSON.slug),
   ROUTES.AUTH.SIGN_IN,
-  `${ROUTES.AUTH.SIGN_UP}?redirect=${ROUTES.APP.INDEX}%3Ftier%3D${LICENSE_TIER.COMPLETE}`,
+  `${ROUTES.AUTH.SIGN_UP}?redirect=${ROUTES.APP.INDEX}%3Ftier%3D${LICENSE.TIER.COMPLETE}`,
   "/this-page-does-not-exist",
 ]
 

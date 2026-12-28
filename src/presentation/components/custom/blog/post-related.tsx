@@ -16,7 +16,7 @@ const route = getRouteApi("/_site/_marketing/blog/$")
 export const PostRelated = (): JSX.Element | undefined => {
   const t = useTranslations("pages.blog.post")
 
-  const { post, posts } = route.useLoaderData()
+  const { links, post } = route.useLoaderData()
 
   if (post.related.length === 0) {
     return
@@ -28,7 +28,7 @@ export const PostRelated = (): JSX.Element | undefined => {
       <ul className="mt-4 divide-y divide-border border-y border-border">
         {post.related.map((related) => (
           <li className="group relative py-5" key={related.url}>
-            <PostFacts readingTimeMinutes={related.readingTimeMinutes}>
+            <PostFacts post={related}>
               <PostDate post={related} />
             </PostFacts>
             <h3 className="mt-1.5 text-body font-medium text-balance text-foreground decoration-border underline-offset-4 group-hover:underline">
@@ -46,7 +46,7 @@ export const PostRelated = (): JSX.Element | undefined => {
         className="group mt-6 inline-flex items-center gap-2 rounded-sm text-body-sm font-medium text-foreground transition-colors duration-200 ease-exp hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         to={ROUTES.BLOG.INDEX}
       >
-        {t("allPosts", { count: posts.length })}
+        {t("allPosts", { count: links.length })}
         <ArrowRight
           aria-hidden
           className="size-3.5 transition-transform duration-200 ease-exp group-hover:translate-x-0.5 motion-reduce:transition-none"

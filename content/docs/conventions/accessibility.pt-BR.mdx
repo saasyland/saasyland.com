@@ -14,7 +14,7 @@ A spec executa o axe-core por meio de `@axe-core/playwright` com as regras A e A
 ```ts title="e2e/fixtures/accessibility.ts"
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
 
-export const COLOR_SCHEMES = ["light", "dark"] as const
+export const COLOR_SCHEMES = [THEME.NAME.LIGHT, THEME.NAME.DARK] as const
 ```
 
 Antes da varredura, `accessibilityViolations` rola a página inteira, para que as seções que aparecem com fade ao rolar fiquem visíveis, e espera as animações finitas terminarem, para que o contraste seja medido na página já estável. Uma página nova é adicionada à lista da sua funcionalidade em `e2e/data/<feature>.pages.ts`, que `accessibility.spec.ts` varre, na mesma alteração que adiciona a rota, e cada página precisa carregar com um status de sucesso antes da varredura, para que uma página renomeada faça o teste falhar em vez de varrer a página 404.

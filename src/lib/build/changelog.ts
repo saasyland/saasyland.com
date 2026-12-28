@@ -2,45 +2,21 @@ import { execFileSync } from "node:child_process"
 import { readFile, readdir } from "node:fs/promises"
 import { join } from "node:path"
 
-import { CHANGELOG_DIRECTORY, ENTRY_ORIGIN } from "../../integrations/fumadocs/fumadocs.constants.ts"
-import { GITHUB_MAIN_BRANCH, RELEASE_TAG } from "../../integrations/github/github.constants"
+import { FUMADOCS } from "../../integrations/fumadocs/fumadocs.constants.ts"
+import { GITHUB } from "../../integrations/github/github.constants"
 import { openPullRequestOf, queuedPullRequestOf } from "../../integrations/github/github.refs"
-import { MILLISECONDS_PER_SECOND } from "../../modules/_core/constants/time"
+import { PROGRAMS } from "../../modules/_core/constants/programs.ts"
+import { TIME } from "../../modules/_core/constants/time"
+import type { Changelog } from "../../modules/_core/types/changelog.ts"
 import { APP_URL } from "../../presentation/branding"
 import { ROUTES } from "../../routes.ts"
-import { SYSTEM_EXECUTABLE, systemExecutable } from "../programs/executables"
+import { systemExecutable } from "../programs/executables"
+import { isoDate } from "../time/iso-date.ts"
 
-export interface ChangelogEntry {
-  readonly key: string
-  readonly source: string
-}
-
-export interface MergedEntry extends ChangelogEntry {
-  readonly release: string
-}
-
-export interface ChangelogDay {
-  readonly date: string
-  readonly entries: readonly MergedEntry[]
-}
-
-export interface Changelog {
-  readonly days: readonly ChangelogDay[]
-  readonly unreleased: readonly ChangelogEntry[]
-}
-
-export interface ChangelogRun {
-  readonly baseRef: string
-  readonly ref: string
-}
-
-export type EntryOrigin = (typeof ENTRY_ORIGIN)[keyof typeof ENTRY_ORIGIN]
-
-const MAIN_REF = `refs/heads/${GITHUB_MAIN_BRANCH}`
+const MAIN_REF = `refs/heads/${GITHUB.MAIN_BRANCH}`
 const PULL_REQUEST_KEY = /^[1-9]\d*$/u
 
 const SQUASHED_PULL_REQUEST = /\(#(?<number>[1-9]\d*)\)$/u
-const TIME_OF_DAY = /T.+/u
 const RELEASE_DAY = "$<year>-$<month>-$<day>"
 const LOG_FORMAT = "--format=%H%x09%ct%x09%D%x09%s"
 const FIRST_PARENT = "--first-parent"
@@ -55,7 +31,7 @@ const SITE_LINK = "](/"
 const keyOrder = new Intl.Collator(undefined, { numeric: true })
 
 const git = ({ args, cwd }: { readonly args: readonly string[]; readonly cwd: string }): string =>
-  execFileSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), args, {
+  execFileSync(systemExecutable({ name: PROGRAMS.SYSTEM.GIT }), args, {
     cwd,
     encoding: "utf8",
     maxBuffer: Number.POSITIVE_INFINITY,
@@ -68,7 +44,7 @@ interface LoggedCommit {
 }
 
 interface Merge {
-  readonly release: string
+  readonly release: string | undefined
   readonly time: number
 }
 
@@ -76,16 +52,16 @@ const releaseTagsOf = (decorations: string): string[] =>
   decorations
     .split(DECORATION_SEPARATOR)
     .map((decoration) => decoration.replace(TAG_DECORATION, ""))
-    .filter((name) => RELEASE_TAG.test(name))
+    .filter((name) => GITHUB.RELEASE_TAG.test(name))
     .toSorted(keyOrder.compare)
 
 const loggedCommitsOf = (log: string): LoggedCommit[] =>
   log.split("\n").map((line) => {
-    const [commit = "", seconds = "", decorations = "", ...subject] = line.split(LOG_FIELD_SEPARATOR)
+    const [commit = "", seconds, decorations = "", ...subject] = line.split(LOG_FIELD_SEPARATOR)
     const { number = "" } = SQUASHED_PULL_REQUEST.exec(subject.join(LOG_FIELD_SEPARATOR))?.groups ?? {}
 
     return {
-      keys: [commit, number].filter((key) => key !== ""),
+      keys: [commit, number].filter(Boolean),
       releases: releaseTagsOf(decorations),
       time: Number(seconds),
     }
@@ -100,22 +76,20 @@ const withUpcomingRelease = ({
 }): readonly LoggedCommit[] => {
   const [newest, ...earlier] = commits
 
-  if (newest?.releases.length === 0 && upcomingRelease !== "") {
+  if (newest?.releases.length === 0) {
     return [{ ...newest, releases: [upcomingRelease] }, ...earlier]
   }
 
   return commits
 }
 
-const firstReleasesOf = (commits: readonly LoggedCommit[]): string[] => {
+const firstReleasesOf = (commits: readonly LoggedCommit[]): (string | undefined)[] => {
   const released = commits.slice(0, commits.findLastIndex(({ releases }) => releases.length > 0) + 1)
-  const found: string[] = []
-  let current = ""
+  const found: (string | undefined)[] = []
 
-  for (const { releases } of released) {
-    const [release = current] = releases
-    current = release
-    found.push(current)
+  for (const [index, { releases }] of released.entries()) {
+    const [release = found[index - 1]] = releases
+    found.push(release)
   }
 
   return found
@@ -123,14 +97,18 @@ const firstReleasesOf = (commits: readonly LoggedCommit[]): string[] => {
 
 const mergesOf = (commits: readonly LoggedCommit[]): ReadonlyMap<string, Merge> => {
   const releases = firstReleasesOf(commits)
-  const merges = commits.flatMap(({ keys, time }, index) =>
-    keys.map((key): [string, Merge] => [key, { release: releases[index] ?? "", time }]),
-  )
+  const merges = commits.flatMap(({ keys, time }, index) => keys.map((key): [string, Merge] => [key, { release: releases[index], time }]))
 
   return new Map(merges)
 }
 
-const readMerges = ({ cwd, upcomingRelease }: { readonly cwd: string; readonly upcomingRelease: string }): ReadonlyMap<string, Merge> => {
+export const readMerges = ({
+  cwd,
+  upcomingRelease,
+}: {
+  readonly cwd: string
+  readonly upcomingRelease?: string
+}): ReadonlyMap<string, Merge> => {
   if (git({ args: ["rev-parse", "--is-shallow-repository"], cwd }) === SHALLOW_REPOSITORY) {
     throw new Error(
       `The changelog dates each entry by its release or by the commit that brought it to main, and ${cwd} is a shallow clone: run git fetch --unshallow`,
@@ -139,11 +117,11 @@ const readMerges = ({ cwd, upcomingRelease }: { readonly cwd: string; readonly u
 
   const commits = loggedCommitsOf(git({ args: ["log", FIRST_PARENT, TAG_DECORATIONS, LOG_FORMAT], cwd }))
 
-  return mergesOf(withUpcomingRelease({ commits, upcomingRelease }))
+  return mergesOf(upcomingRelease ? withUpcomingRelease({ commits, upcomingRelease }) : commits)
 }
 
-const readEntries = async ({ cwd, locale }: { readonly cwd: string; readonly locale: string }): Promise<ChangelogEntry[]> => {
-  const directory = join(cwd, CHANGELOG_DIRECTORY)
+const readEntries = async ({ cwd, locale }: { readonly cwd: string; readonly locale: string }): Promise<Changelog["entry"][]> => {
+  const directory = join(cwd, FUMADOCS.CHANGELOG.DIRECTORY)
   const suffix = `.${locale}.mdx`
   const files = await readdir(directory)
   const localeFiles = files.filter((file) => file.endsWith(suffix))
@@ -154,25 +132,24 @@ const readEntries = async ({ cwd, locale }: { readonly cwd: string; readonly loc
 }
 
 const dateOf = ({ release, time }: Merge): string => {
-  if (release === "") {
-    return new Date(time * MILLISECONDS_PER_SECOND).toISOString().replace(TIME_OF_DAY, "")
+  if (release) {
+    return release.replace(GITHUB.RELEASE_TAG, RELEASE_DAY)
   }
 
-  return release.replace(RELEASE_TAG, RELEASE_DAY)
+  return isoDate(time * TIME.MILLISECONDS_PER_SECOND)
 }
 
-const byKeyDescending = (first: ChangelogEntry, second: ChangelogEntry): number => keyOrder.compare(second.key, first.key)
+const byKeyDescending = (first: Changelog["entry"], second: Changelog["entry"]): number => keyOrder.compare(second.key, first.key)
 
 export const readChangelog = async ({
   cwd,
   locale,
-  upcomingRelease = "",
+  merges = readMerges({ cwd }),
 }: {
   readonly cwd: string
   readonly locale: string
-  readonly upcomingRelease?: string
-}): Promise<Changelog> => {
-  const merges = readMerges({ cwd, upcomingRelease })
+  readonly merges?: ReturnType<typeof readMerges>
+}): Promise<Changelog["contents"]> => {
   const entries = await readEntries({ cwd, locale })
   const merged = entries
     .toSorted(byKeyDescending)
@@ -190,15 +167,15 @@ export const readChangelog = async ({
   }
 }
 
-export const originOf = (key: string): EntryOrigin => (PULL_REQUEST_KEY.test(key) ? ENTRY_ORIGIN.PULL_REQUEST : ENTRY_ORIGIN.COMMIT)
+export const originOf = (key: string) => (PULL_REQUEST_KEY.test(key) ? FUMADOCS.ENTRY_ORIGIN.PULL_REQUEST : FUMADOCS.ENTRY_ORIGIN.COMMIT)
 
 export const entryItems = (source: string): string[] =>
   source
     .trim()
     .split("\n")
-    .filter((line) => line.trim() !== "")
+    .filter((line) => Boolean(line.trim()))
 
-export const joinEntries = <Entry extends ChangelogEntry>({
+export const joinEntries = <Entry extends Changelog["entry"]>({
   entries,
   reference,
 }: {
@@ -206,9 +183,10 @@ export const joinEntries = <Entry extends ChangelogEntry>({
   readonly reference: (entry: Entry) => string
 }): string => entries.flatMap((entry) => entryItems(entry.source).map((item) => `${item} ${reference(entry)}`)).join("\n")
 
-const referenceOf = ({ key }: ChangelogEntry): string => (originOf(key) === ENTRY_ORIGIN.PULL_REQUEST ? `(#${key})` : `(${key})`)
+const referenceOf = ({ key }: Changelog["entry"]): string =>
+  originOf(key) === FUMADOCS.ENTRY_ORIGIN.PULL_REQUEST ? `(#${key})` : `(${key})`
 
-export const releaseNotes = ({ changelog, tag }: { readonly changelog: Changelog; readonly tag: string }): string => {
+export const releaseNotes = ({ changelog, tag }: { readonly changelog: Changelog["contents"]; readonly tag: string }): string => {
   const shipped = changelog.days.flatMap(({ entries }) => entries).filter(({ release }) => release === tag)
 
   if (shipped.length === 0) {
@@ -220,24 +198,33 @@ export const releaseNotes = ({ changelog, tag }: { readonly changelog: Changelog
 
 export const pullRequestOf = (ref: string): string | undefined => openPullRequestOf(ref) ?? queuedPullRequestOf(ref)
 
-const unreleasedProblems = ({ entries, rule }: { readonly entries: readonly ChangelogEntry[]; readonly rule: string }): string[] =>
+const unreleasedProblems = ({ entries, rule }: { readonly entries: readonly Changelog["entry"][]; readonly rule: string }): string[] =>
   entries.map(
     ({ key }) =>
-      `${CHANGELOG_DIRECTORY}/${key}.<locale>.mdx matches no commit on main, so the changelog would list it as unreleased; ${rule}. Delete the entry of a pull request that was closed without merging.`,
+      `${FUMADOCS.CHANGELOG.DIRECTORY}/${key}.<locale>.mdx matches no commit on main, so the changelog would list it as unreleased; ${rule}. Delete the entry of a pull request that was closed without merging.`,
   )
 
-export const unreleasedEntryProblems = ({ changelog, run }: { readonly changelog: Changelog; readonly run: ChangelogRun }): string[] => {
-  const awaited = openPullRequestOf(run.ref) ?? ""
-  const queued = queuedPullRequestOf(run.ref) ?? ""
+export const unreleasedEntryProblems = ({
+  changelog,
+  run,
+}: {
+  readonly changelog: Changelog["contents"]
+  readonly run: {
+    readonly baseRef: string
+    readonly ref: string
+  }
+}): string[] => {
+  const awaited = openPullRequestOf(run.ref)
+  const queued = queuedPullRequestOf(run.ref)
 
-  if (awaited !== "" && run.baseRef === GITHUB_MAIN_BRANCH) {
+  if (awaited && run.baseRef === GITHUB.MAIN_BRANCH) {
     return unreleasedProblems({
       entries: changelog.unreleased.filter(({ key }) => key !== awaited),
       rule: `in pull request #${awaited}, only its own entry may wait for the merge`,
     })
   }
 
-  if (queued !== "") {
+  if (queued) {
     return unreleasedProblems({
       entries: changelog.unreleased,
       rule: "in the merge queue, whose branch already holds the squash commit of every pull request in the group, no entry may",

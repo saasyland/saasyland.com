@@ -1,14 +1,15 @@
 import type { JSX, PropsWithChildren } from "react"
 
 import { ArrowRight } from "lucide-react"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
-import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { useSectionLink } from "~/src/hooks/use-section-link"
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+import { LANDING } from "~/src/modules/_core/constants/landing"
 
-import { COMPARISON_DIMENSIONS, FIRST_REVENUE_MILESTONE } from "~/src/data/marketing"
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { useFormat } from "~/src/hooks/intl/use-format"
+import { useSectionLink } from "~/src/hooks/site/use-section-link"
 
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
 import { HighlightItem } from "~/src/presentation/components/custom/highlight/highlight-item"
@@ -23,8 +24,8 @@ const OPTIONS = ["free", "weekend", "heavyweights"] as const
 
 export const CompareSection = ({ children }: PropsWithChildren): JSX.Element => {
   const t = useTranslations("pages.landing.compare")
-  const format = useFormatter()
-  const pricing = useSectionLink({ hash: MARKETING_SECTION_IDS.PRICING, to: ROUTES.HOME })
+  const format = useFormat()
+  const pricing = useSectionLink({ hash: ELEMENT_IDS.MARKETING_SECTION.PRICING, to: ROUTES.HOME })
 
   return (
     <section className="relative border-t border-border">
@@ -40,7 +41,9 @@ export const CompareSection = ({ children }: PropsWithChildren): JSX.Element => 
               <HighlightItem className="grid gap-x-10 px-4 py-6 md:grid-cols-[15rem_1fr] md:items-baseline" id={id} key={id}>
                 <dt className="text-title text-foreground">{t(`options.${id}.title`)}</dt>
                 <dd className="mt-2 max-w-[62ch] text-body text-pretty text-muted-foreground md:mt-0">
-                  {t(`options.${id}.body`, { firstRevenue: format.number(FIRST_REVENUE_MILESTONE, CURRENCY_FORMAT) })}
+                  {t(`options.${id}.body`, {
+                    firstRevenue: format.currency({ amount: LANDING.FIRST_REVENUE_MILESTONE, format: I18N.FORMATS.number.price }),
+                  })}
                 </dd>
               </HighlightItem>
             ))}
@@ -55,7 +58,7 @@ export const CompareSection = ({ children }: PropsWithChildren): JSX.Element => 
             </div>
 
             <HighlightGroup className="divide-y divide-border" element="dl" name="compare-rows-highlight">
-              {COMPARISON_DIMENSIONS.map((id) => (
+              {LANDING.COMPARISON_DIMENSIONS.map((id) => (
                 <ComparisonRow dimension={id} key={id} />
               ))}
             </HighlightGroup>

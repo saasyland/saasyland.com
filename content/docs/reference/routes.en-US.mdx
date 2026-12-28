@@ -98,7 +98,7 @@ The `/app` layout (`app.tsx`) uses `requireSignedIn`.
 | `/app/settings`                | `APP.SETTINGS.INDEX`          | `app.settings.tsx`                 |
 | `/app/settings/delete-account` | `APP.SETTINGS.DELETE_ACCOUNT` | `app.settings_.delete-account.tsx` |
 
-`/app/settings` and `/admin/settings` open one section at a time with the `tab` search parameter, whose values are `SETTINGS_TABS` in `src/data/auth.ts`; Profile, the default, has no parameter, and `business` exists only in `/admin/settings`. See [Account settings](/docs/features/settings).
+`/app/settings` and `/admin/settings` open one section at a time with the `tab` search parameter, whose values are `SETTINGS.TABS` in `src/modules/_core/constants/settings.ts`; Profile, the default, has no parameter, and `business` exists only in `/admin/settings`. See [Account settings](/docs/features/settings).
 
 ## Admin
 
@@ -141,16 +141,16 @@ API paths are never localized.
 
 The CLI licence API's paths come from its contract, `API_BASE_PATH` and `API_ROUTE` in `@saasyland/stack/api`, and `src/routes/api/__test__/cli.v1.test.ts` checks that the router sends each of them to its route file (see [CLI licence API](/docs/features/cli-licence-api)). Every other path under it reaches `api/cli.v1.$.ts`, which answers `invalidRequest` in the contract's JSON.
 
-`ROUTES.API.AUTH` lists the paths of Better Auth's own endpoints and those of its admin and two-factor plugins, relative to `/api/auth`; `auth.server.ts` uses them to limit endpoints or exempt them from rate limiting, and `INPUT_POLICY` in `auth.hooks.ts` to validate the endpoints that set a password, name, email, image or role. `ROUTES.API.AUTH.POLAR` lists the Polar plugin's webhooks, which `auth.server.ts` exempts from rate limiting, and leaves with the Polar feature together with `API.AUTH.CUSTOMER_PORTAL`. `API.AUTH.CUSTOMER_PORTAL` and `API.AUTH.VERIFY_EMAIL` are full paths to Better Auth endpoints, built from `API.AUTH.BASE`. `AUTH.BASE`, `NEWSLETTER.BASE` and `PREVIEW.BASE` have no page of their own; together with `ADMIN.INDEX`, `APP.INDEX`, `API.INDEX` and `COURSES` they mark the sections of the site that are never prerendered (`REQUEST_RENDERED_ROUTES` in `src/routes.ts`, which `isRequestRenderedRoute` reads), and `verify-build.ts` fails a build that prerendered a page under any of them.
+`ROUTES.API.AUTH` lists the paths of Better Auth's own endpoints and those of its admin and two-factor plugins, relative to `/api/auth`; `auth.server.ts` uses them to limit endpoints or exempt them from rate limiting, and `authZodSchemas.requestBodies` in `auth.zod.ts` to validate the endpoints that set a password, name, email, image or role. `ROUTES.API.AUTH.POLAR` lists the Polar plugin's webhooks, which `auth.server.ts` exempts from rate limiting, and leaves with the Polar feature together with `API.AUTH.CUSTOMER_PORTAL`. `API.AUTH.CUSTOMER_PORTAL` and `API.AUTH.VERIFY_EMAIL` are full paths to Better Auth endpoints, built from `API.AUTH.BASE`. `AUTH.BASE`, `NEWSLETTER.BASE` and `PREVIEW.BASE` have no page of their own; together with `ADMIN.INDEX`, `APP.INDEX`, `API.INDEX` and `COURSES` they mark the sections of the site that are never prerendered (`REQUEST_RENDERED_ROUTES` in `src/routes.ts`, which `isRequestRenderedRoute` reads), and `verify-build.ts` fails a build that prerendered a page under any of them.
 
 ## Media
 
-`/media/<expiry>.<signature>/<videoId>/<file>` serves signed video files. It has no `ROUTES` constant: the server route `media.$.ts` answers it with `serveMedia`, and an address under `/media/` is never localized. See [Cloudflare R2](/docs/integrations/cloudflare-r2).
+`/media/<expiry>.<signature>/<videoId>/<file>` serves signed video files. It has no `ROUTES` constant: the server route `$.ts` answers it with `serveMedia`, and an address under `/media/` is never localized. See [Cloudflare R2](/docs/integrations/cloudflare-r2).
 
-Three more server routes answer the addresses below it: `media.covers.$.ts` the public course covers at `/media/covers/<courseId>/<file>` with `serveCover` ([Course covers](/docs/features/courses#course-covers)), `media.downloads.$.ts` the signed lesson materials at `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>` with `serveAttachment`, and `media.logos.$.ts` the business logo at `/media/logos/<file>` with `serveBusinessLogo` (`src/modules/business-profile/business-profile.delivery.ts`). `bundles.$.ts` answers the CLI's template bundles under `/bundles/` with `serveBundle` ([CLI licence API](/docs/features/cli-licence-api#template-bundles)).
+Three more server routes answer the addresses below it: `covers.$.ts` the public course covers at `/media/covers/<courseId>/<file>` with `serveCover` ([Course covers](/docs/features/courses#course-covers)), `downloads.$.ts` the signed lesson materials at `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>` with `serveAttachment`, and `logos.$.ts` the business logo at `/media/logos/<file>` with `serveBusinessLogo` (`src/modules/business-profile/business-profile.delivery.ts`). `bundles/$.ts` answers the CLI's template bundles under `/bundles/` with `serveBundle` ([CLI licence API](/docs/features/cli-licence-api#template-bundles)).
 
 <RepositoryFact name="cliBundleUrlPath" /> serves the CLI's signed template bundles in the same way, through `serveBundle`, and takes its
-prefix from `BUNDLE_PATH_PREFIX` in `src/modules/_core/constants/static-files.ts`. See [CLI licence
+prefix from `STATIC_FILES.PATH_PREFIX.BUNDLE` in `src/modules/_core/constants/static-files.ts`. See [CLI licence
 API](/docs/features/cli-licence-api#template-bundles).
 
 ## Related pages

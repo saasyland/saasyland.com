@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { BLOG_DIRECTORY, DOCS_DIRECTORY } from "~/src/integrations/fumadocs/fumadocs.constants"
+import { FUMADOCS } from "~/src/integrations/fumadocs/fumadocs.constants"
 import { collectBreadcrumbs, createContentIndexes, readingTimeMinutes, tableOfContents } from "~/src/integrations/fumadocs/fumadocs.indexes"
 import { openSearchIndex, searchIndex } from "~/src/integrations/fumadocs/fumadocs.search-index"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { BLOG_AUTHOR, BLOG_TAG } from "~/src/data/blog"
+import { BLOG } from "~/src/modules/_core/constants/blog"
 
 import { createContentDirectory, mdx } from "~/src/lib/testing/lib/content-directory"
 import { createGitRepository } from "~/src/lib/testing/lib/git-repository"
@@ -14,39 +14,39 @@ const coverSrcSet = (image?: string): Promise<string> => Promise.resolve(`copies
 const WORDS_PER_MINUTE = 220
 
 const DOCS = {
-  [`${DOCS_DIRECTORY}/meta.en-US.json`]: JSON.stringify({ pages: ["index", "guide"], title: "Documentation" }),
-  [`${DOCS_DIRECTORY}/meta.pl-PL.json`]: JSON.stringify({ pages: ["index", "guide"], title: "Dokumentacja" }),
-  [`${DOCS_DIRECTORY}/index.en-US.mdx`]: mdx({ body: "Welcome to the documentation.\n", frontmatter: { title: "Docs" } }),
-  [`${DOCS_DIRECTORY}/index.pl-PL.mdx`]: mdx({ body: "Witamy w dokumentacji.\n", frontmatter: { title: "Dokumentacja" } }),
-  [`${DOCS_DIRECTORY}/unlisted.en-US.mdx`]: mdx({ body: "A page that no meta file lists.\n", frontmatter: { title: "Unlisted" } }),
-  [`${DOCS_DIRECTORY}/guide/meta.en-US.json`]: JSON.stringify({ icon: "Rocket", pages: ["install"], title: "Guide" }),
-  [`${DOCS_DIRECTORY}/guide/meta.pl-PL.json`]: JSON.stringify({ icon: "Rocket", pages: ["install"], title: "Przewodnik" }),
-  [`${DOCS_DIRECTORY}/guide/install.en-US.mdx`]: mdx({
+  [`${FUMADOCS.DOCS.DIRECTORY}/meta.en-US.json`]: JSON.stringify({ pages: ["index", "guide"], title: "Documentation" }),
+  [`${FUMADOCS.DOCS.DIRECTORY}/meta.pl-PL.json`]: JSON.stringify({ pages: ["index", "guide"], title: "Dokumentacja" }),
+  [`${FUMADOCS.DOCS.DIRECTORY}/index.en-US.mdx`]: mdx({ body: "Welcome to the documentation.\n", frontmatter: { title: "Docs" } }),
+  [`${FUMADOCS.DOCS.DIRECTORY}/index.pl-PL.mdx`]: mdx({ body: "Witamy w dokumentacji.\n", frontmatter: { title: "Dokumentacja" } }),
+  [`${FUMADOCS.DOCS.DIRECTORY}/unlisted.en-US.mdx`]: mdx({ body: "A page that no meta file lists.\n", frontmatter: { title: "Unlisted" } }),
+  [`${FUMADOCS.DOCS.DIRECTORY}/guide/meta.en-US.json`]: JSON.stringify({ icon: "Rocket", pages: ["install"], title: "Guide" }),
+  [`${FUMADOCS.DOCS.DIRECTORY}/guide/meta.pl-PL.json`]: JSON.stringify({ icon: "Rocket", pages: ["install"], title: "Przewodnik" }),
+  [`${FUMADOCS.DOCS.DIRECTORY}/guide/install.en-US.mdx`]: mdx({
     body: "## Clone the repository\n\nClone the starter and install dependencies.\n",
     frontmatter: { description: "Install the starter", title: "Install" },
   }),
-  [`${DOCS_DIRECTORY}/guide/install.pl-PL.mdx`]: mdx({
+  [`${FUMADOCS.DOCS.DIRECTORY}/guide/install.pl-PL.mdx`]: mdx({
     body: "## Sklonuj repozytorium\n\nSklonuj starter i zainstaluj zależności.\n",
     frontmatter: { description: "Instalacja startera", title: "Instalacja" },
   }),
 }
 
-const BLOG = {
-  [`${BLOG_DIRECTORY}/newer.en-US.mdx`]: mdx({
+const BLOG_SOURCE = {
+  [`${FUMADOCS.BLOG.DIRECTORY}/newer.en-US.mdx`]: mdx({
     body: `## Start with \`bun\` and **care**\n\n${"word ".repeat(660)}\n\n### Ship <Badge>it</Badge>\n\nDone.\n`,
     frontmatter: {
-      author: BLOG_AUTHOR.PIOTR_BOROWIECKI,
+      author: BLOG.AUTHOR.PIOTR_BOROWIECKI,
       date: "2026-09-02",
       description: "Newer description",
       excerpt: "Newer excerpt",
-      tags: [BLOG_TAG.STACK],
+      tags: [BLOG.TAG.STACK],
       title: "Newer",
     },
   }),
-  [`${BLOG_DIRECTORY}/older.en-US.mdx`]: mdx({
+  [`${FUMADOCS.BLOG.DIRECTORY}/older.en-US.mdx`]: mdx({
     body: "Three short words\n",
     frontmatter: {
-      author: BLOG_AUTHOR.PIOTR_BOROWIECKI,
+      author: BLOG.AUTHOR.PIOTR_BOROWIECKI,
       date: "2025-01-01",
       description: "Older description",
       faq: [{ answer: "Because.", question: "Why?" }],
@@ -56,13 +56,13 @@ const BLOG = {
       updated: "2026-01-01",
     },
   }),
-  [`${BLOG_DIRECTORY}/draft.en-US.mdx`]: mdx({
+  [`${FUMADOCS.BLOG.DIRECTORY}/draft.en-US.mdx`]: mdx({
     body: "Draft text.\n",
-    frontmatter: { author: BLOG_AUTHOR.PIOTR_BOROWIECKI, date: "2026-12-01", published: false, title: "Draft" },
+    frontmatter: { author: BLOG.AUTHOR.PIOTR_BOROWIECKI, date: "2026-12-01", published: false, title: "Draft" },
   }),
-  [`${BLOG_DIRECTORY}/newer.ja-JP.mdx`]: mdx({
+  [`${FUMADOCS.BLOG.DIRECTORY}/newer.ja-JP.mdx`]: mdx({
     body: `${"認証と請求の仕組みを学びます。".repeat(100)}\n`,
-    frontmatter: { author: BLOG_AUTHOR.PIOTR_BOROWIECKI, date: "2026-09-02", title: "日本語" },
+    frontmatter: { author: BLOG.AUTHOR.PIOTR_BOROWIECKI, date: "2026-09-02", title: "日本語" },
   }),
 }
 
@@ -72,8 +72,8 @@ const searchWith = async ({ exported, query }: { readonly exported: unknown; rea
 describe("docs index", () => {
   it("serializes each locale's page tree and keys its pages by slug, each with the trail of linked sections that leads to it", async () => {
     const indexes = await createContentIndexes({ root: createContentDirectory(DOCS) })
-    const english = await indexes.docs("en-US")
-    const polish = await indexes.docs("pl-PL")
+    const english = await indexes.docs(I18N.SUPPORTED_LOCALE.EN_US)
+    const polish = await indexes.docs(I18N.SUPPORTED_LOCALE.PL_PL)
 
     expect(english.tree.$fumadocs_loader).toBe("page-tree")
     expect(JSON.parse(english.tree.data)).toMatchObject({ name: "Documentation" })
@@ -83,7 +83,7 @@ describe("docs index", () => {
       "": {
         breadcrumbs: [{ name: "Documentation", pathname: "/docs" }],
         description: "",
-        locale: "en-US",
+        locale: I18N.SUPPORTED_LOCALE.EN_US,
         metaDescription: undefined,
         metaTitle: undefined,
         path: "index.en-US.mdx",
@@ -97,7 +97,7 @@ describe("docs index", () => {
           { name: "Install", pathname: "/docs/guide/install" },
         ],
         description: "Install the starter",
-        locale: "en-US",
+        locale: I18N.SUPPORTED_LOCALE.EN_US,
         metaDescription: undefined,
         metaTitle: undefined,
         path: "guide/install.en-US.mdx",
@@ -111,7 +111,7 @@ describe("docs index", () => {
           { name: "Unlisted", pathname: "/docs/unlisted" },
         ],
         description: "",
-        locale: "en-US",
+        locale: I18N.SUPPORTED_LOCALE.EN_US,
         metaDescription: undefined,
         metaTitle: undefined,
         path: "unlisted.en-US.mdx",
@@ -126,7 +126,7 @@ describe("docs index", () => {
         { name: "Instalacja", pathname: "/docs/guide/install" },
       ],
       description: "Instalacja startera",
-      locale: "pl-PL",
+      locale: I18N.SUPPORTED_LOCALE.PL_PL,
       metaDescription: undefined,
       metaTitle: undefined,
       path: "guide/install.pl-PL.mdx",
@@ -139,23 +139,23 @@ describe("docs index", () => {
   it("dates each locale's pages by the newest commit that changed their own file when the build asks for dates", async () => {
     const WRITTEN = "2026-11-01T10:00:00.000Z"
     const TRANSLATED = "2026-11-20T08:15:00.000Z"
-    const POLISH = "pl-PL"
+    const POLISH = I18N.SUPPORTED_LOCALE.PL_PL
     const repository = createGitRepository()
 
     for (const locale of I18N.SUPPORTED_LOCALES) {
       repository.writeFile({
-        file: `${DOCS_DIRECTORY}/meta.${locale}.json`,
+        file: `${FUMADOCS.DOCS.DIRECTORY}/meta.${locale}.json`,
         source: JSON.stringify({ pages: ["index"], title: "Documentation" }),
       })
       repository.writeFile({
-        file: `${DOCS_DIRECTORY}/index.${locale}.mdx`,
+        file: `${FUMADOCS.DOCS.DIRECTORY}/index.${locale}.mdx`,
         source: mdx({ body: "Welcome.\n", frontmatter: { title: "Docs" } }),
       })
     }
 
     repository.commit({ committedAt: WRITTEN, subject: "docs: write the docs" })
     repository.writeFile({
-      file: `${DOCS_DIRECTORY}/index.${POLISH}.mdx`,
+      file: `${FUMADOCS.DOCS.DIRECTORY}/index.${POLISH}.mdx`,
       source: mdx({ body: "Witamy.\n", frontmatter: { title: "Dokumentacja" } }),
     })
     repository.commit({ committedAt: TRANSLATED, subject: "docs: translate the docs" })
@@ -170,28 +170,28 @@ describe("docs index", () => {
   it("falls back to the default locale's page when a translation is missing", async () => {
     const { docs } = await createContentIndexes({ root: createContentDirectory(DOCS) })
 
-    const { pages } = await docs("pl-PL")
+    const { pages } = await docs(I18N.SUPPORTED_LOCALE.PL_PL)
 
-    expect(pages["unlisted"]).toMatchObject({ locale: "pl-PL", path: "unlisted.en-US.mdx", title: "Unlisted" })
+    expect(pages["unlisted"]).toMatchObject({ locale: I18N.SUPPORTED_LOCALE.PL_PL, path: "unlisted.en-US.mdx", title: "Unlisted" })
   })
 })
 
 describe("blog index", () => {
   it("lists a locale's published posts newest first with their frontmatter, leaving the FAQ to the post that renders it", async () => {
-    const { blog } = await createContentIndexes({ root: createContentDirectory(BLOG) })
-    const posts = await blog({ coverSrcSet, locale: "en-US" })
+    const { blog } = await createContentIndexes({ root: createContentDirectory(BLOG_SOURCE) })
+    const posts = await blog({ coverSrcSet, locale: I18N.SUPPORTED_LOCALE.EN_US })
     const [newer, older] = posts
 
     expect(posts.map(({ title }) => title)).toStrictEqual(["Newer", "Older"])
     expect(newer).toMatchObject({
-      author: BLOG_AUTHOR.PIOTR_BOROWIECKI,
+      author: BLOG.AUTHOR.PIOTR_BOROWIECKI,
       date: "2026-09-02",
       description: "Newer description",
       image: undefined,
       imageSrcSet: "copies of undefined",
       path: "newer.en-US.mdx",
       summary: "Newer excerpt",
-      tags: [BLOG_TAG.STACK],
+      tags: [BLOG.TAG.STACK],
       updated: undefined,
       url: "/blog/newer",
     })
@@ -207,8 +207,8 @@ describe("blog index", () => {
   })
 
   it("gives each post its plain-text table of contents and reading time", async () => {
-    const { blog } = await createContentIndexes({ root: createContentDirectory(BLOG) })
-    const [newer, older] = await blog({ coverSrcSet, locale: "en-US" })
+    const { blog } = await createContentIndexes({ root: createContentDirectory(BLOG_SOURCE) })
+    const [newer, older] = await blog({ coverSrcSet, locale: I18N.SUPPORTED_LOCALE.EN_US })
 
     expect(newer?.toc).toStrictEqual([
       { depth: 2, title: "Start with bun and care", url: "#start-with-bun-and-care" },
@@ -219,8 +219,8 @@ describe("blog index", () => {
   })
 
   it("counts words in Japanese prose without spaces", async () => {
-    const { blog } = await createContentIndexes({ root: createContentDirectory(BLOG) })
-    const [post] = await blog({ coverSrcSet, locale: "ja-JP" })
+    const { blog } = await createContentIndexes({ root: createContentDirectory(BLOG_SOURCE) })
+    const [post] = await blog({ coverSrcSet, locale: I18N.SUPPORTED_LOCALE.JA_JP })
 
     expect(post?.url).toBe("/blog/newer")
     expect(post?.readingTimeMinutes).toBeGreaterThan(1)
@@ -229,11 +229,11 @@ describe("blog index", () => {
   it("dates a post whose frontmatter holds a date", async () => {
     const { blog } = await createContentIndexes({
       root: createContentDirectory({
-        [`${BLOG_DIRECTORY}/dated.en-US.mdx`]: `---\ntitle: Dated\nauthor: ${BLOG_AUTHOR.PIOTR_BOROWIECKI}\ndate: !!timestamp 2026-09-01\nupdated: !!timestamp 2026-10-01\n---\n`,
+        [`${FUMADOCS.BLOG.DIRECTORY}/dated.en-US.mdx`]: `---\ntitle: Dated\nauthor: ${BLOG.AUTHOR.PIOTR_BOROWIECKI}\ndate: !!timestamp 2026-09-01\nupdated: !!timestamp 2026-10-01\n---\n`,
       }),
     })
 
-    await expect(blog({ coverSrcSet, locale: "en-US" })).resolves.toMatchObject([
+    await expect(blog({ coverSrcSet, locale: I18N.SUPPORTED_LOCALE.EN_US })).resolves.toMatchObject([
       { date: "2026-09-01T00:00:00.000Z", updated: "2026-10-01T00:00:00.000Z" },
     ])
   })
@@ -241,8 +241,8 @@ describe("blog index", () => {
 
 describe("reading time and table of contents", () => {
   it("estimates one minute per 220 words, and never less than a minute", () => {
-    expect(readingTimeMinutes({ content: "word ".repeat(WORDS_PER_MINUTE * 2), locale: "en-US" })).toBe(2)
-    expect(readingTimeMinutes({ content: "## Heading only", locale: "en-US" })).toBe(1)
+    expect(readingTimeMinutes({ content: "word ".repeat(WORDS_PER_MINUTE * 2), locale: I18N.SUPPORTED_LOCALE.EN_US })).toBe(2)
+    expect(readingTimeMinutes({ content: "## Heading only", locale: I18N.SUPPORTED_LOCALE.EN_US })).toBe(1)
   })
 
   it("lists headings with the ids the compiled page gives them", async () => {
@@ -256,7 +256,7 @@ describe("reading time and table of contents", () => {
 describe("search index", () => {
   it("indexes each locale's pages on their own, with their breadcrumbs, headings and text", async () => {
     const { search } = await createContentIndexes({ root: createContentDirectory(DOCS) })
-    const [english, polish] = await Promise.all([search("en-US"), search("pl-PL")])
+    const [english, polish] = await Promise.all([search(I18N.SUPPORTED_LOCALE.EN_US), search(I18N.SUPPORTED_LOCALE.PL_PL)])
 
     await expect(searchWith({ exported: english, query: "dependencies" })).resolves.toMatchObject([
       { breadcrumbs: ["Documentation", "Guide"], content: "Install", type: "page", url: "/docs/guide/install" },
@@ -276,14 +276,14 @@ describe("search index", () => {
     const { search } = await createContentIndexes({
       root: createContentDirectory({
         ...DOCS,
-        [`${DOCS_DIRECTORY}/guide/install.en-US.mdx`]: mdx({
+        [`${FUMADOCS.DOCS.DIRECTORY}/guide/install.en-US.mdx`]: mdx({
           body: "## 1. Clone the repository\n\nClone the starter first.\n",
           frontmatter: { title: "Install" },
         }),
       }),
     })
 
-    await expect(searchWith({ exported: await search("en-US"), query: "clone" })).resolves.toMatchObject([
+    await expect(searchWith({ exported: await search(I18N.SUPPORTED_LOCALE.EN_US), query: "clone" })).resolves.toMatchObject([
       { content: "Install", type: "page", url: "/docs/guide/install" },
       { content: "Clone the repository", type: "heading", url: "/docs/guide/install#clone-the-repository" },
       { content: "Clone the starter first.", type: "text", url: "/docs/guide/install#clone-the-repository" },
@@ -294,18 +294,21 @@ describe("search index", () => {
     const { search } = await createContentIndexes({
       root: createContentDirectory({
         ...DOCS,
-        [`${DOCS_DIRECTORY}/guide/install.en-US.mdx`]: mdx({ body: "Call the constructor once.\n", frontmatter: { title: "Install" } }),
+        [`${FUMADOCS.DOCS.DIRECTORY}/guide/install.en-US.mdx`]: mdx({
+          body: "Call the constructor once.\n",
+          frontmatter: { title: "Install" },
+        }),
       }),
     })
 
-    await expect(searchWith({ exported: await search("en-US"), query: "con" })).resolves.toMatchObject([
+    await expect(searchWith({ exported: await search(I18N.SUPPORTED_LOCALE.EN_US), query: "con" })).resolves.toMatchObject([
       { content: "Install", type: "page", url: "/docs/guide/install" },
       { content: "Call the constructor once.", type: "text", url: "/docs/guide/install" },
     ])
   })
 })
 
-describe("breadcrumbs", () => {
+describe(collectBreadcrumbs, () => {
   it("names a page by the folders and separators above it, like Fumadocs search", () => {
     const install = { name: "Install", type: "page" as const, url: "/docs/guide/install" }
     const overview = { name: "Overview", type: "page" as const, url: "/docs/guide" }
@@ -317,6 +320,7 @@ describe("breadcrumbs", () => {
           { children: [install], index: overview, name: "Guide", type: "folder" },
           { name: "", type: "separator" },
           { children: [{ name: "Deep", type: "page", url: "/docs/deep" }], name: "", type: "folder" },
+          { children: [{ name: "Marked", type: "page", url: "/docs/marked" }], name: 1, type: "folder" },
           { name: "Again", type: "page", url: "/docs" },
         ],
         name: "Documentation",
@@ -328,6 +332,7 @@ describe("breadcrumbs", () => {
       "/docs/deep": ["Documentation"],
       "/docs/guide": ["Documentation", "Basics", "Guide"],
       "/docs/guide/install": ["Documentation", "Basics", "Guide"],
+      "/docs/marked": ["Documentation"],
     })
   })
 })

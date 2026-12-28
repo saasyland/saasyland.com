@@ -1,35 +1,15 @@
 import { env } from "cloudflare:workers"
 
 import type { models } from "@polar-sh/sdk/2026-10"
-import * as zod from "zod"
 
-import {
-  POLAR_DISCOUNT_CODE_MAX_LENGTH,
-  POLAR_DISCOUNT_CODE_MIN_LENGTH,
-  POLAR_DISCOUNT_DURATION,
-  POLAR_DISCOUNT_SORTING,
-  POLAR_DISCOUNT_TYPE,
-  POLAR_PRICE_CURRENCY,
-  POLAR_SCOPE,
-} from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
 
-import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import type { Testing } from "~/src/modules/_core/types/testing"
+import { polarDoubleZodSchemas } from "~/src/modules/_core/zod/polar-double"
 
 import { polarDiscountFrom } from "~/src/lib/testing/lib/polar"
-import {
-  type Endpoint,
-  type EndpointCall,
-  MAX_PAGE_SIZE,
-  type RequestSchema,
-  invalid,
-  missing,
-  notFound,
-  readsBody,
-  readsQuery,
-  resourceId,
-  respond,
-  respondPage,
-} from "~/src/lib/testing/mocks/polar-http"
+import { invalid, missing, notFound, readsBody, readsQuery, resourceId, respond, respondPage } from "~/src/lib/testing/mocks/polar-http"
 
 export const POLAR_DISCOUNTS_API = {
   DISCOUNT: "/v1/discounts/:id",
@@ -54,7 +34,7 @@ const polarDiscountAmount = ({ amount, discount }: { readonly amount: number; re
     return Math.floor((amount * discount.basis_points) / BASIS_POINTS_PER_WHOLE)
   }
 
-  return Math.min(amount, discount.amounts[POLAR_PRICE_CURRENCY] ?? 0)
+  return Math.min(amount, discount.amounts[POLAR.PRICE.CURRENCY] ?? 0)
 }
 
 export const discountedPolarCheckout = ({
@@ -102,43 +82,6 @@ export const resetPolarDiscounts = (): void => {
   discounts.clear()
 }
 
-const discountsQuerySchema = zod.strictObject({
-  limit: zod.coerce.number().int().min(1).max(MAX_PAGE_SIZE),
-  organization_id: zod.literal(env.POLAR_ORGANIZATION_ID),
-  page: zod.coerce.number().int().min(1),
-  sorting: zod.literal(POLAR_DISCOUNT_SORTING.NAME),
-})
-
-const discountCodeSchema = zod
-  .string()
-  .min(POLAR_DISCOUNT_CODE_MIN_LENGTH)
-  .max(POLAR_DISCOUNT_CODE_MAX_LENGTH)
-  .regex(/^[\dA-Za-z]+$/u)
-
-const fixedAmountsSchema = zod.record(zod.literal(POLAR_PRICE_CURRENCY), zod.int().positive())
-
-const discountCreateFields = {
-  code: discountCodeSchema,
-  duration: zod.enum(POLAR_DISCOUNT_DURATION),
-  duration_in_months: zod.int().positive().exactOptional(),
-  ends_at: zod.iso.datetime({ offset: true }).exactOptional(),
-  max_redemptions: zod.int().positive().exactOptional(),
-  name: zod.string().min(1),
-}
-
-const discountCreateSchema = zod.union([
-  zod.strictObject({
-    ...discountCreateFields,
-    basis_points: zod.int().min(1).max(10_000),
-    type: zod.literal(POLAR_DISCOUNT_TYPE.PERCENTAGE),
-  } satisfies RequestSchema<models.DiscountPercentageCreate>),
-  zod.strictObject({
-    ...discountCreateFields,
-    amounts: fixedAmountsSchema,
-    type: zod.literal(POLAR_DISCOUNT_TYPE.FIXED),
-  } satisfies RequestSchema<models.DiscountFixedCreate>),
-])
-
 const listDiscounts = readsQuery({
   answer: ({ data: { limit, page } }) => {
     const items = [...discounts.values()].toSorted((first, second) => first.name.localeCompare(second.name))
@@ -146,7 +89,7 @@ const listDiscounts = readsQuery({
     return respondPage({ items, limit, page })
   },
 
-  schema: discountsQuerySchema,
+  schema: polarDoubleZodSchemas.discountsQuery,
 })
 
 const createDiscount = readsBody({
@@ -159,37 +102,37 @@ const createDiscount = readsBody({
     const discount = polarDiscountFrom({ body: data, organizationId: env.POLAR_ORGANIZATION_ID })
     discounts.set(discount.id, discount)
 
-    return respond({ body: discount, status: HTTP_STATUS.CREATED })
+    return respond({ body: discount, status: HTTP.STATUS.CREATED })
   },
 
-  schema: discountCreateSchema,
+  schema: polarDoubleZodSchemas.discountCreate,
 })
 
-const deleteDiscount = ({ match }: EndpointCall) => {
+const deleteDiscount = ({ match }: Testing["endpointCall"]) => {
   if (discounts.delete(resourceId(match))) {
-    return Promise.resolve(new Response(undefined, { status: HTTP_STATUS.NO_CONTENT }))
+    return Promise.resolve(new Response(undefined, { status: HTTP.STATUS.NO_CONTENT }))
   }
 
   return Promise.resolve(notFound())
 }
 
-export const POLAR_DISCOUNT_ENDPOINTS: readonly Endpoint[] = [
+export const POLAR_DISCOUNT_ENDPOINTS: readonly Testing["endpoint"][] = [
   {
-    method: HTTP_METHOD.GET,
+    method: HTTP.METHOD.GET,
     pattern: new URLPattern({ pathname: POLAR_DISCOUNTS_API.DISCOUNTS }),
     respond: listDiscounts,
-    scope: POLAR_SCOPE.DISCOUNTS,
+    scope: POLAR.SCOPE.DISCOUNTS,
   },
   {
-    method: HTTP_METHOD.POST,
+    method: HTTP.METHOD.POST,
     pattern: new URLPattern({ pathname: POLAR_DISCOUNTS_API.DISCOUNTS }),
     respond: createDiscount,
-    scope: POLAR_SCOPE.DISCOUNTS_WRITE,
+    scope: POLAR.SCOPE.DISCOUNTS_WRITE,
   },
   {
-    method: HTTP_METHOD.DELETE,
+    method: HTTP.METHOD.DELETE,
     pattern: new URLPattern({ pathname: POLAR_DISCOUNTS_API.DISCOUNT }),
     respond: deleteDiscount,
-    scope: POLAR_SCOPE.DISCOUNTS_WRITE,
+    scope: POLAR.SCOPE.DISCOUNTS_WRITE,
   },
 ]

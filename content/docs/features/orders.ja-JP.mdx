@@ -4,16 +4,16 @@ description: "管理画面の注文一覧と注文ページ（D1 に保存した
 metaTitle: "注文と顧客：Polar の注文を管理画面で確認"
 ---
 
-このページは saasyland.com 自身の課金を説明します。生成したプロジェクトの課金は `src/data/marketing.ts` の `BILLING_GENERATION` で決まり、現在は <RepositoryFact name="billingGeneration" /> です。
+このページは saasyland.com 自身の課金を説明します。生成したプロジェクトの課金は `src/modules/_core/constants/cli.ts` の `CLI.BILLING_GENERATION` で決まり、現在は <RepositoryFact name="billingGeneration" /> です。
 
 ## 注文
 
-`/admin/orders` ページ（`src/routes/admin.orders.index.tsx`）は、D1 に保存した Polar の注文のコピー（[決済](/docs/features/payments#orders-and-subscriptions-in-d1)）を、`DataGrid`（[データグリッド](/docs/ui/data-grid)）と `useOrderColumns`（`src/presentation/components/custom/admin/payments/order-columns.tsx`）で一覧表示します。`payments` 機能は `src/data/navigation.ts` で、このページをサイドバーの「販売」グループに加え、ダッシュボードからこのページと顧客へのリンクを張ります。
+`/admin/orders` ページ（`src/routes/admin.orders.index.tsx`）は、D1 に保存した Polar の注文のコピー（[決済](/docs/features/payments#orders-and-subscriptions-in-d1)）を、`DataGrid`（[データグリッド](/docs/ui/data-grid)）と `useOrderColumns`（`src/presentation/components/custom/admin/payments/order-columns.tsx`）で一覧表示します。`payments` 機能は `src/modules/_core/constants/admin-navigation.ts` で、このページをサイドバーの「販売」グループに加え、ダッシュボードからこのページと顧客へのリンクを張ります。
 
 - `getOrdersPageQuery` は `getOrders`（`src/modules/order/use-cases/get-orders.ts`、`order: ["read"]`）を呼び出します。ページ送り、日時・合計・返金・ステータスでの並べ替え、検索、絞り込みはすべてサーバーで行い、エクスポートでもサーバーにすべてのページを要求します。
 - 検索は注文 ID、Polar の顧客 ID、製品、一致したアカウントの名前とメールアドレスを対象にし、入力が止まった時点で送信されます。
-- 絞り込みは、注文した日、顧客（アカウントの名前とメールアドレス、Polar の顧客 ID に一致）、製品、合計の範囲（各注文の通貨で比較）、割引（割引あり、割引なし、または特定の割引）、請求先の国、そして `ORDER_STATUSES` によるステータスです。`getOrderFilters`（`get-order-filters.ts`、`order: ["read"]`）は、コピーに含まれる製品、割引、請求先の国を一覧にし、各製品と各割引には最新の注文での名前を使います。
-- 各行には、注文日時と ID、アカウント（アカウントがない場合は「アカウントなし」と Polar の顧客 ID）、製品、注文の通貨での合計と返金額、割引とそのコードと金額、請求先の国、ステータスが表示されます。「注文日時」の列は左に固定されています。「返金額」の列は、管理者が「列」メニューから表示するまで非表示です。金額は `fromMinorUnits` で変換され、税を含みます。
+- 絞り込みは、注文した日、顧客（アカウントの名前とメールアドレス、Polar の顧客 ID に一致）、製品、合計の範囲（各注文の通貨で比較）、割引（割引あり、割引なし、または特定の割引）、請求先の国、そして `ORDER.STATUSES` によるステータスです。`getOrderFilters`（`get-order-filters.ts`、`order: ["read"]`）は、コピーに含まれる製品、割引、請求先の国を一覧にし、各製品と各割引には最新の注文での名前を使います。
+- 各行には、注文日時と ID、アカウント（アカウントがない場合は「アカウントなし」と Polar の顧客 ID）、製品、注文の通貨での合計と返金額、割引とそのコードと金額、請求先の国、ステータスが表示されます。「注文日時」の列は左に固定されています。「返金額」の列は、管理者が「列」メニューから表示するまで非表示です。金額は `fromMinorUnits` で変換されます。合計額は税を含みます。返金額は Polar の `refunded_amount` で、返金された税は含みません。
 - CSV には、日付が ISO 形式の時刻として、顧客が名前とメールアドレスまたは Polar の顧客 ID として、金額が通貨コード付きで、割引の名前、国コード、ステータスが入ります。
 - 絞り込みを設定しておらず、まだ注文が 1 件もコピーされていない場合、グリッドには注文がまだないことが表示されます。何にも一致しない検索や絞り込みでは、そのことが表示され、解除するよう提案されます。
 
@@ -21,24 +21,24 @@ metaTitle: "注文と顧客：Polar の注文を管理画面で確認"
 
 `/admin/orders/<orderId>`（`admin.orders.$orderId.tsx`）は、D1 のコピーを読む `getOrderQuery`（`get-order.ts`、`order: ["read"]`）だけを待ち、Polar に問い合わせる `orderPolarQuery`（`get-order-polar.ts`、`order: ["read"]`）を Polar と異議申し立てのカードと **返金** ボタンにストリーミングします。ページは Polar を待たずに表示されます。内容は次のとおりです。
 
-| 部分       | 取得元                                                                                                                                                                                                                                                   |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `order`    | D1 のコピー: 注文日時と最終更新、製品、合計、返金、割引とその金額、請求先の国、請求書番号、サブスクリプション、Polar の顧客、一致したアカウント。割引と請求先の国を保存するようになる前にコピーされた注文では、どちらも「未コピー」と表示されます        |
-| `polar`    | `polar.orders.get`（ページの読み込み時）: 小計、割引、割引後の金額、税金、合計、返金額と返金された税金、ステータス、割引の名前とコード、請求先の名前と国、顧客の名前とメールアドレス、そして `polar.orders.invoice`（Polar が請求書を作成済みの場合）    |
-| `disputes` | ページの読み込み時の `orderDisputes`（`order.disputes.ts`、`polar.disputes.list`）: 注文に対する支払いの異議申し立てを新しい順に、それぞれのステータス、異議申し立て額と税額、開始日時、カードネットワークが示した理由、証拠の提出期限とともに表示します |
-| `polarUrl` | Polar のダッシュボードでの注文                                                                                                                                                                                                                           |
+| 部分       | 取得元                                                                                                                                                                                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `order`    | D1 のコピー: 注文日時と最終更新、製品、合計、返金、割引とその金額、請求先の国、請求書番号、サブスクリプション、Polar の顧客、一致したアカウント。割引と請求先の国を保存するようになる前にコピーされた注文では、どちらも「未コピー」と表示されます      |
+| `polar`    | `polar.orders.get`（ページの読み込み時）: 小計、割引、割引後の金額、税金、合計、返金額と返金された税金、ステータス、割引の名前とコード、請求先の名前と国、顧客の名前とメールアドレス、そして `polar.orders.invoice`（Polar が請求書を作成済みの場合）  |
+| `disputes` | ページの読み込み時の `orderDisputes`（`order.server.ts`、`polar.disputes.list`）: 注文に対する支払いの異議申し立てを新しい順に、それぞれのステータス、異議申し立て額と税額、開始日時、カードネットワークが示した理由、証拠の提出期限とともに表示します |
+| `polarUrl` | Polar のダッシュボードでの注文                                                                                                                                                                                                                         |
 
-Polar が応答しない場合、`polar` は `{ outcome: "unavailable" }`（`READ_OUTCOME`、`src/modules/_core/constants/outcome.ts`）になり、ページはコピーを表示したまま Polar に接続できなかったことを伝えます。異議申し立ては別に読み取ります。Polar が一覧を拒否するか取得に失敗した場合（`POLAR_ACCESS_TOKEN` に `disputes:read` がない間など）、`disputes` は `{ outcome: "unavailable" }` になり、異議申し立てのカードはエラーを出さずにその旨を伝え、ページの残りは通常どおり表示されます。どちらの読み取りも失敗を注文の ID とともにログに記録するため、期限切れの `POLAR_ACCESS_TOKEN` は Worker のログに現れます。異議申し立ての下には、敗訴するとその注文で購入したライセンスが終了し、勝訴するとライセンスが維持されることを表示します（[ライセンス](/docs/features/licences#payment-disputes)）。コピーにない注文には、ページが見つからない旨を表示します。アカウントカードはプロフィールにリンクし、そこにアカウントのライセンスとすべての注文があります。
+Polar が応答しない場合、`polar` は `{ outcome: "unavailable" }`（`READ_OUTCOME`、`src/modules/_core/constants/read-outcome.ts`）になり、ページはコピーを表示したまま Polar に接続できなかったことを伝えます。異議申し立ては別に読み取ります。Polar が一覧を拒否するか取得に失敗した場合（`POLAR_ACCESS_TOKEN` に `disputes:read` がない間など）、`disputes` は `{ outcome: "unavailable" }` になり、異議申し立てのカードはエラーを出さずにその旨を伝え、ページの残りは通常どおり表示されます。どちらの読み取りも失敗を注文の ID とともにログに記録するため、期限切れの `POLAR_ACCESS_TOKEN` は Worker のログに現れます。異議申し立ての下には、敗訴するとその注文で購入したライセンスが終了し、勝訴するとライセンスが維持されることを表示します（[ライセンス](/docs/features/licences#payment-disputes)）。コピーにない注文には、ページが見つからない旨を表示します。アカウントカードはプロフィールにリンクし、そこにアカウントのライセンスとすべての注文があります。
 
 ### 返金 [#refunds]
 
-Polar に注文があり、返金できる残額があるとき、ヘッダーに **返金** が表示されます。`RefundOrderButton` (`custom/admin/payments/refund-order-button.tsx`) は、金額（Polar の `refundable_amount` で示される残額が初期値で、税抜き。対応する税額は Polar が加算します）、理由（`src/integrations/polar/polar.constants.ts` の `POLAR_REFUND_REASONS` から選びます）、任意のメモ（`ORDER_REFUND_COMMENT_MAX_LENGTH` 文字以内）を入力させます。`refundOrder`（`use-cases/refund-order.ts`、`order: ["refund"]`）は Polar から注文を読み直し、残額を超える金額は Polar に問い合わせる前に `VALIDATION` で拒否し、`polar.refunds.create` で返金を作成します。これには `refunds:write` スコープが必要です（[Polar の設定](/docs/getting-started/polar-setup)）。そのあとページは注文を読み込み直します。返金が完了すると Polar は `order.refunded` を送ります。コピーには新しい金額が反映され、全額返金されたライセンスの注文ではライセンスが返金済みになります（[ライセンス](/docs/features/licences#webhooks-and-licences)）。
+Polar に注文があり、返金できる残額があるとき、ヘッダーに **返金** が表示されます。`RefundOrderButton` (`custom/admin/payments/refund-order-button.tsx`) は、金額（Polar の `refundable_amount` で示される残額が初期値で、税抜き。対応する税額は Polar が加算します）、理由（`src/integrations/polar/polar.constants.ts` の `POLAR.REFUND.REASONS` から選びます）、任意のメモ（`ORDER.REFUND.COMMENT_MAX_LENGTH` 文字以内）を入力させます。`refundOrder`（`use-cases/refund-order.ts`、`order: ["refund"]`）は Polar から注文を読み直し、残額を超える金額は Polar に問い合わせる前に `VALIDATION` で拒否し、`polar.refunds.create` で返金を作成します。返金は[監査ログ](/docs/features/users-admin#audit-log)にも記録します。これには `refunds:write` スコープが必要です（[Polar の設定](/docs/getting-started/polar-setup)）。そのあとページは注文を読み込み直します。返金が完了すると Polar は `order.refunded` を送ります。コピーには新しい金額が反映され、全額返金されたライセンスの注文ではライセンスが返金済みになります（[ライセンス](/docs/features/licences#webhooks-and-licences)）。
 
-ダイアログを開くたびに、リクエストにランダムな `idempotencyKey` を付けて送り、`refundOrder` はそれを返金のメタデータ（`ORDER_REFUND_METADATA`）に保存します。そのため、応答が失われた後に **返金** をもう一度押すなど、同じキーで再び届いたリクエストは、2 回目の返金ではなく Polar がすでに行った返金を受け取ります。注文の返金の処理中は、別の返金が `CONFLICT` で拒否されます。`refundOrder` は注文を `rate_limit` のカウンター（`ORDER_REFUND_LOCK`）で保持し、返金が終わったとき、または Worker が止まった場合は `ORDER_REFUND_LOCK.SECONDS` が過ぎたときに解放します。Polar が拒否した返金は `VALIDATION` として返り、ダイアログはどちらの場合もその旨を伝えて開いたままになります。
+ダイアログを開くたびに、リクエストにランダムな `idempotencyKey` を付けて送り、`refundOrder` はそれを返金のメタデータ（`ORDER.REFUND.METADATA`）に保存します。そのため、応答が失われた後に **返金** をもう一度押すなど、同じキーで再び届いたリクエストは、2 回目の返金ではなく Polar がすでに行った返金を受け取ります。注文の返金の処理中は、別の返金が `CONFLICT` で拒否されます。`refundOrder` は注文を `rate_limit` のカウンター（`ORDER.REFUND.LOCK`）で保持し、返金が終わったとき、または Worker が止まった場合は `ORDER.REFUND.LOCK.SECONDS` が過ぎたときに解放します。Polar が拒否した返金は `VALIDATION` として返り、ダイアログはどちらの場合もその旨を伝えて開いたままになります。
 
 ## 顧客 [#customers]
 
-`payments` 機能は、ユーザー管理に顧客タブ（`USER_TABS` の項目、`/admin/users/customers`）を、アカウントのプロフィールにその注文（`USER_PROFILE_SECTIONS` の項目）を追加します。
+`payments` 機能は、ユーザー管理に顧客タブ（`ADMIN_NAVIGATION.USER_TABS` の項目、`/admin/users/customers`）を、アカウントのプロフィールにその注文（`src/routes/admin.users.$userId.tsx` の `UserOrders` カード）を追加します。
 
 - `getCustomersPageQuery` は `getCustomers`（`get-customers.ts`、`order: ["read"]`）を呼び出し、コピーを Polar の顧客ごとにまとめ、注文が一致したアカウントを結び付けます。ページはそれらを `useCustomerColumns`（`customer-columns.tsx`）で `DataGrid` に表示します。列は、新規登録日を添えたアカウント、注文数、通貨ごとの返金後の支払額（ステータスが <RepositoryFact name="revenueOrderStatuses" /> のいずれかである注文を数えます）、最新の注文です。アカウントのメールアドレスが確認済みかどうかの列は、「列」メニューから表示できます。通貨を合算することはありません。チェックボックスで顧客を選択して CSV に書き出せます。ページの売上はページと同じ `db.batch` で、ページの顧客 ID を選ぶサブクエリを通して読み込むため、顧客ごとにパラメーターをバインドするステートメントはなく、どのサイズのページでも D1 のバインドパラメーター数の上限に収まります。
 - 検索は名前、メールアドレス、Polar の顧客 ID を対象にします。絞り込みは、顧客をテキストで、メール確認をはい・いいえで、注文数を範囲で、新規登録日と最新の注文を日付の範囲で指定します。絞り込み、ページ送り、顧客・新規登録日・注文数・最新の注文による並べ替えはサーバーで行い、`orderZodSchemas.getCustomers` で検証します。

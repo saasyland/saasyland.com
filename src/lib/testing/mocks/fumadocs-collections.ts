@@ -2,18 +2,20 @@ import { createElement } from "react"
 
 import { doc, docs } from "fumadocs-mdx/runtime/macro.browser"
 
-interface TocItem {
-  readonly depth: number
-  readonly title: string
-  readonly url: string
-}
-
-const compiled = (toc: readonly TocItem[]) => () =>
-  Promise.resolve({
-    default: () => createElement("p", null, "Compiled MDX body"),
-    structuredData: { contents: [], headings: [] },
-    toc,
-  })
+const compiled =
+  (
+    toc: readonly {
+      readonly depth: number
+      readonly title: string
+      readonly url: string
+    }[],
+  ) =>
+  () =>
+    Promise.resolve({
+      default: () => createElement("p", null, "Compiled MDX body"),
+      structuredData: { contents: [], headings: [] },
+      toc,
+    })
 
 export const docsPages = docs({
   entries: {

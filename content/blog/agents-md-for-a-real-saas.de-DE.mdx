@@ -180,7 +180,7 @@ Eine Regel in einer Anweisungsdatei wird mitten in einer Aufgabe gelesen, neben 
 
 **Mach sie so konkret, dass sie sich prüfen lässt.** Die Dokumentation von Anthropic zeigt das Muster an drei Paaren: „Rücke mit 2 Leerzeichen ein“ statt „Formatiere den Code ordentlich“, „Führe vor dem Commit npm test aus“ statt „Teste deine Änderungen“ und „API-Handler liegen in src/api/handlers/“ statt „Halte die Dateien ordentlich“. Wenn du an einem Diff nicht erkennen kannst, ob die Regel befolgt wurde, kann es der Agent auch nicht.
 
-**Nenn die Sache beim Namen.** „Verwende Konstanten für Domänenwerte“ lässt einen Agenten für jeden String eine neue Konstante erfinden. Unsere Regel 5 nennt die Form, die sie will, `COURSE_STATUS.DRAFT` und `HTTP_STATUS.NOT_FOUND`, und die Stellen, die Agenten gern auslassen: „auch in Tests, E2E-Daten und dem Seed“ („in tests, e2e data and the seed too“).
+**Nenn die Sache beim Namen.** „Verwende Konstanten für Domänenwerte“ lässt einen Agenten für jeden String eine neue Konstante erfinden. Unsere Regel 5 nennt die Form, die sie will, `COURSE.STATUS.DRAFT` und `HTTP.STATUS.NOT_FOUND`, und die Stellen, die Agenten gern auslassen: „auch in Tests und Seeds“ („in tests and seeds too“).
 
 **Sag, was stattdessen zu tun ist.** „Keine Kommentare“ sagt einem Agenten, was er nicht schreiben soll, und überlässt ihm die Wahl, wohin die Erklärung kommt. Unsere Regel 1 nennt das Ziel: „eine Zeile, die dorthin verlinkt, wo der Grund steht (eine Docs-Seite, die README, die Roadmap oder ein Upstream-Issue)“ („one line that links to where the reason lives (a docs page, README, roadmap or upstream issue)“).
 
@@ -283,16 +283,16 @@ describe("the source layout", () => {
     expect(importsOf(ROUTES_FILE)).toStrictEqual([])
   })
 
-  it(`lets ${NAVIGATION_FILE} import only what the Remotion project can load`, () => {
-    expect(importsOf(NAVIGATION_FILE).filter((source) => !NAVIGATION_IMPORTS.has(source))).toStrictEqual([])
+  it.each(NAVIGATION_FILES)("lets %s import only what the Remotion project can load", (file) => {
+    expect(importsOf(file).filter((source) => !NAVIGATION_IMPORTS.has(source))).toStrictEqual([])
   })
 
-  it(`has no ${AREAS_FOLDER}, because each list lives in the file that renders or runs it`, () => {
-    expect(existsSync(AREAS_FOLDER)).toBe(false)
+  it.each(REMOVED_FOLDERS)("has no %s: a list lives with the table, the vendor or the file that owns it", (folder) => {
+    expect(existsSync(folder)).toBe(false)
   })
 ```
 
-Dieselbe Datei schlägt außerdem bei jeder Barrel-Datei `*.entries.ts` und bei jeder Funktion in `src/data/` fehl, und `src/__test__/module-tables.test.ts` schlägt bei einem Modulordner fehl, dem keine Tabelle gehört. Der Abschnitt ist immer noch der längste in unserer Datei, und er ist zu lang: Manche seiner Sätze zählen Dateien auf, die ein Agent beim Lesen des Codes ohnehin fände. Die Entscheidungsregel, der wir folgen und die wir empfehlen, ist einfach. Wenn eine Layoutregel ein Test sein kann, mach einen daraus und behalte eine Zeile, die den Test nennt. Wenn sie Urteilsvermögen braucht, etwa „Komponenten lesen ihre eigenen Übersetzungen und Daten“, behalte sie, mit dem Pfad eines Beispiels.
+Dieselbe Datei schlägt außerdem bei jeder Barrel-Datei `*.entries.ts` und bei jeder Funktion in einer Konstantendatei fehl, und `src/__test__/module-tables.test.ts` schlägt bei einem Modulordner fehl, dem keine Tabelle gehört. Der Abschnitt ist immer noch der längste in unserer Datei, und er ist zu lang: Manche seiner Sätze zählen Dateien auf, die ein Agent beim Lesen des Codes ohnehin fände. Die Entscheidungsregel, der wir folgen und die wir empfehlen, ist einfach. Wenn eine Layoutregel ein Test sein kann, mach einen daraus und behalte eine Zeile, die den Test nennt. Wenn sie Urteilsvermögen braucht, etwa „Komponenten lesen ihre eigenen Übersetzungen und Daten“, behalte sie, mit dem Pfad eines Beispiels.
 
 Bei einem Monorepo oder einer Codebasis aus klar getrennten Teilen greif auf die Geltungsbereiche zurück, die die Werkzeuge anbieten, statt die Datei im Stammverzeichnis zu verlängern: eine verschachtelte `AGENTS.md` in jedem Paket, Cursor-Regeln oder Copilot-Anweisungen, die für ein Glob-Muster gelten, oder Regeln von Claude Code in `.claude/rules/` mit einem Filter `paths:`, die „nur dann in den Kontext geladen werden, wenn Claude mit passenden Dateien arbeitet“. Wir halten eine einzige Datei im Stammverzeichnis und einen eigenen [Abschnitt mit Konventionen](/docs/conventions) in der Dokumentation, veröffentlicht in jeder Sprache, und die Datei sagt dem Agenten, er solle die Seite für die Art von Code lesen, die er gleich schreibt. Die Datei ist die Zusammenfassung; die Dokumentation ist die Referenz.
 

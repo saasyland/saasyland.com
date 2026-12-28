@@ -24,7 +24,7 @@ metaDescription: "Cloudflare, GitHub, Google, Resend і Polar: кожен обл
 
 | Сервіс     | Що налаштувати                                                                     | Куди йде значення                               | Де пояснено                                                                     |
 | ---------- | ---------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------- |
-| Cloudflare | Обліковий запис із доменом, база даних D1, простір імен KV і бакети R2             | Ідентифікатори в `cloudflare.config.ts`         | [Розгортання preview](/docs/getting-started/deploy-preview#provision-resources) |
+| Cloudflare | Обліковий запис із доменом, база даних D1, простір імен KV і бакети R2             | Ідентифікатори в `WORKERS.RESOURCES`            | [Розгортання preview](/docs/getting-started/deploy-preview#provision-resources) |
 | Polar      | Вебхук до розгорнутого хоста і цей хост у списку тих, що можуть вбудовувати оплату | `POLAR_WEBHOOK_SECRET`                          | [Налаштування Polar](/docs/getting-started/polar-setup#webhook)                 |
 | GitHub     | Середовища `Preview` і `Production`, кожне з токеном API Cloudflare                | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | [Розгортання й релізи](/docs/testing/deployments#deployments)                   |
 | GitHub     | Ruleset гілки `main` із чергою злиття та обов’язковими перевірками                 | Налаштування репозиторію                        | [CI і черга злиття](/docs/testing/ci)                                           |
@@ -45,7 +45,7 @@ metaDescription: "Cloudflare, GitHub, Google, Resend і Polar: кожен обл
 
 1. Задайте домен і назву в `src/presentation/branding/index.ts` ([Ребрендинг вашої копії](/docs/getting-started/rebrand)). Із них складаються адреси, які реєструють наступні кроки.
 2. Скопіюйте `.env.example` у `.env.<environment>` і заповніть `AUTH_SECRET`.
-3. Створіть ресурси Cloudflare і впишіть їхні ідентифікатори в `cloudflare.config.ts`.
+3. Створіть ресурси Cloudflare і впишіть їхні ідентифікатори в `WORKERS.RESOURCES` у `src/integrations/cloudflare-workers/workers.constants.ts`.
 4. Підтвердьте домен відправника в Resend.
 5. Створіть клієнтів для входу командою `auth:setup` ([Налаштування провайдерів входу](/docs/guides/sign-in-providers)).
 6. Налаштуйте Polar і запускайте `bun run polar:verify:<environment>`, доки перевірка не пройде.

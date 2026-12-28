@@ -2,50 +2,60 @@ import { env } from "cloudflare:workers"
 
 import { describe, expect, it } from "vite-plus/test"
 
-import { POLAR_DISCOUNT_METADATA, POLAR_PRICE_TYPE, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
-import { type PriceSnapshot, readPriceSnapshot, regionalDiscountFor } from "~/src/integrations/polar/polar.price-snapshot"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
+import { readPriceSnapshot, regionalDiscountFor } from "~/src/integrations/polar/polar.price-snapshot"
 import { readOrFetchPriceSnapshot, refreshPriceSnapshot } from "~/src/integrations/polar/polar.prices"
+import type { Polar } from "~/src/integrations/polar/polar.types"
 
-import type { PolarProduct } from "~/src/lib/testing/lib/polar"
+import { DEFAULT_CURRENCY } from "~/src/modules/_core/constants/default-currency"
+import { TESTING } from "~/src/modules/_core/constants/testing"
+import type { Testing } from "~/src/modules/_core/types/testing"
+
 import { revokePolarScope, seedPolarCatalogue, setPolarProductPrice } from "~/src/lib/testing/mocks/polar"
 import { takeProviderRefusals } from "~/src/lib/testing/mocks/providers"
 
 const SNAPSHOT_KEY = "polar:prices"
 const CREATED_AT = "2026-11-01T00:00:00.000Z"
 
-const product = ({ id, overrides = {} }: { readonly id: string; readonly overrides?: Partial<PolarProduct> }): PolarProduct => ({
+const product = ({
+  id,
+  overrides = {},
+}: {
+  readonly id: string
+  readonly overrides?: Partial<Testing["polarProduct"]>
+}): Testing["polarProduct"] => ({
   id,
   name: id,
-  price: { amount: 1500, currency: "EUR" },
+  price: { amount: 1500, currency: TESTING.CURRENCY.EURO },
   recurringInterval: null,
   ...overrides,
 })
 
-const KIT = product({ id: "kit", overrides: { price: { amount: 4900, currency: "usd" } } })
+const KIT = product({ id: "kit", overrides: { price: { amount: 4900, currency: POLAR.PRICE.CURRENCY } } })
 
 const BAND = {
   basisPoints: 3000,
   id: "regional-band",
-  metadata: { [POLAR_DISCOUNT_METADATA.REGIONAL_COUNTRIES]: "PL,BR" },
+  metadata: { [POLAR.DISCOUNT.METADATA.REGIONAL_COUNTRIES]: "PL,BR" },
   name: "Regional band",
   products: [KIT],
 }
 
-const STORED: PriceSnapshot = {
-  products: [{ amount: 100, currency: "USD", id: "stored-product" }],
+const STORED: Polar["priceSnapshot"] = {
+  products: [{ amount: 100, currency: DEFAULT_CURRENCY.CODE, id: "stored-product" }],
   regionalDiscounts: [],
 }
 
 describe("the Polar price snapshot", () => {
   it("reads the snapshot the KV namespace holds without asking Polar", async () => {
     await env.CACHE.put(SNAPSHOT_KEY, JSON.stringify(STORED))
-    revokePolarScope(POLAR_SCOPE.PRODUCTS)
+    revokePolarScope(POLAR.SCOPE.PRODUCTS)
 
     await expect(readPriceSnapshot()).resolves.toStrictEqual(STORED)
   })
 
   it("finds no snapshot on a miss, and neither asks Polar nor writes the namespace", async () => {
-    revokePolarScope(POLAR_SCOPE.PRODUCTS)
+    revokePolarScope(POLAR.SCOPE.PRODUCTS)
 
     await expect(readPriceSnapshot()).resolves.toBeUndefined()
     await expect(env.CACHE.get(SNAPSHOT_KEY)).resolves.toBeNull()
@@ -57,7 +67,7 @@ describe("the Polar price snapshot", () => {
 
     const snapshot = await refreshPriceSnapshot()
 
-    expect(snapshot.products).toContainEqual({ amount: 4900, currency: "USD", id: KIT.id })
+    expect(snapshot.products).toContainEqual({ amount: 4900, currency: DEFAULT_CURRENCY.CODE, id: KIT.id })
     expect(snapshot.regionalDiscounts).toContainEqual({ basisPoints: 3000, countries: ["PL", "BR"], productIds: [KIT.id] })
     await expect(env.CACHE.get(SNAPSHOT_KEY, "json")).resolves.toStrictEqual(snapshot)
   })
@@ -81,7 +91,7 @@ describe("the Polar price snapshot", () => {
     await refreshPriceSnapshot()
     const snapshot = await readPriceSnapshot()
 
-    expect(snapshot?.products).toContainEqual({ amount: 3900, currency: "USD", id: KIT.id })
+    expect(snapshot?.products).toContainEqual({ amount: 3900, currency: DEFAULT_CURRENCY.CODE, id: KIT.id })
   })
 
   it("leaves out archived products, products without a fixed price and discounts that are not regional", async () => {
@@ -90,7 +100,7 @@ describe("the Polar price snapshot", () => {
       overrides: {
         prices: [
           {
-            amount_type: POLAR_PRICE_TYPE.CUSTOM,
+            amount_type: POLAR.PRICE.TYPE.CUSTOM,
             created_at: CREATED_AT,
             id: "free-product-price",
             is_archived: false,
@@ -98,7 +108,7 @@ describe("the Polar price snapshot", () => {
             minimum_amount: 0,
             modified_at: null,
             preset_amount: null,
-            price_currency: "eur",
+            price_currency: TESTING.POLAR_CURRENCY.EURO,
             product_id: "free-product",
             source: "catalog",
             tax_behavior: null,
@@ -112,7 +122,7 @@ describe("the Polar price snapshot", () => {
         {
           basisPoints: 2500,
           id: "typo-band",
-          metadata: { [POLAR_DISCOUNT_METADATA.REGIONAL_COUNTRIES]: "fr, XX ,de" },
+          metadata: { [POLAR.DISCOUNT.METADATA.REGIONAL_COUNTRIES]: "fr, XX ,de" },
           name: "Typo band",
           products: [],
         },
@@ -130,7 +140,7 @@ describe("the Polar price snapshot", () => {
   })
 
   it("stores nothing, and throws, when Polar refuses a refresh", async () => {
-    revokePolarScope(POLAR_SCOPE.DISCOUNTS)
+    revokePolarScope(POLAR.SCOPE.DISCOUNTS)
 
     await expect(refreshPriceSnapshot()).rejects.toThrow("insufficient_scope")
     await expect(env.CACHE.get(SNAPSHOT_KEY)).resolves.toBeNull()
@@ -139,7 +149,7 @@ describe("the Polar price snapshot", () => {
 
   it("gives the stored snapshot to a reader that needs prices, without asking Polar", async () => {
     await env.CACHE.put(SNAPSHOT_KEY, JSON.stringify(STORED))
-    revokePolarScope(POLAR_SCOPE.PRODUCTS)
+    revokePolarScope(POLAR.SCOPE.PRODUCTS)
 
     await expect(readOrFetchPriceSnapshot()).resolves.toStrictEqual(STORED)
   })
@@ -149,12 +159,12 @@ describe("the Polar price snapshot", () => {
 
     const snapshot = await readOrFetchPriceSnapshot()
 
-    expect(snapshot.products).toContainEqual({ amount: 4900, currency: "USD", id: KIT.id })
+    expect(snapshot.products).toContainEqual({ amount: 4900, currency: DEFAULT_CURRENCY.CODE, id: KIT.id })
     await expect(env.CACHE.get(SNAPSHOT_KEY)).resolves.toBeNull()
   })
 
   it("throws for a reader that needs prices when no snapshot is stored and Polar refuses", async () => {
-    revokePolarScope(POLAR_SCOPE.PRODUCTS)
+    revokePolarScope(POLAR.SCOPE.PRODUCTS)
 
     await expect(readOrFetchPriceSnapshot()).rejects.toThrow("insufficient_scope")
     expect(takeProviderRefusals()).toHaveLength(1)
@@ -162,7 +172,7 @@ describe("the Polar price snapshot", () => {
 })
 
 describe("a regional discount", () => {
-  const snapshot: PriceSnapshot = {
+  const snapshot: Polar["priceSnapshot"] = {
     products: [],
     regionalDiscounts: [
       { basisPoints: 3000, countries: ["PL"], productIds: ["core"] },

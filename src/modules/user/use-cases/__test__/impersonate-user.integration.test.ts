@@ -4,34 +4,34 @@ import { eq } from "drizzle-orm"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { postJson, promoteToAdmin, signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
-import { ROLE_CODES, ROLE_VALUES, hasPermission } from "~/src/integrations/better-auth/auth.access"
-import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
+import { hasPermission } from "~/src/integrations/better-auth/auth.access"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { TESTING } from "~/src/modules/_core/constants/testing"
 import { impersonateUserMutation } from "~/src/modules/user/use-cases/impersonate-user"
 import { user } from "~/src/modules/user/user.schema"
 
 import { executeMutation } from "~/src/lib/testing/lib/query"
-import { TEST_APP_URL } from "~/src/lib/testing/lib/test-request"
 
 import { ROUTES } from "~/src/routes"
 
 const IMPERSONATE_USER = `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.ADMIN_IMPERSONATE_USER}`
-const STAFF_ROLES = ROLE_VALUES.filter((role) => hasPermission({ permission: { admin: ["access"] }, role }))
+const STAFF_ROLES = AUTH.ROLES.filter((role) => hasPermission({ permission: { admin: ["access"] }, role }))
 
 const signedInAdmin = async () => {
   const admin = await signUpAndVerify()
   await promoteToAdmin({ userId: admin.userId })
-  vi.mocked(getRequest).mockReturnValue(new Request(`${TEST_APP_URL}/_serverFn`, { headers: admin.headers }))
+  vi.mocked(getRequest).mockReturnValue(new Request(`${TESTING.APP_URL}/_serverFn`, { headers: admin.headers }))
 
   return { ...admin, cookie: admin.headers.get("cookie") ?? "" }
 }
 
 describe("impersonating staff", () => {
   it("counts every role that opens the console as staff", () => {
-    expect(STAFF_ROLES).toStrictEqual([ROLE_CODES.ADMIN, ROLE_CODES.EDITOR])
+    expect(STAFF_ROLES).toStrictEqual([AUTH.ROLE.ADMIN, AUTH.ROLE.EDITOR])
   })
 
   it.each(STAFF_ROLES)(
@@ -42,14 +42,14 @@ describe("impersonating staff", () => {
       const admin = await signedInAdmin()
 
       await expect(executeMutation({ options: impersonateUserMutation, variables: { userId: target.userId } })).rejects.toThrow(
-        AUTH_ERRORS.YOU_CANNOT_IMPERSONATE_ADMINS,
+        AUTH.ERRORS.YOU_CANNOT_IMPERSONATE_ADMINS,
       )
 
       const response = await auth.handler(
         postJson({ body: { userId: target.userId }, browser: { cookie: admin.cookie }, pathname: IMPERSONATE_USER }),
       )
 
-      expect(response.status).toBe(HTTP_STATUS.FORBIDDEN)
+      expect(response.status).toBe(HTTP.STATUS.FORBIDDEN)
       await expect(response.json()).resolves.toMatchObject({ code: ADMIN_ERROR_CODES.YOU_CANNOT_IMPERSONATE_ADMINS.code })
       await expect(auth.api.listUserSessions({ body: { userId: target.userId }, headers: admin.headers })).resolves.toMatchObject({
         sessions: [{ impersonatedBy: null }],

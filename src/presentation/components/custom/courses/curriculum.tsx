@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
+import { ORDERING } from "~/src/modules/_core/constants/ordering"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseLessons } from "~/src/modules/course/course.utils"
 
@@ -37,9 +37,14 @@ export const Curriculum = ({ compact = false, currentSlug, page }: CurriculumPro
     >
       {chapters.map((chapter, index) => (
         <AccordionItem className="border-border" id={chapter.id} key={chapter.id}>
-          <CurriculumChapterHeading chapter={chapter} compact={compact} number={index + FIRST_POSITION} signedIn={viewer.signedIn} />
+          <CurriculumChapterHeading
+            chapter={chapter}
+            compact={compact}
+            number={index + ORDERING.FIRST_POSITION}
+            signedIn={viewer.signedIn}
+          />
           <AccordionContent className="pb-3 [&_a]:no-underline">
-            {!compact && chapter.summary !== "" && (
+            {!compact && Boolean(chapter.summary) && (
               <div className={cn(CURRICULUM_CLASSES.ROW, "px-3 pt-4 pb-1")}>
                 <p className={cn(CURRICULUM_CLASSES.TITLE_COLUMN, "max-w-[68ch] text-body-sm text-pretty text-muted-foreground")}>
                   {chapter.summary}

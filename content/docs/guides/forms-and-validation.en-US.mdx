@@ -11,8 +11,6 @@ Forms follow the shadcn TanStack Form pattern: `useForm` with the module's Zod s
 From `src/presentation/components/custom/newsletter/newsletter-form.tsx`:
 
 ```tsx title="src/presentation/components/custom/newsletter/newsletter-form.tsx"
-const emailSchema = newsletterSubscriberZodSchemas.subscribeToNewsletter.pick({ email: true })
-
 export const NewsletterForm = (): JSX.Element => {
   const t = useTranslations("components.custom.newsletter-form")
   const inputId = useId()
@@ -30,7 +28,7 @@ export const NewsletterForm = (): JSX.Element => {
     onSuccess: ({ status }) => {
       confirmation.confirm(t(status))
 
-      return queryClient.invalidateQueries({ queryKey: NEWSLETTER_SUBSCRIBER_QUERY_KEYS.ALL })
+      return queryClient.invalidateQueries({ queryKey: NEWSLETTER_SUBSCRIBER.QUERY_KEYS.ALL })
     },
   })
 
@@ -50,7 +48,7 @@ export const NewsletterForm = (): JSX.Element => {
       )
     },
 
-    validators: { onChange: emailSchema },
+    validators: { onChange: authZodSchemas.emailForm },
   })
 
   return (
@@ -107,8 +105,8 @@ export const NewsletterForm = (): JSX.Element => {
                   <ValidationFieldError
                     id={`${inputId}-error`}
                     message={fieldErrorMessage(field.state.meta.errors)}
-                    namespace="auth.validations"
-                    params={AUTH_VALIDATION_PARAMS}
+                    namespace={NAMESPACES.AUTH.VALIDATIONS}
+                    values={AUTH.LIMITS}
                   />
                 )}
                 <FormConfirmation ref={confirmation.ref}>{confirmation.message}</FormConfirmation>
@@ -125,7 +123,7 @@ export const NewsletterForm = (): JSX.Element => {
 ## Schema
 
 - Use the schema from the module's `<table>.zod.ts`, or from `src/integrations/better-auth/auth.zod.ts` for auth forms. `.pick(...)` selects the fields the form shows; values the user does not type, such as the locale, are added in `onSubmit`.
-- `validators: { onChange: emailSchema }` is the only validator. TanStack Form runs it on every change and again on submit; a separate `onSubmit` copy would leave a submit-time error red until its own field changed.
+- `validators: { onChange: … }` with the schema of the module's `.zod.ts` file is the only validator. TanStack Form runs it on every change and again on submit; a separate `onSubmit` copy would leave a submit-time error red until its own field changed.
 - `listeners: { onBlur: validateOnBlur }` runs the same validator when a field loses focus, so a field the visitor tabbed through has its error as soon as they leave it.
 - `noValidate` turns off browser validation so the Zod messages are the only errors.
 
@@ -136,7 +134,7 @@ export const NewsletterForm = (): JSX.Element => {
 - Live feedback that rewards progress, such as `PasswordRequirements`, reads the values directly and updates from the first keystroke.
 - The input always sets `aria-describedby` to its error's id, `<input id>-error`. A field passes that id to `ValidationFieldError`, which renders only while the field is invalid, as `UserTextField` in `src/presentation/components/custom/admin/users/user-text-field.tsx` does. Browsers ignore a reference to a missing element, so the field has no description while it is valid. The newsletter form above keeps an empty element with that id under its one-line field instead, so that the row keeps its height when an error appears.
 - Zod messages are translation keys, such as `emailInvalid`. `fieldErrorMessage` takes the first one, and `ValidationFieldError` renders `<namespace>.<key>` with the matching entry from `params`, for example `max` (<RepositoryFact name="emailMaxLength" />) for `emailMaxLength`. A key that does not exist falls back to `errors.codes.VALIDATION`.
-- A form passes the namespace that holds its schema's messages to `ValidationFieldError`, such as `course.validations` for the course schemas or `auth.validations` for those in `auth.zod.ts`. The layout or route that renders the form lists that namespace in `NAMESPACES`, so the messages are loaded before the first error shows.
+- A form passes the namespace that holds its schema's messages to `ValidationFieldError`, such as `course.validations` for the course schemas or `auth.validations` for those in `auth.zod.ts`. The layout or route that renders the form lists that namespace in `staticData.sharedNamespaces`, so the messages are loaded before the first error shows.
 - Server errors go through `useErrorMessage()`: in the mutation's `onError` for a toast, or in render for the mutation's `error`, which a form shows above its button without copying it into state.
 
 ## Submission

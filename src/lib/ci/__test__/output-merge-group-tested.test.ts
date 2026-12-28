@@ -1,12 +1,15 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
-import { GITHUB_CHECK_CONCLUSION, GITHUB_MAIN_BRANCH } from "~/src/integrations/github/github.constants"
+import { GITHUB } from "~/src/integrations/github/github.constants"
+
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import type { Testing } from "~/src/modules/_core/types/testing"
 
 import { BRANCH_RULES, PASSED_CHECK_RUNS, REQUIRED_CHECK } from "~/src/lib/ci/__test__/fixtures/commit-checks.fixture"
 import { outputMergeGroupTested, pullRequestOf } from "~/src/lib/ci/output-merge-group-tested"
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/programs/executables"
+import { systemExecutable } from "~/src/lib/programs/executables"
 import { captureProgramOutput, withScriptArguments } from "~/src/lib/testing/lib/program-output"
-import { type ScriptedAnswer, createScriptedExecutable } from "~/src/lib/testing/lib/scripted-executable"
+import { createScriptedExecutable } from "~/src/lib/testing/lib/scripted-executable"
 
 vi.mock(import("~/src/lib/programs/executables"), async (importOriginal) => {
   const actual = await importOriginal()
@@ -27,16 +30,18 @@ const REFERENCE_CALL = ["api", `repos/${REPOSITORY}/git/ref/pull/${PULL_REQUEST}
 const GROUP_CALL = ["api", `repos/${REPOSITORY}/git/commits/${GROUP}`]
 const HEAD_CALL = ["api", `repos/${REPOSITORY}/git/commits/${HEAD}`]
 const COMPARE_CALL = ["api", `repos/${REPOSITORY}/compare/${BASE}...${HEAD}`, "--jq", ".behind_by"]
-const RULES_CALL = ["api", `repos/${REPOSITORY}/rules/branches/${GITHUB_MAIN_BRANCH}`]
+const RULES_CALL = ["api", `repos/${REPOSITORY}/rules/branches/${GITHUB.MAIN_BRANCH}`]
 const CHECK_RUNS_CALL = ["api", `repos/${REPOSITORY}/commits/${HEAD}/check-runs?per_page=100`]
 
-interface Queue {
+const answersOf = ({
+  behindBy = 0,
+  groupTree = TREE,
+  uploadConclusion = GITHUB.CHECK.CONCLUSION.SUCCESS,
+}: {
   readonly behindBy?: number
   readonly groupTree?: string
   readonly uploadConclusion?: string
-}
-
-const answersOf = ({ behindBy = 0, groupTree = TREE, uploadConclusion = GITHUB_CHECK_CONCLUSION.SUCCESS }: Queue): ScriptedAnswer[] => [
+}): Testing["scriptedAnswer"][] => [
   { args: REFERENCE_CALL, stdout: JSON.stringify({ object: { sha: HEAD } }) },
   { args: GROUP_CALL, stdout: JSON.stringify({ parents: [{ sha: BASE }], tree: { sha: groupTree } }) },
   { args: HEAD_CALL, stdout: JSON.stringify({ parents: [{ sha: BASE }], tree: { sha: TREE } }) },
@@ -53,8 +58,8 @@ const answersOf = ({ behindBy = 0, groupTree = TREE, uploadConclusion = GITHUB_C
   },
 ]
 
-const runWithAnswers = async (answers: readonly ScriptedAnswer[]): Promise<string[][]> => {
-  const gh = createScriptedExecutable({ answers, name: SYSTEM_EXECUTABLE.GH })
+const runWithAnswers = async (answers: readonly Testing["scriptedAnswer"][]): Promise<string[][]> => {
+  const gh = createScriptedExecutable({ answers, name: PROGRAMS.SYSTEM.GH })
 
   vi.mocked(systemExecutable).mockReturnValue(gh.path)
   vi.stubEnv("GITHUB_REPOSITORY", REPOSITORY)
@@ -64,7 +69,7 @@ const runWithAnswers = async (answers: readonly ScriptedAnswer[]): Promise<strin
   return gh.calls()
 }
 
-describe("pullRequestOf", () => {
+describe(pullRequestOf, () => {
   it("reads the pull request's number from the queue's branch", () => {
     expect(pullRequestOf(BRANCH)).toBe(PULL_REQUEST)
   })
@@ -77,11 +82,7 @@ describe("pullRequestOf", () => {
   )
 })
 
-describe("outputMergeGroupTested", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs()
-  })
-
+describe(outputMergeGroupTested, () => {
   it("outputs that the group is tested when the pull request passed every required check on the same code", async () => {
     const output = captureProgramOutput()
 
@@ -106,7 +107,7 @@ describe("outputMergeGroupTested", () => {
   it("outputs that the group is not tested when the pull request skipped a required check, such as a fork's Worker upload", async () => {
     const output = captureProgramOutput()
 
-    await runWithAnswers(answersOf({ uploadConclusion: GITHUB_CHECK_CONCLUSION.SKIPPED }))
+    await runWithAnswers(answersOf({ uploadConclusion: GITHUB.CHECK.CONCLUSION.SKIPPED }))
 
     expect(output.stdout()).toBe("tested=false\n")
     expect(output.stderr()).toContain(`The commit has not passed ${REQUIRED_CHECK.UPLOAD}, which main requires.\n`)
@@ -115,7 +116,7 @@ describe("outputMergeGroupTested", () => {
   it("fails without an output when GitHub does not answer, so the workflow runs every check", async () => {
     const output = captureProgramOutput()
 
-    await expect(runWithAnswers([])).rejects.toThrow("gh api failed")
+    await expect(runWithAnswers([{ args: REFERENCE_CALL, status: 1 }])).rejects.toThrow("gh api failed")
     expect(output.stdout()).toBe("")
   })
 })

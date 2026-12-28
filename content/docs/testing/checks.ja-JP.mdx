@@ -21,19 +21,19 @@ metaTitle: "チェック：bun run check とビルドが強制すること"
 - `check:own-skills` は、`.agents/skills` のスキルが決まった形を崩している、持っていないファイルにリンクしている、リポジトリにない lint ルール、チェック、スキルを挙げている、`.claude/skills` のリンク、いずれかのロケールのドキュメントページ、最初に読むページからのリンクのどれかがない、またはエージェントが開始できるのに `AGENTS.md` に名前がない場合に失敗します。
 - `check:react` は、複数のファイルで繰り返される JSX や、クエリを古いままにするミューテーションなど、リンターが確認しない誤りを [React Doctor](/docs/testing/lint-and-format#react-doctor) が React のコードに見つけた場合に失敗します。
 - `vp check` は、ファイルがフォーマットされていない、リントルールに違反している、またはリンターが読むファイルの型チェックが通らない場合に失敗します。
-- `check:types` は、Worker のコード、または DOM の型だけを使うブラウザーのスイートに対して `tsc --noEmit` がエラーを報告する場合に失敗します。
+- `check:types` は、`tsconfig.json` に含まれるファイルで `tsc --noEmit` がエラーを見つけると失敗します。対象は、アプリケーション、スクリプト、テスト、ブラウザーのスイートと、リンターが読まない `src/routeTree.gen.ts` のような生成されたファイルです。
 
 ## Git フック [#git-hooks]
 
 - `pre-commit` は `bun run check:pre-commit` を実行し、最初の失敗でコミットを拒否します。最初に実行するのはコードのチェックで、コメントのチェック、プロジェクト全体への `check:types`、`check:duplicates`、そしてステージしたファイルだけに [SonarSource のルール](/docs/testing/lint-and-format#sonarsource-rules)を含む `vp check --fix` を実行する `vp staged` です。その後、翻訳、コンテンツ、用語集のチェックを並行して実行します。フックではテストを実行しません。
 - `commit-msg` は `src/lib/git-hooks/check-commit.ts` を実行し、メッセージ全体を一度だけ読みます。Conventional Commits でない件名、AI の帰属表示（AI ツールを名指しするトレーラー、または変更が AI ツールで生成されたと書いた行）、タイトル、フッター、ブランチのいずれかが Issue を示していないコミットを拒否します（[Issue へのリンク](/docs/conventions/git-workflow#issue-links)）。すべての問題を直し方とともにまとめて示し、通ったメッセージには種類の絵文字を付けます。
-- `post-checkout`、`post-merge`、`post-rewrite` は、`bun.lock` が変わったときに `bun install --frozen-lockfile` を実行します。
+- `post-checkout`、`post-merge`、`post-rewrite` は、`bun.lock` が変わったときに `bun install --frozen-lockfile` を実行します。 `post-checkout` は、フックがまだ無効な新しい worktree でフックを有効にする役割もあります。
 
 `bun install` は `vp config` を通じてフックを有効にします。専用のフックを持たないワークツリーのように Git がフックを飛ばす状況では、`src/lib/git-hooks/verify-git-hooks.ts` がインストールを失敗させます。
 
 ## オプションの機能 [#optional-features]
 
-`src/lib/features/features.ts` は、オプションの各機能のファイルを glob で、残るファイルの中でその機能が持つ名前（`src/routes.ts` にある各機能のパスなど）と、その機能が必要とする機能を挙げます。`bun run check:features` は、それらを外してもサイトが動くことをチェックします。1 つのシナリオはウェブサイトにしかない機能だけを外し、ほかの各シナリオはそれに加えてコース、課金の機能、コンテンツ、認証の機能のどれかを外します。スクリプトはシナリオごとに、それらの機能と、そのどれかを必要とするすべての機能のファイルを削除し、残るファイルを 1 つのルールで刈り込みます。`saasyland` CLI が機能を外すときに従うのと同じルールです。
+`src/modules/_core/constants/optional-feature.ts` は、オプションの各機能のファイルを glob で、残るファイルの中でその機能が持つ名前（`src/routes.ts` にある各機能のパスなど）と、その機能が必要とする機能を挙げます。`bun run check:features` は、それらを外してもサイトが動くことをチェックします。1 つのシナリオはウェブサイトにしかない機能だけを外し、ほかの各シナリオはそれに加えてコース、課金の機能、コンテンツ、認証の機能のどれかを外します。スクリプトはシナリオごとに、それらの機能と、そのどれかを必要とするすべての機能のファイルを削除し、残るファイルを 1 つのルールで刈り込みます。`saasyland` CLI が機能を外すときに従うのと同じルールです。
 
 1. 外した機能が持つ名前を、それぞれの宣言またはオブジェクトのプロパティごと削除します。
 2. 外された参照とは、削除されたファイルからインポートした識別子、外された名前の使用（たとえば `src/routes.ts` が宣言しなくなった `ROUTES.COURSES`）、削除されたファイルに対して `import()` を呼ぶ関数、または削除されたモジュールを指す `vi.mock`、`vi.doMock`、`vi.unmock`、`vi.doUnmock` のことです。削除されたファイルの `import` と `export … from` はすべて消え、削除された宣言ファイルだけが宣言するモジュール（たとえば `virtual:content-indexes`）のインポートも消えます。
@@ -51,23 +51,26 @@ metaTitle: "チェック：bun run check とビルドが強制すること"
 
 ## ビルドのチェック [#build-checks]
 
-`vp build` は、`cf` がビルド済みの Worker をデプロイするときに読む構成である Build Output を `.cloudflare/output/v1/` に書き出します。静的ファイルは `workers/default/assets`、Worker のコードは `workers/default/bundle`、その設定は `worker.config.json` に入り、ビルドのモードも記録されます。`src/lib/build/build-output.ts` がビルドスクリプトにこの 2 つのフォルダーを教えます。`verify-build.ts` は、まず `@cloudflare/build-output-utils` の `readBuildOutput` で Build Output を読み込み、スクリプトに渡されたモードが記録されていること、そして `cloudflare.config.ts` がそのモードに指定する Worker をデプロイすることを確認します。続いて、ローカライズされたホームページと法的ページのドキュメント言語・正規リンク・代替リンク、フォント、ロケールエイリアスと、Worker がリクエストごとに描画するパス（`REQUEST_RENDERED_ROUTES`）配下のページがプリレンダリングされていないこと、すべてのドキュメントページと公開済みのブログ記事がプリレンダリングされていること、クライアントのアセットが `cloudflare:workers` をインポートしていないこと、ブラウザーのエントリースクリプトの静的インポートにページ名前空間のメッセージのローダーが含まれていないこと、Polar のチェックアウトの埋め込みが、購入者がチェックアウトを始めたときに `import()` だけが読み込む 1 つのクライアントのアセットに収まっていること、そして Worker がコールドスタートで読み込むコードが小さいままであることを確認します。`src/server.ts` を含むバンドルのチャンクの静的インポートは `@polar-sh`、`drizzle-orm`、`resend` に到達してはならず、合計が `BOOT_CLOSURE_MAX_BYTES` 以下でなければなりません（[パフォーマンス](/docs/conventions/performance)を参照）。これらのパッケージの一部は常に Worker に含まれるため、チェックがどのファイルにも 1 つも見つけられない場合は、もう認識できていないということであり、ビルドは失敗します。デプロイ用の Worker のファイルがドキュメント、changelog、ブログのページを含むとき、またデプロイ用の Worker のファイルが <RepositoryFact name="workerMaxFiles" /> 個を超えるか、コードが <RepositoryFact name="workerMaxMebibytes" /> MiB を超えるとき（`src/modules/_core/constants/performance.ts` の `WORKER_MAX_FILES` と `WORKER_MAX_MEBIBYTES`）も、ビルドは失敗します。`verify-build.ts` は、プリレンダリングされた各ページの `modulepreload` ヒントが自身のエントリーのヒントだけで、低優先度であることも確認します。`generate-seo-files.ts` は、プリレンダリングされた各ページの head を読み、`sitemap-pages.xml`、各ロケールのブログフィード、各ページのソーシャルカード、サイトのアイコン、組織のロゴ、Web アプリマニフェスト、`/.well-known/security.txt` を書き出し、`production` 以外のビルドではすべてのパスを拒否する `robots.txt` も書き出します。サイトマップのインデックスである `/sitemap.xml` には Worker が応答します。[検索エンジンとソーシャルプレビュー](/docs/features/seo)を参照してください。
+`vp build` は、`cf` がビルド済みの Worker をデプロイするときに読む構成である Build Output を `.cloudflare/output/v1/` に書き出します。静的ファイルは `workers/default/assets`、Worker のコードは `workers/default/bundle`、その設定は `worker.config.json` に入り、ビルドのモードも記録されます。`src/lib/build/build-output.ts` がビルドスクリプトにこの 2 つのフォルダーを教えます。`verify-build.ts` は、まず `@cloudflare/build-output-utils` の `readBuildOutput` で Build Output を読み込み、スクリプトに渡されたモードが記録されていること、そして `cloudflare.config.ts` がそのモードに指定する Worker をデプロイすることを確認します。続いて、ローカライズされたホームページと法的ページのドキュメント言語・正規リンク・代替リンク、フォント、ロケールエイリアスと、Worker がリクエストごとに描画するパス（`REQUEST_RENDERED_ROUTES`）配下のページがプリレンダリングされていないこと、すべてのドキュメントページと公開済みのブログ記事がプリレンダリングされていること、クライアントのアセットが `cloudflare:workers` をインポートしていないこと、ブラウザーのエントリースクリプトの静的インポートにページ名前空間のメッセージのローダーが含まれていないこと、Polar のチェックアウトの埋め込みが、購入者がチェックアウトを始めたときに `import()` だけが読み込む 1 つのクライアントのアセットに収まっていること、そして Worker がコールドスタートで読み込むコードが小さいままであることを確認します。`src/server.ts` を含むバンドルのチャンクの静的インポートは `@polar-sh`、`drizzle-orm`、`resend` に到達してはならず、合計が `PERFORMANCE.BOOT_CLOSURE_MAX_BYTES` 以下でなければなりません（[パフォーマンス](/docs/conventions/performance)を参照）。これらのパッケージの一部は常に Worker に含まれるため、チェックがどのファイルにも 1 つも見つけられない場合は、もう認識できていないということであり、ビルドは失敗します。デプロイ用の Worker のファイルがドキュメント、changelog、ブログのページを含むとき、またデプロイ用の Worker のファイルが <RepositoryFact name="workerMaxFiles" /> 個を超えるか、コードが <RepositoryFact name="workerMaxMebibytes" /> MiB を超えるとき（`src/modules/_core/constants/performance.ts` の `PERFORMANCE.WORKER.MAX_FILES` と `PERFORMANCE.WORKER.MAX_MEBIBYTES`）も、ビルドは失敗します。`verify-build.ts` は、プリレンダリングされた各ページの `modulepreload` ヒントが自身のエントリーのヒントだけで、低優先度であることも確認します。`generate-seo-files.ts` は、プリレンダリングされた各ページの head を読み、`sitemap-pages.xml`、各ロケールのブログフィード、各ページのソーシャルカード、サイトのアイコン、組織のロゴ、Web アプリマニフェスト、`/.well-known/security.txt` を書き出し、`production` 以外のビルドではすべてのパスを拒否する `robots.txt` も書き出します。サイトマップのインデックスである `/sitemap.xml` には Worker が応答します。[検索エンジンとソーシャルプレビュー](/docs/features/seo)を参照してください。
 
-`verify-build.ts` は、プリレンダリングしたページの HTML が `PAGE_HTML_MAX_KILOBYTES`（`src/modules/_core/constants/performance.ts`）を超えるとき、ページがその種類の `PAGE_BUDGETS` の予算を超えるとき（[ページのサイズ](/docs/conventions/performance/page-size#each-kind-of-page-stays-within-its-budgets)）、リポジトリのデータを示す表やブログ記事のエディターを、それを表示したり開いたりするページだけでなくすべてのページが読み込むことになるとき、そしてロケールの検索インデックスがないか、そのロケールのドキュメントページをそれぞれのタイトルで過不足なく含んでいないときにも失敗します。
+`verify-build.ts` は、プリレンダリングしたページの HTML が `PERFORMANCE.PAGE.HTML_MAX_KILOBYTES`（`src/modules/_core/constants/performance.ts`）を超えるとき、ページがその種類の `PERFORMANCE.PAGE.BUDGETS` の予算を超えるとき（[ページのサイズ](/docs/conventions/performance/page-size#each-kind-of-page-stays-within-its-budgets)）、リポジトリのデータを示す表やブログ記事のエディターを、それを表示したり開いたりするページだけでなくすべてのページが読み込むことになるとき、そしてロケールの検索インデックスがないか、そのロケールのドキュメントページをそれぞれのタイトルで過不足なく含んでいないときにも失敗します。
 
 ## ガードテスト [#guard-tests]
 
 いくつかのルールはテストとして書かれており、`bun run test` がほかのテストと一緒に実行します。場所は `src/__test__/` ですが、`workers.config.test.ts` だけは、それが読むコードの隣の `src/integrations/cloudflare-workers/` にあります。
 
 - `import-paths.test.ts` は、`~/` エイリアスが解決される前に Vite、`cf` CLI、Node、oxlint が読み込むファイルがそのエイリアスでインポートしている、またはそれ以外のファイルが相対パスでインポートしている場合に失敗します。
-- `source-layout.test.ts` は、ファイルが間違った場所にある場合に失敗します。トピックのフォルダーではなく `src/lib` の直下にあるファイル、本番サイトが一部しか実行しないトピック、`src/lib` からエクスポートされた定数や `.constants.ts` 以外に書かれた定数、アルファベット順になっていない定数、ベンダー名を持つ `src/lib` や `src/data` のファイル、`*.entries.ts` のバレル、`src/data` の関数やスキーマ、`src/routes.ts` や `src/data/navigation.ts` に許されないインポートです（[コードの置き場所](/docs/conventions/files-and-naming#where-code-goes)）。
+- `source-layout.test.ts` は、ファイルが間違った場所にある場合に失敗します。トピックのフォルダーではなく `src/lib` の直下にあるファイル、自分のパートのフォルダーの外にあるフック、1 つのフォルダーに混在する `.ts` と `.tsx` のファイル、1 つのファイルにある 2 つのコンポーネント、本番サイトが一部しか実行しないトピック、`src/lib` からエクスポートされた定数や定数ファイル以外に書かれた定数、アルファベット順になっていない定数、ベンダー名を持つ `src/lib` のファイル、`*.entries.ts` のバレル、`src/routes.ts` やナビゲーションのファイルに許されないインポートです（[コードの置き場所](/docs/conventions/files-and-naming#where-code-goes)）。
+- `constants-files.test.ts` は、定数ファイルがファイル名にちなんだ 1 つのオブジェクト以外をエクスポートする場合や、そのオブジェクトの横に、ほかのどの項目も使わないグループを書いた場合に失敗します（[定数](/docs/conventions/modules#constants)）。
+- `type-and-schema-files.test.ts` は、`.types.ts` ファイルがファイル名にちなんだ 1 つのインターフェース以外をエクスポートする場合や、`.zod.ts` ファイルがスキーマの 1 つのオブジェクト以外をエクスポートする場合、型、スキーマ、定数ファイルが[決まった場所](/docs/conventions/files-and-naming#constants-types-and-schemas)の外にある場合に失敗します（[モジュールのインターフェース](/docs/conventions/modules#the-module-interface)）。
+- `module-files.test.ts` は、モジュールに標準以外のファイルがある場合、インターフェースがテーブルの行の型から始まっていない場合、またはスキーマがテーブルの宣言と異なる方法で列を検査する場合に失敗します（[信頼できる唯一の情報源](/docs/conventions/modules#one-source-from-the-table-to-the-screen)）。
 - `module-tables.test.ts` は、`src/modules` のフォルダーがデータベースのテーブルではない、またはコアのドキュメントが `src/modules/_core` のファイルを説明していない場合に失敗します。
 - `server-function-middleware.test.ts` は、`createServerFn` のチェーンが `authorized`、`withRequest`、`withRateLimit` のどれも実行しない場合に失敗します。
 - `workers.config.test.ts` は、あるモードが development と同じ D1、KV、R2 をバインドしていない、デプロイするリソースに名前がない、プレビューと本番がリソースを共有している、Worker が読むバインディングが宣言されていない、またはドキュメントや README に `cloudflare.config.ts` にない D1 データベース名、R2 バケット名、Worker 名が書かれている場合に失敗します。
 - `workflows.test.ts` は、アクションがリリースのコミットにタグ付きで固定されていない、変更履歴の日付を決めるチェックアウトが履歴の一部しかクローンしない、または呼び出されたワークフローが呼び出し元の与える以上の権限を求めている場合に失敗します。
 - `readme.test.ts` は、README が、コードの定義していない値、スクリプト、リストを記載している場合に失敗します。
 - `unit-fact-cases.test.ts` は、ドイツ語、ポーランド語、ウクライナ語のいずれかのページで、単位付きの `<RepositoryFact>` が、フォーマッターが出力できない格を取る前置詞の後にある場合に失敗します。
-- `tsconfig.test.ts` は、Git が追跡している TypeScript ファイルが型チェックの対象から漏れている場合に失敗します。
+- `tsconfig.test.ts` は、Git が追跡している TypeScript ファイルが型チェックの対象から漏れている場合、`remotion/` の外に 2 つ目の `tsconfig.json` が現れた場合、strict 系のオプションが外された場合、そして `verbatimModuleSyntax` が追加された場合（サーバーのコードがクライアントのバンドルに入ってしまいます）に失敗します。2 つのオプションは意図してこの設定にしています。`skipLibCheck` は有効のままです。無効にすると、パッケージに同梱された型の中のエラーが報告され、このリポジトリでは直せないためです。`isolatedDeclarations` は無効のままです。このオプションはすべてのエクスポートに明示的な型を要求しますが、ここでは多くの型を意図してテーブルから推論しているためです。
 - `tailwind-classes.test.ts` は、スタイルシートの `@apply` ルール、MDX ページの `className`、ランディングページの動画（`remotion/src/`）の文字列が `tailwind/canonical-classes` または `tailwind/no-conflicting-classes` に違反している場合に失敗します。リンターはこれらのファイルを読まないためです。
 - `playwright-config.test.ts` は、リトライでのみ成功したブラウザーテストが、CI で実行を失敗させない場合に失敗します。
 - `directory-structure.test.ts` と `root-files.test.ts` は、[ディレクトリ構成](/docs/architecture/directory-structure)のページに、同じ階層のほかのフォルダーは載っているのに載っていないフォルダーがある、またはリポジトリ直下のファイルが載っていない場合に失敗します。
@@ -80,6 +83,9 @@ metaTitle: "チェック：bun run check とビルドが強制すること"
 - `closing-overlays.test.ts` は、オーバーレイが閉じている途中でもクリックを受け取る場合に失敗します。
 - `dialog-locators.test.ts` は、ブラウザーテストがダイアログを名前なしで探している場合に失敗します。閉じている途中の別のダイアログにも一致してしまうからです。
 - `database-mocks.test.ts` は、テストがメモリ内の D1 で文を実行せずに、データベースをモックに置き換えている場合に失敗します。
+- `lint-exceptions.test.ts` は、`vite.config.ts` が無効にしている lint ルールの理由がいずれかのロケールの[Lint とフォーマット](/docs/testing/lint-and-format#lint-exceptions)にない場合や、再び有効になったルールが表に残っている場合に失敗します。
+- `module-scope-intl.test.ts` は、エントリーモジュールの読み込みで `Intl` オブジェクトが作られる場合に失敗し、`pending-imports.test.ts` は、ルートのスケルトンがフォーム、テーブル、チャート、スキーマなど、ページが読み込み後にしか必要としないコードを読み込む場合に失敗します。
+- `package-json.test.ts` は、`package.json` のマップがコードユニット順でない場合や、`check` の React Doctor のステップが外されたり緩められたりした場合に失敗します。
 - `agent-settings.test.ts` は、`.claude/settings.json` が `.env*` ファイルを編集する前に確認を求めない、ほかのパスについて確認を求める、またはエージェントが決して実行してはならないコマンドを拒否しなくなった場合に失敗します。
 - `llms-txt.test.ts` は、`llms.txt` がサイトの配信しないページにリンクしている、またはドキュメントのセクションが抜けている場合に失敗します。
 

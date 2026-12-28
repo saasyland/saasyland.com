@@ -2,12 +2,12 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { LESSON_KEY_MOMENTS_MAX_ITEMS } from "~/src/modules/lesson/lesson.constants"
+import { LESSON } from "~/src/modules/lesson/lesson.constants"
 
-import { useEditableList } from "~/src/hooks/use-editable-list"
-import type { useLessonForm } from "~/src/hooks/use-lesson-form"
+import type { useLessonForm } from "~/src/hooks/courses/use-lesson-form"
+import { useEditableList } from "~/src/hooks/forms/use-editable-list"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { FieldDescription, FieldLegend, FieldSet } from "~/src/presentation/components/shadcn/field"
@@ -16,7 +16,7 @@ import { LessonFormKeyMomentsList } from "~/src/presentation/components/custom/a
 
 interface LessonFormKeyMomentsProps {
   readonly form: ReturnType<typeof useLessonForm>["form"]
-  readonly locale: SupportedLocale
+  readonly locale: I18n["locale"]
 }
 
 export const LessonFormKeyMoments = ({ form, locale }: LessonFormKeyMomentsProps): JSX.Element => {
@@ -47,7 +47,7 @@ export const LessonFormKeyMoments = ({ form, locale }: LessonFormKeyMomentsProps
           />
           <Button
             className="self-start"
-            isDisabled={field.state.value.length >= LESSON_KEY_MOMENTS_MAX_ITEMS}
+            isDisabled={field.state.value.length >= LESSON.KEY_MOMENTS_MAX_ITEMS}
             onPress={() => {
               field.pushValue({ at: "", id: crypto.randomUUID(), label: {} })
             }}

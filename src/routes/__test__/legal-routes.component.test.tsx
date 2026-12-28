@@ -1,27 +1,20 @@
 import { API_ENDPOINT } from "@saasyland/stack/api"
-import { getDefaultNormalizer, render, screen, within } from "@testing-library/react"
-import { type Messages, createTranslator } from "use-intl"
-import { IntlProvider } from "use-intl/react"
+import { screen, within } from "@testing-library/react"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { formattedText, getTestMessages, getTestNamespace } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
+import { formattedText, matchedText, testTranslator } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { DATA_GRID_COOKIE } from "~/src/modules/_core/constants/data-grid"
-import { SIDEBAR_COOKIE } from "~/src/modules/_core/constants/sidebar"
+import { CLI } from "~/src/modules/_core/constants/cli"
+import { FEATURE } from "~/src/modules/_core/constants/feature"
+import { REFUND_TERMS } from "~/src/modules/_core/constants/refund-terms"
+import { SIDEBAR } from "~/src/modules/_core/constants/sidebar"
+import type { Feature } from "~/src/modules/_core/types/feature"
 
-import { Route as AffiliatesRoute } from "~/src/routes/_site._marketing.affiliates"
-import { Route as LicenceRoute } from "~/src/routes/_site._marketing.licence"
-import { Route as PrivacyRoute } from "~/src/routes/_site._marketing.privacy"
-import { Route as RefundsRoute } from "~/src/routes/_site._marketing.refunds"
-import { Route as TermsRoute } from "~/src/routes/_site._marketing.terms"
-
-import { AFFILIATE_PORTAL_URL, AFFILIATE_TERMS } from "~/src/data/affiliates"
-import { CLI_GENERATION_VALUES } from "~/src/data/cli"
-import { FEATURE_STATUS, type FeatureStatus } from "~/src/data/navigation.constants"
-
-import { present } from "~/src/lib/testing/lib/present"
-import { renderWithRouter } from "~/src/lib/testing/lib/render"
+import { renderPage } from "~/src/lib/testing/render/page"
 
 import affiliates from "~/messages/en-US/pages.legal.affiliates.json"
 import licence from "~/messages/en-US/pages.legal.licence.json"
@@ -29,105 +22,100 @@ import privacy from "~/messages/en-US/pages.legal.privacy.json"
 import refunds from "~/messages/en-US/pages.legal.refunds.json"
 import terms from "~/messages/en-US/pages.legal.terms.json"
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
 
-const affiliateProgram = vi.hoisted(() => vi.fn<() => FeatureStatus>())
+const affiliateProgram = vi.hoisted(() => vi.fn<() => Feature["status"]>())
 
-vi.mock(import("~/src/data/affiliates"), async (importOriginal) => {
-  const original = await importOriginal()
-  affiliateProgram.mockReturnValue(original.AFFILIATE_PROGRAM)
+vi.mock(import("~/src/integrations/affonso/affonso.constants"), async (importOriginal) => {
+  const constants = await importOriginal()
 
-  return {
-    ...original,
-
-    get AFFILIATE_PROGRAM() {
-      return affiliateProgram()
-    },
-  }
+  return { AFFONSO: Object.defineProperty(constants.AFFONSO, "PROGRAM", { get: affiliateProgram }) }
 })
 
+const { AFFILIATES, LICENCE, PRIVACY, REFUNDS, TERMS } = NAMESPACES.PAGES.LEGAL
+
 const DOCUMENTS = [
-  { copy: affiliates, document: "affiliates", route: AffiliatesRoute },
-  { copy: licence, document: "licence", route: LicenceRoute },
-  { copy: privacy, document: "privacy", route: PrivacyRoute },
-  { copy: refunds, document: "refunds", route: RefundsRoute },
-  { copy: terms, document: "terms", route: TermsRoute },
-] as const
+  { messages: affiliates, namespace: AFFILIATES, path: ROUTES.AFFILIATES, program: FEATURE.STATUS.ARRIVING },
+  { messages: affiliates, namespace: AFFILIATES, path: ROUTES.AFFILIATES, program: FEATURE.STATUS.AVAILABLE },
+  { messages: licence, namespace: LICENCE, path: ROUTES.LICENCE, program: FEATURE.STATUS.ARRIVING },
+  { messages: privacy, namespace: PRIVACY, path: ROUTES.PRIVACY, program: FEATURE.STATUS.ARRIVING },
+  { messages: privacy, namespace: PRIVACY, path: ROUTES.PRIVACY, program: FEATURE.STATUS.AVAILABLE },
+  { messages: refunds, namespace: REFUNDS, path: ROUTES.REFUNDS, program: FEATURE.STATUS.ARRIVING },
+  { messages: terms, namespace: TERMS, path: ROUTES.TERMS, program: FEATURE.STATUS.ARRIVING },
+]
 
-const PORTAL_HOST = new URL(AFFILIATE_PORTAL_URL).host
-const normalize = getDefaultNormalizer()
-const AffiliatesPage = present(AffiliatesRoute.options.component)
-const PrivacyPage = present(PrivacyRoute.options.component)
+const PORTAL_HOST = new URL(AFFONSO.PORTAL_URL).host
 
-const affiliatesCopy = ({ locale, program }: { locale: SupportedLocale; program: FeatureStatus }) => {
-  const t = createTranslator<Messages>({ locale, messages: getTestNamespace({ locale, namespace: "pages.legal.affiliates" }) })
-  const values = {
-    ...CLI_GENERATION_VALUES,
-    commission: AFFILIATE_TERMS.COMMISSION_PERCENT,
-    email: CONTACT_EMAIL,
-    portal: PORTAL_HOST,
-    program,
-  }
-
-  return {
-    join: t.markup("sections.join.body", { ...values, link: (chunks) => chunks }),
-    joinTitle: t("sections.join.title"),
-    lead: t("description", values),
-  }
+const VALUES = {
+  ...CLI.GENERATION_VALUES,
+  commission: AFFONSO.TERMS.COMMISSION_PERCENT,
+  cookieDays: AFFONSO.TERMS.COOKIE_DAYS,
+  days: REFUND_TERMS.WITHDRAWAL_DAYS,
+  email: CONTACT_EMAIL,
+  gridDays: TABLE.COOKIE.DAYS,
+  holdDays: AFFONSO.TERMS.HOLD_DAYS,
+  link: (chunks: string) => chunks,
+  portal: PORTAL_HOST,
+  sidebarDays: SIDEBAR.COOKIE.DAYS,
+  withdrawal: (chunks: string) => chunks,
 }
 
-const renderAffiliates = ({ locale, program }: { locale: SupportedLocale; program: FeatureStatus }) => {
-  affiliateProgram.mockReturnValue(program)
-  const copy = affiliatesCopy({ locale, program })
-  const view = render(
-    <IntlProvider locale={locale} messages={getTestMessages(locale)}>
-      <AffiliatesPage />
-    </IntlProvider>,
-  )
+describe.each(I18N.SUPPORTED_LOCALES)("the legal documents in %s", (locale) => {
+  const minimumPayout = new Intl.NumberFormat(locale, {
+    currency: AFFONSO.TERMS.PAYOUT_CURRENCY,
+    maximumFractionDigits: 0,
+    style: "currency",
+  }).format(AFFONSO.TERMS.MINIMUM_PAYOUT)
 
-  return { copy, join: within(view.container).getByRole("heading", { name: copy.joinTitle }).nextElementSibling, view }
-}
+  it.each(DOCUMENTS)("shows $path complete while the affiliate programme is $program", async ({ messages, namespace, path, program }) => {
+    affiliateProgram.mockReturnValue(program)
+    const t = testTranslator({ locale, namespace })
+    const values = { ...VALUES, minimumPayout, program }
+    const lead = t.markup("description", values)
+    const lastUpdated = t("lastUpdated")
 
-const renderPrivacy = ({ locale, program }: { locale: SupportedLocale; program: FeatureStatus }) => {
-  affiliateProgram.mockReturnValue(program)
-  const t = createTranslator<Messages>({ locale, messages: getTestNamespace({ locale, namespace: "pages.legal.privacy" }) })
-  const copy = t("sections.cookies.body", {
-    cookieDays: AFFILIATE_TERMS.COOKIE_DAYS,
-    email: CONTACT_EMAIL,
-    gridDays: DATA_GRID_COOKIE.DAYS,
-    program,
-    sidebarDays: SIDEBAR_COOKIE.DAYS,
+    await renderPage({ locale, path })
+    const main = within(screen.getByRole("main"))
+    const headings = main.getAllByRole("heading", { level: 2 })
+    const sections = Object.keys(messages.sections)
+
+    expect(main.getByRole("heading", { level: 1 }).textContent).toBe(t("title"))
+    expect(main.getByText(matchedText(lead))).toBeVisible()
+    expect(main.getByText(matchedText(lastUpdated))).toBeVisible()
+    expect(headings.map((heading) => heading.textContent)).toStrictEqual(sections.map((id) => t(`sections.${id}.title`)))
+    expect(headings.map((heading) => heading.nextElementSibling?.textContent)).toStrictEqual(
+      sections.map((id) => t.markup(`sections.${id}.body`, values)),
+    )
+    expect(screen.getByRole("main")).toHaveTextContent(CONTACT_EMAIL)
   })
-  const view = render(
-    <IntlProvider locale={locale} messages={getTestMessages(locale)}>
-      <PrivacyPage />
-    </IntlProvider>,
-  )
 
-  return { cookies: within(view.container).getByRole("heading", { name: t("sections.cookies.title") }).nextElementSibling, copy, view }
-}
+  it("sends partners to the partner portal while the affiliate programme is open", async () => {
+    affiliateProgram.mockReturnValue(FEATURE.STATUS.AVAILABLE)
 
-it.each(I18N.SUPPORTED_LOCALES)("renders every legal document completely in %s", (locale) => {
-  const messages = getTestMessages(locale)
+    await renderPage({ locale, path: ROUTES.AFFILIATES })
 
-  for (const { copy, document, route } of DOCUMENTS) {
-    const Page = present(route.options.component)
-    const view = renderWithRouter({
-      ui: (
-        <IntlProvider locale={locale} messages={messages}>
-          <Page />
-        </IntlProvider>
-      ),
-    })
-    const title = screen.getByRole("heading", { level: 1 })
+    expect(screen.getByRole("link", { name: PORTAL_HOST })).toHaveAttribute("href", AFFONSO.PORTAL_URL)
+  })
 
-    expect(messages).toHaveProperty(["pages", "legal", document, "title"], title.textContent)
-    expect(messages).toHaveProperty(["pages", "legal", document, "lastUpdated"], title.nextElementSibling?.nextElementSibling?.textContent)
-    expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(Object.keys(copy.sections).length)
-    expect(view.container).toHaveTextContent(CONTACT_EMAIL)
-    expect(view.container).not.toHaveTextContent(`pages.legal.${document}`)
+  it("leaves the partner portal out while the affiliate programme is arriving", async () => {
+    affiliateProgram.mockReturnValue(FEATURE.STATUS.ARRIVING)
 
-    view.unmount()
-  }
+    await renderPage({ locale, path: ROUTES.AFFILIATES })
+
+    expect(screen.queryByRole("link", { name: PORTAL_HOST })).toBeNull()
+  })
+
+  it.each([
+    { message: "description", namespace: AFFILIATES },
+    { message: "sections.join.body", namespace: AFFILIATES },
+    { message: "sections.cookies.body", namespace: PRIVACY },
+  ])("tells an open affiliate programme from an arriving one in $message of $namespace", ({ message, namespace }) => {
+    const t = testTranslator({ locale, namespace })
+
+    expect(t.markup(message, { ...VALUES, program: FEATURE.STATUS.ARRIVING })).not.toBe(
+      t.markup(message, { ...VALUES, program: FEATURE.STATUS.AVAILABLE }),
+    )
+  })
 })
 
 const CLI_REQUEST_COPY = {
@@ -140,60 +128,17 @@ const CLI_REQUEST_COPY = {
   bundle: { answers: "the answers that describe your project's stack", version: "that release's version" },
 } as const
 
-it("names in the privacy policy every field the CLI sends when it activates a key or downloads templates", () => {
-  const body = formattedText({ message: privacy.sections.collection.body, values: { program: FEATURE_STATUS.AVAILABLE } })
+describe("the text of the legal pages", () => {
+  it("names in the privacy policy every field the CLI sends when it activates a key or downloads templates", () => {
+    const body = formattedText({ message: privacy.sections.collection.body, values: { program: FEATURE.STATUS.AVAILABLE } })
 
-  expect(new Set(Object.keys(API_ENDPOINT.ACTIVATE.request.shape.body.shape))).toStrictEqual(
-    new Set(Object.keys(CLI_REQUEST_COPY.activate)),
-  )
-  expect(new Set(Object.keys(API_ENDPOINT.BUNDLE.request.shape.body.shape))).toStrictEqual(new Set(Object.keys(CLI_REQUEST_COPY.bundle)))
+    expect(new Set(Object.keys(API_ENDPOINT.ACTIVATE.request.shape.body.shape))).toStrictEqual(
+      new Set(Object.keys(CLI_REQUEST_COPY.activate)),
+    )
+    expect(new Set(Object.keys(API_ENDPOINT.BUNDLE.request.shape.body.shape))).toStrictEqual(new Set(Object.keys(CLI_REQUEST_COPY.bundle)))
 
-  for (const phrase of [...Object.values(CLI_REQUEST_COPY.activate), ...Object.values(CLI_REQUEST_COPY.bundle)]) {
-    expect(body).toContain(phrase)
-  }
-})
-
-describe.each(I18N.SUPPORTED_LOCALES)("the affiliate terms in %s", (locale) => {
-  it("send partners to the partner portal while the programme is open", () => {
-    const { copy, join, view } = renderAffiliates({ locale, program: FEATURE_STATUS.AVAILABLE })
-
-    expect(within(view.container).getByText(normalize(copy.lead))).toBeVisible()
-    expect(join?.textContent).toBe(copy.join)
-    expect(within(view.container).getByRole("link", { name: PORTAL_HOST })).toHaveAttribute("href", AFFILIATE_PORTAL_URL)
-
-    view.unmount()
-  })
-
-  it("keep every term but ask partners to write in, without the portal, while the programme is arriving", () => {
-    const open = affiliatesCopy({ locale, program: FEATURE_STATUS.AVAILABLE })
-    const { copy, join, view } = renderAffiliates({ locale, program: FEATURE_STATUS.ARRIVING })
-
-    expect(within(view.container).getByText(normalize(copy.lead))).toBeVisible()
-    expect(copy.lead).not.toBe(open.lead)
-    expect(join?.textContent).toBe(copy.join)
-    expect(copy.join).not.toBe(open.join)
-    expect(join).toHaveTextContent(CONTACT_EMAIL)
-    expect(within(view.container).queryByRole("link", { name: PORTAL_HOST })).toBeNull()
-    expect(within(view.container).getAllByRole("heading", { level: 2 })).toHaveLength(Object.keys(affiliates.sections).length)
-
-    view.unmount()
-  })
-})
-
-describe.each(I18N.SUPPORTED_LOCALES)("the privacy policy in %s", (locale) => {
-  it("describes the referral script as loaded only while the affiliate programme is open", () => {
-    const open = renderPrivacy({ locale, program: FEATURE_STATUS.AVAILABLE })
-
-    expect(open.cookies?.textContent).toBe(open.copy)
-
-    open.view.unmount()
-
-    const arriving = renderPrivacy({ locale, program: FEATURE_STATUS.ARRIVING })
-
-    expect(arriving.cookies?.textContent).toBe(arriving.copy)
-    expect(arriving.copy).not.toBe(open.copy)
-    expect(arriving.cookies).toHaveTextContent(String(SIDEBAR_COOKIE.DAYS))
-
-    arriving.view.unmount()
+    for (const phrase of [...Object.values(CLI_REQUEST_COPY.activate), ...Object.values(CLI_REQUEST_COPY.bundle)]) {
+      expect(body).toContain(phrase)
+    }
   })
 })

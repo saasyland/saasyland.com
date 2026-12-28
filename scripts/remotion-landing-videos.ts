@@ -4,48 +4,33 @@ import { join, resolve } from "node:path"
 import process from "node:process"
 import { parseArgs } from "node:util"
 import sharp from "sharp"
-import { createFormatter } from "use-intl"
-import * as zod from "zod"
 
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { formatterFor } from "~/src/integrations/use-intl/i18n.format"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
-import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { LANDING } from "~/src/modules/_core/constants/landing"
+import { LANDING_VIDEOS } from "~/src/modules/_core/constants/landing-videos"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import type { LandingVideos } from "~/src/modules/_core/types/landing-videos"
 import { localize } from "~/src/modules/_core/utils/localized-text"
-import { localeField } from "~/src/modules/_core/utils/zod-fields"
-import { COURSE_CURRICULUM_FILE } from "~/src/modules/course/course.constants"
+import { fieldsZodSchemas } from "~/src/modules/_core/zod/fields"
+import { COURSE } from "~/src/modules/course/course.constants"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
-import { OFFERED_COURSE_TIER } from "~/src/modules/license/license.constants"
-
-import {
-  LANDING_TOUR_COURSE,
-  LANDING_VIDEO_DIRECTORY,
-  LANDING_VIDEO_POSTER_WIDTHS,
-  LANDING_VIDEO_SIZES,
-  type LandingVideoId,
-  type LandingVideoProps,
-} from "~/src/data/landing-videos"
-import { AUTH_COST_PER_USER } from "~/src/data/marketing"
+import { LICENSE } from "~/src/modules/license/license.constants"
 
 import { collectRepositoryFacts } from "~/src/lib/build/repository-facts-collector"
 import { listBrowserTests } from "~/src/lib/checks/flow-inventory"
-import {
-  FAILURE_EXIT_CODE,
-  PACKAGE_EXECUTABLE,
-  SUCCESS_EXIT_CODE,
-  SYSTEM_EXECUTABLE,
-  packageExecutable,
-  runCommand,
-  scriptArguments,
-  systemExecutable,
-} from "~/src/lib/programs/executables"
+import { packageExecutable, runCommand, scriptArguments, systemExecutable } from "~/src/lib/programs/executables"
 import { loadLocaleMessages } from "~/src/lib/translations/i18n-messages"
 
+import { scriptsZodSchemas } from "~/scripts/scripts.zod"
 import { APP_SLUG } from "~/src/presentation/branding"
 import viteConfig from "~/vite.config"
 
 const REMOTION = "remotion"
 
-const remotion = (): string => packageExecutable({ name: PACKAGE_EXECUTABLE.REMOTION, root: resolve(REMOTION) })
+const remotion = (): string => packageExecutable({ name: PROGRAMS.PACKAGE.REMOTION, root: resolve(REMOTION) })
 const BUNDLE_DIRECTORY = "bundle"
 const WORK_PREFIX = `${APP_SLUG}-landing-videos-`
 const FULL_POSTER_QUALITY = "90"
@@ -69,30 +54,26 @@ const RENDERS = {
   "page-designer": { crf: 38, posterFrame: 0 },
   "record-audit": { crf: 36, posterFrame: 60 },
   "scaffold-cli": { crf: 36, posterFrame: 400 },
-} as const satisfies Record<LandingVideoId, { crf: number; posterFrame: number }>
+} as const satisfies Record<LandingVideos["id"], { crf: number; posterFrame: number }>
 
-const PLAYED_ON_REQUEST = { crf: 24, id: "course-tour" } as const satisfies { crf: number; id: LandingVideoId }
+const PLAYED_ON_REQUEST = { crf: 24, id: "course-tour" } as const satisfies { crf: number; id: LandingVideos["id"] }
 
 type RepositoryFacts = ReturnType<ReturnType<typeof collectRepositoryFacts>>
 
 interface RenderJob {
   readonly bundle: string
   readonly concurrency: readonly string[]
-  readonly id: LandingVideoId
-  readonly locale: SupportedLocale
+  readonly id: LandingVideos["id"]
+  readonly locale: I18n["locale"]
   readonly options: readonly string[]
   readonly work: string
 }
 
 interface RenderFiles {
   readonly destination: string
-  readonly id: LandingVideoId
+  readonly id: LandingVideos["id"]
   readonly still: string
 }
-
-const isComposition = (id: string): id is LandingVideoId => id in RENDERS
-
-const compositionSchema = zod.string().refine(isComposition, { error: `Expected one of ${Object.keys(RENDERS).join(", ")}` })
 
 const run = ({
   args,
@@ -103,16 +84,16 @@ const run = ({
   readonly command: string
   readonly cwd?: string
 }): void => {
-  if (runCommand({ args, command, cwd }).status === SUCCESS_EXIT_CODE) {
+  if (runCommand({ args, command, cwd }).status === PROGRAMS.EXIT_CODE.SUCCESS) {
     return
   }
 
   throw new Error(`${command} ${args.join(" ")} failed`)
 }
 
-const tourCourse = (locale: SupportedLocale): LandingVideoProps["course"] => {
-  const document = courseZodSchemas.courseDocument.parse(JSON.parse(readFileSync(COURSE_CURRICULUM_FILE, "utf8")))
-  const course = document.courses.find(({ slug }) => slug === LANDING_TOUR_COURSE)
+const tourCourse = (locale: I18n["locale"]): LandingVideos["props"]["course"] => {
+  const document = courseZodSchemas.courseDocument.parse(JSON.parse(readFileSync(COURSE.CURRICULUM_FILE, "utf8")))
+  const course = document.courses.find(({ slug }) => slug === LANDING_VIDEOS.TOUR_COURSE)
 
   if (course) {
     return {
@@ -128,28 +109,28 @@ const tourCourse = (locale: SupportedLocale): LandingVideoProps["course"] => {
     }
   }
 
-  throw new Error(`${COURSE_CURRICULUM_FILE} has no course ${LANDING_TOUR_COURSE}`)
+  throw new Error(`${COURSE.CURRICULUM_FILE} has no course ${LANDING_VIDEOS.TOUR_COURSE}`)
 }
 
-const videoProps = ({ facts, locale }: { readonly facts: RepositoryFacts; readonly locale: SupportedLocale }): LandingVideoProps => ({
+const videoProps = ({ facts, locale }: { readonly facts: RepositoryFacts; readonly locale: I18n["locale"] }): LandingVideos["props"] => ({
   course: tourCourse(locale),
   locale,
   messages: loadLocaleMessages({ locale }),
   values: {
-    authCost: createFormatter({ locale }).number(AUTH_COST_PER_USER, CURRENCY_FORMAT),
+    authCost: formatterFor(locale).number(LANDING.AUTH_COST_PER_USER, I18N.FORMATS.number.price),
     ciWorkflowPath: facts.ciWorkflowPath,
     coverageCommand: facts.coverageCommand,
     coverageSummaryPath: facts.coverageSummaryPath,
     coverageThreshold: facts.coverageThreshold,
     languages: I18N.SUPPORTED_LOCALES.length,
-    offerTier: OFFERED_COURSE_TIER,
+    offerTier: LICENSE.OFFERED_COURSE_TIER,
   },
 })
 
 const repositoryFacts = async (): Promise<RepositoryFacts> =>
   collectRepositoryFacts(viteConfig({ command: "build", mode: "production" }))(await listBrowserTests())
 
-const writeProps = ({ directory, props }: { readonly directory: string; readonly props: LandingVideoProps }): string => {
+const writeProps = ({ directory, props }: { readonly directory: string; readonly props: LandingVideos["props"] }): string => {
   const path = join(directory, `${props.locale}.json`)
   writeFileSync(path, JSON.stringify(props))
 
@@ -159,14 +140,14 @@ const writeProps = ({ directory, props }: { readonly directory: string; readonly
 const writePosters = ({ destination, id, still }: RenderFiles): void => {
   run({
     args: ["-quiet", "-q", FULL_POSTER_QUALITY, still, "-o", join(destination, `${id}.webp`)],
-    command: systemExecutable({ name: SYSTEM_EXECUTABLE.CWEBP }),
+    command: systemExecutable({ name: PROGRAMS.SYSTEM.CWEBP }),
   })
 
-  for (const width of LANDING_VIDEO_POSTER_WIDTHS[id]) {
+  for (const width of LANDING_VIDEOS.POSTER_WIDTHS[id]) {
     const resized = join(destination, `${id}-${width}.webp`)
     run({
       args: ["-quiet", "-q", RESPONSIVE_POSTER_QUALITY, "-m", "6", "-sharp_yuv", "-resize", String(width), "0", still, "-o", resized],
-      command: systemExecutable({ name: SYSTEM_EXECUTABLE.CWEBP }),
+      command: systemExecutable({ name: PROGRAMS.SYSTEM.CWEBP }),
     })
   }
 }
@@ -178,7 +159,7 @@ const renderFallbacks = async ({
   readonly renderFiles: RenderFiles
   readonly renderJob: RenderJob
 }): Promise<void> => {
-  const [width] = LANDING_VIDEO_POSTER_WIDTHS[PLAYED_ON_REQUEST.id]
+  const [width] = LANDING_VIDEOS.POSTER_WIDTHS[PLAYED_ON_REQUEST.id]
   const video = join(work, `${id}.mp4`)
 
   run({
@@ -199,7 +180,7 @@ const renderFallbacks = async ({
 const renderComposition = async (job: RenderJob): Promise<void> => {
   const { bundle, concurrency, id, locale, options, work } = job
   const { crf, posterFrame } = RENDERS[id]
-  const files: RenderFiles = { destination: join(LANDING_VIDEO_DIRECTORY, locale), id, still: join(work, `${id}.png`) }
+  const files: RenderFiles = { destination: join(LANDING_VIDEOS.DIRECTORY, locale), id, still: join(work, `${id}.png`) }
   const video = join(work, `${id}.webm`)
 
   run({
@@ -220,12 +201,12 @@ const renderComposition = async (job: RenderJob): Promise<void> => {
   console.log(`Rendered ${locale}/${id}`)
 }
 
-const integerFlag = ({ name, value }: { readonly name: string; readonly value: string }): string[] => {
-  if (value === "") {
-    return []
+const integerFlag = ({ name, value }: { readonly name: string; readonly value: string | undefined }): string[] => {
+  if (value) {
+    return [`--${name}=${scriptsZodSchemas.integerFlag.parse(value)}`]
   }
 
-  return [`--${name}=${zod.coerce.number().int().parse(value)}`]
+  return []
 }
 
 const render = async (args: readonly string[]): Promise<void> => {
@@ -234,10 +215,10 @@ const render = async (args: readonly string[]): Promise<void> => {
     args,
     options: { concurrency: { type: "string" }, locale: { multiple: true, type: "string" }, port: { type: "string" } },
   })
-  const ids = zod.array(compositionSchema).parse(positionals.length === 0 ? Object.keys(LANDING_VIDEO_SIZES) : positionals)
-  const locales = zod.array(localeField).parse(values.locale ?? I18N.SUPPORTED_LOCALES)
-  const port = integerFlag({ name: "port", value: values.port ?? "" })
-  const concurrency = integerFlag({ name: "concurrency", value: values.concurrency ?? "" })
+  const ids = scriptsZodSchemas.landingVideos.parse(positionals.length === 0 ? Object.keys(LANDING_VIDEOS.SIZES) : positionals)
+  const locales = scriptsZodSchemas.locales.parse(values.locale ?? I18N.SUPPORTED_LOCALES)
+  const port = integerFlag({ name: "port", value: values.port })
+  const concurrency = integerFlag({ name: "concurrency", value: values.concurrency })
   const facts = await repositoryFacts()
   using work = mkdtempDisposableSync(join(tmpdir(), WORK_PREFIX))
   const bundle = join(work.path, BUNDLE_DIRECTORY)
@@ -254,7 +235,7 @@ const render = async (args: readonly string[]): Promise<void> => {
 }
 
 const studio = async ([requestedLocale = I18N.DEFAULT_LOCALE]: readonly string[]): Promise<void> => {
-  const locale = localeField.parse(requestedLocale)
+  const locale = fieldsZodSchemas.locale.parse(requestedLocale)
   using work = mkdtempDisposableSync(join(tmpdir(), WORK_PREFIX))
   const props = writeProps({ directory: work.path, props: videoProps({ facts: await repositoryFacts(), locale }) })
 
@@ -269,5 +250,5 @@ if (command === COMMAND.RENDER) {
   await studio(rest)
 } else {
   console.error(USAGE)
-  process.exitCode = FAILURE_EXIT_CODE
+  process.exitCode = PROGRAMS.EXIT_CODE.FAILURE
 }

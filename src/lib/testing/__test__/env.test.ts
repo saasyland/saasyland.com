@@ -11,12 +11,14 @@ describe("environment variables", () => {
   })
 })
 
-it("provides the Cloudflare KV cache binding", async () => {
-  await env.CACHE.put("stars:test", "435")
+describe("the test bindings", () => {
+  it("provides the Cloudflare KV cache binding", async () => {
+    await env.CACHE.put("stars:test", "435")
 
-  await expect(env.CACHE.get("stars:test")).resolves.toBe("435")
+    await expect(env.CACHE.get("stars:test")).resolves.toBe("435")
 
-  await env.CACHE.delete("stars:test")
+    await env.CACHE.delete("stars:test")
 
-  await expect(env.CACHE.get("stars:test")).resolves.toBeNull()
+    await expect(env.CACHE.get("stars:test")).resolves.toBeNull()
+  })
 })

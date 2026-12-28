@@ -5,16 +5,14 @@ import { createTranslator } from "use-intl"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import type { authClient } from "~/src/integrations/better-auth/auth.client"
-import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
-import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
+import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { ACCOUNT_MUTATION_KEYS, ACCOUNT_QUERY_KEYS } from "~/src/modules/account/account.constants"
+import { HTTP } from "~/src/modules/_core/constants/http"
+import { SETTINGS } from "~/src/modules/_core/constants/settings"
+import { ACCOUNT } from "~/src/modules/account/account.constants"
 import type { unlinkAccountMutation } from "~/src/modules/account/use-cases/unlink-account"
-
-import { OAUTH_PROVIDERS, SETTINGS_TAB } from "~/src/data/auth"
 
 import { present } from "~/src/lib/testing/lib/present"
 import { createTestRequestUrl } from "~/src/lib/testing/lib/test-request"
@@ -45,17 +43,17 @@ vi.mock(import("~/src/integrations/better-auth/auth.client"), async (importOrigi
   return { ...actual, authClient: { ...actual.authClient, linkSocial: linkSocialMock } }
 })
 vi.mock(import("~/src/modules/account/use-cases/unlink-account"), () => ({
-  unlinkAccountMutation: { mutationFn: unlinkMock, mutationKey: ACCOUNT_MUTATION_KEYS.UNLINK },
+  unlinkAccountMutation: { mutationFn: unlinkMock, mutationKey: ACCOUNT.MUTATION_KEYS.UNLINK },
 }))
 
 const labels = authSecurityMessages.accounts
-const [GITHUB, GOOGLE] = OAUTH_PROVIDERS
-const LINK_ERROR_CODE = "UNABLE_TO_LINK_ACCOUNT" satisfies keyof typeof AUTH_ERRORS
+const [GITHUB, GOOGLE] = AUTH.OAUTH.PROVIDERS
+const LINK_ERROR_CODE = "UNABLE_TO_LINK_ACCOUNT" satisfies keyof typeof AUTH.ERRORS
 const LINKED: Linked = { data: { redirect: true, status: true, url: "https://github.com/login/oauth/authorize" }, error: null }
 const UNLINKED: Unlinked = { status: true }
 
 const rowOf = (provider: string): HTMLElement => {
-  const rows = screen.getAllByRole("listitem").filter((row) => within(row).queryByText(provider) !== null)
+  const rows = screen.getAllByRole("listitem").filter((row) => within(row).queryByText(provider))
 
   expect(rows).toHaveLength(1)
 
@@ -71,7 +69,7 @@ const connectLabel = (provider: string): string => formattedText({ message: labe
 
 const linkErrorContext = (): ErrorContext => {
   const body = { code: LINK_ERROR_CODE, message: LINK_ERROR_CODE }
-  const error = Object.assign(new BetterFetchError(HTTP_STATUS.BAD_REQUEST, "Bad Request", body), body)
+  const error = Object.assign(new BetterFetchError(HTTP.STATUS.BAD_REQUEST, "Bad Request", body), body)
 
   return {
     error,
@@ -98,7 +96,7 @@ describe("connected accounts", () => {
     renderSettings({ accounts: [CREDENTIAL_ACCOUNT, GITHUB_ACCOUNT], ui: <ConnectedAccountsCard /> })
     const t = createTranslator({
       formats: I18N.FORMATS,
-      locale: "en-US",
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
       messages: { auth: { security: authSecurityMessages } },
       namespace: "auth.security.accounts",
       timeZone: I18N.DEFAULT_TIMEZONE,
@@ -123,16 +121,18 @@ describe("connected accounts", () => {
   it("offers every provider to an account that signs in only with a password, without the last-method note", () => {
     renderSettings({ ui: <ConnectedAccountsCard /> })
 
-    expect(OAUTH_PROVIDERS.map(({ name }) => screen.getByRole("button", { name: connectLabel(name) }))).toHaveLength(OAUTH_PROVIDERS.length)
+    expect(AUTH.OAUTH.PROVIDERS.map(({ name }) => screen.getByRole("button", { name: connectLabel(name) }))).toHaveLength(
+      AUTH.OAUTH.PROVIDERS.length,
+    )
     expect(screen.queryByText(labels.lastMethod)).not.toBeInTheDocument()
   })
 
   it.each([
-    { code: LINK_ERROR_CODE.toLowerCase(), message: authErrorsMessages[AUTH_ERRORS.UNABLE_TO_LINK_ACCOUNT] },
-    { code: "not_a_better_auth_code", message: authErrorsMessages[AUTH_ERRORS.UNKNOWN_ERROR] },
+    { code: LINK_ERROR_CODE.toLowerCase(), message: authErrorsMessages[AUTH.ERRORS.UNABLE_TO_LINK_ACCOUNT] },
+    { code: "not_a_better_auth_code", message: authErrorsMessages[AUTH.ERRORS.UNKNOWN_ERROR] },
   ])("explains a failed connection that returned with ?error=$code", ({ code, message }) => {
     renderSettings({
-      path: `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.CONNECTED_ACCOUNTS}&error=${code}`,
+      path: `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS.TAB.CONNECTED_ACCOUNTS}&error=${code}`,
       ui: <ConnectedAccountsCard />,
     })
 
@@ -145,15 +145,15 @@ describe("connecting a provider", () => {
     "returns to the connected accounts section of %s, after success or failure",
     async (page) => {
       const { user } = renderSettings({
-        path: `${page}?tab=${SETTINGS_TAB.PROFILE}&error=${LINK_ERROR_CODE}`,
+        path: `${page}?tab=${SETTINGS.TAB.PROFILE}&error=${LINK_ERROR_CODE}`,
         ui: <ConnectedAccountsCard />,
       })
       await user.click(within(rowOf(GOOGLE.name)).getByRole("button", { name: connectLabel(GOOGLE.name) }))
 
-      const callbackURL = `${page}?tab=${SETTINGS_TAB.CONNECTED_ACCOUNTS}`
+      const callbackURL = `${page}?tab=${SETTINGS.TAB.CONNECTED_ACCOUNTS}`
       await waitFor(() => {
         expect(linkSocialMock).toHaveBeenCalledExactlyOnceWith(
-          expect.objectContaining({ callbackURL, errorCallbackURL: callbackURL, provider: AUTH_PROVIDER.GOOGLE }),
+          expect.objectContaining({ callbackURL, errorCallbackURL: callbackURL, provider: AUTH.PROVIDER.GOOGLE }),
         )
       })
     },
@@ -187,14 +187,14 @@ describe("connecting a provider", () => {
 
       return {
         data: null,
-        error: { code: LINK_ERROR_CODE, message: LINK_ERROR_CODE, status: HTTP_STATUS.BAD_REQUEST, statusText: "Bad Request" },
+        error: { code: LINK_ERROR_CODE, message: LINK_ERROR_CODE, status: HTTP.STATUS.BAD_REQUEST, statusText: "Bad Request" },
       }
     })
     const { user } = renderSettings({ ui: <ConnectedAccountsCard /> })
     await user.click(within(rowOf(GITHUB.name)).getByRole("button", { name: connectLabel(GITHUB.name) }))
 
     await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledExactlyOnceWith(authErrorsMessages[AUTH_ERRORS.UNABLE_TO_LINK_ACCOUNT])
+      expect(toast.error).toHaveBeenCalledExactlyOnceWith(authErrorsMessages[AUTH.ERRORS.UNABLE_TO_LINK_ACCOUNT])
     })
   })
 })
@@ -229,7 +229,7 @@ describe("disconnecting a provider", () => {
     })
 
     expect(unlinkMock).toHaveBeenCalledExactlyOnceWith({ accountId: GITHUB_ACCOUNT.id }, expect.anything())
-    expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: ACCOUNT_QUERY_KEYS.ALL })
+    expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: ACCOUNT.QUERY_KEYS.ALL })
   })
 
   it("marks only the provider being disconnected as pending", async () => {

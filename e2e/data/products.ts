@@ -1,4 +1,6 @@
-import { POLAR_ORDER_STATUS, POLAR_PRODUCT_VISIBILITY, POLAR_RECURRING_INTERVAL } from "~/src/integrations/polar/polar.constants"
+import { POLAR } from "~/src/integrations/polar/polar.constants"
+
+import { TESTING } from "~/src/modules/_core/constants/testing"
 
 export const TEST_CATALOGUE_SEARCH = "Test catalogue"
 
@@ -18,15 +20,15 @@ export const TEST_CATALOGUE = {
     description: "The kit the browser suite sells",
     id: "prod_test-catalogue-kit",
     name: "Test catalogue kit",
-    price: { amount: 4900, currency: "usd" },
+    price: { amount: 4900, currency: POLAR.PRICE.CURRENCY },
     recurringInterval: null,
   },
   PLAN: {
     id: "prod_test-catalogue-plan",
     name: "Test catalogue plan",
-    price: { amount: 1200, currency: "usd" },
-    recurringInterval: POLAR_RECURRING_INTERVAL.MONTH,
-    visibility: POLAR_PRODUCT_VISIBILITY.PRIVATE,
+    price: { amount: 1200, currency: POLAR.PRICE.CURRENCY },
+    recurringInterval: POLAR.RECURRING_INTERVAL.MONTH,
+    visibility: POLAR.PRODUCT.STATUS.PRIVATE,
   },
 } as const
 
@@ -37,35 +39,35 @@ export const TEST_CATALOGUE_LICENSE_KEYS = [
 
 export const TEST_CATALOGUE_ORDERS = [
   {
-    currency: "usd",
+    currency: POLAR.PRICE.CURRENCY,
     id: "ord_test-catalogue-kit-paid",
     product: TEST_CATALOGUE.KIT,
     refundedAmount: 0,
-    status: POLAR_ORDER_STATUS.PAID,
+    status: POLAR.ORDER_STATUS.PAID,
     totalAmount: 4900,
   },
   {
-    currency: "usd",
+    currency: POLAR.PRICE.CURRENCY,
     id: "ord_test-catalogue-kit-partly-refunded",
     product: TEST_CATALOGUE.KIT,
     refundedAmount: 900,
-    status: POLAR_ORDER_STATUS.PARTIALLY_REFUNDED,
+    status: POLAR.ORDER_STATUS.PARTIALLY_REFUNDED,
     totalAmount: 4900,
   },
   {
-    currency: "eur",
+    currency: TESTING.POLAR_CURRENCY.EURO,
     id: "ord_test-catalogue-plan-paid",
     product: TEST_CATALOGUE.PLAN,
     refundedAmount: 0,
-    status: POLAR_ORDER_STATUS.PAID,
+    status: POLAR.ORDER_STATUS.PAID,
     totalAmount: 1100,
   },
   {
-    currency: "usd",
+    currency: POLAR.PRICE.CURRENCY,
     id: "ord_test-catalogue-plan-pending",
     product: TEST_CATALOGUE.PLAN,
     refundedAmount: 0,
-    status: POLAR_ORDER_STATUS.PENDING,
+    status: POLAR.ORDER_STATUS.PENDING,
     totalAmount: 1200,
   },
 ] as const

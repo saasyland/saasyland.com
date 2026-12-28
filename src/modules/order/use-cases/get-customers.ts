@@ -7,12 +7,14 @@ import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { anyContains, flagIs, sortedBy, withinDates, withinNumbers } from "~/src/integrations/drizzle-orm/drizzle.search"
 
-import { ORDER_QUERY_KEYS } from "~/src/modules/order/order.constants"
+import { ORDER } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
+import { accountId, countsAsRevenue, netAmount, revenueByCurrency } from "~/src/modules/order/order.server"
 import type { Order } from "~/src/modules/order/order.types"
-import { accountId, countsAsRevenue, netAmount, revenueByCurrency } from "~/src/modules/order/order.utils"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { user } from "~/src/modules/user/user.schema"
+
+import { totalOf } from "~/src/lib/collections/total"
 
 const customers = db
   .select({
@@ -39,7 +41,7 @@ const matching = ({
   search,
 }: {
   readonly filters: Order["customerFilters"]
-  readonly search: string
+  readonly search: string | undefined
 }) =>
   and(
     ...anyContains({ columns: CUSTOMER_TEXT, text: search }),
@@ -100,12 +102,12 @@ export const getCustomers = createServerFn({ method: "GET" })
         revenue: revenueByCurrency(revenueOf.get(row.customerId) ?? []),
         user: row.user,
       })),
-      total: totals.reduce((sum, { total }) => sum + total, 0),
+      total: totalOf({ rows: totals, value: ({ total }) => total }),
     }
   })
 
 export const getCustomersPageQuery = (input: Order["getCustomers"] = {}) =>
   queryOptions<Awaited<ReturnType<typeof getCustomers>>>({
     queryFn: ({ signal }) => getCustomers({ data: input, signal }),
-    queryKey: [...ORDER_QUERY_KEYS.CUSTOMERS, orderZodSchemas.getCustomers.parse(input)],
+    queryKey: [...ORDER.QUERY_KEYS.CUSTOMERS, orderZodSchemas.getCustomers.parse(input)],
   })

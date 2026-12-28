@@ -1,66 +1,39 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { LANDING_LOOP_VISIBLE_PERCENT, LANDING_VIDEO_POSTER_WIDTHS, LANDING_VIDEO_SIZES } from "~/src/data/landing-videos"
+import { LANDING_VIDEOS } from "~/src/modules/_core/constants/landing-videos"
 
 import { landingMedia, landingPosterSrcSet, playWhileVisible, takeOverVideo } from "~/src/lib/landing/landing-media"
+import { intersectionObserver, observersOf, reportIntersection } from "~/src/lib/testing/lib/intersection-observer"
 import { stubMatchMedia } from "~/src/lib/testing/lib/match-media"
-
-type Entry = Pick<IntersectionObserverEntry, "isIntersecting">
 
 const PERCENT = 100
 
 const OFFSET_SECONDS = 4
 
-const observers: { readonly notify: (entries: Entry[]) => void; readonly options: IntersectionObserverInit | undefined }[] = []
-const observe = vi.fn<(element: Element) => void>()
-const disconnect = vi.fn<() => void>()
-
-class TestIntersectionObserver {
-  public readonly observe = observe
-  public readonly disconnect = disconnect
-
-  public constructor(notify: (entries: Entry[]) => void, options?: IntersectionObserverInit) {
-    observers.push({ notify, options })
-  }
-}
-
 const reducedMotion = (matches: boolean): void => {
   stubMatchMedia(() => matches)
 }
 
-const intersect = (entries: Entry[]): void => {
-  for (const { notify } of observers) {
-    notify(entries)
-  }
-}
-
 beforeEach(() => {
-  observers.length = 0
-  observe.mockReset()
-  disconnect.mockReset()
-  vi.stubGlobal("IntersectionObserver", TestIntersectionObserver)
   reducedMotion(false)
-})
-
-afterEach(() => {
-  vi.restoreAllMocks()
-  vi.unstubAllGlobals()
 })
 
 describe("landing media files", () => {
   it("finds a file of the locale's folder and refuses one that is missing", () => {
     expect(landingMedia({ file: "app-tour.webm", locale: I18N.DEFAULT_LOCALE })).toContain(`/${I18N.DEFAULT_LOCALE}/app-tour`)
-    expect(() => landingMedia({ file: "missing.webm", locale: I18N.DEFAULT_LOCALE })).toThrow(/expected string/u)
+    expect(() => landingMedia({ file: "missing.webm", locale: I18N.DEFAULT_LOCALE })).toThrow(
+      `has no media file ${I18N.DEFAULT_LOCALE}/missing.webm`,
+    )
   })
 
   it("lists every poster width and then the full size in a source set", () => {
-    const srcSet = landingPosterSrcSet({ format: "webp", locale: I18N.DEFAULT_LOCALE, name: "app-tour" })
+    const srcSet = landingPosterSrcSet({ format: LANDING_VIDEOS.POSTER_FORMAT.WEBP, locale: I18N.DEFAULT_LOCALE, name: "app-tour" })
 
     expect(srcSet.split(", ").map((candidate) => candidate.split(" ").at(-1))).toStrictEqual([
-      ...LANDING_VIDEO_POSTER_WIDTHS["app-tour"].map((width) => `${width}w`),
-      `${LANDING_VIDEO_SIZES["app-tour"].width}w`,
+      ...LANDING_VIDEOS.POSTER_WIDTHS["app-tour"].map((width) => `${width}w`),
+      `${LANDING_VIDEOS.SIZES["app-tour"].width}w`,
     ])
   })
 })
@@ -73,22 +46,20 @@ describe("play while visible", () => {
 
     const stop = playWhileVisible({ offsetSeconds: OFFSET_SECONDS, video })
 
-    expect(observe).toHaveBeenCalledExactlyOnceWith(video)
-    expect(observers.map(({ options }) => options)).toStrictEqual([{ threshold: LANDING_LOOP_VISIBLE_PERCENT / PERCENT }])
+    expect(observersOf(video).map(({ options }) => options)).toStrictEqual([{ threshold: LANDING_VIDEOS.LOOP_VISIBLE_PERCENT / PERCENT }])
 
-    intersect([{ isIntersecting: true }])
+    reportIntersection({ isIntersecting: true, target: video })
 
     expect(video.currentTime).toBe(OFFSET_SECONDS)
     expect(play).toHaveBeenCalledOnce()
 
-    intersect([{ isIntersecting: false }])
-    intersect([])
+    reportIntersection({ isIntersecting: false, target: video })
 
-    expect(pause).toHaveBeenCalledTimes(2)
+    expect(pause).toHaveBeenCalledOnce()
 
     stop()
 
-    expect(disconnect).toHaveBeenCalledOnce()
+    expect(intersectionObserver.disconnect).toHaveBeenCalledOnce()
   })
 
   it("keeps the playhead where it is once the video has played", () => {
@@ -97,7 +68,7 @@ describe("play while visible", () => {
     video.currentTime = 1
 
     playWhileVisible({ offsetSeconds: OFFSET_SECONDS, video })
-    intersect([{ isIntersecting: true }])
+    reportIntersection({ isIntersecting: true, target: video })
 
     expect(video.currentTime).toBe(1)
   })
@@ -109,9 +80,9 @@ describe("play while visible", () => {
 
     playWhileVisible({ offsetSeconds: 0, video })()
 
-    expect(observers).toStrictEqual([])
+    expect(observersOf(video)).toStrictEqual([])
     expect(play).not.toHaveBeenCalled()
-    expect(disconnect).not.toHaveBeenCalled()
+    expect(intersectionObserver.disconnect).not.toHaveBeenCalled()
   })
 })
 

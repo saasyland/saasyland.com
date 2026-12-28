@@ -1,9 +1,10 @@
-import { act, createEvent, fireEvent, screen, within } from "@testing-library/react"
+import { createEvent, fireEvent, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { afterEach, assert, describe, expect, it, vi } from "vite-plus/test"
+import { assert, describe, expect, it, vi } from "vite-plus/test"
+
+import { paintFrame, stubAnimationFrame } from "~/src/lib/testing/lib/animation-frame"
 
 import {
-  clearStoredLayouts,
   closePopover,
   columnTexts,
   gridMessages,
@@ -50,38 +51,6 @@ const dataTransfer = (): Pick<DataTransfer, "effectAllowed" | "getData" | "setDa
     types: [COLUMN_DRAG_TYPE],
   }
 }
-
-const animationFrames = new Map<number, FrameRequestCallback>()
-
-let lastFrame = 0
-
-const requestFrame = (callback: FrameRequestCallback): number => {
-  lastFrame += 1
-  animationFrames.set(lastFrame, callback)
-
-  return lastFrame
-}
-
-const cancelFrame = (id: number): void => {
-  animationFrames.delete(id)
-}
-
-const runFrame = (): void => {
-  const due = [...animationFrames.values()]
-  animationFrames.clear()
-  act(() => {
-    for (const callback of due) {
-      callback(performance.now())
-    }
-  })
-}
-
-afterEach(() => {
-  animationFrames.clear()
-  vi.restoreAllMocks()
-  vi.unstubAllGlobals()
-  clearStoredLayouts()
-})
 
 describe("data grid layout", () => {
   it("shows and hides columns from the columns menu and keeps the choice", async () => {
@@ -290,8 +259,7 @@ describe("data grid column resizing", () => {
   })
 
   it("follows a dragged edge in every frame and saves the width once, when the drag ends", () => {
-    vi.stubGlobal("requestAnimationFrame", requestFrame)
-    vi.stubGlobal("cancelAnimationFrame", cancelFrame)
+    stubAnimationFrame()
     renderGrid({ props: { id: "dragged" } })
     const resizer = screen.getByRole("slider", { name: "Resize the Team column" })
     const handle = resizer.nextElementSibling
@@ -302,7 +270,7 @@ describe("data grid column resizing", () => {
     for (const clientX of [110, 120, 130]) {
       fireEvent.mouseMove(document, { clientX: clientX - 5 })
       fireEvent.mouseMove(document, { clientX })
-      runFrame()
+      paintFrame()
 
       expect(resizer).toHaveValue(String(TEAM_WIDTH + clientX - 100))
     }
@@ -317,8 +285,7 @@ describe("data grid column resizing", () => {
   })
 
   it("saves the width once when a touch drag on a column's edge is cancelled", () => {
-    vi.stubGlobal("requestAnimationFrame", requestFrame)
-    vi.stubGlobal("cancelAnimationFrame", cancelFrame)
+    stubAnimationFrame()
     renderGrid({ props: { id: "cancelled" } })
     const resizer = screen.getByRole("slider", { name: "Resize the Team column" })
     const handle = resizer.nextElementSibling
@@ -327,7 +294,7 @@ describe("data grid column resizing", () => {
 
     fireEvent.touchStart(handle, { touches: [{ clientX: 100 }] })
     fireEvent.touchMove(document, { touches: [{ clientX: 124 }] })
-    runFrame()
+    paintFrame()
 
     expect(cookieWrites).not.toHaveBeenCalled()
 

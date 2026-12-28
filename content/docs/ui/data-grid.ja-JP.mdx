@@ -5,7 +5,7 @@ metaTitle: "データグリッド：管理画面の唯一のテーブル"
 metaDescription: "管理画面のテーブルコンポーネント。検索、列ごとの絞り込み、並べ替え、管理者ごとに保存できるレイアウト、選択、行のドラッグ移動、行の操作、CSV の書き出し。"
 ---
 
-`DataGrid`（`src/presentation/components/custom/data-grid/data-grid.tsx`）はテーブルコンポーネントです。`src/integrations/tanstack-table/table.features.ts` の機能から TanStack Table のインスタンスを作り、shadcn のテーブルプリミティブと React Aria のコントロールで描画します。ページが渡すのは列と、行またはクエリのどちらかだけです。ツールバーからページネーションのバーまで、それ以外はすべて内部にあります。部品は同じフォルダーに 1 ファイル 1 コンポーネントで置かれ、状態は `useDataGrid`（`src/hooks/use-data-grid.ts`）とそこから呼ぶフックが持ち、型は `src/integrations/tanstack-table/table.types.ts` にあります。その部品は、[TanStack Table](/docs/integrations/tanstack-table#table-context) で説明するとおり、テーブルのコンテキストからテーブルとグリッド自身の値を読み取ります。
+`DataGrid`（`src/presentation/components/custom/data-grid/data-grid.tsx`）はテーブルコンポーネントです。`src/integrations/tanstack-table/table.features.ts` の機能から TanStack Table のインスタンスを作り、shadcn のテーブルプリミティブと React Aria のコントロールで描画します。ページが渡すのは列と、行またはクエリのどちらかだけです。ツールバーからページネーションのバーまで、それ以外はすべて内部にあります。部品は同じフォルダーに 1 ファイル 1 コンポーネントで置かれ、状態は `useDataGrid`（`src/hooks/data-grid/use-data-grid.ts`）とそこから呼ぶフックが持ち、型は `src/integrations/tanstack-table/table.types.ts` にあります。その部品は、[TanStack Table](/docs/integrations/tanstack-table#table-context) で説明するとおり、テーブルのコンテキストからテーブルとグリッド自身の値を読み取ります。
 
 ```tsx title="src/routes/admin.orders.index.tsx"
 const OrdersPage = (): JSX.Element => {
@@ -60,8 +60,8 @@ const OrdersPage = (): JSX.Element => {
             export: ({ status }) => t(`pages.admin.orders.status.${status}`),
 
             filter: {
-              kind: DATA_GRID_FILTER.MULTI_SELECT,
-              options: ORDER_STATUSES.map((value) => ({ label: t(`pages.admin.orders.status.${value}`), value })),
+              kind: TABLE.FILTER.MULTI_SELECT,
+              options: ORDER.STATUSES.map((value) => ({ label: t(`pages.admin.orders.status.${value}`), value })),
             },
           },
           size: ORDER_COLUMN_SIZES.status,
@@ -100,20 +100,20 @@ const OrdersPage = (): JSX.Element => {
 `query` を指定すると、グリッドはページ分割、並べ替え、検索、絞り込みをサーバーで行います。`query` は次の引数で呼ばれます。
 
 ```ts title="src/integrations/tanstack-table/table.types.ts"
-export interface DataGridRequest {
-  readonly filters: Readonly<Record<string, unknown>>
-  readonly pageIndex: number
-  readonly pageSize: number
-  readonly search: string
-  readonly sorting: SortingState
-}
+  request: {
+    readonly filters: Readonly<Record<string, unknown>>
+    readonly pageIndex: number
+    readonly pageSize: number
+    readonly search?: string
+    readonly sorting: SortingState
+  }
 ```
 
 `filters` には、絞り込んだ各列の id とその値が入ります。ルートはサーバー関数に届く前にモジュールの Zod スキーマでリクエストを検証します。`/admin/orders` では `orderZodSchemas.getOrders.parse(request)` がそれにあたります。最初のページが届くまで、グリッドはスケルトン行を表示します。2 ページ目以降の読み込み中は前の行を薄く表示したまま残し、テーブルを処理中としてマークし、ページ送りを無効にします。クエリのエラーはルートのエラーバウンダリへ渡されます。
 
 ## レイアウト
 
-管理者がグリッドを並べ替えると、ブラウザはグリッドの `id` を名前に含む、グリッドごとに 1 つの Cookie にそれを保存します（`src/integrations/tanstack-table/table.preferences.ts`）。保存されるのは、表示するカラム、その順序、固定するカラム、幅、行の密度、ページサイズです。サーバーがこの Cookie を読むため、最初のレンダリングから保存されたレイアウトが表示され、ハイドレーションでは何も変わりません。サーバー側でページングするグリッドのルートは、`/admin/courses` と同じように `dataGridPageSize(id)` で最初のページを先読みするため、ページの読み込み後にブラウザが行をもう一度要求することはありません。検索、絞り込み、ソート、選択は保存されません。レイアウトをリセットすると既定値に戻り、Cookie は削除されます。Cookie の値が `DATA_GRID_COOKIE.MAX_VALUE_LENGTH` 文字を超えるレイアウトや、ブラウザが保存を拒否したレイアウトは、その訪問のあいだだけ保たれます。
+管理者がグリッドを並べ替えると、ブラウザはグリッドの `id` を名前に含む、グリッドごとに 1 つの Cookie にそれを保存します（`src/integrations/tanstack-table/table.preferences.ts`）。保存されるのは、表示するカラム、その順序、固定するカラム、幅、行の密度、ページサイズです。サーバーがこの Cookie を読むため、最初のレンダリングから保存されたレイアウトが表示され、ハイドレーションでは何も変わりません。サーバー側でページングするグリッドのルートは、`/admin/courses` と同じように `dataGridPageSize(id)` で最初のページを先読みするため、ページの読み込み後にブラウザが行をもう一度要求することはありません。検索、絞り込み、ソート、選択は保存されません。レイアウトをリセットすると既定値に戻り、Cookie は削除されます。Cookie の値が `TABLE.COOKIE.MAX_VALUE_LENGTH` 文字を超えるレイアウトや、ブラウザが保存を拒否したレイアウトは、その訪問のあいだだけ保たれます。
 
 - **「列」メニュー。** 非表示にできるすべての列の表示と非表示を切り替えます。
 - **列メニュー。** 各ヘッダーの ⋮ ボタンで、昇順または降順に並べ替える、並べ替えを解除する、列を左または右に固定する、固定を解除する、同じ側の中で 1 つ左または右へ移動する、非表示にする、の操作ができます。
@@ -121,13 +121,13 @@ export interface DataGridRequest {
 - **サイズ変更。** ヘッダーの端をドラッグすると幅が変わります。端は区切りでもあり、矢印キーで広げたり狭めたりでき、ダブルクリックで初期幅に戻ります。ドラッグ中は列の幅がポインターに合わせて変わり、Cookie はドラッグが終わったときに一度だけ書き込まれます。
 - **並べ替え。** ヘッダーを押すとその列で並べ替えます。Shift を押しながらだと、その列を並べ替えに追加します。最大 <RepositoryFact name="dataGridMaxSortedColumns" /> 列まで追加でき、ヘッダーに番号が付きます。
 - **密度。** ゆったりした行か詰めた行です。
-- **ページサイズ。** 1 ページあたり <RepositoryFact name="dataGridPageSizes" /> 行です。 グリッドは `DEFAULT_PAGE_SIZE` の <RepositoryFact name="defaultPageSize" /> 行から始まり、管理者が選んだサイズを記憶します。
+- **ページサイズ。** 1 ページあたり <RepositoryFact name="dataGridPageSizes" /> 行です。 グリッドは `PAGINATION.PAGE_SIZE.DEFAULT` の <RepositoryFact name="defaultPageSize" /> 行から始まり、管理者が選んだサイズを記憶します。
 
 グリッドは 1 枚のカードです。上にツールバー、次にテーブル、下にページネーションがあり、細い線で区切られています。ツールバーは 2 行で、1 行目に検索と表示の操作、その下の 2 行目に絞り込みボタンと有効なフィルターのチップが並びます。ツールバーのコントロールと絞り込みのチップはすべて同じ高さです。ヘッダーは文頭だけを大文字にし、控えめな色の帯の上に spec サイズで表示します。セルは body サイズです。最後のデータ列は残りの幅をすべて使い、アクション列は自分の幅を保ちます。グリッドのどのリストでも、ポインターの下にある選択肢は、キーボードで選んでいる選択肢と同じように強調表示されます。検索欄はツールバーの空き幅いっぱいに広がるため、プレースホルダーが途切れることはありません。列の幅より長いヘッダーは単語と単語の間で 2 行目に折り返し、単語の途中で改行されることはありません。各列の初期幅は、どのロケールでも中身が収まり、並べ替えの矢印と列メニューを含めてヘッダーが 2 行以内に収まる幅になっており、管理画面のどのグリッドでもヘッダーのラベルがセルからはみ出すか 3 行目が必要になると `e2e/specs/text-layout.spec.ts` が失敗します。グリッドの幅が 64rem 未満のときは、「列」「CSVを書き出す」「レイアウトをリセット」をアイコンだけで表示し、検索欄の幅を確保します。
 
 行がグリッド内でスクロールしてもヘッダー行は表示されたままで、グリッドが横にスクロールしても固定した列は表示されたままです。ただし、固定した列がほかの列に <RepositoryFact name="dataGridMinScrollWidth" /> ピクセル以上を残せる場合に限ります。スマートフォンのように幅が足りないグリッドではすべての列がスクロールするため、固定した列がほかの列を覆うことはありません。固定するかどうかは、`DataGridTable` が自分の列幅からテーブルの隣に書くコンテナクエリ（`src/integrations/tanstack-table/table.pinning.ts` の `pinningMinWidth`）が決めるため、サーバーの HTML の時点で列はハイドレーション後と同じ位置にあります。また、スマートフォンで管理画面のグリッドがスクロールする列に残す幅がこれより狭いと `e2e/specs/text-layout.spec.ts` が失敗します。見えていない列がある側と、ほかの列が下を通り過ぎ始めた固定列の端に影が付き、グリッドがスクロールできることを示します（`globals.css` の `.grid-scroller`）。
 
-行アクションの列は幅 <RepositoryFact name="dataGridActionsSize" /> ピクセルで、⋯ ボタンを 1 つだけ持ちます。このボタン `RowMenu`（`src/presentation/components/custom/data-grid/row-menu.tsx`）は、行のアクションをメニューとして開きます。日常的な操作が先に並び、区切り線の後に破壊的な操作が続きます。破壊的な操作はアラートダイアログで確認を求めます。管理画面のすべてのグリッドと、カリキュラムのように並び順を変更できるすべてのリストは、行の末尾をこのボタンで終え、アイコンを並べることはありません。この列には列メニューがありません。並べ替え、非表示、移動、サイズ変更はできず、CSV にも含まれず、常に右端の最後の列になります。操作もほかと同じ 1 つの列です。`<entity>-columns.tsx` の最後の列で、`id` は `ACTIONS_COLUMN_ID`、セルは `cell: ({ row }) => <UserActions user={row.original} />` です。ヘッダーと幅はグリッドが付け、列を右に固定し、メニューと CSV からは除きます。
+行アクションの列は幅 <RepositoryFact name="dataGridActionsSize" /> ピクセルで、⋯ ボタンを 1 つだけ持ちます。このボタン `RowMenu`（`src/presentation/components/custom/data-grid/row-menu.tsx`）は、行のアクションをメニューとして開きます。日常的な操作が先に並び、区切り線の後に破壊的な操作が続きます。破壊的な操作はアラートダイアログで確認を求めます。管理画面のすべてのグリッドと、カリキュラムのように並び順を変更できるすべてのリストは、行の末尾をこのボタンで終え、アイコンを並べることはありません。この列には列メニューがありません。並べ替え、非表示、移動、サイズ変更はできず、CSV にも含まれず、常に右端の最後の列になります。操作もほかと同じ 1 つの列です。`<entity>-columns.tsx` の最後の列で、`id` は `TABLE.ACTIONS_COLUMN_ID`、セルは `cell: ({ row }) => <UserActions user={row.original} />` です。ヘッダーと幅はグリッドが付け、列を右に固定し、メニューと CSV からは除きます。
 
 ## 行の並び順 [#row-order]
 
@@ -159,7 +159,7 @@ export interface DataGridRequest {
 
 ## テスト
 
-`src/presentation/components/custom/data-grid/__test__/` は、メモリ上のグリッド（`data-grid.component.test.tsx`）、絞り込み（`data-grid-filter.component.test.tsx`）、レイアウト（`data-grid-layout.component.test.tsx`）、サーバーモード（`data-grid-query.component.test.tsx`）を、行の並び順も含めてカバーします。`e2e/specs/admin-orders.spec.ts` はブラウザで `/admin/orders` のグリッドを使い、`e2e/specs/course-catalogue.spec.ts` は `/admin/courses` でコースの並び順を変更し、選択して削除します。
+`src/presentation/components/custom/data-grid/__test__/` は、メモリ上のグリッド（`data-grid.component.test.tsx`）、絞り込み（`data-grid-filter.component.test.tsx`）、レイアウト（`data-grid-layout.component.test.tsx`）、スケルトン（`data-grid-pending.component.test.tsx`）、サーバーモード（`data-grid-query.component.test.tsx`）を、行の並び順も含めてカバーします。`e2e/specs/admin-orders.spec.ts` はブラウザで `/admin/orders` のグリッドを使い、`e2e/specs/course-catalogue.spec.ts` は `/admin/courses` でコースの並び順を変更し、選択して削除します。
 
 ## 関連ページ
 

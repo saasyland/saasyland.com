@@ -5,14 +5,14 @@ import { signUpAndVerify } from "~/src/integrations/better-auth/__test__/fixture
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { MILLISECONDS_PER_DAY, MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
-import { SESSION_LIFETIME } from "~/src/modules/session/session.constants"
+import { TIME } from "~/src/modules/_core/constants/time"
+import { SESSION } from "~/src/modules/session/session.constants"
 import { session } from "~/src/modules/session/session.schema"
 
 import { present } from "~/src/lib/testing/lib/present"
 
-const ABSOLUTE_MS = SESSION_LIFETIME.ABSOLUTE_SECONDS * MILLISECONDS_PER_SECOND
-const IDLE_MS = SESSION_LIFETIME.IDLE_SECONDS * MILLISECONDS_PER_SECOND
+const ABSOLUTE_MS = SESSION.LIFETIME.ABSOLUTE_SECONDS * TIME.MILLISECONDS_PER_SECOND
+const IDLE_MS = SESSION.LIFETIME.IDLE_SECONDS * TIME.MILLISECONDS_PER_SECOND
 
 const storedSession = async (userId: string) => {
   const [row] = await db
@@ -30,7 +30,7 @@ const signedInSince = async (createdAgoMs: number) => {
   const now = Date.now()
   await db
     .update(session)
-    .set({ createdAt: new Date(now - createdAgoMs), expiresAt: new Date(now + MILLISECONDS_PER_DAY) })
+    .set({ createdAt: new Date(now - createdAgoMs), expiresAt: new Date(now + TIME.MILLISECONDS_PER_DAY) })
     .where(eq(session.userId, signedIn.userId))
 
   return signedIn
@@ -46,7 +46,7 @@ describe("session lifetime", () => {
   })
 
   it("extends a session in use no further than its absolute lifetime", async () => {
-    const { headers, userId } = await signedInSince(ABSOLUTE_MS - MILLISECONDS_PER_DAY)
+    const { headers, userId } = await signedInSince(ABSOLUTE_MS - TIME.MILLISECONDS_PER_DAY)
 
     await expect(readSession(headers)).resolves.toMatchObject({ user: { id: userId } })
 
@@ -56,7 +56,7 @@ describe("session lifetime", () => {
   })
 
   it("ends a session past its absolute lifetime at its next refresh, however recently it was used", async () => {
-    const { headers, userId } = await signedInSince(ABSOLUTE_MS + MILLISECONDS_PER_DAY)
+    const { headers, userId } = await signedInSince(ABSOLUTE_MS + TIME.MILLISECONDS_PER_DAY)
 
     await readSession(headers)
 

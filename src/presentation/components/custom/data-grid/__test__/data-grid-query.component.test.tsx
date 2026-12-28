@@ -1,13 +1,14 @@
 import { queryOptions } from "@tanstack/react-query"
 import { act, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.constants"
-import type { DataGridPage, DataGridRequest } from "~/src/integrations/tanstack-table/table.types"
+import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
+import type { Table } from "~/src/integrations/tanstack-table/table.types"
 import { matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
+import { PAGINATION } from "~/src/modules/_core/constants/pagination"
+import type { Testing } from "~/src/modules/_core/types/testing"
 
 import { downloadFile } from "~/src/lib/files/download"
 import { controlTimers, passTime } from "~/src/lib/testing/lib/clock"
@@ -16,45 +17,39 @@ import { present } from "~/src/lib/testing/lib/present"
 
 import {
   PEOPLE,
-  type Person,
   SEARCH,
   bodyRows,
-  clearStoredLayouts,
   closePopover,
   columnTexts,
   gridMessages,
   gridQueryClient,
   renderGrid,
 } from "~/src/presentation/components/custom/data-grid/__test__/fixtures/data-grid"
-import type { DataGridProps } from "~/src/presentation/components/custom/data-grid/data-grid"
 
 vi.mock(import("~/src/lib/files/download"), { spy: true })
 
 const { filters, pagination, toolbar } = gridMessages
 
-type FetchPage = (request: DataGridRequest) => Promise<DataGridPage<Person>>
+type FetchPage = (request: Table["request"]) => Promise<Table<Testing["gridRow"]>["page"]>
 
-const FIRST_REQUEST: DataGridRequest = { filters: {}, pageIndex: 0, pageSize: 10, search: "", sorting: [] }
+const FIRST_REQUEST: Table["request"] = { filters: {}, pageIndex: 0, pageSize: 10, sorting: [] }
 
 const renderServerGrid = (fetchPage: FetchPage) =>
   renderGrid({
     props: {
       ...SEARCH,
       data: [],
-      query: (request) => queryOptions<DataGridPage<Person>>({ queryFn: () => fetchPage(request), queryKey: ["people", request] }),
+
+      query: (request) =>
+        queryOptions<Table<Testing["gridRow"]>["page"]>({ queryFn: () => fetchPage(request), queryKey: ["people", request] }),
     },
   })
 
-const servedPage = ({ rows, total }: { readonly rows: Person[]; readonly total: number }): FetchPage =>
+const servedPage = ({ rows, total }: { readonly rows: Testing["gridRow"][]; readonly total: number }): FetchPage =>
   vi.fn<FetchPage>().mockResolvedValue({ rows, total })
 
 beforeEach(() => {
   vi.mocked(downloadFile).mockReset().mockReturnValue()
-})
-
-afterEach(() => {
-  clearStoredLayouts()
-  vi.restoreAllMocks()
 })
 
 describe("data grid on the server", () => {
@@ -88,7 +83,7 @@ describe("data grid on the server", () => {
   it("shows the last page that is left once the rows of the open page are gone", async () => {
     const user = userEvent.setup()
     const everyone = Array.from({ length: 11 }, (_, index) => Object.assign(structuredClone(present(PEOPLE[0])), { id: String(index) }))
-    const stored = vi.fn<() => Person[]>().mockReturnValue(everyone)
+    const stored = vi.fn<() => Testing["gridRow"][]>().mockReturnValue(everyone)
     const { queryClient } = renderServerGrid(({ pageIndex, pageSize }) =>
       Promise.resolve({ rows: stored().slice(pageIndex * pageSize, (pageIndex + 1) * pageSize), total: stored().length }),
     )
@@ -110,7 +105,7 @@ describe("data grid on the server", () => {
     await screen.findByText("Ada")
 
     await fill({ field: screen.getByRole("searchbox", { name: SEARCH.search }), text: "  ada ", user })
-    await passTime(DATA_GRID_TYPING_DELAY_MS)
+    await passTime(TABLE.TYPING_DELAY_MS)
 
     await waitFor(() => {
       expect(fetchPage).toHaveBeenLastCalledWith({ ...FIRST_REQUEST, search: "ada" })
@@ -137,8 +132,8 @@ describe("data grid on the server", () => {
 
   it("shows skeleton rows until the first page arrives, then keeps the old page dimmed while the next one loads", async () => {
     const user = userEvent.setup()
-    const first = Promise.withResolvers<DataGridPage<Person>>()
-    const second = Promise.withResolvers<DataGridPage<Person>>()
+    const first = Promise.withResolvers<Table<Testing["gridRow"]>["page"]>()
+    const second = Promise.withResolvers<Table<Testing["gridRow"]>["page"]>()
     const fetchPage = vi.fn<FetchPage>().mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise)
     const { container } = renderServerGrid(fetchPage)
 
@@ -168,7 +163,7 @@ describe("data grid on the server", () => {
 describe("the export of a data grid on the server", () => {
   it("exports every page the filters match, not only the one on screen", async () => {
     const user = userEvent.setup()
-    const everyone: Person[] = Array.from({ length: MAX_PAGE_SIZE + 2 }, (_, index) => ({
+    const everyone: Testing["gridRow"][] = Array.from({ length: PAGINATION.PAGE_SIZE.MAX + 2 }, (_, index) => ({
       age: 30,
       id: `p${index}`,
       joined: new Date("2026-11-01T00:00:00.000Z"),
@@ -191,8 +186,8 @@ describe("the export of a data grid on the server", () => {
       expect(downloadFile).toHaveBeenCalledOnce()
     })
 
-    expect(fetchPage).toHaveBeenCalledWith({ ...FIRST_REQUEST, pageSize: MAX_PAGE_SIZE })
-    expect(fetchPage).toHaveBeenCalledWith({ ...FIRST_REQUEST, pageIndex: 1, pageSize: MAX_PAGE_SIZE })
+    expect(fetchPage).toHaveBeenCalledWith({ ...FIRST_REQUEST, pageSize: PAGINATION.PAGE_SIZE.MAX })
+    expect(fetchPage).toHaveBeenCalledWith({ ...FIRST_REQUEST, pageIndex: 1, pageSize: PAGINATION.PAGE_SIZE.MAX })
     expect(vi.mocked(downloadFile).mock.calls[0]?.[0].content.trim().split("\r\n")).toHaveLength(everyone.length + 1)
   })
 
@@ -218,19 +213,26 @@ describe("the export of a data grid on the server", () => {
   })
 })
 
-type Reorder = NonNullable<DataGridProps<Person>["onReorder"]>
-
 const [ada, grace, alan] = PEOPLE
 
-const copies = (people: readonly (Person | undefined)[]): Person[] => people.flatMap((person) => (person ? [{ ...person }] : []))
+const copies = (people: readonly (Testing["gridRow"] | undefined)[]): Testing["gridRow"][] =>
+  people.flatMap((person) => (person ? [{ ...person }] : []))
 
-const renderOrderedGrid = ({ fetchPage, onReorder }: { readonly fetchPage: FetchPage; readonly onReorder: Reorder }) => {
+const renderOrderedGrid = ({
+  fetchPage,
+  onReorder,
+}: {
+  readonly fetchPage: FetchPage
+  readonly onReorder: NonNullable<Table<Testing["gridRow"]>["options"]["onReorder"]>
+}) => {
   const queryClient = gridQueryClient()
   renderGrid({
     props: {
       data: [],
       onReorder,
-      query: (request) => queryOptions<DataGridPage<Person>>({ queryFn: () => fetchPage(request), queryKey: ["people", request] }),
+
+      query: (request) =>
+        queryOptions<Table<Testing["gridRow"]>["page"]>({ queryFn: () => fetchPage(request), queryKey: ["people", request] }),
     },
     queryClient,
   })
@@ -246,8 +248,8 @@ describe("data grid order on the server", () => {
   it("saves how many places a row moved and keeps showing its new place until the saved order arrives", async () => {
     const user = userEvent.setup()
     const saved = Promise.withResolvers<undefined>()
-    const fetchPage = vi.fn<FetchPage>().mockImplementation(() => Promise.resolve({ rows: copies(PEOPLE), total: 13 }))
-    const onReorder = vi.fn<Reorder>().mockReturnValue(saved.promise)
+    const fetchPage = vi.fn<FetchPage>(() => Promise.resolve({ rows: copies(PEOPLE), total: 13 }))
+    const onReorder = vi.fn<NonNullable<Table<Testing["gridRow"]>["options"]["onReorder"]>>().mockReturnValue(saved.promise)
     const queryClient = renderOrderedGrid({ fetchPage, onReorder })
     await screen.findByText("Ada")
     await user.click(screen.getByRole("button", { name: pagination.next }))
@@ -264,7 +266,7 @@ describe("data grid order on the server", () => {
 
     expect(columnTexts("Name")).toStrictEqual(["Grace", "Ada", "Alan"])
 
-    fetchPage.mockImplementation(() => Promise.resolve({ rows: copies([grace, alan, ada]), total: 13 }))
+    fetchPage.mockResolvedValue({ rows: copies([grace, alan, ada]), total: 13 })
     await refetch(queryClient)
     await act(async () => {
       saved.resolve(undefined)
@@ -281,7 +283,7 @@ describe("data grid order on the server", () => {
     const saved = Promise.withResolvers<undefined>()
     const pages = [[grace, alan, ada], PEOPLE]
     const fetchPage = vi.fn<FetchPage>(({ pageIndex }) => Promise.resolve({ rows: copies(present(pages[pageIndex])), total: 13 }))
-    const onReorder = vi.fn<Reorder>().mockReturnValue(saved.promise)
+    const onReorder = vi.fn<NonNullable<Table<Testing["gridRow"]>["options"]["onReorder"]>>().mockReturnValue(saved.promise)
     renderOrderedGrid({ fetchPage, onReorder })
     await screen.findByText("Ada")
     await user.click(screen.getByRole("button", { name: pagination.next }))

@@ -72,9 +72,9 @@
     "created": "Utworzono produkt {product} w Polarze",
     "saved": "Zapisano produkt {product} w Polarze",
     "validations": {
-      "nameTooShort": "Minimalna liczba znaków: {min, number}.",
+      "nameTooShort": "Minimalna liczba znaków: {nameMinLength, number}.",
       "descriptionRequired": "Opisz produkt dla kupujących.",
-      "priceTooLow": "Podaj cenę co najmniej {min}."
+      "priceTooLow": "Podaj cenę co najmniej {minimumPrice}."
     }
   },
   "archive": {

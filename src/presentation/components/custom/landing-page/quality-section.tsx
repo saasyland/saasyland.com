@@ -3,12 +3,12 @@ import type { JSX } from "react"
 import { ArrowRight, Check } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
+import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
+import { TERMINAL } from "~/src/modules/_core/constants/terminal"
+import type { Terminal } from "~/src/modules/_core/types/terminal"
 
-import { useSectionLink } from "~/src/hooks/use-section-link"
-
-import { TERMINAL_LINE_KIND, type TerminalLine } from "~/src/data/landing"
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { useSectionLink } from "~/src/hooks/site/use-section-link"
 
 import { docsPageLink } from "~/src/lib/docs/docs-link"
 
@@ -21,17 +21,17 @@ import { ROUTES } from "~/src/routes"
 
 const SPEC_KEYS = ["vitest", "playwright", "typescript"] as const
 
-const TERMINAL_LINES: readonly TerminalLine[] = [
-  { kind: TERMINAL_LINE_KIND.COMMAND, text: REPOSITORY_FACTS.coverageCommand },
+const TERMINAL_LINES: readonly Terminal["line"][] = [
+  { kind: TERMINAL.LINE_KIND.COMMAND, text: REPOSITORY_FACTS.coverageCommand },
   {
-    kind: TERMINAL_LINE_KIND.OUTPUT,
+    kind: TERMINAL.LINE_KIND.OUTPUT,
     text: `Test Files  ${REPOSITORY_FACTS.testFiles} passed (${REPOSITORY_FACTS.testFiles})`,
   },
-  { kind: TERMINAL_LINE_KIND.BLANK, text: "" },
-  { kind: TERMINAL_LINE_KIND.PASS, text: "% Stmts     100" },
-  { kind: TERMINAL_LINE_KIND.PASS, text: "% Branch    100" },
-  { kind: TERMINAL_LINE_KIND.PASS, text: "% Funcs     100" },
-  { kind: TERMINAL_LINE_KIND.PASS, text: "% Lines     100" },
+  { kind: TERMINAL.LINE_KIND.BLANK, text: "" },
+  { kind: TERMINAL.LINE_KIND.PASS, text: "% Stmts     100" },
+  { kind: TERMINAL.LINE_KIND.PASS, text: "% Branch    100" },
+  { kind: TERMINAL.LINE_KIND.PASS, text: "% Funcs     100" },
+  { kind: TERMINAL.LINE_KIND.PASS, text: "% Lines     100" },
 ]
 
 const TERMINAL_IMAGE_SIZES =
@@ -39,10 +39,10 @@ const TERMINAL_IMAGE_SIZES =
 
 export const QualitySection = (): JSX.Element => {
   const t = useTranslations("pages.landing.quality")
-  const pricing = useSectionLink({ hash: MARKETING_SECTION_IDS.PRICING, to: ROUTES.HOME })
+  const pricing = useSectionLink({ hash: ELEMENT_IDS.MARKETING_SECTION.PRICING, to: ROUTES.HOME })
 
   return (
-    <section className="relative border-t border-border" id={MARKETING_SECTION_IDS.QUALITY}>
+    <section className="relative border-t border-border" id={ELEMENT_IDS.MARKETING_SECTION.QUALITY}>
       <div className="mx-auto grid w-full max-w-site gap-x-16 gap-y-14 px-6 py-section md:px-10 md:py-32 lg:grid-cols-[1fr_1.05fr] lg:items-start">
         <Reveal variant="heading">
           <h2 className="max-w-[14ch] text-headline-peak text-balance text-foreground">{t("title")}</h2>
@@ -97,7 +97,7 @@ export const QualitySection = (): JSX.Element => {
             <div className="sr-only motion-reduce:not-sr-only max-sm:not-sr-only">
               <pre className="p-5 font-mono text-spec leading-[1.9] wrap-break-word whitespace-pre-wrap md:p-7">
                 {TERMINAL_LINES.map((line) => (
-                  <TerminalRow {...line} key={line.text === "" ? line.kind : line.text} />
+                  <TerminalRow {...line} key={`${line.kind}:${line.text}`} />
                 ))}
               </pre>
             </div>

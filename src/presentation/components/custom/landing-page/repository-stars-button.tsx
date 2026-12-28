@@ -5,7 +5,7 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/integrations/tailwindcss/tailwindcss.utils"
 
-import { AnchorButton } from "~/src/presentation/components/shadcn/button/anchor-button"
+import { AnchorButton } from "~/src/presentation/components/shadcn/button"
 
 import { StarCount } from "~/src/presentation/components/custom/landing-page/star-count"
 

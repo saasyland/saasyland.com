@@ -3,14 +3,15 @@ import { mkdirSync, readFileSync, symlinkSync } from "node:fs"
 import { dirname, join } from "node:path"
 import process from "node:process"
 import { describe, expect, it } from "vite-plus/test"
-import * as zod from "zod"
+
+import { FUMADOCS } from "~/src/integrations/fumadocs/fumadocs.constants"
+
+import { CHECKS } from "~/src/modules/_core/constants/checks"
+import { PROGRAMS } from "~/src/modules/_core/constants/programs"
+import type { Checks } from "~/src/modules/_core/types/checks"
+import { checksZodSchemas } from "~/src/modules/_core/zod/checks"
 
 import {
-  LINKS_ONLY_PREFIXES,
-  PASSED,
-  PATH_CONTEXT,
-  REFERENCE_KIND,
-  type Repository,
   checkDocsReferences,
   docsReferenceProblems,
   gitIgnored,
@@ -29,7 +30,7 @@ import {
   wordsOf,
 } from "~/src/lib/checks/check-docs-references"
 import { codeBlocksOf, trackedFiles } from "~/src/lib/checks/docs-checks"
-import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, systemExecutable } from "~/src/lib/programs/executables"
+import { systemExecutable } from "~/src/lib/programs/executables"
 import { createTrackedDirectory } from "~/src/lib/testing/lib/content-directory"
 import { captureProgramOutput } from "~/src/lib/testing/lib/program-output"
 
@@ -38,11 +39,11 @@ import { APP_GITHUB_OWNER, APP_GITHUB_URL } from "~/src/presentation/branding"
 const ROOT = process.cwd()
 const SCRIPT = "src/lib/checks/check-docs-references.ts"
 const PAGE = "content/docs/guides/probe.en-US.mdx"
-const POST = `${LINKS_ONLY_PREFIXES[0] ?? ""}probe.en-US.mdx`
+const POST = `${FUMADOCS.BLOG.DIRECTORY}/probe.en-US.mdx`
 const NESTED_README = "remotion/README.md"
 const FENCE = "```"
 
-const REPOSITORY: Repository = repositoryOf({
+const REPOSITORY: Checks["repository"] = repositoryOf({
   files: [
     ".github/workflows/ci.yml",
     ".gitignore",
@@ -52,7 +53,7 @@ const REPOSITORY: Repository = repositoryOf({
     "package.json",
     "remotion/src/theme.ts",
     "src/lib/checks/check-content.ts",
-    "src/integrations/use-intl/i18n.config.ts",
+    "src/integrations/use-intl/i18n.constants.ts",
     "src/lib/seo/seo.ts",
     "src/presentation/components/custom/admin/admin-users-pending.tsx",
     "src/routes/admin.analytics.tsx",
@@ -68,16 +69,16 @@ const problemsOf = ({ file = PAGE, source }: { readonly file?: string; readonly 
 const namesOf = ({ file = PAGE, source }: { readonly file?: string; readonly source: string }): string[] =>
   referencesOf({ file, source }).map(({ kind, name }) => `${kind} ${name}`)
 
-const { scripts } = zod.object({ scripts: zod.record(zod.string(), zod.string()) }).parse(JSON.parse(readFileSync("package.json", "utf8")))
+const { scripts } = checksZodSchemas.packageManifest.parse(JSON.parse(readFileSync("package.json", "utf8")))
 
-describe("referencesOf", () => {
+describe(referencesOf, () => {
   it("reads the paths, scripts and constants of inline code, with each one's line", () => {
     expect(
       referencesOf({ file: PAGE, source: "Intro\n\nSee `src/lib/seo/seo.ts`, `bun run check` and `PAGE_HTML_MAX_KILOBYTES`." }),
     ).toStrictEqual([
-      { context: PATH_CONTEXT.TEXT, kind: REFERENCE_KIND.PATH, line: 3, name: "src/lib/seo/seo.ts" },
-      { context: PATH_CONTEXT.TEXT, kind: REFERENCE_KIND.SCRIPT, line: 3, name: "check" },
-      { context: PATH_CONTEXT.TEXT, kind: REFERENCE_KIND.CONSTANT, line: 3, name: "PAGE_HTML_MAX_KILOBYTES" },
+      { context: CHECKS.PATH_CONTEXT.TEXT, kind: CHECKS.REFERENCE_KIND.PATH, line: 3, name: "src/lib/seo/seo.ts" },
+      { context: CHECKS.PATH_CONTEXT.TEXT, kind: CHECKS.REFERENCE_KIND.SCRIPT, line: 3, name: "check" },
+      { context: CHECKS.PATH_CONTEXT.TEXT, kind: CHECKS.REFERENCE_KIND.CONSTANT, line: 3, name: "PAGE_HTML_MAX_KILOBYTES" },
     ])
   })
 
@@ -174,7 +175,7 @@ describe("referencesOf", () => {
   })
 })
 
-describe("referenceProblems", () => {
+describe(referenceProblems, () => {
   it("names the file, line, kind and name of every reference the repository does not have", () => {
     expect(problemsOf({ source: "`src/lib/old.ts`\n`bun run gone` `GONE_NAME`" })).toStrictEqual([
       `${PAGE}:1 names the path src/lib/old.ts, which the repository does not have`,
@@ -187,7 +188,7 @@ describe("referenceProblems", () => {
     expect(
       problemsOf({
         source:
-          "`src/lib/seo/seo.ts` `src/lib` `content/docs/guides/add-a-module` `src/integrations/use-intl/i18n.config` `custom/admin/admin-users-pending.tsx`",
+          "`src/lib/seo/seo.ts` `src/lib` `content/docs/guides/add-a-module` `src/integrations/use-intl/i18n.constants` `custom/admin/admin-users-pending.tsx`",
       }),
     ).toStrictEqual([])
   })
@@ -256,19 +257,19 @@ describe("referenceProblems", () => {
   })
 })
 
-describe("isMissing", () => {
+describe(isMissing, () => {
   it("judges a reference by its kind", () => {
     expect(
       isMissing({
         file: PAGE,
-        reference: { context: PATH_CONTEXT.LINK, kind: REFERENCE_KIND.PATH, line: 1, name: ".gitignore" },
+        reference: { context: CHECKS.PATH_CONTEXT.LINK, kind: CHECKS.REFERENCE_KIND.PATH, line: 1, name: ".gitignore" },
         repository: REPOSITORY,
       }),
     ).toBe(false)
     expect(
       isMissing({
         file: PAGE,
-        reference: { context: PATH_CONTEXT.LINK, kind: REFERENCE_KIND.PATH, line: 1, name: "LICENSE" },
+        reference: { context: CHECKS.PATH_CONTEXT.LINK, kind: CHECKS.REFERENCE_KIND.PATH, line: 1, name: "LICENSE" },
         repository: REPOSITORY,
       }),
     ).toBe(true)
@@ -298,7 +299,7 @@ describe("ignore probes", () => {
   })
 })
 
-describe("docsReferenceProblems", () => {
+describe(docsReferenceProblems, () => {
   it("reads the tracked prose of a repository against its tracked files, scripts, code and own packages", () => {
     const root = createTrackedDirectory(
       Object.fromEntries([
@@ -328,7 +329,7 @@ describe("docsReferenceProblems", () => {
     })
     mkdirSync(dirname(join(root, link)), { recursive: true })
     symlinkSync("../../.agents/skills/fix-bug", join(root, link))
-    spawnSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), ["add", "--all"], { cwd: root })
+    spawnSync(systemExecutable({ name: PROGRAMS.SYSTEM.GIT }), ["add", "--all"], { cwd: root })
 
     expect(trackedFiles(root)).toContain(link)
     expect(docsReferenceProblems(root)).toStrictEqual([])
@@ -342,7 +343,7 @@ describe("docsReferenceProblems", () => {
     )
 
     expect(output.stderr()).toBe(`${PAGE}:1 names the path src/lib/old.ts, which the repository does not have\n`)
-    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+    expect(output.exitCode()).toBe(PROGRAMS.EXIT_CODE.FAILURE)
   })
 
   it("prints that it passed, as the check of a repository", () => {
@@ -356,7 +357,7 @@ describe("docsReferenceProblems", () => {
       }),
     )
 
-    expect(output.stdout()).toBe(`${PASSED}\n`)
+    expect(output.stdout()).toBe(`${CHECKS.PASSED.DOCS_REFERENCES}\n`)
     expect(output.exitCode()).toBeUndefined()
   })
 
@@ -365,7 +366,7 @@ describe("docsReferenceProblems", () => {
   })
 })
 
-describe("repository", () => {
+describe("the documents of the repository", () => {
   const files = trackedFiles(ROOT)
 
   it("lists the files Git tracks, their top-level folders and the prose it checks", () => {

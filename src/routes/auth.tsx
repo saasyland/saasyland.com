@@ -2,15 +2,15 @@ import type { JSX } from "react"
 
 import { Link, Outlet, createFileRoute, useMatch } from "@tanstack/react-router"
 import { ArrowLeft } from "lucide-react"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
-import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
-import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { LANDING } from "~/src/modules/_core/constants/landing"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
-import { AUTH_COST_PER_USER } from "~/src/data/marketing"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { AuthPending } from "~/src/presentation/components/custom/auth/auth-pending"
 import { Wordmark } from "~/src/presentation/components/custom/navigation/wordmark"
@@ -20,14 +20,16 @@ import { ROUTES } from "~/src/routes"
 
 const AuthLayout = (): JSX.Element => {
   const t = useTranslations()
-  const format = useFormatter()
+  const format = useFormat()
 
   const signUp = useMatch({ from: ROUTES.AUTH.SIGN_UP, shouldThrow: false })
   const verifyEmail = useMatch({ from: ROUTES.AUTH.VERIFY_EMAIL, shouldThrow: false })
 
   const assurances = [
     t("auth.gate.repository-facts.coverage", { coverageThreshold: REPOSITORY_FACTS.coverageThreshold }),
-    t("auth.gate.assurances.pricing", { authCost: format.number(AUTH_COST_PER_USER, CURRENCY_FORMAT) }),
+    t("auth.gate.assurances.pricing", {
+      authCost: format.currency({ amount: LANDING.AUTH_COST_PER_USER, format: I18N.FORMATS.number.price }),
+    }),
     t("auth.gate.assurances.ownership"),
   ]
 
@@ -83,20 +85,19 @@ const AuthLayout = (): JSX.Element => {
   )
 }
 
-const NAMESPACES = [
-  "auth.errors",
-  "auth.form",
-  "auth.gate",
-  "auth.gate.repository-facts",
-  "auth.layout",
-  "auth.oauth",
-  "auth.security",
-  "auth.validations",
-] as const
-
 export const Route = createFileRoute("/auth")({
   component: AuthLayout,
-  loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
   pendingComponent: AuthPending,
-  staticData: { namespaces: NAMESPACES },
+  staticData: {
+    sharedNamespaces: [
+      NAMESPACES.AUTH.ERRORS,
+      NAMESPACES.AUTH.FORM,
+      NAMESPACES.AUTH.GATE.INDEX,
+      NAMESPACES.AUTH.GATE.REPOSITORY_FACTS,
+      NAMESPACES.AUTH.LAYOUT,
+      NAMESPACES.AUTH.OAUTH,
+      NAMESPACES.AUTH.SECURITY,
+      NAMESPACES.AUTH.VALIDATIONS,
+    ],
+  },
 })

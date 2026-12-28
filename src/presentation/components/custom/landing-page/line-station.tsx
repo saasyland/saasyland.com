@@ -1,12 +1,14 @@
 import type { JSX } from "react"
 
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
-import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
+import { CLI } from "~/src/modules/_core/constants/cli"
+import { LANDING } from "~/src/modules/_core/constants/landing"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
-import { CLI_GENERATION_VALUES } from "~/src/data/cli"
-import { AUTH_COST_PER_USER, type LINE_STATIONS } from "~/src/data/marketing"
+import { useFormat } from "~/src/hooks/intl/use-format"
 
 import { HighlightContent } from "~/src/presentation/components/custom/highlight/highlight-content"
 import { HighlightItem } from "~/src/presentation/components/custom/highlight/highlight-item"
@@ -15,9 +17,9 @@ import { ConceptLoop } from "~/src/presentation/components/custom/landing-page/c
 const STATION_IMAGE_SIZES =
   "(min-width: 80rem) calc((80rem - 5rem - 3px) / 2 - 5rem), (min-width: 64rem) calc((100vw - 5rem - 3px) / 2 - 5rem), (min-width: 48rem) calc(100vw - 10rem - 2px), calc(100vw - 6.5rem - 2px)"
 
-export const LineStation = ({ station }: { readonly station: (typeof LINE_STATIONS)[number] }): JSX.Element => {
+export const LineStation = ({ station }: { readonly station: (typeof LANDING.LINE_STATIONS)[number] }): JSX.Element => {
   const t = useTranslations("pages.landing.line")
-  const format = useFormatter()
+  const format = useFormat()
   const { id, loop, offsetSeconds } = station
 
   return (
@@ -27,14 +29,14 @@ export const LineStation = ({ station }: { readonly station: (typeof LINE_STATIO
           {t(`repository-facts.stations.${id}.title`, REPOSITORY_FACTS)}
         </h3>
         <p className="mt-4 max-w-[44ch] text-body text-pretty text-muted-foreground transition-colors duration-400 ease-exp group-hover:text-foreground">
-          {t(`stations.${id}.body`, { ...REPOSITORY_FACTS, ...CLI_GENERATION_VALUES })}
+          {t(`stations.${id}.body`, { ...REPOSITORY_FACTS, ...CLI.GENERATION_VALUES })}
         </p>
         <p className="mt-auto flex items-center gap-2.5 pt-8">
           <span aria-hidden className="size-1.25 shrink-0 rounded-full bg-ring" />
           <span className="text-spec text-foreground">
             {t(`repository-facts.stations.${id}.spec`, {
               ...REPOSITORY_FACTS,
-              authCost: format.number(AUTH_COST_PER_USER, CURRENCY_FORMAT),
+              authCost: format.currency({ amount: LANDING.AUTH_COST_PER_USER, format: I18N.FORMATS.number.price }),
             })}
           </span>
         </p>

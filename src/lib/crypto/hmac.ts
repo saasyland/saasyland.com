@@ -12,6 +12,18 @@ interface Signed extends Purpose {
   readonly message: string
 }
 
+const deriveKey = async ({ info, secret }: Purpose): Promise<CryptoKey> => {
+  const material = await crypto.subtle.importKey("raw", encoder.encode(secret), "HKDF", false, ["deriveKey"])
+
+  return crypto.subtle.deriveKey(
+    { hash: "SHA-256", info: encoder.encode(info), name: "HKDF", salt: new Uint8Array() },
+    material,
+    { hash: "SHA-256", name: "HMAC" },
+    false,
+    ["sign", "verify"],
+  )
+}
+
 const purposeKey = ({ info, secret }: Purpose): Promise<CryptoKey> => {
   const id = JSON.stringify([info, secret])
 
@@ -20,17 +32,7 @@ const purposeKey = ({ info, secret }: Purpose): Promise<CryptoKey> => {
     return existing
   }
 
-  const key = crypto.subtle
-    .importKey("raw", encoder.encode(secret), "HKDF", false, ["deriveKey"])
-    .then((material) =>
-      crypto.subtle.deriveKey(
-        { hash: "SHA-256", info: encoder.encode(info), name: "HKDF", salt: new Uint8Array() },
-        material,
-        { hash: "SHA-256", name: "HMAC" },
-        false,
-        ["sign", "verify"],
-      ),
-    )
+  const key = deriveKey({ info, secret })
   keys.set(id, key)
 
   return key

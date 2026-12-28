@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { Accent } from "~/src/presentation/components/custom/landing-page/accent"
 
-describe("accent", () => {
+describe(Accent, () => {
   it("strokes each underline with a gradient of its own and passes the caller's attributes to its root", () => {
     const { container } = render(
       <>

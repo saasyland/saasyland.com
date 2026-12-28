@@ -1,20 +1,12 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
-import { X_DEFAULT_HREFLANG } from "~/src/integrations/use-intl/i18n.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
-import { ROBOTS } from "~/src/modules/_core/constants/seo"
+import { SEO } from "~/src/modules/_core/constants/seo"
+import type { Seo } from "~/src/modules/_core/types/seo"
 
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
-import {
-  type SitemapPage,
-  buildSitemap,
-  buildSitemapIndex,
-  isIndexable,
-  listedPages,
-  localizedSitemapPages,
-  newestModified,
-} from "~/src/lib/seo/sitemap"
+import { buildSitemap, buildSitemapIndex, isIndexable, listedPages, localizedSitemapPages, newestModified } from "~/src/lib/seo/sitemap"
 import { present } from "~/src/lib/testing/lib/present"
 
 import { APP_URL } from "~/src/presentation/branding"
@@ -23,7 +15,7 @@ const MODIFIED = "2026-11-17T09:30:00.000Z"
 
 const page = ({ path, robots }: { readonly path: string; readonly robots?: string }) => ({
   alternates: [
-    { href: `${APP_URL}${path}`, hreflang: "en-US" },
+    { href: `${APP_URL}${path}`, hreflang: I18N.SUPPORTED_LOCALE.EN_US },
     { href: `${APP_URL}${path}`, hreflang: "x-default" },
   ],
   canonical: `${APP_URL}${path}`,
@@ -34,17 +26,17 @@ const page = ({ path, robots }: { readonly path: string; readonly robots?: strin
 const listedAddresses = (sitemap: string): (string | undefined)[] =>
   Array.from(sitemap.matchAll(/<loc>(?<address>[^<]+)<\/loc>/gu), ({ groups }) => groups?.["address"])
 
-const withoutFrench = (entry: SitemapPage): SitemapPage => ({
+const withoutFrench = (entry: Seo["sitemapPage"]): Seo["sitemapPage"] => ({
   ...entry,
-  alternates: entry.alternates.filter(({ hreflang }) => hreflang !== "fr-FR"),
+  alternates: entry.alternates.filter(({ hreflang }) => hreflang !== I18N.SUPPORTED_LOCALE.FR_FR),
 })
 
-describe("isIndexable", () => {
+describe(isIndexable, () => {
   it.each([
     [undefined, true],
-    [ROBOTS.NOINDEX_NOFOLLOW, true],
+    [SEO.ROBOTS.NOINDEX_NOFOLLOW, true],
     ["max-image-preview:large", true],
-    [ROBOTS.NOINDEX, false],
+    [SEO.ROBOTS.NOINDEX, false],
     ["NOINDEX, follow", false],
     ["none", false],
   ])("treats a page whose robots directive is %j as indexable: %s", (robots, indexable) => {
@@ -52,13 +44,13 @@ describe("isIndexable", () => {
   })
 })
 
-describe("listedPages", () => {
+describe(listedPages, () => {
   it("leaves out pages that ask not to be indexed and paths robots.txt disallows", () => {
     const pages = [
       page({ path: "/" }),
-      page({ path: "/draft", robots: ROBOTS.NOINDEX }),
+      page({ path: "/draft", robots: SEO.ROBOTS.NOINDEX }),
       page({ path: "/private/report" }),
-      page({ path: "/docs", robots: ROBOTS.NOINDEX_NOFOLLOW }),
+      page({ path: "/docs", robots: SEO.ROBOTS.NOINDEX_NOFOLLOW }),
     ]
 
     expect(listedPages({ pages, robotsTxt: "User-agent: *\nDisallow: /private/" }).map(({ canonical }) => canonical)).toStrictEqual([
@@ -68,7 +60,7 @@ describe("listedPages", () => {
   })
 })
 
-describe("buildSitemap", () => {
+describe(buildSitemap, () => {
   it("lists every page once, sorted, with the day it last changed and its language alternates", () => {
     expect(buildSitemap([page({ path: "/docs" }), page({ path: "/" })])).toBe(
       [
@@ -110,7 +102,10 @@ describe("buildSitemap", () => {
     expect(() => buildSitemap([page({ path: "/" }), page({ path: "/" })])).toThrow(`${APP_URL}/ is listed twice`)
     expect(() =>
       buildSitemap([
-        { ...page({ path: "/" }), alternates: [...page({ path: "/" }).alternates, { href: `${APP_URL}/de-DE`, hreflang: "de-DE" }] },
+        {
+          ...page({ path: "/" }),
+          alternates: [...page({ path: "/" }).alternates, { href: `${APP_URL}/de-DE`, hreflang: I18N.SUPPORTED_LOCALE.DE_DE }],
+        },
       ]),
     ).toThrow(`${APP_URL}/ names ${APP_URL}/de-DE as an alternate, which is not listed`)
   })
@@ -127,9 +122,9 @@ describe("buildSitemap", () => {
     expect(() => buildSitemap([{ ...page({ path: "/docs" }), alternates: other.alternates }, other])).toThrow(
       `${APP_URL}/docs does not name itself as an alternate`,
     )
-    expect(() => buildSitemap([{ ...page({ path: "/docs" }), alternates: [{ href: `${APP_URL}/docs`, hreflang: "en-US" }] }])).toThrow(
-      `${APP_URL}/docs names no ${X_DEFAULT_HREFLANG} alternate`,
-    )
+    expect(() =>
+      buildSitemap([{ ...page({ path: "/docs" }), alternates: [{ href: `${APP_URL}/docs`, hreflang: I18N.SUPPORTED_LOCALE.EN_US }] }]),
+    ).toThrow(`${APP_URL}/docs names no ${I18N.X_DEFAULT_HREFLANG} alternate`)
   })
 
   it("refuses alternates that do not name each other back", () => {
@@ -149,14 +144,14 @@ describe("buildSitemap", () => {
   })
 })
 
-describe("localizedSitemapPages", () => {
+describe(localizedSitemapPages, () => {
   it("lists a path in every locale with the same alternates and the time it last changed", () => {
     const modified = new Date("2026-11-20T10:00:00.000Z")
     const pages = localizedSitemapPages({ baseUrl: APP_URL, modified, pathname: "/courses/the-walkthrough" })
     const addresses = {
       ...Object.fromEntries(I18N.SUPPORTED_LOCALES.map((locale) => [locale, `${APP_URL}/${locale}/courses/the-walkthrough`])),
       [I18N.DEFAULT_LOCALE]: `${APP_URL}/courses/the-walkthrough`,
-      [X_DEFAULT_HREFLANG]: `${APP_URL}/courses/the-walkthrough`,
+      [I18N.X_DEFAULT_HREFLANG]: `${APP_URL}/courses/the-walkthrough`,
     }
     const alternates = Object.entries(addresses).map(([hreflang, href]) => ({ href, hreflang }))
 
@@ -169,14 +164,14 @@ describe("localizedSitemapPages", () => {
   })
 })
 
-describe("newestModified", () => {
+describe(newestModified, () => {
   it("names the latest change of the pages, and nothing for no pages", () => {
     expect(newestModified([{ modified: "2026-11-20T10:00:00.000Z" }, { modified: MODIFIED }])).toBe("2026-11-20T10:00:00.000Z")
-    expect(newestModified([])).toBe("")
+    expect(newestModified([])).toBeUndefined()
   })
 })
 
-describe("buildSitemapIndex", () => {
+describe(buildSitemapIndex, () => {
   it("names each sitemap by its escaped address, with the day it last changed when that is known", () => {
     expect(
       buildSitemapIndex([

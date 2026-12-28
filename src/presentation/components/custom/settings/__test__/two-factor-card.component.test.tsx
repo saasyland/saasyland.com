@@ -26,7 +26,6 @@ import authValidationsMessages from "~/messages/en-US/auth.validations.json"
 import dialogMessages from "~/messages/en-US/components.shadcn.dialog.json"
 import errorsMessages from "~/messages/en-US/errors.json"
 import { APP_NAME } from "~/src/presentation/branding"
-import { ROUTES } from "~/src/routes"
 
 type User = ReturnType<typeof userEvent.setup>
 type Enabled = Awaited<ReturnType<NonNullable<typeof enableTwoFactorMutation.mutationFn>>>
@@ -39,9 +38,7 @@ const disableMock = vi.hoisted(() => vi.fn<NonNullable<typeof disableTwoFactorMu
 const regenerateMock = vi.hoisted(() => vi.fn<NonNullable<typeof generateBackupCodesMutation.mutationFn>>())
 const verifyMock = vi.hoisted(() => vi.fn<NonNullable<typeof verifyTotpMutation.mutationFn>>())
 
-vi.mock(import("~/src/hooks/auth/use-auth-redirect"), () => ({
-  useAuthRedirect: () => ({ finishSignIn, hrefWithRedirect: () => ROUTES.AUTH.CALLBACK, redirect: undefined }),
-}))
+vi.mock(import("~/src/hooks/auth/use-finish-sign-in"), () => ({ useFinishSignIn: () => finishSignIn }))
 vi.mock(import("~/src/modules/two-factor/use-cases/enable-two-factor"), () => ({
   enableTwoFactorMutation: { mutationFn: enableMock, mutationKey: TWO_FACTOR.MUTATION_KEYS.ENABLE },
 }))

@@ -2,12 +2,14 @@ import type { Page } from "@playwright/test"
 
 import { ADMIN_NAVIGATION } from "~/src/modules/_core/constants/admin-navigation"
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
+import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 
 import { TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
+import { TABLE_ROW_SEARCH } from "~/e2e/data/table-rows"
 import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { clientHeaders } from "~/e2e/fixtures/address"
 import { expect, signInAsAdmin, signInThroughTheApi, test } from "~/e2e/fixtures/auth"
-import { filterDialog } from "~/e2e/fixtures/data-grid"
+import { expectViewInAddress, filterByOption, filterDialog } from "~/e2e/fixtures/data-grid"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { headersWithoutCookies, readCarrying, serverErrorCode } from "~/e2e/fixtures/server-functions"
 import { chooseUserAction, createUser } from "~/e2e/fixtures/users"
@@ -155,4 +157,17 @@ test("a customer and a signed-out visitor are refused the audit log, and the pag
   await expect(page).toHaveURL(/\/app\/?$/u)
   await page.goto(ROUTES.ADMIN.USERS.AUDIT_LOG, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(page).toHaveURL(/\/app\/?$/u)
+})
+
+test("the audit log keeps its filter, sorting and page in the address", async ({ appPage, page }) => {
+  await signInAsAdmin(page)
+  await expectViewInAddress({
+    appPage,
+    filter: (grid) => filterByOption({ column: table.headers.action, grid, option: actions[AUDIT_LOG.ACTION.REVOKE_SESSION] }),
+    label: auditLogMessages.title,
+    page,
+    path: ROUTES.ADMIN.USERS.AUDIT_LOG,
+    search: TABLE_ROW_SEARCH,
+    sortedColumn: table.headers.createdAt,
+  })
 })

@@ -14,6 +14,8 @@ import { LessonNumber } from "~/src/presentation/components/custom/courses/lesso
 
 import { CURRICULUM_CLASSES } from "~/src/presentation/styles/classes/courses"
 
+import { ROUTES } from "~/src/routes"
+
 interface CurriculumLessonsProps {
   readonly compact: boolean
   readonly lessons: readonly Course["pageLesson"][]
@@ -39,7 +41,7 @@ export const CurriculumLessons = ({ compact, lessons, page }: CurriculumLessonsP
               },
             )}
             params={{ course: page.course.slug, lesson: lesson.slug }}
-            to="/courses/$course/$lesson"
+            to={ROUTES.COURSES.LESSON}
           >
             <span className={CURRICULUM_CLASSES.MARK} data-slot="lesson-icon">
               <CurriculumLessonIcon lesson={lesson} />

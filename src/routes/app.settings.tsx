@@ -14,7 +14,6 @@ import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-acti
 import { onlyDeclaredSearch } from "~/src/lib/http/search-params"
 import { pageHead } from "~/src/lib/seo/page-head"
 
-import { AppSettingsPending } from "~/src/presentation/components/custom/app/app-settings-pending"
 import { NewsletterCard } from "~/src/presentation/components/custom/newsletter/newsletter-card"
 import { PageHeader } from "~/src/presentation/components/custom/page/page-header"
 import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/account-deletion-consequences"
@@ -26,21 +25,18 @@ import { NameCard } from "~/src/presentation/components/custom/settings/name-car
 import { PasswordCard } from "~/src/presentation/components/custom/settings/password-card"
 import { PreferencesCard } from "~/src/presentation/components/custom/settings/preferences-card"
 import { SessionsCard } from "~/src/presentation/components/custom/settings/sessions-card"
+import { SettingsPending } from "~/src/presentation/components/custom/settings/settings-pending"
 import { SettingsSection } from "~/src/presentation/components/custom/settings/settings-section"
 import { SettingsTabs } from "~/src/presentation/components/custom/settings/settings-tabs"
 import { TwoFactorCard } from "~/src/presentation/components/custom/settings/two-factor-card"
 
-import { ROUTES } from "~/src/routes"
-
 const SettingsPage = (): JSX.Element => {
   const t = useTranslations()
-
-  const { tab } = Route.useSearch()
 
   return (
     <div className="flex w-full flex-col gap-8 pb-8">
       <PageHeader description={t("pages.app.settings.metadata.description")} title={t("pages.app.settings.metadata.title")} />
-      <SettingsTabs selectedKey={tab} to={ROUTES.APP.SETTINGS.INDEX}>
+      <SettingsTabs>
         <SettingsSection id={SETTINGS.TAB.PROFILE}>
           <NameCard />
           <EmailCard />
@@ -60,7 +56,7 @@ const SettingsPage = (): JSX.Element => {
           <ConnectedAccountsCard />
         </SettingsSection>
         <SettingsSection id={SETTINGS.TAB.ACCOUNT}>
-          <AccountSummary to={ROUTES.APP.SETTINGS.INDEX} />
+          <AccountSummary />
           <DeleteAccountCard />
         </SettingsSection>
       </SettingsTabs>
@@ -83,6 +79,6 @@ export const Route = createFileRoute("/app/settings")({
   },
 
   head: pageHead,
-  pendingComponent: AppSettingsPending,
+  pendingComponent: SettingsPending,
   staticData: { namespace: NAMESPACES.PAGES.APP.SETTINGS },
 })

@@ -33,20 +33,20 @@ const OrdersPage = (): JSX.Element => {
 
 ## Props
 
-| Prop               | Propósito                                                                                                                              |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `columns`          | El conjunto de columnas del `<entity>-columns.tsx` de la página. Cada fila necesita un `id` de tipo cadena, que sirve de ID de fila    |
-| `id`               | Nombra la cuadrícula: el final del nombre de su cookie de disposición y el comienzo del nombre de su archivo CSV                       |
-| `label`            | El nombre accesible de la tabla, normalmente el título de la página                                                                    |
-| `data`             | Filas en memoria, para una cuadrícula que busca, filtra, ordena y pagina en el cliente                                                 |
-| `query`            | Modo servidor: una función de la petición de la cuadrícula que devuelve opciones de query que se resuelven en `{ rows, total }`        |
-| `search`           | La etiqueta y el placeholder del cuadro de búsqueda; sin ella la cuadrícula no tiene búsqueda                                          |
-| `empty`            | Lo que dice la cuadrícula mientras no tiene filas y no hay ninguna búsqueda ni filtro                                                  |
-| `emptyDescription` | Una frase bajo ese título que dice cómo llega la primera fila                                                                          |
-| `selectable`       | Añade una columna de casillas y la barra de selección                                                                                  |
-| `bulkActions`      | Los botones de la barra de selección, como un elemento que lee las filas seleccionadas con `useTableContext`                           |
-| `onReorder`        | Añade un asa a cada fila; se llama con la fila movida y cuántos lugares se movió, como en [Orden de las filas](#row-order)             |
-| `isCompact`        | Para una lista corta, como las máquinas de un cliente: sin barra de herramientas y con páginas solo cuando las filas ocupan más de una |
+| Prop               | Propósito                                                                                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `columns`          | El conjunto de columnas del `<entity>-columns.tsx` de la página. Cada fila necesita un `id` de tipo cadena, que sirve de ID de fila                    |
+| `id`               | Nombra la cuadrícula: la clave de su vista en la dirección, el final del nombre de su cookie de disposición y el comienzo del nombre de su archivo CSV |
+| `label`            | El nombre accesible de la tabla, normalmente el título de la página                                                                                    |
+| `data`             | Filas en memoria, para una cuadrícula que busca, filtra, ordena y pagina en el cliente                                                                 |
+| `query`            | Modo servidor: una función de la petición de la cuadrícula que devuelve opciones de query que se resuelven en `{ rows, total }`                        |
+| `search`           | La etiqueta y el placeholder del cuadro de búsqueda; sin ella la cuadrícula no tiene búsqueda                                                          |
+| `empty`            | Lo que dice la cuadrícula mientras no tiene filas y no hay ninguna búsqueda ni filtro                                                                  |
+| `emptyDescription` | Una frase bajo ese título que dice cómo llega la primera fila                                                                                          |
+| `selectable`       | Añade una columna de casillas y la barra de selección                                                                                                  |
+| `bulkActions`      | Los botones de la barra de selección, como un elemento que lee las filas seleccionadas con `useTableContext`                                           |
+| `onReorder`        | Añade un asa a cada fila; se llama con la fila movida y cuántos lugares se movió, como en [Orden de las filas](#row-order)                             |
+| `isCompact`        | Para una lista corta, como las máquinas de un cliente: sin barra de herramientas y con páginas solo cuando las filas ocupan más de una                 |
 
 ## Columnas
 
@@ -111,9 +111,28 @@ Con `query`, la cuadrícula pagina, ordena, busca y filtra en el servidor. Llama
 
 `filters` contiene el id de cada columna filtrada con su valor. La ruta valida la petición con el esquema Zod del módulo antes de que llegue a la función de servidor, como hace `/admin/orders` con `orderZodSchemas.getOrders.parse(request)`. Hasta que llega la primera página, la cuadrícula muestra filas esqueleto; mientras carga una página posterior, mantiene atenuadas las filas anteriores, marca la tabla como ocupada y desactiva la paginación. Los errores de la query llegan al error boundary de la ruta.
 
+## La vista en la dirección [#view]
+
+La búsqueda, los filtros, la ordenación y la página están en la dirección, así que una recarga, un enlace compartido y el botón Atrás muestran las mismas filas. La cuadrícula los guarda en el parámetro `tables`, bajo su `id`, con los nombres de TanStack Table. Esta es la segunda página de los pedidos pagados, con el importe más pequeño primero:
+
+```json
+{
+  "orders": {
+    "columnFilters": [{ "id": "status", "value": ["paid"] }],
+    "pagination": { "pageIndex": 1, "pageSize": 10 },
+    "sorting": [{ "desc": false, "id": "totalAmount" }]
+  }
+}
+```
+
+- Una vista estándar no deja nada en la dirección. `pagination` solo aparece a partir de la segunda página, junto con el tamaño de página, así que un enlace muestra las mismas filas a un administrador que haya elegido otro tamaño. Se mantiene cuando ese administrador vuelve a la primera página.
+- `knownView` (`src/integrations/tanstack-table/table.view.ts`) omite toda columna, ordenación y valor de filtro que la cuadrícula no tenga, y una página posterior a la última abre la última, así que un enlace antiguo o mal escrito sigue mostrando filas.
+- Cada cambio sustituye la entrada en el historial del navegador, así que el botón Atrás sale de la página en lugar de deshacer los filtros uno a uno.
+- La ruta, o el layout que está por encima, declara el parámetro con `tables: searchParamsZodSchemas.tables()`: `/admin` para todas las páginas de administración y `licenseZodSchemas.licenseSearch` para los dispositivos de `/app/license`.
+
 ## Diseño
 
-El administrador reorganiza la cuadrícula, y el navegador la guarda en una cookie por cuadrícula, con el nombre del `id` de la cuadrícula (`src/integrations/tanstack-table/table.preferences.ts`): qué columnas se muestran, su orden, cuáles están fijadas, sus anchos, la densidad de las filas y el tamaño de página. El servidor lee esa cookie, así que el primer renderizado ya muestra la disposición guardada y la hidratación no cambia nada. Una ruta cuya cuadrícula pagina en el servidor precarga la primera página con `dataGridPageSize(id)`, como hace `/admin/courses`, así que el navegador no vuelve a pedir las filas después de cargar la página. La búsqueda, los filtros, la ordenación y la selección no se guardan. Restablecer disposición vuelve a los valores por defecto y borra la cookie. Una disposición cuyo valor de cookie pasaría de `TABLE.COOKIE.MAX_VALUE_LENGTH` caracteres, o que el navegador se niega a guardar, dura lo que dura la visita.
+El administrador reorganiza la cuadrícula, y el navegador la guarda en una cookie por cuadrícula, con el nombre del `id` de la cuadrícula (`src/integrations/tanstack-table/table.preferences.ts`): qué columnas se muestran, su orden, cuáles están fijadas, sus anchos, la densidad de las filas y el tamaño de página. El servidor lee esa cookie, así que el primer renderizado ya muestra la disposición guardada y la hidratación no cambia nada. Una ruta cuya cuadrícula pagina en el servidor precarga las filas que pide la dirección, con el tamaño de página guardado, como hace `/admin/courses` con `addressRequest`, así que el navegador no vuelve a pedir las filas después de cargar la página. La búsqueda, los filtros, la ordenación y la página están en cambio en la dirección ([La vista en la dirección](#view)), y la selección no se guarda. Restablecer disposición vuelve a los valores por defecto y borra la cookie. Una disposición cuyo valor de cookie pasaría de `TABLE.COOKIE.MAX_VALUE_LENGTH` caracteres, o que el navegador se niega a guardar, dura lo que dura la visita.
 
 - **Menú Columnas.** Muestra y oculta cada columna que se puede ocultar.
 - **Menú de columna.** El botón ⋮ de cada cabecera ordena de forma ascendente o descendente, quita la ordenación, fija la columna a la izquierda o a la derecha, la desfija, la mueve un puesto a la izquierda o a la derecha dentro de su lado y la oculta.

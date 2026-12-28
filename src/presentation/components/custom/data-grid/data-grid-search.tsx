@@ -9,30 +9,32 @@ import { useDataGridTable } from "~/src/hooks/data-grid/use-data-grid-table"
 
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "~/src/presentation/components/shadcn/input-group"
 
-export const DataGridSearch = ({ label }: { readonly label: string }): JSX.Element => {
+export const DataGridSearch = (): JSX.Element | undefined => {
   const {
-    meta: { onSearch, search },
+    meta: { onSearch, search, searchLabel },
   } = useDataGridTable()
 
-  return (
-    <SearchField aria-label={label} className="min-w-56 flex-1 basis-72" onChange={onSearch} value={search}>
-      <InputGroup>
-        <InputGroupAddon>
-          <Search aria-hidden />
-        </InputGroupAddon>
-        <InputGroupInput
-          className="text-ellipsis [&::-webkit-search-cancel-button]:hidden"
-          maxLength={PAGINATION.SEARCH_MAX_LENGTH}
-          placeholder={label}
-        />
-        {Boolean(search) && (
-          <InputGroupAddon align="inline-end">
-            <InputGroupButton size="icon-xs">
-              <X aria-hidden />
-            </InputGroupButton>
+  if (searchLabel) {
+    return (
+      <SearchField aria-label={searchLabel} className="min-w-56 flex-1 basis-72" onChange={onSearch} value={search}>
+        <InputGroup>
+          <InputGroupAddon>
+            <Search aria-hidden />
           </InputGroupAddon>
-        )}
-      </InputGroup>
-    </SearchField>
-  )
+          <InputGroupInput
+            className="text-ellipsis [&::-webkit-search-cancel-button]:hidden"
+            maxLength={PAGINATION.SEARCH_MAX_LENGTH}
+            placeholder={searchLabel}
+          />
+          {Boolean(search) && (
+            <InputGroupAddon align="inline-end">
+              <InputGroupButton size="icon-xs">
+                <X aria-hidden />
+              </InputGroupButton>
+            </InputGroupAddon>
+          )}
+        </InputGroup>
+      </SearchField>
+    )
+  }
 }

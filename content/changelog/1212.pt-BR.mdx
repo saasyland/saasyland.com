@@ -1,0 +1,8 @@
+- Novo: cada tabela do painel administrativo guarda a página, a ordenação, os filtros e a busca no endereço. Ao recarregar, ao abrir um link compartilhado e com o botão Voltar, aparecem as mesmas linhas, e uma tabela sem filtros nem ordenação tem um endereço limpo. Veja [Grade de dados](/docs/ui/data-grid#view).
+- Alterado: só o router lê e escreve os parâmetros dos endereços do próprio site. Cada rota os declara, e um parâmetro ausente ou incorreto abre a visualização padrão da página. Veja [Manter o estado da página na URL](/docs/guides/url-state).
+- Alterado: todos os testes de navegador agora rodam no Chromium e no WebKit. Alguns rodavam em apenas um deles. Veja [Testes](/docs/conventions/testing).
+- Corrigido: depois de entrar na conta a partir de um convite, a página do convite volta a abrir no mesmo idioma de antes.
+- Corrigido: mover um curso no catálogo não muda mais a data em **Atualizado** dos cursos que ninguém editou, então o sitemap não informa mais as páginas deles como alteradas. Veja [Cursos](/docs/features/courses).
+- Corrigido: no Safari, as linhas dos títulos em japonês não começam mais com ー nem com outro caractere que nunca fica no início da linha, por exemplo no blog e na lista de cursos. Veja [Tema](/docs/ui/theme#type-scale).
+- Corrigido: a visão geral do espaço de trabalho não é mais renderizada duas vezes quando o tempo desde a última aula muda durante o carregamento da página. Veja [Internacionalização e idiomas](/docs/features/internationalization).
+- Corrigido: `bun run db:seed:local` volta a preencher o banco de dados local de um clone novo. Veja [Banco de dados](/docs/tooling/database).

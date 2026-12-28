@@ -1,6 +1,7 @@
 import { type ReactNode, useSyncExternalStore } from "react"
 
 import { QueryClient } from "@tanstack/react-query"
+import { getRequest } from "@tanstack/react-start/server"
 import { act, cleanup, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import type { MediaTextCue, useCreateTextTrack } from "@videojs/react"
@@ -10,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
 import { LESSON } from "~/src/modules/lesson/lesson.constants"
@@ -20,6 +22,7 @@ import type { Video } from "~/src/modules/video/video.types"
 
 import { COURSE_SLUG, page } from "~/src/routes/__test__/data/course-pages"
 
+import { createTestRequestUrl } from "~/src/lib/testing/lib/test-request"
 import { renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { KeyMoments } from "~/src/presentation/components/custom/courses/key-moments"
@@ -27,6 +30,7 @@ import { LessonMedia } from "~/src/presentation/components/custom/courses/lesson
 import { LessonTranscript } from "~/src/presentation/components/custom/courses/lesson-transcript"
 
 import messages from "~/messages/en-US/pages.courses.json"
+import { ROUTES } from "~/src/routes"
 
 const player = vi.hoisted(() => ({ play: vi.fn<() => Promise<void>>(), seek: vi.fn<(seconds: number) => Promise<void>>() }))
 const playerProps = vi.hoisted(() => new Map<"props", { readonly poster: unknown; readonly title: unknown }>())
@@ -136,6 +140,8 @@ const render = ({
   readonly playback?: Video["playback"]
   readonly ui: ReactNode
 }) => {
+  const pathname = localizePathname({ locale, pathname: ROUTES.COURSES.INDEX })
+  vi.mocked(getRequest).mockReturnValue(new Request(createTestRequestUrl(pathname)))
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
   queryClient.setQueryData(lessonPlaybackQuery({ courseSlug: COURSE_SLUG, lessonSlug: LESSON_SLUG }).queryKey, playback)
 

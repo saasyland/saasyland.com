@@ -51,7 +51,7 @@ const POLISH = I18N.SUPPORTED_LOCALE.PL_PL
 const LONG_DOCS_PAGE = `${ROUTES.DOCS.INDEX}/features/courses`
 
 const HEADER_PAGES = [ROUTES.HOME, ROUTES.BLOG.INDEX, ROUTES.DOCS.INDEX]
-const FRAMED_PAGES = [ROUTES.HOME, ROUTES.BLOG.INDEX, ROUTES.COURSES, ROUTES.DOCS.INDEX, LONG_DOCS_PAGE]
+const FRAMED_PAGES = [ROUTES.HOME, ROUTES.BLOG.INDEX, ROUTES.COURSES.INDEX, ROUTES.DOCS.INDEX, LONG_DOCS_PAGE]
 
 const POLISH_PAGES = HEADER_PAGES.map((pathname) => localizePathname({ locale: POLISH, pathname }))
 
@@ -60,7 +60,7 @@ const HEADER_LABELS = ["SaaSy Land", "Features", "Pricing", "Docs", "Blog", "Cou
 const CURRENT_ENTRIES = [
   { current: [], path: ROUTES.HOME },
   { current: ["Blog"], path: `${ROUTES.BLOG.INDEX}/ai-coding-agents-repository-readiness` },
-  { current: ["Courses"], path: ROUTES.COURSES },
+  { current: ["Courses"], path: ROUTES.COURSES.INDEX },
   { current: ["Docs"], path: DOCS_PAGE },
   { current: [], path: ROUTES.LICENCE },
 ]
@@ -536,7 +536,7 @@ const PRELOADED_DESTINATIONS = [
     from: ROUTES.HOME,
     link: coursesNavigation.header.courses,
     shown: (page: Page) => page.getByRole("heading", { level: 1, name: courses.catalogue.title }),
-    to: ROUTES.COURSES,
+    to: ROUTES.COURSES.INDEX,
   },
   {
     from: ROUTES.HOME,
@@ -688,8 +688,8 @@ test.describe("a link preloaded on hover", () => {
   test("opens its page without another server function call, because the click reads what the preload put in the query cache", async ({
     page,
   }) => {
-    const course = `${ROUTES.COURSES}/${TEST_COURSE.slug}`
-    await waitForHeaderPreloads({ page, path: ROUTES.COURSES })
+    const course = `${ROUTES.COURSES.INDEX}/${TEST_COURSE.slug}`
+    await waitForHeaderPreloads({ page, path: ROUTES.COURSES.INDEX })
     const requests = serverFunctionRequests(page)
     const preloads = await watchPreloads(page)
     const link = page.getByRole("main").locator(`a[href="${course}"]`).first()

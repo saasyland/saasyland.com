@@ -244,14 +244,11 @@ const landingAnswers = zod.record(zod.string(), zod.object({ answer: zod.string(
 
 const landingCopy = zod.object({ faq: zod.object({ items: landingAnswers }) })
 
+const layoutShift = zod.object({ down: zod.number(), element: zod.string(), right: zod.number(), time: zod.number() })
+
+const layoutShifts = zod.array(layoutShift)
+
 const listening = zod.object({ port: zod.number() })
-
-const movedElement = zod.object({ down: zod.number(), element: zod.string() })
-
-const loadRecord = zod.object({
-  moved: zod.array(movedElement),
-  suggestedBeforeHeader: zod.string().nullish(),
-})
 
 const manifestIcon = zod.object({ sizes: zod.string(), src: zod.string(), type: zod.string() })
 
@@ -336,8 +333,6 @@ const serverError = zod.object({ p: zod.object({ v: thrown }) }).transform(
 
 const serverFunction = zod.object({ file: zod.string(), id: zod.string(), name: zod.string() })
 
-const shiftTimes = zod.array(zod.number())
-
 const signedPaths = zod.object({ download: zod.string(), playlist: zod.string() })
 
 const signedPathsResponse = zod.object({ current: signedPaths, expired: signedPaths })
@@ -418,10 +413,10 @@ export const e2eZodSchemas = {
   headerFrame,
   headerFrames,
   landingCopy,
+  layoutShifts,
   licenseKey,
   licenseKeyGrant,
   listening,
-  loadRecord,
   manifest,
   messageTree,
   orderDispute,
@@ -445,7 +440,6 @@ export const e2eZodSchemas = {
   serverError,
   serverFunction,
   settings,
-  shiftTimes,
   signedPathsResponse,
   signedUp,
   signedWebhook,

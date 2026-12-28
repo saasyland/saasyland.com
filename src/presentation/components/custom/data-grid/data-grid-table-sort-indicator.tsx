@@ -5,15 +5,16 @@ import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react"
 
 import type { Table } from "~/src/integrations/tanstack-table/table.types"
 
+import { useDataGridTable } from "~/src/hooks/data-grid/use-data-grid-table"
+
 const SORT_ICONS = { asc: ArrowUp, desc: ArrowDown } as const
 
 export const DataGridTableSortIndicator = <TData extends Table["row"]>({
   column,
-  sorts,
 }: {
   readonly column: Column<Table["features"], TData>
-  readonly sorts: number
 }): JSX.Element => {
+  const { table } = useDataGridTable()
   const sorted = column.getIsSorted()
 
   if (sorted === false) {
@@ -25,7 +26,7 @@ export const DataGridTableSortIndicator = <TData extends Table["row"]>({
   return (
     <span className="flex shrink-0 items-center gap-0.5 text-ring">
       <Icon aria-hidden className="size-3.5" />
-      {sorts > 1 && (
+      {table.state.sorting.length > 1 && (
         <span aria-hidden className="text-label tabular-nums">
           {column.getSortIndex() + 1}
         </span>

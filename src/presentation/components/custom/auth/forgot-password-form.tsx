@@ -1,6 +1,7 @@
 import { type JSX, useState } from "react"
 
 import { useForm } from "@tanstack/react-form"
+import { useRouter } from "@tanstack/react-router"
 import { Loader2, MailCheck } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
@@ -13,7 +14,6 @@ import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 import { requestPasswordResetMutation } from "~/src/modules/verification/use-cases/request-password-reset"
 import { VERIFICATION } from "~/src/modules/verification/verification.constants"
 
-import { useAuthRedirect } from "~/src/hooks/auth/use-auth-redirect"
 import { useEmailLinkResend } from "~/src/hooks/auth/use-email-link-resend"
 import { usePrefilledEmail } from "~/src/hooks/auth/use-prefilled-email"
 
@@ -36,11 +36,11 @@ export const ForgotPasswordForm = (): JSX.Element => {
   const resetLink = useEmailLinkResend(requestPasswordResetMutation)
   const [isChangingEmail, setIsChangingEmail] = useState(false)
 
-  const { hrefWithRedirect } = useAuthRedirect()
+  const router = useRouter()
 
   const request = (email: string) => {
     setIsChangingEmail(false)
-    resetLink.send({ email, redirectTo: hrefWithRedirect(ROUTES.AUTH.RESET_PASSWORD) })
+    resetLink.send({ email, redirectTo: router.buildLocation({ to: ROUTES.AUTH.RESET_PASSWORD }).publicHref })
   }
 
   const form = useForm({

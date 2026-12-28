@@ -37,12 +37,17 @@ const MISSING_PAGES = [
   { locale: I18N.SUPPORTED_LOCALE.EN_US, path: `${ROUTES.APP.INDEX}/${MISSING}` },
   { locale: I18N.SUPPORTED_LOCALE.EN_US, path: `${ROUTES.BLOG.INDEX}/${MISSING}` },
   { locale: POLISH, path: localizePathname({ locale: POLISH, pathname: `${ROUTES.BLOG.INDEX}/${MISSING}` }) },
-  { locale: I18N.SUPPORTED_LOCALE.EN_US, path: `${ROUTES.COURSES}/${MISSING}` },
+  { locale: I18N.SUPPORTED_LOCALE.EN_US, path: `${ROUTES.COURSES.INDEX}/${MISSING}` },
   { locale: I18N.SUPPORTED_LOCALE.EN_US, path: testLessonPath(MISSING) },
   { locale: I18N.SUPPORTED_LOCALE.EN_US, path: `${ROUTES.DOCS.INDEX}/${MISSING}` },
 ] as const
 
-const LITERAL_DOLLAR_PATHS = ["/$course", `${ROUTES.COURSES}/$course`, `${ROUTES.BLOG.INDEX}/$slug`, `${ROUTES.DOCS.INDEX}/$slug`] as const
+const LITERAL_DOLLAR_PATHS = [
+  "/$course",
+  `${ROUTES.COURSES.INDEX}/$course`,
+  `${ROUTES.BLOG.INDEX}/$slug`,
+  `${ROUTES.DOCS.INDEX}/$slug`,
+] as const
 
 const visit = async ({ page, path }: { readonly page: Page; readonly path: string }): Promise<number | undefined> => {
   const response = await new BasePage(page).open(path)

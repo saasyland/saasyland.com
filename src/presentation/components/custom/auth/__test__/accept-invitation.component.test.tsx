@@ -17,6 +17,8 @@ import type { Router } from "~/src/integrations/tanstack-router/router.types"
 import { formattedText, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { localeRewrite } from "~/src/integrations/use-intl/i18n.locale"
+import { localizeHref } from "~/src/integrations/use-intl/i18n.paths"
+import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { AppError } from "~/src/modules/_core/utils/errors"
@@ -104,14 +106,17 @@ const PENDING = linkTo({ status: INVITATION.STATUS.PENDING })
 
 const renderInvite = async ({
   link = PENDING,
+  locale = I18N.SUPPORTED_LOCALE.EN_US,
   search = { token: TOKEN },
   session = null,
 }: {
   readonly link?: Invitation["link"]
+  readonly locale?: I18n["locale"]
   readonly search?: { readonly token?: string }
   readonly session?: ReturnType<typeof createAuthSessionFixture> | null
 } = {}) => {
-  vi.mocked(getRequest).mockReturnValue(new Request(`http://127.0.0.1:3000${ROUTES.AUTH.INVITE}`))
+  const page = localizeHref({ href: ROUTES.AUTH.INVITE, locale })
+  vi.mocked(getRequest).mockReturnValue(new Request(`http://127.0.0.1:3000${page}`))
   const root = createRootRouteWithContext<Router["context"]>()()
   Object.assign(InviteRoute.options, { getParentRoute: () => root, id: ROUTES.AUTH.INVITE, path: ROUTES.AUTH.INVITE })
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false, staleTime: Infinity } } })
@@ -121,7 +126,7 @@ const renderInvite = async ({
   sessionRequest.mockResolvedValue(session)
   const router = createRouter({
     context: { queryClient },
-    history: createMemoryHistory({ initialEntries: [`${ROUTES.AUTH.INVITE}?${new URLSearchParams({ ...search }).toString()}`] }),
+    history: createMemoryHistory({ initialEntries: [`${page}?${new URLSearchParams({ ...search }).toString()}`] }),
     rewrite: localeRewrite,
     routeTree: root.addChildren([InviteRoute]),
   })
@@ -226,6 +231,27 @@ describe("a signed-out invitee", () => {
     })
   })
 
+  it("returns to the invitation in the language of the page", async () => {
+    const locale = I18N.SUPPORTED_LOCALE.DE_DE
+    const { user } = await renderInvite({ locale })
+    const withInvitePage = new URLSearchParams({ redirect: localizeHref({ href: INVITE_PAGE, locale }) }).toString()
+
+    expect(screen.getByRole("link", { name: SIGN_IN_LINK })).toHaveAttribute(
+      "href",
+      `${localizeHref({ href: ROUTES.AUTH.SIGN_IN, locale })}?${withInvitePage}`,
+    )
+
+    await user.click(
+      screen.getByRole("button", { name: formattedText({ message: authOauthMessages.continueWith, values: { provider: "GitHub" } }) }),
+    )
+
+    await waitFor(() => {
+      expect(signInSocial).toHaveBeenCalledWith(
+        expect.objectContaining({ callbackURL: `${localizeHref({ href: ROUTES.AUTH.CALLBACK, locale })}?${withInvitePage}` }),
+      )
+    })
+  })
+
   it("explains a missing name and password and creates nothing", async () => {
     const { user } = await renderInvite()
     await user.click(screen.getByRole("button", { name: labels.form.submit }))
@@ -246,7 +272,7 @@ describe("a signed-out invitee", () => {
     })
 
     expect(accept).toHaveBeenCalledWith({ name: NAME, password: PASSWORD, token: TOKEN }, expect.anything())
-    expect(navigate).toHaveBeenCalledWith({ replace: true, search: {}, to: ROUTES.AUTH.CALLBACK })
+    expect(navigate).toHaveBeenCalledWith({ replace: true, to: ROUTES.AUTH.CALLBACK })
   })
 
   it("shows progress and ignores repeat submits until the account is created", async () => {
@@ -329,7 +355,7 @@ describe("a signed-in invitee", () => {
     })
 
     expect(claim).toHaveBeenCalledWith({ token: TOKEN }, expect.anything())
-    expect(navigate).toHaveBeenCalledWith({ replace: true, search: {}, to: ROUTES.AUTH.CALLBACK })
+    expect(navigate).toHaveBeenCalledWith({ replace: true, to: ROUTES.AUTH.CALLBACK })
   })
 
   it("reports a failed acceptance and shows what became of the invitation", async () => {

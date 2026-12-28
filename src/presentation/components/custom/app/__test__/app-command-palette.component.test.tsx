@@ -4,8 +4,7 @@ import { describe, expect, it } from "vite-plus/test"
 import { formattedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { APP_NAVIGATION } from "~/src/modules/_core/constants/app-navigation"
-
-import { settingsSections } from "~/src/lib/account/settings-sections"
+import { SETTINGS } from "~/src/modules/_core/constants/settings"
 
 import { renderAppPalette } from "~/src/presentation/components/custom/app/__test__/app-palette.fixtures"
 
@@ -14,8 +13,6 @@ import settingsMessages from "~/messages/en-US/components.custom.settings.json"
 import authNavigation from "~/messages/en-US/navigation.auth.json"
 import workspaceNavigation from "~/messages/en-US/navigation.workspace.json"
 import { ROUTES } from "~/src/routes"
-
-const WORKSPACE_SECTIONS = settingsSections(false)
 
 const groupItems = ({ dialog, heading }: { readonly dialog: HTMLElement; readonly heading: string }): (string | null)[] =>
   within(within(dialog).getByRole("group", { name: heading }))
@@ -34,7 +31,7 @@ describe("workspace command palette", () => {
       APP_NAVIGATION.PAGES.length,
     )
     expect(groupItems({ dialog, heading: paletteMessages.groups.settings })).toStrictEqual(
-      WORKSPACE_SECTIONS.map((tab) => `${settingsMessages.sections[tab].title}${authNavigation.app.settings}`),
+      SETTINGS.TABS.APP.map(({ tab }) => `${settingsMessages.sections[tab].title}${authNavigation.app.settings}`),
     )
     expect(groupItems({ dialog, heading: paletteMessages.groups.actions })).toStrictEqual([workspaceNavigation.command.docs])
     expect(within(dialog).getByText(authNavigation.shortcuts.move)).toBeInTheDocument()
@@ -58,7 +55,7 @@ describe("workspace command palette", () => {
     expect(navigate).toHaveBeenLastCalledWith({ href: ROUTES.APP.INDEX })
   })
 
-  it.each(WORKSPACE_SECTIONS)("opens the %s settings section by its address", async (tab) => {
+  it.each(SETTINGS.TABS.APP)("opens the $tab settings section by its address", async ({ tab }) => {
     const { navigate, open, preloadRoute, user } = renderAppPalette()
 
     const settings = within(await open()).getByRole("group", { name: paletteMessages.groups.settings })

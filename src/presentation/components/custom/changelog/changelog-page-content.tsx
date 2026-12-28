@@ -8,7 +8,9 @@ import { loadChangelogContent, loadedChangelogContent } from "~/src/integrations
 import { DocsArticle } from "~/src/presentation/components/custom/docs/docs-article"
 import { mdxComponents } from "~/src/presentation/components/custom/mdx/mdx-components"
 
-const route = getRouteApi("/_site/docs/project/changelog/page/$page")
+import { ROUTE_IDS } from "~/src/routes"
+
+const route = getRouteApi(ROUTE_IDS.DOCS.PROJECT.CHANGELOG.PAGE)
 
 export const ChangelogPageContent = (): JSX.Element => {
   const t = useTranslations("components.custom.changelog-page")

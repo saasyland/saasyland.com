@@ -18,11 +18,11 @@ export const courseEditorQuery = ({ courseId }: Course["courseIdInput"]) =>
   })
 ```
 
-| Art des Lesezugriffs              | Export                                                                                                                                 | Beispiel                                                |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| Erhält eine Eingabe               | Eine Funktion, die Optionen zurückgibt, benannt `<noun>Query`                                                                          | `courseEditorQuery(input)`, `courseQuery(input)`        |
-| Erhält keine Eingabe              | Eine Konstante namens `<noun>Query`                                                                                                    | `currentLicenseQuery`                                   |
-| Paginierte Liste für eine Tabelle | `get<Things>PageQuery(input)`, das der Loader mit der Seitengröße aufruft, die `dataGridPageSize(id)` aus dem Cookie der Tabelle liest | `getOrdersPageQuery`, `dataGridPageSize(ORDER_GRID_ID)` |
+| Art des Lesezugriffs              | Export                                                                                                                                       | Beispiel                                                              |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Erhält eine Eingabe               | Eine Funktion, die Optionen zurückgibt, benannt `<noun>Query`                                                                                | `courseEditorQuery(input)`, `courseQuery(input)`                      |
+| Erhält keine Eingabe              | Eine Konstante namens `<noun>Query`                                                                                                          | `currentLicenseQuery`                                                 |
+| Paginierte Liste für eine Tabelle | `get<Things>PageQuery(input)`, das der Loader mit der Anfrage aufruft, die `addressRequest` aus der Adresse und dem Cookie der Tabelle liest | `getOrdersPageQuery`, `addressRequest({ id: ORDER_GRID_ID, tables })` |
 
 Eine `queryFn`, die eine Liste liest, deren Eingabe eine Person ändert, etwa eine Suche oder eine Seitenzahl, reicht das `signal`, das sie erhält, an die Serverfunktion weiter, `queryFn: ({ signal }) => getOrders({ data: input, signal })`, sodass TanStack Query den Request abbricht, auf den niemand mehr wartet ([Abbrechen von Queries](https://tanstack.com/query/latest/docs/framework/react/guides/query-cancellation)). Eine Query, die noch nichts abzufragen hat, nimmt [`skipToken`](https://tanstack.com/query/latest/docs/framework/react/guides/disabling-queries#typesafe-disabling-of-queries-using-skiptoken) als `queryFn`. Die Regeln von TanStacks eigenem Lint-Plugin für Query sind aktiv, darunter `exhaustive-deps`, sodass ein Schlüssel, der eine Eingabe auslässt, den Lint scheitern lässt.
 

@@ -13,6 +13,7 @@ import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { accountZodSchemas } from "~/src/modules/account/account.zod"
 import { changeNameMutation } from "~/src/modules/account/use-cases/change-name"
+import { SESSION } from "~/src/modules/session/session.constants"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
@@ -45,7 +46,7 @@ export const NameCard = (): JSX.Element => {
     },
 
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: getCurrentSessionQuery.queryKey })
+      await queryClient.invalidateQueries({ queryKey: SESSION.QUERY_KEYS.CURRENT })
       await router.invalidate()
       toast.success(t("saved"))
     },

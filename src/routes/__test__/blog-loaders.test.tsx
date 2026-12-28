@@ -25,7 +25,7 @@ import { ROUTES } from "~/src/routes"
 
 vi.mock(import("virtual:content-indexes"), () => ({ loadBlogIndex: vi.fn<typeof loadBlogIndex>() }))
 
-const AUTHOR_PATH = `${ROUTES.AUTHORS}/${BLOG.AUTHOR.PIOTR_BOROWIECKI}`
+const AUTHOR_PATH = `${ROUTES.AUTHORS.BASE}/${BLOG.AUTHOR.PIOTR_BOROWIECKI}`
 
 const POST = indexedPost({ path: "post.mdx", slug: "guide", title: "Complete guide" })
 
@@ -202,7 +202,7 @@ describe("the head of an author page", () => {
   })
 
   it("answers an author the blog does not know as not found", async () => {
-    const author = await openLast({ path: `${ROUTES.AUTHORS}/someone-else` })
+    const author = await openLast({ path: `${ROUTES.AUTHORS.BASE}/someone-else` })
 
     expect(author.status).toBe("notFound")
     expect(author.meta).toStrictEqual(NOT_FOUND_META)

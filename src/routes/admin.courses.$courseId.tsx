@@ -24,26 +24,28 @@ import { PageHeader } from "~/src/presentation/components/custom/page/page-heade
 
 import { ADMIN_PAGE_CLASS } from "~/src/presentation/styles/classes/page"
 
+import { ROUTES } from "~/src/routes"
+
 const CourseEditorPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.editor")
 
   const { courseId } = Route.useParams()
 
-  const { data } = useSuspenseQuery(courseEditorQuery({ courseId }))
+  const { course } = useSuspenseQuery(courseEditorQuery({ courseId })).data
 
   return (
     <div className={ADMIN_PAGE_CLASS}>
       <PageHeader
         actions={
           <>
-            <ExportCoursesButton course={data.course} />
-            {data.course.status === COURSE.STATUS.PUBLISHED && (
+            <ExportCoursesButton course={course} />
+            {course.status === COURSE.STATUS.PUBLISHED && (
               <LinkButton
                 className="h-9 gap-2"
-                params={{ course: data.course.slug }}
+                params={{ course: course.slug }}
                 size="sm"
                 target="_blank"
-                to="/courses/$course"
+                to={ROUTES.COURSES.COURSE}
                 variant="outline"
               >
                 <ExternalLink aria-hidden className="size-4" />
@@ -53,11 +55,11 @@ const CourseEditorPage = (): JSX.Element => {
           </>
         }
         description={t("description")}
-        title={localize({ text: data.course.title, locale: getCurrentLocale() })}
+        title={localize({ text: course.title, locale: getCurrentLocale() })}
       />
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,28rem)_1fr]">
         <div className="flex flex-col gap-6">
-          <CourseForm course={data.course} />
+          <CourseForm course={course} />
           <CourseCoverCard />
         </div>
         <CurriculumEditor />

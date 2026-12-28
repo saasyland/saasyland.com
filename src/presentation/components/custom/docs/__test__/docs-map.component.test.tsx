@@ -10,9 +10,11 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { DocsMap } from "~/src/presentation/components/custom/docs/docs-map"
 import { SectionPages } from "~/src/presentation/components/custom/docs/section-pages"
 
+import { ROUTES } from "~/src/routes"
+
 const TREE: Root = {
   children: [
-    { name: "Documentation", type: "page", url: "/docs" },
+    { name: "Documentation", type: "page", url: ROUTES.DOCS.INDEX },
     {
       children: [
         { description: "How code is laid out.", name: "Directory structure", type: "page", url: "/docs/architecture/directory-structure" },
@@ -31,7 +33,7 @@ const TREE: Root = {
     },
     {
       children: [
-        { name: "SaaSy Land CLI", type: "page", url: "/docs/cli" },
+        { name: "SaaSy Land CLI", type: "page", url: ROUTES.DOCS.CLI },
         { name: "Release notes", type: "page", url: "/docs/cli/releases" },
         { children: [{ name: "Beta releases", type: "page", url: "/docs/cli/archive/beta" }], name: "Archive", type: "folder" },
       ],
@@ -58,7 +60,7 @@ beforeEach(() => {
 
 describe(DocsMap, () => {
   it("lists every section with its pages and folders in the tree's order, each title linking its index page in the reader's locale", () => {
-    renderAt({ children: <DocsMap />, pathname: "/docs" })
+    renderAt({ children: <DocsMap />, pathname: ROUTES.DOCS.INDEX })
 
     expect(screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)).toStrictEqual(["Architecture", "CLI"])
     expect(screen.getByRole("link", { name: "Architecture" })).toHaveAttribute("href", "/pl-PL/docs/architecture")
@@ -105,13 +107,13 @@ describe(DocsMap, () => {
   })
 
   it("leaves a folder without an index page out of its section's list", () => {
-    renderAt({ children: <SectionPages />, pathname: "/docs/cli" })
+    renderAt({ children: <SectionPages />, pathname: ROUTES.DOCS.CLI })
 
     expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toStrictEqual(["SaaSy Land CLI", "Release notes"])
   })
 
   it("lists nothing on a page that is not the index of a section", () => {
-    const { container } = renderAt({ children: <SectionPages />, pathname: "/docs" })
+    const { container } = renderAt({ children: <SectionPages />, pathname: ROUTES.DOCS.INDEX })
 
     expect(container).toBeEmptyDOMElement()
   })

@@ -14,6 +14,7 @@ import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/ren
 
 import { breadcrumbDividers } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { adminUser } from "~/src/presentation/components/custom/admin/__test__/fixtures/auth"
+import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixtures/date"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
 import { AdminUserProfilePending } from "~/src/presentation/components/custom/admin/users/admin-user-profile-pending"
 import { AdminUsersAllPending } from "~/src/presentation/components/custom/admin/users/admin-users-all-pending"
@@ -36,7 +37,7 @@ const renderUsers = ({
     path,
 
     seed: (queryClient) => {
-      queryClient.setQueryData(getUsersPageQuery().queryKey, { pendingVerification: 0, rows: [user], total: 1 })
+      queryClient.setQueryData(getUsersPageQuery().queryKey, { pendingVerification: 0, readAt: fixtureDate, rows: [user], total: 1 })
     },
   })
 

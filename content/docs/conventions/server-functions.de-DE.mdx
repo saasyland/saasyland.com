@@ -116,7 +116,7 @@ Servercode wirft `AppError` mit einem Code aus `ERROR_CODES` in `src/modules/_co
 - `withRequest` wirft einen `AppError` nur mit seinem Code erneut, bei `AUTH_API_ERROR` mit seinem Auth-Fehlerschlüssel, macht Zod-Fehler zu `VALIDATION` und loggt alles andere, bevor es mit `INTERNAL_ERROR` antwortet, sodass weder Stacktrace noch SQL den Browser erreicht. `authorized` und `withRateLimit` machen vorher aus einem Better-Auth-API-Fehler `AUTH_API_ERROR`; hinter `withRequest` allein wird ein solcher Fehler geloggt und mit `INTERNAL_ERROR` beantwortet. Ein `redirect()` oder `notFound()`, das ein Handler wirft, geht vor all dem unverändert durch, sodass der Router oder bei einer Query oder Mutation `setupRouterSsrQueryIntegration` darauf reagiert: TanStack Router verlangt, dass Code, der um eine Weiterleitung herum Fehler abfängt, sie erneut wirft.
 - Im Browser macht `useErrorMessage()` aus `src/hooks/intl/use-error-message.ts` aus jedem Fehler den übersetzten Text `errors.codes.<CODE>` oder `auth.errors.<key>`. Formulare zeigen ihn mit `toast.error(errorMessage(error))` an.
 - Eine Serverfunktion, die den Datensatz einer Seite liest, wirft `notFound()` von TanStack Router, wenn es keinen gibt, wie `get-course.ts`. Der Fehler läuft durch die Query und den Loader, und der Router zeigt seine Not-found-Seite. Eine Serverfunktion, die einen fehlenden Datensatz ändert, wirft `NOT_FOUND`, dessen Text ein Toast zeigt.
-- Eine Serverfunktion meldet einen fehlenden Datensatz oder eine Ablehnung mit einem Code von `AppError`, nie mit `redirect()` oder `notFound()` des Routers, und der Loader, der auf sie wartet, entscheidet, was die Seite tut. Heute wirft keine Serverfunktion eines von beiden, deshalb ruft nichts `useServerFn` auf. Eine, die umleiten muss, wird über eine Query oder Mutation erreicht, deren Umleitungen `setupRouterSsrQueryIntegration` folgt, oder über `useServerFn`; ein `notFound()` nur über eine Query, auf die ein Loader wartet. `src/__test__/server-function-control-flow.test.ts` schlägt fehl, wenn eine Serverfunktion, die eines davon wirft, auf anderem Weg erreicht wird.
+- Eine Serverfunktion meldet eine Ablehnung mit einem Code von `AppError`, nie mit `redirect()` des Routers, und der Loader, der auf sie wartet, entscheidet, was die Seite tut. Heute wirft keine Serverfunktion ein `redirect()`, deshalb ruft nichts `useServerFn` auf. Eine, die umleiten muss, wird über eine Query oder Mutation erreicht, deren Umleitungen `setupRouterSsrQueryIntegration` folgt, oder über `useServerFn`; ein `notFound()` nur über eine Query, auf die ein Loader wartet. `src/__test__/server-function-control-flow.test.ts` schlägt fehl, wenn eine Serverfunktion, die eines davon wirft, auf anderem Weg erreicht wird.
 
 ## Rückgabewerte
 
@@ -162,7 +162,7 @@ export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDia
     },
 
     onSuccess: async () => {
-      if (matchRoute({ params: { userId: user.id }, to: "/admin/users/$userId" }) !== false) {
+      if (matchRoute({ params: { userId: user.id }, to: ROUTES.ADMIN.USERS.USER }) !== false) {
         await router.navigate({ replace: true, to: ROUTES.ADMIN.USERS.ALL })
       }
 

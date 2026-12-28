@@ -50,7 +50,7 @@ The columns are the product with its description, its prices with the billing pe
 
 ## Creating, editing and archiving
 
-The page changes products in Polar through three server functions in `src/integrations/polar/polar.products.ts`, which validate their input with `polarZodSchemas` and need the `products:write` scope on `POLAR_ACCESS_TOKEN`:
+The page changes products in Polar through three server functions in `src/integrations/polar/polar.products.ts`, which validate their input with `productZodSchemas` (`src/modules/product/product.zod.ts`) and need the `products:write` scope on `POLAR_ACCESS_TOKEN`:
 
 - `createPolarProduct` (`product: ["create"]`), behind **New product** in the page header, creates a product with its name, description and status, public, private or draft, and one fixed price in `DEFAULT_CURRENCY.CODE`, paid once. A price below Polar's minimum, `POLAR.PRICE.MINIMUM_AMOUNT` in minor units, is refused before it reaches Polar.
 - `updatePolarProduct` (`product: ["update"]`), behind **Edit** in each row's menu, saves the name, the description and the status.

@@ -131,7 +131,7 @@ describe("a locked lesson", () => {
   })
 })
 
-const LESSON_ROUTE = "/courses/$course/$lesson"
+const LESSON_ROUTE = ROUTES.COURSES.LESSON
 
 const preloadOf = (lessonSlug: string) =>
   getLesson({ data: { courseSlug: COURSE_SLUG, lessonSlug, locale: I18N.SUPPORTED_LOCALE.EN_US, preload: true } })
@@ -152,7 +152,7 @@ const open = async ({
   readonly lessonSlug: string
   readonly router: ReturnType<typeof getRouter>
 }): Promise<void> => {
-  router.history.push(`${ROUTES.COURSES}/${COURSE_SLUG}/${lessonSlug}`)
+  router.history.push(`${ROUTES.COURSES.INDEX}/${COURSE_SLUG}/${lessonSlug}`)
   await router.load()
 }
 
@@ -219,7 +219,7 @@ describe("a preload, which runs while a pointer rests on a link to a lesson", ()
     await router.preloadRoute({ params: { course: COURSE_SLUG, lesson: "boundaries" }, to: LESSON_ROUTE })
     await open({ lessonSlug: "boundaries", router })
 
-    expect(router.state.location.pathname).toBe(`${ROUTES.COURSES}/${COURSE_SLUG}/boundaries`)
+    expect(router.state.location.pathname).toBe(`${ROUTES.COURSES.INDEX}/${COURSE_SLUG}/boundaries`)
 
     expect(cachedPage({ lessonSlug: "boundaries", router })).toMatchObject({ dataUpdateCount: 1, status: "success" })
     await expect(recordedLessons()).resolves.toStrictEqual([])

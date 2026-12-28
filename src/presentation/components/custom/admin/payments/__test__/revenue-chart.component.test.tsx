@@ -12,12 +12,13 @@ import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"
 
 import { reportElementSize } from "~/src/lib/testing/lib/element-size"
 
-import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
+import { adminQueryClient, dashboardRouter, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixtures/date"
 import { TimeSeriesBars } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart"
 import { RevenueChart } from "~/src/presentation/components/custom/admin/payments/revenue-chart"
 
 import dashboardMessages from "~/messages/en-US/dashboard.payments.json"
+import { ROUTES } from "~/src/routes"
 
 const CHART_SIZE = { height: 200, width: 320 } as const
 
@@ -88,7 +89,7 @@ const renderChart = ({
   const queryClient = adminQueryClient()
   queryClient.setQueryData(revenueQuery({ period }).queryKey, data)
 
-  return renderAdmin({ queryClient, ui: <RevenueChart period={period} /> })
+  return renderAdmin({ queryClient, router: dashboardRouter(period), ui: <RevenueChart /> })
 }
 
 const valueTicks = (container: HTMLElement) =>
@@ -106,7 +107,7 @@ describe("revenue panel", () => {
     expect(screen.getByText(labels.empty.description)).toBeVisible()
     expect(screen.queryByRole("tablist")).toBeNull()
     expect(screen.queryByRole("table")).toBeNull()
-    expect(screen.getByRole("link", { name: `View all: ${labels.title}` })).toHaveAttribute("href", "/admin/orders")
+    expect(screen.getByRole("link", { name: `View all: ${labels.title}` })).toHaveAttribute("href", ROUTES.ADMIN.ORDERS.INDEX)
   })
 
   it("shows each currency's revenue after refunds, its orders and its refunds, and lists every day beside the day of the period before", async () => {

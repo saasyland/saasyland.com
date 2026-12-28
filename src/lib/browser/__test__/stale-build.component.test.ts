@@ -3,7 +3,9 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import { leavePage, restorePage, showPage, startPageLeaving } from "~/src/lib/browser/__test__/fixtures/page-leaving"
 import { claimReload, isStaleBuildError, listenForStaleBuilds, whenPageStays } from "~/src/lib/browser/stale-build"
 
-const DESTINATION = "/blog"
+import { ROUTES } from "~/src/routes"
+
+const DESTINATION = ROUTES.BLOG.INDEX
 
 const runBuild = (src: string): void => {
   const script = document.createElement("script")
@@ -144,7 +146,7 @@ describe("a page of an older build", () => {
 
     expect(claimReload(DESTINATION)).toBe(true)
     expect(claimReload(DESTINATION)).toBe(false)
-    expect(claimReload("/docs")).toBe(true)
+    expect(claimReload(ROUTES.DOCS.INDEX)).toBe(true)
 
     runBuild("/_build/index-Cynr7XPe.js")
 

@@ -13,6 +13,8 @@ import { priceInHours } from "~/src/modules/license/license.pricing"
 
 import { docsMarkdown, llmsFullText, llmsText, writeDocsMarkdown } from "~/src/lib/build/docs-markdown"
 
+import { ROUTES } from "~/src/routes"
+
 const ORIGIN = "https://saasyland.com"
 const PATHNAME = "/docs/guides/add-a-feature"
 
@@ -172,7 +174,7 @@ describe("llms files", () => {
 describe(docsMarkdownPath, () => {
   it("names the Markdown file of a docs page after its localized path", () => {
     expect(docsMarkdownPath({ locale: I18N.SUPPORTED_LOCALE.EN_US, pathname: PATHNAME })).toBe(`${PATHNAME}.md`)
-    expect(docsMarkdownPath({ locale: I18N.SUPPORTED_LOCALE.UK_UA, pathname: "/docs" })).toBe("/uk-UA/docs.md")
+    expect(docsMarkdownPath({ locale: I18N.SUPPORTED_LOCALE.UK_UA, pathname: ROUTES.DOCS.INDEX })).toBe("/uk-UA/docs.md")
   })
 })
 
@@ -204,10 +206,12 @@ describe(writeDocsMarkdown, () => {
       "llms.txt": "# SaaSy Land\n",
       "pl-PL/docs/guides/add-a-feature/index.html": docsPage({ description: "Zbuduj ją.", title: "Dodawanie funkcji" }),
     })
-    const listed = ["/docs/guides/add-a-feature", "/docs", "/docs/project/changelog/page/2", "/blog"].map((pathname) => ({
-      canonical: `${ORIGIN}${pathname}`,
-      lang: I18N.SUPPORTED_LOCALE.EN_US,
-    }))
+    const listed = ["/docs/guides/add-a-feature", ROUTES.DOCS.INDEX, "/docs/project/changelog/page/2", ROUTES.BLOG.INDEX].map(
+      (pathname) => ({
+        canonical: `${ORIGIN}${pathname}`,
+        lang: I18N.SUPPORTED_LOCALE.EN_US,
+      }),
+    )
 
     await writeDocsMarkdown({
       directory,

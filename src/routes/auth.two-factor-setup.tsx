@@ -5,7 +5,6 @@ import { ShieldCheck } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { requireStaffTwoFactorSetup } from "~/src/integrations/better-auth/auth.routes"
-import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
@@ -34,7 +33,6 @@ const TwoFactorSetupPage = (): JSX.Element => {
 }
 
 export const Route = createFileRoute("/auth/two-factor-setup")({
-  validateSearch: authZodSchemas.authSearch,
   beforeLoad: requireStaffTwoFactorSetup,
   component: TwoFactorSetupPage,
 

@@ -19,7 +19,9 @@ import { savePostDraftMutation } from "~/src/lib/blog/post-editor"
 import { changedSources, postFormValues } from "~/src/lib/blog/post-form"
 import { refreshPost } from "~/src/lib/blog/post-publish"
 
-const route = getRouteApi("/admin/blog/$slug")
+import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi(ROUTES.ADMIN.BLOG.POST)
 
 export const usePostEditorForm = ({ post, today }: { readonly post: Blog["editablePost"]; readonly today: string }) => {
   const t = useTranslations("pages.admin.blog.editor")

@@ -446,4 +446,16 @@ export const AUTH_ADMIN_FLOWS = [
       },
     ],
   },
+  {
+    feature: FLOW_FEATURE.ADMIN_USERS,
+    id: "admin-users-tables-address",
+    outcome:
+      "Each table of users, invitations and audit log entries that is filtered, sorted and on its second page shows the same rows after a reload, from a link opened in a browser without the saved layout and with the back button",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      { spec: "admin-users.spec.ts", title: "the users table keeps its filter, sorting and page in the address" },
+      { spec: "admin-invitations.spec.ts", title: "the invitations table keeps its filter, sorting and page in the address" },
+      { spec: "admin-audit-log.spec.ts", title: "the audit log keeps its filter, sorting and page in the address" },
+    ],
+  },
 ] as const satisfies readonly E2e["flow"][]

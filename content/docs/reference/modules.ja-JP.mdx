@@ -35,7 +35,7 @@ metaDescription: "src/modules のすべてのモジュール。所有するデ�
 - `lesson-attachment/lesson-attachment.server.ts`: 新しいファイルやリンクの追加先レッスン（`attachmentTarget`）、レッスンのリンクとファイル、削除されたレッスンのファイルの R2 からの削除
 - `lesson/lesson.access.ts`：レッスンを開けるユーザーを決める `hasLessonAccess`、視聴者が先にメールアドレスを確認する必要があるかを判定する `mustConfirmEmail`、レッスンを開くことがライセンスの初回利用にあたるかを判定する `opensPurchase`
 - `lesson/lesson.form.ts`：レッスンのフォームの初期値。新しいレッスン用の `newLessonValues` と、保存済みのレッスン用の `lessonFormValues`
-- `lesson/lesson.server.ts`：セッション、ロール、ライセンスから視聴者を組み立てる `resolveViewer`、`getLesson` と `getLessonPlayback` のために D1 のセッションから視聴者を組み立てる `resolveStoredViewer`、動画レッスンの動画を結合する `playableVideo`、動画のない動画レッスンをテキストレッスンと区別する `isBeingRecorded`
+- `lesson/lesson.server.ts`：セッション、ロール、ライセンスから視聴者を組み立てる `resolveViewer`、`getLesson` と `getLessonPlayback` のために D1 のセッションから視聴者を組み立てる `resolveStoredViewer`
 - `license/license.api.ts`：`src/routes/api/cli.v1.*.ts` が提供する CLI ライセンス API である `licenseApiHandlers`
 - `license/license.bundles.ts`：リリースのテンプレートバンドルの R2 のキーと署名済み URL（`bundleObjectKey`、`signBundle`、`verifyBundle`）
 - `license/license.checkout.ts`：現在のリクエストの購入者が支払う金額。ライセンスのチェックアウトが請求する価格である `buyerTierPrice`、アップグレード先のプランの価格を Polar の価格のスナップショットから求める `buyerTierAmount`、上位プランの価格から顧客がライセンスにすでに支払った額を差し引く `upgradePrice`
@@ -61,7 +61,7 @@ metaDescription: "src/modules のすべてのモジュール。所有するデ�
 - `video/video.encoding.ts`: `scripts/publish-video.ts` と `scripts/encode-videos.ts` が実行する FFmpeg の計画（レンディション、引数、ストーリーボード）
 - `video/video.pipeline.ts`：`scripts/publish-video.ts` と `scripts/encode-videos.ts` の共通部分。録画を読み、FFmpeg の計画を実行して、ファイルを R2 にアップロードします
 - `video/video.playback.ts`：署名済みの再生パス（`createPlayback`、`verifyPlayback`）
-- `video/video.server.ts`: 動画のすべてのファイルを R2 から削除する `removeVideoObjects`
+- `video/video.server.ts`: 動画レッスンの動画を結合する `playableVideo`、動画のすべてのファイルを R2 から削除する `removeVideoObjects`
 - `withdrawal/withdrawal.form.ts`: `newWithdrawalValues`。撤回フォームの初期値
 - `withdrawal/withdrawal.server.ts`：撤回の意思表示が指定する有効なライセンスと、その時点での返金条件を求める `matchContract` と `accountContract`
 

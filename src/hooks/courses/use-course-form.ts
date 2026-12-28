@@ -17,6 +17,8 @@ import { updateCourseMutation } from "~/src/modules/course/use-cases/update-cour
 import { useFormLanguages } from "~/src/hooks/forms/use-form-languages"
 import { useSlugConflict } from "~/src/hooks/forms/use-slug-conflict"
 
+import { ROUTES } from "~/src/routes"
+
 export const useCourseForm = (course?: Course["select"]) => {
   const t = useTranslations("pages.admin.courses.form")
   const router = useRouter()
@@ -29,7 +31,7 @@ export const useCourseForm = (course?: Course["select"]) => {
     onSuccess: async ({ id }) => {
       await queryClient.invalidateQueries({ queryKey: COURSE.QUERY_KEYS.ALL })
       toast.success(t("created"))
-      await router.navigate({ ignoreBlocker: true, params: { courseId: id }, to: "/admin/courses/$courseId" })
+      await router.navigate({ ignoreBlocker: true, params: { courseId: id }, to: ROUTES.ADMIN.COURSES.COURSE })
     },
   })
 

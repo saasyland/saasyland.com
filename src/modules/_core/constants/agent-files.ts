@@ -1,3 +1,5 @@
+import { ROUTES } from "~/src/routes"
+
 const SKILL_SECTION = {
   DONE_WHEN: "Done when",
   NOT_COVERED_BY_CHECKS: "Not covered by checks",
@@ -20,7 +22,7 @@ export const AGENT_FILES = {
   },
   SKILL: {
     DESCRIPTION_MAX_LENGTH: 250,
-    DOCS_PATH: "/docs/agents/skills",
+    DOCS_PATH: `${ROUTES.DOCS.INDEX}/agents/skills`,
     FILE: "SKILL.md",
     MAX_LINES: 150,
     REQUIRED_SECTIONS: [SKILL_SECTION.STEPS, SKILL_SECTION.DONE_WHEN, SKILL_SECTION.NOT_COVERED_BY_CHECKS],

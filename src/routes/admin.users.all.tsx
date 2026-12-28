@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { dataGridPageSize } from "~/src/integrations/tanstack-table/table.preferences"
+import { addressRequest } from "~/src/integrations/tanstack-table/table.view"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
@@ -42,9 +42,12 @@ const UsersAllPage = (): JSX.Element => {
 export const Route = createFileRoute("/admin/users/all")({
   component: UsersAllPage,
 
-  loader: async ({ context }) => {
-    const pageSize = dataGridPageSize(USER_GRID_ID)
-    await context.queryClient.query({ ...getUsersPageQuery({ pageSize }), staleTime: "static" })
+  loader: async ({ context: { queryClient, tables } }) => {
+    const request = userZodSchemas.getUsers.safeParse(addressRequest({ id: USER_GRID_ID, tables }))
+
+    if (request.success) {
+      await queryClient.query({ ...getUsersPageQuery(request.data), staleTime: "static" })
+    }
   },
 
   head: pageHead,

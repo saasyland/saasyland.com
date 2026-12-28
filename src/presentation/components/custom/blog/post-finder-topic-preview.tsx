@@ -34,7 +34,7 @@ export const PostFinderTopicPreview = (): JSX.Element => {
   return (
     <div className="shrink-0">
       <PostFinderLabel id={labelId}>{t("topics")}</PostFinderLabel>
-      <PostFinderTopicGroup aria-labelledby={labelId} topics={shown} total={posts.length} />
+      <PostFinderTopicGroup aria-labelledby={labelId} topics={shown} />
       {topics.length > BLOG.FINDER_TOPICS && (
         <PopoverTrigger>
           <Button className={POST_FINDER_CLASSES.OPTION} variant="ghost">
@@ -46,7 +46,7 @@ export const PostFinderTopicPreview = (): JSX.Element => {
               {({ close }) => (
                 <>
                   <PostFinderLabel id={allLabelId}>{t("topics")}</PostFinderLabel>
-                  <PostFinderTopicGroup aria-labelledby={allLabelId} onPick={close} topics={topics} total={posts.length} />
+                  <PostFinderTopicGroup aria-labelledby={allLabelId} onPick={close} topics={topics} />
                 </>
               )}
             </Dialog>

@@ -426,7 +426,7 @@ Performance on both platforms is mostly geography and warmth: how far a request 
 
 On either platform, a cold start costs what your code costs to load. saasyland.com measured three changes to what its Worker loads:
 
-- **One static import** of a header name from a module that also imported the Polar client pulled about 1.4 MB of SDK into every cold start, and the landing page’s first byte took up to 1.4 seconds. The build now follows the Worker entry’s static imports and fails when they reach the Polar SDK, Drizzle or Resend, as the [performance convention](/docs/conventions/performance) records.
+- **One static import** of a header name from a module that also imported the Polar client pulled about 1.4 MB of SDK into every cold start, and the landing page’s first byte took up to 1.4 seconds. The build now follows the Worker entry’s static imports and fails when they reach Drizzle or Resend, as the [performance convention](/docs/conventions/performance) records.
 - **Content in the Worker.** Before [#239](https://github.com/saasyland/saasyland.com/pull/239), the Worker bundled the compiled docs and blog. Moving them into static files took the upload from 30,115 KiB to 13,465 KiB, the median wait before the handler ran on a new isolate from 934 ms to 561 ms, and the median time to first byte from 1,145 ms to 676 ms, on the preview deployment.
 - **A third less code.** [#600](https://github.com/saasyland/saasyland.com/pull/600) took the prerendered changelog pages out of the deployed Worker, from 35.3 MB to 24.0 MB of JavaScript. Responses that met a new isolate stayed as frequent and as slow, at 0.9 to 1.8 seconds: at that size, the time a new isolate took did not follow the size of the Worker. The build now fails above <RepositoryFact name="workerMaxMebibytes" /> MiB of code to protect each isolate's memory, not its start.
 
@@ -461,7 +461,7 @@ Two details matter in practice. On Cloudflare, a response served by Workers Cach
 
 ### Static assets
 
-Static files are where Cloudflare’s model is simplest: they are free, unlimited, "always served from the location nearest the request" and never run your code, and `run_worker_first` decides which paths reach the Worker at all. saasyland.com runs the Worker for every page and lets `/_build/*` and `/fonts/*` skip it. Static files are fast on Vercel too; the difference there is the meter, because every file is a CDN request.
+Static files are where Cloudflare’s model is simplest: they are free, unlimited, "always served from the location nearest the request" and never run your code, and `run_worker_first` decides which paths reach the Worker at all. saasyland.com runs the Worker for every page and lets the asset store answer every file it has. Static files are fast on Vercel too; the difference there is the meter, because every file is a CDN request.
 
 Two measurements from the site show what the first kilobytes are worth. Hinting the fonts as `103 Early Hints` brought First Contentful Paint from 168–208 ms down to 144–164 ms. And `robots.txt` and `llms.txt` skip the Worker because Lighthouse fetches them with a two-second timeout, and a slow Worker response once failed its SEO and agent-readiness audits.
 

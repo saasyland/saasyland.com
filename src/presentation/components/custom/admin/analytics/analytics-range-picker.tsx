@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { getRouteApi, useNavigate } from "@tanstack/react-router"
+import { getRouteApi } from "@tanstack/react-router"
 
 import { ANALYTICS } from "~/src/modules/_core/constants/analytics"
 
@@ -8,16 +8,16 @@ import { RangePicker } from "~/src/presentation/components/custom/admin/range-pi
 
 import { ROUTES } from "~/src/routes"
 
-const route = getRouteApi("/admin/analytics")
+const route = getRouteApi(ROUTES.ADMIN.ANALYTICS)
 
 export const AnalyticsRangePicker = (): JSX.Element => {
-  const navigate = useNavigate()
+  const navigate = route.useNavigate()
   const range = route.useSearch({ select: (search) => search.range })
 
   return (
     <RangePicker
       onChange={(option) => {
-        void navigate({ replace: true, resetScroll: false, search: { range: option }, to: ROUTES.ADMIN.ANALYTICS })
+        void navigate({ replace: true, resetScroll: false, search: (previous) => ({ ...previous, range: option }) })
       }}
       range={range}
       ranges={ANALYTICS.RANGES}

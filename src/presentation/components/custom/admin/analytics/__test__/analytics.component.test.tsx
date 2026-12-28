@@ -1,17 +1,20 @@
 import type { ReactElement } from "react"
 
 import { type QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { RouterProvider, createRootRoute, createRoute } from "@tanstack/react-router"
+import { RouterProvider, createRootRoute, createRoute, defaultStringifySearch } from "@tanstack/react-router"
 import { act, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl/react"
 import { beforeAll, describe, expect, it } from "vite-plus/test"
+
+import { AriaProvider } from "~/src/providers/aria-provider"
 
 import { trafficQuery } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.traffic"
 import type { AnalyticsEngine } from "~/src/integrations/cloudflare-analytics-engine/analytics-engine.types"
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import { ANALYTICS } from "~/src/modules/_core/constants/analytics"
 import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 import { TIME_SERIES } from "~/src/modules/_core/constants/time-series"
 import { churnQuery } from "~/src/modules/order/use-cases/get-churn"
@@ -50,11 +53,14 @@ const renderAnalytics = async ({
 }) => {
   const root = createRootRoute()
   const analytics = createRoute({ component: () => ui, getParentRoute: () => root, path: ROUTES.ADMIN.ANALYTICS })
-  const router = createTestRouter({ path: `${ROUTES.ADMIN.ANALYTICS}?range=${RANGE}`, routeTree: root.addChildren([analytics]) })
+  const router = createTestRouter({
+    path: `${ROUTES.ADMIN.ANALYTICS}${defaultStringifySearch({ breakdown: ANALYTICS.TRAFFIC.BREAKDOWN.PAGES, range: RANGE })}`,
+    routeTree: root.addChildren([analytics]),
+  })
   const view = render(
     <QueryClientProvider client={queryClient}>
       <IntlProvider formats={I18N.FORMATS} locale={I18N.SUPPORTED_LOCALE.EN_US} messages={adminMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
-        <RouterProvider router={router} />
+        <RouterProvider InnerWrap={AriaProvider} router={router} />
       </IntlProvider>
     </QueryClientProvider>,
   )
@@ -124,10 +130,11 @@ describe("traffic breakdown", () => {
     expect(screen.getByRole("tab", { name: labels.pages.title })).toHaveAttribute("aria-selected", "true")
     expect(bodyRows().map((row) => cellsOf(row))).toStrictEqual([
       ["/", "800"],
-      ["/docs", "434"],
+      [ROUTES.DOCS.INDEX, "434"],
     ])
 
     await user.click(screen.getByRole("tab", { name: labels.sources.title }))
+    await screen.findByRole("tab", { name: labels.sources.title, selected: true })
 
     expect(bodyRows().map((row) => cellsOf(row))).toStrictEqual([
       ["newsletter", "launch", "200"],
@@ -135,6 +142,7 @@ describe("traffic breakdown", () => {
     ])
 
     await user.click(screen.getByRole("tab", { name: labels.countries.title }))
+    await screen.findByRole("tab", { name: labels.countries.title, selected: true })
 
     expect(bodyRows().map((row) => cellsOf(row))).toStrictEqual([
       [countries.PL, "300"],

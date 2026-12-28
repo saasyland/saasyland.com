@@ -13,6 +13,7 @@ import { adminQueryClient, renderAdmin } from "~/src/presentation/components/cus
 import { CourseProgress } from "~/src/presentation/components/custom/admin/courses/course-progress"
 
 import dashboardMessages from "~/messages/en-US/dashboard.courses.json"
+import { ROUTES } from "~/src/routes"
 
 const labels = dashboardMessages.progress
 
@@ -49,7 +50,7 @@ describe("course progress panel", () => {
     )
     expect(fresh).toHaveTextContent(`Fresh course0 learners${labels.noLearners}40 lessons · 0 finished`)
     expect(within(present(fresh)).queryByRole("progressbar")).toBeNull()
-    expect(screen.getByRole("link", { name: `View all: ${labels.title}` })).toHaveAttribute("href", "/admin/courses")
+    expect(screen.getByRole("link", { name: `View all: ${labels.title}` })).toHaveAttribute("href", ROUTES.ADMIN.COURSES.INDEX)
   })
 
   it("shows at most the dashboard's preview of courses", () => {
@@ -63,6 +64,6 @@ describe("course progress panel", () => {
 
     expect(screen.getByRole("heading", { level: 2, name: labels.title })).toBeVisible()
     expect(screen.getByText(labels.empty.title)).toBeVisible()
-    expect(screen.getByRole("link", { name: labels.empty.action })).toHaveAttribute("href", "/admin/courses/create")
+    expect(screen.getByRole("link", { name: labels.empty.action })).toHaveAttribute("href", ROUTES.ADMIN.COURSES.CREATE)
   })
 })

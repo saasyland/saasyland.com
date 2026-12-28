@@ -20,7 +20,7 @@ Se la pagina appartiene a una funzionalità che un progetto può tralasciare, ag
 
 ## 2. Scrivi i messaggi
 
-Crea `messages/<locale>/pages.legal.terms.json` in ogni lingua. `metadata` è obbligatorio perché il loader ne legge l’intestazione del documento:
+Crea `messages/<locale>/pages.legal.terms.json` in ogni lingua. `metadata` è obbligatorio perché `pageHead` ne legge l’intestazione del documento:
 
 ```json title="messages/en-US/pages.legal.terms.json"
   "metadata": {
@@ -35,7 +35,7 @@ Crea `messages/<locale>/pages.legal.terms.json` in ogni lingua. `metadata` è ob
 
 ## 3. Crea il file di route
 
-Crea `src/routes/_site._marketing.terms.tsx`. I nomi che iniziano con un trattino basso sono i layout e non compaiono nell’indirizzo. La route contiene il componente della pagina, il suo `staticData`, il loader, `head` e `pendingComponent`:
+Crea `src/routes/_site._marketing.terms.tsx`. I nomi che iniziano con un trattino basso sono i layout e non compaiono nell’indirizzo. La route contiene il componente della pagina, il suo `staticData`, `head` e `pendingComponent`:
 
 ```tsx title="src/routes/_site._marketing.terms.tsx"
 export const Route = createFileRoute("/_site/_marketing/terms")({
@@ -47,8 +47,8 @@ export const Route = createFileRoute("/_site/_marketing/terms")({
 })
 ```
 
-- `pageHead` costruisce, da `metadata` del loader, il titolo, la descrizione, l’indirizzo canonico e i link alle altre lingue.
-- `TermsPage` renderizza `ContentPage` con `title` e `lead` della pagina, così ogni pagina di contenuto ha il titolo nello stesso punto, e passa `buildWebPageStructuredData` a `StructuredData`.
+- `pageHead` costruisce, dai `metadata` dei messaggi della pagina, il titolo, la descrizione, l’indirizzo canonico e i link alle altre lingue.
+- `TermsPage` renderizza `LegalPage` con `title`, `lead` e le sezioni della pagina. `LegalPage` renderizza `ContentPage`, così ogni pagina di contenuto ha il titolo nello stesso punto, e `WebPageStructuredData`, che scrive i dati strutturati della pagina.
 - `LegalPending` è lo scheletro che riproduce la pagina ([Scheletri](/docs/conventions/routes#skeletons)).
 
 ## 4. Collega la pagina

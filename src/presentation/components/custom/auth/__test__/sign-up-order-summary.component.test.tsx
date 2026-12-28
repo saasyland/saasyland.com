@@ -1,3 +1,4 @@
+import { createRootRoute, createRoute, defaultStringifySearch } from "@tanstack/react-router"
 import { cleanup, screen, within } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { beforeEach, describe, expect, it } from "vite-plus/test"
@@ -12,7 +13,7 @@ import { stampTierPrices } from "~/src/modules/license/__test__/fixtures/tier-pr
 import { LICENSE } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
 
-import { renderWithRouter } from "~/src/lib/testing/render/render"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { SignUpOrderSummary } from "~/src/presentation/components/custom/auth/sign-up-order-summary"
 import { SignUpOrderSummaryPending } from "~/src/presentation/components/custom/auth/sign-up-order-summary-pending"
@@ -21,7 +22,16 @@ import pricing from "~/messages/en-US/components.custom.pricing.json"
 import plPricing from "~/messages/pl-PL/components.custom.pricing.json"
 import { ROUTES } from "~/src/routes"
 
-const tierRedirect = (tier: License["select"]["tier"]): string => `${ROUTES.APP.INDEX}?${new URLSearchParams({ tier }).toString()}`
+const signUpRouter = (tier: License["select"]["tier"]) => {
+  const root = createRootRoute()
+  const signUp = createRoute({ getParentRoute: () => root, path: ROUTES.AUTH.SIGN_UP })
+  const redirect = `${ROUTES.APP.LICENSE}${defaultStringifySearch({ tier })}`
+
+  return createTestRouter({
+    path: `${ROUTES.AUTH.SIGN_UP}${defaultStringifySearch({ redirect })}`,
+    routeTree: root.addChildren([signUp]),
+  })
+}
 
 const listPrice = ({ locale, tier }: { readonly locale: I18n["locale"]; readonly tier: License["select"]["tier"] }): string =>
   new Intl.NumberFormat(locale, I18N.FORMATS.number.price).format(LICENSE_TEST_PRICES[tier]).replaceAll(/\s/gu, " ")
@@ -34,9 +44,10 @@ const renderSummary = ({
   readonly tier: License["select"]["tier"]
 }) =>
   renderWithRouter({
+    router: signUpRouter(tier),
     ui: (
       <IntlProvider formats={I18N.FORMATS} locale={locale} messages={getTestMessages(locale)} timeZone={I18N.DEFAULT_TIMEZONE}>
-        <SignUpOrderSummary redirect={tierRedirect(tier)} />
+        <SignUpOrderSummary />
       </IntlProvider>
     ),
   })

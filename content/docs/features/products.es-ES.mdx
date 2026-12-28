@@ -50,7 +50,7 @@ Las columnas son el producto con su descripción, sus precios con el periodo de 
 
 ## Crear, editar y archivar
 
-La página modifica los productos en Polar con tres funciones de servidor de `src/integrations/polar/polar.products.ts`, que validan su entrada con `polarZodSchemas` y necesitan el ámbito `products:write` en `POLAR_ACCESS_TOKEN`:
+La página modifica los productos en Polar con tres funciones de servidor de `src/integrations/polar/polar.products.ts`, que validan su entrada con `productZodSchemas` (`src/modules/product/product.zod.ts`) y necesitan el ámbito `products:write` en `POLAR_ACCESS_TOKEN`:
 
 - `createPolarProduct` (`product: ["create"]`), detrás de **Nuevo producto** en la cabecera de la página, crea un producto con su nombre, su descripción y su estado (público, privado o borrador) y un precio fijo en `DEFAULT_CURRENCY.CODE`, de pago único. Un precio por debajo del mínimo de Polar, `POLAR.PRICE.MINIMUM_AMOUNT` en unidades menores, se rechaza antes de llegar a Polar.
 - `updatePolarProduct` (`product: ["update"]`), detrás de **Editar** en el menú de cada fila, guarda el nombre, la descripción y el estado.

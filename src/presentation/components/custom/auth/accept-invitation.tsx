@@ -1,7 +1,7 @@
 import type { JSX, ReactNode } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { getRouteApi } from "@tanstack/react-router"
+import { getRouteApi, useLocation } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { INVITATION } from "~/src/modules/invitation/invitation.constants"
@@ -18,8 +18,9 @@ import { OAuthButtons } from "~/src/presentation/components/custom/auth/oauth-bu
 import { OAuthDivider } from "~/src/presentation/components/custom/auth/oauth-divider"
 
 import { APP_NAME } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
 
-const route = getRouteApi("/auth/invite")
+const route = getRouteApi(ROUTES.AUTH.INVITE)
 
 const SIGN_IN_TAGS = {
   link: (chunks: ReactNode) => <AcceptInvitationSignInLink>{chunks}</AcceptInvitationSignInLink>,
@@ -29,6 +30,7 @@ export const AcceptInvitation = (): JSX.Element => {
   const t = useTranslations("pages.auth.invite")
 
   const { token = "" } = route.useSearch()
+  const invitePage = useLocation({ select: (location) => location.publicHref })
   const { invitation } = useSuspenseQuery(invitationQuery({ token })).data
   const session = useSuspenseQuery(getCurrentSessionQuery).data
 
@@ -68,7 +70,7 @@ export const AcceptInvitation = (): JSX.Element => {
         {t("form.title", { appName: APP_NAME })}
       </AcceptInvitationHeading>
       <div className="mt-10 flex flex-col gap-6">
-        <OAuthButtons returnsToPage />
+        <OAuthButtons search={{ redirect: invitePage }} />
         <OAuthDivider />
         <AcceptInvitationForm email={invitation.email} />
       </div>

@@ -10,6 +10,7 @@ import { buildSitemap, buildSitemapIndex, isIndexable, listedPages, localizedSit
 import { present } from "~/src/lib/testing/lib/present"
 
 import { APP_URL } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
 
 const MODIFIED = "2026-11-17T09:30:00.000Z"
 
@@ -50,7 +51,7 @@ describe(listedPages, () => {
       page({ path: "/" }),
       page({ path: "/draft", robots: SEO.ROBOTS.NOINDEX }),
       page({ path: "/private/report" }),
-      page({ path: "/docs", robots: SEO.ROBOTS.NOINDEX_NOFOLLOW }),
+      page({ path: ROUTES.DOCS.INDEX, robots: SEO.ROBOTS.NOINDEX_NOFOLLOW }),
     ]
 
     expect(listedPages({ pages, robotsTxt: "User-agent: *\nDisallow: /private/" }).map(({ canonical }) => canonical)).toStrictEqual([
@@ -62,7 +63,7 @@ describe(listedPages, () => {
 
 describe(buildSitemap, () => {
   it("lists every page once, sorted, with the day it last changed and its language alternates", () => {
-    expect(buildSitemap([page({ path: "/docs" }), page({ path: "/" })])).toBe(
+    expect(buildSitemap([page({ path: ROUTES.DOCS.INDEX }), page({ path: "/" })])).toBe(
       [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
@@ -85,7 +86,10 @@ describe(buildSitemap, () => {
   })
 
   it("dates every page by the UTC day of its own last change", () => {
-    const sitemap = buildSitemap([{ ...page({ path: "/blog/post" }), modified: "2026-11-20T23:59:59.000Z" }, page({ path: "/docs" })])
+    const sitemap = buildSitemap([
+      { ...page({ path: "/blog/post" }), modified: "2026-11-20T23:59:59.000Z" },
+      page({ path: ROUTES.DOCS.INDEX }),
+    ])
 
     expect(sitemap).toContain(`    <loc>${APP_URL}/blog/post</loc>\n    <lastmod>2026-11-20</lastmod>`)
     expect(sitemap).toContain(`    <loc>${APP_URL}/docs</loc>\n    <lastmod>2026-11-17</lastmod>`)
@@ -119,16 +123,18 @@ describe(buildSitemap, () => {
   it("refuses a page that does not name itself or an x-default among its alternates", () => {
     const other = page({ path: "/other" })
 
-    expect(() => buildSitemap([{ ...page({ path: "/docs" }), alternates: other.alternates }, other])).toThrow(
+    expect(() => buildSitemap([{ ...page({ path: ROUTES.DOCS.INDEX }), alternates: other.alternates }, other])).toThrow(
       `${APP_URL}/docs does not name itself as an alternate`,
     )
     expect(() =>
-      buildSitemap([{ ...page({ path: "/docs" }), alternates: [{ href: `${APP_URL}/docs`, hreflang: I18N.SUPPORTED_LOCALE.EN_US }] }]),
+      buildSitemap([
+        { ...page({ path: ROUTES.DOCS.INDEX }), alternates: [{ href: `${APP_URL}/docs`, hreflang: I18N.SUPPORTED_LOCALE.EN_US }] },
+      ]),
     ).toThrow(`${APP_URL}/docs names no ${I18N.X_DEFAULT_HREFLANG} alternate`)
   })
 
   it("refuses alternates that do not name each other back", () => {
-    const pages = localizedSitemapPages({ baseUrl: APP_URL, modified: new Date(), pathname: "/docs" })
+    const pages = localizedSitemapPages({ baseUrl: APP_URL, modified: new Date(), pathname: ROUTES.DOCS.INDEX })
     const german = `${APP_URL}/de-DE/docs`
     const position = pages.findIndex(({ canonical }) => canonical === german)
     const changed = pages.with(position, withoutFrench(present(pages[position])))

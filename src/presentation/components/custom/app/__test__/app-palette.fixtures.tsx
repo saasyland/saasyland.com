@@ -6,6 +6,7 @@ import { vi } from "vite-plus/test"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import { COURSES_READ_AT } from "~/src/modules/course/__test__/fixtures/current-course"
 import { currentCoursesQuery } from "~/src/modules/course/use-cases/get-current-courses"
 import { currentLicenseKeyQuery } from "~/src/modules/license/use-cases/get-current-license-key"
 
@@ -21,7 +22,7 @@ type PaletteSeed = (queryClient: QueryClient) => void
 
 const EMPTY_WORKSPACE: readonly PaletteSeed[] = [
   (queryClient) => {
-    queryClient.setQueryData(currentCoursesQuery({ locale: I18N.DEFAULT_LOCALE }).queryKey, { courses: [] })
+    queryClient.setQueryData(currentCoursesQuery({ locale: I18N.DEFAULT_LOCALE }).queryKey, { courses: [], readAt: COURSES_READ_AT })
   },
   (queryClient) => {
     queryClient.setQueryData(currentLicenseKeyQuery.queryKey, { isPending: false })

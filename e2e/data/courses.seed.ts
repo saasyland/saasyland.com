@@ -1,6 +1,8 @@
 import { readdir, stat } from "node:fs/promises"
 import { join, relative } from "node:path"
 
+import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+
 import { COURSE } from "~/src/modules/course/course.constants"
 import { LESSON_ATTACHMENT } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { attachmentContentType, attachmentObjectKey } from "~/src/modules/lesson-attachment/lesson-attachment.utils"
@@ -10,6 +12,7 @@ import { mediaContentType, videoObjectKey } from "~/src/modules/video/video.util
 
 import { TEST_COURSE, TEST_LESSONS, TEST_MATERIALS } from "~/e2e/data/courses"
 import { SQL_NULL, json, literal } from "~/e2e/data/seed"
+import { TABLE_ROWS } from "~/e2e/data/table-rows"
 import { TEST_VIDEO, TEST_VIDEOS } from "~/e2e/data/videos"
 import type { E2e } from "~/e2e/e2e.types"
 
@@ -98,6 +101,10 @@ export const coursesSeed = async (): Promise<E2e["seed"]> => {
           `INSERT INTO video (id, title, duration_ms, width, height, size_bytes, caption_locales) VALUES (${literal(id)}, ${literal(title)}, ${durationMs}, ${width}, ${height}, ${sizeBytes}, ${json(captionLocales)}) ON CONFLICT(id) DO UPDATE SET title = excluded.title, size_bytes = excluded.size_bytes, caption_locales = excluded.caption_locales;`,
       ),
       `INSERT INTO course (id, slug, kind, status, level, icon, title, summary, outcomes, prerequisites) VALUES (${literal(TEST_COURSE.id)}, ${literal(TEST_COURSE.slug)}, ${literal(TEST_COURSE.kind)}, ${literal(COURSE.STATUS.PUBLISHED)}, ${literal(TEST_COURSE.level)}, ${literal(TEST_COURSE.icon)}, ${json(TEST_COURSE.title)}, ${json(TEST_COURSE.summary)}, ${json(TEST_COURSE.outcomes)}, ${json(TEST_COURSE.prerequisites)}) ON CONFLICT(id) DO UPDATE SET title = excluded.title, summary = excluded.summary, status = excluded.status, level = excluded.level, icon = excluded.icon, outcomes = excluded.outcomes, prerequisites = excluded.prerequisites;`,
+      ...TABLE_ROWS.map(
+        ({ date, name, slug }, index) =>
+          `INSERT INTO course (id, slug, status, position, title, summary, created_at, updated_at) VALUES (${literal(slug)}, ${literal(slug)}, ${literal(COURSE.STATUS.DRAFT)}, ${index + 1}, ${json({ [I18N.DEFAULT_LOCALE]: name })}, ${json({ [I18N.DEFAULT_LOCALE]: name })}, ${date}, ${date}) ON CONFLICT(id) DO NOTHING;`,
+      ),
       ...TEST_COURSE.chapters.map(
         (chapter, position) =>
           `INSERT INTO chapter (id, course_id, position, title, summary) VALUES (${literal(chapter.id)}, ${literal(TEST_COURSE.id)}, ${position}, ${json(chapter.title)}, ${json(chapter.summary)}) ON CONFLICT(id) DO UPDATE SET position = excluded.position, title = excluded.title, summary = excluded.summary;`,

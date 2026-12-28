@@ -14,6 +14,8 @@ import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
+import { ROUTES } from "~/src/routes"
+
 export const StopImpersonatingButton = (): JSX.Element => {
   const t = useTranslations("components.custom.impersonation-banner")
   const router = useRouter()
@@ -30,7 +32,7 @@ export const StopImpersonatingButton = (): JSX.Element => {
     onSuccess: async ({ id, name }) => {
       removeUserData(queryClient)
       router.clearCache()
-      await router.navigate({ params: { userId: id }, replace: true, to: "/admin/users/$userId" })
+      await router.navigate({ params: { userId: id }, replace: true, to: ROUTES.ADMIN.USERS.USER })
       toast.success(t("stopped", { name }))
     },
   })

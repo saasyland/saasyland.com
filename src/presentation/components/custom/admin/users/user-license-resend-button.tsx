@@ -12,7 +12,9 @@ import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
-const route = getRouteApi("/admin/users/$userId")
+import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi(ROUTES.ADMIN.USERS.USER)
 
 export const UserLicenseResendButton = (): JSX.Element => {
   const t = useTranslations("pages.admin.users.license.actions")

@@ -86,6 +86,7 @@ export interface Testing {
   }
   polarDiscount: {
     readonly basisPoints: number
+    readonly code?: models.DiscountPercentageOnceForeverDuration["code"]
     readonly id: string
     readonly metadata: Readonly<Record<string, string>>
     readonly name: string

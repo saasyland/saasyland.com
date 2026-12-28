@@ -2,8 +2,8 @@ import type { JSX } from "react"
 
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
+import * as zod from "zod"
 
-import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { searchParamsZodSchemas } from "~/src/modules/_core/zod/search-params"
@@ -32,7 +32,7 @@ const ResetPasswordPage = (): JSX.Element => {
 }
 
 export const Route = createFileRoute("/auth/reset-password")({
-  validateSearch: authZodSchemas.authSearch.extend({
+  validateSearch: zod.object({
     error: searchParamsZodSchemas.text(),
     token: searchParamsZodSchemas.text(),
   }),

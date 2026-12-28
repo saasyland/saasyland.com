@@ -1,7 +1,5 @@
 import type { NAVIGATION_GROUP } from "~/src/modules/_core/constants/navigation-group"
 
-import type { ROUTES } from "~/src/routes"
-
 export interface SiteNavigation {
   entry: { readonly label: string; readonly to: string }
   footerColumn: {
@@ -21,5 +19,4 @@ export interface SiteNavigation {
     readonly footer: readonly SiteNavigation["footerColumn"][]
     readonly header: readonly SiteNavigation["link"][]
   }
-  workspace: typeof ROUTES.ADMIN.INDEX | typeof ROUTES.APP.INDEX
 }

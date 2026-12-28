@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 
 import type { UseQueryOptions } from "@tanstack/react-query"
-import type { Column, ColumnDef, ColumnFiltersState, ReactTable, RowSelectionState, SortingState } from "@tanstack/react-table"
+import type { Column, ColumnDef, ReactTable, SortingState } from "@tanstack/react-table"
 import type * as zod from "zod"
 
 import type { TABLE } from "~/src/integrations/tanstack-table/table.constants"
@@ -9,8 +9,10 @@ import type { dataGridFeatures } from "~/src/integrations/tanstack-table/table.f
 import type { tableZodSchemas } from "~/src/integrations/tanstack-table/table.zod"
 
 import type { fieldsZodSchemas } from "~/src/modules/_core/zod/fields"
+import type { searchParamsZodSchemas } from "~/src/modules/_core/zod/search-params"
 
 export interface Table<TData extends { readonly id: string } = { readonly id: string }> {
+  address: { readonly id: string; readonly tables?: zod.infer<ReturnType<typeof searchParamsZodSchemas.tables>> }
   column: Column<Table["features"], TData>
   columnDef: ColumnDef<Table["features"], TData>
   dateRange: zod.infer<typeof fieldsZodSchemas.dateRange>
@@ -54,18 +56,14 @@ export interface Table<TData extends { readonly id: string } = { readonly id: st
   row: { readonly id: string }
   rowDrag: {
     readonly dragged: TData | undefined
+    readonly followed: TData | undefined
     readonly isDragging: () => boolean
     readonly isEnabled: boolean
     readonly onDragEnd: (end: { readonly isDropped: boolean; readonly row: TData }) => void
     readonly onDragOver: (row: TData) => void
     readonly onDragStart: (row: TData) => void
     readonly onStep: (move: Table<TData>["move"]) => void
+    readonly unfollow: () => void
   }
-  queryState: {
-    readonly columnFilters: ColumnFiltersState
-    readonly globalFilter: string
-    readonly pageIndex: number
-    readonly rowSelection: RowSelectionState
-    readonly sorting: SortingState
-  }
+  view: zod.infer<typeof tableZodSchemas.view>
 }

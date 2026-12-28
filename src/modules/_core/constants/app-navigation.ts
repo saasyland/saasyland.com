@@ -4,7 +4,7 @@ import { ROUTES } from "~/src/routes"
 
 const PAGES = [
   { icon: Home, label: "navigation.auth.app.overview", to: ROUTES.APP.INDEX },
-  { icon: GraduationCap, label: "navigation.courses.app.courses", to: ROUTES.COURSES },
+  { icon: GraduationCap, label: "navigation.courses.app.courses", to: ROUTES.COURSES.INDEX },
   { icon: KeyRound, label: "navigation.license.app.license", to: ROUTES.APP.LICENSE },
   { icon: CreditCard, label: "navigation.billing.app.billing", to: ROUTES.APP.BILLING },
   { icon: Settings, label: "navigation.auth.app.settings", to: ROUTES.APP.SETTINGS.INDEX },

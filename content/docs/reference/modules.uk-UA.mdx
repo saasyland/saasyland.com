@@ -35,7 +35,7 @@ metaDescription: "Усі модулі в src/modules: таблиці бази д
 - `lesson-attachment/lesson-attachment.server.ts`: урок, до якого потрапляє новий файл чи посилання (`attachmentTarget`), посилання й файли уроку та видалення з R2 файлів видалених уроків
 - `lesson/lesson.access.ts`: `hasLessonAccess`, тобто хто може відкрити урок, `mustConfirmEmail`, тобто чи мусить глядач спершу підтвердити свою адресу, і `opensPurchase`, тобто чи є його відкриття першим використанням ліцензії
 - `lesson/lesson.form.ts`: початкові значення форм уроку, для нового уроку (`newLessonValues`) і для збереженого (`lessonFormValues`)
-- `lesson/lesson.server.ts`: `resolveViewer`, який будує глядача із сесії, ролі та ліцензії, `resolveStoredViewer`, який будує його із сесії в D1 для `getLesson` і `getLessonPlayback`, `playableVideo`, приєднання відео до відеоуроку, і `isBeingRecorded`, яка відрізняє відеоурок без відео від текстового уроку
+- `lesson/lesson.server.ts`: `resolveViewer`, який будує глядача із сесії, ролі та ліцензії, і `resolveStoredViewer`, який будує його із сесії в D1 для `getLesson` і `getLessonPlayback`
 - `license/license.api.ts`: `licenseApiHandlers`, API ліцензій для CLI, який обслуговують `src/routes/api/cli.v1.*.ts`
 - `license/license.bundles.ts`: ключ R2 і підписана URL-адреса бандла шаблонів випуску (`bundleObjectKey`, `signBundle`, `verifyBundle`)
 - `license/license.checkout.ts`: скільки платить покупець поточного запиту: `buyerTierPrice`, ціна, яку стягує оплата ліцензії, `buyerTierAmount`, ціна вищого плану зі знімка цін Polar, і `upgradePrice`, ціна вищого плану за вирахуванням того, що клієнт уже заплатив за ліцензії
@@ -61,7 +61,7 @@ metaDescription: "Усі модулі в src/modules: таблиці бази д
 - `video/video.encoding.ts`: план FFmpeg (рендиції, аргументи, storyboard), який виконують `scripts/publish-video.ts` і `scripts/encode-videos.ts`
 - `video/video.pipeline.ts`: спільне для `scripts/publish-video.ts` і `scripts/encode-videos.ts`: читає запис, виконує план FFmpeg і завантажує файли в R2
 - `video/video.playback.ts`: підписані шляхи відтворення (`createPlayback`, `verifyPlayback`)
-- `video/video.server.ts`: `removeVideoObjects`, що видаляє з R2 усі файли відео
+- `video/video.server.ts`: `playableVideo`, приєднання відео до відеоуроку, і `removeVideoObjects`, що видаляє з R2 усі файли відео
 - `withdrawal/withdrawal.form.ts`: `newWithdrawalValues`, значення, з яких починається форма відмови від договору
 - `withdrawal/withdrawal.server.ts`: `matchContract` і `accountContract`, активна ліцензія, яку називає заява про відмову від договору, та її умови повернення коштів на той момент
 

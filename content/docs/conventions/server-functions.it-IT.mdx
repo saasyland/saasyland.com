@@ -116,7 +116,7 @@ Il codice server lancia `AppError` con un codice di `ERROR_CODES` in `src/module
 - `withRequest` rilancia un `AppError` con il solo codice, più la chiave di errore di autenticazione per `AUTH_API_ERROR`, trasforma gli errori di Zod in `VALIDATION` e registra nei log tutto il resto prima di rispondere `INTERNAL_ERROR`, quindi nessuno stack trace o SQL arriva al browser. `authorized` e `withRateLimit` trasformano prima un errore dell’API di Better Auth in `AUTH_API_ERROR`; dietro il solo `withRequest`, un errore del genere viene registrato nei log e riceve come risposta `INTERNAL_ERROR`. Un `redirect()` o un `notFound()` lanciato da un handler passa intatto, prima di tutto questo, così il router, o `setupRouterSsrQueryIntegration` per una query o una mutation, agisce di conseguenza: TanStack Router chiede che il codice che intercetta gli errori attorno a un redirect lo rilanci.
 - Nel browser, `useErrorMessage()` da `src/hooks/intl/use-error-message.ts` trasforma qualsiasi errore nel testo tradotto di `errors.codes.<CODE>` o `auth.errors.<key>`. I form lo mostrano con `toast.error(errorMessage(error))`.
 - Una funzione server che legge il record di una pagina lancia `notFound()` di TanStack Router quando non esiste, come fa `get-course.ts`. L’errore attraversa la query e il loader, e il router mostra la sua pagina not-found. Una funzione server che modifica un record mancante lancia `NOT_FOUND`, il cui messaggio appare in un toast.
-- Una funzione server segnala un record mancante o un rifiuto con un codice `AppError`, mai con `redirect()` o `notFound()` del router, e il loader che la attende decide che cosa fa la pagina. Oggi nessuna funzione server lancia l’uno o l’altro, ed è per questo che niente chiama `useServerFn`. Una che deve reindirizzare si raggiunge tramite una query o una mutation, i cui reindirizzamenti `setupRouterSsrQueryIntegration` segue, oppure tramite `useServerFn`; un `notFound()` solo tramite una query che un loader attende. `src/__test__/server-function-control-flow.test.ts` fallisce quando una funzione server che ne lancia uno viene raggiunta in un altro modo.
+- Una funzione server segnala un rifiuto con un codice `AppError`, mai con `redirect()` del router, e il loader che la attende decide che cosa fa la pagina. Oggi nessuna funzione server lancia un `redirect()`, ed è per questo che niente chiama `useServerFn`. Una che deve reindirizzare si raggiunge tramite una query o una mutation, i cui reindirizzamenti `setupRouterSsrQueryIntegration` segue, oppure tramite `useServerFn`; un `notFound()` solo tramite una query che un loader attende. `src/__test__/server-function-control-flow.test.ts` fallisce quando una funzione server che ne lancia uno viene raggiunta in un altro modo.
 
 ## Valori restituiti
 
@@ -162,7 +162,7 @@ export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDia
     },
 
     onSuccess: async () => {
-      if (matchRoute({ params: { userId: user.id }, to: "/admin/users/$userId" }) !== false) {
+      if (matchRoute({ params: { userId: user.id }, to: ROUTES.ADMIN.USERS.USER }) !== false) {
         await router.navigate({ replace: true, to: ROUTES.ADMIN.USERS.ALL })
       }
 

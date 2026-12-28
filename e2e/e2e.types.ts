@@ -65,13 +65,6 @@ export interface E2e {
   }
   googleGrant: zod.output<typeof testingZodSchemas.googleGrant>
   googleIdentity: zod.output<typeof testingZodSchemas.googleIdentity>
-  layoutShift: PerformanceEntry & {
-    readonly sources: readonly {
-      readonly currentRect: DOMRectReadOnly
-      readonly node: Node | null
-      readonly previousRect: DOMRectReadOnly
-    }[]
-  }
   machine: {
     readonly cli: string
     readonly env: Readonly<Record<string, string>>

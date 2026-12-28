@@ -28,12 +28,14 @@ import { DragHandle } from "~/src/presentation/components/custom/admin/courses/d
 import { LessonAccessBadge } from "~/src/presentation/components/custom/courses/lesson-access-badge"
 import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu"
 
+import { ROUTES } from "~/src/routes"
+
 const LESSON_STATUS_BADGES: Record<Lesson["select"]["status"], BadgeVariant> = {
   [LESSON.STATUS.DRAFT]: "neutral",
   [LESSON.STATUS.PUBLISHED]: "accent",
 }
 
-const route = getRouteApi("/admin/courses/$courseId")
+const route = getRouteApi(ROUTES.ADMIN.COURSES.COURSE)
 
 interface CurriculumLessonProps {
   readonly lesson: Course["editorLesson"]
@@ -84,7 +86,7 @@ export const CurriculumLesson = ({ lesson, number }: CurriculumLessonProps): JSX
         <div className="ml-auto flex items-center">
           <RowMenu label={t("curriculum.menu", { name: title })}>
             <DropdownMenuItem
-              href={linkOptions({ params: { courseId, lessonId: lesson.id }, to: "/admin/courses/$courseId/lessons/$lessonId" })}
+              href={linkOptions({ params: { courseId, lessonId: lesson.id }, to: ROUTES.ADMIN.COURSES.LESSON })}
               textValue={t("curriculum.edit")}
             >
               <Pencil aria-hidden />

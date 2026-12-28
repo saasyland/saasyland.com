@@ -61,7 +61,7 @@ faq:
     answer: >-
       Proś o kody wyjścia, a nie o podsumowanie. „Gotowe” znaczy, że każde polecenie z Twojej definicji
       ukończenia zakończyło się kodem 0, po kolei, na commicie, na który wskazuje pull request, i że CI
-      przeszło na tym samym commicie i ponownie w kolejce scalania. Przebieg w tle, który się nie skończył, nie ma kodu wyjścia,
+      przeszło na tym samym commicie i ponownie w kolejce scalania, jeśli main od tego czasu się przesunął. Przebieg w tle, który się nie skończył, nie ma kodu wyjścia,
       commitu, którego nie wypchnięto, nie ma w pull requeście, a rebase unieważnia każdy wcześniejszy
       wynik.
   - question: Co powinien zawierać brief dla agenta AI do programowania?
@@ -275,7 +275,7 @@ Konflikty Gita to ten łatwy rodzaj: Git Ci o nich mówi. Niebezpieczny rodzaj t
 
 - **Objaw:** `main` nie przechodzi kontroli, którą przeszedł każdy scalony pull request.
 - **Przyczyna źródłowa:** kontrole #221 działały względem `main`, który nie zawierał jeszcze #220. Nasze wymagane kontrole statusu nie wymagają, żeby gałąź była aktualna przed scaleniem.
-- **Rozwiązanie:** #222 naprawił `main`. Nasz skrypt robił rebase tylko wtedy, gdy GitHub odmawiał scalenia, a pull request, który jest jedynie w tyle za main, tego nie wywołuje, więc przez jakiś czas agenci robili rebase i uruchamiali ponownie definicję ukończenia tuż przed wejściem swojego pull requesta do kolejki. Od 21 listopada kolejka scalania GitHuba uruchamia każdą wymaganą kontrolę na commicie typu squash pull requesta na bazie aktualnego main i pull requestów, które czekają przed nim, i przesuwa main na commit, który przetestowała. #221 nie przeszedłby dziś w kolejce, zamiast zepsuć `main`.
+- **Rozwiązanie:** #222 naprawił `main`. Nasz skrypt robił rebase tylko wtedy, gdy GitHub odmawiał scalenia, a pull request, który jest jedynie w tyle za main, tego nie wywołuje, więc przez jakiś czas agenci robili rebase i uruchamiali ponownie definicję ukończenia tuż przed wejściem swojego pull requesta do kolejki. Od 21 listopada kolejka scalania GitHuba uruchamia każdą wymaganą kontrolę na commicie typu squash pull requesta na bazie aktualnego main i pull requestów, które czekają przed nim, chyba że przeszły już na dokładnie tym kodzie, i przesuwa main na commit, który przetestowała. #221 nie przeszedłby dziś w kolejce, zamiast zepsuć `main`.
 - **Zasada:** wynik jest ważny dla jednej pary commitów: gałęzi i main, na którym ją przetestowano. Zmień którykolwiek z nich, a wynik wygasa.
 
 Wymaganie aktualnych gałęzi to rozwiązanie rygorystyczne; rulesety GitHuba je oferują. Jej ceną jest przepustowość. Mediana naszych ostatnich 33 udanych przebiegów CI pull requestów wynosiła 21 minut, gdy zmierzyliśmy ją 20 listopada, więc ściśle szeregowa kolejka, w której każde scalenie zmusza następny pull request do ponownego builda, scala w najlepszym razie około trzech pull requestów na godzinę. Agenci produkują więcej. Wybieraj świadomie: rygorystycznie i wolno, kolejka scalania, która łączy pull requesty w partie, albo luźniejsza reguła plus tania kontrola tego, co zmieniło się na main od przebiegu CI gałęzi. Wybraliśmy kolejkę scalania; liczby podaje aktualizacja poniżej.
@@ -302,7 +302,7 @@ Nasza definicja ukończenia ma dwie części. Przed pushem agent sprawdza typy, 
 - **Przyczyna źródłowa:** stan lokalny zgłoszony jako stan zdalny.
 - **Zasada:** „gotowe” obejmuje to, że `git status -sb` nie pokazuje żadnych commitów przed gałęzią zdalną, a commit head pull requesta jest tym, który przetestowano.
 
-**Po rebasie wszystko jest znowu niezweryfikowane.** Rebase tworzy nowe commity. Testy uruchomione przed nim działały na commitach, które już nie istnieją, względem main, który się przesunął. Nasi agenci po każdym rebasie uruchamiają ponownie definicję ukończenia, a kolejka scalania uruchamia CI jeszcze raz na połączeniu, które zaraz scali; powodem są opisane wyżej #220 i #221.
+**Po rebasie wszystko jest znowu niezweryfikowane.** Rebase tworzy nowe commity. Testy uruchomione przed nim działały na commitach, które już nie istnieją, względem main, który się przesunął. Nasi agenci po każdym rebasie uruchamiają ponownie definicję ukończenia, a kolejka scalania uruchamia CI jeszcze raz na połączeniu, które zaraz scali, chyba że CI przeszło już na dokładnie tym kodzie; powodem są opisane wyżej #220 i #221.
 
 **O scaleniu decyduje CI, lokalne przebiegi to filtr.** Lokalne przebiegi wyłapują większość problemów kilka minut wcześniej, niż zrobiłoby to CI, a agent nigdy nie powinien wypychać czegoś, czego nie uruchomił. Liczy się jednak wynik na commicie, który scalasz, uzyskany na maszynie, z której nie korzysta nikt inny. Niektóre błędy znajdzie tylko CI albo wdrożenie: limit przesyłania Cloudflare zablokował kiedyś wdrożenie, które przeszło wszystkie inne kontrole. Przez jakiś czas wspólne wdrożenie podglądu było przez to krokiem wymaganym, bo tylko ono przesyłało Workera; teraz wymagana kontrola przesyła Workera każdego pull requesta jako wersję, która nie zostaje wdrożona, a Cloudflare sprawdza ją tak, jak sprawdziłby wdrożenie.
 

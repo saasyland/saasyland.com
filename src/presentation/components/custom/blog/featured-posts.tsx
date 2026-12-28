@@ -6,7 +6,9 @@ import { useTranslations } from "use-intl/react"
 import { FeaturedLeadPost } from "~/src/presentation/components/custom/blog/featured-lead-post"
 import { FeaturedSidePost } from "~/src/presentation/components/custom/blog/featured-side-post"
 
-const route = getRouteApi("/_site/_marketing/blog/")
+import { ROUTE_IDS } from "~/src/routes"
+
+const route = getRouteApi(ROUTE_IDS.BLOG.INDEX)
 
 export const FeaturedPosts = (): JSX.Element | undefined => {
   const t = useTranslations("pages.blog.index")

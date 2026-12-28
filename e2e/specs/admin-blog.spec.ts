@@ -8,7 +8,7 @@ import { BLOG } from "~/src/modules/_core/constants/blog"
 
 import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
-import { gridOf, showLargestPage } from "~/e2e/fixtures/data-grid"
+import { expectViewInAddress, filterByText, gridOf, showLargestPage } from "~/e2e/fixtures/data-grid"
 import locales from "~/messages/en-US/locales.json" with { type: "json" }
 import blogMessages from "~/messages/en-US/pages.admin.blog.json" with { type: "json" }
 import { ROUTES } from "~/src/routes"
@@ -31,7 +31,7 @@ test("the blog list shows every published post with the languages it is written 
   page,
 }) => {
   await signInAsAdmin(page)
-  await appPage.open(ROUTES.ADMIN.BLOG)
+  await appPage.open(ROUTES.ADMIN.BLOG.INDEX)
   const grid = gridOf({ label: blogMessages.title, page })
   await showLargestPage(grid)
 
@@ -50,4 +50,17 @@ test("the blog list shows every published post with the languages it is written 
 
   await lead.getByRole("button", { name: /^Actions for /u }).click()
   await expect(page.getByRole("menuitem", { name: blogMessages.actions.view })).toHaveAttribute("href", `${ROUTES.BLOG.INDEX}/${LEAD}`)
+})
+
+test("the blog posts table keeps its filter, sorting and page in the address", async ({ appPage, page }) => {
+  const { headers } = blogMessages.table
+  await signInAsAdmin(page)
+  await expectViewInAddress({
+    appPage,
+    filter: (grid) => filterByText({ column: headers.post, grid, text: "the" }),
+    label: blogMessages.title,
+    page,
+    path: ROUTES.ADMIN.BLOG.INDEX,
+    sortedColumn: headers.post,
+  })
 })

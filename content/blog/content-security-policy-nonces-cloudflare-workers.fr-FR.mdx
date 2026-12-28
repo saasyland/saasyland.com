@@ -505,7 +505,7 @@ for (const path of [ROUTES.HOME, ROUTES.AUTH.SIGN_IN]) {
 }
 ```
 
-Le premier script doit s’exécuter, et le second doit être bloqué et signalé comme une violation de `script-src`, sur une page prérendue comme sur une page rendue. Chaque pull request et chaque passage dans la file de fusion exécutent la suite dans Chromium et dans WebKit, un push sur `main` l’exécute de nouveau dans WebKit, et une exécution planifiée chaque semaine lance les deux. Les tests unitaires de `server.test.ts` et `workers.content-security-policy.test.ts` couvrent les chaînes de la politique, un nonce neuf par réponse et chaque branche de la réécriture.
+Le premier script doit s’exécuter, et le second doit être bloqué et signalé comme une violation de `script-src`, sur une page prérendue comme sur une page rendue. La suite s’exécute dans Chromium et dans WebKit avant chaque fusion, puis de nouveau chaque nuit. Les tests unitaires de `server.test.ts` et `workers.content-security-policy.test.ts` couvrent les chaînes de la politique, un nonce neuf par réponse et chaque branche de la réécriture.
 
 ## Les erreurs qui désactivent discrètement une politique
 

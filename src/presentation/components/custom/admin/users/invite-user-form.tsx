@@ -4,11 +4,12 @@ import { useForm } from "@tanstack/react-form"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { OverlayTriggerStateContext } from "react-aria-components"
 import { toast } from "sonner"
-import { useLocale, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/error-codes"
 import { getLocaleName } from "~/src/modules/_core/utils/locale"
@@ -23,11 +24,8 @@ import { OptionField } from "~/src/presentation/components/custom/admin/option-f
 import { UserTextField } from "~/src/presentation/components/custom/admin/users/user-text-field"
 import { DialogForm } from "~/src/presentation/components/custom/feedback/dialog-form"
 
-const { shape } = invitationZodSchemas.createInvitation
-
 export const InviteUserForm = (): JSX.Element => {
   const t = useTranslations("pages.admin.users")
-  const locale = useLocale()
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
   const dialog = use(OverlayTriggerStateContext)
@@ -46,7 +44,7 @@ export const InviteUserForm = (): JSX.Element => {
     },
   })
 
-  const defaultValues: Invitation["createInvitation"] = { email: "", locale: shape.locale.parse(locale), role: AUTH.DEFAULT_ROLE }
+  const defaultValues: Invitation["createInvitation"] = { email: "", locale: getCurrentLocale(), role: AUTH.DEFAULT_ROLE }
 
   const form = useForm({
     defaultValues,

@@ -13,7 +13,10 @@ const AUTHOR = BLOG.AUTHORS[BLOG.AUTHOR.PIOTR_BOROWIECKI]
 
 describe("the structured data of the blog", () => {
   it("names a post's author and the author page for the page head", () => {
-    expect(pageAuthor(BLOG.AUTHOR.PIOTR_BOROWIECKI)).toStrictEqual({ name: AUTHOR.name, pathname: `${ROUTES.AUTHORS}/piotr-borowiecki` })
+    expect(pageAuthor(BLOG.AUTHOR.PIOTR_BOROWIECKI)).toStrictEqual({
+      name: AUTHOR.name,
+      pathname: `${ROUTES.AUTHORS.BASE}/piotr-borowiecki`,
+    })
   })
 
   it("describes an author as a person with the author page of the language, the image, the role and the profiles", () => {

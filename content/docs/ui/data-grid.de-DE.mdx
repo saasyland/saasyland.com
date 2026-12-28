@@ -36,7 +36,7 @@ const OrdersPage = (): JSX.Element => {
 | Prop               | Zweck                                                                                                                                                   |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `columns`          | Der Spaltensatz aus der `<entity>-columns.tsx` der Seite. Jede Zeile braucht eine String-`id`, die als Zeilen-ID dient                                  |
-| `id`               | Benennt das Raster: das Ende des Namens seines Layout-Cookies und der Anfang seines CSV-Dateinamens                                                     |
+| `id`               | Benennt das Raster: der Schlüssel seiner Ansicht in der Adresse, das Ende des Namens seines Layout-Cookies und der Anfang seines CSV-Dateinamens        |
 | `label`            | Der zugängliche Name der Tabelle, meist der Seitentitel                                                                                                 |
 | `data`             | Zeilen im Arbeitsspeicher, für ein Raster, das auf dem Client sucht, filtert, sortiert und paginiert                                                    |
 | `query`            | Servermodus: eine Funktion der Anfrage des Rasters, die Query-Optionen zurückgibt, die zu `{ rows, total }` auflösen                                    |
@@ -111,9 +111,28 @@ Mit `query` paginiert, sortiert, sucht und filtert das Raster auf dem Server. Es
 
 `filters` enthält die ID jeder gefilterten Spalte mit ihrem Wert. Die Route validiert die Anfrage mit dem Zod-Schema des Moduls, bevor sie die Serverfunktion erreicht, wie es `/admin/orders` mit `orderZodSchemas.getOrders.parse(request)` tut. Bis die erste Seite ankommt, zeigt das Raster Skeleton-Zeilen; während eine spätere Seite lädt, behält es die bisherigen Zeilen abgeblendet, markiert die Tabelle als beschäftigt und deaktiviert das Blättern. Query-Fehler gelangen bis zur Error Boundary der Route.
 
+## Die Ansicht in der Adresse [#view]
+
+Suche, Filter, Sortierung und Seite stehen in der Adresse, sodass ein Neuladen, ein geteilter Link und die Zurück-Schaltfläche dieselben Zeilen zeigen. Das Raster hält sie im Parameter `tables` unter seiner `id`, mit den Namen von TanStack Table. Das ist die zweite Seite der bezahlten Bestellungen, der kleinste Betrag zuerst:
+
+```json
+{
+  "orders": {
+    "columnFilters": [{ "id": "status", "value": ["paid"] }],
+    "pagination": { "pageIndex": 1, "pageSize": 10 },
+    "sorting": [{ "desc": false, "id": "totalAmount" }]
+  }
+}
+```
+
+- Eine Standardansicht hinterlässt nichts in der Adresse. `pagination` steht erst ab der zweiten Seite darin, zusammen mit der Seitengröße, sodass ein Link auch einem Admin mit einer anderen Seitengröße dieselben Zeilen zeigt. Der Eintrag bleibt, wenn dieser Admin zur ersten Seite zurückgeht.
+- `knownView` (`src/integrations/tanstack-table/table.view.ts`) lässt jede Spalte, jede Sortierung und jeden Filterwert weg, die das Raster nicht kennt, und eine Seite hinter der letzten öffnet die letzte, sodass auch ein alter oder vertippter Link Zeilen zeigt.
+- Jede Änderung ersetzt den Eintrag im Browserverlauf, sodass die Zurück-Schaltfläche die Seite verlässt, statt die Filter einzeln zurückzunehmen.
+- Die Route oder das Layout darüber deklariert den Parameter mit `tables: searchParamsZodSchemas.tables()`: `/admin` für jede Admin-Seite und `licenseZodSchemas.licenseSearch` für die Geräte auf `/app/license`.
+
 ## Layout
 
-Der Admin stellt das Raster um, und der Browser speichert es in einem Cookie pro Raster, das nach der `id` des Rasters benannt ist (`src/integrations/tanstack-table/table.preferences.ts`): welche Spalten sichtbar sind, ihre Reihenfolge, welche angeheftet sind, ihre Breiten, die Zeilendichte und die Seitengröße. Der Server liest dieses Cookie, sodass schon das erste Rendern das gespeicherte Layout zeigt und die Hydration nichts ändert. Eine Route, deren Raster auf dem Server blättert, lädt die erste Seite mit `dataGridPageSize(id)` vor, wie `/admin/courses`, sodass der Browser die Zeilen nach dem Laden der Seite nicht noch einmal anfordert. Suche, Filter, Sortierung und Auswahl werden nicht gespeichert. Layout zurücksetzen stellt die Standardwerte wieder her und löscht das Cookie. Ein Layout, dessen Cookie-Wert länger als `TABLE.COOKIE.MAX_VALUE_LENGTH` Zeichen würde oder das der Browser nicht speichert, bleibt nur für den Besuch erhalten.
+Der Admin stellt das Raster um, und der Browser speichert es in einem Cookie pro Raster, das nach der `id` des Rasters benannt ist (`src/integrations/tanstack-table/table.preferences.ts`): welche Spalten sichtbar sind, ihre Reihenfolge, welche angeheftet sind, ihre Breiten, die Zeilendichte und die Seitengröße. Der Server liest dieses Cookie, sodass schon das erste Rendern das gespeicherte Layout zeigt und die Hydration nichts ändert. Eine Route, deren Raster auf dem Server blättert, lädt die Zeilen, nach denen die Adresse fragt, in der gespeicherten Seitengröße vor, wie `/admin/courses` mit `addressRequest`, sodass der Browser die Zeilen nach dem Laden der Seite nicht noch einmal anfordert. Suche, Filter, Sortierung und Seite stehen stattdessen in der Adresse ([Die Ansicht in der Adresse](#view)), und die Auswahl wird nicht gespeichert. Layout zurücksetzen stellt die Standardwerte wieder her und löscht das Cookie. Ein Layout, dessen Cookie-Wert länger als `TABLE.COOKIE.MAX_VALUE_LENGTH` Zeichen würde oder das der Browser nicht speichert, bleibt nur für den Besuch erhalten.
 
 - **Menü Spalten.** Blendet jede Spalte ein und aus, die sich ausblenden lässt.
 - **Spaltenmenü.** Die Schaltfläche ⋮ jeder Kopfzeile sortiert aufsteigend oder absteigend, hebt die Sortierung auf, heftet die Spalte links oder rechts an, löst sie, verschiebt sie innerhalb ihrer Seite um eine Stelle nach links oder rechts und blendet sie aus.

@@ -6,7 +6,7 @@ export const PUBLIC_PAGES = [
   ROUTES.HOME,
   ROUTES.BLOG.INDEX,
   `${ROUTES.BLOG.INDEX}/ai-coding-agents-repository-readiness`,
-  ROUTES.COURSES,
+  ROUTES.COURSES.INDEX,
   testLessonPath(TEST_PREVIEW_LESSON.slug),
   ROUTES.DOCS.INDEX,
   DOCS_PAGE,

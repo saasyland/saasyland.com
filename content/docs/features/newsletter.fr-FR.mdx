@@ -47,7 +47,7 @@ Quand Resend refuse un lot entier, la réservation est levée, l’administrateu
 
 ## Désabonnement [#unsubscribing]
 
-Chaque e-mail se termine par une ligne qui explique pourquoi le lecteur le reçoit et par un lien vers `/newsletter/unsubscribe?token=` dans la langue de l’abonné, construit par `unsubscribeUrl`. Il porte aussi l’en-tête `List-Unsubscribe` avec cette adresse et `List-Unsubscribe-Post: List-Unsubscribe=One-Click`, afin que le client de messagerie puisse proposer son propre bouton de désabonnement. Ce bouton envoie un `POST` à la même adresse, auquel la route répond elle-même (`server.handlers.POST` dans `_site._marketing.newsletter.unsubscribe.tsx`) et qui désabonne aussitôt. Ouvrir l’adresse ne fait toujours que demander ; rien ne change tant que le lecteur n’appuie pas sur le bouton.
+Chaque e-mail se termine par une ligne qui explique pourquoi le lecteur le reçoit et par un lien vers `/newsletter/unsubscribe?token=` dans la langue de l’abonné, construit par `newsletterUrl`. Il porte aussi l’en-tête `List-Unsubscribe` avec cette adresse et `List-Unsubscribe-Post: List-Unsubscribe=One-Click`, afin que le client de messagerie puisse proposer son propre bouton de désabonnement. Ce bouton envoie un `POST` à la même adresse, auquel la route répond elle-même (`server.handlers.POST` dans `_site._marketing.newsletter.unsubscribe.tsx`) et qui désabonne aussitôt. Ouvrir l’adresse ne fait toujours que demander ; rien ne change tant que le lecteur n’appuie pas sur le bouton.
 
 ## Numéros [#issues]
 

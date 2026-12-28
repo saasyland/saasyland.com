@@ -67,12 +67,12 @@ oxlint は `correctness`、`nursery`、`pedantic`、`perf`、`restriction`、`st
 
 ページは 2 回レンダリングされます。サーバーで 1 回、React が HTML をハイドレーションするときにブラウザでもう 1 回です。両方のレンダリングが同じテキストを出力しなければ、React はハイドレーションの不一致（エラー #418）を報告してページをレンダリングし直します。そのためレンダリングのコードは、両者で異なる時計や実行環境のロケールを読みません。引数なしの `new Date()`、`Date.now`、`toLocaleString`、`toLocaleDateString`、`toLocaleTimeString` は使わず、両方が共有する値を使います。
 
-- 相対時間は、そのデータを読み込んだクエリの `dataUpdatedAt` から数えます（[国際化とロケール](/docs/features/internationalization)を参照）。
+- 相対時間は、ローダーがクエリを待つ場合はそのクエリの `dataUpdatedAt` から、ストリーミングする場合はサーバー関数が返す `readAt` から数えます（[国際化とロケール](/docs/features/internationalization)を参照）。
 - サイトが出力する年はビルドから取ります。フッターの著作権表示は、サイトをビルドした UTC の年である `REPOSITORY_FACTS.buildYear` で終わります。
 - 数値と日付は `useFormat` を通し、ページのロケールとユーザーのタイムゾーンでフォーマットします。
 - `CheckoutActivation` の有効化タイムアウトのようなブラウザでの待ち時間は `useEffect` で開始するタイマーにするので、最初のレンダリングはサーバーと同じになります。
 
-`hydration/no-clock-or-locale-in-render` は、リポジトリ独自の oxlint プラグイン `src/lib/lint/hydration-plugin.ts` のルールで、これを `src/hooks`、`src/presentation`、`src/providers`、`src/routes/*.tsx` で強制します。そこではすべてがレンダリングのコードとみなされますが、後で実行される関数は例外です。JSX の prop、オブジェクトのプロパティ、変数としての `on…` イベントハンドラー、`queryFn` と `mutationFn`、そして `useEffect`、`useLayoutEffect`、`useCallback`、`setTimeout`、`setInterval`、`requestAnimationFrame`、`addEventListener` に渡すコールバックです。コンポーネントやフックの中で宣言した関数も、レンダリングが呼び出さない限り後で実行される関数とみなされます。本体で直接呼び出す場合や、`map`、`useMemo`、`useState` に渡すコールバックのようにレンダリング中に実行されるコールバックの中で呼び出す場合は、レンダリングのコードです。プラグインのこれらのリストが許可リストです。別の種類の遅延コールバックは `src/lib/lint/__test__/hydration-plugin.test.ts` にケースを加えてそこへ追加し、無効化コメントは決して使いません。
+コードでは 2 つのルールがこれを守らせます。oxlint の `react/purity` は、コンポーネントのレンダリング中の `new Date()` と `Date.now` を拒否し、`code-style/one-formatter` は `toLocale…String` のメソッドをどこでも拒否します。ストリーミングするクエリの `dataUpdatedAt` がサーバーとブラウザーで異なることは、どのリントルールにも見えません。そのため `workspace-overview.spec.ts` と `admin-users.spec.ts` は、サーバーと時計が異なるブラウザーでページを開きます。
 
 ## コメント [#comments]
 

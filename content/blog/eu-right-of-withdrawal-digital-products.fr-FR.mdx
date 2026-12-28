@@ -217,7 +217,7 @@ La licence conserve ces horodatages, chacun vide tant que l’événement ne s�
 | `delivered_at`          | La première fois que la CLI télécharge des modèles avec la clé                                  |
 | `lesson_opened_at`      | La première fois que la licence ouvre une leçon payante, avec l’identifiant de la leçon         |
 
-Le webhook valide le champ de consentement avec Zod avant d’écrire le premier enregistrement, l’[API de licence de la CLI](/docs/features/cli-licence-api) écrit `activated_at` et `delivered_at`, et les pages des cours écrivent `lesson_opened_at` lorsqu’elles servent la première leçon payante. Un nouvel achat sur le même compte les réinitialise tous, si bien qu’ils décrivent toujours la commande en cours. Ces enregistrements déterminent les remboursements, et la [Politique de remboursement](/refunds) indique qu’ils peuvent être communiqués à Polar pour répondre à une demande de remboursement ou à un litige de paiement.
+Le webhook valide le champ de consentement avec Zod avant d’écrire le premier enregistrement, l’[API de licence de la CLI](/docs/features/cli-licence-api) écrit `activated_at` et `delivered_at`, et les pages des cours écrivent `lesson_opened_at` lorsqu’elles servent la première leçon payante. Un nouvel achat sur le même compte les réinitialise tous, si bien qu’ils décrivent toujours la commande en cours ; une mise à niveau ne change que le forfait et les conserve. Ces enregistrements déterminent les remboursements, et la [Politique de remboursement](/refunds) indique qu’ils peuvent être communiqués à Polar pour répondre à une demande de remboursement ou à un litige de paiement.
 
 ### 5. Une politique de remboursement plus généreuse que la loi
 

@@ -16,6 +16,7 @@ import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 import { present } from "~/src/lib/testing/lib/present"
 
 import { APP_NAME, CONTACT_EMAIL } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
 
 const MIGRATIONS = resolve("src/integrations/drizzle-orm/migrations")
 const BILLING_MIRRORS = "20261116002710_cute_thunderball.sql"
@@ -270,7 +271,7 @@ describe("the migration that adds the course content", () => {
     seedCourseContent(database)
     database
       .prepare("INSERT INTO lesson_attachment (id, kind, lesson_id, title, url) VALUES (?, ?, ?, ?, ?)")
-      .run("migrated-attachment", LESSON_ATTACHMENT.KIND.LINK, EXISTING_LESSON.id, '{"en-US":"Docs"}', "/docs")
+      .run("migrated-attachment", LESSON_ATTACHMENT.KIND.LINK, EXISTING_LESSON.id, '{"en-US":"Docs"}', ROUTES.DOCS.INDEX)
 
     database.prepare("DELETE FROM lesson WHERE id = ?").run(EXISTING_LESSON.id)
 

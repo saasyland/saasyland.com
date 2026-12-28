@@ -4,12 +4,12 @@ import { CatchBoundary } from "@tanstack/react-router"
 import { Banknote, GraduationCap, MailPlus, ReceiptText, UserPlus } from "lucide-react"
 
 import type { Dashboard } from "~/src/modules/_core/types/dashboard"
-import type { TimeSeries } from "~/src/modules/_core/types/time-series"
 import { newLearnersQuery } from "~/src/modules/lesson-progress/use-cases/get-new-learners"
 import { newSubscribersQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-new-subscribers"
 import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"
 import { userSignupsQuery } from "~/src/modules/user/use-cases/get-user-signups"
 
+import { useDashboardPeriod } from "~/src/hooks/admin/use-dashboard-period"
 import { usePermission } from "~/src/hooks/auth/use-permission"
 
 import { NewLearnersStat } from "~/src/presentation/components/custom/admin/courses/new-learners-stat"
@@ -32,7 +32,7 @@ export const DASHBOARD_STATS: readonly Dashboard["stat"][] = [
     label: "dashboard.payments.netRevenue",
     permission: { order: ["read"] },
     prefetch: ({ period, queryClient }) => queryClient.query({ ...revenueQuery({ period }), staleTime: "static" }),
-    to: ROUTES.ADMIN.ORDERS,
+    to: ROUTES.ADMIN.ORDERS.INDEX,
   },
   {
     Value: PaidOrdersStat,
@@ -40,7 +40,7 @@ export const DASHBOARD_STATS: readonly Dashboard["stat"][] = [
     label: "dashboard.payments.paidOrders",
     permission: { order: ["read"] },
     prefetch: ({ period, queryClient }) => queryClient.query({ ...revenueQuery({ period }), staleTime: "static" }),
-    to: ROUTES.ADMIN.ORDERS,
+    to: ROUTES.ADMIN.ORDERS.INDEX,
   },
   {
     Value: SignupsStat,
@@ -68,8 +68,9 @@ export const DASHBOARD_STATS: readonly Dashboard["stat"][] = [
   },
 ]
 
-export const DashboardStats = ({ period }: { readonly period: TimeSeries["period"] }): JSX.Element => {
+export const DashboardStats = (): JSX.Element => {
   const can = usePermission()
+  const period = useDashboardPeriod()
 
   return (
     <dl className={DASHBOARD_STATS_CLASS}>
@@ -77,7 +78,7 @@ export const DashboardStats = ({ period }: { readonly period: TimeSeries["period
         <StatTile icon={<stat.icon className="size-4" strokeWidth={1.75} />} key={stat.label} label={stat.label} to={stat.to}>
           <CatchBoundary errorComponent={StatUnavailable} getResetKey={() => `${stat.label}:${period}`}>
             <Suspense fallback={<StatFiguresPending />}>
-              <stat.Value period={period} />
+              <stat.Value />
             </Suspense>
           </CatchBoundary>
         </StatTile>

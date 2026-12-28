@@ -5,6 +5,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
 import { READ_OUTCOME } from "~/src/modules/_core/constants/read-outcome"
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
+import { COURSES_READ_AT } from "~/src/modules/course/__test__/fixtures/current-course"
 import { catalogueQuery } from "~/src/modules/course/use-cases/get-catalogue"
 import { currentCoursesQuery } from "~/src/modules/course/use-cases/get-current-courses"
 import { completedLessonsQuery } from "~/src/modules/lesson-progress/use-cases/get-completed-lessons"
@@ -48,7 +49,7 @@ export const seedApp = (queryClient: QueryClient): void => {
     viewer: { mustConfirmEmail: false, signedIn: true, unlocked: false },
   })
   queryClient.setQueryData(completedLessonsQuery.queryKey, { completed: 0, total: 0 })
-  queryClient.setQueryData(currentCoursesQuery({ locale }).queryKey, { courses: [] })
+  queryClient.setQueryData(currentCoursesQuery({ locale }).queryKey, { courses: [], readAt: COURSES_READ_AT })
   queryClient.setQueryData(currentOrdersQuery.queryKey, { orders: [] })
   queryClient.setQueryData(currentSubscriptionsQuery.queryKey, { subscriptions: [] })
   queryClient.setQueryData(getActiveSessionsQuery.queryKey, [])

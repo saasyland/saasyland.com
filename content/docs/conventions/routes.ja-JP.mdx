@@ -65,9 +65,12 @@ const CoursesPage = (): JSX.Element => {
 export const Route = createFileRoute("/admin/courses/")({
   component: CoursesPage,
 
-  loader: async ({ context }) => {
-    const pageSize = dataGridPageSize(COURSE_GRID_ID)
-    await context.queryClient.query({ ...getCoursesPageQuery({ pageSize }), staleTime: "static" })
+  loader: async ({ context: { queryClient, tables } }) => {
+    const request = courseZodSchemas.getCourses.safeParse(addressRequest({ id: COURSE_GRID_ID, tables }))
+
+    if (request.success) {
+      await queryClient.query({ ...getCoursesPageQuery(request.data), staleTime: "static" })
+    }
   },
 
   head: pageHead,
@@ -122,11 +125,11 @@ Polar のカタログやダッシュボードの件数のように、副次的�
   },
 ```
 
-- ストリーミングするクエリは、何かを await する前に `void attemptAsync(…)` で開始するので、失敗が未処理の Promise 拒否になることはありません。それでも失敗はクエリを読み取るコンポーネントに届き、そこからルートのエラーコンポーネントに届きます。
+- ストリーミングするクエリは、何かを await する前に `void attemptAsync(…)` で開始するので、失敗が未処理の Promise 拒否になることはありません。それでも失敗はクエリを読み取るコンポーネントに届き、そこから最も近いエラー境界に届きます。ダッシュボードでは各指標、チャート、パネルを囲む `CatchBoundary`、それ以外ではルートのエラーコンポーネントです。
 - コンポーネントは、フォールバックがセクションのスケルトン（ルートの `pendingComponent` が描くものと同じ）である `Suspense` 境界の中で、`useSuspenseQuery` を使ってクエリを読み取ります。そのため、セクションはデータが届く前も後も同じ領域を占めます。`DashboardStats` は各指標を `<Suspense fallback={<StatFiguresPending />}>` で、`DashboardCharts` と `DashboardPanels` は各グラフと各パネルをその `Pending` で包みます。`/admin/products` はグリッドを `PolarProductGridPending` で、`/app/billing` は注文を `BillingHistoryPending` で、それぞれルートファイルの中で包みます。
 - `DataGrid` のページのように、コンポーネントが `useQuery` で読み取るデータは決してストリーミングしません。サーバーはデータなしでコンポーネントをレンダリングし、ブラウザーはデータ付きでハイドレーションするため、React はサーバーの HTML を破棄します。代わりに await してください。
 - `head` はローダーが値を返した後に実行されるので、await したデータだけを読み取ります。
-- `loaderDeps` を持つローダーは、ページの表示中にも再び実行されます。`defaultPendingMs` より長くかかると、ルーターはページ全体をスケルトンに置き換えます。そのため、このようなローダーは、期間の切り替えで再びダウンロードが必要になるものを一切 await しません。ページのテキストは、その時点ですでにクエリキャッシュにあります。
+- `loaderDeps` を持つローダーは、ページの表示中にも再び実行されます。`defaultPendingMs` より長くかかると、ルーターはページ全体をスケルトンに置き換えます。そのため、このようなローダーは、期間の切り替えで再びダウンロードが必要になるものを一切 await しません。ページのテキストは、その時点ですでにクエリキャッシュにあります。テーブルのあるページのローダーは、そこにパラメーターを指定しません。表示は、`/admin` が `tables` を入れるコンテキストから読み取ります。そのため、ローダーはページを開くときだけ実行され、その後の表示はすべてグリッド自身が読み込みます。
 
 リクエスト時には、TanStack Start は未解決の境界までのページをすぐに送り、各セクションはそのクエリが解決したときに同じレスポンスで送ります。`@tanstack/react-router-ssr-query` が各クエリのデータも一緒に送るので、ブラウザーがそれを再び取得することはありません。`isbot` が判定したクローラーは、ページ全体を一度に受け取ります。クライアント側のナビゲーションでは、await した処理が終わるとすぐにページが表示され、各セクションがそれぞれのスケルトンを埋めます。計測結果は[パフォーマンス](/docs/conventions/performance/worker#request-rendered-pages-stream-their-slow-sections)にあります。
 
@@ -145,7 +148,7 @@ export const Route = createFileRoute("/admin/courses")({
 - レイアウトは、配下のページが共有するテキストを `staticData.sharedNamespaces` で宣言します。ない場合はオプションを省略します。
 - レイアウトは、配下のページとそのコンポーネントが必要とするすべての名前空間を、ほかの機能のものも含めて、`sharedNamespaces` の項目として挙げます。`/app` は、概要にライセンスのサマリーと最近の注文を、ライセンスページに撤回のカードを表示するため、`pages.license`、`pages.billing`、`pages.withdrawal`、`withdrawal.validations` を挙げます。`/app` と `/admin` はさらに `I18N.SIGNED_IN_NAMESPACES` を展開します。これは、コマンドパレット、ショートカットのダイアログ、データグリッド、設定など、この 2 つだけがレンダリングするコンポーネントの文言です。`/admin/users` は `pages.admin.customers`、`pages.admin.users`、`pages.admin.orders`、`pages.admin.users.license` を挙げます。`/_site/_marketing` と `/_site/docs` は、フッターにニュースレターのフォームを表示するため `auth.validations` を挙げ、マーケティングのレイアウトはさらに `withdrawal.validations` も挙げます。機能を外すとそのメッセージファイルが削除され、刈り込みのルールがそれらを指す項目をそれぞれ削除します（[テスト](/docs/conventions/testing#tests-follow-the-features)）。
 - レイアウトがコンポーネントを描画する場合、その名前は `<Name>Layout` とし、`<Outlet />` を配置します。
-- ガードは、そのページを所有するレイアウトの `beforeLoad` に置きます。`admin.tsx` では `beforeLoad: requireAdmin`、`app.tsx` では `requireSignedIn` を置き、認証ページの 2 つのレイアウトにも置きます。独自の権限が必要な管理ページやレイアウトは、上の `admin.courses.tsx` のように `beforeLoad: requirePermission({ course: ["read"] })` を加え、メニュー項目にも同じステートメントを記述します（[ロールと権限](/docs/guides/roles-and-permissions#pages-and-menus)）。ガードが決めるのはナビゲーションだけで、各サーバー関数は引き続き自分で権限をチェックします。
+- ガードは、そのページを所有するレイアウトの `beforeLoad` に置きます。`admin.tsx` では `requireAdmin`（`tables` もコンテキストに入れます）、`app.tsx` では `requireSignedIn` を置きます。`/auth` 配下のページはそれぞれ異なるため、`auth.sign-in.tsx` の `redirectIfSignedIn` のように、各ページが自分のガードを指定します。独自の権限が必要な管理ページやレイアウトは、上の `admin.courses.tsx` のように `beforeLoad: requirePermission({ course: ["read"] })` を加え、メニュー項目にも同じステートメントを記述します（[ロールと権限](/docs/guides/roles-and-permissions#pages-and-menus)）。ガードが決めるのはナビゲーションだけで、各サーバー関数は引き続き自分で権限をチェックします。
 
 ## オプションの順序
 
@@ -153,7 +156,7 @@ TanStack Router は宣言順に型を推論し、各オプションの型はそ�
 
 ```tsx title="src/routes/auth.reset-password.tsx"
 export const Route = createFileRoute("/auth/reset-password")({
-  validateSearch: authZodSchemas.authSearch.extend({
+  validateSearch: zod.object({
     error: searchParamsZodSchemas.text(),
     token: searchParamsZodSchemas.text(),
   }),
@@ -173,9 +176,10 @@ export const Route = createFileRoute("/auth/reset-password")({
 | `searchParamsZodSchemas.number({ min })`               | `undefined`                              | 整数                                   |
 | `searchParamsZodSchemas.option(options)`               | `undefined`                              | 一覧の値の 1 つ（プランなど）          |
 | `searchParamsZodSchemas.param(schema)`                 | `undefined`                              | パスなど、その他のスキーマ             |
+| `searchParamsZodSchemas.tables()`                      | `undefined`                              | ページにあるデータグリッドの表示       |
 | `searchParamsZodSchemas.choice({ choices, fallback })` | `fallback`                               | タブやビュー                           |
 
-テキストがない場合は `undefined` のままなので、ルーターが組み立てる URL にデフォルト値が紛れ込むことはありません。`searchParamsZodSchemas.choice` のパラメーターには `search: { middlewares: [stripSearchParams({ tab: SETTINGS.TAB.PROFILE })] }` を組み合わせ、URL からデフォルト値を取り除きます。ほかのサイトが訪問者を戻すページは、`/app` と `/app/license` が Polar のチェックアウトのためにしているように、自分のスキーマで `search: { middlewares: [onlyDeclaredSearch(schema)] }` も宣言します。するとルーターは宣言したパラメーターだけでアドレスを組み立て、サーバーはほかのパラメーターを含むアドレスを、それを除いた同じアドレスへリダイレクトします。これはガードやページがそのパラメーターを読む前に行われます。`typeof search["x"] === "string"` のようなチェックを手書きしてはいけません。新しい種類のフィールドが必要になったら、ヘルパーを追加します。パラメーターを必要とする子は、props として受け取るのではなく、`ResetPasswordForm` が `getRouteApi("/auth/reset-password").useSearch()` で `token` を読み取るように、ルートから読み取ります。同じパラメーターを読み取るページは、読み取るモジュールの `.zod.ts` にある 1 つのスキーマを共有し、そのスケルトンも同じスキーマでパースします。`/app/license` と、ライセンス機能が概要ページに追加する部分が `licenseZodSchemas.licenseSearch`（`src/modules/license/license.zod.ts`）を共有しているのがその例です。
+テキストがない場合は `undefined` のままなので、ルーターが組み立てる URL にデフォルト値が紛れ込むことはありません。`searchParamsZodSchemas.choice` のパラメーターには `search: { middlewares: [stripSearchParams({ tab: SETTINGS.TAB.PROFILE })] }` を組み合わせ、URL からデフォルト値を取り除きます。ほかのサイトが訪問者を戻すページは、`/app` と `/app/license` が Polar のチェックアウトのためにしているように、自分のスキーマで `search: { middlewares: [onlyDeclaredSearch(schema)] }` も宣言します。するとルーターは宣言したパラメーターだけでアドレスを組み立て、サーバーはほかのパラメーターを含むアドレスを、それを除いた同じアドレスへリダイレクトします。これはガードやページがそのパラメーターを読む前に行われます。`typeof search["x"] === "string"` のようなチェックを手書きしてはいけません。新しい種類のフィールドが必要になったら、ヘルパーを追加します。パラメーターを必要とする子は、props として受け取るのではなく、ルーターから読み取ります。1 つのルートだけに属する部品は、`ResetPasswordForm` が `getRouteApi(ROUTES.AUTH.RESET_PASSWORD).useSearch()` で `token` を読み取るように、そのルートの ID で読み取ります。複数のルートが表示する部品は、`SettingsTabs` が `tab` を読み取るように、`useSearch({ strict: false })` で読み取り、それぞれのルートかその上のレイアウトがパラメーターを宣言します。`location.search` を改めてパースしてはいけません。同じパラメーターを読み取るページは、読み取るモジュールの `.zod.ts` にある 1 つのスキーマを共有します。`/app/license` と、ライセンス機能が概要ページに追加する部分が `licenseZodSchemas.licenseSearch`（`src/modules/license/license.zod.ts`）を共有しているのがその例です。
 
 ## スケルトン [#skeletons]
 
@@ -185,15 +189,15 @@ export const Route = createFileRoute("/auth/reset-password")({
 - スケルトンはページのコンポーネントのチャンクにビルドされるため、描画するページと一緒に読み込まれます（[パフォーマンス](/docs/conventions/performance/entry-script#skeletons-load-with-their-page)）。スケルトンがインポートするのは `Skeleton`、shadcn のプリミティブ、他のスケルトン、長さを決める定数だけで、フォームやフォームを含むファイルは決してインポートしません。セクションは、スケルトンが代わりに表示するコードが読み込まれる前にそれを描画するためです。いずれかが `@tanstack/react-form` に到達すると `pending-imports.test.ts` が失敗します。
 - テキストのプレースホルダーには、実際のタイポグラフィのトークンに `h-lh scale-y-70` を加え、置き換える行と同じ高さにします（`<Skeleton className="h-lh w-28 scale-y-70 text-label" />`）。
 - リストの長さは、ページが使う定数から取ります。`data-grid-pending.tsx` の `DataGridPending` は、既定で、すべての管理画面のテーブルのページサイズである `PAGINATION.PAGE_SIZE.DEFAULT` 行を描画します。
-- レイアウトのスケルトンは、これから開くページのスケルトンを `<PagePending layout="/admin" />`（`custom/page/page-pending.tsx`）で描画します。これは、マッチしたルートのうちそのレイアウトの下にあり、`pendingComponent` を持つ最初のものを選び、それを `Suspense` 境界の中でレンダリングします。そのスケルトンはページのチャンクにあり、まだ読み込み中のことがあるためです。`AdminPending`、`AppPending`、`AuthPending`、`MarketingPending` はそれぞれのレイアウトで、`AdminUsersPending`、`AdminNewsletterPending`、`AdminCourseSectionPending` はその 1 階層下で、同じ方法でページを描画します。そのため、どのレイアウトが表示する場合でも、ページのスケルトンを指定するのはそのページのルートだけです。`/admin/users` は `/admin/users/all` へリダイレクトするため、リダイレクト先のページのスケルトンを設定します。ページのチャンクが届くまでは、ルーターはページのスケルトンを表示せず、現在のページを画面に残します（[パフォーマンス](/docs/conventions/performance/entry-script#skeletons-load-with-their-page)）。`Wordmark` や `PageFrame` など、データを必要としない外枠の要素は本物がそのまま描画されます。サイトヘッダーも画面に表示されたままです。ヘッダーを描画する `_site` レイアウトには、待つべきローダーがないためです。
+- レイアウトのスケルトンは、これから開くページのスケルトンを `<PagePending layout={ROUTES.ADMIN.INDEX} />`（`custom/page/page-pending.tsx`）で描画します。これは、マッチしたルートのうちそのレイアウトの下にあり、`pendingComponent` を持つ最初のものを選び、それを `Suspense` 境界の中でレンダリングします。そのスケルトンはページのチャンクにあり、まだ読み込み中のことがあるためです。`AdminPending`、`AppPending`、`AuthPending`、`MarketingPending` はそれぞれのレイアウトで、`AdminUsersPending`、`AdminNewsletterPending`、`AdminCourseSectionPending` はその 1 階層下で、同じ方法でページを描画します。そのため、どのレイアウトが表示する場合でも、ページのスケルトンを指定するのはそのページのルートだけです。`/admin/users` は `/admin/users/all` へリダイレクトするため、リダイレクト先のページのスケルトンを設定します。ページのチャンクが届くまでは、ルーターはページのスケルトンを表示せず、現在のページを画面に残します（[パフォーマンス](/docs/conventions/performance/entry-script#skeletons-load-with-their-page)）。`Wordmark` や `PageFrame` など、データを必要としない外枠の要素は本物がそのまま描画されます。サイトヘッダーも画面に表示されたままです。ヘッダーを描画する `_site` レイアウトには、待つべきローダーがないためです。
 - ルーター全体の `defaultPendingComponent` はありません。`src/router.ts` は、どちらも `src/modules/_core/constants/page-transitions.ts` の値を使って、`defaultPendingMs` を <RepositoryFact name="navigationPendingMs" unit="millisecond" /> に、`defaultPendingMinMs` を <RepositoryFact name="navigationPendingMinMs" unit="millisecond" /> に設定します。前者の時間までに完了しないナビゲーションはルートのスケルトンを表示し、スケルトンはページの準備ができた時点で消え、それ以上表示され続けることはありません。各ルートはこれらの値をそのまま使います。その根拠となる計測については [パフォーマンス](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-skeleton-at-once) を参照してください。
-- ドキュメントのページは、スケルトンをドキュメントのレイアウトの内側に描画します。`DocsIndexPending` と `DocsPagePending` は Fumadocs の記事と目次のグリッド領域を埋めるため、ドキュメントのページ間のナビゲーションでもサイドバーは画面に表示されたままです。ページコンポーネントは MDX を専用の `<Suspense key={path}>` でレンダリングします。そのため、ページの MDX チャンクが読み込まれる前でもサイドバーが動作し、ナビゲーションでは前のページのサーバー HTML を次のページのデータでハイドレートせずに置き換えます。
+- ドキュメントのページは、スケルトンをドキュメントのレイアウトの内側に描画します。`DocsPagePending` は Fumadocs の記事と目次のグリッド領域を埋めるため、ドキュメントのページ間のナビゲーションでもサイドバーは画面に表示されたままです。ページコンポーネントは MDX を専用の `<Suspense key={path}>` でレンダリングします。そのため、ページの MDX チャンクが読み込まれる前でもサイドバーが動作し、ナビゲーションでは前のページのサーバー HTML を次のページのデータでハイドレートせずに置き換えます。
 
 ## リンク [#links]
 
-- ルーターのリンクには定数を渡します。`<Link to={ROUTES.COURSES}>`、`<Link hash={ELEMENT_IDS.MARKETING_SECTION.PRICING} to={ROUTES.HOME}>`、あるいは動的なパスであれば `params` 付きのルートパターンです。shadcn の `LinkButton` と `SidebarMenuLink` も同じように `to` を受け取り、ルートツリーの外のアドレスには `AnchorButton` が `href` を受け取ります。React Aria の押下、ホバー、フォーカスの状態を保つテキストリンクは `RouterLink` で、同じように `to` を受け取ります。ドキュメントページには `docsPageLink(ROUTES.DOCS.PROJECT.ROADMAP)`（`src/lib/docs/docs-link.ts`）をスプレッドで渡します。ドキュメントのルートの `to` と `_splat` を返すので、ルートツリーがリンクを検査します。ブログ記事へのリンクも同じように `blogPostLink(post.url)`（`src/lib/blog/blog-link.ts`）を使い、記事の `url` を `to` に渡すことはありません。
-- コードで組み立てる遷移先、つまりタブ、メニュー項目、コマンドパレットの項目、`PageHeader` の戻るリンクの遷移先は、ルーターのオプションオブジェクトにし、パラメーターや `?` のクエリを書き込んだ文字列にはしません。`linkOptions({ params: { courseId }, to: "/admin/courses/$courseId" })` や `linkOptions({ search: { tab }, to: ROUTES.APP.SETTINGS.INDEX })` のように書きます。React Aria のコンポーネントは同じオブジェクトを `href` で受け取ります。`src/types/react-aria.ts` が React Aria の [`RouterConfig`](https://react-spectrum.adobe.com/react-aria/routing.html) を TanStack Router の `ToOptions` で宣言し、`AriaProvider` がリンクの `routerOptions`（`replace` など）をルーターに渡すからです。文字列の `href` は組み立て済みのアドレスで、たとえばコマンドパレットの検索結果がそうです。パレットはそれを `{ href }` として開き、プリロードします。
-- ルーターのリンクにロケールプレフィックスを付けてはいけません。ルーターの rewrite が付けます。文字列としてルーターの外に出る値のために現在のロケールの完全な URL が必要な場合は、`use-auth-redirect.ts` がサインインのリンクを組み立てるときのように、`router.buildLocation({ ... }).publicHref` から取得します。`localizePathname` は、ルーターのコンテキストの外で組み立てる URL や、別のロケールの URL に使います。メール、Better Auth のリダイレクト先、MDX 内のリンク、言語切り替えがこれにあたります。
+- ルーターのリンクには定数を渡します。`<Link to={ROUTES.COURSES.INDEX}>`、`<Link hash={ELEMENT_IDS.MARKETING_SECTION.PRICING} to={ROUTES.HOME}>`、あるいはパラメーターのあるパスであれば `<Link params={{ course }} to={ROUTES.COURSES.COURSE}>` です。shadcn の `LinkButton` と `SidebarMenuLink` も同じように `to` を受け取り、ルートツリーの外のアドレスには `AnchorButton` が `href` を受け取ります。React Aria の押下、ホバー、フォーカスの状態を保つテキストリンクは `RouterLink` で、同じように `to` を受け取ります。ドキュメントページには `docsPageLink(ROUTES.DOCS.PROJECT.ROADMAP)`（`src/lib/docs/docs-link.ts`）をスプレッドで渡します。ドキュメントのルートの `to` と `_splat` を返すので、ルートツリーがリンクを検査します。ブログ記事へのリンクも同じように `blogPostLink(post.url)`（`src/lib/blog/blog-link.ts`）を使い、記事の `url` を `to` に渡すことはありません。
+- コードで組み立てる遷移先、つまりタブ、メニュー項目、コマンドパレットの項目、`PageHeader` の戻るリンクの遷移先は、ルーターのオプションオブジェクトにし、パラメーターや `?` のクエリを書き込んだ文字列にはしません。`linkOptions({ params: { courseId }, to: ROUTES.ADMIN.COURSES.COURSE })` や `linkOptions({ search: { tab }, to: ROUTES.APP.SETTINGS.INDEX })` のように書きます。React Aria のコンポーネントは同じオブジェクトを `href` で受け取ります。`src/types/react-aria.ts` が React Aria の [`RouterConfig`](https://react-spectrum.adobe.com/react-aria/routing.html) を TanStack Router の `ToOptions` で宣言し、`AriaProvider` がリンクの `routerOptions`（`replace` など）をルーターに渡すからです。文字列の `href` は組み立て済みのアドレスで、たとえばコマンドパレットの検索結果がそうです。パレットはそれを `{ href }` として開き、プリロードします。
+- ルーターのリンクにロケールプレフィックスを付けてはいけません。ルーターの rewrite が付けます。文字列としてルーターの外に出る値のために現在のロケールの完全な URL が必要な場合は、`use-social-sign-in.ts` がサインインのリンクを組み立てるときのように、`router.buildLocation({ ... }).publicHref` から取得します。`localizePathname` は、ルーターのコンテキストの外で組み立てる URL や、別のロケールの URL に使います。メール、Better Auth のリダイレクト先、MDX 内のリンク、言語切り替えがこれにあたります。
 
 ## パスとナビゲーション [#paths-and-navigation]
 
@@ -209,7 +213,7 @@ export const Route = createFileRoute("/auth/reset-password")({
 | 管理画面とワークスペースのリスト | `DASHBOARD_STATS`、`DASHBOARD_CHARTS`、`DASHBOARD_PANELS`、`COMMAND_SEARCHES`、`ACCOUNT_DELETION_NOTICES`（いずれも、それを描画するコンポーネントか、それを実行するフックの中。スケルトンがそこから描画する場合は、そのスケルトンのファイルの中）                     | そのコンポーネント、そのスケルトン、データを読み込むルート                                                      |
 | 公開サイトのチェック             | `src/modules/_core/constants/live-site-checks.ts` の `LIVE_SITE_CHECKS`                                                                                                                                                                                               | `verifyDeployment`（[プラットフォーム層](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)） |
 
-`src/routes.ts` はすべてのパスを 1 つのオブジェクト `ROUTES` に宣言し、何もインポートしません。ブラウザー、コールドスタートごとの Worker、Bun のスクリプト、Playwright、`vite.config.ts`、Remotion プロジェクトのすべての実行環境が読み込むからです。キーは URL に沿っており、`ROUTES.ADMIN.USERS.ALL` は `/admin/users/all` です。`INDEX` はページであると同時にほかのパスの親でもあるパス（`ROUTES.BLOG.INDEX` など）を、`BASE` はページではない親（`ROUTES.AUTH.BASE` など）を表します。どのファイルも `import { ROUTES } from "~/src/routes"` としてインポートし、オブジェクトは `as const` で宣言しているため、各パスはリテラル型を保ち、`<Link to={ROUTES.COURSES}>` は引き続きルートツリーに対して型検査されます。各値は、`/admin` のようなセグメントが繰り返されても省略せずに書いた完全なパスで、キーはアルファベット順に並べます。そのため、各パスはアドレスバーに表示されるとおりに読め、1 つを変更してもほかのパスには影響しません。
+`src/routes.ts` はすべてのパスを 1 つのオブジェクト `ROUTES` に宣言し、何もインポートしません。ブラウザー、コールドスタートごとの Worker、Bun のスクリプト、Playwright、`vite.config.ts`、Remotion プロジェクトのすべての実行環境が読み込むからです。キーは URL に沿っており、`ROUTES.ADMIN.USERS.ALL` は `/admin/users/all` です。`INDEX` はページであると同時にほかのパスの親でもあるパス（`ROUTES.BLOG.INDEX` など）を、`BASE` はページではない親（`ROUTES.AUTH.BASE` など）を表します。どのファイルも `import { ROUTES } from "~/src/routes"` としてインポートし、オブジェクトは `as const` で宣言しているため、各パスはリテラル型を保ち、`<Link to={ROUTES.COURSES.INDEX}>` は引き続きルートツリーに対して型検査されます。各値は、`/admin` のようなセグメントが繰り返されても省略せずに書いた完全なパスで、キーはアルファベット順に並べます。そのため、各パスはアドレスバーに表示されるとおりに読め、1 つを変更してもほかのパスには影響しません。パラメーターのあるパスも定数で、`ROUTES.ADMIN.USERS.USER` は `/admin/users/$userId` です。`getRouteApi` と `useMatch` には、ルーターがルートに付ける ID を渡します。ID はルートのパスと同じですが、インデックスルート、公開ページのようにパスのないレイアウトの中にあるルート、親のレイアウトから抜けるルートでは異なります。`ROUTE_IDS.BLOG.POST` のように、パスと異なる ID だけを同じファイルの `ROUTE_IDS` に置きます。それ以外の ID は `ROUTES` の定数で、取り違えると TypeScript がエラーにします。
 
 Worker とビルドのリストも同じです。`src/integrations/cloudflare-workers/` の `DOCUMENT_REWRITES` と `SCHEDULED_TASKS`、`vite.config.ts` の `VITE_PLUGINS` もリテラルのリストで、オプションの機能はそこに 1 つの要素として加わります。
 
@@ -221,7 +225,7 @@ Worker とビルドのリストも同じです。`src/integrations/cloudflare-wo
     { hash: ELEMENT_IDS.MARKETING_SECTION.PRICING, label: "navigation.core.header.pricing", to: ROUTES.HOME },
     { label: "navigation.content.header.docs", to: ROUTES.DOCS.INDEX },
     { label: "navigation.content.header.blog", to: ROUTES.BLOG.INDEX },
-    { label: "navigation.courses.header.courses", to: ROUTES.COURSES },
+    { label: "navigation.courses.header.courses", to: ROUTES.COURSES.INDEX },
     { label: "navigation.auth.header.signIn", signedIn: { label: "navigation.auth.header.account" }, to: ROUTES.AUTH.SIGN_IN },
   ],
 ```
@@ -236,7 +240,7 @@ Worker とビルドのリストも同じです。`src/integrations/cloudflare-wo
 
 顧客向けアプリのサイドバーにはライセンスの **ライセンス** 項目と課金の **お支払い** 項目があり、そのリソース欄には、サポートの連絡先の上にコンテンツの **ドキュメント** があります。コアに必要なのは `/` と `/api`、そしてヘッダーの **料金** だけです。**料金** は `hash` で `/` の料金セクションへリンクします。
 
-`DASHBOARD_STATS` のダッシュボードの指標には、`/admin` のローダーが期間を渡して await せずに開始する `prefetch` と、`DashboardStats` がその指標専用の `Suspense` 境界の中で期間を渡して描画し、指標の値と前の期間の値を読み取る `Value` コンポーネントがあります。
+`DASHBOARD_STATS` のダッシュボードの指標には、`/admin` のローダーが期間を渡して await せずに開始する `prefetch` と、`DashboardStats` がその指標専用の `Suspense` 境界の中で描画し、アドレスの期間、指標の値、前の期間の値を読み取る `Value` コンポーネントがあります。
 
 `auth.access.ts` の `APP_STATEMENTS` は権限ステートメントをリソースごとに 1 つずつ宣言します。`src/modules/_core/constants/optional-feature.ts` は、外せる機能のステートメントを `APP_STATEMENTS.course` のように名指しするので、その機能を外すとステートメントも削除されます（[ロールと権限](/docs/guides/roles-and-permissions)を参照）。
 

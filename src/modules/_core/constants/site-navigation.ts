@@ -36,7 +36,7 @@ export const SITE_NAVIGATION: SiteNavigation["navigation"] = {
     { hash: ELEMENT_IDS.MARKETING_SECTION.PRICING, label: "navigation.core.header.pricing", to: ROUTES.HOME },
     { label: "navigation.content.header.docs", to: ROUTES.DOCS.INDEX },
     { label: "navigation.content.header.blog", to: ROUTES.BLOG.INDEX },
-    { label: "navigation.courses.header.courses", to: ROUTES.COURSES },
+    { label: "navigation.courses.header.courses", to: ROUTES.COURSES.INDEX },
     { label: "navigation.auth.header.signIn", signedIn: { label: "navigation.auth.header.account" }, to: ROUTES.AUTH.SIGN_IN },
   ],
 }

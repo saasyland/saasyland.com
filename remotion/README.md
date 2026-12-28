@@ -1,6 +1,6 @@
 # Landing page videos
 
-This directory is a separate Remotion project. Every video is rendered in each of the website's locales, and the finished videos and posters live in `src/presentation/assets/motion/<locale>/` at the repository root. Vite emits them with content hashes under `/assets/` for immutable caching, and the landing page loads only the files of its own locale. The app does not import Remotion, and its TypeScript and Vite checks exclude this directory.
+This directory is a separate Remotion project. Every video is rendered in each of the website's locales, and the finished videos and posters live in `src/presentation/assets/motion/<locale>/` at the repository root. Vite emits them with content hashes under `/_build/` for immutable caching, and the landing page loads only the files of its own locale. The app does not import Remotion, and its TypeScript and Vite checks exclude this directory.
 
 Keep this source, its configuration and `package-lock.json` in Git. Keep the published `.webm`, `.mp4`, `.webp` and `.avif` files in `../src/presentation/assets/motion/<locale>/` tracked too: deployments serve them without running a renderer. Local `node_modules/`, `build/`, `dist/`, `out/` and `.cache/` directories are ignored. The root ignore rules also cover secrets and editor files here.
 

@@ -3,9 +3,9 @@ import type { Page } from "@playwright/test"
 import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
 
 import { DOCS_PAGE } from "~/e2e/data/content"
-import type { E2e } from "~/e2e/e2e.types"
 import { boxOf, topOf } from "~/e2e/fixtures/box"
 import { CLIENT_SCRIPT } from "~/e2e/fixtures/client-scripts"
+import { layoutShifts, recordLayoutShifts } from "~/e2e/fixtures/layout-shifts"
 import { FRAME_VIEWPORTS, tokenWidth } from "~/e2e/fixtures/site-frame"
 import { expect, test } from "~/e2e/fixtures/test"
 import { BasePage } from "~/e2e/pages/base-page"
@@ -89,8 +89,7 @@ const sidebarOffsets = async ({ page, path, served }: ServedPage): Promise<numbe
 }
 
 test.describe("the docs layout", () => {
-  test("the docs page renders without a hydration error, and nothing in the header or the article moves", async ({ browserName, page }) => {
-    test.info().skip(browserName !== "chromium", "Layout shift entries are a Chromium API")
+  test("the docs page renders without a hydration error, and nothing in the header or the article moves", async ({ page }) => {
     const problems: string[] = []
     page.on("pageerror", (error) => problems.push(error.message))
     page.on("console", (message) => {
@@ -98,29 +97,15 @@ test.describe("the docs layout", () => {
         problems.push(message.text())
       }
     })
-    await page.addInitScript((watched) => {
-      const shifted: string[] = []
-      Reflect.set(globalThis, "__shifted", shifted)
-      new PerformanceObserver((list) => {
-        for (const { sources } of list.getEntries().filter((entry): entry is E2e["layoutShift"] => entry.entryType === "layout-shift")) {
-          for (const { node } of sources) {
-            const element = node instanceof Element ? node : node?.parentElement
-            if (element?.closest(watched)) {
-              shifted.push(element.outerHTML.slice(0, 120))
-            }
-          }
-        }
-      }).observe({ buffered: true, type: "layout-shift" })
-    }, `header, #${ELEMENT_IDS.DOCS_CONTENT}`)
+    await recordLayoutShifts({ page, within: `header, #${ELEMENT_IDS.DOCS_CONTENT}` })
 
     await new BasePage(page).open(DOCS_PAGE)
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
     const headingTop = await topOf(page.getByRole("heading", { level: 1 }))
     const header = await boxOf(page.getByRole("banner"))
-    const moved = await page.evaluate((): unknown => Reflect.get(globalThis, "__shifted"))
 
     expect(problems).toEqual([])
-    expect(moved).toEqual([])
+    expect(await layoutShifts(page)).toEqual([])
     expect(headingTop).toBeGreaterThanOrEqual(header.y + header.height)
   })
 

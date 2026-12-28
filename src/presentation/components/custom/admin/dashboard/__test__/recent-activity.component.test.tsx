@@ -17,6 +17,7 @@ import { RecentActivity } from "~/src/presentation/components/custom/admin/dashb
 
 import dashboardMessages from "~/messages/en-US/pages.admin.dashboard.json"
 import auditLogMessages from "~/messages/en-US/pages.admin.users.audit-log.json"
+import { ROUTES } from "~/src/routes"
 
 const labels = dashboardMessages.activity
 
@@ -39,13 +40,10 @@ const GRACE = { email: "grace@example.com", name: "Grace Hopper" }
 const renderPanel = (rows: readonly AuditLog["listRow"][]) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(getAuditLogPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW }).queryKey, {
+    readAt: fixtureDate,
     rows: [...rows],
     total: rows.length,
   })
-  queryClient
-    .getQueryCache()
-    .find({ queryKey: getAuditLogPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW }).queryKey })
-    ?.setState({ dataUpdatedAt: fixtureDate.getTime() })
 
   return renderAdmin({ queryClient, ui: <RecentActivity /> })
 }
@@ -75,7 +73,7 @@ describe("recent activity", () => {
     expect(role).toHaveTextContent(
       `${auditLogMessages.actions["set-role"]}${auditLogMessages.table.deletedAccount}by ${auditLogMessages.table.deletedAccount}`,
     )
-    expect(screen.getByRole("link", { name: `View all: ${labels.title}` })).toHaveAttribute("href", "/admin/users/audit-log")
+    expect(screen.getByRole("link", { name: `View all: ${labels.title}` })).toHaveAttribute("href", ROUTES.ADMIN.USERS.AUDIT_LOG)
   })
 
   it("says nothing was recorded yet before the first staff action", () => {

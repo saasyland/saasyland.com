@@ -15,7 +15,7 @@ export const DataGridTableBodyRows = (): JSX.Element => {
   const { pageIndex, pageSize } = table.state.pagination
 
   if (isLoading) {
-    return <DataGridTableSkeletonRows columns={table.getVisibleLeafColumns()} />
+    return <DataGridTableSkeletonRows />
   }
 
   return (

@@ -194,7 +194,7 @@ describe("claims, comparisons and the foundation cards", () => {
     expect(screen.getByRole("heading", { name: english.studio.builder.title })).toBeVisible()
     expect(screen.getByLabelText(english.studio.builder.imageAlt)).toHaveAttribute("preload", "none")
     expect(screen.getByRole("heading", { name: masterclass.title })).toBeVisible()
-    expect(screen.getByRole("link", { name: masterclass.browse })).toHaveAttribute("href", "/courses")
+    expect(screen.getByRole("link", { name: masterclass.browse })).toHaveAttribute("href", ROUTES.COURSES.INDEX)
   })
 
   it("highlights only the hovered foundation card and resets the highlight on exit", async () => {
@@ -236,7 +236,7 @@ describe("closing call to action", () => {
 
     expect(screen.getByRole("link", { name: withoutMarkup(english.manifesto.p3) })).toHaveAttribute("href", PRICING_HREF)
     expect(screen.getAllByRole("link", { name: english.rally.ctaPrimary }).map((link) => link.getAttribute("href"))).toContain(CLI_HREF)
-    expect(screen.getByRole("link", { name: gateContent.ctaSecondary })).toHaveAttribute("href", "/docs")
+    expect(screen.getByRole("link", { name: gateContent.ctaSecondary })).toHaveAttribute("href", ROUTES.DOCS.INDEX)
 
     const assurance = factText(english.gate.assurance)
     const closing = screen.getByText((_, element) => matchedText(present(element).textContent) === assurance, { selector: "p" })

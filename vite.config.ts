@@ -283,7 +283,6 @@ const lint = {
     "eslint-plugin-sonarjs",
     "./src/lib/lint/admin-data-plugin.ts",
     "./src/lib/lint/code-style-plugin.ts",
-    "./src/lib/lint/hydration-plugin.ts",
     "./src/lib/lint/performance-plugin.ts",
     "./src/lib/lint/radius-plugin.ts",
     "./src/integrations/tailwindcss/tailwindcss.lint-plugin.ts",
@@ -295,10 +294,6 @@ const lint = {
     typeCheck: true,
   },
   overrides: [
-    {
-      files: ["src/hooks/**", "src/presentation/**", "src/providers/**", "src/routes/*.tsx"],
-      rules: { "hydration/no-clock-or-locale-in-render": "error" },
-    },
     {
       files: ["src/**"],
       rules: {

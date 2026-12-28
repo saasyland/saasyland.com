@@ -23,6 +23,7 @@ import { type getCurrentSession, getCurrentSessionQuery } from "~/src/modules/se
 import type { sendVerificationEmailMutation } from "~/src/modules/verification/use-cases/send-verification-email"
 import { VERIFICATION } from "~/src/modules/verification/verification.constants"
 
+import { Route as AuthRoute } from "~/src/routes/auth"
 import { Route as VerifyEmailRoute } from "~/src/routes/auth.verify-email"
 
 import { reportBrowserTimezone } from "~/src/lib/testing/lib/browser-timezone"
@@ -72,14 +73,21 @@ const renderVerifyEmail = async ({
     new Request(`http://127.0.0.1:3000${localizePathname({ locale, pathname: ROUTES.AUTH.VERIFY_EMAIL })}`),
   )
   const root = createRootRouteWithContext<Router["context"]>()()
-  Object.assign(VerifyEmailRoute.options, { getParentRoute: () => root, id: ROUTES.AUTH.VERIFY_EMAIL, path: ROUTES.AUTH.VERIFY_EMAIL })
-  const callback = createRoute({ component: () => <h1>Callback</h1>, getParentRoute: () => root, path: ROUTES.AUTH.CALLBACK })
+  const auth = createRoute({ getParentRoute: () => root, path: ROUTES.AUTH.BASE })
+  Object.assign(auth.options, { search: AuthRoute.options.search, validateSearch: AuthRoute.options.validateSearch })
+  const verifyEmailPath = ROUTES.AUTH.VERIFY_EMAIL.replace(ROUTES.AUTH.BASE, "")
+  Object.assign(VerifyEmailRoute.options, { getParentRoute: () => auth, id: verifyEmailPath, path: verifyEmailPath })
+  const callback = createRoute({
+    component: () => <h1>Callback</h1>,
+    getParentRoute: () => auth,
+    path: ROUTES.AUTH.CALLBACK.replace(ROUTES.AUTH.BASE, ""),
+  })
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } })
   const router = createRouter({
     context: { queryClient },
     history: createMemoryHistory({ initialEntries: [`${ROUTES.AUTH.VERIFY_EMAIL}${search}`] }),
     rewrite: { input: ({ url }) => deLocalizeUrl(url), output: ({ url }) => localizeUrl(url) },
-    routeTree: root.addChildren([VerifyEmailRoute, callback]),
+    routeTree: root.addChildren([auth.addChildren([VerifyEmailRoute, callback])]),
   })
   render(
     <QueryClientProvider client={queryClient}>

@@ -10,6 +10,8 @@ import { BLOG } from "~/src/modules/_core/constants/blog"
 import { createContentDirectory, mdx } from "~/src/lib/testing/lib/content-directory"
 import { createGitRepository } from "~/src/lib/testing/lib/git-repository"
 
+import { ROUTES } from "~/src/routes"
+
 const coverSrcSet = (image?: string): Promise<string> => Promise.resolve(`copies of ${image}`)
 const WORDS_PER_MINUTE = 220
 
@@ -81,19 +83,19 @@ describe("docs index", () => {
     expect(JSON.stringify(english.tree)).toContain("<svg")
     expect(english.pages).toStrictEqual({
       "": {
-        breadcrumbs: [{ name: "Documentation", pathname: "/docs" }],
+        breadcrumbs: [{ name: "Documentation", pathname: ROUTES.DOCS.INDEX }],
         description: "",
         locale: I18N.SUPPORTED_LOCALE.EN_US,
         metaDescription: undefined,
         metaTitle: undefined,
         path: "index.en-US.mdx",
-        pathname: "/docs",
+        pathname: ROUTES.DOCS.INDEX,
         section: undefined,
         title: "Docs",
       },
       "guide/install": {
         breadcrumbs: [
-          { name: "Documentation", pathname: "/docs" },
+          { name: "Documentation", pathname: ROUTES.DOCS.INDEX },
           { name: "Install", pathname: "/docs/guide/install" },
         ],
         description: "Install the starter",
@@ -107,7 +109,7 @@ describe("docs index", () => {
       },
       unlisted: {
         breadcrumbs: [
-          { name: "Documentation", pathname: "/docs" },
+          { name: "Documentation", pathname: ROUTES.DOCS.INDEX },
           { name: "Unlisted", pathname: "/docs/unlisted" },
         ],
         description: "",
@@ -122,7 +124,7 @@ describe("docs index", () => {
     })
     expect(polish.pages["guide/install"]).toStrictEqual({
       breadcrumbs: [
-        { name: "Dokumentacja", pathname: "/docs" },
+        { name: "Dokumentacja", pathname: ROUTES.DOCS.INDEX },
         { name: "Instalacja", pathname: "/docs/guide/install" },
       ],
       description: "Instalacja startera",
@@ -315,20 +317,20 @@ describe(collectBreadcrumbs, () => {
     const breadcrumbs = collectBreadcrumbs({
       folder: {
         children: [
-          { name: "Start", type: "page", url: "/docs" },
+          { name: "Start", type: "page", url: ROUTES.DOCS.INDEX },
           { name: "Basics", type: "separator" },
           { children: [install], index: overview, name: "Guide", type: "folder" },
           { name: "", type: "separator" },
           { children: [{ name: "Deep", type: "page", url: "/docs/deep" }], name: "", type: "folder" },
           { children: [{ name: "Marked", type: "page", url: "/docs/marked" }], name: 1, type: "folder" },
-          { name: "Again", type: "page", url: "/docs" },
+          { name: "Again", type: "page", url: ROUTES.DOCS.INDEX },
         ],
         name: "Documentation",
       },
     })
 
     expect(Object.fromEntries(breadcrumbs)).toStrictEqual({
-      "/docs": ["Documentation"],
+      [ROUTES.DOCS.INDEX]: ["Documentation"],
       "/docs/deep": ["Documentation"],
       "/docs/guide": ["Documentation", "Basics", "Guide"],
       "/docs/guide/install": ["Documentation", "Basics", "Guide"],

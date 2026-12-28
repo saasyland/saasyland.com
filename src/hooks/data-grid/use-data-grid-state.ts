@@ -1,5 +1,6 @@
-import { useState } from "react"
+import { useMemo, useState } from "react"
 
+import { useRouter, useSearch } from "@tanstack/react-router"
 import {
   type ColumnFiltersState,
   type PaginationState,
@@ -11,74 +12,90 @@ import {
 
 import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
 import type { Table } from "~/src/integrations/tanstack-table/table.types"
+import { knownView, viewSearch } from "~/src/integrations/tanstack-table/table.view"
 
 import { PAGINATION } from "~/src/modules/_core/constants/pagination"
 import type { Pagination } from "~/src/modules/_core/types/pagination"
 
 import { useDebouncedCallback } from "~/src/hooks/browser/use-debounced-callback"
+import { useHistoryMove } from "~/src/hooks/browser/use-history-move"
+import { useSearchDraft } from "~/src/hooks/browser/use-search-draft"
 
-const FRESH_QUERY: Table["queryState"] = { columnFilters: [], globalFilter: "", pageIndex: 0, rowSelection: {}, sorting: [] }
-
-const FIRST_PAGE = { pageIndex: 0, rowSelection: {} }
-
-export const useDataGridState = ({
+export const useDataGridState = <TData extends Table["row"]>({
+  columns,
+  id,
   pageSize,
   setPageSize,
-}: {
+}: Pick<Table<TData>["options"], "columns" | "id"> & {
   readonly pageSize: number
   readonly setPageSize: (pageSize: Pagination["pageSize"]) => void
 }) => {
-  const [state, setState] = useState<Table["queryState"]>(FRESH_QUERY)
-  const [search, setSearch] = useState("")
+  const router = useRouter()
+  const { tables } = useSearch({ strict: false })
+  const view = useMemo(() => knownView({ columns, id, tables }), [columns, id, tables])
+  const { columnFilters, globalFilter = "", pagination = { pageIndex: 0, pageSize }, sorting } = view
+  const { draft, setDraft } = useSearchDraft(globalFilter)
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
+
+  const show = (change: Table["view"]): void => {
+    setRowSelection({})
+    void router.navigate({ replace: true, resetScroll: false, search: viewSearch({ change, id }), to: "." })
+  }
+
   const searching = useDebouncedCallback({
     delay: TABLE.TYPING_DELAY_MS,
 
     onSettled: (text: string) => {
-      setState((previous) => ({ ...previous, ...FIRST_PAGE, globalFilter: text.trim() }))
+      show({ globalFilter: text.trim() })
     },
   })
-  const pagination: PaginationState = { pageIndex: state.pageIndex, pageSize }
+
+  useHistoryMove(() => {
+    searching.cancel()
+    setDraft(undefined)
+    setRowSelection({})
+  })
 
   return {
     clear: () => {
       searching.cancel()
-      setSearch("")
-      setState(({ sorting }) => ({ ...FRESH_QUERY, sorting }))
+      setDraft("")
+      show({ columnFilters: [], globalFilter: "" })
     },
 
     onColumnFiltersChange: (updater: Updater<ColumnFiltersState>) => {
-      setState((previous) => ({ ...previous, ...FIRST_PAGE, columnFilters: functionalUpdate(updater, previous.columnFilters) }))
+      show({ columnFilters: functionalUpdate(updater, columnFilters) })
     },
 
     onPaginationChange: (updater: Updater<PaginationState>) => {
       const next = functionalUpdate(updater, pagination)
 
-      const size = PAGINATION.PAGE_SIZES.find((option) => option === next.pageSize && option !== pageSize)
+      const size = PAGINATION.PAGE_SIZES.find((option) => option === next.pageSize && option !== pagination.pageSize)
       if (typeof size === "number") {
         setPageSize(size)
-        setState((previous) => ({ ...previous, ...FIRST_PAGE }))
+        show({})
 
         return
       }
 
-      setState((previous) => ({ ...previous, pageIndex: next.pageIndex, rowSelection: {} }))
+      show(next.pageIndex > 0 || next.pageSize !== pageSize ? { pagination: next } : {})
     },
 
-    onRowSelectionChange: (updater: Updater<RowSelectionState>) => {
-      setState((previous) => ({ ...previous, rowSelection: functionalUpdate(updater, previous.rowSelection) }))
-    },
+    onRowSelectionChange: setRowSelection,
 
     onSearch: (text: string) => {
-      setSearch(text)
+      setDraft(text)
       searching.schedule(text)
     },
 
     onSortingChange: (updater: Updater<SortingState>) => {
-      setState((previous) => ({ ...previous, ...FIRST_PAGE, sorting: functionalUpdate(updater, previous.sorting) }))
+      show({ sorting: functionalUpdate(updater, sorting) })
     },
 
     pagination,
-    search,
-    state,
+    search: draft,
+    show,
+    state: { columnFilters, globalFilter, rowSelection, sorting },
+    view,
   }
 }

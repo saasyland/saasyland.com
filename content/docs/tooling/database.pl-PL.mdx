@@ -82,7 +82,7 @@ Oba polecenia najpierw stosują jeszcze niezastosowane migracje do lokalnej bazy
 
 Każda z tych części to jeden element `LOCAL_SEEDS` w `e2e/data/local.seed.ts`, zapisany w pliku swojej funkcji: administrator w `src/lib/local/seed-local-admin.ts`, program kursów i okładki w `src/lib/local/seed-local-courses.ts`, licencje w `e2e/data/license.seed.ts`, a przykładowi użytkownicy w `DEMO_LOCAL_SEED` (`e2e/data/demo.seed.ts`), które zapisują pliki `auth.demo.seed.ts`, `courses.demo.seed.ts` i `newsletter.demo.seed.ts`. Witryna zbudowana bez danej funkcji nie ma jej elementu i zapisuje resztę.
 
-`DEMO_README_SEED` w tym samym pliku dodaje logowanie przykładowego administratora, z uwierzytelnianiem dwuskładnikowym, i jednego przykładowego kursanta, obu z hasłem <RepositoryFact name="testPassword" /> kont testowych, oraz zamówienia i licencje z `license.demo.seed.ts`, w dolarach amerykańskich, euro i funtach, z których jedno jest zwrócone, a dwa pochodzą od kupujących bez konta; każde istnieje też jako zamówienie w atrapie Polara. Zapisuje je tylko Worker buildu `test`: `/__test/demo` (`e2e/data/demo.worker.ts`) ustala wszystkie daty według zegara samego Workera. Dane przykładowe służą do obrazów działającej witryny; żaden test ich nie czyta.
+`DEMO_README_SEED` w `e2e/data/demo.worker.ts` dodaje logowanie przykładowego administratora, z uwierzytelnianiem dwuskładnikowym, i jednego przykładowego kursanta, obu z hasłem <RepositoryFact name="testPassword" /> kont testowych, oraz zamówienia i licencje z `license.demo.seed.ts`, w dolarach amerykańskich, euro i funtach, z których jedno jest zwrócone, a dwa pochodzą od kupujących bez konta; każde istnieje też jako zamówienie w atrapie Polara. Zapisuje je tylko Worker buildu `test`: `/__test/demo` (`e2e/data/demo.worker.ts`) ustala wszystkie daty według zegara samego Workera. Dane przykładowe służą do obrazów działającej witryny; żaden test ich nie czyta.
 
 Zaloguj się pod `/auth/sign-in` na <RepositoryFact name="devServerOrigin" /> jako administrator i otwórz `/admin/courses`, aby zobaczyć kursy.
 
@@ -105,11 +105,11 @@ bun run courses:sync:preview
 
 Nie kopiuje żadnych wierszy `video` i pomija przy kopiowaniu `video_id` każdej lekcji: pliki filmów leżą w buckecie `MEDIA` produkcji, więc lekcja nowa na preview zaczyna bez filmu i jest oznaczona jako [w trakcie nagrywania](/docs/features/courses#being-recorded), zamiast zgłaszać błąd odtwarzania, a lekcja, którą preview już ma, zachowuje film przesłany w edytorze lekcji na preview.
 
-W kopiowanych kursach usuwa rozdziały, lekcje i załączniki w postaci linków, których produkcja już nie ma, razem z postępami na preview w tych lekcjach, oraz usuwa kurs na preview, którego produkcja już nie publikuje. Nie kopiuje załączników w postaci plików, bo ich pliki leżą w buckecie produkcji, ani niczego spoza tych tabel: żadnych użytkowników, sesji, licencji, zamówień, subskrypcji, przesłanych nagrań ani postępów.
+W kopiowanych kursach usuwa rozdziały, lekcje i załączniki w postaci linków, których produkcja już nie ma, razem z postępami na preview w tych lekcjach, oraz usuwa kurs na preview, który produkcja z powrotem oznaczyła jako szkic. Kurs usunięty na produkcji zostaje na preview, dopóki go tam nie usuniesz. Nie kopiuje załączników w postaci plików, bo ich pliki leżą w buckecie produkcji, ani niczego spoza tych tabel: żadnych użytkowników, sesji, licencji, zamówień, subskrypcji, przesłanych nagrań ani postępów.
 
 Pomija przy kopiowaniu `course.cover`: pliki okładki są w buckecie `MEDIA` produkcji, więc kurs nowy na preview nie ma okładki, a kurs, który preview już ma, zachowuje przesłaną tam okładkę.
 
-Zatrzymuje się przed zapisem, gdy kurs na preview ma slug kursu z produkcji, ale inny identyfikator, na przykład kurs zaimportowany z pliku programu; usuń ten kurs w panelu administracyjnym preview i uruchom skrypt ponownie. Wypisuje, co utworzył, zaktualizował i usunął w każdej tabeli, a potem liczy wiersze na preview i kończy się błędem, jeśli różnią się od tych na produkcji.
+Zatrzymuje się przed zapisem, gdy kurs na preview ma slug kursu z produkcji, ale inny identyfikator, na przykład kurs zaimportowany z pliku programu; usuń ten kurs w panelu administracyjnym preview i uruchom skrypt ponownie. Liczy skopiowane wiersze na preview i kończy się błędem, gdy któregoś brakuje, a potem wypisuje, ile wierszy każdej tabeli skopiował i usunął.
 
 ## Rabaty i kraje rozliczenia starszych zamówień [#discounts-and-billing-countries-of-older-orders]
 

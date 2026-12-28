@@ -95,7 +95,7 @@ const OrdersPage = (): JSX.Element => {
 }
 ```
 
-Avec `data`, la grille recherche, filtre, trie et pagine les lignes dans le navigateur. Avec `query`, elle envoie `{ filters, pageIndex, pageSize, search, sorting }` et le serveur fait tout cela.
+Avec `data`, la grille recherche, filtre, trie et pagine les lignes dans le navigateur. Avec `query`, elle envoie `{ filters, pageIndex, pageSize, search, sorting }` et le serveur fait tout cela. Dans les deux cas, la grille garde la recherche, les filtres, le tri et la page dans l’adresse, sous son `id` ([La vue dans l’adresse](/docs/ui/data-grid#view)). Chaque page sous `/admin` y est prête ; une route située ailleurs déclare `tables: searchParamsZodSchemas.tables()` dans son `validateSearch`.
 
 ## 3. Lire la demande sur le serveur
 
@@ -122,7 +122,22 @@ const getOrders = paginationZodSchemas.gridRequest.extend({
 
 `paginationZodSchemas.pagination`, `paginationZodSchemas.searchText`, `paginationZodSchemas.choicesFilter` et `paginationZodSchemas.sorting` viennent de `src/modules/_core/zod/pagination.ts`, les limites `PAGINATION.SEARCH_MAX_LENGTH`, `PAGINATION.MAX_SORTED_COLUMNS` et `PAGINATION.MAX_FILTER_VALUES` de `src/modules/_core/constants/pagination.ts`, et `fieldsZodSchemas.id`, `fieldsZodSchemas.countryCode`, `fieldsZodSchemas.numberRange` et `fieldsZodSchemas.dateRange` de `src/modules/_core/zod/fields.ts`. La grille utilise les mêmes limites, si bien que le champ de recherche accepte <RepositoryFact name="dataGridSearchMaxLength" /> caractères et que la grille trie selon <RepositoryFact name="dataGridMaxSortedColumns" /> colonnes au plus. `getOrders` transforme chaque filtre en SQL ; une plage de montants compare chaque commande dans sa propre devise avec `inMinorUnits`.
 
-Préchargez la première page dans le loader de la route avec `context.queryClient.query({ ...getOrdersPageQuery({ pageSize: dataGridPageSize(ORDER_GRID_ID) }), staleTime: "static" })` ; la première demande de la grille se ramène à la même clé de query.
+Préchargez dans le loader de la route les lignes que demande l’adresse. `addressRequest` construit, à partir de l’adresse et de la taille de page enregistrée, la demande que la grille envoie en premier, si bien que les deux ont la même clé de query pour chaque adresse écrite par la grille. `/admin` place la vue dans le contexte, si bien que le loader ne s’exécute qu’à l’ouverture de la page et que la grille charge chaque vue suivante :
+
+```tsx title="src/routes/admin.orders.index.tsx"
+export const Route = createFileRoute("/admin/orders/")({
+  beforeLoad: requirePermission({ order: ["read"] }),
+  component: OrdersPage,
+
+  loader: async ({ context: { queryClient, tables } }) => {
+    const request = orderZodSchemas.getOrders.safeParse(addressRequest({ id: ORDER_GRID_ID, tables }))
+
+    await Promise.all([
+      request.success && queryClient.query({ ...getOrdersPageQuery(request.data), staleTime: "static" }),
+      queryClient.query({ ...orderFiltersQuery, staleTime: "static" }),
+    ])
+  },
+```
 
 ## 4. Le reproduire dans le squelette
 

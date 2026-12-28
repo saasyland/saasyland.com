@@ -32,7 +32,7 @@ const CONTRACT_ROUTES = [
   },
 ]
 
-const UNKNOWN_PATHS = ["/", "/licence", `/activations/${ACTIVATION_ID}/bundles/latest`, "/v2/license"]
+const UNKNOWN_PATHS = ["/", ROUTES.LICENCE, `/activations/${ACTIVATION_ID}/bundles/latest`, "/v2/license"]
 
 const requestPath = (route: string): string => `${API_BASE_PATH}${route}`.replace(CONTRACT_SEGMENT, ACTIVATION_ID)
 

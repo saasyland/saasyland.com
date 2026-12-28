@@ -33,13 +33,13 @@ Ceny regionalne obowiązują także kupujących z polecenia: polecenie trafia do
 
 ## Konfiguracja
 
-Dopóki Worker nie ma `AFFONSO_PROGRAM_ID`, śledzenie jest wyłączone, nawet przy otwartym programie. Ta wartość jest publiczna (widać ją w tagu skryptu), więc jest zwykłą zmienną, a nie sekretem. Ustaw ją tylko w trybie, który przyjmuje prawdziwe płatności, w jego `env` w `cloudflare.config.ts`:
+Dopóki Worker nie ma `AFFONSO_PROGRAM_ID`, śledzenie jest wyłączone, nawet przy otwartym programie. Ta wartość jest publiczna (widać ją w tagu skryptu), więc jest zwykłą zmienną, a nie sekretem. Ustaw ją tylko w trybie, który przyjmuje prawdziwe płatności: wpisz ID programu z Affonso do `WORKERS.AFFONSO_PROGRAM_ID` (`src/integrations/cloudflare-workers/workers.constants.ts`), skąd odczytuje je `env` tego trybu w `cloudflare.config.ts`:
 
 ```ts
-AFFONSO_PROGRAM_ID: bindings.text("<program ID from Affonso>"),
+AFFONSO_PROGRAM_ID: bindings.text<string>(WORKERS.AFFONSO_PROGRAM_ID[ENVIRONMENT.NAME.PRODUCTION]),
 ```
 
-Produkcyjny Worker samego SaaSy Land ustawia ją w `cloudflare.config.ts`, więc działająca strona zacznie śledzić polecenia, gdy tylko program wystartuje. Workery środowisk development i preview jej nie ustawiają, a `test` ustawia fikcyjne ID na potrzeby testów w przeglądarce.
+Produkcyjny Worker samego SaaSy Land ją ustawia, więc działająca strona zacznie śledzić polecenia, gdy tylko program wystartuje. Workery środowisk development i preview jej nie ustawiają, a `test` ustawia fikcyjne ID na potrzeby testów w przeglądarce.
 
 Następnie, jednorazowo:
 

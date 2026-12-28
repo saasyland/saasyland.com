@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { dataGridPageSize } from "~/src/integrations/tanstack-table/table.preferences"
+import { addressRequest } from "~/src/integrations/tanstack-table/table.view"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { newsletterIssueZodSchemas } from "~/src/modules/newsletter-issue/newsletter-issue.zod"
@@ -40,12 +40,12 @@ const NewsletterIssuesPage = (): JSX.Element => {
 export const Route = createFileRoute("/admin/newsletter/issues")({
   component: NewsletterIssuesPage,
 
-  loader: async ({ context }) => {
-    const pageSize = dataGridPageSize(NEWSLETTER_ISSUE_GRID_ID)
-    await context.queryClient.query({
-      ...getNewsletterIssuesPageQuery({ pageSize }),
-      staleTime: "static",
-    })
+  loader: async ({ context: { queryClient, tables } }) => {
+    const request = newsletterIssueZodSchemas.getNewsletterIssues.safeParse(addressRequest({ id: NEWSLETTER_ISSUE_GRID_ID, tables }))
+
+    if (request.success) {
+      await queryClient.query({ ...getNewsletterIssuesPageQuery(request.data), staleTime: "static" })
+    }
   },
 
   head: pageHead,

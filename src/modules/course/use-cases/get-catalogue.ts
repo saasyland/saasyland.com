@@ -15,9 +15,10 @@ import { lessonProgress } from "~/src/modules/lesson-progress/lesson-progress.sc
 import { hasLessonAccess, mustConfirmEmail } from "~/src/modules/lesson/lesson.access"
 import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-import { playableVideo, resolveViewer } from "~/src/modules/lesson/lesson.server"
+import { resolveViewer } from "~/src/modules/lesson/lesson.server"
 import type { User } from "~/src/modules/user/user.types"
 import { video } from "~/src/modules/video/video.schema"
+import { playableVideo } from "~/src/modules/video/video.server"
 
 import { withRequest } from "~/src/lib/http/with-request"
 

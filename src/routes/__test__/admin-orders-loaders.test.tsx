@@ -27,7 +27,7 @@ beforeEach(async () => {
 
 describe("admin order loaders", () => {
   it("reads the orders and the products, discounts and countries to filter them by", async () => {
-    const router = await openPage({ account: { role: AUTH.ROLE.ADMIN }, path: ROUTES.ADMIN.ORDERS })
+    const router = await openPage({ account: { role: AUTH.ROLE.ADMIN }, path: ROUTES.ADMIN.ORDERS.INDEX })
     const { queryClient } = router.options.context
 
     expect(queryClient.getQueryData(getOrdersPageQuery().queryKey)).toStrictEqual({ rows: [], total: 0 })
@@ -37,7 +37,7 @@ describe("admin order loaders", () => {
   it("titles an order after its product, and streams Polar's part, which falls back when Polar does not know it", async () => {
     await db.insert(order).values(ORDER)
 
-    const router = await openPage({ account: { role: AUTH.ROLE.ADMIN }, path: `${ROUTES.ADMIN.ORDERS}/${ORDER.id}` })
+    const router = await openPage({ account: { role: AUTH.ROLE.ADMIN }, path: `${ROUTES.ADMIN.ORDERS.INDEX}/${ORDER.id}` })
     const { queryClient } = router.options.context
 
     expect(leafMatch(router).meta).toContainEqual({ title: buildTitle({ locale: I18N.DEFAULT_LOCALE, title: "Agency" }) })
@@ -51,7 +51,7 @@ describe("admin order loaders", () => {
   })
 
   it("answers not found for an order the copy does not have", async () => {
-    const router = await openPage({ account: { role: AUTH.ROLE.ADMIN }, path: `${ROUTES.ADMIN.ORDERS}/ord_missing` })
+    const router = await openPage({ account: { role: AUTH.ROLE.ADMIN }, path: `${ROUTES.ADMIN.ORDERS.INDEX}/ord_missing` })
 
     expect(router.state.matches.map(({ status }) => status)).toContain("notFound")
   })
@@ -71,7 +71,7 @@ describe("admin order loaders", () => {
     })
   })
 
-  it.each([ROUTES.ADMIN.ORDERS, `${ROUTES.ADMIN.ORDERS}/ord_missing`, ROUTES.ADMIN.USERS.CUSTOMERS])(
+  it.each([ROUTES.ADMIN.ORDERS.INDEX, `${ROUTES.ADMIN.ORDERS.INDEX}/ord_missing`, ROUTES.ADMIN.USERS.CUSTOMERS])(
     "stops an editor at %s before the page or its data loads",
     async (path) => {
       const router = await openPage({ account: { role: AUTH.ROLE.EDITOR }, path })

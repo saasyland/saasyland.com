@@ -15,7 +15,7 @@ import { ROUTES } from "~/src/routes"
 
 export const COURSE_SLUG = "the-walkthrough"
 
-export const COURSE_PATH = `${ROUTES.COURSES}/${COURSE_SLUG}`
+export const COURSE_PATH = `${ROUTES.COURSES.INDEX}/${COURSE_SLUG}`
 
 export const withOffer = (message: string): string => formattedText({ message, values: { offer: COURSE_ACCESS_TEST_NAMES.offer } })
 

@@ -1,6 +1,7 @@
 import type { ReactElement } from "react"
 
 import { QueryClient } from "@tanstack/react-query"
+import { createRootRoute, createRoute, defaultStringifySearch } from "@tanstack/react-router"
 import { IntlProvider } from "use-intl/react"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -8,6 +9,7 @@ import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import type { TimeSeries } from "~/src/modules/_core/types/time-series"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
@@ -20,6 +22,8 @@ import { seedNewsletterQueries } from "~/src/presentation/components/custom/admi
 import { seedPaymentsQueries } from "~/src/presentation/components/custom/admin/payments/__test__/fixtures/payments"
 import { seedProductsQueries } from "~/src/presentation/components/custom/admin/products/__test__/fixtures/products"
 import { seedTeamQueries } from "~/src/presentation/components/custom/admin/users/__test__/fixtures/team"
+
+import { ROUTES, ROUTE_IDS } from "~/src/routes"
 
 export const adminMessages = getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)
 
@@ -46,18 +50,30 @@ export const adminQueryClient = () => {
   return queryClient
 }
 
+export const dashboardRouter = (period: TimeSeries["period"]) => {
+  const root = createRootRoute()
+  const dashboard = createRoute({ getParentRoute: () => root, path: ROUTE_IDS.ADMIN.INDEX })
+
+  return createTestRouter({
+    path: `${ROUTES.ADMIN.INDEX}${defaultStringifySearch({ period })}`,
+    routeTree: root.addChildren([dashboard]),
+  })
+}
+
 export const renderAdmin = ({
-  path = "/admin",
+  path = ROUTES.ADMIN.INDEX,
   queryClient = adminQueryClient(),
+  router = createTestRouter({ path }),
   ui,
 }: {
   readonly path?: string
   readonly queryClient?: QueryClient
+  readonly router?: ReturnType<typeof createTestRouter>
   readonly ui: ReactElement
 }) =>
   renderWithRouter({
     queryClient,
-    router: createTestRouter({ path }),
+    router,
     ui: (
       <IntlProvider formats={I18N.FORMATS} locale={I18N.SUPPORTED_LOCALE.EN_US} messages={adminMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
         {ui}

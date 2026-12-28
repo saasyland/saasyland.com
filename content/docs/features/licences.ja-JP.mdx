@@ -60,9 +60,9 @@ Polar が応答しない、またはそのプランの価格を持っていな�
 
 ### 新規登録前に選んだプラン
 
-ランディングページの各プランのボタンは `/auth/sign-up?redirect=/app?tier=<tier>` にリンクします。戻り先のパスは新規登録、メールアドレスの確認、ログインを経ても保持され（`useAuthRedirect`）、すでにログインしている訪問者はそのまま戻り先に移動します。`licenseZodSchemas.licenseSearch`（`src/modules/license/license.zod.ts`。`searchParam` で構築）は、`/app/license` で、また `license` 機能が概要ページに追加するパラメーターとして `/app` で、`tier` を `LICENSE.TIER` と照合します。`/app` と `/app/license` はどちらも購入案内の上に `ChosenTier` を表示します。プラン、その地域価格、**決済に進む** ボタンが含まれ、このボタンも同じ決済を開始し、その下に `CheckoutNotice` を表示します。プランが選ばれている場合、購入案内はプランのカードを **プランを比較** の折りたたみ表示（`compared-tiers.tsx` の `ComparedTiers`）にまとめるため、目に入るのは選んだプランのボタンになります。ロックされた有料レッスンは、ログイン済みの視聴者を `/app/license?tier=complete`（Core の所有者にはそこで[アップグレード](#upgrades)が表示されます）に、ゲストを新規登録にリンクし、登録後は同じページに戻ります。アカウントが必要なレッスンには、新規登録とログインのリンクが表示されます（[コース](/docs/features/courses)）。
+ランディングページの各プランのボタンは `/auth/sign-up?redirect=/app?tier=<tier>` にリンクします。戻り先のパスは新規登録、メールアドレスの確認、ログインを経ても保持され（`retainSearchParams`, `src/routes/auth.tsx`）、すでにログインしている訪問者はそのまま戻り先に移動します。`licenseZodSchemas.licenseSearch`（`src/modules/license/license.zod.ts`。`searchParamsZodSchemas` で構築）は、`/app/license` で、また `license` 機能が概要ページに追加するパラメーターとして `/app` で、`tier` を `LICENSE.TIER` と照合します。`/app` と `/app/license` はどちらもページの見出しの下に `ChosenTier` を表示します。プラン、その地域価格、**決済に進む** ボタンが含まれ、このボタンも同じ決済を開始し、その下に `CheckoutNotice` を表示します。プランが選ばれている場合、購入案内はプランのカードを **プランを比較** の折りたたみ表示（`compared-tiers.tsx` の `ComparedTiers`）にまとめるため、目に入るのは選んだプランのボタンになります。ロックされた有料レッスンは、ログイン済みの視聴者を `/app/license?tier=complete`（Core の所有者にはそこで[アップグレード](#upgrades)が表示されます）に、ゲストを新規登録にリンクし、登録後は同じページに戻ります。アカウントが必要なレッスンには、新規登録とログインのリンクが表示されます（[コース](/docs/features/courses)）。
 
-新規登録ページの時点で、すでにプランが示されています。`license` 機能は `SignUpOrderSummary`（`custom/auth/sign-up-order-summary.tsx`）を `SignUpIntro`（`src/lib/account/sign-up-intro.ts` の `signUpIntroFor`）の導入文に追加し、`licenseZodSchemas.redirectTier`（`src/modules/license/license.zod.ts`）がロケールの接頭辞の有無にかかわらず `/app` または `/app/license` への `redirect` から `LICENSE.TIER` を読み取ると、ページは説明文の代わりにこれを表示します。概要には、プラン名と `PRICING.TIER_PRICES` の金額、訪問者がいま `LICENSE.PURCHASE_STEP` のどのステップにいるか（アカウント作成の次に Polar での支払い）、そして未使用の購入なら `REFUND_TERMS.WITHDRAWAL_DAYS` 日以内に全額返金されることが、返金ポリシーへのリンク付きで表示されます。新規登録ページには地域価格の選択肢がないため、概要には定価が表示され、訪問者が辞退していなければ決済時に地域価格の割引が適用されます。`SignUpPending` は同じリダイレクトに対して `SignUpOrderSummaryPending`（`custom/auth/sign-up-order-summary-pending.tsx`） を描画し、それ以外の `redirect` では説明文がそのまま表示されます。
+新規登録ページの時点で、すでにプランが示されています。`license` 機能は `SignUpOrderSummary`（`custom/auth/sign-up-order-summary.tsx`）を `SignUpIntro`（`src/lib/account/sign-up-intro.ts` の `signUpIntroFor`）の導入文に追加し、`licenseZodSchemas.redirectTier`（`src/modules/license/license.zod.ts`）がロケールの接頭辞の有無にかかわらず `/app` または `/app/license` への `redirect` から `LICENSE.TIER` を読み取ると、ページは説明文の代わりにこれを表示します。概要には、プラン名と Polar の通常価格（`TierPrice`）、訪問者がいま `LICENSE.PURCHASE_STEP` のどのステップにいるか（アカウント作成の次に Polar での支払い）、そして未使用の購入なら `REFUND_TERMS.WITHDRAWAL_DAYS` 日以内に全額返金されることが、返金ポリシーへのリンク付きで表示されます。新規登録ページには地域価格の選択肢がないため、概要には定価が表示され、訪問者が辞退していなければ決済時に地域価格の割引が適用されます。`SignUpPending` は同じリダイレクトに対して `SignUpOrderSummaryPending`（`custom/auth/sign-up-order-summary-pending.tsx`） を描画し、それ以外の `redirect` では説明文がそのまま表示されます。
 
 ### 支払い後 [#after-payment]
 
@@ -128,7 +128,7 @@ Polar の決済画面は、成功 URL に `customer_session_token`（`POLAR.CUST
 
 `grantLicense` の後、`onOrderPaid` は、同意に必要な永続的な媒体での確認を購入者に送ります。`sendPurchaseConfirmationEmail`（`src/modules/license/use-cases/send-purchase-confirmation-email.ts`）は `PurchaseConfirmationEmail`（`src/presentation/emails/purchase-confirmation-email.tsx`、名前空間 `emails.purchase-confirmation-email`）をレンダリングし、購入したアカウントのアドレスに送信します。
 
-- **言語**: 注文の `metadata.locale` を `localeField` で検証して使います。サイトが対応する言語を持たない注文には英語を使います。
+- **言語**: 注文の `metadata.locale` を `orderLocale`（`src/modules/order/order.server.ts`）で読み取ります。サイトが対応する言語を持たない注文には英語を使います。
 - **注文**: 請求書番号（注文にまだ請求書番号がない場合は Polar の注文 ID）、注文日、その言語のプランのカードと同じ名前で示すプラン、そして注文の通貨での `total_amount` です。`total_amount` は `fromMinorUnits` で補助単位から変換します。
 - **撤回権**: `custom_field_data` に同意が含まれている場合、メールは、購入者が即時提供を求め、撤回権を失うことを了承したことを改めて示し、そのためこの注文には撤回権が適用されないことを伝えます。同意がない場合、メールは、購入者が注文日から <RepositoryFact name="refundWithdrawalDays" unit="day" /> 以内に撤回できることを伝えます。
 - **返金**: 初回使用前の全額返金の期限 `refundDeadline`（`license.refunds.ts`）です。購入時刻に `REFUND_TERMS.WITHDRAWAL_DAYS` を加えた日付で、`refundEligibility` が使うのと同じ日付です。返金ポリシーのとおり、全額返金には CLI でプロジェクトを生成しておらず、有料レッスンも開いていないことが必要です。
@@ -200,7 +200,7 @@ Polar は、単発購入の注文に対する支払いの異議申し立てが�
 2. アカウントが別の注文の有効なライセンス、またはより新しい注文のライセンスを持っている場合は、`ACCOUNT_LICENSED` で応答します。
 3. Polar の顧客の `external_id` がまだそのアカウントを指していなければ、`polar.customers.update` でアカウントの ID に設定します。Polar は一度設定した外部 ID を変更せず、組織内で一意に保つため、別のアカウントに紐付いた顧客や、別の Polar 顧客を持つアカウントでは拒否し、このアクションは `CUSTOMER_LINKED` で応答します。その場合は注文を返金し、ログインした状態で購入し直すよう購入者に依頼します。
 4. 注文の即時提供への同意を付けて、`grantLicense` でライセンスを付与します。`revoked_license_order` にある注文には `CONFLICT` を返します。
-5. Polar がその注文に発行したキーを `polar.benefitGrants.list` で顧客の特典付与から読み取り、`attachLicenseKey` で保存します。Polar はアカウントのないまま注文の `benefit_grant.created` を受信済みとして扱い、再送しないためです。Polar がまだ発行していないキーは、今はアカウントに一致する `benefit_grant.created` で届きます。
+5. Polar がその注文に発行したキーを `polar.benefitGrants.iterList` で顧客の特典付与から読み取り、`attachLicenseKey` で保存します。Polar はアカウントのないまま注文の `benefit_grant.created` を受信済みとして扱い、再送しないためです。Polar がまだ発行していないキーは、今はアカウントに一致する `benefit_grant.created` で届きます。
 6. `sendPurchaseConfirmationEmail` で購入確認メールを送信します。
 7. 注文の ID とともに **ライセンスを割り当て** を[監査ログ](/docs/features/users-admin#audit-log)に記録します。
 
@@ -214,7 +214,7 @@ Polar は、単発購入の注文に対する支払いの異議申し立てが�
 - **注文から**：アカウントにリンクする注文一覧と注文ページ（[注文と顧客](/docs/features/orders)）。
 - **キーから**：ユーザー検索はライセンスキー全体にも一致します。これは `src/modules/user/use-cases/get-users.ts` の検索のうち、ライセンス機能が受け持つ部分です。キーの一部では何も見つかりません。
 
-有効なライセンスでは、`UserLicenseActions`（`custom/admin/users/user-license-actions.tsx`）が、`license: ["resend", "revoke"]` を持つロールに向けてプロフィールのライセンスカードに 2 つのボタンを追加します。
+有効なライセンスでは、`UserLicense`（`custom/admin/users/user-license.tsx`）が、`license: ["resend", "revoke"]` を持つロールに向けてプロフィールのライセンスカードに 2 つのボタンを追加します。
 
 - **確認メールを再送** は `resendPurchaseConfirmation`（`license: ["resend"]`）を呼び出し、ライセンスの注文の購入確認メールをアカウントにもう一度送信します。Resend は冪等性キーごとに 24 時間以内は 1 通しか送らないため、注文の ID の代わりに新しいトークンを `delivery` として `sendPurchaseConfirmationEmail` に渡します。
 - **ライセンスを取り消す** は `AlertDialog` で確認してから `revokeUserLicense`（`license: ["revoke"]`）を呼び出します。Polar がキーを発行していれば `polar.licenseKeys.update` で取り消し、`revokeLicense` でライセンスを取り消し済みにし、`sendLicenseRevocationEmail` で[取り消しの通知](#refund-and-revocation-notices)を送信します。その後、[CLI ライセンス API](/docs/features/cli-licence-api) は `licenseRevoked` を返します。返金は行われません。返金するには注文を返金します（[注文と顧客](/docs/features/orders#refunds)）。

@@ -3,8 +3,10 @@ import { describe, expect, it } from "vite-plus/test"
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 
+import { ROUTES } from "~/src/routes"
+
 describe("callback path schema", () => {
-  it.each(["/app", "/pl-PL/app?tier=pro", "/auth/callback?redirect=%2Fapp"])("accepts the internal path %s", (path) => {
+  it.each([ROUTES.APP.INDEX, "/pl-PL/app?tier=pro", "/auth/callback?redirect=%2Fapp"])("accepts the internal path %s", (path) => {
     expect(authZodSchemas.callbackPath.safeParse(path).success).toBe(true)
   })
 

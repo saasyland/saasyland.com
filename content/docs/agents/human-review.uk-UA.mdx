@@ -45,7 +45,7 @@ metaTitle: "Дозволи агентів і шляхи, що потребуют
 - пропуск хуків Git через `--no-verify`, `git commit -n` або `-c core.hooksPath`;
 - ручне злиття через `gh pr merge`; зливає черга злиття ([Рев’ю, черга злиття та журнал змін](/docs/agents/review-and-merge));
 - `cf deploy`, `cf workers versions create`, `cf workers versions deploy`, `cf workers secrets`, `cf d1 migrations apply`, будь-яку команду з `--remote` чи `--secrets-file` і скрипти розгортання;
-- скрипти, які мігрують, переглядають або змінюють бази даних preview і production, а також скрипти, які надають ролі адміністратора, дозаповнюють замовлення, синхронізують курси чи публікують відео;
+- скрипти, які мігрують або переглядають бази даних preview і production, а також скрипти, які надають ролі адміністратора, дозаповнюють замовлення, синхронізують курси чи публікують відео;
 - `bun run check:fix` і `vp check --fix`, які переписують файли, яких зміна не торкалася;
 - `bun test`, який запускає тестовий раннер Bun замість Vitest;
 - читання `.env*`, крім `.env.example` і `.env.test`, а також `.dev.vars*` і `.cloudflare/secrets.*`.

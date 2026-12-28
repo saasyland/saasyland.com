@@ -1,8 +1,11 @@
+import type { Page } from "@playwright/test"
+
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { CLI } from "~/src/modules/_core/constants/cli"
 import { ELEMENT_IDS } from "~/src/modules/_core/constants/element-ids"
+import { TIME } from "~/src/modules/_core/constants/time"
 import { LICENSE } from "~/src/modules/license/license.constants"
 
 import { TEST_CUSTOMER } from "~/e2e/data/accounts"
@@ -14,6 +17,7 @@ import { cardTitled } from "~/e2e/fixtures/cards"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { buyLicense, showLicenseKey } from "~/e2e/fixtures/license"
 import { sidewaysOverflow } from "~/e2e/fixtures/sideways-overflow"
+import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
 import continueLearningMessages from "~/messages/en-US/components.custom.continue-learning.json" with { type: "json" }
 import recentOrdersMessages from "~/messages/en-US/components.custom.recent-orders.json" with { type: "json" }
 import billingMessages from "~/messages/en-US/pages.billing.json" with { type: "json" }
@@ -22,6 +26,16 @@ import licenseMessages from "~/messages/en-US/pages.license.json" with { type: "
 import { ROUTES } from "~/src/routes"
 
 const [ACTIVATE_LINE] = CLI.SETUP_LINES
+
+const BROWSER_CLOCK_AHEAD_MS = TIME.MILLISECONDS_PER_DAY
+
+const finishPreviewLesson = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }): Promise<void> => {
+  await appPage.open(testLessonPath(TEST_PREVIEW_LESSON.slug))
+  const complete = page.getByRole("button", { exact: true, name: coursesMessages.lesson.markComplete })
+  await waitForHydration(complete)
+  await complete.click()
+  await expect(page.getByRole("paragraph").filter({ hasText: new RegExp(`^${coursesMessages.lesson.completed}$`, "u") })).toBeVisible()
+}
 
 test.describe("workspace overview", () => {
   test("lists the workspace in the order Overview, Courses, Licence, Billing, Settings", async ({ appPage, authPage, page }) => {
@@ -54,7 +68,7 @@ test.describe("workspace overview", () => {
     await expect(courses.getByText(continueLearningMessages.none.title)).toBeVisible()
     await expect(courses.getByRole("link", { exact: true, name: continueLearningMessages.none.action })).toHaveAttribute(
       "href",
-      ROUTES.COURSES,
+      ROUTES.COURSES.INDEX,
     )
     await expect(page.getByRole("heading", { exact: true, level: 2, name: licenseMessages.quickStart.title })).toHaveCount(0)
   })
@@ -68,13 +82,7 @@ test.describe("workspace overview", () => {
     const { userId } = await signUpVerifiedBuyer({ origin, page, request })
     await buyLicense({ purchase: { tier: LICENSE.TIER.COMPLETE, userId }, request })
 
-    await test.step("finish the course's preview lesson", async () => {
-      await appPage.open(testLessonPath(TEST_PREVIEW_LESSON.slug))
-      const complete = page.getByRole("button", { exact: true, name: coursesMessages.lesson.markComplete })
-      await waitForHydration(complete)
-      await complete.click()
-      await expect(page.getByRole("paragraph").filter({ hasText: new RegExp(`^${coursesMessages.lesson.completed}$`, "u") })).toBeVisible()
-    })
+    await test.step("finish the course's preview lesson", () => finishPreviewLesson({ appPage, page }))
 
     await test.step("see the licence, the next command and the paid order on the overview", async () => {
       await appPage.open(ROUTES.APP.INDEX)
@@ -96,6 +104,29 @@ test.describe("workspace overview", () => {
       await learning.getByRole("link", { exact: true, name: continueLearningMessages.resume }).click()
       await expect(page).toHaveURL(testLessonPath(TEST_ACCOUNT_LESSON.slug))
     })
+  })
+
+  test("a browser whose clock is a day ahead hydrates how long ago the course was opened as the server printed it", async ({
+    appPage,
+    origin,
+    page,
+    request,
+  }) => {
+    const errors: string[] = []
+    page.on("pageerror", (error) => errors.push(error.message))
+    await signUpVerifiedBuyer({ origin, page, request })
+    await finishPreviewLesson({ appPage, page })
+    await page.clock.setSystemTime(Date.now() + BROWSER_CLOCK_AHEAD_MS)
+
+    const response = await page.goto(ROUTES.APP.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    const html = (await response?.text()) ?? ""
+    await appPage.waitForAppReady()
+    const learning = cardTitled({ page, title: continueLearningMessages.title })
+    await waitForHydration(learning)
+    const printed = await learning.getByText(/\s· opened /u).innerText()
+
+    expect(html, `the server printed "${printed}"`).toContain(printed)
+    expect(errors).toEqual([])
   })
 
   test("the licence page hides the key until asked and lists the machines in a table", async ({ appPage, origin, page, request }) => {

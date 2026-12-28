@@ -17,7 +17,7 @@ export const PostFinderTopicOptions = (): JSX.Element => {
   return (
     <div className="shrink-0">
       <PostFinderLabel id={labelId}>{t("topics")}</PostFinderLabel>
-      <PostFinderTopicGroup aria-labelledby={labelId} topics={countBlogTags(posts)} total={posts.length} />
+      <PostFinderTopicGroup aria-labelledby={labelId} topics={countBlogTags(posts)} />
     </div>
   )
 }

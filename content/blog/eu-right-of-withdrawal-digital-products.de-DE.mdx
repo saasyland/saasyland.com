@@ -218,7 +218,7 @@ Die Lizenz hält diese Zeitstempel fest, die jeweils leer bleiben, bis das Ereig
 | `delivered_at`          | Das erste Mal, dass die CLI mit dem Schlüssel Vorlagen herunterlädt                                            |
 | `lesson_opened_at`      | Das erste Mal, dass die Lizenz eine kostenpflichtige Lektion öffnet, mit der ID der Lektion                    |
 
-Der Webhook validiert das Zustimmungsfeld mit Zod, bevor er den ersten Nachweis schreibt, die [CLI-Lizenz-API](/docs/features/cli-licence-api) schreibt `activated_at` und `delivered_at`, und die Kursseiten schreiben `lesson_opened_at`, wenn sie die erste kostenpflichtige Lektion ausliefern. Ein neuer Kauf über dasselbe Konto setzt sie alle zurück, sodass sie immer die aktuelle Bestellung beschreiben. Diese Nachweise entscheiden über Erstattungen, und die [Erstattungsbedingungen](/refunds) sagen, dass sie an Polar weitergegeben werden können, um eine Erstattungsanfrage oder eine Zahlungsstreitigkeit zu beantworten.
+Der Webhook validiert das Zustimmungsfeld mit Zod, bevor er den ersten Nachweis schreibt, die [CLI-Lizenz-API](/docs/features/cli-licence-api) schreibt `activated_at` und `delivered_at`, und die Kursseiten schreiben `lesson_opened_at`, wenn sie die erste kostenpflichtige Lektion ausliefern. Ein neuer Kauf über dasselbe Konto setzt sie alle zurück, sodass sie immer die aktuelle Bestellung beschreiben; ein Upgrade ändert nur das Paket und behält sie. Diese Nachweise entscheiden über Erstattungen, und die [Erstattungsbedingungen](/refunds) sagen, dass sie an Polar weitergegeben werden können, um eine Erstattungsanfrage oder eine Zahlungsstreitigkeit zu beantworten.
 
 ### 5. Erstattungsbedingungen, die großzügiger sind als das Gesetz
 

@@ -18,8 +18,8 @@ Add or change a page or layout route with its path in ROUTES, its namespace, its
 - In the loader, await only the data the loader or a `useQuery` reads, such as a `DataGrid`'s first page, with `staleTime: "static"`, and return page data. The root route loads the page's texts, so no loader does, and a page without data has no loader.
 - Start every other query before the `Promise.all` with `void attemptAsync(() => …)` from `src/lib/errors/result.ts`, and read it with `useSuspenseQuery` inside a `Suspense` whose fallback is that section's skeleton.
 - Set `head: pageHead`, without arguments. A page titled after a record awaits its query, whose server function throws `notFound()` when there is no record, and returns `metadata: { title }` from its loader.
-- Order the options as the router infers them: `validateSearch`, `loaderDeps`, `context`, `beforeLoad`, `loader`, then `head`, and the rest alphabetically. Declare arrays and objects as constants above `createFileRoute`.
-- Build `validateSearch` as a `zod.object` of the entries of `searchParamsZodSchemas` (`src/modules/_core/zod/search-params.ts`).
+- Order the options as the router infers them: `validateSearch`, `search`, `loaderDeps`, `context`, `beforeLoad`, `loader`, then `head`, and the rest alphabetically. Declare arrays and objects as constants above `createFileRoute`.
+- Build `validateSearch` as a `zod.object` of the entries of `searchParamsZodSchemas` (`src/modules/_core/zod/search-params.ts`). Read a parameter with `Route.useSearch()` in the route file, `getRouteApi(<route>).useSearch()` in a component of one route and `useSearch({ strict: false })` in a component of several, never from `location.search`, and never pass it on as a prop.
 - Give the route a `pendingComponent` from its area's `*-pending.tsx` that mirrors the page with `Skeleton`, its list lengths taken from the page's constants. A skeleton imports only skeletons, primitives and constants, never a form or the file that holds one.
 - Put a guard in the `beforeLoad` of the layout that owns the pages, such as `requirePermission({ order: ["read"] })`, and keep every server function the page calls authorized on its own.
 - In a layout, name every namespace its pages and their components share in `staticData.sharedNamespaces`, and render an `<Outlet />` in `<Name>Layout`.
@@ -46,5 +46,6 @@ Add or change a page or layout route with its path in ROUTES, its namespace, its
 ## Not covered by checks
 
 - Whether the loader awaits only what the first flush needs, and whether a streamed query is one that no `useQuery` reads.
+- Whether a relative time of a streamed query counts from the `readAt` its server function returns, because the browser sets the `dataUpdatedAt` of a streamed query on its own clock.
 - Whether the skeleton has the page's layout, cards and row counts.
 - Whether the page fits a 360 px window in all nine locales.

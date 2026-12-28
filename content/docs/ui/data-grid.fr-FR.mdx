@@ -36,7 +36,7 @@ const OrdersPage = (): JSX.Element => {
 | Prop               | Rôle                                                                                                                                                    |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `columns`          | Le jeu de colonnes du `<entity>-columns.tsx` de la page. Chaque ligne a besoin d’un `id` de type chaîne, utilisé comme identifiant de ligne             |
-| `id`               | Nomme la grille : la fin du nom de son cookie de disposition et le début du nom de son fichier CSV                                                      |
+| `id`               | Nomme la grille : la clé de sa vue dans l’adresse, la fin du nom de son cookie de disposition et le début du nom de son fichier CSV                     |
 | `label`            | Le nom accessible du tableau, en général le titre de la page                                                                                            |
 | `data`             | Des lignes en mémoire, pour une grille qui recherche, filtre, trie et pagine côté client                                                                |
 | `query`            | Mode serveur : une fonction de la demande de la grille qui renvoie des options de query résolues en `{ rows, total }`                                   |
@@ -111,9 +111,28 @@ Avec `query`, la grille pagine, trie, recherche et filtre sur le serveur. Elle a
 
 `filters` contient l’identifiant de chaque colonne filtrée avec sa valeur. La route valide la demande avec le schéma Zod du module avant qu’elle n’atteigne la fonction serveur, comme le fait `/admin/orders` avec `orderZodSchemas.getOrders.parse(request)`. Jusqu’à l’arrivée de la première page, la grille affiche des lignes squelettes ; pendant le chargement d’une page suivante, elle garde les lignes précédentes estompées, marque le tableau comme occupé et désactive la pagination. Les erreurs de query remontent jusqu’à l’error boundary de la route.
 
+## La vue dans l’adresse [#view]
+
+La recherche, les filtres, le tri et la page se trouvent dans l’adresse, si bien qu’un rechargement, un lien partagé et le bouton Précédent affichent les mêmes lignes. La grille les garde dans le paramètre `tables`, sous son `id`, avec les noms de TanStack Table. Voici la deuxième page des commandes payées, le plus petit montant en premier :
+
+```json
+{
+  "orders": {
+    "columnFilters": [{ "id": "status", "value": ["paid"] }],
+    "pagination": { "pageIndex": 1, "pageSize": 10 },
+    "sorting": [{ "desc": false, "id": "totalAmount" }]
+  }
+}
+```
+
+- Une vue standard ne laisse rien dans l’adresse. `pagination` n’y figure qu’à partir de la deuxième page, avec la taille de page, si bien qu’un lien affiche les mêmes lignes à un administrateur qui a choisi une autre taille. Elle y reste quand cet administrateur revient à la première page.
+- `knownView` (`src/integrations/tanstack-table/table.view.ts`) écarte toute colonne, tout tri et toute valeur de filtre que la grille n’a pas, et une page au-delà de la dernière ouvre la dernière, si bien qu’un lien ancien ou mal saisi affiche quand même des lignes.
+- Chaque changement remplace l’entrée dans l’historique du navigateur, si bien que le bouton Précédent quitte la page au lieu d’annuler les filtres un par un.
+- La route, ou le layout au-dessus d’elle, déclare le paramètre avec `tables: searchParamsZodSchemas.tables()` : `/admin` pour chaque page d’administration, et `licenseZodSchemas.licenseSearch` pour les machines de `/app/license`.
+
 ## Disposition
 
-L’administrateur réorganise la grille, et le navigateur la conserve dans un cookie par grille, nommé d’après l’`id` de la grille (`src/integrations/tanstack-table/table.preferences.ts`) : les colonnes affichées, leur ordre, celles qui sont épinglées, leurs largeurs, la densité des lignes et la taille de page. Le serveur lit ce cookie, si bien que le premier rendu montre déjà la disposition enregistrée et que l’hydratation ne change rien. Une route dont la grille pagine sur le serveur précharge la première page avec `dataGridPageSize(id)`, comme `/admin/courses`, si bien que le navigateur ne redemande jamais les lignes une fois la page chargée. La recherche, les filtres, le tri et la sélection ne sont pas conservés. Réinitialiser la disposition rétablit les valeurs par défaut et supprime le cookie. Une disposition dont la valeur de cookie dépasserait `TABLE.COOKIE.MAX_VALUE_LENGTH` caractères, ou que le navigateur refuse d’enregistrer, dure le temps de la visite.
+L’administrateur réorganise la grille, et le navigateur la conserve dans un cookie par grille, nommé d’après l’`id` de la grille (`src/integrations/tanstack-table/table.preferences.ts`) : les colonnes affichées, leur ordre, celles qui sont épinglées, leurs largeurs, la densité des lignes et la taille de page. Le serveur lit ce cookie, si bien que le premier rendu montre déjà la disposition enregistrée et que l’hydratation ne change rien. Une route dont la grille pagine sur le serveur précharge les lignes que demande l’adresse, à la taille de page enregistrée, comme `/admin/courses` avec `addressRequest`, si bien que le navigateur ne redemande jamais les lignes une fois la page chargée. La recherche, les filtres, le tri et la page se trouvent, eux, dans l’adresse ([La vue dans l’adresse](#view)), et la sélection n’est pas conservée. Réinitialiser la disposition rétablit les valeurs par défaut et supprime le cookie. Une disposition dont la valeur de cookie dépasserait `TABLE.COOKIE.MAX_VALUE_LENGTH` caractères, ou que le navigateur refuse d’enregistrer, dure le temps de la visite.
 
 - **Menu Colonnes.** Affiche et masque chaque colonne qui peut être masquée.
 - **Menu de colonne.** Le bouton ⋮ de chaque en-tête trie par ordre croissant ou décroissant, efface le tri, épingle la colonne à gauche ou à droite, la détache, la déplace d’une place vers la gauche ou la droite de son côté, et la masque.

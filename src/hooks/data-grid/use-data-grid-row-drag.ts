@@ -53,6 +53,7 @@ export const useDataGridRowDrag = <TData extends Table["row"]>({
   }>()
   const [moving, setMoving] = useState(0)
   const [dragged, setDragged] = useState<TData>()
+  const [followed, setFollowed] = useState<TData>()
   const isMoved = order?.source === rows || (moving > 0 && order?.pageIndex === pageIndex)
   const shownRows = isMoved ? order.rows : rows
   const start = pageIndex * pageSize
@@ -89,6 +90,7 @@ export const useDataGridRowDrag = <TData extends Table["row"]>({
   return {
     drag: {
       dragged,
+      followed,
       isDragging: () => Boolean(draggedRow.current),
       isEnabled,
 
@@ -137,10 +139,15 @@ export const useDataGridRowDrag = <TData extends Table["row"]>({
         const target = Math.floor((position - ORDERING.FIRST_POSITION) / pageSize)
         place(moveRow({ index: Math.max(index, 0), row, rows: shownRows }))
         if (target !== pageIndex) {
+          setFollowed(row)
           onPaginationChange({ pageIndex: target, pageSize })
         }
 
         void persist({ offset, position, row })
+      },
+
+      unfollow: () => {
+        setFollowed(undefined)
       },
     },
 

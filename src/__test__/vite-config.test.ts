@@ -161,7 +161,7 @@ describe("the Vite plugins", () => {
   it.each([
     {
       groupings: [["loader", "component", "pendingComponent"], ["errorComponent"], ["notFoundComponent"]],
-      routeId: `${ROUTES.ADMIN.ORDERS}/`,
+      routeId: `${ROUTES.ADMIN.ORDERS.INDEX}/`,
     },
     { groupings: [["loader", "component", "pendingComponent"], ["errorComponent"], ["notFoundComponent"]], routeId: ROUTES.APP.BILLING },
     {

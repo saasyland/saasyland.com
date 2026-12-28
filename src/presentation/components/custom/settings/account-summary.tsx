@@ -20,16 +20,10 @@ import { AccountSummaryRow } from "~/src/presentation/components/custom/settings
 
 import { SETTINGS_TOKEN_CLASS } from "~/src/presentation/styles/classes/settings"
 
-import type { ROUTES } from "~/src/routes"
-
 const VALUE_CLASS =
   "flex min-w-0 flex-col items-start gap-1 text-sm text-foreground @md/field-group:basis-64 @md/field-group:items-end @md/field-group:text-right"
 
-export const AccountSummary = ({
-  to,
-}: {
-  readonly to: typeof ROUTES.ADMIN.SETTINGS | typeof ROUTES.APP.SETTINGS.INDEX
-}): JSX.Element | undefined => {
+export const AccountSummary = (): JSX.Element | undefined => {
   const t = useTranslations()
   const format = useFormat()
 
@@ -57,7 +51,7 @@ export const AccountSummary = ({
               <Badge variant={user.emailVerified ? "accent" : "warning"}>
                 {user.emailVerified ? t("auth.security.email.verified") : t("auth.security.email.unverified")}
               </Badge>
-              <LinkButton className="mt-2" search={{ tab: SETTINGS.TAB.PROFILE }} size="sm" to={to} variant="outline">
+              <LinkButton className="mt-2" search={{ tab: SETTINGS.TAB.PROFILE }} size="sm" to="." variant="outline">
                 {t("components.custom.settings.account.holder.edit")}
               </LinkButton>
             </div>
@@ -77,7 +71,7 @@ export const AccountSummary = ({
           description={t("components.custom.settings.account.permissions.description")}
           title={t("components.custom.settings.account.permissions.title")}
         >
-          <AccountPermissions role={role} />
+          <AccountPermissions />
         </AccountSummaryRow>
         <AccountSummaryRow
           description={t("components.custom.settings.account.methods.description")}
@@ -85,7 +79,7 @@ export const AccountSummary = ({
           value={
             <div className={VALUE_CLASS}>
               <p>{format.list(methods)}</p>
-              <LinkButton className="mt-2" search={{ tab: SETTINGS.TAB.CONNECTED_ACCOUNTS }} size="sm" to={to} variant="outline">
+              <LinkButton className="mt-2" search={{ tab: SETTINGS.TAB.CONNECTED_ACCOUNTS }} size="sm" to="." variant="outline">
                 {t("components.custom.settings.account.methods.manage")}
               </LinkButton>
             </div>

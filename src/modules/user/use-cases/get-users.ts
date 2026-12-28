@@ -79,6 +79,7 @@ export const getUsers = createServerFn({ method: "GET" })
 
     return {
       pendingVerification: totalOf({ rows: totals, value: (row) => row.pendingVerification }),
+      readAt: new Date(),
       rows,
       total: totalOf({ rows: totals, value: (row) => row.total }),
     }

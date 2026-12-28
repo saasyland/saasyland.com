@@ -19,7 +19,9 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 import { UserSessionList } from "~/src/presentation/components/custom/admin/users/user-session-list"
 import { ConfirmDialog } from "~/src/presentation/components/custom/feedback/confirm-dialog"
 
-const route = getRouteApi("/admin/users/$userId")
+import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi(ROUTES.ADMIN.USERS.USER)
 
 export const UserSessions = (): JSX.Element => {
   const t = useTranslations("pages.admin.users.profile.sessions")
@@ -28,7 +30,7 @@ export const UserSessions = (): JSX.Element => {
 
   const { userId } = route.useParams()
   const user = useSuspenseQuery(getUserQuery({ userId })).data
-  const { data } = useSuspenseQuery(listUserSessionsQuery({ userId }))
+  const sessions = useSuspenseQuery(listUserSessionsQuery({ userId })).data
 
   const revokeSessions = useMutation({
     ...revokeUserSessionsMutation,
@@ -52,7 +54,7 @@ export const UserSessions = (): JSX.Element => {
         <CardDescription>{t("description", { name: user.name })}</CardDescription>
         <CardAction>
           <AlertDialogTrigger>
-            <Button isDisabled={data.length === 0 || revokeSessions.isPending} size="sm" variant="outline">
+            <Button isDisabled={sessions.length === 0 || revokeSessions.isPending} size="sm" variant="outline">
               {t("revokeAll")}
             </Button>
             <ConfirmDialog

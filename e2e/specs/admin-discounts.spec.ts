@@ -1,7 +1,10 @@
 import type { Page } from "@playwright/test"
 
+import { POLAR } from "~/src/integrations/polar/polar.constants"
+
+import { TABLE_ROW_SEARCH } from "~/e2e/data/table-rows"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
-import { chooseRowAction, gridOf } from "~/e2e/fixtures/data-grid"
+import { chooseRowAction, expectViewInAddress, filterByOption, gridOf } from "~/e2e/fixtures/data-grid"
 import type { BasePage } from "~/e2e/pages/base-page"
 import discountsMessages from "~/messages/en-US/pages.admin.discounts.json" with { type: "json" }
 import { ROUTES } from "~/src/routes"
@@ -45,4 +48,17 @@ test("the admin creates a discount code in Polar, sees it with its uses, end and
     .getByRole("button", { exact: true, name: removal.confirm })
     .click()
   await expect(row).toHaveCount(0)
+})
+
+test("the discount codes table keeps its filter, sorting and page in the address", async ({ appPage, page }) => {
+  await signInAsAdmin(page)
+  await expectViewInAddress({
+    appPage,
+    filter: (grid) => filterByOption({ column: table.headers.status, grid, option: table.statusLabels[POLAR.DISCOUNT.STATUS.ACTIVE] }),
+    label: discountsMessages.title,
+    page,
+    path: ROUTES.ADMIN.DISCOUNTS,
+    search: TABLE_ROW_SEARCH,
+    sortedColumn: table.headers.code,
+  })
 })

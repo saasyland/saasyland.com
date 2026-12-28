@@ -63,7 +63,7 @@ faq:
     answer: >-
       Peça códigos de saída, não um resumo. Pronto significa que cada comando da sua definição de
       pronto saiu com código 0, em ordem, no commit para o qual o pull request aponta, e que a CI
-      passou nesse mesmo commit e de novo na fila de merge. Uma execução em segundo plano que não
+      passou nesse mesmo commit, e de novo na fila de merge quando a main avançou desde então. Uma execução em segundo plano que não
       terminou não tem código de saída, um commit que não foi enviado não está no pull request, e um
       rebase invalida todos os resultados anteriores.
   - question: O que o briefing de um agente de programação com IA deve conter?
@@ -278,7 +278,7 @@ Os conflitos do Git são o tipo fácil: o Git avisa você. O tipo perigoso são 
 
 - **Sintoma:** `main` falha em uma verificação na qual todos os pull requests mesclados passaram.
 - **Causa raiz:** as verificações do #221 rodaram contra uma `main` que ainda não continha o #220. As nossas verificações de status obrigatórias não exigem que a branch esteja atualizada antes do merge.
-- **Correção:** o #222 consertou `main`. O nosso script só fazia rebase quando o GitHub recusava um merge, o que um pull request que está apenas atrás não provoca, então por um tempo os agentes faziam rebase e rodavam de novo a definição de pronto logo antes de o pull request entrar na fila. Desde 21 de novembro, a fila de merge do GitHub roda todas as verificações obrigatórias no commit squash do pull request sobre a main atual e sobre os pull requests à frente dele, e move a main para o commit que testou. Hoje o #221 falharia na fila, e não em `main`.
+- **Correção:** o #222 consertou `main`. O nosso script só fazia rebase quando o GitHub recusava um merge, o que um pull request que está apenas atrás não provoca, então por um tempo os agentes faziam rebase e rodavam de novo a definição de pronto logo antes de o pull request entrar na fila. Desde 21 de novembro, a fila de merge do GitHub roda todas as verificações obrigatórias no commit squash do pull request sobre a main atual e sobre os pull requests à frente dele, a menos que elas já tenham passado exatamente nesse código, e move a main para o commit que testou. Hoje o #221 falharia na fila, e não em `main`.
 - **Regra:** um resultado vale para um par de commits, a branch e a main sobre a qual ela foi testada. Mude qualquer um dos dois e ele expira.
 
 Exigir que as branches estejam atualizadas é a resposta rigorosa; os rulesets do GitHub oferecem isso. O preço é a vazão. A mediana das nossas últimas 33 execuções bem-sucedidas de pull requests era de 21 minutos quando a medimos, em 20 de novembro, então uma fila estritamente serial, em que cada merge obriga o pull request seguinte a refazer o build, faz o merge de cerca de três pull requests por hora, na melhor das hipóteses. Os agentes produzem mais do que isso. Escolha de propósito: rigoroso e lento, uma fila de merge que agrupa, ou uma regra mais frouxa somada a uma verificação barata do que mudou na main desde que a CI da branch rodou. Escolhemos a fila de merge; a atualização mais abaixo traz os números.
@@ -305,7 +305,7 @@ A nossa definição de pronto tem duas partes. Antes do envio, o agente roda a c
 - **Causa raiz:** estado local relatado como estado remoto.
 - **Regra:** pronto inclui `git status -sb` não mostrar nada à frente do remoto e o commit head do pull request ser o que você testou.
 
-**Depois de um rebase, nada mais está verificado.** Um rebase produz commits novos. Os testes que você rodou antes dele rodaram em commits que não existem mais, contra uma main que andou. Os nossos agentes rodam de novo a definição de pronto depois de todo rebase, e a fila de merge roda a CI mais uma vez na combinação que está prestes a mesclar; o #220 e o #221, acima, são o motivo.
+**Depois de um rebase, nada mais está verificado.** Um rebase produz commits novos. Os testes que você rodou antes dele rodaram em commits que não existem mais, contra uma main que andou. Os nossos agentes rodam de novo a definição de pronto depois de todo rebase, e a fila de merge roda a CI mais uma vez na combinação que está prestes a mesclar, a menos que a CI já tenha passado exatamente nesse código; o #220 e o #221, acima, são o motivo.
 
 **A CI é o gate; as execuções locais são o filtro.** As execuções locais pegam a maioria dos problemas minutos antes da CI, e um agente nunca deve enviar algo que não rodou. Mas o resultado que conta é o do commit que você mescla, produzido por uma máquina que mais ninguém está usando. Algumas falhas só a CI ou o deploy conseguem encontrar: o limite de upload da Cloudflare já fez falhar um deploy que tinha passado em todas as outras verificações. Por um tempo, isso fez do deploy do preview compartilhado uma etapa obrigatória, porque era a única que enviava o Worker; agora uma verificação obrigatória envia o Worker de cada pull request como uma versão que não é implantada, e a Cloudflare a valida como validaria um deploy.
 

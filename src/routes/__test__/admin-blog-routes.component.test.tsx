@@ -53,7 +53,7 @@ const LAUNCH: Blog["postRow"] = {
 const renderBlog = (posts: Blog["postRow"][] = [PRICING, LAUNCH]) =>
   renderPage({
     account: { role: AUTH.ROLE.ADMIN },
-    path: ROUTES.ADMIN.BLOG,
+    path: ROUTES.ADMIN.BLOG.INDEX,
 
     seed: (queryClient) => {
       queryClient.setQueryData(blogPostsQuery.queryKey, posts)
@@ -144,7 +144,7 @@ describe("admin blog", () => {
       labels.actions.view,
       labels.actions.copyLink,
     ])
-    expect(screen.getByRole("menuitem", { name: labels.actions.edit })).toHaveAttribute("href", `${ROUTES.ADMIN.BLOG}/pricing`)
+    expect(screen.getByRole("menuitem", { name: labels.actions.edit })).toHaveAttribute("href", `${ROUTES.ADMIN.BLOG.INDEX}/pricing`)
     expect(screen.getByRole("menuitem", { name: labels.actions.view })).toHaveAttribute("href", `${ROUTES.BLOG.INDEX}/pricing`)
     expect(screen.getByRole("menuitem", { name: labels.actions.view })).toHaveAttribute("target", "_blank")
   })
@@ -186,7 +186,7 @@ describe("admin blog export", () => {
 describe("admin blog skeleton", () => {
   it("renders the skeleton of the blog page", () => {
     const page = markupOf(<AdminBlogPending />)
-    const { container } = renderWithRouter({ router: createTestRouter({ path: ROUTES.ADMIN.BLOG, routeTree }), ui: <AdminPending /> })
+    const { container } = renderWithRouter({ router: createTestRouter({ path: ROUTES.ADMIN.BLOG.INDEX, routeTree }), ui: <AdminPending /> })
 
     expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1)
     expect(busyMarkup(container)).toBe(page)
@@ -195,7 +195,7 @@ describe("admin blog skeleton", () => {
   it("renders the skeleton of the post editor", () => {
     const page = markupOf(<AdminPostEditorPending />)
     const { container } = renderWithRouter({
-      router: createTestRouter({ path: `${ROUTES.ADMIN.BLOG}/notes`, routeTree }),
+      router: createTestRouter({ path: `${ROUTES.ADMIN.BLOG.INDEX}/notes`, routeTree }),
       ui: <AdminPending />,
     })
 

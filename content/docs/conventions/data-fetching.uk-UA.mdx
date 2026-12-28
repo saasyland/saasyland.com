@@ -18,11 +18,11 @@ export const courseEditorQuery = ({ courseId }: Course["courseIdInput"]) =>
   })
 ```
 
-| Вид читання                      | Що експортується                                                                                                               | Приклад                                                 |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
-| Приймає вхідні дані              | Функція, що повертає опції, з назвою `<noun>Query`                                                                             | `courseEditorQuery(input)`, `courseQuery(input)`        |
-| Не приймає вхідних даних         | Константа з назвою `<noun>Query`                                                                                               | `currentLicenseQuery`                                   |
-| Посторінковий список для таблиці | `get<Things>PageQuery(input)`, який loader викликає з розміром сторінки, що його `dataGridPageSize(id)` читає з cookie таблиці | `getOrdersPageQuery`, `dataGridPageSize(ORDER_GRID_ID)` |
+| Вид читання                      | Що експортується                                                                                                            | Приклад                                                               |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Приймає вхідні дані              | Функція, що повертає опції, з назвою `<noun>Query`                                                                          | `courseEditorQuery(input)`, `courseQuery(input)`                      |
+| Не приймає вхідних даних         | Константа з назвою `<noun>Query`                                                                                            | `currentLicenseQuery`                                                 |
+| Посторінковий список для таблиці | `get<Things>PageQuery(input)`, який loader викликає із запитом, що його `addressRequest` читає з адреси та з cookie таблиці | `getOrdersPageQuery`, `addressRequest({ id: ORDER_GRID_ID, tables })` |
 
 `queryFn`, що читає список, вхідні дані якого змінює людина, як-от пошуковий запит чи номер сторінки, передає отриманий `signal` у серверну функцію, `queryFn: ({ signal }) => getOrders({ data: input, signal })`, тож TanStack Query зупиняє запит, на який уже ніхто не чекає ([скасування запитів](https://tanstack.com/query/latest/docs/framework/react/guides/query-cancellation)). Запит, якому ще нема про що питати, отримує [`skipToken`](https://tanstack.com/query/latest/docs/framework/react/guides/disabling-queries#typesafe-disabling-of-queries-using-skiptoken) як `queryFn`. Увімкнено правила власного плагіна лінтера TanStack для Query, серед них `exhaustive-deps`, тож ключ, у якому бракує вхідних даних, не проходить лінтер.
 

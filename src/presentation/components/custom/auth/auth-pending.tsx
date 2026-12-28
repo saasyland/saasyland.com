@@ -5,6 +5,8 @@ import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 import { Wordmark } from "~/src/presentation/components/custom/navigation/wordmark"
 import { PagePending } from "~/src/presentation/components/custom/page/page-pending"
 
+import { ROUTES } from "~/src/routes"
+
 const AUTH_ASSURANCES = ["coverage", "pricing", "ownership"] as const
 
 export const AuthPending = (): JSX.Element => (
@@ -40,7 +42,7 @@ export const AuthPending = (): JSX.Element => (
 
     <div className="row-start-2 flex flex-col items-center py-12 lg:col-start-2 lg:px-(--gutter)">
       <div className="flex w-full max-w-(--form-width) flex-col">
-        <PagePending layout="/auth" />
+        <PagePending layout={ROUTES.AUTH.BASE} />
       </div>
     </div>
   </div>

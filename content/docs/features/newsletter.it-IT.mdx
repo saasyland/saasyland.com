@@ -47,7 +47,7 @@ Quando Resend rifiuta un intero lotto, la prenotazione viene rilasciata, l’amm
 
 ## Disiscrizione [#unsubscribing]
 
-Ogni email si chiude con una riga che spiega al lettore perché la riceve e con un link a `/newsletter/unsubscribe?token=` nella lingua dell’iscritto, costruito da `unsubscribeUrl`. Porta anche l’header `List-Unsubscribe` con quell’indirizzo e `List-Unsubscribe-Post: List-Unsubscribe=One-Click`, così il client di posta può offrire un proprio pulsante di disiscrizione. Quel pulsante invia un `POST` allo stesso indirizzo, a cui risponde la route stessa (`server.handlers.POST` in `_site._marketing.newsletter.unsubscribe.tsx`) e che annulla subito l’iscrizione. Aprire l’indirizzo, invece, chiede soltanto una conferma; nulla cambia finché il lettore non preme il pulsante.
+Ogni email si chiude con una riga che spiega al lettore perché la riceve e con un link a `/newsletter/unsubscribe?token=` nella lingua dell’iscritto, costruito da `newsletterUrl`. Porta anche l’header `List-Unsubscribe` con quell’indirizzo e `List-Unsubscribe-Post: List-Unsubscribe=One-Click`, così il client di posta può offrire un proprio pulsante di disiscrizione. Quel pulsante invia un `POST` allo stesso indirizzo, a cui risponde la route stessa (`server.handlers.POST` in `_site._marketing.newsletter.unsubscribe.tsx`) e che annulla subito l’iscrizione. Aprire l’indirizzo, invece, chiede soltanto una conferma; nulla cambia finché il lettore non preme il pulsante.
 
 ## Numeri [#issues]
 

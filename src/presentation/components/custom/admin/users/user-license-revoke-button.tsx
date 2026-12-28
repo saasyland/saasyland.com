@@ -17,7 +17,9 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 
 import { ConfirmDialog } from "~/src/presentation/components/custom/feedback/confirm-dialog"
 
-const route = getRouteApi("/admin/users/$userId")
+import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi(ROUTES.ADMIN.USERS.USER)
 
 export const UserLicenseRevokeButton = ({ tier }: { readonly tier: License["select"]["tier"] }): JSX.Element => {
   const t = useTranslations()

@@ -82,7 +82,7 @@ Os dois comandos aplicam antes as migrações pendentes ao banco de dados local.
 
 Cada uma dessas partes é um elemento de `LOCAL_SEEDS` em `e2e/data/local.seed.ts`, escrito em um arquivo da própria funcionalidade: o administrador em `src/lib/local/seed-local-admin.ts`, o conteúdo programático e as capas em `src/lib/local/seed-local-courses.ts`, as licenças em `e2e/data/license.seed.ts` e os usuários de demonstração em `DEMO_LOCAL_SEED` (`e2e/data/demo.seed.ts`), que `auth.demo.seed.ts`, `courses.demo.seed.ts` e `newsletter.demo.seed.ts` gravam. Um site construído sem uma funcionalidade não tem o elemento dela e grava o resto.
 
-`DEMO_README_SEED`, no mesmo arquivo, acrescenta logins para o administrador de demonstração, com autenticação de dois fatores, e para um aluno de demonstração, ambos com a senha <RepositoryFact name="testPassword" /> das contas de teste, e os pedidos e as licenças de `license.demo.seed.ts`, em dólares americanos, euros e libras, um deles reembolsado e dois de compradores sem conta, cada um também como pedido no dublê da Polar. Só o Worker do build `test` grava isso: `/__test/demo` (`e2e/data/demo.worker.ts`) data tudo pelo relógio do próprio Worker. Os dados de demonstração servem para imagens de um site em uso; nenhum teste os lê.
+`DEMO_README_SEED`, em `e2e/data/demo.worker.ts`, acrescenta logins para o administrador de demonstração, com autenticação de dois fatores, e para um aluno de demonstração, ambos com a senha <RepositoryFact name="testPassword" /> das contas de teste, e os pedidos e as licenças de `license.demo.seed.ts`, em dólares americanos, euros e libras, um deles reembolsado e dois de compradores sem conta, cada um também como pedido no dublê da Polar. Só o Worker do build `test` grava isso: `/__test/demo` (`e2e/data/demo.worker.ts`) data tudo pelo relógio do próprio Worker. Os dados de demonstração servem para imagens de um site em uso; nenhum teste os lê.
 
 Faça login em `/auth/sign-in` em <RepositoryFact name="devServerOrigin" /> com o administrador e abra `/admin/courses` para ver os cursos.
 
@@ -105,11 +105,11 @@ bun run courses:sync:preview
 
 Ele não copia nenhuma linha de `video` e deixa o `video_id` de cada aula fora da cópia: os arquivos de um vídeo ficam no bucket `MEDIA` da produção, então uma aula nova no preview começa sem vídeo e aparece [em gravação](/docs/features/courses#being-recorded) em vez de falhar ao reproduzir, e uma aula que o preview já tem mantém o vídeo enviado no editor de aulas do preview.
 
-Nos cursos que copia, ele exclui os capítulos, as aulas e os anexos de link que a produção não tem mais, junto com o progresso do preview nessas aulas, e exclui um curso do preview que a produção não publica mais. Ele não copia anexos de arquivo, cujos arquivos ficam no bucket da produção, nem nada fora dessas tabelas: nenhum usuário, sessão, licença, pedido, assinatura, envio ou progresso.
+Nos cursos que copia, ele exclui os capítulos, as aulas e os anexos de link que a produção não tem mais, junto com o progresso do preview nessas aulas, e exclui um curso do preview que a produção voltou para rascunho. Um curso excluído na produção continua no preview até você excluí-lo lá. Ele não copia anexos de arquivo, cujos arquivos ficam no bucket da produção, nem nada fora dessas tabelas: nenhum usuário, sessão, licença, pedido, assinatura, envio ou progresso.
 
 Ele deixa `course.cover` fora da cópia: os arquivos de uma capa estão no bucket `MEDIA` de produção, então um curso novo no preview não tem capa, e um curso que o preview já tem mantém a capa enviada lá.
 
-Ele para antes de gravar quando um curso do preview tem o slug de um curso da produção com outro id, como um importado do arquivo do conteúdo programático; exclua esse curso no admin do preview e execute de novo. Ele mostra o que criou, atualizou e removeu em cada tabela, depois conta as linhas no preview e falha se forem diferentes das da produção.
+Ele para antes de gravar quando um curso do preview tem o slug de um curso da produção com outro id, como um importado do arquivo do conteúdo programático; exclua esse curso no admin do preview e execute de novo. Ele conta no preview as linhas copiadas e falha quando falta alguma; depois mostra quantas linhas de cada tabela copiou e removeu.
 
 ## Descontos e países de cobrança de pedidos antigos [#discounts-and-billing-countries-of-older-orders]
 

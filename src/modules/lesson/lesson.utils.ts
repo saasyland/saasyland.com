@@ -2,6 +2,7 @@ import { ORDERING } from "~/src/modules/_core/constants/ordering"
 import type { Course } from "~/src/modules/course/course.types"
 import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
+import type { Video } from "~/src/modules/video/video.types"
 
 import { totalOf } from "~/src/lib/collections/total"
 
@@ -12,6 +13,12 @@ export const lessonNumber = ({
   readonly lessons: readonly Pick<Course["pageLesson"], "slug">[]
   readonly slug: Lesson["select"]["slug"]
 }): number => lessons.findIndex((lesson) => lesson.slug === slug) + ORDERING.FIRST_POSITION
+
+export const isBeingRecorded = ({
+  durationMs,
+  format,
+}: Pick<Lesson["select"], "format"> & { readonly durationMs: Video["select"]["durationMs"] | null }): boolean =>
+  format === LESSON.FORMAT.VIDEO && typeof durationMs !== "number"
 
 export const isAvailable = (lesson: Pick<Course["pageLesson"], "locked" | "recording">): boolean => !lesson.locked && !lesson.recording
 

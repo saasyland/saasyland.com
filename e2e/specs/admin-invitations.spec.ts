@@ -3,10 +3,11 @@ import type { Browser, Locator, Page } from "@playwright/test"
 import type { User } from "~/src/modules/user/user.types"
 
 import { TEST_PASSWORD } from "~/e2e/data/accounts"
+import { TABLE_ROW_SEARCH } from "~/e2e/data/table-rows"
 import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
 import { clientHeaders } from "~/e2e/fixtures/address"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
-import { filterByOption, gridMessages, gridOf, hideColumn, removeFilter, resetLayout } from "~/e2e/fixtures/data-grid"
+import { expectViewInAddress, filterByOption, gridMessages, gridOf, hideColumn, removeFilter, resetLayout } from "~/e2e/fixtures/data-grid"
 import { approveGitHub, githubId } from "~/e2e/fixtures/github"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { expectInvitationEmail } from "~/e2e/fixtures/invitation-emails"
@@ -15,8 +16,7 @@ import sonnerMessages from "~/messages/en-US/components.shadcn.sonner.json" with
 import invitationsMessages from "~/messages/en-US/pages.admin.users.invitations.json" with { type: "json" }
 import usersMessages from "~/messages/en-US/pages.admin.users.json" with { type: "json" }
 import twoFactorSetupMessages from "~/messages/en-US/pages.auth.two-factor-setup.json" with { type: "json" }
-
-const INVITATIONS_PAGE = "/admin/users/invitations"
+import { ROUTES } from "~/src/routes"
 
 const TWO_FACTOR_SETUP = /\/auth\/two-factor-setup(?:\?.*)?$/u
 const INVITEE_NAME = "Invited Admin"
@@ -26,7 +26,7 @@ const inviteeEmail = (): string => `invited.${crypto.randomUUID()}@example.test`
 
 const openInvitations = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }): Promise<void> => {
   await signInAsAdmin(page)
-  await appPage.open(INVITATIONS_PAGE)
+  await appPage.open(ROUTES.ADMIN.USERS.INVITATIONS)
 }
 
 const invite = async ({
@@ -280,5 +280,19 @@ test("the admin searches the open invitations, filters them by role, hides a col
       table.expiresAt,
       gridMessages.actions.header,
     ])
+  })
+})
+
+test("the invitations table keeps its filter, sorting and page in the address", async ({ appPage, page }) => {
+  const { table } = invitationsMessages
+  await signInAsAdmin(page)
+  await expectViewInAddress({
+    appPage,
+    filter: (grid) => filterByOption({ column: table.role, grid, option: usersMessages.filters.role.options.editor }),
+    label: invitationsMessages.title,
+    page,
+    path: ROUTES.ADMIN.USERS.INVITATIONS,
+    search: TABLE_ROW_SEARCH,
+    sortedColumn: table.email,
   })
 })

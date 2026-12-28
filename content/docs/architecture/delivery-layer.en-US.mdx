@@ -19,7 +19,7 @@ Routes are flat files in `src/routes`. Dots become path segments:
 | `_site.docs.$.tsx`                | `/docs/*`          | Splat route for documentation pages  |
 | `api/auth.$.ts`                   | `/api/auth/*`      | HTTP handler, no component           |
 
-The `createFileRoute("…")` IDs are string literals maintained by the router generator, which also writes `src/routeTree.gen.ts`. Files in `__test__` folders are ignored. Every URL has a constant in `ROUTES` (`src/routes.ts`), and links use `<Link to={ROUTES.X}>`.
+The `createFileRoute("…")` IDs are string literals maintained by the router generator, which also writes `src/routeTree.gen.ts`. Files in `__test__` folders are ignored. Every page has a constant in `ROUTES` (`src/routes.ts`), and links use `<Link to={ROUTES.X}>`.
 
 [Route files](/docs/conventions/routes) describes how to write a page route and a layout route: the loader, the guard, the search params and the skeleton. The files under `src/routes/api` answer HTTP requests and render nothing ([TanStack Start HTTP handlers](/docs/architecture/api-layer)). The docs, blog and landing loaders read the content indexes from `virtual:content-indexes`, files under `/_build/`, so they need no server function and run in the browser on a client navigation (see [Fumadocs](/docs/integrations/fumadocs#content-indexes)).
 

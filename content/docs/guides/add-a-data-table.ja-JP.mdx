@@ -94,7 +94,7 @@ const OrdersPage = (): JSX.Element => {
 }
 ```
 
-`data` を渡すと、グリッドはブラウザで行の検索、絞り込み、並べ替え、ページ分割を行います。`query` を渡すと `{ filters, pageIndex, pageSize, search, sorting }` を送信し、そのすべてをサーバーが行います。
+`data` を渡すと、グリッドはブラウザで行の検索、絞り込み、並べ替え、ページ分割を行います。`query` を渡すと `{ filters, pageIndex, pageSize, search, sorting }` を送信し、そのすべてをサーバーが行います。どちらの場合も、グリッドは検索、絞り込み、ソート、ページを自分の `id` の下でアドレスに保持します（[アドレスに残る表示](/docs/ui/data-grid#view)）。`/admin` 以下のページはすべてそのまま使えます。それ以外の場所のルートは、`validateSearch` で `tables: searchParamsZodSchemas.tables()` を宣言します。
 
 ## 3. サーバーでリクエストを読み取る
 
@@ -121,7 +121,22 @@ const getOrders = paginationZodSchemas.gridRequest.extend({
 
 `paginationZodSchemas.pagination`、`paginationZodSchemas.searchText`、`paginationZodSchemas.choicesFilter`、`paginationZodSchemas.sorting` は `src/modules/_core/zod/pagination.ts` に、上限の `PAGINATION.SEARCH_MAX_LENGTH`、`PAGINATION.MAX_SORTED_COLUMNS`、`PAGINATION.MAX_FILTER_VALUES` は `src/modules/_core/constants/pagination.ts` に、`fieldsZodSchemas.id`、`fieldsZodSchemas.countryCode`、`fieldsZodSchemas.numberRange`、`fieldsZodSchemas.dateRange` は `src/modules/_core/zod/fields.ts` にあります。グリッドも同じ上限を使うため、検索ボックスには <RepositoryFact name="dataGridSearchMaxLength" /> 文字まで入力でき、グリッドは最大 <RepositoryFact name="dataGridMaxSortedColumns" /> カラムで並べ替えます。`getOrders` は各絞り込みを SQL に変換します。金額の範囲は、`inMinorUnits` を使って各注文をその注文自身の通貨で比較します。
 
-ルートのローダーで `context.queryClient.query({ ...getOrdersPageQuery({ pageSize: dataGridPageSize(ORDER_GRID_ID) }), staleTime: "static" })` を使い、最初のページをプリフェッチします。グリッドの最初のリクエストはパースすると同じクエリキーになります。
+アドレスが求める行を、ルートのローダーでプリフェッチします。`addressRequest` は、アドレスと保存されたページサイズから、グリッドが最初に送るのと同じリクエストを組み立てるため、グリッドが書き込んだアドレスであれば、両者のクエリキーは同じになります。表示は `/admin` がコンテキストに入れるため、ローダーはページを開くときだけ実行され、その後の表示はすべてグリッドが読み込みます。
+
+```tsx title="src/routes/admin.orders.index.tsx"
+export const Route = createFileRoute("/admin/orders/")({
+  beforeLoad: requirePermission({ order: ["read"] }),
+  component: OrdersPage,
+
+  loader: async ({ context: { queryClient, tables } }) => {
+    const request = orderZodSchemas.getOrders.safeParse(addressRequest({ id: ORDER_GRID_ID, tables }))
+
+    await Promise.all([
+      request.success && queryClient.query({ ...getOrdersPageQuery(request.data), staleTime: "static" }),
+      queryClient.query({ ...orderFiltersQuery, staleTime: "static" }),
+    ])
+  },
+```
 
 ## 4. スケルトンに反映する
 

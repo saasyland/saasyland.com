@@ -20,7 +20,7 @@ metaDescription: "ルートファイルがどの URL に対応するか、ルー
 | `_site.docs.$.tsx`                | `/docs/*`          | ドキュメントページ用のスプラットルート     |
 | `api/auth.$.ts`                   | `/api/auth/*`      | HTTP ハンドラー（コンポーネントなし）      |
 
-`createFileRoute("…")` の ID は、ルータージェネレーターが管理する文字列リテラルです。ジェネレーターは `src/routeTree.gen.ts` も書き出します。`__test__` フォルダー内のファイルは無視されます。すべての URL には `ROUTES`（`src/routes.ts`）に定数があり、リンクには `<Link to={ROUTES.X}>` を使います。
+`createFileRoute("…")` の ID は、ルータージェネレーターが管理する文字列リテラルです。ジェネレーターは `src/routeTree.gen.ts` も書き出します。`__test__` フォルダー内のファイルは無視されます。すべてのページには `ROUTES`（`src/routes.ts`）に定数があり、リンクには `<Link to={ROUTES.X}>` を使います。
 
 ページルートとレイアウトルートの書き方（ローダー、ガード、検索パラメーター、スケルトン）は [ルートファイル](/docs/conventions/routes) で説明しています。`src/routes/api` 配下のファイルは HTTP リクエストに応答し、何も描画しません（[TanStack Start の HTTP ハンドラー](/docs/architecture/api-layer)）。ドキュメント、ブログ、ランディングのローダーは、`virtual:content-indexes` からコンテンツのインデックスを読みます。これは `/_build/` 配下のファイルなので、サーバー関数は要らず、クライアント側のナビゲーションではブラウザーで実行されます（[Fumadocs](/docs/integrations/fumadocs#content-indexes) を参照）。
 

@@ -5,7 +5,7 @@ metaTitle: "Стан сторінки у валідованих параметр
 metaDescription: "Зберігайте вкладки, режими перегляду й одноразові токени у валідованих параметрах пошуку, щоб перезавантаження чи посилання відкривали той самий екран."
 ---
 
-Параметри пошуку зберігають стан, який має пережити перезавантаження чи надіслане посилання: вибрану вкладку або режим перегляду, адресу пошти, що передається між сторінками автентифікації, токен підтвердження. Усе інше залишається в стані React. `DataGrid` тримає пагінацію, сортування, вибір, пошук і фільтри в стані компонента, а свій макет — у сховищі браузера.
+Параметри пошуку зберігають стан, який має пережити перезавантаження чи надіслане посилання: вибрану вкладку або режим перегляду, фільтри, сортування і сторінку таблиці, адресу пошти, що передається між сторінками автентифікації, токен підтвердження. Усе інше залишається в стані React. `DataGrid` сам тримає свій вигляд в адресі ([Вигляд в адресі](/docs/ui/data-grid#view)), вибір — у стані компонента, а макет — у cookie.
 
 ## Оголосіть параметри
 
@@ -14,7 +14,7 @@ metaDescription: "Зберігайте вкладки, режими перегл
 ```tsx title="src/integrations/better-auth/auth.zod.ts"
 const settingsSearch = zod.object({
   error: searchParamsZodSchemas.text(),
-  tab: searchParamsZodSchemas.choice({ choices: SETTINGS.TABS, fallback: SETTINGS.TAB.PROFILE }),
+  tab: searchParamsZodSchemas.choice({ choices: Object.values(SETTINGS.TAB), fallback: SETTINGS.TAB.PROFILE }),
 })
 ```
 
@@ -24,20 +24,22 @@ const settingsSearch = zod.object({
 
 - У компоненті маршруту: `const { tab } = Route.useSearch()`.
 - Із селектором компонент перерендерюється лише тоді, коли змінюється вибране значення: `Route.useSearch({ select: (search) => search.tier })`.
-- У компоненті або хуку поза файлом маршруту: `getRouteApi("/auth/verify-email").useSearch()`, як у `src/hooks/auth/use-verify-email-state.ts`. `ResetPasswordForm` так само читає свій `token`, тож сторінка не передає йому пропсів.
+- У компоненті або хуку поза файлом маршруту: `getRouteApi(ROUTES.AUTH.VERIFY_EMAIL).useSearch()`, як у `src/hooks/auth/use-verify-email-state.ts`. `ResetPasswordForm` так само читає свій `token`, тож сторінка не передає йому пропсів.
 - Решта адреси, наприклад шлях: `useLocation({ select: (location) => location.pathname })`. Як і селектор у `useSearch`, він рендерить знову лише тоді, коли змінюється вибране значення; `useRouterState` повертає весь стан маршрутизатора, тож лишається для того, що є тільки в ньому, наприклад статусу навігації.
-- Хук або компонент, який рендерять кілька маршрутів, як-от `useAuthRedirect`, `usePrefilledEmail` і `ConnectedAccountsCard`, і скелетон layout, що малюється до появи збігу сторінки, читають локацію й розбирають її параметри пошуку схемою сторінки, тож значення перевірене навіть на сторінці, чий маршрут його не оголошує, і збіг їм не потрібен: `useLocation({ select: (location) => authZodSchemas.authSearch.parse(location.search).redirect })`.
+- Хук або компонент, який рендерять кілька маршрутів, як-от `SettingsTabs`, `usePrefilledEmail` і `ConnectedAccountsCard`: `useSearch({ strict: false })`. Кожен із цих маршрутів або layout над ним оголошує параметр, тож роутер перевіряє значення ще до того, як його хтось прочитає, і жоден код не розбирає `location.search` знову.
 
 ## Змінюйте їх
 
 - Посилання: `<Link search={{ tier: higher }} to={ROUTES.APP.LICENSE}>`.
-- Компоненти React Aria з `href`, наприклад `TabsLink` у `src/presentation/components/custom/settings/settings-tabs.tsx`, приймають опції роутера, `href={linkOptions({ search: { tab: section }, to })}`, і переходять через роутер, бо `AriaProvider` поєднує React Aria з TanStack Router.
+- Компоненти React Aria з `href`, наприклад `TabsLink` у `src/presentation/components/custom/settings/settings-tabs.tsx`, приймають опції роутера, `href={linkOptions({ search: { tab }, to: "." })}`, і переходять через роутер, бо `AriaProvider` поєднує React Aria з TanStack Router.
 - Код: `router.navigate({ search: { email }, to: ROUTES.AUTH.VERIFY_EMAIL })`.
+- Сторінка, яка змінює власні параметри: `Route.useNavigate()` у файлі маршруту або `getRouteApi(...).useNavigate()` у компоненті, де `search` має тип цього маршруту, як у `AnalyticsRangePicker` (`src/presentation/components/custom/admin/analytics/analytics-range-picker.tsx`).
+- Параметр, який зберігає кожне посилання на групу сторінок: оголосіть `search: { middlewares: [retainSearchParams(["redirect"])] }` у layout, як `src/routes/auth.tsx`, замість читати його й передавати кожному посиланню.
 - Guard і loader: `throw redirect({ replace: true, to: ROUTES.AUTH.CALLBACK })`.
 
 ## Завантажуйте дані на їхній основі
 
-Компонент читає параметри пошуку через `Route.useSearch()`; loader, що залежить від параметра, оголошує його в `loaderDeps` і читає з `deps`. Ніколи не витрачайте токен з URL у loader, бо loader запускають попереднє завантаження, пошукові роботи й поштові сканери. Сторінки підтвердження й відписки від розсилки читають свій токен і діють лише тоді, коли відвідувач натискає кнопку:
+Компонент читає параметри пошуку через `Route.useSearch()`; loader, що залежить від параметра, оголошує його в `loaderDeps` і читає з `deps`. Натомість loader сторінки з таблицею читає `tables` з контексту, куди його кладе `/admin`, тож він виконується лише під час відкриття сторінки. Ніколи не витрачайте токен з URL у loader, бо loader запускають попереднє завантаження, пошукові роботи й поштові сканери. Сторінки підтвердження й відписки від розсилки читають свій токен і діють лише тоді, коли відвідувач натискає кнопку:
 
 ```tsx title="src/routes/_site._marketing.newsletter.confirm.tsx"
 const { status, token } = Route.useSearch()
@@ -46,5 +48,5 @@ const { status, token } = Route.useSearch()
 ## Мови та URL
 
 - Посилання роутера (`<Link to={ROUTES.X}>`) отримують мовний префікс від `rewrite` роутера. Англійська не має префікса (`/docs`), інші мови мають (`/pl-PL/docs`).
-- Сирий URL поточною мовою будуйте через `router.buildLocation({ search, to }).publicHref`, який локалізує його та серіалізує параметри пошуку, як це робить `useAuthRedirect` для `callbackURL` і `errorCallbackURL` у Better Auth. `localizePathname({ locale, pathname })` будує URL для заданої мови, як-от посилання в листах; шляхи `/api` і зовнішні URL лишаються без змін.
+- Сирий URL поточною мовою будуйте через `router.buildLocation({ search, to }).publicHref`, який локалізує його та серіалізує параметри пошуку, як це робить `useSocialSignIn` для `callbackURL` і `errorCallbackURL` у Better Auth. `localizePathname({ locale, pathname })` будує URL для заданої мови, як-от посилання в листах; шляхи `/api` і зовнішні URL лишаються без змін.
 - Перемикач мови веде на той самий шлях іншою мовою з повним перезавантаженням сторінки; рядок запиту й фрагмент не переносяться.

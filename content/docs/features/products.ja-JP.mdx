@@ -50,7 +50,7 @@ Polar がリクエストを拒否するか失敗すると、`getPolarProducts` �
 
 ## 作成、編集、アーカイブ
 
-このページは `src/integrations/polar/polar.products.ts` の 3 つのサーバー関数で Polar の製品を変更します。どれも入力を `polarZodSchemas` で検証し、`POLAR_ACCESS_TOKEN` に `products:write` スコープが必要です。
+このページは `src/integrations/polar/polar.products.ts` の 3 つのサーバー関数で Polar の製品を変更します。どれも入力を `productZodSchemas`（`src/modules/product/product.zod.ts`）で検証し、`POLAR_ACCESS_TOKEN` に `products:write` スコープが必要です。
 
 - `createPolarProduct`（`product: ["create"]`）はページヘッダーの **新しい製品** から呼ばれ、名前、説明、ステータス（公開、非公開、下書き）と、`DEFAULT_CURRENCY.CODE` 建てで一度だけ支払う固定価格を 1 つ持つ製品を作成します。Polar の最低価格（最小通貨単位の `POLAR.PRICE.MINIMUM_AMOUNT`）を下回る価格は、Polar に届く前に拒否されます。
 - `updatePolarProduct`（`product: ["update"]`）は各行のメニューの **編集** から呼ばれ、名前、説明、ステータスを保存します。

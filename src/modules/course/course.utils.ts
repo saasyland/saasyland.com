@@ -58,7 +58,7 @@ export const findEditorLesson = ({
   readonly lessonId: Lesson["select"]["id"]
 }): Course["editorLesson"] | undefined => editor.chapters.flatMap(({ lessons }) => lessons).find((lesson) => lesson.id === lessonId)
 
-export const coursePath = (slug: Course["select"]["slug"]): string => `${ROUTES.COURSES}/${slug}`
+export const coursePath = (slug: Course["select"]["slug"]): string => `${ROUTES.COURSES.INDEX}/${slug}`
 
 export const lessonPath = ({
   course,

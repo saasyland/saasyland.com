@@ -52,7 +52,7 @@ const CoursePage = (): JSX.Element => {
         <header className="min-w-0 lg:col-start-1 lg:row-start-1">
           <Link
             className="inline-flex items-center gap-2 rounded-sm text-body-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-            to={ROUTES.COURSES}
+            to={ROUTES.COURSES.INDEX}
           >
             <ArrowLeft aria-hidden className="size-3.5" />
             {t("course.breadcrumb")}

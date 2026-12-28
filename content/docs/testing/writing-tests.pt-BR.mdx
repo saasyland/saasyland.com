@@ -86,7 +86,7 @@ O limite de tempo do Vitest e a margem de um segundo de `waitFor` e `findBy*` co
 - **Um formulário é preenchido com `user.paste`, a menos que as teclas sejam o comportamento testado.** `fill` de `src/lib/testing/lib/fill.ts` clica no campo e cola; `user.type` executa a validação e a renderização do formulário a cada caractere.
 - **Um teste que espera um debounce ou um polling avança o relógio em vez de esperar.** `controlTimers()` de `src/lib/testing/lib/clock.ts` simula os timers durante esse teste, e eles continuam avançando com o tempo real; `passTime(ms)` avança o relógio dentro de `act` pela constante do próprio componente, como fazem a busca do `DataGrid` com `TABLE.TYPING_DELAY_MS` e a página da licença com `LICENSE.POLL_MS.KEY`. Um teste que espera o atraso real passa esse tempo ocioso, e uma máquina sobrecarregada o alonga ainda mais.
 - **Um teste espera o último passo de uma ação e só então verifica o resto.** Uma ação que abre outra página e depois mostra uma mensagem termina quando a mensagem aparece, e é por ela que `app-layout.component.test.tsx` espera depois de sair da conta. Um teste que espera o novo endereço lê a mensagem cedo demais em uma máquina sobrecarregada.
-- **Uma lista longa de opções é barata de renderizar de novo.** O combobox de fusos horários de `preferences-card.tsx` passa suas opções para `ComboboxList` como `items` memoizados, então o React Aria as reutiliza quando o formulário renderiza de novo.
+- **Uma lista longa de opções é barata de renderizar de novo.** O combobox de fusos horários, `timezone-combobox.tsx`, passa suas opções para `ComboboxList` como `items` memoizados, então o React Aria as reutiliza quando o formulário renderiza de novo.
 
 ## Testes no navegador
 

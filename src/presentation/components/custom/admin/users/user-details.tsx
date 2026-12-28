@@ -17,7 +17,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "~/src/presentation/com
 import { DetailRow } from "~/src/presentation/components/custom/admin/detail-row"
 import { UserStatusBadge } from "~/src/presentation/components/custom/admin/users/user-status-badge"
 
-const route = getRouteApi("/admin/users/$userId")
+import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi(ROUTES.ADMIN.USERS.USER)
 
 export const UserDetails = (): JSX.Element => {
   const t = useTranslations()

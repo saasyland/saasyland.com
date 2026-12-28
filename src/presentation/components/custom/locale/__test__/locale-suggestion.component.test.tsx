@@ -13,6 +13,7 @@ import { LocaleSuggestion } from "~/src/presentation/components/custom/locale/lo
 import germanSuggestion from "~/messages/de-DE/locale-suggestion.json"
 import englishSuggestion from "~/messages/en-US/locale-suggestion.json"
 import japaneseSuggestion from "~/messages/ja-JP/locale-suggestion.json"
+import { ROUTES } from "~/src/routes"
 
 const page = vi.hoisted((): { locale?: I18n["locale"] } => ({}))
 
@@ -88,7 +89,7 @@ describe("language suggestion banner", () => {
 
     const link = within(offer).getByRole("link", { name: englishSuggestion.switch })
 
-    expect(link).toHaveAttribute("href", "/docs")
+    expect(link).toHaveAttribute("href", ROUTES.DOCS.INDEX)
 
     await user.click(link)
 

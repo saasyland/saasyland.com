@@ -35,7 +35,7 @@ La plupart des modules ne contiennent que `<table>.schema.ts`, `.zod.ts`, `.cons
 - `lesson-attachment/lesson-attachment.server.ts` : la leçon à laquelle va un nouveau fichier ou lien (`attachmentTarget`), les liens et les fichiers d’une leçon, et la suppression de R2 des fichiers des leçons supprimées
 - `lesson/lesson.access.ts` : `hasLessonAccess`, qui peut ouvrir une leçon, `mustConfirmEmail`, si le visiteur doit d’abord confirmer son adresse, et `opensPurchase`, si l’ouvrir est la première utilisation d’une licence
 - `lesson/lesson.form.ts` : les valeurs avec lesquelles les formulaires de leçon commencent, pour une nouvelle leçon (`newLessonValues`) et une leçon enregistrée (`lessonFormValues`)
-- `lesson/lesson.server.ts` : `resolveViewer`, qui compose le visiteur à partir de la session, du rôle et de la licence, `resolveStoredViewer`, qui le compose à partir de la session dans D1 pour `getLesson` et `getLessonPlayback`, `playableVideo`, la jointure avec la vidéo d’une leçon vidéo, et `isBeingRecorded`, qui distingue une leçon vidéo sans vidéo d’une leçon texte
+- `lesson/lesson.server.ts` : `resolveViewer`, qui compose le visiteur à partir de la session, du rôle et de la licence, et `resolveStoredViewer`, qui le compose à partir de la session dans D1 pour `getLesson` et `getLessonPlayback`
 - `license/license.api.ts` : `licenseApiHandlers`, l’API de licence de la CLI que servent `src/routes/api/cli.v1.*.ts`
 - `license/license.bundles.ts` : la clé R2 et l’URL signée du bundle de modèles d’une version (`bundleObjectKey`, `signBundle`, `verifyBundle`)
 - `license/license.checkout.ts` : ce que paie l’acheteur de la requête en cours : `buyerTierPrice`, le prix que facture le checkout des licences, `buyerTierAmount`, le prix du forfait d’une montée en gamme d’après l’instantané des prix Polar, et `upgradePrice`, le prix du forfait supérieur diminué de ce que le client a payé pour des licences
@@ -61,7 +61,7 @@ La plupart des modules ne contiennent que `<table>.schema.ts`, `.zod.ts`, `.cons
 - `video/video.encoding.ts` : le plan FFmpeg (rendus, arguments, storyboard) qu’exécutent `scripts/publish-video.ts` et `scripts/encode-videos.ts`
 - `video/video.pipeline.ts` : ce que partagent `scripts/publish-video.ts` et `scripts/encode-videos.ts` : il lit un enregistrement, exécute le plan FFmpeg et téléverse les fichiers vers R2
 - `video/video.playback.ts` : les chemins de lecture signés (`createPlayback`, `verifyPlayback`)
-- `video/video.server.ts` : `removeVideoObjects`, qui supprime de R2 tous les fichiers d’une vidéo
+- `video/video.server.ts` : `playableVideo`, la jointure avec la vidéo d’une leçon vidéo, et `removeVideoObjects`, qui supprime de R2 tous les fichiers d’une vidéo
 - `withdrawal/withdrawal.form.ts` : `newWithdrawalValues`, les valeurs avec lesquelles commence le formulaire de rétractation
 - `withdrawal/withdrawal.server.ts` : `matchContract` et `accountContract`, la licence active que désigne une déclaration de rétractation et ses conditions de remboursement à ce moment
 

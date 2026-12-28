@@ -502,7 +502,7 @@ for (const path of [ROUTES.HOME, ROUTES.AUTH.SIGN_IN]) {
 }
 ```
 
-El primer script tiene que ejecutarse y el segundo tiene que quedar bloqueado y notificarse como una infracción de `script-src`, en una página prerenderizada y en una renderizada. Cada pull request y cada ejecución de la merge queue ejecutan la suite en Chromium y en WebKit, un push a `main` la vuelve a ejecutar en WebKit, y una ejecución programada semanal lanza los dos. Las pruebas unitarias de `server.test.ts` y `workers.content-security-policy.test.ts` cubren las cadenas de la política, un nonce nuevo por respuesta y cada rama del reescritor.
+El primer script tiene que ejecutarse y el segundo tiene que quedar bloqueado y notificarse como una infracción de `script-src`, en una página prerenderizada y en una renderizada. La suite se ejecuta en Chromium y en WebKit antes de cada fusión, y otra vez cada noche. Las pruebas unitarias de `server.test.ts` y `workers.content-security-policy.test.ts` cubren las cadenas de la política, un nonce nuevo por respuesta y cada rama del reescritor.
 
 ## Errores que desactivan una política sin que te des cuenta
 

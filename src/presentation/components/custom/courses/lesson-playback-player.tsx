@@ -13,7 +13,7 @@ import { RecordingPlayer } from "~/src/presentation/components/custom/courses/re
 export const LessonPlaybackPlayer = (): JSX.Element => {
   const { course, lesson, viewer } = useLessonPage()
 
-  const { data } = useSuspenseQuery(lessonPlaybackQuery({ courseSlug: course.slug, lessonSlug: lesson.slug }))
+  const playback = useSuspenseQuery(lessonPlaybackQuery({ courseSlug: course.slug, lessonSlug: lesson.slug })).data
   const { onComplete, onPause, onProgress } = useLessonProgress({ enabled: viewer.signedIn, lessonId: lesson.id })
 
   return (
@@ -21,7 +21,7 @@ export const LessonPlaybackPlayer = (): JSX.Element => {
       onEnded={onComplete}
       onPause={onPause}
       onProgress={onProgress}
-      playback={data}
+      playback={playback}
       sizes="(min-width: 80rem) 52rem, (min-width: 64rem) calc(100vw - 30rem), calc(100vw - 3rem)"
       startAt={lesson.positionMs / TIME.MILLISECONDS_PER_SECOND}
       title={lesson.title}

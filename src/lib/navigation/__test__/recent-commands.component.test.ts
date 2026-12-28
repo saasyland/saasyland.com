@@ -7,6 +7,8 @@ import type { CommandPalette } from "~/src/modules/_core/types/command-palette"
 import { recentCommandsFrom, rememberRecentCommand, storedRecentCommands } from "~/src/lib/navigation/recent-commands"
 import { present } from "~/src/lib/testing/lib/present"
 
+import { ROUTES } from "~/src/routes"
+
 const commandTo = (to: string): CommandPalette["recentCommand"] => ({
   detail: `Detail of ${to}`,
   group: "pages",
@@ -32,9 +34,9 @@ describe(storedRecentCommands, () => {
   it("reads the stored text, or an empty list when nothing is stored or the browser refuses the storage", () => {
     expect(storedRecentCommands()).toBe("[]")
 
-    globalThis.localStorage.setItem(SEARCH.RECENT_COMMANDS.STORAGE_KEY, JSON.stringify([commandTo("/admin")]))
+    globalThis.localStorage.setItem(SEARCH.RECENT_COMMANDS.STORAGE_KEY, JSON.stringify([commandTo(ROUTES.ADMIN.INDEX)]))
 
-    expect(storedRecentCommands()).toBe(JSON.stringify([commandTo("/admin")]))
+    expect(storedRecentCommands()).toBe(JSON.stringify([commandTo(ROUTES.ADMIN.INDEX)]))
 
     vi.stubGlobal(STORAGE.LOCAL, refusedStorage)
 
@@ -44,9 +46,9 @@ describe(storedRecentCommands, () => {
 
 describe(recentCommandsFrom, () => {
   it("keeps the four fields of each command", () => {
-    const stored = JSON.stringify([{ ...commandTo("/admin"), icon: "History" }])
+    const stored = JSON.stringify([{ ...commandTo(ROUTES.ADMIN.INDEX), icon: "History" }])
 
-    expect(recentCommandsFrom(stored)).toStrictEqual([commandTo("/admin")])
+    expect(recentCommandsFrom(stored)).toStrictEqual([commandTo(ROUTES.ADMIN.INDEX)])
   })
 
   it("reads nothing from broken JSON, a wrong shape or a list longer than the limit", () => {
@@ -78,6 +80,6 @@ describe(rememberRecentCommand, () => {
   it("answers false when the browser refuses the storage", () => {
     vi.stubGlobal(STORAGE.LOCAL, refusedStorage)
 
-    expect(rememberRecentCommand(commandTo("/admin"))).toBe(false)
+    expect(rememberRecentCommand(commandTo(ROUTES.ADMIN.INDEX))).toBe(false)
   })
 })

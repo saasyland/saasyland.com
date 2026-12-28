@@ -21,7 +21,7 @@ const SLUG = "notes"
 const renderPostEditor = (data: Blog["postEditor"]) =>
   renderPage({
     account: { role: AUTH.ROLE.ADMIN },
-    path: `${ROUTES.ADMIN.BLOG}/${SLUG}`,
+    path: `${ROUTES.ADMIN.BLOG.INDEX}/${SLUG}`,
 
     seed: (queryClient) => {
       queryClient.setQueryData(postEditorQuery({ slug: SLUG }).queryKey, data)

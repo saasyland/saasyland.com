@@ -47,7 +47,7 @@ When Resend refuses a whole batch, the lease is released, the admin sees the err
 
 ## Unsubscribing
 
-Every email ends with a line saying why the reader gets it and a link to `/newsletter/unsubscribe?token=` in the subscriber's language, built by `unsubscribeUrl`. It also carries the `List-Unsubscribe` header with that address and `List-Unsubscribe-Post: List-Unsubscribe=One-Click`, so a mail client can offer its own unsubscribe button. That button sends a `POST` to the same address, which the route answers itself (`server.handlers.POST` in `_site._marketing.newsletter.unsubscribe.tsx`) and which unsubscribes at once. Opening the address still only asks; nothing changes until the reader presses the button.
+Every email ends with a line saying why the reader gets it and a link to `/newsletter/unsubscribe?token=` in the subscriber's language, built by `newsletterUrl`. It also carries the `List-Unsubscribe` header with that address and `List-Unsubscribe-Post: List-Unsubscribe=One-Click`, so a mail client can offer its own unsubscribe button. That button sends a `POST` to the same address, which the route answers itself (`server.handlers.POST` in `_site._marketing.newsletter.unsubscribe.tsx`) and which unsubscribes at once. Opening the address still only asks; nothing changes until the reader presses the button.
 
 ## Issues
 

@@ -17,14 +17,14 @@ import { DataGridToolbarExportButton } from "~/src/presentation/components/custo
 export const DataGridToolbar = (): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.toolbar")
   const {
-    meta: { announce, collectRows, isChanged, reset, searchLabel },
+    meta: { announce, collectRows, isChanged, reset },
     table,
   } = useDataGridTable()
 
   return (
     <div className="@container/toolbar flex flex-col border-b border-border/70" data-slot="data-grid-toolbar">
       <div className="flex flex-wrap items-center gap-2 px-3 py-2.5">
-        {searchLabel && <DataGridSearch label={searchLabel} />}
+        <DataGridSearch />
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <DataGridToolbarDensityToggle />
           <DataGridToolbarColumnsMenu />

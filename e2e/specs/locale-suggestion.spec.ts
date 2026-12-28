@@ -1,15 +1,13 @@
 import type { Locator, Page } from "@playwright/test"
-import type * as zod from "zod"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
 import { DESKTOP_VIEWPORT, PHONE_VIEWPORT } from "~/e2e/data/viewports"
-import type { E2e } from "~/e2e/e2e.types"
-import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
 import { boxOf, topOf } from "~/e2e/fixtures/box"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
+import { layoutShifts, recordLayoutShifts } from "~/e2e/fixtures/layout-shifts"
 import { expect, test } from "~/e2e/fixtures/test"
 import germanSuggestion from "~/messages/de-DE/locale-suggestion.json" with { type: "json" }
 import navigation from "~/messages/en-US/components.custom.navigation.json" with { type: "json" }
@@ -21,7 +19,7 @@ const IDLE_WAIT_MS = 2000
 const BANNER_HEIGHT = 36
 const PHONE = { hasTouch: true, isMobile: true, viewport: PHONE_VIEWPORT }
 const ALIGNED_VIEWPORTS = [PHONE_VIEWPORT, DESKTOP_VIEWPORT, { height: 1080, width: 1920 }] as const
-const LOAD_RECORD = "__localeSuggestionLoad"
+const SUGGESTED_BEFORE_HEADER = "__suggestedBeforeHeader"
 
 test.use({ locale: GERMAN, localeSuggestionEnabled: true })
 
@@ -38,25 +36,11 @@ const waitPastIdle = async (page: Page): Promise<void> => {
   await page.waitForFunction((openFor) => performance.now() >= openFor, IDLE_WAIT_MS)
 }
 
-const recordLoad = ({ attribute, key }: { readonly attribute: string; readonly key: string }): void => {
-  const record: zod.infer<typeof e2eZodSchemas.loadRecord> = { moved: [] }
-  Reflect.set(globalThis, key, record)
-  const describe = (node: Node | null): string => {
-    const element = node instanceof Text ? node.parentElement : node
-
-    return element instanceof Element ? element.outerHTML.slice(0, 160) : (element?.nodeName ?? "a removed node")
-  }
-  new PerformanceObserver((list) => {
-    for (const { sources } of list.getEntries().filter((entry): entry is E2e["layoutShift"] => entry.entryType === "layout-shift")) {
-      for (const { currentRect, node, previousRect } of sources) {
-        record.moved.push({ down: currentRect.y - previousRect.y, element: describe(node) })
-      }
-    }
-  }).observe({ buffered: true, type: "layout-shift" })
+const recordSuggestedBeforeHeader = ({ attribute, key }: { readonly attribute: string; readonly key: string }): void => {
   const watcher = new MutationObserver(() => {
     if (document.querySelector("header")) {
       watcher.disconnect()
-      record.suggestedBeforeHeader = document.documentElement.getAttribute(attribute)
+      Reflect.set(globalThis, key, document.documentElement.getAttribute(attribute))
     }
   })
   watcher.observe(document, { childList: true, subtree: true })
@@ -65,24 +49,23 @@ const recordLoad = ({ attribute, key }: { readonly attribute: string; readonly k
 for (const path of [ROUTES.HOME, PATH]) {
   test(`${path} shows the offer above the header from the first paint and pushes nothing down while it loads`, async ({
     appPage,
-    browserName,
     page,
   }) => {
-    test.info().skip(browserName !== "chromium", "Layout shift entries are a Chromium API")
     await page.setViewportSize(DESKTOP_VIEWPORT)
-    await page.addInitScript(recordLoad, { attribute: I18N.SUGGESTION.ATTRIBUTE, key: LOAD_RECORD })
+    await page.addInitScript(recordSuggestedBeforeHeader, { attribute: I18N.SUGGESTION.ATTRIBUTE, key: SUGGESTED_BEFORE_HEADER })
+    await recordLayoutShifts({ page })
 
     await page.goto(path)
     await appPage.waitForAppReady()
     await waitForHydration(header(page))
     await waitPastIdle(page)
 
-    const record = e2eZodSchemas.loadRecord.parse(await page.evaluate((key): unknown => Reflect.get(globalThis, key), LOAD_RECORD))
-    expect(record.suggestedBeforeHeader).toBe(GERMAN)
+    expect(await page.evaluate((key): unknown => Reflect.get(globalThis, key), SUGGESTED_BEFORE_HEADER)).toBe(GERMAN)
     await expect(suggestion(page)).toBeVisible()
     expect(await topOf(suggestion(page))).toBe(0)
     expect(await topOf(header(page))).toBe(BANNER_HEIGHT)
-    expect(record.moved.filter(({ down }) => down !== 0)).toEqual([])
+    const shifts = await layoutShifts(page)
+    expect(shifts.filter(({ down }) => down !== 0)).toEqual([])
   })
 }
 

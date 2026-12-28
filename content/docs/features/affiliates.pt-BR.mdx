@@ -33,13 +33,13 @@ O preço regional continua valendo para compradores indicados: a indicação via
 
 ## Configuração
 
-O rastreamento fica desligado, mesmo com o programa aberto, até o Worker ter `AFFONSO_PROGRAM_ID`. O valor é público (aparece na tag do script), então é uma variável comum, não um secret. Defina-o apenas no modo que recebe pagamentos reais, no `env` desse modo em `cloudflare.config.ts`:
+O rastreamento fica desligado, mesmo com o programa aberto, até o Worker ter `AFFONSO_PROGRAM_ID`. O valor é público (aparece na tag do script), então é uma variável comum, não um secret. Defina-o apenas para o modo que recebe pagamentos reais: escreva o ID do programa da Affonso em `WORKERS.AFFONSO_PROGRAM_ID` (`src/integrations/cloudflare-workers/workers.constants.ts`), que o `env` desse modo em `cloudflare.config.ts` lê:
 
 ```ts
-AFFONSO_PROGRAM_ID: bindings.text("<program ID from Affonso>"),
+AFFONSO_PROGRAM_ID: bindings.text<string>(WORKERS.AFFONSO_PROGRAM_ID[ENVIRONMENT.NAME.PRODUCTION]),
 ```
 
-O Worker de produção do próprio SaaSy Land o define em `cloudflare.config.ts`, então o site em produção rastreia as indicações assim que o programa abrir. Os Workers de desenvolvimento e de preview não definem nenhum, e `test` define um ID fictício para os testes no navegador.
+O Worker de produção do próprio SaaSy Land o define, então o site em produção rastreia as indicações assim que o programa abrir. Os Workers de desenvolvimento e de preview não definem nenhum, e `test` define um ID fictício para os testes no navegador.
 
 Depois, uma única vez:
 

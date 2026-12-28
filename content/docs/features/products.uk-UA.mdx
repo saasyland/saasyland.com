@@ -50,7 +50,7 @@ metaDescription: "Продукти з Polar в адмінпанелі: ство�
 
 ## Створення, редагування й архівування
 
-Сторінка змінює продукти в Polar через три серверні функції з `src/integrations/polar/polar.products.ts`, які перевіряють вхідні дані схемами `polarZodSchemas` і потребують області доступу `products:write` у `POLAR_ACCESS_TOKEN`:
+Сторінка змінює продукти в Polar через три серверні функції з `src/integrations/polar/polar.products.ts`, які перевіряють вхідні дані схемами `productZodSchemas` (`src/modules/product/product.zod.ts`) і потребують області доступу `products:write` у `POLAR_ACCESS_TOKEN`:
 
 - `createPolarProduct` (`product: ["create"]`) за кнопкою **Новий продукт** у заголовку сторінки створює продукт із назвою, описом і статусом (публічний, приватний або чернетка) та однією фіксованою ціною в `DEFAULT_CURRENCY.CODE`, яку сплачують один раз. Ціну, нижчу за мінімум Polar, `POLAR.PRICE.MINIMUM_AMOUNT` у найменших одиницях валюти, сторінка відхиляє ще до Polar.
 - `updatePolarProduct` (`product: ["update"]`) за пунктом **Редагувати** в меню кожного рядка зберігає назву, опис і статус.

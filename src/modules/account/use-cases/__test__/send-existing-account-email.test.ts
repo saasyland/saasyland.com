@@ -20,6 +20,7 @@ import deMessages from "~/messages/de-DE/emails.existing-account-email.json"
 import enMessages from "~/messages/en-US/emails.existing-account-email.json"
 import plMessages from "~/messages/pl-PL/emails.existing-account-email.json"
 import { APP_NAME } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
 
 const ORIGIN = "http://127.0.0.1:3000"
 const USER = { email: "ada@example.test", id: "ada", name: "Ada Lovelace" }
@@ -37,7 +38,7 @@ const linkAccounts = async (providers: readonly string[]) => {
 
 describe("existing account email delivery", () => {
   it.each([
-    { callbackURL: "/auth/callback", cookie: I18N.SUPPORTED_LOCALE.PL_PL, messages: enMessages, path: "", search: "" },
+    { callbackURL: ROUTES.AUTH.CALLBACK, cookie: I18N.SUPPORTED_LOCALE.PL_PL, messages: enMessages, path: "", search: "" },
     {
       callbackURL: "/pl-PL/auth/callback?redirect=%2Fpl-PL%2Fapp",
       cookie: I18N.SUPPORTED_LOCALE.DE_DE,
@@ -86,7 +87,7 @@ describe("existing account email delivery", () => {
   ])("names the sign-in methods the account already has: $providers", async ({ methods, providers }) => {
     const holder = await linkAccounts(providers)
 
-    await sendExistingAccountEmail({ callbackURL: "/auth/callback", user: holder })
+    await sendExistingAccountEmail({ callbackURL: ROUTES.AUTH.CALLBACK, user: holder })
 
     expect(getSentEmails(holder.email)[0]?.html).toContain(methods)
   })
@@ -94,14 +95,14 @@ describe("existing account email delivery", () => {
   it("leaves out the sign-in methods when the account has none it can name", async () => {
     const holder = await linkAccounts(["passkey"])
 
-    await sendExistingAccountEmail({ callbackURL: "/auth/callback", user: holder })
+    await sendExistingAccountEmail({ callbackURL: ROUTES.AUTH.CALLBACK, user: holder })
 
     expect(getSentEmails(holder.email)[0]?.html).not.toContain("You can sign in with")
   })
 
   it("gives every notice its own idempotency key, so a later sign-up attempt is reported again", async () => {
-    await sendExistingAccountEmail({ callbackURL: "/auth/callback", user: USER })
-    await sendExistingAccountEmail({ callbackURL: "/auth/callback", user: USER })
+    await sendExistingAccountEmail({ callbackURL: ROUTES.AUTH.CALLBACK, user: USER })
+    await sendExistingAccountEmail({ callbackURL: ROUTES.AUTH.CALLBACK, user: USER })
 
     const keys = getSentEmails(USER.email).map(({ idempotencyKey }) => idempotencyKey)
 
@@ -112,7 +113,7 @@ describe("existing account email delivery", () => {
   it("sends at most three notices to one address per hour", async () => {
     const consoleWarn = vi.spyOn(console, "warn").mockReturnValue()
 
-    await Array.fromAsync({ length: 4 }, () => sendExistingAccountEmail({ callbackURL: "/auth/callback", user: USER }))
+    await Array.fromAsync({ length: 4 }, () => sendExistingAccountEmail({ callbackURL: ROUTES.AUTH.CALLBACK, user: USER }))
 
     expect(getSentEmails(USER.email)).toHaveLength(3)
     expect(consoleWarn).toHaveBeenCalledWith({ event: LOG_EVENT.RATE_LIMIT.RECIPIENT, kind: ACCOUNT.EMAIL_PURPOSE.EXISTING_ACCOUNT })

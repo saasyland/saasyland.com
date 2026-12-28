@@ -33,13 +33,13 @@ Regionale Preise gelten auch für empfohlene Käufer: Die Empfehlung reist in de
 
 ## Konfiguration
 
-Das Tracking bleibt auch bei offenem Programm aus, bis der Worker `AFFONSO_PROGRAM_ID` hat. Der Wert ist öffentlich (er steht im Script-Tag), deshalb ist er eine einfache Variable und kein Secret. Setze ihn nur für den Modus, der echte Zahlungen annimmt, in dessen `env` in `cloudflare.config.ts`:
+Das Tracking bleibt auch bei offenem Programm aus, bis der Worker `AFFONSO_PROGRAM_ID` hat. Der Wert ist öffentlich (er steht im Script-Tag), deshalb ist er eine einfache Variable und kein Secret. Setze ihn nur für den Modus, der echte Zahlungen annimmt: Trage die Programm-ID von Affonso in `WORKERS.AFFONSO_PROGRAM_ID` (`src/integrations/cloudflare-workers/workers.constants.ts`) ein, woraus das `env` dieses Modus in `cloudflare.config.ts` sie liest:
 
 ```ts
-AFFONSO_PROGRAM_ID: bindings.text("<program ID from Affonso>"),
+AFFONSO_PROGRAM_ID: bindings.text<string>(WORKERS.AFFONSO_PROGRAM_ID[ENVIRONMENT.NAME.PRODUCTION]),
 ```
 
-Der Production-Worker von SaaSy Land setzt ihn selbst in `cloudflare.config.ts`, sodass die Live-Website Empfehlungen erfasst, sobald das Programm startet. Die Worker für Development und Preview setzen keinen, und `test` setzt eine Dummy-ID für die Browsertests.
+Der Production-Worker von SaaSy Land setzt ihn, sodass die Live-Website Empfehlungen erfasst, sobald das Programm startet. Die Worker für Development und Preview setzen keinen, und `test` setzt eine Dummy-ID für die Browsertests.
 
 Danach einmalig:
 

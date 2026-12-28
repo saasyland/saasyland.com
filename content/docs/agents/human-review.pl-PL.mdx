@@ -45,7 +45,7 @@ Zestaw reguł chroniący `main` wymaga tej kontroli, więc pull requesta, który
 - pomijanie hooków Gita przez `--no-verify`, `git commit -n` albo `-c core.hooksPath`;
 - ręczne scalanie przez `gh pr merge`; scala kolejka scalania ([Przegląd, kolejka scalania i lista zmian](/docs/agents/review-and-merge));
 - `cf deploy`, `cf workers versions create`, `cf workers versions deploy`, `cf workers secrets`, `cf d1 migrations apply`, każde polecenie z `--remote` lub `--secrets-file` oraz skrypty wdrożeń;
-- skrypty, które migrują, przeglądają albo zmieniają bazy danych środowiska podglądowego i produkcji, oraz skrypty, które nadają role administratora, uzupełniają zamówienia, synchronizują kursy albo publikują nagrania;
+- skrypty, które migrują albo przeglądają bazy danych środowiska podglądowego i produkcji, oraz skrypty, które nadają role administratora, uzupełniają zamówienia, synchronizują kursy albo publikują nagrania;
 - `bun run check:fix` i `vp check --fix`, które przepisują pliki, których zmiana nie dotyczy;
 - `bun test`, które uruchamia moduł testów Buna zamiast Vitest;
 - odczyt `.env*` poza `.env.example` i `.env.test`, a także `.dev.vars*` i `.cloudflare/secrets.*`.

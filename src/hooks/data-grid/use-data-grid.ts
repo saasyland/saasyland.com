@@ -7,6 +7,7 @@ import { TABLE } from "~/src/integrations/tanstack-table/table.constants"
 import { useAppTable } from "~/src/integrations/tanstack-table/table.hook"
 import { fetchEveryPage } from "~/src/integrations/tanstack-table/table.pages"
 import type { Table } from "~/src/integrations/tanstack-table/table.types"
+import { viewRequest } from "~/src/integrations/tanstack-table/table.view"
 
 import { useDataGridLayout } from "~/src/hooks/data-grid/use-data-grid-layout"
 import { useDataGridPage } from "~/src/hooks/data-grid/use-data-grid-page"
@@ -16,20 +17,6 @@ import { useDataGridState } from "~/src/hooks/data-grid/use-data-grid-state"
 import { useDataGridColumns } from "~/src/presentation/components/custom/data-grid/data-grid-columns"
 
 const NO_ROWS: never[] = []
-
-const requestOf = ({
-  pageSize,
-  queryState: { columnFilters, globalFilter, pageIndex, sorting },
-}: {
-  readonly pageSize: number
-  readonly queryState: Table["queryState"]
-}): Table["request"] => ({
-  filters: Object.fromEntries(columnFilters.map(({ id, value }) => [id, value])),
-  pageIndex,
-  pageSize,
-  sorting,
-  ...(Boolean(globalFilter) && { search: globalFilter }),
-})
 
 export const useDataGrid = <TData extends Table["row"]>({
   announce,
@@ -45,8 +32,8 @@ export const useDataGrid = <TData extends Table["row"]>({
   const reorderable = Boolean(onReorder)
   const fixed = useMemo(() => ({ actions: hasActions, reorderable, selectable }), [hasActions, reorderable, selectable])
   const layout = useDataGridLayout({ columns, fixed, id })
-  const grid = useDataGridState({ pageSize: layout.pageSize, setPageSize: layout.setPageSize })
-  const request = requestOf({ pageSize: layout.pageSize, queryState: grid.state })
+  const grid = useDataGridState({ columns, id, pageSize: layout.pageSize, setPageSize: layout.setPageSize })
+  const request = viewRequest({ pageSize: layout.pageSize, view: grid.view })
   const page = useDataGridPage({ data, query, request })
   const isServer = Boolean(query)
   const [columnFilter] = grid.state.columnFilters
@@ -63,7 +50,7 @@ export const useDataGrid = <TData extends Table["row"]>({
     total: page.total ?? page.rows.length,
   })
 
-  const table = useAppTable({
+  return useAppTable({
     columns: tableColumns,
     data: rows,
     enableRowSelection: selectable,
@@ -97,7 +84,12 @@ export const useDataGrid = <TData extends Table["row"]>({
       label,
       onDensityChange: layout.setDensity,
       onSearch: grid.onSearch,
-      reset: layout.reset,
+
+      reset: () => {
+        layout.reset()
+        grid.show({})
+      },
+
       search: grid.search,
       searchLabel: search,
     },
@@ -118,11 +110,4 @@ export const useDataGrid = <TData extends Table["row"]>({
       pagination: grid.pagination,
     },
   })
-  const lastPage = Math.max(table.getPageCount() - 1, 0)
-
-  if (grid.state.pageIndex > lastPage) {
-    table.setPageIndex(lastPage)
-  }
-
-  return table
 }

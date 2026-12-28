@@ -341,6 +341,7 @@
     .text-title,
     .text-title-lg
   ):lang(ja) {
+    line-break: strict;
     word-break: auto-phrase;
   }
 
@@ -350,7 +351,6 @@
 
   :where(.prose, .typeset) :where(h1, h2, h3, h4, h5, h6),
   :where(#nd-page > h1) {
-    line-break: strict;
     overflow-wrap: anywhere;
 
     @variant max-sm {

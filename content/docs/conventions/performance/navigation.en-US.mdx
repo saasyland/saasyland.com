@@ -10,7 +10,7 @@ metaTitle: "Performance: navigation and preloading"
 
 - A navigation that finishes within the delay keeps the previous page until the next one is ready and never shows a skeleton. On saasyland.com, a navigation to a page the router had preloaded on hover or already loaded finished 40 to 115 ms after the click. A first visit to a section on a warm Worker, measured locally with 40 ms of latency per request and without hovering the link, took 184 to 314 ms; the delay is above both, so neither shows a skeleton.
 - A navigation that is still loading after the delay shows its route's skeleton for exactly as long as it keeps loading: `defaultPendingMinMs` is <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, so the router removes the skeleton the moment the page is ready instead of holding it on screen.
-- The docs pages have skeletons of their own, `DocsIndexPending` and `DocsPagePending`, which fill the article and table of contents beside the sidebar, so a slow navigation between docs pages shows the shape of the next page instead of leaving the previous one in place.
+- The docs pages have a skeleton of their own, `DocsPagePending`, which fills the article and table of contents beside the sidebar, so a slow navigation between docs pages shows the shape of the next page instead of leaving the previous one in place.
 
 `e2e/specs/content.spec.ts` holds the docs index of a navigation to `/docs` and the compiled MDX of one between docs pages and checks that each shows its skeleton, and the sidebar in the second, until they arrive. These tests turn on data saver first, so the header does not load the docs before the click.
 

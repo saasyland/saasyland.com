@@ -116,7 +116,7 @@ export const ROLES = {
 - `withRequest` повторно викидає `AppError` лише з його кодом, а для `AUTH_API_ERROR` — ще й із ключем помилки автентифікації, перетворює помилки Zod на `VALIDATION`, а все інше логує, перш ніж відповісти `INTERNAL_ERROR`, тож жоден стек викликів чи SQL не потрапляє в браузер. `authorized` і `withRateLimit` перед цим перетворюють помилку API Better Auth на `AUTH_API_ERROR`; якщо працює лише `withRequest`, така помилка логується й повертається як `INTERNAL_ERROR`. `redirect()` чи `notFound()`, які кидає обробник, проходять без змін, раніше за все це, тож на них реагує маршрутизатор, а в запиті чи мутації `setupRouterSsrQueryIntegration`: TanStack Router вимагає, щоб код, який перехоплює помилки довкола перенаправлення, кидав його далі.
 - У браузері `useErrorMessage()` з `src/hooks/intl/use-error-message.ts` перетворює будь-яку помилку на перекладений текст `errors.codes.<CODE>` або `auth.errors.<key>`. Форми показують його через `toast.error(errorMessage(error))`.
 - Серверна функція, яка читає запис сторінки, кидає `notFound()` з TanStack Router, коли його немає, як `get-course.ts`. Помилка проходить крізь запит і loader, а роутер показує сторінку «не знайдено». Серверна функція, яка змінює відсутній запис, кидає `NOT_FOUND`, повідомлення якого показує toast.
-- Серверна функція повідомляє про відсутній запис або відмову кодом `AppError`, ніколи через `redirect()` чи `notFound()` роутера, а що робитиме сторінка, вирішує loader, який на неї чекає. Сьогодні жодна серверна функція не кидає ні того, ні іншого, тому ніщо не викликає `useServerFn`. Функцію, що має перенаправити, викликають через запит або мутацію, чиї перенаправлення обробляє `setupRouterSsrQueryIntegration`, або через `useServerFn`; `notFound()` — лише через запит, на який чекає loader. `src/__test__/server-function-control-flow.test.ts` не проходить, коли серверну функцію, що кидає одне з них, викликають інакше.
+- Серверна функція повідомляє про відмову кодом `AppError`, ніколи через `redirect()` роутера, а що робитиме сторінка, вирішує loader, який на неї чекає. Сьогодні жодна серверна функція не кидає `redirect()`, тому ніщо не викликає `useServerFn`. Функцію, що має перенаправити, викликають через запит або мутацію, чиї перенаправлення обробляє `setupRouterSsrQueryIntegration`, або через `useServerFn`; `notFound()` — лише через запит, на який чекає loader. `src/__test__/server-function-control-flow.test.ts` не проходить, коли серверну функцію, що кидає одне з них, викликають інакше.
 
 ## Значення, що повертаються
 
@@ -162,7 +162,7 @@ export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDia
     },
 
     onSuccess: async () => {
-      if (matchRoute({ params: { userId: user.id }, to: "/admin/users/$userId" }) !== false) {
+      if (matchRoute({ params: { userId: user.id }, to: ROUTES.ADMIN.USERS.USER }) !== false) {
         await router.navigate({ replace: true, to: ROUTES.ADMIN.USERS.ALL })
       }
 

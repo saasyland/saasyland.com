@@ -15,7 +15,7 @@ bun run build:test
 bun run start:test
 ```
 
-Abra <RepositoryFact name="localServerOrigin" /> e faça login com uma das contas que o seed cria a partir de `e2e/data/accounts.ts`. Todas usam a senha <RepositoryFact name="testPassword" />. Os administradores entram em `/admin` e os clientes em `/app`, e as contas licenciadas, suas licenças e os pedidos pagos dessas licenças vêm de `e2e/data/licenses.ts`. A licença Complete abre todas as aulas pagas do curso de exemplo.
+Abra <RepositoryFact name="localServerOrigin" /> e faça login com uma das contas criadas pelo seed, que `e2e/data/accounts.ts` nomeia. Todas usam a senha <RepositoryFact name="testPassword" />. O administrador também precisa de um segundo fator: um dos `TEST_BACKUP_CODES` do mesmo arquivo, cada um dos quais funciona uma única vez, ou um código de um aplicativo autenticador que tenha o `TEST_TWO_FACTOR_SECRET`. Os administradores entram em `/admin` e os clientes em `/app`, e as contas licenciadas, suas licenças e os pedidos pagos dessas licenças vêm de `e2e/data/licenses.ts`. A licença Complete abre todas as aulas pagas do curso de exemplo.
 
 <RepositoryTable columns={["E-mail", "Função", "Licença"]} name="seededAccounts" />
 

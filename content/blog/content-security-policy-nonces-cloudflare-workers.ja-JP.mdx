@@ -453,7 +453,7 @@ for (const path of [ROUTES.HOME, ROUTES.AUTH.SIGN_IN]) {
 }
 ```
 
-プリレンダリング済みのページでもレンダリングされるページでも、1 つ目のスクリプトは実行され、2 つ目はブロックされて `script-src` の違反として報告されなければなりません。すべてのプルリクエストとマージキューのすべての実行で、このスイートを Chromium と WebKit で実行し、`main` へのプッシュで WebKit でもう一度実行し、週ごとのスケジュールで両方を実行します。`server.test.ts` と `workers.content-security-policy.test.ts` のユニットテストは、ポリシーの文字列、レスポンスごとの新しい nonce、リライターのすべての分岐をカバーしています。
+プリレンダリング済みのページでもレンダリングされるページでも、1 つ目のスクリプトは実行され、2 つ目はブロックされて `script-src` の違反として報告されなければなりません。このスイートは、マージの前に必ず Chromium と WebKit で実行され、毎晩もう一度実行されます。`server.test.ts` と `workers.content-security-policy.test.ts` のユニットテストは、ポリシーの文字列、レスポンスごとの新しい nonce、リライターのすべての分岐をカバーしています。
 
 ## ポリシーを知らないうちに無効にしてしまうミス
 

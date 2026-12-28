@@ -11,7 +11,7 @@ import type { Auth } from "~/src/integrations/better-auth/auth.types"
 
 import type { Account } from "~/src/modules/account/account.types"
 
-import { useAuthRedirect } from "~/src/hooks/auth/use-auth-redirect"
+import { useFinishSignIn } from "~/src/hooks/auth/use-finish-sign-in"
 
 import { ROUTES } from "~/src/routes"
 
@@ -41,7 +41,7 @@ export const useSignInRequest = () => {
   const t = useTranslations("pages.auth.sign-in.form")
   const router = useRouter()
 
-  const { finishSignIn, redirect } = useAuthRedirect()
+  const finishSignIn = useFinishSignIn()
 
   const request = useMutation({
     mutationFn: signInEmail,
@@ -49,14 +49,14 @@ export const useSignInRequest = () => {
     onSuccess: async ({ data, error }, { email }) => {
       if (error) {
         if (authErrorKey(error) === AUTH.ERRORS.EMAIL_NOT_VERIFIED) {
-          await router.navigate({ search: { email, redirect, unverified: true }, to: ROUTES.AUTH.VERIFY_EMAIL })
+          await router.navigate({ search: { email, unverified: true }, to: ROUTES.AUTH.VERIFY_EMAIL })
         }
 
         return
       }
 
       if ("twoFactorRedirect" in data && data.twoFactorRedirect === true) {
-        await router.navigate({ search: { redirect }, to: ROUTES.AUTH.TWO_FACTOR })
+        await router.navigate({ to: ROUTES.AUTH.TWO_FACTOR })
 
         return
       }

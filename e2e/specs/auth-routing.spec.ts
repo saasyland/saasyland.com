@@ -34,7 +34,7 @@ const openWorkspace = async ({ appPage, page }: { readonly appPage: BasePage; re
 
 test.describe("auth routing", () => {
   test("unauthenticated /admin redirects to sign-in", async ({ page }) => {
-    const response = await page.goto("/admin", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    const response = await page.goto(ROUTES.ADMIN.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
     expect(response?.status()).toBeLessThan(HTTP.STATUS.BAD_REQUEST)
     await expect(page).toHaveURL(/\/auth\/sign-in/u)
@@ -47,7 +47,7 @@ test.describe("auth routing", () => {
   })
 
   test("unauthenticated /app redirects to sign-in", async ({ page }) => {
-    await page.goto("/app", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await page.goto(ROUTES.APP.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
     await expect(page).toHaveURL(/\/auth\/sign-in/u)
   })
@@ -59,7 +59,7 @@ test.describe("auth routing", () => {
   })
 
   test("auth callback without session redirects to sign-in", async ({ page }) => {
-    await page.goto("/auth/callback", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await page.goto(ROUTES.AUTH.CALLBACK, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
     await expect(page).toHaveURL(/\/auth\/sign-in/u)
   })
@@ -70,7 +70,7 @@ for (const account of TEST_ACCOUNTS) {
     const errors: string[] = []
     context.on("weberror", (webError) => errors.push(webError.error().message))
     await signInThroughTheApi({ email: account.email, origin, request: context.request })
-    const workspace = account.role === AUTH.ROLE.ADMIN ? "/admin" : "/app"
+    const workspace = account.role === AUTH.ROLE.ADMIN ? ROUTES.ADMIN.INDEX : ROUTES.APP.INDEX
 
     await test.step("the sign-in and the sign-up page send them to their workspace in both languages", async () => {
       for (const { prefix, route } of GUEST_PAGES) {
@@ -125,7 +125,7 @@ test("a client navigation once the cached session is stale rechecks an ended ses
   await expect(page.getByRole("status")).toHaveText("Your session ended. Sign in to continue to Settings.")
   await expect(authPage.signInSubmitButton()).toBeVisible()
   await expect(page.getByText(TEST_CUSTOMER.email, { exact: true })).toHaveCount(0)
-  await page.goto("/auth/sign-up", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await page.goto(ROUTES.AUTH.SIGN_UP, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(page).toHaveURL(/\/auth\/sign-up$/u)
   await appPage.waitForAppReady()
   await expect(page.locator("#sign-up-form")).toBeVisible()

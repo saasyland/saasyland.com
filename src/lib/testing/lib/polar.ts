@@ -117,13 +117,13 @@ export const polarRefund = ({
 
 export const polarDiscount = ({
   organizationId,
-  polarDiscount: { basisPoints, id, metadata, name, products },
+  polarDiscount: { basisPoints, code = null, id, metadata, name, products },
 }: {
   readonly organizationId: string
   readonly polarDiscount: Testing["polarDiscount"]
 }): models.DiscountPercentageOnceForeverDuration => ({
   basis_points: basisPoints,
-  code: null,
+  code,
   created_at: CATALOGUE_CREATED_AT,
   duration: "forever",
   ends_at: null,

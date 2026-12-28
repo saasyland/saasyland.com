@@ -1,6 +1,7 @@
 import type { JSX } from "react"
 
 import { useForm } from "@tanstack/react-form"
+import { useRouter } from "@tanstack/react-router"
 import { Loader2 } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
@@ -11,7 +12,6 @@ import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { accountZodSchemas } from "~/src/modules/account/account.zod"
 
-import { useAuthRedirect } from "~/src/hooks/auth/use-auth-redirect"
 import { useSignUp } from "~/src/hooks/auth/use-sign-up"
 import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
@@ -41,7 +41,7 @@ export const SignUpForm = (): JSX.Element => {
   const errorMessage = useErrorMessage()
   const signUp = useSignUp()
 
-  const { hrefWithRedirect } = useAuthRedirect()
+  const router = useRouter()
 
   const form = useForm({
     defaultValues: { email: "", name: "", password: "" },
@@ -49,7 +49,7 @@ export const SignUpForm = (): JSX.Element => {
 
     onSubmit: ({ formApi, value }) => {
       signUp.mutate(
-        { ...value, callbackURL: hrefWithRedirect(ROUTES.AUTH.CALLBACK) },
+        { ...value, callbackURL: router.buildLocation({ to: ROUTES.AUTH.CALLBACK }).publicHref },
         {
           onError: (error) => {
             if (error.message === AUTH.ERRORS.PASSWORD_COMPROMISED) {

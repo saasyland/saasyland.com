@@ -15,7 +15,9 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 import { LessonVideoCancelButton } from "~/src/presentation/components/custom/admin/courses/lesson-video-cancel-button"
 import { LessonVideoProgress } from "~/src/presentation/components/custom/admin/courses/lesson-video-progress"
 
-const route = getRouteApi("/admin/courses/$courseId_/lessons/$lessonId")
+import { ROUTE_IDS } from "~/src/routes"
+
+const route = getRouteApi(ROUTE_IDS.ADMIN.COURSES.LESSON)
 
 interface LessonVideoLocalUploadProps {
   readonly upload: VideoUpload["local"]

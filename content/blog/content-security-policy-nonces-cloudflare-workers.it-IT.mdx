@@ -502,7 +502,7 @@ for (const path of [ROUTES.HOME, ROUTES.AUTH.SIGN_IN]) {
 }
 ```
 
-Il primo script deve essere eseguito e il secondo deve essere bloccato e segnalato come violazione di `script-src`, su una pagina prerenderizzata e su una renderizzata. Ogni pull request e ogni esecuzione della coda di merge eseguono la suite in Chromium e in WebKit, un push su `main` la esegue di nuovo in WebKit, e un’esecuzione pianificata ogni settimana la esegue in entrambi. I test unitari in `server.test.ts` e `workers.content-security-policy.test.ts` coprono le stringhe della policy, un nonce nuovo per ogni risposta e ogni ramo del rewriter.
+Il primo script deve essere eseguito e il secondo deve essere bloccato e segnalato come violazione di `script-src`, su una pagina prerenderizzata e su una renderizzata. La suite gira in Chromium e in WebKit prima di ogni merge, e di nuovo ogni notte. I test unitari in `server.test.ts` e `workers.content-security-policy.test.ts` coprono le stringhe della policy, un nonce nuovo per ogni risposta e ogni ramo del rewriter.
 
 ## Errori che disattivano una policy senza che nessuno se ne accorga
 

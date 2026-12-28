@@ -28,6 +28,8 @@ import { PageHeader } from "~/src/presentation/components/custom/page/page-heade
 
 import { ADMIN_PAGE_CLASS } from "~/src/presentation/styles/classes/page"
 
+import { ROUTES } from "~/src/routes"
+
 const LessonEditorPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.lessonEditor")
   const locale = getCurrentLocale()
@@ -50,7 +52,7 @@ const LessonEditorPage = (): JSX.Element => {
               params={{ course: course.slug, lesson: lesson.slug }}
               size="sm"
               target="_blank"
-              to="/courses/$course/$lesson"
+              to={ROUTES.COURSES.LESSON}
               variant="outline"
             >
               <ExternalLink aria-hidden className="size-4" />
@@ -60,7 +62,7 @@ const LessonEditorPage = (): JSX.Element => {
         }
         back={{
           label: localize({ text: course.title, locale }),
-          link: linkOptions({ params: { courseId }, to: "/admin/courses/$courseId" }),
+          link: linkOptions({ params: { courseId }, to: ROUTES.ADMIN.COURSES.COURSE }),
         }}
         description={t("pageDescription")}
         title={localize({ text: lesson.title, locale })}

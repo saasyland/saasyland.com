@@ -15,7 +15,9 @@ import { PostRow } from "~/src/presentation/components/custom/blog/post-row"
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
 import { CtaLink } from "~/src/presentation/components/custom/navigation/cta-link"
 
-const route = getRouteApi("/_site/_marketing/blog/")
+import { ROUTES, ROUTE_IDS } from "~/src/routes"
+
+const route = getRouteApi(ROUTE_IDS.BLOG.INDEX)
 
 export const PostArchiveList = (): JSX.Element => {
   const t = useTranslations("pages.blog.archive")
@@ -50,7 +52,7 @@ export const PostArchiveList = (): JSX.Element => {
       {shown.length < matches.length && (
         <div className="mt-10 flex flex-col items-center gap-4">
           <p className="text-spec text-muted-foreground tabular-nums">{t("showing", { shown: shown.length, total: matches.length })}</p>
-          <CtaLink variant="secondary" onClick={loadMore} params={{ page: String(page + 1) }} to="/blog/page/$page">
+          <CtaLink variant="secondary" onClick={loadMore} params={{ page: String(page + 1) }} to={ROUTES.BLOG.PAGE}>
             {t("loadMore")}
           </CtaLink>
         </div>

@@ -81,5 +81,5 @@ test("anchors the regional price under the hero and says under the tiers who sel
   await expect(pricing.getByText(/^Prices in US dollars\. VAT is included in the EU/u)).toBeVisible()
   await expect(pricing.getByText(/^Full refund within 14\sdays, before you generate a project or open a paid lesson/u)).toBeVisible()
   await expect(pricing.getByText(/^The CLI is in beta/u)).toBeVisible()
-  await expect(pricing.getByRole("link", { name: "Refund Policy" })).toHaveAttribute("href", "/refunds")
+  await expect(pricing.getByRole("link", { name: "Refund Policy" })).toHaveAttribute("href", ROUTES.REFUNDS)
 })

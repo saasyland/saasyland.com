@@ -1,5 +1,5 @@
 import { QueryClient } from "@tanstack/react-query"
-import { createMemoryHistory, createRootRoute, createRoute, createRouter } from "@tanstack/react-router"
+import { createRootRoute, createRoute } from "@tanstack/react-router"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { frontmatter } from "fumadocs-core/content/md/frontmatter"
@@ -13,7 +13,6 @@ import type { Fumadocs } from "~/src/integrations/fumadocs/fumadocs.types"
 import { fumadocsZodSchemas } from "~/src/integrations/fumadocs/fumadocs.zod"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
-import { localeRewrite } from "~/src/integrations/use-intl/i18n.locale"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import type { I18n } from "~/src/integrations/use-intl/i18n.types"
 
@@ -24,7 +23,7 @@ import { indexedPost } from "~/src/routes/__test__/data/blog-notes"
 import { comparedPostsQuery } from "~/src/lib/blog/compared-posts"
 import { codeUnitOrder } from "~/src/lib/collections/sort-order"
 import { present } from "~/src/lib/testing/lib/present"
-import { renderWithRouter } from "~/src/lib/testing/render/render"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { Accordion } from "~/src/presentation/components/shadcn/accordion"
 
@@ -63,16 +62,17 @@ const routerIn = (locale: I18n["locale"]) => {
   page.url = new URL(pathname, globalThis.location.origin).href
   const rootRoute = createRootRoute()
 
-  return createRouter({
-    defaultPreload: "intent",
-    defaultPreloadDelay: NO_PRELOAD_DELAY_MS,
-    history: createMemoryHistory({ initialEntries: [pathname] }),
-    rewrite: localeRewrite,
+  const router = createTestRouter({
+    path: pathname,
+
     routeTree: rootRoute.addChildren([
-      createRoute({ getParentRoute: () => rootRoute, loader: blogPostLoader, path: "/blog/$" }),
+      createRoute({ getParentRoute: () => rootRoute, loader: blogPostLoader, path: ROUTES.BLOG.POST }),
       createRoute({ getParentRoute: () => rootRoute, loader: catchAllLoader, path: "$" }),
     ]),
   })
+  router.update({ context: {}, defaultPreload: "intent", defaultPreloadDelay: NO_PRELOAD_DELAY_MS })
+
+  return router
 }
 
 const expectPostPreloaded = async (slug: string): Promise<void> => {

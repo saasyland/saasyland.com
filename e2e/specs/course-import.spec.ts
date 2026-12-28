@@ -11,6 +11,7 @@ import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { courseRow, openCatalogueOrder } from "~/e2e/fixtures/course-admin"
 import { gridMessages } from "~/e2e/fixtures/data-grid"
 import type { BasePage } from "~/e2e/pages/base-page"
+import { ROUTES } from "~/src/routes"
 
 const PLAN_TITLE = "Importing this file will make these changes:"
 const NO_CHANGES = "Nothing to import: the courses here already match the file."
@@ -20,7 +21,7 @@ const [firstCourse] = curriculum.courses
 const DELETE_CURRICULUM = `Delete ${curriculum.courses.length} courses`
 
 const checkCurriculum = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }) => {
-  await appPage.open("/admin/courses")
+  await appPage.open(ROUTES.ADMIN.COURSES.INDEX)
   await page.getByRole("button", { exact: true, name: "Import" }).click()
   const dialog = page.getByRole("dialog", { name: "Import courses" })
   await expect(dialog.getByText("Uploaded materials do not travel in it", { exact: false })).toBeVisible()
@@ -76,7 +77,7 @@ test("an administrator imports the curriculum, visitors see it being recorded, a
   }
 
   await test.step("visitors see the imported courses, the first of them still being recorded", async () => {
-    await appPage.open("/courses")
+    await appPage.open(ROUTES.COURSES.INDEX)
     for (const course of curriculum.courses) {
       await expect(page.getByRole("link", { name: new RegExp(course.title[I18N.SUPPORTED_LOCALE.EN_US] ?? "", "u") })).toBeVisible()
     }

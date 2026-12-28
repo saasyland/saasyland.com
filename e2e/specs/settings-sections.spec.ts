@@ -29,11 +29,12 @@ const SMALL_PHONE_LOCALES = [
   I18N.SUPPORTED_LOCALE.PL_PL,
 ] as const satisfies readonly I18n["locale"][]
 
-const WORKSPACE_SECTIONS = SETTINGS.TABS.filter((section) => section !== SETTINGS.TAB.BUSINESS)
+const WORKSPACE_SECTIONS = SETTINGS.TABS.APP.map(({ tab }) => tab)
+const CONSOLE_SECTIONS = SETTINGS.TABS.ADMIN.map(({ tab }) => tab)
 
 const SMALL_PHONE_PAGES = [
   { account: TEST_CUSTOMER, address: ROUTES.APP.SETTINGS.INDEX, sections: WORKSPACE_SECTIONS },
-  { account: TEST_ADMIN, address: ROUTES.ADMIN.SETTINGS, sections: SETTINGS.TABS },
+  { account: TEST_ADMIN, address: ROUTES.ADMIN.SETTINGS, sections: CONSOLE_SECTIONS },
 ] as const
 
 const CARD_EDGE_TOLERANCE_PX = 1
@@ -103,7 +104,7 @@ test.describe("settings sections", () => {
     await signInAs({ authPage, email: TEST_ADMIN.email, page })
     await appPage.open(ROUTES.ADMIN.SETTINGS)
 
-    await expect(page.getByRole("tab")).toHaveText(SETTINGS.TABS.map((section) => titleOf(section)))
+    await expect(page.getByRole("tab")).toHaveText(CONSOLE_SECTIONS.map((section) => titleOf(section)))
     await expectSection({ page, section: SETTINGS.TAB.PROFILE })
   })
 

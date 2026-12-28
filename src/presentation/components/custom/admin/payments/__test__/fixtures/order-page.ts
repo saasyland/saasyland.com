@@ -25,7 +25,7 @@ export const renderOrder = async ({
 } = {}) => {
   const page = await renderPage({
     account: { role: AUTH.ROLE.ADMIN },
-    path: `${ROUTES.ADMIN.ORDERS}/${order.id}`,
+    path: `${ROUTES.ADMIN.ORDERS.INDEX}/${order.id}`,
 
     seed: (queryClient) => {
       queryClient.setQueryData(getOrderQuery({ orderId: order.id }).queryKey, {

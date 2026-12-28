@@ -32,7 +32,7 @@ test("an editor turns on two-factor authentication before the console opens, wor
   const marker = `refused-${crypto.randomUUID()}`
   await signInAsAdmin(page)
   const { email } = await createUser({ name: "Content Editor", origin, request: page.request, role: AUTH.ROLE.EDITOR })
-  await appPage.open(ROUTES.ADMIN.ORDERS)
+  await appPage.open(ROUTES.ADMIN.ORDERS.INDEX)
   const read = readCarrying({ marker, page })
   await page.getByRole("searchbox", { name: ordersMessages.filters.search }).fill(marker)
   const ordersRead = await read
@@ -66,7 +66,7 @@ test("an editor turns on two-factor authentication before the console opens, wor
     ])
     for (const path of [
       ROUTES.ADMIN.ANALYTICS,
-      ROUTES.ADMIN.ORDERS,
+      ROUTES.ADMIN.ORDERS.INDEX,
       ROUTES.ADMIN.PRODUCTS,
       ROUTES.ADMIN.USERS.ALL,
       ROUTES.ADMIN.USERS.AUDIT_LOG,
@@ -80,7 +80,7 @@ test("an editor turns on two-factor authentication before the console opens, wor
     for (const { path, title } of [
       { path: coursesPath, title: coursesMessages.title },
       { path: ROUTES.ADMIN.NEWSLETTER.INDEX, title: newsletterMessages.title },
-      { path: ROUTES.ADMIN.BLOG, title: blogMessages.title },
+      { path: ROUTES.ADMIN.BLOG.INDEX, title: blogMessages.title },
     ]) {
       await editor.page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
       await expect(editor.page).toHaveURL(new RegExp(`${path}/?$`, "u"))

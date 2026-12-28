@@ -68,6 +68,7 @@ export const getAuditLog = createServerFn({ method: "GET" })
     ])
 
     return {
+      readAt: new Date(),
       rows: rows.map(
         ({
           action,

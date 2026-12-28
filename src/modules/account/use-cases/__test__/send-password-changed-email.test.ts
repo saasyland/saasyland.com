@@ -13,13 +13,14 @@ import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 import enMessages from "~/messages/en-US/emails.password-changed-email.json"
 import ukMessages from "~/messages/uk-UA/emails.password-changed-email.json"
 import { APP_NAME, CONTACT_EMAIL } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
 
 const ORIGIN = "http://127.0.0.1:3000"
 const USER = { email: "ada@example.test", name: "Ada Lovelace" }
 
 describe("password changed email delivery", () => {
   it.each([
-    { callbackURL: "/auth/callback", locale: I18N.SUPPORTED_LOCALE.EN_US, messages: enMessages, path: "" },
+    { callbackURL: ROUTES.AUTH.CALLBACK, locale: I18N.SUPPORTED_LOCALE.EN_US, messages: enMessages, path: "" },
     { callbackURL: "/uk-UA/auth/callback", locale: I18N.SUPPORTED_LOCALE.UK_UA, messages: ukMessages, path: "/uk-UA" },
   ])(
     "tells the account in the locale of $callbackURL, with a way back in and a way out",

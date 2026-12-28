@@ -10,9 +10,11 @@ import { blogArchivePath } from "~/src/lib/blog/blog-archive"
 
 import { CtaLink } from "~/src/presentation/components/custom/navigation/cta-link"
 
+import { ROUTE_IDS } from "~/src/routes"
+
 const ICON_CLASSNAME = "size-3.5 text-muted-foreground transition-transform duration-200 ease-exp motion-reduce:transition-none"
 
-const route = getRouteApi("/_site/_marketing/blog/page/$page")
+const route = getRouteApi(ROUTE_IDS.BLOG.PAGE)
 
 export const PostPagination = (): JSX.Element => {
   const t = useTranslations("pages.blog.archive")

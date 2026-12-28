@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { useSearchDraft } from "~/src/hooks/blog/use-search-draft"
+import { useSearchDraft } from "~/src/hooks/browser/use-search-draft"
 
 const renderDraft = (initialProps?: string) => renderHook((committed?: string) => useSearchDraft(committed), { initialProps })
 

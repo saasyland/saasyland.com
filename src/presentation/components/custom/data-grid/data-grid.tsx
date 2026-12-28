@@ -5,6 +5,7 @@ import type { Table } from "~/src/integrations/tanstack-table/table.types"
 import { useDataGrid } from "~/src/hooks/data-grid/use-data-grid"
 
 import { DataGridEmpty } from "~/src/presentation/components/custom/data-grid/data-grid-empty"
+import { DataGridMissingPage } from "~/src/presentation/components/custom/data-grid/data-grid-missing-page"
 import { DataGridPagination } from "~/src/presentation/components/custom/data-grid/data-grid-pagination"
 import { DataGridSelection } from "~/src/presentation/components/custom/data-grid/data-grid-selection"
 import { DataGridTable } from "~/src/presentation/components/custom/data-grid/data-grid-table"
@@ -23,6 +24,7 @@ export const DataGrid = <TData extends Table["row"]>(props: DataGridProps<TData>
   return (
     <table.AppTable>
       <div className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card" data-slot="data-grid">
+        <DataGridMissingPage />
         {!isCompact && <DataGridToolbar />}
         <DataGridSelection />
         <DataGridTable onWidth={setWidth}>

@@ -13,7 +13,9 @@ import { Dialog, DialogTrigger } from "~/src/presentation/components/shadcn/dial
 
 import { RefundOrderForm } from "~/src/presentation/components/custom/admin/payments/refund-order-form"
 
-const route = getRouteApi("/admin/orders/$orderId")
+import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi(ROUTES.ADMIN.ORDERS.ORDER)
 
 export const RefundOrderButton = (): JSX.Element | undefined => {
   const t = useTranslations("pages.admin.orders.detail.refund")

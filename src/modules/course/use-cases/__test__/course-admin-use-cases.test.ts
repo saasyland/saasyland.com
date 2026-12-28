@@ -32,6 +32,8 @@ import { video } from "~/src/modules/video/video.schema"
 import { executeMutation, executeQuery } from "~/src/lib/testing/lib/query"
 import { signInAs } from "~/src/lib/testing/lib/session"
 
+import { ROUTES } from "~/src/routes"
+
 const MISSING_ID = "01960000-0000-7000-8000-00000000dead"
 const UPLOAD_ID = "01960000-0000-7000-8000-00000000e001"
 
@@ -202,7 +204,7 @@ describe("getCourseEditor", () => {
         lessonId: LESSON_IDS.PAID,
         position: 2,
         title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Docs" },
-        url: "/docs",
+        url: ROUTES.DOCS.INDEX,
       },
       {
         contentType: LESSON_ATTACHMENT.FILE_TYPES.zip,
@@ -221,7 +223,7 @@ describe("getCourseEditor", () => {
     expect(editor.chapters[1]?.lessons[0]).toMatchObject({
       attachments: [
         { fileName: "starter.zip", id: fileId, kind: LESSON_ATTACHMENT.KIND.FILE, lessonId: LESSON_IDS.PAID, position: 1, sizeBytes: 2048 },
-        { kind: LESSON_ATTACHMENT.KIND.LINK, position: 2, title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Docs" }, url: "/docs" },
+        { kind: LESSON_ATTACHMENT.KIND.LINK, position: 2, title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Docs" }, url: ROUTES.DOCS.INDEX },
       ],
       description,
       keyMoments,
@@ -404,6 +406,17 @@ describe("moveCourse", () => {
     await executeMutation({ options: moveCourseMutation, variables: { courseId: IDS.TUTORIAL, offset: -1 } })
 
     await expect(courseOrder()).resolves.toStrictEqual([IDS.TUTORIAL, IDS.COURSE])
+  })
+
+  it("keeps the day every course was last updated, the moved one's too", async () => {
+    signInAs({ id: USERS.VISITOR, role: AUTH.ROLE.ADMIN })
+    const updatedAt = new Date("2026-11-01T12:00:00Z")
+    await db.update(course).set({ updatedAt })
+
+    await executeMutation({ options: moveCourseMutation, variables: { courseId: IDS.TUTORIAL, offset: -2 } })
+
+    await expect(courseOrder()).resolves.toStrictEqual([IDS.TUTORIAL, IDS.DRAFT_COURSE, IDS.COURSE])
+    await expect(db.selectDistinct({ updatedAt: course.updatedAt }).from(course)).resolves.toStrictEqual([{ updatedAt }])
   })
 
   it("rejects a missing course and an offset that is not a whole number", async () => {

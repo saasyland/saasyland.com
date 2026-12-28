@@ -26,6 +26,8 @@ import { deleteLessonMutation } from "~/src/modules/lesson/use-cases/delete-less
 import { executeMutation } from "~/src/lib/testing/lib/query"
 import { signInAs } from "~/src/lib/testing/lib/session"
 
+import { ROUTES } from "~/src/routes"
+
 const MISSING_ID = "01960000-0000-7000-8000-00000000dead"
 const TITLE = { [I18N.SUPPORTED_LOCALE.EN_US]: "Slides", [I18N.SUPPORTED_LOCALE.PL_PL]: "Slajdy" }
 const PDF = "%PDF-1.7"
@@ -167,11 +169,14 @@ describe("updateLessonAttachment", () => {
     })
     await executeMutation({
       options: updateLessonAttachmentMutation,
-      variables: { attachmentId: link.id, title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Guide" }, url: "/docs" },
+      variables: { attachmentId: link.id, title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Guide" }, url: ROUTES.DOCS.INDEX },
     })
 
     await expect(attachmentRow(file.id)).resolves.toMatchObject({ title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Deck" }, url: null })
-    await expect(attachmentRow(link.id)).resolves.toMatchObject({ title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Guide" }, url: "/docs" })
+    await expect(attachmentRow(link.id)).resolves.toMatchObject({
+      title: { [I18N.SUPPORTED_LOCALE.EN_US]: "Guide" },
+      url: ROUTES.DOCS.INDEX,
+    })
   })
 
   it("refuses an address for a file and reports a missing attachment", async () => {
@@ -179,7 +184,10 @@ describe("updateLessonAttachment", () => {
     const file = await upload({ lessonId: LESSON_IDS.PAID })
 
     await expect(
-      executeMutation({ options: updateLessonAttachmentMutation, variables: { attachmentId: file.id, title: TITLE, url: "/docs" } }),
+      executeMutation({
+        options: updateLessonAttachmentMutation,
+        variables: { attachmentId: file.id, title: TITLE, url: ROUTES.DOCS.INDEX },
+      }),
     ).rejects.toThrow(ERROR_CODES.NOT_FOUND)
     await expect(
       executeMutation({ options: updateLessonAttachmentMutation, variables: { attachmentId: MISSING_ID, title: TITLE } }),

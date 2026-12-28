@@ -21,6 +21,7 @@ import { CourseShowcase } from "~/src/presentation/components/custom/landing-pag
 import facts from "~/messages/en-US/components.custom.course-facts.json"
 import meta from "~/messages/en-US/components.custom.lesson-meta.json"
 import copy from "~/messages/en-US/pages.landing.studio.masterclass.json"
+import { ROUTES } from "~/src/routes"
 
 type ShowcaseCourse = Course["showcase"][number]
 
@@ -217,7 +218,7 @@ describe("course showcase data", () => {
 
     expect(screen.getByRole("heading", { level: 3, name: copy.title })).toBeVisible()
     expect(screen.getByText(copy.body)).toBeVisible()
-    expect(screen.getByRole("link", { name: copy.browse })).toHaveAttribute("href", "/courses")
+    expect(screen.getByRole("link", { name: copy.browse })).toHaveAttribute("href", ROUTES.COURSES.INDEX)
     expect(screen.getByRole("article")).toHaveAttribute("aria-busy", "false")
     expect(container.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(COURSE.SHOWCASE.COURSES * SKELETONS_PER_COURSE)
     expect(container.querySelector('[aria-hidden="true"].invisible')).toBeNull()
@@ -348,7 +349,7 @@ describe("course showcase counts and placeholders", () => {
     expectOnly(screen.getByText(copy.empty))
 
     expect(screen.queryByRole("list")).not.toBeInTheDocument()
-    expect(screen.getByRole("link", { name: copy.browse })).toHaveAttribute("href", "/courses")
+    expect(screen.getByRole("link", { name: copy.browse })).toHaveAttribute("href", ROUTES.COURSES.INDEX)
   })
 
   it.each([1, 2, 5])("fits %i courses with no placeholder left below them", async (count) => {
@@ -370,7 +371,7 @@ describe("course showcase counts and placeholders", () => {
 
     expectOnly(screen.getByText(copy.error))
 
-    expect(screen.getByRole("link", { name: copy.browse })).toHaveAttribute("href", "/courses")
+    expect(screen.getByRole("link", { name: copy.browse })).toHaveAttribute("href", ROUTES.COURSES.INDEX)
   })
 })
 

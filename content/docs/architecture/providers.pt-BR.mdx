@@ -32,7 +32,7 @@ const RootComponent = () => (
 
 - **TranslationsProvider** fica no `<body>` do shell, então toda tela é traduzida, inclusive os componentes padrão de erro e de página não encontrada e os esqueletos das rotas. Ele lê das rotas correspondentes duas coisas que dependem da página:
   - **As mensagens.** `pageNamespaces` lista os namespaces raiz e os que cada rota correspondente declara em `staticData`, e `useNamespaceMessages` os pega do cache de queries e monta uma única árvore de mensagens. O seu `combine` é declarado fora do hook, então uma renderização com os mesmos namespaces mantém a árvore em vez de montá-la de novo.
-  - **O fuso horário** do usuário com sessão iniciada, a partir do contexto da rota. Os guards de `/app`, `/admin` e `/auth` carregam a sessão e retornam `timeZone` de `beforeLoad`; todas as outras páginas formatam em `UTC`.
+  - **O fuso horário** do usuário com sessão iniciada, a partir do contexto da rota. Os guards de `/app`, `/admin` e `/auth/two-factor-setup` carregam a sessão e retornam `timeZone` de `beforeLoad`; todas as outras páginas formatam em `UTC`.
 
   Os dois vêm de um `select` em `useMatches`, então o provider só renderiza de novo quando mudam os namespaces da página ou o fuso horário dela, e não a cada mudança das rotas correspondentes.
 

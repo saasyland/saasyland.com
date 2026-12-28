@@ -20,7 +20,7 @@ Gehört die Seite zu einem Feature, das ein Projekt weglassen kann, trage ihre D
 
 ## 2. Nachrichten schreiben
 
-Lege `messages/<locale>/pages.legal.terms.json` in jeder Sprache an. `metadata` ist Pflicht, weil der Loader daraus den Dokumentkopf liest:
+Lege `messages/<locale>/pages.legal.terms.json` in jeder Sprache an. `metadata` ist Pflicht, weil `pageHead` daraus den Dokumentkopf liest:
 
 ```json title="messages/en-US/pages.legal.terms.json"
   "metadata": {
@@ -35,7 +35,7 @@ Lege `messages/<locale>/pages.legal.terms.json` in jeder Sprache an. `metadata` 
 
 ## 3. Routendatei anlegen
 
-Lege `src/routes/_site._marketing.terms.tsx` an. Die Namen, die mit einem Unterstrich beginnen, sind die Layouts und stehen nicht in der Adresse. Die Route enthält die Seitenkomponente, ihren `staticData`, den Loader, `head` und `pendingComponent`:
+Lege `src/routes/_site._marketing.terms.tsx` an. Die Namen, die mit einem Unterstrich beginnen, sind die Layouts und stehen nicht in der Adresse. Die Route enthält die Seitenkomponente, ihren `staticData`, `head` und `pendingComponent`:
 
 ```tsx title="src/routes/_site._marketing.terms.tsx"
 export const Route = createFileRoute("/_site/_marketing/terms")({
@@ -47,8 +47,8 @@ export const Route = createFileRoute("/_site/_marketing/terms")({
 })
 ```
 
-- `pageHead` baut aus `metadata` des Loaders den Titel, die Beschreibung, die kanonische Adresse und die Links zu den anderen Sprachen.
-- `TermsPage` rendert `ContentPage` mit `title` und `lead` der Seite, damit der Titel auf jeder Inhaltsseite an derselben Stelle steht, und übergibt `buildWebPageStructuredData` an `StructuredData`.
+- `pageHead` baut aus den `metadata` der Nachrichten der Seite den Titel, die Beschreibung, die kanonische Adresse und die Links zu den anderen Sprachen.
+- `TermsPage` rendert `LegalPage` mit `title`, `lead` und den Abschnitten der Seite. `LegalPage` rendert `ContentPage`, damit der Titel auf jeder Inhaltsseite an derselben Stelle steht, sowie `WebPageStructuredData`, das die strukturierten Daten der Seite schreibt.
 - `LegalPending` ist das Skeleton, das die Seite nachbildet ([Skeletons](/docs/conventions/routes#skeletons)).
 
 ## 4. Seite verlinken

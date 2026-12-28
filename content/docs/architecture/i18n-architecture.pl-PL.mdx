@@ -46,10 +46,10 @@ Komponent formatuje każdą datę, kwotę, liczbę i listę przez `const format 
 
 ## Linki
 
-Linki routera nie wymagają obsługi języka: `<Link to={ROUTES.AUTH.SIGN_IN}>` dostaje prefiks z `rewrite` routera. Surowy adres URL w bieżącym języku, taki jak `callbackURL` w Better Auth, również pochodzi z routera, który tak samo przepisuje adres i serializuje parametry adresu URL (`useAuthRedirect` w `src/hooks/auth/use-auth-redirect.ts`):
+Linki routera nie wymagają obsługi języka: `<Link to={ROUTES.AUTH.SIGN_IN}>` dostaje prefiks z `rewrite` routera. Surowy adres URL w bieżącym języku, taki jak `callbackURL` w Better Auth, również pochodzi z routera, który tak samo przepisuje adres i serializuje parametry adresu URL (`useSocialSignIn` w `src/hooks/auth/use-social-sign-in.ts`):
 
-```ts title="src/hooks/auth/use-auth-redirect.ts"
-router.buildLocation({ search: { redirect }, to: page }).publicHref
+```ts title="src/hooks/auth/use-social-sign-in.ts"
+callbackURL: router.buildLocation({ search: { ...search }, to: ROUTES.AUTH.CALLBACK }).publicHref,
 ```
 
 `localizePathname({ locale, pathname })` buduje adres URL w wybranym języku: linki przełącznika języka i linki w e-mailach, które serwer buduje bez routera. `localizeHref({ href, locale })` robi to samo dla linku, który może mieć parametry zapytania lub fragment, i zostawia je za zlokalizowaną ścieżką; używają go linki w MDX i linki React Aria.

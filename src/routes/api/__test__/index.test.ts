@@ -6,6 +6,8 @@ import { HTTP } from "~/src/modules/_core/constants/http"
 
 import { Route as ApiRoute } from "~/src/routes/api/index"
 
+import { ROUTES } from "~/src/routes"
+
 describe("the root of the API", () => {
   it("reports the Worker runtime through the API root", async () => {
     const handlers = ApiRoute.options.server?.handlers
@@ -19,7 +21,7 @@ describe("the root of the API", () => {
       },
 
       params: {},
-      pathname: "/api",
+      pathname: ROUTES.API.INDEX,
       request: new Request("https://example.com/api/"),
     })
     assert(response instanceof Response)

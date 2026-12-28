@@ -38,7 +38,7 @@ Better Auth（`src/integrations/better-auth/auth.server.ts`）は、ユーザー
 
 `SignUpForm` は、<RepositoryFact name="nameMaxLength" /> 文字以内の名前、メールアドレス、1 つのパスワードを入力させます。目のボタンで入力した内容を確認できるため確認用の入力欄はなく、パスワード欄にはプレースホルダーがありません。`PasswordRequirements` は訪問者の入力に合わせて長さのルールにチェックを付け、続行したときに漏洩チェックが行われることを伝えます。メール欄を離れると、`EmailSuggestion` がドメインのつづりを誤ったアドレスに対して正しいと思われるアドレスを提案し（`src/lib/forms/email-suggestion.ts` の `suggestEmail`、`src/modules/_core/constants/email-domains.ts` の `EMAIL_DOMAINS` に基づきます）、提案を押すと欄に入力されます。アドレスにすでにアカウントがあるかどうかにかかわらず、新規登録はすべて受信トレイの確認を促すトーストとともに `/auth/verify-email` へ移動します。
 
-認証ページでリクエストが拒否されると（パスワードの誤り、使用済みの再設定リンク、二段階認証コードの誤り、試行回数の超過など）、`auth.errors` のメッセージがページのボタンの上にある destructive バリアントの `Alert` 1 つ（`custom/auth/auth-error.tsx` の `AuthError`）に表示され、次の試行で消えます。成功のメッセージは引き続きトーストで表示します。
+認証ページでフォームが拒否されると（パスワードや二段階認証コードの誤り、試行回数の超過など）、`auth.errors` のメッセージがページのボタンの上にある destructive バリアントの `Alert` 1 つ（`custom/auth/auth-error.tsx` の `AuthError`）に表示され、次の試行で消えます。使用済みまたは期限切れの再設定リンクでは、新しいリンクを要求するボタンを添えて同じアラートを表示します。プロバイダーのボタン、再送したリンク、招待フォームの結果はトーストで表示し、成功はすべてトーストで表示します。
 
 メールアドレスを受け取るすべてのフォームと Better Auth のエンドポイントは、最大 <RepositoryFact name="emailMaxLength" /> 文字（`auth.constants.ts` の `AUTH.LIMITS.emailMaxLength`）を受け付けます。これは RFC 5321 でメールサーバーが配送できる最長のアドレスです。
 
@@ -65,13 +65,13 @@ Better Auth（`src/integrations/better-auth/auth.server.ts`）は、ユーザー
 1. `SignInForm` が、Better Auth クライアントの `signIn.email` を呼び出します。
 2. 拒否されたときのメッセージは、次の試行まで短いアラートとしてボタンの上に表示されたままになります。メールアドレスまたはパスワードが違う場合は、パスワード欄のラベルの横にある **パスワードをお忘れですか？** が強調されます。このリンクは、入力したアドレスと `redirect` を付けて `/auth/forgot-password` を開きます。アドレスが未確認のアカウントには `EMAIL_NOT_VERIFIED` が返されます。Better Auth はサインインページのロケールとその `redirect` で新しい認証リンクを送信し（`sendOnSignIn`）、フォームはメールアドレス、`redirect`、`unverified` を付けて `/auth/verify-email` を開きます。
 3. 二段階認証が有効なアカウントは `twoFactorRedirect` を受け取り、`SignInForm` が `redirect` を保持したまま `/auth/two-factor` を開きます。
-4. 成功すると、`useAuthRedirect` の `finishSignIn` がクエリキャッシュから前のユーザーのデータを削除し、ルーターのキャッシュをクリアして `/auth/callback` に遷移し、そこから `redirect`、またはロールに応じたワークスペースへ進みます。
+4. 成功すると、`useFinishSignIn` の `finishSignIn` がクエリキャッシュから前のユーザーのデータを削除し、ルーターのキャッシュをクリアして `/auth/callback` に遷移し、そこから `redirect`、またはロールに応じたワークスペースへ進みます。
 
 Better Auth がリダイレクトで報告するエラーは、`/auth/sign-in` の `?error=` として届き、`auth.errors` のメッセージで表示されます。
 
 ## サインアップとメール認証
 
-1. `SignUpForm` は `authZodSchemas.signUp` で検証し、`signUpWithPasswordMutation` を呼び出します。これは `auth.api.signUpEmail` を呼び出す、レート制限付きのサーバー関数です。
+1. `SignUpForm` は `accountZodSchemas.signUpWithPassword` で検証し、`signUpWithPasswordMutation` を呼び出します。これは `auth.api.signUpEmail` を呼び出す、レート制限付きのサーバー関数です。
 2. Better Auth がユーザーを作成し、フォームの `callbackURL`（`redirect` 付きのローカライズされた `/auth/callback`）を渡して `sendVerifyEmail` を呼び出します。メールのリンク先は、このサイトの `/auth/verify-email` で、コールバックのロケールとその `redirect`、さらに `token` が付きます。未認証のアドレスで再度サインアップすると、開いたときにだけ新しい名前とパスワードを設定するリンクが送信され（`restartUnconfirmedSignUp`）、認証済みのアドレスでは既存アカウントのメールが送信されます。1 つのアドレスに送られる認証メールは 1 時間あたり最大 <RepositoryFact name="recipientEmailsPerHour" /> 通で、それ以降のリクエストでは何も送信されません。
 3. どの登録にもセッションは作られません。フォームは `redirect` を付けて `/auth/verify-email?email=…` へ進みます。アドレスが新しいか、認証済みか、未認証かにかかわらず、同じ画面です。訪問者がサインアウトしたままそこで待っている間、ページは <RepositoryFact name="verificationPollSeconds" unit="second" /> ごとにセッションを確認し、別のタブで開いたリンクがブラウザーをサインインさせると自動的に先へ進みます。
 4. リンクを開くと、ルートの `beforeLoad` がトークンを `/api/auth/verify-email` に渡します。Better Auth はトークンを検証してユーザーをサインインさせ、`/auth/verify-email?verified=true` に戻します。そこから `redirect` へ進みます。リンクが無効または期限切れの場合は `error` 付きで戻り、ページはリンクに含まれていたアドレスへの新しいリンクの送信を提案します。
@@ -118,13 +118,9 @@ Better Auth がリダイレクトで報告するエラーは、`/auth/sign-in` �
 - サインイン済みの訪問者のセッションが終了すると、`requireSignedIn` が `error=SESSION_EXPIRED` を付け、サインインページは **セッションが終了しました** と表示し、`redirect` のページを顧客メニューまたは管理メニューでの名前で示します。
 - `/auth/callback` は `redirect` へ進み、それがなければロールに応じたワークスペースへ進みます。サインイン済みの訪問者がサインインやサインアップを開いた場合も同じです。
 
-認証コンポーネントは、`src/hooks/auth/use-auth-redirect.ts` の `useAuthRedirect` からこれを取得します。
+このパラメーターを引き継ぐ場所は 1 か所だけです。`src/routes/auth.tsx` が `search: { middlewares: [retainSearchParams(["redirect"])] }` を宣言しているため、`/auth` 配下のページへのリンク、ナビゲーション、`router.buildLocation` はすべて現在のアドレスの `redirect` を引き継ぎます。ただし `/auth/invite` は `token` だけを保持します。これらのページ間のリンクで改めて渡す必要はなく、`SignUpIntro` のように `redirect` に応じた内容を表示するコンポーネントは `useSearch` で読み取ります。`/auth/invite` の OAuth ボタンが招待のアドレスを指定するように、自分の `redirect` を指定したリンクはその値を使います。指定しないリンクではキー自体を省きます。`{ redirect: undefined }` と書くとパラメーターが消えるためです。
 
-| メンバー                 | 用途                                                                                                                                                                                       |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `redirect`               | サインイン後に移動するページ。リンクや認証ページ間のナビゲーションに使います。`/auth/invite` の OAuth ボタンが指定する `returnsToPage` を使うと、表示中のページのアドレスになります        |
-| `hrefWithRedirect(page)` | `redirect` を保持した、`/auth/callback`、`/auth/sign-in`、`/auth/reset-password` へのローカライズされた URL。Better Auth に `callbackURL`、`errorCallbackURL`、`redirectTo` として渡します |
-| `finishSignIn()`         | サインインまたは二段階認証の確認の後、クエリキャッシュから前のユーザーのデータを削除し、ルーターのキャッシュをクリアして `/auth/callback` へ進みます                                       |
+サインインまたは二段階認証の確認の後、`src/hooks/auth/use-finish-sign-in.ts` の `useFinishSignIn` が、クエリキャッシュから前のユーザーのデータを削除し、ルーターのキャッシュをクリアして `/auth/callback` へ進みます。
 
 ## サインアウト
 

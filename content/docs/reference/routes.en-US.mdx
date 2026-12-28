@@ -33,9 +33,9 @@ These pages sit in the `_site` layout, which renders the site header. All but th
 | `/robots.txt`                    | `ROBOTS_TXT`                       | none                                                           |
 | `/llms.txt`                      | `LLMS_TXT`                         | none                                                           |
 | `/llms-full.txt`                 | `LLMS_FULL_TXT`                    | none                                                           |
-| `/blog/page/*`                   | none                               | `_site._marketing.blog.page.$page.tsx`                         |
-| `/blog/*`                        | none                               | `_site._marketing.blog.$.tsx`                                  |
-| `/authors/*`                     | `AUTHORS`                          | `_site._marketing.authors.$author.tsx`                         |
+| `/blog/page/$page`               | `BLOG.PAGE`                        | `_site._marketing.blog.page.$page.tsx`                         |
+| `/blog/$`                        | `BLOG.POST`                        | `_site._marketing.blog.$.tsx`                                  |
+| `/authors/$author`               | `AUTHORS.AUTHOR`                   | `_site._marketing.authors.$author.tsx`                         |
 | `/docs`                          | `DOCS.INDEX`                       | `_site.docs.tsx`, `_site.docs.index.tsx`                       |
 | `/docs/cli`                      | `DOCS.CLI`                         | `_site.docs.$.tsx`                                             |
 | `/docs/features/analytics`       | `DOCS.FEATURES.ANALYTICS`          | `_site.docs.$.tsx`                                             |
@@ -48,7 +48,7 @@ These pages sit in the `_site` layout, which renders the site header. All but th
 | `/docs/project/roadmap`          | `DOCS.PROJECT.ROADMAP`             | `_site.docs.$.tsx`                                             |
 | `/docs/project/security-policy`  | `DOCS.PROJECT.SECURITY_POLICY`     | `_site.docs.$.tsx`                                             |
 | `/docs/testing/coverage`         | `DOCS.TESTING.COVERAGE`            | `_site.docs.$.tsx`                                             |
-| `/docs/*`                        | none                               | `_site.docs.$.tsx`                                             |
+| `/docs/$`                        | `DOCS.PAGE`                        | `_site.docs.$.tsx`                                             |
 | `/*`                             | none                               | `_site._marketing.$.tsx`                                       |
 
 `/*` is every path no other route matches: `_site._marketing.$.tsx` throws `notFound()`, so the server answers 404 with the not-found page, rendered on each request (see [Not-found page](/docs/features/landing-page#not-found-page)).
@@ -63,28 +63,28 @@ These pages sit in the `_site` layout, which renders the site header. All but th
 
 The `/courses` layout (`_site._marketing.courses.tsx`) sits in the `_site` and `_marketing` layouts like the blog and has no guard: the server checks each lesson's access level (see [Courses](/docs/features/courses)). These pages read D1 on every request and are not prerendered. The server route `sitemap-courses[.]xml.ts` answers `/sitemap-courses.xml` from D1 (see [Course sitemap](/docs/features/seo#course-sitemap)).
 
-| Path                         | Constant           | Route file                                                           |
-| ---------------------------- | ------------------ | -------------------------------------------------------------------- |
-| `/courses`                   | `COURSES`          | `_site._marketing.courses.tsx`, `_site._marketing.courses.index.tsx` |
-| `/courses/<course>`          | none               | `_site._marketing.courses.$course.index.tsx`                         |
-| `/courses/<course>/<lesson>` | none               | `_site._marketing.courses.$course.$lesson.tsx`                       |
-| `/sitemap-courses.xml`       | `SITEMAPS.COURSES` | none                                                                 |
+| Path                       | Constant           | Route file                                                           |
+| -------------------------- | ------------------ | -------------------------------------------------------------------- |
+| `/courses`                 | `COURSES.INDEX`    | `_site._marketing.courses.tsx`, `_site._marketing.courses.index.tsx` |
+| `/courses/$course`         | `COURSES.COURSE`   | `_site._marketing.courses.$course.index.tsx`                         |
+| `/courses/$course/$lesson` | `COURSES.LESSON`   | `_site._marketing.courses.$course.$lesson.tsx`                       |
+| `/sitemap-courses.xml`     | `SITEMAPS.COURSES` | none                                                                 |
 
 ## Authentication
 
 The `/auth` layout (`auth.tsx`) has no guard; individual pages do.
 
-| Path                     | Constant                | Route file                  | Guard                                                      |
-| ------------------------ | ----------------------- | --------------------------- | ---------------------------------------------------------- |
-| `/auth/sign-in`          | `AUTH.SIGN_IN`          | `auth.sign-in.tsx`          | `redirectIfSignedIn`                                       |
-| `/auth/sign-up`          | `AUTH.SIGN_UP`          | `auth.sign-up.tsx`          | `redirectIfSignedIn`                                       |
-| `/auth/forgot-password`  | `AUTH.FORGOT_PASSWORD`  | `auth.forgot-password.tsx`  | none                                                       |
-| `/auth/reset-password`   | `AUTH.RESET_PASSWORD`   | `auth.reset-password.tsx`   | none                                                       |
-| `/auth/two-factor`       | `AUTH.TWO_FACTOR`       | `auth.two-factor.tsx`       | none                                                       |
-| `/auth/two-factor-setup` | `AUTH.TWO_FACTOR_SETUP` | `auth.two-factor-setup.tsx` | `requireStaffTwoFactorSetup`                               |
-| `/auth/verify-email`     | `AUTH.VERIFY_EMAIL`     | `auth.verify-email.tsx`     | Redirects a `token` to Better Auth's verification endpoint |
-| `/auth/invite`           | `AUTH.INVITE`           | `auth.invite.tsx`           | none                                                       |
-| `/auth/callback`         | `AUTH.CALLBACK`         | `auth.callback.tsx`         | `redirectAfterAuth`                                        |
+| Path                     | Constant                | Route file                  | Guard                                                                                 |
+| ------------------------ | ----------------------- | --------------------------- | ------------------------------------------------------------------------------------- |
+| `/auth/sign-in`          | `AUTH.SIGN_IN`          | `auth.sign-in.tsx`          | `redirectIfSignedIn`                                                                  |
+| `/auth/sign-up`          | `AUTH.SIGN_UP`          | `auth.sign-up.tsx`          | `redirectIfSignedIn`                                                                  |
+| `/auth/forgot-password`  | `AUTH.FORGOT_PASSWORD`  | `auth.forgot-password.tsx`  | none                                                                                  |
+| `/auth/reset-password`   | `AUTH.RESET_PASSWORD`   | `auth.reset-password.tsx`   | none                                                                                  |
+| `/auth/two-factor`       | `AUTH.TWO_FACTOR`       | `auth.two-factor.tsx`       | none                                                                                  |
+| `/auth/two-factor-setup` | `AUTH.TWO_FACTOR_SETUP` | `auth.two-factor-setup.tsx` | `requireStaffTwoFactorSetup`                                                          |
+| `/auth/verify-email`     | `AUTH.VERIFY_EMAIL`     | `auth.verify-email.tsx`     | Redirects a `token` to Better Auth's verification endpoint, then `redirectIfVerified` |
+| `/auth/invite`           | `AUTH.INVITE`           | `auth.invite.tsx`           | none                                                                                  |
+| `/auth/callback`         | `AUTH.CALLBACK`         | `auth.callback.tsx`         | `redirectAfterAuth`                                                                   |
 
 ## Customer app
 
@@ -98,36 +98,36 @@ The `/app` layout (`app.tsx`) uses `requireSignedIn`.
 | `/app/settings`                | `APP.SETTINGS.INDEX`          | `app.settings.tsx`                 |
 | `/app/settings/delete-account` | `APP.SETTINGS.DELETE_ACCOUNT` | `app.settings_.delete-account.tsx` |
 
-`/app/settings` and `/admin/settings` open one section at a time with the `tab` search parameter, whose values are `SETTINGS.TABS` in `src/modules/_core/constants/settings.ts`; Profile, the default, has no parameter, and `business` exists only in `/admin/settings`. See [Account settings](/docs/features/settings).
+`/app/settings` and `/admin/settings` open one section at a time with the `tab` search parameter, whose values are `SETTINGS.TAB` in `src/modules/_core/constants/settings.ts`; Profile, the default, has no parameter, and `business` exists only in `/admin/settings`. See [Account settings](/docs/features/settings).
 
 ## Admin
 
 The `/admin` layout (`admin.tsx`) uses `requireAdmin`, and each admin page that needs its own statement runs `requirePermission` with it in `beforeLoad`.
 
-| Path                                           | Constant                   | Route file                                                                          |
-| ---------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------- |
-| `/admin`                                       | `ADMIN.INDEX`              | `admin.index.tsx`                                                                   |
-| `/admin/analytics`                             | `ADMIN.ANALYTICS`          | `admin.analytics.tsx`                                                               |
-| `/admin/blog`                                  | `ADMIN.BLOG`               | `admin.blog.index.tsx`                                                              |
-| `/admin/blog/<slug>`                           | none                       | `admin.blog.$slug.tsx`                                                              |
-| `/admin/courses`                               | `ADMIN.COURSES.INDEX`      | `admin.courses.tsx` (layout), `admin.courses.index.tsx`                             |
-| `/admin/courses/create`                        | `ADMIN.COURSES.CREATE`     | `admin.courses.create.tsx`                                                          |
-| `/admin/courses/<courseId>`                    | none                       | `admin.courses.$courseId.tsx`                                                       |
-| `/admin/courses/<courseId>/lessons/<lessonId>` | none                       | `admin.courses.$courseId_.lessons.$lessonId.tsx`                                    |
-| `/admin/discounts`                             | `ADMIN.DISCOUNTS`          | `admin.discounts.index.tsx`                                                         |
-| `/admin/newsletter`                            | `ADMIN.NEWSLETTER.INDEX`   | `admin.newsletter.tsx` (layout), `admin.newsletter.index.tsx`                       |
-| `/admin/newsletter/compose`                    | `ADMIN.NEWSLETTER.COMPOSE` | `admin.newsletter_.compose.tsx`                                                     |
-| `/admin/newsletter/issues`                     | `ADMIN.NEWSLETTER.ISSUES`  | `admin.newsletter.issues.tsx`                                                       |
-| `/admin/orders`                                | `ADMIN.ORDERS`             | `admin.orders.index.tsx`                                                            |
-| `/admin/orders/<orderId>`                      | none                       | `admin.orders.$orderId.tsx`                                                         |
-| `/admin/products`                              | `ADMIN.PRODUCTS`           | `admin.products.index.tsx`                                                          |
-| `/admin/settings`                              | `ADMIN.SETTINGS`           | `admin.settings.tsx`                                                                |
-| `/admin/users`                                 | `ADMIN.USERS.INDEX`        | `admin.users.tsx` (layout), `admin.users.index.tsx` redirects to `/admin/users/all` |
-| `/admin/users/all`                             | `ADMIN.USERS.ALL`          | `admin.users.all.tsx`                                                               |
-| `/admin/users/audit-log`                       | `ADMIN.USERS.AUDIT_LOG`    | `admin.users.audit-log.tsx`                                                         |
-| `/admin/users/customers`                       | `ADMIN.USERS.CUSTOMERS`    | `admin.users.customers.tsx`                                                         |
-| `/admin/users/invitations`                     | `ADMIN.USERS.INVITATIONS`  | `admin.users.invitations.tsx`                                                       |
-| `/admin/users/<userId>`                        | none                       | `admin.users.$userId.tsx`                                                           |
+| Path                                         | Constant                   | Route file                                                                          |
+| -------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------- |
+| `/admin`                                     | `ADMIN.INDEX`              | `admin.index.tsx`                                                                   |
+| `/admin/analytics`                           | `ADMIN.ANALYTICS`          | `admin.analytics.tsx`                                                               |
+| `/admin/blog`                                | `ADMIN.BLOG.INDEX`         | `admin.blog.index.tsx`                                                              |
+| `/admin/blog/$slug`                          | `ADMIN.BLOG.POST`          | `admin.blog.$slug.tsx`                                                              |
+| `/admin/courses`                             | `ADMIN.COURSES.INDEX`      | `admin.courses.tsx` (layout), `admin.courses.index.tsx`                             |
+| `/admin/courses/create`                      | `ADMIN.COURSES.CREATE`     | `admin.courses.create.tsx`                                                          |
+| `/admin/courses/$courseId`                   | `ADMIN.COURSES.COURSE`     | `admin.courses.$courseId.tsx`                                                       |
+| `/admin/courses/$courseId/lessons/$lessonId` | `ADMIN.COURSES.LESSON`     | `admin.courses.$courseId_.lessons.$lessonId.tsx`                                    |
+| `/admin/discounts`                           | `ADMIN.DISCOUNTS`          | `admin.discounts.index.tsx`                                                         |
+| `/admin/newsletter`                          | `ADMIN.NEWSLETTER.INDEX`   | `admin.newsletter.tsx` (layout), `admin.newsletter.index.tsx`                       |
+| `/admin/newsletter/compose`                  | `ADMIN.NEWSLETTER.COMPOSE` | `admin.newsletter_.compose.tsx`                                                     |
+| `/admin/newsletter/issues`                   | `ADMIN.NEWSLETTER.ISSUES`  | `admin.newsletter.issues.tsx`                                                       |
+| `/admin/orders`                              | `ADMIN.ORDERS.INDEX`       | `admin.orders.index.tsx`                                                            |
+| `/admin/orders/$orderId`                     | `ADMIN.ORDERS.ORDER`       | `admin.orders.$orderId.tsx`                                                         |
+| `/admin/products`                            | `ADMIN.PRODUCTS`           | `admin.products.index.tsx`                                                          |
+| `/admin/settings`                            | `ADMIN.SETTINGS`           | `admin.settings.tsx`                                                                |
+| `/admin/users`                               | `ADMIN.USERS.INDEX`        | `admin.users.tsx` (layout), `admin.users.index.tsx` redirects to `/admin/users/all` |
+| `/admin/users/all`                           | `ADMIN.USERS.ALL`          | `admin.users.all.tsx`                                                               |
+| `/admin/users/audit-log`                     | `ADMIN.USERS.AUDIT_LOG`    | `admin.users.audit-log.tsx`                                                         |
+| `/admin/users/customers`                     | `ADMIN.USERS.CUSTOMERS`    | `admin.users.customers.tsx`                                                         |
+| `/admin/users/invitations`                   | `ADMIN.USERS.INVITATIONS`  | `admin.users.invitations.tsx`                                                       |
+| `/admin/users/$userId`                       | `ADMIN.USERS.USER`         | `admin.users.$userId.tsx`                                                           |
 
 ## API
 
@@ -141,7 +141,7 @@ API paths are never localized.
 
 The CLI licence API's paths come from its contract, `API_BASE_PATH` and `API_ROUTE` in `@saasyland/stack/api`, and `src/routes/api/__test__/cli.v1.test.ts` checks that the router sends each of them to its route file (see [CLI licence API](/docs/features/cli-licence-api)). Every other path under it reaches `api/cli.v1.$.ts`, which answers `invalidRequest` in the contract's JSON.
 
-`ROUTES.API.AUTH` lists the paths of Better Auth's own endpoints and those of its admin and two-factor plugins, relative to `/api/auth`; `auth.server.ts` uses them to limit endpoints or exempt them from rate limiting, and `authZodSchemas.requestBodies` in `auth.zod.ts` to validate the endpoints that set a password, name, email, image or role. `ROUTES.API.AUTH.POLAR` lists the Polar plugin's webhooks, which `auth.server.ts` exempts from rate limiting, and leaves with the Polar feature together with `API.AUTH.CUSTOMER_PORTAL`. `API.AUTH.CUSTOMER_PORTAL` and `API.AUTH.VERIFY_EMAIL` are full paths to Better Auth endpoints, built from `API.AUTH.BASE`. `AUTH.BASE`, `NEWSLETTER.BASE` and `PREVIEW.BASE` have no page of their own; together with `ADMIN.INDEX`, `APP.INDEX`, `API.INDEX` and `COURSES` they mark the sections of the site that are never prerendered (`REQUEST_RENDERED_ROUTES` in `src/routes.ts`, which `isRequestRenderedRoute` reads), and `verify-build.ts` fails a build that prerendered a page under any of them.
+`ROUTES.API.AUTH` lists the paths of Better Auth's own endpoints and those of its admin and two-factor plugins, relative to `/api/auth`; `auth.server.ts` uses them to limit endpoints or exempt them from rate limiting, and `authZodSchemas.requestBodies` in `auth.zod.ts` to validate the endpoints that set a password, name, email, image or role. `ROUTES.API.AUTH.POLAR` lists the Polar plugin's paths, the webhooks, which `auth.server.ts` exempts from rate limiting, and the customer endpoints, which it limits, and leaves with the Polar feature together with `API.AUTH.CUSTOMER_PORTAL`. `API.AUTH.CUSTOMER_PORTAL` and `API.AUTH.VERIFY_EMAIL` are full paths to Better Auth endpoints, built from `API.AUTH.BASE`. `AUTH.BASE`, `NEWSLETTER.BASE` and `PREVIEW.BASE` have no page of their own; together with `ADMIN.INDEX`, `APP.INDEX`, `API.INDEX` and `COURSES.INDEX` they mark the sections of the site that are never prerendered (`REQUEST_RENDERED_ROUTES` in `src/routes.ts`, which `isRequestRenderedRoute` reads), and `verify-build.ts` fails a build that prerendered a page under any of them. `AUTHORS.BASE` has no page either: every author's address starts with it.
 
 ## Media
 

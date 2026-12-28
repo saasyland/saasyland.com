@@ -35,7 +35,7 @@ const rowOf = (title: string): HTMLElement => {
 describe("account summary", () => {
   it("shows the name, the address as verified and a link to Profile", () => {
     const session = createAuthSessionFixture()
-    renderSettings({ session, ui: <AccountSummary to={ROUTES.APP.SETTINGS.INDEX} /> })
+    renderSettings({ session, ui: <AccountSummary /> })
     const holder = rowOf(labels.holder.title)
 
     expect(holder).toHaveAttribute("data-orientation", "responsive")
@@ -46,7 +46,7 @@ describe("account summary", () => {
   })
 
   it("marks an address that is not verified", () => {
-    renderSettings({ session: createAuthSessionFixture({ emailVerified: false }), ui: <AccountSummary to={ROUTES.APP.SETTINGS.INDEX} /> })
+    renderSettings({ session: createAuthSessionFixture({ emailVerified: false }), ui: <AccountSummary /> })
 
     expect(within(rowOf(labels.holder.title)).getByText(authSecurityMessages.email.unverified)).toBeVisible()
   })
@@ -55,7 +55,7 @@ describe("account summary", () => {
     renderSettings({
       path: ROUTES.ADMIN.SETTINGS,
       session: createAuthSessionFixture({ role: AUTH.ROLE.ADMIN, twoFactorEnabled: false }),
-      ui: <AccountSummary to={ROUTES.ADMIN.SETTINGS} />,
+      ui: <AccountSummary />,
     })
     const role = rowOf(labels.role.title)
     const permissions = rowOf(labels.permissions.title)
@@ -77,7 +77,7 @@ describe("account summary", () => {
   it("lists only what an editor's role grants", () => {
     renderSettings({
       session: createAuthSessionFixture({ role: AUTH.ROLE.EDITOR, twoFactorEnabled: false }),
-      ui: <AccountSummary to={ROUTES.APP.SETTINGS.INDEX} />,
+      ui: <AccountSummary />,
     })
 
     expect(within(rowOf(labels.role.title)).getByText(labels.roles.editor)).toBeVisible()
@@ -87,7 +87,7 @@ describe("account summary", () => {
   })
 
   it("says a customer's role opens no console permissions", () => {
-    renderSettings({ ui: <AccountSummary to={ROUTES.APP.SETTINGS.INDEX} /> })
+    renderSettings({ ui: <AccountSummary /> })
     const permissions = rowOf(labels.permissions.title)
 
     expect(within(rowOf(labels.role.title)).getByText(labels.roles.customer)).toBeVisible()
@@ -99,7 +99,7 @@ describe("account summary", () => {
     const session = createAuthSessionFixture()
     renderSettings({
       session: { ...session, user: { ...session.user, role: "owner" } },
-      ui: <AccountSummary to={ROUTES.APP.SETTINGS.INDEX} />,
+      ui: <AccountSummary />,
     })
 
     expect(within(rowOf(labels.role.title)).getByText(AUTH.ROLE.CUSTOMER, { selector: "code" })).toBeVisible()
@@ -109,7 +109,7 @@ describe("account summary", () => {
   it("names each connected sign-in method and links to Connected accounts", () => {
     renderSettings({
       accounts: [CREDENTIAL_ACCOUNT, GOOGLE_ACCOUNT, GITHUB_ACCOUNT],
-      ui: <AccountSummary to={ROUTES.APP.SETTINGS.INDEX} />,
+      ui: <AccountSummary />,
     })
     const methods = rowOf(labels.methods.title)
 
@@ -122,7 +122,7 @@ describe("account summary", () => {
 
   it("shows when the account was created, in the date and time format of the site", () => {
     const session = createAuthSessionFixture()
-    renderSettings({ session, ui: <AccountSummary to={ROUTES.APP.SETTINGS.INDEX} /> })
+    renderSettings({ session, ui: <AccountSummary /> })
     const t = createTranslator({
       formats: I18N.FORMATS,
       locale: I18N.SUPPORTED_LOCALE.EN_US,
@@ -135,7 +135,7 @@ describe("account summary", () => {
   })
 
   it("renders nothing once the session is gone", () => {
-    const { container } = renderSettings({ session: null, ui: <AccountSummary to={ROUTES.APP.SETTINGS.INDEX} /> })
+    const { container } = renderSettings({ session: null, ui: <AccountSummary /> })
 
     expect(container).toBeEmptyDOMElement()
   })

@@ -42,7 +42,7 @@ Vite+ が開発サーバーを動かしてサイトをビルドし、Cloudflare 
 
 ランディングページとドキュメントが表示する数値、バージョン、ツールの設定、表は、プラグインが提供するものではありません。`vp dev`、`vp build`、テストが始まる前に、`src/lib/build/generate-repository-facts.ts` が `.source/repository-facts/` に書き出します。[翻訳とコンテンツ](/docs/conventions/translations)と[パフォーマンス](/docs/conventions/performance/entry-script#repository-tables-load-with-the-docs)を参照してください。
 
-`environments.client` では 1 つのチャンクに名前を付けています。`zod` グループが `src/integrations/zod/zod.config.ts` を zod 専用のチャンクに入れるため、どのチャンクがスキーマを作るよりも先に zod が `jitless` で動き、コンテンツセキュリティポリシーの下で `eval` を調べることがありません。[セキュリティとハードニング](/docs/features/security)を参照してください。
+`environments.client` にはチャンクのグループが 2 つあります。`entryChunkOf`（`src/lib/build/entry-chunk.vite.ts`）は、エントリースクリプトが読み込むモジュールのうち、パッケージを何もインポートしない `src/` のモジュールを 1 つのチャンク `shared` にまとめます（[共有の定数は 1 つのファイルで読み込む](/docs/conventions/performance/entry-script#shared-constants-load-in-one-file)）。`zod` グループが `src/integrations/zod/zod.config.ts` を zod 専用のチャンクに入れるため、どのチャンクがスキーマを作るよりも先に zod が `jitless` で動き、コンテンツセキュリティポリシーの下で `eval` を調べることがありません。[セキュリティとハードニング](/docs/features/security)を参照してください。
 
 開発サーバーは <RepositoryFact name="devServerHost" /> で待ち受け、そのポートが使用中の場合は起動に失敗します。`resolve.tsconfigPaths` が `~/` のインポートエイリアスを提供します。同じファイルに `fmt`、`lint`、`staged`、`test` のセクションもあり、`lint` セクションはプラグインを `src/lib/lint/` から、Sonar のルールを `src/integrations/sonarqube/` から読み込みます。[リントとフォーマット](/docs/testing/lint-and-format)と[テスト](/docs/testing/unit-tests)を参照してください。
 

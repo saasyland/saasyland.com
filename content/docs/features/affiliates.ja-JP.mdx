@@ -33,13 +33,13 @@ metaTitle: "Affonso と Polar のアフィリエイトプログラム"
 
 ## 設定
 
-プログラムの開始後も、Worker に `AFFONSO_PROGRAM_ID` が設定されるまで、トラッキングは無効です。この値は公開情報（script タグに含まれます）なので、シークレットではなく通常の変数として扱います。実際の支払いを受け付けるモードにのみ、`cloudflare.config.ts` にあるそのモードの `env` で設定してください。
+プログラムの開始後も、Worker に `AFFONSO_PROGRAM_ID` が設定されるまで、トラッキングは無効です。この値は公開情報（script タグに含まれます）なので、シークレットではなく通常の変数として扱います。実際の支払いを受け付けるモードにのみ設定してください。Affonso のプログラム ID を `WORKERS.AFFONSO_PROGRAM_ID`（`src/integrations/cloudflare-workers/workers.constants.ts`）に記述すると、`cloudflare.config.ts` にあるそのモードの `env` がそれを読み取ります。
 
 ```ts
-AFFONSO_PROGRAM_ID: bindings.text("<program ID from Affonso>"),
+AFFONSO_PROGRAM_ID: bindings.text<string>(WORKERS.AFFONSO_PROGRAM_ID[ENVIRONMENT.NAME.PRODUCTION]),
 ```
 
-SaaSy Land 自身の本番 Worker は `cloudflare.config.ts` でこの値を設定しているため、公開中のサイトでは、プログラムの開始後に紹介がトラッキングされます。development と preview の Worker には設定がなく、`test` はブラウザーテスト用のダミー ID を設定しています。
+SaaSy Land 自身の本番 Worker にはこの値が設定されているため、公開中のサイトでは、プログラムの開始後に紹介がトラッキングされます。development と preview の Worker には設定がなく、`test` はブラウザーテスト用のダミー ID を設定しています。
 
 その後、一度だけ次の作業を行います。
 

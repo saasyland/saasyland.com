@@ -1,6 +1,7 @@
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
 import { e2eZodSchemas } from "~/e2e/e2e.zod"
+import { expectAccessibleInEveryColorScheme } from "~/e2e/fixtures/accessibility"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import localeMessages from "~/messages/en-US/locales.json" with { type: "json" }
 import blogMessages from "~/messages/en-US/pages.admin.blog.json" with { type: "json" }
@@ -19,7 +20,7 @@ test("the admin writes a new post in every language, saves it as a draft on its 
   const branch = `blog/${slug}`
 
   await signInAsAdmin(page)
-  await appPage.open(ROUTES.ADMIN.BLOG)
+  await appPage.open(ROUTES.ADMIN.BLOG.INDEX)
 
   await test.step("create the post under its slug", async () => {
     await page.getByRole("button", { name: newPost.open }).click()
@@ -52,6 +53,7 @@ test("the admin writes a new post in every language, saves it as a draft on its 
     await page.getByRole("button", { name: editor.save }).click()
     await expect(page.getByText(editor.saved)).toBeVisible()
     await expect(page.getByText(editor.status.draftSaved, { exact: true })).toBeVisible()
+    await expectAccessibleInEveryColorScheme(page)
 
     await page.getByRole("button", { exact: true, name: editor.publish }).click()
     const published = editor.published.replace("{number}", String.raw`\d+`)
@@ -82,7 +84,7 @@ test("a post that runs code is refused with the language it is in, and nothing r
   const slug = `e2e-code-${crypto.randomUUID().slice(0, 8)}`
 
   await signInAsAdmin(page)
-  await appPage.open(`${ROUTES.ADMIN.BLOG}/${slug}`)
+  await appPage.open(`${ROUTES.ADMIN.BLOG.INDEX}/${slug}`)
   await page.getByRole("textbox", { exact: true, name: editor.fields.title }).fill("A post with code")
   await page.getByRole("textbox", { exact: true, name: editor.fields.description }).fill("It imports a module.")
   await page.getByRole("radio", { name: editor.markdown.toolbar.source }).click()

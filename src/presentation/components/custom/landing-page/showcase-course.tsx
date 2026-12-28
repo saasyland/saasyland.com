@@ -22,6 +22,8 @@ import { MoreLessons } from "~/src/presentation/components/custom/landing-page/m
 
 import { COURSE_SHOWCASE_CLASSES } from "~/src/presentation/styles/classes/landing-page"
 
+import { ROUTES } from "~/src/routes"
+
 export const ShowcaseCourse = ({ course }: { readonly course: Course["showcase"][number] }): JSX.Element => {
   const t = useTranslations("pages.landing.studio.masterclass")
   const more = course.lessonCount - course.lessons.length
@@ -45,7 +47,7 @@ export const ShowcaseCourse = ({ course }: { readonly course: Course["showcase"]
             <Link
               className={cn(COURSE_SHOWCASE_CLASSES.LINK, "text-foreground hover:text-ring max-md:line-clamp-(--title-lines)")}
               params={{ course: course.slug }}
-              to="/courses/$course"
+              to={ROUTES.COURSES.COURSE}
             >
               {course.title}
             </Link>
@@ -69,7 +71,7 @@ export const ShowcaseCourse = ({ course }: { readonly course: Course["showcase"]
                   "transition-colors duration-200 ease-exp hover:bg-muted/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
                 )}
                 params={{ course: course.slug, lesson: lesson.slug }}
-                to="/courses/$course/$lesson"
+                to={ROUTES.COURSES.LESSON}
               >
                 <span className="flex h-lh items-center justify-center" data-slot="lesson-icon">
                   <LessonIcon lesson={lesson} />

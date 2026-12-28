@@ -12,12 +12,9 @@ import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts
 import { businessProfileQuery } from "~/src/modules/business-profile/use-cases/get-business-profile"
 import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
 
-import { usePermission } from "~/src/hooks/auth/use-permission"
-
 import { onlyDeclaredSearch } from "~/src/lib/http/search-params"
 import { pageHead } from "~/src/lib/seo/page-head"
 
-import { AdminSettingsPending } from "~/src/presentation/components/custom/admin/settings/admin-settings-pending"
 import { BusinessLogoCard } from "~/src/presentation/components/custom/admin/settings/business-logo-card"
 import { BusinessProfileCard } from "~/src/presentation/components/custom/admin/settings/business-profile-card"
 import { PageHeader } from "~/src/presentation/components/custom/page/page-header"
@@ -28,23 +25,18 @@ import { NameCard } from "~/src/presentation/components/custom/settings/name-car
 import { PasswordCard } from "~/src/presentation/components/custom/settings/password-card"
 import { PreferencesCard } from "~/src/presentation/components/custom/settings/preferences-card"
 import { SessionsCard } from "~/src/presentation/components/custom/settings/sessions-card"
+import { SettingsPending } from "~/src/presentation/components/custom/settings/settings-pending"
 import { SettingsSection } from "~/src/presentation/components/custom/settings/settings-section"
 import { SettingsTabs } from "~/src/presentation/components/custom/settings/settings-tabs"
 import { TwoFactorCard } from "~/src/presentation/components/custom/settings/two-factor-card"
 
-import { ROUTES } from "~/src/routes"
-
 const SettingsPage = (): JSX.Element => {
   const t = useTranslations()
-  const can = usePermission()
-  const canManageBusiness = can({ settings: ["manage"] })
-
-  const { tab } = Route.useSearch()
 
   return (
     <div className="flex w-full animate-in flex-col gap-8 pb-8 duration-500 fade-in-50">
       <PageHeader description={t("pages.admin.settings.description")} title={t("pages.admin.settings.title")} />
-      <SettingsTabs selectedKey={tab} to={ROUTES.ADMIN.SETTINGS}>
+      <SettingsTabs>
         <SettingsSection id={SETTINGS.TAB.PROFILE}>
           <NameCard />
           <EmailCard />
@@ -62,14 +54,12 @@ const SettingsPage = (): JSX.Element => {
         <SettingsSection id={SETTINGS.TAB.CONNECTED_ACCOUNTS}>
           <ConnectedAccountsCard />
         </SettingsSection>
-        {canManageBusiness && (
-          <SettingsSection id={SETTINGS.TAB.BUSINESS}>
-            <BusinessLogoCard />
-            <BusinessProfileCard />
-          </SettingsSection>
-        )}
+        <SettingsSection id={SETTINGS.TAB.BUSINESS}>
+          <BusinessLogoCard />
+          <BusinessProfileCard />
+        </SettingsSection>
         <SettingsSection id={SETTINGS.TAB.ACCOUNT}>
-          <AccountSummary to={ROUTES.ADMIN.SETTINGS} />
+          <AccountSummary />
         </SettingsSection>
       </SettingsTabs>
     </div>
@@ -91,6 +81,6 @@ export const Route = createFileRoute("/admin/settings")({
   },
 
   head: pageHead,
-  pendingComponent: AdminSettingsPending,
+  pendingComponent: SettingsPending,
   staticData: { namespace: NAMESPACES.PAGES.ADMIN.SETTINGS },
 })

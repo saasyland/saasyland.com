@@ -13,6 +13,7 @@ import { boxOf } from "~/e2e/fixtures/box"
 import { SERVER_FUNCTIONS, builtServerFunction } from "~/e2e/fixtures/server-functions"
 import type { AuthPage } from "~/e2e/pages/auth-page"
 import { APP_NAVIGATION_WAIT_UNTIL, tabToLinksKey } from "~/e2e/pages/base-page"
+import { ROUTES } from "~/src/routes"
 
 const signIn = async ({ authPage, email }: { readonly authPage: AuthPage; readonly email: User["select"]["email"] }): Promise<void> => {
   await authPage.emailField().fill(email)
@@ -51,7 +52,7 @@ test.describe("courses", () => {
   })
 
   test("a visitor finds the course and watches its free lesson", async ({ appPage, page }) => {
-    await appPage.open("/courses")
+    await appPage.open(ROUTES.COURSES.INDEX)
     await page.getByRole("link", { name: new RegExp(TEST_COURSE.title[I18N.SUPPORTED_LOCALE.EN_US], "u") }).click()
     await expect(page).toHaveURL(`/courses/${TEST_COURSE.slug}`)
     await appPage.waitForAppReady()
@@ -126,7 +127,7 @@ test.describe("courses", () => {
     browserName,
     page,
   }) => {
-    await appPage.open("/courses")
+    await appPage.open(ROUTES.COURSES.INDEX)
     const link = page.getByRole("link", { name: new RegExp(TEST_COURSE.title[I18N.SUPPORTED_LOCALE.EN_US], "u") })
     const card = page.getByRole("listitem").filter({ has: link })
     const glow = card.locator(":scope > [aria-hidden]")
@@ -176,7 +177,7 @@ test.describe("courses", () => {
     await authPage.gotoSignIn()
     await signIn({ authPage, email: TEST_ADMIN.email })
     await authPage.completeTwoFactor()
-    await expect(page).toHaveURL("/admin")
+    await expect(page).toHaveURL(ROUTES.ADMIN.INDEX)
 
     const playlist = signedPlaylist(page)
     await page.goto(testLessonPath(TEST_PAID_LESSON.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })

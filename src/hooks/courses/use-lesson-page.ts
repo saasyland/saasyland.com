@@ -6,12 +6,12 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import { lessonQuery } from "~/src/modules/lesson/use-cases/get-lesson"
 
-const route = getRouteApi("/_site/_marketing/courses/$course/$lesson")
+import { ROUTE_IDS } from "~/src/routes"
+
+const route = getRouteApi(ROUTE_IDS.COURSES.LESSON)
 
 export const useLessonPage = (): Lesson["page"] => {
   const { course, lesson } = route.useParams()
 
-  const { data } = useSuspenseQuery(lessonQuery({ courseSlug: course, lessonSlug: lesson, locale: getCurrentLocale() }))
-
-  return data
+  return useSuspenseQuery(lessonQuery({ courseSlug: course, lessonSlug: lesson, locale: getCurrentLocale() })).data
 }

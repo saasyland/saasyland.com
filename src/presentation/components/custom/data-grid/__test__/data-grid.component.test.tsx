@@ -567,6 +567,24 @@ describe("data grid row order from the keyboard and across pages", () => {
     })
   })
 
+  it("leaves the focus where the user put it when they come back to the page of a row they moved", async () => {
+    const onReorder = vi.fn<NonNullable<Table<Testing["gridRow"]>["options"]["onReorder"]>>().mockResolvedValue(undefined)
+    const user = userEvent.setup()
+    renderGrid({ props: { data: MANY_PEOPLE, onReorder } })
+
+    await user.click(screen.getByRole("button", { name: pagination.last }))
+    handleOf(0).focus()
+    await user.keyboard("{ArrowUp}")
+
+    expect(screen.getByText(matchableText({ message: pagination.page, values: { current: 2, total: 3 } }))).toBeVisible()
+
+    await user.click(screen.getByRole("button", { name: pagination.next }))
+    await user.click(screen.getByRole("button", { name: pagination.previous }))
+
+    expect(screen.getByText(matchableText({ message: pagination.page, values: { current: 2, total: 3 } }))).toBeVisible()
+    expect(screen.getByRole("button", { name: pagination.previous })).toHaveFocus()
+  })
+
   it("turns the handles off while the rows are sorted, filtered or searched", async () => {
     const user = userEvent.setup()
     renderGrid({ props: { ...SEARCH, onReorder: vi.fn<NonNullable<Table<Testing["gridRow"]>["options"]["onReorder"]>>() } })

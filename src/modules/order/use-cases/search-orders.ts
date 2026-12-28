@@ -32,7 +32,7 @@ export const searchOrders = createServerFn({ method: "GET" })
       detail: [id, description].join(ORDER.DETAIL_SEPARATOR),
       id,
       title: name ?? email ?? customerId,
-      to: `${ROUTES.ADMIN.ORDERS}/${id}`,
+      to: `${ROUTES.ADMIN.ORDERS.INDEX}/${id}`,
     }))
   })
 

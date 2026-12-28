@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import { currentCourse } from "~/src/modules/course/__test__/fixtures/current-course"
 import { COURSE } from "~/src/modules/course/course.constants"
 import { courseFormValues } from "~/src/modules/course/course.form"
 import type { Course } from "~/src/modules/course/course.types"
@@ -111,36 +112,18 @@ describe("form values", () => {
   })
 })
 
-const courseOf = (overrides: Partial<Course["currentCourse"]>): Course["currentCourse"] => ({
-  completed: 0,
-  cover: null,
-  createdAt: new Date("2026-10-01T09:00:00.000Z"),
-  icon: COURSE.ICON.BOOK_OPEN,
-  id: "course",
-  kind: COURSE.KIND.COURSE,
-  lastOpenedAt: undefined,
-  lessons: 6,
-  level: COURSE.LEVEL.BEGINNER,
-  locked: 0,
-  next: undefined,
-  slug: "the-walkthrough",
-  summary: "How it works.",
-  title: "The walkthrough",
-  ...overrides,
-})
-
 describe(lastOpenedCourse, () => {
   it("picks the course opened most recently and skips the ones never opened", () => {
-    const older = courseOf({ id: "older", lastOpenedAt: new Date("2026-12-01T09:00:00.000Z") })
-    const latest = courseOf({ id: "latest", lastOpenedAt: new Date("2026-12-11T09:00:00.000Z") })
+    const older = currentCourse({ id: "older", lastOpenedAt: new Date("2026-12-01T09:00:00.000Z") })
+    const latest = currentCourse({ id: "latest", lastOpenedAt: new Date("2026-12-11T09:00:00.000Z") })
 
-    expect(lastOpenedCourse([older, courseOf({ id: "untouched" }), latest])).toStrictEqual({
+    expect(lastOpenedCourse([older, currentCourse({ id: "untouched" }), latest])).toStrictEqual({
       course: latest,
       openedAt: latest.lastOpenedAt,
     })
   })
 
   it("finds none when no course has been opened", () => {
-    expect(lastOpenedCourse([courseOf({})])).toBeUndefined()
+    expect(lastOpenedCourse([currentCourse()])).toBeUndefined()
   })
 })

@@ -94,7 +94,7 @@ const OrdersPage = (): JSX.Element => {
 }
 ```
 
-With `data`, the grid searches, filters, sorts and pages the rows in the browser. With `query`, it sends `{ filters, pageIndex, pageSize, search, sorting }` and the server does all of it.
+With `data`, the grid searches, filters, sorts and pages the rows in the browser. With `query`, it sends `{ filters, pageIndex, pageSize, search, sorting }` and the server does all of it. Either way the grid keeps its search, filters, sorting and page in the address under its `id` ([The view in the address](/docs/ui/data-grid#view)). Every page below `/admin` is ready for that; a route elsewhere declares `tables: searchParamsZodSchemas.tables()` in its `validateSearch`.
 
 ## 3. Read the request on the server
 
@@ -121,7 +121,22 @@ const getOrders = paginationZodSchemas.gridRequest.extend({
 
 `paginationZodSchemas.pagination`, `paginationZodSchemas.searchText`, `paginationZodSchemas.choicesFilter` and `paginationZodSchemas.sorting` come from `src/modules/_core/zod/pagination.ts`, the limits `PAGINATION.SEARCH_MAX_LENGTH`, `PAGINATION.MAX_SORTED_COLUMNS` and `PAGINATION.MAX_FILTER_VALUES` from `src/modules/_core/constants/pagination.ts`, and `fieldsZodSchemas.id`, `fieldsZodSchemas.countryCode`, `fieldsZodSchemas.numberRange` and `fieldsZodSchemas.dateRange` from `src/modules/_core/zod/fields.ts`. The grid uses the same limits, so the search box allows <RepositoryFact name="dataGridSearchMaxLength" /> characters and the grid sorts by up to <RepositoryFact name="dataGridMaxSortedColumns" /> columns. `getOrders` turns each filter into SQL; a range in money compares each order in its own currency with `inMinorUnits`.
 
-Prefetch the first page in the route loader with `context.queryClient.query({ ...getOrdersPageQuery({ pageSize: dataGridPageSize(ORDER_GRID_ID) }), staleTime: "static" })`; the grid's first request parses to the same query key.
+Prefetch the rows the address asks for in the route's loader. `addressRequest` builds the grid's own first request from the address and the stored page size, so both have the same query key for every address the grid writes. `/admin` puts the view in the context, so the loader runs only when the page opens, and the grid loads every later view:
+
+```tsx title="src/routes/admin.orders.index.tsx"
+export const Route = createFileRoute("/admin/orders/")({
+  beforeLoad: requirePermission({ order: ["read"] }),
+  component: OrdersPage,
+
+  loader: async ({ context: { queryClient, tables } }) => {
+    const request = orderZodSchemas.getOrders.safeParse(addressRequest({ id: ORDER_GRID_ID, tables }))
+
+    await Promise.all([
+      request.success && queryClient.query({ ...getOrdersPageQuery(request.data), staleTime: "static" }),
+      queryClient.query({ ...orderFiltersQuery, staleTime: "static" }),
+    ])
+  },
+```
 
 ## 4. Mirror it in the skeleton
 

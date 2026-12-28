@@ -33,7 +33,11 @@ const PostEditorPage = (): JSX.Element => {
   if (data.outcome === READ_OUTCOME.UNCONFIGURED) {
     return (
       <div className="flex w-full flex-col space-y-8">
-        <PageHeader back={{ label: t("back"), link: linkOptions({ to: ROUTES.ADMIN.BLOG }) }} description={postUrl(slug)} title={slug} />
+        <PageHeader
+          back={{ label: t("back"), link: linkOptions({ to: ROUTES.ADMIN.BLOG.INDEX }) }}
+          description={postUrl(slug)}
+          title={slug}
+        />
         <PostEditorUnconfigured />
       </div>
     )

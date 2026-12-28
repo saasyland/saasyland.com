@@ -59,7 +59,7 @@ export const AdminPending = (): JSX.Element => {
         </div>
         <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={ELEMENT_IDS.WORKSPACE_SCROLL_RESTORATION}>
           <div className={WORKSPACE_CONTENT_CLASS}>
-            <PagePending layout="/admin" />
+            <PagePending layout={ROUTES.ADMIN.INDEX} />
           </div>
         </div>
       </div>

@@ -23,7 +23,9 @@ import { Dialog } from "~/src/presentation/components/shadcn/dialog"
 import { CourseTextFields } from "~/src/presentation/components/custom/admin/courses/course-text-fields"
 import { DialogForm } from "~/src/presentation/components/custom/feedback/dialog-form"
 
-const route = getRouteApi("/admin/courses/$courseId")
+import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi(ROUTES.ADMIN.COURSES.COURSE)
 
 export const ChapterDialog = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.chapter")

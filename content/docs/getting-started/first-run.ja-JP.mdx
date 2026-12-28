@@ -16,9 +16,11 @@ bun run start:test
 ```
 
 <RepositoryFact name="localServerOrigin" /> を開き、`e2e/data/accounts.ts`
-がシードするアカウントのいずれかでログインします。どのアカウントもパスワード <RepositoryFact name="testPassword" /> を使います。管理者は
-`/admin` に、顧客は `/app` に移動します。ライセンスを持つアカウント、そのライセンス、ライセンスの元になった支払い済みの注文は
-`e2e/data/licenses.ts` で定義しています。Complete のライセンスでは、サンプルコースのすべての有料レッスンを開けます。
+に名前のあるシード済みアカウントのいずれかでログインします。どのアカウントもパスワード <RepositoryFact name="testPassword" />
+を使います。管理者には 2 つ目の要素も必要です。同じファイルの `TEST_BACKUP_CODES` のいずれか（それぞれ 1
+回だけ使えます）か、`TEST_TWO_FACTOR_SECRET` を登録した認証アプリのコードを使います。管理者は `/admin` に、顧客は `/app`
+に移動します。ライセンスを持つアカウント、そのライセンス、ライセンスの元になった支払い済みの注文は `e2e/data/licenses.ts`
+で定義しています。Complete のライセンスでは、サンプルコースのすべての有料レッスンを開けます。
 
 <RepositoryTable columns={["メールアドレス", "ロール", "ライセンス"]} name="seededAccounts" />
 

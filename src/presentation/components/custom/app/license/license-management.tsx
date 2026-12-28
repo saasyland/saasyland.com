@@ -15,7 +15,9 @@ import { WithdrawalCard } from "~/src/presentation/components/custom/app/license
 
 import { LICENSE_PAGE_GRID_CLASS } from "~/src/presentation/styles/classes/license"
 
-const route = getRouteApi("/app/license")
+import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi(ROUTES.APP.LICENSE)
 
 export const LicenseManagement = (): JSX.Element => {
   const { checkoutId } = route.useSearch()

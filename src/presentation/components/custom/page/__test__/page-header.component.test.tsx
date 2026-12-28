@@ -25,7 +25,7 @@ describe(PageHeader, () => {
       ui: (
         <PageHeader
           actions={<button type="button">Refund</button>}
-          back={{ label: "All orders", link: linkOptions({ to: ROUTES.ADMIN.ORDERS }) }}
+          back={{ label: "All orders", link: linkOptions({ to: ROUTES.ADMIN.ORDERS.INDEX }) }}
           className="mb-4"
           description="Every order of the shop"
           tabs={<nav aria-label="Views" />}
@@ -36,7 +36,7 @@ describe(PageHeader, () => {
       ),
     })
 
-    expect(screen.getByRole("link", { name: "All orders" })).toHaveAttribute("href", ROUTES.ADMIN.ORDERS)
+    expect(screen.getByRole("link", { name: "All orders" })).toHaveAttribute("href", ROUTES.ADMIN.ORDERS.INDEX)
     expect(screen.getByText("Every order of the shop")).toBeVisible()
     expect(screen.getByRole("status")).toHaveTextContent("Paid")
     expect(screen.getByRole("button", { name: "Refund" })).toBeVisible()

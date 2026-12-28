@@ -11,6 +11,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "~/src/presentation/componen
 
 import { TEXT_LINK_CLASS } from "~/src/presentation/styles/classes/links"
 
+import { ROUTES } from "~/src/routes"
+
 export const UserCell = ({
   banned,
   email,
@@ -27,7 +29,7 @@ export const UserCell = ({
       <Link
         className={cn("truncate", TEXT_LINK_CLASS, { "text-muted-foreground line-through": banned })}
         params={{ userId: id }}
-        to="/admin/users/$userId"
+        to={ROUTES.ADMIN.USERS.USER}
       >
         {name}
       </Link>

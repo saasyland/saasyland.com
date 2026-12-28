@@ -47,7 +47,7 @@ Cuando Resend rechaza un lote entero, se libera la reserva, la consola muestra e
 
 ## Darse de baja [#unsubscribing]
 
-Cada correo termina con una línea que explica por qué lo recibe el lector y un enlace a `/newsletter/unsubscribe?token=` en el idioma del suscriptor, construido por `unsubscribeUrl`. También lleva la cabecera `List-Unsubscribe` con esa dirección y `List-Unsubscribe-Post: List-Unsubscribe=One-Click`, para que el cliente de correo pueda ofrecer su propio botón de baja. Ese botón envía un `POST` a la misma dirección, que la propia ruta responde (`server.handlers.POST` en `_site._marketing.newsletter.unsubscribe.tsx`) y que da de baja al momento. Abrir la dirección sigue limitándose a preguntar; nada cambia hasta que el lector pulsa el botón.
+Cada correo termina con una línea que explica por qué lo recibe el lector y un enlace a `/newsletter/unsubscribe?token=` en el idioma del suscriptor, construido por `newsletterUrl`. También lleva la cabecera `List-Unsubscribe` con esa dirección y `List-Unsubscribe-Post: List-Unsubscribe=One-Click`, para que el cliente de correo pueda ofrecer su propio botón de baja. Ese botón envía un `POST` a la misma dirección, que la propia ruta responde (`server.handlers.POST` en `_site._marketing.newsletter.unsubscribe.tsx`) y que da de baja al momento. Abrir la dirección sigue limitándose a preguntar; nada cambia hasta que el lector pulsa el botón.
 
 ## Números [#issues]
 

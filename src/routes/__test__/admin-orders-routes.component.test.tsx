@@ -51,7 +51,7 @@ const ORDER_HEADERS = [
 const renderOrders = (rows: Order["listRow"][]) =>
   renderPage({
     account: { role: AUTH.ROLE.ADMIN, timezone: I18N.DEFAULT_TIMEZONE },
-    path: ROUTES.ADMIN.ORDERS,
+    path: ROUTES.ADMIN.ORDERS.INDEX,
 
     seed: (queryClient) => {
       queryClient.setQueryData(getOrdersPageQuery().queryKey, { rows, total: rows.length })
@@ -204,7 +204,10 @@ describe("orders page filters and export", () => {
 
   it("mirrors the page in its skeleton", () => {
     const page = markupOf(<AdminOrdersPending />)
-    const { container } = renderWithRouter({ router: createTestRouter({ path: ROUTES.ADMIN.ORDERS, routeTree }), ui: <AdminPending /> })
+    const { container } = renderWithRouter({
+      router: createTestRouter({ path: ROUTES.ADMIN.ORDERS.INDEX, routeTree }),
+      ui: <AdminPending />,
+    })
 
     expect(busyMarkup(container)).toBe(page)
   })

@@ -95,7 +95,7 @@ const OrdersPage = (): JSX.Element => {
 }
 ```
 
-Con `data`, la griglia cerca, filtra, ordina e pagina le righe nel browser. Con `query`, invia `{ filters, pageIndex, pageSize, search, sorting }` e il server fa tutto.
+Con `data`, la griglia cerca, filtra, ordina e pagina le righe nel browser. Con `query`, invia `{ filters, pageIndex, pageSize, search, sorting }` e il server fa tutto. In entrambi i casi la griglia tiene ricerca, filtri, ordinamento e pagina nell’indirizzo, sotto il suo `id` ([La vista nell’indirizzo](/docs/ui/data-grid#view)). Ogni pagina sotto `/admin` è già pronta; una route che sta altrove dichiara `tables: searchParamsZodSchemas.tables()` nel suo `validateSearch`.
 
 ## 3. Leggi la richiesta sul server
 
@@ -122,7 +122,22 @@ const getOrders = paginationZodSchemas.gridRequest.extend({
 
 `paginationZodSchemas.pagination`, `paginationZodSchemas.searchText`, `paginationZodSchemas.choicesFilter` e `paginationZodSchemas.sorting` vengono da `src/modules/_core/zod/pagination.ts`, i limiti `PAGINATION.SEARCH_MAX_LENGTH`, `PAGINATION.MAX_SORTED_COLUMNS` e `PAGINATION.MAX_FILTER_VALUES` da `src/modules/_core/constants/pagination.ts`, e `fieldsZodSchemas.id`, `fieldsZodSchemas.countryCode`, `fieldsZodSchemas.numberRange` e `fieldsZodSchemas.dateRange` da `src/modules/_core/zod/fields.ts`. La griglia usa gli stessi limiti, così la casella di ricerca accetta <RepositoryFact name="dataGridSearchMaxLength" /> caratteri e la griglia ordina per al massimo <RepositoryFact name="dataGridMaxSortedColumns" /> colonne. `getOrders` trasforma ogni filtro in SQL; un intervallo di importi confronta ogni ordine nella sua valuta con `inMinorUnits`.
 
-Precarica la prima pagina nel loader della route con `context.queryClient.query({ ...getOrdersPageQuery({ pageSize: dataGridPageSize(ORDER_GRID_ID) }), staleTime: "static" })`; la prima richiesta della griglia si traduce nella stessa chiave di query.
+Precarica nel loader della route le righe chieste dall’indirizzo. `addressRequest` costruisce, dall’indirizzo e dalla dimensione di pagina salvata, la stessa richiesta che la griglia invia per prima, così le due hanno la stessa chiave di query per ogni indirizzo scritto dalla griglia. `/admin` mette la vista nel contesto, così il loader viene eseguito solo all’apertura della pagina e la griglia carica ogni vista successiva:
+
+```tsx title="src/routes/admin.orders.index.tsx"
+export const Route = createFileRoute("/admin/orders/")({
+  beforeLoad: requirePermission({ order: ["read"] }),
+  component: OrdersPage,
+
+  loader: async ({ context: { queryClient, tables } }) => {
+    const request = orderZodSchemas.getOrders.safeParse(addressRequest({ id: ORDER_GRID_ID, tables }))
+
+    await Promise.all([
+      request.success && queryClient.query({ ...getOrdersPageQuery(request.data), staleTime: "static" }),
+      queryClient.query({ ...orderFiltersQuery, staleTime: "static" }),
+    ])
+  },
+```
 
 ## 4. Riproducila nello scheletro
 

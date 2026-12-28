@@ -134,7 +134,7 @@ test.describe("the key after a purchase", () => {
 
       const confirmation = await expectPurchaseConfirmation({ recipient: email, request })
       expect(confirmation).toContain("Get started")
-      expect(confirmation.includes(`${ROUTES.COURSES}"`)).toBe(COURSE_TIERS.has(tier))
+      expect(confirmation.includes(`${ROUTES.COURSES.INDEX}"`)).toBe(COURSE_TIERS.has(tier))
     })
   }
 

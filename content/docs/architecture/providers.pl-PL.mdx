@@ -32,7 +32,7 @@ const RootComponent = () => (
 
 - **TranslationsProvider** znajduje się w `<body>` ramy dokumentu, więc przetłumaczony jest każdy ekran, łącznie z domyślnymi komponentami błędu i nieznalezionej strony oraz szkieletami tras. Z dopasowanych tras odczytuje dwie rzeczy, które zależą od strony:
 - **Komunikaty.** `pageNamespaces` wymienia główne przestrzenie nazw i te, które każda dopasowana trasa deklaruje w `staticData`, a `useNamespaceMessages` bierze je z pamięci podręcznej zapytań i buduje jedno drzewo komunikatów. Jego `combine` jest zadeklarowany poza hookiem, więc render z tymi samymi przestrzeniami nazw zachowuje drzewo, zamiast budować je od nowa.
-- **Strefę czasową** zalogowanego użytkownika, z kontekstu trasy. Guardy `/app`, `/admin` i `/auth` wczytują sesję i zwracają `timeZone` z `beforeLoad`; każda inna strona formatuje w `UTC`.
+- **Strefę czasową** zalogowanego użytkownika, z kontekstu trasy. Guardy `/app`, `/admin` i `/auth/two-factor-setup` wczytują sesję i zwracają `timeZone` z `beforeLoad`; każda inna strona formatuje w `UTC`.
 
 Obie przychodzą przez `select` w `useMatches`, więc provider renderuje się ponownie tylko wtedy, gdy zmieniają się przestrzenie nazw albo strefa czasowa strony, a nie przy każdej zmianie dopasowanych tras.
 

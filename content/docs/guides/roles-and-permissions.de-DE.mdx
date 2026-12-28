@@ -66,7 +66,7 @@ Um Organisationen hinzuzufügen, beginne mit dem Organization-Plugin von Better 
 | Seiten-Guard    | `requirePermission({ course: ["read"] })` im `beforeLoad` einer Admin-Seite verlangt das eigene Statement dieser Seite                                                                                    |
 | Server-Funktion | `authorized({ product: ["update"] })` auf jeder geschützten Operation                                                                                                                                     |
 | Nur angemeldet  | `authorized()` für Operationen auf den eigenen Daten des Aufrufers                                                                                                                                        |
-| Menüs           | `hasPermission({ permission, role })` mit der Rolle aus `usePermission()` (`src/hooks/auth/use-permission.ts`) blendet aus, was die Rolle nicht öffnen oder lesen darf                                    |
+| Menüs           | `can(permission)`, die Funktion, die `usePermission()` (`src/hooks/auth/use-permission.ts`) zurückgibt, blendet aus, was die Rolle nicht öffnen oder lesen darf                                           |
 | Überall sonst   | `hasPermission({ permission, role })` gibt einen booleschen Wert zurück                                                                                                                                   |
 
 Route- und Seiten-Guards entscheiden nur, welche Seiten gerendert werden. Server-Funktionen sind direkt per RPC aufrufbar, daher muss jede ihre eigene Berechtigung prüfen. Einen Button auszublenden ist Darstellung, keine Autorisierung.

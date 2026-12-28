@@ -26,14 +26,15 @@ Better Auth stores users, accounts, sessions and verification tokens in D1 throu
 
 ## Route guards
 
-| Guard                | Used by                          | Behaviour                                                                                    |
-| -------------------- | -------------------------------- | -------------------------------------------------------------------------------------------- |
-| `requireSignedIn`    | `/app`                           | Redirects to sign-in without a session, with the page as `redirect`, and returns the session |
-| `requireAdmin`       | `/admin`                         | Also requires the `admin: ["access"]` permission, otherwise redirects to `/app`              |
-| `requirePermission`  | Each admin page                  | Requires the page's own statement, otherwise redirects to `/admin`                           |
-| `redirectIfSignedIn` | `/auth/sign-in`, `/auth/sign-up` | Sends a signed-in user to `redirect`, or to `/admin` or `/app` by role                       |
-| `redirectAfterAuth`  | `/auth/callback`                 | Requires a session, then redirects to `redirect` or to the workspace for the role            |
-| `redirectIfVerified` | `/auth/verify-email`             | Sends a session with a confirmed address to `redirect`, or to `/admin` or `/app` by role     |
+| Guard                        | Used by                             | Behaviour                                                                                                                                    |
+| ---------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `requireSignedIn`            | `/app`                              | Redirects to sign-in without a session, with the page as `redirect`, and returns the session                                                 |
+| `requireAdmin`               | `/admin`, `/preview/landing`        | Also redirects to `/app` without the `admin: ["access"]` permission, and staff without two-factor authentication to `/auth/two-factor-setup` |
+| `requirePermission`          | Each admin page, `/preview/landing` | Requires the page's own statement, otherwise redirects to `/admin`                                                                           |
+| `requireStaffTwoFactorSetup` | `/auth/two-factor-setup`            | Requires a session, and sends a user who needs no two-factor setup to `redirect`, or to `/admin` or `/app` by role                           |
+| `redirectIfSignedIn`         | `/auth/sign-in`, `/auth/sign-up`    | Sends a signed-in user to `redirect`, or to `/admin` or `/app` by role                                                                       |
+| `redirectAfterAuth`          | `/auth/callback`                    | Requires a session, then redirects to `redirect` or to the workspace for the role                                                            |
+| `redirectIfVerified`         | `/auth/verify-email`                | Sends a session with a confirmed address to `redirect`, or to `/admin` or `/app` by role                                                     |
 
 The guards load the session through the query cache and, when the signed-in user changes, remove every cached query that is not public with `removeUserData` from `auth.session.ts`. [Sessions](/docs/features/sessions#cached-data-and-the-signed-in-account) explains how they know whose data the cache holds.
 

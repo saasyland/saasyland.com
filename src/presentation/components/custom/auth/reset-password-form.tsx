@@ -16,7 +16,6 @@ import { SESSION } from "~/src/modules/session/session.constants"
 import { resetPasswordMutation } from "~/src/modules/verification/use-cases/reset-password"
 import { verificationZodSchemas } from "~/src/modules/verification/verification.zod"
 
-import { useAuthRedirect } from "~/src/hooks/auth/use-auth-redirect"
 import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
@@ -35,7 +34,7 @@ const INVALID_LINK_CODE = "INVALID_TOKEN" satisfies keyof typeof AUTH.ERRORS
 
 const ERRORS_SHOWN_ELSEWHERE = new Set<string>([AUTH.ERRORS.INVALID_TOKEN, AUTH.ERRORS.PASSWORD_COMPROMISED])
 
-const route = getRouteApi("/auth/reset-password")
+const route = getRouteApi(ROUTES.AUTH.RESET_PASSWORD)
 
 export const ResetPasswordForm = (): JSX.Element => {
   const t = useTranslations("pages.auth.reset-password.form")
@@ -44,7 +43,6 @@ export const ResetPasswordForm = (): JSX.Element => {
   const errorMessage = useErrorMessage()
 
   const { token = "" } = route.useSearch()
-  const { redirect } = useAuthRedirect()
 
   const resetPassword = useMutation({
     ...resetPasswordMutation,
@@ -52,7 +50,7 @@ export const ResetPasswordForm = (): JSX.Element => {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: SESSION.QUERY_KEYS.ALL })
       toast.success(t("success"), { position: "top-center" })
-      await router.navigate({ search: { redirect }, to: ROUTES.AUTH.SIGN_IN })
+      await router.navigate({ to: ROUTES.AUTH.SIGN_IN })
     },
   })
 
@@ -66,7 +64,7 @@ export const ResetPasswordForm = (): JSX.Element => {
         {
           onError: (error) => {
             if (error.message === AUTH.ERRORS.INVALID_TOKEN) {
-              void router.navigate({ replace: true, search: { error: INVALID_LINK_CODE, redirect }, to: ROUTES.AUTH.RESET_PASSWORD })
+              void router.navigate({ replace: true, search: { error: INVALID_LINK_CODE }, to: ROUTES.AUTH.RESET_PASSWORD })
 
               return
             }

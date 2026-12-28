@@ -274,7 +274,7 @@ export const noPassThroughProps = defineRule({
     },
     messages: {
       hookValue:
-        "{{name}} is the same anywhere in the tree: the reader's locale, translations, formats, the router or the session. Read it where it is needed, with useLocale, useTranslations, useFormatter, the router's hooks or the session query, instead of passing it down as a prop.",
+        "{{name}} is the same anywhere in the tree: the reader's locale, translations, formats, the router or the session. Read it where it is needed, with getCurrentLocale, useTranslations, useFormat, the router's hooks or the session query, instead of passing it down as a prop.",
       passThrough:
         "{{name}} only passes through to another of the repository's components. Let that component read it from the hook, loader or import that gives it, or render it as children.",
     },

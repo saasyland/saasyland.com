@@ -38,7 +38,7 @@ The `/auth` layout preloads the `auth.*` namespaces and places every auth page o
 
 `SignUpForm` asks for a name of up to <RepositoryFact name="nameMaxLength" /> characters, an email and one password. The eye button shows what was typed, so there is no confirmation field, and the password field has no placeholder. `PasswordRequirements` ticks off the length rule as the visitor types and says that the breach check runs when they continue. Once the email field is left, `EmailSuggestion` offers the likely address for a misspelt domain (`suggestEmail` in `src/lib/forms/email-suggestion.ts`, from `EMAIL_DOMAINS` in `src/modules/_core/constants/email-domains.ts`), and pressing the suggestion fills the field in. Every sign-up moves to `/auth/verify-email` with a toast that points to the inbox, whether or not the address already has an account.
 
-A refused request on any auth page, such as a wrong password, a used reset link, a wrong two-factor code or too many attempts, shows its `auth.errors` message in one destructive `Alert` above the page's button (`AuthError` in `custom/auth/auth-error.tsx`) and clears on the next attempt; success messages stay toasts.
+A refused form on an auth page, after a wrong password, a wrong two-factor code or too many attempts, shows its `auth.errors` message in one destructive `Alert` above the page's button (`AuthError` in `custom/auth/auth-error.tsx`), which clears on the next attempt. A reset link that was used or has expired shows the same alert with a button for a new one. The provider buttons, a link sent again and the invitation form answer with a toast, and so does every success.
 
 Every form and Better Auth endpoint that takes an email address accepts up to <RepositoryFact name="emailMaxLength" /> characters (`AUTH.LIMITS.emailMaxLength` in `auth.constants.ts`), the longest address RFC 5321 lets a mail server deliver.
 
@@ -65,13 +65,13 @@ Above its form, `/auth/sign-up` renders `SignUpIntro` (`custom/auth/sign-up-intr
 1. `SignInForm` calls the Better Auth client's `signIn.email`.
 2. A refusal stays above the button as a short alert until the next attempt. For a wrong email or password, **Forgot password?** beside the password label, which links to `/auth/forgot-password` with the typed address and `redirect`, stands out. An account whose address is not confirmed gets `EMAIL_NOT_VERIFIED`, Better Auth sends a fresh verification link (`sendOnSignIn`) in the sign-in page's locale and with its `redirect`, and the form opens `/auth/verify-email` with the email address, `redirect` and `unverified`.
 3. An account with two-factor authentication receives `twoFactorRedirect`; `SignInForm` opens `/auth/two-factor`, keeping `redirect`.
-4. On success, `finishSignIn` from `useAuthRedirect` removes the previous user's data from the query cache, clears the router cache and navigates to `/auth/callback`, which continues to `redirect` or to the workspace for the role.
+4. On success, `finishSignIn` from `useFinishSignIn` removes the previous user's data from the query cache, clears the router cache and navigates to `/auth/callback`, which continues to `redirect` or to the workspace for the role.
 
 Errors that Better Auth reports by redirect arrive as `?error=` on `/auth/sign-in` and are shown from `auth.errors`.
 
 ## Sign-up and email verification
 
-1. `SignUpForm` validates `authZodSchemas.signUp` and calls `signUpWithPasswordMutation`, a rate-limited server function that calls `auth.api.signUpEmail`.
+1. `SignUpForm` validates `accountZodSchemas.signUpWithPassword` and calls `signUpWithPasswordMutation`, a rate-limited server function that calls `auth.api.signUpEmail`.
 2. Better Auth creates the user and calls `sendVerifyEmail` with the form's `callbackURL`, the localized `/auth/callback` with `redirect`. The email links to `/auth/verify-email` on this site, in the callback's locale and with its `redirect`, plus the `token`. Signing up again with an unverified address sends a link that sets the new name and password once it is opened (`restartUnconfirmedSignUp`), and with a verified address the existing-account email. At most <RepositoryFact name="recipientEmailsPerHour" /> verification emails go to one address per hour; further requests send nothing.
 3. No sign-up gets a session: the form goes to `/auth/verify-email?email=…` with `redirect`, the same screen whether the address is new, confirmed or not. While the visitor waits there signed out, the page checks the session every <RepositoryFact name="verificationPollSeconds" unit="second" /> and continues by itself once the link, opened in another tab, has signed the browser in.
 4. Opening the link: the route's `beforeLoad` hands the token to `/api/auth/verify-email`. Better Auth verifies it, signs the user in and returns to `/auth/verify-email?verified=true`, which continues to `redirect`. An invalid or expired link returns with `error` and the page offers a new one to the address it carried.
@@ -118,13 +118,9 @@ A visitor who opens a protected page while signed out should end up on that page
 - When the session of a signed-in visitor ends, `requireSignedIn` adds `error=SESSION_EXPIRED`, and the sign-in page says **Your session ended** and names the page in `redirect` from the customer or admin menu.
 - `/auth/callback` continues to `redirect`, or to the workspace for the role when there is none. A signed-in visitor who opens sign-in or sign-up goes the same way.
 
-The auth components get it from `useAuthRedirect` in `src/hooks/auth/use-auth-redirect.ts`:
+The parameter is kept in one place. `src/routes/auth.tsx` declares `search: { middlewares: [retainSearchParams(["redirect"])] }`, so every link, navigation and `router.buildLocation` to a page under `/auth`, except `/auth/invite`, which keeps only its `token`, carries the `redirect` of the current address, and a link between these pages does not pass it on. A component that shows something for it, such as `SignUpIntro`, reads it with `useSearch`. A link that names its own `redirect` keeps that one, as the OAuth buttons of `/auth/invite` do with the address of the invitation. A link without one leaves the key out, because `{ redirect: undefined }` would remove the parameter.
 
-| Member                   | Use                                                                                                                                                                                       |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `redirect`               | The page to land on after signing in, for links and navigation between auth pages; with `returnsToPage`, which the OAuth buttons of `/auth/invite` set, the address of the page on screen |
-| `hrefWithRedirect(page)` | A localized URL to `/auth/callback`, `/auth/sign-in` or `/auth/reset-password` that keeps `redirect`, passed to Better Auth as `callbackURL`, `errorCallbackURL` and `redirectTo`         |
-| `finishSignIn()`         | Removes the previous user's data from the query cache, clears the router cache and continues to `/auth/callback` after sign-in or two-factor verification                                 |
+After sign-in or two-factor verification, `useFinishSignIn` in `src/hooks/auth/use-finish-sign-in.ts` removes the previous user's data from the query cache, clears the router cache and continues to `/auth/callback`.
 
 ## Sign-out
 

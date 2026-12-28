@@ -4,20 +4,21 @@ import { useForm } from "@tanstack/react-form"
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
 import { OverlayTriggerStateContext } from "react-aria-components"
 import { toast } from "sonner"
-import { useLocale, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
 import { POLAR } from "~/src/integrations/polar/polar.constants"
 import { createPolarDiscountMutation, polarDiscountsQuery } from "~/src/integrations/polar/polar.discounts"
 import { discountTerms, newDiscount } from "~/src/integrations/polar/polar.form"
 import { polarZodSchemas } from "~/src/integrations/polar/polar.zod"
 import { fieldErrorsOf, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.locale"
 
 import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 import { useTimeZoneName } from "~/src/hooks/intl/use-time-zone-name"
 
 export const usePolarDiscountForm = () => {
   const t = useTranslations("pages.admin.discounts.form")
-  const locale = useLocale()
+  const locale = getCurrentLocale()
   const timeZone = useTimeZoneName()
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()

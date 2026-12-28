@@ -12,7 +12,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src
 import { OrderPolarFigures } from "~/src/presentation/components/custom/admin/payments/order-polar-figures"
 import { UnavailableNotice } from "~/src/presentation/components/custom/feedback/unavailable-notice"
 
-const route = getRouteApi("/admin/orders/$orderId")
+import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi(ROUTES.ADMIN.ORDERS.ORDER)
 
 export const OrderPolar = (): JSX.Element => {
   const t = useTranslations("pages.admin.orders.detail.polar")

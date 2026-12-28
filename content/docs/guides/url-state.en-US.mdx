@@ -5,7 +5,7 @@ metaDescription: "Keep tabs, views and one-time tokens in validated search param
 metaTitle: "Keep page state in validated search parameters"
 ---
 
-Search parameters hold state that should survive a reload or a shared link: the selected tab or view, an email address handed between auth pages, a verification token. Everything else stays in React state. `DataGrid` keeps its pagination, sorting, selection, search and filters in component state, and its layout in the browser's storage.
+Search parameters hold state that should survive a reload or a shared link: the selected tab or view, the filters, sorting and page of a table, an email address handed between auth pages, a verification token. Everything else stays in React state. `DataGrid` keeps its view in the address by itself ([The view in the address](/docs/ui/data-grid#view)), its selection in component state and its layout in a cookie.
 
 ## Declare the parameters
 
@@ -14,7 +14,7 @@ Search parameters hold state that should survive a reload or a shared link: the 
 ```tsx title="src/integrations/better-auth/auth.zod.ts"
 const settingsSearch = zod.object({
   error: searchParamsZodSchemas.text(),
-  tab: searchParamsZodSchemas.choice({ choices: SETTINGS.TABS, fallback: SETTINGS.TAB.PROFILE }),
+  tab: searchParamsZodSchemas.choice({ choices: Object.values(SETTINGS.TAB), fallback: SETTINGS.TAB.PROFILE }),
 })
 ```
 
@@ -24,20 +24,22 @@ const settingsSearch = zod.object({
 
 - In the route component: `const { tab } = Route.useSearch()`.
 - With a selector, the component re-renders only when the selected value changes: `Route.useSearch({ select: (search) => search.tier })`.
-- In a component or hook outside the route file: `getRouteApi("/auth/verify-email").useSearch()`, as in `src/hooks/auth/use-verify-email-state.ts`. `ResetPasswordForm` reads its `token` the same way, so the page passes it no prop.
+- In a component or hook outside the route file: `getRouteApi(ROUTES.AUTH.VERIFY_EMAIL).useSearch()`, as in `src/hooks/auth/use-verify-email-state.ts`. `ResetPasswordForm` reads its `token` the same way, so the page passes it no prop.
 - The rest of the address, such as the path: `useLocation({ select: (location) => location.pathname })`. Like a selector on `useSearch`, it re-renders only when the selected value changes; `useRouterState` returns the whole router state, so it is kept for what only it holds, such as the navigation status.
-- A hook or a component that several routes render, such as `useAuthRedirect`, `usePrefilledEmail` and `ConnectedAccountsCard`, and a layout skeleton drawn before the page's match exists, read the location and parse its search with the page's schema, so the value is validated even on a page whose route does not declare it, and they need no route match: `useLocation({ select: (location) => authZodSchemas.authSearch.parse(location.search).redirect })`.
+- A hook or a component that several routes render, such as `SettingsTabs`, `usePrefilledEmail` and `ConnectedAccountsCard`: `useSearch({ strict: false })`. Each of those routes, or the layout above it, declares the parameter, so the router has validated the value before anything reads it, and no code parses `location.search` again.
 
 ## Change them
 
 - Links: `<Link search={{ tier: higher }} to={ROUTES.APP.LICENSE}>`.
-- React Aria components with an `href`, such as `TabsLink` in `src/presentation/components/custom/settings/settings-tabs.tsx`, take the router's options, `href={linkOptions({ search: { tab: section }, to })}`, and navigate through the router because `AriaProvider` connects React Aria to TanStack Router.
+- React Aria components with an `href`, such as `TabsLink` in `src/presentation/components/custom/settings/settings-tabs.tsx`, take the router's options, `href={linkOptions({ search: { tab }, to: "." })}`, and navigate through the router because `AriaProvider` connects React Aria to TanStack Router.
 - Code: `router.navigate({ search: { email }, to: ROUTES.AUTH.VERIFY_EMAIL })`.
+- A page that changes its own parameters: `Route.useNavigate()` in the route file, or `getRouteApi(...).useNavigate()` in a component, whose `search` is typed by that route, as `AnalyticsRangePicker` (`src/presentation/components/custom/admin/analytics/analytics-range-picker.tsx`) does.
+- A parameter that every link to a group of pages keeps: declare `search: { middlewares: [retainSearchParams(["redirect"])] }` on the layout, as `src/routes/auth.tsx` does, instead of reading it and passing it to each link.
 - Guards and loaders: `throw redirect({ replace: true, to: ROUTES.AUTH.CALLBACK })`.
 
 ## Load data from them
 
-A component reads search parameters with `Route.useSearch()`; a loader that depends on one declares it in `loaderDeps` and reads it from `deps`. Never spend a token from the URL in a loader, because preloading, crawlers and mail scanners all run loaders. The newsletter confirmation and unsubscribe pages read their token and act only when the visitor presses the button:
+A component reads search parameters with `Route.useSearch()`; a loader that depends on one declares it in `loaderDeps` and reads it from `deps`. The loader of a table's page reads `tables` from the context instead, where `/admin` puts it, so that it runs only when the page opens. Never spend a token from the URL in a loader, because preloading, crawlers and mail scanners all run loaders. The newsletter confirmation and unsubscribe pages read their token and act only when the visitor presses the button:
 
 ```tsx title="src/routes/_site._marketing.newsletter.confirm.tsx"
 const { status, token } = Route.useSearch()
@@ -46,5 +48,5 @@ const { status, token } = Route.useSearch()
 ## Locales and URLs
 
 - Router links (`<Link to={ROUTES.X}>`) receive the locale prefix from the router `rewrite`. English has no prefix (`/docs`); other locales do (`/pl-PL/docs`).
-- Build a raw URL in the current locale with `router.buildLocation({ search, to }).publicHref`, which localizes it and serializes its search params, as `useAuthRedirect` does for Better Auth `callbackURL` and `errorCallbackURL`. `localizePathname({ locale, pathname })` builds a URL for a given locale, such as links in emails; it leaves `/api` paths and external URLs unchanged.
+- Build a raw URL in the current locale with `router.buildLocation({ search, to }).publicHref`, which localizes it and serializes its search params, as `useSocialSignIn` does for Better Auth `callbackURL` and `errorCallbackURL`. `localizePathname({ locale, pathname })` builds a URL for a given locale, such as links in emails; it leaves `/api` paths and external URLs unchanged.
 - The locale switcher links to the same pathname in the other locale with a full page load; query and hash are not carried over.

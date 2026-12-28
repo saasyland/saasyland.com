@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { useTranslations } from "use-intl/react"
 
 import { useBlogView } from "~/src/hooks/blog/use-blog-view"
-import { useSearchDraft } from "~/src/hooks/blog/use-search-draft"
+import { useSearchDraft } from "~/src/hooks/browser/use-search-draft"
 
 import { omit } from "~/src/lib/collections/omit"
 

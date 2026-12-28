@@ -54,4 +54,12 @@ export const POST_EDITOR_FLOWS = [
       },
     ],
   },
+  {
+    feature: FLOW_FEATURE.ADMIN_BLOG,
+    id: "admin-blog-table-address",
+    outcome:
+      "The table of blog posts that is filtered, sorted and on its second page shows the same rows after a reload, from a link opened in a browser without the saved layout and with the back button",
+    status: FLOW_STATUS.COVERED,
+    tests: [{ spec: "admin-blog.spec.ts", title: "the blog posts table keeps its filter, sorting and page in the address" }],
+  },
 ] as const satisfies readonly E2e["flow"][]

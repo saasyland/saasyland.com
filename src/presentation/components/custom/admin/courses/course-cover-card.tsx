@@ -21,9 +21,11 @@ import { CourseCoverField } from "~/src/presentation/components/custom/admin/cou
 import { CourseCover } from "~/src/presentation/components/custom/courses/course-cover"
 import { ConfirmDialog } from "~/src/presentation/components/custom/feedback/confirm-dialog"
 
+import { ROUTES } from "~/src/routes"
+
 const PREVIEW_SIZES = "28rem"
 
-const route = getRouteApi("/admin/courses/$courseId")
+const route = getRouteApi(ROUTES.ADMIN.COURSES.COURSE)
 
 export const CourseCoverCard = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.cover")

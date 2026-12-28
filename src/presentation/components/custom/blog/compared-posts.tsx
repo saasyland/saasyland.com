@@ -17,9 +17,9 @@ const COMPARISON_GROUPS = [BLOG.COMPARISON_GROUP.KITS, BLOG.COMPARISON_GROUP.STA
 export const ComparedPosts = (): JSX.Element | undefined => {
   const t = useTranslations("pages.landing.compare.content")
 
-  const { data } = useSuspenseQuery(comparedPostsQuery(getCurrentLocale()))
+  const compared = useSuspenseQuery(comparedPostsQuery(getCurrentLocale())).data
 
-  const groups = COMPARISON_GROUPS.map((group) => ({ group, posts: data.filter((post) => post.group === group) })).filter(
+  const groups = COMPARISON_GROUPS.map((group) => ({ group, posts: compared.filter((post) => post.group === group) })).filter(
     ({ posts }) => posts.length > 0,
   )
 

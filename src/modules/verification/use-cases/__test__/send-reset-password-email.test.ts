@@ -15,6 +15,7 @@ import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 import deMessages from "~/messages/de-DE/emails.reset-password-email.json"
 import enMessages from "~/messages/en-US/emails.reset-password-email.json"
 import plMessages from "~/messages/pl-PL/emails.reset-password-email.json"
+import { ROUTES } from "~/src/routes"
 
 const ORIGIN = "http://127.0.0.1:3000"
 const resetUrl = (callbackURL: string) => `${ORIGIN}/api/auth/reset-password/reset-token?${new URLSearchParams({ callbackURL })}`
@@ -24,7 +25,12 @@ const sha256 = (value: string): string => createHash("sha256").update(value).dig
 
 describe("reset password email delivery", () => {
   it.each([
-    { callbackURL: "/auth/reset-password", cookie: I18N.SUPPORTED_LOCALE.PL_PL, locale: I18N.SUPPORTED_LOCALE.EN_US, messages: enMessages },
+    {
+      callbackURL: ROUTES.AUTH.RESET_PASSWORD,
+      cookie: I18N.SUPPORTED_LOCALE.PL_PL,
+      locale: I18N.SUPPORTED_LOCALE.EN_US,
+      messages: enMessages,
+    },
     {
       callbackURL: "/pl-PL/auth/reset-password",
       cookie: I18N.SUPPORTED_LOCALE.DE_DE,
@@ -69,7 +75,7 @@ describe("reset password email delivery", () => {
     const consoleWarn = vi.spyOn(console, "warn").mockReturnValue()
 
     await Array.fromAsync(["token-1", "token-2", "token-3", "token-4"], (token) =>
-      sendResetPasswordEmail({ token, url: resetUrl("/auth/reset-password"), user: USER }),
+      sendResetPasswordEmail({ token, url: resetUrl(ROUTES.AUTH.RESET_PASSWORD), user: USER }),
     )
 
     expect(getSentEmails(USER.email)).toHaveLength(3)

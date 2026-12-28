@@ -15,17 +15,18 @@ import { NewestUsers } from "~/src/presentation/components/custom/admin/dashboar
 
 import statusLabels from "~/messages/en-US/components.custom.user-status-badge.json"
 import dashboardMessages from "~/messages/en-US/pages.admin.dashboard.json"
+import { ROUTES } from "~/src/routes"
 
 const labels = dashboardMessages.users
 
 const renderPanel = (rows: readonly User["select"][]) => {
   const queryClient = adminQueryClient()
-  const { queryKey } = getUsersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW })
-  queryClient.setQueryData(queryKey, { pendingVerification: 0, rows: [...rows], total: rows.length })
-  queryClient
-    .getQueryCache()
-    .find({ queryKey })
-    ?.setState({ dataUpdatedAt: fixtureDate.getTime() + TIME.MILLISECONDS_PER_DAY })
+  queryClient.setQueryData(getUsersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW }).queryKey, {
+    pendingVerification: 0,
+    readAt: new Date(fixtureDate.getTime() + TIME.MILLISECONDS_PER_DAY),
+    rows: [...rows],
+    total: rows.length,
+  })
 
   return renderAdmin({ queryClient, ui: <NewestUsers /> })
 }
@@ -44,7 +45,7 @@ describe("newest users", () => {
     expect(ada).toHaveTextContent("ALAda Lovelaceada@example.com1 day ago")
     expect(grace).toHaveTextContent(statusLabels.pending)
     expect(mallory).toHaveTextContent(statusLabels.banned)
-    expect(screen.getByRole("link", { name: `View all: ${labels.title}` })).toHaveAttribute("href", "/admin/users/all")
+    expect(screen.getByRole("link", { name: `View all: ${labels.title}` })).toHaveAttribute("href", ROUTES.ADMIN.USERS.ALL)
   })
 
   it("says so before anyone has an account", () => {

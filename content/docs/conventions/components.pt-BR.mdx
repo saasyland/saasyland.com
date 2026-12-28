@@ -53,11 +53,11 @@ Um componente obtém sozinho o seu texto e os seus dados:
 
 - traduções com `useTranslations`, restritas ao seu próprio namespace (veja [Traduções e conteúdo](/docs/conventions/translations));
 - dados de query com `useSuspenseQuery(options)`, que o loader da rota pré-carregou;
-- dados da rota com `Route.useParams()` no arquivo de rota, ou `getRouteApi("/_site/_marketing/blog/$")` em um arquivo de componente, como faz `post-rail.tsx`.
+- dados da rota com `Route.useParams()` no arquivo de rota, ou `getRouteApi(ROUTE_IDS.BLOG.POST)` em um arquivo de componente, como faz `post-rail.tsx`.
 
 As props carregam só o que apenas o pai sabe, como o registro que um formulário edita (`chapter`). Um componente que consegue ler sozinho um rótulo, uma lista ou o resultado de uma query não o recebe como prop, e um valor nunca passa por um componente que não o usa. Os mapas de tags de rich text para `t.rich` são constantes no nível do módulo ao lado do componente que as usa, nunca objetos criados durante a renderização.
 
-Uma permissão é consultada de uma única forma em todo lugar. Um componente chama `const can = usePermission()` e pergunta `can({ order: ["refund"] })`, e uma lista mantém os itens que o papel pode ver com `.filter(({ permission }) => can(permission))`. Um loader, que não tem hooks, chama `hasPermission({ permission, role })` de `auth.access.ts` com `context.session.user.role`. A equipe são os papéis que têm `admin: ["access"]`. A permissão é escrita na chamada, como uma função de servidor escreve `authorized({ order: ["refund"] })`, não em uma constante acima.
+Uma permissão é consultada de uma única forma em todo lugar. Um componente chama `const can = usePermission()` e pergunta `can({ order: ["refund"] })`, e uma lista mantém os itens que o papel pode ver com `.filter(({ permission }) => can(permission))`. Um loader, que não tem hooks, chama `hasPermission({ permission, role })` de `auth.access.ts` com `context.session.user.role`. A equipe são os papéis que têm `admin: ["access"]`. A permissão é escrita na chamada, como uma função de servidor escreve `authorized({ order: ["refund"] })`, não em uma constante acima. A resposta também não é passada como prop: quem a pede é o componente que precisa dela.
 
 ### O que um componente recebe [#what-a-component-takes]
 
@@ -191,7 +191,7 @@ O React Aria mantém um popover, um menu, um tooltip ou uma caixa de diálogo na
 
 Um provider cujo valor muda depois da hidratação nunca envolve um `<Outlet />` de rota. Ele é montado ao lado dos componentes que o consomem:
 
-- `AriaProvider` envolve o outlet raiz em `__root.tsx` e `TranslationsProvider` envolve o corpo do documento, porque todas as telas precisam deles e os seus valores estão prontos na hidratação. Há um provider por biblioteca: o `TranslationsProvider` também dá ao use-intl o fuso horário, que os guards de `/app`, `/admin` e `/auth` colocam no contexto da rota a partir da sessão, de modo que nenhum layout aninha um segundo.
+- `AriaProvider` envolve o outlet raiz em `__root.tsx` e `TranslationsProvider` envolve o corpo do documento, porque todas as telas precisam deles e os seus valores estão prontos na hidratação. Há um provider por biblioteca: o `TranslationsProvider` também dá ao use-intl o fuso horário, que os guards de `/app`, `/admin` e `/auth/two-factor-setup` colocam no contexto da rota a partir da sessão, de modo que nenhum layout aninha um segundo.
 - `ThemeProvider` envolve apenas o `Toaster` em `__root.tsx` e o `ThemeSwitch` em `_site.docs.tsx`.
 - `MotionProvider` envolve apenas as partes de uma página que animam, como as seções da landing page e os cards dos planos em `license-tiers.tsx`; [Providers](/docs/architecture/providers) lista todos os lugares em que ele é montado.
 

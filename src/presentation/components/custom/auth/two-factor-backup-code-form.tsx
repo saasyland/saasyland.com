@@ -14,7 +14,7 @@ import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 import { twoFactorZodSchemas } from "~/src/modules/two-factor/two-factor.zod"
 import { verifyBackupCodeMutation } from "~/src/modules/two-factor/use-cases/verify-backup-code"
 
-import { useAuthRedirect } from "~/src/hooks/auth/use-auth-redirect"
+import { useFinishSignIn } from "~/src/hooks/auth/use-finish-sign-in"
 import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
@@ -30,7 +30,7 @@ export const TwoFactorBackupCodeForm = (): JSX.Element => {
   const t = useTranslations("pages.auth.two-factor.form")
   const errorMessage = useErrorMessage()
 
-  const { finishSignIn } = useAuthRedirect()
+  const finishSignIn = useFinishSignIn()
 
   const verifyBackupCode = useMutation({
     ...verifyBackupCodeMutation,

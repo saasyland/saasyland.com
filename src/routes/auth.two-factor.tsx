@@ -3,7 +3,6 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 import { NAMESPACES } from "~/src/integrations/use-intl/i18n.namespaces"
 
 import { pageHead } from "~/src/lib/seo/page-head"
@@ -27,7 +26,6 @@ const TwoFactorPage = (): JSX.Element => {
 }
 
 export const Route = createFileRoute("/auth/two-factor")({
-  validateSearch: authZodSchemas.authSearch,
   component: TwoFactorPage,
 
   head: pageHead,

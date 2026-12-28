@@ -33,20 +33,20 @@ const OrdersPage = (): JSX.Element => {
 
 ## Props
 
-| Prop               | Scopo                                                                                                                                      |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `columns`          | L’insieme di colonne del `<entity>-columns.tsx` della pagina. Ogni riga ha bisogno di un `id` stringa, usato come ID della riga            |
-| `id`               | Dà il nome alla griglia: la fine del nome del suo cookie di layout e l’inizio del nome del suo file CSV                                    |
-| `label`            | Il nome accessibile della tabella, di solito il titolo della pagina                                                                        |
-| `data`             | Righe in memoria, per una griglia che cerca, filtra, ordina e pagina sul client                                                            |
-| `query`            | Modalità server: una funzione della richiesta della griglia che restituisce opzioni di query risolte in `{ rows, total }`                  |
-| `search`           | L’etichetta e il segnaposto della casella di ricerca; senza, la griglia non ha ricerca                                                     |
-| `empty`            | Cosa dice la griglia finché non ha righe e non è impostata nessuna ricerca né filtro                                                       |
-| `emptyDescription` | Una frase sotto quel titolo che dice come arriva la prima riga                                                                             |
-| `selectable`       | Aggiunge una colonna di caselle di controllo e la barra di selezione                                                                       |
-| `bulkActions`      | I pulsanti della barra di selezione, come elemento che legge le righe selezionate con `useTableContext`                                    |
-| `onReorder`        | Aggiunge una maniglia a ogni riga; riceve la riga spostata e di quante posizioni si è spostata, come in [Ordine delle righe](#row-order)   |
-| `isCompact`        | Per un elenco breve, come i dispositivi di un cliente: nessuna barra degli strumenti e pagine solo quando le righe ne riempiono più di una |
+| Prop               | Scopo                                                                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `columns`          | L’insieme di colonne del `<entity>-columns.tsx` della pagina. Ogni riga ha bisogno di un `id` stringa, usato come ID della riga                   |
+| `id`               | Dà il nome alla griglia: la chiave della sua vista nell’indirizzo, la fine del nome del suo cookie di layout e l’inizio del nome del suo file CSV |
+| `label`            | Il nome accessibile della tabella, di solito il titolo della pagina                                                                               |
+| `data`             | Righe in memoria, per una griglia che cerca, filtra, ordina e pagina sul client                                                                   |
+| `query`            | Modalità server: una funzione della richiesta della griglia che restituisce opzioni di query risolte in `{ rows, total }`                         |
+| `search`           | L’etichetta e il segnaposto della casella di ricerca; senza, la griglia non ha ricerca                                                            |
+| `empty`            | Cosa dice la griglia finché non ha righe e non è impostata nessuna ricerca né filtro                                                              |
+| `emptyDescription` | Una frase sotto quel titolo che dice come arriva la prima riga                                                                                    |
+| `selectable`       | Aggiunge una colonna di caselle di controllo e la barra di selezione                                                                              |
+| `bulkActions`      | I pulsanti della barra di selezione, come elemento che legge le righe selezionate con `useTableContext`                                           |
+| `onReorder`        | Aggiunge una maniglia a ogni riga; riceve la riga spostata e di quante posizioni si è spostata, come in [Ordine delle righe](#row-order)          |
+| `isCompact`        | Per un elenco breve, come i dispositivi di un cliente: nessuna barra degli strumenti e pagine solo quando le righe ne riempiono più di una        |
 
 ## Colonne
 
@@ -111,9 +111,28 @@ Con `query`, la griglia pagina, ordina, cerca e filtra sul server. Chiama `query
 
 `filters` contiene l’id di ogni colonna filtrata con il suo valore. La route valida la richiesta con lo schema Zod del modulo prima che arrivi alla funzione server, come fa `/admin/orders` con `orderZodSchemas.getOrders.parse(request)`. Finché non arriva la prima pagina la griglia mostra righe scheletro; mentre si carica una pagina successiva mantiene attenuate le righe precedenti, segna la tabella come occupata e disattiva la paginazione. Gli errori della query arrivano all’error boundary della route.
 
+## La vista nell’indirizzo [#view]
+
+Ricerca, filtri, ordinamento e pagina stanno nell’indirizzo, così un ricaricamento, un link condiviso e il pulsante Indietro mostrano le stesse righe. La griglia li tiene nel parametro `tables`, sotto il suo `id`, con i nomi di TanStack Table. Questa è la seconda pagina degli ordini pagati, con l’importo più basso per primo:
+
+```json
+{
+  "orders": {
+    "columnFilters": [{ "id": "status", "value": ["paid"] }],
+    "pagination": { "pageIndex": 1, "pageSize": 10 },
+    "sorting": [{ "desc": false, "id": "totalAmount" }]
+  }
+}
+```
+
+- Una vista standard non lascia nulla nell’indirizzo. `pagination` compare solo dalla seconda pagina, insieme alla dimensione della pagina, così un link mostra le stesse righe anche a un amministratore che ha scelto un’altra dimensione. Resta anche quando quell’amministratore torna alla prima pagina.
+- `knownView` (`src/integrations/tanstack-table/table.view.ts`) tralascia ogni colonna, ordinamento e valore di filtro che la griglia non ha, e una pagina oltre l’ultima apre l’ultima, così anche un link vecchio o scritto male mostra delle righe.
+- Ogni modifica sostituisce la voce nella cronologia del browser, così il pulsante Indietro lascia la pagina invece di annullare i filtri uno alla volta.
+- La route, o il layout sopra di essa, dichiara il parametro con `tables: searchParamsZodSchemas.tables()`: `/admin` per ogni pagina di amministrazione e `licenseZodSchemas.licenseSearch` per i dispositivi di `/app/license`.
+
 ## Layout
 
-L’amministratore riorganizza la griglia, e il browser la conserva in un cookie per griglia, che prende il nome dall’`id` della griglia (`src/integrations/tanstack-table/table.preferences.ts`): quali colonne sono visibili, il loro ordine, quali sono fissate, le loro larghezze, la densità delle righe e la dimensione della pagina. Il server legge quel cookie, così il primo rendering mostra già il layout salvato e l’idratazione non cambia nulla. Una route la cui griglia pagina sul server precarica la prima pagina con `dataGridPageSize(id)`, come fa `/admin/courses`, così il browser non richiede di nuovo le righe dopo il caricamento della pagina. Ricerca, filtri, ordinamento e selezione non vengono conservati. Ripristina layout riporta i valori predefiniti ed elimina il cookie. Un layout il cui valore di cookie supererebbe `TABLE.COOKIE.MAX_VALUE_LENGTH` caratteri, o che il browser rifiuta di salvare, dura per la visita.
+L’amministratore riorganizza la griglia, e il browser la conserva in un cookie per griglia, che prende il nome dall’`id` della griglia (`src/integrations/tanstack-table/table.preferences.ts`): quali colonne sono visibili, il loro ordine, quali sono fissate, le loro larghezze, la densità delle righe e la dimensione della pagina. Il server legge quel cookie, così il primo rendering mostra già il layout salvato e l’idratazione non cambia nulla. Una route la cui griglia pagina sul server precarica le righe chieste dall’indirizzo, con la dimensione di pagina salvata, come fa `/admin/courses` con `addressRequest`, così il browser non richiede di nuovo le righe dopo il caricamento della pagina. Ricerca, filtri, ordinamento e pagina stanno invece nell’indirizzo ([La vista nell’indirizzo](#view)), e la selezione non viene conservata. Ripristina layout riporta i valori predefiniti ed elimina il cookie. Un layout il cui valore di cookie supererebbe `TABLE.COOKIE.MAX_VALUE_LENGTH` caratteri, o che il browser rifiuta di salvare, dura per la visita.
 
 - **Menu Colonne.** Mostra e nasconde ogni colonna che si può nascondere.
 - **Menu della colonna.** Il pulsante ⋮ di ogni intestazione ordina in modo crescente o decrescente, toglie l’ordinamento, fissa la colonna a sinistra o a destra, la sblocca, la sposta di un posto a sinistra o a destra all’interno del suo lato e la nasconde.

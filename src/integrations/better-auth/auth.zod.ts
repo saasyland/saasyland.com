@@ -19,7 +19,7 @@ const tokenSearch = zod.object({ token: searchParamsZodSchemas.text() })
 
 const settingsSearch = zod.object({
   error: searchParamsZodSchemas.text(),
-  tab: searchParamsZodSchemas.choice({ choices: SETTINGS.TABS, fallback: SETTINGS.TAB.PROFILE }),
+  tab: searchParamsZodSchemas.choice({ choices: Object.values(SETTINGS.TAB), fallback: SETTINGS.TAB.PROFILE }),
 })
 
 const email = zod.email({ error: "emailInvalid" }).max(AUTH.LIMITS.emailMaxLength, {

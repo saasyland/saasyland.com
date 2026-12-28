@@ -8,6 +8,7 @@ import { getSentEmails } from "~/src/lib/testing/mocks/resend"
 
 import enMessages from "~/messages/en-US/emails.delete-account-email.json"
 import plMessages from "~/messages/pl-PL/emails.delete-account-email.json"
+import { ROUTES } from "~/src/routes"
 
 const ORIGIN = "http://127.0.0.1:3000"
 const DELETED_USER = { email: "delete@example.test", name: "Ada Lovelace" }
@@ -23,7 +24,7 @@ const betterAuthLink = (callbackURL: string): string =>
 
 describe("account deletion email", () => {
   it.each([
-    { callbackURL: "/app/settings/delete-account", messages: enMessages, path: "" },
+    { callbackURL: ROUTES.APP.SETTINGS.DELETE_ACCOUNT, messages: enMessages, path: "" },
     { callbackURL: "/pl-PL/app/settings/delete-account", messages: plMessages, path: "/pl-PL" },
   ])("links $callbackURL to the confirmation page in its language", async ({ callbackURL, messages, path }) => {
     await sendDeleteAccountEmail({ token: "emailed-token", url: betterAuthLink(callbackURL), user: DELETED_USER })
@@ -40,7 +41,7 @@ describe("account deletion email", () => {
   it("sends nothing once the address has had its emails for the hour", async () => {
     const recipient = { ...DELETED_USER, email: "limited@example.test" }
     await Array.fromAsync({ length: RATE_LIMIT.LIMITS.RECIPIENT_EMAILS.max + 1 }, (_, sent) =>
-      sendDeleteAccountEmail({ token: `token-${sent}`, url: betterAuthLink("/app/settings/delete-account"), user: recipient }),
+      sendDeleteAccountEmail({ token: `token-${sent}`, url: betterAuthLink(ROUTES.APP.SETTINGS.DELETE_ACCOUNT), user: recipient }),
     )
 
     expect(getSentEmails(recipient.email)).toHaveLength(RATE_LIMIT.LIMITS.RECIPIENT_EMAILS.max)

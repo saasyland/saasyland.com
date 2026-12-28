@@ -52,7 +52,7 @@ export const TEST_COURSE = {
   },
 } as const
 
-export const testLessonPath = (slug: string): string => `${ROUTES.COURSES}/${TEST_COURSE.slug}/${slug}`
+export const testLessonPath = (slug: string): string => `${ROUTES.COURSES.INDEX}/${TEST_COURSE.slug}/${slug}`
 
 export const TEST_PREVIEW_LESSON = {
   access: LESSON.ACCESS.PREVIEW,

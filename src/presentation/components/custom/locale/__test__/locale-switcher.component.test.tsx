@@ -20,6 +20,7 @@ import { LocaleSelect } from "~/src/presentation/components/custom/locale/locale
 import { LocaleSwitcher } from "~/src/presentation/components/custom/locale/locale-switcher"
 
 import localeSwitcherMessages from "~/messages/en-US/components.custom.locale-switcher.json"
+import { ROUTES } from "~/src/routes"
 
 const TRIGGER_NAME = `${localeSwitcherMessages.label}: ${getLocaleName(I18N.DEFAULT_LOCALE)}`
 
@@ -137,7 +138,7 @@ describe("locale switcher", () => {
 
 describe("locale globe", () => {
   it("names the current language behind a globe and links every supported language to the current page", () => {
-    renderMenus({ path: "/blog", ui: <LocaleGlobe /> })
+    renderMenus({ path: ROUTES.BLOG.INDEX, ui: <LocaleGlobe /> })
     const trigger = screen.getByRole("button", { name: TRIGGER_NAME })
     const menu = screen.getByRole("list", { hidden: true })
 
@@ -194,7 +195,7 @@ describe("locale select", () => {
   })
 
   it("ignores an empty selection from the native select", async () => {
-    const { assign } = renderSelect("/docs")
+    const { assign } = renderSelect(ROUTES.DOCS.INDEX)
     await screen.findByRole("button", { name: selectTriggerNamed(getLocaleName(I18N.DEFAULT_LOCALE)) })
 
     fireEvent.change(screen.getByRole("combobox", { hidden: true }), { target: { value: "" } })
@@ -205,7 +206,7 @@ describe("locale select", () => {
   it("renders the current language on the server before the options are collected", () => {
     const html = renderToString(
       <IntlProvider locale={I18N.SUPPORTED_LOCALE.EN_US} messages={getTestMessages(I18N.SUPPORTED_LOCALE.EN_US)}>
-        <TestProviders queryClient={new QueryClient()} router={createTestRouter({ path: "/docs" })}>
+        <TestProviders queryClient={new QueryClient()} router={createTestRouter({ path: ROUTES.DOCS.INDEX })}>
           <LocaleSelect />
         </TestProviders>
       </IntlProvider>,

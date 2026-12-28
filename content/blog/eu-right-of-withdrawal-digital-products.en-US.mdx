@@ -205,7 +205,7 @@ The licence keeps these timestamps, each empty until it happens:
 | `delivered_at`          | The first time the CLI downloads templates with the key                        |
 | `lesson_opened_at`      | The first time the licence opens a paid lesson, with the lesson's ID           |
 
-The webhook validates the consent field with Zod before it writes the first record, the [CLI licence API](/docs/features/cli-licence-api) writes `activated_at` and `delivered_at`, and the course pages write `lesson_opened_at` when they serve the first paid lesson. A new purchase on the same account resets all of them, so they always describe the current order. These records decide refunds, and the [Refund Policy](/refunds) says that they may be shared with Polar to answer a refund request or a payment dispute.
+The webhook validates the consent field with Zod before it writes the first record, the [CLI licence API](/docs/features/cli-licence-api) writes `activated_at` and `delivered_at`, and the course pages write `lesson_opened_at` when they serve the first paid lesson. A new purchase on the same account resets all of them, so they always describe the current order; an upgrade changes only the tier and keeps them. These records decide refunds, and the [Refund Policy](/refunds) says that they may be shared with Polar to answer a refund request or a payment dispute.
 
 ### 5. A refund policy more generous than the law
 

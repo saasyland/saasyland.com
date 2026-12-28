@@ -19,7 +19,7 @@ afterEach(removeGitHubAppSecrets)
 
 describe("admin blog loaders", () => {
   it.each([AUTH.ROLE.ADMIN, AUTH.ROLE.EDITOR])("reads the published posts from the blog indexes for the role %s", async (role) => {
-    const router = await openPage({ account: { role }, path: ROUTES.ADMIN.BLOG })
+    const router = await openPage({ account: { role }, path: ROUTES.ADMIN.BLOG.INDEX })
 
     expect(router.options.context.queryClient.getQueryData(blogPostsQuery.queryKey)).toStrictEqual([])
   })
@@ -27,7 +27,7 @@ describe("admin blog loaders", () => {
   it("reads the post from GitHub before its editor renders, and names the page after the post's address", async () => {
     installGitHubAppSecrets()
 
-    const router = await openPage({ account: { role: AUTH.ROLE.ADMIN }, path: `${ROUTES.ADMIN.BLOG}/notes` })
+    const router = await openPage({ account: { role: AUTH.ROLE.ADMIN }, path: `${ROUTES.ADMIN.BLOG.INDEX}/notes` })
 
     expect(leafMatch(router).meta).toContainEqual({ title: buildTitle({ locale: I18N.DEFAULT_LOCALE, title: "notes" }) })
     expect(router.options.context.queryClient.getQueryData(postEditorQuery({ slug: "notes" }).queryKey)).toStrictEqual({

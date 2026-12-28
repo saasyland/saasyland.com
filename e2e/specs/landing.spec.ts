@@ -147,7 +147,7 @@ test.describe("server rendering and client navigation", () => {
     await appPage.waitForAppReady()
     await page.evaluate(() => (document.documentElement.dataset["navigationProbe"] = "same-document"))
     await page.locator('#pricing a[href^="/auth/sign-up"]').first().click()
-    await page.waitForURL((url) => url.pathname.endsWith("/auth/sign-up"))
+    await page.waitForURL((url) => url.pathname.endsWith(ROUTES.AUTH.SIGN_UP))
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
     await expect(page.locator("html")).toHaveAttribute("data-navigation-probe", "same-document")
   })

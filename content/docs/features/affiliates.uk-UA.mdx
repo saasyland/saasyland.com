@@ -33,13 +33,13 @@ metaTitle: "Партнерська програма з Affonso і Polar"
 
 ## Конфігурація
 
-Відстеження вимкнене, навіть коли програма відкрита, доки Worker не має `AFFONSO_PROGRAM_ID`. Це значення публічне (воно є в тегу script), тому це звичайна змінна, а не секрет. Задайте її лише для режиму, який приймає справжні платежі, у його `env` у `cloudflare.config.ts`:
+Відстеження вимкнене, навіть коли програма відкрита, доки Worker не має `AFFONSO_PROGRAM_ID`. Це значення публічне (воно є в тегу script), тому це звичайна змінна, а не секрет. Задайте її лише для режиму, який приймає справжні платежі: запишіть ID програми з Affonso в `WORKERS.AFFONSO_PROGRAM_ID` (`src/integrations/cloudflare-workers/workers.constants.ts`), звідки його читає `env` цього режиму в `cloudflare.config.ts`:
 
 ```ts
-AFFONSO_PROGRAM_ID: bindings.text("<program ID from Affonso>"),
+AFFONSO_PROGRAM_ID: bindings.text<string>(WORKERS.AFFONSO_PROGRAM_ID[ENVIRONMENT.NAME.PRODUCTION]),
 ```
 
-Власний продакшн-Worker SaaSy Land задає її у `cloudflare.config.ts`, тож сайт у продакшні відстежуватиме рекомендації, щойно програма відкриється. У Worker для development і preview її не задано, а `test` задає фіктивний ID для браузерних тестів.
+Власний продакшн-Worker SaaSy Land задає її, тож сайт у продакшні відстежуватиме рекомендації, щойно програма відкриється. У Worker для development і preview її не задано, а `test` задає фіктивний ID для браузерних тестів.
 
 Потім один раз:
 

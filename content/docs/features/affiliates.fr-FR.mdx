@@ -33,13 +33,13 @@ Le tarif régional s’applique toujours aux acheteurs recommandés : la recomm
 
 ## Configuration
 
-Le suivi reste désactivé, même programme ouvert, tant que le Worker n’a pas `AFFONSO_PROGRAM_ID`. Cette valeur est publique (elle apparaît dans la balise script) ; c’est donc une simple variable et non un secret. Ne la définissez que pour le mode qui reçoit de vrais paiements, dans son `env` de `cloudflare.config.ts` :
+Le suivi reste désactivé, même programme ouvert, tant que le Worker n’a pas `AFFONSO_PROGRAM_ID`. Cette valeur est publique (elle apparaît dans la balise script) ; c’est donc une simple variable et non un secret. Ne la définissez que pour le mode qui reçoit de vrais paiements : inscrivez l’ID de programme fourni par Affonso dans `WORKERS.AFFONSO_PROGRAM_ID` (`src/integrations/cloudflare-workers/workers.constants.ts`), que lit l’`env` de ce mode dans `cloudflare.config.ts` :
 
 ```ts
-AFFONSO_PROGRAM_ID: bindings.text("<program ID from Affonso>"),
+AFFONSO_PROGRAM_ID: bindings.text<string>(WORKERS.AFFONSO_PROGRAM_ID[ENVIRONMENT.NAME.PRODUCTION]),
 ```
 
-Le Worker de production de SaaSy Land la définit lui-même dans `cloudflare.config.ts`, si bien que le site en ligne suit les recommandations dès l’ouverture du programme. Les Workers de développement et de préversion n’en définissent aucune, et `test` définit un identifiant factice pour les tests dans le navigateur.
+Le Worker de production de SaaSy Land définit la sienne, si bien que le site en ligne suit les recommandations dès l’ouverture du programme. Les Workers de développement et de préversion n’en définissent aucune, et `test` définit un identifiant factice pour les tests dans le navigateur.
 
 Ensuite, une seule fois :
 

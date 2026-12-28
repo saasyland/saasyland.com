@@ -13,9 +13,10 @@ import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { hasLessonAccess } from "~/src/modules/lesson/lesson.access"
 import { LESSON } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
-import { isBeingRecorded, playableVideo, resolveViewer } from "~/src/modules/lesson/lesson.server"
-import { lessonTotals } from "~/src/modules/lesson/lesson.utils"
+import { resolveViewer } from "~/src/modules/lesson/lesson.server"
+import { isBeingRecorded, lessonTotals } from "~/src/modules/lesson/lesson.utils"
 import { video } from "~/src/modules/video/video.schema"
+import { playableVideo } from "~/src/modules/video/video.server"
 
 import { withRequest } from "~/src/lib/http/with-request"
 

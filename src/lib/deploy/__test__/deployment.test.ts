@@ -259,19 +259,19 @@ describe("verifyDeployment on a site that answers wrongly", () => {
   })
 
   it("refuses a robots.txt rendered by the Worker instead of served as a static file", async () => {
-    serve({ "/robots.txt": page({ contentType: HTML, status: HTTP.STATUS.NOT_FOUND }) })
+    serve({ [ROUTES.ROBOTS_TXT]: page({ contentType: HTML, status: HTTP.STATUS.NOT_FOUND }) })
 
     await expectProductionRefusal(`GET ${PRODUCTION_ORIGIN}/robots.txt answered 404 ${HTML} instead of 200 text/plain.`)
   })
 
   it("refuses a sitemap the build did not write, which the Worker answers with its HTML 404 page", async () => {
-    serve({ "/sitemap.xml": page({ contentType: HTML, status: HTTP.STATUS.NOT_FOUND }) })
+    serve({ [ROUTES.SITEMAPS.INDEX]: page({ contentType: HTML, status: HTTP.STATUS.NOT_FOUND }) })
 
     await expectProductionRefusal(`GET ${PRODUCTION_ORIGIN}/sitemap.xml answered 404 ${HTML} instead of 200 ${XML}.`)
   })
 
   it("reports a path that does not answer at all", async () => {
-    serve({ "/api": () => Promise.reject(new TypeError("fetch failed")) })
+    serve({ [ROUTES.API.INDEX]: () => Promise.reject(new TypeError("fetch failed")) })
 
     await expectProductionRefusal(`GET ${PRODUCTION_ORIGIN}/api did not answer: fetch failed`)
   })
@@ -279,7 +279,7 @@ describe("verifyDeployment on a site that answers wrongly", () => {
   it("lists every path that failed, in the order it checks them, and only those", async () => {
     serve({
       "/": page({ contentType: HTML, status: HTTP.STATUS.INTERNAL_SERVER_ERROR }),
-      "/api": page({ contentType: HTML, status: HTTP.STATUS.NOT_FOUND }),
+      [ROUTES.API.INDEX]: page({ contentType: HTML, status: HTTP.STATUS.NOT_FOUND }),
     })
 
     await expectProductionRefusal(
@@ -291,12 +291,12 @@ describe("verifyDeployment on a site that answers wrongly", () => {
   })
 
   it(`asks a failing path ${ATTEMPTS} times before giving up, and every other path once`, async () => {
-    serve({ "/sitemap.xml": page({ contentType: HTML, status: HTTP.STATUS.INTERNAL_SERVER_ERROR }) })
+    serve({ [ROUTES.SITEMAPS.INDEX]: page({ contentType: HTML, status: HTTP.STATUS.INTERNAL_SERVER_ERROR }) })
 
     await expectProductionRefusal("/sitemap.xml answered 500")
 
-    expect(requestsFor("/sitemap.xml")).toBe(ATTEMPTS)
-    expect(CHECKED_PATHS.filter((path) => path !== "/sitemap.xml").map((path) => requestsFor(path))).toStrictEqual(
+    expect(requestsFor(ROUTES.SITEMAPS.INDEX)).toBe(ATTEMPTS)
+    expect(CHECKED_PATHS.filter((path) => path !== ROUTES.SITEMAPS.INDEX).map((path) => requestsFor(path))).toStrictEqual(
       CHECKED_PATHS.slice(1).map(() => 1),
     )
   })

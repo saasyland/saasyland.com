@@ -86,7 +86,7 @@ export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDia
     },
 
     onSuccess: async () => {
-      if (matchRoute({ params: { userId: user.id }, to: "/admin/users/$userId" }) !== false) {
+      if (matchRoute({ params: { userId: user.id }, to: ROUTES.ADMIN.USERS.USER }) !== false) {
         await router.navigate({ replace: true, to: ROUTES.ADMIN.USERS.ALL })
       }
 

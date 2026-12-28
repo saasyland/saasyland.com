@@ -8,7 +8,18 @@ const TAB = {
   SESSIONS: "sessions",
 } as const
 
+const PERSONAL_TABS = [
+  { tab: TAB.PROFILE },
+  { tab: TAB.PREFERENCES },
+  { tab: TAB.SECURITY },
+  { tab: TAB.SESSIONS },
+  { tab: TAB.CONNECTED_ACCOUNTS },
+] as const
+
 export const SETTINGS = {
   TAB,
-  TABS: [TAB.PROFILE, TAB.PREFERENCES, TAB.SECURITY, TAB.SESSIONS, TAB.CONNECTED_ACCOUNTS, TAB.BUSINESS, TAB.ACCOUNT],
+  TABS: {
+    ADMIN: [...PERSONAL_TABS, { permission: { settings: ["manage"] }, tab: TAB.BUSINESS }, { tab: TAB.ACCOUNT }],
+    APP: [...PERSONAL_TABS, { tab: TAB.ACCOUNT }],
+  },
 } as const

@@ -26,7 +26,6 @@ const { loadDocsPages, preload } = vi.hoisted(() => {
     metaDescription: undefined,
     metaTitle: undefined,
     path: "getting-started.en-US.mdx",
-    pathname: "/docs/getting-started",
     section: "Basics",
     title: "Getting started",
   }
@@ -35,19 +34,27 @@ const { loadDocsPages, preload } = vi.hoisted(() => {
     loadDocsPages: vi.fn<(locale: I18n["locale"]) => Promise<Fumadocs["docsIndex"]["pages"]>>(
       (locale): Promise<Fumadocs["docsIndex"]["pages"]> =>
         Promise.resolve({
-          "": { ...page, description: "", locale, path: `index.${locale}.mdx`, pathname: "/docs", section: undefined, title: "Docs" },
-          "getting-started": { ...page, locale },
+          "": {
+            ...page,
+            description: "",
+            locale,
+            path: `index.${locale}.mdx`,
+            pathname: ROUTES.DOCS.INDEX,
+            section: undefined,
+            title: "Docs",
+          },
+          "getting-started": { ...page, locale, pathname: ROUTES.DOCS.GETTING_STARTED },
           "project/changelog": {
             ...page,
             breadcrumbs: [
-              { name: "Docs", pathname: "/docs" },
-              { name: "Changelog", pathname: "/docs/project/changelog" },
+              { name: "Docs", pathname: ROUTES.DOCS.INDEX },
+              { name: "Changelog", pathname: ROUTES.DOCS.PROJECT.CHANGELOG.INDEX },
             ],
             description: "Notable changes",
             locale,
             modified: "2026-12-01T10:00:00.000Z",
             path: `project/changelog.${locale}.mdx`,
-            pathname: "/docs/project/changelog",
+            pathname: ROUTES.DOCS.PROJECT.CHANGELOG.INDEX,
             section: "Project",
             title: "Changelog",
           },
@@ -77,7 +84,7 @@ describe("documentation loader", () => {
       },
 
       path: "getting-started.en-US.mdx",
-      pathname: "/docs/getting-started",
+      pathname: ROUTES.DOCS.GETTING_STARTED,
       title: "Getting started",
     })
     expect(loadDocsPages).toHaveBeenCalledExactlyOnceWith(I18N.SUPPORTED_LOCALE.EN_US)
@@ -87,7 +94,7 @@ describe("documentation loader", () => {
   it("loads the docs home without a splat", async () => {
     await expect(loadDocsPage()).resolves.toMatchObject({
       metadata: { description: "", markdown: "/docs.md", title: "Docs" },
-      pathname: "/docs",
+      pathname: ROUTES.DOCS.INDEX,
     })
     expect(preload).toHaveBeenCalledExactlyOnceWith("index.en-US.mdx")
   })
@@ -128,8 +135,8 @@ describe("changelog page loader", () => {
     expect(toc).toHaveLength(CHANGELOG_DAYS[I18N.DEFAULT_LOCALE].length + 1)
     expect(page).toStrictEqual({
       breadcrumbs: [
-        { name: "Docs", pathname: "/docs" },
-        { name: "Changelog", pathname: "/docs/project/changelog" },
+        { name: "Docs", pathname: ROUTES.DOCS.INDEX },
+        { name: "Changelog", pathname: ROUTES.DOCS.PROJECT.CHANGELOG.INDEX },
         { name: title, pathname: changelogPagePath(SECOND_PAGE) },
       ],
       description,
@@ -176,7 +183,7 @@ describe("changelog page loader", () => {
   it("gives the first page the same list, with its own days and their month linked by their anchor", async () => {
     const { toc, ...page } = await loadChangelog()
 
-    expect(page).toMatchObject({ path: "project/changelog.en-US.mdx", pathname: "/docs/project/changelog", title: "Changelog" })
+    expect(page).toMatchObject({ path: "project/changelog.en-US.mdx", pathname: ROUTES.DOCS.PROJECT.CHANGELOG.INDEX, title: "Changelog" })
     expect(toc.slice(0, 2)).toStrictEqual([
       { depth: 2, title: "November 2026", url: "#2026-11" },
       { depth: 3, title: "Monday, November 30", url: "#2026-11-30" },

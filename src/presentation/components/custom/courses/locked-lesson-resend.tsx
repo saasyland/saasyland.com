@@ -1,11 +1,11 @@
 import type { JSX } from "react"
 
+import { useRouter } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import type { User } from "~/src/modules/user/user.types"
 import { sendVerificationEmailMutation } from "~/src/modules/verification/use-cases/send-verification-email"
 
-import { useAuthRedirect } from "~/src/hooks/auth/use-auth-redirect"
 import { useEmailLinkResend } from "~/src/hooks/auth/use-email-link-resend"
 
 import { ResendLinkButton } from "~/src/presentation/components/custom/auth/resend-link-button"
@@ -16,7 +16,7 @@ import { ROUTES } from "~/src/routes"
 export const LockedLessonResend = ({ email }: { readonly email: User["select"]["email"] }): JSX.Element => {
   const t = useTranslations("pages.courses.lesson.locked.confirm")
 
-  const { hrefWithRedirect } = useAuthRedirect()
+  const router = useRouter()
   const { cooldownSeconds, isPending, outcome, send } = useEmailLinkResend(sendVerificationEmailMutation)
 
   return (
@@ -25,7 +25,7 @@ export const LockedLessonResend = ({ email }: { readonly email: User["select"]["
         cooldownSeconds={cooldownSeconds}
         isPending={isPending}
         onPress={() => {
-          send({ callbackURL: hrefWithRedirect(ROUTES.AUTH.CALLBACK), email })
+          send({ callbackURL: router.buildLocation({ to: ROUTES.AUTH.CALLBACK }).publicHref, email })
         }}
       >
         {t("resend")}

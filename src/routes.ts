@@ -1,10 +1,15 @@
 export const ROUTES = {
   ADMIN: {
     ANALYTICS: "/admin/analytics",
-    BLOG: "/admin/blog",
+    BLOG: {
+      INDEX: "/admin/blog",
+      POST: "/admin/blog/$slug",
+    },
     COURSES: {
+      COURSE: "/admin/courses/$courseId",
       CREATE: "/admin/courses/create",
       INDEX: "/admin/courses",
+      LESSON: "/admin/courses/$courseId/lessons/$lessonId",
     },
     DISCOUNTS: "/admin/discounts",
     INDEX: "/admin",
@@ -13,7 +18,10 @@ export const ROUTES = {
       INDEX: "/admin/newsletter",
       ISSUES: "/admin/newsletter/issues",
     },
-    ORDERS: "/admin/orders",
+    ORDERS: {
+      INDEX: "/admin/orders",
+      ORDER: "/admin/orders/$orderId",
+    },
     PRODUCTS: "/admin/products",
     SETTINGS: "/admin/settings",
     USERS: {
@@ -22,6 +30,7 @@ export const ROUTES = {
       CUSTOMERS: "/admin/users/customers",
       INDEX: "/admin/users",
       INVITATIONS: "/admin/users/invitations",
+      USER: "/admin/users/$userId",
     },
   },
   AFFILIATES: "/affiliates",
@@ -93,12 +102,21 @@ export const ROUTES = {
     TWO_FACTOR_SETUP: "/auth/two-factor-setup",
     VERIFY_EMAIL: "/auth/verify-email",
   },
-  AUTHORS: "/authors",
+  AUTHORS: {
+    AUTHOR: "/authors/$author",
+    BASE: "/authors",
+  },
   BLOG: {
     FEED: "/blog/rss.xml",
     INDEX: "/blog",
+    PAGE: "/blog/page/$page",
+    POST: "/blog/$",
   },
-  COURSES: "/courses",
+  COURSES: {
+    COURSE: "/courses/$course",
+    INDEX: "/courses",
+    LESSON: "/courses/$course/$lesson",
+  },
   DOCS: {
     CLI: "/docs/cli",
     FEATURES: {
@@ -109,6 +127,7 @@ export const ROUTES = {
     INTEGRATIONS: {
       GITHUB_APP: "/docs/integrations/github-app",
     },
+    PAGE: "/docs/$",
     PROJECT: {
       ABOUT: "/docs/project/about",
       CHANGELOG: {
@@ -155,12 +174,48 @@ export const ROUTES = {
   WITHDRAWAL: "/withdrawal",
 } as const
 
+export const ROUTE_IDS = {
+  ADMIN: {
+    COURSES: {
+      LESSON: "/admin/courses/$courseId_/lessons/$lessonId",
+    },
+    INDEX: "/admin/",
+  },
+  APP: {
+    INDEX: "/app/",
+    SETTINGS: {
+      DELETE_ACCOUNT: "/app/settings_/delete-account",
+    },
+  },
+  BLOG: {
+    INDEX: "/_site/_marketing/blog/",
+    PAGE: "/_site/_marketing/blog/page/$page",
+    POST: "/_site/_marketing/blog/$",
+  },
+  COURSES: {
+    COURSE: "/_site/_marketing/courses/$course/",
+    LESSON: "/_site/_marketing/courses/$course/$lesson",
+  },
+  DOCS: {
+    PROJECT: {
+      CHANGELOG: {
+        PAGE: "/_site/docs/project/changelog/page/$page",
+      },
+    },
+  },
+  MARKETING: "/_site/_marketing",
+  NEWSLETTER: {
+    CONFIRM: "/_site/_marketing/newsletter/confirm",
+    UNSUBSCRIBE: "/_site/_marketing/newsletter/unsubscribe",
+  },
+} as const
+
 export const REQUEST_RENDERED_ROUTES: readonly string[] = [
   ROUTES.ADMIN.INDEX,
   ROUTES.API.INDEX,
   ROUTES.APP.INDEX,
   ROUTES.AUTH.BASE,
-  ROUTES.COURSES,
+  ROUTES.COURSES.INDEX,
   ROUTES.NEWSLETTER.BASE,
   ROUTES.PREVIEW.BASE,
 ]

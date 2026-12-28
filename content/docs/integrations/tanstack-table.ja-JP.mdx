@@ -6,25 +6,26 @@ metaTitle: "DataGrid を支える TanStack Table"
 
 `DataGrid`（[データグリッド](/docs/ui/data-grid)）は、`src/integrations/tanstack-table/` にある TanStack Table の設定の上に構築されています。
 
-| ファイル               | 内容                                                                                                                                                                                              |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `table.constants.ts`   | `TABLE`。絞り込みの種類とそれぞれの絞り込み関数、密度、固定の値、グリッド自身のカラム、カラムのサイズ、レイアウトの Cookie                                                                        |
-| `table.types.ts`       | `Table`。グリッドのオプション、リクエストと 1 ページ分の行、保存されたレイアウト、`dataGridFeatures` に結び付けた TanStack Table の型                                                             |
-| `table.zod.ts`         | `tableZodSchemas`。保存されたレイアウトと、テキストと選択肢の絞り込みの値                                                                                                                         |
-| `table.features.ts`    | `tableFeatures` のレジストリである `dataGridFeatures` と、2 つの範囲の絞り込みの基になる `isNumberInRange` と `isDateInRange`                                                                     |
-| `table.columns.ts`     | カラムのヘルパー。`meta` からの既定の表示状態と固定、カラムのラベル、固定したカラムの sticky オフセット、並べ替え、CSV の値                                                                       |
-| `table.filters.ts`     | 絞り込みのエディターがカラムから読み取り、書き戻す値。`valuesOf`、`dateRangeOf`、`dayRange` など                                                                                                  |
-| `table.hook.ts`        | `createTableHook` が返す `useAppTable` と `useTableContext`。`dataGridFeatures` と、すべてのグリッドが共有する既定値に結び付けられています                                                        |
-| `table.pages.ts`       | `fetchEveryPage`。エクスポートにすべての行がそろうまで、サーバーに次のページを順に要求します                                                                                                      |
-| `table.csv.ts`         | `csvOf`。CSV ファイルのテキストを書き出します                                                                                                                                                     |
-| `table.preferences.ts` | Cookie に保存するグリッドのレイアウト。`requestPreferences` と `browserPreferences` が読み取り、`savePreferences` が書き込み、`dataGridPageSize` はルートがプリフェッチするページサイズを返します |
-| `table.pinning.ts`     | `pinningMinWidth` と `narrowGridRule`。狭いグリッドで固定したカラムもスクロールさせるコンテナクエリ                                                                                               |
+| ファイル               | 内容                                                                                                                                                                              |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `table.constants.ts`   | `TABLE`。絞り込みの種類とそれぞれの絞り込み関数、密度、固定の値、グリッド自身のカラム、カラムのサイズ、レイアウトの Cookie                                                        |
+| `table.types.ts`       | `Table`。グリッドのオプション、リクエストと 1 ページ分の行、保存されたレイアウト、`dataGridFeatures` に結び付けた TanStack Table の型                                             |
+| `table.zod.ts`         | `tableZodSchemas`。保存されたレイアウト、アドレスにあるグリッドの表示、テキストと選択肢の絞り込みの値                                                                             |
+| `table.features.ts`    | `tableFeatures` のレジストリである `dataGridFeatures` と、2 つの範囲の絞り込みの基になる `isNumberInRange` と `isDateInRange`                                                     |
+| `table.columns.ts`     | カラムのヘルパー。`meta` からの既定の表示状態と固定、カラムのラベル、固定したカラムの sticky オフセット、並べ替え、CSV の値                                                       |
+| `table.filters.ts`     | 絞り込みのエディターがカラムから読み取り、書き戻す値。`valuesOf`、`dateRangeOf`、`dayRange` など                                                                                  |
+| `table.hook.ts`        | `createTableHook` が返す `useAppTable` と `useTableContext`。`dataGridFeatures` と、すべてのグリッドが共有する既定値に結び付けられています                                        |
+| `table.pages.ts`       | `fetchEveryPage`。エクスポートにすべての行がそろうまで、サーバーに次のページを順に要求します                                                                                      |
+| `table.csv.ts`         | `csvOf`。CSV ファイルのテキストを書き出します                                                                                                                                     |
+| `table.preferences.ts` | Cookie に保存するグリッドのレイアウト。`requestPreferences` と `browserPreferences` が読み取り、`savePreferences` が書き込み、`dataGridPageSize` はそのページサイズを読み取ります |
+| `table.view.ts`        | アドレスにあるグリッドの表示。`knownView` がグリッドのために読み取り、`addressRequest` がローダーのプリフェッチするリクエストに変換し、`viewSearch` が変更を書き込みます          |
+| `table.pinning.ts`     | `pinningMinWidth` と `narrowGridRule`。狭いグリッドで固定したカラムもスクロールさせるコンテナクエリ                                                                               |
 
 グリッドが読み取る `ColumnMeta` とグリッドの `TableMeta` は `src/types/table.ts` で宣言します。
 
 ## 機能
 
-`dataGridFeatures` は、カラムの絞り込み、順序、固定、サイズ、サイズ変更、表示状態、グローバルフィルター、ページネーション、行選択、ソートを、絞り込み済み、ソート済み、ページ分割済みの行モデルとともに登録します。登録順は TanStack Table が求めるとおりです。まず各機能を、それが前提とする機能のあとに置き（カラムの絞り込みはグローバルフィルターの前、カラムのサイズはサイズ変更の前）、次に実行順に行モデルを、最後に絞り込み関数とソート関数を置きます。ほかの機能の前提になる機能は `prerequisiteFeatures` が先頭にまとめます。この順序は、テストが TanStack Table の `FeatureSlotPrereqs` と照らし合わせて確認します。`query` を持つグリッドは `manualFiltering`、`manualPagination`、`manualSorting` を設定するため、これらの行モデルが動くのは `data` を持つグリッドだけです。
+`dataGridFeatures` は、カラムの絞り込み、順序、固定、サイズ、サイズ変更、表示状態、グローバルフィルター、ページネーション、行選択、ソートを、絞り込み済み、ソート済み、ページ分割済みの行モデルとともに登録します。TanStack Table は、各機能を、それが前提とする機能のあとに置くことを求めます（たとえばグローバルフィルターはカラムの絞り込みのあと、サイズ変更はカラムのサイズのあと）。そのため、ほかの機能の前提になる機能は `prerequisiteFeatures` が先頭にまとめ、残りはアルファベット順に並びます。この順序は、テストが TanStack Table の `FeatureSlotPrereqs` と照らし合わせて確認します。`query` を持つグリッドは `manualFiltering`、`manualPagination`、`manualSorting` を設定するため、これらの行モデルが動くのは `data` を持つグリッドだけです。
 
 ## 絞り込み関数
 
@@ -42,7 +43,7 @@ metaTitle: "DataGrid を支える TanStack Table"
 
 ## 状態
 
-グリッドは、使う状態のすべてを自分で制御します。ページネーション、ソート、カラムの絞り込み、検索、選択はコンポーネントの state に置かれ、検索、絞り込み、ソート、ページのいずれかが変わると最初のページと空の選択に戻ります。カラムの表示状態、順序、固定、サイズは、密度とページサイズとともに `useDataGridPreferences`（`src/hooks/data-grid/use-data-grid-preferences.ts`）から取得されます。このフックはグリッドごとに 1 つの Cookie に保存し、`useSyncExternalStore` を通じて読み取ります。サーバーではリクエストから、ブラウザでは `document.cookie` から読むため、サーバーは保存されたレイアウトをレンダリングし、ハイドレーション後もそのまま保たれます。ヘッダーの端をドラッグしている間、`onColumnSizingChange` は `preview` で幅をメモリーに保持します。グリッドは `columnResizing` も制御し、table-core がその `isResizingColumn` を `false` に戻したとき、つまりドラッグが終わったときに、`commit` で幅を Cookie に書き込みます。矢印キーやダブルクリックの後は、グリッドがテーブルの `meta` で渡す `commitSizing` を使って、`DataGridTableColumnResizer` がすぐに書き込みます。
+グリッドは、使う状態のすべてを自分で制御します。ページネーション、ソート、カラムの絞り込み、検索はアドレスから取得されます（[アドレスに残る表示](/docs/ui/data-grid#view)）。`useDataGridState`（`src/hooks/data-grid/use-data-grid-state.ts`）が `knownView` で読み取り、変更のたびに `viewSearch` で書き込みます。選択はコンポーネントの state に置かれ、そうした変更のたびに、またブラウザの履歴を移動するたびに（`useHistoryMove`）空になります。カラムの表示状態、順序、固定、サイズは、密度とページサイズとともに `useDataGridPreferences`（`src/hooks/data-grid/use-data-grid-preferences.ts`）から取得されます。このフックはグリッドごとに 1 つの Cookie に保存し、`useSyncExternalStore` を通じて読み取ります。サーバーではリクエストから、ブラウザでは `document.cookie` から読むため、サーバーは保存されたレイアウトをレンダリングし、ハイドレーション後もそのまま保たれます。ヘッダーの端をドラッグしている間、`onColumnSizingChange` は `preview` で幅をメモリーに保持します。グリッドは `columnResizing` も制御し、table-core がその `isResizingColumn` を `false` に戻したとき、つまりドラッグが終わったときに、`commit` で幅を Cookie に書き込みます。矢印キーやダブルクリックの後は、グリッドがテーブルの `meta` で渡す `commitSizing` を使って、`DataGridTableColumnResizer` がすぐに書き込みます。
 
 ## テーブルのコンテキスト [#table-context]
 

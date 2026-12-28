@@ -16,13 +16,15 @@ import { HighlightItem } from "~/src/presentation/components/custom/highlight/hi
 
 import { COURSE_CARD_CLASSES } from "~/src/presentation/styles/classes/courses"
 
+import { ROUTES } from "~/src/routes"
+
 export const FeaturedCourseCard = ({ course }: { readonly course: Course["catalogueCourse"] }): JSX.Element => (
   <HighlightItem className={cn(COURSE_CARD_CLASSES.CARD, "md:col-span-2")} id={course.id}>
     <HighlightContent className="h-full">
       <Link
         className={cn(COURSE_CARD_CLASSES.LINK, "flex-col lg:grid lg:grid-cols-[1.4fr_1fr]")}
         params={{ course: course.slug }}
-        to="/courses/$course"
+        to={ROUTES.COURSES.COURSE}
       >
         <div className="relative overflow-hidden mask-[linear-gradient(to_top,rgb(0_0_0/0.3),black_50%)] lg:mask-[linear-gradient(to_right,black_50%,transparent)]">
           <CourseCover

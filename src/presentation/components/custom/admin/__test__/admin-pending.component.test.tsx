@@ -7,19 +7,21 @@ import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/ren
 import { adminQueryClient, breadcrumbDividers } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
 import { AdminDashboardPending } from "~/src/presentation/components/custom/admin/dashboard/admin-dashboard-pending"
-import { AdminSettingsPending } from "~/src/presentation/components/custom/admin/settings/admin-settings-pending"
+import { SettingsPending } from "~/src/presentation/components/custom/settings/settings-pending"
 
+import { ROUTES } from "~/src/routes"
 import { routeTree } from "~/src/routeTree.gen"
 
 describe("admin skeletons", () => {
   it.each([
-    ["/admin", AdminDashboardPending],
-    ["/de-DE/admin/settings", AdminSettingsPending],
+    [ROUTES.ADMIN.INDEX, AdminDashboardPending],
+    ["/de-DE/admin/settings", SettingsPending],
   ])("renders the skeleton of the page at %s", (path, Page) => {
     const queryClient = adminQueryClient()
-    const page = renderWithRouter({ queryClient, ui: <Page /> }).container.innerHTML
+    const router = createTestRouter({ path, routeTree })
+    const page = renderWithRouter({ queryClient, router, ui: <Page /> }).container.innerHTML
     cleanup()
-    const { container } = renderWithRouter({ queryClient, router: createTestRouter({ path, routeTree }), ui: <AdminPending /> })
+    const { container } = renderWithRouter({ queryClient, router, ui: <AdminPending /> })
 
     expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1)
     expect(busyMarkup(container)).toBe(page)
@@ -33,7 +35,7 @@ describe("admin skeletons", () => {
   })
 
   it.each([
-    ["/admin", 1],
+    [ROUTES.ADMIN.INDEX, 1],
     ["/admin/unknown/create", 0],
   ])("draws the breadcrumb trail of %s", (path, dividers) => {
     const { container } = renderWithRouter({ router: createTestRouter({ path, routeTree }), ui: <AdminPending /> })

@@ -62,7 +62,7 @@ describe("lesson editor", () => {
     expect(screen.getByRole("link", { name: "The walkthrough" })).toHaveAttribute("href", COURSE_PATH)
     expect(screen.getByRole("link", { name: labels.lessonEditor.view })).toHaveAttribute(
       "href",
-      `${ROUTES.COURSES}/${EDITED_COURSE.slug}/${EDITED_LESSON.slug}`,
+      `${ROUTES.COURSES.INDEX}/${EDITED_COURSE.slug}/${EDITED_LESSON.slug}`,
     )
     expect(screen.getByLabelText(labels.lesson.title)).toHaveValue("Boundaries")
     expect(screen.getByLabelText(labels.lessonEditor.description)).toHaveValue("Read the code.")

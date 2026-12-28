@@ -150,7 +150,7 @@ isolate があるロケールで最初の名前空間を読み込むと、リク
 
 クローラーは最初のレスポンスで、すべてのセクションが所定の位置にあるページ全体を受け取ります。TanStack Start は、`isbot` がユーザーエージェントを認識したリクエストには、すべてのセクションを待ってから応答し、router-core のパッチによって、ルーターがそれより前に React のストリームを読むことはありません（[依存関係](/docs/conventions/dependencies)）。`isbot` は `curl` や Bun と Node の `fetch` もクローラーとみなすため、ストリーミングを計測するスクリプトはブラウザーのユーザーエージェントを送る必要があります。
 
-`src/routes/__test__/admin-products-loaders.test.tsx` は、Polar のカタログを読み込んでいる間も `/admin/products` がレンダリングされることと、`/admin` が Polar から何も読み取らないことを確認します。`app-billing-routes.component.test.tsx` は、データがストリーミングされている間、請求履歴がスケルトンを表示し続けることを確認し、`lesson-routes.component.test.tsx` は、ストリームを読み込み直している間もプレーヤーがその場所を保つことを確認します。
+`src/routes/__test__/admin-products-loaders.test.tsx` は、Polar のカタログを読み込んでいる間も `/admin/products` がレンダリングされることと、`/admin` が Polar から何も読み取らないことを確認します。`app-billing-routes.component.test.tsx` は、データがストリーミングされている間、請求履歴がスケルトンを表示し続けることを確認し、`lesson-player.component.test.tsx` は、ストリームを読み込み直している間もプレーヤーがその場所を保つことを確認します。
 
 ## レッスンはストリームと一緒に届く [#a-lesson-arrives-with-its-stream]
 
@@ -173,7 +173,7 @@ isolate があるロケールで最初の名前空間を読み込むと、リク
 
 1 つのレッスンに必要なサーバー関数は 2 つから 1 つになり、リンクに 300 ms 留まれば、クリックの時点で読み込むものは何も残りません。リンクに留まらずにクリックした場合は、プレーヤーが見出しと一緒にレンダリングされるため、見出しが以前より最大 60 ms 遅れることがあります。
 
-`e2e/specs/courses.spec.ts` は、カリキュラムのレッスン、続いて **次のレッスン** にポインターを留め、`getLesson` が答えた時点ですべてのサーバー関数を保留してからクリックします。各レッスンは見出しを、最初のレッスンはプレーヤーも、スケルトンなしで表示し、`getLessonPlayback` は一度も呼ばれません。`src/routes/__test__/course-loaders.test.tsx` は、ローダーがリクエストなしでレッスンからストリームのクエリを満たし、クエリがすでに持っているストリームを残すことを確認します。`lesson-page-use-cases.test.ts` は、`getLessonPlayback` が署名する視聴者とまったく同じ視聴者に対して `getLesson` がストリームに署名することを、`lesson-routes.component.test.tsx` は、**次へ** が次のレッスンの位置で専用のプレーヤーを開くことを確認します。
+`e2e/specs/courses.spec.ts` は、カリキュラムのレッスン、続いて **次のレッスン** にポインターを留め、`getLesson` が答えた時点ですべてのサーバー関数を保留してからクリックします。各レッスンは見出しを、最初のレッスンはプレーヤーも、スケルトンなしで表示し、`getLessonPlayback` は一度も呼ばれません。`src/routes/__test__/course-loaders.test.tsx` は、ローダーがリクエストなしでレッスンからストリームのクエリを満たし、クエリがすでに持っているストリームを残すことを確認します。`lesson-page-use-cases.test.ts` は、`getLessonPlayback` が署名する視聴者とまったく同じ視聴者に対して `getLesson` がストリームに署名することを、`lesson-player.component.test.tsx` は、**次へ** が次のレッスンの位置で専用のプレーヤーを開くことを確認します。
 
 プリロードで有料レッスンが開かれることはありません。開くと購入の最初の利用として数えられるレッスンについて、`getLesson` はプリロードではストリームと資料を渡さず、何も記録しません。そのため、そのようなレッスンは、プリロードされなかったレッスンと同じく、クリックの後でそれらを読み込みます（[アクセスレベル](/docs/features/courses#access-levels)）。`lesson-first-use.test.ts` は、そのようなレッスンのプリロードが何も記録せず、キャッシュに何も残さないこと、そしてクリックでレッスンを開いたことが記録されることを確認します。`e2e/specs/withdrawal.spec.ts` は、有料レッスンへのリンクにポインターを留めた後も、ライセンスが未使用のままであることを確認します。
 

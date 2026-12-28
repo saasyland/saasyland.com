@@ -26,14 +26,15 @@ Better Auth almacena usuarios, cuentas, sesiones y tokens de verificación en D1
 
 ## Guardas de ruta
 
-| Guarda               | Usada por                        | Comportamiento                                                                                     |
-| -------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `requireSignedIn`    | `/app`                           | Redirige al inicio de sesión si no hay sesión, con la página como `redirect`, y devuelve la sesión |
-| `requireAdmin`       | `/admin`                         | Además exige el permiso `admin: ["access"]`; en caso contrario, redirige a `/app`                  |
-| `requirePermission`  | Cada página de administración    | Exige la declaración propia de la página; en caso contrario, redirige a `/admin`                   |
-| `redirectIfSignedIn` | `/auth/sign-in`, `/auth/sign-up` | Envía a un usuario con sesión iniciada a `redirect` o, según su rol, a `/admin` o a `/app`         |
-| `redirectAfterAuth`  | `/auth/callback`                 | Exige una sesión y después redirige a `redirect` o al espacio de trabajo correspondiente al rol    |
-| `redirectIfVerified` | `/auth/verify-email`             | Envía una sesión con una dirección confirmada a `redirect` o, según su rol, a `/admin` o a `/app`  |
+| Guarda                       | Usada por                                         | Comportamiento                                                                                                                          |
+| ---------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `requireSignedIn`            | `/app`                                            | Redirige al inicio de sesión si no hay sesión, con la página como `redirect`, y devuelve la sesión                                      |
+| `requireAdmin`               | `/admin`, `/preview/landing`                      | Además redirige a `/app` sin el permiso `admin: ["access"]`, y al personal sin autenticación de dos factores a `/auth/two-factor-setup` |
+| `requirePermission`          | Cada página de administración, `/preview/landing` | Exige la declaración propia de la página; en caso contrario, redirige a `/admin`                                                        |
+| `requireStaffTwoFactorSetup` | `/auth/two-factor-setup`                          | Exige una sesión y envía a un usuario que no necesita configurar los dos factores a `redirect` o, según su rol, a `/admin` o a `/app`   |
+| `redirectIfSignedIn`         | `/auth/sign-in`, `/auth/sign-up`                  | Envía a un usuario con sesión iniciada a `redirect` o, según su rol, a `/admin` o a `/app`                                              |
+| `redirectAfterAuth`          | `/auth/callback`                                  | Exige una sesión y después redirige a `redirect` o al espacio de trabajo correspondiente al rol                                         |
+| `redirectIfVerified`         | `/auth/verify-email`                              | Envía una sesión con una dirección confirmada a `redirect` o, según su rol, a `/admin` o a `/app`                                       |
 
 Las guardas cargan la sesión a través de la caché de consultas y, cuando cambia el usuario con sesión iniciada, eliminan con `removeUserData` de `auth.session.ts` todas las consultas en caché que no son públicas. [Sesiones](/docs/features/sessions#cached-data-and-the-signed-in-account) explica cómo saben de quién son los datos de la caché.
 

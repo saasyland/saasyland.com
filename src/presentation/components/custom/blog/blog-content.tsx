@@ -6,7 +6,9 @@ import { compiledBlogPost } from "~/src/integrations/fumadocs/fumadocs.blog-cont
 
 import { mdxComponents } from "~/src/presentation/components/custom/mdx/mdx-components"
 
-const route = getRouteApi("/_site/_marketing/blog/$")
+import { ROUTE_IDS } from "~/src/routes"
+
+const route = getRouteApi(ROUTE_IDS.BLOG.POST)
 
 export const BlogContent = (): JSX.Element => {
   const { post } = route.useLoaderData()

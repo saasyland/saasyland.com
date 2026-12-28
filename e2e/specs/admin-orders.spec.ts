@@ -17,9 +17,10 @@ import {
   TEST_ORDER_PRODUCTS,
   TEST_REVENUE_ORDERS,
 } from "~/e2e/data/payments"
+import { TABLE_ROW_SEARCH } from "~/e2e/data/table-rows"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { cardTitled } from "~/e2e/fixtures/cards"
-import { filterByOption, filterDialog, gridOf, removeFilter, resetLayout } from "~/e2e/fixtures/data-grid"
+import { expectViewInAddress, filterByOption, filterDialog, gridOf, removeFilter, resetLayout } from "~/e2e/fixtures/data-grid"
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
 import navigationMessages from "~/messages/en-US/navigation.payments.json" with { type: "json" }
 import customersMessages from "~/messages/en-US/pages.admin.customers.json" with { type: "json" }
@@ -71,7 +72,7 @@ const polarValueOf = ({ page, term }: { readonly page: Page; readonly term: stri
 test("the admin finds the buyer's orders by search, status and product, and opens one with Polar's live payment", async ({ page }) => {
   await signInAsAdmin(page)
   await page.getByRole("main").getByRole("link", { exact: true, name: navigationMessages.dashboard.orders }).click()
-  await expect(page).toHaveURL(ROUTES.ADMIN.ORDERS)
+  await expect(page).toHaveURL(ROUTES.ADMIN.ORDERS.INDEX)
   await expect(page.getByRole("heading", { level: 1, name: ordersMessages.title })).toBeVisible()
 
   const rows = rowsOf(page)
@@ -94,7 +95,7 @@ test("the admin finds the buyer's orders by search, status and product, and open
 
   await test.step("open an order, which shows Polar's live payment beside the saved copy", async () => {
     await rows.getByRole("link", { name: new RegExp(paidOrder.id, "u") }).click()
-    await expect(page).toHaveURL(`${ROUTES.ADMIN.ORDERS}/${paidOrder.id}`)
+    await expect(page).toHaveURL(`${ROUTES.ADMIN.ORDERS.INDEX}/${paidOrder.id}`)
     await expect(page.getByRole("heading", { level: 1, name: TEST_ORDER_PRODUCTS.STARTER.name })).toBeVisible()
     await expect(polarValueOf({ page, term: detail.polar.fields.discountName })).toHaveText(TEST_BUYER_SHOWN.discount)
     await expect(polarValueOf({ page, term: detail.polar.fields.billingCountry })).toHaveText(TEST_ORDER_BILLING.countryName)
@@ -120,7 +121,7 @@ test("the admin finds the buyer's orders by search, status and product, and open
 
 test("the admin reads the payment dispute Polar records on an order, and that an order without one has none", async ({ appPage, page }) => {
   await signInAsAdmin(page)
-  await page.goto(`${ROUTES.ADMIN.ORDERS}/${TEST_ORDER_DISPUTE.orderId}`)
+  await page.goto(`${ROUTES.ADMIN.ORDERS.INDEX}/${TEST_ORDER_DISPUTE.orderId}`)
   await appPage.waitForAppReady()
 
   const disputes = cardTitled({ page, title: detail.disputes.title })
@@ -130,14 +131,14 @@ test("the admin reads the payment dispute Polar records on an order, and that an
   await expect(valueIn({ card: disputes, term: detail.disputes.fields.evidenceDueBy })).toHaveText(detail.none)
   await expect(disputes.getByText(detail.disputes.licence)).toBeVisible()
 
-  await page.goto(`${ROUTES.ADMIN.ORDERS}/${refundedOrder.id}`)
+  await page.goto(`${ROUTES.ADMIN.ORDERS.INDEX}/${refundedOrder.id}`)
   await appPage.waitForAppReady()
   await expect(cardTitled({ page, title: detail.disputes.title }).getByText(detail.disputes.none)).toBeVisible()
 })
 
 test("the admin filters the buyer's orders by discount and billing country, and sees both in the list", async ({ appPage, page }) => {
   await signInAsAdmin(page)
-  await page.goto(ROUTES.ADMIN.ORDERS)
+  await page.goto(ROUTES.ADMIN.ORDERS.INDEX)
   await appPage.waitForAppReady()
 
   const rows = rowsOf(page)
@@ -178,7 +179,7 @@ test("the admin filters the buyer's orders by discount and billing country, and 
 
 test("the admin narrows the buyer's orders by total and day and sorts them by total on the server", async ({ appPage, page }) => {
   await signInAsAdmin(page)
-  await page.goto(ROUTES.ADMIN.ORDERS)
+  await page.goto(ROUTES.ADMIN.ORDERS.INDEX)
   await appPage.waitForAppReady()
 
   const rows = rowsOf(page)
@@ -218,7 +219,7 @@ test("the admin narrows the buyer's orders by total and day and sorts them by to
 
 test("the admin hides, shows, pins and moves columns, keeps the layout after a reload and resets it", async ({ appPage, page }) => {
   await signInAsAdmin(page)
-  await page.goto(ROUTES.ADMIN.ORDERS)
+  await page.goto(ROUTES.ADMIN.ORDERS.INDEX)
   await appPage.waitForAppReady()
 
   const headerNames = page.getByRole("table", { name: ordersMessages.title }).getByRole("columnheader")
@@ -272,7 +273,7 @@ test("the admin hides, shows, pins and moves columns, keeps the layout after a r
 
 test("the admin exports the orders the search finds to a CSV with the visible columns", async ({ appPage, page }) => {
   await signInAsAdmin(page)
-  await page.goto(ROUTES.ADMIN.ORDERS)
+  await page.goto(ROUTES.ADMIN.ORDERS.INDEX)
   await appPage.waitForAppReady()
   await searchForBuyer(page)
 
@@ -299,7 +300,7 @@ test("the admin exports the orders the search finds to a CSV with the visible co
 
 test("the admin filters, hides a column, resizes one and selects a row from the keyboard", async ({ appPage, page }) => {
   await signInAsAdmin(page)
-  await page.goto(ROUTES.ADMIN.ORDERS)
+  await page.goto(ROUTES.ADMIN.ORDERS.INDEX)
   await appPage.waitForAppReady()
   await searchForBuyer(page)
   const rows = rowsOf(page)
@@ -350,7 +351,7 @@ test("the admin filters, hides a column, resizes one and selects a row from the 
 
 test("an order Polar does not answer for shows the saved copy and says Polar could not be reached", async ({ appPage, page }) => {
   await signInAsAdmin(page)
-  await page.goto(`${ROUTES.ADMIN.ORDERS}/${revenueOrder.id}`)
+  await page.goto(`${ROUTES.ADMIN.ORDERS.INDEX}/${revenueOrder.id}`)
   await appPage.waitForAppReady()
 
   await expect(page.getByRole("status").filter({ hasText: detail.polar.unavailable.title })).toBeVisible()
@@ -446,7 +447,7 @@ test("the customers tab lists the buyer with their orders and what they paid aft
   await expect(page).toHaveURL(`${ROUTES.ADMIN.USERS.INDEX}/${TEST_ORDER_BUYER.id}`)
   await expect(page.getByRole("main").getByRole("link", { name: new RegExp(`^${TEST_ORDER_PRODUCTS.STARTER.name}`, "u") })).toHaveAttribute(
     "href",
-    `${ROUTES.ADMIN.ORDERS}/${paidOrder.id}`,
+    `${ROUTES.ADMIN.ORDERS.INDEX}/${paidOrder.id}`,
   )
 })
 
@@ -455,7 +456,7 @@ test("the admin ticks two statuses and sees each one as a chip and in the result
   page,
 }) => {
   await signInAsAdmin(page)
-  await page.goto(ROUTES.ADMIN.ORDERS)
+  await page.goto(ROUTES.ADMIN.ORDERS.INDEX)
   await appPage.waitForAppReady()
   await searchForBuyer(page)
   const rows = rowsOf(page)
@@ -477,4 +478,54 @@ test("the admin ticks two statuses and sees each one as a chip and in the result
   await expect(rows.filter({ hasText: refundedOrder.id })).toHaveCount(1)
   await expect(filterDialog(page)).toBeVisible()
   await closeFilter(page)
+})
+
+test("the orders table keeps its filter, sorting and page in the address", async ({ appPage, page }) => {
+  await signInAsAdmin(page)
+  await expectViewInAddress({
+    appPage,
+    filter: (grid) => filterByOption({ column: headers.status, grid, option: ordersMessages.status[POLAR.ORDER_STATUS.PAID] }),
+    label: ordersMessages.title,
+    page,
+    path: ROUTES.ADMIN.ORDERS.INDEX,
+    search: TABLE_ROW_SEARCH,
+    sortedColumn: headers.totalAmount,
+  })
+})
+
+test("the customers table keeps its filter, sorting and page in the address", async ({ appPage, page }) => {
+  const customerHeaders = customersMessages.table.headers
+  await signInAsAdmin(page)
+  await expectViewInAddress({
+    appPage,
+
+    filter: async () => {
+      const orders = await openFilter({ column: customerHeaders.orders, page })
+      await orders.getByRole("textbox", { name: gridFilters.range.min }).fill("1")
+      await orders.getByRole("textbox", { name: gridFilters.range.min }).press("Tab")
+      await closeFilter(page)
+    },
+
+    label: customersMessages.metadata.title,
+    page,
+    path: ROUTES.ADMIN.USERS.CUSTOMERS,
+    search: TABLE_ROW_SEARCH,
+    sortedColumn: customerHeaders.lastOrderAt,
+  })
+})
+
+test("an address with wrong parameters opens the standard view of a table", async ({ appPage, page }) => {
+  const orders = {
+    columnFilters: [{ id: "status", value: ["gone"] }],
+    pagination: { pageIndex: "second", pageSize: 7 },
+    sorting: [{ desc: true, id: "password" }],
+  }
+  await signInAsAdmin(page)
+  await appPage.open(`${ROUTES.ADMIN.ORDERS.INDEX}?tables=${encodeURIComponent(JSON.stringify({ orders }))}`)
+  const grid = gridOf({ label: ordersMessages.title, page })
+
+  await expect(rowsOf(page)).not.toHaveCount(0)
+  await expect(grid.getByRole("button", { name: gridMessages.filters.remove.replace("{column}", headers.status) })).toHaveCount(0)
+  await expect(grid.locator("[aria-sort=descending]")).toHaveCount(0)
+  await expect(grid.getByRole("button", { name: gridMessages.pagination.previous })).toBeDisabled()
 })

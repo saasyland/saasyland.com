@@ -21,6 +21,7 @@ import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { clientHeaders } from "~/e2e/fixtures/address"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import { ROUTES } from "~/src/routes"
 
 const SIGNED_DOWNLOAD = new RegExp(`^${STATIC_FILES.PATH_PREFIX.LESSON_ATTACHMENT}/[\\da-z]+\\.[\\da-f]{64}/[\\da-f-]{36}/[\\w.-]+$`, "u")
 const FORGED_SIGNATURE = "0".repeat(64)
@@ -69,7 +70,7 @@ test.describe("lesson materials", () => {
     await expect(materials(page).getByRole("link")).toHaveCount(0)
 
     await authPage.signIn(TEST_CUSTOMER.email)
-    await expect(page).toHaveURL("/app")
+    await expect(page).toHaveURL(ROUTES.APP.INDEX)
     await appPage.open(testLessonPath(TEST_PAID_LESSON.slug))
     await expect(materials(page).getByText(TEST_CHECKLIST.title[I18N.SUPPORTED_LOCALE.EN_US])).toBeVisible()
     await expect(materials(page).getByRole("link")).toHaveCount(0)
@@ -81,7 +82,7 @@ test.describe("lesson materials", () => {
     page,
   }) => {
     await authPage.signIn(TEST_COURSE_LEARNER.email)
-    await expect(page).toHaveURL("/app")
+    await expect(page).toHaveURL(ROUTES.APP.INDEX)
     await appPage.open(testLessonPath(TEST_PAID_LESSON.slug))
 
     const response = await page.request.get(await downloadOf({ page, title: TEST_CHECKLIST.title[I18N.SUPPORTED_LOCALE.EN_US] }))

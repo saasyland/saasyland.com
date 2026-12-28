@@ -17,7 +17,7 @@ Cuando la página pertenece a una funcionalidad que un proyecto puede dejar fuer
 
 ## 2. Crea el archivo de ruta
 
-Crea `src/routes/admin.analytics.tsx`. La ruta define solo el componente de página, `staticData`, el loader, `head` y `pendingComponent`, y esta también su permiso y el periodo que guarda en la dirección ([Guardar el estado de la página en la URL](/docs/guides/url-state)); el generador del router registra el archivo en `src/routeTree.gen.ts`.
+Crea `src/routes/admin.analytics.tsx`. La ruta define solo el componente de página, `staticData`, el loader, `head` y `pendingComponent`, y esta también su permiso y el periodo y la lista de tráfico que guarda en la dirección ([Guardar el estado de la página en la URL](/docs/guides/url-state)); el generador del router registra el archivo en `src/routeTree.gen.ts`.
 
 ```tsx title="src/routes/admin.analytics.tsx"
 const AnalyticsPage = (): JSX.Element => {
@@ -52,10 +52,13 @@ const AnalyticsPage = (): JSX.Element => {
   )
 }
 
-const SEARCH_DEFAULTS = { range: TIME_SERIES.RANGE.LAST_30_DAYS }
+const SEARCH_DEFAULTS = { breakdown: ANALYTICS.TRAFFIC.BREAKDOWN.PAGES, range: TIME_SERIES.RANGE.LAST_30_DAYS }
 
 export const Route = createFileRoute("/admin/analytics")({
-  validateSearch: zod.object({ range: searchParamsZodSchemas.choice({ choices: ANALYTICS.RANGES, fallback: SEARCH_DEFAULTS.range }) }),
+  validateSearch: zod.object({
+    breakdown: searchParamsZodSchemas.choice({ choices: ANALYTICS.TRAFFIC.BREAKDOWNS, fallback: SEARCH_DEFAULTS.breakdown }),
+    range: searchParamsZodSchemas.choice({ choices: ANALYTICS.RANGES, fallback: SEARCH_DEFAULTS.range }),
+  }),
   search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },
   loaderDeps: ({ search: { range } }) => ({ range }),
   beforeLoad: requirePermission({ analytics: ["read"], order: ["read"] }),
@@ -77,7 +80,7 @@ export const Route = createFileRoute("/admin/analytics")({
 
 `requirePermission` indica la declaración que necesitan las queries de la página y devuelve a `/admin` a un miembro del equipo que no la tenga ([Roles y permisos](/docs/guides/roles-and-permissions#pages-and-menus)). Una página que cualquier miembro del equipo puede abrir la omite.
 
-Las queries que necesita la primera parte de la respuesta de la página van en el mismo `Promise.all`, por ejemplo `context.queryClient.query({ ...getUsersPageQuery({ pageSize: dataGridPageSize(USER_GRID_ID) }), staleTime: "static" })` en `src/routes/admin.users.all.tsx`; una sección que puede esperar, como una estadística o un panel, llega en cambio en streaming a su esqueleto ([Secciones en streaming](/docs/conventions/routes#streamed-sections)). `pageHead` construye el título, la descripción, la URL canónica y los enlaces a los demás idiomas a partir de `metadata` del loader. `AdminAnalyticsPending` es el esqueleto propio de la página, que solo se muestra cuando una navegación tarda más de <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Escríbelo en su propio archivo junto a los componentes de la página, aquí `custom/admin/analytics/admin-analytics-pending.tsx`, a partir de `PageHeaderPending` de `page-header-pending.tsx` para la cabecera y los esqueletos de sus bloques, como `DataGridPending` de `data-grid-pending.tsx`, de modo que reproduzca la estructura de la página. El esqueleto del layout de administración lo lee de la ruta, así que también se muestra cuando alguien entra en `/admin/analytics` desde fuera del área de administración.
+Las queries que necesita la primera parte de la respuesta de la página van en el mismo `Promise.all`, por ejemplo `context.queryClient.query({ ...orderFiltersQuery, staleTime: "static" })` en `src/routes/admin.orders.index.tsx`; una sección que puede esperar, como una estadística o un panel, llega en cambio en streaming a su esqueleto ([Secciones en streaming](/docs/conventions/routes#streamed-sections)). `pageHead` construye el título, la descripción, la URL canónica y los enlaces a los demás idiomas a partir de los `metadata` de los mensajes de la página. `AdminAnalyticsPending` es el esqueleto propio de la página, que solo se muestra cuando una navegación tarda más de <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Escríbelo en su propio archivo junto a los componentes de la página, aquí `custom/admin/analytics/admin-analytics-pending.tsx`, a partir de `PageHeaderPending` de `page-header-pending.tsx` para la cabecera y los esqueletos de sus bloques, como `DataGridPending` de `data-grid-pending.tsx`, de modo que reproduzca la estructura de la página. El esqueleto del layout de administración lo lee de la ruta, así que también se muestra cuando alguien entra en `/admin/analytics` desde fuera del área de administración.
 
 Consulta [Esqueletos](/docs/conventions/routes#skeletons).
 
@@ -98,7 +101,7 @@ Añade la etiqueta como `admin.analytics` a `messages/<locale>/navigation.analyt
 
 ## 4. Añade los mensajes de la página
 
-Crea `messages/<locale>/pages.admin.analytics.json` en todos los idiomas. `metadata` es obligatorio porque el loader lo lee para la cabecera del documento:
+Crea `messages/<locale>/pages.admin.analytics.json` en todos los idiomas. `metadata` es obligatorio porque `pageHead` lo lee para la cabecera del documento:
 
 ```json
 {

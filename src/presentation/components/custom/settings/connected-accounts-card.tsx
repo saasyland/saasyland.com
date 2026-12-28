@@ -1,13 +1,12 @@
 import type { JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { useLocation } from "@tanstack/react-router"
+import { useSearch } from "@tanstack/react-router"
 import { CircleAlert } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
 import { authErrorKey } from "~/src/integrations/better-auth/auth.errors"
-import { authZodSchemas } from "~/src/integrations/better-auth/auth.zod"
 
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
 
@@ -19,17 +18,17 @@ export const ConnectedAccountsCard = (): JSX.Element => {
   const t = useTranslations("auth")
 
   const accounts = useSuspenseQuery(listAccountsQuery).data
-  const linkError = useLocation({ select: (location) => authZodSchemas.settingsSearch.parse(location.search).error })
+  const { error } = useSearch({ strict: false })
 
   const isLastMethod = accounts.length === 1
 
   return (
     <>
-      {linkError && (
+      {error && (
         <div className="px-(--card-spacing) py-4">
           <Alert variant="destructive">
             <CircleAlert aria-hidden />
-            <AlertDescription>{t(`errors.${authErrorKey({ code: linkError })}`)}</AlertDescription>
+            <AlertDescription>{t(`errors.${authErrorKey({ code: error })}`)}</AlertDescription>
           </Alert>
         </div>
       )}

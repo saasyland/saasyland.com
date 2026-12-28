@@ -15,7 +15,9 @@ import { Card } from "~/src/presentation/components/shadcn/card"
 
 import { SalesFunnelStep } from "~/src/presentation/components/custom/admin/analytics/sales-funnel-step"
 
-const route = getRouteApi("/admin/analytics")
+import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi(ROUTES.ADMIN.ANALYTICS)
 
 export const SalesFunnel = (): JSX.Element => {
   const t = useTranslations("pages.admin.analytics.funnel")

@@ -13,6 +13,8 @@ import { ROUTES } from "~/src/routes"
 
 const WINDOW = { height: 720, width: 1280 } as const
 
+const LEAST_SCROLLBAR_WIDTH = { chromium: 1, firefox: 1, webkit: 0 } as const
+
 test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] }, viewport: WINDOW })
 
 interface PageFixtures {
@@ -25,6 +27,18 @@ const spanOf = (locator: Locator) =>
     const { left, width } = element.getBoundingClientRect()
 
     return { left, width }
+  })
+
+const scrollbarWidth = (page: Page): Promise<number> =>
+  page.evaluate(() => {
+    const scroller = document.createElement("div")
+    scroller.style.overflow = "scroll"
+    scroller.style.scrollbarWidth = getComputedStyle(document.documentElement).scrollbarWidth
+    document.body.append(scroller)
+    const width = scroller.offsetWidth - scroller.clientWidth
+    scroller.remove()
+
+    return width
   })
 
 const hiddenHeight = (scroller: Locator): Promise<number> => scroller.evaluate((element) => element.scrollHeight - element.clientHeight)
@@ -101,11 +115,12 @@ test("an admin page keeps its content in place whether or not it scrolls, and th
 })
 
 test("the window keeps the scrollbar's room on a page that fits", async ({ appPage, browserName, page }) => {
-  test.info().skip(browserName !== "chromium", "WebKit on macOS draws overlay scrollbars, which take no room")
   await openScrollingPage({ pageFixtures: { appPage, page }, path: ROUTES.TERMS })
   await growPastPage({ page, scroller: page.locator("html") })
-  const box = await spanOf(page.locator("body"))
-  expect(box.width).toBeLessThan(WINDOW.width)
+  const scrollbar = await scrollbarWidth(page)
+  expect(scrollbar).toBeGreaterThanOrEqual(LEAST_SCROLLBAR_WIDTH[browserName])
+  await expect(page.locator("html")).toHaveCSS("scrollbar-gutter", "stable")
+  expect(await spanOf(page.locator("body"))).toEqual({ left: 0, width: WINDOW.width - scrollbar })
 })
 
 test("opening the docs search leaves the docs page in place", async ({ appPage, page }) => {

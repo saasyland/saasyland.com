@@ -21,7 +21,7 @@ export const ContinueLearningEmpty = (): JSX.Element => {
         <EmptyDescription>{t("none.description")}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <LinkButton size="sm" to={ROUTES.COURSES} variant="outline">
+        <LinkButton size="sm" to={ROUTES.COURSES.INDEX} variant="outline">
           {t("none.action")}
         </LinkButton>
       </EmptyContent>

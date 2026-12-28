@@ -33,13 +33,13 @@ Regional pricing still applies to referred buyers: the referral travels in metad
 
 ## Configuration
 
-Tracking stays off, even while the programme is open, until the Worker has `AFFONSO_PROGRAM_ID`. It is public (it appears in the script tag), so it is a plain variable rather than a secret. Set it only for the mode that takes real payments, in that mode's `env` in `cloudflare.config.ts`:
+Tracking stays off, even while the programme is open, until the Worker has `AFFONSO_PROGRAM_ID`. It is public (it appears in the script tag), so it is a plain variable rather than a secret. Set it only for the mode that takes real payments: write the program ID from Affonso into `WORKERS.AFFONSO_PROGRAM_ID` (`src/integrations/cloudflare-workers/workers.constants.ts`), which that mode's `env` in `cloudflare.config.ts` reads:
 
 ```ts
-AFFONSO_PROGRAM_ID: bindings.text("<program ID from Affonso>"),
+AFFONSO_PROGRAM_ID: bindings.text<string>(WORKERS.AFFONSO_PROGRAM_ID[ENVIRONMENT.NAME.PRODUCTION]),
 ```
 
-SaaSy Land's own production Worker sets it in `cloudflare.config.ts`, so the live site tracks referrals once the programme opens. The development and preview Workers set none, and `test` sets a dummy ID for the browser tests.
+SaaSy Land's own production Worker sets it, so the live site tracks referrals once the programme opens. The development and preview Workers set none, and `test` sets a dummy ID for the browser tests.
 
 Then, once:
 

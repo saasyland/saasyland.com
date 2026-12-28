@@ -30,37 +30,29 @@ const WEBKIT = "webkit"
 
 const CANCELLED_LOAD = "cancelled"
 
-const WAITING_FOR_VISITOR_KEY = "__e2eWaitingForVisitor"
+const SHOWN_RECORDER = "__e2eReportShown"
 
-const markWaitingForVisitor = (key: string): void => {
+const showPageOnceItWaits = (recorder: string): void => {
   let leaving = false
-  const waiting = Promise.withResolvers<void>()
-  Reflect.set(globalThis, key, waiting.promise)
   globalThis.addEventListener("beforeunload", () => {
     leaving = true
   })
   globalThis.addEventListener = new Proxy(globalThis.addEventListener, {
     apply: (listen, page, listener: Parameters<Window["addEventListener"]>) => {
-      if (leaving && listener.includes("pageshow")) {
-        waiting.resolve()
-      }
-
       Reflect.apply(listen, page, listener)
+      if (leaving && listener.includes("pageshow")) {
+        leaving = false
+        queueMicrotask(() => {
+          globalThis.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: false }))
+
+          const report: unknown = Reflect.get(globalThis, recorder)
+          if (typeof report === "function") {
+            Reflect.apply(report, globalThis, [])
+          }
+        })
+      }
     },
   })
-}
-
-const waitUntilWaitingForVisitor = async (page: Page): Promise<void> => {
-  await page.evaluate(async (key) => {
-    const waiting: unknown = Reflect.get(globalThis, key)
-    if (waiting instanceof Promise) {
-      await waiting
-
-      return
-    }
-
-    throw new TypeError(`${key} holds no promise`)
-  }, WAITING_FOR_VISITOR_KEY)
 }
 
 const WAITING_ERROR_RECORDER = "__e2eReportWaitingError"
@@ -256,15 +248,13 @@ test.describe("a visitor leaving a page", () => {
     expect(lessons).toHaveLength(1)
   })
 
-  test("goes where they asked when the page finishes loading after they began to leave it", async ({ appPage, browserName, page }) => {
-    test
-      .info()
-      .skip(
-        browserName !== WEBKIT,
-        "WebKit, where the browser suite saw it, fires the load event of a page that the visitor has begun to leave",
-      )
+  test("goes where they asked when the page finishes loading after they began to leave it", async ({ appPage, page }) => {
     const lessons = recordDocuments({ page, pathname: LESSON })
-    await page.addInitScript(markWaitingForVisitor, WAITING_FOR_VISITOR_KEY)
+    const shown = Promise.withResolvers<void>()
+    await page.exposeFunction(SHOWN_RECORDER, () => {
+      shown.resolve()
+    })
+    await page.addInitScript(showPageOnceItWaits, SHOWN_RECORDER)
     const code = Promise.withResolvers<Route>()
     await page.route(LESSON_CODE, (route) => {
       code.resolve(route)
@@ -277,10 +267,7 @@ test.describe("a visitor leaving a page", () => {
 
       whileLeaving: async () => {
         await page.unroute(LESSON_CODE)
-        await waitUntilWaitingForVisitor(page)
-        await page.evaluate(() => {
-          globalThis.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: false }))
-        })
+        await shown.promise
       },
     })
 

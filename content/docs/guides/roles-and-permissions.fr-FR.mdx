@@ -67,7 +67,7 @@ Pour ajouter des organisations, partez du plugin d’organisations de Better Aut
 | Garde de page    | `requirePermission({ course: ["read"] })` dans le `beforeLoad` d’une page d’administration exige la déclaration propre à cette page                                                                 |
 | Fonction serveur | `authorized({ product: ["update"] })` sur chaque opération protégée                                                                                                                                 |
 | Connexion seule  | `authorized()` pour les opérations sur les données de l’appelant                                                                                                                                    |
-| Menus            | `hasPermission({ permission, role })`, avec le rôle de `usePermission()` (`src/hooks/auth/use-permission.ts`), masque ce que le rôle ne peut ni ouvrir ni lire                                      |
+| Menus            | `can(permission)`, la fonction que renvoie `usePermission()` (`src/hooks/auth/use-permission.ts`), masque ce que le rôle ne peut ni ouvrir ni lire                                                  |
 | Partout ailleurs | `hasPermission({ permission, role })` renvoie un booléen                                                                                                                                            |
 
 Les gardes de route et de page décident seulement des pages affichées. Les fonctions serveur peuvent être appelées directement via RPC : chacune doit donc vérifier sa propre permission. Masquer un bouton relève de la présentation, pas de l’autorisation.

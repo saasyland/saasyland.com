@@ -12,7 +12,9 @@ import { chosenFile } from "~/src/lib/files/chosen-file"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
-const route = getRouteApi("/admin/courses/$courseId_/lessons/$lessonId")
+import { ROUTE_IDS } from "~/src/routes"
+
+const route = getRouteApi(ROUTE_IDS.ADMIN.COURSES.LESSON)
 
 export const LessonVideoFileButton = ({ children }: Readonly<PropsWithChildren>): JSX.Element => {
   const { lessonId } = route.useParams()

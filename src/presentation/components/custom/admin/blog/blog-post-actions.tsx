@@ -17,6 +17,8 @@ import { DropdownMenuItem } from "~/src/presentation/components/shadcn/dropdown-
 
 import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu"
 
+import { ROUTES } from "~/src/routes"
+
 export const BlogPostActions = ({ post }: { readonly post: Blog["postRow"] }): JSX.Element => {
   const t = useTranslations("pages.admin.blog.actions")
   const locale = getCurrentLocale()
@@ -25,7 +27,7 @@ export const BlogPostActions = ({ post }: { readonly post: Blog["postRow"] }): J
   return (
     <div className="flex justify-end">
       <RowMenu label={t("menu", { title: localize({ locale, text: post.title }) })}>
-        <DropdownMenuItem href={linkOptions({ params: { slug: post.id }, to: "/admin/blog/$slug" })} textValue={t("edit")}>
+        <DropdownMenuItem href={linkOptions({ params: { slug: post.id }, to: ROUTES.ADMIN.BLOG.POST })} textValue={t("edit")}>
           <Pencil aria-hidden />
           {t("edit")}
         </DropdownMenuItem>

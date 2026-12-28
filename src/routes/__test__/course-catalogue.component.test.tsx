@@ -32,7 +32,7 @@ const unlockBand = () => {
 
 describe("course catalogue", () => {
   it("features the first course and lists the others with their state, size and free lessons", async () => {
-    await renderCourses({ path: ROUTES.COURSES })
+    await renderCourses({ path: ROUTES.COURSES.INDEX })
 
     const featured = screen.getByRole("link", { name: /The walkthrough/u })
 
@@ -49,7 +49,7 @@ describe("course catalogue", () => {
   })
 
   it("shows a course being recorded with its cover and offers what unlocks the paid lessons", async () => {
-    await renderCourses({ path: ROUTES.COURSES })
+    await renderCourses({ path: ROUTES.COURSES.INDEX })
 
     const tutorial = screen.getByRole("link", { name: /One-off tutorial/u })
 
@@ -64,21 +64,21 @@ describe("course catalogue", () => {
 
     expect(band.getByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toHaveAttribute(
       "href",
-      signedOutUnlock(ROUTES.COURSES),
+      signedOutUnlock(ROUTES.COURSES.INDEX),
     )
     expect(band.getByRole("link", { name: "Sign in" })).toHaveAttribute(
       "href",
-      withRedirect({ page: ROUTES.AUTH.SIGN_IN, path: ROUTES.COURSES }),
+      withRedirect({ page: ROUTES.AUTH.SIGN_IN, path: ROUTES.COURSES.INDEX }),
     )
   })
 
   it("offers a signed-in customer what unlocks the paid lessons", async () => {
-    await renderCourses({ account: {}, catalogue: { ...CATALOGUE, viewer: CUSTOMER }, path: ROUTES.COURSES })
+    await renderCourses({ account: {}, catalogue: { ...CATALOGUE, viewer: CUSTOMER }, path: ROUTES.COURSES.INDEX })
     const band = unlockBand()
 
     expect(band.getByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toHaveAttribute(
       "href",
-      signedInUnlock(ROUTES.COURSES),
+      signedInUnlock(ROUTES.COURSES.INDEX),
     )
     expect(band.queryByRole("link", { name: "Sign in" })).toBeNull()
   })
@@ -87,7 +87,7 @@ describe("course catalogue", () => {
     await renderCourses({
       account: { emailVerified: false },
       catalogue: { ...CATALOGUE, viewer: { ...CUSTOMER, mustConfirmEmail: true } },
-      path: ROUTES.COURSES,
+      path: ROUTES.COURSES.INDEX,
     })
 
     expect(screen.getByRole("link", { name: /The walkthrough/u })).toBeVisible()
@@ -96,7 +96,7 @@ describe("course catalogue", () => {
 
   it("shows a learner's progress and offers nothing to buy to someone who can open every lesson", async () => {
     const courses = [TUTORIAL_ROW, { ...WALKTHROUGH_ROW, completed: 2 }]
-    await renderCourses({ account: {}, catalogue: { courses, viewer: { ...CUSTOMER, unlocked: true } }, path: ROUTES.COURSES })
+    await renderCourses({ account: {}, catalogue: { courses, viewer: { ...CUSTOMER, unlocked: true } }, path: ROUTES.COURSES.INDEX })
 
     expect(screen.getByRole("progressbar", { name: nameMatching("2 of 4 completed") })).toHaveAttribute("aria-valuenow", "2")
     expect(screen.getByRole("link", { name: /One-off tutorial/u }).querySelector("img")).toHaveAttribute("fetchpriority", "high")
@@ -106,7 +106,7 @@ describe("course catalogue", () => {
   it("says the first courses are being recorded and points to the build log when nothing is published", async () => {
     await renderCourses({
       catalogue: { ...CATALOGUE, courses: [] },
-      path: ROUTES.COURSES,
+      path: ROUTES.COURSES.INDEX,
     })
 
     expect(screen.getByRole("heading", { level: 2, name: messages.catalogue.empty.title })).toBeVisible()
@@ -117,7 +117,7 @@ describe("course catalogue", () => {
   })
 
   it("keeps the courses link current in the localized navigation", async () => {
-    await renderCourses({ locale: I18N.SUPPORTED_LOCALE.PL_PL, path: ROUTES.COURSES })
+    await renderCourses({ locale: I18N.SUPPORTED_LOCALE.PL_PL, path: ROUTES.COURSES.INDEX })
 
     const nav = within(screen.getByRole("navigation", { name: plNavigationMessages.ariaLabel }))
     const pageLabel = getNavigationLabel(I18N.SUPPORTED_LOCALE.PL_PL)

@@ -17,7 +17,7 @@ import type { Testing } from "~/src/modules/_core/types/testing"
 import { writeCookie } from "~/src/lib/browser/write-cookie"
 import { readCookie } from "~/src/lib/http/cookie"
 import { present } from "~/src/lib/testing/lib/present"
-import { renderWithRouter } from "~/src/lib/testing/render/render"
+import { createTestRouter, renderWithRouter } from "~/src/lib/testing/render/render"
 
 import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
 
@@ -79,16 +79,19 @@ const INTL_WITHOUT_TIME_ZONE = { onError: expectOnlyTheMissingTimeZone }
 const INTL_WITH_TIME_ZONE = { timeZone: I18N.DEFAULT_TIMEZONE }
 
 export const renderGrid = ({
+  path = "/",
   props = {},
   queryClient = gridQueryClient(),
   withoutTimeZone = false,
 }: {
+  readonly path?: string
   readonly props?: Partial<ComponentProps<typeof DataGrid<Testing["gridRow"]>>>
   readonly queryClient?: QueryClient
   readonly withoutTimeZone?: boolean
 } = {}) =>
   renderWithRouter({
     queryClient,
+    router: createTestRouter({ path }),
     ui: (
       <IntlProvider
         formats={I18N.FORMATS}

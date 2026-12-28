@@ -26,7 +26,7 @@ export const moveCourse = createServerFn({ method: "POST" })
         id: courseId,
         items: courses,
         position: courses.indexOf(moving) + ORDERING.FIRST_POSITION + offset,
-      }).map((entry) => db.update(course).set({ position: entry.position }).where(eq(course.id, entry.id)))
+      }).map((entry) => db.update(course).set({ position: entry.position, updatedAt: course.updatedAt }).where(eq(course.id, entry.id)))
 
       if (first) {
         await db.batch([first, ...rest])

@@ -23,7 +23,7 @@ const STREAMED_SEGMENT = '<div hidden id="S:'
 const PLAYER_POSTER = 'class="media-poster-image"'
 
 const LOCKED_LESSONS = TEST_LESSONS.filter(({ access }) => access !== LESSON.ACCESS.PREVIEW)
-const COURSE_PATH = `${ROUTES.COURSES}/${TEST_COURSE.slug}`
+const COURSE_PATH = `${ROUTES.COURSES.INDEX}/${TEST_COURSE.slug}`
 const POLISH = I18N.SUPPORTED_LOCALE.PL_PL
 
 const inPolish = (pathname: string): string => localizedUrl({ baseUrl: APP_URL, locale: POLISH, pathname })
@@ -44,7 +44,7 @@ test("the course sitemap lists the catalogue, the course and its free lesson in 
   expect(response.status()).toBe(HTTP.STATUS.OK)
   expect(response.headers()["content-type"]).toMatch(XML_CONTENT_TYPE)
   for (const url of [
-    ...inEveryLocale(ROUTES.COURSES),
+    ...inEveryLocale(ROUTES.COURSES.INDEX),
     ...inEveryLocale(COURSE_PATH),
     ...inEveryLocale(testLessonPath(TEST_PREVIEW_LESSON.slug)),
   ]) {
@@ -66,7 +66,7 @@ test("a course page describes its course and its place under the catalogue in st
   expect(nodesOf({ nodes, schema: e2eZodSchemas.courseNode })).toStrictEqual([
     expect.objectContaining({ inLanguage: POLISH, name: TEST_COURSE.title[POLISH], url: inPolish(COURSE_PATH) }),
   ])
-  expect(trailAddresses(nodes)).toStrictEqual([[inPolish(ROUTES.HOME), inPolish(ROUTES.COURSES), inPolish(COURSE_PATH)]])
+  expect(trailAddresses(nodes)).toStrictEqual([[inPolish(ROUTES.HOME), inPolish(ROUTES.COURSES.INDEX), inPolish(COURSE_PATH)]])
 
   const robots = page.locator('head > meta[name="robots"]')
 
@@ -88,7 +88,7 @@ test("a lesson a visitor may watch is a web page whose breadcrumb leads through 
   expect(breadcrumbTrails(nodes)).toStrictEqual([
     [
       { item: inPolish(ROUTES.HOME), name: APP_NAME },
-      { item: inPolish(ROUTES.COURSES), name: polishCourseMessages.course.breadcrumb },
+      { item: inPolish(ROUTES.COURSES.INDEX), name: polishCourseMessages.course.breadcrumb },
       { item: inPolish(COURSE_PATH), name: TEST_COURSE.title[POLISH] },
       { item: inPolish(lesson), name: TEST_PREVIEW_LESSON.title[POLISH] },
     ],
@@ -98,14 +98,14 @@ test("a lesson a visitor may watch is a web page whose breadcrumb leads through 
 test("the course catalogue is a collection page whose main entity lists the published courses, under the home page in its breadcrumb", async ({
   request,
 }) => {
-  const response = await request.get(ROUTES.COURSES)
+  const response = await request.get(ROUTES.COURSES.INDEX)
   const nodes = structuredDataNodes(await response.text())
   const [catalogue] = nodesOf({ nodes, schema: e2eZodSchemas.collectionPage })
   const lists = nodesOf({ nodes, schema: e2eZodSchemas.courseList })
 
   expect(lists.map((list) => list["@id"])).toStrictEqual([catalogue?.mainEntity["@id"]])
   expect(lists.flatMap((list) => list.itemListElement.map(({ url }) => url))).toContain(englishUrl(COURSE_PATH))
-  expect(trailAddresses(nodes)).toStrictEqual([[englishUrl(ROUTES.HOME), englishUrl(ROUTES.COURSES)]])
+  expect(trailAddresses(nodes)).toStrictEqual([[englishUrl(ROUTES.HOME), englishUrl(ROUTES.COURSES.INDEX)]])
 })
 
 test("a crawler gets a lesson with every streamed section already in place, the player included", async ({ request }) => {

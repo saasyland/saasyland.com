@@ -1,12 +1,13 @@
 import { hashPassword } from "better-auth/crypto"
 
 import { AUTH } from "~/src/integrations/better-auth/auth.constants"
-import { I18N } from "~/src/integrations/use-intl/i18n.constants"
 
+import { AUDIT_LOG } from "~/src/modules/audit-log/audit-log.constants"
 import type { User } from "~/src/modules/user/user.types"
 
 import { TEST_ACCOUNTS, TEST_ADMIN, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
 import { literal } from "~/e2e/data/seed"
+import { TABLE_ROWS } from "~/e2e/data/table-rows"
 import { testEnvironment } from "~/e2e/data/test-environment"
 import { encryptedTestTwoFactor } from "~/e2e/data/two-factor"
 import type { E2e } from "~/e2e/e2e.types"
@@ -46,18 +47,13 @@ const twoFactorStatements = async (): Promise<string[]> => {
   })
 }
 
-const SEEDED_INVITATION = {
-  email: "seeded.invitation.for.a.rather.long.address@example.test",
-  expiresAt: Date.UTC(2099, 0, 1),
-  id: "test-invitation",
-  sentAt: Date.UTC(2026, 10, 20, 9),
-  tokenHash: "0".repeat(64),
-}
-
-const invitationStatement = (): string =>
-  `INSERT INTO invitation (id, email, role, locale, token_hash, invited_by, sent_at, expires_at) VALUES (${literal(SEEDED_INVITATION.id)}, ${literal(SEEDED_INVITATION.email)}, ${literal(AUTH.ROLE.CUSTOMER)}, ${literal(I18N.DEFAULT_LOCALE)}, ${literal(SEEDED_INVITATION.tokenHash)}, ${literal(TEST_ADMIN.id)}, ${SEEDED_INVITATION.sentAt}, ${SEEDED_INVITATION.expiresAt}) ON CONFLICT(id) DO NOTHING;`
+const auditLogStatements = (): string[] =>
+  TABLE_ROWS.map(
+    ({ date, slug }) =>
+      `INSERT INTO audit_log (id, action, actor_id, target_id, created_at, updated_at) VALUES (${literal(slug)}, ${literal(AUDIT_LOG.ACTION.REVOKE_SESSION)}, ${literal(TEST_ADMIN.id)}, ${literal(slug)}, ${date}, ${date}) ON CONFLICT(id) DO NOTHING;`,
+  )
 
 export const authSeed = async (): Promise<E2e["seed"]> => ({
   objects: [],
-  statements: [...(await accountStatements(TEST_ACCOUNTS)), ...(await twoFactorStatements()), invitationStatement()],
+  statements: [...(await accountStatements(TEST_ACCOUNTS)), ...(await twoFactorStatements()), ...auditLogStatements()],
 })

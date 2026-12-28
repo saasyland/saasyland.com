@@ -22,6 +22,7 @@ export const EFFECT_SYSTEMS: Readonly<
   "src/hooks/browser/use-deadline.ts": { system: "setTimeout" },
   "src/hooks/browser/use-debounced-callback.ts": { system: "setTimeout" },
   "src/hooks/browser/use-head-tags.ts": { cleanup: false, system: "the development server's style links" },
+  "src/hooks/browser/use-history-move.ts": { system: "the browser's history" },
   "src/hooks/browser/use-is-scrolling-up.ts": { system: "the window's scroll position" },
   "src/hooks/browser/use-keyboard-shortcut.ts": { system: "the document's key presses" },
   "src/hooks/browser/use-stale-build-reload.ts": { system: "the timer that reloads a page from an older build" },

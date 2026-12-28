@@ -10,7 +10,9 @@ import { PostArchive } from "~/src/presentation/components/custom/blog/post-arch
 import { PostFinderLayout } from "~/src/presentation/components/custom/blog/post-finder-layout"
 import { RecentPosts } from "~/src/presentation/components/custom/blog/recent-posts"
 
-const route = getRouteApi("/_site/_marketing/blog/")
+import { ROUTE_IDS } from "~/src/routes"
+
+const route = getRouteApi(ROUTE_IDS.BLOG.INDEX)
 
 export const BlogIndexPosts = (): JSX.Element => {
   const t = useTranslations("pages.blog.index")

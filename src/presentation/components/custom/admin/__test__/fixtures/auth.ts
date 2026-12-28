@@ -43,9 +43,15 @@ export const adminBusinessProfile = (overrides: Partial<BusinessProfile["detail"
 
 export const seedAuthQueries = (queryClient: QueryClient): void => {
   queryClient.setQueryData(businessProfileQuery.queryKey, adminBusinessProfile())
-  queryClient.setQueryData(getUsersPageQuery().queryKey, { pendingVerification: 0, rows: [adminUser()], total: 1 })
+  queryClient.setQueryData(getUsersPageQuery().queryKey, {
+    pendingVerification: 0,
+    readAt: fixtureDate,
+    rows: [adminUser()],
+    total: 1,
+  })
   queryClient.setQueryData(getUsersPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW }).queryKey, {
     pendingVerification: 0,
+    readAt: fixtureDate,
     rows: [adminUser()],
     total: 1,
   })
@@ -63,5 +69,9 @@ export const seedAuthQueries = (queryClient: QueryClient): void => {
     },
     total: 0,
   })
-  queryClient.setQueryData(getAuditLogPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW }).queryKey, { rows: [], total: 0 })
+  queryClient.setQueryData(getAuditLogPageQuery({ pageSize: PAGINATION.PAGE_SIZE.PREVIEW }).queryKey, {
+    readAt: fixtureDate,
+    rows: [],
+    total: 0,
+  })
 }

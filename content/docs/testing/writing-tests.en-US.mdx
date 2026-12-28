@@ -86,7 +86,7 @@ Vitest's time limit and the one-second budget of `waitFor` and `findBy*` count w
 - **A form is filled with `user.paste` unless its keystrokes are the behaviour under test.** `fill` from `src/lib/testing/lib/fill.ts` clicks the field and pastes; `user.type` runs the form's validation and rendering once per character.
 - **A test that waits for a debounce or a poll moves the clock instead.** `controlTimers()` from `src/lib/testing/lib/clock.ts` fakes the timers for that one test, which still advance with real time, and `passTime(ms)` moves the clock inside `act` by the component's own constant, as the `DataGrid` search tests do with `TABLE.TYPING_DELAY_MS` and the licence page test with `LICENSE.POLL_MS.KEY`. A test that waits for the real delay spends that time idle, and a busy machine stretches it further.
 - **A test waits for the last step of an action, and checks the rest after it.** An action that opens another page and then shows a message is over when the message is there, as `app-layout.component.test.tsx` waits for it after a sign-out. A test that waits for the new address reads the message too early on a busy machine.
-- **A long option list is cheap to re-render.** The time zone combobox in `preferences-card.tsx` passes its options to `ComboboxList` as memoized `items`, so React Aria reuses them when the form re-renders.
+- **A long option list is cheap to re-render.** The time zone combobox, `timezone-combobox.tsx`, passes its options to `ComboboxList` as memoized `items`, so React Aria reuses them when the form re-renders.
 
 ## Browser tests
 

@@ -24,7 +24,7 @@ export const CourseContentsHeader = (): JSX.Element => {
   return (
     <div className="px-3">
       <p className="flex flex-wrap items-center gap-1.5 text-body-sm text-muted-foreground">
-        <Link className={CRUMB_CLASS} to={ROUTES.COURSES}>
+        <Link className={CRUMB_CLASS} to={ROUTES.COURSES.INDEX}>
           {t("breadcrumb")}
         </Link>
         <span aria-hidden>/</span>
@@ -32,7 +32,7 @@ export const CourseContentsHeader = (): JSX.Element => {
       <Link
         className={cn(CRUMB_CLASS, "mt-1 block text-title text-balance text-foreground")}
         params={{ course: course.slug }}
-        to="/courses/$course"
+        to={ROUTES.COURSES.COURSE}
       >
         {course.title}
       </Link>

@@ -8,10 +8,11 @@ import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/n
 import type { User } from "~/src/modules/user/user.types"
 
 import { TEST_NEWSLETTER_READERS } from "~/e2e/data/newsletter"
+import { TABLE_ROW_SEARCH } from "~/e2e/data/table-rows"
 import { e2eZodSchemas } from "~/e2e/e2e.zod"
 import { clientHeaders } from "~/e2e/fixtures/address"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
-import { chooseRowAction } from "~/e2e/fixtures/data-grid"
+import { chooseRowAction, expectViewInAddress, filterByOption } from "~/e2e/fixtures/data-grid"
 import { getSentEmails, latestEmail, linkTo } from "~/e2e/fixtures/emails"
 import { waitForHydration } from "~/e2e/fixtures/hydration"
 import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
@@ -259,5 +260,31 @@ test("an issue that stopped while sending is resumed from its row menu under Iss
     await appPage.waitForAppReady()
     await expect(row).toContainText(issues.status.sent)
     expect(await issuesFor({ recipient: reader.email, request, subject })).toHaveLength(1)
+  })
+})
+
+test("the subscribers table keeps its filter, sorting and page in the address", async ({ appPage, page }) => {
+  await signInAsAdmin(page)
+  await expectViewInAddress({
+    appPage,
+    filter: (grid) => filterByOption({ column: subscribers.table.status, grid, option: subscribers.status.unsubscribed }),
+    label: subscribers.title,
+    page,
+    path: ROUTES.ADMIN.NEWSLETTER.INDEX,
+    search: TABLE_ROW_SEARCH,
+    sortedColumn: subscribers.table.email,
+  })
+})
+
+test("the issues table keeps its filter, sorting and page in the address", async ({ appPage, page }) => {
+  await signInAsAdmin(page)
+  await expectViewInAddress({
+    appPage,
+    filter: (grid) => filterByOption({ column: issues.table.status, grid, option: issues.status.sent }),
+    label: issues.title,
+    page,
+    path: ROUTES.ADMIN.NEWSLETTER.ISSUES,
+    search: TABLE_ROW_SEARCH,
+    sortedColumn: issues.table.createdAt,
   })
 })

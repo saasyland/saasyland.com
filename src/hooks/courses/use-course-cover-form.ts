@@ -18,7 +18,9 @@ import { useErrorMessage } from "~/src/hooks/intl/use-error-message"
 import { attemptAsync } from "~/src/lib/errors/result"
 import { encodeImages } from "~/src/lib/files/image-encoding"
 
-const route = getRouteApi("/admin/courses/$courseId")
+import { ROUTES } from "~/src/routes"
+
+const route = getRouteApi(ROUTES.ADMIN.COURSES.COURSE)
 
 const NO_FILE: {
   readonly file?: File

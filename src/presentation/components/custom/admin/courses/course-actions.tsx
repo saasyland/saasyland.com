@@ -19,6 +19,8 @@ import { DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/comp
 import { DeleteCoursesDialog } from "~/src/presentation/components/custom/admin/courses/delete-courses-dialog"
 import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu"
 
+import { ROUTES } from "~/src/routes"
+
 export const CourseActions = ({ course }: { readonly course: Course["listRow"] }): JSX.Element => {
   const t = useTranslations("pages.admin.courses.actions")
   const [isDeleting, setIsDeleting] = useState(false)
@@ -34,7 +36,7 @@ export const CourseActions = ({ course }: { readonly course: Course["listRow"] }
   return (
     <div className="flex justify-end">
       <RowMenu label={t("menu", { title })}>
-        <DropdownMenuItem href={linkOptions({ params: { courseId: course.id }, to: "/admin/courses/$courseId" })} textValue={t("edit")}>
+        <DropdownMenuItem href={linkOptions({ params: { courseId: course.id }, to: ROUTES.ADMIN.COURSES.COURSE })} textValue={t("edit")}>
           <Pencil aria-hidden />
           {t("edit")}
         </DropdownMenuItem>

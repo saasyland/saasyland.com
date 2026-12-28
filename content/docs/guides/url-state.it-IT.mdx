@@ -5,7 +5,7 @@ metaTitle: "Mantenere lo stato della pagina in parametri validati"
 metaDescription: "Conserva schede, viste e token monouso in parametri di ricerca validati, così un ricaricamento o un link condiviso apre la stessa schermata."
 ---
 
-I parametri di ricerca conservano lo stato che deve sopravvivere a un ricaricamento o a un link condiviso: la scheda o la vista selezionata, un indirizzo email passato tra le pagine di autenticazione, un token di verifica. Tutto il resto resta nello stato di React. `DataGrid` mantiene paginazione, ordinamento, selezione, ricerca e filtri nello stato del componente, e il suo layout nello spazio di archiviazione del browser.
+I parametri di ricerca conservano lo stato che deve sopravvivere a un ricaricamento o a un link condiviso: la scheda o la vista selezionata, i filtri, l’ordinamento e la pagina di una tabella, un indirizzo email passato tra le pagine di autenticazione, un token di verifica. Tutto il resto resta nello stato di React. `DataGrid` mantiene da solo la sua vista nell’indirizzo ([La vista nell’indirizzo](/docs/ui/data-grid#view)), la selezione nello stato del componente e il layout in un cookie.
 
 ## Dichiara i parametri
 
@@ -14,7 +14,7 @@ I parametri di ricerca conservano lo stato che deve sopravvivere a un ricaricame
 ```tsx title="src/integrations/better-auth/auth.zod.ts"
 const settingsSearch = zod.object({
   error: searchParamsZodSchemas.text(),
-  tab: searchParamsZodSchemas.choice({ choices: SETTINGS.TABS, fallback: SETTINGS.TAB.PROFILE }),
+  tab: searchParamsZodSchemas.choice({ choices: Object.values(SETTINGS.TAB), fallback: SETTINGS.TAB.PROFILE }),
 })
 ```
 
@@ -24,20 +24,22 @@ const settingsSearch = zod.object({
 
 - Nel componente della route: `const { tab } = Route.useSearch()`.
 - Con un selettore, il componente si aggiorna solo quando cambia il valore selezionato: `Route.useSearch({ select: (search) => search.tier })`.
-- In un componente o in un hook fuori dal file della route: `getRouteApi("/auth/verify-email").useSearch()`, come in `src/hooks/auth/use-verify-email-state.ts`. `ResetPasswordForm` legge il suo `token` allo stesso modo, quindi la pagina non gli passa alcuna prop.
+- In un componente o in un hook fuori dal file della route: `getRouteApi(ROUTES.AUTH.VERIFY_EMAIL).useSearch()`, come in `src/hooks/auth/use-verify-email-state.ts`. `ResetPasswordForm` legge il suo `token` allo stesso modo, quindi la pagina non gli passa alcuna prop.
 - Il resto dell’indirizzo, come il percorso: `useLocation({ select: (location) => location.pathname })`. Come un selettore su `useSearch`, rifà il render solo quando il valore scelto cambia; `useRouterState` restituisce tutto lo stato del router, quindi resta per ciò che solo lui contiene, come lo stato della navigazione.
-- Un hook o un componente che più route renderizzano, come `useAuthRedirect`, `usePrefilledEmail` e `ConnectedAccountsCard`, e lo scheletro di un layout disegnato prima che esista il match della pagina, leggono la location e ne analizzano la ricerca con lo schema della pagina, così il valore è validato anche su una pagina la cui route non lo dichiara, e non serve loro un match: `useLocation({ select: (location) => authZodSchemas.authSearch.parse(location.search).redirect })`.
+- Un hook o un componente che più route renderizzano, come `SettingsTabs`, `usePrefilledEmail` e `ConnectedAccountsCard`: `useSearch({ strict: false })`. Ognuna di quelle route, o il layout sopra di essa, dichiara il parametro, così il router ha già validato il valore prima che qualcosa lo legga, e nessun codice analizza di nuovo `location.search`.
 
 ## Modificali
 
 - Link: `<Link search={{ tier: higher }} to={ROUTES.APP.LICENSE}>`.
-- I componenti React Aria con un `href`, come `TabsLink` in `src/presentation/components/custom/settings/settings-tabs.tsx`, ricevono le opzioni del router, `href={linkOptions({ search: { tab: section }, to })}`, e navigano tramite il router perché `AriaProvider` collega React Aria a TanStack Router.
+- I componenti React Aria con un `href`, come `TabsLink` in `src/presentation/components/custom/settings/settings-tabs.tsx`, ricevono le opzioni del router, `href={linkOptions({ search: { tab }, to: "." })}`, e navigano tramite il router perché `AriaProvider` collega React Aria a TanStack Router.
 - Codice: `router.navigate({ search: { email }, to: ROUTES.AUTH.VERIFY_EMAIL })`.
+- Una pagina che cambia i propri parametri: `Route.useNavigate()` nel file della route, oppure `getRouteApi(...).useNavigate()` in un componente, il cui `search` è tipizzato da quella route, come fa `AnalyticsRangePicker` (`src/presentation/components/custom/admin/analytics/analytics-range-picker.tsx`).
+- Un parametro che ogni link a un gruppo di pagine conserva: dichiara `search: { middlewares: [retainSearchParams(["redirect"])] }` nel layout, come fa `src/routes/auth.tsx`, invece di leggerlo e passarlo a ogni link.
 - Guardie e loader: `throw redirect({ replace: true, to: ROUTES.AUTH.CALLBACK })`.
 
 ## Carica dati a partire da essi
 
-Un componente legge i parametri di ricerca con `Route.useSearch()`; un loader che dipende da uno di essi lo dichiara in `loaderDeps` e lo legge da `deps`. Non consumare mai un token dell’URL in un loader, perché il precaricamento, i crawler e gli scanner di posta eseguono i loader. Le pagine di conferma e di annullamento dell’iscrizione alla newsletter leggono il token e agiscono solo quando il visitatore preme il pulsante:
+Un componente legge i parametri di ricerca con `Route.useSearch()`; un loader che dipende da uno di essi lo dichiara in `loaderDeps` e lo legge da `deps`. Il loader della pagina di una tabella legge invece `tables` dal contesto, dove `/admin` lo mette, così viene eseguito solo quando la pagina si apre. Non consumare mai un token dell’URL in un loader, perché il precaricamento, i crawler e gli scanner di posta eseguono i loader. Le pagine di conferma e di annullamento dell’iscrizione alla newsletter leggono il token e agiscono solo quando il visitatore preme il pulsante:
 
 ```tsx title="src/routes/_site._marketing.newsletter.confirm.tsx"
 const { status, token } = Route.useSearch()
@@ -46,5 +48,5 @@ const { status, token } = Route.useSearch()
 ## Lingue e URL
 
 - I link del router (`<Link to={ROUTES.X}>`) ricevono il prefisso di lingua dal `rewrite` del router. L’inglese non ha prefisso (`/docs`); le altre lingue sì (`/pl-PL/docs`).
-- Costruisci un URL grezzo nella lingua corrente con `router.buildLocation({ search, to }).publicHref`, che lo localizza e ne serializza i parametri di ricerca, come fa `useAuthRedirect` per `callbackURL` ed `errorCallbackURL` di Better Auth. `localizePathname({ locale, pathname })` costruisce un URL per una lingua specifica, come i link nelle email; i percorsi `/api` e gli URL esterni restano invariati.
+- Costruisci un URL grezzo nella lingua corrente con `router.buildLocation({ search, to }).publicHref`, che lo localizza e ne serializza i parametri di ricerca, come fa `useSocialSignIn` per `callbackURL` ed `errorCallbackURL` di Better Auth. `localizePathname({ locale, pathname })` costruisce un URL per una lingua specifica, come i link nelle email; i percorsi `/api` e gli URL esterni restano invariati.
 - Il selettore della lingua porta allo stesso percorso nell’altra lingua con un caricamento completo della pagina; query e frammento non vengono mantenuti.

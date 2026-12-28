@@ -18,7 +18,7 @@ export const useLinkSocialAccount = () => {
 
   return useMutation({
     mutationFn: (provider: (typeof AUTH.OAUTH.PROVIDERS)[number]["id"]) => {
-      const callbackURL = `${router.buildLocation({ to: "." }).publicHref}?${new URLSearchParams({ tab: SETTINGS.TAB.CONNECTED_ACCOUNTS }).toString()}`
+      const callbackURL = router.buildLocation({ search: { tab: SETTINGS.TAB.CONNECTED_ACCOUNTS }, to: "." }).publicHref
 
       return linkSocial({
         callbackURL,

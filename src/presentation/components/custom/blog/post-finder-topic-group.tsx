@@ -5,6 +5,7 @@ import { useTranslations } from "use-intl/react"
 import { BLOG } from "~/src/modules/_core/constants/blog"
 import type { Blog } from "~/src/modules/_core/types/blog"
 
+import { useBlogPosts } from "~/src/hooks/blog/use-blog-posts"
 import { useBlogView } from "~/src/hooks/blog/use-blog-view"
 
 import { ToggleGroup } from "~/src/presentation/components/shadcn/toggle-group"
@@ -17,12 +18,12 @@ const ALL_TOPICS = "all"
 interface PostFinderTopicGroupProps extends Pick<ComponentProps<typeof ToggleGroup>, "aria-labelledby"> {
   readonly onPick?: () => void
   readonly topics: readonly (readonly [Blog["tag"], number])[]
-  readonly total: number
 }
 
-export const PostFinderTopicGroup = ({ onPick, topics, total, ...props }: PostFinderTopicGroupProps): JSX.Element => {
+export const PostFinderTopicGroup = ({ onPick, topics, ...props }: PostFinderTopicGroupProps): JSX.Element => {
   const t = useTranslations("pages.blog")
 
+  const posts = useBlogPosts()
   const { filters, show } = useBlogView()
 
   return (
@@ -40,7 +41,7 @@ export const PostFinderTopicGroup = ({ onPick, topics, total, ...props }: PostFi
     >
       <PostFinderOption id={ALL_TOPICS}>
         {t("archive.allTopics")}
-        <PostFinderCount>{total}</PostFinderCount>
+        <PostFinderCount>{posts.length}</PostFinderCount>
       </PostFinderOption>
       {topics.map(([tag, count]) => (
         <PostFinderOption aria-label={t("archive.topic", { count, topic: t(`tags.${tag}`) })} id={tag} key={tag}>

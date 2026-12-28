@@ -52,11 +52,11 @@ A component gets its text and data itself:
 
 - translations with `useTranslations`, scoped to its own namespace (see [Translations and content](/docs/conventions/translations));
 - query data with `useSuspenseQuery(options)`, which the route loader prefetched;
-- route data with `Route.useParams()` in the route file, or `getRouteApi("/_site/_marketing/blog/$")` in a component file, as `post-rail.tsx` does.
+- route data with `Route.useParams()` in the route file, or `getRouteApi(ROUTE_IDS.BLOG.POST)` in a component file, as `post-rail.tsx` does.
 
 Props carry only what the parent alone knows, such as the record a form edits (`chapter`). A component that can read a label, a list or a query result itself does not receive it as a prop, and a value never travels through a component that does not use it. Rich-text tag maps for `t.rich` are module-level constants next to the component that uses them, never objects created during render.
 
-A permission is asked for in one way everywhere. A component calls `const can = usePermission()` and asks `can({ order: ["refund"] })`, and a list keeps the entries the role may see with `.filter(({ permission }) => can(permission))`. A loader, which has no hooks, calls `hasPermission({ permission, role })` from `auth.access.ts` with `context.session.user.role`. Staff are the roles that hold `admin: ["access"]`. The permission is written in the call, as a server function writes `authorized({ order: ["refund"] })`, not in a constant above it.
+A permission is asked for in one way everywhere. A component calls `const can = usePermission()` and asks `can({ order: ["refund"] })`, and a list keeps the entries the role may see with `.filter(({ permission }) => can(permission))`. A loader, which has no hooks, calls `hasPermission({ permission, role })` from `auth.access.ts` with `context.session.user.role`. Staff are the roles that hold `admin: ["access"]`. The permission is written in the call, as a server function writes `authorized({ order: ["refund"] })`, not in a constant above it. The answer is not handed on as a prop either: the component that needs it asks for it.
 
 ### What a component takes
 
@@ -190,7 +190,7 @@ React Aria keeps a popover, menu, tooltip or dialog in the page until its exit a
 
 A provider whose value changes after hydration never wraps a route `<Outlet />`. It is mounted next to the components that consume it:
 
-- `AriaProvider` wraps the root outlet in `__root.tsx` and `TranslationsProvider` wraps the document body, because every screen needs them and their values are ready at hydration. There is one provider per library: `TranslationsProvider` also gives use-intl the time zone, which the guards of `/app`, `/admin` and `/auth` put into the route context from the session, so no layout nests a second one.
+- `AriaProvider` wraps the root outlet in `__root.tsx` and `TranslationsProvider` wraps the document body, because every screen needs them and their values are ready at hydration. There is one provider per library: `TranslationsProvider` also gives use-intl the time zone, which the guards of `/app`, `/admin` and `/auth/two-factor-setup` put into the route context from the session, so no layout nests a second one.
 - `ThemeProvider` wraps only the `Toaster` in `__root.tsx` and the `ThemeSwitch` in `_site.docs.tsx`.
 - `MotionProvider` wraps only the parts of a page that animate, such as the landing sections and the tier cards in `license-tiers.tsx`; [Providers](/docs/architecture/providers) lists every place it is mounted.
 

@@ -118,7 +118,7 @@ test.describe("the header's account link", () => {
     pageWithoutJavaScript,
   }) => {
     await pageWithoutJavaScript.setViewportSize(DESKTOP_VIEWPORT)
-    for (const path of [ROUTES.HOME, ROUTES.COURSES]) {
+    for (const path of [ROUTES.HOME, ROUTES.COURSES.INDEX]) {
       const response = await pageWithoutJavaScript.goto(path)
       expect(response?.headers()["cache-control"]).toBe(HTTP.CACHE_CONTROL.REVALIDATE)
       await expect(
@@ -131,7 +131,7 @@ test.describe("the header's account link", () => {
 
     await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: pageWithoutJavaScript.request })
 
-    for (const path of [ROUTES.HOME, ROUTES.COURSES]) {
+    for (const path of [ROUTES.HOME, ROUTES.COURSES.INDEX]) {
       const response = await pageWithoutJavaScript.goto(path)
       expect(response?.headers()["cache-control"]).toBe(HTTP.CACHE_CONTROL.PRIVATE)
       expect(response?.headers()["vary"]).toContain("Cookie")
